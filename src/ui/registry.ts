@@ -114,6 +114,9 @@ export const REGISTRY: Entry[] = [
   // Spoken Here: a country's languages as a pie (census or survey, with its
   // year); name the country (components/SpokenHereScreen.tsx).
   { id: "spoken", title: "Spoken Here", subtitle: "Languages → country", icon: "🥧", tab: "play", group: "Loremaster", size: "tile", accent: "codex" },
+  // Whose Arms?: a country's coat of arms (or emblem, or seal), from the
+  // Codex's; name the country (components/WhoseArmsScreen.tsx).
+  { id: "whosearms", title: "Whose Arms?", subtitle: "Coat of arms → country", icon: "🛡️", tab: "play", group: "Loremaster", size: "tile", accent: "codex" },
   { id: "realorbot", title: "Real or Bot", subtitle: "Swipe: real flag or AI fake?", icon: "🤖", tab: "play", group: "Loremaster", size: "tile", accent: "codex", featured: true },
   { id: "twotruths", title: "Two Truths", subtitle: "Spot the lie about a country", icon: "🕵️", tab: "play", group: "Loremaster", size: "tile", accent: "codex" },
   { id: "deadoralive", title: "Dead or Alive", subtitle: "Live or vanished?", icon: "💀", tab: "play", group: "Loremaster", size: "tile", accent: "codex" },

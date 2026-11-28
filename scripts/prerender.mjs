@@ -594,6 +594,7 @@ const GAME_DESC = {
   prideroulette: 'Name pride flags from four choices, ten in a round or the whole set. A wrong answer doesn\'t end the round: play to the last flag and see your score.',
   language: 'Read a sentence and pick which of 88 languages it is written in, from easy to extreme.',
   spoken: 'Each round is a pie chart of one country\'s languages, from its latest census or survey, with the year it comes from: German 62%, French 23%, Italian 8%. Name the country, from four choices or typed for double points. Easy and medium name the languages; hard shows only their families, from Romance and Bantu to Turkic and Austronesian. Ten right before three strikes wins. 100 countries, and every pie names its source.',
+  whosearms: 'Each round shows a country\'s coat of arms, emblem or seal, the one it uses today, and you name the country: from four well-known countries on easy, from four countries of one region on medium, or typed on hard. Ten rounds, with a best score for each difficulty. After every answer you see the country\'s flag beside the arms, what they\'re called and their history in the Codex.',
   realorbot: 'Swipe to decide whether a flag is real or an AI-generated fake.',
   twotruths: 'Three statements about a country. Two are true. Spot the lie.',
   deadoralive: 'Is this country still around, or has it vanished from the map?',

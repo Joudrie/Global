@@ -39,7 +39,7 @@ export const DECK_COUNTS: Record<CodexDeckId, number> = {
   cities: 613,
   orgs: 67,
   signal: 27,
-  arms: 192,
+  arms: 197,
 }
 
 /** Decks split into regions, like their Codex sections: pick one, or all. */

@@ -34,6 +34,8 @@ export interface CountryArms extends ArmsCredit {
   /** Mostly white or pale (Afghanistan): shown on a darker backing. */
   light?: boolean
   adopted?: number
+  /** No law adopted it, but it is in wide use (Lebanon's arms, Turkey's emblem). */
+  unofficial?: boolean
   /** Said when the country has no coat of arms as such. */
   note?: string
   /** The first sentences of the emblem's Wikipedia article. */
@@ -673,7 +675,7 @@ export const COATS_OF_ARMS: CountryArms[] = [
         "to": 1997,
         "src": "/arms/bf-2.png",
         "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Burkina_Faso_(1984%E2%80%931997).svg",
-        "author": "",
+        "author": "Sputniktilt",
         "licence": "CC BY-SA 4.0",
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
       },
@@ -1541,7 +1543,7 @@ export const COATS_OF_ARMS: CountryArms[] = [
         "to": 2011,
         "src": "/arms/ci-1.png",
         "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_C%C3%B4te_d'Ivoire_(2001-2011_variant).svg",
-        "author": "",
+        "author": "Sodacan",
         "licence": "CC BY-SA 3.0",
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
       },
@@ -1698,7 +1700,7 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "description": "The National Emblem of the People's Republic of China is a national symbol of the People's Republic of China and contains in a red circle a representation of Tiananmen Gate.",
     "article": "https://en.wikipedia.org/wiki/National_emblem_of_China",
     "commons": "https://commons.wikimedia.org/wiki/File:%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%E5%9C%8B%E5%BE%BD.svg",
-    "author": "multiple people, e.g",
+    "author": "multiple authors, such as Lin Huiyin and Liang Sicheng",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
     "former": [
@@ -2087,10 +2089,20 @@ export const COATS_OF_ARMS: CountryArms[] = [
         "licence": "Public domain"
       },
       {
+        "name": "Lesser coat of arms of German Empire",
+        "from": 1871,
+        "to": 1889,
+        "src": "/arms/de-2.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Wappen_Deutsches_Reich_-_Kleines_Reichswappen_1871.svg",
+        "author": "David Liuzzo",
+        "licence": "Attribution",
+        "licenceUrl": "https://commons.wikimedia.org/wiki/Template:Attribution"
+      },
+      {
         "name": "Coat of arms of German Empire",
         "from": 1848,
         "to": 1849,
-        "src": "/arms/de-2.png",
+        "src": "/arms/de-3.png",
         "commons": "https://commons.wikimedia.org/wiki/File:Imperial_Coat_of_arms_of_Germany_(1848).svg",
         "author": "TRAJAN 117",
         "licence": "CC BY-SA 3.0",
@@ -2691,7 +2703,7 @@ export const COATS_OF_ARMS: CountryArms[] = [
         "to": 1952,
         "src": "/arms/gb-1.png",
         "commons": "https://commons.wikimedia.org/wiki/File:Arms_of_the_United_Kingdom_(since_1837).svg",
-        "author": "",
+        "author": "Sodacan",
         "licence": "CC BY-SA 3.0",
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
       },
@@ -3137,15 +3149,15 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "kind": "emblem",
     "src": "/arms/gw.png",
     "thumb": "/arms/thumb/gw.png",
-    "ratio": 0.984,
+    "ratio": 0.988,
     "adopted": 1973,
     "description": "The Emblem of Guinea-Bissau was adopted shortly after independence from Portugal in 1973.",
     "article": "https://en.wikipedia.org/wiki/Emblem_of_Guinea-Bissau",
-    "commons": "https://commons.wikimedia.org/wiki/File:Emblem_of_Guinea-Bissau.svg",
-    "author": "DzWiki",
+    "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Guinea-Bissau_(variant).svg",
+    "author": "DzWiki, current version by Mathieu CHAINE",
     "licence": "CC BY-SA 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "Wikipedia and Wikidata agree",
+    "source": "Wikipedia infobox",
     "former": [
       {
         "name": "Coat of arms of Portuguese Guinea (colony)",
@@ -4320,6 +4332,46 @@ export const COATS_OF_ARMS: CountryArms[] = [
     ]
   },
   {
+    "code": "LB",
+    "name": "Coat of arms of Lebanon",
+    "kind": "arms",
+    "src": "/arms/lb.png",
+    "thumb": "/arms/thumb/lb.png",
+    "ratio": 0.825,
+    "unofficial": true,
+    "note": "Lebanon has never officially adopted a coat of arms. This one, a cedar on a red shield, is widely used all the same.",
+    "description": "Lebanon never officially adopted a coat of arms or emblem. However, various unofficial coats of arms have been used since the proclamation of independence on 7 December 1943, but were not in any type of use until the flag's modification in 21 September 1990.",
+    "article": "https://en.wikipedia.org/wiki/Coat_of_arms_of_Lebanon",
+    "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Lebanon.svg",
+    "author": "Zscout370",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "checked by hand",
+    "former": [
+      {
+        "name": "Coat of arms of Lebanon",
+        "from": 1943,
+        "to": 1995,
+        "src": "/arms/lb-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Lebanon_(1943-1995).svg",
+        "author": "SVG-image-maker",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      {
+        "name": "Emblem of Greater Lebanon",
+        "from": 1923,
+        "to": 1943,
+        "src": "/arms/lb-2.png",
+        "light": true,
+        "commons": "https://commons.wikimedia.org/wiki/File:Emblem_of_Greater_Lebanon.svg",
+        "author": "Samhanin",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    ]
+  },
+  {
     "code": "LC",
     "name": "Coat of arms of Saint Lucia",
     "kind": "arms",
@@ -4402,7 +4454,7 @@ export const COATS_OF_ARMS: CountryArms[] = [
         "to": 1972,
         "src": "/arms/lk-1.png",
         "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Ceylon_(1952%E2%80%931972).svg",
-        "author": "derivative work: MissMJ Coat_of_arms_Ceylon_dominion.jpg…",
+        "author": "derivative work: MissMJ",
         "licence": "Public domain"
       },
       {
@@ -4551,6 +4603,62 @@ export const COATS_OF_ARMS: CountryArms[] = [
         "commons": "https://commons.wikimedia.org/wiki/File:Emblem_of_the_Latvian_SSR.svg",
         "author": "TheSign 1998",
         "licence": "Public domain"
+      }
+    ]
+  },
+  {
+    "code": "LY",
+    "name": "Seal of Libya's Government of National Unity",
+    "kind": "seal",
+    "src": "/arms/ly.png",
+    "thumb": "/arms/thumb/ly.png",
+    "ratio": 1,
+    "adopted": 2021,
+    "note": "Libya has had no official national emblem since 2011. Wikipedia shows the seal of its Government of National Unity (2021) instead.",
+    "description": "Since 2011, Libya currently does not have an official national emblem. The Constitutional Declaration issued by the National Transitional Council in August 2011 defines the flag of Libya, but does not make any provisions for a coat of arms.",
+    "article": "https://en.wikipedia.org/wiki/National_Emblem_of_Libya",
+    "commons": "https://commons.wikimedia.org/wiki/File:Seal_of_the_Government_of_National_Unity_(Libya).svg",
+    "author": "Government of National Unity of the State of Libya",
+    "licence": "Public domain",
+    "source": "checked by hand",
+    "former": [
+      {
+        "name": "Coat of arms of Libya",
+        "from": 1977,
+        "to": 2011,
+        "src": "/arms/ly-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Libya_(1977%E2%80%932011).svg",
+        "author": "Tonyjeff",
+        "licence": "Public domain"
+      },
+      {
+        "name": "Coat of arms of Libya",
+        "from": 1972,
+        "to": 1977,
+        "src": "/arms/ly-2.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Libya_(1972%E2%80%931977).svg",
+        "author": "Tsange",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      },
+      {
+        "name": "Coat of arms of the Libyan Arab Republic",
+        "from": 1969,
+        "to": 1972,
+        "src": "/arms/ly-3.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Libya_(1969%E2%80%931972).svg",
+        "author": "Tonyjeff",
+        "licence": "Public domain"
+      },
+      {
+        "name": "Royal arms of the Kingdom of Libya",
+        "from": 1952,
+        "to": 1969,
+        "src": "/arms/ly-4.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Libya_(1952%E2%80%931969).svg",
+        "author": "Пакко",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
       }
     ]
   },
@@ -5322,6 +5430,52 @@ export const COATS_OF_ARMS: CountryArms[] = [
     ]
   },
   {
+    "code": "NI",
+    "name": "Coat of arms of Nicaragua",
+    "kind": "arms",
+    "src": "/arms/ni.png",
+    "thumb": "/arms/thumb/ni.png",
+    "ratio": 1,
+    "adopted": 1971,
+    "description": "The coat of arms of Nicaragua was first adopted on August 21, 1823, as the coat of arms of Central America, but underwent several changes during the course of history, until the current version was introduced in 1971.",
+    "article": "https://en.wikipedia.org/wiki/Coat_of_arms_of_Nicaragua",
+    "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Nicaragua.svg",
+    "author": "C records",
+    "licence": "Attribution",
+    "licenceUrl": "https://commons.wikimedia.org/wiki/Template:Attribution",
+    "source": "Wikipedia and Wikidata agree",
+    "former": [
+      {
+        "name": "Coat of arms of Nicaragua",
+        "from": 1908,
+        "to": 1971,
+        "src": "/arms/ni-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Nicaragua_(1908%E2%80%931971).svg",
+        "author": "Caleb Moore",
+        "licence": "Public domain"
+      },
+      {
+        "name": "Coat of arms of Nicaragua",
+        "from": 1880,
+        "to": 1908,
+        "src": "/arms/ni-2.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Nicaragua_(1896%E2%80%931908).svg",
+        "author": "Fornax derivative work: Milenioscuro",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      },
+      {
+        "name": "Coat of arms of Nicaragua",
+        "from": 1854,
+        "to": 1854,
+        "src": "/arms/ni-3.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Nicaragua_(1854).svg",
+        "author": "Fornax",
+        "licence": "Public domain"
+      }
+    ]
+  },
+  {
     "code": "NL",
     "name": "Coat of arms of the Netherlands",
     "kind": "arms",
@@ -5480,6 +5634,22 @@ export const COATS_OF_ARMS: CountryArms[] = [
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
       }
     ]
+  },
+  {
+    "code": "OM",
+    "name": "National emblem of Oman",
+    "kind": "emblem",
+    "src": "/arms/om.png",
+    "thumb": "/arms/thumb/om.png",
+    "ratio": 1.111,
+    "description": "The national emblem of Oman, nicknamed Khanjar Bo Sayfain, is an insignia consisting of a Khanjar inside its sheath that is superimposed upon two crossed swords.",
+    "article": "https://en.wikipedia.org/wiki/National_emblem_of_Oman",
+    "commons": "https://commons.wikimedia.org/wiki/File:National_emblem_of_Oman.svg",
+    "author": "",
+    "licence": "OGL-om 1.0",
+    "licenceUrl": "https://www.oman.om/en/home-footer-level/faq/open-government-licence-oman",
+    "source": "Wikipedia and Wikidata agree",
+    "former": []
   },
   {
     "code": "PA",
@@ -6420,7 +6590,7 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "description": "The coat of arms of Singapore is the heraldic symbol representing the sovereign island country and city-state of Singapore located in maritime Southeast Asia. It was adopted in 1959, the year Singapore attained self-governance in the British Empire, and remains in use after its independence in 1965.",
     "article": "https://en.wikipedia.org/wiki/Coat_of_arms_of_Singapore",
     "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Singapore.svg",
-    "author": "",
+    "author": "Ahk Heraldry",
     "licence": "CC BY-SA 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "Wikipedia and Wikidata agree",
@@ -6561,7 +6731,7 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "description": "The coat of arms of Senegal is the heraldic device consisting of a shield charged with a lion on the left half and a baobab tree on the right, flanked by palm branches and topped with a five-pointed green star at the top.",
     "article": "https://en.wikipedia.org/wiki/Coat_of_arms_of_Senegal",
     "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Senegal.svg",
-    "author": "",
+    "author": "Xavi Garcia",
     "licence": "CC BY-SA 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "Wikipedia infobox",
@@ -6804,7 +6974,7 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "description": "The emblem of Togo was adopted on 14 March 1962.",
     "article": "https://en.wikipedia.org/wiki/Emblem_of_Togo",
     "commons": "https://commons.wikimedia.org/wiki/File:Armoiries_du_Togo.svg",
-    "author": "",
+    "author": "Edem Fiadjoe",
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "Wikipedia infobox",
@@ -7027,6 +7197,23 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Markazani83au",
     "licence": "Public domain",
     "source": "Wikipedia infobox",
+    "former": []
+  },
+  {
+    "code": "TR",
+    "name": "Emblem of Turkey",
+    "kind": "emblem",
+    "src": "/arms/tr.png",
+    "thumb": "/arms/thumb/tr.png",
+    "ratio": 1.373,
+    "unofficial": true,
+    "note": "Turkey has no official coat of arms or emblem (its constitution names none). This crescent and star, from the flag, stands in for one on passports and at embassies.",
+    "description": "Turkey has no official national emblem, but the crescent and star design from the national flag is in use on Turkish passports, Turkish identity cards and at the diplomatic missions of Turkey.",
+    "article": "https://en.wikipedia.org/wiki/Emblems_of_Turkey",
+    "commons": "https://commons.wikimedia.org/wiki/File:Emblem_of_Turkey.svg",
+    "author": "Kaygtr",
+    "licence": "Public domain",
+    "source": "checked by hand",
     "former": []
   },
   {
@@ -7776,25 +7963,4 @@ export const COATS_OF_ARMS: CountryArms[] = [
 ]
 
 /** Countries in scope left out, and why. */
-export const ARMS_SKIPPED: { code: string; reason: string }[] = [
-  {
-    "code": "LB",
-    "reason": "Lebanon's coat of arms is unofficial, and Wikipedia's infobox shows none."
-  },
-  {
-    "code": "LY",
-    "reason": "Libya has had no national emblem since 2011, and Wikipedia's infobox shows none."
-  },
-  {
-    "code": "NI",
-    "reason": "The image (Coat of arms of Nicaragua.svg) is licence \"Attribution\" isn't public domain or Creative Commons."
-  },
-  {
-    "code": "OM",
-    "reason": "The image (National emblem of Oman.svg) is licence \"OGL-om 1.0\" isn't public domain or Creative Commons."
-  },
-  {
-    "code": "TR",
-    "reason": "Turkey has no official coat of arms or emblem (its constitution names none), and Wikipedia's infobox shows none."
-  }
-]
+export const ARMS_SKIPPED: { code: string; reason: string }[] = []

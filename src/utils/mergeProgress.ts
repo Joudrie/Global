@@ -58,6 +58,7 @@ export const RULES: Rule[] = [
   // Covers hl, doa, realorbot, forgery, spoterror (best streak), statclash, prideroulette (and _best_<n>),
   // flagfusion, citiesabroad and countriesabroad (Abroad's two switches),
   // nativenames, demonyms, spoken (Spoken Here: { "easy-choice": 120 }),
+  // whosearms (Whose Arms?: { easy: 9, hard: 4 }, right answers out of ten),
   // frankenflag (pieces named in a game), composer (Tile Flipper: { level,
   // score }), thepeel ({ streak, points }), flagdna ({ streak }, the best
   // run of wins), provinceroulette ({ world: 14,
