@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-28",
+    title: "New game: Whose Arms?",
+    items: [
+      "Whose Arms? shows a country's coat of arms; name the country. Easy gives four well-known choices, Medium four from the same region, and Hard has you type it. After each answer you see the flag beside the arms, and you can open its Codex entry.",
+      "Every country now has a coat of arms in the Codex: Libya, Oman and Nicaragua joined, and Lebanon and Turkey show their widely used emblems, marked unofficial since neither has an official one. They're in Flag Studio and the Coats of Arms flashcards too.",
+    ],
+  },
+  {
+    date: "2026-11-28",
     title: "Coats of arms in Flag Studio",
     items: [
       "Flag Studio's Emblems tab has a new Coats of arms list: search any country, tap its coat of arms to put it on your flag, then move, resize or rotate it like an emblem. It stays in saved flags, downloads and share links, with the image's credit in Export.",
