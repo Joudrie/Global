@@ -12,12 +12,14 @@ import {
   fileSlug, encodeDesign, decodeDesign, loadStore, saveStore, toHex,
   loadEmblem, ensureEmblems, emblemInner, emblemPng, imageInner, overlaySize, prepareUpload,
   countryBase, stripesDesign, randomDesign, baseTextSync, svgOwnRatio, FULL_WIDTH_SYMBOLS, refitOverlays, mixPlans, mixColor,
+  loadArms, armsInner, armsReady, armsCode, armsLibrary, emblemLibrary, armsCreditLine,
 } from "../utils/flagStudio"
 import { nationCard, canvasBlob } from "../utils/nationCard"
 import { STUDIO_FLAGS } from "../data/studioFlags"
 import { EMBLEMS } from "../data/emblems"
 import { FLAG_PALETTES } from "../data/flagPalettes"
-import type { Design, Overlay, SymbolKind } from "../utils/flagStudio"
+import type { Design, Overlay, SymbolKind, ArmsEntry } from "../utils/flagStudio"
+import type { ArmsCredit } from "../data/coatsOfArms"
 
 const ACC = ACCENT.play
 
@@ -36,6 +38,44 @@ const REGIONS: ("All" | FlagRecord["region"])[] = ["All", "Europe", "Africa", "A
 const EXPORT_SIZES = [600, 1200, 2400, 3840]
 
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+
+// The emblem library, A–Z by country (the data is in code order).
+const EMBLEM_LIST = emblemLibrary(EMBLEMS)
+
+// Coats of arms: their names and credits (src/data/coatsOfArms.ts, the
+// Codex's data) load only when the studio needs them: the Emblems tab's
+// "Coats of arms", or a design that uses one.
+let armsList: ArmsEntry[] | null = null
+let armsLoading: Promise<ArmsEntry[]> | null = null
+function loadArmsList(): Promise<ArmsEntry[]> {
+  if (!armsLoading) {
+    armsLoading = import("../data/coatsOfArms").then(m => (armsList = armsLibrary(m.COATS_OF_ARMS, FLAGS)))
+    armsLoading.catch(() => { armsLoading = null }) // try again next time
+  }
+  return armsLoading
+}
+function useArmsList(need: boolean) {
+  const [list, setList] = useState<ArmsEntry[] | null>(armsList)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    if (!need || list) return
+    let live = true
+    setFailed(false)
+    loadArmsList().then(l => { if (live) setList(l) }).catch(() => { if (live) setFailed(true) })
+    return () => { live = false }
+  }, [need, list, attempt])
+  return { list, failed, retry: () => setAttempt(a => a + 1) }
+}
+type ArmsState = ReturnType<typeof useArmsList>
+
+// A coat of arms still loading, or one that couldn't load, holds its place on
+// the flag as a dashed box, so it can be seen, moved and deleted. Editor
+// only: exports leave it out.
+function armsPlaceholder(o: Overlay) {
+  const { w, h } = overlaySize(o)
+  return `<rect x="${(-w / 2).toFixed(1)}" y="${(-h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="8" fill="rgba(31,58,60,0.1)" stroke="rgba(31,58,60,0.45)" stroke-width="1.5" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/>`
+}
 
 const colorDistance = (a: string, b: string) => {
   const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16)
@@ -67,7 +107,7 @@ function symbolBox(kind: string, d: string) {
 
 /** An overlay's box in its own (unrotated) frame, centred on its position. */
 function overlayBox(o: Overlay) {
-  if (o.kind === "emblem" || o.kind === "image") {
+  if (o.kind === "emblem" || o.kind === "image" || o.kind === "arms") {
     const { w, h } = overlaySize(o)
     return { x: -w / 2, y: -h / 2, w, h }
   }
@@ -148,6 +188,18 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     : initialDesign ? "That flag link didn't work." : null)
   const [exportSize, setExportSize] = useState(1200)
   const [shareUrl, setShareUrl] = useState<string | null>(null)
+  // The Emblems tab lists the flag emblems or the coats of arms.
+  const [embMode, setEmbMode] = useState<"flags" | "arms">("flags")
+  const [armsFailed, setArmsFailed] = useState<string[]>([]) // codes whose picture didn't load
+  const armsFailedRef = useRef<string[]>([])
+  const hasArms = design.overlays.some(o => o.kind === "arms")
+  const arms = useArmsList((tab === "emblems" && embMode === "arms") || hasArms)
+  const armsByCode = useMemo(() => new Map((arms.list ?? []).map(a => [a.code, a])), [arms.list])
+  // The coats of arms on the flag, once each, for credits.
+  const usedArms = useMemo(() => [...new Set(design.overlays.flatMap(o => (o.kind === "arms" && o.arms ? [armsCode(o.arms)] : [])))]
+    .flatMap(c => armsByCode.get(c) ?? []), [design.overlays, armsByCode])
+  // The nation card credits the ones it shows: any that couldn't load are left off it.
+  const cardCredit = armsCreditLine(usedArms.filter(a => !armsFailed.includes(a.code)))
 
   const baseRef = useRef<HTMLDivElement>(null)
   const ovRef = useRef<SVGSVGElement>(null)
@@ -210,20 +262,28 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   // move. The markup objects only change when the markup does.
   const baseHtml = useMemo(() => (composed ? { __html: composed.svg } : undefined), [composed])
 
-  // Emblem artwork loads on demand; re-render once it arrives.
+  // Emblem and coat of arms artwork loads on demand; re-render once it arrives.
   const [emblemTick, setEmblemTick] = useState(0)
-  const emblemKey = design.overlays.map(o => o.emblem ?? "").join()
+  const emblemKey = design.overlays.map(o => o.emblem ?? o.arms ?? "").join()
   useEffect(() => {
     let live = true
-    ensureEmblems(design).then(() => { if (live) setEmblemTick(t => t + 1) })
+    ensureEmblems(design).then(() => {
+      if (!live) return
+      setEmblemTick(t => t + 1)
+      const failed = [...new Set(design.overlays.filter(o => o.kind === "arms" && o.arms && !armsReady(o.arms)).map(o => armsCode(o.arms!)))]
+      // Say so once per coat of arms, not again at every later edit that retries it.
+      if (failed.some(c => !armsFailedRef.current.includes(c))) setNotice("A coat of arms didn't load. Check your connection and try again.")
+      armsFailedRef.current = failed
+      setArmsFailed(prev => (prev.join() === failed.join() ? prev : failed))
+    })
     return () => { live = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [emblemKey])
   const innerCache = useRef(new Map<string, { o: Overlay; tick: number; html: { __html: string } }>())
   const innerHtml = (o: Overlay) => {
     const c = innerCache.current.get(o.id)
-    if (c && c.tick === emblemTick && c.o.size === o.size && c.o.color === o.color && c.o.emblem === o.emblem && c.o.src === o.src && c.o.ratio === o.ratio) return c.html
-    const html = { __html: o.kind === "emblem" ? emblemInner(o) : imageInner(o) }
+    if (c && c.tick === emblemTick && c.o.size === o.size && c.o.color === o.color && c.o.emblem === o.emblem && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio) return c.html
+    const html = { __html: o.kind === "emblem" ? emblemInner(o) : o.kind === "arms" ? armsInner(o) || armsPlaceholder(o) : imageInner(o) }
     innerCache.current.set(o.id, { o, tick: emblemTick, html })
     return html
   }
@@ -588,6 +648,20 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     if (!wide) setTab("edit")
   }
 
+  // A country's coat of arms: stored by its code, sized like an emblem. Its
+  // picture starts loading now; a dashed box stands in until it arrives.
+  const addArms = (a: ArmsEntry) => {
+    const h = flagH * 0.6
+    const o: Overlay = {
+      id: newId(), kind: "arms", arms: a.code, ratio: a.ratio, x: FLAG_W / 2, y: flagH / 2,
+      size: Math.round(a.ratio > 1 ? h * a.ratio : h), rot: 0, color: "",
+    }
+    void loadArms(a.code).catch(() => { /* the effect above says so */ })
+    commit({ ...design, overlays: [...design.overlays, o] })
+    setSel({ k: "ov", id: o.id })
+    if (!wide) setTab("edit")
+  }
+
   // The template's own shape, for the "Original" ratio.
   const originalRatio = useMemo(() => {
     if (design.base === "stripes" || design.base.startsWith("layout:")) return 1.5
@@ -619,7 +693,8 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
 
   const selOverlay = sel?.k === "ov" ? design.overlays.find(o => o.id === sel.id) : undefined
   const overlayName = (o: Overlay) =>
-    o.kind === "emblem" ? `${EMBLEMS.find(e => e.code === o.emblem)?.name ?? "Emblem"} emblem` : o.kind === "image" ? "Your picture" : symbolOf(o.kind).name
+    o.kind === "emblem" ? `${EMBLEMS.find(e => e.code === o.emblem)?.name ?? "Emblem"} emblem` : o.kind === "image" ? "Your picture"
+      : o.kind === "arms" ? armsByCode.get(armsCode(o.arms ?? ""))?.name ?? "Coat of arms" : symbolOf(o.kind).name
 
   const updateOverlay = (id: string, patch: Partial<Overlay>) =>
     live(d => ({ ...d, overlays: d.overlays.map(o => (o.id === id ? { ...o, ...patch } : o)) }))
@@ -879,15 +954,18 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     if (!baseText || !exportVisible) return
     let live = true
     const t = window.setTimeout(() => {
-      ensureEmblems(design).then(() => nationCard(baseText, design)).then(c => { if (live) setCardPreview(c.toDataURL("image/jpeg", 0.8)) }).catch(() => {})
+      ensureEmblems(design).then(() => nationCard(baseText, design, cardCredit)).then(c => { if (live) setCardPreview(c.toDataURL("image/jpeg", 0.8)) }).catch(() => {})
     }, 500)
     return () => { live = false; window.clearTimeout(t) }
-  }, [baseText, design, exportVisible])
+  }, [baseText, design, exportVisible, cardCredit])
   const downloadCard = async () => {
     if (!baseText) return
     try {
       await ensureEmblems(design)
-      downloadBlob(await canvasBlob(await nationCard(baseText, design)), `${fileSlug(design.name)}-card.png`)
+      // The card credits any coat of arms on the flag, so it waits for their credits.
+      const list = hasArms ? await loadArmsList() : []
+      const credit = armsCreditLine(design.overlays.flatMap(o => (o.kind === "arms" && o.arms && armsReady(o.arms) ? list.filter(a => a.code === armsCode(o.arms!)) : [])))
+      downloadBlob(await canvasBlob(await nationCard(baseText, design, credit)), `${fileSlug(design.name)}-card.png`)
     } catch { setNotice("The nation card didn't download. Try again.") }
   }
 
@@ -955,7 +1033,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
                 {design.overlays.map(o => {
                   const s = symbolOf(o.kind)
                   const on = (sel?.k === "ov" && sel.id === o.id) || (sel?.k === "color" && sel.ov.includes(o.id))
-                  if (o.kind === "emblem" || o.kind === "image") return (
+                  if (o.kind === "emblem" || o.kind === "image" || o.kind === "arms") return (
                     <g key={o.id} data-ov={o.id} transform={overlayTransform(o, false)} className={on ? "fs-sel" : undefined}
                       onPointerDown={e => onOverlayDown(e, o)} dangerouslySetInnerHTML={innerHtml(o)} />
                   )
@@ -1037,7 +1115,9 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
               <b style={{ fontSize: 14, color: T.text }}>
                 {sel.k === "part" ? "This shape" : sel.k === "color" ? `Every part in this colour` : selOverlay ? overlayName(selOverlay) : ""}
               </b>
-              <span style={{ fontSize: 12, color: T.muted }}>{selectedHex?.toUpperCase() ?? (selOverlay?.kind === "emblem" || selOverlay?.kind === "image" ? "Its own colours" : "Pattern")}</span>
+              <span style={{ fontSize: 12, color: T.muted }}>{selectedHex?.toUpperCase() ?? (selOverlay?.kind === "arms" && !armsReady(selOverlay.arms ?? "")
+                ? (armsFailed.includes(armsCode(selOverlay.arms ?? "")) ? "Didn't load" : "Loading…")
+                : selOverlay?.kind === "emblem" || selOverlay?.kind === "image" || selOverlay?.kind === "arms" ? "Its own colours" : "Pattern")}</span>
             </div>
           </>
         ) : (
@@ -1058,7 +1138,10 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       {selOverlay && (
         <div style={{ display: "grid", gap: 12, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
           <h2 className="fs-h">{overlayName(selOverlay)}</h2>
-          {(selOverlay.kind === "emblem" || selOverlay.kind === "image") && selOverlay.color && (
+          {selOverlay.kind === "arms" && armsByCode.get(armsCode(selOverlay.arms ?? "")) && (
+            <ArmsCreditText c={armsByCode.get(armsCode(selOverlay.arms ?? ""))!} />
+          )}
+          {(selOverlay.kind === "emblem" || selOverlay.kind === "image" || selOverlay.kind === "arms") && selOverlay.color && (
             <button className="fs-secondary" onClick={() => commit({ ...design, overlays: design.overlays.map(o => (o.id === selOverlay.id ? { ...o, color: "" } : o)) })}>
               Back to its own colours
             </button>
@@ -1074,7 +1157,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
             <IconBtn label="Delete" text="Delete" onClick={() => removeOverlay(selOverlay.id)}><Trash2 size={15} /></IconBtn>
           </div>
           <span style={{ fontSize: 12, color: T.muted }}>
-            {selOverlay.kind === "emblem" || selOverlay.kind === "image" ? "Drag it to move it. Pick a colour to make it one colour." : "Drag the symbol on the flag to move it."}
+            {selOverlay.kind === "emblem" || selOverlay.kind === "image" || selOverlay.kind === "arms" ? "Drag it to move it. Pick a colour to make it one colour." : "Drag the symbol on the flag to move it."}
           </span>
         </div>
       )}
@@ -1145,6 +1228,18 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
         <Download size={17} /> {busy ? "Making PNG…" : "Download PNG"}
       </button>
       <button className="fs-secondary" onClick={exportSvg} disabled={!baseText}>Download SVG</button>
+      {hasArms && (
+        <div className="fs-credits">
+          <h2 className="fs-h">Credits</h2>
+          {usedArms.length ? usedArms.map(a => (
+            <div key={a.code}>
+              <b style={{ fontSize: 13, color: T.text }}>{a.name}</b>
+              <ArmsCreditText c={a} />
+            </div>
+          )) : <span style={{ fontSize: 12, color: T.muted }}>{arms.failed ? "The credits didn't load. Check your connection." : "Loading credits…"}</span>}
+          <span style={{ fontSize: 12, color: T.muted }}>Coats of arms come from Wikimedia Commons. Credit them when you post your flag; the nation card does it for you.</span>
+        </div>
+      )}
       <h2 className="fs-h" style={{ marginTop: 6 }}>Share</h2>
       <button className="fs-secondary" onClick={share}><Link2 size={16} /> Copy share link</button>
       {shareUrl && (
@@ -1190,7 +1285,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   const content: Record<Tab, ReactNode> = {
     templates: <TemplatesPanel onPick={switchTo} onMix={startMix} mode={tplMode} onMode={setTplMode} mixedWith={mixing ? mix!.donor : undefined} current={design.base} mixInto={mixing ? mix!.label.split(" + ")[0] : countryOf(design.base)?.name ?? design.name} />,
     symbols: symbolsPanel,
-    emblems: <EmblemsPanel onAdd={addEmblem} onError={setNotice} />,
+    emblems: <EmblemsPanel mode={embMode} onMode={setEmbMode} arms={arms} onAdd={addEmblem} onAddArms={addArms} onError={setNotice} />,
     edit: editPanel,
     export: exportPanel,
     mine: <MinePanel library={library} currentId={design.id} onOpen={d => switchTo(d)} onDelete={id => setSaved(library.filter(d => d.id !== id))} />,
@@ -1335,12 +1430,15 @@ function MinePanel({ library, currentId, onOpen, onDelete }:
   )
 }
 
-function EmblemsPanel({ onAdd, onError }: { onAdd: (code: string) => void; onError: (msg: string) => void }) {
+function EmblemsPanel({ mode, onMode, arms, onAdd, onAddArms, onError }: {
+  mode: "flags" | "arms"; onMode: (m: "flags" | "arms") => void; arms: ArmsState
+  onAdd: (code: string) => void; onAddArms: (a: ArmsEntry) => void; onError: (msg: string) => void
+}) {
   const [q, setQ] = useState("")
-  const list = useMemo(() => {
-    const fq = fold(q.trim())
-    return EMBLEMS.filter(e => !fq || fold(e.name).includes(fq))
-  }, [q])
+  const fq = fold(q.trim())
+  const list = useMemo(() => EMBLEM_LIST.filter(e => !fq || fold(e.name).includes(fq)), [fq])
+  // Coats of arms are listed and searched by the country's name.
+  const armsList = useMemo(() => (arms.list ?? []).filter(a => !fq || fold(a.country).includes(fq)), [arms.list, fq])
   const download = async (code: string) => {
     try {
       const { blob } = await emblemPng(code, 1024)
@@ -1349,36 +1447,95 @@ function EmblemsPanel({ onAdd, onError }: { onAdd: (code: string) => void; onErr
   }
   return (
     <div className="fs-panel">
+      <div className="fs-chips" role="radiogroup" aria-label="Which emblems">
+        <button role="radio" aria-checked={mode === "flags"} className={`fs-pill${mode === "flags" ? " on" : ""}`} onClick={() => onMode("flags")}>Flag emblems</button>
+        <button role="radio" aria-checked={mode === "arms"} className={`fs-pill${mode === "arms" ? " on" : ""}`} onClick={() => onMode("arms")}>Coats of arms</button>
+      </div>
       <label className="fs-searchbox">
         <Search size={16} color={T.muted} aria-hidden="true" />
-        <input id="fs-emblem-search" className="fs-search bare" placeholder={`Search ${EMBLEMS.length} emblems`} value={q}
-          onChange={e => setQ(e.target.value)} aria-label="Search emblems" />
+        <input id="fs-emblem-search" className="fs-search bare" value={q} onChange={e => setQ(e.target.value)}
+          placeholder={mode === "flags" ? `Search ${EMBLEMS.length} emblems` : `Search ${arms.list ? `${arms.list.length} ` : ""}coats of arms by country`}
+          aria-label={mode === "flags" ? "Search emblems" : "Search coats of arms by country"} />
       </label>
-      <div className="fs-egrid">
-        {list.map(e => (
-          <div key={e.code} className="fs-card fs-emb">
-            <button className="fs-mine-open" onClick={() => onAdd(e.code)} aria-label={`Add the ${e.name} emblem`}>
-              <img src={`/emblems/${e.code}.svg`} alt="" loading="lazy" className="fs-emb-img" />
-              <span>{e.name}</span>
-            </button>
-            <button className="fs-mini" onClick={() => download(e.code)} aria-label={`Download the ${e.name} emblem as PNG`}>
-              <Download size={12} /> PNG
-            </button>
+      {mode === "flags" ? (
+        <>
+          <div className="fs-egrid">
+            {list.map(e => (
+              <div key={e.code} className="fs-card fs-emb">
+                <button className="fs-mine-open" onClick={() => onAdd(e.code)} aria-label={`Add the ${e.name} emblem`}>
+                  <ArtTile src={`/emblems/${e.code}.svg`} light={e.light} />
+                  <span>{e.name}</span>
+                </button>
+                <button className="fs-mini" onClick={() => download(e.code)} aria-label={`Download the ${e.name} emblem as PNG`}>
+                  <Download size={12} /> PNG
+                </button>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      {!list.length && <span style={{ fontSize: 13, color: T.muted }}>No emblem matches "{q}".</span>}
-      <span style={{ fontSize: 12, color: T.muted }}>
-        Tap an emblem to put it on your flag. Emblems are cut from the flags in Globalio (flag-icons artwork, MIT licence). Real national emblems can have legal limits on use, so keep them to creative and fictional flags.
-      </span>
+          {!list.length && <span style={{ fontSize: 13, color: T.muted }}>No emblem matches "{q}".</span>}
+          <span style={{ fontSize: 12, color: T.muted }}>
+            Tap an emblem to put it on your flag. Emblems are cut from the flags in Globalio (flag-icons artwork, MIT licence). Real national emblems can have legal limits on use, so keep them to creative and fictional flags.
+          </span>
+        </>
+      ) : !arms.list ? (
+        arms.failed ? (
+          <div style={{ display: "grid", gap: 8, justifyItems: "start" }}>
+            <span style={{ fontSize: 13, color: T.muted }}>The coats of arms didn't load. Check your connection and try again.</span>
+            <button className="fs-mini" onClick={arms.retry}><RefreshCw size={12} /> Try again</button>
+          </div>
+        ) : <span role="status" style={{ fontSize: 13, color: T.muted }}>Loading coats of arms…</span>
+      ) : (
+        <>
+          <div className="fs-egrid">
+            {armsList.map(a => (
+              <button key={a.code} className="fs-card fs-emb" onClick={() => onAddArms(a)} aria-label={`Add the ${a.name}`} title={a.name}>
+                <ArtTile src={a.thumb} light={a.light} />
+                <span>{a.country}</span>
+              </button>
+            ))}
+          </div>
+          {!armsList.length && <span style={{ fontSize: 13, color: T.muted }}>No country matches "{q}".</span>}
+          <span style={{ fontSize: 12, color: T.muted }}>
+            Tap a coat of arms to put it on your flag. The pictures come from Wikimedia Commons; each one's author and licence show when you select it, and under Export. Real national arms can have legal limits on use, so keep them to creative and fictional flags.
+          </span>
+        </>
+      )}
     </div>
+  )
+}
+
+/** A library picture on its tile: a blank, pulsing tile while it loads, and
+ *  never a broken-image icon if the file is missing. */
+function ArtTile({ src, light }: { src: string; light?: boolean }) {
+  const [state, setState] = useState<"loading" | "ready" | "missing">("loading")
+  // A picture already in the browser's cache can finish before React listens.
+  const seen = useCallback((img: HTMLImageElement | null) => { if (img?.complete && img.naturalWidth > 0) setState("ready") }, [])
+  return (
+    <span className={`fs-tile${light ? " light" : ""}${state === "loading" ? " loading" : ""}`}>
+      {state === "missing"
+        ? <span className="fs-tile-missing">No picture</span>
+        : <img ref={seen} src={src} alt="" loading="lazy" decoding="async" style={{ opacity: state === "ready" ? 1 : 0 }}
+            onLoad={() => setState("ready")} onError={() => setState("missing")} />}
+    </span>
+  )
+}
+
+/** "Image: Wikimedia Commons ↗ · Sodacan · CC BY-SA 3.0", as the Codex credits a coat of arms. */
+function ArmsCreditText({ c }: { c: ArmsCredit }) {
+  return (
+    <span className="fs-credit">
+      Image: <a href={c.commons} target="_blank" rel="noopener noreferrer">Wikimedia Commons ↗</a>
+      {c.author && <> · {c.author}</>}
+      {" · "}
+      {c.licenceUrl ? <a href={c.licenceUrl} target="_blank" rel="noopener noreferrer">{c.licence}</a> : c.licence}
+    </span>
   )
 }
 
 // A friendly score against the classic rules of flag design. Advice, never a block.
 function DesignCheck({ design, colours, parts, hasText }: { design: Design; colours: number; parts: number; hasText: boolean }) {
   const total = parts + design.overlays.length
-  const detailed = hasText || design.overlays.some(o => o.kind === "emblem") || parts > 40
+  const detailed = hasText || design.overlays.some(o => o.kind === "emblem" || o.kind === "arms") || parts > 40
   const untouched = /^(flag|real):/.test(design.base) && !Object.keys(design.parts).length && !design.overlays.length && !design.ratio
   const checks = [
     total <= 14
@@ -1516,7 +1673,16 @@ const CSS = `
 .fs-guide { stroke: ${T.cyan}; stroke-width: 2; stroke-dasharray: 8 6; pointer-events: none; vector-effect: non-scaling-stroke; }
 .fs-egrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .fs-emb { justify-items: stretch; }
-.fs-emb-img { width: 100%; aspect-ratio: 1; object-fit: contain; padding: 6px; background: ${tint(T.text, 0.1)}; border-radius: 6px; display: block; }
+.fs-card .fs-tile { display: block; position: relative; width: 100%; aspect-ratio: 1; background: ${tint(T.text, 0.1)}; border-radius: 6px; overflow: hidden; }
+.fs-card .fs-tile.light { background: ${tint(T.text, 0.32)}; }
+.fs-tile img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 6px; box-sizing: border-box; object-fit: contain; display: block; transition: opacity .15s; }
+.fs-tile.loading { animation: fsSkel 1.2s ease-in-out infinite; }
+@keyframes fsSkel { 50% { opacity: .55 } }
+.fs-card .fs-tile-missing { position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; font-size: 11px; color: ${T.muted}; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .fs-tile.loading { animation: none; } .fs-tile img { transition: none; } }
+.fs-credit { display: block; font-size: 12px; color: ${T.muted}; line-height: 1.5; overflow-wrap: anywhere; }
+.fs-credit a { color: ${T.text}; font-weight: 600; }
+.fs-credits { display: grid; gap: 8px; border: 1px solid ${T.line}; border-radius: 12px; padding: 12px; background: ${T.bg}; }
 .fs-check { border: 1px solid ${T.line}; border-radius: 12px; padding: 12px; display: grid; gap: 8px; background: ${T.bg}; }
 .fs-check ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: ${T.text}; }
 .fs-check li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.35; }

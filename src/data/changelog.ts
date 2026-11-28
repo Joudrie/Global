@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-28",
+    title: "Coats of arms in Flag Studio",
+    items: [
+      "Flag Studio's Emblems tab has a new Coats of arms list: search any country, tap its coat of arms to put it on your flag, then move, resize or rotate it like an emblem. It stays in saved flags, downloads and share links, with the image's credit in Export.",
+      "Flag Studio's emblems are sorted by country name, and pale ones like Bhutan's dragon sit on a darker tile so you can see them.",
+    ],
+  },
+  {
+    date: "2026-11-28",
     title: "A tidier Play tab and Settings",
     items: [
       "Settings is easier to read: short sections for Account, Your progress, Help and About. Patch notes now open with a button to contact support or request a feature.",

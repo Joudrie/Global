@@ -38,7 +38,9 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, max: n
   return lines
 }
 
-export async function nationCard(baseText: string, design: Design): Promise<HTMLCanvasElement> {
+/** `credit`: who made artwork on the flag that needs crediting (a coat of
+ *  arms from Wikimedia Commons), set in small type under the studio's line. */
+export async function nationCard(baseText: string, design: Design, credit = ""): Promise<HTMLCanvasElement> {
   const display = "'Playfair Display', Georgia, serif"
   const body = "Inter, system-ui, sans-serif"
   try { await Promise.all([document.fonts.load(`700 60px ${display}`), document.fonts.load(`500 22px ${body}`)]) } catch { /* fall back to system fonts */ }
@@ -100,11 +102,17 @@ export async function nationCard(baseText: string, design: Design): Promise<HTML
     for (const l of wrap(ctx, `“${motto}”`, tw, 2)) { y += 36; ctx.fillText(l, tx, y) }
   }
 
+  // With a credit underneath, the studio's line moves up to make room.
+  ctx.font = `500 14px ${body}`
+  const credits = credit ? wrap(ctx, credit, tw, 4) : []
+  const lift = credits.length ? 22 + credits.length * 18 : 0
   ctx.fillStyle = T.chartreuse
-  ctx.fillRect(tx, CARD_H - 104, 48, 3)
+  ctx.fillRect(tx, CARD_H - 104 - lift, 48, 3)
   ctx.fillStyle = T.muted
   ctx.font = `500 20px ${body}`
-  ctx.fillText("Made in Flag Studio · globalio.app", tx, CARD_H - 70)
+  ctx.fillText("Made in Flag Studio · globalio.app", tx, CARD_H - 70 - lift)
+  ctx.font = `500 14px ${body}`
+  credits.forEach((l, i) => ctx.fillText(l, tx, CARD_H - 70 - lift + 30 + i * 18))
   return canvas
 }
 
