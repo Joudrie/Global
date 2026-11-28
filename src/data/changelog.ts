@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-28",
+    title: "Real heraldic symbols in Flag Studio",
+    items: [
+      "Flag Studio's symbols are now real artwork from Wikimedia Commons instead of simple shapes: Quebec's fleur-de-lis, Canada's maple leaf, St Edward's Crown, a mural crown, a heraldic tower, anchor, sword and cross pattée, a motto scroll, a laurel wreath, the Ashoka wheel, an Irish shamrock and real shield shapes.",
+    ],
+  },
+  {
+    date: "2026-11-28",
     title: "New game: Whose Arms?",
     items: [
       "Whose Arms? shows a country's coat of arms; name the country. Easy gives four well-known choices, Medium four from the same region, and Hard has you type it. After each answer, Next sits right under the choices, with the flag beside the arms and its Codex entry below.",

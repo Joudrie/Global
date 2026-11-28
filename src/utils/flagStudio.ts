@@ -10,6 +10,7 @@
 // through exactly the same path.
 
 import { STUDIO_FLAGS } from "../data/studioFlags"
+import { SYMBOL_ART as ART } from "../data/studioSymbols"
 import type { CountryArms, ArmsCredit } from "../data/coatsOfArms"
 import type { Emblem } from "../data/emblems"
 
@@ -228,11 +229,11 @@ export const SYMBOLS: { kind: SymbolKind; name: string; d: string; evenOdd?: boo
   { kind: "stripe", name: "Stripe", d: "M-1 -.12H1V.12H-1Z" },
   { kind: "heart", name: "Heart", d: "M0 .9C-1.2 0 -.7 -1 0 -.45C.7 -1 1.2 0 0 .9Z" },
   { kind: "star4", name: "Four-point star", d: starPath(4, 0.35) },
-  { kind: "maple", name: "Maple leaf", d: MAPLE },
-  { kind: "shamrock", name: "Shamrock", d: circleAt(0, -0.42, 0.36) + circleAt(-0.4, 0.02, 0.36) + circleAt(0.4, 0.02, 0.36) + "M-.05 .1L.05 .1L.16 .95L.06 .97Z" },
-  { kind: "laurel", name: "Laurel wreath", d: laurel() },
+  { kind: "maple", name: "Maple leaf", d: ART.maple.d || MAPLE, evenOdd: ART.maple.evenOdd },
+  { kind: "shamrock", name: "Shamrock", d: ART.shamrock.d, evenOdd: ART.shamrock.evenOdd },
+  { kind: "laurel", name: "Laurel wreath", d: ART.laurel.d || laurel(), evenOdd: ART.laurel.evenOdd },
   { kind: "crescentstar", name: "Crescent and star", d: "M.317 -.5434A.75 .75 0 1 0 .317 .5434A.6 .6 0 1 1 .317 -.5434Z" + starAt(5, 0.382, 0.52, 0, 0.3) },
-  { kind: "wheel", name: "Wheel", d: wheel() },
+  { kind: "wheel", name: "Wheel", d: ART.wheel.d || wheel(), evenOdd: ART.wheel.evenOdd },
   { kind: "chevron", name: "Chevron", d: "M-1 -1L.3 0L-1 1L-1 .62L-.2 0L-1 -.62Z" },
   { kind: "nordic", name: "Nordic cross", d: "M-1 -.1H1V.1H-1Z" + "M-.44 -.6667H-.24V.6667H-.44Z" },
   { kind: "saltire", name: "Saltire", d: "M-1 -.6667L-.86 -.6667L1 .5733L1 .6667L.86 .6667L-1 -.5733Z" + "M1 -.6667L.86 -.6667L-1 .5733L-1 .6667L-.86 .6667L1 -.5733Z" },
@@ -241,20 +242,20 @@ for (const s of SYMBOLS) s.group = "basic"
 SYMBOLS.push(
   { kind: "mountains", name: "Mountains", d: "M-1 .6L-.42 -.45L-.12 .02L.25 -.68L1 .6Z", group: "basic" },
   { kind: "waves", name: "Waves", d: waves(), group: "basic" },
-  { kind: "shield", name: "Shield", d: heater(1), group: "crest" },
-  { kind: "shieldround", name: "Round shield", d: "M-.8 -.95H.8V.2A.8 .8 0 0 1 -.8 .2Z", group: "crest" },
-  { kind: "shieldfrench", name: "French shield", d: "M-.8 -.95H.8V.62Q.8 .82 .58 .82H.16L0 1L-.16 .82H-.58Q-.8 .82 -.8 .62Z", group: "crest" },
-  { kind: "shieldcurved", name: "Curved shield", d: "M-.8 -.82Q0 -1.05 .8 -.82V.05C.8 .55 .38 .85 0 1C-.38 .85 -.8 .55 -.8 .05Z", group: "crest" },
-  { kind: "cartouche", name: "Oval", d: "M-.7 0A.7 1 0 1 0 .7 0A.7 1 0 1 0 -.7 0Z", group: "crest" },
-  { kind: "shieldborder", name: "Shield border", d: heater(1) + heater(.84), evenOdd: true, group: "crest" },
-  { kind: "crown", name: "Crown", d: "M-.88 .5L-.95 -.32L-.5 .06L-.25 -.58L0 -.08L.25 -.58L.5 .06L.95 -.32L.88 .5Z" + "M-.9 .58H.9V.82H-.9Z" + circleAt(-.95, -.42, .11) + circleAt(-.25, -.68, .11) + circleAt(.25, -.68, .11) + circleAt(.95, -.42, .11) + circleAt(0, -.18, .1), group: "crest" },
-  { kind: "muralcrown", name: "Mural crown", d: mural(), group: "crest" },
-  { kind: "scroll", name: "Scroll", d: "M-1 -.16H-.72V-.3H.72V-.16H1L.86 .06L1 .28H.72V.14H-.72V.28H-1L-.86 .06Z", group: "crest" },
-  { kind: "fleur", name: "Fleur-de-lis", d: "M0 -1C.24 -.72 .26 -.36 0 -.04C-.26 -.36 -.24 -.72 0 -1Z" + "M.08 -.04C.24 -.46 .74 -.58 .86 -.22C.94 .04 .66 .2 .54 .04C.7 0 .72 -.2 .6 -.25C.44 -.3 .26 -.12 .16 .1Z" + "M-.08 -.04C-.24 -.46 -.74 -.58 -.86 -.22C-.94 .04 -.66 .2 -.54 .04C-.7 0 -.72 -.2 -.6 -.25C-.44 -.3 -.26 -.12 -.16 .1Z" + "M-.46 .06H.46V.22H-.46Z" + "M-.1 .22H.1L.2 .7C.08 .58 -.08 .58 -.2 .7Z" + "M-.2 .7C-.3 .9 -.46 .9 -.5 .78C-.38 .82 -.3 .72 -.24 .6Z" + "M.2 .7C.3 .9 .46 .9 .5 .78C.38 .82 .3 .72 .24 .6Z", group: "crest" },
-  { kind: "tower", name: "Tower", d: "M-.55 1V-.45H-.72V-.88H-.44V-.68H-.14V-.88H.14V-.68H.44V-.88H.72V-.45H.55V1Z" + "M-.18 1V.56A.18 .18 0 0 1 .18 .56V1Z" + "M-.32 -.22H-.16V.04H-.32Z" + "M.16 -.22H.32V.04H.16Z", evenOdd: true, group: "crest" },
-  { kind: "anchor", name: "Anchor", d: circleAt(0, -.82, .17) + circleAt(0, -.82, .08, true) + "M-.07 -.66H.07V.86H-.07Z" + "M-.44 -.52H.44V-.39H-.44Z" + "M-.78 .25A.8 .8 0 0 0 .78 .25L.64 .27A.66 .66 0 0 1 -.64 .27Z" + "M-.94 .08L-.6 .2L-.84 .44Z" + "M.94 .08L.6 .2L.84 .44Z", group: "crest" },
-  { kind: "sword", name: "Sword", d: "M0 -1L.07 -.86V.44H-.07V-.86Z" + "M-.36 .44H.36V.56H-.36Z" + "M-.05 .56H.05V.86H-.05Z" + circleAt(0, .92, .08), group: "crest" },
-  { kind: "pattee", name: "Cross pattée", d: pattee(), group: "crest" },
+  { kind: "shield", name: "Shield", d: ART.shield.d || heater(1), evenOdd: ART.shield.evenOdd, group: "crest" },
+  { kind: "shieldround", name: "Round shield", d: ART.shieldround.d, evenOdd: ART.shieldround.evenOdd, group: "crest" },
+  { kind: "shieldfrench", name: "French shield", d: ART.shieldfrench.d, evenOdd: ART.shieldfrench.evenOdd, group: "crest" },
+  { kind: "shieldcurved", name: "Curved shield", d: ART.shieldcurved.d, evenOdd: ART.shieldcurved.evenOdd, group: "crest" },
+  { kind: "cartouche", name: "Oval", d: ART.cartouche.d, evenOdd: ART.cartouche.evenOdd, group: "crest" },
+  { kind: "shieldborder", name: "Shield border", d: ART.shieldborder.d || heater(1) + heater(.84), evenOdd: ART.shieldborder.evenOdd, group: "crest" },
+  { kind: "crown", name: "Crown", d: ART.crown.d, evenOdd: ART.crown.evenOdd, group: "crest" },
+  { kind: "muralcrown", name: "Mural crown", d: ART.muralcrown.d || mural(), evenOdd: ART.muralcrown.evenOdd, group: "crest" },
+  { kind: "scroll", name: "Scroll", d: ART.scroll.d, evenOdd: ART.scroll.evenOdd, group: "crest" },
+  { kind: "fleur", name: "Fleur-de-lis", d: ART.fleur.d, evenOdd: ART.fleur.evenOdd, group: "crest" },
+  { kind: "tower", name: "Tower", d: ART.tower.d, evenOdd: ART.tower.evenOdd, group: "crest" },
+  { kind: "anchor", name: "Anchor", d: ART.anchor.d, evenOdd: ART.anchor.evenOdd, group: "crest" },
+  { kind: "sword", name: "Sword", d: ART.sword.d, evenOdd: ART.sword.evenOdd, group: "crest" },
+  { kind: "pattee", name: "Cross pattée", d: ART.pattee.d || pattee(), evenOdd: ART.pattee.evenOdd, group: "crest" },
 )
 
 /** Symbols that span the whole flag start at full width. */
