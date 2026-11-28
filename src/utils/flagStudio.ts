@@ -10,6 +10,8 @@
 // through exactly the same path.
 
 import { STUDIO_FLAGS } from "../data/studioFlags"
+import type { CountryArms, ArmsCredit } from "../data/coatsOfArms"
+import type { Emblem } from "../data/emblems"
 
 export type SymbolKind =
   | "star5" | "star6" | "star7" | "sun" | "disc" | "ring" | "crescent"
@@ -21,10 +23,11 @@ export type SymbolKind =
 
 export interface Overlay {
   id: string
-  kind: SymbolKind | "emblem" | "image"
+  kind: SymbolKind | "emblem" | "image" | "arms"
   emblem?: string // emblem code when kind is "emblem"
+  arms?: string   // a country's code ("fr") when kind is "arms": its current coat of arms
   src?: string    // an uploaded picture (data URL) when kind is "image"
-  ratio?: number  // the uploaded picture's width / height
+  ratio?: number  // the uploaded picture's (or the coat of arms') width / height
   x: number     // centre, in flag units (the flag is always 1000 wide)
   y: number
   size: number  // diameter in flag units
@@ -275,6 +278,7 @@ export const overlayTransform = (o: Overlay, scaled = true) =>
 export function overlayMarkup(o: Overlay): string {
   if (o.kind === "emblem") return `<g transform="${overlayTransform(o, false)}">${emblemInner(o)}</g>`
   if (o.kind === "image") return `<g transform="${overlayTransform(o, false)}">${imageInner(o)}</g>`
+  if (o.kind === "arms") return `<g transform="${overlayTransform(o, false)}">${armsInner(o)}</g>`
   const s = symbolOf(o.kind)
   return `<path d="${s.d}" fill="${o.color}"${s.evenOdd ? ' fill-rule="evenodd"' : ""} transform="${overlayTransform(o)}"/>`
 }
@@ -300,9 +304,13 @@ export function loadEmblem(code: string): Promise<string> {
   return p
 }
 
-/** Load every emblem a design uses, so it can be composed synchronously. */
+/** Load every emblem and coat of arms a design uses, so it can be composed
+ *  synchronously. One that fails to load is left out, never an error. */
 export const ensureEmblems = (d: Pick<Design, "overlays">) =>
-  Promise.all(d.overlays.filter(o => o.kind === "emblem" && o.emblem).map(o => loadEmblem(o.emblem!).catch(() => "")))
+  Promise.all([
+    ...d.overlays.filter(o => o.kind === "emblem" && o.emblem).map(o => loadEmblem(o.emblem!).catch(() => "")),
+    ...d.overlays.filter(o => o.kind === "arms" && o.arms).map(o => loadArms(o.arms!).catch(() => null)),
+  ])
 
 const emblemBox = (text: string) => {
   const m = text.match(/viewBox="([^"]+)"/)
@@ -351,8 +359,10 @@ const tinted = (o: Overlay, body: string) => {
 /** Width and height of any overlay's artwork in flag units. */
 export function overlaySize(o: Overlay): { w: number; h: number } {
   if (o.kind === "emblem") return emblemSize(o)
-  if (o.kind === "image") {
-    const r = o.ratio && o.ratio > 0 ? o.ratio : 1
+  if (o.kind === "image" || o.kind === "arms") {
+    // A coat of arms goes by its picture once loaded; until then, by the ratio it was added with.
+    const loaded = o.kind === "arms" && o.arms ? armsArt.get(armsCode(o.arms))?.ratio : undefined
+    const r = loaded ?? (o.ratio && o.ratio > 0 ? o.ratio : 1)
     return r >= 1 ? { w: o.size, h: o.size / r } : { w: o.size * r, h: o.size }
   }
   return { w: o.size, h: o.size }
@@ -360,10 +370,15 @@ export function overlaySize(o: Overlay): { w: number; h: number } {
 
 const escAttr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")
 
+/** A raster picture (a data URL) centred on 0,0 at the overlay's size. */
+const picture = (o: Overlay, uri: string) => {
+  const { w, h } = overlaySize(o)
+  return tinted(o, `<image href="${escAttr(uri)}" x="${(-w / 2).toFixed(1)}" y="${(-h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"/>`)
+}
+
 export function imageInner(o: Overlay): string {
   if (!o.src || !/^data:image\/(png|jpeg|webp|gif);base64,/.test(o.src)) return ""
-  const { w, h } = overlaySize(o)
-  return tinted(o, `<image href="${escAttr(o.src)}" x="${(-w / 2).toFixed(1)}" y="${(-h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"/>`)
+  return picture(o, o.src)
 }
 
 /** Shrink an uploaded picture to at most `max` pixels and turn it into a
@@ -395,6 +410,98 @@ export async function prepareUpload(file: File, max = 640): Promise<{ src: strin
     if (src.length > 700_000) src = encode(Math.round(max * 0.6))
     return { src, ratio: w0 / h0 }
   } finally { URL.revokeObjectURL(url) }
+}
+
+// ── Coats of arms ──────────────────────────────────────────────────────────
+// Each country's current coat of arms, self-hosted from Wikimedia Commons
+// (src/data/coatsOfArms.ts holds the names and credits; it loads only when
+// the studio needs them). A design stores just the country code, so share
+// links stay short. The PNG is kept as a data URL once fetched: an exported
+// PNG, a My flags thumbnail and the nation card are SVGs drawn as images,
+// which can't fetch files of their own.
+
+/** A country code as a design stores it: two lower-case letters ("fr"). */
+export const ARMS_CODE = /^[a-z]{2}$/
+export const armsCode = (code: string) => code.toLowerCase().replace(/[^a-z]/g, "").slice(0, 2)
+/** The PNG behind a coat of arms. A root path, so scripts/test-site.mjs rebases it under /Global/. */
+export const armsUrl = (code: string) => `/arms/${armsCode(code)}.png`
+
+interface ArmsArt { uri: string; ratio: number }
+const armsCache = new Map<string, Promise<ArmsArt>>()
+const armsArt = new Map<string, ArmsArt>()
+
+const blobUri = (blob: Blob) => new Promise<string>((resolve, reject) => {
+  const r = new FileReader()
+  r.onload = () => resolve(String(r.result))
+  r.onerror = () => reject(r.error ?? new Error("read"))
+  r.readAsDataURL(blob)
+})
+
+export function loadArms(code: string): Promise<ArmsArt> {
+  const c = armsCode(code)
+  let p = armsCache.get(c)
+  if (p) return p
+  p = (ARMS_CODE.test(c) ? fetch(armsUrl(c)) : Promise.reject(new Error("code")))
+    .then(r => {
+      if (!r.ok) throw new Error(String(r.status))
+      return r.blob()
+    })
+    .then(async blob => {
+      // A missing file can come back as the app's own page: only a picture will do.
+      if (!blob.type.startsWith("image/")) throw new Error("not an image")
+      const uri = await blobUri(blob)
+      const img = new Image()
+      await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = () => reject(new Error("decode")); img.src = uri })
+      const art = { uri, ratio: img.naturalWidth > 0 && img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : 1 }
+      armsArt.set(c, art)
+      return art
+    })
+  p.catch(() => armsCache.delete(c))
+  armsCache.set(c, p)
+  return p
+}
+
+/** Whether a coat of arms' picture has loaded, so it can be drawn. */
+export const armsReady = (code: string) => armsArt.has(armsCode(code))
+
+/** The coat of arms, positioned around 0,0 (and tinted if the overlay has a colour), or "" until it loads. */
+export function armsInner(o: Overlay): string {
+  const art = o.arms ? armsArt.get(armsCode(o.arms)) : undefined
+  return art ? picture(o, art.uri) : ""
+}
+
+/** One coat of arms in Flag Studio's library. */
+export interface ArmsEntry extends ArmsCredit {
+  code: string     // "fr", as a design stores it
+  country: string  // "France": the library is listed and searched by this
+  name: string     // "Coat of arms of France"
+  thumb: string
+  ratio: number
+  light?: boolean  // mostly white or pale: shown on a darker tile
+}
+
+const byName = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" })
+
+/** Every country's current coat of arms, A–Z by the country's name. */
+export function armsLibrary(arms: CountryArms[], countries: { code: string; name: string }[]): ArmsEntry[] {
+  const names = new Map(countries.map(f => [f.code.toUpperCase(), f.name]))
+  return arms.map(a => ({
+    code: armsCode(a.code), country: names.get(a.code.toUpperCase()) ?? a.name, name: a.name, thumb: a.thumb, ratio: a.ratio,
+    ...(a.light ? { light: true } : {}),
+    commons: a.commons, author: a.author, licence: a.licence, ...(a.licenceUrl ? { licenceUrl: a.licenceUrl } : {}),
+  })).sort((a, b) => byName(a.country, b.country))
+}
+
+/** The flag emblems, A–Z by country name (the data is in code order). */
+export const emblemLibrary = (emblems: Emblem[]): Emblem[] => [...emblems].sort((a, b) => byName(a.name, b.name))
+
+/** The credit for the coats of arms a design uses, for the nation card:
+ *  "From Wikimedia Commons: Great Seal of France by Jacques-Jean Barre (CC BY 3.0)". */
+export function armsCreditLine(credits: (ArmsCredit & { name: string })[]): string {
+  const seen = new Set<string>()
+  const parts = credits.filter(c => !seen.has(c.commons) && seen.add(c.commons))
+    .map(c => `${c.name}${c.author ? ` by ${c.author}` : ""} (${c.licence})`)
+  return parts.length ? `From Wikimedia Commons: ${parts.join("; ")}` : ""
 }
 
 // ── Colours ────────────────────────────────────────────────────────────────
@@ -640,7 +747,7 @@ export function drawnFills(d: Pick<Design, "base" | "ratio" | "stripes" | "parts
 }
 
 /** A finished SVG for a drawn base (layouts and stripes) without the DOM, so
- *  it also runs in Node. Symbols only: emblems need their files loaded. */
+ *  it also runs in Node. Symbols only: emblems and arms need their files loaded. */
 export function drawnSvg(d: Design): string {
   const text = baseTextSync(d)
   if (!text) return ""
@@ -650,7 +757,7 @@ export function drawnSvg(d: Design): string {
   const w = vb ? +vb[1] : 900, hh = vb ? +vb[2] : 600
   const H = Math.round(FLAG_W * hh / w)
   const inner = body.replace(/^<svg[^>]*>/, `<svg width="${FLAG_W}" height="${H}" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none">`)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FLAG_W} ${H}" preserveAspectRatio="none">${inner}${d.overlays.filter(o => o.kind !== "emblem").map(overlayMarkup).join("")}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FLAG_W} ${H}" preserveAspectRatio="none">${inner}${d.overlays.filter(o => o.kind !== "emblem" && o.kind !== "arms").map(overlayMarkup).join("")}</svg>`
 }
 
 // ── Share links ────────────────────────────────────────────────────────────
@@ -665,7 +772,10 @@ export function encodeDesign(d: Design): string {
     n: d.name.slice(0, 60),
     b: d.base,
     p: d.parts,
-    o: d.overlays.filter(o => o.kind !== "image").map(o => [o.kind, Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot), o.color, ...(o.emblem ? [o.emblem] : [])]),
+    // [kind, x, y, size, rot, colour] plus the emblem's code, or the country
+    // whose coat of arms it is: ["arms", 500, 333, 400, 0, "", "fr"].
+    o: d.overlays.filter(o => o.kind !== "image").map(o => [o.kind, Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot), o.color,
+      ...(o.kind === "arms" ? [armsCode(o.arms ?? "")] : o.emblem ? [o.emblem] : [])]),
     ...(d.ratio ? { r: +d.ratio.toFixed(4) } : {}),
     ...(d.stripes ? { s: { d: d.stripes.dir, w: d.stripes.w.map(n => +n.toFixed(3)) } } : {}),
     ...(d.motto ? { m: d.motto.slice(0, 80) } : {}),
@@ -695,12 +805,14 @@ export function decodeDesign(s: string): Design | null {
     }
     const overlays: Overlay[] = Array.isArray(json.o) ? (json.o as unknown[]).slice(0, 60).flatMap(raw => {
       if (!Array.isArray(raw)) return []
-      const [kind, x, y, size, rot, color, emblem] = raw
-      const isEmblem = kind === "emblem"
-      if (!(SYMBOL_KINDS.has(kind as SymbolKind) || isEmblem) || ![x, y, size, rot].every(n => typeof n === "number" && isFinite(n))) return []
-      if (typeof color !== "string" || !(HEX.test(color) || (isEmblem && color === ""))) return []
-      if (isEmblem && !(typeof emblem === "string" && /^[a-z-]{2,10}$/.test(emblem))) return []
-      return [{ id: newId(), kind, x, y, size: Math.max(4, Math.min(3000, size)), rot: ((rot % 360) + 360) % 360, color, ...(isEmblem ? { emblem } : {}) }]
+      const [kind, x, y, size, rot, color, ref] = raw
+      const isEmblem = kind === "emblem", isArms = kind === "arms"
+      if (!(SYMBOL_KINDS.has(kind as SymbolKind) || isEmblem || isArms) || ![x, y, size, rot].every(n => typeof n === "number" && isFinite(n))) return []
+      if (typeof color !== "string" || !(HEX.test(color) || ((isEmblem || isArms) && color === ""))) return []
+      if (isEmblem && !(typeof ref === "string" && /^[a-z-]{2,10}$/.test(ref))) return []
+      if (isArms && !(typeof ref === "string" && ARMS_CODE.test(ref))) return []
+      return [{ id: newId(), kind, x, y, size: Math.max(4, Math.min(3000, size)), rot: ((rot % 360) + 360) % 360, color,
+        ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : {}) }]
     }) : []
     const name = typeof json.n === "string" && json.n.trim() ? json.n.slice(0, 60) : "Shared flag"
     const ratio = typeof json.r === "number" && json.r >= 0.5 && json.r <= 3 ? json.r : undefined
