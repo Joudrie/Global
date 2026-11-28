@@ -369,10 +369,12 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
 
         {answer && (
           <div className="ca-fade" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <Reveal a={a} answer={answer} verdict={verdict} />
+            {/* Next sits right under the choices, so moving on never needs a
+                scroll; the flag, name and Codex panel follow below it. */}
             <div ref={nextWrap}>
               <PrimaryButton accent={ACC} onClick={next}>{last ? "See results" : "Next"}</PrimaryButton>
             </div>
+            <Reveal a={a} answer={answer} verdict={verdict} />
           </div>
         )}
       </main>

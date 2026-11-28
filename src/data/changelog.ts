@@ -7,7 +7,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-28",
     title: "New game: Whose Arms?",
     items: [
-      "Whose Arms? shows a country's coat of arms; name the country. Easy gives four well-known choices, Medium four from the same region, and Hard has you type it. After each answer you see the flag beside the arms, and you can open its Codex entry.",
+      "Whose Arms? shows a country's coat of arms; name the country. Easy gives four well-known choices, Medium four from the same region, and Hard has you type it. After each answer, Next sits right under the choices, with the flag beside the arms and its Codex entry below.",
       "Every country now has a coat of arms in the Codex: Libya, Oman and Nicaragua joined, and Lebanon and Turkey show their widely used emblems, marked unofficial since neither has an official one. They're in Flag Studio and the Coats of Arms flashcards too.",
     ],
   },
