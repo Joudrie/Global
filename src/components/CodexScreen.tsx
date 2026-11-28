@@ -806,7 +806,7 @@ function ArmsRow({ arms: a, country, color, open, onToggle }: { arms: CountryArm
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{country}</div>
           <div className="truncate" style={{ color: T.muted, marginTop: 2, fontSize: 11, opacity: 0.75 }}>
-            {armsTerm(a.name)}{a.former.length > 0 && ` · ${a.former.length} former`}
+            {armsTerm(a.name)}{a.unofficial && ' · unofficial'}{a.former.length > 0 && ` · ${a.former.length} former`}
           </div>
         </div>
         <span className="codex-chev" style={{ color, fontSize: 18, transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</span>

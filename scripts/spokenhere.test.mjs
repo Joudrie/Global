@@ -163,7 +163,7 @@ test('slice colours: one hue per family, lighter for each further slice, labels 
 
 // ── Wiring ────────────────────────────────────────────────────────────────
 
-test('Spoken Here sits after Guess the Language on Loremaster, and every count says 57', () => {
+test('Spoken Here sits after Guess the Language on Loremaster, and every count says 58', () => {
   const ids = REGISTRY.map(e => e.id)
   assert.equal(ids[ids.indexOf('language') + 1], 'spoken')
   const e = REGISTRY.find(x => x.id === 'spoken')
@@ -171,13 +171,13 @@ test('Spoken Here sits after Guess the Language on Loremaster, and every count s
   assert.equal(e.group, 'Loremaster')
   assert.ok(e.subtitle.length <= 22, 'fits a 140px tile')
   assert.ok(!e.sandbox && !e.tool)
-  assert.equal(GAME_COUNT, 57)
+  assert.equal(GAME_COUNT, 58)
   assert.match(read('src/App.tsx'), /screen === "spoken"/)
   assert.match(read('src/components/icons.tsx'), /spoken: \w+/)
   assert.match(read('src/components/GamePoster.tsx'), /case "spoken":/)
   const desc = read('scripts/prerender.mjs').match(/spoken: '((?:[^'\\]|\\.)*)'/)?.[1] ?? assert.fail('no prerender description')
   assert.match(desc, new RegExp(`\\b${LANGUAGE_SHARES.length} countries`), 'the country count matches the data')
-  for (const f of ['index.html', 'public/manifest.webmanifest']) assert.match(read(f), /\b57 (free games|ways to play|flag and geography games)/, f)
+  for (const f of ['index.html', 'public/manifest.webmanifest']) assert.match(read(f), /\b58 (free games|ways to play|flag and geography games)/, f)
   const screen = read('src/components/SpokenHereScreen.tsx')
   assert.match(screen, /globalio_spoken_best/)
   assert.match(screen, /Hard: only the families are shown/)

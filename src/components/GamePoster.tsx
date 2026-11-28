@@ -671,6 +671,25 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
           </div>
         </div>
       ) }
+    case "whosearms": {
+      // Kenya's coat of arms and, beside it, the flag it belongs to still
+      // hidden: a dashed card with a question mark. On a tile the pair sits
+      // left and low, clear of the favourite star; on a square it stacks.
+      const tile = !hero && !sq
+      const w = hero ? 60 : sq ? 30 : 34
+      return { bleed: false, node: (
+        <div style={{ ...box, background: wash, display: "flex", flexDirection: sq ? "column" : "row",
+          alignItems: tile ? "flex-end" : "center", justifyContent: tile ? "flex-start" : "center",
+          gap: hero ? 14 : sq ? 4 : 6, padding: tile ? "0 0 6px 10px" : 0 }}>
+          <img src="/arms/ke.png" alt="" loading="lazy" decoding="async"
+            style={{ height: hero ? "78%" : sq ? "52%" : "86%", aspectRatio: "1 / 1", objectFit: "contain", display: "block", flexShrink: 0,
+              filter: `drop-shadow(0 2px 4px ${tint(T.text, 0.3)})` }} />
+          {!sq && <span aria-hidden style={{ width: hero ? 16 : 8, height: 2, flexShrink: 0, marginBottom: tile ? w / 3 - 1 : 0, background: tint(accent, 0.6) }} />}
+          <span style={{ width: w, aspectRatio: "3 / 2", flexShrink: 0, borderRadius: 4, border: `1.5px dashed ${tint(accent, 0.75)}`, background: `${T.surface}B0`,
+            display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 800, fontSize: w * 0.42, lineHeight: 1, color: accent }}>?</span>
+        </div>
+      ) }
+    }
     case "twotruths":
       // Three statements about a country — two check out, one is the lie.
       return { bleed: false, node: (

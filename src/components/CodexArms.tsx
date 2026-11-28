@@ -44,6 +44,12 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
 
       <div className="flex items-start justify-between gap-2 mb-1.5">
         <h3 className="geo-display font-bold text-sm" style={{ color: T.text, margin: 0 }}>{arms.name}</h3>
+        {arms.unofficial && (
+          <span className="text-xs px-2 py-0.5 rounded-full flex-shrink-0"
+            style={{ background: T.surface, color: T.muted, border: `1px solid ${T.line}`, whiteSpace: 'nowrap' }}>
+            Unofficial
+          </span>
+        )}
         {arms.adopted && (
           <span className="text-xs px-2 py-0.5 rounded-full flex-shrink-0"
             style={{ background: tint(ACCENT.codex, 0.12), color: ACCENT.codex, border: `1px solid ${tint(ACCENT.codex, 0.25)}`, whiteSpace: 'nowrap', fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>

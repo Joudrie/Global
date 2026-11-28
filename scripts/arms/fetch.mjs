@@ -43,9 +43,11 @@
 //    say whose arms they are). The rest show "coming soon". Run with --why to
 //    see every image's verdict.
 // 5. Wikimedia Commons: each file's page, author and licence (extmetadata).
-//    Files that aren't on Commons or aren't public domain / Creative Commons
-//    are left out and printed. Thumbnails come from Commons, are trimmed and
-//    shrunk with ImageMagick and squeezed with pngquant when installed:
+//    Files that aren't on Commons or aren't public domain, Creative Commons or
+//    another free licence that asks only for credit ({{Attribution}}, a
+//    government's Open Government Licence) are left out and printed.
+//    Thumbnails come from Commons, are trimmed and shrunk with ImageMagick and
+//    squeezed with pngquant when installed:
 //      public/arms/<code>.png        current, fits 320×320 (the detail)
 //      public/arms/thumb/<code>.png  current, fits 120×120 (the list row)
 //      public/arms/<code>-<n>.png    former, fits 240×240
@@ -78,7 +80,8 @@ const SIZES = { detail: 320, thumb: 120, former: 240 }
 // Wikidata items that share a country's ISO code but aren't the state.
 const NOT_THE_STATE = new Set(['Q644636' /* Cyprus, the island */])
 // Checked by hand (2026-11): countries whose English Wikipedia infobox shows
-// no coat of arms.
+// no coat of arms. `name` replaces the article's title as the emblem's name;
+// `unofficial` marks arms no law adopted, in wide use all the same.
 const CURRENT = {
   // Official arms; the infobox leaves them out by editors' choice (its FAQ).
   CA: { file: 'Royal Coat of arms of Canada.svg', why: 'English Wikipedia\'s infobox leaves the arms out by editors\' choice; the file is Wikidata\'s (P94)' },
@@ -87,12 +90,18 @@ const CURRENT = {
   GB: { file: 'Coat of arms of the United Kingdom (2022, variant 2).svg', article: 'Coat of arms of the United Kingdom', why: 'the infobox shows both variants side by side; this is Wikidata\'s preferred one (used outside Scotland)' },
   // No official arms or emblem: the infobox shows the Great Seal instead.
   FR: { file: 'Great Seal of France.svg', article: 'Great Seal of France', note: 'France has no official coat of arms or emblem. Wikipedia shows its Great Seal instead.' },
+  // No national emblem since 2011 (the Constitutional Declaration names none).
+  // The emblem article's infobox shows the Government of National Unity's seal
+  // (2021), as Wikidata does (P94, preferred rank).
+  LY: { file: 'Seal of the Government of National Unity (Libya).svg', article: 'National Emblem of Libya', name: 'Seal of Libya\'s Government of National Unity', note: 'Libya has had no official national emblem since 2011. Wikipedia shows the seal of its Government of National Unity (2021) instead.' },
+  // No official arms or emblem; the emblem articles' infoboxes show the ones
+  // in use, and say they are unofficial.
+  LB: { file: 'Coat of arms of Lebanon.svg', article: 'Coat of arms of Lebanon', unofficial: true, note: 'Lebanon has never officially adopted a coat of arms. This one, a cedar on a red shield, is widely used all the same.' },
+  TR: { file: 'Emblem of Turkey.svg', article: 'Emblems of Turkey', name: 'Emblem of Turkey', unofficial: true, note: 'Turkey has no official coat of arms or emblem (its constitution names none). This crescent and star, from the flag, stands in for one on passports and at embassies.' },
 }
-const SKIP = {
-  LB: 'Lebanon\'s coat of arms is unofficial, and Wikipedia\'s infobox shows none.',
-  LY: 'Libya has had no national emblem since 2011, and Wikipedia\'s infobox shows none.',
-  TR: 'Turkey has no official coat of arms or emblem (its constitution names none), and Wikipedia\'s infobox shows none.',
-}
+// Countries left out by hand, with the reason the Codex gives. None for now:
+// a country with no free image at all goes here, so it isn't left out silently.
+const SKIP = {}
 // Former names a gallery caption may use for the country.
 const ALIASES = {
   BY: ['Byelorussian', 'Belarusian'], BJ: ['Dahomey'], BF: ['Upper Volta'], BW: ['Bechuanaland'], BZ: ['British Honduras'],
@@ -105,6 +114,7 @@ const ALIASES = {
   VU: ['New Hebrides'], TV: ['Ellice Islands'], SO: ['Somali'], TG: ['Togoland'], PG: ['Papua', 'New Guinea'], CH: ['Swiss', 'Helvetic'],
   VA: ['Holy See', 'Papal States'], NO: ['Norwegian'], SK: ['Slovak'], TJ: ['Tajik'], TM: ['Turkmen'], AE: ['Trucial States'], RU: ['Russian Empire', 'Russian SFSR', 'Russian Soviet Federative Socialist Republic', 'Tsardom of Russia'], GB: ['Great Britain', 'Kingdom of Great Britain', 'England'], CF: ['Central African Empire'], MY: ['Malaya', 'Federation of Malaya'], GW: ['Portuguese Guinea'], DE: ['German Empire', 'German Reich', 'North German Confederation'], LA: ['Lao'], DJ: ['French Somaliland', 'Afars and Issas'], KI: ['Gilbert and Ellice'], AZ: ['Azerbaijani'],
   AM: ['Armenian'], GE: ['Georgian'], HR: ['Croatian'], EE: ['Estonian'], LV: ['Latvian'], LT: ['Lithuanian'], MN: ['Mongolian'],
+  LY: ['Libyan Arab Republic'],
 }
 // Gallery entries that pass the rules below but aren't the country's arms
 // (checked by hand), by file name.
@@ -138,9 +148,13 @@ const FORMER_DROP = new Set([
   // Comoros: Wikidata and the file title say 1978–2016, the article 1978–2001
   // (for its own copy of the seal, which stays).
   'Seal of the Comoros (1978-2016).svg',
+  // Libya: Italian Libya's arms (1940–1943) carry Fascist Italy's fasces in
+  // chief; and the seal of its parliament (2012–2014), not the state's, like
+  // the National Transitional Council's seals the rules already leave out.
+  'Coat of arms of Libya (1940–1943).svg', 'Seal of the General National Congress of Libya.png',
 ])
 // Former national emblems that the word filters would throw out ("royal").
-const FORMER_ALLOW = new Set(['Royal Seal of the Kingdom of Laos.svg'])
+const FORMER_ALLOW = new Set(['Royal Seal of the Kingdom of Laos.svg', 'Coat of arms of the Kingdom of Libya.svg'])
 
 // ── HTTP, cached ─────────────────────────────────────────────────────────────
 fs.mkdirSync(CACHE_DIR, { recursive: true })
@@ -152,10 +166,11 @@ async function fetchRetry(url, init = {}) {
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(url, { ...init, headers: { 'User-Agent': UA, ...init.headers }, signal: AbortSignal.timeout(110_000) })
       .catch(err => ({ ok: false, status: 0, text: async () => String(err), headers: new Headers() }))
-    if (res.ok) { await sleep(500); return res } // be polite between requests
-    // Wikimedia answers 429 in bursts to shared addresses: wait and retry.
-    if (attempt >= 15 || ![0, 429, 500, 502, 503, 504].includes(res.status)) throw new Error(`${res.status} ${url}: ${(await res.text()).slice(0, 200)}`)
-    const wait = Number(res.headers.get('retry-after')) || Math.min(30, 2 * attempt)
+    if (res.ok) { await sleep(1000); return res } // be polite between requests
+    // Wikimedia answers 429 in long bursts to shared addresses: back off
+    // slowly (up to two minutes a try) and keep trying for well over an hour.
+    if (attempt >= 40 || ![0, 429, 500, 502, 503, 504].includes(res.status)) throw new Error(`${res.status} ${url}: ${(await res.text()).slice(0, 200)}`)
+    const wait = Number(res.headers.get('retry-after')) || Math.min(120, 5 * attempt)
     process.stderr.write(`  ${res.status}, retrying in ${wait}s\n`)
     await sleep(wait * 1000)
   }
@@ -292,7 +307,7 @@ for (const f of countries) {
   const source = hand ? 'checked by hand' : info && wdFiles.includes(info) ? 'Wikipedia and Wikidata agree' : info ? 'Wikipedia infobox' : 'Wikidata'
   if (hand) notes.push(`${f.code}: ${hand.why ?? hand.note}`)
   else if (info && !wdFiles.includes(info)) notes.push(`${f.code}: infobox "${info}" ≠ Wikidata ${wdFiles.map(x => `"${x}"`).join(', ') || '(none)'}`)
-  picks.push({ f, w, file, source, type: plain(type), article: hand?.article ?? typeLink ?? w?.arms?.title, note: hand?.note })
+  picks.push({ f, w, file, source, type: plain(type), article: hand?.article ?? typeLink ?? w?.arms?.title, name: hand?.name, unofficial: hand?.unofficial, note: hand?.note })
 }
 
 // ── 3. The emblems' own articles: name, intro, galleries ────────────────────
@@ -500,6 +515,7 @@ const NAME_FIX = [
   [/\bthe republic of the united Netherlands\b/, 'the Republic of the United Netherlands'],
   [/^\d+(st|nd|rd|th) coat of arms of /i, 'Coat of arms of '],
   [/ of Russian Empire\b/, ' of the Russian Empire'],
+  [/ of Libyan Arab Republic\b/, ' of the Libyan Arab Republic'],
   [/\bCoat of arms of Soviet Armenia\b/, 'Coat of arms of the Armenian SSR'],
   [/ of The /g, ' of the '],
   [/^Coat of arms of (the )?Austro-Hungarian condominium of /, 'Coat of arms of Austro-Hungarian '],
@@ -682,7 +698,7 @@ async function commonsInfo(files) {
   for (const group of chunks([...new Set(files)], 40)) {
     const d = await api('commons.wikimedia.org', {
       action: 'query', prop: 'imageinfo', redirects: '1', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '500',
-      iiextmetadatafilter: 'LicenseShortName|License|LicenseUrl|Artist|NonFree',
+      iiextmetadatafilter: 'LicenseShortName|License|LicenseUrl|Artist|Attribution|NonFree',
       titles: group.map(x => `File:${x}`).join('|'),
     })
     const to = resolver(d.query)
@@ -702,11 +718,26 @@ function licenceOf(ii) {
   if (String(meta(ii, 'NonFree')) === 'true') return { ok: false, why: `non-free (${short})` }
   const pd = /^(public domain|pd\b|pd-|cc0|no restrictions)/i.test(short) || /^(pd|cc0)/.test(lic)
   const cc = /^cc[ -]by/i.test(short) || lic.startsWith('cc-by')
-  if (!pd && !cc) return { ok: false, why: `licence "${short || lic || 'unknown'}" isn't public domain or Creative Commons` }
+  // Two more free licences Commons takes, which ask only for credit:
+  // {{Attribution}} (Nicaragua's arms) and the Open Government Licences of
+  // governments that publish their emblems (Oman's: "OGL-om 1.0").
+  const credit = /^attribution$/i.test(short) ? 'Attribution' : /^OGL(-[a-z]{2})? \d\.\d$/i.test(short) ? short : null
+  if (credit) return { ok: true, licence: credit, url: meta(ii, 'LicenseUrl') || (credit === 'Attribution' ? 'https://commons.wikimedia.org/wiki/Template:Attribution' : undefined) }
+  if (!pd && !cc) return { ok: false, why: `licence "${short || lic || 'unknown'}" isn't public domain, Creative Commons or another free licence that asks only for credit` }
   return { ok: true, licence: pd ? (/cc0/i.test(short + lic) ? 'CC0' : 'Public domain') : short, url: meta(ii, 'LicenseUrl') || undefined }
 }
 function authorOf(ii) {
-  let a = htmlText(meta(ii, 'Artist'))
+  // The credit a licence asks for, from {{Attribution|…}} and the like: first
+  // for the Attribution licence itself, otherwise when the Artist field names
+  // no one (Commons' {{COAInformation}} has none).
+  const credit = authorFrom(meta(ii, 'Attribution'))
+  if (credit && /^attribution$/i.test(htmlText(meta(ii, 'LicenseShortName')))) return credit
+  return authorFrom(meta(ii, 'Artist')) || credit
+}
+function authorFrom(value) {
+  let a = htmlText(value)
+    .replace(/^(?:author\s+)?of this (?:vector )?(?:depiction|image|file|version|drawing)\s*:\s*/i, '') // "of this vector depiction: David Liuzzo"
+    .replace(/\s*\(\s*[a-z]{2,3}\s*:\s*[^()]*\)/gi, '') // "Sputniktilt ( de:Sputniktilt )": the same name on another wiki
     .replace(/^(Original|Author|Image|Autor of SVG image|Original Author)\s*:\s*/i, '').replace(/^:\s*/, '')
     .replace(/^(File\s*:\s*)?[^:]+\.(svg|png|jpe?g)\S*\s*(:|by)\s*/i, '') // "File:X.svg : Someone", "X.svg by Someone"
     .replace(/\s*dyskusja\s+Mail\b.*$/i, '').replace(/\s*\d{1,2}:\d{2}, \d{1,2} \w+ \d{4} \(UTC\)/g, '')
@@ -722,7 +753,7 @@ function authorOf(ii) {
   if (!a || /see file history|^unknown( author)?$|^own work$|^the original uploader was|no machine-readable author/i.test(a)) return ''
   if (a.length > 48) {
     // Long credits: keep who made it, drop how ("based on…", "(Originalbeschreibung…)", "derivative work…").
-    a = a.replace(/\s*\([^()]*\)?/g, '').split(/;|\.\s|\s+based on\b|,\s*based\b|\s+derivative work\b|\s+from (?:the )?original\b|\s+from\s+F l a n k e r|,\s*with\b|\s+including\b|\s+using\b|,\s*earlier\b|\s+Vectori[sz]ation\b|,\s*vectori[sz]\w+ by\b|\s+converted\b/i)[0].trim()
+    a = a.replace(/\s*\([^()]*\)?/g, '').split(/;|\.\s|\s+based on\b|,\s*based\b|\s+derivative work\b|\s+from (?:the )?original\b|\s+from\s+F l a n k e r|,\s*with\b|\s+including\b|\s+using\b|,\s*earlier\b|\s+Vectori[sz]ation\b|,\s*vectori[sz]\w+ by\b|\s+converted\b|\.(?:jpe?g|png|gif|tiff?)\b/i)[0].trim()
   }
   return a.length > 60 ? a.slice(0, 58).replace(/[\s,;:(]+\S*$/, '') + '…' : a
 }
@@ -785,6 +816,7 @@ const OWN_LANG = {
   HN: 'es', ID: 'id', IL: 'he', IR: 'fa', JO: 'ar', JP: 'ja', LI: 'de', LK: 'si', LU: 'lb', MA: 'ar', MC: 'fr', MK: 'mk', MN: 'mn',
   MV: 'dv', NE: 'fr', NL: 'nl', NO: 'nb', PK: 'ur', PS: 'ar', SE: 'sv', SK: 'sk', SM: 'it', SO: 'so', SR: 'nl', ST: 'pt', TD: 'fr',
   TG: 'fr', TH: 'th', TZ: 'sw', UA: 'uk', UZ: 'uz', VA: 'it', XK: 'sq',
+  LB: 'ar', LY: 'ar', NI: 'es', OM: 'ar', TR: 'tr',
 }
 const OTHER_LANGS = ['de', 'fr', 'es', 'ru']
 const bare = picks.filter(p => !formers.get(p.f.code).former.length && p.w?.arms?.qid)
@@ -845,10 +877,11 @@ for (const p of picks) {
   const [w, h] = MAGICK ? sizeOf(path.join(PUB, `${code}.png`)) : [ii.thumbwidth, ii.thumbheight]
   licences[lic.licence] = (licences[lic.licence] ?? 0) + 1
   const page = armsPages[p.article]
-  const name = page?.title ?? `${termOf(p.type)} of ${articleOf(p.f).replace(/^The /, 'the ')}`
+  const name = p.name ?? page?.title ?? `${termOf(p.type)} of ${articleOf(p.f).replace(/^The /, 'the ')}`
   const intro = p.article && armsIntros[p.article]
   const { former: candidates, cut, adoptedHint } = formers.get(p.f.code)
-  let adopted = adoptedYear(p, adoptedHint, intro)
+  // Unofficial arms were never adopted: no year, whatever the sources date.
+  let adopted = p.unofficial ? undefined : adoptedYear(p, adoptedHint, intro)
   const former = []
   for (const x of candidates) {
     const fi = info[x.file]
@@ -872,6 +905,7 @@ for (const p of picks) {
     src: `/arms/${code}.png`, thumb: `/arms/thumb/${code}.png`, ratio: Math.round((w / h) * 1000) / 1000,
     ...(isLight(path.join(PUB, `${code}.png`)) ? { light: true } : {}),
     ...(adopted ? { adopted: adopted.year } : {}),
+    ...(p.unofficial ? { unofficial: true } : {}),
     ...(p.note ? { note: p.note } : {}),
     ...(shortDescription(intro) ? { description: shortDescription(intro) } : {}),
     ...(page ? { article: `https://en.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}` } : {}),
@@ -928,6 +962,8 @@ export interface CountryArms extends ArmsCredit {
   /** Mostly white or pale (Afghanistan): shown on a darker backing. */
   light?: boolean
   adopted?: number
+  /** No law adopted it, but it is in wide use (Lebanon's arms, Turkey's emblem). */
+  unofficial?: boolean
   /** Said when the country has no coat of arms as such. */
   note?: string
   /** The first sentences of the emblem's Wikipedia article. */

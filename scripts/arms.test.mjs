@@ -2,7 +2,8 @@
 // by scripts/arms/fetch.mjs. Every country in scope has a freely licensed,
 // credited image on disk or a stated reason for its absence; nothing out of
 // scope yet; former arms in order with their files; and the Codex loads all
-// of it only when the section opens.
+// of it only when the section opens. Then the game made from them, Whose Arms?
+// (utils/whoseArms.ts, components/WhoseArmsScreen.tsx).
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -18,11 +19,14 @@ const { CODEX_COUNTS } = await src('data/codexCounts.ts')
 
 const byCode = new Map(FLAGS.map(f => [f.code, f]))
 const onDisk = p => fs.existsSync(path.join(ROOT, 'public', p)) && fs.statSync(path.join(ROOT, 'public', p)).size > 0
-const FREE = /^(Public domain|CC0|CC BY(-SA)? \d\.\d)$/
+// Public domain, Creative Commons, or another free licence that asks only for
+// credit: Commons' {{Attribution}} (Nicaragua) and a government's Open
+// Government Licence (Oman's OGL-om 1.0).
+const FREE = /^(Public domain|CC0|CC BY(-SA)? \d\.\d|Attribution|OGL(-[a-z]{2})? \d\.\d)$/
 const PNG = /^\/arms\/(thumb\/)?[a-z]{2}(-\d+)?\.png$/
 
 function checkCredit(c, where) {
-  assert.match(c.licence, FREE, `${where}: licence "${c.licence}" isn't public domain or CC`)
+  assert.match(c.licence, FREE, `${where}: licence "${c.licence}" isn't free`)
   assert.match(c.commons, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:\S+$/, `${where}: Commons page`)
   assert.equal(typeof c.author, 'string', `${where}: author`)
   if (c.licenceUrl) assert.match(c.licenceUrl, /^https?:\/\//, `${where}: licence link`)
@@ -168,4 +172,147 @@ test('the Coats of Arms flashcard deck: every country with arms, by region, one 
 test('the test site rebases /arms/ under its sub-path', () => {
   const ROOTS = read('scripts/test-site.mjs').match(/const ROOTS = '([^']+)'/)[1].split('|')
   assert.ok(ROOTS.includes('arms'))
+})
+
+test('countries without official arms say so: unofficial ones are marked and never dated', () => {
+  const by = code => COATS_OF_ARMS.find(a => a.code === code) ?? assert.fail(`no ${code}`)
+  for (const code of ['LB', 'TR']) {
+    const a = by(code)
+    assert.equal(a.unofficial, true, code)
+    assert.equal(a.adopted, undefined, `${code}: never adopted`)
+    assert.match(a.note, /no official|never officially/i, code)
+  }
+  assert.equal(by('TR').kind, 'emblem')
+  assert.equal(by('TR').name, 'Emblem of Turkey')
+  assert.equal(by('LB').kind, 'arms')
+  // Libya: no national emblem since 2011; the government's seal stands in, and says so.
+  assert.equal(by('LY').kind, 'seal')
+  assert.match(by('LY').note, /no official national emblem/)
+  assert.equal(by('LY').unofficial, undefined)
+  // Free licences that ask only for credit, with the credit.
+  assert.equal(by('NI').licence, 'Attribution')
+  assert.ok(by('NI').author.length > 2, 'Nicaragua: the author the licence asks to credit')
+  assert.match(by('OM').licence, /^OGL-om \d\.\d$/)
+  for (const a of COATS_OF_ARMS) if (a.unofficial !== undefined) assert.equal(a.unofficial, true, a.code)
+  // The Codex marks them.
+  assert.match(read('src/components/CodexArms.tsx'), /arms\.unofficial &&/)
+  assert.match(read('src/components/CodexScreen.tsx'), /a\.unofficial && ' · unofficial'/)
+})
+
+// ── Whose Arms? ───────────────────────────────────────────────────────────
+
+const W = await src('utils/whoseArms.ts')
+const rng = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+const regionOf = code => byCode.get(code).region
+
+test('Whose Arms?: the well-known countries and the arms that name themselves are real, checked entries', () => {
+  for (const code of W.WELL_KNOWN) assert.ok(byCode.has(code), `${code}: not a country`)
+  for (const [code, text] of Object.entries(W.NAME_ON_ARMS)) {
+    assert.ok(COATS_OF_ARMS.some(a => a.code === code), `${code}: no arms`)
+    assert.ok(text.trim().length > 2, code)
+  }
+  // Every region has well-known countries to ask about on Easy.
+  const easy = W.armsPool('easy', COATS_OF_ARMS)
+  for (const r of ['Europe', 'Africa', 'Asia', 'Americas', 'Middle East', 'Oceania']) assert.ok(easy.some(a => regionOf(a.code) === r), r)
+  assert.ok(easy.length >= 40, `easy pool: ${easy.length}`)
+  assert.ok(easy.every(a => W.WELL_KNOWN.has(a.code)))
+  // An answer written on the arms is never asked, on any difficulty.
+  for (const t of W.ARMS_TIERS) for (const a of W.armsPool(t, COATS_OF_ARMS)) assert.ok(!W.NAME_ON_ARMS[a.code], `${t}: ${a.code}`)
+  assert.equal(W.armsPool('medium', COATS_OF_ARMS).length, COATS_OF_ARMS.length - Object.keys(W.NAME_ON_ARMS).length)
+})
+
+test('Whose Arms?: ten different countries a game, the answer always among four different choices', () => {
+  for (const tier of W.ARMS_TIERS) {
+    for (let seed = 1; seed <= 60; seed++) {
+      const rounds = W.dealArmsRounds(tier, COATS_OF_ARMS, rng(seed))
+      assert.equal(rounds.length, W.ARMS_ROUNDS, tier)
+      assert.equal(new Set(rounds.map(r => r.arms.code)).size, W.ARMS_ROUNDS, `${tier}: a country twice`)
+      for (const r of rounds) {
+        const where = `${tier} ${r.arms.code}`
+        if (tier === 'hard') { assert.deepEqual(r.choices, [], `${where}: typed, no choices`); continue }
+        assert.equal(r.choices.length, W.ARMS_CHOICES, where)
+        assert.equal(new Set(r.choices).size, W.ARMS_CHOICES, `${where}: a choice twice`)
+        assert.ok(r.choices.includes(r.arms.code), `${where}: the answer isn't a choice`)
+        assert.ok(r.choices.every(c => byCode.has(c)), where)
+        const wrong = r.choices.filter(c => c !== r.arms.code)
+        if (tier === 'easy') {
+          assert.ok(W.WELL_KNOWN.has(r.arms.code), `${where}: not well known`)
+          assert.ok(wrong.every(c => W.WELL_KNOWN.has(c)), `${where}: an obscure wrong choice ${wrong}`)
+        } else {
+          assert.ok(wrong.every(c => regionOf(c) === regionOf(r.arms.code)), `${where}: a wrong choice from another region ${wrong}`)
+        }
+      }
+    }
+  }
+  // Every region has at least four countries, so Medium always fills its choices.
+  for (const a of COATS_OF_ARMS) assert.ok(W.decoyPool(a.code, 'medium').length >= W.ARMS_CHOICES - 1, a.code)
+  // Over many games the answer lands in every slot.
+  const slots = new Set()
+  for (let seed = 1; seed <= 40; seed++) for (const r of W.dealArmsRounds('medium', COATS_OF_ARMS, rng(seed))) slots.add(r.choices.indexOf(r.arms.code))
+  assert.deepEqual([...slots].sort(), [0, 1, 2, 3])
+})
+
+test('Whose Arms?: a point a right answer, and the best score per difficulty only goes up', () => {
+  assert.equal(W.armsScore([]), 0)
+  assert.equal(W.armsScore([{ correct: true }, { correct: false }, { correct: true }]), 2)
+  assert.equal(W.armsScore(Array.from({ length: 10 }, () => ({ correct: true }))), 10)
+  assert.deepEqual(W.nextArmsBest({}, 'easy', 6), { easy: 6 })
+  assert.deepEqual(W.nextArmsBest({ easy: 6 }, 'easy', 4), { easy: 6 })
+  assert.deepEqual(W.nextArmsBest({ easy: 6 }, 'easy', 9), { easy: 9 })
+  assert.deepEqual(W.nextArmsBest({ easy: 6 }, 'hard', 0), { easy: 6, hard: 0 })
+  assert.deepEqual(W.nextArmsBest({ easy: 6, hard: 2 }, 'medium', 5), { easy: 6, hard: 2, medium: 5 })
+})
+
+test('Whose Arms?: the alt text names the kind of emblem, never its country', () => {
+  assert.equal(W.armsNoun('arms'), 'a coat of arms')
+  assert.equal(W.armsNoun('emblem'), 'an emblem')
+  assert.equal(W.armsTitle({ name: 'Emblem of Turkey', unofficial: true }), 'Emblem of Turkey (unofficial)')
+  assert.equal(W.armsTitle({ name: 'Coat of arms of Albania' }), 'Coat of arms of Albania')
+  const screen = read('src/components/WhoseArmsScreen.tsx')
+  // Before an answer the image says only what it is.
+  assert.match(screen, /alt=\{answered \? armsTitle\(a\) : `\$\{armsNoun\(a\.kind\)/)
+  // The answer box is 16px or more (iPhone zooms in on smaller ones) and offers no AutoFill.
+  const input = screen.slice(screen.indexOf('<input id="wa-guess"'), screen.indexOf('/>', screen.indexOf('<input id="wa-guess"')))
+  assert.ok(Number(input.match(/fontSize: (\d+)/)[1]) >= 16)
+  assert.match(input, /autoComplete="off"/)
+  // Hard uses the shared Enter and did-you-mean helpers.
+  assert.match(screen, /pickOnEnter\(/)
+  assert.match(screen, /didYouMean\(FLAGS, typed\)/)
+  assert.match(screen, /<DidYouMean /)
+  // The arms come from the Codex's own self-hosted files.
+  assert.ok(COATS_OF_ARMS.every(a => a.src.startsWith('/arms/') && a.thumb.startsWith('/arms/thumb/')))
+})
+
+test('Whose Arms? sits after Spoken Here on Loremaster, with its screen, link, poster, page and saved bests', async () => {
+  const { REGISTRY, GAME_COUNT, currentId } = await src('ui/registry.ts')
+  const { ruleFor } = await src('utils/mergeProgress.ts')
+  const ids = REGISTRY.map(e => e.id)
+  assert.equal(ids[ids.indexOf('spoken') + 1], 'whosearms')
+  const e = REGISTRY.find(x => x.id === 'whosearms')
+  assert.equal(e.title, 'Whose Arms?')
+  assert.equal(e.group, 'Loremaster')
+  assert.equal(e.accent, 'codex')
+  assert.equal(e.tab, 'play')
+  assert.ok(e.subtitle.length <= 22, 'fits a 140px tile')
+  assert.ok(!e.sandbox && !e.tool)
+  assert.equal(GAME_COUNT, 58)
+  assert.equal(currentId('whosearms'), 'whosearms', '?play=whosearms opens it')
+  assert.match(read('src/App.tsx'), /screen === "whosearms" && <WhoseArmsScreen /)
+  assert.match(read('src/components/icons.tsx'), /whosearms: \w+/)
+  const poster = read('src/components/GamePoster.tsx')
+  assert.match(poster, /case "whosearms":/)
+  // The poster's arms are a self-hosted file the test site rebases.
+  const art = poster.slice(poster.indexOf('case "whosearms":')).match(/src="(\/arms\/[a-z]{2}\.png)"/)?.[1] ?? assert.fail('no arms on the poster')
+  assert.ok(onDisk(art), art)
+  assert.match(read('scripts/prerender.mjs'), /whosearms: '/)
+  // Best scores and the last difficulty are saved, and backups know how to merge them.
+  const screen = read('src/components/WhoseArmsScreen.tsx')
+  for (const key of ['globalio_whosearms_best', 'globalio_whosearms_prefs']) {
+    assert.match(screen, new RegExp(`"${key}"`))
+    assert.ok(ruleFor(key), key)
+  }
+  assert.equal(ruleFor('globalio_whosearms_best').rule, 'max')
+  // The game loads the Codex's data when it opens, not with the app.
+  assert.match(screen, /import\("\.\.\/data\/coatsOfArms"\)/)
+  assert.doesNotMatch(screen, /^import \{[^}]*\} from "\.\.\/data\/coatsOfArms"/m)
 })
