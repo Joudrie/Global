@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-28",
+    title: "Flag Studio: layers, outlines and easier dragging",
+    items: [
+      "A new Layers tab lists every piece of your flag, down to each part of a crest like Andorra's: tap one to select it, hide it with the eye, drag to reorder, or pick several to move, recolour or delete together.",
+      "Any symbol, emblem or coat of arms can turn into an outline with one tap, with a thickness slider: a square becomes a frame, Albania's eagle becomes its outline.",
+      "Every piece can be grabbed by its whole area, so thin ones like the laurel wreath drag easily with a thumb. Picking a template keeps you on Templates so you can try several, and the flag, undo and the tabs stay on screen on phones.",
+      "Fixed thin lines where cross bars meet (Sweden, England) and the saltire's hollow centre. Symbols from Wikimedia Commons are credited in Export.",
+    ],
+  },
+  {
+    date: "2026-11-28",
     title: "Real heraldic symbols in Flag Studio",
     items: [
       "Flag Studio's symbols are now real artwork from Wikimedia Commons instead of simple shapes: Quebec's fleur-de-lis, Canada's maple leaf, St Edward's Crown, a mural crown, a heraldic tower, anchor, sword and cross pattée, a motto scroll, a laurel wreath, the Ashoka wheel, an Irish shamrock and real shield shapes.",

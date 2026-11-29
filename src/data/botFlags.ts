@@ -1,5 +1,5 @@
 import { seededRandom } from "../utils/prng"
-import { randomDesign, drawnFills, drawnSvg, familyOf } from "../utils/flagStudio"
+import { randomDesign, drawnFills, drawnSvg, familyOf, crossOutline, saltireOutline } from "../utils/flagStudio"
 import type { Design } from "../utils/flagStudio"
 import { FLAGS } from "./flags"
 import type { FlagRecord } from "./flags"
@@ -587,10 +587,11 @@ function studioSig(d: Design): string[] | null {
   }
 }
 
-// Flag Studio draws its layouts for editing: a cross is two bars, bands and
-// quarters are rectangles that meet edge to edge, a diagonal split is two
-// triangles along one line. In Real or Bot those seams would give a fake away,
-// so each base is redrawn here under the rules above (same colours, same
+// Flag Studio draws its layouts for editing: one shape per part, so each band,
+// quarter or bar can be recoloured on its own. Its crosses are one outline,
+// and a band or quarter reaches under the shapes after it (carrying the part
+// you see as data-box), but colours aren't merged into one path per colour.
+// So each base is redrawn here under the rules above (same colours, same
 // geometry, read from Flag Studio's own SVG). Symbols on top stay as they are.
 // A base this doesn't recognise returns null and that flag is left out.
 const attrsOf = (tag: string): Record<string, string> =>
@@ -603,10 +604,15 @@ export function cleanStudioSvg(d: Pick<Design, "base" | "stripes">, svg: string)
   const vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(inner)
   if (!vb) return null
   const w = +vb[1], h = +vb[2]
-  const els = [...body.matchAll(/<(rect|polygon|circle) ([^>]*?)\/>/g)].map(x => ({ tag: x[1], a: attrsOf(x[2]) }))
+  const els = [...body.matchAll(/<(rect|polygon|circle|path) ([^>]*?)\/>/g)].map(x => ({ tag: x[1], a: attrsOf(x[2]) }))
   if (els.length !== (body.match(/</g) ?? []).length) return null
   const fills = els.map(e => (e.a.fill ?? "").toLowerCase()) // one colour may come in either case
-  const box = (i: number) => { const a = els[i].a; return [+a.x, +a.y, +a.x + +a.width, +a.y + +a.height] as const }
+  // The part you see: a band drawn on under the next one says so in data-box.
+  const box = (i: number) => {
+    const a = els[i].a, [x, y, bw, bh] = a["data-box"] ? a["data-box"].split(" ").map(Number) : [+a.x, +a.y, +a.width, +a.height]
+    return [x, y, x + bw, y + bh] as const
+  }
+  const pathPts = (i: number): Pt[] => (els[i].a.d ?? "").replace(/^M|Z$/g, "").split("L").map(p => p.split(" ").map(Number) as Pt)
   const pts = (i: number): Pt[] => els[i].a.points.trim().split(/\s+/).map(p => p.split(",").map(Number) as Pt)
   const is = (...tags: string[]) => els.length === tags.length && els.every((e, i) => e.tag === tags[i])
   const same = (a: Pt[], b: Pt[]) => a.length === b.length && a.every((p, i) => Math.abs(p[0] - b[i][0]) < 0.01 && Math.abs(p[1] - b[i][1]) < 0.01)
@@ -621,17 +627,19 @@ export function cleanStudioSvg(d: Pick<Design, "base" | "stripes">, svg: string)
       out = bands(dir, fills, [...at, dir === "h" ? h : w], w, h, false)
       break
     }
-    case "nordic": case "cross": {
-      if (!is("rect", "rect", "rect") || !isField(0) || fills[1] !== fills[2]) return null
-      const [x0, , x1] = box(1), [, y0, , y1] = box(2)
+    case "nordic": case "cross": { // a field and the cross as one outline
+      if (!is("rect", "path") || !isField(0)) return null
+      const m = /^M([\d.]+) 0H([\d.]+)V([\d.]+)H[\d.]+V([\d.]+)H/.exec(els[1].a.d ?? "")
+      if (!m) return null
+      const [x0, x1, y0, y1] = m.slice(1).map(Number)
+      if (els[1].a.d !== crossOutline(x0, x1, y0, y1, w, h)) return null
       out = field(fills[0], w, h) + shape(crossD(x0, x1, y0, y1, 0, 0, w, h), fills[1])
       break
     }
-    case "saltire": {
-      if (!is("rect", "polygon", "polygon") || !isField(0) || fills[1] !== fills[2]) return null
-      const p = pts(1), t = p[1]?.[0], sd = p[5]?.[1]
-      if (!same(p, [[0, 0], [t, 0], [w, h - sd], [w, h], [w - t, h], [0, sd]]) ||
-        !same(pts(2), [[w, 0], [w, sd], [t, h], [0, h], [0, h - sd], [w - t, 0]])) return null
+    case "saltire": { // a field and the saltire as one outline
+      if (!is("rect", "path") || !isField(0)) return null
+      const p = pathPts(1), t = p[1]?.[0], sd = p[15]?.[1]
+      if (p.length !== 16 || els[1].a.d !== saltireOutline(t, sd, w, h)) return null
       out = field(fills[0], w, h) + shape(saltireD(t, sd, w, h), fills[1])
       break
     }
@@ -640,8 +648,8 @@ export function cleanStudioSvg(d: Pick<Design, "base" | "stripes">, svg: string)
       out = bands("h", [fills[0], fills[1]], [0, box(1)[1], h], w, h, false) + shape(ptsD(pts(2)), fills[2])
       break
     }
-    case "diagonal": { // two triangles along one diagonal: the first becomes the field
-      if (!is("polygon", "polygon") || !same(pts(0), [[0, 0], [w, 0], [0, h]])) return null
+    case "diagonal": { // the upper triangle is the field, the lower one laid over it
+      if (!is("rect", "polygon") || !isField(0) || !same(pts(1), [[w, 0], [w, h], [0, h]])) return null
       out = field(fills[0], w, h) + shape(ptsD(pts(1)), fills[1])
       break
     }
