@@ -10,6 +10,7 @@
 // through exactly the same path.
 
 import { STUDIO_FLAGS } from "../data/studioFlags"
+import { SYMBOL_ART as ART, credit as ART_CREDIT } from "../data/studioSymbols"
 import type { CountryArms, ArmsCredit } from "../data/coatsOfArms"
 import type { Emblem } from "../data/emblems"
 
@@ -33,9 +34,16 @@ export interface Overlay {
   size: number  // diameter in flag units
   rot: number   // degrees
   color: string // for an emblem or image, "" keeps its own colours
+  hidden?: boolean // switched off in Layers: not drawn, not exported
+  outline?: number // drawn as its outline, this thick (a percentage of its size); unset = filled
 }
 
-export interface PartColor { f?: string; s?: string } // fill / stroke override
+/** A part's fill / stroke override, and `h` when it's hidden in Layers. */
+export interface PartColor { f?: string; s?: string; h?: 1 }
+
+/** Outline thickness, as a percentage of a symbol's size. Detailed artwork
+ *  (emblems, arms, pictures) starts thinner: its feathers and scrolls are thin. */
+export const OUTLINE_MIN = 1, OUTLINE_MAX = 25, OUTLINE_DEFAULT = 6, OUTLINE_ART_DEFAULT = 2
 
 /** An editable striped field. Band colours live in `parts` like any other
  *  shape (band i is part i); `w` holds each band's share of the flag. */
@@ -65,29 +73,89 @@ export function newDesign(base: string, name: string): Design {
 // ── Blank layouts ──────────────────────────────────────────────────────────
 // Drawn 900 wide; the height follows the chosen ratio (600 for 2:3), so a
 // disc stays round and a cross stays square at any shape.
+//
+// No seams: a browser anti-aliases each shape on its own, so where two shapes
+// meet edge to edge (or two bars of one cross overlap) the colour underneath
+// shows through as a hairline at most zoom levels. So a cross or a saltire is
+// one outline, and a band, quarter or triangle that meets a shape drawn after
+// it reaches all the way under that shape: every boundary is drawn once, by
+// the later shape, over a colour. A shape drawn bigger than it shows carries
+// `data-box` (x y w h) with the part you see, for selection boxes and Layers.
 
 const B = "#0B3D91", Wt = "#FFFFFF", R = "#C8102E", Y = "#FCD116", G = "#007A3D"
-const rect = (x: number, y: number, w: number, h: number, c: string) =>
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`
+const n2 = (v: number) => +v.toFixed(2)
+type Box = [number, number, number, number]
+const rect = (x: number, y: number, w: number, h: number, c: string, box?: Box) =>
+  `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" fill="${c}"${box ? ` data-box="${box.map(n2).join(" ")}"` : ""}/>`
 const poly = (pts: string, c: string) => `<polygon points="${pts}" fill="${c}"/>`
+const shapePath = (d: string, c: string) => `<path d="${d}" fill="${c}"/>`
 const LW = 900
 
-export const LAYOUTS: { id: string; name: string; body: (h: number) => string; stripes?: { dir: "h" | "v"; colors: string[] } }[] = [
-  { id: "plain", name: "Plain field", body: h => rect(0, 0, LW, h, B) },
-  { id: "bicolour", name: "Bicolour", body: h => rect(0, 0, LW, h / 2, Wt) + rect(0, h / 2, LW, h / 2, R), stripes: { dir: "h", colors: [Wt, R] } },
-  { id: "tricolour-h", name: "Horizontal tricolour", body: h => rect(0, 0, LW, h / 3, R) + rect(0, h / 3, LW, h / 3, Wt) + rect(0, 2 * h / 3, LW, h / 3, G), stripes: { dir: "h", colors: [R, Wt, G] } },
-  { id: "tricolour-v", name: "Vertical tricolour", body: h => rect(0, 0, 300, h, B) + rect(300, 0, 300, h, Wt) + rect(600, 0, 300, h, R), stripes: { dir: "v", colors: [B, Wt, R] } },
-  { id: "nordic", name: "Nordic cross", body: h => rect(0, 0, LW, h, B) + rect(h * 5 / 12, 0, h / 6, h, Y) + rect(0, h * 5 / 12, LW, h / 6, Y) },
-  { id: "cross", name: "Centred cross", body: h => rect(0, 0, LW, h, Wt) + rect(LW / 2 - h / 10, 0, h / 5, h, R) + rect(0, h * 2 / 5, LW, h / 5, R) },
-  { id: "saltire", name: "Saltire", body: h => rect(0, 0, LW, h, B) + poly(`0,0 75,0 ${LW},${h - 50} ${LW},${h} ${LW - 75},${h} 0,50`, Wt) + poly(`${LW},0 ${LW},50 75,${h} 0,${h} 0,${h - 50} ${LW - 75},0`, Wt) },
-  { id: "canton", name: "Canton", body: h => rect(0, 0, LW, h, R) + rect(0, 0, 400, h / 2, B) },
-  { id: "triangle", name: "Hoist triangle", body: h => rect(0, 0, LW, h / 2, Wt) + rect(0, h / 2, LW, h / 2, R) + poly(`0,0 ${h * 0.75},${h / 2} 0,${h}`, B) },
-  { id: "diagonal", name: "Diagonal split", body: h => poly(`0,0 ${LW},0 0,${h}`, G) + poly(`${LW},0 ${LW},${h} 0,${h}`, Y) },
-  { id: "quartered", name: "Quartered", body: h => rect(0, 0, LW / 2, h / 2, R) + rect(LW / 2, 0, LW / 2, h / 2, Wt) + rect(0, h / 2, LW / 2, h / 2, Wt) + rect(LW / 2, h / 2, LW / 2, h / 2, R) },
-  { id: "disc", name: "Disc", body: h => rect(0, 0, LW, h, Wt) + `<circle cx="${LW / 2}" cy="${h / 2}" r="${h * 0.3}" fill="${R}"/>` },
-  { id: "border", name: "Bordered", body: h => rect(0, 0, LW, h, Y) + rect(h / 10, h / 10, LW - h / 5, h * 0.8, G) },
-  { id: "stripes", name: "Five stripes", body: h => [0, 1, 2, 3, 4].map(i => rect(0, i * h / 5, LW, h / 5, i % 2 ? Wt : B)).join(""), stripes: { dir: "h", colors: [B, Wt, B, Wt, B] } },
+/** A band from `a` to `b` across (h) or along (v) the flag. Unless it's the
+ *  last one, it reaches under every band after it, to the far edge. */
+function band(dir: "h" | "v", a: number, b: number, h: number, c: string): string {
+  const len = dir === "h" ? h : LW
+  const box: Box | undefined = b < len - 0.01 ? (dir === "h" ? [0, a, LW, b - a] : [a, 0, b - a, h]) : undefined
+  return dir === "h" ? rect(0, a, LW, h - a, c, box) : rect(a, 0, LW - a, h, c, box)
+}
+
+/** A cross as one outline: the upright x0–x1, the bar y0–y1, edge to edge of a w × h flag. */
+export function crossOutline(x0: number, x1: number, y0: number, y1: number, w: number, h: number): string {
+  const [a, b, c, d, W, H] = [x0, x1, y0, y1, w, h].map(n2)
+  return `M${a} 0H${b}V${c}H${W}V${d}H${b}V${H}H${a}V${d}H0V${c}H${a}Z`
+}
+
+const meet = ([x1, y1]: [number, number], [x2, y2]: [number, number], [x3, y3]: [number, number], [x4, y4]: [number, number]): [number, number] => {
+  const d = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
+  const a = x1 * y2 - y1 * x2, b = x3 * y4 - y3 * x4
+  return [(a * (x3 - x4) - (x1 - x2) * b) / d, (a * (y3 - y4) - (y1 - y2) * b) / d]
+}
+
+/** A saltire's two corner-to-corner bands as one 16-corner outline. Each band
+ *  meets the top and bottom edges `t` in from a corner, and the sides `s` in. */
+export function saltireOutline(t: number, s: number, w: number, h: number): string {
+  const top = meet([t, 0], [w, h - s], [w - t, 0], [0, h - s])
+  const right = meet([w, s], [t, h], [t, 0], [w, h - s])
+  const bottom = meet([w - t, h], [0, s], [w, s], [t, h])
+  const left = meet([0, h - s], [w - t, 0], [w - t, h], [0, s])
+  const pts: [number, number][] = [[0, 0], [t, 0], top, [w - t, 0], [w, 0], [w, s], right, [w, h - s], [w, h], [w - t, h], bottom, [t, h], [0, h], [0, h - s], left, [0, s]]
+  return `M${pts.map(([x, y]) => `${n2(x)} ${n2(y)}`).join("L")}Z`
+}
+
+export const LAYOUTS: { id: string; name: string; body: (h: number) => string; parts: string[]; stripes?: { dir: "h" | "v"; colors: string[] } }[] = [
+  { id: "plain", name: "Plain field", parts: ["Field"], body: h => rect(0, 0, LW, h, B) },
+  { id: "bicolour", name: "Bicolour", parts: ["Top band", "Bottom band"], body: h => band("h", 0, h / 2, h, Wt) + band("h", h / 2, h, h, R), stripes: { dir: "h", colors: [Wt, R] } },
+  { id: "tricolour-h", name: "Horizontal tricolour", parts: ["Top band", "Middle band", "Bottom band"], body: h => band("h", 0, h / 3, h, R) + band("h", h / 3, 2 * h / 3, h, Wt) + band("h", 2 * h / 3, h, h, G), stripes: { dir: "h", colors: [R, Wt, G] } },
+  { id: "tricolour-v", name: "Vertical tricolour", parts: ["Hoist band", "Centre band", "Fly band"], body: h => band("v", 0, 300, h, B) + band("v", 300, 600, h, Wt) + band("v", 600, 900, h, R), stripes: { dir: "v", colors: [B, Wt, R] } },
+  { id: "nordic", name: "Nordic cross", parts: ["Field", "Cross"], body: h => rect(0, 0, LW, h, B) + shapePath(crossOutline(h * 5 / 12, h * 7 / 12, h * 5 / 12, h * 7 / 12, LW, h), Y) },
+  { id: "cross", name: "Centred cross", parts: ["Field", "Cross"], body: h => rect(0, 0, LW, h, Wt) + shapePath(crossOutline(LW / 2 - h / 10, LW / 2 + h / 10, h * 2 / 5, h * 3 / 5, LW, h), R) },
+  { id: "saltire", name: "Saltire", parts: ["Field", "Saltire"], body: h => rect(0, 0, LW, h, B) + shapePath(saltireOutline(75, 50, LW, h), Wt) },
+  { id: "canton", name: "Canton", parts: ["Field", "Canton"], body: h => rect(0, 0, LW, h, R) + rect(0, 0, 400, h / 2, B) },
+  { id: "triangle", name: "Hoist triangle", parts: ["Top band", "Bottom band", "Triangle"], body: h => band("h", 0, h / 2, h, Wt) + band("h", h / 2, h, h, R) + poly(`0,0 ${n2(h * 0.75)},${n2(h / 2)} 0,${h}`, B) },
+  // The upper triangle is the whole field; the lower one is laid over it.
+  { id: "diagonal", name: "Diagonal split", parts: ["Upper triangle", "Lower triangle"], body: h => rect(0, 0, LW, h, G) + poly(`${LW},0 ${LW},${h} 0,${h}`, Y) },
+  // Each quarter reaches under the quarters drawn after it.
+  { id: "quartered", name: "Quartered", parts: ["Top left", "Top right", "Bottom left", "Bottom right"], body: h =>
+    rect(0, 0, LW, h, R, [0, 0, LW / 2, h / 2]) + rect(LW / 2, 0, LW / 2, h, Wt, [LW / 2, 0, LW / 2, h / 2])
+    + rect(0, h / 2, LW, h / 2, Wt, [0, h / 2, LW / 2, h / 2]) + rect(LW / 2, h / 2, LW / 2, h / 2, R) },
+  { id: "disc", name: "Disc", parts: ["Field", "Disc"], body: h => rect(0, 0, LW, h, Wt) + `<circle cx="${LW / 2}" cy="${n2(h / 2)}" r="${n2(h * 0.3)}" fill="${R}"/>` },
+  { id: "border", name: "Bordered", parts: ["Border", "Centre"], body: h => rect(0, 0, LW, h, Y) + rect(h / 10, h / 10, LW - h / 5, h * 0.8, G) },
+  { id: "stripes", name: "Five stripes", parts: [1, 2, 3, 4, 5].map(i => `Stripe ${i}`), body: h => [0, 1, 2, 3, 4].map(i => band("h", i * h / 5, (i + 1) * h / 5, h, i % 2 ? Wt : B)).join(""), stripes: { dir: "h", colors: [B, Wt, B, Wt, B] } },
 ]
+
+// The Nordic cross, the centred cross and the saltire used to be two bars
+// (parts 1 and 2) and are one outline now (part 1): a design saved before
+// keeps its cross colour, whichever bar it was set on. Part 2 is left as it
+// was (nothing draws it), so an old share link still reads back unchanged.
+const MERGED_BARS = new Set(["layout:nordic", "layout:cross", "layout:saltire"])
+export function migrateParts(base: string, parts: Record<string, PartColor>): Record<string, PartColor> {
+  if (!MERGED_BARS.has(base) || !parts || !parts[2] || parts[1]) return parts
+  return { ...parts, 1: parts[2] }
+}
+const migrated = <D extends Pick<Design, "base" | "parts">>(d: D): D => {
+  const parts = migrateParts(d.base, d.parts)
+  return parts === d.parts ? d : { ...d, parts }
+}
 
 // Colours new bands start with, in order.
 export const STRIPE_COLORS = [R, Wt, B, Y, G, "#000000", "#F77F00", "#75AADB", "#7A1F3D"]
@@ -99,12 +167,18 @@ export function stripesSvg(spec: StripeSpec, ratio = 1.5): string {
   let at = 0
   const bands = spec.w.map((w, i) => {
     const size = (w / total) * len
-    const r = spec.dir === "h" ? rect(0, +at.toFixed(2), LW, +size.toFixed(2), STRIPE_COLORS[i % STRIPE_COLORS.length])
-      : rect(+at.toFixed(2), 0, +size.toFixed(2), h, STRIPE_COLORS[i % STRIPE_COLORS.length])
+    const a = +at.toFixed(2), b = i === spec.w.length - 1 ? len : +(at + size).toFixed(2)
     at += size
-    return r
+    return band(spec.dir, a, b, h, STRIPE_COLORS[i % STRIPE_COLORS.length])
   })
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LW} ${h}">${bands.join("")}</svg>`
+}
+
+/** What each part of a drawn base is called in Layers ("Top band", "Cross", "Stripe 3"). */
+export function partNames(d: Pick<Design, "base" | "stripes">): string[] | null {
+  if (d.base === "stripes") return (d.stripes?.w ?? [1, 1, 1]).map((_, i) => `Stripe ${i + 1}`)
+  if (d.base.startsWith("layout:")) return (LAYOUTS.find(x => x.id === d.base.slice(7)) ?? LAYOUTS[0]).parts
+  return null
 }
 
 /** A design whose field is editable stripes, starting from the given colours. */
@@ -139,8 +213,6 @@ function starPath(points: number, inner: number): string {
 }
 const CIRCLE = (r: number) => `M${-r} 0A${r} ${r} 0 1 0 ${r} 0A${r} ${r} 0 1 0 ${-r} 0Z`
 const f3 = (n: number) => +n.toFixed(4)
-const circleAt = (cx: number, cy: number, r: number, cw = false) =>
-  `M${f3(cx - r)} ${f3(cy)}A${r} ${r} 0 1 ${cw ? 1 : 0} ${f3(cx + r)} ${f3(cy)}A${r} ${r} 0 1 ${cw ? 1 : 0} ${f3(cx - r)} ${f3(cy)}Z`
 function starAt(points: number, inner: number, cx: number, cy: number, r: number): string {
   const pts: string[] = []
   for (let i = 0; i < points * 2; i++) {
@@ -150,46 +222,9 @@ function starAt(points: number, inner: number, cx: number, cy: number, r: number
   }
   return `M${pts.join("L")}Z`
 }
-const polyPath = (pts: [number, number][]) => `M${pts.map(([x, y]) => `${f3(x)} ${f3(y)}`).join("L")}Z`
+// The maple leaf, shamrock, laurel, wheel and the heraldic pieces are real
+// artwork from Wikimedia Commons (src/data/studioSymbols.ts, with credits).
 
-// A stylised maple leaf: the right half, mirrored.
-const MAPLE_RIGHT: [number, number][] = [[0, -1], [0.13, -0.74], [0.28, -0.82], [0.23, -0.4], [0.44, -0.62], [0.5, -0.5], [0.74, -0.56], [0.66, -0.33], [0.8, -0.27], [0.46, 0.02], [0.53, 0.15], [0.06, 0.1], [0.06, 0.66]]
-const MAPLE = polyPath([...MAPLE_RIGHT, ...MAPLE_RIGHT.slice(1).reverse().map(([x, y]) => [-x, y] as [number, number])])
-
-// Laurel wreath: two arcs of leaves meeting at the bottom.
-function laurel(): string {
-  const leaf = (cx: number, cy: number, ang: number) => {
-    const a = 0.16, b = 0.065, c = Math.cos(ang), s = Math.sin(ang), deg = f3(ang * 180 / Math.PI)
-    return `M${f3(cx + a * c)} ${f3(cy + a * s)}A${a} ${b} ${deg} 1 0 ${f3(cx - a * c)} ${f3(cy - a * s)}A${a} ${b} ${deg} 1 0 ${f3(cx + a * c)} ${f3(cy + a * s)}Z`
-  }
-  const out: string[] = []
-  for (let i = 0; i < 9; i++) {
-    const t = (100 + i * 17) * Math.PI / 180 // left side, from the bottom up
-    for (const side of [1, -1]) {
-      const ang = side === 1 ? t : Math.PI - t
-      const cx = 0.78 * Math.cos(ang), cy = 0.78 * Math.sin(ang)
-      out.push(leaf(cx, cy, ang + (side === 1 ? Math.PI / 2 - 0.5 : -Math.PI / 2 + 0.5)))
-    }
-  }
-  return out.join("")
-}
-
-// Heraldic pieces: blank shields to fill, crowns, a scroll and classic charges.
-const heater = (k: number) => `M${f3(-.8 * k)} ${f3(-.95 * k)}H${f3(.8 * k)}V${f3(-.1 * k)}C${f3(.8 * k)} ${f3(.45 * k)} ${f3(.38 * k)} ${f3(.8 * k)} 0 ${f3(k)}C${f3(-.38 * k)} ${f3(.8 * k)} ${f3(-.8 * k)} ${f3(.45 * k)} ${f3(-.8 * k)} ${f3(-.1 * k)}Z`
-function mural(): string {
-  // A band of battlements: five merlons on a wall.
-  let d = "M-.9 .55V-.15"
-  const xs = [-.9, -.54, -.18, .18, .54]
-  xs.forEach(x => { d += `H${f3(x)}V-.5H${f3(x + .2)}V-.15` })
-  return d + "H.9V.55Z" + "M-.9 .62H.9V.8H-.9Z"
-}
-function pattee(): string {
-  const arm: [number, number][] = [[-.1, -.12], [-.36, -1], [.36, -1], [.1, -.12]]
-  return [0, 1, 2, 3].map(q => {
-    const a = q * Math.PI / 2, c = Math.cos(a), s = Math.sin(a)
-    return polyPath(arm.map(([x, y]) => [x * c - y * s, x * s + y * c] as [number, number]))
-  }).join("") + "M-.14 -.14H.14V.14H-.14Z"
-}
 function waves(): string {
   // Three wavy bands, like the sea on a coat of arms.
   const band = (y: number) => {
@@ -201,16 +236,6 @@ function waves(): string {
     return `M${top.join("L")}L${bot.reverse().join("L")}Z`
   }
   return band(-.5) + band(-.08) + band(.34)
-}
-
-// A wheel with 24 spokes (12 bars through the hub) inside a ring.
-function wheel(): string {
-  const bars: string[] = []
-  for (let i = 0; i < 12; i++) {
-    const a = (i * Math.PI) / 12, c = Math.cos(a), s = Math.sin(a), w = 0.025
-    bars.push(polyPath([[-0.9 * c - w * s, -0.9 * s + w * c], [0.9 * c - w * s, 0.9 * s + w * c], [0.9 * c + w * s, 0.9 * s - w * c], [-0.9 * c + w * s, -0.9 * s - w * c]]))
-  }
-  return circleAt(0, 0, 1) + circleAt(0, 0, 0.88, true) + bars.join("") + circleAt(0, 0, 0.16)
 }
 
 export const SYMBOLS: { kind: SymbolKind; name: string; d: string; evenOdd?: boolean; group?: "basic" | "crest" }[] = [
@@ -228,34 +253,52 @@ export const SYMBOLS: { kind: SymbolKind; name: string; d: string; evenOdd?: boo
   { kind: "stripe", name: "Stripe", d: "M-1 -.12H1V.12H-1Z" },
   { kind: "heart", name: "Heart", d: "M0 .9C-1.2 0 -.7 -1 0 -.45C.7 -1 1.2 0 0 .9Z" },
   { kind: "star4", name: "Four-point star", d: starPath(4, 0.35) },
-  { kind: "maple", name: "Maple leaf", d: MAPLE },
-  { kind: "shamrock", name: "Shamrock", d: circleAt(0, -0.42, 0.36) + circleAt(-0.4, 0.02, 0.36) + circleAt(0.4, 0.02, 0.36) + "M-.05 .1L.05 .1L.16 .95L.06 .97Z" },
-  { kind: "laurel", name: "Laurel wreath", d: laurel() },
+  { kind: "maple", name: "Maple leaf", d: ART.maple.d, evenOdd: ART.maple.evenOdd },
+  { kind: "shamrock", name: "Shamrock", d: ART.shamrock.d, evenOdd: ART.shamrock.evenOdd },
+  { kind: "laurel", name: "Laurel wreath", d: ART.laurel.d, evenOdd: ART.laurel.evenOdd },
   { kind: "crescentstar", name: "Crescent and star", d: "M.317 -.5434A.75 .75 0 1 0 .317 .5434A.6 .6 0 1 1 .317 -.5434Z" + starAt(5, 0.382, 0.52, 0, 0.3) },
-  { kind: "wheel", name: "Wheel", d: wheel() },
+  { kind: "wheel", name: "Wheel", d: ART.wheel.d, evenOdd: ART.wheel.evenOdd },
   { kind: "chevron", name: "Chevron", d: "M-1 -1L.3 0L-1 1L-1 .62L-.2 0L-1 -.62Z" },
   { kind: "nordic", name: "Nordic cross", d: "M-1 -.1H1V.1H-1Z" + "M-.44 -.6667H-.24V.6667H-.44Z" },
-  { kind: "saltire", name: "Saltire", d: "M-1 -.6667L-.86 -.6667L1 .5733L1 .6667L.86 .6667L-1 -.5733Z" + "M1 -.6667L.86 -.6667L-1 .5733L-1 .6667L-.86 .6667L1 -.5733Z" },
+  // One outline: as two bands wound opposite ways, the crossing cancelled out to a hole.
+  { kind: "saltire", name: "Saltire", d: "M-1 -.6667L-.86 -.6667L0 -.0933L.86 -.6667L1 -.6667L1 -.5733L.14 0L1 .5733L1 .6667L.86 .6667L0 .0933L-.86 .6667L-1 .6667L-1 .5733L-.14 0L-1 -.5733Z" },
 ]
 for (const s of SYMBOLS) s.group = "basic"
 SYMBOLS.push(
   { kind: "mountains", name: "Mountains", d: "M-1 .6L-.42 -.45L-.12 .02L.25 -.68L1 .6Z", group: "basic" },
   { kind: "waves", name: "Waves", d: waves(), group: "basic" },
-  { kind: "shield", name: "Shield", d: heater(1), group: "crest" },
-  { kind: "shieldround", name: "Round shield", d: "M-.8 -.95H.8V.2A.8 .8 0 0 1 -.8 .2Z", group: "crest" },
-  { kind: "shieldfrench", name: "French shield", d: "M-.8 -.95H.8V.62Q.8 .82 .58 .82H.16L0 1L-.16 .82H-.58Q-.8 .82 -.8 .62Z", group: "crest" },
-  { kind: "shieldcurved", name: "Curved shield", d: "M-.8 -.82Q0 -1.05 .8 -.82V.05C.8 .55 .38 .85 0 1C-.38 .85 -.8 .55 -.8 .05Z", group: "crest" },
-  { kind: "cartouche", name: "Oval", d: "M-.7 0A.7 1 0 1 0 .7 0A.7 1 0 1 0 -.7 0Z", group: "crest" },
-  { kind: "shieldborder", name: "Shield border", d: heater(1) + heater(.84), evenOdd: true, group: "crest" },
-  { kind: "crown", name: "Crown", d: "M-.88 .5L-.95 -.32L-.5 .06L-.25 -.58L0 -.08L.25 -.58L.5 .06L.95 -.32L.88 .5Z" + "M-.9 .58H.9V.82H-.9Z" + circleAt(-.95, -.42, .11) + circleAt(-.25, -.68, .11) + circleAt(.25, -.68, .11) + circleAt(.95, -.42, .11) + circleAt(0, -.18, .1), group: "crest" },
-  { kind: "muralcrown", name: "Mural crown", d: mural(), group: "crest" },
-  { kind: "scroll", name: "Scroll", d: "M-1 -.16H-.72V-.3H.72V-.16H1L.86 .06L1 .28H.72V.14H-.72V.28H-1L-.86 .06Z", group: "crest" },
-  { kind: "fleur", name: "Fleur-de-lis", d: "M0 -1C.24 -.72 .26 -.36 0 -.04C-.26 -.36 -.24 -.72 0 -1Z" + "M.08 -.04C.24 -.46 .74 -.58 .86 -.22C.94 .04 .66 .2 .54 .04C.7 0 .72 -.2 .6 -.25C.44 -.3 .26 -.12 .16 .1Z" + "M-.08 -.04C-.24 -.46 -.74 -.58 -.86 -.22C-.94 .04 -.66 .2 -.54 .04C-.7 0 -.72 -.2 -.6 -.25C-.44 -.3 -.26 -.12 -.16 .1Z" + "M-.46 .06H.46V.22H-.46Z" + "M-.1 .22H.1L.2 .7C.08 .58 -.08 .58 -.2 .7Z" + "M-.2 .7C-.3 .9 -.46 .9 -.5 .78C-.38 .82 -.3 .72 -.24 .6Z" + "M.2 .7C.3 .9 .46 .9 .5 .78C.38 .82 .3 .72 .24 .6Z", group: "crest" },
-  { kind: "tower", name: "Tower", d: "M-.55 1V-.45H-.72V-.88H-.44V-.68H-.14V-.88H.14V-.68H.44V-.88H.72V-.45H.55V1Z" + "M-.18 1V.56A.18 .18 0 0 1 .18 .56V1Z" + "M-.32 -.22H-.16V.04H-.32Z" + "M.16 -.22H.32V.04H.16Z", evenOdd: true, group: "crest" },
-  { kind: "anchor", name: "Anchor", d: circleAt(0, -.82, .17) + circleAt(0, -.82, .08, true) + "M-.07 -.66H.07V.86H-.07Z" + "M-.44 -.52H.44V-.39H-.44Z" + "M-.78 .25A.8 .8 0 0 0 .78 .25L.64 .27A.66 .66 0 0 1 -.64 .27Z" + "M-.94 .08L-.6 .2L-.84 .44Z" + "M.94 .08L.6 .2L.84 .44Z", group: "crest" },
-  { kind: "sword", name: "Sword", d: "M0 -1L.07 -.86V.44H-.07V-.86Z" + "M-.36 .44H.36V.56H-.36Z" + "M-.05 .56H.05V.86H-.05Z" + circleAt(0, .92, .08), group: "crest" },
-  { kind: "pattee", name: "Cross pattée", d: pattee(), group: "crest" },
+  { kind: "shield", name: "Shield", d: ART.shield.d, evenOdd: ART.shield.evenOdd, group: "crest" },
+  { kind: "shieldround", name: "Round shield", d: ART.shieldround.d, evenOdd: ART.shieldround.evenOdd, group: "crest" },
+  { kind: "shieldfrench", name: "French shield", d: ART.shieldfrench.d, evenOdd: ART.shieldfrench.evenOdd, group: "crest" },
+  { kind: "shieldcurved", name: "Curved shield", d: ART.shieldcurved.d, evenOdd: ART.shieldcurved.evenOdd, group: "crest" },
+  { kind: "cartouche", name: "Oval", d: ART.cartouche.d, evenOdd: ART.cartouche.evenOdd, group: "crest" },
+  { kind: "shieldborder", name: "Shield border", d: ART.shieldborder.d, evenOdd: ART.shieldborder.evenOdd, group: "crest" },
+  { kind: "crown", name: "Crown", d: ART.crown.d, evenOdd: ART.crown.evenOdd, group: "crest" },
+  { kind: "muralcrown", name: "Mural crown", d: ART.muralcrown.d, evenOdd: ART.muralcrown.evenOdd, group: "crest" },
+  { kind: "scroll", name: "Scroll", d: ART.scroll.d, evenOdd: ART.scroll.evenOdd, group: "crest" },
+  { kind: "fleur", name: "Fleur-de-lis", d: ART.fleur.d, evenOdd: ART.fleur.evenOdd, group: "crest" },
+  { kind: "tower", name: "Tower", d: ART.tower.d, evenOdd: ART.tower.evenOdd, group: "crest" },
+  { kind: "anchor", name: "Anchor", d: ART.anchor.d, evenOdd: ART.anchor.evenOdd, group: "crest" },
+  { kind: "sword", name: "Sword", d: ART.sword.d, evenOdd: ART.sword.evenOdd, group: "crest" },
+  { kind: "pattee", name: "Cross pattée", d: ART.pattee.d, evenOdd: ART.pattee.evenOdd, group: "crest" },
 )
+
+/** A symbol's artwork credit (Wikimedia Commons file, author, licence), in
+ *  the shape coats of arms are credited in, or null for one drawn here. */
+export function symbolCredit(kind: Overlay["kind"]): (ArmsCredit & { name: string }) | null {
+  const c = (ART_CREDIT as Record<string, { file: string; url: string; author: string; licence: string; licenceUrl?: string } | undefined>)[kind]
+  return c ? { name: c.file.replace(/\.svg$/i, ""), commons: c.url, author: c.author, licence: c.licence, ...(c.licenceUrl ? { licenceUrl: c.licenceUrl } : {}) } : null
+}
+/** The credits for the symbols that show on a design, each file once, top layer first. */
+export function symbolCredits(overlays: Overlay[]): (ArmsCredit & { name: string })[] {
+  const seen = new Set<string>()
+  return [...overlays].reverse().flatMap(o => {
+    const c = o.hidden ? null : symbolCredit(o.kind)
+    return c && !seen.has(c.commons) && seen.add(c.commons) ? [c] : []
+  })
+}
+/** Licences that ask to be credited wherever the work is shared (CC BY, CC BY-SA). */
+export const needsCredit = (licence: string) => /^CC BY\b/i.test(licence)
 
 /** Symbols that span the whole flag start at full width. */
 export const FULL_WIDTH_SYMBOLS = new Set<SymbolKind>(["stripe", "nordic", "saltire"])
@@ -275,12 +318,66 @@ export function refitOverlays(overlays: Overlay[], h0: number, h1: number): Over
 export const overlayTransform = (o: Overlay, scaled = true) =>
   `translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.rot})${scaled ? ` scale(${(o.size / 2).toFixed(2)})` : ""}`
 
-export function overlayMarkup(o: Overlay): string {
-  if (o.kind === "emblem") return `<g transform="${overlayTransform(o, false)}">${emblemInner(o)}</g>`
-  if (o.kind === "image") return `<g transform="${overlayTransform(o, false)}">${imageInner(o)}</g>`
-  if (o.kind === "arms") return `<g transform="${overlayTransform(o, false)}">${armsInner(o)}</g>`
-  const s = symbolOf(o.kind)
-  return `<path d="${s.d}" fill="${o.color}"${s.evenOdd ? ' fill-rule="evenodd"' : ""} transform="${overlayTransform(o)}"/>`
+/** An overlay in its own frame (centred on 0,0, before its move and turn).
+ *  `uid` names its clip and filter: the editor, Layers previews and exports
+ *  each draw it with their own. */
+export function overlayBody(o: Overlay, uid = o.id): string {
+  if (o.kind === "emblem") return emblemInner(o, uid)
+  if (o.kind === "image") return imageInner(o, uid)
+  if (o.kind === "arms") return armsInner(o, uid)
+  return symbolBody(o, uid)
+}
+
+/** An overlay placed on the flag, or nothing when it's hidden. */
+export function overlayMarkup(o: Overlay, uid = o.id): string {
+  if (o.hidden) return ""
+  const body = overlayBody(o, uid)
+  return body ? `<g transform="${overlayTransform(o, false)}">${body}</g>` : ""
+}
+
+// ── Outlines ───────────────────────────────────────────────────────────────
+// "Outline" turns a symbol, emblem, coat of arms or picture into its outline,
+// drawn inside its own edge so it keeps its size, `outline`% of its size thick.
+// A symbol made of one contour (a square, a star, a shield, a ring with its
+// hole) is a vector stroke clipped to the shape itself, crisp at any size.
+// Anything else (overlapping pieces, artwork, pictures) is traced from its
+// silhouette: the shape eroded by the thickness (a blur and a threshold, so
+// the edge is as even on a diagonal as on a straight side) is cut out of it.
+
+export const outlineWidth = (o: Overlay) => Math.max(0.5, ((o.outline ?? 0) / 100) * o.size)
+
+/** Whether a symbol's outline is a plain stroke: one contour, or holes cut by even-odd. */
+const strokesClean = (s: { d: string; evenOdd?: boolean }) => !!s.evenOdd || (s.d.match(/[Mm]/g) ?? []).length <= 1
+
+const ERODE_K = 1.2, ERODE_AT = 0.885 // Φ(1.2): where a blurred straight edge has moved in 1.2σ
+function outlineFilter(fid: string, w: number, h: number, t: number, color: string): string {
+  const sd = t / ERODE_K
+  // The steeper the threshold, the crisper the inner edge (about half a flag unit wide).
+  const slope = Math.max(8, 10 * sd), pad = Math.max(w, h) * 0.04 + 2
+  const cut = color
+    ? `<feComposite in="SourceAlpha" in2="core" operator="out" result="ring"/><feFlood flood-color="${color}"/><feComposite in2="ring" operator="in"/>`
+    : `<feComposite in="SourceGraphic" in2="core" operator="out"/>`
+  return `<filter id="${fid}" filterUnits="userSpaceOnUse" x="${n2(-w / 2 - pad)}" y="${n2(-h / 2 - pad)}" width="${n2(w + 2 * pad)}" height="${n2(h + 2 * pad)}" color-interpolation-filters="sRGB">`
+    + `<feGaussianBlur in="SourceAlpha" stdDeviation="${n2(sd)}" result="b"/>`
+    + `<feComponentTransfer in="b" result="core"><feFuncA type="linear" slope="${n2(slope)}" intercept="${n2(0.5 - slope * ERODE_AT)}"/></feComponentTransfer>`
+    + `${cut}</filter>`
+}
+/** Artwork as its traced outline, in the overlay's colour or (with none) its own colours. */
+const traced = (o: Overlay, uid: string, w: number, h: number, body: string) =>
+  `${outlineFilter(`ol-${uid}`, w, h, outlineWidth(o), o.color)}<g filter="url(#ol-${uid})">${body}</g>`
+
+function symbolBody(o: Overlay, uid: string): string {
+  const s = symbolOf(o.kind), k = (o.size / 2).toFixed(2), eo = s.evenOdd ? ' fill-rule="evenodd"' : ""
+  if (!o.outline) return `<path d="${s.d}" fill="${o.color}"${eo} transform="scale(${k})"/>`
+  if (strokesClean(s)) {
+    // Twice the thickness, centred on the edge, clipped to the inside. In the
+    // symbol's own units, so it scales with the symbol.
+    const cid = `olc-${uid}`
+    return `<clipPath id="${cid}"><path d="${s.d}"${s.evenOdd ? ' clip-rule="evenodd"' : ""}/></clipPath>`
+      + `<path d="${s.d}" fill="none" stroke="${o.color}" stroke-width="${+(o.outline * 4 / 100).toFixed(4)}" stroke-linejoin="miter" stroke-miterlimit="10" clip-path="url(#${cid})" transform="scale(${k})"/>`
+  }
+  const span = o.size * 1.25
+  return traced(o, uid, span, span, `<path d="${s.d}" fill="${o.color || "#000"}"${eo} transform="scale(${k})"/>`)
 }
 
 // ── Emblems ────────────────────────────────────────────────────────────────
@@ -335,8 +432,9 @@ export function emblemSize(o: Overlay): { w: number; h: number } {
   return r >= 1 ? { w: o.size, h: o.size / r } : { w: o.size * r, h: o.size }
 }
 
-/** The emblem's own SVG, positioned around 0,0 and tinted if the overlay has a colour. */
-export function emblemInner(o: Overlay): string {
+/** The emblem's own SVG, positioned around 0,0: tinted if the overlay has a
+ *  colour, traced if it's an outline. */
+export function emblemInner(o: Overlay, uid = o.id): string {
   const t = o.emblem ? emblemText.get(o.emblem) : undefined
   if (!t) return ""
   const { w, h } = emblemSize(o)
@@ -344,13 +442,13 @@ export function emblemInner(o: Overlay): string {
     const kept = attrs.replace(/\s(width|height|x|y|preserveAspectRatio)="[^"]*"/g, "")
     return `<svg${kept} x="${(-w / 2).toFixed(1)}" y="${(-h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}">`
   })
-  return tinted(o, body)
+  return o.outline ? traced(o, uid, w, h, body) : tinted(o, body, uid)
 }
 
 // A one-colour silhouette of any artwork, for emblems and uploaded pictures.
-const tinted = (o: Overlay, body: string) => {
+const tinted = (o: Overlay, body: string, uid = o.id) => {
   if (!o.color) return body
-  const fid = `tint-${o.id}`
+  const fid = `tint-${uid}`
   return `<filter id="${fid}" x="-5%" y="-5%" width="110%" height="110%"><feFlood flood-color="${o.color}"/><feComposite in2="SourceAlpha" operator="in"/></filter><g filter="url(#${fid})">${body}</g>`
 }
 
@@ -370,15 +468,18 @@ export function overlaySize(o: Overlay): { w: number; h: number } {
 
 const escAttr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")
 
-/** A raster picture (a data URL) centred on 0,0 at the overlay's size. */
-const picture = (o: Overlay, uri: string) => {
+/** A raster picture (a data URL) centred on 0,0 at the overlay's size. Its
+ *  outline is traced from its transparency, so a picture with a see-through
+ *  background is outlined along its edge, and an opaque photo along its frame. */
+const picture = (o: Overlay, uri: string, uid: string) => {
   const { w, h } = overlaySize(o)
-  return tinted(o, `<image href="${escAttr(uri)}" x="${(-w / 2).toFixed(1)}" y="${(-h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"/>`)
+  const img = `<image href="${escAttr(uri)}" x="${(-w / 2).toFixed(1)}" y="${(-h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"/>`
+  return o.outline ? traced(o, uid, w, h, img) : tinted(o, img, uid)
 }
 
-export function imageInner(o: Overlay): string {
+export function imageInner(o: Overlay, uid = o.id): string {
   if (!o.src || !/^data:image\/(png|jpeg|webp|gif);base64,/.test(o.src)) return ""
-  return picture(o, o.src)
+  return picture(o, o.src, uid)
 }
 
 /** Shrink an uploaded picture to at most `max` pixels and turn it into a
@@ -465,9 +566,9 @@ export function loadArms(code: string): Promise<ArmsArt> {
 export const armsReady = (code: string) => armsArt.has(armsCode(code))
 
 /** The coat of arms, positioned around 0,0 (and tinted if the overlay has a colour), or "" until it loads. */
-export function armsInner(o: Overlay): string {
+export function armsInner(o: Overlay, uid = o.id): string {
   const art = o.arms ? armsArt.get(armsCode(o.arms)) : undefined
-  return art ? picture(o, art.uri) : ""
+  return art ? picture(o, art.uri, uid) : ""
 }
 
 /** One coat of arms in Flag Studio's library. */
@@ -616,15 +717,17 @@ export function composeBase(text: string, parts: Record<string, PartColor>, rati
     let style = el.getAttribute("style") || ""
     if (o.f) style += `;fill:${o.f}`
     if (o.s) style += `;stroke:${o.s}`
+    // Hidden in Layers: still there (and still measurable), never painted.
+    if (o.h) { style += ";visibility:hidden"; el.setAttribute("data-h", "1") }
     el.setAttribute("style", style.replace(/^;/, ""))
   })
   return { svg: new XMLSerializer().serializeToString(root), h }
 }
 
 /** The finished flag (base plus symbols) as one standalone SVG document. */
-export function composeFull(text: string, d: Pick<Design, "parts" | "overlays" | "ratio">): { svg: string; h: number } {
-  const { svg, h } = composeBase(text, d.parts, d.ratio)
-  const out = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${FLAG_W} ${h}" width="${FLAG_W}" height="${h}">${svg}${d.overlays.map(overlayMarkup).join("")}</svg>`
+export function composeFull(text: string, d: Pick<Design, "parts" | "overlays" | "ratio"> & { base?: string }): { svg: string; h: number } {
+  const { svg, h } = composeBase(text, typeof d.base === "string" ? migrateParts(d.base, d.parts) : d.parts, d.ratio)
+  const out = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${FLAG_W} ${h}" width="${FLAG_W}" height="${h}">${svg}${d.overlays.map(o => overlayMarkup(o)).join("")}</svg>`
   return { svg: out, h }
 }
 
@@ -743,7 +846,8 @@ export function randomDesign(emblemCodes: string[] = [], r: Rand = Math.random):
 /** The colours of a drawn (layout or stripes) base, part by part, after the design's changes. */
 export function drawnFills(d: Pick<Design, "base" | "ratio" | "stripes" | "parts">): string[] {
   const text = baseTextSync(d) ?? ""
-  return [...text.matchAll(/fill="([^"]+)"/g)].map((m, i) => (d.parts[i]?.f ?? m[1]).toLowerCase())
+  const parts = migrateParts(d.base, d.parts)
+  return [...text.matchAll(/fill="([^"]+)"/g)].map((m, i) => (parts[i]?.f ?? m[1]).toLowerCase())
 }
 
 /** A finished SVG for a drawn base (layouts and stripes) without the DOM, so
@@ -752,12 +856,17 @@ export function drawnSvg(d: Design): string {
   const text = baseTextSync(d)
   if (!text) return ""
   let i = 0
-  const body = text.replace(/fill="([^"]+)"/g, (m) => { const f = d.parts[i++]?.f; return f ? `fill="${f}"` : m })
+  const parts = migrateParts(d.base, d.parts)
+  const body = text.replace(/<(\w+) ([^>]*?)fill="([^"]+)"/g, (m, tag: string, attrs: string, fill: string) => {
+    const p = parts[i++]
+    if (!p) return m
+    return `<${tag} ${attrs}fill="${p.f ?? fill}"${p.h ? ' visibility="hidden"' : ""}`
+  })
   const vb = text.match(/viewBox="0 0 (\d+) (\d+)"/)
   const w = vb ? +vb[1] : 900, hh = vb ? +vb[2] : 600
   const H = Math.round(FLAG_W * hh / w)
   const inner = body.replace(/^<svg[^>]*>/, `<svg width="${FLAG_W}" height="${H}" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none">`)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FLAG_W} ${H}" preserveAspectRatio="none">${inner}${d.overlays.filter(o => o.kind !== "emblem" && o.kind !== "arms").map(overlayMarkup).join("")}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FLAG_W} ${H}" preserveAspectRatio="none">${inner}${d.overlays.filter(o => o.kind !== "emblem" && o.kind !== "arms").map(o => overlayMarkup(o)).join("")}</svg>`
 }
 
 // ── Share links ────────────────────────────────────────────────────────────
@@ -771,11 +880,17 @@ export function encodeDesign(d: Design): string {
   const payload = {
     n: d.name.slice(0, 60),
     b: d.base,
-    p: d.parts,
+    p: migrateParts(d.base, d.parts),
     // [kind, x, y, size, rot, colour] plus the emblem's code, or the country
-    // whose coat of arms it is: ["arms", 500, 333, 400, 0, "", "fr"].
-    o: d.overlays.filter(o => o.kind !== "image").map(o => [o.kind, Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot), o.color,
-      ...(o.kind === "arms" ? [armsCode(o.arms ?? "")] : o.emblem ? [o.emblem] : [])]),
+    // whose coat of arms it is: ["arms", 500, 333, 400, 0, "", "fr"]. Last, and
+    // only when needed, its options: {h: 1} hidden, {l: 6} outline thickness.
+    // Overlays stay in their layer order, bottom first.
+    o: d.overlays.filter(o => o.kind !== "image").map(o => {
+      const opt = { ...(o.hidden ? { h: 1 } : {}), ...(o.outline ? { l: +o.outline.toFixed(1) } : {}) }
+      return [o.kind, Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot), o.color,
+        ...(o.kind === "arms" ? [armsCode(o.arms ?? "")] : o.emblem ? [o.emblem] : []),
+        ...(Object.keys(opt).length ? [opt] : [])]
+    }),
     ...(d.ratio ? { r: +d.ratio.toFixed(4) } : {}),
     ...(d.stripes ? { s: { d: d.stripes.dir, w: d.stripes.w.map(n => +n.toFixed(3)) } } : {}),
     ...(d.motto ? { m: d.motto.slice(0, 80) } : {}),
@@ -800,7 +915,8 @@ export function decodeDesign(s: string): Design | null {
         const pc: PartColor = {}
         if (typeof v.f === "string" && HEX.test(v.f)) pc.f = v.f
         if (typeof v.s === "string" && HEX.test(v.s)) pc.s = v.s
-        if (pc.f || pc.s) parts[k] = pc
+        if (v.h === 1) pc.h = 1
+        if (pc.f || pc.s || pc.h) parts[k] = pc
       }
     }
     const overlays: Overlay[] = Array.isArray(json.o) ? (json.o as unknown[]).slice(0, 60).flatMap(raw => {
@@ -811,8 +927,12 @@ export function decodeDesign(s: string): Design | null {
       if (typeof color !== "string" || !(HEX.test(color) || ((isEmblem || isArms) && color === ""))) return []
       if (isEmblem && !(typeof ref === "string" && /^[a-z-]{2,10}$/.test(ref))) return []
       if (isArms && !(typeof ref === "string" && ARMS_CODE.test(ref))) return []
+      // Options ride last, after the code if there is one. Older links have none.
+      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; l?: unknown } | undefined
+      const outline = typeof opt?.l === "number" && isFinite(opt.l) && opt.l > 0 ? Math.max(OUTLINE_MIN, Math.min(OUTLINE_MAX, opt.l)) : undefined
       return [{ id: newId(), kind, x, y, size: Math.max(4, Math.min(3000, size)), rot: ((rot % 360) + 360) % 360, color,
-        ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : {}) }]
+        ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : {}),
+        ...(opt?.h === 1 ? { hidden: true } : {}), ...(outline ? { outline } : {}) }]
     }) : []
     const name = typeof json.n === "string" && json.n.trim() ? json.n.slice(0, 60) : "Shared flag"
     const ratio = typeof json.r === "number" && json.r >= 0.5 && json.r <= 3 ? json.r : undefined
@@ -820,7 +940,7 @@ export function decodeDesign(s: string): Design | null {
     const stripes: StripeSpec | undefined = base === "stripes" && st && (st.d === "h" || st.d === "v") && Array.isArray(st.w) && st.w.length >= 2 && st.w.length <= 9 && st.w.every((n: unknown) => typeof n === "number" && n > 0 && n < 100)
       ? { dir: st.d, w: st.w } : base === "stripes" ? { dir: "h", w: [1, 1, 1] } : undefined
     const motto = typeof json.m === "string" ? json.m.slice(0, 80) : undefined
-    return { id: newId(), name, base, parts, overlays, updated: Date.now(), ...(ratio ? { ratio } : {}), ...(stripes ? { stripes } : {}), ...(motto ? { motto } : {}) }
+    return { id: newId(), name, base, parts: migrateParts(base, parts), overlays, updated: Date.now(), ...(ratio ? { ratio } : {}), ...(stripes ? { stripes } : {}), ...(motto ? { motto } : {}) }
   } catch { return null }
 }
 
@@ -834,7 +954,8 @@ interface Store { current: Design | null; saved: Design[] }
 export function loadStore(): Store {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null")
-    if (s && Array.isArray(s.saved)) return { current: s.current ?? null, saved: s.saved }
+    const fix = (d: Design) => (d && typeof d.base === "string" && d.parts ? migrated(d) : d)
+    if (s && Array.isArray(s.saved)) return { current: s.current ? fix(s.current) : null, saved: s.saved.map(fix) }
   } catch { /* ignore */ }
   return { current: null, saved: [] }
 }

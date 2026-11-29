@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react"
-import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent, ReactNode } from "react"
-import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X } from "lucide-react"
+import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react"
+import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X, Eye, EyeOff, GripVertical, Check, Palette, Layers as LayersIcon } from "lucide-react"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { BackButton } from "./ui"
 import FlagImage from "./FlagImage"
@@ -9,10 +9,11 @@ import type { FlagRecord } from "../data/flags"
 import {
   FLAG_W, LAYOUTS, SYMBOLS, FLAG_PALETTE, RATIOS, layoutSvg, symbolOf, overlayTransform,
   newDesign, newId, loadBase, composeBase, composeFull, svgDataUri, svgToPng, downloadBlob,
-  fileSlug, encodeDesign, decodeDesign, loadStore, saveStore, toHex,
-  loadEmblem, ensureEmblems, emblemInner, emblemPng, imageInner, overlaySize, prepareUpload,
+  fileSlug, encodeDesign, decodeDesign, loadStore, saveStore, toHex, partNames, overlayBody,
+  OUTLINE_MIN, OUTLINE_MAX, OUTLINE_DEFAULT, OUTLINE_ART_DEFAULT,
+  loadEmblem, ensureEmblems, emblemPng, overlaySize, prepareUpload,
   countryBase, stripesDesign, randomDesign, baseTextSync, svgOwnRatio, FULL_WIDTH_SYMBOLS, refitOverlays, mixPlans, mixColor,
-  loadArms, armsInner, armsReady, armsCode, armsLibrary, emblemLibrary, armsCreditLine,
+  loadArms, armsReady, armsCode, armsLibrary, emblemLibrary, armsCreditLine, symbolCredit, symbolCredits, needsCredit,
 } from "../utils/flagStudio"
 import { nationCard, canvasBlob } from "../utils/nationCard"
 import { STUDIO_FLAGS } from "../data/studioFlags"
@@ -26,13 +27,47 @@ const ACC = ACCENT.play
 // A colour selection keeps the parts and symbols it was made from, so
 // recolouring them (even dragging the custom picker past another flag
 // colour) never loses track of which ones they are.
+// Layers can pick several things at once ("multi"): symbols to move, hide,
+// recolour or delete together, and pieces of the flag itself to hide or recolour.
 type Sel =
   | { k: "part"; i: number; prop: "f" | "s" }
   | { k: "color"; hex: string; f: number[]; s: number[]; ov: string[] }
   | { k: "ov"; id: string }
+  | { k: "multi"; ov: string[]; p: number[] }
   | null
 
-type Tab = "templates" | "symbols" | "emblems" | "edit" | "export" | "mine"
+type Tab = "templates" | "symbols" | "emblems" | "edit" | "layers" | "export" | "mine"
+
+/** The overlays a selection covers, and the flag's own parts. */
+const selOvIds = (s: Sel): string[] => (!s ? [] : s.k === "ov" ? [s.id] : s.k === "multi" || s.k === "color" ? s.ov : [])
+const selPartIds = (s: Sel): number[] => (!s ? [] : s.k === "part" ? [s.i] : s.k === "multi" ? s.p : [])
+
+/** Toggle one overlay or part in a multi selection, starting from whatever is selected. */
+function toggleIn(s: Sel, what: { ov?: string; p?: number }): Sel {
+  const ov = new Set(selOvIds(s)), p = new Set(selPartIds(s))
+  if (what.ov) { if (ov.has(what.ov)) ov.delete(what.ov); else ov.add(what.ov) }
+  if (what.p !== undefined) { if (p.has(what.p)) p.delete(what.p); else p.add(what.p) }
+  return ov.size || p.size ? { k: "multi", ov: [...ov], p: [...p] } : null
+}
+
+// What a piece of a real flag's artwork is called in Layers, by its tag.
+const TAG_NAMES: Record<string, string> = { path: "Shape", rect: "Rectangle", circle: "Circle", ellipse: "Oval", polygon: "Shape", polyline: "Line", line: "Line", use: "Copy", text: "Text" }
+
+/** A part's box on screen: the part you see (data-box) when it's drawn on under others. */
+function partRect(el: Element): { left: number; top: number; width: number; height: number } {
+  const b = el.getAttribute("data-box")
+  const m = b ? (el as SVGGraphicsElement).getScreenCTM?.() : null
+  if (b && m) {
+    const [x, y, w, h] = b.split(" ").map(Number)
+    const pts = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([px, py]) => new DOMPoint(px, py).matrixTransform(m))
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y)
+    return { left: Math.min(...xs), top: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) }
+  }
+  return el.getBoundingClientRect()
+}
+
+/** One piece of the flag itself, as Layers lists it. */
+interface PartRow { i: number; name: string; hex: string | null; hidden: boolean; html: { __html: string }; vb: string }
 
 const REGIONS: ("All" | FlagRecord["region"])[] = ["All", "Europe", "Africa", "Asia", "Middle East", "Americas", "Oceania"]
 const EXPORT_SIZES = [600, 1200, 2400, 3840]
@@ -184,8 +219,12 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   const [sel, setSel] = useState<Sel>(null)
   const [tab, setTab] = useState<Tab>(() => (shared || store.current ? "edit" : "templates"))
   const [strip, setStrip] = useState<{ hex: string; count: number }[]>([])
-  const [notice, setNotice] = useState<string | null>(shared ? "You opened a shared flag. Change anything to make it yours."
-    : initialDesign ? "That flag link didn't work." : null)
+  // A short message over the flag, sometimes with one button ("Edit this flag").
+  const [toast, setToast] = useState<{ text: string; action?: { label: string; run: () => void } } | null>(() =>
+    shared ? { text: "You opened a shared flag. Change anything to make it yours." } : initialDesign ? { text: "That flag link didn't work." } : null)
+  const setNotice = useCallback((text: string | null, action?: { label: string; run: () => void }) => setToast(text ? { text, action } : null), [])
+  // Layers' "Select several": taps (in the list or on the flag) add and remove.
+  const [multiMode, setMultiMode] = useState(false)
   const [exportSize, setExportSize] = useState(1200)
   const [shareUrl, setShareUrl] = useState<string | null>(null)
   // The Emblems tab lists the flag emblems or the coats of arms.
@@ -196,21 +235,27 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   const arms = useArmsList((tab === "emblems" && embMode === "arms") || hasArms)
   const armsByCode = useMemo(() => new Map((arms.list ?? []).map(a => [a.code, a])), [arms.list])
   // The coats of arms on the flag, once each, for credits.
-  const usedArms = useMemo(() => [...new Set(design.overlays.flatMap(o => (o.kind === "arms" && o.arms ? [armsCode(o.arms)] : [])))]
+  // Hidden ones are left out of exports, so they need no credit.
+  const usedArms = useMemo(() => [...new Set(design.overlays.flatMap(o => (o.kind === "arms" && o.arms && !o.hidden ? [armsCode(o.arms)] : [])))]
     .flatMap(c => armsByCode.get(c) ?? []), [design.overlays, armsByCode])
-  // The nation card credits the ones it shows: any that couldn't load are left off it.
-  const cardCredit = armsCreditLine(usedArms.filter(a => !armsFailed.includes(a.code)))
+  // Symbols drawn from Wikimedia Commons artwork (a tower, a crown…), each file once.
+  const usedArt = useMemo(() => symbolCredits(design.overlays), [design.overlays])
+  // The nation card credits what it shows: arms that couldn't load are left
+  // off it, and so is symbol artwork that needs no credit (public domain, CC0).
+  const cardCredit = armsCreditLine([...usedArms.filter(a => !armsFailed.includes(a.code)), ...usedArt.filter(c => needsCredit(c.licence))])
 
   const baseRef = useRef<HTMLDivElement>(null)
   const ovRef = useRef<SVGSVGElement>(null)
   const eff = useRef<{ f: (string | null)[]; s: (string | null)[]; group: Map<string, string> }>({ f: [], s: [], group: new Map() })
   const inGroup = (c: string | null | undefined, rep: string) => !!c && (eff.current.group.get(c) ?? c) === rep
   const [guides, setGuides] = useState<{ x?: number; y?: number }>({})
-  const [partBox, setPartBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
+  const [partBoxes, setPartBoxes] = useState<{ x: number; y: number; w: number; h: number }[]>([])
   // sx, sy: where the pointer went down, on screen. A drag only starts once
-  // it has moved a few pixels, so a tap never records an undo step.
+  // it has moved a few pixels, so a tap never records an undo step. A move
+  // carries every overlay it moves (several when they're picked together) and
+  // whether it began on the artwork itself or only inside its box.
   type Drag = (
-    | { mode: "move"; id: string; dx: number; dy: number }
+    | { mode: "move"; id: string; group: { id: string; x: number; y: number }[]; px: number; py: number; via: "paint" | "box" }
     | { mode: "resize"; id: string; d0: number; size0: number }
     | { mode: "rotate"; id: string }
     | { mode: "border"; i: number }
@@ -233,15 +278,41 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   }, [])
 
   // The desktop panels fill the window under the header, whatever its height.
+  // On a phone the top bar, the flag and the tab row stack up as they stick,
+  // so each one is measured for the one under it.
   const rootRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const tabsRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    const head = headRef.current, root = rootRef.current
-    if (!head || !root || typeof ResizeObserver === "undefined") return
-    const ro = new ResizeObserver(() => root.style.setProperty("--fs-head", `${head.offsetHeight}px`))
-    ro.observe(head)
+    const root = rootRef.current
+    if (!root || typeof ResizeObserver === "undefined") return
+    const measure = () => {
+      if (headRef.current) root.style.setProperty("--fs-head", `${headRef.current.offsetHeight}px`)
+      if (barRef.current) root.style.setProperty("--fs-bar", `${barRef.current.offsetHeight}px`)
+      if (stageRef.current) root.style.setProperty("--fs-stage", `${stageRef.current.offsetHeight}px`)
+      if (tabsRef.current) root.style.setProperty("--fs-tabs", `${tabsRef.current.offsetHeight}px`)
+    }
+    const ro = new ResizeObserver(measure)
+    for (const el of [headRef.current, barRef.current, stageRef.current, tabsRef.current]) if (el) ro.observe(el)
+    measure()
     return () => ro.disconnect()
-  }, [])
+  }, [wide])
+
+  // Phone: a new tab starts at its top, just under the pinned bar, flag and
+  // tabs, even when the last one was scrolled far down (a long list of flags).
+  const panelRef = useRef<HTMLDivElement>(null)
+  const firstTab = useRef(true)
+  useLayoutEffect(() => {
+    if (firstTab.current) { firstTab.current = false; return }
+    setToast(t => (t?.action ? null : t)) // "Edit this flag" is done with once another tab opens
+    const panel = panelRef.current, tabs = tabsRef.current
+    if (wide || !panel || !tabs) return
+    const under = tabs.getBoundingClientRect().bottom
+    const top = panel.getBoundingClientRect().top
+    if (top < under - 1) window.scrollBy({ top: top - under })
+  }, [tab, wide])
 
   // Load the template behind the design. Layouts and stripes are drawn in
   // code, so editing them (dragging a stripe border) never waits on a fetch.
@@ -279,12 +350,16 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     return () => { live = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [emblemKey])
+  // Each overlay's artwork, in its own frame. `uid` keeps the editor's clips
+  // and filters apart from the Layers previews' ("lp-…").
   const innerCache = useRef(new Map<string, { o: Overlay; tick: number; html: { __html: string } }>())
-  const innerHtml = (o: Overlay) => {
-    const c = innerCache.current.get(o.id)
-    if (c && c.tick === emblemTick && c.o.size === o.size && c.o.color === o.color && c.o.emblem === o.emblem && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio) return c.html
-    const html = { __html: o.kind === "emblem" ? emblemInner(o) : o.kind === "arms" ? armsInner(o) || armsPlaceholder(o) : imageInner(o) }
-    innerCache.current.set(o.id, { o, tick: emblemTick, html })
+  const innerHtml = (o: Overlay, uid = o.id) => {
+    const key = uid === o.id ? o.id : `${uid}|${o.id}`
+    const c = innerCache.current.get(key)
+    if (c && c.tick === emblemTick && c.o.kind === o.kind && c.o.size === o.size && c.o.color === o.color && c.o.outline === o.outline && c.o.emblem === o.emblem
+      && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio) return c.html
+    const html = { __html: overlayBody(o, uid) || (o.kind === "arms" ? armsPlaceholder(o) : "") }
+    innerCache.current.set(key, { o, tick: emblemTick, html })
     return html
   }
 
@@ -312,7 +387,9 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
         // An outline with no fill set anywhere: the default black never shows.
         : s[i] && toHex(cs.fill) === "#000000" && !fillSet(el, host) ? null
           : toHex(cs.fill)
-      const r = el.getBoundingClientRect()
+      // A hidden part shows no colour; a part drawn on under others counts the part you see.
+      if (el.hasAttribute("data-h")) return
+      const r = partRect(el)
       const a = r.width * r.height
       add(f[i], a)
       add(s[i], a * 0.3)
@@ -335,24 +412,68 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     const host = baseRef.current
     if (!host) return
     host.querySelectorAll(".fs-sel").forEach(el => el.classList.remove("fs-sel"))
-    let box: { x: number; y: number; w: number; h: number } | null = null
-    if (sel?.k === "part") {
-      const el = host.querySelector(`[data-p="${sel.i}"]`)
-      el?.classList.add("fs-sel")
-      // A lasting dashed outline around the selected shape, in flag units.
-      const svg = host.querySelector("svg")
-      if (el && svg) {
-        const a = svg.getBoundingClientRect(), b = el.getBoundingClientRect()
-        const k = FLAG_W / Math.max(1, a.width)
-        if (b.width > 0 && b.height > 0) box = { x: (b.left - a.left) * k, y: (b.top - a.top) * k, w: b.width * k, h: b.height * k }
-      }
+    const boxes: { x: number; y: number; w: number; h: number }[] = []
+    const svg = host.querySelector("svg")
+    const a = svg?.getBoundingClientRect()
+    for (const i of selPartIds(sel)) {
+      const el = host.querySelector(`[data-p="${i}"]`)
+      if (!el) continue
+      el.classList.add("fs-sel")
+      // A lasting dashed outline around each selected shape, in flag units.
+      if (!a) continue
+      const b = partRect(el), k = FLAG_W / Math.max(1, a.width)
+      if (b.width > 0 && b.height > 0) boxes.push({ x: (b.left - a.left) * k, y: (b.top - a.top) * k, w: b.width * k, h: b.height * k })
     }
-    setPartBox(prev => (JSON.stringify(prev) === JSON.stringify(box) ? prev : box))
+    setPartBoxes(prev => (JSON.stringify(prev) === JSON.stringify(boxes) ? prev : boxes))
     if (sel?.k === "color") {
       const on = new Set([...sel.f, ...sel.s])
       host.querySelectorAll("[data-p]").forEach(el => { if (on.has(Number(el.getAttribute("data-p")))) el.classList.add("fs-sel") })
     }
   }, [composed, sel])
+
+  // Layers lists every piece of the flag itself with a small picture of it:
+  // a copy of the piece, painted the way it shows (inherited colours set on
+  // it), placed in the flag's own coordinates and framed on its box.
+  const [partRows, setPartRows] = useState<PartRow[]>([])
+  useLayoutEffect(() => {
+    if (tab !== "layers") return
+    const host = baseRef.current, root = host?.querySelector("svg")
+    const M = root?.getScreenCTM()
+    if (!host || !root || !M || !composed) { setPartRows([]); return }
+    const inv = M.inverse()
+    const names = partNames(design)
+    const rows: PartRow[] = []
+    host.querySelectorAll("[data-p]").forEach(el => {
+      // A shape kept in <defs> is never painted itself, only through its copies (<use>), listed on their own.
+      if (el.closest("defs, symbol, pattern, marker")) return
+      const i = Number(el.getAttribute("data-p"))
+      const r = partRect(el)
+      const pts = [[r.left, r.top], [r.left + r.width, r.top], [r.left, r.top + r.height], [r.left + r.width, r.top + r.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(inv))
+      const x0 = Math.min(...pts.map(q => q.x)), x1 = Math.max(...pts.map(q => q.x)), y0 = Math.min(...pts.map(q => q.y)), y1 = Math.max(...pts.map(q => q.y))
+      const pad = Math.max(x1 - x0, y1 - y0, 1) * 0.06
+      const pm = (el.parentElement as unknown as SVGGraphicsElement | null)?.getScreenCTM?.()
+      const m = pm ? inv.multiply(pm) : new DOMMatrix()
+      const copy = el.cloneNode(true) as SVGElement
+      for (const a of ["id", "data-p", "data-h", "data-box"]) copy.removeAttribute(a)
+      copy.classList.remove("fs-sel")
+      const cs = getComputedStyle(el)
+      for (const prop of ["fill", "stroke", "stroke-width", "fill-opacity", "stroke-opacity", "opacity"]) copy.style.setProperty(prop, cs.getPropertyValue(prop))
+      copy.style.setProperty("visibility", "visible")
+      const tag = el.tagName.toLowerCase()
+      const id = (el.id || "").replace(/[-_]+/g, " ").trim()
+      const label = names?.[i]
+        ?? (tag === "text" && el.textContent?.trim() ? `Text “${el.textContent.trim().slice(0, 24)}”` : null)
+        ?? (/^[a-z][a-z ]{3,}$/i.test(id) && /[aeiou]/i.test(id) ? id[0].toUpperCase() + id.slice(1) : null)
+        ?? `${TAG_NAMES[tag] ?? "Shape"} ${i + 1}`
+      rows.push({
+        i, name: label, hex: eff.current.f[i] ?? eff.current.s[i] ?? null, hidden: el.hasAttribute("data-h"),
+        html: { __html: `<g transform="matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].map(v => +v.toFixed(5)).join(" ")})">${copy.outerHTML}</g>` },
+        vb: [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad].map(v => +v.toFixed(2)).join(" "),
+      })
+    })
+    setPartRows(rows.reverse()) // top first, like the overlays
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, composed, wide])
 
   // My flags: edited designs, newest first, with the current one on top.
   const library = useMemo(
@@ -390,10 +511,10 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   }, [])
 
   useEffect(() => {
-    if (!notice) return
-    const t = window.setTimeout(() => setNotice(null), 4000)
+    if (!toast) return
+    const t = window.setTimeout(() => setToast(null), toast.action ? 6000 : 4000)
     return () => window.clearTimeout(t)
-  }, [notice])
+  }, [toast])
 
   // ── Editing ──────────────────────────────────────────────────────────────
 
@@ -449,14 +570,21 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     setFuture(f => f.slice(1))
   }, [future, design, keepWords])
 
-  const switchTo = (next: Design) => {
+  // `stay` keeps the phone on the tab it's on: Templates stays put, so several
+  // can be tried in a row (the flag is pinned above the list).
+  const switchTo = (next: Design, stay = false) => {
     setSaved(library)
     setDesign(next)
     setPast([])
     setFuture([])
     setSel(null)
+    setMultiMode(false)
     setShareUrl(null)
-    if (!wide) setTab("edit")
+    if (!wide && !stay) setTab("edit")
+  }
+  const pickTemplate = (next: Design) => {
+    switchTo(next, true)
+    if (!wide) setNotice(`${next.name === "My flag" ? "That layout" : next.name.replace(/^New /, "")} is on the flag.`, { label: "Edit this flag", run: () => setTab("edit") })
   }
 
   const randomize = () => switchTo(randomDesign(EMBLEMS.map(e => e.code)))
@@ -467,7 +595,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   const applyColor = (hex: string) => {
     hex = hex.toLowerCase()
     if (!sel) { setNotice("Tap part of the flag, or a colour in the strip, first."); return }
-    const key = sel.k === "part" ? `p${sel.i}${sel.prop}` : sel.k === "ov" ? `o${sel.id}` : `c${sel.f.join()}|${sel.s.join()}|${sel.ov.join()}`
+    const key = sel.k === "part" ? `p${sel.i}${sel.prop}` : sel.k === "ov" ? `o${sel.id}` : sel.k === "multi" ? `m${sel.ov.join()}|${sel.p.join()}` : `c${sel.f.join()}|${sel.s.join()}|${sel.ov.join()}`
     const now = Date.now()
     const merge = key === lastColor.current.key && now - lastColor.current.at < 700
     lastColor.current = { key, at: now }
@@ -477,6 +605,11 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       put({ ...design, parts: { ...design.parts, [sel.i]: { ...prev, [sel.prop]: hex } } })
     } else if (sel.k === "ov") {
       put({ ...design, overlays: design.overlays.map(o => (o.id === sel.id ? { ...o, color: hex } : o)) })
+    } else if (sel.k === "multi") {
+      // Each picked part takes the colour where it shows it: its fill, or an outline-only part's line.
+      const parts = { ...design.parts }
+      for (const i of sel.p) parts[i] = { ...parts[i], [eff.current.f[i] || !eff.current.s[i] ? "f" : "s"]: hex }
+      put({ ...design, parts, overlays: design.overlays.map(o => (sel.ov.includes(o.id) ? { ...o, color: hex } : o)) })
     } else {
       const parts = { ...design.parts }
       for (const i of sel.f) parts[i] = { ...parts[i], f: hex }
@@ -517,8 +650,6 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   }
   const [mix, setMix] = useState<Mix | null>(null)
   const [tplMode, setTplMode] = useState<"start" | "mix">("start")
-  // Phone, browsing colours: the flag stays pinned (smaller) above the list.
-  const pinned = !wide && tab === "templates" && tplMode === "mix"
 
   // First visit: a small "Click me!" on Shuffle, gone at the first tap anywhere.
   const HINT_KEY = "globalio_fs_shuffle_hint"
@@ -699,25 +830,71 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   const updateOverlay = (id: string, patch: Partial<Overlay>) =>
     live(d => ({ ...d, overlays: d.overlays.map(o => (o.id === id ? { ...o, ...patch } : o)) }))
 
-  const removeOverlay = useCallback((id: string) => {
-    commit({ ...design, overlays: design.overlays.filter(o => o.id !== id) })
+  const removeOverlays = useCallback((ids: string[]) => {
+    if (!ids.length) return
+    commit({ ...design, overlays: design.overlays.filter(o => !ids.includes(o.id)) })
     setSel(null)
   }, [commit, design])
+  const removeOverlay = useCallback((id: string) => removeOverlays([id]), [removeOverlays])
 
-  const duplicateOverlay = (o: Overlay) => {
-    const copy = { ...o, id: newId(), x: Math.min(FLAG_W, o.x + 40), y: Math.min(flagH, o.y + 40) }
-    commit({ ...design, overlays: [...design.overlays, copy] })
-    setSel({ k: "ov", id: copy.id })
+  /** Copies go on top, a little down and to the right; the copies are selected. */
+  const duplicateOverlays = (ids: string[]) => {
+    const copies = design.overlays.filter(o => ids.includes(o.id)).map(o => ({ ...o, id: newId(), x: Math.min(FLAG_W, o.x + 40), y: Math.min(flagH, o.y + 40) }))
+    if (!copies.length) return
+    commit({ ...design, overlays: [...design.overlays, ...copies] })
+    setSel(copies.length === 1 ? { k: "ov", id: copies[0].id } : { k: "multi", ov: copies.map(c => c.id), p: [] })
   }
+  const duplicateOverlay = (o: Overlay) => duplicateOverlays([o.id])
 
-  const moveOverlay = (id: string, dir: 1 | -1) => {
+  /** Raise (1) or lower (-1) overlays one step, together, keeping their order among themselves. */
+  const moveLayers = (ids: string[], dir: 1 | -1) => {
     const list = [...design.overlays]
-    const i = list.findIndex(o => o.id === id)
-    const j = i + dir
-    if (i < 0 || j < 0 || j >= list.length) return
-    ;[list[i], list[j]] = [list[j], list[i]]
+    const on = new Set(ids)
+    let moved = false
+    const order = list.map((_, i) => i)
+    if (dir === 1) order.reverse()
+    for (const i of order) {
+      const j = i + dir
+      if (!on.has(list[i].id) || j < 0 || j >= list.length || on.has(list[j].id)) continue
+      ;[list[i], list[j]] = [list[j], list[i]]
+      moved = true
+    }
+    if (moved) commit({ ...design, overlays: list })
+  }
+  const moveOverlay = (id: string, dir: 1 | -1) => moveLayers([id], dir)
+  /** Drag to reorder in Layers: put an overlay at `to` (0 = bottom). */
+  const placeLayer = (id: string, to: number) => {
+    const list = design.overlays.filter(o => o.id !== id)
+    const o = design.overlays.find(x => x.id === id)
+    if (!o || design.overlays.indexOf(o) === to) return
+    list.splice(Math.max(0, Math.min(list.length, to)), 0, o)
     commit({ ...design, overlays: list })
   }
+
+  /** Hide what's picked, or show it all again when it's all hidden already. */
+  const toggleHidden = (ovIds: string[], partIds: number[]) => {
+    const ovs = design.overlays.filter(o => ovIds.includes(o.id))
+    const allHidden = ovs.every(o => o.hidden) && partIds.every(i => design.parts[i]?.h)
+    const parts = { ...design.parts }
+    for (const i of partIds) {
+      const { h: _h, ...rest } = parts[i] ?? {}
+      if (allHidden) { if (Object.keys(rest).length) parts[i] = rest; else delete parts[i] }
+      else parts[i] = { ...rest, h: 1 }
+    }
+    commit({ ...design, parts, overlays: design.overlays.map(o => {
+      if (!ovIds.includes(o.id)) return o
+      if (allHidden) { const { hidden: _x, ...rest } = o; return rest }
+      return { ...o, hidden: true }
+    }) })
+  }
+
+  /** Filled (undefined) or an outline this thick, for every picked overlay. */
+  const setOutline = (ids: string[], value: number | undefined) =>
+    live(d => ({ ...d, overlays: d.overlays.map(o => {
+      if (!ids.includes(o.id)) return o
+      if (value === undefined) { const { outline: _x, ...rest } = o; return rest }
+      return { ...o, outline: value }
+    }) }))
 
   // ── Pointer input ────────────────────────────────────────────────────────
 
@@ -741,8 +918,10 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
         if (m && el.isPointInStroke(new DOMPoint(x, y).matrixTransform(m.inverse()))) prop = "s"
       } else if (host && el.tagName === "use" && targetFill(el, host) !== undefined) prop = "s"
     }
+    if (multiMode) { setSel(toggleIn(sel, { p: i })); return }
     setSel({ k: "part", i, prop })
-    if (!wide) setTab("edit")
+    // Layers stays open (the piece lights up in the list); elsewhere, Edit opens.
+    if (!wide && tab !== "layers") setTab("edit")
   }
   const onBaseClick = (e: ReactMouseEvent) => {
     const t = lastTouch.current
@@ -759,14 +938,25 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     return { x: p.x, y: p.y }
   }
 
-  // A second finger joining a pinch (see onFlagPointerDown) never starts a
-  // drag or selects another symbol.
-  const onOverlayDown = (e: ReactPointerEvent, o: Overlay) => {
+  // Every overlay can be grabbed anywhere inside its box (at least a
+  // fingertip across), not just on its painted pixels: a laurel wreath or an
+  // outline is mostly gaps. The artwork sits above every box, so a piece you
+  // touch directly always wins over a bigger box around it. A second finger
+  // joining a pinch (see onFlagPointerDown) never starts a drag or selects
+  // another symbol.
+  const onOverlayDown = (e: ReactPointerEvent, o: Overlay, via: "paint" | "box") => {
     e.stopPropagation()
     if (pinch.current) return
-    setSel({ k: "ov", id: o.id })
+    const picked = selOvIds(sel)
+    const together = (sel?.k === "multi" || sel?.k === "color") && picked.includes(o.id)
+    // Touching artwork selects it at once (unless it's one of several picked,
+    // or Layers is picking several); a touch inside its box waits to see
+    // whether it's a drag or a tap.
+    if (via === "paint" && !together && !multiMode) setSel({ k: "ov", id: o.id })
     const p = svgPoint(e)
-    drag.current = { mode: "move", id: o.id, dx: p.x - o.x, dy: p.y - o.y, started: false, sx: e.clientX, sy: e.clientY }
+    const ids = together ? picked : [o.id]
+    const group = design.overlays.filter(x => ids.includes(x.id) && !x.hidden).map(x => ({ id: x.id, x: x.x, y: x.y }))
+    drag.current = { mode: "move", id: o.id, group, px: p.x, py: p.y, via, started: false, sx: e.clientX, sy: e.clientY }
     ovRef.current?.setPointerCapture(e.pointerId)
   }
   const onHandleDown = (e: ReactPointerEvent, o: Overlay, mode: "resize" | "rotate") => {
@@ -794,6 +984,8 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       d.started = true
       beginLive()
       if (d.mode === "border") setSel(null)
+      // Dragging something by its box selects it, the way touching it does.
+      else if (d.mode === "move" && d.group.length === 1 && !selOvIds(sel).includes(d.id)) setSel({ k: "ov", id: d.id })
     }
     if (d.mode === "border") {
       if (!spec) return
@@ -824,8 +1016,16 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       updateOverlay(o.id, { rot: a })
       return
     }
-    let x = Math.max(0, Math.min(FLAG_W, p.x - d.dx))
-    let y = Math.max(0, Math.min(flagH, p.y - d.dy))
+    const clampX = (v: number) => Math.max(0, Math.min(FLAG_W, v)), clampY = (v: number) => Math.max(0, Math.min(flagH, v))
+    const dx = p.x - d.px, dy = p.y - d.py
+    if (d.group.length !== 1) {
+      // Several picked together move as one, each kept on the flag.
+      const at = new Map(d.group.map(g => [g.id, g]))
+      live(x => ({ ...x, overlays: x.overlays.map(o2 => { const g = at.get(o2.id); return g ? { ...o2, x: clampX(g.x + dx), y: clampY(g.y + dy) } : o2 }) }))
+      return
+    }
+    let x = clampX(d.group[0].x + dx)
+    let y = clampY(d.group[0].y + dy)
     // Snap to the centre lines, and to the middle of the hoist (where
     // emblems usually sit on a flag with a canton or triangle).
     const SNAP = 14
@@ -844,8 +1044,25 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       const el = partAt(e.clientX, e.clientY)
       if (el) selectPart(el, e.clientX, e.clientY)
     }
+    else if (e && d?.mode === "move") tapOverlay(d.id, d.via, e.clientX, e.clientY)
     drag.current = null
     setGuides({})
+  }
+  // A tap (no drag) on an overlay. On its artwork it's already selected. Inside
+  // its box it selects it too, unless the box covers most of the flag (a
+  // full-width cross): then the tap goes to the flag underneath, so the field
+  // can still be tapped. While Layers picks several, a tap adds or removes it.
+  const tapOverlay = (id: string, via: "paint" | "box", cx: number, cy: number) => {
+    const o = design.overlays.find(x => x.id === id)
+    if (!o) return
+    const b = overlayBox(o)
+    if (via === "box" && b.w * b.h > FLAG_W * flagH * 0.6) {
+      const el = partAt(cx, cy)
+      if (el) selectPart(el, cx, cy)
+      return
+    }
+    if (multiMode) { setSel(toggleIn(sel, { ov: id })); return }
+    if (!selOvIds(sel).includes(id)) setSel({ k: "ov", id })
   }
 
   // Pinch: watch every finger on the flag. With two down and a symbol
@@ -863,7 +1080,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     lastTouch.current = { x: e.clientX, y: e.clientY, t: e.timeStamp }
     touches.current.set(e.pointerId, fingerPoint(e.clientX, e.clientY))
     const o = selOverlay
-    if (touches.current.size === 2 && o) {
+    if (touches.current.size === 2 && o && !o.hidden) {
       const [a, b] = [...touches.current.values()]
       if (drag.current?.started) endLive()
       drag.current = null
@@ -886,9 +1103,26 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     if (pinch.current && touches.current.size < 2) { pinch.current = null; endLive() }
   }
 
-  const nudge = useCallback((id: string, dx: number, dy: number) => {
-    commit({ ...design, overlays: design.overlays.map(o => (o.id === id ? { ...o, x: Math.max(0, Math.min(FLAG_W, o.x + dx)), y: Math.max(0, Math.min(flagH, o.y + dy)) } : o)) })
+  const nudge = useCallback((ids: string[], dx: number, dy: number) => {
+    commit({ ...design, overlays: design.overlays.map(o => (ids.includes(o.id) ? { ...o, x: Math.max(0, Math.min(FLAG_W, o.x + dx)), y: Math.max(0, Math.min(flagH, o.y + dy)) } : o)) })
   }, [commit, design, flagH])
+
+  // Touching an overlay, a handle or a stripe border must never scroll or zoom
+  // the page instead: iOS Safari ignores touch-action on shapes inside an SVG,
+  // so the page's own touchstart is cancelled there (and for a pinch).
+  const flagRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = flagRef.current
+    if (!el) return
+    const onStart = (e: TouchEvent) => {
+      const t = e.target as Element | null
+      if (t?.closest?.(".fs-hit, [data-ov], .fs-handle, .fs-border, .fs-grip-hit") || (e.touches.length > 1 && pinch.current)) e.preventDefault()
+    }
+    const onMove = (e: TouchEvent) => { if (drag.current?.started || pinch.current) e.preventDefault() }
+    el.addEventListener("touchstart", onStart, { passive: false })
+    el.addEventListener("touchmove", onMove, { passive: false })
+    return () => { el.removeEventListener("touchstart", onStart); el.removeEventListener("touchmove", onMove) }
+  }, [wide])
 
   // Keyboard: undo/redo, delete a symbol, Escape to deselect.
   useEffect(() => {
@@ -900,19 +1134,18 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       const mod = e.metaKey || e.ctrlKey
       if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo() }
       else if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo() }
-      else if ((e.key === "Delete" || e.key === "Backspace") && sel?.k === "ov") { e.preventDefault(); removeOverlay(sel.id) }
-      else if (e.key.startsWith("Arrow") && sel?.k === "ov") {
+      else if ((e.key === "Delete" || e.key === "Backspace") && (sel?.k === "ov" || sel?.k === "multi") && selOvIds(sel).length) { e.preventDefault(); removeOverlays(selOvIds(sel)) }
+      else if (e.key.startsWith("Arrow") && (sel?.k === "ov" || sel?.k === "multi") && selOvIds(sel).length) {
         e.preventDefault()
         const step = e.shiftKey ? 25 : 5
         const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0
         const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0
-        nudge(sel.id, dx, dy)
+        nudge(selOvIds(sel), dx, dy)
       }
-      else if (e.key === "Escape") setSel(null)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [undo, redo, sel, removeOverlay, nudge])
+  }, [undo, redo, sel, removeOverlays, nudge])
 
   // ── Export & share ───────────────────────────────────────────────────────
 
@@ -964,7 +1197,10 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       await ensureEmblems(design)
       // The card credits any coat of arms on the flag, so it waits for their credits.
       const list = hasArms ? await loadArmsList() : []
-      const credit = armsCreditLine(design.overlays.flatMap(o => (o.kind === "arms" && o.arms && armsReady(o.arms) ? list.filter(a => a.code === armsCode(o.arms!)) : [])))
+      const credit = armsCreditLine([
+        ...design.overlays.flatMap(o => (o.kind === "arms" && o.arms && !o.hidden && armsReady(o.arms) ? list.filter(a => a.code === armsCode(o.arms!)) : [])),
+        ...usedArt.filter(c => needsCredit(c.licence)),
+      ])
       downloadBlob(await canvasBlob(await nationCard(baseText, design, credit)), `${fileSlug(design.name)}-card.png`)
     } catch { setNotice("The nation card didn't download. Try again.") }
   }
@@ -976,38 +1212,84 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       : sel?.k === "color" ? sel.hex
         : selOverlay?.color ? selOverlay.color.toLowerCase() : null
 
+  const nameInput = (
+    <input
+      id="fs-name" aria-label="Flag name" value={design.name} maxLength={60}
+      onChange={e => setWords({ name: e.target.value })}
+      className="fs-name"
+      style={{ fontFamily: FONT.display, fontSize: 20, fontWeight: 700, color: T.text }}
+    />
+  )
+  const undoRedo = (
+    <>
+      <IconBtn label="Undo" onClick={undo} disabled={!past.length}><Undo2 size={18} /></IconBtn>
+      <IconBtn label="Redo" onClick={redo} disabled={!future.length}><Redo2 size={18} /></IconBtn>
+    </>
+  )
+  const randomShuffle = (
+    <>
+      <IconBtn label="Random flag" onClick={randomize} text="Random"><Dices size={16} /></IconBtn>
+      <span style={{ position: "relative", display: "inline-flex" }}>
+        <IconBtn label="Shuffle colours" onClick={shuffleColors} disabled={!strip.length} text="Shuffle"><Shuffle size={16} /></IconBtn>
+        {hint && <span className="fs-hint" aria-hidden="true">Click me!</span>}
+      </span>
+    </>
+  )
+  const eyebrow = <span style={{ color: T.muted, fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>Flag Studio</span>
+
   const header = (
     <header ref={headRef} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", borderBottom: `1px solid ${T.line}`, background: T.surface, flexWrap: "wrap" }}>
       <BackButton onClick={onBack} />
       <div style={{ flex: "1 1 180px", minWidth: 0, display: "grid" }}>
-        <span style={{ color: T.muted, fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>Flag Studio</span>
-        <input
-          id="fs-name" aria-label="Flag name" value={design.name} maxLength={60}
-          onChange={e => setWords({ name: e.target.value })}
-          className="fs-name"
-          style={{ fontFamily: FONT.display, fontSize: 20, fontWeight: 700, color: T.text }}
-        />
+        {eyebrow}
+        {nameInput}
       </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        <IconBtn label="Undo" onClick={undo} disabled={!past.length}><Undo2 size={17} /></IconBtn>
-        <IconBtn label="Redo" onClick={redo} disabled={!future.length}><Redo2 size={17} /></IconBtn>
-        <IconBtn label="Random flag" onClick={randomize} text="Random"><Dices size={16} /></IconBtn>
-        <span style={{ position: "relative", display: "inline-flex" }}>
-          <IconBtn label="Shuffle colours" onClick={shuffleColors} disabled={!strip.length} text="Shuffle"><Shuffle size={16} /></IconBtn>
-          {hint && <span className="fs-hint" aria-hidden="true">Click me!</span>}
-        </span>
-        {wide && <IconBtn label="Copy share link" onClick={share} text="Share"><Link2 size={16} /></IconBtn>}
+        {undoRedo}
+        {randomShuffle}
+        <IconBtn label="Copy share link" onClick={share} text="Share"><Link2 size={16} /></IconBtn>
       </div>
     </header>
+  )
+  // Phone: the name and undo/redo stay pinned at the top; Random and Shuffle
+  // scroll away under them.
+  const phoneBar = (
+    <div className="fs-bar" ref={barRef}>
+      <BackButton onClick={onBack} />
+      <div style={{ flex: 1, minWidth: 0, display: "grid" }}>{nameInput}</div>
+      {undoRedo}
+    </div>
+  )
+  const phoneTools = <div className="fs-tools">{eyebrow}<span style={{ flex: 1 }} />{randomShuffle}</div>
+
+  const stripEl = (
+    <div className="fs-strip" aria-label="Colours in this flag">
+      <span className="fs-label">In this flag</span>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {strip.map(c => (
+          <button key={c.hex} className={`fs-chip${sel?.k === "color" && sel.hex === c.hex ? " on" : ""}`}
+            title={`Every part in ${c.hex.toUpperCase()}`} aria-label={`Select every part in ${c.hex}`}
+            style={{ background: c.hex }} onClick={() => selectColor(c.hex)} />
+        ))}
+      </div>
+      <span style={{ color: T.muted, fontSize: 12 }}>Tap a colour to change it everywhere</span>
+    </div>
   )
 
   // Flag units per screen pixel, so handles stay finger-sized at any zoom.
   const upp = FLAG_W / Math.max(200, ovRef.current?.getBoundingClientRect().width || 760)
+  const picked = new Set(selOvIds(sel))
+  const shown = design.overlays.filter(o => !o.hidden)
+  // Boxes to grab by: picked ones on top of the others, all under the artwork.
+  const hitOrder = [...shown.filter(o => !picked.has(o.id)), ...shown.filter(o => picked.has(o.id))]
+  const borders = spec ? stripeBorders(spec) : []
 
   const stage = (
-    <div className={`fs-stage${pinned ? " pinned" : ""}`}>
-      <div className="fs-table" onClick={e => { if (e.target === e.currentTarget) setSel(null) }}>
-        <div className="fs-flag" style={{ aspectRatio: `${FLAG_W} / ${flagH}`, width: `min(100%, 760px, calc(${pinned ? 24 : 68}vh * ${(FLAG_W / flagH).toFixed(4)}))`, touchAction: selOverlay ? "none" : undefined }}
+    // On a phone the stage sticks under the top bar whatever the tab (CSS: .fs-phone .fs-stage), so a
+    // template, a layer or a colour picked further down shows on the flag at once.
+    <div className="fs-stage" ref={stageRef}>
+      <div className="fs-table" onClick={e => { if (e.target === e.currentTarget && !multiMode) setSel(null) }}>
+        <div className="fs-flag" ref={flagRef} style={{ aspectRatio: `${FLAG_W} / ${flagH}`, ["--r" as string]: (FLAG_W / flagH).toFixed(4), touchAction: selOverlay || sel?.k === "multi" ? "none" : undefined }}
           onPointerDownCapture={onFlagPointerDown} onPointerMove={onFlagPointerMove} onPointerUp={onFlagPointerUp} onPointerCancel={onFlagPointerUp}>
           {composed ? (
             <>
@@ -1016,51 +1298,61 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
                 ref={ovRef} className="fs-ov" viewBox={`0 0 ${FLAG_W} ${flagH}`}
                 onPointerMove={onOverlayMove} onPointerUp={onOverlayUp} onPointerCancel={() => onOverlayUp()}
               >
-                {/* Stripe borders: a band 28 screen pixels across to grab. */}
-                {spec && stripeBorders(spec).map((pos, i) => (
-                  spec.dir === "h" ? (
-                    <g key={`b${i}`} className="fs-border h" onPointerDown={e => onBorderDown(e, i)}>
-                      <rect x={0} y={pos - 14 * upp} width={FLAG_W} height={28 * upp} fill="rgba(0,0,0,0)" />
-                      <rect className="fs-grip" x={FLAG_W - 40 * upp} y={pos - 6 * upp} width={32 * upp} height={12 * upp} rx={6 * upp} />
-                    </g>
-                  ) : (
-                    <g key={`b${i}`} className="fs-border v" onPointerDown={e => onBorderDown(e, i)}>
-                      <rect x={pos - 14 * upp} y={0} width={28 * upp} height={flagH} fill="rgba(0,0,0,0)" />
-                      <rect className="fs-grip" x={pos - 6 * upp} y={flagH - 40 * upp} width={12 * upp} height={32 * upp} rx={6 * upp} />
-                    </g>
-                  )
+                {/* Stripe borders: a band 28 screen pixels across to drag; its grip, on top of everything, is a fingertip wide. */}
+                {borders.map((pos, i) => (spec!.dir === "h"
+                  ? <rect key={`b${i}`} className="fs-border h" x={0} y={pos - 14 * upp} width={FLAG_W} height={28 * upp} fill="rgba(0,0,0,0)" onPointerDown={e => onBorderDown(e, i)} />
+                  : <rect key={`b${i}`} className="fs-border v" x={pos - 14 * upp} y={0} width={28 * upp} height={flagH} fill="rgba(0,0,0,0)" onPointerDown={e => onBorderDown(e, i)} />
                 ))}
-                {design.overlays.map(o => {
-                  const s = symbolOf(o.kind)
-                  const on = (sel?.k === "ov" && sel.id === o.id) || (sel?.k === "color" && sel.ov.includes(o.id))
-                  if (o.kind === "emblem" || o.kind === "image" || o.kind === "arms") return (
-                    <g key={o.id} data-ov={o.id} transform={overlayTransform(o, false)} className={on ? "fs-sel" : undefined}
-                      onPointerDown={e => onOverlayDown(e, o)} dangerouslySetInnerHTML={innerHtml(o)} />
-                  )
+                {hitOrder.map(o => {
+                  const b = overlayBox(o), min = 44 * upp
+                  const w = Math.max(b.w, min), h = Math.max(b.h, min)
                   return (
-                    <path key={o.id} data-ov={o.id} d={s.d} fill={o.color} fillRule={s.evenOdd ? "evenodd" : undefined}
-                      transform={overlayTransform(o)} className={on ? "fs-sel" : undefined}
-                      onPointerDown={e => onOverlayDown(e, o)} />
+                    <rect key={`h${o.id}`} className="fs-hit" data-hit={o.id} transform={`translate(${o.x} ${o.y}) rotate(${o.rot})`}
+                      x={b.x + b.w / 2 - w / 2} y={b.y + b.h / 2 - h / 2} width={w} height={h} fill="rgba(0,0,0,0)"
+                      onPointerDown={e => onOverlayDown(e, o, "box")} />
                   )
                 })}
+                {shown.map(o => (
+                  <g key={o.id} data-ov={o.id} transform={overlayTransform(o, false)} className={picked.has(o.id) ? "fs-sel" : undefined}
+                    onPointerDown={e => onOverlayDown(e, o, "paint")} dangerouslySetInnerHTML={innerHtml(o)} />
+                ))}
+                {borders.map((pos, i) => (spec!.dir === "h" ? (
+                  <g key={`g${i}`} className="fs-border-grip h" onPointerDown={e => onBorderDown(e, i)}>
+                    <rect className="fs-grip-hit" x={FLAG_W - 48 * upp} y={pos - 22 * upp} width={48 * upp} height={44 * upp} fill="rgba(0,0,0,0)" />
+                    <rect className="fs-grip" x={FLAG_W - 40 * upp} y={pos - 6 * upp} width={32 * upp} height={12 * upp} rx={6 * upp} />
+                  </g>
+                ) : (
+                  <g key={`g${i}`} className="fs-border-grip v" onPointerDown={e => onBorderDown(e, i)}>
+                    <rect className="fs-grip-hit" x={pos - 22 * upp} y={flagH - 48 * upp} width={44 * upp} height={48 * upp} fill="rgba(0,0,0,0)" />
+                    <rect className="fs-grip" x={pos - 6 * upp} y={flagH - 40 * upp} width={12 * upp} height={32 * upp} rx={6 * upp} />
+                  </g>
+                )))}
                 {guides.x !== undefined && <line className="fs-guide" x1={guides.x} x2={guides.x} y1={0} y2={flagH} />}
                 {guides.y !== undefined && <line className="fs-guide" x1={0} x2={FLAG_W} y1={guides.y} y2={guides.y} />}
-                {partBox && sel?.k === "part" && (
-                  <rect className="fs-box" x={Math.max(1, partBox.x)} y={Math.max(1, partBox.y)}
-                    width={Math.min(FLAG_W - 2, partBox.w)} height={Math.min(flagH - 2, partBox.h)} />
-                )}
-                {selOverlay && (() => {
-                  const o = selOverlay
+                {partBoxes.map((b, i) => (
+                  <rect key={`pb${i}`} className="fs-box" x={Math.max(1, b.x)} y={Math.max(1, b.y)}
+                    width={Math.min(FLAG_W - 2, b.w)} height={Math.min(flagH - 2, b.h)} />
+                ))}
+                {/* Several picked (or a hidden one selected): a dashed box each, no handles. */}
+                {design.overlays.filter(o => picked.has(o.id) && (sel?.k !== "ov" || o.hidden)).map(o => {
                   const b = overlayBox(o)
-                  const r = 8 * upp, hit = 18 * upp
+                  return <rect key={`sb${o.id}`} className={`fs-box${o.hidden ? " hidden" : ""}`} transform={`translate(${o.x} ${o.y}) rotate(${o.rot})`} x={b.x} y={b.y} width={b.w} height={b.h} />
+                })}
+                {selOverlay && !selOverlay.hidden && (() => {
+                  const o = selOverlay
+                  // A small symbol's handles sit around a fingertip-sized box, so they never cover it.
+                  const b0 = overlayBox(o), min = 56 * upp
+                  const bw = Math.max(b0.w, min), bh = Math.max(b0.h, min)
+                  const b = { x: b0.x + b0.w / 2 - bw / 2, y: b0.y + b0.h / 2 - bh / 2, w: bw, h: bh }
+                  const r = 9 * upp, hit = 22 * upp, lift = 34 * upp
                   const x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h, cx = b.x + b.w / 2
                   return (
                     <g transform={`translate(${o.x} ${o.y}) rotate(${o.rot})`}>
                       <rect className="fs-box" x={x0} y={y0} width={b.w} height={b.h} />
-                      <line className="fs-box" x1={cx} y1={y0} x2={cx} y2={y0 - 30 * upp} />
-                      <g className="fs-handle" onPointerDown={e => onHandleDown(e, o, "rotate")}>
-                        <circle cx={cx} cy={y0 - 30 * upp} r={hit} fill="rgba(0,0,0,0)" />
-                        <circle cx={cx} cy={y0 - 30 * upp} r={r} className="fs-knob round" />
+                      <line className="fs-box" x1={cx} y1={y0} x2={cx} y2={y0 - lift} />
+                      <g className="fs-handle" role="button" aria-label={`Rotate ${overlayName(o)}`} onPointerDown={e => onHandleDown(e, o, "rotate")}>
+                        <circle cx={cx} cy={y0 - lift} r={hit} fill="rgba(0,0,0,0)" />
+                        <circle cx={cx} cy={y0 - lift} r={r} className="fs-knob round" />
                       </g>
                       <g className="fs-handle del" role="button" aria-label={`Delete ${overlayName(o)}`}
                         onPointerDown={e => { e.stopPropagation(); if (!pinch.current) removeOverlay(o.id) }}>
@@ -1068,7 +1360,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
                         <circle cx={x0} cy={y0} r={r * 1.25} className="fs-del" />
                         <path d={`M${x0 - r * 0.5} ${y0 - r * 0.5}L${x0 + r * 0.5} ${y0 + r * 0.5}M${x0 + r * 0.5} ${y0 - r * 0.5}L${x0 - r * 0.5} ${y0 + r * 0.5}`} className="fs-del-x" />
                       </g>
-                      <g className="fs-handle resize" onPointerDown={e => onHandleDown(e, o, "resize")}>
+                      <g className="fs-handle resize" role="button" aria-label={`Resize ${overlayName(o)}`} onPointerDown={e => onHandleDown(e, o, "resize")}>
                         <circle cx={x1} cy={y1} r={hit} fill="rgba(0,0,0,0)" />
                         <rect x={x1 - r} y={y1 - r} width={2 * r} height={2 * r} rx={2 * upp} className="fs-knob" />
                       </g>
@@ -1089,35 +1381,79 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
           <IconBtn label="Close" onClick={() => setMix(null)}><X size={15} /></IconBtn>
         </div>
       )}
-      <div className="fs-strip" aria-label="Colours in this flag">
-        <span className="fs-label">In this flag</span>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          {strip.map(c => (
-            <button key={c.hex} className={`fs-chip${sel?.k === "color" && sel.hex === c.hex ? " on" : ""}`}
-              title={`Every part in ${c.hex.toUpperCase()}`} aria-label={`Select every part in ${c.hex}`}
-              style={{ background: c.hex }} onClick={() => selectColor(c.hex)} />
-          ))}
+      {wide && stripEl}
+      {toast && (
+        <div className="fs-notice" role="status">
+          <span>{toast.text}</span>
+          {toast.action && <button className="fs-notice-btn" onClick={() => { toast.action!.run(); setToast(null) }}>{toast.action.label}</button>}
         </div>
-        <span style={{ color: T.muted, fontSize: 12 }}>Tap a colour to change it everywhere</span>
+      )}
+    </div>
+  )
+
+  // Several picked: what they are, and the one colour they share (if they do).
+  const multiOvs = sel?.k === "multi" ? design.overlays.filter(o => sel.ov.includes(o.id)) : []
+  const multiParts = sel?.k === "multi" ? sel.p : []
+  const multiHex = (() => {
+    if (sel?.k !== "multi") return null
+    const hexes = new Set([...multiOvs.map(o => o.color.toLowerCase() || "own"), ...multiParts.map(i => eff.current.f[i] ?? eff.current.s[i] ?? "none")])
+    const [only] = [...hexes]
+    return hexes.size === 1 && /^#/.test(only) ? only : null
+  })()
+  const shownHex = sel?.k === "multi" ? multiHex : selectedHex
+  const isArt = (o: Overlay) => o.kind === "emblem" || o.kind === "image" || o.kind === "arms"
+
+  // Filled or outline, for one overlay or several. Pictures and coats of arms
+  // are outlined by tracing their edge, so say what that does.
+  const outlineCtl = (os: Overlay[]) => {
+    if (!os.length) return null
+    const ids = os.map(o => o.id)
+    const on = os.every(o => o.outline)
+    const value = Math.round(os.find(o => o.outline)?.outline ?? (os.every(isArt) ? OUTLINE_ART_DEFAULT : OUTLINE_DEFAULT))
+    return (
+      <div style={{ display: "grid", gap: 8 }}>
+        <div className="fs-seg" role="radiogroup" aria-label="Filled or outline">
+          <button role="radio" aria-checked={!on} className={!on ? "on" : ""} onClick={() => on && setOutline(ids, undefined)}>Filled</button>
+          <button role="radio" aria-checked={on} className={on ? "on" : ""} onClick={() => !on && setOutline(ids, value)}>Outline</button>
+        </div>
+        {on && (
+          <Slider id="fs-outline" label="Outline thickness" min={OUTLINE_MIN} max={OUTLINE_MAX} value={value} suffix="%"
+            onStart={beginLive} onEnd={endLive} onChange={v => setOutline(ids, v)} />
+        )}
+        {on && os.some(isArt) && (
+          <span style={{ fontSize: 12, color: T.muted }}>
+            {os.some(o => o.kind === "image")
+              ? "Traced from the picture's edge: a transparent PNG is outlined along its shape, a photo along its frame."
+              : "Traced around its shape, in its own colours. Pick a colour above for a one-colour outline."}
+          </span>
+        )}
       </div>
-      {notice && <div className="fs-notice" role="status">{notice}</div>}
+    )
+  }
+  const nudgeRow = (ids: string[]) => (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} aria-label="Move">
+      <IconBtn label="Move left" onClick={() => nudge(ids, -10, 0)}><ArrowLeft size={16} /></IconBtn>
+      <IconBtn label="Move up" onClick={() => nudge(ids, 0, -10)}><ArrowUp size={16} /></IconBtn>
+      <IconBtn label="Move down" onClick={() => nudge(ids, 0, 10)}><ArrowDown size={16} /></IconBtn>
+      <IconBtn label="Move right" onClick={() => nudge(ids, 10, 0)}><ArrowRight size={16} /></IconBtn>
     </div>
   )
 
   const editPanel = (
     <div className="fs-panel">
+      {!wide && stripEl}
       <h2 className="fs-h">Colour</h2>
       <div style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 34 }}>
         {sel ? (
           <>
-            <span className="fs-swatch" style={{ background: selectedHex ?? "transparent" }} />
+            <span className="fs-swatch" style={{ background: shownHex ?? "transparent" }} />
             <div style={{ display: "grid", lineHeight: 1.3 }}>
               <b style={{ fontSize: 14, color: T.text }}>
-                {sel.k === "part" ? "This shape" : sel.k === "color" ? `Every part in this colour` : selOverlay ? overlayName(selOverlay) : ""}
+                {sel.k === "part" ? "This shape" : sel.k === "color" ? `Every part in this colour` : sel.k === "multi" ? `${multiOvs.length + multiParts.length} picked` : selOverlay ? overlayName(selOverlay) : ""}
               </b>
-              <span style={{ fontSize: 12, color: T.muted }}>{selectedHex?.toUpperCase() ?? (selOverlay?.kind === "arms" && !armsReady(selOverlay.arms ?? "")
+              <span style={{ fontSize: 12, color: T.muted }}>{sel.k === "multi" ? (multiHex?.toUpperCase() ?? "Mixed colours") : selectedHex?.toUpperCase() ?? (selOverlay?.kind === "arms" && !armsReady(selOverlay.arms ?? "")
                 ? (armsFailed.includes(armsCode(selOverlay.arms ?? "")) ? "Didn't load" : "Loading…")
-                : selOverlay?.kind === "emblem" || selOverlay?.kind === "image" || selOverlay?.kind === "arms" ? "Its own colours" : "Pattern")}</span>
+                : selOverlay && isArt(selOverlay) ? "Its own colours" : "Pattern")}</span>
             </div>
           </>
         ) : (
@@ -1126,26 +1462,28 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       </div>
       <div className="fs-palette">
         {FLAG_PALETTE.map(c => (
-          <button key={c} className={`fs-chip big${selectedHex === c.toLowerCase() ? " on" : ""}`} style={{ background: c }}
+          <button key={c} className={`fs-chip big${shownHex === c.toLowerCase() ? " on" : ""}`} style={{ background: c }}
             aria-label={`Colour ${c}`} title={c} onClick={() => applyColor(c)} />
         ))}
         <label className="fs-chip big fs-custom" title="Pick any colour">
-          <input type="color" id="fs-custom" aria-label="Pick any colour" value={selectedHex ?? "#888888"}
+          <input type="color" id="fs-custom" aria-label="Pick any colour" value={shownHex ?? "#888888"}
             onChange={e => applyColor(e.target.value)} />
         </label>
       </div>
 
       {selOverlay && (
         <div style={{ display: "grid", gap: 12, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
-          <h2 className="fs-h">{overlayName(selOverlay)}</h2>
+          <h2 className="fs-h">{overlayName(selOverlay)}{selOverlay.hidden ? " · hidden" : ""}</h2>
           {selOverlay.kind === "arms" && armsByCode.get(armsCode(selOverlay.arms ?? "")) && (
             <ArmsCreditText c={armsByCode.get(armsCode(selOverlay.arms ?? ""))!} />
           )}
-          {(selOverlay.kind === "emblem" || selOverlay.kind === "image" || selOverlay.kind === "arms") && selOverlay.color && (
+          {symbolCredit(selOverlay.kind) && <ArmsCreditText c={symbolCredit(selOverlay.kind)!} />}
+          {isArt(selOverlay) && selOverlay.color && (
             <button className="fs-secondary" onClick={() => commit({ ...design, overlays: design.overlays.map(o => (o.id === selOverlay.id ? { ...o, color: "" } : o)) })}>
               Back to its own colours
             </button>
           )}
+          {outlineCtl([selOverlay])}
           <Slider id="fs-size" label="Size" min={20} max={1200} value={Math.round(selOverlay.size)}
             onStart={beginLive} onEnd={endLive} onChange={v => updateOverlay(selOverlay.id, { size: v })} />
           <Slider id="fs-rot" label="Rotate" min={0} max={359} value={Math.round(selOverlay.rot)} suffix="°"
@@ -1154,11 +1492,36 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
             <IconBtn label="Duplicate" text="Duplicate" onClick={() => duplicateOverlay(selOverlay)}><Copy size={15} /></IconBtn>
             <IconBtn label="Bring forward" onClick={() => moveOverlay(selOverlay.id, 1)}><ArrowUp size={15} /></IconBtn>
             <IconBtn label="Send backward" onClick={() => moveOverlay(selOverlay.id, -1)}><ArrowDown size={15} /></IconBtn>
+            <IconBtn label={selOverlay.hidden ? "Show" : "Hide"} text={selOverlay.hidden ? "Show" : "Hide"} onClick={() => toggleHidden([selOverlay.id], [])}>
+              {selOverlay.hidden ? <Eye size={15} /> : <EyeOff size={15} />}
+            </IconBtn>
             <IconBtn label="Delete" text="Delete" onClick={() => removeOverlay(selOverlay.id)}><Trash2 size={15} /></IconBtn>
           </div>
           <span style={{ fontSize: 12, color: T.muted }}>
-            {selOverlay.kind === "emblem" || selOverlay.kind === "image" || selOverlay.kind === "arms" ? "Drag it to move it. Pick a colour to make it one colour." : "Drag the symbol on the flag to move it."}
+            {isArt(selOverlay) ? "Drag it to move it, pinch to resize and turn it. Pick a colour to make it one colour." : "Drag the symbol on the flag to move it, or pinch to resize and turn it."}
           </span>
+        </div>
+      )}
+
+      {sel?.k === "multi" && (
+        <div style={{ display: "grid", gap: 12, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
+          <h2 className="fs-h">Picked together</h2>
+          <span style={{ fontSize: 13, color: T.muted }}>
+            {[multiOvs.length ? `${multiOvs.length} ${multiOvs.length === 1 ? "layer" : "layers"}` : "", multiParts.length ? `${multiParts.length} ${multiParts.length === 1 ? "piece" : "pieces"} of the flag` : ""].filter(Boolean).join(" and ")}.
+            {" "}A colour above changes them all.{multiOvs.length ? " Drag any of them on the flag to move them together." : ""}
+          </span>
+          {outlineCtl(multiOvs)}
+          {multiOvs.length > 0 && nudgeRow(multiOvs.map(o => o.id))}
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <IconBtn label="Hide or show them" text={multiOvs.every(o => o.hidden) && multiParts.every(i => design.parts[i]?.h) ? "Show" : "Hide"}
+              onClick={() => toggleHidden(multiOvs.map(o => o.id), multiParts)}><EyeOff size={15} /></IconBtn>
+            {multiOvs.length > 0 && <>
+              <IconBtn label="Duplicate them" text="Duplicate" onClick={() => duplicateOverlays(multiOvs.map(o => o.id))}><Copy size={15} /></IconBtn>
+              <IconBtn label="Bring them forward" onClick={() => moveLayers(multiOvs.map(o => o.id), 1)}><ArrowUp size={15} /></IconBtn>
+              <IconBtn label="Send them backward" onClick={() => moveLayers(multiOvs.map(o => o.id), -1)}><ArrowDown size={15} /></IconBtn>
+              <IconBtn label="Delete them" text="Delete" onClick={() => removeOverlays(multiOvs.map(o => o.id))}><Trash2 size={15} /></IconBtn>
+            </>}
+          </div>
         </div>
       )}
 
@@ -1184,20 +1547,13 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
         </div>
       )}
 
-      {design.overlays.length > 0 && (
-        <div style={{ display: "grid", gap: 8, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
-          <h2 className="fs-h">Layers · top first</h2>
-          <div style={{ display: "grid", gap: 2 }}>
-            {[...design.overlays].reverse().map(o => (
-              <button key={o.id} className={`fs-layer${sel?.k === "ov" && sel.id === o.id ? " on" : ""}`} onClick={() => setSel({ k: "ov", id: o.id })}>
-                <span className="fs-swatch small" style={{ background: o.color || "transparent" }} />
-                <span>{overlayName(o)}</span>
-              </button>
-            ))}
-            <div className="fs-layer base"><span className="fs-swatch small" style={{ background: strip[0]?.hex ?? "transparent" }} /><span>The flag</span></div>
-          </div>
-        </div>
-      )}
+      <div style={{ display: "grid", gap: 8, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
+        <h2 className="fs-h">Layers</h2>
+        <button className="fs-secondary" onClick={() => setTab("layers")}>
+          <LayersIcon size={16} /> See every layer · {design.overlays.length + eff.current.f.length}
+        </button>
+        <span style={{ fontSize: 12, color: T.muted }}>Every symbol and every piece of the flag, top to bottom: select, hide, reorder or pick several.</span>
+      </div>
 
       <div style={{ display: "grid", gap: 8, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
         <h2 className="fs-h">Flag shape</h2>
@@ -1228,16 +1584,25 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
         <Download size={17} /> {busy ? "Making PNG…" : "Download PNG"}
       </button>
       <button className="fs-secondary" onClick={exportSvg} disabled={!baseText}>Download SVG</button>
-      {hasArms && (
+      {(hasArms || usedArt.length > 0) && (
         <div className="fs-credits">
           <h2 className="fs-h">Credits</h2>
-          {usedArms.length ? usedArms.map(a => (
+          {hasArms && (usedArms.length ? usedArms.map(a => (
             <div key={a.code}>
               <b style={{ fontSize: 13, color: T.text }}>{a.name}</b>
               <ArmsCreditText c={a} />
             </div>
-          )) : <span style={{ fontSize: 12, color: T.muted }}>{arms.failed ? "The credits didn't load. Check your connection." : "Loading credits…"}</span>}
-          <span style={{ fontSize: 12, color: T.muted }}>Coats of arms come from Wikimedia Commons. Credit them when you post your flag; the nation card does it for you.</span>
+          )) : <span style={{ fontSize: 12, color: T.muted }}>{arms.failed ? "The credits didn't load. Check your connection." : "Loading credits…"}</span>)}
+          {usedArt.map(c => (
+            <div key={c.commons}>
+              <b style={{ fontSize: 13, color: T.text }}>{c.name}</b>
+              <ArmsCreditText c={c} />
+            </div>
+          ))}
+          <span style={{ fontSize: 12, color: T.muted }}>
+            {hasArms && usedArt.length ? "These coats of arms and symbols come" : hasArms ? "Coats of arms come" : "These symbols come"} from Wikimedia Commons.
+            {hasArms || usedArt.some(c => needsCredit(c.licence)) ? " Credit them when you post your flag; the nation card does it for you." : " Their licences ask for no credit, though it's kind to give one."}
+          </span>
         </div>
       )}
       <h2 className="fs-h" style={{ marginTop: 6 }}>Share</h2>
@@ -1282,42 +1647,65 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     </div>
   )
 
+  const kindLabel = (o: Overlay) => (o.kind === "emblem" ? "Emblem" : o.kind === "arms" ? "Coat of arms" : o.kind === "image" ? "Picture" : "Symbol")
+  const layersPanel = (
+    <LayersPanel
+      overlays={design.overlays} partRows={partRows} sel={sel} multi={multiMode} wide={wide}
+      onMulti={on => { setMultiMode(on); if (on && sel && sel.k !== "multi") setSel({ k: "multi", ov: selOvIds(sel), p: selPartIds(sel) }) }}
+      name={overlayName} sub={o => [kindLabel(o), o.outline ? "outline" : "", o.color ? o.color.toUpperCase() : "own colours"].filter(Boolean).join(" · ")}
+      preview={o => {
+        const b = overlayBox(o), pad = Math.max(b.w, b.h) * 0.08
+        return { vb: `${(b.x - pad).toFixed(1)} ${(b.y - pad).toFixed(1)} ${(b.w + 2 * pad).toFixed(1)} ${(b.h + 2 * pad).toFixed(1)}`, html: innerHtml(o, `lp-${o.id}`) }
+      }}
+      onPickOv={id => setSel(multiMode ? toggleIn(sel, { ov: id }) : { k: "ov", id })}
+      onPickPart={i => setSel(multiMode ? toggleIn(sel, { p: i }) : { k: "part", i, prop: eff.current.f[i] || !eff.current.s[i] ? "f" : "s" })}
+      onClear={() => setSel(null)}
+      onHide={toggleHidden} onMove={moveLayers} onPlace={placeLayer} onDuplicate={duplicateOverlays} onDelete={removeOverlays}
+      onEdit={() => setTab("edit")}
+    />
+  )
+
   const content: Record<Tab, ReactNode> = {
-    templates: <TemplatesPanel onPick={switchTo} onMix={startMix} mode={tplMode} onMode={setTplMode} mixedWith={mixing ? mix!.donor : undefined} current={design.base} mixInto={mixing ? mix!.label.split(" + ")[0] : countryOf(design.base)?.name ?? design.name} />,
+    templates: <TemplatesPanel onPick={pickTemplate} onMix={startMix} mode={tplMode} onMode={setTplMode} mixedWith={mixing ? mix!.donor : undefined} current={design.base} mixInto={mixing ? mix!.label.split(" + ")[0] : countryOf(design.base)?.name ?? design.name} />,
     symbols: symbolsPanel,
     emblems: <EmblemsPanel mode={embMode} onMode={setEmbMode} arms={arms} onAdd={addEmblem} onAddArms={addArms} onError={setNotice} />,
     edit: editPanel,
+    layers: layersPanel,
     export: exportPanel,
     mine: <MinePanel library={library} currentId={design.id} onOpen={d => switchTo(d)} onDelete={id => setSaved(library.filter(d => d.id !== id))} />,
   }
 
-  const leftTabs: [Tab, string][] = [["templates", "Templates"], ["symbols", "Symbols"], ["emblems", "Emblems"], ["mine", "My flags"]]
-  const phoneTabs: [Tab, string][] = [["edit", "Edit"], ["templates", "Templates"], ["symbols", "Symbols"], ["emblems", "Emblems"], ["export", "Export"], ["mine", "My flags"]]
+  const leftTabs: [Tab, string][] = [["templates", "Templates"], ["symbols", "Symbols"], ["emblems", "Emblems"], ["layers", "Layers"], ["mine", "My flags"]]
+  const phoneTabs: [Tab, string][] = [["edit", "Edit"], ["layers", "Layers"], ["templates", "Templates"], ["symbols", "Symbols"], ["emblems", "Emblems"], ["export", "Export"], ["mine", "My flags"]]
   const leftTab: Tab = leftTabs.some(([t]) => t === tab) ? tab : "templates"
 
-  return (
+  return wide ? (
     <div className="fs-root" ref={rootRef}>
       <style>{CSS}</style>
       {header}
-      {wide ? (
-        <div className="fs-grid">
-          <aside className="fs-left">
-            <TabBar tabs={leftTabs} tab={leftTab} onTab={setTab} />
-            {content[leftTab]}
-          </aside>
-          {stage}
-          <aside className="fs-right">
-            {editPanel}
-            {exportPanel}
-          </aside>
-        </div>
-      ) : (
-        <div>
-          {stage}
-          <TabBar tabs={phoneTabs} tab={tab} onTab={setTab} />
-          {content[tab]}
-        </div>
-      )}
+      <div className="fs-grid">
+        <aside className="fs-left">
+          <TabBar tabs={leftTabs} tab={leftTab} onTab={setTab} />
+          {content[leftTab]}
+        </aside>
+        {stage}
+        <aside className="fs-right">
+          {editPanel}
+          {exportPanel}
+        </aside>
+      </div>
+    </div>
+  ) : (
+    // Phone: the top bar, the flag and the tabs stick, one under the other, and
+    // the panel scrolls under them. The page ends with room to scroll its last
+    // controls clear of the browser's own bar at the bottom of the screen.
+    <div className="fs-root fs-phone" ref={rootRef}>
+      <style>{CSS}</style>
+      {phoneBar}
+      {phoneTools}
+      {stage}
+      <TabBar tabs={phoneTabs} tab={tab} onTab={setTab} innerRef={tabsRef} />
+      <div ref={panelRef}>{content[tab]}</div>
     </div>
   )
 }
@@ -1426,6 +1814,178 @@ function MinePanel({ library, currentId, onOpen, onDelete }:
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+// Every layer of the design, top of the flag first: the symbols, emblems,
+// coats of arms and pictures placed on it, then each piece of the flag's own
+// artwork (Andorra's crest is a hundred-odd pieces). Tap to select (the flag
+// lights it up; a tap on the flag lights up its row), the eye hides it, the
+// grip drags it up or down, and "Select several" picks a group to hide, move,
+// recolour or delete together.
+const PIECES_SHOWN = 24
+function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub, preview, onPickOv, onPickPart, onClear, onHide, onMove, onPlace, onDuplicate, onDelete, onEdit }: {
+  overlays: Overlay[]; partRows: PartRow[]; sel: Sel; multi: boolean; wide: boolean; onMulti: (on: boolean) => void
+  name: (o: Overlay) => string; sub: (o: Overlay) => string; preview: (o: Overlay) => { vb: string; html: { __html: string } }
+  onPickOv: (id: string) => void; onPickPart: (i: number) => void; onClear: () => void
+  onHide: (ov: string[], parts: number[]) => void; onMove: (ids: string[], dir: 1 | -1) => void; onPlace: (id: string, to: number) => void
+  onDuplicate: (ids: string[]) => void; onDelete: (ids: string[]) => void; onEdit: () => void
+}) {
+  const top = [...overlays].reverse()
+  const ovOn = new Set(selOvIds(sel)), partOn = new Set(selPartIds(sel))
+  const [allPieces, setAllPieces] = useState(false)
+  // A piece picked on the flag further down the list opens the list to it.
+  const lastOn = sel?.k === "part" ? partRows.findIndex(r => r.i === sel.i) : -1
+  const showAll = allPieces || lastOn >= PIECES_SHOWN || partRows.length <= PIECES_SHOWN + 4
+  const pieces = showAll ? partRows : partRows.slice(0, PIECES_SHOWN)
+
+  // Bring the selected row into view when it was picked on the flag.
+  const listRef = useRef<HTMLDivElement>(null)
+  const selKey = JSON.stringify(sel)
+  useEffect(() => {
+    const row = listRef.current?.querySelector<HTMLElement>(".fs-lrow.on")
+    row?.scrollIntoView?.({ block: "nearest" })
+  }, [selKey])
+
+  // Drag to reorder by the grip: rows are all one height, so the finger's
+  // travel says how many places it moved; the rows in between make room.
+  const [drag, setDrag] = useState<{ id: string; from: number; y0: number; dy: number; h: number; block: number } | null>(null)
+  const target = drag ? Math.max(0, Math.min(top.length - 1, drag.from + Math.round(drag.dy / drag.h))) : -1
+  const shift = (k: number) => {
+    if (!drag) return 0
+    if (k === drag.from) return drag.dy
+    if (drag.from < target && k > drag.from && k <= target) return -drag.block
+    if (drag.from > target && k < drag.from && k >= target) return drag.block
+    return 0
+  }
+  // iOS Safari scrolls the page under a finger on the grip unless the touch is cancelled.
+  useEffect(() => {
+    const el = listRef.current
+    if (!el) return
+    const stop = (e: TouchEvent) => { if ((e.target as Element | null)?.closest?.(".fs-lgrip")) e.preventDefault() }
+    el.addEventListener("touchstart", stop, { passive: false })
+    return () => el.removeEventListener("touchstart", stop)
+  }, [])
+
+  const pickedOv = top.filter(o => ovOn.has(o.id))
+  const pickedParts = partRows.filter(r => partOn.has(r.i))
+  const count = pickedOv.length + pickedParts.length
+  const single = sel?.k === "ov" ? pickedOv[0] : undefined
+  const singlePart = sel?.k === "part" ? pickedParts[0] : undefined
+  const allHidden = count > 0 && pickedOv.every(o => o.hidden) && pickedParts.every(r => r.hidden)
+  const ovIds = pickedOv.map(o => o.id), partIds = pickedParts.map(r => r.i)
+
+  const eye = (hidden: boolean, label: string, onClick: () => void) => (
+    <button className="fs-leye" aria-label={`${hidden ? "Show" : "Hide"} ${label}`} aria-pressed={hidden} title={hidden ? "Show" : "Hide"} onClick={onClick}>
+      {hidden ? <EyeOff size={18} /> : <Eye size={18} />}
+    </button>
+  )
+  const check = (on: boolean) => multi && <span className={`fs-lcheck${on ? " on" : ""}`} aria-hidden="true">{on && <Check size={14} strokeWidth={3} />}</span>
+  const colourBtn = !wide && <IconBtn label="Change its colour" text="Colour" onClick={onEdit}><Palette size={15} /></IconBtn>
+
+  return (
+    <div className="fs-panel fs-layers" ref={listRef}>
+      <div className="fs-lhead">
+        <h2 className="fs-h">Layers · top first</h2>
+        <button className={`fs-pill${multi ? " on" : ""}`} aria-pressed={multi} onClick={() => onMulti(!multi)}>{multi ? "Done" : "Select several"}</button>
+      </div>
+      <span style={{ fontSize: 12, color: T.muted, marginTop: -4 }}>
+        {multi ? "Tap layers to pick them, here or on the flag. Then hide, recolour, move or delete them together."
+          : "Tap a layer to select it on the flag. The eye hides it; drag the grip to move it up or down."}
+      </span>
+
+      {/* Several picked: one row of actions that stays in reach while the list scrolls. */}
+      {(multi || sel?.k === "multi" || sel?.k === "color") && count > 0 && (
+        <div className="fs-lbar" role="toolbar" aria-label="Picked layers">
+          <b>{sel?.k === "color" ? sel.hex.toUpperCase() : `${count} picked`}</b>
+          <IconBtn label={allHidden ? "Show them" : "Hide them"} onClick={() => onHide(ovIds, partIds)}>{allHidden ? <Eye size={16} /> : <EyeOff size={16} />}</IconBtn>
+          {ovIds.length > 0 && <IconBtn label="Delete them" onClick={() => onDelete(ovIds)}><Trash2 size={16} /></IconBtn>}
+          {!wide && <IconBtn label="Colour, outline and more" onClick={onEdit}><Palette size={16} /></IconBtn>}
+          <IconBtn label="Clear selection" onClick={onClear}><X size={16} /></IconBtn>
+        </div>
+      )}
+
+      {top.length > 0 && (
+        <div className="fs-lgroup" role="list" aria-label="Layers on the flag">
+          {top.map((o, k) => {
+            const on = ovOn.has(o.id), p = preview(o), open = single?.id === o.id && !multi
+            return (
+              <div key={o.id} role="listitem" className={`fs-litem${drag?.id === o.id ? " lifted" : ""}`}
+                style={drag ? { transform: `translateY(${shift(k)}px)` } : undefined}>
+                <div className={`fs-lrow${on ? " on" : ""}${o.hidden ? " off" : ""}`}>
+                  {!multi && (
+                    <button className="fs-lgrip" aria-label={`Drag to reorder ${name(o)}`} title="Drag to reorder"
+                      onPointerDown={e => {
+                        e.currentTarget.setPointerCapture(e.pointerId)
+                        if (!on) onPickOv(o.id) // the layer being dragged is the selected one
+                        setDrag({ id: o.id, from: k, y0: e.clientY, dy: 0, h: 60, block: 60 })
+                      }}
+                      onPointerMove={e => {
+                        if (drag?.id !== o.id) return
+                        // Measured as it moves (its actions have opened under it by now): rows it
+                        // passes move by its own height; it moves a place per other row's height.
+                        const item = e.currentTarget.closest(".fs-litem") as HTMLElement
+                        const other = [...(item.parentElement?.children ?? [])].find(x => x !== item) as HTMLElement | undefined
+                        setDrag({ ...drag, dy: e.clientY - drag.y0, h: (other?.offsetHeight ?? 56) + 4, block: item.offsetHeight + 4 })
+                      }}
+                      onPointerUp={() => {
+                        if (drag && target !== drag.from) onPlace(drag.id, top.length - 1 - target)
+                        setDrag(null)
+                      }}
+                      onPointerCancel={() => setDrag(null)}>
+                      <GripVertical size={18} />
+                    </button>
+                  )}
+                  <button className="fs-lmain" aria-pressed={on} onClick={() => onPickOv(o.id)}>
+                    {check(on)}
+                    <svg className="fs-lprev" viewBox={p.vb} aria-hidden="true"><g dangerouslySetInnerHTML={p.html} /></svg>
+                    <span className="fs-ltext"><b>{name(o)}</b><small>{o.hidden ? "Hidden · " : ""}{sub(o)}</small></span>
+                  </button>
+                  {eye(!!o.hidden, name(o), () => onHide([o.id], []))}
+                </div>
+                {open && (
+                  <div className="fs-lacts" role="toolbar" aria-label={`${name(o)} actions`}>
+                    <IconBtn label="Bring forward" onClick={() => onMove([o.id], 1)} disabled={k === 0}><ArrowUp size={16} /></IconBtn>
+                    <IconBtn label="Send backward" onClick={() => onMove([o.id], -1)} disabled={k === top.length - 1}><ArrowDown size={16} /></IconBtn>
+                    <IconBtn label="Duplicate" onClick={() => onDuplicate([o.id])}><Copy size={16} /></IconBtn>
+                    <IconBtn label="Delete" onClick={() => onDelete([o.id])}><Trash2 size={16} /></IconBtn>
+                    {colourBtn}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      <div className="fs-lsub">
+        <h3 className="fs-h">The flag · {partRows.length} {partRows.length === 1 ? "piece" : "pieces"}</h3>
+        <span style={{ fontSize: 12, color: T.muted }}>Its own artwork, top first. Select a piece to recolour it, or hide it to see what's under it.</span>
+      </div>
+      <div className="fs-lgroup" role="list" aria-label="Pieces of the flag">
+        {pieces.map(r => {
+          const on = partOn.has(r.i)
+          return (
+            <div key={r.i} role="listitem" className="fs-litem">
+              <div className={`fs-lrow${on ? " on" : ""}${r.hidden ? " off" : ""}`}>
+                {!multi && <span className="fs-lgap" aria-hidden="true" />}
+                <button className="fs-lmain" aria-pressed={on} onClick={() => onPickPart(r.i)}>
+                  {check(on)}
+                  <svg className="fs-lprev" viewBox={r.vb} aria-hidden="true"><g dangerouslySetInnerHTML={r.html} /></svg>
+                  <span className="fs-ltext"><b>{r.name}</b><small>{r.hidden ? "Hidden" : r.hex ? r.hex.toUpperCase() : "No colour"}</small></span>
+                </button>
+                {eye(r.hidden, r.name, () => onHide([], [r.i]))}
+              </div>
+              {singlePart?.i === r.i && !multi && !wide && <div className="fs-lacts">{colourBtn}</div>}
+            </div>
+          )
+        })}
+      </div>
+      {!showAll && (
+        <button className="fs-secondary" onClick={() => setAllPieces(true)}>Show all {partRows.length} pieces</button>
+      )}
+      {!partRows.length && <span role="status" style={{ fontSize: 13, color: T.muted }}>Loading the flag's pieces…</span>}
     </div>
   )
 }
@@ -1583,10 +2143,11 @@ function DesignThumb({ design }: { design: Design }) {
 
 // ── Small controls ─────────────────────────────────────────────────────────
 
-function TabBar({ tabs, tab, onTab }: { tabs: [Tab, string][]; tab: Tab; onTab: (t: Tab) => void }) {
+function TabBar({ tabs, tab, onTab, innerRef }: { tabs: [Tab, string][]; tab: Tab; onTab: (t: Tab) => void; innerRef?: RefObject<HTMLDivElement | null> }) {
   // Keep the active tab in view when the studio switches tabs by itself
   // (adding a symbol jumps to Edit), scrolling only the tab row sideways.
-  const ref = useRef<HTMLDivElement>(null)
+  const own = useRef<HTMLDivElement>(null)
+  const ref = innerRef ?? own
   useEffect(() => {
     const row = ref.current
     const on = row?.querySelector<HTMLElement>("[aria-selected='true']")
@@ -1632,7 +2193,7 @@ const CSS = `
 .fs-root { min-height: 100vh; background: ${T.bg}; color: ${T.text}; }
 .fs-name { border: 1px dashed transparent; background: transparent; border-radius: 8px; padding: 2px 6px; margin-left: -6px; min-width: 0; width: 100%; outline: none; }
 .fs-name:hover, .fs-name:focus { border-color: ${T.lineHi}; background: ${T.bg}; }
-.fs-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; min-width: 38px; justify-content: center; padding: 0 10px; border-radius: 10px; border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.text}; font-size: 13px; font-weight: 600; cursor: pointer; }
+.fs-btn { display: inline-flex; align-items: center; gap: 6px; height: 44px; min-width: 44px; justify-content: center; padding: 0 12px; border-radius: 10px; border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.text}; font-size: 13px; font-weight: 600; cursor: pointer; flex: none; }
 .fs-btn:hover:not(:disabled) { border-color: ${T.lineHi}; }
 .fs-btn:disabled { opacity: .4; cursor: default; }
 .fs-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr) 300px; min-height: calc(100vh - var(--fs-head, 78px)); }
@@ -1640,34 +2201,54 @@ const CSS = `
 .fs-right { border-left: 1px solid ${T.line}; background: ${T.surface}; display: grid; align-content: start; }
 .fs-right .fs-panel + .fs-panel { border-top: 1px solid ${T.line}; }
 .fs-stage { background: ${T.void}; display: flex; flex-direction: column; min-width: 0; position: relative; }
-.fs-stage.pinned { position: sticky; top: 0; z-index: 5; box-shadow: 0 6px 14px -10px rgba(31,58,60,.5); }
-.fs-stage.pinned .fs-table { padding: 10px 16px; }
-.fs-stage.pinned .fs-strip { display: none; }
 .fs-grid > .fs-stage { position: sticky; top: 0; height: calc(100vh - var(--fs-head, 78px)); align-self: start; }
 .fs-table { flex: 1; display: grid; place-items: center; padding: 28px 16px; overflow: hidden;
   background-image: linear-gradient(${tint(T.text, 0.06)} 1px, transparent 1px), linear-gradient(90deg, ${tint(T.text, 0.06)} 1px, transparent 1px);
   background-size: 24px 24px; }
-.fs-flag { position: relative; box-shadow: 0 12px 30px -14px rgba(31,58,60,.55); background: ${T.surfaceHi}; }
+.fs-flag { position: relative; box-shadow: 0 12px 30px -14px rgba(31,58,60,.55); background: ${T.surfaceHi}; width: min(100%, 760px, calc(68vh * var(--r, 1.5))); }
 .fs-base, .fs-base svg { display: block; width: 100%; height: 100%; }
 .fs-base [data-p] { cursor: pointer; }
 .fs-ov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .fs-ov > path, .fs-ov > g { pointer-events: visiblePainted; cursor: grab; touch-action: none; }
-.fs-ov > path:active, .fs-ov > g:active { cursor: grabbing; }
-.fs-ov > .fs-border, .fs-ov .fs-handle { pointer-events: visiblePainted; touch-action: none; }
-.fs-border.h { cursor: ns-resize; } .fs-border.v { cursor: ew-resize; }
+.fs-ov > path:active, .fs-ov > g:active, .fs-ov > .fs-hit:active { cursor: grabbing; }
+/* Every overlay's whole box (at least a fingertip across) can be grabbed. */
+.fs-ov > .fs-hit { pointer-events: all; cursor: grab; touch-action: none; }
+.fs-ov > .fs-border, .fs-ov > .fs-border-grip, .fs-ov .fs-handle { pointer-events: visiblePainted; touch-action: none; }
+.fs-border.h, .fs-border-grip.h { cursor: ns-resize; } .fs-border.v, .fs-border-grip.v { cursor: ew-resize; }
 .fs-grip { fill: ${T.surface}; stroke: ${T.text}; stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: .85; }
-.fs-border:hover .fs-grip { opacity: 1; fill: ${T.cyan}; }
+.fs-border-grip:hover .fs-grip { opacity: 1; fill: ${T.cyan}; }
 .fs-box { fill: none; stroke: ${T.cyan}; stroke-width: 1.5; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.fs-box.hidden { stroke: ${T.muted}; }
 .fs-knob { fill: ${T.surface}; stroke: ${T.cyan}; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .fs-handle { cursor: grab; } .fs-handle.resize { cursor: nwse-resize; } .fs-handle.del { cursor: pointer; }
 .fs-del { fill: ${T.danger}; stroke: ${T.surface}; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .fs-del-x { stroke: ${T.surface}; stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; fill: none; }
-.fs-layer { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: ${T.text}; font-size: 13px; text-align: left; cursor: pointer; }
-.fs-layer:hover { background: ${T.surfaceHi}; }
-.fs-layer.on { border-color: ${ACC}; background: ${T.surfaceHi}; }
-.fs-layer.base { color: ${T.muted}; cursor: default; }
-.fs-layer.base:hover { background: transparent; }
-.fs-swatch.small { width: 16px; height: 16px; border-radius: 4px; }
+.fs-lhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fs-lbar { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border: 1px solid ${T.line}; border-radius: 12px; background: ${T.bg}; z-index: 3; }
+.fs-lbar > b { flex: 1; min-width: 0; font-size: 13px; color: ${T.text}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-lbar .fs-btn { border-color: transparent; background: transparent; }
+.fs-litem { display: grid; gap: 4px; position: relative; }
+.fs-litem.lifted { z-index: 2; }
+.fs-lacts { display: flex; gap: 4px; flex-wrap: wrap; padding: 0 0 8px 48px; }
+.fs-left .fs-lbar { position: sticky; top: 0; }
+.fs-lgroup { display: grid; gap: 4px; }
+.fs-lrow { display: flex; align-items: center; gap: 4px; min-height: 56px; border-radius: 10px; border: 1px solid transparent; position: relative; scroll-margin-bottom: 96px; }
+.fs-lrow:hover { background: ${T.surfaceHi}; }
+.fs-lrow.on { border-color: ${ACC}; background: ${T.surfaceHi}; }
+.fs-litem.lifted .fs-lrow { background: ${T.surface}; border-color: ${T.lineHi}; }
+.fs-lrow.off .fs-lprev, .fs-lrow.off .fs-ltext b { opacity: .45; }
+.fs-lgrip, .fs-leye { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: ${T.muted}; cursor: grab; touch-action: none; padding: 0; }
+.fs-leye { cursor: pointer; touch-action: manipulation; }
+.fs-leye[aria-pressed="true"] { color: ${T.text}; }
+.fs-lgap { flex: none; width: 44px; }
+.fs-lmain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; border: 0; background: transparent; padding: 4px 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.fs-lprev { flex: none; width: 48px; height: 36px; border-radius: 6px; background: ${tint(T.text, 0.1)}; box-shadow: 0 0 0 1px ${tint(T.text, 0.12)}; overflow: hidden; }
+.fs-ltext { display: grid; min-width: 0; line-height: 1.3; }
+.fs-ltext b { font-size: 13px; font-weight: 600; color: ${T.text}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-ltext small { font-size: 12px; color: ${T.muted}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-lcheck { flex: none; width: 24px; height: 24px; margin-left: 12px; border-radius: 6px; border: 2px solid ${T.lineHi}; display: grid; place-items: center; color: ${T.surface}; }
+.fs-lcheck.on { background: ${T.text}; border-color: ${T.text}; }
+.fs-lsub { display: grid; gap: 4px; border-top: 1px solid ${T.line}; padding-top: 12px; margin-top: 4px; }
 .fs-card-preview { width: 100%; border-radius: 8px; box-shadow: 0 0 0 1px ${T.line}; display: block; }
 .fs-mini:disabled { opacity: .45; cursor: default; }
 .fs-guide { stroke: ${T.cyan}; stroke-width: 2; stroke-dasharray: 8 6; pointer-events: none; vector-effect: non-scaling-stroke; }
@@ -1698,25 +2279,29 @@ const CSS = `
 .fs-mixbar { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: ${tint(ACCENT.play, 0.1)}; border-top: 1px solid ${T.line}; font-size: 13px; color: ${T.text}; }
 .fs-mixbar > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fs-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: ${T.muted}; }
-.fs-chip { width: 30px; height: 30px; border-radius: 8px; border: 2px solid ${T.surface}; box-shadow: 0 0 0 1px ${tint(T.text, 0.25)}; cursor: pointer; padding: 0; }
+.fs-chip { width: 44px; height: 44px; border-radius: 10px; border: 2px solid ${T.surface}; box-shadow: 0 0 0 1px ${tint(T.text, 0.25)}; cursor: pointer; padding: 0; }
 .fs-chip.big { width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; }
 .fs-chip.on { box-shadow: 0 0 0 2px ${T.text}; }
 .fs-chip:focus-visible, .fs-btn:focus-visible, .fs-card:focus-visible, .fs-tabs button:focus-visible { outline: 2px solid ${T.cyan}; outline-offset: 2px; }
 .fs-custom { position: relative; overflow: hidden; background: conic-gradient(#e4002b, #fcd116, #009639, #00a3e0, #5b2c83, #e4002b); display: block; }
 .fs-custom input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
-.fs-notice { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); max-width: calc(100% - 32px); background: ${T.text}; color: ${T.surface}; font-size: 13px; font-weight: 500; padding: 9px 14px; border-radius: 10px; box-shadow: 0 8px 20px -10px rgba(0,0,0,.4); z-index: 5; }
+.fs-notice { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 12px; background: ${T.text}; color: ${T.surface}; font-size: 13px; font-weight: 500; padding: 8px 8px 8px 16px; min-height: 44px; box-sizing: border-box; border-radius: 10px; box-shadow: 0 8px 20px -10px rgba(0,0,0,.4); z-index: 5; }
+.fs-notice > span { padding: 4px 8px 4px 0; }
+.fs-notice-btn { flex: none; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: ${T.surface}; color: ${T.text}; font-size: 13px; font-weight: 700; cursor: pointer; }
 .fs-panel { padding: 16px; display: grid; gap: 12px; align-content: start; }
 .fs-h { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: ${T.muted}; }
 .fs-swatch { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 0 0 1px ${tint(T.text, 0.25)}; flex: none; }
-.fs-palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 8px; }
+.fs-palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; }
 .fs-tabs { display: flex; gap: 2px; padding: 6px; background: ${T.surface}; border-bottom: 1px solid ${T.line}; overflow-x: auto; scrollbar-width: none; }
-.fs-tabs button { flex: 1 0 auto; padding: 9px 10px; border-radius: 9px; border: 0; background: transparent; color: ${T.muted}; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.fs-tabs button { flex: 1 0 auto; min-height: 44px; padding: 0 12px; border-radius: 9px; border: 0; background: transparent; color: ${T.muted}; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .fs-tabs button.on { background: ${T.text}; color: ${T.surface}; }
+/* Desktop: all five tabs fit the left column, none scrolled out of sight. */
+.fs-left .fs-tabs button { flex: 1 1 auto; padding: 0 4px; }
 .fs-searchbox { display: flex; align-items: center; gap: 8px; border: 1px solid ${T.line}; border-radius: 10px; padding: 0 10px; background: ${T.bg}; }
-.fs-search { border: 1px solid ${T.line}; border-radius: 10px; padding: 9px 10px; font-size: 14px; background: ${T.bg}; color: ${T.text}; width: 100%; min-width: 0; }
+.fs-search { border: 1px solid ${T.line}; border-radius: 10px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; font-size: 16px; background: ${T.bg}; color: ${T.text}; width: 100%; min-width: 0; }
 .fs-search.bare { border: 0; padding: 9px 0; background: transparent; outline: none; }
 .fs-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.fs-pill { padding: 6px 11px; border-radius: 999px; border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.muted}; font-size: 12px; font-weight: 600; cursor: pointer; }
+.fs-pill { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.muted}; font-size: 12px; font-weight: 600; cursor: pointer; }
 .fs-pill.on { background: ${T.text}; border-color: ${T.text}; color: ${T.surface}; }
 .fs-tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
 .fs-card { display: grid; gap: 6px; align-content: start; padding: 6px; border-radius: 10px; border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.text}; font-size: 12px; font-weight: 500; text-align: left; cursor: pointer; line-height: 1.25; min-width: 0; }
@@ -1725,21 +2310,31 @@ const CSS = `
 .fs-card span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .fs-thumb { width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: ${T.surfaceHi}; border-radius: 4px; display: block; box-shadow: 0 0 0 1px ${tint(T.text, 0.08)}; }
 .fs-mine-open { display: grid; gap: 6px; border: 0; background: transparent; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; min-width: 0; }
-.fs-mini { display: inline-flex; align-items: center; gap: 4px; justify-self: start; border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.muted}; border-radius: 7px; padding: 4px 7px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.fs-mini { display: inline-flex; align-items: center; justify-content: center; gap: 4px; justify-self: start; min-height: 44px; min-width: 44px; border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.muted}; border-radius: 8px; padding: 0 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
 .fs-mini.danger { background: ${T.danger}; border-color: ${T.danger}; color: ${T.onAccent}; }
 .fs-symbols { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
 .fs-sym { justify-items: center; text-align: center; padding: 10px 6px; }
 .fs-sym svg { width: 40px; height: 40px; }
 .fs-seg { display: flex; border: 1px solid ${T.line}; border-radius: 10px; overflow: hidden; }
-.fs-seg button { flex: 1; border: 0; background: transparent; padding: 8px 0; font-size: 12px; font-weight: 600; color: ${T.muted}; cursor: pointer; font-variant-numeric: tabular-nums; }
+.fs-seg button { flex: 1; min-height: 44px; border: 0; background: transparent; padding: 0 4px; font-size: 12px; font-weight: 600; color: ${T.muted}; cursor: pointer; font-variant-numeric: tabular-nums; }
 .fs-seg button.on { background: ${T.text}; color: ${T.surface}; }
 .fs-primary, .fs-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
 .fs-primary { background: ${ACC}; border: 1px solid ${ACC}; color: ${T.onAccent}; }
 .fs-secondary { background: ${T.surface}; border: 1px solid ${T.line}; color: ${T.text}; }
 .fs-primary:disabled, .fs-secondary:disabled { opacity: .5; cursor: default; }
-@media (max-width: 999px) {
-  .fs-table { padding: 20px 16px; }
-  .fs-tabs { position: sticky; top: 0; z-index: 4; }
-}
+/* Phone: the top bar, the flag and the tabs stick one under the other (each
+   measured into --fs-bar, --fs-stage, --fs-tabs); the panel scrolls beneath. */
+.fs-phone { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); overflow-x: clip; }
+.fs-bar { position: sticky; top: 0; z-index: 8; display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: ${T.surface}; border-bottom: 1px solid ${T.line}; }
+.fs-bar .fs-name { font-size: 19px !important; height: 44px; box-sizing: border-box; }
+.fs-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 16px; background: ${T.surface}; border-bottom: 1px solid ${T.line}; }
+.fs-phone .fs-stage { position: sticky; top: var(--fs-bar, 61px); z-index: 6; border-bottom: 1px solid ${T.line}; }
+.fs-phone .fs-table { padding: 12px 16px; }
+.fs-phone .fs-flag { width: min(100%, calc(32vh * var(--r, 1.5))); width: min(100%, calc(32svh * var(--r, 1.5))); }
+.fs-phone .fs-tabs { position: sticky; top: calc(var(--fs-bar, 61px) + var(--fs-stage, 240px)); z-index: 5; }
+.fs-phone .fs-lbar { position: sticky; top: calc(var(--fs-bar, 61px) + var(--fs-stage, 240px) + var(--fs-tabs, 57px) + 8px); }
+.fs-phone .fs-lrow { scroll-margin-top: calc(var(--fs-bar, 61px) + var(--fs-stage, 240px) + var(--fs-tabs, 57px) + 120px); }
+.fs-phone .fs-strip { padding: 0; border: 0; background: transparent; }
+.fs-phone .fs-panel input[type="range"] { height: 44px; }
 `
 
