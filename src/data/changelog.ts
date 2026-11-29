@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-29",
+    title: "Flag Studio finds your flag's twin",
+    items: [
+      "The Design check in Flag Studio now compares your flag with every country's flag and tells you which one it looks most like: \"Looks 99% like Chad\". If yours is too close to a real one, it suggests changing a colour or adding a symbol.",
+      "The check now covers all five rules of good flag design, including \"Be distinctive\" and a hint about meaningful symbols.",
+    ],
+  },
+  {
+    date: "2026-11-29",
     title: "Wave your flag",
     items: [
       "In Flag Studio's Export tab, Wave your flag shows your design flying in the wind: on a flagpole, in a line-up with real countries' flags, or as a hand flag. Save the picture, or share it from your phone.",
