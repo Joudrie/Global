@@ -19,6 +19,8 @@ import {
   overlayFlip, flipOverlay, mirrorOverlay, shuffleColours, pickContrasting, rerollKind, withDuplicate, sameRatio,
 } from "../utils/flagStudio"
 import { nationCard, canvasBlob } from "../utils/nationCard"
+import { lazy, Suspense } from "react"
+import { Flag as FlagIcon } from "lucide-react"
 import { FLAG_FORMATS, renderFormat } from "../utils/flagFormats"
 import type { FormatId } from "../utils/flagFormats"
 import { STUDIO_FLAGS } from "../data/studioFlags"
@@ -28,6 +30,8 @@ import type { Design, Overlay, SymbolKind, ArmsEntry, ArmsColour } from "../util
 import type { ArmsCredit } from "../data/coatsOfArms"
 
 const ACC = ACCENT.play
+// "Wave it" (Export tab): the flag flying on a pole. Its own chunk, loaded when opened.
+const FlagWave = lazy(() => import("./FlagWave"))
 
 // A colour selection keeps the parts and symbols it was made from, so
 // recolouring them (even dragging the custom picker past another flag
@@ -1501,6 +1505,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       downloadBlob(await canvasBlob(await nationCard(baseText, design, credit)), `${fileSlug(design.name)}-card.png`)
     } catch { setNotice("The nation card didn't download. Try again.") }
   }
+  const [waving, setWaving] = useState(false)
 
   // ── Render pieces ────────────────────────────────────────────────────────
 
@@ -2037,6 +2042,15 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       {cardPreview && <img src={cardPreview} alt={`Nation card for ${design.name}`} className="fs-card-preview" />}
       <button className="fs-secondary" onClick={downloadCard} disabled={!baseText}><Download size={16} /> Download nation card</button>
       <span style={{ fontSize: 12, color: T.muted }}>Your flag, name and motto in one image, sized for posting.</span>
+
+      <h2 className="fs-h" style={{ marginTop: 6 }}>Wave it</h2>
+      <button className="fs-secondary" onClick={() => setWaving(true)} disabled={!baseText}><FlagIcon size={16} /> Wave your flag</button>
+      <span style={{ fontSize: 12, color: T.muted }}>Watch it fly on a flagpole, in a line-up of real flags or as a hand flag, and save the picture.</span>
+      {waving && baseText && (
+        <Suspense fallback={<div className="fs-loading" role="status" style={{ position: "fixed", zIndex: 80, background: T.bg }}>Raising your flag…</div>}>
+          <FlagWave baseText={baseText} design={design} onClose={() => setWaving(false)} />
+        </Suspense>
+      )}
     </div>
   )
 

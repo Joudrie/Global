@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-29",
+    title: "Wave your flag",
+    items: [
+      "In Flag Studio's Export tab, Wave your flag shows your design flying in the wind: on a flagpole, in a line-up with real countries' flags, or as a hand flag. Save the picture, or share it from your phone.",
+    ],
+  },
+  {
+    date: "2026-11-29",
     title: "Flag Studio: colour locks, flip, stickers and more",
     items: [
       "Lock a colour with the padlock under it and Shuffle keeps it. Shuffle is smarter too: no two near-identical reds, and no white next to yellow. On a computer, Space shuffles and R makes a random flag.",

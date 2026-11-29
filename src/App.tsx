@@ -249,18 +249,27 @@ export default function App() {
   // Phone and browser Back: any screen past home sits on one extra history
   // entry, so Back returns home instead of leaving the site. Coming home any
   // other way drops that entry again.
+  // A view inside a screen can sit on its own entry over that one (Flag
+  // Studio's "Wave it"): Back from it lands on the screen's entry again, which
+  // its id tells apart from an older one (left by a reload), so the screen stays.
   const backEntry = useRef(false)
+  const backId = useRef("")
   useEffect(() => {
     const away = screen !== "home" && screen !== "splash"
     if (away && !backEntry.current) {
-      try { window.history.pushState({ globalio: "screen" }, ""); backEntry.current = true } catch { /* ignore */ }
+      backId.current = Math.random().toString(36).slice(2)
+      try { window.history.pushState({ globalio: "screen", id: backId.current }, ""); backEntry.current = true } catch { /* ignore */ }
     } else if (!away && backEntry.current) {
       backEntry.current = false
       window.history.back()
     }
   }, [screen])
   useEffect(() => {
-    const onPop = () => { if (backEntry.current) { backEntry.current = false; setScreen("home") } }
+    const onPop = (e: PopStateEvent) => {
+      if (!backEntry.current || (e.state as { id?: string } | null)?.id === backId.current) return
+      backEntry.current = false
+      setScreen("home")
+    }
     window.addEventListener("popstate", onPop)
     return () => window.removeEventListener("popstate", onPop)
   }, [])

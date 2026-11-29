@@ -504,6 +504,97 @@ test('the parts names load on demand and name every part', async () => {
   assert.deepEqual(es.overlays[0].edits?.hidden ?? [], data.get('es').parts.some(p => p.id === 'castle') ? ['castle'] : [])
 })
 
+// ── Wave it (src/utils/flagWave.ts) ─────────────────────────────────────────
+const W = await import(path.join(ROOT, 'src/utils/flagWave.ts'))
+const { STUDIO_FLAGS } = await import(path.join(ROOT, 'src/data/studioFlags.ts'))
+const WINDS = { pole: W.POLE_WIND, lineup: W.LINEUP_WIND, hand: W.HAND_WIND }
+
+test('Wave it: the cloth is tied to the pole and never ripples further than its wind', () => {
+  for (const [scene, wind] of Object.entries(WINDS)) {
+    for (const t of [0, 0.37, 1.2, 5, 61.5, 3600]) {
+      for (const v of [0, 0.5, 1]) assert.equal(W.depth(0, v, t, wind), 0, `${scene}: the hoist moved at t=${t}`)
+      for (let u = 0; u <= 1.0001; u += 0.025) {
+        for (const v of [0, 0.3, 0.5, 1]) assert.ok(Math.abs(W.depth(u, v, t, wind)) <= wind.amp + 1e-12, `${scene}: too deep at u=${u}`)
+      }
+      // The hoist stays put on screen too, top, middle and bottom.
+      const f = W.clothFrame(60, t, wind, 300, 200)
+      assert.deepEqual([...f.top.slice(0, 2), ...f.mid.slice(0, 2), ...f.bot.slice(0, 2)], [0, 0, 0, 100, 0, 200], scene)
+    }
+  }
+})
+
+test('Wave it: a ripple grows away from the pole', () => {
+  const peak = u => Math.max(...Array.from({ length: 200 }, (_, i) => Math.abs(W.depth(u, 0.5, i * 0.05, W.POLE_WIND))))
+  assert.ok(peak(0.05) < peak(0.3) && peak(0.3) < peak(0.6) && peak(0.6) < peak(1))
+  assert.ok(peak(1) > W.POLE_WIND.amp * 0.6, 'the fly end really moves')
+})
+
+test('Wave it: the cloth keeps its shape: no folding over, no stretching, light within bounds', () => {
+  for (const [scene, wind] of Object.entries(WINDS)) {
+    for (const t of [0, 0.8, 2.5, 9.1]) {
+      const w = 320, h = 210, f = W.clothFrame(80, t, wind, w, h)
+      for (const row of [f.top, f.mid, f.bot]) {
+        for (let i = 1; i <= f.cols; i++) assert.ok(row[i * 2] > row[i * 2 - 2], `${scene}: a column went backwards at t=${t}`)
+        // Folds make it look a little shorter, never longer than it is (bar a touch of perspective).
+        const end = row[f.cols * 2]
+        assert.ok(end <= w * 1.05 && end >= w * 0.8, `${scene}: fly end at ${end}`)
+        for (let i = 0; i <= f.cols; i++) assert.ok(row[i * 2 + 1] > -h * 0.2 && row[i * 2 + 1] < h * 1.3, `${scene}: off the flag`)
+      }
+      for (let i = 0; i <= f.cols; i++) {
+        assert.ok(f.top[i * 2 + 1] < f.mid[i * 2 + 1] && f.mid[i * 2 + 1] < f.bot[i * 2 + 1], `${scene}: rows crossed`)
+        assert.ok(f.light[i] >= -1 && f.light[i] <= 1)
+      }
+      const light = [...f.light]
+      assert.ok(Math.max(...light) > 0.05 && Math.min(...light) < -0.05, `${scene}: the folds are lit and shaded`)
+    }
+  }
+})
+
+test('Wave it: the same moment always draws the same frame, and time moves it', () => {
+  const a = W.clothFrame(50, 1.25, W.HAND_WIND, 400, 250)
+  const b = W.clothFrame(50, 1.25, W.HAND_WIND, 400, 250)
+  assert.deepEqual([...a.top, ...a.mid, ...a.bot, ...a.light], [...b.top, ...b.mid, ...b.bot, ...b.light])
+  // Reusing last frame's arrays gives the same answer.
+  const reused = W.clothFrame(50, 1.25, W.HAND_WIND, 400, 250, W.clothFrame(50, 0.1, W.HAND_WIND, 400, 250))
+  assert.deepEqual([...reused.bot], [...a.bot])
+  const later = W.clothFrame(50, 1.5, W.HAND_WIND, 400, 250)
+  assert.notDeepEqual([...later.bot], [...a.bot])
+  // Flags in a line-up wave out of step.
+  const other = W.clothFrame(50, 1.25, { ...W.HAND_WIND, phase: 2.6 }, 400, 250)
+  assert.notDeepEqual([...other.bot], [...a.bot])
+})
+
+test('Wave it: strips, the hand flag\'s sway and the line-up', () => {
+  assert.equal(W.stripCount(4), 16)
+  assert.equal(W.stripCount(300), 100)
+  assert.equal(W.stripCount(5000), 140)
+  for (let t = 0; t < 20; t += 0.1) assert.ok(Math.abs(W.swayAngle(t)) <= 0.065)
+  // Every line-up flag is a country the studio has official artwork for, at a shape that sits in a row.
+  for (const c of W.LINEUP_POOL) {
+    assert.ok(STUDIO_FLAGS[c], `${c}: not in STUDIO_FLAGS`)
+    assert.ok(STUDIO_FLAGS[c][1] >= 1 && STUDIO_FLAGS[c][1] <= 2, `${c}: too wide or tall for the row`)
+  }
+  assert.equal(new Set(W.LINEUP_POOL).size, W.LINEUP_POOL.length)
+  let seed = 7
+  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+  const picks = W.pickLineup(9, rand)
+  assert.equal(picks.length, 9)
+  assert.equal(new Set(picks).size, 9)
+  seed = 7
+  assert.deepEqual(W.pickLineup(9, rand), picks, 'the same luck picks the same flags')
+  assert.notDeepEqual(W.pickLineup(9, rand), picks, 'and a fresh pick shuffles them')
+})
+
+test('Wave it is its own chunk, loaded only when opened', () => {
+  const studio = fs.readFileSync(path.join(ROOT, 'src/components/FlagStudioScreen.tsx'), 'utf8')
+  assert.match(studio, /lazy\(\(\) => import\("\.\/FlagWave"\)\)/)
+  const statics = []
+  const dir = path.join(ROOT, 'src')
+  const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.tsx?$/.test(p) && /^import\s[^\n]*from\s+["'][^"'\n]*\/FlagWave["']/m.test(fs.readFileSync(p, 'utf8'))) statics.push(path.relative(ROOT, p)) } }
+  walk(dir)
+  assert.deepEqual(statics, [])
+})
+
 // ── Quick wins: smarter Shuffle, locks, flips, mirror, ratios, copies ──────
 
 // A small seeded generator, so every run draws the same "random" colours.
