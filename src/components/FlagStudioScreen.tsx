@@ -4,6 +4,8 @@ import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDow
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { BackButton } from "./ui"
 import FlagImage from "./FlagImage"
+import { useFlagTwins, TwinCard, distinctiveCheck } from "./FlagStudioTwins"
+import { meaningCheck } from "../utils/designCheck"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
 import {
@@ -1971,7 +1973,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
         </div>
       </div>
 
-      <DesignCheck design={design} colours={strip.length} parts={eff.current.f.length} hasText={!!baseText?.includes("<text")} />
+      <DesignCheck design={design} colours={strip.length} parts={eff.current.f.length} hasText={!!baseText?.includes("<text")} baseText={baseText} />
     </div>
   )
 
@@ -2629,15 +2631,20 @@ function ArmsCreditText({ c }: { c: ArmsCredit }) {
   )
 }
 
-// A friendly score against the classic rules of flag design. Advice, never a block.
-function DesignCheck({ design, colours, parts, hasText }: { design: Design; colours: number; parts: number; hasText: boolean }) {
+// A friendly score against NAVA's five rules of flag design (Good Flag, Bad
+// Flag), in their order, then whether it's still a template. Advice, never a
+// block. A `hint` row isn't scored: meaning can only be guessed at, and the
+// lookalike check takes a moment (src/components/FlagStudioTwins.tsx).
+function DesignCheck({ design, colours, parts, hasText, baseText }: { design: Design; colours: number; parts: number; hasText: boolean; baseText: string | null }) {
   const total = parts + design.overlays.length
   const detailed = hasText || design.overlays.some(o => o.kind === "emblem" || o.kind === "arms") || parts > 40
   const untouched = /^(flag|real):/.test(design.base) && !Object.keys(design.parts).length && !design.overlays.length && !design.ratio
-  const checks = [
+  const twins = useFlagTwins(design, baseText)
+  const checks: { ok: boolean; warn?: boolean; hint?: boolean; text: string }[] = [
     total <= 14
       ? { ok: true, text: "Simple enough to draw from memory" }
       : { ok: false, warn: total <= 40, text: total <= 40 ? "Getting busy. Fewer parts read better from far away" : "Very detailed. Simple flags are easier to remember" },
+    meaningCheck(design),
     colours >= 2 && colours <= 3
       ? { ok: true, text: `${colours} colours. Two or three is the sweet spot` }
       : colours < 2
@@ -2646,23 +2653,26 @@ function DesignCheck({ design, colours, parts, hasText }: { design: Design; colo
     detailed
       ? { ok: false, warn: true, text: hasText ? "Lettering is hard to read on a flag in the wind" : "A detailed crest looks great up close but blurs from far away" }
       : { ok: true, text: "No lettering or seals" },
+    distinctiveCheck(twins.state),
     untouched
       ? { ok: false, warn: true, text: "Still the original flag. Change something to make it yours" }
       : { ok: true, text: "Your own design" },
   ]
-  const score = Math.round(checks.reduce((n, c) => n + (c.ok ? 1 : c.warn ? 0.5 : 0), 0) / checks.length * 100)
+  const scored = checks.filter(c => !c.hint)
+  const score = Math.round(scored.reduce((n, c) => n + (c.ok ? 1 : c.warn ? 0.5 : 0), 0) / scored.length * 100)
   return (
     <div className="fs-check">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
         <h2 className="fs-h">Design check</h2>
         <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 24, color: T.text, fontVariantNumeric: "tabular-nums" }}>{score}</span>
       </div>
+      <TwinCard state={twins.state} innerRef={twins.ref} />
       <ul>
         {checks.map(c => (
-          <li key={c.text}><span className="fs-dot" style={{ background: c.ok ? T.green : c.warn ? T.amber : T.danger }} />{c.text}</li>
+          <li key={c.text}><span className="fs-dot" style={c.hint ? { boxShadow: `inset 0 0 0 1.5px ${T.muted}` } : { background: c.ok ? T.green : c.warn ? T.amber : T.danger }} />{c.text}</li>
         ))}
       </ul>
-      <span style={{ fontSize: 12, color: T.muted }}>Bonus rule: give every colour and symbol a meaning.</span>
+      <span style={{ fontSize: 12, color: T.muted }}>The five rules of <a href="https://nava.org/good-flag-bad-flag" target="_blank" rel="noopener noreferrer" style={{ color: T.text, fontWeight: 600 }}>Good Flag, Bad Flag ↗</a>, plus one: make it your own.</span>
     </div>
   )
 }
