@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react"
 import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react"
-import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X, Eye, EyeOff, GripVertical, Check, Palette, ChevronDown, Layers as LayersIcon, Lock, LockOpen, FlipHorizontal2, FlipVertical2, SquareSplitHorizontal, Share2, CopyPlus } from "lucide-react"
+import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X, Eye, EyeOff, GripVertical, Check, Palette, ChevronDown, Layers as LayersIcon, Lock, LockOpen, FlipHorizontal2, FlipVertical2, SquareSplitHorizontal, Share2, CopyPlus, LayoutGrid } from "lucide-react"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { BackButton } from "./ui"
 import FlagImage from "./FlagImage"
@@ -29,11 +29,14 @@ import { STUDIO_FLAGS } from "../data/studioFlags"
 import { EMBLEMS } from "../data/emblems"
 import { FLAG_PALETTES } from "../data/flagPalettes"
 import type { Design, Overlay, SymbolKind, ArmsEntry, ArmsColour } from "../utils/flagStudio"
+import type { RiffContext } from "../utils/flagVariations"
 import type { ArmsCredit } from "../data/coatsOfArms"
 
 const ACC = ACCENT.play
 // "Wave it" (Export tab): the flag flying on a pole. Its own chunk, loaded when opened.
 const FlagWave = lazy(() => import("./FlagWave"))
+// Ideas: a wall of riffs on the flag (src/utils/flagVariations.ts). Its own chunk, loaded when opened.
+const FlagStudioVariations = lazy(() => import("./FlagStudioVariations"))
 
 // A colour selection keeps the parts and symbols it was made from, so
 // recolouring them (even dragging the custom picker past another flag
@@ -270,6 +273,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   const baseRef = useRef<HTMLDivElement>(null)
   const ovRef = useRef<SVGSVGElement>(null)
   const eff = useRef<{ f: (string | null)[]; s: (string | null)[]; group: Map<string, string> }>({ f: [], s: [], group: new Map() })
+  const stripNow = useRef<{ hex: string; count: number }[]>([]) // the strip as just measured, before its state catches up
   const inGroup = (c: string | null | undefined, rep: string) => !!c && (eff.current.group.get(c) ?? c) === rep
   const [guides, setGuides] = useState<{ x?: number; y?: number }>({})
   const [partBoxes, setPartBoxes] = useState<{ x: number; y: number; w: number; h: number }[]>([])
@@ -452,6 +456,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     }
     eff.current = { f, s, group }
     const next = reps.slice(0, 10).map(r => ({ hex: r.hex, count: Math.round(r.area) }))
+    stripNow.current = next
     setStrip(prev => (prev.map(x => x.hex + x.count).join() === next.map(x => x.hex + x.count).join() ? prev : next))
   }, [composed, ovColours])
 
@@ -901,6 +906,32 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     const result = paintMix(m)
     setDesign(result)   // one undo step for the whole cycle: Undo goes back to before the mix
     setMix({ ...m, result })
+  }
+
+  // ── Ideas ──
+  // A wall of riffs on the flag. It reads the colours as measured here (like
+  // Shuffle and Mix), the locks, and what's under a point of a real flag's
+  // artwork; a pick is one undo step that keeps the name and motto.
+  const [ideas, setIdeas] = useState(false)
+  const ideaContext = (): RiffContext | null => {
+    if (!composed) return null
+    const hexes = stripNow.current.map(c => c.hex)
+    const colourAt = (x: number, y: number) => {
+      const host = baseRef.current, m = ovRef.current?.getScreenCTM()
+      if (!host || !m) return null
+      const p = new DOMPoint(x, y).matrixTransform(m)
+      if (p.x < 0 || p.y < 0 || p.x >= window.innerWidth || p.y >= window.innerHeight) return null
+      const el = document.elementsFromPoint(p.x, p.y).find(e => host.contains(e) && e.hasAttribute("data-p"))
+      const c = el ? eff.current.f[Number(el.getAttribute("data-p"))] ?? eff.current.s[Number(el.getAttribute("data-p"))] : null
+      return c ? eff.current.group.get(c) ?? c : null
+    }
+    return { strip: hexes, areas: stripNow.current.map(c => c.count), fills: eff.current.f, strokes: eff.current.s, group: eff.current.group,
+      locked: locks, touching: touchingPairs(hexes), h: flagH, colourAt, emblems: EMBLEMS.map(e => e.code), arms: arms.list?.map(a => ({ code: a.code, ratio: a.ratio })) }
+  }
+  const pickIdea = (next: Design) => {
+    commit({ ...next, id: design.id, name: design.name, motto: design.motto })
+    setSel(null)
+    setMultiMode(false)
   }
 
   const addSymbol = (kind: SymbolKind) => {
@@ -1540,9 +1571,16 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
           keys={wide ? "Space" : undefined}><Shuffle size={16} /></IconBtn>
         {hint && <span className="fs-hint" aria-hidden="true">Click me!</span>}
       </span>
+      <IconBtn label="Ideas: eight variations on your flag" onClick={() => setIdeas(true)} disabled={!composed} text="Ideas"><LayoutGrid size={16} /></IconBtn>
     </>
   )
-  const eyebrow = <span style={{ color: T.muted, fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>Flag Studio</span>
+  const ideasWall = ideas && (
+    <Suspense fallback={<div className="fs-loading" role="status" style={{ position: "fixed", zIndex: 80, background: T.bg }}>Finding ideas…</div>}>
+      <FlagStudioVariations design={design} baseText={baseText} context={ideaContext} canUndo={past.length > 0}
+        onPick={pickIdea} onUndo={undo} onClose={() => setIdeas(false)} />
+    </Suspense>
+  )
+  const eyebrow = <span className="fs-eyebrow" style={{ color: T.muted, fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>Flag Studio</span>
 
   const header = (
     <header ref={headRef} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", borderBottom: `1px solid ${T.line}`, background: T.surface, flexWrap: "wrap" }}>
@@ -2154,6 +2192,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
           {exportPanel}
         </aside>
       </div>
+      {ideasWall}
     </div>
   ) : (
     // Phone: the top bar, the flag and the tabs stick, one under the other, and
@@ -2166,6 +2205,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       {stage}
       <TabBar tabs={phoneTabs} tab={tab} onTab={setTab} innerRef={tabsRef} />
       <div ref={panelRef}>{content[tab]}</div>
+      {ideasWall}
     </div>
   )
 }
@@ -2952,6 +2992,9 @@ const CSS = `
 .fs-bar { position: sticky; top: 0; z-index: 8; display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: ${T.surface}; border-bottom: 1px solid ${T.line}; }
 .fs-bar .fs-name { font-size: 19px !important; height: 44px; box-sizing: border-box; }
 .fs-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 16px; background: ${T.surface}; border-bottom: 1px solid ${T.line}; }
+/* Random, Shuffle and Ideas stay on one row on a small phone: the name above says where you are. */
+@media (max-width: 420px) { .fs-tools > .fs-eyebrow { display: none; } }
+@media (max-width: 360px) { .fs-tools .fs-btn { padding: 0 10px; } }
 .fs-phone .fs-stage { position: sticky; top: var(--fs-bar, 61px); z-index: 6; border-bottom: 1px solid ${T.line}; }
 .fs-phone .fs-table { padding: 12px 16px; }
 .fs-phone .fs-flag { width: min(100%, calc(32vh * var(--r, 1.5))); width: min(100%, calc(32svh * var(--r, 1.5))); }

@@ -784,3 +784,214 @@ test('a wallpaper backdrop is a deep shade of the flag', () => {
   // OKLab goes there and back.
   for (const c of S.FLAG_PALETTE) assert.equal(S.oklabHex(S.oklab(c)), c.toLowerCase())
 })
+
+// ── Ideas: riffs on a flag (src/utils/flagVariations.ts) ───────────────────
+
+const V = await import(path.join(ROOT, 'src/utils/flagVariations.ts'))
+const { seededRandom } = await import(path.join(ROOT, 'src/utils/prng.ts'))
+
+const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+const ideaCtx = { emblems: EMBLEMS.map(e => e.code), arms: COATS_OF_ARMS.map(a => ({ code: S.armsCode(a.code), ratio: a.ratio })) }
+// An untouched real flag, its colours as the studio measures them in the browser.
+const japan = S.newDesign('real:jp', 'New Japan')
+const japanCtx = { ...ideaCtx, strip: ['#ffffff', '#bc002d'], areas: [80, 20], fills: ['#ffffff', '#bc002d'], strokes: [null, null], h: 667 }
+const ideaDesigns = () => ({
+  tricolour: S.stripesDesign('v', ['#0b3d91', '#ffffff', '#c8102e'], 'Tricolouria'),
+  nordic: { ...S.newDesign('layout:nordic', 'Fjordland'), motto: 'Onward', overlays: [{ id: 's1', kind: 'star5', x: 250, y: 160, size: 150, rot: 0, color: '#ffffff' }] },
+  crest: { ...S.newDesign('layout:tricolour-h', 'Crestia'), overlays: crest.map(o => ({ ...o })) },
+  plain: S.newDesign('layout:plain', 'Plainland'),
+  art: { ...S.newDesign('layout:tricolour-v', 'Armsland'), motto: 'Ever', overlays: [
+    { id: 'a', kind: 'arms', arms: 'fr', ratio: 0.9, x: 500, y: 333, size: 400, rot: 0, color: '', edits: { hidden: ['part-1'] } },
+    { id: 'e', kind: 'emblem', emblem: 'ad', x: 200, y: 150, size: 120, rot: 0, color: '' },
+    { id: 'i', kind: 'image', src: PIXEL, ratio: 1, x: 800, y: 500, size: 100, rot: 0, color: '' },
+  ] },
+})
+const ctxFor = (k, d) => (d.base === 'real:jp' ? japanCtx : ideaCtx)
+const allIdeas = () => ({ ...ideaDesigns(), japan })
+
+test('Ideas: eight riffs, every one different from the flag and from each other', () => {
+  for (const [k, d] of Object.entries(allIdeas())) {
+    const riffs = V.variations(d, 8, seededRandom(`wall-${k}`), ctxFor(k, d))
+    assert.equal(riffs.length, 8, `${k}: ${riffs.length} riffs`)
+    const keys = riffs.map(r => V.riffKey(r.design))
+    assert.equal(new Set(keys).size, 8, `${k}: two riffs are the same`)
+    assert.ok(!keys.includes(V.riffKey(d)), `${k}: a riff is the flag itself`)
+    if (!d.overlays.some(o => o.kind === 'image')) {
+      const codes = riffs.map(r => S.encodeDesign(r.design))
+      assert.equal(new Set(codes).size, 8, `${k}: two riffs share a share code`)
+      assert.ok(!codes.includes(S.encodeDesign(d)), `${k}: a riff has the flag's own share code`)
+    }
+    // A mix of ideas, not eight of one kind; each with a label for its tile.
+    assert.ok(new Set(riffs.map(r => r.kind)).size >= 4, `${k}: only ${[...new Set(riffs.map(r => r.kind))]}`)
+    for (const r of riffs) {
+      assert.ok(V.RIFF_KINDS.includes(r.kind))
+      assert.ok(r.lines.length >= 1 && r.lines.length <= 2 && r.lines.every(l => l.trim()), `${k}: ${r.kind} lines ${r.lines}`)
+      assert.equal(r.label, r.lines.join(' '))
+    }
+  }
+})
+
+test('Ideas: the same seed gives the same wall', () => {
+  for (const [k, d] of Object.entries(allIdeas())) {
+    const wall = seed => V.variations(d, 8, seededRandom(seed), ctxFor(k, d)).map(r => `${r.kind}|${V.riffKey(r.design)}`)
+    assert.deepEqual(wall('same'), wall('same'), k)
+    assert.notDeepEqual(wall('one'), wall('two'), `${k}: two seeds, one wall`)
+  }
+})
+
+test('Ideas: every riff reads back from its share link exactly', () => {
+  for (const [k, d] of Object.entries(allIdeas())) {
+    for (const seed of ['a', 'b', 'c']) {
+      for (const r of V.variations(d, 8, seededRandom(`${seed}${k}`), ctxFor(k, d))) {
+        const code = S.encodeDesign(r.design)
+        const back = S.decodeDesign(code)
+        assert.ok(back, `${k}: ${r.kind} doesn't decode`)
+        assert.equal(S.encodeDesign(back), code, `${k}: ${r.kind} changes when it's read back`)
+        for (const o of r.design.overlays) {
+          assert.ok(o.rot >= 0 && o.rot < 360 && Number.isFinite(o.x) && Number.isFinite(o.y) && o.size >= 4, `${k}: ${r.kind} overlay ${JSON.stringify(o)}`)
+          if (o.color) assert.match(o.color, /^#[0-9a-f]{6}$/i)
+        }
+        for (const p of Object.values(r.design.parts)) for (const c of [p.f, p.s].filter(Boolean)) assert.match(c, /^#[0-9a-f]{6}$/i)
+      }
+    }
+  }
+})
+
+test('Ideas: a riff keeps the flag\'s id, name and motto', () => {
+  for (const [k, d] of Object.entries(allIdeas())) {
+    for (const r of V.variations(d, 8, seededRandom(`words-${k}`), ctxFor(k, d))) {
+      assert.equal(r.design.id, d.id, `${k}: ${r.kind}`)
+      assert.equal(r.design.name, d.name, `${k}: ${r.kind}`)
+      assert.equal(r.design.motto, d.motto, `${k}: ${r.kind}`)
+    }
+  }
+})
+
+test('Ideas: coats of arms, emblems and pictures come through every riff', () => {
+  const d = ideaDesigns().art
+  const seen = new Set()
+  for (let s = 0; s < 12; s++) {
+    for (const r of V.variations(d, 8, seededRandom(`art${s}`), ideaCtx)) {
+      seen.add(r.kind)
+      const pic = r.design.overlays.find(o => o.kind === 'image')
+      if (r.kind !== 'remove') assert.ok(pic && pic.src === PIXEL, `${r.kind}: the picture is gone`)
+      for (const o of r.design.overlays.filter(o => o.kind === 'arms')) {
+        assert.match(o.arms, S.ARMS_CODE)
+        assert.ok(fs.existsSync(path.join(ROOT, 'public', S.armsUrl(o.arms))), `${o.arms}'s arms aren't on the site`)
+        if (o.arms !== 'fr') assert.equal(o.edits, undefined, 'a new coat of arms keeps none of the old one\'s edits')
+      }
+      for (const o of r.design.overlays.filter(o => o.kind === 'emblem')) assert.ok(EMBLEMS.some(e => e.code === o.emblem))
+    }
+  }
+  for (const kind of ['swap', 'move', 'layout', 'remove', 'colours']) assert.ok(seen.has(kind), `never a ${kind} riff`)
+  // Without the studio's lists, nothing to swap a coat of arms for: other ideas instead.
+  assert.equal(V.variations(d, 8, seededRandom('bare')).length, 8)
+})
+
+test('Ideas: each kind of riff does what its label says', () => {
+  const r = seededRandom('kinds')
+  const { nordic, tricolour, crest: crestFlag, plain } = ideaDesigns()
+  const fills = d => S.drawnFills(d)
+  // Another layout, the same colours, the star still on it.
+  const lay = V.variation(nordic, 'layout', r)
+  assert.notEqual(lay.design.base, nordic.base)
+  assert.equal(lay.design.overlays.length, 1)
+  assert.ok(fills(lay.design).every(c => fills(nordic).includes(c)), 'a layout riff keeps the colours')
+  // The star moves, or grows or shrinks.
+  const mv = V.variation(nordic, 'move', r)
+  const [a, b] = [nordic.overlays[0], mv.design.overlays[0]]
+  assert.ok(a.x !== b.x || a.y !== b.y || a.size !== b.size)
+  // Mirrored to the fly.
+  const fl = V.variation(nordic, 'flip', r)
+  assert.equal(fl.design.overlays[0].x, 750)
+  // Two main colours trade places.
+  const inv = V.variation(tricolour, 'invert', r)
+  const [c0, c1] = [fills(tricolour), fills(inv.design)]
+  assert.deepEqual(c1.filter((c, i) => c !== c0[i]).length, 2)
+  // A bare flag gets one symbol, a crest loses one piece but keeps its shield.
+  const add = V.variation(plain, 'add', r)
+  assert.equal(add.design.overlays.length, 1)
+  assert.match(add.design.overlays[0].color, /^#[0-9a-f]{6}$/)
+  assert.notEqual(add.design.overlays[0].color, fills(plain)[0], 'it shows on the field')
+  assert.equal(V.variation(nordic, 'add', r), null, 'a flag with a symbol gets none added')
+  const rm = V.variation(crestFlag, 'remove', r)
+  assert.equal(rm.design.overlays.length, 2)
+  assert.ok(rm.design.overlays.some(o => o.kind === 'shield'))
+  // A symbol swapped for another of its family: a shield for a shield.
+  const sw = V.variation(crestFlag, 'swap', r)
+  assert.ok(['shieldround', 'shieldfrench', 'shieldcurved', 'cartouche', 'shieldborder'].includes(sw.design.overlays[0].kind), sw.design.overlays[0].kind)
+  // Things that can't apply say so.
+  assert.equal(V.variation(plain, 'invert', r), null, 'one colour: nothing to swap')
+  assert.equal(V.variation(tricolour, 'move', r), null, 'no symbol to move')
+  assert.equal(V.variation(S.newDesign('layout:plain', 'X'), 'flip', r), null)
+})
+
+test('Ideas: padlocked colours stay through every colour riff', () => {
+  const d = ideaDesigns().tricolour
+  const blue = '#0b3d91'
+  for (let s = 0; s < 20; s++) {
+    for (const kind of ['colours', 'mix', 'invert']) {
+      const riff = V.variation(d, kind, seededRandom(`lock${kind}${s}`), { locked: [blue] })
+      if (riff) assert.equal(S.drawnFills(riff.design)[0], blue, `${kind} changed a locked colour`)
+    }
+  }
+  // Every colour locked: no colour ideas, the rest still work.
+  const all = V.variations(d, 8, seededRandom('locked'), { locked: S.drawnFills(d) })
+  assert.ok(all.every(x => !['colours', 'mix', 'invert'].includes(x.kind)))
+  assert.ok(all.length >= 4)
+})
+
+test('Ideas: a star pattern is never swapped for a plain symbol', () => {
+  // "pattern" overlays (star patterns) arrive from another branch: whatever they hold, a swap leaves them be.
+  const pat = { id: 'p', kind: 'pattern', pattern: { kind: 'ring', n: 12, star: 'star5' }, x: 500, y: 333, size: 300, rot: 0, color: '#fcd116' }
+  const d = { ...S.newDesign('layout:plain', 'Starland'), overlays: [pat] }
+  for (let s = 0; s < 20; s++) assert.equal(V.variation(d, 'swap', seededRandom(`pat${s}`)), null)
+  for (const r of V.variations(d, 8, seededRandom('pattern'))) {
+    const o = r.design.overlays.find(x => x.id === 'p')
+    if (o) { assert.equal(o.kind, 'pattern'); assert.deepEqual(o.pattern, pat.pattern) }
+  }
+  // It moves and recolours like any symbol.
+  assert.ok(V.variation(d, 'move', seededRandom('pm')))
+})
+
+test('Ideas: the dice on a tile gives a new idea, never one already on the wall', () => {
+  for (const [k, d] of Object.entries(allIdeas())) {
+    const riffs = V.variations(d, 8, seededRandom(`dice-${k}`), ctxFor(k, d))
+    for (let i = 0; i < 8; i++) {
+      const next = V.rerollRiff(d, riffs, i, seededRandom(`die${i}${k}`), ctxFor(k, d))
+      assert.ok(next, `${k}: tile ${i} has no other idea`)
+      const key = V.riffKey(next.design)
+      assert.ok(key !== V.riffKey(d) && riffs.every(r => V.riffKey(r.design) !== key), `${k}: tile ${i} rerolled to a repeat`)
+    }
+  }
+})
+
+test('Ideas: partAt reads the drawn layouts the way they are drawn', () => {
+  const at = (base, x, y, extra = {}) => V.partAt({ base, ...extra }, x, y)
+  assert.equal(at('layout:nordic', 375, 333), 1, 'the cross where its bars meet')
+  assert.equal(at('layout:nordic', 800, 100), 0)
+  assert.equal(at('layout:canton', 100, 100), 1)
+  assert.equal(at('layout:canton', 800, 500), 0)
+  assert.equal(at('layout:disc', 500, 333), 1)
+  assert.equal(at('layout:disc', 50, 50), 0)
+  assert.equal(at('layout:triangle', 30, 333), 2)
+  assert.equal(at('layout:triangle', 900, 100), 0)
+  assert.equal(at('layout:triangle', 900, 600), 1)
+  assert.equal(at('layout:quartered', 900, 600), 3)
+  assert.equal(at('layout:saltire', 500, 333), 1)
+  assert.equal(at('layout:saltire', 500, 30), 0)
+  assert.equal(at('layout:border', 10, 10), 0)
+  assert.equal(at('stripes', 500, 600, { stripes: { dir: 'h', w: [1, 2, 1] } }), 2)
+  assert.equal(at('stripes', 500, 333, { stripes: { dir: 'h', w: [1, 2, 1] } }), 1)
+  assert.equal(at('real:jp', 500, 333), -1)
+})
+
+test('Ideas is its own chunk, loaded only when opened, and the studio reads its helpers as types only', () => {
+  const studio = fs.readFileSync(path.join(ROOT, 'src/components/FlagStudioScreen.tsx'), 'utf8')
+  assert.match(studio, /lazy\(\(\) => import\("\.\/FlagStudioVariations"\)\)/)
+  assert.doesNotMatch(studio, /^import\s+\{[^\n]*\}\s+from\s+["']\.\.\/utils\/flagVariations["']/m, 'only `import type` from flagVariations in the studio')
+  const statics = []
+  const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.tsx?$/.test(p) && /^import\s(?!type\b)[^\n]*from\s+["'][^"'\n]*\/(FlagStudioVariations|flagVariations)["']/m.test(fs.readFileSync(p, 'utf8')) && !p.endsWith('FlagStudioVariations.tsx')) statics.push(path.relative(ROOT, p)) } }
+  walk(path.join(ROOT, 'src'))
+  assert.deepEqual(statics, [])
+})
