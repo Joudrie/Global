@@ -316,3 +316,195 @@ test('Whose Arms? sits after Spoken Here on Loremaster, with its screen, link, p
   assert.match(screen, /import\("\.\.\/data\/coatsOfArms"\)/)
   assert.doesNotMatch(screen, /^import \{[^}]*\} from "\.\.\/data\/coatsOfArms"/m)
 })
+
+// ── Editable coats of arms (Flag Studio) ─────────────────────────────────
+// public/arms-svg/<code>.svg and src/data/armsParts.ts, built by
+// scripts/arms/parts.mjs; edited with src/utils/armsParts.ts.
+
+const { ARMS_PARTS, ARMS_PARTS_SKIPPED } = await src('data/armsParts.ts')
+const AP = await src('utils/armsParts.ts')
+const { sanitize } = await import(path.join(ROOT, 'scripts/arms/svg.mjs'))
+const svgOf = e => read(`public${e.svg}`)
+const HEX = /^#[0-9a-f]{6}$/
+
+/** Strict well-formedness: every tag closes in order, attributes are quoted. */
+function wellFormed(text) {
+  const stack = []
+  const re = /<(\/?)([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"<]*")*)\s*(\/?)>|<|>/g
+  let m, last = 0
+  while ((m = re.exec(text))) {
+    const between = text.slice(last, m.index)
+    if (/[<>]/.test(between)) return `stray bracket near ${m.index}`
+    last = re.lastIndex
+    if (m[0] === '<' || m[0] === '>') return `stray "${m[0]}" at ${m.index}`
+    if (m[1]) { if (stack.pop() !== m[2]) return `</${m[2]}> closes the wrong element at ${m.index}` }
+    else if (!m[4]) stack.push(m[2])
+  }
+  return stack.length ? `unclosed <${stack.at(-1)}>` : null
+}
+
+test('editable arms: every country has a file or a reason, and every file has an entry', () => {
+  const codes = new Set(ARMS_PARTS.map(e => e.code))
+  assert.equal(codes.size, ARMS_PARTS.length, 'one entry per country')
+  for (const a of COATS_OF_ARMS) {
+    const skip = ARMS_PARTS_SKIPPED.find(s => s.code === a.code)
+    assert.ok(codes.has(a.code) !== Boolean(skip), `${a.code}: needs exactly one of a file or a reason`)
+    if (skip) assert.ok(skip.reason.length > 20, `${a.code}: reason`)
+  }
+  assert.ok(ARMS_PARTS.length >= 190, `editable: ${ARMS_PARTS.length}`)
+  const files = fs.readdirSync(path.join(ROOT, 'public/arms-svg')).map(f => `/arms-svg/${f}`)
+  assert.deepEqual(files.filter(f => !ARMS_PARTS.some(e => e.svg === f)), [], 'files without an entry')
+})
+
+test('editable arms: each file exists, parses and matches its entry', () => {
+  for (const e of ARMS_PARTS) {
+    const where = e.code
+    assert.equal(e.svg, `/arms-svg/${e.code.toLowerCase()}.svg`, where)
+    const text = svgOf(e)
+    assert.equal(wellFormed(text), null, `${where}: not well formed`)
+    const lines = text.trimEnd().split('\n')
+    assert.match(lines[0], /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="[^"]+" width="\d+" height="\d+"[^>]*>$/, `${where}: header`)
+    assert.equal(lines.at(-1), '</svg>', `${where}: last line`)
+    assert.deepEqual(lines[0].match(/viewBox="([^"]+)"/)[1].split(' ').map(Number), e.viewBox, `${where}: viewBox`)
+    for (const l of lines.slice(1, -1)) assert.ok(l.startsWith('<defs>') || l.startsWith('<g data-part="'), `${where}: a line that is neither defs nor a part`)
+    // Every id a file points at is defined in it.
+    const ids = new Set([...text.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]))
+    for (const m of text.matchAll(/url\(#([^)]+)\)|href="#([^"]+)"/g)) assert.ok(ids.has(m[1] ?? m[2]), `${where}: points at a missing #${m[1] ?? m[2]}`)
+    assert.ok(Buffer.byteLength(text) <= 1536 * 1024, `${where}: too big`)
+    assert.equal(e.credit.commons, COATS_OF_ARMS.find(a => a.code === e.code).commons, `${where}: credit`)
+    checkCredit(e.credit, where)
+  }
+})
+
+test('editable arms: part ids are unique, named, boxed and all present in the file', () => {
+  for (const e of ARMS_PARTS) {
+    const text = svgOf(e)
+    const ids = e.parts.map(p => p.id)
+    assert.equal(new Set(ids).size, ids.length, `${e.code}: duplicate part ids`)
+    assert.ok(e.parts.length >= 1 && e.parts.length <= 15, `${e.code}: ${e.parts.length} parts`)
+    assert.deepEqual(AP.partIds(text).sort(), [...ids].sort(), `${e.code}: the file's parts and the data's differ`)
+    const [vx, vy, vw, vh] = e.viewBox
+    for (const p of e.parts) {
+      const where = `${e.code} ${p.id}`
+      assert.match(p.id, /^[a-z0-9]+(-[a-z0-9]+)*$/, where)
+      assert.ok(p.name.length >= 3 && p.name.length <= 40, `${where}: name "${p.name}"`)
+      assert.match(p.name, /^[A-Z]/, `${where}: name "${p.name}"`)
+      assert.ok(p.fills.length >= 1 && p.fills.every(c => HEX.test(c)), `${where}: fills`)
+      const [x, y, w, h] = p.bbox
+      assert.ok(w > 0 && h > 0 && x >= vx - 0.5 && y >= vy - 0.5 && x + w <= vx + vw + 0.5 && y + h <= vy + vh + 0.5, `${where}: bbox outside the viewBox`)
+      assert.deepEqual(AP.partBox(text, p.id), p.bbox, `${where}: data-bbox`)
+      assert.ok(text.includes(`<g data-part="${p.id}" data-main="${p.fills[0]}"`), `${where}: main colour`)
+    }
+    assert.equal(new Set(e.parts.map(p => p.name)).size, e.parts.length, `${e.code}: two parts with one name`)
+  }
+  // Most coats of arms come apart into several parts.
+  assert.ok(ARMS_PARTS.filter(e => e.parts.length >= 3).length >= ARMS_PARTS.length * 0.8)
+})
+
+test('editable arms: no scripts, external links, styles or editor data survive', () => {
+  const BAD = /<script|<foreignObject|<style|<metadata|<!--|<!\[CDATA|<iframe|<a[\s>]|\son\w+=|\sstyle=|\sclass=|xlink:|inkscape|sodipodi|javascript:|@import/i
+  for (const e of ARMS_PARTS) {
+    const text = svgOf(e)
+    assert.doesNotMatch(text, BAD, e.code)
+    for (const m of text.matchAll(/\shref="([^"]*)"/g)) assert.match(m[1], /^#|^data:image\/(png|jpe?g|gif|webp);base64,/, `${e.code}: href ${m[1].slice(0, 40)}`)
+    for (const m of text.matchAll(/url\(([^)]*)\)/g)) assert.match(m[1], /^#[\w-]+$/, `${e.code}: url(${m[1]})`)
+    for (const m of text.matchAll(/\s(fill|stroke|stop-color)="([^"]*)"/g)) assert.ok(HEX.test(m[2]) || m[2] === 'none' || /^url\(#/.test(m[2]), `${e.code}: ${m[1]}="${m[2]}"`)
+  }
+  // And straight from the sanitizer, on a hostile file.
+  const evil = `<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY x "#f00">]><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 10 10" onload="alert(1)">
+    <script>alert(1)</script><style>.a{fill:&x;}</style><metadata><x/></metadata>
+    <foreignObject><div xmlns="http://www.w3.org/1999/xhtml">hi</div></foreignObject>
+    <a xlink:href="javascript:alert(1)"><path class="a" d="M0 0h5v5z" onclick="alert(1)" inkscape:label="Lion"/></a>
+    <image href="https://example.com/x.png" width="5" height="5"/><use xlink:href="other.svg#y"/>
+    <path d="M5 5h5v5z" style="fill:url(https://example.com/#g) blue;stroke:url(#nowhere)"/></svg>`
+  const { root } = sanitize(evil)
+  const seen = []
+  const walk = el => { seen.push(el); for (const c of el.children ?? []) if (c.name) walk(c) }
+  walk(root)
+  assert.deepEqual(seen.map(e => e.name).sort(), ['g', 'path', 'path', 'svg'])
+  for (const el of seen) for (const [k, v] of Object.entries(el.attrs)) {
+    assert.doesNotMatch(k, /^on|^style$|^class$|:/, `attribute ${k}`)
+    assert.doesNotMatch(String(v), /javascript|https?:/, `${k}="${v}"`)
+  }
+  const [a, b] = seen.filter(e => e.name === 'path')
+  assert.equal(a.attrs.fill, '#ff0000', 'the stylesheet (and its entity) resolved to a plain fill')
+  assert.equal(a.attrs['data-label'], 'Lion', 'labels kept for naming')
+  assert.equal(b.attrs.fill, '#0000ff', 'an external paint falls back to its colour')
+  assert.equal(b.attrs.stroke, 'none', 'a missing paint server paints nothing')
+})
+
+test('editable arms: applyPartEdits hides and recolours parts, and nothing else', () => {
+  const e = ARMS_PARTS.find(x => x.code === 'AD')
+  const text = svgOf(e)
+  const lines = t => t.split('\n').filter(l => l.startsWith('<g data-part="'))
+  const partLines = (t, id) => lines(t).filter(l => l.startsWith(`<g data-part="${id}"`))
+  // Hidden: the part's lines go, the rest stay as they were.
+  const hidden = AP.applyPartEdits(text, { hidden: ['cows'] })
+  assert.equal(partLines(hidden, 'cows').length, 0)
+  assert.deepEqual(lines(hidden), lines(text).filter(l => !l.startsWith('<g data-part="cows"')))
+  assert.equal(wellFormed(hidden), null)
+  // One colour: the part's main colour changes, only in that part.
+  const cows = e.parts.find(p => p.id === 'cows')
+  const blue = AP.applyPartEdits(text, { recolor: { cows: '#1F4FBF' } })
+  const before = partLines(text, 'cows').join('\n'), after = partLines(blue, 'cows').join('\n')
+  assert.ok(before.includes(`="${cows.fills[0]}"`))
+  assert.ok(!after.includes(`="${cows.fills[0]}"`) && after.includes('="#1f4fbf"'))
+  for (const c of cows.fills.slice(1)) assert.equal(after.split(`"${c}"`).length, before.split(`"${c}"`).length, `${c} untouched`)
+  assert.deepEqual(lines(blue).filter(l => !l.startsWith('<g data-part="cows"')), lines(text).filter(l => !l.startsWith('<g data-part="cows"')))
+  // A map, short colours, and "*" for every part; a part's own map wins.
+  const red = cows.fills[0]
+  const all = AP.applyPartEdits(text, { recolor: { '*': { [red]: '#00f' }, cows: { [red]: '#0f0' } } })
+  assert.ok(!all.includes(`fill="${red}"`) && !all.includes(`stroke="${red}"`), 'all the red is gone')
+  assert.ok(partLines(all, 'cows').join('').includes('#00ff00'))
+  assert.ok(partLines(all, 'stripes-top-right').join('').includes('#0000ff'))
+  // Not a colour: ignored (no way to inject markup).
+  assert.equal(AP.applyPartEdits(text, { recolor: { cows: '"/><script>', '*': { [red]: 'red"' } }, hidden: ['no-such-part'] }), text)
+  assert.equal(AP.applyPartEdits(text, {}), text)
+  assert.equal(AP.normalizeColour('#ABC'), '#aabbcc')
+  assert.equal(AP.normalizeColour('blue'), null)
+})
+
+test('editable arms: partPreview shows one part, cropped; armsColours lists the colours', () => {
+  const e = ARMS_PARTS.find(x => x.code === 'AD')
+  const text = svgOf(e)
+  const p = AP.partPreview(text, 'cows')
+  assert.equal(wellFormed(p), null)
+  assert.deepEqual(AP.partIds(p), ['cows'])
+  const vb = p.split('\n')[0].match(/viewBox="([^"]+)"/)[1].split(' ').map(Number)
+  const box = e.parts.find(x => x.id === 'cows').bbox
+  assert.ok(vb[0] <= box[0] && vb[1] <= box[1] && vb[0] + vb[2] >= box[0] + box[2] && vb[1] + vb[3] >= box[1] + box[3], 'the crop holds the part')
+  assert.ok(vb[2] < e.viewBox[2] / 2, 'and is cropped to it')
+  assert.equal(AP.partPreview(text, 'no-such-part'), null)
+  const colours = AP.armsColours(text)
+  assert.ok(colours.length >= 4 && colours.every(c => HEX.test(c)))
+  assert.equal(new Set(colours).size, colours.length)
+  for (const part of e.parts) for (const c of part.fills) assert.ok(colours.includes(c), c)
+  // Edited text lists what is left: hiding the cows takes their blue collars.
+  const collars = '#005eb8'
+  assert.ok(colours.includes(collars))
+  assert.ok(!AP.armsColours(AP.applyPartEdits(text, { hidden: ['cows'] })).includes(collars))
+})
+
+test("editable arms: Andorra's cows are their own part, and the famous arms have human names", () => {
+  const ad = ARMS_PARTS.find(x => x.code === 'AD')
+  const cows = ad.parts.find(p => /^cows?\b/i.test(p.name))
+  assert.ok(cows, 'Andorra has a cows part')
+  assert.equal(cows.id, 'cows')
+  assert.ok(cows.bbox[0] > ad.viewBox[2] * 0.5 && cows.bbox[1] > ad.viewBox[3] * 0.4, 'in the bottom-right quarter')
+  const FAMOUS = ['AD', 'ES', 'PT', 'MX', 'US', 'GB', 'CA', 'DE', 'RU', 'AL', 'RS', 'HR', 'KE', 'ZA', 'BR', 'AR', 'EC', 'BO', 'PE', 'MD', 'ME', 'LI', 'MC', 'SM', 'VA', 'LK']
+  for (const code of FAMOUS) {
+    const e = ARMS_PARTS.find(x => x.code === code) ?? assert.fail(`${code}: not editable`)
+    assert.ok(e.parts.length >= 2, code)
+    for (const p of e.parts) assert.doesNotMatch(p.name, /^Part \d+$/, `${code}: "${p.name}" has no human name`)
+  }
+  const names = code => ARMS_PARTS.find(x => x.code === code).parts.map(p => p.name)
+  assert.ok(names('ES').includes('Pillars of Hercules') && names('ES').includes('Castle'))
+  assert.ok(names('MX').includes('Eagle') && names('MX').includes('Snake'))
+})
+
+test('editable arms: the test site rebases /arms-svg/ too', () => {
+  const ROOTS = read('scripts/test-site.mjs').match(/const ROOTS = '([^']+)'/)[1].split('|')
+  assert.ok(ROOTS.includes('arms-svg'))
+  // The data uses root paths, like /arms/.
+  assert.ok(ARMS_PARTS.every(e => e.svg.startsWith('/arms-svg/')))
+})
