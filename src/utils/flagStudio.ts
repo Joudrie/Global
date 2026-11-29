@@ -13,6 +13,11 @@ import { STUDIO_FLAGS } from "../data/studioFlags"
 import { SYMBOL_ART as ART, credit as ART_CREDIT } from "../data/studioSymbols"
 import type { CountryArms, ArmsCredit } from "../data/coatsOfArms"
 import type { Emblem } from "../data/emblems"
+import type { ArmsParts } from "../data/armsParts"
+import { applyPartEdits, armsColours, normalizeColour, partBox, partIds, partPreview } from "./armsParts"
+import type { ArmsEdits } from "./armsParts"
+
+export type { ArmsEdits }
 
 export type SymbolKind =
   | "star5" | "star6" | "star7" | "sun" | "disc" | "ring" | "crescent"
@@ -36,6 +41,11 @@ export interface Overlay {
   color: string // for an emblem or image, "" keeps its own colours
   hidden?: boolean // switched off in Layers: not drawn, not exported
   outline?: number // drawn as its outline, this thick (a percentage of its size); unset = filled
+  // A coat of arms' parts left out or recoloured (kind "arms"): part ids from
+  // src/data/armsParts.ts, colours "#rrggbb". recolor[partId] is that part's
+  // main colour; recolor["*"] maps colours across the whole coat of arms.
+  // Applied to the file's own text every time it's drawn. Unset = as drawn.
+  edits?: ArmsEdits
 }
 
 /** A part's fill / stroke override, and `h` when it's hidden in Layers. */
@@ -402,11 +412,12 @@ export function loadEmblem(code: string): Promise<string> {
 }
 
 /** Load every emblem and coat of arms a design uses, so it can be composed
- *  synchronously. One that fails to load is left out, never an error. */
-export const ensureEmblems = (d: Pick<Design, "overlays">) =>
+ *  synchronously. One that fails to load is left out, never an error.
+ *  `onPicture`: a slow coat of arms' stand-in picture arrived (see loadArmsArt). */
+export const ensureEmblems = (d: Pick<Design, "overlays">, onPicture?: () => void) =>
   Promise.all([
     ...d.overlays.filter(o => o.kind === "emblem" && o.emblem).map(o => loadEmblem(o.emblem!).catch(() => "")),
-    ...d.overlays.filter(o => o.kind === "arms" && o.arms).map(o => loadArms(o.arms!).catch(() => null)),
+    ...[...new Set(d.overlays.filter(o => o.kind === "arms" && o.arms).map(o => armsCode(o.arms!)))].map(c => loadArmsArt(c, onPicture).catch(() => null)),
   ])
 
 const emblemBox = (text: string) => {
@@ -458,8 +469,10 @@ const tinted = (o: Overlay, body: string, uid = o.id) => {
 export function overlaySize(o: Overlay): { w: number; h: number } {
   if (o.kind === "emblem") return emblemSize(o)
   if (o.kind === "image" || o.kind === "arms") {
-    // A coat of arms goes by its picture once loaded; until then, by the ratio it was added with.
-    const loaded = o.kind === "arms" && o.arms ? armsArt.get(armsCode(o.arms))?.ratio : undefined
+    // A coat of arms goes by its drawing once loaded (the SVG, else the
+    // picture); until then, by the ratio it was added with.
+    const c = o.kind === "arms" && o.arms ? armsCode(o.arms) : ""
+    const loaded = c ? armsSvg.get(c)?.ratio ?? armsArt.get(c)?.ratio : undefined
     const r = loaded ?? (o.ratio && o.ratio > 0 ? o.ratio : 1)
     return r >= 1 ? { w: o.size, h: o.size / r } : { w: o.size * r, h: o.size }
   }
@@ -517,15 +530,24 @@ export async function prepareUpload(file: File, max = 640): Promise<{ src: strin
 // Each country's current coat of arms, self-hosted from Wikimedia Commons
 // (src/data/coatsOfArms.ts holds the names and credits; it loads only when
 // the studio needs them). A design stores just the country code, so share
-// links stay short. The PNG is kept as a data URL once fetched: an exported
-// PNG, a My flags thumbnail and the nation card are SVGs drawn as images,
-// which can't fetch files of their own.
+// links stay short.
+//
+// It's drawn from its editable SVG (public/arms-svg/<code>.svg, split into
+// named parts by scripts/arms/parts.mjs), inline: crisp at any size, in the
+// editor, a 4K PNG and the nation card alike. The layer's edits (parts
+// hidden or recoloured) are applied to the file's own text every time it's
+// drawn, never to markup read back from the page. The PNG stands in while a
+// slow SVG loads, or when it fails; it's kept as a data URL, because an
+// exported PNG, a My flags thumbnail and the nation card are SVGs drawn as
+// images, which can't fetch files of their own.
 
 /** A country code as a design stores it: two lower-case letters ("fr"). */
 export const ARMS_CODE = /^[a-z]{2}$/
 export const armsCode = (code: string) => code.toLowerCase().replace(/[^a-z]/g, "").slice(0, 2)
 /** The PNG behind a coat of arms. A root path, so scripts/test-site.mjs rebases it under /Global/. */
 export const armsUrl = (code: string) => `/arms/${armsCode(code)}.png`
+/** The editable SVG behind a coat of arms (also rebased by scripts/test-site.mjs). */
+export const armsSvgUrl = (code: string) => `/arms-svg/${armsCode(code)}.svg`
 
 interface ArmsArt { uri: string; ratio: number }
 const armsCache = new Map<string, Promise<ArmsArt>>()
@@ -562,14 +584,324 @@ export function loadArms(code: string): Promise<ArmsArt> {
   return p
 }
 
-/** Whether a coat of arms' picture has loaded, so it can be drawn. */
-export const armsReady = (code: string) => armsArt.has(armsCode(code))
+// The editable SVG, once fetched: its text exactly as the file has it, its
+// viewBox, its part ids (paint order) and each part's main colour.
+interface ArmsSvg { text: string; vb: [number, number, number, number]; ratio: number; ids: string[]; known: Set<string>; main: Map<string, string> }
+const svgCache = new Map<string, Promise<string>>()
+const armsSvg = new Map<string, ArmsSvg>()
+const svgFailed = new Set<string>()
 
-/** The coat of arms, positioned around 0,0 (and tinted if the overlay has a colour), or "" until it loads. */
-export function armsInner(o: Overlay, uid = o.id): string {
-  const art = o.arms ? armsArt.get(armsCode(o.arms)) : undefined
-  return art ? picture(o, art.uri, uid) : ""
+/** Take an editable coat of arms' SVG text (fetched, or read from disk in
+ *  tests). False, and nothing kept, unless it's one of the parts files. */
+export function primeArmsSvg(code: string, text: string): boolean {
+  const c = armsCode(code)
+  if (!ARMS_CODE.test(c) || !text.startsWith("<svg") || !text.includes('\n<g data-part="')) return false
+  const vb = text.slice(0, text.indexOf(">")).match(/\sviewBox="([^"]+)"/)?.[1].trim().split(/[\s,]+/).map(Number)
+  if (!vb || vb.length !== 4 || !vb.every(Number.isFinite) || vb[2] <= 0 || vb[3] <= 0) return false
+  const ids = partIds(text)
+  const main = new Map([...text.matchAll(/\n<g data-part="([^"]+)" data-main="(#[0-9a-f]{6})"/g)].map(m => [m[1], m[2]] as [string, string]).reverse())
+  armsSvg.set(c, { text, vb: vb as ArmsSvg["vb"], ratio: vb[2] / vb[3], ids, known: new Set(ids), main })
+  svgFailed.delete(c)
+  return true
 }
+
+/** The editable SVG's text, fetched once per country. */
+export function loadArmsSvg(code: string): Promise<string> {
+  const c = armsCode(code)
+  const have = armsSvg.get(c)
+  if (have) return Promise.resolve(have.text)
+  let p = svgCache.get(c)
+  if (p) return p
+  svgFailed.delete(c)
+  p = (ARMS_CODE.test(c) ? fetch(armsSvgUrl(c)) : Promise.reject(new Error("code")))
+    .then(r => {
+      if (!r.ok) throw new Error(String(r.status))
+      return r.text()
+    })
+    // A missing file can come back as the app's own page: only a parts file will do.
+    .then(t => { if (!primeArmsSvg(c, t)) throw new Error("not an editable coat of arms"); return t })
+  p.catch(() => { svgCache.delete(c); svgFailed.add(c) })
+  svgCache.set(c, p)
+  return p
+}
+
+/** How long a coat of arms' SVG may take before its PNG is fetched to stand in. */
+const STAND_IN_AFTER = 400
+
+/** Load a coat of arms to draw: its SVG, and its PNG only when the SVG is
+ *  slow (a big file on a phone) or fails, so there's something to see
+ *  meanwhile. `onPicture` hears when that stand-in arrives before the SVG.
+ *  Resolves once the SVG, or failing that the PNG, has loaded. */
+export function loadArmsArt(code: string, onPicture?: () => void): Promise<void> {
+  const c = armsCode(code)
+  if (armsSvg.has(c)) return Promise.resolve()
+  const t = setTimeout(() => { loadArms(c).then(() => { if (!armsSvg.has(c)) onPicture?.() }, () => {}) }, STAND_IN_AFTER)
+  return loadArmsSvg(c).then(() => clearTimeout(t), () => { clearTimeout(t); return loadArms(c).then(() => {}) })
+}
+
+/** Whether a coat of arms can be drawn: its SVG, or the PNG standing in. */
+export const armsReady = (code: string) => armsSvg.has(armsCode(code)) || armsArt.has(armsCode(code))
+/** Where its editable SVG is at: drawn, still coming, or failed (the PNG stands in). */
+export const armsSvgState = (code: string): "ready" | "loading" | "failed" =>
+  armsSvg.has(armsCode(code)) ? "ready" : svgFailed.has(armsCode(code)) ? "failed" : "loading"
+
+/** A coat of arms is drawn this many flag units across its longer side and
+ *  scaled to the layer's size, so resizing it never rebuilds its markup. */
+export const ARMS_UNIT = 1000
+
+/** The coat of arms in its own frame at ARMS_UNIT across, with its edits,
+ *  colour and outline: the editor scales it (resizing a big one rebuilds
+ *  nothing). The PNG while the SVG is missing; "" until either loads. */
+export function armsUnitInner(o: Overlay, uid = o.id): string {
+  const c = o.arms ? armsCode(o.arms) : ""
+  const u = { ...o, size: ARMS_UNIT }
+  if (armsSvg.has(c)) return vectorArms(u, c, uid)
+  const art = armsArt.get(c)
+  return art ? picture(u, art.uri, uid) : ""
+}
+
+/** The coat of arms, positioned around 0,0 at the layer's size (and tinted or
+ *  outlined), or "" until it loads. */
+export function armsInner(o: Overlay, uid = o.id): string {
+  const inner = armsUnitInner(o, uid)
+  return inner ? `<g transform="scale(${+(o.size / ARMS_UNIT).toFixed(5)})">${inner}</g>` : ""
+}
+
+// The last few edited texts, so the editor, Layers and an export share the work.
+const edited = new Map<string, string>()
+const editsKey = (e: ArmsEdits | undefined) => (e ? JSON.stringify(e) : "")
+function editedArms(c: string, e: ArmsEdits | undefined): string {
+  const svg = armsSvg.get(c)
+  if (!svg) return ""
+  if (!e || (!e.hidden?.length && !e.recolor)) return svg.text
+  const key = `${c}|${editsKey(e)}`
+  let t = edited.get(key)
+  if (t === undefined) {
+    t = applyPartEdits(svg.text, e)
+    edited.set(key, t)
+    if (edited.size > 6) edited.delete(edited.keys().next().value!)
+  }
+  return t
+}
+
+/** The edited SVG as a nested <svg> filling the overlay's box. Its ids are
+ *  prefixed with `uid`, so two copies (a coat of arms twice, edited
+ *  differently) never point at each other's gradients. */
+function vectorArms(o: Overlay, c: string, uid: string): string {
+  const { w, h } = overlaySize(o)
+  const pre = `a${uid}-`
+  const body = editedArms(c, o.edits)
+    .replace(/^<svg([^>]*)>/, (_m, attrs: string) =>
+      `<svg${attrs.replace(/\s(width|height|x|y|preserveAspectRatio)="[^"]*"/g, "")} x="${n2(-w / 2)}" y="${n2(-h / 2)}" width="${n2(w)}" height="${n2(h)}">`)
+    .replace(/\sid="([^"]+)"/g, ` id="${pre}$1"`)
+    .replace(/url\(#([^)]+)\)/g, `url(#${pre}$1)`)
+    .replace(/\shref="#([^"]+)"/g, ` href="#${pre}$1"`)
+  return o.outline ? traced(o, uid, w, h, body) : tinted(o, body, uid)
+}
+
+// Small previews (Layers) show the edited SVG as one picture, not a second
+// copy of its every shape. Object URLs, the last few kept and the rest let go.
+const previewUrls = new Map<string, { url: string; bytes: number }>()
+let previewBytes = 0
+function previewUrl(key: string, make: () => string): string {
+  const hit = previewUrls.get(key)
+  if (hit) { previewUrls.delete(key); previewUrls.set(key, hit); return hit.url }
+  const text = make()
+  const url = URL.createObjectURL(new Blob([text], { type: "image/svg+xml" }))
+  previewUrls.set(key, { url, bytes: text.length })
+  previewBytes += text.length
+  while (previewUrls.size > 1 && (previewUrls.size > 120 || previewBytes > 24e6)) {
+    const [k, v] = previewUrls.entries().next().value!
+    previewUrls.delete(k)
+    previewBytes -= v.bytes
+    URL.revokeObjectURL(v.url)
+  }
+  return url
+}
+
+/** The coat of arms as a small preview's picture (the edited SVG as an image,
+ *  tinted or outlined like the layer), at the layer's size. */
+export function armsPreviewInner(o: Overlay, uid: string): string {
+  const c = o.arms ? armsCode(o.arms) : ""
+  if (!armsSvg.has(c)) return armsInner(o, uid)
+  return picture(o, previewUrl(`${c}|${editsKey(o.edits)}`, () => editedArms(c, o.edits)), uid)
+}
+
+/** One part on its own, cropped, in its colours now (hidden or not), as an image URL. */
+export function armsPartPreviewUrl(o: Overlay, partId: string): string | null {
+  const c = o.arms ? armsCode(o.arms) : ""
+  if (!armsSvg.get(c)?.known.has(partId)) return null
+  const recolor = o.edits?.recolor
+  return previewUrl(`${c}|${partId}|${recolor ? JSON.stringify(recolor) : ""}`,
+    () => partPreview(editedArms(c, recolor ? { recolor } : undefined), partId) ?? "")
+}
+
+/** A coat of arms' part ids, top first (Layers lists it that way), once its SVG has loaded. */
+export const armsPartIds = (code: string): string[] | null => {
+  const svg = armsSvg.get(armsCode(code))
+  return svg ? [...svg.ids].reverse() : null
+}
+
+/** Where a part sits in the layer's own frame (centred on 0,0, before its
+ *  move and turn), from its box in the file: for the dashed box on the flag. */
+export function armsPartRect(o: Overlay, partId: string): { x: number; y: number; w: number; h: number } | null {
+  const svg = o.arms ? armsSvg.get(armsCode(o.arms)) : undefined
+  const b = svg ? partBox(svg.text, partId) : null
+  if (!svg || !b) return null
+  const { w, h } = overlaySize(o)
+  const [vx, vy, vw, vh] = svg.vb
+  // As the nested <svg> fits its viewBox (xMidYMid meet).
+  const s = Math.min(w / vw, h / vh), ox = -w / 2 + (w - vw * s) / 2, oy = -h / 2 + (h - vh * s) / 2
+  return { x: ox + (b[0] - vx) * s, y: oy + (b[1] - vy) * s, w: b[2] * s, h: b[3] * s }
+}
+
+// ── Editing a coat of arms' parts ──
+
+/** Part ids look like "cows", "top-left-quarter" or "part-3". */
+const PART_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+/** The parts a country's coat of arms has, from its SVG or the parts data,
+ *  whichever has loaded; undefined while neither has. */
+function knownParts(code: string): Set<string> | undefined {
+  const c = armsCode(code)
+  const svg = armsSvg.get(c)
+  if (svg) return svg.known
+  const data = partsData?.get(c)
+  return data ? new Set(data.parts.map(p => p.id)) : undefined
+}
+
+/** Edits as a design may keep them: part ids that look like ids (and are the
+ *  country's, once its parts are known), colours as "#rrggbb", no-op colour
+ *  changes and anything else dropped. Undefined when nothing is left. */
+export function cleanArmsEdits(raw: unknown, code: string): ArmsEdits | undefined {
+  if (!raw || typeof raw !== "object") return undefined
+  const r = raw as { hidden?: unknown; recolor?: unknown }
+  const known = knownParts(code)
+  const okId = (id: unknown): id is string => typeof id === "string" && id.length <= 48 && PART_ID.test(id) && (!known || known.has(id))
+  const hidden = Array.isArray(r.hidden) ? [...new Set(r.hidden.filter(okId))].slice(0, 40) : []
+  const recolor: Record<string, string | Record<string, string>> = {}
+  if (r.recolor && typeof r.recolor === "object" && !Array.isArray(r.recolor)) {
+    for (const [k, v] of Object.entries(r.recolor).slice(0, 80)) {
+      if (k === "*" && v && typeof v === "object" && !Array.isArray(v)) {
+        const all: Record<string, string> = {}
+        for (const [f, t] of Object.entries(v).slice(0, 200)) {
+          const from = normalizeColour(f), to = typeof t === "string" ? normalizeColour(t) : null
+          if (from && to && from !== to) all[from] = to
+        }
+        if (Object.keys(all).length) recolor["*"] = all
+      } else if (okId(k) && typeof v === "string") {
+        const to = normalizeColour(v)
+        if (to) recolor[k] = to
+      }
+    }
+  }
+  const out: ArmsEdits = {}
+  if (hidden.length) out.hidden = hidden
+  if (Object.keys(recolor).length) out.recolor = recolor
+  return out.hidden || out.recolor ? out : undefined
+}
+
+/** The overlay with these edits (cleaned), or without any. */
+export function withArmsEdits(o: Overlay, edits: ArmsEdits | undefined): Overlay {
+  const e = cleanArmsEdits(edits, o.arms ?? "")
+  if (e) return { ...o, edits: e }
+  const { edits: _gone, ...rest } = o
+  return rest
+}
+
+/** Every coat of arms in a design with only the parts its country has: a
+ *  shared link is checked again once the parts are known. Same object when
+ *  nothing changes. */
+export function pruneArmsEdits<D extends Pick<Design, "overlays">>(d: D): D {
+  let changed = false
+  const overlays = d.overlays.map(o => {
+    if (o.kind !== "arms" || !o.edits) return o
+    const next = withArmsEdits(o, o.edits)
+    if (editsKey(next.edits) === editsKey(o.edits)) return o
+    changed = true
+    return next
+  })
+  return changed ? { ...d, overlays } : d
+}
+
+const allMap = (o: Overlay): Record<string, string> => {
+  const a = o.edits?.recolor?.["*"]
+  return a && typeof a === "object" ? a : {}
+}
+
+/** Hide (or show again) one part. */
+export function armsHidePart(o: Overlay, partId: string, hide: boolean): Overlay {
+  const hidden = (o.edits?.hidden ?? []).filter(id => id !== partId)
+  return withArmsEdits(o, { ...o.edits, hidden: hide ? [...hidden, partId] : hidden })
+}
+
+/** A part's main colour now: its own colour, or the file's as recoloured everywhere. */
+export function armsPartColour(o: Overlay, partId: string): string | null {
+  const svg = o.arms ? armsSvg.get(armsCode(o.arms)) : undefined
+  const main = svg?.main.get(partId)
+  if (!main) return null
+  const own = o.edits?.recolor?.[partId]
+  return typeof own === "string" ? own : allMap(o)[main] ?? main
+}
+
+/** Set a part's main colour, or (null) give it back its own. */
+export function armsSetPartColour(o: Overlay, partId: string, hex: string | null): Overlay {
+  const { [partId]: _old, ...recolor } = o.edits?.recolor ?? {}
+  const to = hex ? normalizeColour(hex) : null
+  return withArmsEdits(o, { ...o.edits, recolor: to ? { ...recolor, [partId]: to } : recolor })
+}
+
+/** A colour a coat of arms shows now, and what makes it: the file's own
+ *  colours recoloured to it everywhere (`from`), and parts whose main colour
+ *  was set to it (`own`). Changing it changes all of them. */
+export interface ArmsColour { hex: string; from: string[]; own: string[] }
+
+/** The colours a coat of arms shows now (edits applied, hidden parts left
+ *  out), most used first. Null until its SVG loads. */
+export function armsColourList(o: Overlay): ArmsColour[] | null {
+  const c = o.arms ? armsCode(o.arms) : ""
+  if (!armsSvg.has(c)) return null
+  const all = allMap(o), recolor = o.edits?.recolor ?? {}
+  // The file's own colours in the parts that show.
+  const base = armsColours(editedArms(c, o.edits?.hidden?.length ? { hidden: o.edits.hidden } : undefined))
+  return armsColours(editedArms(c, o.edits)).map(hex => ({
+    hex,
+    from: base.filter(x => (all[x] ?? x) === hex),
+    own: Object.keys(recolor).filter(k => k !== "*" && recolor[k] === hex),
+  }))
+}
+
+/** Change one colour everywhere in the coat of arms ("all red to blue"). */
+export function armsRecolourAll(o: Overlay, colour: Pick<ArmsColour, "from" | "own">, hex: string): Overlay {
+  const to = normalizeColour(hex)
+  if (!to) return o
+  const all = { ...allMap(o) }
+  for (const c of colour.from) { if (c === to) delete all[c]; else all[c] = to }
+  const recolor: Record<string, string | Record<string, string>> = { ...o.edits?.recolor, "*": all }
+  for (const p of colour.own) recolor[p] = to
+  return withArmsEdits(o, { ...o.edits, recolor })
+}
+
+/** Back to the coat of arms' own colours; hidden parts stay hidden. */
+export const armsResetColours = (o: Overlay): Overlay => withArmsEdits(o, { hidden: o.edits?.hidden })
+
+// The parts' names (src/data/armsParts.ts, 240 KB) load only when Layers
+// lists a coat of arms' parts.
+let partsData: Map<string, ArmsParts> | null = null
+let partsLoading: Promise<Map<string, ArmsParts>> | null = null
+export function loadArmsParts(): Promise<Map<string, ArmsParts>> {
+  if (!partsLoading) {
+    partsLoading = import("../data/armsParts").then(m => (partsData = new Map(m.ARMS_PARTS.map(e => [armsCode(e.code), e]))))
+    partsLoading.catch(() => { partsLoading = null }) // try again next time
+  }
+  return partsLoading
+}
+/** A part's name ("Cows"), once the names have loaded; else one made from its id. */
+export function armsPartName(code: string, partId: string): string {
+  const n = partsData?.get(armsCode(code))?.parts.find(p => p.id === partId)?.name
+  return n ?? (partId.charAt(0).toUpperCase() + partId.slice(1).replace(/-/g, " "))
+}
+export const armsPartsLoaded = () => !!partsData
 
 /** One coat of arms in Flag Studio's library. */
 export interface ArmsEntry extends ArmsCredit {
@@ -876,6 +1208,30 @@ export function drawnSvg(d: Design): string {
 const SYMBOL_KINDS = new Set(SYMBOLS.map(s => s.kind))
 const HEX = /^#[0-9a-f]{6}$/i
 
+/** "#0055ff" → "05f", "#d52b1e" → "d52b1e": a colour as a link writes it. */
+const linkColour = (c: string) => (/^#(.)\1(.)\2(.)\3$/.test(c) ? c[1] + c[3] + c[5] : c.slice(1))
+
+/** A coat of arms' edits in a link: x, the parts hidden; c, each part's own
+ *  colour; a, colours changed across the whole coat of arms. */
+function linkEdits(e: ArmsEdits | undefined) {
+  if (!e) return {}
+  const own = Object.entries(e.recolor ?? {}).filter((kv): kv is [string, string] => kv[0] !== "*" && typeof kv[1] === "string")
+  const all = Object.entries(e.recolor?.["*"] ?? {})
+  return {
+    ...(e.hidden?.length ? { x: e.hidden } : {}),
+    ...(own.length ? { c: Object.fromEntries(own.map(([k, v]) => [k, linkColour(v)])) } : {}),
+    ...(all.length ? { a: Object.fromEntries(all.map(([k, v]) => [linkColour(k), linkColour(v)])) } : {}),
+  }
+}
+
+const isPlain = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v)
+/** Edits read back from a link, checked against the country's parts when they're known. */
+function readLinkEdits(opt: { x?: unknown; c?: unknown; a?: unknown } | undefined, code: string): ArmsEdits | undefined {
+  if (!opt || (opt.x === undefined && opt.c === undefined && opt.a === undefined)) return undefined
+  const own = isPlain(opt.c) ? Object.fromEntries(Object.entries(opt.c).filter(([k]) => k !== "*")) : {}
+  return cleanArmsEdits({ hidden: opt.x, recolor: { ...own, ...(isPlain(opt.a) ? { "*": opt.a } : {}) } }, code)
+}
+
 export function encodeDesign(d: Design): string {
   const payload = {
     n: d.name.slice(0, 60),
@@ -883,10 +1239,11 @@ export function encodeDesign(d: Design): string {
     p: migrateParts(d.base, d.parts),
     // [kind, x, y, size, rot, colour] plus the emblem's code, or the country
     // whose coat of arms it is: ["arms", 500, 333, 400, 0, "", "fr"]. Last, and
-    // only when needed, its options: {h: 1} hidden, {l: 6} outline thickness.
-    // Overlays stay in their layer order, bottom first.
+    // only when needed, its options: {h: 1} hidden, {l: 6} outline thickness,
+    // and a coat of arms' edits, {x: ["cows"], c: {cows: "05f"}, a: {d52b1e: "0a0"}}
+    // (see linkEdits). Overlays stay in their layer order, bottom first.
     o: d.overlays.filter(o => o.kind !== "image").map(o => {
-      const opt = { ...(o.hidden ? { h: 1 } : {}), ...(o.outline ? { l: +o.outline.toFixed(1) } : {}) }
+      const opt = { ...(o.hidden ? { h: 1 } : {}), ...(o.outline ? { l: +o.outline.toFixed(1) } : {}), ...(o.kind === "arms" ? linkEdits(o.edits) : {}) }
       return [o.kind, Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot), o.color,
         ...(o.kind === "arms" ? [armsCode(o.arms ?? "")] : o.emblem ? [o.emblem] : []),
         ...(Object.keys(opt).length ? [opt] : [])]
@@ -928,11 +1285,12 @@ export function decodeDesign(s: string): Design | null {
       if (isEmblem && !(typeof ref === "string" && /^[a-z-]{2,10}$/.test(ref))) return []
       if (isArms && !(typeof ref === "string" && ARMS_CODE.test(ref))) return []
       // Options ride last, after the code if there is one. Older links have none.
-      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; l?: unknown } | undefined
+      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; l?: unknown; x?: unknown; c?: unknown; a?: unknown } | undefined
       const outline = typeof opt?.l === "number" && isFinite(opt.l) && opt.l > 0 ? Math.max(OUTLINE_MIN, Math.min(OUTLINE_MAX, opt.l)) : undefined
+      const edits = isArms ? readLinkEdits(opt, ref as string) : undefined
       return [{ id: newId(), kind, x, y, size: Math.max(4, Math.min(3000, size)), rot: ((rot % 360) + 360) % 360, color,
         ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : {}),
-        ...(opt?.h === 1 ? { hidden: true } : {}), ...(outline ? { outline } : {}) }]
+        ...(opt?.h === 1 ? { hidden: true } : {}), ...(outline ? { outline } : {}), ...(edits ? { edits } : {}) }]
     }) : []
     const name = typeof json.n === "string" && json.n.trim() ? json.n.slice(0, 60) : "Shared flag"
     const ratio = typeof json.r === "number" && json.r >= 0.5 && json.r <= 3 ? json.r : undefined
@@ -954,7 +1312,10 @@ interface Store { current: Design | null; saved: Design[] }
 export function loadStore(): Store {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null")
-    const fix = (d: Design) => (d && typeof d.base === "string" && d.parts ? migrated(d) : d)
+    // A coat of arms' edits are checked like a link's.
+    const fixArms = (d: Design) => (Array.isArray(d.overlays) && d.overlays.some(o => o?.kind === "arms" && o.edits)
+      ? { ...d, overlays: d.overlays.map(o => (o?.kind === "arms" && o.edits ? withArmsEdits(o, o.edits) : o)) } : d)
+    const fix = (d: Design) => (d && typeof d.base === "string" && d.parts ? fixArms(migrated(d)) : d)
     if (s && Array.isArray(s.saved)) return { current: s.current ? fix(s.current) : null, saved: s.saved.map(fix) }
   } catch { /* ignore */ }
   return { current: null, saved: [] }
