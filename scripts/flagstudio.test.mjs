@@ -144,3 +144,216 @@ test('a coat of arms has its shape before its picture loads, and Node-drawn flag
   const d = { ...S.newDesign('layout:plain', 'X'), overlays: [o] }
   assert.doesNotMatch(S.drawnSvg(d), /<image|<path/, 'no picture, and not a stand-in star')
 })
+
+// ── Layers and outlines in share links ─────────────────────────────────────
+
+test('share links keep hidden layers, layer order and outlines', () => {
+  const d = { ...S.newDesign('layout:tricolour-v', 'Layered'), parts: { 0: { f: '#007a3d' }, 1: { h: 1 }, 2: { f: '#000000', h: 1 } }, overlays: [
+    { id: 'a', kind: 'square', x: 300, y: 300, size: 200, rot: 0, color: '#ffffff', outline: 8 },
+    { id: 'b', kind: 'star5', x: 500, y: 333, size: 150, rot: 15, color: '#fcd116', hidden: true },
+    { id: 'c', kind: 'emblem', emblem: 'al', x: 700, y: 333, size: 300, rot: 0, color: '', outline: 2, hidden: true },
+    { id: 'd', kind: 'arms', arms: 'ad', x: 200, y: 200, size: 250, rot: 0, color: '#ffffff', outline: 3.5 },
+    { id: 'e', kind: 'laurel', x: 500, y: 333, size: 400, rot: 0, color: '#ffffff' },
+  ] }
+  const back = S.decodeDesign(S.encodeDesign(d))
+  // Bottom first, as drawn.
+  assert.deepEqual(back.overlays.map(o => [o.kind, o.hidden ?? false, o.outline, o.emblem ?? o.arms]), [
+    ['square', false, 8, undefined], ['star5', true, undefined, undefined], ['emblem', true, 2, 'al'],
+    ['arms', false, 3.5, 'ad'], ['laurel', false, undefined, undefined],
+  ])
+  assert.deepEqual(back.parts, { 0: { f: '#007a3d' }, 1: { h: 1 }, 2: { f: '#000000', h: 1 } })
+  // Nothing extra rides along when no layer uses it: an old-style row.
+  const plain = JSON.parse(Buffer.from(S.encodeDesign({ ...d, overlays: [d.overlays[4]] }), 'base64url').toString())
+  assert.deepEqual(plain.o, [['laurel', 500, 333, 400, 0, '#ffffff']])
+})
+
+test('options in a link are checked: bad ones are dropped, the layer kept', () => {
+  const back = S.decodeDesign(link({ n: 'Odd', b: 'layout:plain', p: { 0: { h: 2 }, 1: { h: 1, f: 'red' } }, o: [
+    ['square', 500, 333, 200, 0, '#ffffff', { l: 'thick', h: true }],
+    ['square', 500, 333, 200, 0, '#ffffff', { l: 900 }],
+    ['emblem', 500, 333, 200, 0, '', 'al', { l: -3, h: 1 }],
+    ['star5', 500, 333, 200, 0, '#ffffff', 'stray', { l: 4 }],
+  ] }))
+  assert.deepEqual(back.overlays.map(o => [o.kind, o.hidden, o.outline]), [
+    ['square', undefined, undefined], ['square', undefined, S.OUTLINE_MAX], ['emblem', true, undefined], ['star5', undefined, 4],
+  ])
+  assert.deepEqual(back.parts, { 1: { h: 1 } })
+})
+
+// Made by the encoder before Layers and outlines: a Nordic cross coloured on
+// its upright and its bar (parts 1 and 2), a symbol, an emblem and arms.
+const PRE_LAYERS = link({ n: 'Fjord', b: 'layout:nordic', p: { 0: { f: '#1d4e89' }, 2: { f: '#f2c14e' } }, o: [
+  ['star5', 250, 160, 120, 15, '#fcd116'], ['emblem', 500, 333, 400, 0, '', 'es'], ['arms', 700, 333, 300, 0, '#ffffff', 'fr'],
+] })
+
+test('links from before Layers and outlines still open, the cross keeping its colour', () => {
+  const d = S.decodeDesign(PRE_LAYERS)
+  assert.equal(d.name, 'Fjord')
+  assert.deepEqual(d.overlays.map(o => [o.kind, o.hidden, o.outline, o.emblem ?? o.arms ?? null]), [
+    ['star5', undefined, undefined, null], ['emblem', undefined, undefined, 'es'], ['arms', undefined, undefined, 'fr'],
+  ])
+  // The cross is one shape now (part 1): it takes the colour the bar had.
+  assert.equal(d.parts[1].f, '#f2c14e')
+  assert.deepEqual(S.drawnFills(d), ['#1d4e89', '#f2c14e'])
+  // The demo profile's Fjordland (both bars set) reads back exactly as it was written.
+  const both = link({ n: '', b: 'layout:nordic', p: { 0: { f: '#1d4e89' }, 1: { f: '#f2c14e' }, 2: { f: '#f2c14e' } }, o: [] })
+  assert.equal(S.encodeDesign({ ...S.decodeDesign(both), name: '' }), both)
+})
+
+test('hidden layers and parts are left out of the finished flag', () => {
+  const d = { ...S.newDesign('layout:tricolour-h', 'H'), parts: { 1: { h: 1 } }, overlays: [
+    { id: 'a', kind: 'star5', x: 500, y: 333, size: 150, rot: 0, color: '#ffffff', hidden: true },
+    { id: 'b', kind: 'disc', x: 200, y: 200, size: 100, rot: 0, color: '#000000' },
+  ] }
+  const svg = S.drawnSvg(d)
+  assert.equal((svg.match(/visibility="hidden"/g) ?? []).length, 1, 'the middle band')
+  assert.equal(S.overlayMarkup(d.overlays[0]), '')
+  assert.ok(svg.includes(S.overlayMarkup(d.overlays[1])))
+  assert.doesNotMatch(svg, new RegExp(S.SYMBOLS.find(s => s.kind === 'star5').d.slice(0, 20).replace(/[.]/g, '\\.')))
+})
+
+test('an outline is drawn inside the shape: a clipped stroke, or traced for artwork', () => {
+  const sq = { id: 'q', kind: 'square', x: 500, y: 333, size: 200, rot: 0, color: '#ffffff', outline: 10 }
+  const m = S.overlayMarkup(sq)
+  assert.match(m, /<clipPath id="olc-q"><path d="M-1 -1H1V1H-1Z"\/><\/clipPath>/)
+  // 10% of its size each side: in the unit square's own units the stroke is 0.4 (twice 0.2, half of it clipped away).
+  assert.match(m, /fill="none" stroke="#ffffff" stroke-width="0.4"[^>]*clip-path="url\(#olc-q\)" transform="scale\(100\.00\)"/)
+  // The same thickness at any size: the stroke is in the symbol's own units.
+  assert.match(S.overlayMarkup({ ...sq, size: 900 }), /stroke-width="0.4"[^>]*transform="scale\(450\.00\)"/)
+  // A ring keeps its hole: the clip uses the even-odd rule.
+  assert.match(S.overlayMarkup({ ...sq, kind: 'ring' }), /clip-rule="evenodd"/)
+  // Several overlapping pieces (the laurel) are traced from their silhouette, so no inner lines show.
+  const laurel = S.overlayMarkup({ ...sq, id: 'l', kind: 'laurel' })
+  assert.match(laurel, /<filter id="ol-l"[^>]*>.*feGaussianBlur.*feComponentTransfer.*<\/filter><g filter="url\(#ol-l\)">/)
+  assert.doesNotMatch(laurel, /clipPath/)
+  // A uid keeps a second copy (a Layers preview) from clashing with the first.
+  assert.match(S.overlayBody(sq, 'lp-q'), /id="olc-lp-q"/)
+  // Filled is the default, as before.
+  assert.doesNotMatch(S.overlayMarkup({ ...sq, outline: undefined }), /clip|filter|stroke/)
+})
+
+// ── Seams ──────────────────────────────────────────────────────────────────
+// A browser anti-aliases each shape on its own. Where a shape's edge falls
+// inside the flag, whatever is under it shows through that edge unless an
+// earlier shape covers the spot outright. So: every point on an inner edge of
+// a shape must lie strictly inside a shape drawn before it.
+
+function shapesIn(body) {
+  return [...body.matchAll(/<(rect|polygon|path|circle) ([^>]*?)\/>/g)].map(([, tag, attrs]) => {
+    const a = Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(x => [x[1], x[2]]))
+    if (tag === 'circle') return { tag, c: [+a.cx, +a.cy], r: +a.r }
+    if (tag === 'rect') { const [x, y, w, h] = [a.x, a.y, a.width, a.height].map(Number); return { tag, rings: [[[x, y], [x + w, y], [x + w, y + h], [x, y + h]]] } }
+    if (tag === 'polygon') return { tag, rings: [a.points.trim().split(/\s+/).map(p => p.split(',').map(Number))] }
+    return { tag, d: a.d, rings: ringsOf(a.d) }
+  })
+}
+/** Straight-edged subpaths (M, L, H, V, Z) as point lists. */
+function ringsOf(d) {
+  const toks = d.match(/[MLHVZmlhvz]|-?\d*\.?\d+(?:e-?\d+)?/g)
+  const rings = []
+  let cur = null, x = 0, y = 0, cmd = '', i = 0
+  const n = () => Number(toks[i++])
+  while (i < toks.length) {
+    if (/[A-Za-z]/.test(toks[i])) cmd = toks[i++]
+    if (cmd === 'M') { x = n(); y = n(); cur = [[x, y]]; rings.push(cur); cmd = 'L' }
+    else if (cmd === 'L') { x = n(); y = n(); cur.push([x, y]) }
+    else if (cmd === 'H') { x = n(); cur.push([x, y]) }
+    else if (cmd === 'V') { y = n(); cur.push([x, y]) }
+    else if (cmd === 'Z') cmd = ''
+    else throw new Error(`unexpected ${cmd} in ${d}`)
+  }
+  return rings
+}
+/** Nonzero winding number of a point in some rings. */
+function winding([px, py], rings) {
+  let w = 0
+  for (const r of rings) for (let k = 0; k < r.length; k++) {
+    const [x1, y1] = r[k], [x2, y2] = r[(k + 1) % r.length]
+    const cross = (x2 - x1) * (py - y1) - (px - x1) * (y2 - y1)
+    if (y1 <= py && y2 > py && cross > 0) w++
+    else if (y1 > py && y2 <= py && cross < 0) w--
+  }
+  return w
+}
+const distToSeg = ([px, py], [x1, y1], [x2, y2]) => {
+  const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy || 1)))
+  return Math.hypot(px - x1 - t * dx, py - y1 - t * dy)
+}
+function strictlyInside(p, s) {
+  if (s.tag === 'circle') return Math.hypot(p[0] - s.c[0], p[1] - s.c[1]) < s.r - 1e-6
+  const near = s.rings.some(r => r.some((q, k) => distToSeg(p, q, r[(k + 1) % r.length]) < 1e-6))
+  return !near && winding(p, s.rings) !== 0
+}
+/** Sample points along every edge of a shape that lies inside a w × h flag. */
+function innerEdgePoints(s, w, h) {
+  const pts = []
+  const inside = ([x, y]) => x > 1e-6 && y > 1e-6 && x < w - 1e-6 && y < h - 1e-6
+  if (s.tag === 'circle') for (let k = 0; k < 24; k++) pts.push([s.c[0] + s.r * Math.cos(k * Math.PI / 12), s.c[1] + s.r * Math.sin(k * Math.PI / 12)])
+  else for (const r of s.rings) for (let k = 0; k < r.length; k++) {
+    const a = r[k], b = r[(k + 1) % r.length]
+    for (const t of [0.13, 0.31, 0.5, 0.69, 0.87]) pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])
+  }
+  return pts.filter(inside)
+}
+function seams(svg) {
+  const [, w, h] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number)
+  const shapes = shapesIn(svg)
+  const out = []
+  shapes.forEach((s, j) => {
+    for (const p of innerEdgePoints(s, w, h)) if (!shapes.slice(0, j).some(t => strictlyInside(p, t))) out.push(`shape ${j} at ${p.map(v => v.toFixed(1))}`)
+  })
+  return out
+}
+
+test('no layout leaves a seam: every inner edge is drawn over a colour', () => {
+  for (const ratio of [1.5, 1, 5 / 3, 2]) for (const l of S.LAYOUTS) {
+    assert.deepEqual(seams(S.layoutSvg(l.body, ratio)), [], `${l.id} at ${ratio}`)
+  }
+  for (const w of [[1, 1], [1, 2, 1], [3, 1, 1, 2, 5]]) for (const dir of ['h', 'v']) {
+    assert.deepEqual(seams(S.stripesSvg({ dir, w })), [], `stripes ${dir} ${w}`)
+  }
+  // The check does catch the old edge-to-edge tricolour.
+  assert.ok(seams('<svg viewBox="0 0 900 600"><rect x="0" y="0" width="900" height="200" fill="#c8102e"/><rect x="0" y="200" width="900" height="200" fill="#fff"/><rect x="0" y="400" width="900" height="200" fill="#007a3d"/></svg>').length > 0)
+})
+
+test('the crosses and the saltire are each one outline, with nothing inside to show a line', () => {
+  for (const [id, corners] of [['nordic', 12], ['cross', 12], ['saltire', 16]]) {
+    for (const ratio of [1.5, 2]) {
+      const shapes = shapesIn(S.layoutSvg(S.LAYOUTS.find(l => l.id === id).body, ratio))
+      assert.equal(shapes.length, 2, `${id}: a field and one cross`)
+      assert.equal(shapes[1].tag, 'path')
+      assert.equal(shapes[1].rings.length, 1, `${id}: one outline`)
+      assert.equal(shapes[1].rings[0].length, corners, `${id}: ${corners} corners`)
+    }
+  }
+  // Each part has a name in Layers, one per shape.
+  for (const l of S.LAYOUTS) assert.equal(l.parts.length, shapesIn(S.layoutSvg(l.body)).length, l.id)
+  // A selection box and the colour strip go by the part you see, not the part drawn on underneath.
+  const tri = shapesIn(S.layoutSvg(S.LAYOUTS.find(l => l.id === 'tricolour-h').body))
+  assert.match(S.layoutSvg(S.LAYOUTS.find(l => l.id === 'tricolour-h').body), /data-box="0 0 900 200"/)
+  assert.equal(tri.length, 3)
+})
+
+test('the saltire symbol is solid where its bands cross', () => {
+  const s = S.SYMBOLS.find(x => x.kind === 'saltire')
+  const rings = ringsOf(s.d)
+  assert.equal(rings.length, 1)
+  for (const p of [[0, 0], [0.05, 0.03], [-0.06, 0.04], [0, 0.08], [0.12, 0], [0.5, 0.33], [-0.9, -0.6]]) assert.notEqual(winding(p, rings), 0, `filled at ${p}`)
+  for (const p of [[0, 0.5], [0.5, 0], [0, -0.3]]) assert.equal(winding(p, rings), 0, `open at ${p}`)
+  // Two bands wound opposite ways, as before, cancelled out in the middle.
+  const old = ringsOf('M-1 -.6667L-.86 -.6667L1 .5733L1 .6667L.86 .6667L-1 -.5733Z' + 'M1 -.6667L.86 -.6667L-1 .5733L-1 .6667L-.86 .6667L1 -.5733Z')
+  assert.equal(winding([0, 0], old), 0)
+})
+
+test('symbol artwork from Commons is credited, each file once, hidden ones left out', () => {
+  const ov = (kind, extra = {}) => ({ id: kind, kind, x: 0, y: 0, size: 100, rot: 0, color: '#ffffff', ...extra })
+  assert.equal(S.symbolCredit('star5'), null, 'drawn here')
+  const tower = S.symbolCredit('tower')
+  assert.match(tower.commons, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/)
+  assert.ok(tower.author && tower.licence && tower.name)
+  const list = S.symbolCredits([ov('shield'), ov('cartouche'), ov('tower'), ov('anchor', { hidden: true }), ov('star5')])
+  // Top layer first; the shield and the oval share one file.
+  assert.deepEqual(list.map(c => c.name), [tower.name, S.symbolCredit('cartouche').name])
+  assert.ok(S.needsCredit('CC BY-SA 4.0') && S.needsCredit('CC BY 1.0'))
+  assert.ok(!S.needsCredit('CC0') && !S.needsCredit('Public domain'))
+})
