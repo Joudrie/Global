@@ -705,7 +705,7 @@ function flagMakerPage() {
   <div><b>No lettering or seals</b><span>Both blur on a flag in the wind.</span></div>
   <div><b>Be distinctive</b><span>Chad and Romania show how easily flags clash.</span></div>
 </div>
-<p class="small muted">Flag Studio's design check scores your flag against these. See how real countries did it on the <a href="/flags/">country flag pages</a>.</p>
+<p class="small muted">Flag Studio's design check tests your flag against these and finds the real flag it looks most like. See how real countries did it on the <a href="/flags/">country flag pages</a>.</p>
 
 <h2>Ideas</h2>
 <p class="chips"><span>A fantasy kingdom</span><span>Your state or city, redesigned</span><span>A sports team or club</span><span>A school project</span><span>Your family</span><span>A tabletop campaign</span></p>
