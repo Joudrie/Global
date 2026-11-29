@@ -41,6 +41,8 @@ export interface Overlay {
   color: string // for an emblem or image, "" keeps its own colours
   hidden?: boolean // switched off in Layers: not drawn, not exported
   outline?: number // drawn as its outline, this thick (a percentage of its size); unset = filled
+  fx?: boolean // flipped left to right, in its own frame (before its turn); unset = as drawn
+  fy?: boolean // flipped upside down, the same way
   // A coat of arms' parts left out or recoloured (kind "arms"): part ids from
   // src/data/armsParts.ts, colours "#rrggbb". recolor[partId] is that part's
   // main colour; recolor["*"] maps colours across the whole coat of arms.
@@ -204,10 +206,21 @@ export const layoutSvg = (body: (h: number) => string, ratio = 1.5) => {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LW} ${h}">${body(h)}</svg>`
 }
 
-export const RATIOS: { label: string; value?: number }[] = [
-  { label: "Original" }, { label: "1:1", value: 1 }, { label: "2:3", value: 1.5 },
-  { label: "3:5", value: 5 / 3 }, { label: "1:2", value: 2 },
+/** Flag shapes, height:width, squarest first, each with a flag that uses it. */
+export const RATIOS: { label: string; value?: number; example?: string }[] = [
+  { label: "Original", example: "As drawn" },
+  { label: "1:1", value: 1, example: "Switzerland" },
+  { label: "7:10", value: 10 / 7, example: "Brazil" },
+  { label: "2:3", value: 1.5, example: "France" },
+  { label: "5:8", value: 1.6, example: "Sweden" },
+  { label: "3:5", value: 5 / 3, example: "Germany" },
+  { label: "4:7", value: 1.75, example: "Mexico" },
+  { label: "10:19", value: 1.9, example: "USA" },
+  { label: "1:2", value: 2, example: "UK" },
 ]
+/** Whether a design's ratio is this one (a link keeps four decimals: 3:5 comes back as 1.6667). */
+export const sameRatio = (a: number | undefined, b: number | undefined) =>
+  a === undefined || b === undefined ? a === b : Math.abs(a - b) < 0.002
 
 // ── Symbols ────────────────────────────────────────────────────────────────
 // Unit shapes centred on 0,0 with radius 1, placed with translate/rotate/scale.
@@ -325,8 +338,25 @@ export function refitOverlays(overlays: Overlay[], h0: number, h1: number): Over
     : { ...o, x: FLAG_W / 2 + (o.x - FLAG_W / 2) * u, y: h1 / 2 + (o.y - h0 / 2) * u, size: Math.max(4, Math.round(o.size * u)) }))
 }
 
+/** A flipped overlay's mirror, after its turn: " scale(-1 1)", or "" as drawn. */
+export const overlayFlip = (o: Pick<Overlay, "fx" | "fy">) => (o.fx || o.fy ? ` scale(${o.fx ? -1 : 1} ${o.fy ? -1 : 1})` : "")
+
 export const overlayTransform = (o: Overlay, scaled = true) =>
-  `translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.rot})${scaled ? ` scale(${(o.size / 2).toFixed(2)})` : ""}`
+  `translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.rot})${overlayFlip(o)}${scaled ? ` scale(${(o.size / 2).toFixed(2)})` : ""}`
+
+/** The overlay flipped left to right ("x") or upside down ("y"), or back. */
+export function flipOverlay(o: Overlay, axis: "x" | "y"): Overlay {
+  const { fx, fy, ...rest } = o
+  const nx = axis === "x" ? !fx : !!fx, ny = axis === "y" ? !fy : !!fy
+  return { ...rest, ...(nx ? { fx: true } : {}), ...(ny ? { fy: true } : {}) }
+}
+
+/** A mirror image of the overlay on the other side of the flag: across the
+ *  centre line, flipped, and turned the other way, so the pair is symmetric. */
+export function mirrorOverlay(o: Overlay): Overlay {
+  const { fx, ...rest } = o
+  return { ...rest, id: newId(), x: FLAG_W - o.x, rot: (360 - o.rot) % 360, ...(fx ? {} : { fx: true }) }
+}
 
 /** An overlay in its own frame (centred on 0,0, before its move and turn).
  *  `uid` names its clip and filter: the editor, Layers previews and exports
@@ -962,6 +992,152 @@ export function toHex(c: string | null | undefined): string | null {
   return null
 }
 
+// ── Seeing colours the way people do ───────────────────────────────────────
+// OKLab: a colour space where equal distances look equally different, so
+// "too close to tell apart" is one threshold for reds, blues and greys alike.
+
+type Lab = [number, number, number]
+const toLinear = (c: number) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+const fromLinear = (c: number) => Math.round(255 * Math.max(0, Math.min(1, c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)))
+
+/** A #rrggbb colour in OKLab: [lightness 0–1, green–red, blue–yellow]. */
+export function oklab(hex: string): Lab {
+  const [r, g, b] = [1, 3, 5].map(i => toLinear(parseInt(hex.slice(i, i + 2), 16) || 0))
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s]
+}
+/** An OKLab colour back to #rrggbb (clipped to what a screen shows). */
+export function oklabHex([L, a, b]: Lab): string {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s]
+  return "#" + rgb.map(c => fromLinear(c).toString(16).padStart(2, "0")).join("")
+}
+const labCache = new Map<string, Lab>()
+const lab = (hex: string) => {
+  const k = hex.toLowerCase()
+  let v = labCache.get(k)
+  if (!v) { if (labCache.size > 2000) labCache.clear(); labCache.set(k, v = oklab(k)) }
+  return v
+}
+/** How different two colours look (OKLab distance): under 0.12 reads as "the same colour". */
+export const deltaE = (a: string, b: string) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) }
+
+/** A colour's family by hue: r(ed), o(range and brown), y(ellow), g(reen),
+ *  b(lue), p(urple), w(hite), k (black) or n (grey). Two picks from one
+ *  family (crimson and scarlet) read as the same colour on a flag. */
+export function hueFamily(hex: string): string {
+  const [L, a, b] = lab(hex)
+  if (Math.hypot(a, b) < 0.035) return L > 0.75 ? "w" : L < 0.3 ? "k" : "n"
+  const h = (Math.atan2(b, a) * 180 / Math.PI + 360) % 360
+  return h < 40 || h >= 345 ? "r" : h < 75 ? "o" : h < 115 ? "y" : h < 200 ? "g" : h < 285 ? "b" : "p"
+}
+
+/** White, yellow and gold: the heraldic "metals". Two of them touching wash out. */
+const isLight = (hex: string) => lab(hex)[0] >= 0.8
+const MIN_APART = 0.12, TOUCH_APART = 0.22
+
+/** How badly two colours that touch on the flag clash: metal on metal, too
+ *  alike, two deep colours (navy on black), or two colours close in hue and
+ *  tone (navy on green), which blur together from afar. Red on green is fine. */
+function touchPenalty(a: string, b: string): number {
+  if (isLight(a) && isLight(b)) return 6
+  const d = deltaE(a, b)
+  if (d < TOUCH_APART) return 3
+  if (isLight(a) || isLight(b)) return 0 // metal on colour: the classic
+  if (lab(a)[0] < 0.48 && lab(b)[0] < 0.48) return 2 // navy on black, or on a dark red
+  return d < 0.3 ? 1 : 0
+}
+
+/** Whether `c` stands out against every colour in `against`. */
+const standsOut = (c: string, against: string[]) => against.every(a => touchPenalty(c, a) === 0)
+
+export interface ShuffleOptions {
+  /** Colours that stay as they are (the padlocks on the colour strip). */
+  locked?: Iterable<string>
+  /** Pairs of indices into the colours that touch on the flag. */
+  touching?: [number, number][]
+  r?: Rand
+  palette?: string[]
+  tries?: number
+}
+
+/** New colours for a flag's colours (its colour strip, largest first), from
+ *  real flag colours. Locked ones stay. The rest come from different
+ *  families (never crimson next to scarlet), all clearly apart from each
+ *  other, with no metal on metal (white on gold) or near-twins where they
+ *  touch, and each one changed. The best of a few hundred random draws. */
+export function shuffleColours(current: string[], opts: ShuffleOptions = {}): string[] {
+  const r = opts.r ?? Math.random
+  const cur = current.map(c => c.toLowerCase())
+  const locked = new Set([...(opts.locked ?? [])].map(c => c.toLowerCase()))
+  const free = cur.flatMap((c, i) => (locked.has(c) ? [] : [i]))
+  if (!free.length) return cur
+  const pal = [...new Set((opts.palette ?? FLAG_PALETTE).map(c => c.toLowerCase()))]
+  const n = cur.length
+  const touching = (opts.touching ?? []).filter(([i, j]) => i !== j && i >= 0 && j >= 0 && i < n && j < n)
+  const isFree = new Set(free)
+  const score = (c: string[]) => {
+    let s = 0
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        if (!isFree.has(i) && !isFree.has(j)) continue // two locked colours are the player's call
+        const d = deltaE(c[i], c[j])
+        s += d < MIN_APART ? 10 : d < 0.18 ? 2 : 0
+        if (hueFamily(c[i]) === hueFamily(c[j])) s += 1.5
+      }
+    }
+    for (const [i, j] of touching) if (isFree.has(i) || isFree.has(j)) s += touchPenalty(c[i], c[j])
+    for (const i of free) if (deltaE(c[i], cur[i]) < 0.05) s += 1.5 // a shuffle should change it
+    // Most flags have a light colour (white or gold) somewhere.
+    if (n >= 2 && !c.some(isLight)) s += 1
+    return s
+  }
+  let best = cur, bestScore = Infinity
+  for (let t = 0, tries = opts.tries ?? 300; t < tries; t++) {
+    const pool = [...pal]
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
+    const cand = [...cur]
+    free.forEach((i, k) => { cand[i] = pool[k % pool.length] })
+    const s = score(cand)
+    if (s < bestScore) { best = cand; bestScore = s; if (s === 0) break }
+  }
+  return best
+}
+
+/** One new colour for `current` that stands out against what it touches
+ *  (`against`): a different real flag colour, picked at random. */
+export function pickContrasting(current: string, against: string[], r: Rand = Math.random, palette: string[] = FLAG_PALETTE): string {
+  const cur = current.toLowerCase()
+  const others = palette.map(c => c.toLowerCase()).filter(c => !HEX.test(cur) || deltaE(c, cur) >= MIN_APART)
+  const ok = others.filter(c => standsOut(c, against))
+  if (ok.length) {
+    // The boldest half: green on navy passes, but gold or white on navy is a flag.
+    const bold = (c: string) => Math.min(...against.map(a => deltaE(c, a) + Math.abs(lab(c)[0] - lab(a)[0])))
+    const best = against.length ? [...ok].sort((a, b) => bold(b) - bold(a)).slice(0, Math.max(3, Math.ceil(ok.length / 2))) : ok
+    return best[Math.floor(r() * best.length)]
+  }
+  // Nothing clears every neighbour: the one that clashes least.
+  const cost = (c: string) => against.reduce((s, a) => s + touchPenalty(c, a), 0)
+  return [...others].sort((a, b) => cost(a) - cost(b))[0] ?? cur
+}
+
+/** A backdrop for a wallpaper or post, from the flag's colours (most used
+ *  first): its main colour (the first that isn't white or gold; else the
+ *  darkest), deepened, and kept a step apart from it so the flag's edge
+ *  still shows. A navy flag gets a deeper navy, a black one a charcoal. */
+export function backdropColour(colours: string[]): string {
+  const main = colours.slice(0, 3).map(c => c.toLowerCase()).filter(c => HEX.test(c))
+  if (!main.length) return "#1f2a30"
+  const pick = main.find(c => lab(c)[0] < 0.75) ?? [...main].sort((p, q) => lab(p)[0] - lab(q)[0])[0]
+  const [L, a, b] = lab(pick)
+  const L2 = L >= 0.4 ? 0.3 : L >= 0.28 ? L - 0.1 : L + 0.2
+  return oklabHex([L2, a * 0.8, b * 0.8])
+}
+
 // ── Loading templates ──────────────────────────────────────────────────────
 
 const baseCache = new Map<string, Promise<string>>()
@@ -1175,6 +1351,39 @@ export function randomDesign(emblemCodes: string[] = [], r: Rand = Math.random):
   return d
 }
 
+// "Reroll this" swaps a symbol for another of its kind: a shield for another
+// shield, a star for a sun or a maple leaf, a full-width stripe for a cross.
+const REROLL_FAMILIES: SymbolKind[][] = [
+  ["shield", "shieldround", "shieldfrench", "shieldcurved", "cartouche", "shieldborder"],
+  ["stripe", "nordic", "saltire"],
+  ["crown", "muralcrown"],
+  ["mountains", "waves"],
+  ["scroll"],
+]
+const IN_FAMILY = new Set(REROLL_FAMILIES.flat())
+const CHARGES = SYMBOLS.map(s => s.kind).filter(k => !IN_FAMILY.has(k))
+
+/** Another symbol of the same family as `kind` (itself when it's the only one, like the scroll). */
+export function rerollKind(kind: SymbolKind, r: Rand = Math.random): SymbolKind {
+  const family = REROLL_FAMILIES.find(f => f.includes(kind)) ?? CHARGES
+  const others = family.filter(k => k !== kind)
+  return others.length ? others[Math.floor(r() * others.length)] : kind
+}
+
+/** A copy of a saved flag, kept apart from it: a new id, "<name> copy". */
+export function duplicateDesign(d: Design, now = Date.now()): Design {
+  const copy = JSON.parse(JSON.stringify(d)) as Design
+  return { ...copy, id: newId(), name: `${(d.name.trim() || "Untitled").slice(0, 55)} copy`, updated: now, edited: true }
+}
+
+/** The list with a copy of the flag `id` right after it (null when it isn't there). */
+export function withDuplicate(list: Design[], id: string, now = Date.now()): { list: Design[]; copy: Design } | null {
+  const at = list.findIndex(d => d.id === id)
+  if (at < 0) return null
+  const copy = duplicateDesign(list[at], now)
+  return { list: [...list.slice(0, at + 1), copy, ...list.slice(at + 1)], copy }
+}
+
 /** The colours of a drawn (layout or stripes) base, part by part, after the design's changes. */
 export function drawnFills(d: Pick<Design, "base" | "ratio" | "stripes" | "parts">): string[] {
   const text = baseTextSync(d) ?? ""
@@ -1240,10 +1449,12 @@ export function encodeDesign(d: Design): string {
     // [kind, x, y, size, rot, colour] plus the emblem's code, or the country
     // whose coat of arms it is: ["arms", 500, 333, 400, 0, "", "fr"]. Last, and
     // only when needed, its options: {h: 1} hidden, {l: 6} outline thickness,
+    // {fx: 1} / {fy: 1} flipped left to right / upside down,
     // and a coat of arms' edits, {x: ["cows"], c: {cows: "05f"}, a: {d52b1e: "0a0"}}
     // (see linkEdits). Overlays stay in their layer order, bottom first.
     o: d.overlays.filter(o => o.kind !== "image").map(o => {
-      const opt = { ...(o.hidden ? { h: 1 } : {}), ...(o.outline ? { l: +o.outline.toFixed(1) } : {}), ...(o.kind === "arms" ? linkEdits(o.edits) : {}) }
+      const opt = { ...(o.hidden ? { h: 1 } : {}), ...(o.outline ? { l: +o.outline.toFixed(1) } : {}),
+        ...(o.fx ? { fx: 1 } : {}), ...(o.fy ? { fy: 1 } : {}), ...(o.kind === "arms" ? linkEdits(o.edits) : {}) }
       return [o.kind, Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot), o.color,
         ...(o.kind === "arms" ? [armsCode(o.arms ?? "")] : o.emblem ? [o.emblem] : []),
         ...(Object.keys(opt).length ? [opt] : [])]
@@ -1285,12 +1496,13 @@ export function decodeDesign(s: string): Design | null {
       if (isEmblem && !(typeof ref === "string" && /^[a-z-]{2,10}$/.test(ref))) return []
       if (isArms && !(typeof ref === "string" && ARMS_CODE.test(ref))) return []
       // Options ride last, after the code if there is one. Older links have none.
-      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; l?: unknown; x?: unknown; c?: unknown; a?: unknown } | undefined
+      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; l?: unknown; fx?: unknown; fy?: unknown; x?: unknown; c?: unknown; a?: unknown } | undefined
       const outline = typeof opt?.l === "number" && isFinite(opt.l) && opt.l > 0 ? Math.max(OUTLINE_MIN, Math.min(OUTLINE_MAX, opt.l)) : undefined
       const edits = isArms ? readLinkEdits(opt, ref as string) : undefined
       return [{ id: newId(), kind, x, y, size: Math.max(4, Math.min(3000, size)), rot: ((rot % 360) + 360) % 360, color,
         ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : {}),
-        ...(opt?.h === 1 ? { hidden: true } : {}), ...(outline ? { outline } : {}), ...(edits ? { edits } : {}) }]
+        ...(opt?.h === 1 ? { hidden: true } : {}), ...(outline ? { outline } : {}),
+        ...(opt?.fx === 1 ? { fx: true } : {}), ...(opt?.fy === 1 ? { fy: true } : {}), ...(edits ? { edits } : {}) }]
     }) : []
     const name = typeof json.n === "string" && json.n.trim() ? json.n.slice(0, 60) : "Shared flag"
     const ratio = typeof json.r === "number" && json.r >= 0.5 && json.r <= 3 ? json.r : undefined

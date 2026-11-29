@@ -503,3 +503,193 @@ test('the parts names load on demand and name every part', async () => {
   const es = S.decodeDesign(link({ n: 'E', b: 'layout:plain', p: {}, o: [['arms', 500, 333, 300, 0, '', 'es', { x: ['castle', 'nope'] }]] }))
   assert.deepEqual(es.overlays[0].edits?.hidden ?? [], data.get('es').parts.some(p => p.id === 'castle') ? ['castle'] : [])
 })
+
+// ── Quick wins: smarter Shuffle, locks, flips, mirror, ratios, copies ──────
+
+// A small seeded generator, so every run draws the same "random" colours.
+const seeded = seed => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+
+test('Shuffle picks colours that are clearly apart, each from its own family, and changes every one', () => {
+  for (let n = 2; n <= 5; n++) {
+    for (let seed = 1; seed <= 40; seed++) {
+      const cur = ['#c8102e', '#ffffff', '#0b3d91', '#fcd116', '#007a3d'].slice(0, n)
+      const out = S.shuffleColours(cur, { r: seeded(seed * 31 + n) })
+      assert.equal(out.length, n)
+      for (const c of out) assert.ok(S.FLAG_PALETTE.map(x => x.toLowerCase()).includes(c), `${c} is a real flag colour`)
+      for (let i = 0; i < n; i++) {
+        assert.ok(S.deltaE(out[i], cur[i]) >= 0.05, `seed ${seed}: colour ${i} changed (${cur[i]} → ${out[i]})`)
+        for (let j = i + 1; j < n; j++) {
+          assert.ok(S.deltaE(out[i], out[j]) >= 0.12, `seed ${seed}: ${out[i]} and ${out[j]} too alike`)
+          assert.notEqual(S.hueFamily(out[i]), S.hueFamily(out[j]), `seed ${seed}: ${out[i]} and ${out[j]} are one family`)
+        }
+      }
+    }
+  }
+  // The families: crimson and scarlet are one, white and gold are not.
+  assert.equal(S.hueFamily('#c8102e'), S.hueFamily('#e4002b'))
+  assert.equal(S.hueFamily('#0b3d91'), S.hueFamily('#75aadb'))
+  assert.notEqual(S.hueFamily('#ffffff'), S.hueFamily('#fcd116'))
+  assert.ok(S.deltaE('#fcd116', '#ffc72c') < 0.12, 'yellow and gold read as one colour')
+})
+
+test('Shuffle leaves locked colours alone and keeps the others clear of them', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const cur = ['#0b3d91', '#ffffff', '#c8102e']
+    const out = S.shuffleColours(cur, { locked: ['#FFFFFF'], r: seeded(seed) })
+    assert.equal(out[1], '#ffffff', 'the locked white stays')
+    assert.notEqual(out[0], '#0b3d91')
+    for (const c of [out[0], out[2]]) assert.ok(S.deltaE(c, '#ffffff') >= 0.12, `${c} stays clear of the locked white`)
+  }
+  // Everything locked: nothing to do.
+  assert.deepEqual(S.shuffleColours(['#000000', '#ffffff'], { locked: ['#000000', '#ffffff'] }), ['#000000', '#ffffff'])
+})
+
+test('Shuffle never puts white on gold, or near-twins, where colours touch', () => {
+  // A tricolour: band 0 touches band 1, band 1 touches band 2. White in the middle is locked.
+  for (let seed = 1; seed <= 80; seed++) {
+    const out = S.shuffleColours(['#c8102e', '#ffffff', '#007a3d'], { locked: ['#ffffff'], touching: [[0, 1], [1, 2]], r: seeded(seed) })
+    for (const i of [0, 2]) {
+      assert.ok(S.oklab(out[i])[0] < 0.8, `seed ${seed}: ${out[i]} next to white is a light colour`)
+      assert.ok(S.deltaE(out[i], '#ffffff') >= 0.22, `seed ${seed}: ${out[i]} too close to the white it touches`)
+    }
+  }
+  // Navy locked in the middle: no black or maroon beside it, which would blur into it.
+  for (let seed = 1; seed <= 60; seed++) {
+    const out = S.shuffleColours(['#ffffff', '#0b3d91', '#fcd116'], { locked: ['#0b3d91'], touching: [[0, 1], [1, 2]], r: seeded(seed) })
+    for (const i of [0, 2]) assert.ok(S.oklab(out[i])[0] >= 0.45, `seed ${seed}: ${out[i]} beside navy is too dark`)
+  }
+  // Colour on colour needs a clear step in hue and tone: no navy on green.
+  for (let seed = 1; seed <= 40; seed++) {
+    const c = S.pickContrasting('#ffffff', ['#007a3d'], seeded(seed))
+    assert.ok(S.oklab(c)[0] >= 0.8 || S.deltaE(c, '#007a3d') >= 0.3, `${c} on green`)
+  }
+  // One new colour for a piece: it stands out against what it touches.
+  for (let seed = 1; seed <= 40; seed++) {
+    const c = S.pickContrasting('#c8102e', ['#ffffff', '#fcd116'], seeded(seed))
+    assert.ok(S.deltaE(c, '#c8102e') >= 0.12, 'a different colour')
+    assert.ok(S.oklab(c)[0] < 0.8, `${c} on white and gold`)
+  }
+})
+
+test('Reroll swaps a symbol for another of its kind', () => {
+  const r = seeded(7)
+  for (let i = 0; i < 30; i++) {
+    const star = S.rerollKind('star5', r)
+    assert.notEqual(star, 'star5')
+    assert.ok(!['shield', 'stripe', 'nordic', 'saltire', 'crown', 'scroll'].includes(star), `${star} is a charge`)
+    assert.ok(['shieldround', 'shieldfrench', 'shieldcurved', 'cartouche', 'shieldborder'].includes(S.rerollKind('shield', r)))
+    assert.ok(['nordic', 'saltire'].includes(S.rerollKind('stripe', r)))
+    assert.equal(S.rerollKind('crown', r), 'muralcrown')
+  }
+  assert.equal(S.rerollKind('scroll', r), 'scroll', 'the only one of its kind')
+})
+
+test('a flip is drawn everywhere and rides in share links; old links decode unchanged', () => {
+  const star = { id: 's', kind: 'star5', x: 250, y: 200, size: 120, rot: 30, color: '#fcd116' }
+  assert.equal(S.overlayTransform(star, false), 'translate(250.0 200.0) rotate(30)', 'no flip, as before')
+  assert.match(S.overlayMarkup({ ...star, fx: true }), /transform="translate\(250\.0 200\.0\) rotate\(30\) scale\(-1 1\)"/)
+  assert.match(S.overlayMarkup({ ...star, fy: true }), /rotate\(30\) scale\(1 -1\)"/)
+  assert.match(S.overlayMarkup({ ...star, fx: true, fy: true }), /scale\(-1 -1\)/)
+  const d = { ...S.newDesign('layout:tricolour-v', 'Flipland'), overlays: [
+    { ...star, fx: true }, { ...star, id: 't', fy: true, hidden: true }, { ...star, id: 'u' },
+    { id: 'e', kind: 'emblem', emblem: 'al', x: 700, y: 333, size: 300, rot: 0, color: '', fx: true, fy: true, outline: 2 },
+  ] }
+  const code = S.encodeDesign(d)
+  const json = JSON.parse(Buffer.from(code, 'base64url').toString())
+  assert.deepEqual(json.o[0], ['star5', 250, 200, 120, 30, '#fcd116', { fx: 1 }])
+  assert.deepEqual(json.o[2], ['star5', 250, 200, 120, 30, '#fcd116'], 'an unflipped layer writes no options')
+  const back = S.decodeDesign(code)
+  assert.deepEqual(back.overlays.map(o => [o.kind, !!o.fx, !!o.fy, !!o.hidden]), [
+    ['star5', true, false, false], ['star5', false, true, true], ['star5', false, false, false], ['emblem', true, true, false],
+  ])
+  assert.ok(!('fx' in back.overlays[2]) && !('fy' in back.overlays[2]), 'nothing added to a plain layer')
+  assert.equal(S.encodeDesign({ ...back, name: 'Flipland' }), code)
+  // Junk flips are dropped, the layer kept.
+  const odd = S.decodeDesign(link({ n: 'Odd', b: 'layout:plain', p: {}, o: [['star5', 500, 333, 200, 0, '#ffffff', { fx: 'yes', fy: 2 }]] }))
+  assert.equal(odd.overlays.length, 1)
+  assert.ok(!odd.overlays[0].fx && !odd.overlays[0].fy)
+  // Links made before flips existed read back exactly as they were written.
+  for (const old of [OLD_LINK, PRE_LAYERS]) {
+    const o = S.decodeDesign(old)
+    assert.ok(o.overlays.every(x => !('fx' in x) && !('fy' in x)))
+  }
+  assert.equal(S.encodeDesign(S.decodeDesign(OLD_LINK)), OLD_LINK)
+  // Flipping twice is back to as drawn, with no flag left on it.
+  const twice = S.flipOverlay(S.flipOverlay(star, 'x'), 'x')
+  assert.deepEqual(twice, star)
+  assert.deepEqual(S.flipOverlay({ ...star, fx: true }, 'y'), { ...star, fx: true, fy: true })
+  // Node-drawn flags (Real or Bot, thumbnails) draw it flipped too.
+  assert.match(S.drawnSvg({ ...S.newDesign('layout:plain', 'X'), overlays: [{ ...star, fx: true }] }), /scale\(-1 1\)/)
+})
+
+test('Mirror puts a flipped copy on the other side of the flag', () => {
+  const o = { id: 'a', kind: 'crescentstar', x: 250, y: 180, size: 200, rot: 20, color: '#ffffff', outline: 6 }
+  const m = S.mirrorOverlay(o)
+  assert.notEqual(m.id, o.id)
+  assert.equal(m.x, S.FLAG_W - 250)
+  assert.equal(m.y, 180)
+  assert.equal(m.rot, 340, 'turned the other way')
+  assert.equal(m.fx, true)
+  assert.equal(m.outline, 6)
+  assert.equal(m.color, '#ffffff')
+  // A flipped piece's mirror is unflipped, and a mirror of the mirror is back where it began.
+  const back = S.mirrorOverlay(m)
+  assert.equal(back.x, 250)
+  assert.equal(back.rot, 20)
+  assert.ok(!('fx' in back))
+  assert.equal(S.mirrorOverlay({ ...o, rot: 0 }).rot, 0)
+})
+
+test('the flag shapes are the official ones, each once, named by a flag that uses it', () => {
+  assert.equal(S.RATIOS[0].label, 'Original')
+  assert.equal(S.RATIOS[0].value, undefined)
+  const by = Object.fromEntries(S.RATIOS.slice(1).map(r => [r.label, r]))
+  const want = { '1:1': [1, 'Switzerland'], '2:3': [1.5, 'France'], '3:5': [5 / 3, 'Germany'], '1:2': [2, 'UK'], '10:19': [1.9, 'USA'], '4:7': [1.75, 'Mexico'], '7:10': [10 / 7, 'Brazil'], '5:8': [1.6, 'Sweden'] }
+  for (const [label, [value, example]] of Object.entries(want)) {
+    assert.ok(by[label], `${label} is offered`)
+    assert.ok(Math.abs(by[label].value - value) < 1e-9, label)
+    assert.equal(by[label].example, example)
+  }
+  const values = S.RATIOS.slice(1).map(r => r.value)
+  assert.equal(new Set(values.map(v => v.toFixed(4))).size, values.length, 'no shape twice')
+  assert.deepEqual(values, [...values].sort((a, b) => a - b), 'squarest first')
+  assert.equal(new Set(S.RATIOS.map(r => r.label)).size, S.RATIOS.length)
+  // Every shape survives a share link, and reads back as the same chip.
+  for (const r of S.RATIOS.slice(1)) {
+    const back = S.decodeDesign(S.encodeDesign({ ...S.newDesign('layout:plain', 'R'), ratio: r.value }))
+    assert.ok(S.sameRatio(back.ratio, r.value), r.label)
+    assert.ok(S.RATIOS.filter(x => S.sameRatio(back.ratio, x.value)).length === 1, `${r.label} matches one chip`)
+  }
+  assert.ok(S.sameRatio(undefined, undefined) && !S.sameRatio(undefined, 1.5))
+})
+
+test('a copy in My flags sits right after the original, with its own id', () => {
+  const a = { ...S.newDesign('layout:nordic', 'Fjordland'), edited: true, overlays: [{ id: 'x', kind: 'star5', x: 1, y: 2, size: 3, rot: 0, color: '#ffffff' }] }
+  const b = { ...S.newDesign('stripes', 'Other'), edited: true }
+  const out = S.withDuplicate([a, b], a.id, 1234)
+  assert.deepEqual(out.list.map(d => d.name), ['Fjordland', 'Fjordland copy', 'Other'])
+  assert.notEqual(out.copy.id, a.id)
+  assert.equal(out.copy.updated, 1234)
+  assert.equal(out.copy.edited, true)
+  assert.deepEqual(out.copy.overlays, a.overlays)
+  assert.notEqual(out.copy.overlays, a.overlays, 'its own copy, not shared')
+  assert.equal(S.withDuplicate([a], 'nope'), null)
+  assert.ok(S.duplicateDesign({ ...a, name: 'x'.repeat(60) }).name.length <= 60, 'still fits the name box')
+  assert.equal(S.duplicateDesign({ ...a, name: '  ' }).name, 'Untitled copy')
+})
+
+test('a wallpaper backdrop is a deep shade of the flag', () => {
+  const back = S.backdropColour(['#ffffff', '#c8102e'])
+  assert.match(back, /^#[0-9a-f]{6}$/)
+  assert.ok(S.oklab(back)[0] < 0.35, 'deep')
+  assert.equal(S.hueFamily(back), 'r', 'red, from the flag')
+  assert.ok(S.oklab(S.backdropColour(['#ffffff']))[0] < 0.35, 'white: a charcoal')
+  assert.ok(S.oklab(S.backdropColour(['#000000']))[0] > 0.1, 'black: lifted, so a black flag still shows')
+  // The main colour, not a small dark detail: Barbados' blue, not its black trident.
+  const bb = S.backdropColour(['#00267f', '#ffc726', '#000000'])
+  assert.equal(S.hueFamily(bb), 'b')
+  assert.ok(S.oklab(bb)[0] < S.oklab('#00267f')[0] - 0.05, 'a step deeper than the flag, so its edge shows')
+  assert.match(S.backdropColour([]), /^#[0-9a-f]{6}$/)
+  // OKLab goes there and back.
+  for (const c of S.FLAG_PALETTE) assert.equal(S.oklabHex(S.oklab(c)), c.toLowerCase())
+})
