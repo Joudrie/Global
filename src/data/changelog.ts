@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-29",
+    title: "Star patterns in Flag Studio",
+    items: [
+      "Flag Studio's Symbols tab has Star patterns: a ring like the European flag's, rows like the 50 stars of the US flag, an arc, a line, or the Southern Cross as on Australia's and New Zealand's flags.",
+      "Pick how many stars with the plus and minus buttons, and which star (4, 5, 6 or 7 points). Each pattern moves, resizes, recolours and flips as one piece.",
+    ],
+  },
+  {
+    date: "2026-11-29",
     title: "Flag Studio finds your flag's twin",
     items: [
       "The Design check in Flag Studio now compares your flag with every country's flag and tells you which one it looks most like: \"Looks 99% like Chad\". If yours is too close to a real one, it suggests changing a colour or adding a symbol.",
