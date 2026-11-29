@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react"
 import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react"
-import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X, Eye, EyeOff, GripVertical, Check, Palette, Layers as LayersIcon } from "lucide-react"
+import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X, Eye, EyeOff, GripVertical, Check, Palette, ChevronDown, Layers as LayersIcon } from "lucide-react"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { BackButton } from "./ui"
 import FlagImage from "./FlagImage"
@@ -13,13 +13,15 @@ import {
   OUTLINE_MIN, OUTLINE_MAX, OUTLINE_DEFAULT, OUTLINE_ART_DEFAULT,
   loadEmblem, ensureEmblems, emblemPng, overlaySize, prepareUpload,
   countryBase, stripesDesign, randomDesign, baseTextSync, svgOwnRatio, FULL_WIDTH_SYMBOLS, refitOverlays, mixPlans, mixColor,
-  loadArms, armsReady, armsCode, armsLibrary, emblemLibrary, armsCreditLine, symbolCredit, symbolCredits, needsCredit,
+  loadArmsArt, armsReady, armsCode, armsLibrary, emblemLibrary, armsCreditLine, symbolCredit, symbolCredits, needsCredit,
+  ARMS_UNIT, armsUnitInner, armsPreviewInner, armsSvgState, armsPartIds, armsPartRect, armsPartPreviewUrl, armsPartColour, armsPartName,
+  armsHidePart, armsSetPartColour, armsColourList, armsRecolourAll, armsResetColours, loadArmsParts, armsPartsLoaded, pruneArmsEdits,
 } from "../utils/flagStudio"
 import { nationCard, canvasBlob } from "../utils/nationCard"
 import { STUDIO_FLAGS } from "../data/studioFlags"
 import { EMBLEMS } from "../data/emblems"
 import { FLAG_PALETTES } from "../data/flagPalettes"
-import type { Design, Overlay, SymbolKind, ArmsEntry } from "../utils/flagStudio"
+import type { Design, Overlay, SymbolKind, ArmsEntry, ArmsColour } from "../utils/flagStudio"
 import type { ArmsCredit } from "../data/coatsOfArms"
 
 const ACC = ACCENT.play
@@ -29,10 +31,13 @@ const ACC = ACCENT.play
 // colour) never loses track of which ones they are.
 // Layers can pick several things at once ("multi"): symbols to move, hide,
 // recolour or delete together, and pieces of the flag itself to hide or recolour.
+// A coat of arms stays selected while one of its parts is (`part`, from
+// Layers) or one of its colours is (`arms`, from its colour strip): the
+// palette then recolours that, and the layer can still be moved.
 type Sel =
   | { k: "part"; i: number; prop: "f" | "s" }
   | { k: "color"; hex: string; f: number[]; s: number[]; ov: string[] }
-  | { k: "ov"; id: string }
+  | { k: "ov"; id: string; part?: string; arms?: ArmsColour }
   | { k: "multi"; ov: string[]; p: number[] }
   | null
 
@@ -333,14 +338,20 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   // move. The markup objects only change when the markup does.
   const baseHtml = useMemo(() => (composed ? { __html: composed.svg } : undefined), [composed])
 
-  // Emblem and coat of arms artwork loads on demand; re-render once it arrives.
+  // Emblem and coat of arms artwork loads on demand; re-render once it
+  // arrives. A coat of arms' SVG can be big (Venezuela's is 1.3 MB): its PNG
+  // shows meanwhile if it's slow, and a dashed box until either arrives.
   const [emblemTick, setEmblemTick] = useState(0)
+  const [armsRetry, setArmsRetry] = useState(0)
   const emblemKey = design.overlays.map(o => o.emblem ?? o.arms ?? "").join()
   useEffect(() => {
     let live = true
-    ensureEmblems(design).then(() => {
+    const bump = () => { if (live) setEmblemTick(t => t + 1) }
+    ensureEmblems(design, bump).then(() => {
       if (!live) return
       setEmblemTick(t => t + 1)
+      // A shared link's edits are checked again once the coat of arms' parts are known.
+      setDesign(d => pruneArmsEdits(d))
       const failed = [...new Set(design.overlays.filter(o => o.kind === "arms" && o.arms && !armsReady(o.arms)).map(o => armsCode(o.arms!)))]
       // Say so once per coat of arms, not again at every later edit that retries it.
       if (failed.some(c => !armsFailedRef.current.includes(c))) setNotice("A coat of arms didn't load. Check your connection and try again.")
@@ -349,16 +360,35 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     })
     return () => { live = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [emblemKey])
+  }, [emblemKey, armsRetry])
+
+  // Layers: the coats of arms whose parts are listed (the arrow on their row).
+  // The parts' names load the first time one opens.
+  const [openArms, setOpenArms] = useState<string[]>([])
+  const [, setPartsTick] = useState(0)
+  const [partsFailed, setPartsFailed] = useState(false)
+  const anyOpen = openArms.length > 0
+  useEffect(() => {
+    if (!anyOpen || armsPartsLoaded()) return
+    let live = true
+    loadArmsParts().then(() => { if (live) setPartsTick(t => t + 1) }, () => { if (live) setPartsFailed(true) })
+    return () => { live = false }
+  }, [anyOpen, armsRetry])
+  const toggleArmsOpen = (id: string) => setOpenArms(l => (l.includes(id) ? l.filter(x => x !== id) : [...l, id]))
   // Each overlay's artwork, in its own frame. `uid` keeps the editor's clips
-  // and filters apart from the Layers previews' ("lp-…").
+  // and filters apart from the Layers previews' ("lp-…"). On the flag a coat
+  // of arms is drawn at one size and scaled (see ARMS_UNIT), so resizing a big
+  // one never rebuilds it; in a preview it's one picture of its edited SVG.
   const innerCache = useRef(new Map<string, { o: Overlay; tick: number; html: { __html: string } }>())
   const innerHtml = (o: Overlay, uid = o.id) => {
-    const key = uid === o.id ? o.id : `${uid}|${o.id}`
+    const preview = uid !== o.id
+    const key = preview ? `${uid}|${o.id}` : o.id
     const c = innerCache.current.get(key)
-    if (c && c.tick === emblemTick && c.o.kind === o.kind && c.o.size === o.size && c.o.color === o.color && c.o.outline === o.outline && c.o.emblem === o.emblem
-      && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio) return c.html
-    const html = { __html: overlayBody(o, uid) || (o.kind === "arms" ? armsPlaceholder(o) : "") }
+    const sized = preview || o.kind !== "arms"
+    if (c && c.tick === emblemTick && c.o.kind === o.kind && (!sized || c.o.size === o.size) && c.o.color === o.color && c.o.outline === o.outline && c.o.emblem === o.emblem
+      && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio && c.o.edits === o.edits) return c.html
+    const body = o.kind !== "arms" ? overlayBody(o, uid) : preview ? armsPreviewInner(o, uid) || armsPlaceholder(o) : armsUnitInner(o, uid)
+    const html = { __html: body }
     innerCache.current.set(key, { o, tick: emblemTick, html })
     return html
   }
@@ -430,6 +460,21 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       host.querySelectorAll("[data-p]").forEach(el => { if (on.has(Number(el.getAttribute("data-p")))) el.classList.add("fs-sel") })
     }
   }, [composed, sel])
+
+  // Part of a coat of arms picked: that part pulses, like a piece of the
+  // flag. Only when it's picked, not again at each new colour, which would
+  // hide the colour just chosen.
+  const pulsedPart = useRef("")
+  useLayoutEffect(() => {
+    const svg = ovRef.current
+    if (!svg) return
+    const key = sel?.k === "ov" && sel.part ? `${sel.id}|${sel.part}` : ""
+    const fresh = key !== pulsedPart.current
+    pulsedPart.current = key
+    if (!fresh) return
+    svg.querySelectorAll("[data-part].fs-sel").forEach(el => el.classList.remove("fs-sel"))
+    if (sel?.k === "ov" && sel.part) svg.querySelectorAll(`[data-ov="${window.CSS.escape(sel.id)}"] [data-part="${window.CSS.escape(sel.part)}"]`).forEach(el => el.classList.add("fs-sel"))
+  }, [sel, design.overlays, emblemTick])
 
   // Layers lists every piece of the flag itself with a small picture of it:
   // a copy of the piece, painted the way it shows (inherited colours set on
@@ -592,10 +637,12 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   // Dragging around the custom colour picker fires many changes a second;
   // changes to the same target close together count as one undo step.
   const lastColor = useRef<{ key: string; at: number }>({ key: "", at: 0 })
-  const applyColor = (hex: string) => {
-    hex = hex.toLowerCase()
+  // `target`: what to recolour, when it isn't the selection (a part's own colour picker in Layers).
+  const applyColor = (hex: string, target?: Sel) => paint(hex.toLowerCase(), target ?? sel, !target)
+  const paint = (hex: string, sel: Sel, isSel: boolean) => {
     if (!sel) { setNotice("Tap part of the flag, or a colour in the strip, first."); return }
-    const key = sel.k === "part" ? `p${sel.i}${sel.prop}` : sel.k === "ov" ? `o${sel.id}` : sel.k === "multi" ? `m${sel.ov.join()}|${sel.p.join()}` : `c${sel.f.join()}|${sel.s.join()}|${sel.ov.join()}`
+    const key = sel.k === "part" ? `p${sel.i}${sel.prop}` : sel.k === "ov" ? `o${sel.id}|${sel.part ?? ""}|${sel.arms ? `${sel.arms.from.join()}|${sel.arms.own.join()}` : ""}`
+      : sel.k === "multi" ? `m${sel.ov.join()}|${sel.p.join()}` : `c${sel.f.join()}|${sel.s.join()}|${sel.ov.join()}`
     const now = Date.now()
     const merge = key === lastColor.current.key && now - lastColor.current.at < 700
     lastColor.current = { key, at: now }
@@ -603,6 +650,12 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     if (sel.k === "part") {
       const prev = design.parts[sel.i] ?? {}
       put({ ...design, parts: { ...design.parts, [sel.i]: { ...prev, [sel.prop]: hex } } })
+    } else if (sel.k === "ov" && (sel.part || sel.arms)) {
+      // One part of a coat of arms, or one of its colours everywhere. A coat
+      // of arms made one colour shows its own colours again, so the change shows.
+      put({ ...design, overlays: design.overlays.map(o => (o.id !== sel.id || o.kind !== "arms" ? o
+        : { ...(sel.part ? armsSetPartColour(o, sel.part, hex) : armsRecolourAll(o, sel.arms!, hex)), color: "" })) })
+      if (sel.arms && isSel) setSel({ ...sel, arms: { ...sel.arms, hex } })
     } else if (sel.k === "ov") {
       put({ ...design, overlays: design.overlays.map(o => (o.id === sel.id ? { ...o, color: hex } : o)) })
     } else if (sel.k === "multi") {
@@ -780,14 +833,14 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   }
 
   // A country's coat of arms: stored by its code, sized like an emblem. Its
-  // picture starts loading now; a dashed box stands in until it arrives.
+  // drawing starts loading now; a dashed box stands in until it arrives.
   const addArms = (a: ArmsEntry) => {
     const h = flagH * 0.6
     const o: Overlay = {
       id: newId(), kind: "arms", arms: a.code, ratio: a.ratio, x: FLAG_W / 2, y: flagH / 2,
       size: Math.round(a.ratio > 1 ? h * a.ratio : h), rot: 0, color: "",
     }
-    void loadArms(a.code).catch(() => { /* the effect above says so */ })
+    void loadArmsArt(a.code).catch(() => { /* the effect above says so */ })
     commit({ ...design, overlays: [...design.overlays, o] })
     setSel({ k: "ov", id: o.id })
     if (!wide) setTab("edit")
@@ -823,6 +876,10 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   }
 
   const selOverlay = sel?.k === "ov" ? design.overlays.find(o => o.id === sel.id) : undefined
+  const selArms = selOverlay?.kind === "arms" ? selOverlay : undefined
+  const selArmsColours = useMemo(() => (selArms ? armsColourList(selArms) : null),
+    [selArms?.arms, selArms?.edits, emblemTick]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [allArmsColours, setAllArmsColours] = useState(false)
   const overlayName = (o: Overlay) =>
     o.kind === "emblem" ? `${EMBLEMS.find(e => e.code === o.emblem)?.name ?? "Emblem"} emblem` : o.kind === "image" ? "Your picture"
       : o.kind === "arms" ? armsByCode.get(armsCode(o.arms ?? ""))?.name ?? "Coat of arms" : symbolOf(o.kind).name
@@ -888,6 +945,16 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     }) })
   }
 
+  // ── A coat of arms' parts and colours ──
+  const editArms = useCallback((id: string, fn: (o: Overlay) => Overlay) =>
+    commit({ ...design, overlays: design.overlays.map(o => (o.id === id && o.kind === "arms" ? fn(o) : o)) }), [commit, design])
+  /** Hide a part, or (`hide` unset) hide it or show it again. */
+  const hideArmsPart = useCallback((id: string, part: string, hide?: boolean) =>
+    editArms(id, o => armsHidePart(o, part, hide ?? !o.edits?.hidden?.includes(part))), [editArms])
+  /** Select a part (the flag shows where it is), or the whole coat of arms again. */
+  const pickArmsPart = (id: string, part: string) =>
+    setSel(sel?.k === "ov" && sel.id === id && sel.part === part ? { k: "ov", id } : { k: "ov", id, part })
+
   /** Filled (undefined) or an outline this thick, for every picked overlay. */
   const setOutline = (ids: string[], value: number | undefined) =>
     live(d => ({ ...d, overlays: d.overlays.map(o => {
@@ -952,7 +1019,11 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     // Touching artwork selects it at once (unless it's one of several picked,
     // or Layers is picking several); a touch inside its box waits to see
     // whether it's a drag or a tap.
-    if (via === "paint" && !together && !multiMode) setSel({ k: "ov", id: o.id })
+    if (via === "paint" && !together && !multiMode) {
+      // With its parts listed in Layers, touching a coat of arms picks the part under the finger.
+      const part = o.kind === "arms" && tab === "layers" && openArms.includes(o.id) ? (e.target as Element).closest?.("[data-part]")?.getAttribute("data-part") : null
+      setSel(part ? { k: "ov", id: o.id, part } : { k: "ov", id: o.id })
+    }
     const p = svgPoint(e)
     const ids = together ? picked : [o.id]
     const group = design.overlays.filter(x => ids.includes(x.id) && !x.hidden).map(x => ({ id: x.id, x: x.x, y: x.y }))
@@ -1134,6 +1205,8 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       const mod = e.metaKey || e.ctrlKey
       if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo() }
       else if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo() }
+      // With part of a coat of arms selected, that part goes (the eye in Layers brings it back).
+      else if ((e.key === "Delete" || e.key === "Backspace") && sel?.k === "ov" && sel.part) { e.preventDefault(); hideArmsPart(sel.id, sel.part, true) }
       else if ((e.key === "Delete" || e.key === "Backspace") && (sel?.k === "ov" || sel?.k === "multi") && selOvIds(sel).length) { e.preventDefault(); removeOverlays(selOvIds(sel)) }
       else if (e.key.startsWith("Arrow") && (sel?.k === "ov" || sel?.k === "multi") && selOvIds(sel).length) {
         e.preventDefault()
@@ -1145,27 +1218,33 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [undo, redo, sel, removeOverlays, nudge])
+  }, [undo, redo, sel, removeOverlays, nudge, hideArmsPart])
 
   // ── Export & share ───────────────────────────────────────────────────────
 
-  const [busy, setBusy] = useState(false)
+  // An export waits for every emblem and coat of arms (a big SVG can take a moment on a phone).
+  const [busy, setBusy] = useState<"png" | "svg" | null>(null)
   const exportPng = async () => {
     if (!baseText || busy) return
-    setBusy(true)
+    setBusy("png")
     try {
       await ensureEmblems(design) // an emblem still loading would be left out
       const { svg, h } = composeFull(baseText, design)
       downloadBlob(await svgToPng(svg, exportSize, h), `${fileSlug(design.name)}.png`)
     } catch {
       setNotice("That export didn't work. Try a smaller size, or download the SVG instead.")
-    } finally { setBusy(false) }
+    } finally { setBusy(null) }
   }
   const exportSvg = async () => {
-    if (!baseText) return
-    await ensureEmblems(design)
-    const { svg } = composeFull(baseText, design)
-    downloadBlob(new Blob([svg], { type: "image/svg+xml" }), `${fileSlug(design.name)}.svg`)
+    if (!baseText || busy) return
+    setBusy("svg")
+    try {
+      await ensureEmblems(design)
+      const { svg } = composeFull(baseText, design)
+      downloadBlob(new Blob([svg], { type: "image/svg+xml" }), `${fileSlug(design.name)}.svg`)
+    } catch {
+      setNotice("That export didn't work. Try again.")
+    } finally { setBusy(null) }
   }
   const share = async () => {
     const url = `${window.location.origin}${import.meta.env.BASE_URL}?play=flagstudio&design=${encodeDesign(design)}`
@@ -1210,7 +1289,9 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   const selectedHex =
     sel?.k === "part" ? (sel.prop === "f" ? eff.current.f[sel.i] : eff.current.s[sel.i]) ?? null
       : sel?.k === "color" ? sel.hex
-        : selOverlay?.color ? selOverlay.color.toLowerCase() : null
+        : sel?.k === "ov" && sel.arms ? sel.arms.hex
+          : sel?.k === "ov" && sel.part && selOverlay ? armsPartColour(selOverlay, sel.part)
+            : selOverlay?.color ? selOverlay.color.toLowerCase() : null
 
   const nameInput = (
     <input
@@ -1276,9 +1357,53 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     </div>
   )
 
+  // A coat of arms' own colour strip, like the flag's: tap a colour, then pick
+  // its new one, and it changes everywhere in the coat of arms.
+  const ARMS_CHIPS = 12
+  const armsStrip = (o: Overlay) => {
+    const list = selArmsColours, state = armsSvgState(o.arms ?? "")
+    const chips = list && (allArmsColours ? list : list.slice(0, ARMS_CHIPS))
+    const on = sel?.k === "ov" ? sel.arms?.hex : undefined
+    return (
+      <div className="fs-astrip" aria-label="Colours in this coat of arms">
+        <span className="fs-label">In this coat of arms</span>
+        {list && chips ? (
+          <>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {chips.map(c => (
+                <button key={c.hex} className={`fs-chip${on === c.hex ? " on" : ""}`} style={{ background: c.hex }}
+                  title={`Every ${c.hex.toUpperCase()} in the coat of arms`} aria-label={`Change ${c.hex} everywhere in the coat of arms`} aria-pressed={on === c.hex}
+                  onClick={() => setSel(on === c.hex ? { k: "ov", id: o.id } : { k: "ov", id: o.id, arms: c })} />
+              ))}
+              {list.length > ARMS_CHIPS && (
+                <button className="fs-mini" onClick={() => setAllArmsColours(a => !a)}>{allArmsColours ? "Fewer" : `${list.length - ARMS_CHIPS} more`}</button>
+              )}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <span style={{ color: T.muted, fontSize: 12, flex: "1 1 160px" }}>Tap a colour, then pick a new one below. It changes everywhere in the coat of arms.</span>
+              {o.edits?.recolor && (
+                <button className="fs-mini" onClick={() => { editArms(o.id, armsResetColours); setSel({ k: "ov", id: o.id }) }}>
+                  <RefreshCw size={12} /> Reset colours
+                </button>
+              )}
+            </div>
+          </>
+        ) : state === "failed" ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span style={{ color: T.muted, fontSize: 12 }}>Its colours didn't load. Check your connection.</span>
+            <button className="fs-mini" onClick={() => setArmsRetry(t => t + 1)}><RefreshCw size={12} /> Try again</button>
+          </div>
+        ) : <span role="status" style={{ color: T.muted, fontSize: 12 }}>Loading its colours…</span>}
+      </div>
+    )
+  }
+
   // Flag units per screen pixel, so handles stay finger-sized at any zoom.
   const upp = FLAG_W / Math.max(200, ovRef.current?.getBoundingClientRect().width || 760)
   const picked = new Set(selOvIds(sel))
+  const partSel = sel?.k === "ov" ? sel.part : undefined
+  // A part or a colour of a coat of arms picked: the whole layer doesn't pulse.
+  const armsFocus = sel?.k === "ov" && !!(sel.part || sel.arms)
   const shown = design.overlays.filter(o => !o.hidden)
   // Boxes to grab by: picked ones on top of the others, all under the artwork.
   const hitOrder = [...shown.filter(o => !picked.has(o.id)), ...shown.filter(o => picked.has(o.id))]
@@ -1312,10 +1437,18 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
                       onPointerDown={e => onOverlayDown(e, o, "box")} />
                   )
                 })}
-                {shown.map(o => (
+                {shown.map(o => (o.kind === "arms" ? (
+                  // Drawn at one size and scaled: resizing never rebuilds it.
+                  <g key={o.id} data-ov={o.id} transform={overlayTransform(o, false)} className={picked.has(o.id) && !armsFocus ? "fs-sel" : undefined}
+                    onPointerDown={e => onOverlayDown(e, o, "paint")}>
+                    {armsReady(o.arms ?? "")
+                      ? <g transform={`scale(${+(o.size / ARMS_UNIT).toFixed(5)})`} dangerouslySetInnerHTML={innerHtml(o)} />
+                      : <g dangerouslySetInnerHTML={{ __html: armsPlaceholder(o) }} />}
+                  </g>
+                ) : (
                   <g key={o.id} data-ov={o.id} transform={overlayTransform(o, false)} className={picked.has(o.id) ? "fs-sel" : undefined}
                     onPointerDown={e => onOverlayDown(e, o, "paint")} dangerouslySetInnerHTML={innerHtml(o)} />
-                ))}
+                )))}
                 {borders.map((pos, i) => (spec!.dir === "h" ? (
                   <g key={`g${i}`} className="fs-border-grip h" onPointerDown={e => onBorderDown(e, i)}>
                     <rect className="fs-grip-hit" x={FLAG_W - 48 * upp} y={pos - 22 * upp} width={48 * upp} height={44 * upp} fill="rgba(0,0,0,0)" />
@@ -1338,6 +1471,19 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
                   const b = overlayBox(o)
                   return <rect key={`sb${o.id}`} className={`fs-box${o.hidden ? " hidden" : ""}`} transform={`translate(${o.x} ${o.y}) rotate(${o.rot})`} x={b.x} y={b.y} width={b.w} height={b.h} />
                 })}
+                {/* Part of a coat of arms picked in Layers: where it is, from its box in the file. */}
+                {partSel && selOverlay && !selOverlay.hidden && (() => {
+                  const o = selOverlay, r = armsPartRect(o, partSel)
+                  if (!r) return null
+                  // A hidden part's place is only dashed, so it never reads as a white frame drawn there.
+                  const off = !!o.edits?.hidden?.includes(partSel)
+                  return (
+                    <g key="partbox" className="fs-pbox" transform={`translate(${o.x} ${o.y}) rotate(${o.rot})`}>
+                      {!off && <rect className="fs-box under" x={r.x} y={r.y} width={r.w} height={r.h} />}
+                      <rect className={`fs-box${off ? " hidden" : ""}`} x={r.x} y={r.y} width={r.w} height={r.h} />
+                    </g>
+                  )
+                })()}
                 {selOverlay && !selOverlay.hidden && (() => {
                   const o = selOverlay
                   // A small symbol's handles sit around a fingertip-sized box, so they never cover it.
@@ -1442,40 +1588,43 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   const editPanel = (
     <div className="fs-panel">
       {!wide && stripEl}
+      {selArms && armsStrip(selArms)}
       <h2 className="fs-h">Colour</h2>
       <div style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 34 }}>
         {sel ? (
           <>
             <span className="fs-swatch" style={{ background: shownHex ?? "transparent" }} />
-            <div style={{ display: "grid", lineHeight: 1.3 }}>
+            <div style={{ display: "grid", lineHeight: 1.3, minWidth: 0 }}>
               <b style={{ fontSize: 14, color: T.text }}>
-                {sel.k === "part" ? "This shape" : sel.k === "color" ? `Every part in this colour` : sel.k === "multi" ? `${multiOvs.length + multiParts.length} picked` : selOverlay ? overlayName(selOverlay) : ""}
+                {sel.k === "part" ? "This shape" : sel.k === "color" ? `Every part in this colour` : sel.k === "multi" ? `${multiOvs.length + multiParts.length} picked`
+                  : sel.k === "ov" && sel.part && selOverlay ? armsPartName(selOverlay.arms ?? "", sel.part)
+                    : sel.k === "ov" && sel.arms ? "This colour, all through the coat of arms"
+                      : selOverlay ? overlayName(selOverlay) : ""}
               </b>
-              <span style={{ fontSize: 12, color: T.muted }}>{sel.k === "multi" ? (multiHex?.toUpperCase() ?? "Mixed colours") : selectedHex?.toUpperCase() ?? (selOverlay?.kind === "arms" && !armsReady(selOverlay.arms ?? "")
-                ? (armsFailed.includes(armsCode(selOverlay.arms ?? "")) ? "Didn't load" : "Loading…")
-                : selOverlay && isArt(selOverlay) ? "Its own colours" : "Pattern")}</span>
+              <span style={{ fontSize: 12, color: T.muted }}>{sel.k === "multi" ? (multiHex?.toUpperCase() ?? "Mixed colours")
+                : sel.k === "ov" && sel.part ? `${selectedHex?.toUpperCase() ?? ""} · its main colour${selOverlay?.edits?.hidden?.includes(sel.part) ? " · hidden" : ""}`
+                  : selectedHex?.toUpperCase() ?? (selOverlay?.kind === "arms" && !armsReady(selOverlay.arms ?? "")
+                    ? (armsFailed.includes(armsCode(selOverlay.arms ?? "")) ? "Didn't load" : "Loading…")
+                    : selOverlay?.kind === "arms" && selOverlay.edits?.recolor ? "Recoloured"
+                      : selOverlay && isArt(selOverlay) ? "Its own colours" : "Pattern")}</span>
             </div>
           </>
         ) : (
           <span style={{ fontSize: 13, color: T.muted }}>Tap any part of the flag, or a colour in the strip, to change it.</span>
         )}
       </div>
-      <div className="fs-palette">
-        {FLAG_PALETTE.map(c => (
-          <button key={c} className={`fs-chip big${shownHex === c.toLowerCase() ? " on" : ""}`} style={{ background: c }}
-            aria-label={`Colour ${c}`} title={c} onClick={() => applyColor(c)} />
-        ))}
-        <label className="fs-chip big fs-custom" title="Pick any colour">
-          <input type="color" id="fs-custom" aria-label="Pick any colour" value={shownHex ?? "#888888"}
-            onChange={e => applyColor(e.target.value)} />
-        </label>
-      </div>
+      <PaletteGrid value={shownHex} onPick={c => applyColor(c)} inputId="fs-custom" />
 
       {selOverlay && (
         <div style={{ display: "grid", gap: 12, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
           <h2 className="fs-h">{overlayName(selOverlay)}{selOverlay.hidden ? " · hidden" : ""}</h2>
           {selOverlay.kind === "arms" && armsByCode.get(armsCode(selOverlay.arms ?? "")) && (
             <ArmsCreditText c={armsByCode.get(armsCode(selOverlay.arms ?? ""))!} />
+          )}
+          {selOverlay.kind === "arms" && (
+            <button className="fs-secondary" onClick={() => { const id = selOverlay.id; setOpenArms(l => (l.includes(id) ? l : [...l, id])); setTab("layers") }}>
+              <LayersIcon size={16} /> Hide or recolour its parts{armsPartIds(selOverlay.arms ?? "") ? ` · ${armsPartIds(selOverlay.arms ?? "")!.length}` : ""}
+            </button>
           )}
           {symbolCredit(selOverlay.kind) && <ArmsCreditText c={symbolCredit(selOverlay.kind)!} />}
           {isArt(selOverlay) && selOverlay.color && (
@@ -1580,10 +1729,10 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
           </button>
         ))}
       </div>
-      <button className="fs-primary" onClick={exportPng} disabled={!baseText || busy}>
-        <Download size={17} /> {busy ? "Making PNG…" : "Download PNG"}
+      <button className="fs-primary" onClick={exportPng} disabled={!baseText || !!busy}>
+        <Download size={17} /> {busy === "png" ? "Making PNG…" : "Download PNG"}
       </button>
-      <button className="fs-secondary" onClick={exportSvg} disabled={!baseText}>Download SVG</button>
+      <button className="fs-secondary" onClick={exportSvg} disabled={!baseText || !!busy}>{busy === "svg" ? "Making SVG…" : "Download SVG"}</button>
       {(hasArms || usedArt.length > 0) && (
         <div className="fs-credits">
           <h2 className="fs-h">Credits</h2>
@@ -1648,11 +1797,27 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   )
 
   const kindLabel = (o: Overlay) => (o.kind === "emblem" ? "Emblem" : o.kind === "arms" ? "Coat of arms" : o.kind === "image" ? "Picture" : "Symbol")
+  const editsLabel = (o: Overlay) => {
+    const n = o.edits?.hidden?.length ?? 0
+    return o.kind !== "arms" || !o.edits ? "" : [o.edits.recolor && !o.color ? "recoloured" : "", n ? `${n} ${n === 1 ? "part" : "parts"} hidden` : ""].filter(Boolean).join(" · ")
+  }
+  // A coat of arms' parts, under its row in Layers once its arrow is opened.
+  const armsPartsList = (o: Overlay) => (
+    <ArmsPartsList
+      o={o} name={overlayName(o)} state={armsSvgState(o.arms ?? "")} named={armsPartsLoaded() || partsFailed}
+      picked={sel?.k === "ov" && sel.id === o.id ? sel.part : undefined}
+      onPick={part => pickArmsPart(o.id, part)} onHide={part => hideArmsPart(o.id, part)}
+      onColour={(part, hex) => applyColor(hex, { k: "ov", id: o.id, part })}
+      onReset={part => editArms(o.id, x => armsSetPartColour(x, part, null))}
+      onRetry={() => { setPartsFailed(false); setArmsRetry(t => t + 1) }}
+    />
+  )
   const layersPanel = (
     <LayersPanel
       overlays={design.overlays} partRows={partRows} sel={sel} multi={multiMode} wide={wide}
       onMulti={on => { setMultiMode(on); if (on && sel && sel.k !== "multi") setSel({ k: "multi", ov: selOvIds(sel), p: selPartIds(sel) }) }}
-      name={overlayName} sub={o => [kindLabel(o), o.outline ? "outline" : "", o.color ? o.color.toUpperCase() : "own colours"].filter(Boolean).join(" · ")}
+      name={overlayName} sub={o => [kindLabel(o), o.outline ? "outline" : "", o.color ? o.color.toUpperCase() : o.kind === "arms" && o.edits?.recolor ? "" : "own colours", editsLabel(o)].filter(Boolean).join(" · ")}
+      armsOpen={id => openArms.includes(id)} onArmsToggle={toggleArmsOpen} armsParts={armsPartsList}
       preview={o => {
         const b = overlayBox(o), pad = Math.max(b.w, b.h) * 0.08
         return { vb: `${(b.x - pad).toFixed(1)} ${(b.y - pad).toFixed(1)} ${(b.w + 2 * pad).toFixed(1)} ${(b.h + 2 * pad).toFixed(1)}`, html: innerHtml(o, `lp-${o.id}`) }
@@ -1825,8 +1990,9 @@ function MinePanel({ library, currentId, onOpen, onDelete }:
 // grip drags it up or down, and "Select several" picks a group to hide, move,
 // recolour or delete together.
 const PIECES_SHOWN = 24
-function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub, preview, onPickOv, onPickPart, onClear, onHide, onMove, onPlace, onDuplicate, onDelete, onEdit }: {
+function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub, preview, onPickOv, onPickPart, onClear, onHide, onMove, onPlace, onDuplicate, onDelete, onEdit, armsOpen, onArmsToggle, armsParts }: {
   overlays: Overlay[]; partRows: PartRow[]; sel: Sel; multi: boolean; wide: boolean; onMulti: (on: boolean) => void
+  armsOpen: (id: string) => boolean; onArmsToggle: (id: string) => void; armsParts: (o: Overlay) => ReactNode
   name: (o: Overlay) => string; sub: (o: Overlay) => string; preview: (o: Overlay) => { vb: string; html: { __html: string } }
   onPickOv: (id: string) => void; onPickPart: (i: number) => void; onClear: () => void
   onHide: (ov: string[], parts: number[]) => void; onMove: (ids: string[], dir: 1 | -1) => void; onPlace: (id: string, to: number) => void
@@ -1844,7 +2010,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
   const listRef = useRef<HTMLDivElement>(null)
   const selKey = JSON.stringify(sel)
   useEffect(() => {
-    const row = listRef.current?.querySelector<HTMLElement>(".fs-lrow.on")
+    const row = listRef.current?.querySelector<HTMLElement>(".fs-prow.on") ?? listRef.current?.querySelector<HTMLElement>(".fs-lrow.on")
     row?.scrollIntoView?.({ block: "nearest" })
   }, [selKey])
 
@@ -1925,8 +2091,9 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
                         if (drag?.id !== o.id) return
                         // Measured as it moves (its actions have opened under it by now): rows it
                         // passes move by its own height; it moves a place per other row's height.
+                        // (A coat of arms' open parts list doesn't count: its row does.)
                         const item = e.currentTarget.closest(".fs-litem") as HTMLElement
-                        const other = [...(item.parentElement?.children ?? [])].find(x => x !== item) as HTMLElement | undefined
+                        const other = [...(item.parentElement?.children ?? [])].find(x => x !== item)?.querySelector<HTMLElement>(".fs-lrow")
                         setDrag({ ...drag, dy: e.clientY - drag.y0, h: (other?.offsetHeight ?? 56) + 4, block: item.offsetHeight + 4 })
                       }}
                       onPointerUp={() => {
@@ -1942,6 +2109,12 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
                     <svg className="fs-lprev" viewBox={p.vb} aria-hidden="true"><g dangerouslySetInnerHTML={p.html} /></svg>
                     <span className="fs-ltext"><b>{name(o)}</b><small>{o.hidden ? "Hidden · " : ""}{sub(o)}</small></span>
                   </button>
+                  {o.kind === "arms" && !multi && (
+                    <button className="fs-lchev" aria-expanded={armsOpen(o.id)} aria-label={`${armsOpen(o.id) ? "Hide" : "Show"} the parts of ${name(o)}`}
+                      title={armsOpen(o.id) ? "Hide its parts" : "Its parts: hide or recolour them"} onClick={() => onArmsToggle(o.id)}>
+                      <ChevronDown size={18} />
+                    </button>
+                  )}
                   {eye(!!o.hidden, name(o), () => onHide([o.id], []))}
                 </div>
                 {open && (
@@ -1953,6 +2126,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
                     {colourBtn}
                   </div>
                 )}
+                {o.kind === "arms" && !multi && armsOpen(o.id) && armsParts(o)}
               </div>
             )
           })}
@@ -1986,6 +2160,67 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
         <button className="fs-secondary" onClick={() => setAllPieces(true)}>Show all {partRows.length} pieces</button>
       )}
       {!partRows.length && <span role="status" style={{ fontSize: 13, color: T.muted }}>Loading the flag's pieces…</span>}
+    </div>
+  )
+}
+
+// A coat of arms' parts, top first (Andorra: its frame, the cows, the
+// quarters…), each with a picture of it, an eye to leave it out and a swatch
+// for its main colour. Tap a part to see where it is on the flag.
+function ArmsPartsList({ o, name, state, named, picked, onPick, onHide, onColour, onReset, onRetry }: {
+  o: Overlay; name: string; state: "ready" | "loading" | "failed"; named: boolean; picked?: string
+  onPick: (part: string) => void; onHide: (part: string) => void; onColour: (part: string, hex: string) => void
+  onReset: (part: string) => void; onRetry: () => void
+}) {
+  const [picking, setPicking] = useState<string | null>(null)
+  const code = o.arms ?? ""
+  const rows = useMemo(() => (state === "ready" && named ? (armsPartIds(code) ?? []).map(id => ({
+    id, name: armsPartName(code, id), hidden: !!o.edits?.hidden?.includes(id), hex: armsPartColour(o, id),
+    changed: typeof o.edits?.recolor?.[id] === "string", preview: armsPartPreviewUrl(o, id),
+  })) : null), [code, o.edits, state, named]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!rows) {
+    return (
+      <div className="fs-parts">
+        {state === "failed" ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span className="fs-pnote">Its parts didn't load. Check your connection.</span>
+            <button className="fs-mini" onClick={onRetry}><RefreshCw size={12} /> Try again</button>
+          </div>
+        ) : <span role="status" className="fs-pnote">Loading its parts…</span>}
+      </div>
+    )
+  }
+  return (
+    <div className="fs-parts" role="list" aria-label={`Parts of the ${name}`}>
+      <span className="fs-pnote">{rows.length} {rows.length === 1 ? "part" : "parts"}, top first. Tap one to find it on the flag.</span>
+      {rows.map(r => {
+        const on = picked === r.id, open = picking === r.id
+        return (
+          <div key={r.id} role="listitem" className="fs-litem">
+            <div className={`fs-lrow fs-prow${on ? " on" : ""}${r.hidden ? " off" : ""}`}>
+              <button className="fs-lmain" aria-pressed={on} onClick={() => onPick(r.id)}>
+                {r.preview ? <img className="fs-pprev" src={r.preview} alt="" decoding="async" /> : <span className="fs-pprev" />}
+                <span className="fs-ltext"><b>{r.name}</b><small>{r.hidden ? "Hidden" : `${r.hex?.toUpperCase() ?? ""}${r.changed ? " · changed" : ""}`}</small></span>
+              </button>
+              <button className="fs-pswatch" aria-expanded={open} aria-label={`Colour of ${r.name}`} title="Change its colour"
+                onClick={() => { setPicking(open ? null : r.id); if (!open && !on) onPick(r.id) }}>
+                <span style={{ background: r.hex ?? "transparent" }} />
+              </button>
+              <button className="fs-leye" aria-label={`${r.hidden ? "Show" : "Hide"} ${r.name}`} aria-pressed={r.hidden} title={r.hidden ? "Show" : "Hide"} onClick={() => onHide(r.id)}>
+                {r.hidden ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+            {(open || r.changed) && (
+              <div className="fs-pacts">
+                {open && <PaletteGrid value={r.hex} onPick={hex => onColour(r.id, hex)} label={`Colours for ${r.name}`} />}
+                {r.changed && (
+                  <button className="fs-mini" onClick={() => onReset(r.id)} aria-label={`Reset the colour of ${r.name}`}><RefreshCw size={12} /> Reset</button>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -2132,11 +2367,16 @@ function DesignCheck({ design, colours, parts, hasText }: { design: Design; colo
 
 function DesignThumb({ design }: { design: Design }) {
   const [uri, setUri] = useState<string | null>(null)
+  // An object URL, not a data URL: a coat of arms can make the SVG a megabyte or more.
   useEffect(() => {
-    let live = true
+    let live = true, url = ""
     Promise.all([loadBase(design), ensureEmblems(design)])
-      .then(([t]) => { if (live) setUri(svgDataUri(composeFull(t, design).svg)) }).catch(() => {})
-    return () => { live = false }
+      .then(([t]) => {
+        if (!live) return
+        url = URL.createObjectURL(new Blob([composeFull(t, design).svg], { type: "image/svg+xml" }))
+        setUri(url)
+      }).catch(() => {})
+    return () => { live = false; if (url) URL.revokeObjectURL(url) }
   }, [design])
   return uri ? <img src={uri} alt="" className="fs-thumb" /> : <div className="fs-thumb" style={{ background: T.surfaceHi }} />
 }
@@ -2161,6 +2401,22 @@ function TabBar({ tabs, tab, onTab, innerRef }: { tabs: [Tab, string][]; tab: Ta
       {tabs.map(([t, label]) => (
         <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => onTab(t)}>{label}</button>
       ))}
+    </div>
+  )
+}
+
+/** The flag colours and a custom colour: Edit's palette, also a part's colour picker in Layers. */
+function PaletteGrid({ value, onPick, inputId, label }: { value: string | null; onPick: (hex: string) => void; inputId?: string; label?: string }) {
+  return (
+    <div className="fs-palette" role="group" aria-label={label}>
+      {FLAG_PALETTE.map(c => (
+        <button key={c} className={`fs-chip big${value === c.toLowerCase() ? " on" : ""}`} style={{ background: c }}
+          aria-label={`Colour ${c}`} title={c} onClick={() => onPick(c)} />
+      ))}
+      <label className="fs-chip big fs-custom" title="Pick any colour">
+        <input type="color" id={inputId} aria-label="Pick any colour" value={value ?? "#888888"}
+          onChange={e => onPick(e.target.value)} />
+      </label>
     </div>
   )
 }
@@ -2249,6 +2505,24 @@ const CSS = `
 .fs-lcheck { flex: none; width: 24px; height: 24px; margin-left: 12px; border-radius: 6px; border: 2px solid ${T.lineHi}; display: grid; place-items: center; color: ${T.surface}; }
 .fs-lcheck.on { background: ${T.text}; border-color: ${T.text}; }
 .fs-lsub { display: grid; gap: 4px; border-top: 1px solid ${T.line}; padding-top: 12px; margin-top: 4px; }
+/* A coat of arms' parts, indented under its row. */
+.fs-lchev { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: ${T.muted}; cursor: pointer; padding: 0; touch-action: manipulation; }
+.fs-lchev[aria-expanded="true"] { color: ${T.text}; }
+.fs-lchev[aria-expanded="true"] svg { transform: rotate(180deg); }
+.fs-lchev:hover, .fs-leye:hover, .fs-pswatch:hover { color: ${T.text}; }
+.fs-parts { display: grid; gap: 4px; margin: 0 0 8px 20px; padding-left: 8px; border-left: 2px solid ${T.line}; min-width: 0; }
+.fs-pnote { font-size: 12px; color: ${T.muted}; padding: 4px 0 4px 4px; }
+.fs-prow { min-height: 52px; }
+.fs-prow .fs-lmain { padding-left: 4px; }
+.fs-pprev { flex: none; width: 40px; height: 40px; border-radius: 6px; background: ${tint(T.text, 0.1)}; box-shadow: 0 0 0 1px ${tint(T.text, 0.12)}; object-fit: contain; padding: 4px; box-sizing: border-box; display: block; }
+.fs-lrow.off .fs-pprev { opacity: .45; }
+.fs-pswatch { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; cursor: pointer; padding: 0; touch-action: manipulation; }
+.fs-pswatch > span { width: 28px; height: 28px; border-radius: 50%; box-shadow: 0 0 0 1px ${tint(T.text, 0.25)}; }
+.fs-pswatch[aria-expanded="true"] > span { box-shadow: 0 0 0 2px ${T.surface}, 0 0 0 4px ${T.text}; }
+.fs-pacts { display: grid; gap: 8px; padding: 0 0 8px 4px; justify-items: start; }
+.fs-pacts .fs-palette { width: 100%; }
+.fs-astrip { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid ${T.line}; }
+.fs-box.under { stroke: ${T.surface}; stroke-dasharray: none; stroke-width: 3.5; opacity: .9; }
 .fs-card-preview { width: 100%; border-radius: 8px; box-shadow: 0 0 0 1px ${T.line}; display: block; }
 .fs-mini:disabled { opacity: .45; cursor: default; }
 .fs-guide { stroke: ${T.cyan}; stroke-width: 2; stroke-dasharray: 8 6; pointer-events: none; vector-effect: non-scaling-stroke; }

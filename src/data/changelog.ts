@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-28",
+    title: "Edit any coat of arms, piece by piece",
+    items: [
+      "In Flag Studio, a coat of arms on your flag now has an arrow in Layers that opens all its parts: hide one with the eye, or tap its colour to change it. Andorra's cows can turn blue, or go entirely.",
+      "Select a coat of arms and Edit shows its colours: tap one to change it everywhere in the arms (all red to green, say). Coats of arms are now sharp vector drawings at any size, including big downloads.",
+    ],
+  },
+  {
+    date: "2026-11-28",
     title: "Flag Studio: layers, outlines and easier dragging",
     items: [
       "A new Layers tab lists every piece of your flag, down to each part of a crest like Andorra's: tap one to select it, hide it with the eye, drag to reorder, or pick several to move, recolour or delete together.",

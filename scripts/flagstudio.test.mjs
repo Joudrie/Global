@@ -357,3 +357,149 @@ test('symbol artwork from Commons is credited, each file once, hidden ones left 
   assert.ok(S.needsCredit('CC BY-SA 4.0') && S.needsCredit('CC BY 1.0'))
   assert.ok(!S.needsCredit('CC0') && !S.needsCredit('Public domain'))
 })
+
+// ── Editable coats of arms: parts hidden or recoloured ────────────────────
+// A coat of arms layer keeps its edits ({hidden, recolor}, see
+// src/utils/armsParts.ts) in the design, in links and in exports.
+
+const AD_SVG = fs.readFileSync(path.join(ROOT, 'public/arms-svg/ad.svg'), 'utf8')
+const armsOv = (edits, extra = {}) => ({ id: 'ad1', kind: 'arms', arms: 'ad', x: 500, y: 333, size: 400, rot: 0, color: '', ...(edits ? { edits } : {}), ...extra })
+const ADORRA_EDITS = { hidden: ['cows'], recolor: { 'mitre-and-crozier': '#0055ff', '*': { '#d52b1e': '#00aa00' } } }
+
+test('a coat of arms keeps its edits in a share link, written short', () => {
+  const d = { ...S.newDesign('layout:tricolour-v', 'Blue cows'), overlays: [armsOv(ADORRA_EDITS, { outline: 2 }), { id: 's', kind: 'star5', x: 100, y: 100, size: 80, rot: 0, color: '#ffffff' }] }
+  const code = S.encodeDesign(d)
+  const json = JSON.parse(Buffer.from(code, 'base64url').toString())
+  // Part ids as they are, colours without "#" and in three digits when they can be.
+  assert.deepEqual(json.o[0], ['arms', 500, 333, 400, 0, '', 'ad', { l: 2, x: ['cows'], c: { 'mitre-and-crozier': '05f' }, a: { d52b1e: '0a0' } }])
+  assert.deepEqual(json.o[1], ['star5', 100, 100, 80, 0, '#ffffff'], 'other layers carry nothing extra')
+  assert.ok(code.length < 260, `link is ${code.length} characters`)
+  const back = S.decodeDesign(code)
+  assert.deepEqual(back.overlays[0].edits, ADORRA_EDITS)
+  assert.equal(back.overlays[0].outline, 2)
+  assert.equal(back.overlays[1].edits, undefined)
+  // And it reads back to the same link.
+  assert.equal(S.encodeDesign({ ...back, name: 'Blue cows' }), code)
+})
+
+test('links from before arms could be edited still open, unchanged', () => {
+  const old = link({ n: 'Old arms', b: 'layout:plain', p: {}, o: [['arms', 700, 333, 300, 0, '', 'ad', { h: 1 }], ['arms', 300, 333, 300, 0, '#ffffff', 'fr']] })
+  const d = S.decodeDesign(old)
+  assert.deepEqual(d.overlays.map(o => [o.arms, o.hidden, o.edits]), [['ad', true, undefined], ['fr', undefined, undefined]])
+  assert.ok(d.overlays.every(o => !('edits' in o)))
+  assert.equal(S.encodeDesign(d), old)
+  // The Layers-era link above too.
+  assert.ok(S.decodeDesign(PRE_LAYERS).overlays.every(o => !('edits' in o)))
+})
+
+test('edits in a link are checked: bad part ids and colours are dropped', () => {
+  const row = (code, opt) => ['arms', 500, 333, 300, 0, '', code, opt]
+  // Before a country's parts are known, ids are only checked for their shape.
+  const early = S.decodeDesign(link({ n: 'Odd', b: 'layout:plain', p: {}, o: [row('fr', {
+    x: ['Bad Id', '../x', 'ok-part', 5, 'a'.repeat(60), 'ok-part', '__proto__'],
+    c: { 'ok-part': 'nothex', shield: '#12345', crown: 'abc', '*': '000', '<b>': 'fff', 'x"y': '000' },
+    a: { zzzzzz: '000', fff: 'fff', d52b1e: '0f0', '#000': 'not a colour' },
+  })] }))
+  assert.deepEqual(early.overlays[0].edits, { hidden: ['ok-part'], recolor: { crown: '#aabbcc', '*': { '#d52b1e': '#00ff00' } } })
+  // Nothing at all left: no edits key.
+  const none = S.decodeDesign(link({ n: 'Odd', b: 'layout:plain', p: {}, o: [row('fr', { x: 'cows', c: [1], a: 'red' })] }))
+  assert.ok(!('edits' in none.overlays[0]))
+  assert.equal({}.polluted, undefined)
+  // Once its SVG has loaded, a part Andorra doesn't have is dropped too.
+  assert.ok(S.primeArmsSvg('ad', AD_SVG))
+  assert.ok(!S.primeArmsSvg('fr', '<!doctype html><html></html>'), 'the app page is not a coat of arms')
+  const ad = S.decodeDesign(link({ n: 'Odd', b: 'layout:plain', p: {}, o: [row('ad', { x: ['cows', 'no-such-part'], c: { 'no-such-part': '000', cows: '00f' } })] }))
+  assert.deepEqual(ad.overlays[0].edits, { hidden: ['cows'], recolor: { cows: '#0000ff' } })
+  // A design opened before its parts were known is checked again once they are.
+  const d = { overlays: [armsOv({ hidden: ['cows', 'ghost'] }), armsOv(undefined, { id: 'x' })] }
+  const pruned = S.pruneArmsEdits(d)
+  assert.deepEqual(pruned.overlays[0].edits, { hidden: ['cows'] })
+  assert.equal(pruned.overlays[1], d.overlays[1])
+  assert.equal(S.pruneArmsEdits(pruned), pruned, 'same object when nothing changes')
+})
+
+test('the exported coat of arms is the edited vector: recoloured, hidden parts left out', () => {
+  S.primeArmsSvg('ad', AD_SVG)
+  const o = armsOv(ADORRA_EDITS)
+  const svg = S.overlayMarkup(o)
+  assert.match(svg, /^<g transform="translate\(500\.0 333\.0\) rotate\(0\)"><g transform="scale\(0\.4\)"><svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 650 700" x="-464\.29" y="-500" width="928\.57" height="1000">/)
+  assert.doesNotMatch(svg, /<image/, 'no PNG')
+  assert.doesNotMatch(svg, /data-part="cows"/, 'the cows are gone')
+  assert.ok(svg.includes('data-part="motto"') && svg.includes('data-part="frame"'), 'the rest is there')
+  assert.doesNotMatch(svg, /#d52b1e/, 'no red left')
+  assert.match(svg, /<g data-part="top-left-quarter"[^\n]*fill="#00aa00"/, 'red is green everywhere')
+  const mitre = svg.split('\n').filter(l => l.startsWith('<g data-part="mitre-and-crozier"')).join('')
+  assert.ok(mitre.includes('#0055ff') && !mitre.includes('fill="#ffffff"'), "the mitre's main colour")
+  assert.ok(svg.split('\n').filter(l => l.startsWith('<g data-part="frame"')).join('').includes('#ffffff') === AD_SVG.split('\n').filter(l => l.startsWith('<g data-part="frame"')).join('').includes('#ffffff'), 'white elsewhere is left alone')
+  // Unedited, it's the file as it is.
+  const plain = S.overlayMarkup(armsOv())
+  for (const l of AD_SVG.trimEnd().split('\n').slice(1, -1)) assert.ok(plain.includes(l), 'every part line as in the file')
+  // Resizing only changes the scale; outlined, it's traced from the edited drawing.
+  assert.equal(S.armsUnitInner({ ...o, size: 90 }), S.armsUnitInner(o))
+  assert.match(S.overlayMarkup({ ...o, outline: 3 }), /<filter id="ol-ad1"[^>]*>.*<\/filter><g filter="url\(#ol-ad1\)"><svg [^>]*>\n<g data-part=/s)
+  assert.doesNotMatch(S.overlayMarkup({ ...o, outline: 3 }), /data-part="cows"/)
+})
+
+test('two copies of an edited coat of arms keep their gradients and clips apart', () => {
+  // Ecuador's file has shared defs and part gradients (ids r0…, p3g0…).
+  const text = fs.readFileSync(path.join(ROOT, 'public/arms-svg/ec.svg'), 'utf8')
+  assert.ok(S.primeArmsSvg('ec', text))
+  assert.match(text, /\sid="/)
+  const a = S.overlayMarkup(armsOv(undefined, { id: 'one', arms: 'ec' })), b = S.overlayMarkup(armsOv(undefined, { id: 'two', arms: 'ec' }))
+  const ids = s => [...s.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])
+  assert.ok(ids(a).length > 0 && ids(a).every(id => id.startsWith('aone-')))
+  assert.equal(new Set([...ids(a), ...ids(b)]).size, ids(a).length + ids(b).length, 'no id twice on one page')
+  for (const m of a.matchAll(/url\(#([^)]+)\)|href="#([^"]+)"/g)) assert.ok(ids(a).includes(m[1] ?? m[2]), `points at #${m[1] ?? m[2]}`)
+})
+
+test('arms edits: hide a part, set its colour, recolour one colour everywhere, reset', () => {
+  S.primeArmsSvg('ad', AD_SVG)
+  let o = armsOv()
+  assert.equal(S.armsPartColour(o, 'cows'), '#d52b1e')
+  // The cows blue, then hidden.
+  o = S.armsSetPartColour(o, 'cows', '#1F4FBF')
+  assert.deepEqual(o.edits, { recolor: { cows: '#1f4fbf' } })
+  assert.equal(S.armsPartColour(o, 'cows'), '#1f4fbf')
+  o = S.armsHidePart(o, 'cows', true)
+  assert.deepEqual(o.edits.hidden, ['cows'])
+  // All red to green: the colour list says what's red now and where it comes from.
+  const red = S.armsColourList(o).find(c => c.hex === '#d52b1e')
+  assert.deepEqual(red, { hex: '#d52b1e', from: ['#d52b1e'], own: [] })
+  o = S.armsRecolourAll(o, red, '#00aa00')
+  const list = S.armsColourList(o)
+  assert.ok(list.some(c => c.hex === '#00aa00') && !list.some(c => c.hex === '#d52b1e'))
+  assert.equal(S.armsPartColour(o, 'top-left-quarter'), '#00aa00')
+  assert.equal(S.armsPartColour(o, 'cows'), '#1f4fbf', "a part's own colour wins")
+  // Picking the green again changes the same parts, even onto a colour already there.
+  const green = list.find(c => c.hex === '#00aa00')
+  o = S.armsRecolourAll(o, green, '#fedd00')
+  o = S.armsRecolourAll(o, green, '#00aa00')
+  assert.equal(S.armsPartColour(o, 'top-right-quarter'), '#fedd00', 'the gold was never part of it')
+  assert.equal(S.armsPartColour(o, 'stripes-top-right'), '#00aa00')
+  // Back to red: no change left to keep.
+  o = S.armsRecolourAll(o, green, '#d52b1e')
+  assert.deepEqual(o.edits, { hidden: ['cows'], recolor: { cows: '#1f4fbf' } })
+  // Reset: the colours go, the hidden cows stay; showing them again leaves no edits.
+  o = S.armsResetColours(S.armsSetPartColour(o, 'motto', '#000000'))
+  assert.deepEqual(o.edits, { hidden: ['cows'] })
+  o = S.armsHidePart(o, 'cows', false)
+  assert.ok(!('edits' in o))
+  // The cows' box on the flag, in the layer's frame (400 tall, 371 wide, centred on 0,0):
+  // the file's box scaled by 400 / 700, right of centre and in the lower half of the shield.
+  const r = S.armsPartRect(armsOv(), 'cows'), k = 400 / 700
+  const near = (a, b) => Math.abs(a - b) < 0.01
+  assert.ok(near(r.x, -650 * k / 2 + 360.5 * k) && near(r.y, -200 + 333.7 * k) && near(r.w, 117.7 * k) && near(r.h, 163.7 * k), JSON.stringify(r))
+  assert.ok(r.x > 0 && r.x + r.w < 650 * k / 2 && r.y + r.h < 200)
+  assert.equal(S.armsPartRect(armsOv(), 'nope'), null)
+  assert.deepEqual(S.armsPartIds('ad').at(-1), 'frame', 'top first')
+})
+
+test('the parts names load on demand and name every part', async () => {
+  const data = await S.loadArmsParts()
+  assert.equal(data.get('ad').parts.length, S.armsPartIds('ad').length)
+  assert.equal(S.armsPartName('ad', 'cows'), 'Cows')
+  assert.equal(S.armsPartName('ad', 'stripes-top-right'), 'Stripes, top right')
+  // Its parts known from the data alone (Spain's SVG isn't loaded here).
+  const es = S.decodeDesign(link({ n: 'E', b: 'layout:plain', p: {}, o: [['arms', 500, 333, 300, 0, '', 'es', { x: ['castle', 'nope'] }]] }))
+  assert.deepEqual(es.overlays[0].edits?.hidden ?? [], data.get('es').parts.some(p => p.id === 'castle') ? ['castle'] : [])
+})
