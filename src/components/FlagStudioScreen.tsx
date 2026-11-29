@@ -18,8 +18,10 @@ import {
   loadArmsArt, armsReady, armsCode, armsLibrary, emblemLibrary, armsCreditLine, symbolCredit, symbolCredits, needsCredit,
   ARMS_UNIT, armsUnitInner, armsPreviewInner, armsSvgState, armsPartIds, armsPartRect, armsPartPreviewUrl, armsPartColour, armsPartName,
   armsHidePart, armsSetPartColour, armsColourList, armsRecolourAll, armsResetColours, loadArmsParts, armsPartsLoaded, pruneArmsEdits,
-  overlayFlip, flipOverlay, mirrorOverlay, shuffleColours, pickContrasting, rerollKind, withDuplicate, sameRatio,
+  overlayFlip, flipOverlay, mirrorOverlay, shuffleColours, pickContrasting, rerollKind, withDuplicate, sameRatio, patternOf,
 } from "../utils/flagStudio"
+import { PATTERNS, STAR_KINDS, STAR_SHAPES, patternInfo, patternPath, patternShape, patternName, patternNote, cleanPattern, rerollPattern, rowsLayout } from "../utils/starPatterns"
+import type { PatternKind, StarPattern } from "../utils/starPatterns"
 import { nationCard, canvasBlob } from "../utils/nationCard"
 import { rollInto, flagSigns, followFlag, typedWords, typedFact, newSeed, rolledNothing, FACTS as FACT_KEYS } from "../utils/nationRoll"
 import type { FactField, FlagSigns } from "../utils/nationRoll"
@@ -166,7 +168,7 @@ function overlayBox(o: Overlay) {
     const { w, h } = overlaySize(o)
     b = { x: -w / 2, y: -h / 2, w, h }
   } else {
-    const s = symbolBox(o.kind, symbolOf(o.kind).d), k = o.size / 2
+    const s = o.kind === "pattern" ? patternOf(o).box : symbolBox(o.kind, symbolOf(o.kind).d), k = o.size / 2
     b = { x: s.x * k, y: s.y * k, w: s.w * k, h: s.h * k }
   }
   return { ...b, x: o.fx ? -(b.x + b.w) : b.x, y: o.fy ? -(b.y + b.h) : b.y }
@@ -408,7 +410,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     const c = innerCache.current.get(key)
     const sized = preview || o.kind !== "arms"
     if (c && c.tick === emblemTick && c.o.kind === o.kind && (!sized || c.o.size === o.size) && c.o.color === o.color && c.o.outline === o.outline && c.o.emblem === o.emblem
-      && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio && c.o.edits === o.edits) return c.html
+      && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio && c.o.edits === o.edits && c.o.pattern === o.pattern) return c.html
     const body = o.kind !== "arms" ? overlayBody(o, uid) : preview ? armsPreviewInner(o, uid) || armsPlaceholder(o) : armsUnitInner(o, uid)
     const html = { __html: body }
     innerCache.current.set(key, { o, tick: emblemTick, html })
@@ -817,6 +819,9 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       void loadArmsArt(a.code).catch(() => { /* the effect above says so */ })
       const { edits: _edits, ...rest } = o // its edits were for the other country's parts
       next = { ...rest, arms: a.code, ratio: a.ratio }
+    } else if (o.kind === "pattern") {
+      // Another arrangement at a count real flags use, in the same star and colour.
+      next = { ...o, pattern: rerollPattern(cleanPattern(o.pattern)) }
     } else {
       const own = repOf(o.color)
       // Measured against its whole square, not the old shape: a new symbol can reach further.
@@ -949,6 +954,46 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     if (!wide) setTab("edit")
   }
 
+  // ── Star patterns ──
+  // A new pattern lands where its real flag has it, sized like it: the ring
+  // as big as the European flag's, the Southern Cross as Australia's, an arc
+  // as Venezuela's, a line as Syria's. Rows fill the Canton layout's canton,
+  // or the middle of any other flag.
+  const addPattern = (kind: PatternKind) => {
+    const info = patternInfo(kind)
+    const pattern = cleanPattern({ kind, n: info.n, star: info.star })
+    const candidates = ["#ffffff", "#fcd116", "#c8102e", "#0b3d91", "#000000", "#007a3d"]
+    const color = strip.length
+      ? candidates.map(c => ({ c, d: Math.min(...strip.map(x => colorDistance(c, x.hex))) })).sort((a, b) => b.d - a.d)[0].c
+      : "#ffffff"
+    const box = patternShape(pattern).box
+    // The size (its longer side) that fits its stars in a w × h space.
+    const fit = (w: number, h: number) => Math.min(w / (box.w / 2), h / (box.h / 2))
+    let x = FLAG_W / 2, y = flagH / 2, size: number
+    if (kind === "rows") {
+      const canton = design.base === "layout:canton" ? { w: FLAG_W * 400 / 900, h: flagH / 2 } : null
+      if (canton) { x = canton.w / 2; y = canton.h / 2 }
+      // The US flag's stars fill 91% of its canton across and 90% down.
+      size = canton ? fit(canton.w * 0.91, canton.h * 0.9) : fit(FLAG_W * 0.5, flagH * 0.5)
+      x -= (box.x + box.w / 2) * size / 2
+      y -= (box.y + box.h / 2) * size / 2
+    } else if (kind === "line") size = fit(FLAG_W * 0.68, flagH * 0.6)
+    else size = flagH * (kind === "ring" ? 0.78 : kind === "cross" ? 0.81 : 0.65)
+    const o: Overlay = { id: newId(), kind: "pattern", pattern, x, y, size: Math.round(size), rot: 0, color }
+    commit({ ...design, overlays: [...design.overlays, o] })
+    setSel({ k: "ov", id: o.id })
+    if (!wide) setTab("edit")
+  }
+  /** A pattern's count, star or rows changed: one undo step. A line grows
+   *  with its stars, so each star keeps its size; the rest keep theirs. */
+  const setPattern = (o: Overlay, patch: Partial<StarPattern>) => {
+    const was = cleanPattern(o.pattern), next = cleanPattern({ ...was, ...patch })
+    if (next.n === was.n && next.star === was.star && !!next.grid === !!was.grid) return
+    const size = next.kind === "line" && next.n !== was.n
+      ? Math.round(Math.max(20, Math.min(FLAG_W, o.size * patternShape(was).r / patternShape(next).r))) : o.size
+    commit({ ...design, overlays: design.overlays.map(x => (x.id === o.id ? { ...x, pattern: next, size } : x)) })
+  }
+
   const fileRef = useRef<HTMLInputElement>(null)
   const addImage = async (file: File | undefined) => {
     if (!file) return
@@ -1028,7 +1073,8 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   const [allArmsColours, setAllArmsColours] = useState(false)
   const overlayName = (o: Overlay) =>
     o.kind === "emblem" ? `${EMBLEMS.find(e => e.code === o.emblem)?.name ?? "Emblem"} emblem` : o.kind === "image" ? "Your picture"
-      : o.kind === "arms" ? armsByCode.get(armsCode(o.arms ?? ""))?.name ?? "Coat of arms" : symbolOf(o.kind).name
+      : o.kind === "arms" ? armsByCode.get(armsCode(o.arms ?? ""))?.name ?? "Coat of arms"
+        : o.kind === "pattern" ? patternName(cleanPattern(o.pattern)) : symbolOf(o.kind).name
 
   const updateOverlay = (id: string, patch: Partial<Overlay>) =>
     live(d => ({ ...d, overlays: d.overlays.map(o => (o.id === id ? { ...o, ...patch } : o)) }))
@@ -1857,6 +1903,39 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     </div>
   )
 
+  // A star pattern's own settings: how many stars, which star, and for rows
+  // whether they're offset like the US flag's or straight.
+  const patternCtl = (o: Overlay) => {
+    const p = cleanPattern(o.pattern), info = patternInfo(p.kind), note = patternNote(p)
+    const canGrid = p.kind === "rows" && rowsLayout(p.n, true).rows.join() !== rowsLayout(p.n, false).rows.join()
+    return (
+      <div style={{ display: "grid", gap: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <IconBtn label="Fewer stars" onClick={() => setPattern(o, { n: p.n - 1 })} disabled={p.n <= info.min}><Minus size={16} /></IconBtn>
+          <CountField key={`${o.id}-${p.n}`} value={p.n} min={info.min} max={info.max} label="Number of stars" onChange={n => setPattern(o, { n })} />
+          <IconBtn label="More stars" onClick={() => setPattern(o, { n: p.n + 1 })} disabled={p.n >= info.max}><Plus size={16} /></IconBtn>
+          <span style={{ fontSize: 13, color: T.muted }}>stars</span>
+        </div>
+        {note && <span style={{ fontSize: 12, color: T.muted, marginTop: -4 }}>{note}</span>}
+        <div className="fs-seg fs-stars" role="radiogroup" aria-label="Star">
+          {STAR_KINDS.map(k => (
+            <button key={k} role="radio" aria-checked={p.star === k} aria-label={STAR_SHAPES[k].name} title={STAR_SHAPES[k].name}
+              className={p.star === k ? "on" : ""} onClick={() => setPattern(o, { star: k })}>
+              <svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path d={symbolOf(k).d} fill="currentColor" /></svg>
+              {STAR_SHAPES[k].points}
+            </button>
+          ))}
+        </div>
+        {canGrid && (
+          <div className="fs-seg" role="radiogroup" aria-label="Rows">
+            <button role="radio" aria-checked={!p.grid} className={!p.grid ? "on" : ""} onClick={() => setPattern(o, { grid: false })}>Offset rows</button>
+            <button role="radio" aria-checked={!!p.grid} className={p.grid ? "on" : ""} onClick={() => setPattern(o, { grid: true })}>Straight rows</button>
+          </div>
+        )}
+      </div>
+    )
+  }
+
   const editPanel = (
     <div className="fs-panel">
       {!wide && stripEl}
@@ -1898,7 +1977,8 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
           <div className={`fs-otools${selOverlay.kind === "image" ? " no-reroll" : ""}`} role="toolbar" aria-label="Reroll, flip and mirror">
             {selOverlay.kind !== "image" && (
               <IconBtn text="Reroll" onClick={() => rerollOverlay(selOverlay)}
-                label={selOverlay.kind === "emblem" ? "Reroll: another emblem" : selOverlay.kind === "arms" ? "Reroll: another coat of arms" : "Reroll: another symbol of its kind, in a new colour"}>
+                label={selOverlay.kind === "emblem" ? "Reroll: another emblem" : selOverlay.kind === "arms" ? "Reroll: another coat of arms"
+                  : selOverlay.kind === "pattern" ? "Reroll: another star pattern" : "Reroll: another symbol of its kind, in a new colour"}>
                 <Dices size={15} />
               </IconBtn>
             )}
@@ -1906,6 +1986,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
             <IconBtn label="Flip upside down" pressed={!!selOverlay.fy} onClick={() => flipSel(selOverlay, "y")}><FlipVertical2 size={15} /></IconBtn>
             <IconBtn label="Mirror: a flipped copy on the other side of the flag" text="Mirror" onClick={() => mirrorSel(selOverlay)}><SquareSplitHorizontal size={15} /></IconBtn>
           </div>
+          {selOverlay.kind === "pattern" && patternCtl(selOverlay)}
           {selOverlay.kind === "arms" && armsByCode.get(armsCode(selOverlay.arms ?? "")) && (
             <ArmsCreditText c={armsByCode.get(armsCode(selOverlay.arms ?? ""))!} />
           )}
@@ -2124,6 +2205,16 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       <input ref={fileRef} id="fs-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden
         onChange={e => { void addImage(e.target.files?.[0]); e.target.value = "" }} />
       <span style={{ fontSize: 12, color: T.muted }}>A logo, a drawing or a crest you made. Transparent PNGs work best. Pictures stay on your device.</span>
+      <h2 className="fs-h" style={{ marginTop: 4 }}>Star patterns</h2>
+      <div className="fs-symbols fs-patterns">
+        {PATTERNS.map(x => (
+          <button key={x.kind} className="fs-card fs-sym" onClick={() => addPattern(x.kind)} aria-label={`Add star pattern: ${x.name}`}>
+            <svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path d={patternPath(x.kind, x.n, x.star).d} fill={T.text} /></svg>
+            <span>{x.name}</span>
+          </button>
+        ))}
+      </div>
+      <span style={{ fontSize: 12, color: T.muted, marginTop: -4 }}>Many stars as one piece, like the European, US or Australian flag. Then pick how many and which star.</span>
       <h2 className="fs-h" style={{ marginTop: 4 }}>Symbols</h2>
       {symbolGrid("basic")}
       <h2 className="fs-h" style={{ marginTop: 4 }}>Build a crest</h2>
@@ -2133,7 +2224,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     </div>
   )
 
-  const kindLabel = (o: Overlay) => (o.kind === "emblem" ? "Emblem" : o.kind === "arms" ? "Coat of arms" : o.kind === "image" ? "Picture" : "Symbol")
+  const kindLabel = (o: Overlay) => (o.kind === "emblem" ? "Emblem" : o.kind === "arms" ? "Coat of arms" : o.kind === "image" ? "Picture" : o.kind === "pattern" ? "Star pattern" : "Symbol")
   const editsLabel = (o: Overlay) => {
     const n = o.edits?.hidden?.length ?? 0
     return o.kind !== "arms" || !o.edits ? "" : [o.edits.recolor && !o.color ? "recoloured" : "", n ? `${n} ${n === 1 ? "part" : "parts"} hidden` : ""].filter(Boolean).join(" · ")
@@ -2795,6 +2886,21 @@ function IconBtn({ label, text, onClick, disabled, pressed, keys, children }:
   )
 }
 
+/** A number to type, kept between min and max; it takes effect on Enter or
+ *  when the field is left. Remount it (a new key) when the value changes elsewhere. */
+function CountField({ value, min, max, label, onChange }: { value: number; min: number; max: number; label: string; onChange: (n: number) => void }) {
+  const [text, setText] = useState(String(value))
+  const done = () => {
+    const n = parseInt(text, 10)
+    if (Number.isFinite(n)) { const c = Math.max(min, Math.min(max, n)); setText(String(c)); if (c !== value) onChange(c) } else setText(String(value))
+  }
+  return (
+    <input className="fs-count" type="text" inputMode="numeric" pattern="[0-9]*" aria-label={`${label} (${min} to ${max})`} value={text}
+      onChange={e => setText(e.target.value.replace(/\D/g, "").slice(0, 2))} onBlur={done}
+      onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); done() } }} />
+  )
+}
+
 function Slider({ id, label, min, max, value, suffix = "", onChange, onStart, onEnd }:
   { id: string; label: string; min: number; max: number; value: number; suffix?: string; onChange: (v: number) => void; onStart: () => void; onEnd: () => void }) {
   return (
@@ -2977,6 +3083,14 @@ const CSS = `
 .fs-symbols { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
 .fs-sym { justify-items: center; text-align: center; padding: 10px 6px; }
 .fs-sym svg { width: 40px; height: 40px; }
+.fs-patterns { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.fs-patterns .fs-sym { padding: 8px 4px; }
+.fs-patterns .fs-sym svg { width: 36px; height: 36px; }
+.fs-stars button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.fs-stars svg { width: 16px; height: 16px; flex: none; }
+.fs-count { width: 56px; height: 44px; border: 1px solid ${T.line}; border-radius: 10px; background: ${T.surface}; color: ${T.text}; font-family: inherit; font-size: 16px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.fs-count:hover { border-color: ${T.lineHi}; }
+.fs-count:focus-visible { outline: 2px solid ${T.cyan}; outline-offset: 2px; }
 .fs-seg { display: flex; border: 1px solid ${T.line}; border-radius: 10px; overflow: hidden; }
 .fs-seg button { flex: 1; min-height: 44px; border: 0; background: transparent; padding: 0 4px; font-size: 12px; font-weight: 600; color: ${T.muted}; cursor: pointer; font-variant-numeric: tabular-nums; }
 .fs-seg button.on { background: ${T.text}; color: ${T.surface}; }

@@ -213,12 +213,14 @@ function signOf(kind: string): string | null {
 export function flagSigns(d: Pick<Design, "overlays" | "base">, colours: string[]): FlagSigns {
   const found = new Map<string, FlagSign & { size: number }>()
   for (const o of d.overlays) {
-    const kind = o.hidden ? null : signOf(o.kind)
+    // A star pattern (a ring of 12, rows of 50) is one piece but that many stars.
+    const stars = o.kind === "pattern" ? Math.max(1, o.pattern?.n ?? 1) : 1
+    const kind = o.hidden ? null : o.kind === "pattern" ? "star" : signOf(o.kind)
     if (!kind) continue
     const had = found.get(kind)
-    if (had) { had.n++; had.size = Math.max(had.size, o.size); continue }
+    if (had) { had.n += stars; had.size = Math.max(had.size, o.size); continue }
     const colour = /^#[0-9a-f]{6}$/i.test(o.color) ? o.color.toLowerCase() : undefined
-    found.set(kind, { kind, n: 1, size: o.size, ...(colour ? { colour } : {}) })
+    found.set(kind, { kind, n: stars, size: o.size, ...(colour ? { colour } : {}) })
   }
   const symbols: FlagSign[] = [...found.values()].sort((a, b) => b.size - a.size).map(({ size: _, ...s }) => s)
   const code = baseCountry(d.base)

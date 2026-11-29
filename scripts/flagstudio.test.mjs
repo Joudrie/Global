@@ -957,3 +957,212 @@ test('a rolled colours line follows a repainted flag; a typed one stays', () => 
   const shared = S.decodeDesign(S.encodeDesign(d))
   assert.equal(NR.followFlag(shared, red), shared)
 })
+
+// ── Star patterns ──────────────────────────────────────────────────────────
+
+const SP = await import(path.join(ROOT, 'src/utils/starPatterns.ts'))
+const pathNumbers = d => d.match(/-?\d*\.?\d+(?:e-?\d+)?/g).map(Number)
+
+test('every star pattern draws exactly its count of stars, inside the symbol box, never touching', () => {
+  for (const info of SP.PATTERNS) {
+    for (let n = info.min; n <= info.max; n++) {
+      for (const star of SP.STAR_KINDS) {
+        for (const grid of info.kind === 'rows' ? [false, true] : [false]) {
+          const s = SP.patternPath(info.kind, n, star, grid)
+          const label = `${info.kind} ${n} ${star}${grid ? ' straight' : ''}`
+          assert.equal((s.d.match(/M/g) ?? []).length, n, `${label}: one closed shape per star`)
+          assert.equal(s.stars.length, n, label)
+          const nums = pathNumbers(s.d)
+          assert.ok(nums.every(v => v >= -1.0001 && v <= 1.0001), `${label}: within -1..1`)
+          assert.ok(Math.max(...nums.map(Math.abs)) > 0.999, `${label}: reaches its box`)
+          for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+            const a = s.stars[i], b = s.stars[j]
+            assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r, `${label}: stars ${i} and ${j} overlap`)
+          }
+        }
+      }
+    }
+  }
+})
+
+test('a ring of stars is evenly spaced round its centre, the first at the top, every star upright', () => {
+  for (const n of [3, 5, 10, 12, 24]) {
+    const { stars } = SP.patternPath('ring', n, 'star5')
+    const R = Math.hypot(stars[0].x, stars[0].y)
+    for (const [i, s] of stars.entries()) {
+      assert.ok(Math.abs(Math.hypot(s.x, s.y) - R) < 1e-9, `ring ${n}: star ${i} on the circle`)
+      const want = -Math.PI / 2 + 2 * Math.PI * i / n
+      assert.ok(Math.abs(Math.atan2(s.y, s.x) - Math.atan2(Math.sin(want), Math.cos(want))) < 1e-9, `ring ${n}: star ${i} at its hour`)
+      assert.equal(s.rot, 0)
+    }
+    // Turned by one step, the ring lands on itself.
+    const a = 2 * Math.PI / n
+    for (const s of stars) {
+      const x = s.x * Math.cos(a) - s.y * Math.sin(a), y = s.x * Math.sin(a) + s.y * Math.cos(a)
+      assert.ok(stars.some(t => Math.hypot(t.x - x, t.y - y) < 1e-9), `ring ${n} is symmetric`)
+    }
+  }
+  // The European flag's proportions: each star 1/6 of the ring's radius.
+  const eu = SP.patternPath('ring', 12, 'star5').stars
+  assert.ok(Math.abs(eu[0].r / Math.hypot(eu[0].x, eu[0].y) - 1 / 6) < 1e-6)
+})
+
+test('50 stars in rows are the US canton: 9 offset rows of 6 and 5', () => {
+  const us = SP.rowsLayout(50)
+  assert.deepEqual(us.rows, [6, 5, 6, 5, 6, 5, 6, 5, 6])
+  assert.equal(us.style, 'offset')
+  // Each short row sits between the stars of the long rows around it.
+  const row = i => us.pts.filter(p => p[1] === i).map(p => p[0])
+  const [long, short] = [row(0), row(1)]
+  short.forEach((x, j) => assert.ok(Math.abs(x - (long[j] + long[j + 1]) / 2) < 1e-9))
+  assert.match(SP.patternNote({ kind: 'rows', n: 50, star: 'star5' }), /US flag/)
+  // Straight rows: the 48-star flag's 6 rows of 8.
+  assert.deepEqual(SP.rowsLayout(48, false).rows, [8, 8, 8, 8, 8, 8])
+  // Every count gets rows that add up, none of them empty, and never a lone star left at the bottom.
+  for (let n = 2; n <= 60; n++) for (const offset of [true, false]) {
+    const { rows, pts } = SP.rowsLayout(n, offset)
+    assert.equal(rows.reduce((a, b) => a + b, 0), n)
+    assert.equal(pts.length, n)
+    assert.ok(rows.every(r => r > 0))
+    // (A star under a pair, like 2 over 1, is a short row in its place, not one left over.)
+    if (rows.length > 1) assert.ok(rows.at(-1) > 1 || rows.at(-2) === 2, `${n}: a lone star at the bottom`)
+  }
+})
+
+test('the Southern Cross keeps its real proportions: Australia with five stars, New Zealand with four', () => {
+  const au = SP.patternPath('cross', 5, 'star7').stars
+  assert.deepEqual(au.map(s => s.star), ['star7', 'star7', 'star7', 'star7', 'star5'], 'Epsilon Crucis has five points')
+  assert.ok(Math.abs(au[4].r / au[0].r - 210 / 360) < 1e-9, 'Epsilon is 1/12 of the hoist, the others 1/7')
+  assert.ok(au[0].y > 0 && au[2].y < 0 && au[1].x < 0 && au[3].x > 0, 'Alpha at the foot, Gamma at the top, Beta left, Delta right')
+  assert.ok(Math.abs(au[0].x) < 1e-9 && Math.abs(au[2].x) < 1e-9, 'Alpha and Gamma straight above each other')
+  const nz = SP.patternPath('cross', 4, 'star5').stars
+  assert.equal(nz.length, 4)
+  assert.ok(nz[0].r > nz[1].r && nz[1].r > nz[3].r, 'four sizes, Alpha biggest, Delta smallest')
+  assert.deepEqual(SP.patternPath('cross', 5, 'star6').stars.map(s => s.star), Array(5).fill('star6'))
+})
+
+test('a pattern uses the same stars as the single symbols', () => {
+  for (const k of SP.STAR_KINDS) {
+    const nums = pathNumbers(S.SYMBOLS.find(s => s.kind === k).d)
+    // The second corner of a symbol star is its inner one.
+    assert.ok(Math.abs(Math.hypot(nums[2], nums[3]) - SP.STAR_SHAPES[k].inner) < 1e-3, k)
+    assert.equal(nums.length / 2, SP.STAR_SHAPES[k].points * 2, k)
+  }
+})
+
+const ringOv = (extra = {}) => ({ id: 'p', kind: 'pattern', pattern: { kind: 'ring', n: 12, star: 'star5' }, x: 500, y: 333, size: 520, rot: 0, color: '#fcd116', ...extra })
+
+test('a star pattern is drawn as one path, outlined, flipped and exported like a symbol', () => {
+  const m = S.overlayMarkup(ringOv())
+  assert.equal((m.match(/<path /g) ?? []).length, 1)
+  assert.match(m, /fill="#fcd116"/)
+  assert.match(m, /transform="scale\(260\.00\)"/)
+  assert.equal((m.match(/M/g) ?? []).length, 12)
+  const ol = S.overlayMarkup(ringOv({ outline: 10 }))
+  assert.match(ol, /<clipPath id="olc-p">/)
+  assert.match(ol, /fill="none" stroke="#fcd116"/)
+  assert.doesNotMatch(ol, /<filter/, 'a clean stroke, not a traced outline')
+  assert.match(S.overlayMarkup(ringOv({ fx: true })), /scale\(-1 1\)/)
+  assert.equal(S.overlayMarkup(ringOv({ hidden: true })), '')
+  const svg = S.drawnSvg({ ...S.newDesign('layout:plain', 'EU'), overlays: [ringOv()] })
+  assert.ok(svg.includes(SP.patternPath('ring', 12, 'star5').d), 'in the downloaded SVG')
+  // Its box hugs its stars.
+  const { w, h } = S.overlaySize(ringOv())
+  assert.ok(w <= 520 + 1e-6 && h <= 520 + 1e-6 && w > 480 && h > 480)
+  const rows = S.overlaySize({ ...ringOv(), pattern: { kind: 'rows', n: 50, star: 'star5' } })
+  assert.ok(Math.abs(rows.w - 520) < 1e-6 && rows.h < rows.w * 0.85, 'the US block is wider than tall')
+  // A broken one still draws something sensible.
+  assert.equal((S.overlayMarkup({ ...ringOv(), pattern: { kind: 'blob', n: 'x', star: 'moon' } }).match(/M/g) ?? []).length, 12)
+})
+
+test('a star pattern survives a share link, with its options', () => {
+  const d = { ...S.newDesign('layout:canton', 'Stars'), overlays: [
+    ringOv({ outline: 8, fy: true }),
+    { id: 'r', kind: 'pattern', pattern: { kind: 'rows', n: 48, star: 'star6', grid: true }, x: 200, y: 150, size: 380, rot: 0, color: '#ffffff', hidden: true },
+    { id: 'c', kind: 'pattern', pattern: { kind: 'cross', n: 4, star: 'star5' }, x: 750, y: 333, size: 500, rot: 10, color: '#c8102e', fx: true },
+    { id: 's', kind: 'star5', x: 100, y: 100, size: 80, rot: 0, color: '#ffffff' },
+  ] }
+  const back = S.decodeDesign(S.encodeDesign(d))
+  assert.deepEqual(back.overlays.map(o => [o.kind, o.pattern, o.x, o.y, o.size, o.rot, o.color, !!o.hidden, o.outline, !!o.fx, !!o.fy]), [
+    ['pattern', { kind: 'ring', n: 12, star: 'star5' }, 500, 333, 520, 0, '#fcd116', false, 8, false, true],
+    ['pattern', { kind: 'rows', n: 48, star: 'star6', grid: true }, 200, 150, 380, 0, '#ffffff', true, undefined, false, false],
+    ['pattern', { kind: 'cross', n: 4, star: 'star5' }, 750, 333, 500, 10, '#c8102e', false, undefined, true, false],
+    ['star5', undefined, 100, 100, 80, 0, '#ffffff', false, undefined, false, false],
+  ])
+  // Compact in the link: ["pattern", x, y, size, rot, colour, "ring.12.5"].
+  const json = JSON.parse(Buffer.from(S.encodeDesign(d), 'base64url').toString())
+  assert.deepEqual(json.o[0].slice(0, 7), ['pattern', 500, 333, 520, 0, '#fcd116', 'ring.12.5'])
+  assert.equal(json.o[1][6], 'rows.48.6.g')
+  assert.equal(SP.patternRef({ kind: 'line', n: 3, star: 'star7', grid: true }), 'line.3.7', 'straight only means something for rows')
+})
+
+// Made by the app before star patterns existed (a symbol with an outline and
+// a flip, a hidden emblem, a coat of arms, a flipped laurel, a ratio and a motto).
+const OLD_CODE = 'eyJuIjoiT2xkIGZsYWciLCJiIjoibGF5b3V0Om5vcmRpYyIsInAiOnsiMCI6eyJmIjoiIzAwNTVmZiJ9fSwibyI6W1sic3RhcjUiLDI1MCwyMDAsMTIwLDE1LCIjZmNkMTE2Iix7ImwiOjYsImZ4IjoxfV0sWyJlbWJsZW0iLDcwMCwzMzMsMzAwLDAsIiIsImFsIix7ImgiOjF9XSxbImFybXMiLDUwMCwzMzMsNDAwLDAsIiIsImZyIl0sWyJsYXVyZWwiLDUwMCwzMzMsNDIwLDAsIiNmZmZmZmYiLHsiZnkiOjF9XV0sInIiOjEuNiwibSI6IlN0aWxsIGhlcmUifQ'
+
+test('share links made before star patterns open unchanged, and write back the same', () => {
+  const d = S.decodeDesign(OLD_CODE)
+  assert.equal(d.name, 'Old flag')
+  assert.equal(d.motto, 'Still here')
+  assert.equal(d.ratio, 1.6)
+  assert.deepEqual(d.overlays.map(o => [o.kind, o.emblem ?? o.arms ?? null, o.x, o.y, o.size, o.rot, o.color, !!o.hidden, o.outline, !!o.fx, !!o.fy, 'pattern' in o]), [
+    ['star5', null, 250, 200, 120, 15, '#fcd116', false, 6, true, false, false],
+    ['emblem', 'al', 700, 333, 300, 0, '', true, undefined, false, false, false],
+    ['arms', 'fr', 500, 333, 400, 0, '', false, undefined, false, false, false],
+    ['laurel', null, 500, 333, 420, 0, '#ffffff', false, undefined, false, true, false],
+  ])
+  assert.equal(S.encodeDesign({ ...d, id: 'x' }), OLD_CODE)
+})
+
+test('a piece this version does not know, or a broken star pattern, is left out and the rest of the flag opens', () => {
+  // An older app reads ["pattern", …] the way this one reads a newer kind: it skips it.
+  const code = (o) => Buffer.from(JSON.stringify({ n: 'Mixed', b: 'layout:plain', p: {}, o })).toString('base64url')
+  const star = ['star5', 100, 100, 80, 0, '#ffffff']
+  for (const bad of [
+    ['sparkle', 500, 333, 200, 0, '#ffffff', 'x.1'],
+    ['pattern', 500, 333, 200, 0, '#ffffff'],
+    ['pattern', 500, 333, 200, 0, '#ffffff', 'blob.3.5'],
+    ['pattern', 500, 333, 200, 0, '#ffffff', 'ring.x.5'],
+    ['pattern', 500, 333, 200, 0, '#ffffff', 'ring.12.9'],
+    ['pattern', 500, 333, 200, 0, '', 'ring.12.5'],
+    ['pattern', 500, 333, 200, 0, '#ffffff', { k: 'ring' }],
+  ]) {
+    const d = S.decodeDesign(code([bad, star]))
+    assert.ok(d, `${JSON.stringify(bad)}: the flag still opens`)
+    assert.deepEqual(d.overlays.map(o => o.kind), ['star5'], JSON.stringify(bad))
+  }
+  // A count out of range is brought back into it.
+  const d = S.decodeDesign(code([['pattern', 500, 333, 200, 0, '#ffffff', 'ring.99.5'], ['pattern', 500, 333, 200, 0, '#ffffff', 'line.1.4']]))
+  assert.deepEqual(d.overlays.map(o => o.pattern), [{ kind: 'ring', n: 24, star: 'star5' }, { kind: 'line', n: 2, star: 'star4' }])
+})
+
+test('Reroll on a star pattern picks another kind at a count that suits it, in the same star', () => {
+  let seed = 7
+  const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  const seen = new Set()
+  for (let i = 0; i < 60; i++) {
+    const was = { kind: SP.PATTERNS[i % 5].kind, n: SP.PATTERNS[i % 5].n, star: 'star6' }
+    const next = SP.rerollPattern(was, r)
+    assert.notEqual(next.kind, was.kind)
+    assert.equal(next.star, 'star6')
+    assert.deepEqual(next, SP.cleanPattern(next), 'a valid pattern')
+    seen.add(next.kind)
+  }
+  assert.equal(seen.size, 5, 'every kind comes up')
+})
+
+test('star patterns have names for Layers', () => {
+  assert.equal(SP.patternName({ kind: 'ring', n: 12, star: 'star5' }), 'Ring of 12 stars')
+  assert.equal(SP.patternName({ kind: 'rows', n: 50, star: 'star5' }), '50 stars in rows')
+  assert.equal(SP.patternName({ kind: 'cross', n: 5, star: 'star7' }), 'Southern Cross')
+  assert.equal(SP.patternNote({ kind: 'cross', n: 4, star: 'star5' }), "Four stars, as on New Zealand's flag.")
+  assert.equal(SP.patternNote({ kind: 'rows', n: 13, star: 'star5' }), '5 rows: 3 of 3 and 2 of 2.')
+})
+
+test('Roll a nation: a star pattern counts as its stars in the colours line', async () => {
+  const N = await import(path.join(ROOT, 'src/utils/nationRoll.ts'))
+  const d = { base: 'layout:plain', overlays: [{ id: 'p', kind: 'pattern', pattern: { kind: 'ring', n: 12, star: 'star5' }, x: 500, y: 333, size: 400, rot: 0, color: '#ffcc00' }] }
+  const signs = N.flagSigns(d, ['#003399', '#ffcc00'])
+  assert.deepEqual(signs.symbols, [{ kind: 'star', n: 12, colour: '#ffcc00' }])
+  assert.match(N.coloursLine(signs, 3), /twelve|stars/)
+})
