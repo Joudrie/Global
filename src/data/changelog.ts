@@ -4,6 +4,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-11-29",
+    title: "Flag Studio: colour locks, flip, stickers and more",
+    items: [
+      "Lock a colour with the padlock under it and Shuffle keeps it. Shuffle is smarter too: no two near-identical reds, and no white next to yellow. On a computer, Space shuffles and R makes a random flag.",
+      "Random can now be undone, and Reroll swaps just the piece you've selected for another of its kind.",
+      "Flip any symbol, emblem or coat of arms left-to-right or upside down, or Mirror it to add a flipped copy on the other side of the flag.",
+      "Download your flag as a sticker, an emoji, a phone or desktop wallpaper, or a square post, and send it straight from your phone with Share. Duplicate any flag in My flags, and pick official shapes like Brazil's, Sweden's, Mexico's and the USA's.",
+    ],
+  },
+  {
     date: "2026-11-28",
     title: "Edit any coat of arms, piece by piece",
     items: [
