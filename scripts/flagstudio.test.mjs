@@ -785,6 +785,179 @@ test('a wallpaper backdrop is a deep shade of the flag', () => {
   for (const c of S.FLAG_PALETTE) assert.equal(S.oklabHex(S.oklab(c)), c.toLowerCase())
 })
 
+// ── Roll a nation (src/utils/nationRoll.ts) ─────────────────────────────────
+
+const NR = await import(path.join(ROOT, 'src/utils/nationRoll.ts'))
+const NW = await import(path.join(ROOT, 'src/data/nationWords.ts'))
+const { CAPITALS } = await import(path.join(ROOT, 'src/data/capitals.ts'))
+const gwg = NR.flagSigns({ base: 'stripes', overlays: [] }, ['#009639', '#FFFFFF', '#FCD116'])
+
+test('a roll is the same for the same seed, and differs between seeds', () => {
+  assert.deepEqual(NR.rollNation(gwg, 42), NR.rollNation(gwg, 42))
+  const a = NR.rollNation(gwg, 42), b = NR.rollNation(gwg, 43)
+  assert.notDeepEqual(a, b)
+  for (const k of ['name', 'motto', 'capital', 'demonym', 'anthem', 'colours']) assert.ok(a[k].trim(), `${k} is filled in`)
+  const names = new Set(Array.from({ length: 200 }, (_, i) => NR.rollNation(gwg, i).name))
+  assert.ok(names.size > 150, `plenty of different names (${names.size} of 200)`)
+  // The same seed on the same flag gives the same design.
+  const d = { ...S.newDesign('stripes', 'My flag'), stripes: { dir: 'h', w: [1, 1, 1] } }
+  assert.deepEqual(NR.rollInto(d, gwg, 7), NR.rollInto(d, gwg, 7))
+})
+
+test('the colours line follows the flag: its colours in order, then its symbols', () => {
+  for (let seed = 0; seed < 300; seed++) {
+    const line = NR.coloursLine(gwg, seed)
+    const at = ['Green ', 'white ', 'gold '].map(w => line.indexOf(w))
+    assert.ok(at.every(i => i >= 0) && at[0] === 0 && at[0] < at[1] && at[1] < at[2], line)
+    assert.ok(line.endsWith('.') && line.length <= NR.COLOURS_MAX, line)
+  }
+  // Most prominent first: the same colours with gold the biggest.
+  assert.match(NR.coloursLine(NR.flagSigns({ base: 'stripes', overlays: [] }, ['#fcd116', '#009639', '#ffffff']), 1), /^Gold for .+, green for .+, white for /)
+  // Two shades of one colour are one colour; a symbol says its colour and how many there are.
+  const stars = [1, 2, 3].map(i => ({ id: `s${i}`, kind: 'star5', x: i * 100, y: 100, size: 80, rot: 0, color: '#FFFFFF' }))
+  const sun = { id: 'sun', kind: 'sun', x: 500, y: 300, size: 300, rot: 0, color: '#FCD116' }
+  const signs = NR.flagSigns({ base: 'stripes', overlays: [...stars, sun, { ...sun, id: 'h', kind: 'heart', hidden: true }] }, ['#c8102e', '#e4002b', '#0b3d91'])
+  assert.deepEqual(signs.symbols.map(s => [s.kind, s.n]), [['sun', 1], ['star', 3]], 'largest first, hidden ones left out')
+  for (let seed = 0; seed < 50; seed++) {
+    const line = NR.coloursLine(signs, seed)
+    assert.match(line, /^Red for .+, blue for .+, the gold sun for .+, the three white stars for .+\.$/, line)
+    assert.ok(!/, red for /.test(line), 'crimson and scarlet are one red')
+  }
+  // A country's own flag brings the symbols drawn in it.
+  assert.ok(NR.flagSigns({ base: 'real:tr', overlays: [] }, ['#e30a17', '#ffffff']).symbols.some(s => s.kind === 'crescentstar'))
+  // Colour names for real flag colours.
+  const named = Object.fromEntries(['#C8102E', '#7A1F3D', '#F77F00', '#FCD116', '#007A3D', '#00A3E0', '#0B3D91', '#002868', '#5B2C83', '#8B5A2B', '#FFFFFF', '#000000'].map(c => [c, NR.colourWord(c)]))
+  assert.deepEqual(Object.values(named), ['red', 'maroon', 'orange', 'gold', 'green', 'light blue', 'blue', 'blue', 'purple', 'brown', 'white', 'black'])
+  assert.equal(NR.coloursLine({ colours: [], symbols: [] }, 1), '')
+  // A meaning never repeats its colour ("white for the white cliffs").
+  for (const [w, list] of Object.entries(NW.COLOUR_MEANINGS)) for (const m of list) assert.ok(!m.split(' ').includes(w) && !m.includes(`${w}en`), `${w} for ${m}`)
+})
+
+test('old share codes decode as they did, with no nation', () => {
+  // Made the way links were made before nations: no "f" in the payload.
+  const payload = { n: 'Fjordland', b: 'layout:nordic', p: { 0: { f: '#0b3d91' } }, o: [['star5', 250, 333, 120, 0, '#ffffff']], m: 'Ever onward' }
+  const old = Buffer.from(JSON.stringify(payload)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  const d = S.decodeDesign(old)
+  assert.equal(d.name, 'Fjordland')
+  assert.equal(d.motto, 'Ever onward')
+  assert.ok(!('nation' in d), 'no nation on an old link')
+  assert.equal(S.encodeDesign(d), old, 'and it encodes back to exactly the same link')
+})
+
+test('nation facts ride in a share link, without the roll bookkeeping', () => {
+  const d = { ...S.newDesign('layout:nordic', 'Valoria'), motto: 'By the sea, for the sea',
+    nation: { capital: 'Porto Valena', demonym: 'Valorian', anthem: 'Hymn of the Northern Shore', colours: 'Blue for the sea, gold for the sun.', auto: 'nmcdak', seed: 99 } }
+  const back = S.decodeDesign(S.encodeDesign(d))
+  assert.deepEqual(back.nation, { capital: 'Porto Valena', demonym: 'Valorian', anthem: 'Hymn of the Northern Shore', colours: 'Blue for the sea, gold for the sun.' })
+  assert.equal(back.name, 'Valoria')
+  // Only what's filled in, and nothing at all for an empty nation.
+  const json = c => JSON.parse(Buffer.from(c.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString())
+  assert.deepEqual(json(S.encodeDesign({ ...d, nation: { capital: ' Ostvik ', demonym: '', anthem: '  ' } })).f, { c: 'Ostvik' })
+  assert.ok(!('f' in json(S.encodeDesign({ ...d, nation: { demonym: '', auto: 'd', seed: 3 } }))))
+  assert.equal(S.decodeDesign(S.encodeDesign({ ...d, nation: {} })).nation, undefined)
+  // Junk in a link is dropped; long text is cut to the box's size.
+  const junk = Buffer.from(JSON.stringify({ b: 'stripes', p: {}, o: [], f: { c: 5, d: ['x'], a: 'A'.repeat(200), k: '' } })).toString('base64')
+  assert.deepEqual(S.decodeDesign(junk).nation, { anthem: 'A'.repeat(60) })
+  assert.equal(S.decodeDesign(Buffer.from(JSON.stringify({ b: 'stripes', p: {}, o: [], f: 'x' })).toString('base64')).nation, undefined)
+})
+
+test('a public profile never carries a nation (free text, like the name and motto)', async () => {
+  const { encodeForProfile } = await import(path.join(ROOT, 'src/profile/designs.ts'))
+  const PUB = await import(path.join(ROOT, 'src/profile/public.ts'))
+  const design = { ...S.newDesign('stripes', 'Secret Land'), stripes: { dir: 'h', w: [1, 1] }, motto: 'Private motto',
+    nation: { capital: 'Hiddenholm', demonym: 'Hiddener', anthem: 'Song of Secrets', colours: 'Red for privacy.', auto: 'c', seed: 1 }, edited: true }
+  const pic = S.decodeDesign(encodeForProfile(design))
+  assert.equal(pic.nation, undefined)
+  assert.equal(pic.motto, undefined)
+  const seen = []
+  const snap = { globalio_flagstudio_v1: JSON.stringify({ current: null, saved: [design] }), globalio_profile: JSON.stringify({ picture: { kind: 'design', id: design.id }, designs: [design.id] }) }
+  const row = PUB.publicRowOf(snap, d => { seen.push(d); return S.encodeDesign(d) })
+  assert.ok(seen.length > 0 && seen.every(d => d.nation === undefined && d.name === '' && d.motto === undefined), 'stripped before encoding')
+  assert.equal(S.decodeDesign(row.picture.design).nation, undefined)
+  for (const secret of ['Hiddenholm', 'Hiddener', 'Song of Secrets', 'privacy']) {
+    assert.ok(!JSON.stringify(row).includes(secret) && !row.designs.some(c => Buffer.from(c, 'base64').toString().includes(secret)), secret)
+  }
+})
+
+test('rolled names, capitals and people never spell anything on the blocklist or a real country', () => {
+  const real = new Set([...FLAGS.map(f => f.name), ...CAPITALS.map(c => c.capital), ...CAPITALS.map(c => c.country)].map(s => s.toLowerCase()))
+  const words = new Set(NW.BLOCKED)
+  const colours = [['#c8102e', '#ffffff'], ['#0b3d91', '#fcd116', '#000000'], ['#007a3d', '#ffffff', '#f77f00'], ['#5b2c83']]
+  for (let seed = 0; seed < 5000; seed++) {
+    const r = NR.rollNation(NR.flagSigns({ base: 'stripes', overlays: [] }, colours[seed % 4]), seed * 2654435761 >>> 0)
+    for (const w of [r.name, r.capital, r.demonym, NR.nameCore(r.name)]) {
+      const low = w.toLowerCase()
+      assert.ok(!NW.BLOCKED.some(b => low.includes(b)), `${w} (seed ${seed})`)
+      assert.ok(!real.has(low), `${w} is a real place`)
+    }
+    for (const text of [r.motto, r.anthem, r.colours]) assert.ok(!text.toLowerCase().split(/[^a-z]+/).some(t => words.has(t)), text)
+    assert.ok(r.name.length <= 60 && r.capital.length <= 40 && r.demonym.length <= 40 && r.anthem.length <= 60 && r.motto.length <= 80, JSON.stringify(r))
+    assert.match(r.name, /^[A-Z][A-Za-z -]+$/)
+    assert.match(r.capital, /^[A-Z][A-Za-z ]+$/)
+  }
+  assert.ok(!NR.cleanWord('Ostmark') && !NR.cleanWord('France') && NR.cleanWord('Valoria'))
+})
+
+test('a people for any name, rolled or typed', () => {
+  const want = { Valoria: 'Valorian', Ostland: 'Ostlander', Brekheim: 'Brekheimer', 'Kalea Islands': 'Kalea Islander', 'Republic of Thalos': 'Thalian',
+    'Grand Duchy of Lumenza': 'Lumenzan', Zanstan: 'Zanstani', Kord: 'Kordian', Belaro: 'Belarian', 'New Zork': 'New Zorkian', '  ': '' }
+  for (const [name, people] of Object.entries(want)) assert.equal(NR.demonymOf(name), people, name)
+  assert.equal(NR.nameCore('United Provinces of the Ostheim'), 'Ostheim')
+  assert.equal(NR.nameCore('the Kalea Islands'), 'Kalea')
+})
+
+test('Roll fills in the blanks and its own words, and never a word you typed', () => {
+  const base = { ...S.newDesign('layout:tricolour-h', 'New Chad'), edited: true }
+  const one = NR.rollInto(base, gwg, 1)
+  assert.notEqual(one.name, 'New Chad', 'a template name is the studio\'s, so it rolls')
+  assert.ok(one.motto && one.nation.capital && one.nation.demonym && one.nation.anthem && one.nation.colours)
+  assert.equal(one.nation.auto, 'nmcdak')
+  assert.equal(one.nation.demonym, NR.demonymOf(one.name))
+  // Rolling again rewrites everything Roll wrote.
+  const two = NR.rollInto(one, gwg, 2)
+  assert.equal(two.name, NR.rollNation(gwg, 2).name)
+  assert.equal(two.nation.capital, NR.rollNation(gwg, 2).capital)
+  // A typed name stays; the rolled people follow it as it's typed.
+  const named = NR.typedWords(two, { name: 'Fernland' })
+  assert.equal(named.nation.demonym, 'Fernlander')
+  assert.ok(!named.nation.auto.includes('n'))
+  const three = NR.rollInto(named, gwg, 3)
+  assert.equal(three.name, 'Fernland')
+  assert.equal(three.nation.demonym, 'Fernlander', 'people made from the typed name')
+  // A typed capital stays too, and a cleared box rolls again.
+  const typed = NR.rollInto(NR.typedFact(three, 'c', 'Lanterngate'), gwg, 4)
+  assert.equal(typed.nation.capital, 'Lanterngate')
+  assert.equal(NR.rollInto(NR.typedFact(typed, 'c', ''), gwg, 5).nation.capital, NR.rollNation(gwg, 5).capital)
+  // A name you typed before ever rolling is yours, and so is a motto.
+  const own = NR.rollInto({ ...base, name: 'Bobland', motto: 'Mine' }, gwg, 6)
+  assert.equal(own.name, 'Bobland')
+  assert.equal(own.motto, 'Mine')
+  assert.equal(own.nation.demonym, 'Boblander')
+  // Everything typed: nothing to roll.
+  let all = own
+  for (const f of ['c', 'd', 'a', 'k']) all = NR.typedFact(all, f, 'x')
+  assert.ok(NR.rolledNothing(NR.rollInto(all, gwg, 8)))
+  // A nation from a share link: its facts roll again, its name doesn't.
+  const shared = S.decodeDesign(S.encodeDesign({ ...base, name: 'Their Land', nation: { capital: 'Theirton' } }))
+  const mine = NR.rollInto(shared, gwg, 9)
+  assert.equal(mine.name, 'Their Land')
+  assert.notEqual(mine.nation.capital, 'Theirton')
+})
+
+test('a rolled colours line follows a repainted flag; a typed one stays', () => {
+  const d = NR.rollInto({ ...S.newDesign('stripes', 'My flag'), stripes: { dir: 'h', w: [1, 1, 1] } }, gwg, 11)
+  assert.equal(NR.followFlag(d, gwg), d, 'nothing changed: the same design')
+  const red = NR.flagSigns({ base: 'stripes', overlays: [] }, ['#c8102e', '#ffffff'])
+  const repainted = NR.followFlag(d, red)
+  assert.match(repainted.nation.colours, /^Red for .+, white for [^,]+\.$/)
+  assert.equal(repainted.nation.capital, d.nation.capital)
+  const typed = NR.typedFact(d, 'k', 'Green for my garden.')
+  assert.equal(NR.followFlag(typed, red), typed)
+  // A shared nation has no roll behind it, so it stays as it came.
+  const shared = S.decodeDesign(S.encodeDesign(d))
+  assert.equal(NR.followFlag(shared, red), shared)
+})
+
 // ── Star patterns ──────────────────────────────────────────────────────────
 
 const SP = await import(path.join(ROOT, 'src/utils/starPatterns.ts'))
@@ -984,4 +1157,12 @@ test('star patterns have names for Layers', () => {
   assert.equal(SP.patternName({ kind: 'cross', n: 5, star: 'star7' }), 'Southern Cross')
   assert.equal(SP.patternNote({ kind: 'cross', n: 4, star: 'star5' }), "Four stars, as on New Zealand's flag.")
   assert.equal(SP.patternNote({ kind: 'rows', n: 13, star: 'star5' }), '5 rows: 3 of 3 and 2 of 2.')
+})
+
+test('Roll a nation: a star pattern counts as its stars in the colours line', async () => {
+  const N = await import(path.join(ROOT, 'src/utils/nationRoll.ts'))
+  const d = { base: 'layout:plain', overlays: [{ id: 'p', kind: 'pattern', pattern: { kind: 'ring', n: 12, star: 'star5' }, x: 500, y: 333, size: 400, rot: 0, color: '#ffcc00' }] }
+  const signs = N.flagSigns(d, ['#003399', '#ffcc00'])
+  assert.deepEqual(signs.symbols, [{ kind: 'star', n: 12, colour: '#ffcc00' }])
+  assert.match(N.coloursLine(signs, 3), /twelve|stars/)
 })

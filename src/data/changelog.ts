@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-29",
+    title: "Roll a nation for your flag",
+    items: [
+      "In Flag Studio's Export tab, Roll a nation invents a country for your flag in one tap: its name, capital, people, motto, anthem and what the colours mean, worked out from your flag's own colours and symbols.",
+      "Change any of it by typing; Roll again keeps what you typed. Everything goes on the nation card picture.",
+    ],
+  },
+  {
+    date: "2026-11-29",
     title: "Star patterns in Flag Studio",
     items: [
       "Flag Studio's Symbols tab has Star patterns: a ring like the European flag's, rows like the 50 stars of the US flag, an arc, a line, or the Southern Cross as on Australia's and New Zealand's flags.",

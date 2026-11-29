@@ -23,6 +23,8 @@ import {
 import { PATTERNS, STAR_KINDS, STAR_SHAPES, patternInfo, patternPath, patternShape, patternName, patternNote, cleanPattern, rerollPattern, rowsLayout } from "../utils/starPatterns"
 import type { PatternKind, StarPattern } from "../utils/starPatterns"
 import { nationCard, canvasBlob } from "../utils/nationCard"
+import { rollInto, flagSigns, followFlag, typedWords, typedFact, newSeed, rolledNothing, FACTS as FACT_KEYS } from "../utils/nationRoll"
+import type { FactField, FlagSigns } from "../utils/nationRoll"
 import { lazy, Suspense } from "react"
 import { Flag as FlagIcon } from "lucide-react"
 import { FLAG_FORMATS, renderFormat } from "../utils/flagFormats"
@@ -34,6 +36,8 @@ import type { Design, Overlay, SymbolKind, ArmsEntry, ArmsColour } from "../util
 import type { ArmsCredit } from "../data/coatsOfArms"
 
 const ACC = ACCENT.play
+// The nation card's facts, in the order they show: [field, label, longest].
+const NATION_ROWS: [FactField, string, number][] = [["c", "Capital", 40], ["d", "People", 40], ["a", "Anthem", 60], ["k", "Colours", 160]]
 // "Wave it" (Export tab): the flag flying on a pole. Its own chunk, loaded when opened.
 const FlagWave = lazy(() => import("./FlagWave"))
 
@@ -610,16 +614,17 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   }
   const endLive = () => { liveStarted.current = false; liveFrom.current = null }
 
-  // Naming a flag (even an untouched template) keeps it in My flags.
+  // Naming a flag (even an untouched template) keeps it in My flags. A typed
+  // name or motto stays when the nation is rolled again (src/utils/nationRoll.ts).
   const setWords = (patch: Pick<Design, "name"> | Pick<Design, "motto">) =>
-    setDesign(d => ({ ...d, ...patch, edited: true, updated: Date.now() }))
+    setDesign(d => ({ ...typedWords(d, patch as { name: string } | { motto: string }), edited: true, updated: Date.now() }))
 
-  // The name and motto aren't undo steps, so undo and redo carry them along.
+  // The name, motto and nation facts aren't undo steps, so undo and redo carry them along.
   // A name the studio gave a mix ("Sweden + Poland"): undoing the mix takes it back too.
   const autoName = useRef<string | null>(null)
   const keepWords = useCallback((d: Design): Design => ({
-    ...d, name: design.name, motto: design.motto,
-    edited: d.edited || d.name !== design.name || (d.motto ?? "") !== (design.motto ?? ""),
+    ...d, name: design.name, motto: design.motto, nation: design.nation,
+    edited: d.edited || d.name !== design.name || (d.motto ?? "") !== (design.motto ?? "") || d.nation !== design.nation,
   }), [design])
   // A step back across Random lands on the flag before it, which keeps its own name.
   const undo = useCallback(() => {
@@ -1540,6 +1545,36 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     }, 500)
     return () => { live = false; window.clearTimeout(t) }
   }, [baseText, design, exportVisible, cardCredit])
+  // Roll a nation: a made-up country for the flag, in one tap (src/utils/nationRoll.ts).
+  // Its colours line reads the flag's colours largest first; colours that cover
+  // about as much (a tricolour's bands) in the order they're drawn: hoist to fly, top to bottom.
+  const nationColours = (): string[] => {
+    const country = countryOf(design.base)
+    if (country && !Object.keys(design.parts).length && FLAG_PALETTES[country.code]?.length) return mainColours()
+    const total = strip.reduce((a, c) => a + c.count, 0) || 1
+    const { f, group } = eff.current
+    const drawnAt = (hex: string) => { const i = f.findIndex(c => !!c && (group.get(c) ?? c) === hex); return i < 0 ? Infinity : i }
+    return strip.filter(c => c.count / total >= 0.02).map(c => ({ hex: c.hex, share: Math.round((c.count / total) * 25), at: drawnAt(c.hex) }))
+      .sort((a, b) => b.share - a.share || a.at - b.at).slice(0, 6).map(c => c.hex)
+  }
+  const nationSigns = () => flagSigns(design, nationColours())
+  // Like the name and motto, a roll only changes words, so it isn't an undo
+  // step (undo and redo carry it along). Words the player typed stay when they roll again.
+  const rollNation = () => {
+    const next = rollInto(design, nationSigns(), newSeed())
+    if (rolledNothing(next)) { setNotice("You've written every word yourself. Clear a box to roll it again."); return }
+    setDesign({ ...next, edited: true, updated: Date.now() })
+  }
+  const setFact = (f: FactField, value: string) => setDesign(d => ({ ...typedFact(d, f, value), edited: true, updated: Date.now() }))
+  // A rolled colours line follows the flag: repaint it, add a star, and the
+  // line is made again from the same roll. Not while a mix is on the flag:
+  // the mix bar knows its result by the design object itself.
+  const signsKey = strip.length ? JSON.stringify(nationSigns()) : ""
+  useEffect(() => {
+    if (!signsKey || mixing) return
+    const signs = JSON.parse(signsKey) as FlagSigns
+    setDesign(d => followFlag(d, signs))
+  }, [signsKey, mixing])
   const downloadCard = async () => {
     if (!baseText) return
     try {
@@ -2120,11 +2155,27 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       <span style={{ fontSize: 12, color: T.muted }}>The link holds the whole design. No account needed.</span>
 
       <h2 className="fs-h" style={{ marginTop: 6 }}>Nation card</h2>
+      <button className="fs-secondary" onClick={rollNation}><Dices size={16} /> {design.nation ? "Roll again" : "Roll a nation"}</button>
       <input id="fs-motto" className="fs-search" placeholder="Motto (optional)" maxLength={80} value={design.motto ?? ""}
         aria-label="Motto" onChange={e => setWords({ motto: e.target.value })} />
+      {design.nation && (
+        <div className="fs-facts">
+          {NATION_ROWS.map(([f, label, max]) => {
+            const id = `fs-fact-${f}`, value = design.nation?.[FACT_KEYS[f]] ?? ""
+            return [
+              <label key={`l${f}`} htmlFor={id} className={f === "k" ? "top" : undefined}>{label}</label>,
+              f === "k"
+                ? <textarea key={f} id={id} className="fs-search fs-fact-area" rows={2} maxLength={max} value={value} onChange={e => setFact(f, e.target.value)}
+                    ref={el => { if (el) { el.style.height = "auto"; el.style.height = `${el.scrollHeight + 2}px` } }} />
+                : <input key={f} id={id} className="fs-search" maxLength={max} value={value} onChange={e => setFact(f, e.target.value)} />,
+            ]
+          })}
+        </div>
+      )}
+      {design.nation && <span style={{ fontSize: 12, color: T.muted }}>Words you type stay when you roll again. Clear a box to roll it.</span>}
       {cardPreview && <img src={cardPreview} alt={`Nation card for ${design.name}`} className="fs-card-preview" />}
       <button className="fs-secondary" onClick={downloadCard} disabled={!baseText}><Download size={16} /> Download nation card</button>
-      <span style={{ fontSize: 12, color: T.muted }}>Your flag, name and motto in one image, sized for posting.</span>
+      <span style={{ fontSize: 12, color: T.muted }}>Your flag, name, motto and nation in one image, sized for posting.</span>
 
       <h2 className="fs-h" style={{ marginTop: 6 }}>Wave it</h2>
       <button className="fs-secondary" onClick={() => setWaving(true)} disabled={!baseText}><FlagIcon size={16} /> Wave your flag</button>
@@ -2949,6 +3000,13 @@ const CSS = `
 .fs-astrip { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid ${T.line}; }
 .fs-box.under { stroke: ${T.surface}; stroke-dasharray: none; stroke-width: 3.5; opacity: .9; }
 .fs-card-preview { width: 100%; border-radius: 8px; box-shadow: 0 0 0 1px ${T.line}; display: block; }
+.fs-facts { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.fs-facts label { font-size: 13px; font-weight: 600; color: ${T.muted}; }
+.fs-facts label.top { align-self: start; padding-top: 12px; }
+.fs-fact-area { resize: none; line-height: 1.4; display: block; overflow: hidden; }
+.fs-right .fs-facts { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.fs-right .fs-facts label.top { padding-top: 0; }
+.fs-right .fs-facts label:not(:first-child) { margin-top: 8px; }
 .fs-mini:disabled { opacity: .45; cursor: default; }
 .fs-guide { stroke: ${T.cyan}; stroke-width: 2; stroke-dasharray: 8 6; pointer-events: none; vector-effect: non-scaling-stroke; }
 .fs-egrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }

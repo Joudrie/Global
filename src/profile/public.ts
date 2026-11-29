@@ -10,7 +10,8 @@ import type { ProfileStats } from "./stats"
 import { studioDesigns } from "./save"
 
 /** A design as the public profile carries it: Flag Studio's share code
- *  (src/utils/flagStudio.ts → encodeDesign), without its name or motto. */
+ *  (src/utils/flagStudio.ts → encodeDesign), without its name, motto or
+ *  nation facts (capital, people, anthem: free text, like the name). */
 export type PublicPicture = { kind: "flag"; code: string } | { kind: "design"; design: string }
 
 export interface PublicRow {
@@ -44,7 +45,7 @@ export function publicRowOf(snap: Snapshot, encode: (design: Record<string, unkn
   const offered = offeredDesigns(snap).filter(d => !hasUpload(d))
   const code = (d: Record<string, unknown>) => {
     try {
-      const c = encode({ ...d, name: "", motto: undefined })
+      const c = encode({ ...d, name: "", motto: undefined, nation: undefined })
       return typeof c === "string" && CODE.test(c) && c.length <= DESIGN_CODE_MAX ? c : null
     } catch { return null }
   }
