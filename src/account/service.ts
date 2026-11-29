@@ -17,6 +17,8 @@ import { ACHIEVEMENTS_EVENT } from "../profile/achievements"
 import { canonical } from "../utils/mergeProgress"
 import { FriendsStore, FriendError, FRIENDS_OFF, FRIEND_MESSAGE, supabaseFriends } from "../profile/friends"
 import type { FriendsState } from "../profile/friends"
+import { supabaseExplore } from "./explore"
+import type { ExploreBackend } from "./explore"
 
 export interface AccountView {
   /** The stored session has been checked. */
@@ -400,6 +402,15 @@ if (typeof document !== "undefined") {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && friends) void friends.refresh({ list: friends.state.friends != null, maxAge: 60_000 })
   })
+}
+
+// ── Explore ─────────────────────────────────────────────────────────────────
+
+/** Explore's calls (src/account/explore.ts), for the signed-in player or a
+ *  signed-out visitor alike: the database knows who is asking. */
+export async function exploreBackend(): Promise<ExploreBackend> {
+  await start()
+  return supabaseExplore(client!)
 }
 
 // ── Sign-in and the account itself ──────────────────────────────────────────

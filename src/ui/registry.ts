@@ -23,8 +23,8 @@ export interface Entry {
   /** Hand-picked A-tier games surfaced in the "Most Loved" shelf on Play.
    *  A game can be featured *and* still appear in its category shelf. */
   featured?: boolean
-  /** A tool, not a game (Flag Identifier): it opens from Play like a game and
-   *  can be searched for, but the game count leaves it out. */
+  /** A tool, not a game (Flag Identifier, Explore): it opens from Play like a
+   *  game and can be searched for, but the game count leaves it out. */
   tool?: boolean
   progress?: (s: AppState) => { done: number; total: number }
 }
@@ -71,6 +71,9 @@ export const REGISTRY: Entry[] = [
   { id: "composer", title: "Tile Flipper", subtitle: "Reassemble the flag", icon: "🎴", tab: "play", group: "One Glance", size: "tile", accent: "challenge" },
   { id: "flagstudio", title: "Flag Studio", subtitle: "Make your own flag", icon: "🎨", tab: "play", group: "One Glance", size: "tile", accent: "play", featured: true },
   { id: "flagidentifier", title: "Flag Identifier", subtitle: "Describe a flag, find it", icon: "🔎", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true },
+  // Explore: flags players made in Flag Studio and posted, one a week each,
+  // with likes (components/ExploreScreen.tsx). Not a game, so a tool.
+  { id: "explore", title: "Explore flags", subtitle: "Flags made by players", icon: "🧭", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true },
   { id: "buildflag", title: "Build the Flag", subtitle: "Assemble the bands", icon: "🧩", tab: "play", group: "One Glance", size: "tile", accent: "challenge" },
   { id: "geopaint", title: "GeoPaint", subtitle: "Colour-match the flag", icon: "🎨", tab: "play", group: "One Glance", size: "tile", accent: "challenge", featured: true },
   { id: "sketchflag", title: "Sketch the Flag", subtitle: "Draw it from memory", icon: "✏️", tab: "play", group: "One Glance", size: "tile", accent: "play", featured: true },

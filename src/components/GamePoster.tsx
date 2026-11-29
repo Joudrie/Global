@@ -442,6 +442,37 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       ) }
     }
 
+    case "explore": {
+      // A wall of flags players made (a Nordic cross, a tricolour with a sun,
+      // a diagonal with a star, a crescent in a disc), the first one liked most.
+      const star = (cx: number, cy: number, r: number) => Array.from({ length: 10 }, (_, i) => {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5, d = i % 2 ? r * 0.38 : r
+        return `${(cx + d * Math.cos(a)).toFixed(2)},${(cy + d * Math.sin(a)).toFixed(2)}`
+      }).join(" ")
+      const flags: ReactNode[] = [
+        <><rect width={30} height={20} fill="#1F6F6B" /><rect x={8} width={4} height={20} fill="#E3B23C" /><rect y={8} width={30} height={4} fill="#E3B23C" /></>,
+        <><rect width={10} height={20} fill="#2B2D77" /><rect x={10} width={10} height={20} fill="#F4E9D8" /><rect x={20} width={10} height={20} fill="#C2735A" /><circle cx={15} cy={10} r={4} fill="#946620" /></>,
+        <><rect width={30} height={20} fill="#0B3D91" /><polygon points="30,0 30,20 0,20" fill="#FCD116" /><polygon points={star(8, 6.5, 3.6)} fill="#FFFFFF" /></>,
+        <><rect width={30} height={20} fill="#1F3A3C" /><circle cx={15} cy={10} r={6} fill="#E3B23C" /><circle cx={16.8} cy={9} r={4.8} fill="#1F3A3C" /></>,
+      ]
+      return { bleed: false, node: (
+        <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", gap: hero ? 8 : 4, width: hero ? "56%" : "68%" }}>
+            {flags.map((f, i) => (
+              <div key={i} style={{ aspectRatio: "3 / 2", borderRadius: 4, overflow: "hidden", border: `1px solid ${T.line}`, boxShadow: `0 2px 6px -3px ${tint(T.text, 0.55)}`, background: T.surface }}>
+                <svg viewBox="0 0 30 20" preserveAspectRatio="none" style={{ width: "100%", height: "100%", display: "block" }}>{f}</svg>
+              </div>
+            ))}
+            <span style={{ position: "absolute", left: hero ? -8 : -4, top: hero ? -8 : -4, display: "inline-flex", alignItems: "center", gap: 2,
+              padding: hero ? "2px 8px" : "0 4px", borderRadius: 999, background: T.surface, border: `1px solid ${tint(accent, 0.5)}`,
+              color: accent, fontSize: hero ? 12 : 8, fontWeight: 700, lineHeight: hero ? "16px" : "12px" }}>
+              <Heart size={hero ? 12 : 8} fill={accent} color={accent} strokeWidth={1.8} /> 24
+            </span>
+          </div>
+        </div>
+      ) }
+    }
+
     case "flagstudio": {
       // A flag being made: blue and gold stripes, a red star mid-edit with
       // its selection box and handles, and the pointer that placed it.

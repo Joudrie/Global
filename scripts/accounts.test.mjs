@@ -498,9 +498,10 @@ test('fingerprint notices any change and ignores key order', () => {
 
 const sql = f => fs.readFileSync(path.join(ROOT, 'supabase', f), 'utf8')
 const MIGRATIONS = fs.readdirSync(path.join(ROOT, 'supabase/migrations')).sort().map(f => `migrations/${f}`)
-// setup.sql is the accounts migrations; profiles and friends have their own
-// (profiles-setup.sql and friends-setup.sql, see profiles.test.mjs).
-const ACCOUNT_MIGRATIONS = MIGRATIONS.filter(m => !/_(profiles|friends)\.sql$/.test(m))
+// setup.sql is the accounts migrations; profiles, friends and Explore have
+// their own (profiles-setup.sql and friends-setup.sql, see profiles.test.mjs;
+// explore-setup.sql, see explore.test.mjs).
+const ACCOUNT_MIGRATIONS = MIGRATIONS.filter(m => !/_(profiles|friends|explore)\.sql$/.test(m))
 
 test('supabase/setup.sql is the migrations, unchanged, plus a check', () => {
   const setup = sql('setup.sql')
