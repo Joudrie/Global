@@ -61,6 +61,20 @@ export const OUTLINE_MIN = 1, OUTLINE_MAX = 25, OUTLINE_DEFAULT = 6, OUTLINE_ART
  *  shape (band i is part i); `w` holds each band's share of the flag. */
 export interface StripeSpec { dir: "h" | "v"; w: number[] }
 
+/** The made-up country on the nation card ("Roll a nation", src/utils/nationRoll.ts).
+ *  Free text like the name and motto, so it never goes on a public profile. */
+export interface NationFacts {
+  capital?: string
+  demonym?: string // what its people are called
+  anthem?: string
+  colours?: string // what the colours mean, one line
+  // Not in share links: the words Roll wrote and may write again, as letters
+  // (n name, m motto, c capital, d demonym, a anthem, k colours), and the roll
+  // they came from, so rolled words can follow the flag and its name.
+  auto?: string
+  seed?: number
+}
+
 export interface Design {
   id: string
   name: string
@@ -68,6 +82,7 @@ export interface Design {
   ratio?: number // width / height; unset keeps the template's own shape
   stripes?: StripeSpec // when base is "stripes"
   motto?: string
+  nation?: NationFacts
   parts: Record<string, PartColor>
   overlays: Overlay[]
   updated: number
@@ -1441,6 +1456,20 @@ function readLinkEdits(opt: { x?: unknown; c?: unknown; a?: unknown } | undefine
   return cleanArmsEdits({ hidden: opt.x, recolor: { ...own, ...(isPlain(opt.a) ? { "*": opt.a } : {}) } }, code)
 }
 
+// A nation's facts in a link: {c: capital, d: demonym, a: anthem, k: colours}, only the ones filled in.
+const NATION_LINK = [["c", "capital", 40], ["d", "demonym", 40], ["a", "anthem", 60], ["k", "colours", 160]] as const
+function linkNation(n: NationFacts | undefined): Record<string, string> | null {
+  const out: Record<string, string> = {}
+  for (const [k, field, max] of NATION_LINK) { const v = n?.[field]?.trim(); if (v) out[k] = v.slice(0, max) }
+  return Object.keys(out).length ? out : null
+}
+function readNation(v: unknown): NationFacts | undefined {
+  if (!isPlain(v)) return undefined
+  const out: NationFacts = {}
+  for (const [k, field, max] of NATION_LINK) { const s = v[k]; if (typeof s === "string" && s.trim()) out[field] = s.trim().slice(0, max) }
+  return Object.keys(out).length ? out : undefined
+}
+
 export function encodeDesign(d: Design): string {
   const payload = {
     n: d.name.slice(0, 60),
@@ -1462,6 +1491,7 @@ export function encodeDesign(d: Design): string {
     ...(d.ratio ? { r: +d.ratio.toFixed(4) } : {}),
     ...(d.stripes ? { s: { d: d.stripes.dir, w: d.stripes.w.map(n => +n.toFixed(3)) } } : {}),
     ...(d.motto ? { m: d.motto.slice(0, 80) } : {}),
+    ...(linkNation(d.nation) ? { f: linkNation(d.nation) } : {}),
   }
   const bytes = new TextEncoder().encode(JSON.stringify(payload))
   let bin = ""
@@ -1510,7 +1540,8 @@ export function decodeDesign(s: string): Design | null {
     const stripes: StripeSpec | undefined = base === "stripes" && st && (st.d === "h" || st.d === "v") && Array.isArray(st.w) && st.w.length >= 2 && st.w.length <= 9 && st.w.every((n: unknown) => typeof n === "number" && n > 0 && n < 100)
       ? { dir: st.d, w: st.w } : base === "stripes" ? { dir: "h", w: [1, 1, 1] } : undefined
     const motto = typeof json.m === "string" ? json.m.slice(0, 80) : undefined
-    return { id: newId(), name, base, parts: migrateParts(base, parts), overlays, updated: Date.now(), ...(ratio ? { ratio } : {}), ...(stripes ? { stripes } : {}), ...(motto ? { motto } : {}) }
+    const nation = readNation(json.f)
+    return { id: newId(), name, base, parts: migrateParts(base, parts), overlays, updated: Date.now(), ...(ratio ? { ratio } : {}), ...(stripes ? { stripes } : {}), ...(motto ? { motto } : {}), ...(nation ? { nation } : {}) }
   } catch { return null }
 }
 
