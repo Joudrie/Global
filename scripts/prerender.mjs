@@ -567,6 +567,7 @@ const GAME_DESC = {
   thepeel: 'Scratch away the cover to reveal a flag bit by bit, and guess it as early as you can.',
   composer: 'A flag is hidden under a grid of tiles. Each guess flips a tile, and closer guesses reveal better ones. Solve it and the next level hides the next flag under more, smaller tiles, from 3×3 up to 7×5.',
   flagidentifier: 'Saw a flag you can\'t name? Describe its shape, its colours and anything on it, like a star or a sun, and see every flag that fits, best match first: countries, US states and provinces, cities, historical flags, pride flags and more.',
+  explore: 'See the flags other players made in Flag Studio: this week\'s most liked, the most liked of all time, and the newest. Like your favourites, and remix any of them into a flag of your own. Each player can post one flag a week.',
   flagstudio: 'Make your own flag. Start from any real flag or a blank layout, recolour any part, add stars, suns and crescents, then download it as a PNG or share a link.',
   buildflag: 'Put a flag together from its stripes and bands in the right order. Every colour can be used as many times as you need, so the palette never gives the answer away.',
   geopaint: 'Colour in a blank flag and see how close you got to the real thing.',
@@ -631,7 +632,7 @@ ${games.filter(e => (e.sandbox ? 'More games' : e.group) === g).map(e => `<div c
 </div>`).join('\n')}
 </div>`).join('\n')}
 <h2>Tools</h2>
-<p class="muted">Not games, but handy when you meet a flag in the wild.</p>
+<p class="muted">Not games: name a flag you meet in the wild, or see the flags other players made.</p>
 <div class="games">
 ${TOOLS.map(e => `<div class="game">
   <h3><a href="${TOOL_PAGE[e.id] ?? `/?play=${esc(e.id)}`}">${esc(e.title)}</a></h3>

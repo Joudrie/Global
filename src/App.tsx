@@ -41,6 +41,7 @@ const FlagDNAScreen = lazy(() => import("./components/FlagDNAScreen"))
 const BuildFlagScreen = lazy(() => import("./components/BuildFlagScreen"))
 const FlagStudioScreen = lazy(() => import("./components/FlagStudioScreen"))
 const FlagIdentifierScreen = lazy(() => import("./components/FlagIdentifierScreen"))
+const ExploreScreen = lazy(() => import("./components/ExploreScreen"))
 const GeoPaintScreen = lazy(() => import("./components/GeoPaintScreen"))
 const SketchFlagScreen = lazy(() => import("./components/SketchFlagScreen"))
 const SpotErrorScreen = lazy(() => import("./components/SpotErrorScreen"))
@@ -91,7 +92,7 @@ import { notePlay } from "./utils/favorites"
 import { startAccountSync, SIGN_IN_RETURN, accountsVisible, profilesVisible } from "./accounts"
 import AchievementToast from "./components/AchievementToast"
 import { gameSnapshot } from "./utils/backup"
-import { noteFirstSeen } from "./profile/local"
+import { noteFirstSeen, requestProfileEdit } from "./profile/local"
 import { checkAchievements } from "./profile/achievements"
 import { demoOn, profileLinkUser } from "./profile/link"
 import { FLAGS } from "./data/flags"
@@ -102,7 +103,7 @@ import { buildDailyQuiz, buildSetQuiz } from "./utils/quiz"
 import type { Question } from "./utils/quiz"
 import { todayString } from "./utils/prng"
 
-type Screen = "splash" | "patchnotes" | "home" | "flags" | "quiz" | "reversequiz" | "result" | "achievements" | "profile" | "flashcards" | "language" | "capitalquiz" | "challenge" | "codex" | "geo" | "gauntlet" | "tierlist" | "settings" | "oddoneout" | "thecrop" | "flagdna" | "buildflag" | "geopaint" | "sketchflag" | "spoterror" | "flagoutline" | "thepeel" | "lookalikes" | "composer" | "silhouette" | "flagfamilies" | "funfact" | "progressmap" | "historical" | "identity" | "provinceroulette" | "substumper" | "lineage" | "substats" | "megacodex" | "flagle" | "higherlower" | "deadoralive" | "frankenflag" | "describeit" | "flagbracket" | "realorbot" | "forgery" | "timeline" | "bordermap" | "borderchain" | "gacha" | "symbolhunt" | "twotruths" | "capitalmatch" | "oddborder" | "continentsort" | "statclash" | "atlas" | "uscityflags" | "prideroulette" | "flagdiag" | "worldcup" | "supporter" | "connections" | "flagstudio" | "flagidentifier" | "abroad" | "nativenames" | "demonyms" | "spoken" | "whosearms" | "flagfusion" | "player"
+type Screen = "splash" | "patchnotes" | "home" | "flags" | "quiz" | "reversequiz" | "result" | "achievements" | "profile" | "flashcards" | "language" | "capitalquiz" | "challenge" | "codex" | "geo" | "gauntlet" | "tierlist" | "settings" | "oddoneout" | "thecrop" | "flagdna" | "buildflag" | "geopaint" | "sketchflag" | "spoterror" | "flagoutline" | "thepeel" | "lookalikes" | "composer" | "silhouette" | "flagfamilies" | "funfact" | "progressmap" | "historical" | "identity" | "provinceroulette" | "substumper" | "lineage" | "substats" | "megacodex" | "flagle" | "higherlower" | "deadoralive" | "frankenflag" | "describeit" | "flagbracket" | "realorbot" | "forgery" | "timeline" | "bordermap" | "borderchain" | "gacha" | "symbolhunt" | "twotruths" | "capitalmatch" | "oddborder" | "continentsort" | "statclash" | "atlas" | "uscityflags" | "prideroulette" | "flagdiag" | "worldcup" | "supporter" | "connections" | "flagstudio" | "flagidentifier" | "explore" | "abroad" | "nativenames" | "demonyms" | "spoken" | "whosearms" | "flagfusion" | "player"
 
 // The daily's answers so far, so leaving mid-round and coming back resumes it
 // instead of dealing the same questions again for a second try.
@@ -231,6 +232,17 @@ export default function App() {
   const [player, setPlayer] = useState<string | null>(LINKED_PLAYER)
   // The switch an old Abroad link asked for; used once.
   const abroadKind = useRef(LINKED_ABROAD_KIND)
+  // Explore, Flag Studio and a player's profile open from each other; Back
+  // returns to where each came from (home, unless one of the others).
+  const [exploreBack, setExploreBack] = useState<Screen>("home")
+  const [exploreFocus, setExploreFocus] = useState<number | null>(null)
+  const [studioBack, setStudioBack] = useState<Screen>("home")
+  const [playerBack, setPlayerBack] = useState<Screen>("home")
+  useEffect(() => {
+    if (screen !== "home") return
+    setExploreBack("home"); setStudioBack("home"); setPlayerBack("home"); setExploreFocus(null)
+  }, [screen])
+  const pickUsername = useCallback(() => { requestProfileEdit(); setTab("you"); setScreen("home") }, [])
 
   // Count which games people open (cookie-free, in GoatCounter; see utils/gameCounts),
   // and how often each game is opened on this device, for the Favourites row
@@ -511,7 +523,20 @@ export default function App() {
       {screen === "thecrop"    && <TheCropScreen    onBack={() => setScreen("home")} />}
       {screen === "flagdna"    && <FlagDNAScreen     onBack={() => setScreen("home")} />}
       {screen === "buildflag"    && <BuildFlagScreen    onBack={() => setScreen("home")} />}
-      {screen === "flagstudio"   && <FlagStudioScreen   onBack={() => { sharedDesign.current = null; setScreen("home") }} initialDesign={sharedDesign.current} />}
+      {screen === "flagstudio"   && <FlagStudioScreen   onBack={() => { sharedDesign.current = null; setScreen(studioBack) }} initialDesign={sharedDesign.current}
+        onExplore={id => {
+          // Back to the Explore this studio was opened from, or on to a new one.
+          sharedDesign.current = null
+          if (studioBack !== "explore") setExploreBack("flagstudio")
+          setExploreFocus(id ?? null); setScreen("explore")
+        }}
+        onPickUsername={() => { sharedDesign.current = null; pickUsername() }} />}
+      {screen === "explore" && (
+        <ExploreScreen focus={exploreFocus} onBack={() => setScreen(exploreBack)}
+          onRemix={code => { sharedDesign.current = code; setExploreFocus(null); if (exploreBack !== "flagstudio") setStudioBack("explore"); setScreen("flagstudio") }}
+          onMakeFlag={() => { setExploreFocus(null); if (exploreBack !== "flagstudio") setStudioBack("explore"); setScreen("flagstudio") }}
+          onOpenPlayer={u => { setExploreFocus(null); setPlayer(u); setPlayerBack("explore"); setScreen("player") }} />
+      )}
       {screen === "flagidentifier" && <FlagIdentifierScreen onBack={() => setScreen("home")} />}
       {screen === "geopaint"     && <GeoPaintScreen     onBack={() => setScreen("home")} />}
       {screen === "sketchflag"   && <SketchFlagScreen   onBack={() => setScreen("home")} />}
@@ -531,7 +556,7 @@ export default function App() {
           onSetUsername={name => setAppState(s => ({ ...s, username: name }))} />
       )}
       {screen === "achievements" && <AchievementsScreen state={appState} onBack={() => setScreen("home")} />}
-      {screen === "player" && player && <PlayerScreen key={player} username={player} onBack={() => { setTab("you"); setScreen("home") }}
+      {screen === "player" && player && <PlayerScreen key={player} username={player} onBack={() => { if (playerBack === "explore") { setScreen("explore"); return } setTab("you"); setScreen("home") }}
         onPlay={id => { setTab("you"); setDeckBack("home"); setHistRegion(undefined); setScreen(id as Screen) }} />}
       {screen === "progressmap" && <ProgressMapScreen state={appState} onBack={() => setScreen("home")} />}
       {screen === "historical" && <HistoricalFlagScreen onBack={() => setScreen(deckBack)} region={histRegion} />}

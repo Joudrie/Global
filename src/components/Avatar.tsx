@@ -24,7 +24,7 @@ export function avatarFor(p: Picture | null, snap: Snapshot): AvatarSource {
   return d ? { kind: "design", design: d } : null
 }
 
-export function DesignImage({ design, style, alt = "" }: { design: string | Record<string, unknown>; style?: CSSProperties; alt?: string }) {
+export function DesignImage({ design, style, alt = "", className }: { design: string | Record<string, unknown>; style?: CSSProperties; alt?: string; className?: string }) {
   const [uri, setUri] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   // A saved design arrives as a new object on every render; key it by content.
@@ -45,7 +45,7 @@ export function DesignImage({ design, style, alt = "" }: { design: string | Reco
       </span>
     )
   }
-  return <img src={uri} alt={alt} style={style} draggable={false} />
+  return <img src={uri} alt={alt} style={style} className={className} draggable={false} />
 }
 
 export default function Avatar({ source, size, ring = 0, label }: { source: AvatarSource; size: number; ring?: number; label?: string }) {

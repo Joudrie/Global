@@ -26,7 +26,10 @@ import { nationCard, canvasBlob } from "../utils/nationCard"
 import { rollInto, flagSigns, followFlag, typedWords, typedFact, newSeed, rolledNothing, FACTS as FACT_KEYS } from "../utils/nationRoll"
 import type { FactField, FlagSigns } from "../utils/nationRoll"
 import { lazy, Suspense } from "react"
-import { Flag as FlagIcon } from "lucide-react"
+import { Flag as FlagIcon, Compass } from "lucide-react"
+import { profilesVisible } from "../accounts"
+import { MAX_DESIGNS, PROFILE_EVENT, readProfile, saveProfile } from "../profile/local"
+import { hasUpload } from "../profile/public"
 import { FLAG_FORMATS, renderFormat } from "../utils/flagFormats"
 import type { FormatId } from "../utils/flagFormats"
 import { STUDIO_FLAGS } from "../data/studioFlags"
@@ -43,6 +46,8 @@ const NATION_ROWS: [FactField, string, number][] = [["c", "Capital", 40], ["d", 
 const FlagWave = lazy(() => import("./FlagWave"))
 // Ideas: a wall of riffs on the flag (src/utils/flagVariations.ts). Its own chunk, loaded when opened.
 const FlagStudioVariations = lazy(() => import("./FlagStudioVariations"))
+// "Post to Explore" (Export tab): its own chunk, loaded when its button is used.
+const ExplorePost = lazy(() => import("./ExplorePost"))
 
 // A colour selection keeps the parts and symbols it was made from, so
 // recolouring them (even dragging the custom picker past another flag
@@ -231,9 +236,13 @@ interface Props {
   onBack: () => void
   /** A design from a share link (?design=…), opened instead of the last one. */
   initialDesign?: string | null
+  /** Open Explore (at a flag just posted, if given). Without it there's no Explore here. */
+  onExplore?: (postId?: number) => void
+  /** Go and claim a username (for posting to Explore). */
+  onPickUsername?: () => void
 }
 
-export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
+export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onPickUsername }: Props) {
   const wide = useWide()
   const store = useMemo(loadStore, [])
   const shared = useMemo(() => (initialDesign ? decodeDesign(initialDesign) : null), [initialDesign])
@@ -1620,6 +1629,9 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     } catch { setNotice("The nation card didn't download. Try again.") }
   }
   const [waving, setWaving] = useState(false)
+  // Post to Explore: shown where public profiles are (src/accounts.ts).
+  const exploreOn = !!onExplore && profilesVisible()
+  const [posting, setPosting] = useState(false)
 
   // ── Render pieces ────────────────────────────────────────────────────────
 
@@ -2192,6 +2204,19 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       )}
       <span style={{ fontSize: 12, color: T.muted }}>The link holds the whole design. No account needed.</span>
 
+      {exploreOn && (<>
+        <h2 className="fs-h" style={{ marginTop: 6 }}>Post to Explore</h2>
+        <button className="fs-secondary" onClick={() => setPosting(true)} disabled={!baseText}><Compass size={16} /> Post to Explore…</button>
+        <span style={{ fontSize: 12, color: T.muted }}>One flag a week goes on Explore, under your username, for everyone to see and like.</span>
+        {posting && (
+          <Suspense fallback={<div className="fs-loading" role="status" style={{ position: "fixed", zIndex: 80, background: T.bg }}>Opening…</div>}>
+            <ExplorePost design={design} onClose={() => setPosting(false)}
+              onOpenExplore={id => { setPosting(false); onExplore?.(id) }}
+              onPickUsername={() => { setPosting(false); onPickUsername?.() }} />
+          </Suspense>
+        )}
+      </>)}
+
       <h2 className="fs-h" style={{ marginTop: 6 }}>Nation card</h2>
       <button className="fs-secondary" onClick={rollNation}><Dices size={16} /> {design.nation ? "Roll again" : "Roll a nation"}</button>
       <input id="fs-motto" className="fs-search" placeholder="Motto (optional)" maxLength={80} value={design.motto ?? ""}
@@ -2312,7 +2337,8 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     edit: editPanel,
     layers: layersPanel,
     export: exportPanel,
-    mine: <MinePanel library={library} currentId={design.id} onOpen={d => switchTo(d)} onDelete={id => setSaved(library.filter(d => d.id !== id))} onDuplicate={duplicateSaved} />,
+    mine: <MinePanel library={library} currentId={design.id} onOpen={d => switchTo(d)} onDelete={id => setSaved(library.filter(d => d.id !== id))} onDuplicate={duplicateSaved}
+      onExplore={onExplore ? () => onExplore() : undefined} />,
   }
 
   const leftTabs: [Tab, string][] = [["templates", "Templates"], ["symbols", "Symbols"], ["emblems", "Emblems"], ["layers", "Layers"], ["mine", "My flags"]]
@@ -2422,23 +2448,44 @@ function TemplatesPanel({ onPick, onMix, mode, onMode: setMode, mixedWith, curre
   )
 }
 
-function MinePanel({ library, currentId, onOpen, onDelete, onDuplicate }:
-  { library: Design[]; currentId: string; onOpen: (d: Design) => void; onDelete: (id: string) => void; onDuplicate: (d: Design) => void }) {
+function MinePanel({ library, currentId, onOpen, onDelete, onDuplicate, onExplore }:
+  { library: Design[]; currentId: string; onOpen: (d: Design) => void; onDelete: (id: string) => void; onDuplicate: (d: Design) => void; onExplore?: () => void }) {
   const [confirm, setConfirm] = useState<string | null>(null)
+  // "Show on profile": the profile's Published flags (src/profile/local.ts →
+  // designs), the same list Edit profile chooses from: the newest
+  // MAX_DESIGNS saved flags, none with an uploaded picture.
+  const [, bump] = useState(0)
+  useEffect(() => {
+    const on = () => bump(n => n + 1)
+    window.addEventListener(PROFILE_EVENT, on)
+    return () => window.removeEventListener(PROFILE_EVENT, on)
+  }, [])
+  const shown = readProfile().designs
+  const offered = useMemo(() => new Set([...library].sort((a, b) => (Number(b.updated) || 0) - (Number(a.updated) || 0)).slice(0, MAX_DESIGNS).map(d => d.id)), [library])
+  const toggleShown = (d: Design) => {
+    const on = shown.includes(d.id)
+    saveProfile({ designs: on ? shown.filter(id => id !== d.id) : [...shown.filter(id => offered.has(id) && id !== d.id), d.id].slice(0, MAX_DESIGNS) })
+  }
   const duplicate = (d: Design) => (
     <button className="fs-mini" onClick={() => onDuplicate(d)} aria-label={`Duplicate ${d.name || "Untitled"}`} title="Duplicate"><CopyPlus size={14} /></button>
+  )
+  const explore = onExplore && (
+    <button className="fs-secondary" onClick={onExplore}><Compass size={16} /> Explore flags other players made</button>
   )
   if (!library.length) {
     return (
       <div className="fs-panel">
         <h2 className="fs-h">My flags</h2>
         <span style={{ fontSize: 13, color: T.muted }}>Every flag you change is saved on this device automatically. Your first one will show up here.</span>
+        {explore}
       </div>
     )
   }
   return (
     <div className="fs-panel">
       <h2 className="fs-h">My flags · {library.length}</h2>
+      {explore}
+      <span style={{ fontSize: 12, color: T.muted }}>Show on profile puts a flag under Published flags on your profile, without its name. Flags with an uploaded picture can’t go on a profile.</span>
       <div className="fs-tgrid">
         {library.map(d => (
           <div key={d.id} className={`fs-card${d.id === currentId ? " on" : ""}`} style={{ cursor: "default" }}>
@@ -2462,6 +2509,14 @@ function MinePanel({ library, currentId, onOpen, onDelete, onDuplicate }:
                 {duplicate(d)}
               </div>
             )}
+            {hasUpload(d as unknown as Record<string, unknown>)
+              ? <span className="fs-mine-note">Has a picture: not on profile</span>
+              : offered.has(d.id) && (
+                <button className={`fs-mini fs-show${shown.includes(d.id) ? " on" : ""}`} aria-pressed={shown.includes(d.id)} onClick={() => toggleShown(d)}
+                  aria-label={`Show ${d.name || "Untitled"} on my profile`}>
+                  {shown.includes(d.id) ? <Check size={14} /> : <Eye size={14} />} {shown.includes(d.id) ? "On profile" : "Show on profile"}
+                </button>
+              )}
           </div>
         ))}
       </div>
@@ -3158,6 +3213,9 @@ const CSS = `
 .fs-select:hover { border-color: ${T.lineHi}; }
 .fs-select:focus-visible { outline: 2px solid ${T.cyan}; outline-offset: 2px; }
 .fs-mine-acts { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+.fs-mini.fs-show { justify-self: stretch; width: 100%; padding: 0 8px; }
+.fs-mini.fs-show.on { border-color: ${ACC}; color: ${ACC}; }
+.fs-mine-note { font-size: 11px; color: ${T.muted}; min-height: 44px; display: flex !important; align-items: center; }
 /* Phone: the top bar, the flag and the tabs stick one under the other (each
    measured into --fs-bar, --fs-stage, --fs-tabs); the panel scrolls beneath. */
 .fs-phone { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); overflow-x: clip; }

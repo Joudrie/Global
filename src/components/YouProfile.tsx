@@ -12,7 +12,7 @@ import { todayString } from "../utils/prng"
 import { hasStoredSession, profilesVisible } from "../accounts"
 import { useAccount } from "../account/useAccount"
 import { ACHIEVEMENTS_EVENT, shownUnlocks, unlocksOf } from "../profile/achievements"
-import { PROFILE_EVENT, PROFILE_KEY, monthName, profileOf, saveProfile } from "../profile/local"
+import { PROFILE_EVENT, PROFILE_KEY, monthName, profileOf, saveProfile, takeProfileEdit } from "../profile/local"
 import { shownStreak, statsOf } from "../profile/stats"
 import { hasUpload, offeredDesigns } from "../profile/public"
 import { usernameProblem, USERNAME_MESSAGE, USERNAME_MAX } from "../profile/text"
@@ -211,6 +211,8 @@ export default function YouProfile({ state, snap, onSetName, onNavigate, onSignI
 }) {
   const [publicOn] = useState(profilesVisible)
   const [editing, setEditing] = useState<null | { startAt?: "designs" }>(null)
+  // Sent here to pick a username (from Explore or Flag Studio): open Edit profile.
+  useEffect(() => { if (takeProfileEdit()) setEditing({}) }, [])
   const { svc, view } = useAccount()
   const profile = profileOf(snap)
   const stats = statsOf(snap)

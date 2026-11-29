@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-29",
+    title: "Show your flags on your profile from My flags",
+    items: [
+      "Each flag in Flag Studio's My flags now has a Show on my profile switch, so you can choose which of your flags appear on your public profile without leaving the studio.",
+    ],
+  },
+  {
+    date: "2026-11-29",
     title: "Ideas: eight takes on your flag",
     items: [
       "Flag Studio has a new Ideas button beside Random and Shuffle. It shows your flag in the middle of eight takes on it: new colours, another country's colours, another layout, a symbol moved, mirrored, swapped, added or removed.",

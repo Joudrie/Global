@@ -112,3 +112,18 @@ export function noteFirstSeen(snap: Snapshot): void {
     if (!Number.isFinite(stored) || stored <= 0 || t < stored) localStorage.setItem(FIRST_SEEN_KEY, String(t))
   } catch { /* storage blocked: the profile just won't say */ }
 }
+
+// ── "Pick a username first" ─────────────────────────────────────────────────
+// Explore and Flag Studio send a player without a username to the You tab:
+// Edit profile (where usernames are claimed) opens once it shows. For this
+// page load only; nothing is stored.
+
+let editWanted = false
+/** Open Edit profile the next time the You tab's profile shows. */
+export function requestProfileEdit(): void { editWanted = true }
+/** Whether Edit profile was asked for (answers once). */
+export function takeProfileEdit(): boolean {
+  const wanted = editWanted
+  editWanted = false
+  return wanted
+}
