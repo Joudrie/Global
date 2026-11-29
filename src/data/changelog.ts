@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-29",
+    title: "Ideas: eight takes on your flag",
+    items: [
+      "Flag Studio has a new Ideas button beside Random and Shuffle. It shows your flag in the middle of eight takes on it: new colours, another country's colours, another layout, a symbol moved, mirrored, swapped, added or removed.",
+      "Tap one to use it and eight new ideas grow from there. Roll the dice on any tile for another, or More ideas for all eight; Undo steps back. Colours you've locked stay put.",
+    ],
+  },
+  {
+    date: "2026-11-29",
     title: "Roll a nation for your flag",
     items: [
       "In Flag Studio's Export tab, Roll a nation invents a country for your flag in one tap: its name, capital, people, motto, anthem and what the colours mean, worked out from your flag's own colours and symbols.",

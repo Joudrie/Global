@@ -1230,10 +1230,25 @@ export function partElements(root: Element | Document): Element[] {
   return Array.from(root.querySelectorAll(PART_SELECTOR)).filter(el => !el.closest("clipPath, mask"))
 }
 
+// A big flag's artwork (Mexico's eagle, 80 KB) takes milliseconds to parse,
+// and the editor recomposes it at every colour change (the Ideas wall, eight
+// times a wall): the last few templates stay parsed and each compose works on a copy.
+const parsedBases = new Map<string, Document>()
+function parsedCopy(text: string): Document {
+  let doc = parsedBases.get(text)
+  if (doc) { parsedBases.delete(text); parsedBases.set(text, doc) }
+  else {
+    doc = new DOMParser().parseFromString(text, "image/svg+xml")
+    parsedBases.set(text, doc)
+    if (parsedBases.size > 4) parsedBases.delete(parsedBases.keys().next().value!)
+  }
+  return doc.cloneNode(true) as Document
+}
+
 /** The base flag as an SVG string sized FLAG_W wide, with every part numbered
  *  (data-p) and the design's colour changes applied. */
 export function composeBase(text: string, parts: Record<string, PartColor>, ratio?: number): { svg: string; h: number } {
-  const doc = new DOMParser().parseFromString(text, "image/svg+xml")
+  const doc = parsedCopy(text)
   const root = doc.documentElement
   if (!root || root.nodeName !== "svg") return { svg: "", h: Math.round(FLAG_W * 2 / 3) }
   let vb = (root.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number)
