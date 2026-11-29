@@ -5,6 +5,30 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-29",
+    title: "Ideas: eight takes on your flag",
+    items: [
+      "Flag Studio has a new Ideas button beside Random and Shuffle. It shows your flag in the middle of eight takes on it: new colours, another country's colours, another layout, a symbol moved, mirrored, swapped, added or removed.",
+      "Tap one to use it and eight new ideas grow from there. Roll the dice on any tile for another, or More ideas for all eight; Undo steps back. Colours you've locked stay put.",
+    ],
+  },
+  {
+    date: "2026-11-29",
+    title: "Roll a nation for your flag",
+    items: [
+      "In Flag Studio's Export tab, Roll a nation invents a country for your flag in one tap: its name, capital, people, motto, anthem and what the colours mean, worked out from your flag's own colours and symbols.",
+      "Change any of it by typing; Roll again keeps what you typed. Everything goes on the nation card picture.",
+    ],
+  },
+  {
+    date: "2026-11-29",
+    title: "Star patterns in Flag Studio",
+    items: [
+      "Flag Studio's Symbols tab has Star patterns: a ring like the European flag's, rows like the 50 stars of the US flag, an arc, a line, or the Southern Cross as on Australia's and New Zealand's flags.",
+      "Pick how many stars with the plus and minus buttons, and which star (4, 5, 6 or 7 points). Each pattern moves, resizes, recolours and flips as one piece.",
+    ],
+  },
+  {
+    date: "2026-11-29",
     title: "Flag Studio finds your flag's twin",
     items: [
       "The Design check in Flag Studio now compares your flag with every country's flag and tells you which one it looks most like: \"Looks 99% like Chad\". If yours is too close to a real one, it suggests changing a colour or adding a symbol.",

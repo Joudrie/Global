@@ -995,3 +995,403 @@ test('Ideas is its own chunk, loaded only when opened, and the studio reads its 
   walk(path.join(ROOT, 'src'))
   assert.deepEqual(statics, [])
 })
+
+// ── Roll a nation (src/utils/nationRoll.ts) ─────────────────────────────────
+
+const NR = await import(path.join(ROOT, 'src/utils/nationRoll.ts'))
+const NW = await import(path.join(ROOT, 'src/data/nationWords.ts'))
+const { CAPITALS } = await import(path.join(ROOT, 'src/data/capitals.ts'))
+const gwg = NR.flagSigns({ base: 'stripes', overlays: [] }, ['#009639', '#FFFFFF', '#FCD116'])
+
+test('a roll is the same for the same seed, and differs between seeds', () => {
+  assert.deepEqual(NR.rollNation(gwg, 42), NR.rollNation(gwg, 42))
+  const a = NR.rollNation(gwg, 42), b = NR.rollNation(gwg, 43)
+  assert.notDeepEqual(a, b)
+  for (const k of ['name', 'motto', 'capital', 'demonym', 'anthem', 'colours']) assert.ok(a[k].trim(), `${k} is filled in`)
+  const names = new Set(Array.from({ length: 200 }, (_, i) => NR.rollNation(gwg, i).name))
+  assert.ok(names.size > 150, `plenty of different names (${names.size} of 200)`)
+  // The same seed on the same flag gives the same design.
+  const d = { ...S.newDesign('stripes', 'My flag'), stripes: { dir: 'h', w: [1, 1, 1] } }
+  assert.deepEqual(NR.rollInto(d, gwg, 7), NR.rollInto(d, gwg, 7))
+})
+
+test('the colours line follows the flag: its colours in order, then its symbols', () => {
+  for (let seed = 0; seed < 300; seed++) {
+    const line = NR.coloursLine(gwg, seed)
+    const at = ['Green ', 'white ', 'gold '].map(w => line.indexOf(w))
+    assert.ok(at.every(i => i >= 0) && at[0] === 0 && at[0] < at[1] && at[1] < at[2], line)
+    assert.ok(line.endsWith('.') && line.length <= NR.COLOURS_MAX, line)
+  }
+  // Most prominent first: the same colours with gold the biggest.
+  assert.match(NR.coloursLine(NR.flagSigns({ base: 'stripes', overlays: [] }, ['#fcd116', '#009639', '#ffffff']), 1), /^Gold for .+, green for .+, white for /)
+  // Two shades of one colour are one colour; a symbol says its colour and how many there are.
+  const stars = [1, 2, 3].map(i => ({ id: `s${i}`, kind: 'star5', x: i * 100, y: 100, size: 80, rot: 0, color: '#FFFFFF' }))
+  const sun = { id: 'sun', kind: 'sun', x: 500, y: 300, size: 300, rot: 0, color: '#FCD116' }
+  const signs = NR.flagSigns({ base: 'stripes', overlays: [...stars, sun, { ...sun, id: 'h', kind: 'heart', hidden: true }] }, ['#c8102e', '#e4002b', '#0b3d91'])
+  assert.deepEqual(signs.symbols.map(s => [s.kind, s.n]), [['sun', 1], ['star', 3]], 'largest first, hidden ones left out')
+  for (let seed = 0; seed < 50; seed++) {
+    const line = NR.coloursLine(signs, seed)
+    assert.match(line, /^Red for .+, blue for .+, the gold sun for .+, the three white stars for .+\.$/, line)
+    assert.ok(!/, red for /.test(line), 'crimson and scarlet are one red')
+  }
+  // A country's own flag brings the symbols drawn in it.
+  assert.ok(NR.flagSigns({ base: 'real:tr', overlays: [] }, ['#e30a17', '#ffffff']).symbols.some(s => s.kind === 'crescentstar'))
+  // Colour names for real flag colours.
+  const named = Object.fromEntries(['#C8102E', '#7A1F3D', '#F77F00', '#FCD116', '#007A3D', '#00A3E0', '#0B3D91', '#002868', '#5B2C83', '#8B5A2B', '#FFFFFF', '#000000'].map(c => [c, NR.colourWord(c)]))
+  assert.deepEqual(Object.values(named), ['red', 'maroon', 'orange', 'gold', 'green', 'light blue', 'blue', 'blue', 'purple', 'brown', 'white', 'black'])
+  assert.equal(NR.coloursLine({ colours: [], symbols: [] }, 1), '')
+  // A meaning never repeats its colour ("white for the white cliffs").
+  for (const [w, list] of Object.entries(NW.COLOUR_MEANINGS)) for (const m of list) assert.ok(!m.split(' ').includes(w) && !m.includes(`${w}en`), `${w} for ${m}`)
+})
+
+test('old share codes decode as they did, with no nation', () => {
+  // Made the way links were made before nations: no "f" in the payload.
+  const payload = { n: 'Fjordland', b: 'layout:nordic', p: { 0: { f: '#0b3d91' } }, o: [['star5', 250, 333, 120, 0, '#ffffff']], m: 'Ever onward' }
+  const old = Buffer.from(JSON.stringify(payload)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  const d = S.decodeDesign(old)
+  assert.equal(d.name, 'Fjordland')
+  assert.equal(d.motto, 'Ever onward')
+  assert.ok(!('nation' in d), 'no nation on an old link')
+  assert.equal(S.encodeDesign(d), old, 'and it encodes back to exactly the same link')
+})
+
+test('nation facts ride in a share link, without the roll bookkeeping', () => {
+  const d = { ...S.newDesign('layout:nordic', 'Valoria'), motto: 'By the sea, for the sea',
+    nation: { capital: 'Porto Valena', demonym: 'Valorian', anthem: 'Hymn of the Northern Shore', colours: 'Blue for the sea, gold for the sun.', auto: 'nmcdak', seed: 99 } }
+  const back = S.decodeDesign(S.encodeDesign(d))
+  assert.deepEqual(back.nation, { capital: 'Porto Valena', demonym: 'Valorian', anthem: 'Hymn of the Northern Shore', colours: 'Blue for the sea, gold for the sun.' })
+  assert.equal(back.name, 'Valoria')
+  // Only what's filled in, and nothing at all for an empty nation.
+  const json = c => JSON.parse(Buffer.from(c.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString())
+  assert.deepEqual(json(S.encodeDesign({ ...d, nation: { capital: ' Ostvik ', demonym: '', anthem: '  ' } })).f, { c: 'Ostvik' })
+  assert.ok(!('f' in json(S.encodeDesign({ ...d, nation: { demonym: '', auto: 'd', seed: 3 } }))))
+  assert.equal(S.decodeDesign(S.encodeDesign({ ...d, nation: {} })).nation, undefined)
+  // Junk in a link is dropped; long text is cut to the box's size.
+  const junk = Buffer.from(JSON.stringify({ b: 'stripes', p: {}, o: [], f: { c: 5, d: ['x'], a: 'A'.repeat(200), k: '' } })).toString('base64')
+  assert.deepEqual(S.decodeDesign(junk).nation, { anthem: 'A'.repeat(60) })
+  assert.equal(S.decodeDesign(Buffer.from(JSON.stringify({ b: 'stripes', p: {}, o: [], f: 'x' })).toString('base64')).nation, undefined)
+})
+
+test('a public profile never carries a nation (free text, like the name and motto)', async () => {
+  const { encodeForProfile } = await import(path.join(ROOT, 'src/profile/designs.ts'))
+  const PUB = await import(path.join(ROOT, 'src/profile/public.ts'))
+  const design = { ...S.newDesign('stripes', 'Secret Land'), stripes: { dir: 'h', w: [1, 1] }, motto: 'Private motto',
+    nation: { capital: 'Hiddenholm', demonym: 'Hiddener', anthem: 'Song of Secrets', colours: 'Red for privacy.', auto: 'c', seed: 1 }, edited: true }
+  const pic = S.decodeDesign(encodeForProfile(design))
+  assert.equal(pic.nation, undefined)
+  assert.equal(pic.motto, undefined)
+  const seen = []
+  const snap = { globalio_flagstudio_v1: JSON.stringify({ current: null, saved: [design] }), globalio_profile: JSON.stringify({ picture: { kind: 'design', id: design.id }, designs: [design.id] }) }
+  const row = PUB.publicRowOf(snap, d => { seen.push(d); return S.encodeDesign(d) })
+  assert.ok(seen.length > 0 && seen.every(d => d.nation === undefined && d.name === '' && d.motto === undefined), 'stripped before encoding')
+  assert.equal(S.decodeDesign(row.picture.design).nation, undefined)
+  for (const secret of ['Hiddenholm', 'Hiddener', 'Song of Secrets', 'privacy']) {
+    assert.ok(!JSON.stringify(row).includes(secret) && !row.designs.some(c => Buffer.from(c, 'base64').toString().includes(secret)), secret)
+  }
+})
+
+test('rolled names, capitals and people never spell anything on the blocklist or a real country', () => {
+  const real = new Set([...FLAGS.map(f => f.name), ...CAPITALS.map(c => c.capital), ...CAPITALS.map(c => c.country)].map(s => s.toLowerCase()))
+  const words = new Set(NW.BLOCKED)
+  const colours = [['#c8102e', '#ffffff'], ['#0b3d91', '#fcd116', '#000000'], ['#007a3d', '#ffffff', '#f77f00'], ['#5b2c83']]
+  for (let seed = 0; seed < 5000; seed++) {
+    const r = NR.rollNation(NR.flagSigns({ base: 'stripes', overlays: [] }, colours[seed % 4]), seed * 2654435761 >>> 0)
+    for (const w of [r.name, r.capital, r.demonym, NR.nameCore(r.name)]) {
+      const low = w.toLowerCase()
+      assert.ok(!NW.BLOCKED.some(b => low.includes(b)), `${w} (seed ${seed})`)
+      assert.ok(!real.has(low), `${w} is a real place`)
+    }
+    for (const text of [r.motto, r.anthem, r.colours]) assert.ok(!text.toLowerCase().split(/[^a-z]+/).some(t => words.has(t)), text)
+    assert.ok(r.name.length <= 60 && r.capital.length <= 40 && r.demonym.length <= 40 && r.anthem.length <= 60 && r.motto.length <= 80, JSON.stringify(r))
+    assert.match(r.name, /^[A-Z][A-Za-z -]+$/)
+    assert.match(r.capital, /^[A-Z][A-Za-z ]+$/)
+  }
+  assert.ok(!NR.cleanWord('Ostmark') && !NR.cleanWord('France') && NR.cleanWord('Valoria'))
+})
+
+test('a people for any name, rolled or typed', () => {
+  const want = { Valoria: 'Valorian', Ostland: 'Ostlander', Brekheim: 'Brekheimer', 'Kalea Islands': 'Kalea Islander', 'Republic of Thalos': 'Thalian',
+    'Grand Duchy of Lumenza': 'Lumenzan', Zanstan: 'Zanstani', Kord: 'Kordian', Belaro: 'Belarian', 'New Zork': 'New Zorkian', '  ': '' }
+  for (const [name, people] of Object.entries(want)) assert.equal(NR.demonymOf(name), people, name)
+  assert.equal(NR.nameCore('United Provinces of the Ostheim'), 'Ostheim')
+  assert.equal(NR.nameCore('the Kalea Islands'), 'Kalea')
+})
+
+test('Roll fills in the blanks and its own words, and never a word you typed', () => {
+  const base = { ...S.newDesign('layout:tricolour-h', 'New Chad'), edited: true }
+  const one = NR.rollInto(base, gwg, 1)
+  assert.notEqual(one.name, 'New Chad', 'a template name is the studio\'s, so it rolls')
+  assert.ok(one.motto && one.nation.capital && one.nation.demonym && one.nation.anthem && one.nation.colours)
+  assert.equal(one.nation.auto, 'nmcdak')
+  assert.equal(one.nation.demonym, NR.demonymOf(one.name))
+  // Rolling again rewrites everything Roll wrote.
+  const two = NR.rollInto(one, gwg, 2)
+  assert.equal(two.name, NR.rollNation(gwg, 2).name)
+  assert.equal(two.nation.capital, NR.rollNation(gwg, 2).capital)
+  // A typed name stays; the rolled people follow it as it's typed.
+  const named = NR.typedWords(two, { name: 'Fernland' })
+  assert.equal(named.nation.demonym, 'Fernlander')
+  assert.ok(!named.nation.auto.includes('n'))
+  const three = NR.rollInto(named, gwg, 3)
+  assert.equal(three.name, 'Fernland')
+  assert.equal(three.nation.demonym, 'Fernlander', 'people made from the typed name')
+  // A typed capital stays too, and a cleared box rolls again.
+  const typed = NR.rollInto(NR.typedFact(three, 'c', 'Lanterngate'), gwg, 4)
+  assert.equal(typed.nation.capital, 'Lanterngate')
+  assert.equal(NR.rollInto(NR.typedFact(typed, 'c', ''), gwg, 5).nation.capital, NR.rollNation(gwg, 5).capital)
+  // A name you typed before ever rolling is yours, and so is a motto.
+  const own = NR.rollInto({ ...base, name: 'Bobland', motto: 'Mine' }, gwg, 6)
+  assert.equal(own.name, 'Bobland')
+  assert.equal(own.motto, 'Mine')
+  assert.equal(own.nation.demonym, 'Boblander')
+  // Everything typed: nothing to roll.
+  let all = own
+  for (const f of ['c', 'd', 'a', 'k']) all = NR.typedFact(all, f, 'x')
+  assert.ok(NR.rolledNothing(NR.rollInto(all, gwg, 8)))
+  // A nation from a share link: its facts roll again, its name doesn't.
+  const shared = S.decodeDesign(S.encodeDesign({ ...base, name: 'Their Land', nation: { capital: 'Theirton' } }))
+  const mine = NR.rollInto(shared, gwg, 9)
+  assert.equal(mine.name, 'Their Land')
+  assert.notEqual(mine.nation.capital, 'Theirton')
+})
+
+test('a rolled colours line follows a repainted flag; a typed one stays', () => {
+  const d = NR.rollInto({ ...S.newDesign('stripes', 'My flag'), stripes: { dir: 'h', w: [1, 1, 1] } }, gwg, 11)
+  assert.equal(NR.followFlag(d, gwg), d, 'nothing changed: the same design')
+  const red = NR.flagSigns({ base: 'stripes', overlays: [] }, ['#c8102e', '#ffffff'])
+  const repainted = NR.followFlag(d, red)
+  assert.match(repainted.nation.colours, /^Red for .+, white for [^,]+\.$/)
+  assert.equal(repainted.nation.capital, d.nation.capital)
+  const typed = NR.typedFact(d, 'k', 'Green for my garden.')
+  assert.equal(NR.followFlag(typed, red), typed)
+  // A shared nation has no roll behind it, so it stays as it came.
+  const shared = S.decodeDesign(S.encodeDesign(d))
+  assert.equal(NR.followFlag(shared, red), shared)
+})
+
+// ── Star patterns ──────────────────────────────────────────────────────────
+
+const SP = await import(path.join(ROOT, 'src/utils/starPatterns.ts'))
+const pathNumbers = d => d.match(/-?\d*\.?\d+(?:e-?\d+)?/g).map(Number)
+
+test('every star pattern draws exactly its count of stars, inside the symbol box, never touching', () => {
+  for (const info of SP.PATTERNS) {
+    for (let n = info.min; n <= info.max; n++) {
+      for (const star of SP.STAR_KINDS) {
+        for (const grid of info.kind === 'rows' ? [false, true] : [false]) {
+          const s = SP.patternPath(info.kind, n, star, grid)
+          const label = `${info.kind} ${n} ${star}${grid ? ' straight' : ''}`
+          assert.equal((s.d.match(/M/g) ?? []).length, n, `${label}: one closed shape per star`)
+          assert.equal(s.stars.length, n, label)
+          const nums = pathNumbers(s.d)
+          assert.ok(nums.every(v => v >= -1.0001 && v <= 1.0001), `${label}: within -1..1`)
+          assert.ok(Math.max(...nums.map(Math.abs)) > 0.999, `${label}: reaches its box`)
+          for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+            const a = s.stars[i], b = s.stars[j]
+            assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r, `${label}: stars ${i} and ${j} overlap`)
+          }
+        }
+      }
+    }
+  }
+})
+
+test('a ring of stars is evenly spaced round its centre, the first at the top, every star upright', () => {
+  for (const n of [3, 5, 10, 12, 24]) {
+    const { stars } = SP.patternPath('ring', n, 'star5')
+    const R = Math.hypot(stars[0].x, stars[0].y)
+    for (const [i, s] of stars.entries()) {
+      assert.ok(Math.abs(Math.hypot(s.x, s.y) - R) < 1e-9, `ring ${n}: star ${i} on the circle`)
+      const want = -Math.PI / 2 + 2 * Math.PI * i / n
+      assert.ok(Math.abs(Math.atan2(s.y, s.x) - Math.atan2(Math.sin(want), Math.cos(want))) < 1e-9, `ring ${n}: star ${i} at its hour`)
+      assert.equal(s.rot, 0)
+    }
+    // Turned by one step, the ring lands on itself.
+    const a = 2 * Math.PI / n
+    for (const s of stars) {
+      const x = s.x * Math.cos(a) - s.y * Math.sin(a), y = s.x * Math.sin(a) + s.y * Math.cos(a)
+      assert.ok(stars.some(t => Math.hypot(t.x - x, t.y - y) < 1e-9), `ring ${n} is symmetric`)
+    }
+  }
+  // The European flag's proportions: each star 1/6 of the ring's radius.
+  const eu = SP.patternPath('ring', 12, 'star5').stars
+  assert.ok(Math.abs(eu[0].r / Math.hypot(eu[0].x, eu[0].y) - 1 / 6) < 1e-6)
+})
+
+test('50 stars in rows are the US canton: 9 offset rows of 6 and 5', () => {
+  const us = SP.rowsLayout(50)
+  assert.deepEqual(us.rows, [6, 5, 6, 5, 6, 5, 6, 5, 6])
+  assert.equal(us.style, 'offset')
+  // Each short row sits between the stars of the long rows around it.
+  const row = i => us.pts.filter(p => p[1] === i).map(p => p[0])
+  const [long, short] = [row(0), row(1)]
+  short.forEach((x, j) => assert.ok(Math.abs(x - (long[j] + long[j + 1]) / 2) < 1e-9))
+  assert.match(SP.patternNote({ kind: 'rows', n: 50, star: 'star5' }), /US flag/)
+  // Straight rows: the 48-star flag's 6 rows of 8.
+  assert.deepEqual(SP.rowsLayout(48, false).rows, [8, 8, 8, 8, 8, 8])
+  // Every count gets rows that add up, none of them empty, and never a lone star left at the bottom.
+  for (let n = 2; n <= 60; n++) for (const offset of [true, false]) {
+    const { rows, pts } = SP.rowsLayout(n, offset)
+    assert.equal(rows.reduce((a, b) => a + b, 0), n)
+    assert.equal(pts.length, n)
+    assert.ok(rows.every(r => r > 0))
+    // (A star under a pair, like 2 over 1, is a short row in its place, not one left over.)
+    if (rows.length > 1) assert.ok(rows.at(-1) > 1 || rows.at(-2) === 2, `${n}: a lone star at the bottom`)
+  }
+})
+
+test('the Southern Cross keeps its real proportions: Australia with five stars, New Zealand with four', () => {
+  const au = SP.patternPath('cross', 5, 'star7').stars
+  assert.deepEqual(au.map(s => s.star), ['star7', 'star7', 'star7', 'star7', 'star5'], 'Epsilon Crucis has five points')
+  assert.ok(Math.abs(au[4].r / au[0].r - 210 / 360) < 1e-9, 'Epsilon is 1/12 of the hoist, the others 1/7')
+  assert.ok(au[0].y > 0 && au[2].y < 0 && au[1].x < 0 && au[3].x > 0, 'Alpha at the foot, Gamma at the top, Beta left, Delta right')
+  assert.ok(Math.abs(au[0].x) < 1e-9 && Math.abs(au[2].x) < 1e-9, 'Alpha and Gamma straight above each other')
+  const nz = SP.patternPath('cross', 4, 'star5').stars
+  assert.equal(nz.length, 4)
+  assert.ok(nz[0].r > nz[1].r && nz[1].r > nz[3].r, 'four sizes, Alpha biggest, Delta smallest')
+  assert.deepEqual(SP.patternPath('cross', 5, 'star6').stars.map(s => s.star), Array(5).fill('star6'))
+})
+
+test('a pattern uses the same stars as the single symbols', () => {
+  for (const k of SP.STAR_KINDS) {
+    const nums = pathNumbers(S.SYMBOLS.find(s => s.kind === k).d)
+    // The second corner of a symbol star is its inner one.
+    assert.ok(Math.abs(Math.hypot(nums[2], nums[3]) - SP.STAR_SHAPES[k].inner) < 1e-3, k)
+    assert.equal(nums.length / 2, SP.STAR_SHAPES[k].points * 2, k)
+  }
+})
+
+const ringOv = (extra = {}) => ({ id: 'p', kind: 'pattern', pattern: { kind: 'ring', n: 12, star: 'star5' }, x: 500, y: 333, size: 520, rot: 0, color: '#fcd116', ...extra })
+
+test('a star pattern is drawn as one path, outlined, flipped and exported like a symbol', () => {
+  const m = S.overlayMarkup(ringOv())
+  assert.equal((m.match(/<path /g) ?? []).length, 1)
+  assert.match(m, /fill="#fcd116"/)
+  assert.match(m, /transform="scale\(260\.00\)"/)
+  assert.equal((m.match(/M/g) ?? []).length, 12)
+  const ol = S.overlayMarkup(ringOv({ outline: 10 }))
+  assert.match(ol, /<clipPath id="olc-p">/)
+  assert.match(ol, /fill="none" stroke="#fcd116"/)
+  assert.doesNotMatch(ol, /<filter/, 'a clean stroke, not a traced outline')
+  assert.match(S.overlayMarkup(ringOv({ fx: true })), /scale\(-1 1\)/)
+  assert.equal(S.overlayMarkup(ringOv({ hidden: true })), '')
+  const svg = S.drawnSvg({ ...S.newDesign('layout:plain', 'EU'), overlays: [ringOv()] })
+  assert.ok(svg.includes(SP.patternPath('ring', 12, 'star5').d), 'in the downloaded SVG')
+  // Its box hugs its stars.
+  const { w, h } = S.overlaySize(ringOv())
+  assert.ok(w <= 520 + 1e-6 && h <= 520 + 1e-6 && w > 480 && h > 480)
+  const rows = S.overlaySize({ ...ringOv(), pattern: { kind: 'rows', n: 50, star: 'star5' } })
+  assert.ok(Math.abs(rows.w - 520) < 1e-6 && rows.h < rows.w * 0.85, 'the US block is wider than tall')
+  // A broken one still draws something sensible.
+  assert.equal((S.overlayMarkup({ ...ringOv(), pattern: { kind: 'blob', n: 'x', star: 'moon' } }).match(/M/g) ?? []).length, 12)
+})
+
+test('a star pattern survives a share link, with its options', () => {
+  const d = { ...S.newDesign('layout:canton', 'Stars'), overlays: [
+    ringOv({ outline: 8, fy: true }),
+    { id: 'r', kind: 'pattern', pattern: { kind: 'rows', n: 48, star: 'star6', grid: true }, x: 200, y: 150, size: 380, rot: 0, color: '#ffffff', hidden: true },
+    { id: 'c', kind: 'pattern', pattern: { kind: 'cross', n: 4, star: 'star5' }, x: 750, y: 333, size: 500, rot: 10, color: '#c8102e', fx: true },
+    { id: 's', kind: 'star5', x: 100, y: 100, size: 80, rot: 0, color: '#ffffff' },
+  ] }
+  const back = S.decodeDesign(S.encodeDesign(d))
+  assert.deepEqual(back.overlays.map(o => [o.kind, o.pattern, o.x, o.y, o.size, o.rot, o.color, !!o.hidden, o.outline, !!o.fx, !!o.fy]), [
+    ['pattern', { kind: 'ring', n: 12, star: 'star5' }, 500, 333, 520, 0, '#fcd116', false, 8, false, true],
+    ['pattern', { kind: 'rows', n: 48, star: 'star6', grid: true }, 200, 150, 380, 0, '#ffffff', true, undefined, false, false],
+    ['pattern', { kind: 'cross', n: 4, star: 'star5' }, 750, 333, 500, 10, '#c8102e', false, undefined, true, false],
+    ['star5', undefined, 100, 100, 80, 0, '#ffffff', false, undefined, false, false],
+  ])
+  // Compact in the link: ["pattern", x, y, size, rot, colour, "ring.12.5"].
+  const json = JSON.parse(Buffer.from(S.encodeDesign(d), 'base64url').toString())
+  assert.deepEqual(json.o[0].slice(0, 7), ['pattern', 500, 333, 520, 0, '#fcd116', 'ring.12.5'])
+  assert.equal(json.o[1][6], 'rows.48.6.g')
+  assert.equal(SP.patternRef({ kind: 'line', n: 3, star: 'star7', grid: true }), 'line.3.7', 'straight only means something for rows')
+})
+
+// Made by the app before star patterns existed (a symbol with an outline and
+// a flip, a hidden emblem, a coat of arms, a flipped laurel, a ratio and a motto).
+const OLD_CODE = 'eyJuIjoiT2xkIGZsYWciLCJiIjoibGF5b3V0Om5vcmRpYyIsInAiOnsiMCI6eyJmIjoiIzAwNTVmZiJ9fSwibyI6W1sic3RhcjUiLDI1MCwyMDAsMTIwLDE1LCIjZmNkMTE2Iix7ImwiOjYsImZ4IjoxfV0sWyJlbWJsZW0iLDcwMCwzMzMsMzAwLDAsIiIsImFsIix7ImgiOjF9XSxbImFybXMiLDUwMCwzMzMsNDAwLDAsIiIsImZyIl0sWyJsYXVyZWwiLDUwMCwzMzMsNDIwLDAsIiNmZmZmZmYiLHsiZnkiOjF9XV0sInIiOjEuNiwibSI6IlN0aWxsIGhlcmUifQ'
+
+test('share links made before star patterns open unchanged, and write back the same', () => {
+  const d = S.decodeDesign(OLD_CODE)
+  assert.equal(d.name, 'Old flag')
+  assert.equal(d.motto, 'Still here')
+  assert.equal(d.ratio, 1.6)
+  assert.deepEqual(d.overlays.map(o => [o.kind, o.emblem ?? o.arms ?? null, o.x, o.y, o.size, o.rot, o.color, !!o.hidden, o.outline, !!o.fx, !!o.fy, 'pattern' in o]), [
+    ['star5', null, 250, 200, 120, 15, '#fcd116', false, 6, true, false, false],
+    ['emblem', 'al', 700, 333, 300, 0, '', true, undefined, false, false, false],
+    ['arms', 'fr', 500, 333, 400, 0, '', false, undefined, false, false, false],
+    ['laurel', null, 500, 333, 420, 0, '#ffffff', false, undefined, false, true, false],
+  ])
+  assert.equal(S.encodeDesign({ ...d, id: 'x' }), OLD_CODE)
+})
+
+test('a piece this version does not know, or a broken star pattern, is left out and the rest of the flag opens', () => {
+  // An older app reads ["pattern", …] the way this one reads a newer kind: it skips it.
+  const code = (o) => Buffer.from(JSON.stringify({ n: 'Mixed', b: 'layout:plain', p: {}, o })).toString('base64url')
+  const star = ['star5', 100, 100, 80, 0, '#ffffff']
+  for (const bad of [
+    ['sparkle', 500, 333, 200, 0, '#ffffff', 'x.1'],
+    ['pattern', 500, 333, 200, 0, '#ffffff'],
+    ['pattern', 500, 333, 200, 0, '#ffffff', 'blob.3.5'],
+    ['pattern', 500, 333, 200, 0, '#ffffff', 'ring.x.5'],
+    ['pattern', 500, 333, 200, 0, '#ffffff', 'ring.12.9'],
+    ['pattern', 500, 333, 200, 0, '', 'ring.12.5'],
+    ['pattern', 500, 333, 200, 0, '#ffffff', { k: 'ring' }],
+  ]) {
+    const d = S.decodeDesign(code([bad, star]))
+    assert.ok(d, `${JSON.stringify(bad)}: the flag still opens`)
+    assert.deepEqual(d.overlays.map(o => o.kind), ['star5'], JSON.stringify(bad))
+  }
+  // A count out of range is brought back into it.
+  const d = S.decodeDesign(code([['pattern', 500, 333, 200, 0, '#ffffff', 'ring.99.5'], ['pattern', 500, 333, 200, 0, '#ffffff', 'line.1.4']]))
+  assert.deepEqual(d.overlays.map(o => o.pattern), [{ kind: 'ring', n: 24, star: 'star5' }, { kind: 'line', n: 2, star: 'star4' }])
+})
+
+test('Reroll on a star pattern picks another kind at a count that suits it, in the same star', () => {
+  let seed = 7
+  const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  const seen = new Set()
+  for (let i = 0; i < 60; i++) {
+    const was = { kind: SP.PATTERNS[i % 5].kind, n: SP.PATTERNS[i % 5].n, star: 'star6' }
+    const next = SP.rerollPattern(was, r)
+    assert.notEqual(next.kind, was.kind)
+    assert.equal(next.star, 'star6')
+    assert.deepEqual(next, SP.cleanPattern(next), 'a valid pattern')
+    seen.add(next.kind)
+  }
+  assert.equal(seen.size, 5, 'every kind comes up')
+})
+
+test('star patterns have names for Layers', () => {
+  assert.equal(SP.patternName({ kind: 'ring', n: 12, star: 'star5' }), 'Ring of 12 stars')
+  assert.equal(SP.patternName({ kind: 'rows', n: 50, star: 'star5' }), '50 stars in rows')
+  assert.equal(SP.patternName({ kind: 'cross', n: 5, star: 'star7' }), 'Southern Cross')
+  assert.equal(SP.patternNote({ kind: 'cross', n: 4, star: 'star5' }), "Four stars, as on New Zealand's flag.")
+  assert.equal(SP.patternNote({ kind: 'rows', n: 13, star: 'star5' }), '5 rows: 3 of 3 and 2 of 2.')
+})
+
+test('Roll a nation: a star pattern counts as its stars in the colours line', async () => {
+  const N = await import(path.join(ROOT, 'src/utils/nationRoll.ts'))
+  const d = { base: 'layout:plain', overlays: [{ id: 'p', kind: 'pattern', pattern: { kind: 'ring', n: 12, star: 'star5' }, x: 500, y: 333, size: 400, rot: 0, color: '#ffcc00' }] }
+  const signs = N.flagSigns(d, ['#003399', '#ffcc00'])
+  assert.deepEqual(signs.symbols, [{ kind: 'star', n: 12, colour: '#ffcc00' }])
+  assert.match(N.coloursLine(signs, 3), /twelve|stars/)
+})
+
+test('Ideas: a real star pattern survives every riff (moved, mirrored or recoloured, never swapped)', () => {
+  const d = S.newDesign('layout:plain', 'Stars')
+  d.overlays = [{ id: 'p1', kind: 'pattern', pattern: { kind: 'ring', n: 12, star: 'star5' }, x: 500, y: 333, size: 400, rot: 0, color: '#ffcc00' }]
+  const back = S.decodeDesign(S.encodeDesign(d))
+  assert.equal(back.overlays[0].kind, 'pattern')
+  let seed = 11
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+  for (let i = 0; i < 20; i++) {
+    for (const v of V.variations(back, 8, rand)) {
+      for (const o of v.design.overlays) {
+        if (o.id === 'p1') { assert.equal(o.kind, 'pattern'); assert.equal(o.pattern.n, 12) }
+      }
+      const again = S.decodeDesign(S.encodeDesign(v.design))
+      assert.equal(again.overlays.filter(o => o.kind === 'pattern').length, v.design.overlays.filter(o => o.kind === 'pattern').length)
+    }
+  }
+})

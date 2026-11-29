@@ -6,10 +6,11 @@
 import { composeFull, decodeDesign, encodeDesign, ensureEmblems, loadBase, svgDataUri } from "../utils/flagStudio"
 import type { Design } from "../utils/flagStudio"
 
-/** A saved design as its share code, without its name or motto (uploaded
- *  pictures are never in a share code; callers skip those designs anyway). */
+/** A saved design as its share code, without its name, motto or nation
+ *  facts (uploaded pictures are never in a share code; callers skip those
+ *  designs anyway). */
 export function encodeForProfile(d: Record<string, unknown>): string {
-  return encodeDesign({ ...(d as unknown as Design), name: "", motto: undefined })
+  return encodeDesign({ ...(d as unknown as Design), name: "", motto: undefined, nation: undefined })
 }
 
 const cache = new Map<string, Promise<string>>()

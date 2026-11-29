@@ -16,8 +16,10 @@ import type { Emblem } from "../data/emblems"
 import type { ArmsParts } from "../data/armsParts"
 import { applyPartEdits, armsColours, normalizeColour, partBox, partIds, partPreview } from "./armsParts"
 import type { ArmsEdits } from "./armsParts"
+import { cleanPattern, patternShape, patternRef, readPatternRef } from "./starPatterns"
+import type { StarPattern, PatternShape } from "./starPatterns"
 
-export type { ArmsEdits }
+export type { ArmsEdits, StarPattern }
 
 export type SymbolKind =
   | "star5" | "star6" | "star7" | "sun" | "disc" | "ring" | "crescent"
@@ -29,7 +31,7 @@ export type SymbolKind =
 
 export interface Overlay {
   id: string
-  kind: SymbolKind | "emblem" | "image" | "arms"
+  kind: SymbolKind | "emblem" | "image" | "arms" | "pattern"
   emblem?: string // emblem code when kind is "emblem"
   arms?: string   // a country's code ("fr") when kind is "arms": its current coat of arms
   src?: string    // an uploaded picture (data URL) when kind is "image"
@@ -48,6 +50,9 @@ export interface Overlay {
   // main colour; recolor["*"] maps colours across the whole coat of arms.
   // Applied to the file's own text every time it's drawn. Unset = as drawn.
   edits?: ArmsEdits
+  // Many stars as one shape (kind "pattern"): a ring, rows, an arc, a line or
+  // the Southern Cross, how many stars and which star (src/utils/starPatterns.ts).
+  pattern?: StarPattern
 }
 
 /** A part's fill / stroke override, and `h` when it's hidden in Layers. */
@@ -61,6 +66,20 @@ export const OUTLINE_MIN = 1, OUTLINE_MAX = 25, OUTLINE_DEFAULT = 6, OUTLINE_ART
  *  shape (band i is part i); `w` holds each band's share of the flag. */
 export interface StripeSpec { dir: "h" | "v"; w: number[] }
 
+/** The made-up country on the nation card ("Roll a nation", src/utils/nationRoll.ts).
+ *  Free text like the name and motto, so it never goes on a public profile. */
+export interface NationFacts {
+  capital?: string
+  demonym?: string // what its people are called
+  anthem?: string
+  colours?: string // what the colours mean, one line
+  // Not in share links: the words Roll wrote and may write again, as letters
+  // (n name, m motto, c capital, d demonym, a anthem, k colours), and the roll
+  // they came from, so rolled words can follow the flag and its name.
+  auto?: string
+  seed?: number
+}
+
 export interface Design {
   id: string
   name: string
@@ -68,6 +87,7 @@ export interface Design {
   ratio?: number // width / height; unset keeps the template's own shape
   stripes?: StripeSpec // when base is "stripes"
   motto?: string
+  nation?: NationFacts
   parts: Record<string, PartColor>
   overlays: Overlay[]
   updated: number
@@ -362,6 +382,7 @@ export function mirrorOverlay(o: Overlay): Overlay {
  *  `uid` names its clip and filter: the editor, Layers previews and exports
  *  each draw it with their own. */
 export function overlayBody(o: Overlay, uid = o.id): string {
+  if (o.kind === "pattern") return patternBody(o, uid)
   if (o.kind === "emblem") return emblemInner(o, uid)
   if (o.kind === "image") return imageInner(o, uid)
   if (o.kind === "arms") return armsInner(o, uid)
@@ -418,6 +439,19 @@ function symbolBody(o: Overlay, uid: string): string {
   }
   const span = o.size * 1.25
   return traced(o, uid, span, span, `<path d="${s.d}" fill="${o.color || "#000"}"${eo} transform="scale(${k})"/>`)
+}
+
+/** A star pattern overlay's shape: one path in the symbol box, and the box its stars fill. */
+export const patternOf = (o: Pick<Overlay, "pattern">): PatternShape => patternShape(cleanPattern(o.pattern))
+
+// A star pattern is one path of stars that never touch, so its outline is the
+// same clipped stroke as a single star's, as thick as the biggest star asks.
+function patternBody(o: Overlay, uid: string): string {
+  const s = patternOf(o), k = (o.size / 2).toFixed(2)
+  if (!o.outline) return `<path d="${s.d}" fill="${o.color}" transform="scale(${k})"/>`
+  const cid = `olc-${uid}`
+  return `<clipPath id="${cid}"><path d="${s.d}"/></clipPath>`
+    + `<path d="${s.d}" fill="none" stroke="${o.color}" stroke-width="${+(o.outline * 4 / 100 * s.r).toFixed(5)}" stroke-linejoin="miter" stroke-miterlimit="10" clip-path="url(#${cid})" transform="scale(${k})"/>`
 }
 
 // ── Emblems ────────────────────────────────────────────────────────────────
@@ -498,6 +532,7 @@ const tinted = (o: Overlay, body: string, uid = o.id) => {
 /** Width and height of any overlay's artwork in flag units. */
 export function overlaySize(o: Overlay): { w: number; h: number } {
   if (o.kind === "emblem") return emblemSize(o)
+  if (o.kind === "pattern") { const b = patternOf(o).box; return { w: b.w * o.size / 2, h: b.h * o.size / 2 } }
   if (o.kind === "image" || o.kind === "arms") {
     // A coat of arms goes by its drawing once loaded (the SVG, else the
     // picture); until then, by the ratio it was added with.
@@ -1456,13 +1491,29 @@ function readLinkEdits(opt: { x?: unknown; c?: unknown; a?: unknown } | undefine
   return cleanArmsEdits({ hidden: opt.x, recolor: { ...own, ...(isPlain(opt.a) ? { "*": opt.a } : {}) } }, code)
 }
 
+// A nation's facts in a link: {c: capital, d: demonym, a: anthem, k: colours}, only the ones filled in.
+const NATION_LINK = [["c", "capital", 40], ["d", "demonym", 40], ["a", "anthem", 60], ["k", "colours", 160]] as const
+function linkNation(n: NationFacts | undefined): Record<string, string> | null {
+  const out: Record<string, string> = {}
+  for (const [k, field, max] of NATION_LINK) { const v = n?.[field]?.trim(); if (v) out[k] = v.slice(0, max) }
+  return Object.keys(out).length ? out : null
+}
+function readNation(v: unknown): NationFacts | undefined {
+  if (!isPlain(v)) return undefined
+  const out: NationFacts = {}
+  for (const [k, field, max] of NATION_LINK) { const s = v[k]; if (typeof s === "string" && s.trim()) out[field] = s.trim().slice(0, max) }
+  return Object.keys(out).length ? out : undefined
+}
+
 export function encodeDesign(d: Design): string {
   const payload = {
     n: d.name.slice(0, 60),
     b: d.base,
     p: migrateParts(d.base, d.parts),
     // [kind, x, y, size, rot, colour] plus the emblem's code, or the country
-    // whose coat of arms it is: ["arms", 500, 333, 400, 0, "", "fr"]. Last, and
+    // whose coat of arms it is: ["arms", 500, 333, 400, 0, "", "fr"], or a
+    // star pattern's kind, count and points: ["pattern", 500, 333, 520, 0,
+    // "fcd116", "ring.12.5"] (see patternRef). Last, and
     // only when needed, its options: {h: 1} hidden, {l: 6} outline thickness,
     // {fx: 1} / {fy: 1} flipped left to right / upside down,
     // and a coat of arms' edits, {x: ["cows"], c: {cows: "05f"}, a: {d52b1e: "0a0"}}
@@ -1471,12 +1522,13 @@ export function encodeDesign(d: Design): string {
       const opt = { ...(o.hidden ? { h: 1 } : {}), ...(o.outline ? { l: +o.outline.toFixed(1) } : {}),
         ...(o.fx ? { fx: 1 } : {}), ...(o.fy ? { fy: 1 } : {}), ...(o.kind === "arms" ? linkEdits(o.edits) : {}) }
       return [o.kind, Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot), o.color,
-        ...(o.kind === "arms" ? [armsCode(o.arms ?? "")] : o.emblem ? [o.emblem] : []),
+        ...(o.kind === "arms" ? [armsCode(o.arms ?? "")] : o.kind === "pattern" ? [patternRef(cleanPattern(o.pattern))] : o.emblem ? [o.emblem] : []),
         ...(Object.keys(opt).length ? [opt] : [])]
     }),
     ...(d.ratio ? { r: +d.ratio.toFixed(4) } : {}),
     ...(d.stripes ? { s: { d: d.stripes.dir, w: d.stripes.w.map(n => +n.toFixed(3)) } } : {}),
     ...(d.motto ? { m: d.motto.slice(0, 80) } : {}),
+    ...(linkNation(d.nation) ? { f: linkNation(d.nation) } : {}),
   }
   const bytes = new TextEncoder().encode(JSON.stringify(payload))
   let bin = ""
@@ -1505,17 +1557,20 @@ export function decodeDesign(s: string): Design | null {
     const overlays: Overlay[] = Array.isArray(json.o) ? (json.o as unknown[]).slice(0, 60).flatMap(raw => {
       if (!Array.isArray(raw)) return []
       const [kind, x, y, size, rot, color, ref] = raw
-      const isEmblem = kind === "emblem", isArms = kind === "arms"
-      if (!(SYMBOL_KINDS.has(kind as SymbolKind) || isEmblem || isArms) || ![x, y, size, rot].every(n => typeof n === "number" && isFinite(n))) return []
+      const isEmblem = kind === "emblem", isArms = kind === "arms", isPattern = kind === "pattern"
+      // A kind this version doesn't know (from a newer one) is left out; the rest of the flag still opens.
+      if (!(SYMBOL_KINDS.has(kind as SymbolKind) || isEmblem || isArms || isPattern) || ![x, y, size, rot].every(n => typeof n === "number" && isFinite(n))) return []
       if (typeof color !== "string" || !(HEX.test(color) || ((isEmblem || isArms) && color === ""))) return []
       if (isEmblem && !(typeof ref === "string" && /^[a-z-]{2,10}$/.test(ref))) return []
       if (isArms && !(typeof ref === "string" && ARMS_CODE.test(ref))) return []
+      const pattern = isPattern ? readPatternRef(ref) : null
+      if (isPattern && !pattern) return []
       // Options ride last, after the code if there is one. Older links have none.
       const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; l?: unknown; fx?: unknown; fy?: unknown; x?: unknown; c?: unknown; a?: unknown } | undefined
       const outline = typeof opt?.l === "number" && isFinite(opt.l) && opt.l > 0 ? Math.max(OUTLINE_MIN, Math.min(OUTLINE_MAX, opt.l)) : undefined
       const edits = isArms ? readLinkEdits(opt, ref as string) : undefined
       return [{ id: newId(), kind, x, y, size: Math.max(4, Math.min(3000, size)), rot: ((rot % 360) + 360) % 360, color,
-        ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : {}),
+        ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : pattern ? { pattern } : {}),
         ...(opt?.h === 1 ? { hidden: true } : {}), ...(outline ? { outline } : {}),
         ...(opt?.fx === 1 ? { fx: true } : {}), ...(opt?.fy === 1 ? { fy: true } : {}), ...(edits ? { edits } : {}) }]
     }) : []
@@ -1525,7 +1580,8 @@ export function decodeDesign(s: string): Design | null {
     const stripes: StripeSpec | undefined = base === "stripes" && st && (st.d === "h" || st.d === "v") && Array.isArray(st.w) && st.w.length >= 2 && st.w.length <= 9 && st.w.every((n: unknown) => typeof n === "number" && n > 0 && n < 100)
       ? { dir: st.d, w: st.w } : base === "stripes" ? { dir: "h", w: [1, 1, 1] } : undefined
     const motto = typeof json.m === "string" ? json.m.slice(0, 80) : undefined
-    return { id: newId(), name, base, parts: migrateParts(base, parts), overlays, updated: Date.now(), ...(ratio ? { ratio } : {}), ...(stripes ? { stripes } : {}), ...(motto ? { motto } : {}) }
+    const nation = readNation(json.f)
+    return { id: newId(), name, base, parts: migrateParts(base, parts), overlays, updated: Date.now(), ...(ratio ? { ratio } : {}), ...(stripes ? { stripes } : {}), ...(motto ? { motto } : {}), ...(nation ? { nation } : {}) }
   } catch { return null }
 }
 
