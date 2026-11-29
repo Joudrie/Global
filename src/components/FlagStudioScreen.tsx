@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react"
 import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react"
-import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X, Eye, EyeOff, GripVertical, Check, Palette, ChevronDown, Layers as LayersIcon } from "lucide-react"
+import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X, Eye, EyeOff, GripVertical, Check, Palette, ChevronDown, Layers as LayersIcon, Lock, LockOpen, FlipHorizontal2, FlipVertical2, SquareSplitHorizontal, Share2, CopyPlus } from "lucide-react"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { BackButton } from "./ui"
 import FlagImage from "./FlagImage"
@@ -16,10 +16,13 @@ import {
   loadArmsArt, armsReady, armsCode, armsLibrary, emblemLibrary, armsCreditLine, symbolCredit, symbolCredits, needsCredit,
   ARMS_UNIT, armsUnitInner, armsPreviewInner, armsSvgState, armsPartIds, armsPartRect, armsPartPreviewUrl, armsPartColour, armsPartName,
   armsHidePart, armsSetPartColour, armsColourList, armsRecolourAll, armsResetColours, loadArmsParts, armsPartsLoaded, pruneArmsEdits,
+  overlayFlip, flipOverlay, mirrorOverlay, shuffleColours, pickContrasting, rerollKind, withDuplicate, sameRatio,
 } from "../utils/flagStudio"
 import { nationCard, canvasBlob } from "../utils/nationCard"
 import { lazy, Suspense } from "react"
 import { Flag as FlagIcon } from "lucide-react"
+import { FLAG_FORMATS, renderFormat } from "../utils/flagFormats"
+import type { FormatId } from "../utils/flagFormats"
 import { STUDIO_FLAGS } from "../data/studioFlags"
 import { EMBLEMS } from "../data/emblems"
 import { FLAG_PALETTES } from "../data/flagPalettes"
@@ -149,14 +152,18 @@ function symbolBox(kind: string, d: string) {
   return b
 }
 
-/** An overlay's box in its own (unrotated) frame, centred on its position. */
+/** An overlay's box in its own (unrotated) frame, centred on its position,
+ *  mirrored with it when it's flipped. */
 function overlayBox(o: Overlay) {
+  let b: { x: number; y: number; w: number; h: number }
   if (o.kind === "emblem" || o.kind === "image" || o.kind === "arms") {
     const { w, h } = overlaySize(o)
-    return { x: -w / 2, y: -h / 2, w, h }
+    b = { x: -w / 2, y: -h / 2, w, h }
+  } else {
+    const s = symbolBox(o.kind, symbolOf(o.kind).d), k = o.size / 2
+    b = { x: s.x * k, y: s.y * k, w: s.w * k, h: s.h * k }
   }
-  const b = symbolBox(o.kind, symbolOf(o.kind).d), k = o.size / 2
-  return { x: b.x * k, y: b.y * k, w: b.w * k, h: b.h * k }
+  return { ...b, x: o.fx ? -(b.x + b.w) : b.x, y: o.fy ? -(b.y + b.h) : b.y }
 }
 
 // What a part really paints. A stroke-only line (the US's white stripes, the
@@ -228,6 +235,11 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   const [sel, setSel] = useState<Sel>(null)
   const [tab, setTab] = useState<Tab>(() => (shared || store.current ? "edit" : "templates"))
   const [strip, setStrip] = useState<{ hex: string; count: number }[]>([])
+  // Colours padlocked on the strip: Shuffle leaves them as they are. For this
+  // visit only; a lock goes once its colour is gone from the flag.
+  const [locks, setLocks] = useState<string[]>([])
+  useEffect(() => { setLocks(l => (l.every(h => strip.some(s => s.hex === h)) ? l : l.filter(h => strip.some(s => s.hex === h)))) }, [strip])
+  const toggleLock = (hex: string) => setLocks(l => (l.includes(hex) ? l.filter(h => h !== hex) : [...l, hex]))
   // A short message over the flag, sometimes with one button ("Edit this flag").
   const [toast, setToast] = useState<{ text: string; action?: { label: string; run: () => void } } | null>(() =>
     shared ? { text: "You opened a shared flag. Change anything to make it yours." } : initialDesign ? { text: "That flag link didn't work." } : null)
@@ -605,17 +617,18 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     ...d, name: design.name, motto: design.motto,
     edited: d.edited || d.name !== design.name || (d.motto ?? "") !== (design.motto ?? ""),
   }), [design])
+  // A step back across Random lands on the flag before it, which keeps its own name.
   const undo = useCallback(() => {
     if (!past.length) return
     setFuture(f => [design, ...f])
     const prev = past[past.length - 1]
-    setDesign(autoName.current === design.name ? prev : keepWords(prev))
+    setDesign(prev.id !== design.id || autoName.current === design.name ? prev : keepWords(prev))
     setPast(p => p.slice(0, -1))
   }, [past, design, keepWords])
   const redo = useCallback(() => {
     if (!future.length) return
     setPast(p => [...p, design])
-    setDesign(keepWords(future[0]))
+    setDesign(future[0].id !== design.id ? future[0] : keepWords(future[0]))
     setFuture(f => f.slice(1))
   }, [future, design, keepWords])
 
@@ -636,7 +649,18 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     if (!wide) setNotice(`${next.name === "My flag" ? "That layout" : next.name.replace(/^New /, "")} is on the flag.`, { label: "Edit this flag", run: () => setTab("edit") })
   }
 
-  const randomize = () => switchTo(randomDesign(EMBLEMS.map(e => e.code)))
+  // Random is one undo step like any other: Undo brings back the flag before
+  // it, which stays in My flags if it was changed.
+  const randomize = () => {
+    setSaved(library)
+    setPast(p => [...p.slice(-99), design])
+    setFuture([])
+    setDesign(randomDesign(EMBLEMS.map(e => e.code)))
+    setSel(null)
+    setMultiMode(false)
+    setShareUrl(null)
+    if (!wide) setTab("edit")
+  }
 
   // Dragging around the custom colour picker fires many changes a second;
   // changes to the same target close together count as one undo step.
@@ -674,6 +698,8 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       const overlays = design.overlays.map(o => (sel.ov.includes(o.id) ? { ...o, color: hex } : o))
       put({ ...design, parts, overlays })
       setSel({ ...sel, hex })
+      // A locked colour changed by hand stays locked in its new colour.
+      setLocks(l => (l.includes(sel.hex) ? [...l.filter(h => h !== sel.hex && h !== hex), hex] : l))
     }
   }
 
@@ -684,10 +710,65 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     if (!wide) setTab("edit")
   }
 
+  // What touches what, cheaply: every shape painted on the flag (and every
+  // symbol on it) by its box on screen, in its strip colour. Two boxes that
+  // meet stand in for two shapes sharing an edge.
+  const paintedBoxes = () => {
+    const host = baseRef.current
+    const out: { r: { left: number; top: number; right: number; bottom: number }; hex: string; p?: number; ov?: string }[] = []
+    if (!host) return out
+    const rep = (c: string | null | undefined) => (c ? eff.current.group.get(c) ?? c : null)
+    const box = (r: { left: number; top: number; width: number; height: number }) => ({ left: r.left, top: r.top, right: r.left + r.width, bottom: r.top + r.height })
+    host.querySelectorAll("[data-p]").forEach(el => {
+      if (el.hasAttribute("data-h") || el.closest("defs, symbol, pattern, marker")) return
+      const p = Number(el.getAttribute("data-p")), r = partRect(el)
+      if (r.width * r.height <= 0) return
+      for (const c of [eff.current.f[p], eff.current.s[p]]) { const h = rep(c); if (h) out.push({ r: box(r), hex: h, p }) }
+    })
+    ovRef.current?.querySelectorAll("[data-ov]").forEach(el => {
+      const id = el.getAttribute("data-ov") ?? "", h = rep(design.overlays.find(o => o.id === id)?.color.toLowerCase())
+      const r = el.getBoundingClientRect()
+      if (h && r.width * r.height > 0) out.push({ r: box(r), hex: h, ov: id })
+    })
+    return out
+  }
+  const meets = (a: { left: number; top: number; right: number; bottom: number }, b: typeof a) =>
+    a.left <= b.right + 1 && b.left <= a.right + 1 && a.top <= b.bottom + 1 && b.top <= a.bottom + 1
+  /** Pairs of colours in `hexes` that touch somewhere on the flag. */
+  const touchingPairs = (hexes: string[]): [number, number][] => {
+    const at = new Map(hexes.map((h, i) => [h, i]))
+    const boxes = paintedBoxes().filter(b => at.has(b.hex)).slice(0, 1500)
+    const pairs = new Set<string>()
+    for (let a = 0; a < boxes.length; a++) {
+      for (let b = a + 1; b < boxes.length; b++) {
+        const i = at.get(boxes[a].hex)!, j = at.get(boxes[b].hex)!
+        if (i !== j && meets(boxes[a].r, boxes[b].r)) pairs.add(i < j ? `${i},${j}` : `${j},${i}`)
+      }
+    }
+    return [...pairs].map(k => k.split(",").map(Number) as [number, number])
+  }
+  /** The colours touching whatever `mine` picks out (some parts, or a symbol), or the box
+   *  `at` when it's given, not counting `own`. */
+  const touchingColours = (mine: (b: ReturnType<typeof paintedBoxes>[number]) => boolean, own: string | null, at?: { left: number; top: number; right: number; bottom: number }) => {
+    const all = paintedBoxes(), these = at ? [at] : all.filter(mine).map(b => b.r)
+    return [...new Set(all.filter(b => !mine(b) && b.hex !== own && these.some(t => meets(t, b.r))).map(b => b.hex))]
+  }
+  /** The square on screen that any symbol of this size, at any turn, fits in. */
+  const squareOn = (o: Overlay) => {
+    const m = ovRef.current?.getScreenCTM()
+    if (!m) return undefined
+    const pts = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([dx, dy]) => new DOMPoint(o.x + dx * o.size / 2, o.y + dy * o.size / 2).matrixTransform(m))
+    return { left: Math.min(...pts.map(p => p.x)), top: Math.min(...pts.map(p => p.y)), right: Math.max(...pts.map(p => p.x)), bottom: Math.max(...pts.map(p => p.y)) }
+  }
+
+  // Shuffle: new colours from real flags, from different families, never
+  // two near-twins or white on gold where they touch. Locked colours stay.
   const shuffleColors = () => {
     if (!strip.length) return
-    const pool = [...FLAG_PALETTE].sort(() => Math.random() - 0.5)
-    const map = new Map(strip.map((s, i) => [s.hex, pool[i % pool.length].toLowerCase()]))
+    const reps = strip.map(s => s.hex)
+    if (reps.every(h => locks.includes(h))) { setNotice("Every colour is locked. Unlock one to shuffle the rest."); return }
+    const next = shuffleColours(reps, { locked: locks, touching: touchingPairs(reps) })
+    const map = new Map(reps.flatMap((h, i) => (next[i] !== h ? [[h, next[i]] as [string, string]] : [])))
     const parts = { ...design.parts }
     const pick = (c: string | null) => (c ? map.get(eff.current.group.get(c) ?? c) : undefined)
     eff.current.f.forEach((c, i) => { const n = pick(c); if (n) parts[i] = { ...parts[i], f: n } })
@@ -695,6 +776,60 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     const overlays = design.overlays.map(o => ({ ...o, color: pick(o.color.toLowerCase()) ?? o.color }))
     commit({ ...design, parts, overlays })
     setSel(null)
+  }
+
+  // ── Reroll this ──
+  // One new pick for the selected piece, one undo step each tap: a colour
+  // that stands out against what it touches, or another symbol of its kind.
+  const repOf = (c: string | null | undefined) => (c ? eff.current.group.get(c.toLowerCase()) ?? c.toLowerCase() : null)
+  const rerollColour = () => {
+    if (sel?.k !== "part" && sel?.k !== "color") return
+    const s = sel
+    const own = repOf(s.k === "part" ? (s.prop === "f" ? eff.current.f[s.i] : eff.current.s[s.i]) : s.hex)
+    const mine = s.k === "part"
+      ? (b: ReturnType<typeof paintedBoxes>[number]) => b.p === s.i
+      : (b: ReturnType<typeof paintedBoxes>[number]) => (b.p !== undefined && (s.f.includes(b.p) || s.s.includes(b.p))) || (b.ov !== undefined && s.ov.includes(b.ov))
+    const hex = pickContrasting(own ?? "", touchingColours(mine, own))
+    lastColor.current = { key: "", at: 0 } // its own undo step, never merged into a pick just before
+    paint(hex, s, true)
+    lastColor.current = { key: "", at: 0 }
+  }
+  const rerollOverlay = (o: Overlay) => {
+    let next: Overlay
+    if (o.kind === "image") return
+    if (o.kind === "emblem") {
+      const others = EMBLEMS.filter(e => e.code !== o.emblem)
+      const e = others[Math.floor(Math.random() * others.length)]
+      if (!e) return
+      loadEmblem(e.code).catch(() => setNotice("That emblem didn't load. Check your connection and try again."))
+      next = { ...o, emblem: e.code }
+    } else if (o.kind === "arms") {
+      const others = (arms.list ?? []).filter(a => a.code !== armsCode(o.arms ?? ""))
+      const a = others[Math.floor(Math.random() * others.length)]
+      if (!a) { setNotice("The coats of arms are still loading. Try again in a moment."); return }
+      void loadArmsArt(a.code).catch(() => { /* the effect above says so */ })
+      const { edits: _edits, ...rest } = o // its edits were for the other country's parts
+      next = { ...rest, arms: a.code, ratio: a.ratio }
+    } else {
+      const own = repOf(o.color)
+      // Measured against its whole square, not the old shape: a new symbol can reach further.
+      next = { ...o, kind: rerollKind(o.kind), color: pickContrasting(o.color, touchingColours(b => b.ov === o.id, own, squareOn(o))) }
+    }
+    commit({ ...design, overlays: design.overlays.map(x => (x.id === o.id ? next : x)) })
+    setSel({ k: "ov", id: o.id })
+  }
+
+  // ── Flip and mirror ──
+  const flipSel = (o: Overlay, axis: "x" | "y") =>
+    commit({ ...design, overlays: design.overlays.map(x => (x.id === o.id ? flipOverlay(x, axis) : x)) })
+  /** A flipped copy on the other side of the flag, just above the original; the copy is selected. */
+  const mirrorSel = (o: Overlay) => {
+    const copy = mirrorOverlay(o)
+    const list = [...design.overlays]
+    list.splice(list.findIndex(x => x.id === o.id) + 1, 0, copy)
+    commit({ ...design, overlays: list })
+    setSel({ k: "ov", id: copy.id })
+    if (Math.abs(o.x - FLAG_W / 2) < 20) setNotice("It's in the middle, so its mirror image lands on top of it. Drag one aside.")
   }
 
   // ── Mixing: this flag in another flag's colours ──
@@ -857,7 +992,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   }, [baseText, fetched, design.base, design.ratio])
 
   const setRatio = (value?: number) => {
-    if (value === design.ratio) return
+    if (sameRatio(value, design.ratio)) return
     const newH = Math.round(FLAG_W / (value ?? originalRatio))
     commit({ ...design, ratio: value, overlays: refitOverlays(design.overlays, flagH, newH) })
   }
@@ -1199,14 +1334,29 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     return () => { el.removeEventListener("touchstart", onStart); el.removeEventListener("touchmove", onMove) }
   }, [wide])
 
-  // Keyboard: undo/redo, delete a symbol, Escape to deselect.
+  // Keyboard: undo/redo, delete a symbol, Escape to deselect, Space to
+  // shuffle and R for a random flag.
+  const keyActions = useRef({ shuffle: () => {}, random: () => {} })
+  keyActions.current = { shuffle: shuffleColors, random: randomize }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
       // Escape always lets go of the selection, even from a slider or a box.
       if (e.key === "Escape") { setSel(null); if (t && t.tagName === "INPUT") t.blur(); return }
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return
       const mod = e.metaKey || e.ctrlKey
+      if (!mod && !e.altKey && !e.shiftKey && (e.key === " " || e.key === "r" || e.key === "R")) {
+        if (e.repeat) { e.preventDefault(); return }
+        if (e.key === " ") {
+          // A control reached with the keyboard keeps Space, the way it presses buttons.
+          const control = t?.closest?.("button, a, summary, label, [role='button'], [role='radio'], [role='tab'], [role='checkbox'], [role='switch']") as HTMLElement | null
+          if (control?.matches(":focus-visible")) return
+          control?.blur() // a button just clicked would press itself again on the key's release
+        }
+        e.preventDefault()
+        if (e.key === " ") keyActions.current.shuffle(); else keyActions.current.random()
+        return
+      }
       if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo() }
       else if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo() }
       // With part of a coat of arms selected, that part goes (the eye in Layers brings it back).
@@ -1227,7 +1377,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   // ── Export & share ───────────────────────────────────────────────────────
 
   // An export waits for every emblem and coat of arms (a big SVG can take a moment on a phone).
-  const [busy, setBusy] = useState<"png" | "svg" | null>(null)
+  const [busy, setBusy] = useState<"png" | "svg" | "more" | "share" | null>(null)
   const exportPng = async () => {
     if (!baseText || busy) return
     setBusy("png")
@@ -1250,8 +1400,76 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       setNotice("That export didn't work. Try again.")
     } finally { setBusy(null) }
   }
+  // More sizes: a sticker, an emoji, wallpapers and a square post.
+  const [moreFormat, setMoreFormat] = useState<FormatId>("sticker")
+  const format = FLAG_FORMATS.find(f => f.id === moreFormat) ?? FLAG_FORMATS[0]
+  const exportFormat = async () => {
+    if (!baseText || busy) return
+    setBusy("more")
+    try {
+      await ensureEmblems(design)
+      const canvas = await renderFormat(baseText, design, format.id, strip.map(s => s.hex))
+      downloadBlob(await canvasBlob(canvas), `${fileSlug(design.name)}-${format.file}.png`)
+    } catch {
+      setNotice("That download didn't work. Try again, or download the PNG instead.")
+    } finally { setBusy(null) }
+  }
+
+  const designLink = () => `${window.location.origin}${import.meta.env.BASE_URL}?play=flagstudio&design=${encodeDesign(design)}`
+
+  // The phone's own share sheet, with the flag as a picture where the browser
+  // can share files, else its link. A browser lets a share open only just
+  // after a tap, so the picture is made ahead: when Export opens on a phone,
+  // and as a finger lands on the button.
+  const canShareSheet = typeof navigator !== "undefined" && typeof navigator.share === "function"
+  const sharePic = useRef<{ key: Design; file: Promise<File>; done?: File } | null>(null)
+  const prepareSharePic = (): Promise<File> | null => {
+    if (!baseText || !canShareSheet) return null
+    const hit = sharePic.current
+    if (hit?.key === design) return hit.file
+    const d = design, text = baseText
+    const entry = { key: d } as { key: Design; file: Promise<File>; done?: File }
+    entry.file = (async () => {
+      await ensureEmblems(d)
+      const { svg, h } = composeFull(text, d)
+      const file = new File([await svgToPng(svg, 1200, h)], `${fileSlug(d.name)}.png`, { type: "image/png" })
+      entry.done = file
+      return file
+    })()
+    entry.file.catch(() => { if (sharePic.current === entry) sharePic.current = null })
+    sharePic.current = entry
+    return entry.file
+  }
+  useEffect(() => {
+    if (!canShareSheet || wide || tab !== "export" || !baseText) return
+    const t = window.setTimeout(() => { prepareSharePic()?.catch(() => { /* made again on the tap */ }) }, 900)
+    return () => window.clearTimeout(t)
+  }, [design, baseText, tab, wide]) // eslint-disable-line react-hooks/exhaustive-deps
+  const shareSheet = async () => {
+    if (!baseText || !canShareSheet || busy) return
+    const title = design.name.trim() || "My flag"
+    const text = `${title}, made in Flag Studio`
+    let file = sharePic.current?.key === design ? sharePic.current.done : undefined
+    if (!file) {
+      setBusy("share")
+      try { file = await prepareSharePic() ?? undefined } catch { file = undefined } finally { setBusy(null) }
+    }
+    try {
+      if (file && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title, text })
+      else {
+        const url = designLink()
+        setShareUrl(url)
+        await navigator.share({ title, text, url })
+      }
+    } catch (e) {
+      const name = (e as Error)?.name
+      if (name === "AbortError") return // closed the share sheet
+      setNotice(name === "NotAllowedError" ? "Your flag is ready. Tap Share again to send it." : "Sharing didn't work in this browser. Copy the link instead.")
+    }
+  }
+
   const share = async () => {
-    const url = `${window.location.origin}${import.meta.env.BASE_URL}?play=flagstudio&design=${encodeDesign(design)}`
+    const url = designLink()
     setShareUrl(url)
     try {
       await navigator.clipboard.writeText(url)
@@ -1314,9 +1532,10 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
   )
   const randomShuffle = (
     <>
-      <IconBtn label="Random flag" onClick={randomize} text="Random"><Dices size={16} /></IconBtn>
+      <IconBtn label="Random flag" onClick={randomize} text="Random" keys={wide ? "R" : undefined}><Dices size={16} /></IconBtn>
       <span style={{ position: "relative", display: "inline-flex" }}>
-        <IconBtn label="Shuffle colours" onClick={shuffleColors} disabled={!strip.length} text="Shuffle"><Shuffle size={16} /></IconBtn>
+        <IconBtn label={locks.length ? "Shuffle the colours that aren't locked" : "Shuffle colours"} onClick={shuffleColors} disabled={!strip.length} text="Shuffle"
+          keys={wide ? "Space" : undefined}><Shuffle size={16} /></IconBtn>
         {hint && <span className="fs-hint" aria-hidden="true">Click me!</span>}
       </span>
     </>
@@ -1352,13 +1571,24 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     <div className="fs-strip" aria-label="Colours in this flag">
       <span className="fs-label">In this flag</span>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {strip.map(c => (
-          <button key={c.hex} className={`fs-chip${sel?.k === "color" && sel.hex === c.hex ? " on" : ""}`}
-            title={`Every part in ${c.hex.toUpperCase()}`} aria-label={`Select every part in ${c.hex}`}
-            style={{ background: c.hex }} onClick={() => selectColor(c.hex)} />
-        ))}
+        {strip.map(c => {
+          const locked = locks.includes(c.hex)
+          return (
+            // The padlock under each colour keeps it when Shuffle runs: its own
+            // fingertip-sized button, so a tap on the colour still selects it.
+            <div key={c.hex} className="fs-chipcol">
+              <button className={`fs-chip${sel?.k === "color" && sel.hex === c.hex ? " on" : ""}`}
+                title={`Every part in ${c.hex.toUpperCase()}`} aria-label={`Select every part in ${c.hex}`}
+                style={{ background: c.hex }} onClick={() => selectColor(c.hex)} />
+              <button className={`fs-lock${locked ? " on" : ""}`} aria-pressed={locked} onClick={() => toggleLock(c.hex)}
+                aria-label={`Lock ${c.hex.toUpperCase()} so Shuffle keeps it`} title={locked ? "Locked: Shuffle keeps it. Tap to unlock" : "Lock it: Shuffle keeps it"}>
+                <span>{locked ? <Lock size={12} strokeWidth={2.5} /> : <LockOpen size={12} />}</span>
+              </button>
+            </div>
+          )
+        })}
       </div>
-      <span style={{ color: T.muted, fontSize: 12 }}>Tap a colour to change it everywhere</span>
+      <span className="fs-strip-note" style={{ color: T.muted, fontSize: 12 }}>Tap a colour to change it everywhere. Lock one to keep it when you shuffle.</span>
     </div>
   )
 
@@ -1483,7 +1713,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
                   // A hidden part's place is only dashed, so it never reads as a white frame drawn there.
                   const off = !!o.edits?.hidden?.includes(partSel)
                   return (
-                    <g key="partbox" className="fs-pbox" transform={`translate(${o.x} ${o.y}) rotate(${o.rot})`}>
+                    <g key="partbox" className="fs-pbox" transform={`translate(${o.x} ${o.y}) rotate(${o.rot})${overlayFlip(o)}`}>
                       {!off && <rect className="fs-box under" x={r.x} y={r.y} width={r.w} height={r.h} />}
                       <rect className={`fs-box${off ? " hidden" : ""}`} x={r.x} y={r.y} width={r.w} height={r.h} />
                     </g>
@@ -1613,6 +1843,11 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
                     : selOverlay?.kind === "arms" && selOverlay.edits?.recolor ? "Recoloured"
                       : selOverlay && isArt(selOverlay) ? "Its own colours" : "Pattern")}</span>
             </div>
+            {(sel.k === "part" || sel.k === "color") && (
+              <span style={{ marginLeft: "auto" }}>
+                <IconBtn label="Reroll: a new colour that stands out against what it touches" text="Reroll" onClick={rerollColour}><Dices size={15} /></IconBtn>
+              </span>
+            )}
           </>
         ) : (
           <span style={{ fontSize: 13, color: T.muted }}>Tap any part of the flag, or a colour in the strip, to change it.</span>
@@ -1623,6 +1858,17 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       {selOverlay && (
         <div style={{ display: "grid", gap: 12, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
           <h2 className="fs-h">{overlayName(selOverlay)}{selOverlay.hidden ? " · hidden" : ""}</h2>
+          <div className={`fs-otools${selOverlay.kind === "image" ? " no-reroll" : ""}`} role="toolbar" aria-label="Reroll, flip and mirror">
+            {selOverlay.kind !== "image" && (
+              <IconBtn text="Reroll" onClick={() => rerollOverlay(selOverlay)}
+                label={selOverlay.kind === "emblem" ? "Reroll: another emblem" : selOverlay.kind === "arms" ? "Reroll: another coat of arms" : "Reroll: another symbol of its kind, in a new colour"}>
+                <Dices size={15} />
+              </IconBtn>
+            )}
+            <IconBtn label="Flip left to right" pressed={!!selOverlay.fx} onClick={() => flipSel(selOverlay, "x")}><FlipHorizontal2 size={15} /></IconBtn>
+            <IconBtn label="Flip upside down" pressed={!!selOverlay.fy} onClick={() => flipSel(selOverlay, "y")}><FlipVertical2 size={15} /></IconBtn>
+            <IconBtn label="Mirror: a flipped copy on the other side of the flag" text="Mirror" onClick={() => mirrorSel(selOverlay)}><SquareSplitHorizontal size={15} /></IconBtn>
+          </div>
           {selOverlay.kind === "arms" && armsByCode.get(armsCode(selOverlay.arms ?? "")) && (
             <ArmsCreditText c={armsByCode.get(armsCode(selOverlay.arms ?? ""))!} />
           )}
@@ -1711,12 +1957,17 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
 
       <div style={{ display: "grid", gap: 8, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
         <h2 className="fs-h">Flag shape</h2>
-        <div className="fs-seg" role="radiogroup" aria-label="Flag shape">
-          {RATIOS.map(r => (
-            <button key={r.label} role="radio" aria-checked={design.ratio === r.value} className={design.ratio === r.value ? "on" : ""} onClick={() => setRatio(r.value)}>
-              {r.label}
-            </button>
-          ))}
+        {/* Official shapes, height to width, each named by a flag that uses it. One row that scrolls on a phone. */}
+        <div className="fs-ratios" role="radiogroup" aria-label="Flag shape">
+          {RATIOS.map(r => {
+            const on = sameRatio(design.ratio, r.value)
+            return (
+              <button key={r.label} role="radio" aria-checked={on} className={`fs-ratio${on ? " on" : ""}`} onClick={() => setRatio(r.value)}
+                aria-label={r.value ? `${r.label}, like ${r.example}` : `${r.label}: the shape it was drawn in`}>
+                <b>{r.label}</b>{r.example && <small>{r.example}</small>}
+              </button>
+            )
+          })}
         </div>
       </div>
 
@@ -1738,6 +1989,19 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
         <Download size={17} /> {busy === "png" ? "Making PNG…" : "Download PNG"}
       </button>
       <button className="fs-secondary" onClick={exportSvg} disabled={!baseText || !!busy}>{busy === "svg" ? "Making SVG…" : "Download SVG"}</button>
+      <div className="fs-more">
+        <label htmlFor="fs-more" className="fs-label">More sizes</label>
+        <span className="fs-selectbox">
+          <select id="fs-more" className="fs-select" value={moreFormat} onChange={e => setMoreFormat(e.target.value as FormatId)}>
+            {FLAG_FORMATS.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+          </select>
+          <ChevronDown size={16} aria-hidden="true" />
+        </span>
+        <button className="fs-secondary" onClick={exportFormat} disabled={!baseText || !!busy}>
+          <Download size={16} /> {busy === "more" ? "Making…" : `Download ${format.name.toLowerCase()}`}
+        </button>
+        <span style={{ fontSize: 12, color: T.muted }}>{format.note}</span>
+      </div>
       {(hasArms || usedArt.length > 0) && (
         <div className="fs-credits">
           <h2 className="fs-h">Credits</h2>
@@ -1761,6 +2025,12 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
       )}
       <h2 className="fs-h" style={{ marginTop: 6 }}>Share</h2>
       <button className="fs-secondary" onClick={share}><Link2 size={16} /> Copy share link</button>
+      {canShareSheet && (
+        <button className="fs-secondary" onClick={shareSheet} onPointerDown={() => { prepareSharePic()?.catch(() => { /* made again on the tap */ }) }}
+          disabled={!baseText || !!busy} title="Send the picture to an app on this device">
+          <Share2 size={16} /> {busy === "share" ? "Making…" : "Share…"}
+        </button>
+      )}
       {shareUrl && (
         <input id="fs-share" readOnly value={shareUrl} aria-label="Share link" onFocus={e => e.currentTarget.select()} className="fs-search" />
       )}
@@ -1830,11 +2100,11 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     <LayersPanel
       overlays={design.overlays} partRows={partRows} sel={sel} multi={multiMode} wide={wide}
       onMulti={on => { setMultiMode(on); if (on && sel && sel.k !== "multi") setSel({ k: "multi", ov: selOvIds(sel), p: selPartIds(sel) }) }}
-      name={overlayName} sub={o => [kindLabel(o), o.outline ? "outline" : "", o.color ? o.color.toUpperCase() : o.kind === "arms" && o.edits?.recolor ? "" : "own colours", editsLabel(o)].filter(Boolean).join(" · ")}
+      name={overlayName} sub={o => [kindLabel(o), o.outline ? "outline" : "", o.fx || o.fy ? "flipped" : "", o.color ? o.color.toUpperCase() : o.kind === "arms" && o.edits?.recolor ? "" : "own colours", editsLabel(o)].filter(Boolean).join(" · ")}
       armsOpen={id => openArms.includes(id)} onArmsToggle={toggleArmsOpen} armsParts={armsPartsList}
       preview={o => {
         const b = overlayBox(o), pad = Math.max(b.w, b.h) * 0.08
-        return { vb: `${(b.x - pad).toFixed(1)} ${(b.y - pad).toFixed(1)} ${(b.w + 2 * pad).toFixed(1)} ${(b.h + 2 * pad).toFixed(1)}`, html: innerHtml(o, `lp-${o.id}`) }
+        return { vb: `${(b.x - pad).toFixed(1)} ${(b.y - pad).toFixed(1)} ${(b.w + 2 * pad).toFixed(1)} ${(b.h + 2 * pad).toFixed(1)}`, html: innerHtml(o, `lp-${o.id}`), t: overlayFlip(o).trim() || undefined }
       }}
       onPickOv={id => setSel(multiMode ? toggleIn(sel, { ov: id }) : { k: "ov", id })}
       onPickPart={i => setSel(multiMode ? toggleIn(sel, { p: i }) : { k: "part", i, prop: eff.current.f[i] || !eff.current.s[i] ? "f" : "s" })}
@@ -1844,6 +2114,15 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     />
   )
 
+  // My flags: a copy of a saved flag, right after it, saved at once.
+  const duplicateSaved = (d: Design) => {
+    const out = withDuplicate(library, d.id)
+    if (!out) return
+    setSaved(out.list)
+    saveStore({ current: design, saved: design.edited ? [design, ...out.list.filter(x => x.id !== design.id)] : out.list })
+    setNotice(`Saved “${out.copy.name}” next to the original.`)
+  }
+
   const content: Record<Tab, ReactNode> = {
     templates: <TemplatesPanel onPick={pickTemplate} onMix={startMix} mode={tplMode} onMode={setTplMode} mixedWith={mixing ? mix!.donor : undefined} current={design.base} mixInto={mixing ? mix!.label.split(" + ")[0] : countryOf(design.base)?.name ?? design.name} />,
     symbols: symbolsPanel,
@@ -1851,7 +2130,7 @@ export default function FlagStudioScreen({ onBack, initialDesign }: Props) {
     edit: editPanel,
     layers: layersPanel,
     export: exportPanel,
-    mine: <MinePanel library={library} currentId={design.id} onOpen={d => switchTo(d)} onDelete={id => setSaved(library.filter(d => d.id !== id))} />,
+    mine: <MinePanel library={library} currentId={design.id} onOpen={d => switchTo(d)} onDelete={id => setSaved(library.filter(d => d.id !== id))} onDuplicate={duplicateSaved} />,
   }
 
   const leftTabs: [Tab, string][] = [["templates", "Templates"], ["symbols", "Symbols"], ["emblems", "Emblems"], ["layers", "Layers"], ["mine", "My flags"]]
@@ -1959,9 +2238,12 @@ function TemplatesPanel({ onPick, onMix, mode, onMode: setMode, mixedWith, curre
   )
 }
 
-function MinePanel({ library, currentId, onOpen, onDelete }:
-  { library: Design[]; currentId: string; onOpen: (d: Design) => void; onDelete: (id: string) => void }) {
+function MinePanel({ library, currentId, onOpen, onDelete, onDuplicate }:
+  { library: Design[]; currentId: string; onOpen: (d: Design) => void; onDelete: (id: string) => void; onDuplicate: (d: Design) => void }) {
   const [confirm, setConfirm] = useState<string | null>(null)
+  const duplicate = (d: Design) => (
+    <button className="fs-mini" onClick={() => onDuplicate(d)} aria-label={`Duplicate ${d.name || "Untitled"}`} title="Duplicate"><CopyPlus size={14} /></button>
+  )
   if (!library.length) {
     return (
       <div className="fs-panel">
@@ -1981,14 +2263,20 @@ function MinePanel({ library, currentId, onOpen, onDelete }:
               <span>{d.name || "Untitled"}</span>
             </button>
             {d.id === currentId ? (
-              <span style={{ fontSize: 11, color: ACC, fontWeight: 600 }}>Editing now</span>
+              <div className="fs-mine-acts">
+                <span style={{ fontSize: 11, color: ACC, fontWeight: 600 }}>Editing now</span>
+                {duplicate(d)}
+              </div>
             ) : confirm === d.id ? (
               <div style={{ display: "flex", gap: 4 }}>
                 <button className="fs-mini danger" onClick={() => { onDelete(d.id); setConfirm(null) }}>Delete</button>
                 <button className="fs-mini" onClick={() => setConfirm(null)}>Keep</button>
               </div>
             ) : (
-              <button className="fs-mini" onClick={() => setConfirm(d.id)} aria-label={`Delete ${d.name}`}><Trash2 size={12} /> Delete</button>
+              <div className="fs-mine-acts">
+                <button className="fs-mini" onClick={() => setConfirm(d.id)} aria-label={`Delete ${d.name}`}><Trash2 size={12} /> Delete</button>
+                {duplicate(d)}
+              </div>
             )}
           </div>
         ))}
@@ -2007,7 +2295,7 @@ const PIECES_SHOWN = 24
 function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub, preview, onPickOv, onPickPart, onClear, onHide, onMove, onPlace, onDuplicate, onDelete, onEdit, armsOpen, onArmsToggle, armsParts }: {
   overlays: Overlay[]; partRows: PartRow[]; sel: Sel; multi: boolean; wide: boolean; onMulti: (on: boolean) => void
   armsOpen: (id: string) => boolean; onArmsToggle: (id: string) => void; armsParts: (o: Overlay) => ReactNode
-  name: (o: Overlay) => string; sub: (o: Overlay) => string; preview: (o: Overlay) => { vb: string; html: { __html: string } }
+  name: (o: Overlay) => string; sub: (o: Overlay) => string; preview: (o: Overlay) => { vb: string; html: { __html: string }; t?: string }
   onPickOv: (id: string) => void; onPickPart: (i: number) => void; onClear: () => void
   onHide: (ov: string[], parts: number[]) => void; onMove: (ids: string[], dir: 1 | -1) => void; onPlace: (id: string, to: number) => void
   onDuplicate: (ids: string[]) => void; onDelete: (ids: string[]) => void; onEdit: () => void
@@ -2120,7 +2408,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
                   )}
                   <button className="fs-lmain" aria-pressed={on} onClick={() => onPickOv(o.id)}>
                     {check(on)}
-                    <svg className="fs-lprev" viewBox={p.vb} aria-hidden="true"><g dangerouslySetInnerHTML={p.html} /></svg>
+                    <svg className="fs-lprev" viewBox={p.vb} aria-hidden="true"><g transform={p.t} dangerouslySetInnerHTML={p.html} /></svg>
                     <span className="fs-ltext"><b>{name(o)}</b><small>{o.hidden ? "Hidden · " : ""}{sub(o)}</small></span>
                   </button>
                   {o.kind === "arms" && !multi && (
@@ -2435,10 +2723,12 @@ function PaletteGrid({ value, onPick, inputId, label }: { value: string | null; 
   )
 }
 
-function IconBtn({ label, text, onClick, disabled, children }:
-  { label: string; text?: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
+/** `pressed`: an on/off button (a flip), shown pressed when on. `keys`: its keyboard shortcut. */
+function IconBtn({ label, text, onClick, disabled, pressed, keys, children }:
+  { label: string; text?: string; onClick: () => void; disabled?: boolean; pressed?: boolean; keys?: string; children: ReactNode }) {
   return (
-    <button className="fs-btn" onClick={onClick} disabled={disabled} aria-label={label} title={label}>
+    <button className={`fs-btn${pressed ? " on" : ""}`} onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={pressed}
+      aria-keyshortcuts={keys} title={keys ? `${label} (${keys})` : label}>
       {children}{text && <span>{text}</span>}
     </button>
   )
@@ -2466,6 +2756,11 @@ const CSS = `
 .fs-btn { display: inline-flex; align-items: center; gap: 6px; height: 44px; min-width: 44px; justify-content: center; padding: 0 12px; border-radius: 10px; border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.text}; font-size: 13px; font-weight: 600; cursor: pointer; flex: none; }
 .fs-btn:hover:not(:disabled) { border-color: ${T.lineHi}; }
 .fs-btn:disabled { opacity: .4; cursor: default; }
+.fs-btn.on, .fs-btn.on:hover:not(:disabled) { border-color: ${T.text}; background: ${T.text}; color: ${T.surface}; }
+/* Reroll, the two flips and Mirror: one row, even at the desktop panel's width. */
+.fs-otools { display: grid; grid-template-columns: 1fr 44px 44px 1fr; gap: 6px; }
+.fs-otools .fs-btn { padding: 0 8px; min-width: 0; }
+.fs-otools.no-reroll { grid-template-columns: 44px 44px 1fr; }
 .fs-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr) 300px; min-height: calc(100vh - var(--fs-head, 78px)); }
 .fs-left { border-right: 1px solid ${T.line}; background: ${T.surface}; max-height: calc(100vh - var(--fs-head, 78px)); overflow: auto; position: sticky; top: 0; }
 .fs-right { border-left: 1px solid ${T.line}; background: ${T.surface}; display: grid; align-content: start; }
@@ -2560,7 +2855,7 @@ const CSS = `
 @keyframes fsPulse { 0%, 100% { opacity: 1 } 50% { opacity: .45 } }
 @media (prefers-reduced-motion: reduce) { .fs-sel { animation: none; } }
 .fs-loading { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; color: ${T.muted}; font-size: 14px; }
-.fs-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; background: ${T.surface}; border-top: 1px solid ${T.line}; }
+.fs-strip { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; padding: 12px 16px; background: ${T.surface}; border-top: 1px solid ${T.line}; }
 .fs-hint { position: absolute; top: -9px; right: -8px; padding: 2px 7px; border-radius: 999px; background: ${ACCENT.play}; color: ${T.onAccent}; font-size: 10px; font-weight: 700; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px rgba(31,58,60,.25); animation: fs-hint-bob 1.6s ease-in-out infinite; }
 @keyframes fs-hint-bob { 50% { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .fs-hint { animation: none; } }
@@ -2569,6 +2864,17 @@ const CSS = `
 .fs-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: ${T.muted}; }
 .fs-chip { width: 44px; height: 44px; border-radius: 10px; border: 2px solid ${T.surface}; box-shadow: 0 0 0 1px ${tint(T.text, 0.25)}; cursor: pointer; padding: 0; }
 .fs-chip.big { width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; }
+/* A colour on the strip with its padlock under it: the badge sits on the chip's edge,
+   and its button (the badge's top half plus 36px under the chip: a fingertip tall)
+   never covers the chip itself. */
+.fs-chipcol { display: grid; justify-items: center; margin-bottom: -8px; }
+.fs-strip > .fs-label { line-height: 44px; }
+.fs-strip > .fs-strip-note { flex-basis: 100%; }
+.fs-lock { width: 44px; height: 36px; border: 0; background: transparent; padding: 0; display: flex; justify-content: center; align-items: flex-start; cursor: pointer; color: ${T.muted}; touch-action: manipulation; }
+.fs-lock > span { width: 28px; height: 20px; margin-top: -8px; border-radius: 999px; display: grid; place-items: center; background: ${T.surface}; box-shadow: 0 0 0 1px ${T.line}; }
+.fs-lock:hover > span { box-shadow: 0 0 0 1px ${T.lineHi}; color: ${T.text}; }
+.fs-lock.on > span { background: ${T.text}; color: ${T.surface}; box-shadow: 0 0 0 1px ${T.text}; }
+.fs-lock:focus-visible { outline: none; } .fs-lock:focus-visible > span { outline: 2px solid ${T.cyan}; outline-offset: 2px; }
 .fs-chip.on { box-shadow: 0 0 0 2px ${T.text}; }
 .fs-chip:focus-visible, .fs-btn:focus-visible, .fs-card:focus-visible, .fs-tabs button:focus-visible { outline: 2px solid ${T.cyan}; outline-offset: 2px; }
 .fs-custom { position: relative; overflow: hidden; background: conic-gradient(#e4002b, #fcd116, #009639, #00a3e0, #5b2c83, #e4002b); display: block; }
@@ -2610,6 +2916,26 @@ const CSS = `
 .fs-primary { background: ${ACC}; border: 1px solid ${ACC}; color: ${T.onAccent}; }
 .fs-secondary { background: ${T.surface}; border: 1px solid ${T.line}; color: ${T.text}; }
 .fs-primary:disabled, .fs-secondary:disabled { opacity: .5; cursor: default; }
+/* Flag shape: one row of chips that scrolls sideways on a phone, edge to edge; a 3 × 3 grid on a desktop. */
+.fs-ratios { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
+.fs-ratios::-webkit-scrollbar { display: none; }
+.fs-right .fs-ratios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; overflow: visible; }
+.fs-right .fs-ratio { padding: 4px 6px; min-width: 0; }
+.fs-ratio { flex: none; display: grid; justify-items: center; align-content: center; min-height: 44px; min-width: 56px; padding: 4px 12px; border-radius: 10px; border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.text}; cursor: pointer; line-height: 1.2; }
+.fs-ratio b { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fs-ratio small { font-size: 11px; color: ${T.muted}; }
+.fs-ratio:hover { border-color: ${T.lineHi}; }
+.fs-ratio.on { background: ${T.text}; border-color: ${T.text}; color: ${T.surface}; }
+.fs-ratio.on small { color: ${T.surface}; }
+.fs-ratio:focus-visible { outline: 2px solid ${T.cyan}; outline-offset: 2px; }
+/* More sizes: what to make, then the one button that makes it. */
+.fs-more { display: grid; gap: 8px; padding-top: 4px; }
+.fs-selectbox { position: relative; display: block; }
+.fs-selectbox > svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: ${T.muted}; pointer-events: none; }
+.fs-select { appearance: none; -webkit-appearance: none; width: 100%; min-height: 44px; box-sizing: border-box; border: 1px solid ${T.line}; border-radius: 10px; padding: 0 40px 0 12px; background: ${T.bg}; color: ${T.text}; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.fs-select:hover { border-color: ${T.lineHi}; }
+.fs-select:focus-visible { outline: 2px solid ${T.cyan}; outline-offset: 2px; }
+.fs-mine-acts { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
 /* Phone: the top bar, the flag and the tabs stick one under the other (each
    measured into --fs-bar, --fs-stage, --fs-tabs); the panel scrolls beneath. */
 .fs-phone { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); overflow-x: clip; }
