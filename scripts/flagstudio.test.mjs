@@ -1837,3 +1837,17 @@ test('Ideas: a moved symbol never takes the colour of the field it covers; resiz
   const mv = V.variation(bar, 'move', seededRandom('bar'))
   assert.ok(mv && mv.design.overlays[0].sw === 3, 'its stretch stays')
 })
+
+test('stretch: an outlined coat of arms on the editor\'s flag comes in parts that make the same drawing', () => {
+  S.primeArmsSvg('ad', AD_SVG)
+  const o = armsOv(undefined, { outline: 3, sw: 2, sh: 0.8 })
+  const whole = S.armsUnitInner(o)
+  const p = S.armsTracedParts(o)
+  // traced(): the stretch undone, the filter, then the drawing stretched again inside it.
+  assert.equal(whole, `<g transform="scale(0.5 1.25)">${p.filter}<g filter="url(#${p.fid})"><g transform="scale(2 0.8)">${p.body()}</g></g></g>`)
+  // The drawing is the same at any stretch: only the filter changes.
+  const q = S.armsTracedParts({ ...o, sw: 3 })
+  assert.equal(q.body(), p.body())
+  assert.notEqual(q.filter, p.filter)
+  assert.equal(S.armsTracedParts({ ...o, outline: undefined }), null, 'filled: drawn whole')
+})

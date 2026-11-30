@@ -935,16 +935,37 @@ function editedArms(c: string, e: ArmsEdits | undefined): string {
 /** The edited SVG as a nested <svg> filling the overlay's box. Its ids are
  *  prefixed with `uid`, so two copies (a coat of arms twice, edited
  *  differently) never point at each other's gradients. */
-function vectorArms(o: Overlay, c: string, uid: string): string {
+function vectorArmsBody(o: Overlay, c: string, uid: string): string {
   const { w, h } = overlaySize(o)
   const pre = `a${uid}-`
-  const body = editedArms(c, o.edits)
+  return editedArms(c, o.edits)
     .replace(/^<svg([^>]*)>/, (_m, attrs: string) =>
       `<svg${attrs.replace(/\s(width|height|x|y|preserveAspectRatio)="[^"]*"/g, "")} x="${n2(-w / 2)}" y="${n2(-h / 2)}" width="${n2(w)}" height="${n2(h)}">`)
     .replace(/\sid="([^"]+)"/g, ` id="${pre}$1"`)
     .replace(/url\(#([^)]+)\)/g, `url(#${pre}$1)`)
     .replace(/\shref="#([^"]+)"/g, ` href="#${pre}$1"`)
+}
+function vectorArms(o: Overlay, c: string, uid: string): string {
+  const { w, h } = overlaySize(o), body = vectorArmsBody(o, c, uid)
   return o.outline ? traced(o, uid, w, h, body) : tinted(o, body, uid)
+}
+
+/** An outlined coat of arms on the editor's flag, in the parts traced() puts
+ *  together, so a stretch only redraws the small parts: `filter` (its
+ *  definition, sized to the stretch) and `body` (the drawing, at ARMS_UNIT,
+ *  the same at any stretch). The editor lays them out as traced() does:
+ *  unstretched around the filter, stretched again inside it. Null when it
+ *  isn't outlined or hasn't loaded. */
+export function armsTracedParts(o: Overlay, uid = o.id): { filter: string; fid: string; body: () => string } | null {
+  const c = o.arms ? armsCode(o.arms) : ""
+  const art = armsArt.get(c)
+  if (!o.outline || !(armsSvg.has(c) || art)) return null
+  const u = { ...o, size: ARMS_UNIT }
+  const { w, h } = overlaySize(u), [sw, sh] = stretchOf(o)
+  // The drawing only when it's asked for: it's the slow part.
+  const body = () => (armsSvg.has(c) ? vectorArmsBody(u, c, uid)
+    : `<image href="${escAttr(art!.uri)}" x="${(-w / 2).toFixed(1)}" y="${(-h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"/>`)
+  return { filter: outlineFilter(`ol-${uid}`, w * sw, h * sh, outlineWidth(u), o.color), fid: `ol-${uid}`, body }
 }
 
 // Small previews (Layers) show the edited SVG as one picture, not a second

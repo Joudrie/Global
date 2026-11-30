@@ -16,7 +16,7 @@ import {
   loadEmblem, ensureEmblems, emblemPng, overlaySize, prepareUpload,
   countryBase, stripesDesign, randomDesign, baseTextSync, svgOwnRatio, FULL_WIDTH_SYMBOLS, refitOverlays, mixPlans, mixColor,
   loadArmsArt, armsReady, armsCode, armsLibrary, emblemLibrary, armsCreditLine, symbolCredit, symbolCredits, needsCredit,
-  ARMS_UNIT, armsUnitInner, armsPreviewInner, armsSvgState, armsPartIds, armsPartRect, armsPartPreviewUrl, armsPartColour, armsPartName,
+  ARMS_UNIT, armsUnitInner, armsTracedParts, armsPreviewInner, armsSvgState, armsPartIds, armsPartRect, armsPartPreviewUrl, armsPartColour, armsPartName,
   armsHidePart, armsSetPartColour, armsColourList, armsRecolourAll, armsResetColours, loadArmsParts, armsPartsLoaded, pruneArmsEdits,
   overlayFlip, flipOverlay, mirrorOverlay, shuffleColours, pickContrasting, rerollKind, withDuplicate, sameRatio, patternOf,
   canLift, liftGroups, liftParts, liftPieces, canPutBack, putBackPiece, pieceSetColour, pieceThing, partCount,
@@ -458,6 +458,19 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     const html = { __html: body }
     innerCache.current.set(key, { o, tick: emblemTick, html })
     return html
+  }
+
+  // An outlined, stretched coat of arms on the flag, in parts (see armsTracedParts):
+  // its drawing is kept while it's stretched, and only its filter is made again.
+  const tracedCache = useRef(new Map<string, { key: string; body: { __html: string }; filter: { __html: string } }>())
+  const tracedHtml = (o: Overlay) => {
+    const p = armsTracedParts(o)
+    if (!p) return null
+    const key = `${emblemTick}|${o.arms}|${JSON.stringify(o.edits ?? null)}`
+    let c = tracedCache.current.get(o.id)
+    if (!c || c.key !== key) tracedCache.current.set(o.id, (c = { key, body: { __html: p.body() }, filter: { __html: p.filter } }))
+    else if (c.filter.__html !== p.filter) c.filter = { __html: p.filter }
+    return { fid: p.fid, body: c.body, filter: c.filter }
   }
 
   // Read back the colours the browser actually paints, so the colour strip
@@ -2117,9 +2130,18 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
                   // Drawn at one size and scaled: resizing never rebuilds it.
                   <g key={o.id} data-ov={o.id} transform={overlayTransform(o, false)} className={picked.has(o.id) && !armsFocus ? "fs-sel" : undefined}
                     onPointerDown={e => onOverlayDown(e, o, "paint")}>
-                    {armsReady(o.arms ?? "")
-                      ? <g transform={`scale(${+(o.size / ARMS_UNIT).toFixed(5)})`} dangerouslySetInnerHTML={innerHtml(o)} />
-                      : <g dangerouslySetInnerHTML={{ __html: armsPlaceholder(o) }} />}
+                    {armsReady(o.arms ?? "") ? (() => {
+                      const t = o.outline && isStretched(o) ? tracedHtml(o) : null
+                      if (!t) return <g transform={`scale(${+(o.size / ARMS_UNIT).toFixed(5)})`} dangerouslySetInnerHTML={innerHtml(o)} />
+                      // Outlined and stretched: laid out as traced() does, so a stretch only redraws the filter.
+                      const [sw, sh] = stretchOf(o)
+                      return (
+                        <g transform={`scale(${+(o.size / ARMS_UNIT).toFixed(5)}) scale(${+(1 / sw).toFixed(4)} ${+(1 / sh).toFixed(4)})`}>
+                          <g dangerouslySetInnerHTML={t.filter} />
+                          <g filter={`url(#${t.fid})`}><g transform={`scale(${sw} ${sh})`} dangerouslySetInnerHTML={t.body} /></g>
+                        </g>
+                      )
+                    })() : <g dangerouslySetInnerHTML={{ __html: armsPlaceholder(o) }} />}
                   </g>
                 ) : (
                   <g key={o.id} data-ov={o.id} transform={overlayTransform(o, false)} className={picked.has(o.id) ? "fs-sel" : undefined}
