@@ -21,6 +21,7 @@ import {
   overlayFlip, flipOverlay, mirrorOverlay, shuffleColours, pickContrasting, rerollKind, withDuplicate, sameRatio, patternOf,
   canLift, liftGroups, liftParts, liftPieces, canPutBack, putBackPiece, pieceSetColour, pieceThing, partCount,
   saveStateOf, hasUnsavedWork, unsavedFlags, saveDesign, saveDesigns, saveAsNew, roomToSave, MAX_SAVED,
+  overlayStretch, isStretched, stretchOf, withStretch, stretchedBox, toOverlayFrame, stretchFromDrag, fitStretch, STRETCH_MAX,
 } from "../utils/flagStudio"
 import { PATTERNS, STAR_KINDS, STAR_SHAPES, patternInfo, patternPath, patternShape, patternName, patternNote, cleanPattern, rerollPattern, rowsLayout } from "../utils/starPatterns"
 import type { PatternKind, StarPattern } from "../utils/starPatterns"
@@ -184,19 +185,19 @@ function symbolBox(kind: string, d: string) {
   return b
 }
 
-/** An overlay's box in its own (unrotated) frame, centred on its position,
- *  mirrored with it when it's flipped. */
-function overlayBox(o: Overlay) {
-  let b: { x: number; y: number; w: number; h: number }
+/** An overlay's artwork's box in its own frame, centred on its position,
+ *  before its stretch and flips. */
+function naturalBox(o: Overlay) {
   if (o.kind === "emblem" || o.kind === "image" || o.kind === "arms" || o.kind === "piece") {
     const { w, h } = overlaySize(o)
-    b = { x: -w / 2, y: -h / 2, w, h }
-  } else {
-    const s = o.kind === "pattern" ? patternOf(o).box : symbolBox(o.kind, symbolOf(o.kind).d), k = o.size / 2
-    b = { x: s.x * k, y: s.y * k, w: s.w * k, h: s.h * k }
+    return { x: -w / 2, y: -h / 2, w, h }
   }
-  return { ...b, x: o.fx ? -(b.x + b.w) : b.x, y: o.fy ? -(b.y + b.h) : b.y }
+  const s = o.kind === "pattern" ? patternOf(o).box : symbolBox(o.kind, symbolOf(o.kind).d), k = o.size / 2
+  return { x: s.x * k, y: s.y * k, w: s.w * k, h: s.h * k }
 }
+/** An overlay's box in its own (unrotated) frame, centred on its position,
+ *  stretched with it, and mirrored with it when it's flipped. */
+const overlayBox = (o: Overlay) => stretchedBox(o, naturalBox(o))
 
 // What a part really paints. A stroke-only line (the US's white stripes, the
 // UK's diagonals) sets no fill, so the browser reports a default black it
@@ -321,6 +322,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   type Drag = (
     | { mode: "move"; id: string; group: { id: string; x: number; y: number }[]; px: number; py: number; via: "paint" | "box"; was?: boolean }
     | { mode: "resize"; id: string; d0: number; size0: number }
+    // A side handle: `edge` where that side was, `from` where the finger went down, along `axis` in the layer's own frame.
+    | { mode: "stretch"; id: string; axis: "x" | "y"; s0: number; edge: number; from: number; natural: number }
     | { mode: "rotate"; id: string }
     | { mode: "border"; i: number }
     | { mode: "lift"; g: LiftGroup; px: number; py: number }
@@ -446,7 +449,9 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     const c = innerCache.current.get(key)
     const sized = preview || o.kind !== "arms"
     if (c && c.tick === emblemTick && c.o.kind === o.kind && (!sized || c.o.size === o.size) && c.o.color === o.color && c.o.outline === o.outline && c.o.emblem === o.emblem
-      && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio && c.o.edits === o.edits && c.o.pattern === o.pattern && c.o.piece === o.piece) return c.html
+      && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio && c.o.edits === o.edits && c.o.pattern === o.pattern && c.o.piece === o.piece
+      // A stretch is in the layer's transform; only an outline is drawn differently for it (as thick all round).
+      && (!o.outline || (c.o.sw === o.sw && c.o.sh === o.sh))) return c.html
     // A piece whose flag hasn't loaded (or isn't the file it came from) holds its place as a dashed box.
     const body = o.kind !== "arms" ? overlayBody(o, uid) || (o.kind === "piece" ? armsPlaceholder(o) : "")
       : preview ? armsPreviewInner(o, uid) || armsPlaceholder(o) : armsUnitInner(o, uid)
@@ -992,7 +997,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   const squareOn = (o: Overlay) => {
     const m = ovRef.current?.getScreenCTM()
     if (!m) return undefined
-    const pts = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([dx, dy]) => new DOMPoint(o.x + dx * o.size / 2, o.y + dy * o.size / 2).matrixTransform(m))
+    const r = o.size / 2 * Math.max(...stretchOf(o))
+    const pts = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([dx, dy]) => new DOMPoint(o.x + dx * r, o.y + dy * r).matrixTransform(m))
     return { left: Math.min(...pts.map(p => p.x)), top: Math.min(...pts.map(p => p.y)), right: Math.max(...pts.map(p => p.x)), bottom: Math.max(...pts.map(p => p.y)) }
   }
 
@@ -1513,6 +1519,15 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       : { mode, id: o.id, ...at }
     ovRef.current?.setPointerCapture(e.pointerId)
   }
+  const onStretchDown = (e: ReactPointerEvent, o: Overlay, axis: "x" | "y", edge: number) => {
+    e.stopPropagation()
+    if (pinch.current) return
+    const pt = svgPoint(e), p = toOverlayFrame(o, pt.x, pt.y)
+    const [sw, sh] = stretchOf(o), b = naturalBox(o)
+    drag.current = { mode: "stretch", id: o.id, axis, s0: axis === "x" ? sw : sh, edge, from: axis === "x" ? p.x : p.y, natural: axis === "x" ? b.w : b.h,
+      started: false, sx: e.clientX, sy: e.clientY }
+    ovRef.current?.setPointerCapture(e.pointerId)
+  }
   const onBorderDown = (e: ReactPointerEvent, i: number) => {
     e.stopPropagation()
     if (pinch.current) return
@@ -1561,6 +1576,15 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     if (!o) return
     if (d.mode === "resize") {
       updateOverlay(o.id, { size: Math.round(Math.max(10, Math.min(3000, d.size0 * Math.hypot(p.x - o.x, p.y - o.y) / d.d0))) })
+      return
+    }
+    if (d.mode === "stretch") {
+      const q = toOverlayFrame(o, p.x, p.y)
+      // Square to the flag, it snaps to the flag's full width or height.
+      const level = o.rot % 180 === 0
+      const s = stretchFromDrag(d.s0, d.edge, d.from, d.axis === "x" ? q.x : q.y, level ? { natural: d.natural, full: d.axis === "x" ? FLAG_W : flagH } : {})
+      const [sw, sh] = stretchOf(o)
+      if (s !== (d.axis === "x" ? sw : sh)) live(x => ({ ...x, overlays: x.overlays.map(v => (v.id === o.id ? withStretch(v, d.axis === "x" ? s : sw, d.axis === "y" ? s : sh) : v)) }))
       return
     }
     if (d.mode === "rotate") {
@@ -2130,7 +2154,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
                   // A hidden part's place is only dashed, so it never reads as a white frame drawn there.
                   const off = !!o.edits?.hidden?.includes(partSel)
                   return (
-                    <g key="partbox" className="fs-pbox" transform={`translate(${o.x} ${o.y}) rotate(${o.rot})${overlayFlip(o)}`}>
+                    <g key="partbox" className="fs-pbox" transform={`translate(${o.x} ${o.y}) rotate(${o.rot})${overlayFlip(o)}${overlayStretch(o)}`}>
                       {!off && <rect className="fs-box under" x={r.x} y={r.y} width={r.w} height={r.h} />}
                       <rect className={`fs-box${off ? " hidden" : ""}`} x={r.x} y={r.y} width={r.w} height={r.h} />
                     </g>
@@ -2138,16 +2162,33 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
                 })()}
                 {selOverlay && !selOverlay.hidden && (() => {
                   const o = selOverlay
-                  // A small symbol's handles sit around a fingertip-sized box, so they never cover it.
-                  const b0 = overlayBox(o), min = 56 * upp
+                  // A small symbol's handles sit around a box two fingertips across, so they never cover
+                  // it, and a handle halfway along each side is a fingertip clear of the corners'.
+                  const b0 = overlayBox(o), min = 88 * upp
                   const bw = Math.max(b0.w, min), bh = Math.max(b0.h, min)
                   const b = { x: b0.x + b0.w / 2 - bw / 2, y: b0.y + b0.h / 2 - bh / 2, w: bw, h: bh }
-                  const r = 9 * upp, hit = 22 * upp, lift = 34 * upp
-                  const x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h, cx = b.x + b.w / 2
+                  const r = 9 * upp, hit = 22 * upp
+                  const x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h, cx = b.x + b.w / 2, cy = b.y + b.h / 2
+                  // Side handles stretch it (left and right: wider; top and bottom: taller).
+                  const lift = 54 * upp // the turn handle stands a fingertip clear of the top one
+                  const side = (axis: "x" | "y", at: number, edge: number, label: string) => {
+                    const hx = axis === "x" ? at : cx, hy = axis === "y" ? at : cy
+                    return (
+                      <g key={`${axis}${at}`} className={`fs-handle stretch ${axis}`} role="button" aria-label={label} onPointerDown={e => onStretchDown(e, o, axis, edge)}>
+                        <circle cx={hx} cy={hy} r={hit} fill="rgba(0,0,0,0)" />
+                        <rect x={hx - (axis === "x" ? r * 0.6 : r * 1.5)} y={hy - (axis === "x" ? r * 1.5 : r * 0.6)} width={axis === "x" ? r * 1.2 : r * 3} height={axis === "x" ? r * 3 : r * 1.2}
+                          rx={r * 0.6} className="fs-knob" />
+                      </g>
+                    )
+                  }
                   return (
                     <g transform={`translate(${o.x} ${o.y}) rotate(${o.rot})`}>
                       <rect className="fs-box" x={x0} y={y0} width={b.w} height={b.h} />
                       <line className="fs-box" x1={cx} y1={y0} x2={cx} y2={y0 - lift} />
+                      {side("x", x0, b0.x, `Make ${overlayName(o)} wider or narrower`)}
+                      {side("x", x1, b0.x + b0.w, `Make ${overlayName(o)} wider or narrower`)}
+                      {side("y", y0, b0.y, `Make ${overlayName(o)} taller or shorter`)}
+                      {side("y", y1, b0.y + b0.h, `Make ${overlayName(o)} taller or shorter`)}
                       <g className="fs-handle" role="button" aria-label={`Rotate ${overlayName(o)}`} onPointerDown={e => onHandleDown(e, o, "rotate")}>
                         <circle cx={cx} cy={y0 - lift} r={hit} fill="rgba(0,0,0,0)" />
                         <circle cx={cx} cy={y0 - lift} r={r} className="fs-knob round" />
@@ -2238,6 +2279,66 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       <IconBtn label="Move right" onClick={() => nudge(ids, 10, 0)}><ArrowRight size={16} /></IconBtn>
     </div>
   )
+
+  // Stretch: width and height of their own (a square into a bar, a disc into
+  // an oval), on a scale where 100% sits in the middle: each step is the same
+  // share bigger or smaller, from a fifth of its width to five times it.
+  // The side handles on the flag do the same; Reset shape undoes both.
+  const stretchStep = (v: number) => Math.round(100 * Math.log(v) / Math.log(STRETCH_MAX))
+  const stepStretch = (t: number) => (t === 0 ? 1 : STRETCH_MAX ** (t / 100))
+  const setStretch = (o: Overlay, axis: "x" | "y", v: number) => {
+    const [sw, sh] = stretchOf(o)
+    live(d => ({ ...d, overlays: d.overlays.map(x => (x.id === o.id ? withStretch(x, axis === "x" ? v : sw, axis === "y" ? v : sh) : x)) }))
+  }
+  /** A preset shape: the layer made W × H flag units (square to the flag), at (x, y). Its
+   *  outline keeps its thickness when its size has to change to get there. */
+  const shapeTo = (o: Overlay, W: number, H: number, at: { x?: number; y?: number } = {}) => {
+    const b = naturalBox(o)
+    const fit = fitStretch(o.size, b.w / o.size, b.h / o.size, W, H)
+    const outline = o.outline ? Math.max(OUTLINE_MIN, Math.min(OUTLINE_MAX, +(o.outline * o.size / fit.size).toFixed(1))) : undefined
+    commit({ ...design, overlays: design.overlays.map(x => (x.id !== o.id ? x
+      : withStretch({ ...x, ...at, rot: 0, size: fit.size, ...(outline ? { outline } : {}) }, fit.sw, fit.sh))) })
+  }
+  const stretchPresets = (o: Overlay): { label: string; run: () => void }[] => {
+    const b = overlayBox(o)
+    // Its thickness: the shorter side as it shows now.
+    const thick = Math.min(b.w, b.h)
+    if (o.kind === "square" || o.kind === "stripe") return [
+      { label: "Bar across", run: () => shapeTo(o, FLAG_W, thick, { x: FLAG_W / 2 }) },
+      { label: "Bar down", run: () => shapeTo(o, thick, flagH, { y: flagH / 2 }) },
+      { label: "Fill the flag", run: () => shapeTo(o, FLAG_W, flagH, { x: FLAG_W / 2, y: flagH / 2 }) },
+    ]
+    if (o.kind === "disc" || o.kind === "ring") return [
+      { label: "Oval", run: () => commit({ ...design, overlays: design.overlays.map(x => (x.id === o.id ? withStretch(x, 1.5, 1) : x)) }) },
+      { label: "Tall oval", run: () => commit({ ...design, overlays: design.overlays.map(x => (x.id === o.id ? withStretch(x, 1, 1.5) : x)) }) },
+    ]
+    if (o.kind === "image") return [
+      { label: "Fill the flag", run: () => shapeTo(o, FLAG_W, flagH, { x: FLAG_W / 2, y: flagH / 2 }) },
+    ]
+    return []
+  }
+  const stretchCtl = (o: Overlay) => {
+    const [sw, sh] = stretchOf(o), presets = stretchPresets(o)
+    return (
+      <div className="fs-stretch" role="group" aria-labelledby="fs-stretch-h">
+        <div className="fs-sech">
+          <h3 id="fs-stretch-h" className="fs-h3">Stretch</h3>
+          <button className="fs-mini" disabled={!isStretched(o)} onClick={() => commit({ ...design, overlays: design.overlays.map(x => (x.id === o.id ? withStretch(x, 1, 1) : x)) })}>
+            <RotateCcw size={12} /> Reset shape
+          </button>
+        </div>
+        <Slider id="fs-sw" label="Width" min={-100} max={100} value={stretchStep(sw)} shown={`${Math.round(sw * 100)}%`}
+          onStart={beginLive} onEnd={endLive} onChange={t => setStretch(o, "x", stepStretch(t))} />
+        <Slider id="fs-sh" label="Height" min={-100} max={100} value={stretchStep(sh)} shown={`${Math.round(sh * 100)}%`}
+          onStart={beginLive} onEnd={endLive} onChange={t => setStretch(o, "y", stepStretch(t))} />
+        {presets.length > 0 && (
+          <div className="fs-chips" role="group" aria-label="Preset shapes">
+            {presets.map(p => <button key={p.label} className="fs-mini" onClick={p.run}>{p.label}</button>)}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   // A star pattern's own settings: how many stars, which star, and for rows
   // whether they're offset like the US flag's or straight.
@@ -2352,6 +2453,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
           {outlineCtl([selOverlay])}
           <Slider id="fs-size" label="Size" min={20} max={1200} value={Math.round(selOverlay.size)}
             onStart={beginLive} onEnd={endLive} onChange={v => updateOverlay(selOverlay.id, { size: v })} />
+          {stretchCtl(selOverlay)}
           <Slider id="fs-rot" label="Rotate" min={0} max={359} value={Math.round(selOverlay.rot)} suffix="°"
             onStart={beginLive} onEnd={endLive} onChange={v => updateOverlay(selOverlay.id, { rot: v })} />
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -2651,11 +2753,11 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     <LayersPanel
       overlays={design.overlays} partRows={partRows} sel={sel} multi={multiMode} wide={wide}
       onMulti={on => { setMultiMode(on); if (on && sel && sel.k !== "multi") setSel({ k: "multi", ov: selOvIds(sel), p: selPartIds(sel) }) }}
-      name={overlayName} sub={o => [kindLabel(o), o.outline ? "outline" : "", o.fx || o.fy ? "flipped" : "", o.color ? o.color.toUpperCase() : o.kind === "arms" && o.edits?.recolor ? "" : "own colours", editsLabel(o)].filter(Boolean).join(" · ")}
+      name={overlayName} sub={o => [kindLabel(o), o.outline ? "outline" : "", o.fx || o.fy ? "flipped" : "", isStretched(o) ? "stretched" : "", o.color ? o.color.toUpperCase() : o.kind === "arms" && o.edits?.recolor ? "" : "own colours", editsLabel(o)].filter(Boolean).join(" · ")}
       armsOpen={id => openArms.includes(id)} onArmsToggle={toggleArmsOpen} armsParts={armsPartsList}
       preview={o => {
         const b = overlayBox(o), pad = Math.max(b.w, b.h) * 0.08
-        return { vb: `${(b.x - pad).toFixed(1)} ${(b.y - pad).toFixed(1)} ${(b.w + 2 * pad).toFixed(1)} ${(b.h + 2 * pad).toFixed(1)}`, html: innerHtml(o, `lp-${o.id}`), t: overlayFlip(o).trim() || undefined }
+        return { vb: `${(b.x - pad).toFixed(1)} ${(b.y - pad).toFixed(1)} ${(b.w + 2 * pad).toFixed(1)} ${(b.h + 2 * pad).toFixed(1)}`, html: innerHtml(o, `lp-${o.id}`), t: `${overlayFlip(o)}${overlayStretch(o)}`.trim() || undefined }
       }}
       onPickOv={id => setSel(multiMode ? toggleIn(sel, { ov: id }) : { k: "ov", id })}
       onPickPart={i => setSel(multiMode ? toggleIn(sel, { p: i }) : { k: "part", i, prop: eff.current.f[i] || !eff.current.s[i] ? "f" : "s" })}
@@ -3423,14 +3525,15 @@ function CountField({ value, min, max, label, onChange }: { value: number; min: 
   )
 }
 
-function Slider({ id, label, min, max, value, suffix = "", onChange, onStart, onEnd }:
-  { id: string; label: string; min: number; max: number; value: number; suffix?: string; onChange: (v: number) => void; onStart: () => void; onEnd: () => void }) {
+/** `shown`: what the slider's value reads as, when it isn't the number itself (a stretch's percentage). */
+function Slider({ id, label, min, max, value, suffix = "", shown, onChange, onStart, onEnd }:
+  { id: string; label: string; min: number; max: number; value: number; suffix?: string; shown?: string; onChange: (v: number) => void; onStart: () => void; onEnd: () => void }) {
   return (
     <div style={{ display: "grid", gap: 4 }}>
       <label htmlFor={id} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 600, color: T.muted }}>
-        <span>{label}</span><span style={{ fontVariantNumeric: "tabular-nums" }}>{value}{suffix}</span>
+        <span>{label}</span><span style={{ fontVariantNumeric: "tabular-nums" }}>{shown ?? `${value}${suffix}`}</span>
       </label>
-      <input id={id} type="range" min={min} max={max} value={value}
+      <input id={id} type="range" min={min} max={max} value={value} aria-valuetext={shown}
         onPointerDown={onStart} onPointerUp={onEnd} onKeyUp={onEnd} onBlur={onEnd}
         onKeyDown={e => { if (/^(Arrow|Page|Home$|End$)/.test(e.key)) onStart() }}
         onChange={e => onChange(Number(e.target.value))} style={{ width: "100%", accentColor: ACC }} />
@@ -3440,7 +3543,7 @@ function Slider({ id, label, min, max, value, suffix = "", onChange, onStart, on
 
 const CSS = `
 .fs-root { min-height: 100vh; background: ${T.bg}; color: ${T.text}; }
-.fs-name { border: 1px dashed transparent; background: transparent; border-radius: 8px; padding: 2px 6px; margin-left: -6px; min-width: 0; width: 100%; outline: none; }
+.fs-name { border: 1px dashed transparent; background: transparent; border-radius: 8px; padding: 2px 6px; margin-left: -6px; min-width: 0; width: 100%; outline: none; text-overflow: ellipsis; }
 .fs-name:hover, .fs-name:focus { border-color: ${T.lineHi}; background: ${T.bg}; }
 .fs-btn { display: inline-flex; align-items: center; gap: 6px; height: 44px; min-width: 44px; justify-content: center; padding: 0 12px; border-radius: 10px; border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.text}; font-size: 13px; font-weight: 600; cursor: pointer; flex: none; }
 .fs-btn:hover:not(:disabled) { border-color: ${T.lineHi}; }
@@ -3475,6 +3578,10 @@ const CSS = `
 .fs-box.hidden { stroke: ${T.muted}; }
 .fs-knob { fill: ${T.surface}; stroke: ${T.cyan}; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .fs-handle { cursor: grab; } .fs-handle.resize { cursor: nwse-resize; } .fs-handle.del { cursor: pointer; }
+.fs-handle.stretch.x { cursor: ew-resize; } .fs-handle.stretch.y { cursor: ns-resize; }
+/* Stretch, in Edit: its heading and Reset shape on one line, then Width and Height. */
+.fs-stretch { display: grid; gap: 8px; }
+.fs-stretch .fs-sech .fs-h3 { margin: 0; }
 .fs-del { fill: ${T.danger}; stroke: ${T.surface}; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .fs-del-x { stroke: ${T.surface}; stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; fill: none; }
 .fs-lhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -3668,6 +3775,12 @@ const CSS = `
 .fs-bar { gap: 4px; }
 .fs-bar .fs-name { height: 32px; }
 .fs-bar .fs-save { padding: 0 8px; gap: 4px; }
+/* A small phone: Save is its icon (the line under the name says saved or not), so a long name has room. */
+@media (max-width: 420px) {
+  .fs-bar .fs-save { width: 44px; padding: 0; }
+  .fs-bar .fs-save > span { display: none; }
+  .fs-bar .fs-name { font-size: 18px !important; }
+}
 /* Part of a real flag that can be lifted out (Albania's eagle). */
 .fs-liftrow { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid ${T.line}; background: ${T.bg}; }
 .fs-liftrow > span { font-size: 12px; color: ${T.muted}; line-height: 1.45; }

@@ -45,6 +45,11 @@ export interface Overlay {
   outline?: number // drawn as its outline, this thick (a percentage of its size); unset = filled
   fx?: boolean // flipped left to right, in its own frame (before its turn); unset = as drawn
   fy?: boolean // flipped upside down, the same way
+  // Stretched across (sw) and down (sh), in its own frame (before its turn):
+  // a square into a bar, a disc into an oval. Its width is its artwork's at
+  // `size`, times sw. Unset = 1, as drawn. Between STRETCH_MIN and STRETCH_MAX.
+  sw?: number
+  sh?: number
   // A coat of arms' parts left out or recoloured (kind "arms"): part ids from
   // src/data/armsParts.ts, colours "#rrggbb". recolor[partId] is that part's
   // main colour; recolor["*"] maps colours across the whole coat of arms.
@@ -381,8 +386,161 @@ export function refitOverlays(overlays: Overlay[], h0: number, h1: number): Over
 /** A flipped overlay's mirror, after its turn: " scale(-1 1)", or "" as drawn. */
 export const overlayFlip = (o: Pick<Overlay, "fx" | "fy">) => (o.fx || o.fy ? ` scale(${o.fx ? -1 : 1} ${o.fy ? -1 : 1})` : "")
 
+// ── Stretch ──
+// Any layer can be made wider or taller than its artwork: a stretch in its
+// own frame, before its turn, so a turned bar stays a bar. It's the last step
+// of its transform, so it's drawn the same everywhere (the editor, exports,
+// thumbnails, the Ideas wall). An outline stays as thick all the way round:
+// see outlined() and traced().
+
+/** How far a layer can be stretched or squashed either way. */
+export const STRETCH_MIN = 0.2, STRETCH_MAX = 5
+const n4 = (v: number) => +v.toFixed(4)
+/** A stretch factor as a design keeps it: two decimals, within the limits. */
+export const cleanStretch = (v: unknown): number =>
+  typeof v === "number" && Number.isFinite(v) ? +Math.max(STRETCH_MIN, Math.min(STRETCH_MAX, v)).toFixed(2) : 1
+/** [across, down], 1 when unset. */
+export const stretchOf = (o: Pick<Overlay, "sw" | "sh">): [number, number] => [o.sw ?? 1, o.sh ?? 1]
+export const isStretched = (o: Pick<Overlay, "sw" | "sh">) => (o.sw ?? 1) !== 1 || (o.sh ?? 1) !== 1
+/** The stretch, after the turn and flip: " scale(1.5 1)", or "" as drawn. */
+export const overlayStretch = (o: Pick<Overlay, "sw" | "sh">) => (isStretched(o) ? ` scale(${n4(o.sw ?? 1)} ${n4(o.sh ?? 1)})` : "")
+/** The overlay with this stretch, the factors kept tidy: 1 leaves the field off. */
+export function withStretch(o: Overlay, sw: number, sh: number): Overlay {
+  const { sw: _a, sh: _b, ...rest } = o
+  const w = cleanStretch(sw), h = cleanStretch(sh)
+  return { ...rest, ...(w !== 1 ? { sw: w } : {}), ...(h !== 1 ? { sh: h } : {}) }
+}
+
 export const overlayTransform = (o: Overlay, scaled = true) =>
-  `translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.rot})${overlayFlip(o)}${scaled ? ` scale(${(o.size / 2).toFixed(2)})` : ""}`
+  `translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.rot})${overlayFlip(o)}${overlayStretch(o)}${scaled ? ` scale(${(o.size / 2).toFixed(2)})` : ""}`
+
+/** A layer's box as drawn, in flag units, stretch included (its turn aside). */
+export function overlayExtent(o: Overlay): { w: number; h: number } {
+  const { w, h } = overlaySize(o), [sw, sh] = stretchOf(o)
+  return { w: w * sw, h: h * sh }
+}
+
+/** A point on the flag in the layer's own frame: from its centre, turned
+ *  back by its turn (its flip and stretch aside). */
+export function toOverlayFrame(o: Pick<Overlay, "x" | "y" | "rot">, px: number, py: number): { x: number; y: number } {
+  const a = -o.rot * Math.PI / 180, dx = px - o.x, dy = py - o.y
+  return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) }
+}
+
+/** Whether a point on the flag is inside a layer's box (`box`: its artwork's
+ *  box in its own frame before the stretch, as the editor measures it). */
+export function inOverlayBox(o: Overlay, box: { x: number; y: number; w: number; h: number }, px: number, py: number): boolean {
+  const p = toOverlayFrame(o, px, py), b = stretchedBox(o, box)
+  return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h
+}
+
+/** A box in the layer's own frame stretched with it, then mirrored with its flips. */
+export function stretchedBox(o: Overlay, b: { x: number; y: number; w: number; h: number }) {
+  const [sw, sh] = stretchOf(o)
+  const s = { x: b.x * sw, y: b.y * sh, w: b.w * sw, h: b.h * sh }
+  return { ...s, x: o.fx ? -(s.x + s.w) : s.x, y: o.fy ? -(s.y + s.h) : s.y }
+}
+
+/** A side handle dragged: the new stretch across or down. `s0` is the
+ *  stretch when the drag began, `edge` where that side of the layer was then
+ *  (in its own frame, from its centre, along that axis), `from` and `to`
+ *  where the finger was and is (the same way). The side follows the finger,
+ *  the other side mirrors it about the centre. Snaps to 1 (its own shape) and,
+ *  given its unstretched length `natural`, to `full` (as wide or as tall as
+ *  the flag) when close. */
+export function stretchFromDrag(s0: number, edge: number, from: number, to: number, opts: { natural?: number; full?: number } = {}): number {
+  if (Math.abs(edge) < 1e-6) return s0
+  let s = s0 * (edge + to - from) / edge
+  if (!(s > 0)) s = STRETCH_MIN
+  if (Math.abs(s - 1) < 0.04) s = 1
+  if (opts.natural && opts.full) {
+    const f = opts.full / opts.natural
+    if (Math.abs(s - f) / f < 0.02) s = f
+  }
+  return cleanStretch(s)
+}
+
+/** A size and stretch that make a layer `W` × `H` flag units, given its
+ *  artwork's box at size 1 (`nw` × `nh`). Its size stays when the stretch
+ *  that needs is within the limits; otherwise the size changes too, and the
+ *  stretch is shared evenly between the two ways. */
+export function fitStretch(size: number, nw: number, nh: number, W: number, H: number): { size: number; sw: number; sh: number } {
+  const ok = (sz: number) => [W / (sz * nw), H / (sz * nh)].every(v => v >= STRETCH_MIN && v <= STRETCH_MAX)
+  let sz = size
+  if (!ok(sz)) {
+    sz = Math.sqrt((W / nw) * (H / nh))
+    // Still too far apart for the limits (a hairline across the flag): as near as they allow.
+    sz = Math.max(W / (nw * STRETCH_MAX), H / (nh * STRETCH_MAX), Math.min(sz, W / (nw * STRETCH_MIN), H / (nh * STRETCH_MIN)))
+  }
+  sz = Math.max(4, Math.min(3000, Math.round(sz)))
+  return { size: sz, sw: cleanStretch(W / (sz * nw)), sh: cleanStretch(H / (sz * nh)) }
+}
+
+// Path data scaled by (sx, sy), for an outline drawn after a stretch: the
+// shape stretches, the line along its edge doesn't. Every command scales by
+// its axis; an arc's ellipse is worked out again (its radii and turn).
+const scaledPaths = new Map<string, string>()
+export function scalePath(d: string, sx: number, sy: number): string {
+  const key = `${sx}|${sy}|${d.length}|${d.slice(0, 64)}|${d.slice(-64)}`
+  const hit = scaledPaths.get(key)
+  if (hit !== undefined) return hit
+  let i = 0, cmd = "", out = ""
+  const n = d.length
+  const NUM = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/y
+  const skip = () => { while (i < n && (d[i] === " " || d[i] === "," || d[i] === "\n" || d[i] === "\t" || d[i] === "\r")) i++ }
+  const num = () => { skip(); NUM.lastIndex = i; const m = NUM.exec(d); if (!m) throw new Error("path"); i += m[0].length; return parseFloat(m[0]) }
+  const flag = () => { skip(); const c = d[i++]; if (c !== "0" && c !== "1") throw new Error("path"); return c }
+  const f = (v: number) => +v.toFixed(3)
+  const xy = () => `${f(num() * sx)} ${f(num() * sy)}`
+  try {
+    for (;;) {
+      skip()
+      if (i >= n) break
+      const c = d[i]
+      if (/[A-Za-z]/.test(c)) { cmd = c; i++; out += c; if (c === "Z" || c === "z") continue }
+      else if (!cmd || cmd === "Z" || cmd === "z") throw new Error("path")
+      else out += " "
+      switch (cmd.toUpperCase()) {
+        case "M": case "L": case "T": out += xy(); break
+        case "H": out += f(num() * sx); break
+        case "V": out += f(num() * sy); break
+        case "C": out += `${xy()} ${xy()} ${xy()}`; break
+        case "S": case "Q": out += `${xy()} ${xy()}`; break
+        case "A": {
+          // The ellipse R(φ)·diag(rx, ry) after diag(sx, sy): its singular values and turn.
+          const rx = num(), ry = num(), phi = num() * Math.PI / 180, large = flag(), sweep = flag()
+          const a = sx * rx * Math.cos(phi), b = -sx * ry * Math.sin(phi), cc = sy * rx * Math.sin(phi), dd = sy * ry * Math.cos(phi)
+          const E = (a + dd) / 2, F = (a - dd) / 2, G = (cc + b) / 2, H = (cc - b) / 2
+          const Q = Math.hypot(E, H), R = Math.hypot(F, G)
+          const turn = (Math.atan2(H, E) + Math.atan2(G, F)) / 2 * 180 / Math.PI
+          out += `${f(Q + R)} ${f(Math.abs(Q - R))} ${f(turn)} ${large} ${sweep} ${xy()}`
+          break
+        }
+        default: throw new Error("path")
+      }
+    }
+  } catch { out = "" }
+  scaledPaths.set(key, out)
+  if (scaledPaths.size > 200) scaledPaths.delete(scaledPaths.keys().next().value!)
+  return out
+}
+
+/** A clean outline (a stroke clipped inside the shape) for path `d` in unit
+ *  space, drawn at `k` flag units a unit: under a stretch, the path itself is
+ *  stretched and the group undoes the overlay's stretch, so the line is as
+ *  thick across as down. `unitWidth`: the stroke, in units. */
+function outlined(o: Overlay, uid: string, d: string, k: number, unitWidth: number, digits: number, evenOdd: boolean): string {
+  const cid = `olc-${uid}`, cr = evenOdd ? ' clip-rule="evenodd"' : ""
+  const [sw, sh] = stretchOf(o)
+  const tail = `stroke-linejoin="miter" stroke-miterlimit="10" clip-path="url(#${cid})"`
+  const flat = sw === 1 && sh === 1 ? "" : scalePath(d, k * sw, k * sh)
+  if (!flat) {
+    return `<clipPath id="${cid}"><path d="${d}"${cr}/></clipPath>`
+      + `<path d="${d}" fill="none" stroke="${o.color}" stroke-width="${+unitWidth.toFixed(digits)}" ${tail} transform="scale(${k.toFixed(2)})"/>`
+  }
+  return `<g transform="scale(${n4(1 / sw)} ${n4(1 / sh)})"><clipPath id="${cid}"><path d="${flat}"${cr}/></clipPath>`
+    + `<path d="${flat}" fill="none" stroke="${o.color}" stroke-width="${+(unitWidth * k).toFixed(3)}" ${tail}/></g>`
+}
 
 /** The overlay flipped left to right ("x") or upside down ("y"), or back. */
 export function flipOverlay(o: Overlay, axis: "x" | "y"): Overlay {
@@ -445,19 +603,22 @@ function outlineFilter(fid: string, w: number, h: number, t: number, color: stri
     + `${cut}</filter>`
 }
 /** Artwork as its traced outline, in the overlay's colour or (with none) its own colours. */
-const traced = (o: Overlay, uid: string, w: number, h: number, body: string) =>
-  `${outlineFilter(`ol-${uid}`, w, h, outlineWidth(o), o.color)}<g filter="url(#ol-${uid})">${body}</g>`
+// Under a stretch, the tracing happens in the layer's unstretched frame (the
+// group undoes the stretch, the artwork inside takes it again), so the blur
+// that finds the edge is round, and the outline as thick across as down.
+function traced(o: Overlay, uid: string, w: number, h: number, body: string): string {
+  const [sw, sh] = stretchOf(o)
+  if (sw === 1 && sh === 1) return `${outlineFilter(`ol-${uid}`, w, h, outlineWidth(o), o.color)}<g filter="url(#ol-${uid})">${body}</g>`
+  return `<g transform="scale(${n4(1 / sw)} ${n4(1 / sh)})">${outlineFilter(`ol-${uid}`, w * sw, h * sh, outlineWidth(o), o.color)}`
+    + `<g filter="url(#ol-${uid})"><g transform="scale(${n4(sw)} ${n4(sh)})">${body}</g></g></g>`
+}
 
 function symbolBody(o: Overlay, uid: string): string {
   const s = symbolOf(o.kind), k = (o.size / 2).toFixed(2), eo = s.evenOdd ? ' fill-rule="evenodd"' : ""
   if (!o.outline) return `<path d="${s.d}" fill="${o.color}"${eo} transform="scale(${k})"/>`
-  if (strokesClean(s)) {
-    // Twice the thickness, centred on the edge, clipped to the inside. In the
-    // symbol's own units, so it scales with the symbol.
-    const cid = `olc-${uid}`
-    return `<clipPath id="${cid}"><path d="${s.d}"${s.evenOdd ? ' clip-rule="evenodd"' : ""}/></clipPath>`
-      + `<path d="${s.d}" fill="none" stroke="${o.color}" stroke-width="${+(o.outline * 4 / 100).toFixed(4)}" stroke-linejoin="miter" stroke-miterlimit="10" clip-path="url(#${cid})" transform="scale(${k})"/>`
-  }
+  // Twice the thickness, centred on the edge, clipped to the inside. In the
+  // symbol's own units, so it scales with the symbol.
+  if (strokesClean(s)) return outlined(o, uid, s.d, o.size / 2, o.outline * 4 / 100, 4, !!s.evenOdd)
   const span = o.size * 1.25
   return traced(o, uid, span, span, `<path d="${s.d}" fill="${o.color || "#000"}"${eo} transform="scale(${k})"/>`)
 }
@@ -470,9 +631,7 @@ export const patternOf = (o: Pick<Overlay, "pattern">): PatternShape => patternS
 function patternBody(o: Overlay, uid: string): string {
   const s = patternOf(o), k = (o.size / 2).toFixed(2)
   if (!o.outline) return `<path d="${s.d}" fill="${o.color}" transform="scale(${k})"/>`
-  const cid = `olc-${uid}`
-  return `<clipPath id="${cid}"><path d="${s.d}"/></clipPath>`
-    + `<path d="${s.d}" fill="none" stroke="${o.color}" stroke-width="${+(o.outline * 4 / 100 * s.r).toFixed(5)}" stroke-linejoin="miter" stroke-miterlimit="10" clip-path="url(#${cid})" transform="scale(${k})"/>`
+  return outlined(o, uid, s.d, o.size / 2, o.outline * 4 / 100 * s.r, 5, false)
 }
 
 // ── Emblems ────────────────────────────────────────────────────────────────
@@ -2018,7 +2177,8 @@ export function encodeDesign(d: Design): string {
     // star pattern's kind, count and points: ["pattern", 500, 333, 520, 0,
     // "fcd116", "ring.12.5"] (see patternRef). Last, and
     // only when needed, its options: {h: 1} hidden, {l: 6} outline thickness,
-    // {fx: 1} / {fy: 1} flipped left to right / upside down,
+    // {fx: 1} / {fy: 1} flipped left to right / upside down, {sw: 2.5} /
+    // {sh: 0.5} stretched across / down (two decimals; never written as 1),
     // and a coat of arms' edits, {x: ["cows"], c: {cows: "05f"}, a: {d52b1e: "0a0"}}
     // (see linkEdits). A piece lifted out of a real flag names that flag,
     // with its shapes and box in {k: [parts, n, fh, cx, cy, s, w, h, e?]}
@@ -2026,8 +2186,10 @@ export function encodeDesign(d: Design): string {
     // ["piece", 500, 357, 437, 0, "", "real:al", {k: [[1, 2], 3, 714, 500, 357, 437, 408, 436.2, 1]}].
     // Overlays stay in their layer order, bottom first.
     o: d.overlays.filter(o => o.kind !== "image" && (o.kind !== "piece" || o.piece)).map(o => {
+      const [sw, sh] = [cleanStretch(o.sw ?? 1), cleanStretch(o.sh ?? 1)]
       const opt = { ...(o.hidden ? { h: 1 } : {}), ...(o.outline ? { l: +o.outline.toFixed(1) } : {}),
-        ...(o.fx ? { fx: 1 } : {}), ...(o.fy ? { fy: 1 } : {}), ...(o.kind === "arms" ? linkEdits(o.edits) : {}),
+        ...(o.fx ? { fx: 1 } : {}), ...(o.fy ? { fy: 1 } : {}), ...(sw !== 1 ? { sw } : {}), ...(sh !== 1 ? { sh } : {}),
+        ...(o.kind === "arms" ? linkEdits(o.edits) : {}),
         ...(o.kind === "piece" && o.piece ? linkPiece(o.piece) : {}) }
       return [o.kind, Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot), o.color,
         ...(o.kind === "arms" ? [armsCode(o.arms ?? "")] : o.kind === "pattern" ? [patternRef(cleanPattern(o.pattern))]
@@ -2065,15 +2227,17 @@ export function decodeDesign(s: string): Design | null {
       const pattern = isPattern ? readPatternRef(ref) : null
       if (isPattern && !pattern) return []
       // Options ride last, after the code if there is one. Older links have none.
-      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; l?: unknown; fx?: unknown; fy?: unknown; x?: unknown; c?: unknown; a?: unknown; k?: unknown; q?: unknown } | undefined
+      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; l?: unknown; fx?: unknown; fy?: unknown; sw?: unknown; sh?: unknown; x?: unknown; c?: unknown; a?: unknown; k?: unknown; q?: unknown } | undefined
       const piece = isPiece ? readLinkPiece(ref, opt?.k, opt?.q) : null
       if (isPiece && !piece) return []
       const outline = typeof opt?.l === "number" && isFinite(opt.l) && opt.l > 0 ? Math.max(OUTLINE_MIN, Math.min(OUTLINE_MAX, opt.l)) : undefined
       const edits = isArms ? readLinkEdits(opt, ref as string) : undefined
+      const sw = cleanStretch(opt?.sw), sh = cleanStretch(opt?.sh)
       return [{ id: newId(), kind, x, y, size: Math.max(4, Math.min(3000, size)), rot: ((rot % 360) + 360) % 360, color,
         ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : pattern ? { pattern } : piece ? { piece } : {}),
         ...(opt?.h === 1 ? { hidden: true } : {}), ...(outline ? { outline } : {}),
-        ...(opt?.fx === 1 ? { fx: true } : {}), ...(opt?.fy === 1 ? { fy: true } : {}), ...(edits ? { edits } : {}) }]
+        ...(opt?.fx === 1 ? { fx: true } : {}), ...(opt?.fy === 1 ? { fy: true } : {}),
+        ...(sw !== 1 ? { sw } : {}), ...(sh !== 1 ? { sh } : {}), ...(edits ? { edits } : {}) }]
     }) : []
     const name = typeof json.n === "string" && json.n.trim() ? json.n.slice(0, 60) : "Shared flag"
     const ratio = typeof json.r === "number" && json.r >= 0.5 && json.r <= 3 ? json.r : undefined

@@ -1674,3 +1674,149 @@ test('Pieces: a lifted shape the flag still draws copies of keeps its colour the
   assert.deepEqual(back.overlays[0].piece.cols, out.overlays[0].piece.cols)
   assert.deepEqual(S.putBackPiece(out, 'star').parts, d.parts, 'and goes back as it was')
 })
+
+// ── Stretch ────────────────────────────────────────────────────────────────
+// Any layer made wider or taller than its artwork, in its own frame.
+
+const sq = (o = {}) => ({ id: 'q', kind: 'square', x: 500, y: 300, size: 200, rot: 0, color: '#ffffff', ...o })
+
+test('stretch: in the layer\'s own frame, after its turn and flip, drawn the same everywhere', () => {
+  assert.equal(S.overlayTransform(sq(), false), 'translate(500.0 300.0) rotate(0)', 'as drawn, as before')
+  assert.equal(S.overlayTransform(sq({ sw: 2.5, sh: 0.5 }), false), 'translate(500.0 300.0) rotate(0) scale(2.5 0.5)')
+  assert.equal(S.overlayTransform(sq({ rot: 30, fx: true, sw: 2 }), false), 'translate(500.0 300.0) rotate(30) scale(-1 1) scale(2 1)', 'turned, then flipped, then stretched')
+  // Exports (composeFull → overlayMarkup) and node-drawn flags carry it.
+  assert.match(S.overlayMarkup(sq({ sw: 3 })), /transform="translate\(500\.0 300\.0\) rotate\(0\) scale\(3 1\)"/)
+  assert.match(S.drawnSvg({ ...S.newDesign('layout:plain', 'X'), overlays: [sq({ sh: 0.4 })] }), /scale\(1 0\.4\)/)
+  // Its box as drawn.
+  assert.deepEqual(S.overlayExtent(sq({ sw: 2, sh: 0.5 })), { w: 400, h: 100 })
+  assert.deepEqual(S.overlayExtent({ id: 'i', kind: 'image', src: '', ratio: 2, x: 0, y: 0, size: 300, rot: 0, color: '', sh: 3 }), { w: 300, h: 450 })
+  // 1 leaves no field behind; factors stay within the limits, two decimals.
+  assert.deepEqual(S.withStretch(sq({ sw: 2 }), 1, 1), sq())
+  assert.deepEqual(S.withStretch(sq(), 9, 0.01), sq({ sw: S.STRETCH_MAX, sh: S.STRETCH_MIN }))
+  assert.equal(S.withStretch(sq(), 1.23456, 1).sw, 1.23)
+  // Copies keep it: a mirror, a refit to a new shape, a flip.
+  assert.equal(S.mirrorOverlay(sq({ sw: 2 })).sw, 2)
+  assert.equal(S.refitOverlays([sq({ sh: 3 })], 600, 500)[0].sh, 3)
+  assert.equal(S.flipOverlay(sq({ sw: 2 }), 'x').sw, 2)
+})
+
+test('stretch: the box and hit test follow the stretch under a turn', () => {
+  const b = { x: -100, y: -100, w: 200, h: 200 }
+  const o = sq({ sw: 2, sh: 0.5 })
+  assert.deepEqual(S.stretchedBox(o, b), { x: -200, y: -50, w: 400, h: 100 })
+  // A lopsided box (a triangle's) stretches about the layer's centre, and mirrors with a flip.
+  assert.deepEqual(S.stretchedBox(sq({ sh: 2, fy: true }), { x: -86.6, y: -100, w: 173.2, h: 150 }), { x: -86.6, y: -100, w: 173.2, h: 300 })
+  assert.ok(S.inOverlayBox(o, b, 680, 300), 'far along its stretched width')
+  assert.ok(!S.inOverlayBox(o, b, 500, 370), 'outside its squashed height')
+  // Turned a quarter: the long side runs down the flag.
+  const up = { ...o, rot: 90 }
+  assert.ok(S.inOverlayBox(up, b, 500, 480))
+  assert.ok(!S.inOverlayBox(up, b, 580, 300))
+  const p = S.toOverlayFrame(up, 500, 400)
+  assert.ok(Math.abs(p.x - 100) < 1e-9 && Math.abs(p.y) < 1e-9, 'down the flag is along its width')
+  // At 45°, a corner of the stretched box.
+  const tilt = { ...o, rot: 45 }, c = 199 / Math.SQRT2
+  assert.ok(S.inOverlayBox(tilt, b, 500 + c, 300 + c))
+  assert.ok(!S.inOverlayBox(tilt, b, 500 + c, 300 - c))
+})
+
+test('stretch: a side handle follows the finger, snaps to its own shape and to the flag\'s width', () => {
+  // The right side was 100 from the centre: the finger drags it to 200.
+  assert.equal(S.stretchFromDrag(1, 100, 100, 200), 2)
+  // Grabbed a little inside the edge (a small layer's handle sits on a bigger box): the side moves as far as the finger.
+  assert.equal(S.stretchFromDrag(1, 20, 28, 48), 2)
+  // The left side, dragged out to the left.
+  assert.equal(S.stretchFromDrag(1, -100, -100, -150), 1.5)
+  assert.equal(S.stretchFromDrag(2, 200, 200, 103), 1, 'snaps back to its own shape')
+  assert.equal(S.stretchFromDrag(1, 100, 100, -50), S.STRETCH_MIN, 'dragged past the centre')
+  assert.equal(S.stretchFromDrag(1, 100, 100, 900), S.STRETCH_MAX)
+  assert.equal(S.stretchFromDrag(1, 100, 100, 495, { natural: 200, full: 1000 }), 5, 'snaps to the flag\'s full width')
+  assert.equal(S.stretchFromDrag(1, 100, 100, 400, { natural: 200, full: 1000 }), 4)
+})
+
+test('stretch: a preset shape fits a box, keeping the size when it can', () => {
+  assert.deepEqual(S.fitStretch(200, 1, 1, 1000, 200), { size: 200, sw: 5, sh: 1 }, 'a square into a bar across the flag')
+  const thin = S.fitStretch(100, 1, 1, 1000, 100)
+  assert.deepEqual(thin, { size: 316, sw: 3.16, sh: 0.32 }, 'too far for the limits at its size: the size changes too')
+  const fill = S.fitStretch(400, 1, 0.24, 1000, 667) // a stripe filling the flag
+  assert.ok(Math.abs(fill.size * fill.sw * 1 - 1000) < 15 && Math.abs(fill.size * fill.sh * 0.24 - 667) < 15, JSON.stringify(fill))
+  assert.ok([fill.sw, fill.sh].every(v => v >= S.STRETCH_MIN && v <= S.STRETCH_MAX))
+})
+
+test('stretch: an outline stays as thick across as down', () => {
+  const o = sq({ outline: 10 })
+  // As drawn: 0.4 in unit space at scale 100 → 40 flag units, as before.
+  assert.match(S.overlayMarkup(o), /stroke-width="0.4"[^>]*transform="scale\(100\.00\)"/)
+  // Stretched: the path itself takes the stretch and a group undoes the layer's, so the stroke is 40 both ways.
+  const m = S.overlayMarkup({ ...o, sw: 2.5, sh: 0.5 })
+  assert.match(m, /rotate\(0\) scale\(2\.5 0\.5\)"><g transform="scale\(0\.4 2\)"><clipPath id="olc-q"><path d="M-250 -50H250V50H-250Z"\/><\/clipPath>/)
+  assert.match(m, /<path d="M-250 -50H250V50H-250Z" fill="none" stroke="#ffffff" stroke-width="40" [^>]*clip-path="url\(#olc-q\)"\/><\/g>/)
+  assert.equal(2 * S.outlineWidth(o), 40)
+  // A ring's circles become ellipses, its hole kept.
+  const ring = S.overlayMarkup({ ...o, kind: 'ring', sw: 2 })
+  assert.match(ring, /M-200 0A200 100 0 1 0 200 0A200 100 0 1 0 -200 0Z/)
+  assert.match(ring, /clip-rule="evenodd"/)
+  // A star pattern too.
+  const pat = { id: 'p', kind: 'pattern', pattern: { kind: 'ring', n: 12, star: 'star5' }, x: 500, y: 300, size: 400, rot: 0, color: '#fcd116', outline: 6 }
+  const flat = S.overlayMarkup(pat), wide = S.overlayMarkup({ ...pat, sh: 1.5 })
+  const unit = +flat.match(/stroke-width="([\d.]+)"[^>]*transform="scale\(200\.00\)"/)[1]
+  const drawn = +wide.match(/stroke-width="([\d.]+)"/)[1]
+  assert.ok(Math.abs(unit * 200 - drawn) < 0.01, `${unit * 200} vs ${drawn}`)
+  assert.match(wide, /<g transform="scale\(1 0\.6667\)">/)
+  // Traced outlines (artwork, the laurel) trace in the unstretched frame: the stretch is undone outside the filter and redone inside.
+  const laurel = S.overlayMarkup({ ...o, id: 'l', kind: 'laurel', sw: 2 })
+  assert.match(laurel, /scale\(2 1\)"><g transform="scale\(0\.5 1\)"><filter id="ol-l" filterUnits="userSpaceOnUse" x="-[\d.]+" y="-[\d.]+" width="([\d.]+)" height="([\d.]+)"/)
+  const [, fw, fh] = laurel.match(/<filter id="ol-l"[^>]* width="([\d.]+)" height="([\d.]+)"/)
+  assert.ok(+fw > +fh * 1.8, 'its filter region covers the stretched width')
+  assert.match(laurel, /<g filter="url\(#ol-l\)"><g transform="scale\(2 1\)"><path/)
+  // Filled, nothing changes inside: the transform does it all.
+  assert.equal(S.overlayBody(sq({ sw: 3 })), S.overlayBody(sq()))
+})
+
+test('stretch: path data scales command by command, arcs and all', () => {
+  assert.equal(S.scalePath('M-1 -1H1V1H-1Z', 100, 50), 'M-100 -50H100V50H-100Z')
+  assert.equal(S.scalePath('m0 0l1 2h3v-1c1 1 2 2 3 3s1 1 2 2q1 1 2 2t3 3z', 2, 10), 'm0 0l2 20h6v-10c2 10 4 20 6 30s2 10 4 20q2 10 4 20t6 30z')
+  assert.equal(S.scalePath('M0 0 1 1 2 0', 2, 3), 'M0 0 2 3 4 0', 'implicit line-tos')
+  assert.equal(S.scalePath('M0 0A1 1 0 0110 0', 2, 2), 'M0 0A2 2 0 0 1 20 0', 'packed arc flags')
+  assert.equal(S.scalePath('M1e1 .5', 2, 2), 'M20 1')
+  assert.equal(S.scalePath('M0 0 Q', 1, 1), '', 'malformed: nothing')
+  // A turned ellipse, stretched: every point of the old one lands on the new one.
+  const [rx, ry, phi, sx, sy] = [3, 1, 30, 2, 0.5]
+  const out = S.scalePath(`M0 0A${rx} ${ry} ${phi} 0 1 1 1`, sx, sy)
+  const [, a, b, t] = out.match(/A([\d.]+) ([\d.]+) (-?[\d.]+)/).map(Number)
+  const p = phi * Math.PI / 180, q = t * Math.PI / 180
+  for (let k = 0; k < 12; k++) {
+    const u = k * Math.PI / 6
+    const x = sx * (rx * Math.cos(u) * Math.cos(p) - ry * Math.sin(u) * Math.sin(p))
+    const y = sy * (rx * Math.cos(u) * Math.sin(p) + ry * Math.sin(u) * Math.cos(p))
+    const lx = x * Math.cos(q) + y * Math.sin(q), ly = -x * Math.sin(q) + y * Math.cos(q)
+    assert.ok(Math.abs((lx / a) ** 2 + (ly / b) ** 2 - 1) < 0.01, `${out} at ${k}`)
+  }
+  // Every symbol's own path scales cleanly.
+  for (const s of S.SYMBOLS) assert.ok(S.scalePath(s.d, 2, 0.5).length > 0, s.kind)
+})
+
+test('stretch rides in share links only when it is there; old links read back byte for byte', () => {
+  const d = { ...S.newDesign('layout:plain', 'Bars'), overlays: [sq({ sw: 5, sh: 0.3 }), sq({ id: 'r', sh: 2.5, fx: true }), sq({ id: 's' })] }
+  const code = S.encodeDesign(d)
+  const json = JSON.parse(Buffer.from(code, 'base64url').toString())
+  assert.deepEqual(json.o[0], ['square', 500, 300, 200, 0, '#ffffff', { sw: 5, sh: 0.3 }])
+  assert.deepEqual(json.o[1], ['square', 500, 300, 200, 0, '#ffffff', { fx: 1, sh: 2.5 }])
+  assert.deepEqual(json.o[2], ['square', 500, 300, 200, 0, '#ffffff'], 'an unstretched layer writes nothing')
+  const back = S.decodeDesign(code)
+  assert.deepEqual(back.overlays.map(o => [o.sw, o.sh]), [[5, 0.3], [undefined, 2.5], [undefined, undefined]])
+  assert.ok(!('sw' in back.overlays[2]) && !('sh' in back.overlays[2]))
+  assert.equal(S.encodeDesign({ ...back, name: 'Bars' }), code)
+  // Out of range, junk or 1: kept within the limits, or left off.
+  const odd = S.decodeDesign(link({ n: 'Odd', b: 'layout:plain', p: {}, o: [['square', 500, 333, 200, 0, '#ffffff', { sw: 99, sh: 'tall' }], ['disc', 1, 2, 30, 0, '#000000', { sw: 1, sh: -2 }]] }))
+  assert.equal(odd.overlays[0].sw, S.STRETCH_MAX)
+  assert.ok(!('sh' in odd.overlays[0]))
+  assert.ok(!('sw' in odd.overlays[1]))
+  assert.equal(odd.overlays[1].sh, S.STRETCH_MIN)
+  // Links made before stretch read back unchanged, and write back the same.
+  for (const old of [OLD_LINK, PRE_LAYERS]) assert.ok(S.decodeDesign(old).overlays.every(x => !('sw' in x) && !('sh' in x)))
+  assert.equal(S.encodeDesign(S.decodeDesign(OLD_LINK)), OLD_LINK)
+  // Explore takes it: the server checks the code's top-level keys only (see supabase/migrations/…_explore.sql).
+  assert.ok(Object.keys(json).every(k => ['n', 'b', 'p', 'o', 'r', 's'].includes(k)))
+  assert.doesNotMatch(JSON.stringify(json), /[^!-~]/, 'no spaces or other characters Explore refuses')
+})

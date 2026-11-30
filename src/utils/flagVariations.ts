@@ -17,7 +17,7 @@
 import {
   FLAG_W, LAYOUTS, FULL_WIDTH_SYMBOLS, symbolOf, newDesign, stripesDesign, drawnFills, refitOverlays,
   shuffleColours, pickContrasting, rerollKind, mixPlans, mixColor, encodeDesign, deltaE, oklab, mirrorOverlay,
-  overlaySize,
+  overlayExtent,
 } from "./flagStudio"
 import type { Design, Overlay, PartColor, SymbolKind } from "./flagStudio"
 import { FLAG_PALETTES } from "../data/flagPalettes"
@@ -235,7 +235,7 @@ function spotBox(s: Spot, h: number) {
 function groupBox(list: Overlay[]) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
   for (const o of list) {
-    const { w, h } = overlaySize(o)
+    const { w, h } = overlayExtent(o)
     x0 = Math.min(x0, o.x - w / 2); x1 = Math.max(x1, o.x + w / 2)
     y0 = Math.min(y0, o.y - h / 2); y1 = Math.max(y1, o.y + h / 2)
   }
@@ -303,7 +303,7 @@ const MIRRORS = new Set<string>(["crescent", "crescentstar", "chevron", "mountai
 /** How a set of symbols looks, ignoring a mirror flip on a symmetric one and their order. */
 const looks = (list: Overlay[]) => JSON.stringify(list.filter(o => !o.hidden).map(o =>
   [o.kind, Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot) % 360, o.color.toLowerCase(), MIRRORS.has(o.kind) && o.fx ? 1 : 0, o.fy ? 1 : 0,
-    o.outline ?? 0, o.emblem ?? o.arms ?? "", o.src?.length ?? 0].join()).sort())
+    o.sw ?? 1, o.sh ?? 1, o.outline ?? 0, o.emblem ?? o.arms ?? "", o.src?.length ?? 0].join()).sort())
 
 /** A short id for a symbol a riff adds, from the riff's own random numbers. */
 const riffId = (r: Rand) => `v${Math.floor(r() * 2 ** 31).toString(36)}`
@@ -492,7 +492,7 @@ const MAKERS: Record<RiffKind, Maker> = {
 export function riffKey(d: Design): string {
   const pics = d.overlays.filter(o => o.kind === "image")
   return encodeDesign(d) + (pics.length ? `|${JSON.stringify(pics.map(o =>
-    [Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot), o.color, o.fx ? 1 : 0, o.fy ? 1 : 0, o.hidden ? 1 : 0, o.outline ?? 0, o.src?.length ?? 0]))}` : "")
+    [Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot), o.color, o.fx ? 1 : 0, o.fy ? 1 : 0, o.sw ?? 1, o.sh ?? 1, o.hidden ? 1 : 0, o.outline ?? 0, o.src?.length ?? 0]))}` : "")
 }
 
 /** One riff of the given kind, or null when it doesn't apply (no symbol to
