@@ -401,14 +401,14 @@ test('the rest of the Codex: most of its flags are searchable, each described fr
 })
 
 test("Europe's city flags: named as the Codex names them, and found from a description", async () => {
-  const { EUROPE_CITY_FLAGS } = await src('data/cityFlags.ts')
+  const { WORLD_CITY_FLAGS } = await src('data/cityFlags.ts')
   const { ALL_FLAGS_AZ } = await src('data/megaCodex.ts')
   const cities = IDENTIFY_FLAGS.filter(e => e.code.startsWith('wcity-'))
   assert.ok(cities.length >= 350, `${cities.length}`)
   const title = new Map(ALL_FLAGS_AZ.map(f => [f.url, f.title]))
   for (const e of cities) {
     assert.equal(e.category, 'city', e.code)
-    const c = EUROPE_CITY_FLAGS.find(x => `wcity-${x.id}` === e.code && x.flagUrl === e.img)
+    const c = WORLD_CITY_FLAGS.find(x => `wcity-${x.id}` === e.code && x.flagUrl === e.img)
     assert.ok(c, e.code)
     // The Codex's own title; a city it doesn't list by name (Pleven, the same
     // flag as its region; Brest in France beside Brest in Belarus) keeps the

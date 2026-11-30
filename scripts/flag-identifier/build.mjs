@@ -36,7 +36,7 @@ const { ORG_FLAGS } = await data('orgFlags.ts')
 const { CODEX } = await data('codex.ts')
 const { TERRITORIES } = await data('territories.ts')
 const { UK_NATIONS } = await data('ukNations.ts')
-const { EUROPE_CITY_FLAGS } = await data('cityFlags.ts')
+const { WORLD_CITY_FLAGS } = await data('cityFlags.ts')
 const { ALL_FLAGS_AZ } = await data('megaCodex.ts')
 /** A city's name as the Codex shows it: "Madrid (city)" where a region has the plain name. */
 const CODEX_TITLE = new Map(ALL_FLAGS_AZ.map(f => [f.url, f.title]))
@@ -231,7 +231,7 @@ function source(key) {
     return { code: `uk-${slug(nation)}-${slug(label)}`, name: h.label, category: 'historical', label: `Historic flag of ${nation}`, img: h.flagUrl, note: h.note }
   }
   if (src === 'wcity') {
-    const c = EUROPE_CITY_FLAGS.find(x => x.id === id)
+    const c = WORLD_CITY_FLAGS.find(x => x.id === id)
     if (!c) throw new Error(`${key}: no such city flag`)
     return {
       code: `wcity-${c.id}`, name: CODEX_TITLE.get(c.flagUrl) ?? c.name, category: 'city',
@@ -275,7 +275,7 @@ export function entries() {
   // name: Brest in France beside Brest in Belarus) gets its country added.
   const taken = new Set(all.filter(e => !e.code.startsWith('wcity-')).map(e => e.name.toLowerCase()))
   for (const e of all.filter(x => x.code.startsWith('wcity-'))) {
-    if (taken.has(e.name.toLowerCase())) e.name = `${e.name.replace(/ \(city\)$/, '')} (${COUNTRY_NAME.get(EUROPE_CITY_FLAGS.find(c => `wcity-${c.id}` === e.code).country)})`
+    if (taken.has(e.name.toLowerCase())) e.name = `${e.name.replace(/ \(city\)$/, '')} (${COUNTRY_NAME.get(WORLD_CITY_FLAGS.find(c => `wcity-${c.id}` === e.code).country)})`
     taken.add(e.name.toLowerCase())
   }
   // One entry per flag: a code or an image twice means the same flag was added twice.

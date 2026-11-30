@@ -513,7 +513,7 @@ function CityFlagsCodexSection() {
   return (
     <div className="mt-5" id="codex-cities">
       <SectionToggle title={<>City Flags <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span></>} icon={Building2} color={color}
-        blurb={`${CODEX_COUNTS.cities.toLocaleString('en-US')} city flags · Europe and the U.S. so far`} open={open} onToggle={() => setOpen(o => !o)} />
+        blurb={`${CODEX_COUNTS.cities.toLocaleString('en-US')} city flags from every continent`} open={open} onToggle={() => setOpen(o => !o)} />
       {open && (
         <Suspense fallback={<p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>Loading city flags…</p>}>
           <CitiesBrowser color={color} />

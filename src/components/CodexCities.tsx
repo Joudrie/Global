@@ -57,7 +57,7 @@ export default function CitiesBrowser({ color }: { color: string }) {
           </div>
         )
       })}
-      <p className="text-xs px-1 pt-3" style={{ color: T.dim }}>More continents are coming.</p>
+      <p className="text-xs px-1 pt-3" style={{ color: T.dim }}>Cities are listed where their flag is on Wikimedia Commons, so some countries have none yet.</p>
     </div>
   )
 }

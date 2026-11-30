@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "City flags from every continent",
+    items: [
+      "The Codex's City Flags section now covers the whole world: 992 cities, up from 609, adding Asia, Africa, North and South America and Oceania.",
+      "Up to 15 cities per country, such as Tokyo, Osaka and Kyoto, Rio and São Paulo, Toronto and Vancouver, Seoul and Busan.",
+      "Every new flag was checked by eye, so a city never shows its province's flag, a logo or a coat of arms in its place.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Friends and Explore are open",
     items: [
       "Add friends by username on the You tab, accept their requests, and see each other's stats, even on private profiles.",
