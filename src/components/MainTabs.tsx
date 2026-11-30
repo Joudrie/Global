@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspense } from "react"
-import { LAST_UPDATED, formatDate } from "../data/changelog"
+import { formatDate } from "../utils/formatDate"
+import { LAST_UPDATED } from "virtual:changelog-latest"
 import type { CSSProperties, MouseEvent, ReactNode } from "react"
 import { FLAGS } from "../data/flags"
 import type { AppState } from "../utils/storage"

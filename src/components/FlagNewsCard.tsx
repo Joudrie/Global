@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { FLAG_NEWS_LATEST } from "../data/flagNewsLatest"
-import { formatDate } from "../data/changelog"
+import { formatDate } from "../utils/formatDate"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { LineIcon } from "./icons"
 

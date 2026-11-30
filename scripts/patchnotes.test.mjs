@@ -200,3 +200,42 @@ test('Patch notes start with a support / feature-request button that opens the m
   assert.match(screen, /mailto:sjoudrie@gmail\.com/)
   assert.ok(screen.indexOf('Contact support or request a feature') < screen.indexOf('{patches.map('), 'above the days')
 })
+
+// ── Today without the changelog ─────────────────────────────────────────────
+// Today's "Last updated" date and its patch-notes line come from
+// virtual:changelog-latest (scripts/changelog-latest.mjs), built from the
+// changelog, so the whole changelog only loads with the patch notes screen.
+
+test('virtual:changelog-latest gives Today the same date, line and unread count as the whole changelog', async () => {
+  const { changelogLatest } = await import(path.join(ROOT, 'scripts/changelog-latest.mjs'))
+  const { LAST_UPDATED, formatDate } = await src('data/changelog.ts')
+  const latest = changelogLatest()
+  assert.equal(latest.LAST_UPDATED, LAST_UPDATED)
+  const dated = latest.CHANGELOG_DATES.map(date => ({ date }))
+  const names = REGISTRY.map(r => r.title)
+  for (const log of [CHANGELOG, LOG]) {
+    const l = log === CHANGELOG ? latest : changelogLatest(log)
+    const d = l.CHANGELOG_DATES.map(date => ({ date }))
+    for (const today of [log[0].date, '2026-12-01', '2027-03-01']) for (const fit of [0, 1, 2]) {
+      assert.deepEqual(P.headline(l.CHANGELOG_WEEK, today, names, fit), P.headline(log, today, names, fit), `${today} ${fit}`)
+    }
+    const seens = [null, ...log.map(x => ({ date: x.date, count: 0 })), ...log.map(x => ({ date: x.date, count: 1 })), { date: '2026-01-01', count: 0 }, { date: '2027-01-01', count: 0 }]
+    for (const seen of seens) assert.equal(P.unseenCount(d, seen), P.unseenCount(log, seen), JSON.stringify(seen))
+    assert.deepEqual(P.seenAll(d), P.seenAll(log))
+  }
+  assert.equal(dated.length, CHANGELOG.length)
+  // Only titles and dates: no entry's text reaches the main bundle.
+  assert.ok(latest.CHANGELOG_WEEK.every(x => Object.keys(x).join() === 'date,title'))
+  // Today's dates, written without importing the changelog, match its formatDate.
+  const { formatDate: today } = await src('utils/formatDate.ts')
+  for (let t = Date.UTC(2025, 0, 1); t < Date.UTC(2027, 0, 1); t += 86400000) {
+    const iso = new Date(t).toISOString().slice(0, 10)
+    assert.equal(today(iso), formatDate(iso))
+  }
+})
+
+test('nothing on the home screen imports the changelog', () => {
+  for (const f of ['MainTabs.tsx', 'PatchNotesStrip.tsx', 'FlagNewsCard.tsx', 'FlagNewsScreen.tsx']) {
+    assert.doesNotMatch(read(`src/components/${f}`), /from "\.\.\/data\/changelog"/, `${f}: use virtual:changelog-latest or utils/formatDate`)
+  }
+})
