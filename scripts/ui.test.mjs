@@ -220,3 +220,11 @@ test('profile banner spans the column on tablets and desktops', () => {
   assert.match(read('src/components/ProfileView.tsx'), /<BannerArt id=\{data\.banner\} style=\{\{ width: "100%", aspectRatio: "18 \/ 5", minHeight: 80, maxHeight: 132/)
   assert.match(read('src/components/ProfileEditor.tsx'), /<BannerArt id=\{profile\.banner\} style=\{\{ width: "100%", aspectRatio: "18 \/ 5", minHeight: 72, maxHeight: 112/)
 })
+
+test("Flag Outline suggests names in the app's own list, not the browser's", () => {
+  const s = read('src/components/FlagOutlineScreen.tsx')
+  assert.doesNotMatch(s, /<datalist|\blist="/)
+  assert.match(s, /matchNames\(FLAGS\.filter\(f => !guesses\.includes\(f\.name\)\), input, 6\)/)
+  assert.match(s, /className="absolute left-0 right-0 top-full mt-1 rounded-xl overflow-hidden z-10"/)
+  assert.match(s, /pickOnEnter\(matches, input\)/)
+})
