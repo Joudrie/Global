@@ -1963,3 +1963,445 @@ test('layer locks: Ideas never move, mirror, swap or remove a locked layer, and 
   assert.equal(V.variation(S.withBaseLock(d, true), 'layout', seededRandom('layout')), null)
   assert.ok(V.variation(d, 'layout', seededRandom('layout')), 'unlocked, it has one')
 })
+
+// ── Bar thickness ──────────────────────────────────────────────────────────
+// The Nordic cross, the centred cross, the saltire and the border: thicker or
+// thinner bars (and the Nordic cross's upright nearer the hoist or the
+// middle), kept in a share link as g only when they're set.
+
+const L = id => S.LAYOUTS.find(l => l.id === id)
+const linkJson = code => JSON.parse(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'))
+/** The x positions of a cross outline's corners, without the flag's own edges. */
+const innerXs = svg => [...new Set(shapesIn(svg)[1].rings[0].map(([x]) => +x.toFixed(2)))].filter(x => x > 0 && x < 900).sort((a, b) => a - b)
+
+test('bar thickness: a cross layout without bars draws exactly as it always did, and its link has no g', () => {
+  assert.match(S.layoutSvg(L('nordic').body), /<path d="M250 0H350V250H900V350H350V600H250V350H0V250H250Z"/)
+  assert.match(S.layoutSvg(L('cross').body), /<path d="M390 0H510V240H900V360H510V600H390V360H0V240H390Z"/)
+  assert.match(S.layoutSvg(L('saltire').body), /<path d="M0 0L75 0L450 250L825 0L900 0L900 50L525 300L900 550L900 600L825 600L450 350L75 600L0 600L0 550L375 300L0 50Z"/)
+  assert.match(S.layoutSvg(L('border').body), /<rect x="60" y="60" width="780" height="480" fill="#007A3D"\/>/)
+  for (const id of ['nordic', 'cross', 'saltire', 'border']) {
+    for (const ratio of [1.5, 2]) assert.equal(S.layoutSvg(L(id).body, ratio, undefined), S.layoutSvg(L(id).body, ratio), id)
+    const d = { ...S.newDesign(`layout:${id}`, 'Before bars'), parts: { 0: { f: '#1f6f6b' } }, overlays: [{ id: 's', kind: 'star5', x: 139, y: 139, size: 150, rot: 0, color: '#fffcf4' }] }
+    const code = S.encodeDesign(d)
+    assert.ok(!('g' in linkJson(code)), id)
+    assert.equal(S.encodeDesign(S.decodeDesign(code)), code, `${id}: a link from before bars comes back byte for byte`)
+    assert.equal(S.decodeDesign(code).bars, undefined)
+  }
+})
+
+test('bar thickness: thicker and thinner bars, and the Nordic cross moved, leave no seam at any shape', () => {
+  for (const ratio of [1.5, 1, 5 / 3, 2]) for (const id of ['nordic', 'cross', 'saltire', 'border']) {
+    const spec = S.BAR_LAYOUTS[id]
+    for (const w of [spec.min, 0.1, spec.max]) for (const x of id === 'nordic' ? [S.CROSS_X_MIN, 0.33, 0.5, S.CROSS_X_MAX] : [undefined]) {
+      const svg = S.layoutSvg(L(id).body, ratio, { w, ...(x === undefined ? {} : { x }) })
+      assert.deepEqual(seams(svg), [], `${id} w ${w} x ${x} at ${ratio}`)
+      const shapes = shapesIn(svg)
+      assert.equal(shapes.length, 2, `${id}: still a field and one more part`)
+      if (id !== 'border') assert.equal(shapes[1].rings.length, 1, `${id}: still one outline`)
+    }
+  }
+})
+
+test('bar thickness: a share of the flag\'s height, square across a saltire\'s bands; the upright as far across as asked', () => {
+  // 2:3, 900 × 600: a bar 30% of the height is 180 thick.
+  const [a, b] = innerXs(S.layoutSvg(L('nordic').body, 1.5, { w: 0.3 }))
+  assert.equal(+(b - a).toFixed(2), 180)
+  assert.equal(+((a + b) / 2).toFixed(2), 300, 'the upright stays where it was drawn')
+  const [c, e] = innerXs(S.layoutSvg(L('cross').body, 1.5, { w: 0.3 }))
+  assert.deepEqual([c, e], [360, 540])
+  assert.match(S.layoutSvg(L('border').body, 1.5, { w: 0.2 }), /<rect x="120" y="120" width="660" height="360"/)
+  // The Nordic cross's upright in the middle of the flag, its own width.
+  const [m, n] = innerXs(S.layoutSvg(L('nordic').body, 1.5, { x: 0.5 }))
+  assert.deepEqual([m, n], [400, 500])
+  // The saltire at the thickness it's drawn with is the saltire as drawn, at 2:3.
+  assert.equal(S.layoutSvg(L('saltire').body, 1.5, { w: S.BAR_LAYOUTS.saltire.drawn(600) }), S.layoutSvg(L('saltire').body, 1.5))
+  // Thicker saltire bands: each band's edges stay parallel to its centre line, at any shape.
+  for (const ratio of [1.5, 1, 2]) {
+    const h = Math.round(900 / ratio)
+    const ring = shapesIn(S.layoutSvg(L('saltire').body, ratio, { w: 0.25 }))[1].rings[0]
+    // Where a band meets the top edge (in from the corner), and the side (down from it).
+    const top = ring[1][0], side = ring[5][1]
+    assert.ok(Math.abs(top * h / 900 - side) < 0.02, `parallel at ${ratio}: ${top}, ${side}`)
+    assert.ok(Math.abs(2 * top * h / Math.hypot(900, h) - 0.25 * h) < 0.05, `0.25 of the height across at ${ratio}`)
+  }
+})
+
+test('bar thickness: kept as g in a link, only when set, only on a cross layout, within its limits', () => {
+  const d = { ...S.newDesign('layout:nordic', 'Thick'), bars: { w: 0.25, x: 0.4 } }
+  const j = linkJson(S.encodeDesign(d))
+  assert.deepEqual(j.g, { w: 0.25, x: 0.4 })
+  assert.deepEqual(S.decodeDesign(S.encodeDesign(d)).bars, { w: 0.25, x: 0.4 })
+  // Only the Nordic cross has a position; nothing set is nothing written.
+  assert.deepEqual(linkJson(S.encodeDesign({ ...S.newDesign('layout:cross', 'x'), bars: { w: 0.3, x: 0.4 } })).g, { w: 0.3 })
+  assert.ok(!('g' in linkJson(S.encodeDesign({ ...S.newDesign('layout:cross', 'x'), bars: { x: 0.4 } }))))
+  assert.ok(!('g' in linkJson(S.encodeDesign({ ...S.newDesign('layout:tricolour-v', 'x'), bars: { w: 0.3 } }))), 'no bars on a tricolour')
+  assert.ok(!('g' in linkJson(S.encodeDesign({ ...S.newDesign('real:se', 'x'), bars: { w: 0.3 } }))), 'nor on a real flag')
+  // Read back: limits, and junk left out.
+  const code = g => Buffer.from(JSON.stringify({ n: 'x', b: 'layout:nordic', p: {}, o: [], g }), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  assert.deepEqual(S.decodeDesign(code({ w: 9, x: -1 })).bars, { w: S.BAR_LAYOUTS.nordic.max, x: S.CROSS_X_MIN })
+  assert.equal(S.decodeDesign(code({ w: 'thick' })).bars, undefined)
+  assert.equal(S.decodeDesign(code([0.3])).bars, undefined)
+  assert.equal(S.decodeDesign(code('x')).bars, undefined)
+  assert.deepEqual(S.decodeDesign(code({ w: 0.12345 })).bars, { w: 0.123 })
+  // withBars: cleaned, and gone when empty.
+  assert.deepEqual(S.withBars(S.newDesign('layout:border', 'x'), { w: 0.5 }).bars, { w: S.BAR_LAYOUTS.border.max })
+  assert.ok(!('bars' in S.withBars(d, null)))
+  assert.ok(!('bars' in S.withBars(d, {})))
+  // A saved flag with bars isn't the same as one without (Save notices the change).
+  assert.notEqual(S.designKey(d), S.designKey({ ...d, bars: undefined }))
+  // Drawn without the DOM too (Real or Bot, the Ideas wall): the thicker cross.
+  assert.match(S.drawnSvg({ ...S.newDesign('layout:nordic', 'x'), bars: { w: 0.3 } }), /H390V/)
+  assert.equal(S.drawnFills({ ...S.newDesign('layout:nordic', 'x'), bars: { w: 0.3 } }).length, 2)
+})
+
+// ── Flags from the Codex ("Redesign this flag") ─────────────────────────────
+
+const R = await import(path.join(ROOT, 'src/utils/codexRemix.ts'))
+const RD = await import(path.join(ROOT, 'src/data/codexRemix.ts'))
+
+test('Codex flags: the ids never change, so old links keep their flag', () => {
+  assert.equal(R.shortHash('abrosexual-flag.svg'), 'addf55a19597')
+  assert.equal(R.remixBase('/flags/wm/abrosexual-flag.svg'), 'flag:wm-addf55a19597')
+  assert.equal(R.remixBase('/city-flags/es/barcelona.png'), 'flag:ct-b4ffde3362dd')
+  assert.equal(R.remixBase('/cf/87fa2862f2628e1a.svg'), 'flag:cf-87fa2862f2628e1a')
+  assert.equal(R.remixBase('/cf/2fd9783ee1606131.png'), 'flag:cf-2fd9783ee1606131')
+  // A country (or region) in the Codex is its quiz artwork, opened as its official artwork when there is some.
+  assert.equal(R.remixBase('/flags/al.svg'), 'flag:al')
+  assert.equal(S.studioBase('flag:al'), 'real:al')
+  assert.equal(S.studioBase('flag:gb-eng'), 'flag:gb-eng')
+  assert.equal(S.studioBase('flag:cf-87fa2862f2628e1a'), 'flag:cf-87fa2862f2628e1a')
+  assert.equal(R.isCodexBase('flag:cf'), false, 'the Central African Republic is a country, not a Codex id')
+  // Still hotlinked from Commons: no id yet.
+  assert.equal(R.remixBase('https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Basra_Governorate.svg'), null)
+  assert.equal(R.remixName('Bisexual pride flag'), 'Bisexual pride flag remix')
+  assert.ok(R.remixName('x'.repeat(80)).length <= 60)
+})
+
+test('Codex flags: every one (but the few still hotlinked) opens by a short id that a link and Explore take, back to its own file', async () => {
+  const { ALL_FLAGS_AZ } = await import(path.join(ROOT, 'src/data/megaCodex.ts'))
+  const seen = new Map()
+  let none = 0
+  for (const f of ALL_FLAGS_AZ) {
+    const b = R.remixBase(f.url)
+    if (!b) { none++; assert.ok(/^https:\/\/commons\.wikimedia\.org\//.test(f.url) || R.NO_REMIX.has(f.url), f.title); continue }
+    assert.match(b, /^((flag|real|layout):[a-z0-9-]{1,24}|stripes)$/, `${f.title}: the base fits a link and Explore's check`)
+    assert.ok(!seen.has(b) || seen.get(b) === f.url, `${b} is both ${seen.get(b)} and ${f.url}`)
+    seen.set(b, f.url)
+    if (R.isCodexBase(b)) {
+      const src = await RD.resolveRemix(b)
+      assert.equal(src?.url, f.url, f.title)
+      assert.equal(src.picture, !/\.svg$/i.test(f.url))
+      if (b.startsWith('flag:ct-') || b.startsWith('flag:cf-')) assert.match(src.commons ?? '', /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, `${f.title} is credited`)
+    }
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', f.url)), `${f.url} is there to load`)
+    const back = S.decodeDesign(S.encodeDesign(S.newDesign(S.studioBase(b), R.remixName(f.title))))
+    assert.equal(back?.base, S.studioBase(b), f.title)
+  }
+  assert.ok(none <= 10, `${none} flags can't be redesigned yet`)
+  assert.ok(seen.size > 4000, `${seen.size} files`)
+  assert.equal(await RD.resolveRemix('flag:cf-0000000000000000'), null, 'an id that matches nothing')
+  assert.equal(await RD.resolveRemix('real:al'), null)
+  // Not the swastika flag, not even from a link made by hand.
+  assert.equal(R.remixBase('/cf/d25035e3f3ce3a27.svg'), null)
+  assert.equal(await RD.resolveRemix('flag:cf-d25035e3f3ce3a27'), null)
+})
+
+test('Codex flags: files are cleaned of scripts, handlers, links and embedded HTML; the Codex\'s own come through as they are', async () => {
+  const dirty = '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><a href="https://x.example"><path d="M0 0h1v1z" onclick="x()"/></a>'
+    + '<foreignObject><div>hi</div></foreignObject><use href="javascript:alert(3)"/><animate attributeName="x"/><rect width="1" height="1"/></svg>'
+  const clean = S.cleanSvg(dirty)
+  assert.ok(!/script|onload|onclick|foreignObject|javascript:|<a\b|x\.example/.test(clean), clean)
+  assert.match(clean, /<g><path d="M0 0h1v1z"\/><\/g>/)
+  assert.match(clean, /<animate attributeName="x"\/><rect width="1" height="1"\/>/)
+  assert.equal(S.cleanSvg(clean), clean)
+  // Commons refuses files with scripts or handlers: of the Codex's 4,000 SVGs only a few change, and
+  // only by dropping Illustrator's private data (in <foreignObject>) or a link around shapes.
+  const { ALL_FLAGS_AZ } = await import(path.join(ROOT, 'src/data/megaCodex.ts'))
+  const files = [...new Set(ALL_FLAGS_AZ.map(f => f.url).filter(u => /^\/(cf|flags)\/.*\.svg$/.test(u)))]
+  const changed = files.filter(u => { const t = fs.readFileSync(path.join(ROOT, 'public', u), 'utf8'); return t.length <= S.MAX_VECTOR && S.cleanSvg(t) !== t })
+  assert.ok(changed.length < 30, `${changed.length} changed`)
+  for (const u of changed) {
+    const t = fs.readFileSync(path.join(ROOT, 'public', u), 'utf8')
+    assert.ok(/<foreignObject|<a\b/.test(t) && !/<script/i.test(t), u)
+  }
+})
+
+test('Codex flags: a picture (a PNG, or an SVG too big to edit) is one image filling the flag, with no part to recolour', () => {
+  const svg = S.pictureSvg('data:image/png;base64,iVBORw0KGgo=', 300, 200)
+  assert.ok(S.isPictureBase(svg))
+  assert.match(svg, /viewBox="0 0 300 200" width="300" height="200"/)
+  assert.ok(!/<(path|rect|circle|ellipse|polygon|polyline|line|use|text)\b/.test(svg), 'nothing Flag Studio counts as a part')
+  assert.ok(!S.isPictureBase(S.layoutSvg(L('nordic').body)))
+  assert.ok(!S.isPictureBase(null))
+  assert.ok(S.MAX_VECTOR >= 500_000)
+})
+
+// ── Daily Design Brief (src/utils/designBrief.ts, designBriefCheck.ts) ─────
+
+const DB = await import(path.join(ROOT, 'src/utils/designBrief.ts'))
+const DC = await import(path.join(ROOT, 'src/utils/designBriefCheck.ts'))
+const DD = await import(path.join(ROOT, 'src/data/designBriefs.ts'))
+
+const nextDay = date => new Date(Date.parse(`${date}T00:00:00Z`) + 86400000).toISOString().slice(0, 10)
+/** Three years of days from 30 November 2026. */
+const BRIEF_DAYS = (() => { const out = ['2026-11-30']; while (out.length < 1096) out.push(nextDay(out[out.length - 1])); return out })()
+const rgbDistance = (a, b) => [1, 3, 5].reduce((n, i) => n + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0)
+/** What the studio measures, for a drawn flag in Node: the colour strip's colours (each
+ *  piece's fill and each symbol's colour, near-identical ones once), the height, the layers. */
+function briefFacts(d) {
+  const fills = S.drawnFills(d)
+  const colours = []
+  for (const c of [...fills, ...d.overlays.map(o => o.color.toLowerCase()).filter(Boolean)]) if (!colours.some(r => rgbDistance(r, c) <= 24)) colours.push(c)
+  return { colours, height: Math.round(S.FLAG_W / (d.ratio ?? 1.5)), layers: fills.length + d.overlays.length }
+}
+const sym = (kind, over = {}) => ({ id: `${kind}-${Math.random().toString(36).slice(2, 6)}`, kind, x: 500, y: 333, size: 200, rot: 0, color: '#ffffff', ...over })
+const withOv = (d, ...ovs) => ({ ...d, overlays: [...d.overlays, ...ovs] })
+const recolour = (d, i, f) => ({ ...d, parts: { ...d.parts, [i]: { f } } })
+const met = (rule, d) => DC.ruleMet(rule, d, briefFacts(d))
+
+test('design brief: 40+ tasteful themes, every rule they name is real, and the layouts are described as drawn', () => {
+  const themes = DD.BRIEF_THEMES
+  assert.ok(themes.length >= 40, `${themes.length} themes`)
+  assert.equal(new Set(themes.map(t => t.id)).size, themes.length, 'theme ids are unique')
+  assert.equal(new Set(themes.map(t => t.title)).size, themes.length, 'theme titles are unique')
+  for (const t of themes) {
+    assert.match(t.title, /^A flag for [a-z]/, t.title)
+    assert.ok(t.name && t.name.length <= 30, t.id)
+    assert.ok(t.symbols.length && t.symbols.every(s => s in DD.SYMBOL_RULES), t.id)
+    assert.ok(t.colours.length && t.colours.every(c => c in DD.COLOUR_RULES), t.id)
+    assert.ok(t.layouts.length && t.layouts.every(l => l in DD.LAYOUT_INFO), t.id)
+  }
+  // Symbol rules count Flag Studio's own symbols (and emblems, coats of arms, star patterns).
+  const kinds = new Set([...S.SYMBOLS.map(s => s.kind), 'emblem', 'arms', 'pattern'])
+  for (const [id, r] of Object.entries(DD.SYMBOL_RULES)) for (const k of r.kinds) assert.ok(kinds.has(k), `${id}: ${k}`)
+  // LAYOUT_INFO's pieces and starting colours are the layouts' own.
+  for (const [id, info] of Object.entries(DD.LAYOUT_INFO)) {
+    const l = L(id)
+    assert.ok(l, id)
+    const start = DC.briefStartDesign({ start: id, theme: themes[0] })
+    const fills = S.drawnFills(start)
+    assert.equal(fills.length, info.parts, `${id}: pieces`)
+    assert.equal([...new Set(fills.map(S.hueFamily))].join(''), info.families, `${id}: colour families`)
+    assert.equal(start.name, themes[0].name)
+    assert.ok(!start.edited, 'a fresh start is no unsaved work')
+  }
+})
+
+test('design brief: the same brief for everyone on a day, whatever the clock or Math.random', () => {
+  const random = Math.random
+  Math.random = () => { throw new Error('a brief must not use Math.random') }
+  try {
+    for (const day of ['2026-11-30', '2027-02-28', '2028-02-29', '2029-11-29']) {
+      const a = DB.briefFor(day), b = DB.briefFor(day)
+      assert.deepEqual(a, b, day)
+      assert.equal(a.date, day)
+      assert.equal(JSON.stringify(a), JSON.stringify(DB.briefFor(day)))
+    }
+  } finally { Math.random = random }
+  // Each day leaves out the rules of the two before it, so briefs are made in a run; any order gives the same ones.
+  const far = DB.briefFor('2029-11-29'), near = DB.briefFor('2026-12-05')
+  const inOrder = BRIEF_DAYS.map(d => DB.briefFor(d))
+  assert.deepEqual(DB.briefFor('2029-11-29'), far)
+  assert.deepEqual(inOrder[5], near)
+  assert.deepEqual(DB.briefFor('2026-12-05'), near)
+  assert.equal(DB.briefFor('2026-10-01').date, '2026-10-01', 'a day before the run began still has a brief')
+  // New York's day: midnight there, in winter (UTC-5) and summer (UTC-4).
+  assert.equal(DB.briefDate(new Date('2026-11-30T04:59:59Z')), '2026-11-29')
+  assert.equal(DB.briefDate(new Date('2026-11-30T05:00:00Z')), '2026-11-30')
+  assert.equal(DB.briefDate(new Date('2026-07-01T03:59:59Z')), '2026-06-30')
+  assert.equal(DB.briefDate(new Date('2026-07-01T04:00:00Z')), '2026-07-01')
+  assert.equal(DB.briefDate(new Date('2027-03-14T06:59:00Z')), '2027-03-14', 'the morning clocks go forward')
+  assert.equal(DB.briefDay('2026-11-30'), 'Nov 30')
+  assert.equal(DB.briefDay('2027-01-05'), 'Jan 5')
+  assert.equal(DB.prevDate('2028-03-01'), '2028-02-29')
+  assert.equal(DB.dayNumber('1970-01-02'), 1)
+})
+
+test('design brief: three years of briefs, none contradictory, none done before it starts, no theme twice in a week', () => {
+  const seenRules = new Set(), seenThemes = new Set()
+  for (const [i, day] of BRIEF_DAYS.entries()) {
+    const b = DB.briefFor(day)
+    seenThemes.add(b.theme.id)
+    assert.ok(b.rules.length === 2 || b.rules.length === 3, `${day}: ${b.rules.length} rules`)
+    const cats = b.rules.map(r => (r.kind === 'symbols' || r.kind === 'layers' ? 'simple' : r.kind))
+    assert.equal(new Set(cats).size, cats.length, `${day}: one rule of each kind`)
+    assert.ok(cats.includes('symbol') || cats.includes('layout'), `${day}: something to draw or a shape to draw on`)
+    for (const r of b.rules) { seenRules.add(DB.ruleKey(r)); assert.ok(DB.ruleText(r).text && DB.ruleText(r).where, DB.ruleKey(r)) }
+    // No theme again within a week, and no rule two days running, or three.
+    for (const later of BRIEF_DAYS.slice(i + 1, i + 8)) assert.notEqual(DB.themeFor(later).id, b.theme.id, `${day} and ${later}`)
+    for (const later of BRIEF_DAYS.slice(i + 1, i + 3)) {
+      const again = DB.briefFor(later).rules.map(DB.ruleKey).filter(k => b.rules.some(r => DB.ruleKey(r) === k))
+      assert.deepEqual(again, [], `${day} and ${later}`)
+    }
+
+    // A plan exists, and it's where "Start this brief" starts.
+    const plan = DB.briefPlan(b.rules, b.theme)
+    assert.ok(plan, `${day}: rules contradict`)
+    assert.equal(plan.start, b.start)
+    if (b.rules.some(r => r.kind === 'layout')) assert.equal(b.start, b.rules.find(r => r.kind === 'layout').id)
+
+    // The blank start doesn't meet it all already (checked for real, not as the generator guesses).
+    const start = DC.briefStartDesign(b)
+    assert.ok(DC.checkBrief(b, start, briefFacts(start)).some(ok => !ok), `${day}: done before it began (${b.rules.map(DB.ruleKey)})`)
+
+    // And a flag made from that start meets every rule: no contradictions.
+    const d = solve(b, plan)
+    const checks = DC.checkBrief(b, d, briefFacts(d))
+    assert.ok(checks.every(Boolean), `${day}: ${b.rules.map(DB.ruleKey).filter((_, k) => !checks[k])} unmet by ${JSON.stringify({ base: d.base, parts: d.parts, ov: d.overlays.map(o => [o.kind, o.x, o.y, o.color]), ratio: d.ratio })}`)
+  }
+  assert.equal(seenThemes.size, DD.BRIEF_THEMES.length, 'every theme comes round')
+  for (const id of Object.keys(DD.SYMBOL_RULES)) assert.ok(seenRules.has(`symbol:${id}`), `symbol:${id} never asked for`)
+  for (const id of DB.LAYOUT_RULES) assert.ok(seenRules.has(`layout:${id}`), `layout:${id} never asked for`)
+  for (const f of Object.keys(DD.COLOUR_RULES)) assert.ok(seenRules.has(`colour:${f}`), `colour:${f} never asked for`)
+  for (const k of ['colours:2', 'colours:3', 'symbols:0', 'symbols:1', 'layers:3', 'layers:4', 'place:hoist', 'place:corner', 'shape:1', 'shape:2']) assert.ok(seenRules.has(k), `${k} never asked for`)
+})
+
+/** A flag that meets a brief, made the way a player would: its start, the
+ *  plan's symbols (the one asked for first), moved where asked, the shape
+ *  asked for, then every piece and symbol coloured to give the colours asked for. */
+function solve(b, plan) {
+  const rule = k => b.rules.find(r => r.kind === k)
+  const d = DC.briefStartDesign(b)
+  const want = rule('symbol')
+  for (let i = 0; i < plan.symbols; i++) {
+    const kind = i === 0 && want ? DD.SYMBOL_RULES[want.id].kinds[0] : 'star5'
+    d.overlays.push(sym(kind, kind === 'pattern' ? { pattern: { kind: 'ring', n: 12, star: 'star5' } } : kind === 'emblem' ? { emblem: 'mx' } : kind === 'arms' ? { arms: 'fr' } : {}))
+  }
+  const shape = rule('shape')
+  if (shape) d.ratio = shape.ratio
+  const h = Math.round(S.FLAG_W / (d.ratio ?? 1.5))
+  const place = rule('place')
+  if (place) Object.assign(d.overlays[0], { x: S.FLAG_W / 5, y: place.at === 'corner' ? h / 5 : h / 2 })
+  const FAMILY = { r: '#c8102e', b: '#0b3d91', g: '#007a3d', y: '#fcd116', w: '#ffffff', k: '#000000', o: '#f77f00', p: '#5b2c83' }
+  const fam = rule('colour')?.family
+  const pieces = S.drawnFills(d).length + d.overlays.length
+  const n = rule('colours')?.n ?? Math.min(2, pieces)
+  const cols = [...new Set([...(fam ? [FAMILY[fam]] : []), ...Object.values(FAMILY)])].slice(0, n)
+  const colourOf = i => cols[Math.min(i, n - 1)]
+  const parts = S.drawnFills(d).length
+  for (let i = 0; i < parts; i++) d.parts[i] = { f: colourOf(i) }
+  d.overlays.forEach((o, k) => { o.color = colourOf(parts + k) })
+  return d
+}
+
+test('design brief: each rule, met and not met', () => {
+  const tri = S.stripesDesign('v', ['#0b3d91', '#ffffff', '#c8102e'], 'T')
+  const triH = S.stripesDesign('h', ['#c8102e', '#ffffff', '#007a3d'], 'T')
+  const nordic = S.newDesign('layout:nordic', 'N')
+  // Layouts: the layout itself, or the stripes it's made of, or a full-width symbol for a cross.
+  assert.ok(met({ kind: 'layout', id: 'tricolour-v' }, tri))
+  assert.ok(!met({ kind: 'layout', id: 'tricolour-v' }, triH))
+  assert.ok(!met({ kind: 'layout', id: 'tricolour-v' }, S.stripesDesign('v', ['#0b3d91', '#ffffff', '#c8102e', '#000000'], 'T')))
+  assert.ok(met({ kind: 'layout', id: 'tricolour-v' }, S.newDesign('layout:tricolour-v', 'T')))
+  assert.ok(met({ kind: 'layout', id: 'tricolour-h' }, triH))
+  assert.ok(met({ kind: 'layout', id: 'stripes' }, S.stripesDesign('h', ['#000000', '#ffffff', '#000000', '#ffffff', '#000000', '#ffffff'], 'S')))
+  assert.ok(!met({ kind: 'layout', id: 'stripes' }, S.stripesDesign('h', ['#000000', '#ffffff', '#000000', '#ffffff'], 'S')))
+  assert.ok(met({ kind: 'layout', id: 'nordic' }, nordic))
+  assert.ok(met({ kind: 'layout', id: 'nordic' }, withOv(tri, sym('nordic', { size: 1000 }))))
+  assert.ok(!met({ kind: 'layout', id: 'nordic' }, withOv(tri, sym('nordic', { size: 1000, hidden: true }))))
+  assert.ok(!met({ kind: 'layout', id: 'nordic' }, S.newDesign('layout:cross', 'C')))
+  assert.ok(!met({ kind: 'layout', id: 'canton' }, S.newDesign('real:us', 'US')), 'a real flag is not a blank layout')
+
+  // Symbols: any of the kinds that count, shown.
+  assert.ok(met({ kind: 'symbol', id: 'star' }, withOv(tri, sym('star5'))))
+  assert.ok(met({ kind: 'symbol', id: 'star' }, withOv(tri, sym('crescentstar'))))
+  assert.ok(met({ kind: 'symbol', id: 'star' }, withOv(tri, sym('pattern', { pattern: { kind: 'ring', n: 12, star: 'star5' } }))))
+  assert.ok(!met({ kind: 'symbol', id: 'star' }, withOv(tri, sym('star5', { hidden: true }))))
+  assert.ok(!met({ kind: 'symbol', id: 'star' }, withOv(tri, sym('sun'))))
+  assert.ok(met({ kind: 'symbol', id: 'crescent' }, withOv(tri, sym('crescentstar'))))
+  assert.ok(!met({ kind: 'symbol', id: 'crescent' }, withOv(tri, sym('star5'))))
+  assert.ok(met({ kind: 'symbol', id: 'emblem' }, withOv(tri, sym('emblem', { emblem: 'mx', color: '' }))))
+  assert.ok(met({ kind: 'symbol', id: 'emblem' }, withOv(tri, sym('arms', { arms: 'fr', color: '' }))))
+  assert.ok(met({ kind: 'symbol', id: 'emblem' }, withOv(tri, sym('piece', { color: '', piece: { from: 'real:al', ids: [1], n: 2, fh: 714, c: [500, 357], s: 400, w: 300, h: 400, e: 1 } }))))
+  assert.ok(!met({ kind: 'symbol', id: 'emblem' }, withOv(tri, sym('piece', { color: '', piece: { from: 'real:tr', ids: [1], n: 2, fh: 667, c: [500, 333], s: 400, w: 300, h: 400 } }))))
+  assert.ok(met({ kind: 'symbol', id: 'leaf' }, withOv(tri, sym('laurel'))))
+
+  // Where a symbol is: its middle; a full-width stripe or cross is everywhere, so it never counts.
+  assert.ok(met({ kind: 'place', at: 'hoist' }, withOv(tri, sym('star5', { x: 250 }))))
+  assert.ok(!met({ kind: 'place', at: 'hoist' }, withOv(tri, sym('star5'))), 'a new symbol lands in the middle')
+  assert.ok(!met({ kind: 'place', at: 'hoist' }, withOv(tri, sym('stripe', { x: 100, size: 1000 }))))
+  assert.ok(met({ kind: 'place', at: 'corner' }, withOv(tri, sym('star5', { x: 220, y: 160 }))))
+  assert.ok(!met({ kind: 'place', at: 'corner' }, withOv(tri, sym('star5', { x: 220, y: 500 }))))
+  assert.ok(!met({ kind: 'place', at: 'corner' }, withOv(tri, sym('star5', { x: 700, y: 160 }))))
+
+  // Colours, counted like the colour strip: symbols too, near-identical shades once.
+  assert.ok(met({ kind: 'colours', n: 3 }, tri))
+  assert.ok(!met({ kind: 'colours', n: 2 }, tri))
+  assert.ok(met({ kind: 'colours', n: 2 }, recolour(tri, 2, '#0b3d91')))
+  assert.ok(met({ kind: 'colours', n: 3 }, withOv(recolour(tri, 2, '#0b3d91'), sym('star5', { color: '#fcd116' }))))
+  assert.ok(met({ kind: 'colours', n: 3 }, withOv(tri, sym('star5', { color: '#fefefe' }))), '#fefefe is the white already there')
+  assert.ok(met({ kind: 'colour', family: 'g' }, triH))
+  assert.ok(!met({ kind: 'colour', family: 'g' }, tri))
+  assert.ok(met({ kind: 'colour', family: 'g' }, recolour(tri, 1, '#2e8b57')), 'any green, not only the palette\'s')
+  assert.ok(met({ kind: 'colour', family: 'y' }, withOv(tri, sym('sun', { color: '#ffc72c' }))), 'a symbol\'s colour counts')
+  assert.ok(!met({ kind: 'colour', family: 'g' }, recolour(tri, 1, '#75aadb')))
+
+  // Keeping it simple: shown symbols, and every layer.
+  assert.ok(met({ kind: 'symbols', max: 0 }, tri))
+  assert.ok(!met({ kind: 'symbols', max: 0 }, withOv(tri, sym('star5'))))
+  assert.ok(met({ kind: 'symbols', max: 0 }, withOv(tri, sym('star5', { hidden: true }))))
+  assert.ok(met({ kind: 'symbols', max: 1 }, withOv(tri, sym('star5'))))
+  assert.ok(!met({ kind: 'symbols', max: 1 }, withOv(tri, sym('star5'), sym('sun'))))
+  assert.ok(met({ kind: 'layers', max: 3 }, tri))
+  assert.ok(!met({ kind: 'layers', max: 3 }, withOv(tri, sym('star5'))))
+  assert.ok(met({ kind: 'layers', max: 4 }, withOv(tri, sym('star5'))))
+  assert.ok(!met({ kind: 'layers', max: 4 }, withOv(tri, sym('star5'), sym('sun', { hidden: true }))), 'a hidden layer is still in Layers')
+
+  // The flag's shape.
+  assert.ok(met({ kind: 'shape', ratio: 1 }, { ...tri, ratio: 1 }))
+  assert.ok(!met({ kind: 'shape', ratio: 1 }, tri))
+  assert.ok(met({ kind: 'shape', ratio: 2 }, { ...tri, ratio: 2 }))
+  assert.ok(!met({ kind: 'shape', ratio: 2 }, { ...tri, ratio: 1.9 }))
+  assert.ok(!DC.ruleMet({ kind: 'shape', ratio: 1 }, tri, { colours: [], height: 0, layers: 0 }))
+
+  // The plan finds contradictions.
+  assert.equal(DB.briefPlan([{ kind: 'symbol', id: 'star' }, { kind: 'symbols', max: 0 }]), null)
+  assert.equal(DB.briefPlan([{ kind: 'place', at: 'hoist' }, { kind: 'symbols', max: 0 }]), null)
+  assert.equal(DB.briefPlan([{ kind: 'layout', id: 'nordic' }, { kind: 'colours', n: 3 }, { kind: 'symbols', max: 0 }]), null)
+  assert.equal(DB.briefPlan([{ kind: 'layout', id: 'stripes' }, { kind: 'layers', max: 4 }]), null)
+  assert.equal(DB.briefPlan([{ kind: 'layout', id: 'triangle' }, { kind: 'symbol', id: 'sun' }, { kind: 'layers', max: 3 }]), null)
+  assert.deepEqual(DB.briefPlan([{ kind: 'layout', id: 'nordic' }, { kind: 'colours', n: 3 }]), { start: 'nordic', symbols: 1 })
+  assert.ok(DB.metAtStart([{ kind: 'layout', id: 'tricolour-v' }, { kind: 'colours', n: 3 }], 'tricolour-v'))
+  assert.ok(!DB.metAtStart([{ kind: 'layout', id: 'tricolour-v' }, { kind: 'colours', n: 2 }], 'tricolour-v'))
+})
+
+test('design brief: days in a row, and the days done kept on the device', () => {
+  assert.equal(DB.briefStreak([], '2026-11-30'), 0)
+  assert.equal(DB.briefStreak(['2026-11-30'], '2026-11-30'), 1)
+  assert.equal(DB.briefStreak(['2026-11-28', '2026-11-29', '2026-11-30'], '2026-11-30'), 3)
+  assert.equal(DB.briefStreak(['2026-11-28', '2026-11-29'], '2026-11-30'), 2, 'yesterday\'s run is alive until today is over')
+  assert.equal(DB.briefStreak(['2026-11-27', '2026-11-29', '2026-11-30'], '2026-11-30'), 2)
+  assert.equal(DB.briefStreak(['2026-11-28'], '2026-11-30'), 0)
+  assert.equal(DB.briefStreak(['2026-12-31', '2027-01-01', '2027-01-01'], '2027-01-01'), 2)
+  assert.equal(DB.briefStreak(['2028-02-28', '2028-02-29', '2028-03-01'], '2028-03-01'), 3)
+
+  const store = new Map()
+  globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) }
+  try {
+    assert.equal(DB.BRIEFS_KEY, 'globalio_flag_briefs')
+    assert.deepEqual(DB.readBriefsDone(), [])
+    assert.deepEqual(DB.markBriefDone('2026-11-30'), ['2026-11-30'])
+    assert.deepEqual(DB.markBriefDone('2026-11-29'), ['2026-11-29', '2026-11-30'])
+    assert.deepEqual(DB.markBriefDone('2026-11-30'), ['2026-11-29', '2026-11-30'], 'a day is done once')
+    assert.deepEqual(JSON.parse(store.get(DB.BRIEFS_KEY)), ['2026-11-29', '2026-11-30'])
+    store.set(DB.BRIEFS_KEY, '["2026-11-30", 7, "soon", null]')
+    assert.deepEqual(DB.readBriefsDone(), ['2026-11-30'])
+    store.set(DB.BRIEFS_KEY, '{')
+    assert.deepEqual(DB.readBriefsDone(), [])
+    assert.deepEqual(DB.markBriefDone('2026-12-01'), ['2026-12-01'], 'a broken value is replaced')
+  } finally { delete globalThis.localStorage }
+})
+
+test('design brief: share text names the day and the theme, with a tick per rule and a link', () => {
+  const b = DB.briefFor('2026-11-30')
+  const ticks = '✅'.repeat(b.rules.length)
+  const head = `\u{1F3A8} Globalio Flag Brief · Nov 30: ${b.theme.title} ${ticks}`
+  assert.equal(DB.briefShareText(b), `${head}\n${DB.BRIEF_LINK}`)
+  const url = `https://globalio.app/?play=flagstudio&design=${S.encodeDesign(withOv(S.newDesign('layout:nordic', 'N'), sym('star5')))}`
+  assert.equal(DB.briefShareText(b, url), `${head}\nMy flag: ${url}\n${DB.BRIEF_LINK}`)
+  const long = `https://globalio.app/?play=flagstudio&design=${'x'.repeat(1200)}`
+  assert.equal(DB.briefShareText(b, long), `${head}\n${DB.BRIEF_LINK}`, 'a long flag link is left out')
+  for (const day of BRIEF_DAYS.slice(0, 120)) assert.ok(DB.briefShareText(DB.briefFor(day), long).length <= DB.BRIEF_SHARE_MAX)
+  assert.equal(DB.BRIEF_LINK, 'https://globalio.app/?play=flagstudio&brief=1')
+  assert.ok(!/<|data:image/.test(DB.briefShareText(b, url)), 'words only, no picture')
+})

@@ -141,7 +141,8 @@ revoke all on function private.explore_next_week(timestamptz) from public, anon,
 
 -- Why a share code can't go on Explore, or null when it can. A code is
 -- base64url JSON (src/utils/flagStudio.ts → encodeDesign): n name, b base, p
--- parts, o symbols, r ratio, s stripes, m motto, f nation facts. Posted flags
+-- parts, o symbols, r ratio, s stripes, g a cross layout's bars ({w, x}:
+-- numbers), m motto, f nation facts. Posted flags
 -- carry no words: the name must be empty, and there is no motto or nation.
 -- Nothing else in a real code is text either (colours, part ids and symbol
 -- names are short, with no spaces), so a code with spaces, escapes or long
@@ -151,7 +152,8 @@ revoke all on function private.explore_next_week(timestamptz) from public, anon,
 --   words      a name, motto, nation facts or other text
 --   base       not a flag, layout or stripes Flag Studio knows
 --   picture    an uploaded picture (never in a real code)
---   untouched  a real flag or a layout exactly as it comes
+--   untouched  a real flag or a layout exactly as it comes (bars made thicker
+--              or thinner count as a change)
 create or replace function private.explore_design_problem(code text)
 returns text
 language plpgsql
@@ -184,7 +186,7 @@ begin
   if raw ~ '[^!-~]' or strpos(raw, '\') > 0 or raw ~ '"[^"]{65,}"' then
     return 'words';
   end if;
-  if exists (select 1 from jsonb_object_keys(j) k where k not in ('n', 'b', 'p', 'o', 'r', 's')) then
+  if exists (select 1 from jsonb_object_keys(j) k where k not in ('n', 'b', 'p', 'o', 'r', 's', 'g')) then
     return 'format';
   end if;
   if jsonb_typeof(j -> 'b') is distinct from 'string' or j ->> 'b' !~ '^((flag|real|layout):[a-z0-9-]{1,24}|stripes)$' then
@@ -192,15 +194,22 @@ begin
   end if;
   if (j ? 'p' and jsonb_typeof(j -> 'p') <> 'object') or (j ? 'o' and jsonb_typeof(j -> 'o') <> 'array')
      or (j ? 'r' and jsonb_typeof(j -> 'r') <> 'number') or (j ? 's' and jsonb_typeof(j -> 's') <> 'object')
+     or (j ? 'g' and jsonb_typeof(j -> 'g') <> 'object')
      or jsonb_array_length(coalesce(j -> 'o', '[]'::jsonb)) > 60 then
+    return 'format';
+  end if;
+  -- Bars: how thick (w) and where the upright is (x), numbers and nothing else.
+  if j ? 'g' and (exists (select 1 from jsonb_each(j -> 'g') e where e.key not in ('w', 'x') or jsonb_typeof(e.value) <> 'number')
+                  or j -> 'g' = '{}'::jsonb) then
     return 'format';
   end if;
   if exists (select 1 from jsonb_array_elements(coalesce(j -> 'o', '[]'::jsonb)) e
               where jsonb_typeof(e) <> 'array' or e ->> 0 = 'image') then
     return 'picture';
   end if;
-  -- Nothing recoloured, hidden or added.
+  -- Nothing recoloured, hidden or added, and the bars as drawn.
   if j ->> 'b' <> 'stripes'
+     and not j ? 'g'
      and jsonb_array_length(coalesce(j -> 'o', '[]'::jsonb)) = 0
      and not exists (select 1 from jsonb_each(coalesce(j -> 'p', '{}'::jsonb)) e
                       where jsonb_typeof(e.value) = 'object' and e.value ?| array['f', 's', 'h']) then

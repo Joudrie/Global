@@ -14,6 +14,7 @@ import { T, ACCENT, FONT, tint } from '../ui/tokens'
 import { LineIcon } from './icons'
 import { ChevronDown, Crown } from 'lucide-react'
 import { FlagImg, FlagHistoryCard, HistoryBrowser } from './CodexHistory'
+import RemixButton from './RemixButton'
 
 // One country's Codex entry, opened beneath its row in the Codex list. Its own
 // chunk: the codex, history and subdivision data load when a country opens
@@ -56,6 +57,7 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
           onError={e => { (e.target as HTMLImageElement).style.opacity = '0' }}
         />
       </div>
+      <RemixButton url={flag.flagUrl} name={flag.name} style={{ width: '100%', marginBottom: 14 }} />
 
       {/* Overview — short by default, tap for the full story */}
       {entry?.summary && (
@@ -132,7 +134,8 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
                 <p className="text-sm" style={{ color: T.muted }}>No earlier national flags are recorded for {flag.name}.</p>
               </div>
             ) : (
-              <HistoryBrowser history={history} idx={historyIdx} onIdx={setHistoryIdx} />
+              <HistoryBrowser history={history} idx={historyIdx} onIdx={setHistoryIdx}
+                footer={i => <RemixButton url={history[i].flagUrl} name={history[i].label} style={{ marginTop: 10 }} />} />
             )}
           </div>
         )}
@@ -176,6 +179,7 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
                         </span>
                       </div>
                       <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.65 }}>{h.note}</p>
+                      <RemixButton url={h.flagUrl} name={h.name} style={{ marginTop: 10 }} />
                     </div>
                   </div>
                 ))}
@@ -503,6 +507,7 @@ function SubDetailPanel({ sr, facts, onClose }: { sr: SubRegion; facts: Facts | 
         <button onClick={onClose} aria-label="Close" className="geo-tap"
           style={{ flexShrink: 0, color: T.dim, fontSize: 18, lineHeight: 1, background: 'none', border: 'none', cursor: 'pointer' }}>✕</button>
       </div>
+      {sr.flagUrl && <RemixButton url={sr.flagUrl} name={sr.name} style={{ marginTop: 10, width: '100%' }} />}
     </div>
   )
 }

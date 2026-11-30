@@ -5,6 +5,32 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Easier to read, and kinder to screen readers",
+    items: [
+      "Coloured text and buttons are a shade deeper where they were hard to read, so every screen now passes the standard contrast check.",
+      "Screen readers now hear Flagle's clues in words, know which Codex sections are open, and stay inside a sheet until it closes. Pages also load their main picture first.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "New: a daily flag brief",
+    items: [
+      "Every day there's a new design challenge in Flag Studio, the same for everyone: a theme like \"A flag for a rainy city\" with two or three rules, such as using three vertical stripes or adding a tower. The checklist ticks as you design.",
+      "Finish it to keep your streak going, save your flag and share it. Find today's brief on Today or at the top of Flag Studio's Edit tab.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "Redesign any flag in the Codex",
+    items: [
+      "Every flag in the Codex now has a Redesign this flag button: it opens in Flag Studio with every shape ready to recolour, from the Byzantine Empire to pride flags and city flags. Over 4,000 of them are fully editable; the rest open as a picture you can build on.",
+      "Flag Studio's Templates tab can search the whole Codex: type a name and start from any flag.",
+      "The Nordic cross, centred cross, saltire and border layouts have a Bar thickness slider, and the Nordic cross a Cross position slider.",
+      "Dragging a layer on a phone with the Layers tab open no longer makes the flag jump under your finger.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "A page for every game",
     items: [
       "Every game now has its own page with a short how-to-play, a Play now button, related games and its own picture for when the link is shared. The Games page links to each one.",

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CITY_ATLAS, formatPopulation } from '../data/cityAtlas'
 import type { AtlasCity, AtlasCountry } from '../data/cityAtlas'
 import { commonsSource } from '../utils/commons'
+import RemixButton from './RemixButton'
 import { T, ACCENT, FONT, tint } from '../ui/tokens'
 import { ChevronDown, Castle, Landmark, Sun, Mountain, Sailboat } from 'lucide-react'
 
@@ -154,6 +155,7 @@ function CityDetail({ city: c, color }: { city: AtlasCity; color: string }) {
           Source: Wikimedia Commons ↗
         </a>
       )}
+      <RemixButton url={c.flagUrl} name={c.name} style={{ marginTop: 10 }} />
     </div>
   )
 }

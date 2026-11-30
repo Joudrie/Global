@@ -131,6 +131,11 @@ body {
 .geo-tap { transition: transform 0.12s ease, opacity 0.12s ease; }
 .geo-tap:active { transform: scale(0.94); }
 
+/* "Redesign this flag" in a Codex detail (RemixButton.tsx): its border darkens on hover. */
+.codex-remix { transition: transform 0.12s ease, border-color 0.15s ease; }
+@media (hover: hover) and (pointer: fine) { .codex-remix:hover { border-color: #C8B58C !important; } }
+.codex-remix:focus-visible { outline: 2px solid #5C8CA8; outline-offset: 2px; }
+
 /* Faded antique-map wash for the dashboard backdrop */
 .carto-paper {
   background-color: #FBF4E4;

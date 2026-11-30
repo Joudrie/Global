@@ -13,13 +13,14 @@
 -- request.jwt.claims). It checks the weeks (Monday to Sunday in New York,
 -- across the clock changes and New Year), that nobody can read or write the
 -- tables directly, one flag a week (a flag taken down still counts), that
--- flags carry no words and no pictures, the three sorts, likes (never your
+-- flags carry no words and no pictures, that a cross's thicker bars and a
+-- flag from the Codex count as flags, the three sorts, likes (never your
 -- own), reports (three hide a flag), the daily limits, the owner's
 -- moderation, that a private profile's flag shows only its username, that
 -- nothing returns an account id, and that deleting an account deletes its
 -- flags, likes and reports. The ROLLBACK at the end undoes all of it.
 --
--- Expected: every row says PASS, and the last row says "52 of 52 checks passed".
+-- Expected: every row says PASS, and the last row says "54 of 54 checks passed".
 
 begin;
 
@@ -339,6 +340,20 @@ insert into rls_check select 52, 'Deleting an account deletes its flags, likes a
   and (select likes from public.explore_posts where id = (select id from ids where name = 'a')) = 0
   and (select likes from public.explore_posts where id = (select id from ids where name = 'b_old')) = 1
   and (select reports from public.explore_posts where id = (select id from ids where name = 'a')) = 2, null;
+
+-- ── What a flag can hold (the check post_flag makes, called directly) ───────
+insert into rls_check select 53, 'Bars made thicker or thinner count as a change; they hold two numbers and nothing else',
+  private.explore_design_problem(pg_temp.code('{"n":"","b":"layout:nordic","p":{},"o":[],"g":{"w":0.3,"x":0.45}}')) is null
+  and private.explore_design_problem(pg_temp.code('{"n":"","b":"layout:saltire","p":{},"o":[],"g":{"w":0.08}}')) is null
+  and private.explore_design_problem(pg_temp.code('{"n":"","b":"layout:nordic","p":{},"o":[]}')) = 'untouched'
+  and private.explore_design_problem(pg_temp.code('{"n":"","b":"layout:nordic","p":{},"o":[],"g":{"w":"thick"}}')) = 'format'
+  and private.explore_design_problem(pg_temp.code('{"n":"","b":"layout:nordic","p":{},"o":[],"g":{"y":1}}')) = 'format'
+  and private.explore_design_problem(pg_temp.code('{"n":"","b":"layout:nordic","p":{},"o":[],"g":{}}')) = 'format'
+  and private.explore_design_problem(pg_temp.code('{"n":"","b":"layout:nordic","p":{},"o":[],"g":[0.3]}')) = 'format', null;
+insert into rls_check select 54, 'A flag from the Codex (flag:cf-…, flag:wm-…, flag:ct-…) can be posted once changed, never as it comes',
+  private.explore_design_problem(pg_temp.code('{"n":"","b":"flag:cf-0123456789abcdef","p":{"0":{"f":"#000000"}},"o":[]}')) is null
+  and private.explore_design_problem(pg_temp.code('{"n":"","b":"flag:wm-0123456789ab","p":{},"o":[["star5",500,333,200,0,"#ffffff"]]}')) is null
+  and private.explore_design_problem(pg_temp.code('{"n":"","b":"flag:ct-0123456789ab","p":{},"o":[]}')) = 'untouched', null;
 
 select n, test, case when passed then 'PASS' else 'FAIL' end as result, note from rls_check
 union all

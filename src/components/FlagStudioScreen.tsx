@@ -1,10 +1,13 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react"
 import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react"
-import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X, Eye, EyeOff, GripVertical, Check, Palette, ChevronDown, Layers as LayersIcon, Lock, LockOpen, FlipHorizontal2, FlipVertical2, SquareSplitHorizontal, Share2, CopyPlus, LayoutGrid, Save, Move, RotateCcw, Globe } from "lucide-react"
+import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X, Eye, EyeOff, GripVertical, Check, Palette, ChevronDown, Layers as LayersIcon, Lock, LockOpen, FlipHorizontal2, FlipVertical2, SquareSplitHorizontal, Share2, CopyPlus, LayoutGrid, Save, Move, RotateCcw, Globe, Image as ImageIcon } from "lucide-react"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { BackButton } from "./ui"
 import FlagImage from "./FlagImage"
 import { useFlagTwins, TwinCard, distinctiveCheck } from "./FlagStudioTwins"
+import FlagStudioBrief from "./FlagStudioBrief"
+import { briefDate, briefFor, briefShareText, briefStreak, markBriefDone, readBriefsDone } from "../utils/designBrief"
+import { checkBrief, briefStartDesign, startName } from "../utils/designBriefCheck"
 import { meaningCheck } from "../utils/designCheck"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
@@ -23,7 +26,13 @@ import {
   saveStateOf, hasUnsavedWork, unsavedFlags, saveDesign, saveDesigns, saveAsNew, roomToSave, MAX_SAVED,
   overlayStretch, isStretched, stretchOf, withStretch, stretchedBox, toOverlayFrame, stretchFromDrag, fitStretch, STRETCH_MAX,
   canGrab, grabOrder, unlockedIds, withLock, withBaseLock, nudgeOverlays,
+  studioBase, isPictureBase, barsFor, withBars, crossXDrawn, CROSS_X_MIN, CROSS_X_MAX,
 } from "../utils/flagStudio"
+import { remixBase, remixName, isCodexBase } from "../utils/codexRemix"
+import type { RemixStart } from "../utils/codexRemix"
+import type { RemixSource } from "../data/codexRemix"
+import { commonsThumb } from "../utils/commons"
+import { CODEX_COUNTS } from "../data/codexCounts"
 import { PATTERNS, STAR_KINDS, STAR_SHAPES, patternInfo, patternPath, patternShape, patternName, patternNote, cleanPattern, rerollPattern, rowsLayout } from "../utils/starPatterns"
 import type { PatternKind, StarPattern } from "../utils/starPatterns"
 import { nationCard, canvasBlob } from "../utils/nationCard"
@@ -263,24 +272,35 @@ interface Props {
   onBack: () => void
   /** A design from a share link (?design=…), opened instead of the last one. */
   initialDesign?: string | null
+  /** A flag from the Codex ("Redesign this flag"), opened as a fresh template instead. */
+  startFrom?: RemixStart | null
   /** Open Explore (at a flag just posted, if given). Without it there's no Explore here. */
   onExplore?: (postId?: number) => void
   /** Go and claim a username (for posting to Explore). */
   onPickUsername?: () => void
+  /** Open on today's design brief, unfolded (Today's card, or a ?play=flagstudio&brief=1 link). */
+  openBrief?: boolean
 }
 
-export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onPickUsername }: Props) {
+export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onExplore, onPickUsername, openBrief }: Props) {
   const wide = useWide()
   const store = useMemo(loadStore, [])
-  const shared = useMemo(() => (initialDesign ? decodeDesign(initialDesign) : null), [initialDesign])
-  const [design, setDesign] = useState<Design>(() => shared ?? store.current ?? newDesign(countryBase("BB"), "New Barbados"))
+  // A Codex flag to redesign: a fresh, untouched template of it.
+  const started = useMemo(() => {
+    const base = startFrom ? studioBase(startFrom.base) : ""
+    return startFrom && /^((flag|real|layout):[a-z0-9-]{1,24}|stripes)$/.test(base) ? newDesign(base, startFrom.name.slice(0, 60)) : null
+  }, [startFrom])
+  const shared = useMemo(() => (!started && initialDesign ? decodeDesign(initialDesign) : null), [initialDesign, started])
+  // Opened from outside the studio: a share link, or a flag from the Codex.
+  const opened = started ?? shared
+  const [design, setDesign] = useState<Design>(() => opened ?? store.current ?? newDesign(countryBase("BB"), "New Barbados"))
   const [saved, setSaved] = useState<Design[]>(store.saved)
   const [past, setPast] = useState<Design[]>([])
   const [future, setFuture] = useState<Design[]>([])
   const [fetched, setFetched] = useState<{ base: string; text: string } | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [sel, setSel] = useState<Sel>(null)
-  const [tab, setTab] = useState<Tab>(() => (shared || store.current ? "edit" : "templates"))
+  const [tab, setTab] = useState<Tab>(() => (openBrief || opened || store.current ? "edit" : "templates"))
   const [strip, setStrip] = useState<{ hex: string; count: number }[]>([])
   // Colours padlocked on the strip: Shuffle leaves them as they are. For this
   // visit only; a lock goes once its colour is gone from the flag.
@@ -289,7 +309,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   const toggleLock = (hex: string) => setLocks(l => (l.includes(hex) ? l.filter(h => h !== hex) : [...l, hex]))
   // A short message over the flag, sometimes with one button ("Edit this flag").
   const [toast, setToast] = useState<{ text: string; action?: { label: string; run: () => void } } | null>(() =>
-    shared ? { text: shared.overlays.some(o => o.locked) ? "You opened a shared flag. Some of its layers are locked: unlock them in Layers to move them."
+    started ? { text: `${started.name.replace(/ remix$/, "")} is yours to redesign. Tap any part of it to recolour it, or Shuffle its colours.` }
+    : shared ? { text: shared.overlays.some(o => o.locked) ? "You opened a shared flag. Some of its layers are locked: unlock them in Layers to move them."
       : "You opened a shared flag. Change anything to make it yours." } : initialDesign ? { text: "That flag link didn't work." } : null)
   const setNotice = useCallback((text: string | null, action?: { label: string; run: () => void }) => setToast(text ? { text, action } : null), [])
   // Layers' "Select several": taps (in the list or on the flag) add and remove.
@@ -309,9 +330,6 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     .flatMap(c => armsByCode.get(c) ?? []), [design.overlays, armsByCode])
   // Symbols drawn from Wikimedia Commons artwork (a tower, a crown…), each file once.
   const usedArt = useMemo(() => symbolCredits(design.overlays), [design.overlays])
-  // The nation card credits what it shows: arms that couldn't load are left
-  // off it, and so is symbol artwork that needs no credit (public domain, CC0).
-  const cardCredit = armsCreditLine([...usedArms.filter(a => !armsFailed.includes(a.code)), ...usedArt.filter(c => needsCredit(c.licence))])
 
   const baseRef = useRef<HTMLDivElement>(null)
   const ovRef = useRef<SVGSVGElement>(null)
@@ -395,7 +413,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
 
   // Load the template behind the design. Layouts and stripes are drawn in
   // code, so editing them (dragging a stripe border) never waits on a fetch.
-  const syncText = useMemo(() => baseTextSync(design), [design.base, design.ratio, design.stripes]) // eslint-disable-line react-hooks/exhaustive-deps
+  const syncText = useMemo(() => baseTextSync(design), [design.base, design.ratio, design.stripes, design.bars]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (syncText) return
     let live = true
@@ -404,6 +422,26 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     return () => { live = false }
   }, [design.base, syncText]) // eslint-disable-line react-hooks/exhaustive-deps
   const baseText = syncText ?? (fetched?.base === design.base ? fetched.text : null)
+  // A Codex flag that's a picture (a PNG, or an SVG too big to edit shape by shape): nothing to recolour.
+  const picture = isPictureBase(baseText)
+  useEffect(() => {
+    if (picture) setNotice("This flag is a picture, not shapes, so its own colours can't change. Add symbols and emblems over it.")
+  }, [picture, design.base]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A Codex flag's Wikimedia Commons file, for Export's credits.
+  const [flagSource, setFlagSource] = useState<{ base: string; src: RemixSource | null } | null>(null)
+  useEffect(() => {
+    if (!isCodexBase(design.base) || flagSource?.base === design.base) return
+    let live = true
+    import("../data/codexRemix").then(m => m.resolveRemix(design.base)).then(src => { if (live) setFlagSource({ base: design.base, src }) }).catch(() => { /* no credit line */ })
+    return () => { live = false }
+  }, [design.base]) // eslint-disable-line react-hooks/exhaustive-deps
+  const flagCredit = flagSource?.base === design.base && flagSource.src?.commons ? flagSource.src : null
+  // The flag's own artwork as credited: its Commons file's name, author and licence (when we know them).
+  const flagArt = flagCredit?.licence ? [{ name: (flagCredit.file ?? "").replace(/\.\w+$/, "").replace(/_/g, " "), commons: flagCredit.commons!,
+    author: flagCredit.author ?? "", licence: flagCredit.licence, ...(flagCredit.licenceUrl ? { licenceUrl: flagCredit.licenceUrl } : {}) }] : []
+  // The nation card credits what it shows: arms that couldn't load are left
+  // off it, and so is artwork that needs no credit (public domain, CC0).
+  const cardCredit = armsCreditLine([...flagArt.filter(c => needsCredit(c.licence)), ...usedArms.filter(a => !armsFailed.includes(a.code)), ...usedArt.filter(c => needsCredit(c.licence))])
 
   const composed = useMemo(() => (baseText ? composeBase(baseText, design.parts, design.ratio) : null), [baseText, design.parts, design.ratio])
   const flagH = composed?.h ?? Math.round(FLAG_W * 2 / 3)
@@ -667,14 +705,14 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   // saved: "new" (not in My flags), "saved", or "changed" since it was saved.
   const saveState: SaveState = useMemo(() => saveStateOf(design, saved), [design, saved])
 
-  // A shared link opened over a draft that was changed and never saved: that
-  // draft stays on the device until the shared flag is changed or another
-  // flag is opened, and the notice offers it back.
-  const keepDraft = useRef<Design | null>(shared && store.current && hasUnsavedWork(store.current, store.saved) ? store.current : null)
+  // A shared link (or a Codex flag) opened over a draft that was changed and
+  // never saved: that draft stays on the device until the new flag is changed
+  // or another flag is opened, and the notice offers it back.
+  const keepDraft = useRef<Design | null>(opened && store.current && hasUnsavedWork(store.current, store.saved) ? store.current : null)
 
   useEffect(() => {
     const d = keepDraft.current
-    if (d) setNotice(`You opened a shared flag. “${d.name.trim() || "Your last flag"}” isn't saved, so it's kept until you change this one.`, { label: "Open it", run: () => switchTo(d) })
+    if (d) setNotice(`You opened ${started ? `“${started.name}”` : "a shared flag"}. “${d.name.trim() || "Your last flag"}” isn't saved, so it's kept until you change this one.`, { label: "Open it", run: () => switchTo(d) })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const storageWarned = useRef(false)
@@ -789,7 +827,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   }
   const pickTemplate = (next: Design) => {
     switchTo(next, true)
-    if (!wide) setNotice(`${next.name === "My flag" ? "That layout" : next.name.replace(/^New /, "")} is on the flag.`, { label: "Edit this flag", run: () => setTab("edit") })
+    if (!wide) setNotice(`${next.name === "My flag" ? "That layout" : next.name.replace(/^New /, "").replace(/ remix$/, "")} is on the flag.`, { label: "Edit this flag", run: () => setTab("edit") })
   }
 
   // Random is one undo step like any other: Undo brings back the flag before it.
@@ -1114,7 +1152,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
 
   // First visit: a small "Click me!" on Shuffle, gone at the first tap anywhere.
   const HINT_KEY = "globalio_fs_shuffle_hint"
-  const [hint, setHint] = useState(() => { try { return !shared && !localStorage.getItem(HINT_KEY) } catch { return false } })
+  const [hint, setHint] = useState(() => { try { return !opened && !localStorage.getItem(HINT_KEY) } catch { return false } })
   useEffect(() => {
     if (!hint) return
     const done = () => { setHint(false); try { localStorage.setItem(HINT_KEY, "1") } catch { /* ignore */ } }
@@ -1331,6 +1369,12 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     const newH = Math.round(FLAG_W / (value ?? originalRatio))
     commit({ ...design, ratio: value, overlays: refitOverlays(design.overlays, flagH, newH) })
   }
+
+  // ── Bars: a cross layout's thickness, and where a Nordic cross's upright is ──
+  const barSpec = barsFor(design.base)
+  const layoutH = Math.round(900 / (design.ratio ?? 1.5)) // as layoutSvg draws it, 900 wide
+  const barW = design.bars?.w ?? barSpec?.drawn(layoutH) ?? 0
+  const barX = design.bars?.x ?? crossXDrawn(layoutH)
 
   // ── Stripes ──
   const spec = design.base === "stripes" ? design.stripes ?? { dir: "h" as const, w: [1, 1, 1] } : null
@@ -1712,7 +1756,17 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     const q = new DOMPoint(x, y).matrixTransform(ctm.inverse())
     return { x: q.x, y: q.y }
   }
+  // A finger (or the mouse) down on the flag, until it lifts anywhere: Layers
+  // waits for it before scrolling a row picked by it into view.
+  const gesture = useRef(false)
+  useEffect(() => {
+    const up = () => { gesture.current = false }
+    window.addEventListener("pointerup", up, true)
+    window.addEventListener("pointercancel", up, true)
+    return () => { window.removeEventListener("pointerup", up, true); window.removeEventListener("pointercancel", up, true) }
+  }, [])
   const onFlagPointerDown = (e: ReactPointerEvent) => {
+    gesture.current = true
     if (e.pointerType !== "touch") return
     lastTouch.current = { x: e.clientX, y: e.clientY, t: e.timeStamp }
     touches.current.set(e.pointerId, fingerPoint(e.clientX, e.clientY))
@@ -1913,6 +1967,38 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     }
   }
 
+  // ── Today's design brief (src/utils/designBrief.ts) ──
+  // The day's brief as the studio opened, so one left open past midnight
+  // stays the one being worked on. Its checklist reads the flag as the Design
+  // check does: the colour strip's colours, and every layer Layers lists.
+  const brief = useMemo(() => briefFor(briefDate()), [])
+  const [briefOpen, setBriefOpen] = useState(!!openBrief)
+  const [briefsDone, setBriefsDone] = useState(readBriefsDone)
+  // The blank layout "Start this brief" laid down, until it's changed.
+  const briefStart = useRef<Design | null>(null)
+  const briefMet = checkBrief(brief, design, { colours: strip.map(s => s.hex), height: flagH, layers: eff.current.f.length + design.overlays.length })
+  const briefMeets = !!composed && briefMet.every(Boolean)
+  const briefDone = briefsDone.includes(brief.date)
+  // It counts once a change made here meets every rule: not a draft that
+  // happened to meet it already, nor the blank start as it was laid down.
+  const briefCounts = briefMeets && past.length > 0 && design !== briefStart.current
+  useEffect(() => {
+    if (!briefCounts || briefDone) return
+    // A moment's wait: the colour strip is measured just after the flag is drawn.
+    const t = window.setTimeout(() => setBriefsDone(markBriefDone(brief.date)), 600)
+    return () => window.clearTimeout(t)
+  }, [briefCounts, briefDone, brief.date])
+  const briefComplete = briefMeets && (briefDone || briefCounts)
+  const briefShare = useMemo(() => (briefComplete ? briefShareText(brief, designLink()) : ""), [briefComplete, design]) // eslint-disable-line react-hooks/exhaustive-deps
+  // One undo step, like a template: nothing asks first.
+  const startBrief = () => {
+    const d = briefStartDesign(brief)
+    briefStart.current = d
+    switchTo(d)
+    const what = startName(brief)
+    setNotice(`${what.charAt(0).toUpperCase()}${what.slice(1)} is on the flag. Undo brings your last one back.`)
+  }
+
   // Nation card: a live preview (debounced) and a full-size download.
   const [cardPreview, setCardPreview] = useState<string | null>(null)
   const exportVisible = wide || tab === "export"
@@ -1961,6 +2047,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       // The card credits any coat of arms on the flag, so it waits for their credits.
       const list = hasArms ? await loadArmsList() : []
       const credit = armsCreditLine([
+        ...flagArt.filter(c => needsCredit(c.licence)),
         ...design.overlays.flatMap(o => (o.kind === "arms" && o.arms && !o.hidden && armsReady(o.arms) ? list.filter(a => a.code === armsCode(o.arms!)) : [])),
         ...usedArt.filter(c => needsCredit(c.licence)),
       ])
@@ -2219,10 +2306,16 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
                   <rect key={`pb${i}`} className="fs-box" x={Math.max(1, b.x)} y={Math.max(1, b.y)}
                     width={Math.min(FLAG_W - 2, b.w)} height={Math.min(flagH - 2, b.h)} />
                 ))}
-                {/* Several picked (or a hidden or locked one selected): a dashed box each, no handles. */}
+                {/* Several picked (or a hidden or locked one selected): a dashed box each, no handles.
+                    A locked one's is ink dashes on a light line, so it shows on a dark field as on a light one. */}
                 {design.overlays.filter(o => picked.has(o.id) && (sel?.k !== "ov" || !canGrab(o))).map(o => {
-                  const b = overlayBox(o)
-                  return <rect key={`sb${o.id}`} className={`fs-box${!canGrab(o) ? " hidden" : ""}`} transform={`translate(${o.x} ${o.y}) rotate(${o.rot})`} x={b.x} y={b.y} width={b.w} height={b.h} />
+                  const b = overlayBox(o), at = `translate(${o.x} ${o.y}) rotate(${o.rot})`
+                  return o.locked && !o.hidden ? (
+                    <g key={`sb${o.id}`} transform={at}>
+                      <rect className="fs-box under" x={b.x} y={b.y} width={b.w} height={b.h} />
+                      <rect className="fs-box locked" x={b.x} y={b.y} width={b.w} height={b.h} />
+                    </g>
+                  ) : <rect key={`sb${o.id}`} className={`fs-box${!canGrab(o) ? " hidden" : ""}`} transform={at} x={b.x} y={b.y} width={b.w} height={b.h} />
                 })}
                 {/* Part of a coat of arms picked in Layers: where it is, from its box in the file. */}
                 {partSel && selOverlay && !selOverlay.hidden && (() => {
@@ -2303,7 +2396,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
           <IconBtn label="Close" onClick={() => setMix(null)}><X size={15} /></IconBtn>
         </div>
       )}
-      {wide && stripEl}
+      {wide && !picture && stripEl}
       {toast && (
         <div className="fs-notice" role="status">
           <span>{toast.text}</span>
@@ -2458,7 +2551,17 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
 
   const editPanel = (
     <div className="fs-panel">
-      {!wide && stripEl}
+      <FlagStudioBrief brief={brief} met={briefMet} open={briefOpen} onToggle={() => setBriefOpen(o => !o)} doneToday={briefDone}
+        complete={briefComplete} streak={briefStreak(briefsDone, brief.date)} onStart={startBrief} started={design.id === briefStart.current?.id} startName={startName(brief)}
+        saveState={saveState} onSave={() => saveFlag()} shareText={briefShare} />
+      {/* A picture has no colours of its own to show: its note says so instead. */}
+      {!wide && !picture && stripEl}
+      {picture && (
+        <div className="fs-locknote" role="status">
+          <ImageIcon size={16} aria-hidden="true" />
+          <span>This flag is a picture, not shapes, so its own colours can't change. Add symbols, emblems or a coat of arms over it, or start from a flag drawn in shapes in Templates.</span>
+        </div>
+      )}
       {selArms && armsStrip(selArms)}
       <h2 className="fs-h">Colour</h2>
       <div style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 34 }}>
@@ -2487,7 +2590,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
             )}
           </>
         ) : (
-          <span style={{ fontSize: 13, color: T.muted }}>Tap any part of the flag, or a colour in the strip, to change it.</span>
+          <span style={{ fontSize: 13, color: T.muted }}>{picture ? "Add a symbol or an emblem, then pick its colour here." : "Tap any part of the flag, or a colour in the strip, to change it."}</span>
         )}
       </div>
       {sel?.k === "part" && design.baseLocked && (
@@ -2616,6 +2719,26 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
         </div>
       )}
 
+      {barSpec && (
+        <div className="fs-bars" role="group" aria-labelledby="fs-bars-h" style={{ display: "grid", gap: 10, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
+          <div className="fs-sech">
+            <h2 id="fs-bars-h" className="fs-h">{design.base === "layout:border" ? "Border" : design.base === "layout:saltire" ? "Saltire" : "Cross"}</h2>
+            <button className="fs-mini" disabled={!design.bars} onClick={() => commit(withBars(design, null))}><RotateCcw size={12} /> Reset</button>
+          </div>
+          <Slider id="fs-bar" label={barSpec.label} min={Math.round(barSpec.min * 100)} max={Math.round(barSpec.max * 100)}
+            value={Math.round(barW * 100)} suffix="%" onStart={beginLive} onEnd={endLive}
+            onChange={v => live(d => withBars(d, { ...d.bars, w: v / 100 }))} />
+          {design.base === "layout:nordic" && (
+            <Slider id="fs-barx" label="Cross position" min={Math.round(CROSS_X_MIN * 100)} max={Math.round(CROSS_X_MAX * 100)}
+              value={Math.round(barX * 100)} suffix="%" onStart={beginLive} onEnd={endLive}
+              onChange={v => live(d => withBars(d, { ...d.bars, x: v / 100 }))} />
+          )}
+          <span style={{ fontSize: 12, color: T.muted }}>
+            {design.base === "layout:nordic" ? "Thickness is a share of the flag's height; position is how far across the upright sits, from the hoist." : "A share of the flag's height."}
+          </span>
+        </div>
+      )}
+
       <div style={{ display: "grid", gap: 8, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
         <h2 className="fs-h">Layers</h2>
         <button className="fs-secondary" onClick={() => setTab("layers")}>
@@ -2715,9 +2838,20 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
           <input id="fs-share" readOnly value={shareUrl} aria-label="Share link" onFocus={e => e.currentTarget.select()} className="fs-search" />
         )}
         <span className="fs-note">A share link holds the whole design, no account needed. Only people you send it to can see it, and they can remix it.</span>
-        {(hasArms || usedArt.length > 0) && (
+        {(hasArms || usedArt.length > 0 || flagCredit) && (
           <div className="fs-credits">
             <h3 className="fs-h">Credits</h3>
+            {flagCredit && (
+              <div>
+                <b style={{ fontSize: 13, color: T.text }}>{(flagCredit.file ?? "").replace(/\.\w+$/, "").replace(/_/g, " ")}</b>
+                <span className="fs-credit">
+                  Image: <a href={flagCredit.commons} target="_blank" rel="noopener noreferrer">Wikimedia Commons ↗</a>
+                  {flagCredit.licence
+                    ? <>{flagCredit.author && <> · {flagCredit.author}</>}{" · "}{flagCredit.licenceUrl ? <a href={flagCredit.licenceUrl} target="_blank" rel="noopener noreferrer">{flagCredit.licence}</a> : flagCredit.licence}</>
+                    : " · its author and licence are on that page"}
+                </span>
+              </div>
+            )}
             {hasArms && (usedArms.length ? usedArms.map(a => (
               <div key={a.code}>
                 <b style={{ fontSize: 13, color: T.text }}>{a.name}</b>
@@ -2731,8 +2865,10 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
               </div>
             ))}
             <span style={{ fontSize: 12, color: T.muted }}>
-              {hasArms && usedArt.length ? "These coats of arms and symbols come" : hasArms ? "Coats of arms come" : "These symbols come"} from Wikimedia Commons.
-              {hasArms || usedArt.some(c => needsCredit(c.licence)) ? " Credit them when you post your flag; the nation card does it for you." : " Their licences ask for no credit, though it's kind to give one."}
+              {creditNote({
+                flag: !flagCredit ? "" : !flagCredit.licence ? "unknown" : needsCredit(flagCredit.licence) ? "needs" : "free",
+                arms: hasArms, art: usedArt.length > 0, artNeeds: usedArt.some(c => needsCredit(c.licence)),
+              })}
             </span>
           </div>
         )}
@@ -2878,6 +3014,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       onLock={toggleLayerLock} baseLocked={!!design.baseLocked} onBaseLock={toggleBaseLock}
       onEdit={() => setTab("edit")}
       liftFor={i => { const g = design.baseLocked ? undefined : liftOf(i); return g ? { label: liftLabel(g), run: () => liftOut(g) } : null }}
+      picture={picture} busy={() => gesture.current}
     />
   )
 
@@ -2946,6 +3083,47 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
 
 // ── Panels ─────────────────────────────────────────────────────────────────
 
+// Templates → From the Codex: any of the Codex's 5,000 flags, by name, to start
+// from (src/utils/codexRemix.ts). The list is the Mega Codex's (all the
+// Codex's data, its own chunk): it loads the first time something is typed.
+interface CodexHit { title: string; url: string; base: string; key: string }
+const COUNTRY_NAMES = new Set(FLAGS.map(f => fold(f.name)))
+let codexList: CodexHit[] | null = null
+let codexLoading: Promise<CodexHit[]> | null = null
+function loadCodexList(): Promise<CodexHit[]> {
+  if (!codexLoading) {
+    codexLoading = import("../data/megaCodex").then(m => (codexList = m.ALL_FLAGS_AZ.flatMap(f => {
+      const base = remixBase(f.url), key = fold(f.title)
+      // Countries are in the grid above already.
+      return base && !COUNTRY_NAMES.has(key) ? [{ title: f.title, url: f.url, base, key }] : []
+    })))
+    codexLoading.catch(() => { codexLoading = null }) // try again next time
+  }
+  return codexLoading
+}
+const CODEX_SHOWN = 24
+/** Codex flags whose name has `fq` in it: names that start with it first, then a word that does, then the rest. */
+function codexMatches(list: CodexHit[], fq: string): CodexHit[] {
+  const rank = (k: string) => (k.startsWith(fq) ? 0 : k.includes(` ${fq}`) || k.includes(`(${fq}`) ? 1 : 2)
+  return list.filter(h => h.key.includes(fq)).map(h => ({ h, r: rank(h.key) }))
+    .sort((a, b) => a.r - b.r || a.h.key.localeCompare(b.h.key)).map(x => x.h)
+}
+function useCodexSearch(fq: string) {
+  const want = fq.length >= 2
+  const [list, setList] = useState<CodexHit[] | null>(codexList)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    if (!want || list) return
+    let live = true
+    setFailed(false)
+    loadCodexList().then(l => { if (live) setList(l) }).catch(() => { if (live) setFailed(true) })
+    return () => { live = false }
+  }, [want, list, attempt])
+  const hits = useMemo(() => (want && list ? codexMatches(list, fq) : []), [want, list, fq])
+  return { want, hits, loading: want && !list && !failed, failed: want && failed, retry: () => setAttempt(a => a + 1) }
+}
+
 function TemplatesPanel({ onPick, onMix, mode, onMode: setMode, mixedWith, current, mixInto }:
   { onPick: (d: Design) => void; onMix: (code: string) => void; mode: "start" | "mix"; onMode: (m: "start" | "mix") => void
     mixedWith?: string; current: string; mixInto: string }) {
@@ -2960,6 +3138,8 @@ function TemplatesPanel({ onPick, onMix, mode, onMode: setMode, mixedWith, curre
   }, [q, region])
   const layouts = useMemo(() => LAYOUTS.map(l => ({ ...l, uri: svgDataUri(layoutSvg(l.body)) })), [])
   const showLayouts = mode === "start" && !q.trim() && region === "All"
+  // Starting from a flag, the search reaches the whole Codex too.
+  const codex = useCodexSearch(mode === "start" && region === "All" ? fold(q.trim()) : "")
 
   return (
     <div className="fs-panel">
@@ -2974,7 +3154,7 @@ function TemplatesPanel({ onPick, onMix, mode, onMode: setMode, mixedWith, curre
       )}
       <label className="fs-searchbox">
         <Search size={16} color={T.muted} aria-hidden="true" />
-        <input id="fs-search" className="fs-search bare" placeholder={`Search ${FLAGS.length} flags`} value={q}
+        <input id="fs-search" className="fs-search bare" placeholder={mode === "start" ? `Search ${CODEX_COUNTS.mega.toLocaleString("en-US")} flags` : `Search ${FLAGS.length} flags`} value={q}
           onChange={e => setQ(e.target.value)} aria-label="Search flags" />
       </label>
       <div className="fs-chips" role="radiogroup" aria-label="Region">
@@ -3009,7 +3189,35 @@ function TemplatesPanel({ onPick, onMix, mode, onMode: setMode, mixedWith, curre
           </button>
         ))}
       </div>
-      {!flags.length && <span style={{ fontSize: 13, color: T.muted }}>No flag matches "{q}". Try another name.</span>}
+      {!flags.length && !codex.want && <span style={{ fontSize: 13, color: T.muted }}>No flag matches "{q}". Try another name.</span>}
+      {codex.want && (
+        <>
+          <h2 className="fs-h">From the Codex</h2>
+          {codex.loading ? <span role="status" style={{ fontSize: 13, color: T.muted }}>Searching the Codex…</span>
+            : codex.failed ? (
+              <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 13, color: T.muted }}>
+                The Codex didn't load. Check your connection.
+                <button className="fs-mini" onClick={codex.retry}><RefreshCw size={12} /> Try again</button>
+              </span>
+            ) : codex.hits.length ? (
+              <>
+                <div className="fs-tgrid">
+                  {codex.hits.slice(0, CODEX_SHOWN).map(h => (
+                    <button key={h.key} className={`fs-card${current === h.base ? " on" : ""}`} onClick={() => onPick(newDesign(h.base, remixName(h.title)))}>
+                      <img src={commonsThumb(h.url)} alt="" loading="lazy" decoding="async" className="fs-thumb" />
+                      <span>{h.title}</span>
+                      {!/\.svg$/i.test(h.url) && <small className="fs-cardtag">Picture: add symbols over it</small>}
+                    </button>
+                  ))}
+                </div>
+                <span style={{ fontSize: 12, color: T.muted }}>
+                  {codex.hits.length > CODEX_SHOWN ? `The first ${CODEX_SHOWN} of ${codex.hits.length.toLocaleString("en-US")}. Type more of the name to narrow it down. ` : ""}
+                  Historical, pride, regional, city and other flags from the Codex. A flag drawn in shapes can be recoloured shape by shape.
+                </span>
+              </>
+            ) : <span style={{ fontSize: 13, color: T.muted }}>{flags.length ? "No other flag in the Codex matches." : `No flag matches "${q.trim()}". Try another name.`}</span>}
+        </>
+      )}
     </div>
   )
 }
@@ -3117,8 +3325,12 @@ function MinePanel({ saved, current, state, onSave, onOpen, onDelete, onDuplicat
 // grip drags it up or down, and "Select several" picks a group to hide, move,
 // recolour or delete together.
 const PIECES_SHOWN = 24
-function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub, preview, onPickOv, onPickPart, onClear, onHide, onMove, onPlace, onDuplicate, onDelete, onEdit, onLock, baseLocked, onBaseLock, armsOpen, onArmsToggle, armsParts, liftFor }: {
+function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub, preview, onPickOv, onPickPart, onClear, onHide, onMove, onPlace, onDuplicate, onDelete, onEdit, onLock, baseLocked, onBaseLock, armsOpen, onArmsToggle, armsParts, liftFor, picture, busy }: {
   overlays: Overlay[]; partRows: PartRow[]; sel: Sel; multi: boolean; wide: boolean; onMulti: (on: boolean) => void
+  /** The flag is a picture (a Codex flag that isn't drawn in shapes): it has no pieces. */
+  picture: boolean
+  /** Whether a finger (or the mouse) is down on the flag right now. */
+  busy: () => boolean
   /** Lock a layer in place, or unlock it; the same for the flag's own artwork (all its pieces). */
   onLock: (id: string) => void; baseLocked: boolean; onBaseLock: () => void
   armsOpen: (id: string) => boolean; onArmsToggle: (id: string) => void; armsParts: (o: Overlay) => ReactNode
@@ -3137,13 +3349,25 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
   const showAll = allPieces || lastOn >= PIECES_SHOWN || partRows.length <= PIECES_SHOWN + 4
   const pieces = showAll ? partRows : partRows.slice(0, PIECES_SHOWN)
 
-  // Bring the selected row into view when it was picked on the flag.
+  // Bring the selected row into view when it was picked on the flag. Picked by
+  // a finger still on the flag (a layer dragged there), it waits till the
+  // finger lifts: on a phone scrolled to the top the flag isn't pinned yet, so
+  // scrolling the page then would move the flag out from under the finger.
   const listRef = useRef<HTMLDivElement>(null)
   const selKey = JSON.stringify(sel)
   useEffect(() => {
-    const row = listRef.current?.querySelector<HTMLElement>(".fs-prow.on") ?? listRef.current?.querySelector<HTMLElement>(".fs-lrow.on")
-    row?.scrollIntoView?.({ block: "nearest" })
-  }, [selKey])
+    const show = () => {
+      const row = listRef.current?.querySelector<HTMLElement>(".fs-prow.on") ?? listRef.current?.querySelector<HTMLElement>(".fs-lrow.on")
+      row?.scrollIntoView?.({ block: "nearest" })
+    }
+    if (!busy()) { show(); return }
+    let frame = 0
+    const off = () => { window.removeEventListener("pointerup", up, true); window.removeEventListener("pointercancel", up, true) }
+    const up = () => { off(); frame = requestAnimationFrame(show) }
+    window.addEventListener("pointerup", up, true)
+    window.addEventListener("pointercancel", up, true)
+    return () => { off(); cancelAnimationFrame(frame) }
+  }, [selKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Drag to reorder by the grip: rows are all one height, so the finger's
   // travel says how many places it moved; the rows in between make room.
@@ -3317,7 +3541,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
       {!showAll && (
         <button className="fs-secondary" onClick={() => setAllPieces(true)}>Show all {partRows.length} pieces</button>
       )}
-      {!partRows.length && <span role="status" style={{ fontSize: 13, color: T.muted }}>Loading the flag's pieces…</span>}
+      {!partRows.length && <span role="status" style={{ fontSize: 13, color: T.muted }}>{picture ? "This flag is a picture, so it has no pieces to recolour." : "Loading the flag's pieces…"}</span>}
     </div>
   )
 }
@@ -3519,6 +3743,21 @@ function ArtTile({ src, light }: { src: string; light?: boolean }) {
   )
 }
 
+/** The line under Export's credits: what comes from Wikimedia Commons, and
+ *  whether to credit it. `flag`: the flag's own artwork (a Codex flag), whose
+ *  licence may be unknown here (only its Commons page says). */
+function creditNote(o: { flag: "" | "unknown" | "needs" | "free"; arms: boolean; art: boolean; artNeeds: boolean }): string {
+  const things = [o.flag ? "the flag's artwork" : "", o.arms ? "these coats of arms" : "", o.art ? "these symbols" : ""].filter(Boolean)
+  const list = things.length > 1 ? `${things.slice(0, -1).join(", ")} and ${things[things.length - 1]}` : things[0] ?? ""
+  const many = things.length > 1 || o.arms || o.art
+  let text = `${list.charAt(0).toUpperCase()}${list.slice(1)} ${many ? "come" : "comes"} from Wikimedia Commons.`
+  if (o.flag === "unknown") text += " The flag's page there gives its licence."
+  if (o.flag === "unknown" || o.flag === "needs" || o.arms || o.artNeeds) {
+    text += ` Credit ${many ? "them" : "it"} when you post your flag${o.flag === "unknown" ? "." : "; the nation card does it for you."}`
+  } else text += ` ${many ? "Their licences ask" : "Its licence asks"} for no credit, though it's kind to give one.`
+  return text
+}
+
 /** "Image: Wikimedia Commons ↗ · Sodacan · CC BY-SA 3.0", as the Codex credits a coat of arms. */
 function ArmsCreditText({ c }: { c: ArmsCredit }) {
   return (
@@ -3716,6 +3955,7 @@ const CSS = `
 .fs-border-grip:hover .fs-grip { opacity: 1; fill: ${T.cyan}; }
 .fs-box { fill: none; stroke: ${T.cyan}; stroke-width: 1.5; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; pointer-events: none; }
 .fs-box.hidden { stroke: ${T.muted}; }
+.fs-box.locked { stroke: ${T.text}; stroke-width: 2; stroke-dasharray: 6 4; }
 .fs-knob { fill: ${T.surface}; stroke: ${T.cyan}; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .fs-handle { cursor: grab; } .fs-handle.resize { cursor: nwse-resize; } .fs-handle.del { cursor: pointer; }
 .fs-handle.stretch.x { cursor: ew-resize; } .fs-handle.stretch.y { cursor: ns-resize; }
@@ -3867,6 +4107,7 @@ const CSS = `
 .fs-card:hover { border-color: ${T.lineHi}; }
 .fs-card.on { border-color: ${ACC}; box-shadow: 0 0 0 1px ${ACC}; }
 .fs-card span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.fs-cardtag { font-size: 11px; color: ${T.muted}; line-height: 1.3; }
 .fs-thumb { width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: ${T.surfaceHi}; border-radius: 4px; display: block; box-shadow: 0 0 0 1px ${tint(T.text, 0.08)}; }
 .fs-mine-open { display: grid; gap: 6px; border: 0; background: transparent; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; min-width: 0; }
 .fs-mini { display: inline-flex; align-items: center; justify-content: center; gap: 4px; justify-self: start; min-height: 44px; min-width: 44px; border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.muted}; border-radius: 8px; padding: 0 12px; font-size: 12px; font-weight: 600; cursor: pointer; }

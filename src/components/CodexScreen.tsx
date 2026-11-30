@@ -15,6 +15,7 @@ import AdBox from './AdBox'
 import { AD_SLOTS } from '../ads'
 import { LineIcon, ChevronLeftIcon } from './icons'
 import { useBackToClose } from '../utils/backClose'
+import RemixButton from './RemixButton'
 import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History, Shuffle } from 'lucide-react'
 
 // The list opens on FLAGS alone. Everything else loads on demand, once: a
@@ -359,7 +360,8 @@ function OtherFlagsResults({ matches }: { matches: MegaFlag[] }) {
         {matches.map(m => {
           const open = openKey === m.title
           return (
-            <button key={m.title} onClick={() => setOpenKey(o => o === m.title ? null : m.title)} aria-expanded={open}
+            <div key={m.title}>
+            <button onClick={() => setOpenKey(o => o === m.title ? null : m.title)} aria-expanded={open}
               className="geo-tap w-full px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
               style={{ background: open ? tint(ACCENT.codex, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
               <div className="flex items-center gap-3">
@@ -375,6 +377,8 @@ function OtherFlagsResults({ matches }: { matches: MegaFlag[] }) {
               </div>
               {open && <p className="text-xs leading-relaxed mt-2.5" style={{ color: T.muted, lineHeight: 1.6 }}>{m.fact}</p>}
             </button>
+            {open && <RemixButton url={m.url} name={m.title} style={{ margin: '8px 0 6px 6px' }} />}
+            </div>
           )
         })}
       </div>
@@ -425,7 +429,8 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
           {flags.map(f => {
             const showNote = openFlag === f.id
             return (
-              <button key={f.id} onClick={() => setOpenFlag(o => o === f.id ? null : f.id)} aria-expanded={showNote}
+              <div key={f.id}>
+              <button onClick={() => setOpenFlag(o => o === f.id ? null : f.id)} aria-expanded={showNote}
                 className="geo-tap w-full px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
                 style={{ background: showNote ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
                 <div className="flex items-center gap-3">
@@ -446,6 +451,8 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
                 </div>
                 {showNote && <p className="text-xs leading-relaxed mt-2.5" style={{ color: T.muted, lineHeight: 1.65 }}>{f.note}</p>}
               </button>
+              {showNote && !f.noFlag && <RemixButton url={f.flagUrl} name={f.name} style={{ margin: '8px 0 6px 6px' }} />}
+              </div>
             )
           })}
         </div>
@@ -531,7 +538,8 @@ function SignalCodexSection() {
           {flags.map(f => {
             const showNote = openFlag === f.id
             return (
-              <button key={f.id} onClick={() => setOpenFlag(o => o === f.id ? null : f.id)} aria-expanded={showNote}
+              <div key={f.id}>
+              <button onClick={() => setOpenFlag(o => o === f.id ? null : f.id)} aria-expanded={showNote}
                 className="geo-tap w-full px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
                 style={{ background: showNote ? tint(T.cyan, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
                 <div className="flex items-center gap-3">
@@ -548,6 +556,8 @@ function SignalCodexSection() {
                   <p className="text-xs leading-relaxed mt-2.5" style={{ color: T.muted, lineHeight: 1.65 }}>{f.note}</p>
                 )}
               </button>
+              {showNote && <RemixButton url={f.flagUrl} name={f.name} style={{ margin: '8px 0 6px 6px' }} />}
+              </div>
             )
           })}
         </div>
@@ -613,6 +623,7 @@ function GalleryRow({ row, color, open, onToggle }: { row: GRow; color: string; 
               Source: Wikimedia Commons ↗
             </a>
           )}
+          <div><RemixButton url={row.file} name={row.title} style={{ marginTop: 8 }} /></div>
         </div>
       )}
     </div>
@@ -931,6 +942,7 @@ function StateFlagDetail({ flag: x, current, color, title, commons, licenceUrl }
         {' · '}
         {licenceUrl ? <a href={licenceUrl} target="_blank" rel="noopener noreferrer" style={{ ...link, whiteSpace: 'nowrap' }}>{x.licence}</a> : x.licence}
       </p>
+      <RemixButton url={x.flagUrl} name={title} style={{ marginTop: 10 }} />
     </div>
   )
 }
@@ -1049,6 +1061,7 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
                     <div style={factStyle} onClick={() => setOpenKey(null)}>
                       <div className="geo-display" style={{ fontSize: 12, fontWeight: 700, color: T.text, marginBottom: 3, lineHeight: 1.2 }}>{f.title}</div>
                       <div style={{ fontSize: 10.5, color: T.muted, lineHeight: 1.45 }}>{f.fact}</div>
+                      <RemixButton url={f.url} name={f.title} style={{ marginTop: 8, width: '100%', fontSize: 12, padding: '0 8px' }} />
                     </div>
                   )}
                 </div>

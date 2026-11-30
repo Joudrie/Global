@@ -31,6 +31,9 @@ import { gameSnapshot } from "../utils/backup"
 const CodexScreenLazy = lazy(() => import("./CodexScreen"))
 // The You tab (your profile, progress, sign-in) loads when it's opened.
 const YouTabLazy = lazy(() => import("./YouTab"))
+// Today's flag brief (Flag Studio's design challenge of the day): its themes load with Today, not with
+// the app. If its chunk can't load, Today goes on without it.
+const FlagBriefCard = lazy(() => import("./FlagBriefCard").catch(() => ({ default: () => <></> })))
 
 interface Props {
   state: AppState
@@ -344,6 +347,9 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
           })}
         </div>
       </div>
+
+      {/* Flag Studio's design brief of the day (components/FlagBriefCard.tsx) */}
+      <Suspense fallback={<div aria-hidden style={{ minHeight: 132 }} />}><FlagBriefCard /></Suspense>
 
       {/* Flag News: the latest flag change, one compact row (components/FlagNewsCard.tsx) */}
       <FlagNewsCard onOpen={() => onNavigate("flagnews")} />
