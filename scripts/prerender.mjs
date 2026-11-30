@@ -1019,7 +1019,7 @@ ${NEWS.FLAG_NEWS.map(n => `
     <h2 class="entry-title">${esc(n.title)}</h2>
     ${flags(n)}
     <p>${esc(n.body)}</p>
-    <p class="small muted">Sources: ${n.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join(' · ')}</p>
+    <p class="small muted">Sources: ${n.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join(', ')}</p>
   </div>
 </article>`).join('')}
 <p>Every story is checked against at least two sources. Spot a mistake, or a flag change we missed? <a href="/contact/">Tell us</a>.</p>
