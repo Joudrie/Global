@@ -32,10 +32,10 @@ export const UK_NATIONS: UKNation[] = [
         note: "A red cross on white, adopted by England from the late 13th century after St George became the realm's patron. It later formed the base of the Union Flag and is still flown as England's national flag today.",
       },
       {
-        fromYear: 1198, toYear: 1707,
+        fromYear: 1198, toYear: 1340,
         flagUrl: fp("Royal_banner_of_England.svg"),
         label: "Royal Banner of England (Three Lions)",
-        note: "The three gold lions (leopards) on red were the royal arms of the Plantagenet kings from Richard I onwards. As a banner it represented the monarch and the Kingdom of England until the 1707 union, and the lions survive in the Royal Standard and on England's sporting badges.",
+        note: "The three gold lions (leopards) on red were the royal arms of the Plantagenet kings from Richard I, who took them up in 1198. In 1340 Edward III quartered them with the arms of France to press his claim to its throne, and the lions survive in the Royal Standard and on England's sporting badges.",
       },
       {
         fromYear: 654, toYear: 954,
@@ -88,16 +88,16 @@ export const UK_NATIONS: UKNation[] = [
         note: "The red dragon on a green-and-white field, made the official flag of Wales in 1959. The dragon is one of Britain's oldest emblems, linked to the Welsh kings and the legend of Myrddin (Merlin). Uniquely, Wales is not represented on the Union Jack.",
       },
       {
+        fromYear: 1900, toYear: null,
+        flagUrl: fp("Flag_of_Saint_David.svg"),
+        label: "St David's Flag",
+        note: "A gold cross on black for Dewi Sant (St David), the 6th-century patron saint of Wales. Its origins are obscure: it seems to have appeared in the early 20th century and was little known until the 1990s. It is flown especially on St David's Day (1 March).",
+      },
+      {
         fromYear: 1400, toYear: 1415,
         flagUrl: fp("Glyndwr's_Banner.svg"),
         label: "Owain Glyndŵr's Banner",
         note: "The four lions rampant, quartered gold and red, were the arms of Owain Glyndŵr, the last native Welshman to hold the title Prince of Wales. He raised this banner during his revolt against English rule (1400–1415) and it remains a symbol of Welsh independence.",
-      },
-      {
-        fromYear: 1120, toYear: null,
-        flagUrl: fp("Flag_of_Saint_David.svg"),
-        label: "St David's Flag",
-        note: "A gold cross on black, the banner of Dewi Sant (St David), patron saint of Wales. Flown especially on St David's Day (1 March), it serves as an alternative Welsh flag rooted in the early medieval Welsh church.",
       },
     ],
   },

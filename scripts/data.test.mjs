@@ -712,3 +712,38 @@ test('Two Truths: the lie is always false and the truths are always true', () =>
   }
   for (const type of ['capital', 'region', 'borderCount', 'border', 'areaCmp', 'popCmp']) assert.ok(lies[type] > 50, `${type}: ${lies[type]} lies`)
 })
+
+// ── Subdivisions, territories and UK nations (fact-checked 2026-11-30) ───────
+test('subdivision lists follow recent reorganisations, and each count matches its list', async () => {
+  const { CHALLENGE_CONTINENTS } = await src('data/challenges.ts')
+  const countries = CHALLENGE_CONTINENTS.flatMap(c => c.countries)
+  const total = code => countries.find(c => c.code === code).subRegions.filter(s => !s.groupHeader).length
+  const NOW = { VN: 34, DZ: 69, AO: 21, BF: 17, BI: 5, ML: 20, CF: 20, PH: 18, LA: 18, TL: 14, TH: 77, US: 56,
+    ID: 38, KE: 47, NG: 37, LK: 9, PL: 16, SA: 13, GH: 16, SN: 14, ET: 14, NO: 15 }
+  for (const [code, n] of Object.entries(NOW)) assert.equal(total(code), n, code)
+  // "16 Voivodeships" counts the list exactly (a title with a "+" adds a capital or territory).
+  for (const c of countries) {
+    const m = c.subTitle.match(/^(\d+) [^\d+·,]+$/)
+    if (m) assert.equal(total(c.code), Number(m[1]), `${c.code}: "${c.subTitle}" but ${total(c.code)} listed`)
+  }
+  const codes = countries.flatMap(c => c.subRegions.map(s => s.code))
+  assert.equal(new Set(codes).size, codes.length, 'subdivision codes are unique')
+})
+
+test('territories never show a stand-in flag, and UK nation histories run newest first', async () => {
+  const { TERRITORIES } = await src('data/territories.ts')
+  const { UK_NATIONS } = await src('data/ukNations.ts')
+  const all = Object.values(TERRITORIES).flat()
+  // Commons' "Flag of the Cocos (Keeling) Islands" now redirects to Australia's flag.
+  const cocos = all.find(t => t.name === 'Cocos (Keeling) Islands')
+  assert.ok(cocos.noFlag && !cocos.flagUrl)
+  for (const t of all) assert.equal(!t.flagUrl, !!t.noFlag, t.name)
+  assert.match(all.find(t => t.name === 'British Indian Ocean Territory').note, /not come into force/)
+  assert.doesNotMatch(all.find(t => t.name === 'Martinique').note, /with a hummingbird/)
+  for (const n of UK_NATIONS) {
+    const years = n.flagHistory.map(h => h.fromYear)
+    assert.deepEqual(years, [...years].sort((a, b) => b - a), `${n.name}: newest first`)
+  }
+  const banner = UK_NATIONS[0].flagHistory.find(h => /Three Lions/.test(h.label))
+  assert.equal(banner.toYear, 1340, 'quartered with France in 1340')
+})

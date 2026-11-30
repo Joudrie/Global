@@ -4,16 +4,16 @@
 // the data: update them when the galleries change.
 export const CODEX_COUNTS = {
   /** Mega Codex A–Z: every flag in the app (megaCodex.ts ALL_FLAGS_AZ). */
-  mega: 5057,
+  mega: 5051,
   /** Peoples & Cultures rows (codexGalleries.ts peoplesRegions). */
-  peoples: 1148,
+  peoples: 1147,
   /** The Identity categories shown as their own sections, in order. */
   identity: [["Pride & LGBTQ+", 44], ["Separatist & Autonomous", 142], ["Civic & Ideological", 42]] as [string, number][],
   micronations: 58,
   /** Extinct & Former States rows (codexGalleries.ts extinctRegions). */
   extinct: 565,
   /** City Flags (beta): Europe's and the U.S. cities (cityAtlas.ts ALL_ATLAS_CITIES). */
-  cities: 613,
+  cities: 609,
   orgs: 67,
   signal: 27,
   /** Coats of arms (beta): countries with one so far (coatsOfArms.ts COATS_OF_ARMS). */

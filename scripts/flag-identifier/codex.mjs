@@ -1983,7 +1983,6 @@ export const CODEX_LINES = {
   "eth:Bandera Front Alliberament Cham.svg": 'hstripes canton / red white blue / crescent star manystripes',
   "eth:Malay tricolour.svg": 'vstripes / green yellow red / ',
   "eth:Flag of Batak.svg": 'hstripes / white black red / ',
-  "eth:Flag of the Cocos (Keeling) Islands.svg": 'unionjack canton / blue red white / star',
   "eth:Flag of Pasundan.svg": 'hstripes / green white / ',
   "eth:Old Flag of Bali.svg": 'hstripes / red white blue / manystripes',
   "eth:Flag of Dayak Besar.svg": 'hstripes / yellow red blue / ',
