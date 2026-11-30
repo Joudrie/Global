@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { IDENTITY_FLAGS } from "../data/identityFlags"
+import { IDENTITY_FLAGS, sameLook } from "../data/identityFlags"
 import type { IdentityCategory, IdentityFlag } from "../data/identityFlags"
 import { T, ACCENT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
@@ -30,12 +30,14 @@ const MODES: { id: ModeId; label: string; icon: string; pool: IdentityFlag[]; ac
 ]
 
 function pickChoices(target: IdentityFlag, pool: IdentityFlag[]): IdentityFlag[] {
-  const sameCat = pool.filter(f => f.id !== target.id && f.category === target.category)
+  // A flag that looks the same as the target's is never offered as a wrong answer.
+  const fair = (f: IdentityFlag) => f.id !== target.id && !sameLook(f.id, target.id)
+  const sameCat = pool.filter(f => fair(f) && f.category === target.category)
   const shuffled = [...sameCat].sort(() => Math.random() - 0.5)
   const distractors = shuffled.slice(0, 3)
   if (distractors.length < 3) {
     const extra = pool
-      .filter(f => f.id !== target.id && !distractors.some(d => d.id === f.id))
+      .filter(f => fair(f) && !distractors.some(d => d.id === f.id))
       .sort(() => Math.random() - 0.5)
       .slice(0, 3 - distractors.length)
     distractors.push(...extra)

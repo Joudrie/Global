@@ -1744,7 +1744,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   },
   {
     id: "cabinda", name: "Republic of Cabinda", era: "1975–present", region: "Africa & Middle East",
-    flagUrl: fp("Flag_of_the_Republic_of_Cabinda.svg"), relatedCode: "AO",
+    flagUrl: fp("Flag_of_Cabinda_(FLEC_propose).svg"), relatedCode: "AO",
     note: "An oil-rich exclave separated from the rest of Angola by a strip of DR Congo; its separatist movement FLEC has flown this blue-yellow-red flag with a star in a long, low-level independence struggle.",
   },
   {

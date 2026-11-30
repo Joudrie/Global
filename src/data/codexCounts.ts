@@ -4,9 +4,9 @@
 // the data: update them when the galleries change.
 export const CODEX_COUNTS = {
   /** Mega Codex A–Z: every flag in the app (megaCodex.ts ALL_FLAGS_AZ). */
-  mega: 5051,
+  mega: 5049,
   /** Peoples & Cultures rows (codexGalleries.ts peoplesRegions). */
-  peoples: 1147,
+  peoples: 1145,
   /** The Identity categories shown as their own sections, in order. */
   identity: [["Pride & LGBTQ+", 44], ["Separatist & Autonomous", 142], ["Civic & Ideological", 42]] as [string, number][],
   micronations: 58,

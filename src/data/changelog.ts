@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Pride and identity flags, checked",
+    items: [
+      "All 424 pride, identity, regional and movement flags were checked: 117 notes or pictures corrected.",
+      "Right pictures for the polyamory, queer, omnisexual and peace flags, and for Normandy, Friuli, Cabinda and Novorossiya.",
+      "The identity quiz and Pride Roulette never offer two flags that look the same, such as the lipstick and pink lesbian flags.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "US city flags and provinces, checked",
     items: [
       "US City Flags: Anaheim, Riverside, Irving, Grand Rapids and Tempe now show their current flags, and every note describes the flag you see.",
