@@ -7,13 +7,14 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { X, Dices, Undo2, Check } from "lucide-react"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import {
   FLAG_W, composeFull, baseTextSync, loadBase, ensureEmblems, overlayBody, overlayTransform, armsPreviewInner, overlaySize,
 } from "../utils/flagStudio"
 import type { Design, Overlay } from "../utils/flagStudio"
 import { variations, rerollRiff, riffKey, flagHeight } from "../utils/flagVariations"
 import type { Riff, RiffContext } from "../utils/flagVariations"
+import { keepTabInside } from "../utils/focusTrap"
 
 interface Props {
   design: Design
@@ -181,12 +182,7 @@ export default function FlagStudioVariations({ design, baseText, context, canUnd
       e.stopPropagation()
       if (e.key === "Escape") { e.preventDefault(); close.current(); return }
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z") { e.preventDefault(); undoRef.current(); return }
-      if (e.key !== "Tab" || !rootRef.current) return
-      const els = [...rootRef.current.querySelectorAll<HTMLElement>("button:not(:disabled)")]
-      if (!els.length) return
-      const first = els[0], last = els[els.length - 1], at = document.activeElement
-      if (e.shiftKey && (at === first || at === headRef.current)) { e.preventDefault(); last.focus() }
-      else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus() }
+      keepTabInside(e, rootRef.current)
     }
     window.addEventListener("keydown", onKey, true)
     const overflow = document.body.style.overflow
@@ -245,7 +241,7 @@ export default function FlagStudioVariations({ design, baseText, context, canUnd
       <div key={`${cell}|${k}`} className="fv-tile">
         <button className="fv-pick" onClick={() => pick(i)} aria-label={`Use this idea: ${r.label}`}>
           <span className="fv-frame"><Thumb design={r.design} text={textFor(r.design)} uid={`fv${cell}`} frame={frame} tick={tick} /></span>
-          <span className="fv-label" title={r.label}>{r.lines.map(l => <span key={l}>{l}</span>)}</span>
+          <span className="fv-label" title={r.label}>{r.lines.flatMap((l, j) => [...(j ? [" "] : []), <span key={l}>{l}</span>])}</span>
         </button>
         <button className="fv-dice" onClick={() => reroll(i)} aria-label={`Another idea instead of ${r.label}`} title="Another idea"><Dices size={16} /></button>
       </div>
@@ -311,13 +307,11 @@ const CSS = `
 /* One line on a big tile; a long one ends in an ellipsis (the whole label is its title). */
 .fv-label { display: block; align-self: center; min-width: 0; padding: 0 44px 0 8px; font-size: 13px; font-weight: 600; line-height: 1.25; color: ${T.muted};
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fv-label > span + span { margin-left: .3em; }
 .fv-tile.you .fv-label { padding-right: 8px; color: ${T.text}; font-weight: 700; }
 /* A phone's tiles are about 110px across: two short lines, a little smaller, so most labels fit whole. */
 @media (max-width: 480px) {
   .fv-label { display: grid; font-size: 11px; padding-left: 6px; }
   .fv-label > span { overflow: hidden; text-overflow: ellipsis; }
-  .fv-label > span + span { margin-left: 0; }
   .fv-tile.you .fv-label { font-size: 13px; }
 }
 .fv-dice { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: ${T.muted}; cursor: pointer; touch-action: manipulation; }
@@ -336,7 +330,7 @@ const CSS = `
 .fv-actions .fv-primary { flex-grow: 1.5; }
 .fv-actions svg { flex: none; }
 .fv-primary, .fv-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.fv-primary { background: ${ACCENT.play}; border: 1px solid ${ACCENT.play}; color: ${T.onAccent}; }
+.fv-primary { background: ${ink(ACCENT.play, T.onAccent)}; border: 1px solid ${ink(ACCENT.play, T.onAccent)}; color: ${T.onAccent}; }
 .fv-secondary { background: ${T.surface}; border: 1px solid ${T.line}; color: ${T.text}; }
 .fv-secondary:hover:not(:disabled) { border-color: ${T.lineHi}; }
 .fv-primary:disabled, .fv-secondary:disabled { opacity: .45; cursor: default; }

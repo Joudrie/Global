@@ -11,11 +11,12 @@
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { X, Download, Share2 } from "lucide-react"
-import { T, ACCENT, FONT } from "../ui/tokens"
+import { T, ACCENT, FONT, ink } from "../ui/tokens"
 import { composeFull, ensureEmblems, loadBase, countryBase, downloadBlob, fileSlug, FLAG_W } from "../utils/flagStudio"
 import type { Design } from "../utils/flagStudio"
 import { clothFrame, stripCount, swayAngle, pickLineup, POLE_WIND, LINEUP_WIND, HAND_WIND } from "../utils/flagWave"
 import type { ClothFrame, Wind } from "../utils/flagWave"
+import { keepTabInside } from "../utils/focusTrap"
 
 type Scene = "pole" | "lineup" | "hand"
 const SCENES: { id: Scene; label: string }[] = [
@@ -416,12 +417,7 @@ export default function FlagWave({ baseText, design, onClose }: Props) {
     const onKey = (e: KeyboardEvent) => {
       e.stopPropagation()
       if (e.key === "Escape") { e.preventDefault(); close.current(); return }
-      if (e.key !== "Tab" || !rootRef.current) return
-      const els = [...rootRef.current.querySelectorAll<HTMLElement>("button:not(:disabled)")]
-      if (!els.length) return
-      const first = els[0], last = els[els.length - 1], at = document.activeElement
-      if (e.shiftKey && (at === first || at === headRef.current)) { e.preventDefault(); last.focus() }
-      else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus() }
+      keepTabInside(e, rootRef.current)
     }
     window.addEventListener("keydown", onKey, true)
     const overflow = document.body.style.overflow
@@ -625,7 +621,7 @@ const CSS = `
 .fw-actions { display: flex; gap: 8px; }
 .fw-actions button { flex: 1; }
 .fw-primary, .fw-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
-.fw-primary { background: ${ACCENT.play}; border: 1px solid ${ACCENT.play}; color: ${T.onAccent}; }
+.fw-primary { background: ${ink(ACCENT.play, T.onAccent)}; border: 1px solid ${ink(ACCENT.play, T.onAccent)}; color: ${T.onAccent}; }
 .fw-secondary { background: ${T.surface}; border: 1px solid ${T.line}; color: ${T.text}; }
 .fw-secondary:hover:not(:disabled) { border-color: ${T.lineHi}; }
 .fw-primary:disabled, .fw-secondary:disabled { opacity: .5; cursor: default; }

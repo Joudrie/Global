@@ -1,7 +1,8 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react"
 import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react"
 import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X, Eye, EyeOff, GripVertical, Check, Palette, ChevronDown, Layers as LayersIcon, Lock, LockOpen, FlipHorizontal2, FlipVertical2, SquareSplitHorizontal, Share2, CopyPlus, LayoutGrid, Save, Move, RotateCcw, Globe, Image as ImageIcon } from "lucide-react"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
+import { keepTabInside } from "../utils/focusTrap"
 import { BackButton } from "./ui"
 import FlagImage from "./FlagImage"
 import { useFlagTwins, TwinCard, distinctiveCheck } from "./FlagStudioTwins"
@@ -2144,7 +2145,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   const phoneTools = <div className="fs-tools">{eyebrow}<span style={{ flex: 1 }} />{randomShuffle}</div>
 
   const stripEl = (
-    <div className="fs-strip" aria-label="Colours in this flag">
+    <div className="fs-strip" role="group" aria-label="Colours in this flag">
       <span className="fs-label">In this flag</span>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {strip.map(c => {
@@ -2176,7 +2177,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     const chips = list && (allArmsColours ? list : list.slice(0, ARMS_CHIPS))
     const on = sel?.k === "ov" ? sel.arms?.hex : undefined
     return (
-      <div className="fs-astrip" aria-label="Colours in this coat of arms">
+      <div className="fs-astrip" role="group" aria-label="Colours in this coat of arms">
         <span className="fs-label">In this coat of arms</span>
         {list && chips ? (
           <>
@@ -2448,7 +2449,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     )
   }
   const nudgeRow = (ids: string[]) => (
-    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} aria-label="Move">
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} role="group" aria-label="Move">
       <IconBtn label="Move left" onClick={() => nudge(ids, -10, 0)}><ArrowLeft size={16} /></IconBtn>
       <IconBtn label="Move up" onClick={() => nudge(ids, 0, -10)}><ArrowUp size={16} /></IconBtn>
       <IconBtn label="Move down" onClick={() => nudge(ids, 0, 10)}><ArrowDown size={16} /></IconBtn>
@@ -3045,18 +3046,21 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   const phoneTabs: [Tab, string][] = [["edit", "Edit"], ["layers", "Layers"], ["templates", "Templates"], ["symbols", "Symbols"], ["emblems", "Emblems"], ["export", "Export"], ["mine", "My flags"]]
   const leftTab: Tab = leftTabs.some(([t]) => t === tab) ? tab : "templates"
   const askDialog = ask && <AskDialog lost={ask.lost} current={design.id} saved={saved} onChoose={finishAsk} />
+  // The page's one heading for a screen reader; the eyebrow and the name field show it.
+  const heading = <h1 className="sr-only">Flag Studio</h1>
 
   return wide ? (
     <div className="fs-root" ref={rootRef}>
       <style>{CSS}</style>
+      {heading}
       {header}
       <div className="fs-grid">
-        <aside className="fs-left">
+        <aside className="fs-left" aria-label="Templates, symbols and layers">
           <TabBar tabs={leftTabs} tab={leftTab} onTab={setTab} />
           {content[leftTab]}
         </aside>
         {stage}
-        <aside className="fs-right">
+        <aside className="fs-right" aria-label="Edit and export">
           {editPanel}
           {exportPanel}
         </aside>
@@ -3070,6 +3074,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     // controls clear of the browser's own bar at the bottom of the screen.
     <div className="fs-root fs-phone" ref={rootRef}>
       <style>{CSS}</style>
+      {heading}
       {phoneBar}
       {phoneTools}
       {stage}
@@ -3665,7 +3670,7 @@ function EmblemsPanel({ mode, onMode, arms, onAdd, onAddArms, onError }: {
         <>
           <div className="fs-egrid">
             {armsList.map(a => (
-              <button key={a.code} className="fs-card fs-emb" onClick={() => onAddArms(a)} aria-label={`Add the ${a.name}`} title={a.name}>
+              <button key={a.code} className="fs-card fs-emb" onClick={() => onAddArms(a)} aria-label={`${a.country}: add the ${a.name.charAt(0).toLowerCase()}${a.name.slice(1)}`} title={a.name}>
                 <ArtTile src={a.thumb} light={a.light} />
                 <span>{a.country}</span>
               </button>
@@ -3696,11 +3701,7 @@ function AskDialog({ lost, current, saved, onChoose }: { lost: Design[]; current
     const onKey = (e: KeyboardEvent) => {
       e.stopPropagation()
       if (e.key === "Escape") { e.preventDefault(); choose.current("stay"); return }
-      if (e.key !== "Tab" || !ref.current) return
-      const els = [...ref.current.querySelectorAll<HTMLElement>("button")]
-      const first = els[0], last = els[els.length - 1]
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+      keepTabInside(e, ref.current)
     }
     window.addEventListener("keydown", onKey, true)
     return () => { window.removeEventListener("keydown", onKey, true); back?.focus?.() }
@@ -4055,7 +4056,7 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .fs-sel { animation: none; } }
 .fs-loading { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; color: ${T.muted}; font-size: 14px; }
 .fs-strip { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; padding: 12px 16px; background: ${T.surface}; border-top: 1px solid ${T.line}; }
-.fs-hint { position: absolute; top: -9px; right: -8px; padding: 2px 7px; border-radius: 999px; background: ${ACCENT.play}; color: ${T.onAccent}; font-size: 10px; font-weight: 700; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px rgba(31,58,60,.25); animation: fs-hint-bob 1.6s ease-in-out infinite; }
+.fs-hint { position: absolute; top: -9px; right: -8px; padding: 2px 7px; border-radius: 999px; background: ${ink(ACCENT.play, T.onAccent)}; color: ${T.onAccent}; font-size: 10px; font-weight: 700; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px rgba(31,58,60,.25); animation: fs-hint-bob 1.6s ease-in-out infinite; }
 @keyframes fs-hint-bob { 50% { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .fs-hint { animation: none; } }
 .fs-mixbar { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: ${tint(ACCENT.play, 0.1)}; border-top: 1px solid ${T.line}; font-size: 13px; color: ${T.text}; }
@@ -4127,7 +4128,7 @@ const CSS = `
 .fs-seg button { flex: 1; min-height: 44px; border: 0; background: transparent; padding: 0 4px; font-size: 12px; font-weight: 600; color: ${T.muted}; cursor: pointer; font-variant-numeric: tabular-nums; }
 .fs-seg button.on { background: ${T.text}; color: ${T.surface}; }
 .fs-primary, .fs-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
-.fs-primary { background: ${ACC}; border: 1px solid ${ACC}; color: ${T.onAccent}; }
+.fs-primary { background: ${ink(ACC, T.onAccent)}; border: 1px solid ${ink(ACC, T.onAccent)}; color: ${T.onAccent}; }
 .fs-secondary { background: ${T.surface}; border: 1px solid ${T.line}; color: ${T.text}; }
 .fs-primary:disabled, .fs-secondary:disabled { opacity: .5; cursor: default; }
 /* Flag shape: one row of chips that scrolls sideways on a phone, edge to edge; a 3 × 3 grid on a desktop. */
@@ -4200,8 +4201,10 @@ const CSS = `
 .fs-sec:first-child { border-top: 0; }
 .fs-sech { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
 .fs-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; min-height: 24px; border-radius: 999px; border: 1px solid ${T.line}; background: ${T.bg}; color: ${T.muted}; font-size: 11px; font-weight: 700; }
-.fs-tag.pub { color: ${T.warm}; border-color: ${tint(T.warm, 0.45)}; background: ${tint(T.warm, 0.08)}; }
+/* Make it public: a warm wash, its words dark enough to read on it (on a phone's paper too). */
+.fs-tag.pub { color: ${ink(T.warm, over(T.warm, 0.08, over(T.warm, 0.04, T.bg)))}; border-color: ${tint(T.warm, 0.45)}; background: ${tint(T.warm, 0.08)}; }
 .fs-sec.fs-public { background: ${tint(T.warm, 0.04)}; }
+.fs-sec.fs-public :is(.fs-h, .fs-note) { color: ${ink(T.muted, over(T.warm, 0.04, T.bg))}; }
 .fs-note { font-size: 12px; color: ${T.muted}; line-height: 1.45; }
 .fs-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .fs-row1 { display: grid; }
