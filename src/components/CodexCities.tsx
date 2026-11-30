@@ -73,7 +73,8 @@ function CountryRow({ country: k, color, open, onToggle, openCity, onCity }: {
           <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{k.name}</div>
           <div style={{ color: T.muted, marginTop: 2, fontSize: 11, opacity: 0.75 }}>{cityCount(k.cities.length)}</div>
         </div>
-        <span className="codex-chev" style={{ color, fontSize: 18, transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</span>
+        <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
       </button>
       {open && (
         <div className="carto-slide-up" style={{ margin: '4px 0 8px 12px', paddingLeft: 8, borderLeft: `2px solid ${tint(color, 0.25)}` }}>
@@ -101,7 +102,8 @@ function CityRow({ city: c, color, open, onToggle }: { city: AtlasCity; color: s
           <div className="truncate" style={{ color: T.muted, marginTop: 2, fontSize: 11, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{popLine(c)}</div>
           {c.note && !open && <div className="truncate" style={{ color: T.dim, marginTop: 2, fontSize: 11 }}>{c.note}</div>}
         </div>
-        <span className="codex-chev" style={{ color, fontSize: 16, transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</span>
+        <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
       </button>
       {open && <CityDetail city={c} color={color} />}
     </div>

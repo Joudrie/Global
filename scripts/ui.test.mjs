@@ -228,3 +228,10 @@ test("Flag Outline suggests names in the app's own list, not the browser's", () 
   assert.match(s, /className="absolute left-0 right-0 top-full mt-1 rounded-xl overflow-hidden z-10"/)
   assert.match(s, /pickOnEnter\(matches, input\)/)
 })
+
+test('Codex rows open with drawn chevrons, not text glyphs', () => {
+  for (const f of components.filter(f => /^Codex/.test(f))) {
+    const s = read(`src/components/${f}`)
+    assert.doesNotMatch(s, />[›‹]<|'[›‹]'/, `${f}: use lucide's ChevronDown (or ChevronLeft/Right) instead`)
+  }
+})
