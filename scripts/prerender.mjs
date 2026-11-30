@@ -115,6 +115,9 @@ const flagCard = code => fs.existsSync(path.join(ROOT, 'public/og/flags', `${cod
   ? `${ORIGIN}/og/flags/${code.toLowerCase()}.jpg` : undefined
 const list = xs => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`
 const words = html => html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length
+// A long run of links (a hub's index of entries) as a bulleted list: one
+// column on phones, two from 640px and three from 960px (.index in page()).
+const linkList = links => `<ul class="index">${links.map(a => `<li>${a}</li>`).join('')}</ul>`
 
 const NAV = [
   ['/flags/', 'Country flags'],
@@ -198,7 +201,11 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   p{margin:0 0 14px}
   .muted{color:#5F726D}
   .small{font-size:13px}
-  .index{font-size:14px;line-height:1.9}
+  .index{list-style:none;margin:0 0 14px;padding:0;font-size:15px;line-height:1.45;column-gap:32px}
+  .index li{position:relative;break-inside:avoid;padding:5px 0 5px 16px}
+  .index li::before{content:'';position:absolute;left:2px;top:calc(5px + 0.62em);width:5px;height:5px;border-radius:50%;background:#C8B58C}
+  @media (min-width:640px){.index{columns:2}}
+  @media (min-width:960px){.index{columns:3}}
   .eyebrow{font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#8F6320;margin-bottom:6px}
   .lead{font-size:17px}
   .hero{width:100%;max-width:320px;height:auto;border-radius:10px;border:1px solid #DDCEAF;background:#fff;display:block;margin:18px 0}
@@ -225,6 +232,8 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .game p{margin:2px 0 0;font-size:15px}
   .cta{display:inline-block;margin:24px 0 4px;background:#A85440;color:#FFFCF4;font-weight:700;padding:13px 22px;border-radius:12px;text-decoration:none}
   .cta:hover{color:#FFFCF4;filter:brightness(1.06)}
+  .open-app{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:4px 0 0}
+  .open-app .cta{margin:0}
   .shot{width:100%;height:auto;border-radius:12px;border:1px solid #DDCEAF;display:block;margin:18px 0 6px;box-shadow:0 12px 30px -18px rgba(31,58,60,0.45)}
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0 8px}
   .cards img{width:100%;height:auto;border-radius:10px;border:1px solid #DDCEAF;display:block}
@@ -260,7 +269,7 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
 ${body}
 <footer>
   <p><a href="/">Play Globalio</a><a href="/flags/">Country flags</a><a href="/historical/">Historical flags</a><a href="/identity/">Identity flags</a><a href="/games/">Games</a><a href="/flag-maker/">Flag maker</a><a href="/flag-identifier/">Flag identifier</a></p>
-  <p><a href="/whats-new/">What's new</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
+  <p><a href="/?play=patchnotes">What's new</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
   <p class="credit">© Globalio. Flags, names and dates are researched from Wikipedia, Wikimedia Commons and official sources. Spot a mistake? <a href="/contact/">Tell us</a>.</p>
   <p class="muted">Last updated ${formatDate(LAST_UPDATED)}. New games every month.</p>
 </footer>
@@ -464,7 +473,7 @@ flag and the Confederate battle flag, carry no advertising.</p>
 ${HIST_REGIONS.map(r => {
     const items = HISTORICAL_FLAGS.filter(h => h.region === r)
     return `<h2><a href="/historical/${slug(r)}/">${esc(r)}</a> <span class="muted" style="font-size:15px;font-weight:400">(${items.length})</span></h2>
-<p class="index">${items.map(h => `<a href="/historical/${slug(r)}/#${esc(h.id)}">${esc(h.name)}</a>`).join(' · ')}</p>`
+${linkList(items.map(h => `<a href="/historical/${slug(r)}/#${esc(h.id)}">${esc(h.name)}</a>`))}`
   }).join('\n')}
 <a class="cta" href="/?play=historical">Play the historical flags quiz</a>
 `
@@ -525,7 +534,7 @@ ${ID_CATS.map(c => {
     const items = IDENTITY_FLAGS.filter(f => f.category === c).sort(byTier)
     return `<h2><a href="/identity/${slug(c)}/">${esc(c)}</a> <span class="muted" style="font-size:15px;font-weight:400">(${items.length})</span></h2>
 <p>${esc(ID_INTRO[c] ?? '')}</p>
-<p class="index">${items.map(f => `<a href="/identity/${slug(c)}/#${esc(f.id)}">${esc(f.name)}</a>`).join(' · ')}</p>`
+${linkList(items.map(f => `<a href="/identity/${slug(c)}/#${esc(f.id)}">${esc(f.name)}</a>`))}`
   }).join('\n')}
 <a class="cta" href="/?play=identity">Play the identity flags quiz</a>
 `
@@ -961,6 +970,7 @@ function whatsNewPage() {
 <div class="crumbs"><a href="/">Home</a> › What's new</div>
 <h1>What's new</h1>
 <p class="lead">Globalio gets new games, flags and fixes every month. Here's what changed recently.</p>
+<p class="open-app"><a class="cta" href="/?play=patchnotes">Open the patch notes</a><span class="muted small">The same updates in the app, by day, with a link to each new game.</span></p>
 ${CHANGELOG.map(e => `
 <h2>${esc(e.title)}</h2>
 <p class="muted">${formatDate(e.date)}</p>

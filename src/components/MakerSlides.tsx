@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { Crown } from "lucide-react"
+import { T, FONT, tint } from "../ui/tokens"
 
 // Hero-carousel slides for Sean's other projects. Each one deliberately wears
 // its own app's look (not Globalio's), so it reads as "something else to try".
@@ -18,6 +19,7 @@ function useMakerFonts() {
 }
 
 const stop = (e: React.PointerEvent) => e.stopPropagation()
+// The link arrows carry U+FE0E so iPhones draw ↗ as text, not as an emoji tile.
 
 /* ── WordUp: pop art. White paper, 2.5px ink outlines, hard offset shadows. ── */
 const WU = { ink: "#16161d", paper: "#ffffff", brand: "#6c3ce1", yellow: "#ffd23f", pink: "#ffb3c7", coral: "#ff6b4a", font: "'Bricolage Grotesque', system-ui, sans-serif" }
@@ -48,7 +50,7 @@ export function WordUpSlide() {
           style={{ marginTop: "auto", alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8, padding: "9px 16px", minHeight: 44,
             background: WU.brand, color: "#fff", border: `2.5px solid ${WU.ink}`, boxShadow: `4px 4px 0 ${WU.ink}`, borderRadius: 10,
             fontWeight: 800, fontSize: 15, textDecoration: "none" }}>
-          Try WordUp <span aria-hidden>↗</span>
+          Try WordUp <span aria-hidden>{"↗\uFE0E"}</span>
         </a>
       </div>
     </div>
@@ -65,21 +67,28 @@ export function ReignSlide() {
     <div style={{ height: "100%", borderRadius: 16, overflow: "hidden", background: CS.paper, padding: 10 }}>
       <div style={{ height: "100%", background: CS.card, borderRadius: 14, border: `1px solid ${CS.rule}`, padding: "14px 16px",
         display: "flex", flexDirection: "column", color: CS.ink }}>
-        <div style={{ fontFamily: CS.body, fontWeight: 600, fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: CS.crimson, marginBottom: 8 }}>Also by the maker of Globalio</div>
+        <div style={{ fontFamily: CS.body, fontWeight: 600, fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: CS.crimson, marginBottom: 6 }}>Also by the maker of Globalio</div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ width: 40, height: 40, borderRadius: 9, background: CS.crimson, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
             <Crown size={24} color="#e8c46a" strokeWidth={1.8} aria-hidden />
           </span>
-          <div style={{ fontFamily: CS.head, fontSize: 26, lineHeight: 1.05 }}>Crown &amp; Succession</div>
+          {/* Still being built, so it carries the same BETA pill as Globalio's own
+              beta features. On a phone the pill wraps under the title; the tighter
+              spacing around this row keeps the card's height the same. */}
+          <div style={{ minWidth: 0, display: "flex", alignItems: "center", flexWrap: "wrap", gap: "2px 8px" }}>
+            <span style={{ fontFamily: CS.head, fontSize: 26, lineHeight: 1 }}>Crown &amp; Succession</span>
+            <span style={{ fontFamily: FONT.mono, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", lineHeight: 1, padding: "3px 6px", borderRadius: 999,
+              color: T.amber, background: tint(T.amber, 0.1), border: `1px solid ${tint(T.amber, 0.35)}` }}>BETA</span>
+          </div>
         </div>
-        <div style={{ fontFamily: CS.body, fontSize: 14, lineHeight: 1.45, color: CS.muted, marginTop: 10 }}>
+        <div style={{ fontFamily: CS.body, fontSize: 14, lineHeight: 1.45, color: CS.muted, marginTop: 8 }}>
           Every ruler of 48 countries and empires, from the first pharaohs to today, one card at a time.
         </div>
         <a href="https://joudrie.github.io/reign/" target="_blank" rel="noopener" onPointerDown={stop}
           style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 44, padding: "10px 16px",
             background: CS.ink, color: "#fff", borderRadius: 10, boxShadow: `0 0 0 2px ${CS.card}, 0 0 0 3px ${CS.crimson}`,
             fontFamily: CS.body, fontWeight: 600, fontSize: 15, textDecoration: "none" }}>
-          Start reading <span aria-hidden>↗</span>
+          Start reading <span aria-hidden>{"↗\uFE0E"}</span>
         </a>
       </div>
     </div>
