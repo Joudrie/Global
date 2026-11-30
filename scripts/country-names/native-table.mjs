@@ -43,6 +43,13 @@ export const NATIVE_TEXT = {
   'CN:zh': '中国',          // Zhongguo; the label is 中华人民共和国 (People's Republic of China)
   'AE:ar': 'الإمارات',      // al-Imarat; the label is the full "United Arab Emirates"
   'PS:ar': 'فلسطين',        // Filastin; the label is دولة فلسطين (State of Palestine)
+  // Setswana writes Aforika Borwa: the constitution's Setswana title is "Molaotheo wa
+  // Rephaboliki ya Aforika Borwa" and tn.wikipedia's article is Aforika Borwa. Wikidata's
+  // tn label "Aferika Borwa" is a misspelling.
+  'ZA:tn': 'Aforika Borwa',
+  // Bolivia in Quechua is Puliwya (also Pulipya, Buliwya: no settled spelling), not the
+  // Aymara Wuliwya that Wikidata's qu label copies. Left out rather than guess a spelling.
+  'BO:qu': null,
 }
 
 const t = (text, roman) => ({ text, roman })

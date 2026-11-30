@@ -359,6 +359,30 @@ test('language samples are all different', async () => {
   }
 })
 
+test('Language Quiz: close languages each have a sentence only they write, and the choices are fair', async () => {
+  const { LANGUAGES } = await src('data/languages.ts')
+  const { getChoices } = await src('utils/languageQuiz.ts')
+  const lang = code => LANGUAGES.find(l => l.code === code) ?? assert.fail(code)
+  const words = code => new Set(lang(code).sample.toLowerCase().split(/[^\p{L}']+/u))
+  // Each sentence holds a word the other language spells or says differently, so
+  // a close neighbour among the choices is a fair trap, not a second right answer.
+  // (The old Indonesian sun sentence was word for word Malay; the old Croatian one, Serbian.)
+  const MARKERS = {
+    id: ['taksi', 'stasiun'], ms: ['teksi', 'stesen', 'bas'], // Indonesian vs Malay spelling
+    hr: ['kavu', 'kruh', 'prije'], // Serbian: kafu, hleb, pre
+    no: ['sola', 'opp'], da: ['op'], // Danish op, Norwegian opp
+  }
+  for (const [code, marks] of Object.entries(MARKERS)) for (const m of marks) assert.ok(words(code).has(m), `${code} sample lacks "${m}"`)
+  assert.ok(!words('id').has('teksi') && !words('ms').has('taksi'))
+  for (const t of LANGUAGES) for (let i = 0; i < 40; i++) {
+    const choices = getChoices(t, LANGUAGES, `seed${i}`)
+    assert.equal(choices.length, 4, t.code)
+    assert.equal(new Set(choices.map(c => c.code)).size, 4, t.code)
+    assert.equal(choices.filter(c => c.code === t.code).length, 1, t.code)
+    for (const c of choices) if (c.code !== t.code) assert.notEqual(c.sample, t.sample, `${t.code}/${c.code}`)
+  }
+})
+
 test('ethnic flag names', async () => {
   const { ETHNIC_FLAGS } = await src('data/ethnicFlags.ts')
   const names = ETHNIC_FLAGS.flatMap(r => r.groups.flatMap(g => g.items.map(i => i.name)))
@@ -436,7 +460,8 @@ test('capitals: Equatorial Guinea moved to Ciudad de la Paz, and the disputed on
   // Presidential decree of 2 January 2026 (Africanews, 5 January 2026).
   assert.equal(capitalOf('GQ'), 'Ciudad de la Paz')
   assert.ok(OTHER_CAPITALS.GQ.includes('Malabo'), 'Malabo stays a "maybe" for Connections')
-  assert.ok(FACTS.plannedCapital.yes.includes('GQ') && FACTS.capitalNotLargest.yes.includes('GQ'))
+  // So new that Connections only treats it as arguable: never a member or a decoy.
+  assert.ok(FACTS.plannedCapital.maybe.includes('GQ') && FACTS.capitalNotLargest.maybe.includes('GQ'))
   const want = {
     BO: 'Sucre', CI: 'Yamoussoukro', LK: 'Sri Jayawardenepura Kotte', SZ: 'Mbabane', MM: 'Naypyidaw',
     KZ: 'Astana', ID: 'Jakarta', NR: 'Yaren', PW: 'Ngerulmud', TZ: 'Dodoma', ZA: 'Pretoria', BJ: 'Porto-Novo',

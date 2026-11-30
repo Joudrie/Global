@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Names and languages, checked",
+    items: [
+      "Demonyms accept Bajan, Beninois and Madagascan, and no longer offer real words such as Quebecian as fake answers.",
+      "Language Quiz: the Indonesian and Croatian sentences now use words only that language uses, so picking Malay or Serbian can't be wrongly marked.",
+      "Connections and Odd One Out: the UAE left OPEC in May 2026, and close calls are never used to decide a group.",
+      "Spoken Here: Namibia and Latvia use their correct census figures.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Fairer Flag Timeline and flag clues",
     items: [
       "Flag Timeline: 22 years corrected and four wrong pictures replaced, such as Cuba in 1898 showing the 45-star US flag rather than today's.",
