@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react"
 import { CAPITALS } from "../data/capitals"
 import type { CapitalRecord } from "../data/capitals"
 import { CITIES } from "../data/cities"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat } from "./gameUi"
 import { LineIcon } from "./icons"
@@ -150,7 +150,7 @@ export default function CapitalQuizScreen({ onBack }: Props) {
       <div className="flex-1 flex flex-col items-center px-5 py-4" style={{ zIndex: 1 }}>
         <div className="w-full max-w-sm mb-5 rounded-2xl p-5 text-center"
           style={{ background: T.surface, border: `1px solid ${T.line}` }}>
-          <div className="text-xs font-semibold uppercase tracking-widest mb-2 flex items-center justify-center gap-1.5" style={{ color: ACC }}>
+          <div className="text-xs font-semibold uppercase tracking-widest mb-2 flex items-center justify-center gap-1.5" style={{ color: ink(ACC) }}>
             <LineIcon name="capitalquiz" size={13} color={ACC} /> Capital of...
           </div>
           <div className="text-3xl mb-1" style={{ color: T.text, fontFamily: FONT.display, fontWeight: 800 }}>{q.target.country}</div>

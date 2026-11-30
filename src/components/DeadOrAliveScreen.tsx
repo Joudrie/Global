@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react"
 import { FLAGS } from "../data/flags"
 import { HISTORICAL_FLAGS } from "../data/historicalFlags"
-import { T, ACCENT, FONT } from "../ui/tokens"
+import { T, ACCENT, FONT, ink } from "../ui/tokens"
 import { advanceDelay, advanceTimer } from "../utils/autoAdvance"
 import type { AdvanceTimer } from "../utils/autoAdvance"
 import { LineIcon } from "./icons"
@@ -133,7 +133,7 @@ export default function DeadOrAliveScreen({ onBack }: Props) {
               <LineIcon name="skull" size={18} /> Vanished
             </button>
             <button onClick={() => guess(true)} className="geo-tap flex-1 py-4 rounded-xl"
-              style={{ background: T.green, color: T.onAccent, fontFamily: FONT.display, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+              style={{ background: ink(T.green, T.onAccent), color: T.onAccent, fontFamily: FONT.display, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
               <LineIcon name="check" size={18} strokeWidth={2} /> Current
             </button>
           </div>

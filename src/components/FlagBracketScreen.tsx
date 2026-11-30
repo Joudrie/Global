@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react"
 import type { CSSProperties } from "react"
 import { Check, ChevronDown } from "lucide-react"
 import { REGIONS } from "../data/flags"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
 import FlagImage from "./FlagImage"
@@ -147,7 +147,7 @@ function Setup({ onBack, onStart }: Props & { onStart: (field: Entrant[], sets: 
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 44 }}>
             <h3 id="fb-continents" className="geo-micro" style={{ margin: 0, fontSize: 11, color: T.muted }}>Continents</h3>
             <button type="button" onClick={toggleContinents} className="fb-tap fb-link"
-              style={{ minHeight: 44, padding: "0 4px", marginRight: -4, fontSize: 13, fontWeight: 600, color: A, background: "transparent", border: "none", cursor: "pointer" }}>
+              style={{ minHeight: 44, padding: "0 4px", marginRight: -4, fontSize: 13, fontWeight: 600, color: ink(A), background: "transparent", border: "none", cursor: "pointer" }}>
               {allContinents ? "Clear" : "Select all"}
             </button>
           </div>
@@ -160,7 +160,7 @@ function Setup({ onBack, onStart }: Props & { onStart: (field: Entrant[], sets: 
                     background: on ? tint(A, 0.1) : T.surface, border: `1px solid ${on ? A : T.line}` }}>
                   <Tick on={on} />
                   <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: on ? 700 : 600, color: T.text, lineHeight: 1.2 }}>{r}</span>
-                  <span style={countStyle}>{setCount(r)}</span>
+                  <span style={{ ...countStyle, color: on ? ink(T.muted, over(A, 0.1)) : T.muted }}>{setCount(r)}</span>
                 </button>
               )
             })}
@@ -176,7 +176,7 @@ function Setup({ onBack, onStart }: Props & { onStart: (field: Entrant[], sets: 
               <span style={{ display: "block", fontSize: 12, color: T.muted, marginTop: 2, lineHeight: 1.4 }}>{moreSummary}</span>
             </span>
             {extrasOn.length > 0 && (
-              <span style={{ fontSize: 12, fontWeight: 700, color: A, background: tint(A, 0.12), borderRadius: 999, padding: "2px 8px", flexShrink: 0 }}>{extrasOn.length} on</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: ink(A, over(A, 0.12, T.surface)), background: tint(A, 0.12), borderRadius: 999, padding: "2px 8px", flexShrink: 0 }}>{extrasOn.length} on</span>
             )}
             <ChevronDown size={18} color={T.muted} strokeWidth={1.8} aria-hidden className="fb-chev"
               style={{ flexShrink: 0, transform: moreOpen ? "rotate(180deg)" : "none" }} />
@@ -192,7 +192,7 @@ function Setup({ onBack, onStart }: Props & { onStart: (field: Entrant[], sets: 
                       background: on ? tint(A, 0.08) : "transparent", border: "none", borderTop: i ? `1px solid ${tint(T.line, 0.6)}` : "none" }}>
                     <Tick on={on} />
                     <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: on ? 700 : 500, color: T.text, lineHeight: 1.25 }}>{s.label}</span>
-                    <span style={{ ...countStyle, color: state === "Didn't load" ? T.danger : T.muted }}>{state ?? s.count.toLocaleString()}</span>
+                    <span style={{ ...countStyle, color: state === "Didn't load" ? T.danger : on ? ink(T.muted, over(A, 0.08)) : T.muted }}>{state ?? s.count.toLocaleString()}</span>
                   </button>
                 )
               })}
@@ -214,7 +214,7 @@ function Setup({ onBack, onStart }: Props & { onStart: (field: Entrant[], sets: 
                   aria-label={s === "all" ? "Everyone in the pool" : `${s} flags`}
                   style={{ flex: 1, minWidth: 0, minHeight: 44, borderRadius: 10, fontSize: 14, fontWeight: 700, fontVariantNumeric: "tabular-nums",
                     cursor: fits ? "pointer" : "not-allowed", opacity: fits ? 1 : 0.45,
-                    background: on ? A : T.surface, color: on ? T.onAccent : fits ? T.text : T.dim, border: `1px solid ${on ? A : T.line}` }}>
+                    background: on ? ink(A, T.onAccent) : T.surface, color: on ? T.onAccent : fits ? T.text : T.dim, border: `1px solid ${on ? ink(A, T.onAccent) : T.line}` }}>
                   {s === "all" ? "All" : s}
                 </button>
               )
@@ -224,7 +224,7 @@ function Setup({ onBack, onStart }: Props & { onStart: (field: Entrant[], sets: 
             <span style={{ fontSize: 13, color: someFailed ? T.danger : T.muted }}>{poolLine}</span>
             {someFailed && (
               <button type="button" onClick={() => setFailed([])} className="fb-tap fb-link"
-                style={{ minHeight: 44, margin: "-12px -4px", padding: "0 4px", fontSize: 13, fontWeight: 600, color: A, background: "transparent", border: "none", cursor: "pointer", flexShrink: 0 }}>Try again</button>
+                style={{ minHeight: 44, margin: "-12px -4px", padding: "0 4px", fontSize: 13, fontWeight: 600, color: ink(A), background: "transparent", border: "none", cursor: "pointer", flexShrink: 0 }}>Try again</button>
             )}
           </div>
           <PrimaryButton accent={A} disabled={!canStart} onClick={() => onStart(drawField(pool.flags, playing), sets)}>Start bracket</PrimaryButton>

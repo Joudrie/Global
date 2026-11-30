@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Lightbulb } from 'lucide-react'
 import type { Question } from '../utils/quiz'
-import { T, ACCENT, tint } from '../ui/tokens'
+import { T, ACCENT, tint, ink, over } from '../ui/tokens'
 import { ScreenHeader } from "./ui"
 import { PrimaryButton } from "./gameUi"
 import { LineIcon } from './icons'
@@ -89,8 +89,10 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
 
   const choiceTextColor = (i: number) => {
     if (answerState === 'idle') return T.text
-    if (i === q.correctIndex) return T.green
-    if (i === selectedIdx && answerState === 'wrong') return T.danger
+    // Read on their 13% washes (the buttons are disabled by now, but the
+    // colour still says which was right).
+    if (i === q.correctIndex) return ink(T.green, over(T.green, 0.13))
+    if (i === selectedIdx && answerState === 'wrong') return ink(T.danger, over(T.danger, 0.13))
     return T.muted
   }
 

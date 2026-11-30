@@ -2,7 +2,7 @@ import { useState, useRef, useMemo } from "react"
 import type { CSSProperties, ReactNode } from "react"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
-import { T, ACCENT, FONT, GROUP_TONES, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, GROUP_TONES, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, DidYouMean } from "./gameUi"
 import { LineIcon } from "./icons"
@@ -100,7 +100,7 @@ function KnownStrip({ results, colourCount }: { results: GuessResult[]; colourCo
     <section aria-label="Known so far" data-known
       style={{ borderRadius: 14, padding: "12px 12px 10px", background: T.surface, border: `1px solid ${T.line}`, display: "flex", flexDirection: "column", gap: 8 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-        <span className="geo-micro" style={{ fontSize: 11, color: ACC }}>Known so far</span>
+        <span className="geo-micro" style={{ fontSize: 11, color: ink(ACC) }}>Known so far</span>
         <span style={{ fontSize: 12, color: T.muted, fontVariantNumeric: "tabular-nums" }}>
           {open === 0 ? `All ${colourCount} colours found` : `${k.colours.length} of ${colourCount} colours found`}
         </span>

@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from "react"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
 import { flagSources } from "./FlagImage"
-import { T, ACCENT, tint } from "../ui/tokens"
+import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, DidYouMean } from "./gameUi"
 import { LineIcon } from "./icons"
@@ -167,7 +167,7 @@ export default function TheComposerScreen({ onBack }: Props) {
       <ScreenHeader title="Tile Flipper" onBack={onBack}
         subtitle={
           <span>
-            <span style={{ color: ACC, fontWeight: 600 }}>Level {level} · {cols}×{rows}</span>
+            <span style={{ color: ink(ACC), fontWeight: 600 }}>Level {level} · {cols}×{rows}</span>
             {best.level > 0 && <> · <span style={{ whiteSpace: "nowrap" }}>Best level {best.level}</span></>}
           </span>
         }

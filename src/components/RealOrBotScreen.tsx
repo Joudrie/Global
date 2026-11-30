@@ -1,7 +1,7 @@
 import { useState, useRef } from "react"
 import type { FlagRecord } from "../data/flags"
 import { BOT_TOTAL, botFlag, pickRealFlag } from "../data/botFlags"
-import { T, ACCENT, tint } from "../ui/tokens"
+import { T, ACCENT, tint, ink } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
 import { ScreenHeader } from "./ui"
@@ -128,13 +128,15 @@ function RealOrBotGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         right={<HeaderStat label="Streak" accent={ACCENT.play}>{streak}</HeaderStat>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 24px 20px", position: "relative" }}>
-        {/* swipe hints */}
-        <div style={{ position: "absolute", inset: 0, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 8px", pointerEvents: "none" }}>
+        {/* swipe hints: faint icons that light up, with their word, as the card
+            is dragged (a word at a quarter strength couldn't be read anyway);
+            the buttons below say the same to a screen reader */}
+        <div aria-hidden style={{ position: "absolute", inset: 0, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 8px", pointerEvents: "none" }}>
           <div style={{ opacity: dx < -30 ? 1 : 0.25, transition: "opacity 0.15s", textAlign: "center", color: T.warm }}>
-            <div style={{ display: "flex", justifyContent: "center" }}><LineIcon name="bot" size={26} /></div><div className="geo-micro" style={{ fontSize: 11, marginTop: 4 }}>Bot</div>
+            <div style={{ display: "flex", justifyContent: "center" }}><LineIcon name="bot" size={26} /></div><div className="geo-micro" style={{ fontSize: 11, marginTop: 4, opacity: dx < -30 ? 1 : 0 }}>Bot</div>
           </div>
-          <div style={{ opacity: dx > 30 ? 1 : 0.25, transition: "opacity 0.15s", textAlign: "center", color: ACCENT.learn }}>
-            <div style={{ display: "flex", justifyContent: "center" }}><LineIcon name="check" size={26} /></div><div className="geo-micro" style={{ fontSize: 11, marginTop: 4 }}>Real</div>
+          <div style={{ opacity: dx > 30 ? 1 : 0.25, transition: "opacity 0.15s", textAlign: "center", color: ink(ACCENT.learn) }}>
+            <div style={{ display: "flex", justifyContent: "center" }}><LineIcon name="check" size={26} /></div><div className="geo-micro" style={{ fontSize: 11, marginTop: 4, opacity: dx > 30 ? 1 : 0 }}>Real</div>
           </div>
         </div>
 
@@ -166,7 +168,7 @@ function RealOrBotGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         </div>
 
         <p style={{ color: T.muted, fontSize: 12, marginTop: 18, textAlign: "center", maxWidth: 280 }}>
-          Swipe <b style={{ color: ACCENT.learn }}>right</b> if it's a real flag, <b style={{ color: T.warm }}>left</b> if it's an AI fake.
+          Swipe <b style={{ color: ink(ACCENT.learn) }}>right</b> if it's a real flag, <b style={{ color: T.warm }}>left</b> if it's an AI fake.
         </p>
 
         {/* tap fallbacks */}

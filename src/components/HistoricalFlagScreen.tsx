@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { HISTORICAL_FLAGS } from "../data/historicalFlags"
 import type { HistoricalEntity, HistoricalRegion } from "../data/historicalFlags"
-import { T, ACCENT, tint } from "../ui/tokens"
+import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton } from "./gameUi"
 import { LineIcon } from "./icons"
@@ -118,7 +118,7 @@ function HistoricalFlagScreenGame({ onBack, onReplay, region }: Props & { onRepl
       </div>
 
       <div className="flex flex-col items-center px-5 gap-4">
-        <div className="text-sm font-semibold" style={{ color: A }}>Which vanished state flew this flag?</div>
+        <div className="text-sm font-semibold" style={{ color: ink(A) }}>Which vanished state flew this flag?</div>
 
         <FlagImg src={round.target.flagUrl} alt="mystery historical flag" />
 

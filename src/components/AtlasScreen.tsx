@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { ExternalLink, Lightbulb, ChevronLeft, ChevronRight, ChevronDown, Shuffle, HelpCircle } from "lucide-react"
 import { ATLAS_MAPS, MIN_YEAR, MAX_YEAR, atlasScore, dailyIndex, scanUrl, ukToday, verdict } from "../utils/atlasWhen"
 import type { AtlasMap } from "../utils/atlasWhen"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, PrimaryButton, SecondaryButton, ShareResultButton } from "./gameUi"
 import AtlasMapViewer from "./AtlasMapViewer"
@@ -147,7 +147,7 @@ function Round({ map, daily = false, day, onFinish, onNext, onArchive }:
               : <>
                 <span style={{ fontSize: 14, fontWeight: 600, color: T.text }}>What year was this map made?</span>
                 <button type="button" onClick={() => setHint(true)}
-                  style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 5, height: 32, padding: "0 12px", borderRadius: 999, border: `1px solid ${tint(ACC, 0.4)}`, background: tint(ACC, 0.08), color: ACC, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+                  style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 5, height: 32, padding: "0 12px", borderRadius: 999, border: `1px solid ${tint(ACC, 0.4)}`, background: tint(ACC, 0.08), color: ink(ACC, over(ACC, 0.08, T.void)), fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
                   <Lightbulb size={14} /> Hint
                 </button>
               </>}

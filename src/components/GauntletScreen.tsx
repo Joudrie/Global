@@ -5,7 +5,7 @@ import { FLAGS, REGIONS, getFlagsByRegion } from '../data/flags'
 import type { FlagRecord, Region } from '../data/flags'
 import { shuffleWithSeed } from '../utils/prng'
 import { buildQuestion } from '../utils/quiz'
-import { T, ACCENT, FONT, tint } from '../ui/tokens'
+import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { bestShare, gauntletRegionKey, loadGauntlet, recordRun, saveGauntlet } from '../utils/gauntlet'
 import type { GauntletBests, GauntletRecord } from '../utils/gauntlet'
 import { ScreenHeader } from "./ui"
@@ -164,7 +164,7 @@ export default function GauntletScreen({ onBack }: Props) {
 
         <div className="px-5 pb-8 space-y-3">
           <div className="px-4 py-3 rounded-xl mb-2" style={{ background: tint(ACC, 0.1), border: `1px solid ${tint(ACC, 0.3)}` }}>
-            <p className="text-sm flex items-center gap-2" style={{ color: ACC }}>
+            <p className="text-sm flex items-center gap-2" style={{ color: ink(ACC, over(ACC, 0.1)) }}>
               <Swords size={15} strokeWidth={1.6} absoluteStrokeWidth />
               <span><strong>Survival mode</strong> — get through every flag without a single mistake</span>
             </p>

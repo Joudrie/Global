@@ -13,7 +13,7 @@ import {
 } from "../utils/flagIdentify"
 import type { Answers, ColourId, DetailId, IdentifyCategory, IdentifyEntry, LayoutId, Match } from "../utils/flagIdentify"
 import { galleryThumb } from "../utils/commons"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { PrimaryButton, SecondaryButton } from "./gameUi"
 import { LayoutIcon } from "./LayoutIcon"
@@ -147,7 +147,7 @@ export default function FlagIdentifierScreen({ onBack }: { onBack: () => void })
                 style={{
                   position: "relative", minHeight: 44, minWidth: 0, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", gap: 3,
                   fontSize: 12.5, fontWeight: on ? 700 : 600, color: on ? T.onAccent : done ? T.text : T.muted,
-                  background: on ? ACC : "transparent", border: "none", cursor: "pointer", padding: "0 2px",
+                  background: on ? ink(ACC, T.onAccent) : "transparent", border: "none", cursor: "pointer", padding: "0 2px",
                 }}>
                 {label}
                 {i === LAST && answered && <span style={{ fontFamily: FONT.mono, fontSize: 11.5, fontVariantNumeric: "tabular-nums" }}>{exact.length}</span>}
@@ -257,7 +257,7 @@ export default function FlagIdentifierScreen({ onBack }: { onBack: () => void })
                 <span data-testid="fit-count" style={{ display: "block", fontWeight: 700, fontSize: 14, color: T.text, fontVariantNumeric: "tabular-nums" }}>{countLine}</span>
                 {moreLine && <span style={{ display: "block", fontSize: 12, color: T.muted }}>{moreLine}</span>}
               </span>
-              <span style={{ fontSize: 13, fontWeight: 600, color: ACC, flexShrink: 0 }}>See list</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: ink(ACC, T.surface), flexShrink: 0 }}>See list</span>
             </button>
             <div style={{ display: "flex", gap: 8 }}>
               {step > 0 && <SecondaryButton onClick={() => go((step - 1) as Step)} style={{ flex: 1 }}>Back</SecondaryButton>}
@@ -330,7 +330,7 @@ function KindOption({ on, label, note, icon: Icon, onClick }: { on: boolean; lab
       <Icon size={22} strokeWidth={1.6} color={on ? ACC : T.muted} aria-hidden style={{ flexShrink: 0 }} />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: "block", fontSize: 14.5, fontWeight: on ? 700 : 600, color: T.text }}>{label}</span>
-        <span style={{ display: "block", fontSize: 12.5, color: T.muted, fontVariantNumeric: "tabular-nums" }}>{note}</span>
+        <span style={{ display: "block", fontSize: 12.5, color: ink(T.muted, over(ACC, 0.1)), fontVariantNumeric: "tabular-nums" }}>{note}</span>
       </span>
       <span aria-hidden style={{
         width: 20, height: 20, borderRadius: 999, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",

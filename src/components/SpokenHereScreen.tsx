@@ -11,7 +11,7 @@ import type { LanguageShare, LanguageSlice } from "../data/languageShares"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink, over as laidOn } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { DidYouMean, PrimaryButton, ResultCard, ResultDots, ResultHeader, SecondaryButton } from "./gameUi"
 import { ABROAD_STYLES, Segmented, Strikes } from "./AbroadScreen"
@@ -430,7 +430,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
                     className="ca-tap ca-choice"
                     style={{ minHeight: 56, padding: "8px 12px", borderRadius: 12, fontWeight: 600, lineHeight: 1.25, fontSize: c.name.length > 22 ? 14 : 15,
                       cursor: answered ? "default" : "pointer", textAlign: "center", overflowWrap: "anywhere",
-                      background: color ? tint(color, 0.12) : T.surface, border: `1.5px solid ${color ?? T.line}`, color: color ?? (look === "off" ? T.muted : T.text) }}>
+                      background: color ? tint(color, 0.12) : T.surface, border: `1.5px solid ${color ?? T.line}`, color: color ? ink(color, laidOn(color, 0.12)) : look === "off" ? T.muted : T.text }}>
                     {c.name}
                   </button>
                 )
@@ -468,7 +468,7 @@ function Reveal({ share, answer, verdict, strikeLine, view }:
           {ok ? <Check size={16} strokeWidth={2.4} /> : <X size={16} strokeWidth={2.4} />}
         </span>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: ok ? T.green : T.danger }}>{verdict}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: ink(ok ? T.green : T.danger) }}>{verdict}</div>
           {strikeLine && <div style={{ marginTop: 2, fontSize: 13, fontWeight: 600, color: T.muted }}>{strikeLine}</div>}
           {!ok && answer.givenCode && <div style={{ marginTop: 2, fontSize: 13, color: T.muted }}>You said {countryOf(answer.givenCode).name}.</div>}
         </div>

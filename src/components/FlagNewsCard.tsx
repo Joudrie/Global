@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { FLAG_NEWS_LATEST } from "../data/flagNewsLatest"
 import { formatDate } from "../utils/formatDate"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { LineIcon } from "./icons"
 
 /* ── Today: the latest Flag News headline and its date, one tap from the
@@ -22,7 +22,7 @@ export default function FlagNewsCard({ onOpen }: { onOpen: () => void }) {
       </span>
       <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
         <span style={{ fontSize: 11, fontWeight: 600, color: T.muted }}>
-          <span style={{ fontFamily: FONT.display, fontWeight: 700, color: A }}>Flag News</span> · {formatDate(n.date)}
+          <span style={{ fontFamily: FONT.display, fontWeight: 700, color: ink(A) }}>Flag News</span> · {formatDate(n.date)}
         </span>
         <span className="geo-display" style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3, color: T.text }}>{n.title}</span>
       </span>

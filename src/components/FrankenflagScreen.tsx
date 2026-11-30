@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useId } from "react"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
-import { T, ACCENT, tint } from "../ui/tokens"
+import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, DidYouMean } from "./gameUi"
 
@@ -271,7 +271,7 @@ function FrankenflagGame({ onBack, onReplay }: Props & { onReplay: () => void })
               const right = checked && ok[i]
               return (
                 <div key={`${idx}-${pc.id}`}>
-                  <div className="text-xs font-semibold mb-1 flex items-center gap-2" style={{ color: ACC }}>
+                  <div className="text-xs font-semibold mb-1 flex items-center gap-2" style={{ color: ink(ACC) }}>
                     <PieceIcon cut={round.cut} index={i} />{pc.label}
                   </div>
                   {checked

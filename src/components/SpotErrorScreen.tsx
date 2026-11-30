@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react"
 import type { KeyboardEvent, MouseEvent } from "react"
 import { makeDealer, isHit, LEVEL_NAME, VIEW_W, VIEW_H } from "../utils/spotError"
 import type { HitBox, SpotRound } from "../utils/spotError"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { FlagLoadFailed, HeaderStat, MAX_FLAG_RETRIES, ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
 
@@ -155,7 +155,7 @@ function SpotErrorGame({ onBack }: Props) {
           <>
             {/* Room for a two-line name, so the flag sits at the same height every round. */}
             <div className="w-full max-w-sm text-center" style={{ minHeight: 64 }}>
-              <div className="geo-micro" style={{ fontSize: 11, color: ACC }}>{LEVEL_NAME[round.level]}</div>
+              <div className="geo-micro" style={{ fontSize: 11, color: ink(ACC) }}>{LEVEL_NAME[round.level]}</div>
               <p className="text-sm" style={{ color: T.muted, marginTop: 4, lineHeight: 1.45 }}>
                 One detail of the <span style={{ color: T.text, fontWeight: 800, fontFamily: FONT.display }}>{round.name}</span> flag is wrong.
               </p>

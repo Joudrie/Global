@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { FLAG_NEWS, isChange, kindLabel, newAltOf, newLabelOf, oldAltOf, oldLabelOf } from "../data/flagNews"
 import { formatDate } from "../utils/formatDate"
 import type { FlagNewsItem, FlagNewsKind } from "../data/flagNews"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 
 /* ── Flag News: a short note each time a flag changes, newest first
@@ -77,7 +77,7 @@ function Article({ item }: { item: FlagNewsItem }) {
       <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
         <time dateTime={item.date} style={{ fontSize: 12, fontWeight: 600, color: T.gold }}>{formatDate(item.date)}</time>
         <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", lineHeight: 1,
-          padding: "4px 8px", borderRadius: 999, color: A, background: tint(A, 0.1), border: `1px solid ${tint(A, 0.35)}` }}>
+          padding: "4px 8px", borderRadius: 999, color: ink(A, over(A, 0.1)), background: tint(A, 0.1), border: `1px solid ${tint(A, 0.35)}` }}>
           {kindLabel(item.kind)}
         </span>
       </div>
@@ -114,8 +114,8 @@ export default function FlagNewsScreen({ onBack }: { onBack: () => void }) {
               // Off chips take their paper and border from .geo-note, so .geo-row's hover colours show.
               <button key={f.id} onClick={() => setFilter(f.id)} aria-pressed={on} className={on ? undefined : "geo-note geo-row"}
                 style={{ minHeight: 44, padding: "8px 16px", borderRadius: 999, cursor: "pointer", fontFamily: FONT.display, fontWeight: 700, fontSize: 13,
-                  color: on ? T.onAccent : T.text, ...(on ? { background: A, border: `1px solid ${A}` } : {}) }}>
-                {f.label} <span style={{ fontFamily: FONT.mono, fontWeight: 600, opacity: 0.75 }}>{count}</span>
+                  color: on ? T.onAccent : T.text, ...(on ? { background: ink(A, T.onAccent), border: `1px solid ${ink(A, T.onAccent)}` } : {}) }}>
+                {f.label} <span style={{ fontFamily: FONT.mono, fontWeight: 600, opacity: on ? 1 : 0.75 }}>{count}</span>
               </button>
             )
           })}

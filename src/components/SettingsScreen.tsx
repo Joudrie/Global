@@ -1,6 +1,6 @@
 import { useState, lazy, Suspense } from "react"
 import type { CSSProperties, ReactNode } from "react"
-import { T, ACCENT, tint } from "../ui/tokens"
+import { T, ACCENT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { LineIcon, HeartIcon } from "./icons"
 import { openSupporter } from "../utils/supporterNav"
@@ -172,12 +172,12 @@ export default function SettingsScreen({ onBack, onFlagCheck, onPatchNotes }: Pr
         <div className="grid grid-cols-2 gap-3">
           <button onClick={backUpProgress}
             className="py-3 rounded-xl text-sm font-semibold transition-all active:scale-95"
-            style={{ background: tint(ACCENT.codex, 0.12), border: `1px solid ${tint(ACCENT.codex, 0.4)}`, color: ACCENT.codex }}>
+            style={{ background: tint(ACCENT.codex, 0.12), border: `1px solid ${tint(ACCENT.codex, 0.4)}`, color: ink(ACCENT.codex, over(ACCENT.codex, 0.12)) }}>
             <span className="inline-flex items-center justify-center gap-2"><LineIcon name="codex" size={15} color={ACCENT.codex} /> Back up</span>
           </button>
           <button onClick={() => setRestoring(r => !r)} aria-expanded={restoring}
             className="py-3 rounded-xl text-sm font-semibold transition-all active:scale-95"
-            style={{ background: tint(ACCENT.learn, restoring ? 0.2 : 0.12), border: `1px solid ${tint(ACCENT.learn, restoring ? 0.7 : 0.4)}`, color: ACCENT.learn }}>
+            style={{ background: tint(ACCENT.learn, restoring ? 0.2 : 0.12), border: `1px solid ${tint(ACCENT.learn, restoring ? 0.7 : 0.4)}`, color: ink(ACCENT.learn, over(ACCENT.learn, 0.2)) }}>
             <span className="inline-flex items-center justify-center gap-2"><LineIcon name="historical" size={15} color={ACCENT.learn} /> Restore</span>
           </button>
         </div>

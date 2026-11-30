@@ -3,7 +3,7 @@ import { FLAGS, REGIONS, getFlagsByRegion } from '../data/flags'
 import type { Region } from '../data/flags'
 import type { AppState } from '../utils/storage'
 import type { HistoricalRegion } from '../data/historicalFlags'
-import { T, ACCENT, tint } from '../ui/tokens'
+import { T, ACCENT, tint, ink } from '../ui/tokens'
 import { ScreenHeader } from './ui'
 import { LineIcon, CrownIcon } from './icons'
 import { Globe2, Castle, Sun, Mountain, Landmark, Sailboat, MoonStar, ChevronDown, ChevronRight } from 'lucide-react'
@@ -130,7 +130,7 @@ export default function FlagsScreen({ state, onBack, onStartSet, onStartHistoric
               {/* Dashed divider → reveals more sets to learn */}
               <button onClick={() => toggle(id)}
                 className="w-full flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-all"
-                style={{ borderTop: `1px dashed ${T.line}`, color: ACCENT.learn, minHeight: 44 }}>
+                style={{ borderTop: `1px dashed ${T.line}`, color: ink(ACCENT.learn), minHeight: 44 }}>
                 <span>{isOpen ? 'Hide sets' : 'More sets'}</span>
                 <span style={{ display: 'inline-flex', transition: 'transform 0.2s', transform: isOpen ? 'rotate(180deg)' : 'none' }}>
                   <ChevronDown size={14} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth />
