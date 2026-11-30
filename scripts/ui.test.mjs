@@ -153,7 +153,7 @@ test('Mega Codex: A–Z ignores leading quotes, and the count has a thousands se
 })
 
 test('Play: View all counts games like the header does, tools apart', () => {
-  const s = read('src/components/MainTabs.tsx')
+  const s = read('src/components/PlayTab.tsx')
   // "58 games" in the header but "All 61" on View all read as a mistake.
   assert.doesNotMatch(s, /All \{allGamesAZ\(\)\.length\}/)
   assert.match(s, /\{GAME_COUNT\} games and \{TOOLS\.length\} tools, A–Z/)
@@ -266,7 +266,7 @@ test('no screen draws a chevron with a "›" or "‹" text glyph', () => {
   const flags = read('src/components/FlagsScreen.tsx')
   assert.equal(flags.match(/<ChevronRight size=\{15\} color=\{ACCENT\.learn\} strokeWidth=\{1\.6\} absoluteStrokeWidth aria-hidden/g)?.length, 2)
   assert.match(read('src/components/FlashcardsScreen.tsx'), /<ChevronDown size=\{17\} color=\{ACCENT\.learn\} strokeWidth=\{1\.6\} absoluteStrokeWidth aria-hidden className="codex-chev"/)
-  assert.match(read('src/components/MainTabs.tsx'), /<ChevronRight size=\{17\} color=\{ACCENT\.play\} strokeWidth=\{1\.6\} absoluteStrokeWidth aria-hidden/)
+  assert.match(read('src/components/PlayTab.tsx'), /<ChevronRight size=\{17\} color=\{ACCENT\.play\} strokeWidth=\{1\.6\} absoluteStrokeWidth aria-hidden/)
 })
 
 // ── Accessibility guards (axe + Lighthouse pass, Nov 2026) ─────────────────

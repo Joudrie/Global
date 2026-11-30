@@ -11,29 +11,13 @@
 import { MAIN_KEY, mergeSnapshots } from "./mergeProgress"
 import type { Snapshot } from "./mergeProgress"
 import { isAccountKey } from "../accounts"
+import { readStorage, snapshot, gameSnapshot, isGameKey } from "./snapshot"
+
+// Reading the save (snapshot.ts) is its own small module: the home screen
+// needs it at once, the merge rules only when something is restored or synced.
+export { snapshot, gameSnapshot, isGameKey }
 
 const MARK = "GLOBALIO1:"
-
-function readStorage(keep: (key: string) => boolean): Snapshot {
-  const data: Snapshot = {}
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i)
-    if (k != null && keep(k)) data[k] = localStorage.getItem(k) ?? ""
-  }
-  return data
-}
-
-/** Everything this site keeps on this device, except the account's keys. */
-export function snapshot(): Snapshot {
-  return readStorage(k => !isAccountKey(k))
-}
-
-/** The game's own keys: what account sync sends. Other scripts' storage (ads,
- *  consent) stays on the device. */
-export const isGameKey = (k: string) => (k === MAIN_KEY || k.startsWith("globalio_")) && !isAccountKey(k)
-export function gameSnapshot(): Snapshot {
-  return readStorage(isGameKey)
-}
 
 // Tell the open app its saved state changed, so it re-reads it instead of
 // writing its old copy back over the new one.

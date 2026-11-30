@@ -339,3 +339,77 @@ test('Flag Grid is game 59: on Spot It, routed, drawn, described and paged', () 
   assert.doesNotMatch(screen, /<FlagImage[^>]*\{c\.code\}/, 'no flags in the suggestions')
   assert.match(screen, /aria-label=\{`\$\{label\}, empty`\}/, 'squares say their rules')
 })
+
+// ── Today's card ───────────────────────────────────────────────────────────
+
+test("Today's card reads the saves as the screen does, without the grid", async () => {
+  const D = await src('utils/flagGridDay.ts')
+  const S = v => JSON.stringify(v)
+  const date = '2026-11-30'
+  // The card agrees with the screen (readSaved + progress) on any history whose
+  // `ok` marks are right: here every day's real grid, played with sure answers.
+  for (const d of DAYS.slice(0, 20)) {
+    const g = G.gridFor(d)
+    const picks = G.solution(g.rows, g.cols)
+    const history = []
+    for (let cell = 0; cell < G.CELLS && history.length < G.GUESSES; cell++) {
+      if (cell % 3 === 1) history.push({ cell, code: picks[(cell + 1) % G.CELLS], ok: G.judge(g, cell, picks[(cell + 1) % G.CELLS]).ok })
+      if (cell % 4 !== 3 && history.length < G.GUESSES) history.push({ cell, code: picks[cell], ok: true })
+    }
+    const raw = S({ date: d, history })
+    const screen = G.progress(G.readSaved(raw, g).history)
+    const card = D.gridSummary(raw, null, d)
+    assert.deepEqual(card.filled, screen.filled.map(Boolean), d)
+    assert.equal(card.left, screen.left, d)
+    assert.equal(card.over, screen.over, d)
+  }
+  // Fresh: no save, another day's, or one that doesn't parse.
+  for (const raw of [null, S({ date: '2026-11-29', history: [{ cell: 0, code: 'GH', ok: true }] }), '{', S({ date, history: 'x' })]) {
+    const s = D.gridSummary(raw, null, date)
+    assert.deepEqual(s, { filled: Array(9).fill(false), filledCount: 0, guesses: 0, left: 9, over: false, score: null })
+    assert.deepEqual(D.gridCardText(s), { action: 'Go', line: 'A new 3×3 flag puzzle · 9 guesses', label: "Flag Grid: today's 3×3 flag puzzle, 9 guesses. Go" })
+  }
+  // In progress: the same filters as readSaved (a full square, a country used,
+  // the same try twice, no such square are not guesses).
+  const playing = S({ date, history: [
+    { cell: 0, code: 'GH', ok: true }, { cell: 0, code: 'JP', ok: true }, { cell: 1, code: 'GH', ok: true },
+    { cell: 9, code: 'FR', ok: true }, { cell: 3, code: 'TD', ok: false }, { cell: 3, code: 'TD', ok: false }, { cell: 4, code: 'KE', ok: true },
+  ] })
+  const p = D.gridSummary(playing, S({ [date]: 300 }), date)
+  assert.deepEqual(p.filled, [true, false, false, false, true, false, false, false, false])
+  assert.equal(p.guesses, 3); assert.equal(p.left, 6); assert.equal(p.over, false); assert.equal(p.score, null, 'no score before the end')
+  assert.deepEqual(D.gridCardText(p), { action: 'Continue', line: '2 of 9 squares · 6 guesses left', label: 'Flag Grid: 2 of 9 squares filled, 6 guesses left. Continue' })
+  assert.match(D.gridCardText({ ...p, left: 1 }).line, /1 guess left$/)
+  // Done: nine guesses used (8 squares), with the score the screen kept.
+  const eight = Array.from({ length: 8 }, (_, cell) => ({ cell, code: `C${cell}`, ok: true }))
+  const done = D.gridSummary(S({ date, history: [...eight, { cell: 8, code: 'ZZ', ok: false }] }), S({ [date]: 377, '2026-11-29': 900 }), date)
+  assert.equal(done.over, true); assert.equal(done.filledCount, 8); assert.equal(done.score, 377)
+  assert.deepEqual(D.gridCardText(done), { action: 'Done', line: '8/9 · Rarity 377', label: 'Flag Grid: done today, 8 of 9 squares, rarity 377. See your result' })
+  // Given up, and a finished day with no score kept (yet).
+  const gaveUp = D.gridSummary(S({ date, history: [{ cell: 2, code: 'GH', ok: true }], ended: true }), '{', date)
+  assert.equal(gaveUp.over, true); assert.equal(gaveUp.score, null)
+  assert.deepEqual(D.gridCardText(gaveUp), { action: 'Done', line: '1/9', label: 'Flag Grid: done today, 1 of 9 squares. See your result' })
+  // Every square filled is done before the guesses run out.
+  const all = D.gridSummary(S({ date, history: Array.from({ length: 9 }, (_, cell) => ({ cell, code: `C${cell}`, ok: true })) }), S({ [date]: 612 }), date)
+  assert.equal(all.over, true); assert.equal(D.gridCardText(all).line, '9/9 · Rarity 612')
+  // utils/flagGrid.ts hands on the same day, sizes and keys.
+  for (const k of ['SIZE', 'CELLS', 'GUESSES', 'FLAG_GRID_KEY', 'FLAG_GRID_DAYS_KEY', 'GRID_TIME_ZONE', 'gridDate', 'prevDate']) assert.equal(G[k], D[k], k)
+})
+
+test("Today's card: after the Daily Expedition, before the rituals, light, labelled and still on hover", () => {
+  const tabs = read('src/components/MainTabs.tsx')
+  const expedition = tabs.indexOf('>Daily Expedition</div>')
+  const card = tabs.indexOf('<FlagGridCard onOpen={() => launch(flagGrid)} />')
+  assert.ok(expedition > 0 && card > expedition && card < tabs.indexOf('title="Daily rituals"'), 'after the Daily Expedition, above Daily rituals')
+  assert.match(tabs, /const flagGrid = REGISTRY\.find\(r => r\.id === "flaggrid"\)/, 'opens through launch(), like every Today tile')
+  const cardSrc = read('src/components/FlagGridCard.tsx')
+  assert.doesNotMatch(cardSrc, /utils\/flagGrid"/, 'reads the saves (flagGridDay.ts), never the rules and their flag tables')
+  assert.doesNotMatch(read('src/utils/flagGridDay.ts'), /^import /m, 'flagGridDay.ts imports nothing')
+  assert.match(cardSrc, /aria-label=\{label\}/)
+  assert.match(cardSrc, /minHeight: 72/, 'a full-size touch target')
+  assert.match(cardSrc, /from "lucide-react"/)
+  assert.ok(!/translate|rotate|scale\(|carto-card|geo-tap/.test(cardSrc.replace(/\/\*[\s\S]*?\*\//g, '')), 'no lifting, tilting or pressing in')
+  const css = read('src/index.css')
+  assert.match(css, /\.tg-card:hover, \.tg-card:focus-visible \{ border-color: var\(--tg-line-hi\); \}/, 'hover darkens the border only')
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.tg-card \{ transition: none; \} \}/)
+})

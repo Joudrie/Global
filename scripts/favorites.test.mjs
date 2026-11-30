@@ -164,8 +164,10 @@ test('the favourite star: a labelled toggle beside the card, never inside its bu
   assert.match(ui, /aria-label=\{`Add \$\{title\} to favourites`\}/)
   assert.match(ui, /e\.stopPropagation\(\)/)
   assert.match(ui, /position: "absolute"/)
-  // The tile's button closes before the star opens.
-  const tile = ui.slice(ui.indexOf('export function FlagTile'))
+  // The tile's button closes before the star opens (components/FlagTile.tsx,
+  // its own file so the posters load with the Play tab).
+  const tileSrc = read('src/components/FlagTile.tsx')
+  const tile = tileSrc.slice(tileSrc.indexOf('export function FlagTile'))
   assert.ok(tile.indexOf('{card}') < tile.indexOf('<FavoriteStar'), 'the star is a sibling of the card button')
   const css = read('src/index.css')
   assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.fav-star:hover/, 'hidden until hover only where there is hover')
@@ -180,7 +182,7 @@ test("Play: Carousel, Favourites, Creator's Picks, View all, then the categories
   assert.equal(new Set(az.map(e => e.id)).size, az.length, 'each game once')
   assert.deepEqual(az.map(e => e.title), [...az.map(e => e.title)].sort((a, b) => a.localeCompare(b)))
   assert.ok(az.length >= reg.GAME_COUNT)
-  const tabs = fs.readFileSync(path.join(ROOT, 'src/components/MainTabs.tsx'), 'utf8')
+  const tabs = fs.readFileSync(path.join(ROOT, 'src/components/PlayTab.tsx'), 'utf8') // the Play tab (MainTabs.tsx loads it lazily)
   const at = t => tabs.indexOf(t, tabs.indexOf('<TrendingDeck games'))
   assert.ok(at('<TrendingDeck') < at('title="Favourites"') && at('title="Favourites"') < at(`title="Creator's Picks"`) &&
     at(`title="Creator's Picks"`) < at('View all games') && at('View all games') < at('{categoryGroups.map(g => ('), 'row order')
@@ -194,7 +196,7 @@ test("Play: Carousel, Favourites, Creator's Picks, View all, then the categories
 })
 
 test('Play: an All button left of the search bar opens the A–Z page, four to a row; no chip row', () => {
-  const tabs = fs.readFileSync(path.join(ROOT, 'src/components/MainTabs.tsx'), 'utf8')
+  const tabs = fs.readFileSync(path.join(ROOT, 'src/components/PlayTab.tsx'), 'utf8') // the Play tab (MainTabs.tsx loads it lazily)
   const all = tabs.indexOf('aria-label="All games, A to Z"'), search = tabs.indexOf('aria-label="Search games"')
   assert.ok(all > 0 && search > all, 'All comes before the search box')
   assert.doesNotMatch(tabs, /Category chips|label: "Popular"/)

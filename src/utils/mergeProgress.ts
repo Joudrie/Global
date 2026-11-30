@@ -24,10 +24,12 @@
 // (numbers → higher, lists → union, objects → merged entry by entry,
 // anything else → this device's) is right for it.
 
+import { MAIN_KEY } from "./storage"
+
 export type Snapshot = Record<string, string>
 
-/** The main save (utils/storage.ts → AppState). */
-export const MAIN_KEY = "dailyglobe_v1"
+/** The main save (utils/storage.ts → AppState), named there. */
+export { MAIN_KEY }
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
 type Obj = { [key: string]: Json }

@@ -157,3 +157,38 @@ test('text fields are at least 16px, so iPhone Safari does not zoom the page in 
   }
   assert.deepEqual(small, [])
 })
+
+// Every module the first load runs: src/main.tsx and its static imports, all
+// the way down (import type and import() don't count; Vite splits at import()).
+function firstLoad() {
+  const seen = new Set()
+  const visit = file => {
+    if (seen.has(file)) return
+    seen.add(file)
+    const text = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:"'`])\/\/.*$/gm, '$1')
+    for (const m of text.matchAll(/^\s*(?:import|export)\s+(?!type\b)(?:[^'";]*?\s+from\s+)?["'](\.{1,2}\/[^"']+)["']/gm)) {
+      const base = path.resolve(path.dirname(file), m[1])
+      const hit = [base, `${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts')].find(f => fs.existsSync(f) && fs.statSync(f).isFile())
+      assert.ok(hit, `${path.relative(ROOT, file)}: can't find ${m[1]}`)
+      if (/\.tsx?$/.test(hit)) visit(hit)
+    }
+  }
+  visit(path.join(ROOT, 'src/main.tsx'))
+  return [...seen].map(f => path.relative(path.join(ROOT, 'src'), f).split(path.sep).join('/'))
+}
+
+test('Today\'s first load leaves out the Play tab, the posters, the merge rules and the game data', () => {
+  const first = firstLoad()
+  // The guard finds the home screen itself…
+  for (const f of ['App.tsx', 'components/MainTabs.tsx', 'components/FlagGridCard.tsx', 'utils/flagGridDay.ts', 'utils/snapshot.ts', 'components/FlagStudioArt.tsx'])
+    assert.ok(first.includes(f), `${f} is part of the first load`)
+  // …and none of what loads later (each is behind an import() or used by one).
+  const later = [
+    'components/PlayTab.tsx', 'components/FlagTile.tsx', 'components/GamePoster.tsx', 'data/posterShapes.ts', 'components/LayoutIcon.tsx',
+    'components/MakerSlides.tsx', 'components/FlagBriefCard.tsx', 'utils/designBrief.ts', 'data/designBriefs.ts',
+    'utils/flagGrid.ts', 'data/flagAttribs.ts', 'data/countryFacts.ts', 'data/countryStats.ts', 'components/FlagGridScreen.tsx',
+    'utils/mergeProgress.ts', 'utils/backup.ts', 'data/codex.ts', 'data/changelog.ts', 'components/YouTab.tsx', 'components/CodexScreen.tsx',
+  ]
+  for (const f of later) assert.ok(!first.includes(f), `${f} is in Today's first load: import it lazily (see MainTabs.tsx), or move what Today needs into a small module`)
+  assert.ok(!first.some(f => /Screen\.tsx$/.test(f)), 'game screens load with React.lazy (App.tsx)')
+})

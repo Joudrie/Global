@@ -41,3 +41,9 @@ export function todayString(): string {
   const day = String(d.getDate()).padStart(2, '0')
   return `${y}-${m}-${day}`
 }
+
+// Day number of a local y-m-d date (todayString()), for the daily and weekly
+// rotations on Today and Play. Taken at render time, not at module load, so
+// the picks follow the player's own midnight and an app left open overnight
+// rolls over.
+export const dayIndex = (today: string) => Math.floor(Date.parse(today) / 86400000)

@@ -24,6 +24,11 @@ import { FACTS } from "../data/countryFacts"
 import { STATS } from "../data/countryStats"
 import { seededRandom } from "./prng"
 import type { ShareResultInput } from "./resultShare"
+import { CELLS, GUESSES, SIZE, prevDate } from "./flagGridDay"
+
+// The day, the sizes and the save keys live in utils/flagGridDay.ts, which
+// Today's card reads without loading the rules below.
+export { CELLS, FLAG_GRID_DAYS_KEY, FLAG_GRID_KEY, GRID_TIME_ZONE, GUESSES, SIZE, gridDate, prevDate } from "./flagGridDay"
 
 // ── Rules ──────────────────────────────────────────────────────────────────
 
@@ -159,10 +164,6 @@ export const fits = (c: Criterion, code: string) => c.yes.has(code) || c.maybe.h
 
 // ── The grid ───────────────────────────────────────────────────────────────
 
-export const SIZE = 3
-export const CELLS = SIZE * SIZE
-/** Guesses a day, a wrong one included: one per square. */
-export const GUESSES = CELLS
 /** A square needs at least this many sure answers… */
 export const MIN_ANSWERS = 3
 /** …and takes at most this many countries in all, so it's a puzzle. */
@@ -321,27 +322,7 @@ export function gridFor(date: string): FlagGrid {
 }
 
 // ── The day ────────────────────────────────────────────────────────────────
-
-export const GRID_TIME_ZONE = "America/New_York"
-const DAY = 86_400_000
-
-/** Today's date in New York ("2026-11-30"): a new grid at midnight there, for everyone. */
-export function gridDate(now: Date = new Date()): string {
-  try {
-    const parts = new Intl.DateTimeFormat("en-US", { timeZone: GRID_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now)
-    const get = (t: string) => parts.find(p => p.type === t)?.value
-    const y = get("year"), m = get("month"), d = get("day")
-    if (y && m && d) return `${y}-${m}-${d}`
-  } catch { /* a browser without time zones */ }
-  // New York is five hours behind UTC for most of the year.
-  return new Date(now.getTime() - 5 * 3_600_000).toISOString().slice(0, 10)
-}
-
-/** The day before a "YYYY-MM-DD" date. */
-export function prevDate(date: string): string {
-  const [y, m, d] = date.split("-").map(Number)
-  return new Date(Date.UTC(y, m - 1, d) - DAY).toISOString().slice(0, 10)
-}
+// gridDate() (today in New York) and prevDate(): utils/flagGridDay.ts.
 
 // ── Playing ────────────────────────────────────────────────────────────────
 
@@ -409,13 +390,9 @@ export function gridShare(g: FlagGrid, history: Guess[], streak: number): ShareR
 }
 
 // ── Saving ─────────────────────────────────────────────────────────────────
-// The screen keeps the day's game in FLAG_GRID_KEY ({ date, history, ended }:
-// ended once the player gives up), and
-// each finished day's score in FLAG_GRID_DAYS_KEY ({ "2026-11-30": 412 });
+// The screen keeps the day's game in FLAG_GRID_KEY and each finished day's
+// score in FLAG_GRID_DAYS_KEY (both in utils/flagGridDay.ts, with their shapes);
 // utils/mergeProgress.ts merges both.
-
-export const FLAG_GRID_KEY = "globalio_flaggrid_v1"
-export const FLAG_GRID_DAYS_KEY = "globalio_flaggrid_days"
 
 export interface Saved { date: string; history: Guess[]; ended?: boolean }
 
