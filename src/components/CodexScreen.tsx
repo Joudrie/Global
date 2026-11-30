@@ -7,7 +7,7 @@ import type { GRegion, GRow } from '../data/codexGalleries'
 import type { MegaFlag } from '../data/megaCodex'
 import type { CountryArms } from '../data/coatsOfArms'
 import type { FormerStateFlag, CurrentStateFlag } from '../data/formerStateFlags'
-import { T, ACCENT, FONT, tint } from '../ui/tokens'
+import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { normName, matchNames, titleSortKey } from '../utils/pickOnEnter'
 import { commonsSource, commonsThumb } from '../utils/commons'
 import { ScreenHeader } from './ui'
@@ -261,14 +261,14 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
                             {/* Flag thumbnail */}
                             <img
                               src={f.flagUrl}
-                              alt={f.name}
+                              alt=""
                               style={{ width: 46, height: 30, objectFit: 'cover', borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0 }}
                               onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }}
                             />
                             <div className="flex-1 min-w-0">
                               <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{f.name}</div>
                               {capital && (
-                                <div className="flex items-center gap-1 truncate" style={{ color: T.muted, marginTop: 2, fontSize: 11, opacity: 0.75 }}>
+                                <div className="flex items-center gap-1 truncate" style={{ color: open ? ink(T.muted, over(ACCENT.codex, 0.07)) : T.muted, marginTop: 2, fontSize: 11 }}>
                                   <LineIcon name="capitalquiz" size={10} color={T.muted} />
                                   <span className="truncate">{capital}</span>
                                 </div>
@@ -359,12 +359,12 @@ function OtherFlagsResults({ matches }: { matches: MegaFlag[] }) {
         {matches.map(m => {
           const open = openKey === m.title
           return (
-            <button key={m.title} onClick={() => setOpenKey(o => o === m.title ? null : m.title)}
+            <button key={m.title} onClick={() => setOpenKey(o => o === m.title ? null : m.title)} aria-expanded={open}
               className="geo-tap w-full px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
               style={{ background: open ? tint(ACCENT.codex, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
               <div className="flex items-center gap-3">
                 <div style={{ width: 46, height: 30, flexShrink: 0, borderRadius: 5, overflow: 'hidden', border: `1px solid ${T.line}`, background: T.surfaceHi }}>
-                  <img src={galleryThumb(m.url)} alt={m.title} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                  <img src={galleryThumb(m.url)} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                     onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -408,11 +408,11 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
   const flags = useData(IDENTITY, open)?.IDENTITY_FLAGS.filter(f => f.category === category)
   return (
     <div className="mt-5">
-      <button onClick={() => setOpen(o => !o)}
+      <button onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
         style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(color, 0.45) : T.line}` }}>
         <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color }}>
+          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: ink(color) }}>
             <Icon size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> {title}
           </h3>
           <p className="text-xs" style={{ color: T.dim }}>{blurb}</p>
@@ -425,7 +425,7 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
           {flags.map(f => {
             const showNote = openFlag === f.id
             return (
-              <button key={f.id} onClick={() => setOpenFlag(o => o === f.id ? null : f.id)}
+              <button key={f.id} onClick={() => setOpenFlag(o => o === f.id ? null : f.id)} aria-expanded={showNote}
                 className="geo-tap w-full px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
                 style={{ background: showNote ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
                 <div className="flex items-center gap-3">
@@ -434,7 +434,7 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
                       <span style={{ fontSize: 7.5, fontWeight: 700, color: T.dim, textAlign: 'center', lineHeight: 1.1, textTransform: 'uppercase', letterSpacing: '0.03em' }}>No flag</span>
                     </div>
                   ) : (
-                    <img src={f.flagUrl} alt={f.name}
+                    <img src={f.flagUrl} alt=""
                       style={{ width: 46, height: 30, objectFit: 'contain', borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0, background: T.surfaceHi }}
                       onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
                   )}
@@ -488,8 +488,8 @@ function CityFlagsCodexSection() {
         className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
         style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(color, 0.45) : T.line}` }}>
         <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color }}>
-            <Building2 size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> City Flags <span style={{ color: tint(color, 0.6), fontSize: 10 }}>(Beta)</span>
+          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: ink(color) }}>
+            <Building2 size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> City Flags <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span>
           </h3>
           <p className="text-xs" style={{ color: T.dim }}>{CODEX_COUNTS.cities.toLocaleString('en-US')} city flags · Europe and the U.S. so far</p>
         </div>
@@ -513,12 +513,12 @@ function SignalCodexSection() {
   return (
     <div className="mt-3">
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
         style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(T.cyan, 0.45) : T.line}` }}>
         <div className="text-left">
           <h3 className="text-sm font-bold uppercase tracking-widest"
-            style={{ color: T.cyan, display: 'flex', alignItems: 'center', gap: 6 }}>
+            style={{ color: ink(T.cyan), display: 'flex', alignItems: 'center', gap: 6 }}>
             <Anchor size={14} color={T.cyan} strokeWidth={1.6} absoluteStrokeWidth /> Signal &amp; Maritime Flags
           </h3>
           <p className="text-xs" style={{ color: T.dim }}>{CODEX_COUNTS.signal} international code / phonetic flags</p>
@@ -531,11 +531,11 @@ function SignalCodexSection() {
           {flags.map(f => {
             const showNote = openFlag === f.id
             return (
-              <button key={f.id} onClick={() => setOpenFlag(o => o === f.id ? null : f.id)}
+              <button key={f.id} onClick={() => setOpenFlag(o => o === f.id ? null : f.id)} aria-expanded={showNote}
                 className="geo-tap w-full px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
                 style={{ background: showNote ? tint(T.cyan, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
                 <div className="flex items-center gap-3">
-                  <img src={f.flagUrl} alt={f.name}
+                  <img src={f.flagUrl} alt=""
                     style={{ width: 46, height: 30, objectFit: 'contain', borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0, background: T.surfaceHi }}
                     onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
                   <div className="flex-1 min-w-0">
@@ -588,14 +588,14 @@ function GalleryRow({ row, color, open, onToggle }: { row: GRow; color: string; 
   return (
     <div className="w-full rounded-lg transition-all"
       style={{ background: open ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-      <button onClick={() => hasDetail && onToggle()}
+      <button onClick={() => hasDetail && onToggle()} aria-expanded={hasDetail ? open : undefined}
         className="geo-tap w-full px-1.5 py-2.5 text-left active:scale-[0.99]"
         style={{ background: 'transparent', border: 'none', cursor: hasDetail ? 'pointer' : 'default' }}>
         <div className="flex items-center gap-3">
           <div style={{ width: 46, height: 30, flexShrink: 0, borderRadius: 5, overflow: 'hidden', border: `1px solid ${T.line}`, background: T.surfaceHi, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {err
               ? <span style={{ fontSize: 7, color: T.dim }}>no img</span>
-              : <img src={galleryThumb(row.file)} alt={row.title} loading="lazy" onError={() => setErr(true)} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />}
+              : <img src={galleryThumb(row.file)} alt="" loading="lazy" onError={() => setErr(true)} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />}
           </div>
           <div className="flex-1 min-w-0">
             <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{row.title}</div>
@@ -609,7 +609,7 @@ function GalleryRow({ row, color, open, onToggle }: { row: GRow; color: string; 
           <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.6 }}>{row.detail}</p>
           {source && (
             <a href={source} target="_blank" rel="noopener noreferrer"
-              className="text-xs inline-block mt-1.5" style={{ color: tint(color, 0.9), fontWeight: 600 }}>
+              className="text-xs inline-block mt-1.5" style={{ color: ink(color), fontWeight: 600 }}>
               Source: Wikimedia Commons ↗
             </a>
           )}
@@ -629,7 +629,7 @@ function RegionHeader({ label, count, icon: Icon, color, open, onToggle }: {
       style={{ background: 'transparent', borderBottom: `1px solid ${tint(T.line, 0.6)}` }}>
       <div className="flex items-center gap-2 min-w-0">
         {Icon && <Icon size={13} color={color} strokeWidth={1.6} absoluteStrokeWidth style={{ flexShrink: 0 }} />}
-        <span className="text-xs font-bold uppercase tracking-wider truncate" style={{ color }}>{label}</span>
+        <span className="text-xs font-bold uppercase tracking-wider truncate" style={{ color: ink(color) }}>{label}</span>
         <span className="text-xs" style={{ color: T.dim, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{count}</span>
       </div>
       <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth
@@ -651,7 +651,7 @@ function GalleryRegionBlock({ region, icon: Icon, color, open, onToggle, keyPref
         <div className="mt-1">
           {region.groups.map((g, gi) => (
             <div key={gi}>
-              {g.label && <div style={{ fontSize: 8.5, fontWeight: 700, color: tint(color, 0.85), letterSpacing: '0.07em', textTransform: 'uppercase', margin: '9px 0 1px 4px' }}>{g.label}</div>}
+              {g.label && <div style={{ fontSize: 8.5, fontWeight: 700, color: ink(color), letterSpacing: '0.07em', textTransform: 'uppercase', margin: '9px 0 1px 4px' }}>{g.label}</div>}
               {g.items.map((row, ii) => {
                 const k = `${keyPrefix}-${gi}-${ii}`
                 return <GalleryRow key={ii} row={row} color={color} open={openRow === k} onToggle={() => setOpenRow(openRow === k ? null : k)} />
@@ -682,11 +682,11 @@ function GallerySection({ title, icon: Icon, color, blurb, data, iconOf }: {
   const toggleRegion = (i: number) => setOpenRegions(prev => prev.has(i) ? new Set() : new Set([i]))
   return (
     <div className="mt-5">
-      <button onClick={() => setOpen(o => !o)}
+      <button onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
         style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(color, 0.45) : T.line}` }}>
         <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color }}>
+          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: ink(color) }}>
             <Icon size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> {title}
           </h3>
           <p className="text-xs" style={{ color: T.dim }}>{blurb}</p>
@@ -699,7 +699,7 @@ function GallerySection({ title, icon: Icon, color, blurb, data, iconOf }: {
           <div className="flex justify-end mb-1.5">
             <button onClick={toggleAll}
               className="geo-tap active:scale-95"
-              style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color, background: tint(color, 0.1), border: `1px solid ${tint(color, 0.4)}`, borderRadius: 999, padding: '4px 12px', cursor: 'pointer' }}>
+              style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: ink(color, over(color, 0.1)), background: tint(color, 0.1), border: `1px solid ${tint(color, 0.4)}`, borderRadius: 999, padding: '4px 12px', cursor: 'pointer' }}>
               {allOpen ? 'Collapse all' : 'Open all'}
             </button>
           </div>
@@ -759,8 +759,8 @@ function ArmsCodexSection() {
         className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
         style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(color, 0.45) : T.line}` }}>
         <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color }}>
-            <Shield size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> Coats of Arms <span style={{ color: tint(color, 0.6), fontSize: 10 }}>(Beta)</span>
+          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: ink(color) }}>
+            <Shield size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> Coats of Arms <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span>
           </h3>
           <p className="text-xs" style={{ color: T.dim }}>{CODEX_COUNTS.arms} national emblems · by region</p>
         </div>
@@ -773,7 +773,7 @@ function ArmsCodexSection() {
           <div className="flex justify-end mb-1.5">
             <button onClick={toggleAll}
               className="geo-tap active:scale-95"
-              style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color, background: tint(color, 0.1), border: `1px solid ${tint(color, 0.4)}`, borderRadius: 999, padding: '4px 12px', cursor: 'pointer' }}>
+              style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: ink(color, over(color, 0.1)), background: tint(color, 0.1), border: `1px solid ${tint(color, 0.4)}`, borderRadius: 999, padding: '4px 12px', cursor: 'pointer' }}>
               {allOpen ? 'Collapse all' : 'Open all'}
             </button>
           </div>
@@ -807,12 +807,12 @@ function ArmsRow({ arms: a, country, color, open, onToggle }: { arms: CountryArm
       <button onClick={onToggle} aria-expanded={open}
         className="geo-tap w-full flex items-center gap-3 px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
         style={{ background: open ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-        <img src={a.thumb} alt={a.name} loading="lazy" width={46} height={40}
+        <img src={a.thumb} alt="" loading="lazy" width={46} height={40}
           style={{ width: 46, height: 40, objectFit: 'contain', flexShrink: 0, ...(a.light ? { background: PALE_THUMB, borderRadius: 6, padding: 3, boxSizing: 'border-box' } : {}) }}
           onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{country}</div>
-          <div className="truncate" style={{ color: T.muted, marginTop: 2, fontSize: 11, opacity: 0.75 }}>
+          <div className="truncate" style={{ color: T.muted, marginTop: 2, fontSize: 11 }}>
             {armsTerm(a.name)}{a.unofficial && ' · unofficial'}{a.former.length > 0 && ` · ${a.former.length} former`}
           </div>
         </div>
@@ -845,7 +845,7 @@ function FormerStateFlagsSection() {
         className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
         style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(color, 0.45) : T.line}` }}>
         <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color }}>
+          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: ink(color) }}>
             <History size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> Former U.S. State Flags
           </h3>
           <p className="text-xs" style={{ color: T.dim }}>{CODEX_COUNTS.formerStates} earlier flags of U.S. states · A–Z</p>
@@ -898,7 +898,7 @@ function StateFlagTile({ flag: x, color, open, onToggle }: { flag: FormerStateFl
 function StateFlagDetail({ flag: x, current, color, title, commons, licenceUrl }: {
   flag: FormerStateFlag; current?: CurrentStateFlag; color: string; title: string; commons: string; licenceUrl?: string
 }) {
-  const link = { color: tint(color, 0.9), fontWeight: 600 }
+  const link = { color: ink(color, T.surfaceHi), fontWeight: 600 }
   const box = { height: 112, borderRadius: 10, border: `1px solid ${T.line}`, background: T.surface, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8 }
   return (
     <div className="carto-slide-up" role="region" aria-label={title}
