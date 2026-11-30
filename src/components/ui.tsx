@@ -1,6 +1,6 @@
 import type { CSSProperties, MouseEvent, ReactNode } from "react"
 import { Star } from "lucide-react"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import type { TabKey } from "../ui/registry"
 import { LineIcon, ChevronLeftIcon, CrownIcon } from "./icons"
 import { GamePoster } from "./GamePoster"
@@ -54,7 +54,7 @@ export function ProgressRing({ done, total, accent, size = 40, stroke = 3.5, lab
         style={{ transition: "stroke-dashoffset 0.6s ease" }} />
       {label && (
         <text x={mid} y={mid} dominantBaseline="central" textAnchor="middle"
-          fill={accent} fontSize={size * 0.27} fontWeight={700}
+          fill={ink(accent)} fontSize={size * 0.27} fontWeight={700}
           style={{ fontFamily: FONT.mono, letterSpacing: "-0.04em" }}>
           {Math.round(pct * 100)}
         </text>
@@ -74,7 +74,7 @@ export function StatPill({ icon, value, label, accent = T.amber, big = false }:
       <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 2, background: accent }} />
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
         {icon && <span style={{ fontSize: big ? 15 : 12 }}>{icon}</span>}
-        <span style={{ fontFamily: FONT.mono, fontWeight: 800, fontSize: big ? 26 : 16, color: accent, letterSpacing: "-0.04em", lineHeight: 1 }}>{value}</span>
+        <span style={{ fontFamily: FONT.mono, fontWeight: 800, fontSize: big ? 26 : 16, color: big ? accent : ink(accent), letterSpacing: "-0.04em", lineHeight: 1 }}>{value}</span>
       </div>
       <span className="geo-micro" style={{ fontSize: 8.5, color: T.muted }}>{label}</span>
     </div>
@@ -88,7 +88,7 @@ export function SectionHeader({ title, accent = T.muted, action }:
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ width: 12, height: 1.5, background: accent, opacity: 0.7 }} />
-        <span className="geo-micro" style={{ fontSize: 10, color: accent }}>{title}</span>
+        <span className="geo-micro" style={{ fontSize: 10, color: ink(accent) }}>{title}</span>
       </div>
       {action}
     </div>
@@ -121,7 +121,7 @@ export function ModuleCard({ glyph, title, subtitle, accent, progress, onClick }
       }}><Glyph glyph={glyph} size={21} color={accent} /></span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="geo-display" style={{ color: T.text, fontWeight: 600, fontSize: 15, letterSpacing: "-0.01em" }}>
-          {title}{mastered && <span style={{ marginLeft: 6, display: "inline-flex", verticalAlign: "-1px" }} aria-label="mastered"><CrownIcon size={13} color={T.gold} strokeWidth={1.7} /></span>}
+          {title}{mastered && <span role="img" style={{ marginLeft: 6, display: "inline-flex", verticalAlign: "-1px" }} aria-label="mastered"><CrownIcon size={13} color={T.gold} strokeWidth={1.7} /></span>}
         </div>
         <div style={{ color: T.muted, fontSize: 11.5, marginTop: 1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{subtitle}</div>
       </div>
@@ -235,7 +235,7 @@ export function HeroCard({ eyebrow, title, subtitle, accent, image, onClick, tal
       <div className="geo-grid-soft" style={{ position: "absolute", inset: 0, opacity: 0.5 }} />
       <span style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3, background: accent }} />
       <div style={{ position: "relative", padding: "14px 16px" }}>
-        <div className="geo-micro" style={{ fontSize: 9, color: accent, marginBottom: 4 }}>{eyebrow}</div>
+        <div className="geo-micro" style={{ fontSize: 9, color: ink(accent), marginBottom: 4 }}>{eyebrow}</div>
         <div className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: tall ? 24 : 18, letterSpacing: "-0.02em", lineHeight: 1.05 }}>{title}</div>
         <div style={{ color: T.muted, fontSize: 12, marginTop: 3 }}>{subtitle}</div>
       </div>
@@ -253,7 +253,7 @@ const TAB_META: { key: TabKey; label: string; glyph: string; accent: string }[] 
 
 export function TabBar({ active, onChange }: { active: TabKey; onChange: (t: TabKey) => void }) {
   return (
-    <nav style={{
+    <nav aria-label="Tabs" style={{
       position: "relative", zIndex: 60, flexShrink: 0,
       display: "grid", gridTemplateColumns: "repeat(4,1fr)",
       background: "rgba(251,244,228,0.94)",
@@ -272,7 +272,7 @@ export function TabBar({ active, onChange }: { active: TabKey; onChange: (t: Tab
             <span style={{ display: "flex", color: on ? t.accent : T.dim, opacity: on ? 1 : 0.8, transition: "all 0.15s" }}>
               <Glyph glyph={t.glyph} size={19} color={on ? t.accent : T.dim} />
             </span>
-            <span className="geo-micro" style={{ fontSize: 9.5, color: on ? t.accent : T.dim }}>{t.label}</span>
+            <span className="geo-micro" style={{ fontSize: 9.5, color: on ? ink(t.accent) : T.dim }}>{t.label}</span>
           </button>
         )
       })}

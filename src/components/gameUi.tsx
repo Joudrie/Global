@@ -2,7 +2,7 @@ import { Fragment, useContext, useEffect, useRef, useState } from "react"
 import type { ButtonHTMLAttributes, CSSProperties, MouseEvent, MouseEventHandler, ReactNode } from "react"
 import { X, Timer, TrendingDown, Scissors, Star, Plus, Shield, Rows3, Columns3, Hourglass, Anchor, Share2, Check } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
-import { T, FONT, tint } from "../ui/tokens"
+import { T, FONT, tint, ink, over } from "../ui/tokens"
 import { GameContext } from "../ui/gameContext"
 import { shareOrCopy } from "../utils/share"
 import { shareResultText } from "../utils/resultShare"
@@ -32,13 +32,15 @@ export function GameIcon({ name, size = 21, strokeWidth = 1.6, color = "currentC
    streak. Same mono type and tinted pill in every game. ───────────────── */
 export function HeaderStat({ children, label, accent = T.muted }:
   { children: ReactNode; label?: string; accent?: string }) {
+  // The pill's tint darkens the paper a little, so its words take ink() for it.
+  const paper = over(accent, 0.1)
   return (
     <span style={{
       display: "inline-flex", alignItems: "baseline", gap: 4, flexShrink: 0, whiteSpace: "nowrap",
-      fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums", fontWeight: 700, fontSize: 14, color: accent,
+      fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums", fontWeight: 700, fontSize: 14, color: ink(accent, paper),
       padding: "4px 12px", borderRadius: 999, background: tint(accent, 0.1), border: `1px solid ${tint(accent, 0.3)}`,
     }}>
-      {label && <span style={{ fontSize: 11, fontWeight: 600, color: T.muted }}>{label}</span>}
+      {label && <span style={{ fontSize: 11, fontWeight: 600, color: ink(T.muted, paper) }}>{label}</span>}
       {children}
     </span>
   )
@@ -67,14 +69,16 @@ const guarded = (onClick?: MouseEventHandler<HTMLButtonElement>) => onClick && (
 })
 
 export function PrimaryButton({ accent = T.text, disabled, className = "", style, type = "button", onClick, children, ...rest }: ActionButtonProps) {
+  // Parchment words on the accent: a mid-tone accent fills a shade deeper (ink).
+  const fill = ink(accent, T.onAccent)
   return (
     <button type={type} disabled={disabled} className={`${BUTTON_PRESS} ${className}`} onClick={guarded(onClick)} {...rest}
       style={{
         height: 52, width: "100%", padding: "0 20px", borderRadius: BUTTON_RADIUS, flexShrink: 0,
         display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8,
         fontFamily: FONT.display, fontWeight: 700, fontSize: 16,
-        background: disabled ? T.surfaceHi : accent, color: disabled ? T.dim : T.onAccent,
-        border: `1px solid ${disabled ? T.line : accent}`, cursor: disabled ? "not-allowed" : "pointer",
+        background: disabled ? T.surfaceHi : fill, color: disabled ? T.dim : T.onAccent,
+        border: `1px solid ${disabled ? T.line : fill}`, cursor: disabled ? "not-allowed" : "pointer",
         ...style,
       }}>
       {children}
@@ -135,7 +139,7 @@ export function ResultHeader({ icon, title, eyebrow, score, accent = T.amber, ti
         display: "flex", alignItems: "center", justifyContent: "center",
         background: tint(accent, 0.14), border: `1px solid ${tint(accent, 0.3)}`,
       }}><GameIcon name={icon} size={20} color={accent} /></span>
-      {eyebrow && <div className="geo-micro" style={{ fontSize: 11, color: accent }}>{eyebrow}</div>}
+      {eyebrow && <div className="geo-micro" style={{ fontSize: 11, color: ink(accent) }}>{eyebrow}</div>}
       <h2 id={titleId} className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 22, lineHeight: 1.2, letterSpacing: "-0.01em", margin: 0 }}>{title}</h2>
       {score && <div style={{ color: T.muted, fontSize: 14, lineHeight: 1.4, fontVariantNumeric: "tabular-nums" }}>{score}</div>}
     </div>
