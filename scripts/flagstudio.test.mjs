@@ -2443,8 +2443,9 @@ test('flag in the corner: rides in a share link as the flag\'s own base, with it
   ])
   assert.equal(S.encodeDesign({ ...back, name: 'Blue Ensign' }), code, 'and the same link again')
   // What Explore's server checks (explore_design_problem): plain ASCII, no long strings, its keys.
-  const { exploreCode } = await import(path.join(ROOT, 'src/account/explore.ts'))
+  const { exploreCode, designProblem } = await import(path.join(ROOT, 'src/account/explore.ts'))
   const ex = exploreCode(d, S.encodeDesign)
+  assert.equal(designProblem(ex), null, 'every layer as the check expects')
   const raw = Buffer.from(ex, 'base64url').toString()
   assert.ok(!/[^!-~]/.test(raw) && !raw.includes('\\') && !/"[^"]{65,}"/.test(raw), raw)
   assert.ok(Object.keys(JSON.parse(raw)).every(k => ['n', 'b', 'p', 'o', 'r', 's', 'g'].includes(k)))

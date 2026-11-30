@@ -17,8 +17,10 @@
 //
 // Weeks run Monday to Sunday in New York time (the owner's), on the server
 // and here. A posted flag is a share code with no name, motto or nation facts
-// (src/utils/flagStudio.ts → encodeDesign); codes read back are stripped
-// again here, whatever the server sent.
+// (src/utils/flagStudio.ts → encodeDesign), holding only what Flag Studio
+// writes: the database checks every part of it, and designProblem below
+// checks the same here first. Codes read back are stripped again here,
+// whatever the server sent.
 //
 // No page code here: the account service (src/account/service.ts) passes in
 // the Supabase client, and tests pass a fake one. Nothing about flags or
@@ -141,7 +143,10 @@ export function isMissing(err: PgError | null | undefined, status: number): bool
   return ["PGRST202", "PGRST205", "42883", "42P01", "3F000"].includes(code) || (status === 404 && !code)
 }
 
-const DESIGN_REASON: Record<string, ExploreErrorKind> = { untouched: "untouched", picture: "upload", too_big: "too_big" }
+/** What a refused code means for the player (bad_design: <reason>, as private.explore_design_problem names it). */
+const PROBLEM_KIND: Record<DesignProblem, ExploreErrorKind> = {
+  format: "bad_design", words: "bad_design", base: "bad_design", too_big: "too_big", picture: "upload", untouched: "untouched",
+}
 
 /** Turn a failed call into an ExploreError a player can read. */
 export function exploreError(err: PgError | null | undefined, status: number): ExploreError {
@@ -154,7 +159,7 @@ export function exploreError(err: PgError | null | undefined, status: number): E
     return new ExploreError("already_posted", at)
   }
   const bad = /bad_design: (\w+)/.exec(text)
-  if (bad) return new ExploreError(DESIGN_REASON[bad[1]] ?? "bad_design")
+  if (bad) return new ExploreError(Object.prototype.hasOwnProperty.call(PROBLEM_KIND, bad[1]) ? PROBLEM_KIND[bad[1] as DesignProblem] : "bad_design")
   if (/needs_username/.test(text)) return new ExploreError("needs_username")
   if (/duplicate_design/.test(text)) return new ExploreError("duplicate")
   if (/profile_hidden/.test(text)) return new ExploreError("profile_hidden")
@@ -251,6 +256,188 @@ export function exploreCode(d: Record<string, unknown>, encode: (d: Record<strin
   } catch { return null }
 }
 
+// ── What a posted flag may hold ─────────────────────────────────────────────
+// The database checks every posted code, all the way down
+// (private.explore_design_problem and its helpers in the explore migration).
+// These are the same rules in the same order, so the Post sheet can say a
+// flag can't be posted before asking. scripts/explore.test.mjs checks that
+// they agree with the database on a list of codes, that the lists below are
+// Flag Studio's own, and that every code the encoder makes passes: a new kind
+// of layer, symbol or layout goes here, in the SQL, and the SQL is run again.
+
+/** Why the database refuses a code (bad_design: <reason>), as it names it. */
+export type DesignProblem = "format" | "too_big" | "words" | "base" | "picture" | "untouched"
+
+/** Flag Studio's symbols (SYMBOLS in src/utils/flagStudio.ts). */
+export const SYMBOL_KINDS = ["star5", "star6", "star7", "sun", "disc", "ring", "crescent", "cross", "triangle", "diamond", "square", "stripe",
+  "heart", "star4", "maple", "shamrock", "laurel", "crescentstar", "wheel", "chevron", "nordic", "saltire", "mountains",
+  "waves", "shield", "shieldround", "shieldfrench", "shieldcurved", "cartouche", "shieldborder", "crown", "muralcrown",
+  "scroll", "fleur", "tower", "anchor", "sword", "pattee"]
+/** Its layouts (LAYOUTS), as bases: "layout:<id>". */
+export const LAYOUT_IDS = ["plain", "bicolour", "tricolour-h", "tricolour-v", "nordic", "cross", "saltire", "canton", "triangle", "diagonal",
+  "quartered", "disc", "border", "stripes"]
+/** Star patterns (PATTERNS in src/utils/starPatterns.ts): how many stars each can have. */
+export const PATTERN_COUNTS: Record<string, [number, number]> = { ring: [3, 24], rows: [2, 60], arc: [3, 15], line: [2, 9], cross: [4, 5] }
+/** The layouts with bars (BAR_LAYOUTS): how thin and thick they can be. */
+export const BAR_LIMITS: Record<string, [number, number]> = {
+  "layout:nordic": [0.04, 0.4], "layout:cross": [0.04, 0.4], "layout:saltire": [0.04, 0.4], "layout:border": [0.02, 0.3],
+}
+/** Layers a code holds (decodeDesign reads no more). */
+export const MAX_LAYERS = 60
+
+type Json = unknown
+const isMap = (v: Json): v is Record<string, Json> => typeof v === "object" && v !== null && !Array.isArray(v)
+const own = (o: Record<string, Json>, k: string) => Object.prototype.hasOwnProperty.call(o, k)
+const COLOUR = /^#[0-9a-fA-F]{6}$/
+const SHORT_COLOUR = /^([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
+const PART_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
+const FLAG_BASE = /^(flag|real):[a-z]{2,3}(-[a-z0-9]{1,8})?$/
+const CODEX_FLAG = /^flag:(cf-[0-9a-f]{16}|(wm|ct)-[0-9a-f]{12})$/
+const NUMBER = /^-?(0|[1-9][0-9]{0,5})(\.[0-9]{1,4})?$/
+
+const isColour = (v: Json, blankOk: boolean) => typeof v === "string" && (COLOUR.test(v) || (blankOk && v === ""))
+const isNumber = (v: Json, lo: number, hi: number, whole: boolean): v is number =>
+  typeof v === "number" && v >= lo && v <= hi && (!whole || Number.isInteger(v))
+const isOne = (v: Json) => v === 1
+const isPartId = (v: Json) => typeof v === "string" && v.length <= 48 && PART_ID.test(v)
+
+/** A flag a design, a piece or a flag in the corner can come from: a country's or one from the Codex. */
+export const isFlagBase = (b: Json) => typeof b === "string" && (FLAG_BASE.test(b) || CODEX_FLAG.test(b))
+/** What a design can start from: a flag, a layout or stripes. */
+export const isBase = (b: Json) =>
+  typeof b === "string" && (b === "stripes" || (b.startsWith("layout:") && LAYOUT_IDS.includes(b.slice(7))) || isFlagBase(b))
+
+/** Part numbers as packIds writes them: each under n, alone or a run [first, last]. */
+function isIds(v: Json, n: number, most: number): boolean {
+  if (!Array.isArray(v) || v.length === 0 || v.length > most) return false
+  return v.every(e => (Array.isArray(e)
+    ? e.length === 2 && isNumber(e[0], 0, n - 1, true) && isNumber(e[1], 0, n - 1, true) && e[0] <= e[1] && e[1] - e[0] <= most
+    : isNumber(e, 0, n - 1, true)))
+}
+
+/** Part colours by part number ({f, s}); the flag's own parts can also be hidden (h) or lifted out (x), and p.x lists those lifted out. */
+function isPartColours(v: Json, flagParts: boolean): boolean {
+  if (!isMap(v)) return false
+  return Object.entries(v).every(([k, e]) => {
+    if (flagParts && k === "x") return isIds(e, 100000, 20000)
+    if (!/^[0-9]{1,5}$/.test(k) || !isMap(e)) return false
+    return Object.entries(e).every(([c, x]) => ((c === "f" || c === "s") && isColour(x, false)) || (flagParts && (c === "h" || c === "x") && isOne(x)))
+  })
+}
+
+/** "ring.12.5", "rows.48.5.g": a star pattern's kind, count (in its range) and points. */
+function isPattern(ref: string): boolean {
+  const m = /^(ring|rows|arc|line|cross)\.([1-9][0-9]?)\.[4-7](\.g)?$/.exec(ref)
+  if (!m || (m[3] && m[1] !== "rows")) return false
+  const [lo, hi] = PATTERN_COUNTS[m[1]]
+  return Number(m[2]) >= lo && Number(m[2]) <= hi
+}
+
+/** A layer's options (the last thing in it), for a layer of this kind. */
+function isOptions(kind: string, opt: Json): boolean {
+  if (!isMap(opt)) return false
+  const ok = Object.entries(opt).every(([k, e]) => {
+    if (k === "h" || k === "lk" || k === "fx" || k === "fy") return isOne(e)
+    if (k === "l") return isNumber(e, 0, 25, false)
+    if (k === "sw" || k === "sh") return isNumber(e, 0.2, 5, false)
+    if (kind === "arms" && k === "x") return Array.isArray(e) && e.length <= 40 && e.every(isPartId)
+    if (kind === "arms" && k === "c") return isMap(e) && Object.keys(e).length <= 80 && Object.entries(e).every(([p, c]) => isPartId(p) && typeof c === "string" && SHORT_COLOUR.test(c))
+    if (kind === "arms" && k === "a") return isMap(e) && Object.keys(e).length <= 200 && Object.entries(e).every(([f, t]) => SHORT_COLOUR.test(f) && typeof t === "string" && SHORT_COLOUR.test(t))
+    if (kind === "piece" && k === "k") {
+      if (!Array.isArray(e) || (e.length !== 8 && e.length !== 9)) return false
+      return isNumber(e[1], 1, 100000, true) && isNumber(e[2], 20, 5000, true) && isNumber(e[3], -5000, 5000, true) && isNumber(e[4], -5000, 5000, true)
+        && isNumber(e[5], 1, 5000, true) && isNumber(e[6], 0.1, 5000, false) && isNumber(e[7], 0.1, 5000, false)
+        && (e.length === 8 || isOne(e[8])) && isIds(e[0], e[1], 6000)
+    }
+    if ((kind === "piece" || kind === "canton") && k === "q") return isPartColours(e, false)
+    if (kind === "canton" && k === "cr") return isNumber(e, 0.05, 20, false)
+    return false
+  })
+  return ok && !(kind === "piece" && !own(opt, "k")) && !(kind === "canton" && !own(opt, "cr"))
+}
+
+/** One layer: [kind, x, y, size, rot, colour], then a reference for the kinds that have one, then its options. */
+function isLayer(e: Json): boolean {
+  if (!Array.isArray(e) || typeof e[0] !== "string") return false
+  const kind = e[0], n = e.length
+  if (!(isNumber(e[1], -10000, 10000, true) && isNumber(e[2], -10000, 10000, true) && isNumber(e[3], 0, 10000, true) && isNumber(e[4], -360, 360, true))) return false
+  if (SYMBOL_KINDS.includes(kind)) return (n === 6 || n === 7) && isColour(e[5], false) && (n === 6 || isOptions(kind, e[6]))
+  if (!["emblem", "arms", "pattern", "piece", "canton"].includes(kind)) return false
+  if ((n !== 7 && n !== 8) || !isColour(e[5], kind !== "pattern") || typeof e[6] !== "string") return false
+  const ref = e[6]
+  const refOk = kind === "emblem" ? /^[a-z]{2,3}(-[a-z]{1,6})?$/.test(ref) : kind === "arms" ? /^[a-z]{2}$/.test(ref)
+    : kind === "pattern" ? isPattern(ref) : isFlagBase(ref)
+  if (!refOk || ((kind === "piece" || kind === "canton") && n !== 8)) return false
+  return n === 7 || isOptions(kind, e[7])
+}
+
+/** Stripes: {d: "h" or "v", w: 2 to 9 band widths, each above 0 and under 100}. */
+const isStripes = (v: Json) => isMap(v) && Object.keys(v).every(k => k === "d" || k === "w") && (v.d === "h" || v.d === "v")
+  && Array.isArray(v.w) && v.w.length >= 2 && v.w.length <= 9 && v.w.every(w => isNumber(w, 0, 100, false) && w > 0 && w < 100)
+
+/** A cross layout's bars: w within its limits, and for the Nordic cross x, where its upright is. */
+function isBars(base: string, v: Json): boolean {
+  const lim = Object.prototype.hasOwnProperty.call(BAR_LIMITS, base) ? BAR_LIMITS[base] : null
+  if (!lim || !isMap(v) || !Object.keys(v).length) return false
+  return Object.entries(v).every(([k, x]) => (k === "w" && isNumber(x, lim[0], lim[1], false)) || (k === "x" && base === "layout:nordic" && isNumber(x, 0.12, 0.88, false)))
+}
+
+/** No object has a key twice (JSON.parse keeps only the last; the code keeps both). The
+ *  text has no spaces or escapes by now, so a string is everything between two quotes. */
+function keysOnce(raw: string): boolean {
+  const open: (Set<string> | null)[] = []
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i]
+    if (c === '"') {
+      const end = raw.indexOf('"', i + 1)
+      const s = raw.slice(i + 1, end)
+      i = end
+      const keys = open[open.length - 1]
+      if (keys && raw[i + 1] === ":") {
+        if (keys.has(s)) return false
+        keys.add(s)
+      }
+    } else if (c === "{") open.push(new Set())
+    else if (c === "[") open.push(null)
+    else if (c === "}" || c === "]") open.pop()
+  }
+  return true
+}
+
+/** Why the database would refuse this code, or null when it can be posted:
+ *  the same answer as private.explore_design_problem, found the same way. */
+export function designProblem(code: unknown): DesignProblem | null {
+  if (typeof code !== "string" || !CODE.test(code)) return "format"
+  if (code.length > DESIGN_CODE_MAX) return "too_big"
+  let raw: string
+  try {
+    const bytes = Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
+    if (bytes.includes(0)) return "format" // the database's text can't hold one
+    raw = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes) // a byte order mark stays, as it does there
+  } catch { return "format" }
+  if (/[^!-~]/.test(raw) || raw.includes("\\") || (raw.match(/"[^"]*"/g) ?? []).some(s => s.length - 2 > 64)) return "words"
+  if ((raw.replace(/"[^"]*"/g, '""').match(/-?[0-9][-+.0-9eE]*/g) ?? []).some(t => !NUMBER.test(t))) return "format"
+  let j: Json
+  try { j = JSON.parse(raw) } catch { return "format" }
+  if (!isMap(j)) return "format"
+  if (own(j, "m") || own(j, "f") || (own(j, "n") && j.n !== "")) return "words"
+  if (Object.keys(j).some(k => !["n", "b", "p", "o", "r", "s", "g"].includes(k))) return "format"
+  if (!isBase(j.b)) return "base"
+  const b = j.b as string
+  if ((own(j, "p") && !isMap(j.p)) || (own(j, "o") && !Array.isArray(j.o)) || (own(j, "r") && typeof j.r !== "number")
+    || (own(j, "s") && !isMap(j.s)) || (own(j, "g") && !isMap(j.g))) return "format"
+  const layers = (own(j, "o") ? j.o : []) as Json[]
+  if (layers.length > MAX_LAYERS) return "too_big"
+  if (layers.some(e => Array.isArray(e) && e[0] === "image")) return "picture"
+  if (!layers.every(isLayer)) return "format"
+  if ((own(j, "p") && !isPartColours(j.p, true)) || (own(j, "r") && !isNumber(j.r, 0.5, 3, false))
+    || (own(j, "s") && !isStripes(j.s)) || (own(j, "g") && !isBars(b, j.g))) return "format"
+  if (!keysOnce(raw)) return "format" // last, as there: once its shape is a flag's
+  const parts = own(j, "p") ? Object.values(j.p as Record<string, Json>) : []
+  if (b !== "stripes" && !own(j, "g") && layers.length === 0 && !parts.some(v => isMap(v) && ["f", "s", "h"].some(k => own(v, k)))) return "untouched"
+  return null
+}
+
 // ── Can this flag be posted? ────────────────────────────────────────────────
 
 /** A real flag or a layout exactly as it comes: nothing recoloured, hidden or
@@ -267,13 +454,14 @@ export function isUntouched(d: Record<string, unknown>): boolean {
 }
 
 export type PostState =
-  | "upload" | "untouched" | "too_big"
+  | "upload" | "untouched" | "too_big" | "bad_design"
   | "signed_out" | "needs_username" | "profile_hidden"
   | "already_posted" | "ready"
 
 /** What the Post to Explore sheet says, in this order: the flag itself first
- *  (fixable without signing in), then the account, then this week's slot.
- *  `canPost` is null while it isn't known yet. */
+ *  (fixable without signing in; bad_design: something the database wouldn't
+ *  take), then the account, then this week's slot. `canPost` is null while
+ *  it isn't known yet. */
 export function postState(o: {
   design: Record<string, unknown>
   code: string | null
@@ -285,6 +473,8 @@ export function postState(o: {
   if (hasUpload(o.design)) return "upload"
   if (isUntouched(o.design)) return "untouched"
   if (!o.code) return "too_big"
+  const problem = designProblem(o.code)
+  if (problem) return PROBLEM_KIND[problem] as PostState
   if (!o.signedIn) return "signed_out"
   if (!o.username) return "needs_username"
   if (o.hidden) return "profile_hidden"
@@ -504,6 +694,9 @@ export function supabaseExplore(c: Client): ExploreBackend {
     async post(design) {
       const code = stripCode(design)
       if (!code) throw new ExploreError("bad_design")
+      // What the database would refuse isn't sent.
+      const problem = designProblem(code)
+      if (problem) throw new ExploreError(PROBLEM_KIND[problem])
       const made = id(await call("post_flag", { design: code }))
       if (!made) throw new ExploreError("error")
       return made

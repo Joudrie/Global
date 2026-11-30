@@ -13,14 +13,16 @@
 -- request.jwt.claims). It checks the weeks (Monday to Sunday in New York,
 -- across the clock changes and New Year), that nobody can read or write the
 -- tables directly, one flag a week (a flag taken down still counts), that
--- flags carry no words and no pictures, that a cross's thicker bars and a
+-- flags carry no words and no pictures (every layer is checked all the way
+-- down: no unknown keys or kinds, no keys written twice, no words in a
+-- layer's options, colours or references), that a cross's thicker bars and a
 -- flag from the Codex count as flags, the three sorts, likes (never your
 -- own), reports (three hide a flag), the daily limits, the owner's
 -- moderation, that a private profile's flag shows only its username, that
 -- nothing returns an account id, and that deleting an account deletes its
 -- flags, likes and reports. The ROLLBACK at the end undoes all of it.
 --
--- Expected: every row says PASS, and the last row says "55 of 55 checks passed".
+-- Expected: every row says PASS, and the last row says "62 of 62 checks passed".
 
 begin;
 
@@ -357,6 +359,48 @@ insert into rls_check select 54, 'A flag from the Codex (flag:cf-…, flag:wm-�
 insert into rls_check select 55, 'A flag in the corner (Australia''s Union Jack, any flag) can be posted, with its box, colours and edge line',
   private.explore_design_problem(pg_temp.code('{"n":"","b":"layout:plain","p":{},"o":[["canton",250,167,500,0,"","real:gb",{"cr":1.497}]]}')) is null
   and private.explore_design_problem(pg_temp.code('{"n":"","b":"real:au","p":{},"o":[["canton",600,300,400,15,"#ffffff","flag:cf-0123456789abcdef",{"fx":1,"sw":1.2,"cr":1.5038,"q":{"1":{"f":"#007a3d"}}}]]}')) is null, null;
+
+-- ── Every layer checked, all the way down ───────────────────────────────────
+-- (The app checks the same before posting: designProblem in src/account/explore.ts.)
+-- What the check says about a flag written as JSON: 'ok' when it can be posted.
+create function pg_temp.says(j text) returns text
+language sql as $$
+  select coalesce(private.explore_design_problem(pg_temp.code(j)), 'ok');
+$$;
+
+insert into rls_check select 56, 'A flag with every kind of layer can be posted: symbols with every option, an emblem, a coat of arms with parts hidden and recoloured, a star pattern, a piece lifted out, a flag in the corner',
+  pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#1f6f6b"},"1":{"f":"#e3b23c","s":"#000000"},"2":{"h":1},"3":{"f":"#ffffff","x":1},"x":[[4,9],12]},"o":[["star5",139,139,150,0,"#fffcf4"],["crescent",500,333,300,45,"#FCD116",{"h":1,"lk":1,"l":6,"fx":1,"fy":1,"sw":1.5,"sh":0.5}],["emblem",500,333,300,0,"","mx"],["arms",500,333,400,0,"","ad",{"x":["cows","frame"],"c":{"cows":"05f"},"a":{"d52b1e":"0a0"}}],["pattern",222,167,250,0,"#e3b23c","ring.12.5"],["piece",500,357,437,0,"","real:al",{"k":[[1,2],3,714,500,357,437,408,436.2,1],"q":{"1":{"f":"#000000"}}}],["canton",250,167,500,0,"#ffffff","real:gb",{"cr":1.497,"q":{"1":{"f":"#007a3d"}}}]],"r":1.5,"g":{"w":0.25,"x":0.4}}') = 'ok', null;
+insert into rls_check select 57, 'A piece lifted out of a real flag with a long list of shapes can be posted (numbers are not words)',
+  pg_temp.says('{"n":"","b":"real:br","p":{"x":[3,6,9,12,15,18,21,24,27,30,33,36,39,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84,87,90,93,96,99,102,105,108,111,114,117,120,123,126,129,132,135,138,141,144,147,150,153,156,159]},"o":[["piece",500,350,400,0,"","real:br",{"k":[[3,6,9,12,15,18,21,24,27,30,33,36,39,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84,87,90,93,96,99,102,105,108,111,114,117,120,123,126,129,132,135,138,141,144,147,150,153,156,159],300,714,500,350,400,400,300]}]]}') = 'ok', null;
+insert into rls_check select 58, 'Words hidden inside a layer are refused: in its options, a coat of arms'' edits, a piece''s colours, its colour or its reference',
+  pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["star5",500,333,300,0,"#ffffff",{"msg":"hello"}]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["arms",500,333,400,0,"","ad",{"x":["Hello"]}]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["arms",500,333,400,0,"","ad",{"c":{"cows":"hello"}}]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["piece",500,357,437,0,"","real:al",{"k":[[1,2],3,714,500,357,437,408,436.2],"q":{"1":{"f":"hello"}}}]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["star5",500,333,300,0,"#ffffffhello"]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["emblem",500,333,300,0,"","helloworld"]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["pattern",500,333,300,0,"#ffffff","ring.12.5.hello"]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["canton",250,167,500,0,"","flag:hello-there-xx",{"cr":1.5}]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["arms",500,333,400,0,"","ad",{"x":["hello world"]}]]}') = 'words', null;
+insert into rls_check select 59, 'A key written twice is refused (the database would keep the last; the code still holds the first)',
+  pg_temp.says('{"n":"hello","n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"hello-there","f":"#000000"}},"o":[]}') = 'format', null;
+insert into rls_check select 60, 'Unknown kinds and keys, wrong types, nested objects, and numbers out of range or written oddly are refused',
+  pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["hello",500,333,300,0,"#ffffff"]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[{"kind":"star5"}]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["star5","500",333,300,0,"#ffffff"]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["star5",1e3,333,300,0,"#ffffff"]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["star5",500,333,50000,0,"#ffffff"]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"0":{"f":"#000000"}},"o":[["star5",500,333,300,0,"#ffffff",{"h":{"x":"hello"}}]]}') = 'format'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{"hello":{"f":"#000000"}},"o":[]}') = 'format'
+  and pg_temp.says('{"n":"","b":"stripes","p":{},"o":[],"s":{"d":"h","w":[1,1],"t":"hello"}}') = 'format', null;
+insert into rls_check select 61, 'Up to 60 layers; more is too big',
+  pg_temp.says('{"n":"","b":"layout:nordic","p":{},"o":[' || (select string_agg('["disc",1,1,1,0,"#ffffff"]', ',') from generate_series(1, 60)) || ']}') = 'ok'
+  and pg_temp.says('{"n":"","b":"layout:nordic","p":{},"o":[' || (select string_agg('["disc",1,1,1,0,"#ffffff"]', ',') from generate_series(1, 61)) || ']}') = 'too_big', null;
+insert into rls_check select 62, 'A base Flag Studio doesn''t make (a layout it hasn''t, words for a flag) is refused',
+  pg_temp.says('{"n":"","b":"layout:hello-world","p":{"0":{"f":"#000000"}},"o":[]}') = 'base'
+  and pg_temp.says('{"n":"","b":"flag:hello-world-x","p":{"0":{"f":"#000000"}},"o":[]}') = 'base'
+  and pg_temp.says('{"n":"","b":"real:FR","p":{"0":{"f":"#000000"}},"o":[]}') = 'base', null;
 
 select n, test, case when passed then 'PASS' else 'FAIL' end as result, note from rls_check
 union all
