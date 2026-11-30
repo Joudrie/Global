@@ -42,6 +42,7 @@ export interface Overlay {
   rot: number   // degrees
   color: string // for an emblem or image, "" keeps its own colours
   hidden?: boolean // switched off in Layers: not drawn, not exported
+  locked?: boolean // locked in Layers: stays put, and taps on the flag go through it (see "Locking a layer")
   outline?: number // drawn as its outline, this thick (a percentage of its size); unset = filled
   fx?: boolean // flipped left to right, in its own frame (before its turn); unset = as drawn
   fy?: boolean // flipped upside down, the same way
@@ -117,6 +118,10 @@ export interface Design {
   overlays: Overlay[]
   updated: number
   edited?: boolean // changed since it was a template, a random flag or a shared one: leaving without saving asks first
+  // The flag's own artwork locked in Layers (all its parts at once): taps on
+  // the flag pick only the layers above it. Kept in My flags and the draft,
+  // not in share links (see "Locking a layer").
+  baseLocked?: boolean
 }
 
 export const FLAG_W = 1000
@@ -552,7 +557,7 @@ export function flipOverlay(o: Overlay, axis: "x" | "y"): Overlay {
 /** A mirror image of the overlay on the other side of the flag: across the
  *  centre line, flipped, and turned the other way, so the pair is symmetric. */
 export function mirrorOverlay(o: Overlay): Overlay {
-  const { fx, ...rest } = o
+  const { fx, locked: _locked, ...rest } = o // a new layer: unlocked, so it can be moved
   return { ...rest, id: newId(), x: FLAG_W - o.x, rot: (360 - o.rot) % 360, ...(fx ? {} : { fx: true }) }
 }
 
@@ -2094,6 +2099,58 @@ export function drawnSvg(d: Design): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FLAG_W} ${H}" preserveAspectRatio="none">${inner}${d.overlays.filter(o => o.kind !== "emblem" && o.kind !== "arms" && o.kind !== "piece").map(o => overlayMarkup(o)).join("")}</svg>`
 }
 
+// ── Locking a layer ────────────────────────────────────────────────────────
+// The padlock next to a layer's eye in Layers ("Lock layer") keeps it where
+// it is: on the flag it can't be selected, dragged, resized, stretched or
+// turned, and a tap or a drag goes through it to the layer underneath (or
+// the flag). It's left out of several picked together, of nudges and of the
+// Delete key. Locking is about where a layer is, not its colour: Shuffle, a
+// mix and a colour picked for it still change it. (The colour strip's
+// padlocks, "Lock colour", are another thing: they keep a colour through
+// Shuffle.) `baseLocked` locks the flag's own artwork, all its parts at once.
+
+/** Whether a layer can be grabbed on the flag: shown and not locked. */
+export const canGrab = (o: Pick<Overlay, "hidden" | "locked">) => !o.hidden && !o.locked
+
+/** The layers that can be grabbed on the flag, in the order their grab boxes
+ *  are laid down (each one over those before it): the picked ones above the
+ *  rest, so a picked layer under another can still be dragged. Hidden and
+ *  locked layers have no box, so a touch goes through them. */
+export function grabOrder<O extends Pick<Overlay, "id" | "hidden" | "locked">>(overlays: O[], picked: Iterable<string> = []): O[] {
+  const on = new Set(picked), list = overlays.filter(canGrab)
+  return [...list.filter(o => !on.has(o.id)), ...list.filter(o => on.has(o.id))]
+}
+
+/** These layers (by id) without the locked ones (or any that are gone). */
+export function unlockedIds(overlays: Pick<Overlay, "id" | "locked">[], ids: Iterable<string>): string[] {
+  const want = new Set(ids)
+  return overlays.filter(o => want.has(o.id) && !o.locked).map(o => o.id)
+}
+
+/** A layer locked, or unlocked (left without the key). */
+export function withLock<O extends Overlay>(o: O, on: boolean): O {
+  if (on) return o.locked ? o : { ...o, locked: true }
+  if (!("locked" in o)) return o
+  const { locked: _locked, ...rest } = o
+  return rest as O
+}
+
+/** The flag's own artwork locked, or unlocked. */
+export function withBaseLock<D extends Design>(d: D, on: boolean): D {
+  if (on) return d.baseLocked ? d : { ...d, baseLocked: true }
+  if (!("baseLocked" in d)) return d
+  const { baseLocked: _b, ...rest } = d
+  return rest as D
+}
+
+/** The design with these layers moved by (dx, dy), each kept on a flag `h`
+ *  tall; locked ones stay put. The same design when nothing could move. */
+export function nudgeOverlays(d: Design, ids: Iterable<string>, dx: number, dy: number, h: number): Design {
+  const move = new Set(unlockedIds(d.overlays, ids))
+  if (!move.size) return d
+  return { ...d, overlays: d.overlays.map(o => (move.has(o.id) ? { ...o, x: Math.max(0, Math.min(FLAG_W, o.x + dx)), y: Math.max(0, Math.min(h, o.y + dy)) } : o)) }
+}
+
 // ── Share links ────────────────────────────────────────────────────────────
 // The whole design rides in the URL (?play=flagstudio&design=…), so sharing
 // needs no account and no server.
@@ -2200,6 +2257,7 @@ export function encodeDesign(d: Design): string {
     // only when needed, its options: {h: 1} hidden, {l: 6} outline thickness,
     // {fx: 1} / {fy: 1} flipped left to right / upside down, {sw: 2.5} /
     // {sh: 0.5} stretched across / down (two decimals; never written as 1),
+    // {lk: 1} locked in Layers,
     // and a coat of arms' edits, {x: ["cows"], c: {cows: "05f"}, a: {d52b1e: "0a0"}}
     // (see linkEdits). A piece lifted out of a real flag names that flag,
     // with its shapes and box in {k: [parts, n, fh, cx, cy, s, w, h, e?]}
@@ -2208,7 +2266,7 @@ export function encodeDesign(d: Design): string {
     // Overlays stay in their layer order, bottom first.
     o: d.overlays.filter(o => o.kind !== "image" && (o.kind !== "piece" || o.piece)).map(o => {
       const [sw, sh] = [cleanStretch(o.sw ?? 1), cleanStretch(o.sh ?? 1)]
-      const opt = { ...(o.hidden ? { h: 1 } : {}), ...(o.outline ? { l: +o.outline.toFixed(1) } : {}),
+      const opt = { ...(o.hidden ? { h: 1 } : {}), ...(o.locked ? { lk: 1 } : {}), ...(o.outline ? { l: +o.outline.toFixed(1) } : {}),
         ...(o.fx ? { fx: 1 } : {}), ...(o.fy ? { fy: 1 } : {}), ...(sw !== 1 ? { sw } : {}), ...(sh !== 1 ? { sh } : {}),
         ...(o.kind === "arms" ? linkEdits(o.edits) : {}),
         ...(o.kind === "piece" && o.piece ? linkPiece(o.piece) : {}) }
@@ -2248,7 +2306,7 @@ export function decodeDesign(s: string): Design | null {
       const pattern = isPattern ? readPatternRef(ref) : null
       if (isPattern && !pattern) return []
       // Options ride last, after the code if there is one. Older links have none.
-      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; l?: unknown; fx?: unknown; fy?: unknown; sw?: unknown; sh?: unknown; x?: unknown; c?: unknown; a?: unknown; k?: unknown; q?: unknown } | undefined
+      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; lk?: unknown; l?: unknown; fx?: unknown; fy?: unknown; sw?: unknown; sh?: unknown; x?: unknown; c?: unknown; a?: unknown; k?: unknown; q?: unknown } | undefined
       const piece = isPiece ? readLinkPiece(ref, opt?.k, opt?.q) : null
       if (isPiece && !piece) return []
       const outline = typeof opt?.l === "number" && isFinite(opt.l) && opt.l > 0 ? Math.max(OUTLINE_MIN, Math.min(OUTLINE_MAX, opt.l)) : undefined
@@ -2256,7 +2314,7 @@ export function decodeDesign(s: string): Design | null {
       const sw = cleanStretch(opt?.sw), sh = cleanStretch(opt?.sh)
       return [{ id: newId(), kind, x, y, size: Math.max(4, Math.min(3000, size)), rot: ((rot % 360) + 360) % 360, color,
         ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : pattern ? { pattern } : piece ? { piece } : {}),
-        ...(opt?.h === 1 ? { hidden: true } : {}), ...(outline ? { outline } : {}),
+        ...(opt?.h === 1 ? { hidden: true } : {}), ...(opt?.lk === 1 ? { locked: true } : {}), ...(outline ? { outline } : {}),
         ...(opt?.fx === 1 ? { fx: true } : {}), ...(opt?.fy === 1 ? { fy: true } : {}),
         ...(sw !== 1 ? { sw } : {}), ...(sh !== 1 ? { sh } : {}), ...(edits ? { edits } : {}) }]
     }) : []
@@ -2291,7 +2349,7 @@ interface Store { current: Design | null; saved: Design[] }
 export function designKey(d: Design): string {
   const pic = (src: string) => `${src.length}:${src.slice(0, 48)}:${src.slice(-48)}`
   return JSON.stringify([d.name, d.base, d.ratio ?? null, d.stripes ?? null, d.motto ?? "", d.nation ?? null, d.parts ?? {},
-    (d.overlays ?? []).map(o => (o.src ? { ...o, src: pic(o.src) } : o))])
+    (d.overlays ?? []).map(o => (o.src ? { ...o, src: pic(o.src) } : o)), ...(d.baseLocked ? ["locked"] : [])])
 }
 
 /** Where the flag being edited stands with My flags: not in it ("new"), in it

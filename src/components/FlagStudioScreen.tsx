@@ -22,6 +22,7 @@ import {
   canLift, liftGroups, liftParts, liftPieces, canPutBack, putBackPiece, pieceSetColour, pieceThing, partCount,
   saveStateOf, hasUnsavedWork, unsavedFlags, saveDesign, saveDesigns, saveAsNew, roomToSave, MAX_SAVED,
   overlayStretch, isStretched, stretchOf, withStretch, stretchedBox, toOverlayFrame, stretchFromDrag, fitStretch, STRETCH_MAX,
+  canGrab, grabOrder, unlockedIds, withLock, withBaseLock, nudgeOverlays,
 } from "../utils/flagStudio"
 import { PATTERNS, STAR_KINDS, STAR_SHAPES, patternInfo, patternPath, patternShape, patternName, patternNote, cleanPattern, rerollPattern, rowsLayout } from "../utils/starPatterns"
 import type { PatternKind, StarPattern } from "../utils/starPatterns"
@@ -82,6 +83,15 @@ function toggleIn(s: Sel, what: { ov?: string; p?: number }): Sel {
   if (what.ov) { if (ov.has(what.ov)) ov.delete(what.ov); else ov.add(what.ov) }
   if (what.p !== undefined) { if (p.has(what.p)) p.delete(what.p); else p.add(what.p) }
   return ov.size || p.size ? { k: "multi", ov: [...ov], p: [...p] } : null
+}
+
+/** The selection without a layer just locked: on the flag it's let go of,
+ *  alone or picked with others. A colour selection keeps it (a lock doesn't
+ *  stop recolouring). */
+function letGo(s: Sel, id: string): Sel {
+  if (s?.k === "ov" && s.id === id) return null
+  if (s?.k === "multi" && s.ov.includes(id)) return s.ov.length > 1 || s.p.length ? { ...s, ov: s.ov.filter(x => x !== id) } : null
+  return s
 }
 
 // What a piece of a real flag's artwork is called in Layers, by its tag.
@@ -279,7 +289,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   const toggleLock = (hex: string) => setLocks(l => (l.includes(hex) ? l.filter(h => h !== hex) : [...l, hex]))
   // A short message over the flag, sometimes with one button ("Edit this flag").
   const [toast, setToast] = useState<{ text: string; action?: { label: string; run: () => void } } | null>(() =>
-    shared ? { text: "You opened a shared flag. Change anything to make it yours." } : initialDesign ? { text: "That flag link didn't work." } : null)
+    shared ? { text: shared.overlays.some(o => o.locked) ? "You opened a shared flag. Some of its layers are locked: unlock them in Layers to move them."
+      : "You opened a shared flag. Change anything to make it yours." } : initialDesign ? { text: "That flag link didn't work." } : null)
   const setNotice = useCallback((text: string | null, action?: { label: string; run: () => void }) => setToast(text ? { text, action } : null), [])
   // Layers' "Select several": taps (in the list or on the flag) add and remove.
   const [multiMode, setMultiMode] = useState(false)
@@ -1051,7 +1062,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   }
   const rerollOverlay = (o: Overlay) => {
     let next: Overlay
-    if (o.kind === "image" || o.kind === "piece") return
+    if (o.kind === "image" || o.kind === "piece" || o.locked) return
     if (o.kind === "emblem") {
       const others = EMBLEMS.filter(e => e.code !== o.emblem)
       const e = others[Math.floor(Math.random() * others.length)]
@@ -1370,7 +1381,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
 
   /** Copies go on top, a little down and to the right; the copies are selected. */
   const duplicateOverlays = (ids: string[]) => {
-    const copies = design.overlays.filter(o => ids.includes(o.id)).map(o => ({ ...o, id: newId(), x: Math.min(FLAG_W, o.x + 40), y: Math.min(flagH, o.y + 40) }))
+    // A copy of a locked layer is a new layer, unlocked, so it can be moved.
+    const copies = design.overlays.filter(o => ids.includes(o.id)).map(o => withLock({ ...o, id: newId(), x: Math.min(FLAG_W, o.x + 40), y: Math.min(flagH, o.y + 40) }, false))
     if (!copies.length) return
     commit({ ...design, overlays: [...design.overlays, ...copies] })
     setSel(copies.length === 1 ? { k: "ov", id: copies[0].id } : { k: "multi", ov: copies.map(c => c.id), p: [] })
@@ -1419,6 +1431,25 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     }) })
   }
 
+  // ── Locking a layer ──
+  // The padlock next to the eye (src/utils/flagStudio.ts → "Locking a layer"):
+  // one undo step, like the eye. A layer locked while it's selected is let
+  // go of on the flag; unlocking keeps whatever is selected.
+  const toggleLayerLock = (id: string) => {
+    const o = design.overlays.find(x => x.id === id)
+    if (!o) return
+    const on = !o.locked
+    commit({ ...design, overlays: design.overlays.map(x => (x.id === id ? withLock(x, on) : x)) })
+    if (on) setSel(s => letGo(s, id))
+  }
+  /** The flag's own artwork, all its parts at once: its pieces are let go of when it locks. */
+  const toggleBaseLock = () => {
+    const on = !design.baseLocked
+    commit(withBaseLock(design, on))
+    if (on) setSel(s => (s?.k === "part" ? null : s?.k === "multi" && s.p.length ? (s.ov.length ? { ...s, p: [] } : null) : s))
+  }
+  const isLocked = (id: string) => !!design.overlays.find(o => o.id === id)?.locked
+
   // ── A coat of arms' parts and colours ──
   const editArms = useCallback((id: string, fn: (o: Overlay) => Overlay) =>
     commit({ ...design, overlays: design.overlays.map(o => (o.id === id && o.kind === "arms" ? fn(o) : o)) }), [commit, design])
@@ -1445,6 +1476,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     return host ? document.elementsFromPoint(x, y).find(el => el.hasAttribute("data-p") && host.contains(el)) ?? null : null
   }
   const selectPart = (el: Element, x: number, y: number) => {
+    if (design.baseLocked) return // locked in Layers: its pieces are picked there, not on the flag
     const host = baseRef.current
     const i = Number(el.getAttribute("data-p"))
     const f = eff.current.f[i], s = eff.current.s[i]
@@ -1465,6 +1497,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     if (!wide && tab !== "layers") setTab("edit")
   }
   const onBaseClick = (e: ReactMouseEvent) => {
+    // The flag locked: a tap on it lands on nothing, like one beside it.
+    if (design.baseLocked) { if (!multiMode) setSel(null); return }
     const t = lastTouch.current
     const p = t && e.timeStamp - t.t < 1000 && Math.hypot(t.x - e.clientX, t.y - e.clientY) < 60 ? t : { x: e.clientX, y: e.clientY }
     const el = partAt(p.x, p.y) ?? (e.target as Element).closest?.("[data-p]")
@@ -1486,6 +1520,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   // joining a pinch (see onFlagPointerDown) never starts a drag or selects
   // another symbol.
   const onOverlayDown = (e: ReactPointerEvent, o: Overlay, via: "paint" | "box") => {
+    if (o.locked) return // never reached: a locked layer takes no pointer (see grabOrder)
     e.stopPropagation()
     if (pinch.current) return
     const picked = selOvIds(sel)
@@ -1501,7 +1536,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     }
     const p = svgPoint(e)
     const ids = together ? picked : [o.id]
-    const group = design.overlays.filter(x => ids.includes(x.id) && !x.hidden).map(x => ({ id: x.id, x: x.x, y: x.y }))
+    // Picked with locked ones (a colour picked on the strip): those stay put.
+    const group = design.overlays.filter(x => ids.includes(x.id) && canGrab(x)).map(x => ({ id: x.id, x: x.x, y: x.y }))
     drag.current = { mode: "move", id: o.id, group, px: p.x, py: p.y, via, was, started: false, sx: e.clientX, sy: e.clientY }
     ovRef.current?.setPointerCapture(e.pointerId)
   }
@@ -1516,7 +1552,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   }
   /** Lift a group out into a layer of its own (one undo step) and select it. */
   const liftOut = (g: LiftGroup) => {
-    if (!lift) return
+    if (!lift || design.baseLocked) return
     const id = newId()
     commit(liftPieces(design, g, flagH, lift.n, id, lift.shared))
     setSel({ k: "ov", id })
@@ -1651,7 +1687,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     const o = design.overlays.find(x => x.id === id)
     if (!o) return
     const b = overlayBox(o)
-    if (via === "box" && b.w * b.h > FLAG_W * flagH * 0.6) {
+    if (via === "box" && b.w * b.h > FLAG_W * flagH * 0.6 && !design.baseLocked) {
       const el = partAt(cx, cy)
       if (el) selectPart(el, cx, cy)
       return
@@ -1681,7 +1717,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     lastTouch.current = { x: e.clientX, y: e.clientY, t: e.timeStamp }
     touches.current.set(e.pointerId, fingerPoint(e.clientX, e.clientY))
     const o = selOverlay
-    if (touches.current.size === 2 && o && !o.hidden) {
+    if (touches.current.size === 2 && o && canGrab(o)) {
       const [a, b] = [...touches.current.values()]
       if (drag.current?.started) endLive()
       drag.current = null
@@ -1704,8 +1740,10 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     if (pinch.current && touches.current.size < 2) { pinch.current = null; endLive() }
   }
 
+  // Locked layers stay put (src/utils/flagStudio.ts → nudgeOverlays).
   const nudge = useCallback((ids: string[], dx: number, dy: number) => {
-    commit({ ...design, overlays: design.overlays.map(o => (ids.includes(o.id) ? { ...o, x: Math.max(0, Math.min(FLAG_W, o.x + dx)), y: Math.max(0, Math.min(flagH, o.y + dy)) } : o)) })
+    const next = nudgeOverlays(design, ids, dx, dy, flagH)
+    if (next !== design) commit(next)
   }, [commit, design, flagH])
 
   // Touching an overlay, a handle or a stripe border must never scroll or zoom
@@ -1752,8 +1790,11 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       else if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo() }
       // With part of a coat of arms selected, that part goes (the eye in Layers brings it back).
       else if ((e.key === "Delete" || e.key === "Backspace") && sel?.k === "ov" && sel.part) { e.preventDefault(); hideArmsPart(sel.id, sel.part, true) }
-      else if ((e.key === "Delete" || e.key === "Backspace") && (sel?.k === "ov" || sel?.k === "multi") && selOvIds(sel).length) { e.preventDefault(); removeOverlays(selOvIds(sel)) }
-      else if (e.key.startsWith("Arrow") && (sel?.k === "ov" || sel?.k === "multi") && selOvIds(sel).length) {
+      // Delete and the arrows leave a locked layer where it is (its own Delete button still deletes it).
+      else if ((e.key === "Delete" || e.key === "Backspace") && (sel?.k === "ov" || sel?.k === "multi") && unlockedIds(design.overlays, selOvIds(sel)).length) {
+        e.preventDefault(); removeOverlays(unlockedIds(design.overlays, selOvIds(sel)))
+      }
+      else if (e.key.startsWith("Arrow") && (sel?.k === "ov" || sel?.k === "multi") && unlockedIds(design.overlays, selOvIds(sel)).length) {
         e.preventDefault()
         const step = e.shiftKey ? 25 : 5
         const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0
@@ -1763,7 +1804,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [undo, redo, sel, removeOverlays, nudge, hideArmsPart])
+  }, [undo, redo, sel, removeOverlays, nudge, hideArmsPart, design.overlays])
 
   // ── Export & share ───────────────────────────────────────────────────────
 
@@ -2029,14 +2070,14 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
                 title={`Every part in ${c.hex.toUpperCase()}`} aria-label={`Select every part in ${c.hex}`}
                 style={{ background: c.hex }} onClick={() => selectColor(c.hex)} />
               <button className={`fs-lock${locked ? " on" : ""}`} aria-pressed={locked} onClick={() => toggleLock(c.hex)}
-                aria-label={`Lock ${c.hex.toUpperCase()} so Shuffle keeps it`} title={locked ? "Locked: Shuffle keeps it. Tap to unlock" : "Lock it: Shuffle keeps it"}>
+                aria-label={`Lock colour ${c.hex.toUpperCase()} so Shuffle keeps it`} title={locked ? "Colour locked: Shuffle keeps it. Tap to unlock" : "Lock colour: Shuffle keeps it"}>
                 <span>{locked ? <Lock size={12} strokeWidth={2.5} /> : <LockOpen size={12} />}</span>
               </button>
             </div>
           )
         })}
       </div>
-      <span className="fs-strip-note" style={{ color: T.muted, fontSize: 12 }}>Tap a colour to change it everywhere. Lock one to keep it when you shuffle.</span>
+      <span className="fs-strip-note" style={{ color: T.muted, fontSize: 12 }}>Tap a colour to change it everywhere. Lock a colour to keep it when you shuffle.</span>
     </div>
   )
 
@@ -2089,25 +2130,39 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   const armsFocus = sel?.k === "ov" && !!(sel.part || sel.arms)
   const shown = design.overlays.filter(o => !o.hidden)
   // Boxes to grab by: picked ones on top of the others, all under the artwork.
-  const hitOrder = [...shown.filter(o => !picked.has(o.id)), ...shown.filter(o => picked.has(o.id))]
-  const borders = spec ? stripeBorders(spec) : []
+  // Locked layers have none, and their artwork takes no pointer: a touch goes through.
+  const hitOrder = grabOrder(design.overlays, picked)
+  // The flag locked: its stripe borders and liftable artwork can't be dragged either.
+  const borders = spec && !design.baseLocked ? stripeBorders(spec) : []
+  // With Layers open, a small padlock marks each locked layer on the flag (and the flag, when it's locked).
+  const layersOpen = tab === "layers"
+  const lockBadge = (key: string, x: number, y: number) => {
+    const r = 11 * upp
+    const cx = Math.max(r, Math.min(FLAG_W - r, x)), cy = Math.max(r, Math.min(flagH - r, y))
+    return (
+      <g key={key} className="fs-lockbadge" aria-hidden="true">
+        <circle cx={cx} cy={cy} r={r} />
+        <Lock x={cx - 7 * upp} y={cy - 7 * upp} size={14 * upp} strokeWidth={2.25} />
+      </g>
+    )
+  }
 
   const stage = (
     // On a phone the stage sticks under the top bar whatever the tab (CSS: .fs-phone .fs-stage), so a
     // template, a layer or a colour picked further down shows on the flag at once.
     <div className="fs-stage" ref={stageRef}>
       <div className="fs-table" onClick={e => { if (e.target === e.currentTarget && !multiMode) setSel(null) }}>
-        <div className="fs-flag" ref={flagRef} style={{ aspectRatio: `${FLAG_W} / ${flagH}`, ["--r" as string]: (FLAG_W / flagH).toFixed(4), touchAction: selOverlay || sel?.k === "multi" ? "none" : undefined }}
+        <div className="fs-flag" ref={flagRef} style={{ aspectRatio: `${FLAG_W} / ${flagH}`, ["--r" as string]: (FLAG_W / flagH).toFixed(4), touchAction: (selOverlay && canGrab(selOverlay)) || sel?.k === "multi" ? "none" : undefined }}
           onPointerDownCapture={onFlagPointerDown} onPointerMove={onFlagPointerMove} onPointerUp={onFlagPointerUp} onPointerCancel={onFlagPointerUp}>
           {composed ? (
             <>
-              <div ref={baseRef} className="fs-base" onClick={onBaseClick} dangerouslySetInnerHTML={baseHtml} />
+              <div ref={baseRef} className={`fs-base${design.baseLocked ? " locked" : ""}`} onClick={onBaseClick} dangerouslySetInnerHTML={baseHtml} />
               <svg
                 ref={ovRef} className="fs-ov" viewBox={`0 0 ${FLAG_W} ${flagH}`}
                 onPointerMove={onOverlayMove} onPointerUp={onOverlayUp} onPointerCancel={() => onOverlayUp()}
               >
                 {/* Parts of a real flag that can be lifted out (the eagle): grabbed anywhere in their box, smallest on top, under every layer. */}
-                {!multiMode && [...(lift?.groups ?? [])].sort((a, b) => b.box[2] * b.box[3] - a.box[2] * a.box[3]).map(g => {
+                {!multiMode && !design.baseLocked && [...(lift?.groups ?? [])].sort((a, b) => b.box[2] * b.box[3] - a.box[2] * a.box[3]).map(g => {
                   const [x, y, w, h] = g.box, min = 44 * upp, bw = Math.max(w, min), bh = Math.max(h, min)
                   return <rect key={`l${g.ids[0]}`} className="fs-hit fs-lift" data-lift={g.ids[0]} x={x + w / 2 - bw / 2} y={y + h / 2 - bh / 2} width={bw} height={bh}
                     fill="rgba(0,0,0,0)" onPointerDown={e => onLiftDown(e, g)} />
@@ -2128,8 +2183,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
                 })}
                 {shown.map(o => (o.kind === "arms" ? (
                   // Drawn at one size and scaled: resizing never rebuilds it.
-                  <g key={o.id} data-ov={o.id} transform={overlayTransform(o, false)} className={picked.has(o.id) && !armsFocus ? "fs-sel" : undefined}
-                    onPointerDown={e => onOverlayDown(e, o, "paint")}>
+                  <g key={o.id} data-ov={o.id} transform={overlayTransform(o, false)} className={[picked.has(o.id) && !armsFocus ? "fs-sel" : "", o.locked ? "fs-locked" : ""].filter(Boolean).join(" ") || undefined}
+                    onPointerDown={o.locked ? undefined : e => onOverlayDown(e, o, "paint")}>
                     {armsReady(o.arms ?? "") ? (() => {
                       const t = o.outline && isStretched(o) ? tracedHtml(o) : null
                       if (!t) return <g transform={`scale(${+(o.size / ARMS_UNIT).toFixed(5)})`} dangerouslySetInnerHTML={innerHtml(o)} />
@@ -2144,8 +2199,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
                     })() : <g dangerouslySetInnerHTML={{ __html: armsPlaceholder(o) }} />}
                   </g>
                 ) : (
-                  <g key={o.id} data-ov={o.id} transform={overlayTransform(o, false)} className={picked.has(o.id) ? "fs-sel" : undefined}
-                    onPointerDown={e => onOverlayDown(e, o, "paint")} dangerouslySetInnerHTML={innerHtml(o)} />
+                  <g key={o.id} data-ov={o.id} transform={overlayTransform(o, false)} className={[picked.has(o.id) ? "fs-sel" : "", o.locked ? "fs-locked" : ""].filter(Boolean).join(" ") || undefined}
+                    onPointerDown={o.locked ? undefined : e => onOverlayDown(e, o, "paint")} dangerouslySetInnerHTML={innerHtml(o)} />
                 )))}
                 {borders.map((pos, i) => (spec!.dir === "h" ? (
                   <g key={`g${i}`} className="fs-border-grip h" onPointerDown={e => onBorderDown(e, i)}>
@@ -2164,10 +2219,10 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
                   <rect key={`pb${i}`} className="fs-box" x={Math.max(1, b.x)} y={Math.max(1, b.y)}
                     width={Math.min(FLAG_W - 2, b.w)} height={Math.min(flagH - 2, b.h)} />
                 ))}
-                {/* Several picked (or a hidden one selected): a dashed box each, no handles. */}
-                {design.overlays.filter(o => picked.has(o.id) && (sel?.k !== "ov" || o.hidden)).map(o => {
+                {/* Several picked (or a hidden or locked one selected): a dashed box each, no handles. */}
+                {design.overlays.filter(o => picked.has(o.id) && (sel?.k !== "ov" || !canGrab(o))).map(o => {
                   const b = overlayBox(o)
-                  return <rect key={`sb${o.id}`} className={`fs-box${o.hidden ? " hidden" : ""}`} transform={`translate(${o.x} ${o.y}) rotate(${o.rot})`} x={b.x} y={b.y} width={b.w} height={b.h} />
+                  return <rect key={`sb${o.id}`} className={`fs-box${!canGrab(o) ? " hidden" : ""}`} transform={`translate(${o.x} ${o.y}) rotate(${o.rot})`} x={b.x} y={b.y} width={b.w} height={b.h} />
                 })}
                 {/* Part of a coat of arms picked in Layers: where it is, from its box in the file. */}
                 {partSel && selOverlay && !selOverlay.hidden && (() => {
@@ -2182,7 +2237,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
                     </g>
                   )
                 })()}
-                {selOverlay && !selOverlay.hidden && (() => {
+                {selOverlay && canGrab(selOverlay) && (() => {
                   const o = selOverlay
                   // A small symbol's handles sit around a box two fingertips across, so they never cover
                   // it, and a handle halfway along each side is a fingertip clear of the corners'.
@@ -2228,6 +2283,12 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
                     </g>
                   )
                 })()}
+                {layersOpen && design.baseLocked && lockBadge("lkbase", 16 * upp, 16 * upp)}
+                {layersOpen && shown.filter(o => o.locked).map(o => {
+                  // At its box's top right corner, turned with it; the padlock itself stays upright.
+                  const b = overlayBox(o), a = o.rot * Math.PI / 180, cx = b.x + b.w, cy = b.y
+                  return lockBadge(`lk${o.id}`, o.x + cx * Math.cos(a) - cy * Math.sin(a), o.y + cx * Math.sin(a) + cy * Math.cos(a))
+                })}
               </svg>
             </>
           ) : (
@@ -2339,23 +2400,23 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     ]
     return []
   }
-  const stretchCtl = (o: Overlay) => {
+  const stretchCtl = (o: Overlay, off = false) => {
     const [sw, sh] = stretchOf(o), presets = stretchPresets(o)
     return (
       <div className="fs-stretch" role="group" aria-labelledby="fs-stretch-h">
         <div className="fs-sech">
           <h3 id="fs-stretch-h" className="fs-h3">Stretch</h3>
-          <button className="fs-mini" disabled={!isStretched(o)} onClick={() => commit({ ...design, overlays: design.overlays.map(x => (x.id === o.id ? withStretch(x, 1, 1) : x)) })}>
+          <button className="fs-mini" disabled={off || !isStretched(o)} onClick={() => commit({ ...design, overlays: design.overlays.map(x => (x.id === o.id ? withStretch(x, 1, 1) : x)) })}>
             <RotateCcw size={12} /> Reset shape
           </button>
         </div>
-        <Slider id="fs-sw" label="Width" min={-100} max={100} value={stretchStep(sw)} shown={`${Math.round(sw * 100)}%`}
+        <Slider id="fs-sw" label="Width" min={-100} max={100} value={stretchStep(sw)} shown={`${Math.round(sw * 100)}%`} disabled={off}
           onStart={beginLive} onEnd={endLive} onChange={t => setStretch(o, "x", stepStretch(t))} />
-        <Slider id="fs-sh" label="Height" min={-100} max={100} value={stretchStep(sh)} shown={`${Math.round(sh * 100)}%`}
+        <Slider id="fs-sh" label="Height" min={-100} max={100} value={stretchStep(sh)} shown={`${Math.round(sh * 100)}%`} disabled={off}
           onStart={beginLive} onEnd={endLive} onChange={t => setStretch(o, "y", stepStretch(t))} />
         {presets.length > 0 && (
           <div className="fs-chips" role="group" aria-label="Preset shapes">
-            {presets.map(p => <button key={p.label} className="fs-mini" onClick={p.run}>{p.label}</button>)}
+            {presets.map(p => <button key={p.label} className="fs-mini" disabled={off} onClick={p.run}>{p.label}</button>)}
           </div>
         )}
       </div>
@@ -2429,7 +2490,14 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
           <span style={{ fontSize: 13, color: T.muted }}>Tap any part of the flag, or a colour in the strip, to change it.</span>
         )}
       </div>
-      {selGroup && (
+      {sel?.k === "part" && design.baseLocked && (
+        <div className="fs-locknote" role="status">
+          <Lock size={16} aria-hidden="true" />
+          <span>The flag is locked, so taps on it don't pick its pieces. You can still recolour this one here.</span>
+          <button className="fs-mini" onClick={toggleBaseLock}><LockOpen size={14} /> Unlock</button>
+        </div>
+      )}
+      {selGroup && !design.baseLocked && (
         <div className="fs-liftrow">
           <button className="fs-secondary" onClick={() => liftOut(selGroup)}><Move size={16} /> {liftLabel(selGroup)}</button>
           <span>It's part of the flag's own artwork. Lift it out, or just drag it on the flag, to move, resize or turn it. It looks the same until you move it.</span>
@@ -2439,17 +2507,24 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
 
       {selOverlay && (
         <div style={{ display: "grid", gap: 12, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
-          <h2 className="fs-h">{overlayName(selOverlay)}{selOverlay.hidden ? " · hidden" : ""}</h2>
+          <h2 className="fs-h">{overlayName(selOverlay)}{selOverlay.hidden ? " · hidden" : ""}{selOverlay.locked ? " · locked" : ""}</h2>
+          {selOverlay.locked && (
+            <div className="fs-locknote" role="status">
+              <Lock size={16} aria-hidden="true" />
+              <span>Locked in place: it can't be moved, resized or turned, and taps on the flag go through it. You can still recolour it.</span>
+              <button className="fs-mini" onClick={() => toggleLayerLock(selOverlay.id)}><LockOpen size={14} /> Unlock</button>
+            </div>
+          )}
           <div className={`fs-otools${selOverlay.kind === "image" || selOverlay.kind === "piece" ? " no-reroll" : ""}`} role="toolbar" aria-label="Reroll, flip and mirror">
             {selOverlay.kind !== "image" && selOverlay.kind !== "piece" && (
-              <IconBtn text="Reroll" onClick={() => rerollOverlay(selOverlay)}
-                label={selOverlay.kind === "emblem" ? "Reroll: another emblem" : selOverlay.kind === "arms" ? "Reroll: another coat of arms"
+              <IconBtn text="Reroll" onClick={() => rerollOverlay(selOverlay)} disabled={selOverlay.locked}
+                label={selOverlay.locked ? "Reroll: unlock it first" : selOverlay.kind === "emblem" ? "Reroll: another emblem" : selOverlay.kind === "arms" ? "Reroll: another coat of arms"
                   : selOverlay.kind === "pattern" ? "Reroll: another star pattern" : "Reroll: another symbol of its kind, in a new colour"}>
                 <Dices size={15} />
               </IconBtn>
             )}
-            <IconBtn label="Flip left to right" pressed={!!selOverlay.fx} onClick={() => flipSel(selOverlay, "x")}><FlipHorizontal2 size={15} /></IconBtn>
-            <IconBtn label="Flip upside down" pressed={!!selOverlay.fy} onClick={() => flipSel(selOverlay, "y")}><FlipVertical2 size={15} /></IconBtn>
+            <IconBtn label="Flip left to right" pressed={!!selOverlay.fx} disabled={selOverlay.locked} onClick={() => flipSel(selOverlay, "x")}><FlipHorizontal2 size={15} /></IconBtn>
+            <IconBtn label="Flip upside down" pressed={!!selOverlay.fy} disabled={selOverlay.locked} onClick={() => flipSel(selOverlay, "y")}><FlipVertical2 size={15} /></IconBtn>
             <IconBtn label="Mirror: a flipped copy on the other side of the flag" text="Mirror" onClick={() => mirrorSel(selOverlay)}><SquareSplitHorizontal size={15} /></IconBtn>
           </div>
           {selOverlay.kind === "pattern" && patternCtl(selOverlay)}
@@ -2473,10 +2548,10 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
             </button>
           )}
           {outlineCtl([selOverlay])}
-          <Slider id="fs-size" label="Size" min={20} max={1200} value={Math.round(selOverlay.size)}
+          <Slider id="fs-size" label="Size" min={20} max={1200} value={Math.round(selOverlay.size)} disabled={selOverlay.locked}
             onStart={beginLive} onEnd={endLive} onChange={v => updateOverlay(selOverlay.id, { size: v })} />
-          {stretchCtl(selOverlay)}
-          <Slider id="fs-rot" label="Rotate" min={0} max={359} value={Math.round(selOverlay.rot)} suffix="°"
+          {stretchCtl(selOverlay, selOverlay.locked)}
+          <Slider id="fs-rot" label="Rotate" min={0} max={359} value={Math.round(selOverlay.rot)} suffix="°" disabled={selOverlay.locked}
             onStart={beginLive} onEnd={endLive} onChange={v => updateOverlay(selOverlay.id, { rot: v })} />
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <IconBtn label="Duplicate" text="Duplicate" onClick={() => duplicateOverlay(selOverlay)}><Copy size={15} /></IconBtn>
@@ -2488,7 +2563,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
             <IconBtn label="Delete" text="Delete" onClick={() => removeOverlay(selOverlay.id)}><Trash2 size={15} /></IconBtn>
           </div>
           <span style={{ fontSize: 12, color: T.muted }}>
-            {selOverlay.kind === "piece"
+            {selOverlay.locked ? "Unlock it to move, resize, stretch, turn or flip it. Its colour, outline and place in Layers still change."
+              : selOverlay.kind === "piece"
               ? `Drag it to move it, pull a side handle to stretch it, pinch to resize and turn it. Pick a colour to make it one colour${selOverlay.color ? "" : ", or tap one of its shapes to recolour just that one"}.`
               : isArt(selOverlay) ? "Drag it to move it, pull a side handle to stretch it, pinch to resize and turn it. Pick a colour to make it one colour."
                 : "Drag the symbol on the flag to move it, pull a side handle to stretch it, or pinch to resize and turn it."}
@@ -2545,7 +2621,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
         <button className="fs-secondary" onClick={() => setTab("layers")}>
           <LayersIcon size={16} /> See every layer · {design.overlays.length + eff.current.f.length}
         </button>
-        <span style={{ fontSize: 12, color: T.muted }}>Every symbol and every piece of the flag, top to bottom: select, hide, reorder or pick several.</span>
+        <span style={{ fontSize: 12, color: T.muted }}>Every symbol and every piece of the flag, top to bottom: select, hide, lock, reorder or pick several.</span>
       </div>
 
       <div style={{ display: "grid", gap: 8, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
@@ -2775,19 +2851,33 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   const layersPanel = (
     <LayersPanel
       overlays={design.overlays} partRows={partRows} sel={sel} multi={multiMode} wide={wide}
-      onMulti={on => { setMultiMode(on); if (on && sel && sel.k !== "multi") setSel({ k: "multi", ov: selOvIds(sel), p: selPartIds(sel) }) }}
+      onMulti={on => {
+        setMultiMode(on)
+        // Several picked together leave out what's locked.
+        if (on && sel && sel.k !== "multi") {
+          const ov = unlockedIds(design.overlays, selOvIds(sel)), p = design.baseLocked ? [] : selPartIds(sel)
+          setSel(ov.length || p.length ? { k: "multi", ov, p } : null)
+        }
+      }}
       name={overlayName} sub={o => [kindLabel(o), o.outline ? "outline" : "", o.fx || o.fy ? "flipped" : "", isStretched(o) ? "stretched" : "", o.color ? o.color.toUpperCase() : o.kind === "arms" && o.edits?.recolor ? "" : "own colours", editsLabel(o)].filter(Boolean).join(" · ")}
       armsOpen={id => openArms.includes(id)} onArmsToggle={toggleArmsOpen} armsParts={armsPartsList}
       preview={o => {
         const b = overlayBox(o), pad = Math.max(b.w, b.h) * 0.08
         return { vb: `${(b.x - pad).toFixed(1)} ${(b.y - pad).toFixed(1)} ${(b.w + 2 * pad).toFixed(1)} ${(b.h + 2 * pad).toFixed(1)}`, html: innerHtml(o, `lp-${o.id}`), t: `${overlayFlip(o)}${overlayStretch(o)}`.trim() || undefined }
       }}
-      onPickOv={id => setSel(multiMode ? toggleIn(sel, { ov: id }) : { k: "ov", id })}
-      onPickPart={i => setSel(multiMode ? toggleIn(sel, { p: i }) : { k: "part", i, prop: eff.current.f[i] || !eff.current.s[i] ? "f" : "s" })}
+      onPickOv={id => {
+        if (multiMode && isLocked(id)) { setNotice(`${overlayName(design.overlays.find(o => o.id === id)!)} is locked, so it isn't picked with others. Unlock it first.`); return }
+        setSel(multiMode ? toggleIn(sel, { ov: id }) : { k: "ov", id })
+      }}
+      onPickPart={i => {
+        if (multiMode && design.baseLocked) { setNotice("The flag is locked, so its pieces aren't picked with others. Unlock it first."); return }
+        setSel(multiMode ? toggleIn(sel, { p: i }) : { k: "part", i, prop: eff.current.f[i] || !eff.current.s[i] ? "f" : "s" })
+      }}
       onClear={() => setSel(null)}
       onHide={toggleHidden} onMove={moveLayers} onPlace={placeLayer} onDuplicate={duplicateOverlays} onDelete={removeOverlays}
+      onLock={toggleLayerLock} baseLocked={!!design.baseLocked} onBaseLock={toggleBaseLock}
       onEdit={() => setTab("edit")}
-      liftFor={i => { const g = liftOf(i); return g ? { label: liftLabel(g), run: () => liftOut(g) } : null }}
+      liftFor={i => { const g = design.baseLocked ? undefined : liftOf(i); return g ? { label: liftLabel(g), run: () => liftOut(g) } : null }}
     />
   )
 
@@ -3027,8 +3117,10 @@ function MinePanel({ saved, current, state, onSave, onOpen, onDelete, onDuplicat
 // grip drags it up or down, and "Select several" picks a group to hide, move,
 // recolour or delete together.
 const PIECES_SHOWN = 24
-function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub, preview, onPickOv, onPickPart, onClear, onHide, onMove, onPlace, onDuplicate, onDelete, onEdit, armsOpen, onArmsToggle, armsParts, liftFor }: {
+function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub, preview, onPickOv, onPickPart, onClear, onHide, onMove, onPlace, onDuplicate, onDelete, onEdit, onLock, baseLocked, onBaseLock, armsOpen, onArmsToggle, armsParts, liftFor }: {
   overlays: Overlay[]; partRows: PartRow[]; sel: Sel; multi: boolean; wide: boolean; onMulti: (on: boolean) => void
+  /** Lock a layer in place, or unlock it; the same for the flag's own artwork (all its pieces). */
+  onLock: (id: string) => void; baseLocked: boolean; onBaseLock: () => void
   armsOpen: (id: string) => boolean; onArmsToggle: (id: string) => void; armsParts: (o: Overlay) => ReactNode
   name: (o: Overlay) => string; sub: (o: Overlay) => string; preview: (o: Overlay) => { vb: string; html: { __html: string }; t?: string }
   onPickOv: (id: string) => void; onPickPart: (i: number) => void; onClear: () => void
@@ -3080,13 +3172,25 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
   const singlePart = sel?.k === "part" ? pickedParts[0] : undefined
   const allHidden = count > 0 && pickedOv.every(o => o.hidden) && pickedParts.every(r => r.hidden)
   const ovIds = pickedOv.map(o => o.id), partIds = pickedParts.map(r => r.i)
+  // A colour picked on the strip takes in locked layers too (to recolour them); deleting them together leaves those.
+  const delIds = pickedOv.filter(o => !o.locked).map(o => o.id)
 
   const eye = (hidden: boolean, label: string, onClick: () => void) => (
     <button className="fs-leye" aria-label={`${hidden ? "Show" : "Hide"} ${label}`} aria-pressed={hidden} title={hidden ? "Show" : "Hide"} onClick={onClick}>
       {hidden ? <EyeOff size={18} /> : <Eye size={18} />}
     </button>
   )
-  const check = (on: boolean) => multi && <span className={`fs-lcheck${on ? " on" : ""}`} aria-hidden="true">{on && <Check size={14} strokeWidth={3} />}</span>
+  // "Lock layer": the padlock beside the eye. Locked, it stays put and taps on the flag go through it.
+  const lock = (locked: boolean, label: string, onClick: () => void) => (
+    <button className="fs-leye fs-llock" aria-label={`Lock layer: ${label}`} aria-pressed={locked}
+      title={locked ? "Locked in place. Tap to unlock" : "Lock layer: it stays put, and taps on the flag go through it"} onClick={onClick}>
+      {locked ? <Lock size={18} /> : <LockOpen size={18} />}
+    </button>
+  )
+  // Picking several: a locked layer shows its padlock where the tick would go.
+  const check = (on: boolean, locked = false) => multi && (locked
+    ? <span className="fs-lcheck locked" aria-hidden="true"><Lock size={12} /></span>
+    : <span className={`fs-lcheck${on ? " on" : ""}`} aria-hidden="true">{on && <Check size={14} strokeWidth={3} />}</span>)
   const colourBtn = !wide && <IconBtn label="Change its colour" text="Colour" onClick={onEdit}><Palette size={15} /></IconBtn>
 
   return (
@@ -3096,8 +3200,8 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
         <button className={`fs-pill${multi ? " on" : ""}`} aria-pressed={multi} onClick={() => onMulti(!multi)}>{multi ? "Done" : "Select several"}</button>
       </div>
       <span style={{ fontSize: 12, color: T.muted, marginTop: -4 }}>
-        {multi ? "Tap layers to pick them, here or on the flag. Then hide, recolour, move or delete them together."
-          : "Tap a layer to select it on the flag. The eye hides it; drag the grip to move it up or down."}
+        {multi ? "Tap layers to pick them, here or on the flag. Then hide, recolour, move or delete them together. Locked layers stay out."
+          : "Tap a layer to select it; drag the grip to move it up or down. The eye hides it. The padlock locks it in place: taps on the flag go through it, but it still takes new colours."}
       </span>
 
       {/* Several picked: one row of actions that stays in reach while the list scrolls. */}
@@ -3105,7 +3209,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
         <div className="fs-lbar" role="toolbar" aria-label="Picked layers">
           <b>{sel?.k === "color" ? sel.hex.toUpperCase() : `${count} picked`}</b>
           <IconBtn label={allHidden ? "Show them" : "Hide them"} onClick={() => onHide(ovIds, partIds)}>{allHidden ? <Eye size={16} /> : <EyeOff size={16} />}</IconBtn>
-          {ovIds.length > 0 && <IconBtn label="Delete them" onClick={() => onDelete(ovIds)}><Trash2 size={16} /></IconBtn>}
+          {delIds.length > 0 && <IconBtn label="Delete them" onClick={() => onDelete(delIds)}><Trash2 size={16} /></IconBtn>}
           {!wide && <IconBtn label="Colour, outline and more" onClick={onEdit}><Palette size={16} /></IconBtn>}
           <IconBtn label="Clear selection" onClick={onClear}><X size={16} /></IconBtn>
         </div>
@@ -3118,7 +3222,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
             return (
               <div key={o.id} role="listitem" className={`fs-litem${drag?.id === o.id ? " lifted" : ""}`}
                 style={drag ? { transform: `translateY(${shift(k)}px)` } : undefined}>
-                <div className={`fs-lrow${on ? " on" : ""}${o.hidden ? " off" : ""}`}>
+                <div className={`fs-lrow${on ? " on" : ""}${o.hidden ? " off" : ""}${o.locked ? " locked" : ""}`}>
                   {!multi && (
                     <button className="fs-lgrip" aria-label={`Drag to reorder ${name(o)}`} title="Drag to reorder"
                       onPointerDown={e => {
@@ -3144,9 +3248,9 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
                     </button>
                   )}
                   <button className="fs-lmain" aria-pressed={on} onClick={() => onPickOv(o.id)}>
-                    {check(on)}
+                    {check(on, !!o.locked)}
                     <svg className="fs-lprev" viewBox={p.vb} aria-hidden="true"><g transform={p.t} dangerouslySetInnerHTML={p.html} /></svg>
-                    <span className="fs-ltext"><b>{name(o)}</b><small>{o.hidden ? "Hidden · " : ""}{sub(o)}</small></span>
+                    <span className="fs-ltext"><b>{name(o)}</b><small>{o.hidden ? "Hidden · " : ""}{o.locked ? "Locked · " : ""}{sub(o)}</small></span>
                   </button>
                   {o.kind === "arms" && !multi && (
                     <button className="fs-lchev" aria-expanded={armsOpen(o.id)} aria-label={`${armsOpen(o.id) ? "Hide" : "Show"} the parts of ${name(o)}`}
@@ -3154,6 +3258,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
                       <ChevronDown size={18} />
                     </button>
                   )}
+                  {lock(!!o.locked, name(o), () => onLock(o.id))}
                   {eye(!!o.hidden, name(o), () => onHide([o.id], []))}
                 </div>
                 {open && (
@@ -3173,8 +3278,14 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
       )}
 
       <div className="fs-lsub">
-        <h3 className="fs-h">The flag · {partRows.length} {partRows.length === 1 ? "piece" : "pieces"}</h3>
-        <span style={{ fontSize: 12, color: T.muted }}>Its own artwork, top first. Select a piece to recolour it, or hide it to see what's under it.</span>
+        <div className="fs-lsubhead">
+          <h3 className="fs-h">The flag · {partRows.length} {partRows.length === 1 ? "piece" : "pieces"}</h3>
+          {lock(baseLocked, "the flag", onBaseLock)}
+        </div>
+        <span style={{ fontSize: 12, color: T.muted }}>
+          Its own artwork, top first. Select a piece to recolour it, or hide it to see what's under it.
+          {baseLocked ? " Locked: taps on the flag only pick the layers above it." : " The padlock locks it all, so taps on the flag only pick layers."}
+        </span>
       </div>
       <div className="fs-lgroup" role="list" aria-label="Pieces of the flag">
         {pieces.map(r => {
@@ -3184,7 +3295,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
               <div className={`fs-lrow${on ? " on" : ""}${r.hidden ? " off" : ""}`}>
                 {!multi && <span className="fs-lgap" aria-hidden="true" />}
                 <button className="fs-lmain" aria-pressed={on} onClick={() => onPickPart(r.i)}>
-                  {check(on)}
+                  {check(on, baseLocked)}
                   <svg className="fs-lprev" viewBox={r.vb} aria-hidden="true"><g dangerouslySetInnerHTML={r.html} /></svg>
                   <span className="fs-ltext"><b>{r.name}</b><small>{r.hidden ? "Hidden" : r.hex ? r.hex.toUpperCase() : "No colour"}</small></span>
                 </button>
@@ -3549,14 +3660,14 @@ function CountField({ value, min, max, label, onChange }: { value: number; min: 
 }
 
 /** `shown`: what the slider's value reads as, when it isn't the number itself (a stretch's percentage). */
-function Slider({ id, label, min, max, value, suffix = "", shown, onChange, onStart, onEnd }:
-  { id: string; label: string; min: number; max: number; value: number; suffix?: string; shown?: string; onChange: (v: number) => void; onStart: () => void; onEnd: () => void }) {
+function Slider({ id, label, min, max, value, suffix = "", shown, disabled, onChange, onStart, onEnd }:
+  { id: string; label: string; min: number; max: number; value: number; suffix?: string; shown?: string; disabled?: boolean; onChange: (v: number) => void; onStart: () => void; onEnd: () => void }) {
   return (
-    <div style={{ display: "grid", gap: 4 }}>
+    <div className={disabled ? "fs-slider off" : "fs-slider"} style={{ display: "grid", gap: 4 }}>
       <label htmlFor={id} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 600, color: T.muted }}>
         <span>{label}</span><span style={{ fontVariantNumeric: "tabular-nums" }}>{shown ?? `${value}${suffix}`}</span>
       </label>
-      <input id={id} type="range" min={min} max={max} value={value} aria-valuetext={shown}
+      <input id={id} type="range" min={min} max={max} value={value} aria-valuetext={shown} disabled={disabled}
         onPointerDown={onStart} onPointerUp={onEnd} onKeyUp={onEnd} onBlur={onEnd}
         onKeyDown={e => { if (/^(Arrow|Page|Home$|End$)/.test(e.key)) onStart() }}
         onChange={e => onChange(Number(e.target.value))} style={{ width: "100%", accentColor: ACC }} />
@@ -3593,6 +3704,12 @@ const CSS = `
 .fs-ov > path:active, .fs-ov > g:active, .fs-ov > .fs-hit:active { cursor: grabbing; }
 /* Every overlay's whole box (at least a fingertip across) can be grabbed. */
 .fs-ov > .fs-hit { pointer-events: all; cursor: grab; touch-action: none; }
+/* A layer locked in Layers takes no pointer: a touch goes through it. So does a locked flag's artwork. */
+.fs-ov > g.fs-locked { pointer-events: none; cursor: default; }
+.fs-base.locked [data-p] { cursor: default; }
+.fs-lockbadge { pointer-events: none; }
+.fs-lockbadge circle { fill: ${T.text}; opacity: .85; }
+.fs-lockbadge svg { color: ${T.surface}; }
 .fs-ov > .fs-border, .fs-ov > .fs-border-grip, .fs-ov .fs-handle { pointer-events: visiblePainted; touch-action: none; }
 .fs-border.h, .fs-border-grip.h { cursor: ns-resize; } .fs-border.v, .fs-border-grip.v { cursor: ew-resize; }
 .fs-grip { fill: ${T.surface}; stroke: ${T.text}; stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: .85; }
@@ -3632,7 +3749,23 @@ const CSS = `
 .fs-ltext small { font-size: 12px; color: ${T.muted}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fs-lcheck { flex: none; width: 24px; height: 24px; margin-left: 12px; border-radius: 6px; border: 2px solid ${T.lineHi}; display: grid; place-items: center; color: ${T.surface}; }
 .fs-lcheck.on { background: ${T.text}; border-color: ${T.text}; }
+.fs-lcheck.locked { border-color: transparent; color: ${T.muted}; }
 .fs-lsub { display: grid; gap: 4px; border-top: 1px solid ${T.line}; padding-top: 12px; margin-top: 4px; }
+/* The flag's own padlock sits in the rows' padlock column, left of the eyes. */
+.fs-lsubhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 49px; }
+/* Narrow rows (a small phone, the desktop's left column): the 44px buttons sit edge to edge (their
+   icons keep the space between them) and the preview is smaller, so a coat of arms' row, with its
+   arrow, padlock and eye, still shows its name. */
+.fs-left .fs-layers .fs-lrow { gap: 0; }
+.fs-left .fs-layers .fs-lmain { gap: 8px; }
+.fs-left .fs-layers .fs-lprev { width: 36px; height: 28px; }
+.fs-left .fs-layers .fs-lsubhead { padding-right: 45px; }
+@media (max-width: 380px) {
+  .fs-layers .fs-lrow { gap: 0; }
+  .fs-layers .fs-lmain { gap: 8px; }
+  .fs-layers .fs-lprev { width: 36px; height: 28px; }
+  .fs-layers .fs-lsubhead { padding-right: 45px; }
+}
 /* A coat of arms' parts, indented under its row. */
 .fs-lchev { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: ${T.muted}; cursor: pointer; padding: 0; touch-action: manipulation; }
 .fs-lchev[aria-expanded="true"] { color: ${T.text}; }
@@ -3811,6 +3944,12 @@ const CSS = `
   .fs-bar .fs-name { font-size: 18px !important; }
 }
 @media (max-width: 360px) { .fs-bar .fs-name { font-size: 16px !important; } }
+/* Locked in Layers: what that means here, and Unlock. */
+.fs-locknote { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 8px 8px 12px; border-radius: 12px; border: 1px solid ${T.line}; background: ${T.bg}; font-size: 12px; color: ${T.muted}; line-height: 1.45; }
+.fs-locknote > svg { flex: none; color: ${T.text}; }
+.fs-locknote > span { flex: 1 1 160px; min-width: 0; }
+.fs-slider.off label { opacity: .5; }
+.fs-slider.off input { opacity: .4; cursor: default; }
 /* Part of a real flag that can be lifted out (Albania's eagle). */
 .fs-liftrow { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid ${T.line}; background: ${T.bg}; }
 .fs-liftrow > span { font-size: 12px; color: ${T.muted}; line-height: 1.45; }

@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Lock layers in Flag Studio",
+    items: [
+      "Each layer in Flag Studio's Layers tab now has a padlock: a locked layer stays put, and taps and drags on the flag go straight through it to whatever is underneath. You can still recolour it, hide it or unlock it from its row. A padlock on The flag locks the flag's own stripes and shapes too.",
+      "The colour strip's padlocks are now called Lock colour, to tell them apart.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Share your result from any game",
     items: [
       "54 games now end with a Share result button: a short, spoiler-free summary with coloured squares for each round and a link straight to that game, ready for Messages, WhatsApp or anywhere else. The daily games (Daily Game, Flagle, Connections, Atlas) include the date or puzzle number.",
