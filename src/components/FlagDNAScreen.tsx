@@ -256,7 +256,7 @@ function FlagDNAGame({ onBack, onReplay, streak, onFinish }:
               placeholder={guesses.length ? "Guess another country…" : "Guess any country…"}
               autoComplete="off" autoCorrect="off" spellCheck={false}
               className="w-full px-4 py-3 rounded-xl text-base font-medium"
-              style={{ background: T.surface, border: `1.5px solid ${T.line}`, color: T.text, outline: "none" }}
+              style={{ background: T.surface, border: `1.5px solid ${T.line}`, color: T.text }}
             />
             {showDrop && matches.length > 0 && (
               <div className="absolute left-0 right-0 top-full mt-1 rounded-xl overflow-hidden"

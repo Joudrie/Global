@@ -198,7 +198,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
 
       {/* Search */}
       <div className="px-5 mb-3">
-        <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl" style={{ background: T.surface, border: `1px solid ${T.line}` }}>
+        <div className="field-box flex items-center gap-2 px-4 py-2.5 rounded-xl" style={{ background: T.surface, border: `1px solid ${T.line}` }}>
           <Search size={16} color={T.dim} strokeWidth={1.6} absoluteStrokeWidth />
           <input
             type="text"
