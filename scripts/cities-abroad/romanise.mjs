@@ -2,17 +2,26 @@
 //
 // One standard, deterministic system per language, so every spelling can be
 // checked by rule:
-//   Russian     BGN/PCGN (1947), without the ’ and ” marks for ь and ъ
+//   Russian     BGN/PCGN (1947), without the ’ and ” marks for ь and ъ, and
+//               with yo and o for ё (BGN's yë and ë)
 //   Ukrainian   the official national system (Cabinet of Ministers, 2010)
-//   Belarusian  BGN/PCGN (1979), without the ’ and ” marks
+//   Belarusian  BGN/PCGN (1979), without the ’ and ” marks; е is ye
+//               everywhere, as in BGN's own Homyel’ (Гомель) and Vitsyebsk
+//               (both keep the apostrophe of an elided French article, as in
+//               Кот-д'Івуар, Kot-d'Ivuar; the Ukrainian and Belarusian
+//               apostrophe inside a word is dropped, as the systems say)
 //   Bulgarian   the Streamlined System (official since 2009)
 //   Serbian     Serbian Latin (Gaj's alphabet), letter for letter
 //   Macedonian  Macedonian Latin (ǵ, ḱ, dz, lj, nj, dž), letter for letter
 //   Greek       ELOT 743 (2001), the system on Greek road signs and passports,
-//               but with BGN/PCGN's b, d and g for μπ, ντ and γκ at the start of a
-//               word or after a consonant (Μπακού is Bakou, not Mpakou)
+//               but with BGN/PCGN's spellings of μπ, ντ and γκ: b, d and g at the
+//               start of a word or after a consonant (Μπακού is Bakou, not
+//               Mpakou), mb, nd and ng after a vowel (Φλωρεντία is Florendia,
+//               Όκλαντ is Okland), and nt for a word-final -εντ/-ιντ, which is
+//               English "Saint" (Σεντ Τζονς, Sent Tzons)
 //   Georgian    the national system (2002), used on Georgian road signs
-//   Armenian    BGN/PCGN (1981), without the ’ marks for aspirated consonants
+//   Armenian    BGN/PCGN (1981), without the ’ marks for aspirated consonants;
+//               ռ is rr, as the system spells it (Հռոմ is Hrrom)
 //   Korean      Revised Romanization (2000), from the Hangul, with its main sound
 //               changes across syllables (liaison, nasal and l assimilation)
 //   Japanese    modified Hepburn, for names written wholly in katakana; ー
@@ -55,10 +64,15 @@ export function romaniseRussian(text) {
   return out
 }
 
+// An apostrophe before a capital letter is an elided French article
+// (Кот-д'Івуар), not the Ukrainian or Belarusian one: it stays.
+const elision = (text, i) => "'’ʼ".includes(text[i]) && i + 1 < text.length && isUpper(text[i + 1])
+
 export function romaniseUkrainian(text) {
   let out = ''
   for (let i = 0; i < text.length; i++) {
     const ch = text[i], lo = ch.toLowerCase()
+    if (elision(text, i)) { out += ch; continue }
     if (!(lo in UK)) { out += ch; continue }
     let r = wordStart(text, i) && UK_INITIAL[lo] ? UK_INITIAL[lo] : UK[lo]
     // "зг" is written "zgh" so it isn't read as "zh".
@@ -103,10 +117,11 @@ export function romaniseGreek(text) {
       const prev = chars[i - 1]?.lo
       const hard = !prev || !(prev in EL) || !EL_VOWELS.has(prev)
       // Final -εντ/-ιντ is English "Saint" (Σεντ Τζονς, Σαιντ Τζόρτζις), so "nt";
-      // other final ντ is "d" (Ριάντ, Riad).
+      // other final ντ is "nd" after a vowel, as BGN/PCGN writes it (Όκλαντ,
+      // Okland; Ριάντ, Riand), not "d", which dropped the n of Auckland.
       const after = chars[i + 2]?.lo
       const end = !after || !(after in EL)
-      const final = pair === 'ντ' && end && (prev === 'ε' || prev === 'ι') ? 'nt' : pair === 'ντ' && end ? 'd' : ''
+      const final = pair === 'ντ' && end && (prev === 'ε' || prev === 'ι') ? 'nt' : ''
       out += cap(final || (hard ? EL_HARD[pair] : EL_PAIRS[pair]), isUpper(c.ch)); i++; continue
     }
     if (pair && EL_PAIRS[pair]) { out += cap(EL_PAIRS[pair], isUpper(c.ch)); i++; continue }
@@ -118,20 +133,17 @@ export function romaniseGreek(text) {
 
 // ── Belarusian (BGN/PCGN) ─────────────────────────────────────────────────
 const BE = {
-  а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'zh', з: 'z', і: 'i', й: 'y',
+  а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'ye', ё: 'yo', ж: 'zh', з: 'z', і: 'i', й: 'y',
   к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ў: 'w', ф: 'f',
   х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya', "'": '', '’': '', 'ʼ': '',
 }
-const BE_AFTER_YE = new Set([...'аеёіоуыэюяйўь', "'", '’', 'ʼ'])
 export function romaniseBelarusian(text) {
   let out = ''
   for (let i = 0; i < text.length; i++) {
     const ch = text[i], lo = ch.toLowerCase()
+    if (elision(text, i)) { out += ch; continue }
     if (!(lo in BE)) { out += ch; continue }
-    let r = BE[lo]
-    // е is "ye" at the start of a word, after a vowel, й, ў, ь or an apostrophe.
-    if (lo === 'е' && (wordStart(text, i) || BE_AFTER_YE.has(text[i - 1].toLowerCase()))) r = 'ye'
-    out += cap(r, isUpper(ch))
+    out += cap(BE[lo], isUpper(ch))
   }
   return out
 }
@@ -198,7 +210,7 @@ export function romaniseGeorgian(text) {
 const HY = {
   ա: 'a', բ: 'b', գ: 'g', դ: 'd', ե: 'e', զ: 'z', է: 'e', ը: 'y', թ: 't', ժ: 'zh', ի: 'i', լ: 'l',
   խ: 'kh', ծ: 'ts', կ: 'k', հ: 'h', ձ: 'dz', ղ: 'gh', ճ: 'ch', մ: 'm', յ: 'y', ն: 'n', շ: 'sh', ո: 'o',
-  չ: 'ch', պ: 'p', ջ: 'j', ռ: 'r', ս: 's', վ: 'v', տ: 't', ր: 'r', ց: 'ts', ւ: 'w', փ: 'p', ք: 'k',
+  չ: 'ch', պ: 'p', ջ: 'j', ռ: 'rr', ս: 's', վ: 'v', տ: 't', ր: 'r', ց: 'ts', ւ: 'w', փ: 'p', ք: 'k',
   օ: 'o', ֆ: 'f', և: 'ev',
 }
 const HY_VOWELS = new Set('աեէըիոօւ')

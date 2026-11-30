@@ -18,6 +18,7 @@ const {
   hintFor, listLanguages, typoAllowance, TIERS, TIER_SAMPLES, TARGET, STRIKES, MAX_ROUNDS, GUESS_FIELD,
 } = await src('utils/citiesAbroad.ts')
 const R = await import(path.join(ROOT, 'scripts/cities-abroad/romanise.mjs'))
+const SHARED = await import(path.join(ROOT, 'scripts/cities-abroad/shared.mjs'))
 
 const CITY_LIST = Object.values(ABROAD_CITIES)
 // A city by English name, from the data or made up for the matcher tests.
@@ -110,6 +111,26 @@ test("no name is another place's English name", () => {
     const owners = english.get(foldName(n.roman ?? n.name))
     assert.ok(!owners || owners.includes(c.id) || owners.includes(c.code), `${n.name} (${c.city}) is ${owners}`)
   }
+})
+
+test('no two cities share a name in one language, so a card never has two right choices', () => {
+  // Greek writes Leeds and Linz alike (Λιντς): both are left out.
+  const key = (l, s) => `${l}|${foldName(s) || s.normalize('NFC').toLowerCase().replace(/[\s\-–'’ʼ.]/g, '')}`
+  const owners = new Map()
+  for (const n of ABROAD_NAMES) for (const l of n.langs) owners.set(key(l, n.name), new Set([...(owners.get(key(l, n.name)) ?? []), n.city]))
+  for (const [k, set] of owners) assert.equal(set.size, 1, `${k}: ${[...set]}`)
+  assert.ok(!ABROAD_NAMES.some(n => n.name === 'Λιντς'))
+})
+
+test('names the fact-check found wrong stay out', () => {
+  const out = [
+    ['New Orleans', 'Օռլեան շրջան'],   // Armenian "Orleans Parish"; the city is Նոր Օռլեան
+    ["Saint John's", 'Сент Џон'],      // Macedonian "Saint John", another city; the capital is Сент Џонс
+    ["Saint George's", 'Сент Џорџ'],   // Macedonian "Saint George"; the capital is Сент Џорџес
+    ['Santiago de Compostela', 'Компостела'], ['Nanjing', 'Нандзин'], ['Chongqing', 'Τσονγκίνγκ'],
+    ['Andorra la Vella', 'Andorra'], ['Andorra la Vella', 'Andora'], ['Port Vila', 'Vila'],  // one word of the English
+  ]
+  for (const [c, name] of out) assert.ok(!named(c, name), `${name} (${c}) is in the game`)
 })
 
 // ── Forgiving spelling ────────────────────────────────────────────────────
@@ -320,21 +341,46 @@ test('language lists read naturally', () => {
 test('Latin spellings follow each language\'s standard system', () => {
   const cases = {
     romaniseRussian: [['Москва', 'Moskva'], ['Ереван', 'Yerevan'], ['Кишинёв', 'Kishinyov'], ['Пхеньян', 'Pkhenyan']],
-    romaniseUkrainian: [['Київ', 'Kyiv'], ['Відень', 'Viden'], ['Єреван', 'Yerevan'], ['Згурівка', 'Zghurivka']],
-    romaniseBelarusian: [['Масква', 'Maskva'], ['Вільня', 'Vilnya'], ['Еўропа', 'Yewropa'], ['Лёндан', 'Lyondan']],
+    romaniseUkrainian: [['Київ', 'Kyiv'], ['Відень', 'Viden'], ['Єреван', 'Yerevan'], ['Згурівка', 'Zghurivka'], ["Знам'янка", 'Znamianka'],
+      ["Кот-д'Івуар", "Kot-d'Ivuar"]],
+    // BGN/PCGN writes е as ye after a consonant too (its own Homyel’ and Vitsyebsk).
+    romaniseBelarusian: [['Масква', 'Maskva'], ['Вільня', 'Vilnya'], ['Еўропа', 'Yewropa'], ['Лёндан', 'Lyondan'], ['Гомель', 'Homyel'],
+      ['Віцебск', 'Vitsyebsk'], ['Кот-д’Івуар', 'Kot-d’Ivuar']],
     romaniseBulgarian: [['София', 'Sofia'], ['Солун', 'Solun'], ['Щутгарт', 'Shtutgart'], ['Букурещ', 'Bukuresht']],
     romaniseSerbian: [['Беч', 'Beč'], ['Љубљана', 'Ljubljana'], ['Ђенова', 'Đenova'], ['Џакарта', 'Džakarta']],
     romaniseMacedonian: [['Ѓенова', 'Ǵenova'], ['Ќустендил', 'Ḱustendil'], ['Ѕвездан', 'Dzvezdan']],
-    romaniseGreek: [['Αθήνα', 'Athina'], ['Βαρσοβία', 'Varsovia'], ['Μπακού', 'Bakou'], ['Ριάντ', 'Riad'], ['Σεντ Τζονς', 'Sent Tzons'], ['Ευρώπη', 'Evropi']],
+    // Final ντ is nd after a vowel, as BGN/PCGN writes it (Όκλαντ, Okland, not Oklad), except English "Saint".
+    romaniseGreek: [['Αθήνα', 'Athina'], ['Βαρσοβία', 'Varsovia'], ['Μπακού', 'Bakou'], ['Ριάντ', 'Riand'], ['Όκλαντ', 'Okland'], ['Σεντ Τζονς', 'Sent Tzons'],
+      ['Ευρώπη', 'Evropi'], ['Φλωρεντία', 'Florendia'], ['Θεσσαλονίκη', 'Thessaloniki']],
     romaniseGeorgian: [['თბილისი', 'Tbilisi'], ['ქუთაისი', 'Kutaisi'], ['სტამბოლი', 'Stamboli'], ['წყალტუბო', 'Tsqaltubo']],
-    romaniseArmenian: [['Երևան', 'Yerevan'], ['Մոսկվա', 'Moskva'], ['Վենետիկ', 'Venetik'], ['Ոսկե', 'Voske']],
+    romaniseArmenian: [['Երևան', 'Yerevan'], ['Մոսկվա', 'Moskva'], ['Վենետիկ', 'Venetik'], ['Ոսկե', 'Voske'], ['Հռոմ', 'Hrrom'], ['Գյումրի', 'Gyumri']],
     // Revised Romanization with its sound changes: ㄹㄹ is ll, ㄴㄹ is ll, ㅇ + ㄹ is n, ㄱ + ㅁ is ngm, liaison.
-    romaniseKorean: [['모스크바', 'Moseukeuba'], ['베를린', 'Bereullin'], ['신라', 'Silla'], ['종로', 'Jongno'], ['백마', 'Baengma'], ['독일', 'Dogil'], ['평양', 'Pyeongyang']],
+    romaniseKorean: [['모스크바', 'Moseukeuba'], ['베를린', 'Bereullin'], ['신라', 'Silla'], ['종로', 'Jongno'], ['백마', 'Baengma'], ['독일', 'Dogil'], ['평양', 'Pyeongyang'],
+      ['한라산', 'Hallasan'], ['왕십리', 'Wangsimni'], ['묵호', 'Mukho'], ['울릉', 'Ulleung']],
     romaniseJapanese: [['ウィーン', 'Wīn'], ['ニューヨーク', 'Nyūyōku'], ['ピョンヤン', "Pyon'yan"], ['ミュンヘン', 'Myunhen'], ['カップ', 'Kappu'], ['ヴェネツィア', 'Venetsia']],
   }
   for (const [fn, pairs] of Object.entries(cases)) for (const [a, b] of pairs) assert.equal(R[fn](a), b, `${fn}(${a})`)
   assert.ok(R.isKatakana('ウィーン') && !R.isKatakana('東京'))
   for (const n of ABROAD_NAMES.filter(x => x.roman)) assert.equal(R.ROMANISERS[n.langs[0]](n.name), n.roman, `${n.name} [${n.langs}]`)
+})
+
+test('the data scripts hold labels up against article titles in every script', () => {
+  const { titleFold, oneWordOf, variants } = SHARED
+  // foldName keeps Latin letters only: other scripts must not all fold to "" and match any title.
+  assert.notEqual(titleFold('США'), titleFold('Соединённые Штаты Америки'))
+  assert.notEqual(titleFold('Օռլեան շրջան'), titleFold('Նոր Օռլեան'))
+  assert.equal(titleFold('Москва'), titleFold('москва'))
+  assert.equal(titleFold('Сент-Джонс'), titleFold('Сент Джонс'))
+  assert.equal(titleFold("L'Aia"), titleFold('LAia'))
+  // One word of a longer English name.
+  assert.ok(oneWordOf('Burkina Faso', 'Burkina') && oneWordOf('Port Vila', 'Vila') && oneWordOf('Andorra la Vella', 'Andora'))
+  assert.ok(!oneWordOf('South Africa', 'De Affrica') && !oneWordOf('Vienna', 'Wien') && !oneWordOf('Cape Town', 'Kaapstad'))
+  // A one-letter name is still measured (Vietnamese Ý, Italy).
+  assert.deepEqual(variants('vi', 'Ý'), ['Ý'])
+  // The spellings held up against the English: Belarusian without BGN's y, Armenian rr as r, Greek final nd as d.
+  assert.ok(variants('be', 'Syenyehal').includes('Senehal'))
+  assert.ok(variants('hy', 'Hrrom').includes('Hrom'))
+  assert.ok(variants('el', 'Riand').includes('Riad'))
 })
 
 // ── The answer box ────────────────────────────────────────────────────────

@@ -189,6 +189,29 @@ test("a country's own languages are left out: those names are Native Names'", ()
     for (const n of NAMES) if (n.country === nat.country) assert.notEqual(squash(shownOf(n)), squash(nat.roman ?? nat.name), `${n.name} for ${n.country}`)
 })
 
+test('no two countries share a name in one language, so a card never has two right choices', () => {
+  // Māori Kāta (Chad) and Katā (Qatar) differ only in a macron: both are left out.
+  const key = (l, s) => `${l}|${foldName(s) || s.normalize('NFC').toLowerCase().replace(/[\s\-–'’ʼ.]/g, '')}`
+  const owners = new Map()
+  for (const n of NAMES) for (const l of n.langs) owners.set(key(l, n.name), new Set([...(owners.get(key(l, n.name)) ?? []), n.country]))
+  for (const [k, set] of owners) assert.equal(set.size, 1, `${k}: ${[...set]}`)
+  assert.ok(!NAMES.some(n => n.name === 'Kāta' || n.name === 'Katā'))
+})
+
+test('names the fact-check found wrong or misleading stay out', () => {
+  const out = [
+    ['Denmark', 'Dominikha'],               // xh.wikipedia's title; its own text says iDenmark
+    ['Burkina Faso', 'Burkina'],            // one word of the English, and copying it is wrong
+    ['United States', 'США'], ['United States', 'САД'], ['South Africa', 'ЮАР'], ['North Korea', 'КНДР'],  // labels, not the article titles
+    // Taiwan as "Republic of China": the card reads as China.
+    ['Taiwan', 'Китайская Республика'], ['Taiwan', 'Республіка Китай'], ['Taiwan', 'Република Китай'], ['Taiwan', '중화민국'],
+    ['Taiwan', 'Kínai Köztársaság'], ['Taiwan', 'Ķīnas Republika'], ['Taiwan', 'Xitoy Respublikasi'],
+  ]
+  for (const [c, name] of out) assert.ok(!named(c, name), `${name} (${c}) is in the game`)
+  // Everyday names whose article has the long form, checked by hand, stay in.
+  for (const [c, name] of [['Cyprus', 'Кипр'], ['United Kingdom', 'Великобритания'], ['North Korea', 'Паўночная Карэя']]) assert.ok(named(c, name), `${name} (${c}) is missing`)
+})
+
 // ── Data ──────────────────────────────────────────────────────────────────
 
 test('names are unique and their languages are known', () => {
