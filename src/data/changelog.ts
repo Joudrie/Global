@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Fairer Flag Timeline and flag clues",
+    items: [
+      "Flag Timeline: 22 years corrected and four wrong pictures replaced, such as Cuba in 1898 showing the 45-star US flag rather than today's.",
+      "Flag Timeline never shows the same flag twice in one round, so you can't lose points swapping two identical tiles.",
+      "Flag Grid accepts Ethiopia, Taiwan, Argentina and Uruguay for \"coat of arms or emblem\", and San Marino for red.",
+      "Describe It and Higher or Lower clues are worded more carefully, for example \"main colours\" and \"coat of arms or emblem\".",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Quiz answers, checked again",
     items: [
       "Populations now use 2025 figures, and a few areas were corrected, so Stat Clash and Higher or Lower always mark the right answer.",
