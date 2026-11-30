@@ -20,7 +20,7 @@ export const ADSENSE_CLIENT = "ca-pub-2216954143093824"
 export const AD_SLOTS = {
   todayFooter: "",  // bottom of the Today tab
   playFooter: "",   // bottom of Play, under Beta Sandbox
-  codexFooter: "",  // under Mega Codex A–Z
+  codexFooter: "",  // bottom of the Codex
   youFooter: "",    // bottom of the You tab
   resultFooter: "", // post-game result screen
 }
