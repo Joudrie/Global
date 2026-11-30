@@ -218,7 +218,7 @@ test('Symbol Hunt decoys exist and have a flag', () => {
     assert.ok(f && !f.noFlag && f.flagUrl, id)
   }
   // Ones that carry a hunt symbol must never be decoys.
-  for (const id of codes('scotland england red-cross quebec faroe red-crescent trnc sadr kurdistan tibet sikh nordic-council cascadia hispanidad')) {
+  for (const id of codes('scotland england red-cross quebec faroe red-crescent trnc sadr kurdistan tibet sikh nordic-council cascadia hispanidad cusco-inca')) {
     assert.ok(!SAFE_DECOY_IDS.includes(id), id)
   }
 })
@@ -509,6 +509,88 @@ test('historical flags: fact-check corrections stay fixed', () => {
   assert.doesNotMatch(histById.get('pr-congo').note, /only avowedly/, 'it was the first, not the only, Marxist state in Africa')
 })
 
+// ── Identity flags (the identity flags quiz, Pride Roulette, /identity/) ───
+// Fact-checked Nov 2026 against Wikipedia and its sources, the designers' own
+// statements, Wikimedia Commons file pages and Flags of the World.
+
+const ID = await src('data/identityFlags.ts')
+const idById = new Map(ID.IDENTITY_FLAGS.map(f => [f.id, f]))
+const idRaw = fs.readFileSync(path.join(ROOT, 'src/data/identityFlags.ts'), 'utf8')
+/** The Commons file an entry's fp("…") call names, read from the source. */
+const idFile = id => idRaw.slice(idRaw.indexOf(`id: "${id}"`)).match(/flagUrl: (?:fp\("([^"]+)"\)|"")/)[1] ?? ''
+
+test('identity quiz and Pride Roulette: a flag that looks the same is never a wrong answer', () => {
+  const seen = new Set()
+  for (const group of ID.SAME_LOOK) for (const id of group) {
+    assert.ok(idById.has(id), `SAME_LOOK names "${id}", which is not a shown identity flag`)
+    assert.ok(!seen.has(id), `${id} is in two SAME_LOOK groups`)
+    seen.add(id)
+  }
+  assert.ok(ID.sameLook('ancom', 'anarcho-syndicalism') && !ID.sameLook('ancom', 'ancap'))
+  // Entries that show the very same image (same file, or byte-identical
+  // self-hosted copies) must share a group.
+  const imageKey = url => url.startsWith('/') ? fs.readFileSync(path.join(ROOT, 'public', url)).toString('base64') : url
+  const byImg = new Map()
+  for (const f of ID.IDENTITY_FLAGS.filter(f => f.flagUrl)) {
+    const k = imageKey(f.flagUrl)
+    byImg.set(k, [...(byImg.get(k) ?? []), f.id])
+  }
+  for (const ids of byImg.values()) if (ids.length > 1)
+    for (const id of ids.slice(1)) assert.ok(ID.sameLook(ids[0], id), `${ids[0]} and ${id} show the same image: add them to SAME_LOOK`)
+
+  const IF = screenLogic('IdentityFlagScreen.tsx', 'function pickChoices', 'interface Round', { sameLook: ID.sameLook }, ['pickChoices'])
+  const PR = screenLogic('PrideRouletteScreen.tsx', 'function buildDeck', 'export default function',
+    { LGBTQ_FLAGS: ID.LGBTQ_FLAGS, sameLook: ID.sameLook }, ['buildDeck'])
+  for (const group of ID.SAME_LOOK) for (const id of group) {
+    const target = idById.get(id)
+    const pool = ID.IDENTITY_FLAGS.filter(f => f.category === target.category && f.flagUrl && !f.noFlag)
+    for (let i = 0; i < 20; i++) {
+      const choices = IF.pickChoices(target, pool)
+      assert.equal(choices.length, 4)
+      assert.equal(new Set(choices.map(c => c.id)).size, 4)
+      for (const c of choices) if (c.id !== id) assert.ok(!group.includes(c.id), `quiz: ${c.id} offered as a wrong answer for ${id}`)
+    }
+  }
+  for (let i = 0; i < 20; i++) for (const round of PR.buildDeck(ID.LGBTQ_FLAGS.length)) {
+    assert.equal(new Set(round.choices.map(c => c.id)).size, 4)
+    for (const c of round.choices) if (c.id !== round.target.id)
+      assert.ok(!ID.sameLook(c.id, round.target.id), `Pride Roulette: ${c.id} offered as a wrong answer for ${round.target.id}`)
+  }
+})
+
+test('identity flags: fact-check corrections stay fixed', () => {
+  const note = id => idById.get(id).note
+  // Images that showed something else: these entries now name the right file.
+  assert.equal(idFile('poly-modern'), 'Tricolor_Polyamory_Pride_Flag.svg', 'the 2022 polyamory flag, not an infinity-heart variant of the 1995 one')
+  assert.equal(idFile('pride-queer'), 'Queer_Flag.svg')
+  assert.equal(idFile('omnisexual'), 'Omnisexuality_flag.svg', 'light pink on top, not the upside-down file')
+  assert.equal(idFile('peace-flag'), 'PACE-flag.svg', 'the rainbow PACE flag, not a proposed dove flag')
+  assert.equal(idFile('normandy'), 'Flag_of_Normandie.svg', 'Flag_of_Normandy.svg now redirects to the Nordic-cross flag')
+  assert.equal(idFile('friuli'), 'Bandiere_dal_Friûl.svg', 'the blue flag, not a red "war flag"')
+  assert.equal(idFile('cabinda'), 'Flag_of_Cabinda_(FLEC_propose).svg')
+  assert.equal(idFile('novorossiya'), 'War_flag_of_Novorussia.svg')
+  // No real flag on Commons: the old files were an Italian town's flag and a flag of the Americas.
+  for (const id of ['taino', 'yup-ik']) assert.ok(!idById.has(id), `${id} should stay hidden until a real flag is found`)
+  assert.equal(idById.get('vergina').category, 'Pan-National & Ethnic')
+  // Notes.
+  assert.match(note('somaliland'), /Israel/, 'Israel recognized Somaliland in December 2025')
+  assert.match(note('rojava'), /2026/, 'the region was integrated into the Syrian state in August 2026')
+  assert.doesNotMatch(note('pan-slavic'), /inspired the flags of Russia/, 'the pan-Slavic colours came from the Russian flag')
+  assert.doesNotMatch(note('earth-flag'), /^John McConnell's 1969 Earth Day flag: NASA's 'Blue Marble'/, 'the Blue Marble was taken in 1972')
+  assert.doesNotMatch(note('jolly-roger'), /signal of 'no quarter'/, 'the red flag meant no quarter')
+  assert.doesNotMatch(note('poly-original'), /infinite love/, 'the pi is the first letter of polyamory')
+  assert.match(note('disability-pride'), /2016/)
+  assert.doesNotMatch(note('disability-pride'), /2019/)
+  assert.doesNotMatch(note('mercosur'), /on blue/, 'the Mercosur flag is white')
+  assert.doesNotMatch(note('wy'), /sculptor/, 'Paul Delprat is a painter')
+  assert.match(note('outer-baldonia'), /1949/)
+  assert.doesNotMatch(note('tigray'), /sunburst/)
+  assert.doesNotMatch(note('vojvodina'), /green/)
+  assert.doesNotMatch(note('achillean'), /two green carnations/)
+  assert.doesNotMatch(note('transnistria'), /the only territory/)
+  for (const f of ID.IDENTITY_FLAGS) assert.doesNotMatch(f.note, /kultrun drag/, f.id)
+})
+
 // ── Geography: capitals, land borders, population and area ─────────────────
 // Fact-checked Nov 2026 against Wikipedia's lists of national capitals and of
 // land borders, the World Bank (population 2025) and the CIA World Factbook.
@@ -711,4 +793,39 @@ test('Two Truths: the lie is always false and the truths are always true', () =>
     }
   }
   for (const type of ['capital', 'region', 'borderCount', 'border', 'areaCmp', 'popCmp']) assert.ok(lies[type] > 50, `${type}: ${lies[type]} lies`)
+})
+
+// ── Subdivisions, territories and UK nations (fact-checked 2026-11-30) ───────
+test('subdivision lists follow recent reorganisations, and each count matches its list', async () => {
+  const { CHALLENGE_CONTINENTS } = await src('data/challenges.ts')
+  const countries = CHALLENGE_CONTINENTS.flatMap(c => c.countries)
+  const total = code => countries.find(c => c.code === code).subRegions.filter(s => !s.groupHeader).length
+  const NOW = { VN: 34, DZ: 69, AO: 21, BF: 17, BI: 5, ML: 20, CF: 20, PH: 18, LA: 18, TL: 14, TH: 77, US: 56,
+    ID: 38, KE: 47, NG: 37, LK: 9, PL: 16, SA: 13, GH: 16, SN: 14, ET: 14, NO: 15 }
+  for (const [code, n] of Object.entries(NOW)) assert.equal(total(code), n, code)
+  // "16 Voivodeships" counts the list exactly (a title with a "+" adds a capital or territory).
+  for (const c of countries) {
+    const m = c.subTitle.match(/^(\d+) [^\d+·,]+$/)
+    if (m) assert.equal(total(c.code), Number(m[1]), `${c.code}: "${c.subTitle}" but ${total(c.code)} listed`)
+  }
+  const codes = countries.flatMap(c => c.subRegions.map(s => s.code))
+  assert.equal(new Set(codes).size, codes.length, 'subdivision codes are unique')
+})
+
+test('territories never show a stand-in flag, and UK nation histories run newest first', async () => {
+  const { TERRITORIES } = await src('data/territories.ts')
+  const { UK_NATIONS } = await src('data/ukNations.ts')
+  const all = Object.values(TERRITORIES).flat()
+  // Commons' "Flag of the Cocos (Keeling) Islands" now redirects to Australia's flag.
+  const cocos = all.find(t => t.name === 'Cocos (Keeling) Islands')
+  assert.ok(cocos.noFlag && !cocos.flagUrl)
+  for (const t of all) assert.equal(!t.flagUrl, !!t.noFlag, t.name)
+  assert.match(all.find(t => t.name === 'British Indian Ocean Territory').note, /not come into force/)
+  assert.doesNotMatch(all.find(t => t.name === 'Martinique').note, /with a hummingbird/)
+  for (const n of UK_NATIONS) {
+    const years = n.flagHistory.map(h => h.fromYear)
+    assert.deepEqual(years, [...years].sort((a, b) => b - a), `${n.name}: newest first`)
+  }
+  const banner = UK_NATIONS[0].flagHistory.find(h => /Three Lions/.test(h.label))
+  assert.equal(banner.toYear, 1340, 'quartered with France in 1340')
 })

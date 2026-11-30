@@ -64,7 +64,7 @@ const subdivisions = (set: ExtraId, us: boolean) => () =>
 // In the Codex's order, with the subdivisions (shown inside each country's
 // Codex entry) last.
 const SETS: ExtraSet[] = [
-  { id: "peoples", label: "Peoples & Cultures", short: "Peoples", count: 1113,
+  { id: "peoples", label: "Peoples & Cultures", short: "Peoples", count: 1110,
     load: () => Promise.all([import("../data/codexGalleries"), import("../data/ethnicFlags"), import("../data/identityFlags")])
       .then(([g, e, i]) => galleryRows("peoples", g.peoplesRegions(e.ETHNIC_FLAGS, i.IDENTITY_FLAGS))) },
   { id: "pride", label: "Pride & LGBTQ+", short: "Pride", count: 44, load: identity("pride", "Pride & LGBTQ+") },
@@ -74,7 +74,7 @@ const SETS: ExtraSet[] = [
   { id: "extinct", label: "Extinct & Former States", short: "Former states", count: 550,
     load: () => Promise.all([import("../data/codexGalleries"), import("../data/extinctStates"), import("../data/historicalFlags")])
       .then(([g, e, h]) => galleryRows("extinct", g.extinctRegions(e.EXTINCT_STATES, h.HISTORICAL_FLAGS))) },
-  { id: "cities", label: "American Cities", short: "US cities", count: 122,
+  { id: "cities", label: "American Cities", short: "US cities", count: 118,
     load: () => import("../data/usCityFlags").then(m => m.US_CITY_FLAGS.map(f => entrant("cities", `${f.name}, ${f.state}`, f.flagUrl))) },
   { id: "orgs", label: "International Organizations", short: "Organizations", count: 67,
     load: () => Promise.all([import("../data/codexGalleries"), import("../data/orgFlags")])

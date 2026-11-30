@@ -314,3 +314,51 @@ test('a flag with its own name on it is never the one to name; one with its coun
   for (const code of ['SM', 'GG', 'XK', 'DK', 'HN']) assert.equal(SQ.poolFromKey(code), null, code)
   assert.equal(SQ.poolFromKey('US').kind, 'country')
 })
+
+// ── US City Flags ────────────────────────────────────────────────────────────
+test('US City Flags: four different cities a round, never two of a name or two near-identical flags', async () => {
+  const { US_CITY_FLAGS, US_CITY_LOOKALIKES } = await src('data/usCityFlags.ts')
+  const { cityChoices, lookAlike } = await src('utils/usCityQuiz.ts')
+  const { seededRandom } = await src('utils/prng.ts')
+  const ids = new Set(US_CITY_FLAGS.map(c => c.id))
+  const grouped = US_CITY_LOOKALIKES.flat()
+  for (const id of grouped) assert.ok(ids.has(id), `${id} (a look-alike) is not a city in the quiz`)
+  assert.equal(new Set(grouped).size, grouped.length, 'a city is in two look-alike groups')
+  // The seal-on-blue twins that prompted the rule.
+  assert.ok(lookAlike('boston', 'providence') && lookAlike('raleigh', 'birmingham-al') && lookAlike('san-jose', 'albany-ny'))
+  assert.ok(!lookAlike('boston', 'chicago') && !lookAlike('boston', 'boston'))
+  const rng = seededRandom('cities')
+  for (let i = 0; i < 30; i++) for (const target of US_CITY_FLAGS) {
+    const choices = cityChoices(target, US_CITY_FLAGS, rng)
+    assert.equal(choices.length, 4, target.id)
+    assert.equal(choices.filter(c => c.id === target.id).length, 1, target.id)
+    assert.equal(new Set(choices.map(c => c.name)).size, 4, `${target.id}: two cities of one name`)
+    for (const a of choices) for (const b of choices) assert.ok(!lookAlike(a.id, b.id), `${target.id}: ${a.id} and ${b.id} look alike`)
+  }
+})
+
+test('US City Flags: each city shows the flag it flies today', async () => {
+  const { US_CITY_FLAGS } = await src('data/usCityFlags.ts')
+  const { commonsFlag } = await src('data/flagUrl.ts')
+  const city = id => US_CITY_FLAGS.find(c => c.id === id)
+  // New flags (and Anaheim's 1967 flag, brought back in 2019 after a year of a redesign).
+  const NOW = {
+    anaheim: 'Flag_of_Anaheim,_California_(1967–2018,_2019–present).svg',
+    'riverside-ca': 'Flag_of_Riverside,_California_(2020).svg',
+    'irving-tx': 'Flag_of_Irving,_Texas_(2009-).svg',
+    'grand-rapids': 'Flag_of_Grand_Rapids,_Michigan_(updated).svg',
+    tempe: 'Tempeflag.svg',
+  }
+  for (const [id, file] of Object.entries(NOW)) assert.equal(city(id)?.flagUrl, commonsFlag(file), id)
+  // Cities whose current flag has no free image yet (or that have no flag) are left out.
+  for (const id of ['rochester-ny', 'overland-park', 'sunnyvale', 'oxnard']) assert.ok(!city(id), `${id} shows a flag it doesn't fly`)
+  for (const c of US_CITY_FLAGS) {
+    assert.match(c.note, /^[A-Z'"][^<>]{30,320}[.!)']$/, `${c.id}: note`)
+    assert.doesNotMatch(c.note, /\b(a field with|A field)\b/, `${c.id}: a note that says nothing about the flag`)
+  }
+  assert.match(city('salt-lake-city').note, /2020/)
+  assert.match(city('tulsa').note, /2018/)
+  assert.match(city('des-moines').note, /1974/)
+  assert.match(city('durham-nc').note, /1989/)
+  assert.match(city('milwaukee').note, /1954/)
+})

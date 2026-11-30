@@ -884,7 +884,6 @@ export const ETHNIC_FLAGS: EthnicRegion[] = [
       { name: "Malays", file: "Malay tricolour.svg" },
       { name: "Pattani Malays", file: "Flag of Pattani.svg" },
       { name: "Batak people", file: "Flag of Batak.svg" },
-      { name: "Cocos Malays", file: "Flag of the Cocos (Keeling) Islands.svg" },
       { name: "Sundanese people", file: "Flag of Pasundan.svg" },
       { name: "Acehnese people", file: "Flag of Aceh Sultanate.svg" },
       { name: "Balinese people", file: "Old Flag of Bali.svg" },

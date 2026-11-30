@@ -30,7 +30,10 @@
 //      country's English name, and one that is the country's own name in a
 //      neighbouring language ("Norge" in Danish, "Slovensko" in Czech).
 //   3. Keeps a label only if it agrees with that language's Wikipedia article
-//      title (or is listed in CONFIRMED).
+//      title (or is listed in CONFIRMED), in every script (titleFold in
+//      shared.mjs). Drops a one-word name that is one word of the English
+//      ("Burkina"), and a name two countries share in one language (Māori Kāta,
+//      Chad, and Katā, Qatar): either way the card has no single answer.
 //   4. Groups languages that write a country the same way and gives each name a
 //      tier, a value and a rank exactly as Cities Abroad does.
 //
@@ -52,7 +55,7 @@ import path from 'node:path'
 import { ROMANISERS, isKatakana } from '../cities-abroad/romanise.mjs'
 import {
   ROOT, LANG_NAME, FAM, ORDER, NON_LATIN_FAM, sparql, qid, pause, chunks, wikiOf, bareTitle,
-  LATIN_RE, SCRIPT_OK, variants, closeness, soundCloseness,
+  LATIN_RE, SCRIPT_OK, variants, closeness, soundCloseness, titleFold, TITLE_LANGS, oneWordOf, sameKey,
 } from '../cities-abroad/shared.mjs'
 import { NATIVE_TEXT, NATIVE_ROMAN, LANG_NAMES, KEEP_CLOSE } from './native-table.mjs'
 
@@ -63,7 +66,8 @@ const { COUNTRIES, COUNTRY_ALIASES, looksLikeAbroad, looksLikeNative, holdsAnswe
 
 const OUT_ABROAD = path.join(ROOT, 'src/data/countriesAbroad.ts')
 const OUT_NATIVE = path.join(ROOT, 'src/data/nativeNames.ts')
-const CACHE = path.join(ROOT, 'node_modules/.cache/country-names.json')
+// The last download, for --offline. ABROAD_CACHE_DIR puts it somewhere else.
+const CACHE = path.join(process.env.ABROAD_CACHE_DIR ?? path.join(ROOT, 'node_modules/.cache'), 'country-names.json')
 const OFFLINE = process.argv.includes('--offline')
 const DUMP = process.argv.includes('--dump')
 
@@ -95,10 +99,34 @@ const NOT_OWN = { US: ['es', 'sm', 'ch', 'haw'], RU: ['uk'], PW: ['ja'] }
 const CODE_ALIAS = { 'zh-cn': 'zh', 'zh-tw': 'zh', 'fa-af': 'fa', 'en-gb': 'en', 'en-au': 'en', 'ko-kp': 'ko', no: 'nb' }
 
 // Countries Abroad: labels that differ from that language's Wikipedia article
-// title but were checked by hand and are right. `${code}:${lang}:${name}`
-const CONFIRMED = new Set([])
+// title but were checked by hand and are right: the everyday name where the
+// article has the long form (Кипр, Республика Кипр; Паўночная Карэя), and
+// Serbian's ekavian Немачка where the article is the ijekavian Њемачка.
+// `${code}:${lang}:${name}`
+const CONFIRMED = new Set([
+  'CN:mk:Кина', 'CY:ru:Кипр', 'CY:bg:Кипър', 'DE:sr:Немачка', 'IE:el:Ιρλανδία', 'KP:be:Паўночная Карэя',
+  'KR:be:Паўднёвая Карэя', 'GB:uk:Сполучене Королівство', 'GB:bg:Великобритания',
+])
 // Countries Abroad names to leave out though Wikidata has them. `${code}:${lang}:${name}`
-const EXCLUDE = new Set([])
+const EXCLUDE = new Set([
+  // xh.wikipedia's titles that its own articles don't use: the first line of
+  // each calls the country something else (Dominikha, which reads as Dominica,
+  // is "IDenmark"; Jiphethe is "Egypt... yaseYiputa"; Photshugo "IsiPhuthukezi";
+  // Tyhubha "ICuba"; Norowe "INorway"; Bheljiyam "IBelgium"; Ayisilend
+  // "IIceland"; Ekhwithoriyal Gini "i-Equatorial Guinea"; EsikaPhapha "IsiXeko
+  // saseVatican"; Switserii's text isn't Xhosa at all).
+  'DK:xh:Dominikha', 'EG:xh:Jiphethe', 'PT:xh:Photshugo', 'CU:xh:Tyhubha', 'NO:xh:Norowe', 'BE:xh:Bheljiyam',
+  'IS:xh:Ayisilend', 'GQ:xh:Ekhwithoriyal Gini', 'VA:xh:EsikaPhapha', 'CH:xh:Switserii',
+  // Māori Wikipedia titles that the Māori dictionary (Te Aka) and Wiktionary
+  // both spell otherwise: Japan is Hapani or Tiapana, Hungary Hanekari.
+  'JP:mi:Nipono', 'HU:mi:Hanekeria',
+  // Taiwan as "Republic of China" (Китайская Республика, 중화민국, Kínai
+  // Köztársaság...): the card reads as China, which the four choices can hold.
+  // Each language's everyday name is Taiwan's (Тайвань, 대만, Tajvan), which the
+  // game drops as spelled like the English.
+  'TW:ru:Китайская Республика', 'TW:uk:Республіка Китай', 'TW:bg:Република Китай', 'TW:ko:중화민국',
+  'TW:hu:Kínai Köztársaság', 'TW:lv:Ķīnas Republika', 'TW:uz:Xitoy Respublikasi',
+])
 // Countries Abroad tiers and values set by hand (the owner's examples). `${code}:${name}`
 const TIER_OVERRIDES = {}
 const VALUE_OVERRIDES = {}
@@ -120,6 +148,9 @@ const NATIVE_TIERS = {
   'CF:République centrafricaine': 'medium', 'ZA:Afrika Borwa': 'medium', 'ZA:Afrika-Dzonga': 'medium',
   'ZA:Aforika Borwa': 'medium', 'ZA:Afurika Tshipembe': 'medium',
   'PG:Papua Niugini': 'easy', 'PE:Piruw': 'easy', 'MU:Maurice': 'easy',
+  // Kept where they were: the 2026-11-30 download's sitelink counts moved the
+  // easy/medium split by one name, swapping these two.
+  'LU:Lëtzebuerg': 'easy', 'RS:Србија': 'medium',
 }
 
 const CODES = FLAGS.map(f => f.code)
@@ -221,7 +252,8 @@ const PREFIX_LANGS = ['xh', 'zu', 'ss', 'nr']
 function tidy(iso, lang, label) {
   let name = label.trim().normalize('NFC')
   const title = titleIn(iso, lang)
-  if (name[0] !== name[0].toUpperCase() && !PREFIX_LANGS.includes(lang) && title && foldName(bareTitle(title)) === foldName(name)) name = bareTitle(title)
+  if (TITLE_LANGS.has(lang) && title) return bareTitle(title)
+  if (name[0] !== name[0].toUpperCase() && !PREFIX_LANGS.includes(lang) && title && titleFold(bareTitle(title)) === titleFold(name)) name = bareTitle(title)
   if (PREFIX_LANGS.includes(lang) && /^[IUEAO]-?\p{Lu}/u.test(name)) name = name[0].toLowerCase() + name.slice(1)
   return name
 }
@@ -295,8 +327,15 @@ if (process.argv.includes('--native-candidates')) {
 }
 
 // ── Countries Abroad ──────────────────────────────────────────────────────
-const abroadDropped = { own: 0, manual: 0, script: [], close: [], contains: [], native: [], clash: [], title: [] }
+const abroadDropped = { own: 0, manual: 0, script: [], close: [], contains: [], native: [], clash: [], part: [], title: [], shared: [] }
 const abroadByKey = new Map()
+// Which countries each language's names (labels and article titles) belong to.
+const namedIn = new Map()
+for (const iso of CODES) for (const lang of ORDER) {
+  const add = n => { const k = sameKey(lang, n); if (!namedIn.has(k)) namedIn.set(k, new Set()); namedIn.get(k).add(iso) }
+  if (LABEL[iso]?.[lang]) add(tidy(iso, lang, LABEL[iso][lang]))
+  if (titleIn(iso, lang)) add(bareTitle(titleIn(iso, lang)))
+}
 for (const iso of CODES) {
   const c = COUNTRIES[iso]
   for (const lang of ORDER) {
@@ -316,19 +355,24 @@ for (const iso of CODES) {
     const what = `${iso} ${lang} ${name}${roman ? ` (${roman})` : ''}`
     // No free rounds: a name (or its Latin spelling) that is, or nearly is, an answer.
     if (variants(lang, shown).some(v => looksLikeAbroad(c, v))) { abroadDropped.close.push(what); continue }
-    if (holdsAnswer(c, shown)) { abroadDropped.contains.push(what); continue }
+    if (variants(lang, shown).some(v => holdsAnswer(c, v))) { abroadDropped.contains.push(what); continue }
     // The country's own name in a neighbouring language belongs to Native Names.
     const mine = [shown, name].map(squash).filter(Boolean)
     if (ALL_NATIVE[iso].some(v => mine.includes(squash(v)))) { abroadDropped.native.push(what); continue }
     // Another country's English name ("Dominika" is Dominica in Polish): a trap, not a clue.
     const other = CODES.find(o => o !== iso && answersOf(o).some(a => squash(a) === squash(shown)))
     if (other) { abroadDropped.clash.push(`${what} = ${COUNTRIES[other].country}`); continue }
+    // One word of the English name ("Burkina"): nearly free, and copying it is wrong.
+    if (oneWordOf(c.country, shown)) { abroadDropped.part.push(what); continue }
     // A second opinion: the label must agree with that language's Wikipedia article title.
     const title = titleIn(iso, lang)
-    if (!CONFIRMED.has(`${iso}:${lang}:${name}`) && (!title || foldName(bareTitle(title)) !== foldName(name))) {
+    if (!CONFIRMED.has(`${iso}:${lang}:${name}`) && (!title || titleFold(bareTitle(title)) !== titleFold(name))) {
       abroadDropped.title.push(`${iso} ${lang} label "${name}" / article "${title ?? '(none)'}"`)
       continue
     }
+    // Two countries with the same name in this language (Māori Kāta and Katā).
+    const sharers = namedIn.get(sameKey(lang, name))
+    if (sharers && sharers.size > 1) { abroadDropped.shared.push(`${what} = ${[...sharers].join(', ')}`); continue }
     const key = `${iso}\u0000${name}\u0000${roman ?? ''}`
     if (!abroadByKey.has(key)) abroadByKey.set(key, { country: iso, name, roman, langs: [] })
     abroadByKey.get(key).langs.push(lang)
@@ -414,7 +458,7 @@ function report(title, names) {
 }
 console.log(`Wikidata snapshot ${raw.fetched}: ${raw.items.length} countries, ${raw.labels.length} labels`)
 const abroadPerLang = report('Countries Abroad', abroadNames)
-console.log(`  Dropped: ${abroadDropped.own} in the country's own languages, ${abroadDropped.close.length} spelled (nearly) like the English, ${abroadDropped.contains.length} holding the answer, ${abroadDropped.native.length} the country's own name, ${abroadDropped.clash.length} like another country's name, ${abroadDropped.title.length} not matching Wikipedia, ${abroadDropped.script.length} unexpected characters, ${abroadDropped.manual} by hand`)
+console.log(`  Dropped: ${abroadDropped.own} in the country's own languages, ${abroadDropped.close.length} spelled (nearly) like the English, ${abroadDropped.contains.length} holding the answer, ${abroadDropped.native.length} the country's own name, ${abroadDropped.clash.length} like another country's name, ${abroadDropped.part.length} one word of the English, ${abroadDropped.title.length} not matching Wikipedia, ${abroadDropped.shared.length} shared by two countries, ${abroadDropped.script.length} unexpected characters, ${abroadDropped.manual} by hand`)
 console.log(`  Per language: ${ORDER.map(l => `${l} ${abroadPerLang[l] ?? 0}`).join(', ')}`)
 const nativePerLang = report('Native Names', nativeNames)
 console.log(`  Dropped ${nativeDropped.close.length} spelled (nearly) like the English; kept on purpose: ${nativeNames.filter(n => n.kept).map(n => n.roman ?? n.name).join(', ')}`)
@@ -426,6 +470,8 @@ if (DUMP) {
   console.log(`Countries Abroad, holding the answer:\n  ${abroadDropped.contains.join('\n  ')}`)
   console.log(`Countries Abroad, the country's own name:\n  ${abroadDropped.native.join('\n  ')}`)
   console.log(`Countries Abroad, not matching Wikipedia:\n  ${abroadDropped.title.join('\n  ')}`)
+  console.log(`Countries Abroad, one word of the English:\n  ${abroadDropped.part.join('\n  ')}`)
+  console.log(`Countries Abroad, shared by two countries:\n  ${abroadDropped.shared.join('\n  ')}`)
   console.log(`Native Names, spelled like the English:\n  ${nativeDropped.close.join('\n  ')}`)
   for (const [title, names] of [['Countries Abroad', abroadNames], ['Native Names', nativeNames]]) {
     console.log(`── ${title}`)

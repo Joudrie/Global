@@ -5,6 +5,52 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "City flags from every continent",
+    items: [
+      "The Codex's City Flags section now covers the whole world: 992 cities, up from 609, adding Asia, Africa, North and South America and Oceania.",
+      "Up to 15 cities per country, such as Tokyo, Osaka and Kyoto, Rio and São Paulo, Toronto and Vancouver, Seoul and Busan.",
+      "Every new flag was checked by eye, so a city never shows its province's flag, a logo or a coat of arms in its place.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "Friends and Explore are open",
+    items: [
+      "Add friends by username on the You tab, accept their requests, and see each other's stats, even on private profiles.",
+      "Explore flags: post one Flag Studio design a week, browse this week's best, all-time favourites and the newest, and like the ones you love.",
+      "A flag that three players report is hidden until it's checked.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "Pride and identity flags, checked",
+    items: [
+      "All 424 pride, identity, regional and movement flags were checked: 117 notes or pictures corrected.",
+      "Right pictures for the polyamory, queer, omnisexual and peace flags, and for Normandy, Friuli, Cabinda and Novorossiya.",
+      "The identity quiz and Pride Roulette never offer two flags that look the same, such as the lipstick and pink lesbian flags.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "US city flags and provinces, checked",
+    items: [
+      "US City Flags: Anaheim, Riverside, Irving, Grand Rapids and Tempe now show their current flags, and every note describes the flag you see.",
+      "US City Flags never puts two look-alike flags in one round, such as two city seals on plain blue.",
+      "Province counts updated for countries that redrew their maps, like Vietnam's 34 provinces since 2025.",
+      "Cocos (Keeling) Islands no longer shows Australia's flag in its place.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "Cities and Countries Abroad, checked",
+    items: [
+      "Every name was compared with Wiktionary, and wrong ones were removed, such as Armenian \"Orleans Parish\" for New Orleans.",
+      "No card has two right answers any more: Greek Λιντς is both Leeds and Linz, so it is gone.",
+      "Latin spellings for Greek, Belarusian and Armenian now follow the standard systems.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Historical flags, checked one by one",
     items: [
       "All 477 historical flags were checked: 187 corrected, and 5 removed that had no real flag.",
