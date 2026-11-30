@@ -26,6 +26,9 @@ const ALIAS = {
   ci: "Flag_of_Côte_d'Ivoire.svg",
   ae: 'Flag_of_the_United_Arab_Emirates.svg',
   cf: 'Flag_of_the_Central_African_Republic.svg',
+  // Commons' main file is still the 1:2 flag; North Korea's flag has been
+  // 1:1.65 since the March 2026 constitution (data/flagNews.ts).
+  kp: 'Flag_of_North_Korea_(Naenara_Oct_2026).svg',
 }
 // Keep the quiz artwork where Commons shows a different flag from the app.
 const KEEP_QUIZ_ART = new Set(['af'])
