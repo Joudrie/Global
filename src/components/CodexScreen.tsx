@@ -842,7 +842,7 @@ function FormerStateFlagsSection() {
           <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color }}>
             <History size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> Former U.S. State Flags
           </h3>
-          <p className="text-xs" style={{ color: T.dim }}>{CODEX_COUNTS.formerStates} flags states flew before today's · A–Z</p>
+          <p className="text-xs" style={{ color: T.dim }}>{CODEX_COUNTS.formerStates} earlier flags of U.S. states · A–Z</p>
         </div>
         <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
           style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
