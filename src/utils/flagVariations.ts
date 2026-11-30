@@ -4,6 +4,11 @@
 // the symbol moved, resized, mirrored or swapped for another of its kind, a
 // symbol added to a bare flag, or one taken off a busy one.
 //
+// A layer locked in Layers (src/utils/flagStudio.ts → "Locking a layer")
+// stays where and what it is: no riff moves, mirrors, swaps or removes it,
+// though the colour riffs still recolour it. A locked flag (its own artwork)
+// keeps its layout.
+//
 // Pure and seeded: the same design, context and random numbers give the same
 // riffs, so it runs (and is tested) in Node. A riff keeps the design's id,
 // name and motto; only how it looks changes. No two riffs on a wall share a
@@ -201,6 +206,8 @@ function recolour(d: Design, c: Ctx, map: Map<string, string>): Design {
 const visibleOf = (d: Design) => d.overlays.filter(o => !o.hidden)
 /** Symbols that sit on the flag (not a full-width stripe or cross). */
 const chargesOf = (d: Design) => visibleOf(d).filter(o => !FULL_WIDTH_SYMBOLS.has(o.kind as SymbolKind))
+/** Of these, the ones a riff may move, mirror, swap or take away: not locked. */
+const free = (list: Overlay[]) => list.filter(o => !o.locked)
 // A crest's centrepiece outranks the crown, scroll or wreath around it.
 const RANK: Record<string, number> = { arms: 1.5, emblem: 1.5, image: 1.5, piece: 1.5, shield: 1.5, shieldround: 1.5, shieldfrench: 1.5, shieldcurved: 1.5, cartouche: 1.5,
   scroll: 0.5, laurel: 0.6, crown: 0.6, muralcrown: 0.6, shieldborder: 0.8 }
@@ -377,6 +384,7 @@ const MAKERS: Record<RiffKind, Maker> = {
 
   // The same colours on another layout, its symbols kept and fitted.
   layout: (d, c, r) => {
+    if (d.baseLocked) return null
     const own = [...new Set([...c.base, ...c.strip])]
     const cols = (c.base.length ? c.base : c.strip).slice(0, 3)
     if (!cols.length) return null
@@ -411,7 +419,7 @@ const MAKERS: Record<RiffKind, Maker> = {
   // The symbols, as one group (a crest stays in one piece), somewhere else
   // on the flag, or bigger or smaller where they are.
   move: (d, c, r) => {
-    const list = chargesOf(d)
+    const list = free(chargesOf(d))
     if (!list.length) return null
     const ids = new Set(list.map(o => o.id)), g = groupBox(list), h = c.h
     const at = SPOTS.map(s => ({ s, b: spotBox(s, h) })).sort((p, q) => Math.hypot(p.b.x - g.x, p.b.y - g.y) - Math.hypot(q.b.x - g.x, q.b.y - g.y))[0]
@@ -443,9 +451,9 @@ const MAKERS: Record<RiffKind, Maker> = {
   // The symbols mirrored to the other side of the flag (and flipped, so a
   // crescent faces the other way).
   flip: d => {
-    const list = visibleOf(d)
+    const list = free(visibleOf(d))
     if (!list.length) return null
-    const overlays = d.overlays.map(o => (o.hidden ? o : { ...mirrorOverlay(o), id: o.id }))
+    const overlays = d.overlays.map(o => (o.hidden || o.locked ? o : { ...mirrorOverlay(o), id: o.id }))
     if (looks(overlays) === looks(d.overlays)) return null
     return { design: { ...d, overlays }, lines: ["Mirrored"] }
   },
@@ -454,7 +462,7 @@ const MAKERS: Record<RiffKind, Maker> = {
   // shield for another shield, one country's emblem or arms for another's).
   swap: (d, c, r) => {
     // A piece lifted out of a real flag (its eagle) is that flag's own artwork: nothing to swap it for.
-    const o = [mainCharge(d), ...chargesOf(d), ...visibleOf(d)].find(x => x && x.kind !== "image" && x.kind !== "piece" && !isPattern(x))
+    const o = [mainCharge(d), ...chargesOf(d), ...visibleOf(d)].find(x => x && !x.locked && x.kind !== "image" && x.kind !== "piece" && !isPattern(x))
     if (!o) return null
     let next: Overlay, lines: string[]
     if (o.kind === "emblem") {
@@ -504,7 +512,9 @@ const MAKERS: Record<RiffKind, Maker> = {
     const list = visibleOf(d)
     if (list.length < 2) return null
     const keep = mainCharge(d) ?? list[0]
-    const o = pick(list.filter(x => x.id !== keep.id), r)
+    const off = free(list).filter(x => x.id !== keep.id)
+    if (!off.length) return null
+    const o = pick(off, r)
     return { design: { ...d, overlays: d.overlays.filter(x => x.id !== o.id) }, lines: ["Without", `the ${ovName(o)}`] }
   },
 }
@@ -537,10 +547,11 @@ function make(design: Design, kind: RiffKind, r: Rand, c: Ctx): Riff | null {
 /** Which kinds a wall of `n` gets, in a shuffled order: two of the colour
  *  ideas, a layout, and the symbol ideas that fit this flag. */
 function plan(d: Design, n: number, r: Rand): RiffKind[] {
-  const charges = chargesOf(d), visible = visibleOf(d)
-  const symbol: RiffKind[] = charges.length
-    ? ["move", visible.some(o => MIRRORS.has(o.kind) || Math.abs(o.x - FLAG_W / 2) > 15) && r() < 0.5 ? "flip" : "swap"]
-    : ["add"]
+  const charges = chargesOf(d), visible = visibleOf(d), loose = free(visible)
+  // Locked symbols stay put: the symbol ideas are for the ones that aren't.
+  const symbol: RiffKind[] = free(charges).length
+    ? ["move", loose.some(o => MIRRORS.has(o.kind) || Math.abs(o.x - FLAG_W / 2) > 15) && r() < 0.5 ? "flip" : "swap"]
+    : charges.length ? [] : ["add"]
   if (visible.length >= 2) symbol.push("remove")
   // A real flag's own artwork goes in a layout riff, so one is plenty there.
   const layout: RiffKind[] = charges.length || !isDrawn(d) ? ["layout"] : ["layout", "layout"]

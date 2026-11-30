@@ -215,6 +215,92 @@ await page.click('button:has-text("Reset shape")'); await wait(300)
 o = await sel()
 check('stretch: Reset shape', !('sw' in o) && !('sh' in o))
 
+// Layer locks (Layers → the padlock beside the eye): a drag on a locked layer moves the unlocked one
+// underneath; alone, a locked layer doesn't move; a locked flag's field never picks its pieces; and
+// unlocking brings it all back. A lock is one undo step, like the eye.
+const layers = async () => { await page.click('.fs-tabs button:has-text("Layers")'); await wait(300) }
+const lockOf = n => page.locator('.fs-lgroup[aria-label="Layers on the flag"] button[aria-label^="Lock layer:"]').nth(n)
+const pressed = async loc => (await loc.getAttribute('aria-pressed')) === 'true'
+const top0 = () => page.evaluate(() => window.scrollTo(0, 0)).then(() => wait(200))
+await template('Plain field')
+await add('symbol') // a star
+await add('symbol') // another, on top of it in the same place, selected
+let [under, over] = (await draft()).overlays
+await layers()
+check('lock: a selected layer has handles before it\'s locked', !!(await page.$('.fs-handle')))
+await lockOf(0).click(); await wait(300) // the top row: the star on top
+d = await draft()
+check('lock: the padlock locks that layer, and only it', d.overlays[1].locked === true && !d.overlays[0].locked && await pressed(lockOf(0)) && !(await pressed(lockOf(1))))
+check('lock: locking the selected layer lets go of it on the flag', !(await page.$('.fs-handle')) && !(await page.$('.fs-lrow.on')))
+check('lock: with Layers open, a padlock marks it on the flag', (await page.$$('.fs-lockbadge')).length === 1)
+// (Not scrolled back to the top: there the flag isn't pinned yet, and the star picked by the drag
+// scrolls its row into view, moving the flag under the finger.)
+f = await flagBox()
+let at = onScreen(f, over)
+await drag(at, { x: at.x + 60, y: at.y + 30 })
+d = await draft()
+check('lock: a drag on a locked star moves the unlocked one underneath', Math.abs(d.overlays[0].x - under.x - 60 * 1000 / f.w) < 12 && Math.abs(d.overlays[0].y - under.y - 30 * 1000 / f.w) < 12
+  && d.overlays[1].x === over.x && d.overlays[1].y === over.y, `under ${under.x.toFixed(0)} → ${d.overlays[0].x.toFixed(0)}, locked ${over.x.toFixed(0)} → ${d.overlays[1].x.toFixed(0)}`)
+
+// A locked star alone: it doesn't move, a tap doesn't select it; one Undo unlocks it.
+await template('Plain field')
+await add('symbol')
+const lone = (await draft()).overlays[0]
+await layers()
+await lockOf(0).click(); await wait(300)
+check('lock: the lone star is locked', (await draft()).overlays[0].locked === true)
+await page.click('button[aria-label="Undo"]'); await wait(300)
+check('lock: one Undo unlocks it (one step, like the eye)', !(await draft()).overlays[0].locked && !(await pressed(lockOf(0))))
+await page.click('button[aria-label="Redo"]'); await wait(300)
+check('lock: Redo locks it again', (await draft()).overlays[0].locked === true)
+await top0()
+f = await flagBox()
+at = onScreen(f, lone)
+await drag(at, { x: at.x + 50, y: at.y + 20 })
+let o2 = (await draft()).overlays[0]
+check('lock: a locked star alone doesn\'t move', o2.x === lone.x && o2.y === lone.y, `x ${lone.x} → ${o2.x}`)
+await tap(at)
+check('lock: a tap on it doesn\'t select it', !(await page.$('.fs-handle')) && !(await page.$('.fs-lgroup[aria-label="Layers on the flag"] .fs-lrow.on')))
+// Its row in Layers still opens it, for its colour or to unlock it: no handles, size and turn off.
+await page.click('.fs-lgroup[aria-label="Layers on the flag"] .fs-lmain >> nth=0'); await wait(300)
+check('lock: its row still selects it, without handles on the flag', !!(await page.$('.fs-lgroup[aria-label="Layers on the flag"] .fs-lrow.on')) && !(await page.$('.fs-handle')))
+await page.click('.fs-tabs button:has-text("Edit")'); await wait(300)
+check('lock: Edit says it\'s locked, with Size and Rotate off', !!(await page.$('.fs-locknote button:has-text("Unlock")')) && await page.$eval('#fs-size', e => e.disabled) && await page.$eval('#fs-rot', e => e.disabled))
+await page.click('.fs-palette button[aria-label="Colour #C8102E"] >> nth=0'); await wait(300)
+check('lock: a locked star still takes a new colour', (await draft()).overlays[0].color.toLowerCase() === '#c8102e')
+await page.click('.fs-locknote button:has-text("Unlock")'); await wait(300)
+check('lock: Unlock in Edit unlocks it, handles back', !(await draft()).overlays[0].locked && !!(await page.$('.fs-handle')) && !(await page.$eval('#fs-size', e => e.disabled)))
+await top0()
+f = await flagBox()
+await drag(at, { x: at.x + 50, y: at.y + 20 })
+o2 = (await draft()).overlays[0]
+check('lock: unlocked, it drags again', Math.abs(o2.x - lone.x - 50 * 1000 / f.w) < 12, `x ${lone.x} → ${o2.x.toFixed(0)}`)
+
+// The flag's own padlock: a tap on the field picks its piece, until the flag is locked.
+await page.click('.fs-tabs button:has-text("Templates")')
+await page.fill('#fs-search', '')
+await page.click('.fs-card:has-text("Vertical tricolour")')
+await leaveUnsaved()
+await page.waitForSelector('.fs-base svg'); await wait(600)
+await layers()
+const pieceOn = async () => !!(await page.$('.fs-lgroup[aria-label="Pieces of the flag"] .fs-lrow.on'))
+const flagLock = page.locator('button[aria-label="Lock layer: the flag"]')
+await top0()
+f = await flagBox()
+const field = { x: f.x + f.w * 0.5, y: f.y + f.h * 0.5 }
+await tap(field)
+check('lock: unlocked, a tap on the field picks its piece', await pieceOn())
+await flagLock.click(); await wait(300)
+check('lock: locking the flag lets go of its piece', (await draft()).baseLocked === true && await pressed(flagLock) && !(await pieceOn()))
+await top0()
+await tap(field)
+await tap({ x: f.x + f.w * 0.15, y: f.y + f.h * 0.3 })
+check('lock: a locked flag\'s field never picks its pieces', !(await pieceOn()) && !(await page.$('.fs-box')))
+await flagLock.click(); await wait(300)
+await top0()
+await tap(field)
+check('lock: unlocked again, a tap picks the piece', !(await draft()).baseLocked && await pieceOn())
+
 check('no page errors', !errors.length, errors.join(' | '))
 await browser.close()
 console.log(`${results.filter(Boolean).length}/${results.length} passed`)
