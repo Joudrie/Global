@@ -17,7 +17,10 @@
 --
 -- It is supabase/migrations/20261129100000_explore.sql, unchanged, plus a
 -- check at the end. Running it again is harmless: everything is created only
--- if missing, or replaced with the same definition. Nothing here deletes data.
+-- if missing, or replaced with this file's definition. Nothing here deletes
+-- data. Run it again whenever this file changes: on 30 Nov 2026 the check of
+-- posted flags became stricter (every layer checked, all the way down), and
+-- only running it again puts that in your database.
 --
 -- The last query prints what was set up. Expected:
 --
@@ -28,6 +31,7 @@
 --   4 | players             | only through the explore functions
 --   5 | explore functions   | 8 of 8 ready
 --   6 | moderation          | your profile "sean" can moderate
+--   7 | posted flags        | every layer checked
 --
 -- Row 6 says "no profile called sean yet" until your own profile has that
 -- username; the end of the migration below shows how to claim it.
@@ -139,17 +143,436 @@ revoke all on function private.explore_next_week(timestamptz) from public, anon,
 
 -- ── Checking a posted flag ──────────────────────────────────────────────────
 
--- Why a share code can't go on Explore, or null when it can. A code is
--- base64url JSON (src/utils/flagStudio.ts → encodeDesign): n name, b base, p
--- parts, o symbols, r ratio, s stripes, g a cross layout's bars ({w, x}:
--- numbers), m motto, f nation facts. Posted flags
--- carry no words: the name must be empty, and there is no motto or nation.
--- Nothing else in a real code is text either (colours, part ids and symbol
--- names are short, with no spaces), so a code with spaces, escapes or long
--- strings was made by hand to hide words, and is refused.
---   format     not a share code
---   too_big    over 8000 characters
---   words      a name, motto, nation facts or other text
+-- Posted flags are public, so the server checks every share code, all the way
+-- down, against what Flag Studio writes (src/utils/flagStudio.ts →
+-- encodeDesign). A code is base64url JSON:
+--
+--   n  the name: always "" here       b  the flag it starts from (its base)
+--   p  its own parts' colours          o  its layers, bottom first
+--   r  its shape (width / height)      s  stripes: {d: "h" or "v", w: widths}
+--   g  a cross's bars: {w, x}          m motto, f nation facts: never here
+--
+-- and each layer is [kind, x, y, size, rot, colour], then for some kinds a
+-- reference (an emblem's code, a country for its coat of arms, a star
+-- pattern, the flag a piece or a corner flag comes from), then its options.
+-- Posted flags carry no words, and nothing in a real code is free text: every
+-- string is a colour, a code or an id with a fixed shape, every number is
+-- short and in range, every key is one Flag Studio writes, and no key is
+-- written twice (the database would keep only the last one, while the code
+-- everyone downloads would still hold the first). Anything else was made by
+-- hand to hide something, and is refused.
+--
+-- The same rules, in the same order, are in src/account/explore.ts
+-- (designProblem), so the app can say a flag can't be posted before asking;
+-- scripts/explore.test.mjs checks the two agree, and that every code the
+-- encoder makes passes. A new kind of layer, symbol or layout in Flag Studio
+-- goes in both, and this file is run again.
+--
+-- The helpers below each check one thing and say yes or no.
+
+-- A colour as a layer or part has it: "#rrggbb" (or "" where the layer keeps
+-- its artwork's own colours, when blank_ok).
+create or replace function private.explore_colour(v jsonb, blank_ok boolean)
+returns boolean
+language sql
+immutable
+security definer
+set search_path = ''
+as $$
+  select coalesce(jsonb_typeof(v) = 'string'
+                  and ((v #>> '{}') ~ '^#[0-9a-fA-F]{6}$' or (blank_ok and (v #>> '{}') = '')), false);
+$$;
+
+-- A number from lo to hi (a whole one, when whole).
+create or replace function private.explore_number(v jsonb, lo numeric, hi numeric, whole boolean)
+returns boolean
+language plpgsql
+immutable
+security definer
+set search_path = ''
+as $$
+declare
+  x numeric;
+begin
+  if jsonb_typeof(v) is distinct from 'number' then
+    return false;
+  end if;
+  x := v::numeric;
+  return x between lo and hi and (not whole or x = trunc(x));
+end;
+$$;
+
+-- A flag a design, a lifted-out piece or a flag in the corner can come from:
+-- a country's (real:fr, flag:gb-eng) or one from the Codex (flag:cf-…,
+-- flag:wm-…, flag:ct-…; src/utils/codexRemix.ts).
+create or replace function private.explore_flag(b text)
+returns boolean
+language sql
+immutable
+security definer
+set search_path = ''
+as $$
+  select coalesce(b ~ '^(flag|real):[a-z]{2,3}(-[a-z0-9]{1,8})?$'
+                  or b ~ '^flag:(cf-[0-9a-f]{16}|(wm|ct)-[0-9a-f]{12})$', false);
+$$;
+
+-- What a design can start from: a flag, one of Flag Studio's layouts
+-- (LAYOUTS), or stripes.
+create or replace function private.explore_base(b text)
+returns boolean
+language sql
+immutable
+security definer
+set search_path = ''
+as $$
+  select coalesce(b = 'stripes'
+                  or b ~ '^layout:(plain|bicolour|tricolour-h|tricolour-v|nordic|cross|saltire|canton|triangle|diagonal|quartered|disc|border|stripes)$'
+                  or private.explore_flag(b), false);
+$$;
+
+-- Part numbers as a code keeps them (packIds): each under n, alone or a run
+-- [first, last]; at most `most` entries, and no run longer than that.
+create or replace function private.explore_ids(v jsonb, n numeric, most int)
+returns boolean
+language plpgsql
+immutable
+security definer
+set search_path = ''
+as $$
+declare
+  e jsonb;
+begin
+  if jsonb_typeof(v) is distinct from 'array' then
+    return false;
+  end if;
+  if jsonb_array_length(v) = 0 or jsonb_array_length(v) > most then
+    return false;
+  end if;
+  for e in select x from jsonb_array_elements(v) x loop
+    if jsonb_typeof(e) = 'array' then
+      if jsonb_array_length(e) <> 2 then
+        return false;
+      end if;
+      if (private.explore_number(e -> 0, 0, n - 1, true) and private.explore_number(e -> 1, 0, n - 1, true)) is not true then
+        return false;
+      end if;
+      if (e ->> 0)::numeric > (e ->> 1)::numeric or (e ->> 1)::numeric - (e ->> 0)::numeric > most then
+        return false;
+      end if;
+    elsif private.explore_number(e, 0, n - 1, true) is not true then
+      return false;
+    end if;
+  end loop;
+  return true;
+end;
+$$;
+
+-- Part colours by part number: {f fill, s outline} as "#rrggbb". The flag's
+-- own parts (flag_parts: the code's p) can also be hidden (h: 1) or lifted
+-- out into a piece (x: 1), and the parts lifted out ride together in p.x.
+-- A piece's or a flag in the corner's colours (q) are fills and outlines only.
+create or replace function private.explore_colours(v jsonb, flag_parts boolean)
+returns boolean
+language plpgsql
+immutable
+security definer
+set search_path = ''
+as $$
+declare
+  k text;
+  e jsonb;
+begin
+  if jsonb_typeof(v) is distinct from 'object' then
+    return false;
+  end if;
+  for k, e in select x.key, x.value from jsonb_each(v) x loop
+    if flag_parts and k = 'x' then
+      if private.explore_ids(e, 100000, 20000) is not true then
+        return false;
+      end if;
+    elsif k !~ '^[0-9]{1,5}$' or jsonb_typeof(e) <> 'object' then
+      return false;
+    elsif exists (select 1 from jsonb_each(e) c
+                   where ((c.key in ('f', 's') and private.explore_colour(c.value, false))
+                          or (flag_parts and c.key in ('h', 'x') and c.value = '1'::jsonb)) is not true) then
+      return false;
+    end if;
+  end loop;
+  return true;
+end;
+$$;
+
+-- A star pattern (src/utils/starPatterns.ts → patternRef): its kind, how many
+-- stars (within that kind's range) and how many points they have, and for
+-- rows maybe ".g" (straight rows): "ring.12.5", "rows.48.5.g".
+create or replace function private.explore_pattern(ref text)
+returns boolean
+language plpgsql
+immutable
+security definer
+set search_path = ''
+as $$
+declare
+  m text[];
+begin
+  m := regexp_match(ref, '^(ring|rows|arc|line|cross)\.([1-9][0-9]?)\.[4-7](\.g)?$');
+  if m is null or (m[3] is not null and m[1] <> 'rows') then
+    return false;
+  end if;
+  return exists (select 1 from (values ('ring', 3, 24), ('rows', 2, 60), ('arc', 3, 15), ('line', 2, 9), ('cross', 4, 5)) p(kind, lo, hi)
+                  where p.kind = m[1] and m[2]::int between p.lo and p.hi);
+end;
+$$;
+
+-- A layer's options, last in it: h hidden, lk locked, fx and fy flipped (each
+-- 1), l outline thickness, sw and sh stretched; a coat of arms' edits (x
+-- parts hidden, c a part's colour, a a colour changed everywhere, colours as
+-- "rrggbb" or "rgb"); a piece's shapes and box (k) and colours (q); a flag in
+-- the corner's box shape (cr) and colours (q). A piece always has k, and a
+-- flag in the corner cr.
+create or replace function private.explore_options(kind text, opt jsonb)
+returns boolean
+language plpgsql
+immutable
+security definer
+set search_path = ''
+as $$
+declare
+  k text;
+  e jsonb;
+begin
+  if jsonb_typeof(opt) is distinct from 'object' then
+    return false;
+  end if;
+  for k, e in select x.key, x.value from jsonb_each(opt) x loop
+    if k in ('h', 'lk', 'fx', 'fy') then
+      if e <> '1'::jsonb then
+        return false;
+      end if;
+    elsif k = 'l' then
+      if private.explore_number(e, 0, 25, false) is not true then
+        return false;
+      end if;
+    elsif k in ('sw', 'sh') then
+      if private.explore_number(e, 0.2, 5, false) is not true then
+        return false;
+      end if;
+    elsif kind = 'arms' and k = 'x' then
+      if jsonb_typeof(e) <> 'array' then
+        return false;
+      end if;
+      if jsonb_array_length(e) > 40
+         or exists (select 1 from jsonb_array_elements(e) i
+                     where jsonb_typeof(i) <> 'string' or char_length(i #>> '{}') > 48 or (i #>> '{}') !~ '^[a-z0-9]+(-[a-z0-9]+)*$') then
+        return false;
+      end if;
+    elsif kind = 'arms' and k = 'c' then
+      if jsonb_typeof(e) <> 'object' then
+        return false;
+      end if;
+      if (select count(*) from jsonb_object_keys(e)) > 80
+         or exists (select 1 from jsonb_each(e) c
+                     where char_length(c.key) > 48 or c.key !~ '^[a-z0-9]+(-[a-z0-9]+)*$'
+                        or jsonb_typeof(c.value) <> 'string' or (c.value #>> '{}') !~ '^([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$') then
+        return false;
+      end if;
+    elsif kind = 'arms' and k = 'a' then
+      if jsonb_typeof(e) <> 'object' then
+        return false;
+      end if;
+      if (select count(*) from jsonb_object_keys(e)) > 200
+         or exists (select 1 from jsonb_each(e) c
+                     where c.key !~ '^([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$'
+                        or jsonb_typeof(c.value) <> 'string' or (c.value #>> '{}') !~ '^([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$') then
+        return false;
+      end if;
+    elsif kind = 'piece' and k = 'k' then
+      -- [its parts, how many parts the flag has, the flag's height, its box's
+      -- centre x and y, its size, the box's width and height, and 1 when it's
+      -- the flag's emblem]
+      if jsonb_typeof(e) <> 'array' then
+        return false;
+      end if;
+      if jsonb_array_length(e) not in (8, 9) then
+        return false;
+      end if;
+      if (private.explore_number(e -> 1, 1, 100000, true) and private.explore_number(e -> 2, 20, 5000, true)
+          and private.explore_number(e -> 3, -5000, 5000, true) and private.explore_number(e -> 4, -5000, 5000, true)
+          and private.explore_number(e -> 5, 1, 5000, true) and private.explore_number(e -> 6, 0.1, 5000, false)
+          and private.explore_number(e -> 7, 0.1, 5000, false)
+          and (jsonb_array_length(e) = 8 or e -> 8 = '1'::jsonb)) is not true then
+        return false;
+      end if;
+      if private.explore_ids(e -> 0, (e ->> 1)::numeric, 6000) is not true then
+        return false;
+      end if;
+    elsif kind in ('piece', 'canton') and k = 'q' then
+      if private.explore_colours(e, false) is not true then
+        return false;
+      end if;
+    elsif kind = 'canton' and k = 'cr' then
+      if private.explore_number(e, 0.05, 20, false) is not true then
+        return false;
+      end if;
+    else
+      return false;
+    end if;
+  end loop;
+  if (kind = 'piece' and not opt ? 'k') or (kind = 'canton' and not opt ? 'cr') then
+    return false;
+  end if;
+  return true;
+end;
+$$;
+
+-- One layer: [kind, x, y, size, rot, colour], whole numbers, then a symbol's
+-- options, or for an emblem, a coat of arms, a star pattern, a piece or a
+-- flag in the corner its reference and then its options. Symbols and star
+-- patterns always have a colour; the others can keep their own (""). The
+-- symbols are Flag Studio's (SYMBOLS).
+create or replace function private.explore_layer(e jsonb)
+returns boolean
+language plpgsql
+immutable
+security definer
+set search_path = ''
+as $$
+declare
+  kind text;
+  n int;
+  ref text;
+begin
+  if jsonb_typeof(e) is distinct from 'array' or jsonb_typeof(e -> 0) is distinct from 'string' then
+    return false;
+  end if;
+  kind := e ->> 0;
+  n := jsonb_array_length(e);
+  if (private.explore_number(e -> 1, -10000, 10000, true) and private.explore_number(e -> 2, -10000, 10000, true)
+      and private.explore_number(e -> 3, 0, 10000, true) and private.explore_number(e -> 4, -360, 360, true)) is not true then
+    return false;
+  end if;
+  if kind = any (array['star5', 'star6', 'star7', 'sun', 'disc', 'ring', 'crescent', 'cross', 'triangle', 'diamond', 'square', 'stripe',
+                       'heart', 'star4', 'maple', 'shamrock', 'laurel', 'crescentstar', 'wheel', 'chevron', 'nordic', 'saltire', 'mountains',
+                       'waves', 'shield', 'shieldround', 'shieldfrench', 'shieldcurved', 'cartouche', 'shieldborder', 'crown', 'muralcrown',
+                       'scroll', 'fleur', 'tower', 'anchor', 'sword', 'pattee']) then
+    if n not in (6, 7) or private.explore_colour(e -> 5, false) is not true then
+      return false;
+    end if;
+    return n = 6 or coalesce(private.explore_options(kind, e -> 6), false);
+  end if;
+  if kind not in ('emblem', 'arms', 'pattern', 'piece', 'canton') then
+    return false;
+  end if;
+  if n not in (7, 8) or private.explore_colour(e -> 5, kind <> 'pattern') is not true or jsonb_typeof(e -> 6) <> 'string' then
+    return false;
+  end if;
+  ref := e ->> 6;
+  if (case kind
+        when 'emblem' then ref ~ '^[a-z]{2,3}(-[a-z]{1,6})?$'
+        when 'arms' then ref ~ '^[a-z]{2}$'
+        when 'pattern' then private.explore_pattern(ref)
+        else private.explore_flag(ref)
+      end) is not true then
+    return false;
+  end if;
+  if kind in ('piece', 'canton') and n <> 8 then
+    return false;
+  end if;
+  return n = 7 or coalesce(private.explore_options(kind, e -> 7), false);
+end;
+$$;
+
+-- Stripes: {d: "h" or "v", w: 2 to 9 band widths, each above 0 and under 100}.
+create or replace function private.explore_stripes(v jsonb)
+returns boolean
+language plpgsql
+immutable
+security definer
+set search_path = ''
+as $$
+declare
+  w jsonb;
+begin
+  if jsonb_typeof(v) is distinct from 'object' or jsonb_typeof(v -> 'd') is distinct from 'string'
+     or jsonb_typeof(v -> 'w') is distinct from 'array' then
+    return false;
+  end if;
+  if exists (select 1 from jsonb_object_keys(v) k where k not in ('d', 'w')) or (v ->> 'd') not in ('h', 'v')
+     or jsonb_array_length(v -> 'w') not between 2 and 9 then
+    return false;
+  end if;
+  for w in select x from jsonb_array_elements(v -> 'w') x loop
+    if private.explore_number(w, 0, 100, false) is not true then
+      return false;
+    end if;
+    if w::numeric in (0, 100) then
+      return false;
+    end if;
+  end loop;
+  return true;
+end;
+$$;
+
+-- A cross layout's bars (BAR_LAYOUTS in flagStudio.ts): w how thick, within
+-- that layout's limits, and for the Nordic cross x, where its upright is.
+-- Only a layout with bars has them, and only when they're set.
+create or replace function private.explore_bars(base text, v jsonb)
+returns boolean
+language plpgsql
+immutable
+security definer
+set search_path = ''
+as $$
+declare
+  lo numeric;
+  hi numeric;
+begin
+  select b.thinnest, b.thickest into lo, hi
+    from (values ('layout:nordic', 0.04, 0.4), ('layout:cross', 0.04, 0.4), ('layout:saltire', 0.04, 0.4), ('layout:border', 0.02, 0.3)) b(layout, thinnest, thickest)
+   where b.layout = base;
+  if lo is null or jsonb_typeof(v) is distinct from 'object' or v = '{}'::jsonb then
+    return false;
+  end if;
+  return not exists (select 1 from jsonb_each(v) x
+                      where ((x.key = 'w' and private.explore_number(x.value, lo, hi, false))
+                             or (x.key = 'x' and base = 'layout:nordic' and private.explore_number(x.value, 0.12, 0.88, false))) is not true);
+end;
+$$;
+
+-- No object in the JSON has a key twice. (The database keeps only the last
+-- of two; the code itself, which everyone downloads, still holds both.)
+create or replace function private.explore_keys_once(doc json)
+returns boolean
+language sql
+immutable
+security definer
+set search_path = ''
+as $$
+  with recursive node(v) as (
+    select doc
+    union all
+    select c.v
+      from node n
+      cross join lateral (
+        select e.value from json_each(case when json_typeof(n.v) = 'object' then n.v end) e
+        union all
+        select a.value from json_array_elements(case when json_typeof(n.v) = 'array' then n.v end) a(value)
+      ) c(v)
+  )
+  select not exists (select 1 from node n
+                      where json_typeof(n.v) = 'object'
+                        and (select count(*) <> count(distinct k) from json_object_keys(n.v) k));
+$$;
+
+-- Why a share code can't go on Explore, or null when it can (the first
+-- problem the checks below find, in their order):
+--   format     not a share code: not base64url JSON, numbers not written the
+--              way Flag Studio writes them (no exponents, at most 6 digits
+--              and 4 decimals), a key or a value Flag Studio doesn't write, a
+--              layer it doesn't make, or a key written twice
+--   too_big    over 8000 characters, or over 60 layers
+--   words      a name, motto or nation facts, or other text: spaces, accents,
+--              escapes or long strings
 --   base       not a flag, layout or stripes Flag Studio knows
 --   picture    an uploaded picture (never in a real code)
 --   untouched  a real flag or a layout exactly as it comes (bars made thicker
@@ -173,39 +596,61 @@ begin
   end if;
   begin
     raw := convert_from(decode(translate(code, '-_', '+/') || repeat('=', (4 - char_length(code) % 4) % 4), 'base64'), 'UTF8');
+  exception when others then
+    return 'format';
+  end;
+  -- Plain ASCII with no spaces or escapes, and no string over 64 characters
+  -- (strings found left to right, quote to quote: a long run of numbers
+  -- between two keys, like a big piece's part numbers, isn't one).
+  if raw ~ '[^!-~]' or strpos(raw, '\') > 0
+     or exists (select 1 from regexp_matches(raw, '"([^"]*)"', 'g') s where char_length(s[1]) > 64) then
+    return 'words';
+  end if;
+  -- Every number short, the way Flag Studio writes it.
+  if exists (select 1 from regexp_matches(regexp_replace(raw, '"[^"]*"', '""', 'g'), '-?[0-9][-+.0-9eE]*', 'g') t
+              where t[1] !~ '^-?(0|[1-9][0-9]{0,5})(\.[0-9]{1,4})?$') then
+    return 'format';
+  end if;
+  begin
     j := raw::jsonb;
   exception when others then
     return 'format';
   end;
-  if jsonb_typeof(j) is distinct from 'object' then
+  if jsonb_typeof(j) <> 'object' then
     return 'format';
   end if;
-  if j ? 'm' or j ? 'f' or (j ? 'n' and (jsonb_typeof(j -> 'n') <> 'string' or j ->> 'n' <> '')) then
-    return 'words';
-  end if;
-  if raw ~ '[^!-~]' or strpos(raw, '\') > 0 or raw ~ '"[^"]{65,}"' then
+  if j ? 'm' or j ? 'f' or (j ? 'n' and j -> 'n' <> '""'::jsonb) then
     return 'words';
   end if;
   if exists (select 1 from jsonb_object_keys(j) k where k not in ('n', 'b', 'p', 'o', 'r', 's', 'g')) then
     return 'format';
   end if;
-  if jsonb_typeof(j -> 'b') is distinct from 'string' or j ->> 'b' !~ '^((flag|real|layout):[a-z0-9-]{1,24}|stripes)$' then
+  if jsonb_typeof(j -> 'b') is distinct from 'string' or private.explore_base(j ->> 'b') is not true then
     return 'base';
   end if;
   if (j ? 'p' and jsonb_typeof(j -> 'p') <> 'object') or (j ? 'o' and jsonb_typeof(j -> 'o') <> 'array')
      or (j ? 'r' and jsonb_typeof(j -> 'r') <> 'number') or (j ? 's' and jsonb_typeof(j -> 's') <> 'object')
-     or (j ? 'g' and jsonb_typeof(j -> 'g') <> 'object')
-     or jsonb_array_length(coalesce(j -> 'o', '[]'::jsonb)) > 60 then
+     or (j ? 'g' and jsonb_typeof(j -> 'g') <> 'object') then
     return 'format';
   end if;
-  -- Bars: how thick (w) and where the upright is (x), numbers and nothing else.
-  if j ? 'g' and (exists (select 1 from jsonb_each(j -> 'g') e where e.key not in ('w', 'x') or jsonb_typeof(e.value) <> 'number')
-                  or j -> 'g' = '{}'::jsonb) then
-    return 'format';
+  if jsonb_array_length(coalesce(j -> 'o', '[]'::jsonb)) > 60 then
+    return 'too_big';
   end if;
-  if exists (select 1 from jsonb_array_elements(coalesce(j -> 'o', '[]'::jsonb)) e
-              where jsonb_typeof(e) <> 'array' or e ->> 0 = 'image') then
+  if exists (select 1 from jsonb_array_elements(coalesce(j -> 'o', '[]'::jsonb)) e where jsonb_typeof(e) = 'array' and e -> 0 = '"image"'::jsonb) then
     return 'picture';
+  end if;
+  if exists (select 1 from jsonb_array_elements(coalesce(j -> 'o', '[]'::jsonb)) e where private.explore_layer(e) is not true) then
+    return 'format';
+  end if;
+  if (j ? 'p' and private.explore_colours(j -> 'p', true) is not true)
+     or (j ? 'r' and private.explore_number(j -> 'r', 0.5, 3, false) is not true)
+     or (j ? 's' and private.explore_stripes(j -> 's') is not true)
+     or (j ? 'g' and private.explore_bars(j ->> 'b', j -> 'g') is not true) then
+    return 'format';
+  end if;
+  -- Last, once its shape is known to be a flag's (and so not deep): no key twice.
+  if private.explore_keys_once(raw::json) is not true then
+    return 'format';
   end if;
   -- Nothing recoloured, hidden or added, and the bars as drawn.
   if j ->> 'b' <> 'stripes'
@@ -219,6 +664,18 @@ begin
 end;
 $$;
 
+revoke all on function private.explore_colour(jsonb, boolean) from public, anon, authenticated;
+revoke all on function private.explore_number(jsonb, numeric, numeric, boolean) from public, anon, authenticated;
+revoke all on function private.explore_flag(text) from public, anon, authenticated;
+revoke all on function private.explore_base(text) from public, anon, authenticated;
+revoke all on function private.explore_ids(jsonb, numeric, int) from public, anon, authenticated;
+revoke all on function private.explore_colours(jsonb, boolean) from public, anon, authenticated;
+revoke all on function private.explore_pattern(text) from public, anon, authenticated;
+revoke all on function private.explore_options(text, jsonb) from public, anon, authenticated;
+revoke all on function private.explore_layer(jsonb) from public, anon, authenticated;
+revoke all on function private.explore_stripes(jsonb) from public, anon, authenticated;
+revoke all on function private.explore_bars(text, jsonb) from public, anon, authenticated;
+revoke all on function private.explore_keys_once(json) from public, anon, authenticated;
 revoke all on function private.explore_design_problem(text) from public, anon, authenticated;
 
 -- ── The tables ──────────────────────────────────────────────────────────────
@@ -888,7 +1345,8 @@ notify pgrst, 'reload schema';
 --   commit;
 
 -- ════════════════════════════════════════════════════════════════════════════
--- Check: the tables, their security, the eight functions and who moderates.
+-- Check: the tables, their security, the eight functions, who moderates and
+-- how posted flags are checked.
 -- ════════════════════════════════════════════════════════════════════════════
 
 select 1 as n, 'explore_posts' as object,
@@ -926,4 +1384,8 @@ union all
 select 6, 'moderation',
        case when exists (select 1 from public.profiles where username_key = 'sean') then 'your profile "sean" can moderate'
             else 'no profile called sean yet (see the end of the migration above)' end
+union all
+select 7, 'posted flags',
+       case when to_regprocedure('private.explore_layer(jsonb)') is not null and to_regprocedure('private.explore_keys_once(json)') is not null
+            then 'every layer checked' else 'OLD CHECK (run the setup again)' end
  order by n;

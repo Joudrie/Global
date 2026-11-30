@@ -5,9 +5,11 @@
 // The heavy half, turning a base back into its file and credit, is
 // src/data/codexRemix.ts, loaded only when the studio needs it.
 //
-// A base must fit a share link and the Explore server's check, (flag|real|
-// layout):[a-z0-9-]{1,24} (supabase/migrations/20261129100000_explore.sql), so
-// a Codex flag is named by a short, stable id of its own file:
+// A base must fit a share link, (flag|real|layout):[a-z0-9-]{1,24}, and the
+// Explore server's stricter check (private.explore_flag in
+// supabase/migrations/20261129100000_explore.sql, and isFlagBase in
+// src/account/explore.ts: these shapes exactly), so a Codex flag is named by a
+// short, stable id of its own file:
 //   /flags/<code>.svg              flag:<code>   a country or region: the quiz artwork
 //                                                (studioBase makes it real:<code> when there's official artwork)
 //   /cf/<16 hex>.<ext>             flag:cf-<16 hex>   a Wikimedia Commons file we host
