@@ -41,7 +41,7 @@ function PreviewAllToggle() {
   return (
     <button onClick={flip} aria-pressed={on}
       className="w-full mt-3 py-2.5 rounded-xl text-xs font-semibold transition-all active:scale-95"
-      style={{ background: on ? tint(T.gold, 0.14) : 'transparent', border: `1px ${on ? 'solid' : 'dashed'} ${on ? tint(T.gold, 0.4) : T.line}`, color: on ? T.gold : T.dim }}>
+      style={{ background: on ? tint(T.gold, 0.14) : 'transparent', border: `1px ${on ? 'solid' : 'dashed'} ${on ? tint(T.gold, 0.4) : T.line}`, color: on ? ink(T.gold, over(T.gold, 0.14)) : T.dim }}>
       {on ? "✓ Every achievement shown unlocked (tap to turn off)" : "Show every achievement unlocked (preview)"}
     </button>
   )
@@ -74,7 +74,7 @@ function CreatorUnlock() {
         style={{ flex: 1, minWidth: 0, padding: "9px 12px", borderRadius: 10, fontSize: 16, background: T.surfaceHi, border: `1px solid ${T.line}`, color: T.text }}
       />
       <button onClick={submit} className="active:scale-95"
-        style={{ flexShrink: 0, padding: "9px 16px", borderRadius: 10, fontSize: 13, fontWeight: 700, background: tint(T.gold, 0.14), border: `1px solid ${tint(T.gold, 0.4)}`, color: T.gold }}>
+        style={{ flexShrink: 0, padding: "9px 16px", borderRadius: 10, fontSize: 13, fontWeight: 700, background: tint(T.gold, 0.14), border: `1px solid ${tint(T.gold, 0.4)}`, color: ink(T.gold, over(T.gold, 0.14)) }}>
         Unlock
       </button>
     </div>

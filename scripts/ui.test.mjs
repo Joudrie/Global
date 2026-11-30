@@ -498,3 +498,15 @@ test('Mega Codex wall: a modal dialog that keeps Tab inside, closes on Escape an
   assert.match(wall, /<img src=\{galleryThumb\(f\.url\)\} alt="" /, 'the name is printed under each flag')
   assert.match(wall, /onClick=\{\(\) => setOpenKey\(open \? null : f\.title\)\} aria-expanded=\{open\}/)
 })
+
+test('Flag Check: the picks pop-up is a modal dialog with a labelled text box', () => {
+  const s = read('src/components/FlagDiagnosticsScreen.tsx')
+  const dlg = s.slice(s.indexOf('function CopyDialog'))
+  assert.match(dlg, /<div ref=\{dialog\} role="dialog" aria-modal="true" aria-labelledby="flag-picks-title"/)
+  assert.match(dlg, /if \(e\.key === "Escape"\) close\.current\(\); else keepTabInside\(e, dialog\.current\)/)
+  assert.match(dlg, /heading\.current\?\.focus\(\)/)
+  assert.match(dlg, /back\?\.focus\?\.\(\)/, 'the focus returns to Submit')
+  assert.match(dlg, /useBackToClose\(onClose\)/)
+  assert.match(dlg, /<textarea readOnly value=\{text\} aria-labelledby="flag-picks-title"/)
+  assert.match(s, /<div role="region" aria-label="Flag list" tabIndex=\{0\}/, 'the scrolling list can be scrolled from the keyboard')
+})
