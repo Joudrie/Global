@@ -1820,3 +1820,20 @@ test('stretch rides in share links only when it is there; old links read back by
   assert.ok(Object.keys(json).every(k => ['n', 'b', 'p', 'o', 'r', 's'].includes(k)))
   assert.doesNotMatch(JSON.stringify(json), /[^!-~]/, 'no spaces or other characters Explore refuses')
 })
+
+test('Ideas: a moved symbol never takes the colour of the field it covers; resized in place, it keeps its own', () => {
+  // A white square where Sweden's cross meets: gold under its middle, blue under most of it.
+  const swe = { ...S.newDesign('layout:nordic', 'Sweden-ish'), parts: { 0: { f: '#0b3d91' }, 1: { f: '#fcd116' } },
+    overlays: [{ id: 'q', kind: 'square', x: 292, y: 333, size: 300, rot: 0, color: '#ffffff' }] }
+  for (let i = 0; i < 40; i++) {
+    const mv = V.variation(swe, 'move', seededRandom(`sq${i}`))
+    if (!mv) continue
+    const o = mv.design.overlays[0]
+    assert.notEqual(o.color, '#0b3d91', `${mv.lines.join(' ')}: never the field's own blue`)
+    if (/Bigger|Smaller/.test(mv.lines[0])) assert.equal(o.color, '#ffffff', 'bigger or smaller where it is: its own colour')
+  }
+  // A stretched symbol is grouped and placed by the box it shows.
+  const bar = { ...swe, overlays: [{ ...swe.overlays[0], sw: 3, sh: 0.3 }] }
+  const mv = V.variation(bar, 'move', seededRandom('bar'))
+  assert.ok(mv && mv.design.overlays[0].sw === 3, 'its stretch stays')
+})

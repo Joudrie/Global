@@ -2467,8 +2467,9 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
           </div>
           <span style={{ fontSize: 12, color: T.muted }}>
             {selOverlay.kind === "piece"
-              ? `Drag it to move it, pinch to resize and turn it. Pick a colour to make it one colour${selOverlay.color ? "" : ", or tap one of its shapes to recolour just that one"}.`
-              : isArt(selOverlay) ? "Drag it to move it, pinch to resize and turn it. Pick a colour to make it one colour." : "Drag the symbol on the flag to move it, or pinch to resize and turn it."}
+              ? `Drag it to move it, pull a side handle to stretch it, pinch to resize and turn it. Pick a colour to make it one colour${selOverlay.color ? "" : ", or tap one of its shapes to recolour just that one"}.`
+              : isArt(selOverlay) ? "Drag it to move it, pull a side handle to stretch it, pinch to resize and turn it. Pick a colour to make it one colour."
+                : "Drag the symbol on the flag to move it, pull a side handle to stretch it, or pinch to resize and turn it."}
           </span>
         </div>
       )}
@@ -3273,7 +3274,7 @@ function EmblemsPanel({ mode, onMode, arms, onAdd, onAddArms, onError }: {
       <label className="fs-searchbox">
         <Search size={16} color={T.muted} aria-hidden="true" />
         <input id="fs-emblem-search" className="fs-search bare" value={q} onChange={e => setQ(e.target.value)}
-          placeholder={mode === "flags" ? `Search ${EMBLEMS.length} emblems` : `Search ${arms.list ? `${arms.list.length} ` : ""}coats of arms by country`}
+          placeholder={mode === "flags" ? `Search ${EMBLEMS.length} emblems` : "Search by country"}
           aria-label={mode === "flags" ? "Search emblems" : "Search coats of arms by country"} />
       </label>
       {mode === "flags" ? (
@@ -3555,7 +3556,7 @@ const CSS = `
 .fs-otools.no-reroll { grid-template-columns: 44px 44px 1fr; }
 .fs-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr) 300px; min-height: calc(100vh - var(--fs-head, 78px)); }
 .fs-left { border-right: 1px solid ${T.line}; background: ${T.surface}; max-height: calc(100vh - var(--fs-head, 78px)); overflow: auto; position: sticky; top: 0; }
-.fs-right { border-left: 1px solid ${T.line}; background: ${T.surface}; display: grid; align-content: start; }
+.fs-right { border-left: 1px solid ${T.line}; background: ${T.surface}; display: grid; align-content: start; max-height: calc(100vh - var(--fs-head, 78px)); overflow: auto; position: sticky; top: 0; }
 .fs-right .fs-panel + .fs-panel { border-top: 1px solid ${T.line}; }
 .fs-stage { background: ${T.void}; display: flex; flex-direction: column; min-width: 0; position: relative; }
 .fs-grid > .fs-stage { position: sticky; top: 0; height: calc(100vh - var(--fs-head, 78px)); align-self: start; }
@@ -3680,11 +3681,17 @@ const CSS = `
 .fs-lock:focus-visible { outline: none; } .fs-lock:focus-visible > span { outline: 2px solid ${T.cyan}; outline-offset: 2px; }
 .fs-chip.on { box-shadow: 0 0 0 2px ${T.text}; }
 .fs-chip:focus-visible, .fs-btn:focus-visible, .fs-card:focus-visible, .fs-tabs button:focus-visible { outline: 2px solid ${T.cyan}; outline-offset: 2px; }
+/* One focus ring for everything reached with the keyboard: the cyan the handles use. */
+.fs-root :is(button, a, select, textarea, input:not(.bare):not(.fs-name)):focus-visible, .fv-root :is(button, a):focus-visible { outline: 2px solid ${T.cyan}; outline-offset: 2px; }
+.fs-searchbox:focus-within { border-color: ${T.cyan}; box-shadow: 0 0 0 1px ${T.cyan}; }
+.fs-lmain:focus-visible, .fs-seg button:focus-visible { outline-offset: -2px; }
+/* A finger on a tablet's wide layout gets sliders a fingertip tall, as on a phone. */
+@media (pointer: coarse) { .fs-panel input[type="range"] { height: 44px; } }
 .fs-custom { position: relative; overflow: hidden; background: conic-gradient(#e4002b, #fcd116, #009639, #00a3e0, #5b2c83, #e4002b); display: block; }
 .fs-custom input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
-.fs-notice { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 12px; background: ${T.text}; color: ${T.surface}; font-size: 13px; font-weight: 500; padding: 8px 8px 8px 16px; min-height: 44px; box-sizing: border-box; border-radius: 10px; box-shadow: 0 8px 20px -10px rgba(0,0,0,.4); z-index: 5; }
+.fs-notice { pointer-events: none; position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 12px; background: ${T.text}; color: ${T.surface}; font-size: 13px; font-weight: 500; padding: 8px 8px 8px 16px; min-height: 44px; box-sizing: border-box; border-radius: 10px; box-shadow: 0 8px 20px -10px rgba(0,0,0,.4); z-index: 5; }
 .fs-notice > span { padding: 4px 8px 4px 0; }
-.fs-notice-btn { flex: none; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: ${T.surface}; color: ${T.text}; font-size: 13px; font-weight: 700; cursor: pointer; }
+.fs-notice-btn { pointer-events: auto; flex: none; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: ${T.surface}; color: ${T.text}; font-size: 13px; font-weight: 700; cursor: pointer; }
 .fs-panel { padding: 16px; display: grid; gap: 12px; align-content: start; }
 .fs-h { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: ${T.muted}; }
 .fs-swatch { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 0 0 1px ${tint(T.text, 0.25)}; flex: none; }
@@ -3781,6 +3788,7 @@ const CSS = `
   .fs-bar .fs-save > span { display: none; }
   .fs-bar .fs-name { font-size: 18px !important; }
 }
+@media (max-width: 360px) { .fs-bar .fs-name { font-size: 16px !important; } }
 /* Part of a real flag that can be lifted out (Albania's eagle). */
 .fs-liftrow { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid ${T.line}; background: ${T.bg}; }
 .fs-liftrow > span { font-size: 12px; color: ${T.muted}; line-height: 1.45; }

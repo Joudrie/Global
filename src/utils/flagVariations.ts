@@ -284,15 +284,35 @@ function standOut(bg: string | null, own: string[], r: Rand, avoid?: string): st
   return pickContrasting(avoid ?? bg ?? "#ffffff", bg ? [bg] : [], r)
 }
 
-/** Symbols that would vanish into the field under them (white on white) take a colour that shows. */
+/** The flag's own colours under a symbol's footprint (radius `rad` around
+ *  x, y), each with its share of it, the one it covers most first. */
+function coloursUnder(d: Design, c: Ctx, x: number, y: number, rad: number): [string, number][] {
+  const n = new Map<string, number>()
+  let all = 0
+  for (const [dx, dy] of GRID) {
+    const col = fieldAt(d, c, x + dx * rad, y + dy * rad)
+    if (col) { n.set(col, (n.get(col) ?? 0) + 1); all++ }
+  }
+  return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v / all])
+}
+
+/** Symbols that would vanish into the field under them (white on white) take
+ *  a colour that shows. Judged by all the symbol covers, not just its middle:
+ *  a white square where Sweden's cross meets shows on the blue around it, so
+ *  it stays white rather than turning the field's own blue for the gold in
+ *  its middle. A symbol that shows on less than half of what it covers takes
+ *  a colour that shows on all of it, the flag's own when one does. */
 function keepVisible(d: Design, c: Ctx, own: string[], r: Rand): Design {
   let changed = false
   const overlays = d.overlays.map(o => {
     if (o.hidden || !o.color || FULL_WIDTH_SYMBOLS.has(o.kind as SymbolKind)) return o
-    const bg = fieldAt(d, c, o.x, o.y), col = o.color.toLowerCase()
-    if (!bg || contrasts(col, bg)) return o
+    const { w, h } = overlayExtent(o)
+    const under = coloursUnder(d, c, o.x, o.y, Math.min(w, h) / 2 * 0.9), col = o.color.toLowerCase()
+    if (!under.length || under.reduce((a, [u, share]) => a + (contrasts(col, u) ? share : 0), 0) >= 0.5) return o
     changed = true
-    return { ...o, color: standOut(bg, own, r, col) }
+    const all = under.map(([u]) => u)
+    const clear = own.filter(x => x !== col && all.every(u => contrasts(x, u)))
+    return { ...o, color: clear.length ? standOut(all[0], clear, r, col) : pickContrasting(col, all, r) }
   })
   return changed ? { ...d, overlays } : d
 }
@@ -416,7 +436,8 @@ const MAKERS: Record<RiffKind, Maker> = {
       lines = SPOT_LINES[spot]
     }
     const own = [...new Set([...c.strip, ...c.base])]
-    return { design: keepVisible(out, c, own, r), lines }
+    // Bigger or smaller where it is keeps the colour it was given there.
+    return { design: resize ? out : keepVisible(out, c, own, r), lines }
   },
 
   // The symbols mirrored to the other side of the flag (and flipped, so a
