@@ -5,9 +5,10 @@ import { FLAG_ATTRIBS } from "../data/flagAttribs"
 import type { FlagAttribs } from "../data/flagAttribs"
 import { FACTS, OFFICIAL } from "../data/countryFacts"
 import type { Fact } from "../data/countryFacts"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, choiceLabel } from "./gameUi"
+import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, choiceLabel, AnswerMark, answerTone, answerWords } from "./gameUi"
+import type { Verdict } from "./gameUi"
 
 const FEATURES = ['stripes', 'cross', 'star', 'crescent', 'emblem'] as const
 
@@ -234,18 +235,19 @@ function OddOneOutScreenGame({ onBack , onReplay }: Props & { onReplay: () => vo
           {round.flags.map((flag, i) => {
             const isOdd    = i === round.oddIndex
             const isChosen = selected === i
+            // Marked once answered: readable colours, a check or a cross, words (gameUi).
+            const verdict: Verdict | null = !answered ? null : isOdd ? "right" : isChosen ? "wrong" : null
+            const tone = verdict && answerTone(verdict, 0.1)
             let border  = `1.5px solid ${T.line}`
-            let overlay: string | null = null
-            if (answered) {
-              if (isOdd)         { border = `2px solid ${T.green}`; overlay = tint(T.green, 0.1) }
-              else if (isChosen) { border = `2px solid ${T.danger}`; overlay = tint(T.danger, 0.1) }
-            } else if (isChosen) {
+            const overlay = tone ? tone.wash : null
+            if (tone) border = `2px solid ${tone.border}`
+            else if (!answered && isChosen) {
               border = `2px solid ${ACC}`
             }
             return (
               <button key={flag.code} onClick={() => handlePick(i)}
                 disabled={answered}
-                aria-label={answered ? `${choiceLabel(i, round.flags.length)}: ${flag.name}` : choiceLabel(i, round.flags.length)}
+                aria-label={answered ? `${choiceLabel(i, round.flags.length)}: ${flag.name}${answerWords(verdict)}` : choiceLabel(i, round.flags.length)}
                 className="relative rounded-xl overflow-hidden transition-all active:scale-95"
                 style={{ border, background: T.surface, aspectRatio: "3/2" }}>
                 <img src={flag.flagUrl} alt="" className="w-full h-full object-cover"
@@ -256,7 +258,7 @@ function OddOneOutScreenGame({ onBack , onReplay }: Props & { onReplay: () => vo
                 {overlay && (
                   <div style={{ position: 'absolute', inset: 0, background: overlay,
                     display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <span style={{ fontSize: 26, fontWeight: 800, color: isOdd ? T.green : T.danger, textShadow: `0 1px 4px ${tint(T.text, 0.4)}` }}>{isOdd ? '✓' : '✗'}</span>
+                    <AnswerMark verdict={verdict} badge wash={0.1} size={20} style={{ position: "static", width: 34, height: 34 }} />
                   </div>
                 )}
                 {answered && (
@@ -276,7 +278,7 @@ function OddOneOutScreenGame({ onBack , onReplay }: Props & { onReplay: () => vo
         {answered && (
           <div className="w-full max-w-sm mt-3 px-4 py-3 rounded-xl"
             style={{ background: T.surface, border: `1px solid ${tint(isRight ? T.green : T.danger, 0.4)}` }}>
-            <p className="text-sm font-semibold" style={{ color: isRight ? T.green : T.danger }}>
+            <p className="text-sm font-semibold" style={{ color: ink(isRight ? T.green : T.danger, T.surface) }}>
               {isRight ? "✓ Correct!" : `✗ Wrong — ${round.flags[round.oddIndex].name} was the odd one out`}
             </p>
             <p className="text-xs mt-1" style={{ color: T.muted }}>

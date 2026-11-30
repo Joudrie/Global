@@ -395,3 +395,118 @@ test('Codex rows: a flag beside its own name is decorative, and every toggle say
   for (const m of lists.matchAll(/<button\s+onClick=\{\(\) => setOpen\(o => !o\)\}[^>]*>/g)) assert.match(m[0], /aria-expanded=\{open\}/)
   assert.doesNotMatch(lists, /opacity: 0\.75 \}\}/, 'no faded muted text (it fell under 3:1)')
 })
+
+// ── Accessibility leftovers (second pass, Nov 2026) ────────────────────────
+test('right and wrong answers read at 4.5:1 (words) and 3:1 (borders) on every wash the games use', async () => {
+  const { T, ACCENT, contrast, over } = await import(path.join(ROOT, 'src/ui/tokens.ts'))
+  const { answerTone, answerWords, VERDICT_HUE } = await import(path.join(ROOT, 'src/ui/answers.ts'))
+  const cases = [['right'], ['wrong'], ['right', ACCENT.codex], ['right', ACCENT.learn], ['right', T.warm], ['wrong', T.warm]]
+  for (const [v, hue = VERDICT_HUE[v]] of cases) {
+    for (const wash of [0, 0.08, 0.1, 0.12, 0.13, 0.15, 0.18, 0.2]) {
+      const t = answerTone(v, wash, hue === VERDICT_HUE[v] ? undefined : hue)
+      const under = over(hue, wash)
+      for (const [bg, where] of [[under, 'its wash'], [T.bg, 'the paper'], [T.surface, 'a card']]) {
+        assert.ok(contrast(t.ink, bg) >= 4.5, `${v} ${hue} words on ${where} (${wash})`)
+        if (wash === 0 || bg === under) assert.ok(contrast(t.border, bg) >= 3, `${v} ${hue} border on ${where} (${wash})`)
+      }
+      assert.ok(contrast(T.onAccent, t.ink) >= 4.5, `${v} ${hue}: a parchment mark on the ink badge`)
+    }
+  }
+  // Rust already passed on its 13% wash as a border; sage's border deepens only where it must.
+  assert.equal(answerTone('wrong').border, T.danger)
+  assert.equal(answerTone('right').border, T.green)
+  assert.notEqual(answerTone('right', 0.2).border, T.green)
+  assert.equal(answerWords('right'), ', right answer')
+  assert.equal(answerWords('wrong'), ', wrong answer')
+  assert.equal(answerWords(null), '')
+})
+
+test('answer buttons say right or wrong in words and marks, not in colour alone', () => {
+  const game = read('src/components/gameUi.tsx')
+  const mark = game.slice(game.indexOf('export function AnswerMark'), game.indexOf('/* ── Image-only answer buttons'))
+  assert.match(mark, /const words = <span className="sr-only"> \(\{VERDICT_WORDS\[verdict\]\}\)<\/span>/)
+  assert.match(mark, /const Icon = verdict === "right" \? Check : X/, 'a lucide check or cross')
+  assert.equal(mark.match(/aria-hidden/g)?.length, 2, 'the drawn mark is hidden; the words speak')
+  // Every quiz that marks its answers uses the mark (and its words).
+  const quizzes = ['QuizScreen', 'ReverseQuizScreen', 'CapitalQuizScreen', 'ChallengeScreen', 'GauntletScreen', 'GeoQuizScreen',
+    'LanguageQuizScreen', 'ConfusablesScreen', 'IdentityFlagScreen', 'PrideRouletteScreen', 'HistoricalFlagScreen', 'AbroadScreen',
+    'SpokenHereScreen', 'WhoseArmsScreen', 'LineageScreen', 'OddOneOutScreen', 'OddBorderOutScreen', 'USCityFlagScreen',
+    'TwoTruthsScreen', 'HigherLowerScreen', 'StatClashScreen', 'subdivisionUi']
+  for (const q of quizzes) assert.match(read(`src/components/${q}.tsx`), /<AnswerMark /, q)
+  // A button named by aria-label carries the words in its label.
+  for (const q of ['ReverseQuizScreen', 'ConfusablesScreen', 'OddOneOutScreen', 'AbroadScreen', 'SpokenHereScreen', 'WhoseArmsScreen']) {
+    assert.match(read(`src/components/${q}.tsx`), /aria-label=\{.*\$\{answerWords\((verdict|mark|verdictOf\(i\))\)\}/, q)
+  }
+  for (const f of components) {
+    const s = uncommentJsx(read(`src/components/${f}`))
+    // The old marks: a ✓ / ✗ text glyph, a white tick on sage (3.9:1).
+    assert.doesNotMatch(s, /float: "right", color: [^}]*\}\}>[✓✗]</, `${f}: use AnswerMark`)
+    assert.doesNotMatch(s, /background: T\.green, color: "#fff"/, `${f}: use AnswerMark's badge`)
+  }
+})
+
+const CODEX_FILES = ['CodexScreen.tsx', 'CodexCountry.tsx', 'CodexArms.tsx', 'CodexCities.tsx', 'CodexHistory.tsx']
+test('Codex: section headings wrap their toggles (<h3><button aria-expanded>), never sit inside a button', () => {
+  // A heading inside a button is no heading to a screen reader (a button's
+  // contents are flattened), so the sections couldn't be reached by heading.
+  for (const f of CODEX_FILES) {
+    const s = uncommentJsx(read(`src/components/${f}`))
+    for (const t of jsxTags(s, 'button')) {
+      const inner = s.slice(t.end, s.indexOf('</button>', t.end))
+      assert.doesNotMatch(inner, /<h[1-6]\b/, `${f}:${lineOf(s, t.at)}: put the heading around the button`)
+    }
+  }
+  const codex = read('src/components/CodexScreen.tsx')
+  // The shared headers: the heading first, then its toggle, which says if it's open.
+  for (const [name, h] of [['SectionToggle', 'h3'], ['RegionHeader', 'h4']]) {
+    const fn = codex.slice(codex.indexOf(`function ${name}`))
+    assert.match(fn, new RegExp(`return \\(\\n\\s*<${h} style=\\{\\{ margin: 0 \\}\\}>\\n\\s*<button onClick=\\{onToggle\\} aria-expanded=\\{open\\}`), name)
+  }
+  // Every Beyond-countries section uses it: Identity (Pride, Separatist, Civic,
+  // Micronations…), Cities, Signal, the galleries, Coats of arms, former state flags.
+  assert.equal(codex.match(/<SectionToggle /g)?.length, 6)
+  assert.match(codex, /<h3 style=\{\{ margin: 0 \}\}>\n\s*<button\n\s*onClick=\{\(\) => toggleRegion\(region\)\}\n\s*aria-expanded=\{isExpanded\}/, 'the country regions too')
+  const country = read('src/components/CodexCountry.tsx')
+  assert.match(country, /<h4 style=\{\{ margin: 0 \}\}>\n\s*<button\n\s*onClick=\{onToggle\}\n\s*aria-expanded=\{open\}/, "a country's parts (PartToggle)")
+  assert.equal(country.match(/<PartToggle /g)?.length, 4, 'Subdivisions, Flag History, Territories, Predecessors')
+  assert.match(read('src/components/CodexArms.tsx'), /<h4 style=\{\{ margin: 0 \}\}>\n\s*<button onClick=\{\(\) => setFormerOpen\(v => !v\)\} aria-expanded=\{formerOpen\}/)
+  assert.match(read('src/components/CodexCities.tsx'), /<h4 style=\{\{ margin: 0 \}\}>\n\s*<button onClick=\{\(\) => \{ setContinent/)
+})
+
+test('Codex detail: accent words take ink(), nothing fades text under 4.5:1', () => {
+  for (const f of CODEX_FILES) {
+    const s = uncommentJsx(read(`src/components/${f}`))
+    // A faded accent as text (tint(T.cyan, 0.75)) fell to 2.4:1; links at 90% too.
+    assert.doesNotMatch(s, /color: tint\((T\.\w+|color|ACCENT\.\w+), 0\.\d+\)/, `${f}: use ink() for words`)
+    // Sage and sky as raw text colours read at 3.5–3.9:1 on the cards.
+    assert.doesNotMatch(s, /\bcolor: (T\.green|T\.cyan|T\.chartreuse)[,\s}]/, `${f}: sage, sky and terracotta words take ink()`)
+  }
+  const country = read('src/components/CodexCountry.tsx')
+  assert.match(country, /style=\{\{ color: ink\(color, T\.surface\) \}\}>\{title\}/, 'the Subdivisions heading (3.86:1 before)')
+  // A timeline fades the other flags, not their years.
+  assert.doesNotMatch(read('src/components/CodexHistory.tsx'), /opacity: i === idx \? 1 : 0\.55,\n\s*transition: 'opacity/)
+})
+
+test('Mega Codex wall: a modal dialog that keeps Tab inside, closes on Escape and hands the focus back', () => {
+  const codex = read('src/components/CodexScreen.tsx')
+  const wall = codex.slice(codex.indexOf('function MegaCodexWall'), codex.indexOf('function MegaCodexButton'))
+  assert.match(wall, /<div ref=\{dialog\} role="dialog" aria-modal="true" aria-labelledby="mega-codex-title"/)
+  assert.match(wall, /<h2 id="mega-codex-title" ref=\{heading\} tabIndex=\{-1\}/)
+  assert.match(wall, /if \(e\.key === 'Escape'\) \{ if \(factOpen\.current\) setOpenKey\(null\); else close\.current\(\) \}\n\s*else keepTabInside\(e, dialog\.current\)/)
+  assert.match(wall, /back\?\.focus\?\.\(\)/, 'the focus returns to the Mega Codex button')
+  assert.match(wall, /useBackToClose\(onClose\)/, "the phone's Back still closes it")
+  assert.match(wall, /<img src=\{galleryThumb\(f\.url\)\} alt="" /, 'the name is printed under each flag')
+  assert.match(wall, /onClick=\{\(\) => setOpenKey\(open \? null : f\.title\)\} aria-expanded=\{open\}/)
+})
+
+test('Flag Check: the picks pop-up is a modal dialog with a labelled text box', () => {
+  const s = read('src/components/FlagDiagnosticsScreen.tsx')
+  const dlg = s.slice(s.indexOf('function CopyDialog'))
+  assert.match(dlg, /<div ref=\{dialog\} role="dialog" aria-modal="true" aria-labelledby="flag-picks-title"/)
+  assert.match(dlg, /if \(e\.key === "Escape"\) close\.current\(\); else keepTabInside\(e, dialog\.current\)/)
+  assert.match(dlg, /heading\.current\?\.focus\(\)/)
+  assert.match(dlg, /back\?\.focus\?\.\(\)/, 'the focus returns to Submit')
+  assert.match(dlg, /useBackToClose\(onClose\)/)
+  assert.match(dlg, /<textarea readOnly value=\{text\} aria-labelledby="flag-picks-title"/)
+  assert.match(s, /<div role="region" aria-label="Flag list" tabIndex=\{0\}/, 'the scrolling list can be scrolled from the keyboard')
+})

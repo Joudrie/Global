@@ -11,7 +11,7 @@ import type { Fusion, Part, Tier } from "../utils/flagFusion"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { T, ACCENT, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { DidYouMean, FlagLoadFailed, PrimaryButton, ResultCard, ResultDots, ResultHeader, SecondaryButton } from "./gameUi"
+import { DidYouMean, FlagLoadFailed, PrimaryButton, ResultCard, ResultDots, ResultHeader, SecondaryButton, answerTone } from "./gameUi"
 import { GamePoster } from "./GamePoster"
 import FlagImage from "./FlagImage"
 
@@ -408,12 +408,14 @@ function PartBox({ part, box, fusion, over, onPick, onSubmit }:
 
   const answer = fusion[part].code
   const state = box.locked ? "right" : box.flash ? "wrong" : over ? "missed" : "open"
-  const color = state === "right" ? T.green : state === "wrong" || state === "missed" ? T.danger : null
+  // Readable once marked (gameUi's answerTone): words and marks in ink, on an 8% wash.
+  const tone = state === "right" ? answerTone("right", 0.08) : state === "wrong" || state === "missed" ? answerTone("wrong", 0.08) : null
+  const color = tone?.ink ?? null
   const showList = focused && typed.trim() !== "" && options.length > 0 && state === "open" && !box.pick
 
   return (
-    <div className="ff-box" style={{ borderRadius: 12, padding: 8, background: color ? tint(color, 0.08) : T.surface,
-      border: `1.5px solid ${color ?? (box.pick ? tint(ACC, 0.5) : T.line)}` }}>
+    <div className="ff-box" style={{ borderRadius: 12, padding: 8, background: tone ? tone.wash : T.surface,
+      border: `1.5px solid ${tone ? tone.border : box.pick ? tint(ACC, 0.5) : T.line}` }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
         <label htmlFor={id} style={{ width: 92, flexShrink: 0, paddingLeft: 4, display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
           <span className="geo-display" style={{ fontSize: 16, fontWeight: 700, color: color ?? T.text }}>{PART_LABEL[part]}</span>
@@ -421,14 +423,14 @@ function PartBox({ part, box, fusion, over, onPick, onSubmit }:
         </label>
         <div style={{ flex: 1, minWidth: 0 }}>
           {state === "right" || state === "missed" ? (
-            <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, color: state === "right" ? T.green : T.text }}>
-              {state === "right" ? <Check size={18} strokeWidth={2.4} aria-hidden /> : <X size={18} strokeWidth={2.4} aria-hidden color={T.danger} />}
+            <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, color: state === "right" ? color! : T.text }}>
+              {state === "right" ? <Check size={18} strokeWidth={2.4} aria-hidden /> : <X size={18} strokeWidth={2.4} aria-hidden color={color!} />}
               <span style={{ fontSize: 15, fontWeight: 700, overflowWrap: "anywhere" }}>
                 {state === "right" ? countryName(box.pick!.code) : <><span style={srOnly}>Not named. It was </span>{countryName(answer)}</>}
               </span>
             </div>
           ) : state === "wrong" ? (
-            <div className="ff-fade" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, color: T.danger }}>
+            <div className="ff-fade" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, color: color! }}>
               <X size={18} strokeWidth={2.4} aria-hidden />
               <span style={{ fontSize: 15, fontWeight: 700, textDecoration: "line-through", overflowWrap: "anywhere" }}>{countryName(box.flash!.code)}</span>
             </div>

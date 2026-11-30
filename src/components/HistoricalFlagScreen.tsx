@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 import { HISTORICAL_FLAGS } from "../data/historicalFlags"
 import type { HistoricalEntity, HistoricalRegion } from "../data/historicalFlags"
-import { T, ACCENT, tint, ink } from "../ui/tokens"
+import { T, ACCENT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton } from "./gameUi"
+import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
+import type { Verdict } from "./gameUi"
 import { LineIcon } from "./icons"
 
 interface Props { onBack: () => void; region?: HistoricalRegion }
@@ -126,19 +127,17 @@ function HistoricalFlagScreenGame({ onBack, onReplay, region }: Props & { onRepl
           {round.choices.map(ent => {
             const isTarget = ent.id === round.target.id
             const isChosen = selected === ent.id
-            let border = `1.5px solid ${T.line}`
-            if (answered) {
-              if (isTarget) border = `2px solid ${A}`
-              else if (isChosen) border = `2px solid ${T.danger}`
-            }
+            // Marked once answered: a readable border, a check or a cross, words
+            // (gameUi). The right answer wears the game's sky.
+            const verdict: Verdict | null = !answered ? null : isTarget ? "right" : isChosen ? "wrong" : null
+            const border = verdict ? `2px solid ${answerTone(verdict, 0, verdict === "right" ? A : undefined).border}` : `1.5px solid ${T.line}`
             return (
               <button key={ent.id} onClick={() => handlePick(ent.id)}
                 disabled={answered}
                 className="py-3 px-4 rounded-xl font-semibold text-sm transition-all active:scale-95"
                 style={{ background: T.surface, border, color: T.text, textAlign: "left" }}>
                 {ent.name}
-                {answered && isTarget && <span style={{ float: "right", color: A }}>✓</span>}
-                {answered && isChosen && !isTarget && <span style={{ float: "right", color: T.danger }}>✗</span>}
+                <span style={{ float: "right", display: "inline-flex", marginTop: 1 }}><AnswerMark verdict={verdict} hue={verdict === "right" ? A : undefined} /></span>
               </button>
             )
           })}
@@ -149,11 +148,11 @@ function HistoricalFlagScreenGame({ onBack, onReplay, region }: Props & { onRepl
             <div className="w-full max-w-sm px-4 py-3 rounded-xl"
               style={{ background: T.surface, border: `1px solid ${tint(selected === round.target.id ? A : T.danger, 0.35)}` }}>
               <div className="flex items-center justify-between gap-2 mb-1">
-                <p className="text-sm font-bold" style={{ color: selected === round.target.id ? A : T.danger }}>
+                <p className="text-sm font-bold" style={{ color: ink(selected === round.target.id ? A : T.danger, T.surface) }}>
                   {selected === round.target.id ? "✓ " : "✗ "}{round.target.name}
                 </p>
                 <span className="text-xs px-2 py-0.5 rounded-full flex-shrink-0"
-                  style={{ background: tint(A, 0.13), color: A, border: `1px solid ${tint(A, 0.3)}`, whiteSpace: "nowrap" }}>
+                  style={{ background: tint(A, 0.13), color: ink(A, over(A, 0.13)), border: `1px solid ${tint(A, 0.3)}`, whiteSpace: "nowrap" }}>
                   {round.target.era}
                 </span>
               </div>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { HistoricalFlag } from '../data/codex'
-import { T, ACCENT, FONT, tint } from '../ui/tokens'
+import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { LineIcon } from './icons'
 import { ChevronLeft, ChevronRight, GitBranch } from 'lucide-react'
 
@@ -64,7 +64,7 @@ export function FlagHistoryCard({ hf, isFirst, currentLabel = '↑ Current flag'
       {isFirst && (
         <div className="flex items-center justify-center gap-1.5 py-1.5"
           style={{ background: tint(ACCENT.codex, 0.1), borderBottom: `1px solid ${tint(ACCENT.codex, 0.2)}` }}>
-          <span style={{ color: ACCENT.codex, fontSize: 11, fontWeight: 600 }}>{currentLabel}</span>
+          <span style={{ color: ink(ACCENT.codex, over(ACCENT.codex, 0.1, T.surface)), fontSize: 11, fontWeight: 600 }}>{currentLabel}</span>
         </div>
       )}
       <FlagImg src={hf.flagUrl} alt={hf.label} height={160} pale={hf.light} />
@@ -72,7 +72,7 @@ export function FlagHistoryCard({ hf, isFirst, currentLabel = '↑ Current flag'
         <div className="flex items-start justify-between gap-2 mb-2">
           <div className="geo-display font-bold text-sm" style={{ color: T.text }}>{hf.label}</div>
           <span className="text-xs px-2 py-0.5 rounded-full flex-shrink-0"
-            style={{ background: tint(ACCENT.codex, 0.12), color: ACCENT.codex, border: `1px solid ${tint(ACCENT.codex, 0.25)}`, whiteSpace: 'nowrap', fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>
+            style={{ background: tint(ACCENT.codex, 0.12), color: ink(ACCENT.codex, over(ACCENT.codex, 0.12, T.surface)), border: `1px solid ${tint(ACCENT.codex, 0.25)}`, whiteSpace: 'nowrap', fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>
             {yearRange(hf)}
           </span>
         </div>
@@ -159,12 +159,12 @@ export function HistoryBrowser({ history, idx, onIdx, unit = 'flag', currentLabe
               style={{
                 flexShrink: 0, borderRadius: 8, overflow: 'hidden',
                 border: `2px solid ${i === idx ? ACCENT.codex : T.line}`,
-                opacity: i === idx ? 1 : 0.55,
-                transition: 'opacity 0.2s, border-color 0.2s',
+                transition: 'border-color 0.2s',
                 background: T.surfaceHi,
               }}>
+              {/* The other flags fade; their years stay readable. */}
               <img src={hf.flagUrl} alt={hf.label}
-                style={{ width: 72, height: 46, objectFit: 'contain', display: 'block', background: hf.light ? PALE_BACKING : T.surfaceHi, padding: hf.light ? 3 : 0, boxSizing: 'border-box' }}
+                style={{ width: 72, height: 46, objectFit: 'contain', display: 'block', background: hf.light ? PALE_BACKING : T.surfaceHi, padding: hf.light ? 3 : 0, boxSizing: 'border-box', opacity: i === idx ? 1 : 0.55, transition: 'opacity 0.2s' }}
                 onError={e => { (e.target as HTMLImageElement).style.opacity = '0.15' }}
               />
               <div style={{ padding: '3px 5px', textAlign: 'center', background: T.surface }}>

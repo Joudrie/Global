@@ -2,7 +2,8 @@ import { useState, useEffect, useRef } from "react"
 import type { Question } from "../utils/quiz"
 import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { PrimaryButton, choiceLabel } from "./gameUi"
+import { PrimaryButton, choiceLabel, AnswerMark, answerTone, answerWords } from "./gameUi"
+import type { Verdict } from "./gameUi"
 
 interface Props {
   questions: Question[]
@@ -54,19 +55,18 @@ export default function ReverseQuizScreen({ questions, title, onFinish, onBack }
     setIdx(idx + 1)
   }
 
-  const borderColor = (i: number) => {
-    if (answerState === "idle") return T.line
-    if (i === q.correctIndex) return T.green
-    if (i === selectedIdx && answerState === "wrong") return T.danger
-    return T.line
+  // Once answered: the right flag and a wrong pick are marked (gameUi's
+  // answerTone and AnswerMark: readable colours, a check or a cross, words).
+  const verdictOf = (i: number): Verdict | null => {
+    if (answerState === "idle") return null
+    if (i === q.correctIndex) return "right"
+    if (i === selectedIdx && answerState === "wrong") return "wrong"
+    return null
   }
 
-  const overlayColor = (i: number) => {
-    if (answerState === "idle") return "transparent"
-    if (i === q.correctIndex) return tint(T.green, 0.2)
-    if (i === selectedIdx && answerState === "wrong") return tint(T.danger, 0.2)
-    return "transparent"
-  }
+  const borderColor = (i: number) => { const v = verdictOf(i); return v ? answerTone(v, 0.2).border : T.line }
+
+  const overlayColor = (i: number) => { const v = verdictOf(i); return v ? answerTone(v, 0.2).wash : "transparent" }
 
   const animClass = (i: number) => {
     if (animatingIdx !== i) return ""
@@ -95,7 +95,7 @@ export default function ReverseQuizScreen({ questions, title, onFinish, onBack }
         <div className="w-full max-w-sm grid grid-cols-2 gap-3 mb-4">
           {q.choices.map((choice, i) => (
             <button key={choice.code} onClick={() => handleChoice(i)} disabled={answerState !== "idle"}
-              aria-label={answerState === "idle" ? choiceLabel(i, q.choices.length) : `${choiceLabel(i, q.choices.length)}: ${choice.name}`}
+              aria-label={answerState === "idle" ? choiceLabel(i, q.choices.length) : `${choiceLabel(i, q.choices.length)}: ${choice.name}${answerWords(verdictOf(i))}`}
               className={`rounded-xl overflow-hidden transition-all active:scale-95 ${animClass(i)}`}
               style={{
                 border: `2.5px solid ${borderColor(i)}`,
@@ -112,12 +112,7 @@ export default function ReverseQuizScreen({ questions, title, onFinish, onBack }
                 display: "flex", alignItems: "center", justifyContent: "center",
                 transition: "background 0.2s",
               }}>
-                {answerState !== "idle" && i === q.correctIndex && (
-                  <span style={{ position: "absolute", top: 6, right: 6, width: 26, height: 26, borderRadius: "50%", background: T.green, color: "#fff", fontSize: 15, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.35)" }}>✓</span>
-                )}
-                {answerState !== "idle" && i === selectedIdx && answerState === "wrong" && (
-                  <span style={{ position: "absolute", top: 6, right: 6, width: 26, height: 26, borderRadius: "50%", background: T.danger, color: "#fff", fontSize: 15, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.35)" }}>✗</span>
-                )}
+                <AnswerMark verdict={verdictOf(i)} badge wash={0.2} style={{ width: 26, height: 26 }} />
               </div>
             </button>
           ))}
@@ -129,7 +124,7 @@ export default function ReverseQuizScreen({ questions, title, onFinish, onBack }
               background: T.surface,
               border: `1px solid ${tint(answerState === "correct" ? T.green : T.danger, 0.27)}`,
             }}>
-            <div className="text-xs font-semibold" style={{ color: answerState === "correct" ? T.green : T.danger }}>
+            <div className="text-xs font-semibold" style={{ color: ink(answerState === "correct" ? T.green : T.danger, T.surface) }}>
               {answerState === "correct"
                 ? `✓ Correct — ${q.target.name}`
                 : `✗ That's ${selectedIdx !== null ? q.choices[selectedIdx].name : "not it"}. ${q.target.name} is marked ✓`}

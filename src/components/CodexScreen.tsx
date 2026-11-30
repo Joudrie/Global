@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspense, Fragment } from 'react'
 import { createPortal } from 'react-dom'
+import type { ReactNode } from 'react'
 import { FLAGS } from '../data/flags'
 import { CAPITALS } from '../data/capitals'
 import { CODEX_COUNTS } from '../data/codexCounts'
@@ -15,6 +16,7 @@ import AdBox from './AdBox'
 import { AD_SLOTS } from '../ads'
 import { LineIcon, ChevronLeftIcon } from './icons'
 import { useBackToClose } from '../utils/backClose'
+import { keepTabInside } from '../utils/focusTrap'
 import RemixButton from './RemixButton'
 import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History, Shuffle } from 'lucide-react'
 
@@ -228,24 +230,28 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
             const isExpanded = isSearching || expandedRegions.has(region)
             return (
               <div key={region} className="mb-3">
-                {/* Region header — open underline row, no box */}
-                <button
-                  onClick={() => toggleRegion(region)}
-                  aria-expanded={isExpanded}
-                  className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
-                  style={{
-                    background: 'transparent',
-                    borderBottom: `1px solid ${isExpanded ? tint(ACCENT.codex, 0.45) : T.line}`,
-                  }}
-                >
-                  <div className="flex items-center gap-2.5">
-                    {(() => { const Icon = REGION_ICONS[region] ?? Landmark; return <Icon size={15} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth /> })()}
-                    <h3 className="text-sm font-bold uppercase tracking-widest" style={{ color: ACCENT.codex }}>{region}</h3>
-                    <span className="text-xs" style={{ color: T.dim, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{flags.length}</span>
-                  </div>
-                  <ChevronDown size={17} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth
-                    style={{ transition: 'transform 0.2s', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-                </button>
+                {/* Region header — open underline row, no box. The heading
+                    wraps its toggle, so screen readers can jump between
+                    regions by heading and still hear if each is open. */}
+                <h3 style={{ margin: 0 }}>
+                  <button
+                    onClick={() => toggleRegion(region)}
+                    aria-expanded={isExpanded}
+                    className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
+                    style={{
+                      background: 'transparent',
+                      borderBottom: `1px solid ${isExpanded ? tint(ACCENT.codex, 0.45) : T.line}`,
+                    }}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      {(() => { const Icon = REGION_ICONS[region] ?? Landmark; return <Icon size={15} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth /> })()}
+                      <span className="text-sm font-bold uppercase tracking-widest" style={{ color: ACCENT.codex }}>{region}</span>
+                      <span className="text-xs" style={{ color: T.dim, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{flags.length}</span>
+                    </span>
+                    <ChevronDown size={17} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+                      style={{ transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+                  </button>
+                </h3>
 
                 {isExpanded && (
                   <div className="mt-1.5">
@@ -375,7 +381,7 @@ function OtherFlagsResults({ matches }: { matches: MegaFlag[] }) {
                 <ChevronDown size={15} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
                   style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
               </div>
-              {open && <p className="text-xs leading-relaxed mt-2.5" style={{ color: T.muted, lineHeight: 1.6 }}>{m.fact}</p>}
+              {open && <p className="text-xs leading-relaxed mt-2.5" style={{ color: ink(T.muted, over(ACCENT.codex, 0.07)), lineHeight: 1.6 }}>{m.fact}</p>}
             </button>
             {open && <RemixButton url={m.url} name={m.title} style={{ margin: '8px 0 6px 6px' }} />}
             </div>
@@ -403,6 +409,32 @@ const CAT_COLORS: Record<string, string> = {
   'Civic & Ideological': T.chartreuse,
 }
 
+// A Beyond-countries section's header: an underline row with the section's
+// icon, name and a line about it, and a chevron. The heading wraps the toggle
+// (<h3><button aria-expanded>), so screen readers can jump between sections
+// by heading and still hear whether each is open; inside, spans styled as the
+// old heading and blurb were, so it looks the same.
+function SectionToggle({ title, blurb, icon: Icon, color, open, onToggle, iconSize = 15, gap = 8 }: {
+  title: ReactNode; blurb: ReactNode; icon: IconType; color: string; open: boolean; onToggle: () => void; iconSize?: number; gap?: number
+}) {
+  return (
+    <h3 style={{ margin: 0 }}>
+      <button onClick={onToggle} aria-expanded={open}
+        className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
+        style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(color, 0.45) : T.line}` }}>
+        <span className="block text-left">
+          <span className="text-sm font-bold uppercase tracking-widest flex items-center" style={{ color: ink(color), gap }}>
+            <Icon size={iconSize} color={color} strokeWidth={1.6} absoluteStrokeWidth /> {title}
+          </span>
+          <span className="block text-xs" style={{ color: T.dim }}>{blurb}</span>
+        </span>
+        <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+      </button>
+    </h3>
+  )
+}
+
 // A single Identity category as its own flat, collapsible section (one row's
 // description open at a time). Used for the standalone Micronations &
 // Pan-National sections.
@@ -412,18 +444,7 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
   const flags = useData(IDENTITY, open)?.IDENTITY_FLAGS.filter(f => f.category === category)
   return (
     <div className="mt-5">
-      <button onClick={() => setOpen(o => !o)} aria-expanded={open}
-        className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
-        style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(color, 0.45) : T.line}` }}>
-        <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: ink(color) }}>
-            <Icon size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> {title}
-          </h3>
-          <p className="text-xs" style={{ color: T.dim }}>{blurb}</p>
-        </div>
-        <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth
-          style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)', flexShrink: 0 }} />
-      </button>
+      <SectionToggle title={title} blurb={blurb} icon={Icon} color={color} open={open} onToggle={() => setOpen(o => !o)} />
       {open && flags && (
         <div className="mt-1.5 space-y-1.5">
           {flags.map(f => {
@@ -449,7 +470,7 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
                   <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
                     style={{ transform: showNote ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                 </div>
-                {showNote && <p className="text-xs leading-relaxed mt-2.5" style={{ color: T.muted, lineHeight: 1.65 }}>{f.note}</p>}
+                {showNote && <p className="text-xs leading-relaxed mt-2.5" style={{ color: ink(T.muted, over(color, 0.07)), lineHeight: 1.65 }}>{f.note}</p>}
               </button>
               {showNote && !f.noFlag && <RemixButton url={f.flagUrl} name={f.name} style={{ margin: '8px 0 6px 6px' }} />}
               </div>
@@ -491,18 +512,8 @@ function CityFlagsCodexSection() {
   const [open, setOpen] = useState(false)
   return (
     <div className="mt-5" id="codex-cities">
-      <button onClick={() => setOpen(o => !o)} aria-expanded={open}
-        className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
-        style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(color, 0.45) : T.line}` }}>
-        <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: ink(color) }}>
-            <Building2 size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> City Flags <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span>
-          </h3>
-          <p className="text-xs" style={{ color: T.dim }}>{CODEX_COUNTS.cities.toLocaleString('en-US')} city flags · Europe and the U.S. so far</p>
-        </div>
-        <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-      </button>
+      <SectionToggle title={<>City Flags <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span></>} icon={Building2} color={color}
+        blurb={`${CODEX_COUNTS.cities.toLocaleString('en-US')} city flags · Europe and the U.S. so far`} open={open} onToggle={() => setOpen(o => !o)} />
       {open && (
         <Suspense fallback={<p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>Loading city flags…</p>}>
           <CitiesBrowser color={color} />
@@ -519,20 +530,8 @@ function SignalCodexSection() {
   const flags = useData(IDENTITY, open)?.SIGNAL_FLAGS
   return (
     <div className="mt-3">
-      <button
-        onClick={() => setOpen(o => !o)} aria-expanded={open}
-        className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
-        style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(T.cyan, 0.45) : T.line}` }}>
-        <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest"
-            style={{ color: ink(T.cyan), display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Anchor size={14} color={T.cyan} strokeWidth={1.6} absoluteStrokeWidth /> Signal &amp; Maritime Flags
-          </h3>
-          <p className="text-xs" style={{ color: T.dim }}>{CODEX_COUNTS.signal} international code / phonetic flags</p>
-        </div>
-        <ChevronDown size={17} color={T.cyan} strokeWidth={1.6} absoluteStrokeWidth
-        style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)', flexShrink: 0 }} />
-      </button>
+      <SectionToggle title="Signal & Maritime Flags" blurb={`${CODEX_COUNTS.signal} international code / phonetic flags`}
+        icon={Anchor} iconSize={14} gap={6} color={T.cyan} open={open} onToggle={() => setOpen(o => !o)} />
       {open && flags && (
         <div className="mt-2 space-y-1.5">
           {flags.map(f => {
@@ -553,7 +552,7 @@ function SignalCodexSection() {
                     style={{ transform: showNote ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                 </div>
                 {showNote && (
-                  <p className="text-xs leading-relaxed mt-2.5" style={{ color: T.muted, lineHeight: 1.65 }}>{f.note}</p>
+                  <p className="text-xs leading-relaxed mt-2.5" style={{ color: ink(T.muted, over(T.cyan, 0.07)), lineHeight: 1.65 }}>{f.note}</p>
                 )}
               </button>
               {showNote && <RemixButton url={f.flagUrl} name={f.name} style={{ margin: '8px 0 6px 6px' }} />}
@@ -616,10 +615,10 @@ function GalleryRow({ row, color, open, onToggle }: { row: GRow; color: string; 
       </button>
       {open && hasDetail && (
         <div className="px-1.5 pb-2.5">
-          <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.6 }}>{row.detail}</p>
+          <p className="text-xs leading-relaxed" style={{ color: ink(T.muted, over(color, 0.07)), lineHeight: 1.6 }}>{row.detail}</p>
           {source && (
             <a href={source} target="_blank" rel="noopener noreferrer"
-              className="text-xs inline-block mt-1.5" style={{ color: ink(color), fontWeight: 600 }}>
+              className="text-xs inline-block mt-1.5" style={{ color: ink(color, over(color, 0.07)), fontWeight: 600 }}>
               Source: Wikimedia Commons ↗
             </a>
           )}
@@ -630,22 +629,25 @@ function GalleryRow({ row, color, open, onToggle }: { row: GRow; color: string; 
   )
 }
 
-// A region's header inside a themed section: icon, name, count, chevron.
+// A region's header inside a themed section: icon, name, count, chevron. A
+// heading one level under its section's, wrapping the toggle (44px tall).
 function RegionHeader({ label, count, icon: Icon, color, open, onToggle }: {
   label: string; count: number; icon?: IconType; color: string; open: boolean; onToggle: () => void
 }) {
   return (
-    <button onClick={onToggle} aria-expanded={open}
-      className="geo-tap w-full flex items-center justify-between px-1 py-2.5 transition-all active:scale-[0.99]"
-      style={{ background: 'transparent', borderBottom: `1px solid ${tint(T.line, 0.6)}` }}>
-      <div className="flex items-center gap-2 min-w-0">
-        {Icon && <Icon size={13} color={color} strokeWidth={1.6} absoluteStrokeWidth style={{ flexShrink: 0 }} />}
-        <span className="text-xs font-bold uppercase tracking-wider truncate" style={{ color: ink(color) }}>{label}</span>
-        <span className="text-xs" style={{ color: T.dim, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{count}</span>
-      </div>
-      <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth
-        style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)', flexShrink: 0 }} />
-    </button>
+    <h4 style={{ margin: 0 }}>
+      <button onClick={onToggle} aria-expanded={open}
+        className="geo-tap w-full flex items-center justify-between px-1 py-2.5 transition-all active:scale-[0.99]"
+        style={{ minHeight: 44, background: 'transparent', borderBottom: `1px solid ${tint(T.line, 0.6)}` }}>
+        <span className="flex items-center gap-2 min-w-0">
+          {Icon && <Icon size={13} color={color} strokeWidth={1.6} absoluteStrokeWidth style={{ flexShrink: 0 }} />}
+          <span className="text-xs font-bold uppercase tracking-wider truncate" style={{ color: ink(color) }}>{label}</span>
+          <span className="text-xs" style={{ color: T.dim, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{count}</span>
+        </span>
+        <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+      </button>
+    </h4>
   )
 }
 
@@ -693,31 +695,29 @@ function GallerySection({ title, icon: Icon, color, blurb, data, iconOf }: {
   const toggleRegion = (i: number) => setOpenRegions(prev => prev.has(i) ? new Set() : new Set([i]))
   return (
     <div className="mt-5">
-      <button onClick={() => setOpen(o => !o)} aria-expanded={open}
-        className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
-        style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(color, 0.45) : T.line}` }}>
-        <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: ink(color) }}>
-            <Icon size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> {title}
-          </h3>
-          <p className="text-xs" style={{ color: T.dim }}>{blurb}</p>
-        </div>
-        <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth
-          style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)', flexShrink: 0 }} />
-      </button>
+      <SectionToggle title={title} blurb={blurb} icon={Icon} color={color} open={open} onToggle={() => setOpen(o => !o)} />
       {open && regions && (
         <div className="mt-2">
           <div className="flex justify-end mb-1.5">
-            <button onClick={toggleAll}
-              className="geo-tap active:scale-95"
-              style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: ink(color, over(color, 0.1)), background: tint(color, 0.1), border: `1px solid ${tint(color, 0.4)}`, borderRadius: 999, padding: '4px 12px', cursor: 'pointer' }}>
-              {allOpen ? 'Collapse all' : 'Open all'}
-            </button>
+            <OpenAllPill color={color} allOpen={allOpen} onClick={toggleAll} />
           </div>
           {regions.map((r, i) => <GalleryRegionBlock key={i} region={r} icon={iconOf(r.icon)} color={color} open={openRegions.has(i)} onToggle={() => toggleRegion(i)} keyPrefix={String(i)} openRow={openRow} setOpenRow={setOpenRow} />)}
         </div>
       )}
     </div>
+  )
+}
+
+// "Open all" / "Collapse all": a small pill in a 44px-tall target (the
+// negative margins keep the row its old height).
+function OpenAllPill({ color, allOpen, onClick }: { color: string; allOpen: boolean; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="geo-tap active:scale-95"
+      style={{ minHeight: 44, margin: '-9px 0', padding: 0, display: 'inline-flex', alignItems: 'center', background: 'transparent', border: 'none', cursor: 'pointer' }}>
+      <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: ink(color, over(color, 0.1)), background: tint(color, 0.1), border: `1px solid ${tint(color, 0.4)}`, borderRadius: 999, padding: '4px 12px' }}>
+        {allOpen ? 'Collapse all' : 'Open all'}
+      </span>
+    </button>
   )
 }
 
@@ -766,27 +766,13 @@ function ArmsCodexSection() {
   const toggleRegion = (r: string) => setOpenRegions(prev => (prev.has(r) ? new Set() : new Set([r])))
   return (
     <div className="mt-5">
-      <button onClick={() => setOpen(o => !o)} aria-expanded={open}
-        className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
-        style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(color, 0.45) : T.line}` }}>
-        <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: ink(color) }}>
-            <Shield size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> Coats of Arms <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span>
-          </h3>
-          <p className="text-xs" style={{ color: T.dim }}>{CODEX_COUNTS.arms} national emblems · by region</p>
-        </div>
-        <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-      </button>
+      <SectionToggle title={<>Coats of Arms <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span></>} icon={Shield} color={color}
+        blurb={`${CODEX_COUNTS.arms} national emblems · by region`} open={open} onToggle={() => setOpen(o => !o)} />
       {open && !arms && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>Loading coats of arms…</p>}
       {open && arms && (
         <div className="mt-2">
           <div className="flex justify-end mb-1.5">
-            <button onClick={toggleAll}
-              className="geo-tap active:scale-95"
-              style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: ink(color, over(color, 0.1)), background: tint(color, 0.1), border: `1px solid ${tint(color, 0.4)}`, borderRadius: 999, padding: '4px 12px', cursor: 'pointer' }}>
-              {allOpen ? 'Collapse all' : 'Open all'}
-            </button>
+            <OpenAllPill color={color} allOpen={allOpen} onClick={toggleAll} />
           </div>
           {regions.map(({ region, rows }) => {
             const regionOpen = openRegions.has(region)
@@ -823,7 +809,7 @@ function ArmsRow({ arms: a, country, color, open, onToggle }: { arms: CountryArm
           onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{country}</div>
-          <div className="truncate" style={{ color: T.muted, marginTop: 2, fontSize: 11 }}>
+          <div className="truncate" style={{ color: open ? ink(T.muted, over(color, 0.07)) : T.muted, marginTop: 2, fontSize: 11 }}>
             {armsTerm(a.name)}{a.unofficial && ' · unofficial'}{a.former.length > 0 && ` · ${a.former.length} former`}
           </div>
         </div>
@@ -852,18 +838,8 @@ function FormerStateFlagsSection() {
   const states = useMemo(() => new Set(data?.FORMER_STATE_FLAGS.map(x => x.state)).size, [data])
   return (
     <div className="mt-5" id="codex-former-state-flags">
-      <button onClick={() => setOpen(o => !o)} aria-expanded={open}
-        className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
-        style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(color, 0.45) : T.line}` }}>
-        <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: ink(color) }}>
-            <History size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> Former U.S. State Flags
-          </h3>
-          <p className="text-xs" style={{ color: T.dim }}>{CODEX_COUNTS.formerStates} earlier flags of U.S. states · A–Z</p>
-        </div>
-        <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-      </button>
+      <SectionToggle title="Former U.S. State Flags" blurb={`${CODEX_COUNTS.formerStates} earlier flags of U.S. states · A–Z`}
+        icon={History} color={color} open={open} onToggle={() => setOpen(o => !o)} />
       {open && !data && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>Loading former state flags…</p>}
       {open && data && (
         <>
@@ -970,6 +946,29 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
   // The phone's Back closes the wall (it used to leave the site).
   useBackToClose(onClose)
 
+  // A modal dialog: its title takes the focus when it opens, Tab stays inside
+  // it, Escape closes an open fact first and then the wall, and the focus goes
+  // back to the Mega Codex button (also after the phone's Back).
+  const dialog = useRef<HTMLDivElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const close = useRef(onClose)
+  close.current = onClose
+  const factOpen = useRef(false)
+  factOpen.current = openKey !== null
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null
+    heading.current?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { if (factOpen.current) setOpenKey(null); else close.current() }
+      else keepTabInside(e, dialog.current)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      back?.focus?.()
+    }
+  }, [])
+
   useEffect(() => {
     const onResize = () => { setVw(window.innerWidth); setVh(window.innerHeight) }
     window.addEventListener('resize', onResize)
@@ -1023,7 +1022,8 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
   // resolve against that ancestor instead of the viewport — so without the
   // portal the wall (and its top sort bar) wouldn't actually cover the screen.
   return createPortal(
-    <div style={{ position: 'fixed', inset: 0, maxWidth: 720, margin: '0 auto', zIndex: 2000, background: T.bg, color: T.text }}>
+    <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="mega-codex-title"
+      style={{ position: 'fixed', inset: 0, maxWidth: 720, margin: '0 auto', zIndex: 2000, background: T.bg, color: T.text }}>
       <div ref={scrollRef} onScroll={onScroll}
         style={{ position: 'absolute', inset: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
         <div style={{ height: totalHeight, position: 'relative' }}>
@@ -1040,10 +1040,10 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
               if (anchorRight) factStyle.right = 0; else factStyle.left = 0
               return (
                 <div key={f.title} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
-                  <button onClick={() => setOpenKey(open ? null : f.title)}
+                  <button onClick={() => setOpenKey(open ? null : f.title)} aria-expanded={open}
                     style={{ background: 'transparent', border: 'none', padding: 0, margin: 0, font: 'inherit', cursor: 'pointer', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
                     <div style={{ width: '100%', aspectRatio: '3/2', borderRadius: 4, overflow: 'hidden', border: `${open ? 2 : 1}px solid ${open ? ACCENT.codex : T.line}`, background: T.surfaceHi, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <img src={galleryThumb(f.url)} alt={f.title} loading="eager" decoding="async"
+                      <img src={galleryThumb(f.url)} alt="" loading="eager" decoding="async"
                         style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                         onError={e => {
                           const el = e.target as HTMLImageElement
@@ -1082,7 +1082,7 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
           <ChevronLeftIcon size={22} color={T.muted} strokeWidth={1.8} />
         </button>
         <div style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          <div className="geo-display" style={{ fontWeight: 800, fontSize: 17, color: T.text, lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis' }}>Mega Codex</div>
+          <h2 id="mega-codex-title" ref={heading} tabIndex={-1} className="geo-display" style={{ fontWeight: 800, fontSize: 17, color: T.text, lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis', margin: 0, outline: 'none' }}>Mega Codex</h2>
           <div style={{ fontSize: 11, color: T.muted, overflow: 'hidden', textOverflow: 'ellipsis' }}>{all.length.toLocaleString('en-US')} flags</div>
         </div>
         <div style={{ display: 'flex', gap: 3, background: T.surface, borderRadius: 999, padding: 3, border: `1px solid ${T.line}`, flexShrink: 0 }}>

@@ -10,7 +10,8 @@ import { bestShare, gauntletRegionKey, loadGauntlet, recordRun, saveGauntlet } f
 import type { GauntletBests, GauntletRecord } from '../utils/gauntlet'
 import { ScreenHeader } from "./ui"
 import { LineIcon } from "./icons"
-import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
+import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
+import type { Verdict } from "./gameUi"
 
 interface Props { onBack: () => void }
 
@@ -269,21 +270,17 @@ export default function GauntletScreen({ onBack }: Props) {
           {q.choices.map((choice, i) => {
             const isCorrect = choice.code === q.target.code
             const isSelected = selected === i
-            let bg = T.surface
-            let border = `1px solid ${T.line}`
-            let textColor = T.text
-            if (selected !== null) {
-              if (isCorrect) { bg = tint(T.green, 0.13); border = `1px solid ${T.green}`; textColor = T.green }
-              else if (isSelected) { bg = tint(T.danger, 0.13); border = `1px solid ${T.danger}`; textColor = T.danger }
-            }
+            // Marked once answered: readable colours, a check or a cross, words (gameUi).
+            const verdict: Verdict | null = selected === null ? null : isCorrect ? "right" : isSelected ? "wrong" : null
+            const tone = verdict && answerTone(verdict)
             return (
               <button
                 key={choice.code}
                 onClick={() => handleAnswer(i)}
-                className="py-4 px-4 rounded-2xl font-semibold text-sm text-left transition-all active:scale-95"
-                style={{ background: bg, border, color: textColor }}
+                className="py-4 px-4 rounded-2xl font-semibold text-sm text-left transition-all active:scale-95 flex items-center justify-between gap-1.5"
+                style={{ background: tone ? tone.wash : T.surface, border: `1px solid ${tone ? tone.border : T.line}`, color: tone ? tone.ink : T.text }}
               >
-                {choice.name}
+                <span>{choice.name}</span><AnswerMark verdict={verdict} size={14} />
               </button>
             )
           })}
