@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Friends and Explore are open",
+    items: [
+      "Add friends by username on the You tab, accept their requests, and see each other's stats, even on private profiles.",
+      "Explore flags: post one Flag Studio design a week, browse this week's best, all-time favourites and the newest, and like the ones you love.",
+      "A flag that three players report is hidden until it's checked.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Pride and identity flags, checked",
     items: [
       "All 424 pride, identity, regional and movement flags were checked: 117 notes or pictures corrected.",
