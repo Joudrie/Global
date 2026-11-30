@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspense } from 'react'
+import { useState, useMemo, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspense, Fragment } from 'react'
 import { createPortal } from 'react-dom'
 import { FLAGS } from '../data/flags'
 import { CAPITALS } from '../data/capitals'
@@ -6,6 +6,7 @@ import { CODEX_COUNTS } from '../data/codexCounts'
 import type { GRegion, GRow } from '../data/codexGalleries'
 import type { MegaFlag } from '../data/megaCodex'
 import type { CountryArms } from '../data/coatsOfArms'
+import type { FormerStateFlag, CurrentStateFlag } from '../data/formerStateFlags'
 import { T, ACCENT, FONT, tint } from '../ui/tokens'
 import { normName, matchNames } from '../utils/pickOnEnter'
 import { commonsSource, commonsThumb } from '../utils/commons'
@@ -13,7 +14,7 @@ import { ScreenHeader } from './ui'
 import AdBox from './AdBox'
 import { AD_SLOTS } from '../ads'
 import { LineIcon } from './icons'
-import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield } from 'lucide-react'
+import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History } from 'lucide-react'
 
 // The list opens on FLAGS alone. Everything else loads on demand, once: a
 // country's entry (its own chunk) when a region opens, a gallery's data when
@@ -46,6 +47,8 @@ const ALL_FLAGS = lazyData(() => import('../data/megaCodex').then(m => m.ALL_FLA
 // (its own chunk) when a row opens. The images are fetched by the rows.
 const ARMS = lazyData(() => import('../data/coatsOfArms').then(m => m.COATS_OF_ARMS))
 const ArmsDetail = lazy(() => import('./CodexArms'))
+// Former U.S. state flags: the list and today's flags, when the section opens.
+const STATE_FLAGS = lazyData(() => import('../data/formerStateFlags'))
 // City flags (beta): continents, countries and cities, with their data, in one
 // chunk loaded when the section opens.
 const CitiesBrowser = lazy(() => import('./CodexCities'))
@@ -296,13 +299,12 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
         )}
 
 
-        {/* Beyond-countries order: Mega Codex first (the "pick a random one"
-            entry point), then the themed collections, signal flags last. */}
-        {/* Beyond-countries, ordered by likely-to-click (E8): A–Z up top, the
-            rich peoples/identity/micronation sets next, themed galleries, then
-            organisations and signal flags last. */}
-        {/* Mega Codex A–Z — every flag in the app, alphabetical, up top */}
-        {!isSearching && <MegaCodexSection />}
+        {/* Beyond-countries, ordered by likely-to-click (E8): the Mega Codex
+            up top, the rich peoples/identity/micronation sets next, themed
+            galleries, then organisations and signal flags. */}
+        {/* The Mega Codex: every flag in the app, A–Z / Z–A / Shuffle, tap a
+            flag for its description */}
+        {!isSearching && <MegaCodexButton />}
         {/* Peoples & Cultures — ethnic/cultural + pan-national + indigenous */}
         {!isSearching && <EthnicCodexSection />}
         {/* Movements & Identity — pride, separatist & civic causes */}
@@ -317,11 +319,10 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
         {!isSearching && <OrgCodexSection />}
         {/* Maritime / signal alphabet — last of the themed sections */}
         {!isSearching && <SignalCodexSection />}
-        {/* The Mega Codex again at the bottom: every flag, A–Z / Z–A / Shuffle,
-            tap a flag for its description */}
-        {!isSearching && <MegaCodexButton />}
         {/* Coats of arms (beta) — national emblems by region */}
         {!isSearching && <ArmsCodexSection />}
+        {/* Former U.S. state flags — flags states flew before today's */}
+        {!isSearching && <FormerStateFlagsSection />}
         {/* Ad box — dormant until a publisher ID is set in src/ads.ts */}
         {!isSearching && <AdBox slot={AD_SLOTS.codexFooter} style={{ marginTop: 24 }} />}
       </div>
@@ -820,6 +821,113 @@ function ArmsRow({ arms: a, country, color, open, onToggle }: { arms: CountryArm
   )
 }
 
+// ── Former U.S. state flags ──
+// Every flag a state flew before its current one, states A–Z and oldest first,
+// as a grid of tiles. A tile opens its detail beneath its row: the detail spans
+// the grid and comes right after the tile, and dense packing lets the tiles
+// after it finish the row first. Built from data/formerStateFlags.ts.
+function FormerStateFlagsSection() {
+  const color = T.warm
+  const [open, setOpen] = useState(false)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const data = useData(STATE_FLAGS, open)
+  const states = useMemo(() => new Set(data?.FORMER_STATE_FLAGS.map(x => x.state)).size, [data])
+  return (
+    <div className="mt-5" id="codex-former-state-flags">
+      <button onClick={() => setOpen(o => !o)} aria-expanded={open}
+        className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
+        style={{ background: 'transparent', borderBottom: `1px solid ${open ? tint(color, 0.45) : T.line}` }}>
+        <div className="text-left">
+          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color }}>
+            <History size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth /> Former U.S. State Flags
+          </h3>
+          <p className="text-xs" style={{ color: T.dim }}>{CODEX_COUNTS.formerStates} flags states flew before today's · A–Z</p>
+        </div>
+        <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+      </button>
+      {open && !data && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>Loading former state flags…</p>}
+      {open && data && (
+        <>
+          <p className="text-xs px-1" style={{ color: T.muted, lineHeight: 1.6, margin: '10px 0' }}>
+            {states} states, A–Z, oldest flag first. Tap a flag to see when and why it changed, beside today's.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gridAutoFlow: 'row dense', gap: 8 }}>
+            {data.FORMER_STATE_FLAGS.map(x => (
+              <Fragment key={x.id}>
+                <StateFlagTile flag={x} color={color} open={openId === x.id} onToggle={() => setOpenId(id => (id === x.id ? null : x.id))} />
+                {openId === x.id && (
+                  <StateFlagDetail flag={x} current={data.CURRENT_STATE_FLAGS[x.state]} color={color}
+                    title={data.stateFlagTitle(x)} commons={data.commonsPage(x.file)} licenceUrl={data.licenceUrl(x.licence)} />
+                )}
+              </Fragment>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+const yearsOf = (x: { from: number; to: number }) => `${x.from}–${x.to}`
+
+function StateFlagTile({ flag: x, color, open, onToggle }: { flag: FormerStateFlag; color: string; open: boolean; onToggle: () => void }) {
+  return (
+    <button onClick={onToggle} aria-expanded={open}
+      className="geo-tap text-left"
+      style={{ minHeight: 44, padding: 6, borderRadius: 10, background: open ? tint(color, 0.1) : T.surface, border: `1px solid ${open ? tint(color, 0.6) : T.line}` }}>
+      <div style={{ aspectRatio: '3 / 2', borderRadius: 6, overflow: 'hidden', background: T.surfaceHi, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <img src={galleryThumb(x.flagUrl)} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+          onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
+      </div>
+      <div className="font-semibold truncate" style={{ color: T.text, fontSize: 12, marginTop: 6 }}>{x.state}</div>
+      <div style={{ color: T.muted, fontSize: 11, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>
+        {yearsOf(x)}{x.side === 'reverse' && ' · back'}
+      </div>
+    </button>
+  )
+}
+
+function StateFlagDetail({ flag: x, current, color, title, commons, licenceUrl }: {
+  flag: FormerStateFlag; current?: CurrentStateFlag; color: string; title: string; commons: string; licenceUrl?: string
+}) {
+  const link = { color: tint(color, 0.9), fontWeight: 600 }
+  const box = { height: 112, borderRadius: 10, border: `1px solid ${T.line}`, background: T.surface, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8 }
+  return (
+    <div className="carto-slide-up" role="region" aria-label={title}
+      style={{ gridColumn: '1 / -1', padding: 14, borderRadius: 14, background: T.surfaceHi, border: `1px solid ${tint(color, 0.3)}` }}>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <figure style={{ flex: '2 1 170px', margin: 0, minWidth: 0 }}>
+          <div style={box}>
+            <img src={commonsThumb(x.flagUrl, 480)} alt={title} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+          </div>
+          <figcaption className="text-xs" style={{ color: T.muted, marginTop: 6, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>
+            {yearsOf(x)}{x.side === 'reverse' && ' · back of the flag'}
+          </figcaption>
+        </figure>
+        {current && (
+          <figure style={{ flex: '1 1 100px', margin: 0, minWidth: 0 }}>
+            <div style={box}>
+              <img src={commonsThumb(current.flagUrl, 320)} alt={`Today's flag of ${x.state}`} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+            </div>
+            <figcaption className="text-xs" style={{ color: T.muted, marginTop: 6 }}>
+              Today's flag, since <span style={{ fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{current.since}</span>
+            </figcaption>
+          </figure>
+        )}
+      </div>
+      <h4 className="geo-display font-bold text-sm" style={{ color: T.text, margin: '12px 0 4px' }}>Flag of {x.state}{x.side === 'reverse' ? ' (back)' : ''}</h4>
+      <p className="text-xs" style={{ color: T.muted, lineHeight: 1.65, margin: 0 }}>{x.note}</p>
+      <p className="text-xs" style={{ color: T.dim, lineHeight: 1.6, marginTop: 8, overflowWrap: 'anywhere' }}>
+        Image: <a href={commons} target="_blank" rel="noopener noreferrer" style={link}>Wikimedia Commons ↗</a>
+        {x.author && <> · {x.author}</>}
+        {' · '}
+        {licenceUrl ? <a href={licenceUrl} target="_blank" rel="noopener noreferrer" style={{ ...link, whiteSpace: 'nowrap' }}>{x.licence}</a> : x.licence}
+      </p>
+    </div>
+  )
+}
+
 // The overwhelmingly-massive full-page wall. Virtualised: only the rows on
 // screen are mounted, so thousands of flags scroll smoothly and actually load.
 const MEGA_PAD = 8
@@ -965,44 +1073,21 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
   )
 }
 
-// The "Mega Codex" button at the bottom of the Codex: opens the same Mega
-// Codex wall as the entry up top (sort and shuffle, tap a flag to read it).
+// The "Mega Codex" button at the top of Beyond countries: opens the Mega Codex
+// wall as a full page. Sorting lives in the wall's pinned top bar (A–Z / Z–A /
+// Shuffle), always reachable above the flag grid; tap a flag to read it.
 function MegaCodexButton() {
   const [open, setOpen] = useState(false)
   const all = useData(ALL_FLAGS, open)
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className="geo-tap"
-        style={{ width: "100%", minHeight: 48, marginTop: 24, padding: "12px 16px", borderRadius: 12, fontSize: 14, fontWeight: 600,
+        style={{ width: "100%", minHeight: 48, marginTop: 14, padding: "12px 16px", borderRadius: 12, fontSize: 14, fontWeight: 600,
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer",
           background: T.surface, border: `1px solid ${T.line}`, color: T.text }}>
         <LineIcon name="codex" size={14} color={T.muted} /> Mega Codex
       </button>
       {open && all && <MegaCodexWall all={all} onClose={() => setOpen(false)} />}
     </>
-  )
-}
-
-// Codex entry that opens the Mega Codex wall as a full page. Sorting lives in
-// the wall's pinned top bar (A–Z / Z–A / Shuffle), always reachable above the
-// flag grid.
-function MegaCodexSection() {
-  const [open, setOpen] = useState(false)
-  const all = useData(ALL_FLAGS, open)
-  return (
-    <div className="mt-5">
-      <button onClick={() => setOpen(true)}
-        className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
-        style={{ background: 'transparent', borderBottom: `1px solid ${T.line}` }}>
-        <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: T.danger }}>
-            <Search size={15} color={T.danger} strokeWidth={1.6} absoluteStrokeWidth /> Mega Codex A–Z
-          </h3>
-          <p className="text-xs" style={{ color: T.dim }}>Every flag in the app · {CODEX_COUNTS.mega} · tap to open the wall</p>
-        </div>
-        <span style={{ color: T.danger, fontSize: 18, flexShrink: 0 }}>›</span>
-      </button>
-      {open && all && <MegaCodexWall all={all} onClose={() => setOpen(false)} />}
-    </div>
   )
 }

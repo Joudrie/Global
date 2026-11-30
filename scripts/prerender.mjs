@@ -15,6 +15,7 @@
 //                      civic flags, one page per category
 //   /games/            every game and how it plays
 //   /flag-identifier/  the Flag Identifier tool, with flags listed by design
+//   /flag-news/        Flag News: every recent flag change, with its sources
 //   /about/, /contact/, 404.html, sitemap.xml
 //
 // Data is imported straight from the TypeScript sources via Node's native type
@@ -45,8 +46,9 @@ const { CHALLENGE_CONTINENTS } = await data('challenges.ts')
 const { CHANGELOG, LAST_UPDATED, formatDate } = await data('changelog.ts')
 const { GAMES, GAME_COUNT, TOOLS } = await import(path.join(ROOT, 'src/ui/registry.ts'))
 // Tools with their own landing page link there from /games/.
-const TOOL_PAGE = { flagidentifier: '/flag-identifier/' }
+const TOOL_PAGE = { flagidentifier: '/flag-identifier/', flagnews: '/flag-news/' }
 const { FLAG_MEANINGS } = await data('flagMeanings.ts')
+const NEWS = await data('flagNews.ts')
 const { FLAG_DETAILS } = await data('flagDetails.ts')
 const { neighborsOf } = await data('borders.ts')
 const { STATS } = await data('countryStats.ts')
@@ -115,6 +117,9 @@ const flagCard = code => fs.existsSync(path.join(ROOT, 'public/og/flags', `${cod
   ? `${ORIGIN}/og/flags/${code.toLowerCase()}.jpg` : undefined
 const list = xs => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`
 const words = html => html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length
+// A long run of links (a hub's index of entries) as a bulleted list: one
+// column on phones, two from 640px and three from 960px (.index in page()).
+const linkList = links => `<ul class="index">${links.map(a => `<li>${a}</li>`).join('')}</ul>`
 
 const NAV = [
   ['/flags/', 'Country flags'],
@@ -123,6 +128,7 @@ const NAV = [
   ['/games/', 'Games'],
   ['/flag-maker/', 'Flag maker'],
   ['/flag-identifier/', 'Flag identifier'],
+  ['/flag-news/', 'Flag news'],
   ['/about/', 'About'],
 ]
 
@@ -198,7 +204,11 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   p{margin:0 0 14px}
   .muted{color:#5F726D}
   .small{font-size:13px}
-  .index{font-size:14px;line-height:1.9}
+  .index{list-style:none;margin:0 0 14px;padding:0;font-size:15px;line-height:1.45;column-gap:32px}
+  .index li{position:relative;break-inside:avoid;padding:5px 0 5px 16px}
+  .index li::before{content:'';position:absolute;left:2px;top:calc(5px + 0.62em);width:5px;height:5px;border-radius:50%;background:#C8B58C}
+  @media (min-width:640px){.index{columns:2}}
+  @media (min-width:960px){.index{columns:3}}
   .eyebrow{font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#8F6320;margin-bottom:6px}
   .lead{font-size:17px}
   .hero{width:100%;max-width:320px;height:auto;border-radius:10px;border:1px solid #DDCEAF;background:#fff;display:block;margin:18px 0}
@@ -225,6 +235,8 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .game p{margin:2px 0 0;font-size:15px}
   .cta{display:inline-block;margin:24px 0 4px;background:#A85440;color:#FFFCF4;font-weight:700;padding:13px 22px;border-radius:12px;text-decoration:none}
   .cta:hover{color:#FFFCF4;filter:brightness(1.06)}
+  .open-app{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:4px 0 0}
+  .open-app .cta{margin:0}
   .shot{width:100%;height:auto;border-radius:12px;border:1px solid #DDCEAF;display:block;margin:18px 0 6px;box-shadow:0 12px 30px -18px rgba(31,58,60,0.45)}
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0 8px}
   .cards img{width:100%;height:auto;border-radius:10px;border:1px solid #DDCEAF;display:block}
@@ -260,7 +272,7 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
 ${body}
 <footer>
   <p><a href="/">Play Globalio</a><a href="/flags/">Country flags</a><a href="/historical/">Historical flags</a><a href="/identity/">Identity flags</a><a href="/games/">Games</a><a href="/flag-maker/">Flag maker</a><a href="/flag-identifier/">Flag identifier</a></p>
-  <p><a href="/whats-new/">What's new</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
+  <p><a href="/?play=patchnotes">What's new</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
   <p class="credit">© Globalio. Flags, names and dates are researched from Wikipedia, Wikimedia Commons and official sources. Spot a mistake? <a href="/contact/">Tell us</a>.</p>
   <p class="muted">Last updated ${formatDate(LAST_UPDATED)}. New games every month.</p>
 </footer>
@@ -464,7 +476,7 @@ flag and the Confederate battle flag, carry no advertising.</p>
 ${HIST_REGIONS.map(r => {
     const items = HISTORICAL_FLAGS.filter(h => h.region === r)
     return `<h2><a href="/historical/${slug(r)}/">${esc(r)}</a> <span class="muted" style="font-size:15px;font-weight:400">(${items.length})</span></h2>
-<p class="index">${items.map(h => `<a href="/historical/${slug(r)}/#${esc(h.id)}">${esc(h.name)}</a>`).join(' · ')}</p>`
+${linkList(items.map(h => `<a href="/historical/${slug(r)}/#${esc(h.id)}">${esc(h.name)}</a>`))}`
   }).join('\n')}
 <a class="cta" href="/?play=historical">Play the historical flags quiz</a>
 `
@@ -525,7 +537,7 @@ ${ID_CATS.map(c => {
     const items = IDENTITY_FLAGS.filter(f => f.category === c).sort(byTier)
     return `<h2><a href="/identity/${slug(c)}/">${esc(c)}</a> <span class="muted" style="font-size:15px;font-weight:400">(${items.length})</span></h2>
 <p>${esc(ID_INTRO[c] ?? '')}</p>
-<p class="index">${items.map(f => `<a href="/identity/${slug(c)}/#${esc(f.id)}">${esc(f.name)}</a>`).join(' · ')}</p>`
+${linkList(items.map(f => `<a href="/identity/${slug(c)}/#${esc(f.id)}">${esc(f.name)}</a>`))}`
   }).join('\n')}
 <a class="cta" href="/?play=identity">Play the identity flags quiz</a>
 `
@@ -567,6 +579,7 @@ const GAME_DESC = {
   thepeel: 'Scratch away the cover to reveal a flag bit by bit, and guess it as early as you can.',
   composer: 'A flag is hidden under a grid of tiles. Each guess flips a tile, and closer guesses reveal better ones. Solve it and the next level hides the next flag under more, smaller tiles, from 3×3 up to 7×5.',
   flagidentifier: 'Saw a flag you can\'t name? Describe its shape, its colours and anything on it, like a star or a sun, and see every flag that fits, best match first: countries, US states and provinces, cities, historical flags, pride flags and more.',
+  flagnews: 'A short story every time a flag changes: a new design, a new colour, a new shape, a vote to keep the old one. Each one has its date, the flag before and after, and its sources.',
   explore: 'See the flags other players made in Flag Studio: this week\'s most liked, the most liked of all time, and the newest. Like your favourites, and remix any of them into a flag of your own. Each player can post one flag a week.',
   flagstudio: 'Make your own flag. Start from any real flag or a blank layout, recolour any part, add stars, suns and crescents, then download it as a PNG or share a link.',
   buildflag: 'Put a flag together from its stripes and bands in the right order. Every colour can be used as many times as you need, so the palette never gives the answer away.',
@@ -632,7 +645,7 @@ ${games.filter(e => (e.sandbox ? 'More games' : e.group) === g).map(e => `<div c
 </div>`).join('\n')}
 </div>`).join('\n')}
 <h2>Tools</h2>
-<p class="muted">Not games: name a flag you meet in the wild, or see the flags other players made.</p>
+<p class="muted">Not games: name a flag you meet in the wild, see the flags other players made, or read about the latest flag changes.</p>
 <div class="games">
 ${TOOLS.map(e => `<div class="game">
   <h3><a href="${TOOL_PAGE[e.id] ?? `/?play=${esc(e.id)}`}">${esc(e.title)}</a></h3>
@@ -961,6 +974,7 @@ function whatsNewPage() {
 <div class="crumbs"><a href="/">Home</a> › What's new</div>
 <h1>What's new</h1>
 <p class="lead">Globalio gets new games, flags and fixes every month. Here's what changed recently.</p>
+<p class="open-app"><a class="cta" href="/?play=patchnotes">Open the patch notes</a><span class="muted small">The same updates in the app, by day, with a link to each new game.</span></p>
 ${CHANGELOG.map(e => `
 <h2>${esc(e.title)}</h2>
 <p class="muted">${formatDate(e.date)}</p>
@@ -972,6 +986,52 @@ ${CHANGELOG.map(e => `
     description: 'Recent updates to Globalio: new flag games, new flags and fixes, updated every month.',
     canonical: `${ORIGIN}/whats-new/`,
     body,
+  })
+}
+
+// ── flag news: /flag-news/ ───────────────────────────────────────────────────
+// Every story in src/data/flagNews.ts, newest first, with its flags and
+// sources. The same list opens in the app at /?play=flagnews.
+function flagNewsPage() {
+  const flagFig = (src, alt, label) => `<figure style="margin:0">
+    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" style="display:block;height:64px;width:auto;max-width:100%;border-radius:4px;border:1px solid #DDCEAF;background:#fff" />
+    <figcaption class="small muted">${esc(label)}</figcaption>
+  </figure>`
+  const flags = n => {
+    if (n.oldFlag && n.newFlag) return `<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:12px 0">
+  ${flagFig(n.oldFlag, NEWS.oldAltOf(n), NEWS.oldLabelOf(n))}
+  ${NEWS.isChange(n) ? '<span aria-hidden="true" style="line-height:64px;color:#7A6C56">→</span>' : ''}
+  ${flagFig(n.newFlag, NEWS.newAltOf(n), NEWS.newLabelOf(n))}
+</div>`
+    const one = n.newFlag ?? n.oldFlag
+    if (!one) return ''
+    return `<div style="margin:12px 0">${n.newFlag ? flagFig(one, NEWS.newAltOf(n), NEWS.newLabelOf(n)) : flagFig(one, NEWS.oldAltOf(n), NEWS.oldLabelOf(n))}</div>`
+  }
+  const body = `
+<div class="crumbs"><a href="/">Home</a> › Flag news</div>
+<h1>Flag news</h1>
+<p class="lead">When a flag changes, it shows up here: a new design, a new colour or a new shape, a new flag, or a vote
+to keep the old one. Each story has its date and its sources, newest first.</p>
+${NEWS.FLAG_NEWS.map(n => `
+<article class="entry" id="${esc(n.id)}">
+  <div>
+    <div class="when"><time datetime="${esc(n.date)}">${formatDate(n.date)}</time> · ${esc(NEWS.kindLabel(n.kind))} · ${esc(n.place)}</div>
+    <h2 class="entry-title">${esc(n.title)}</h2>
+    ${flags(n)}
+    <p>${esc(n.body)}</p>
+    <p class="small muted">Sources: ${n.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join(', ')}</p>
+  </div>
+</article>`).join('')}
+<p>Every story is checked against at least two sources. Spot a mistake, or a flag change we missed? <a href="/contact/">Tell us</a>.</p>
+<a class="cta" href="/?play=flagnews">Open Flag News in Globalio</a>
+`
+  const latest = NEWS.FLAG_NEWS[0]
+  return page({
+    title: 'Flag news: the latest flag changes | Globalio',
+    description: clip(`Every recent change to a country's or state's flag, with dates and sources. Latest: ${latest.title} (${formatDate(latest.date)}).`),
+    canonical: `${ORIGIN}/flag-news/`,
+    body,
+    jsonLd: crumbs([['Home', '/'], ['Flag news', '/flag-news/']]),
   })
 }
 
@@ -998,6 +1058,7 @@ emit('/flag-identifier/', identifierPage())
 emit('/about/', aboutPage())
 emit('/contact/', contactPage())
 emit('/whats-new/', whatsNewPage())
+emit('/flag-news/', flagNewsPage())
 
 function sitemap() {
   const urls = [

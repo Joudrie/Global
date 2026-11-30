@@ -7,6 +7,7 @@ import { ETHNIC_FLAGS } from "./ethnicFlags"
 import { EXTINCT_STATES } from "./extinctStates"
 import { ORG_FLAGS } from "./orgFlags"
 import { HISTORICAL_FLAGS } from "./historicalFlags"
+import { FORMER_STATE_FLAGS, stateFlagTitle } from "./formerStateFlags"
 import { IDENTITY_FLAGS } from "./identityFlags"
 import { US_CITY_FLAGS } from "./usCityFlags"
 import { EUROPE_CITY_FLAGS } from "./cityFlags"
@@ -110,6 +111,8 @@ function gatherAllFlags(): MegaFlag[] {
   Object.values(CODEX).forEach(e => e.flagHistory.forEach(h => { push(h.label, h.flagUrl, h.note); h.parallel?.forEach(p => push(p.label, p.flagUrl, p.note)) }))
   // Standalone historical states (dedup-safe against the CODEX timelines above).
   HISTORICAL_FLAGS.forEach(h => push(h.name, h.flagUrl, h.note))
+  // Former U.S. state flags ("Mississippi state flag (1894–2020)").
+  FORMER_STATE_FLAGS.forEach(x => push(stateFlagTitle(x), x.flagUrl, x.note))
   // Present-day dependent territories (skip ones with no distinct flag).
   Object.values(TERRITORIES).forEach(list => list.forEach(t => { if (t.flagUrl && !t.noFlag) push(t.name, t.flagUrl, t.note) }))
   // UK constituent nations + their flag histories (England, Scotland, …).

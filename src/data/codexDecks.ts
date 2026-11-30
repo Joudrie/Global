@@ -3,6 +3,7 @@ import type { IdentityCategory, IdentityFlag } from "./identityFlags"
 import type { AtlasContinent } from "./cityAtlas"
 import type { MegaFlag } from "./megaCodex"
 import type { CountryArms } from "./coatsOfArms"
+import type { FormerStateFlag } from "./formerStateFlags"
 import type { FlagRecord } from "./flags"
 
 // The Codex's "Beyond countries" sections as flashcard decks (Flashcards →
@@ -16,7 +17,7 @@ import type { FlagRecord } from "./flags"
 
 export type CodexDeckId =
   | "mega" | "peoples" | "pride" | "separatist" | "civic" | "micronations"
-  | "extinct" | "cities" | "orgs" | "signal" | "arms"
+  | "extinct" | "cities" | "orgs" | "signal" | "arms" | "formerStates"
 
 export interface DeckCard {
   key: string; flagUrl: string; name: string; subtitle: string; note?: string
@@ -29,7 +30,7 @@ export interface DeckGroup { label: string; cards: DeckCard[] }
 /** Cards in each deck, shown before its data loads. scripts/bundle.test.mjs
  *  checks these match the decks: update them when the Codex galleries change. */
 export const DECK_COUNTS: Record<CodexDeckId, number> = {
-  mega: 5020,
+  mega: 5061,
   peoples: 1148,
   pride: 44,
   separatist: 142,
@@ -40,6 +41,7 @@ export const DECK_COUNTS: Record<CodexDeckId, number> = {
   orgs: 67,
   signal: 27,
   arms: 197,
+  formerStates: 41,
 }
 
 /** Decks split into regions, like their Codex sections: pick one, or all. */
@@ -117,6 +119,13 @@ export function armsDeck(arms: CountryArms[], flags: FlagRecord[]): DeckGroup[] 
   })).filter(g => g.cards.length > 0)
 }
 
+/** Former U.S. state flags: one card per flag, states A–Z, oldest first. */
+export function formerStatesDeck(flags: FormerStateFlag[], title: (x: FormerStateFlag) => string): DeckGroup[] {
+  return [{ label: "", cards: flags.map(x => ({
+    key: `state-${x.id}`, flagUrl: cardImage(x.flagUrl), name: x.state, subtitle: title(x).replace(`${x.state} `, "").replace(/^./, c => c.toUpperCase()), note: x.note,
+  })) }]
+}
+
 /** A deck's cards, from the data its Codex section loads. */
 export function loadCodexDeck(id: CodexDeckId): Promise<DeckGroup[]> {
   switch (id) {
@@ -135,6 +144,8 @@ export function loadCodexDeck(id: CodexDeckId): Promise<DeckGroup[]> {
       return import("./cityAtlas").then(m => cityDeck(m.CITY_ATLAS))
     case "arms":
       return Promise.all([import("./coatsOfArms"), import("./flags")]).then(([a, f]) => armsDeck(a.COATS_OF_ARMS, f.FLAGS))
+    case "formerStates":
+      return import("./formerStateFlags").then(m => formerStatesDeck(m.FORMER_STATE_FLAGS, m.stateFlagTitle))
     case "signal":
       return import("./identityFlags").then(m => identityDeck(m.IDENTITY_FLAGS, "Maritime & Signal", "Signal & Maritime Flags"))
     default:

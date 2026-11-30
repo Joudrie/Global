@@ -4,6 +4,32 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-11-30",
+    title: "Former coats of arms everywhere, and former U.S. state flags",
+    items: [
+      "Every country's coat of arms in the Codex now shows its former versions, or says plainly when it has never changed: 27 former coats of arms joined, from Sweden's and Denmark's great arms to the Ottoman arms and Vatican City's earlier designs. Nothing says Coming soon any more.",
+      "New in the Codex, under Coats of arms: Former U.S. state flags, 41 flags from 24 states, such as Mississippi's 1894 flag, Georgia's 1956 and 2001 flags, and the flags Utah and Minnesota retired in 2024. Tap one for its years and the flag that replaced it.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "New: Flag News",
+    items: [
+      "Flag News tells you when a flag changes, in a short paragraph with the date and its sources: North Korea's new shape, Honduras going back to navy blue, Syria's three-star flag, Kyrgyzstan's straighter sun rays, new flags for Minnesota, Utah and Mississippi, and the votes that kept Maine's and Illinois' flags. Find it on Today and in Play.",
+      "North Korea's flag in Flag Studio now has its new, shorter shape.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "Tidier flag lists and a Mega Codex button up top",
+    items: [
+      "The Historical flags and Identity flags pages now list their flags as tidy bullet lists instead of long runs of links.",
+      "What's new links now open the patch notes in the app.",
+      "The Mega Codex button sits at the top of Beyond countries in the Codex.",
+      "Crown & Succession is marked Beta on Today, and there's a card for anyone who'd like to advertise on Globalio.",
+    ],
+  },
+  {
     date: "2026-11-29",
     title: "A livelier Flag Gacha, steadier Fun Facts",
     items: [

@@ -110,6 +110,36 @@ test('former arms run newest first (undated ones last), each with its file and c
   assert.ok(undated < n / 5, 'mostly dated')
 })
 
+test('almost no country says "coming soon": former arms, or a line saying why there are none', () => {
+  // FORMER_HAND / FORMER_NOTE in scripts/arms/fetch.mjs cover the countries
+  // the automatic pass leaves bare. A few may wait for a later pass, no more.
+  const soon = COATS_OF_ARMS.filter(a => !a.former.length && !a.formerNote).map(a => a.code)
+  assert.ok(soon.length <= 3, `still "coming soon": ${soon.join(' ')}`)
+  for (const a of COATS_OF_ARMS) {
+    if (a.formerNote === undefined) continue
+    assert.equal(a.former.length, 0, `${a.code}: a "no earlier arms" line beside former arms`)
+    assert.match(a.formerNote, /^[A-Z][^<>{}[\]]{10,118}\.$/, `${a.code}: formerNote "${a.formerNote}"`)
+  }
+  // Countries that had other arms before show them (checked by hand).
+  const by = code => COATS_OF_ARMS.find(a => a.code === code)
+  for (const code of ['AR', 'CH', 'DK', 'SE', 'TR', 'VA', 'SS', 'ST']) assert.ok(by(code).former.length >= 1, code)
+  // And ones that never changed say so.
+  assert.match(by('IL').formerNote, /1949/)
+  assert.match(by('US').formerNote, /1782/)
+  // The Codex shows the line in place of "coming soon".
+  assert.match(read('src/components/CodexArms.tsx'), /arms\.formerNote \?/)
+})
+
+test('notes on former arms are a sentence or two, without markup', () => {
+  let n = 0
+  for (const a of COATS_OF_ARMS) for (const x of a.former) {
+    if (x.note === undefined) continue
+    assert.match(x.note, /^[A-Z"“][^<>{}[\]]{15,240}[.)]$/, `${a.code} ${x.name}: note "${x.note}"`)
+    n++
+  }
+  assert.ok(n >= 20, `notes: ${n}`)
+})
+
 test('pale, colourless emblems are flagged for a backing (Afghanistan)', () => {
   assert.equal(COATS_OF_ARMS.find(a => a.code === 'AF')?.light, true)
   assert.equal(COATS_OF_ARMS.find(a => a.code === 'AL')?.light, undefined)

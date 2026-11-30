@@ -30,7 +30,7 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
   const [formerOpen, setFormerOpen] = useState(false)
   const [idx, setIdx] = useState(0)
   const heading = FORMER_HEADING[arms.kind]
-  const history: HistoryItem[] = arms.former.map(f => ({ fromYear: f.from ?? null, toYear: f.to ?? null, flagUrl: f.src, label: f.name, note: '', light: f.light }))
+  const history: HistoryItem[] = arms.former.map(f => ({ fromYear: f.from ?? null, toYear: f.to ?? null, flagUrl: f.src, label: f.name, note: f.note ?? '', light: f.light }))
   return (
     <div className="carto-slide-up" style={{ margin: '6px 0 10px', padding: 14, borderRadius: 14, background: T.surfaceHi, border: `1px solid ${tint(color, 0.22)}` }}>
       {/* The emblem */}
@@ -67,7 +67,8 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
       )}
       <Credit c={arms} color={color} />
 
-      {/* Former ones — the flag history's browser, or "coming soon" */}
+      {/* Former ones — the flag history's browser; a line saying there are
+          none ("Unchanged since 1875"); or "coming soon" while not gathered */}
       <div className="mt-3">
         {history.length > 0 ? (
           <>
@@ -87,6 +88,12 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
               </div>
             )}
           </>
+        ) : arms.formerNote ? (
+          // Not a button: nothing to open, and nothing missing either.
+          <div className="w-full px-4 py-3 rounded-xl" style={{ background: T.surface, border: `1px solid ${T.line}` }}>
+            <h4 className="text-xs font-bold uppercase tracking-widest" style={{ color: T.muted, margin: 0 }}>{heading}</h4>
+            <p className="text-xs" style={{ color: T.text, lineHeight: 1.6, margin: '4px 0 0' }}>{arms.formerNote}</p>
+          </div>
         ) : (
           // Not a button: there's nothing to open yet.
           <div className="w-full flex items-center justify-between px-4 py-3 rounded-xl"

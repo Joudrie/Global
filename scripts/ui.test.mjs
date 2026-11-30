@@ -75,3 +75,50 @@ test('the Daily Game keeps its name on the card and in Restore', () => {
   assert.doesNotMatch(restore, /[Dd]aily puzzle/)
   assert.match(restore, /"Daily Games played"/)
 })
+
+test('Today carousel: the Arcade fan shows Malaysia at the back, and its flag is self-hosted', () => {
+  // Japan sat at the back, where only a white corner shows: it read as a blank flag.
+  const s = read('src/components/MainTabs.tsx')
+  const fan = s.slice(s.indexOf('const flagFan = ('), s.indexOf('return (', s.indexOf('const flagFan = (')))
+  assert.match(fan, /\{\["my", "br", "fr"\]\.map\(/)
+  assert.ok(fs.existsSync(path.join(ROOT, 'public/flags/my.svg')), 'FlagImage loads /flags/<code>.svg first')
+})
+
+test('Today carousel: Crown & Succession carries a BETA pill like the app\'s own', () => {
+  const s = read('src/components/MakerSlides.tsx')
+  const reign = s.slice(s.indexOf('export function ReignSlide'))
+  assert.match(reign, /Crown &amp; Succession<\/span>\s*<span[^>]*color: T\.amber, background: tint\(T\.amber, 0\.1\), border: `1px solid \$\{tint\(T\.amber, 0\.35\)\}` \}\}>BETA<\/span>/)
+})
+
+test('Today carousel: a "Your ad here" slide near the end invites advertisers by email', () => {
+  const s = read('src/components/MainTabs.tsx')
+  const deck = s.slice(s.indexOf('<HeroDeck slides={['), s.indexOf(']} />', s.indexOf('<HeroDeck slides={[')))
+  assert.match(deck, /title: "Your ad here"/)
+  assert.match(deck, /eyebrow: "Advertise on Globalio"/)
+  assert.match(deck, /cta: "Contact us", href: ADVERTISE_HREF/)
+  assert.ok(deck.indexOf('Your ad here') > deck.indexOf('<ReignSlide />'), 'after the maker\'s other projects, at the end')
+  assert.doesNotMatch(deck, /: "Advertisement"/, "our own slide, not an ad unit")
+  assert.match(s, /const ADVERTISE_HREF = "mailto:sjoudrie@gmail\.com\?subject=Advertising%20on%20Globalio"/)
+  // The CTA is a real link, and the whole card opens it too.
+  assert.match(s, /\{href \? \(\s*<a href=\{href\}/)
+})
+
+test('content pages list long runs of links as bulleted lists, in columns on wider screens', () => {
+  const s = read('scripts/prerender.mjs')
+  assert.doesNotMatch(s, /\.join\(' · '\)/, 'no inline "A · B · C" link runs')
+  assert.match(s, /const linkList = links => `<ul class="index">\$\{links\.map\(a => `<li>\$\{a\}<\/li>`\)\.join\(''\)\}<\/ul>`/)
+  assert.equal(s.match(/\$\{linkList\(items\.map\(/g)?.length, 2, 'the historical and identity hubs')
+  assert.match(s, /@media \(min-width:640px\)\{\.index\{columns:2\}\}/)
+  assert.match(s, /@media \(min-width:960px\)\{\.index\{columns:3\}\}/)
+})
+
+test('Codex: the Mega Codex button opens Beyond countries, and the old A–Z row is gone', () => {
+  const s = read('src/components/CodexScreen.tsx')
+  assert.doesNotMatch(s, /MegaCodexSection/)
+  assert.equal(s.match(/<MegaCodexButton \/>/g)?.length, 1)
+  const beyond = s.indexOf('>Beyond countries<')
+  const button = s.indexOf('<MegaCodexButton />')
+  assert.ok(beyond > 0 && button > beyond, 'below the divider')
+  assert.ok(button < s.indexOf('<EthnicCodexSection />'), 'above every other Beyond-countries section')
+  assert.match(s, /<LineIcon name="codex" size=\{14\} color=\{T\.muted\} \/> Mega Codex\n/)
+})

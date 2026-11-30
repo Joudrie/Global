@@ -44,6 +44,7 @@ test('CODEX_COUNTS match the Codex galleries', async () => {
   const { ALL_ATLAS_CITIES } = await src('data/cityAtlas.ts')
   const { ALL_FLAGS_AZ } = await src('data/megaCodex.ts')
   const { COATS_OF_ARMS } = await src('data/coatsOfArms.ts')
+  const { FORMER_STATE_FLAGS } = await src('data/formerStateFlags.ts')
   const inCat = c => IDENTITY_FLAGS.filter(f => f.category === c).length
   assert.deepEqual(CODEX_COUNTS, {
     mega: ALL_FLAGS_AZ.length,
@@ -55,6 +56,7 @@ test('CODEX_COUNTS match the Codex galleries', async () => {
     orgs: g.rowCount(g.orgRegions(ORG_FLAGS)),
     signal: SIGNAL_FLAGS.length,
     arms: COATS_OF_ARMS.length,
+    formerStates: FORMER_STATE_FLAGS.length,
   }, 'update src/data/codexCounts.ts')
 })
 
