@@ -260,3 +260,57 @@ test('ethnic flag names', async () => {
   assert.ok(names.includes('British subjects'))
   assert.ok(!names.some(n => /subjecters/.test(n)))
 })
+
+// ── Former U.S. state flags (Codex section below Coats of arms) ──────────────
+test('former U.S. state flags: real states, sane years in order, a note and a free licence each', async () => {
+  const { FORMER_STATE_FLAGS, CURRENT_STATE_FLAGS, stateFlagTitle, commonsPage, licenceUrl } = await src('data/formerStateFlags.ts')
+  const { commonsFlag } = await src('data/flagUrl.ts')
+  const { CHALLENGE_CONTINENTS } = await src('data/challenges.ts')
+  const us = CHALLENGE_CONTINENTS.flatMap(c => c.countries).find(c => c.code === 'US')
+  const STATES = new Set(us.subRegions.filter(s => s.group === 'States').map(s => s.name))
+  assert.equal(STATES.size, 50)
+  const FREE = /^(Public domain|CC0|CC BY(-SA)? \d\.\d)$/
+  const year = new Date().getFullYear()
+  assert.ok(FORMER_STATE_FLAGS.length >= 30, `flags: ${FORMER_STATE_FLAGS.length}`)
+  assert.equal(new Set(FORMER_STATE_FLAGS.map(x => x.id)).size, FORMER_STATE_FLAGS.length, 'unique ids')
+  assert.equal(new Set(FORMER_STATE_FLAGS.map(stateFlagTitle)).size, FORMER_STATE_FLAGS.length, 'unique titles')
+  // The ones Sean asked for are there, with their years.
+  const has = (state, from, to) => assert.ok(FORMER_STATE_FLAGS.some(x => x.state === state && x.from === from && x.to === to), `${state} ${from}–${to}`)
+  has('Mississippi', 1894, 2020); has('Mississippi', 1861, 1865); has('Georgia', 1956, 2001); has('Georgia', 2001, 2003)
+  has('Utah', 1922, 2011); has('Utah', 2011, 2024); has('Minnesota', 1957, 1983); has('Minnesota', 1983, 2024); has('Maine', 1901, 1909)
+  let prev = null
+  for (const x of FORMER_STATE_FLAGS) {
+    const where = stateFlagTitle(x)
+    assert.ok(STATES.has(x.state), `${where}: not a state`)
+    assert.ok(Number.isInteger(x.from) && Number.isInteger(x.to) && x.from >= 1776 && x.from <= x.to && x.to <= year, `${where}: years`)
+    if (prev) assert.ok(prev.state < x.state || (prev.state === x.state && prev.from <= x.from), `${where}: states A–Z, oldest first`)
+    prev = x
+    const now = CURRENT_STATE_FLAGS[x.state]
+    assert.ok(now, `${where}: no current flag`)
+    assert.ok(x.to <= now.since, `${where}: ends after today's flag began (${now.since})`)
+    assert.match(x.note, /^[A-Z][^<>{}[\]]{30,200}\.$/, `${where}: note`)
+    assert.match(x.licence, FREE, `${where}: licence`)
+    if (/^CC BY/.test(x.licence)) assert.match(licenceUrl(x.licence), /^https:\/\/creativecommons\.org\//, `${where}: licence link`)
+    assert.equal(typeof x.author, 'string')
+    // flagUrl is fp() of the same file (the build resolves the literal).
+    assert.equal(x.flagUrl, commonsFlag(x.file.replace(/ /g, '_')), `${where}: flagUrl and file disagree`)
+    assert.match(commonsPage(x.file), /^https:\/\/commons\.wikimedia\.org\/wiki\/File:\S+$/, `${where}: Commons page`)
+  }
+  // Today's flags are the ones the app shows for the states.
+  for (const [state, now] of Object.entries(CURRENT_STATE_FLAGS)) {
+    const sub = us.subRegions.find(s => s.name === state)
+    assert.equal(now.flagUrl, sub.flagUrl, `${state}: today's flag`)
+    assert.ok(FORMER_STATE_FLAGS.some(x => x.state === state), `${state}: today's flag but no former one`)
+  }
+})
+
+test('former U.S. state flags: in the Codex under Coats of arms, loaded on open, in the Mega Codex', async () => {
+  const screen = fs.readFileSync(path.join(ROOT, 'src/components/CodexScreen.tsx'), 'utf8')
+  assert.match(screen, /<ArmsCodexSection \/>\}\n(\s*\{\/\*[^\n]*\*\/\}\n)?\s*\{!isSearching && <FormerStateFlagsSection \/>\}/, 'right below Coats of arms')
+  assert.match(screen, /import\('\.\.\/data\/formerStateFlags'\)/)
+  for (const m of screen.matchAll(/^import\s+(?!type\b)[^\n]*from\s+'([^']+)'/gm)) assert.ok(!/formerStateFlags/.test(m[1]), 'imported eagerly')
+  const { ALL_FLAGS_AZ } = await src('data/megaCodex.ts')
+  const { FORMER_STATE_FLAGS, stateFlagTitle } = await src('data/formerStateFlags.ts')
+  const titles = new Set(ALL_FLAGS_AZ.map(f => f.title))
+  for (const x of FORMER_STATE_FLAGS) assert.ok(titles.has(stateFlagTitle(x)), `${stateFlagTitle(x)}: not in the Mega Codex (or search)`)
+})

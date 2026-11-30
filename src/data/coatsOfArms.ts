@@ -16,6 +16,8 @@ export interface FormerArms extends ArmsCredit {
   /** Missing when no source dates it: the file names the country, nothing more. */
   from?: number
   to?: number
+  /** One or two sentences, for the hand-checked ones (FORMER_HAND in the script). */
+  note?: string
   src: string
   /** Mostly white or pale: shown on a darker backing. */
   light?: boolean
@@ -44,8 +46,10 @@ export interface CountryArms extends ArmsCredit {
   article?: string
   /** How the image was chosen: "Wikipedia and Wikidata agree", "Wikipedia infobox"… */
   source: string
-  /** Newest first, undated ones last. Empty: not gathered yet ("coming soon"). */
+  /** Newest first, undated ones last. Empty: see formerNote, else not gathered yet ("coming soon"). */
   former: FormerArms[]
+  /** Shown when there are no former arms: "Unchanged since 1875, …" (FORMER_NOTE in the script). */
+  formerNote?: string
 }
 
 /** The countries covered so far, by English name. */
@@ -456,7 +460,19 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Dexxter",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Seal of the General Constituent Assembly",
+        "from": 1813,
+        "to": 1944,
+        "note": "Argentina's first coat of arms, the seal of the assembly of 1813. It was drawn many ways until a 1944 decree fixed today's version.",
+        "src": "/arms/ar-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Seal_of_the_United_Provinces_of_the_Rio_de_la_Plata_(Assembly).svg",
+        "author": "Samhanin",
+        "licence": "CC0",
+        "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    ]
   },
   {
     "code": "AT",
@@ -639,7 +655,19 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "licence": "CC BY-SA 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Coat of arms of the United Belgian States",
+        "from": 1790,
+        "to": 1790,
+        "note": "The arms of the short-lived republic of the Brabant Revolution in 1790, forty years before Belgian independence.",
+        "src": "/arms/be-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_United_Belgian_States.svg",
+        "author": "Samhanin",
+        "licence": "CC0",
+        "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    ]
   },
   {
     "code": "BF",
@@ -1078,7 +1106,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Vector-Images.com",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [],
+    "formerNote": "In this form since 1980."
   },
   {
     "code": "BW",
@@ -1520,7 +1549,30 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Redo by -xfi- Credits: E Pluribus Anthony Reisio Wiki-vr…",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Arms of the Swiss Confederation of 19 cantons",
+        "from": 1803,
+        "to": 1814,
+        "note": "Switzerland had no official arms under Napoleon's Act of Mediation; coins of the 19 cantons showed this shield for the confederation.",
+        "src": "/arms/ch-1.png",
+        "light": true,
+        "commons": "https://commons.wikimedia.org/wiki/File:XIX_Cantone_coa.svg",
+        "author": "User:Dbachmann",
+        "licence": "Public domain"
+      },
+      {
+        "name": "Seal of the Helvetic Republic",
+        "from": 1798,
+        "to": 1803,
+        "note": "William Tell and his son with the apple: the seal Napoleon's Helvetic Republic adopted on 12 May 1798 (this copy is the Small Council's).",
+        "src": "/arms/ch-2.png",
+        "light": true,
+        "commons": "https://commons.wikimedia.org/wiki/File:Siegel_Helvetische_Republik_Kleiner_Rath.svg",
+        "author": "Marquard Wocher Vector redesign by VectorVoyager",
+        "licence": "Public domain"
+      }
+    ]
   },
   {
     "code": "CI",
@@ -2124,7 +2176,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Zscout370 at English Wikipedia",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [],
+    "formerNote": "No earlier national emblem: it was introduced at independence in 1977."
   },
   {
     "code": "DK",
@@ -2141,7 +2194,41 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "licence": "CC BY-SA 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Greater coat of arms of Denmark",
+        "from": 1948,
+        "to": 1959,
+        "note": "The state's greater arms until 1959, when they became the royal family's alone. Iceland's falcon left them in 1948.",
+        "src": "/arms/dk-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Royal_coat_of_arms_of_Denmark_(1948%E2%80%931972).svg",
+        "author": "Sodacan",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      },
+      {
+        "name": "Greater coat of arms of Denmark",
+        "from": 1903,
+        "to": 1948,
+        "note": "With Iceland's falcon, which replaced the stockfish in 1903.",
+        "src": "/arms/dk-2.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Royal_coat_of_arms_of_Denmark_(1903%E2%80%931948).svg",
+        "author": "Sodacan",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      },
+      {
+        "name": "Greater coat of arms of Denmark",
+        "from": 1819,
+        "to": 1903,
+        "note": "As set by Frederick VI in 1819, with Iceland's stockfish.",
+        "src": "/arms/dk-3.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Royal_coat_of_arms_of_Denmark_(1819%E2%80%931903).svg",
+        "author": "Sodacan",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    ]
   },
   {
     "code": "DM",
@@ -2586,7 +2673,17 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Aotearoa derivative work: Pbroks13",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Seal of the Trust Territory of the Pacific Islands",
+        "note": "The seal of the United Nations trust territory, run by the United States, that Micronesia belonged to until 1986. Micronesia's own seal resembles it.",
+        "src": "/arms/fm-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Trust_Territory_of_the_Pacific_Islands_seal.svg",
+        "author": "Samhanin",
+        "licence": "CC0",
+        "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    ]
   },
   {
     "code": "FR",
@@ -2679,7 +2776,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Original by Louis Mühlemann",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [],
+    "formerNote": "Unchanged since its adoption in 1963."
   },
   {
     "code": "GB",
@@ -3248,7 +3346,19 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Kes47",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Coat of arms of the State of Honduras",
+        "from": 1825,
+        "to": 1866,
+        "note": "Decreed on 3 October 1825, while Honduras was a state of the Federal Republic of Central America, and modified in 1866.",
+        "src": "/arms/hn-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Escudo_del_Estado_de_Honduras.jpg",
+        "author": "Vitrubius32",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    ]
   },
   {
     "code": "HR",
@@ -3509,7 +3619,18 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Gunawan Kartapranata",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Garuda Pancasila as first adopted",
+        "from": 1950,
+        "to": 1951,
+        "note": "Adopted on 11 February 1950 without a crest and with the talons placed differently. The final design became official in 1951.",
+        "src": "/arms/id-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Winner_Republik_Indonesia_Serikat_(United_States_of_Indonesia)_COA_1950.jpg",
+        "author": "Sultan Hamid II",
+        "licence": "Public domain"
+      }
+    ]
   },
   {
     "code": "IE",
@@ -3557,7 +3678,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Original design by Max and Gabriel Shamir",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [],
+    "formerNote": "No earlier emblem: adopted in February 1949, the year after independence."
   },
   {
     "code": "IN",
@@ -3824,7 +3946,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Vector-Images.com",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [],
+    "formerNote": "Unchanged since 1921: Transjordan's arms, kept at independence in 1946."
   },
   {
     "code": "JP",
@@ -3839,7 +3962,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Philip Nilsson",
     "licence": "Public domain",
     "source": "Wikipedia infobox",
-    "former": []
+    "former": [],
+    "formerNote": "No earlier emblem: the chrysanthemum has stood for the emperor since the 13th century, officially since 1926."
   },
   {
     "code": "KE",
@@ -4431,7 +4555,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Amadscientist",
     "licence": "Public domain",
     "source": "Wikipedia infobox",
-    "former": []
+    "former": [],
+    "formerNote": "Unchanged since 1957, when this version was introduced."
   },
   {
     "code": "LK",
@@ -4570,7 +4695,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "Wikipedia infobox",
-    "former": []
+    "former": [],
+    "formerNote": "The lion dates from 1235; a 1972 law fixed today's greater, middle and lesser arms."
   },
   {
     "code": "LV",
@@ -4703,7 +4829,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "licence": "CC BY-SA 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "Wikipedia infobox",
-    "former": []
+    "former": [],
+    "formerNote": "Unchanged since 1858."
   },
   {
     "code": "MD",
@@ -4868,7 +4995,25 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Ericmetro",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Seal of the Government of the Marshall Islands",
+        "note": "An earlier version of the seal, with \"Government of the Marshall Islands\" on its ring.",
+        "src": "/arms/mh-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Marshal_island.png",
+        "author": "Government of Marshall Islands",
+        "licence": "Public domain"
+      },
+      {
+        "name": "Seal of the Trust Territory of the Pacific Islands",
+        "note": "The seal of the United Nations trust territory, run by the United States, that the Marshall Islands belonged to until 1986.",
+        "src": "/arms/mh-2.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Trust_Territory_of_the_Pacific_Islands_seal.svg",
+        "author": "Samhanin",
+        "licence": "CC0",
+        "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    ]
   },
   {
     "code": "MK",
@@ -5216,7 +5361,17 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Ichwan Palongengi",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Emblem of the Maldives with a silver crescent",
+        "note": "The first design, from the 1940s, had a silver crescent and star. They turned gold in 1995.",
+        "src": "/arms/mv-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Emblem_of_republic_of_Maldives_1940-1990.png",
+        "author": "Acatemplar",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    ]
   },
   {
     "code": "MW",
@@ -5390,7 +5545,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "licence": "CC BY-SA 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [],
+    "formerNote": "Unchanged since Niger first adopted it, around independence."
   },
   {
     "code": "NG",
@@ -5649,7 +5805,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "licence": "OGL-om 1.0",
     "licenceUrl": "https://www.oman.om/en/home-footer-level/faq/open-government-licence-oman",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [],
+    "formerNote": "In use since the mid-18th century, first as the Al Said dynasty's emblem."
   },
   {
     "code": "PA",
@@ -6012,7 +6169,16 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Colohisto",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Coat of arms of the Palestinian National Authority",
+        "note": "It read \"Palestinian Authority\" instead of \"Palestine\", and was dropped after Palestine became a U.N. observer state in 2012.",
+        "src": "/arms/ps-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_Palestinian_National_Authority.svg",
+        "author": "Uriber, authors of File:Coat of arms of Palestine and its…",
+        "licence": "Public domain"
+      }
+    ]
   },
   {
     "code": "PT",
@@ -6577,7 +6743,18 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Sodacan",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Great coat of arms of Sweden",
+        "from": 1844,
+        "to": 1908,
+        "note": "The great arms as they looked from 1844 until the 1908 law that fixed them for the first time.",
+        "src": "/arms/se-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Sweden_greater_coat_of_arms.jpg",
+        "author": "",
+        "licence": "Public domain"
+      }
+    ]
   },
   {
     "code": "SG",
@@ -6719,7 +6896,18 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Coat of arms of San Marino",
+        "from": 1862,
+        "to": 2011,
+        "note": "The arms as drawn before a 2011 law standardised them. A decree of 1862 made them official and added the crown.",
+        "src": "/arms/sm-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_San_Marino_(before_2011).svg",
+        "author": "derivative work: Lokal_Profil Flag of San by OpenClipart",
+        "licence": "Public domain"
+      }
+    ]
   },
   {
     "code": "SN",
@@ -6762,7 +6950,28 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Thommy",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Badge of British Somaliland",
+        "from": 1950,
+        "to": 1952,
+        "note": "The British protectorate in the north, which joined the south to form Somalia in 1960.",
+        "src": "/arms/so-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Badge_of_British_Somaliland_(1950%E2%80%931952).svg",
+        "author": "Sodacan",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      {
+        "name": "Coat of arms of Italian Somaliland (colony)",
+        "note": "Granted to the Italian colony in 1919. Its leopard and star passed into today's arms.",
+        "src": "/arms/so-2.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Italian_Somaliland.png",
+        "author": "Original uploader was Dn9ahx at en.wikipedia",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    ]
   },
   {
     "code": "SR",
@@ -6805,7 +7014,19 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Seal of the Government of Southern Sudan",
+        "from": 2005,
+        "to": 2011,
+        "note": "The autonomous government set up by the 2005 peace agreement, until independence in 2011.",
+        "src": "/arms/ss-1.png",
+        "light": true,
+        "commons": "https://commons.wikimedia.org/wiki/File:Seal_of_the_Government_of_Southern_Sudan_(2005-2011,_color).svg",
+        "author": "Thommy9",
+        "licence": "Public domain"
+      }
+    ]
   },
   {
     "code": "ST",
@@ -6821,7 +7042,28 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Coat of arms of Portuguese São Tomé and Príncipe (colony)",
+        "from": 1951,
+        "to": 1975,
+        "note": "As an overseas province of Portugal, until independence in 1975.",
+        "src": "/arms/st-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe_(1951%E2%80%931975).svg",
+        "author": "Thommy",
+        "licence": "Public domain"
+      },
+      {
+        "name": "Coat of arms of Portuguese São Tomé and Príncipe (colony)",
+        "from": 1935,
+        "to": 1951,
+        "note": "As a Portuguese colony.",
+        "src": "/arms/st-2.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe_(1935%E2%80%931951).svg",
+        "author": "Thommy",
+        "licence": "Public domain"
+      }
+    ]
   },
   {
     "code": "SV",
@@ -6945,7 +7187,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "RoyFocker 12",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [],
+    "formerNote": "No earlier coat of arms: adopted at independence in 1968."
   },
   {
     "code": "TD",
@@ -6961,7 +7204,19 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "licence": "CC BY 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Seal of Chad",
+        "from": 1960,
+        "to": 1970,
+        "note": "Chad's state seal, its only emblem until the coat of arms of 1970. It is still used as the seal.",
+        "src": "/arms/td-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Armoiries_du_Tchad_(1960-1970).gif",
+        "author": "Afrique Équatoriale Communauté",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    ]
   },
   {
     "code": "TG",
@@ -7197,7 +7452,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Markazani83au",
     "licence": "Public domain",
     "source": "Wikipedia infobox",
-    "former": []
+    "former": [],
+    "formerNote": "Unchanged since 1875, when the constitution created it."
   },
   {
     "code": "TR",
@@ -7214,7 +7470,18 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Kaygtr",
     "licence": "Public domain",
     "source": "checked by hand",
-    "former": []
+    "former": [
+      {
+        "name": "Coat of arms of the Ottoman Empire",
+        "from": 1882,
+        "to": 1922,
+        "note": "Created in 1882 and dropped when the sultanate was abolished in 1922. Turkey has adopted no coat of arms since.",
+        "src": "/arms/tr-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_Ottoman_Empire_(1882%E2%80%931922).svg",
+        "author": "Juris Tiltins",
+        "licence": "Public domain"
+      }
+    ]
   },
   {
     "code": "TT",
@@ -7279,7 +7546,19 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "licence": "CC BY-SA 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [
+      {
+        "name": "Coat of arms of the Gilbert and Ellice Islands (colony)",
+        "from": 1937,
+        "to": 1975,
+        "note": "Granted in 1937 to the colony that Tuvalu, as the Ellice Islands, belonged to until 1975.",
+        "src": "/arms/tv-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_Gilbert_and_Ellice_Islands_(1937-1979).svg",
+        "author": "SVG-image-maker",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    ]
   },
   {
     "code": "TW",
@@ -7408,7 +7687,8 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Ssolbergj",
     "licence": "Public domain",
     "source": "Wikipedia and Wikidata agree",
-    "former": []
+    "former": [],
+    "formerNote": "Unchanged in design since 1782; only the seal's engraved dies have been recut."
   },
   {
     "code": "UY",
@@ -7487,14 +7767,34 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "src": "/arms/va.png",
     "thumb": "/arms/thumb/va.png",
     "ratio": 0.897,
-    "adopted": 1929,
     "description": "The coat of arms of Vatican City is the coat of arms used by Vatican City, which was originally adopted by the Fundamental Law of Vatican City State on 7 June 1929.",
     "article": "https://en.wikipedia.org/wiki/Coat_of_arms_of_Vatican_City",
     "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Vatican_City_(2023%E2%80%93present).svg",
     "author": "Goran_tek-en",
     "licence": "Public domain",
     "source": "Wikipedia infobox",
-    "former": []
+    "former": [
+      {
+        "name": "Coat of arms of Vatican City",
+        "from": 2001,
+        "to": 2023,
+        "note": "As described by the Fundamental Law in force from 2001 to 2023.",
+        "src": "/arms/va-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Vatican_City_(2001%E2%80%932023).svg",
+        "author": "Cronholm144 created",
+        "licence": "Public domain"
+      },
+      {
+        "name": "Coat of arms of Vatican City",
+        "from": 1929,
+        "to": 2001,
+        "note": "As first adopted by the Fundamental Law of 7 June 1929.",
+        "src": "/arms/va-2.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Vatican_City_(1929).svg",
+        "author": "",
+        "licence": "Public domain"
+      }
+    ]
   },
   {
     "code": "VC",
@@ -7796,7 +8096,18 @@ export const COATS_OF_ARMS: CountryArms[] = [
     "author": "Government of the Republic of Kosovo Cradel",
     "licence": "Public domain",
     "source": "Wikipedia infobox",
-    "former": []
+    "former": [
+      {
+        "name": "Emblem of the Provisional Institutions of Self-Government",
+        "from": 2003,
+        "to": 2008,
+        "note": "Used by Kosovo's institutions under United Nations administration, from 2003 until independence in 2008.",
+        "src": "/arms/xk-1.png",
+        "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_PISG_of_Kosovo.svg",
+        "author": "Martin23230 at English Wikipedia and Savasampion",
+        "licence": "Public domain"
+      }
+    ]
   },
   {
     "code": "YE",
