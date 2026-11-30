@@ -191,8 +191,11 @@ const SHARE_LABEL: Record<ShareState, string> = {
   idle: "Share result", busy: "Sharing…", shared: "Shared", copied: "Copied to clipboard", failed: "Share result",
 }
 
-export function ShareResultButton({ share, text, file, accent = T.amber }:
-  { share?: ShareResultInput; text?: string; file?: () => Promise<File | null>; accent?: string }) {
+// Daily games live on being shared, so their share button is the main one.
+const DAILY_SHARE = new Set(["daily", "flagle", "connections", "atlas"])
+
+export function ShareResultButton({ share, text, file, accent = T.amber, primary }:
+  { share?: ShareResultInput; text?: string; file?: () => Promise<File | null>; accent?: string; primary?: boolean }) {
   const game = useContext(GameContext)
   const [state, setState] = useState<ShareState>("idle")
   const [manual, setManual] = useState("")
@@ -222,13 +225,22 @@ export function ShareResultButton({ share, text, file, accent = T.amber }:
   const done = state === "shared" || state === "copied"
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
-      <SecondaryButton onClick={onShare} aria-busy={state === "busy"} data-share-result
-        style={done ? { border: `1px solid ${tint(T.green, 0.6)}` } : undefined}>
-        {done
-          ? <Check size={18} strokeWidth={1.8} color={T.green} absoluteStrokeWidth aria-hidden />
-          : <Share2 size={18} strokeWidth={1.6} color={accent} absoluteStrokeWidth aria-hidden />}
-        {SHARE_LABEL[state]}
-      </SecondaryButton>
+      {(primary ?? DAILY_SHARE.has(id ?? "")) ? (
+        <PrimaryButton onClick={onShare} accent={accent} aria-busy={state === "busy"} data-share-result>
+          {done
+            ? <Check size={18} strokeWidth={1.8} color={T.onAccent} absoluteStrokeWidth aria-hidden />
+            : <Share2 size={18} strokeWidth={1.6} color={T.onAccent} absoluteStrokeWidth aria-hidden />}
+          {SHARE_LABEL[state]}
+        </PrimaryButton>
+      ) : (
+        <SecondaryButton onClick={onShare} aria-busy={state === "busy"} data-share-result
+          style={done ? { border: `1px solid ${tint(T.green, 0.6)}` } : undefined}>
+          {done
+            ? <Check size={18} strokeWidth={1.8} color={T.green} absoluteStrokeWidth aria-hidden />
+            : <Share2 size={18} strokeWidth={1.6} color={accent} absoluteStrokeWidth aria-hidden />}
+          {SHARE_LABEL[state]}
+        </SecondaryButton>
+      )}
       <span role="status" aria-live="polite" className="sr-only">
         {done ? SHARE_LABEL[state] : state === "failed" ? "Sharing isn't available here. The text is below to copy." : ""}
       </span>

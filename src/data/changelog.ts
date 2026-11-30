@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Share your result from any game",
+    items: [
+      "54 games now end with a Share result button: a short, spoiler-free summary with coloured squares for each round and a link straight to that game, ready for Messages, WhatsApp or anywhere else. The daily games (Daily Game, Flagle, Connections, Atlas) include the date or puzzle number.",
+      "If your phone can't share or copy, the text appears ready to copy instead of a pop-up.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Polish from a check of every screen",
     items: [
       "The phone's Back gesture now closes the Mega Codex, Edit profile and other sheets instead of leaving the site.",
