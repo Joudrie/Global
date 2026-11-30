@@ -51,7 +51,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "pride-bi", name: "Bisexual Pride Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Bisexual_Pride_Flag.svg"),
-    note: "Michael Page's 1998 design: magenta for same-gender attraction, blue for opposite-gender, and an overlapping purple stripe for attraction across the spectrum.",
+    note: "Michael Page's 1998 design: magenta for attraction to the same sex, royal blue for attraction to the opposite sex, and the purple where they overlap for attraction to both.",
   },
   {
     id: "pride-pan", name: "Pansexual Pride Flag", category: "Pride & LGBTQ+",
@@ -76,32 +76,32 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "intersex-progress", name: "Intersex-Inclusive Progress Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Intersex-inclusive_pride_flag.svg"),
-    note: "Valentino Vecchietti's 2021 update adds a yellow triangle with a purple circle (the intersex symbol) to the Progress chevron — the current leading standard.",
+    note: "Valentino Vecchietti's 2021 update of the Progress flag adds a yellow triangle with a purple circle, taken from the intersex flag, to the chevron. It is now widely used.",
   },
   {
     id: "lesbian-sunset", name: "Lesbian Flag (Sunset)", category: "Pride & LGBTQ+",
     flagUrl: fp("Lesbian_pride_flag_2018.svg"),
-    note: "The current community-standard lesbian flag (2018), with sunset stripes from orange (gender non-conformity) through white to pink (femininity).",
+    note: "Emily Gwen's orange-pink flag of 2018, now the most widely used lesbian flag (often in a five-stripe version). Its stripes run from dark orange (gender non-conformity) through white to dark rose (femininity).",
   },
   {
     id: "lesbian-labrys", name: "Labrys Lesbian Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Labrys_Lesbian_Flag.svg"),
-    note: "A 1999 design: a white labrys (double-headed Amazonian axe) over a reclaimed black triangle on violet, rooted in lesbian-feminist symbolism.",
+    note: "Designed in 1999 by graphic designer Sean Campbell: a white labrys (the double-headed axe linked with the Amazons) over a reclaimed black triangle on violet, symbols of lesbian feminism.",
   },
   {
     id: "lesbian-lipstick", name: "Lipstick Lesbian Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Lipstick_lesbian_Pride_Flag.svg"),
-    note: "A 2010 flag of pink and red stripes with a red lip-kiss mark; later largely retired for excluding butch lesbians and over controversy about its creator.",
+    note: "Blogger Natalie McCray's 2010 flag: pink, white and red stripes with a red kiss mark. It was never widely adopted; critics said it left out butch lesbians, and its creator was accused of biphobic, racist and transphobic posts.",
   },
   {
     id: "lesbian-pink", name: "Pink Lesbian Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Lesbian_Pride_pink_flag.svg"),
-    note: "The lipstick flag with the kiss mark removed — widely circulated through the 2010s before the sunset flag became the accepted standard.",
+    note: "The lipstick flag with the kiss mark removed. It quickly replaced the lipstick flag and was widely shared in the 2010s, before the orange-pink flag took over.",
   },
   {
     id: "achillean", name: "Achillean / MLM Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("MLM_flag.svg"),
-    note: "A men-loving-men flag with two green carnations — a nod to Oscar Wilde, who wore a green carnation to subtly signal his orientation.",
+    note: "The 'Achillean' flag for men who love men (2017): light blue and white stripes with a green carnation, a nod to Oscar Wilde, who wore one at the 1892 premiere of Lady Windermere's Fan.",
   },
   {
     id: "gay-mens", name: "Gay Men's Flag", category: "Pride & LGBTQ+",
@@ -115,7 +115,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   },
   {
     id: "omnisexual", name: "Omnisexual Pride Flag", category: "Pride & LGBTQ+",
-    flagUrl: fp("Omnisexual_Pride-Flag.svg"),
+    flagUrl: fp("Omnisexuality_flag.svg"),
     note: "Attraction to all genders, where gender is still a factor (unlike pansexuality). Five stripes from light pink through dark purple to light blue.",
   },
   {
@@ -171,17 +171,17 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "two-spirit", name: "Two-Spirit Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Two-Spirit_Flag.svg"),
-    note: "A pan-Indigenous North American umbrella term for traditional third-gender roles; the flag pairs two feathers with a circle over a rainbow field.",
+    note: "Two-spirit, a term adopted at a 1990 Indigenous gathering in Winnipeg, is a pan-Indigenous North American umbrella term for people who fill traditional third-gender or other gender-variant roles. The flag shows two feathers hanging from a circle over a rainbow.",
   },
   {
     id: "poly-original", name: "Polyamory Flag (1995)", category: "Pride & LGBTQ+",
     flagUrl: fp("Polyamory_Pride_Flag.svg"),
-    note: "Jim Evans's 1995 design — blue (honesty), red (love), black (solidarity) — with a gold Greek pi for 'infinite love'.",
+    note: "Jim Evans's 1995 design: blue (openness and honesty), red (love and passion) and black (solidarity with those who must hide their relationships), with a gold Greek pi, the first letter of 'polyamory'.",
   },
   {
     id: "poly-modern", name: "Polyamory Flag (2022)", category: "Pride & LGBTQ+",
-    flagUrl: fp("Polyamory_flag_with_infinity_heart.svg"),
-    note: "A widely adopted 2022 redesign: a red-blue-black tricolor with a white infinity-heart at the center.",
+    flagUrl: fp("Tricolor_Polyamory_Pride_Flag.svg"),
+    note: "Red Howell's design, chosen in a 2022 PolyamProud poll of over 30,000 people: blue for openness and honesty, red for love and attraction, purple for a united community, a white chevron for growth and a gold heart.",
   },
   {
     id: "straight-ally", name: "Straight Ally Flag", category: "Pride & LGBTQ+",
@@ -193,7 +193,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "thin-blue-line", name: "Thin Blue Line", category: "Civic & Ideological",
     flagUrl: fp("Thin_Blue_Line_Flag_(United_States).svg"),
-    note: "A monochrome US flag with a single blue stripe, used to signal solidarity with law enforcement — and a lightning rod in debates over policing.",
+    note: "A monochrome US flag with a single blue stripe, flown to show support for law enforcement. Its use is also contested in debates over policing.",
   },
   {
     id: "thin-red-line", name: "Thin Red Line", category: "Civic & Ideological",
@@ -223,7 +223,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "earth-flag", name: "Flag of Earth (McConnell)", category: "Civic & Ideological",
     flagUrl: fp("John_McConnell%27s_Flag_of_Earth_1970.svg"),
-    note: "John McConnell's 1969 Earth Day flag: NASA's 'Blue Marble' photograph of Earth on a dark blue field, an emblem of the environmental movement.",
+    note: "John McConnell's Earth Flag, proposed in 1969 and flown at early Earth Day events: a photograph of Earth from space on dark blue. This version uses a 1969 Apollo 10 photo; since 1973 the flag has used NASA's 1972 'Blue Marble'.",
   },
   {
     id: "esperanto", name: "Esperanto Flag", category: "Civic & Ideological",
@@ -238,17 +238,17 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "jolly-roger", name: "Jolly Roger", category: "Civic & Ideological",
     flagUrl: fp("Jolly-roger.svg"),
-    note: "The classic black pirate flag with a white skull over crossed bones — historically a signal of 'no quarter', now a universal pop-culture symbol of rebellion.",
+    note: "The classic black pirate flag with a white skull over crossed bones. Pirates flew a black flag to demand surrender with mercy promised, and a red one to threaten no quarter. Today it is a pop-culture symbol of rebellion.",
   },
   {
     id: "red-cross", name: "Red Cross", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_the_Red_Cross.svg"),
-    note: "A red cross on white, protected under the Geneva Conventions as a symbol of medical neutrality — the reverse of the Swiss flag, honoring the movement's Swiss founder.",
+    note: "A red cross on white, made by reversing the colours of the Swiss flag and adopted at the first Geneva Convention in 1864. It is protected as a sign of medical neutrality.",
   },
   {
     id: "red-crescent", name: "Red Crescent", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_the_Red_Crescent.svg"),
-    note: "The equivalent humanitarian emblem used across much of the Muslim world, carrying the same protected status as the Red Cross.",
+    note: "The equivalent emblem used across much of the Muslim world, first used by the Ottoman Empire in the 1870s and recognized in 1929. It has the same protected status as the Red Cross.",
   },
   {
     id: "red-crystal", name: "Red Crystal", category: "Civic & Ideological",
@@ -265,7 +265,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "pan-slavic", name: "Pan-Slavic Flag", category: "Pan-National & Ethnic",
     flagUrl: fp("Pan-Slavic_flag.svg"),
-    note: "Adopted at the 1848 Prague Slavic Congress, this blue-white-red tricolor inspired the flags of Russia, Serbia, Slovakia, Slovenia, and others.",
+    note: "Defined at the 1848 Prague Slavic Congress from the colours of the Russian flag. Its blue, white and red appear in the flags of Slovakia, Slovenia, Croatia, Czechia and other Slavic nations.",
   },
   {
     id: "pan-african", name: "Pan-African Flag (UNIA)", category: "Pan-National & Ethnic",
@@ -275,17 +275,17 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "amazigh", name: "Berber / Amazigh Flag", category: "Pan-National & Ethnic",
     flagUrl: fp("Berber_flag.svg"),
-    note: "Blue, green, and yellow bands with a red Yaz (ⵣ) — the Tifinagh letter for the free Amazigh people of North Africa.",
+    note: "Blue (the sea), green (the mountains) and yellow (the desert) with a red yaz (ⵣ), the Tifinagh letter for the 'free man' that Amazigh means. The World Amazigh Congress made it official in 1997.",
   },
   {
     id: "romani", name: "Romani Flag", category: "Pan-National & Ethnic",
     flagUrl: fp("Flag_of_the_Romani_people.svg"),
-    note: "Adopted at the 1971 World Romani Congress: blue sky over green earth with a red 16-spoke chakra echoing the wheel of the Indian flag, marking Romani origins in India.",
+    note: "Adopted at the first World Romani Congress in 1971: blue for the heavens over green for the earth, with a red 16-spoke wheel (chakra) recalling Romani roots in India.",
   },
   {
     id: "sami", name: "Sámi Flag", category: "Pan-National & Ethnic",
     flagUrl: fp("Sami_flag.svg"),
-    note: "The flag of the indigenous Sámi of northern Scandinavia, adopted in 1986; its offset circle represents the sun (red) and moon (blue).",
+    note: "The flag of the Indigenous Sámi of northern Norway, Sweden, Finland and Russia, designed by Astrid Båhl and adopted in 1986. Its circle stands for the sun (red) and the moon (blue).",
   },
   {
     id: "assyrian", name: "Assyrian Flag", category: "Pan-National & Ethnic",
@@ -312,7 +312,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "mapuche", name: "Mapuche Flag (Wenüfoye)", category: "Indigenous Peoples",
     flagUrl: fp("Flag_of_the_Mapuches_(1992).svg"),
-    note: "The 1992 flag of the Mapuche people of Chile and Argentina, centered on a kultrun drag and a stepped cross (guñelve) star.",
+    note: "The Wenufoye, adopted in 1992 by the Mapuche organisation Aukiñ Wallmapu Ngulam: blue, green and red bands with stepped white borders, centred on a kultrun (ceremonial drum). The Mapuche live in Chile and Argentina.",
   },
   {
     id: "maori", name: "Māori Flag (Tino Rangatiratanga)", category: "Indigenous Peoples",
@@ -330,14 +330,14 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "Bernard Namok's 1992 design with a white dhari (headdress) and a five-pointed star for the island groups, between green stripes for the land.",
   },
   {
-    id: "vergina", name: "Sun of Vergina (Macedonian Greeks)", category: "Indigenous Peoples",
+    id: "vergina", name: "Sun of Vergina (Macedonian Greeks)", category: "Pan-National & Ethnic",
     flagUrl: fp("Flag_of_Greek_Macedonia.svg"),
-    note: "A 16-rayed golden sun on blue — the Argead star found at the royal tombs of Vergina — used as an emblem of Greek Macedonia.",
+    note: "A 16-rayed golden sun on blue, after the star on a golden larnax from the royal tombs at Vergina (ancient Aigai), used as an emblem of Greek Macedonia.",
   },
   {
     id: "kanaka-maoli", name: "Kanaka Maoli (Native Hawaiian)", category: "Indigenous Peoples",
     flagUrl: fp("Kanaka_Maoli_flag.svg"),
-    note: "An indigenous Hawaiian flag with a green-red-yellow field and a central shield flanked by crossed kāhili (royal standards) over a paddle.",
+    note: "Gene Simeona's flag, made public in 2001: nine green, red and yellow stripes with a green shield bearing a puela (a chief's canoe pennant of kapa cloth) crossed by two paddles. His claim that it was the Hawaiian Kingdom's first flag is unverified.",
   },
   {
     id: "wiphala-id", name: "Wiphala", category: "Indigenous Peoples",
@@ -369,12 +369,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "somaliland", name: "Somaliland", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Somaliland.svg"),
-    note: "The flag of the self-declared republic that broke from Somalia in 1991: green with the Islamic shahada, white, and red with a black star. Recognized by no UN member.",
+    note: "The flag, adopted in 1996, of the self-declared republic that broke from Somalia in 1991: green with the Islamic shahada, white with a black star, and red. Israel became the first UN member to recognize it, in December 2025.",
   },
   {
     id: "transnistria", name: "Transnistria", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Transnistria_(state).svg"),
-    note: "The breakaway sliver of Moldova is the only territory still officially flying the Soviet hammer and sickle on its flag.",
+    note: "The breakaway region of Moldova keeps the Soviet hammer and sickle on its state flag, one of the very few flags anywhere that still does.",
   },
   {
     id: "abkhazia", name: "Abkhazia", category: "Separatist & Autonomous",
@@ -389,7 +389,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "trnc", name: "Northern Cyprus (TRNC)", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_the_Turkish_Republic_of_Northern_Cyprus.svg"),
-    note: "An inverted-color Turkish flag with two red stripes, used by the Turkish-occupied north of Cyprus, recognized only by Turkey.",
+    note: "An inverted-colour Turkish flag with two red stripes, flown by the self-declared state in the north of Cyprus, which only Turkey recognizes.",
   },
   {
     id: "east-turkestan", name: "East Turkestan (Kökbayraq)", category: "Separatist & Autonomous",
@@ -409,7 +409,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "kanaky", name: "Kanaky (FLNKS)", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_FLNKS.svg"),
-    note: "The Kanak independence flag of New Caledonia, with a yellow sun and a flèche faîtière roof-spear, flown officially alongside the French tricolor.",
+    note: "The Kanak independence flag of New Caledonia, with a yellow sun bearing a flèche faîtière roof-spear. Since 2010 most communes fly it alongside the French tricolour.",
   },
   {
     id: "azawad", name: "Azawad", category: "Separatist & Autonomous",
@@ -423,8 +423,8 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   },
   {
     id: "cabinda", name: "Cabinda", category: "Separatist & Autonomous",
-    flagUrl: fp("Flag_of_the_Republic_of_Cabinda.svg"),
-    note: "The flag of the oil-rich Angolan exclave whose separatists have long sought independence, bearing the Simulambuco monument.",
+    flagUrl: fp("Flag_of_Cabinda_(FLEC_propose).svg"),
+    note: "The flag raised when the FLEC movement declared Cabinda, the oil-rich Angolan exclave, independent in 1975, and still used by most FLEC factions: blue, yellow and red bands with a white star on a green triangle in a yellow disc.",
   },
   {
     id: "gagauzia", name: "Gagauzia", category: "Separatist & Autonomous",
@@ -434,7 +434,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "ryukyu-indep", name: "Ryukyu Independence", category: "Separatist & Autonomous",
     flagUrl: fp("Ryukyu_independence_flag.svg"),
-    note: "A blue flag with the Shō dynasty's three-comma mitsudomoe, used by advocates of independence for Okinawa and the Ryukyu Islands.",
+    note: "The three-star flag of the Kariyushi Club, an Okinawan party campaigning for independence for the Ryukyu Islands.",
   },
   {
     id: "cascadia", name: "Cascadia (Doug Flag)", category: "Separatist & Autonomous",
@@ -446,7 +446,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "sealand", name: "Principality of Sealand", category: "Micronations",
     flagUrl: fp("Flag_of_Sealand.svg"),
-    note: "A WWII anti-aircraft platform off the English coast, declared a principality in 1967 and still defended by the Bates family.",
+    note: "A WWII anti-aircraft fort off the English coast, occupied by Paddy Roy Bates and declared a principality in 1967. His family still holds it.",
   },
   {
     id: "molossia", name: "Republic of Molossia", category: "Micronations",
@@ -471,7 +471,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "rose-island", name: "Republic of Rose Island", category: "Micronations",
     flagUrl: fp("Rose_Island_Micronation_flag.svg"),
-    note: "A 1968 artificial platform in the Adriatic that declared independence in Esperanto, before the Italian navy demolished it months later.",
+    note: "A platform built in the Adriatic by engineer Giorgio Rosa, declared independent in 1968 with Esperanto as its official language. Italy seized it weeks later and demolished it in 1969.",
   },
   {
     id: "conch-republic", name: "Conch Republic (Key West)", category: "Micronations",
@@ -486,7 +486,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "aerican", name: "Aerican Empire", category: "Micronations",
     flagUrl: fp("Flag_of_Aerica.svg"),
-    note: "A whimsical micronation founded in 1987 that claims a piece of Mars and Pluto; its flag bears a giant yellow smiley face.",
+    note: "A Canadian micronation founded for fun in 1987 by Eric Lis and friends; for its first decade it claimed a galaxy of imaginary planets. Its flag swaps the Canadian maple leaf for a yellow smiley face.",
   },
   {
     id: "asgardia", name: "Asgardia (Space Nation)", category: "Micronations",
@@ -496,12 +496,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "liberland", name: "Liberland", category: "Micronations",
     flagUrl: fp("Flag_of_Liberland.svg"),
-    note: "A libertarian micronation proclaimed in 2015 on a disputed scrap of land between Croatia and Serbia that neither country claims.",
+    note: "A libertarian micronation proclaimed in 2015 on Gornja Siga, a strip of Danube floodplain between Croatia and Serbia that neither country claims.",
   },
   {
     id: "atlantium", name: "Empire of Atlantium", category: "Micronations",
     flagUrl: fp("Bandera_d%27Atlantium.svg"),
-    note: "An Australian-based micronation promoting global citizenship, whose flag bears a lemniscate (infinity) symbol.",
+    note: "An Australian micronation founded by three Sydney teenagers in 1981, with a mostly online citizenry from over 100 countries. Its flag is a sky-blue, yellow and orange tricolour.",
   },
   {
     id: "glacier-republic", name: "Glacier Republic", category: "Micronations",
@@ -569,7 +569,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "ics-lima", name: "Lima (L)", category: "Maritime & Signal",
     flagUrl: fp("ICS_Lima.svg"),
-    note: "A yellow-and-black checkerboard. Alone: 'You should stop your vessel instantly.'",
+    note: "Yellow and black quarters. Alone: 'You should stop your vessel instantly.'",
   },
   {
     id: "ics-mike", name: "Mike (M)", category: "Maritime & Signal",
@@ -599,7 +599,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "ics-romeo", name: "Romeo (R)", category: "Maritime & Signal",
     flagUrl: fp("ICS_Romeo.svg"),
-    note: "A yellow cross on red. Used mainly in coded groups and to acknowledge signals.",
+    note: "A yellow cross on red. Flown alone it has no meaning in the International Code of Signals; before 1969 it meant 'The way is off my ship.'",
   },
   {
     id: "ics-sierra", name: "Sierra (S)", category: "Maritime & Signal",
@@ -614,7 +614,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "ics-uniform", name: "Uniform (U)", category: "Maritime & Signal",
     flagUrl: fp("ICS_Uniform.svg"),
-    note: "A red-and-white checkerboard. Alone it is an urgent warning: 'You are running into danger.'",
+    note: "Red and white quarters. Alone it is an urgent warning: 'You are running into danger.'",
   },
   {
     id: "ics-victor", name: "Victor (V)", category: "Maritime & Signal",
@@ -651,12 +651,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "iroquois", name: "Iroquois Confederacy (Haudenosaunee)", category: "Indigenous Peoples",
     flagUrl: fp("Flag_of_the_Iroquois_Confederacy.svg"),
-    note: "Based on the Hiawatha Wampum Belt: a central white pine tree flanked by four squares on a purple field, representing the founding Mohawk, Oneida, Onondaga, Cayuga and Seneca nations. Still flown today — the Haudenosaunee even field their own lacrosse team under it.",
+    note: "Based on the Hiawatha Wampum Belt: a white pine tree flanked by four squares on purple, for the five founding nations (Mohawk, Oneida, Onondaga, Cayuga and Seneca). It was designed in the 1980s for the Haudenosaunee national lacrosse team and became the confederacy's symbol.",
   },
   {
     id: "metis", name: "Métis Nation Flag", category: "Indigenous Peoples",
     flagUrl: fp("Métis_flag.svg"),
-    note: "A white infinity symbol on blue (a red variant also exists) — one of North America's oldest Indigenous flags, dating to about 1815. The infinity represents the joining of two peoples and the endurance of the Métis Nation.",
+    note: "A white infinity sign on red (the blue version is the Métis National Council's official flag), flown by Métis fighters before the 1816 Battle of Seven Oaks and often called the oldest patriotic flag native to Canada. The infinity is read as the joining of two cultures.",
   },
   {
     id: "cherokee", name: "Cherokee Nation Flag", category: "Indigenous Peoples",
@@ -673,7 +673,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "tibet", name: "Tibet (Snow Lion Flag)", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Tibet.svg"),
-    note: "Two snow lions holding a flaming jewel before a sunburst mountain. Used by the Tibetan government until 1959 and by the government-in-exile today; banned within China.",
+    note: "Two snow lions holding a flaming jewel before a sunburst mountain. Adopted by the 13th Dalai Lama in 1916 and used until 1959, it is flown by the government-in-exile today and banned in China.",
   },
   {
     id: "sadr", name: "Western Sahara (SADR)", category: "Separatist & Autonomous",
@@ -698,7 +698,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "brittany", name: "Brittany (Gwenn ha Du)", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Brittany.svg"),
-    note: "The 'White and Black': nine stripes for Brittany's historic dioceses and a field of black ermine spots. Designed in 1923, now the region's everyday flag.",
+    note: "The Gwenn ha Du ('White and Black'), designed by Morvan Marchal in 1923: nine stripes for Brittany's historic dioceses and a canton of ermine spots. It is now the region's everyday flag.",
   },
   {
     id: "cornwall", name: "Cornwall (St Piran's Flag)", category: "Separatist & Autonomous",
@@ -708,7 +708,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "tamil-eelam", name: "Tamil Eelam", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Tamil_Eelam.svg"),
-    note: "A roaring tiger before crossed rifles ringed by bayonets — emblem of the proposed independent Tamil state in north-east Sri Lanka.",
+    note: "A roaring tiger bursting through a ring of 33 bullets over crossed bayonets, on red: designated in 1990 as the flag of the proposed independent Tamil state in north-east Sri Lanka.",
   },
   {
     id: "bougainville", name: "Bougainville", category: "Separatist & Autonomous",
@@ -718,7 +718,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "rojava", name: "Rojava (North & East Syria)", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Rojava.svg"),
-    note: "Flag of the Autonomous Administration of North and East Syria — a Kurdish-led, multi-ethnic self-governing region established during the Syrian civil war.",
+    note: "The yellow-red-green tricolour of TEV-DEM, widely flown in Rojava, the Kurdish-led autonomous region of north-east Syria (2012 to 2026), which was fully integrated into the Syrian state in August 2026.",
   },
 
   // ── More Micronations ────────────────────────────────────────────────────
@@ -730,24 +730,24 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "westarctica", name: "Grand Duchy of Westarctica", category: "Micronations",
     flagUrl: fp("Flag_of_Westarctica.svg"),
-    note: "Claims Marie Byrd Land — the one slice of Antarctica no country claims. Its blue-and-white flag now doubles as a vehicle for climate-change awareness.",
+    note: "Claims Marie Byrd Land, the largest part of Antarctica that no country claims. Founded in 2001, it now runs as a non-profit for climate action.",
   },
   {
     id: "uzupis", name: "Republic of Užupis", category: "Micronations",
     flagUrl: fp("Flag_of_Užupis.svg"),
-    note: "A bohemian artists' 'republic' in a Vilnius neighbourhood, declared on 1 April 1997. Its flag shows a hand with a hole in the palm — 'you can't take anything with you.'",
+    note: "A bohemian artists' 'republic' in a Vilnius neighbourhood, declared on 1 April 1997. Its flag shows an open palm with a hole in it, said to stand for openness and for a place no one can own; the palm changes colour with the seasons.",
   },
 
   // ── More Pan-National & Ethnic ───────────────────────────────────────────
   {
     id: "yazidi", name: "Yazidi Flag", category: "Pan-National & Ethnic",
     flagUrl: fp("Flag_of_the_Yazidis.svg"),
-    note: "A golden sun on white with a red-bordered field, used by the Yazidi people of northern Iraq, Syria and beyond; the sun reflects their veneration of light.",
+    note: "A golden sun on red-and-white halves, used by the Yazidi people of northern Iraq, Syria and the diaspora; the sun reflects their veneration of light.",
   },
   {
     id: "pan-celtic", name: "Pan-Celtic Flag", category: "Pan-National & Ethnic",
     flagUrl: fp("Pan-Celtic_flag.svg"),
-    note: "Joins the symbols of the six Celtic nations — Ireland, Scotland, Wales, Brittany, Cornwall and the Isle of Man — used at inter-Celtic festivals.",
+    note: "The flags of the six Celtic nations (Brittany, Cornwall, Ireland, the Isle of Man, Scotland and Wales) around a black triskele. This eight-nation version adds Devon and Galicia.",
   },
 
   // ── More Indigenous Peoples ──────────────────────────────────────────────
@@ -759,7 +759,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "cusco-inca", name: "Cusco / Inca Rainbow", category: "Indigenous Peoples",
     flagUrl: fp("Flag_of_Cusco.svg"),
-    note: "A seven-colour rainbow flag flown over Cusco, Peru and widely embraced as a symbol of Andean and Inca (Tawantinsuyu) Indigenous identity. (Not to be confused with the Pride flag.)",
+    note: "Cusco's seven-colour rainbow flag, introduced in 1973 and made the city's emblem in 1978, widely used as a symbol of Andean and Inca (Tawantinsuyu) identity. Since 2021 it carries the golden Sol de Echenique.",
   },
 
   // ── More Separatist & Autonomous ─────────────────────────────────────────
@@ -813,7 +813,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "united-nations", name: "United Nations", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_the_United_Nations.svg"),
-    note: "A world map seen from the North Pole wrapped in olive branches of peace, on UN blue — adopted 1946.",
+    note: "A world map centred on the North Pole, wrapped in olive branches of peace, on UN blue. The emblem was adopted in 1946 and the flag in 1947.",
   },
   {
     id: "flag-of-europe", name: "Flag of Europe", category: "Civic & Ideological",
@@ -823,7 +823,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "olympic", name: "Olympic Movement", category: "Civic & Ideological",
     flagUrl: fp("Olympic_flag.svg"),
-    note: "Five interlocking rings for the five inhabited continents, in colours chosen so every national flag contains at least one. Designed by Pierre de Coubertin in 1913.",
+    note: "Five interlocking rings for the five inhabited continents. Pierre de Coubertin designed them in 1913 (the flag was first shown in 1914), choosing six colours, the white field included, so that every national flag of the day had at least one.",
   },
   {
     id: "commonwealth", name: "Commonwealth of Nations", category: "Civic & Ideological",
@@ -838,7 +838,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "african-union", name: "African Union", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_the_African_Union.svg"),
-    note: "A gold map of Africa ringed by 55 stars (one per member) on green — flag of the African Union, adopted 2010.",
+    note: "A green map of Africa on a white sunburst, ringed by 55 gold stars for the member states, on green. Adopted in 2010.",
   },
   {
     id: "arab-league", name: "Arab League", category: "Civic & Ideological",
@@ -863,7 +863,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "sikh", name: "Sikh Nishan Sahib", category: "Civic & Ideological",
     flagUrl: fp("Nishan_Sahib.svg"),
-    note: "The saffron (or blue) triangular flag bearing the Khanda emblem, flown at every gurdwara — the standard of the Sikh faith.",
+    note: "The saffron (or navy blue) triangular flag bearing the Khanda emblem, flown at gurdwaras around the world as the standard of the Sikh faith.",
   },
   {
     id: "jain", name: "Jain Flag", category: "Civic & Ideological",
@@ -888,12 +888,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "oas", name: "Organization of American States", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_the_Organization_of_American_States.svg"),
-    note: "The member states' flags furled around a central staff on blue — the main political body of the Americas.",
+    note: "The OAS seal, a ring of the member states' flags, on blue. The OAS is the main political body of the Americas.",
   },
   {
     id: "oic", name: "Organisation of Islamic Cooperation", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_the_Organisation_of_Islamic_Cooperation.svg"),
-    note: "A red crescent within a white disc tilted on green — the 57-member bloc that calls itself the collective voice of the Muslim world.",
+    note: "A green crescent around a globe with the Kaaba at its centre, on white: since 2011 the flag of the 57-member bloc that calls itself the collective voice of the Muslim world.",
   },
   {
     id: "scouts", name: "World Scout Movement", category: "Civic & Ideological",
@@ -903,12 +903,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "eaeu", name: "Eurasian Economic Union", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_the_Eurasian_Economic_Union.svg"),
-    note: "A circle of gold lines forming a stylised globe on white — the Russia-led economic union of post-Soviet states.",
+    note: "The union's emblem on white: blue and gold sweeps around a circle holding a map of Eurasia, adopted in 2014 for the Russia-led economic union of post-Soviet states.",
   },
   {
     id: "mercosur", name: "Mercosur", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_Mercosur.svg"),
-    note: "The Southern Cross over a green wreath on blue — South America's main trade bloc.",
+    note: "Four blue stars of the Southern Cross over a green line (the horizon) on white, above the name MERCOSUR. The stars also stand for the four founders: Argentina, Brazil, Paraguay and Uruguay.",
   },
   {
     id: "caricom", name: "CARICOM", category: "Civic & Ideological",
@@ -930,7 +930,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "khalistan", name: "Khalistan", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Khalistan.svg"),
-    note: "A yellow field with the Khanda — flag of the movement for a sovereign Sikh state in the Punjab.",
+    note: "Saffron-yellow and blue halves with a black Khanda: a flag of the movement for a sovereign Sikh state in the Punjab.",
   },
   {
     id: "aceh", name: "Aceh (Free Aceh Movement)", category: "Separatist & Autonomous",
@@ -945,7 +945,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "tigray", name: "Tigray", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_the_Tigray_Region.svg"),
-    note: "A red field with a central yellow sunburst — flag of Ethiopia's northern Tigray Region.",
+    note: "Red with a yellow triangle at the hoist and a yellow star: the flag of Ethiopia's northern Tigray Region.",
   },
   {
     id: "katanga", name: "Katanga", category: "Separatist & Autonomous",
@@ -955,12 +955,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "zanzibar", name: "Zanzibar", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Zanzibar.svg"),
-    note: "Black, blue and green bands with the green flag of Tanzania in the canton — flag of the semi-autonomous archipelago of Tanzania.",
+    note: "Blue, black and green bands with the flag of Tanzania in the canton: adopted in 2005 for the semi-autonomous archipelago of Tanzania.",
   },
   {
     id: "bangsamoro", name: "Bangsamoro", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Bangsamoro.svg"),
-    note: "Green with a yellow sword, crescent and seven-rayed star — flag of the Bangsamoro autonomous region of the southern Philippines.",
+    note: "A green-white-red tricolour with a yellow crescent and seven-pointed star and a white kris (sword): adopted in 2019 for the Bangsamoro autonomous region of the southern Philippines.",
   },
   {
     id: "shan", name: "Shan State", category: "Separatist & Autonomous",
@@ -972,12 +972,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "choctaw", name: "Choctaw Nation", category: "Indigenous Peoples",
     flagUrl: fp("Flag_of_the_Choctaw_Nation.svg"),
-    note: "A blue field with the Choctaw seal — an unstrung bow, three arrows and a peace pipe — of the Choctaw Nation of Oklahoma.",
+    note: "A purple field with the Great Seal of the Choctaw Nation of Oklahoma: an unstrung bow, three arrows and a smoking pipe-hatchet.",
   },
   {
     id: "chickasaw", name: "Chickasaw Nation", category: "Indigenous Peoples",
     flagUrl: fp("Flag_of_the_Chickasaw_Nation.svg"),
-    note: "A Chickasaw warrior emblem on a light field — flag of one of the 'Five Tribes' of the American South-east.",
+    note: "An indigo field with the seal of the Chickasaw Nation, which shows the warrior chief Tishomingo: one of the 'Five Tribes' moved from the American South-east to Oklahoma.",
   },
   {
     id: "muscogee", name: "Muscogee (Creek) Nation", category: "Indigenous Peoples",
@@ -1023,7 +1023,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "andalusia", name: "Andalusia", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Andalusia.svg"),
-    note: "Green-white-green with the coat of arms of Hercules — flag of Spain's most populous autonomous community and of Andalusian nationalism.",
+    note: "Green-white-green bands, often shown with the arms of Hercules: the flag of Spain's most populous autonomous community and of Andalusian nationalism.",
   },
   {
     id: "canary-islands", name: "Canary Islands", category: "Separatist & Autonomous",
@@ -1043,7 +1043,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "vojvodina", name: "Vojvodina", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Vojvodina.svg"),
-    note: "Red-blue-green bands with a wreathed star — flag of the multi-ethnic autonomous province of northern Serbia.",
+    note: "Red, blue and white bands, the blue widest, with three yellow stars for Bačka, Banat and Syrmia: the flag of the multi-ethnic autonomous province of northern Serbia.",
   },
   {
     id: "bavaria", name: "Bavaria (Lozengy)", category: "Separatist & Autonomous",
@@ -1072,21 +1072,21 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "osage", name: "Osage Nation", category: "Indigenous Peoples",
     flagUrl: fp("Flag_of_the_Osage_Nation.svg"),
-    note: "A blue field with an eagle feather, pipe and the four-pointed star of the Osage Nation of Oklahoma.",
+    note: "A light-blue field with the Osage Nation seal: a downward-pointing arrowhead bearing an eagle-feather prayer fan, crossed by a red peace pipe.",
   },
 
   // ── More Civic & Ideological ─────────────────────────────────────────────
   {
     id: "antarctica", name: "Antarctica (Bartram)", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_Antarctica.svg"),
-    note: "A white outline of the continent on UN blue — Graham Bartram's widely-used flag for the only land governed by an international treaty, not a nation.",
+    note: "A white outline of the continent on blue: Graham Bartram's widely used flag for Antarctica, which is governed under an international treaty rather than by any one nation.",
   },
 
   // ── More Indigenous Peoples (tribal nations) ─────────────────────────────
   {
     id: "mohawk-warrior", name: "Mohawk Warrior (Unity)", category: "Indigenous Peoples",
     flagUrl: fp("Mohawk_Warrior_Flag.svg"),
-    note: "A profile of a Native warrior before a red sun on red — the Kanien'kehá:ka 'Unity' flag, widely flown as a pan-Indigenous symbol of resistance since the 1990 Oka Crisis.",
+    note: "Louis Karoniaktajeh Hall's 'Unity' flag: a Kanien'kehá:ka warrior's profile before a yellow sunburst on red. Flown at the Kanesatake and Kahnawake blockades in the 1990 Oka Crisis, it is widely seen as a symbol of Indigenous resistance.",
   },
   {
     id: "rapa-nui", name: "Rapa Nui (Easter Island)", category: "Indigenous Peoples",
@@ -1096,7 +1096,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "n-cheyenne", name: "Northern Cheyenne", category: "Indigenous Peoples",
     flagUrl: fp("Flag_of_the_Northern_Cheyenne.svg"),
-    note: "Flag of the Northern Cheyenne Nation of Montana, the 'Morning Star People'.",
+    note: "Flag of the Northern Cheyenne Nation of Montana, the 'Morning Star People'. Its white emblem on blue is the Morning Star.",
   },
   {
     id: "san-carlos-apache", name: "San Carlos Apache", category: "Indigenous Peoples",
@@ -1158,7 +1158,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "tuva", name: "Tuva", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Tuva.svg"),
-    note: "A blue field split by yellow stripes — flag of the Tuvan republic of southern Siberia, an independent state from 1921–44.",
+    note: "A white Y-shaped band on blue with a yellow triangle at the hoist: the Tuvan republic of southern Siberia, which was the nominally independent Tuvan People's Republic from 1921 to 1944.",
   },
   {
     id: "karelia", name: "Karelia", category: "Separatist & Autonomous",
@@ -1211,8 +1211,8 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   },
   {
     id: "pride-queer", name: "Queer Pride Flag", category: "Pride & LGBTQ+",
-    flagUrl: fp("Queer_Pride_Flag.svg"),
-    note: "Lavender, white and green bands — an umbrella flag reclaiming 'queer' for the whole community.",
+    flagUrl: fp("Queer_Flag.svg"),
+    note: "A 2015 queer flag: blue and pink for same-gender attraction, orange and green for non-binary people, and black and white for agender, asexual and aromantic people. It is less widely known than the rainbow flag.",
   },
   {
     id: "pride-leather", name: "Leather Pride Flag", category: "Pride & LGBTQ+",
@@ -1222,7 +1222,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "pride-bear", name: "Bear Brotherhood Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Bear_Brotherhood_flag.svg"),
-    note: "Earthy brown-to-tan stripes with a bear paw — for the burly, hairy 'bear' community of gay culture.",
+    note: "Craig Byrnes's 1995 International Bear Brotherhood flag: seven stripes from dark brown through tan, white and grey to black, with a bear paw, for the 'bear' community of gay culture.",
   },
   {
     id: "pride-rubber", name: "Rubber Pride Flag", category: "Pride & LGBTQ+",
@@ -1269,17 +1269,17 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "turkic-states", name: "Organization of Turkic States", category: "Pan-National & Ethnic",
     flagUrl: fp("Flag_of_the_Organization_of_Turkic_States.svg"),
-    note: "A sky-blue field with the emblems of its member states — a pan-Turkic body spanning Turkey to Central Asia.",
+    note: "Adopted in 2012, it combines symbols of the four founding members: Kazakhstan's sky blue, Kyrgyzstan's sun, Azerbaijan's star and Turkey's crescent.",
   },
   {
     id: "pan-iranian", name: "Pan-Iranian Flag", category: "Pan-National & Ethnic",
     flagUrl: fp("Pan_Iranian_flag.svg"),
-    note: "A green-white-red tricolour with a golden lion and sun — a symbol of pan-Iranian (Iranic peoples') unity.",
+    note: "The flag of the Pan-Iranist Party, which calls for the unity of the Iranian peoples.",
   },
   {
     id: "hispanidad", name: "Flag of the Hispanic People", category: "Pan-National & Ethnic",
     flagUrl: fp("Flag_of_the_Hispanic_People.svg"),
-    note: "Three crosses on white with a blazing sun — representing the shared heritage of the Spanish-speaking world (Hispanidad).",
+    note: "Three purple crosses (Columbus's three ships) with a golden sun rising behind the middle one, on white: Uruguayan army captain Ángel Camblor's 1932 flag for the Spanish-speaking world.",
   },
   {
     id: "yoruba", name: "Yoruba People", category: "Pan-National & Ethnic",
@@ -1289,7 +1289,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "nordic-council", name: "Nordic Council", category: "Pan-National & Ethnic",
     flagUrl: fp("Flag_of_the_Nordic_Council.svg"),
-    note: "A white swan on blue — the symbol of Nordic cooperation among Denmark, Norway, Sweden, Finland and Iceland.",
+    note: "A white swan in a blue circle: the symbol of official Nordic cooperation among Denmark, Finland, Iceland, Norway and Sweden, with the Faroe Islands, Greenland and Åland.",
   },
   {
     id: "hmong", name: "Hmong Flag", category: "Pan-National & Ethnic",
@@ -1325,7 +1325,8 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   },
   {
     id: "taino", name: "Taíno Flag", category: "Indigenous Peoples",
-    flagUrl: fp("Taino_flag.svg"),
+    // The old file was the flag of Taino, a town in Italy; Commons has no Taíno flag.
+    flagUrl: "",
     note: "A revival symbol of the Taíno, the Indigenous people of the Caribbean encountered by Columbus in 1492.",
   },
   {
@@ -1363,7 +1364,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "wales", name: "Wales (Y Ddraig Goch)", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Wales.svg"),
-    note: "The red dragon on green and white — a Welsh national symbol that flies no place on the Union Jack.",
+    note: "The red dragon on green and white, the national flag of Wales, which is not represented on the Union Jack.",
   },
   {
     id: "england", name: "England (St George)", category: "Separatist & Autonomous",
@@ -1393,7 +1394,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "crimea", name: "Crimea", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Crimea.svg"),
-    note: "The flag of the contested Crimean peninsula, annexed by Russia in 2014.",
+    note: "The flag of the Crimean peninsula, annexed by Russia in 2014; most countries still regard it as part of Ukraine.",
   },
   {
     id: "rif-republic", name: "Republic of the Rif", category: "Separatist & Autonomous",
@@ -1408,7 +1409,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "balochistan", name: "Balochistan", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Balochistan.svg"),
-    note: "A symbol of Baloch nationalism spanning Pakistan, Iran and Afghanistan.",
+    note: "The flag of Pakistan's Balochistan province, homeland of the Baloch, whose nationalist movement spans Pakistan, Iran and Afghanistan.",
   },
   {
     id: "south-yemen", name: "South Yemen", category: "Separatist & Autonomous",
@@ -1435,12 +1436,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "kugelmugel", name: "Republic of Kugelmugel", category: "Micronations",
     flagUrl: fp("Flag_of_Kugelmugel.svg"),
-    note: "A spherical house turned micronation in Vienna, declared by artist Edwin Lipburger in 1984.",
+    note: "A spherical house built by artist Edwin Lipburger, who declared it a micronation in 1976 after a planning dispute; Vienna later gave it 'asylum' in the Prater park.",
   },
   {
     id: "wirtland", name: "Wirtland", category: "Micronations",
     flagUrl: fp("Flag_of_Wirtland.svg"),
-    note: "One of the first 'countries' to exist purely online, founded in 2008.",
+    note: "An internet-based micronation founded in 2008, with no physical territory.",
   },
   {
     id: "slowjamastan", name: "Slowjamastan", category: "Micronations",
@@ -1450,7 +1451,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "akhzivland", name: "Akhzivland", category: "Micronations",
     flagUrl: fp("Flag_of_Akhzivland.svg"),
-    note: "A beachside micronation on the Israeli coast founded by Eli Avivi in the 1970s.",
+    note: "A beachside micronation on the Israeli coast north of Nahariya, founded by Eli Avivi in 1971.",
   },
   {
     id: "filettino", name: "Principality of Filettino", category: "Micronations",
@@ -1467,12 +1468,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "wy", name: "Principality of Wy", category: "Micronations",
     flagUrl: fp("Flag_of_the_Principality_of_Wy.svg"),
-    note: "A Sydney household that declared itself a principality in 2004 after a 10-year dispute with the council over a driveway — its 'prince' was a sculptor.",
+    note: "Artist Paul Delprat declared his Mosman home in Sydney a principality in 2004, after a driveway dispute with the local council that had run since 1993.",
   },
   {
     id: "redonda", name: "Kingdom of Redonda", category: "Micronations",
     flagUrl: fp("Flag_of_the_Kingdom_of_Redonda.svg"),
-    note: "A tiny uninhabited Caribbean island whose whimsical 'kingship' has been passed down through a line of writers and poets since the 1860s.",
+    note: "A tiny uninhabited Caribbean island whose whimsical 'kingship', by a legend dating to 1865, has passed down through a line of writers.",
   },
   {
     id: "celestia", name: "Nation of Celestial Space (Celestia)", category: "Micronations",
@@ -1487,7 +1488,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "outer-baldonia", name: "Principality of Outer Baldonia", category: "Micronations",
     flagUrl: fp("Flag_of_Outer_Baldonia.svg"),
-    note: "A rocky Nova Scotian island bought by a tuna fisherman in 1948, who proclaimed a 'principality' where citizens had the right to lie about their catches.",
+    note: "A rocky Nova Scotian island where American businessman and tuna angler Russell Arundel founded a 'principality' in 1949; its charter gave fishermen the right to lie about their catches.",
   },
   {
     id: "trinidad-hickey", name: "Principality of Trinidad", category: "Micronations",
@@ -1504,7 +1505,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "flandrensis", name: "Grand Duchy of Flandrensis", category: "Micronations",
     flagUrl: fp("Flag_of_Flandrensis.svg"),
-    note: "Claims five uninhabited Antarctic islands and campaigns on climate change — uniquely, it wants NO one to live on its melting territory.",
+    note: "Claims five uninhabited islands off West Antarctica to campaign on climate change, and says it does not want anyone to live on its land.",
   },
   {
     id: "elleore", name: "Kingdom of Elleore", category: "Micronations",
@@ -1519,12 +1520,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "holy-reunion", name: "Holy Empire of Reunion", category: "Micronations",
     flagUrl: fp("Flag_of_the_Holy_Empire_of_Reunion.svg"),
-    note: "Created in 1997 by Brazilian law students as a parody of the French overseas department of Réunion.",
+    note: "Founded in 1997 by law students in Rio de Janeiro as a political and constitutional simulation; it claims the French island of Réunion.",
   },
   {
     id: "aigues-mortes", name: "Principality of Aigues-Mortes", category: "Micronations",
     flagUrl: fp("Flag_of_Principality_of_Aigues-Mortes.svg"),
-    note: "The walled French city declared itself a principality in 2010 as a publicity stunt, citing a local legend of Louis IX ennobling a squire.",
+    note: "A tongue-in-cheek principality founded in 2010 to promote the walled French town, with an invented legend that the dying Louis IX granted the land to a loyal squire.",
   },
   {
     id: "snake-hill", name: "Principality of Snake Hill", category: "Micronations",
@@ -1534,12 +1535,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "jamtland", name: "Republic of Jämtland", category: "Micronations",
     flagUrl: fp("Unofficial_Flag_of_Jamtland.svg"),
-    note: "A Swedish cultural micronation basing its claim on Jämtland's autonomy before 1178, celebrated with an annual festival.",
+    note: "A Swedish cultural micronation founded in 1964, basing its claim on Jämtland's independence before 1178 and celebrated at the annual Storsjöyran festival.",
   },
   {
     id: "llanrwst", name: "Free Borough of Llanrwst", category: "Micronations",
     flagUrl: fp("Flag_of_the_Free_Borough_of_Llanrwst.svg"),
-    note: "A Welsh town declared a 'free borough' by Prince Llywelyn ap Gruffudd in 1276; it long claimed to lie outside the Diocese of St Asaph.",
+    note: "A Welsh market town on the 13th-century border between Welsh and English rule, whose uncertain status gave rise to the saying 'Wales, England and Llanrwst'. A story that it applied to join the UN in the 1940s has no contemporary evidence.",
   },
   {
     id: "vevcani", name: "Republic of Vevčani", category: "Micronations",
@@ -1549,7 +1550,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "frestonia", name: "Frestonia", category: "Micronations",
     flagUrl: fp("Flag_of_Frestonia.svg"),
-    note: "A community of Notting Hill squatters facing eviction in 1977 voted to secede, naming writers and musicians among their ministers.",
+    note: "Squatters on Freston Road in Notting Hill, facing eviction, declared independence from the UK in 1977; actor David Rappaport became the 'foreign minister'.",
   },
   {
     id: "austenasia", name: "Empire of Austenasia", category: "Micronations",
@@ -1559,7 +1560,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "islands-refreshment", name: "Islands of Refreshment", category: "Micronations",
     flagUrl: fp("Flag_of_the_Islands_of_Refreshment.svg"),
-    note: "Jonathan Lambert proclaimed himself ruler of remote Tristan da Cunha in 1811, before drowning months later. Britain annexed the islands soon after.",
+    note: "American sailor Jonathan Lambert proclaimed himself ruler of Tristan da Cunha in 1811 and drowned the next year. Britain annexed the islands in 1816.",
   },
   {
     id: "elgaland-vargaland", name: "Elgaland-Vargaland", category: "Micronations",
@@ -1594,7 +1595,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "msimbati", name: "Sultanate of M'Simbati", category: "Micronations",
     flagUrl: fp("Sultanate_of_M'Simbati_flag.svg"),
-    note: "A Briton declared his coastal property in what was then Tanganyika a sultanate in 1959, proclaiming himself sultan.",
+    note: "Englishman Latham Leslie Moore declared his coastal property in what was then Tanganyika a sultanate in 1959, proclaiming himself sultan.",
   },
   {
     id: "morac-songhrati", name: "Republic of Morac-Songhrati-Meads", category: "Micronations",
@@ -1632,7 +1633,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "freedonia", name: "Principality of Freedonia", category: "Micronations",
     flagUrl: "", noFlag: true, tier: 4,
-    note: "College students envisioned a libertarian state (1997–2004) but never acquired territory beyond the founder's home in Boston.",
+    note: "A libertarian project started by US teenagers in 1992 and formalized in 1997; a 2001 bid to lease land in Somaliland was rejected, so it never held territory.",
   },
   {
     id: "avram", name: "Grand Duchy of Avram", category: "Micronations",
@@ -1654,12 +1655,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "disability-pride", name: "Disability Pride Flag", category: "Civic & Ideological",
     flagUrl: fp("Disability_Pride_Flag.svg"),
-    note: "A charcoal field with a diagonal band of five colours — Ann Magill's 2019 design for the disability community.",
+    note: "Ann Magill's flag: five muted stripes cutting diagonally across a charcoal field. She drew a lightning-bolt version in 2016 and redesigned it in 2021 to be safe for people with visual and photosensitive conditions.",
   },
   {
     id: "vegan-flag", name: "Vegan Flag", category: "Civic & Ideological",
     flagUrl: fp("Vegan_flag.svg"),
-    note: "Two blue and green triangles forming a 'V' — a 2017 international symbol of veganism.",
+    note: "Green and blue triangles framing a white 'V': the international vegan flag, designed by Israeli designer Gad Hakimi and launched in 2017.",
   },
   {
     id: "ecology-flag", name: "Ecology Flag", category: "Civic & Ideological",
@@ -1668,8 +1669,8 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   },
   {
     id: "peace-flag", name: "Peace Flag (PACE)", category: "Civic & Ideological",
-    flagUrl: fp("Flag_of_Peace.svg"),
-    note: "The rainbow 'PACE' banner widely flown in peace marches, especially in Italy.",
+    flagUrl: fp("PACE-flag.svg"),
+    note: "The rainbow banner with the Italian word PACE ('peace'), first carried at a peace march in Italy in 1961 and widely flown at peace marches since.",
   },
   {
     id: "paralympic", name: "Paralympic Movement", category: "Civic & Ideological",
@@ -1703,7 +1704,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "Blue with gold sun and silver moon — the Hungarian-speaking Székely people of Transylvania, Romania." },
   { id: "kashubia", name: "Kashubians", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_Kashubia.svg"),
-    note: "A black griffin on gold — the Kashubs, a West Slavic people of northern Poland." },
+    note: "Black and gold, the colours of the Kashubian griffin: the flag of the Kashubs, a West Slavic people of northern Poland." },
   { id: "rusyn", name: "Rusyns (Carpatho-Ruthenia)", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_Carpatho-Ukraine.svg"),
     note: "An East Slavic people of the Carpathians spread across Ukraine, Slovakia and Poland." },
@@ -1712,7 +1713,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "A yellow-and-blue banner for the Silesian people of southern Poland and Czechia." },
   { id: "moravia", name: "Moravia", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_Moravia.svg"),
-    note: "A checkered red-and-white eagle — the historic Moravian lands of the Czech Republic." },
+    note: "Yellow over red, a bicolour often flown for Moravia, the historic land of the eastern Czech Republic. Its coat of arms is a red-and-white chequered eagle on blue." },
   { id: "aromanians", name: "Aromanians", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_the_Aromanians.svg"),
     note: "A Latin-speaking people scattered across Greece, Albania, North Macedonia and Romania." },
@@ -1721,10 +1722,10 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "A green field with the white Camunian rose — the Lombard region and its identity in northern Italy." },
   { id: "tyrol", name: "Tyrol", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_Tirol.svg"),
-    note: "A red eagle on white — the Alpine people of Tyrol, split between Austria and Italy." },
+    note: "White over red, the colours of the Tyrolean eagle: the flag of Austria's state of Tyrol, a region whose southern part is now in Italy." },
   { id: "aragon", name: "Aragon", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_Aragon.svg"),
-    note: "Red-and-gold bars with crowns — the historic kingdom and region of north-east Spain." },
+    note: "Four red bars on gold with the Aragonese coat of arms: the historic kingdom and region of north-east Spain." },
   { id: "valencia", name: "Valencian Community", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_the_Valencian_Community_(2x3).svg"),
     note: "The Senyera Coronada — a crowned blue stripe added to the Aragonese bars, for Valencia." },
@@ -1748,7 +1749,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "One of the world's smallest ethno-religious groups, centred on Mount Gerizim near Nablus." },
   { id: "ashanti", name: "Ashanti", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_Ashanti.svg"),
-    note: "A gold-fronted banner of the Akan Ashanti people and kingdom of central Ghana." },
+    note: "Yellow, black and green bands with the Golden Stool: the Akan Ashanti people and kingdom of central Ghana." },
   { id: "kongo", name: "Kingdom of Kongo", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_the_Kingdom_of_Kongo.svg"),
     note: "For the Bakongo people of Angola, the DRC and the Republic of the Congo." },
@@ -1788,7 +1789,8 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     flagUrl: fp("Bandera_Kichwa.svg"),
     note: "Quechua-speaking peoples of the Ecuadorian Andes and Amazon." },
   { id: "yup-ik", name: "Yup'ik", category: "Indigenous Peoples", tier: 4,
-    flagUrl: fp("Flag_of_the_Yupik.svg"),
+    // The old file was a proposed flag of the Americas; Commons has no Yup'ik flag.
+    flagUrl: "",
     note: "An Indigenous people of western Alaska and the Russian Far East." },
 
   // ── Separatist & Autonomous (cultural batch) ─────────────────────────────────
@@ -1806,7 +1808,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "A Mongolic people and republic of southern Siberia around Lake Baikal." },
   { id: "kalmyk", name: "Kalmykia", category: "Separatist & Autonomous", tier: 3,
     flagUrl: fp("Flag_of_Kalmykia.svg"),
-    note: "Europe's only Buddhist-majority people, a Mongolic group on the Caspian steppe of Russia." },
+    note: "A Mongolic, mainly Buddhist people on the Caspian steppe of Russia. Kalmykia is the only Buddhist-majority region in Europe." },
   { id: "chuvash", name: "Chuvashia", category: "Separatist & Autonomous", tier: 3,
     flagUrl: fp("Flag_of_Chuvashia.svg"),
     note: "A Turkic people of the Volga region of Russia." },
@@ -1843,28 +1845,28 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   // ── Europe ───────────────────────────────────────────────────────────────────
   { id: "donetsk-pr", name: "Donetsk People's Republic", category: "Separatist & Autonomous", tier: 2,
     flagUrl: fp("Flag_of_the_Donetsk_People's_Republic.svg"),
-    note: "The black-blue-red banner of the Russian-backed breakaway in eastern Ukraine's Donbas." },
+    note: "The black-blue-red banner of the Russian-backed breakaway proclaimed in 2014 in eastern Ukraine's Donbas. Russia claimed to annex it in 2022, which most countries do not recognize." },
   { id: "luhansk-pr", name: "Luhansk People's Republic", category: "Separatist & Autonomous", tier: 2,
     flagUrl: fp("Flag_of_the_Lugansk_People's_Republic.svg"),
-    note: "The flag of the other Russian-backed Donbas breakaway, alongside Donetsk." },
+    note: "The flag of the other Russian-backed Donbas breakaway, proclaimed in 2014 alongside Donetsk and also claimed by Russia as annexed in 2022." },
   { id: "novorossiya", name: "Novorossiya", category: "Separatist & Autonomous", tier: 3,
-    flagUrl: fp("Flag_of_Novorossiya.svg"),
-    note: "A St Andrew's-style banner for the short-lived confederation of the Donbas republics." },
+    flagUrl: fp("War_flag_of_Novorussia.svg"),
+    note: "A red flag with a white-edged blue saltire, based on the Imperial Russian naval jack, used for 'Novorossiya', the short-lived (2014 to 2015) confederation of the Donbas breakaway republics." },
   { id: "alsace", name: "Alsace", category: "Separatist & Autonomous", tier: 3,
     flagUrl: fp("Flag_of_Alsace.svg"),
-    note: "The Rot-un-Wiss (red-and-white) flag of the German-influenced French border region." },
+    note: "A red banner with lacy white bends and gold crowns from the arms of Upper and Lower Alsace. The older red-and-white Rot-un-Wiss is also flown in the French border region." },
   { id: "friuli", name: "Friuli", category: "Separatist & Autonomous", tier: 4,
-    flagUrl: fp("Flag_of_Friuli.svg"),
-    note: "A golden eagle on blue for the Friulian people of north-east Italy." },
+    flagUrl: fp("Bandiere_dal_Friûl.svg"),
+    note: "A golden eagle on sky blue, from the medieval banner of the Patriarchs of Aquileia: the flag of the Friulian people of north-east Italy." },
   { id: "transylvania", name: "Transylvania", category: "Separatist & Autonomous", tier: 3,
     flagUrl: fp("Flag_of_Transylvania_before_1918.svg"),
-    note: "The historic three-nations banner of the Transylvanian region of Romania." },
+    note: "The blue, red and gold flag of the Grand Principality of Transylvania, used before 1918, for the region now in Romania." },
   { id: "navarre", name: "Navarre", category: "Separatist & Autonomous", tier: 3,
     flagUrl: fp("Flag_of_Navarre.svg"),
     note: "Red with gold chains — the historic Basque-adjacent kingdom of northern Spain." },
   { id: "leon", name: "León", category: "Separatist & Autonomous", tier: 4,
     flagUrl: fp("Flag_of_León.svg"),
-    note: "A crimson lion on white — Leonesist regionalism in north-west Spain." },
+    note: "A purple lion on white, from the arms of the old Kingdom of León: a banner of Leonese regionalism in north-west Spain." },
   { id: "cantabria", name: "Cantabria", category: "Separatist & Autonomous", tier: 4,
     flagUrl: fp("Flag_of_Cantabria.svg"),
     note: "A white-over-red flag with a stele, for the people of Spain's northern coast." },
@@ -1968,7 +1970,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "The mythic homeland claimed by the Chicano movement in the U.S. South-west." },
   { id: "deseret", name: "Deseret", category: "Separatist & Autonomous", tier: 4,
     flagUrl: fp("Flag_of_Deseret.svg"),
-    note: "The beehive banner of the 19th-century Mormon proto-state in the Great Basin." },
+    note: "A modern reconstruction, from an 1877 description, of an unofficial flag Mormon settlers flew for the State of Deseret (1849 to 1851), the proposed state in the Great Basin." },
 
   // ── Oceania ──────────────────────────────────────────────────────────────────
   { id: "rotuma", name: "Rotuma", category: "Separatist & Autonomous", tier: 4,
@@ -1976,7 +1978,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "A culturally Polynesian dependency of Fiji with its own identity." },
   { id: "norfolk-island", name: "Norfolk Island", category: "Separatist & Autonomous", tier: 3,
     flagUrl: fp("Flag_of_Norfolk_Island.svg"),
-    note: "A green-and-white flag with the island pine, for the Pitcairn-descended people who resist Australian control." },
+    note: "A green-and-white flag with a Norfolk Island pine. Australia ended the island's limited self-government in 2016, and some islanders still campaign to restore it." },
 
   // ── Autonomous republics & regions (gap-fill batch) ──────────────────────────
   { id: "komi", name: "Komi Republic", category: "Separatist & Autonomous", tier: 4,
@@ -2005,19 +2007,19 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "The triskelion (three-legged) banner of Italy's largest island and its autonomy." },
   { id: "piedmont", name: "Piedmont", category: "Separatist & Autonomous", tier: 4,
     flagUrl: fp("Flag_of_Piedmont.svg"),
-    note: "A red-and-blue banner of the north-western Italian region around Turin." },
+    note: "The Savoy cross (white on red) with a blue label and border: the north-western Italian region around Turin." },
   { id: "normandy", name: "Normandy", category: "Separatist & Autonomous", tier: 3,
-    flagUrl: fp("Flag_of_Normandy.svg"),
+    flagUrl: fp("Flag_of_Normandie.svg"),
     note: "Two gold leopards on red — the historic duchy of northern France." },
   { id: "franconia", name: "Franconia", category: "Separatist & Autonomous", tier: 4,
     flagUrl: fp("Flag_of_Franconia.svg"),
-    note: "A red-and-white 'Franconian Rake' for the region of northern Bavaria, Germany." },
+    note: "Red over white, the colours of the 'Franconian Rake' (often shown in the middle): the region of northern Bavaria, Germany." },
   { id: "istria", name: "Istria", category: "Separatist & Autonomous", tier: 4,
     flagUrl: fp("Flag_of_Istria.svg"),
     note: "A golden goat on blue — the multi-ethnic peninsula split between Croatia, Slovenia and Italy." },
   { id: "dalmatia", name: "Dalmatia", category: "Separatist & Autonomous", tier: 4,
     flagUrl: fp("Flag_of_Dalmatia.svg"),
-    note: "The historic Adriatic coastal region of Croatia." },
+    note: "Blue over yellow, the historic flag of Dalmatia, first made in 1803: the Adriatic coastal region of Croatia." },
   { id: "shetland", name: "Shetland", category: "Separatist & Autonomous", tier: 4,
     flagUrl: fp("Flag_of_Shetland.svg"),
     note: "A white Nordic cross on blue, nodding to the islands' Norse heritage off Scotland." },
@@ -2077,6 +2079,29 @@ export const IDENTITY_CATEGORIES: IdentityCategory[] = [
   "Micronations",
   "Civic & Ideological",
 ]
+
+/** Entries whose flags look the same at quiz size (one design used for two
+ *  names, or one flag that differs from another only by a small mark), so the
+ *  identity quiz and Pride Roulette never offer one as the wrong answer for
+ *  another. An id belongs to one group at most. */
+export const SAME_LOOK: string[][] = [
+  ["lesbian-lipstick", "lesbian-pink"],         // the pink flag is the lipstick flag without its kiss mark
+  ["ancom", "anarcho-syndicalism"],              // one red-and-black diagonal flag
+  ["south-ossetia", "north-ossetia"],            // one white-red-yellow tricolour
+  ["wiphala-id", "aymara"],                      // both show the Qullasuyu wiphala
+  ["cusco-inca", "shuar"],                       // the same seven-colour rainbow (Cusco's adds a sun)
+  ["pan-arab", "hejaz"],                         // the Arab Revolt flag was Hejaz's flag
+  ["barotseland", "diver-down"],                 // red with a white diagonal
+]
+
+const LOOK_GROUP = new Map<string, number>()
+SAME_LOOK.forEach((group, i) => group.forEach(id => LOOK_GROUP.set(id, i)))
+
+/** True when two entries' flags are in the same SAME_LOOK group. */
+export function sameLook(a: string, b: string): boolean {
+  const g = LOOK_GROUP.get(a)
+  return g !== undefined && g === LOOK_GROUP.get(b)
+}
 
 /** LGBTQ+ pride/identity flags, kept distinct from the civic/ethnic/separatist set. */
 export const LGBTQ_FLAGS: IdentityFlag[] = IDENTITY_FLAGS.filter(f => f.category === "Pride & LGBTQ+")

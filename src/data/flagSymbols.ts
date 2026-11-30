@@ -45,11 +45,12 @@ export const SYMBOLS: SymbolDef[] = [
 // Non-country flags that Symbol Hunt may show as decoys (ids in
 // OTHER_IDENTITY_FLAGS). Each one is checked to carry none of the symbols
 // above: many identity flags do (Scotland's and the Red Cross's crosses, the
-// Red Crescent, the suns of Kurdistan and Tibet, the Nishan Sahib's swords,
-// the Nordic Council's swan, the Doug flag's fir tree), and a decoy that has
-// the round's symbol would mark a correct pick wrong.
+// Red Crescent, the suns of Kurdistan, Tibet and Cusco (whose flag has carried
+// the Sol de Echenique since 2021), the Nishan Sahib's swords, the Nordic
+// Council's swan, the Doug flag's fir tree), and a decoy that has the round's
+// symbol would mark a correct pick wrong.
 export const SAFE_DECOY_IDS: string[] = [
-  "pan-african", "pan-slavic", "pan-arab", "wiphala-id", "amazigh", "cusco-inca", "garifuna", "metis",
+  "pan-african", "pan-slavic", "pan-arab", "wiphala-id", "amazigh", "garifuna", "metis",
   "estelada-blava", "estelada-vermella", "catalonia-senyera", "bavaria", "texas",
   "west-papua", "puerto-rico-ind", "somaliland", "tatarstan", "karelia", "tuva",
   "flag-of-europe", "esperanto", "olympic", "red-crystal", "peace-flag", "ancap", "ancom",

@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react"
-import { LGBTQ_FLAGS } from "../data/identityFlags"
+import { LGBTQ_FLAGS, sameLook } from "../data/identityFlags"
 import type { IdentityFlag } from "../data/identityFlags"
 import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
@@ -26,8 +26,9 @@ function buildDeck(len: number): Round[] {
   const pool = [...LGBTQ_FLAGS].sort(() => Math.random() - 0.5)
   const targets = pool.slice(0, Math.min(len, pool.length))
   return targets.map(target => {
+    // A flag that looks the same as the target's is never a wrong answer.
     const distractors = LGBTQ_FLAGS
-      .filter(f => f.id !== target.id)
+      .filter(f => f.id !== target.id && !sameLook(f.id, target.id))
       .sort(() => Math.random() - 0.5)
       .slice(0, 3)
     return { target, choices: [target, ...distractors].sort(() => Math.random() - 0.5) }
