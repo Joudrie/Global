@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import type { HistoricalFlag } from '../data/codex'
 import { T, ACCENT, FONT, tint } from '../ui/tokens'
 import { LineIcon } from './icons'
-import { GitBranch } from 'lucide-react'
+import { ChevronLeft, ChevronRight, GitBranch } from 'lucide-react'
 
-// The Codex's history browser: a card for the chosen entry, ‹ › to step
+// The Codex's history browser: a card for the chosen entry, Previous and Next to step
 // through, and a strip of thumbnails to jump. Shared by a country's Flag
 // History (CodexCountry) and its former coats of arms (CodexArms); kept out of
 // both so neither pulls in the other's data.
@@ -107,18 +107,18 @@ export function FlagHistoryCard({ hf, isFirst, currentLabel = '↑ Current flag'
   )
 }
 
-/** Card + ‹ › + "Timeline — tap to jump", newest first. The parent owns the
+/** Card + Previous / Next + "Timeline — tap to jump", newest first. The parent owns the
  *  index so it survives the section being closed and opened again. */
 export function HistoryBrowser({ history, idx, onIdx, unit = 'flag', currentLabel, footer }: {
   history: HistoryItem[]; idx: number; onIdx: (i: number) => void
-  /** For the ‹ › buttons' labels: "Previous flag". */
+  /** For the Previous / Next buttons' labels: "Previous flag". */
   unit?: string
   /** The newest entry's banner; null for a list of former ones only. */
   currentLabel?: string | null
   footer?: (i: number) => ReactNode
 }) {
   const last = history.length - 1
-  const step = (label: string, to: number, disabled: boolean, glyph: string) => (
+  const step = (label: string, to: number, disabled: boolean, Icon: typeof ChevronLeft) => (
     <button
       onClick={() => onIdx(to)}
       disabled={disabled}
@@ -127,10 +127,8 @@ export function HistoryBrowser({ history, idx, onIdx, unit = 'flag', currentLabe
       <span className="w-8 h-8 flex items-center justify-center rounded-full" style={{
         background: T.surface,
         border: `1px solid ${disabled ? T.line : tint(ACCENT.codex, 0.4)}`,
-        color: disabled ? T.dim : ACCENT.codex,
         opacity: disabled ? 0.5 : 1,
-        fontSize: 18,
-      }}>{glyph}</span>
+      }}><Icon size={17} color={disabled ? T.dim : ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth /></span>
     </button>
   )
   return (
@@ -143,8 +141,8 @@ export function HistoryBrowser({ history, idx, onIdx, unit = 'flag', currentLabe
         {/* 44px tap targets around 32px circles; the negative margin
             keeps the row its old height. */}
         <div className="flex" style={{ margin: '-6px -6px -6px 0' }}>
-          {step(`Previous ${unit}`, Math.max(0, idx - 1), idx === 0, '‹')}
-          {step(`Next ${unit}`, Math.min(last, idx + 1), idx === last, '›')}
+          {step(`Previous ${unit}`, Math.max(0, idx - 1), idx === 0, ChevronLeft)}
+          {step(`Next ${unit}`, Math.min(last, idx + 1), idx === last, ChevronRight)}
         </div>
       </div>
 

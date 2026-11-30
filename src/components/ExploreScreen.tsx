@@ -10,7 +10,7 @@ import { Sheet, SignInPrompt, TextButton, EXPLORE_CSS, EX_ACCENT, fmt } from "./
 import { loadAccountService } from "../accounts"
 import { useAccount } from "../account/useAccount"
 import {
-  SORTS, PAGE_SIZE, EXAMPLE_FLAGS, REPORTS_TO_HIDE, ExploreError, messageOf, isAdminName,
+  SORTS, PAGE_SIZE, EXAMPLE_FLAGS, REPORTS_TO_HIDE, ExploreError, messageOf, isAdminName, exploreMissing,
   agoText, nextPostText, postedText, weekStart, weekText,
 } from "../account/explore"
 import type { ExploreBackend, ExplorePost, ExploreSort, ReportedPost } from "../account/explore"
@@ -73,7 +73,7 @@ export default function ExploreScreen({ onBack, onRemix, onOpenPlayer, onMakeFla
   const admin = signedIn && isAdminName(view?.profile.mine?.username)
   const [tab, setTabState] = useState<Tab>(() => (focus ? "new" : lastTab === "reported" ? "week" : lastTab))
   const setTab = (t: Tab) => { lastTab = t; setTabState(t) }
-  const [feed, setFeed] = useState<Feed>({ status: "loading" })
+  const [feed, setFeed] = useState<Feed>(() => (exploreMissing() ? { status: "preview" } : { status: "loading" }))
   const [attempt, setAttempt] = useState(0)
   const [open, setOpen] = useState<Open | null>(null)
   const [toast, setToast] = useState("")
@@ -98,6 +98,9 @@ export default function ExploreScreen({ onBack, onRemix, onOpenPlayer, onMakeFla
 
   useEffect(() => {
     if (tab === "reported") return
+    // Known not to be set up yet: the examples at once, with no request (and
+    // without starting the account service for one).
+    if (exploreMissing()) { setFeed({ status: "preview" }); return }
     let live = true
     setFeed({ status: "loading" })
     getBackend().then(b => b.list(tab, 0)).then(

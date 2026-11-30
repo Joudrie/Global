@@ -86,7 +86,8 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
               <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: T.green }}>Subdivisions</h2>
               <span className="text-xs" style={{ color: T.muted }}>{subRegions.length} regions</span>
             </div>
-            <span style={{ color: T.green, transition: 'transform 0.2s', transform: subdivisionsExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</span>
+            <ChevronDown size={15} color={T.green} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+              style={{ transform: subdivisionsExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }} />
           </button>
 
           {subdivisionsExpanded && (
@@ -118,7 +119,8 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
               <span className="text-xs" style={{ color: T.muted, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{history.length} flags</span>
             )}
           </div>
-          <span style={{ color: ACCENT.codex, transition: 'transform 0.2s', transform: historyExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</span>
+          <ChevronDown size={15} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+            style={{ transform: historyExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }} />
         </button>
 
         {historyExpanded && (
@@ -152,7 +154,8 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
               <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: T.warm }}>Predecessor & Related States</h2>
               <span className="text-xs" style={{ color: T.muted }}>{predecessors.length}</span>
             </div>
-            <span style={{ color: T.warm, transition: 'transform 0.2s', transform: predecessorsExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</span>
+            <ChevronDown size={15} color={T.warm} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+              style={{ transform: predecessorsExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }} />
           </button>
 
           {predecessorsExpanded && (
@@ -237,7 +240,8 @@ function UKNationsSection() {
             </span>
           </div>
         </div>
-        <span style={{ color: T.violet, transition: 'transform 0.2s', transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</span>
+        <ChevronDown size={15} color={T.violet} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
       </button>
 
       {open && (
@@ -261,7 +265,8 @@ function UKNationsSection() {
                     <div className="text-xs truncate" style={{ color: T.muted, marginTop: 1 }}>{nation.emblem}</div>
                   </div>
                   <span className="text-xs" style={{ color: tint(T.violet, 0.8), fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{nation.flagHistory.length} flags</span>
-                  <span style={{ color: T.violet, fontSize: 16, transition: 'transform 0.2s', transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)', flexShrink: 0 }}>›</span>
+                  <ChevronDown size={15} color={T.violet} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+                    style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                 </button>
                 {isOpen && (
                   <div className="px-3 pb-3 pt-1">
@@ -335,7 +340,8 @@ function TerritoriesSection({ territories }: { territories: Territory[] }) {
           <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: T.cyan }}>Territories &amp; Dependencies</h2>
           <span className="text-xs" style={{ color: T.muted }}>{territories.length}</span>
         </div>
-        <span style={{ color: T.cyan, transition: 'transform 0.2s', transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</span>
+        <ChevronDown size={15} color={T.cyan} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
       </button>
 
       {open && (

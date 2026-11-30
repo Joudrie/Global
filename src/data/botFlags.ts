@@ -3,6 +3,7 @@ import { randomDesign, drawnFills, drawnSvg, familyOf, crossOutline, saltireOutl
 import type { Design } from "../utils/flagStudio"
 import { FLAGS } from "./flags"
 import type { FlagRecord } from "./flags"
+import { BOT_SEED_GAPS, STUDIO_BOT_SEED_GAPS } from "./botFlagSeeds"
 
 // ── Real or Bot: synthetic "bot" flags + the real-flag pool ─────────────────
 // BOT_FLAGS: 900 fixed, procedurally drawn flags (plus 600 from Flag Studio's
@@ -19,6 +20,12 @@ import type { FlagRecord } from "./flags"
 // the same signatures written out for real national flags — is thrown away.
 // Banded layouts are checked on their bands alone, even when they carry an
 // emblem, so "Hungary with a star" (≈ Tajikistan) can't slip through.
+//
+// The game never builds the whole pool: drawing all 1,500 took over half a
+// second on a phone as Real or Bot opened. botFlag(i) draws flag i on its own
+// from its seed, which botFlagSeeds.ts lists (some seeds are thrown away, so
+// flag i isn't simply seed i). BOT_ENTRIES and BOT_FLAGS build the whole pool
+// for the tests; nothing in the app reads them, so they drop out of its bundle.
 
 type Fam = "r" | "o" | "y" | "g" | "b" | "w" | "k"
 interface C { f: Fam; h: string }
@@ -547,16 +554,21 @@ function build(seed: string): Built | null {
 
 export const BOT_COUNT = 900
 
-function generate(): Built[] {
-  const out: Built[] = []
+/** Classic bot from seed `n`, or null when it would copy a real flag. */
+const classicBot = (n: number): Built | null => build("botflag2-" + n)
+
+/** The first `count` different flags from seeds 0, 1, 2…, and the seed of each. */
+function walk(make: (n: number) => Built | null, count: number): { entries: Built[]; seeds: number[] } {
+  const entries: Built[] = [], seeds: number[] = []
   const seen = new Set<string>()
-  for (let i = 0; out.length < BOT_COUNT && i < BOT_COUNT * 4; i++) {
-    const b = build("botflag2-" + i)
+  for (let i = 0; entries.length < count && i < count * 4; i++) {
+    const b = make(i)
     if (!b || seen.has(b.src)) continue
     seen.add(b.src)
-    out.push(b)
+    entries.push(b)
+    seeds.push(i)
   }
-  return out
+  return { entries, seeds }
 }
 
 // ── Flag Studio bots ─────────────────────────────────────────────────────────
@@ -676,25 +688,73 @@ export function cleanStudioSvg(d: Pick<Design, "base" | "stripes">, svg: string)
   return `${outer}${inner}${out}</svg>${overlays}</svg>`
 }
 
-function generateStudio(): Built[] {
-  const out: Built[] = []
-  const seen = new Set<string>()
-  for (let i = 0; out.length < STUDIO_BOT_COUNT && i < STUDIO_BOT_COUNT * 4; i++) {
-    const d = randomDesign([], seededRandom("studiobot-" + i))
-    const sig = studioSig(d)
-    if (!sig || sig.some(x => REAL_SIGS.has(x))) continue
-    const clean = cleanStudioSvg(d, drawnSvg(d))
-    if (!clean) continue
-    const src = "data:image/svg+xml;utf8," + encodeURIComponent(clean)
-    if (seen.has(src)) continue
-    seen.add(src)
-    out.push({ src, sig })
-  }
+/** Flag Studio bot from seed `n`, or null when it would copy a real flag or
+ *  can't be redrawn cleanly. */
+function studioBot(n: number): Built | null {
+  const d = randomDesign([], seededRandom("studiobot-" + n))
+  const sig = studioSig(d)
+  if (!sig || sig.some(x => REAL_SIGS.has(x))) return null
+  const clean = cleanStudioSvg(d, drawnSvg(d))
+  if (!clean) return null
+  return { src: "data:image/svg+xml;utf8," + encodeURIComponent(clean), sig }
+}
+
+// ── The pool ─────────────────────────────────────────────────────────────────
+
+/** The whole pool, seed by seed, and the seed of each flag in it (what
+ *  botFlagSeeds.ts records). Draws all 1,500 flags: tests and scripts only. */
+export function buildBotPool(): { entries: Built[]; seeds: { classic: number[]; studio: number[] } } {
+  const classic = walk(classicBot, BOT_COUNT), studio = walk(studioBot, STUDIO_BOT_COUNT)
+  return { entries: [...classic.entries, ...studio.entries], seeds: { classic: classic.seeds, studio: studio.seeds } }
+}
+
+/** Seeds written as one base-36 digit per flag: how many seeds were thrown
+ *  away before it. */
+export function seedGaps(seeds: number[]): string {
+  return seeds.map((s, i) => {
+    const gap = s - (i ? seeds[i - 1] + 1 : 0)
+    if (gap < 0 || gap > 35) throw new Error(`a gap of ${gap} seeds doesn't fit one digit`)
+    return gap.toString(36)
+  }).join("")
+}
+
+export function seedsFromGaps(gaps: string): number[] {
+  const out: number[] = []
+  let next = 0
+  for (const ch of gaps) { next += parseInt(ch, 36); out.push(next); next++ }
   return out
 }
 
-export const BOT_ENTRIES: Built[] = [...generate(), ...generateStudio()]
-export const BOT_FLAGS: string[] = BOT_ENTRIES.map(b => b.src)
+let seeds: { classic: number[]; studio: number[] } | null = null
+const drawn = new Map<number, string>()
+
+/** How many bot flags there are: botFlag takes 0 to BOT_TOTAL − 1. */
+export const BOT_TOTAL = BOT_SEED_GAPS.length + STUDIO_BOT_SEED_GAPS.length
+
+/** Bot flag `i`, the same as BOT_FLAGS[i], drawn the first time it's asked for. */
+export function botFlag(i: number): string {
+  const known = drawn.get(i)
+  if (known !== undefined) return known
+  seeds ??= { classic: seedsFromGaps(BOT_SEED_GAPS), studio: seedsFromGaps(STUDIO_BOT_SEED_GAPS) }
+  const classic = i < seeds.classic.length
+  const make = classic ? classicBot : studioBot
+  const seed = classic ? seeds.classic[i] : seeds.studio[i - seeds.classic.length]
+  // The seed always draws (scripts/realorbot.test.mjs checks every one). If a
+  // change to the drawing made the list stale, take the next seed that does
+  // rather than break the game.
+  let b: Built | null = null
+  for (let s = seed; !b && s < seed + 200; s++) b = make(s)
+  for (let s = 0; !b; s++) b = classicBot(s)
+  drawn.set(i, b.src)
+  return b.src
+}
+
+// The whole pool at once, for the tests. The game uses botFlag(), so a bundler
+// drops these two (they're marked pure) and the app never draws all 1,500.
+const poolEntries = () => buildBotPool().entries
+const srcsOf = (entries: Built[]) => entries.map(b => b.src)
+export const BOT_ENTRIES: Built[] = /* @__PURE__ */ poolEntries()
+export const BOT_FLAGS: string[] = /* @__PURE__ */ srcsOf(BOT_ENTRIES)
 
 // ── Real flags in rotation ───────────────────────────────────────────────────
 // A coat of arms, seal, lettering or a detailed animal is a giveaway: no bot

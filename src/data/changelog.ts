@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Faster Real or Bot, and smaller fixes",
+    items: [
+      "Real or Bot opens about five times faster on phones, and the home screen downloads about 10% less.",
+      "Flag Outline's suggestions now look and work like the other type-in games.",
+      "The Codex uses proper arrow icons, and every text box shows a clear outline while you type in it.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Lock layers in Flag Studio",
     items: [
       "Each layer in Flag Studio's Layers tab now has a padlock: a locked layer stays put, and taps and drags on the flag go straight through it to whatever is underneath. You can still recolour it, hide it or unlock it from its row. A padlock on The flag locks the flag's own stripes and shapes too.",

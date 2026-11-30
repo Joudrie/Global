@@ -220,3 +220,38 @@ test('profile banner spans the column on tablets and desktops', () => {
   assert.match(read('src/components/ProfileView.tsx'), /<BannerArt id=\{data\.banner\} style=\{\{ width: "100%", aspectRatio: "18 \/ 5", minHeight: 80, maxHeight: 132/)
   assert.match(read('src/components/ProfileEditor.tsx'), /<BannerArt id=\{profile\.banner\} style=\{\{ width: "100%", aspectRatio: "18 \/ 5", minHeight: 72, maxHeight: 112/)
 })
+
+test('every text box shows the same focus ring', () => {
+  // About 20 game boxes switched the outline off, so only the caret showed
+  // where you were typing. One rule in index.css puts the app's ring back on
+  // every text field. An inline outline: none beats any stylesheet, so text
+  // fields don't carry one; a bare field inside a search bar marked
+  // .field-box is the exception, as the bar takes the ring.
+  const css = read('src/index.css')
+  assert.match(css, /:where\(input:not\(\[type=checkbox\][^)]*\), textarea, select\):where\(:focus-visible\) \{\n  outline: 2px solid #5C8CA8;/)
+  assert.match(css, /\.field-box:focus-within \{ outline: 2px solid #5C8CA8;/)
+  const bad = []
+  for (const f of components.filter(f => !/FlagStudio/.test(f))) {
+    const s = read(`src/components/${f}`)
+    for (const m of s.matchAll(/<(input|textarea)\b[\s\S]*?\/>/g)) {
+      if (/type="(range|checkbox|radio|file|color)"/.test(m[0]) || !/outline: "none"/.test(m[0])) continue
+      if (!/className="[^"]*\bfield-box\b/.test(s.slice(Math.max(0, m.index - 400), m.index))) bad.push(`${f}:${s.slice(0, m.index).split('\n').length}`)
+    }
+  }
+  assert.deepEqual(bad, [], 'take outline: "none" off these text fields (or put the field in a .field-box)')
+})
+
+test("Flag Outline suggests names in the app's own list, not the browser's", () => {
+  const s = read('src/components/FlagOutlineScreen.tsx')
+  assert.doesNotMatch(s, /<datalist|\blist="/)
+  assert.match(s, /matchNames\(FLAGS\.filter\(f => !guesses\.includes\(f\.name\)\), input, 6\)/)
+  assert.match(s, /className="absolute left-0 right-0 top-full mt-1 rounded-xl overflow-hidden z-10"/)
+  assert.match(s, /pickOnEnter\(matches, input\)/)
+})
+
+test('Codex rows open with drawn chevrons, not text glyphs', () => {
+  for (const f of components.filter(f => /^Codex/.test(f))) {
+    const s = read(`src/components/${f}`)
+    assert.doesNotMatch(s, />[›‹]<|'[›‹]'/, `${f}: use lucide's ChevronDown (or ChevronLeft/Right) instead`)
+  }
+})

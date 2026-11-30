@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import type { CountryArms, ArmsCredit } from '../data/coatsOfArms'
 import { T, ACCENT, FONT, tint } from '../ui/tokens'
 import { HistoryBrowser, PALE_BACKING } from './CodexHistory'
@@ -79,7 +80,8 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
                 <h4 className="text-xs font-bold uppercase tracking-widest" style={{ color: ACCENT.codex, margin: 0 }}>{heading}</h4>
                 <span className="text-xs" style={{ color: T.muted, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{history.length}</span>
               </div>
-              <span className="codex-chev" style={{ color: ACCENT.codex, transform: formerOpen ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</span>
+              <ChevronDown size={15} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+                style={{ transform: formerOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
             </button>
             {formerOpen && (
               <div className="mt-3">

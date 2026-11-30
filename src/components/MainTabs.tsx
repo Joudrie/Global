@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspense } from "react"
-import { LAST_UPDATED, formatDate } from "../data/changelog"
+import { formatDate } from "../utils/formatDate"
+import { LAST_UPDATED } from "virtual:changelog-latest"
 import type { CSSProperties, MouseEvent, ReactNode } from "react"
 import { FLAGS } from "../data/flags"
 import type { AppState } from "../utils/storage"
@@ -765,7 +766,7 @@ function PlayTab({ launch, state, today }: { launch: (e: Entry) => void; state: 
             </button>
           )
         })()}
-        <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, padding: "0 12px", height: 44, borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` }}>
+        <div className="field-box" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, padding: "0 12px", height: 44, borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` }}>
           <SearchIcon size={16} color={T.dim} strokeWidth={1.6} />
           <input value={q} onChange={e => { setQ(e.target.value); if (e.target.value) setActiveGroup(null) }} placeholder="Find a game…" aria-label="Search games"
             style={{ flex: 1, minWidth: 0, background: "transparent", border: "none", outline: "none", color: T.text, fontSize: 16 }} />

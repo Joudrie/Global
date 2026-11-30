@@ -198,7 +198,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
 
       {/* Search */}
       <div className="px-5 mb-3">
-        <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl" style={{ background: T.surface, border: `1px solid ${T.line}` }}>
+        <div className="field-box flex items-center gap-2 px-4 py-2.5 rounded-xl" style={{ background: T.surface, border: `1px solid ${T.line}` }}>
           <Search size={16} color={T.dim} strokeWidth={1.6} absoluteStrokeWidth />
           <input
             type="text"
@@ -274,7 +274,8 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
                                 </div>
                               )}
                             </div>
-                            <span style={{ color: ACCENT.codex, fontSize: 18, transition: 'transform 0.2s', transform: open ? 'rotate(90deg)' : 'rotate(0deg)', flexShrink: 0 }}>›</span>
+                            <ChevronDown size={17} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+                              style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                           </button>
                           {open && <Suspense fallback={null}><CountryDetail flag={f} /></Suspense>}
                         </div>
@@ -369,7 +370,8 @@ function OtherFlagsResults({ matches }: { matches: MegaFlag[] }) {
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{m.title}</div>
                 </div>
-                <span style={{ color: ACCENT.codex, fontSize: 16, transition: 'transform 0.2s', transform: open ? 'rotate(90deg)' : 'rotate(0deg)', flexShrink: 0 }}>›</span>
+                <ChevronDown size={15} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+                  style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
               </div>
               {open && <p className="text-xs leading-relaxed mt-2.5" style={{ color: T.muted, lineHeight: 1.6 }}>{m.fact}</p>}
             </button>
@@ -439,7 +441,8 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{f.name}</div>
                   </div>
-                  <span style={{ color, fontSize: 16, transition: 'transform 0.2s', transform: showNote ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</span>
+                  <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+                    style={{ transform: showNote ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                 </div>
                 {showNote && <p className="text-xs leading-relaxed mt-2.5" style={{ color: T.muted, lineHeight: 1.65 }}>{f.note}</p>}
               </button>
@@ -538,7 +541,8 @@ function SignalCodexSection() {
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{f.name}</div>
                   </div>
-                  <span style={{ color: T.cyan, fontSize: 16, transition: 'transform 0.2s', transform: showNote ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</span>
+                  <ChevronDown size={15} color={T.cyan} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+                    style={{ transform: showNote ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                 </div>
                 {showNote && (
                   <p className="text-xs leading-relaxed mt-2.5" style={{ color: T.muted, lineHeight: 1.65 }}>{f.note}</p>
@@ -596,7 +600,8 @@ function GalleryRow({ row, color, open, onToggle }: { row: GRow; color: string; 
           <div className="flex-1 min-w-0">
             <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{row.title}</div>
           </div>
-          {hasDetail && <span style={{ color, fontSize: 16, transition: 'transform 0.2s', transform: open ? 'rotate(90deg)' : 'rotate(0deg)', flexShrink: 0 }}>›</span>}
+          {hasDetail && <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+            style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />}
         </div>
       </button>
       {open && hasDetail && (
@@ -811,7 +816,8 @@ function ArmsRow({ arms: a, country, color, open, onToggle }: { arms: CountryArm
             {armsTerm(a.name)}{a.unofficial && ' · unofficial'}{a.former.length > 0 && ` · ${a.former.length} former`}
           </div>
         </div>
-        <span className="codex-chev" style={{ color, fontSize: 18, transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</span>
+        <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
       </button>
       {open && (
         <Suspense fallback={<p className="text-xs px-1.5 py-3" role="status" style={{ color: T.dim }}>Loading…</p>}>

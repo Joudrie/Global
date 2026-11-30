@@ -213,3 +213,30 @@ test('Real or Bot keeps its best streak, synced with the higher one winning', as
   assert.equal(mergeSnapshots({ globalio_realorbot_best: '7' }, { globalio_realorbot_best: '12' }).globalio_realorbot_best, '12')
   assert.equal(mergeSnapshots({ globalio_realorbot_best: '12' }, { globalio_realorbot_best: '7' }).globalio_realorbot_best, '12')
 })
+
+// ── The game draws one flag at a time ───────────────────────────────────────
+// Drawing all 1,500 fakes as Real or Bot opened blocked a phone for over half
+// a second. The game asks botFlag(i) for each card instead, which draws that
+// one flag from its seed (listed in src/data/botFlagSeeds.ts).
+
+test('botFlag(i) draws exactly BOT_FLAGS[i], from the seeds in botFlagSeeds.ts', async () => {
+  const fs = await import('node:fs')
+  const { seedsFile, SEEDS_FILE } = await import(path.join(ROOT, 'scripts/realorbot-seeds.mjs'))
+  assert.ok(fs.readFileSync(SEEDS_FILE, 'utf8') === seedsFile(B.buildBotPool().seeds, B.seedGaps),
+    'src/data/botFlagSeeds.ts is out of date: run node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/realorbot-seeds.mjs')
+  assert.equal(B.BOT_TOTAL, B.BOT_FLAGS.length)
+  for (let i = 0; i < B.BOT_TOTAL; i++) assert.equal(B.botFlag(i), B.BOT_FLAGS[i], `bot #${i}`)
+  assert.deepEqual(B.seedsFromGaps(B.seedGaps([0, 1, 4, 40])), [0, 1, 4, 40])
+})
+
+test('the app never builds the whole bot pool', async () => {
+  const fs = await import('node:fs')
+  // Only the tests read BOT_FLAGS and BOT_ENTRIES; marked pure, they drop out of the bundle.
+  const lib = fs.readFileSync(path.join(ROOT, 'src/data/botFlags.ts'), 'utf8')
+  assert.match(lib, /export const BOT_ENTRIES: Built\[\] = \/\* @__PURE__ \*\/ \w+\(\)/)
+  assert.match(lib, /export const BOT_FLAGS: string\[\] = \/\* @__PURE__ \*\/ \w+\(BOT_ENTRIES\)/)
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])
+  const users = walk(path.join(ROOT, 'src')).filter(f => /\.tsx?$/.test(f) && !f.endsWith('botFlags.ts'))
+    .filter(f => /\b(BOT_FLAGS|BOT_ENTRIES|buildBotPool)\b/.test(fs.readFileSync(f, 'utf8')))
+  assert.deepEqual(users.map(f => path.relative(ROOT, f)), [], 'draw bot flags with botFlag(i)')
+})

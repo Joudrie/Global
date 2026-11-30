@@ -367,7 +367,7 @@ test('every key the app writes has a merge rule', () => {
   const files = []
   const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.tsx?$/.test(e.name)) files.push(p) } }
   walk(path.join(ROOT, 'src'))
-  const SESSION_ONLY = new Set(['globalio_codex_view']) // sessionStorage, never in a backup
+  const SESSION_ONLY = new Set(['globalio_codex_view', 'globalio_explore_missing']) // sessionStorage, never in a backup
   const keys = new Set()
   for (const f of files) {
     if (f.endsWith('mergeProgress.ts')) continue
