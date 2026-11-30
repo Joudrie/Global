@@ -127,8 +127,9 @@ test("the phone's Back closes an overlay on the home tabs instead of leaving the
   // The Mega Codex wall, Edit profile and the profile and Explore sheets sat
   // on no history entry, so Android's Back gesture left Globalio.
   const hook = read('src/utils/backClose.ts')
-  assert.match(hook, /window\.history\.pushState\(\{ globalio: "overlay", overlay: e\.id \}, ""\)/)
-  assert.match(hook, /if \(window\.history\.state\?\.overlay !== e\.id\) close\.current\(\)/, 'a sheet over an overlay closes alone')
+  assert.match(hook, /window\.history\.pushState\(\{ globalio: "overlay", overlay: id \}, ""\)/)
+  assert.match(hook, /if \(window\.history\.state\?\.overlay === e\.id\) return \/\/ a sheet over this one closed/, "a sheet over an overlay closes alone")
+  assert.match(hook, /if \(performance\.now\(\) - e\.at < RACE_MS\) \{ push\(e\.id\); return \}/, "a Back already on its way does not close a new overlay")
   assert.match(hook, /if \(window\.history\.state\?\.overlay === e\.id\) window\.history\.back\(\)/, 'closing by hand drops the entry')
   const uses = {
     'src/components/CodexScreen.tsx': 1, 'src/components/ProfileEditor.tsx': 1,
