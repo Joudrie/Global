@@ -2405,3 +2405,116 @@ test('design brief: share text names the day and the theme, with a tick per rule
   assert.equal(DB.BRIEF_LINK, 'https://globalio.app/?play=flagstudio&brief=1')
   assert.ok(!/<|data:image/.test(DB.briefShareText(b, url)), 'words only, no picture')
 })
+
+// ── A flag in the corner ───────────────────────────────────────────────────
+
+test('flag in the corner: a quarter is the upper hoist quarter; a canton is two fifths wide at the flag\'s own shape', () => {
+  assert.deepEqual(S.cantonBox('quarter', 667), { w: 500, h: 334 }, 'whole even numbers: its centre is a whole number a link keeps')
+  assert.deepEqual(S.cantonBox('quarter', 500), { w: 500, h: 250 })
+  assert.deepEqual(S.cantonBox('canton', 667, 1.5), { w: 400, h: 266 })
+  assert.deepEqual(S.cantonBox('canton', 667, 2), { w: 400, h: 200 })
+  assert.deepEqual(S.cantonBox('canton', 667, 1), { w: 400, h: 400 }, 'a square flag: as tall as three fifths of the flag allows')
+  assert.deepEqual(S.cantonBox('canton', 500, 1), { w: 300, h: 300 })
+  const o = S.newCanton('real:gb', 667, 'quarter', 5 / 3, 'uk')
+  assert.deepEqual(o, { id: 'uk', kind: 'canton', canton: { from: 'real:gb' }, x: 250, y: 167, rot: 0, size: 500, ratio: 1.497, color: '' })
+  assert.deepEqual(S.overlaySize(o), { w: 500, h: 500 / 1.497 })
+  assert.ok(Math.abs(S.overlaySize(o).h - 334) < 0.01)
+  assert.equal(S.overlayTransform(o, false), 'translate(250.0 167.0) rotate(0)')
+  assert.equal(S.newCanton('flag:wm-0b0836f633a3', 667, 'quarter', 1.5, 'c', 'Tirana').canton.name, 'Tirana', 'a Codex flag keeps the name it was picked by, on this device')
+  // Back in the corner: square to the flag, unstretched.
+  const moved = { ...o, x: 700, y: 400, rot: 30, sw: 1.4, sh: 0.6 }
+  assert.deepEqual(S.cantonAt(moved, 400, 266), { id: 'uk', kind: 'canton', canton: { from: 'real:gb' }, x: 200, y: 133, rot: 0, size: 400, ratio: 1.5038, color: '' })
+})
+
+test('flag in the corner: rides in a share link as the flag\'s own base, with its box, colours and edge line; Explore takes it', async () => {
+  const uk = { ...S.newCanton('real:gb', 667, 'quarter', 5 / 3, 'uk'), color: '#ffffff' }
+  const jp = S.pieceSetColour({ ...S.newCanton('flag:cf-290eeda4c7aeee0a', 667, 'canton', 1.5, 'jp', 'Japan'), x: 600, y: 300, rot: 15, sw: 1.2, fx: true, hidden: true, locked: true }, 1, 'f', '#007A3D')
+  assert.deepEqual(jp.canton, { from: 'flag:cf-290eeda4c7aeee0a', name: 'Japan', cols: { 1: { f: '#007a3d' } } })
+  const d = { ...S.newDesign('layout:plain', 'Blue Ensign'), overlays: [uk, jp] }
+  const code = S.encodeDesign(d)
+  const json = JSON.parse(Buffer.from(code, 'base64url').toString())
+  assert.deepEqual(json.o[0], ['canton', 250, 167, 500, 0, '#ffffff', 'real:gb', { cr: 1.497 }])
+  assert.deepEqual(json.o[1], ['canton', 600, 300, 400, 15, '', 'flag:cf-290eeda4c7aeee0a', { h: 1, lk: 1, fx: 1, sw: 1.2, cr: 1.5038, q: { 1: { f: '#007a3d' } } }])
+  assert.ok(!JSON.stringify(json).includes('Japan'), 'the name it was picked by stays on this device')
+  const back = S.decodeDesign(code)
+  assert.deepEqual(back.overlays.map(({ id: _id, ...o }) => o), [
+    { kind: 'canton', x: 250, y: 167, size: 500, rot: 0, color: '#ffffff', canton: { from: 'real:gb' }, ratio: 1.497 },
+    { kind: 'canton', x: 600, y: 300, size: 400, rot: 15, color: '', canton: { from: 'flag:cf-290eeda4c7aeee0a', cols: { 1: { f: '#007a3d' } } }, ratio: 1.5038, hidden: true, locked: true, fx: true, sw: 1.2 },
+  ])
+  assert.equal(S.encodeDesign({ ...back, name: 'Blue Ensign' }), code, 'and the same link again')
+  // What Explore's server checks (explore_design_problem): plain ASCII, no long strings, its keys.
+  const { exploreCode } = await import(path.join(ROOT, 'src/account/explore.ts'))
+  const ex = exploreCode(d, S.encodeDesign)
+  const raw = Buffer.from(ex, 'base64url').toString()
+  assert.ok(!/[^!-~]/.test(raw) && !raw.includes('\\') && !/"[^"]{65,}"/.test(raw), raw)
+  assert.ok(Object.keys(JSON.parse(raw)).every(k => ['n', 'b', 'p', 'o', 'r', 's', 'g'].includes(k)))
+  assert.equal(JSON.parse(raw).n, '')
+})
+
+test('flag in the corner: links from before it open byte for byte; a broken one is left out and the rest opens', () => {
+  const old = link({ n: 'Old', b: 'layout:plain', p: { 0: { f: '#c8102e' } }, o: [['star5', 250, 167, 200, 0, '#ffffff']] })
+  assert.equal(S.encodeDesign(S.decodeDesign(old)), old)
+  const good = ['canton', 250, 167, 500, 0, '', 'real:gb', { cr: 1.497 }]
+  for (const bad of [
+    ['canton', 250, 167, 500, 0, '', 'real:gb'],                              // no box shape
+    ['canton', 250, 167, 500, 0, '', 'real:gb', { cr: 0 }],                   // a box with no height
+    ['canton', 250, 167, 500, 0, '', 'real:gb', { cr: '1.5' }],
+    ['canton', 250, 167, 500, 0, '', 'layout:plain', { cr: 1.5 }],             // not a flag to put there
+    ['canton', 250, 167, 500, 0, '', 'stripes', { cr: 1.5 }],
+    ['canton', 250, 167, 500, 0, '', 'https://example.com/x.svg', { cr: 1.5 }],
+    ['canton', 250, 167, 500, 0, 'white', 'real:gb', { cr: 1.5 }],            // not a colour
+  ]) {
+    const out = S.decodeDesign(link({ n: 'X', b: 'layout:plain', p: {}, o: [bad, good] }))
+    assert.equal(out.overlays.length, 1, JSON.stringify(bad))
+    assert.equal(out.overlays[0].canton.from, 'real:gb')
+  }
+  // Its colours keep to "#rrggbb" fills and outlines; an outline option is ignored (its colour is its edge line).
+  const c = S.decodeDesign(link({ n: 'X', b: 'layout:plain', p: {}, o: [['canton', 250, 167, 500, 0, '', 'real:jp', { cr: 1.5, l: 6, q: { 1: { f: '#007a3d', h: 1, x: 1 }, 2: { f: 'red' }, a: { f: '#000000' } } }]] }))
+  assert.deepEqual(c.overlays[0].canton, { from: 'real:jp', cols: { 1: { f: '#007a3d' } } })
+  assert.equal(c.overlays[0].outline, undefined)
+})
+
+test('flag in the corner: a new flag shape keeps it in the corner, the same share of the flag', () => {
+  const o = S.newCanton('real:gb', 667, 'quarter', 5 / 3, 'uk')
+  const [shorter] = S.refitOverlays([o], 667, 500)
+  assert.equal(shorter.x, 250); assert.equal(shorter.y, 125)
+  assert.deepEqual(S.overlaySize(shorter), { w: 500, h: 250 })
+  const [taller] = S.refitOverlays([o], 667, 1000)
+  assert.equal(taller.y, 250)
+  assert.ok(Math.abs(S.overlaySize(taller).h - 500) < 0.01)
+  // One moved away from the top keeps its place, scaled with the flag.
+  const [away] = S.refitOverlays([{ ...o, y: 400 }], 667, 500)
+  assert.ok(Math.abs(away.y - 400 * 500 / 667) < 1e-6)
+})
+
+test('flag in the corner: its shapes recolour one by one, and back; only whole part numbers', () => {
+  const o = S.newCanton('real:jp', 667, 'quarter', 1.5, 'jp')
+  const green = S.pieceSetColour(o, 1, 'f', '#007A3D')
+  assert.deepEqual(green.canton.cols, { 1: { f: '#007a3d' } })
+  const both = S.pieceSetColour(green, 0, 's', '#000000')
+  assert.deepEqual(both.canton.cols, { 0: { s: '#000000' }, 1: { f: '#007a3d' } })
+  assert.deepEqual(S.pieceSetColour(S.pieceSetColour(both, 0, 's', null), 1, 'f', null).canton, { from: 'real:jp' })
+  for (const i of [-1, 1.5, 100000]) assert.equal(S.pieceSetColour(o, i, 'f', '#000000'), o)
+  assert.equal(S.drawnSvg({ ...S.newDesign('layout:plain', 'X'), overlays: [o] }).includes('canton'), false, 'Node-drawn flags (bots) leave it out: its file needs a browser')
+})
+
+test('flag in the corner: the Ideas wall never moves, mirrors, swaps or removes it, nor puts a symbol over it', () => {
+  const uk = { ...S.newCanton('real:gb', 667, 'quarter', 5 / 3, 'uk'), color: '#ffffff' }
+  const star = { id: 'st', kind: 'star7', x: 750, y: 450, size: 160, rot: 0, color: '#ffffff' }
+  for (const d of [{ ...S.newDesign('layout:plain', 'Ensign'), overlays: [uk] }, { ...S.newDesign('layout:plain', 'Ensign'), overlays: [uk, star] }]) {
+    for (let seed = 1; seed <= 40; seed++) {
+      for (const v of V.variations(d, 8, seededRandom(seed))) {
+        const c = v.design.overlays.find(o => o.id === 'uk')
+        assert.ok(c, `${v.label}: the flag in the corner is still there`)
+        assert.equal(c.kind, 'canton'); assert.equal(c.canton.from, 'real:gb')
+        if (v.kind !== 'layout') assert.deepEqual([c.x, c.y, c.size, c.rot, c.ratio, !!c.fx], [250, 167, 500, 0, 1.497, false], v.label)
+        else assert.equal(c.x, 250, v.label)
+        // A symbol added or moved by the riff stays clear of it (Australia's stars sit in the fly and under the corner).
+        for (const o of v.design.overlays.filter(x => x.id !== 'uk' && (x.id !== 'st' || x.x !== star.x || x.y !== star.y))) {
+          const e = S.overlayExtent(o)
+          assert.ok(o.x - e.w / 2 >= 500 - 0.5 || o.y - e.h / 2 >= 334 - 0.5, `${v.label}: a symbol at ${o.x},${o.y} (${e.w.toFixed(0)}×${e.h.toFixed(0)}) runs into it`)
+        }
+      }
+    }
+  }
+})
