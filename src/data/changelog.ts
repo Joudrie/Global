@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "New: a daily flag brief",
+    items: [
+      "Every day there's a new design challenge in Flag Studio, the same for everyone: a theme like \"A flag for a rainy city\" with two or three rules, such as using three vertical stripes or adding a tower. The checklist ticks as you design.",
+      "Finish it to keep your streak going, save your flag and share it. Find today's brief on Today or at the top of Flag Studio's Edit tab.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Redesign any flag in the Codex",
     items: [
       "Every flag in the Codex now has a Redesign this flag button: it opens in Flag Studio with every shape ready to recolour, from the Byzantine Empire to pride flags and city flags. Over 4,000 of them are fully editable; the rest open as a picture you can build on.",
