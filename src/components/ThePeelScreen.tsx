@@ -30,6 +30,8 @@ const CANVAS_W = 300
 const CANVAS_H = 190
 
 const BRUSH_SIZES = { small: 5, medium: 22, large: 38 } as const
+// The dot drawn on each brush button, in px.
+const BRUSH_DOTS = { small: 4, medium: 8, large: 12 } as const
 type BrushSize = keyof typeof BRUSH_SIZES
 
 function scoreFromPct(pct: number): number {
@@ -169,19 +171,26 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
         {/* Brush size + score legend */}
         {phase === 'scratch' && (
           <div className="w-full max-w-sm flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs" style={{ color: T.muted }}>Brush:</span>
-              {(Object.keys(BRUSH_SIZES) as BrushSize[]).map(sz => (
-                <button key={sz} onClick={() => setBrushSize(sz)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-bold transition-all active:scale-95"
-                  style={{
-                    background: brushSize === sz ? ACC : T.surface,
-                    color: brushSize === sz ? T.onAccent : T.muted,
-                    border: `1px solid ${brushSize === sz ? ACC : T.line}`,
-                  }}>
-                  {sz === 'small' ? '·' : sz === 'medium' ? '○' : '◯'} {sz}
-                </button>
-              ))}
+            {/* Brush sizes: a dot drawn to scale beside each name (they were
+                text glyphs, "·", "○" and "◯", that didn't line up). */}
+            <div className="flex items-center gap-2" role="group" aria-label="Brush size">
+              <span className="text-xs" style={{ color: T.muted }}>Brush</span>
+              {(Object.keys(BRUSH_SIZES) as BrushSize[]).map(sz => {
+                const on = brushSize === sz
+                return (
+                  <button key={sz} onClick={() => setBrushSize(sz)} aria-pressed={on}
+                    className="flex-1 flex items-center justify-center gap-2 rounded-lg text-xs font-bold transition-colors duration-150 motion-reduce:transition-none"
+                    style={{
+                      minHeight: 40, padding: '0 8px',
+                      background: on ? ACC : T.surface,
+                      color: on ? T.onAccent : T.muted,
+                      border: `1px solid ${on ? ACC : T.line}`,
+                    }}>
+                    <span aria-hidden style={{ width: BRUSH_DOTS[sz], height: BRUSH_DOTS[sz], borderRadius: 999, flexShrink: 0, background: on ? T.onAccent : T.muted }} />
+                    {sz[0].toUpperCase() + sz.slice(1)}
+                  </button>
+                )
+              })}
             </div>
             <div className="grid grid-cols-4 gap-1.5">
               {[

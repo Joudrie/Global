@@ -122,3 +122,57 @@ test('Codex: the Mega Codex button opens Beyond countries, and the old A–Z row
   assert.ok(button < s.indexOf('<EthnicCodexSection />'), 'above every other Beyond-countries section')
   assert.match(s, /<LineIcon name="codex" size=\{14\} color=\{T\.muted\} \/> Mega Codex\n/)
 })
+
+test("the phone's Back closes an overlay on the home tabs instead of leaving the site", async () => {
+  // The Mega Codex wall, Edit profile and the profile and Explore sheets sat
+  // on no history entry, so Android's Back gesture left Globalio.
+  const hook = read('src/utils/backClose.ts')
+  assert.match(hook, /window\.history\.pushState\(\{ globalio: "overlay", overlay: e\.id \}, ""\)/)
+  assert.match(hook, /if \(window\.history\.state\?\.overlay !== e\.id\) close\.current\(\)/, 'a sheet over an overlay closes alone')
+  assert.match(hook, /if \(window\.history\.state\?\.overlay === e\.id\) window\.history\.back\(\)/, 'closing by hand drops the entry')
+  const uses = {
+    'src/components/CodexScreen.tsx': 1, 'src/components/ProfileEditor.tsx': 1,
+    'src/components/ProfileView.tsx': 2, 'src/components/ExploreParts.tsx': 1,
+  }
+  for (const [f, n] of Object.entries(uses)) assert.equal(read(f).match(/useBackToClose\(onClose\)/g)?.length, n, f)
+  const codex = read('src/components/CodexScreen.tsx')
+  const wall = codex.slice(codex.indexOf('function MegaCodexWall'), codex.indexOf('function MegaCodexButton'))
+  assert.match(wall, /useBackToClose\(onClose\)/)
+  assert.match(wall, /aria-label="Back"[\s\S]{0,80}width: 44, height: 44/, 'a 44px back button like every screen header')
+  assert.doesNotMatch(wall, />‹<\/button>/, 'an icon, not a text glyph')
+})
+
+test('Mega Codex: A–Z ignores leading quotes, and the count has a thousands separator', async () => {
+  const { titleSortKey } = await import(path.join(ROOT, 'src/utils/pickOnEnter.ts'))
+  const titles = ["'Full sun' flag", 'Aachen', "'s-Hertogenbosch", '1934 eagle redesign', 'Zambia']
+  assert.deepEqual([...titles].sort((a, b) => titleSortKey(a).localeCompare(titleSortKey(b))),
+    ['1934 eagle redesign', 'Aachen', "'Full sun' flag", "'s-Hertogenbosch", 'Zambia'])
+  assert.match(read('src/components/CodexScreen.tsx'), /Every flag · \{all\.length\.toLocaleString\('en-US'\)\}/)
+})
+
+test('Play: View all counts games like the header does, tools apart', () => {
+  const s = read('src/components/MainTabs.tsx')
+  // "58 games" in the header but "All 61" on View all read as a mistake.
+  assert.doesNotMatch(s, /All \{allGamesAZ\(\)\.length\}/)
+  assert.match(s, /\{GAME_COUNT\} games and \{TOOLS\.length\} tools, A–Z/)
+  assert.match(s, /\{GAME_COUNT\} games and \{TOOLS\.length\} tools · A–Z/)
+})
+
+test('Today at 320px: hero art and the expedition fan make room, the CTA never wraps', () => {
+  const s = read('src/components/MainTabs.tsx')
+  assert.match(s, /\{art && <div className="hero-art"/)
+  assert.match(s, /<span className="dx-fan"/)
+  assert.equal(s.match(/fontSize: 14\.5, whiteSpace: "nowrap" \}\}>\{cta\}/g)?.length, 2)
+  assert.match(read('src/index.css'), /@media \(max-width: 359px\) \{\n  \.hero-art, \.dx-fan \{ display: none !important; \}/)
+  // The finished expedition is not a live button that does nothing.
+  assert.match(s, /onClick=\{dailyDone \? undefined : onStartDaily\} disabled=\{dailyDone\}/)
+  // The footer links were 17px tall, 2px apart.
+  assert.match(s, /style=\{\{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 4px", color: T\.dim/)
+})
+
+test('The Peel: brush sizes are drawn dots, not text glyphs', () => {
+  const s = read('src/components/ThePeelScreen.tsx')
+  assert.doesNotMatch(s, /'·' : sz === 'medium' \? '○' : '◯'/)
+  assert.match(s, /aria-pressed=\{on\}/)
+  assert.match(s, /minHeight: 40/)
+})

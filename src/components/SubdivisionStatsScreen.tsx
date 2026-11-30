@@ -26,7 +26,7 @@ export default function SubdivisionStatsScreen({ state, onBack }: Props) {
 
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Subdivision Stats" subtitle={`${totalGot} / ${totalAll} subdivision flags learned`} onBack={onBack} />
+        <ScreenHeader title="Subdivision Stats" subtitle={`${totalGot.toLocaleString("en-US")} / ${totalAll.toLocaleString("en-US")} subdivision flags learned`} onBack={onBack} />
         <div className="flex-1 overflow-y-auto px-5 pt-3 pb-10 space-y-2.5">
           {contStat.map(c => {
             const pct = c.total ? c.got / c.total : 0
