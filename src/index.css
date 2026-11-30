@@ -284,7 +284,10 @@ body {
 @media (max-width: 359px) {
   .hero-art, .dx-fan { display: none !important; }
   .maker-blurb { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mega-shuffle-label { display: none; }
 }
+/* The Mega Codex's Shuffle shows its icon only on narrow phones (above). */
+@media (min-width: 360px) { .mega-shuffle-icon { display: none; } }
 
 /* Reduced motion, everywhere: many screens set their transitions inline
    (chevrons that turn, cards that flip, bars that fill), which the rules

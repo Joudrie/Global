@@ -15,7 +15,7 @@ import AdBox from './AdBox'
 import { AD_SLOTS } from '../ads'
 import { LineIcon, ChevronLeftIcon } from './icons'
 import { useBackToClose } from '../utils/backClose'
-import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History } from 'lucide-react'
+import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History, Shuffle } from 'lucide-react'
 
 // The list opens on FLAGS alone. Everything else loads on demand, once: a
 // country's entry (its own chunk) when a region opens, a gallery's data when
@@ -1062,15 +1062,18 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
           style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
           <ChevronLeftIcon size={22} color={T.muted} strokeWidth={1.8} />
         </button>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="geo-display" style={{ fontWeight: 800, fontSize: 17, color: T.text, lineHeight: 1.1 }}>Mega Codex</div>
-          <div style={{ fontSize: 11, color: T.muted }}>Every flag · {all.length.toLocaleString('en-US')}</div>
+        <div style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div className="geo-display" style={{ fontWeight: 800, fontSize: 17, color: T.text, lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis' }}>Mega Codex</div>
+          <div style={{ fontSize: 11, color: T.muted, overflow: 'hidden', textOverflow: 'ellipsis' }}>{all.length.toLocaleString('en-US')} flags</div>
         </div>
         <div style={{ display: 'flex', gap: 3, background: T.surface, borderRadius: 999, padding: 3, border: `1px solid ${T.line}`, flexShrink: 0 }}>
+          {/* On a 320px phone Shuffle is just its icon, so the title fits beside it. */}
           {([['az', 'A–Z'], ['za', 'Z–A'], ['rand', 'Shuffle']] as const).map(([k, label]) => (
             <button key={k} onClick={() => { setSort(k); if (k === 'rand') setShuffleKey(v => v + 1); scrollRef.current?.scrollTo({ top: 0 }) }}
-              aria-pressed={sort === k}
-              style={{ minHeight: 36, fontSize: 11.5, fontWeight: 700, padding: '0 8px', borderRadius: 999, border: 'none', cursor: 'pointer', background: sort === k ? ACCENT.codex : 'transparent', color: sort === k ? T.onAccent : T.muted }}>{label}</button>
+              aria-pressed={sort === k} aria-label={label}
+              style={{ minHeight: 36, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 700, padding: '0 8px', borderRadius: 999, border: 'none', cursor: 'pointer', background: sort === k ? ACCENT.codex : 'transparent', color: sort === k ? T.onAccent : T.muted }}>
+              {k === 'rand' ? <><Shuffle size={13} strokeWidth={2} aria-hidden className="mega-shuffle-icon" /><span className="mega-shuffle-label">{label}</span></> : label}
+            </button>
           ))}
         </div>
       </div>

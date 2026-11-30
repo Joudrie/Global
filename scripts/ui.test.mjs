@@ -148,7 +148,8 @@ test('Mega Codex: A–Z ignores leading quotes, and the count has a thousands se
   const titles = ["'Full sun' flag", 'Aachen', "'s-Hertogenbosch", '1934 eagle redesign', 'Zambia']
   assert.deepEqual([...titles].sort((a, b) => titleSortKey(a).localeCompare(titleSortKey(b))),
     ['1934 eagle redesign', 'Aachen', "'Full sun' flag", "'s-Hertogenbosch", 'Zambia'])
-  assert.match(read('src/components/CodexScreen.tsx'), /Every flag · \{all\.length\.toLocaleString\('en-US'\)\}/)
+  assert.match(read('src/components/CodexScreen.tsx'), /\{all\.length\.toLocaleString\('en-US'\)\} flags<\/div>/)
+  assert.match(read('src/index.css'), /\.mega-shuffle-label \{ display: none; \}/, 'Shuffle is an icon at 320px so the title fits')
 })
 
 test('Play: View all counts games like the header does, tools apart', () => {

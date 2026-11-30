@@ -70,7 +70,7 @@ function FlagChoice({ flag, detail, onPick }: { flag: Entrant; detail?: string; 
 }
 
 function MiniFlag({ flag, dim }: { flag: Entrant; dim?: boolean }) {
-  return <FlagPic flag={flag} width={120} style={{ width: 34, height: 22, objectFit: "contain", flexShrink: 0, borderRadius: 3, opacity: dim ? 0.3 : 1, border: `1px solid ${T.line}`, background: T.surfaceHi }} />
+  return <FlagPic flag={flag} width={120} style={{ width: 30, height: 20, objectFit: "contain", flexShrink: 0, borderRadius: 3, opacity: dim ? 0.3 : 1, border: `1px solid ${T.line}`, background: T.surfaceHi }} />
 }
 
 /** The tick on a set's toggle. */
@@ -309,11 +309,13 @@ function BracketGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
                   <div className="text-xs font-bold mb-1.5" style={{ color: A }}>{roundName(rs)}</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                     {history.filter(m => m.roundSize === rs).map((m, i) => (
-                      <div key={i} className="flex items-center gap-2 text-xs" style={{ color: T.text }}>
+                      // Tighter gaps and a wrap of last resort, so a long one-word name
+                      // ("Mozambique") no longer runs into "vs" on a 320px phone.
+                      <div key={i} className="flex items-center gap-1.5 text-xs" style={{ color: T.text }}>
                         <MiniFlag flag={m.a} dim={m.winner !== m.a.key} />
-                        <span style={{ flex: 1, minWidth: 0, opacity: m.winner === m.a.key ? 1 : 0.4, fontWeight: m.winner === m.a.key ? 700 : 400 }}>{m.a.name}</span>
-                        <span style={{ color: T.dim }}>vs</span>
-                        <span style={{ flex: 1, minWidth: 0, textAlign: "right", opacity: m.winner === m.b.key ? 1 : 0.4, fontWeight: m.winner === m.b.key ? 700 : 400 }}>{m.b.name}</span>
+                        <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere", opacity: m.winner === m.a.key ? 1 : 0.4, fontWeight: m.winner === m.a.key ? 700 : 400 }}>{m.a.name}</span>
+                        <span style={{ color: T.dim, flexShrink: 0 }}>vs</span>
+                        <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere", textAlign: "right", opacity: m.winner === m.b.key ? 1 : 0.4, fontWeight: m.winner === m.b.key ? 700 : 400 }}>{m.b.name}</span>
                         <MiniFlag flag={m.b} dim={m.winner !== m.b.key} />
                       </div>
                     ))}
