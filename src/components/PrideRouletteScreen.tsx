@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react"
 import { LGBTQ_FLAGS } from "../data/identityFlags"
 import type { IdentityFlag } from "../data/identityFlags"
-import { T, ACCENT, tint } from "../ui/tokens"
+import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
 
@@ -112,7 +112,7 @@ export default function PrideRouletteScreen({ onBack }: Props) {
             const on = len === n
             return (
               <button key={label} onClick={() => chooseLen(n as number)} aria-pressed={on}
-                style={{ fontSize: 11.5, fontWeight: 700, padding: "5px 14px", minHeight: 32, borderRadius: 999, border: "none", cursor: "pointer", background: on ? ACCENT.play : confirmLen === n ? T.danger : "transparent", color: on || confirmLen === n ? T.onAccent : T.muted }}>{confirmLen === n ? "Restart?" : label}</button>
+                style={{ fontSize: 11.5, fontWeight: 700, padding: "5px 14px", minHeight: 32, borderRadius: 999, border: "none", cursor: "pointer", background: on ? ink(ACCENT.play, T.onAccent) : confirmLen === n ? T.danger : "transparent", color: on || confirmLen === n ? T.onAccent : T.muted }}>{confirmLen === n ? "Restart?" : label}</button>
             )
           })}
         </div>

@@ -138,7 +138,7 @@ function Start({ ready, failed, onRetry, last, onStart, onBack }:
   return (
     <>
       <ScreenHeader title={TITLE} onBack={onBack} />
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div aria-hidden style={{ position: "relative", height: 112, borderRadius: 16, overflow: "hidden", border: `1px solid ${T.line}` }}>
             <GamePoster id={ID} accent={ACC} variant="hero" />
@@ -191,7 +191,7 @@ function Start({ ready, failed, onRetry, last, onStart, onBack }:
         </section>
         <input ref={keyProxy} aria-hidden tabIndex={-1} autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false}
           style={{ position: "fixed", top: 0, left: 0, width: 1, height: 1, padding: 0, border: 0, opacity: 0, fontSize: 16, pointerEvents: "none" }} />
-      </main>
+      </div>
     </>
   )
 }
@@ -286,9 +286,9 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
   if (broken) return (
     <>
       <ScreenHeader title={TITLE} onBack={onBack} />
-      <main className="w-full mx-auto flex flex-col items-center" style={{ maxWidth: 720, padding: "24px 16px" }}>
+      <div className="w-full mx-auto flex flex-col items-center" style={{ maxWidth: 720, padding: "24px 16px" }}>
         <FlagLoadFailed accent={ACC} onBack={onBack} onRetry={() => { spares.current = [...game.spares]; setBroken(false) }} />
-      </main>
+      </div>
     </>
   )
 
@@ -308,7 +308,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
         {answer ? `${verdict}. ${country.name}: ${armsTitle(a)}.` : `Round ${idx + 1}. ${question}`}
       </div>
 
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "12px 16px 32px", gap: 12 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "12px 16px 32px", gap: 12 }}>
         <section key={`${idx}-${a.code}`} className="ca-in" aria-label={question}
           style={{ padding: 16, borderRadius: 16, background: T.surface, border: `1px solid ${T.line}`, display: "flex", flexDirection: "column", gap: 12 }}>
           <span className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{question}</span>
@@ -377,7 +377,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
             <Reveal a={a} answer={answer} verdict={verdict} />
           </div>
         )}
-      </main>
+      </div>
     </>
   )
 }
@@ -454,7 +454,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
   return (
     <>
       <ScreenHeader title={TITLE} subtitle={`Results · ${TIER_META[tier].label}`} onBack={onBack} />
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
         <ResultCard share={{ score, total: answers.length, details: [TIER_META[tier].label], rounds: answers.map(x => x.correct) }}>
           <ResultHeader icon={score >= answers.length / 2 ? "trophy" : "shield"} accent={score >= answers.length / 2 ? T.gold : ACC}
             eyebrow={beat ? "New best" : all ? "Every one" : undefined}
@@ -491,7 +491,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
         <PrimaryButton accent={ACC} onClick={onAgain}>Play again</PrimaryButton>
         <SecondaryButton onClick={onChange}>Change difficulty</SecondaryButton>
         <SecondaryButton onClick={onBack}>Home</SecondaryButton>
-      </main>
+      </div>
     </>
   )
 }

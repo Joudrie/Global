@@ -93,7 +93,7 @@ const esc = s => String(s ?? '')
 const slug = s => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const years = (from, to) => to == null ? `${from}–present` : from === to ? `${from}` : `${from}–${to}`
 const img = (src, alt, cls = 'thumb') => src
-  ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" />`
+  ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" />`
   : `<span class="${cls} noflag">No flag</span>`
 // Rounded figures from src/data/countryStats.ts (millions of people, thousand km²).
 const people = m => m >= 1000 ? `about ${(m / 1000).toFixed(1)} billion` : m >= 10 ? `about ${Math.round(m)} million`
@@ -300,9 +300,11 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
 <div class="wrap">
 <header class="top">
   <a class="brand" href="/">Globalio</a>
-  <nav>${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav>
+  <nav aria-label="Site">${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav>
 </header>
+<main>
 ${body}
+</main>
 <footer>
   <p><a href="/">Play Globalio</a><a href="/flags/">Country flags</a><a href="/historical/">Historical flags</a><a href="/identity/">Identity flags</a><a href="/games/">Games</a><a href="/flag-maker/">Flag maker</a><a href="/flag-identifier/">Flag identifier</a></p>
   <p><a href="/?play=patchnotes">What's new</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
@@ -359,7 +361,7 @@ function countryPage(flag) {
 <div class="eyebrow">${esc(flag.region)}</div>
 <h1>Flag of ${esc(name)}</h1>
 ${codex?.summary ? `<p class="lead">${esc(codex.summary)}</p>` : ''}
-<img class="hero" src="${esc(flag.flagUrl)}" width="320" height="240" alt="Flag of ${esc(name)}" />
+<img class="hero" src="${esc(flag.flagUrl)}" width="320" height="240" alt="Flag of ${esc(name)}" fetchpriority="high" />
 <ul class="facts">
   ${capital ? `<li><b>Capital</b>${esc(capital)}</li>` : ''}
   <li><b>Region</b>${esc(flag.region)}</li>
@@ -754,7 +756,7 @@ function gamePage(e) {
 <h1>${esc(headline(e))}</h1>
 <p class="lead">${esc(desc)}</p>
 <p class="open-app"><a class="cta" href="/?play=${esc(e.id)}">${open} now</a><span class="muted small">Free in your browser, with no sign-up.</span></p>
-${card ? `<img class="shot art" src="/og/games/${esc(e.id)}.jpg" alt="${esc(`${e.title}: ${cap(p.tagline)}`)}" width="1200" height="630" />` : ''}
+${card ? `<img class="shot art" src="/og/games/${esc(e.id)}.jpg" alt="${esc(`${e.title}: ${cap(p.tagline)}`)}" width="1200" height="630" fetchpriority="high" />` : ''}
 <h2>${app ? 'How it works' : 'How to play'}</h2>
 <p>${esc(p.how)}</p>
 ${landing ? `<p>More on the <a href="${landing}">${LANDING_MORE[e.id][0]}</a>${LANDING_MORE[e.id][1]}.</p>` : ''}
@@ -819,7 +821,7 @@ function flagMakerPage() {
 <h1>Make your own flag</h1>
 <p class="lead">Start from any country's flag or a blank layout, change anything, and download it. Free, no sign-up.</p>
 <a class="cta" href="${STUDIO_URL}">Open Flag Studio</a>
-<img class="shot" src="/flag-maker/studio.jpg" alt="Flag Studio with a blue and gold striped flag, a laurel wreath and a red star" width="1200" height="716" />
+<img class="shot" src="/flag-maker/studio.jpg" alt="Flag Studio with a blue and gold striped flag, a laurel wreath and a red star" width="1200" height="716" fetchpriority="high" />
 
 <h2>How it works</h2>
 <div class="how">
@@ -1134,7 +1136,7 @@ ${CHANGELOG.map(e => `
 // sources. The same list opens in the app at /?play=flagnews.
 function flagNewsPage() {
   const flagFig = (src, alt, label) => `<figure style="margin:0">
-    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" style="display:block;height:64px;width:auto;max-width:100%;border-radius:4px;border:1px solid #DDCEAF;background:#fff" />
+    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" style="display:block;height:64px;width:auto;max-width:100%;border-radius:4px;border:1px solid #DDCEAF;background:#fff" />
     <figcaption class="small muted">${esc(label)}</figcaption>
   </figure>`
   const flags = n => {

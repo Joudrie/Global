@@ -2,7 +2,7 @@ import { useState } from "react"
 import { CODEX } from "../data/codex"
 import type { HistoricalFlag } from "../data/codex"
 import { FLAGS } from "../data/flags"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, choiceLabel } from "./gameUi"
 import { timelineFlags, timelineScore } from "../utils/timeline"
@@ -120,7 +120,7 @@ function TimelineGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", padding: "10px 18px 24px", gap: 18 }}>
         <p style={{ color: T.muted, fontSize: 12.5, textAlign: "center", maxWidth: 300 }}>
-          Tap <i>or drag</i> the flags in order — <b style={{ color: ACCENT.learn }}>oldest → newest</b>.
+          Tap <i>or drag</i> the flags in order — <b style={{ color: ink(ACCENT.learn) }}>oldest → newest</b>.
           {placed.size > 0 && !locked && <> Tap a placed flag to take it back.</>}
         </p>
 

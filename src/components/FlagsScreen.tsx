@@ -3,7 +3,7 @@ import { FLAGS, REGIONS, getFlagsByRegion } from '../data/flags'
 import type { Region } from '../data/flags'
 import type { AppState } from '../utils/storage'
 import type { HistoricalRegion } from '../data/historicalFlags'
-import { T, ACCENT, tint } from '../ui/tokens'
+import { T, ACCENT, tint, ink } from '../ui/tokens'
 import { ScreenHeader } from './ui'
 import { LineIcon, CrownIcon } from './icons'
 import { Globe2, Castle, Sun, Mountain, Landmark, Sailboat, MoonStar, ChevronDown, ChevronRight } from 'lucide-react'
@@ -119,7 +119,7 @@ export default function FlagsScreen({ state, onBack, onStartSet, onStartHistoric
                       <div className="text-xs" style={{ color: T.muted }}>{learned}/{total} flags</div>
                     </div>
                   </div>
-                  {hasCrown ? <span className="animate-crown-pop" aria-label="Crown earned" style={{ display: 'flex' }}><CrownIcon size={22} color={T.gold} strokeWidth={1.6} /></span> : <ChevronRight size={15} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />}
+                  {hasCrown ? <span className="animate-crown-pop" role="img" aria-label="Crown earned" style={{ display: 'flex' }}><CrownIcon size={22} color={T.gold} strokeWidth={1.6} /></span> : <ChevronRight size={15} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />}
                 </div>
                 <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: T.line }}>
                   <div className="h-full rounded-full transition-all duration-500"
@@ -130,7 +130,7 @@ export default function FlagsScreen({ state, onBack, onStartSet, onStartHistoric
               {/* Dashed divider → reveals more sets to learn */}
               <button onClick={() => toggle(id)}
                 className="w-full flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-all"
-                style={{ borderTop: `1px dashed ${T.line}`, color: ACCENT.learn, minHeight: 44 }}>
+                style={{ borderTop: `1px dashed ${T.line}`, color: ink(ACCENT.learn), minHeight: 44 }}>
                 <span>{isOpen ? 'Hide sets' : 'More sets'}</span>
                 <span style={{ display: 'inline-flex', transition: 'transform 0.2s', transform: isOpen ? 'rotate(180deg)' : 'none' }}>
                   <ChevronDown size={14} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth />

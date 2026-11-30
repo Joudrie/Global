@@ -166,7 +166,9 @@ async function phone(label, options) {
     await p2.close()
   }
 
-  // 7. Save it: into My flags.
+  // 7. Save it: into My flags. (Buttons ignore a tap within 350 ms of the
+  // one before, the double-tap guard in gameUi.tsx, so pause after Share.)
+  await wait(page, 400)
   await page.click('.fs-brief-actions button:has-text("Save it")')
   await wait(page, 300)
   check('Save it saves the flag', (await page.textContent('.fs-status')) === 'Saved in My flags' && (await page.textContent('.fs-brief-actions')).includes('Saved'))

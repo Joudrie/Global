@@ -6,7 +6,7 @@ import { shuffleWithSeed, seededRandom } from '../utils/prng'
 import { scorePhrase } from '../utils/resultShare'
 import { didYouMean, matchNames, pickOnEnter } from '../utils/pickOnEnter'
 import CountryOutline, { loadOutlines } from './CountryOutline'
-import { T, ACCENT, tint } from '../ui/tokens'
+import { T, ACCENT, tint, ink } from '../ui/tokens'
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, DidYouMean } from "./gameUi"
 
@@ -163,7 +163,7 @@ export default function GeoQuizScreen({ onBack }: Props) {
           {(['mc', 'type'] as const).map(m => (
             <button key={m} onClick={() => setMode(m)}
               className="px-4 py-1 rounded-full text-xs font-bold transition-all"
-              style={{ background: mode === m ? ACC : 'transparent', color: mode === m ? T.onAccent : T.muted }}>
+              style={{ background: mode === m ? ink(ACC, T.onAccent) : 'transparent', color: mode === m ? T.onAccent : T.muted }}>
               {m === 'mc' ? 'Choices' : 'Type-in'}
             </button>
           ))}

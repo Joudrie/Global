@@ -81,7 +81,7 @@ function Start({ prefs, onRegion, onPick, onBack }:
   return (
     <>
       <ScreenHeader title="Province Roulette" onBack={onBack} />
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {/* Wider than a phone, the banner's middle is all of Quebec's white
               cross bar: show the top, with the fleurs-de-lis, instead. */}
@@ -106,7 +106,7 @@ function Start({ prefs, onRegion, onPick, onBack }:
             const tag = poolKey(p) === last ? "Last played" : null
             return b !== undefined ? `Best ${b}` : tag
           }} />
-      </main>
+      </div>
     </>
   )
 }
@@ -267,7 +267,7 @@ function Result({ outcome, onBack, onAgain, onChange }:
   return (
     <>
       <ScreenHeader title="Province Roulette" subtitle="Results" onBack={onBack} />
-      <main className="w-full max-w-sm mx-auto flex flex-col" style={{ padding: "4px 16px 32px", gap: 12 }}>
+      <div className="w-full max-w-sm mx-auto flex flex-col" style={{ padding: "4px 16px 32px", gap: 12 }}>
         <ResultCard share={{ score: `${score} right`, details: [`${spins.length} ${spins.length === 1 ? "spin" : "spins"}`, poolLabel(pool)] }}>
           <ResultHeader icon={cleared ? "trophy" : score >= 10 ? "target" : "compass"} accent={cleared ? T.gold : A}
             eyebrow={poolLabel(pool)}
@@ -284,7 +284,7 @@ function Result({ outcome, onBack, onAgain, onChange }:
         <SecondaryButton onClick={onBack}>Home</SecondaryButton>
         <div style={{ height: 8 }} />
         <Review title="This run" items={spins.map(s => ({ flag: s.flag, marks: s.marks.map((ok, i) => ({ label: STEP_LABEL[kinds[i]], ok })) }))} />
-      </main>
+      </div>
     </>
   )
 }

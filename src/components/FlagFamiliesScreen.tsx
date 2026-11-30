@@ -3,7 +3,7 @@ import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
 import { FLAG_ATTRIBS } from "../data/flagAttribs"
 import type { FlagAttribs } from "../data/flagAttribs"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, GameIcon } from "./gameUi"
 
@@ -288,7 +288,7 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
           boxShadow: ring ? `0 0 0 ${TILE_BORDER}px ${ring}` : 'none',
           background: isSelected ? tint(T.gold, 0.15) : T.surface, cursor: checked ? 'default' : 'grab',
         }}>
-        <img src={flag.flagUrl} alt={flag.name} draggable={false}
+        <img src={flag.flagUrl} alt="" draggable={false}
           style={{ width: FLAG_W - 2 * TILE_BORDER, height: FLAG_H, objectFit: 'cover', display: 'block', flexShrink: 0 }} />
         <div style={{ height: LABEL_H, padding: '2px 4px', textAlign: 'center', width: '100%' }}>
           <span style={{ fontSize: 9, color: T.muted, fontWeight: 600, lineHeight: '10px',
@@ -338,12 +338,12 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
         }}>
         <div className="flex items-center gap-2 mb-2">
           <span style={{ width: 22, height: 22, flexShrink: 0, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', background: tint(accent, 0.15), color: accent, fontSize: 11, fontWeight: 800 }}>{row}</span>
-          <span className="text-sm font-bold" style={{ color: checked ? T.text : accent, fontFamily: FONT.display, lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{checked ? fam.label : `Group ${row}`}</span>
+          <span className="text-sm font-bold" style={{ color: checked ? T.text : ink(accent), fontFamily: FONT.display, lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{checked ? fam.label : `Group ${row}`}</span>
         </div>
         <div className="flex flex-wrap gap-2" style={{ minHeight: TILE_H, alignContent: 'flex-start' }}>
           {items.map(item => renderFlag(item, row))}
           {items.length === 0 && (
-            <span style={{ fontSize: 11, color: tint(accent, 0.5), paddingLeft: 2, alignSelf: 'center' }}>drop here</span>
+            <span style={{ fontSize: 11, color: T.dim, paddingLeft: 2, alignSelf: 'center' }}>drop here</span>
           )}
         </div>
       </div>

@@ -173,7 +173,7 @@ export default function ExploreScreen({ onBack, onRemix, onOpenPlayer, onMakeFla
       <div className="ex-wrap">
         <ScreenHeader title="Explore" subtitle="Flags made by players" onBack={onBack}
           right={<button type="button" className="ex-chip" onClick={onMakeFlag}><PenTool size={16} aria-hidden /> Make a flag</button>} />
-        <main className="ex-main">
+        <div className="ex-main">
           {feed.status === "preview" && tab !== "reported" ? (
             <Preview onOpen={x => setOpen({ kind: "flag", title: "Example flag", code: x.code,
               note: `${x.label}. An example, not a real post: likes, reports and posting switch on when Explore opens.` })} onMakeFlag={onMakeFlag} />
@@ -224,7 +224,7 @@ export default function ExploreScreen({ onBack, onRemix, onOpenPlayer, onMakeFla
               )}
             </>
           )}
-        </main>
+        </div>
       </div>
 
       {open?.kind === "post" && (

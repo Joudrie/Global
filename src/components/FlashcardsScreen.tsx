@@ -5,7 +5,7 @@ import { CHALLENGE_CONTINENTS } from '../data/challenges'
 import { DECK_COUNTS, DECK_REGIONS, MEGA_SESSION, loadCodexDeck } from '../data/codexDecks'
 import type { CodexDeckId, DeckGroup } from '../data/codexDecks'
 import { shuffleWithSeed } from '../utils/prng'
-import { T, ACCENT, FONT, tint } from '../ui/tokens'
+import { T, ACCENT, FONT, tint, ink } from '../ui/tokens'
 import { ScreenHeader } from "./ui"
 import { PrimaryButton, SecondaryButton } from "./gameUi"
 import { LineIcon } from './icons'
@@ -234,7 +234,7 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                   flex: '1 0 28%', padding: '8px 4px', borderRadius: 10, fontSize: 12.5, fontWeight: 700,
                   border: 'none', cursor: 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
-                  background: deckType === t.id ? ACCENT.learn : 'transparent',
+                  background: deckType === t.id ? ink(ACCENT.learn, T.onAccent) : 'transparent',
                   color: deckType === t.id ? T.onAccent : T.muted,
                 }}>
                 <LineIcon name={t.glyph} size={14} color={deckType === t.id ? T.onAccent : T.muted} />
@@ -254,8 +254,8 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                   <button key={opt.value} onClick={() => setSelectedRegion(opt.value)}
                     style={{
                       padding: '5px 12px', borderRadius: 999, fontSize: 12, fontWeight: 600,
-                      border: `1px solid ${selectedRegion === opt.value ? ACCENT.learn : T.line}`,
-                      background: selectedRegion === opt.value ? ACCENT.learn : 'transparent',
+                      border: `1px solid ${selectedRegion === opt.value ? ink(ACCENT.learn, T.onAccent) : T.line}`,
+                      background: selectedRegion === opt.value ? ink(ACCENT.learn, T.onAccent) : 'transparent',
                       color: selectedRegion === opt.value ? T.onAccent : T.muted, cursor: 'pointer',
                     }}>
                     {opt.label}
@@ -290,11 +290,11 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
               <div className="text-xs" style={{ color: T.muted, marginTop: -12 }}>Swipe through flags &amp; facts</div>
               <button onClick={() => onQuizSet(sourceFlags)}
                 className="geo-tap w-full max-w-sm py-4 rounded-2xl font-bold text-lg transition-all active:scale-95"
-                style={{ background: T.surface, border: `1px solid ${tint(ACCENT.learn, 0.3)}`, color: ACCENT.learn, fontFamily: FONT.display }}>
+                style={{ background: T.surface, border: `1px solid ${tint(ACCENT.learn, 0.3)}`, color: ink(ACCENT.learn), fontFamily: FONT.display }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                   <Brain size={19} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth /> Quiz Me
                 </span>
-                <div className="text-xs font-normal mt-0.5 opacity-75">Test yourself on {countryCards.length} flags</div>
+                <div className="text-xs font-normal mt-0.5">Test yourself on {countryCards.length} flags</div>
               </button>
             </div>
           </>

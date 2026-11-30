@@ -176,7 +176,7 @@ function Start({ abroad, prefs, onMode, onStart, onBack, switcher }:
   return (
     <>
       <ScreenHeader title={abroad.title} onBack={onBack} />
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         {switcher}
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div aria-hidden style={{ position: "relative", height: 112, borderRadius: 16, overflow: "hidden", border: `1px solid ${T.line}` }}>
@@ -226,7 +226,7 @@ function Start({ abroad, prefs, onMode, onStart, onBack, switcher }:
         <input ref={keyProxy} aria-hidden tabIndex={-1} autoComplete={field.autoComplete} autoCorrect={field.autoCorrect}
           autoCapitalize={field.autoCapitalize} spellCheck={field.spellCheck}
           style={{ position: "fixed", top: 0, left: 0, width: 1, height: 1, padding: 0, border: 0, opacity: 0, fontSize: 16, pointerEvents: "none" }} />
-      </main>
+      </div>
     </>
   )
 }
@@ -359,7 +359,7 @@ function Play({ abroad, game, onBack, onDone }: { abroad: AbroadGame; game: Game
         {answer ? `${verdict}. ${strikeLine} ${aside ? `${aside} ` : ""}${endStop(learnLine(abroad, r))}` : `${r.spoken ?? `${r.entry.name}, in ${langsOf(abroad, r.entry)}`}. Worth ${worth} points.`}
       </div>
 
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "12px 16px 32px", gap: 12 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "12px 16px 32px", gap: 12 }}>
         <NameCard key={idx} abroad={abroad} round={r} hinted={hinted} worth={answered ? null : worth} />
 
         {mode === "type" ? (
@@ -425,7 +425,7 @@ function Play({ abroad, game, onBack, onDone }: { abroad: AbroadGame; game: Game
             </div>
           </div>
         )}
-      </main>
+      </div>
     </>
   )
 }
@@ -489,7 +489,7 @@ function Result({ abroad, game, outcome, onBack, onAgain, onChange }:
   return (
     <>
       <ScreenHeader title={abroad.title} subtitle={`Results · ${TIER_META[tier].label} · ${MODE_LABEL[mode]}`} onBack={onBack} />
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
         <ResultCard share={{ id: abroad.id, score: `${right} right`, points: score, details: [TIER_META[tier].label, MODE_LABEL[mode]], rounds: answers.map(a => a.correct) }}>
           <ResultHeader icon={won ? "trophy" : "x"} accent={won ? T.gold : T.danger}
             eyebrow={beat ? "New best" : won ? "Ten right" : strikes >= STRIKES ? "Three strikes" : `Out of ${abroad.plural}`}
@@ -529,7 +529,7 @@ function Result({ abroad, game, outcome, onBack, onAgain, onChange }:
 
         <PrimaryButton accent={ACC} onClick={onAgain}>Play again</PrimaryButton>
         <SecondaryButton onClick={onChange}>Change difficulty</SecondaryButton>
-      </main>
+      </div>
     </>
   )
 }

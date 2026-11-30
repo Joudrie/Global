@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { FLAGS, REGIONS, getFlagsByRegion } from '../data/flags'
 import type { Region } from '../data/flags'
-import { T, ACCENT, FONT, tint } from '../ui/tokens'
+import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { ScreenHeader } from './ui'
 import { SUBCATEGORIES, migrateOther, tierKey } from '../utils/tierList'
 import type { Placement, SubId, TierChip } from '../utils/tierList'
@@ -176,7 +176,7 @@ export default function TierListScreen({ onBack }: Props) {
                   padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 600, minHeight: 28,
                   border: `1px solid ${on ? A : T.line}`,
                   background: on ? tint(A, 0.15) : 'transparent',
-                  color: on ? A : T.muted, cursor: 'pointer',
+                  color: on ? ink(A, over(A, 0.15)) : T.muted, cursor: 'pointer',
                 }}>{o.label}</button>
             )
           })}

@@ -268,3 +268,130 @@ test('no screen draws a chevron with a "›" or "‹" text glyph', () => {
   assert.match(read('src/components/FlashcardsScreen.tsx'), /<ChevronDown size=\{17\} color=\{ACCENT\.learn\} strokeWidth=\{1\.6\} absoluteStrokeWidth aria-hidden className="codex-chev"/)
   assert.match(read('src/components/MainTabs.tsx'), /<ChevronRight size=\{17\} color=\{ACCENT\.play\} strokeWidth=\{1\.6\} absoluteStrokeWidth aria-hidden/)
 })
+
+// ── Accessibility guards (axe + Lighthouse pass, Nov 2026) ─────────────────
+const uncommentJsx = s => s.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+/** Every opening <tag …> in JSX source, with its attributes: braces are
+ *  followed to their match, so `=>` and `{{ … }}` inside an attribute don't end the tag. */
+function* jsxTags(src, tag) {
+  for (const m of src.matchAll(new RegExp(`<${tag}\\b`, 'g'))) {
+    let depth = 0, i = m.index + tag.length + 1
+    for (; i < src.length; i++) {
+      const c = src[i]
+      if (c === '{') depth++
+      else if (c === '}') depth--
+      else if (c === '>' && depth === 0 && src[i - 1] !== '=') break
+    }
+    yield { at: m.index, attrs: src.slice(m.index + tag.length + 1, i), end: i + 1 }
+  }
+}
+const lineOf = (src, at) => src.slice(0, at).split('\n').length
+
+test('ink(): accent text reads at 4.5:1 on the paper, on its own wash and as a button fill', async () => {
+  const { T, ACCENT, ink, over, contrast } = await import(path.join(ROOT, 'src/ui/tokens.ts'))
+  const colours = [...new Set([...Object.values(ACCENT), T.chartreuse, T.cyan, T.green, T.amber, T.warm, T.gold, T.violet, T.danger, T.muted, T.dim, T.text])]
+  for (const c of colours) {
+    assert.ok(contrast(ink(c), T.bg) >= 4.5, `${c} as text on the paper`)
+    assert.ok(contrast(ink(c), T.surface) >= 4.5, `${c} as text on a card`)
+    assert.ok(contrast(T.onAccent, ink(c, T.onAccent)) >= 4.5, `parchment text on a ${c} button`)
+    const wash = over(c, 0.12)
+    assert.ok(contrast(ink(c, wash), wash) >= 4.5, `${c} text on its 12% wash`)
+  }
+  // Terracotta, sky and sage are the mid-tones that needed it (about 3.3:1)…
+  for (const c of [T.chartreuse, T.cyan, T.green]) assert.ok(contrast(c, T.bg) < 4.5 && ink(c) !== c, c)
+  // …and the tokens that already pass never move.
+  for (const c of [T.text, T.muted, T.dim, T.amber, T.warm, T.danger, T.violet]) assert.equal(ink(c), c)
+  assert.equal(ink('rgba(0,0,0,0.5)'), 'rgba(0,0,0,0.5)', 'only opaque #rrggbb is changed')
+})
+
+test('shared buttons and pills take ink() wherever an accent carries words', () => {
+  const game = read('src/components/gameUi.tsx')
+  const primary = game.slice(game.indexOf('export function PrimaryButton'), game.indexOf('export function SecondaryButton'))
+  assert.match(primary, /const fill = ink\(accent, T\.onAccent\)/)
+  assert.match(primary, /background: disabled \? T\.surfaceHi : fill, color: disabled \? T\.dim : T\.onAccent/)
+  const stat = game.slice(game.indexOf('export function HeaderStat'), game.indexOf('/* ── Action buttons'))
+  assert.match(stat, /color: ink\(accent, paper\)/)
+  assert.match(stat, /color: ink\(T\.muted, paper\)/)
+  const ui = read('src/components/ui.tsx')
+  assert.match(ui, /color: on \? ink\(t\.accent\) : T\.dim \}\}>\{t\.label\}/, 'the active tab name')
+  assert.match(ui, /<nav aria-label="Tabs"/)
+})
+
+test('one <main> per page: the home tabs carry theirs, every other screen sits in App\'s', () => {
+  const app = read('src/App.tsx')
+  assert.match(app, /\{screen !== "home" && <main>/)
+  assert.equal(uncommentJsx(app).match(/<main>/g)?.length, 1)
+  for (const f of components) {
+    if (f === 'MainTabs.tsx') continue
+    assert.doesNotMatch(uncommentJsx(read(`src/components/${f}`)), /<main[\s>]/, `${f}: a screen inside App's <main> uses a <div>, not a second <main>`)
+  }
+  assert.equal(uncommentJsx(read('src/components/MainTabs.tsx')).match(/<main\b/g)?.length, 1)
+  assert.match(read('src/components/MainTabs.tsx'), /<nav aria-label="Site"/, 'two navs on Today, each named')
+  const pre = read('scripts/prerender.mjs')
+  assert.match(pre, /<nav aria-label="Site">/)
+  assert.match(pre, /<main>\n\$\{body\}\n<\/main>/, 'content pages put their body in <main>')
+  for (const f of ['public/privacy.html', 'public/terms.html']) assert.match(read(f), /<main class="wrap">/, f)
+})
+
+test('no aria-label on an element that has no role to carry it', () => {
+  // A label on a plain div or span is dropped by screen readers (axe:
+  // aria-prohibited-attr). Give it a role (img, group) or say it in text.
+  // Flag Studio's own pass covers its files.
+  const bad = []
+  for (const f of components.filter(f => !/^FlagStudio/.test(f))) {
+    const s = uncommentJsx(read(`src/components/${f}`))
+    for (const tag of ['div', 'span', 'p']) {
+      for (const t of jsxTags(s, tag)) {
+        if (/\baria-label(ledby)?=/.test(t.attrs) && !/\brole=/.test(t.attrs)) bad.push(`${f}:${lineOf(s, t.at)}`)
+      }
+    }
+  }
+  assert.deepEqual(bad, [])
+})
+
+test('every icon-only button has a name', () => {
+  const bad = []
+  for (const f of components) {
+    const s = uncommentJsx(read(`src/components/${f}`))
+    const icons = new Set((s.match(/import \{([^}]*)\} from "lucide-react"/)?.[1] ?? '').split(',').map(x => x.trim().split(' as ').pop()))
+    for (const t of jsxTags(s, 'button')) {
+      if (/aria-label(ledby)?=|\btitle=|\{\.\.\./.test(t.attrs) || t.attrs.endsWith('/')) continue
+      const inner = s.slice(t.end, s.indexOf('</button>', t.end))
+      // Drop the icons (lucide's, *Icon, plain elements), then any tags: what's
+      // left is text, an {expression} that prints some, or a component that may.
+      const words = inner.replace(/<([A-Za-z][\w.]*)\b(?:[^<>{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\/>/g,
+        (tag, name) => (/^[a-z]/.test(name) || /Icon$/.test(name) || icons.has(name) ? '' : tag))
+        .replace(/<\/?[a-z][^>]*>/g, '').trim()
+      if (!words) bad.push(`${f}:${lineOf(s, t.at)}`)
+    }
+  }
+  assert.deepEqual(bad, [], 'add an aria-label to these buttons')
+})
+
+test('modal sheets keep Tab inside, close on Escape and hand the focus back', () => {
+  const trap = read('src/utils/focusTrap.ts')
+  assert.match(trap, /if \(modals\.length && modals\[modals\.length - 1\] !== root\) return/, 'only the top sheet holds the keyboard')
+  const sheets = { 'src/components/ExploreParts.tsx': 1, 'src/components/ProfileEditor.tsx': 1, 'src/components/ProfileView.tsx': 2 }
+  for (const [f, n] of Object.entries(sheets)) {
+    const s = read(f)
+    assert.equal(s.match(/if \(e\.key === "Escape"\) close\.current\(\); else keepTabInside\(e, dialog\.current\)/g)?.length, n, f)
+    assert.equal(s.match(/<div ref=\{dialog\} role="dialog" aria-modal="true"/g)?.length, n, f)
+    assert.equal(s.match(/back\?\.focus\?\.\(\)/g)?.length, n, `${f}: focus returns to the opener`)
+  }
+})
+
+test('Flagle says each clue in words, not only in colour', () => {
+  const s = read('src/components/FlagleScreen.tsx')
+  assert.match(s, /const TILE_WORD: Record<Tile, string> = \{ hit: "match", near: "partial colours", miss: "no match" \}/)
+  assert.match(s, /role="img" aria-label=\{`\$\{c\.label\}: \$\{TILE_WORD\[g\.tiles\[c\.key\]\]\}`\}/)
+  assert.match(s, /<p role="status" className="sr-only">\{said\}<\/p>/)
+  assert.doesNotMatch(s, /title=\{c\.label\} aria-label=/)
+})
+
+test('Codex rows: a flag beside its own name is decorative, and every toggle says if it is open', () => {
+  const s = read('src/components/CodexScreen.tsx')
+  const lists = s.slice(0, s.indexOf('function MegaCodexWall'))
+  assert.doesNotMatch(lists, /alt=\{(f\.name|m\.title|row\.title|a\.name)\}/)
+  for (const m of lists.matchAll(/<button\s+onClick=\{\(\) => setOpen\(o => !o\)\}[^>]*>/g)) assert.match(m[0], /aria-expanded=\{open\}/)
+  assert.doesNotMatch(lists, /opacity: 0\.75 \}\}/, 'no faded muted text (it fell under 3:1)')
+})

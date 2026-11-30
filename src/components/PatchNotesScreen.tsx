@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { CHANGELOG } from "../data/changelog"
 import { REGISTRY } from "../ui/registry"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { LineIcon } from "./icons"
 import { gameFor, groupPatches, itemGame, loadSeen, markAllSeen, plural, shortDate, unseenFlags } from "../utils/patchNotes"
@@ -12,7 +12,7 @@ const LINKABLE = REGISTRY.filter(r => !r.action)
 function NewLabel({ text = "New" }: { text?: string }) {
   return (
     <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", lineHeight: 1,
-      padding: "4px 8px", borderRadius: 999, color: T.warm, background: tint(T.warm, 0.1), border: `1px solid ${tint(T.warm, 0.35)}` }}>
+      padding: "4px 8px", borderRadius: 999, color: ink(T.warm, over(T.warm, 0.1)), background: tint(T.warm, 0.1), border: `1px solid ${tint(T.warm, 0.35)}` }}>
       {text}
     </span>
   )
@@ -52,7 +52,7 @@ export default function PatchNotesScreen({ onBack, onPlay }: { onBack: () => voi
         {/* Contact support or ask for a feature — opens the mail app */}
         <a href={SUPPORT_HREF} className="geo-tap"
           style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 48, padding: "12px 16px", borderRadius: 12,
-            background: ACCENT.play, color: T.onAccent, textDecoration: "none", fontFamily: FONT.display, fontWeight: 700, fontSize: 15 }}>
+            background: ink(ACCENT.play, T.onAccent), color: T.onAccent, textDecoration: "none", fontFamily: FONT.display, fontWeight: 700, fontSize: 15 }}>
           <LineIcon name="mail" size={16} color={T.onAccent} strokeWidth={1.8} /> Contact support or request a feature
         </a>
         {patches.map(p => {

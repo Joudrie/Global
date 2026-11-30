@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { LANGUAGES, detectScript, scriptFont, languageNote } from "../data/languages"
 import type { LanguageRecord, Difficulty } from "../data/languages"
 import { shuffleWithSeed, seededRandom } from "../utils/prng"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat } from "./gameUi"
 import { LineIcon } from "./icons"
@@ -130,7 +130,7 @@ export default function LanguageQuizScreen({ onBack }: Props) {
                   <span style={{ width: 9, height: 9, borderRadius: "50%", background: DIFF_COLORS[d].border, display: "inline-block" }} />
                   {DIFF_COLORS[d].label}
                 </div>
-                <div className="text-xs mt-0.5" style={{ color: T.muted }}>
+                <div className="text-xs mt-0.5" style={{ color: ink(T.muted, over(DIFF_COLORS[d].border, 0.12)) }}>
                   {d === "easy" && "Major world languages — Spanish, French, Mandarin…"}
                   {d === "medium" && "Familiar but tricky — Polish, Greek, Hebrew…"}
                   {d === "hard" && "Obscure & similar-looking — Basque, Georgian, Welsh…"}

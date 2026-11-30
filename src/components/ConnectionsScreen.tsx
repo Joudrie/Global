@@ -6,7 +6,7 @@ import { SIZE, MISTAKES, HINTS, check, state, rows, shareText, groupOf, puzzleIn
 import type { Hint, Puzzle, Tile } from "../utils/connections"
 import { tileText, tileAnswer, tileLabel, endonymOf } from "../utils/connectionsTiles"
 import { todayString, shuffleWithSeed } from "../utils/prng"
-import { T, FONT, GROUP_TONES, GROUP_TONE_NAMES, tint } from "../ui/tokens"
+import { T, FONT, GROUP_TONES, GROUP_TONE_NAMES, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, HeaderStat, ShareResultButton } from "./gameUi"
 import { gameLink } from "../utils/resultShare"
@@ -19,6 +19,8 @@ interface Props { onBack: () => void; onFinish?: () => void }
 // Motion (ms). Every animation answers a Submit; none run under reduced motion.
 const M = { hop: 240, stagger: 100, shake: 360, move: 360, pop: 360 }
 const EASE = "cubic-bezier(.2,.8,.2,1)"
+// The beta note's ochre wash, under its words (ink() keeps them at 4.5:1).
+const BETA_PAPER = over(T.amber, 0.08)
 const SHARE_URL = gameLink("connections")
 // v2: tiles are ids ("capital:AT"), not country names. Progress saved by the
 // old all-country-names game (globalio_connections_v1) is simply ignored.
@@ -290,11 +292,11 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
       <ScreenHeader title="Connections" subtitle="Beta · a new puzzle every two weeks" onBack={onBack}
         right={<HeaderStat label="No.">{n}</HeaderStat>} />
 
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 480, padding: "4px 16px 32px", gap: 12 }}>
-        <p role="note" style={{ margin: 0, padding: "8px 12px", borderRadius: 10, fontSize: 13, lineHeight: 1.5, color: T.muted,
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 480, padding: "4px 16px 32px", gap: 12 }}>
+        <p role="note" style={{ margin: 0, padding: "8px 12px", borderRadius: 10, fontSize: 13, lineHeight: 1.5, color: ink(T.muted, BETA_PAPER),
           background: tint(T.amber, 0.08), border: `1px solid ${tint(T.amber, 0.3)}` }}>
-          <strong style={{ color: T.amber, letterSpacing: "0.06em" }}>BETA</strong> · Connections is still being tuned, so for now a new puzzle comes every two weeks. A group that doesn’t fit?{" "}
-          <a href="mailto:sjoudrie@gmail.com?subject=Globalio%20Connections%20feedback" style={{ color: T.amber, fontWeight: 600 }}>Tell us</a>.
+          <strong style={{ color: ink(T.amber, BETA_PAPER), letterSpacing: "0.06em" }}>BETA</strong> · Connections is still being tuned, so for now a new puzzle comes every two weeks. A group that doesn’t fit?{" "}
+          <a href="mailto:sjoudrie@gmail.com?subject=Globalio%20Connections%20feedback" style={{ color: ink(T.amber, BETA_PAPER), fontWeight: 600 }}>Tell us</a>.
         </p>
         <p style={{ margin: 0, fontSize: 14, color: T.muted, textAlign: "center", lineHeight: 1.4 }}>
           Find four groups of four. A tile shows a country, its capital, its flag or its own name for itself, and each group is all one kind.
@@ -448,7 +450,7 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
             </ResultCard>
           </section>
         )}
-      </main>
+      </div>
     </div>
   )
 }

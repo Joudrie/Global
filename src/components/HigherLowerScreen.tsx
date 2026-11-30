@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { FLAGS } from "../data/flags"
 import { FLAG_ATTRIBS, STRIPES_V } from "../data/flagAttribs"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 
 import { ScreenHeader } from "./ui"
 import { HeaderStat, PrimaryButton, ResultCard, ResultHeader, GameIcon } from "./gameUi"
@@ -122,7 +122,7 @@ export default function HigherLowerScreen({ onBack }: Props) {
         {!reveal ? (
           <div className="flex gap-3 w-full max-w-sm">
             <button onClick={() => answer(true)} className="geo-tap flex-1 py-3.5 rounded-xl"
-              style={{ background: T.green, color: T.onAccent, fontFamily: FONT.display, fontWeight: 700 }}>
+              style={{ background: ink(T.green, T.onAccent), color: T.onAccent, fontFamily: FONT.display, fontWeight: 700 }}>
               More ↑ (top)
             </button>
             <button onClick={() => answer(false)} className="geo-tap flex-1 py-3.5 rounded-xl"
@@ -133,7 +133,7 @@ export default function HigherLowerScreen({ onBack }: Props) {
         ) : (
           <div className="w-full max-w-sm flex flex-col gap-3">
             {reveal.correct
-              ? <div className="geo-display" style={{ fontSize: 17, fontWeight: 700, color: T.green, textAlign: "center" }}>✓ Correct!</div>
+              ? <div className="geo-display" style={{ fontSize: 17, fontWeight: 700, color: ink(T.green), textAlign: "center" }}>✓ Correct!</div>
               : <ResultCard share={{ score: `Streak ${streak}`, details: [`best ${best}`] }}>
                   <ResultHeader icon="trending-down" accent={T.warm} eyebrow="Run over"
                     title={`Streak ended at ${streak}`} score={`Best streak: ${best}`} />

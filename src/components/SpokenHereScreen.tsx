@@ -11,7 +11,7 @@ import type { LanguageShare, LanguageSlice } from "../data/languageShares"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink, over as laidOn } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { DidYouMean, PrimaryButton, ResultCard, ResultDots, ResultHeader, SecondaryButton } from "./gameUi"
 import { ABROAD_STYLES, Segmented, Strikes } from "./AbroadScreen"
@@ -133,7 +133,7 @@ function Start({ prefs, onMode, onStart, onBack }: { prefs: Prefs; onMode: (m: A
   return (
     <>
       <ScreenHeader title="Spoken Here" onBack={onBack} />
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div aria-hidden style={{ position: "relative", height: 112, borderRadius: 16, overflow: "hidden", border: `1px solid ${T.line}` }}>
             <GamePoster id={ID} accent={ACC} variant="hero" />
@@ -184,7 +184,7 @@ function Start({ prefs, onMode, onStart, onBack }: { prefs: Prefs; onMode: (m: A
         </section>
         <input ref={keyProxy} aria-hidden tabIndex={-1} autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false}
           style={{ position: "fixed", top: 0, left: 0, width: 1, height: 1, padding: 0, border: 0, opacity: 0, fontSize: 16, pointerEvents: "none" }} />
-      </main>
+      </div>
     </>
   )
 }
@@ -366,7 +366,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
         {answer ? `${verdict}. ${strikeLine}` : `Which country? ${spoken}. ${measureLine(share)}. Worth ${worth} points.`}
       </div>
 
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "12px 16px 32px", gap: 12 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "12px 16px 32px", gap: 12 }}>
         <section key={idx} className="ca-in" aria-label="The country's languages"
           style={{ padding: 16, borderRadius: 16, background: T.surface, border: `1px solid ${T.line}`, display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
@@ -430,7 +430,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
                     className="ca-tap ca-choice"
                     style={{ minHeight: 56, padding: "8px 12px", borderRadius: 12, fontWeight: 600, lineHeight: 1.25, fontSize: c.name.length > 22 ? 14 : 15,
                       cursor: answered ? "default" : "pointer", textAlign: "center", overflowWrap: "anywhere",
-                      background: color ? tint(color, 0.12) : T.surface, border: `1.5px solid ${color ?? T.line}`, color: color ?? (look === "off" ? T.muted : T.text) }}>
+                      background: color ? tint(color, 0.12) : T.surface, border: `1.5px solid ${color ?? T.line}`, color: color ? ink(color, laidOn(color, 0.12)) : look === "off" ? T.muted : T.text }}>
                     {c.name}
                   </button>
                 )
@@ -448,7 +448,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
             </div>
           </div>
         )}
-      </main>
+      </div>
     </>
   )
 }
@@ -468,7 +468,7 @@ function Reveal({ share, answer, verdict, strikeLine, view }:
           {ok ? <Check size={16} strokeWidth={2.4} /> : <X size={16} strokeWidth={2.4} />}
         </span>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: ok ? T.green : T.danger }}>{verdict}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: ink(ok ? T.green : T.danger) }}>{verdict}</div>
           {strikeLine && <div style={{ marginTop: 2, fontSize: 13, fontWeight: 600, color: T.muted }}>{strikeLine}</div>}
           {!ok && answer.givenCode && <div style={{ marginTop: 2, fontSize: 13, color: T.muted }}>You said {countryOf(answer.givenCode).name}.</div>}
         </div>
@@ -535,7 +535,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
   return (
     <>
       <ScreenHeader title="Spoken Here" subtitle={`Results · ${TIER_META[tier].label} · ${MODE_LABEL[mode]}`} onBack={onBack} />
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
         <ResultCard share={{ score: `${right} right`, points: score, details: [TIER_META[tier].label, MODE_LABEL[mode]], rounds: answers.map(a => a.correct) }}>
           <ResultHeader icon={won ? "trophy" : "x"} accent={won ? T.gold : T.danger}
             eyebrow={beat ? "New best" : won ? "Ten right" : strikes >= STRIKES ? "Three strikes" : "Out of countries"}
@@ -569,7 +569,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
         </section>
         <PrimaryButton accent={ACC} onClick={onAgain}>Play again</PrimaryButton>
         <SecondaryButton onClick={onChange}>Change difficulty</SecondaryButton>
-      </main>
+      </div>
     </>
   )
 }

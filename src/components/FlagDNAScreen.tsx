@@ -2,7 +2,7 @@ import { useState, useRef, useMemo } from "react"
 import type { CSSProperties, ReactNode } from "react"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
-import { T, ACCENT, FONT, GROUP_TONES, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, GROUP_TONES, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, DidYouMean } from "./gameUi"
 import { LineIcon } from "./icons"
@@ -55,10 +55,13 @@ function TraitPill({ trait, mark, struck }: { trait: TraitId; mark: Mark | "plai
   const s = MARK_STYLE[mark]
   const label = TRAIT[trait].label
   return (
-    <span data-mark={mark} aria-label={mark === "plain" ? label : `${label}: ${MARK_WORD[mark]}`}
+    // The mark is said in words after the name (an aria-label on a plain span
+    // is ignored by screen readers, so the verdict never reached them).
+    <span data-mark={mark}
       style={{ ...pillBase, background: s.bg, border: edge(s.border, struck), color: s.color, ...(struck ? struckPill : null) }}>
       {isColour(trait) && <Dot colour={trait} />}
       <span style={struck ? struckText : undefined}>{label}</span>
+      {mark !== "plain" && <span className="sr-only">: {MARK_WORD[mark]}</span>}
     </span>
   )
 }
@@ -66,10 +69,11 @@ function TraitPill({ trait, mark, struck }: { trait: TraitId; mark: Mark | "plai
 function RegionPill({ region, mark, struck }: { region: Region; mark: Mark | "plain"; struck?: boolean }) {
   const s = MARK_STYLE[mark]
   return (
-    <span data-mark={mark} aria-label={mark === "plain" || mark === "near" ? region : `${region}: ${MARK_WORD[mark]}`}
+    <span data-mark={mark}
       style={{ ...pillBase, background: s.bg, border: edge(s.border, struck), color: s.color, gap: 4, ...(struck ? struckPill : null) }}>
       <LineIcon name="pin" size={struck ? 11 : 12} color={mark === "miss" ? T.dim : T.muted} />
       <span style={struck ? struckText : undefined}>{region}</span>
+      {(mark === "hit" || mark === "miss") && <span className="sr-only">: {MARK_WORD[mark]}</span>}
     </span>
   )
 }
@@ -96,7 +100,7 @@ function KnownStrip({ results, colourCount }: { results: GuessResult[]; colourCo
     <section aria-label="Known so far" data-known
       style={{ borderRadius: 14, padding: "12px 12px 10px", background: T.surface, border: `1px solid ${T.line}`, display: "flex", flexDirection: "column", gap: 8 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-        <span className="geo-micro" style={{ fontSize: 11, color: ACC }}>Known so far</span>
+        <span className="geo-micro" style={{ fontSize: 11, color: ink(ACC) }}>Known so far</span>
         <span style={{ fontSize: 12, color: T.muted, fontVariantNumeric: "tabular-nums" }}>
           {open === 0 ? `All ${colourCount} colours found` : `${k.colours.length} of ${colourCount} colours found`}
         </span>
@@ -104,7 +108,7 @@ function KnownStrip({ results, colourCount }: { results: GuessResult[]; colourCo
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
         {k.colours.map(c => <TraitPill key={c} trait={c} mark="hit" />)}
         {Array.from({ length: open }, (_, i) => (
-          <span key={`open-${i}`} aria-label="a colour not found yet"
+          <span key={`open-${i}`} role="img" aria-label="a colour not found yet"
             style={{ ...pillBase, minWidth: 44, justifyContent: "center", border: `1.5px dashed ${T.lineHi}`, color: T.dim }}>?</span>
         ))}
       </div>
@@ -222,7 +226,7 @@ function FlagDNAGame({ onBack, onReplay, streak, onFinish }:
                 title={target.name} />
               <img src={target.flagUrl} alt={`Flag of ${target.name}`} width={180} height={120}
                 style={{ width: 180, height: 120, objectFit: "contain", display: "block", margin: "0 auto", borderRadius: 6 }} />
-              <div aria-label={`${target.name}'s flag DNA`} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
+              <div role="group" aria-label={`${target.name}'s flag DNA`} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
                 <RegionPill region={dna.region} mark="plain" />
                 {dna.traits.map(t => <TraitPill key={t} trait={t} mark="plain" />)}
               </div>

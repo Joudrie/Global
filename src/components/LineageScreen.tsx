@@ -5,7 +5,7 @@ import { Check, Eye, X } from "lucide-react"
 import { CODEX } from "../data/codex"
 import type { HistoricalFlag } from "../data/codex"
 import { FLAGS } from "../data/flags"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton } from "./gameUi"
 import { ROUNDS, TYPE_MULTIPLIER, LINEAGE_FIELD, judgeLineage, lineageChain, loadBest, loadMode, recordScore, roundPoints, roundWorth, saveMode } from "../utils/lineage"
@@ -224,11 +224,11 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
       </div>
 
       <div className="flex flex-col items-center px-4 gap-4 pb-8">
-        <div className="text-sm font-semibold text-center" style={{ color: A }}>
+        <div className="text-sm font-semibold text-center" style={{ color: ink(A) }}>
           Trace this flag's lineage — which modern country is it?
         </div>
         {!answered && (
-          <div className="text-xs px-3 py-1 rounded-full text-center" style={{ background: tint(T.green, 0.13), color: T.green, border: `1px solid ${tint(T.green, 0.3)}` }}>
+          <div className="text-xs px-3 py-1 rounded-full text-center" style={{ background: tint(T.green, 0.13), color: ink(T.green, over(T.green, 0.13)), border: `1px solid ${tint(T.green, 0.3)}` }}>
             Guess now for {worth.toLocaleString()} pts · reveal a newer flag to lower it
           </div>
         )}
@@ -245,11 +245,11 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
                 {shown ? (
                   <div className="flex flex-col items-center gap-1">
                     <MiniFlag src={h.flagUrl} w={i === 0 ? 84 : 70} />
-                    <span style={{ fontSize: 9, color: A, fontFamily: FONT.mono }}>{yearOf(h)}</span>
+                    <span style={{ fontSize: 9, color: ink(A, T.surfaceHi), fontFamily: FONT.mono }}>{yearOf(h)}</span>
                   </div>
                 ) : isNextToReveal ? (
                   <button type="button" onClick={revealNext} aria-label="Reveal the next flag, for fewer points" className="ln-tap ln-reveal flex flex-col items-center justify-center gap-0.5"
-                    style={{ width: 70, height: 70 * 0.62, borderRadius: 4, background: T.surfaceHi, border: `1px dashed ${tint(A, 0.45)}`, color: A, fontSize: 10, fontWeight: 700, cursor: "pointer" }}>
+                    style={{ width: 70, height: 70 * 0.62, borderRadius: 4, background: T.surfaceHi, border: `1px dashed ${tint(A, 0.45)}`, color: ink(A, T.surfaceHi), fontSize: 10, fontWeight: 700, cursor: "pointer" }}>
                     <Eye size={13} color={A} strokeWidth={1.6} absoluteStrokeWidth />
                     reveal
                   </button>
@@ -268,7 +268,7 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
               {(["choice", "type"] as const).map(m => (
                 <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)}
                   className="ln-tap ln-seg px-4 py-1 rounded-full text-xs font-bold"
-                  style={{ minHeight: 32, background: mode === m ? A : "transparent", color: mode === m ? T.onAccent : T.muted, border: "none", cursor: "pointer" }}>
+                  style={{ minHeight: 32, background: mode === m ? ink(A, T.onAccent) : "transparent", color: mode === m ? T.onAccent : T.muted, border: "none", cursor: "pointer" }}>
                   {MODE_LABEL[m]}{m === "type" && <span className="geo-mono" style={{ marginLeft: 4 }}>×{TYPE_MULTIPLIER}</span>}
                 </button>
               ))}
@@ -319,7 +319,7 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         {!answered && (
           <button type="button" onClick={giveUp}
             className="ln-tap text-xs px-4 py-1.5 rounded-full font-semibold"
-            style={{ minHeight: 32, background: T.surface, border: `1px solid ${tint(T.danger, 0.25)}`, color: tint(T.danger, 0.8), cursor: "pointer" }}>
+            style={{ minHeight: 32, background: T.surface, border: `1px solid ${tint(T.danger, 0.25)}`, color: T.danger, cursor: "pointer" }}>
             Give up &amp; reveal
           </button>
         )}

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, HeaderStat, DidYouMean } from "./gameUi"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
@@ -133,7 +133,7 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
           <span data-peel-best>Best {best.streak}</span>
           {" · "}
           {phase === 'scratch'
-            ? <span style={{ color: ACC }}>{revealed < 5 ? "Scratch to reveal" : `${revealed}% — guess for ${scoreFromPct(revealed)} pts`}</span>
+            ? <span style={{ color: ink(ACC) }}>{revealed < 5 ? "Scratch to reveal" : `${revealed}% — guess for ${scoreFromPct(revealed)} pts`}</span>
             : phase === 'result'
               ? <span style={{ fontWeight: 700, color: right ? T.green : T.danger }}>
                   {right ? `Right · ${score} pts` : "Wrong flag"}
@@ -182,9 +182,9 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
                     className="flex-1 flex items-center justify-center gap-2 rounded-lg text-xs font-bold transition-colors duration-150 motion-reduce:transition-none"
                     style={{
                       minHeight: 40, padding: '0 8px',
-                      background: on ? ACC : T.surface,
+                      background: on ? ink(ACC, T.onAccent) : T.surface,
                       color: on ? T.onAccent : T.muted,
-                      border: `1px solid ${on ? ACC : T.line}`,
+                      border: `1px solid ${on ? ink(ACC, T.onAccent) : T.line}`,
                     }}>
                     <span aria-hidden style={{ width: BRUSH_DOTS[sz], height: BRUSH_DOTS[sz], borderRadius: 999, flexShrink: 0, background: on ? T.onAccent : T.muted }} />
                     {sz[0].toUpperCase() + sz.slice(1)}
@@ -200,9 +200,9 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
                 { label: '50%+', pts: '100–200', color: T.danger },
               ].map(({ label, pts, color }) => (
                 <div key={label} className="rounded-lg text-center"
-                  style={{ background: T.surface, border: `1px solid ${tint(color, 0.35)}`, color, padding: '5px 3px', lineHeight: 1.25 }}>
+                  style={{ background: T.surface, border: `1px solid ${tint(color, 0.35)}`, color: ink(color), padding: '5px 3px', lineHeight: 1.25 }}>
                   <div style={{ fontSize: 10, fontWeight: 700 }}>{label}</div>
-                  <div style={{ fontSize: 9.5, opacity: 0.85, fontFamily: FONT.mono }}>{pts}</div>
+                  <div style={{ fontSize: 9.5, fontFamily: FONT.mono }}>{pts}</div>
                 </div>
               ))}
             </div>

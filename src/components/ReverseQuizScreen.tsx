@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import type { Question } from "../utils/quiz"
-import { T, ACCENT, tint } from "../ui/tokens"
+import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { PrimaryButton, choiceLabel } from "./gameUi"
 
@@ -85,7 +85,7 @@ export default function ReverseQuizScreen({ questions, title, onFinish, onBack }
       <div className="flex-1 flex flex-col items-center px-5 py-5" style={{ zIndex: 1 }}>
         <div className="w-full max-w-sm mb-5 rounded-2xl p-5 text-center"
           style={{ background: T.surface, border: `1px solid ${T.line}` }}>
-          <div className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: accent }}>
+          <div className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: ink(accent) }}>
             Which flag belongs to...
           </div>
           <div className="text-3xl font-black geo-display" style={{ color: T.text }}>{q.target.name}</div>

@@ -14,6 +14,7 @@ import { offeredDesigns, hasUpload } from "../profile/public"
 import { gameSnapshot } from "../utils/backup"
 import { bioLength, bioProblem, cleanBio, BIO_MAX, BIO_MESSAGE } from "../profile/text"
 import { useBackToClose } from "../utils/backClose"
+import { keepTabInside } from "../utils/focusTrap"
 
 /* "Edit profile": name and username (passed in as `top`), then a preview of
    the banner and picture, the picture (any country's flag or one of your
@@ -100,6 +101,7 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
   const [bioSaid, setBioSaid] = useState("")
   const [failed, setFailed] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
+  const dialog = useRef<HTMLDivElement>(null)
   const designsRef = useRef<HTMLDivElement>(null)
   // The parent hands a new onClose on every render (a saved choice, a name, a
   // sync re-renders it). Read it through a ref so this setup runs once: re-running
@@ -114,7 +116,7 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
     const back = document.activeElement as HTMLElement | null
     heading.current?.focus()
     if (startAt === "designs") designsRef.current?.scrollIntoView({ block: "start" })
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current() }
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current(); else keepTabInside(e, dialog.current) }
     document.addEventListener("keydown", onKey)
     window.addEventListener(PROFILE_EVENT, refresh)
     const body = document.body.style.overflow
@@ -136,7 +138,7 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
 
   // On <body>: the You tab's own transform would otherwise pin the sheet to the tab.
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-labelledby="profile-editor-title"
+    <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="profile-editor-title"
       style={{ position: "fixed", inset: 0, zIndex: 60, background: T.bg, display: "flex", flexDirection: "column", maxWidth: 720, margin: "0 auto" }}>
       <header style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `1px solid ${T.line}`, background: T.bg }}>
         <h2 id="profile-editor-title" ref={heading} tabIndex={-1} className="geo-display"

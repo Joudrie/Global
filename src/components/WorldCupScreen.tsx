@@ -2,7 +2,7 @@ import { useRef, useState } from "react"
 import { FLAGS } from "../data/flags"
 import { CODEX, CODEX_SUMMARIES } from "../data/codex"
 import { WORLD_CUP_2026, WC_NAME_OVERRIDE, WC_BLURB } from "../data/worldCup2026"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat } from "./gameUi"
 import { ChevronLeftIcon, LineIcon } from "./icons"
@@ -108,7 +108,7 @@ export default function WorldCupScreen({ onBack, onOpenCodex, initialCode }: Pro
         {hasCodex && (
           <button onClick={() => onOpenCodex(team.code)} className="geo-tap"
             style={{ marginTop: 12, display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 16px", borderRadius: 999, minHeight: 44,
-              background: tint(A, 0.12), border: `1px solid ${tint(A, 0.4)}`, color: A }}>
+              background: tint(A, 0.12), border: `1px solid ${tint(A, 0.4)}`, color: ink(A, over(A, 0.12, T.void)) }}>
             <LineIcon name="codex" size={15} color={A} />
             <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 13 }}>Open {name} in the Codex</span>
             <span style={{ fontSize: 14 }}>→</span>

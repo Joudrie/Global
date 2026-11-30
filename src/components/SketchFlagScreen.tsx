@@ -5,7 +5,7 @@ import { colorAccuracy, colorName, hexToRgb } from "../utils/color"
 import type { RGB } from "../utils/color"
 import { floodRuns } from "../utils/floodFill"
 import type { Runs } from "../utils/floodFill"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
 import { LineIcon } from "./icons"
@@ -229,7 +229,7 @@ export default function SketchFlagScreen({ onBack }: { onBack: () => void }) {
       <div className="flex-1 flex flex-col items-center px-5 pt-2 pb-10 gap-4">
         {phase === "draw" && (
           <p className="text-sm text-center" style={{ color: T.muted }}>
-            Draw the <span style={{ color: ACC, fontWeight: 800, fontFamily: FONT.display }}>{target.name}</span> flag from memory.
+            Draw the <span style={{ color: ink(ACC), fontWeight: 800, fontFamily: FONT.display }}>{target.name}</span> flag from memory.
           </p>
         )}
 

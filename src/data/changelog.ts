@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Easier to read, and kinder to screen readers",
+    items: [
+      "Coloured text and buttons are a shade deeper where they were hard to read, so every screen now passes the standard contrast check.",
+      "Screen readers now hear Flagle's clues in words, know which Codex sections are open, and stay inside a sheet until it closes. Pages also load their main picture first.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "New: a daily flag brief",
     items: [
       "Every day there's a new design challenge in Flag Studio, the same for everyone: a theme like \"A flag for a rainy city\" with two or three rules, such as using three vertical stripes or adding a tower. The checklist ticks as you design.",

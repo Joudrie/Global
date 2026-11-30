@@ -2,10 +2,9 @@ import { useState, useRef } from "react"
 import { Eraser } from "lucide-react"
 import { PUZZLES } from "../data/buildFlagPuzzles"
 import type { BuildPuzzle, Piece } from "../data/buildFlagPuzzles"
-import { T, ACCENT, tint } from "../ui/tokens"
+import { T, ACCENT, tint, ink, contrast } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
-import { hexToRgb } from "../utils/color"
 
 const ACC = ACCENT.play
 
@@ -94,7 +93,7 @@ function FlagCanvas({ puzzle, placed, phase, over, onSlotClick }: {
     return <span aria-hidden style={{
       position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none',
       fontSize: 10, fontWeight: piece ? 700 : 400,
-      color: piece ? (isLight(piece.color) ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.92)') : T.dim,
+      color: piece ? wordsOn(piece.color) : ink(T.dim, T.void),
     }}>{piece ? piece.label : slotName(slotId)}</span>
   }
   const centredMark = (slotId: string) => phase === 'result'
@@ -200,9 +199,10 @@ const dealPuzzle = makeDealer()
 
 // Piece labels sat in dark grey on every swatch, so "Red", "Blue" and "Black"
 // were unreadable. Pick dark or light text from the swatch's luminance.
-function isLight(hex: string): boolean {
-  const [r, g, b] = hexToRgb(hex)
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150
+// A colour's name written on it: dark or white, whichever reads better
+// (WCAG contrast; the old brightness guess put white on mid greens at 3:1).
+function wordsOn(hex: string): string {
+  return contrast(hex, "#000000") >= contrast(hex, "#FFFFFF") ? "rgba(0,0,0,0.78)" : "#FFFFFF"
 }
 
 // A press only becomes a drag once the finger moves this far, so a tap stays a tap.
@@ -347,7 +347,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
           userSelect: 'none', WebkitUserSelect: 'none',
         }}>
         {eraser && <Eraser size={15} strokeWidth={1.8} color={T.muted} aria-hidden />}
-        <span style={{ fontSize: 9, fontWeight: 700, color: eraser ? T.muted : isLight(piece!.color) ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.92)' }}>
+        <span style={{ fontSize: 9, fontWeight: 700, color: eraser ? T.muted : wordsOn(piece!.color) }}>
           {eraser ? "Clear" : piece!.label}
         </span>
       </div>
@@ -420,7 +420,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
           boxShadow: `0 8px 24px -6px ${tint(T.text, 0.45)}`,
           display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 4,
         }}>
-          <span style={{ fontSize: 9, fontWeight: 700, color: !ghostPiece ? T.muted : isLight(ghostPiece.color) ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.92)' }}>
+          <span style={{ fontSize: 9, fontWeight: 700, color: !ghostPiece ? T.muted : wordsOn(ghostPiece.color) }}>
             {ghostPiece ? ghostPiece.label : "Clear"}
           </span>
         </div>

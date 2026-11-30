@@ -2,7 +2,7 @@ import { useState, useRef, useMemo } from "react"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
 import FlagImage from "./FlagImage"
-import { T, ACCENT, tint } from "../ui/tokens"
+import { T, ACCENT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat, DidYouMean } from "./gameUi"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
@@ -131,12 +131,12 @@ function SilhouetteGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
         {/* Stage / points indicator */}
         <div className="flex items-center gap-3">
           <div className="px-3 py-1 rounded-full text-xs font-bold"
-            style={{ background: tint(ACC, 0.12), color: ACC, border: `1px solid ${tint(ACC, 0.35)}` }}>
+            style={{ background: tint(ACC, 0.12), color: ink(ACC, over(ACC, 0.12)), border: `1px solid ${tint(ACC, 0.35)}` }}>
             {revealed ? (solved ? "Revealed" : target.name) : currentStage.label}
           </div>
           {!revealed && (
             <div className="px-3 py-1 rounded-full text-xs font-bold"
-              style={{ background: tint(T.green, 0.12), color: T.green, border: `1px solid ${tint(T.green, 0.35)}` }}>
+              style={{ background: tint(T.green, 0.12), color: ink(T.green, over(T.green, 0.12)), border: `1px solid ${tint(T.green, 0.35)}` }}>
               {currentStage.pts} pts
             </div>
           )}
