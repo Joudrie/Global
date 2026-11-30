@@ -51,7 +51,7 @@ export async function goodDesigns(ROOT) {
   const { remixBase } = await src('utils/codexRemix.ts')
   const { HOSTED_FLAGS } = await src('data/hostedFlags.ts')
   const { LOCAL_FLAGS } = await src('data/localFlags.ts')
-  const { EUROPE_CITY_FLAGS } = await src('data/cityFlags.ts')
+  const { WORLD_CITY_FLAGS } = await src('data/cityFlags.ts')
   const { variations } = await src('utils/flagVariations.ts')
   await S.loadArmsParts() // coats of arms' edits are checked against their real parts
 
@@ -186,7 +186,7 @@ export async function goodDesigns(ROOT) {
   // Flags in the corner: every way they're made.
   const codexCf = Object.values(HOSTED_FLAGS).map(u => remixBase(u)).filter(Boolean)
   const codexWm = Object.values(LOCAL_FLAGS).filter(u => typeof u === 'string' && u.startsWith('/flags/wm/')).map(u => remixBase(u)).filter(Boolean)
-  const codexCt = EUROPE_CITY_FLAGS.map(c => remixBase(c.flagUrl)).filter(Boolean)
+  const codexCt = WORLD_CITY_FLAGS.map(c => remixBase(c.flagUrl)).filter(Boolean)
   const cantonFroms = ['real:gb', 'flag:us', 'real:au', 'flag:gb-eng', codexCf[3], codexWm[5], codexCt[7]]
   for (const [i, from] of cantonFroms.entries()) {
     for (const size of ['quarter', 'canton']) {

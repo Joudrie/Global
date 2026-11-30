@@ -59,9 +59,9 @@ async function localMap() {
 }
 async function cityMap() {
   if (!cities) {
-    const { EUROPE_CITY_FLAGS } = await import("./cityFlags")
+    const { WORLD_CITY_FLAGS } = await import("./cityFlags")
     cities = new Map()
-    for (const c of EUROPE_CITY_FLAGS) {
+    for (const c of WORLD_CITY_FLAGS) {
       const path = /^\/city-flags\/(.+)$/.exec(c.flagUrl)?.[1]
       if (!path) continue
       const file = decodeURIComponent(c.commons.replace(/^.*\/File:/, ""))

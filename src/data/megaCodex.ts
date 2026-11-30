@@ -10,7 +10,7 @@ import { HISTORICAL_FLAGS } from "./historicalFlags"
 import { FORMER_STATE_FLAGS, stateFlagTitle } from "./formerStateFlags"
 import { IDENTITY_FLAGS } from "./identityFlags"
 import { US_CITY_FLAGS } from "./usCityFlags"
-import { EUROPE_CITY_FLAGS } from "./cityFlags"
+import { WORLD_CITY_FLAGS } from "./cityFlags"
 import { formatPopulation } from "./cityAtlas"
 import { SUB_FLAGS } from "./subdivisions"
 import { stripFlagOf, splitParen } from "./codexGalleries"
@@ -19,7 +19,7 @@ import { curatedFact, pickPhrase } from "./curatedFacts"
 // Every flag in the app for the Codex's Mega Codex wall and its search: it
 // needs all the data, so the Codex loads it only when either is used.
 // Aggregated once at module load: countries, identity, cities, ethnic, extinct,
-// org and historical flags, then Europe's city flags, deduped by display name.
+// org and historical flags, then the city flags of the world, deduped by display name.
 export interface MegaFlag { title: string; url: string; fact: string }
 function gatherAllFlags(): MegaFlag[] {
   const seen = new Set<string>()
@@ -117,22 +117,27 @@ function gatherAllFlags(): MegaFlag[] {
   Object.values(TERRITORIES).forEach(list => list.forEach(t => { if (t.flagUrl && !t.noFlag) push(t.name, t.flagUrl, t.note) }))
   // UK constituent nations + their flag histories (England, Scotland, …).
   UK_NATIONS.forEach(n => { const first = n.flagHistory[0]; if (first) push(n.name, first.flagUrl, first.note); n.flagHistory.forEach(h => push(h.label, h.flagUrl, h.note)) })
-  // City flags of Europe (cityFlags.ts), last. A city named like a flag above
-  // is the same flag (Vienna, the city and the state) and skipped, or another
-  // one (Madrid, the city and the region) and called "Madrid (city)".
+  // City flags of the world (cityFlags.ts), last, Europe's first. A city named
+  // like a flag above is the same flag (Vienna, the city and the state) and
+  // skipped, or another one (Madrid, the city and the region) and called
+  // "Madrid (city)".
   const urlOf = new Map(all.map(f => [f.title.toLowerCase(), f.url]))
-  const countryName = new Map(FLAGS.map(f => [f.code, /^(Netherlands|United |Czech Republic)/.test(f.name) ? `the ${f.name}` : f.name]))
-  // Two cities of one name (Brest in Belarus and in France): the second is
-  // "Brest (France)", not dropped as a duplicate.
+  const THE = /^(Netherlands|United |Czech Republic|UAE|DR Congo|Republic of|Central African|Dominican|Philippines|Bahamas|Gambia|Comoros|Maldives|Seychelles|Marshall Islands|Solomon Islands)/
+  const countryName = new Map(FLAGS.map(f => [f.code, THE.test(f.name) ? `the ${f.name}` : f.name]))
+  // Two cities of one name (Brest in Belarus and in France, Córdoba in Spain
+  // and in Argentina): the second is "Brest (France)", not dropped as a
+  // duplicate, nor "(city)" beside another city.
   const plainName = new Map(FLAGS.map(f => [f.code, f.name]))
-  EUROPE_CITY_FLAGS.forEach(c => {
+  const cityTitles = new Set(US_CITY_FLAGS.map(f => f.name.toLowerCase()))
+  WORLD_CITY_FLAGS.forEach(c => {
     const prev = urlOf.get(c.name.toLowerCase())
     const file = decodeURIComponent(c.commons.replace(/^.*\/File:/, "")).replace(/_/g, " ")
     if (prev && (prev === c.flagUrl || prev === fp(file))) return
     const city = `A city in ${countryName.get(c.country)}, home to ${formatPopulation(c.population)} people (${c.year}).`
     let title = prev ? `${c.name} (city)` : c.name
-    if (urlOf.has(title.toLowerCase())) title = `${c.name} (${plainName.get(c.country)})`
+    if (urlOf.has(title.toLowerCase()) || (prev && cityTitles.has(c.name.toLowerCase()))) title = `${c.name} (${plainName.get(c.country)})`
     urlOf.set(title.toLowerCase(), c.flagUrl)
+    cityTitles.add(title.toLowerCase())
     push(title, c.flagUrl, c.description ? `${city} ${c.description}` : city)
   })
   return all
