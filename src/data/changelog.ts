@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Flag Grid on Today, and a faster start",
+    items: [
+      "Today has a Flag Grid card under the Daily Expedition, showing your squares so far and whether today's grid is done.",
+      "The home screen downloads about a fifth less code before it appears, so Globalio opens faster, especially on phones.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "New game: Flag Grid",
     items: [
       "Flag Grid is a new daily puzzle: a 3×3 grid where every row and column has a rule, such as Has a star, Africa or Landlocked. Name a country that fits both for each square, with 9 guesses. Smaller countries score more rarity points, and you can share your grid when you're done.",

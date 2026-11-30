@@ -71,6 +71,15 @@ async function open(label, options) {
 const wait = (page, ms) => page.waitForTimeout(ms)
 const store = async (page, key = 'globalio_flagstudio_v1') => { await wait(page, 400); return JSON.parse(await page.evaluate(k => localStorage.getItem(k), key)) }
 const card = 'button[aria-label^="Today\'s flag brief"]'
+// Today's brief card loads as Today scrolls near it, so scroll until it shows.
+async function findCard(page, timeout = 20000) {
+  for (let i = 0; i < 20 && !(await page.$(card)); i++) {
+    // Today scrolls inside its <main>, not the window.
+    await page.evaluate(() => { document.querySelectorAll('main').forEach(m => m.scrollBy(0, 400)); window.scrollBy(0, 400) })
+    await page.waitForTimeout(150)
+  }
+  await page.waitForSelector(card, { timeout })
+}
 const ruleTexts = page => page.$$eval('.fs-brief-rules li', lis => lis.map(li => ({ text: li.firstElementChild.nextElementSibling.firstChild.textContent, ok: li.classList.contains('ok') })))
 
 async function phone(label, options) {
@@ -80,7 +89,7 @@ async function phone(label, options) {
 
   // 1. Today's card: the theme, its rules, "Design it".
   await page.goto(`${BASE}/`)
-  await page.waitForSelector(card, { timeout: 20000 })
+  await findCard(page)
   const el = await page.$(card)
   await el.scrollIntoViewIfNeeded()
   const aria = await el.getAttribute('aria-label')
@@ -175,7 +184,7 @@ async function phone(label, options) {
 
   // 8. Back to Today: the card says it's done, three days in a row.
   await page.click('.fs-bar button[aria-label="Back"]')
-  await page.waitForSelector(card, { timeout: 10000 })
+  await findCard(page, 10000)
   const after = await page.$(card)
   await after.scrollIntoViewIfNeeded()
   const afterText = await after.textContent()
@@ -189,7 +198,7 @@ async function phone(label, options) {
   check('?brief=1 opens the brief unfolded', (await page.getAttribute('.fs-brief-head', 'aria-expanded')) === 'true')
   check('…and tidies the address', !page.url().includes('brief'), page.url())
   await page.goBack()
-  await page.waitForSelector(card, { timeout: 10000 }).catch(() => {})
+  await findCard(page, 10000).catch(() => {})
   check('Back from it lands on Today', !!(await page.$(card)) && !(await page.$('.fs-root')))
 
   // 10. Opened the plain way, the brief is one folded line; it unfolds.
