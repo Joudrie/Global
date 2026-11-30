@@ -121,7 +121,7 @@ export const STUDIO_FLAGS: Record<string, [string, number]> = {
   "mn": ["/cf/330530d0ee8788cc.svg", 2], // Flag_of_Mongolia.svg
   "mm": ["/cf/cc1c61d4e4e3cb2c.svg", 1.5], // Flag_of_Myanmar.svg
   "np": ["/cf/ff70bba6949a206b.svg", 0.8203], // Flag_of_Nepal.svg
-  "kp": ["/cf/973ed7cd00381475.svg", 2], // Flag_of_North_Korea.svg
+  "kp": ["/studio-flags/kp.svg", 1.65], // Flag_of_North_Korea_(Naenara_Oct_2026).svg
   "pk": ["/cf/ea355730749ff708.svg", 1.5], // Flag_of_Pakistan.svg
   "ph": ["/cf/e5dec629b4dfa321.svg", 2], // Flag_of_the_Philippines.svg
   "sg": ["/cf/94183ac86752da02.svg", 1.5], // Flag_of_Singapore.svg

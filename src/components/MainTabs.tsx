@@ -18,6 +18,7 @@ import { GamePoster } from "./GamePoster"
 import { WordUpSlide, ReignSlide } from "./MakerSlides"
 import AdBox from "./AdBox"
 import PatchNotesStrip from "./PatchNotesStrip"
+import FlagNewsCard from "./FlagNewsCard"
 import { AD_SLOTS } from "../ads"
 import Avatar, { avatarFor } from "./Avatar"
 import { PROFILE_EVENT, readProfile } from "../profile/local"
@@ -342,6 +343,9 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
           })}
         </div>
       </div>
+
+      {/* Flag News: the latest flag change, one compact row (components/FlagNewsCard.tsx) */}
+      <FlagNewsCard onOpen={() => onNavigate("flagnews")} />
 
       <AboutGlobalio />
 

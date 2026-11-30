@@ -32,6 +32,8 @@ const HOLY_ROMAN = "/cf/5b943eb14de874a6.svg"     // Banner_of_the_Holy_Roman_Em
 const SOVIET = "/cf/69fdadd21e7883ae.svg"         // Flag_of_the_Soviet_Union.svg
 const RUSSIAN_EMPIRE = "/cf/9719488f5bdaab5d.svg" // Flag_of_the_Russian_Empire_(black-yellow-white).svg
 const DC_FLAG = "/flags/wm/flag-of-washington-d-c-388ae2.svg" // self-hosted
+const KYRGYZ_1992 = "/cf/fa12ec2eef7e98c7.svg"     // Flag_of_Kyrgyzstan_(1992–2023).svg
+const KYRGYZ_2023 = "/cf/b83119985f678b04.svg"     // Flag_of_Kyrgyzstan.svg
 
 const SLATE = "#1c2e36" // deep slate backdrop for map/landmark scenes
 
@@ -438,6 +440,27 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
           </div>
           <span style={{ width: hero ? 16 : 9, height: 2, background: tint(accent, 0.7) }} />
           <MiniFlag code="bt" style={{ width: hero ? "34%" : "40%" }} />
+        </div>
+      ) }
+    }
+
+    case "flagnews": {
+      // A news page: a masthead rule, then a flag that changed (Kyrgyzstan's
+      // wavy-rayed sun, then its straightened one) above two lines of copy.
+      const line = (w: number) => <span style={{ height: hero ? 3 : 2, width: `${w}%`, borderRadius: 2, background: tint(T.text, 0.28) }} />
+      return { bleed: false, node: (
+        <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ width: hero ? "58%" : "72%", display: "flex", flexDirection: "column", gap: hero ? 6 : 4, padding: hero ? 10 : 6,
+            borderRadius: 6, background: T.surface, border: `1px solid ${T.line}`, boxShadow: `0 2px 6px -3px ${tint(T.text, 0.55)}` }}>
+            <span style={{ height: hero ? 4 : 3, width: "100%", borderRadius: 2, background: accent }} />
+            <div style={{ display: "flex", alignItems: "center", gap: hero ? 6 : 3 }}>
+              <MiniFlag src={KYRGYZ_1992} style={{ flex: 1 }} />
+              <span aria-hidden style={{ color: accent, fontSize: hero ? 14 : 9, fontWeight: 700, lineHeight: 1 }}>→</span>
+              <MiniFlag src={KYRGYZ_2023} style={{ flex: 1 }} />
+            </div>
+            {line(92)}
+            {line(64)}
+          </div>
         </div>
       ) }
     }
