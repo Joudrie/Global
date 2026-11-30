@@ -906,6 +906,35 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
           </div>
         </div>
       ) }
+    case "flaggrid": {
+      // A grid in play: a rule mark over each column and beside each row,
+      // five squares filled with flags (Japan's disc, Switzerland's cross,
+      // Canada's leaf…) and four still waiting, dashed.
+      const cell = hero ? 24 : sq ? 15 : 17
+      const bar = hero ? 5 : 4
+      const gap = hero ? 4 : 3
+      const filled: (string | null)[] = ["jp", null, "br", null, "ch", "ke", "ca", null, null]
+      const mark = (w: number | string, h: number | string) =>
+        <span style={{ width: w, height: h, borderRadius: 2, background: tint(accent, 0.75), alignSelf: "center", justifySelf: "center" }} />
+      return { bleed: false, node: (
+        <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div aria-hidden style={{ display: "grid", gridTemplateColumns: `${bar}px repeat(3, ${cell}px)`, gridTemplateRows: `${bar}px repeat(3, ${cell}px)`,
+            gap, padding: hero ? 8 : 5, borderRadius: hero ? 8 : 6, background: T.surface, border: `1px solid ${T.line}` }}>
+            <span />
+            {[0, 1, 2].map(i => <span key={`c${i}`} style={{ display: "grid" }}>{mark("62%", bar)}</span>)}
+            {[0, 1, 2].map(r => [
+              <span key={`r${r}`} style={{ display: "grid" }}>{mark(bar, "62%")}</span>,
+              ...filled.slice(r * 3, r * 3 + 3).map((c, i) => (
+                <span key={`${r}-${i}`} style={{ borderRadius: 3, overflow: "hidden", boxSizing: "border-box",
+                  background: c ? T.surfaceHi : "transparent", border: c ? `1px solid ${T.line}` : `1px dashed ${tint(accent, 0.6)}` }}>
+                  {c && flag(c)}
+                </span>
+              )),
+            ])}
+          </div>
+        </div>
+      ) }
+    }
     case "uscityflags":
       // Washington, D.C. — the capital's own city flag.
       return { bleed: true, node: <div style={{ ...box, background: "#FFFFFF" }}>{urlImg(DC_FLAG)}</div> }
