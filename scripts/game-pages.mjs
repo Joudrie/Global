@@ -254,8 +254,8 @@ export const GAME_PAGES = {
     genre: ['Trivia', 'Quiz'],
   },
   deadoralive: {
-    tagline: "does this flag's country still exist?",
-    how: "A flag appears without its name. Decide whether it belongs to a country that exists today or to a state that has vanished from the map, and the answer shows whose flag it was. Each right call adds to your streak, and one wrong call ends the run.",
+    tagline: "is this flag still flown, or has it vanished?",
+    how: "A flag appears without its name. Decide whether it is still flown today or vanished with the state or government that used it, and the answer shows whose flag it was. Each right call adds to your streak, and one wrong call ends the run.",
     genre: ['History', 'Trivia'],
   },
   lineage: {

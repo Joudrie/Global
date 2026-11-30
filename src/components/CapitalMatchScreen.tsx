@@ -2,6 +2,7 @@ import { useState } from "react"
 import { CAPITALS } from "../data/capitals"
 import type { CapitalRecord } from "../data/capitals"
 import { FLAGS } from "../data/flags"
+import { OTHER_CAPITALS } from "../data/countryFacts"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { ScreenHeader } from "./ui"
@@ -14,12 +15,23 @@ const PER = 5
 const shuffle = <X,>(a: X[]): X[] => [...a].sort(() => Math.random() - 0.5)
 const POOL = CAPITALS.filter(c => FLAGS.some(f => f.code === c.code))
 
+// Two countries never share a round when one claims the other's capital
+// (Palestine and Israel's Jerusalem): either match would be right.
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+const claims = (code: string, city: string) =>
+  (OTHER_CAPITALS[code] ?? []).some(o => plain(o).includes(plain(city)) || plain(city).includes(plain(o)))
+const clash = (a: CapitalRecord, b: CapitalRecord) => claims(a.code, b.capital) || claims(b.code, a.capital)
+
 interface Round { left: CapitalRecord[]; right: CapitalRecord[] }
 function buildRounds(): Round[] {
   const picks = shuffle(POOL)
   const rounds: Round[] = []
   for (let i = 0; i < ROUNDS; i++) {
-    const set = picks.slice(i * PER, i * PER + PER)
+    const set: CapitalRecord[] = []
+    while (set.length < PER) {
+      const j = picks.findIndex(p => !set.some(s => clash(s, p)))
+      set.push(...picks.splice(j, 1))
+    }
     rounds.push({ left: set, right: shuffle(set) })
   }
   return rounds

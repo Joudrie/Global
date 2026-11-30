@@ -24,15 +24,19 @@ function buildRounds(): Round[] {
   return shuffle(ELIGIBLE).slice(0, ROUNDS).map(c => ({ name: c.name, chrono: c.chrono, shuffled: shuffle(c.chrono) }))
 }
 
-function FlagTile({ src, label, dim, badge, onClick, onDragStart }: { src: string; label?: string; dim?: boolean; badge?: string; onClick?: () => void; onDragStart?: () => void }) {
+// Flags that differ only in a few stars (Brazil's 21, 23 and 27) need room:
+// the pickable tiles fill half the column, and every tile shows the whole flag.
+const FLAG_BG = tint(T.line, 0.35)
+
+function FlagTile({ src, label, dim, badge, big, onClick, onDragStart }: { src: string; label?: string; dim?: boolean; badge?: string; big?: boolean; onClick?: () => void; onDragStart?: () => void }) {
   return (
     <button onClick={onClick} disabled={!onClick} className={onClick ? "geo-tap" : ""} aria-label={label} aria-hidden={label ? undefined : true}
       draggable={!!onDragStart}
       onDragStart={onDragStart}
-      style={{ position: "relative", width: 60, height: 40, borderRadius: 6, overflow: "hidden", border: `1px solid ${T.line}`, background: "#fff", flexShrink: 0, cursor: onDragStart ? "grab" : undefined }}>
-      <img src={src} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", opacity: dim ? 0.32 : 1 }}
+      style={{ position: "relative", padding: 0, ...(big ? { width: "calc(50% - 5px)", maxWidth: 165, aspectRatio: "3 / 2" } : { width: 84, height: 56 }), borderRadius: 6, overflow: "hidden", border: `1px solid ${T.line}`, background: FLAG_BG, flexShrink: 0, cursor: onDragStart ? "grab" : undefined }}>
+      <img src={src} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", opacity: dim ? 0.32 : 1 }}
         onError={e => { (e.target as HTMLImageElement).style.opacity = "0.2" }} />
-      {badge && <span style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 20, height: 20, borderRadius: "50%", background: ACCENT.learn, color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT.mono }}>{badge}</span>}
+      {badge && <span style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: big ? 28 : 20, height: big ? 28 : 20, borderRadius: "50%", background: ink(ACCENT.learn, T.onAccent), color: T.onAccent, fontSize: big ? 14 : 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT.mono }}>{badge}</span>}
     </button>
   )
 }
@@ -143,9 +147,9 @@ function TimelineGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
                   draggable={canRemove} onDragStart={canRemove ? () => setDragIdx(shufIdx) : undefined}
                   onDragOver={e => { if (!locked) e.preventDefault() }}
                   onDrop={e => { e.stopPropagation(); dropAt(pos) }}
-                  style={{ position: "relative", width: 60, height: 40, padding: 0, borderRadius: 6, border: `1.5px ${filled ? "solid" : "dashed"} ${locked ? (correct ? ACCENT.learn : T.warm) : filled ? T.lineHi : T.line}`, overflow: "hidden", background: filled ? "#fff" : tint(ACCENT.learn, 0.05), display: "flex", alignItems: "center", justifyContent: "center", cursor: canRemove ? "pointer" : "default" }}>
+                  style={{ position: "relative", width: 60, height: 40, padding: 0, borderRadius: 6, border: `1.5px ${filled ? "solid" : "dashed"} ${locked ? (correct ? ACCENT.learn : T.warm) : filled ? T.lineHi : T.line}`, overflow: "hidden", background: filled ? FLAG_BG : tint(ACCENT.learn, 0.05), display: "flex", alignItems: "center", justifyContent: "center", cursor: canRemove ? "pointer" : "default" }}>
                   {filled
-                    ? <img src={round.shuffled[shufIdx].flagUrl} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover" }} onError={e => { (e.target as HTMLImageElement).style.opacity = "0.2" }} />
+                    ? <img src={round.shuffled[shufIdx].flagUrl} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "contain" }} onError={e => { (e.target as HTMLImageElement).style.opacity = "0.2" }} />
                     : <span style={{ color: T.dim, fontSize: 11, fontFamily: FONT.mono }}>{pos + 1}</span>}
                   {locked && filled && <span style={{ position: "absolute", bottom: 2, right: 2, width: 16, height: 16, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: T.surface, boxShadow: `0 0 0 1px ${correct ? ACCENT.learn : T.warm}`, fontSize: 11, fontWeight: 800, lineHeight: 1, color: correct ? ACCENT.learn : T.warm }}>{correct ? "✓" : "✗"}</span>}
                 </button>
@@ -173,9 +177,9 @@ function TimelineGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
         {/* pickable flags */}
         {!locked && (
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", marginTop: 4 }}>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", marginTop: 4, width: "100%", maxWidth: 340 }}>
             {round.shuffled.map((h, i) => (
-              <FlagTile key={i} src={h.flagUrl} dim={placed.has(i)} badge={placed.has(i) ? String(slotOf(i) + 1) : undefined}
+              <FlagTile key={i} big src={h.flagUrl} dim={placed.has(i)} badge={placed.has(i) ? String(slotOf(i) + 1) : undefined}
                 label={placed.has(i) ? `${choiceLabel(i, round.shuffled.length)}, in slot ${slotOf(i) + 1}, tap to take it back` : choiceLabel(i, round.shuffled.length)}
                 onClick={() => tap(i)}
                 onDragStart={() => setDragIdx(i)} />

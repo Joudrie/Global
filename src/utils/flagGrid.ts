@@ -85,11 +85,13 @@ const NOT_COLOURS = ["red", "blue", "white"] as const
 
 // Coats of arms and other pictures in the middle of a flag that FLAG_ATTRIBS
 // doesn't count as an emblem: Zambia's eagle, Zimbabwe's bird, Canada's leaf,
-// Brazil's globe, India's wheel, Mozambique's rifle and hoe.
-const EMBLEM_MAYBE = ["ZM", "ZW", "KZ", "KG", "DM", "PG", "KI", "LB", "CA", "SA", "BR", "MZ", "AO", "GD", "VU", "BB", "IN", "ER", "TJ", "KR", "TM"]
-// Horizontal bands only in part of the flag (South Africa's Y, Antigua's sun
-// field, Dominica's cross of stripes).
-const HSTRIPES_MAYBE = ["ZA", "AG", "DM"]
+// Brazil's globe, India's wheel, Mozambique's rifle and hoe, and the ones
+// officially called a national emblem: Ethiopia's star disc, Taiwan's white
+// sun and the Sun of May (Argentina, Uruguay).
+const EMBLEM_MAYBE = ["ZM", "ZW", "KZ", "KG", "DM", "PG", "KI", "LB", "CA", "SA", "BR", "MZ", "AO", "GD", "VU", "BB", "IN", "ER", "TJ", "KR", "TM", "ET", "TW", "AR", "UY"]
+// Horizontal bands only in part of the flag (Antigua's sun field, Dominica's
+// cross of stripes). South Africa's red and blue bands are a yes (FLAG_ATTRIBS).
+const HSTRIPES_MAYBE = ["AG", "DM"]
 // Vertical bands with a serrated or patterned edge, a trapezoid, or a cross of stripes.
 const VSTRIPES_MAYBE = ["BH", "QA", "BY", "TM", "KZ", "KW", "DM"]
 

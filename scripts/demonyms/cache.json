@@ -6586,4 +6586,10 @@
 "def":0}]}},"basuto":null,"Basutho":{"English":{"ety":"","defs":[{"pos":"Noun","labels":[],
 "text":"{{alternative form of|en|Basotho}}."}],
 "alt":[],
-"syn":[]}},"basutho":null}}
+"syn":[]}},"basutho":null,"Madagascan":{"English":{"ety":"{{ety|en|:af|Madagascar<alt:Madagasc(ar)>|-an|text=+|tree=1}}","defs":[{"pos":"Noun","labels":[],
+"text":"A native or inhabitant of [[Madagascar]]."},{"pos":"Adjective","labels":[],
+"text":"Of or relating to Madagascar."}],
+"alt":[],
+"syn":[{"w":"Madagascarian","labels":[],
+"sense":null,"pos":"Adjective"},{"w":"Malagasy","labels":[],
+"sense":null,"pos":"Adjective"}]}},"madagascan":null}}

@@ -255,7 +255,10 @@ test('rarity: by population among the square\'s countries; the smallest scores 1
       assert.equal(G.rarity(g, cell, smallest), 100)
       const smaller = all.filter(c => G.population(c) < G.population(biggest)).length
       assert.equal(G.rarity(g, cell, biggest), Math.round(100 * (all.length - smaller) / all.length))
-      assert.ok(G.rarity(g, cell, biggest) <= 50 || all.length < 3)
+      // Rounded populations can tie (Sri Lanka and Zambia are both 22 M), and
+      // tied countries share a rarity, so only an untied biggest must score low.
+      const tied = all.filter(c => G.population(c) === G.population(biggest)).length > 1
+      assert.ok(G.rarity(g, cell, biggest) <= 50 || all.length < 3 || tied)
       for (const a of all) for (const b of all) {
         if (G.population(a) < G.population(b)) assert.ok(G.rarity(g, cell, a) > G.rarity(g, cell, b), `${a} rarer than ${b}`)
       }

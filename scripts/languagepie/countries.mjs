@@ -75,8 +75,11 @@ export const COUNTRIES = {
   XK: { year: 2011, kind: 'census', measure: 'mother', s: { Albanian: 94.5, Bosnian: 1.7, Serbian: 1.6, Turkish: 1.1, Other: 0.9, 'Not stated': 0.1 },
     src: ['Kosovo Agency of Statistics, 2011 census', W('Demographics of Kosovo')], wiki: 'Demographics of Kosovo',
     note: 'The census left out northern Kosovo and many Serbs and Roma boycotted it, so their languages are undercounted.' },
-  LV: { year: 2022, kind: 'register', measure: 'home', s: { Latvian: 62, Russian: 34.6, Other: 3.4 },
-    src: ['Official Statistics Portal of Latvia', 'https://data.stat.gov.lv/pxweb/en/OSP_PUB/START__POP__IR__IRE/IRE031/'], wiki: 'Demographics of Latvia' },
+  // Table PIA77 of the 2022 Adult Education Survey (not the population register; IRE031 is
+  // the ethnicity table). Other is Latgalian (1.2) and the rest (2.2).
+  LV: { year: 2022, kind: 'survey', measure: 'home', multi: true, s: { Latvian: 63.2, Russian: 34.6, Other: 3.4 },
+    src: ['Official Statistics Portal of Latvia, Adult Education Survey 2022', 'https://data.stat.gov.lv/pxweb/en/OSP_OD/OSP_OD__apsekojumi__pieaug_izgl/PIA77.px/'], wiki: 'Demographics of Latvia',
+    note: 'A survey of adults.' },
   LI: { year: 2015, kind: 'census', measure: 'main', s: { German: 91.5, Italian: 1.5, Turkish: 1.3, Portuguese: 1.1, Other: 4.6 },
     src: ['CIA World Factbook, from the 2015 census', FB('liechtenstein')] },
   LT: { year: 2021, kind: 'census', measure: 'mother', s: { Lithuanian: 85.33, Russian: 6.79, Polish: 5.12, 'Two languages': 1.75, Other: 1.02 },
@@ -147,8 +150,12 @@ export const COUNTRIES = {
     note: 'Arabic is mostly Moroccan Arabic (Darija).' },
   MZ: { year: 2017, kind: 'census', measure: 'mother', s: { Makhuwa: 26.1, Portuguese: 16.6, Tsonga: 8.6, Nyanja: 8.1, Sena: 7.1, Lomwe: 7.1, Chuwabo: 4.7, Ndau: 3.8, Tswa: 3.8, Other: 12.3, 'Not stated': 1.8 },
     src: ['National Statistics Institute of Mozambique, 2017 census', W('Languages of Mozambique')], wiki: 'Languages of Mozambique' },
-  NA: { year: 2022, kind: 'census', measure: 'home', s: { Oshiwambo: 48.9, Khoekhoegowab: 11.3, Afrikaans: 11.3, Otjiherero: 8.6, Rukwangali: 8.5, Lozi: 4.8, English: 3.4, German: 1, Other: 2.2 },
-    src: ['Namibia Statistics Agency, 2022 census', W('Demographics of Namibia')], wiki: 'Demographics of Namibia' },
+  // The 2011 census (Namibia had no 2022 census; the 2023 one has not published languages here).
+  // "Demographics of Namibia" labels these figures 2022 and gives Afrikaans 11.3; the census, as
+  // "Languages of Namibia" tabulates it, has Afrikaans 10.4. Other is the San languages (0.8) and the rest (2.4).
+  NA: { year: 2011, kind: 'census', measure: 'household', s: { Oshiwambo: 48.9, Khoekhoegowab: 11.3, Afrikaans: 10.4, Otjiherero: 8.6, Rukwangali: 8.5, Lozi: 4.8, English: 3.4, German: 0.9, Other: 3.2 },
+    src: ['Namibia Statistics Agency, 2011 census', W('Languages of Namibia')], wiki: 'Languages of Namibia',
+    note: 'The language spoken most often in each household.' },
   RW: { year: 2002, kind: 'census', measure: 'spoken', s: { Kinyarwanda: 93.2, Other: 6.5, 'Not stated': 0.3 },
     src: ['CIA World Factbook, from the 2002 census', FB('rwanda')],
     note: 'Other is mostly people who speak more than one language.' },

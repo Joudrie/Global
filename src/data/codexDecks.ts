@@ -30,7 +30,7 @@ export interface DeckGroup { label: string; cards: DeckCard[] }
 /** Cards in each deck, shown before its data loads. scripts/bundle.test.mjs
  *  checks these match the decks: update them when the Codex galleries change. */
 export const DECK_COUNTS: Record<CodexDeckId, number> = {
-  mega: 5056,
+  mega: 5057,
   peoples: 1148,
   pride: 44,
   separatist: 142,

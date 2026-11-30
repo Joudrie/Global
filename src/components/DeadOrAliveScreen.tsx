@@ -13,7 +13,7 @@ interface Props { onBack: () => void }
 interface Card { flagUrl: string; name: string; alive: boolean; sub: string }
 
 const ALIVE: Card[] = FLAGS.map(f => ({ flagUrl: f.flagUrl, name: f.name, alive: true, sub: f.region }))
-// The game asks whether a flag belongs to a country that exists today, so a
+// The game asks whether a flag is still flown today, so a
 // "dead" card must not show a flag that is still flown. Entries whose era ends
 // "present" are alive and never dealt. These are left out too, because the flag
 // shown is still in use or looks the same as one that is (the notes in
@@ -132,7 +132,7 @@ export default function DeadOrAliveScreen({ onBack }: Props) {
         right={<HeaderStat label="Streak" accent={ACCENT.play}>{streak}</HeaderStat>} />
 
       <div className="flex-1 flex flex-col items-center justify-center px-5 gap-5">
-        <p style={{ fontSize: 13, color: T.muted }}>Is this a flag of a country that exists today?</p>
+        <p style={{ fontSize: 13, color: T.muted }}>Is this flag still flown today?</p>
 
         <div className="transition-[border-color] duration-200 motion-reduce:transition-none" style={{
           width: 300, maxWidth: "100%", aspectRatio: "3 / 2", borderRadius: 14, overflow: "hidden",

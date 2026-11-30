@@ -313,7 +313,7 @@ const isWord = (form, words) => words.some(w => spellings(w).has(fold(form)))
 const nameRe = name => new RegExp(`(^|[^a-z])${deaccent(name).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`)
 const mentions = (text, names) => names.some(n => nameRe(n).test(deaccent(plain(text)).toLowerCase()) || nameRe(n).test(deaccent(text).toLowerCase()))
 // "{{alt form|en|Athenian}}", "{{archaic form of|en|Cretan}}", "{{syn of|en|Bostonian#Noun}}": the word it points to, and the label it implies.
-const FORM_OF = /\{\{(alt form|alternative form of|alt sp|alternative spelling of|alt-sp|syn of|synonym of|alt case form of|archaic form of|archaic spelling of|obsolete form of|obsolete spelling of|dated form of|dated spelling of|rare form of|rare spelling of|uncommon form of|misspelling of|nonstandard form of|nonstandard spelling of|eye dialect of|pronunciation spelling of|abbreviation of|abbr of|clipping of|short for|plural of|feminine of|female equivalent of)\|en\|([^|}#]+)/
+const FORM_OF = /\{\{(alt form of|alt form|alternative form of|alt sp|alternative spelling of|alt-sp|syn of|synonym of|alt case form of|archaic form of|archaic spelling of|obsolete form of|obsolete spelling of|dated form of|dated spelling of|rare form of|rare spelling of|uncommon form of|misspelling of|nonstandard form of|nonstandard spelling of|eye dialect of|pronunciation spelling of|abbreviation of|abbr of|clipping of|short for|plural of|feminine of|female equivalent of)\|en\|([^|}#]+)/
 function formOf(text) {
   const m = text.match(FORM_OF)
   if (!m) return null
@@ -501,12 +501,16 @@ function check(p, all) {
   log.minor = others
   if (coequal.length) return { ok: false, why: `two standard words: ${p.answer} and ${coequal.join(', ')}`, log }
   const variants = others.filter(x => x.kind === 'variant' || x.kind === 'alternative').map(x => x.form)
+  // Every word that will count as right, the sources' variants included: a fake
+  // that Wiktionary makes a form of one of them (Glasgowian, "alternative form
+  // of Glasgovian") is this place's word too.
+  const known = unique([...accepted, ...variants])
 
   // 3. Fakes: none a word for this place; a word for somewhere else only as a declared trap.
   const traps = {}
   const otherAnswers = new Map(all.filter(o => o !== p).flatMap(o => [o.answer, ...(o.variants ?? [])].map(a => [fold(a), o])))
   const judgeFake = fake => {
-    if (fold(fake) === fold(p.place) || isWord(fake, accepted)) return 'is the answer'
+    if (fold(fake) === fold(p.place) || isWord(fake, known)) return 'is the answer or one of its variants'
     if (offered.some(f => isWord(f, [fake])) || others.some(o => isWord(o.form, [fake]))) return 'a source gives it for this place'
     const fw = wiktionary(fake)
     const spec = p.traps?.[fake] ? trapSpec(p.traps[fake]) : null
@@ -516,7 +520,7 @@ function check(p, all) {
     ]
     const forHere = () => {
       if (fw) for (const [lang, e] of Object.entries(fw.entry)) if (e.defs.some(d => mentions(d.text, names))) return `Wiktionary (${lang}) defines it for ${p.place}`
-      if (placeDefs(fake, names, accepted).length) return 'Wiktionary points it to this place or its answer'
+      if (placeDefs(fake, names, known).length) return 'Wiktionary points it to this place, its answer or a variant'
       return null
     }
     if (spec?.means) {

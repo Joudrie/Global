@@ -36,7 +36,8 @@ function buildTraits(): Trait[] {
     { label: "Flags with a star",            icon: "star", count: countFeat("star") },
     { label: "Flags with a crescent",        icon: "moon", count: countFeat("crescent") },
     { label: "Flags with a cross",           icon: "plus", count: countFeat("cross") },
-    { label: "Flags with a coat of arms",    icon: "shield", count: countFeat("emblem") },
+    // An emblem is a coat of arms, seal, map or other big picture (FLAG_ATTRIBS), so the label says both.
+    { label: "Flags with a coat of arms or emblem", icon: "shield", count: countFeat("emblem") },
     { label: "Flags with horizontal stripes",icon: "rows", count: countFeat("stripes") },
     { label: "Flags with vertical stripes",  icon: "columns", count: withAttr.filter(f => STRIPES_V.has(f.code)).length },
     { label: "Flags from Europe",      icon: "globe", count: countRegion("Europe") },

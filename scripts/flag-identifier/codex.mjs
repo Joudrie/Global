@@ -205,8 +205,8 @@ export const CODEX_LINES = {
   // from others): Kingdom of Kakongo, Principality of Kandahar, Khoshut
   // Khanate, Bogd Khanate of Mongolia, Second Republic (Japanese-
   // sponsored), Standardized flag (faceless sun), Revived flag (faced sun),
-  // Korean Empire (Taegeukgi), Olive-branch version, Turkmen SSR (carpet
-  // stripe), Carranza redesign, Porfiriato flag, San Martín's Original
+  // Korean Empire (Taegeukgi), Olive-branch version, Turkmen SSR,
+  // Carranza redesign, Porfiriato flag, San Martín's Original
   // Design, 38-Star Flag (Centennial Era), Westward Expansion (20–37
   // Stars), 15-Star, 15-Stripe Flag, 1901 Federation Design, Jaffna
   // Kingdom, Delhi Sultanate, Duchy of the Archipelago, Republic of China
@@ -628,13 +628,13 @@ export const CODEX_LINES = {
   "cx:KI:Gilbert and Ellice Islands Colony": 'unionjack canton / blue red white yellow / emblem animal',
   "cx:NZ:Colonial Blue Ensign ('NZ')": 'unionjack canton / blue red white / writing',
   "cx:NZ:United Tribes of New Zealand": 'cross canton / white red blue / star',
-  "cx:PG:Territory tricolour": 'vstripes / blue yellow green white / star animal',
+  "cx:PG:Proposed tricolour": 'vstripes / blue yellow green white / star animal',
   "cx:PG:Australian Territory of Papua": 'unionjack canton / blue red white / circle writing crown',
   "cx:WS:Four-star flag": 'canton / red blue white / star',
   "cx:WS:NZ Trust Territory": 'unionjack canton / blue red white / circle plant',
   "cx:WS:German Samoa": 'hstripes / black white red / emblem animal',
   "cx:SB:Protectorate Blue Ensign": 'unionjack canton / blue red white / emblem',
-  "cx:TV:1996 republican variant": 'hstripes hoist / lightblue red white / star emblem',
+  "cx:TV:1995 republican variant": 'hstripes hoist / lightblue red white / star emblem',
   "cx:VU:British New Hebrides": 'unionjack canton / blue red white / circle writing crown?',
   "hist:cisalpine": 'vstripes / green white red / ',
   "hist:florence": 'plain / white red / fleur',

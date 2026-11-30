@@ -1,6 +1,7 @@
-// Fact checks for game data that QA once found wrong: flag attributes (Flag
-// DNA, Flagle, Describe It, Higher or Lower), Symbol Hunt symbols and decoys,
-// Flag Families and Odd One Out rounds, and a few text facts.
+// Fact checks for game data that QA once found wrong: flag attributes
+// (Flagle, Describe It, Higher or Lower, Flag Grid), Flag Timeline years,
+// Symbol Hunt symbols and decoys, Flag Families and Odd One Out rounds, and a
+// few text facts.
 // Run: npm test
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -88,6 +89,110 @@ test('emblems and colours match the flag as drawn', () => {
   for (const c of codes('PE CR VE')) assert.equal(attr(c).emblem, false, c)
   for (const c of codes('TM UZ BN')) assert.ok(attr(c).colors.includes('red'), `${c} has red`)
   for (const c of codes('LS SZ BB')) assert.ok(attr(c).colors.includes('black'), `${c} has black`)
+})
+
+test('flag attributes fixed after checking every flag against its SVG (2026-11)', async () => {
+  // South Africa has red and blue bands beside its Y, like Vanuatu and Czechia.
+  for (const c of codes('ZA VU CZ')) assert.equal(attr(c).stripes, true, c)
+  // Colours only in a coat of arms: Moldova's olive branch, the green ground
+  // of Montenegro's shield, San Marino's red crown.
+  const { DETAIL_COLORS } = await src('data/flagAttribs.ts')
+  assert.ok(DETAIL_COLORS.MD.includes('green'))
+  assert.ok(DETAIL_COLORS.ME.includes('green'))
+  assert.ok(DETAIL_COLORS.SM.includes('red'))
+  // Moldova's shield holds a small star and crescent, Croatia's crown a
+  // crescent: arguable, so never the "no star or crescent" answer.
+  assert.ok(FACTS.flagStar.maybe.includes('MD'))
+  for (const c of codes('MD HR')) assert.ok(FACTS.flagCrescent.maybe.includes(c), c)
+  // Flag Grid: official national emblems that FLAG_ATTRIBS doesn't count
+  // (Ethiopia's star disc, Taiwan's sun, the Sun of May) are accepted either way.
+  const G = await src('utils/flagGrid.ts')
+  for (const c of codes('ET TW AR UY')) assert.ok(G.criterion('emblem').maybe.has(c), `emblem: ${c}`)
+  assert.ok(G.criterion('hstripes').yes.has('ZA'))
+})
+
+test('Describe It and Higher or Lower say only what the attributes mean', () => {
+  const D = screenLogic('DescribeItScreen.tsx', 'function describe', 'interface Round', { FLAG_ATTRIBS, STRIPES_V }, ['describe'])
+  for (const f of FLAGS) {
+    const lines = D.describe(f)
+    // Colours in a coat of arms are left out, so the list is the main colours.
+    assert.match(lines[0], /^Main colours: [a-z, ]+\.$/, f.code)
+    assert.ok(!lines.some(l => /gold|crescent moon/.test(l)), f.code)
+  }
+  // Iran's crescents aren't moons; Jamaica's cross is diagonal.
+  assert.ok(D.describe(flag('ZA')).includes('It has horizontal stripes.'))
+  assert.ok(D.describe(flag('IR')).includes('There is a crescent.'))
+  assert.ok(D.describe(flag('JM')).includes('There is a cross (upright or diagonal).'))
+  const hl = fs.readFileSync(path.join(ROOT, 'src/components/HigherLowerScreen.tsx'), 'utf8')
+  assert.match(hl, /"Flags with a coat of arms or emblem"/)
+  assert.doesNotMatch(hl, /"Flags with a coat of arms"/)
+})
+
+// ── Flag Timeline years ───────────────────────────────────────────────────
+// Checked against Wikipedia's "Flag of X" articles (their historical flags)
+// and Flags of the World in November 2026.
+
+const { CODEX } = await src('data/codex.ts')
+const { timelineFlags } = await src('utils/timeline.ts')
+const hist = (code, label) => {
+  const hits = CODEX[code].flagHistory.filter(h => h.label.includes(label))
+  assert.equal(hits.length, 1, `${code} ${label}`)
+  return hits[0]
+}
+const years = (code, label, from, to) => {
+  const h = hist(code, label)
+  assert.deepEqual([h.fromYear, h.toYear], [from, to], `${code} ${label}`)
+}
+
+test('Flag Timeline years fixed after checking every round', () => {
+  years('US', '38-Star', 1877, 1890)            // 43 stars from 4 July 1890
+  years('RU', 'Tuvan', 1943, 1944)              // the Cyrillic ТАР flag pictured
+  years('SK', 'Part of Czechoslovakia', 1920, 1992) // the blue triangle dates from 1920
+  years('LY', 'Arab Republic of Libya', 1969, 1972) // then the Federation of Arab Republics flag
+  years('RW', 'First tricolour', 1961, 1961)    // the "R" was added in September 1961
+  years('TH', 'white chakra', 1782, 1817)       // then the elephant inside the chakra
+  years('IR', 'Constitutional', 1907, 1933)
+  years('IR', 'Pahlavi', 1933, 1980)            // the 1933 redesign, kept until July 1980
+  years('IQ', 'First Republic', 1959, 1963)     // adopted 1 January 1959
+  years('CU', 'Ten Years', 1868, 1869)          // Céspedes's flag, until the Guáimaro Assembly
+  years('EC', 'Republic of Ecuador (early)', 1845, 1860) // tricolour back on 26 September 1860
+  years('BO', 'Early Republic', 1825, 1826)
+  years('PE', 'San Mart', 1820, 1822)
+  years('LC', 'Saint Lucia', 1967, null)        // adopted 1 March 1967, before independence
+  years('TV', 'republican variant', 1995, 1997) // 22 December 1995 to 11 April 1997
+  years('CL', 'Chilean Flag', 1817, null)       // adopted 18 October 1817
+  years('CL', 'Patria Vieja', 1812, 1814)
+  years('GQ', 'Macías', 1978, 1979)
+  years('KM', 'Flag of the Comoros', 2001, null) // adopted 23 December 2001
+  assert.ok(!CODEX.KM.flagHistory.some(h => /Transitional/.test(h.label)), 'the Comoros "transitional flag" was the current one')
+  years('TM', 'Turkmen SSR', 1953, 1974)
+  // The picture is the flag of that period.
+  assert.match(hist('SE', 'Union Mark').flagUrl, /3b2e1e6bea8f6d8c|Swedish_civil_ensign/) // with the union mark
+  assert.match(hist('CU', 'US military').flagUrl, /f35f2d85035c03fc|45_stars/)              // 45 stars in 1898–1902
+  assert.doesNotMatch(hist('VN', 'Cochinchina').flagUrl, /^\/flags\/fr\.svg$|506a790117cd5910/) // not France's tricolour
+})
+
+test('Flag Timeline never shows the same flag twice', () => {
+  for (const [code, e] of Object.entries(CODEX)) {
+    const top = e.flagHistory
+    for (const h of top.filter(x => x.sameFlagAs !== undefined)) {
+      const target = top.filter(x => x.fromYear === h.sameFlagAs)
+      assert.equal(target.length, 1, `${code} ${h.label}: sameFlagAs ${h.sameFlagAs} names one entry`)
+      assert.equal(target[0].sameFlagAs, undefined, `${code} ${h.label}: no chains`)
+      assert.ok(!timelineFlags(top).includes(h), `${code} ${h.label} is shown`)
+    }
+  }
+  // Restored flags (Armenia 1918 and 1990), flags kept by a new state (the
+  // Ottoman flag, Turkey's) and re-specified ones (Burundi 1982) show once.
+  const shown = (code, label) => timelineFlags(CODEX[code].flagHistory).some(h => h.label.includes(label))
+  for (const [code, label] of [['AM', 'First Republic'], ['DE', 'Weimar'], ['DE', 'West Germany'], ['DE', 'transitional'],
+    ['FR', 'First Republic'], ['TR', 'Ottoman flag (1844)'], ['SY', 'independence era'], ['SY', 'United Arab Republic'],
+    ['LY', 'Kingdom of Libya'], ['GH', 'Independence flag'], ['BI', 'Early republic'], ['LB', 'Free Lebanon'], ['VN', 'Democratic Republic']]) {
+    assert.ok(!shown(code, label), `${code} ${label}`)
+  }
+  for (const [code, label] of [['AM', 'Republic of Armenia'], ['DE', 'German Empire'], ['TR', 'Flag of Turkey'], ['LB', 'Lebanese Republic']]) {
+    assert.ok(shown(code, label), `${code} ${label}`)
+  }
 })
 
 // ── Symbol Hunt ───────────────────────────────────────────────────────────
@@ -254,6 +359,30 @@ test('language samples are all different', async () => {
   }
 })
 
+test('Language Quiz: close languages each have a sentence only they write, and the choices are fair', async () => {
+  const { LANGUAGES } = await src('data/languages.ts')
+  const { getChoices } = await src('utils/languageQuiz.ts')
+  const lang = code => LANGUAGES.find(l => l.code === code) ?? assert.fail(code)
+  const words = code => new Set(lang(code).sample.toLowerCase().split(/[^\p{L}']+/u))
+  // Each sentence holds a word the other language spells or says differently, so
+  // a close neighbour among the choices is a fair trap, not a second right answer.
+  // (The old Indonesian sun sentence was word for word Malay; the old Croatian one, Serbian.)
+  const MARKERS = {
+    id: ['taksi', 'stasiun'], ms: ['teksi', 'stesen', 'bas'], // Indonesian vs Malay spelling
+    hr: ['kavu', 'kruh', 'prije'], // Serbian: kafu, hleb, pre
+    no: ['sola', 'opp'], da: ['op'], // Danish op, Norwegian opp
+  }
+  for (const [code, marks] of Object.entries(MARKERS)) for (const m of marks) assert.ok(words(code).has(m), `${code} sample lacks "${m}"`)
+  assert.ok(!words('id').has('teksi') && !words('ms').has('taksi'))
+  for (const t of LANGUAGES) for (let i = 0; i < 40; i++) {
+    const choices = getChoices(t, LANGUAGES, `seed${i}`)
+    assert.equal(choices.length, 4, t.code)
+    assert.equal(new Set(choices.map(c => c.code)).size, 4, t.code)
+    assert.equal(choices.filter(c => c.code === t.code).length, 1, t.code)
+    for (const c of choices) if (c.code !== t.code) assert.notEqual(c.sample, t.sample, `${t.code}/${c.code}`)
+  }
+})
+
 test('ethnic flag names', async () => {
   const { ETHNIC_FLAGS } = await src('data/ethnicFlags.ts')
   const names = ETHNIC_FLAGS.flatMap(r => r.groups.flatMap(g => g.items.map(i => i.name)))
@@ -378,4 +507,208 @@ test('historical flags: fact-check corrections stay fixed', () => {
   assert.match(histById.get('alba').name, /1796/, 'the flag is the 1796 republic\'s')
   assert.match(histById.get('indore').note, /Malhar Rao Holkar/, 'Indore was founded by Malhar Rao Holkar')
   assert.doesNotMatch(histById.get('pr-congo').note, /only avowedly/, 'it was the first, not the only, Marxist state in Africa')
+})
+
+// ── Geography: capitals, land borders, population and area ─────────────────
+// Fact-checked Nov 2026 against Wikipedia's lists of national capitals and of
+// land borders, the World Bank (population 2025) and the CIA World Factbook.
+
+const { CAPITALS } = await src('data/capitals.ts')
+const { OTHER_CAPITALS } = await src('data/countryFacts.ts')
+const BORDERS = await src('data/borders.ts')
+const { STATS, STAT_CODES } = await src('data/countryStats.ts')
+const { CITIES } = await src('data/cities.ts')
+const capitalOf = code => CAPITALS.find(c => c.code === code)?.capital
+const nameToCode = new Map(FLAGS.map(f => [f.name, f.code]))
+
+test('capitals: Equatorial Guinea moved to Ciudad de la Paz, and the disputed ones', () => {
+  // Presidential decree of 2 January 2026 (Africanews, 5 January 2026).
+  assert.equal(capitalOf('GQ'), 'Ciudad de la Paz')
+  assert.ok(OTHER_CAPITALS.GQ.includes('Malabo'), 'Malabo stays a "maybe" for Connections')
+  // So new that Connections only treats it as arguable: never a member or a decoy.
+  assert.ok(FACTS.plannedCapital.maybe.includes('GQ') && FACTS.capitalNotLargest.maybe.includes('GQ'))
+  const want = {
+    BO: 'Sucre', CI: 'Yamoussoukro', LK: 'Sri Jayawardenepura Kotte', SZ: 'Mbabane', MM: 'Naypyidaw',
+    KZ: 'Astana', ID: 'Jakarta', NR: 'Yaren', PW: 'Ngerulmud', TZ: 'Dodoma', ZA: 'Pretoria', BJ: 'Porto-Novo',
+    BI: 'Gitega', XK: 'Pristina', NL: 'Amsterdam', MY: 'Kuala Lumpur', CH: 'Bern',
+  }
+  for (const [code, city] of Object.entries(want)) assert.equal(capitalOf(code), city, code)
+  assert.deepEqual(CAPITALS.map(c => c.code).sort(), FLAGS.map(f => f.code).sort(), 'one capital per flag')
+})
+
+test('capital quiz never offers a real co-capital as a wrong answer', () => {
+  const coCapitals = { BO: ['La Paz'], ZA: ['Cape Town', 'Bloemfontein'], LK: ['Colombo'], SZ: ['Lobamba'], BJ: ['Cotonou'], MY: ['Putrajaya'] }
+  for (const [code, cities] of Object.entries(coCapitals)) {
+    for (const c of cities) {
+      assert.ok(!(CITIES[code] ?? []).includes(c), `${code}: ${c} is a distractor`)
+      assert.ok(OTHER_CAPITALS[code].includes(c), `${code}: ${c} missing from OTHER_CAPITALS`)
+    }
+  }
+  const Q = screenLogic('CapitalQuizScreen.tsx', 'const ACC = ', 'export default function',
+    { CAPITALS, CITIES, OTHER_CAPITALS, ACCENT: { drill: '' } }, ['buildCapitalQuiz'])
+  for (let i = 0; i < 40; i++) {
+    for (const q of Q.buildCapitalQuiz(CAPITALS.length)) {
+      assert.equal(q.choices[q.correctIndex], q.target.capital)
+      assert.equal(new Set(q.choices).size, 4, `${q.target.code}: ${q.choices}`)
+      if (q.target.code === 'PS') assert.ok(!q.choices.includes('Jerusalem'), 'Palestine claims Jerusalem')
+    }
+  }
+  const M = screenLogic('CapitalMatchScreen.tsx', 'const ROUNDS = 4', 'function CapitalMatchGame',
+    { CAPITALS, FLAGS, OTHER_CAPITALS }, ['buildRounds', 'clash'])
+  const rec = code => CAPITALS.find(c => c.code === code)
+  assert.ok(M.clash(rec('IL'), rec('PS')) && !M.clash(rec('FR'), rec('DE')))
+  for (let i = 0; i < 300; i++) {
+    const rounds = M.buildRounds()
+    assert.equal(new Set(rounds.flatMap(r => r.left.map(c => c.code))).size, 20)
+    for (const r of rounds) for (const a of r.left) for (const b of r.left) if (a !== b) assert.ok(!M.clash(a, b), `${a.code} with ${b.code}`)
+  }
+})
+
+test('land borders: the graph matches Wikipedia, and the overseas or disputed ones are listed apart', () => {
+  const { neighborsOf, EXTRA_BORDERS, extraBorder, bordersAtAll, neighbourCountRange } = BORDERS
+  const codesInFlags = new Set(FLAGS.map(f => f.code))
+  for (const f of FLAGS) for (const n of neighborsOf(f.code)) {
+    assert.ok(n !== f.code && codesInFlags.has(n), `${f.code}: ${n}`)
+    assert.ok(neighborsOf(n).includes(f.code), `${f.code}–${n} is one-way`)
+  }
+  // Neighbour counts from Wikipedia's "List of countries and territories by
+  // number of land borders" (own territory; extras counted separately).
+  const counts = { RU: 14, CN: 14, DE: 9, CD: 9, BR: 9, AT: 8, FR: 8, RS: 8, TZ: 8, ZM: 8, TR: 8, SA: 7, IN: 6, ES: 3, PT: 1, GB: 1, IE: 1, CA: 1, DK: 1, MA: 1, XK: 4, AL: 4, PS: 3, IL: 5, CU: 0, BH: 0, CY: 0 }
+  for (const [code, n] of Object.entries(counts)) assert.equal(neighborsOf(code).length, n, `${code}: ${neighborsOf(code)}`)
+  // Kosovo is a country here, as everywhere in the app.
+  for (const c of codes('RS AL ME MK')) assert.ok(neighborsOf('XK').includes(c), c)
+  assert.ok(STATS.XK && capitalOf('XK'), 'Kosovo has stats and a capital')
+  // The extras: real, never in the graph, read after "only meet".
+  const seen = new Set()
+  for (const [a, b, where] of EXTRA_BORDERS) {
+    assert.ok(codesInFlags.has(a) && codesInFlags.has(b), `${a}–${b}`)
+    assert.ok(!neighborsOf(a).includes(b), `${a}–${b} is in the graph too`)
+    assert.ok(!seen.has([a, b].sort().join()), `${a}–${b} twice`); seen.add([a, b].sort().join())
+    assert.match(where, /^(at|in|on) [A-Z]|^(at|on|in) the [A-Z]|^in disputed [A-Z]/, `${a}–${b}: "${where}"`)
+    assert.ok(bordersAtAll(a, b) && bordersAtAll(b, a) && extraBorder(b, a) === where)
+  }
+  const pairs = 'ES-MA GB-ES GB-CY FR-BR FR-SR FR-NL CA-DK CU-US SA-BH IN-AF MA-MR'.split(' ').map(p => p.split('-'))
+  for (const [a, b] of pairs) assert.ok(extraBorder(a, b), `${a}–${b} missing`)
+  assert.ok(!bordersAtAll('CY', 'TR'), 'Cyprus and Turkey share no land border')
+  assert.deepEqual(neighbourCountRange('FR'), [8, 11])
+  assert.deepEqual(neighbourCountRange('ES'), [3, 5])
+  assert.deepEqual(neighbourCountRange('RS'), [7, 8], 'one fewer without Kosovo')
+  assert.deepEqual(neighbourCountRange('XK'), [4, 4])
+  assert.deepEqual(neighbourCountRange('DE'), [9, 9])
+})
+
+test('population and area: 2025 figures, Kosovo apart from Serbia, closest calls right', () => {
+  assert.deepEqual(Object.keys(STATS).sort(), FLAGS.map(f => f.code).sort())
+  for (const [c, s] of Object.entries(STATS)) assert.ok(s.pop > 0 && s.area > 0, c)
+  const pop = c => STATS[c].pop, area = c => STATS[c].area
+  assert.ok(pop('IN') > pop('CN'), 'India has passed China')
+  assert.ok(pop('NG') > pop('BR') && pop('PK') > pop('NG') && pop('ID') > pop('PK'))
+  assert.ok(area('RS') < 80 && Math.abs(area('RS') + area('XK') - 88.5) < 1, 'Serbia without Kosovo')
+  assert.ok(area('KM') < 2, 'Comoros without Mayotte')
+  assert.ok(area('SS') > area('CF'), 'South Sudan is bigger than the Central African Republic')
+  assert.equal(area('FR'), 644, 'France with its overseas regions, as its population counts them')
+  assert.equal(area('VA'), 0.00044, 'Vatican City is 44 hectares, as the Codex says')
+  assert.ok(pop('TW') >= 23 && pop('TW') < 24)
+  // Pairs the old figures got the wrong way round (Cyprus and Trinidad both
+  // have about 1.37 M people) are now near ties, so no game asks about them.
+  const ratio = (a, b) => Math.max(a, b) / Math.min(a, b)
+  assert.ok(ratio(pop('CY'), pop('TT')) < 1.25)
+})
+
+test('Stat Clash only asks clear questions, and never a border count anyone could dispute', () => {
+  const { neighborsOf, neighbourCountRange } = BORDERS
+  const S = screenLogic('StatClashScreen.tsx', 'const rand = ()', 'const fmt',
+    { STATS, STAT_CODES, neighborsOf, neighbourCountRange }, ['nextQ', 'val'])
+  const metrics = new Set()
+  for (let i = 0; i < 20000; i++) {
+    const q = S.nextQ()
+    metrics.add(q.metric)
+    const a = S.val(q.metric, q.a), b = S.val(q.metric, q.b)
+    if (q.metric === 'borders') {
+      assert.ok(Math.abs(a - b) >= 2 && Math.min(a, b) >= 1)
+      for (const c of [q.a, q.b]) assert.equal(neighbourCountRange(c)[1], neighborsOf(c).length, `${c}: count has overseas borders`)
+    } else assert.ok(Math.max(a, b) / Math.min(a, b) >= 1.25, `${q.metric} ${q.a} ${q.b}`)
+  }
+  assert.equal(metrics.size, 4)
+})
+
+test('Odd Border Out: the impostor never borders the target, even overseas', () => {
+  const { neighborsOf, countriesWithBorders, bordersAtAll } = BORDERS
+  const O = screenLogic('OddBorderOutScreen.tsx', 'const ROUNDS = 6', 'function OddBorderGame',
+    { FLAGS, neighborsOf, countriesWithBorders, bordersAtAll }, ['buildRounds', 'TARGETS'])
+  let spain = 0
+  for (let i = 0; i < 3000; i++) {
+    for (const r of O.buildRounds()) {
+      assert.ok(!bordersAtAll(r.target, r.odd) && r.odd !== r.target, `${r.target}: ${r.odd}`)
+      for (const c of r.options) if (c !== r.odd) assert.ok(neighborsOf(r.target).includes(c))
+      if (r.target === 'FR' || r.target === 'ES') spain++
+    }
+  }
+  assert.ok(spain > 0)
+})
+
+test('Two Truths: the lie is always false and the truths are always true', () => {
+  const { neighborsOf, bordersAtAll, neighbourCountRange } = BORDERS
+  const TT = screenLogic('TwoTruthsScreen.tsx', 'const ROUNDS = 6', 'function TwoTruthsGame',
+    { FLAGS, CAPITALS, neighborsOf, bordersAtAll, neighbourCountRange, STATS, OTHER_CAPITALS }, ['makeRound', 'POOL'])
+  const flagOf = code => FLAGS.find(f => f.code === code)
+  const plain = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  const claimed = (code, city) => [capitalOf(code), ...(OTHER_CAPITALS[code] ?? [])]
+    .some(o => plain(o).includes(plain(city)) || plain(city).includes(plain(o)))
+  const TRANS = codes('RU TR CY GE AM AZ KZ EG ID TL')
+  // Regions a country can fairly be said to lie in besides its own.
+  const ARGUABLE = { ES: ['Africa'], PT: ['Africa'], FR: ['Africa'], YE: ['Africa'], US: ['Oceania'], CL: ['Oceania'],
+    MA: ['Middle East'], DZ: ['Middle East'], LY: ['Middle East'], TN: ['Middle East'], SD: ['Middle East'], AF: ['Middle East'], PK: ['Middle East'] }
+  // Is this statement about `code` true? (null when it is neither: a lie must be false.)
+  const truth = (code, { text, type }) => {
+    let m
+    if (type === 'capital') {
+      m = text.match(/^Its capital is (.+)\.$/) ?? text.match(/^(.+) is one of its three capitals\.$/)
+      assert.ok(m, text)
+      if (m[1].replace(/\.?$/, '.') === capitalOf(code).replace(/\.?$/, '.')) return true
+      return claimed(code, m[1]) ? null : false
+    }
+    if (type === 'region') {
+      m = text.match(/^It lies in (?:the )?(.+)\.$/); assert.ok(m, text)
+      if (m[1] === flagOf(code).region) return true
+      return TRANS.includes(code) || (ARGUABLE[code] ?? []).includes(m[1]) ? null : false
+    }
+    if (type === 'borderCount') {
+      const n = text === 'It has no land borders.' ? 0 : +(text.match(/^It has (\d+) land neighbours?\.$/) ?? [])[1]
+      assert.ok(Number.isInteger(n), text)
+      // True as the app counts (Kosovo included) when no overseas border
+      // could add to it; a lie must be outside every way of counting.
+      const [lo, hi] = neighbourCountRange(code)
+      if (n === neighborsOf(code).length && hi === n) return true
+      return n >= lo && n <= hi ? null : false
+    }
+    if (type === 'border') {
+      m = text.match(/^It shares a land border with (.+)\.$/); assert.ok(m, text)
+      const other = nameToCode.get(m[1]); assert.ok(other, text)
+      return neighborsOf(code).includes(other) ? true : bordersAtAll(code, other) ? null : false
+    }
+    m = text.match(/^It is (larger|smaller) in area than (.+)\.$/) ?? text.match(/^It has (more|fewer) people than (.+)\.$/)
+    assert.ok(m, text)
+    const other = nameToCode.get(m[2]), metric = type === 'areaCmp' ? 'area' : 'pop'
+    const a = STATS[code][metric], b = STATS[other][metric]
+    assert.ok(Math.max(a, b) / Math.min(a, b) >= 1.25, `${code} vs ${other}: too close to ask`)
+    return (m[1] === 'larger' || m[1] === 'more') === a > b
+  }
+  const lies = {}
+  for (const f of TT.POOL) {
+    for (let i = 0; i < 60; i++) {
+      const r = TT.makeRound(f)
+      assert.equal(r.stmts.length, 3)
+      assert.equal(new Set(r.stmts.map(s => s.type)).size, 3, `${f.code}: repeated type`)
+      r.stmts.forEach((s, j) => {
+        const t = truth(f.code, s)
+        if (j === r.falseIdx) {
+          assert.equal(t, false, `${f.code}: the lie "${s.text}" is not clearly false`)
+          lies[s.type] = (lies[s.type] ?? 0) + 1
+        } else assert.equal(t, true, `${f.code}: the truth "${s.text}" is not true`)
+      })
+      if (f.code === 'IL' || f.code === 'PS') assert.ok(!r.stmts.some(s => s.type === 'capital'))
+    }
+  }
+  for (const type of ['capital', 'region', 'borderCount', 'border', 'areaCmp', 'popCmp']) assert.ok(lies[type] > 50, `${type}: ${lies[type]} lies`)
 })
