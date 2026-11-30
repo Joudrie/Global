@@ -284,3 +284,18 @@ body {
 @media (max-width: 359px) {
   .hero-art, .dx-fan { display: none !important; }
 }
+
+/* Reduced motion, everywhere: many screens set their transitions inline
+   (chevrons that turn, cards that flip, bars that fill), which the rules
+   above can't reach. Under "reduce" every transition and animation settles
+   at once. 0.01ms, not 0, so transitionend and animationend still fire. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

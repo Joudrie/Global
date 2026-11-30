@@ -191,3 +191,21 @@ test('Flag Fusion opens without naming the same colours half a million times', a
   assert.equal(F.colourNames('#ce1126'), F.colourNames('#ce1126'), 'remembered per shade')
   assert.match(read('src/utils/flagFusion.ts'), /const NAMES_OF = new Map<string, ColourName\[\]>\(\)/)
 })
+
+test('reduced motion stops every transition and animation, inline ones too', () => {
+  const css = read('src/index.css')
+  const rule = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {'))
+  for (const d of ['animation-duration: 0.01ms !important', 'animation-delay: 0s !important', 'animation-iteration-count: 1 !important',
+    'transition-duration: 0.01ms !important', 'transition-delay: 0s !important']) assert.ok(rule.includes(d), d)
+})
+
+test('content pages: footer links never break inside a name', () => {
+  assert.match(read('scripts/prerender.mjs'), /footer a\{margin-right:14px;color:#5F726D;display:inline-block;white-space:nowrap;padding:4px 0\}/)
+})
+
+test("Flag Forgery's verdict speaks of the card just judged, in the past tense", () => {
+  // It shows under the next card: "that's the real Uganda" sat under China.
+  const s = read('src/components/ForgeryScreen.tsx')
+  assert.doesNotMatch(s, /that's the real/)
+  assert.match(s, /Correct — that was the real \$\{card\.flag\.name\}\./)
+})

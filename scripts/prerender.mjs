@@ -258,8 +258,8 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .faq details[open] summary::after{content:'–'}
   .faq details p{margin:8px 0 0;color:#5F726D;font-size:15px}
   footer{margin-top:48px;padding-top:18px;border-top:1px solid #DDCEAF;font-size:13px;color:#5F726D}
-  footer a{margin-right:14px;color:#5F726D}
-  footer .credit a{margin-right:0}
+  footer a{margin-right:14px;color:#5F726D;display:inline-block;white-space:nowrap;padding:4px 0}
+  footer .credit a{margin-right:0;display:inline;padding:0}
   @media (max-width:520px){h1{font-size:28px}.entry .thumb{width:72px}.entry .entry{flex-direction:column;gap:8px}}
 </style>
 </head>
