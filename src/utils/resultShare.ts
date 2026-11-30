@@ -11,6 +11,7 @@
 // the same game. Pure, with no DOM, so scripts/share.test.mjs can test it.
 
 import type { ShareResult } from "./storage"
+import { GAMES, TOOLS } from "../ui/registry"
 
 /** The production site. Share links always point here, even from the test
  *  site: that's where a friend should land. Origin and path are one literal
@@ -18,6 +19,19 @@ import type { ShareResult } from "./storage"
  *  open a string onto /Global/, so a string holding only the path would turn
  *  into https://globalio.app/Global/?play=…, which doesn't exist. */
 const PLAY_URL = "https://globalio.app/?play="
+
+/** Switch for share links, off until production deploys resume. When true, a
+ *  game's link is its own page on globalio.app, https://globalio.app/play/<id>/
+ *  (built by scripts/prerender.mjs, with the game's title, description and
+ *  share card), so a pasted link previews as that game instead of the generic
+ *  home card; the page's Play now button opens the game. Turn it on only once
+ *  globalio.app has been deployed with those pages: until then they exist only
+ *  on the test site. One literal for the same reason as PLAY_URL. */
+export const PLAY_PAGES_LIVE = false
+const PAGE_URL = "https://globalio.app/play/"
+/** Ids with a page under PAGE_URL: every game and tool. The daily, Quick Play
+ *  and old ids that now open another game keep their ?play= link. */
+const PAGE_IDS = new Set([...GAMES, ...TOOLS].map(e => e.id))
 
 /** Longest share text, in UTF-16 units (an emoji square counts 2, as on X). */
 export const SHARE_MAX = 280
@@ -29,8 +43,11 @@ const MAX_ROUNDS = 30
 export const RIGHT = "\u{1F7E9}" // 🟩
 export const WRONG = "\u{1F7E5}" // 🟥
 
-/** The link that opens a game: `?play=<registry id>` (App.tsx readDeepLink). */
-export const gameLink = (id: string): string => PLAY_URL + encodeURIComponent(id)
+/** The link that opens a game: `?play=<registry id>` (App.tsx readDeepLink),
+ *  or the game's own page once PLAY_PAGES_LIVE is on. `pagesLive` is for the
+ *  tests; the app always leaves it to the switch. */
+export const gameLink = (id: string, pagesLive: boolean = PLAY_PAGES_LIVE): string =>
+  pagesLive && PAGE_IDS.has(id) ? `${PAGE_URL}${encodeURIComponent(id)}/` : PLAY_URL + encodeURIComponent(id)
 
 export interface ShareResultInput {
   /** Registry id (or daily, quickplay): the link opens it. From the game's

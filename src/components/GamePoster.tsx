@@ -935,9 +935,11 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
     case "oddborder":
       // Three shapes that share borders, one ocean apart — ringed.
       return { bleed: false, node: (
-        <div style={{ ...box, background: SLATE, display: "grid", gridTemplateColumns: "1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 2, padding: 3 }}>
+        // minmax(0, 1fr): a map shape is as tall as it is wide unless the row
+        // can shrink it, which pushed the bottom two out of the frame.
+        <div style={{ ...box, background: SLATE, display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gridTemplateRows: "minmax(0, 1fr) minmax(0, 1fr)", gap: 2, padding: 3 }}>
           {["it", "ch", "at", "jp"].map((c, i) => (
-            <div key={c} style={{ position: "relative", padding: 2 }}>
+            <div key={c} style={{ position: "relative", padding: 2, minWidth: 0, minHeight: 0 }}>
               <MapShape loc={c} fill="#FFFFFF" />
               {i === 3 && <div style={{ position: "absolute", inset: 0, borderRadius: 4, border: `2px solid ${T.danger}` }} />}
             </div>

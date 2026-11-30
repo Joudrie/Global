@@ -1,7 +1,8 @@
 // Turns a normal build (dist/) into the GitHub Pages test site, served under a
 // sub-path such as /Global/. Run after `npm run build` with PAGES_BASE set.
 //
-// - Prefixes the site's root-absolute paths (/cf/, /flags/, /about/ …) with the base.
+// - Prefixes the site's root-absolute paths (/cf/, /flags/, /about/, the game
+//   pages under /play/ …) with the base.
 // - Hides the test site from search engines, so it never competes with globalio.app.
 // - Drops AdSense and analytics: ads only run on globalio.app.
 import fs from 'node:fs'
@@ -12,7 +13,7 @@ if (!BASE || !BASE.startsWith('/') || !BASE.endsWith('/')) throw new Error('Set 
 const DIST = path.resolve('dist')
 const PAGES_ORIGIN = process.env.PAGES_ORIGIN ?? 'https://joudrie.github.io'
 
-const ROOTS = 'cf|flags|emblems|arms-svg|arms|city-flags|fusion|studio-flags|flag-maker|flag-identifier|flag-news|whats-new|fakes|identity|historical|games|privacy|contact|about|terms|favicon|manifest|logo|icon-|apple-touch|world-map|\\?play'
+const ROOTS = 'cf|flags|emblems|arms-svg|arms|city-flags|fusion|studio-flags|flag-maker|flag-identifier|flag-news|whats-new|fakes|identity|historical|games|privacy|contact|about|terms|favicon|manifest|logo|icon-|apple-touch|world-map|og/|play/|\\?play'
 const rootPath = new RegExp(`(["'\`(])/(${ROOTS})`, 'g')
 
 function walk(dir) {
@@ -27,9 +28,13 @@ for (const file of walk(DIST)) {
   const before = s
   s = s.replace(rootPath, `$1${BASE}$2`)
   s = s.replace(/href="\/"/g, `href="${BASE}"`)
-  // Link previews: the share image from this site, so a shared test link shows
-  // the current card even before globalio.app is deployed.
-  s = s.replace(/https:\/\/globalio\.app\/og-globalio\.jpg/g, `${PAGES_ORIGIN}${BASE}og-globalio.jpg`)
+  // Link previews: the share images from this site, so a shared test link shows
+  // the current card even before globalio.app is deployed (the game cards in
+  // og/games/ only exist here until then), and og:url names the test page, so
+  // a preview that follows it doesn't land on a globalio.app page that isn't
+  // there yet.
+  s = s.replace(/https:\/\/globalio\.app\/(og-globalio\.jpg|og\/)/g, `${PAGES_ORIGIN}${BASE}$1`)
+  s = s.replace(/(<meta property="og:url" content=")https:\/\/globalio\.app\//g, `$1${PAGES_ORIGIN}${BASE}`)
   s = s.replace(/"(start_url|scope)": "\/"/g, `"$1": "${BASE}"`)
   if (file.endsWith('.html')) {
     s = s.replace(/\s*<script[^>]*adsbygoogle\.js[^>]*><\/script>/g, '')
