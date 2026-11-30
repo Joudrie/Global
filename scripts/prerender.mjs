@@ -57,7 +57,7 @@ const { GAME_PAGES } = await import(path.join(ROOT, 'scripts/game-pages.mjs'))
 const { FLAG_MEANINGS } = await data('flagMeanings.ts')
 const NEWS = await data('flagNews.ts')
 const { FLAG_DETAILS } = await data('flagDetails.ts')
-const { neighborsOf } = await data('borders.ts')
+const { neighborsOf, EXTRA_BORDERS } = await data('borders.ts')
 const { STATS } = await data('countryStats.ts')
 const { FLAG_ATTRIBS } = await data('flagAttribs.ts')
 const { FACTS } = await data('countryFacts.ts')
@@ -101,7 +101,7 @@ const people = m => m >= 1000 ? `about ${(m / 1000).toFixed(1)} billion` : m >= 
   : `about ${Number((m * 1e6).toPrecision(2)).toLocaleString('en')}`
 const km2 = a => {
   const k = a * 1000
-  // Vatican City is 0.49 km²: keep two decimals below 1 km² instead of "about 0".
+  // Vatican City is 0.44 km²: keep two decimals below 1 km² instead of "about 0".
   const r = k >= 100000 ? Math.round(k / 1000) * 1000 : k >= 1000 ? Math.round(k / 100) * 100 : k >= 10 ? Math.round(k) : Number(k.toPrecision(2))
   return `about ${r.toLocaleString('en')} km²`
 }
@@ -343,6 +343,15 @@ function countryPage(flag) {
   const territories = TERRITORIES[flag.code] ?? []
   const subs = (SUBREGIONS.get(flag.code) ?? []).filter(s => s.flagUrl && !s.noFlag)
   const neighbours = neighborsOf(flag.code).map(c => BY_CODE.get(c)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name))
+  // Borders only through an overseas territory, a leased base or disputed land
+  // (France and Brazil in French Guiana): "Brazil and Suriname in French Guiana".
+  const farBy = new Map()
+  for (const [a, b, where] of EXTRA_BORDERS) {
+    const other = a === flag.code ? b : b === flag.code ? a : null
+    if (other && BY_CODE.get(other)) farBy.set(where, [...(farBy.get(where) ?? []), BY_CODE.get(other)])
+  }
+  const farParts = [...farBy].map(([where, cs]) => `${list(cs.map(the))} ${where}`)
+  const far = farParts.length < 2 ? farParts.join('') : `${farParts.slice(0, -1).join(', ')}, and ${farParts[farParts.length - 1]}`
   const stat = STATS[flag.code]
   const colours = FLAG_ATTRIBS[flag.code]?.colors ?? []
   const colourKey = c => [...(FLAG_ATTRIBS[c]?.colors ?? [])].sort().join('+')
@@ -408,10 +417,11 @@ ${subs.length ? `<h2>Regional flags of ${esc(name)}</h2>
 ${subs.map(s => `<div class="card">${img(s.flagUrl, `Flag of ${s.name}`)} ${esc(s.name)}</div>`).join('\n')}
 </div>` : ''}
 ${neighbours.length ? `<h2>Neighbouring countries</h2>
-<p class="muted">${esc(The(flag))} shares a land border with ${neighbours.length === 1 ? 'one country' : `${neighbours.length} countries`}: ${esc(list(neighbours.map(the)))}.</p>
+<p class="muted">${esc(The(flag))} shares a land border with ${neighbours.length === 1 ? 'one country' : `${neighbours.length} countries`}: ${esc(list(neighbours.map(the)))}.${far ? ` It also meets ${esc(far)}.` : ''}</p>
 <div class="grid">
 ${neighbours.map(c => `<a class="card" href="/flags/${slug(c.code)}/">${img(c.flagUrl, `Flag of ${c.name}`)} ${esc(c.name)}</a>`).join('\n')}
-</div>` : ''}
+</div>` : far ? `<h2>Neighbouring countries</h2>
+<p class="muted">${esc(The(flag))} meets ${esc(far)}.</p>` : ''}
 ${sameColours.length ? `<h2>Other flags in ${esc(list(colours))}</h2>
 <p class="muted">${sameColours.length === 1 ? 'One other national flag uses' : `${sameColours.length} other national flags use`} the same main colours as ${esc(poss(name))}.</p>
 <div class="grid">

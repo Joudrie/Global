@@ -2,8 +2,9 @@ import { useState } from "react"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
 import { CAPITALS } from "../data/capitals"
-import { neighborsOf } from "../data/borders"
+import { neighborsOf, bordersAtAll, neighbourCountRange } from "../data/borders"
 import { STATS } from "../data/countryStats"
+import { OTHER_CAPITALS } from "../data/countryFacts"
 import { T, ACCENT, tint, ink, over } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { ScreenHeader } from "./ui"
@@ -21,11 +22,29 @@ const inRegion = (r: string) => r === "Middle East" || r === "Americas" ? `the $
 // Countries in two continents: "It lies in Asia" is true of Turkey, so their
 // region is never the lie.
 const TRANSCONTINENTAL = new Set(["RU", "TR", "CY", "GE", "AM", "AZ", "KZ", "EG", "ID", "TL"])
-// Countries with land borders overseas (France and Brazil via French Guiana,
-// Spain and Morocco via Ceuta): our border data leaves those out, so a border
-// count could be "wrong" and still true.
-const OVERSEAS_BORDERS = new Set(["FR", "BR", "SR", "ES", "MA", "NL", "GB", "CY"])
+// Other regions a country can fairly be said to lie in, through part of its
+// territory or a wider definition, so they are never the lie: Spain's Canary
+// Islands, Ceuta and Melilla, Portugal's Madeira, Italy's Lampedusa, France's
+// overseas regions, Yemen's Socotra, Hawaii, Easter Island, Greenland, the
+// Dutch Caribbean, and the "Greater Middle East" that takes in North Africa,
+// Afghanistan and Pakistan.
+const ALSO_LIES_IN: Record<string, string[]> = {
+  ES: ["Africa"], PT: ["Africa"], IT: ["Africa"], FR: ["Africa", "Americas", "Oceania"], YE: ["Africa"],
+  US: ["Oceania"], CL: ["Oceania"], DK: ["Americas"], NL: ["Americas"],
+  DZ: ["Middle East"], LY: ["Middle East"], MA: ["Middle East"], TN: ["Middle East"], SD: ["Middle East"],
+  MR: ["Middle East"], AF: ["Middle East"], PK: ["Middle East"],
+}
 const CAP = new Map(CAPITALS.map(c => [c.code, c]))
+// A city the country also counts as its capital (La Paz, Cape Town, East
+// Jerusalem...) or that people often take for it: never the fake capital.
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+const alsoCapital = (code: string, city: string) =>
+  (OTHER_CAPITALS[code] ?? []).some(o => plain(o).includes(plain(city)) || plain(city).includes(plain(o)))
+// The capital as a statement: South Africa has three, so say so.
+const capitalText = (code: string, city: string) =>
+  code === "ZA" ? `${city} is one of its three capitals.` : `Its capital is ${city.replace(/\.$/, "")}.`
+// Israel and Palestine both claim Jerusalem: no capital statements for them.
+const CONTESTED_CAPITAL = new Set(["IL", "PS"])
 
 // Countries we can build statements for (need a capital). We avoid colour claims
 // entirely — you can just look at the flag — and lean on capital, region and
@@ -55,7 +74,7 @@ function comparatorFor(f: FlagRecord, metric: "area" | "pop"): string | null {
 
 function trueStmt(type: string, f: FlagRecord): Stmt {
   const cap = CAP.get(f.code)!
-  if (type === "capital") return { text: `Its capital is ${cap.capital.replace(/\.$/, "")}.`, type }
+  if (type === "capital") return { text: capitalText(f.code, cap.capital), type }
   if (type === "region") return { text: `It lies in ${inRegion(f.region)}.`, type }
   if (type === "borderCount") {
     const n = neighborsOf(f.code).length
@@ -106,20 +125,27 @@ function falseStmt(type: string, f: FlagRecord): Stmt {
     const direct = neighborsOf(f.code).filter(c => CAP.has(c))
     const near = nearButNotNeighbour(f.code).filter(c => CAP.has(c))
     const sameRegion = FLAGS.filter(x => x.region === f.region && CAP.has(x.code) && x.code !== f.code).map(x => x.code)
-    const pool = (direct.length ? direct : near.length ? near : sameRegion).filter(c => CAP.get(c)!.capital !== cap.capital)
-    const otherCap = pool.length ? CAP.get(rand(pool))!.capital : rand(CAPITALS.filter(c => c.capital !== cap.capital)).capital
-    return { text: `Its capital is ${otherCap.replace(/\.$/, "")}.`, type }
+    // Never the real capital, nor a city the country also counts as its capital
+    // (Palestine claims Jerusalem, its neighbour Israel's capital).
+    const fake = (c: string) => CAP.get(c)!.capital !== cap.capital && !alsoCapital(f.code, CAP.get(c)!.capital)
+    const pool = [direct, near, sameRegion].map(p => p.filter(fake)).find(p => p.length) ?? []
+    const otherCap = pool.length ? CAP.get(rand(pool))!.capital : rand(CAPITALS.filter(c => fake(c.code))).capital
+    return { text: capitalText(f.code, otherCap), type }
   }
   if (type === "region") {
-    const near = (REGION_NEAR[f.region] ?? ALL_REGIONS).filter(r => r !== f.region)
-    return { text: `It lies in ${inRegion(rand(near.length ? near : ALL_REGIONS.filter(r => r !== f.region)))}.`, type }
+    const wrong = (r: string) => r !== f.region && !(ALSO_LIES_IN[f.code] ?? []).includes(r)
+    const near = (REGION_NEAR[f.region] ?? ALL_REGIONS).filter(wrong)
+    return { text: `It lies in ${inRegion(rand(near.length ? near : ALL_REGIONS.filter(wrong)))}.`, type }
   }
   if (type === "borderCount") {
     // Off by one or two — close enough that you have to actually know the count.
     const n = neighborsOf(f.code).length
+    // Never a count someone could defend: Serbia has 7 neighbours to those who
+    // don't count Kosovo (neighbourCountRange).
+    const [lo, hi] = neighbourCountRange(f.code)
     // Never "no land borders" for a country that has some: another statement
     // naming a neighbour would give the lie away.
-    const opts = [n - 2, n - 1, n + 1, n + 2].filter(x => x >= (n > 0 ? 1 : 0) && x !== n)
+    const opts = [n - 2, n - 1, n + 1, n + 2].filter(x => x >= (n > 0 ? 1 : 0) && (x < lo || x > hi))
     const fake = opts.length ? rand(opts) : n + 2
     return { text: fake === 0 ? `It has no land borders.` : `It has ${fake} land neighbour${fake === 1 ? "" : "s"}.`, type }
   }
@@ -133,22 +159,26 @@ function falseStmt(type: string, f: FlagRecord): Stmt {
   }
   // border (false): prefer a near-miss (adjacent to a neighbour but not to us),
   // then any same-region non-neighbour, so the lie is genuinely confusable.
-  const direct = new Set([f.code, ...neighborsOf(f.code)])
-  const near = nearButNotNeighbour(f.code)
-  const sameRegion = FLAGS.filter(x => x.region === f.region && !direct.has(x.code)).map(x => x.code)
-  const pool = near.length ? near : sameRegion.length ? sameRegion : FLAGS.filter(x => !direct.has(x.code)).map(x => x.code)
+  // Never a country it meets only overseas or in disputed land (France and the
+  // Netherlands on Saint Martin): that "lie" would be true.
+  const apart = (c: string) => c !== f.code && !bordersAtAll(f.code, c)
+  const near = nearButNotNeighbour(f.code).filter(apart)
+  const sameRegion = FLAGS.filter(x => x.region === f.region && apart(x.code)).map(x => x.code)
+  const pool = near.length ? near : sameRegion.length ? sameRegion : FLAGS.filter(x => apart(x.code)).map(x => x.code)
   return { text: `It shares a land border with ${NAME(rand(pool))}.`, type }
 }
 
 interface Round { flag: FlagRecord; stmts: Stmt[]; falseIdx: number }
 
 // The fact types we can build for this country, given the data we have. region
-// + borderCount always work; capital needs a capital; border needs a neighbour;
-// the size/population comparisons need a stat comparator with a clear gap.
+// always works; borderCount needs a count nobody disputes (none of France's
+// overseas borders, see EXTRA_BORDERS); capital needs an undisputed capital;
+// border needs a neighbour; the size/population comparisons need a stat
+// comparator with a clear gap.
 function availableTypes(f: FlagRecord): string[] {
   const t = ["region"]
-  if (!OVERSEAS_BORDERS.has(f.code)) t.push("borderCount")
-  if (CAP.has(f.code)) t.push("capital")
+  if (neighbourCountRange(f.code)[1] === neighborsOf(f.code).length) t.push("borderCount")
+  if (CAP.has(f.code) && !CONTESTED_CAPITAL.has(f.code)) t.push("capital")
   if (neighborsOf(f.code).length) t.push("border")
   if (comparatorFor(f, "area")) t.push("areaCmp")
   if (comparatorFor(f, "pop")) t.push("popCmp")

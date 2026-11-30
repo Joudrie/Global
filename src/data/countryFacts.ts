@@ -8,8 +8,8 @@
 // argument is never marked wrong. When unsure, a country goes in `maybe`.
 //
 // Deliberately NOT derived from FLAG_ATTRIBS: its `crescent` and `cross`
-// flags are loose (it marks Saudi Arabia, Kazakhstan, Afghanistan and Brunei
-// as crescent flags, for example).
+// flags are loose (it counts Brunei's crest, Nepal's moon and Iran's emblem as
+// crescents, and saltires and Slovakia's shield as crosses, for example).
 
 export interface Fact { yes: string[]; maybe?: string[] }
 
@@ -214,7 +214,9 @@ export const FACTS = {
   // A plain crescent moon is part of the flag's design.
   flagCrescent: {
     yes: ['TR', 'TN', 'DZ', 'PK', 'MY', 'MV', 'AZ', 'MR', 'LY', 'KM', 'TM', 'UZ', 'SG'],
-    maybe: ['BN', 'NP', 'MN', 'IR'], // inside a crest, a stylised moon, or a symbol read as crescents
+    // inside a crest, a stylised moon, a symbol read as crescents, or a small
+    // one in a coat of arms (Moldova's aurochs shield, Croatia's crown)
+    maybe: ['BN', 'NP', 'MN', 'IR', 'MD', 'HR'],
   },
   // A cross (Nordic, Greek, St George's, a cross in the Union Jack...).
   flagCross: {
@@ -477,20 +479,15 @@ export const OFFICIAL: Record<string, Fact> = {
   sw: { yes: ['KE', 'TZ', 'UG', 'RW'], maybe: ['CD', 'BI'] }, // Burundi: widely spoken, not official
 }
 
-// Border pairs that are true only through an overseas territory, an exclave
-// or a disputed area. The border graph leaves them out; a "borders X" rule
-// treats them as `maybe`.
-export const DISPUTED_BORDERS: [string, string][] = [
-  ['ES', 'MA'], ['GB', 'ES'], ['GB', 'CY'], ['FR', 'BR'], ['FR', 'SR'], ['FR', 'NL'],
-  ['IN', 'AF'], ['MA', 'MR'], ['CY', 'TR'],
-  ['CA', 'DK'], // Hans Island, split between them since 2022
-]
+// Border pairs that are true only through an overseas territory, a leased
+// base or a disputed area live in data/borders.ts (EXTRA_BORDERS), next to
+// the border graph; a "borders X" rule treats them as `maybe`.
 
 // Capitals that are split or often confused. The first one is the official
 // seat used by capitals.ts; a capital rule is `maybe` if any of them matches.
 export const OTHER_CAPITALS: Record<string, string[]> = {
   BO: ['La Paz'], CI: ['Abidjan'], LK: ['Colombo'], SZ: ['Lobamba'], BJ: ['Cotonou'], NL: ['The Hague'],
-  MY: ['Putrajaya'], ZA: ['Cape Town', 'Bloemfontein'], GQ: ['Malabo', 'Ciudad de la Paz'], SD: ['Port Sudan'], TZ: ['Dar es Salaam'], IL: ['Tel Aviv'],
+  MY: ['Putrajaya'], ZA: ['Cape Town', 'Bloemfontein'], GQ: ['Malabo'], SD: ['Port Sudan'], TZ: ['Dar es Salaam'], IL: ['Tel Aviv'],
   PS: ['East Jerusalem', 'Gaza'], MM: ['Yangon'], YE: ['Aden'], KZ: ['Almaty'], PW: ['Melekeok', 'Koror'],
   NG: ['Lagos'], BI: ['Bujumbura'], TR: ['Istanbul'], PK: ['Karachi'], AU: ['Sydney'], CA: ['Toronto'],
   BR: ['Rio de Janeiro'], KI: ['Tarawa'], CH: ['Zurich', 'Geneva'], NZ: ['Auckland'], US: ['New York'],

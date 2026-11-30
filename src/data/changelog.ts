@@ -5,6 +5,36 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Names and languages, checked",
+    items: [
+      "Demonyms accept Bajan, Beninois and Madagascan, and no longer offer real words such as Quebecian as fake answers.",
+      "Language Quiz: the Indonesian and Croatian sentences now use words only that language uses, so picking Malay or Serbian can't be wrongly marked.",
+      "Connections and Odd One Out: the UAE left OPEC in May 2026, and close calls are never used to decide a group.",
+      "Spoken Here: Namibia and Latvia use their correct census figures.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "Fairer Flag Timeline and flag clues",
+    items: [
+      "Flag Timeline: 22 years corrected and four wrong pictures replaced, such as Cuba in 1898 showing the 45-star US flag rather than today's.",
+      "Flag Timeline never shows the same flag twice in one round, so you can't lose points swapping two identical tiles.",
+      "Flag Grid accepts Ethiopia, Taiwan, Argentina and Uruguay for \"coat of arms or emblem\", and San Marino for red.",
+      "Describe It and Higher or Lower clues are worded more carefully, for example \"main colours\" and \"coat of arms or emblem\".",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "Quiz answers, checked again",
+    items: [
+      "Populations now use 2025 figures, and a few areas were corrected, so Stat Clash and Higher or Lower always mark the right answer.",
+      "Equatorial Guinea's capital is now Ciudad de la Paz, which replaced Malabo in January 2026.",
+      "Two Truths can no longer pass off a true statement as the lie, such as France bordering the Netherlands on Saint Martin.",
+      "Border games explain borders that only run through overseas land, like Spain and Morocco at Ceuta and Melilla.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "The Codex, fact-checked",
     items: [
       "We checked every country's Codex summary, flag meaning and flag details against sources and corrected about 130 of them: Argentina's Flag Day is 20 June, Syria's stars, the Marshall Islands' stripes and the UAE's colours now carry their real meanings, and out-of-date figures are fixed.",

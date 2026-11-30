@@ -5,6 +5,30 @@ export interface CapitalRecord {
   region: string
 }
 
+// The capital by law for every country in FLAGS, without accents (tiles add
+// them back in connectionsTiles.ts). Checked against Wikipedia's "List of
+// national capitals" (Nov 2026). The ones people argue about:
+// - Equatorial Guinea: Ciudad de la Paz since the presidential decree of
+//   2 January 2026; Malabo was the capital before.
+// - Bolivia: Sucre by the constitution; La Paz is the seat of government.
+// - South Africa: Pretoria (executive); Cape Town and Bloemfontein are capitals too.
+// - Sri Lanka: Sri Jayawardenepura Kotte; Colombo is the executive and
+//   judicial capital.
+// - Cote d'Ivoire: Yamoussoukro; Abidjan is the former and economic capital.
+// - Benin: Porto-Novo; Cotonou is the seat of government.
+// - Eswatini: Mbabane; Lobamba is the royal and legislative capital.
+// - Burundi: Gitega since 2019; Bujumbura, the capital before, is the
+//   economic capital.
+// - Indonesia: Jakarta until a presidential decree moves it to Nusantara (none
+//   has been signed; the Constitutional Court said so in May 2026).
+// - Nauru has no official capital; the government sits in Yaren District.
+// - Palestine: Ramallah is the seat of government; East Jerusalem is the
+//   proclaimed capital.
+// Those other cities are in OTHER_CAPITALS (countryFacts.ts), with cities
+// often taken for the capital. No game offers a real co-capital as a wrong
+// answer: cities.ts leaves them out, Capital Quiz and Capital Match never pit
+// a country against another country's capital it claims (Palestine and
+// Jerusalem), and Two Truths never fakes a capital from OTHER_CAPITALS.
 export const CAPITALS: CapitalRecord[] = [
   { code: "AL", country: "Albania", capital: "Tirana", region: "Europe" },
   { code: "AD", country: "Andorra", capital: "Andorra la Vella", region: "Europe" },
@@ -68,7 +92,7 @@ export const CAPITALS: CapitalRecord[] = [
   { code: "CI", country: "Cote d'Ivoire", capital: "Yamoussoukro", region: "Africa" },
   { code: "DJ", country: "Djibouti", capital: "Djibouti City", region: "Africa" },
   { code: "EG", country: "Egypt", capital: "Cairo", region: "Africa" },
-  { code: "GQ", country: "Equatorial Guinea", capital: "Malabo", region: "Africa" },
+  { code: "GQ", country: "Equatorial Guinea", capital: "Ciudad de la Paz", region: "Africa" },
   { code: "ER", country: "Eritrea", capital: "Asmara", region: "Africa" },
   { code: "SZ", country: "Eswatini", capital: "Mbabane", region: "Africa" },
   { code: "ET", country: "Ethiopia", capital: "Addis Ababa", region: "Africa" },

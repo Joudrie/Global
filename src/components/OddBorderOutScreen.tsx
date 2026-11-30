@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { FLAGS } from "../data/flags"
-import { neighborsOf, countriesWithBorders } from "../data/borders"
+import { neighborsOf, countriesWithBorders, bordersAtAll } from "../data/borders"
 import { T, ACCENT, FONT, ink } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { ScreenHeader } from "./ui"
@@ -22,10 +22,12 @@ function buildRounds(): Round[] {
   return shuffle(TARGETS).slice(0, ROUNDS).map(target => {
     const ns = neighborsOf(target)
     const three = shuffle(ns).slice(0, 3)
-    const neighborSet = new Set([target, ...ns])
-    // impostor: not a neighbour & not the target; prefer same region to be sneaky
-    const sameRegion = FLAGS.filter(f => !neighborSet.has(f.code) && REGION(f.code) === REGION(target))
-    const pool = sameRegion.length ? sameRegion : FLAGS.filter(f => !neighborSet.has(f.code))
+    // impostor: not the target and no border of any kind, so never the UK for
+    // Spain (Gibraltar) or the Netherlands for France (Saint Martin); prefer
+    // same region to be sneaky
+    const apart = (c: string) => c !== target && !bordersAtAll(target, c)
+    const sameRegion = FLAGS.filter(f => apart(f.code) && REGION(f.code) === REGION(target))
+    const pool = sameRegion.length ? sameRegion : FLAGS.filter(f => apart(f.code))
     const odd = shuffle(pool)[0].code
     return { target, options: shuffle([...three, odd]), odd }
   })

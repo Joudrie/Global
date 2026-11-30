@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { FLAGS } from "../data/flags"
 import { STATS, STAT_CODES } from "../data/countryStats"
-import { neighborsOf } from "../data/borders"
+import { neighborsOf, neighbourCountRange } from "../data/borders"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
@@ -30,6 +30,12 @@ const val = (metric: Metric, code: string) => {
   return s[metric]
 }
 
+// A neighbour count is only asked about when nobody could count it another
+// way: France meets Brazil in French Guiana, Spain meets Morocco at Ceuta
+// (EXTRA_BORDERS), so their counts are left out. (Counting Kosovo or not moves
+// a count by one at most, which the gap of 2 below absorbs.)
+const clearCount = (code: string) => neighbourCountRange(code)[1] === neighborsOf(code).length
+
 // Only ask when the two values differ comfortably, so there's always a clear
 // right answer and rounding can't mislead. Borders are small integers, so they
 // get a wider absolute gap instead of a ratio.
@@ -41,7 +47,7 @@ function nextQ(): Q {
     const va = val(metric, a), vb = val(metric, b)
     const hi = Math.max(va, vb), lo = Math.min(va, vb)
     if (metric === "borders") {
-      if (lo >= 1 && hi - lo >= 2) return { metric, a, b }
+      if (lo >= 1 && hi - lo >= 2 && clearCount(a) && clearCount(b)) return { metric, a, b }
     } else if (lo > 0 && hi / lo >= 1.25) {
       return { metric, a, b }
     }
@@ -90,7 +96,7 @@ function StatClashGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <ResultCard share={{ score: `Streak ${streak}`, details: [`best ${best}`] }}>
             <ResultHeader icon="trending-down" accent={ACCENT.play}
-              title={`${NAME(winner)} had ${q.metric === "pop" ? "more people" : q.metric === "area" ? "more land" : q.metric === "borders" ? "more neighbours" : "higher density"}`}
+              title={`${NAME(winner)} had ${q.metric === "pop" ? "more people" : q.metric === "area" ? "the bigger area" : q.metric === "borders" ? "more neighbours" : "higher density"}`}
               score={<>{NAME(q.a)}: {fmt(q.metric, q.a)}<br />{NAME(q.b)}: {fmt(q.metric, q.b)}</>} />
             <ResultStats stats={[
               { label: "Streak", value: streak, accent: ACCENT.play },
@@ -142,7 +148,7 @@ function StatClashGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         <div style={{ textAlign: "center" }}>
           <div className="geo-micro" style={{ fontSize: 11, color: q.metric === "pop" ? ACCENT.learn : ACCENT.codex, display: "inline-flex", alignItems: "center", gap: 6 }}>
             <LineIcon name={q.metric === "pop" ? "users" : q.metric === "area" ? "map" : q.metric === "borders" ? "compass" : "building"} size={14} />
-            {q.metric === "pop" ? "Population" : q.metric === "area" ? "Land area" : q.metric === "borders" ? "Land borders" : "Density"}
+            {q.metric === "pop" ? "Population" : q.metric === "area" ? "Area" : q.metric === "borders" ? "Land borders" : "Density"}
           </div>
           <div className="geo-display" style={{ fontWeight: 700, fontSize: 21, color: T.text, marginTop: 2 }}>Which has {prompt}</div>
         </div>

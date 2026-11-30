@@ -1,15 +1,27 @@
-// Structural attributes used by the Flag DNA game (and Flagle, Describe It,
-// Higher or Lower, Symbol Hunt and Odd One Out). They describe the flag as the
-// app draws it (public/flags/<code>.svg). scripts/data.test.mjs pins the facts
-// that were once wrong.
-// colors:   dominant colors visible on the flag
+// Structural attributes used by Flagle, Describe It, Higher or Lower, Symbol
+// Hunt, Odd One Out, Flag Families and Flag Grid. (Flag DNA reads the Flag
+// Identifier's descriptions instead.) They describe the flag as the app draws
+// it (public/flags/<code>.svg). scripts/data.test.mjs pins the facts that were
+// once wrong.
+// colors:   the colours a player sees at a glance: fields, bands, stripes,
+//           fimbriations (Norway's white, South Africa's yellow) and major
+//           symbols (Turkey's crescent, Bhutan's dragon, Algeria's red).
+//           Colours found only inside a coat of arms or another small detail
+//           are left out and listed in DETAIL_COLORS below.
 // stripes:  flag uses horizontal colour bands: bicolours, tribands, edge stripes,
-//           or bands beside a hoist triangle or hoist band (Czechia, Benin).
-//           Diagonal bands (Brunei, Tanzania) don't count.
+//           or bands beside a hoist triangle or hoist band (Czechia, Benin,
+//           South Africa and Vanuatu beside their Y). Diagonal bands (Brunei,
+//           Tanzania) and bands only inside a V or a cross (Antigua, Dominica)
+//           don't count.
 // cross:    flag has any type of cross symbol (a saltire or the Union Jack counts)
 // star:     flag has one or more stars. A sun is not a star (Argentina, Malawi).
-// crescent: flag has a crescent moon
-// emblem:   flag has a coat of arms / complex central symbol
+// crescent: flag has a crescent (a moon, or the crescents of Iran's emblem)
+// emblem:   flag has a coat of arms, seal, map or other large pictorial emblem
+//           (Albania's eagle, Cambodia's Angkor Wat, Lesotho's hat). Simpler
+//           charges don't count: Ethiopia's star disc, Zambia's eagle,
+//           Zimbabwe's bird, Mozambique's rifle and hoe, Angola's cog and
+//           machete, Canada's leaf, Brazil's globe, suns. Flag Grid accepts
+//           the arguable ones either way (EMBLEM_MAYBE in utils/flagGrid.ts).
 export interface FlagAttribs {
   colors: string[]
   stripes: boolean
@@ -225,7 +237,7 @@ export const FLAG_ATTRIBS: Record<string, FlagAttribs> = {
   SC: a(['blue','yellow','red','white','green'], false, false, false, false, false ), // Seychelles
   SL: a(['green','white','blue'],      true,  false, false, false, false ), // Sierra Leone
   SO: a(['blue','white'],              false, false, true,  false, false ), // Somalia
-  ZA: a(['green','yellow','red','blue','white','black'], false, false, false, false, false ), // South Africa
+  ZA: a(['green','yellow','red','blue','white','black'], true,  false, false, false, false ), // South Africa (red and blue bands beside the Y)
   SS: a(['black','red','green','blue','white','yellow'], true, false, true, false, false ), // South Sudan
   SD: a(['red','white','black','green'], true,  false, false, false, false ), // Sudan
   TZ: a(['green','yellow','black','blue'], false, false, false, false, false ), // Tanzania
@@ -255,8 +267,9 @@ export const FLAG_ATTRIBS: Record<string, FlagAttribs> = {
 
 // Colours a player could fairly point to that `colors` leaves out: ones only
 // in a coat of arms or another small detail (Cyprus's olive branches,
-// Portugal's shield, Haiti's white panel behind its arms), and Armenia's
-// apricot, a shade between orange and yellow. Flag Grid (utils/flagGrid.ts)
+// Portugal's shield, Haiti's white panel behind its arms, the green ground of
+// Montenegro's shield, Moldova's olive branch, San Marino's red crown), and
+// Armenia's apricot, a shade between orange and yellow. Flag Grid (utils/flagGrid.ts)
 // accepts these but never asks for them, never counts them among a square's
 // answers and never tells a player the flag lacks them. Checked against the
 // flags as drawn (public/flags/<code>.svg), by eye and by measuring each
@@ -268,12 +281,12 @@ export const DETAIL_COLORS: Record<string, string[]> = {
   ES: ['blue', 'white'],
   HR: ['yellow'],
   LI: ['black'],
-  MD: ['black'],
-  ME: ['blue'],
+  MD: ['black', 'green'],
+  ME: ['blue', 'green'],
   PT: ['white', 'blue'],
   RS: ['yellow'],
   SI: ['yellow'],
-  SM: ['green', 'yellow'],
+  SM: ['green', 'yellow', 'red'],
   VA: ['red'],
   // Americas
   BO: ['blue'],
