@@ -10,9 +10,9 @@
 import { FLAGS } from "../data/flags"
 import { CAPITALS } from "../data/capitals"
 import { STATS } from "../data/countryStats"
-import { neighborsOf } from "../data/borders"
+import { neighborsOf, extraBorder, neighbourCountRange } from "../data/borders"
 import { ENDONYMS } from "../data/endonyms"
-import { FACTS, OFFICIAL, DISPUTED_BORDERS, OTHER_CAPITALS } from "../data/countryFacts"
+import { FACTS, OFFICIAL, OTHER_CAPITALS } from "../data/countryFacts"
 import type { FactId } from "../data/countryFacts"
 import type { Tile } from "./connections"
 import { tileText } from "./connectionsTiles"
@@ -52,8 +52,7 @@ const list = (t: Texts) => (Array.isArray(t) ? t : [t]).map(x => plain(x))
 const fromFact = (yes: string[], maybe: string[] | undefined, code: string): Verdict =>
   yes.includes(code) ? "yes" : maybe?.includes(code) ? "maybe" : "no"
 
-const disputed = (a: string, b: string) =>
-  DISPUTED_BORDERS.some(([x, y]) => (x === a && y === b) || (x === b && y === a))
+const disputed = (a: string, b: string) => extraBorder(a, b) !== null
 
 const AREA_RANK = Object.entries(STATS).sort((a, b) => b[1].area - a[1].area).map(([c]) => c)
 
@@ -81,10 +80,9 @@ export function evaluate(rule: Rule, t: Tile): Verdict {
       if (neighborsOf(rule.code).includes(code)) return "yes"
       return disputed(rule.code, code) ? "maybe" : "no"
     case "neighbours": {
-      // Fewest and most neighbours, depending on whether disputed or
-      // overseas-territory borders count.
-      const min = neighborsOf(code).length
-      const max = min + DISPUTED_BORDERS.filter(p => p.includes(code)).length
+      // Fewest and most neighbours, depending on whether Kosovo and the
+      // overseas, leased-base or disputed borders count.
+      const [min, max] = neighbourCountRange(code)
       if (min === rule.n && max === rule.n) return "yes"
       return min <= rule.n && rule.n <= max ? "maybe" : "no"
     }

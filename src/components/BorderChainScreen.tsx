@@ -1,6 +1,6 @@
 import { useState, useRef, useMemo } from "react"
 import { FLAGS } from "../data/flags"
-import { neighborsOf, countriesWithBorders, bfsDistances, shortestPath } from "../data/borders"
+import { neighborsOf, countriesWithBorders, bfsDistances, shortestPath, extraBorder } from "../data/borders"
 import { T, ACCENT } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { ScreenHeader } from "./ui"
@@ -53,6 +53,10 @@ function ChainGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
     if (outcome) return
     setInput(""); setShowDrop(false); setErr(null); setMaybe([])
     if (used.has(code)) { setErr(`${NAME(code)} is already in your route.`); return }
+    // A border only overseas or in disputed land is real, so don't deny it,
+    // but routes keep to each country's own territory (EXTRA_BORDERS).
+    const via = extraBorder(current, code)
+    if (via) { setErr(`${NAME(code)} and ${NAME(current)} only meet ${via}: routes here skip that border.`); return }
     if (!neighborsOf(current).includes(code)) { setErr(`${NAME(code)} doesn't border ${NAME(current)}.`); return }
     const next = [...chain, code]
     setChain(next)
