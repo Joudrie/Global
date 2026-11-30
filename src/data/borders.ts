@@ -1,9 +1,17 @@
 import { FLAGS } from "./flags"
 
-// Land-border adjacency (ISO-3166-1 alpha-2, lowercase-insensitive here using the
-// uppercase codes that match FLAGS). Island/isolated nations are simply absent.
+// Land borders between the countries in FLAGS (ISO 3166-1 alpha-2 codes, as in
+// FLAGS; Kosovo is XK). Island nations with no land border are simply absent.
 // Built into a SYMMETRIC graph at load so a missing reverse entry can't break a
-// border — if A lists B, B automatically borders A too.
+// border: if A lists B, B automatically borders A too.
+//
+// The graph holds the borders of each country's own territory, checked against
+// Wikipedia's "List of countries and territories by number of land borders"
+// (Nov 2026), and counts Kosovo as a country, as the rest of the app does.
+// Borders that exist only through an overseas territory, a leased base or a
+// disputed area are left out of the graph and listed in EXTRA_BORDERS instead:
+// they are real enough that no game may call them wrong, so games check that
+// list before saying "doesn't border" or counting neighbours.
 const RAW: Record<string, string[]> = {
   // ── Europe ──
   AL: ["ME", "XK", "MK", "GR"],
@@ -168,6 +176,23 @@ const RAW: Record<string, string[]> = {
   PG: ["ID"],
 }
 
+// Land borders the graph leaves out, each with where the two countries meet
+// (it reads after "only meet"). Games never call these pairs "no border", and
+// never state a neighbour count for these countries.
+export const EXTRA_BORDERS: [string, string, string][] = [
+  ["ES", "MA", "at Ceuta and Melilla"],           // Spain's cities on the African coast
+  ["GB", "ES", "at Gibraltar"],                   // British Overseas Territory
+  ["GB", "CY", "at the Akrotiri and Dhekelia bases"], // British Overseas Territory
+  ["FR", "BR", "in French Guiana"],
+  ["FR", "SR", "in French Guiana"],
+  ["FR", "NL", "on Saint Martin"],                // French Saint-Martin / Dutch Sint Maarten
+  ["CA", "DK", "on Hans Island"],                 // split with Greenland by the 2022 treaty
+  ["CU", "US", "at Guantanamo Bay"],              // US naval base on land leased from Cuba
+  ["SA", "BH", "on the King Fahd Causeway"],      // border post on an artificial island
+  ["IN", "AF", "in Kashmir, on land India claims"], // Gilgit-Baltistan, held by Pakistan
+  ["MA", "MR", "in disputed Western Sahara"],     // most of it held by Morocco
+]
+
 const CODES = new Set(FLAGS.map(f => f.code))
 
 // Symmetric graph (only over countries we actually have flags for).
@@ -185,6 +210,28 @@ export function neighborsOf(code: string): string[] {
   const s = GRAPH.get(code)
   if (!s) return []
   return [...s].filter(c => CODES.has(c))
+}
+
+/** Where `a` and `b` meet if their only land border is one of EXTRA_BORDERS
+ *  ("at Gibraltar"), else null. */
+export function extraBorder(a: string, b: string): string | null {
+  const hit = EXTRA_BORDERS.find(([x, y]) => (x === a && y === b) || (x === b && y === a))
+  return hit ? hit[2] : null
+}
+
+/** Whether `a` and `b` share a land border of any kind, EXTRA_BORDERS included. */
+export function bordersAtAll(a: string, b: string): boolean {
+  return neighborsOf(a).includes(b) || extraBorder(a, b) !== null
+}
+
+/** The fewest and most land neighbours `code` can be said to have: the fewest
+ *  leaves out Kosovo (not every country recognises it), the most adds
+ *  EXTRA_BORDERS. A count is only safe to state when the two are equal. */
+export function neighbourCountRange(code: string): [number, number] {
+  const n = neighborsOf(code).length
+  const kosovo = code !== "XK" && neighborsOf(code).includes("XK") ? 1 : 0
+  const extra = EXTRA_BORDERS.filter(([x, y]) => (x === code || y === code) && CODES.has(x) && CODES.has(y)).length
+  return [n - kosovo, n + extra]
 }
 
 /** Country codes (in FLAGS) that have at least `min` nameable land neighbours. */
