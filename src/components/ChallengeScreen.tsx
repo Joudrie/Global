@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { Lock, Landmark, TreePalm, Castle, Sun, Mountain, Sailboat, Globe, Waves, MoonStar } from "lucide-react"
+import { Lock, Landmark, TreePalm, Castle, Sun, Mountain, Sailboat, Globe, Waves, MoonStar, ChevronRight } from "lucide-react"
 import { CHALLENGE_CONTINENTS } from "../data/challenges"
 import type { ChallengeContinent, ChallengeCountry, SubRegion } from "../data/challenges"
 import { FLAGS } from "../data/flags"
@@ -165,7 +165,7 @@ export default function ChallengeScreen({ onBack }: Props) {
                 </div>
               </div>
               <span style={{ color: c.locked ? T.dim : ACC, display: "flex" }}>
-                {c.locked ? <Lock size={16} strokeWidth={1.6} absoluteStrokeWidth /> : "›"}
+                {c.locked ? <Lock size={16} strokeWidth={1.6} absoluteStrokeWidth /> : <ChevronRight size={15} strokeWidth={1.6} absoluteStrokeWidth aria-hidden />}
               </span>
             </button>
           ))}
@@ -193,7 +193,7 @@ export default function ChallengeScreen({ onBack }: Props) {
                   <div className="text-xs" style={{ color: T.muted }}>{country.subTitle}</div>
                 </div>
               </div>
-              <span style={{ color: ACC, display: "flex" }}>›</span>
+              <ChevronRight size={15} color={ACC} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />
             </button>
           ))}
         </div>

@@ -255,3 +255,16 @@ test('Codex rows open with drawn chevrons, not text glyphs', () => {
     assert.doesNotMatch(s, />[›‹]<|'[›‹]'/, `${f}: use lucide's ChevronDown (or ChevronLeft/Right) instead`)
   }
 })
+
+test('no screen draws a chevron with a "›" or "‹" text glyph', () => {
+  // Challenge Mode, Flag Sets, Gauntlet, Flashcards, Play's View all and
+  // Subdivision Stats followed the Codex onto lucide's ChevronRight (rows that
+  // open a page) and ChevronDown (rows that open in place), 15px (17px where
+  // the glyph was larger), stroke 1.6, in the colour the glyph had.
+  const uncommented = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+  for (const f of components) assert.doesNotMatch(uncommented(read(`src/components/${f}`)), /[›‹]/, `${f}: use a lucide chevron`)
+  const flags = read('src/components/FlagsScreen.tsx')
+  assert.equal(flags.match(/<ChevronRight size=\{15\} color=\{ACCENT\.learn\} strokeWidth=\{1\.6\} absoluteStrokeWidth aria-hidden/g)?.length, 2)
+  assert.match(read('src/components/FlashcardsScreen.tsx'), /<ChevronDown size=\{17\} color=\{ACCENT\.learn\} strokeWidth=\{1\.6\} absoluteStrokeWidth aria-hidden className="codex-chev"/)
+  assert.match(read('src/components/MainTabs.tsx'), /<ChevronRight size=\{17\} color=\{ACCENT\.play\} strokeWidth=\{1\.6\} absoluteStrokeWidth aria-hidden/)
+})

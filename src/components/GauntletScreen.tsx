@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Swords, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Globe } from 'lucide-react'
+import { Swords, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Globe, ChevronRight } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { FLAGS, REGIONS, getFlagsByRegion } from '../data/flags'
 import type { FlagRecord, Region } from '../data/flags'
@@ -189,7 +189,7 @@ export default function GauntletScreen({ onBack }: Props) {
                     {played && <RecordLine rec={rec} total={cfg.flags.length} />}
                   </div>
                 </div>
-                <span style={{ color: ACC }}>›</span>
+                <ChevronRight size={15} color={ACC} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />
               </button>
             )
           })}

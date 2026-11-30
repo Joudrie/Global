@@ -9,7 +9,7 @@ import { T, ACCENT, FONT, tint } from '../ui/tokens'
 import { ScreenHeader } from "./ui"
 import { PrimaryButton, SecondaryButton } from "./gameUi"
 import { LineIcon } from './icons'
-import { Brain, ChevronLeft, ChevronRight, Search, Users, Rainbow, MapPin, Vote, Crown, Landmark, Building2, Anchor, Shield, History } from 'lucide-react'
+import { Brain, ChevronDown, ChevronLeft, ChevronRight, Search, Users, Rainbow, MapPin, Vote, Crown, Landmark, Building2, Anchor, Shield, History } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 interface Props {
@@ -318,7 +318,8 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                         <span className="geo-display" style={{ fontWeight: 800, color: T.text }}>{cont.name}</span>
                         <span style={{ fontSize: 11, color: T.muted }}>{eligible.length} countries</span>
                       </span>
-                      <span style={{ color: ACCENT.learn, transform: open ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s' }}>›</span>
+                      <ChevronDown size={15} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden className="codex-chev"
+                        style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                     </button>
                     {open && (
                       <div style={{ padding: '0 10px 10px', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -378,7 +379,8 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                           <span style={{ fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', color: ACCENT.learn, fontWeight: 600 }}>{DECK_COUNTS[d.id].toLocaleString('en-US')}</span> · {d.blurb}
                         </span>
                       </span>
-                      <span aria-hidden style={{ color: ACCENT.learn, fontSize: 18, flexShrink: 0, transform: open ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s' }}>›</span>
+                      <ChevronDown size={17} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden className="codex-chev"
+                        style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                     </button>
                     {byRegion && open && (
                       <div style={{ padding: '0 12px 12px', display: 'flex', flexWrap: 'wrap', gap: 8 }}>

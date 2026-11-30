@@ -10,7 +10,7 @@ import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { groupsFor, REGISTRY, GAMES, GAME_COUNT, TOOLS, RENAMED, trendingGames, creatorPicks, allGamesAZ } from "../ui/registry"
 import type { Entry, TabKey } from "../ui/registry"
 import { TabBar, FlagTile, FavoriteStar, SectionHeader } from "./ui"
-import { Crown, LayoutGrid, Megaphone, Star } from "lucide-react"
+import { ChevronRight, Crown, LayoutGrid, Megaphone, Star } from "lucide-react"
 import { FAVORITES_EVENT, readFavorites, readPlayCounts, setFavorite, rankFavorites, hasUsedFavorites } from "../utils/favorites"
 import { LineIcon, FlameIcon, ChevronDownIcon, ChevronLeftIcon, SearchIcon, ShuffleIcon, TrendingUpIcon } from "./icons"
 import FlagImage from "./FlagImage"
@@ -850,7 +850,7 @@ function PlayTab({ launch, state, today }: { launch: (e: Entry) => void; state: 
                 apart, not one bigger number ("All 61") that disagrees with it. */}
             <span style={{ display: "block", color: T.muted, fontSize: 12, marginTop: 2 }}>{GAME_COUNT} games and {TOOLS.length} tools, A–Z</span>
           </span>
-          <span aria-hidden style={{ color: ACCENT.play, fontSize: 22, lineHeight: 1, flexShrink: 0 }}>›</span>
+          <ChevronRight size={17} color={ACCENT.play} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />
         </button>
 
         {/* The collections — every game, filed by appetite. Each shelf swipes.
