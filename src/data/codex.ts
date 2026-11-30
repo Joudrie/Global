@@ -2133,7 +2133,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1845, toYear: 1860,
       flagUrl: fp('Flag_of_Ecuador_(1845-1860).svg'),
       label: 'Republic of Ecuador (early)',
-      note: 'After Gran Colombia dissolved in 1830, Ecuador struggled to differentiate its flag from those of Colombia and Venezuela. Various designs were tried with different coat of arms configurations. The tricolor stripes were maintained throughout but arrangements and arms changed with each new constitution and government.',
+      note: 'After the March Revolution of 1845, Ecuador dropped the Gran Colombia colours for a white and blue flag, with white stars for its provinces in the blue band. The yellow, blue and red tricolour came back in 1860.',
     },
     {
       fromYear: 1819, toYear: 1830,
@@ -4864,8 +4864,8 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1970,
       toYear: 1971,
       flagUrl: fp('Flag_of_Papua_New_Guinea_(1970–1971).svg'),
-      label: 'Territory tricolour',
-      note: 'A blue-white-green vertical design with stars and a bird of paradise, used briefly for the Territory of Papua and New Guinea before being rejected as too "colonial".',
+      label: 'Proposed tricolour',
+      note: 'A blue, white and green tricolour with the Southern Cross and a bird of paradise, put forward in 1970 for the Territory of Papua and New Guinea. It was unpopular and never adopted; in 1971 the territory chose Susan Karike\'s design, today\'s flag.',
     },
     {
       fromYear: 1906,
@@ -5547,8 +5547,8 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1953,
       toYear: 1974,
       flagUrl: fp('Flag_of_the_Turkmen_Soviet_Socialist_Republic_(1953–1973).svg'),
-      label: 'Turkmen SSR (carpet stripe)',
-      note: 'A red flag with two light-blue stripes and a band of Turkmen carpet ornamentation — a Soviet nod to the republic\'s famous carpet industry, foreshadowing the modern flag.',
+      label: 'Turkmen SSR (1953 design)',
+      note: 'A red Soviet flag with the hammer, sickle and star, and two light-blue stripes across the middle. The carpet guls on today\'s flag only arrived after independence, in 1992.',
     },
   ],
   UZ: [
