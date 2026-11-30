@@ -283,6 +283,7 @@ body {
    title fits on one line. */
 @media (max-width: 359px) {
   .hero-art, .dx-fan { display: none !important; }
+  .maker-blurb { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
 
 /* Reduced motion, everywhere: many screens set their transitions inline

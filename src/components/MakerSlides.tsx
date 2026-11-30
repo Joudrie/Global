@@ -81,7 +81,8 @@ export function ReignSlide() {
               color: T.amber, background: tint(T.amber, 0.1), border: `1px solid ${tint(T.amber, 0.35)}` }}>BETA</span>
           </div>
         </div>
-        <div style={{ fontFamily: CS.body, fontSize: 14, lineHeight: 1.45, color: CS.muted, marginTop: 8 }}>
+        {/* Two lines on a 320px phone, where the title wraps too and a third ran under the button. */}
+        <div className="maker-blurb" style={{ fontFamily: CS.body, fontSize: 14, lineHeight: 1.45, color: CS.muted, marginTop: 8 }}>
           Every ruler of 48 countries and empires, from the first pharaohs to today, one card at a time.
         </div>
         <a href="https://joudrie.github.io/reign/" target="_blank" rel="noopener" onPointerDown={stop}

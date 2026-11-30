@@ -165,6 +165,7 @@ test('Today at 320px: hero art and the expedition fan make room, the CTA never w
   assert.match(s, /<span className="dx-fan"/)
   assert.equal(s.match(/fontSize: 14\.5, whiteSpace: "nowrap" \}\}>\{cta\}/g)?.length, 2)
   assert.match(read('src/index.css'), /@media \(max-width: 359px\) \{\n  \.hero-art, \.dx-fan \{ display: none !important; \}/)
+  assert.match(read("src/index.css"), /\.maker-blurb \{ display: -webkit-box; -webkit-line-clamp: 2;/, "Crown & Succession's blurb ran under its button")
   // The finished expedition is not a live button that does nothing.
   assert.match(s, /onClick=\{dailyDone \? undefined : onStartDaily\} disabled=\{dailyDone\}/)
   // The footer links were 17px tall, 2px apart.
