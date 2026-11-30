@@ -16,9 +16,10 @@ import { FLAGS } from "../data/flags"
 /* Flag Studio → Export → "Post to Explore": the sheet that asks before a flag
    goes on Explore, under the player's username, one a week. It says first
    what's wrong with the flag itself (an uploaded picture, a real flag left
-   as it comes), then what the account needs (sign in, a username), then
-   whether this week's flag is up already. Only the flag is posted: its name,
-   motto and nation facts stay in the studio. Opened only from its button. */
+   as it comes, anything the database wouldn't take), then what the account
+   needs (sign in, a username), then whether this week's flag is up already.
+   Only the flag is posted: its name, motto and nation facts stay in the
+   studio. Opened only from its button. */
 
 const ACC = EX_ACCENT
 const IMG: CSSProperties = { display: "block", maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto" }
@@ -60,7 +61,7 @@ export default function ExplorePost({ design, onClose, onOpenExplore, onPickUser
   }, [signedIn, username, hidden, attempt])
 
   const state = postState({ design: record, code, signedIn, username, hidden, canPost: mine.status === "ready" ? mine.data.canPost : null })
-  const flagProblem = state === "upload" || state === "untouched" || state === "too_big"
+  const flagProblem = state === "upload" || state === "untouched" || state === "too_big" || state === "bad_design"
   const waiting = !flagProblem && (checkingSession
     || (signedIn && (profile?.status === "loading" || profile?.status === "off"))
     || (state === "ready" && (mine.status === "idle" || mine.status === "loading")))
@@ -111,6 +112,13 @@ export default function ExplorePost({ design, onClose, onOpenExplore, onPickUser
     body = (
       <>
         <Lead title="Too much in this flag to post">{EXPLORE_MESSAGE.too_big}</Lead>
+        <SecondaryButton onClick={onClose}>Close</SecondaryButton>
+      </>
+    )
+  } else if (state === "bad_design") {
+    body = (
+      <>
+        <Lead title="This flag can’t be posted">Something in it isn’t a part Explore can show. Undo your last change or remove a layer, then try again.</Lead>
         <SecondaryButton onClick={onClose}>Close</SecondaryButton>
       </>
     )

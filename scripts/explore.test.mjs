@@ -1,11 +1,15 @@
 // Explore: the weeks (Monday to Sunday, New York time, across the clock
 // changes and New Year), which flags can be posted (no uploads, no untouched
 // real flags, a username first), that posted codes carry no name, motto or
-// nation facts, reading the server's rows (and dropping what's malformed),
-// the calls against a fake Supabase (and the SQL not run yet), the example
-// flags, where Explore sits in the app, and the SQL files and policies.
-// (The SQL itself is tested against a real Postgres with
-// supabase/explore-rls-check.sql; see its header.)
+// nation facts, what a posted code may hold (the app's copy of the database's
+// check: every flag Flag Studio makes passes, every code made by hand to hide
+// words fails, and the answers are the database's, from
+// scripts/explore-fixtures.json), reading the server's rows (and dropping
+// what's malformed), the calls against a fake Supabase (and the SQL not run
+// yet), the example flags, where Explore sits in the app, and the SQL files
+// and policies. (The SQL itself is tested against a real Postgres with
+// supabase/explore-rls-check.sql, and scripts/explore-corpus.mjs records its
+// answers; see their headers.)
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -16,7 +20,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const src = f => import(path.join(ROOT, 'src', f))
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
 const X = await src('account/explore.ts')
-const { encodeDesign, decodeDesign, newDesign, countryBase, stripesDesign } = await src('utils/flagStudio.ts')
+const S = await src('utils/flagStudio.ts')
+const { encodeDesign, decodeDesign, newDesign, countryBase, stripesDesign } = S
+const C = await import(path.join(ROOT, 'scripts/explore-corpus.mjs'))
 const { REGISTRY, GAMES, GAME_COUNT, TOOLS } = await src('ui/registry.ts')
 
 const json = code => JSON.parse(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'))
@@ -106,6 +112,10 @@ test('the post sheet says what’s wrong with the flag first, then the account, 
   assert.equal(X.postState({ ...base, design: upload, signedIn: false }), 'upload', 'an uploaded picture, before anything else')
   assert.equal(X.postState({ ...base, design: newDesign(countryBase('JP'), 'New Japan'), username: null }), 'untouched')
   assert.equal(X.postState({ ...base, code: null }), 'too_big')
+  // A code the database wouldn't take (made by hand, or by a Flag Studio newer than the check): said before posting.
+  const odd = X.toCode({ n: '', b: 'layout:nordic', p: { 0: { f: '#1f6f6b' } }, o: [['star5', 500, 333, 300, 0, '#ffffff', { note: 'hello' }]] })
+  assert.equal(X.postState({ ...base, code: odd, signedIn: false }), 'bad_design', 'before the account')
+  assert.equal(X.postState({ ...base, code: X.toCode({ n: '', b: 'layout:nordic', p: {}, o: Array(61).fill(['disc', 1, 1, 1, 0, '#ffffff']) }) }), 'too_big', 'over 60 layers')
   assert.equal(X.postState({ ...base, signedIn: false, username: null }), 'signed_out')
   assert.equal(X.postState({ ...base, username: null }), 'needs_username')
   assert.equal(X.postState({ ...base, hidden: true }), 'profile_hidden')
@@ -145,6 +155,113 @@ test('codes read back are stripped again, whatever the server sent', () => {
   assert.equal(X.stripCode(bars), bars)
   assert.deepEqual(json(X.stripCode(encodeDesign(nordic({ name: 'Named', bars: { w: 0.25 } })))).g, { w: 0.25 })
   for (const junk of ['', 'not a code!', 'aGVsbG8', X.toCode({ n: '' }), X.toCode([1, 2]), 'A'.repeat(8001)]) assert.equal(X.stripCode(junk), null, junk.slice(0, 20))
+})
+
+// ── What a posted code may hold ─────────────────────────────────────────────
+// designProblem is the database's check (private.explore_design_problem),
+// rule for rule. When Flag Studio learns something new (a symbol, a layout,
+// a layer option) these tests fail until both checks know it: add it to
+// src/account/explore.ts and the migration, record the database's answers
+// again (scripts/explore-corpus.mjs), and tell Sean to run
+// supabase/explore-setup.sql again.
+
+const json64 = j => C.codeOf(JSON.stringify(j))
+
+test('every flag Flag Studio makes can be posted (the encoder’s codes pass the check)', async () => {
+  const good = await C.goodDesigns(ROOT)
+  assert.ok(good.length > 2000, `${good.length} flags`)
+  const kinds = new Set()
+  for (const { label, design } of good) {
+    const code = X.exploreCode(design, encode)
+    assert.ok(code, `${label}: no Explore code`)
+    assert.equal(X.designProblem(code), null, `${label}: ${Buffer.from(code, 'base64url').toString().slice(0, 300)}`)
+    for (const o of json(code).o) kinds.add(o[0])
+  }
+  // Every kind of layer a code can hold was in there.
+  for (const k of [...S.SYMBOLS.map(s => s.kind), 'emblem', 'arms', 'pattern', 'piece', 'canton']) assert.ok(kinds.has(k), k)
+  for (const { label, design } of await C.untouchedDesigns(ROOT)) assert.equal(X.designProblem(X.exploreCode(design, encode)), 'untouched', label)
+})
+
+test('codes made by hand to hide words or break the check are all refused', () => {
+  const attacks = C.attacks()
+  assert.ok(attacks.length > 300, `${attacks.length} codes`)
+  for (const { label, code } of attacks) assert.notEqual(X.designProblem(code), null, `${label}: ${Buffer.from(code, 'base64url').toString().slice(0, 200)}`)
+  // What each is called, for the main kinds.
+  const sample = C.SAMPLE()
+  assert.equal(X.designProblem(json64(sample)), null, 'the sample itself: one of every kind of layer')
+  assert.equal(X.designProblem(json64({ ...sample, n: 'Free Kingdom' })), 'words')
+  assert.equal(X.designProblem(json64({ ...sample, m: 'Unity' })), 'words')
+  assert.equal(X.designProblem(json64({ ...sample, b: 'layout:hello-world' })), 'base')
+  assert.equal(X.designProblem(json64({ ...sample, o: [['image', 500, 333, 300, 0, '']] })), 'picture')
+  assert.equal(X.designProblem(json64({ ...sample, o: Array(61).fill(['disc', 1, 1, 1, 0, '#ffffff']) })), 'too_big')
+  assert.equal(X.designProblem('A'.repeat(8001)), 'too_big')
+  assert.equal(X.designProblem(json64({ n: '', b: 'real:jp', p: {}, o: [] })), 'untouched')
+  assert.equal(X.designProblem(json64({ ...sample, o: [['star5', 500, 333, 300, 0, '#ffffff', { note: 'hello' }]] })), 'format', 'an unknown option')
+  assert.equal(X.designProblem(json64({ ...sample, o: [['star5', 500, 333, 300, 0, 'hello']] })), 'format', 'a colour that isn’t one')
+  assert.equal(X.designProblem(json64({ ...sample, o: [['star5', 500, 333, 300, 0, 'hello there']] })), 'words', 'a space')
+  assert.equal(X.designProblem(C.codeOf(JSON.stringify(sample).replace('"n":""', '"n":"hello","n":""'))), 'format', 'a key twice: JSON.parse keeps the last, the code keeps both')
+  assert.equal(X.designProblem(C.codeOf(JSON.stringify(sample).replace('"r":1.5', '"r":15e-1'))), 'format', 'an exponent')
+  assert.equal(X.designProblem(undefined), 'format')
+  // The client never sends what the database would refuse.
+  X.forgetExploreMissing()
+  const c = fakeClient({ post_flag: ok(1) })
+  return X.supabaseExplore(c).post(json64({ ...sample, o: [['star5', 500, 333, 300, 0, '#ffffff', { note: 'hello' }]] })).then(
+    () => assert.fail('posted'), e => { assert.equal(e.kind, 'bad_design'); assert.equal(c.calls.length, 0) })
+})
+
+test('the app’s check gives the database’s answers, code for code (scripts/explore-fixtures.json)', () => {
+  const F = JSON.parse(read('scripts/explore-fixtures.json'))
+  const attacks = C.attacks()
+  const again = 'attacks() changed: record the database’s answers again (see scripts/explore-corpus.mjs)'
+  assert.deepEqual(attacks.map(a => a.label), F.attacks.map(a => a[0]), again)
+  for (const [i, { label, code }] of attacks.entries()) {
+    const [, fingerprint, said] = F.attacks[i]
+    assert.equal(C.fingerprint(code), fingerprint, `${label}: ${again}`)
+    assert.notEqual(said, null, `${label}: the database took it`)
+    assert.equal(X.designProblem(code), said, label)
+  }
+  assert.ok(F.codes.length >= 100)
+  for (const [label, code, said] of F.codes) assert.equal(X.designProblem(code), said, label)
+  assert.ok(F.codes.some(([, , said]) => said === null) && F.codes.some(([, , said]) => said === 'untouched'))
+})
+
+test('the check’s lists are Flag Studio’s own, the same in the app and in the SQL', async () => {
+  const { PATTERNS } = await src('utils/starPatterns.ts')
+  const sql = read(SQL)
+  const ts = read('src/account/explore.ts')
+  const sorted = a => [...a].sort()
+  // Symbols, layouts, star patterns and bars.
+  assert.deepEqual(sorted(X.SYMBOL_KINDS), sorted(S.SYMBOLS.map(s => s.kind)), 'a new symbol goes in SYMBOL_KINDS and the SQL')
+  const sqlKinds = sql.match(/kind = any \(array\[([\s\S]*?)\]\)/)[1].match(/'([a-z0-9]+)'/g).map(k => k.slice(1, -1))
+  assert.deepEqual(sqlKinds, X.SYMBOL_KINDS)
+  assert.deepEqual(sorted(X.LAYOUT_IDS), sorted(S.LAYOUTS.map(l => l.id)), 'a new layout goes in LAYOUT_IDS and the SQL')
+  assert.deepEqual(sql.match(/\^layout:\(([a-z|-]+)\)\$/)[1].split('|'), X.LAYOUT_IDS)
+  assert.deepEqual(X.PATTERN_COUNTS, Object.fromEntries(PATTERNS.map(p => [p.kind, [p.min, p.max]])))
+  assert.deepEqual(Object.fromEntries([...sql.matchAll(/\('(ring|rows|arc|line|cross)', (\d+), (\d+)\)/g)].map(m => [m[1], [+m[2], +m[3]]])), X.PATTERN_COUNTS)
+  assert.deepEqual(X.BAR_LIMITS, Object.fromEntries(Object.entries(S.BAR_LAYOUTS).map(([k, v]) => [`layout:${k}`, [v.min, v.max]])))
+  assert.deepEqual(Object.fromEntries([...sql.matchAll(/\('(layout:[a-z]+)', ([\d.]+), ([\d.]+)\)/g)].map(m => [m[1], [+m[2], +m[3]]])), X.BAR_LIMITS)
+  // The same patterns on both sides, and the limits Flag Studio keeps to.
+  for (const re of ['^#[0-9a-fA-F]{6}$', '^([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$', '^[a-z0-9]+(-[a-z0-9]+)*$', '^(flag|real):[a-z]{2,3}(-[a-z0-9]{1,8})?$',
+    '^flag:(cf-[0-9a-f]{16}|(wm|ct)-[0-9a-f]{12})$', '^(ring|rows|arc|line|cross)\\.([1-9][0-9]?)\\.[4-7](\\.g)?$', '^[a-z]{2,3}(-[a-z]{1,6})?$', '^[a-z]{2}$',
+    '^-?(0|[1-9][0-9]{0,5})(\\.[0-9]{1,4})?$', '^[0-9]{1,5}$', '[^!-~]', '"[^"]*"', '-?[0-9][-+.0-9eE]*']) {
+    assert.ok(sql.includes(`'${re}'`), `SQL: ${re}`)
+    assert.ok(ts.includes(`/${re}/`), `explore.ts: ${re}`)
+  }
+  for (const [what, args] of [['stretch', `${S.STRETCH_MIN}, ${S.STRETCH_MAX}, false`], ['outline', `0, ${S.OUTLINE_MAX}, false`],
+    ['upright', `${S.CROSS_X_MIN}, ${S.CROSS_X_MAX}, false`], ['ratio', '0.5, 3, false']]) {
+    assert.ok(sql.includes(`, ${args})`), `SQL: ${what}`)
+    assert.ok(ts.includes(`, ${args})`), `explore.ts: ${what}`)
+  }
+  assert.match(read('src/utils/flagStudio.ts'), new RegExp(`\\(json\\.o as unknown\\[\\]\\)\\.slice\\(0, ${X.MAX_LAYERS}\\)`), 'a code holds as many layers as decodeDesign reads')
+  assert.match(sql, new RegExp(`jsonb_array_length\\(coalesce\\(j -> 'o', '\\[\\]'::jsonb\\)\\) > ${X.MAX_LAYERS} then\\s+return 'too_big';`))
+  // Every base the app makes passes: layouts, stripes, every country (with and without official artwork) and the Codex's.
+  const { FLAGS } = await src('data/flags.ts')
+  for (const b of ['stripes', ...S.LAYOUTS.map(l => `layout:${l.id}`), ...FLAGS.map(f => countryBase(f.code)), 'flag:gb-eng', 'flag:sh-ac', 'flag:cf-87fa2862f2628e1a', 'flag:wm-0123456789ab', 'flag:ct-0123456789ab'])
+    assert.ok(X.isBase(b), b)
+  for (const b of ['layout:hello', 'flag:hello-world-x', 'real:FR', 'flag:cf-0123456789abcdef0', 'stripes2', 'flag:', 'https://example.com/flag.svg']) assert.equal(X.isBase(b), false, b)
+  // A canton or a piece comes from a flag, never a layout.
+  assert.equal(X.isFlagBase('layout:nordic'), false)
+  assert.equal(X.isFlagBase('stripes'), false)
 })
 
 // ── Reading the server's rows ───────────────────────────────────────────────
@@ -255,6 +372,9 @@ test('the database’s refusals read as plain words', async () => {
     [refuse('bad_design: picture'), 'upload'],
     [refuse('bad_design: too_big'), 'too_big'],
     [refuse('bad_design: words'), 'bad_design'],
+    [refuse('bad_design: format'), 'bad_design'],
+    [refuse('bad_design: base'), 'bad_design'],
+    [refuse('bad_design: constructor'), 'bad_design'],
     [refuse('duplicate_design'), 'duplicate'],
     [refuse('profile_hidden'), 'profile_hidden'],
     [refuse('post_not_found'), 'not_found'],
@@ -375,6 +495,7 @@ test('the example flags are real share codes, clearly labelled, and could be pos
     assert.ok(d.overlays.length >= 1, `${x.label}: its symbol decoded`)
     assert.equal(X.isUntouched(d), false, x.label)
     assert.equal(X.stripCode(x.code), x.code)
+    assert.equal(X.designProblem(x.code), null, x.label)
   }
   const screen = read('src/components/ExploreScreen.tsx')
   assert.match(screen, /Example flags: Explore opens soon/)
@@ -416,7 +537,7 @@ test('Flag Studio: Post to Explore sits under Make it public, after Save and Sha
   const sheet = read('src/components/ExplorePost.tsx')
   for (const words of ['This posts your flag to Explore for everyone to see, under your username', 'You can post one flag a week.',
     'Only the flag is posted; its name and motto stay private.', 'Post this flag', 'Sign in to post', 'Pick a username first',
-    'You’ve posted this week’s flag', 'Flags with your own pictures can’t go on Explore', 'Make it your own first'])
+    'You’ve posted this week’s flag', 'Flags with your own pictures can’t go on Explore', 'Make it your own first', 'This flag can’t be posted'])
     assert.ok(sheet.includes(words), words)
 })
 
@@ -430,6 +551,8 @@ test('supabase/explore-setup.sql is the explore migration, unchanged, plus a che
   assert.ok(setup.includes(read(SQL).trim()), 'paste the migration into explore-setup.sql again')
   assert.match(setup, /' of 8 ready'/)
   assert.match(setup, /--   6 \| moderation +\| your profile "sean" can moderate/)
+  assert.match(setup, /--   7 \| posted flags +\| every layer checked/)
+  assert.match(setup, /to_regprocedure\('private\.explore_layer\(jsonb\)'\)/, 'row 7 says the strict check is in')
   assert.match(read(SQL), /to_regclass\('public\.profiles'\) is null/, 'says to run the profiles setup first')
 })
 
@@ -464,7 +587,9 @@ test('explore SQL: row level security on, no table access, definer functions in 
     assert.equal(new RegExp(`grant execute on function public\\.${name}\\([^)]*\\) to anon, authenticated;`).test(m), visitors, `${name}: ${visitors ? 'visitors can browse' : 'signed in only'}`)
     assert.match(m, new RegExp(`grant execute on function (public|private)\\.${name}\\([^)]*\\) to ${visitors ? 'anon, ' : ''}authenticated;`))
   }
-  for (const helper of ['explore_week', 'explore_next_week', 'explore_design_problem', 'is_explore_admin', 'explore_visible', 'explore_posts_before_write', 'explore_likes_count', 'explore_reports_count']) {
+  const CHECKS = ['explore_colour', 'explore_number', 'explore_flag', 'explore_base', 'explore_ids', 'explore_colours', 'explore_pattern', 'explore_options',
+    'explore_layer', 'explore_stripes', 'explore_bars', 'explore_keys_once', 'explore_design_problem']
+  for (const helper of ['explore_week', 'explore_next_week', ...CHECKS, 'is_explore_admin', 'explore_visible', 'explore_posts_before_write', 'explore_likes_count', 'explore_reports_count']) {
     assert.match(m, new RegExp(`revoke all on function private\\.${helper}\\([^)]*\\) from public, anon, authenticated;`))
     assert.ok(!new RegExp(`grant execute on function private\\.${helper}`).test(m), `${helper} isn't callable from the app`)
   }
@@ -480,14 +605,15 @@ test('explore SQL: the rules', () => {
   assert.equal(X.TIME_ZONE, 'America/New_York')
   assert.match(m, /raise exception 'already_posted_this_week' using errcode = 'P0001',\s+detail = /)
   assert.match(m, /if j \? 'm' or j \? 'f' or \(j \? 'n' and/, 'no motto, nation facts or name')
-  assert.match(m, /'\^\(\(flag\|real\|layout\):\[a-z0-9-\]\{1,24\}\|stripes\)\$'/, 'the same bases as the app’s decodeDesign')
+  // Its bases are a subset of what the app's decodeDesign reads (the check is stricter: known layouts, flag codes' shapes).
   assert.match(read('src/utils/flagStudio.ts'), /\/\^\(flag\|real\|layout\):\[a-z0-9-\]\{1,24\}\$\/\.test\(json\.b\) \|\| json\.b === "stripes"/)
+  assert.match(m, /private\.explore_base\(j ->> 'b'\) is not true then\s+return 'base';/)
   assert.match(m, /char_length\(code\) > 8000/)
-  assert.match(m, /e ->> 0 = 'image'/, 'uploaded pictures refused')
+  assert.match(m, /jsonb_typeof\(e\) = 'array' and e -> 0 = '"image"'::jsonb\) then\s+return 'picture';/, 'uploaded pictures refused')
   assert.match(m, /return 'untouched';/)
   // A cross layout's bars ride in g (flagStudio.ts → encodeDesign): numbers only, and a change of their own.
   assert.match(m, /k not in \('n', 'b', 'p', 'o', 'r', 's', 'g'\)/, 'g is a key a flag can have')
-  assert.match(m, /e\.key not in \('w', 'x'\) or jsonb_typeof\(e\.value\) <> 'number'/, 'bars hold two numbers')
+  assert.match(m, /private\.explore_bars\(j ->> 'b', j -> 'g'\) is not true/, 'bars hold two numbers, within their layout’s limits')
   assert.match(m, /and not j \? 'g'\s+and jsonb_array_length/, 'bars made thicker are a change')
   assert.match(read('src/utils/flagStudio.ts'), /\? \{ g: cleanBars\(d\.bars, d\.base\) \}/, 'the app writes bars as g')
   assert.match(m, /where not p\.hidden and not p\.removed and not pr\.hidden_by_owner/, 'hidden and taken-down flags, and hidden profiles, stay off Explore')
@@ -518,7 +644,8 @@ test('supabase/explore-rls-check.sql runs in one transaction that is rolled back
   const numbers = new Set([...c.matchAll(/(?:refused\(|select )(\d+), '/g)].map(m => +m[1]))
   assert.ok(text.includes(`"${numbers.size} of ${numbers.size} checks passed"`), `the header should expect ${numbers.size} checks`)
   for (const must of ['already_posted_this_week', 'bad_design: untouched', 'bad_design: picture', 'bad_design: words', 'needs_username', 'own_post',
-    'rate_limited: likes', 'rate_limited: reports', 'not_admin', 'delete_account\\(\\)', 'select 1 from public\\.explore_posts', "explore_week\\('2026-03-09"])
+    'rate_limited: likes', 'rate_limited: reports', 'not_admin', 'delete_account\\(\\)', 'select 1 from public\\.explore_posts', "explore_week\\('2026-03-09",
+    'A key written twice is refused', 'Words hidden inside a layer are refused', 'more is too big'])
     assert.match(c, new RegExp(must), must)
 })
 
