@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { HISTORICAL_FLAGS } from "../data/historicalFlags"
+import { HISTORICAL_FLAGS, sameLook } from "../data/historicalFlags"
 import type { HistoricalEntity, HistoricalRegion } from "../data/historicalFlags"
 import { T, ACCENT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
@@ -14,12 +14,14 @@ const PTS = 1000
 const A = ACCENT.learn
 
 function pickChoices(target: HistoricalEntity): HistoricalEntity[] {
-  const sameRegion = HISTORICAL_FLAGS.filter(h => h.id !== target.id && h.region === target.region)
+  // A flag that looks the same as the target's is never offered as a wrong answer.
+  const fair = (h: HistoricalEntity) => h.id !== target.id && !sameLook(h.id, target.id)
+  const sameRegion = HISTORICAL_FLAGS.filter(h => fair(h) && h.region === target.region)
   const shuffled = [...sameRegion].sort(() => Math.random() - 0.5)
   const distractors = shuffled.slice(0, 3)
   if (distractors.length < 3) {
     const extra = HISTORICAL_FLAGS
-      .filter(h => h.id !== target.id && !distractors.some(d => d.id === h.id))
+      .filter(h => fair(h) && !distractors.some(d => d.id === h.id))
       .sort(() => Math.random() - 0.5)
       .slice(0, 3 - distractors.length)
     distractors.push(...extra)

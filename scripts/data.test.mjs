@@ -314,3 +314,68 @@ test('former U.S. state flags: in the Codex under Coats of arms, loaded on open,
   const titles = new Set(ALL_FLAGS_AZ.map(f => f.title))
   for (const x of FORMER_STATE_FLAGS) assert.ok(titles.has(stateFlagTitle(x)), `${stateFlagTitle(x)}: not in the Mega Codex (or search)`)
 })
+
+// ── Historical flags (Dead or Alive, the historical flags quiz) ──────────
+
+const HIST = await src('data/historicalFlags.ts')
+const histById = new Map(HIST.HISTORICAL_FLAGS.map(h => [h.id, h]))
+const deadOrAliveSkips = () => {
+  const text = fs.readFileSync(path.join(ROOT, 'src/components/DeadOrAliveScreen.tsx'), 'utf8')
+  const body = text.match(/const MISLEADING = new Set\(\[([\s\S]*?)\]\)/)[1].replace(/\/\/[^\n]*/g, '')
+  return new Set([...body.matchAll(/"([^"]+)"/g)].map(m => m[1]))
+}
+
+test('Dead or Alive: never calls a flag that is still flown dead', async () => {
+  const skip = deadOrAliveSkips()
+  for (const id of skip) assert.ok(histById.has(id), `MISLEADING names "${id}", which is not a historical flag`)
+  const alive = h => skip.has(h.id) || /present/i.test(h.era)
+  // Still flown today: the entity itself lives on with this flag.
+  for (const id of ['iroquois', 'buganda', 'ainu', 'inca-wiphala', 'cherokee-nation', 'somaliland'])
+    assert.match(histById.get(id).era, /present$/, `${id}: still exists, era must end "present"`)
+  // Still flown as a national, regional, city, ethnic or service flag, or identical to one.
+  for (const id of ['smom', 'kingdom-england', 'kingdom-scotland', 'hawaii', 'texas-republic', 'tibet', 'ashanti',
+    'crimean-pr', 'first-east-turkestan', 'south-maluku', 'belarusian-pr', 'grand-duchy-lithuania', 'entre-rios',
+    'treinta-y-tres', 'empire-japan-naval', 'kingdom-bulgaria', 'kingdom-romania', 'first-republic-armenia',
+    'azerbaijan-democratic-republic', 'old-swiss-confederacy', 'dutch-republic', 'transjordan', 'arab-federation', 'hatay',
+    'first-philippine-republic', 'kingdom-nepal', 'korean-empire', 'kingdom-rwanda', 'libyan-arab-republic',
+    'first-slovak-republic', 'principality-catalonia', 'bavaria', 'electorate-hesse', 'free-city-hamburg'])
+    assert.ok(alive(histById.get(id)), `${id}: its flag is still flown, so Dead or Alive must not deal it as dead`)
+  // A modern country's own flag file under a historical name is alive too.
+  const { fp } = await src('data/flagUrl.ts')
+  const modern = new Map(FLAGS.map(f => [fp(`Flag_of_${f.name.replace(/ /g, '_')}.svg`), f.name]))
+  for (const h of HIST.HISTORICAL_FLAGS)
+    if (modern.has(h.flagUrl)) assert.ok(alive(h), `${h.id} shows the flag of ${modern.get(h.flagUrl)}`)
+})
+
+test('historical flags quiz: a flag that looks the same is never a wrong answer', () => {
+  const seen = new Set()
+  for (const group of HIST.SAME_LOOK) for (const id of group) {
+    assert.ok(histById.has(id), `SAME_LOOK names "${id}", which is not a historical flag`)
+    assert.ok(!seen.has(id), `${id} is in two SAME_LOOK groups`)
+    seen.add(id)
+  }
+  assert.ok(HIST.sameLook('duchy-warsaw', 'kingdom-bohemia') && !HIST.sameLook('duchy-warsaw', 'kingdom-italy'))
+  const HF = screenLogic('HistoricalFlagScreen.tsx', 'function pickChoices', 'interface Round',
+    { HISTORICAL_FLAGS: HIST.HISTORICAL_FLAGS, sameLook: HIST.sameLook }, ['pickChoices'])
+  for (const group of HIST.SAME_LOOK) for (const id of group) for (let i = 0; i < 20; i++) {
+    const choices = HF.pickChoices(histById.get(id))
+    assert.equal(choices.length, 4)
+    assert.equal(new Set(choices.map(c => c.id)).size, 4)
+    for (const c of choices) if (c.id !== id) assert.ok(!group.includes(c.id), `${id}: ${c.id} offered as a wrong answer`)
+  }
+})
+
+test('historical flags: fact-check corrections stay fixed', () => {
+  // Entries with no real flag of their own were removed (a map, a modern county
+  // flag, modern sports flags, and a duplicate showing Tatarstan's flag).
+  for (const id of ['khanate-kazan', 'khanate-astrakhan', 'mombasa', 'tubuai', 'rapa']) assert.ok(!histById.has(id), id)
+  assert.match(histById.get('kazan-khanate').flagUrl, /\S/)
+  assert.doesNotMatch(histById.get('somaliland').note, /unrecognized by any/, 'Israel recognized Somaliland in December 2025')
+  assert.match(histById.get('uar').note, /2024/, 'Syria dropped the two-star flag after December 2024')
+  assert.doesNotMatch(histById.get('maine-republic').name, /Republic/, 'there was no Republic of Maine')
+  assert.equal(histById.get('kingdom-naples').era, '1282–1816')
+  assert.equal(histById.get('rif').region, 'Africa & Middle East')
+  assert.match(histById.get('alba').name, /1796/, 'the flag is the 1796 republic\'s')
+  assert.match(histById.get('indore').note, /Malhar Rao Holkar/, 'Indore was founded by Malhar Rao Holkar')
+  assert.doesNotMatch(histById.get('pr-congo').note, /only avowedly/, 'it was the first, not the only, Marxist state in Africa')
+})
