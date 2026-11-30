@@ -13,24 +13,24 @@ interface Props { onBack: () => void }
 const ELIGIBLE = FLAGS.filter(f => FLAG_ATTRIBS[f.code])
 const ROUNDS = 5
 
-const COLOR_WORD: Record<string, string> = {
-  red: "red", blue: "blue", green: "green", yellow: "gold",
-  white: "white", black: "black", orange: "orange",
-}
-
-// Build the descriptive clue lines for a flag (visual only, no name).
+// Build the descriptive clue lines for a flag (visual only, no name). Every
+// line must be true of the flag as drawn (public/flags/<code>.svg), in the
+// sense FLAG_ATTRIBS gives it: its colours are the main ones (a colour only
+// in a coat of arms isn't listed, so the line says "Main colours"); its
+// stripes include bicolours like Poland's and Malta's; its crosses include
+// saltires and the Union Jack; its crescents include Iran's stylised ones,
+// not only moons.
 function describe(f: FlagRecord): string[] {
   const a = FLAG_ATTRIBS[f.code]
   const lines: string[] = []
-  const colors = a.colors.map(c => COLOR_WORD[c] ?? c)
-  if (colors.length === 1) lines.push(`A solid ${colors[0]} field.`)
-  else lines.push(`Colours: ${colors.join(", ")}.`)
+  if (a.colors.length === 1) lines.push(`A solid ${a.colors[0]} field.`)
+  else lines.push(`Main colours: ${a.colors.join(", ")}.`)
   if (a.stripes) lines.push("It has horizontal stripes.")
   if (STRIPES_V.has(f.code)) lines.push("It has vertical stripes.")
-  if (a.cross) lines.push("There is a cross.")
+  if (a.cross) lines.push("There is a cross (upright or diagonal).")
   if (a.star) lines.push("There is at least one star.")
-  if (a.crescent) lines.push("There is a crescent moon.")
-  if (a.emblem) lines.push("It carries a coat of arms or central emblem.")
+  if (a.crescent) lines.push("There is a crescent.")
+  if (a.emblem) lines.push("It carries a coat of arms or emblem.")
   return lines
 }
 

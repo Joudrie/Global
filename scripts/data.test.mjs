@@ -1,6 +1,7 @@
-// Fact checks for game data that QA once found wrong: flag attributes (Flag
-// DNA, Flagle, Describe It, Higher or Lower), Symbol Hunt symbols and decoys,
-// Flag Families and Odd One Out rounds, and a few text facts.
+// Fact checks for game data that QA once found wrong: flag attributes
+// (Flagle, Describe It, Higher or Lower, Flag Grid), Flag Timeline years,
+// Symbol Hunt symbols and decoys, Flag Families and Odd One Out rounds, and a
+// few text facts.
 // Run: npm test
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -88,6 +89,110 @@ test('emblems and colours match the flag as drawn', () => {
   for (const c of codes('PE CR VE')) assert.equal(attr(c).emblem, false, c)
   for (const c of codes('TM UZ BN')) assert.ok(attr(c).colors.includes('red'), `${c} has red`)
   for (const c of codes('LS SZ BB')) assert.ok(attr(c).colors.includes('black'), `${c} has black`)
+})
+
+test('flag attributes fixed after checking every flag against its SVG (2026-11)', async () => {
+  // South Africa has red and blue bands beside its Y, like Vanuatu and Czechia.
+  for (const c of codes('ZA VU CZ')) assert.equal(attr(c).stripes, true, c)
+  // Colours only in a coat of arms: Moldova's olive branch, the green ground
+  // of Montenegro's shield, San Marino's red crown.
+  const { DETAIL_COLORS } = await src('data/flagAttribs.ts')
+  assert.ok(DETAIL_COLORS.MD.includes('green'))
+  assert.ok(DETAIL_COLORS.ME.includes('green'))
+  assert.ok(DETAIL_COLORS.SM.includes('red'))
+  // Moldova's shield holds a small star and crescent, Croatia's crown a
+  // crescent: arguable, so never the "no star or crescent" answer.
+  assert.ok(FACTS.flagStar.maybe.includes('MD'))
+  for (const c of codes('MD HR')) assert.ok(FACTS.flagCrescent.maybe.includes(c), c)
+  // Flag Grid: official national emblems that FLAG_ATTRIBS doesn't count
+  // (Ethiopia's star disc, Taiwan's sun, the Sun of May) are accepted either way.
+  const G = await src('utils/flagGrid.ts')
+  for (const c of codes('ET TW AR UY')) assert.ok(G.criterion('emblem').maybe.has(c), `emblem: ${c}`)
+  assert.ok(G.criterion('hstripes').yes.has('ZA'))
+})
+
+test('Describe It and Higher or Lower say only what the attributes mean', () => {
+  const D = screenLogic('DescribeItScreen.tsx', 'function describe', 'interface Round', { FLAG_ATTRIBS, STRIPES_V }, ['describe'])
+  for (const f of FLAGS) {
+    const lines = D.describe(f)
+    // Colours in a coat of arms are left out, so the list is the main colours.
+    assert.match(lines[0], /^Main colours: [a-z, ]+\.$/, f.code)
+    assert.ok(!lines.some(l => /gold|crescent moon/.test(l)), f.code)
+  }
+  // Iran's crescents aren't moons; Jamaica's cross is diagonal.
+  assert.ok(D.describe(flag('ZA')).includes('It has horizontal stripes.'))
+  assert.ok(D.describe(flag('IR')).includes('There is a crescent.'))
+  assert.ok(D.describe(flag('JM')).includes('There is a cross (upright or diagonal).'))
+  const hl = fs.readFileSync(path.join(ROOT, 'src/components/HigherLowerScreen.tsx'), 'utf8')
+  assert.match(hl, /"Flags with a coat of arms or emblem"/)
+  assert.doesNotMatch(hl, /"Flags with a coat of arms"/)
+})
+
+// ── Flag Timeline years ───────────────────────────────────────────────────
+// Checked against Wikipedia's "Flag of X" articles (their historical flags)
+// and Flags of the World in November 2026.
+
+const { CODEX } = await src('data/codex.ts')
+const { timelineFlags } = await src('utils/timeline.ts')
+const hist = (code, label) => {
+  const hits = CODEX[code].flagHistory.filter(h => h.label.includes(label))
+  assert.equal(hits.length, 1, `${code} ${label}`)
+  return hits[0]
+}
+const years = (code, label, from, to) => {
+  const h = hist(code, label)
+  assert.deepEqual([h.fromYear, h.toYear], [from, to], `${code} ${label}`)
+}
+
+test('Flag Timeline years fixed after checking every round', () => {
+  years('US', '38-Star', 1877, 1890)            // 43 stars from 4 July 1890
+  years('RU', 'Tuvan', 1943, 1944)              // the Cyrillic ТАР flag pictured
+  years('SK', 'Part of Czechoslovakia', 1920, 1992) // the blue triangle dates from 1920
+  years('LY', 'Arab Republic of Libya', 1969, 1972) // then the Federation of Arab Republics flag
+  years('RW', 'First tricolour', 1961, 1961)    // the "R" was added in September 1961
+  years('TH', 'white chakra', 1782, 1817)       // then the elephant inside the chakra
+  years('IR', 'Constitutional', 1907, 1933)
+  years('IR', 'Pahlavi', 1933, 1980)            // the 1933 redesign, kept until July 1980
+  years('IQ', 'First Republic', 1959, 1963)     // adopted 1 January 1959
+  years('CU', 'Ten Years', 1868, 1869)          // Céspedes's flag, until the Guáimaro Assembly
+  years('EC', 'Republic of Ecuador (early)', 1845, 1860) // tricolour back on 26 September 1860
+  years('BO', 'Early Republic', 1825, 1826)
+  years('PE', 'San Mart', 1820, 1822)
+  years('LC', 'Saint Lucia', 1967, null)        // adopted 1 March 1967, before independence
+  years('TV', 'republican variant', 1995, 1997) // 22 December 1995 to 11 April 1997
+  years('CL', 'Chilean Flag', 1817, null)       // adopted 18 October 1817
+  years('CL', 'Patria Vieja', 1812, 1814)
+  years('GQ', 'Macías', 1978, 1979)
+  years('KM', 'Flag of the Comoros', 2001, null) // adopted 23 December 2001
+  assert.ok(!CODEX.KM.flagHistory.some(h => /Transitional/.test(h.label)), 'the Comoros "transitional flag" was the current one')
+  years('TM', 'Turkmen SSR', 1953, 1974)
+  // The picture is the flag of that period.
+  assert.match(hist('SE', 'Union Mark').flagUrl, /3b2e1e6bea8f6d8c|Swedish_civil_ensign/) // with the union mark
+  assert.match(hist('CU', 'US military').flagUrl, /f35f2d85035c03fc|45_stars/)              // 45 stars in 1898–1902
+  assert.doesNotMatch(hist('VN', 'Cochinchina').flagUrl, /^\/flags\/fr\.svg$|506a790117cd5910/) // not France's tricolour
+})
+
+test('Flag Timeline never shows the same flag twice', () => {
+  for (const [code, e] of Object.entries(CODEX)) {
+    const top = e.flagHistory
+    for (const h of top.filter(x => x.sameFlagAs !== undefined)) {
+      const target = top.filter(x => x.fromYear === h.sameFlagAs)
+      assert.equal(target.length, 1, `${code} ${h.label}: sameFlagAs ${h.sameFlagAs} names one entry`)
+      assert.equal(target[0].sameFlagAs, undefined, `${code} ${h.label}: no chains`)
+      assert.ok(!timelineFlags(top).includes(h), `${code} ${h.label} is shown`)
+    }
+  }
+  // Restored flags (Armenia 1918 and 1990), flags kept by a new state (the
+  // Ottoman flag, Turkey's) and re-specified ones (Burundi 1982) show once.
+  const shown = (code, label) => timelineFlags(CODEX[code].flagHistory).some(h => h.label.includes(label))
+  for (const [code, label] of [['AM', 'First Republic'], ['DE', 'Weimar'], ['DE', 'West Germany'], ['DE', 'transitional'],
+    ['FR', 'First Republic'], ['TR', 'Ottoman flag (1844)'], ['SY', 'independence era'], ['SY', 'United Arab Republic'],
+    ['LY', 'Kingdom of Libya'], ['GH', 'Independence flag'], ['BI', 'Early republic'], ['LB', 'Free Lebanon'], ['VN', 'Democratic Republic']]) {
+    assert.ok(!shown(code, label), `${code} ${label}`)
+  }
+  for (const [code, label] of [['AM', 'Republic of Armenia'], ['DE', 'German Empire'], ['TR', 'Flag of Turkey'], ['LB', 'Lebanese Republic']]) {
+    assert.ok(shown(code, label), `${code} ${label}`)
+  }
 })
 
 // ── Symbol Hunt ───────────────────────────────────────────────────────────

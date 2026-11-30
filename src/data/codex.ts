@@ -12,6 +12,11 @@ export interface HistoricalFlag {
   parallel?: HistoricalFlag[]
   /** Short caption describing why the branch exists, e.g. "Cold War division". */
   parallelCaption?: string
+  /** This is the same flag as the entry of this history from that year: a
+   *  flag that was restored (Armenia's 1918 tricolour, back in 1990), kept by
+   *  a new state (the Ottoman flag, Turkey's since 1923) or only re-specified
+   *  (exact shades or proportions). Flag Timeline shows it once, as that entry. */
+  sameFlagAs?: number
 }
 
 export interface CodexEntry {
@@ -84,10 +89,10 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     },
     {
       fromYear: 1877,
-      toYear: 1912,
+      toYear: 1890,
       flagUrl: fp('US_flag_38_stars.svg'),
       label: '38-Star Flag (Centennial Era)',
-      note: 'Flown during the American centennial celebrations of 1876 and used through the Gilded Age. Colorado joined in 1876 to bring the count to 38. By 1912 five more states had joined, each adding a star on the following July 4th.',
+      note: 'Flown during the American centennial celebrations of 1876 and used through the Gilded Age. Colorado joined in 1876 to bring the count to 38. By 1890 five more states had joined, each adding a star on the following July 4th.',
     },
     {
       fromYear: 1818,
@@ -154,6 +159,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1606,
       toYear: 1707,
       flagUrl: fp('Union_flag_1606_(Kings_Colors).svg'),
+      sameFlagAs: 1707,
       label: "King's Colours (Union of the Crowns)",
       note: 'When James VI of Scotland also became James I of England in 1603, the two crowns were united under one king though the kingdoms stayed separate. In 1606 he ordered this first Union Flag — St George over St Andrew — flown at sea. It served as a royal and maritime banner for a century before the 1707 union made it the flag of the new Kingdom of Great Britain.',
     },
@@ -211,7 +217,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       note: 'Peter the Great introduced the white-blue-red tricolor in the 1690s for the merchant fleet, modeled on the Dutch flag. Restored again in 1896, it is the direct ancestor of the modern Russian flag.',
     },
     {
-      fromYear: 1921, toYear: 1944,
+      fromYear: 1943, toYear: 1944,
       flagUrl: fp("Flag_of_the_Tuvan_People's_Republic_(1943-1944).svg"),
       label: "Tuvan People's Republic",
       note: "A nominally independent Soviet-aligned state in southern Siberia that was quietly annexed into the USSR in 1944.",
@@ -428,6 +434,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1794,
       toYear: 1814,
       flagUrl: fp('Flag_of_France.svg'),
+      sameFlagAs: 1830,
       label: 'First Republic & Napoleon',
       note: 'In 1794 the tricolore was fixed as three equal vertical bands of blue, white, and red — the exact design still used today. It flew over the First Republic and Napoleon\'s First Empire.',
     },
@@ -494,6 +501,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1949,
       toYear: 1990,
       flagUrl: fp('Flag_of_Germany.svg'),
+      sameFlagAs: 1990,
       label: 'West Germany (Federal Republic)',
       note: 'The Federal Republic readopted the Weimar black-red-gold tricolour in 1949. This plain flag won out as the flag of the reunified nation in 1990 and is still used today.',
       parallelCaption: 'Germany divided — East & West (1949–1990)',
@@ -518,6 +526,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1933,
       toYear: 1935,
       flagUrl: fp('Flag_of_Germany_(1933–1935).svg'),
+      sameFlagAs: 1867,
       label: 'Nazi Germany (transitional)',
       note: 'After Hitler took power in 1933 the black-red-gold flag was banned, and for two years the old imperial black-white-red tricolour flew alongside the Nazi Party swastika as co-equal national flags.',
     },
@@ -525,6 +534,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1919,
       toYear: 1933,
       flagUrl: fp('Flag_of_Germany_(3-2_aspect_ratio).svg'),
+      sameFlagAs: 1990,
       label: 'Weimar Republic',
       note: 'The Weimar Constitution of 1919 adopted the black-red-gold tricolour, colors of the 1848 democratic movement. The choice was bitterly fought by conservatives who favored the old imperial colors.',
     },
@@ -598,6 +608,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1918,
       toYear: 1934,
       flagUrl: fp('Flag_of_Austria.svg'),
+      sameFlagAs: 1945,
       label: 'First Austrian Republic',
       note: 'After the empire collapsed, the new republic adopted the red-white-red triband that is essentially the modern Austrian flag.',
     },
@@ -649,7 +660,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     },
     {
       fromYear: 1797,
-      toYear: 1802,
+      toYear: 1797,
       flagUrl: fp('Flag_of_the_Cispadane_Republic.svg'),
       label: 'Cispadane Republic (first tricolore)',
       note: 'On 7 January 1797 in Reggio Emilia, the Cispadane Republic adopted a green-white-red tricolour — the very first official use of the Italian tricolore as a national flag.',
@@ -1187,6 +1198,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1844,
       toYear: 1922,
       flagUrl: fp('Flag_of_the_Ottoman_Empire.svg'),
+      sameFlagAs: 1923,
       label: 'Ottoman flag (1844)',
       note: 'The Tanzimat reforms of 1844 fixed the modern five-pointed star on the red field, creating essentially today\'s design. This is the direct template the Republic inherited nearly 80 years later.',
     },
@@ -1277,7 +1289,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     },
     {
       fromYear: 1844, toYear: 1905,
-      flagUrl: fp('Flag_of_Sweden_(pre-1906).svg'),
+      flagUrl: fp('Swedish_civil_ensign_(1844–1905).svg'),
       label: 'Swedish Flag with Union Mark',
       note: 'During the personal union with Norway (1814–1905), a combined canton showing both national crosses appeared in the upper hoist corner. Sweden and Norway shared a king but remained separate kingdoms; the union mark was a constant reminder of that political arrangement.',
       parallel: [
@@ -1293,6 +1305,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     {
       fromYear: 1521, toYear: 1844,
       flagUrl: fp('Flag_of_Sweden.svg'),
+      sameFlagAs: 1906,
       label: 'Classic Swedish Flag',
       note: 'The golden Nordic cross on blue is virtually unchanged from the earliest recorded use under Gustav Vasa in the 1520s. Sweden is one of the very few countries whose flag design has remained stable for five centuries.',
     },
@@ -1362,6 +1375,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     {
       fromYear: 1949, toYear: 1984,
       flagUrl: fp('Flag_of_South_Korea_(1949–1984).svg'),
+      sameFlagAs: 1984,
       label: 'Taegukgi (1949 specification)',
       note: 'When the Republic of Korea was proclaimed in 1948, the trigrams were initially placed in a slightly different orientation. The 1949 official specification corrected this, but minor inconsistencies in which trigrams appeared in which corners persisted in practice until the 1984 standardisation finally resolved the ambiguity.',
     },
@@ -1392,6 +1406,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     {
       fromYear: 1961, toYear: 1963,
       flagUrl: fp("Flag_of_South_Korea_(1949–1984).svg"),
+      sameFlagAs: 1984,
       label: "Supreme Council for National Reconstruction",
       note: "The military junta that ruled South Korea after Park Chung-hee's 1961 coup, before his civilian-styled presidency.",
     },
@@ -1416,6 +1431,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     {
       fromYear: 1945, toYear: 1976,
       flagUrl: fp('Flag_of_North_Vietnam_(1945–1955).svg'),
+      sameFlagAs: 1976,
       label: 'Democratic Republic of Vietnam',
       note: 'Ho Chi Minh proclaimed the Democratic Republic of Vietnam on September 2, 1945, adopting this red flag with a gold star. The same flag flew through the war with France (ending 1954), the division of Vietnam at the 17th parallel, and the long war with the United States and South Vietnam — making it one of the most recognised flags of 20th-century armed struggle.',
     },
@@ -1427,7 +1443,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     },
     {
       fromYear: 1946, toYear: 1949,
-      flagUrl: fp("Flag_of_France.svg"),
+      flagUrl: fp("Flag_of_Republic_of_Cochinchina.svg"),
       label: "Republic of Cochinchina",
       note: "A French-engineered puppet state in southern Vietnam, meant to split the south from Ho Chi Minh's republic.",
     },
@@ -1447,7 +1463,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       note: 'Adopted after the 1979 Islamic Revolution, this flag keeps the green-white-red tricolor (unchanged since the Qajar era) but replaces the imperial lion and sun with the emblem of the Islamic Republic — a stylised Allah in the shape of a tulip, symbolising martyrdom. Along the borders of the green and red bands, the phrase "Allahu Akbar" (God is Greatest) is repeated 22 times, commemorating the 22nd of Bahman (February 11, 1979), the day of the revolution\'s victory.',
     },
     {
-      fromYear: 1925, toYear: 1979,
+      fromYear: 1933, toYear: 1980,
       flagUrl: fp('State_flag_of_Iran_(1933–1964).svg'),
       label: 'Imperial Standard (Pahlavi era)',
       note: 'The Pahlavi dynasty retained the ancient lion-and-sun emblem on the green-white-red tricolor: a lion holding a sword with a radiant sun rising behind it. This symbol of Persian royalty dated back to at least the 12th century. The 1979 revolution deliberately erased it — books and buildings bearing the lion and sun were defaced, making surviving examples historically significant.',
@@ -1462,7 +1478,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       ],
     },
     {
-      fromYear: 1907, toYear: 1925,
+      fromYear: 1907, toYear: 1933,
       flagUrl: fp('State_flag_of_Persia_(1907–1933).svg'),
       label: 'Constitutional Era',
       note: 'The Constitutional Revolution of 1906 forced the Qajar shahs to accept a parliament and a constitution — and updated the flag with the emblem centered on the white stripe for the first time. The lion-and-sun device in this form dated from at least the Safavid empire of the 16th century and symbolised the power of the Persian monarchy and state.',
@@ -1589,6 +1605,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     {
       fromYear: 1815, toYear: 1889,
       flagUrl: fp('Flag_of_Switzerland_(Pantone).svg'),
+      sameFlagAs: 1889,
       label: 'Restored Confederation',
       note: 'After the fall of Napoleon, the 1815 Federal Treaty restored the Swiss Confederation and revived the white cross on red as its emblem. The proportions and exact shade of red still varied between cantons for decades before the square national flag was formally standardised in 1889.',
     },
@@ -1601,6 +1618,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     {
       fromYear: 1339, toYear: 1798,
       flagUrl: fp('Flag_of_Switzerland_(Pantone).svg'),
+      sameFlagAs: 1889,
       label: 'Medieval Origins',
       note: 'Swiss soldiers wore white crosses on red surcoats at the Battle of Laupen (1339) to identify themselves as a confederation. The cross appeared on cantonal battle flags long before Switzerland had a formal national banner, flying over the loose alliance of cantons until the French invasion of 1798.',
     },
@@ -1633,7 +1651,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       note: 'When the Ba\'ath Party took power in 1963, the flag gained three green stars representing the hoped-for union of Iraq, Syria, and Egypt into a single Arab state — an ambition that was never realised. The pan-Arab red-white-black tricolor was adopted, shared with Syria and Egypt under Gamal Abdel Nasser\'s pan-Arab ideology. Iraq\'s flag was effectively a statement of political aspiration rather than current reality.',
     },
     {
-      fromYear: 1958, toYear: 1963,
+      fromYear: 1959, toYear: 1963,
       flagUrl: fp('Flag_of_Iraq_(1959-1963).svg'),
       label: 'First Republic (after revolution)',
       note: 'The Iraqi monarchy was overthrown in the bloody revolution of July 14, 1958. The new republic adopted a black-white-green horizontal tricolor with a yellow sun (the Kurdish sun symbol) and a red star, replacing the Hashemite-era flag. This flag lasted only until the Ba\'ath Party\'s 1963 coup, which replaced it with the pan-Arab design.',
@@ -1680,12 +1698,14 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     {
       fromYear: 1958, toYear: 1961,
       flagUrl: fp('Flag_of_the_United_Arab_Republic.svg'),
+      sameFlagAs: 1980,
       label: 'United Arab Republic (with Egypt)',
       note: 'In 1958, Syria and Egypt merged into the United Arab Republic under President Nasser — a bold experiment in pan-Arab unity. The UAR flag combined the red-white-black tricolor with two green stars for the two constituent nations and the Nasser-era eagle. Syria broke away in 1961 after a military coup, finding Egyptian dominance of the union intolerable, and the UAR essentially ceased to exist.',
     },
     {
       fromYear: 1946, toYear: 1958,
       flagUrl: fp('Flag_of_Syria_(1930–1958,_1961–1963).svg'),
+      sameFlagAs: 2024,
       label: 'Syrian Republic (independence era)',
       note: 'When France\'s League of Nations mandate ended and Syria gained full independence in 1946, it flew this green-white-black tricolor with three red stars, first used under the mandate in 1932; the stars originally stood for three regions of the country. This was Syria\'s flag at the time of independence and remained so until the union with Egypt, and it returned from 1961 to 1963 and again in 2024.',
     },
@@ -1711,7 +1731,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       note: 'In 1977 Muammar Gaddafi declared the "Great Socialist People\'s Libyan Arab Jamahiriya" and adopted the world\'s only completely monochrome national flag — a plain, unadorned field of green. Green symbolised Islam and Gaddafi\'s "Green Book" political philosophy. For 34 years Libya was instantly recognisable on any map or chart by its solid green rectangle. No other sovereign nation has ever had or is likely to have a flag so radically minimal.',
     },
     {
-      fromYear: 1969, toYear: 1977,
+      fromYear: 1969, toYear: 1972,
       flagUrl: fp('Flag_of_Libya_(1969-1972).svg'),
       label: 'Arab Republic of Libya (Gaddafi coup)',
       note: 'After the 27-year-old Colonel Gaddafi\'s bloodless coup deposed King Idris in September 1969, Libya adopted the pan-Arab red-white-black tricolor — the same colours used by Egypt, Syria, and Iraq. Between 1972 and 1977 Libya joined a short-lived Federation of Arab Republics with Egypt and Syria, using a flag with the Hawk of Quraish, before Gaddafi\'s dramatic switch to plain green.',
@@ -1719,6 +1739,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     {
       fromYear: 1951, toYear: 1969,
       flagUrl: fp('Flag_of_Libya_(1951-1969).svg'),
+      sameFlagAs: 2011,
       label: 'Kingdom of Libya (independence)',
       note: 'When Libya achieved independence from Italian and Allied administration on December 24, 1951 — becoming the first African country to gain independence via the United Nations — it adopted this flag under King Idris. The crescent and star are traditional Islamic symbols; the three horizontal bands represent the three historical regions: Cyrenaica (black), Fezzan (green), and Tripolitania (red). This flag was suppressed under Gaddafi and triumphantly restored in 2011.',
     },
@@ -1916,6 +1937,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     {
       fromYear: 1979, toYear: 1984,
       flagUrl: fp("Flag_of_Lebanon_(1943-1990).svg"),
+      sameFlagAs: 1943,
       label: "Free Lebanon State",
       note: "A Christian-militia enclave in south Lebanon declared during the civil war, backed by Israel.",
     },
@@ -2054,13 +2076,13 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
 
   CL: [
     {
-      fromYear: 1818, toYear: null,
+      fromYear: 1817, toYear: null,
       flagUrl: '/flags/cl.svg',
       label: 'Chilean Flag (La Estrella Solitaria)',
       note: 'Chile\'s flag — the "Lone Star" — was finalised on October 18, 1817, shortly before independence was formally declared. The white star represents a guide to progress and honour; red and blue are said to represent the blood of patriots and the sky and ocean. Superficially similar to the Texas flag (adopted 1839), the Chilean flag actually came first. The proportions were refined in 1854 but the design has been unchanged for over 200 years.',
     },
     {
-      fromYear: 1812, toYear: 1817,
+      fromYear: 1812, toYear: 1814,
       flagUrl: fp('Flag_of_Chile_(1812-1814).svg'),
       label: 'La Patria Vieja (Old Fatherland)',
       note: 'During the first period of Chilean self-government (1810–1814, before the Spanish reconquest), Chile\'s early revolutionary flags used horizontal blue-white-yellow stripes — very different from today\'s design. After the Reconquista restored Spanish rule, patriots went into exile in Argentina, trained with San Martín\'s Army of the Andes, and returned in 1817 to liberate Chile and adopt an entirely new flag.',
@@ -2087,7 +2109,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       note: 'After independence from Spain in 1821, Peru went through several flag designs. Simón Bolívar imposed a different coat of arms on the existing red-white-red. The 1825 constitution stabilised the tricolor format, though the exact coat of arms changed multiple times over the following century. The vertical red-white-red stripes were chosen to distinguish Peru from Spain\'s red-yellow-red, avoiding any visual association with the former colonial power.',
     },
     {
-      fromYear: 1820, toYear: 1825,
+      fromYear: 1820, toYear: 1822,
       flagUrl: fp('Flag_of_Peru_(1821–1822).svg'),
       label: 'San Martín\'s Original Design',
       note: 'When General José de San Martín landed in Peru in 1820 to liberate it from Spain, he designed the first Peruvian flag with diagonal red and white stripes radiating from the centre. The story goes that San Martín was inspired by watching flamingos fly at dawn over Paracas Bay — the red of their wings against white sky suggesting Peru\'s colours. The diagonal design was quickly changed to vertical stripes but the red-and-white palette remained.',
@@ -2108,7 +2130,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       note: 'Ecuador\'s flag is visually almost identical to Colombia\'s and Venezuela\'s — all three descend from Gran Colombia\'s yellow-blue-red tricolor. Ecuador distinguishes its state flag with a large coat of arms featuring Mount Chimborazo, a steamboat, and a condor. The proportions of the stripes (yellow taking half the flag) are also inherited directly from Francisco de Miranda\'s original Gran Colombia design.',
     },
     {
-      fromYear: 1845, toYear: 1900,
+      fromYear: 1845, toYear: 1860,
       flagUrl: fp('Flag_of_Ecuador_(1845-1860).svg'),
       label: 'Republic of Ecuador (early)',
       note: 'After Gran Colombia dissolved in 1830, Ecuador struggled to differentiate its flag from those of Colombia and Venezuela. Various designs were tried with different coat of arms configurations. The tricolor stripes were maintained throughout but arrangements and arms changed with each new constitution and government.',
@@ -2129,7 +2151,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       note: 'Bolivia\'s horizontal red-yellow-green tricolor was established by law in 1851, though the colours had been in use since independence in 1825. Red represents the blood of independence heroes; yellow the country\'s mineral wealth (Bolivia has some of the world\'s largest lithium and tin deposits); green the fertile land. The Wiphala — a rainbow-chequered flag of the indigenous Aymara people — was added as a co-official state flag in the 2009 constitution.',
     },
     {
-      fromYear: 1825, toYear: 1851,
+      fromYear: 1825, toYear: 1826,
       flagUrl: fp('Flag_of_Bolivia_(1825).svg'),
       label: 'Early Republic of Bolivia',
       note: 'Bolivia declared independence on August 6, 1825, named after its liberator Simón Bolívar. The earliest flags used different colour arrangements — some sources show green-red-yellow and other combinations — as the new republic experimented before settling on the current order. Bolivia\'s independence came partly through the campaigns of both Bolívar (from the north) and San Martín (from the south), making it a meeting point of two great liberation movements.',
@@ -2181,15 +2203,15 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     },
     {
       fromYear: 1898, toYear: 1902,
-      flagUrl: '/flags/us.svg',
+      flagUrl: fp('US_flag_45_stars.svg'),
       label: 'US military government',
       note: 'After the Spanish-American War of 1898 ended four centuries of Spanish rule, Cuba spent four years under a US military government flying the American flag, until the Republic was inaugurated in 1902. Independence came with strings attached — the Platt Amendment gave Washington the right to intervene and the lease on Guantánamo Bay — shaping a fraught US–Cuba relationship that endures.',
     },
     {
-      fromYear: 1869, toYear: 1898,
+      fromYear: 1868, toYear: 1869,
       flagUrl: fp('Céspedes_flag.svg'),
       label: 'Ten Years\' War rebel flag',
-      note: 'During the Ten Years\' War (1868–1878) — Cuba\'s first major independence uprising — rebels in the Oriente region used a flag of red, white, and blue horizontal stripes. The Bayamo flag, raised when rebels captured the town of Bayamo in 1868, is considered Cuba\'s first revolutionary banner. These regional rebel flags were eventually unified around López\'s 1849 design during the final push for independence.',
+      note: 'During the Ten Years\' War (1868–1878) — Cuba\'s first major independence uprising — rebels in the Oriente region used a flag of red, white, and blue horizontal stripes. The Bayamo flag, raised when rebels captured the town of Bayamo in 1868, is considered Cuba\'s first revolutionary banner. In April 1869 the rebels\' Guáimaro Assembly adopted López\'s 1849 design as the national flag instead.',
     },
     {
       fromYear: 1516, toYear: 1898,
@@ -2568,7 +2590,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
 
   LC: [
     {
-      fromYear: 1979, toYear: null,
+      fromYear: 1967, toYear: null,
       flagUrl: '/flags/lc.svg',
       label: 'Saint Lucia (independence)',
       note: 'Saint Lucia\'s distinctive flag — a blue field with a white-edged black isosceles triangle surmounted by a smaller gold triangle — depicts the twin Pitons, the country\'s iconic volcanic peaks and a UNESCO World Heritage Site. Blue represents the sky and sea; gold the sunshine; black and white the harmony of the two main ethnic groups. The flag was modified in 2002 to make the gold triangle more prominent. Saint Lucia is often said to be the only country named after a woman.',
@@ -2621,6 +2643,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1995,
       toYear: 2012,
       flagUrl: fp('Flag_of_Belarus_(1995–2012).svg'),
+      sameFlagAs: 2012,
       label: 'Red-green flag (1995)',
       note: 'Introduced after a 1995 referendum, this revived the Soviet-era look without the communist symbols. The hoist ornament was originally rendered white-on-red.',
     },
@@ -2665,6 +2688,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1918,
       toYear: 1940,
       flagUrl: fp('Flag_of_Estonia.svg'),
+      sameFlagAs: 1990,
       label: 'Independence era',
       note: 'The same blue-black-white tricolour became the national flag at independence in 1918, before it was banned under Soviet rule and later restored.',
     },
@@ -2695,6 +2719,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1918,
       toYear: 1940,
       flagUrl: fp('Flag_of_Latvia.svg'),
+      sameFlagAs: 1990,
       label: 'Independence era',
       note: 'The ancient carmine-and-white flag was adopted at independence in 1918 before Soviet annexation, then restored unchanged in 1990.',
     },
@@ -2725,6 +2750,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1918,
       toYear: 1940,
       flagUrl: fp('Flag_of_Lithuania.svg'),
+      sameFlagAs: 1988,
       label: 'Independence era',
       note: 'The yellow-green-red tricolour was adopted at independence in 1918, banned under Soviet rule, and restored identical in 1988.',
     },
@@ -3037,7 +3063,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       note: 'The WWII First Slovak Republic flew a plain white-blue-red tricolor identical to several other Slavic flags. The same plain design was briefly readopted in 1990–1992 before arms were added.',
     },
     {
-      fromYear: 1918,
+      fromYear: 1920,
       toYear: 1992,
       flagUrl: '/flags/cz.svg',
       label: 'Part of Czechoslovakia',
@@ -3172,6 +3198,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1879,
       toYear: 1948,
       flagUrl: fp('Flag_of_Bulgaria.svg'),
+      sameFlagAs: 1990,
       label: 'Principality & Kingdom',
       note: 'After liberation from Ottoman rule, Bulgaria adopted the plain white-green-red tricolor, which served the principality and kingdom until the communist era — and was restored unchanged in 1990.',
     },
@@ -3362,6 +3389,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1929,
       toYear: 2023,
       flagUrl: fp('Flag_of_Vatican_City_(1929–2001).svg'),
+      sameFlagAs: 2023,
       label: 'Original Vatican flag (1929)',
       note: 'Adopted with the 1929 Lateran Treaty that created Vatican City, the square yellow-and-white bicolor bears the crossed keys of St. Peter and the papal tiara, derived from the flag of the Papal States.',
     },
@@ -3415,6 +3443,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1960,
       toYear: 2006,
       flagUrl: fp('Flag_of_Cyprus_(1960–2006).svg'),
+      sameFlagAs: 2006,
       label: 'Independence flag (1960)',
       note: 'Adopted at independence from Britain in 1960, the flag deliberately avoided any cross or crescent and the blue/red of the two motherlands, aiming for neutrality between Greek and Turkish Cypriots.',
     },
@@ -3493,6 +3522,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1964,
       toYear: 2010,
       flagUrl: fp('Flag_of_Malawi.svg'),
+      sameFlagAs: 2012,
       label: 'Independence flag',
       note: 'Adopted at independence on 6 July 1964, the black-red-green triband with a red rising sun of 31 rays — the same design restored in 2012.',
     },
@@ -3751,7 +3781,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       note: 'The original 1968 design with the silk-cotton-tree coat of arms was restored in 1979 after dictator Macías Nguema was deposed, and remains in use.',
     },
     {
-      fromYear: 1973,
+      fromYear: 1978,
       toYear: 1979,
       flagUrl: fp('Flag_of_Equatorial_Guinea_(1973–1979).svg'),
       label: 'Macías-era variant',
@@ -3759,8 +3789,9 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     },
     {
       fromYear: 1968,
-      toYear: 1973,
+      toYear: 1978,
       flagUrl: fp('Flag_of_Equatorial_Guinea.svg'),
+      sameFlagAs: 1979,
       label: 'Independence flag',
       note: 'Adopted at independence from Spain in 1968: green, white, and red bands with a blue hoist triangle and the silk-cotton-tree coat of arms at the center.',
     },
@@ -3871,6 +3902,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1959,
       toYear: 1970,
       flagUrl: fp('Flag_of_the_Republic_of_the_Congo.svg'),
+      sameFlagAs: 1991,
       label: 'Original tricolour',
       note: 'Adopted in 1959 before full independence, this green-yellow-red diagonal tricolour was abolished when the Marxist regime took power — then restored unchanged in 1991.',
     },
@@ -4008,10 +4040,10 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       note: 'A red-yellow-green tricolour with a black capital "R" added to distinguish it from Guinea\'s identical flag. It flew through independence and the 1994 genocide before being replaced.',
     },
     {
-      fromYear: 1961, toYear: 1962,
+      fromYear: 1961, toYear: 1961,
       flagUrl: fp('Flag_of_Rwanda_(January_–_September_1961).svg'),
-      label: 'Kingdom of Rwanda (transition)',
-      note: 'In the transition to independence (1961–62), Rwanda flew a red-yellow-green vertical tricolor bearing a large black letter "R" — added to tell it apart from the near-identical flag of Guinea. The "R" flag was used until the 2001 redesign.',
+      label: 'First tricolour (1961)',
+      note: 'After the coup of January 1961 that ended the monarchy, Rwanda flew a plain red-yellow-green vertical tricolor. In September 1961 a large black letter "R" was added to tell it apart from the near-identical flag of Guinea; the "R" flag was used until the 2001 redesign.',
     },
   ],
   BI: [
@@ -4026,6 +4058,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1967,
       toYear: 1982,
       flagUrl: fp('Flag_of_Burundi_(1967–1982).svg'),
+      sameFlagAs: 1982,
       label: 'Early republic flag',
       note: 'The republic replaced the monarchical symbols with three six-pointed red stars arranged in a triangle on the central disc.',
     },
@@ -4151,18 +4184,11 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
   ],
   KM: [
     {
-      fromYear: 2002,
+      fromYear: 2001,
       toYear: null,
       flagUrl: '/flags/km.svg',
       label: 'Flag of the Comoros',
       note: 'Hoisted in 2002, with four horizontal stripes and a green hoist triangle bearing a crescent and four stars. The four stripes and four stars each represent the islands, including French-administered Mayotte.',
-    },
-    {
-      fromYear: 2001,
-      toYear: 2002,
-      flagUrl: fp('Flag_of_the_Comoros_2001.svg'),
-      label: 'Transitional flag',
-      note: 'A short-lived transitional flag during the constitutional reform that created the Union of the Comoros.',
     },
     {
       fromYear: 1996,
@@ -4234,6 +4260,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1958,
       toYear: 1962,
       flagUrl: fp('Flag_of_Algeria_(1958-1962).svg'),
+      sameFlagAs: 1962,
       label: 'Provisional Government flag',
       note: 'The green-white flag with red crescent and star, used by the National Liberation Front from 1954 and the Provisional Government in exile, became the basis of the independence flag.',
     },
@@ -4599,6 +4626,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1957,
       toYear: 1964,
       flagUrl: fp('Flag_of_Ghana.svg'),
+      sameFlagAs: 1966,
       label: 'Independence flag',
       note: 'Adopted at independence in 1957 — the first national flag to use the black star and the pan-African red-gold-green, borrowed from Marcus Garvey\'s Black Star Line as a symbol of African emancipation.',
     },
@@ -4725,6 +4753,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1959,
       toYear: 1975,
       flagUrl: fp('Flag_of_Benin.svg'),
+      sameFlagAs: 1990,
       label: 'Republic of Dahomey',
       note: 'Adopted in 1959 by the autonomous Republic of Dahomey, with a green hoist band and yellow and red bands in the pan-African colors — identical to the flag restored in 1990.',
     },
@@ -5034,10 +5063,10 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       note: 'In 1997 Tuvalu reverted to its original 1978 design — a light-blue ensign with the Union Jack and nine yellow stars mapping the geographic positions of the nine islands.',
     },
     {
-      fromYear: 1996,
+      fromYear: 1995,
       toYear: 1997,
       flagUrl: fp('Flag_of_Tuvalu_(1996–1997).svg'),
-      label: '1996 republican variant',
+      label: '1995 republican variant',
       note: 'Following a 1995 push towards a republic, a new flag dropped the Union Jack: red and light-blue bands with eight white stars, and the coat of arms in a white triangle at the hoist. It proved unpopular and short-lived.',
     },
     {
@@ -5332,6 +5361,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1975,
       toYear: 1975,
       flagUrl: fp('Flag_of_East_Timor.svg'),
+      sameFlagAs: 2002,
       label: 'FRETILIN independence flag',
       note: 'Raised in November 1975 when FRETILIN declared independence from Portugal, it flew only days before the Indonesian invasion. The Indonesian flag was then used until 1999, and the UN flag during the transition to restored independence.',
     },
@@ -5362,6 +5392,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1918,
       toYear: 1920,
       flagUrl: fp('Flag_of_Armenia_(1918–1922).svg'),
+      sameFlagAs: 1990,
       label: 'First Republic of Armenia',
       note: 'The short-lived First Republic adopted this tricolour in 1918 — the exact design restored as the modern flag, making it the direct ancestor of today\'s banner.',
     },
@@ -5392,6 +5423,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1918,
       toYear: 1920,
       flagUrl: fp('Flag_of_Azerbaijan_(1918–1920).svg'),
+      sameFlagAs: 1991,
       label: 'Azerbaijan Democratic Republic',
       note: 'The first democratic, parliamentary republic in the Muslim world adopted this turquoise-red-green tricolour in 1918 — revived almost unchanged after 1991.',
     },
@@ -5500,6 +5532,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1997,
       toYear: 2001,
       flagUrl: fp('Flag_of_Turkmenistan_(1997-2001).svg'),
+      sameFlagAs: 2001,
       label: 'Olive-branch version',
       note: 'Amended in 1997 to add two crossed olive branches beneath the carpet guls, marking the UN\'s recognition of Turkmenistan\'s permanent neutrality.',
     },
@@ -5512,7 +5545,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     },
     {
       fromYear: 1953,
-      toYear: 1973,
+      toYear: 1974,
       flagUrl: fp('Flag_of_the_Turkmen_Soviet_Socialist_Republic_(1953–1973).svg'),
       label: 'Turkmen SSR (carpet stripe)',
       note: 'A red flag with two light-blue stripes and a band of Turkmen carpet ornamentation — a Soviet nod to the republic\'s famous carpet industry, foreshadowing the modern flag.',
@@ -5859,6 +5892,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1948,
       toYear: 1970,
       flagUrl: fp('Flag_of_Cambodia_(1948-1970).svg'),
+      sameFlagAs: 1993,
       label: 'Kingdom of Cambodia (independence)',
       note: 'A blue-red-blue tricolour with a white Angkor Wat on the central band, adopted on independence from France — the original of the design used today.',
     },
@@ -5930,10 +5964,10 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     },
     {
       fromYear: 1782,
-      toYear: 1855,
+      toYear: 1817,
       flagUrl: fp('Flag_of_Thailand_(1782).svg'),
-      label: 'Plain red flag',
-      note: 'A plain red field was Siam\'s earliest national and merchant flag, its origins tracing back to the 17th century under King Narai.',
+      label: 'Red flag with white chakra',
+      note: 'Siam\'s plain red flag went back to the 17th century under King Narai. Rama I, founder of the Chakri dynasty, added a white chakra (the discus of Vishnu) in 1782, and around 1817 Rama II placed a white elephant inside it.',
     },
     {
       fromYear: 1350,
@@ -6016,6 +6050,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
     {
       fromYear: 1945, toYear: 1946,
       flagUrl: fp("Flag_of_Laos.svg"),
+      sameFlagAs: 1975,
       label: "Lao Issara",
       note: "The 'Free Lao' provisional government that briefly declared independence before the French returned.",
     },

@@ -8,8 +8,8 @@
 // argument is never marked wrong. When unsure, a country goes in `maybe`.
 //
 // Deliberately NOT derived from FLAG_ATTRIBS: its `crescent` and `cross`
-// flags are loose (it marks Saudi Arabia, Kazakhstan, Afghanistan and Brunei
-// as crescent flags, for example).
+// flags are loose (it counts Brunei's crest, Nepal's moon and Iran's emblem as
+// crescents, and saltires and Slovakia's shield as crosses, for example).
 
 export interface Fact { yes: string[]; maybe?: string[] }
 
@@ -201,7 +201,9 @@ export const FACTS = {
   // A plain crescent moon is part of the flag's design.
   flagCrescent: {
     yes: ['TR', 'TN', 'DZ', 'PK', 'MY', 'MV', 'AZ', 'MR', 'LY', 'KM', 'TM', 'UZ', 'SG'],
-    maybe: ['BN', 'NP', 'MN', 'IR'], // inside a crest, a stylised moon, or a symbol read as crescents
+    // inside a crest, a stylised moon, a symbol read as crescents, or a small
+    // one in a coat of arms (Moldova's aurochs shield, Croatia's crown)
+    maybe: ['BN', 'NP', 'MN', 'IR', 'MD', 'HR'],
   },
   // A cross (Nordic, Greek, St George's, a cross in the Union Jack...).
   flagCross: {
@@ -330,7 +332,7 @@ export const FACTS = {
       'BR', 'CL', 'CU', 'DM', 'GD', 'HN', 'PA', 'PY', 'KN', 'SR', 'US', 'VE',
       'AU', 'MH', 'FM', 'NR', 'NZ', 'PG', 'WS', 'SB', 'TV',
     ],
-    maybe: ['BO', 'EC', 'SV', 'NI', 'TW', 'HR', 'NP'],
+    maybe: ['BO', 'EC', 'SV', 'NI', 'TW', 'HR', 'NP', 'MD'],
   },
 
   // ── Capitals ──────────────────────────────────────────────────────────────

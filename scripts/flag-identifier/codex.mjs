@@ -634,7 +634,7 @@ export const CODEX_LINES = {
   "cx:WS:NZ Trust Territory": 'unionjack canton / blue red white / circle plant',
   "cx:WS:German Samoa": 'hstripes / black white red / emblem animal',
   "cx:SB:Protectorate Blue Ensign": 'unionjack canton / blue red white / emblem',
-  "cx:TV:1996 republican variant": 'hstripes hoist / lightblue red white / star emblem',
+  "cx:TV:1995 republican variant": 'hstripes hoist / lightblue red white / star emblem',
   "cx:VU:British New Hebrides": 'unionjack canton / blue red white / circle writing crown?',
   "hist:cisalpine": 'vstripes / green white red / ',
   "hist:florence": 'plain / white red / fleur',

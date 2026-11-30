@@ -70,7 +70,7 @@ const FAMILY_DEFS: Family[] = [
     maybe: ['HR','LI','MT','PT','SM','RS','ES','VA','BZ','BO','DO','EC','SV','GT','HT','MX','PY','UY','BT','KH','KP','LK','GQ','FJ'] },
   // ── Emblems ──────────────────────────────────────────────────────────────
   { id: 'crescent',   label: 'Crescent & Star',     kin: 'star', codes: ['TR','PK','MY','TN','DZ','AZ','TM','MR','LY','KM','SG','UZ'],
-    maybe: ['MV','BN','NP','IR','MN'] },
+    maybe: ['MV','BN','NP','IR','MN','MD','HR'] }, // Moldova's and Croatia's are small, in the arms
   { id: 'one-star',   label: 'Single Star',         kin: 'star', codes: ['VN','MA','SO','GH','SN','BF','CM','LR','TG','SS','CL','CU','DJ','MZ','AO','GW','CD',
     'TL','ET','MM','KP','ZW','IL','JO','NR','MH','SR','CF'] },
   { id: 'south-cross',label: 'Southern Cross',      kin: 'star', codes: ['AU','NZ','PG','WS'], maybe: ['BR','SB'] },
