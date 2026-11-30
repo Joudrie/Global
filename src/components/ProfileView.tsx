@@ -19,6 +19,7 @@ import { profileLink } from "../profile/link"
 import type { PlayerProfile } from "../account/profiles"
 import { todayString } from "../utils/prng"
 import { useBackToClose } from "../utils/backClose"
+import { keepTabInside } from "../utils/focusTrap"
 
 /* The profile, laid out the same for the player's own and, read-only, for
    anyone else's: a slim banner with Edit profile and the save-card button on
@@ -461,20 +462,21 @@ function BadgeGrid({ badges, onOpen }: { badges: Badge[]; onOpen: (id: string) =
  *  tap outside closes it, focus goes back. No ads, ever. */
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const head = useRef<HTMLHeadingElement>(null)
+  const dialog = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
   close.current = onClose
   useBackToClose(onClose) // the phone's Back closes the sheet, not the page
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
     head.current?.focus()
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current() }
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current(); else keepTabInside(e, dialog.current) }
     document.addEventListener("keydown", onKey)
     return () => { document.removeEventListener("keydown", onKey); back?.focus?.() }
   }, [])
   return createPortal(
     <div style={{ position: "fixed", inset: 0, zIndex: 65, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
       <div aria-hidden onClick={() => close.current()} style={{ position: "absolute", inset: 0, background: tint(T.text, 0.32) }} />
-      <div role="dialog" aria-modal="true" aria-labelledby="pf-sheet-title" className="pf-sheet"
+      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="pf-sheet-title" className="pf-sheet"
         style={{ position: "relative", width: "100%", maxWidth: 720, margin: "0 auto", maxHeight: "80vh", overflowY: "auto", padding: "8px 16px calc(24px + env(safe-area-inset-bottom, 0px))",
           background: T.surface, borderTop: `1px solid ${T.line}`, borderRadius: "16px 16px 0 0" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -554,18 +556,19 @@ function PinPicker({ data, own, onClose }: { data: ProfileData; own: OwnControls
 /** Every published flag, bigger: a plain full-screen page with Done. */
 function FlagsPage({ data, own, onClose }: { data: ProfileData; own?: OwnControls; onClose: () => void }) {
   const head = useRef<HTMLHeadingElement>(null)
+  const dialog = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
   close.current = onClose
   useBackToClose(onClose) // the phone's Back closes the page, not the site
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
     head.current?.focus()
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current() }
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current(); else keepTabInside(e, dialog.current) }
     document.addEventListener("keydown", onKey)
     return () => { document.removeEventListener("keydown", onKey); back?.focus?.() }
   }, [])
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-labelledby="pf-flags-title"
+    <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="pf-flags-title"
       style={{ position: "fixed", inset: 0, zIndex: 60, background: T.bg, display: "flex", flexDirection: "column", maxWidth: 720, margin: "0 auto" }}>
       <header style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 8px 8px 16px", borderBottom: `1px solid ${T.line}` }}>
         <h2 id="pf-flags-title" ref={head} tabIndex={-1} className="geo-display" style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 20, fontWeight: 700, color: T.text, outline: "none", overflowWrap: "anywhere" }}>

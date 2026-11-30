@@ -4,6 +4,7 @@ import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { useBackToClose } from "../utils/backClose"
+import { keepTabInside } from "../utils/focusTrap"
 
 /* Pieces Explore's screen (./ExploreScreen.tsx) and Flag Studio's "Post to
    Explore" sheet (./ExplorePost.tsx) share: the sheet itself, the sign-in
@@ -19,13 +20,14 @@ export const EX_ACCENT = ACCENT.play
  *  behind doesn't scroll while it's open. */
 export function Sheet({ title, onClose, children, wide = false }: { title: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null)
+  const dialog = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
   close.current = onClose
   useBackToClose(onClose) // the phone's Back closes the sheet, not the page
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
     heading.current?.focus()
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current() }
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current(); else keepTabInside(e, dialog.current) }
     document.addEventListener("keydown", onKey)
     const body = document.body.style.overflow
     document.body.style.overflow = "hidden"
@@ -39,7 +41,7 @@ export function Sheet({ title, onClose, children, wide = false }: { title: React
     <div className="ex-layer">
       <style>{EXPLORE_CSS}</style>
       <div className="ex-scrim" onClick={() => close.current()} aria-hidden="true" />
-      <div role="dialog" aria-modal="true" aria-labelledby="ex-sheet-title" className={`ex-sheet${wide ? " wide" : ""}`}>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="ex-sheet-title" className={`ex-sheet${wide ? " wide" : ""}`}>
         <div className="ex-sheet-head">
           <h2 id="ex-sheet-title" ref={heading} tabIndex={-1}>{title}</h2>
           <button type="button" className="ex-icon" onClick={() => close.current()} aria-label="Close"><X size={20} aria-hidden /></button>
