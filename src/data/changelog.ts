@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Every country fact, checked again",
+    items: [
+      "We re-checked all 197 country fun facts against sources: 87 were sharpened or replaced (Estonia's first national online vote was 2007, not 2005; the croissant didn't come from Austria; Istanbul isn't the only city on two continents) and 8 flag-spotting tips were corrected, such as Burundi's stars and Saint Lucia's triangles.",
+      "Many replacements are about the flag itself: why Greece has nine stripes, what the namele leaves on Vanuatu's flag mean, and why Qatar's flag is so long.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Flag Grid on Today, and a faster start",
     items: [
       "Today has a Flag Grid card under the Daily Expedition, showing your squares so far and whether today's grid is done.",
