@@ -2125,6 +2125,31 @@ export function hasUnsavedWork(d: Design, saved: Design[]): boolean {
   return st === "changed" || (st === "new" && !!d.edited)
 }
 
+/** Opening another flag (a template, Random, a flag from My flags) never
+ *  asks: it's one undo step, and Undo brings the flag before it back exactly.
+ *  Leaving the studio drops that history, so leaving asks about every flag
+ *  whose changes would go with it: the one being edited, and each other flag
+ *  in Undo's history as it was last left there. The one being edited first,
+ *  then the most recently left. */
+export function unsavedFlags(d: Design, past: Design[], saved: Design[]): Design[] {
+  const out: Design[] = []
+  const seen = new Set<string>()
+  for (const x of [d, ...[...past].reverse()]) {
+    if (seen.has(x.id)) continue
+    seen.add(x.id)
+    if (hasUnsavedWork(x, saved)) out.push(x)
+  }
+  return out
+}
+
+/** My flags with each of these flags saved (or its saved copy updated), the
+ *  first of them newest. Null when My flags has no room for the new ones. */
+export function saveDesigns(saved: Design[], list: Design[], now = Date.now()): Design[] | null {
+  const fresh = list.filter(d => !saved.some(x => x.id === d.id)).length
+  if (saved.length + fresh > MAX_SAVED) return null
+  return [...list].reverse().reduce((s, d) => saveDesign(s, d, now), saved)
+}
+
 /** My flags with this flag saved: its saved copy replaced, newest first. */
 export function saveDesign(saved: Design[], d: Design, now = Date.now()): Design[] {
   return [{ ...d, edited: true, updated: now }, ...saved.filter(x => x.id !== d.id)]

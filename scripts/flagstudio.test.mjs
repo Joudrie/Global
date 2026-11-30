@@ -1433,6 +1433,38 @@ test('Save: leaving asks only when there is work that is not in My flags', () =>
   assert.equal(S.hasUnsavedWork({ ...d, ratio: 2 }, saved), true, 'changed since it was saved')
 })
 
+test('Opening another flag never asks; leaving asks about every flag whose changes Undo still holds', () => {
+  // An edited flag, then a template over it, then Random over that: each a step in Undo's history.
+  const mine = { ...savedDesign('Mine'), id: 'mine' }                 // edited, never saved
+  const edited = { ...mine, parts: { 0: { f: '#c8102e' } } }           // a later step of it
+  const tpl = S.newDesign('real:se', 'New Sweden')                     // untouched template
+  const rnd = S.randomDesign([], () => 0.4)                            // untouched random flag
+  // Only the flag being edited, and it has nothing unsaved: an untouched template asks nothing.
+  assert.deepEqual(S.unsavedFlags(tpl, [], []), [])
+  // The edited flag is in Undo's history under the template and the random flag: leaving asks about it, as last left.
+  const lost = S.unsavedFlags(rnd, [mine, edited, tpl], [])
+  assert.deepEqual(lost.map(d => d.id), ['mine'])
+  assert.equal(lost[0].parts[0].f, '#c8102e', 'its last state, not an earlier one')
+  // The flag being edited comes first, then the most recently left.
+  const other = { ...savedDesign('Other'), id: 'other' }
+  const now = { ...tpl, edited: true, parts: { 1: { f: '#000000' } } }
+  assert.deepEqual(S.unsavedFlags(now, [mine, other, tpl], []).map(d => d.id), [now.id, 'other', 'mine'])
+  // A flag saved as it was left asks nothing; saved, then changed again, it does.
+  const saved = S.saveDesign([], edited)
+  assert.deepEqual(S.unsavedFlags(rnd, [mine, edited, tpl], saved), [])
+  assert.deepEqual(S.unsavedFlags(rnd, [edited, { ...edited, ratio: 2 }, tpl], saved).map(d => d.id), ['mine'])
+  // Undo back to the saved flag: it reads as saved, and the template it came back from asks nothing.
+  assert.equal(S.saveStateOf(edited, saved), 'saved')
+  assert.deepEqual(S.unsavedFlags(edited, [tpl], saved), [])
+  // Save and leave saves them all, the first one newest; My flags must have room for the new ones.
+  const both = S.saveDesigns([], [now, other], 7000)
+  assert.deepEqual(both.map(d => d.id), [now.id, 'other'])
+  assert.ok(both.every(d => S.saveStateOf(d, both) === 'saved'))
+  const full = Array.from({ length: S.MAX_SAVED }, (_, i) => ({ ...savedDesign(`F${i}`), id: `f${i}` }))
+  assert.equal(S.saveDesigns(full, [now]), null)
+  assert.equal(S.saveDesigns(full, [{ ...full[3], name: 'Renamed' }])?.[0].name, 'Renamed', 'one already saved always fits')
+})
+
 test('Save as a new flag: a copy with its own id and name, beside the original, which stays as it was saved', () => {
   const d = savedDesign('New Albania')
   const saved = S.saveDesign([], d)

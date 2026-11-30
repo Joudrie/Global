@@ -20,7 +20,7 @@ import {
   armsHidePart, armsSetPartColour, armsColourList, armsRecolourAll, armsResetColours, loadArmsParts, armsPartsLoaded, pruneArmsEdits,
   overlayFlip, flipOverlay, mirrorOverlay, shuffleColours, pickContrasting, rerollKind, withDuplicate, sameRatio, patternOf,
   canLift, liftGroups, liftParts, liftPieces, canPutBack, putBackPiece, pieceSetColour, pieceThing, partCount,
-  saveStateOf, hasUnsavedWork, saveDesign, saveAsNew, roomToSave, MAX_SAVED,
+  saveStateOf, hasUnsavedWork, unsavedFlags, saveDesign, saveDesigns, saveAsNew, roomToSave, MAX_SAVED,
 } from "../utils/flagStudio"
 import { PATTERNS, STAR_KINDS, STAR_SHAPES, patternInfo, patternPath, patternShape, patternName, patternNote, cleanPattern, rerollPattern, rowsLayout } from "../utils/starPatterns"
 import type { PatternKind, StarPattern } from "../utils/starPatterns"
@@ -637,7 +637,6 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   // → "Saving on this device"). The flag being edited is a draft until it's
   // saved: "new" (not in My flags), "saved", or "changed" since it was saved.
   const saveState: SaveState = useMemo(() => saveStateOf(design, saved), [design, saved])
-  const unsaved = useMemo(() => hasUnsavedWork(design, saved), [design, saved])
 
   // A shared link opened over a draft that was changed and never saved: that
   // draft stays on the device until the shared flag is changed or another
@@ -742,35 +741,30 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     setFuture(f => f.slice(1))
   }, [future, design, keepWords])
 
-  // `stay` keeps the phone on the tab it's on: Templates stays put, so several
-  // can be tried in a row (the flag is pinned above the list).
+  // Opening another flag (a template, Random, a flag from My flags) never
+  // asks first: it's one undo step like any other, and Undo brings back the
+  // flag before it exactly as it was, name, motto and nation included (see
+  // undo: a step back to another flag takes that flag whole). Only leaving the
+  // studio asks (see guard). `stay` keeps the phone on the tab it's on:
+  // Templates stays put, so several can be tried in a row (the flag is pinned
+  // above the list).
   const switchTo = (next: Design, stay = false) => {
     keepDraft.current = null
-    setDesign(next)
-    setPast([])
+    setPast(p => [...p.slice(-99), design])
     setFuture([])
+    setDesign(next)
     setSel(null)
     setMultiMode(false)
     setShareUrl(null)
     if (!wide && !stay) setTab("edit")
   }
-  const pickTemplate = (next: Design) => guard("switch", () => {
+  const pickTemplate = (next: Design) => {
     switchTo(next, true)
     if (!wide) setNotice(`${next.name === "My flag" ? "That layout" : next.name.replace(/^New /, "")} is on the flag.`, { label: "Edit this flag", run: () => setTab("edit") })
-  })
+  }
 
-  // Random is one undo step like any other: Undo brings back the flag before
-  // it. Over a flag with unsaved changes it asks first, like opening another flag.
-  const randomize = () => guard("switch", () => {
-    keepDraft.current = null
-    setPast(p => [...p.slice(-99), design])
-    setFuture([])
-    setDesign(randomDesign(EMBLEMS.map(e => e.code)))
-    setSel(null)
-    setMultiMode(false)
-    setShareUrl(null)
-    if (!wide) setTab("edit")
-  })
+  // Random is one undo step like any other: Undo brings back the flag before it.
+  const randomize = () => switchTo(randomDesign(EMBLEMS.map(e => e.code)))
 
   // ── Saving ──
   // Save puts the flag in My flags (private: this device, and the player's
@@ -800,15 +794,20 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     return true
   }
 
-  // Leaving the studio, or opening another flag, with changes that aren't in
-  // My flags asks first (never for an untouched template or a random flag).
-  // `back`: asked because the phone's Back took the studio off its history entry.
-  type Ask = { why: "leave" | "switch"; go: () => void; back?: boolean }
+  // Leaving the studio (and only that) with changes that aren't in My flags
+  // asks first: changes to the flag being edited, or to a flag opened over
+  // since, which Undo could still bring back but leaving loses (never for an
+  // untouched template or a random flag). `lost`: those flags, this one
+  // first. `back`: asked because the phone's Back took the studio off its
+  // history entry.
+  type Ask = { lost: Design[]; go: () => void; back?: boolean }
   const [ask, setAsk] = useState<Ask | null>(null)
-  const unsavedRef = useRef(unsaved)
-  unsavedRef.current = unsaved
-  function guard(why: Ask["why"], go: () => void) {
-    if (unsavedRef.current) setAsk({ why, go })
+  const latest = useRef({ design, past, saved })
+  latest.current = { design, past, saved }
+  const lostWork = () => unsavedFlags(latest.current.design, latest.current.past, latest.current.saved)
+  function guard(go: () => void) {
+    const lost = lostWork()
+    if (lost.length) setAsk({ lost, go })
     else go()
   }
 
@@ -828,7 +827,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       if (window.history.state?.globalio === GUARD) return // a view over the studio closed (Wave it)
       const then = exitTo.current
       if (then) { exitTo.current = null; then(); return }
-      if (unsavedRef.current) setAsk({ why: "leave", go: () => goBackRef.current(), back: true })
+      const lost = lostWork()
+      if (lost.length) setAsk({ lost, go: () => goBackRef.current(), back: true })
       else goBackRef.current()
     }
     window.addEventListener("popstate", onPop)
@@ -845,12 +845,27 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     exitTo.current = fn
     window.history.back()
   }
-  const goBack = () => guard("leave", () => leaveThen(onBack))
+  /** Leave for another screen (Back, Explore…), asking first when work would be lost. */
+  const leaveTo = (fn: () => void) => guard(() => leaveThen(fn))
+  const goBack = () => leaveTo(onBack)
+  /** "Save and leave": every flag the question was about, into My flags at once. */
+  const saveLost = (lost: Design[]): boolean => {
+    const out = saveDesigns(saved, lost)
+    if (!out) { setNotice(`My flags is full (${MAX_SAVED} flags). Delete one there to save ${lost.length > 1 ? "these flags" : "this flag"}.`); return false }
+    pendingSave.current = null
+    keepDraft.current = null
+    if (!saveStore({ current: design, saved: out })) {
+      setNotice("Your device's storage is full, so this flag couldn't be saved. Delete a few flags in My flags, or use smaller pictures.")
+      return false
+    }
+    setSaved(out)
+    return true
+  }
   const finishAsk = (choice: "save" | "discard" | "stay") => {
     const a = ask
     if (!a) return
     if (choice === "stay") { setAsk(null); if (a.back) pushGuard(); return }
-    if (choice === "save" && !saveFlag()) return
+    if (choice === "save" && !saveLost(a.lost)) return
     setAsk(null)
     a.go()
   }
@@ -2531,8 +2546,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
           {posting && (
             <Suspense fallback={<div className="fs-loading" role="status" style={{ position: "fixed", zIndex: 80, background: T.bg }}>Opening…</div>}>
               <ExplorePost design={design} onClose={() => setPosting(false)}
-                onOpenExplore={id => { setPosting(false); leaveThen(() => onExplore?.(id)) }}
-                onPickUsername={() => { setPosting(false); leaveThen(() => onPickUsername?.()) }} />
+                onOpenExplore={id => { setPosting(false); leaveTo(() => onExplore?.(id)) }}
+                onPickUsername={() => { setPosting(false); leaveTo(() => onPickUsername?.()) }} />
             </Suspense>
           )}
         </>)}
@@ -2669,15 +2684,15 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     layers: layersPanel,
     export: exportPanel,
     mine: <MinePanel saved={saved} current={design} state={saveState} onSave={() => saveFlag()}
-      onOpen={d => (d.id === design.id ? setTab("edit") : guard("switch", () => switchTo(d)))}
+      onOpen={d => (d.id === design.id ? setTab("edit") : switchTo(d))}
       onDelete={id => setSaved(saved.filter(d => d.id !== id))} onDuplicate={duplicateSaved}
-      onExplore={onExplore ? () => leaveThen(() => onExplore()) : undefined} />,
+      onExplore={onExplore ? () => leaveTo(() => onExplore()) : undefined} />,
   }
 
   const leftTabs: [Tab, string][] = [["templates", "Templates"], ["symbols", "Symbols"], ["emblems", "Emblems"], ["layers", "Layers"], ["mine", "My flags"]]
   const phoneTabs: [Tab, string][] = [["edit", "Edit"], ["layers", "Layers"], ["templates", "Templates"], ["symbols", "Symbols"], ["emblems", "Emblems"], ["export", "Export"], ["mine", "My flags"]]
   const leftTab: Tab = leftTabs.some(([t]) => t === tab) ? tab : "templates"
-  const askDialog = ask && <AskDialog why={ask.why} changed={saveState === "changed"} onChoose={finishAsk} />
+  const askDialog = ask && <AskDialog lost={ask.lost} current={design.id} saved={saved} onChoose={finishAsk} />
 
   return wide ? (
     <div className="fs-root" ref={rootRef}>
@@ -3206,9 +3221,11 @@ function EmblemsPanel({ mode, onMode, arms, onAdd, onAddArms, onError }: {
   )
 }
 
-/** Leaving the studio, or opening another flag, with changes that aren't in
- *  My flags: save first, go on without saving, or stay. Escape stays. */
-function AskDialog({ why, changed, onChoose }: { why: "leave" | "switch"; changed: boolean; onChoose: (c: "save" | "discard" | "stay") => void }) {
+/** Leaving the studio with changes that aren't in My flags: save first, leave
+ *  without saving, or stay. `lost`: the flags it's about, the one being
+ *  edited first when it's one of them; any other is a flag opened over since,
+ *  which Undo could still bring back. Escape stays. */
+function AskDialog({ lost, current, saved, onChoose }: { lost: Design[]; current: string; saved: Design[]; onChoose: (c: "save" | "discard" | "stay") => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const choose = useRef(onChoose)
   choose.current = onChoose
@@ -3228,18 +3245,22 @@ function AskDialog({ why, changed, onChoose }: { why: "leave" | "switch"; change
     window.addEventListener("keydown", onKey, true)
     return () => { window.removeEventListener("keydown", onKey, true); back?.focus?.() }
   }, [])
-  const leave = why === "leave"
+  const here = lost.some(d => d.id === current)
+  const others = lost.filter(d => d.id !== current)
+  const named = (d: Design) => `“${d.name.trim() || "Untitled"}”`
+  const changed = here && saved.some(d => d.id === current)
+  const text = !others.length
+    ? (changed ? "Your latest changes to this flag aren't in My flags yet." : "This flag isn't in My flags yet.")
+    : `${here ? "This flag and " : ""}${others.length === 1 ? named(others[0]) : `${others.length} flags you changed earlier`}${here || others.length > 1 ? " aren't" : " isn't"} in My flags yet.`
+      + ` ${others.length === 1 ? "Undo brings it back" : "Undo brings them back"} while you're here, but not once you leave.`
   return (
     <div className="fs-ask-layer">
       <div className="fs-ask-scrim" onClick={() => onChoose("stay")} aria-hidden="true" />
       <div ref={ref} className="fs-ask" role="alertdialog" aria-modal="true" aria-labelledby="fs-ask-title" aria-describedby="fs-ask-text">
-        <h2 id="fs-ask-title">{leave ? "Leave without saving?" : "Open another flag without saving?"}</h2>
-        <p id="fs-ask-text">
-          {changed ? "Your latest changes to this flag aren't in My flags yet." : "This flag isn't in My flags yet."}
-          {leave ? "" : changed ? " Opening another flag loses them." : " Opening another flag replaces it."}
-        </p>
-        <button className="fs-primary" onClick={() => onChoose("save")}><Save size={17} /> {leave ? "Save and leave" : "Save and continue"}</button>
-        <button className="fs-secondary" onClick={() => onChoose("discard")}>{leave ? "Leave without saving" : "Continue without saving"}</button>
+        <h2 id="fs-ask-title">Leave without saving?</h2>
+        <p id="fs-ask-text">{text}</p>
+        <button className="fs-primary" onClick={() => onChoose("save")}><Save size={17} /> {lost.length > 1 ? `Save ${lost.length} flags and leave` : "Save and leave"}</button>
+        <button className="fs-secondary" onClick={() => onChoose("discard")}>Leave without saving</button>
         <button className="fs-secondary quiet" onClick={() => onChoose("stay")}>Keep editing</button>
       </div>
     </div>
