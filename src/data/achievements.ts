@@ -27,8 +27,10 @@ export interface AchievementFacts {
   perfectDaily: boolean
   /** Games launched or finished, whichever count is higher. */
   games: number
-  /** Flags pulled in Flag Gacha. */
+  /** Flags pulled in Flag Gacha, across every album. */
   collected: number
+  /** Flag Gacha sets finished ("europe", "world", "us-states"…; src/utils/gacha.ts GACHA_SETS). */
+  gachaSets: string[]
   /** Designs saved in Flag Studio. */
   designs: number
   /** Best score for a game id (the highest of its tiers/modes), or 0. */
@@ -52,6 +54,11 @@ export interface Achievement {
 }
 
 export const SET_CROWNS = ["world", "europe", "africa", "asia", "americas", "oceania", "middle-east"]
+
+/** A Flag Gacha set badge: unlocked once every flag in the set is collected. */
+function gachaSet(set: string, title: string, how: string, icon: string): Achievement {
+  return { id: `gacha-set-${set}`, title, how, icon, game: "gacha", group: "Flag Gacha", check: f => f.gachaSets.includes(set) }
+}
 
 export const ACHIEVEMENTS: Achievement[] = [
   // The Daily Game and streaks
@@ -97,9 +104,28 @@ export const ACHIEVEMENTS: Achievement[] = [
   // Other games
   { id: "forgery-20", title: "Forgery Expert", how: "Score 20 in Flag Forgery.", icon: "forgery", game: "forgery", group: "More games", check: f => f.best("forgery") >= 20 },
   { id: "composer-5", title: "Tile master", how: "Reach level 5 in Tile Flipper.", icon: "composer", game: "composer", group: "More games", check: f => f.best("composer", "level") >= 5 },
-  { id: "gacha-25", title: "Collector", how: "Collect 25 flags in Flag Gacha.", icon: "gacha", game: "gacha", group: "More games", check: f => f.collected >= 25 },
   { id: "studio-first", title: "Flag designer", how: "Save a design in Flag Studio.", icon: "flagstudio", game: "flagstudio", group: "More games", check: f => f.designs >= 1 },
   { id: "games-50", title: "Seasoned player", how: "Play 50 games.", icon: "quickplay", game: null, group: "More games", check: f => f.games >= 50 },
+
+  // Flag Gacha: a badge for every finished set (the world, its six regions and
+  // each regional album; src/utils/gacha.ts GACHA_SETS). The count in each
+  // `how` is checked against the set in scripts/profiles.test.mjs.
+  { id: "gacha-25", title: "Collector", how: "Collect 25 flags in Flag Gacha.", icon: "gacha", game: "gacha", group: "Flag Gacha", check: f => f.collected >= 25 },
+  gachaSet("world", "Around the world", "Collect all 197 country flags in Flag Gacha.", "globe"),
+  gachaSet("africa", "All of Africa", "Collect all 54 African flags in Flag Gacha.", "map"),
+  gachaSet("americas", "Pan-American", "Collect all 35 flags of the Americas in Flag Gacha.", "map"),
+  gachaSet("asia", "Across Asia", "Collect all 33 Asian flags in Flag Gacha.", "map"),
+  gachaSet("europe", "Grand tour of Europe", "Collect all 46 European flags in Flag Gacha.", "map"),
+  gachaSet("middle-east", "Crossroads", "Collect all 15 Middle Eastern flags in Flag Gacha.", "map"),
+  gachaSet("oceania", "Island hopper", "Collect all 14 flags of Oceania in Flag Gacha.", "map"),
+  gachaSet("us-states", "All 50 states", "Collect all 50 US state flags in Flag Gacha.", "flag"),
+  gachaSet("ca-provinces", "Coast to coast to coast", "Collect all 13 flags of Canada's provinces and territories in Flag Gacha.", "flag"),
+  gachaSet("mx-states", "From Baja to Yucatán", "Collect all 32 Mexican state flags in Flag Gacha.", "flag"),
+  gachaSet("br-states", "Twenty-seven stars", "Collect all 27 Brazilian state flags in Flag Gacha.", "flag"),
+  gachaSet("de-states", "All 16 Länder", "Collect all 16 German state flags in Flag Gacha.", "flag"),
+  gachaSet("es-regions", "Every corner of Spain", "Collect all 19 Spanish regional flags in Flag Gacha.", "flag"),
+  gachaSet("jp-prefectures", "All 47 prefectures", "Collect all 47 Japanese prefecture flags in Flag Gacha.", "flag"),
+  gachaSet("au-states", "Down Under", "Collect all 8 flags of Australia's states and territories in Flag Gacha.", "flag"),
 ]
 
 export const achievementById = (id: string) => ACHIEVEMENTS.find(a => a.id === id)

@@ -371,7 +371,7 @@ test('every icon-only button has a name', () => {
 test('modal sheets keep Tab inside, close on Escape and hand the focus back', () => {
   const trap = read('src/utils/focusTrap.ts')
   assert.match(trap, /if \(modals\.length && modals\[modals\.length - 1\] !== root\) return/, 'only the top sheet holds the keyboard')
-  const sheets = { 'src/components/ExploreParts.tsx': 1, 'src/components/ProfileEditor.tsx': 1, 'src/components/ProfileView.tsx': 2 }
+  const sheets = { 'src/components/ExploreParts.tsx': 1, 'src/components/ProfileEditor.tsx': 1, 'src/components/ProfileView.tsx': 2, 'src/components/FlagGachaScreen.tsx': 1 }
   for (const [f, n] of Object.entries(sheets)) {
     const s = read(f)
     assert.equal(s.match(/if \(e\.key === "Escape"\) close\.current\(\); else keepTabInside\(e, dialog\.current\)/g)?.length, n, f)

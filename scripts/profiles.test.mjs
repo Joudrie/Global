@@ -25,6 +25,8 @@ const A = await src('accounts.ts')
 const { mergeSnapshots, MAIN_KEY, ruleFor } = await src('utils/mergeProgress.ts')
 const { encodeDesign, decodeDesign } = await src('utils/flagStudio.ts')
 const { FLAGS } = await src('data/flags.ts')
+const G = await src('utils/gacha.ts')
+const { GACHA_SETS } = G
 
 const S = v => JSON.stringify(v)
 const main = (over = {}) => S({
@@ -165,8 +167,59 @@ test('achievements earned from a save, and only new ones', () => {
   // Every achievement has an icon, a group and a way to get it; ids are unique.
   const ids = ACHIEVEMENTS.map(a => a.id)
   assert.equal(new Set(ids).size, ids.length)
-  assert.ok(ACHIEVEMENTS.length >= 20 && ACHIEVEMENTS.length <= 30)
+  // About 30 for the games, plus Flag Gacha's set badges (one per set).
+  assert.ok(ACHIEVEMENTS.length >= 20 && ACHIEVEMENTS.length <= 30 + GACHA_SETS.length, `${ACHIEVEMENTS.length} achievements`)
   for (const a of ACHIEVEMENTS) assert.ok(a.title && a.how && a.icon && a.group && /^[a-z0-9-]+$/.test(a.id), a.id)
+})
+
+// ── Flag Gacha set badges ───────────────────────────────────────────────────
+
+const gachaSnap = save => ({ globalio_gacha: S(save) })
+const setCodes = id => [...G.setById(id).codes]
+
+test('Flag Gacha: every set has one badge, worded with its real count, in the Flag Gacha group', () => {
+  const badges = ACHIEVEMENTS.filter(a => a.id.startsWith('gacha-set-'))
+  assert.deepEqual(badges.map(a => a.id).sort(), GACHA_SETS.map(s => G.setBadgeId(s.id)).sort(), 'one badge per set, no strays')
+  for (const s of GACHA_SETS) {
+    const a = ACHIEVEMENTS.find(x => x.id === G.setBadgeId(s.id))
+    assert.equal(a.group, 'Flag Gacha', a.id)
+    assert.equal(a.game, 'gacha', a.id)
+    assert.ok(a.check, `${a.id} unlocks through the normal check`)
+    assert.ok(a.how.includes(`all ${s.codes.length} `), `${a.id}: "${a.how}" should say all ${s.codes.length}`)
+    assert.ok(!/[\u2014\u00b7]/.test(a.title + a.how), `${a.id}: no em dashes or dot separators`)
+  }
+  const titles = badges.map(a => a.title)
+  assert.equal(new Set(titles).size, titles.length, 'every badge title is different')
+  assert.equal(ACHIEVEMENTS.find(a => a.id === 'gacha-25').group, 'Flag Gacha', 'Collector sits with them (same id)')
+  // The six regions and World match the Countries album.
+  assert.equal(G.setById('world').codes.length, FLAGS.length)
+  assert.equal(GACHA_SETS.filter(s => s.album === G.COUNTRIES && s.id !== 'world').reduce((n, s) => n + s.codes.length, 0), FLAGS.length)
+})
+
+test('Flag Gacha: a finished set is a fact, and its badge unlocks; one flag short does not', () => {
+  const europe = setCodes('europe')
+  const almost = { collected: europe.slice(1), xp: 0, tokens: 0, lastDaily: '2026-11-30' }
+  assert.deepEqual(ACH.factsOf(gachaSnap(almost)).gachaSets, [])
+  assert.ok(!ACH.earned(gachaSnap(almost)).includes('gacha-set-europe'))
+  const full = { ...almost, collected: [...europe, 'FR', 'JP'] }
+  assert.deepEqual(ACH.factsOf(gachaSnap(full)).gachaSets, ['europe'])
+  assert.ok(ACH.earned(gachaSnap(full)).includes('gacha-set-europe'))
+  assert.ok(ACH.earned(gachaSnap(full)).includes('gacha-25'), 'and 46 flags is past Collector')
+  // A regional album finishes its own set, and its flags count as collected.
+  const us = { collected: [], albums: { 'us-states': setCodes('us-states') }, xp: 0, tokens: 0, lastDaily: '' }
+  assert.deepEqual(ACH.factsOf(gachaSnap(us)).gachaSets, ['us-states'])
+  assert.equal(ACH.factsOf(gachaSnap(us)).collected, 50)
+  assert.ok(ACH.earned(gachaSnap(us)).includes('gacha-set-us-states'))
+  // Every country: the world and all six regions at once.
+  const world = ACH.factsOf(gachaSnap({ collected: FLAGS.map(f => f.code) }))
+  assert.deepEqual(world.gachaSets.sort(), ['africa', 'americas', 'asia', 'europe', 'middle-east', 'oceania', 'world'])
+  // Junk and codes from another album never finish a set.
+  const junk = { collected: ['us-al', 5, null], albums: { 'us-states': [...setCodes('us-states').slice(1), 'FR', 'us-pr'], 'made-up': ['x'] } }
+  assert.deepEqual(ACH.factsOf(gachaSnap(junk)).gachaSets, [])
+  assert.equal(ACH.factsOf(gachaSnap(junk)).collected, 49, 'only real flags of each album count')
+  for (const bad of ['{', 'null', '[]', '5']) assert.deepEqual(ACH.factsOf({ globalio_gacha: bad }).gachaSets, [], bad)
+  // An old save (countries only, no new fields) reads as before.
+  assert.equal(ST.statsOf(gachaSnap({ collected: ['FR', 'DE'], xp: 50, tokens: 0, lastDaily: '2026-11-26' })).collection, 2)
 })
 
 test('unlocks sync: every unlock from both devices, at the earlier time', () => {

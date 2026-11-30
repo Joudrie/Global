@@ -362,3 +362,157 @@ test('US City Flags: each city shows the flag it flies today', async () => {
   assert.match(city('durham-nc').note, /1989/)
   assert.match(city('milwaukee').note, /1954/)
 })
+
+// ── Flag Gacha: albums, odds, spares and trade-ins (src/utils/gacha.ts) ─────
+
+const G = await src('utils/gacha.ts')
+const { REGIONAL_ALBUMS } = await src('data/gachaAlbums.ts')
+const fs = await import('node:fs')
+/** A fixed stream of "random" numbers, then the last one forever. */
+const rolls = (...xs) => { let i = 0; return () => xs[Math.min(i++, xs.length - 1)] }
+const blank = (over = {}) => G.readGacha({ collected: [], xp: 0, tokens: 1, lastDaily: '2026-11-30', ...over })
+
+test('Flag Gacha albums: Countries first, then complete regional sets of 8 to 50 flags, each with a picture on disk', () => {
+  assert.equal(G.ALBUMS[0].id, G.COUNTRIES)
+  assert.equal(G.ALBUMS[0].codes.length, FLAGS.length)
+  assert.ok(REGIONAL_ALBUMS.length >= 6 && REGIONAL_ALBUMS.length <= 8)
+  const ids = G.ALBUMS.map(a => a.id)
+  assert.equal(new Set(ids).size, ids.length)
+  for (const a of REGIONAL_ALBUMS) {
+    assert.match(a.id, /^[a-z]{2}-[a-z]+$/, a.id)
+    assert.ok(a.codes.length >= 8 && a.codes.length <= 50, `${a.id}: ${a.codes.length} flags`)
+    assert.equal(new Set(a.codes).size, a.codes.length, `${a.id}: no code twice`)
+    const ofCountry = SUB_FLAGS.filter(s => s.countryCode === a.country)
+    // The whole country (the US album is the 50 states, without DC and the territories).
+    const expected = a.country === 'US' ? ofCountry.filter(s => /^us-/.test(s.code) && !['us-dc', 'us-pr', 'us-gu', 'us-vi', 'us-as', 'us-mp'].includes(s.code)) : ofCountry
+    assert.deepEqual([...a.codes], expected.map(s => s.code), `${a.id}: the codes drifted from SUB_FLAGS (src/data/gachaAlbums.ts)`)
+    assert.ok(a.name && a.tab && /^[A-Z].*\.$/.test(a.about), a.id)
+    assert.ok(a.about.includes(String(a.codes.length)) || a.id === 'au-states' || a.id === 'ca-provinces' || a.id === 'es-regions',
+      `${a.id}: "${a.about}" names its count`)
+    for (const code of a.codes) {
+      const s = ofCountry.find(x => x.code === code)
+      assert.ok(s.flagUrl && s.flagUrl.trim(), `${code}: no flag picture`)
+      assert.match(s.flagUrl, /^\/(flags|cf)\//, `${code}: self-hosted`)
+      const file = path.join(ROOT, 'public', decodeURIComponent(s.flagUrl))
+      assert.ok(fs.existsSync(file) && fs.statSync(file).size > 100, `${code}: ${s.flagUrl} is missing or empty`)
+    }
+  }
+  assert.equal(REGIONAL_ALBUMS.find(a => a.id === 'us-states').codes.length, 50)
+})
+
+test('Flag Gacha odds: a missing flag 70% of the time while any are missing, any flag otherwise', () => {
+  const pool = ['a', 'b', 'c', 'd']
+  assert.equal(G.MISSING_CHANCE, 0.7)
+  // Under 0.7 picks from the missing ones; 0.7 and over from the whole album.
+  assert.equal(G.pickPull(pool, ['a', 'b'], rolls(0.69, 0)), 'c')
+  assert.equal(G.pickPull(pool, ['a', 'b'], rolls(0.69, 0.99)), 'd')
+  assert.equal(G.pickPull(pool, ['a', 'b'], rolls(0.7, 0)), 'a', 'a duplicate is still possible')
+  assert.equal(G.pickPull(pool, ['a', 'b'], rolls(0.7, 0.99)), 'd')
+  // A full album: any flag, one roll.
+  assert.equal(G.pickPull(pool, pool, rolls(0.5, 0.9)), 'c')
+  // Nothing yet: every flag is missing either way.
+  assert.equal(G.pickPull(pool, [], rolls(0.1, 0.3)), 'b')
+  // Over many pulls, a half-done album gives a new flag about 0.7 + 0.3 × 0.5 = 85% of the time.
+  const rng = seededRandom('gacha-odds')
+  const album = G.ALBUMS.find(a => a.id === 'us-states').codes
+  const have = album.slice(0, 25)
+  let fresh = 0
+  const N = 20000
+  for (let i = 0; i < N; i++) if (!have.includes(G.pickPull(album, have, rng))) fresh++
+  assert.ok(Math.abs(fresh / N - 0.85) < 0.015, `new ${(fresh / N).toFixed(3)} of the time`)
+  // Every pull is in the album, and every flag can come up.
+  const seen = new Set()
+  for (let i = 0; i < 4000; i++) seen.add(G.pickPull(album, have, rng))
+  assert.deepEqual([...seen].sort(), [...album].sort())
+})
+
+test('Flag Gacha: filling an album takes far fewer pulls with the odds than without', () => {
+  const rng = seededRandom('gacha-fill')
+  const album = G.ALBUMS.find(a => a.id === 'jp-prefectures').codes
+  const fill = pick => { const have = new Set(); let n = 0; while (have.size < album.length) { have.add(pick(have)); n++ } return n }
+  const fair = fill(have => G.pickPull(album, have, rng))
+  const plainRandom = fill(() => album[Math.floor(rng() * album.length)])
+  assert.ok(fair < 80, `47 prefectures in ${fair} pulls`)
+  assert.ok(plainRandom > fair * 2, `${plainRandom} pulls without the odds`)
+})
+
+test('Flag Gacha pulls: a new flag goes in its own album, a duplicate gives XP and a spare', () => {
+  let s = blank()
+  let r = G.addPull(s, 'us-states', 'us-ca')
+  assert.equal(r.dupe, false)
+  assert.deepEqual(r.save.albums['us-states'], ['us-ca'])
+  assert.deepEqual(r.save.collected, [], 'the Countries album is untouched')
+  assert.equal(r.save.xp, G.XP_NEW)
+  r = G.addPull(r.save, 'us-states', 'us-ca')
+  assert.equal(r.dupe, true)
+  assert.equal(r.save.xp, G.XP_NEW + G.XP_DUPE)
+  assert.equal(G.sparesOf(r.save), 1)
+  assert.deepEqual(r.save.albums['us-states'], ['us-ca'])
+  r = G.addPull(r.save, G.COUNTRIES, 'FR')
+  assert.deepEqual(r.save.collected, ['FR'], 'country codes go in `collected`, as they always have')
+  assert.equal(r.save.tokens, 1, 'the free pull is spent by the screen, not here')
+})
+
+test('Flag Gacha trade-ins: 3 spares for a missing flag of your choice, never one you have', () => {
+  assert.equal(G.TRADE_COST, 3)
+  const s = blank({ albums: { 'au-states': ['au-nsw'] }, sparesGot: 4, sparesUsed: 0 })
+  assert.equal(G.trade(s, 'au-states', 'au-nsw'), null, 'already collected')
+  assert.equal(G.trade(s, 'au-states', 'us-ca'), null, 'not in this album')
+  const t = G.trade(s, 'au-states', 'au-vic')
+  assert.deepEqual(t.albums['au-states'], ['au-nsw', 'au-vic'])
+  assert.equal(G.sparesOf(t), 1)
+  assert.equal(t.sparesUsed, 3)
+  assert.equal(t.xp, G.XP_NEW)
+  assert.equal(G.trade(t, 'au-states', 'au-wa'), null, 'one spare left: not enough')
+  assert.equal(G.trade(blank({ sparesGot: 2 }), G.COUNTRIES, 'FR'), null)
+  assert.deepEqual(G.trade(blank({ sparesGot: 3 }), G.COUNTRIES, 'FR').collected, ['FR'])
+  // The screen keeps the cost in this one constant.
+  const screen = fs.readFileSync(path.join(ROOT, 'src/components/FlagGachaScreen.tsx'), 'utf8')
+  assert.ok(!/Trade 3|3 spares/.test(screen), 'the screen uses TRADE_COST, not a 3 of its own')
+})
+
+test('Flag Gacha sets: the last flag of a region finishes it (and the world), a duplicate finishes nothing', () => {
+  const oceania = [...G.setById('oceania').codes]
+  const before = blank({ collected: oceania.slice(1) })
+  assert.equal(G.nearestSet(before).set.id, 'oceania')
+  assert.equal(G.nearestSet(before).left, 1)
+  const after = G.addPull(before, G.COUNTRIES, oceania[0]).save
+  assert.deepEqual(G.newlyCompleted(before, after), ['oceania'])
+  assert.deepEqual(G.newlyCompleted(after, G.addPull(after, G.COUNTRIES, oceania[0]).save), [])
+  const all = FLAGS.map(f => f.code)
+  const last = blank({ collected: all.filter(c => c !== 'FR') })
+  assert.deepEqual(G.newlyCompleted(last, G.addPull(last, G.COUNTRIES, 'FR').save).sort(), ['europe', 'world'])
+  // A trade can finish a set too.
+  const au = blank({ albums: { 'au-states': G.setById('au-states').codes.slice(1) }, sparesGot: 3 })
+  assert.deepEqual(G.newlyCompleted(au, G.trade(au, 'au-states', G.setById('au-states').codes[0])), ['au-states'])
+  assert.equal(G.nearestSet(blank()), null, 'nothing started: no hint')
+})
+
+test('Flag Gacha saves: old saves read as before, junk is cleaned, unknown fields and albums are kept', () => {
+  const old = G.readGacha({ collected: ['FR', 'FR', 'DE'], xp: 50, tokens: 0, lastDaily: '2026-11-26', seeded: true })
+  assert.deepEqual(old.collected, ['FR', 'DE'])
+  assert.equal(old.xp, 50)
+  assert.equal(G.chosenAlbum(old), G.COUNTRIES, 'no choice yet: Countries')
+  assert.equal(G.sparesOf(old), 0)
+  const odd = G.readGacha({ collected: 'x', xp: -4, albums: { 'us-states': ['us-ca', 4], 'from-the-future': ['zz-1'] }, album: 'from-the-future', later: { a: 1 } })
+  assert.deepEqual(odd.collected, [])
+  assert.equal(odd.xp, 0)
+  assert.deepEqual(odd.albums, { 'us-states': ['us-ca'], 'from-the-future': ['zz-1'] })
+  assert.equal(odd.album, 'from-the-future', 'kept as chosen…')
+  assert.equal(G.chosenAlbum(odd), G.COUNTRIES, '…and pulls come from Countries until this version knows it')
+  assert.deepEqual(odd.later, { a: 1 })
+  assert.equal(G.chosenAlbum(G.readGacha({ album: 'jp-prefectures' })), 'jp-prefectures')
+  for (const junk of [null, 5, 'x', []]) assert.deepEqual(G.readGacha(junk).collected, [])
+})
+
+test('Flag Gacha rarity: fixed, every album has legendary flags, and about 28% rare', () => {
+  for (const a of G.ALBUMS) {
+    const r = a.codes.map(c => G.rarityOf(a.id, c))
+    assert.deepEqual(r, a.codes.map(c => G.rarityOf(a.id, c)), `${a.id}: the same every time`)
+    const n = k => r.filter(x => x === k).length
+    assert.ok(n('legendary') >= 1, `${a.id}: a legendary flag`)
+    assert.ok(n('legendary') <= Math.ceil(a.codes.length * 0.15), `${a.id}: legendary stays rare`)
+    if (a.id !== G.COUNTRIES) assert.ok(Math.abs(n('rare') - a.codes.length * 0.28) <= 1, `${a.id}: ${n('rare')} rare`)
+  }
+  assert.equal(G.rarityOf(G.COUNTRIES, 'TV'), 'legendary', 'the small island nations stay legendary')
+})

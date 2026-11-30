@@ -24,6 +24,7 @@ import Avatar, { avatarFor } from "./Avatar"
 import { PROFILE_EVENT, readProfile } from "../profile/local"
 import { FriendDot, friendRequestsLabel, useFriendRequests } from "./FriendDot"
 import { gameSnapshot } from "../utils/snapshot"
+import { nearestSet, readGacha } from "../utils/gacha"
 
 // The Codex tab renders the real Codex directly (no launcher page between).
 // Lazy so the dashboard bundle stays lean — same chunk App.tsx already splits.
@@ -215,6 +216,13 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
   const gameCount = GAME_COUNT
   const todayResult = state.dailyHistory[today]
   const dailyRituals = ["gacha", "funfact"].map(id => REGISTRY.find(r => r.id === id)).filter((e): e is Entry => !!e)
+  // Flag Gacha's card: the started set closest to done ("3 to go for Oceania").
+  const [gachaNext] = useState(() => {
+    try {
+      const next = nearestSet(readGacha(JSON.parse(localStorage.getItem("globalio_gacha") ?? "null")))
+      return next ? `${next.left} to go for ${next.set.name}` : null
+    } catch { return null }
+  })
   const flagGrid = REGISTRY.find(r => r.id === "flaggrid")
 
   // A small fan of flags — the arcade slide's poster art. The back flag only
@@ -367,7 +375,7 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
                   <LineIcon name={e.id} size={18} color={accent} />
                 </span>
                 <div className="geo-display" style={{ fontWeight: 800, fontSize: 15, color: T.text, letterSpacing: "-0.01em" }}>{e.title}</div>
-                <div style={{ color: T.muted, fontSize: 11, marginTop: 2, lineHeight: 1.35 }}>{e.subtitle}</div>
+                <div style={{ color: T.muted, fontSize: 11, marginTop: 2, lineHeight: 1.35 }}>{(isGacha && gachaNext) || e.subtitle}</div>
                 <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: "auto", paddingTop: 9, fontFamily: FONT.display, fontWeight: 700, fontSize: 11.5, color: accent }}>
                   {isGacha ? "Pull now" : "Today's fact"} <span>→</span>
                 </div>
