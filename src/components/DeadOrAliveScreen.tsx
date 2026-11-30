@@ -13,13 +13,44 @@ interface Props { onBack: () => void }
 interface Card { flagUrl: string; name: string; alive: boolean; sub: string }
 
 const ALIVE: Card[] = FLAGS.map(f => ({ flagUrl: f.flagUrl, name: f.name, alive: true, sub: f.region }))
-// Skip "dead" entries that would be misleading: flags identical to a modern
-// country (Weimar = today's Germany), entities that actually STILL EXIST (the
-// Order of Malta and the city of Gouda are "present"), or symbols still flown
-// today (the Wiphala is an official flag of Bolivia; Czechoslovakia's flag is
-// the Czech Republic's, the Kingdom of Libya's is Libya's again; the Ainu
-// flag and Buganda's are flown now). Eras ending "present" are alive too.
-const MISLEADING = new Set(["weimar", "smom", "gouda", "inca-wiphala", "czechoslovakia", "kingdom-libya", "ainu", "buganda"])
+// The game asks whether a flag is still flown today, so a
+// "dead" card must not show a flag that is still flown. Entries whose era ends
+// "present" are alive and never dealt. These are left out too, because the flag
+// shown is still in use or looks the same as one that is (the notes in
+// historicalFlags.ts say which; scripts/data.test.mjs checks the list):
+const MISLEADING = new Set([
+  // the first set: identical to a modern flag (Weimar = Germany, Czechoslovakia
+  // = Czechia, Kingdom of Libya = Libya), the Order of Malta and Gouda (they
+  // exist), and flags flown now (the Wiphala, the Ainu flag, Buganda's)
+  "weimar", "smom", "gouda", "inca-wiphala", "czechoslovakia", "kingdom-libya", "ainu", "buganda",
+  // still a city or town flag
+  "genoa", "florence", "siena", "noli", "duchy-of-ferrara", "free-city-hamburg", "free-city-bremen",
+  "free-city-lubeck", "free-city-frankfurt", "free-city-krakow", "duchy-anhalt", "state-of-cartagena",
+  "lares", "madawaska",
+  // still the flag of a region, state, island or emirate
+  "duchy-of-savoy", "county-nice", "county-provence", "duchy-brittany", "duchy-lorraine", "duchy-burgundy",
+  "styria", "bavaria", "kingdom-saxony", "electorate-hesse", "kingdom-galicia", "kingdom-navarre",
+  "crown-aragon", "principality-catalonia", "kingdom-leon", "kingdom-asturias", "kingdom-majorca",
+  "kingdom-valencia", "margraviate-moravia", "scania", "kingdom-england", "kingdom-scotland", "kingdom-mann",
+  "republic-geneva", "hawaii", "texas-republic", "california-republic", "acre", "state-of-bolivar",
+  "malacca", "dubai-trucial", "abu-dhabi-trucial", "mangareva", "north-solomons", "newfoundland",
+  // still flown by a people, a government-in-exile, a movement or a military service
+  "south-vietnam", "tibet", "ashanti", "crimean-pr", "pontus", "first-east-turkestan", "south-maluku",
+  "belarusian-pr", "patani-pulo", "patriotes-lower-canada", "vermont-republic", "empire-japan",
+  "empire-japan-naval",
+  // still an official national flag, or the same design as one
+  "entre-rios", "treinta-y-tres", "grand-duchy-lithuania", "kingdom-bulgaria", "kingdom-romania",
+  "first-republic-armenia", "azerbaijan-democratic-republic", "old-swiss-confederacy", "dutch-republic",
+  "transjordan", "united-provinces-rio-plata",
+  // looks the same as a flag in use today (Turkey, South Korea, the Philippines,
+  // Nepal, Finland, Yemen, Guinea, Russia, the Netherlands, Poland, Indonesia
+  // and Monaco, Austria, England, Palestine)
+  "arab-federation", "ottoman", "ottoman-egypt", "hatay", "korean-empire", "korean-provisional-gov",
+  "first-philippine-republic", "kingdom-nepal", "kingdom-finland", "libyan-arab-republic", "kingdom-rwanda",
+  "first-slovak-republic", "eastern-rumelia", "duchy-warsaw", "polish-peoples-republic", "kingdom-bohemia",
+  "gorizia", "grand-duchy-berg", "courland", "carinthia", "grand-duchy-hesse", "kingdom-tahiti",
+  "kingdom-georgia",
+])
 const DEAD: Card[]  = HISTORICAL_FLAGS.filter(h => !MISLEADING.has(h.id) && !/present/i.test(h.era))
   .map(h => ({ flagUrl: h.flagUrl, name: h.name, alive: false, sub: h.era }))
 
@@ -101,7 +132,7 @@ export default function DeadOrAliveScreen({ onBack }: Props) {
         right={<HeaderStat label="Streak" accent={ACCENT.play}>{streak}</HeaderStat>} />
 
       <div className="flex-1 flex flex-col items-center justify-center px-5 gap-5">
-        <p style={{ fontSize: 13, color: T.muted }}>Is this a flag of a country that exists today?</p>
+        <p style={{ fontSize: 13, color: T.muted }}>Is this flag still flown today?</p>
 
         <div className="transition-[border-color] duration-200 motion-reduce:transition-none" style={{
           width: 300, maxWidth: "100%", aspectRatio: "3 / 2", borderRadius: 14, overflow: "hidden",

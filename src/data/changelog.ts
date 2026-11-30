@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Historical flags, checked one by one",
+    items: [
+      "All 477 historical flags were checked: 187 corrected, and 5 removed that had no real flag.",
+      "Dead or Alive now asks whether a flag is still flown today, and never shows a flag that still is, such as Catalonia's, Bavaria's or Tibet's.",
+      "Wrong pictures fixed, including the Duchy of Burgundy showing Austria's flag and the Crimean Khanate showing a flag from a video game.",
+      "The historical flags quiz no longer offers a look-alike flag as a wrong answer.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Bigger flags in Flag Timeline",
     items: [
       "The flags you put in order are about four times bigger and are never cropped, so you can count the stars on flags like Brazil's old versions.",

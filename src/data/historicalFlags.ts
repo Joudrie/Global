@@ -23,7 +23,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   // ── Europe & the Mediterranean ──────────────────────────────────────────────
   {
     id: "austria-hungary", name: "Austria-Hungary", era: "1867–1918", region: "Europe",
-    relatedCodes: ["BA", "HU", "CZ", "SK", "SI", "HR"],
+    relatedCodes: ["BA", "HU", "CZ", "SK", "SI", "HR", "PL", "UA", "RO", "RS", "IT", "ME"],
     flagUrl: fp("Civil_ensign_of_Austria-Hungary_(1869-1918).svg"),
     note: "The civil ensign split 50/50, joining the Austrian red-white-red with Hungary's colors and both shields — the Dual Monarchy never agreed on a single flag for the whole empire.",
   },
@@ -65,13 +65,13 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "prussia", name: "Kingdom of Prussia", era: "1701–1918", region: "Europe",
     flagUrl: fp("Flag_of_the_Kingdom_of_Prussia_(1803-1892).svg"), relatedCode: "DE",
-    note: "The black eagle on a white field derives from the Teutonic Knights. Prussia's black-and-white later supplied two of the three colors of the German Empire's flag.",
+    note: "The black eagle on white was the arms of the Prussian kings, and the black-and-white colors go back to the Teutonic Knights' black cross on white. Prussia's black and white later supplied two of the three colors of the German Empire's flag.",
   },
   {
     id: "russian-empire", name: "Russian Empire", era: "1858–1896", region: "Europe",
     relatedCodes: ["FI", "UA", "BY"],
     flagUrl: fp("Flag_of_the_Russian_Empire_(black-yellow-white).svg"),
-    note: "The black-yellow-white 'imperial colors' were drawn from the state coat of arms by Alexander II, before Nicholas II demoted them for the white-blue-red tricolor.",
+    note: "The black-yellow-white 'imperial colors', taken from the state coat of arms, were introduced under Alexander II in 1858. They flew until 1896, when Nicholas II confirmed the white-blue-red tricolor as the national flag.",
   },
   {
     id: "soviet-union", name: "Soviet Union", era: "1922–1991", region: "Europe",
@@ -87,7 +87,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "holy-roman-empire", name: "Holy Roman Empire", era: "962–1806", region: "Europe",
     flagUrl: fp("Banner_of_the_Holy_Roman_Emperor_with_haloes_(1430-1806).svg"), relatedCode: "DE",
-    note: "The black double-headed eagle on gold was the Emperor's banner. Its two heads symbolized claimed authority over both the secular and the spiritual realms.",
+    note: "The black eagle on gold was the Emperor's banner. It became double-headed under Sigismund in the 1430s, while the single-headed eagle was kept for the King of the Romans.",
   },
   {
     id: "venice", name: "Republic of Venice", era: "697–1797", region: "Europe",
@@ -107,12 +107,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "sardinia", name: "Kingdom of Sardinia", era: "1816–1848", region: "Europe",
     flagUrl: fp("Civil_Flag_and_Civil_Ensign_of_the_Kingdom_of_Sardinia_(1816-1848).svg"), relatedCode: "IT",
-    note: "A white field with the red Savoy cross in a blue border. After 1848 Sardinia switched to the tricolor with the Savoy shield, which became the basis of the Kingdom of Italy's flag.",
+    note: "The civil flag and ensign of the Savoyard states: a blue field with the white-on-red cross of Savoy in the canton. In 1848 Sardinia switched to the tricolor with the Savoy shield, which became the basis of the Kingdom of Italy's flag.",
   },
   {
     id: "genoa", name: "Republic of Genoa", era: "1099–1797", region: "Europe",
     flagUrl: fp("Flag_of_Genoa.svg"), relatedCode: "IT",
-    note: "The red cross of St George on white was Genoa's medieval ensign. By one account England paid Genoa in 1190 for the right to fly it for naval protection.",
+    note: "The red cross of St George on white was Genoa's medieval ensign and is still the city's flag. By one account England paid Genoa in 1190 for the right to fly it for naval protection.",
   },
   {
     id: "danzig", name: "Free City of Danzig", era: "1920–1939", region: "Europe",
@@ -127,12 +127,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "florence", name: "Republic of Florence", era: "1115–1532", region: "Europe",
     flagUrl: fp("Flag_of_Florence.svg"), relatedCode: "IT",
-    note: "The red giglio — a stylized lily — on white was the emblem of the medieval commune. Florence reversed the earlier white-on-red Ghibelline lily to mark its Guelph allegiance.",
+    note: "The red giglio, a stylized lily, on white was the emblem of the medieval commune and is still the city's flag. Florence reversed the earlier white-on-red Ghibelline lily to mark its Guelph allegiance.",
   },
   {
     id: "siena", name: "Republic of Siena", era: "1125–1555", region: "Europe",
     flagUrl: fp("Flag_of_Siena.svg"), relatedCode: "IT",
-    note: "The black-and-white Balzana is said to recall the white and black smoke that rose when Siena's legendary founders Senius and Aschius made sacrifices on the city's hills.",
+    note: "The black-and-white Balzana, still Siena's flag, is said to recall the white and black smoke that rose when the city's legendary founders Senius and Aschius made sacrifices on its hills.",
   },
   {
     id: "noli", name: "Republic of Noli", era: "1192–1797", region: "Europe",
@@ -140,14 +140,14 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "One of the smallest and least-known Italian maritime republics, this tiny Ligurian town governed itself for six centuries under the protection of allied Genoa.",
   },
   {
-    id: "duchy-of-savoy", name: "Duchy of Savoy", era: "1416–1860", region: "Europe",
-    flagUrl: fp("Flag_of_Savoie.svg"), relatedCode: "IT",
-    note: "The white cross on red of the House of Savoy, the dynasty that ruled an Alpine state straddling France and Italy and eventually became the royal house of a united Italy.",
+    id: "duchy-of-savoy", name: "Duchy of Savoy", era: "1416–1847", region: "Europe",
+    flagUrl: fp("Flag_of_Savoie.svg"), relatedCode: "IT", relatedCodes: ["FR"],
+    note: "The white cross on red of the House of Savoy, still the flag of Savoie in France. The dynasty ruled an Alpine state straddling France and Italy and became the royal house of a united Italy.",
   },
   {
     id: "duchy-of-modena", name: "Duchy of Modena and Reggio", era: "1452–1859", region: "Europe",
     flagUrl: fp("State_Flag_of_the_Duchy_of_Modena_and_Reggio_(1830-1859).svg"), relatedCode: "IT",
-    note: "Ruled by the Este dynasty and later the Austrian Habsburg-Este line, the duchy flew a tricolour charged with the Este eagle until it was absorbed into unified Italy.",
+    note: "Ruled by the Este dynasty and later the Austrian Habsburg-Este line, whose crowned arms are on this 1830–1859 state flag, until the duchy was absorbed into unified Italy.",
   },
   {
     id: "duchy-of-mantua", name: "Duchy of Mantua", era: "1530–1708", region: "Europe",
@@ -170,14 +170,14 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "A long-lived northern Italian march whose Aleramici marquises led crusades and even briefly held the throne of the Kingdom of Thessalonica.",
   },
   {
-    id: "kingdom-naples", name: "Kingdom of Naples", era: "1442–1816", region: "Europe",
+    id: "kingdom-naples", name: "Kingdom of Naples", era: "1282–1816", region: "Europe",
     flagUrl: fp("Flag_of_the_Kingdom_of_Naples.svg"), relatedCode: "IT",
-    note: "The independent southern kingdom before its 1816 merger with Sicily; its white flag bore the arms of the successive Aragonese, Spanish, and Bourbon dynasties that ruled it.",
+    note: "The southern kingdom ruled from Naples before its 1816 merger with Sicily; its white flag bore the arms of the successive Aragonese, Spanish, and Bourbon dynasties that held it.",
   },
   {
     id: "kingdom-naples-1811", name: "Kingdom of Naples (Napoleonic)", era: "1808–1815", region: "Europe",
     flagUrl: fp("Flag_of_the_Kingdom_of_Naples_(1811).svg"), relatedCode: "IT",
-    note: "Under Napoleon's marshal Joachim Murat, Naples flew a white field with a red border and a central emblem, before Murat was deposed and executed in 1815.",
+    note: "Under Napoleon's marshal Joachim Murat, Naples adopted this flag in 1811, with arms showing the black horse of Naples and the three-legged emblem of Sicily. Murat was deposed and executed in 1815.",
   },
   {
     id: "transpadane", name: "Transpadane Republic", era: "1796–1797", region: "Europe",
@@ -200,9 +200,9 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "A free zone liberated by anti-Fascist partisans in the Alps near the Swiss border, self-governing for forty days in 1944 before German and Fascist forces retook it.",
   },
   {
-    id: "alba", name: "Partisan Republic of Alba", era: "1944", region: "Europe",
+    id: "alba", name: "Republic of Alba (1796)", era: "1796", region: "Europe",
     flagUrl: fp("Flag_of_the_Republic_of_Alba.svg"), relatedCode: "IT",
-    note: "A Piedmontese town held free by partisans for 23 days in 1944, immortalized in Beppe Fenoglio's novel 'I ventitré giorni della città di Alba'.",
+    note: "A revolutionary republic proclaimed when French troops took the Piedmontese town of Alba on 26 April 1796. It lasted two days, until the Armistice of Cherasco handed Piedmont back to the King of Sardinia. Its flag was a red, blue and yellow vertical tricolour.",
   },
   {
     id: "italian-social-republic", name: "Italian Social Republic", era: "1943–1945", region: "Europe",
@@ -212,7 +212,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "smom", name: "Sovereign Military Order of Malta", era: "1113–present", region: "Europe",
     flagUrl: fp("Flag_of_the_Sovereign_Military_Order_of_Malta.svg"), relatedCode: "MT",
-    note: "The white eight-pointed Maltese cross on red is the Knights Hospitaller's 'works' flag; the eight points are traditionally said to represent the eight Beatitudes.",
+    note: "This plain white cross on red is the Order's state flag. Its other flag, for its charitable works, shows the white eight-pointed Maltese cross, whose points are traditionally said to stand for the eight Beatitudes.",
   },
 
   // ── Asia & Oceania ──────────────────────────────────────────────────────────
@@ -234,12 +234,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "tokugawa", name: "Tokugawa Shogunate", era: "1603–1868", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Tokugawa_Shogunate.svg"), relatedCode: "JP",
-    note: "A white field bisected by a thick black stripe served as the standard of the Tokugawa bakufu, flown during the Sakoku period when Japan was largely closed to the world.",
+    note: "This white flag with a black vertical band, the nakaguro, marked the shogunate's own ships; Enomoto Takeaki's breakaway fleet still flew it in 1868–69. The shogunate ruled Japan from Edo for over two and a half centuries.",
   },
   {
     id: "empire-japan", name: "Empire of Japan", era: "1870–1945", region: "Asia & Oceania", relatedCode: "JP",
     flagUrl: fp("War_flag_of_the_Imperial_Japanese_Army.svg"),
-    note: "The 16-rayed Rising Sun was adopted as the Imperial Japanese Army's war flag in 1870; the rays-only design is still used today by the Maritime Self-Defense Force.",
+    note: "The 16-rayed Rising Sun was adopted as the Imperial Japanese Army's war flag in 1870. The design lives on: Japan's Maritime Self-Defense Force flies the 16-ray naval version, with the sun set toward the hoist.",
   },
   {
     id: "hawaii", name: "Kingdom of Hawaii", era: "1845–1893", region: "Asia & Oceania",
@@ -249,7 +249,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "ezo", name: "Republic of Ezo", era: "1869", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Republic_of_Ezo.svg"), relatedCode: "JP",
-    note: "Founded by rebel Tokugawa naval officer Enomoto Takeaki on Hokkaido, it is often called the first republic in Asia to hold an election. It lasted barely five months.",
+    note: "Founded by rebel Tokugawa naval officer Enomoto Takeaki on Hokkaido, it chose its leaders in a vote among its officers, often called the first election held in Japan. It lasted barely five months.",
   },
   {
     id: "empire-vietnam", name: "Empire of Vietnam", era: "1945", region: "Asia & Oceania",
@@ -264,7 +264,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "khmer-republic", name: "Khmer Republic", era: "1970–1975", region: "Asia & Oceania", relatedCode: "KH",
     flagUrl: fp("Flag_of_the_Khmer_Republic.svg"),
-    note: "Lon Nol's republic replaced the royal flag; its three white stars stand for the nation, religion, and republic. Angkor Wat has appeared on every Cambodian flag since the 1800s.",
+    note: "Lon Nol's republic replaced the royal flag; its three white stars stand for the nation, religion, and republic. Angkor Wat has appeared on almost every Cambodian national flag since the 1800s.",
   },
   {
     id: "sarawak", name: "Kingdom of Sarawak", era: "1870–1946", region: "Asia & Oceania",
@@ -279,12 +279,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "malacca", name: "Sultanate of Malacca", era: "1400–1511", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Malacca.svg"), relatedCode: "MY",
-    note: "The 15th-century sultanate was a great Malay trading power; no authenticated period banner survives, so its red-and-white colors live on in the modern Malacca state flag.",
+    note: "The 15th-century sultanate was a great Malay trading power. No authenticated banner of the period survives, so the modern Malacca state flag is shown.",
   },
   {
     id: "tibet", name: "Tibet", era: "1916–1951", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Tibet.svg"), relatedCode: "CN",
-    note: "The 'Snow Lion Flag' shows two snow lions holding a jewel before a sun over a snow mountain. Designed under the 13th Dalai Lama, it is banned in China today.",
+    note: "The 'Snow Lion Flag' shows two snow lions holding a jewel before a sun over a snow mountain. Introduced by the 13th Dalai Lama in 1916, it is banned in China but still flown by the Tibetan government-in-exile.",
   },
   {
     id: "siam", name: "Siam", era: "1855–1916", region: "Asia & Oceania", relatedCode: "TH",
@@ -296,7 +296,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "gran-colombia", name: "Gran Colombia", era: "1819–1831", region: "Americas",
     flagUrl: fp("Flag_of_the_Gran_Colombia.svg"), relatedCode: "CO", relatedCodes: ["VE", "EC", "PA"],
-    note: "Bolívar's union of present-day Colombia, Venezuela, Ecuador, and Panama. Its yellow-blue-red tricolor is the direct ancestor of all three modern flags.",
+    note: "Bolívar's union of present-day Colombia, Venezuela, Ecuador, and Panama. Its yellow-blue-red tricolor is the direct ancestor of the flags of Colombia, Venezuela, and Ecuador.",
   },
   {
     id: "central-america", name: "Federal Republic of Central America", era: "1823–1841", region: "Americas",
@@ -326,12 +326,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "vermont-republic", name: "Vermont Republic", era: "1777–1791", region: "Americas",
     flagUrl: fp("Flag_of_the_Vermont_Republic.svg"), relatedCode: "US",
-    note: "The independent republic that existed before Vermont became the 14th US state governed itself for 14 years and abolished adult slavery in its 1777 constitution.",
+    note: "Vermont governed itself as an independent republic for 14 years before becoming the 14th US state, and its 1777 constitution abolished adult slavery. This green flag, traditionally linked to the Green Mountain Boys, is still carried by the Vermont National Guard.",
   },
   {
     id: "west-florida", name: "Republic of West Florida", era: "1810", region: "Americas",
     flagUrl: fp("Bonnie_Blue_flag.svg"), relatedCode: "US",
-    note: "A single white star on blue, this 'Bonnie Blue Flag' was the first lone-star flag in US history and directly inspired the Texas and Confederate lone-star imagery.",
+    note: "A single white star on blue, this 'Bonnie Blue Flag' is often called the first lone-star flag in US history; the lone star was later taken up by Texas and the Confederacy.",
   },
   {
     id: "new-granada", name: "Republic of New Granada", era: "1831–1858", region: "Americas",
@@ -351,17 +351,17 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "first-mexican-empire", name: "First Mexican Empire", era: "1821–1823", region: "Americas", relatedCode: "MX",
     flagUrl: fp("First_flag_of_the_Mexican_Empire.svg"),
-    note: "Agustín de Iturbide's empire flew the green-white-red tricolor with a crowned golden eagle. Removing the crown after the empire fell produced the basis of the republican flag.",
+    note: "The Regency that governed Mexico in 1821, before Agustín de Iturbide was crowned, flew this diagonal white, green and red flag with stars, based on the Three Guarantees flag of the independence army. The empire then took the vertical tricolor with a crowned eagle, and the republic later removed the crown.",
   },
   {
-    id: "inca-wiphala", name: "Inca / Wiphala", era: "Andean", region: "Americas",
+    id: "inca-wiphala", name: "Inca / Wiphala", era: "1979–present", region: "Americas",
     flagUrl: fp("Wiphala.svg"), relatedCode: "BO",
     note: "The Wiphala is a square 7×7 rainbow patchwork; the color of its longest diagonal identifies the region. A modern Andean emblem — the Incas are not known to have used flags as such.",
   },
   {
-    id: "iroquois", name: "Iroquois Confederacy", era: "Haudenosaunee", region: "Americas",
+    id: "iroquois", name: "Iroquois Confederacy", era: "1980s–present", region: "Americas",
     flagUrl: fp("Flag_of_the_Iroquois_Confederacy.svg"), relatedCode: "US",
-    note: "A purple field bearing the white Hiawatha Belt — the Tree of Peace flanked by squares for the union of the Five Nations. Designed in the 1980s for the Haudenosaunee lacrosse team.",
+    note: "A purple field bearing the white Hiawatha Belt: the Tree of Peace flanked by squares for the original Five Nations. Designed in the 1980s for the Haudenosaunee lacrosse team, it is the Confederacy's flag today.",
   },
 
   // ── Africa & the Middle East ────────────────────────────────────────────────
@@ -369,7 +369,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     id: "ottoman", name: "Ottoman Empire", era: "1844–1922", region: "Africa & Middle East",
     relatedCodes: ["BA", "AL", "MK", "BG"],
     flagUrl: fp("Flag_of_the_Ottoman_Empire_(1844–1922).svg"),
-    note: "The red field with white crescent and star was standardized in 1844; older Ottoman banners varied widely and often carried multiple crescents.",
+    note: "The red field with white crescent and star was standardized in 1844; older Ottoman banners varied widely and often carried several crescents. The same design, with its proportions fixed in 1936, is Turkey's flag today.",
   },
   {
     id: "abbasid", name: "Abbasid Caliphate", era: "750–1258", region: "Africa & Middle East",
@@ -379,12 +379,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "umayyad", name: "Umayyad Caliphate", era: "661–750", region: "Africa & Middle East",
     flagUrl: fp("White_flag_3_to_2.svg"), relatedCode: "SY",
-    note: "White was the Umayyad dynastic color, deliberately contrasting with the black of their Abbasid rivals. They ruled the largest empire the world had yet seen, from Damascus.",
+    note: "White was the Umayyad dynastic color; the Abbasids who overthrew them in 750 took black. Ruled from Damascus, their caliphate was one of the largest empires the world had yet seen.",
   },
   {
     id: "fatimid", name: "Fatimid Caliphate", era: "909–1171", region: "Africa & Middle East",
     flagUrl: fp("Fatimid_Flag.svg"), relatedCode: "EG",
-    note: "The Shia Ismaili Fatimids adopted green as their standard, and green's lasting association with Islam owes much to this dynasty. They founded Cairo as their capital.",
+    note: "The Shia Ismaili Fatimids took white as their dynastic color, against the black of the Abbasids; this green banner is a modern illustration. They founded Cairo as their capital.",
   },
   {
     id: "ethiopian-empire", name: "Ethiopian Empire", era: "1897–1974", region: "Africa & Middle East", relatedCode: "ET",
@@ -401,7 +401,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     id: "uar", name: "United Arab Republic", era: "1958–1971", region: "Africa & Middle East",
     relatedCodes: ["SY"],
     flagUrl: fp("Flag_of_the_United_Arab_Republic_(1958–1971).svg"),
-    note: "The two green stars stood for the two members of the brief Egypt–Syria union. Syria later readopted this exact flag, which is why it doubles as a Syrian flag.",
+    note: "The two green stars stood for the two members of the brief Egypt–Syria union. Syria readopted the same flag in 1980 and flew it until the fall of the Assad government in December 2024.",
   },
   {
     id: "biafra", name: "Biafra", era: "1967–1970", region: "Africa & Middle East",
@@ -411,17 +411,17 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "rhodesia", name: "Rhodesia", era: "1968–1979", region: "Africa & Middle East", relatedCode: "ZW",
     flagUrl: fp("Flag_of_Rhodesia_(1968–1979).svg"),
-    note: "Adopted after Ian Smith's white-minority government declared independence; the central colonial arms feature a golden lion and the ancient Great Zimbabwe bird.",
+    note: "Adopted in 1968, after Ian Smith's white-minority government declared independence. The arms show a red lion and thistles from Cecil Rhodes's family arms, with the ancient Great Zimbabwe bird as the crest.",
   },
   {
     id: "apartheid-sa", name: "Apartheid South Africa", era: "1928–1994", region: "Africa & Middle East", relatedCode: "ZA",
     flagUrl: fp("Flag_of_South_Africa_(1928–1994).svg"),
-    note: "Based on the Dutch Prinsenvlag, its white stripe carries three miniature flags — the Union Flag, the Orange Free State, and the Transvaal Vierkleur — for the territories of the Union.",
+    note: "Adopted in 1928, two decades before apartheid became law, and flown until 1994. Based on the Dutch Prinsenvlag, its white stripe carries three miniature flags, the Union Flag, the Orange Free State, and the Transvaal Vierkleur, for the territories of the Union.",
   },
   {
     id: "zanzibar", name: "Sultanate of Zanzibar", era: "1856–1964", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_the_Sultanate_of_Zanzibar.svg"), relatedCode: "TZ",
-    note: "The plain red banner derives from the Sultanate of Oman, whose Busaidi dynasty ruled Zanzibar until the 1964 revolution that led to union with Tanganyika as Tanzania.",
+    note: "This striped design with green crescents follows an old German armorial; the sultans' everyday flag was plain red, like Oman's. The Busaidi dynasty ruled Zanzibar until the 1964 revolution that led to union with Tanganyika as Tanzania.",
   },
   {
     id: "orange-free-state", name: "Orange Free State", era: "1854–1902", region: "Africa & Middle East",
@@ -434,9 +434,9 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "The Boer 'Vierkleur' added a green vertical stripe to the Dutch red-white-blue. It flew over Paul Kruger's republic through the Anglo-Boer Wars.",
   },
   {
-    id: "buganda", name: "Kingdom of Buganda", era: "Kingdom", region: "Africa & Middle East",
+    id: "buganda", name: "Kingdom of Buganda", era: "1300s–present", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Buganda.svg"), relatedCode: "UG",
-    note: "The vertical blue-yellow-blue bears a shield and crossed spears. Buganda, in present-day Uganda, remains one of Africa's oldest continuous monarchies under the Kabaka.",
+    note: "Blue-white-blue with a shield, crossed spears and a lion. Buganda, in present-day Uganda, is one of Africa's oldest kingdoms; abolished in 1966, it was restored in 1993 under the Kabaka.",
   },
   {
     id: "dervish", name: "Dervish State", era: "1896–1920", region: "Africa & Middle East",
@@ -444,9 +444,9 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "The banner of the Dervish movement led by Sayyid Mohammed Abdullah Hassan, who resisted British, Italian, and Ethiopian forces in the Somali interior for over two decades.",
   },
   {
-    id: "ashanti", name: "Ashanti Empire", era: "1701–1957", region: "Africa & Middle East",
+    id: "ashanti", name: "Ashanti Empire", era: "1701–1902", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Ashanti.svg"), relatedCode: "GH",
-    note: "The gold-black-green flag bears the Golden Stool, the sacred soul of the Asante nation. The empire favored umbrellas and the Stool over flags; this design dates to 1935.",
+    note: "The gold-black-green flag bears the Golden Stool, the sacred soul of the Asante nation. The empire fell to Britain in 1901–02, but the Asante kingdom survives within Ghana and still flies this flag.",
   },
 
   // ── Wave 2 & 3: deep cuts ───────────────────────────────────────────────────
@@ -454,7 +454,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "kingdom-greece", name: "Kingdom of Greece", era: "1822–1978", region: "Europe",
     flagUrl: fp("Flag_of_Greece_(1822-1978).svg"), relatedCode: "GR",
-    note: "The plain blue field with a white cross was the official land flag from 1822. The blue-and-white striped version initially served only as the naval ensign.",
+    note: "The plain blue field with a white cross was Greece's flag on land from 1822, under the kings and into the republic, until 1978 (except 1970–1974). The blue-and-white striped version began as the naval ensign.",
   },
   {
     id: "cross-of-burgundy", name: "Cross of Burgundy", era: "1506–1785", region: "Europe", relatedCode: "ES",
@@ -494,18 +494,18 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "bavaria", name: "Kingdom of Bavaria", era: "1806–1918", region: "Europe",
     flagUrl: fp("Flag_of_Bavaria_(lozengy).svg"), relatedCode: "DE",
-    note: "The white-and-blue lozenge 'Rautenflagge' derives from the medieval arms of the Wittelsbachs. By rule it must show at least 21 lozenges with a white one in the top-right.",
+    note: "The white-and-blue lozenges come from the Wittelsbach dynasty's arms. The lozenge flag is still an official flag of Bavaria; by rule it shows at least 21 lozenges, with a white part-lozenge in the upper hoist corner.",
   },
   {
     id: "westphalia", name: "Kingdom of Westphalia", era: "1807–1813", region: "Europe",
     flagUrl: fp("Flag_of_the_Kingdom_of_Westphalia.svg"), relatedCode: "DE",
-    note: "This Napoleonic kingdom, ruled by Jérôme Bonaparte, flew a white-and-blue bicolor with crowned arms combining a Napoleonic eagle with the silver Saxon horse.",
+    note: "This Napoleonic kingdom, ruled by Jérôme Bonaparte, flew a plain white-over-blue bicolor.",
   },
   // Europe — Russian Civil War & post-WWI micro-states
   {
     id: "kuban", name: "Kuban People's Republic", era: "1918–1920", region: "Europe",
     flagUrl: fp("Flag_of_Kuban_People%27s_Republic.svg"), relatedCode: "RU",
-    note: "An anti-Bolshevik Cossack state on the Kuban river; its blue-raspberry-green bands stood for Cossacks, non-Cossack residents, and highlanders.",
+    note: "An anti-Bolshevik Cossack state on the Kuban river; its blue, raspberry and green tricolor lives on, with arms added, in today's flag of Krasnodar Krai.",
   },
   {
     id: "don-republic", name: "Don Republic", era: "1918–1920", region: "Europe",
@@ -513,9 +513,9 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "The Don Cossack state's blue-yellow-red tricolor stood for the Don Cossacks, Kalmyks, and Russian non-Cossack residents during the Russian Civil War.",
   },
   {
-    id: "mountainous-caucasus", name: "Mountainous Republic of the Northern Caucasus", era: "1917–1921", region: "Europe",
-    flagUrl: fp("Flag_of_the_Mountainous_Republic_of_the_Northern_Caucasus.svg"), relatedCode: "RU",
-    note: "Green and white stripes with a blue canton bearing seven stars for the seven main highland peoples of the North Caucasus.",
+    id: "mountainous-caucasus", name: "Mountainous Republic of the Northern Caucasus", era: "1917–1919", region: "Europe",
+    flagUrl: fp("Flag_of_the_Mountain_Republic.svg"), relatedCode: "RU",
+    note: "Green and white stripes with a blue canton bearing seven stars for the seven main highland peoples of the North Caucasus. The republic declared independence in 1918 and was overrun by Denikin's White army in 1919.",
   },
   {
     id: "central-lithuania", name: "Republic of Central Lithuania", era: "1920–1922", region: "Europe",
@@ -530,18 +530,18 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "gouda", name: "City of Gouda", era: "medieval–present", region: "Europe",
     flagUrl: fp("Flag_of_Gouda.svg"), relatedCode: "NL",
-    note: "Red-and-white vertical stripes with three silver six-pointed stars — the civic banner of the Dutch cheese city of Gouda, of medieval origin.",
+    note: "Red, white and red horizontal stripes, the civic flag of the Dutch cheese city of Gouda, of medieval origin.",
   },
   // Americas — breakaways & precursors
   {
-    id: "newfoundland", name: "Dominion of Newfoundland", era: "1869–1949", region: "Americas",
+    id: "newfoundland", name: "Dominion of Newfoundland", era: "1907–1949", region: "Americas",
     flagUrl: fp("Newfoundland_Tricolour.svg"), relatedCode: "CA",
-    note: "The unofficial 'Pink, White and Green' originated with St. John's fishermen's societies. Newfoundland was a self-governing dominion until it joined Canada in 1949.",
+    note: "The 'Pink, White and Green' began as the flag of a St. John's Catholic fishermen's society and was never official, but it is still flown in Newfoundland today. Newfoundland was a self-governing dominion until it joined Canada in 1949.",
   },
   {
     id: "republic-canada-1837", name: "Republic of Canada (1837)", era: "1837–1838", region: "Americas",
     flagUrl: fp("Flag_of_the_Republic_of_Canada.svg"), relatedCode: "CA",
-    note: "Blue-white-blue with two white stars for Upper and Lower Canada, flown by William Lyon Mackenzie's provisional government during the Upper Canada Rebellion.",
+    note: "Blue-white-blue with two white stars for Upper and Lower Canada: a modern recreation of the flag on the masthead of The Volunteer, the paper William Lyon Mackenzie published in exile after the 1837 Upper Canada Rebellion.",
   },
   {
     id: "deseret", name: "State of Deseret", era: "1849–1851", region: "Americas",
@@ -554,9 +554,9 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "The Armenian red-blue-orange tricolor interrupted by a white stepped chevron, flown by the breakaway Nagorno-Karabakh republic until its dissolution in 2023.",
   },
   {
-    id: "maine-republic", name: "Republic of Maine (1901 ensign)", era: "1901–1909", region: "Americas",
+    id: "maine-republic", name: "Maine (1901 flag)", era: "1901–1909", region: "Americas",
     flagUrl: fp("Flag_of_Maine_(1901–1909).svg"), relatedCode: "US",
-    note: "A buff field with a green pine tree and a blue North Star in the canton — the beloved 'pine tree' flag, recently the subject of campaigns to bring it back.",
+    note: "A buff field with a green pine tree and a blue North Star: the beloved 'pine tree' flag, Maine's first state flag. Voters turned down bringing it back in a 2024 referendum.",
   },
   {
     id: "spanish-haiti", name: "Republic of Spanish Haiti", era: "1821–1822", region: "Americas",
@@ -576,7 +576,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "trinidad-principality", name: "Principality of Trinidad", era: "1893–1895", region: "Americas",
     flagUrl: fp("Flag_of_the_Principality_of_Trinidad.svg"), relatedCode: "BR",
-    note: "A yellow field with a red cross, designed by adventurer James Harden-Hickey for his unrecognized micronation on the uninhabited Brazilian island of Trindade.",
+    note: "The flag of the unrecognized micronation that adventurer James Harden-Hickey proclaimed in 1893 on the uninhabited Brazilian island of Trindade, complete with stamps, a coat of arms and an order of knighthood.",
   },
   {
     id: "counani", name: "Republic of Counani", era: "1887–1904", region: "Americas",
@@ -657,10 +657,10 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "makhnovshchina", name: "Free Territory (Makhnovshchina)", era: "1918–1921", region: "Europe",
     flagUrl: fp("Махновское_знамя.svg"), relatedCode: "UA",
-    note: "The Ukrainian anarchist movement under Nestor Makhno flew black banners reading 'Liberty or Death'. The popular skull-and-crossbones version is a debunked Soviet-propaganda myth.",
+    note: "The Ukrainian anarchist movement under Nestor Makhno flew black banners with slogans such as 'Liberty or Death'. The popular skull-and-crossbones version is widely regarded as a later myth.",
   },
   {
-    id: "rif", name: "Republic of the Rif", era: "1921–1926", region: "Europe",
+    id: "rif", name: "Republic of the Rif", era: "1921–1926", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_the_Republic_of_the_Rif.svg"), relatedCode: "MA",
     note: "Abd el-Krim's Berber state during the Rif War: a red field with a white diamond holding a green crescent and a six-pointed star.",
   },
@@ -677,17 +677,17 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "confederate-ireland", name: "Confederate Ireland", era: "1642–1652", region: "Europe",
     flagUrl: fp("Confederate_Ireland_battle_flag.svg"), relatedCode: "IE",
-    note: "The Catholic Confederation based at Kilkenny flew a green field with a gold harp and a white canton bearing a red cross during the Eleven Years' War.",
+    note: "The Catholic Confederation based at Kilkenny fought in the Eleven Years' War in King Charles's name; this reconstruction of its battle flags shows a white cross in a red ring on green, with the motto 'Vivat Rex Carolus'.",
   },
   {
     id: "septinsular", name: "Septinsular Republic", era: "1800–1807", region: "Europe",
     flagUrl: fp("Flag_of_the_Septinsular_Republic.svg"), relatedCode: "GR",
-    note: "A blue field with the golden Lion of St Mark holding seven arrows for the seven Ionian islands — the first autonomous Greek state of the modern era.",
+    note: "A blue field with the golden Lion of St Mark holding seven arrows for the seven Ionian islands; the republic is often called the first autonomous Greek state of the modern era.",
   },
   {
     id: "pindus", name: "Principality of Pindus", era: "1941–1944", region: "Europe",
     flagUrl: fp("Flag_of_the_Principality_of_Pindus_and_Voivodship_of_Macedonia.svg"), relatedCode: "GR",
-    note: "A green-white-blue flag tied to a WWII Axis-sponsored Aromanian (Vlach) state in the Pindus mountains, whose actual existence is disputed by historians.",
+    note: "A green flag with a red saltire, tied to a WWII Axis-sponsored Aromanian (Vlach) state in the Pindus mountains, whose actual existence is disputed by historians.",
   },
   {
     id: "ancona", name: "Anconine Republic", era: "1797–1798", region: "Europe",
@@ -718,7 +718,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "sikh-empire", name: "Sikh Empire", era: "1799–1849", region: "Asia & Oceania",
     flagUrl: fp("Sikh_Empire_flag.svg"), relatedCode: "IN",
-    note: "The triangular saffron Nishan Sahib of Ranjit Singh's Punjab empire, which united the Sikh misls and held the Khyber Pass against Afghan invasion.",
+    note: "A modern rendering of the saffron banners of Ranjit Singh's Punjab empire, which united the Sikh misls and pushed its frontier to the Khyber Pass against the Afghans.",
   },
   {
     id: "kandy", name: "Kingdom of Kandy", era: "1469–1815", region: "Asia & Oceania", relatedCode: "LK",
@@ -732,8 +732,8 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   },
   {
     id: "jaffna", name: "Jaffna Kingdom", era: "1215–1619", region: "Asia & Oceania",
-    flagUrl: fp("Jaffna_Kingdom.svg"), relatedCode: "LK",
-    note: "The saffron flag of the Aryacakravarti kings of northern Sri Lanka, bearing the sacred bull Nandi, a crescent and sun, conch, and parasol.",
+    flagUrl: fp("Nandi_flag.png"), relatedCode: "LK",
+    note: "The Aryacakravarti kings ruled northern Sri Lanka from Jaffna until the Portuguese conquest. No flag of the kingdom survives; this Nandi bull banner is a modern design based on the bull on its Setu coins.",
   },
   {
     id: "formosa", name: "Republic of Formosa", era: "1895", region: "Asia & Oceania", relatedCode: "TW",
@@ -743,7 +743,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "ryukyu", name: "Kingdom of Ryukyu", era: "1429–1879", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Ryukyu_Kingdom.svg"), relatedCode: "JP",
-    note: "A white field with the Shō dynasty's three-comma mitsudomoe swirl. The independent Okinawan trading kingdom was annexed by Japan in 1879.",
+    note: "The Shō dynasty's three-comma mitsudomoe crest on white. This flag is a modern rendering, not attested in sources from the kingdom, which Japan annexed in 1879.",
   },
   {
     id: "aceh", name: "Sultanate of Aceh", era: "1496–1903", region: "Asia & Oceania",
@@ -753,12 +753,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "mataram", name: "Mataram Sultanate", era: "1587–1755", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Mataram_Sultanate.svg"), relatedCode: "ID",
-    note: "The greatest Islamic kingdom of central Java, which fought the Dutch East India Company for decades before being split into the Yogyakarta and Surakarta courts.",
+    note: "One of the great Islamic kingdoms of central Java, which fought the Dutch East India Company for decades before being split into the Yogyakarta and Surakarta courts in 1755.",
   },
   {
     id: "dutch-east-indies", name: "Dutch East India Company", era: "1602–1799", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Dutch_East_India_Company.svg"), relatedCode: "ID",
-    note: "The red-white-blue tricolor with the 'VOC' monogram — the flag of the world's first multinational corporation, which ruled much of the Indies before the Dutch state took over.",
+    note: "The red-white-blue tricolor with the 'VOC' monogram, flag of the company often called the world's first multinational corporation, which ruled much of the Indies before the Dutch state took over.",
   },
   {
     id: "state-of-burma", name: "State of Burma (1943)", era: "1943–1945", region: "Asia & Oceania",
@@ -768,7 +768,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "nejd", name: "Sultanate of Nejd", era: "1921–1926", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Sultanate_of_Nejd.svg"), relatedCode: "SA",
-    note: "A green field with a white crescent, flown by the Al Saud state in central Arabia just before it conquered the Hejaz and became the Kingdom of Saudi Arabia.",
+    note: "A green flag with the shahada and a sword in white, flown by the Al Saud state in central Arabia before it conquered the Hejaz in 1925 and later united its lands as Saudi Arabia in 1932.",
   },
   {
     id: "bora-bora", name: "Kingdom of Bora Bora", era: "1837–1842", region: "Asia & Oceania", relatedCode: "FR",
@@ -789,12 +789,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "natalia", name: "Natalia Republic", era: "1839–1843", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Natalia_Republic.svg"), relatedCode: "ZA",
-    note: "A short-lived Voortrekker republic in present-day KwaZulu-Natal, annexed by Britain in 1843; its flag was a Dutch-style design with a white hoist triangle.",
+    note: "A short-lived Voortrekker republic in present-day KwaZulu-Natal, annexed by Britain in 1843. Its flag has red and blue halves with a white triangle reaching in from the fly.",
   },
   {
-    id: "far", name: "Federation of Arab Republics", era: "1972–1977", region: "Africa & Middle East", relatedCode: "EG",
+    id: "far", name: "Federation of Arab Republics", era: "1972–1977", region: "Africa & Middle East", relatedCode: "EG", relatedCodes: ["LY", "SY"],
     flagUrl: fp("Flag_of_Egypt_(1972–1984).svg"),
-    note: "The red-white-black Arab Liberation tricolor with a golden Hawk of Quraish, flown simultaneously as the national flag of all three members — Egypt, Libya, and Syria.",
+    note: "The red-white-black Arab Liberation tricolor with a golden Hawk of Quraish, flown by all three members, Egypt, Libya, and Syria, each with its own name beneath the hawk.",
   },
   {
     id: "kingdom-libya", name: "Kingdom of Libya", era: "1951–1969", region: "Africa & Middle East", relatedCode: "LY",
@@ -804,7 +804,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "jamahiriya", name: "Libyan Arab Jamahiriya", era: "1977–2011", region: "Africa & Middle East", relatedCode: "LY",
     flagUrl: fp("Flag_of_Libya_(1977–2011).svg"),
-    note: "A plain solid green field — the only single-color national flag in modern history. Gaddafi adopted it after Egypt's peace with Israel broke up the Federation of Arab Republics.",
+    note: "A plain solid green field, the only national flag of its time with one color and no design. Gaddafi adopted it on 19 November 1977, the day Egypt's President Sadat flew to Israel, replacing the Federation of Arab Republics flag.",
   },
   {
     id: "upper-volta", name: "Republic of Upper Volta", era: "1958–1984", region: "Africa & Middle East", relatedCode: "BF",
@@ -814,7 +814,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "dahomey-kingdom", name: "Kingdom of Dahomey", era: "1600–1904", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Ghezo_of_Dahomey.svg"), relatedCode: "BJ",
-    note: "A yellow field with a wide red border and a crowned white elephant, attributed to King Ghezo of the West African kingdom famed for its all-female Dahomey Amazon regiment.",
+    note: "A white field with a wide red border and a crowned elephant, attributed to King Ghezo of the West African kingdom famed for its all-female Dahomey Amazon regiment.",
   },
   {
     id: "cyrenaica", name: "Emirate of Cyrenaica", era: "1949–1951", region: "Africa & Middle East",
@@ -824,25 +824,25 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "french-sudan", name: "French Sudan", era: "1958–1959", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_French_Sudan_(1958–1959).svg"), relatedCode: "ML",
-    note: "A green-yellow-red tricolor with a black Kanaga (a Dogon stick-figure) on the center stripe. The Kanaga was dropped in 1961, leaving the present plain Mali flag.",
+    note: "The French tricolor with a black Kanaga, a Dogon stick figure, on the white stripe. The Mali Federation then took green-yellow-red with the Kanaga, which Mali dropped in 1961, leaving its present plain flag.",
   },
 
   // ── Wave 4: deep space ──────────────────────────────────────────────────────
   // Middle East kingdoms
   {
     id: "riyadh-emirate", name: "Emirate of Riyadh", era: "1824–1891", region: "Africa & Middle East",
-    flagUrl: fp("Flag_of_the_First_and_Second_Saudi_State.svg"), relatedCode: "SA",
-    note: "The plain green banner with the white Arabic shahada served both the First and Second Saudi States ruled from Riyadh, the forerunners of modern Saudi Arabia.",
+    flagUrl: fp("Flag_of_the_First_and_Second_Saudi_State_(1744-1891).svg"), relatedCode: "SA",
+    note: "The green banner with the white Arabic shahada and a white band at the fly served both the First and Second Saudi States ruled from Diriyah and then Riyadh, the forerunners of modern Saudi Arabia.",
   },
   {
     id: "hejaz", name: "Kingdom of Hejaz", era: "1916–1925", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Hejaz_(1917).svg"), relatedCode: "SA",
-    note: "Sharif Hussein's black-green-white tricolor with a red hoist triangle was the flag of the Arab Revolt, the template for nearly every later pan-Arab flag.",
+    note: "Sharif Hussein's black-green-white tricolor with a red hoist triangle was the flag of the Arab Revolt and the template for many later pan-Arab flags.",
   },
   {
     id: "transjordan", name: "Emirate of Transjordan", era: "1921–1946", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_the_Emirate_of_Transjordan.svg"), relatedCode: "JO",
-    note: "Black-white-green bands with a red chevron and a white seven-pointed star for the seven verses of Al-Fatiha — the direct precursor of the modern flag of Jordan.",
+    note: "Black-white-green bands with a red chevron and a white seven-pointed star for the seven verses of Al-Fatiha. Adopted in 1928, the same design is still the flag of Jordan.",
   },
   {
     id: "yemen-mutawakkilite", name: "Mutawakkilite Kingdom of Yemen", era: "1918–1962", region: "Africa & Middle East",
@@ -850,9 +850,9 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "A red field with the white sword of Ali flanked by five white stars, flown by the Zaydi imams who ruled North Yemen until a 1962 coup founded a republic.",
   },
   {
-    id: "ottoman-egypt", name: "Ottoman Egypt (Khedivate)", era: "1844–1867", region: "Africa & Middle East",
+    id: "ottoman-egypt", name: "Ottoman Egypt (Eyalet)", era: "1844–1867", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Egypt_(1844–1867).svg"), relatedCode: "EG",
-    note: "A red field with three white crescents each cradling a star, flown under Muhammad Ali's dynasty while Egypt was an autonomous Ottoman province.",
+    note: "A red field with a white crescent and star like the Ottoman flag, flown under Muhammad Ali's dynasty while Egypt was an autonomous Ottoman province, before it became a khedivate in 1867.",
   },
   // Europe — deep space
   {
@@ -873,7 +873,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "carinthia", name: "Duchy of Carinthia", era: "976–1918", region: "Europe",
     flagUrl: fp("Flag_of_Carinthia_until_1946.svg"), relatedCode: "AT",
-    note: "The yellow-red-white crown-land flag of one of the oldest duchies of the Holy Roman Empire, whose arms show three black lions on gold.",
+    note: "One of the oldest duchies of the Holy Roman Empire, ruled by the Habsburgs from 1335; its arms show three black lions on gold beside the Austrian red-white-red. Carinthia used this red-and-white flag until 1946.",
   },
   {
     id: "gorizia", name: "County of Gorizia (Görz)", era: "1500–1918", region: "Europe",
@@ -888,7 +888,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "kingdom-mann", name: "Kingdom of Mann", era: "1079–1265", region: "Europe",
     flagUrl: fp("Flag_of_the_Isle_of_Man.svg"), relatedCode: "GB",
-    note: "The gold three-legged triskelion on red descends from the Norse-Gaelic Kingdom of Mann and the Isles, which once ruled the Irish Sea from the Isle of Man.",
+    note: "The three-legged triskelion on red, still the Isle of Man's flag, was the emblem of the later kings of Mann and the Isles, a Norse-Gaelic realm that once ruled the Irish Sea from the island.",
   },
   {
     id: "mingrelia", name: "Principality of Mingrelia", era: "1557–1867", region: "Europe",
@@ -909,7 +909,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "gowa", name: "Sultanate of Gowa", era: "1300–1946", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Sultanate_of_Gowa.svg"), relatedCode: "ID",
-    note: "The dominant Makassarese power of South Sulawesi flew a deep-red field with a white canton and a kris dagger, until it fell to the Dutch after the Makassar War.",
+    note: "The dominant Makassarese power of South Sulawesi until the Makassar War of 1666–69 made it a Dutch vassal; it was finally absorbed into Indonesia. The black-and-yellow flag shown is a modern reconstruction.",
   },
   {
     id: "ternate", name: "Sultanate of Ternate", era: "1257–1914", region: "Asia & Oceania",
@@ -929,12 +929,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "hyderabad", name: "Hyderabad State", era: "1724–1948", region: "Asia & Oceania",
     flagUrl: fp("Asafia_flag_of_Hyderabad_State.svg"), relatedCode: "IN",
-    note: "The yellow 'Asafia' flag of the fabulously wealthy Nizams, the largest princely state of British India, annexed by India in 1948.",
+    note: "The yellow 'Asafia' flag of the fabulously wealthy Nizams, rulers of the most populous princely state of British India, annexed by India in 1948.",
   },
   {
     id: "jammu-kashmir", name: "Princely State of Jammu and Kashmir", era: "1846–1947", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Princely_State_of_Jammu_and_Kashmir_(1836-1936).svg"), relatedCode: "IN",
-    note: "A red field with a mountain range and a hand (panja) symbol, flown by the Dogra maharajas whose 1947 accession sparked the still-unresolved Kashmir dispute.",
+    note: "A plain red swallow-tailed flag of the Dogra maharajas, whose 1947 accession to India sparked the still-unresolved Kashmir dispute.",
   },
   {
     id: "travancore", name: "Princely State of Travancore", era: "1729–1949", region: "Asia & Oceania",
@@ -944,18 +944,18 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "maratha", name: "Maratha Empire", era: "1674–1818", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Maratha_Empire.svg"), relatedCode: "IN",
-    note: "The saffron swallow-tailed 'Bhagwa Dhwaj' of Shivaji's empire, which at its peak ruled most of the Indian subcontinent before the British.",
+    note: "The saffron swallow-tailed 'Bhagwa Dhwaj' of Shivaji's empire, which at its peak ruled much of the Indian subcontinent before the British.",
   },
   // Americas — deep space
   {
     id: "madawaska", name: "Republic of Madawaska", era: "1827", region: "Americas",
     flagUrl: fp("Flag_of_Madawaska.svg"), relatedCode: "CA",
-    note: "A white field with an eagle and a ring of red stars, emblem of the self-declared 'republic' in the disputed Maine–New Brunswick borderland (the design itself is a later commemorative one).",
+    note: "A white field with an eagle and a ring of red stars, emblem of the self-declared 'republic' in the disputed Maine–New Brunswick borderland. The design is a later commemorative one, still flown in Edmundston, New Brunswick.",
   },
   {
     id: "muskogee", name: "State of Muskogee", era: "1799–1803", region: "Americas",
     flagUrl: fp("State_of_Muskogee_(Florida,_1799-1803).svg"), relatedCode: "US",
-    note: "A red field with a blue canton and sunburst, flown by the Creek–Seminole state that adventurer William Augustus Bowles tried to build in Spanish Florida.",
+    note: "A red field with a white-edged blue cross and a sun with a face in the upper hoist, flown by the Creek–Seminole state that adventurer William Augustus Bowles tried to build in Spanish Florida.",
   },
   {
     id: "lower-california", name: "Republic of Lower California", era: "1853–1854", region: "Americas",
@@ -979,13 +979,13 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   },
   {
     id: "equator-confederation", name: "Confederation of the Equator", era: "1824", region: "Americas",
-    flagUrl: fp("1824_Flag.svg"), relatedCode: "BR",
-    note: "A short-lived secessionist confederation of northeastern Brazilian provinces revolting against the new emperor; a sky-blue field with a shield reading 'Confederação'.",
+    flagUrl: fp("Bandeira_da_Confedereção_do_Equador.svg"), relatedCode: "BR",
+    note: "A short-lived secessionist confederation of northeastern Brazilian provinces, led from Pernambuco, that revolted against the new emperor in 1824; its flag was a sky-blue field with a shield reading 'Confederação'.",
   },
   {
     id: "lares", name: "Republic of Puerto Rico (Lares)", era: "1868", region: "Americas", relatedCode: "US",
     flagUrl: fp("Flag_of_Lares.svg"),
-    note: "The Grito de Lares revolutionary flag — a white cross dividing blue and red quarters with a white star — raised in the brief 1868 uprising against Spanish rule.",
+    note: "The Grito de Lares revolutionary flag, a white cross dividing blue and red quarters with a white star, raised in the brief 1868 uprising against Spanish rule. It is now the flag of the municipality of Lares.",
   },
   {
     id: "acre", name: "Republic of Acre", era: "1899–1903", region: "Americas",
@@ -995,12 +995,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "buenos-aires-state", name: "State of Buenos Aires", era: "1852–1861", region: "Americas",
     flagUrl: fp("Flag_of_the_State_of_Buenos_Aires.svg"), relatedCode: "AR",
-    note: "Blue-white-blue with a Sun of May and four red liberty caps, flown while Buenos Aires seceded from the rest of the Argentine Confederation for nearly a decade.",
+    note: "Blue-white-blue with the state's coat of arms, flown while Buenos Aires seceded from the rest of the Argentine Confederation for nearly a decade.",
   },
   {
     id: "entre-rios", name: "Republic of Entre Ríos", era: "1820–1821", region: "Americas",
-    flagUrl: fp("Flag_of_Artigas.svg"), relatedCode: "AR",
-    note: "Warlord Francisco Ramírez's federalist republic flew the blue-white-blue flag of Artigas, crossed by a red diagonal bar for the federal cause.",
+    flagUrl: fp("Flag_of_Artigas.svg"), relatedCode: "AR", relatedCodes: ["UY"],
+    note: "Warlord Francisco Ramírez's federalist republic flew the blue-white-blue flag of Artigas, crossed by a red diagonal bar for the federal cause. It is still one of Uruguay's three official flags.",
   },
   // Oceania — Polynesian & Pacific kingdoms
   {
@@ -1019,24 +1019,14 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "A tiny island kingdom off Sardinia ruled by the Bertoleoni family, sometimes called the smallest kingdom in the world. Its flag bears a gold star beneath a crown.",
   },
   {
-    id: "tubuai", name: "Kingdom of Tubuai", era: "1819–1881", region: "Asia & Oceania", relatedCode: "FR",
-    flagUrl: fp("Flag_of_Tubuai.svg"),
-    note: "A white field with a red cross and four blue stars, the historic flag of a kingdom in the Austral Islands of the South Pacific.",
-  },
-  {
-    id: "rapa", name: "Kingdom of Rapa Iti", era: "1867–1887", region: "Asia & Oceania", relatedCode: "FR",
-    flagUrl: fp("Flag_of_Rapa.svg"),
-    note: "A remote Polynesian island kingdom whose flag carried a blue star beneath a crown with a French canton, before France absorbed it.",
-  },
-  {
     id: "mangareva", name: "Kingdom of Mangareva", era: "1832–1844", region: "Asia & Oceania", relatedCode: "FR",
     flagUrl: fp("Flag_of_the_Gambier_Islands.svg"),
-    note: "The Gambier Islands kingdom flew a banded flag with corner stars, attributed to the French explorer Dumont d'Urville, before becoming a French protectorate.",
+    note: "The Gambier Islands kingdom's flag, white with a light-blue band and stars for the islands, was created around 1832 by the trader Captain Mauruc with King Maputeoa's approval. It is still the islands' flag today.",
   },
   {
     id: "north-solomons", name: "Republic of the North Solomons", era: "1975", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Bougainville.svg"), relatedCode: "PG",
-    note: "Bougainville's secessionists raised this blue flag with an 'upe' headdress and kapkap disc in 1975, days before Papua New Guinea's independence — the start of a long struggle.",
+    note: "Bougainville's secessionists raised this blue flag with an 'upe' headdress and kapkap disc in 1975, two weeks before Papua New Guinea's independence. It is now the flag of the Autonomous Region of Bougainville.",
   },
   {
     id: "kingdom-fiji", name: "Kingdom of Fiji", era: "1871–1874", region: "Asia & Oceania",
@@ -1044,7 +1034,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "King Cakobau's united Kingdom of Fiji flew a blue-and-white flag with a crowned shield, until he ceded the islands to Britain in 1874.",
   },
   {
-    id: "ainu", name: "Ainu", era: "1973", region: "Asia & Oceania",
+    id: "ainu", name: "Ainu", era: "1973–present", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Ainu.svg"), relatedCode: "JP",
     note: "The flag of the indigenous Ainu of Hokkaido, designed in 1973: a blue field for sky and sea, a white wave for snow, and a red arrow for the aconite hunting poison.",
   },
@@ -1057,7 +1047,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "taiping", name: "Taiping Heavenly Kingdom", era: "1851–1864", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Taiping_Heavenly_Kingdom.jpg"), relatedCode: "CN",
-    note: "The vast quasi-Christian rebel kingdom whose civil war against the Qing killed an estimated 20 million people. It flew many ornate banners rather than one fixed flag.",
+    note: "The vast quasi-Christian rebel kingdom whose civil war against the Qing killed an estimated 20 million people. It flew many ornate banners rather than one fixed flag; the one shown is a modern design.",
   },
   {
     id: "lanfang", name: "Lanfang Republic", era: "1777–1884", region: "Asia & Oceania",
@@ -1072,7 +1062,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "biak-na-bato", name: "Republic of Biak-na-Bato", era: "1897", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Biak-na-Bato.svg"), relatedCode: "PH",
-    note: "Emilio Aguinaldo's short-lived 1897 republic in a mountain stronghold, flying a blue-over-red flag with a white triangle and sun — a step toward Philippine independence.",
+    note: "Emilio Aguinaldo's short-lived 1897 republic in a mountain stronghold, flying a red flag with a white sun, a step toward Philippine independence.",
   },
   {
     id: "katipunan", name: "Katipunan", era: "1896–1897", region: "Asia & Oceania",
@@ -1082,7 +1072,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "azad-hind", name: "Azad Hind (Free India)", era: "1943–1945", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Indian_Legion.svg"), relatedCode: "IN",
-    note: "Subhas Chandra Bose's Japanese-allied Provisional Government of Free India flew a saffron-white-green tricolor with a springing tiger.",
+    note: "Subhas Chandra Bose's Japanese-allied Provisional Government of Free India. The saffron-white-green tricolor with a springing tiger shown was made in Germany for Bose's Indian Legion.",
   },
   {
     id: "patani-pulo", name: "Patani (PULO)", era: "1968–1989", region: "Asia & Oceania",
@@ -1090,9 +1080,9 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "The banner of the movement seeking independence for the historically Malay-Muslim Patani region of southern Thailand: red-white stripes with a crescent and star.",
   },
   {
-    id: "champasak", name: "Kingdom of Champasak", era: "1713–1947", region: "Asia & Oceania",
+    id: "champasak", name: "Kingdom of Champasak", era: "1713–1904", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Kingdom_of_Champasak_(1713-1947).svg"), relatedCode: "LA",
-    note: "A blue flag with a white multi-tiered parasol, flown by one of the three Lao kingdoms before they were merged into modern Laos.",
+    note: "A blue flag with a white multi-tiered parasol, flown by one of the three Lao kingdoms, which Siam ceded to French Laos in 1904.",
   },
   {
     id: "luang-prabang", name: "Kingdom of Luang Prabang", era: "1707–1893", region: "Asia & Oceania",
@@ -1118,10 +1108,10 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "cossack-hetmanate", name: "Cossack Hetmanate", era: "1649–1764", region: "Europe",
     flagUrl: fp("Flag_of_the_Cossack_Hetmanat.svg"), relatedCode: "UA",
-    note: "The Cossack state of central Ukraine, founded by Bohdan Khmelnytsky's uprising, flew a crimson banner with a Cossack bearing a musket.",
+    note: "The Cossack state of central Ukraine, founded by Bohdan Khmelnytsky's uprising. This blue flag of arms, with a yellow border, shows a Cossack bearing a musket.",
   },
   {
-    id: "far-eastern-republic", name: "Far Eastern Republic", era: "1920–1922", region: "Europe",
+    id: "far-eastern-republic", name: "Far Eastern Republic", era: "1920–1922", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Far_Eastern_Republic.svg"), relatedCode: "RU",
     note: "A nominally independent buffer state the Bolsheviks set up across Siberia to avoid war with Japan; once the Japanese withdrew, it was absorbed into Soviet Russia.",
   },
@@ -1133,12 +1123,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "abkhazia-ssr", name: "SSR of Abkhazia", era: "1921–1931", region: "Europe",
     flagUrl: fp("Flag_of_the_SSR_Abkhazia.svg"), relatedCode: "GE",
-    note: "For a decade Abkhazia was a full Soviet republic with a hammer-and-sickle flag, before Stalin downgraded it to an autonomous republic within Georgia.",
+    note: "For a decade Abkhazia was a Soviet socialist republic of its own, linked to Georgia by treaty, with a hammer-and-sickle flag, before Stalin downgraded it to an autonomous republic within Georgia in 1931.",
   },
   {
     id: "kingdom-finland", name: "Kingdom of Finland", era: "1918", region: "Europe",
     flagUrl: fp("Flag_of_Finland_1918-1920_(State).svg"), relatedCode: "FI",
-    note: "After independence Finland briefly elected a German prince as king and designed lion-bearing royal flags — but Germany's defeat in WWI ended the monarchy before he ever arrived.",
+    note: "This state flag, the blue cross with the lion arms at its centre, served Finland in 1918–1920. In autumn 1918 Finland elected a German prince as king, but Germany's defeat in WWI ended the monarchy before he ever arrived.",
   },
   {
     id: "elba", name: "Principality of Elba", era: "1814–1815", region: "Europe",
@@ -1189,13 +1179,13 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "harar", name: "Emirate of Harar", era: "1647–1887", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Emirate_of_Harar.svg"), relatedCode: "ET",
-    note: "An independent walled city-state in eastern Ethiopia, a revered centre of Islamic learning, until Emperor Menelik II conquered it in 1887. Its flag bears crossed swords.",
+    note: "An independent walled city-state in eastern Ethiopia, a revered centre of Islamic learning, until Emperor Menelik II conquered it in 1887. The flag shown is a modern illustration.",
   },
   // Wave 7+: Indonesian sultanates, Balinese & Indian princely states
   {
     id: "siak", name: "Sultanate of Siak Sri Indrapura", era: "1723–1945", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Sultanate_of_Siak_Sri_Indrapura.svg"), relatedCode: "ID",
-    note: "A Malay sultanate on Sumatra's east coast that grew rich on trade, flying black and yellow bands with a red hoist crest, until it joined the new Indonesian republic in 1945.",
+    note: "A Malay sultanate on Sumatra's east coast that grew rich on trade, flying black, yellow and green bands, until it joined the new Indonesian republic in 1945.",
   },
   {
     id: "pontianak", name: "Sultanate of Pontianak", era: "1771–1950", region: "Asia & Oceania",
@@ -1225,12 +1215,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "gwalior", name: "Princely State of Gwalior", era: "1731–1948", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Gwalior_(State).svg"), relatedCode: "IN",
-    note: "The Scindia dynasty's powerful Maratha state in central India, whose flag bears a sun flanked by cobras; its great hilltop fort guarded the route to the Deccan.",
+    note: "The Scindia dynasty's powerful Maratha state in central India, which flew a plain saffron-yellow swallow-tailed flag; its great hilltop fort guarded the route to the Deccan.",
   },
   {
     id: "indore", name: "Princely State of Indore", era: "1731–1948", region: "Asia & Oceania",
     flagUrl: fp("Indore_Flag.svg"), relatedCode: "IN",
-    note: "The Holkar dynasty's Maratha state, founded by the remarkable queen-regent Ahilyabai Holkar, who built temples and rest-houses across India.",
+    note: "The Holkar dynasty's Maratha state, founded by Malhar Rao Holkar and made famous by his daughter-in-law, Queen Ahilyabai Holkar, who built temples and rest-houses across India.",
   },
   // Wave 7+: Balkan, Soviet-era, Italian & Pacific states
   {
@@ -1241,12 +1231,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "huahine", name: "Kingdom of Huahine", era: "1846–1895", region: "Asia & Oceania", relatedCode: "FR",
     flagUrl: fp("Flag_of_Huahine.svg"),
-    note: "A Society Islands kingdom that resisted France longer than its neighbours; its red-and-white flag with a French canton reflected an uneasy protectorate before annexation.",
+    note: "A Society Islands kingdom that resisted France longer than its neighbours; its white-red-white flag dates from the years of an uneasy protectorate before annexation.",
   },
   {
     id: "naxos", name: "Duchy of the Archipelago", era: "1207–1579", region: "Europe",
     flagUrl: fp("Coat_of_Arms_of_the_House_of_Sanudo.svg"), relatedCode: "GR",
-    note: "A Venetian crusader state ruling the Cyclades from Naxos, under the Sanudo dynasty whose white banner bore a red cross and four black crosslets.",
+    note: "A Venetian crusader state ruling the Cyclades from Naxos, under the Sanudo dynasty, whose coat of arms is shown.",
   },
   {
     id: "illyria", name: "Kingdom of Illyria", era: "1816–1849", region: "Europe",
@@ -1261,12 +1251,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "pontus", name: "Republic of Pontus", era: "1917–1922", region: "Europe",
     flagUrl: fp("Flag_of_Pontus.svg"), relatedCode: "GR",
-    note: "A proposed homeland for the Pontic Greeks of the Black Sea coast, never realized; its black flag bore the eagle of the medieval Empire of Trebizond.",
+    note: "A proposed homeland for the Pontic Greeks of the Black Sea coast, never realized. The flag shown, a black eagle recalling the medieval Empire of Trebizond, is the modern flag of Pontic Greek communities.",
   },
   {
     id: "crimean-pr", name: "Crimean People's Republic", era: "1917–1918", region: "Europe",
     flagUrl: fp("Flag_of_Crimean_People%27s_Republic_1917.svg"), relatedCode: "UA",
-    note: "One of the first secular Muslim-led republics in the world, flying the sky-blue Kök Bayraq with a golden Tatar tamga, before the Bolsheviks crushed it within months.",
+    note: "One of the first secular Muslim-led republics, flying the sky-blue Kök Bayraq with a golden Tatar tamga, before the Bolsheviks crushed it within months. The same flag is the Crimean Tatar national flag today.",
   },
   {
     id: "parma", name: "Duchy of Parma", era: "1545–1859", region: "Europe",
@@ -1274,9 +1264,9 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "A northern Italian duchy long ruled by the Farnese and later Bourbon-Parma dynasties, its yellow flag bearing a blue fleur-de-lis shield, absorbed into unified Italy.",
   },
   {
-    id: "lucca-piombino", name: "Principality of Lucca and Piombino", era: "1805–1809", region: "Europe",
+    id: "lucca-piombino", name: "Principality of Lucca and Piombino", era: "1805–1814", region: "Europe",
     flagUrl: fp("Flag_of_the_Principality_of_Lucca_(1805-1809).svg"), relatedCode: "IT",
-    note: "A Napoleonic state given to the emperor's sister Elisa Bonaparte, the only one of his siblings to rule in her own right.",
+    note: "A Napoleonic state given to the emperor's sister Elisa Bonaparte, the only one of his sisters to hold real political power. This flag was used until 1809.",
   },
   {
     id: "east-florida", name: "Republic of East Florida", era: "1812", region: "Americas",
@@ -1300,14 +1290,14 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "One of the shortest-lived states in history — declared in Benin City as a Biafran ally during the Nigerian Civil War, it existed for a single day before federal troops retook the city.",
   },
   {
-    id: "dubai-trucial", name: "Emirate of Dubai (Trucial)", era: "1961–1971", region: "Africa & Middle East",
+    id: "dubai-trucial", name: "Emirate of Dubai (Trucial)", era: "1833–1971", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Dubai.svg"), relatedCode: "AE",
-    note: "Before the UAE formed in 1971, Dubai flew a red field with a white hoist band, adopted to mark its ships at sea under the Trucial States agreements with Britain.",
+    note: "Before the UAE formed in 1971, Dubai flew this red flag with a white hoist band, a pattern set for the Gulf sheikhdoms' ships by the 1820 treaty with Britain. Dubai and Ajman still fly it today.",
   },
   {
-    id: "abu-dhabi-trucial", name: "Emirate of Abu Dhabi (Trucial)", era: "1958–1971", region: "Africa & Middle East",
+    id: "abu-dhabi-trucial", name: "Emirate of Abu Dhabi (Trucial)", era: "1820–1971", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Abu_Dhabi.svg"), relatedCode: "AE",
-    note: "The largest of the Trucial emirates flew a red flag with a white canton before joining the United Arab Emirates in 1971.",
+    note: "The largest of the Trucial emirates flew this red flag with a white canton before joining the United Arab Emirates in 1971, and still does.",
   },
   // ── Americas: former states (List of former sovereign states) ──
   {
@@ -1338,7 +1328,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "first-mexican-republic", name: "First Mexican Republic", era: "1823–1864", region: "Americas",
     flagUrl: fp("Flag_of_Mexico_(1823-1864,_1867-1893).svg"), relatedCode: "MX",
-    note: "After the First Empire fell, the federal republic stripped the crown from the eagle and added a snake, oak, and laurel — the design that, restored in 1867, defined the Mexican flag for decades.",
+    note: "After the First Empire fell, the federal republic stripped the crown from the eagle and added a snake, oak, and laurel. This flag served the First Republic and the governments that followed until 1864, and, restored in 1867, defined the Mexican flag for decades.",
   },
   {
     id: "united-provinces-central-america", name: "United Provinces of Central America", era: "1823–1824", region: "Americas",
@@ -1358,27 +1348,27 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "state-of-haiti", name: "State of Haiti", era: "1806–1811", region: "Americas",
     flagUrl: fp("Flag_of_Haiti_(1806–1811).svg"), relatedCode: "HT",
-    note: "Henri Christophe's northern republic before he proclaimed himself king, flying the blue-and-red bicolour that became the basis of the modern Haitian flag.",
+    note: "Henri Christophe's northern state before he proclaimed himself king in 1811, flying a blue-and-red bicolour in the colours Haiti still uses.",
   },
   {
     id: "first-dominican-republic", name: "First Dominican Republic", era: "1844", region: "Americas",
     flagUrl: fp("Flag_of_the_Dominican_Republic_(1844).svg"), relatedCode: "DO",
-    note: "The flag raised when the Dominican Republic won independence from Haiti in 1844, a white cross dividing blue and red quarters — the design, with arms added, that endures today.",
+    note: "The flag raised when the Dominican Republic won independence from Haiti in 1844: a white cross with both blue quarters at the top and both red below. After 1865 the fly-side quarters were swapped and the arms added, giving today's flag.",
   },
   {
     id: "state-of-cartagena", name: "State of Cartagena", era: "1811–1815", region: "Americas",
     flagUrl: fp("Flag_of_Cartagena.svg"), relatedCode: "CO",
-    note: "Cartagena was the first province of New Granada to declare absolute independence from Spain in 1811; its red-yellow-green flag with a blue star is still flown by the Colombian city today.",
+    note: "Cartagena was the first province of New Granada to declare absolute independence from Spain, in 1811; its red, yellow and green flag with a white eight-pointed star is still flown by the city today.",
   },
   {
     id: "state-of-bolivar", name: "Sovereign State of Bolívar", era: "1857–1886", region: "Americas",
     flagUrl: fp("Flag_of_Bolívar_(Colombia).svg"), relatedCode: "CO",
-    note: "One of the sovereign states of the federal United States of Colombia, centred on Cartagena, flying a yellow-blue-red flag before the 1886 constitution abolished the states.",
+    note: "One of the sovereign states of the federal United States of Colombia, centred on Cartagena, before the 1886 constitution abolished the states. The yellow-green-red flag shown is that of today's Bolívar Department.",
   },
   {
-    id: "united-provinces-rio-plata", name: "United Provinces of the Río de la Plata", era: "1816–1820s", region: "Americas",
+    id: "united-provinces-rio-plata", name: "United Provinces of the Río de la Plata", era: "1810–1831", region: "Americas",
     flagUrl: fp("Flag_of_Argentina_(1818).svg"), relatedCode: "AR", relatedCodes: ["UY", "BO"],
-    note: "The state that declared independence at Tucumán in 1816 and is the direct forerunner of Argentina; its sky-blue-white flag gained the golden Sun of May in 1818.",
+    note: "The state born of the 1810 May Revolution, which declared independence at Tucumán in 1816 and is the direct forerunner of Argentina; its sky-blue-white flag gained the golden Sun of May in 1818, as Argentina's flag still has.",
   },
   {
     id: "republic-tucuman", name: "Republic of Tucumán", era: "1820–1821", region: "Americas",
@@ -1388,7 +1378,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "treinta-y-tres", name: "Thirty-Three Orientals", era: "1825", region: "Americas",
     flagUrl: fp("Flag_of_the_Treinta_y_Tres.svg"), relatedCode: "UY",
-    note: "The blue-white-red banner of the '33 Orientals' led by Lavalleja, whose 1825 landing began Uruguay's war of independence; its motto 'Libertad o Muerte' means 'Liberty or Death'.",
+    note: "The blue-white-red banner of the '33 Orientals' led by Lavalleja, whose 1825 landing began Uruguay's war of independence; its motto 'Libertad o Muerte' means 'Liberty or Death'. It is still one of Uruguay's three official flags.",
   },
   {
     id: "cisplatina", name: "Cisplatine Province", era: "1821–1828", region: "Americas",
@@ -1398,27 +1388,27 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "protectorate-peru", name: "Protectorate of Peru", era: "1822–1825", region: "Americas",
     flagUrl: fp("Flag_of_Peru_(1822–1825).svg"), relatedCode: "PE",
-    note: "An early Peruvian flag of the independence era, when San Martín and then Bolívar fought to expel Spanish royalists; the red-and-white colours were soon fixed in the modern arrangement.",
+    note: "The third flag of independent Peru, adopted in 1822 under San Martín's Protectorate and used until 1825, while San Martín and then Bolívar fought to expel the Spanish royalists; the red-and-white colours were soon fixed in the modern arrangement.",
   },
   {
     id: "free-province-guayaquil", name: "Free Province of Guayaquil", era: "1820–1822", region: "Americas",
     flagUrl: fp("Bandera_de_la_Provincia_Libre_de_Guayaquil.svg"), relatedCode: "EC",
-    note: "The Pacific port declared itself an independent province in 1820, flying a white flag with light-blue stripes and three stars, before Bolívar incorporated it into Gran Colombia.",
+    note: "The Pacific port declared itself an independent province in 1820; this white flag with a light-blue canton and a white star is one of its flags, before Bolívar incorporated it into Gran Colombia in 1822.",
   },
   {
     id: "bolivia-1825", name: "Bolivia (first flag, 1825)", era: "1825–1826", region: "Americas",
     flagUrl: fp("Civil_flag_of_Bolivia_(1825-1826).svg"), relatedCode: "BO",
-    note: "The very first flag of newly independent Bolivia: a green field bordered in red with golden stars, used briefly before the red-yellow-green tricolour took its place.",
+    note: "The very first flag of newly independent Bolivia: red with green bands at each side and a gold star in a wreath, used briefly before the red-yellow-green tricolour took its place.",
   },
   {
-    id: "patria-vieja-chile", name: "Chile (Patria Vieja transition)", era: "1817–1818", region: "Americas",
+    id: "patria-vieja-chile", name: "Chile (transition flag, 1817)", era: "1817–1818", region: "Americas",
     flagUrl: fp("Flag_of_Chile_of_the_transition_(1817).svg"), relatedCode: "CL",
-    note: "A transitional blue-white-red tricolour flown between the Patria Vieja and the definitive 1818 flag, during the years San Martín's army crossed the Andes to liberate Chile.",
+    note: "A transitional blue-white-red tricolour flown in 1817–1818, at the start of the Patria Nueva, before the definitive 1818 flag, as San Martín's army crossed the Andes to liberate Chile.",
   },
   {
     id: "patriotes-lower-canada", name: "Patriote Movement (Lower Canada)", era: "1837–1838", region: "Americas",
     flagUrl: fp("Drapeau_des_Patriotes_(avec_Patriote).svg"), relatedCode: "CA",
-    note: "The green-white-red flag of the Patriotes who rose against British rule in the 1837–38 Lower Canada Rebellion; it remains a symbol of Quebec nationalism today.",
+    note: "The green-white-red flag of the Patriotes who rose against British rule in the 1837–38 Lower Canada Rebellion. This version adds the figure of the Old Patriote of '37; the flag remains a symbol of Quebec nationalism today.",
   },
   {
     id: "cherokee-nation", name: "Cherokee Nation", era: "1839–present", region: "Americas",
@@ -1429,12 +1419,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "kingdom-tahiti", name: "Kingdom of Tahiti", era: "1788–1880", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Kingdom_of_Tahiti.svg"), relatedCode: "FR",
-    note: "The Pōmare dynasty's red-white-red flag flew over the Society Islands kingdom until France annexed Tahiti in 1880, ending nearly a century of independent Polynesian rule.",
+    note: "The Pōmare dynasty's red-white-red flag flew over the Society Islands kingdom; France made Tahiti a protectorate in 1842 and annexed it in 1880, ending nearly a century of Pōmare rule. French Polynesia's flag still uses the red-white-red.",
   },
   {
     id: "kingdom-tonga-1862", name: "Kingdom of Tonga (1862)", era: "1862–1866", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Tonga_(1862-1866).svg"), relatedCode: "TO",
-    note: "Tonga's first national flag was a plain white field with a red cross, but it proved too close to the new Red Cross emblem, so King George Tupou I added the red canton still used today.",
+    note: "Tonga's first national flag was a plain white field with a red cross, but it was too close to the new Red Cross emblem, so King George Tupou I moved the cross into a white canton on a red field, the flag Tonga still flies.",
   },
   {
     id: "qing-triangular", name: "Qing Dynasty (Triangular Dragon)", era: "1862–1889", region: "Asia & Oceania",
@@ -1444,7 +1434,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "empire-china-1915", name: "Empire of China (1915–1916)", era: "1915–1916", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Empire_of_China_(1915–1916).svg"), relatedCode: "CN",
-    note: "When president Yuan Shikai declared himself emperor in 1915, he revived a cross-and-stripes flag for his short-lived monarchy, which collapsed amid revolts within 83 days.",
+    note: "When president Yuan Shikai declared himself emperor in 1915, he adopted a five-color flag crossed by a red saltire for his short-lived monarchy, which collapsed amid revolts within 83 days.",
   },
   {
     id: "roc-twelve-symbols", name: "Republic of China (Twelve Symbols)", era: "1913–1928", region: "Asia & Oceania",
@@ -1454,27 +1444,27 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "mengjiang", name: "Mengjiang (Mengkukuo)", era: "1939–1945", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Mengjiang.svg"), relatedCode: "CN",
-    note: "The Japanese-backed Mongol puppet state in Inner Mongolia flew a striped flag whose bands stood for the Mongol, Han, Japanese, Manchu, and Hui peoples it claimed to unite.",
+    note: "The Japanese-backed Mongol puppet state in Inner Mongolia flew seven stripes in four colours: yellow for the Han, blue for the Mongols, white for the Hui Muslims and red, at the centre, for Japan.",
   },
   {
     id: "first-east-turkestan", name: "First East Turkestan Republic", era: "1933–1934", region: "Asia & Oceania",
-    flagUrl: fp("Flag_of_the_First_East_Turkestan_Republic.svg"), relatedCode: "CN",
-    note: "A short-lived Islamic republic proclaimed at Kashgar in Xinjiang, flying the sky-blue Kökbayraq with a white crescent and star, crushed within months by Chinese and Soviet-backed forces.",
+    flagUrl: fp("Kokbayraq_flag.svg"), relatedCode: "CN",
+    note: "A short-lived Islamic republic proclaimed at Kashgar in Xinjiang, flying the sky-blue Kökbayraq with a white crescent and star, crushed within months by Chinese and Soviet-backed forces. The Kökbayraq is still the flag of the Uyghur independence movement.",
   },
   {
     id: "second-east-turkestan", name: "Second East Turkestan Republic", era: "1944–1949", region: "Asia & Oceania",
-    flagUrl: fp("Flag_of_the_Second_East_Turkestan_Republic.svg"), relatedCode: "CN",
-    note: "A Soviet-supported Uyghur and Kazakh republic in northern Xinjiang, absorbed into the People's Republic of China in 1949 after its leaders died in a mysterious plane crash.",
+    flagUrl: fp("Flag_of_the_East_Turkestan_Republic_(Seypidin).png"), relatedCode: "CN",
+    note: "A Soviet-supported Uyghur and Kazakh republic in northern Xinjiang. Its green star-and-crescent flag, shown here as reconstructed from a description, gave way when the republic was absorbed into the People's Republic of China in 1949 after its leaders died in a mysterious plane crash.",
   },
   {
     id: "bogd-khanate", name: "Bogd Khanate of Mongolia", era: "1921–1924", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Mongolia_(1921–1924).svg"), relatedCode: "MN",
-    note: "After breaking from China, Mongolia was ruled by the Bogd Khan, a Buddhist theocrat, whose soyombo flag preceded the communist People's Republic proclaimed on his death in 1924.",
+    note: "After breaking from China in 1911, Mongolia was ruled by the Bogd Khan, a Buddhist theocrat. This red soyombo flag was raised by the revolutionary government of 1921, which kept him as a figurehead until the communist People's Republic was proclaimed on his death in 1924.",
   },
   {
-    id: "mongolian-pr-1924", name: "Mongolian People's Republic (1924)", era: "1924–1940", region: "Asia & Oceania",
+    id: "mongolian-pr-1924", name: "Mongolian People's Republic (1924)", era: "1924–1930", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Mongolia_(1924–1940).svg"), relatedCode: "MN",
-    note: "Asia's first communist state after the USSR flew a red flag bearing the national soyombo symbol, a fire-and-yin-yang emblem that still anchors the modern Mongolian flag.",
+    note: "Often called the world's second communist state, after the USSR, the republic flew this red flag bearing the national soyombo symbol, a fire-and-yin-yang emblem that still anchors the modern Mongolian flag.",
   },
   {
     id: "tannu-tuva", name: "Tuvan People's Republic", era: "1921–1944", region: "Asia & Oceania",
@@ -1489,7 +1479,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "korean-provisional-gov", name: "Provisional Government of Korea", era: "1919–1948", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Provisional_Government_of_the_Republic_of_Korea.svg"), relatedCode: "KR",
-    note: "Exiled in Shanghai after Japan's annexation, Korea's provisional government flew an early Taegukgi as it lobbied for independence; its legacy is claimed by the modern Republic of Korea.",
+    note: "Exiled in Shanghai, and later Chongqing, after Japan's annexation, Korea's provisional government flew an early Taegukgi as it lobbied for independence; its legacy is claimed by the modern Republic of Korea.",
   },
   {
     id: "safavid", name: "Safavid Empire", era: "1501–1736", region: "Asia & Oceania",
@@ -1499,17 +1489,17 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "afsharid", name: "Afsharid Dynasty", era: "1736–1796", region: "Asia & Oceania",
     flagUrl: fp("Afsharid_Imperial_Standard.svg"), relatedCode: "IR",
-    note: "The empire of the conqueror Nader Shah, who sacked Delhi and seized the Peacock Throne; his imperial standard carried the lion and sun on a red and yellow field.",
+    note: "The empire of the conqueror Nader Shah, who sacked Delhi and seized the Peacock Throne; his imperial standard was striped red, blue, white and yellow.",
   },
   {
-    id: "qajar-persia", name: "Qajar Persia", era: "1846–1925", region: "Asia & Oceania",
+    id: "qajar-persia", name: "Qajar Persia", era: "1789–1925", region: "Asia & Oceania",
     flagUrl: fp("State_flag_of_Persia_(1907–1933).svg"), relatedCode: "IR",
-    note: "The Lion and Sun on a tricolor of green, white, and red became Persia's flag under the Qajar shahs and endured through the empire until the 1979 revolution removed the emblem.",
+    note: "The Lion and Sun on a green-white-red tricolor became Persia's flag under the Qajar shahs; this state flag was fixed in 1907. The emblem endured until the 1979 revolution removed it.",
   },
   {
     id: "pahlavi-iran", name: "Imperial State of Iran (Pahlavi)", era: "1964–1979", region: "Asia & Oceania",
     flagUrl: fp("State_flag_of_Iran_(1964–1980).svg"), relatedCode: "IR",
-    note: "Under the Pahlavi shahs the green-white-red flag bore a crowned Lion and Sun; the crowned emblem was stripped away after the 1979 Islamic Revolution overthrew the monarchy.",
+    note: "Under the Pahlavi shahs the green-white-red flag bore the Lion and Sun, an emblem removed after the 1979 Islamic Revolution overthrew the monarchy.",
   },
   {
     id: "afghanistan-1880", name: "Emirate of Afghanistan (1880)", era: "1880–1901", region: "Asia & Oceania",
@@ -1519,10 +1509,10 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "afghanistan-1919", name: "Emirate of Afghanistan (1919)", era: "1919–1921", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Afghanistan_(1919–1921).svg"), relatedCode: "AF",
-    note: "The black flag with a central mosque-and-mihrab emblem flew when Afghanistan won full independence from Britain in 1919 under the reformist King Amanullah Khan.",
+    note: "The black flag with a central mosque-and-mihrab emblem flew when Afghanistan won full independence from Britain in 1919 under the reformist Amanullah Khan, then emir and later king.",
   },
   {
-    id: "afghanistan-1929", name: "Kingdom of Afghanistan (1929)", era: "1929", region: "Asia & Oceania",
+    id: "afghanistan-1929", name: "Emirate of Afghanistan (1929)", era: "1929", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Afghanistan_(1929).svg"), relatedCode: "AF",
     note: "The brief flag of the Tajik rebel Habibullah Kalakani, who seized Kabul for nine months in 1929 during the civil war that toppled King Amanullah's modernizing reforms.",
   },
@@ -1539,7 +1529,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "trebizond", name: "Empire of Trebizond", era: "1204–1461", region: "Asia & Oceania",
     flagUrl: fp("Banner_of_the_Empire_of_Trebizond.svg"), relatedCode: "TR",
-    note: "A Byzantine Greek successor state on the Black Sea coast of Anatolia, the last fragment of the Roman world, which outlasted Constantinople by eight years before falling to the Ottomans.",
+    note: "A Byzantine Greek successor state on the Black Sea coast of Anatolia, one of the last fragments of the Roman world, which outlasted Constantinople by eight years before falling to the Ottomans.",
   },
   {
     id: "asir-emirate", name: "Idrisid Emirate of Asir", era: "1906–1934", region: "Asia & Oceania",
@@ -1554,7 +1544,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "federation-south-arabia", name: "Federation of South Arabia", era: "1962–1967", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Federation_of_South_Arabia.svg"), relatedCode: "YE",
-    note: "A British-sponsored union of Aden and surrounding sultanates and emirates; its green-yellow-blue flag flew until the federation collapsed into independent South Yemen in 1967.",
+    note: "A British-sponsored union of Aden and surrounding sultanates and emirates; its black, green and light-blue flag with thin yellow stripes and a white crescent and star flew until the federation collapsed into independent South Yemen in 1967.",
   },
   {
     id: "south-yemen", name: "South Yemen (PDRY)", era: "1967–1990", region: "Asia & Oceania",
@@ -1579,7 +1569,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "trucial-states", name: "Trucial States", era: "1968–1971", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Trucial_States_(1968–1971).svg"), relatedCode: "AE",
-    note: "The collective flag of the British-protected sheikhdoms of the lower Gulf, a red field with a green-bordered white stripe, flown briefly before they federated as the United Arab Emirates.",
+    note: "The collective flag of the British-protected sheikhdoms of the lower Gulf, red-white-red stripes with a green seven-pointed star for the seven emirates, flown briefly before they federated as the United Arab Emirates.",
   },
   {
     id: "arab-federation", name: "Arab Federation", era: "1958", region: "Asia & Oceania",
@@ -1589,7 +1579,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "kingdom-iraq", name: "Kingdom of Iraq", era: "1924–1959", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Iraq_(1924–1959).svg"), relatedCode: "IQ",
-    note: "The Hashemite kingdom's black-green-white flag with a red trapezoid and two white stars derived from the Arab Revolt, flying until the 1958 coup that ended the monarchy.",
+    note: "The Hashemite kingdom's black-white-green flag with a red trapezoid and two white stars derived from the Arab Revolt. The 1958 coup ended the monarchy, and the flag was replaced in 1959.",
   },
   {
     id: "hatay", name: "Hatay State", era: "1938–1939", region: "Asia & Oceania",
@@ -1597,9 +1587,9 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "A short-lived republic around Alexandretta, carved from French-mandate Syria with a flag nearly identical to Turkey's, before it voted to join Turkey in 1939.",
   },
   {
-    id: "kingdom-mysore", name: "Kingdom of Mysore", era: "1399–1947", region: "Asia & Oceania",
+    id: "kingdom-mysore", name: "Kingdom of Mysore", era: "1399–1950", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Mysore.svg"), relatedCode: "IN",
-    note: "Ruled by the Wadiyar dynasty, the south Indian kingdom flew a flag bearing the mythical Gandaberunda, a two-headed eagle still used as the state emblem of Karnataka.",
+    note: "Ruled by the Wadiyar dynasty, the south Indian kingdom flew a red-over-brown flag with its arms, which bear the mythical two-headed Gandaberunda, still the state emblem of Karnataka. The image shown leaves out the arms.",
   },
   {
     id: "cochin", name: "Kingdom of Cochin", era: "1102–1949", region: "Asia & Oceania",
@@ -1612,9 +1602,9 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "The Himalayan kingdom of the Namgyal dynasty flew a flag bearing a Buddhist gankyil and prayer wheel, until a 1975 referendum made it India's 22nd state.",
   },
   {
-    id: "kingdom-nepal", name: "Kingdom of Nepal", era: "1743–2008", region: "Asia & Oceania",
+    id: "kingdom-nepal", name: "Kingdom of Nepal", era: "1768–2008", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Nepal_(1743–1962).svg"), relatedCode: "NP",
-    note: "The world's only non-rectangular national flag, a double pennon of two stacked triangles bearing a moon and sun, flew over the Shah dynasty's kingdom until Nepal became a republic in 2008.",
+    note: "This double pennon of two stacked triangles with a moon and sun was Nepal's flag until 1962, when it was redrawn to exact rules. The redrawn flag, still the world's only non-rectangular national flag, outlived the Shah monarchy, which ended in 2008.",
   },
   {
     id: "bahawalpur", name: "Princely State of Bahawalpur", era: "1802–1955", region: "Asia & Oceania",
@@ -1629,7 +1619,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "kokand", name: "Khanate of Kokand", era: "1709–1876", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Khanate_of_Kokand.svg"), relatedCode: "UZ",
-    note: "A khanate in the fertile Fergana Valley, one of the three great Uzbek states, conquered and annexed by the Russian Empire in 1876 during its advance across Central Asia.",
+    note: "A khanate in the fertile Fergana Valley, one of the three great Uzbek states, conquered and annexed by the Russian Empire in 1876. The flag shown is a modern reconstruction.",
   },
   {
     id: "bukhara-emirate", name: "Emirate of Bukhara", era: "1785–1920", region: "Asia & Oceania",
@@ -1652,14 +1642,14 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "A Malay sultanate on Sumatra's east coast that grew immensely rich from Dutch tobacco plantations around Medan, before the 1946 social revolution swept away the Sumatran sultanates.",
   },
   {
-    id: "johor", name: "Sultanate of Johor", era: "1528–1948", region: "Asia & Oceania",
+    id: "johor", name: "Sultanate of Johor", era: "1855–1865", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Johor_(1855–1865).svg"), relatedCode: "MY",
-    note: "Successor to the Malacca sultanate, Johor was a major Malay power on the peninsula's tip; its colors survive in the modern Malaysian state of Johor.",
+    note: "Successor to the Malacca sultanate, Johor was a major Malay power on the peninsula's tip. This black-and-white flag was used from 1855 to 1865; the sultanate itself continues as a state of Malaysia under a later flag.",
   },
   {
     id: "riau-lingga", name: "Sultanate of Riau-Lingga", era: "1824–1911", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Riau-Lingga_Sultanate.svg"), relatedCode: "ID",
-    note: "A Malay maritime sultanate of the islands between Sumatra and Borneo, formed when the British and Dutch split the old Johor realm, dissolved by the Dutch in 1911.",
+    note: "A Malay maritime sultanate of the islands between Sumatra and Borneo, formed when the British and Dutch split the old Johor realm, dissolved by the Dutch in 1911. The flag shown is a modern reconstruction.",
   },
   {
     id: "north-borneo", name: "North Borneo (Chartered Company)", era: "1882–1946", region: "Asia & Oceania",
@@ -1669,7 +1659,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "first-philippine-republic", name: "First Philippine Republic", era: "1899–1901", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Philippines_(1898–1901).svg"), relatedCode: "PH",
-    note: "Asia's first constitutional republic, declared under Emilio Aguinaldo; its sun-and-stars flag — still the modern Philippine flag — flew in war against Spain and then the United States.",
+    note: "Often called Asia's first constitutional republic, declared under Emilio Aguinaldo; its sun-and-stars flag, still the basis of the Philippine flag, flew in war against Spain and then the United States.",
   },
   {
     id: "republic-zamboanga", name: "Republic of Zamboanga", era: "1899–1903", region: "Asia & Oceania",
@@ -1698,8 +1688,8 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   },
   {
     id: "south-maluku", name: "Republic of South Maluku", era: "1950", region: "Asia & Oceania",
-    flagUrl: fp("Flag_of_Maluku.svg"), relatedCode: "ID",
-    note: "Largely Christian Ambonese proclaimed an independent republic in the Moluccas in 1950; its blue-white-green-red flag is still flown by an exiled government-in-exile in the Netherlands.",
+    flagUrl: fp("Flag_of_South_Moluccas.svg"), relatedCode: "ID",
+    note: "Largely Christian Ambonese proclaimed an independent republic in the Moluccas in 1950; its blue-white-green-red flag is still flown by its government-in-exile in the Netherlands.",
   },
   // ── Africa & Middle East: former states (List of former sovereign states) ──
   {
@@ -1715,7 +1705,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "bophuthatswana", name: "Bophuthatswana", era: "1977–1994", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Bophuthatswana_(1972–1994).svg"), relatedCode: "ZA",
-    note: "A Tswana bantustan scattered across seven non-contiguous enclaves, its orange flag bore a leopard's head. Its casino resort of Sun City became a way for foreigners to sidestep the cultural boycott of South Africa.",
+    note: "A Tswana bantustan scattered across seven non-contiguous enclaves; its blue flag with an orange stripe bore a leopard's head in a white disc. Its casino resort of Sun City became a way for foreigners to sidestep the cultural boycott of South Africa.",
   },
   {
     id: "venda", name: "Venda", era: "1979–1994", region: "Africa & Middle East",
@@ -1725,22 +1715,22 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "ciskei", name: "Ciskei", era: "1981–1994", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Ciskei.svg"), relatedCode: "ZA",
-    note: "A Xhosa homeland on the west bank of the Great Kei River; its flag's diagonal stripe and rising sun did little to disguise a state propped up entirely by Pretoria, the scene of the 1992 Bisho massacre.",
+    note: "A Xhosa homeland on the west bank of the Great Kei River; its light-blue flag with a white diagonal stripe and a crane did little to disguise a state propped up entirely by Pretoria, the scene of the 1992 Bisho massacre.",
   },
   {
-    id: "kwazulu", name: "KwaZulu", era: "1981–1994", region: "Africa & Middle East",
+    id: "kwazulu", name: "KwaZulu", era: "1977–1994", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_KwaZulu_(1985–1994).svg"), relatedCode: "ZA",
     note: "The Zulu homeland under Chief Mangosuthu Buthelezi never took the 'independence' offered by apartheid, but flew its own lion-and-shield flag as a self-governing territory until 1994.",
   },
   {
-    id: "gazankulu", name: "Gazankulu", era: "1971–1994", region: "Africa & Middle East",
+    id: "gazankulu", name: "Gazankulu", era: "1973–1994", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Gazankulu.svg"), relatedCode: "ZA",
-    note: "A Tsonga-Shangaan self-governing homeland in the northeast Transvaal; its green flag carried a yellow elephant tusk, and unlike the TBVC states it declined nominal independence.",
+    note: "A Tsonga-Shangaan self-governing homeland in the northeast Transvaal; unlike the TBVC states it declined nominal independence.",
   },
   {
     id: "lebowa", name: "Lebowa", era: "1972–1994", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Lebowa.svg"), relatedCode: "ZA",
-    note: "A self-governing homeland for the Northern Sotho (Pedi) people, its green-and-white flag bearing a stylized head of cattle, before South Africa's homelands were dissolved in 1994.",
+    note: "A self-governing homeland for the Northern Sotho (Pedi) people, before South Africa's homelands were dissolved in 1994.",
   },
   {
     id: "qwaqwa", name: "QwaQwa", era: "1974–1994", region: "Africa & Middle East",
@@ -1759,8 +1749,8 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   },
   {
     id: "jubaland", name: "Jubaland", era: "1998–present", region: "Africa & Middle East",
-    flagUrl: fp("Flag_of_Jubaland.svg"), relatedCode: "SO",
-    note: "A self-declared then federal region of southern Somalia around the Jubba River, its blue flag with a white star and green-and-gold canton flown amid years of conflict over the port of Kismayo.",
+    flagUrl: fp("Flag_of_Jubaland_(Somalia).svg"), relatedCode: "SO",
+    note: "A self-declared then federal region of southern Somalia around the Jubba River, whose blue, green and white flag with a white star has flown amid years of conflict over the port of Kismayo.",
   },
   {
     id: "puntland", name: "Puntland", era: "1998–present", region: "Africa & Middle East",
@@ -1775,7 +1765,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "somaliland", name: "Somaliland", era: "1991–present", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Somaliland.svg"), relatedCode: "SO",
-    note: "The former British Somaliland reasserted independence in 1991 with a green-white-red flag bearing the Islamic shahada. Though stable and democratic, it remains unrecognized by any UN member state.",
+    note: "The former British Somaliland reasserted independence in 1991 with a green-white-red flag bearing the Islamic shahada. In December 2025 Israel became the first UN member state to recognize it.",
   },
   {
     id: "british-somaliland", name: "British Somaliland", era: "1903–1950", region: "Africa & Middle East",
@@ -1785,7 +1775,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "witu", name: "Sultanate of Witu", era: "1858–1923", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_the_Witu_Protectorate_(1893-1920).svg"), relatedCode: "KE",
-    note: "A small Swahili sultanate on the Kenyan coast that played Germany against Britain — it was a German protectorate in the 1880s before passing to Britain, flying a red flag with a white crescent and stars.",
+    note: "A small Swahili sultanate on the Kenyan coast that played Germany against Britain; a German protectorate in the 1880s, it passed to Britain, and this protectorate flag puts the Union Jack on a red field.",
   },
   {
     id: "maryland-liberia", name: "Republic of Maryland", era: "1854–1857", region: "Africa & Middle East",
@@ -1794,8 +1784,8 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   },
   {
     id: "wassoulou", name: "Wassoulou Empire", era: "1878–1898", region: "Africa & Middle East",
-    flagUrl: fp("Flag_of_the_Wassoulou_Empire_(Improved).svg"), relatedCode: "ML", relatedCodes: ["GN"],
-    note: "The West African empire built by Samori Ture, a brilliant military strategist who resisted French conquest for nearly two decades before his capture, flying a blue-white-red horizontal triband.",
+    flagUrl: fp("Flag_of_the_Wassoulou_Empire_(Improved).svg"), relatedCode: "ML", relatedCodes: ["GN", "CI"],
+    note: "The West African empire built by Samori Ture, a brilliant military strategist who resisted French conquest for nearly two decades before his capture in 1898. Its flag, captured by the French, has dark blue, light blue and white bands with a red triangle at the hoist.",
   },
   {
     id: "mali-federation", name: "Mali Federation", era: "1959–1960", region: "Africa & Middle East",
@@ -1825,7 +1815,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "pr-congo", name: "People's Republic of the Congo", era: "1970–1991", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_the_People's_Republic_of_the_Congo.svg"), relatedCode: "CG",
-    note: "Congo-Brazzaville's Marxist–Leninist state flew a red flag with a crossed hoe and hammer beneath a star — the only avowedly communist state in Africa for much of the Cold War.",
+    note: "Congo-Brazzaville's Marxist–Leninist state flew a red flag with a crossed hoe and hammer beneath a star; founded in 1969, it was Africa's first declared Marxist–Leninist state.",
   },
   {
     id: "congo-leopoldville", name: "Republic of the Congo (Léopoldville)", era: "1960–1963", region: "Africa & Middle East",
@@ -1853,11 +1843,6 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "Newly independent Tanganyika flew a green-black-green flag before merging with Zanzibar in 1964; the union's name, Tanzania, fused 'Tan-' from Tanganyika with 'Zan-' from Zanzibar.",
   },
   {
-    id: "mombasa", name: "Sultanate of Mombasa", era: "1837–1895", region: "Africa & Middle East",
-    flagUrl: fp("Flag_of_Mombasa.svg"), relatedCode: "KE",
-    note: "Long ruled by the Mazrui dynasty as a rival to Omani Zanzibar, the Swahili port city flew a plain red banner before being absorbed into the British East Africa Protectorate.",
-  },
-  {
     id: "egypt-republic-1953", name: "Republic of Egypt (1953–1958)", era: "1953–1958", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Egypt_(1953-1958).svg"), relatedCode: "EG",
     note: "After the Free Officers abolished the monarchy, Egypt flew a red-white-black 'Liberation' flag with a golden Eagle of Saladin, until the 1958 union with Syria as the United Arab Republic.",
@@ -1865,7 +1850,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "khedivate-egypt", name: "Khedivate of Egypt", era: "1882–1922", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Egypt_(1882–1922).svg"), relatedCode: "EG",
-    note: "A red field with a white crescent and three stars, flown while Egypt was nominally an Ottoman khedivate but in practice under British occupation, until it became the Kingdom of Egypt in 1922.",
+    note: "A red field with three white crescents, each with a white star, flown from 1882, under British occupation, through the khedivate and the British-protected Sultanate of Egypt (1914–1922), until the Kingdom of Egypt adopted a new flag.",
   },
   {
     id: "anglo-egyptian-sudan", name: "Anglo-Egyptian Sudan", era: "1899–1956", region: "Africa & Middle East",
@@ -1880,7 +1865,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "kingdom-rwanda", name: "Kingdom of Rwanda", era: "1961", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Rwanda_(January_–_September_1961).svg"), relatedCode: "RW",
-    note: "On the eve of independence Rwanda was briefly a monarchy under the mwami; this red-yellow-green tricolour flew for months in 1961 before a referendum abolished the monarchy.",
+    note: "On the eve of independence Rwanda was briefly a monarchy under the mwami; this red-yellow-green tricolour, identical to Guinea's flag, flew for months in 1961 before a referendum abolished the monarchy.",
   },
   {
     id: "beylik-tunis", name: "Beylik of Tunis", era: "1705–1881", region: "Africa & Middle East",
@@ -1895,7 +1880,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "ayyubid", name: "Ayyubid Dynasty", era: "1171–1260", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Ayyubid_Dynasty.svg"), relatedCode: "EG",
-    note: "Founded by Saladin, the Kurdish-origin dynasty ruled Egypt and Syria and recaptured Jerusalem from the Crusaders, flying a plain yellow banner — the colour the modern Eagle of Saladin recalls.",
+    note: "Founded by Saladin, the Kurdish-origin dynasty ruled Egypt and Syria and recaptured Jerusalem from the Crusaders. Yellow is traditionally linked with the dynasty; this plain yellow banner is a modern illustration.",
   },
   {
     id: "mamluk", name: "Mamluk Sultanate", era: "1250–1517", region: "Africa & Middle East",
@@ -1915,13 +1900,13 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   },
   {
     id: "grand-duchy-hesse", name: "Grand Duchy of Hesse", era: "1806–1918", region: "Europe",
-    flagUrl: fp("Flag_of_Hesse.svg"), relatedCode: "DE",
-    note: "A red-over-white bicolor for the Hesse-Darmstadt grand dukes, whose dynasty married into Europe's thrones — the last Tsarina of Russia was a Hessian princess.",
+    flagUrl: fp("Flagge_Großherzogtum_Hessen_ohne_Wappen.svg"), relatedCode: "DE",
+    note: "A red-white-red flag, shown without its arms, for the Hesse-Darmstadt grand dukes, whose dynasty married into Europe's thrones: the last Tsarina of Russia was a Hessian princess.",
   },
   {
     id: "electorate-hesse", name: "Electorate of Hesse", era: "1803–1866", region: "Europe",
-    flagUrl: fp("Flagge_Großherzogtum_Hessen_ohne_Wappen.svg"), relatedCode: "DE",
-    note: "The Hesse-Kassel state, the only German principality to keep the title 'Elector' after the Holy Roman Empire dissolved, until Prussia annexed it in 1866.",
+    flagUrl: fp("Flag_of_Hesse.svg"), relatedCode: "DE",
+    note: "The Hesse-Kassel state, the only German principality to keep the title 'Elector' after the Holy Roman Empire dissolved, until Prussia annexed it in 1866. Its red-over-white flag is today the flag of the German state of Hesse.",
   },
   {
     id: "grand-duchy-mecklenburg", name: "Grand Duchies of Mecklenburg", era: "1815–1918", region: "Europe",
@@ -1931,7 +1916,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "duchy-oldenburg", name: "Grand Duchy of Oldenburg", era: "1815–1918", region: "Europe",
     flagUrl: fp("Flagge_Herzogtum_Oldenburg.svg"), relatedCode: "DE",
-    note: "A blue-red bicolor for the northwest German grand duchy whose ruling house also briefly held the thrones of Denmark, Greece, and Russia through dynastic marriage.",
+    note: "A blue flag with a red Nordic cross for the northwest German grand duchy, whose ruling House of Oldenburg also gave kings to Denmark, Norway, Sweden and Greece and emperors to Russia.",
   },
   {
     id: "duchy-brunswick", name: "Duchy of Brunswick", era: "1815–1918", region: "Europe",
@@ -1941,7 +1926,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "duchy-nassau", name: "Duchy of Nassau", era: "1806–1866", region: "Europe",
     flagUrl: fp("Flagge_Herzogtum_Nassau_(1806-1866).svg"), relatedCode: "DE",
-    note: "An orange-blue bicolor for the duchy on the Rhine and Lahn; its ruling house gave the Netherlands its royal dynasty, the House of Orange-Nassau.",
+    note: "An orange-blue-orange flag for the duchy on the Rhine and Lahn. Its rulers later became grand dukes of Luxembourg, and a cousin line, Orange-Nassau, gave the Netherlands its royal house.",
   },
   {
     id: "duchy-saxe-weimar-eisenach", name: "Grand Duchy of Saxe-Weimar-Eisenach", era: "1809–1918", region: "Europe",
@@ -1956,7 +1941,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "principality-reuss", name: "Principalities of Reuss", era: "1778–1918", region: "Europe",
     flagUrl: fp("Flagge_Fürstentum_Reuß_ältere_Linie.svg"), relatedCode: "DE",
-    note: "The tiny Thuringian principalities famous for naming every male ruler Heinrich and numbering them in sequence — the elder line ran the count up to Heinrich LXVII.",
+    note: "The tiny Thuringian principalities famous for naming every male ruler Heinrich and numbering them in sequence; the younger line's princes reached Heinrich LXVII.",
   },
   {
     id: "principality-schwarzburg", name: "Principalities of Schwarzburg", era: "1816–1918", region: "Europe",
@@ -1964,24 +1949,24 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "A blue-white bicolor for the two small Thuringian principalities of Rudolstadt and Sondershausen, ruled by one of Germany's oldest comital dynasties.",
   },
   {
-    id: "principality-lippe", name: "Principality of Lippe", era: "1815–1918", region: "Europe",
+    id: "principality-lippe", name: "Principality of Lippe", era: "1789–1918", region: "Europe",
     flagUrl: fp("Flagge_Fürstentum_Lippe.svg"), relatedCode: "DE",
-    note: "A yellow-red bicolor for the small principality around Detmold, near the Teutoburg Forest where Germanic tribes annihilated three Roman legions in AD 9.",
+    note: "A yellow-red bicolor for the small principality around Detmold in the Teutoburg Forest, which gave its name to the AD 9 battle in which Germanic tribes destroyed three Roman legions.",
   },
   {
     id: "principality-schaumburg-lippe", name: "Principality of Schaumburg-Lippe", era: "1807–1918", region: "Europe",
     flagUrl: fp("Flagge_Fürstentum_Schaumburg-Lippe.svg"), relatedCode: "DE",
-    note: "One of the smallest German states, a blue-red-white tricolor principality of barely 50,000 people that nonetheless survived as a sovereign state until 1918.",
+    note: "One of the smallest German states, a white-red-blue tricolor principality of barely 50,000 people that nonetheless survived as a sovereign state until 1918.",
   },
   {
     id: "duchy-anhalt", name: "Duchy of Anhalt", era: "1863–1918", region: "Europe",
     flagUrl: fp("Flagge_Herzogtum_Anhalt.svg"), relatedCode: "DE",
-    note: "A green-white bicolor for the central German duchy, ancestral home of the Ascanian dynasty and birthplace of Catherine the Great of Russia.",
+    note: "A red-green-white tricolor for the central German duchy, ancestral home of the Ascanian dynasty; Catherine the Great of Russia was born a princess of Anhalt-Zerbst.",
   },
   {
     id: "free-city-hamburg", name: "Free City of Hamburg", era: "1819–1919", region: "Europe",
     flagUrl: fp("Flag_of_Hamburg.svg"), relatedCode: "DE",
-    note: "The white castle on red is the Hanseatic city-state's medieval emblem; its three towers and the cross-topped gate symbolize the free port's civic independence.",
+    note: "The white castle on red is the Hanseatic city-state's medieval emblem, and the flag is still Hamburg's today.",
   },
   {
     id: "free-city-bremen", name: "Free City of Bremen", era: "1813–1919", region: "Europe",
@@ -2001,7 +1986,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "german-confederation", name: "German Confederation", era: "1815–1866", region: "Europe",
     flagUrl: fp("Flag_of_the_German_Confederation_(war).svg"), relatedCode: "DE",
-    note: "The loose league of German states formed after Napoleon's defeat flew a black-red-gold war flag — the same liberal colors later adopted by unified Germany.",
+    note: "The loose league of German states formed after Napoleon's defeat took black-red-gold as its colors in 1848; this war ensign with the double-headed eagle flew over the short-lived German fleet of 1848–52. The same colors were later adopted by the Weimar Republic and today's Germany.",
   },
   {
     id: "saar-protectorate", name: "Saar Protectorate", era: "1947–1956", region: "Europe",
@@ -2011,22 +1996,22 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "grand-duchy-berg", name: "Grand Duchy of Berg", era: "1806–1813", region: "Europe",
     flagUrl: fp("Flag_of_the_Grand_Duchy_of_Berg_(1806-1808).svg"), relatedCode: "DE",
-    note: "A Napoleonic client state on the Rhine, first ruled by Marshal Murat; its white flag bore a red lion before it was dissolved after Napoleon's defeat.",
+    note: "A Napoleonic client state on the Rhine, first ruled by Marshal Murat, which flew a white-over-red bicolour before it was dissolved after Napoleon's defeat.",
   },
   {
     id: "duchy-burgundy", name: "Duchy of Burgundy", era: "1032–1477", region: "Europe",
-    flagUrl: fp("Flag_of_Burgundy.svg"), relatedCode: "FR",
+    flagUrl: fp("Ancient_Flag_of_Burgundy.svg"), relatedCode: "FR",
     note: "The Valois dukes of Burgundy built one of the richest states in late-medieval Europe, rivaling the French crown, until Duke Charles the Bold fell at the Battle of Nancy in 1477.",
   },
   {
     id: "duchy-brittany", name: "Duchy of Brittany", era: "939–1547", region: "Europe",
     flagUrl: fp("Flag_of_Brittany.svg"), relatedCode: "FR",
-    note: "The independent Breton duchy on France's Atlantic peninsula; its modern black-and-white 'Gwenn ha du' flag recalls the duchy absorbed into France through royal marriage in 1532.",
+    note: "The independent Breton duchy on France's Atlantic peninsula; its modern black-and-white 'Gwenn ha du' flag recalls the duchy, which passed to France through royal marriages and was formally united with it in 1532.",
   },
   {
     id: "duchy-lorraine", name: "Duchy of Lorraine", era: "959–1766", region: "Europe",
     flagUrl: fp("Flag_of_Lorraine.svg"), relatedCode: "FR",
-    note: "A gold flag with a red diagonal band and three white eaglets; the duchy on the German frontier passed to France only after its last duke became Holy Roman Emperor.",
+    note: "A gold flag with a red diagonal band and three white eaglets, still the flag of Lorraine. Its duke Francis Stephen gave the duchy up in 1737 and later became Holy Roman Emperor; it passed to France in 1766.",
   },
   {
     id: "comtat-venaissin", name: "Comtat Venaissin", era: "1274–1791", region: "Europe",
@@ -2056,7 +2041,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "crown-aragon", name: "Crown of Aragon", era: "1162–1716", region: "Europe",
     flagUrl: fp("Flag_of_Aragon.svg"), relatedCode: "ES",
-    note: "The four red bars on gold — the Senyera — flew over a Mediterranean empire that ruled Catalonia, Valencia, the Balearics, Sardinia, Sicily, and at times Naples and Athens.",
+    note: "The four red bars on gold, the Senyera, flew over a Mediterranean empire that ruled Catalonia, Valencia, the Balearics, Sardinia, Sicily, and at times Naples and Athens. The flag shown is today's flag of Aragon, which adds its arms.",
   },
   {
     id: "principality-catalonia", name: "Principality of Catalonia", era: "1162–1714", region: "Europe",
@@ -2076,7 +2061,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "kingdom-majorca", name: "Kingdom of Majorca", era: "1231–1715", region: "Europe",
     flagUrl: fp("Flag_of_Mallorca.svg"), relatedCode: "ES",
-    note: "A short-lived independent Balearic kingdom carved out by James I of Aragon for a younger son, ruling the islands plus Roussillon and Montpellier on the mainland.",
+    note: "A Balearic kingdom carved out by James I of Aragon for a younger son, independent from 1276 to 1344 and ruling the islands plus Roussillon and Montpellier on the mainland; it then stayed a realm of the Crown of Aragon. The flag shown is Mallorca's today.",
   },
   {
     id: "kingdom-valencia", name: "Kingdom of Valencia", era: "1238–1707", region: "Europe",
@@ -2086,7 +2071,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "kingdom-portugal", name: "Kingdom of Portugal", era: "1139–1910", region: "Europe",
     flagUrl: fp("Flag_of_Portugal_(1750).svg"), relatedCode: "PT",
-    note: "The white-and-blue royal banner with the shield of five 'quinas' flew over the seafaring kingdom that launched the Age of Discovery, until the 1910 republican revolution.",
+    note: "The white royal flag with the crowned shield of five 'quinas' flew over the seafaring kingdom that launched the Age of Discovery; the kingdom later used a blue-and-white flag until the 1910 republican revolution.",
   },
   {
     id: "iberian-union", name: "Iberian Union", era: "1580–1640", region: "Europe",
@@ -2100,8 +2085,8 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   },
   {
     id: "polish-lithuanian-commonwealth", name: "Polish–Lithuanian Commonwealth", era: "1569–1795", region: "Europe",
-    flagUrl: fp("Chorągiew_królewska_króla_Zygmunta_III_Wazy.svg"), relatedCodes: ["PL", "LT"],
-    note: "One of the largest states in Europe, an elective monarchy with an early constitution and a 'noble democracy', partitioned out of existence by Russia, Prussia, and Austria.",
+    flagUrl: fp("Chorągiew_królewska_króla_Zygmunta_III_Wazy.svg"), relatedCodes: ["PL", "LT", "UA", "BY", "LV"],
+    note: "One of the largest states in Europe, an elective monarchy with an early constitution and a 'noble democracy', partitioned out of existence by Russia, Prussia, and Austria. Shown is the royal banner of its Vasa kings.",
   },
   {
     id: "free-city-krakow", name: "Free City of Kraków", era: "1815–1846", region: "Europe",
@@ -2111,7 +2096,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "polish-peoples-republic", name: "Polish People's Republic", era: "1947–1989", region: "Europe",
     flagUrl: fp("Flag_of_Poland_(1928–1980).svg"), relatedCode: "PL",
-    note: "The Soviet-aligned communist state flew the same white-and-red bicolor as the republic before and after it, the eagle on its arms shorn of its royal crown until 1989.",
+    note: "The Soviet-aligned communist state flew the same white-and-red bicolor as the republic before and after it; the eagle on its arms lost its royal crown, which returned in 1990.",
   },
   {
     id: "ukrainian-ssr", name: "Ukrainian SSR", era: "1949–1991", region: "Europe",
@@ -2121,7 +2106,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "byelorussian-ssr", name: "Byelorussian SSR", era: "1951–1991", region: "Europe",
     flagUrl: fp("Flag_of_the_Byelorussian_Soviet_Socialist_Republic_(1951–1991).svg"), relatedCode: "BY",
-    note: "Red over a green band with a white folk-ornament stripe at the hoist; modern Belarus readopted a near-identical design in 1995, dropping only the hammer and sickle.",
+    note: "Red over a green band with a white folk-ornament stripe at the hoist; modern Belarus readopted a near-identical design in 1995, dropping the hammer, sickle and star.",
   },
   {
     id: "lithuanian-ssr", name: "Lithuanian SSR", era: "1953–1990", region: "Europe",
@@ -2230,28 +2215,18 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   },
   {
     id: "crimean-khanate", name: "Crimean Khanate", era: "1441–1783", region: "Europe",
-    flagUrl: fp("Flag_of_the_Crimean_Khanate.svg"), relatedCode: "UA",
-    note: "A blue flag with the golden Giray-dynasty tamga; the last remnant of the Golden Horde, it dominated the northern Black Sea steppe until Catherine the Great annexed it.",
+    flagUrl: fp("Flag_of_the_Crimean_Khanate_(15th_century).svg"), relatedCode: "UA",
+    note: "A blue flag bearing the tamga of the Giray dynasty, as reconstructed for the 15th century. The longest-lived successor of the Golden Horde, the khanate dominated the northern Black Sea steppe until Catherine the Great annexed it.",
   },
   {
-    id: "khanate-sibir", name: "Khanate of Sibir", era: "1490–1598", region: "Europe",
+    id: "khanate-sibir", name: "Khanate of Sibir", era: "1490–1598", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Khanate_of_Sibir.svg"), relatedCode: "RU",
-    note: "The Turco-Mongol khanate beyond the Urals that gave Siberia its name; its conquest by the Cossack Yermak opened Russia's vast eastward expansion across Asia.",
-  },
-  {
-    id: "khanate-kazan", name: "Khanate of Kazan", era: "1438–1552", region: "Europe",
-    flagUrl: fp("Flag_of_Tatarstan.svg"), relatedCode: "RU",
-    note: "A Tatar successor state of the Golden Horde on the Volga; Ivan the Terrible's bloody siege and capture of Kazan in 1552 is commemorated by Moscow's St Basil's Cathedral.",
-  },
-  {
-    id: "khanate-astrakhan", name: "Khanate of Astrakhan", era: "1466–1556", region: "Europe",
-    flagUrl: fp("Astrakhan_Khanate.svg"), relatedCode: "RU",
-    note: "A small Tatar khanate guarding the Volga delta and the Caspian trade, the last of the Golden Horde's successors, annexed by Ivan the Terrible four years after Kazan.",
+    note: "The Turco-Mongol khanate beyond the Urals that gave Siberia its name; its conquest by the Cossack Yermak opened Russia's vast eastward expansion across Asia. The flag shown is a modern design.",
   },
   {
     id: "golden-horde", name: "Golden Horde", era: "1242–1502", region: "Europe",
     flagUrl: fp("Golden_Horde_flag_1339.svg"), relatedCode: "RU",
-    note: "The Mongol khanate that held the Russian principalities under the 'Tatar Yoke' for over two centuries; this white banner with a crescent appears on a 1339 Genoese map.",
+    note: "The Mongol khanate that held the Russian principalities under the 'Tatar Yoke' for over two centuries; this white banner with a crescent appears on Angelino Dulcert's 1339 portolan chart.",
   },
   {
     id: "idel-ural", name: "Idel-Ural State", era: "1918", region: "Europe",
@@ -2259,14 +2234,14 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "A short-lived Tatar-Bashkir republic on the Volga proclaimed amid the Russian Revolution, crushed by the Bolsheviks within weeks of its declaration.",
   },
   {
-    id: "green-ukraine", name: "Green Ukraine", era: "1918–1922", region: "Europe",
+    id: "green-ukraine", name: "Green Ukraine", era: "1918–1922", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_Green_Ukraine.svg"), relatedCode: "RU",
     note: "An attempt by Ukrainian settlers in the Russian Far East to form an autonomous state around the Amur and Pacific coast, suppressed by the Bolsheviks.",
   },
   {
     id: "hungarian-soviet-republic", name: "Hungarian Soviet Republic", era: "1919", region: "Europe",
     flagUrl: fp("Flag_of_Hungary_(1919).svg"), relatedCode: "HU",
-    note: "Béla Kun's plain red communist state, the second Soviet republic in the world after Russia, which lasted just 133 days before Romanian troops toppled it.",
+    note: "Béla Kun's plain red communist state, often called the second Soviet republic after Russia, which lasted just 133 days before Romanian troops toppled it.",
   },
   {
     id: "hungarian-peoples-republic", name: "Hungarian People's Republic", era: "1949–1989", region: "Europe",
@@ -2276,7 +2251,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "principality-transylvania", name: "Principality of Transylvania", era: "1570–1711", region: "Europe",
     flagUrl: fp("Flag_of_Transylvania_before_1918.svg"), relatedCode: "RO",
-    note: "A largely autonomous Ottoman vassal principality and Protestant stronghold; its blue-and-gold flag joined the symbols of its Hungarian, Székely, and Saxon 'nations'.",
+    note: "A largely autonomous Ottoman vassal principality and Protestant stronghold. The blue-red-yellow tricolour shown was used by the Habsburg Grand Principality of Transylvania in the 19th century, until 1918.",
   },
   {
     id: "kingdom-bohemia", name: "Kingdom of Bohemia", era: "1198–1918", region: "Europe",
@@ -2286,12 +2261,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "margraviate-moravia", name: "Margraviate of Moravia", era: "1182–1918", region: "Europe",
     flagUrl: fp("Flag_of_Moravia.svg"), relatedCode: "CZ",
-    note: "The eastern Czech land, a margraviate within the Bohemian crown; its yellow-and-red checkered eagle gives the modern Moravian flag its distinctive look.",
+    note: "The eastern Czech land, a margraviate within the Bohemian crown; the yellow and red of its checkered eagle make up the Moravian flag still flown today.",
   },
   {
     id: "first-slovak-republic", name: "First Slovak Republic", era: "1939–1945", region: "Europe",
     flagUrl: fp("Flag_of_Slovakia_(1939–1945).svg"), relatedCode: "SK",
-    note: "A clerical-nationalist client state of Nazi Germany under Jozef Tiso, the first time Slovakia existed as a separate state; it flew a plain white-blue-red tricolor.",
+    note: "A clerical-nationalist client state of Nazi Germany under Jozef Tiso, the first time Slovakia existed as a separate state. Its plain white-blue-red tricolour, used again by Slovakia in 1990–1992, looks exactly like Russia's flag.",
   },
   {
     id: "kingdom-serbia", name: "Kingdom of Serbia", era: "1882–1918", region: "Europe",
@@ -2304,9 +2279,9 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     note: "An autonomous principality that won self-rule from the Ottomans under the rival Obrenović and Karađorđević dynasties before being raised to a kingdom in 1882.",
   },
   {
-    id: "kingdom-montenegro", name: "Kingdom of Montenegro", era: "1905–1918", region: "Europe",
+    id: "kingdom-montenegro", name: "Kingdom of Montenegro", era: "1910–1918", region: "Europe",
     flagUrl: fp("Flag_of_Montenegro_(1905–1918).svg"), relatedCode: "ME",
-    note: "The red flag bearing the crowned cypher of King Nikola I, ruler of the small Balkan mountain kingdom that merged into Yugoslavia after World War I.",
+    note: "A red-blue-white tricolour with the crowned double-headed eagle, flown under Nikola I, prince from 1860 and king from 1910, whose small Balkan kingdom merged into Yugoslavia after World War I.",
   },
   {
     id: "kingdom-bulgaria", name: "Kingdom of Bulgaria", era: "1908–1946", region: "Europe",
@@ -2341,7 +2316,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "eastern-rumelia", name: "Eastern Rumelia", era: "1878–1885", region: "Europe",
     flagUrl: fp("Flag_of_Eastern_Rumelia.svg"), relatedCode: "BG",
-    note: "An autonomous Ottoman province created by the Congress of Berlin, with a white flag and green canton; it unilaterally united with Bulgaria after a bloodless 1885 coup.",
+    note: "An autonomous Ottoman province created by the Congress of Berlin in 1878, flying a red, white and blue horizontal tricolour; it unilaterally united with Bulgaria after a bloodless 1885 coup.",
   },
   {
     id: "independent-state-croatia", name: "Independent State of Croatia", era: "1941–1945", region: "Europe",
@@ -2356,7 +2331,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "azerbaijan-democratic-republic", name: "Azerbaijan Democratic Republic", era: "1918–1920", region: "Europe",
     flagUrl: fp("Flag_of_Azerbaijan.svg"), relatedCode: "AZ",
-    note: "The first secular democratic republic in the Muslim world, which gave women the vote before many Western states; its blue-red-green flag flies over independent Azerbaijan again today.",
+    note: "Often called the first secular democratic republic in the Muslim world, it gave women the vote before many Western states; its blue-red-green flag flies over independent Azerbaijan again today.",
   },
   {
     id: "georgian-ssr", name: "Georgian SSR", era: "1951–1990", region: "Europe",
@@ -2385,13 +2360,13 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   },
   {
     id: "kalmar-union", name: "Kalmar Union", era: "1397–1523", region: "Europe",
-    flagUrl: fp("Flag_of_the_Kalmar_Union.svg"), relatedCodes: ["DK", "SE", "NO"],
-    note: "The dynastic union that joined Denmark, Sweden, and Norway under a single monarch for over a century, until Gustav Vasa led Sweden to break away in 1523.",
+    flagUrl: fp("Flag_of_the_Kalmar_Union.svg"), relatedCodes: ["DK", "SE", "NO", "FI", "IS"],
+    note: "The dynastic union that joined Denmark, Sweden, and Norway under a single monarch for over a century, until Gustav Vasa led Sweden to break away in 1523. The flag shown is a recreation; no union flag survives.",
   },
   {
     id: "scania", name: "Scanian Lands", era: "medieval–1658", region: "Europe",
     flagUrl: fp("Flag_of_Skåne.svg"), relatedCode: "SE",
-    note: "A red-and-yellow Nordic-cross flag for the southern provinces that were Danish for centuries before Sweden conquered them in 1658 — a frontier fought over for generations.",
+    note: "The red-and-yellow Nordic-cross flag of Skåne, still flown in the region, for the southern provinces that were Danish for centuries before Sweden took them in 1658, a frontier fought over for generations.",
   },
   {
     id: "kingdom-england", name: "Kingdom of England", era: "927–1707", region: "Europe",
@@ -2411,12 +2386,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "commonwealth-england", name: "Commonwealth of England", era: "1649–1660", region: "Europe",
     flagUrl: fp("Flag_of_the_Commonwealth_(1658–1660).svg"), relatedCode: "GB",
-    note: "England's brief republic after the execution of Charles I, ruled by Oliver Cromwell as Lord Protector; its flag combined the crosses of England, Scotland, and Ireland with his arms.",
+    note: "England's brief republic after the execution of Charles I, from 1653 ruled by Oliver Cromwell as Lord Protector; this flag of 1658–1660 joins the crosses of England and Scotland with the harp of Ireland.",
   },
   {
     id: "kingdom-ireland", name: "Kingdom of Ireland", era: "1542–1801", region: "Europe",
     flagUrl: fp("Saint_Patrick's_Saltire.svg"), relatedCode: "IE",
-    note: "The red saltire of St Patrick on white represented the kingdom under the English (later British) crown; it survives as the Irish element of the modern Union Flag.",
+    note: "The red saltire of St Patrick on white came to stand for Ireland after 1783, when it was adopted for the Order of St Patrick; the kingdom's own royal banner was a gold harp on blue. The saltire survives in the Union Flag.",
   },
   {
     id: "dutch-republic", name: "Dutch Republic", era: "1581–1795", region: "Europe",
@@ -2426,7 +2401,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "united-belgian-states", name: "United Belgian States", era: "1790", region: "Europe",
     flagUrl: fp("Flag_of_the_United_States_of_Belgium.svg"), relatedCode: "BE",
-    note: "A short-lived confederation born of the Brabant Revolution against Austrian rule; its black-yellow-red colors were the direct forerunner of the modern Belgian flag.",
+    note: "A short-lived confederation born of the Brabant Revolution against Austrian rule. The rebels' red, yellow and black colours were the forerunner of the modern Belgian flag; the lion banner shown is a modern illustration.",
   },
   {
     id: "republic-geneva", name: "Republic of Geneva", era: "1541–1798", region: "Europe",
@@ -2436,14 +2411,48 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "old-swiss-confederacy", name: "Old Swiss Confederacy", era: "1300–1798", region: "Europe",
     flagUrl: fp("Flag_of_Switzerland_(Pantone).svg"), relatedCode: "CH",
-    note: "The loose alliance of cantons that grew from the legendary 1291 oath; the white cross on red it fought under at Morgarten and Sempach became the modern Swiss flag.",
+    note: "The loose alliance of cantons that grew from the legendary 1291 oath; the white cross on red, a Confederate field sign from the 14th century, became the modern Swiss flag.",
   },
   {
     id: "memel-territory", name: "Memel Territory", era: "1920–1939", region: "Europe",
     flagUrl: fp("Flag_of_the_Klaipėda_Region.svg"), relatedCode: "LT",
-    note: "A League of Nations territory around the Baltic port of Klaipėda, seized by Lithuania in 1923; Nazi Germany forced its cession in 1939, one of the last crises before WWII.",
+    note: "A strip of East Prussia around the Baltic port of Klaipėda, detached from Germany in 1920 and run by France for the Allies until Lithuania seized it in 1923. Nazi Germany forced its cession in 1939, one of the last crises before WWII.",
   },
 ]
+
+/** Entries whose flags look the same at quiz size (some are one design flown by
+ *  two states), so the historical flags quiz never offers one as the wrong
+ *  answer for another. An id belongs to one group at most. */
+export const SAME_LOOK: string[][] = [
+  ["duchy-warsaw", "polish-peoples-republic", "kingdom-bohemia", "gorizia", "grand-duchy-berg", "free-city-lubeck"],
+  ["courland", "carinthia", "electorate-hesse", "montferrat"],
+  ["grand-duchy-hesse", "kingdom-tahiti", "gouda"],
+  ["morocco-alaouite", "hungarian-soviet-republic", "muscat"],
+  ["abbasid", "afghanistan-1880"],
+  ["cross-of-burgundy", "iberian-union"],
+  ["dutch-republic", "eastern-rumelia"],
+  ["korean-empire", "korean-provisional-gov"],
+  ["empire-japan", "empire-japan-naval"],
+  ["second-mexican-empire", "maximilian-standard"],
+  ["central-america", "united-provinces-central-america", "greater-republic-central-america"],
+  ["kingdom-england", "kingdom-georgia", "genoa"],
+  ["ottoman", "hatay", "ottoman-egypt"],
+  ["luang-prabang", "kingdom-laos"],
+  ["duchy-of-savoy", "smom"],
+  ["principality-catalonia", "county-provence"],
+  ["qajar-persia", "pahlavi-iran"],
+  ["transvaal", "nieuwe-republiek"],
+  ["bogd-khanate", "mongolian-pr-1924"],
+]
+
+const LOOK_GROUP = new Map<string, number>()
+SAME_LOOK.forEach((group, i) => group.forEach(id => LOOK_GROUP.set(id, i)))
+
+/** True when two entries' flags are in the same SAME_LOOK group. */
+export function sameLook(a: string, b: string): boolean {
+  const g = LOOK_GROUP.get(a)
+  return g !== undefined && g === LOOK_GROUP.get(b)
+}
 
 /** Historical entities tied to a given modern country code, for the Codex. */
 export function historicalFor(code: string): HistoricalEntity[] {
