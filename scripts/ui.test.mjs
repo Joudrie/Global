@@ -444,3 +444,57 @@ test('answer buttons say right or wrong in words and marks, not in colour alone'
     assert.doesNotMatch(s, /background: T\.green, color: "#fff"/, `${f}: use AnswerMark's badge`)
   }
 })
+
+const CODEX_FILES = ['CodexScreen.tsx', 'CodexCountry.tsx', 'CodexArms.tsx', 'CodexCities.tsx', 'CodexHistory.tsx']
+test('Codex: section headings wrap their toggles (<h3><button aria-expanded>), never sit inside a button', () => {
+  // A heading inside a button is no heading to a screen reader (a button's
+  // contents are flattened), so the sections couldn't be reached by heading.
+  for (const f of CODEX_FILES) {
+    const s = uncommentJsx(read(`src/components/${f}`))
+    for (const t of jsxTags(s, 'button')) {
+      const inner = s.slice(t.end, s.indexOf('</button>', t.end))
+      assert.doesNotMatch(inner, /<h[1-6]\b/, `${f}:${lineOf(s, t.at)}: put the heading around the button`)
+    }
+  }
+  const codex = read('src/components/CodexScreen.tsx')
+  // The shared headers: the heading first, then its toggle, which says if it's open.
+  for (const [name, h] of [['SectionToggle', 'h3'], ['RegionHeader', 'h4']]) {
+    const fn = codex.slice(codex.indexOf(`function ${name}`))
+    assert.match(fn, new RegExp(`return \\(\\n\\s*<${h} style=\\{\\{ margin: 0 \\}\\}>\\n\\s*<button onClick=\\{onToggle\\} aria-expanded=\\{open\\}`), name)
+  }
+  // Every Beyond-countries section uses it: Identity (Pride, Separatist, Civic,
+  // Micronations…), Cities, Signal, the galleries, Coats of arms, former state flags.
+  assert.equal(codex.match(/<SectionToggle /g)?.length, 6)
+  assert.match(codex, /<h3 style=\{\{ margin: 0 \}\}>\n\s*<button\n\s*onClick=\{\(\) => toggleRegion\(region\)\}\n\s*aria-expanded=\{isExpanded\}/, 'the country regions too')
+  const country = read('src/components/CodexCountry.tsx')
+  assert.match(country, /<h4 style=\{\{ margin: 0 \}\}>\n\s*<button\n\s*onClick=\{onToggle\}\n\s*aria-expanded=\{open\}/, "a country's parts (PartToggle)")
+  assert.equal(country.match(/<PartToggle /g)?.length, 4, 'Subdivisions, Flag History, Territories, Predecessors')
+  assert.match(read('src/components/CodexArms.tsx'), /<h4 style=\{\{ margin: 0 \}\}>\n\s*<button onClick=\{\(\) => setFormerOpen\(v => !v\)\} aria-expanded=\{formerOpen\}/)
+  assert.match(read('src/components/CodexCities.tsx'), /<h4 style=\{\{ margin: 0 \}\}>\n\s*<button onClick=\{\(\) => \{ setContinent/)
+})
+
+test('Codex detail: accent words take ink(), nothing fades text under 4.5:1', () => {
+  for (const f of CODEX_FILES) {
+    const s = uncommentJsx(read(`src/components/${f}`))
+    // A faded accent as text (tint(T.cyan, 0.75)) fell to 2.4:1; links at 90% too.
+    assert.doesNotMatch(s, /color: tint\((T\.\w+|color|ACCENT\.\w+), 0\.\d+\)/, `${f}: use ink() for words`)
+    // Sage and sky as raw text colours read at 3.5–3.9:1 on the cards.
+    assert.doesNotMatch(s, /\bcolor: (T\.green|T\.cyan|T\.chartreuse)[,\s}]/, `${f}: sage, sky and terracotta words take ink()`)
+  }
+  const country = read('src/components/CodexCountry.tsx')
+  assert.match(country, /style=\{\{ color: ink\(color, T\.surface\) \}\}>\{title\}/, 'the Subdivisions heading (3.86:1 before)')
+  // A timeline fades the other flags, not their years.
+  assert.doesNotMatch(read('src/components/CodexHistory.tsx'), /opacity: i === idx \? 1 : 0\.55,\n\s*transition: 'opacity/)
+})
+
+test('Mega Codex wall: a modal dialog that keeps Tab inside, closes on Escape and hands the focus back', () => {
+  const codex = read('src/components/CodexScreen.tsx')
+  const wall = codex.slice(codex.indexOf('function MegaCodexWall'), codex.indexOf('function MegaCodexButton'))
+  assert.match(wall, /<div ref=\{dialog\} role="dialog" aria-modal="true" aria-labelledby="mega-codex-title"/)
+  assert.match(wall, /<h2 id="mega-codex-title" ref=\{heading\} tabIndex=\{-1\}/)
+  assert.match(wall, /if \(e\.key === 'Escape'\) \{ if \(factOpen\.current\) setOpenKey\(null\); else close\.current\(\) \}\n\s*else keepTabInside\(e, dialog\.current\)/)
+  assert.match(wall, /back\?\.focus\?\.\(\)/, 'the focus returns to the Mega Codex button')
+  assert.match(wall, /useBackToClose\(onClose\)/, "the phone's Back still closes it")
+  assert.match(wall, /<img src=\{galleryThumb\(f\.url\)\} alt="" /, 'the name is printed under each flag')
+  assert.match(wall, /onClick=\{\(\) => setOpenKey\(open \? null : f\.title\)\} aria-expanded=\{open\}/)
+})

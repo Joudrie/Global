@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import type { CountryArms, ArmsCredit } from '../data/coatsOfArms'
-import { T, ACCENT, FONT, tint } from '../ui/tokens'
+import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { HistoryBrowser, PALE_BACKING } from './CodexHistory'
 import type { HistoryItem } from './CodexHistory'
 
@@ -16,7 +16,7 @@ const FORMER_HEADING: Record<CountryArms['kind'], string> = {
 
 /** "Image: Wikimedia Commons · Heralder · CC BY-SA 3.0", each part linked. */
 function Credit({ c, color }: { c: ArmsCredit; color: string }) {
-  const link = { color: tint(color, 0.9), fontWeight: 600 }
+  const link = { color: ink(color, T.surfaceHi), fontWeight: 600 }
   return (
     <p className="text-xs" style={{ color: T.dim, lineHeight: 1.6, marginTop: 8, overflowWrap: 'anywhere' }}>
       Image: <a href={c.commons} target="_blank" rel="noopener noreferrer" style={link}>Wikimedia Commons ↗</a>
@@ -53,7 +53,7 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
         )}
         {arms.adopted && (
           <span className="text-xs px-2 py-0.5 rounded-full flex-shrink-0"
-            style={{ background: tint(ACCENT.codex, 0.12), color: ACCENT.codex, border: `1px solid ${tint(ACCENT.codex, 0.25)}`, whiteSpace: 'nowrap', fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>
+            style={{ background: tint(ACCENT.codex, 0.12), color: ink(ACCENT.codex, over(ACCENT.codex, 0.12, T.surfaceHi)), border: `1px solid ${tint(ACCENT.codex, 0.25)}`, whiteSpace: 'nowrap', fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>
             Adopted {arms.adopted}
           </span>
         )}
@@ -62,7 +62,7 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
       {arms.description && <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.65 }}>{arms.description}</p>}
       {arms.article && (
         <a href={arms.article} target="_blank" rel="noopener noreferrer"
-          className="text-xs inline-block mt-1.5" style={{ color: tint(color, 0.9), fontWeight: 600 }}>
+          className="text-xs inline-block mt-1.5" style={{ color: ink(color, T.surfaceHi), fontWeight: 600 }}>
           Source: Wikipedia ↗
         </a>
       )}
@@ -73,16 +73,19 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
       <div className="mt-3">
         {history.length > 0 ? (
           <>
-            <button onClick={() => setFormerOpen(v => !v)} aria-expanded={formerOpen}
-              className="geo-tap w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all active:scale-[0.98]"
-              style={{ background: T.surface, border: `1px solid ${T.line}` }}>
-              <div className="flex items-center gap-2">
-                <h4 className="text-xs font-bold uppercase tracking-widest" style={{ color: ACCENT.codex, margin: 0 }}>{heading}</h4>
-                <span className="text-xs" style={{ color: T.muted, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{history.length}</span>
-              </div>
-              <ChevronDown size={15} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-                style={{ transform: formerOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-            </button>
+            {/* The heading wraps its toggle, as in a country's entry; 44px tall. */}
+            <h4 style={{ margin: 0 }}>
+              <button onClick={() => setFormerOpen(v => !v)} aria-expanded={formerOpen}
+                className="geo-tap w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all active:scale-[0.98]"
+                style={{ minHeight: 44, background: T.surface, border: `1px solid ${T.line}` }}>
+                <span className="flex items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-widest" style={{ color: ACCENT.codex }}>{heading}</span>
+                  <span className="text-xs" style={{ color: T.muted, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{history.length}</span>
+                </span>
+                <ChevronDown size={15} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+                  style={{ transform: formerOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+              </button>
+            </h4>
             {formerOpen && (
               <div className="mt-3">
                 <HistoryBrowser history={history} idx={idx} onIdx={setIdx} unit="emblem" currentLabel={null}

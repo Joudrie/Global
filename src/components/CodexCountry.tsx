@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import type { ReactNode } from 'react'
 import type { FlagRecord } from '../data/flags'
 import { CODEX } from '../data/codex'
 import { UK_NATIONS } from '../data/ukNations'
@@ -10,9 +11,9 @@ import { CHALLENGE_CONTINENTS } from '../data/challenges'
 import type { SubRegion } from '../data/challenges'
 import { commonsSource } from '../utils/commons'
 type Facts = typeof import('../data/curatedFacts')
-import { T, ACCENT, FONT, tint } from '../ui/tokens'
+import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { LineIcon } from './icons'
-import { ChevronDown, Crown } from 'lucide-react'
+import { ChevronDown, Crown, X } from 'lucide-react'
 import { FlagImg, FlagHistoryCard, HistoryBrowser } from './CodexHistory'
 import RemixButton from './RemixButton'
 
@@ -27,6 +28,32 @@ function getSubRegions(code: string) {
     if (country && country.subRegions.length > 0) return country.subRegions
   }
   return []
+}
+
+// One collapsible part of an entry (Subdivisions, Flag History…): the heading
+// wraps its toggle (<h4><button aria-expanded>), so screen readers can jump
+// between the parts by heading and still hear if each is open. Inside, spans
+// styled as the old heading and count were; 44px tall at least.
+function PartToggle({ title, color, count, open, onToggle, border = T.line }: {
+  title: string; color: string; count?: ReactNode; open: boolean; onToggle: () => void; border?: string
+}) {
+  return (
+    <h4 style={{ margin: 0 }}>
+      <button
+        onClick={onToggle}
+        aria-expanded={open}
+        className="geo-tap w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all active:scale-[0.98]"
+        style={{ minHeight: 44, background: T.surface, border: `1px solid ${border}` }}
+      >
+        <span className="flex items-center gap-2">
+          <span className="text-xs font-bold uppercase tracking-widest" style={{ color: ink(color, T.surface) }}>{title}</span>
+          {count != null && count !== false && count}
+        </span>
+        <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+      </button>
+    </h4>
+  )
 }
 
 // ── Inline country overview — expands beneath the row so browsing never
@@ -62,14 +89,16 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
       {/* Overview — short by default, tap for the full story */}
       {entry?.summary && (
         <div className="mb-4">
-          <h2 className="text-xs font-bold uppercase tracking-widest mb-1.5" style={{ color: ACCENT.codex }}>Overview</h2>
+          <h4 className="text-xs font-bold uppercase tracking-widest mb-1.5" style={{ color: ACCENT.codex, margin: '0 0 6px' }}>Overview</h4>
           <p className="text-xs leading-relaxed" style={{
             color: T.text, fontSize: 12.5, lineHeight: 1.6,
             ...(sumExpanded ? {} : { display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden' }),
           }}>
             {entry.summary}
           </p>
-          <button onClick={() => setSumExpanded(v => !v)} className="text-xs mt-1" style={{ color: ACCENT.codex, background: 'transparent', fontWeight: 600, padding: '2px 0' }}>
+          {/* 44px tall; the negative margins keep the old spacing. */}
+          <button onClick={() => setSumExpanded(v => !v)} aria-expanded={sumExpanded} className="text-xs"
+            style={{ color: ACCENT.codex, background: 'transparent', fontWeight: 600, padding: '2px 0', minHeight: 44, margin: '-8px 0 -12px', display: 'inline-flex', alignItems: 'center' }}>
             {sumExpanded ? 'show less' : 'read more'}
           </button>
         </div>
@@ -78,19 +107,9 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
       {/* Subdivisions — collapsible */}
       {hasSubdivisions && (
         <div className="mb-3">
-          <button
-            onClick={() => setSubdivisionsExpanded(v => !v)}
-            aria-expanded={subdivisionsExpanded}
-            className="geo-tap w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all active:scale-[0.98]"
-            style={{ background: T.surface, border: `1px solid ${tint(T.green, 0.3)}` }}
-          >
-            <div className="flex items-center gap-2">
-              <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: T.green }}>Subdivisions</h2>
-              <span className="text-xs" style={{ color: T.muted }}>{subRegions.length} regions</span>
-            </div>
-            <ChevronDown size={15} color={T.green} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-              style={{ transform: subdivisionsExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-          </button>
+          <PartToggle title="Subdivisions" color={T.green} border={tint(T.green, 0.3)}
+            count={<span className="text-xs" style={{ color: T.muted }}>{subRegions.length} regions</span>}
+            open={subdivisionsExpanded} onToggle={() => setSubdivisionsExpanded(v => !v)} />
 
           {subdivisionsExpanded && (
             <SubdivisionGrid
@@ -109,21 +128,9 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
 
       {/* Flag History — collapsible */}
       <div className="mb-3">
-        <button
-          onClick={() => setHistoryExpanded(v => !v)}
-          aria-expanded={historyExpanded}
-          className="geo-tap w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all active:scale-[0.98]"
-          style={{ background: T.surface, border: `1px solid ${T.line}` }}
-        >
-          <div className="flex items-center gap-2">
-            <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: ACCENT.codex }}>Flag History</h2>
-            {hasHistory && (
-              <span className="text-xs" style={{ color: T.muted, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{history.length} flags</span>
-            )}
-          </div>
-          <ChevronDown size={15} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-            style={{ transform: historyExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-        </button>
+        <PartToggle title="Flag History" color={ACCENT.codex}
+          count={hasHistory && <span className="text-xs" style={{ color: T.muted, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{history.length} flags</span>}
+          open={historyExpanded} onToggle={() => setHistoryExpanded(v => !v)} />
 
         {historyExpanded && (
           <div className="mt-3">
@@ -147,23 +154,13 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
       {/* Predecessor & related states — collapsible */}
       {predecessors.length > 0 && (
         <div className="mb-3">
-          <button
-            onClick={() => setPredecessorsExpanded(v => !v)}
-            aria-expanded={predecessorsExpanded}
-            className="geo-tap w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all active:scale-[0.98]"
-            style={{ background: T.surface, border: `1px solid ${tint(T.warm, 0.3)}` }}
-          >
-            <div className="flex items-center gap-2">
-              <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: T.warm }}>Predecessor & Related States</h2>
-              <span className="text-xs" style={{ color: T.muted }}>{predecessors.length}</span>
-            </div>
-            <ChevronDown size={15} color={T.warm} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-              style={{ transform: predecessorsExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-          </button>
+          <PartToggle title="Predecessor & Related States" color={T.warm} border={tint(T.warm, 0.3)}
+            count={<span className="text-xs" style={{ color: T.muted }}>{predecessors.length}</span>}
+            open={predecessorsExpanded} onToggle={() => setPredecessorsExpanded(v => !v)} />
 
           {predecessorsExpanded && (
             <div className="mt-3">
-              <p className="text-xs mb-3" style={{ color: tint(T.warm, 0.7) }}>
+              <p className="text-xs mb-3" style={{ color: ink(T.warm, T.surfaceHi) }}>
                 Vanished empires and states tied to this land's history — featured in the Historical Flag game.
               </p>
               <div className="space-y-2.5">
@@ -174,7 +171,7 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <div className="geo-display font-bold text-sm" style={{ color: T.text }}>{h.name}</div>
                         <span className="text-xs px-2 py-0.5 rounded-full flex-shrink-0"
-                          style={{ background: tint(T.warm, 0.12), color: T.warm, border: `1px solid ${tint(T.warm, 0.25)}`, whiteSpace: 'nowrap' }}>
+                          style={{ background: tint(T.warm, 0.12), color: ink(T.warm, over(T.warm, 0.12, T.surface)), border: `1px solid ${tint(T.warm, 0.25)}`, whiteSpace: 'nowrap' }}>
                           {h.era}
                         </span>
                       </div>
@@ -192,15 +189,17 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
       {/* Trivia — quiet expandable; just the label and an arrow until opened */}
       {(flag.funFact || flag.distinguishingTip) && (
         <div>
-          <button onClick={() => setTriviaExpanded(v => !v)} aria-expanded={triviaExpanded}
-            className="geo-tap w-full flex items-center justify-between px-1 py-2"
-            style={{ background: 'transparent' }}>
-            <span className="text-xs font-bold uppercase tracking-widest flex items-center gap-1.5" style={{ color: T.gold }}>
-              <LineIcon name="funfact" size={13} color={T.gold} /> Did you know?
-            </span>
-            <ChevronDown size={15} color={T.gold} strokeWidth={1.6} absoluteStrokeWidth
-              style={{ transition: 'transform 0.2s', transform: triviaExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-          </button>
+          <h4 style={{ margin: 0 }}>
+            <button onClick={() => setTriviaExpanded(v => !v)} aria-expanded={triviaExpanded}
+              className="geo-tap w-full flex items-center justify-between px-1 py-2"
+              style={{ minHeight: 44, background: 'transparent' }}>
+              <span className="text-xs font-bold uppercase tracking-widest flex items-center gap-1.5" style={{ color: ink(T.gold, T.surfaceHi) }}>
+                <LineIcon name="funfact" size={13} color={T.gold} /> Did you know?
+              </span>
+              <ChevronDown size={15} color={T.gold} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+                style={{ transform: triviaExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+            </button>
+          </h4>
           {triviaExpanded && (
             <div className="carto-slide-up">
               {flag.funFact && (
@@ -224,29 +223,34 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
 // The UK is effectively four nations; clicking it opens a purple-outlined
 // section where each constituent country expands into its own flag history
 // (Wessex, Mercia, the Lion Rampant, Glyndŵr's banner…).
+// The UK toggle's 8% plum wash on the entry's card, for its words' ink.
+const VIOLET_WASH = over(T.violet, 0.08, T.surfaceHi)
+
 function UKNationsSection() {
   const [open, setOpen] = useState(false)
   const [openNation, setOpenNation] = useState<string | null>(null)
   return (
     <div className="mb-3">
-      <button
-        onClick={() => setOpen(v => !v)}
-        aria-expanded={open}
-        className="geo-tap w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all active:scale-[0.98]"
-        style={{ background: tint(T.violet, 0.08), border: `1px solid ${tint(T.violet, 0.5)}` }}
-      >
-        <div className="flex items-center gap-2 text-left">
-          <Crown size={15} color={T.violet} strokeWidth={1.6} absoluteStrokeWidth />
-          <div>
-            <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: T.violet }}>Constituent Nations</h2>
-            <span className="text-xs" style={{ color: tint(T.violet, 0.75) }}>
-              {open ? 'England · Scotland · Wales · N. Ireland' : 'Click here to expand — 4 nations'}
+      <h4 style={{ margin: 0 }}>
+        <button
+          onClick={() => setOpen(v => !v)}
+          aria-expanded={open}
+          className="geo-tap w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all active:scale-[0.98]"
+          style={{ background: tint(T.violet, 0.08), border: `1px solid ${tint(T.violet, 0.5)}` }}
+        >
+          <span className="flex items-center gap-2 text-left">
+            <Crown size={15} color={T.violet} strokeWidth={1.6} absoluteStrokeWidth />
+            <span className="block">
+              <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: ink(T.violet, VIOLET_WASH) }}>Constituent Nations</span>
+              <span className="text-xs" style={{ color: ink(T.violet, VIOLET_WASH) }}>
+                {open ? 'England · Scotland · Wales · N. Ireland' : 'Click here to expand — 4 nations'}
+              </span>
             </span>
-          </div>
-        </div>
-        <ChevronDown size={15} color={T.violet} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-      </button>
+          </span>
+          <ChevronDown size={15} color={T.violet} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+            style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+        </button>
+      </h4>
 
       {open && (
         <div className="mt-2.5 space-y-2">
@@ -261,14 +265,14 @@ function UKNationsSection() {
                   className="geo-tap w-full flex items-center gap-3 px-3 py-2.5 text-left transition-all active:scale-[0.99]"
                   style={{ background: isOpen ? tint(T.violet, 0.06) : 'transparent' }}
                 >
-                  <img src={current.flagUrl} alt={nation.name}
+                  <img src={current.flagUrl} alt=""
                     style={{ width: 46, height: 30, objectFit: 'contain', borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0, background: T.surfaceHi }}
                     onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{nation.name}</div>
                     <div className="text-xs truncate" style={{ color: T.muted, marginTop: 1 }}>{nation.emblem}</div>
                   </div>
-                  <span className="text-xs" style={{ color: tint(T.violet, 0.8), fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{nation.flagHistory.length} flags</span>
+                  <span className="text-xs" style={{ color: ink(T.violet, over(T.violet, 0.06, T.surface)), fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{nation.flagHistory.length} flags</span>
                   <ChevronDown size={15} color={T.violet} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
                     style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                 </button>
@@ -301,12 +305,12 @@ function NationHistory({ nation }: { nation: UKNation }) {
               style={{
                 flexShrink: 0, borderRadius: 8, overflow: 'hidden',
                 border: `2px solid ${i === idx ? T.violet : T.line}`,
-                opacity: i === idx ? 1 : 0.55,
-                transition: 'opacity 0.2s, border-color 0.2s',
+                transition: 'border-color 0.2s',
                 background: T.surfaceHi,
               }}>
+              {/* The other flags fade; their years stay readable. */}
               <img src={hf.flagUrl} alt={hf.label}
-                style={{ width: 72, height: 46, objectFit: 'contain', display: 'block', background: T.surfaceHi }}
+                style={{ width: 72, height: 46, objectFit: 'contain', display: 'block', background: T.surfaceHi, opacity: i === idx ? 1 : 0.55, transition: 'opacity 0.2s' }}
                 onError={e => { (e.target as HTMLImageElement).style.opacity = '0.15' }} />
               <div style={{ padding: '3px 5px', textAlign: 'center', background: T.surface }}>
                 <span style={{ fontSize: 9, fontFamily: FONT.mono, color: i === idx ? T.violet : T.dim, fontWeight: 600 }}>{hf.fromYear}</span>
@@ -334,30 +338,20 @@ function TerritoriesSection({ territories }: { territories: Territory[] }) {
   }
   return (
     <div className="mb-3">
-      <button
-        onClick={() => setOpen(v => !v)}
-        aria-expanded={open}
-        className="geo-tap w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all active:scale-[0.98]"
-        style={{ background: T.surface, border: `1px solid ${tint(T.cyan, 0.35)}` }}
-      >
-        <div className="flex items-center gap-2">
-          <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: T.cyan }}>Territories &amp; Dependencies</h2>
-          <span className="text-xs" style={{ color: T.muted }}>{territories.length}</span>
-        </div>
-        <ChevronDown size={15} color={T.cyan} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-      </button>
+      <PartToggle title="Territories & Dependencies" color={T.cyan} border={tint(T.cyan, 0.35)}
+        count={<span className="text-xs" style={{ color: T.muted }}>{territories.length}</span>}
+        open={open} onToggle={() => setOpen(v => !v)} />
 
       {open && (
         <div className="mt-3">
-          <p className="text-xs mb-3" style={{ color: tint(T.cyan, 0.75) }}>
+          <p className="text-xs mb-3" style={{ color: ink(T.cyan, T.surfaceHi) }}>
             Present-day territories and dependencies — self-governing or administered, but not sovereign countries of their own.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {groups.map((g, gi) => (
               <div key={gi}>
                 {g.label && (
-                  <div style={{ fontSize: 10, fontWeight: 700, color: T.cyan, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 8, paddingLeft: 2 }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: ink(T.cyan, T.surfaceHi), letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 8, paddingLeft: 2 }}>
                     {g.label}
                   </div>
                 )}
@@ -379,7 +373,7 @@ function TerritoriesSection({ territories }: { territories: Territory[] }) {
                             <div className="geo-display font-bold text-sm" style={{ color: T.text }}>{t.name}</div>
                           </div>
                           <span className="text-xs px-2 py-0.5 rounded-full inline-block mb-1.5"
-                            style={{ background: tint(T.cyan, 0.12), color: T.cyan, border: `1px solid ${tint(T.cyan, 0.25)}`, whiteSpace: 'nowrap' }}>
+                            style={{ background: tint(T.cyan, 0.12), color: ink(T.cyan, over(T.cyan, 0.12, T.surface)), border: `1px solid ${tint(T.cyan, 0.25)}`, whiteSpace: 'nowrap' }}>
                             {t.status}
                           </span>
                           <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.6 }}>{t.note}</p>
@@ -444,7 +438,7 @@ function SubRegionTile({ sr, confirmedNoFlags, onSelect, selected }: { sr: SubRe
       {sr.flagUrl
         ? <img
             src={sr.flagUrl}
-            alt={sr.name}
+            alt=""
             style={{ width: '100%', aspectRatio: '3/2', objectFit: 'contain', borderRadius: 4, display: 'block' }}
             onError={e => { (e.target as HTMLImageElement).replaceWith(Object.assign(document.createElement('div'), { style: UNKNOWN_FLAG_HTML, innerHTML: `<span style="font-size:12px;line-height:1;color:${T.dim}">?</span>` })) }}
           />
@@ -452,7 +446,7 @@ function SubRegionTile({ sr, confirmedNoFlags, onSelect, selected }: { sr: SubRe
       }
       {/* Hyphenate long names ("Aberdeen-shire") where the browser can, rather
           than splitting them at any letter ("Aberdeenshi / re"). */}
-      <span style={{ fontSize: 8.5, color: selected ? T.green : T.muted, textAlign: 'center', lineHeight: 1.2, wordBreak: 'break-word', hyphens: 'auto', WebkitHyphens: 'auto' }}>{sr.name}</span>
+      <span style={{ fontSize: 8.5, color: selected ? ink(T.green, over(T.green, 0.12, T.surfaceHi)) : T.muted, textAlign: 'center', lineHeight: 1.2, wordBreak: 'break-word', hyphens: 'auto', WebkitHyphens: 'auto' }}>{sr.name}</span>
     </>
   )
   const colStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }
@@ -499,13 +493,16 @@ function SubDetailPanel({ sr, facts, onClose }: { sr: SubRegion; facts: Facts | 
           </p>
           {sr.flagUrl && commonsSource(sr.flagUrl) && (
             <a href={commonsSource(sr.flagUrl)!} target="_blank" rel="noopener noreferrer"
-              className="text-xs inline-block" style={{ color: tint(T.green, 0.9), fontWeight: 600, marginTop: 6 }}>
+              className="text-xs inline-block" style={{ color: ink(T.green, T.surface), fontWeight: 600, marginTop: 6 }}>
               Source: Wikimedia Commons ↗
             </a>
           )}
         </div>
+        {/* 44px target; the negative margins keep the panel's corner where it was. */}
         <button onClick={onClose} aria-label="Close" className="geo-tap"
-          style={{ flexShrink: 0, color: T.dim, fontSize: 18, lineHeight: 1, background: 'none', border: 'none', cursor: 'pointer' }}>✕</button>
+          style={{ flexShrink: 0, width: 44, height: 44, margin: '-12px -12px -12px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.dim, background: 'none', border: 'none', cursor: 'pointer' }}>
+          <X size={18} strokeWidth={1.8} aria-hidden />
+        </button>
       </div>
       {sr.flagUrl && <RemixButton url={sr.flagUrl} name={sr.name} style={{ marginTop: 10, width: '100%' }} />}
     </div>
@@ -557,12 +554,12 @@ function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlag
         return (
           <div key={g.label}>
             <div style={{
-              fontSize: 10, fontWeight: 700, color: T.green,
+              fontSize: 10, fontWeight: 700, color: ink(T.green, T.surfaceHi),
               letterSpacing: '0.1em', textTransform: 'uppercase',
               marginBottom: 8, paddingLeft: 2, display: 'flex', alignItems: 'center', gap: 6,
             }}>
               {g.label}
-              <span style={{ color: tint(T.green, 0.5), fontWeight: 400, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{members.length}</span>
+              <span style={{ color: ink(T.green, T.surfaceHi), fontWeight: 400, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{members.length}</span>
             </div>
             {headers.length > 0 && (
               <div style={{ marginBottom: 12 }}>
