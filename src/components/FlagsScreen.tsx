@@ -6,7 +6,7 @@ import type { HistoricalRegion } from '../data/historicalFlags'
 import { T, ACCENT, tint } from '../ui/tokens'
 import { ScreenHeader } from './ui'
 import { LineIcon, CrownIcon } from './icons'
-import { Globe2, Castle, Sun, Mountain, Landmark, Sailboat, MoonStar, ChevronDown } from 'lucide-react'
+import { Globe2, Castle, Sun, Mountain, Landmark, Sailboat, MoonStar, ChevronDown, ChevronRight } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 interface Props {
@@ -90,7 +90,7 @@ export default function FlagsScreen({ state, onBack, onStartSet, onStartHistoric
               <div className="text-xs" style={{ color: T.muted }}>Pride · ethnic · separatist · micronations · signal</div>
             </div>
           </div>
-          <span style={{ color: ACCENT.learn }}>›</span>
+          <ChevronRight size={15} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />
         </button>
 
         {sets.map(({ id, label, Icon, flags: setFlags }) => {
@@ -119,7 +119,7 @@ export default function FlagsScreen({ state, onBack, onStartSet, onStartHistoric
                       <div className="text-xs" style={{ color: T.muted }}>{learned}/{total} flags</div>
                     </div>
                   </div>
-                  {hasCrown ? <span className="animate-crown-pop" aria-label="Crown earned" style={{ display: 'flex' }}><CrownIcon size={22} color={T.gold} strokeWidth={1.6} /></span> : <span style={{ color: ACCENT.learn }}>›</span>}
+                  {hasCrown ? <span className="animate-crown-pop" aria-label="Crown earned" style={{ display: 'flex' }}><CrownIcon size={22} color={T.gold} strokeWidth={1.6} /></span> : <ChevronRight size={15} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />}
                 </div>
                 <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: T.line }}>
                   <div className="h-full rounded-full transition-all duration-500"
