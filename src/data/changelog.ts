@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Redesign any flag in the Codex",
+    items: [
+      "Every flag in the Codex now has a Redesign this flag button: it opens in Flag Studio with every shape ready to recolour, from the Byzantine Empire to pride flags and city flags. Over 4,000 of them are fully editable; the rest open as a picture you can build on.",
+      "Flag Studio's Templates tab can search the whole Codex: type a name and start from any flag.",
+      "The Nordic cross, centred cross, saltire and border layouts have a Bar thickness slider, and the Nordic cross a Cross position slider.",
+      "Dragging a layer on a phone with the Layers tab open no longer makes the flag jump under your finger.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "A page for every game",
     items: [
       "Every game now has its own page with a short how-to-play, a Play now button, related games and its own picture for when the link is shared. The Games page links to each one.",
