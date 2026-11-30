@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Bigger flags in Flag Timeline",
+    items: [
+      "The flags you put in order are about four times bigger and are never cropped, so you can count the stars on flags like Brazil's old versions.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Names and languages, checked",
     items: [
       "Demonyms accept Bajan, Beninois and Madagascan, and no longer offer real words such as Quebecian as fake answers.",
