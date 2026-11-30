@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { FLAG_NEWS, isChange, kindLabel, newAltOf, newLabelOf, oldAltOf, oldLabelOf } from "../data/flagNews"
-import { formatDate } from "../data/changelog"
+import { formatDate } from "../utils/formatDate"
 import type { FlagNewsItem, FlagNewsKind } from "../data/flagNews"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"

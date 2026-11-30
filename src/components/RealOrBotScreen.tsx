@@ -1,6 +1,6 @@
 import { useState, useRef } from "react"
 import type { FlagRecord } from "../data/flags"
-import { BOT_FLAGS, pickRealFlag } from "../data/botFlags"
+import { BOT_TOTAL, botFlag, pickRealFlag } from "../data/botFlags"
 import { T, ACCENT, tint } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
@@ -23,12 +23,15 @@ let serial = 0
 const recent: string[] = []
 const RECENT_MAX = 24
 
+// Any of the 1,500 bot flags, drawn only when it comes up (see botFlags.ts).
+const randomBot = () => botFlag(Math.floor(Math.random() * BOT_TOTAL))
+
 function drawCard(): Card {
   // 50/50 real or bot, drawn independently so a run can't be predicted — you
   // can hit several real ones in a row. Real flags come from REAL_POOL, which
   // leaves out the coat-of-arms giveaways (see botFlags.ts).
   if (Math.random() < 0.5) return { real: true, flag: pickRealFlag() }
-  return { real: false, botSrc: BOT_FLAGS[Math.floor(Math.random() * BOT_FLAGS.length)] }
+  return { real: false, botSrc: randomBot() }
 }
 
 function makeCard(): Card {
@@ -37,7 +40,7 @@ function makeCard(): Card {
     const key = c.real ? c.flag!.code : c.botSrc!
     if (!recent.includes(key)) break
     // Redraw within the same side so the 50/50 split stays exact.
-    c = c.real ? { real: true, flag: pickRealFlag() } : { real: false, botSrc: BOT_FLAGS[Math.floor(Math.random() * BOT_FLAGS.length)] }
+    c = c.real ? { real: true, flag: pickRealFlag() } : { real: false, botSrc: randomBot() }
   }
   recent.push(c.real ? c.flag!.code : c.botSrc!)
   if (recent.length > RECENT_MAX) recent.shift()

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Globe2 } from "lucide-react"
+import { Globe2, ChevronRight } from "lucide-react"
 import { SUB_CONTINENTS, SUB_FLAGS, countriesWithSubs } from "../data/subdivisions"
 import type { AppState } from "../utils/storage"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
@@ -39,7 +39,7 @@ export default function SubdivisionStatsScreen({ state, onBack }: Props) {
                     <Globe2 size={18} strokeWidth={1.6} color={ACCENT.codex} absoluteStrokeWidth />
                     {c.name}
                   </span>
-                  <span className="text-xs font-semibold" style={{ color: ACCENT.codex, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums" }}>{c.got} / {c.total} ›</span>
+                  <span className="text-xs font-semibold flex items-center gap-1" style={{ color: ACCENT.codex, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums" }}>{c.got} / {c.total}<ChevronRight size={15} strokeWidth={1.6} absoluteStrokeWidth aria-hidden /></span>
                 </div>
                 <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: T.line }}>
                   <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct * 100}%`, background: ACCENT.codex }} />

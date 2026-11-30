@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react"
-import { CHANGELOG } from "../data/changelog"
+import { CHANGELOG_DATES, CHANGELOG_WEEK } from "virtual:changelog-latest"
 import { REGISTRY } from "../ui/registry"
 import { T } from "../ui/tokens"
 import { todayString } from "../utils/prng"
@@ -7,15 +7,18 @@ import { headline, loadSeen, unseenCount, SEEN_KEY } from "../utils/patchNotes"
 import { LineIcon } from "./icons"
 
 const NAMES = REGISTRY.map(r => r.title)
+// Every entry by its date: the unread count needs no more. The changelog itself
+// stays out of the main bundle (scripts/changelog-latest.mjs).
+const DATED = CHANGELOG_DATES.map(date => ({ date }))
 
 /* ── What's new: one slim row at the top of Today that sums up the week's
    changes and opens the patch notes. A dot on its icon means there are entries
    the player hasn't read; it sits over the icon, so clearing it moves nothing. */
 export default function PatchNotesStrip({ onOpen }: { onOpen: () => void }) {
-  const [unseen, setUnseen] = useState(() => unseenCount(CHANGELOG, loadSeen()))
+  const [unseen, setUnseen] = useState(() => unseenCount(DATED, loadSeen()))
   // Read on another device (account sync) or in another tab.
   useEffect(() => {
-    const reread = (e: StorageEvent) => { if (e.key === null || e.key === SEEN_KEY) setUnseen(unseenCount(CHANGELOG, loadSeen())) }
+    const reread = (e: StorageEvent) => { if (e.key === null || e.key === SEEN_KEY) setUnseen(unseenCount(DATED, loadSeen())) }
     window.addEventListener("storage", reread)
     return () => window.removeEventListener("storage", reread)
   }, [])
@@ -37,8 +40,8 @@ export default function PatchNotesStrip({ onOpen }: { onOpen: () => void }) {
     return () => window.removeEventListener("resize", retry)
   }, [])
 
-  if (!CHANGELOG.length) return null
-  const { label, names, more } = headline(CHANGELOG, todayString(), NAMES, fit)
+  if (!CHANGELOG_WEEK.length) return null
+  const { label, names, more } = headline(CHANGELOG_WEEK, todayString(), NAMES, fit)
   return (
     <button onClick={onOpen} className="geo-row geo-note"
       aria-label={`Patch notes. ${label}: ${names}${more}.${unseen ? ` ${unseen} you haven't read.` : ""}`}

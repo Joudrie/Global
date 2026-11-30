@@ -162,7 +162,7 @@ function Round({ map, daily = false, day, onFinish, onNext, onArchive }:
               onChange={e => setTyped(e.target.value.replace(/\D/g, "").slice(0, 4))}
               onBlur={() => { if (typed !== null) { const n = Number(typed); if (n >= 1000) setYear(clampYear(n)); setTyped(null) } }}
               onKeyDown={e => { if (e.key === "Enter") { e.currentTarget.blur(); submit() } }}
-              style={{ flex: 1, minWidth: 0, textAlign: "center", fontFamily: FONT.display, fontSize: 40, fontWeight: 700, lineHeight: 1, color: T.text, background: "transparent", border: "none", borderRadius: 10, padding: "4px 0", outline: "none" }} />
+              style={{ flex: 1, minWidth: 0, textAlign: "center", fontFamily: FONT.display, fontSize: 40, fontWeight: 700, lineHeight: 1, color: T.text, background: "transparent", border: "none", borderRadius: 10, padding: "4px 0" }} />
             <Step label="1 year later" onClick={() => nudge(1)} disabled={year >= MAX_YEAR}>+1</Step>
             <Step label="10 years later" onClick={() => nudge(10)} disabled={year >= MAX_YEAR}>+10</Step>
           </div>

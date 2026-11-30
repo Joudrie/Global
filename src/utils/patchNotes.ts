@@ -4,6 +4,10 @@
 // components/PatchNotesScreen.tsx and the Today line components/PatchNotesStrip.tsx.
 import type { ChangelogEntry } from "../data/changelog"
 
+/** All the unread count and dates need of an entry (Today has no more:
+ *  see virtual:changelog-latest). */
+type Dated = Pick<ChangelogEntry, "date">
+
 /** What the player has read (merged across devices in utils/mergeProgress.ts). */
 export const SEEN_KEY = "globalio_patchnotes_seen"
 
@@ -28,11 +32,11 @@ const addDays = (iso: string, n: number): string => {
   return Number.isNaN(t.getTime()) ? iso : t.toISOString().slice(0, 10)
 }
 
-const newestDate = (entries: ChangelogEntry[]): string =>
+const newestDate = (entries: Dated[]): string =>
   entries.reduce((max, e) => (e.date > max ? e.date : max), "")
 
 /** The first day of the newest week of changes: the newest entry and the six days before it. */
-export const weekStart = (entries: ChangelogEntry[]): string => addDays(newestDate(entries), -6)
+export const weekStart = (entries: Dated[]): string => addDays(newestDate(entries), -6)
 
 /** Entries grouped by date, newest date first; within a date, changelog order. */
 export function groupPatches(entries: ChangelogEntry[]): Patch[] {
@@ -57,7 +61,7 @@ export function readSeen(raw: string | null | undefined): Seen | null {
 }
 
 /** Having read everything in `entries`. */
-export function seenAll(entries: ChangelogEntry[]): Seen {
+export function seenAll(entries: Dated[]): Seen {
   const date = newestDate(entries)
   return { date, count: entries.filter(e => e.date === date).length }
 }
@@ -73,7 +77,7 @@ export function laterSeen(a: Seen | null, b: Seen | null): Seen | null {
  * For each entry, whether the player hasn't read it. Someone who has never
  * opened the notes gets the newest week marked, not the whole history.
  */
-export function unseenFlags(entries: ChangelogEntry[], seen: Seen | null): boolean[] {
+export function unseenFlags(entries: Dated[], seen: Seen | null): boolean[] {
   if (!seen) {
     const from = weekStart(entries)
     return entries.map(e => e.date >= from)
@@ -89,7 +93,7 @@ export function unseenFlags(entries: ChangelogEntry[], seen: Seen | null): boole
   })
 }
 
-export const unseenCount = (entries: ChangelogEntry[], seen: Seen | null): number =>
+export const unseenCount = (entries: Dated[], seen: Seen | null): number =>
   unseenFlags(entries, seen).filter(Boolean).length
 
 export function loadSeen(): Seen | null {
@@ -97,7 +101,7 @@ export function loadSeen(): Seen | null {
 }
 
 /** Remember that everything in `entries` has been read (never moves backwards). */
-export function markAllSeen(entries: ChangelogEntry[]): void {
+export function markAllSeen(entries: Dated[]): void {
   try {
     const next = laterSeen(loadSeen(), seenAll(entries))
     if (next) localStorage.setItem(SEEN_KEY, JSON.stringify(next))
@@ -141,7 +145,7 @@ export function shortName(title: string, names: string[] = []): string {
  * is over a week old), up to `max` names (new games first, then the newest
  * changes) and how many more there are.
  */
-export function headline(entries: ChangelogEntry[], today: string, names: string[] = [], max = 2): { label: string; names: string; more: string } {
+export function headline(entries: Pick<ChangelogEntry, "date" | "title">[], today: string, names: string[] = [], max = 2): { label: string; names: string; more: string } {
   const from = weekStart(entries)
   const week = entries.filter(e => e.date >= from)
   const recent = today <= addDays(newestDate(entries), 6)

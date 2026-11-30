@@ -8,8 +8,12 @@
 // remove_flag, and moderate_flag and explore_reported for the owner). Until
 // the owner runs supabase/explore-setup.sql those calls fail with "function
 // not found" (PGRST202, a 404). Explore then shows example flags, clearly
-// labelled, and remembers that for this page load only, so it switches
-// itself on at the next load once the SQL is there.
+// labelled. One failed request says so: calls made meanwhile wait for its
+// answer, and none are made for the rest of the page load. The tab also notes
+// it for a few minutes (RECHECK_MS), so reloading or coming back from a
+// content page shows the examples without asking again; after that the next
+// page load asks once more, so Explore switches itself on soon after the SQL
+// is run (at once in a new tab).
 //
 // Weeks run Monday to Sunday in New York time (the owner's), on the server
 // and here. A posted flag is a share code with no name, motto or nation facts
@@ -17,7 +21,8 @@
 // again here, whatever the server sent.
 //
 // No page code here: the account service (src/account/service.ts) passes in
-// the Supabase client, and tests pass a fake one. Nothing is kept in storage.
+// the Supabase client, and tests pass a fake one. Nothing about flags or
+// players is kept in storage, only that note (sessionStorage, this tab only).
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { readPicture, DESIGN_CODE_MAX, hasUpload } from "../profile/public"
 import type { PublicPicture } from "../profile/public"
@@ -165,11 +170,39 @@ export function exploreError(err: PgError | null | undefined, status: number): E
 /** A failure of any kind, in words for the player. */
 export const messageOf = (e: unknown) => (e instanceof ExploreError ? e.message : EXPLORE_MESSAGE.offline)
 
-// The one thing remembered: the functions were missing on this page load.
-let missing = false
-export const exploreMissing = () => missing
+// ── Before the SQL is run ───────────────────────────────────────────────────
+// What this page load knows about the explore functions: null until a call
+// comes back. While that first call is out, the others wait for its answer,
+// so a missing SQL costs one failed request, not one per call.
+let known: "missing" | "there" | null = null
+let first: Promise<unknown> | null = null
+
+// "Missing" is also noted in this tab (sessionStorage: never synced, gone when
+// the tab closes), so the next few page loads don't ask again.
+const MISSING_KEY = "globalio_explore_missing"
+export const RECHECK_MS = 10 * 60_000
+
+function notedMissing(now = Date.now()): boolean {
+  try {
+    const at = Number(sessionStorage.getItem(MISSING_KEY))
+    return at > 0 && at <= now && now - at < RECHECK_MS
+  } catch { return false }
+}
+function noteMissing(on: boolean): void {
+  try {
+    if (on) sessionStorage.setItem(MISSING_KEY, String(Date.now()))
+    else sessionStorage.removeItem(MISSING_KEY)
+  } catch { /* storage blocked: this page load still knows */ }
+}
+
+/** The explore functions are known to be missing: a call said so on this
+ *  page load, or the tab noted it a few minutes ago (then none is made). */
+export function exploreMissing(): boolean {
+  if (known === null && !first && notedMissing()) known = "missing"
+  return known === "missing"
+}
 /** For tests (a page load always starts afresh). */
-export function forgetExploreMissing() { missing = false }
+export function forgetExploreMissing() { known = null; first = null }
 
 // ── Share codes: base64url JSON ─────────────────────────────────────────────
 
@@ -438,16 +471,25 @@ type Client = Pick<SupabaseClient, "rpc">
 const rows = (v: unknown): unknown[] => (Array.isArray(v) ? v : v ? [v] : [])
 
 export function supabaseExplore(c: Client): ExploreBackend {
-  const call = async (fn: string, args: Record<string, unknown> = {}): Promise<unknown> => {
-    if (missing) throw new ExploreError("unavailable")
+  const found = () => { if (known !== "there") { known = "there"; noteMissing(false) } }
+  const send = async (fn: string, args: Record<string, unknown>): Promise<unknown> => {
     let res: Res<unknown>
     try { res = await c.rpc(fn, args) as Res<unknown> } catch { throw new ExploreError("offline") }
     if (res.error) {
       const err = exploreError(res.error, res.status)
-      if (err.kind === "unavailable") missing = true
+      if (err.kind === "unavailable") { known = "missing"; noteMissing(true) }
+      else if (err.kind !== "offline") found() // the function answered: the SQL is there
       throw err
     }
+    found()
     return res.data
+  }
+  const call = async (fn: string, args: Record<string, unknown> = {}): Promise<unknown> => {
+    while (known === null && first) await first.catch(() => undefined)
+    if (exploreMissing()) throw new ExploreError("unavailable")
+    const req = send(fn, args)
+    if (known === null) first = req
+    try { return await req } finally { if (first === req) first = null }
   }
   const postId = (n: number) => {
     if (!Number.isSafeInteger(n) || n <= 0) throw new ExploreError("not_found")

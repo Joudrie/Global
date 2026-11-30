@@ -279,6 +279,23 @@ body {
 .pf-input:focus-visible { outline: 2px solid #5C8CA8; outline-offset: 2px; }
 .pf-narrow { display: none; }
 @media (max-width: 359px) { .pf-wide { display: none; } .pf-narrow { display: inline; } }
+
+/* Every text field: the same focus ring. Many game boxes switched the
+   browser's outline off (Tailwind's outline-none), leaving only the caret to
+   show where you're typing. This puts the app's sky ring (as .pf-input) on
+   every text box, select and textarea; browsers count a text field's focus as
+   visible whether it came from a tap or a key. :where() gives it no
+   specificity, so a field with its own focus style (.pf-input, Flag Studio's
+   name) keeps that, yet being outside Tailwind's layers it still beats
+   outline-none. An inline outline: none still wins: leave it off text fields.
+   A bare field inside its own box (a search bar) gives the box .field-box, and
+   the box takes the ring. */
+:where(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image]), textarea, select):where(:focus-visible) {
+  outline: 2px solid #5C8CA8;
+  outline-offset: 2px;
+}
+.field-box:focus-within { outline: 2px solid #5C8CA8; outline-offset: 2px; }
+.field-box :where(input, textarea):focus-visible { outline: none; }
 @keyframes pfSheetIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) { .pf-sheet { animation: pfSheetIn 0.16s ease-out both; } }
 @media (prefers-reduced-motion: reduce) { .pf-face, .pf-row { transition: none; } }

@@ -14,6 +14,9 @@
 //   /identity/…        pride, ethnic, indigenous, separatist, micronation and
 //                      civic flags, one page per category
 //   /games/            every game and how it plays
+//   /play/<id>/        one page per game and tool: what it is, how to play,
+//                      a Play now link into the app, related games and a
+//                      share card of its own (public/og/games)
 //   /flag-identifier/  the Flag Identifier tool, with flags listed by design
 //   /flag-news/        Flag News: every recent flag change, with its sources
 //   /about/, /contact/, 404.html, sitemap.xml
@@ -27,7 +30,9 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const DIST = path.join(ROOT, 'dist')
+// PRERENDER_DIST writes the pages somewhere else (scripts/seo.test.mjs builds
+// them into a temporary folder).
+const DIST = process.env.PRERENDER_DIST ? path.resolve(process.env.PRERENDER_DIST) : path.join(ROOT, 'dist')
 const ORIGIN = 'https://globalio.app'
 const CONTACT_EMAIL = 'sjoudrie@gmail.com'
 const data = f => import(path.join(ROOT, 'src/data', f))
@@ -44,9 +49,11 @@ const { TERRITORIES } = await data('territories.ts')
 const { UK_NATIONS } = await data('ukNations.ts')
 const { CHALLENGE_CONTINENTS } = await data('challenges.ts')
 const { CHANGELOG, LAST_UPDATED, formatDate } = await data('changelog.ts')
-const { GAMES, GAME_COUNT, TOOLS } = await import(path.join(ROOT, 'src/ui/registry.ts'))
+const { GAMES, GAME_COUNT, TOOLS, REGISTRY } = await import(path.join(ROOT, 'src/ui/registry.ts'))
 // Tools with their own landing page link there from /games/.
 const TOOL_PAGE = { flagidentifier: '/flag-identifier/', flagnews: '/flag-news/' }
+// Each game's tagline, how to play and genre for its /play/<id>/ page.
+const { GAME_PAGES } = await import(path.join(ROOT, 'scripts/game-pages.mjs'))
 const { FLAG_MEANINGS } = await data('flagMeanings.ts')
 const NEWS = await data('flagNews.ts')
 const { FLAG_DETAILS } = await data('flagDetails.ts')
@@ -67,6 +74,11 @@ const CAPITAL = new Map(CAPITALS.map(c => [c.code, c.capital]))
 const missingMeaning = FLAGS.filter(f => !FLAG_MEANINGS[f.code]).map(f => f.code)
 if (missingMeaning.length) {
   console.error(`[prerender] no flag meaning in src/data/flagMeanings.ts for: ${missingMeaning.join(', ')}`)
+  process.exit(1)
+}
+const missingPage = [...GAMES, ...TOOLS].filter(e => !GAME_PAGES[e.id]).map(e => e.id)
+if (missingPage.length) {
+  console.error(`[prerender] no entry in scripts/game-pages.mjs for: ${missingPage.join(', ')}`)
   process.exit(1)
 }
 const BY_CODE = new Map(FLAGS.map(f => [f.code, f]))
@@ -115,6 +127,15 @@ const crumbs = trail => ({
 // Each country page shares its own card (public/og/flags, from scripts/og/flagCards.mjs).
 const flagCard = code => fs.existsSync(path.join(ROOT, 'public/og/flags', `${code.toLowerCase()}.jpg`))
   ? `${ORIGIN}/og/flags/${code.toLowerCase()}.jpg` : undefined
+// Each game and tool shares its own card (public/og/games, from scripts/og/games.mjs).
+const gameCard = id => fs.existsSync(path.join(ROOT, 'public/og/games', `${id}.jpg`))
+  ? `${ORIGIN}/og/games/${id}.jpg` : undefined
+// Games and tools that already have a fuller landing page of their own. Their
+// /play/ page still exists (a shared link can open it), but it names that page
+// as the canonical one and stays out of the sitemap, so the two don't compete.
+const LANDING = { ...TOOL_PAGE, flagstudio: '/flag-maker/' }
+// Where the site links a game or tool: its landing page, or its /play/ page.
+const pageOf = id => LANDING[id] ?? `/play/${id}/`
 const list = xs => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`
 const words = html => html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length
 // A long run of links (a hub's index of entries) as a bulleted list: one
@@ -150,6 +171,8 @@ const showsHateSymbol = html => NO_AD_FLAGS.some(u => html.includes(u))
 // with little content of its own; hate-symbol pages never get the script.
 const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap'
 function page({ title, description, canonical, body, noindex = false, ads = true, ogImage, jsonLd = null }) {
+  // Every share image on the site is 1200×630 (og-globalio.jpg and the cards
+  // in public/og and public/flag-maker), so the size tags below hold for all.
   ogImage ??= `${ORIGIN}/og-globalio.jpg`
   const adScript = ads && !noindex && !showsHateSymbol(body)
   return `<!doctype html>
@@ -173,8 +196,13 @@ ${canonical ? `<meta property="og:url" content="${canonical}" />` : ''}
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:image" content="${ogImage}" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${esc(title)}" />
+<meta name="twitter:description" content="${esc(description)}" />
+<meta name="twitter:image" content="${ogImage}" />
 <script src="/analytics.js"></script>
 ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2216954143093824" crossorigin="anonymous"></script>' : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -233,6 +261,11 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .game{background:#FFFCF4;border:1px solid #DDCEAF;border-radius:12px;padding:12px 14px}
   .game h3 a{color:#1F3A3C;text-decoration:none}
   .game p{margin:2px 0 0;font-size:15px}
+  .game-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .game .play{flex-shrink:0;font-size:14px;font-weight:600;color:#A85440;text-decoration:none;padding:8px 0 8px 12px;margin:-8px 0}
+  .game .play:hover{color:#C2735A;text-decoration:underline}
+  .games + p{margin-top:16px}
+  .shot.art{max-width:560px}
   .cta{display:inline-block;margin:24px 0 4px;background:#A85440;color:#FFFCF4;font-weight:700;padding:13px 22px;border-radius:12px;text-decoration:none}
   .cta:hover{color:#FFFCF4;filter:brightness(1.06)}
   .open-app{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:4px 0 0}
@@ -282,8 +315,8 @@ ${body}
 `
 }
 
-const out = []  // [urlPath, html] — written at the end
-const emit = (urlPath, html) => out.push([urlPath, html])
+const out = []  // [urlPath, html, inSitemap] — written at the end
+const emit = (urlPath, html, { sitemap = true } = {}) => out.push([urlPath, html, sitemap])
 
 // ── per-country pages: /flags/<code>/ ────────────────────────────────────────
 function historyList(entries) {
@@ -417,6 +450,7 @@ ${flags.map(f => `<a class="card" href="/flags/${slug(f.code)}/">${img(f.flagUrl
     title: `Flags of the World: all ${FLAGS.length} country flags | Globalio`,
     description: `Browse the flags of all ${FLAGS.length} countries, grouped by region, with each flag's history, meaning, capital and facts. Free flag games, no sign-up.`,
     canonical: `${ORIGIN}/flags/`,
+    jsonLd: crumbs([['Home', '/'], ['Country flags', '/flags/']]),
     body,
   })
 }
@@ -484,6 +518,7 @@ ${linkList(items.map(h => `<a href="/historical/${slug(r)}/#${esc(h.id)}">${esc(
     title: 'Historical flags of vanished states and empires | Globalio',
     description: `An illustrated archive of ${HISTORICAL_FLAGS.length} flags from states, empires and kingdoms that no longer exist, with the history behind each one.`,
     canonical: `${ORIGIN}/historical/`,
+    jsonLd: crumbs([['Home', '/'], ['Historical flags', '/historical/']]),
     body,
   })
 }
@@ -545,6 +580,7 @@ ${linkList(items.map(f => `<a href="/identity/${slug(c)}/#${esc(f.id)}">${esc(f.
     title: 'Identity flags: pride, ethnic and micronation flags | Globalio',
     description: `${IDENTITY_FLAGS.length} flags of communities, peoples, movements and micronations, with the story behind each one.`,
     canonical: `${ORIGIN}/identity/`,
+    jsonLd: crumbs([['Home', '/'], ['Identity flags', '/identity/']]),
     body,
   })
 }
@@ -570,9 +606,9 @@ const GAME_DESC = {
   substumper: 'Two ways to play, ten flags a game. In Whose is it?, see the flag of a state or province and pick the country it belongs to. In Name it, pick a country or a continent and name each flag from four answers that all come from the same country, so Oregon sits next to Florida, Texas and Massachusetts and the spelling gives nothing away.',
   gacha: 'Pull a random flag every day and build up your collection.',
   connections: 'In beta, with a new puzzle every two weeks: sort sixteen tiles into four hidden groups of four. Tiles show a country, its capital, its flag or its own name for itself, with groups from Nordic crosses to capitals that used to be named after a person. Six mistakes allowed, and three free hints.',
-  funfact: 'A new fact about a flag every day.',
+  funfact: 'Flip through short facts about flags, from countries, peoples and micronations to former states and US cities.',
   flagbracket: 'Flags go head to head in a tournament bracket and you vote for your favourite until one is champion.',
-  tierlist: 'Rank flags from S to F and share your tier list.',
+  tierlist: 'Rank flags from S to F, from every country in the world to pride flags and micronations, and come back to change your mind any time.',
   worldcup: 'Explore the flags and histories of the 48 nations at the 2026 FIFA World Cup.',
   silhouette: 'Guess the country from its flag shown only in shadow.',
   thecrop: 'Start from a tight crop of a flag and zoom out until you can name it.',
@@ -583,7 +619,7 @@ const GAME_DESC = {
   explore: 'See the flags other players made in Flag Studio: this week\'s most liked, the most liked of all time, and the newest. Like your favourites, and remix any of them into a flag of your own. Each player can post one flag a week.',
   flagstudio: 'Make your own flag. Start from any real flag or a blank layout, recolour any part, add stars, suns and crescents, then download it as a PNG or share a link.',
   buildflag: 'Put a flag together from its stripes and bands in the right order. Every colour can be used as many times as you need, so the palette never gives the answer away.',
-  geopaint: 'Colour in a blank flag and see how close you got to the real thing.',
+  geopaint: 'Repaint the missing part of a flag by mixing its colour yourself, and see how close you got to the real thing.',
   sketchflag: 'Draw a flag from memory with brushes and a paint bucket, then compare your sketch with the real flag.',
   flagoutline: 'Only the outlines of a flag are shown. Each wrong guess bleeds in more colour.',
   frankenflag: 'Flags are cut up and stitched together. Name the country behind every piece. The cuts get harder each round: top and bottom halves, left and right halves, corner to corner, thirds, then quarters from four different flags.',
@@ -591,7 +627,7 @@ const GAME_DESC = {
   oddoneout: 'Several flags share something in common. Find the one that does not belong.',
   lookalikes: 'Pick the real flag out of near-identical lookalikes.',
   flagdna: 'Guess the mystery flag. Each guess shows which attributes match, like colours, stripes, symbols and region, and how close you are.',
-  symbolhunt: 'Find every flag that carries a particular symbol, such as a star, eagle or crescent.',
+  symbolhunt: 'Find every flag that carries a particular symbol, such as a sun, a bird or a crescent.',
   flagfamilies: 'Sort flags into the families they belong to, like Nordic crosses and Pan-African colours.',
   spoterror: 'Each flag has one doctored detail: a band in the wrong colour, a missing star, a mirrored crescent, a crest in the wrong place. Tap where the mistake is, then see it next to the real flag. The longer your streak, the smaller the mistakes.',
   forgery: 'Swipe to decide whether each flag is correct or has been doctored.',
@@ -618,7 +654,7 @@ const GAME_DESC = {
   challenge: 'Master the flags of states, provinces and regions, country by country.',
   flagle: 'A daily flag puzzle in the style of Wordle, with six guesses.',
   capitalmatch: 'Match each flag to its capital city.',
-  higherlower: 'Does this flag have more red or more blue? Keep the streak going.',
+  higherlower: 'Which is more common among the world\'s flags: red or a star, vertical stripes or flags from Africa? Pick the one that covers more countries and keep the streak going.',
   oddborder: "Spot the country that isn't a neighbour.",
   describeit: 'Guess the flag from a written description.',
   uscityflags: 'Name the American city from its flag.',
@@ -627,30 +663,33 @@ const GAME_DESC = {
   substats: 'See your mastery of regional flags continent by continent.',
 }
 
+// A game on /games/ (and under "More games like this" on a game's page): its
+// name links to its page, with a Play link straight into the app beside it.
+const gameItem = (e, text) => `<div class="game">
+  <div class="game-head"><h3><a href="${pageOf(e.id)}">${esc(e.title)}</a></h3><a class="play" href="/?play=${esc(e.id)}" aria-label="${verb(e)} ${esc(e.title)}">${verb(e)}</a></div>
+  <p>${esc(text)}</p>
+</div>`
+const groupOf = e => e.sandbox ? 'More games' : e.group
+const verb = e => APP_CATEGORY[e.id] ? 'Open' : 'Play'
+
 function gamesPage() {
   const games = GAMES
-  const groups = [...new Set(games.map(e => e.sandbox ? 'More games' : e.group))]
+  const groups = [...new Set(games.map(groupOf))]
   const body = `
 <div class="crumbs"><a href="/">Home</a> › Games</div>
 <h1>Every Globalio game</h1>
 <p class="lead">Globalio has ${games.length} ways to learn flags and geography. All of them are free
-and none of them need an account. Tap any game to jump straight in.</p>
+and none of them need an account. Tap a game to see how it plays, or Play to jump straight in.</p>
 ${groups.map(g => `
 <h2>${esc(g)}</h2>
 <p class="muted">${esc(GROUP_INTRO[g] ?? '')}</p>
 <div class="games">
-${games.filter(e => (e.sandbox ? 'More games' : e.group) === g).map(e => `<div class="game">
-  <h3><a href="/?play=${esc(e.id)}">${esc(e.title)}</a></h3>
-  <p>${esc(GAME_DESC[e.id] ?? e.subtitle)}</p>
-</div>`).join('\n')}
+${games.filter(e => groupOf(e) === g).map(e => gameItem(e, GAME_DESC[e.id] ?? e.subtitle)).join('\n')}
 </div>`).join('\n')}
 <h2>Tools</h2>
 <p class="muted">Not games: name a flag you meet in the wild, see the flags other players made, or read about the latest flag changes.</p>
 <div class="games">
-${TOOLS.map(e => `<div class="game">
-  <h3><a href="${TOOL_PAGE[e.id] ?? `/?play=${esc(e.id)}`}">${esc(e.title)}</a></h3>
-  <p>${esc(GAME_DESC[e.id] ?? e.subtitle)}</p>
-</div>`).join('\n')}
+${TOOLS.map(e => gameItem(e, GAME_DESC[e.id] ?? e.subtitle)).join('\n')}
 </div>
 <a class="cta" href="/">Open Globalio</a>
 `
@@ -658,7 +697,103 @@ ${TOOLS.map(e => `<div class="game">
     title: `${games.length} free flag and geography games | Globalio`,
     description: `Every Globalio game in one place: flag quizzes, drawing and colouring games, border and map puzzles, history and language games. Free, no sign-up.`,
     canonical: `${ORIGIN}/games/`,
+    jsonLd: [
+      crumbs([['Home', '/'], ['Games', '/games/']]),
+      {
+        '@context': 'https://schema.org', '@type': 'ItemList', name: 'Globalio games and tools',
+        numberOfItems: games.length + TOOLS.length,
+        itemListElement: [...games, ...TOOLS].map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.title, url: `${ORIGIN}${pageOf(e.id)}` })),
+      },
+    ],
     body,
+  })
+}
+
+// ── one page per game and tool: /play/<id>/ ──────────────────────────────────
+// What a shared result links to once PLAY_PAGES_LIVE is on (src/utils/
+// resultShare.ts): the game's own title, description and share card, then
+// how to play it and a Play now link into the app (a plain link, no redirect).
+const cap = s => s[0].toUpperCase() + s.slice(1)
+// "Flagle: guess the flag in six tries"; "Whose Arms? Name the country …".
+const headline = e => /[?!]$/.test(e.title) ? `${e.title} ${cap(GAME_PAGES[e.id].tagline)}` : `${e.title}: ${GAME_PAGES[e.id].tagline}`
+// The link from a /play/ page to its fuller landing page.
+const LANDING_MORE = {
+  flagstudio: ['flag maker page', ', with examples and answers to common questions'],
+  flagidentifier: ['flag identifier page', ', with every country flag listed by layout, symbol and colour'],
+  flagnews: ['Flag news page', ', with every story in full'],
+}
+// Not games, as structured data (and "Open", not "Play"): the maker, the
+// identifier and the two tools for reading and browsing.
+const APP_CATEGORY = { flagstudio: 'DesignApplication', flagidentifier: 'ReferenceApplication', flagnews: 'ReferenceApplication', explore: 'EntertainmentApplication' }
+
+// Three or four games to try next: the game's own shelf first, starting after
+// it in the registry so neighbours don't all list the same few, then games of
+// the same colour, then the hand-picked favourites. Tools list tools too.
+function relatedTo(e) {
+  const order = x => REGISTRY.indexOf(x)
+  const after = xs => [...xs.filter(x => order(x) > order(e)), ...xs.filter(x => order(x) < order(e))]
+  const pool = (e.tool ? [...GAMES, ...TOOLS] : GAMES).filter(x => x.id !== e.id)
+  const picks = after(pool.filter(x => groupOf(x) === groupOf(e) && x.tool === e.tool)).slice(0, 4)
+  for (const more of [x => x.accent === e.accent, x => x.featured])
+    for (const x of after(pool.filter(more))) if (picks.length < 4 && !picks.includes(x)) picks.push(x)
+  return picks
+}
+
+function gamePage(e) {
+  const p = GAME_PAGES[e.id]
+  const url = `/play/${e.id}/`
+  const landing = LANDING[e.id]
+  const open = verb(e)
+  const card = gameCard(e.id)
+  const desc = GAME_DESC[e.id] ?? e.subtitle
+  const related = relatedTo(e)
+  const app = APP_CATEGORY[e.id]
+  const body = `
+<div class="crumbs"><a href="/">Home</a> › <a href="/games/">Games</a> › ${esc(e.title)}</div>
+<div class="eyebrow">${esc(e.tool ? 'Free tool' : e.sandbox ? 'Free game' : `${e.group} · free game`)}</div>
+<h1>${esc(headline(e))}</h1>
+<p class="lead">${esc(desc)}</p>
+<p class="open-app"><a class="cta" href="/?play=${esc(e.id)}">${open} now</a><span class="muted small">Free in your browser, with no sign-up.</span></p>
+${card ? `<img class="shot art" src="/og/games/${esc(e.id)}.jpg" alt="${esc(`${e.title}: ${cap(p.tagline)}`)}" width="1200" height="630" />` : ''}
+<h2>${app ? 'How it works' : 'How to play'}</h2>
+<p>${esc(p.how)}</p>
+${landing ? `<p>More on the <a href="${landing}">${LANDING_MORE[e.id][0]}</a>${LANDING_MORE[e.id][1]}.</p>` : ''}
+<h2>${e.tool ? 'More to try' : `More games like ${esc(e.title)}`}</h2>
+<div class="games">
+${related.map(x => gameItem(x, `${cap(GAME_PAGES[x.id].tagline)}${/[?!]$/.test(GAME_PAGES[x.id].tagline) ? '' : '.'}`)).join('\n')}
+</div>
+<p>Or browse <a href="/games/">all ${GAME_COUNT} games</a>.</p>
+<a class="cta" href="/?play=${esc(e.id)}">${open} ${esc(e.title)}</a>
+`
+  const title = [`${headline(e)} | Globalio`, `${e.title} | Globalio`].find(t => t.length <= 65) ?? `${e.title} | Globalio`
+  return page({
+    title,
+    // The description, then how to play, cut at a sentence: some descriptions
+    // on /games/ are a single short line.
+    description: clip(`${desc} ${p.how}`),
+    canonical: `${ORIGIN}${landing ?? url}`,
+    ogImage: card,
+    body,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': app ? 'WebApplication' : ['VideoGame', 'WebApplication'],
+        name: e.title,
+        description: desc,
+        url: `${ORIGIN}${url}`,
+        ...(card ? { image: card } : {}),
+        genre: p.genre,
+        inLanguage: 'en',
+        isAccessibleForFree: true,
+        applicationCategory: app ?? 'GameApplication',
+        operatingSystem: 'Any (web browser)',
+        ...(app ? {} : { gamePlatform: 'Web browser' }),
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        publisher: { '@type': 'Organization', name: 'Globalio', url: `${ORIGIN}/` },
+        potentialAction: { '@type': app ? 'UseAction' : 'PlayAction', target: `${ORIGIN}/?play=${e.id}` },
+      },
+      crumbs([['Home', '/'], ['Games', '/games/'], [e.title, url]]),
+    ],
   })
 }
 
@@ -743,6 +878,7 @@ ${FLAG_MAKER_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         description: 'A free flag maker: start from any country flag or a blank layout, recolour it, add symbols and emblems, and download or share it.',
       },
+      crumbs([['Home', '/'], ['Flag maker', '/flag-maker/']]),
       {
         '@context': 'https://schema.org', '@type': 'FAQPage',
         mainEntity: FLAG_MAKER_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
@@ -872,6 +1008,7 @@ ${IDENTIFIER_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(
     title: "Flag Identifier: find any flag by its colours and shapes | Globalio",
     description: clip(`Saw a flag you can't name? Describe its layout, colours and symbols and see which of ${IDENTIFY_ALL.length.toLocaleString('en-US')} country, state, city, historical and pride flags fit, best match first.`),
     canonical: `${ORIGIN}/flag-identifier/`,
+    ogImage: gameCard('flagidentifier'),
     jsonLd: [
       {
         '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Flag Identifier', url: `${ORIGIN}${IDENTIFIER_URL}`,
@@ -937,6 +1074,7 @@ Ads from Google help cover its running costs. See the <a href="/privacy.html">pr
     title: 'About Globalio: who makes it and how',
     description: 'Globalio is a free flag and geography game by Sean Joudrie, covering country, regional, historical and identity flags, and how the archive is researched.',
     canonical: `${ORIGIN}/about/`,
+    jsonLd: crumbs([['Home', '/'], ['About', '/about/']]),
     body,
   })
 }
@@ -964,6 +1102,7 @@ or email the address above.</p>
     title: 'Contact Globalio',
     description: 'Get in touch with Globalio: questions, game ideas, bug reports, flag corrections and privacy requests. Email sjoudrie@gmail.com.',
     canonical: `${ORIGIN}/contact/`,
+    jsonLd: crumbs([['Home', '/'], ['Contact', '/contact/']]),
     body,
     ads: false,
   })
@@ -985,6 +1124,7 @@ ${CHANGELOG.map(e => `
     title: "What's new on Globalio",
     description: 'Recent updates to Globalio: new flag games, new flags and fixes, updated every month.',
     canonical: `${ORIGIN}/whats-new/`,
+    jsonLd: crumbs([['Home', '/'], ["What's new", '/whats-new/']]),
     body,
   })
 }
@@ -1026,12 +1166,35 @@ ${NEWS.FLAG_NEWS.map(n => `
 <a class="cta" href="/?play=flagnews">Open Flag News in Globalio</a>
 `
   const latest = NEWS.FLAG_NEWS[0]
+  // The stories as a list of articles, each at its own anchor on this page,
+  // dated as on the page, with its picture and its sources.
+  const abs = u => u && (u.startsWith('/') ? ORIGIN + u : u)
+  const stories = {
+    '@context': 'https://schema.org', '@type': 'ItemList', name: 'Flag news',
+    numberOfItems: NEWS.FLAG_NEWS.length,
+    itemListElement: NEWS.FLAG_NEWS.map((n, i) => ({
+      '@type': 'ListItem', position: i + 1,
+      item: {
+        '@type': 'NewsArticle',
+        headline: n.title,
+        url: `${ORIGIN}/flag-news/#${n.id}`,
+        datePublished: n.date,
+        ...(n.newFlag ?? n.oldFlag ? { image: abs(n.newFlag ?? n.oldFlag) } : {}),
+        articleBody: n.body,
+        contentLocation: { '@type': 'Place', name: n.place },
+        citation: n.sources.map(x => x.url),
+        author: { '@type': 'Organization', name: 'Globalio', url: `${ORIGIN}/` },
+        publisher: { '@type': 'Organization', name: 'Globalio', url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: `${ORIGIN}/logo.png` } },
+      },
+    })),
+  }
   return page({
     title: 'Flag news: the latest flag changes | Globalio',
     description: clip(`Every recent change to a country's or state's flag, with dates and sources. Latest: ${latest.title} (${formatDate(latest.date)}).`),
     canonical: `${ORIGIN}/flag-news/`,
+    ogImage: gameCard('flagnews'),
     body,
-    jsonLd: crumbs([['Home', '/'], ['Flag news', '/flag-news/']]),
+    jsonLd: [crumbs([['Home', '/'], ['Flag news', '/flag-news/']]), stories],
   })
 }
 
@@ -1053,6 +1216,8 @@ for (const r of HIST_REGIONS) emit(`/historical/${slug(r)}/`, historicalRegionPa
 emit('/identity/', identityHub())
 for (const c of ID_CATS) emit(`/identity/${slug(c)}/`, identityPage(c))
 emit('/games/', gamesPage())
+// A game or tool with a landing page of its own keeps that one in the sitemap.
+for (const e of [...GAMES, ...TOOLS]) emit(`/play/${e.id}/`, gamePage(e), { sitemap: !LANDING[e.id] })
 emit('/flag-maker/', flagMakerPage())
 emit('/flag-identifier/', identifierPage())
 emit('/about/', aboutPage())
@@ -1063,7 +1228,7 @@ emit('/flag-news/', flagNewsPage())
 function sitemap() {
   const urls = [
     { loc: `${ORIGIN}/`, priority: '1.0', freq: 'daily' },
-    ...out.map(([p]) => ({
+    ...out.filter(([, , inSitemap]) => inSitemap).map(([p]) => ({
       loc: ORIGIN + p,
       priority: p.split('/').filter(Boolean).length === 1 ? '0.8' : '0.6',
       freq: 'monthly',
