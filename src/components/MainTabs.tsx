@@ -11,7 +11,7 @@ import type { Entry, TabKey } from "../ui/registry"
 import { TabBar, FlagTile, FavoriteStar, SectionHeader } from "./ui"
 import { Crown, LayoutGrid, Megaphone, Star } from "lucide-react"
 import { FAVORITES_EVENT, readFavorites, readPlayCounts, setFavorite, rankFavorites, hasUsedFavorites } from "../utils/favorites"
-import { LineIcon, FlameIcon, ChevronDownIcon, SearchIcon, ShuffleIcon, TrendingUpIcon } from "./icons"
+import { LineIcon, FlameIcon, ChevronDownIcon, ChevronLeftIcon, SearchIcon, ShuffleIcon, TrendingUpIcon } from "./icons"
 import FlagImage from "./FlagImage"
 import EarthLogo from "./EarthLogo"
 import { GamePoster } from "./GamePoster"
@@ -455,11 +455,11 @@ function SoccerBall({ size = 18, color = "currentColor" }: { size?: number; colo
 
 function DeckArrow({ dir, onClick }: { dir: -1 | 1; onClick: () => void }) {
   return (
-    <button aria-label={dir < 0 ? "Previous" : "Next"} onClick={onClick} className="geo-tap"
-      style={{ width: 28, height: 28, margin: dir < 0 ? "0 8px 0 0" : "0 0 0 8px", borderRadius: 999,
+    <button aria-label={dir < 0 ? "Previous slide" : "Next slide"} onClick={onClick} className="geo-tap"
+      style={{ width: 32, height: 32, margin: dir < 0 ? "0 8px 0 0" : "0 0 0 8px", borderRadius: 999,
         display: "flex", alignItems: "center", justifyContent: "center",
-        background: T.surface, border: `1px solid ${T.line}`, color: T.muted, fontSize: 16, lineHeight: 1, cursor: "pointer" }}>
-      {dir < 0 ? "‹" : "›"}
+        background: T.surface, border: `1px solid ${T.line}`, color: T.muted, cursor: "pointer" }}>
+      {dir < 0 ? <ChevronLeftIcon size={16} color={T.muted} strokeWidth={1.8} absoluteStrokeWidth /> : <LineIcon name="chevronright" size={16} strokeWidth={1.8} color={T.muted} />}
     </button>
   )
 }

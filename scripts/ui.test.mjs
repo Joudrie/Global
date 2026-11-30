@@ -176,3 +176,18 @@ test('The Peel: brush sizes are drawn dots, not text glyphs', () => {
   assert.match(s, /aria-pressed=\{on\}/)
   assert.match(s, /minHeight: 40/)
 })
+
+test('Codex: a country whose regions have no flags lists their names, not a wall of "No flag" tiles', () => {
+  const s = read('src/components/CodexCountry.tsx')
+  const grid = s.slice(s.indexOf('function SubdivisionGrid'))
+  const flagless = grid.indexOf('subRegions.every(sr => !sr.flagUrl && (sr.noFlag || confirmedNoFlags))')
+  assert.ok(flagless > 0 && flagless < grid.indexOf('const hasGroups'), 'checked before any grid is drawn')
+  assert.match(grid, /None of the \$\{subRegions\.length\} has an official flag of its own\./)
+  assert.match(grid, /subRegions\.map\(sr => sr\.name\)\.join\(' · '\)/)
+})
+
+test('Flag Fusion opens without naming the same colours half a million times', async () => {
+  const F = await import(path.join(ROOT, 'src/utils/flagFusion.ts'))
+  assert.equal(F.colourNames('#ce1126'), F.colourNames('#ce1126'), 'remembered per shade')
+  assert.match(read('src/utils/flagFusion.ts'), /const NAMES_OF = new Map<string, ColourName\[\]>\(\)/)
+})
