@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspense } from "react"
 import { LAST_UPDATED, formatDate } from "../data/changelog"
-import type { CSSProperties, ReactNode } from "react"
+import type { CSSProperties, MouseEvent, ReactNode } from "react"
 import { FLAGS } from "../data/flags"
 import type { AppState } from "../utils/storage"
 import { displayStreak } from "../utils/storage"
@@ -9,7 +9,7 @@ import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { groupsFor, REGISTRY, GAMES, GAME_COUNT, TOOLS, RENAMED, trendingGames, creatorPicks, allGamesAZ } from "../ui/registry"
 import type { Entry, TabKey } from "../ui/registry"
 import { TabBar, FlagTile, FavoriteStar, SectionHeader } from "./ui"
-import { Crown, LayoutGrid, Star } from "lucide-react"
+import { Crown, LayoutGrid, Megaphone, Star } from "lucide-react"
 import { FAVORITES_EVENT, readFavorites, readPlayCounts, setFavorite, rankFavorites, hasUsedFavorites } from "../utils/favorites"
 import { LineIcon, FlameIcon, ChevronDownIcon, SearchIcon, ShuffleIcon, TrendingUpIcon } from "./icons"
 import FlagImage from "./FlagImage"
@@ -18,6 +18,7 @@ import { GamePoster } from "./GamePoster"
 import { WordUpSlide, ReignSlide } from "./MakerSlides"
 import AdBox from "./AdBox"
 import PatchNotesStrip from "./PatchNotesStrip"
+import FlagNewsCard from "./FlagNewsCard"
 import { AD_SLOTS } from "../ads"
 import Avatar, { avatarFor } from "./Avatar"
 import { PROFILE_EVENT, readProfile } from "../profile/local"
@@ -187,10 +188,12 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
   const todayResult = state.dailyHistory[today]
   const dailyRituals = ["gacha", "funfact"].map(id => REGISTRY.find(r => r.id === id)).filter((e): e is Entry => !!e)
 
-  // A small fan of flags — the arcade slide's poster art.
+  // A small fan of flags — the arcade slide's poster art. The back flag only
+  // peeks out at its top-left corner, so it's one whose canton shows there
+  // (Malaysia); Japan's disc was hidden and it read as a blank white flag.
   const flagFan = (
     <div style={{ position: "relative", width: 88, height: 64, flexShrink: 0 }}>
-      {["jp", "br", "fr"].map((c, i) => (
+      {["my", "br", "fr"].map((c, i) => (
         <div key={c} style={{ position: "absolute", inset: 0, borderRadius: 6, overflow: "hidden", border: `1.5px solid ${T.surface}`,
           transform: `translate(${(i - 1) * 9}px, ${(i - 1) * 5}px) rotate(${(i - 1) * 6}deg)`,
           boxShadow: `0 3px 8px -4px ${tint(T.text, 0.6)}`, zIndex: i }}>
@@ -208,8 +211,9 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
 
       {/* Hero deck opens the page (the streak chip lives in the header above).
           Flag Studio first (one of the best features, so it isn't hidden),
-          then Play, the Codex, World Cup, Flag of the Day and a daily fact.
-          Swipe; it loops. */}
+          then Play, the Codex, World Cup, Flag of the Day and a daily fact,
+          the maker's other projects, and a "Your ad here" slide for
+          advertisers last. Swipe; it loops. */}
       <HeroDeck slides={[
         { accent: ACCENT.play, eyebrow: "Flag Studio", title: "Make your own flag",
           body: "Start from any real flag or a blank one, add stars and emblems, then share it.",
@@ -270,6 +274,16 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
           cover: dyk.code },
         { accent: "#6c3ce1", eyebrow: "WordUp", title: "WordUp", body: "", cta: "", custom: <WordUpSlide /> },
         { accent: "#8a1c2b", eyebrow: "Crown & Succession", title: "Crown & Succession", body: "", cta: "", custom: <ReignSlide /> },
+        // Our own slide inviting advertisers (not an AdSense unit, so not labelled "Advertisement").
+        { accent: T.green, eyebrow: "Advertise on Globalio", title: "Your ad here",
+          body: "Want your project or business in front of flag fans? Get in touch and we'll set it up.",
+          cta: "Contact us", href: ADVERTISE_HREF, onClick: () => { window.location.href = ADVERTISE_HREF },
+          art: (
+            <div aria-hidden style={{ width: 92, height: 64, flexShrink: 0, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
+              border: `1.5px dashed ${tint(T.green, 0.6)}`, background: tint(T.green, 0.06) }}>
+              <Megaphone size={24} color={T.green} strokeWidth={1.6} />
+            </div>
+          ) },
       ]} />
 
       {/* Quick Play — instant fun, charged up */}
@@ -330,12 +344,15 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
         </div>
       </div>
 
+      {/* Flag News: the latest flag change, one compact row (components/FlagNewsCard.tsx) */}
+      <FlagNewsCard onOpen={() => onNavigate("flagnews")} />
+
       <AboutGlobalio />
 
       {/* Scroll-to-see ad at the very bottom of Today (never on first view) */}
       <AdBox slot={AD_SLOTS.todayFooter} />
 
-      <SiteLinks />
+      <SiteLinks onPatchNotes={() => onNavigate("patchnotes")} />
     </div>
   )
 }
@@ -369,18 +386,26 @@ function AboutGlobalio() {
 }
 
 /* ── Site links: plain links to the static flag archive and site pages, so
-   visitors (and search engines rendering the app) can reach them. ─────────── */
+   visitors (and search engines rendering the app) can reach them. What's new
+   keeps its /whats-new/ address for crawlers, but a tap opens the in-app
+   patch notes instead (a new tab or window still gets the page). ─────────── */
+const WHATS_NEW = "/whats-new/"
 const SITE_LINKS: [string, string][] = [
   ["/flags/", "Country flags"], ["/historical/", "Historical flags"], ["/identity/", "Identity flags"],
-  ["/games/", "All games"], ["/whats-new/", "What's new"], ["/about/", "About"], ["/contact/", "Contact"],
+  ["/games/", "All games"], [WHATS_NEW, "What's new"], ["/about/", "About"], ["/contact/", "Contact"],
   ["/privacy.html", "Privacy"], ["/terms.html", "Terms"],
 ]
-function SiteLinks() {
+function SiteLinks({ onPatchNotes }: { onPatchNotes: () => void }) {
+  const openPatchNotes = (e: MouseEvent) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    onPatchNotes()
+  }
   return (
     <>
       <nav style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "2px 10px", padding: "10px 0 2px", fontSize: 11 }}>
         {SITE_LINKS.map(([href, label]) => (
-          <a key={href} href={href} style={{ color: T.dim, textDecoration: "none" }}>{label}</a>
+          <a key={href} href={href} onClick={href === WHATS_NEW ? openPatchNotes : undefined} style={{ color: T.dim, textDecoration: "none" }}>{label}</a>
         ))}
       </nav>
       <p style={{ textAlign: "center", fontSize: 10.5, color: T.dim, margin: "2px 0 8px" }}>
@@ -397,6 +422,8 @@ function SiteLinks() {
 interface SlideData {
   accent: string; eyebrow: string; title: string; body: string; cta: string
   onClick?: () => void; art?: ReactNode; watermark?: string
+  /** Makes the CTA a real link (e.g. a mailto:) instead of a button. */
+  href?: string
   /** A fully custom slide (used for the maker's other projects, in their own style). */
   custom?: ReactNode
   /** A flag code — renders the slide as a full-bleed flag poster instead of the
@@ -404,6 +431,9 @@ interface SlideData {
   cover?: string
 }
 const HERO_H = 238
+
+// The "Your ad here" slide's Contact us: the one public email.
+const ADVERTISE_HREF = "mailto:sjoudrie@gmail.com?subject=Advertising%20on%20Globalio"
 
 // Desktop (fine-pointer) detection — gates the click arrows on the carousels
 // and other mouse affordances. Evaluated once; a device doesn't change class.
@@ -499,7 +529,7 @@ function HeroDeck({ slides }: { slides: SlideData[] }) {
 /* One deck slide — fills the deck's fixed height, text on the left, optional
    poster art on the right (or a big etched watermark behind). The whole card is
    tappable (handled by HeroDeck); the CTA stays a real button for keyboard. */
-function DeckSlide({ accent, eyebrow, title, body, cta, onClick, art, watermark, cover, custom }: SlideData) {
+function DeckSlide({ accent, eyebrow, title, body, cta, onClick, href, art, watermark, cover, custom }: SlideData) {
   if (custom) return <>{custom}</>
   const disabled = !onClick
   if (cover) {
@@ -556,12 +586,20 @@ function DeckSlide({ accent, eyebrow, title, body, cta, onClick, art, watermark,
             flexShrink: 0, color: T.muted, fontSize: 12.5, marginTop: 6, lineHeight: 1.5,
             display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden",
           }}>{body}</div>
-          <button onClick={onClick} onPointerDown={e => e.stopPropagation()} disabled={disabled}
-            className={disabled ? "" : "geo-tap"}
-            style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: 14, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 20px", borderRadius: 999, minHeight: 44, background: accent, color: T.onAccent, cursor: disabled ? "default" : "pointer" }}>
-            <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14.5 }}>{cta}</span>
-            {!disabled && <span style={{ fontSize: 15 }}>→</span>}
-          </button>
+          {href ? (
+            <a href={href} onPointerDown={e => e.stopPropagation()} className="geo-tap"
+              style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: 14, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 20px", borderRadius: 999, minHeight: 44, background: accent, color: T.onAccent, textDecoration: "none" }}>
+              <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14.5 }}>{cta}</span>
+              <span style={{ fontSize: 15 }}>→</span>
+            </a>
+          ) : (
+            <button onClick={onClick} onPointerDown={e => e.stopPropagation()} disabled={disabled}
+              className={disabled ? "" : "geo-tap"}
+              style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: 14, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 20px", borderRadius: 999, minHeight: 44, background: accent, color: T.onAccent, cursor: disabled ? "default" : "pointer" }}>
+              <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14.5 }}>{cta}</span>
+              {!disabled && <span style={{ fontSize: 15 }}>→</span>}
+            </button>
+          )}
         </div>
         {art}
       </div>

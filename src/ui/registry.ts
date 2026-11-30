@@ -23,7 +23,7 @@ export interface Entry {
   /** Hand-picked A-tier games surfaced in the "Most Loved" shelf on Play.
    *  A game can be featured *and* still appear in its category shelf. */
   featured?: boolean
-  /** A tool, not a game (Flag Identifier, Explore): it opens from Play like a
+  /** A tool, not a game (Flag Identifier, Explore, Flag News): it opens from Play like a
    *  game and can be searched for, but the game count leaves it out. */
   tool?: boolean
   progress?: (s: AppState) => { done: number; total: number }
@@ -55,6 +55,9 @@ export const REGISTRY: Entry[] = [
   { id: "substumper", title: "Subdivision Stumper", subtitle: "Guess the country, or name it", icon: "📍", tab: "play", group: "Learn the World", size: "module", accent: "learn", progress: subProgress },
   { id: "funfact", title: "Fun Fact", subtitle: "Daily flag fact", icon: "💡", tab: "play", group: "Learn the World", size: "tile", accent: "today" },
   { id: "worldcup", title: "World Cup 2026", subtitle: "48 nations · flags & history", icon: "🏆", tab: "play", group: "Learn the World", size: "tile", accent: "today", featured: true },
+  // Flag News: a short note each time a flag changes (components/FlagNewsScreen.tsx,
+  // data/flagNews.ts). Something to read, not a game, so a tool.
+  { id: "flagnews", title: "Flag News", subtitle: "When a flag changes", icon: "📰", tab: "play", group: "Learn the World", size: "tile", accent: "learn", tool: true },
 
   // Flag Gacha lives on the TODAY tab only — it's a daily ritual, not an
   // arcade game, and the dev wants it off Play entirely. (Play's Daily Rituals
