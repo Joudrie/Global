@@ -15,8 +15,9 @@ export interface Fact { yes: string[]; maybe?: string[] }
 
 export const FACTS = {
   // ── Geography ─────────────────────────────────────────────────────────────
-  // 44 landlocked UN members + Kosovo. The three Caspian countries are
-  // landlocked by the usual count, but the Caspian is sometimes called a sea.
+  // The 44 landlocked countries (41 here plus the three Caspian ones, Vatican
+  // City counted) and Kosovo. The three Caspian countries are landlocked by
+  // the usual count, but the Caspian is sometimes called a sea.
   landlocked: {
     yes: [
       'AD', 'AT', 'BY', 'CZ', 'HU', 'LI', 'LU', 'MK', 'MD', 'SM', 'RS', 'SK', 'CH', 'VA', 'XK',
@@ -39,9 +40,12 @@ export const FACTS = {
     maybe: ['GB', 'IE', 'HT', 'DO', 'TL', 'PG', 'ID', 'BN', 'AU'],
   },
   // The Equator crosses their land.
+  // `maybe`: Kiribati and the Maldives, where it only crosses the sea between
+  // atolls (it passes between Aranuka and Nonouti, south of Gaafu Dhaalu).
+  // It also misses Equatorial Guinea's land.
   equator: {
-    yes: ['EC', 'CO', 'BR', 'ST', 'GA', 'CG', 'CD', 'UG', 'KE', 'SO', 'ID', 'KI'],
-    maybe: ['MV'], // passes through its waters, between atolls (it also misses Equatorial Guinea's land)
+    yes: ['EC', 'CO', 'BR', 'ST', 'GA', 'CG', 'CD', 'UG', 'KE', 'SO', 'ID'],
+    maybe: ['KI', 'MV'],
   },
   // The river's main stream flows through or along them.
   nile: { yes: ['EG', 'SD', 'SS', 'UG', 'ET'], maybe: ['RW', 'BI', 'TZ', 'KE', 'CD', 'ER'] },
@@ -62,7 +66,8 @@ export const FACTS = {
   andes: { yes: ['VE', 'CO', 'EC', 'PE', 'BO', 'CL', 'AR'] },
   himalaya: { yes: ['NP', 'BT', 'IN', 'CN', 'PK'], maybe: ['MM', 'AF'] },
   // The tropic line crosses their land.
-  tropicCancer: { yes: ['MX', 'BS', 'MR', 'ML', 'DZ', 'NE', 'LY', 'EG', 'SA', 'AE', 'OM', 'IN', 'BD', 'MM', 'CN', 'TW'] },
+  // `maybe`: Morocco, through Western Sahara, which it claims.
+  tropicCancer: { yes: ['MX', 'BS', 'MR', 'ML', 'DZ', 'NE', 'LY', 'EG', 'SA', 'AE', 'OM', 'IN', 'BD', 'MM', 'CN', 'TW'], maybe: ['MA'] },
   tropicCapricorn: { yes: ['CL', 'AR', 'PY', 'BR', 'NA', 'BW', 'ZA', 'MZ', 'MG', 'AU'], maybe: ['TO'] },
 
   // Regions, by the usual definitions. `maybe` = sometimes counted in.
@@ -99,20 +104,25 @@ export const FACTS = {
   yugoslavia: { yes: ['SI', 'HR', 'BA', 'RS', 'ME', 'MK', 'XK'] },
   // Warsaw Pact members that were not Soviet republics.
   warsawPact: { yes: ['PL', 'HU', 'RO', 'BG'], maybe: ['CZ', 'SK', 'AL', 'DE'] },
-  // Portuguese colonies that are countries today.
-  exPortuguese: { yes: ['BR', 'AO', 'MZ', 'CV', 'GW', 'ST', 'TL'], maybe: ['IN', 'LK', 'MY', 'OM', 'BH', 'MA', 'GH', 'UY'] },
+  // Portuguese colonies that are countries today. `maybe`: land Portugal held
+  // only in part or for a while (Goa, Malacca, Mombasa, Zanzibar, the
+  // Moluccas, Bioko and Annobón until 1778).
+  exPortuguese: { yes: ['BR', 'AO', 'MZ', 'CV', 'GW', 'ST', 'TL'], maybe: ['IN', 'LK', 'MY', 'OM', 'BH', 'MA', 'GH', 'UY', 'GQ', 'KE', 'TZ', 'ID'] },
   // Former German colonies (1884 to 1919): South West Africa, East Africa,
   // Kamerun, Togoland, New Guinea and Samoa. `maybe`: land that was German
   // only in part or briefly (Togoland's west in Ghana, Neukamerun, Kionga,
-  // Witu, the northern Solomons, Kiautschou).
+  // Witu, the northern Solomons, Kiautschou, Brandenburg's forts in Ghana
+  // and on Arguin in Mauritania, the Welsers' Klein-Venedig in Venezuela).
   exGerman: {
     yes: ['NA', 'TZ', 'RW', 'BI', 'CM', 'TG', 'PG', 'WS', 'NR', 'MH', 'FM', 'PW'],
-    maybe: ['GH', 'SB', 'MZ', 'CN', 'KE', 'NG', 'CF', 'CG', 'TD', 'GA'],
+    maybe: ['GH', 'SB', 'MZ', 'CN', 'KE', 'NG', 'CF', 'CG', 'TD', 'GA', 'MR', 'VE'],
   },
-  // Spanish colonies that are countries today.
+  // Spanish colonies that are countries today. `maybe`: land Spain held only
+  // in part or for a while (Florida and the Southwest, northern Morocco,
+  // Oran in Algeria, northern Taiwan in 1626 to 1642, the Spanish East Indies).
   exSpanish: {
     yes: ['MX', 'GT', 'HN', 'SV', 'NI', 'CR', 'PA', 'CU', 'DO', 'CO', 'VE', 'EC', 'PE', 'BO', 'CL', 'AR', 'PY', 'UY', 'GQ', 'PH'],
-    maybe: ['US', 'MA', 'JM', 'TT', 'HT', 'BZ', 'FM', 'PW', 'MH'],
+    maybe: ['US', 'MA', 'JM', 'TT', 'HT', 'BZ', 'FM', 'PW', 'MH', 'DZ', 'TW'],
   },
 
   // ── Politics and money ────────────────────────────────────────────────────
@@ -145,11 +155,14 @@ export const FACTS = {
   // Jamaica is `maybe`: it plans to become a republic, so it may have changed.
   realm: { yes: ['GB', 'AU', 'NZ', 'CA', 'BS', 'BZ', 'AG', 'GD', 'KN', 'LC', 'VC', 'PG', 'SB', 'TV'], maybe: ['JM'] },
   // A monarch of their own (the monarchies that are not other countries' realms).
+  // `maybe`: Andorra, whose two co-princes are the Bishop of Urgell and the
+  // President of France.
   ownMonarch: {
     yes: [
-      'GB', 'ES', 'NL', 'BE', 'LU', 'LI', 'MC', 'DK', 'NO', 'SE', 'AD', 'VA',
+      'GB', 'ES', 'NL', 'BE', 'LU', 'LI', 'MC', 'DK', 'NO', 'SE', 'VA',
       'JP', 'TH', 'KH', 'BT', 'MY', 'BN', 'SA', 'JO', 'KW', 'QA', 'BH', 'AE', 'OM', 'MA', 'LS', 'SZ', 'TO',
     ],
+    maybe: ['AD'],
   },
   // One-party communist states today.
   communist: { yes: ['CN', 'VN', 'LA', 'CU', 'KP'] },
@@ -158,8 +171,8 @@ export const FACTS = {
   // Permanent members of the UN Security Council.
   unscP5: { yes: ['US', 'RU', 'GB', 'FR', 'CN'] },
   g20: { yes: ['AR', 'AU', 'BR', 'CA', 'CN', 'FR', 'DE', 'IN', 'ID', 'IT', 'JP', 'KR', 'MX', 'RU', 'SA', 'ZA', 'TR', 'GB', 'US'] },
-  // OPEC members (Angola left in 2024).
-  opec: { yes: ['DZ', 'CG', 'GQ', 'GA', 'IR', 'IQ', 'KW', 'LY', 'NG', 'SA', 'AE', 'VE'], maybe: ['AO', 'EC', 'QA', 'ID'] },
+  // OPEC members (Angola left in 2024, the United Arab Emirates on 1 May 2026).
+  opec: { yes: ['DZ', 'CG', 'GQ', 'GA', 'IR', 'IQ', 'KW', 'LY', 'NG', 'SA', 'VE'], maybe: ['AE', 'AO', 'EC', 'QA', 'ID'] },
   // Drive on the left.
   driveLeft: {
     yes: [
@@ -214,7 +227,7 @@ export const FACTS = {
   // Three vertical bands (a pale), with or without an emblem.
   verticalTricolour: {
     yes: ['FR', 'IT', 'IE', 'BE', 'RO', 'AD', 'MD', 'TD', 'ML', 'GN', 'CI', 'NG', 'SN', 'CM', 'MX', 'PE', 'GT', 'MN', 'BB', 'VC'],
-    maybe: ['CA', 'AF'],
+    maybe: ['CA', 'AF', 'LK'], // Sri Lanka: two vertical bands beside the lion panel
   },
   // Exactly two colours.
   twoColours: {
@@ -227,12 +240,13 @@ export const FACTS = {
   // An animal (or bird) appears on the flag.
   flagAnimal: {
     yes: ['AL', 'MX', 'EG', 'ZM', 'ZW', 'UG', 'PG', 'KI', 'DM', 'BT', 'LK', 'ME', 'RS', 'MD', 'KZ', 'EC', 'GT', 'FJ'],
-    maybe: ['AD', 'ES', 'BO', 'VE', 'PE', 'HR', 'VU', 'SV', 'NI', 'CR', 'AF'],
+    // Also `maybe`: Paraguay's lion (on the reverse) and the two fish some read in Mongolia's Soyombo.
+    maybe: ['AD', 'ES', 'BO', 'VE', 'PE', 'HR', 'VU', 'SV', 'NI', 'CR', 'AF', 'PY', 'MN'],
   },
   // A weapon appears on the flag.
   flagWeapon: {
     yes: ['KE', 'SZ', 'MZ', 'AO', 'SA', 'OM', 'LK', 'GT', 'HT'],
-    maybe: ['BB', 'EC', 'BO', 'AF', 'DO', 'ME', 'VE', 'MX', 'BT', 'PT', 'ES', 'SV', 'NI', 'ZW', 'FJ'],
+    maybe: ['BB', 'EC', 'BO', 'AF', 'DO', 'ME', 'VE', 'MX', 'BT', 'PT', 'ES', 'SV', 'NI', 'ZW', 'FJ', 'IR'], // Iran's emblem has a sword at its centre
   },
   // A sun appears on the flag (including a plain disc that stands for the sun).
   flagSun: {
@@ -259,7 +273,7 @@ export const FACTS = {
   // five stripes start and end red too.
   flagRedWhiteRed: { yes: ['AT', 'LV', 'PE', 'CA', 'LB'], maybe: ['TH'] },
   // Only blue and yellow.
-  flagBlueYellow: { yes: ['UA', 'SE', 'PW', 'KZ'], maybe: ['BA', 'XK', 'NR', 'BB', 'LC', 'TV', 'SB'] },
+  flagBlueYellow: { yes: ['UA', 'SE', 'PW', 'KZ'], maybe: ['BA', 'XK', 'NR', 'BB', 'LC', 'TV', 'SB', 'BS'] },
   // A cross that is not a Nordic cross. `maybe`: the crosses inside the Union
   // Jack in another flag's corner, saltires, and crosses inside a coat of arms.
   flagCrossOther: {
@@ -273,6 +287,8 @@ export const FACTS = {
     maybe: [
       'CO', 'BO', 'IN', 'NE', 'EG', 'IQ', 'SY', 'SD', 'IR', 'TJ', 'SI', 'SK', 'HR', 'RS', 'GH', 'ET', 'MM', 'LS', 'LA', 'KH',
       'MW', 'VE', 'EC', 'PY', 'GM', 'TH', 'CR', 'AT', 'LV', 'MU', 'SS', 'KE', 'CF', 'BY', 'AZ', 'UZ', 'AE', 'KW', 'PS', 'JO', 'LY',
+      // Three bands under a triangle, an emblem or a vertical band, or in two colours.
+      'GQ', 'MZ', 'BS', 'OM', 'RW', 'MR', 'BW', 'KP', 'LB', 'ES', 'HN', 'SV', 'NI', 'AR',
     ],
   },
   // The Pan-Arab colours: red, black, white and green.
@@ -292,29 +308,33 @@ export const FACTS = {
   // Words written large on the flag. `maybe`: a motto inside a coat of arms.
   flagText: {
     yes: ['SA', 'BR', 'IQ', 'IR'],
-    maybe: ['AF', 'PY', 'SV', 'NI', 'GT', 'DO', 'EC', 'BO', 'BZ', 'HT', 'ES', 'SM', 'AD', 'MT', 'VE', 'CR', 'PT', 'MX', 'ME', 'RS', 'MD'],
+    maybe: ['AF', 'PY', 'SV', 'NI', 'GT', 'DO', 'EC', 'BO', 'BZ', 'HT', 'ES', 'SM', 'AD', 'MT', 'VE', 'CR', 'PT', 'MX', 'ME', 'RS', 'MD', 'EG'], // Egypt: the name on the eagle's scroll
   },
   // Stripes with a star in a corner box, like the Stars and Stripes.
-  flagStarsStripes: { yes: ['US', 'LR', 'MY', 'TG'], maybe: ['UY', 'GR', 'CU', 'CL'] },
+  // `maybe`: a sun or cross in the corner, or stripes with a star on a hoist triangle.
+  flagStarsStripes: { yes: ['US', 'LR', 'MY', 'TG'], maybe: ['UY', 'GR', 'CU', 'CL', 'ZW', 'JO', 'SS', 'MZ', 'TL', 'PH', 'ST', 'DJ'] },
   // A plain disc. `maybe`: a disc with something on or around it.
   flagDisc: {
     yes: ['JP', 'BD', 'PW', 'LA', 'NE'],
-    maybe: ['KR', 'BR', 'MK', 'KG', 'KZ', 'AR', 'UY', 'TW', 'MN', 'PT', 'MW', 'AG', 'KI', 'NA', 'RW', 'PH', 'NP'],
+    maybe: [
+      'KR', 'BR', 'MK', 'KG', 'KZ', 'AR', 'UY', 'TW', 'MN', 'PT', 'MW', 'AG', 'KI', 'NA', 'RW', 'PH', 'NP',
+      'TN', 'BZ', 'DM', 'GD', 'PY', 'IN', 'UG', 'ET', 'KP', 'NI',
+    ],
   },
   // A diagonal band across the flag.
   flagDiagonal: {
     yes: ['CG', 'TZ', 'NA', 'CD', 'SB', 'TT', 'KN', 'BN', 'MH'],
-    maybe: ['PG', 'BA', 'SC', 'GY', 'BS', 'CZ', 'KW', 'ER'],
+    maybe: ['PG', 'BA', 'SC', 'GY', 'BS', 'CZ', 'KW', 'ER', 'JM', 'BI'], // Jamaica and Burundi: a saltire
   },
   // A triangle (or chevron) at the hoist, the side by the pole.
   flagHoistTriangle: {
     yes: ['CZ', 'PH', 'CU', 'BS', 'JO', 'SD', 'PS', 'ER', 'DJ', 'MZ', 'ZW', 'TL', 'GQ', 'ST', 'SS', 'KM'],
-    maybe: ['KW', 'BA', 'GY', 'BH', 'QA', 'ZA', 'JM', 'VU', 'SC', 'LC', 'AG', 'GD', 'CG', 'TZ', 'NA', 'TT', 'KN', 'SB', 'MH', 'PG', 'CD', 'NP'],
+    maybe: ['KW', 'BA', 'GY', 'BH', 'QA', 'ZA', 'JM', 'VU', 'SC', 'LC', 'AG', 'GD', 'CG', 'TZ', 'NA', 'TT', 'KN', 'SB', 'MH', 'PG', 'CD', 'NP', 'BI'],
   },
   // A plant, leaf, tree or branch is on the flag.
   flagPlant: {
     yes: ['CA', 'LB', 'CY', 'ER', 'BZ', 'GQ', 'HT', 'GD', 'MX', 'FJ', 'LK', 'VU', 'TM', 'GT'],
-    maybe: ['SV', 'EC', 'BO', 'PE', 'VE', 'AF', 'PY', 'SM', 'MD', 'CR', 'DM', 'IR', 'NI', 'ME'],
+    maybe: ['SV', 'EC', 'BO', 'PE', 'VE', 'AF', 'PY', 'SM', 'MD', 'CR', 'DM', 'IR', 'NI', 'ME', 'DO', 'ES'], // the laurel and palm by the Dominican arms, Granada's pomegranate
   },
 
   // A star of any kind (five-pointed, Star of David, pentagram, many-pointed)
@@ -330,7 +350,7 @@ export const FACTS = {
       'BR', 'CL', 'CU', 'DM', 'GD', 'HN', 'PA', 'PY', 'KN', 'SR', 'US', 'VE',
       'AU', 'MH', 'FM', 'NR', 'NZ', 'PG', 'WS', 'SB', 'TV',
     ],
-    maybe: ['BO', 'EC', 'SV', 'NI', 'TW', 'HR', 'NP'],
+    maybe: ['BO', 'EC', 'SV', 'NI', 'TW', 'HR', 'NP', 'MD'], // Moldova: a star between the aurochs' horns
   },
 
   // ── Capitals ──────────────────────────────────────────────────────────────
@@ -339,18 +359,19 @@ export const FACTS = {
   // The capital is not the country's biggest city.
   capitalNotLargest: {
     yes: ['US', 'CA', 'AU', 'NZ', 'BR', 'TR', 'CH', 'NG', 'PK', 'CN', 'VN', 'MA', 'TZ', 'CI', 'BO', 'KZ', 'MM', 'LK', 'BZ', 'MT', 'AE', 'BJ', 'BI', 'GM', 'LI', 'SM'],
-    maybe: ['IN', 'EC', 'ZA', 'IL', 'CM', 'SY', 'MW', 'PH', 'SZ', 'OM', 'PS', 'NL', 'MH', 'KI', 'PW', 'FM', 'TW', 'TT', 'YE', 'KW', 'BE'],
+    maybe: ['IN', 'EC', 'ZA', 'IL', 'CM', 'SY', 'MW', 'PH', 'SZ', 'OM', 'PS', 'NL', 'MH', 'KI', 'PW', 'FM', 'TW', 'TT', 'YE', 'KW', 'BE', 'GQ', 'NR'],
   },
   // The capital is named after a person: Washington, Monrovia (James Monroe),
   // Wellington (the Duke), Brazzaville (Pierre de Brazza), Victoria (the
   // queen), Georgetown (George III), Port Louis (Louis XV), Valletta (Jean de
   // Valette), Port Moresby (Admiral Fairfax Moresby). `maybe`: saints, gods,
-  // legendary founders, local chiefs, and names whose story is disputed.
+  // legendary founders, local chiefs (Mbabane Kunene, Queen Yamousso of
+  // Yamoussoukro), and names whose story is disputed.
   capitalAfterPerson: {
     yes: ['US', 'LR', 'NZ', 'CG', 'SC', 'GY', 'MU', 'MT', 'PG'],
     maybe: [
       'BS', 'VC', 'JM', 'GR', 'IT', 'KN', 'AG', 'GD', 'LC', 'DM', 'ST', 'CL', 'AR', 'PY', 'CR', 'SV', 'DO', 'KZ', 'PH', 'ZW',
-      'ZM', 'BW', 'GQ', 'ZA', 'BO', 'CU', 'BN', 'KH', 'MN', 'UA', 'SK', 'PL', 'BG', 'RO', 'SM', 'PT',
+      'ZM', 'BW', 'GQ', 'ZA', 'BO', 'CU', 'BN', 'KH', 'MN', 'UA', 'SK', 'PL', 'BG', 'RO', 'SM', 'PT', 'SZ', 'CI',
     ],
   },
   // The capital was renamed from a person's name: Salisbury (Harare),
@@ -358,44 +379,56 @@ export const FACTS = {
   // (Podgorica), Bathurst (Banjul), Fort-Lamy (N'Djamena), Lourenço Marques
   // (Maputo), Ciudad Trujillo (Santo Domingo), Nur-Sultan (Astana) and
   // Christiania (Oslo, after King Christian IV). `maybe`: older or lesser-known
-  // renamings (Poltoratsk, Bytown, Santa Isabel, Gaberones, Batavia, Pressburg).
+  // renamings (Poltoratsk, Bytown, Santa Isabel, Gaberones, Batavia, Pressburg,
+  // Mughal Dhaka's Jahangirnagar, Amman's Philadelphia after Ptolemy II
+  // Philadelphus, Yamoussoukro's N'Gokro).
   capitalOnceAfterPerson: {
     yes: ['ZW', 'CD', 'TJ', 'KG', 'ME', 'GM', 'TD', 'MZ', 'DO', 'KZ', 'NO'],
-    maybe: ['TM', 'CA', 'GQ', 'BW', 'ID', 'SK'],
+    maybe: ['TM', 'CA', 'GQ', 'BW', 'ID', 'SK', 'BD', 'JO', 'CI'],
   },
   // The capital stands on the Danube.
   capitalDanube: { yes: ['AT', 'SK', 'HU', 'RS'] },
   // The capital is more than 2,000 m above sea level (La Paz and Sucre,
   // Quito, Bogotá, Addis Ababa, Asmara, Thimphu, Sana'a, Mexico City).
-  // `maybe`: capitals between about 1,400 and 2,000 m.
+  // `maybe`: capitals between about 1,300 and 2,000 m (Pretoria 1,339 m,
+  // Ulaanbaatar 1,350 m).
   capitalHigh: {
     yes: ['BO', 'EC', 'CO', 'ET', 'BT', 'ER', 'YE', 'MX'],
-    maybe: ['KE', 'AF', 'NA', 'RW', 'LS', 'BI', 'ZW', 'GT', 'NP', 'ZA'],
+    maybe: ['KE', 'AF', 'NA', 'RW', 'LS', 'BI', 'ZW', 'GT', 'NP', 'ZA', 'MN'],
   },
   // The capital was built from scratch to be the capital. `maybe`: an older
-  // town greatly expanded, or a planned city that became capital later.
+  // town greatly expanded, or a planned city that became capital later, or
+  // a planned seat beside the capital (Putrajaya, and Ciudad de la Paz, made
+  // Equatorial Guinea's capital in January 2026).
   plannedCapital: {
     yes: ['BR', 'AU', 'NG', 'PK', 'MM', 'BZ', 'US', 'IN', 'BW'],
-    maybe: ['KZ', 'TZ', 'CI', 'MW', 'BI', 'PW', 'MT', 'MR', 'ZM', 'FM', 'TR'],
+    maybe: ['KZ', 'TZ', 'CI', 'MW', 'BI', 'PW', 'MT', 'MR', 'ZM', 'FM', 'TR', 'MY', 'GQ'],
   },
 
   // ── Names ─────────────────────────────────────────────────────────────────
   // Named after a person. `maybe`: a saint, a biblical figure, a dynasty, a
-  // chief or a people's founder, where the story is disputed or indirect.
+  // chief or a people's founder, where the story is disputed or indirect
+  // (Saint Marinus, the House of Liechtenstein, King Mswati II, the trader
+  // Mussa Bin Bique, the sage Kambu, Forefather Čech, Peter Wallace for
+  // Belize, Santa María la Antigua, a herzog for Herzegovina).
   namedAfterPerson: {
     yes: ['CO', 'BO', 'PH', 'SA', 'MU', 'SC', 'MH'],
-    maybe: ['US', 'SV', 'KN', 'LC', 'VC', 'ST', 'DO', 'DM', 'SB', 'IL', 'IE', 'CN', 'GE', 'KR', 'KP', 'UZ', 'NI', 'KI'],
+    maybe: [
+      'US', 'SV', 'KN', 'LC', 'VC', 'ST', 'DO', 'DM', 'SB', 'IL', 'IE', 'CN', 'GE', 'KR', 'KP', 'UZ', 'NI', 'KI',
+      'SM', 'LI', 'SZ', 'MZ', 'KH', 'CZ', 'BZ', 'AG', 'BA',
+    ],
   },
-  // Named after a river. `maybe`: a lake, a river of the old colony, or a
-  // disputed story.
+  // Named after a river. `maybe`: a lake, a river of the old colony, half
+  // the name (Bosnia, after the Bosna), or a disputed story (Lithuania and
+  // the Lietava, Peru and the Virú).
   namedAfterRiver: {
     yes: ['GM', 'NE', 'NG', 'ZM', 'PY', 'UY', 'SN', 'CG', 'CD', 'IN', 'JO'],
-    maybe: ['MD', 'CM', 'SR', 'AR', 'TD', 'PK'],
+    maybe: ['MD', 'CM', 'SR', 'AR', 'TD', 'PK', 'BA', 'MW', 'LT', 'PE'],
   },
   // The English name is also an everyday English word.
-  englishWord: { yes: ['TR', 'CN', 'TD', 'GN'], maybe: ['JP', 'BR', 'IN', 'MA', 'PA', 'SE', 'TG', 'CL'] },
+  englishWord: { yes: ['TR', 'CN', 'TD', 'GN'], maybe: ['JP', 'BR', 'IN', 'MA', 'PA', 'SE', 'TG', 'CL', 'TO'] },
   // The English name is also a common first name.
-  firstName: { yes: ['TD', 'JO', 'GE', 'KE'], maybe: ['IN', 'IL', 'SL', 'TT', 'DM', 'US', 'ML', 'CN', 'OM', 'SY', 'IR'] },
+  firstName: { yes: ['TD', 'JO', 'GE', 'KE'], maybe: ['IN', 'IL', 'SL', 'TT', 'DM', 'US', 'ML', 'CN', 'OM', 'SY', 'IR', 'CU', 'FR', 'IE', 'JM'] },
   // Had a famous older name in the 20th century (Siam, Persia, Ceylon, Burma).
   // Every other renamed country is `maybe`, so none can sit beside them.
   oldName: {
@@ -435,13 +468,13 @@ export const OFFICIAL: Record<string, Fact> = {
   pt: { yes: ['PT', 'BR', 'AO', 'MZ', 'CV', 'GW', 'ST', 'TL', 'GQ'] },
   ar: {
     yes: ['SA', 'AE', 'QA', 'BH', 'KW', 'OM', 'YE', 'IQ', 'SY', 'JO', 'LB', 'PS', 'EG', 'LY', 'TN', 'DZ', 'MA', 'MR', 'SD', 'SO', 'DJ', 'KM', 'TD'],
-    maybe: ['ER', 'IL'],
+    maybe: ['ER', 'IL', 'ML'], // Mali: Hassaniya Arabic is one of the national languages made official in 2023
   },
   de: { yes: ['DE', 'AT', 'CH', 'LI', 'LU', 'BE'], maybe: ['IT', 'NA'] },
   it: { yes: ['IT', 'SM', 'VA', 'CH'], maybe: ['SI', 'HR'] },
   ru: { yes: ['RU', 'BY', 'KZ', 'KG'], maybe: ['TJ', 'MD', 'UA'] },
   nl: { yes: ['NL', 'BE', 'SR'] },
-  sw: { yes: ['KE', 'TZ', 'UG', 'RW'], maybe: ['CD'] },
+  sw: { yes: ['KE', 'TZ', 'UG', 'RW'], maybe: ['CD', 'BI'] }, // Burundi: widely spoken, not official
 }
 
 // Border pairs that are true only through an overseas territory, an exclave
@@ -457,7 +490,7 @@ export const DISPUTED_BORDERS: [string, string][] = [
 // seat used by capitals.ts; a capital rule is `maybe` if any of them matches.
 export const OTHER_CAPITALS: Record<string, string[]> = {
   BO: ['La Paz'], CI: ['Abidjan'], LK: ['Colombo'], SZ: ['Lobamba'], BJ: ['Cotonou'], NL: ['The Hague'],
-  MY: ['Putrajaya'], ZA: ['Cape Town', 'Bloemfontein'], TZ: ['Dar es Salaam'], IL: ['Tel Aviv'],
+  MY: ['Putrajaya'], ZA: ['Cape Town', 'Bloemfontein'], GQ: ['Malabo', 'Ciudad de la Paz'], SD: ['Port Sudan'], TZ: ['Dar es Salaam'], IL: ['Tel Aviv'],
   PS: ['East Jerusalem', 'Gaza'], MM: ['Yangon'], YE: ['Aden'], KZ: ['Almaty'], PW: ['Melekeok', 'Koror'],
   NG: ['Lagos'], BI: ['Bujumbura'], TR: ['Istanbul'], PK: ['Karachi'], AU: ['Sydney'], CA: ['Toronto'],
   BR: ['Rio de Janeiro'], KI: ['Tarawa'], CH: ['Zurich', 'Geneva'], NZ: ['Auckland'], US: ['New York'],

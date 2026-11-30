@@ -118,7 +118,7 @@ const NATIVE_TIERS = {
   // (…Afrika, centrafricaine, Nijar, Naoero, Filastin) a step down.
   'SK:Slovensko': 'medium', 'NE:Nijar': 'medium', 'NR:Naoero': 'medium', 'PS:فلسطين': 'medium',
   'CF:République centrafricaine': 'medium', 'ZA:Afrika Borwa': 'medium', 'ZA:Afrika-Dzonga': 'medium',
-  'ZA:Aferika Borwa': 'medium', 'ZA:Afurika Tshipembe': 'medium',
+  'ZA:Aforika Borwa': 'medium', 'ZA:Afurika Tshipembe': 'medium',
   'PG:Papua Niugini': 'easy', 'PE:Piruw': 'easy', 'MU:Maurice': 'easy',
 }
 

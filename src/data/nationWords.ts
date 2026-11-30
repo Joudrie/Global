@@ -186,5 +186,14 @@ export const BLOCKED = [
 ]
 
 /** Real places the syllables could spell, kept off the list of names. Real
- *  countries are checked against the app's own list as well. */
-export const AVOID = ["valencia", "moravia", "corsica", "kosovo", "sofia", "tirana", "riga", "lima", "malta", "kenya", "tonga", "samoa", "palau", "nauru"]
+ *  countries are checked against the app's own list as well. Checked against
+ *  every name and capital the six languages can make (2026-11-30): Greek
+ *  islands (Naxos, Andros, Delos, Melos, Leros), Scandinavian regions and
+ *  towns (Halland, Vestland, Hedmark, Lyngby), Falmouth, Savona, Valona (Vlorë),
+ *  Valetta (a common spelling of Valletta), Zelenograd, Krasnograd, Waimea,
+ *  Tambora and Corona. Small villages that happen to match are left alone. */
+export const AVOID = [
+  "valencia", "moravia", "corsica", "kosovo", "sofia", "tirana", "riga", "lima", "malta", "kenya", "tonga", "samoa", "palau", "nauru",
+  "naxos", "andros", "delos", "melos", "leros", "halland", "vestland", "hedmark", "lyngby", "falmouth", "savona", "valona", "valetta",
+  "zelenograd", "krasnograd", "waimea", "tambora", "corona",
+]

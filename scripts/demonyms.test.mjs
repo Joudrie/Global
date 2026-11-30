@@ -233,3 +233,31 @@ test('Demonyms sits after the Abroad games on Sharp Recall, and every count says
   assert.match(desc, new RegExp(`\\b${DEMONYMS.length} cities, regions and countries`), 'the place count matches the data')
   for (const f of ['index.html', 'public/manifest.webmanifest']) assert.doesNotMatch(read(f), /\b(58|60) (free )?(flag and geography )?(games|ways)/, f)
 })
+
+// ── Fact-check guards (2026-11-30) ─────────────────────────────────────────
+
+test('second demonyms the sources give count as right: Bajan, Beninois, Madagascan', () => {
+  // Wikipedia's country list gives Barbadians/Bajans, Beninese/Beninois and
+  // Malagasy/Madagascans; Wiktionary has Bajan as a demonym (not informal),
+  // Beninois as "a Beninese person" and Madagascarian as a synonym of Madagascan.
+  for (const [place, typed] of [['Barbados', 'Bajan'], ['Benin', 'Beninois'], ['Benin', 'Beninoise'], ['Madagascar', 'Madagascan'], ['Madagascar', 'Madagascarian']]) {
+    const v = judge(place, typed)
+    assert.ok(v.correct && !v.misspelt, `${typed} for ${place}`)
+    assert.ok(!by(place).fakes.some(f => fold(f) === fold(typed)), `${typed} is not a fake for ${place}`)
+  }
+})
+
+test('no fake is a form Wiktionary gives of one of the place\'s own words (Glasgowian, Navarrian, Quebecian)', () => {
+  const cache = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/demonyms/cache.json'), 'utf8'))
+  const FORM = /\{\{(?:alt form of|alt form|alternative form of|alt sp|alternative spelling of|syn of|synonym of|rare form of|rare spelling of|plural of)\|en\|([^|}#]+)/
+  for (const d of DEMONYMS) {
+    const mine = D.acceptedForms(d)
+    for (const f of d.fakes) {
+      const defs = [f, f.toLowerCase()].flatMap(t => cache.wiktionary[t]?.English?.defs ?? [])
+      for (const def of defs) {
+        const target = def.text.match(FORM)?.[1]
+        assert.ok(!target || !mine.has(fold(target)), `${d.place}: the fake ${f} is Wiktionary's "${def.text}"`)
+      }
+    }
+  }
+})

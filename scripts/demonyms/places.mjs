@@ -52,7 +52,7 @@ export const PLACES = [
   P('Oxford', 'England, UK', 'city', 'medium', 'Oxonian', ['Oxfordite', 'Oxenian', 'Oxfordese'], { origin: ['From Oxonia, the medieval Latin name for Oxford.', 'Oxonia', 'la-med'] }),
   P('Liverpool', 'England, UK', 'city', 'medium', 'Liverpudlian', ['Liverpoolian', 'Liverpolitan', 'Liverpoolite', 'Liverpoolese', 'Liverpooler'], {
     aka: ['Scouser'], ignore: { Scouser: 'nickname (Wiktionary: informal)' }, origin: ['A pun: the “pool” in Liverpool became a “puddle”.', 'puddle', 'pool'] }),
-  P('Glasgow', 'Scotland, UK', 'city', 'medium', 'Glaswegian', ['Glasgowian', 'Glasgonian', 'Glaswenian'], {
+  P('Glasgow', 'Scotland, UK', 'city', 'medium', 'Glaswegian', ['Glasgonian', 'Glaswenian', 'Glasgowite'], {
     aka: ['Weegie'], ignore: { Weegie: 'a nickname: Wiktionary gives it as Glaswegian with the diminutive -ie' }, origin: ['Modelled on Galwegian (someone from Galway), itself modelled on Norwegian.', 'Galwegian', 'Galway', 'Norwegian'] }),
   P('Moscow', 'Russia', 'city', 'medium', 'Muscovite', ['Moscowite', 'Moscovian', 'Moskvan', 'Moscowian', 'Moscowese'], { origin: ['From Moscovia, the Latin name for Moscow and Muscovy.', 'Moscovia', 'Muscovy'] }),
   P('Sydney', 'New South Wales, Australia', 'city', 'medium', 'Sydneysider', ['Sydneyite', 'Sydnian', 'Sydneyan', 'Sydneyer', 'Sydnonian'], { origin: ['Built from Sydney, side and -er.', 'Sydney|side'] }),
@@ -71,7 +71,7 @@ export const PLACES = [
   P('Indianapolis', 'Indiana, United States', 'city', 'hard', 'Indianapolitan', ['Indianapolisan', 'Indianapolite', 'Indianian'], { traps: { Indianian: 'Indiana' } }),
   P('Los Angeles', 'California, United States', 'city', 'hard', 'Angeleno', ['Angelite', 'Angelan', 'Los Angelian'], { variants: ['Angelena'], rivals: ['Angelino'] }),
   P('Burkina Faso', 'West Africa', 'country', 'hard', 'Burkinabé', ['Burkinan', 'Burkinese', 'Fasonian', 'Burkinite', 'Burkinian'], { also: ['Burkina'] }),
-  P('Kiribati', 'Pacific Ocean', 'country', 'hard', 'I-Kiribati', ['Kiribatian', 'Kiribatese', 'Kiribatan', 'Kiribatite', 'Kiribatiese']),
+  P('Kiribati', 'Pacific Ocean', 'country', 'hard', 'I-Kiribati', ['Kiribatan', 'Kiribatite', 'Kiribatiese']),
 
   // ── Easy: the place plus a plain ending ──────────────────────────────────
   P('Rome', 'Italy', 'city', 'easy', 'Roman', ['Romese', 'Romeite', 'Romeian']),
@@ -159,8 +159,8 @@ export const PLACES = [
   P('Comoros', 'Indian Ocean', 'country', 'medium', 'Comorian', ['Comorese', 'Comorite', 'Comorish']),
   P('Ghana', 'West Africa', 'country', 'medium', 'Ghanaian', ['Ghanese', 'Ghanite', 'Ghanan', 'Ghanish', 'Ghanaese']),
   P('Togo', 'West Africa', 'country', 'medium', 'Togolese', ['Togonian', 'Togite', 'Togoish']),
-  P('Benin', 'West Africa', 'country', 'medium', 'Beninese', ['Beninian', 'Beninite', 'Beniner']),
-  P('Barbados', 'Caribbean', 'country', 'medium', 'Barbadian', ['Barbadosian', 'Barbadese', 'Barbadite'], { aka: ['Bajan'], ignore: { Bajan: 'nickname (Wiktionary: informal)' } }),
+  P('Benin', 'West Africa', 'country', 'medium', 'Beninese', ['Beninian', 'Beninite', 'Beniner'], { variants: ['Beninois', 'Beninoise'] }), // the country list gives Beninese and Beninois (Wiktionary: Beninois, "a Beninese person"); the infobox, Beninoise
+  P('Barbados', 'Caribbean', 'country', 'medium', 'Barbadian', ['Barbadosian', 'Barbadese', 'Barbadite'], { variants: ['Bajan'] }), // the infobox and the country list give Barbadian and Bajan; Wiktionary labels Bajan a demonym, not informal
   P('Nevis', 'Saint Kitts and Nevis', 'island', 'medium', 'Nevisian', ['Nevian', 'Nevisite', 'Nevisese']),
   P('Cayman Islands', 'Caribbean', 'island', 'medium', 'Caymanian', ['Caymaner', 'Caymanese', 'Caymanite']),
   P('Montenegro', 'Europe', 'country', 'medium', 'Montenegrin', ['Montenegroan', 'Montenegrese', 'Montenegrite']),
@@ -197,11 +197,11 @@ export const PLACES = [
   P('Tierra del Fuego', 'Argentina and Chile', 'island', 'hard', 'Fuegian', ['Tierra del Fuegan', 'Fuegoan', 'Fuegese']),
   P('Tobago', 'Trinidad and Tobago', 'island', 'hard', 'Tobagonian', ['Tobagan', 'Tobagoan', 'Tobagese']),
   P('Niger', 'West Africa', 'country', 'hard', 'Nigerien', ['Nigerian', 'Nigerese', 'Nigerite'], { traps: { Nigerian: 'Nigeria' }, origin: ['Borrowed from French nigérien.', 'fr|Nigerien'] }),
-  P('Madagascar', 'Indian Ocean', 'country', 'hard', 'Malagasy', ['Madagascarian', 'Madagascese', 'Madagascite'], { origin: ['The islanders\' own word, borrowed from the Malagasy language.', 'mg|malagasy'] }),
+  P('Madagascar', 'Indian Ocean', 'country', 'hard', 'Malagasy', ['Madagascese', 'Madagascite', 'Madagascarer'], { variants: ['Madagascan', 'Madagascarian'], origin: ['The islanders\' own word, borrowed from the Malagasy language.', 'mg|malagasy'] }),
   P('Guinea-Bissau', 'West Africa', 'country', 'hard', 'Bissau-Guinean', ['Guinean', 'Guinea-Bissauan', 'Bissauese'], { traps: { Guinean: 'Guinea' } }),
   P('Vanuatu', 'Pacific Ocean', 'country', 'hard', 'Ni-Vanuatu', ['Vanuatese', 'Vanuatian', 'Vanuatite']),
   P('San Marino', 'Europe', 'country', 'hard', 'Sammarinese', ['San Marinian', 'Marinite', 'San Marinoan']),
-  P('Nice', 'France', 'city', 'hard', 'Niçois', ['Nicene', 'Nicean', 'Nicese'], { variants: ['Niçoise'], traps: { Nicene: 'Nicaea' } }),
+  P('Nice', 'France', 'city', 'hard', 'Niçois', ['Nicene', 'Nicese', 'Nician'], { variants: ['Niçoise', 'Nicaean'], traps: { Nicene: 'Nicaea' } }),
   P('Bordeaux', 'France', 'city', 'hard', 'Bordelais', ['Bordeauxian', 'Bordelian', 'Bordonese'], { variants: ['Bordelaise'] }),
   P('Monaco', 'Europe', 'country', 'hard', 'Monégasque', ['Monacoan', 'Monacese', 'Monacite'], { rivals: ['Monacan'] }),
   // ── More cities and regions (added to balance the tiers) ─────────────────
@@ -216,12 +216,12 @@ export const PLACES = [
   P('Corfu', 'Greece', 'island', 'hard', 'Corfiot', ['Corfuan', 'Corfian', 'Corfuite']),
   P('Nazareth', 'Israel', 'city', 'hard', 'Nazarene', ['Nazarethian', 'Nazarethite', 'Nazarean']),
   P('Catalonia', 'Spain', 'region', 'medium', 'Catalan', ['Catalonese', 'Catalonite', 'Catalish']),
-  P('Navarre', 'Spain', 'region', 'medium', 'Navarrese', ['Navarrian', 'Navarrite', 'Navarrer']),
+  P('Navarre', 'Spain', 'region', 'medium', 'Navarrese', ['Navarrite', 'Navarrer', 'Navarrish']),
   P('Canary Islands', 'Spain', 'island', 'medium', 'Canarian', ['Canarese', 'Canaryite', 'Canaryan']),
   P('Cornwall', 'England, UK', 'region', 'medium', 'Cornish', ['Cornwallian', 'Cornwaller', 'Cornwallite'], { variants: ['Cornishman', 'Cornishwoman'] }),
   P('Chester', 'England, UK', 'city', 'hard', 'Cestrian', ['Chesterian', 'Chesterite', 'Chestrian']),
   P('Durham', 'England, UK', 'city', 'hard', 'Dunelmian', ['Durhamite', 'Durhamian', 'Durhamer'], { wiki: 'Durham, England' }),
-  P('Quebec', 'Canada', 'region', 'medium', 'Quebecer', ['Quebecian', 'Quebecite', 'Quebecese'], { variants: ['Quebecker'] }),
+  P('Quebec', 'Canada', 'region', 'medium', 'Quebecer', ['Quebecite', 'Quebecese', 'Quebecan'], { variants: ['Quebecker'] }),
   P('Yukon', 'Canada', 'region', 'medium', 'Yukoner', ['Yukonian', 'Yukonite', 'Yukonese']),
   P('Maine', 'United States', 'region', 'medium', 'Mainer', ['Mainian', 'Maineite', 'Mainese'], { ignore: { Vacationlander: 'nickname, from the state nickname Vacationland (Wiktionary)' } }),
   P('Honolulu', 'Hawaii, United States', 'city', 'medium', 'Honolulan', ['Honoluluan', 'Honoluluite', 'Honolulese']),

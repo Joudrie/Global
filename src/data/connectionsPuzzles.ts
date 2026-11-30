@@ -257,7 +257,7 @@ export const PUZZLES: RuledPuzzle[] = [
     g(F, "FR IT MX PE", "Three vertical stripes", "France, Italy, Mexico and Peru.", fact("verticalTricolour")),
     g(K, "MU VU TT PG", "Port capitals", "Port Louis, Port Vila, Port of Spain and Port Moresby.", { type: "nameStarts", text: "Port" }),
     g(C, "AO BR GW TL", "Once Portuguese", "Angola, Brazil, Guinea-Bissau and Timor-Leste were Portuguese colonies.", fact("exPortuguese")),
-    g(C, "NA TG CM TZ", "Once German", "Namibia, Togo, Cameroon and Tanzania were German colonies until the First World War.", fact("exGerman")),
+    g(C, "NA TG CM RW", "Once German", "Namibia, Togo, Cameroon and Rwanda were German colonies until the First World War.", fact("exGerman")),
   ),
   // #34
   b(
@@ -389,7 +389,7 @@ export const PUZZLES: RuledPuzzle[] = [
   b(
     g(F, "US LR MY TG", "Stars and stripes", "The United States, Liberia, Malaysia and Togo.", fact("flagStarsStripes")),
     g(N, "LU BE NL IE", "In the European Union", "Lëtzebuerg, België, Nederland and Éire: Luxembourg, Belgium, the Netherlands and Ireland.", fact("eu")),
-    g(C, "PH GQ CU PE", "Once Spanish", "The Philippines, Equatorial Guinea, Cuba and Peru were Spanish colonies.", fact("exSpanish")),
+    g(C, "PH MX CU PE", "Once Spanish", "The Philippines, Mexico, Cuba and Peru were Spanish colonies.", fact("exSpanish")),
     g(C, "AO MZ CV TL", "Once Portuguese", "Angola, Mozambique, Cape Verde and Timor-Leste.", fact("exPortuguese")),
   ),
 ]

@@ -1107,6 +1107,8 @@ test('rolled names, capitals and people never spell anything on the blocklist or
     assert.match(r.capital, /^[A-Z][A-Za-z ]+$/)
   }
   assert.ok(!NR.cleanWord('Ostmark') && !NR.cleanWord('France') && NR.cleanWord('Valoria'))
+  // Real places the syllables can spell (nationWords.ts AVOID).
+  for (const w of ['Naxos', 'Delos', 'Falmouth', 'Savona', 'Valetta', 'Halland', 'Zelenograd']) assert.ok(!NR.cleanWord(w), w)
 })
 
 test('a people for any name, rolled or typed', () => {

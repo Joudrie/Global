@@ -195,3 +195,18 @@ test('rounds for the screen: hint, region, scoring', () => {
   assert.equal(roundPoints(30, 'type', true, true), 30)
   assert.equal(gameState([{ correct: false }, { correct: false }, { correct: false }]), 'out')
 })
+
+// ── Fact-check guards (2026-11-30) ─────────────────────────────────────────
+
+test('South Africa in Setswana is Aforika Borwa, and Wuliwya is Aymara (not Quechua) for Bolivia', () => {
+  // The constitution's Setswana title is "Molaotheo wa Rephaboliki ya Aforika Borwa";
+  // Wikidata's tn label "Aferika Borwa" is a misspelling (native-table.mjs overrides it).
+  const tn = NAMES.find(n => n.country === 'ZA' && n.langs.includes('tn'))
+  assert.equal(tn?.name, 'Aforika Borwa')
+  assert.ok(!NAMES.some(n => /Aferika/.test(n.name)))
+  assert.equal(T.NATIVE_TEXT['ZA:tn'], 'Aforika Borwa')
+  // Bolivia is Wuliwya in Aymara and Puliwya (or Pulipya) in Quechua.
+  const bo = NAMES.filter(n => n.country === 'BO')
+  assert.deepEqual(bo.map(n => [n.name, n.langs.join(' ')]), [['Wuliwya', 'ay']])
+  assert.equal(T.NATIVE_TEXT['BO:qu'], null)
+})

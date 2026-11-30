@@ -211,6 +211,23 @@ test('facts: 44 landlocked UN members plus Kosovo; the crescent list is strict',
   for (const c of ['SA', 'KZ', 'AF', 'BN']) assert.notEqual(evaluate({ type: 'fact', id: 'flagCrescent' }, { kind: 'flag', code: c }), 'yes', c)
 })
 
+test('facts checked on 2026-11-30: changes the sources make, and arguable cases kept out of groups', () => {
+  const fact = (id, code) => evaluate({ type: 'fact', id }, { kind: 'country', code })
+  // The Equator only crosses Kiribati's sea, between Aranuka and Nonouti.
+  assert.equal(fact('equator', 'KI'), 'maybe')
+  // The United Arab Emirates left OPEC on 1 May 2026.
+  assert.equal(fact('opec', 'AE'), 'maybe')
+  for (const c of ['SA', 'IQ', 'VE']) assert.equal(fact('opec', c), 'yes', c)
+  // Andorra's co-prince is also France's president.
+  assert.equal(fact('ownMonarch', 'AD'), 'maybe')
+  // A fair argument either way, so never a member or a decoy: Western Sahara on
+  // the Tropic of Cancer, Bioko and Annobón (Portuguese until 1778), Zanzibar,
+  // Mbabane (a chief), Yamoussoukro (Queen Yamousso), Saint Marinus, Eswatini (Mswati II).
+  for (const [id, c] of [['tropicCancer', 'MA'], ['exPortuguese', 'GQ'], ['exPortuguese', 'TZ'], ['capitalAfterPerson', 'SZ'],
+    ['capitalAfterPerson', 'CI'], ['namedAfterPerson', 'SM'], ['namedAfterPerson', 'SZ'], ['capitalNotLargest', 'GQ']])
+    assert.equal(fact(id, c), 'maybe', `${id} ${c}`)
+})
+
 test('rules: borders, names, capitals and local names', () => {
   const c = (code) => ({ kind: 'country', code })
   const k = (code) => ({ kind: 'capital', code })
