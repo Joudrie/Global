@@ -518,7 +518,10 @@ function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlag
         <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: T.muted }}>
           {subRegions.length === 1 ? 'It has no official flag of its own.' : `None of the ${subRegions.length} has an official flag of its own.`}
         </p>
-        <p style={{ margin: '8px 0 0', fontSize: 12.5, lineHeight: 1.6, color: T.text }}>{subRegions.map(sr => sr.name).join(' · ')}</p>
+        {/* A bulleted list in two columns, not a run of "A · B · C" */}
+        <ul style={{ margin: '8px 0 0', paddingLeft: 18, columns: subRegions.length > 6 ? 2 : 1, columnGap: 20, fontSize: 12.5, lineHeight: 1.6, color: T.text }}>
+          {subRegions.map(sr => <li key={sr.code} style={{ breakInside: 'avoid' }}>{sr.name}</li>)}
+        </ul>
       </div>
     )
   }

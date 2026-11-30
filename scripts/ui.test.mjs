@@ -186,7 +186,8 @@ test('Codex: a country whose regions have no flags lists their names, not a wall
   const flagless = grid.indexOf('subRegions.every(sr => !sr.flagUrl && (sr.noFlag || confirmedNoFlags))')
   assert.ok(flagless > 0 && flagless < grid.indexOf('const hasGroups'), 'checked before any grid is drawn')
   assert.match(grid, /None of the \$\{subRegions\.length\} has an official flag of its own\./)
-  assert.match(grid, /subRegions\.map\(sr => sr\.name\)\.join\(' · '\)/)
+  assert.match(grid, /subRegions\.map\(sr => <li key=\{sr\.code\}[^>]*>\{sr\.name\}<\/li>\)/, 'a bulleted list, not a dot run')
+  assert.doesNotMatch(grid, /sr\.name\)\.join\(' · '\)/)
 })
 
 test('Flag Fusion opens without naming the same colours half a million times', async () => {
