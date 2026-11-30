@@ -540,7 +540,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
     <>
       <ScreenHeader title="Flag Fusion" subtitle={`Results · ${TIER_META[game.tier].label}`} onBack={onBack} />
       <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 520, padding: "4px 16px 32px", gap: 12 }}>
-        <ResultCard>
+        <ResultCard share={{ points: score, details: [`${full}/${played.length} flags solved`, TIER_META[game.tier].label], rounds: played.map(p => p.solved.length === PARTS.length) }}>
           <ResultHeader icon={great ? "trophy" : "flag"} accent={great ? T.gold : ACC}
             eyebrow={beat ? "New best" : `${TIER_META[game.tier].label} · best ${best}`}
             title={`${score} points`}

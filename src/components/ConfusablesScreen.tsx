@@ -82,7 +82,7 @@ function ConfusablesScreenGame({ onBack , onReplay }: Props & { onReplay: () => 
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
         <ScreenHeader title="Lookalikes" subtitle="Results" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
-          <ResultCard>
+          <ResultCard share={{ score: correct, total, rounds: scores }}>
             <ResultHeader icon={pct === 100 ? "trophy" : pct >= 60 ? "target" : "codex"} accent={pct === 100 ? T.gold : pct >= 60 ? T.green : ACC}
               title={`${correct} of ${total} spotted`}
               score={pct === 100 ? "Unbeatable! You know your lookalikes." : "These are the trickiest flags in the world. Don't feel bad."} />

@@ -130,7 +130,7 @@ function ForgeryGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, overflowY: "auto" }}>
         <ScreenHeader title="Flag Forgery" subtitle="Round complete" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard>
+          <ResultCard share={{ score, total: deck.length, details: [`${spotted}/${roundForgeries.length} forgeries spotted`] }}>
             <ResultHeader icon="forgery" accent={ACCENT.play}
               eyebrow={score >= 18 ? "Eagle eyes" : score >= 14 ? "Sharp work" : "Good try"}
               title={`You spotted ${spotted} of ${roundForgeries.length} forgeries`} />

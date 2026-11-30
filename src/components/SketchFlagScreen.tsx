@@ -295,7 +295,7 @@ export default function SketchFlagScreen({ onBack }: { onBack: () => void }) {
           </>
         ) : (
           <div className="w-full max-w-sm flex flex-col gap-3">
-            <ResultCard>
+            <ResultCard share={{ score: `${accuracy}% match` }}>
               <ResultHeader icon="sketchflag" accent={grade.c} eyebrow={grade.t}
                 title={`${accuracy}% match`} score={`The real ${target.name} flag is laid over your sketch.`} />
             </ResultCard>

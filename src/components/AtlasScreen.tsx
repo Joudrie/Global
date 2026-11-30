@@ -5,7 +5,7 @@ import { ATLAS_MAPS, MIN_YEAR, MAX_YEAR, atlasScore, dailyIndex, scanUrl, ukToda
 import type { AtlasMap } from "../utils/atlasWhen"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, PrimaryButton, SecondaryButton } from "./gameUi"
+import { HeaderStat, PrimaryButton, SecondaryButton, ShareResultButton } from "./gameUi"
 import AtlasMapViewer from "./AtlasMapViewer"
 
 /* Atlas — a real world map from 1784 to 2015, its printed date masked.
@@ -182,7 +182,7 @@ function Round({ map, daily = false, day, onFinish, onNext, onArchive }:
           <PrimaryButton accent={ACC} disabled={!ready} onClick={submit}>{ready ? `Guess ${typed && Number(typed) >= 1000 ? clampYear(Number(typed)) : year}` : "Loading the map…"}</PrimaryButton>
         </Tray>
       ) : (
-        <Reveal map={map} guess={guess} daily={daily} onNext={onNext} onArchive={onArchive} />
+        <Reveal map={map} guess={guess} daily={daily} day={day} onNext={onNext} onArchive={onArchive} />
       )}
     </div>
   )
@@ -224,8 +224,8 @@ function YearLine({ guess, year }: { guess: number; year: number }) {
   )
 }
 
-function Reveal({ map, guess, daily, onNext, onArchive }:
-  { map: AtlasMap; guess: number; daily: boolean; onNext: () => void; onArchive?: () => void }) {
+function Reveal({ map, guess, daily, day, onNext, onArchive }:
+  { map: AtlasMap; guess: number; daily: boolean; day?: string; onNext: () => void; onArchive?: () => void }) {
   const delta = Math.abs(guess - map.year)
   const points = atlasScore(guess, map.year)
   const [about, setAbout] = useState(false)
@@ -276,6 +276,11 @@ function Reveal({ map, guess, daily, onNext, onArchive }:
       </div>
 
       {daily && <div style={{ fontSize: 13, color: T.muted }}>That’s today’s map. A new one arrives at midnight UK time.</div>}
+      {/* How far off, never the year: the daily map is everyone's puzzle today. */}
+      <ShareResultButton accent={ACC} share={{
+        date: daily ? day : undefined, points,
+        details: [delta === 0 ? "the exact year" : `${delta} ${delta === 1 ? "year" : "years"} off`, daily ? "daily map" : "archive map"],
+      }} />
       {/* The next step stays in reach while the clues scroll above it. */}
       <div style={{ position: "sticky", bottom: -16, margin: "0 -16px -16px", padding: "10px 16px 16px", background: T.surface, borderTop: `1px solid ${T.line}`, display: "flex", gap: 8 }}>
         {onArchive && <SecondaryButton onClick={onArchive} style={{ flex: 1, width: "auto" }}>Archive</SecondaryButton>}

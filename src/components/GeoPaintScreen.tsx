@@ -181,7 +181,7 @@ export default function GeoPaintScreen({ onBack }: Props) {
       ) : (
         <div className="flex-1 flex flex-col items-center px-5 pt-2 pb-10 gap-4">
           {/* Score */}
-          <ResultCard style={{ width: "100%", maxWidth: 384 }}>
+          <ResultCard style={{ width: "100%", maxWidth: 384 }} share={{ score: `${accuracy}% accurate` }}>
             <ResultHeader icon="geopaint" accent={grade.c} eyebrow={grade.t}
               title={`${accuracy}% accurate`} score={`${puzzle.targetLabel} of ${puzzle.name}`} />
           </ResultCard>

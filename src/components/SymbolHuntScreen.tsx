@@ -76,7 +76,7 @@ function SymbolHuntGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
         <ScreenHeader title="Symbol Hunt" subtitle="Round complete" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard>
+          <ResultCard share={{ score: hits, total, details: [misses ? `${misses} wrong ${misses === 1 ? "pick" : "picks"}` : "no wrong picks"] }}>
             <ResultHeader icon="symbolhunt" accent={ACCENT.play}
               title={`${hits} of ${total} symbols found`}
               score={misses ? `${misses} wrong pick${misses === 1 ? "" : "s"}` : hits ? "Flawless, no wrong picks" : "No flags picked"} />

@@ -82,7 +82,7 @@ function USCityFlagGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
         <ScreenHeader title="US City Flags" subtitle="Round complete" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard>
+          <ResultCard share={{ score: correct, total: ROUNDS, rounds: scores }}>
             <ResultHeader icon={correct >= ROUNDS * 0.75 ? "trophy" : correct >= ROUNDS * 0.4 ? "building" : "compass"} accent={ACCENT.play}
               title={`${correct} of ${ROUNDS} city flags named`}
               score={correct >= ROUNDS * 0.75 ? "You know your city flags." : "City flags are a deep cut. Try another round."} />

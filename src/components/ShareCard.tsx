@@ -1,9 +1,9 @@
-import { useState } from 'react'
-import { Globe2, Flame, Share2 } from 'lucide-react'
+import { Globe2, Flame } from 'lucide-react'
 import { toPng } from 'html-to-image'
 import type { ShareResult } from "../utils/storage"
+import { quizShareText, resultGameId } from "../utils/resultShare"
 import { T, FONT, tint } from "../ui/tokens"
-import { SecondaryButton } from "./gameUi"
+import { ShareResultButton } from "./gameUi"
 
 interface Props {
   result: ShareResult
@@ -16,68 +16,19 @@ function formatDate(iso: string): string {
   return `${months[m - 1]} ${d}, ${y}`
 }
 
-export function shareText(result: ShareResult): string {
-  const grid = result.emojiGrid.join('')
-  const lines = [
-    `🌍 Globalio — ${result.game}`,
-    `${result.date}`,
-    '',
-    grid,
-    '',
-    `Score: ${result.score}`,
-    ...(result.streak ? [`🔥 ${result.streak} day streak`] : []),
-    '',
-    'globalio.app',
-  ]
-  return lines.join('\n')
-}
-
 export default function ShareCard({ result, showCopyButton = true }: Props) {
   const { game, score, emojiGrid, date, streak } = result
   // The card is parchment with ochre accents.
   const accent = T.amber
 
-  const [busy, setBusy] = useState(false)
-  const [copied, setCopied] = useState(false)
-
-  // Smart share cascade, best → simplest:
-  //   1. Native share sheet WITH the rendered card as a PNG (Instagram, X,
-  //      Messages…) — the real viral path on mobile.
-  //   2. Native share sheet, text only.
-  //   3. Clipboard copy (desktop / unsupported browsers).
-  const handleShare = async () => {
-    if (busy) return
-    const text = shareText(result)
-    setBusy(true)
-    try {
-      const node = document.getElementById('share-card')
-      const canShareFiles = typeof navigator !== 'undefined' && !!navigator.canShare
-      if (node && canShareFiles) {
-        try {
-          const dataUrl = await toPng(node, { pixelRatio: 2, cacheBust: true })
-          const blob = await (await fetch(dataUrl)).blob()
-          const file = new File([blob], `globalio-${date}.png`, { type: 'image/png' })
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], text })
-            return
-          }
-        } catch (e) {
-          if ((e as Error)?.name === 'AbortError') return // user cancelled
-          // otherwise fall through to text/clipboard
-        }
-      }
-      if (typeof navigator !== 'undefined' && navigator.share) {
-        try { await navigator.share({ text }); return }
-        catch (e) { if ((e as Error)?.name === 'AbortError') return }
-      }
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    } catch {
-      alert(text)
-    } finally {
-      setBusy(false)
-    }
+  // Share sheet with the rendered card as a PNG where the phone takes files
+  // (Instagram, X, Messages…), else the text, else the clipboard.
+  const cardPicture = async (): Promise<File | null> => {
+    const node = document.getElementById('share-card')
+    if (!node || typeof navigator === 'undefined' || !navigator.canShare) return null
+    const dataUrl = await toPng(node, { pixelRatio: 2, cacheBust: true })
+    const blob = await (await fetch(dataUrl)).blob()
+    return new File([blob], `globalio-${date}.png`, { type: 'image/png' })
   }
 
   return (
@@ -175,12 +126,7 @@ export default function ShareCard({ result, showCopyButton = true }: Props) {
         </div>
       </div>
 
-      {showCopyButton && (
-        <SecondaryButton onClick={handleShare} disabled={busy}>
-          <Share2 size={16} color={T.amber} strokeWidth={1.6} absoluteStrokeWidth />
-          {busy ? 'Sharing…' : copied ? 'Copied! ✓' : 'Share result'}
-        </SecondaryButton>
-      )}
+      {showCopyButton && <ShareResultButton text={quizShareText(result)} file={cardPicture} share={{ id: resultGameId(result), title: game }} />}
       <p style={{ fontSize: 11, color: T.dim, textAlign: 'center' }}>
         Shares the card image — or screenshot it
       </p>

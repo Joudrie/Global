@@ -1,10 +1,11 @@
-﻿import { useState, useCallback, useEffect, useLayoutEffect, useRef, lazy, Suspense, Component } from "react"
+﻿import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef, lazy, Suspense, Component } from "react"
 import type { ReactNode } from "react"
 import Onboarding, { hasOnboarded, markOnboarded } from "./components/Onboarding"
 import MainTabs from "./components/MainTabs"
 import { REGISTRY, ABROAD_LINK_KINDS, currentId } from "./ui/registry"
 import type { AbroadKind, TabKey } from "./ui/registry"
 import { T } from "./ui/tokens"
+import { GameContext } from "./ui/gameContext"
 import EarthLogo from "./components/EarthLogo"
 import type { HistoricalRegion } from "./data/historicalFlags"
 
@@ -383,6 +384,12 @@ export default function App() {
     }
   }, [])
 
+  // The open game, for its result screen's Share result (ui/gameContext.ts).
+  const openGame = useMemo(() => {
+    const e = REGISTRY.find(r => r.id === screen)
+    return e ? { id: e.id, title: e.title } : null
+  }, [screen])
+
   const dailyDoneToday = appState.lastDailyDate === todayString()
   const startDaily = useCallback(() => {
     // The daily counts once a day: a ?play=daily link after it's done lands on
@@ -484,6 +491,7 @@ export default function App() {
       {/* No floating Home pill: every screen has its own back button in the
           shared ScreenHeader, and the pill only duplicated it on desktop. */}
       <ScreenErrorBoundary>
+      <GameContext.Provider value={openGame}>
       <Suspense fallback={<ScreenFallback />}>
       {screen === "home" && (
         <MainTabs state={appState} tab={tab} onTab={setTab}
@@ -613,6 +621,8 @@ export default function App() {
       {screen === "result" && lastResult && activeQuiz && (
         <ResultScreen score={lastResult.score} total={lastResult.total} answers={lastResult.answers}
           isDaily={activeQuiz.isDaily} setLabel={activeQuiz.title}
+          gameId={activeQuiz.isDaily ? "daily" : activeQuiz.setId === "quickplay" || activeQuiz.setId === "reversequiz" ? activeQuiz.setId
+            : activeQuiz.backTo === "flashcards" ? "flashcards" : "flags"}
           streak={appState.currentStreak}
           onHome={() => {
             // The daily is the day's ritual — landing on Play afterwards rolls
@@ -624,6 +634,7 @@ export default function App() {
           onSaveShare={(r: ShareResult) => setAppState(s => saveShareResult(s, r))} />
       )}
       </Suspense>
+      </GameContext.Provider>
       </ScreenErrorBoundary>
 
       {/* "Achievement unlocked" note (no ads in it, over nothing you need) */}

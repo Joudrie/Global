@@ -73,7 +73,7 @@ function CapitalMatchGame({ onBack, onReplay }: Props & { onReplay: () => void }
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
         <ScreenHeader title="Capital Match" subtitle="Round complete" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard>
+          <ResultCard share={{ score: `${total} matched`, details: [mistakes === 0 ? "no mistakes" : `${mistakes} ${mistakes === 1 ? "mistake" : "mistakes"}`] }}>
             <ResultHeader icon="capitalmatch" accent={ACCENT.learn}
               title={`All ${total} capitals matched`}
               score={mistakes === 0 ? "Flawless, no mistakes." : `${mistakes} mistake${mistakes === 1 ? "" : "s"}`} />

@@ -231,7 +231,7 @@ function FrankenflagGame({ onBack, onReplay }: Props & { onReplay: () => void })
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
         <ScreenHeader title="Frankenflag" subtitle="Results" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
-          <ResultCard>
+          <ResultCard share={{ score: `${total}/${TOTAL_PIECES} pieces`, details: [newBest ? "new best" : null] }}>
             <ResultHeader icon="frankenflag" accent={ACC} eyebrow={newBest ? "New best!" : undefined}
               title={`${total} of ${TOTAL_PIECES} pieces named`} score="Halves, a diagonal, thirds, then quarters" />
             <ResultStats stats={[

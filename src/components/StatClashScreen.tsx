@@ -88,7 +88,7 @@ function StatClashGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
         <ScreenHeader title="Stat Clash" subtitle="Run over" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard>
+          <ResultCard share={{ score: `Streak ${streak}`, details: [`best ${best}`] }}>
             <ResultHeader icon="trending-down" accent={ACCENT.play}
               title={`${NAME(winner)} had ${q.metric === "pop" ? "more people" : q.metric === "area" ? "more land" : q.metric === "borders" ? "more neighbours" : "higher density"}`}
               score={<>{NAME(q.a)}: {fmt(q.metric, q.a)}<br />{NAME(q.b)}: {fmt(q.metric, q.b)}</>} />

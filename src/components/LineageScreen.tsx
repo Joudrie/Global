@@ -167,7 +167,7 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
         <ScreenHeader title="Lineage" subtitle="Results" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-4 pb-8 flex flex-col gap-3">
-          <ResultCard>
+          <ResultCard share={{ score: traced, total: ROUNDS, points: totalPts, rounds: results.map(r => r.correct) }}>
             <ResultHeader icon={totalPts >= choiceMax * 0.7 ? "tree" : traced >= ROUNDS * 0.5 ? "scroll" : "dna"} accent={A}
               eyebrow={outcome.beat ? "New best" : undefined}
               title={`${totalPts.toLocaleString()} pts`}
