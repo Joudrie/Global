@@ -32,11 +32,11 @@ export type SymbolKind =
 
 export interface Overlay {
   id: string
-  kind: SymbolKind | "emblem" | "image" | "arms" | "pattern" | "piece"
+  kind: SymbolKind | "emblem" | "image" | "arms" | "pattern" | "piece" | "canton"
   emblem?: string // emblem code when kind is "emblem"
   arms?: string   // a country's code ("fr") when kind is "arms": its current coat of arms
   src?: string    // an uploaded picture (data URL) when kind is "image"
-  ratio?: number  // the uploaded picture's (or the coat of arms') width / height
+  ratio?: number  // the uploaded picture's (or the coat of arms', or a flag in the corner's box) width / height
   x: number     // centre, in flag units (the flag is always 1000 wide)
   y: number
   size: number  // diameter in flag units
@@ -63,6 +63,20 @@ export interface Overlay {
   // Part of a real flag's own artwork lifted out to move freely (kind
   // "piece"): Albania's eagle, Mexico's eagle, Spain's coat of arms.
   piece?: Piece
+  // A whole flag laid on this one, in the upper corner by the pole (kind
+  // "canton"): the Union Jack in Australia's, any flag in yours. Its box is
+  // `size` × `ratio` like a picture's; `color`, when set, is a thin line round
+  // it (see "A flag in the corner").
+  canton?: Canton
+}
+
+/** The flag in a canton layer: which flag (a base, as a design names its
+ *  own), its shapes' colour changes by part number (like a piece's), and,
+ *  kept on this device only (never in a link), the name it was picked by. */
+export interface Canton {
+  from: string
+  cols?: Record<string, PartColor>
+  name?: string
 }
 
 /** A part's fill / stroke override, `h` when it's hidden in Layers, and `x`
@@ -452,10 +466,13 @@ export const symbolOf = (k: Overlay["kind"]) => SYMBOLS.find(s => s.kind === k) 
 /** Symbols refitted to a new flag height `h1` (from `h0`). A shorter flag
  *  shrinks them, and the gaps between them, evenly about its centre, so a
  *  crest stays in one piece and on the flag; a taller one keeps them as they
- *  are, centred. Full-width symbols keep spanning the flag. */
+ *  are, centred. Full-width symbols keep spanning the flag. A flag in the
+ *  corner keeps its share of the flag (a quarter stays a quarter), as wide as
+ *  it was and as much taller or shorter as the flag. */
 export function refitOverlays(overlays: Overlay[], h0: number, h1: number): Overlay[] {
   const k = h1 / h0, u = Math.min(k, 1)
-  return overlays.map(o => (FULL_WIDTH_SYMBOLS.has(o.kind as SymbolKind)
+  return overlays.map(o => (o.kind === "canton" ? refitCanton(o, h0, h1)
+    : FULL_WIDTH_SYMBOLS.has(o.kind as SymbolKind)
     ? { ...o, y: o.y * k }
     : { ...o, x: FLAG_W / 2 + (o.x - FLAG_W / 2) * u, y: h1 / 2 + (o.y - h0 / 2) * u, size: Math.max(4, Math.round(o.size * u)) }))
 }
@@ -639,6 +656,7 @@ export function mirrorOverlay(o: Overlay): Overlay {
 export function overlayBody(o: Overlay, uid = o.id): string {
   if (o.kind === "pattern") return patternBody(o, uid)
   if (o.kind === "piece") return pieceInner(o, uid)
+  if (o.kind === "canton") return cantonInner(o)
   if (o.kind === "emblem") return emblemInner(o, uid)
   if (o.kind === "image") return imageInner(o, uid)
   if (o.kind === "arms") return armsInner(o, uid)
@@ -732,14 +750,14 @@ export function loadEmblem(code: string): Promise<string> {
   return p
 }
 
-/** Load every emblem, coat of arms and lifted-out piece's flag a design uses,
- *  so it can be composed synchronously. One that fails to load is left out,
+/** Load every emblem, coat of arms, lifted-out piece's flag and flag in the
+ *  corner a design uses, so it can be composed synchronously. One that fails to load is left out,
  *  never an error. `onPicture`: a slow coat of arms' stand-in picture arrived
  *  (see loadArmsArt). */
 export const ensureEmblems = (d: Pick<Design, "overlays">, onPicture?: () => void) =>
   Promise.all([
     ...d.overlays.filter(o => o.kind === "emblem" && o.emblem).map(o => loadEmblem(o.emblem!).catch(() => "")),
-    ...[...new Set(d.overlays.flatMap(o => (o.kind === "piece" && o.piece ? [o.piece.from] : [])))].map(b => loadBase({ base: b }).catch(() => "")),
+    ...[...new Set(d.overlays.flatMap(o => (o.kind === "piece" && o.piece ? [o.piece.from] : o.kind === "canton" && o.canton ? [o.canton.from] : [])))].map(b => loadBase({ base: b }).catch(() => "")),
     ...[...new Set(d.overlays.filter(o => o.kind === "arms" && o.arms).map(o => armsCode(o.arms!)))].map(c => loadArmsArt(c, onPicture).catch(() => null)),
   ])
 
@@ -793,7 +811,7 @@ export function overlaySize(o: Overlay): { w: number; h: number } {
   if (o.kind === "emblem") return emblemSize(o)
   if (o.kind === "piece" && o.piece) { const k = o.size / o.piece.s; return { w: o.piece.w * k, h: o.piece.h * k } }
   if (o.kind === "pattern") { const b = patternOf(o).box; return { w: b.w * o.size / 2, h: b.h * o.size / 2 } }
-  if (o.kind === "image" || o.kind === "arms") {
+  if (o.kind === "image" || o.kind === "arms" || o.kind === "canton") {
     // A coat of arms goes by its drawing once loaded (the SVG, else the
     // picture); until then, by the ratio it was added with.
     const c = o.kind === "arms" && o.arms ? armsCode(o.arms) : ""
@@ -1893,8 +1911,17 @@ export function putBackPiece(d: Design, id: string): Design {
   return { ...d, parts, overlays: d.overlays.filter(x => x.id !== id) }
 }
 
-/** The piece with one of its shapes' fill or outline colour changed, or (null) given back its own. */
+/** The piece (or flag in the corner) with one of its shapes' fill or outline
+ *  colour changed, or (null) given back its own. */
 export function pieceSetColour(o: Overlay, i: number, prop: "f" | "s", hex: string | null): Overlay {
+  if (o.kind === "canton" && o.canton && Number.isInteger(i) && i >= 0 && i < 100000) {
+    const { [i]: was, ...others } = o.canton.cols ?? {}
+    const now: PartColor = { ...was }
+    if (hex && HEX.test(hex)) now[prop] = hex.toLowerCase(); else delete now[prop]
+    const cols = { ...others, ...(now.f || now.s ? { [i]: now } : {}) }
+    const { cols: _old, ...canton } = o.canton
+    return { ...o, canton: Object.keys(cols).length ? { ...canton, cols } : canton }
+  }
   if (o.kind !== "piece" || !o.piece || !o.piece.ids.includes(i)) return o
   const { [i]: old, ...rest } = o.piece.cols ?? {}
   const next: PartColor = { ...old }
@@ -2053,6 +2080,157 @@ export function pieceInner(o: Overlay, uid = o.id): string {
 }
 /** Whether a piece can be drawn: its flag's file has loaded, and it's the file it came from. */
 export const pieceReady = (o: Overlay) => !!o.piece && pieceMarkup(o.piece) !== null
+
+// ── A flag in the corner ──────────────────────────────────────────────────
+// Australia, New Zealand, Fiji and Tuvalu fly the Union Jack in the upper
+// corner by the pole (the canton); so did Hawaii and many old ensigns. "Put a
+// flag in the corner" lays any flag there as one layer (kind "canton"): the
+// flag's own file, as Templates would open it, stretched to fill its box and
+// cut off at its edges, so it moves, resizes, stretches, locks and hides like
+// an emblem. A link names the flag the way a design names its own (real:gb,
+// flag:cf-…), with its box's shape and any colours changed, so it stays short.
+// Its shapes can be recoloured one by one, like a piece lifted out of a flag:
+// each carries its part number (data-q), and `cols` keeps the changes. Its
+// `color`, when set, is a thin line round it, outside its box: over the field
+// it sits on, as a fimbriation is. Its ids and class names are its own
+// (prefixed), so two flags' styles never mix.
+
+/** A flag a canton can hold: a country's (real:<cc>, flag:<cc>) or the Codex's. */
+export const CANTON_FROM = /^(flag|real):[a-z0-9-]{1,24}$/
+
+/** How a flag goes in the corner: "quarter", half as tall and half as wide as
+ *  the flag (Australia, New Zealand), stretched to fill it; or "canton", two
+ *  fifths as wide as the flag (the US flag's canton is), at its own shape (no
+ *  taller than three fifths of the flag: a square flag's is narrower). */
+export type CantonSize = "quarter" | "canton"
+export const CANTON_SIZES: { id: CantonSize; label: string; note: string }[] = [
+  { id: "quarter", label: "Quarter", note: "Half as tall and half as wide as your flag, like Australia's and New Zealand's." },
+  { id: "canton", label: "Canton", note: "Two fifths as wide as your flag, like the US flag's canton, at its own shape so nothing is stretched." },
+]
+
+/** A flag file's own shape (width / height), once it has loaded, else null. */
+export function cantonOwnRatio(from: string): number | null {
+  const text = baseTexts.get(from)
+  return text ? svgOwnRatio(text) : null
+}
+
+const even = (v: number) => Math.max(2, 2 * Math.round(v / 2))
+/** The box (whole, even numbers, so its centre is a whole number a link keeps
+ *  exactly) a canton of this size fills on a flag `flagH` tall; `own` is the
+ *  flag's own shape, for "canton". */
+export function cantonBox(size: CantonSize, flagH: number, own = 1.5): { w: number; h: number } {
+  if (size === "quarter") return { w: FLAG_W / 2, h: even(flagH / 2) }
+  const r = own > 0 && Number.isFinite(own) ? own : 1.5
+  let w = FLAG_W * 0.4, h = w / r
+  if (h > flagH * 0.6) { h = flagH * 0.6; w = h * r }
+  return { w: even(w), h: even(h) }
+}
+
+/** The overlay that puts a box `w` × `h` in the upper corner by the pole, square to the flag. */
+export function cantonAt(o: Overlay, w: number, h: number): Overlay {
+  const { sw: _w, sh: _h, ...rest } = o
+  return { ...rest, x: w / 2, y: h / 2, rot: 0, size: Math.max(w, h), ratio: +(w / h).toFixed(4) }
+}
+
+/** A new canton layer: flag `from` in the upper corner of a flag `flagH`
+ *  tall, at this size (`own`: the flag's own shape), no edge line. */
+export function newCanton(from: string, flagH: number, size: CantonSize = "quarter", own = 1.5, id = newId(), name?: string): Overlay {
+  const { w, h } = cantonBox(size, flagH, own)
+  return cantonAt({ id, kind: "canton", canton: { from, ...(name ? { name: name.slice(0, 80) } : {}) }, x: 0, y: 0, size: 0, rot: 0, color: "" }, w, h)
+}
+
+/** A canton refitted from a flag `h0` tall to one `h1` tall: as wide, its
+ *  height and place scaled with the flag's, so a quarter stays a quarter. One
+ *  that sat at the top edge stays there. One at its own flag's shape that
+ *  isn't the quarter (a Canton) keeps that shape. */
+function refitCanton(o: Overlay, h0: number, h1: number): Overlay {
+  const { w, h } = overlaySize(o), k = h1 / h0
+  const sh = o.sh ?? 1, top = Math.abs(o.y - h * sh / 2) < 1
+  const own = o.canton ? cantonOwnRatio(o.canton.from) : null, q = cantonBox("quarter", h0)
+  const quarter = Math.abs(w - q.w) < 1.5 && Math.abs(h - q.h) < 1.5
+  if (own && !quarter && !o.sw && !o.sh && Math.abs(w / h - own) / own < 0.01) return top ? o : { ...o, y: o.y * k }
+  let nh = h * k, y = o.y * k
+  if (top && sh === 1) { nh = even(nh); y = nh / 2 }
+  return { ...o, y, size: Math.max(4, Math.round(Math.max(w, nh))), ratio: +(w / nh).toFixed(4) }
+}
+
+/** How thick a canton's edge line is: a share of its shorter side. */
+const CANTON_LINE = 0.025
+
+const cantonCache = new Map<string, { svg: string; h: number } | null>()
+/** The canton's flag on its own: FLAG_W wide at its own shape, its colour
+ *  changes laid on, every shape numbered. Null until the file loads. */
+function cantonMarkup(c: Canton): { svg: string; h: number } | null {
+  const text = baseTexts.get(c.from)
+  if (!text) return null
+  const cols = c.cols && Object.keys(c.cols).length ? c.cols : undefined
+  const key = `${c.from}|${text.length}|${cols ? JSON.stringify(cols) : ""}`
+  if (cantonCache.has(key)) {
+    const hit = cantonCache.get(key) ?? null
+    cantonCache.delete(key); cantonCache.set(key, hit)
+    return hit
+  }
+  let out: { svg: string; h: number } | null = null
+  try { out = buildCanton(text, key, cols) } catch { out = null }
+  cantonCache.set(key, out)
+  if (cantonCache.size > 16) cantonCache.delete(cantonCache.keys().next().value!)
+  return out
+}
+
+function buildCanton(text: string, key: string, cols?: Record<string, PartColor>): { svg: string; h: number } | null {
+  const doc = parsedCopy(text)
+  const root = doc.documentElement
+  if (!root || root.nodeName !== "svg") return null
+  const h = fitRoot(root)
+  partElements(root).forEach((el, i) => {
+    paintPart(el, cols?.[i])
+    // Shapes only drawn through copies (or that only clip) aren't picked on the flag.
+    if (!el.closest(PAINTS_NOWHERE)) el.setAttribute("data-q", String(i))
+  })
+  root.querySelectorAll("title, desc, metadata").forEach(el => el.remove())
+  // Its class names its own, in its <style> too, so its rules never reach the flag it's on (or another's reach it).
+  const pre = `cn${keyHash(key)}-`
+  const classes = new Set<string>()
+  root.querySelectorAll("[class]").forEach(el => {
+    const names = (el.getAttribute("class") ?? "").split(/\s+/).filter(Boolean)
+    names.forEach(n => classes.add(n))
+    el.setAttribute("class", names.map(n => pre + n).join(" "))
+  })
+  if (classes.size) {
+    const sel = /\.(-?[_a-zA-Z][\w-]*)/g
+    root.querySelectorAll("style").forEach(st => st.childNodes.forEach(n => {
+      if (n.nodeType === 3 || n.nodeType === 4) (n as CharacterData).data = (n as CharacterData).data.replace(sel, (m, name: string) => (classes.has(name) ? `.${pre}${name}` : m))
+    }))
+  }
+  const svg = new XMLSerializer().serializeToString(root)
+    .replace(/\sid="([^"]+)"/g, ` id="${pre}$1"`)
+    .replace(/url\(#([^)]+)\)/g, `url(#${pre}$1)`)
+    .replace(/(\s(?:xlink:)?href)="#([^"]+)"/g, `$1="#${pre}$2"`)
+  return { svg, h }
+}
+
+/** A canton in its own frame (centred on 0,0): its flag filling its box, cut
+ *  off at its edges, and its edge line when it has one. "" until its file loads. */
+export function cantonInner(o: Overlay): string {
+  const m = o.canton ? cantonMarkup(o.canton) : null
+  if (!m) return ""
+  const { w, h } = overlaySize(o)
+  const flag = `<g transform="translate(${n2(-w / 2)} ${n2(-h / 2)}) scale(${n4(w / FLAG_W)} ${n4(h / m.h)})">${m.svg}</g>`
+  return flag + cantonLine(o, w, h)
+}
+
+/** The edge line: as thick along every side however the canton's stretched,
+ *  just outside its box. */
+export function cantonLine(o: Pick<Overlay, "color" | "sw" | "sh">, w: number, h: number): string {
+  if (!o.color || !HEX.test(o.color)) return ""
+  const [sw, sh] = stretchOf(o), W = w * sw, H = h * sh
+  const t = Math.max(2, Math.min(W, H) * CANTON_LINE)
+  const rect = `<rect x="${n2(-W / 2 - t / 2)}" y="${n2(-H / 2 - t / 2)}" width="${n2(W + t)}" height="${n2(H + t)}" fill="none" stroke="${o.color}" stroke-width="${n2(t)}"/>`
+  return sw === 1 && sh === 1 ? rect : `<g transform="scale(${n4(1 / sw)} ${n4(1 / sh)})">${rect}</g>`
+}
+
+/** Whether a canton can be drawn: its flag's file has loaded. */
+export const cantonReady = (o: Overlay) => !!o.canton && cantonMarkup(o.canton) !== null
 
 /** Part numbers as a link keeps them: runs of three or more as [first, last]. */
 export function packIds(ids: number[]): (number | [number, number])[] {
@@ -2248,7 +2426,7 @@ export function drawnSvg(d: Design): string {
   const w = vb ? +vb[1] : 900, hh = vb ? +vb[2] : 600
   const H = Math.round(FLAG_W * hh / w)
   const inner = body.replace(/^<svg[^>]*>/, `<svg width="${FLAG_W}" height="${H}" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none">`)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FLAG_W} ${H}" preserveAspectRatio="none">${inner}${d.overlays.filter(o => o.kind !== "emblem" && o.kind !== "arms" && o.kind !== "piece").map(o => overlayMarkup(o)).join("")}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FLAG_W} ${H}" preserveAspectRatio="none">${inner}${d.overlays.filter(o => o.kind !== "emblem" && o.kind !== "arms" && o.kind !== "piece" && o.kind !== "canton").map(o => overlayMarkup(o)).join("")}</svg>`
 }
 
 // ── Locking a layer ────────────────────────────────────────────────────────
@@ -2385,6 +2563,18 @@ function readLinkPiece(from: unknown, k: unknown, q: unknown): Piece | null {
     ...(e === 1 ? { e: 1 as const } : {}), ...(Object.keys(cols).length ? { cols } : {}) }
 }
 
+/** A flag in the corner as a link keeps it, after its flag's name: its box's
+ *  shape, {cr: width / height}, and its shapes' colour changes, {q} (see encodeDesign). */
+const linkCanton = (o: Overlay) => ({
+  cr: +(o.ratio && o.ratio > 0 ? o.ratio : 1).toFixed(4),
+  ...(o.canton?.cols && Object.keys(o.canton.cols).length ? { q: o.canton.cols } : {}),
+})
+function readLinkCanton(from: unknown, cr: unknown, q: unknown): { canton: Canton; ratio: number } | null {
+  if (typeof from !== "string" || !CANTON_FROM.test(from) || typeof cr !== "number" || !Number.isFinite(cr) || cr < 0.05 || cr > 20) return null
+  const cols = readPartColours(q, false)
+  return { canton: { from, ...(Object.keys(cols).length ? { cols } : {}) }, ratio: +cr.toFixed(4) }
+}
+
 /** The flag's part colours as a link keeps them. Parts lifted out into a
  *  piece (only `x`, often hundreds: Ecuador's coat of arms) ride together as
  *  one list of part numbers, `x`, which a link from before pieces never has. */
@@ -2415,16 +2605,20 @@ export function encodeDesign(d: Design): string {
     // with its shapes and box in {k: [parts, n, fh, cx, cy, s, w, h, e?]}
     // (see Piece; parts as packIds writes them) and their colours in {q}:
     // ["piece", 500, 357, 437, 0, "", "real:al", {k: [[1, 2], 3, 714, 500, 357, 437, 408, 436.2, 1]}].
+    // A flag in the corner names its flag the same way, its colour is its
+    // edge line ("" for none), and its box's shape and colour changes ride
+    // in {cr, q} (see linkCanton): ["canton", 250, 167, 500, 0, "", "real:gb", {cr: 1.497}].
     // Overlays stay in their layer order, bottom first.
-    o: d.overlays.filter(o => o.kind !== "image" && (o.kind !== "piece" || o.piece)).map(o => {
+    o: d.overlays.filter(o => o.kind !== "image" && (o.kind !== "piece" || o.piece) && (o.kind !== "canton" || (o.canton && CANTON_FROM.test(o.canton.from)))).map(o => {
       const [sw, sh] = [cleanStretch(o.sw ?? 1), cleanStretch(o.sh ?? 1)]
       const opt = { ...(o.hidden ? { h: 1 } : {}), ...(o.locked ? { lk: 1 } : {}), ...(o.outline ? { l: +o.outline.toFixed(1) } : {}),
         ...(o.fx ? { fx: 1 } : {}), ...(o.fy ? { fy: 1 } : {}), ...(sw !== 1 ? { sw } : {}), ...(sh !== 1 ? { sh } : {}),
         ...(o.kind === "arms" ? linkEdits(o.edits) : {}),
-        ...(o.kind === "piece" && o.piece ? linkPiece(o.piece) : {}) }
+        ...(o.kind === "piece" && o.piece ? linkPiece(o.piece) : {}),
+        ...(o.kind === "canton" && o.canton ? linkCanton(o) : {}) }
       return [o.kind, Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot), o.color,
         ...(o.kind === "arms" ? [armsCode(o.arms ?? "")] : o.kind === "pattern" ? [patternRef(cleanPattern(o.pattern))]
-          : o.kind === "piece" && o.piece ? [o.piece.from] : o.emblem ? [o.emblem] : []),
+          : o.kind === "piece" && o.piece ? [o.piece.from] : o.kind === "canton" && o.canton ? [o.canton.from] : o.emblem ? [o.emblem] : []),
         ...(Object.keys(opt).length ? [opt] : [])]
     }),
     ...(d.ratio ? { r: +d.ratio.toFixed(4) } : {}),
@@ -2452,23 +2646,26 @@ export function decodeDesign(s: string): Design | null {
     const overlays: Overlay[] = Array.isArray(json.o) ? (json.o as unknown[]).slice(0, 60).flatMap(raw => {
       if (!Array.isArray(raw)) return []
       const [kind, x, y, size, rot, color, ref] = raw
-      const isEmblem = kind === "emblem", isArms = kind === "arms", isPattern = kind === "pattern", isPiece = kind === "piece"
+      const isEmblem = kind === "emblem", isArms = kind === "arms", isPattern = kind === "pattern", isPiece = kind === "piece", isCanton = kind === "canton"
       // A kind this version doesn't know (from a newer one) is left out; the rest of the flag still opens.
-      if (!(SYMBOL_KINDS.has(kind as SymbolKind) || isEmblem || isArms || isPattern || isPiece) || ![x, y, size, rot].every(n => typeof n === "number" && isFinite(n))) return []
-      if (typeof color !== "string" || !(HEX.test(color) || ((isEmblem || isArms || isPiece) && color === ""))) return []
+      if (!(SYMBOL_KINDS.has(kind as SymbolKind) || isEmblem || isArms || isPattern || isPiece || isCanton) || ![x, y, size, rot].every(n => typeof n === "number" && isFinite(n))) return []
+      if (typeof color !== "string" || !(HEX.test(color) || ((isEmblem || isArms || isPiece || isCanton) && color === ""))) return []
       if (isEmblem && !(typeof ref === "string" && /^[a-z-]{2,10}$/.test(ref))) return []
       if (isArms && !(typeof ref === "string" && ARMS_CODE.test(ref))) return []
       const pattern = isPattern ? readPatternRef(ref) : null
       if (isPattern && !pattern) return []
       // Options ride last, after the code if there is one. Older links have none.
-      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; lk?: unknown; l?: unknown; fx?: unknown; fy?: unknown; sw?: unknown; sh?: unknown; x?: unknown; c?: unknown; a?: unknown; k?: unknown; q?: unknown } | undefined
+      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; lk?: unknown; l?: unknown; fx?: unknown; fy?: unknown; sw?: unknown; sh?: unknown; x?: unknown; c?: unknown; a?: unknown; k?: unknown; q?: unknown; cr?: unknown } | undefined
       const piece = isPiece ? readLinkPiece(ref, opt?.k, opt?.q) : null
       if (isPiece && !piece) return []
-      const outline = typeof opt?.l === "number" && isFinite(opt.l) && opt.l > 0 ? Math.max(OUTLINE_MIN, Math.min(OUTLINE_MAX, opt.l)) : undefined
+      const canton = isCanton ? readLinkCanton(ref, opt?.cr, opt?.q) : null
+      if (isCanton && !canton) return []
+      // A flag in the corner has no outline: its colour is its edge line.
+      const outline = !isCanton && typeof opt?.l === "number" && isFinite(opt.l) && opt.l > 0 ? Math.max(OUTLINE_MIN, Math.min(OUTLINE_MAX, opt.l)) : undefined
       const edits = isArms ? readLinkEdits(opt, ref as string) : undefined
       const sw = cleanStretch(opt?.sw), sh = cleanStretch(opt?.sh)
       return [{ id: newId(), kind, x, y, size: Math.max(4, Math.min(3000, size)), rot: ((rot % 360) + 360) % 360, color,
-        ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : pattern ? { pattern } : piece ? { piece } : {}),
+        ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : pattern ? { pattern } : piece ? { piece } : canton ? { canton: canton.canton, ratio: canton.ratio } : {}),
         ...(opt?.h === 1 ? { hidden: true } : {}), ...(opt?.lk === 1 ? { locked: true } : {}), ...(outline ? { outline } : {}),
         ...(opt?.fx === 1 ? { fx: true } : {}), ...(opt?.fy === 1 ? { fy: true } : {}),
         ...(sw !== 1 ? { sw } : {}), ...(sh !== 1 ? { sh } : {}), ...(edits ? { edits } : {}) }]

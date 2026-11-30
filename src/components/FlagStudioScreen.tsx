@@ -28,6 +28,7 @@ import {
   overlayStretch, isStretched, stretchOf, withStretch, stretchedBox, toOverlayFrame, stretchFromDrag, fitStretch, STRETCH_MAX,
   canGrab, grabOrder, unlockedIds, withLock, withBaseLock, nudgeOverlays,
   studioBase, isPictureBase, barsFor, withBars, crossXDrawn, CROSS_X_MIN, CROSS_X_MAX,
+  newCanton, cantonAt, cantonBox, cantonOwnRatio, CANTON_SIZES, overlayExtent,
 } from "../utils/flagStudio"
 import { remixBase, remixName, isCodexBase } from "../utils/codexRemix"
 import type { RemixStart } from "../utils/codexRemix"
@@ -49,7 +50,7 @@ import type { FormatId } from "../utils/flagFormats"
 import { STUDIO_FLAGS } from "../data/studioFlags"
 import { EMBLEMS } from "../data/emblems"
 import { FLAG_PALETTES } from "../data/flagPalettes"
-import type { Design, Overlay, SymbolKind, ArmsEntry, ArmsColour, LiftGroup, SaveState } from "../utils/flagStudio"
+import type { Design, Overlay, SymbolKind, ArmsEntry, ArmsColour, LiftGroup, SaveState, CantonSize } from "../utils/flagStudio"
 import type { RiffContext } from "../utils/flagVariations"
 import type { ArmsCredit } from "../data/coatsOfArms"
 
@@ -208,7 +209,7 @@ function symbolBox(kind: string, d: string) {
 /** An overlay's artwork's box in its own frame, centred on its position,
  *  before its stretch and flips. */
 function naturalBox(o: Overlay) {
-  if (o.kind === "emblem" || o.kind === "image" || o.kind === "arms" || o.kind === "piece") {
+  if (o.kind === "emblem" || o.kind === "image" || o.kind === "arms" || o.kind === "piece" || o.kind === "canton") {
     const { w, h } = overlaySize(o)
     return { x: -w / 2, y: -h / 2, w, h }
   }
@@ -255,6 +256,19 @@ function ownFill(t: Element, host: Element, memo: FillMemo, hops: number): strin
 }
 
 const SHIELDS = new Set(["shield", "shieldround", "shieldfrench", "shieldcurved", "cartouche", "shieldborder"])
+
+/** A layer whose shapes keep colours of their own, each recoloured on its
+ *  own: a piece lifted out of the flag (unless it's been made one colour), or
+ *  a flag in the corner (whose colour is only its edge line). */
+const ownShapes = (o: Overlay | undefined) => !!o && ((o.kind === "piece" && !o.color) || o.kind === "canton")
+
+/** A flag in the corner's flag: a country's name, or the name it was picked by in the Codex. */
+function cantonFlagName(o: Overlay, titles: Record<string, string>): string {
+  const from = o.canton?.from ?? ""
+  const code = /^(?:real|flag):([a-z]{2,3})$/.exec(from)?.[1]
+  const country = code ? FLAGS.find(f => f.code.toLowerCase() === code)?.name : undefined
+  return country ?? o.canton?.name ?? titles[from] ?? "A flag"
+}
 
 function useWide() {
   const q = "(min-width: 1000px)"
@@ -437,9 +451,26 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     return () => { live = false }
   }, [design.base]) // eslint-disable-line react-hooks/exhaustive-deps
   const flagCredit = flagSource?.base === design.base && flagSource.src?.commons ? flagSource.src : null
-  // The flag's own artwork as credited: its Commons file's name, author and licence (when we know them).
-  const flagArt = flagCredit?.licence ? [{ name: (flagCredit.file ?? "").replace(/\.\w+$/, "").replace(/_/g, " "), commons: flagCredit.commons!,
-    author: flagCredit.author ?? "", licence: flagCredit.licence, ...(flagCredit.licenceUrl ? { licenceUrl: flagCredit.licenceUrl } : {}) }] : []
+  // Flags from the Codex in the corner: their files (for Export's credits), and their names in a shared link.
+  const [cantonSources, setCantonSources] = useState<Record<string, RemixSource | null>>({})
+  const codexCantons = [...new Set(design.overlays.flatMap(o => (o.kind === "canton" && o.canton && isCodexBase(o.canton.from) ? [o.canton.from] : [])))]
+  const cantonKey = codexCantons.filter(b => !(b in cantonSources)).join()
+  useEffect(() => {
+    if (!cantonKey) return
+    let live = true
+    import("../data/codexRemix").then(m => Promise.all(cantonKey.split(",").map(b => m.resolveRemix(b).catch(() => null).then(src => [b, src] as const))))
+      .then(got => { if (live) setCantonSources(s => ({ ...s, ...Object.fromEntries(got) })) }).catch(() => { /* no names or credits */ })
+    return () => { live = false }
+  }, [cantonKey])
+  const cantonTitles = useMemo(() => Object.fromEntries(Object.entries(cantonSources).flatMap(([b, s]) =>
+    (s?.file ? [[b, s.file.replace(/\.\w+$/, "").replace(/_/g, " ")]] : []))), [cantonSources])
+  // Those that show on the flag, each once, with a Commons page to credit.
+  const cantonCredits = codexCantons.filter(b => design.overlays.some(o => o.kind === "canton" && o.canton?.from === b && !o.hidden))
+    .flatMap(b => (cantonSources[b]?.commons ? [cantonSources[b]!] : []))
+  // The flag's own artwork as credited (and any flag from the Codex in its corner): its Commons file's name, author and licence (when we know them).
+  const flagSources = [...(flagCredit ? [flagCredit] : []), ...cantonCredits.filter(c => c.commons !== flagCredit?.commons)]
+  const flagArt = flagSources.flatMap(c => (c.licence ? [{ name: (c.file ?? "").replace(/\.\w+$/, "").replace(/_/g, " "), commons: c.commons!,
+    author: c.author ?? "", licence: c.licence, ...(c.licenceUrl ? { licenceUrl: c.licenceUrl } : {}) }] : []))
   // The nation card credits what it shows: arms that couldn't load are left
   // off it, and so is artwork that needs no credit (public domain, CC0).
   const cardCredit = armsCreditLine([...flagArt.filter(c => needsCredit(c.licence)), ...usedArms.filter(a => !armsFailed.includes(a.code)), ...usedArt.filter(c => needsCredit(c.licence))])
@@ -456,7 +487,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   // shows meanwhile if it's slow, and a dashed box until either arrives.
   const [emblemTick, setEmblemTick] = useState(0)
   const [armsRetry, setArmsRetry] = useState(0)
-  const emblemKey = design.overlays.map(o => o.emblem ?? o.arms ?? o.piece?.from ?? "").join()
+  const emblemKey = design.overlays.map(o => o.emblem ?? o.arms ?? o.piece?.from ?? o.canton?.from ?? "").join()
   useEffect(() => {
     let live = true
     const bump = () => { if (live) setEmblemTick(t => t + 1) }
@@ -499,11 +530,11 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     const c = innerCache.current.get(key)
     const sized = preview || o.kind !== "arms"
     if (c && c.tick === emblemTick && c.o.kind === o.kind && (!sized || c.o.size === o.size) && c.o.color === o.color && c.o.outline === o.outline && c.o.emblem === o.emblem
-      && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio && c.o.edits === o.edits && c.o.pattern === o.pattern && c.o.piece === o.piece
-      // A stretch is in the layer's transform; only an outline is drawn differently for it (as thick all round).
-      && (!o.outline || (c.o.sw === o.sw && c.o.sh === o.sh))) return c.html
-    // A piece whose flag hasn't loaded (or isn't the file it came from) holds its place as a dashed box.
-    const body = o.kind !== "arms" ? overlayBody(o, uid) || (o.kind === "piece" ? armsPlaceholder(o) : "")
+      && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio && c.o.edits === o.edits && c.o.pattern === o.pattern && c.o.piece === o.piece && c.o.canton === o.canton
+      // A stretch is in the layer's transform; only an outline (or a canton's edge line) is drawn differently for it (as thick all round).
+      && (!(o.outline || (o.kind === "canton" && o.color)) || (c.o.sw === o.sw && c.o.sh === o.sh))) return c.html
+    // A piece or a flag in the corner whose flag hasn't loaded (or isn't the file it came from) holds its place as a dashed box.
+    const body = o.kind !== "arms" ? overlayBody(o, uid) || (o.kind === "piece" || o.kind === "canton" ? armsPlaceholder(o) : "")
       : preview ? armsPreviewInner(o, uid) || armsPlaceholder(o) : armsUnitInner(o, uid)
     const html = { __html: body }
     innerCache.current.set(key, { o, tick: emblemTick, html })
@@ -530,8 +561,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   // shades (#000000 and #010101) count as one colour. It only runs when the
   // flag or a symbol's colour changes, not while a symbol is dragged.
   const ovColours = design.overlays.map(o => o.color.toLowerCase()).filter(Boolean).join()
-  // A piece lifted out of the flag in its own colours (the eagle) keeps them on the strip.
-  const pieceKey = design.overlays.map(o => (o.kind === "piece" && !o.color && !o.hidden ? `${o.id}:${JSON.stringify(o.piece?.cols ?? {})}` : "")).filter(Boolean).join()
+  // A piece lifted out of the flag in its own colours (the eagle), or a flag in the corner, keeps them on the strip.
+  const pieceKey = design.overlays.map(o => (ownShapes(o) && !o.hidden ? `${o.id}:${o.canton?.from ?? ""}:${JSON.stringify((o.piece ?? o.canton)?.cols ?? {})}` : "")).filter(Boolean).join()
   useLayoutEffect(() => {
     const host = baseRef.current
     if (!host || !composed) return
@@ -566,7 +597,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     ovRef.current?.querySelectorAll("[data-ov] [data-q]").forEach(el => {
       const id = el.closest("[data-ov]")?.getAttribute("data-ov") ?? ""
       const o = design.overlays.find(x => x.id === id)
-      if (o?.kind !== "piece" || o.color || o.hidden) return
+      if (!ownShapes(o) || o!.hidden) return
       const c = paints(el, el.closest("svg") ?? el)
       let m = q.get(id)
       if (!m) q.set(id, (m = new Map()))
@@ -962,8 +993,9 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
       if (sel.arms && isSel) setSel({ ...sel, arms: { ...sel.arms, hex } })
     } else if (sel.k === "ov" && sel.piece) {
       // One shape of a lifted-out piece. A piece made one colour shows its own colours again, so the change shows.
+      // A flag in the corner keeps its edge line.
       const { i, prop } = sel.piece
-      put({ ...design, overlays: design.overlays.map(o => (o.id === sel.id ? { ...pieceSetColour(o, i, prop, hex), color: "" } : o)) })
+      put({ ...design, overlays: design.overlays.map(o => (o.id === sel.id ? { ...pieceSetColour(o, i, prop, hex), color: o.kind === "canton" ? o.color : "" } : o)) })
     } else if (sel.k === "ov") {
       put({ ...design, overlays: design.overlays.map(o => (o.id === sel.id ? { ...o, color: hex } : o)) })
     } else if (sel.k === "multi") {
@@ -987,7 +1019,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
    *  new fill or outline colour (by overlay, part and which), or undefined to keep it. */
   const recolourPieces = (overlays: Overlay[], to: (id: string, i: number, prop: "f" | "s") => string | undefined, q: PieceColours = eff.current.q) =>
     overlays.map(o => {
-      const shapes = o.kind === "piece" && !o.color ? q.get(o.id) : undefined
+      const shapes = ownShapes(o) ? q.get(o.id) : undefined
       if (!shapes) return o
       let next = o
       for (const [i, c] of shapes) for (const prop of ["f", "s"] as const) {
@@ -1025,9 +1057,9 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
       const id = el.getAttribute("data-ov") ?? "", h = rep(design.overlays.find(o => o.id === id)?.color.toLowerCase())
       const r = el.getBoundingClientRect()
       if (h && r.width * r.height > 0) out.push({ r: box(r), hex: h, ov: id })
-      // A piece in its own colours: each of its shapes.
+      // A piece in its own colours, or a flag in the corner: each of its shapes.
       const shapes = eff.current.q.get(id)
-      if (!h && shapes) el.querySelectorAll("[data-q]").forEach(sh => {
+      if ((!h || design.overlays.find(o => o.id === id)?.kind === "canton") && shapes) el.querySelectorAll("[data-q]").forEach(sh => {
         const c = shapes.get(Number(sh.getAttribute("data-q"))), sr = sh.getBoundingClientRect()
         if (!c || sr.width * sr.height <= 0) return
         for (const x of [c.f, c.s]) { const hx = rep(x); if (hx) out.push({ r: box(sr), hex: hx, ov: id }) }
@@ -1102,7 +1134,14 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   const rerollOverlay = (o: Overlay) => {
     let next: Overlay
     if (o.kind === "image" || o.kind === "piece" || o.locked) return
-    if (o.kind === "emblem") {
+    if (o.kind === "canton") {
+      // Another country's flag in its place, in its own colours.
+      const from = o.canton?.from
+      const others = FLAGS.filter(f => countryBase(f.code) !== from)
+      const f = others[Math.floor(Math.random() * others.length)]
+      if (!f) return
+      next = { ...o, canton: { from: countryBase(f.code) } }
+    } else if (o.kind === "emblem") {
       const others = EMBLEMS.filter(e => e.code !== o.emblem)
       const e = others[Math.floor(Math.random() * others.length)]
       if (!e) return
@@ -1359,6 +1398,60 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     if (!wide) setTab("edit")
   }
 
+  // ── A flag in the corner ──
+  // Symbols → "Put a flag in the corner": any country's flag, or one from the
+  // Codex, as one layer in the upper corner by the pole (src/utils/flagStudio.ts
+  // → "A flag in the corner"). Its file loads first, for its own shape; the
+  // card says so meanwhile. Added on top, selected, like an emblem.
+  const [cantonOpen, setCantonOpen] = useState(false)
+  const [cantonSize, setCantonSize] = useState<CantonSize>("quarter")
+  const [cantonAdding, setCantonAdding] = useState<string | null>(null)
+  // The flag and its height as they are when the file arrives (an edit can land meanwhile).
+  const cantonNow = useRef({ design, flagH, commit })
+  cantonNow.current = { design, flagH, commit }
+  const addCanton = async (base: string, name: string) => {
+    if (cantonAdding) return
+    setCantonAdding(base)
+    try {
+      const text = await loadBase({ base })
+      const { design: d, flagH: fh, commit: put } = cantonNow.current
+      const o = newCanton(base, fh, cantonSize, svgOwnRatio(text), newId(), isCodexBase(base) ? name : undefined)
+      put({ ...d, overlays: [...d.overlays, o] })
+      setSel({ k: "ov", id: o.id })
+      if (!wide) setTab("edit")
+    } catch {
+      setNotice("That flag didn't load. Check your connection and try again.")
+    } finally { setCantonAdding(null) }
+  }
+  /** Back in the upper corner by the pole, at a size: square to the flag, unstretched. One undo step. */
+  const placeCanton = (o: Overlay, size: CantonSize) => {
+    const { w, h } = cantonBox(size, flagH, cantonOwnRatio(o.canton?.from ?? "") ?? 1.5)
+    commit({ ...design, overlays: design.overlays.map(x => (x.id === o.id ? cantonAt(x, w, h) : x)) })
+  }
+  /** Which size a canton is now, when it's one of them, in the corner and square to the flag. */
+  const cantonSizeOf = (o: Overlay): CantonSize | null => {
+    if (o.rot || o.sw || o.sh) return null
+    const own = cantonOwnRatio(o.canton?.from ?? "") ?? 1.5
+    return CANTON_SIZES.find(s => {
+      const { w, h } = cantonBox(s.id, flagH, own), b = overlaySize(o)
+      return Math.abs(b.w - w) < 1.5 && Math.abs(b.h - h) < 1.5 && Math.abs(o.x - w / 2) < 1.5 && Math.abs(o.y - h / 2) < 1.5
+    })?.id ?? null
+  }
+  /** The edge line on (in the colour that stands out most from the flag) or off. One undo step. */
+  const toggleCantonLine = (o: Overlay) => {
+    const candidates = ["#ffffff", "#fcd116", "#c8102e", "#0b3d91", "#000000", "#007a3d"]
+    const color = o.color ? "" : strip.length
+      ? candidates.map(c => ({ c, d: Math.min(...strip.map(x => colorDistance(c, x.hex))) })).sort((a, b) => b.d - a.d)[0].c : "#ffffff"
+    commit({ ...design, overlays: design.overlays.map(x => (x.id === o.id ? { ...x, color } : x)) })
+  }
+  /** Its flag's own colours again. One undo step. */
+  const resetCantonColours = (o: Overlay) => {
+    if (!o.canton?.cols) return
+    const { cols: _cols, ...canton } = o.canton
+    commit({ ...design, overlays: design.overlays.map(x => (x.id === o.id ? { ...x, canton } : x)) })
+    setSel({ k: "ov", id: o.id })
+  }
+
   // The template's own shape, for the "Original" ratio.
   const originalRatio = useMemo(() => {
     if (design.base === "stripes" || design.base.startsWith("layout:")) return 1.5
@@ -1400,7 +1493,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     [selArms?.arms, selArms?.edits, emblemTick]) // eslint-disable-line react-hooks/exhaustive-deps
   const [allArmsColours, setAllArmsColours] = useState(false)
   const overlayName = (o: Overlay) =>
-    o.kind === "piece" ? pieceName(o) : o.kind === "emblem" ? `${EMBLEMS.find(e => e.code === o.emblem)?.name ?? "Emblem"} emblem` : o.kind === "image" ? "Your picture"
+    o.kind === "canton" ? `${cantonFlagName(o, cantonTitles)} in the corner` : o.kind === "piece" ? pieceName(o) : o.kind === "emblem" ? `${EMBLEMS.find(e => e.code === o.emblem)?.name ?? "Emblem"} emblem` : o.kind === "image" ? "Your picture"
       : o.kind === "arms" ? armsByCode.get(armsCode(o.arms ?? ""))?.name ?? "Coat of arms"
         : o.kind === "pattern" ? patternName(cleanPattern(o.pattern)) : symbolOf(o.kind).name
 
@@ -1700,10 +1793,22 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     let x = clampX(d.group[0].x + dx)
     let y = clampY(d.group[0].y + dy)
     // Snap to the centre lines, and to the middle of the hoist (where
-    // emblems usually sit on a flag with a canton or triangle).
+    // emblems usually sit on a flag with a canton or triangle). A flag in the
+    // corner snaps snug into any corner (a hair over the edge, never short of it).
     const SNAP = 14
-    const gx = [FLAG_W / 2, FLAG_W / 4].find(v => Math.abs(x - v) < SNAP)
-    const gy = Math.abs(y - flagH / 2) < SNAP ? flagH / 2 : undefined
+    const mover = design.overlays.find(v => v.id === d.id)
+    let cx: number | undefined, cy: number | undefined
+    if (mover?.kind === "canton" && mover.rot % 90 === 0) {
+      const e = overlayExtent(mover), side = mover.rot % 180 !== 0
+      // A fingertip's pull (16 screen pixels), at least as strong as the centre lines'.
+      const hw = (side ? e.h : e.w) / 2, hh = (side ? e.w : e.h) / 2, pull = Math.max(SNAP, 16 * upp)
+      cx = [Math.floor(hw), Math.ceil(FLAG_W - hw)].find(v => Math.abs(x - v) < pull)
+      cy = [Math.floor(hh), Math.ceil(flagH - hh)].find(v => Math.abs(y - v) < pull)
+      if (cx !== undefined) x = cx
+      if (cy !== undefined) y = cy
+    }
+    const gx = cx !== undefined ? undefined : [FLAG_W / 2, FLAG_W / 4].find(v => Math.abs(x - v) < SNAP)
+    const gy = cy !== undefined ? undefined : Math.abs(y - flagH / 2) < SNAP ? flagH / 2 : undefined
     if (gx !== undefined) x = gx
     if (gy !== undefined) y = gy
     setGuides({ x: gx, y: gy })
@@ -1738,7 +1843,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
       return
     }
     if (multiMode) { setSel(toggleIn(sel, { ov: id })); return }
-    if (o.kind === "piece" && was && !o.color) {
+    if (ownShapes(o) && was) {
       const shape = document.elementsFromPoint(cx, cy).find(el => el.hasAttribute("data-q") && el.closest(`[data-ov="${window.CSS.escape(id)}"]`))
       const i = shape ? Number(shape.getAttribute("data-q")) : NaN
       const c = eff.current.q.get(id)?.get(i)
@@ -2423,7 +2528,9 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
 
   // Filled or outline, for one overlay or several. Pictures and coats of arms
   // are outlined by tracing their edge, so say what that does.
-  const outlineCtl = (os: Overlay[]) => {
+  const outlineCtl = (all: Overlay[]) => {
+    // A flag in the corner has its edge line instead.
+    const os = all.filter(o => o.kind !== "canton")
     if (!os.length) return null
     const ids = os.map(o => o.id)
     const on = os.every(o => o.outline)
@@ -2550,6 +2657,29 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     )
   }
 
+  // A flag in the corner: back in the corner at a size, its edge line, its own colours again.
+  const cantonCtl = (o: Overlay) => {
+    const at = cantonSizeOf(o)
+    return (
+      <div className="fs-cantonctl" role="group" aria-labelledby="fs-cn-h">
+        <h3 id="fs-cn-h" className="fs-h3">In the corner</h3>
+        <div className="fs-seg" role="radiogroup" aria-label="Size in the corner">
+          {CANTON_SIZES.map(s => (
+            <button key={s.id} role="radio" aria-checked={at === s.id} className={at === s.id ? "on" : ""} disabled={o.locked} onClick={() => placeCanton(o, s.id)}>{s.label}</button>
+          ))}
+        </div>
+        <span className="fs-note">{at ? CANTON_SIZES.find(s => s.id === at)!.note : "Pick a size to put it back in the upper corner by the pole."}</span>
+        <button role="switch" aria-checked={!!o.color} className={`fs-toggle${o.color ? " on" : ""}`} onClick={() => toggleCantonLine(o)}>
+          <span className="fs-toggle-text"><b>Edge line</b><small>{o.color ? "A thin line round it. Pick its colour above." : "A thin line round it, to set it off from the field."}</small></span>
+          <span className="fs-switch" aria-hidden="true" />
+        </button>
+        {o.canton?.cols && (
+          <button className="fs-mini" onClick={() => resetCantonColours(o)}><RotateCcw size={12} /> Back to its own colours</button>
+        )}
+      </div>
+    )
+  }
+
   const editPanel = (
     <div className="fs-panel">
       <FlagStudioBrief brief={brief} met={briefMet} open={briefOpen} onToggle={() => setBriefOpen(o => !o)} doneToday={briefDone}
@@ -2577,7 +2707,9 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
                     : sel.k === "ov" && sel.arms ? "This colour, all through the coat of arms"
                       : selOverlay ? overlayName(selOverlay) : ""}
               </b>
-              <span style={{ fontSize: 12, color: T.muted }}>{sel.k === "multi" ? (multiHex?.toUpperCase() ?? "Mixed colours")
+              <span style={{ fontSize: 12, color: T.muted }}>{sel.k === "ov" && !sel.piece && selOverlay?.kind === "canton"
+                ? (selOverlay.color ? `Edge line · ${selOverlay.color.toUpperCase()}` : "No edge line. Pick a colour to add one")
+                : sel.k === "multi" ? (multiHex?.toUpperCase() ?? "Mixed colours")
                 : sel.k === "ov" && sel.part ? `${selectedHex?.toUpperCase() ?? ""} · its main colour${selOverlay?.edits?.hidden?.includes(sel.part) ? " · hidden" : ""}`
                   : selectedHex?.toUpperCase() ?? (selOverlay?.kind === "arms" && !armsReady(selOverlay.arms ?? "")
                     ? (armsFailed.includes(armsCode(selOverlay.arms ?? "")) ? "Didn't load" : "Loading…")
@@ -2623,6 +2755,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
             {selOverlay.kind !== "image" && selOverlay.kind !== "piece" && (
               <IconBtn text="Reroll" onClick={() => rerollOverlay(selOverlay)} disabled={selOverlay.locked}
                 label={selOverlay.locked ? "Reroll: unlock it first" : selOverlay.kind === "emblem" ? "Reroll: another emblem" : selOverlay.kind === "arms" ? "Reroll: another coat of arms"
+                  : selOverlay.kind === "canton" ? "Reroll: another country's flag in the corner"
                   : selOverlay.kind === "pattern" ? "Reroll: another star pattern" : "Reroll: another symbol of its kind, in a new colour"}>
                 <Dices size={15} />
               </IconBtn>
@@ -2632,6 +2765,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
             <IconBtn label="Mirror: a flipped copy on the other side of the flag" text="Mirror" onClick={() => mirrorSel(selOverlay)}><SquareSplitHorizontal size={15} /></IconBtn>
           </div>
           {selOverlay.kind === "pattern" && patternCtl(selOverlay)}
+          {selOverlay.kind === "canton" && cantonCtl(selOverlay)}
           {selOverlay.kind === "arms" && armsByCode.get(armsCode(selOverlay.arms ?? "")) && (
             <ArmsCreditText c={armsByCode.get(armsCode(selOverlay.arms ?? ""))!} />
           )}
@@ -2668,6 +2802,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
           </div>
           <span style={{ fontSize: 12, color: T.muted }}>
             {selOverlay.locked ? "Unlock it to move, resize, stretch, turn or flip it. Its colour, outline and place in Layers still change."
+              : selOverlay.kind === "canton"
+              ? "Drag it to move it (it snaps into the corners), pull a side handle to stretch it, pinch to resize and turn it. Tap one of its shapes to recolour just that one."
               : selOverlay.kind === "piece"
               ? `Drag it to move it, pull a side handle to stretch it, pinch to resize and turn it. Pick a colour to make it one colour${selOverlay.color ? "" : ", or tap one of its shapes to recolour just that one"}.`
               : isArt(selOverlay) ? "Drag it to move it, pull a side handle to stretch it, pinch to resize and turn it. Pick a colour to make it one colour."
@@ -2839,20 +2975,20 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
           <input id="fs-share" readOnly value={shareUrl} aria-label="Share link" onFocus={e => e.currentTarget.select()} className="fs-search" />
         )}
         <span className="fs-note">A share link holds the whole design, no account needed. Only people you send it to can see it, and they can remix it.</span>
-        {(hasArms || usedArt.length > 0 || flagCredit) && (
+        {(hasArms || usedArt.length > 0 || flagSources.length > 0) && (
           <div className="fs-credits">
             <h3 className="fs-h">Credits</h3>
-            {flagCredit && (
-              <div>
-                <b style={{ fontSize: 13, color: T.text }}>{(flagCredit.file ?? "").replace(/\.\w+$/, "").replace(/_/g, " ")}</b>
+            {flagSources.map(c => (
+              <div key={c.commons}>
+                <b style={{ fontSize: 13, color: T.text }}>{(c.file ?? "").replace(/\.\w+$/, "").replace(/_/g, " ")}</b>
                 <span className="fs-credit">
-                  Image: <a href={flagCredit.commons} target="_blank" rel="noopener noreferrer">Wikimedia Commons ↗</a>
-                  {flagCredit.licence
-                    ? <>{flagCredit.author && <> · {flagCredit.author}</>}{" · "}{flagCredit.licenceUrl ? <a href={flagCredit.licenceUrl} target="_blank" rel="noopener noreferrer">{flagCredit.licence}</a> : flagCredit.licence}</>
+                  Image: <a href={c.commons} target="_blank" rel="noopener noreferrer">Wikimedia Commons ↗</a>
+                  {c.licence
+                    ? <>{c.author && <> · {c.author}</>}{" · "}{c.licenceUrl ? <a href={c.licenceUrl} target="_blank" rel="noopener noreferrer">{c.licence}</a> : c.licence}</>
                     : " · its author and licence are on that page"}
                 </span>
               </div>
-            )}
+            ))}
             {hasArms && (usedArms.length ? usedArms.map(a => (
               <div key={a.code}>
                 <b style={{ fontSize: 13, color: T.text }}>{a.name}</b>
@@ -2867,8 +3003,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
             ))}
             <span style={{ fontSize: 12, color: T.muted }}>
               {creditNote({
-                flag: !flagCredit ? "" : !flagCredit.licence ? "unknown" : needsCredit(flagCredit.licence) ? "needs" : "free",
-                arms: hasArms, art: usedArt.length > 0, artNeeds: usedArt.some(c => needsCredit(c.licence)),
+                flag: !flagSources.length ? "" : flagSources.some(c => !c.licence) ? "unknown" : flagSources.some(c => needsCredit(c.licence!)) ? "needs" : "free",
+                flags: flagSources.length, arms: hasArms, art: usedArt.length > 0, artNeeds: usedArt.some(c => needsCredit(c.licence)),
               })}
             </span>
           </div>
@@ -2944,7 +3080,13 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   )
   const symbolsPanel = (
     <div className="fs-panel">
-      <h2 className="fs-h">Your own picture</h2>
+      <h2 className="fs-h" id="fs-canton-h">A flag in the corner</h2>
+      <button className="fs-secondary fs-disclose" aria-expanded={cantonOpen} aria-controls="fs-canton" onClick={() => setCantonOpen(o => !o)}>
+        <FlagIcon size={17} /> Put a flag in the corner <ChevronDown size={16} className={`fs-chev${cantonOpen ? " up" : ""}`} aria-hidden="true" />
+      </button>
+      <span style={{ fontSize: 12, color: T.muted, marginTop: -4 }}>Any country's flag, or one from the Codex, in the upper corner by the pole, like the Union Jack on Australia's and New Zealand's flags.</span>
+      {cantonOpen && <CantonPicker size={cantonSize} onSize={setCantonSize} onPick={addCanton} adding={cantonAdding} />}
+      <h2 className="fs-h" style={{ marginTop: 4 }}>Your own picture</h2>
       <button className="fs-secondary" onClick={() => fileRef.current?.click()}><ImagePlus size={17} /> Upload a picture</button>
       <input ref={fileRef} id="fs-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden
         onChange={e => { void addImage(e.target.files?.[0]); e.target.value = "" }} />
@@ -2969,7 +3111,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   )
 
   const kindLabel = (o: Overlay) => (o.kind === "emblem" ? "Emblem" : o.kind === "arms" ? "Coat of arms" : o.kind === "image" ? "Picture" : o.kind === "pattern" ? "Star pattern"
-    : o.kind === "piece" ? "From the flag" : "Symbol")
+    : o.kind === "piece" ? "From the flag" : o.kind === "canton" ? "Flag in the corner" : "Symbol")
   const editsLabel = (o: Overlay) => {
     const n = o.edits?.hidden?.length ?? 0
     return o.kind !== "arms" || !o.edits ? "" : [o.edits.recolor && !o.color ? "recoloured" : "", n ? `${n} ${n === 1 ? "part" : "parts"} hidden` : ""].filter(Boolean).join(" · ")
@@ -2996,7 +3138,9 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
           setSel(ov.length || p.length ? { k: "multi", ov, p } : null)
         }
       }}
-      name={overlayName} sub={o => [kindLabel(o), o.outline ? "outline" : "", o.fx || o.fy ? "flipped" : "", isStretched(o) ? "stretched" : "", o.color ? o.color.toUpperCase() : o.kind === "arms" && o.edits?.recolor ? "" : "own colours", editsLabel(o)].filter(Boolean).join(" · ")}
+      name={overlayName} sub={o => [kindLabel(o), o.outline ? "outline" : "", o.fx || o.fy ? "flipped" : "", isStretched(o) ? "stretched" : "",
+        o.kind === "canton" ? [o.canton?.cols ? "recoloured" : "own colours", o.color ? `edge line ${o.color.toUpperCase()}` : ""].filter(Boolean).join(" · ")
+          : o.color ? o.color.toUpperCase() : o.kind === "arms" && o.edits?.recolor ? "" : "own colours", editsLabel(o)].filter(Boolean).join(" · ")}
       armsOpen={id => openArms.includes(id)} onArmsToggle={toggleArmsOpen} armsParts={armsPartsList}
       preview={o => {
         const b = overlayBox(o), pad = Math.max(b.w, b.h) * 0.08
@@ -3219,6 +3363,78 @@ function TemplatesPanel({ onPick, onMix, mode, onMode: setMode, mixedWith, curre
                   {codex.hits.length > CODEX_SHOWN ? `The first ${CODEX_SHOWN} of ${codex.hits.length.toLocaleString("en-US")}. Type more of the name to narrow it down. ` : ""}
                   Historical, pride, regional, city and other flags from the Codex. A flag drawn in shapes can be recoloured shape by shape.
                 </span>
+              </>
+            ) : <span style={{ fontSize: 13, color: T.muted }}>{flags.length ? "No other flag in the Codex matches." : `No flag matches "${q.trim()}". Try another name.`}</span>}
+        </>
+      )}
+    </div>
+  )
+}
+
+// Symbols → "Put a flag in the corner": the size it goes in at, then any
+// country's flag (A–Z, the first few until it's searched or asked for), or a
+// Codex flag found by name. A tap adds it; its card says so while its file loads.
+const CANTON_SHOWN = 24
+function CantonPicker({ size, onSize, onPick, adding }: {
+  size: CantonSize; onSize: (s: CantonSize) => void; onPick: (base: string, name: string) => void; adding: string | null
+}) {
+  const [q, setQ] = useState("")
+  const [all, setAll] = useState(false)
+  const fq = fold(q.trim())
+  const flags = useMemo(() => [...FLAGS].filter(f => !fq || fold(f.name).includes(fq)).sort((a, b) => a.name.localeCompare(b.name)), [fq])
+  const shown = all || fq ? flags : flags.slice(0, CANTON_SHOWN)
+  const codex = useCodexSearch(fq)
+  const card = (key: string, base: string, name: string, thumb: ReactNode, tag?: string) => {
+    const busy = adding === base
+    return (
+      // Named by what it shows, like Templates' cards: the group around them says what a tap does.
+      <button key={key} className="fs-card" onClick={() => onPick(base, name)} disabled={!!adding} aria-busy={busy}>
+        {thumb}
+        <span>{busy ? "Adding…" : name}</span>
+        {tag && <small className="fs-cardtag">{tag}</small>}
+      </button>
+    )
+  }
+  return (
+    <div id="fs-canton" className="fs-cantonpick" role="group" aria-labelledby="fs-canton-h">
+      <div className="fs-seg" role="radiogroup" aria-label="Size in the corner">
+        {CANTON_SIZES.map(s => (
+          <button key={s.id} role="radio" aria-checked={size === s.id} className={size === s.id ? "on" : ""} onClick={() => onSize(s.id)}>{s.label}</button>
+        ))}
+      </div>
+      <span className="fs-note">{CANTON_SIZES.find(s => s.id === size)!.note}</span>
+      <label className="fs-searchbox">
+        <Search size={16} color={T.muted} aria-hidden="true" />
+        <input id="fs-canton-search" className="fs-search bare" placeholder={`Search ${CODEX_COUNTS.mega.toLocaleString("en-US")} flags`} value={q}
+          onChange={e => setQ(e.target.value)} aria-label="Search flags for the corner" />
+      </label>
+      <div className="fs-tgrid">
+        {shown.map(f => card(f.code, countryBase(f.code), f.name, STUDIO_FLAGS[f.code.toLowerCase()]
+          ? <img src={STUDIO_FLAGS[f.code.toLowerCase()][0]} alt="" loading="lazy" decoding="async" className="fs-thumb" />
+          : <FlagImage code={f.code} alt="" className="fs-thumb" />))}
+      </div>
+      {!all && !fq && flags.length > CANTON_SHOWN && (
+        <button className="fs-secondary" onClick={() => setAll(true)}>Show all {flags.length} countries</button>
+      )}
+      {!flags.length && !codex.want && <span style={{ fontSize: 13, color: T.muted }}>No flag matches "{q}". Try another name.</span>}
+      {codex.want && (
+        <>
+          <h3 className="fs-h3">From the Codex</h3>
+          {codex.loading ? <span role="status" style={{ fontSize: 13, color: T.muted }}>Searching the Codex…</span>
+            : codex.failed ? (
+              <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 13, color: T.muted }}>
+                The Codex didn't load. Check your connection.
+                <button className="fs-mini" onClick={codex.retry}><RefreshCw size={12} /> Try again</button>
+              </span>
+            ) : codex.hits.length ? (
+              <>
+                <div className="fs-tgrid">
+                  {codex.hits.slice(0, CODEX_SHOWN).map(h => card(h.key, h.base, h.title, <img src={commonsThumb(h.url)} alt="" loading="lazy" decoding="async" className="fs-thumb" />,
+                    !/\.svg$/i.test(h.url) ? "A picture: its colours can't change" : undefined))}
+                </div>
+                {codex.hits.length > CODEX_SHOWN && (
+                  <span style={{ fontSize: 12, color: T.muted }}>The first {CODEX_SHOWN} of {codex.hits.length.toLocaleString("en-US")}. Type more of the name to narrow it down.</span>
+                )}
               </>
             ) : <span style={{ fontSize: 13, color: T.muted }}>{flags.length ? "No other flag in the Codex matches." : `No flag matches "${q.trim()}". Try another name.`}</span>}
         </>
@@ -3747,12 +3963,13 @@ function ArtTile({ src, light }: { src: string; light?: boolean }) {
 /** The line under Export's credits: what comes from Wikimedia Commons, and
  *  whether to credit it. `flag`: the flag's own artwork (a Codex flag), whose
  *  licence may be unknown here (only its Commons page says). */
-function creditNote(o: { flag: "" | "unknown" | "needs" | "free"; arms: boolean; art: boolean; artNeeds: boolean }): string {
-  const things = [o.flag ? "the flag's artwork" : "", o.arms ? "these coats of arms" : "", o.art ? "these symbols" : ""].filter(Boolean)
+function creditNote(o: { flag: "" | "unknown" | "needs" | "free"; flags?: number; arms: boolean; art: boolean; artNeeds: boolean }): string {
+  const several = (o.flags ?? 1) > 1
+  const things = [o.flag ? (several ? "these flags' artwork" : "the flag's artwork") : "", o.arms ? "these coats of arms" : "", o.art ? "these symbols" : ""].filter(Boolean)
   const list = things.length > 1 ? `${things.slice(0, -1).join(", ")} and ${things[things.length - 1]}` : things[0] ?? ""
-  const many = things.length > 1 || o.arms || o.art
+  const many = things.length > 1 || o.arms || o.art || several
   let text = `${list.charAt(0).toUpperCase()}${list.slice(1)} ${many ? "come" : "comes"} from Wikimedia Commons.`
-  if (o.flag === "unknown") text += " The flag's page there gives its licence."
+  if (o.flag === "unknown") text += several ? " Each flag's page there gives its licence." : " The flag's page there gives its licence."
   if (o.flag === "unknown" || o.flag === "needs" || o.arms || o.artNeeds) {
     text += ` Credit ${many ? "them" : "it"} when you post your flag${o.flag === "unknown" ? "." : "; the nation card does it for you."}`
   } else text += ` ${many ? "Their licences ask" : "Its licence asks"} for no credit, though it's kind to give one.`
@@ -4192,6 +4409,15 @@ const CSS = `
 .fs-locknote > span { flex: 1 1 160px; min-width: 0; }
 .fs-slider.off label { opacity: .5; }
 .fs-slider.off input { opacity: .4; cursor: default; }
+/* A flag in the corner: its picker in Symbols, and its settings in Edit. */
+.fs-cantonpick { display: grid; gap: 12px; padding: 12px; border-radius: 12px; border: 1px solid ${T.line}; background: ${T.bg}; }
+.fs-cantonpick .fs-card:disabled { cursor: default; }
+.fs-cantonpick .fs-card[aria-busy="true"] { border-color: ${ACC}; }
+.fs-cantonctl { display: grid; gap: 8px; }
+.fs-cantonctl .fs-h3 { margin: 0; }
+.fs-disclose { justify-content: flex-start; padding: 0 12px 0 16px; }
+.fs-chev { margin-left: auto; flex: none; color: ${T.muted}; }
+.fs-chev.up { transform: rotate(180deg); }
 /* Part of a real flag that can be lifted out (Albania's eagle). */
 .fs-liftrow { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid ${T.line}; background: ${T.bg}; }
 .fs-liftrow > span { font-size: 12px; color: ${T.muted}; line-height: 1.45; }

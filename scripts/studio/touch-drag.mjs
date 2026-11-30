@@ -1,5 +1,6 @@
 // Flag Studio on a phone: every kind of layer drags with a finger (a star, a
-// flag emblem, a coat of arms, a star pattern, an uploaded picture), as added,
+// flag emblem, a coat of arms, a star pattern, an uploaded picture, a flag in
+// the corner, which also snaps back into the corner), as added,
 // recoloured, as an outline, flipped, and under another layer; and a real
 // flag's own emblem (Albania's eagle, Montenegro's coat of arms) lifts out
 // and moves, keeping its colours, as one undo step; and the side handles
@@ -334,6 +335,59 @@ check('layers at the top: the star lands where it was dragged', Math.abs(moved.x
   `x ${low.x.toFixed(0)} → ${moved.x.toFixed(0)}, y ${low.y.toFixed(0)} → ${moved.y.toFixed(0)}`)
 const shown = await page.$eval('.fs-lgroup[aria-label="Layers on the flag"] .fs-lrow.on', e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight }).catch(() => false)
 check('layers at the top: once the finger lifts, the picked row is in view', shown)
+
+// A flag in the corner (Symbols → "Put a flag in the corner"): it lands in the upper hoist quarter,
+// drags like any layer and snaps snug back into the corner, its side handles stretch it and its
+// corner resizes it (each drag one undo step), and Quarter in Edit puts it back as it was.
+const canton = d => d.overlays.find(o => o.kind === 'canton')
+await template('Plain field')
+await page.click('.fs-tabs button:has-text("Symbols")')
+await page.click('button:has-text("Put a flag in the corner")')
+await page.fill('#fs-canton-search', 'united kingdom')
+await wait(400)
+await page.click('.fs-cantonpick .fs-card:has-text("United Kingdom") >> nth=0')
+await page.waitForSelector('.fs-handle.resize', { timeout: 10000 })
+await wait(600)
+let c = canton(await draft())
+check('corner: the Union Jack goes in the upper hoist quarter, selected', !!c && c.canton.from === 'real:gb' && c.x === 250 && c.y === 167 && c.size === 500 && c.ratio === 1.497,
+  c ? `${c.canton.from} at ${c.x},${c.y} size ${c.size} ratio ${c.ratio}` : 'none')
+await top0()
+await dragLayer('corner: the flag in the corner drags with a finger', canton, 60, 40)
+f = await flagBox()
+c = canton(await draft())
+at = onScreen(f, c)
+await drag(at, { x: at.x - 55, y: at.y - 35 })
+c = canton(await draft())
+check('corner: dragged near the corner, it snaps snug into it', c.x === 250 && c.y === 167, `${c.x.toFixed(1)},${c.y.toFixed(1)}`)
+await page.click('button[aria-label="Undo"]'); await wait(300)
+c = canton(await draft())
+check('corner: one Undo per drag', Math.abs(c.x - 250) > 40, `${c.x.toFixed(0)},${c.y.toFixed(0)}`)
+await page.click('button[aria-label="Redo"]'); await wait(300)
+f = await flagBox()
+;[, right] = (await handles('x')).sort((a, b) => a.x - b.x)
+await drag(right, { x: right.x + 40, y: right.y })
+c = canton(await draft())
+want = (250 + 40 * 1000 / f.w) / 250
+check('corner: its right handle stretches it wider', near(c.sw ?? 1, want) && !c.sh && c.size === 500, `sw ${c.sw} want ${want.toFixed(2)}`)
+;[, bottom] = (await handles('y')).sort((a, b) => a.y - b.y)
+await drag(bottom, { x: bottom.x, y: bottom.y + 30 })
+c = canton(await draft())
+want = (167 + 30 * 1000 / f.w) / 167
+check('corner: its bottom handle stretches it taller', near(c.sh ?? 1, want, 0.05), `sh ${c.sh} want ${want.toFixed(2)}`)
+await page.click('button[aria-label="Undo"]'); await wait(300)
+c = canton(await draft())
+check('corner: one Undo per stretch', !c.sh && c.sw > 1.1, `sw ${c.sw} sh ${c.sh}`)
+const sizeWas = c.size
+const knob = await page.$eval('.fs-handle.resize rect', e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
+await drag(knob, { x: knob.x - 30, y: knob.y - 20 })
+c = canton(await draft())
+check('corner: its corner handle resizes it, keeping its shape and stretch', c.size < sizeWas && c.ratio === 1.497 && c.sw > 1.1, `size ${sizeWas} → ${c.size}`)
+await page.click('.fs-tabs button:has-text("Edit")'); await wait(300)
+await page.click('.fs-cantonctl button[role="radio"]:has-text("Quarter")'); await wait(300)
+c = canton(await draft())
+check('corner: Quarter in Edit puts it back in the corner, unstretched', c.x === 250 && c.y === 167 && c.size === 500 && !('sw' in c) && !('sh' in c),
+  `${c.x},${c.y} size ${c.size} sw ${c.sw}`)
+check('corner: Edit shows it as the Quarter', (await page.getAttribute('.fs-cantonctl button[role="radio"]:has-text("Quarter")', 'aria-checked')) === 'true')
 
 check('no page errors', !errors.length, errors.join(' | '))
 await browser.close()
