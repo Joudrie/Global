@@ -20,8 +20,11 @@
 //    other scripts), containing one as a word ("Ciudad de México"), or another
 //    place's English name (Turkish "Cuba" is Juba).
 // 4. Keeps a label only if it agrees with that language's Wikipedia article
-//    title (or is listed in CONFIRMED after a check by hand). Small wikis that
-//    copy the English label are caught by step 3.
+//    title (or is listed in CONFIRMED after a check by hand), in every script
+//    (titleFold in shared.mjs). Small wikis that copy the English label are
+//    caught by step 3. Drops a one-word name that is one word of the English
+//    ("Vila" for Port Vila), and a name two cities share in one language
+//    (Greek Λιντς is Leeds and Linz): either way the card has no single answer.
 // 5. Groups languages that write a city the same way ("Londres": Spanish,
 //    French, Portuguese…), and gives each name a tier, a value (10, 20, 30)
 //    and a difficulty rank from how far it is from the English, how familiar
@@ -33,6 +36,7 @@ import { fileURLToPath } from 'node:url'
 import { ROMANISERS } from './romanise.mjs'
 import {
   LANG_NAME, FAM, ORDER, NON_LATIN_FAM, sparql, qid, pause, chunks, wikiOf, bareTitle, LATIN_RE, SCRIPT_OK, variants,
+  titleFold, TITLE_LANGS, oneWordOf, sameKey,
   closeness as closenessTo, soundCloseness as soundClosenessTo,
 } from './shared.mjs'
 
@@ -44,7 +48,8 @@ const { NO_CAPITAL_TILE, capitalName } = await src('utils/connectionsTiles.ts')
 const { foldName, soundFold, coreOf, nameWords, contentWords, acceptedAnswers, looksLikeAnswer, nearlySame, editDistance, slugOf, CITY_ALIASES } = await src('utils/citiesAbroad.ts')
 
 const OUT = path.join(ROOT, 'src/data/citiesAbroad.ts')
-const CACHE = path.join(ROOT, 'node_modules/.cache/cities-abroad.json')
+// The last download, for --offline. ABROAD_CACHE_DIR puts it somewhere else.
+const CACHE = path.join(process.env.ABROAD_CACHE_DIR ?? path.join(ROOT, 'node_modules/.cache'), 'cities-abroad.json')
 const OFFLINE = process.argv.includes('--offline')
 const DUMP = process.argv.includes('--dump')
 
@@ -116,6 +121,12 @@ const EXCLUDE = new Set([
   // Breton Wikipedia titles these by their Chechen, Sardinian and Corsican
   // names, which the game would call Breton.
   'grozny:br:Sölƶa-Ġala', 'cagliari:br:Casteddu', 'ajaccio:br:Aiacciu',
+  // Likewise Strasbourg by its Alsatian name (the article says "Strossburi (alemaneg)").
+  'strasbourg:br:Strossburi',
+  // Maltese San Ġwann is a town in Malta; mt.wikipedia's own text calls the capital Saint John's.
+  'saint-johns:mt:San Ġwann',
+  // xh.wikipedia's title for the Vatican, which its own text calls "IsiXeko saseVatican".
+  'vatican-city:xh:EsikaPhapha',
 ])
 
 // Labels that differ from that language's Wikipedia article title but were
@@ -124,6 +135,7 @@ const EXCLUDE = new Set([
 // `${cityId}:${lang}:${name}`
 const CONFIRMED = new Set([
   'brussels:fr:Bruxelles', 'brussels:de:Brüssel', 'brussels:pt:Bruxelas', 'brussels:ro:Bruxelles', 'brussels:hr:Bruxelles', 'brussels:fi:Bryssel',
+  'brussels:mk:Брисел', 'brussels:ko:브뤼셀',
   'san-marino:fr:Saint-Marin', 'tokyo:de:Tokio',
 ])
 
@@ -336,23 +348,37 @@ for (const c of CAPITALS) { addEnglish(c.capital, c.code); addEnglish(c.country,
 for (const f of FLAGS) addEnglish(f.name, f.code)
 for (const c of cities) addEnglish(c.city, c.id)
 
-const dropped = { close: [], contains: [], translit: [], clash: [], script: [], title: [], manual: 0 }
+const dropped = { close: [], contains: [], translit: [], clash: [], script: [], title: [], part: [], shared: [], manual: 0 }
 const byKey = new Map()
 const labelsBy = new Map()
 for (const l of raw.labels) { if (!labelsBy.has(l.qid)) labelsBy.set(l.qid, []); labelsBy.get(l.qid).push(l) }
 const titleBy = new Map(raw.titles.map(t => [`${t.qid}:${t.lang}`, t.title]))
+// A label as a name on its own.
+function tidyLabel(qid, lang, label) {
+  const title = titleBy.get(`${qid}:${lang}`)
+  if (TITLE_LANGS.has(lang) && title) return bareTitle(title)
+  let name = label.trim()
+  // Labels follow sentence case ("l'Havana"); a name on its own starts with
+  // a capital, as in the article title. Xhosa and Zulu names keep their
+  // lower-case prefix (iKapa), as their own articles write them.
+  if (name[0] !== name[0].toUpperCase() && !['xh', 'zu'].includes(lang) && title && titleFold(bareTitle(title)) === titleFold(name)) name = bareTitle(title)
+  // Xhosa and Zulu write a place's noun prefix in lower case (iKapa, eGoli);
+  // Wikipedia titles can't start lower case, so labels copied from them read "IKapa".
+  if (['xh', 'zu'].includes(lang) && /^[IUEAO]-?\p{Lu}/u.test(name)) name = name[0].toLowerCase() + name.slice(1)
+  return name
+}
+// Which cities each language's names (labels and article titles) belong to.
+const namedIn = new Map()
+for (const c of cities) {
+  const add = (lang, n) => { const k = sameKey(lang, n); if (!namedIn.has(k)) namedIn.set(k, new Set()); namedIn.get(k).add(c.id) }
+  for (const { lang, label } of labelsBy.get(c.qid) ?? []) add(lang, tidyLabel(c.qid, lang, label))
+  for (const lang of ORDER) { const t = titleBy.get(`${c.qid}:${lang}`); if (t) add(lang, bareTitle(t)) }
+}
 for (const c of cities) {
   const right = acceptedAnswers(c)
   for (const { lang, label } of labelsBy.get(c.qid) ?? []) {
     const title = titleBy.get(`${c.qid}:${lang}`)
-    let name = label.trim()
-    // Labels follow sentence case ("l'Havana"); a name on its own starts with
-    // a capital, as in the article title. Xhosa and Zulu names keep their
-    // lower-case prefix (iKapa), as their own articles write them.
-    if (name[0] !== name[0].toUpperCase() && !['xh', 'zu'].includes(lang) && title && foldName(bareTitle(title)) === foldName(name)) name = bareTitle(title)
-    // Xhosa and Zulu write a place's noun prefix in lower case (iKapa, eGoli);
-    // Wikipedia titles can't start lower case, so labels copied from them read "IKapa".
-    if (['xh', 'zu'].includes(lang) && /^[IUEAO]-?\p{Lu}/u.test(name)) name = name[0].toLowerCase() + name.slice(1)
+    const name = tidyLabel(c.qid, lang, label)
     if (EXCLUDE.has(`${c.id}:${lang}:${name}`)) { dropped.manual++; continue }
     let roman
     if (FAM[lang] !== undefined) {
@@ -365,16 +391,21 @@ for (const c of cities) {
     const what = `${c.id} ${lang} ${name}${roman ? ` (${roman})` : ''}`
     // No free rounds: a name (or its Latin spelling) that is, or nearly is, an answer.
     if (variants(lang, shown).some(v => looksLikeAnswer(c, v))) { dropped.close.push(what); continue }
-    if (containsAnswer(shown, right) || coversAnswer(c, shown)) { dropped.contains.push(what); continue }
-    if (isTransliteration(c, lang, shown)) { dropped.translit.push(what); continue }
+    if (variants(lang, shown).some(v => containsAnswer(v, right) || coversAnswer(c, v))) { dropped.contains.push(what); continue }
+    if (variants(lang, shown).some(v => isTransliteration(c, lang, v))) { dropped.translit.push(what); continue }
     const owners = englishNames.get(foldName(shown))
     if (owners && !owners.has(c.id) && !owners.has(c.code)) { dropped.clash.push(`${c.id} ${lang} ${name}${roman ? ` (${roman})` : ''}`); continue }
+    // One word of the English name ("Vila" for Port Vila): nearly free, and copying it is wrong.
+    if (oneWordOf(c.city, shown)) { dropped.part.push(what); continue }
     // A second opinion: the label must agree with that language's Wikipedia
     // article title (CONFIRMED lists the few checked by hand that don't).
-    if (!CONFIRMED.has(`${c.id}:${lang}:${name}`) && (!title || foldName(bareTitle(title)) !== foldName(name))) {
+    if (!CONFIRMED.has(`${c.id}:${lang}:${name}`) && (!title || titleFold(bareTitle(title)) !== titleFold(name))) {
       dropped.title.push(`${c.id} ${lang} label "${name}" / article "${title ?? '(none)'}"`)
       continue
     }
+    // Two cities with the same name in this language (Greek Λιντς: Leeds and Linz).
+    const sharers = namedIn.get(sameKey(lang, name))
+    if (sharers && sharers.size > 1) { dropped.shared.push(`${what} = ${[...sharers].join(', ')}`); continue }
     const key = `${c.id}\u0000${name}\u0000${roman ?? ''}`
     if (!byKey.has(key)) byKey.set(key, { city: c.id, name, roman, langs: [] })
     byKey.get(key).langs.push(lang)
@@ -442,13 +473,16 @@ for (const n of names) for (const l of n.langs) perLang[l] = (perLang[l] ?? 0) +
 console.log(`Wikidata snapshot ${raw.fetched}: ${infoBy.size} items, ${cities.length} cities, ${raw.labels.length} labels`)
 console.log(`Names kept: ${names.length} for ${used.length} cities (${used.filter(c => c.capital).length} capitals) in ${Object.keys(perLang).length} languages`)
 for (const t of ['easy', 'medium', 'hard']) console.log(`  ${t}: ${count(t)} names, ${citiesIn(t)} cities, ${langsIn(t)} first languages; values ${[10, 20, 30].map(v => `${v}×${names.filter(n => n.tier === t && n.value === v).length}`).join(' ')}`)
-console.log(`Dropped: ${dropped.close.length} spelled (nearly) like the English, ${dropped.contains.length} containing the answer, ${dropped.translit.length} transliterations of lesser-known cities, ${dropped.clash.length} another place's English name, ${dropped.title.length} not matching Wikipedia, ${dropped.script.length} unexpected characters, ${dropped.manual} by hand`)
+console.log(`Dropped: ${dropped.close.length} spelled (nearly) like the English, ${dropped.contains.length} containing the answer, ${dropped.translit.length} transliterations of lesser-known cities, ${dropped.clash.length} another place's English name, ${dropped.part.length} one word of the English, ${dropped.title.length} not matching Wikipedia, ${dropped.shared.length} shared by two cities, ${dropped.script.length} unexpected characters, ${dropped.manual} by hand`)
 console.log(`Per language: ${ORDER.map(l => `${l} ${perLang[l] ?? 0}`).join(', ')}`)
 if (problems.length) console.log(`Not used:\n  ${problems.join('\n  ')}`)
 if (DUMP) {
   console.log(`Another place's English name:\n  ${dropped.clash.join('\n  ')}`)
   console.log(`Containing the answer:\n  ${dropped.contains.join('\n  ')}`)
   console.log(`Transliterations:\n  ${dropped.translit.join('\n  ')}`)
+  console.log(`One word of the English:\n  ${dropped.part.join('\n  ')}`)
+  console.log(`Shared by two cities:\n  ${dropped.shared.join('\n  ')}`)
+  console.log(`Not matching Wikipedia:\n  ${dropped.title.join('\n  ')}`)
   for (const n of [...names].sort((a, b) => a.tier.localeCompare(b.tier) || a.diff - b.diff))
     console.log(`${n.tier.padEnd(6)} ${n.auto !== n.tier ? '*' : ' '} ${n.value} d${n.diff.toFixed(2)} c${n.close.toFixed(2)} i${n.interest.toFixed(2)} f${n.fame.toFixed(2)} ${CITY[n.city].city} ← ${n.name}${n.roman ? ` (${n.roman})` : ''} [${n.langs.join(' ')}]`)
 }

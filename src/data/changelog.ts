@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Cities and Countries Abroad, checked",
+    items: [
+      "Every name was compared with Wiktionary, and wrong ones were removed, such as Armenian \"Orleans Parish\" for New Orleans.",
+      "No card has two right answers any more: Greek Λιντς is both Leeds and Linz, so it is gone.",
+      "Latin spellings for Greek, Belarusian and Armenian now follow the standard systems.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Historical flags, checked one by one",
     items: [
       "All 477 historical flags were checked: 187 corrected, and 5 removed that had no real flag.",

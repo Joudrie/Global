@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { isKatakana } from './romanise.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const { soundFold, coreOf, editDistance } = await import(path.join(ROOT, 'src/utils/abroad.ts'))
+const { foldName, soundFold, coreOf, editDistance, nearlySame, nameWords, contentWords } = await import(path.join(ROOT, 'src/utils/abroad.ts'))
 
 const UA = 'GlobalioBuild/1.0 (https://globalio.app)'
 
@@ -61,6 +61,35 @@ export const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / 
 export const wikiOf = lang => `https://${lang === 'nb' ? 'no' : lang}.wikipedia.org/`
 // The Wikipedia title without its disambiguation: "Victoria (Seychelles)" → "Victoria".
 export const bareTitle = t => t.replace(/\s*\(.*\)\s*$/, '').replace(/,.*$/, '').trim()
+// A label or title folded to hold one up against the other. foldName keeps
+// Latin letters only, so every name in another script folds to "" and would
+// match any title at all (США matched Соединённые Штаты Америки, Օռլեան շրջան,
+// "Orleans Parish", matched Նոր Օռլեան): those compare as written instead,
+// ignoring case, spaces, hyphens and apostrophes.
+export const titleFold = s => foldName(s) || s.normalize('NFC').toLowerCase().replace(/[\s\-–'’ʼ.]/g, '')
+// Georgian has no capital letters, yet JavaScript upper-cases its letters to
+// the rarely used Mtavruli ones, so a "lower-case" label test always fires
+// for it. Georgian names are the article title, as they have always been here:
+// Wikidata's Georgian labels are sometimes an older or longer form
+// (მაინის ფრანკფურტი for Frankfurt, ბეით-ლაჰმი for Bethlehem); the titles that
+// differ were checked by hand (2026-11-30).
+export const TITLE_LANGS = new Set(['ka'])
+
+// True when a one-word name is spelled (nearly) like one word of a longer
+// English name: "Burkina" (Slovak) for Burkina Faso, "Vila" (Latvian) for
+// Port Vila, "Andorra" (Slovak) for Andorra la Vella. The card all but gives
+// the answer away, yet copying it is never right.
+export function oneWordOf(english, shown) {
+  const words = contentWords(english)
+  if (words.length < 2 || nameWords(shown).length !== 1) return false
+  return words.some(w => w.length >= 4 && nearlySame(soundFold(w), soundFold(shown)))
+}
+
+// The spelling two names share when a player can't tell them apart: Latin
+// names without accents (Māori Kāta, Chad, and Katā, Qatar), other scripts as
+// written. Two places whose names fold alike in one language are both right
+// for a card in that language, so the scripts drop both.
+export const sameKey = (lang, name) => `${lang}|${titleFold(name)}`
 
 // ── Scripts ───────────────────────────────────────────────────────────────
 export const LATIN_RE = /^[\p{Script=Latin}\s\-–'’ʻʼ.,()·]+$/u // · for Catalan l·l
@@ -82,6 +111,13 @@ export function variants(lang, shown) {
   if ((lang === 'xh' || lang === 'zu') && prefix) out.push(shown.slice(prefix[0].length))
   if (lang === 'lt') out.push(shown.replace(/(ius|ias|as|is|ys|us|a|ė|e|ai|os)$/u, ''))
   if (lang === 'lv') out.push(shown.replace(/(is|us|s|a|e)$/u, ''))
+  // Belarusian writes е as ye after a consonant too (Сенегал is Syenyehal) and
+  // Armenian ռ as rr (Ռուսաստան is Rrusastan): without them, the spelling the
+  // name is held up against the English in.
+  if (lang === 'be') out.push(shown.replace(/([bcdfghjklmnpqrstvwxz])ye/giu, '$1e'))
+  if (lang === 'hy') out.push(shown.replace(/rr/g, 'r').replace(/^Rr/, 'R'))
+  // Greek final ντ often says d (Ριάντ, Riand, is said Riad).
+  if (lang === 'el') out.push(shown.replace(/nd\b/g, 'd'))
   const plain = shown.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   if (lang === 'ko') {
     // 시 after a name is "city" (상하이시, Sanghaisi).
@@ -89,7 +125,8 @@ export function variants(lang, shown) {
     out.push(city, city.replace(/eu(?=[^aeiouy]|$)/g, '').replace(/r/g, 'l'))
   }
   if (lang === 'ja') out.push(plain.replace(/([^aeiouyn'])u(?=[^aeiouy]|$)/g, '$1').replace(/([td])o(?=[^aeiouy]|$)/g, '$1').replace(/r/g, 'l'))
-  return out.filter(v => v.length >= 2)
+  // The name itself always counts, however short (Vietnamese Ý, Italy).
+  return out.filter((v, i) => i === 0 || v.length >= 2)
 }
 
 // ── Closeness ─────────────────────────────────────────────────────────────
