@@ -18,6 +18,7 @@ import { applyPartEdits, armsColours, normalizeColour, partBox, partIds, partPre
 import type { ArmsEdits } from "./armsParts"
 import { cleanPattern, patternShape, patternRef, readPatternRef } from "./starPatterns"
 import type { StarPattern, PatternShape } from "./starPatterns"
+import { isCodexBase } from "./codexRemix"
 
 export type { ArmsEdits, StarPattern }
 
@@ -106,12 +107,21 @@ export interface NationFacts {
   seed?: number
 }
 
+/** A cross layout's bars (see BAR_LAYOUTS): `w` how thick they are, as a
+ *  share of the flag's height, and for the Nordic cross `x`, where the middle
+ *  of its upright is, as a share of the flag's width. Unset = as the layout is drawn. */
+export interface Bars { w?: number; x?: number }
+
 export interface Design {
   id: string
   name: string
-  base: string // "real:<code>" (official artwork), "flag:<code>" (quiz artwork), "layout:<id>" or "stripes"
+  // "real:<code>" (official artwork), "flag:<code>" (quiz artwork), "flag:cf-…",
+  // "flag:wm-…" or "flag:ct-…" (a flag from the Codex, src/utils/codexRemix.ts),
+  // "layout:<id>" or "stripes"
+  base: string
   ratio?: number // width / height; unset keeps the template's own shape
   stripes?: StripeSpec // when base is "stripes"
+  bars?: Bars // when base is a cross layout (BAR_LAYOUTS); unset = as drawn
   motto?: string
   nation?: NationFacts
   parts: Record<string, PartColor>
@@ -184,14 +194,74 @@ export function saltireOutline(t: number, s: number, w: number, h: number): stri
   return `M${pts.map(([x, y]) => `${n2(x)} ${n2(y)}`).join("L")}Z`
 }
 
-export const LAYOUTS: { id: string; name: string; body: (h: number) => string; parts: string[]; stripes?: { dir: "h" | "v"; colors: string[] } }[] = [
+// ── Bar thickness ──
+// The Nordic cross, the centred cross, the saltire and the border can have
+// thinner or thicker bars (Edit → "Bar thickness"), and the Nordic cross's
+// upright can sit nearer the hoist or the middle ("Cross position"). A design
+// keeps them in `bars`, and a share link in `g` only when they're set (see
+// encodeDesign), so every flag made before draws, and links, exactly as it
+// did: with no `bars`, each layout below takes its own first branch.
+
+/** The layouts with bars to thicken: how thick they can be (a share of the
+ *  flag's height) and how thick they're drawn, at a flag `h` tall and 900 wide. */
+export const BAR_LAYOUTS: Record<string, { min: number; max: number; drawn: (h: number) => number; label: string }> = {
+  nordic: { min: 0.04, max: 0.4, drawn: () => 1 / 6, label: "Bar thickness" },
+  cross: { min: 0.04, max: 0.4, drawn: () => 0.2, label: "Bar thickness" },
+  // Each band as wide, square across it, as the one drawn at 2:3 (75 in from the corners).
+  saltire: { min: 0.04, max: 0.4, drawn: h => (2 * 75) / Math.hypot(LW, h), label: "Bar thickness" },
+  border: { min: 0.02, max: 0.3, drawn: () => 0.1, label: "Border thickness" },
+}
+/** Where the Nordic cross's upright can go: the middle of it, as a share of the flag's width. */
+export const CROSS_X_MIN = 0.12, CROSS_X_MAX = 0.88
+/** Where a Nordic cross's upright is drawn: its middle half the height in from the hoist. */
+export const crossXDrawn = (h: number) => h / 2 / LW
+/** The bar settings for a layout base, or null when it has no bars to change. */
+export const barsFor = (base: string) => (base.startsWith("layout:") ? BAR_LAYOUTS[base.slice(7)] ?? null : null)
+
+const clampN = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+/** Bars as a design keeps them: three decimals, within the layout's limits; null when there's nothing set. */
+export function cleanBars(raw: unknown, base: string): Bars | null {
+  const spec = barsFor(base)
+  if (!spec || !raw || typeof raw !== "object" || Array.isArray(raw)) return null
+  const { w, x } = raw as { w?: unknown; x?: unknown }
+  const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v)
+  const out: Bars = {}
+  if (num(w)) out.w = +clampN(w, spec.min, spec.max).toFixed(3)
+  if (num(x) && base === "layout:nordic") out.x = +clampN(x, CROSS_X_MIN, CROSS_X_MAX).toFixed(3)
+  return out.w !== undefined || out.x !== undefined ? out : null
+}
+/** The design with these bars (cleaned), or without any when `bars` is unset or empty. */
+export function withBars<D extends Pick<Design, "base" | "bars">>(d: D, bars: Bars | undefined | null): D {
+  const b = bars ? cleanBars(bars, d.base) : null
+  if (b) return { ...d, bars: b }
+  if (!("bars" in d)) return d
+  const { bars: _b, ...rest } = d
+  return rest as D
+}
+
+/** A Nordic cross `t` thick (flag units) with its upright's middle at `cx`, kept clear of the edges. */
+function nordicPath(h: number, t: number, cx: number): string {
+  const x0 = clampN(cx - t / 2, h * 0.02, LW - t - h * 0.02), y0 = h / 2 - t / 2
+  return crossOutline(x0, x0 + t, y0, y0 + t, LW, h)
+}
+/** A saltire whose bands are `t` thick (flag units), square across each band. */
+function saltirePath(h: number, t: number): string {
+  const half = t / 2, diag = Math.hypot(LW, h)
+  return saltireOutline(Math.min(LW * 0.45, half * diag / h), Math.min(h * 0.45, half * diag / LW), LW, h)
+}
+
+export const LAYOUTS: { id: string; name: string; body: (h: number, bars?: Bars) => string; parts: string[]; stripes?: { dir: "h" | "v"; colors: string[] } }[] = [
   { id: "plain", name: "Plain field", parts: ["Field"], body: h => rect(0, 0, LW, h, B) },
   { id: "bicolour", name: "Bicolour", parts: ["Top band", "Bottom band"], body: h => band("h", 0, h / 2, h, Wt) + band("h", h / 2, h, h, R), stripes: { dir: "h", colors: [Wt, R] } },
   { id: "tricolour-h", name: "Horizontal tricolour", parts: ["Top band", "Middle band", "Bottom band"], body: h => band("h", 0, h / 3, h, R) + band("h", h / 3, 2 * h / 3, h, Wt) + band("h", 2 * h / 3, h, h, G), stripes: { dir: "h", colors: [R, Wt, G] } },
   { id: "tricolour-v", name: "Vertical tricolour", parts: ["Hoist band", "Centre band", "Fly band"], body: h => band("v", 0, 300, h, B) + band("v", 300, 600, h, Wt) + band("v", 600, 900, h, R), stripes: { dir: "v", colors: [B, Wt, R] } },
-  { id: "nordic", name: "Nordic cross", parts: ["Field", "Cross"], body: h => rect(0, 0, LW, h, B) + shapePath(crossOutline(h * 5 / 12, h * 7 / 12, h * 5 / 12, h * 7 / 12, LW, h), Y) },
-  { id: "cross", name: "Centred cross", parts: ["Field", "Cross"], body: h => rect(0, 0, LW, h, Wt) + shapePath(crossOutline(LW / 2 - h / 10, LW / 2 + h / 10, h * 2 / 5, h * 3 / 5, LW, h), R) },
-  { id: "saltire", name: "Saltire", parts: ["Field", "Saltire"], body: h => rect(0, 0, LW, h, B) + shapePath(saltireOutline(75, 50, LW, h), Wt) },
+  { id: "nordic", name: "Nordic cross", parts: ["Field", "Cross"], body: (h, b) => rect(0, 0, LW, h, B) + shapePath(!b
+    ? crossOutline(h * 5 / 12, h * 7 / 12, h * 5 / 12, h * 7 / 12, LW, h)
+    : nordicPath(h, h * (b.w ?? 1 / 6), LW * (b.x ?? crossXDrawn(h))), Y) },
+  { id: "cross", name: "Centred cross", parts: ["Field", "Cross"], body: (h, b) => rect(0, 0, LW, h, Wt) + shapePath(b?.w === undefined
+    ? crossOutline(LW / 2 - h / 10, LW / 2 + h / 10, h * 2 / 5, h * 3 / 5, LW, h)
+    : crossOutline(LW / 2 - h * b.w / 2, LW / 2 + h * b.w / 2, h / 2 - h * b.w / 2, h / 2 + h * b.w / 2, LW, h), R) },
+  { id: "saltire", name: "Saltire", parts: ["Field", "Saltire"], body: (h, b) => rect(0, 0, LW, h, B) + shapePath(b?.w === undefined ? saltireOutline(75, 50, LW, h) : saltirePath(h, h * b.w), Wt) },
   { id: "canton", name: "Canton", parts: ["Field", "Canton"], body: h => rect(0, 0, LW, h, R) + rect(0, 0, 400, h / 2, B) },
   { id: "triangle", name: "Hoist triangle", parts: ["Top band", "Bottom band", "Triangle"], body: h => band("h", 0, h / 2, h, Wt) + band("h", h / 2, h, h, R) + poly(`0,0 ${n2(h * 0.75)},${n2(h / 2)} 0,${h}`, B) },
   // The upper triangle is the whole field; the lower one is laid over it.
@@ -201,7 +271,9 @@ export const LAYOUTS: { id: string; name: string; body: (h: number) => string; p
     rect(0, 0, LW, h, R, [0, 0, LW / 2, h / 2]) + rect(LW / 2, 0, LW / 2, h, Wt, [LW / 2, 0, LW / 2, h / 2])
     + rect(0, h / 2, LW, h / 2, Wt, [0, h / 2, LW / 2, h / 2]) + rect(LW / 2, h / 2, LW / 2, h / 2, R) },
   { id: "disc", name: "Disc", parts: ["Field", "Disc"], body: h => rect(0, 0, LW, h, Wt) + `<circle cx="${LW / 2}" cy="${n2(h / 2)}" r="${n2(h * 0.3)}" fill="${R}"/>` },
-  { id: "border", name: "Bordered", parts: ["Border", "Centre"], body: h => rect(0, 0, LW, h, Y) + rect(h / 10, h / 10, LW - h / 5, h * 0.8, G) },
+  { id: "border", name: "Bordered", parts: ["Border", "Centre"], body: (h, b) => rect(0, 0, LW, h, Y) + (b?.w === undefined
+    ? rect(h / 10, h / 10, LW - h / 5, h * 0.8, G)
+    : rect(h * b.w, h * b.w, LW - 2 * h * b.w, h - 2 * h * b.w, G)) },
   { id: "stripes", name: "Five stripes", parts: [1, 2, 3, 4, 5].map(i => `Stripe ${i}`), body: h => [0, 1, 2, 3, 4].map(i => band("h", i * h / 5, (i + 1) * h / 5, h, i % 2 ? Wt : B)).join(""), stripes: { dir: "h", colors: [B, Wt, B, Wt, B] } },
 ]
 
@@ -251,9 +323,9 @@ export function stripesDesign(dir: "h" | "v", colors: string[], name: string): D
   return d
 }
 
-export const layoutSvg = (body: (h: number) => string, ratio = 1.5) => {
+export const layoutSvg = (body: (h: number, bars?: Bars) => string, ratio = 1.5, bars?: Bars) => {
   const h = Math.round(LW / ratio)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LW} ${h}">${body(h)}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LW} ${h}">${body(h, bars)}</svg>`
 }
 
 /** Flag shapes, height:width, squarest first, each with a flag that uses it. */
@@ -1386,34 +1458,108 @@ export function backdropColour(colours: string[]): string {
 
 const baseCache = new Map<string, Promise<string>>()
 
+const getSvg = (url: string) => fetch(url).then(r => {
+  if (!r.ok) throw new Error(String(r.status))
+  return r.text()
+}).then(t => { if (!t.includes("<svg")) throw new Error("not svg"); return t })
+
 /** The raw SVG text behind a design's base. Self-hosted first, flagcdn as backup. */
-export function loadBase(d: Pick<Design, "base" | "ratio" | "stripes">): Promise<string> {
+export function loadBase(d: Pick<Design, "base" | "ratio" | "stripes" | "bars">): Promise<string> {
   const { base, ratio } = d
   if (base === "stripes") return Promise.resolve(stripesSvg(d.stripes ?? { dir: "h", w: [1, 1, 1] }, ratio))
   if (base.startsWith("layout:")) {
     const l = LAYOUTS.find(x => x.id === base.slice(7)) ?? LAYOUTS[0]
-    return Promise.resolve(layoutSvg(l.body, ratio))
+    return Promise.resolve(layoutSvg(l.body, ratio, barsFor(base) ? d.bars : undefined))
   }
   let p = baseCache.get(base)
   if (p) return p
-  const code = base.replace(/^(flag|real):/, "").toLowerCase().replace(/[^a-z-]/g, "")
-  const get = (url: string) => fetch(url).then(r => {
-    if (!r.ok) throw new Error(String(r.status))
-    return r.text()
-  }).then(t => { if (!t.includes("<svg")) throw new Error("not svg"); return t })
-  const quizArt = () => get(`/flags/${code}.svg`).catch(() => get(`https://flagcdn.com/${code}.svg`))
-  const real = base.startsWith("real:") ? STUDIO_FLAGS[code] : undefined
-  p = (real ? get(real[0]).catch(quizArt) : quizArt()).then(t => { primeBase(base, t); return t })
+  if (isCodexBase(base)) p = loadCodexBase(base).then(t => { primeBase(base, t); return t })
+  else {
+    const code = base.replace(/^(flag|real):/, "").toLowerCase().replace(/[^a-z-]/g, "")
+    const quizArt = () => getSvg(`/flags/${code}.svg`).catch(() => getSvg(`https://flagcdn.com/${code}.svg`))
+    const real = base.startsWith("real:") ? STUDIO_FLAGS[code] : undefined
+    p = (real ? getSvg(real[0]).catch(quizArt) : quizArt()).then(t => { primeBase(base, t); return t })
+  }
   p.catch(() => baseCache.delete(base))
   baseCache.set(base, p)
   return p
 }
 
 /** Bases drawn in code (layouts, stripes) need no download. */
-export function baseTextSync(d: Pick<Design, "base" | "ratio" | "stripes">): string | null {
+export function baseTextSync(d: Pick<Design, "base" | "ratio" | "stripes" | "bars">): string | null {
   if (d.base === "stripes") return stripesSvg(d.stripes ?? { dir: "h", w: [1, 1, 1] }, d.ratio)
-  if (d.base.startsWith("layout:")) return layoutSvg((LAYOUTS.find(x => x.id === d.base.slice(7)) ?? LAYOUTS[0]).body, d.ratio)
+  if (d.base.startsWith("layout:")) return layoutSvg((LAYOUTS.find(x => x.id === d.base.slice(7)) ?? LAYOUTS[0]).body, d.ratio, barsFor(d.base) ? d.bars : undefined)
   return null
+}
+
+// ── Flags from the Codex ───────────────────────────────────────────────────
+// "Redesign this flag" in the Codex (and Templates → From the Codex) starts
+// from any flag in it: its own file, numbered into parts like a real flag's,
+// so every shape can be recoloured, shuffled and lifted out. The base names it
+// by a short id (src/utils/codexRemix.ts) that src/data/codexRemix.ts turns
+// back into the file, from the same data the Codex shows.
+//
+// A file that isn't drawn in shapes (a PNG, a JPEG) is a picture: the flag is
+// that picture, filling it, with no parts to recolour (isPictureBase). So is
+// an SVG too big to edit shape by shape (over MAX_VECTOR: a few historical
+// banners are megabytes of embroidery), drawn once into a picture. Either way
+// the picture rides inside the base as a data URL, so exports and thumbnails
+// show it.
+
+/** SVG text over this many characters is drawn into a picture instead (36 of the Codex's 4,000 SVGs). */
+export const MAX_VECTOR = 1_000_000
+const PICTURE_WIDTH = 1600
+
+/** Whether a loaded base is a picture (a raster flag), with nothing to recolour. */
+export const isPictureBase = (text: string | null | undefined) => !!text && /^<svg\b[^>]*\sdata-picture="1"/.test(text)
+
+/** A flag file made safe to put in the page: no scripts, embedded HTML,
+ *  event handlers or links. Commons already refuses files with any of these;
+ *  this keeps it that way. The same file always comes out the same, so its
+ *  part numbers never change. */
+export function cleanSvg(text: string): string {
+  return text
+    .replace(/<script\b[\s\S]*?<\/script\s*>/gi, "")
+    .replace(/<foreignObject\b[\s\S]*?<\/foreignObject\s*>/gi, "")
+    .replace(/<(\/?)a\b([^>]*)>/g, (_m, close: string, attrs: string) => (close ? "</g>" : `<g${attrs.replace(/\s(?:xlink:)?href\s*=\s*("[^"]*"|'[^']*')/g, "")}>`))
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, "")
+    .replace(/((?:xlink:)?href\s*=\s*["'])\s*javascript:[^"']*/gi, "$1#")
+}
+
+/** A picture as a flag file: one image filling it, at its own shape. */
+export function pictureSvg(uri: string, w: number, h: number): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" data-picture="1">`
+    + `<image href="${escAttr(uri)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"/></svg>`
+}
+
+const pictureOf = async (blob: Blob): Promise<string> => {
+  const uri = await blobUri(blob)
+  const img = new Image()
+  img.src = uri
+  await img.decode()
+  if (!(img.naturalWidth > 0 && img.naturalHeight > 0)) throw new Error("no picture")
+  return pictureSvg(uri, img.naturalWidth, img.naturalHeight)
+}
+
+/** A Codex flag's file as a base: its shapes, or a picture of it. */
+async function loadCodexBase(base: string): Promise<string> {
+  const { resolveRemix } = await import("../data/codexRemix")
+  const src = await resolveRemix(base)
+  if (!src) throw new Error("not in the Codex")
+  if (src.picture) {
+    const r = await fetch(src.url)
+    if (!r.ok) throw new Error(String(r.status))
+    return pictureOf(await r.blob())
+  }
+  const text = cleanSvg(await getSvg(src.url))
+  if (text.length <= MAX_VECTOR) return text
+  // Too big to edit shape by shape: drawn once, at its own shape, into a picture.
+  const doc = new DOMParser().parseFromString(text, "image/svg+xml")
+  const root = doc.documentElement
+  if (!root || root.nodeName !== "svg") throw new Error("not svg")
+  const h = fitRoot(root)
+  const png = await svgToPng(new XMLSerializer().serializeToString(root), PICTURE_WIDTH, h)
+  return pictureOf(png)
 }
 
 /** An SVG file's own width/height, the way a browser sizes it. */
@@ -1428,6 +1574,12 @@ export function svgOwnRatio(text: string): number {
 
 /** The template base for a country: official artwork when we have it. */
 export const countryBase = (code: string) => (STUDIO_FLAGS[code.toLowerCase()] ? "real:" : "flag:") + code.toLowerCase()
+/** The base a remix starts from: a country's official artwork, when there is
+ *  some, for its quiz artwork (flag:<code>, from the Codex); any other as it is. */
+export const studioBase = (base: string) => {
+  const code = /^flag:([a-z]{2,3})$/.exec(base)?.[1]
+  return code && STUDIO_FLAGS[code] ? `real:${code}` : base
+}
 
 // ── Composing ──────────────────────────────────────────────────────────────
 
@@ -2074,7 +2226,7 @@ export function withDuplicate(list: Design[], id: string, now = Date.now()): { l
 }
 
 /** The colours of a drawn (layout or stripes) base, part by part, after the design's changes. */
-export function drawnFills(d: Pick<Design, "base" | "ratio" | "stripes" | "parts">): string[] {
+export function drawnFills(d: Pick<Design, "base" | "ratio" | "stripes" | "bars" | "parts">): string[] {
   const text = baseTextSync(d) ?? ""
   const parts = migrateParts(d.base, d.parts)
   return [...text.matchAll(/fill="([^"]+)"/g)].map((m, i) => (parts[i]?.f ?? m[1]).toLowerCase())
@@ -2277,6 +2429,9 @@ export function encodeDesign(d: Design): string {
     }),
     ...(d.ratio ? { r: +d.ratio.toFixed(4) } : {}),
     ...(d.stripes ? { s: { d: d.stripes.dir, w: d.stripes.w.map(n => +n.toFixed(3)) } } : {}),
+    // A cross layout's bars, {w: thickness, x: where the Nordic cross's upright
+    // is} (see Bars), only when they're set: a link without them is as it always was.
+    ...(cleanBars(d.bars, d.base) ? { g: cleanBars(d.bars, d.base) } : {}),
     ...(d.motto ? { m: d.motto.slice(0, 80) } : {}),
     ...(linkNation(d.nation) ? { f: linkNation(d.nation) } : {}),
   }
@@ -2325,7 +2480,9 @@ export function decodeDesign(s: string): Design | null {
       ? { dir: st.d, w: st.w } : base === "stripes" ? { dir: "h", w: [1, 1, 1] } : undefined
     const motto = typeof json.m === "string" ? json.m.slice(0, 80) : undefined
     const nation = readNation(json.f)
-    return { id: newId(), name, base, parts: migrateParts(base, parts), overlays, updated: Date.now(), ...(ratio ? { ratio } : {}), ...(stripes ? { stripes } : {}), ...(motto ? { motto } : {}), ...(nation ? { nation } : {}) }
+    const bars = cleanBars(json.g, base)
+    return { id: newId(), name, base, parts: migrateParts(base, parts), overlays, updated: Date.now(), ...(ratio ? { ratio } : {}), ...(stripes ? { stripes } : {}),
+      ...(bars ? { bars } : {}), ...(motto ? { motto } : {}), ...(nation ? { nation } : {}) }
   } catch { return null }
 }
 
@@ -2349,7 +2506,7 @@ interface Store { current: Design | null; saved: Design[] }
 export function designKey(d: Design): string {
   const pic = (src: string) => `${src.length}:${src.slice(0, 48)}:${src.slice(-48)}`
   return JSON.stringify([d.name, d.base, d.ratio ?? null, d.stripes ?? null, d.motto ?? "", d.nation ?? null, d.parts ?? {},
-    (d.overlays ?? []).map(o => (o.src ? { ...o, src: pic(o.src) } : o)), ...(d.baseLocked ? ["locked"] : [])])
+    (d.overlays ?? []).map(o => (o.src ? { ...o, src: pic(o.src) } : o)), ...(d.baseLocked ? ["locked"] : []), ...(d.bars ? [{ bars: d.bars }] : [])])
 }
 
 /** Where the flag being edited stands with My flags: not in it ("new"), in it
