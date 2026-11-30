@@ -4,6 +4,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-11-30",
+    title: "Tidier flag lists and a Mega Codex button up top",
+    items: [
+      "The Historical flags and Identity flags pages now list their flags as tidy bullet lists instead of long runs of links.",
+      "What's new links now open the patch notes in the app.",
+      "The Mega Codex button sits at the top of Beyond countries in the Codex.",
+      "Crown & Succession is marked Beta on Today, and there's a card for anyone who'd like to advertise on Globalio.",
+    ],
+  },
+  {
     date: "2026-11-29",
     title: "A livelier Flag Gacha, steadier Fun Facts",
     items: [
