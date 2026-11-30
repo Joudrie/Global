@@ -40,8 +40,11 @@
 //    the emblem's article in the country's own Wikipedia, then the German,
 //    French, Spanish and Russian ones, and Commons' "Historical coats of arms
 //    of …" categories (their captions only date images; the file title must
-//    say whose arms they are). The rest show "coming soon". Run with --why to
-//    see every image's verdict.
+//    say whose arms they are). For the countries still bare after that,
+//    FORMER_HAND lists former arms checked by hand (with their sources), and
+//    FORMER_NOTE the line shown when a country has none ("Unchanged since
+//    1875"). Anything left shows "coming soon". Run with --why to see every
+//    image's verdict.
 // 5. Wikimedia Commons: each file's page, author and licence (extmetadata).
 //    Files that aren't on Commons or aren't public domain, Creative Commons or
 //    another free licence that asks only for credit ({{Attribution}}, a
@@ -155,6 +158,70 @@ const FORMER_DROP = new Set([
 ])
 // Former national emblems that the word filters would throw out ("royal").
 const FORMER_ALLOW = new Set(['Royal Seal of the Kingdom of Laos.svg', 'Coat of arms of the Kingdom of Libya.svg'])
+// Checked by hand (2026-11): former arms for countries whose articles the
+// rules above leave bare. Each still needs a free licence on Commons; `why`
+// says where the name and years come from (printed with --dump). Undated ones
+// have no source that dates them; their note says what is known.
+const FORMER_HAND = {
+  AR: [{ file: 'Coat of arms of the United Provinces of the Rio de la Plata.svg', name: 'Seal of the General Constituent Assembly', from: 1813, to: 1944, note: 'Argentina\'s first coat of arms, the seal of the assembly of 1813. It was drawn many ways until a 1944 decree fixed today\'s version.', why: 'en "Coat of arms of Argentina": established in its current form in 1944, origins in the seal of the General Constituent Assembly of 1813 (this file\'s caption there)' }],
+  BE: [{ file: 'Coat of arms of United Belgian States.svg', name: 'Coat of arms of the United Belgian States', from: 1790, to: 1790, note: 'The arms of the short-lived republic of the Brabant Revolution in 1790, forty years before Belgian independence.', why: 'en "Coat of arms of Belgium" gallery; Commons: "Coat of arms of United Belgian States (1790)"' }],
+  CH: [
+    { file: 'XIX Cantone coa.svg', name: 'Arms of the Swiss Confederation of 19 cantons', from: 1803, to: 1814, note: 'Switzerland had no official arms under Napoleon\'s Act of Mediation; coins of the 19 cantons showed this shield for the confederation.', why: 'en "Coat of arms of Switzerland": "the heraldic emblem used during 1803–1814 as shown on cantonal coins"' },
+    { file: 'Siegel Helvetische Republik Kleiner Rath.svg', name: 'Seal of the Helvetic Republic', from: 1798, to: 1803, note: 'William Tell and his son with the apple: the seal Napoleon\'s Helvetic Republic adopted on 12 May 1798 (this copy is the Small Council\'s).', why: 'en "Coat of arms of Switzerland": adopted 12 May 1798, gone with the republic five years later' },
+  ],
+  DK: [
+    { file: 'Royal coat of arms of Denmark (1948–1972).svg', name: 'Greater coat of arms of Denmark', from: 1948, to: 1959, note: 'The state\'s greater arms until 1959, when they became the royal family\'s alone. Iceland\'s falcon left them in 1948.', why: 'da "Danmarks rigsvåben": two state arms until 1959; the falcon removed in 1948' },
+    { file: 'Royal coat of arms of Denmark (1903–1948).svg', name: 'Greater coat of arms of Denmark', from: 1903, to: 1948, note: 'With Iceland\'s falcon, which replaced the stockfish in 1903.', why: 'da "Danmarks rigsvåben": "Det store rigsvåben som benyttet 1903–1948"' },
+    { file: 'Royal coat of arms of Denmark (1819–1903).svg', name: 'Greater coat of arms of Denmark', from: 1819, to: 1903, note: 'As set by Frederick VI in 1819, with Iceland\'s stockfish.', why: 'da "Danmarks rigsvåben": introduced by Frederik 6. in 1819; the stockfish until 1903' },
+  ],
+  FM: [{ file: 'Trust Territory of the Pacific Islands seal.svg', name: 'Seal of the Trust Territory of the Pacific Islands', note: 'The seal of the United Nations trust territory, run by the United States, that Micronesia belonged to until 1986. Micronesia\'s own seal resembles it.', why: 'en "Seal of the Federated States of Micronesia": "It resembles the previous seal of the Trust Territory of the Pacific Islands"' }],
+  HN: [{ file: 'Escudo del Estado de Honduras.jpg', name: 'Coat of arms of the State of Honduras', from: 1825, to: 1866, note: 'Decreed on 3 October 1825, while Honduras was a state of the Federal Republic of Central America, and modified in 1866.', why: 'es "Escudo de Honduras": created by decree of 3 October 1825, modified by decree no. 7 of 16 February 1866' }],
+  ID: [{ file: 'Winner Republik Indonesia Serikat (United States of Indonesia) COA 1950.jpg', name: 'Garuda Pancasila as first adopted', from: 1950, to: 1951, note: 'Adopted on 11 February 1950 without a crest and with the talons placed differently. The final design became official in 1951.', why: 'en "National emblem of Indonesia" (this file\'s caption); id "Lambang negara Indonesia": Government Regulation No. 66 of 1951' }],
+  MH: [
+    { file: 'Marshal island.png', name: 'Seal of the Government of the Marshall Islands', note: 'An earlier version of the seal, with "Government of the Marshall Islands" on its ring.', why: 'en "Seal of the Marshall Islands": "Seal of the Marshall Islands (old)"' },
+    { file: 'Trust Territory of the Pacific Islands seal.svg', name: 'Seal of the Trust Territory of the Pacific Islands', note: 'The seal of the United Nations trust territory, run by the United States, that the Marshall Islands belonged to until 1986.', why: 'the Marshall Islands were part of the trust territory (en "Trust Territory of the Pacific Islands")' },
+  ],
+  MV: [{ file: 'Emblem of republic of Maldives 1940-1990.png', name: 'Emblem of the Maldives with a silver crescent', note: 'The first design, from the 1940s, had a silver crescent and star. They turned gold in 1995.', why: 'en "Emblem of the Maldives": pale blue and white (silver) at its first design in the 1940s, gold from late July 1995' }],
+  PS: [{ file: 'Coat of arms of the Palestinian National Authority.svg', name: 'Coat of arms of the Palestinian National Authority', note: 'It read "Palestinian Authority" instead of "Palestine", and was dropped after Palestine became a U.N. observer state in 2012.', why: 'en "Coat of arms of Palestine": discontinued after 29 November 2012' }],
+  SE: [{ file: 'Sweden greater coat of arms.jpg', name: 'Great coat of arms of Sweden', from: 1844, to: 1908, note: 'The great arms as they looked from 1844 until the 1908 law that fixed them for the first time.', why: 'sv "Sveriges riksvapen": "Sveriges stora riksvapen som det såg ut 1844–1908"; the law of 15 May 1908' }],
+  SM: [{ file: 'Coat of arms of San Marino (before 2011).svg', name: 'Coat of arms of San Marino', from: 1862, to: 2011, note: 'The arms as drawn before a 2011 law standardised them. A decree of 1862 made them official and added the crown.', why: 'en "Coat of arms of San Marino": decree of 6 April 1862; standardised 22 July 2011 (this file is its "before 2011")' }],
+  SO: [
+    { file: 'Badge of British Somaliland (1950–1952).svg', name: 'Badge of British Somaliland', from: 1950, to: 1952, note: 'The British protectorate in the north, which joined the south to form Somalia in 1960.', why: 'de "Wappen Somalias": granted 18 December 1950; file title 1950–1952' },
+    { file: 'Coat of arms of Italian Somaliland.png', name: 'Coat of arms of Italian Somaliland (colony)', note: 'Granted to the Italian colony in 1919. Its leopard and star passed into today\'s arms.', why: 'de "Wappen Somalias" (3 April 1919) and it "Stemma della Somalia" (8 June 1919), changed in the 1930s' },
+  ],
+  SS: [{ file: 'Seal of the Government of Southern Sudan (2005-2011, color).svg', name: 'Seal of the Government of Southern Sudan', from: 2005, to: 2011, note: 'The autonomous government set up by the 2005 peace agreement, until independence in 2011.', why: 'file title 2005–2011; en "Coat of arms of South Sudan": adopted in July 2011 on independence' }],
+  ST: [
+    { file: 'Coat of arms of São Tomé and Príncipe (1951–1975).svg', name: 'Coat of arms of Portuguese São Tomé and Príncipe (colony)', from: 1951, to: 1975, note: 'As an overseas province of Portugal, until independence in 1975.', why: 'Commons: 11 June 1951 – 12 July 1975' },
+    { file: 'Coat of arms of São Tomé and Príncipe (1935–1951).svg', name: 'Coat of arms of Portuguese São Tomé and Príncipe (colony)', from: 1935, to: 1951, note: 'As a Portuguese colony.', why: 'Commons: 8 May 1935 – 11 June 1951' },
+  ],
+  TD: [{ file: 'Armoiries du Tchad (1960-1970).gif', name: 'Seal of Chad', from: 1960, to: 1970, note: 'Chad\'s state seal, its only emblem until the coat of arms of 1970. It is still used as the seal.', why: 'de "Wappen des Tschad": the state seal until the end of the 1960s, arms from 1970; file title 1960–1970' }],
+  TR: [{ file: 'Coat of arms of the Ottoman Empire (1882–1922).svg', name: 'Coat of arms of the Ottoman Empire', from: 1882, to: 1922, note: 'Created in 1882 and dropped when the sultanate was abolished in 1922. Turkey has adopted no coat of arms since.', why: 'en "Emblems of Turkey": no longer used after the abolition of the sultanate (1 November 1922); file title 1882–1922' }],
+  TV: [{ file: 'Coat of arms of the Gilbert and Ellice Islands (1937-1979).svg', name: 'Coat of arms of the Gilbert and Ellice Islands (colony)', from: 1937, to: 1975, note: 'Granted in 1937 to the colony that Tuvalu, as the Ellice Islands, belonged to until 1975.', why: 'en "Coat of arms of Tuvalu": granted in 1937; the Ellice Islands separated on 1 October 1975' }],
+  VA: [
+    { file: 'Coat of arms of Vatican City (2001–2023).svg', name: 'Coat of arms of Vatican City', from: 2001, to: 2023, note: 'As described by the Fundamental Law in force from 2001 to 2023.', why: 'en "Coat of arms of Vatican City"' },
+    { file: 'Coat of arms of Vatican City (1929).svg', name: 'Coat of arms of Vatican City', from: 1929, to: 2001, note: 'As first adopted by the Fundamental Law of 7 June 1929.', why: 'en "Coat of arms of Vatican City"' },
+  ],
+  XK: [{ file: 'Coat of arms of the PISG of Kosovo.svg', name: 'Emblem of the Provisional Institutions of Self-Government', from: 2003, to: 2008, note: 'Used by Kosovo\'s institutions under United Nations administration, from 2003 until independence in 2008.', why: 'en "Emblem of Kosovo": adopted in 2003 for the Provisional Institutions of Self-Government; independence on 17 February 2008' }],
+}
+// Checked by hand (2026-11): countries with no former national arms to show,
+// and the line the Codex shows instead of "coming soon". Shown only while the
+// country has no former arms.
+const FORMER_NOTE = {
+  BT: { note: 'In this form since 1980.', why: 'de "Wappen Bhutans": "in dieser Form seit 1980 in Gebrauch"' },
+  DJ: { note: 'No earlier national emblem: it was introduced at independence in 1977.', why: 'en and de "Emblem of Djibouti": introduced after independence on 27 June 1977' },
+  GA: { note: 'Unchanged since its adoption in 1963.', why: 'en "Coat of arms of Gabon": adopted 15 July 1963' },
+  IL: { note: 'No earlier emblem: adopted in February 1949, the year after independence.', why: 'en "Emblem of Israel": officially adopted on 10 February 1949' },
+  JO: { note: 'Unchanged since 1921: Transjordan\'s arms, kept at independence in 1946.', why: 'en "Coat of arms of Jordan": adopted by Abdullah I in 1921, still used after 1946' },
+  JP: { note: 'No earlier emblem: the chrysanthemum has stood for the emperor since the 13th century, officially since 1926.', why: 'en "Imperial crest of Japan": 13th century (de facto), 21 October 1926 (de jure)' },
+  LI: { note: 'Unchanged since 1957, when this version was introduced.', why: 'de "Wappen Liechtensteins": eingeführt am 4. Juni 1957' },
+  LU: { note: 'The lion dates from 1235; a 1972 law fixed today\'s greater, middle and lesser arms.', why: 'en "Coat of arms of Luxembourg": "1235, current in 1972"; de: law of 23 June 1972' },
+  MC: { note: 'Unchanged since 1858.', why: 'de "Wappen Monacos": seit 1858 verwendet' },
+  NE: { note: 'Unchanged since Niger first adopted it, around independence.', why: 'sources disagree on the year: en 1958, fr 1959, de 1 December 1962' },
+  OM: { note: 'In use since the mid-18th century, first as the Al Said dynasty\'s emblem.', why: 'en "National emblem of Oman": first designed in the mid-18th century' },
+  SZ: { note: 'No earlier coat of arms: adopted at independence in 1968.', why: 'en "Coat of arms of Eswatini": adopted 1968; de: introduced at independence' },
+  TO: { note: 'Unchanged since 1875, when the constitution created it.', why: 'en "Coat of arms of Tonga": designed in 1875 with the constitution' },
+  US: { note: 'Unchanged in design since 1782; only the seal\'s engraved dies have been recut.', why: 'en "Great Seal of the United States": the current die is the seventh engraving of the 1782 design' },
+}
 
 // ── HTTP, cached ─────────────────────────────────────────────────────────────
 fs.mkdirSync(CACHE_DIR, { recursive: true })
@@ -739,7 +806,7 @@ function authorFrom(value) {
     .replace(/^(?:author\s+)?of this (?:vector )?(?:depiction|image|file|version|drawing)\s*:\s*/i, '') // "of this vector depiction: David Liuzzo"
     .replace(/\s*\(\s*[a-z]{2,3}\s*:\s*[^()]*\)/gi, '') // "Sputniktilt ( de:Sputniktilt )": the same name on another wiki
     .replace(/^(Original|Author|Image|Autor of SVG image|Original Author)\s*:\s*/i, '').replace(/^:\s*/, '')
-    .replace(/^(File\s*:\s*)?[^:]+\.(svg|png|jpe?g)\S*\s*(:|by)\s*/i, '') // "File:X.svg : Someone", "X.svg by Someone"
+    .replace(/^(File\s*:\s*)?[^:]+\.(svg|png|jpe?g|gif)\S*\s*(:|by)\s*/i, '') // "File:X.svg : Someone", "X.svg by Someone"
     .replace(/\s*dyskusja\s+Mail\b.*$/i, '').replace(/\s*\d{1,2}:\d{2}, \d{1,2} \w+ \d{4} \(UTC\)/g, '')
     .replace(/\S+@\S+\.[a-z]{2,}/gi, '') // no e-mail addresses in credits
     .replace(/\bUnknown(\s+Unknown)+\b/gi, 'Unknown').replace(/\b(Unknown author)(\s+\1)+/gi, '$1')
@@ -854,6 +921,19 @@ if (bare.length) {
   }
 }
 const info = await commonsInfo([...picks.map(p => p.file), ...[...formers.values()].flatMap(x => x.former.map(y => y.file))])
+// The hand-checked former arms (FORMER_HAND), asked for on their own so the
+// list above, and so its cached answers, stay as they were.
+const handFiles = Object.values(FORMER_HAND).flat().map(x => normFile(x.file)).filter(f => !(f in info))
+Object.assign(info, await commonsInfo(handFiles))
+const byYear = (a, b) => (a.from === undefined) - (b.from === undefined) || (b.from ?? 0) - (a.from ?? 0) || (b.to ?? 0) - (a.to ?? 0)
+for (const [code, list] of Object.entries(FORMER_HAND)) {
+  const f = formers.get(code)
+  if (!f) { notes.push(`${code}: FORMER_HAND for a country without arms`); continue }
+  const have = new Set(f.former.map(x => x.file))
+  const add = list.filter(x => !have.has(normFile(x.file))).map(x => ({ ...x, file: normFile(x.file), via: `checked by hand: ${x.why}` }))
+  f.former = [...f.former, ...add].sort(byYear)
+}
+for (const code of Object.keys(FORMER_NOTE)) if (formers.get(code)?.former.length) notes.push(`${code}: has former arms now; FORMER_NOTE not shown`)
 const entries = []
 const left = [] // former files left out for their licence
 const licences = {}
@@ -891,7 +971,7 @@ for (const p of picks) {
     writePng(await download(fi), path.join(PUB, `${code}-${n}.png`), SIZES.former)
     licences[fl.licence] = (licences[fl.licence] ?? 0) + 1
     const out = path.join(PUB, `${code}-${n}.png`)
-    former.push({ name: x.name, ...(x.from !== undefined ? { from: x.from, to: x.to } : {}), src: `/arms/${code}-${n}.png`, ...(isLight(out) ? { light: true } : {}), commons: commonsPage(fi), author: authorOf(fi), licence: fl.licence, ...(fl.url ? { licenceUrl: fl.url } : {}), _via: x.via })
+    former.push({ name: x.name, ...(x.from !== undefined ? { from: x.from, to: x.to } : {}), ...(x.note ? { note: x.note } : {}), src: `/arms/${code}-${n}.png`, ...(isLight(out) ? { light: true } : {}), commons: commonsPage(fi), author: authorOf(fi), licence: fl.licence, ...(fl.url ? { licenceUrl: fl.url } : {}), _via: x.via })
   }
   if (cut) notes.push(`${p.f.code}: ${cut} older former arms wait for a later pass`)
   // A former version newer than the adoption year means that year is the
@@ -912,6 +992,8 @@ for (const p of picks) {
     commons: commonsPage(ii), author: authorOf(ii), licence: lic.licence, ...(lic.url ? { licenceUrl: lic.url } : {}),
     source: p.source,
     former,
+    // No former arms to show: the hand-checked line instead of "coming soon".
+    ...(!former.length && FORMER_NOTE[p.f.code] ? { formerNote: FORMER_NOTE[p.f.code].note } : {}),
     _adoptedFrom: adopted?.from,
   })
 }
@@ -944,6 +1026,8 @@ export interface FormerArms extends ArmsCredit {
   /** Missing when no source dates it: the file names the country, nothing more. */
   from?: number
   to?: number
+  /** One or two sentences, for the hand-checked ones (FORMER_HAND in the script). */
+  note?: string
   src: string
   /** Mostly white or pale: shown on a darker backing. */
   light?: boolean
@@ -972,8 +1056,10 @@ export interface CountryArms extends ArmsCredit {
   article?: string
   /** How the image was chosen: "Wikipedia and Wikidata agree", "Wikipedia infobox"… */
   source: string
-  /** Newest first, undated ones last. Empty: not gathered yet ("coming soon"). */
+  /** Newest first, undated ones last. Empty: see formerNote, else not gathered yet ("coming soon"). */
   former: FormerArms[]
+  /** Shown when there are no former arms: "Unchanged since 1875, …" (FORMER_NOTE in the script). */
+  formerNote?: string
 }
 
 /** The countries covered so far, by English name. */
@@ -989,7 +1075,9 @@ fs.writeFileSync(OUT, ts)
 
 // ── Report ───────────────────────────────────────────────────────────────────
 const bytes = [...keep].reduce((n, f) => n + fs.statSync(f).size, 0)
-console.log(`${entries.length} countries with arms, ${skipped.length} skipped, ${entries.filter(e => e.former.length).length} with former arms (${entries.reduce((n, e) => n + e.former.length, 0)} images)`)
+console.log(`${entries.length} countries with arms, ${skipped.length} skipped, ${entries.filter(e => e.former.length).length} with former arms (${entries.reduce((n, e) => n + e.former.length, 0)} images), ${entries.filter(e => e.formerNote).length} with a note instead`)
+const soon = entries.filter(e => !e.former.length && !e.formerNote).map(e => e.code)
+console.log(`still "coming soon": ${soon.length ? soon.join(' ') : 'none'}`)
 console.log(`public/arms: ${keep.size} files, ${(bytes / 1024 / 1024).toFixed(2)} MB`)
 console.log('Licences:', Object.entries(licences).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ×${v}`).join(', '))
 for (const s of skipped) console.log(`skipped ${s.code}: ${s.reason}`)
