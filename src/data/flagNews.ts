@@ -62,7 +62,7 @@ export const FLAG_NEWS: FlagNewsItem[] = [
     place: "North Korea",
     code: "KP",
     kind: "changed",
-    body: "North Korea's flag is now 1 by 1.65 instead of 1 by 2, the first change to its shape since 1948. The new ratio is in Article 166 of the constitution revised in March 2026, and it came to light on 13 November when the state website Naenara published the text. The red star, the white disc and the stripes stay, though NK News noticed the white stripes are a little wider.",
+    body: "North Korea's flag is now 1 by 1.65 instead of 1 by 2, the first change to its shape since 1948. The new ratio is in Article 166 of North Korea's revised constitution, which came to light on 13 November when the state website Naenara published the text. The red star, the white disc and the stripes stay, though NK News noticed the white stripes are a little wider.",
     oldFlag: fp("Flag_of_North_Korea.svg"),
     newFlag: "/studio-flags/kp.svg",
     oldLabel: "Before (1:2)",
