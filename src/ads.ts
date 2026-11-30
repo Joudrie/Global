@@ -7,7 +7,7 @@
 //      "ca-pub-1234567890123456") and paste it into ADSENSE_CLIENT.
 //   2. Create one "display" ad unit per slot you want, copy each unit's
 //      slot ID (a ~10-digit number) into AD_SLOTS below.
-//   3. Commit + push — Netlify redeploys and the ads go live.
+//   3. Merge to main: globalio.app publishes it within about 15 minutes and the ads go live.
 //
 // AdSense also requires the site to be added & approved in your dashboard, and
 // a public privacy policy (we ship one at /privacy.html).

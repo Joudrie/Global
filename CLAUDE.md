@@ -11,7 +11,7 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
 
 - Sean never merges by hand. When a PR is ready (build passes, checks green), merge it yourself
   (squash). Don't leave PRs waiting on him.
-- After merging, deploy (see Deploys; deploys are paused right now).
+- After merging, globalio.app publishes itself within about 15 minutes (see Deploys); check it.
 
 ## Test site
 
@@ -21,17 +21,18 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
 
 ## Deploys
 
-- **PAUSED (2026-11-27). Do not run the `Deploy to Netlify` workflow until Sean says so.** The Netlify
-  site is on a team shared with a friend ("flexyn", 300 credits a month on the free plan). Each production
-  deploy costs about 15 credits, and running out pauses every site on that team, the friend's included.
-  Merging to `main` still updates the test site (GitHub Pages, free).
-
-- Netlify hosts the site, but it is **not** linked to GitHub: pushes never deploy by themselves.
-- Sean wants finished work live right away (2026-10-08): after a PR is merged and verified, run the
-  `Deploy to Netlify` workflow (`.github/workflows/deploy.yml`) on `main` yourself, then check the live
-  site. It builds on GitHub, deploys `dist/`, then checks ads.txt, /about/ and a 404.
-- Each deploy ships everything on `main`, including other sessions' merged work. Only merge work that
+- **globalio.app is on GitHub Pages (moved off Netlify 2026-11-30): publishing is free.** It is
+  published by the separate repo [Joudrie/Globalio](https://github.com/Joudrie/Globalio)
+  (`.github/workflows/publish.yml`), because Global's own Pages site is the test site. Every 15 minutes
+  it checks Global's `main` and publishes it if it changed; `deployed.txt` there (and
+  https://globalio.app/version.txt) is the commit being served. "Run workflow" on it publishes at once.
+- So merging to `main` puts the work on the test site right away and on globalio.app within about
+  15 minutes. Sean wants finished work live right away (2026-10-08): after merging, check the live site
+  (version.txt, ads.txt, /about/, a 404).
+- Each publish ships everything on `main`, including other sessions' merged work. Only merge work that
   is finished; never leave half-done work on `main`.
+- **Never use Netlify again** (the old "Deploy to Netlify" workflow is gone). Its free credits ran out
+  on a team shared with a friend ("flexyn"); a stray deploy could take the old site offline.
 
 ## What's new
 

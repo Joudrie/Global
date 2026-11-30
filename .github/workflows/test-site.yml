@@ -1,6 +1,7 @@
 # Publishes the GitHub Pages test site on every push to main:
 # https://joudrie.github.io/Global/  (no ads, no analytics, hidden from search).
-# This is for testing with friends; globalio.app only changes via "Deploy to Netlify".
+# This is for testing with friends. globalio.app is published from the same main branch by the
+# Joudrie/Globalio repo (its publish.yml), within about 15 minutes.
 name: Test site
 
 on:
