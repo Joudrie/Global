@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "US city flags and provinces, checked",
+    items: [
+      "US City Flags: Anaheim, Riverside, Irving, Grand Rapids and Tempe now show their current flags, and every note describes the flag you see.",
+      "US City Flags never puts two look-alike flags in one round, such as two city seals on plain blue.",
+      "Province counts updated for countries that redrew their maps, like Vietnam's 34 provinces since 2025.",
+      "Cocos (Keeling) Islands no longer shows Australia's flag in its place.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Cities and Countries Abroad, checked",
     items: [
       "Every name was compared with Wiktionary, and wrong ones were removed, such as Armenian \"Orleans Parish\" for New Orleans.",
