@@ -2,7 +2,9 @@
 // flag emblem, a coat of arms, a star pattern, an uploaded picture), as added,
 // recoloured, as an outline, flipped, and under another layer; and a real
 // flag's own emblem (Albania's eagle, Montenegro's coat of arms) lifts out
-// and moves, keeping its colours, as one undo step. An iPhone 13 with touch,
+// and moves, keeping its colours, as one undo step; and the side handles
+// stretch a layer (wider, taller, turned, small), one undo step a drag, the
+// corner still resizing it with its stretch. An iPhone 13 with touch,
 // fingers sent as real touch events (Chrome DevTools Protocol).
 //
 // Against a built site (or the dev server):
@@ -134,6 +136,84 @@ const label = button ? await button.innerText() : ''
 if (button) await button.click()
 check('Montenegro: "Move the coat of arms" lifts it out', /Move the coat of arms/.test(label) && !!piece(await draft()), label)
 await dragLayer('Montenegro: the coat of arms drags', piece, 40, 0)
+
+// Stretch: the side handles make a layer wider (left, right) or taller (top, bottom), in its own
+// frame when it's turned, each drag one undo step; the corner still resizes it, keeping its shape.
+const handles = (axis) => page.$$eval(`.fs-handle.stretch.${axis} rect`, els => els.map(e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } }))
+const sel = async () => (await draft()).overlays.find(o => o.id === (lastId ?? ''))
+let lastId = null
+const near = (a, b, tol = 0.04) => Math.abs(a - b) <= tol
+const setSlider = (id, v) => page.$eval(id, (e, v) => { const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(e, String(v)); e.dispatchEvent(new Event('input', { bubbles: true })) }, v)
+await template('Plain field')
+await add('symbol') // a star, selected
+await page.click('.fs-tabs button:has-text("Symbols")'); await page.click('button[aria-label="Add Square"]'); await wait(600)
+lastId = last(await draft()).id
+f = await flagBox()
+let o = await sel()
+let [, right] = (await handles('x')).sort((a, b) => a.x - b.x)
+check('stretch: a selected layer has side handles', !!right)
+await drag(right, { x: right.x + 40, y: right.y })
+o = await sel()
+let want = (o.size / 2 + 40 * 1000 / f.w) / (o.size / 2)
+check('stretch: dragging the right handle out makes it wider', near(o.sw ?? 1, want) && !o.sh, `sw ${o.sw} want ${want.toFixed(2)}`)
+const wide1 = o.sw
+let [top, bottom] = (await handles('y')).sort((a, b) => a.y - b.y)
+await drag(bottom, { x: bottom.x, y: bottom.y - 30 })
+o = await sel()
+want = (o.size / 2 - 30 * 1000 / f.w) / (o.size / 2)
+check('stretch: dragging the bottom handle in makes it shorter', near(o.sh ?? 1, want) && o.sw === wide1, `sh ${o.sh} want ${want.toFixed(2)}`)
+;[top] = (await handles('y')).sort((a, b) => a.y - b.y)
+await drag(top, { x: top.x, y: top.y - 30 })
+o = await sel()
+check('stretch: the top handle works too, the other way', near(o.sh ?? 1, 1, 0.05), `sh ${o.sh}`)
+await page.click('button[aria-label="Undo"]')
+o = await sel()
+check('stretch: one Undo per drag', near(o.sh ?? 1, want, 0.01) && o.sw === wide1, `sh ${o.sh}`)
+let [left] = (await handles('x')).sort((a, b) => a.x - b.x)
+await tap(left)
+check('stretch: a tap on a handle changes nothing', (await sel()).sw === wide1)
+await drag(left, { x: left.x - 30, y: left.y })
+o = await sel()
+check('stretch: the left handle widens it too', o.sw > wide1 + 0.2, `sw ${wide1} → ${o.sw}`)
+// The corner resizes it and keeps its shape.
+const before = o
+const corner = await page.$eval('.fs-handle.resize rect', e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
+await drag(corner, { x: corner.x + 20, y: corner.y + 10 })
+o = await sel()
+check('stretch: the corner resizes it, keeping its stretch', o.size > before.size && o.sw === before.sw && o.sh === before.sh, `size ${before.size} → ${o.size}`)
+// Turned a quarter: the "width" handles run down the flag, and stretch it along its own axis.
+await page.click('.fs-tabs button:has-text("Edit")')
+await page.click('button:has-text("Reset shape")') // back to a square that fits the flag turned
+await setSlider('#fs-size', 200)
+await setSlider('#fs-rot', 90); await wait(300)
+await page.evaluate(() => window.scrollTo(0, 0)); await wait(200)
+const xs = (await handles('x')).sort((a, b) => a.y - b.y)
+const lower = xs[xs.length - 1]
+const sw0 = (await sel()).sw ?? 1
+f = await flagBox()
+await drag(lower, { x: lower.x, y: lower.y + 25 })
+o = await sel()
+check('stretch: turned, its width handle runs down the flag and widens it', o.rot === 90 && o.sw > sw0 + 0.05 && Math.abs(xs[0].x - xs[1].x) < 3, `sw ${sw0} → ${o.sw}`)
+// A small star: its handles sit on a bigger box, and still stretch it as far as the finger goes.
+await template('Plain field')
+await add('symbol')
+lastId = last(await draft()).id
+await page.click('.fs-tabs button:has-text("Edit")')
+await setSlider('#fs-size', 40); await wait(300)
+await page.evaluate(() => window.scrollTo(0, 0)); await wait(200)
+f = await flagBox()
+;[, right] = (await handles('x')).sort((a, b) => a.x - b.x)
+o = await sel()
+const gap = right.x - onScreen(f, o).x
+await drag(right, { x: right.x + 20, y: right.y })
+o = await sel()
+const edge = 0.951 * o.size / 2 // a five-point star's right tip, from its centre
+check('stretch: a small star\'s handle sits clear of it and still stretches it', gap > 40 && near(o.sw ?? 1, (edge + 20 * 1000 / f.w) / edge, 0.08), `handle ${gap.toFixed(0)}px out, sw ${o.sw}`)
+// Reset shape and a preset, in Edit.
+await page.click('.fs-tabs button:has-text("Edit")')
+await page.click('button:has-text("Reset shape")'); await wait(300)
+o = await sel()
+check('stretch: Reset shape', !('sw' in o) && !('sh' in o))
 
 check('no page errors', !errors.length, errors.join(' | '))
 await browser.close()

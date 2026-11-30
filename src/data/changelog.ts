@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Flag Studio: stretch any piece",
+    items: [
+      "Any piece on your flag can now be stretched: drag the new side handles, or use Width and Height under Stretch, to turn a square into a bar, a disc into an oval or a star into a wide star. Presets like Bar across, Fill the flag and Oval do it in one tap, and Reset shape puts it back. Outlines stay an even thickness.",
+      "Picking a template, Random, an idea or a flag from My flags no longer asks about saving: Undo brings back the flag you had. Flag Studio only asks when you actually leave, and it lists every unsaved flag Undo would lose.",
+      "Polish: long flag names fit on small phones, the side panels scroll on their own on computers, every button shows a clear focus ring, and Ideas keeps moved symbols visible.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Flag Studio: a real Save button, and emblems you can move",
     items: [
       "Flags no longer go into My flags by themselves: tap Save (top right, or at the top of Export) to keep one. Your work in progress is still kept on this device, and leaving with unsaved changes asks first: Save and leave, Leave without saving, or Keep editing.",

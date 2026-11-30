@@ -322,6 +322,13 @@ const CSS = `
 }
 .fv-dice { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: ${T.muted}; cursor: pointer; touch-action: manipulation; }
 .fv-dice:hover { color: ${T.text}; }
+/* The smallest phones (tiles about 90px across): the dice moves up onto the picture's corner, a
+   small solid badge, so the label has the tile's whole width and "Azerbaijan's colours" fits. */
+@media (max-width: 360px) {
+  .fv-label { padding-right: 6px; }
+  .fv-dice { top: 0; bottom: auto; }
+  .fv-dice svg { box-sizing: content-box; padding: 4px; border-radius: 999px; background: ${T.surface}; box-shadow: 0 0 0 1px ${T.line}; }
+}
 .fv-note { margin: 0; font-size: 13px; color: ${T.muted}; text-align: center; }
 .fv-actions { display: flex; gap: 8px; }
 /* More ideas gets the most room: it's the one tapped over and over. */
