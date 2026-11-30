@@ -113,8 +113,8 @@ export const betterBest = (a: Best, b: Best): Best => ({ level: Math.max(a.level
 
 // ── Harder flags once the grid stops growing ─────────────────────────────────
 /** Look-alikes a level's flag must have (FlagRecord.confusableWith): any
- *  flag before the cap, two or more at the cap (129 of 197), three or more
- *  from two levels later (55 of 197), where a near miss only flips a tile. */
+ *  flag before the cap, two or more at the cap (125 of 197), three or more
+ *  from two levels later (85 of 197), where a near miss only flips a tile. */
 export function minLookalikes(level: number): number {
   if (level < CAP_LEVEL) return 0
   return level < CAP_LEVEL + 2 ? 2 : 3
