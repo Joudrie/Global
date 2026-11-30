@@ -6,9 +6,10 @@ import { shuffleWithSeed, seededRandom } from '../utils/prng'
 import { scorePhrase } from '../utils/resultShare'
 import { didYouMean, matchNames, pickOnEnter } from '../utils/pickOnEnter'
 import CountryOutline, { loadOutlines } from './CountryOutline'
-import { T, ACCENT, tint, ink } from '../ui/tokens'
+import { T, ACCENT, tint, ink, over } from '../ui/tokens'
 import { ScreenHeader } from "./ui"
-import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, DidYouMean } from "./gameUi"
+import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, DidYouMean, AnswerMark, answerTone } from "./gameUi"
+import type { Verdict } from "./gameUi"
 
 
 interface Props { onBack: () => void }
@@ -140,7 +141,7 @@ export default function GeoQuizScreen({ onBack }: Props) {
             onClick={useHint}
             disabled={hintUsed}
             title={hintUsed ? 'Hint used' : 'Use your one hint (reveals the continent)'}
-            aria-label={hintUsed ? 'Hint used' : 'Use your hint: show the continent'}
+            aria-label={hintUsed ? 'Hint used' : 'Use your 1 hint: show the continent'}
             className="px-3 h-9 flex items-center gap-1.5 rounded-full text-sm font-bold transition-all active:scale-95"
             style={{
               background: T.surface,
@@ -192,7 +193,7 @@ export default function GeoQuizScreen({ onBack }: Props) {
           <div style={{
             height: 25, boxSizing: 'border-box', padding: '0 14px', borderRadius: 999,
             background: tint(T.gold, 0.13), border: `1px solid ${tint(T.gold, 0.4)}`,
-            fontSize: 11, color: T.gold, fontWeight: 600,
+            fontSize: 11, color: ink(T.gold, over(T.gold, 0.13)), fontWeight: 600,
             display: 'flex', alignItems: 'center', gap: 5,
           }}><Lightbulb size={12} strokeWidth={1.6} absoluteStrokeWidth /> {q.target.region}</div>
         ) : (
@@ -205,21 +206,17 @@ export default function GeoQuizScreen({ onBack }: Props) {
             {q.choices.map((choice, i) => {
               const isCorrect = choice.code === q.target.code
               const isSelected = selected === i
-              let bg = T.surface
-              let border = `1px solid ${T.line}`
-              let color = T.text
-              if (selected !== null) {
-                if (isCorrect) { bg = tint(T.green, 0.13); border = `1px solid ${T.green}`; color = T.green }
-                else if (isSelected) { bg = tint(T.danger, 0.13); border = `1px solid ${T.danger}`; color = T.danger }
-              }
+              // Marked once answered: readable colours, a check or a cross, words (gameUi).
+              const verdict: Verdict | null = selected === null ? null : isCorrect ? 'right' : isSelected ? 'wrong' : null
+              const tone = verdict && answerTone(verdict)
               return (
                 <button
                   key={choice.code}
                   onClick={() => handleAnswer(i)}
-                  className="py-3 px-4 rounded-2xl font-semibold text-sm text-left transition-all active:scale-95"
-                  style={{ background: bg, border, color }}
+                  className="py-3 px-4 rounded-2xl font-semibold text-sm text-left transition-all active:scale-95 flex items-center justify-between gap-1.5"
+                  style={{ background: tone ? tone.wash : T.surface, border: `1px solid ${tone ? tone.border : T.line}`, color: tone ? tone.ink : T.text }}
                 >
-                  {choice.name}
+                  <span>{choice.name}</span><AnswerMark verdict={verdict} size={14} />
                 </button>
               )
             })}
@@ -229,8 +226,8 @@ export default function GeoQuizScreen({ onBack }: Props) {
             {typedGuess ? (
               <div className="w-full px-4 py-3.5 rounded-2xl font-semibold text-sm text-center"
                 style={{
-                  background: tint(typedGuess.code === q.target.code ? T.green : T.danger, 0.13),
-                  border: `1px solid ${typedGuess.code === q.target.code ? T.green : T.danger}`,
+                  background: answerTone(typedGuess.code === q.target.code ? 'right' : 'wrong').wash,
+                  border: `1px solid ${answerTone(typedGuess.code === q.target.code ? 'right' : 'wrong').border}`,
                   color: T.text,
                 }}>
                 {typedGuess.code === q.target.code ? `✓ ${q.target.name}` : `✗ ${typedGuess.name} — it was ${q.target.name}`}

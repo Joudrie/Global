@@ -11,9 +11,9 @@ import type { LanguageShare, LanguageSlice } from "../data/languageShares"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
-import { T, ACCENT, FONT, tint, ink, over as laidOn } from "../ui/tokens"
+import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { DidYouMean, PrimaryButton, ResultCard, ResultDots, ResultHeader, SecondaryButton } from "./gameUi"
+import { AnswerMark, DidYouMean, PrimaryButton, ResultCard, ResultDots, ResultHeader, SecondaryButton, answerTone, answerWords } from "./gameUi"
 import { ABROAD_STYLES, Segmented, Strikes } from "./AbroadScreen"
 import { GamePoster } from "./GamePoster"
 import FlagImage from "./FlagImage"
@@ -423,15 +423,17 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
                 const c = countryOf(code)
                 const isRight = code === share.code
                 const look = !answered ? "idle" : isRight ? "right" : picked === code ? "wrong" : "off"
-                const color = look === "right" ? T.green : look === "wrong" ? T.danger : null
+                // Marked once answered: readable colours, a check or a cross, words (gameUi).
+                const mark = look === "right" || look === "wrong" ? look : null
+                const tone = mark && answerTone(mark, 0.12)
                 return (
                   <button key={code} type="button" disabled={answered} onClick={() => pick(code)}
-                    aria-label={`${c.name}${look === "right" ? ", the answer" : look === "wrong" ? ", your answer" : ""}`} aria-keyshortcuts={String(i + 1)}
+                    aria-label={`${c.name}${answerWords(mark)}`} aria-keyshortcuts={String(i + 1)}
                     className="ca-tap ca-choice"
                     style={{ minHeight: 56, padding: "8px 12px", borderRadius: 12, fontWeight: 600, lineHeight: 1.25, fontSize: c.name.length > 22 ? 14 : 15,
                       cursor: answered ? "default" : "pointer", textAlign: "center", overflowWrap: "anywhere",
-                      background: color ? tint(color, 0.12) : T.surface, border: `1.5px solid ${color ?? T.line}`, color: color ? ink(color, laidOn(color, 0.12)) : look === "off" ? T.muted : T.text }}>
-                    {c.name}
+                      background: tone ? tone.wash : T.surface, border: `1.5px solid ${tone ? tone.border : T.line}`, color: tone ? tone.ink : look === "off" ? T.muted : T.text }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{c.name}<AnswerMark verdict={mark} size={14} /></span>
                   </button>
                 )
               })}
@@ -464,11 +466,11 @@ function Reveal({ share, answer, verdict, strikeLine, view }:
     <div style={{ padding: 16, borderRadius: 12, background: T.surface, border: `1px solid ${tint(ok ? T.green : T.danger, 0.45)}`, display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
         <span aria-hidden style={{ flexShrink: 0, width: 28, height: 28, borderRadius: 999, display: "grid", placeItems: "center",
-          background: tint(ok ? T.green : T.danger, 0.14), color: ok ? T.green : T.danger }}>
+          background: tint(ok ? T.green : T.danger, 0.14), color: answerTone(ok ? "right" : "wrong", 0.14).ink }}>
           {ok ? <Check size={16} strokeWidth={2.4} /> : <X size={16} strokeWidth={2.4} />}
         </span>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: ink(ok ? T.green : T.danger) }}>{verdict}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: answerTone(ok ? "right" : "wrong", 0).ink }}>{verdict}</div>
           {strikeLine && <div style={{ marginTop: 2, fontSize: 13, fontWeight: 600, color: T.muted }}>{strikeLine}</div>}
           {!ok && answer.givenCode && <div style={{ marginTop: 2, fontSize: 13, color: T.muted }}>You said {countryOf(answer.givenCode).name}.</div>}
         </div>

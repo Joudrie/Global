@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 import { IDENTITY_FLAGS } from "../data/identityFlags"
 import type { IdentityCategory, IdentityFlag } from "../data/identityFlags"
-import { T, ACCENT, tint } from "../ui/tokens"
+import { T, ACCENT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, GameIcon } from "./gameUi"
+import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, GameIcon, AnswerMark, answerTone } from "./gameUi"
+import type { Verdict } from "./gameUi"
 import { LineIcon } from "./icons"
 
 interface Props { onBack: () => void }
@@ -171,7 +172,7 @@ export default function IdentityFlagScreen({ onBack }: Props) {
 
       <div className="flex flex-col items-center px-5 gap-4">
         <div className="px-3 py-1 rounded-full text-xs font-bold"
-          style={{ background: tint(A, 0.13), color: A, border: `1px solid ${tint(A, 0.3)}` }}>
+          style={{ background: tint(A, 0.13), color: ink(A, over(A, 0.13)), border: `1px solid ${tint(A, 0.3)}` }}>
           {round.target.category}
         </div>
 
@@ -181,19 +182,16 @@ export default function IdentityFlagScreen({ onBack }: Props) {
           {round.choices.map(f => {
             const isTarget = f.id === round.target.id
             const isChosen = selected === f.id
-            let border = `1.5px solid ${T.line}`
-            if (answered) {
-              if (isTarget) border = `2px solid ${T.green}`
-              else if (isChosen) border = `2px solid ${T.danger}`
-            }
+            // Marked once answered: a readable border, a check or a cross, words (gameUi).
+            const verdict: Verdict | null = !answered ? null : isTarget ? "right" : isChosen ? "wrong" : null
+            const border = verdict ? `2px solid ${answerTone(verdict).border}` : `1.5px solid ${T.line}`
             return (
               <button key={f.id} onClick={() => handlePick(f.id)}
                 disabled={answered}
                 className="py-3 px-4 rounded-xl font-semibold text-sm transition-all active:scale-95"
                 style={{ background: T.surface, border, color: T.text, textAlign: "left" }}>
                 {f.name}
-                {answered && isTarget && <span style={{ float: "right", color: T.green }}>✓</span>}
-                {answered && isChosen && !isTarget && <span style={{ float: "right", color: T.danger }}>✗</span>}
+                <span style={{ float: "right", display: "inline-flex", marginTop: 1 }}><AnswerMark verdict={verdict} /></span>
               </button>
             )
           })}
@@ -203,7 +201,7 @@ export default function IdentityFlagScreen({ onBack }: Props) {
           <>
             <div className="w-full max-w-sm px-4 py-3 rounded-xl"
               style={{ background: T.surface, border: `1px solid ${tint(selected === round.target.id ? T.green : T.danger, 0.35)}` }}>
-              <p className="text-sm font-bold mb-1" style={{ color: selected === round.target.id ? T.green : T.danger }}>
+              <p className="text-sm font-bold mb-1" style={{ color: ink(selected === round.target.id ? T.green : T.danger, T.surface) }}>
                 {selected === round.target.id ? "✓ " : "✗ "}{round.target.name}
               </p>
               <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.6 }}>{round.target.note}</p>

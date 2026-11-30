@@ -1,10 +1,16 @@
 import { useState } from "react"
 import { FLAGS } from "../data/flags"
 import { FLAG_ATTRIBS, STRIPES_V } from "../data/flagAttribs"
-import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 
 import { ScreenHeader } from "./ui"
-import { HeaderStat, PrimaryButton, ResultCard, ResultHeader, GameIcon } from "./gameUi"
+import { HeaderStat, PrimaryButton, ResultCard, ResultHeader, GameIcon, AnswerMark, answerTone } from "./gameUi"
+
+// The card with more, once revealed: sage on an 18% wash (gameUi's answerTone),
+// with a check. Its count, in terracotta, takes the ink that reads on that wash.
+const RIGHT = answerTone("right", 0.18)
+const COUNT = ink(ACCENT.play, T.surface)
+const COUNT_ON_RIGHT = ink(ACCENT.play, over(T.green, 0.18))
 
 interface Props { onBack: () => void }
 
@@ -102,10 +108,10 @@ export default function HigherLowerScreen({ onBack }: Props) {
             space before the reveal, so the cards don't grow when it shows. */}
         <button onClick={() => answer(true)} disabled={!!reveal}
           className="geo-tap w-full max-w-sm rounded-2xl px-5 py-6 text-center"
-          style={{ background: reveal && q.answer ? tint(T.green, 0.18) : T.surface, border: `1.5px solid ${reveal && q.answer ? T.green : tint(ACCENT.play, 0.4)}`, cursor: reveal ? "default" : "pointer", transition: "background 0.2s ease, border-color 0.2s ease" }}>
+          style={{ background: reveal && q.answer ? RIGHT.wash : T.surface, border: `1.5px solid ${reveal && q.answer ? RIGHT.border : tint(ACCENT.play, 0.4)}`, cursor: reveal ? "default" : "pointer", transition: "background 0.2s ease, border-color 0.2s ease" }}>
           <div style={{ display: "flex", justifyContent: "center", color: ACCENT.play }}><GameIcon name={q.a.icon} size={28} /></div>
-          <div className="geo-display" style={{ fontSize: 18, fontWeight: 700, marginTop: 4, color: T.text }}>{q.a.label}</div>
-          <div aria-hidden={!reveal || undefined} style={{ fontFamily: FONT.mono, fontSize: 24, fontWeight: 800, marginTop: 4, color: ACCENT.play, visibility: reveal ? "visible" : "hidden" }}>{q.a.count}</div>
+          <div className="geo-display" style={{ fontSize: 18, fontWeight: 700, marginTop: 4, color: T.text, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{q.a.label}<AnswerMark verdict={reveal && q.answer ? "right" : null} wash={0.18} /></div>
+          <div aria-hidden={!reveal || undefined} style={{ fontFamily: FONT.mono, fontSize: 24, fontWeight: 800, marginTop: 4, color: reveal && q.answer ? COUNT_ON_RIGHT : COUNT, visibility: reveal ? "visible" : "hidden" }}>{q.a.count}</div>
         </button>
 
         <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>or</div>
@@ -113,10 +119,10 @@ export default function HigherLowerScreen({ onBack }: Props) {
         {/* Trait B — tap it to say "this one has more" */}
         <button onClick={() => answer(false)} disabled={!!reveal}
           className="geo-tap w-full max-w-sm rounded-2xl px-5 py-6 text-center"
-          style={{ background: reveal && !q.answer ? tint(T.green, 0.18) : T.surface, border: `1.5px solid ${reveal && !q.answer ? T.green : tint(ACCENT.play, 0.4)}`, cursor: reveal ? "default" : "pointer", transition: "background 0.2s ease, border-color 0.2s ease" }}>
+          style={{ background: reveal && !q.answer ? RIGHT.wash : T.surface, border: `1.5px solid ${reveal && !q.answer ? RIGHT.border : tint(ACCENT.play, 0.4)}`, cursor: reveal ? "default" : "pointer", transition: "background 0.2s ease, border-color 0.2s ease" }}>
           <div style={{ display: "flex", justifyContent: "center", color: ACCENT.play }}><GameIcon name={q.b.icon} size={28} /></div>
-          <div className="geo-display" style={{ fontSize: 18, fontWeight: 700, marginTop: 4, color: T.text }}>{q.b.label}</div>
-          <div aria-hidden={!reveal || undefined} style={{ fontFamily: FONT.mono, fontSize: 24, fontWeight: 800, marginTop: 4, color: ACCENT.play, visibility: reveal ? "visible" : "hidden" }}>{q.b.count}</div>
+          <div className="geo-display" style={{ fontSize: 18, fontWeight: 700, marginTop: 4, color: T.text, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{q.b.label}<AnswerMark verdict={reveal && !q.answer ? "right" : null} wash={0.18} /></div>
+          <div aria-hidden={!reveal || undefined} style={{ fontFamily: FONT.mono, fontSize: 24, fontWeight: 800, marginTop: 4, color: reveal && !q.answer ? COUNT_ON_RIGHT : COUNT, visibility: reveal ? "visible" : "hidden" }}>{q.b.count}</div>
         </button>
 
         {!reveal ? (

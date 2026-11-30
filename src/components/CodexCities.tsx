@@ -3,7 +3,7 @@ import { CITY_ATLAS, formatPopulation } from '../data/cityAtlas'
 import type { AtlasCity, AtlasCountry } from '../data/cityAtlas'
 import { commonsSource } from '../utils/commons'
 import RemixButton from './RemixButton'
-import { T, ACCENT, FONT, tint } from '../ui/tokens'
+import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { ChevronDown, Castle, Landmark, Sun, Mountain, Sailboat } from 'lucide-react'
 
 // The inside of the Codex's "City Flags" section (beta): continents, then
@@ -30,17 +30,21 @@ export default function CitiesBrowser({ color }: { color: string }) {
         const n = cont.countries.reduce((s, k) => s + k.cities.length, 0)
         return (
           <div key={cont.name} className="mb-0.5">
-            <button onClick={() => { setContinent(open ? null : cont.name); setCountry(null); setCity(null) }} aria-expanded={open}
-              className="geo-tap w-full flex items-center justify-between px-1 py-2.5 transition-all active:scale-[0.99]"
-              style={{ background: 'transparent', borderBottom: `1px solid ${tint(T.line, 0.6)}` }}>
-              <div className="flex items-center gap-2 min-w-0">
-                <Icon size={13} color={color} strokeWidth={1.6} absoluteStrokeWidth style={{ flexShrink: 0 }} />
-                <span className="text-xs font-bold uppercase tracking-wider truncate" style={{ color }}>{cont.name}</span>
-                <span className="text-xs" style={{ color: T.dim, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{n}</span>
-              </div>
-              <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-                style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-            </button>
+            {/* A continent: a heading under City Flags that wraps its toggle, like
+                the other sections' regions (44px tall). */}
+            <h4 style={{ margin: 0 }}>
+              <button onClick={() => { setContinent(open ? null : cont.name); setCountry(null); setCity(null) }} aria-expanded={open}
+                className="geo-tap w-full flex items-center justify-between px-1 py-2.5 transition-all active:scale-[0.99]"
+                style={{ minHeight: 44, background: 'transparent', borderBottom: `1px solid ${tint(T.line, 0.6)}` }}>
+                <span className="flex items-center gap-2 min-w-0">
+                  <Icon size={13} color={color} strokeWidth={1.6} absoluteStrokeWidth style={{ flexShrink: 0 }} />
+                  <span className="text-xs font-bold uppercase tracking-wider truncate" style={{ color: ink(color) }}>{cont.name}</span>
+                  <span className="text-xs" style={{ color: T.dim, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{n}</span>
+                </span>
+                <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
+                  style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+              </button>
+            </h4>
             {open && (
               <div className="mt-1">
                 {cont.countries.map(k => (
@@ -67,12 +71,12 @@ function CountryRow({ country: k, color, open, onToggle, openCity, onCity }: {
       <button onClick={onToggle} aria-expanded={open}
         className="geo-tap w-full flex items-center gap-3 px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
         style={{ background: open ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-        <img src={k.flagUrl} alt={k.name} loading="lazy"
+        <img src={k.flagUrl} alt="" loading="lazy"
           style={{ width: 46, height: 30, objectFit: 'cover', borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0 }}
           onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{k.name}</div>
-          <div style={{ color: T.muted, marginTop: 2, fontSize: 11, opacity: 0.75 }}>{cityCount(k.cities.length)}</div>
+          <div style={{ color: open ? ink(T.muted, over(color, 0.07)) : T.muted, marginTop: 2, fontSize: 11 }}>{cityCount(k.cities.length)}</div>
         </div>
         <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
           style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
@@ -100,7 +104,7 @@ function CityRow({ city: c, color, open, onToggle }: { city: AtlasCity; color: s
         </div>
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{c.name}</div>
-          <div className="truncate" style={{ color: T.muted, marginTop: 2, fontSize: 11, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{popLine(c)}</div>
+          <div className="truncate" style={{ color: open ? ink(T.muted, over(color, 0.07)) : T.muted, marginTop: 2, fontSize: 11, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{popLine(c)}</div>
           {c.note && !open && <div className="truncate" style={{ color: T.dim, marginTop: 2, fontSize: 11 }}>{c.note}</div>}
         </div>
         <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
@@ -112,7 +116,7 @@ function CityRow({ city: c, color, open, onToggle }: { city: AtlasCity; color: s
 }
 
 function CityDetail({ city: c, color }: { city: AtlasCity; color: string }) {
-  const link = { color: tint(color, 0.9), fontWeight: 600 }
+  const link = { color: ink(color, T.surfaceHi), fontWeight: 600 }
   const source = c.credit?.commons ?? commonsSource(c.flagUrl)
   return (
     <div className="carto-slide-up" style={{ margin: '6px 0 10px', padding: 14, borderRadius: 14, background: T.surfaceHi, border: `1px solid ${tint(color, 0.22)}` }}>
@@ -127,7 +131,7 @@ function CityDetail({ city: c, color }: { city: AtlasCity; color: string }) {
         </h3>
         {c.capital && (
           <span className="text-xs px-2 py-0.5 rounded-full flex-shrink-0"
-            style={{ background: tint(ACCENT.codex, 0.12), color: ACCENT.codex, border: `1px solid ${tint(ACCENT.codex, 0.25)}`, whiteSpace: 'nowrap' }}>
+            style={{ background: tint(ACCENT.codex, 0.12), color: ink(ACCENT.codex, over(ACCENT.codex, 0.12, T.surfaceHi)), border: `1px solid ${tint(ACCENT.codex, 0.25)}`, whiteSpace: 'nowrap' }}>
             Capital
           </span>
         )}

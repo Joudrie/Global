@@ -7,7 +7,8 @@ import type { HistoricalFlag } from "../data/codex"
 import { FLAGS } from "../data/flags"
 import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton } from "./gameUi"
+import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
+import type { Verdict } from "./gameUi"
 import { ROUNDS, TYPE_MULTIPLIER, LINEAGE_FIELD, judgeLineage, lineageChain, loadBest, loadMode, recordScore, roundPoints, roundWorth, saveMode } from "../utils/lineage"
 import type { LineageMode } from "../utils/lineage"
 
@@ -187,7 +188,7 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
                     <div style={{ fontSize: 12, color: T.muted }}>from {yearOf(r.timeline[0])}</div>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
-                    <span className="geo-mono" style={{ fontSize: 14, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: res.correct ? T.green : T.danger }}>
+                    <span className="geo-mono" style={{ fontSize: 14, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: ink(res.correct ? T.green : T.danger, T.surface) }}>
                       {res.correct ? `+${res.pts.toLocaleString()}` : res.gaveUp ? "gave up" : "0"}
                     </span>
                     {res.correct && res.mode === "type" && <TypedTag />}
@@ -285,15 +286,16 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
             {round.choices.map(c => {
               const isAnswer = c === round.name
               const isChosen = picked === c
-              const color = !answered ? null : isAnswer ? T.green : isChosen ? T.danger : null
+              // Marked once answered: a readable border, a check or a cross, words (gameUi).
+              const verdict: Verdict | null = !answered ? null : isAnswer ? "right" : isChosen ? "wrong" : null
+              const color = verdict && answerTone(verdict).border
               return (
                 <button key={c} type="button" onClick={() => choose(c)} disabled={answered}
                   className="ln-tap ln-choice py-3 px-4 rounded-xl font-semibold text-sm"
                   style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, background: T.surface,
                     border: color ? `2px solid ${color}` : `1.5px solid ${T.line}`, color: T.text, textAlign: "left", cursor: answered ? "default" : "pointer" }}>
-                  {c}
-                  {answered && isAnswer && <Check size={16} strokeWidth={2.4} color={T.green} aria-label="the answer" />}
-                  {answered && isChosen && !isAnswer && <X size={16} strokeWidth={2.4} color={T.danger} aria-label="your answer" />}
+                  <span>{c}</span>
+                  <AnswerMark verdict={verdict} />
                 </button>
               )
             })}
@@ -329,12 +331,12 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
             <div style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "12px 16px", borderRadius: 12, background: T.surface,
               border: `1px solid ${tint(result.correct ? T.green : T.danger, 0.35)}` }}>
               <span aria-hidden style={{ flexShrink: 0, width: 24, height: 24, borderRadius: 999, display: "grid", placeItems: "center",
-                background: tint(result.correct ? T.green : T.danger, 0.14), color: result.correct ? T.green : T.danger }}>
+                background: tint(result.correct ? T.green : T.danger, 0.14), color: answerTone(result.correct ? "right" : "wrong", 0.14).ink }}>
                 {result.correct ? <Check size={14} strokeWidth={2.4} /> : <X size={14} strokeWidth={2.4} />}
               </span>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-                  <p className="text-sm font-bold" style={{ margin: 0, color: result.correct ? T.green : T.danger }}>{headline}</p>
+                  <p className="text-sm font-bold" style={{ margin: 0, color: ink(result.correct ? T.green : T.danger, T.surface) }}>{headline}</p>
                   {result.correct && result.mode === "type" && <TypedTag />}
                 </div>
                 {subline && <p style={{ margin: "2px 0 0", fontSize: 13, fontWeight: 600, color: T.muted, overflowWrap: "anywhere" }}>{subline}</p>}

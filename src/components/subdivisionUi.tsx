@@ -5,6 +5,8 @@ import { NAMEABLE_FLAGS, PICK_CONTINENTS } from "../utils/subdivisionQuiz"
 import type { Pool } from "../utils/subdivisionQuiz"
 import { T, FONT, tint } from "../ui/tokens"
 import FlagImage from "./FlagImage"
+import { AnswerMark, answerTone } from "./gameUi"
+import type { Verdict } from "./gameUi"
 
 /* Pieces shared by Province Roulette and Subdivision Stumper: the picker for
    where the flags come from, the flag frame, the four (or eight) answer
@@ -155,17 +157,17 @@ export function Choices({ choices, answer, picked, onPick, columns = 1 }:
       {choices.map(c => {
         const isAnswer = c === answer
         const isChosen = picked === c
-        const color = answered && isAnswer ? T.green : answered && isChosen ? T.danger : null
+        // Marked once answered: readable colours, a check or a cross, words (gameUi).
+        const verdict: Verdict | null = answered && isAnswer ? "right" : answered && isChosen ? "wrong" : null
+        const tone = verdict && answerTone(verdict, 0.1)
         return (
           <button key={c} type="button" onClick={() => onPick(c)} disabled={answered}
             className="sp-tap"
             style={{ minHeight: 48, padding: "12px 16px", borderRadius: 12, fontSize: 14, fontWeight: 600, textAlign: "left",
               display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, cursor: answered ? "default" : "pointer",
-              background: color ? tint(color, 0.1) : T.surface, border: `2px solid ${color ?? T.line}`, color: T.text }}>
+              background: tone ? tone.wash : T.surface, border: `2px solid ${tone ? tone.border : T.line}`, color: T.text }}>
             <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{c}</span>
-            {color && (isAnswer
-              ? <Check size={16} strokeWidth={2.4} color={T.green} aria-label="right answer" style={{ flexShrink: 0 }} />
-              : <X size={16} strokeWidth={2.4} color={T.danger} aria-label="your answer" style={{ flexShrink: 0 }} />)}
+            <AnswerMark verdict={verdict} wash={0.1} />
           </button>
         )
       })}

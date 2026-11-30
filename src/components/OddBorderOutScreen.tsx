@@ -1,10 +1,11 @@
 import { useState } from "react"
 import { FLAGS } from "../data/flags"
 import { neighborsOf, countriesWithBorders } from "../data/borders"
-import { T, ACCENT, FONT } from "../ui/tokens"
+import { T, ACCENT, FONT, ink } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
+import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
+import type { Verdict } from "./gameUi"
 
 interface Props { onBack: () => void }
 
@@ -81,12 +82,10 @@ function OddBorderGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
           {round.options.map(code => {
             const isOdd = code === round.odd
             const isPick = picked === code
-            let border = `1.5px solid ${T.line}`
-            // Green for the impostor, red for a wrong pick, as in the other quizzes.
-            if (answered) {
-              if (isOdd) border = `2.5px solid ${T.green}`
-              else if (isPick) border = `2.5px solid ${T.danger}`
-            }
+            // Green for the impostor, red for a wrong pick, as in the other
+            // quizzes: readable colours, a check or a cross, words (gameUi).
+            const verdict: Verdict | null = !answered ? null : isOdd ? "right" : isPick ? "wrong" : null
+            const border = verdict ? `2.5px solid ${answerTone(verdict).border}` : `1.5px solid ${T.line}`
             return (
               <button key={code} onClick={() => choose(code)} disabled={answered} className="geo-tap"
                 style={{ borderRadius: 12, overflow: "hidden", border, background: T.surface, padding: 0, position: "relative" }}>
@@ -94,15 +93,14 @@ function OddBorderGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
                   <FlagImage code={code} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                 </div>
                 <div style={{ padding: "7px 8px", fontFamily: FONT.display, fontWeight: 600, fontSize: 12.5, color: T.text }}>{NAME(code)}</div>
-                {answered && isOdd && <span style={{ position: "absolute", top: 6, right: 6, background: T.green, color: "#fff", borderRadius: 999, width: 22, height: 22, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12 }}>✓</span>}
-                {answered && isPick && !isOdd && <span style={{ position: "absolute", top: 6, right: 6, background: T.danger, color: "#fff", borderRadius: 999, width: 22, height: 22, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12 }}>✗</span>}
+                <AnswerMark verdict={verdict} badge size={13} style={{ width: 22, height: 22 }} />
               </button>
             )
           })}
         </div>
 
         {answered && (
-          <p role="status" style={{ textAlign: "center", fontSize: 13, fontWeight: 600, color: picked === round.odd ? T.green : T.danger }}>
+          <p role="status" style={{ textAlign: "center", fontSize: 13, fontWeight: 600, color: ink(picked === round.odd ? T.green : T.danger) }}>
             {picked === round.odd
               ? `✓ Right: ${NAME(round.odd)} doesn't border ${NAME(round.target)}`
               : `✗ ${NAME(picked!)} borders ${NAME(round.target)}. The odd one out is ${NAME(round.odd)}.`}

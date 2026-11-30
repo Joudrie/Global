@@ -1,4 +1,5 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { Check } from "lucide-react"
 import { FIXED_FLAGS, MISSING_FLAGS, RECENT_FLAGS } from "../data/flagDiagnostics"
 import type { DiagFlag, MissingFlag } from "../data/flagDiagnostics"
 import { HISTORY_NOTES } from "../data/historyNotes"
@@ -6,8 +7,10 @@ import type { HistoryNote } from "../data/historyNotes"
 import { ADDED_FLAGS } from "../data/addedFlags"
 import { STATE_CANDIDATES } from "../data/formerStatesCandidates"
 import { fp } from "../data/flagUrl"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
+import { useBackToClose } from "../utils/backClose"
+import { keepTabInside } from "../utils/focusTrap"
 
 // Temporary QA screen (Settings → Flag Check).
 //  • Fixed   – repaired dead links; every image should load.
@@ -21,13 +24,13 @@ function FixedTile({ f }: { f: DiagFlag }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 10px", borderBottom: `1px solid ${T.line}` }}>
       <div style={{ width: 54, height: 36, flexShrink: 0, borderRadius: 4, overflow: "hidden", background: T.surfaceHi, display: "flex", alignItems: "center", justifyContent: "center", outline: state === "err" ? `2px solid ${T.danger}` : "none" }}>
-        <img src={f.url} alt={f.label} loading="lazy" onLoad={() => setState("ok")} onError={() => setState("err")}
+        <img src={f.url} alt="" loading="lazy" onLoad={() => setState("ok")} onError={() => setState("err")}
           style={{ width: "100%", height: "100%", objectFit: "contain", display: state === "err" ? "none" : "block" }} />
         {state === "err" && <span style={{ fontSize: 16, fontWeight: 800, color: T.danger }}>✕</span>}
       </div>
       <div style={{ minWidth: 0, flex: 1 }}>
         <div style={{ fontSize: 13, color: T.text, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.label}</div>
-        <div style={{ fontSize: 10, color: state === "ok" ? T.green : state === "err" ? T.danger : T.dim }}>
+        <div style={{ fontSize: 10, color: state === "ok" ? ink(T.green) : state === "err" ? T.danger : T.dim }}>
           {state === "ok" ? "loads ✓" : state === "err" ? "BROKEN" : "…"}
         </div>
       </div>
@@ -40,7 +43,7 @@ function CandidateTile({ url, file, selected, onTap }: { url: string; file: stri
   const [err, setErr] = useState(false)
   if (err) return null
   return (
-    <button onClick={onTap} style={{
+    <button onClick={onTap} aria-pressed={selected} style={{
       width: 104, flexShrink: 0, padding: 0, border: "none", background: "none", cursor: "pointer", textAlign: "left",
     }}>
       <div style={{
@@ -48,13 +51,15 @@ function CandidateTile({ url, file, selected, onTap }: { url: string; file: stri
         background: T.surfaceHi, display: "flex", alignItems: "center", justifyContent: "center",
         outline: selected ? `3px solid ${T.green}` : `1px solid ${T.line}`,
       }}>
-        <img src={url} alt={file} loading="lazy" onError={() => setErr(true)}
+        <img src={url} alt="" loading="lazy" onError={() => setErr(true)}
           style={{ width: "100%", height: "100%", objectFit: "contain" }} />
         {selected && (
-          <div style={{ position: "absolute", top: 2, right: 2, width: 20, height: 20, borderRadius: 999, background: T.green, color: T.onAccent, fontSize: 13, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>✓</div>
+          <div style={{ position: "absolute", top: 2, right: 2, width: 20, height: 20, borderRadius: 999, background: ink(T.green, T.onAccent), display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <Check size={13} strokeWidth={2.6} color={T.onAccent} aria-hidden />
+          </div>
         )}
       </div>
-      <div style={{ fontSize: 9, color: selected ? T.green : T.muted, marginTop: 2, lineHeight: 1.2, wordBreak: "break-word" }}>{file}</div>
+      <div style={{ fontSize: 9, color: selected ? ink(T.green) : T.muted, marginTop: 2, lineHeight: 1.2, wordBreak: "break-word" }}>{file}</div>
     </button>
   )
 }
@@ -85,7 +90,7 @@ function NoteRow({ n }: { n: HistoryNote }) {
           </span>
         </div>
         <div style={{ fontSize: 11.5, color: T.muted, lineHeight: 1.45 }}>{n.detail}</div>
-        {n.candidate && <div style={{ fontFamily: FONT.mono, fontSize: 10, color: state === "ok" ? T.green : ACCENT.codex, marginTop: 4, wordBreak: "break-all" }}>{state === "ok" ? "✓ " : ""}{n.candidate}</div>}
+        {n.candidate && <div style={{ fontFamily: FONT.mono, fontSize: 10, color: state === "ok" ? ink(T.green) : ACCENT.codex, marginTop: 4, wordBreak: "break-all" }}>{state === "ok" ? "✓ " : ""}{n.candidate}</div>}
       </div>
     </div>
   )
@@ -155,8 +160,8 @@ export default function FlagDiagnosticsScreen({ onBack }: Props) {
       <ScreenHeader title="Dev test list" subtitle="Developer use only" onBack={onBack} />
       <div style={{ display: "flex", gap: 6, padding: "0 12px 10px" }}>
         {([["flags", `Flags (${ALL_FLAGS.length})`], ["missing", `Missing (${MISSING_FLAGS.length})`], ["notes", `Notes (${HISTORY_NOTES.length})`]] as const).map(([id, label]) => (
-          <button key={id} onClick={() => setTab(id)} style={{
-            flex: 1, padding: "8px 0", borderRadius: 10, fontSize: 11.5, fontWeight: 600, cursor: "pointer",
+          <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} style={{
+            flex: 1, minHeight: 44, padding: "8px 0", borderRadius: 10, fontSize: 11.5, fontWeight: 600, cursor: "pointer",
             background: tab === id ? ACCENT.codex : T.surface, color: tab === id ? T.onAccent : T.muted,
             border: `1px solid ${tab === id ? ACCENT.codex : T.line}`,
           }}>{label}</button>
@@ -170,7 +175,9 @@ export default function FlagDiagnosticsScreen({ onBack }: Props) {
           : "Historical-flag candidates from the Codex sweep that weren't added yet — couldn't verify the filename, or it's ambiguous whether it belongs. A running to-do, not bugs."}
       </div>
 
-      <div style={{ flex: 1, overflowY: "auto", WebkitOverflowScrolling: "touch", paddingBottom: tab === "missing" ? 72 : 0 }}>
+      {/* Scrolls on its own: focusable, so keys can scroll it too. */}
+      <div role="region" aria-label="Flag list" tabIndex={0}
+        style={{ flex: 1, overflowY: "auto", WebkitOverflowScrolling: "touch", paddingBottom: tab === "missing" ? 72 : 0 }}>
         {tab === "flags"
           ? ALL_FLAGS.map((f, i) => <FixedTile key={"f" + i} f={f} />)
           : tab === "missing"
@@ -183,24 +190,53 @@ export default function FlagDiagnosticsScreen({ onBack }: Props) {
           <button onClick={buildSubmit} disabled={count === 0} style={{
             width: "100%", padding: "12px 0", borderRadius: 12, fontSize: 14, fontWeight: 700,
             cursor: count ? "pointer" : "default",
-            background: count ? T.green : T.surface, color: count ? T.onAccent : T.dim,
-            border: `1px solid ${count ? T.green : T.line}`,
+            background: count ? ink(T.green, T.onAccent) : T.surface, color: count ? T.onAccent : T.dim,
+            border: `1px solid ${count ? ink(T.green, T.onAccent) : T.line}`,
           }}>{count ? `Submit ${count} pick${count > 1 ? "s" : ""}` : "Tap flags to select"}</button>
         </div>
       )}
 
       {submitText !== null && (
-        <div onClick={() => setSubmitText(null)} style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ background: T.surface, border: `1px solid ${T.line}`, borderRadius: 14, padding: 16, width: "100%", maxWidth: 460, maxHeight: "80%", display: "flex", flexDirection: "column" }}>
-            <div style={{ color: copied ? T.green : T.text, fontWeight: 700, fontSize: 15, marginBottom: 6 }}>{copied ? "✓ Copied — paste it to me" : "Copy this and paste it to me"}</div>
-            <textarea readOnly value={submitText} style={{ flex: 1, minHeight: 160, fontFamily: FONT.mono, fontSize: 11, padding: 10, borderRadius: 8, border: `1px solid ${T.line}`, background: T.surfaceHi, color: T.text, resize: "none" }} />
-            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-              <button onClick={() => { navigator.clipboard?.writeText(submitText).then(() => setCopied(true)) }} style={{ flex: 1, padding: "10px 0", borderRadius: 10, fontWeight: 700, border: "none", background: T.green, color: T.onAccent, cursor: "pointer" }}>Copy</button>
-              <button onClick={() => setSubmitText(null)} style={{ flex: 1, padding: "10px 0", borderRadius: 10, fontWeight: 700, border: `1px solid ${T.line}`, background: "transparent", color: T.muted, cursor: "pointer" }}>Close</button>
-            </div>
-          </div>
-        </div>
+        <CopyDialog text={submitText} copied={copied} onClose={() => setSubmitText(null)}
+          onCopy={() => { navigator.clipboard?.writeText(submitText).then(() => setCopied(true)) }} />
       )}
+    </div>
+  )
+}
+
+// ── The picks to copy: a modal dialog. Its title takes the focus, Tab stays
+// inside, Escape (or the phone's Back, or a tap outside) closes it, and the
+// focus goes back to Submit. ─────────────────────────────────────────────────
+function CopyDialog({ text, copied, onCopy, onClose }: { text: string; copied: boolean; onCopy: () => void; onClose: () => void }) {
+  const dialog = useRef<HTMLDivElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const close = useRef(onClose)
+  close.current = onClose
+  useBackToClose(onClose)
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null
+    heading.current?.focus()
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current(); else keepTabInside(e, dialog.current) }
+    document.addEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      back?.focus?.()
+    }
+  }, [])
+  return (
+    <div onClick={() => close.current()} style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="flag-picks-title" onClick={(e) => e.stopPropagation()}
+        style={{ background: T.surface, border: `1px solid ${T.line}`, borderRadius: 14, padding: 16, width: "100%", maxWidth: 460, maxHeight: "80%", display: "flex", flexDirection: "column" }}>
+        <h2 id="flag-picks-title" ref={heading} tabIndex={-1}
+          style={{ margin: "0 0 6px", outline: "none", color: copied ? ink(T.green, T.surface) : T.text, fontWeight: 700, fontSize: 15 }}>
+          {copied ? "✓ Copied — paste it to me" : "Copy this and paste it to me"}
+        </h2>
+        <textarea readOnly value={text} aria-labelledby="flag-picks-title" style={{ flex: 1, minHeight: 160, fontFamily: FONT.mono, fontSize: 11, padding: 10, borderRadius: 8, border: `1px solid ${T.line}`, background: T.surfaceHi, color: T.text, resize: "none" }} />
+        <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+          <button onClick={onCopy} style={{ flex: 1, minHeight: 44, padding: "10px 0", borderRadius: 10, fontWeight: 700, border: "none", background: ink(T.green, T.onAccent), color: T.onAccent, cursor: "pointer" }}>Copy</button>
+          <button onClick={() => close.current()} style={{ flex: 1, minHeight: 44, padding: "10px 0", borderRadius: 10, fontWeight: 700, border: `1px solid ${T.line}`, background: "transparent", color: T.muted, cursor: "pointer" }}>Close</button>
+        </div>
+      </div>
     </div>
   )
 }
