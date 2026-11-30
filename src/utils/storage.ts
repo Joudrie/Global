@@ -26,6 +26,8 @@ export interface AppState {
 }
 
 export interface ShareResult {
+  /** The game the share link opens (daily, quickplay, flags…); older saves have none. */
+  id?: string
   game: string
   score: string        // e.g. "8/10" or "750 pts"
   emojiGrid: string[]  // ['🟩','🟥',...]

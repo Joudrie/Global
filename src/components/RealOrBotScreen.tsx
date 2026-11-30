@@ -102,7 +102,7 @@ function RealOrBotGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, overflowX: "clip" }}>
         <ScreenHeader title="Real or Bot" subtitle="Run over" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard>
+          <ResultCard share={{ score: `Streak ${streak}`, details: [`best ${best}`] }}>
             <ResultHeader icon={over.wasReal ? "flag" : "bot"} accent={ACCENT.play}
               eyebrow={streak >= 8 ? "Great run" : streak >= 3 ? "Nice job" : "Good try"}
               title={`That one was ${over.wasReal ? "a real flag" : "an AI fake"}`}

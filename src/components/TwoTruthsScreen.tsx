@@ -196,7 +196,7 @@ function TwoTruthsGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
         <ScreenHeader title="Two Truths" subtitle="Round complete" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard>
+          <ResultCard share={{ score: correct, total: ROUNDS, rounds: scores }}>
             <ResultHeader icon={correct >= ROUNDS * 0.7 ? "twotruths" : "codex"} accent={ACCENT.codex}
               title={`${correct} of ${ROUNDS} lies spotted`}
               score={correct >= ROUNDS * 0.7 ? "A sharp eye for a fib." : "Every round teaches a new fact."} />

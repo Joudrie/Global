@@ -7,7 +7,7 @@ import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
+import { HeaderStat, ResultHeader, PrimaryButton, SecondaryButton, ShareResultButton } from "./gameUi"
 import { useAccount } from "../account/useAccount"
 import { accountsConfigured, hasStoredSession } from "../accounts"
 import { GiftError, nextPull, pullsLeft, pullsText } from "../account/gifts"
@@ -242,6 +242,9 @@ export default function FlagGachaScreen({ onBack }: Props) {
               ? <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex}>{pullLabel(`Pull again (${left})`)}</PrimaryButton>
               : <PrimaryButton onClick={() => { setReveal(null); setPullError(null) }} accent={ACCENT.codex}>Done</PrimaryButton>}
             {pullError && <PullError>{pullError}</PullError>}
+            {/* A random pull, so naming the flag spoils nothing. */}
+            <ShareResultButton accent={ACCENT.codex}
+              share={{ score: `${RARITY_LABEL[r]} pull: ${reveal.flag.name}`, details: [`${save.collected.length}/${FLAGS.length} collected`] }} />
             <SecondaryButton onClick={() => { setReveal(null); setPullError(null); setBrowse(true) }}>Collection</SecondaryButton>
           </div>
         </div>

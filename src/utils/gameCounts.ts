@@ -1,6 +1,7 @@
-// Which games people open, counted in GoatCounter (cookie-free, no IP stored,
-// nothing tied to a player). Each open is sent as an event at the path
-// "game/<id>", so the dashboard lists games side by side with page views.
+// Which games people open, and which results they share, counted in
+// GoatCounter (cookie-free, no IP stored, nothing tied to a player). Each open
+// is sent as an event at the path "game/<id>", each share as "share/<id>", so
+// the dashboard lists games side by side with page views.
 //
 // public/analytics.js loads GoatCounter's script asynchronously, and the test
 // site strips it entirely, so this does nothing until window.goatcounter is
@@ -28,6 +29,15 @@ export function countGameOpen(id: string, title: string): void {
       else if (++tries > 20) window.clearInterval(t)
     }, 250)
   } catch { /* counting must never break a game */ }
+}
+
+/** Count one tap on Share result that shared or copied, as the event
+ *  "share/<id>": just the game, never the text or anything about the player.
+ *  Never throws. */
+export function countShare(id: string, title: string): void {
+  try {
+    window.goatcounter?.count?.({ path: `share/${id}`, title: `Share: ${title}`, event: true })
+  } catch { /* counting must never break sharing */ }
 }
 
 /** Forget recent opens (tests). */

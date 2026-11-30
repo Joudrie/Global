@@ -207,7 +207,7 @@ export default function ChallengeScreen({ onBack }: Props) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
         <ScreenHeader title={activeCountry.name} subtitle="Results" onBack={() => setPhase("countries")} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3" style={{ zIndex: 1, position: "relative" }}>
-          <ResultCard>
+          <ResultCard share={{ score, total, details: [activeCountry.name], rounds: answers.map(a => a === "correct") }}>
             <ResultHeader icon={pct >= 80 ? "trophy" : pct >= 50 ? "check" : "codex"} accent={pct >= 80 ? T.gold : ACC}
               title={`${score} of ${total} correct`} score={`${activeCountry.subTitle} · ${pct}%`} />
             <ResultDots results={answers.map(a => a === "correct")} />

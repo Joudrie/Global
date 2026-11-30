@@ -203,7 +203,7 @@ export default function GauntletScreen({ onBack }: Props) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
         <ScreenHeader title={`${config?.label ?? ''} Gauntlet`} subtitle="Game over" onBack={toMenu} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
-          <ResultCard>
+          <ResultCard share={{ score: `${score} ${score === 1 ? "flag" : "flags"}`, details: [config ? `${config.label} run` : null, "one life"] }}>
             <ResultHeader icon="skull" accent={T.danger} eyebrow="Game over"
               title={`You survived ${score} flag${score !== 1 ? 's' : ''}`}
               score={q ? <>The answer was <strong style={{ color: T.text }}>{q.target.name}</strong></> : undefined} />
@@ -221,7 +221,7 @@ export default function GauntletScreen({ onBack }: Props) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
         <ScreenHeader title={`${config?.label ?? ''} Gauntlet`} subtitle="Complete" onBack={toMenu} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
-          <ResultCard>
+          <ResultCard share={{ score: `All ${score} flags`, details: [config ? `${config.label} run` : null, "no mistakes"] }}>
             <ResultHeader icon="trophy" accent={T.gold} eyebrow="Gauntlet passed"
               title={`All ${score} flags named`} score="Not a single mistake." />
             {config && <RunRecord config={config} score={score} start={startRec} now={records[config.id]} />}

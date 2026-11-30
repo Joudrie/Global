@@ -56,7 +56,7 @@ function OddBorderGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
         <ScreenHeader title="Odd Border Out" subtitle="Round complete" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard>
+          <ResultCard share={{ score: correct, total: ROUNDS, rounds: scores }}>
             <ResultHeader icon="oddborder" accent={ACCENT.learn}
               title={`${correct} of ${ROUNDS} impostors spotted`}
               score="Countries that don't share the border" />

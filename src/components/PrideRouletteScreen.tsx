@@ -89,7 +89,7 @@ export default function PrideRouletteScreen({ onBack }: Props) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
         <ScreenHeader title="Pride Roulette" subtitle="Results" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
-          <ResultCard>
+          <ResultCard share={{ score, total, details: [`best ${best}`] }}>
             <ResultHeader icon="identity" accent={ACCENT.play} title={`${score} of ${total} pride flags`} score={`Best: ${best}`} />
           </ResultCard>
           <PrimaryButton onClick={() => restart()} accent={ACCENT.play}>Play again</PrimaryButton>

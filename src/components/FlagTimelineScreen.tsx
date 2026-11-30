@@ -99,7 +99,7 @@ function TimelineGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
         <ScreenHeader title="Flag Timeline" subtitle="Round complete" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard>
+          <ResultCard share={{ score: total, total: max, details: ["flags in order"] }}>
             <ResultHeader icon="hourglass" accent={ACCENT.learn}
               title={`${total} of ${max} in the right era`}
               score="Flags placed in the correct order" />

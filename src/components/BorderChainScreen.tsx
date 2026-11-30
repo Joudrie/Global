@@ -86,7 +86,7 @@ function ChainGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
         <ScreenHeader title="Border Path" subtitle={win ? "Connected" : "Gave up"} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard>
+          <ResultCard share={{ score: win ? `${hops} ${hops === 1 ? "hop" : "hops"}` : "Gave up", details: [`shortest ${puzzle.par}`] }}>
             <ResultHeader icon={perfect ? "trophy" : win ? "compass" : "x"} accent={win ? ACCENT.learn : T.warm}
               title={win ? (perfect ? "Perfect route!" : "Connected!") : "Gave up"}
               score={`${NAME(puzzle.start)} → ${NAME(puzzle.target)}`} />

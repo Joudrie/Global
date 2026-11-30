@@ -134,7 +134,7 @@ export default function HigherLowerScreen({ onBack }: Props) {
           <div className="w-full max-w-sm flex flex-col gap-3">
             {reveal.correct
               ? <div className="geo-display" style={{ fontSize: 17, fontWeight: 700, color: T.green, textAlign: "center" }}>✓ Correct!</div>
-              : <ResultCard>
+              : <ResultCard share={{ score: `Streak ${streak}`, details: [`best ${best}`] }}>
                   <ResultHeader icon="trending-down" accent={T.warm} eyebrow="Run over"
                     title={`Streak ended at ${streak}`} score={`Best streak: ${best}`} />
                 </ResultCard>}

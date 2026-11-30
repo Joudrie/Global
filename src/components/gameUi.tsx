@@ -1,8 +1,13 @@
-import { Fragment } from "react"
+import { Fragment, useContext, useEffect, useRef, useState } from "react"
 import type { ButtonHTMLAttributes, CSSProperties, MouseEvent, MouseEventHandler, ReactNode } from "react"
-import { X, Timer, TrendingDown, Scissors, Star, Plus, Shield, Rows3, Columns3, Hourglass, Anchor } from "lucide-react"
+import { X, Timer, TrendingDown, Scissors, Star, Plus, Shield, Rows3, Columns3, Hourglass, Anchor, Share2, Check } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { T, FONT, tint } from "../ui/tokens"
+import { GameContext } from "../ui/gameContext"
+import { shareOrCopy } from "../utils/share"
+import { shareResultText } from "../utils/resultShare"
+import type { ShareResultInput } from "../utils/resultShare"
+import { countShare } from "../utils/gameCounts"
 import { LineIcon } from "./icons"
 
 /* Shared chrome for game screens: header stat pill, action buttons, the result
@@ -163,11 +168,91 @@ export function ResultDots({ results }: { results: boolean[] }) {
   )
 }
 
-/* ── The card a result screen's header and stats sit in. ────────────────── */
-export function ResultCard({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+/* ── The card a result screen's header and stats sit in. With `share`, the
+   card ends in the Share result button, so every game has it in the same
+   place: pass numbers and right/wrong marks, never the answer. ─────────── */
+export function ResultCard({ children, style, share }: { children: ReactNode; style?: CSSProperties; share?: ShareResultInput }) {
   return (
     <div style={{ borderRadius: 16, padding: 24, background: T.surface, border: `1px solid ${T.line}`, display: "flex", flexDirection: "column", gap: 16, ...style }}>
       {children}
+      {share && <ShareResultButton share={share} />}
+    </div>
+  )
+}
+
+/* ── Share result: opens the phone's share sheet with a short, spoiler-free
+   text and a link to the game (utils/resultShare.ts), or copies it. The
+   button says what happened ("Shared", "Copied"); if neither works, the
+   text shows in a box to copy by hand. The game's name and link come from
+   GameContext unless `share` names them; `text` replaces the whole text
+   (Connections), and `file` adds a picture where the sheet takes one. ─── */
+type ShareState = "idle" | "busy" | "shared" | "copied" | "failed"
+const SHARE_LABEL: Record<ShareState, string> = {
+  idle: "Share result", busy: "Sharing…", shared: "Shared", copied: "Copied to clipboard", failed: "Share result",
+}
+
+// Daily games live on being shared, so their share button is the main one.
+const DAILY_SHARE = new Set(["daily", "flagle", "connections", "atlas"])
+
+export function ShareResultButton({ share, text, file, accent = T.amber, primary }:
+  { share?: ShareResultInput; text?: string; file?: () => Promise<File | null>; accent?: string; primary?: boolean }) {
+  const game = useContext(GameContext)
+  const [state, setState] = useState<ShareState>("idle")
+  const [manual, setManual] = useState("")
+  const box = useRef<HTMLTextAreaElement>(null)
+  const timer = useRef(0)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  useEffect(() => { if (state === "failed") box.current?.select() }, [state])
+
+  const id = share?.id ?? game?.id
+  const title = share?.title ?? game?.title
+  if (!text && !(id && title)) return null
+
+  const onShare = async () => {
+    if (state === "busy") return
+    window.clearTimeout(timer.current)
+    const body = text ?? shareResultText({ ...share, id: id!, title: title! })
+    setState("busy")
+    const picture = file ? await file().catch(() => null) : null
+    const how = await shareOrCopy(body, { file: picture })
+    if (how === "shared" || how === "copied") countShare(id ?? "unknown", title ?? "")
+    if (how === "failed") { setManual(body); setState("failed"); return }
+    if (how === "cancelled") { setState("idle"); return }
+    setState(how)
+    timer.current = window.setTimeout(() => setState("idle"), 2400)
+  }
+
+  const done = state === "shared" || state === "copied"
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
+      {(primary ?? DAILY_SHARE.has(id ?? "")) ? (
+        <PrimaryButton onClick={onShare} accent={accent} aria-busy={state === "busy"} data-share-result>
+          {done
+            ? <Check size={18} strokeWidth={1.8} color={T.onAccent} absoluteStrokeWidth aria-hidden />
+            : <Share2 size={18} strokeWidth={1.6} color={T.onAccent} absoluteStrokeWidth aria-hidden />}
+          {SHARE_LABEL[state]}
+        </PrimaryButton>
+      ) : (
+        <SecondaryButton onClick={onShare} aria-busy={state === "busy"} data-share-result
+          style={done ? { border: `1px solid ${tint(T.green, 0.6)}` } : undefined}>
+          {done
+            ? <Check size={18} strokeWidth={1.8} color={T.green} absoluteStrokeWidth aria-hidden />
+            : <Share2 size={18} strokeWidth={1.6} color={accent} absoluteStrokeWidth aria-hidden />}
+          {SHARE_LABEL[state]}
+        </SecondaryButton>
+      )}
+      <span role="status" aria-live="polite" className="sr-only">
+        {done ? SHARE_LABEL[state] : state === "failed" ? "Sharing isn't available here. The text is below to copy." : ""}
+      </span>
+      {state === "failed" && (
+        <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13, color: T.muted, textAlign: "left" }}>
+          Copy this:
+          <textarea ref={box} readOnly value={manual} rows={Math.min(7, manual.split("\n").length)} className="pf-input"
+            onFocus={e => e.currentTarget.select()}
+            style={{ width: "100%", resize: "none", padding: 12, borderRadius: BUTTON_RADIUS, fontSize: 16, lineHeight: 1.4,
+              fontFamily: FONT.mono, color: T.text, background: T.bg, border: `1px solid ${T.line}` }} />
+        </label>
+      )}
     </div>
   )
 }
