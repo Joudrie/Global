@@ -4,7 +4,7 @@
 // the data: update them when the galleries change.
 export const CODEX_COUNTS = {
   /** Mega Codex A–Z: every flag in the app (megaCodex.ts ALL_FLAGS_AZ). */
-  mega: 5020,
+  mega: 5061,
   /** Peoples & Cultures rows (codexGalleries.ts peoplesRegions). */
   peoples: 1148,
   /** The Identity categories shown as their own sections, in order. */
@@ -18,4 +18,6 @@ export const CODEX_COUNTS = {
   signal: 27,
   /** Coats of arms (beta): countries with one so far (coatsOfArms.ts COATS_OF_ARMS). */
   arms: 197,
+  /** Former U.S. state flags (formerStateFlags.ts FORMER_STATE_FLAGS). */
+  formerStates: 41,
 }
