@@ -58,7 +58,7 @@ function ContinentSortGame({ onBack, onReplay }: Props & { onReplay: () => void 
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
         <ScreenHeader title="Continent Sort" subtitle="Time's up" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard>
+          <ResultCard share={{ score: `${correct} sorted`, details: [`${SECONDS}s`, `${attempts} tried`] }}>
             <ResultHeader icon="timer" accent={ACCENT.learn}
               title={`${correct} sorted correctly`}
               score={`in ${SECONDS}s · ${attempts} attempted`} />

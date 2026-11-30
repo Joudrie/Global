@@ -100,7 +100,7 @@ function DescribeItGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
         <ScreenHeader title="Describe-It" subtitle="Results" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
-          <ResultCard>
+          <ResultCard share={{ score: scores.filter(s => s > 0).length, total: ROUNDS, points: total, rounds: scores.map(s => s > 0) }}>
             <ResultHeader icon="describeit" accent={ACCENT.play}
               title={`${total.toLocaleString()} pts`}
               score={`${scores.filter(s => s > 0).length} of ${ROUNDS} solved`} />

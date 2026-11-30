@@ -271,7 +271,7 @@ export default function TheComposerScreen({ onBack }: Props) {
           </ResultCard>
         )}
         {gaveUp && (
-          <ResultCard style={{ width: "100%", maxWidth: 384 }}>
+          <ResultCard style={{ width: "100%", maxWidth: 384 }} share={{ score: `Level ${level}`, points: runScore }}>
             <ResultHeader icon="x" accent={T.danger}
               eyebrow="Run over"
               title={target.name}

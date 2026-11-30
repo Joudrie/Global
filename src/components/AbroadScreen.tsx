@@ -490,7 +490,7 @@ function Result({ abroad, game, outcome, onBack, onAgain, onChange }:
     <>
       <ScreenHeader title={abroad.title} subtitle={`Results · ${TIER_META[tier].label} · ${MODE_LABEL[mode]}`} onBack={onBack} />
       <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
-        <ResultCard>
+        <ResultCard share={{ id: abroad.id, score: `${right} right`, points: score, details: [TIER_META[tier].label, MODE_LABEL[mode]], rounds: answers.map(a => a.correct) }}>
           <ResultHeader icon={won ? "trophy" : "x"} accent={won ? T.gold : T.danger}
             eyebrow={beat ? "New best" : won ? "Ten right" : strikes >= STRIKES ? "Three strikes" : `Out of ${abroad.plural}`}
             title={won ? `You made it: ${score} points` : `Out with ${right} right`}

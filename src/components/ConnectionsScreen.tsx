@@ -6,10 +6,10 @@ import { SIZE, MISTAKES, HINTS, check, state, rows, shareText, groupOf, puzzleIn
 import type { Hint, Puzzle, Tile } from "../utils/connections"
 import { tileText, tileAnswer, tileLabel, endonymOf } from "../utils/connectionsTiles"
 import { todayString, shuffleWithSeed } from "../utils/prng"
-import { shareOrCopy } from "../utils/share"
 import { T, FONT, GROUP_TONES, GROUP_TONE_NAMES, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { ResultCard, ResultHeader, PrimaryButton, HeaderStat } from "./gameUi"
+import { ResultCard, ResultHeader, HeaderStat, ShareResultButton } from "./gameUi"
+import { gameLink } from "../utils/resultShare"
 import { LineIcon } from "./icons"
 import FlagImage from "./FlagImage"
 import { unlockAchievement } from "../profile/achievements"
@@ -19,7 +19,7 @@ interface Props { onBack: () => void; onFinish?: () => void }
 // Motion (ms). Every animation answers a Submit; none run under reduced motion.
 const M = { hop: 240, stagger: 100, shake: 360, move: 360, pop: 360 }
 const EASE = "cubic-bezier(.2,.8,.2,1)"
-const SHARE_URL = "https://globalio.app/?play=connections"
+const SHARE_URL = gameLink("connections")
 // v2: tiles are ids ("capital:AT"), not country names. Progress saved by the
 // old all-country-names game (globalio_connections_v1) is simply ignored.
 const STORE_KEY = "globalio_connections_v2"
@@ -128,7 +128,6 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
   const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState("")
   const [fresh, setFresh] = useState<number[]>([])
-  const [shareMsg, setShareMsg] = useState("")
   const [countdown, setCountdown] = useState(() => untilDay(next))
   const tileRefs = useRef(new Map<string, HTMLButtonElement>())
   const wordRefs = useRef(new Map<string, HTMLSpanElement>())
@@ -260,12 +259,6 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
     save({ date: start, n, history, hints: next })
     const t = hint.word ? tileById(P, hint.word) : undefined
     say(!t ? "" : t.kind === "flag" ? "The marked flag is in that group." : `${tileText(t)} is in that group.`)
-  }
-
-  async function share() {
-    const text = shareText(P, history, `Globalio Connections #${n}`, SHARE_URL, hints.length)
-    const how = await shareOrCopy(text)
-    setShareMsg(how === "copied" ? "Copied. Paste it anywhere." : how === "shared" ? "Shared." : "")
   }
 
   const pill = (primary: boolean, enabled: boolean): CSSProperties => ({
@@ -448,8 +441,7 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
                 </div>
               ))}
             </div>
-            <PrimaryButton onClick={share}>Share result</PrimaryButton>
-            <div role="status" aria-live="polite" style={{ minHeight: 20, fontSize: 13, color: T.muted }}>{shareMsg}</div>
+            <ShareResultButton text={shareText(P, history, `\u{1F30D} Globalio Connections #${n}`, SHARE_URL, hints.length)} />
             <p style={{ margin: 0, fontSize: 14 }}>
               Puzzle #{n + 1 > PUZZLE_COUNT ? 1 : n + 1} arrives {whenDay(next, date)}, in {countdown}.
             </p>

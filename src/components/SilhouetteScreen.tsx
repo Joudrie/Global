@@ -109,7 +109,7 @@ function SilhouetteGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
         <ScreenHeader title="Silhouette" subtitle="Results" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
-          <ResultCard>
+          <ResultCard share={{ score: results.filter(r => r.correct).length, total: ROUNDS, points: totalPts, rounds: results.map(r => r.correct) }}>
             <ResultHeader icon={totalPts >= maxPts * 0.8 ? "trophy" : totalPts >= maxPts * 0.4 ? "moon" : "codex"}
               accent={totalPts >= maxPts * 0.8 ? T.gold : totalPts >= maxPts * 0.4 ? ACC : T.muted}
               title={`${totalPts.toLocaleString()} pts`} score={`${results.filter(r => r.correct).length} of ${ROUNDS} named · max ${maxPts.toLocaleString()}`} />

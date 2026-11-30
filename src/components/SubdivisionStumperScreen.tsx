@@ -221,7 +221,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
     <>
       <ScreenHeader title="Subdivision Stumper" subtitle="Results" onBack={onBack} />
       <main className="w-full max-w-sm mx-auto flex flex-col" style={{ padding: "4px 16px 32px", gap: 12 }}>
-        <ResultCard>
+        <ResultCard share={{ score: correct, total, details: [modeLine(game.mode, game.pool)], rounds: results }}>
           <ResultHeader icon={correct >= total * 0.8 ? "map" : correct >= total * 0.5 ? "pin" : "compass"} accent={correct === total ? T.gold : T.green}
             eyebrow={modeLine(game.mode, game.pool)}
             title={`${correct} of ${total} ${verb}`}

@@ -1,0 +1,144 @@
+// The text a player shares from a game's result screen (Share result, in
+// components/gameUi.tsx). One format for every game, Wordle style:
+//
+//   🌍 Globalio · Silhouette
+//   7/10 · 820 pts
+//   🟩🟩🟥🟩🟩🟩🟥🟩🟩🟩
+//   https://globalio.app/?play=silhouette
+//
+// Short (at most SHARE_MAX characters), spoiler-free (a game passes numbers
+// and right/wrong marks, never the answers) and ending in a link that opens
+// the same game. Pure, with no DOM, so scripts/share.test.mjs can test it.
+
+import type { ShareResult } from "./storage"
+
+/** The production site. Share links always point here, even from the test
+ *  site: that's where a friend should land. Origin and path are one literal
+ *  on purpose: scripts/test-site.mjs rebases root paths such as /?play that
+ *  open a string onto /Global/, so a string holding only the path would turn
+ *  into https://globalio.app/Global/?play=…, which doesn't exist. */
+const PLAY_URL = "https://globalio.app/?play="
+
+/** Longest share text, in UTF-16 units (an emoji square counts 2, as on X). */
+export const SHARE_MAX = 280
+/** Right/wrong squares per line, and the most rounds drawn at all (a 197-flag
+ *  set would be far too long; its score says enough). */
+const ROW = 10
+const MAX_ROUNDS = 30
+
+export const RIGHT = "\u{1F7E9}" // 🟩
+export const WRONG = "\u{1F7E5}" // 🟥
+
+/** The link that opens a game: `?play=<registry id>` (App.tsx readDeepLink). */
+export const gameLink = (id: string): string => PLAY_URL + encodeURIComponent(id)
+
+export interface ShareResultInput {
+  /** Registry id (or daily, quickplay): the link opens it. From the game's
+   *  context (ui/gameContext.ts) when left out. */
+  id?: string
+  /** The game's name. From the game's context when left out. */
+  title?: string
+  /** A daily puzzle's day (YYYY-MM-DD), so friends know it's the same one. */
+  date?: string
+  /** The headline: 7 (with total 10 → "7/10"), or a ready-made "Level 4". */
+  score?: number | string
+  total?: number
+  /** Points, shown as "1,240 pts". */
+  points?: number
+  /** Short extras: "Hard", "3 strikes", "Best 12". Never an answer. */
+  details?: (string | false | null | undefined)[]
+  /** One mark per round, right or wrong: drawn as 🟩/🟥 in rows of ten. */
+  rounds?: boolean[]
+  /** Ready-made emoji rows instead of `rounds` (Flagle's clue grid). */
+  grid?: string[]
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+/** "2026-11-30" → "Nov 30, 2026" (anything else is shown as given). */
+export function shareDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!m || +m[2] < 1 || +m[2] > 12) return iso
+  return `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}`
+}
+
+/** Right/wrong marks as rows of squares; none past MAX_ROUNDS. */
+export function roundRows(rounds: boolean[] | undefined): string[] {
+  if (!rounds?.length || rounds.length > MAX_ROUNDS) return []
+  const rows: string[] = []
+  for (let i = 0; i < rounds.length; i += ROW) rows.push(rounds.slice(i, i + ROW).map(r => (r ? RIGHT : WRONG)).join(""))
+  return rows
+}
+
+const plain = (n: number) => n.toLocaleString("en-US")
+
+/** The score line: "7/10 · 820 pts · Hard". */
+export function scoreLine(r: ShareResultInput): string {
+  const score = r.score == null || r.score === "" ? "" : r.total != null ? `${r.score}/${r.total}` : String(r.score)
+  const parts = [score, r.points != null ? `${plain(r.points)} pts` : "", ...(r.details ?? [])]
+  return parts.filter((p): p is string => typeof p === "string" && p.trim() !== "").join(" · ")
+}
+
+/** The whole share text, at most SHARE_MAX long: the grid goes first if it
+ *  doesn't fit, then the score line is shortened. The link always stays. */
+export function shareResultText(r: ShareResultInput & { id: string; title: string }): string {
+  const head = ["\u{1F30D} Globalio", r.title, r.date ? shareDate(r.date) : ""].filter(Boolean).join(" · ")
+  const link = gameLink(r.id)
+  let line = scoreLine(r)
+  let grid = r.grid ?? roundRows(r.rounds)
+  const join = () => [head, line, ...grid, link].filter(Boolean).join("\n")
+  let text = join()
+  if (text.length > SHARE_MAX) { grid = []; text = join() }
+  if (text.length > SHARE_MAX) {
+    const room = Math.max(0, line.length - (text.length - SHARE_MAX) - 1)
+    line = room > 0 ? `${line.slice(0, room).trimEnd()}…` : ""
+    text = join()
+  }
+  // A title can't be long enough to matter, but never break the cap.
+  return text.length > SHARE_MAX ? [head.slice(0, SHARE_MAX - link.length - 2) + "…", link].join("\n") : text
+}
+
+// ── Quiz results (the Daily Game, Quick Play, flag sets) ─────────────────
+// A distinct, Wordle-style flavour line for each score out of 10.
+const SHARE_PHRASES = [
+  "Blanked! 🌑 The atlas wins this round.", // 0
+  "A flicker of recognition 🌱",            // 1
+  "Finding my bearings 🧭",                 // 2
+  "The map's coming into focus 🗺️",        // 3
+  "Getting warmer 🚩",                      // 4
+  "Dead even with the flags ⚖️",            // 5
+  "More right than wrong 📈",               // 6
+  "Sharp eyes 🔥",                          // 7
+  "Flag connoisseur 🌟",                    // 8
+  "So close to flawless 🦅",                // 9
+  "Flawless! A true vexillologist 🏆",      // 10
+]
+
+// Pick the flavour line for a score (scales to a 0-10 tier if the quiz isn't out of 10).
+export function scorePhrase(score: number, total: number): string {
+  const idx = total === 10 ? score : Math.round((score / total) * 10)
+  return SHARE_PHRASES[idx] ?? ""
+}
+
+/** The game a saved quiz result links to. Results saved before they carried
+ *  an id link the daily, or else Quick Play. */
+export const resultGameId = (result: ShareResult): string =>
+  result.id ?? (result.game === "Daily Game" ? "daily" : "quickplay")
+
+/** Share text for a quiz result (the Daily Game, Quick Play, a flag set), in
+ *  the same format as every other game's. The daily names its day and
+ *  streak, so friends know it's the same ten flags. */
+export function quizShareText(result: ShareResult): string {
+  const id = resultGameId(result)
+  const daily = id === "daily"
+  const outOf = /^(\d+)\/(\d+)$/.exec(result.score)
+  return shareResultText({
+    id, title: result.game,
+    date: daily ? result.date : undefined,
+    score: result.score,
+    details: [
+      outOf ? scorePhrase(+outOf[1], +outOf[2]) : null,
+      daily && result.streak && result.streak > 1 ? `\u{1F525} ${result.streak}-day streak` : null,
+    ],
+    rounds: result.emojiGrid.map(e => e === RIGHT),
+  })
+}

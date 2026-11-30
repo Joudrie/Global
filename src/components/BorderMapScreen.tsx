@@ -135,7 +135,7 @@ function BorderMapGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
         {over && (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <ResultCard>
+            <ResultCard share={{ score: `${found.size}/${targets.length} neighbours`, details: [misses === 0 ? "no wrong guesses" : `${misses} wrong`] }}>
               <ResultHeader icon="bordermap" accent={ACCENT.codex}
                 title={done ? `All ${targets.length} neighbours!` : `${found.size} of ${targets.length} neighbours`}
                 score={!done ? `Missed: ${targets.filter(c => !found.has(c)).map(NAME).join(", ")}.`

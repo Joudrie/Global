@@ -123,7 +123,7 @@ export default function CapitalQuizScreen({ onBack }: Props) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
         <ScreenHeader title="Capital Cities" subtitle="Results" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3" style={{ zIndex: 1, position: "relative" }}>
-          <ResultCard>
+          <ResultCard share={{ score, total: TOTAL, rounds: answers.map(a => a === "correct") }}>
             <ResultHeader icon={pct >= 80 ? "trophy" : pct >= 50 ? "check" : "codex"} accent={pct >= 80 ? T.gold : ACC}
               title={`${score} of ${TOTAL} capitals`} score={`${pct}% correct`} />
             <ResultDots results={answers.map(a => a === "correct")} />

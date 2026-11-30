@@ -143,7 +143,7 @@ export default function IdentityFlagScreen({ onBack }: Props) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
         <ScreenHeader title={activeMode?.label ?? "Identity Flags"} subtitle="Results" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
-          <ResultCard>
+          <ResultCard share={{ score: correct, total: ROUNDS, details: [activeMode?.label], rounds: scores.map(s => s.correct) }}>
             <ResultHeader icon={activeMode?.icon ?? "flag"} accent={activeMode?.accent ?? A}
               title={`${correct} of ${ROUNDS} identified`}
               score={correct >= ROUNDS * 0.8 ? "You know your identity flags." : "Each round adds a few more to your memory."} />

@@ -263,7 +263,8 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
         {/* Result */}
         {phase === 'result' && (
           <div className="w-full max-w-sm flex flex-col gap-3">
-            <ResultCard>
+            {/* Shared when the streak ends, so every right flag stays one tap from the next. */}
+            <ResultCard share={right ? undefined : { score: `Streak ${run.streak}`, points: run.points }}>
               <ResultHeader icon={right ? "check" : "x"} accent={right ? T.green : T.danger}
                 eyebrow={newBest ? "New best!" : right && score === 1000 ? "Perfect peel, under 5%" : !right && run.streak > 0 ? "Streak over" : undefined}
                 title={`${right ? score : 0} pts`}

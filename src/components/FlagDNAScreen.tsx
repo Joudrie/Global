@@ -216,7 +216,7 @@ function FlagDNAGame({ onBack, onReplay, streak, onFinish }:
       <div className="w-full max-w-md mx-auto px-4 pb-8 flex flex-col gap-3" style={{ zIndex: 1 }}>
         {finished && (
           <>
-            <ResultCard>
+            <ResultCard share={{ score: won ? `Solved in ${guesses.length}` : "Not solved", details: [after && after.streak > 1 ? `streak ${after.streak}` : null] }}>
               <ResultHeader icon={won ? "trophy" : "flagdna"} accent={won ? T.green : T.danger}
                 eyebrow={won ? (guesses.length === 1 ? "First guess!" : `Solved in ${guesses.length}`) : phase === "gaveup" ? "Gave up" : "Out of guesses"}
                 title={target.name} />

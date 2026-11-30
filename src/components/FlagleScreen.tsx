@@ -3,12 +3,10 @@ import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
 import { FLAG_ATTRIBS, STRIPES_V } from "../data/flagAttribs"
 import { todayString, shuffleWithSeed } from "../utils/prng"
-import { shareOrCopy } from "../utils/share"
 import { T, ACCENT, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, GameIcon, DidYouMean } from "./gameUi"
+import { HeaderStat, ResultCard, ResultHeader, SecondaryButton, GameIcon, DidYouMean } from "./gameUi"
 
-import { Share2 } from "lucide-react"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { unlockAchievement } from "../profile/achievements"
 
@@ -84,7 +82,6 @@ export default function FlagleScreen({ onBack }: Props) {
   const [input, setInput] = useState("")
   const [showDrop, setShowDrop] = useState(false)
   const [maybe, setMaybe] = useState<FlagRecord[]>([])
-  const [copied, setCopied] = useState(false)
 
   const guessedCodes = useMemo(() => new Set(guesses.map(g => g.flag.code)), [guesses])
   const won = guesses.some(g => g.flag.code === target.code)
@@ -104,15 +101,8 @@ export default function FlagleScreen({ onBack }: Props) {
     setInput(""); setShowDrop(false); setMaybe([])
   }
 
-  const shareText = () => {
-    const head = `Flagle ${today} ${won ? guesses.length : "X"}/${MAX_GUESSES}`
-    const grid = guesses.map(g => COLS.map(c => TILE_EMOJI[g.tiles[c.key]]).join("")).join("\n")
-    return head + "\n" + grid + "\nglobalio.app"
-  }
-  const copyShare = async () => {
-    await shareOrCopy(shareText())
-    setCopied(true); setTimeout(() => setCopied(false), 1800)
-  }
+  // Today's clue grid, one row per guess: no names, so it can't spoil the flag.
+  const shareGrid = () => guesses.map(g => COLS.map(c => TILE_EMOJI[g.tiles[c.key]]).join(""))
 
   return (
     <div className="min-h-screen flex flex-col"
@@ -192,16 +182,14 @@ export default function FlagleScreen({ onBack }: Props) {
           </div>
         ) : (
           <div className="w-full max-w-sm flex flex-col items-center gap-3 mt-1">
-            <ResultCard style={{ width: "100%" }}>
+            <ResultCard style={{ width: "100%" }}
+              share={{ date: today, score: won ? guesses.length : "X", total: MAX_GUESSES, grid: shareGrid() }}>
               <ResultHeader icon={won ? "trophy" : "flagle"} accent={won ? T.green : T.danger}
                 eyebrow={won ? `Solved in ${guesses.length}` : "Out of guesses"}
                 title={target.name} />
               <img src={target.flagUrl} alt={target.name}
                 style={{ width: 120, height: 80, objectFit: "cover", borderRadius: 8, margin: "0 auto", border: `1px solid ${T.line}` }} />
             </ResultCard>
-            <PrimaryButton onClick={copyShare} accent={ACC}>
-              {copied ? "Copied! ✓" : <>Share result <Share2 size={16} strokeWidth={1.6} absoluteStrokeWidth /></>}
-            </PrimaryButton>
             <SecondaryButton onClick={onBack}>Home</SecondaryButton>
             <p className="text-xs text-center" style={{ color: T.dim }}>New flag every day · come back tomorrow</p>
           </div>

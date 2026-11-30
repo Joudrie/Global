@@ -295,7 +295,8 @@ function BracketGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         <ScreenHeader title="Flag Bracket" subtitle="Your champion" onBack={onBack} />
         <div className="flex-1 overflow-y-auto px-5 pb-6">
           <div className="w-full max-w-sm mx-auto text-center">
-            <ResultCard style={{ marginBottom: 16 }}>
+            {/* A favourite, not an answer: the champion is the point of sharing. */}
+            <ResultCard style={{ marginBottom: 16 }} share={{ score: `My champion: ${champion.name}`, details: [label] }}>
               <ResultHeader icon="crown" accent={T.gold} eyebrow="Your champion" title={champion.name} score={`Your coolest flag · ${label}`} />
               <FlagPic flag={champion} width={480}
                 style={{ width: 200, height: 133, objectFit: "contain", background: T.void, borderRadius: 12, margin: "0 auto", border: `2px solid ${T.gold}`, display: "block" }} />

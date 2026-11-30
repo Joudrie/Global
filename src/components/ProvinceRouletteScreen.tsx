@@ -268,7 +268,7 @@ function Result({ outcome, onBack, onAgain, onChange }:
     <>
       <ScreenHeader title="Province Roulette" subtitle="Results" onBack={onBack} />
       <main className="w-full max-w-sm mx-auto flex flex-col" style={{ padding: "4px 16px 32px", gap: 12 }}>
-        <ResultCard>
+        <ResultCard share={{ score: `${score} right`, details: [`${spins.length} ${spins.length === 1 ? "spin" : "spins"}`, poolLabel(pool)] }}>
           <ResultHeader icon={cleared ? "trophy" : score >= 10 ? "target" : "compass"} accent={cleared ? T.gold : A}
             eyebrow={poolLabel(pool)}
             title={cleared ? `All ${spins.length} flags spun` : `${score} right`}

@@ -105,6 +105,8 @@ function SpotErrorGame({ onBack }: Props) {
   const [fails, setFails] = useState(0)
   const [score, setScore] = useState(0)
   const [streak, setStreak] = useState(0)
+  // The streak a miss just ended, for Share result on that miss.
+  const [ended, setEnded] = useState(0)
   const [best, setBest] = useState(loadBest)
 
   // Have the genuine flag ready for the reveal.
@@ -134,7 +136,7 @@ function SpotErrorGame({ onBack }: Props) {
       const s = streak + 1
       setScore(n => n + 1); setStreak(s)
       if (s > best) { setBest(s); saveBest(s) }
-    } else setStreak(0)
+    } else { setEnded(streak); setStreak(0) }
   }
   const newRound = (r: SpotRound) => { setRound(r); setTap(null); setPhase("play"); setLoaded(false) }
   const next = () => newRound(deal(streak))
@@ -188,7 +190,8 @@ function SpotErrorGame({ onBack }: Props) {
                     </figure>
                   ))}
                 </div>
-                <ResultCard>
+                {/* Shared when a miss ends the streak, so a right answer stays one tap from the next flag. */}
+                <ResultCard share={found ? undefined : { score: `Streak ${ended}`, details: [`${score} found`, `best ${best}`] }}>
                   <ResultHeader icon={found ? "check" : "spoterror"} accent={found ? T.green : T.danger}
                     title={found ? "Found it" : "Not quite"} score={round.reason} />
                 </ResultCard>

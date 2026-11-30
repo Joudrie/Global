@@ -13,6 +13,8 @@ interface Props {
   total: number
   answers: ('correct' | 'wrong')[]
   isDaily: boolean
+  /** The game the share link opens: daily, quickplay, reversequiz, flags or flashcards. */
+  gameId: string
   setLabel: string
   streak?: number
   onHome: () => void
@@ -20,7 +22,7 @@ interface Props {
   onSaveShare?: (result: ShareResult) => void
 }
 
-export default function ResultScreen({ score, total, answers, setLabel, streak, onHome, onRetry, onSaveShare }: Props) {
+export default function ResultScreen({ score, total, answers, gameId, setLabel, streak, onHome, onRetry, onSaveShare }: Props) {
   const pct = Math.round((score / total) * 100)
   const accent = ACCENT.play
 
@@ -35,6 +37,7 @@ export default function ResultScreen({ score, total, answers, setLabel, streak, 
   const { icon, iconColor, text } = getMessage()
 
   const shareResult: ShareResult = {
+    id: gameId,
     game: setLabel,
     score: `${score}/${total}`,
     emojiGrid: answers.map(a => a === 'correct' ? '🟩' : '🟥'),

@@ -1,10 +1,9 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Lightbulb, Clipboard } from 'lucide-react'
+import { Lightbulb } from 'lucide-react'
 import { FLAGS } from '../data/flags'
 import type { FlagRecord } from '../data/flags'
-import { shuffleWithSeed, seededRandom, todayString } from '../utils/prng'
-import { scorePhrase } from '../utils/quiz'
-import { shareOrCopy } from '../utils/share'
+import { shuffleWithSeed, seededRandom } from '../utils/prng'
+import { scorePhrase } from '../utils/resultShare'
 import { didYouMean, matchNames, pickOnEnter } from '../utils/pickOnEnter'
 import CountryOutline, { loadOutlines } from './CountryOutline'
 import { T, ACCENT, tint } from '../ui/tokens'
@@ -66,7 +65,6 @@ export default function GeoQuizScreen({ onBack }: Props) {
   const [mode, setMode] = useState<'mc' | 'type'>('mc')
   const [input, setInput] = useState('')
   const [showDrop, setShowDrop] = useState(false)
-  const [copied, setCopied] = useState(false)
 
   const q = questions[idx]
   useEffect(() => { setSelected(null); setInput(''); setMaybe([]) }, [idx, seed])
@@ -85,14 +83,6 @@ export default function GeoQuizScreen({ onBack }: Props) {
     if (hintUsed) return
     setHintUsed(true)
     setHintShownFor(idx)
-  }
-
-  const handleShare = async () => {
-    const grid = answers.map(a => a === 'correct' ? '🟩' : '🟥').join('')
-    const phrase = scorePhrase(score, questions.length)
-    const text = `Globalio Geography ${todayString()}\n${score}/${questions.length} 🌍${phrase ? ` ${phrase}` : ''}\n${grid}\nPlay at globalio.app`
-    // On desktop this copies silently; say so, or the button seems to do nothing.
-    if (await shareOrCopy(text) === 'copied') { setCopied(true); setTimeout(() => setCopied(false), 1800) }
   }
 
   const advance = (correct: boolean) => {
@@ -129,16 +119,13 @@ export default function GeoQuizScreen({ onBack }: Props) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
         <ScreenHeader title="Geography" subtitle="Results" onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
-          <ResultCard>
+          <ResultCard share={{ score, total: questions.length, details: [scorePhrase(score, questions.length)], rounds: answers.map(a => a === 'correct') }}>
             <ResultHeader icon="geo" accent={color}
               title={`${score} of ${questions.length} countries`}
               score={pct >= 0.8 ? 'Geography master!' : pct >= 0.5 ? 'Not bad!' : 'Keep exploring!'} />
             <ResultDots results={answers.map(a => a === 'correct')} />
           </ResultCard>
-          <PrimaryButton onClick={handleShare} accent={ACC}>
-            <Clipboard size={16} strokeWidth={1.6} absoluteStrokeWidth /> {copied ? 'Copied' : 'Share result'}
-          </PrimaryButton>
-          <SecondaryButton onClick={resetGame}>Play again</SecondaryButton>
+          <PrimaryButton onClick={resetGame} accent={ACC}>Play again</PrimaryButton>
           <SecondaryButton onClick={onBack}>Home</SecondaryButton>
         </div>
       </div>
