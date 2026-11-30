@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react"
 import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react"
-import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X, Eye, EyeOff, GripVertical, Check, Palette, ChevronDown, Layers as LayersIcon, Lock, LockOpen, FlipHorizontal2, FlipVertical2, SquareSplitHorizontal, Share2, CopyPlus, LayoutGrid } from "lucide-react"
+import { Undo2, Redo2, Shuffle, Download, Link2, Trash2, Copy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Search, Dices, Minus, Plus, ImagePlus, RefreshCw, X, Eye, EyeOff, GripVertical, Check, Palette, ChevronDown, Layers as LayersIcon, Lock, LockOpen, FlipHorizontal2, FlipVertical2, SquareSplitHorizontal, Share2, CopyPlus, LayoutGrid, Save, Move, RotateCcw, Globe } from "lucide-react"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { BackButton } from "./ui"
 import FlagImage from "./FlagImage"
@@ -19,6 +19,8 @@ import {
   ARMS_UNIT, armsUnitInner, armsPreviewInner, armsSvgState, armsPartIds, armsPartRect, armsPartPreviewUrl, armsPartColour, armsPartName,
   armsHidePart, armsSetPartColour, armsColourList, armsRecolourAll, armsResetColours, loadArmsParts, armsPartsLoaded, pruneArmsEdits,
   overlayFlip, flipOverlay, mirrorOverlay, shuffleColours, pickContrasting, rerollKind, withDuplicate, sameRatio, patternOf,
+  canLift, liftGroups, liftParts, liftPieces, canPutBack, putBackPiece, pieceSetColour, pieceThing, partCount,
+  saveStateOf, hasUnsavedWork, saveDesign, saveAsNew, roomToSave, MAX_SAVED,
 } from "../utils/flagStudio"
 import { PATTERNS, STAR_KINDS, STAR_SHAPES, patternInfo, patternPath, patternShape, patternName, patternNote, cleanPattern, rerollPattern, rowsLayout } from "../utils/starPatterns"
 import type { PatternKind, StarPattern } from "../utils/starPatterns"
@@ -35,7 +37,7 @@ import type { FormatId } from "../utils/flagFormats"
 import { STUDIO_FLAGS } from "../data/studioFlags"
 import { EMBLEMS } from "../data/emblems"
 import { FLAG_PALETTES } from "../data/flagPalettes"
-import type { Design, Overlay, SymbolKind, ArmsEntry, ArmsColour } from "../utils/flagStudio"
+import type { Design, Overlay, SymbolKind, ArmsEntry, ArmsColour, LiftGroup, SaveState } from "../utils/flagStudio"
 import type { RiffContext } from "../utils/flagVariations"
 import type { ArmsCredit } from "../data/coatsOfArms"
 
@@ -56,11 +58,14 @@ const ExplorePost = lazy(() => import("./ExplorePost"))
 // recolour or delete together, and pieces of the flag itself to hide or recolour.
 // A coat of arms stays selected while one of its parts is (`part`, from
 // Layers) or one of its colours is (`arms`, from its colour strip): the
-// palette then recolours that, and the layer can still be moved.
+// palette then recolours that, and the layer can still be moved. A piece
+// lifted out of a real flag (the eagle) can have one of its shapes picked
+// (`piece`, tapped while it's selected) to recolour just that shape, and a
+// colour picked on the strip reaches its shapes too (`q`: "overlay|part|f").
 type Sel =
   | { k: "part"; i: number; prop: "f" | "s" }
-  | { k: "color"; hex: string; f: number[]; s: number[]; ov: string[] }
-  | { k: "ov"; id: string; part?: string; arms?: ArmsColour }
+  | { k: "color"; hex: string; f: number[]; s: number[]; ov: string[]; q?: string[] }
+  | { k: "ov"; id: string; part?: string; arms?: ArmsColour; piece?: { i: number; prop: "f" | "s" } }
   | { k: "multi"; ov: string[]; p: number[] }
   | null
 
@@ -104,6 +109,17 @@ const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 
 // The emblem library, A–Z by country (the data is in code order).
 const EMBLEM_LIST = emblemLibrary(EMBLEMS)
+
+// The studio's own history entry, over App's (see "The phone's and browser's
+// Back"). It carries the id of App's entry for the screen, so App knows Back
+// landing on it (closing "Wave it") is still the studio.
+const GUARD = "studio-guard"
+let guardOff = 0
+function pushGuard() {
+  const st = window.history.state as { globalio?: string; id?: string } | null
+  if (st?.globalio === GUARD) return
+  try { window.history.pushState({ globalio: GUARD, ...(st?.id ? { id: st.id } : {}) }, "") } catch { /* ignore */ }
+}
 
 // Coats of arms: their names and credits (src/data/coatsOfArms.ts, the
 // Codex's data) load only when the studio needs them: the Emblems tab's
@@ -172,7 +188,7 @@ function symbolBox(kind: string, d: string) {
  *  mirrored with it when it's flipped. */
 function overlayBox(o: Overlay) {
   let b: { x: number; y: number; w: number; h: number }
-  if (o.kind === "emblem" || o.kind === "image" || o.kind === "arms") {
+  if (o.kind === "emblem" || o.kind === "image" || o.kind === "arms" || o.kind === "piece") {
     const { w, h } = overlaySize(o)
     b = { x: -w / 2, y: -h / 2, w, h }
   } else {
@@ -287,7 +303,11 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
 
   const baseRef = useRef<HTMLDivElement>(null)
   const ovRef = useRef<SVGSVGElement>(null)
-  const eff = useRef<{ f: (string | null)[]; s: (string | null)[]; group: Map<string, string> }>({ f: [], s: [], group: new Map() })
+  // The colours the browser paints: each part of the flag's fill and outline,
+  // each lifted-out piece's shapes (q: overlay id → part → colours), and the
+  // strip colour each one counts as.
+  type PieceColours = Map<string, Map<number, { f: string | null; s: string | null }>>
+  const eff = useRef<{ f: (string | null)[]; s: (string | null)[]; q: PieceColours; group: Map<string, string> }>({ f: [], s: [], q: new Map(), group: new Map() })
   const stripNow = useRef<{ hex: string; count: number }[]>([]) // the strip as just measured, before its state catches up
   const inGroup = (c: string | null | undefined, rep: string) => !!c && (eff.current.group.get(c) ?? c) === rep
   const [guides, setGuides] = useState<{ x?: number; y?: number }>({})
@@ -296,11 +316,14 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   // it has moved a few pixels, so a tap never records an undo step. A move
   // carries every overlay it moves (several when they're picked together) and
   // whether it began on the artwork itself or only inside its box.
+  // A "lift" waits on part of a real flag: dragged, it lifts out and moves.
+  // `was`: the overlay was selected already when it was touched.
   type Drag = (
-    | { mode: "move"; id: string; group: { id: string; x: number; y: number }[]; px: number; py: number; via: "paint" | "box" }
+    | { mode: "move"; id: string; group: { id: string; x: number; y: number }[]; px: number; py: number; via: "paint" | "box"; was?: boolean }
     | { mode: "resize"; id: string; d0: number; size0: number }
     | { mode: "rotate"; id: string }
     | { mode: "border"; i: number }
+    | { mode: "lift"; g: LiftGroup; px: number; py: number }
   ) & { started: boolean; sx: number; sy: number }
   const drag = useRef<Drag | null>(null)
   // Two-finger pinch on a selected symbol: resize and rotate together.
@@ -380,7 +403,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   // shows meanwhile if it's slow, and a dashed box until either arrives.
   const [emblemTick, setEmblemTick] = useState(0)
   const [armsRetry, setArmsRetry] = useState(0)
-  const emblemKey = design.overlays.map(o => o.emblem ?? o.arms ?? "").join()
+  const emblemKey = design.overlays.map(o => o.emblem ?? o.arms ?? o.piece?.from ?? "").join()
   useEffect(() => {
     let live = true
     const bump = () => { if (live) setEmblemTick(t => t + 1) }
@@ -423,8 +446,10 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     const c = innerCache.current.get(key)
     const sized = preview || o.kind !== "arms"
     if (c && c.tick === emblemTick && c.o.kind === o.kind && (!sized || c.o.size === o.size) && c.o.color === o.color && c.o.outline === o.outline && c.o.emblem === o.emblem
-      && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio && c.o.edits === o.edits && c.o.pattern === o.pattern) return c.html
-    const body = o.kind !== "arms" ? overlayBody(o, uid) : preview ? armsPreviewInner(o, uid) || armsPlaceholder(o) : armsUnitInner(o, uid)
+      && c.o.arms === o.arms && c.o.src === o.src && c.o.ratio === o.ratio && c.o.edits === o.edits && c.o.pattern === o.pattern && c.o.piece === o.piece) return c.html
+    // A piece whose flag hasn't loaded (or isn't the file it came from) holds its place as a dashed box.
+    const body = o.kind !== "arms" ? overlayBody(o, uid) || (o.kind === "piece" ? armsPlaceholder(o) : "")
+      : preview ? armsPreviewInner(o, uid) || armsPlaceholder(o) : armsUnitInner(o, uid)
     const html = { __html: body }
     innerCache.current.set(key, { o, tick: emblemTick, html })
     return html
@@ -437,6 +462,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   // shades (#000000 and #010101) count as one colour. It only runs when the
   // flag or a symbol's colour changes, not while a symbol is dragged.
   const ovColours = design.overlays.map(o => o.color.toLowerCase()).filter(Boolean).join()
+  // A piece lifted out of the flag in its own colours (the eagle) keeps them on the strip.
+  const pieceKey = design.overlays.map(o => (o.kind === "piece" && !o.color && !o.hidden ? `${o.id}:${JSON.stringify(o.piece?.cols ?? {})}` : "")).filter(Boolean).join()
   useLayoutEffect(() => {
     const host = baseRef.current
     if (!host || !composed) return
@@ -445,21 +472,40 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     const area = new Map<string, number>()
     const add = (c: string | null, a: number) => { if (c) area.set(c, (area.get(c) ?? 0) + a) }
     const memo: FillMemo = new Map()
+    const paints = (el: Element, root: Element) => {
+      const cs = getComputedStyle(el)
+      const sv = cs.strokeWidth && parseFloat(cs.strokeWidth) > 0 ? toHex(cs.stroke) : null
+      const own = el.tagName === "use" ? targetFill(el, root, memo) : undefined
+      const fv = own !== undefined ? own
+        // An outline with no fill set anywhere: the default black never shows.
+        : sv && toHex(cs.fill) === "#000000" && !fillSet(el, root) ? null
+          : toHex(cs.fill)
+      return { f: fv, s: sv }
+    }
     host.querySelectorAll("[data-p]").forEach(el => {
       const i = Number(el.getAttribute("data-p"))
-      const cs = getComputedStyle(el)
-      s[i] = cs.strokeWidth && parseFloat(cs.strokeWidth) > 0 ? toHex(cs.stroke) : null
-      const own = el.tagName === "use" ? targetFill(el, host, memo) : undefined
-      f[i] = own !== undefined ? own
-        // An outline with no fill set anywhere: the default black never shows.
-        : s[i] && toHex(cs.fill) === "#000000" && !fillSet(el, host) ? null
-          : toHex(cs.fill)
+      const c = paints(el, host)
+      f[i] = c.f
+      s[i] = c.s
       // A hidden part shows no colour; a part drawn on under others counts the part you see.
       if (el.hasAttribute("data-h")) return
       const r = partRect(el)
       const a = r.width * r.height
       add(f[i], a)
       add(s[i], a * 0.3)
+    })
+    const q: PieceColours = new Map()
+    ovRef.current?.querySelectorAll("[data-ov] [data-q]").forEach(el => {
+      const id = el.closest("[data-ov]")?.getAttribute("data-ov") ?? ""
+      const o = design.overlays.find(x => x.id === id)
+      if (o?.kind !== "piece" || o.color || o.hidden) return
+      const c = paints(el, el.closest("svg") ?? el)
+      let m = q.get(id)
+      if (!m) q.set(id, (m = new Map()))
+      m.set(Number(el.getAttribute("data-q")), c)
+      const r = el.getBoundingClientRect(), a = r.width * r.height
+      add(c.f, a)
+      add(c.s, a * 0.3)
     })
     for (const c of ovColours ? ovColours.split(",") : []) add(c, 1)
     const ranked = [...area.entries()].filter(([, a]) => a > 0).sort((a, b) => b[1] - a[1])
@@ -469,11 +515,11 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       const rep = reps.find(r => colorDistance(r.hex, hex) <= 24)
       if (rep) { rep.area += a; group.set(hex, rep.hex) } else { reps.push({ hex, area: a }); group.set(hex, hex) }
     }
-    eff.current = { f, s, group }
+    eff.current = { f, s, q, group }
     const next = reps.slice(0, 10).map(r => ({ hex: r.hex, count: Math.round(r.area) }))
     stripNow.current = next
     setStrip(prev => (prev.map(x => x.hex + x.count).join() === next.map(x => x.hex + x.count).join() ? prev : next))
-  }, [composed, ovColours])
+  }, [composed, ovColours, pieceKey, emblemTick]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pulse whatever is selected on the flag itself.
   useLayoutEffect(() => {
@@ -493,10 +539,16 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       if (b.width > 0 && b.height > 0) boxes.push({ x: (b.left - a.left) * k, y: (b.top - a.top) * k, w: b.width * k, h: b.height * k })
     }
     setPartBoxes(prev => (JSON.stringify(prev) === JSON.stringify(boxes) ? prev : boxes))
+    // A lifted-out piece's shapes in the picked colour, or the one shape of it picked.
+    const ov = ovRef.current
+    ov?.querySelectorAll("[data-q].fs-sel").forEach(el => el.classList.remove("fs-sel"))
+    const pulsePiece = (id: string, i: number | string) => ov?.querySelectorAll(`[data-ov="${window.CSS.escape(id)}"] [data-q="${i}"]`).forEach(el => el.classList.add("fs-sel"))
     if (sel?.k === "color") {
       const on = new Set([...sel.f, ...sel.s])
       host.querySelectorAll("[data-p]").forEach(el => { if (on.has(Number(el.getAttribute("data-p")))) el.classList.add("fs-sel") })
+      for (const key of sel.q ?? []) { const [id, i] = key.split("|"); pulsePiece(id, i) }
     }
+    if (sel?.k === "ov" && sel.piece) pulsePiece(sel.id, sel.piece.i)
   }, [composed, sel])
 
   // Part of a coat of arms picked: that part pulses, like a piece of the
@@ -513,6 +565,29 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     svg.querySelectorAll("[data-part].fs-sel").forEach(el => el.classList.remove("fs-sel"))
     if (sel?.k === "ov" && sel.part) svg.querySelectorAll(`[data-ov="${window.CSS.escape(sel.id)}"] [data-part="${window.CSS.escape(sel.part)}"]`).forEach(el => el.classList.add("fs-sel"))
   }, [sel, design.overlays, emblemTick])
+
+  // ── Lifting part of a real flag out ──
+  // A real flag's emblem (Albania's eagle) is its own artwork, not a symbol
+  // laid on it. Once the flag is laid out, its shapes are sorted into groups
+  // (src/utils/flagStudio.ts → liftGroups): a drag on one lifts it out into a
+  // layer of its own and moves it, as one undo step; so does "Move the eagle"
+  // in Edit. Measured again only when the flag's shape or its hidden or
+  // lifted parts change, not at every colour.
+  const [lift, setLift] = useState<{ key: string; groups: LiftGroup[]; n: number; shared: number[] } | null>(null)
+  const liftKey = composed && baseText && canLift(design.base)
+    ? `${design.base}|${flagH}|${Object.entries(design.parts).filter(([, p]) => p.h || p.x).map(([k, p]) => `${k}${p.h ? "h" : ""}${p.x ? "x" : ""}`).join()}` : ""
+  const [liftRetry, setLiftRetry] = useState(0)
+  useLayoutEffect(() => {
+    if (!liftKey || !baseText) { setLift(l => (l ? null : l)); return }
+    if (lift?.key === liftKey) return
+    const got = baseRef.current ? liftParts(baseRef.current) : null
+    // Not laid out yet (no size): measured again a moment later.
+    if (!got) { const t = window.setTimeout(() => setLiftRetry(n => n + 1), 250); return () => window.clearTimeout(t) }
+    setLift({ key: liftKey, groups: liftGroups(got.parts, got.W, got.H), n: partCount(baseText), shared: got.shared })
+  }, [liftKey, composed, liftRetry]) // eslint-disable-line react-hooks/exhaustive-deps
+  const liftOf = (i: number) => lift?.groups.find(g => g.ids.includes(i))
+  const thingOf = (g: LiftGroup) => pieceThing({ from: design.base, ids: g.ids, e: g.emblem ? 1 : undefined })
+  const liftLabel = (g: LiftGroup) => (g.emblem ? `Move the ${thingOf(g)}` : g.ids.length === 1 ? "Move this shape" : "Move these shapes")
 
   // Layers lists every piece of the flag itself with a small picture of it:
   // a copy of the piece, painted the way it shows (inherited colours set on
@@ -558,29 +633,41 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, composed, wide])
 
-  // My flags: edited designs, newest first, with the current one on top.
-  const library = useMemo(
-    () => (design.edited ? [design, ...saved.filter(d => d.id !== design.id)] : saved),
-    [design, saved],
-  )
+  // My flags holds the flags saved with Save, newest first (src/utils/flagStudio.ts
+  // → "Saving on this device"). The flag being edited is a draft until it's
+  // saved: "new" (not in My flags), "saved", or "changed" since it was saved.
+  const saveState: SaveState = useMemo(() => saveStateOf(design, saved), [design, saved])
+  const unsaved = useMemo(() => hasUnsavedWork(design, saved), [design, saved])
+
+  // A shared link opened over a draft that was changed and never saved: that
+  // draft stays on the device until the shared flag is changed or another
+  // flag is opened, and the notice offers it back.
+  const keepDraft = useRef<Design | null>(shared && store.current && hasUnsavedWork(store.current, store.saved) ? store.current : null)
+
+  useEffect(() => {
+    const d = keepDraft.current
+    if (d) setNotice(`You opened a shared flag. “${d.name.trim() || "Your last flag"}” isn't saved, so it's kept until you change this one.`, { label: "Open it", run: () => switchTo(d) })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const storageWarned = useRef(false)
-  // Autosave, lightly debounced so dragging doesn't hammer storage, and
-  // flushed when the page is hidden or closed or the studio is left, so the
-  // last change is never lost.
+  // The draft is kept as it's edited, lightly debounced so dragging doesn't
+  // hammer storage, and flushed when the page is hidden or closed or the
+  // studio is left, so the last change is never lost. It isn't in My flags.
   const pendingSave = useRef<(() => void) | null>(null)
   useEffect(() => {
+    if (keepDraft.current && (design.edited || design.id === keepDraft.current.id)) keepDraft.current = null
+    const current = keepDraft.current ?? design
     const save = () => {
       pendingSave.current = null
-      if (!saveStore({ current: design, saved: library }) && !storageWarned.current) {
+      if (!saveStore({ current, saved }) && !storageWarned.current) {
         storageWarned.current = true
-        setNotice("Your device's storage is full, so changes aren't being saved. Delete a few flags in My flags, or use smaller pictures.")
+        setNotice("Your device's storage is full, so changes aren't being kept. Delete a few flags in My flags, or use smaller pictures.")
       }
     }
     pendingSave.current = save
     const t = window.setTimeout(save, 250)
     return () => window.clearTimeout(t)
-  }, [design, library])
+  }, [design, saved])
   useEffect(() => {
     const flush = () => pendingSave.current?.()
     const onHide = () => { if (document.visibilityState === "hidden") flush() }
@@ -628,8 +715,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   }
   const endLive = () => { liveStarted.current = false; liveFrom.current = null }
 
-  // Naming a flag (even an untouched template) keeps it in My flags. A typed
-  // name or motto stays when the nation is rolled again (src/utils/nationRoll.ts).
+  // Naming a flag (even an untouched template) is a change worth saving. A
+  // typed name or motto stays when the nation is rolled again (src/utils/nationRoll.ts).
   const setWords = (patch: Pick<Design, "name"> | Pick<Design, "motto">) =>
     setDesign(d => ({ ...typedWords(d, patch as { name: string } | { motto: string }), edited: true, updated: Date.now() }))
 
@@ -658,7 +745,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   // `stay` keeps the phone on the tab it's on: Templates stays put, so several
   // can be tried in a row (the flag is pinned above the list).
   const switchTo = (next: Design, stay = false) => {
-    setSaved(library)
+    keepDraft.current = null
     setDesign(next)
     setPast([])
     setFuture([])
@@ -667,15 +754,15 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     setShareUrl(null)
     if (!wide && !stay) setTab("edit")
   }
-  const pickTemplate = (next: Design) => {
+  const pickTemplate = (next: Design) => guard("switch", () => {
     switchTo(next, true)
     if (!wide) setNotice(`${next.name === "My flag" ? "That layout" : next.name.replace(/^New /, "")} is on the flag.`, { label: "Edit this flag", run: () => setTab("edit") })
-  }
+  })
 
   // Random is one undo step like any other: Undo brings back the flag before
-  // it, which stays in My flags if it was changed.
-  const randomize = () => {
-    setSaved(library)
+  // it. Over a flag with unsaved changes it asks first, like opening another flag.
+  const randomize = () => guard("switch", () => {
+    keepDraft.current = null
     setPast(p => [...p.slice(-99), design])
     setFuture([])
     setDesign(randomDesign(EMBLEMS.map(e => e.code)))
@@ -683,6 +770,89 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     setMultiMode(false)
     setShareUrl(null)
     if (!wide) setTab("edit")
+  })
+
+  // ── Saving ──
+  // Save puts the flag in My flags (private: this device, and the player's
+  // account when they're signed in), or updates the copy there. "Save as a
+  // new flag" keeps that copy as it was and saves this one beside it.
+  const saveFlag = (asNew = false): boolean => {
+    if (asNew ? saved.length >= MAX_SAVED : !roomToSave(design, saved)) {
+      setNotice(`My flags is full (${MAX_SAVED} flags). Delete one there to save this flag.`)
+      return false
+    }
+    const out = asNew ? saveAsNew(saved, design) : { saved: saveDesign(saved, design), design }
+    pendingSave.current = null
+    keepDraft.current = null
+    if (!saveStore({ current: out.design, saved: out.saved })) {
+      setNotice("Your device's storage is full, so this flag couldn't be saved. Delete a few flags in My flags, or use smaller pictures.")
+      return false
+    }
+    setSaved(out.saved)
+    if (asNew) {
+      // Undo and redo carry on with the new flag, not the one it was saved from.
+      const was = design.id, as = (d: Design) => (d.id === was ? { ...d, id: out.design.id, name: out.design.name } : d)
+      setPast(p => p.map(as))
+      setFuture(f => f.map(as))
+      setDesign(out.design)
+    }
+    setNotice(asNew ? `Saved as “${out.design.name}” in My flags.` : saveState === "changed" ? "Changes saved in My flags." : "Saved in My flags. Only you can see it.")
+    return true
+  }
+
+  // Leaving the studio, or opening another flag, with changes that aren't in
+  // My flags asks first (never for an untouched template or a random flag).
+  // `back`: asked because the phone's Back took the studio off its history entry.
+  type Ask = { why: "leave" | "switch"; go: () => void; back?: boolean }
+  const [ask, setAsk] = useState<Ask | null>(null)
+  const unsavedRef = useRef(unsaved)
+  unsavedRef.current = unsaved
+  function guard(why: Ask["why"], go: () => void) {
+    if (unsavedRef.current) setAsk({ why, go })
+    else go()
+  }
+
+  // The phone's and browser's Back come through the studio's own history
+  // entry, laid over App's (src/App.tsx keeps one per screen): Back takes the
+  // studio off it, and leaves, or asks first when there are unsaved changes.
+  // Leaving any other way steps off it first (`exitTo`), so App's own step
+  // back lands where it should. "Wave it" lays its entry over this one.
+  const exitTo = useRef<(() => void) | null>(null)
+  const goBackRef = useRef(onBack)
+  goBackRef.current = onBack
+  useEffect(() => {
+    if (guardOff) { window.clearTimeout(guardOff); guardOff = 0 }
+    // A tick later: App lays the screen's entry down in its effect, which runs after this one.
+    const on = window.setTimeout(pushGuard, 0)
+    const onPop = () => {
+      if (window.history.state?.globalio === GUARD) return // a view over the studio closed (Wave it)
+      const then = exitTo.current
+      if (then) { exitTo.current = null; then(); return }
+      if (unsavedRef.current) setAsk({ why: "leave", go: () => goBackRef.current(), back: true })
+      else goBackRef.current()
+    }
+    window.addEventListener("popstate", onPop)
+    return () => {
+      window.clearTimeout(on)
+      window.removeEventListener("popstate", onPop)
+      // React's development double mount closes and reopens the studio at once, so this waits a tick.
+      guardOff = window.setTimeout(() => { guardOff = 0; if (window.history.state?.globalio === GUARD) window.history.back() }, 0)
+    }
+  }, [])
+  /** Leave the studio: off its own history entry first, then on. */
+  const leaveThen = (fn: () => void) => {
+    if (window.history.state?.globalio !== GUARD) { fn(); return }
+    exitTo.current = fn
+    window.history.back()
+  }
+  const goBack = () => guard("leave", () => leaveThen(onBack))
+  const finishAsk = (choice: "save" | "discard" | "stay") => {
+    const a = ask
+    if (!a) return
+    if (choice === "stay") { setAsk(null); if (a.back) pushGuard(); return }
+    if (choice === "save" && !saveFlag()) return
+    setAsk(null)
+    a.go()
   }
 
   // Dragging around the custom colour picker fires many changes a second;
@@ -692,7 +862,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   const applyColor = (hex: string, target?: Sel) => paint(hex.toLowerCase(), target ?? sel, !target)
   const paint = (hex: string, sel: Sel, isSel: boolean) => {
     if (!sel) { setNotice("Tap part of the flag, or a colour in the strip, first."); return }
-    const key = sel.k === "part" ? `p${sel.i}${sel.prop}` : sel.k === "ov" ? `o${sel.id}|${sel.part ?? ""}|${sel.arms ? `${sel.arms.from.join()}|${sel.arms.own.join()}` : ""}`
+    const key = sel.k === "part" ? `p${sel.i}${sel.prop}` : sel.k === "ov" ? `o${sel.id}|${sel.part ?? ""}|${sel.piece ? `${sel.piece.i}${sel.piece.prop}` : ""}|${sel.arms ? `${sel.arms.from.join()}|${sel.arms.own.join()}` : ""}`
       : sel.k === "multi" ? `m${sel.ov.join()}|${sel.p.join()}` : `c${sel.f.join()}|${sel.s.join()}|${sel.ov.join()}`
     const now = Date.now()
     const merge = key === lastColor.current.key && now - lastColor.current.at < 700
@@ -707,6 +877,10 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       put({ ...design, overlays: design.overlays.map(o => (o.id !== sel.id || o.kind !== "arms" ? o
         : { ...(sel.part ? armsSetPartColour(o, sel.part, hex) : armsRecolourAll(o, sel.arms!, hex)), color: "" })) })
       if (sel.arms && isSel) setSel({ ...sel, arms: { ...sel.arms, hex } })
+    } else if (sel.k === "ov" && sel.piece) {
+      // One shape of a lifted-out piece. A piece made one colour shows its own colours again, so the change shows.
+      const { i, prop } = sel.piece
+      put({ ...design, overlays: design.overlays.map(o => (o.id === sel.id ? { ...pieceSetColour(o, i, prop, hex), color: "" } : o)) })
     } else if (sel.k === "ov") {
       put({ ...design, overlays: design.overlays.map(o => (o.id === sel.id ? { ...o, color: hex } : o)) })
     } else if (sel.k === "multi") {
@@ -718,7 +892,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       const parts = { ...design.parts }
       for (const i of sel.f) parts[i] = { ...parts[i], f: hex }
       for (const i of sel.s) parts[i] = { ...parts[i], s: hex }
-      const overlays = design.overlays.map(o => (sel.ov.includes(o.id) ? { ...o, color: hex } : o))
+      const overlays = recolourPieces(design.overlays.map(o => (sel.ov.includes(o.id) ? { ...o, color: hex } : o)), (id, i, prop) => (sel.q?.includes(`${id}|${i}|${prop}`) ? hex : undefined))
       put({ ...design, parts, overlays })
       setSel({ ...sel, hex })
       // A locked colour changed by hand stays locked in its new colour.
@@ -726,10 +900,26 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     }
   }
 
-  // Tapping a colour in the strip selects every part and symbol in it.
+  /** Lifted-out pieces with their shapes' colours changed: `to` gives a shape's
+   *  new fill or outline colour (by overlay, part and which), or undefined to keep it. */
+  const recolourPieces = (overlays: Overlay[], to: (id: string, i: number, prop: "f" | "s") => string | undefined, q: PieceColours = eff.current.q) =>
+    overlays.map(o => {
+      const shapes = o.kind === "piece" && !o.color ? q.get(o.id) : undefined
+      if (!shapes) return o
+      let next = o
+      for (const [i, c] of shapes) for (const prop of ["f", "s"] as const) {
+        const hex = c[prop] ? to(o.id, i, prop) : undefined
+        if (hex) next = pieceSetColour(next, i, prop, hex)
+      }
+      return next
+    })
+
+  // Tapping a colour in the strip selects every part and symbol in it, and
+  // every shape of a lifted-out piece in it.
   const selectColor = (hex: string) => {
     const ids = (cs: (string | null)[]) => cs.flatMap((c, i) => (inGroup(c, hex) ? [i] : []))
-    setSel({ k: "color", hex, f: ids(eff.current.f), s: ids(eff.current.s), ov: design.overlays.filter(o => inGroup(o.color.toLowerCase(), hex)).map(o => o.id) })
+    const q = [...eff.current.q].flatMap(([id, shapes]) => [...shapes].flatMap(([i, c]) => (["f", "s"] as const).filter(p => inGroup(c[p], hex)).map(p => `${id}|${i}|${p}`)))
+    setSel({ k: "color", hex, f: ids(eff.current.f), s: ids(eff.current.s), ov: design.overlays.filter(o => inGroup(o.color.toLowerCase(), hex)).map(o => o.id), q })
     if (!wide) setTab("edit")
   }
 
@@ -752,6 +942,13 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       const id = el.getAttribute("data-ov") ?? "", h = rep(design.overlays.find(o => o.id === id)?.color.toLowerCase())
       const r = el.getBoundingClientRect()
       if (h && r.width * r.height > 0) out.push({ r: box(r), hex: h, ov: id })
+      // A piece in its own colours: each of its shapes.
+      const shapes = eff.current.q.get(id)
+      if (!h && shapes) el.querySelectorAll("[data-q]").forEach(sh => {
+        const c = shapes.get(Number(sh.getAttribute("data-q"))), sr = sh.getBoundingClientRect()
+        if (!c || sr.width * sr.height <= 0) return
+        for (const x of [c.f, c.s]) { const hx = rep(x); if (hx) out.push({ r: box(sr), hex: hx, ov: id }) }
+      })
     })
     return out
   }
@@ -796,7 +993,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     const pick = (c: string | null) => (c ? map.get(eff.current.group.get(c) ?? c) : undefined)
     eff.current.f.forEach((c, i) => { const n = pick(c); if (n) parts[i] = { ...parts[i], f: n } })
     eff.current.s.forEach((c, i) => { const n = pick(c); if (n) parts[i] = { ...parts[i], s: n } })
-    const overlays = design.overlays.map(o => ({ ...o, color: pick(o.color.toLowerCase()) ?? o.color }))
+    const shapes = eff.current.q
+    const overlays = recolourPieces(design.overlays.map(o => ({ ...o, color: pick(o.color.toLowerCase()) ?? o.color })), (id, i, prop) => pick(shapes.get(id)?.get(i)?.[prop] ?? null))
     commit({ ...design, parts, overlays })
     setSel(null)
   }
@@ -819,7 +1017,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   }
   const rerollOverlay = (o: Overlay) => {
     let next: Overlay
-    if (o.kind === "image") return
+    if (o.kind === "image" || o.kind === "piece") return
     if (o.kind === "emblem") {
       const others = EMBLEMS.filter(e => e.code !== o.emblem)
       const e = others[Math.floor(Math.random() * others.length)]
@@ -839,7 +1037,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     } else {
       const own = repOf(o.color)
       // Measured against its whole square, not the old shape: a new symbol can reach further.
-      next = { ...o, kind: rerollKind(o.kind), color: pickContrasting(o.color, touchingColours(b => b.ov === o.id, own, squareOn(o))) }
+      next = { ...o, kind: rerollKind(o.kind as SymbolKind), color: pickContrasting(o.color, touchingColours(b => b.ov === o.id, own, squareOn(o))) }
     }
     commit({ ...design, overlays: design.overlays.map(x => (x.id === o.id ? next : x)) })
     setSel({ k: "ov", id: o.id })
@@ -864,7 +1062,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   // the flag as it was before mixing, so cycling never compounds.
   type Mix = {
     from: Design; main: string[]; plans: string[][]; step: number; name: string; label: string; donor?: string
-    f: (string | null)[]; s: (string | null)[]; group: Map<string, string>; result: Design
+    f: (string | null)[]; s: (string | null)[]; q: PieceColours; group: Map<string, string>; result: Design
   }
   const [mix, setMix] = useState<Mix | null>(null)
   const [tplMode, setTplMode] = useState<"start" | "mix">("start")
@@ -894,7 +1092,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     const parts = { ...m.from.parts }
     m.f.forEach((c, i) => { const n = pick(c); if (n) parts[i] = { ...parts[i], f: n } })
     m.s.forEach((c, i) => { const n = pick(c); if (n) parts[i] = { ...parts[i], s: n } })
-    const overlays = m.from.overlays.map(o => ({ ...o, color: pick(o.color.toLowerCase()) ?? o.color }))
+    const overlays = recolourPieces(m.from.overlays.map(o => ({ ...o, color: pick(o.color.toLowerCase()) ?? o.color })), (id, i, prop) => pick(m.q.get(id)?.get(i)?.[prop] ?? null), m.q)
     return { ...m.from, name: m.name, parts, overlays, edited: true, updated: Date.now() }
   }
   const startMix = (code: string) => {
@@ -907,7 +1105,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     const label = `${baseName} + ${donor.name}`
     const plain = /^(New |My flag$)/.test(design.name) || design.name.includes(" + ")
     const m = { from: mixing ? mix!.from : design, main: mixing ? mix!.main : main, plans: mixing ? mixPlans(mix!.main, pal) : plans, step: 0,
-      name: plain ? label : design.name, label, f: mixing ? mix!.f : [...eff.current.f], s: mixing ? mix!.s : [...eff.current.s], group: mixing ? mix!.group : new Map(eff.current.group) }
+      name: plain ? label : design.name, label, f: mixing ? mix!.f : [...eff.current.f], s: mixing ? mix!.s : [...eff.current.s], q: mixing ? mix!.q : new Map(eff.current.q), group: mixing ? mix!.group : new Map(eff.current.group) }
     const result = paintMix(m)
     autoName.current = plain ? label : null
     // Like commit(), but keeps this exact object so the mix bar knows it's current.
@@ -1112,9 +1310,19 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     [selArms?.arms, selArms?.edits, emblemTick]) // eslint-disable-line react-hooks/exhaustive-deps
   const [allArmsColours, setAllArmsColours] = useState(false)
   const overlayName = (o: Overlay) =>
-    o.kind === "emblem" ? `${EMBLEMS.find(e => e.code === o.emblem)?.name ?? "Emblem"} emblem` : o.kind === "image" ? "Your picture"
+    o.kind === "piece" ? pieceName(o) : o.kind === "emblem" ? `${EMBLEMS.find(e => e.code === o.emblem)?.name ?? "Emblem"} emblem` : o.kind === "image" ? "Your picture"
       : o.kind === "arms" ? armsByCode.get(armsCode(o.arms ?? ""))?.name ?? "Coat of arms"
         : o.kind === "pattern" ? patternName(cleanPattern(o.pattern)) : symbolOf(o.kind).name
+
+  /** "Albania's eagle", or "Shapes from Turkey's flag" for plain bits of one. */
+  function pieceName(o: Overlay): string {
+    const p = o.piece
+    const code = p?.from.replace(/^(real|flag):/, "") ?? ""
+    const country = FLAGS.find(f => f.code.toLowerCase() === code)?.name ?? "the"
+    const whose = country === "the" ? "the" : /s$/i.test(country) ? `${country}'` : `${country}'s`
+    const thing = p ? pieceThing(p) : "shapes"
+    return p?.e ? `${whose} ${thing}` : `${thing.charAt(0).toUpperCase()}${thing.slice(1)} from ${whose} flag`
+  }
 
   const updateOverlay = (id: string, patch: Partial<Overlay>) =>
     live(d => ({ ...d, overlays: d.overlays.map(o => (o.id === id ? { ...o, ...patch } : o)) }))
@@ -1247,6 +1455,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     e.stopPropagation()
     if (pinch.current) return
     const picked = selOvIds(sel)
+    const was = sel?.k === "ov" && sel.id === o.id
     const together = (sel?.k === "multi" || sel?.k === "color") && picked.includes(o.id)
     // Touching artwork selects it at once (unless it's one of several picked,
     // or Layers is picking several); a touch inside its box waits to see
@@ -1259,8 +1468,25 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     const p = svgPoint(e)
     const ids = together ? picked : [o.id]
     const group = design.overlays.filter(x => ids.includes(x.id) && !x.hidden).map(x => ({ id: x.id, x: x.x, y: x.y }))
-    drag.current = { mode: "move", id: o.id, group, px: p.x, py: p.y, via, started: false, sx: e.clientX, sy: e.clientY }
+    drag.current = { mode: "move", id: o.id, group, px: p.x, py: p.y, via, was, started: false, sx: e.clientX, sy: e.clientY }
     ovRef.current?.setPointerCapture(e.pointerId)
+  }
+  // Part of a real flag that can be lifted out: a tap picks the shape under
+  // the finger, as on the flag itself; a drag lifts it out and moves it.
+  const onLiftDown = (e: ReactPointerEvent, g: LiftGroup) => {
+    e.stopPropagation()
+    if (pinch.current) return
+    const p = svgPoint(e)
+    drag.current = { mode: "lift", g, px: p.x, py: p.y, started: false, sx: e.clientX, sy: e.clientY }
+    ovRef.current?.setPointerCapture(e.pointerId)
+  }
+  /** Lift a group out into a layer of its own (one undo step) and select it. */
+  const liftOut = (g: LiftGroup) => {
+    if (!lift) return
+    const id = newId()
+    commit(liftPieces(design, g, flagH, lift.n, id, lift.shared))
+    setSel({ k: "ov", id })
+    setNotice(`${g.emblem ? `The ${thingOf(g)} is` : g.ids.length === 1 ? "That shape is" : "Those shapes are"} a layer of its own now. Drag it anywhere.`)
   }
   const onHandleDown = (e: ReactPointerEvent, o: Overlay, mode: "resize" | "rotate") => {
     e.stopPropagation()
@@ -1286,10 +1512,21 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 3) return
       d.started = true
       beginLive()
+      if (d.mode === "lift") {
+        // Lifted out where it is, then moved from the point it was grabbed by: one undo step.
+        if (!lift) return
+        const id = newId(), g = d.g, n = lift.n, fh = flagH, shared = lift.shared
+        live(x => liftPieces(x, g, fh, n, id, shared))
+        const [bx, by, bw, bh] = g.box
+        drag.current = { mode: "move", id, group: [{ id, x: Math.round(bx + bw / 2), y: Math.round(by + bh / 2) }], px: d.px, py: d.py, via: "box", started: true, sx: d.sx, sy: d.sy }
+        setSel({ k: "ov", id })
+        return
+      }
       if (d.mode === "border") setSel(null)
       // Dragging something by its box selects it, the way touching it does.
       else if (d.mode === "move" && d.group.length === 1 && !selOvIds(sel).includes(d.id)) setSel({ k: "ov", id: d.id })
     }
+    if (d.mode === "lift") return
     if (d.mode === "border") {
       if (!spec) return
       const total = spec.w.reduce((a, b) => a + b, 0)
@@ -1342,12 +1579,13 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   const onOverlayUp = (e?: ReactPointerEvent) => {
     const d = drag.current
     if (d?.started) endLive()
-    // A tap on a stripe border, without dragging it, picks the stripe there.
-    else if (e && d?.mode === "border") {
+    // A tap on a stripe border, without dragging it, picks the stripe there;
+    // so does one on part of a real flag that could be lifted out.
+    else if (e && (d?.mode === "border" || d?.mode === "lift")) {
       const el = partAt(e.clientX, e.clientY)
       if (el) selectPart(el, e.clientX, e.clientY)
     }
-    else if (e && d?.mode === "move") tapOverlay(d.id, d.via, e.clientX, e.clientY)
+    else if (e && d?.mode === "move") tapOverlay(d.id, d.via, e.clientX, e.clientY, d.was)
     drag.current = null
     setGuides({})
   }
@@ -1355,7 +1593,9 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   // its box it selects it too, unless the box covers most of the flag (a
   // full-width cross): then the tap goes to the flag underneath, so the field
   // can still be tapped. While Layers picks several, a tap adds or removes it.
-  const tapOverlay = (id: string, via: "paint" | "box", cx: number, cy: number) => {
+  // A piece lifted out of a flag in its own colours, tapped again once it's
+  // selected, picks the one shape under the finger (half the eagle) to recolour.
+  const tapOverlay = (id: string, via: "paint" | "box", cx: number, cy: number, was = false) => {
     const o = design.overlays.find(x => x.id === id)
     if (!o) return
     const b = overlayBox(o)
@@ -1365,6 +1605,12 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       return
     }
     if (multiMode) { setSel(toggleIn(sel, { ov: id })); return }
+    if (o.kind === "piece" && was && !o.color) {
+      const shape = document.elementsFromPoint(cx, cy).find(el => el.hasAttribute("data-q") && el.closest(`[data-ov="${window.CSS.escape(id)}"]`))
+      const i = shape ? Number(shape.getAttribute("data-q")) : NaN
+      const c = eff.current.q.get(id)?.get(i)
+      if (c) { setSel({ k: "ov", id, piece: { i, prop: c.f || !c.s ? "f" : "s" } }); if (!wide) setTab("edit"); return }
+    }
     if (!selOvIds(sel).includes(id)) setSel({ k: "ov", id })
   }
 
@@ -1639,6 +1885,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     sel?.k === "part" ? (sel.prop === "f" ? eff.current.f[sel.i] : eff.current.s[sel.i]) ?? null
       : sel?.k === "color" ? sel.hex
         : sel?.k === "ov" && sel.arms ? sel.arms.hex
+          : sel?.k === "ov" && sel.piece ? eff.current.q.get(sel.id)?.get(sel.piece.i)?.[sel.piece.prop] ?? null
           : sel?.k === "ov" && sel.part && selOverlay ? armsPartColour(selOverlay, sel.part)
             : selOverlay?.color ? selOverlay.color.toLowerCase() : null
 
@@ -1675,27 +1922,43 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
   )
   const eyebrow = <span className="fs-eyebrow" style={{ color: T.muted, fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>Flag Studio</span>
 
+  // Save: the flag into My flags (private), or its changes; "Saved" once it's there as it is.
+  const saveText = saveState === "saved" ? "Saved" : saveState === "changed" ? "Save changes" : "Save"
+  const statusText = saveState === "saved" ? "Saved in My flags" : saveState === "changed" ? "Unsaved changes" : "Not saved"
+  const saveButton = (short: boolean) => (
+    <button className={`fs-btn fs-save${saveState === "saved" ? " done" : ""}`} onClick={() => saveFlag()} disabled={saveState === "saved"}
+      aria-label={saveState === "saved" ? "Saved in My flags" : saveState === "changed" ? "Save changes to My flags" : "Save to My flags"}
+      title={saveState === "saved" ? "Saved in My flags" : "Save to My flags: on this device, and your account if you're signed in"}>
+      {saveState === "saved" ? <Check size={16} /> : <Save size={16} />}<span>{short && saveState === "changed" ? "Save" : saveText}</span>
+    </button>
+  )
+  const status = (
+    <span className={`fs-status${saveState === "changed" || (saveState === "new" && design.edited) ? " warn" : ""}`} role="status">{statusText}</span>
+  )
+
   const header = (
     <header ref={headRef} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", borderBottom: `1px solid ${T.line}`, background: T.surface, flexWrap: "wrap" }}>
-      <BackButton onClick={onBack} />
+      <BackButton onClick={goBack} />
       <div style={{ flex: "1 1 180px", minWidth: 0, display: "grid" }}>
-        {eyebrow}
+        <span style={{ display: "flex", alignItems: "baseline", gap: 8, minWidth: 0 }}>{eyebrow}{status}</span>
         {nameInput}
       </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {undoRedo}
+        {saveButton(false)}
         {randomShuffle}
         <IconBtn label="Copy share link" onClick={share} text="Share"><Link2 size={16} /></IconBtn>
       </div>
     </header>
   )
-  // Phone: the name and undo/redo stay pinned at the top; Random and Shuffle
-  // scroll away under them.
+  // Phone: the name, undo/redo and Save stay pinned at the top; Random and
+  // Shuffle scroll away under them.
   const phoneBar = (
     <div className="fs-bar" ref={barRef}>
-      <BackButton onClick={onBack} />
-      <div style={{ flex: 1, minWidth: 0, display: "grid" }}>{nameInput}</div>
+      <BackButton onClick={goBack} />
+      <label htmlFor="fs-name" style={{ flex: 1, minWidth: 0, display: "grid" }}>{nameInput}{status}</label>
       {undoRedo}
+      {saveButton(true)}
     </div>
   )
   const phoneTools = <div className="fs-tools">{eyebrow}<span style={{ flex: 1 }} />{randomShuffle}</div>
@@ -1791,6 +2054,12 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
                 ref={ovRef} className="fs-ov" viewBox={`0 0 ${FLAG_W} ${flagH}`}
                 onPointerMove={onOverlayMove} onPointerUp={onOverlayUp} onPointerCancel={() => onOverlayUp()}
               >
+                {/* Parts of a real flag that can be lifted out (the eagle): grabbed anywhere in their box, smallest on top, under every layer. */}
+                {!multiMode && [...(lift?.groups ?? [])].sort((a, b) => b.box[2] * b.box[3] - a.box[2] * a.box[3]).map(g => {
+                  const [x, y, w, h] = g.box, min = 44 * upp, bw = Math.max(w, min), bh = Math.max(h, min)
+                  return <rect key={`l${g.ids[0]}`} className="fs-hit fs-lift" data-lift={g.ids[0]} x={x + w / 2 - bw / 2} y={y + h / 2 - bh / 2} width={bw} height={bh}
+                    fill="rgba(0,0,0,0)" onPointerDown={e => onLiftDown(e, g)} />
+                })}
                 {/* Stripe borders: a band 28 screen pixels across to drag; its grip, on top of everything, is a fingertip wide. */}
                 {borders.map((pos, i) => (spec!.dir === "h"
                   ? <rect key={`b${i}`} className="fs-border h" x={0} y={pos - 14 * upp} width={FLAG_W} height={28 * upp} fill="rgba(0,0,0,0)" onPointerDown={e => onBorderDown(e, i)} />
@@ -1915,7 +2184,9 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     return hexes.size === 1 && /^#/.test(only) ? only : null
   })()
   const shownHex = sel?.k === "multi" ? multiHex : selectedHex
-  const isArt = (o: Overlay) => o.kind === "emblem" || o.kind === "image" || o.kind === "arms"
+  // A picked part of a real flag that can be lifted out (half of Albania's eagle).
+  const selGroup = sel?.k === "part" ? liftOf(sel.i) : undefined
+  const isArt = (o: Overlay) => o.kind === "emblem" || o.kind === "image" || o.kind === "arms" || o.kind === "piece"
 
   // Filled or outline, for one overlay or several. Pictures and coats of arms
   // are outlined by tracing their edge, so say what that does.
@@ -1998,6 +2269,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
             <div style={{ display: "grid", lineHeight: 1.3, minWidth: 0 }}>
               <b style={{ fontSize: 14, color: T.text }}>
                 {sel.k === "part" ? "This shape" : sel.k === "color" ? `Every part in this colour` : sel.k === "multi" ? `${multiOvs.length + multiParts.length} picked`
+                  : sel.k === "ov" && sel.piece && selOverlay ? `One shape of ${selOverlay.piece?.e ? `the ${pieceThing(selOverlay.piece)}` : "it"}`
                   : sel.k === "ov" && sel.part && selOverlay ? armsPartName(selOverlay.arms ?? "", sel.part)
                     : sel.k === "ov" && sel.arms ? "This colour, all through the coat of arms"
                       : selOverlay ? overlayName(selOverlay) : ""}
@@ -2019,13 +2291,19 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
           <span style={{ fontSize: 13, color: T.muted }}>Tap any part of the flag, or a colour in the strip, to change it.</span>
         )}
       </div>
+      {selGroup && (
+        <div className="fs-liftrow">
+          <button className="fs-secondary" onClick={() => liftOut(selGroup)}><Move size={16} /> {liftLabel(selGroup)}</button>
+          <span>It's part of the flag's own artwork. Lift it out, or just drag it on the flag, to move, resize or turn it. It looks the same until you move it.</span>
+        </div>
+      )}
       <PaletteGrid value={shownHex} onPick={c => applyColor(c)} inputId="fs-custom" />
 
       {selOverlay && (
         <div style={{ display: "grid", gap: 12, borderTop: `1px solid ${T.line}`, paddingTop: 14 }}>
           <h2 className="fs-h">{overlayName(selOverlay)}{selOverlay.hidden ? " · hidden" : ""}</h2>
-          <div className={`fs-otools${selOverlay.kind === "image" ? " no-reroll" : ""}`} role="toolbar" aria-label="Reroll, flip and mirror">
-            {selOverlay.kind !== "image" && (
+          <div className={`fs-otools${selOverlay.kind === "image" || selOverlay.kind === "piece" ? " no-reroll" : ""}`} role="toolbar" aria-label="Reroll, flip and mirror">
+            {selOverlay.kind !== "image" && selOverlay.kind !== "piece" && (
               <IconBtn text="Reroll" onClick={() => rerollOverlay(selOverlay)}
                 label={selOverlay.kind === "emblem" ? "Reroll: another emblem" : selOverlay.kind === "arms" ? "Reroll: another coat of arms"
                   : selOverlay.kind === "pattern" ? "Reroll: another star pattern" : "Reroll: another symbol of its kind, in a new colour"}>
@@ -2051,6 +2329,11 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
               Back to its own colours
             </button>
           )}
+          {canPutBack(design, selOverlay) && (
+            <button className="fs-secondary" onClick={() => { commit(putBackPiece(design, selOverlay.id)); setSel(null) }}>
+              <RotateCcw size={16} /> Put it back in the flag
+            </button>
+          )}
           {outlineCtl([selOverlay])}
           <Slider id="fs-size" label="Size" min={20} max={1200} value={Math.round(selOverlay.size)}
             onStart={beginLive} onEnd={endLive} onChange={v => updateOverlay(selOverlay.id, { size: v })} />
@@ -2066,7 +2349,9 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
             <IconBtn label="Delete" text="Delete" onClick={() => removeOverlay(selOverlay.id)}><Trash2 size={15} /></IconBtn>
           </div>
           <span style={{ fontSize: 12, color: T.muted }}>
-            {isArt(selOverlay) ? "Drag it to move it, pinch to resize and turn it. Pick a colour to make it one colour." : "Drag the symbol on the flag to move it, or pinch to resize and turn it."}
+            {selOverlay.kind === "piece"
+              ? `Drag it to move it, pinch to resize and turn it. Pick a colour to make it one colour${selOverlay.color ? "" : ", or tap one of its shapes to recolour just that one"}.`
+              : isArt(selOverlay) ? "Drag it to move it, pinch to resize and turn it. Pick a colour to make it one colour." : "Drag the symbol on the flag to move it, or pinch to resize and turn it."}
           </span>
         </div>
       )}
@@ -2143,111 +2428,154 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     </div>
   )
 
+  // Export, in four parts, from private to public: Save (My flags, only
+  // yours), Download & share (files, and a link only the people you send it
+  // to see), Make it public (Explore, your profile), and Extras.
+  const profileShown = useProfileShown()
+  const onProfile = profileShown.includes(design.id)
+  const offered = useMemo(() => offeredOnProfile(saved), [saved])
+  const withPicture = hasUpload(design as unknown as Record<string, unknown>)
+  const canProfile = saveState !== "new" && !withPicture && (onProfile || offered.has(design.id))
+  const profileNote = withPicture ? "Flags with an uploaded picture can’t go on a profile."
+    : saveState === "new" ? "Save it first. Your profile shows the saved flag, without its name."
+      : !offered.has(design.id) && !onProfile ? `Only your ${MAX_DESIGNS} newest saved flags can go on your profile. Save it again to bring it up.`
+        : onProfile ? `On your profile under Published flags, without its name.${saveState === "changed" ? " It shows the saved version: save your changes to update it." : ""}`
+          : "Puts it under Published flags on your profile, without its name."
   const exportPanel = (
-    <div className="fs-panel">
-      <h2 className="fs-h">Download</h2>
-      <div className="fs-seg" role="radiogroup" aria-label="PNG width">
-        {EXPORT_SIZES.map(s => (
-          <button key={s} role="radio" aria-checked={exportSize === s} className={exportSize === s ? "on" : ""} onClick={() => setExportSize(s)}>
-            {s === 3840 ? "4K" : `${s}px`}
-          </button>
-        ))}
-      </div>
-      <button className="fs-primary" onClick={exportPng} disabled={!baseText || !!busy}>
-        <Download size={17} /> {busy === "png" ? "Making PNG…" : "Download PNG"}
-      </button>
-      <button className="fs-secondary" onClick={exportSvg} disabled={!baseText || !!busy}>{busy === "svg" ? "Making SVG…" : "Download SVG"}</button>
-      <div className="fs-more">
-        <label htmlFor="fs-more" className="fs-label">More sizes</label>
-        <span className="fs-selectbox">
-          <select id="fs-more" className="fs-select" value={moreFormat} onChange={e => setMoreFormat(e.target.value as FormatId)}>
-            {FLAG_FORMATS.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-          </select>
-          <ChevronDown size={16} aria-hidden="true" />
+    <div className="fs-panel fs-export">
+      <section className="fs-sec" aria-labelledby="fs-sec-save">
+        <div className="fs-sech"><h2 id="fs-sec-save" className="fs-h">Save</h2><span className="fs-tag"><Lock size={12} aria-hidden="true" /> Private</span></div>
+        <button className={saveState === "saved" ? "fs-secondary fs-done" : "fs-primary"} onClick={() => saveFlag()} disabled={saveState === "saved"}>
+          {saveState === "saved" ? <Check size={17} /> : <Save size={17} />} {saveState === "saved" ? "Saved in My flags" : saveState === "changed" ? "Save changes" : "Save to My flags"}
+        </button>
+        {saveState !== "new" && (
+          <button className="fs-mini" onClick={() => saveFlag(true)}><CopyPlus size={14} /> Save as a new flag</button>
+        )}
+        <span className="fs-note">
+          {saveState === "changed" ? "Unsaved changes. " : ""}Saved flags are kept in My flags, on this device and in your account if you're signed in. Only you can see them.
         </span>
-        <button className="fs-secondary" onClick={exportFormat} disabled={!baseText || !!busy}>
-          <Download size={16} /> {busy === "more" ? "Making…" : `Download ${format.name.toLowerCase()}`}
-        </button>
-        <span style={{ fontSize: 12, color: T.muted }}>{format.note}</span>
-      </div>
-      {(hasArms || usedArt.length > 0) && (
-        <div className="fs-credits">
-          <h2 className="fs-h">Credits</h2>
-          {hasArms && (usedArms.length ? usedArms.map(a => (
-            <div key={a.code}>
-              <b style={{ fontSize: 13, color: T.text }}>{a.name}</b>
-              <ArmsCreditText c={a} />
-            </div>
-          )) : <span style={{ fontSize: 12, color: T.muted }}>{arms.failed ? "The credits didn't load. Check your connection." : "Loading credits…"}</span>)}
-          {usedArt.map(c => (
-            <div key={c.commons}>
-              <b style={{ fontSize: 13, color: T.text }}>{c.name}</b>
-              <ArmsCreditText c={c} />
-            </div>
-          ))}
-          <span style={{ fontSize: 12, color: T.muted }}>
-            {hasArms && usedArt.length ? "These coats of arms and symbols come" : hasArms ? "Coats of arms come" : "These symbols come"} from Wikimedia Commons.
-            {hasArms || usedArt.some(c => needsCredit(c.licence)) ? " Credit them when you post your flag; the nation card does it for you." : " Their licences ask for no credit, though it's kind to give one."}
-          </span>
-        </div>
-      )}
-      <h2 className="fs-h" style={{ marginTop: 6 }}>Share</h2>
-      <button className="fs-secondary" onClick={share}><Link2 size={16} /> Copy share link</button>
-      {canShareSheet && (
-        <button className="fs-secondary" onClick={shareSheet} onPointerDown={() => { prepareSharePic()?.catch(() => { /* made again on the tap */ }) }}
-          disabled={!baseText || !!busy} title="Send the picture to an app on this device">
-          <Share2 size={16} /> {busy === "share" ? "Making…" : "Share…"}
-        </button>
-      )}
-      {shareUrl && (
-        <input id="fs-share" readOnly value={shareUrl} aria-label="Share link" onFocus={e => e.currentTarget.select()} className="fs-search" />
-      )}
-      <span style={{ fontSize: 12, color: T.muted }}>The link holds the whole design. No account needed.</span>
+      </section>
 
-      {exploreOn && (<>
-        <h2 className="fs-h" style={{ marginTop: 6 }}>Post to Explore</h2>
-        <button className="fs-secondary" onClick={() => setPosting(true)} disabled={!baseText}><Compass size={16} /> Post to Explore…</button>
-        <span style={{ fontSize: 12, color: T.muted }}>One flag a week goes on Explore, under your username, for everyone to see and like.</span>
-        {posting && (
-          <Suspense fallback={<div className="fs-loading" role="status" style={{ position: "fixed", zIndex: 80, background: T.bg }}>Opening…</div>}>
-            <ExplorePost design={design} onClose={() => setPosting(false)}
-              onOpenExplore={id => { setPosting(false); onExplore?.(id) }}
-              onPickUsername={() => { setPosting(false); onPickUsername?.() }} />
+      <section className="fs-sec" aria-labelledby="fs-sec-share">
+        <div className="fs-sech"><h2 id="fs-sec-share" className="fs-h">Download &amp; share</h2></div>
+        <div className="fs-seg" role="radiogroup" aria-label="PNG width">
+          {EXPORT_SIZES.map(sz => (
+            <button key={sz} role="radio" aria-checked={exportSize === sz} className={exportSize === sz ? "on" : ""} onClick={() => setExportSize(sz)}>
+              {sz === 3840 ? "4K" : `${sz}px`}
+            </button>
+          ))}
+        </div>
+        <div className="fs-row2">
+          <button className="fs-secondary" onClick={exportPng} disabled={!baseText || !!busy}>
+            <Download size={16} /> {busy === "png" ? "Making…" : "PNG"}
+          </button>
+          <button className="fs-secondary" onClick={exportSvg} disabled={!baseText || !!busy}>
+            <Download size={16} /> {busy === "svg" ? "Making…" : "SVG"}
+          </button>
+        </div>
+        <div className="fs-more">
+          <label htmlFor="fs-more" className="fs-label">More sizes</label>
+          <span className="fs-selectbox">
+            <select id="fs-more" className="fs-select" value={moreFormat} onChange={e => setMoreFormat(e.target.value as FormatId)}>
+              {FLAG_FORMATS.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+            </select>
+            <ChevronDown size={16} aria-hidden="true" />
+          </span>
+          <button className="fs-secondary" onClick={exportFormat} disabled={!baseText || !!busy}>
+            <Download size={16} /> {busy === "more" ? "Making…" : `Download ${format.name.toLowerCase()}`}
+          </button>
+          <span className="fs-note">{format.note}</span>
+        </div>
+        <div className={canShareSheet ? "fs-row2" : "fs-row1"}>
+          <button className="fs-secondary" onClick={share}><Link2 size={16} /> Copy share link</button>
+          {canShareSheet && (
+            <button className="fs-secondary" onClick={shareSheet} onPointerDown={() => { prepareSharePic()?.catch(() => { /* made again on the tap */ }) }}
+              disabled={!baseText || !!busy} title="Send the picture to an app on this device">
+              <Share2 size={16} /> {busy === "share" ? "Making…" : "Share…"}
+            </button>
+          )}
+        </div>
+        {shareUrl && (
+          <input id="fs-share" readOnly value={shareUrl} aria-label="Share link" onFocus={e => e.currentTarget.select()} className="fs-search" />
+        )}
+        <span className="fs-note">A share link holds the whole design, no account needed. Only people you send it to can see it, and they can remix it.</span>
+        {(hasArms || usedArt.length > 0) && (
+          <div className="fs-credits">
+            <h3 className="fs-h">Credits</h3>
+            {hasArms && (usedArms.length ? usedArms.map(a => (
+              <div key={a.code}>
+                <b style={{ fontSize: 13, color: T.text }}>{a.name}</b>
+                <ArmsCreditText c={a} />
+              </div>
+            )) : <span style={{ fontSize: 12, color: T.muted }}>{arms.failed ? "The credits didn't load. Check your connection." : "Loading credits…"}</span>)}
+            {usedArt.map(c => (
+              <div key={c.commons}>
+                <b style={{ fontSize: 13, color: T.text }}>{c.name}</b>
+                <ArmsCreditText c={c} />
+              </div>
+            ))}
+            <span style={{ fontSize: 12, color: T.muted }}>
+              {hasArms && usedArt.length ? "These coats of arms and symbols come" : hasArms ? "Coats of arms come" : "These symbols come"} from Wikimedia Commons.
+              {hasArms || usedArt.some(c => needsCredit(c.licence)) ? " Credit them when you post your flag; the nation card does it for you." : " Their licences ask for no credit, though it's kind to give one."}
+            </span>
+          </div>
+        )}
+      </section>
+
+      <section className="fs-sec fs-public" aria-labelledby="fs-sec-public">
+        <div className="fs-sech"><h2 id="fs-sec-public" className="fs-h">Make it public</h2><span className="fs-tag pub"><Globe size={12} aria-hidden="true" /> Public</span></div>
+        <span className="fs-note">Anyone can see a flag you put here.</span>
+        {exploreOn && (<>
+          <button className="fs-secondary" onClick={() => setPosting(true)} disabled={!baseText}><Compass size={16} /> Post to Explore…</button>
+          <span className="fs-note">One flag a week goes on Explore, under your username, for everyone to see and like. It asks before anything is posted.</span>
+          {posting && (
+            <Suspense fallback={<div className="fs-loading" role="status" style={{ position: "fixed", zIndex: 80, background: T.bg }}>Opening…</div>}>
+              <ExplorePost design={design} onClose={() => setPosting(false)}
+                onOpenExplore={id => { setPosting(false); leaveThen(() => onExplore?.(id)) }}
+                onPickUsername={() => { setPosting(false); leaveThen(() => onPickUsername?.()) }} />
+            </Suspense>
+          )}
+        </>)}
+        <button role="switch" aria-checked={onProfile} className={`fs-toggle${onProfile ? " on" : ""}`} disabled={!canProfile && !onProfile}
+          onClick={() => toggleOnProfile(design.id, profileShown, offered)}>
+          <span className="fs-toggle-text"><b>Show on my profile</b><small>{profileNote}</small></span>
+          <span className="fs-switch" aria-hidden="true" />
+        </button>
+      </section>
+
+      <section className="fs-sec" aria-labelledby="fs-sec-extras">
+        <div className="fs-sech"><h2 id="fs-sec-extras" className="fs-h">Extras</h2></div>
+        <h3 className="fs-h3">Nation card</h3>
+        <button className="fs-secondary" onClick={rollNation}><Dices size={16} /> {design.nation ? "Roll again" : "Roll a nation"}</button>
+        <input id="fs-motto" className="fs-search" placeholder="Motto (optional)" maxLength={80} value={design.motto ?? ""}
+          aria-label="Motto" onChange={e => setWords({ motto: e.target.value })} />
+        {design.nation && (
+          <div className="fs-facts">
+            {NATION_ROWS.map(([f, label, max]) => {
+              const id = `fs-fact-${f}`, value = design.nation?.[FACT_KEYS[f]] ?? ""
+              return [
+                <label key={`l${f}`} htmlFor={id} className={f === "k" ? "top" : undefined}>{label}</label>,
+                f === "k"
+                  ? <textarea key={f} id={id} className="fs-search fs-fact-area" rows={2} maxLength={max} value={value} onChange={e => setFact(f, e.target.value)}
+                      ref={el => { if (el) { el.style.height = "auto"; el.style.height = `${el.scrollHeight + 2}px` } }} />
+                  : <input key={f} id={id} className="fs-search" maxLength={max} value={value} onChange={e => setFact(f, e.target.value)} />,
+              ]
+            })}
+          </div>
+        )}
+        {design.nation && <span className="fs-note">Words you type stay when you roll again. Clear a box to roll it.</span>}
+        {cardPreview && <img src={cardPreview} alt={`Nation card for ${design.name}`} className="fs-card-preview" />}
+        <button className="fs-secondary" onClick={downloadCard} disabled={!baseText}><Download size={16} /> Download nation card</button>
+        <span className="fs-note">Your flag, name, motto and nation in one image, sized for posting.</span>
+        <h3 className="fs-h3">Wave it</h3>
+        <button className="fs-secondary" onClick={() => setWaving(true)} disabled={!baseText}><FlagIcon size={16} /> Wave your flag</button>
+        <span className="fs-note">Watch it fly on a flagpole, in a line-up of real flags or as a hand flag, and save the picture.</span>
+        {waving && baseText && (
+          <Suspense fallback={<div className="fs-loading" role="status" style={{ position: "fixed", zIndex: 80, background: T.bg }}>Raising your flag…</div>}>
+            <FlagWave baseText={baseText} design={design} onClose={() => setWaving(false)} />
           </Suspense>
         )}
-      </>)}
-
-      <h2 className="fs-h" style={{ marginTop: 6 }}>Nation card</h2>
-      <button className="fs-secondary" onClick={rollNation}><Dices size={16} /> {design.nation ? "Roll again" : "Roll a nation"}</button>
-      <input id="fs-motto" className="fs-search" placeholder="Motto (optional)" maxLength={80} value={design.motto ?? ""}
-        aria-label="Motto" onChange={e => setWords({ motto: e.target.value })} />
-      {design.nation && (
-        <div className="fs-facts">
-          {NATION_ROWS.map(([f, label, max]) => {
-            const id = `fs-fact-${f}`, value = design.nation?.[FACT_KEYS[f]] ?? ""
-            return [
-              <label key={`l${f}`} htmlFor={id} className={f === "k" ? "top" : undefined}>{label}</label>,
-              f === "k"
-                ? <textarea key={f} id={id} className="fs-search fs-fact-area" rows={2} maxLength={max} value={value} onChange={e => setFact(f, e.target.value)}
-                    ref={el => { if (el) { el.style.height = "auto"; el.style.height = `${el.scrollHeight + 2}px` } }} />
-                : <input key={f} id={id} className="fs-search" maxLength={max} value={value} onChange={e => setFact(f, e.target.value)} />,
-            ]
-          })}
-        </div>
-      )}
-      {design.nation && <span style={{ fontSize: 12, color: T.muted }}>Words you type stay when you roll again. Clear a box to roll it.</span>}
-      {cardPreview && <img src={cardPreview} alt={`Nation card for ${design.name}`} className="fs-card-preview" />}
-      <button className="fs-secondary" onClick={downloadCard} disabled={!baseText}><Download size={16} /> Download nation card</button>
-      <span style={{ fontSize: 12, color: T.muted }}>Your flag, name, motto and nation in one image, sized for posting.</span>
-
-      <h2 className="fs-h" style={{ marginTop: 6 }}>Wave it</h2>
-      <button className="fs-secondary" onClick={() => setWaving(true)} disabled={!baseText}><FlagIcon size={16} /> Wave your flag</button>
-      <span style={{ fontSize: 12, color: T.muted }}>Watch it fly on a flagpole, in a line-up of real flags or as a hand flag, and save the picture.</span>
-      {waving && baseText && (
-        <Suspense fallback={<div className="fs-loading" role="status" style={{ position: "fixed", zIndex: 80, background: T.bg }}>Raising your flag…</div>}>
-          <FlagWave baseText={baseText} design={design} onClose={() => setWaving(false)} />
-        </Suspense>
-      )}
+      </section>
     </div>
   )
 
@@ -2287,7 +2615,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     </div>
   )
 
-  const kindLabel = (o: Overlay) => (o.kind === "emblem" ? "Emblem" : o.kind === "arms" ? "Coat of arms" : o.kind === "image" ? "Picture" : o.kind === "pattern" ? "Star pattern" : "Symbol")
+  const kindLabel = (o: Overlay) => (o.kind === "emblem" ? "Emblem" : o.kind === "arms" ? "Coat of arms" : o.kind === "image" ? "Picture" : o.kind === "pattern" ? "Star pattern"
+    : o.kind === "piece" ? "From the flag" : "Symbol")
   const editsLabel = (o: Overlay) => {
     const n = o.edits?.hidden?.length ?? 0
     return o.kind !== "arms" || !o.edits ? "" : [o.edits.recolor && !o.color ? "recoloured" : "", n ? `${n} ${n === 1 ? "part" : "parts"} hidden` : ""].filter(Boolean).join(" · ")
@@ -2318,15 +2647,17 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       onClear={() => setSel(null)}
       onHide={toggleHidden} onMove={moveLayers} onPlace={placeLayer} onDuplicate={duplicateOverlays} onDelete={removeOverlays}
       onEdit={() => setTab("edit")}
+      liftFor={i => { const g = liftOf(i); return g ? { label: liftLabel(g), run: () => liftOut(g) } : null }}
     />
   )
 
   // My flags: a copy of a saved flag, right after it, saved at once.
   const duplicateSaved = (d: Design) => {
-    const out = withDuplicate(library, d.id)
+    if (saved.length >= MAX_SAVED) { setNotice(`My flags is full (${MAX_SAVED} flags). Delete one there first.`); return }
+    const out = withDuplicate(saved, d.id)
     if (!out) return
+    if (!saveStore({ current: design, saved: out.list })) { setNotice("Your device's storage is full, so the copy couldn't be saved."); return }
     setSaved(out.list)
-    saveStore({ current: design, saved: design.edited ? [design, ...out.list.filter(x => x.id !== design.id)] : out.list })
     setNotice(`Saved “${out.copy.name}” next to the original.`)
   }
 
@@ -2337,13 +2668,16 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
     edit: editPanel,
     layers: layersPanel,
     export: exportPanel,
-    mine: <MinePanel library={library} currentId={design.id} onOpen={d => switchTo(d)} onDelete={id => setSaved(library.filter(d => d.id !== id))} onDuplicate={duplicateSaved}
-      onExplore={onExplore ? () => onExplore() : undefined} />,
+    mine: <MinePanel saved={saved} current={design} state={saveState} onSave={() => saveFlag()}
+      onOpen={d => (d.id === design.id ? setTab("edit") : guard("switch", () => switchTo(d)))}
+      onDelete={id => setSaved(saved.filter(d => d.id !== id))} onDuplicate={duplicateSaved}
+      onExplore={onExplore ? () => leaveThen(() => onExplore()) : undefined} />,
   }
 
   const leftTabs: [Tab, string][] = [["templates", "Templates"], ["symbols", "Symbols"], ["emblems", "Emblems"], ["layers", "Layers"], ["mine", "My flags"]]
   const phoneTabs: [Tab, string][] = [["edit", "Edit"], ["layers", "Layers"], ["templates", "Templates"], ["symbols", "Symbols"], ["emblems", "Emblems"], ["export", "Export"], ["mine", "My flags"]]
   const leftTab: Tab = leftTabs.some(([t]) => t === tab) ? tab : "templates"
+  const askDialog = ask && <AskDialog why={ask.why} changed={saveState === "changed"} onChoose={finishAsk} />
 
   return wide ? (
     <div className="fs-root" ref={rootRef}>
@@ -2361,6 +2695,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
         </aside>
       </div>
       {ideasWall}
+      {askDialog}
     </div>
   ) : (
     // Phone: the top bar, the flag and the tabs stick, one under the other, and
@@ -2374,6 +2709,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, onExplore, onP
       <TabBar tabs={phoneTabs} tab={tab} onTab={setTab} innerRef={tabsRef} />
       <div ref={panelRef}>{content[tab]}</div>
       {ideasWall}
+      {askDialog}
     </div>
   )
 }
@@ -2448,54 +2784,74 @@ function TemplatesPanel({ onPick, onMix, mode, onMode: setMode, mixedWith, curre
   )
 }
 
-function MinePanel({ library, currentId, onOpen, onDelete, onDuplicate, onExplore }:
-  { library: Design[]; currentId: string; onOpen: (d: Design) => void; onDelete: (id: string) => void; onDuplicate: (d: Design) => void; onExplore?: () => void }) {
-  const [confirm, setConfirm] = useState<string | null>(null)
-  // "Show on profile": the profile's Published flags (src/profile/local.ts →
-  // designs), the same list Edit profile chooses from: the newest
-  // MAX_DESIGNS saved flags, none with an uploaded picture.
+/** Which saved flags are on the player's profile (src/profile/local.ts →
+ *  designs, the same list Edit profile chooses from), kept up to date. */
+function useProfileShown(): string[] {
   const [, bump] = useState(0)
   useEffect(() => {
     const on = () => bump(n => n + 1)
     window.addEventListener(PROFILE_EVENT, on)
     return () => window.removeEventListener(PROFILE_EVENT, on)
   }, [])
-  const shown = readProfile().designs
-  const offered = useMemo(() => new Set([...library].sort((a, b) => (Number(b.updated) || 0) - (Number(a.updated) || 0)).slice(0, MAX_DESIGNS).map(d => d.id)), [library])
-  const toggleShown = (d: Design) => {
-    const on = shown.includes(d.id)
-    saveProfile({ designs: on ? shown.filter(id => id !== d.id) : [...shown.filter(id => offered.has(id) && id !== d.id), d.id].slice(0, MAX_DESIGNS) })
-  }
+  return readProfile().designs
+}
+/** The saved flags a profile can show: the newest MAX_DESIGNS. */
+const offeredOnProfile = (saved: Design[]) =>
+  new Set([...saved].sort((a, b) => (Number(b.updated) || 0) - (Number(a.updated) || 0)).slice(0, MAX_DESIGNS).map(d => d.id))
+function toggleOnProfile(id: string, shown: string[], offered: Set<string>) {
+  const on = shown.includes(id)
+  saveProfile({ designs: on ? shown.filter(x => x !== id) : [...shown.filter(x => offered.has(x) && x !== id), id].slice(0, MAX_DESIGNS) })
+}
+
+// My flags: the flags saved with Save, newest first. The one being edited
+// says so, and when it isn't saved (or has changes) the panel offers Save.
+function MinePanel({ saved, current, state, onSave, onOpen, onDelete, onDuplicate, onExplore }: {
+  saved: Design[]; current: Design; state: SaveState; onSave: () => void
+  onOpen: (d: Design) => void; onDelete: (id: string) => void; onDuplicate: (d: Design) => void; onExplore?: () => void
+}) {
+  const [confirm, setConfirm] = useState<string | null>(null)
+  // "Show on profile": the profile's Published flags, from the newest MAX_DESIGNS saved flags, none with an uploaded picture.
+  const shown = useProfileShown()
+  const offered = useMemo(() => offeredOnProfile(saved), [saved])
   const duplicate = (d: Design) => (
     <button className="fs-mini" onClick={() => onDuplicate(d)} aria-label={`Duplicate ${d.name || "Untitled"}`} title="Duplicate"><CopyPlus size={14} /></button>
   )
   const explore = onExplore && (
     <button className="fs-secondary" onClick={onExplore}><Compass size={16} /> Explore flags other players made</button>
   )
-  if (!library.length) {
+  const draft = state !== "saved" && (
+    <div className="fs-draft" role="status">
+      <span><b>{current.name.trim() || "This flag"}</b> {state === "changed" ? "has changes that aren't saved." : "isn't saved."}</span>
+      <button className="fs-mini" onClick={onSave}><Save size={14} /> {state === "changed" ? "Save changes" : "Save"}</button>
+    </div>
+  )
+  if (!saved.length) {
     return (
       <div className="fs-panel">
-        <h2 className="fs-h">My flags</h2>
-        <span style={{ fontSize: 13, color: T.muted }}>Every flag you change is saved on this device automatically. Your first one will show up here.</span>
+        <h2 className="fs-h">Saved flags</h2>
+        <span style={{ fontSize: 13, color: T.muted }}>No saved flags yet. Tap Save to keep a flag here, on this device and in your account if you're signed in. Only you can see them.</span>
+        {draft}
         {explore}
       </div>
     )
   }
   return (
     <div className="fs-panel">
-      <h2 className="fs-h">My flags · {library.length}</h2>
+      <h2 className="fs-h">Saved flags · {saved.length}</h2>
+      <span style={{ fontSize: 12, color: T.muted, marginTop: -4 }}>Kept on this device, and in your account if you're signed in. Only you can see them. Tap Save to keep a flag here.</span>
+      {draft}
       {explore}
-      <span style={{ fontSize: 12, color: T.muted }}>Show on profile puts a flag under Published flags on your profile, without its name. Flags with an uploaded picture can’t go on a profile.</span>
+      <span style={{ fontSize: 12, color: T.muted }}>Show on profile puts a saved flag under Published flags on your profile, where anyone can see it, without its name. Flags with an uploaded picture can’t go on a profile.</span>
       <div className="fs-tgrid">
-        {library.map(d => (
-          <div key={d.id} className={`fs-card${d.id === currentId ? " on" : ""}`} style={{ cursor: "default" }}>
-            <button onClick={() => onOpen(d)} className="fs-mine-open" aria-label={`Open ${d.name}`}>
+        {saved.map(d => (
+          <div key={d.id} className={`fs-card${d.id === current.id ? " on" : ""}`} style={{ cursor: "default" }}>
+            <button onClick={() => onOpen(d)} className="fs-mine-open" aria-label={d.id === current.id ? `${d.name}: editing now` : `Open ${d.name}`}>
               <DesignThumb design={d} />
               <span>{d.name || "Untitled"}</span>
             </button>
-            {d.id === currentId ? (
+            {d.id === current.id ? (
               <div className="fs-mine-acts">
-                <span style={{ fontSize: 11, color: ACC, fontWeight: 600 }}>Editing now</span>
+                <span style={{ fontSize: 11, color: ACC, fontWeight: 600 }}>{state === "changed" ? "Editing · unsaved" : "Editing now"}</span>
                 {duplicate(d)}
               </div>
             ) : confirm === d.id ? (
@@ -2511,8 +2867,8 @@ function MinePanel({ library, currentId, onOpen, onDelete, onDuplicate, onExplor
             )}
             {hasUpload(d as unknown as Record<string, unknown>)
               ? <span className="fs-mine-note">Has a picture: not on profile</span>
-              : offered.has(d.id) && (
-                <button className={`fs-mini fs-show${shown.includes(d.id) ? " on" : ""}`} aria-pressed={shown.includes(d.id)} onClick={() => toggleShown(d)}
+              : (offered.has(d.id) || shown.includes(d.id)) && (
+                <button className={`fs-mini fs-show${shown.includes(d.id) ? " on" : ""}`} aria-pressed={shown.includes(d.id)} onClick={() => toggleOnProfile(d.id, shown, offered)}
                   aria-label={`Show ${d.name || "Untitled"} on my profile`}>
                   {shown.includes(d.id) ? <Check size={14} /> : <Eye size={14} />} {shown.includes(d.id) ? "On profile" : "Show on profile"}
                 </button>
@@ -2531,13 +2887,15 @@ function MinePanel({ library, currentId, onOpen, onDelete, onDuplicate, onExplor
 // grip drags it up or down, and "Select several" picks a group to hide, move,
 // recolour or delete together.
 const PIECES_SHOWN = 24
-function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub, preview, onPickOv, onPickPart, onClear, onHide, onMove, onPlace, onDuplicate, onDelete, onEdit, armsOpen, onArmsToggle, armsParts }: {
+function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub, preview, onPickOv, onPickPart, onClear, onHide, onMove, onPlace, onDuplicate, onDelete, onEdit, armsOpen, onArmsToggle, armsParts, liftFor }: {
   overlays: Overlay[]; partRows: PartRow[]; sel: Sel; multi: boolean; wide: boolean; onMulti: (on: boolean) => void
   armsOpen: (id: string) => boolean; onArmsToggle: (id: string) => void; armsParts: (o: Overlay) => ReactNode
   name: (o: Overlay) => string; sub: (o: Overlay) => string; preview: (o: Overlay) => { vb: string; html: { __html: string }; t?: string }
   onPickOv: (id: string) => void; onPickPart: (i: number) => void; onClear: () => void
   onHide: (ov: string[], parts: number[]) => void; onMove: (ids: string[], dir: 1 | -1) => void; onPlace: (id: string, to: number) => void
   onDuplicate: (ids: string[]) => void; onDelete: (ids: string[]) => void; onEdit: () => void
+  /** A piece of the flag that can be lifted out into a layer of its own (the eagle). */
+  liftFor: (i: number) => { label: string; run: () => void } | null
 }) {
   const top = [...overlays].reverse()
   const ovOn = new Set(selOvIds(sel)), partOn = new Set(selPartIds(sel))
@@ -2692,7 +3050,15 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
                 </button>
                 {eye(r.hidden, r.name, () => onHide([], [r.i]))}
               </div>
-              {singlePart?.i === r.i && !multi && !wide && <div className="fs-lacts">{colourBtn}</div>}
+              {singlePart?.i === r.i && !multi && (() => {
+                const l = liftFor(r.i)
+                return (l || !wide) && (
+                  <div className="fs-lacts">
+                    {l && <IconBtn label={`${l.label}: lift it out of the flag into a layer of its own`} text={l.label} onClick={l.run}><Move size={15} /></IconBtn>}
+                    {colourBtn}
+                  </div>
+                )
+              })()}
             </div>
           )
         })}
@@ -2840,6 +3206,46 @@ function EmblemsPanel({ mode, onMode, arms, onAdd, onAddArms, onError }: {
   )
 }
 
+/** Leaving the studio, or opening another flag, with changes that aren't in
+ *  My flags: save first, go on without saving, or stay. Escape stays. */
+function AskDialog({ why, changed, onChoose }: { why: "leave" | "switch"; changed: boolean; onChoose: (c: "save" | "discard" | "stay") => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const choose = useRef(onChoose)
+  choose.current = onChoose
+  // Focus moves in and stays inside; the studio's shortcuts wait underneath.
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null
+    ref.current?.querySelector<HTMLElement>("button")?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      e.stopPropagation()
+      if (e.key === "Escape") { e.preventDefault(); choose.current("stay"); return }
+      if (e.key !== "Tab" || !ref.current) return
+      const els = [...ref.current.querySelectorAll<HTMLElement>("button")]
+      const first = els[0], last = els[els.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
+    window.addEventListener("keydown", onKey, true)
+    return () => { window.removeEventListener("keydown", onKey, true); back?.focus?.() }
+  }, [])
+  const leave = why === "leave"
+  return (
+    <div className="fs-ask-layer">
+      <div className="fs-ask-scrim" onClick={() => onChoose("stay")} aria-hidden="true" />
+      <div ref={ref} className="fs-ask" role="alertdialog" aria-modal="true" aria-labelledby="fs-ask-title" aria-describedby="fs-ask-text">
+        <h2 id="fs-ask-title">{leave ? "Leave without saving?" : "Open another flag without saving?"}</h2>
+        <p id="fs-ask-text">
+          {changed ? "Your latest changes to this flag aren't in My flags yet." : "This flag isn't in My flags yet."}
+          {leave ? "" : changed ? " Opening another flag loses them." : " Opening another flag replaces it."}
+        </p>
+        <button className="fs-primary" onClick={() => onChoose("save")}><Save size={17} /> {leave ? "Save and leave" : "Save and continue"}</button>
+        <button className="fs-secondary" onClick={() => onChoose("discard")}>{leave ? "Leave without saving" : "Continue without saving"}</button>
+        <button className="fs-secondary quiet" onClick={() => onChoose("stay")}>Keep editing</button>
+      </div>
+    </div>
+  )
+}
+
 /** A library picture on its tile: a blank, pulsing tile while it loads, and
  *  never a broken-image icon if the file is missing. */
 function ArtTile({ src, light }: { src: string; light?: boolean }) {
@@ -2874,7 +3280,7 @@ function ArmsCreditText({ c }: { c: ArmsCredit }) {
 // lookalike check takes a moment (src/components/FlagStudioTwins.tsx).
 function DesignCheck({ design, colours, parts, hasText, baseText }: { design: Design; colours: number; parts: number; hasText: boolean; baseText: string | null }) {
   const total = parts + design.overlays.length
-  const detailed = hasText || design.overlays.some(o => o.kind === "emblem" || o.kind === "arms") || parts > 40
+  const detailed = hasText || design.overlays.some(o => o.kind === "emblem" || o.kind === "arms" || (o.kind === "piece" && !!o.piece?.e)) || parts > 40
   const untouched = /^(flag|real):/.test(design.base) && !Object.keys(design.parts).length && !design.overlays.length && !design.ratio
   const twins = useFlagTwins(design, baseText)
   const checks: { ok: boolean; warn?: boolean; hint?: boolean; text: string }[] = [
@@ -3233,5 +3639,52 @@ const CSS = `
 .fs-phone .fs-lrow { scroll-margin-top: calc(var(--fs-bar, 61px) + var(--fs-stage, 240px) + var(--fs-tabs, 57px) + 120px); }
 .fs-phone .fs-strip { padding: 0; border: 0; background: transparent; }
 .fs-phone .fs-panel input[type="range"] { height: 44px; }
+/* Save, in the top bar: "Saved" once the flag is in My flags as it is. */
+.fs-save { padding: 0 12px; }
+.fs-save:disabled, .fs-secondary.fs-done:disabled { opacity: 1; color: ${T.muted}; background: ${T.bg}; }
+.fs-status { font-size: 12px; font-weight: 500; color: ${T.muted}; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fs-status.warn { color: ${T.amber}; }
+.fs-bar { gap: 4px; }
+.fs-bar .fs-name { height: 32px; }
+.fs-bar .fs-save { padding: 0 8px; gap: 4px; }
+/* Part of a real flag that can be lifted out (Albania's eagle). */
+.fs-liftrow { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid ${T.line}; background: ${T.bg}; }
+.fs-liftrow > span { font-size: 12px; color: ${T.muted}; line-height: 1.45; }
+/* Export: Save, Download & share, Make it public, Extras. */
+.fs-panel.fs-export { padding: 0; gap: 0; }
+.fs-sec { display: grid; gap: 12px; align-content: start; padding: 16px; border-top: 1px solid ${T.line}; }
+.fs-sec:first-child { border-top: 0; }
+.fs-sech { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
+.fs-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; min-height: 24px; border-radius: 999px; border: 1px solid ${T.line}; background: ${T.bg}; color: ${T.muted}; font-size: 11px; font-weight: 700; }
+.fs-tag.pub { color: ${T.warm}; border-color: ${tint(T.warm, 0.45)}; background: ${tint(T.warm, 0.08)}; }
+.fs-sec.fs-public { background: ${tint(T.warm, 0.04)}; }
+.fs-note { font-size: 12px; color: ${T.muted}; line-height: 1.45; }
+.fs-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.fs-row1 { display: grid; }
+.fs-h3 { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: ${T.text}; }
+.fs-toggle { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: 12px; border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.text}; text-align: left; font: inherit; cursor: pointer; }
+.fs-toggle:hover:not(:disabled) { border-color: ${T.lineHi}; }
+.fs-toggle:disabled { cursor: default; }
+.fs-toggle:disabled b, .fs-toggle:disabled .fs-switch { opacity: .5; }
+.fs-toggle:focus-visible { outline: 2px solid ${T.cyan}; outline-offset: 2px; }
+.fs-toggle-text { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.fs-toggle-text b { font-size: 14px; font-weight: 700; }
+.fs-toggle-text small { font-size: 12px; color: ${T.muted}; line-height: 1.4; }
+.fs-switch { flex: none; position: relative; width: 44px; height: 24px; border-radius: 999px; background: ${T.lineHi}; }
+.fs-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: ${T.surface}; transition: transform .15s; }
+.fs-toggle.on .fs-switch { background: ${ACC}; }
+.fs-toggle.on .fs-switch::after { transform: translateX(20px); }
+@media (prefers-reduced-motion: reduce) { .fs-switch::after { transition: none; } }
+/* My flags: the flag being edited, when it isn't saved. */
+.fs-draft { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 8px 8px 12px; border-radius: 12px; border: 1px solid ${tint(T.amber, 0.45)}; background: ${tint(T.amber, 0.06)}; font-size: 13px; color: ${T.text}; line-height: 1.4; }
+.fs-draft > span { flex: 1 1 160px; }
+/* Leave without saving? */
+.fs-ask-layer { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; }
+.fs-ask-scrim { position: absolute; inset: 0; background: ${tint(T.text, 0.45)}; }
+.fs-ask { position: relative; width: min(100%, 400px); display: grid; gap: 8px; padding: 20px; border-radius: 12px; background: ${T.surface}; box-shadow: 0 12px 30px -14px rgba(31,58,60,.55); }
+.fs-ask h2 { margin: 0; font-family: ${FONT.display}; font-size: 20px; font-weight: 700; color: ${T.text}; line-height: 1.25; }
+.fs-ask p { margin: 0 0 8px; font-size: 14px; color: ${T.muted}; line-height: 1.5; }
+.fs-secondary.quiet { border-color: transparent; background: transparent; }
+.fs-secondary.quiet:hover { border-color: ${T.line}; }
 `
 
