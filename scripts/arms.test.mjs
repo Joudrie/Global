@@ -325,7 +325,7 @@ test('Whose Arms? sits after Spoken Here on Loremaster, with its screen, link, p
   assert.equal(e.tab, 'play')
   assert.ok(e.subtitle.length <= 22, 'fits a 140px tile')
   assert.ok(!e.sandbox && !e.tool)
-  assert.equal(GAME_COUNT, 58)
+  assert.equal(GAME_COUNT, 59)
   assert.equal(currentId('whosearms'), 'whosearms', '?play=whosearms opens it')
   assert.match(read('src/App.tsx'), /screen === "whosearms" && <WhoseArmsScreen /)
   assert.match(read('src/components/icons.tsx'), /whosearms: \w+/)

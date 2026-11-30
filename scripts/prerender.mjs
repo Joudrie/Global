@@ -629,6 +629,7 @@ const GAME_DESC = {
   oddoneout: 'Several flags share something in common. Find the one that does not belong.',
   lookalikes: 'Pick the real flag out of near-identical lookalikes.',
   flagdna: 'Guess the mystery flag. Each guess shows which attributes match, like colours, stripes, symbols and region, and how close you are.',
+  flaggrid: 'A new 3×3 grid every day. Each row and column has a rule, from “Has a star” and “Vertical stripes” to “Africa” and “Island country”, and each square needs a country that fits both. Nine guesses, each country once, and a rarity score for picking the smallest countries that fit.',
   symbolhunt: 'Find every flag that carries a particular symbol, such as a sun, a bird or a crescent.',
   flagfamilies: 'Sort flags into the families they belong to, like Nordic crosses and Pan-African colours.',
   spoterror: 'Each flag has one doctored detail: a band in the wrong colour, a missing star, a mirrored crescent, a crest in the wrong place. Tap where the mistake is, then see it next to the real flag. The longer your streak, the smaller the mistakes.',

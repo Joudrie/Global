@@ -89,6 +89,9 @@ export const REGISTRY: Entry[] = [
   { id: "oddoneout", title: "Odd One Out", subtitle: "Find the impostor", icon: "🕵️", tab: "play", group: "Spot It", size: "tile", accent: "play" },
   { id: "lookalikes", title: "Lookalikes", subtitle: "Spot the real one", icon: "👯", tab: "play", group: "Spot It", size: "tile", accent: "play" },
   { id: "flagdna", title: "Flag DNA", subtitle: "Guess by attributes", icon: "🧬", tab: "play", group: "Spot It", size: "tile", accent: "play" },
+  // Flag Grid: a daily 3×3; each square takes a country that fits its row's
+  // and its column's rule (components/FlagGridScreen.tsx, utils/flagGrid.ts).
+  { id: "flaggrid", title: "Flag Grid", subtitle: "Daily 3×3 flag puzzle", icon: "🔳", tab: "play", group: "Spot It", size: "tile", accent: "today" },
   { id: "symbolhunt", title: "Symbol Hunt", subtitle: "Find every flag with a symbol", icon: "🔎", tab: "play", group: "Spot It", size: "tile", accent: "play" },
   { id: "flagfamilies", title: "Flag Families", subtitle: "Sort into families", icon: "👪", tab: "play", group: "Spot It", size: "tile", accent: "play" },
   { id: "spoterror", title: "Spot the Error", subtitle: "Tap where the flag is wrong", icon: "🔺", tab: "play", group: "Spot It", size: "tile", accent: "play", featured: true },
