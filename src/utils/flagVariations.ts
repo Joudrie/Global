@@ -203,7 +203,11 @@ function recolour(d: Design, c: Ctx, map: Map<string, string>): Design {
   return { ...d, parts, overlays }
 }
 
-const visibleOf = (d: Design) => d.overlays.filter(o => !o.hidden)
+// A flag in the corner (Australia's Union Jack) is where it belongs and is
+// what it is: no riff moves, mirrors, swaps or removes it. A layout riff keeps
+// it in the corner (refitOverlays), and its edge line takes new colours like a symbol.
+const isCanton = (o: Overlay) => (o.kind as string) === "canton"
+const visibleOf = (d: Design) => d.overlays.filter(o => !o.hidden && !isCanton(o))
 /** Symbols that sit on the flag (not a full-width stripe or cross). */
 const chargesOf = (d: Design) => visibleOf(d).filter(o => !FULL_WIDTH_SYMBOLS.has(o.kind as SymbolKind))
 /** Of these, the ones a riff may move, mirror, swap or take away: not locked. */
@@ -227,15 +231,26 @@ let names: Map<string, string> | null = null
 const countryName = (code: string) => (names ??= new Map(FLAGS.map(f => [f.code.toUpperCase(), f.name]))).get(code.toUpperCase()) ?? code.toUpperCase()
 const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`)
 
-/** Where a symbol can go: the middle, the canton (top hoist corner) or the hoist. */
-type Spot = "centre" | "canton" | "hoist"
+/** Where a symbol can go: the middle, the canton (top hoist corner) or the
+ *  hoist; with a flag in the corner, the fly or under the corner too (as
+ *  Australia's stars are). */
+type Spot = "centre" | "canton" | "hoist" | "fly" | "under"
 const SPOTS: Spot[] = ["centre", "canton", "hoist"]
-const SPOT_LINES: Record<Spot, string[]> = { centre: ["In the", "middle"], canton: ["In the", "corner"], hoist: ["By the", "pole"] }
+const SPOT_LINES: Record<Spot, string[]> = { centre: ["In the", "middle"], canton: ["In the", "corner"], hoist: ["By the", "pole"], fly: ["In the", "fly"], under: ["Under the", "corner"] }
 function spotBox(s: Spot, h: number) {
   // Centre and the box a symbol (or a group of them) is fitted into there.
   if (s === "centre") return { x: FLAG_W / 2, y: h / 2, w: Math.min(FLAG_W * 0.5, h * 0.62), h: h * 0.62 }
   if (s === "canton") return { x: FLAG_W / 4, y: h / 4, w: FLAG_W * 0.34, h: h * 0.36 }
+  if (s === "fly") return { x: FLAG_W * 0.74, y: h / 2, w: FLAG_W * 0.34, h: h * 0.5 }
+  if (s === "under") return { x: FLAG_W / 4, y: h * 0.75, w: FLAG_W * 0.3, h: h * 0.3 }
   return { x: Math.min(FLAG_W * 0.24, h * 0.36), y: h / 2, w: h * 0.42, h: h * 0.42 }
+}
+/** Where a riff may put a symbol on a flag `h` tall: anywhere clear of a flag in the corner. */
+function spotsFree(d: Design, h: number): Spot[] {
+  const cantons = d.overlays.filter(o => isCanton(o) && !o.hidden).map(o => { const e = overlayExtent(o); return { x: o.x, y: o.y, w: e.w, h: e.h } })
+  if (!cantons.length) return SPOTS
+  const apart = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => Math.abs(a.x - b.x) * 2 >= a.w + b.w || Math.abs(a.y - b.y) * 2 >= a.h + b.h
+  return (["fly", "under", "centre", "hoist", "canton"] as Spot[]).filter(s => cantons.every(c => apart(spotBox(s, h), c)))
 }
 
 /** The box around a group of symbols, in flag units (their turns aside). */
@@ -426,7 +441,9 @@ const MAKERS: Record<RiffKind, Maker> = {
     const near = Math.hypot(at.b.x - g.x, at.b.y - g.y) < h * 0.12 ? at.s : null
     const grow = g.w * 1.3 <= FLAG_W * 0.92 && g.h * 1.3 <= h * 0.92
     const shrink = Math.min(...list.map(o => o.size)) * 0.72 >= 16
-    const resize = near && (grow || shrink) && r() < 0.35
+    const spots = spotsFree(d, h).filter(s => s !== near)
+    const resize = near && (grow || shrink) && (r() < 0.35 || !spots.length)
+    if (!resize && !spots.length) return null
     let out: Design, lines: string[]
     if (resize) {
       const k = grow && (!shrink || r() < 0.5) ? 1.3 : 0.72
@@ -436,7 +453,6 @@ const MAKERS: Record<RiffKind, Maker> = {
     } else {
       const fitIn = (s: Spot) => { const b = spotBox(s, h); return Math.min(b.w / g.w, b.h / g.h) }
       // On a real flag's artwork, somewhere plain (not over its own emblem or stars) when it can tell.
-      const spots = SPOTS.filter(s => s !== near)
       const plain = isDrawn(d) ? spots : spots.filter(s => { const b = spotBox(s, h); return plainUnder(d, c, b.x, b.y, Math.max(g.w, g.h) * fitIn(s) * 0.4) !== false })
       const spot = pick(plain.length ? plain : spots, r), b = spotBox(spot, h)
       const k = Math.max(0.25, Math.min(3, fitIn(spot) * (0.85 + r() * 0.2)))
@@ -453,7 +469,7 @@ const MAKERS: Record<RiffKind, Maker> = {
   flip: d => {
     const list = free(visibleOf(d))
     if (!list.length) return null
-    const overlays = d.overlays.map(o => (o.hidden || o.locked ? o : { ...mirrorOverlay(o), id: o.id }))
+    const overlays = d.overlays.map(o => (o.hidden || o.locked || isCanton(o) ? o : { ...mirrorOverlay(o), id: o.id }))
     if (looks(overlays) === looks(d.overlays)) return null
     return { design: { ...d, overlays }, lines: ["Mirrored"] }
   },
@@ -491,10 +507,12 @@ const MAKERS: Record<RiffKind, Maker> = {
   add: (d, c, r) => {
     if (chargesOf(d).length) return null
     const kind = pick(SIMPLE, r)
-    const sizeAt = (s: Spot) => Math.round(c.h * (s === "centre" ? 0.42 : s === "canton" ? 0.3 : 0.34))
+    const sizeAt = (s: Spot) => Math.round(c.h * (s === "centre" ? 0.42 : s === "canton" || s === "under" ? 0.3 : s === "fly" ? 0.4 : 0.34))
     // A real flag's artwork has its own emblem or stars somewhere: only a
     // plain spot will do (when the studio can't tell, the corner or the hoist).
-    const order = pick<Spot[]>(c.drawn ? [["centre", "canton", "hoist"], ["canton", "centre", "hoist"], ["hoist", "centre", "canton"]]
+    // With a flag in the corner, anywhere clear of it.
+    const free = spotsFree(d, c.h)
+    const order = free !== SPOTS ? free : pick<Spot[]>(c.drawn ? [["centre", "canton", "hoist"], ["canton", "centre", "hoist"], ["hoist", "centre", "canton"]]
       : [["canton", "hoist", "centre"], ["hoist", "canton", "centre"], ["centre", "canton", "hoist"]], r)
     const plainAt = (s: Spot) => { const b = spotBox(s, c.h); return plainUnder(d, c, b.x, b.y, sizeAt(s) / 2) }
     // A drawn flag takes a symbol anywhere (a star where a cross's bars meet), on one colour if it can.

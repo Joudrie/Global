@@ -20,7 +20,7 @@
 -- nothing returns an account id, and that deleting an account deletes its
 -- flags, likes and reports. The ROLLBACK at the end undoes all of it.
 --
--- Expected: every row says PASS, and the last row says "54 of 54 checks passed".
+-- Expected: every row says PASS, and the last row says "55 of 55 checks passed".
 
 begin;
 
@@ -354,6 +354,9 @@ insert into rls_check select 54, 'A flag from the Codex (flag:cf-â€¦, flag:wm-â€
   private.explore_design_problem(pg_temp.code('{"n":"","b":"flag:cf-0123456789abcdef","p":{"0":{"f":"#000000"}},"o":[]}')) is null
   and private.explore_design_problem(pg_temp.code('{"n":"","b":"flag:wm-0123456789ab","p":{},"o":[["star5",500,333,200,0,"#ffffff"]]}')) is null
   and private.explore_design_problem(pg_temp.code('{"n":"","b":"flag:ct-0123456789ab","p":{},"o":[]}')) = 'untouched', null;
+insert into rls_check select 55, 'A flag in the corner (Australia''s Union Jack, any flag) can be posted, with its box, colours and edge line',
+  private.explore_design_problem(pg_temp.code('{"n":"","b":"layout:plain","p":{},"o":[["canton",250,167,500,0,"","real:gb",{"cr":1.497}]]}')) is null
+  and private.explore_design_problem(pg_temp.code('{"n":"","b":"real:au","p":{},"o":[["canton",600,300,400,15,"#ffffff","flag:cf-0123456789abcdef",{"fx":1,"sw":1.2,"cr":1.5038,"q":{"1":{"f":"#007a3d"}}}]]}')) is null, null;
 
 select n, test, case when passed then 'PASS' else 'FAIL' end as result, note from rls_check
 union all

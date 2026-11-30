@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Put a flag in the corner",
+    items: [
+      "Flag Studio's Symbols tab can now put any flag in the corner of yours, the way Australia and New Zealand carry the Union Jack: pick a country or search the Codex, choose Quarter or Canton, then drag, stretch or recolour it like any other piece.",
+      "Flag Studio is easier to use with a screen reader or keyboard: its pop-ups keep focus inside, close with Escape, and every button reads clearly.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Easier to read, and kinder to screen readers",
     items: [
       "Coloured text and buttons are a shade deeper where they were hard to read, so every screen now passes the standard contrast check.",
