@@ -288,7 +288,70 @@ test('before the SQL is run: example flags, and no more calls this page load', a
   assert.equal(c.calls.length, 1, 'no more requests once known missing')
   X.forgetExploreMissing()
   for (const f of ['src/account/explore.ts', 'src/components/ExploreScreen.tsx', 'src/components/ExplorePost.tsx', 'src/components/ExploreParts.tsx']) {
-    assert.ok(!/localStorage|sessionStorage|indexedDB/.test(read(f).replace(/\/\/.*$/gm, '')), `${f}: no new storage keys (Explore lives on the server)`)
+    const code = read(f).replace(/\/\/.*$/gm, '')
+    assert.ok(!/localStorage|indexedDB/.test(code), `${f}: no new storage keys (Explore lives on the server)`)
+    // The one exception: explore.ts notes in this tab that the SQL was missing.
+    const session = [...code.matchAll(/sessionStorage\b(\.\w+\((\w+))?/g)].map(m => m[2] ?? '?')
+    assert.ok(session.every(k => k === 'MISSING_KEY') && (session.length === 0 || f === 'src/account/explore.ts'), `${f}: only the "SQL missing" note goes in sessionStorage`)
+  }
+})
+
+// A stand-in for the browser's sessionStorage (Node has none).
+function fakeSession() {
+  const m = new Map()
+  globalThis.sessionStorage = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }
+  return m
+}
+
+test('before the SQL is run: calls made together cost one failed request', async () => {
+  X.forgetExploreMissing()
+  let answer
+  const c = fakeClient({ explore: () => new Promise(r => { answer = r }) })
+  const b = X.supabaseExplore(c)
+  const all = [b.list('week', 0), b.list('all', 0), b.mine(), X.supabaseExplore(c).like(7, true)].map(p => p.catch(e => e.kind))
+  await new Promise(r => setTimeout(r, 0))
+  assert.equal(c.calls.length, 1, 'the others wait for the first answer')
+  answer(refuse('Could not find the function public.explore', null, 'PGRST202', 404))
+  assert.deepEqual(await Promise.all(all), ['unavailable', 'unavailable', 'unavailable', 'unavailable'])
+  assert.equal(c.calls.length, 1)
+  // When the first answer is a dropped connection, the next call asks for itself.
+  X.forgetExploreMissing()
+  let n = 0
+  const d = fakeClient({ explore: () => (n++ ? ok([]) : { data: null, error: { message: 'TypeError: Failed to fetch' }, status: 0 }) })
+  const both = await Promise.all([X.supabaseExplore(d).list('week', 0).catch(e => e.kind), X.supabaseExplore(d).list('all', 0)])
+  assert.deepEqual(both, ['offline', []])
+  assert.equal(d.calls.length, 2)
+  X.forgetExploreMissing()
+})
+
+test('before the SQL is run: the tab remembers for a few minutes, then asks once more', async () => {
+  const store = fakeSession()
+  try {
+    X.forgetExploreMissing()
+    const missingSql = fakeClient({ explore: refuse('Could not find the function', null, 'PGRST202', 404), my_explore: refuse('Could not find the function', null, 'PGRST202', 404) })
+    await assert.rejects(X.supabaseExplore(missingSql).list('week', 0), e => e.kind === 'unavailable')
+    assert.equal(store.size, 1, 'noted in this tab')
+    // A new page load in the same tab: the examples at once, no request.
+    X.forgetExploreMissing()
+    assert.equal(X.exploreMissing(), true)
+    await assert.rejects(X.supabaseExplore(missingSql).mine(), e => e.kind === 'unavailable')
+    assert.equal(missingSql.calls.length, 1)
+    // Once the note is RECHECK_MS old, the next page load asks again: the SQL is there now.
+    const [key] = store.keys()
+    store.set(key, String(Date.now() - X.RECHECK_MS - 1))
+    X.forgetExploreMissing()
+    assert.equal(X.exploreMissing(), false)
+    const sqlRun = fakeClient({ explore: ok([row()]) })
+    assert.deepEqual((await X.supabaseExplore(sqlRun).list('week', 0)).map(p => p.id), [7])
+    assert.equal(store.size, 0, 'a call that went through clears the note')
+    assert.equal(X.exploreMissing(), false)
+    // A note from the future (a clock change) doesn't count.
+    store.set(key, String(Date.now() + 60_000))
+    X.forgetExploreMissing()
+    assert.equal(X.exploreMissing(), false)
+  } finally {
+    delete globalThis.sessionStorage
+    X.forgetExploreMissing()
   }
 })
 
