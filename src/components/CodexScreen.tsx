@@ -8,12 +8,13 @@ import type { MegaFlag } from '../data/megaCodex'
 import type { CountryArms } from '../data/coatsOfArms'
 import type { FormerStateFlag, CurrentStateFlag } from '../data/formerStateFlags'
 import { T, ACCENT, FONT, tint } from '../ui/tokens'
-import { normName, matchNames } from '../utils/pickOnEnter'
+import { normName, matchNames, titleSortKey } from '../utils/pickOnEnter'
 import { commonsSource, commonsThumb } from '../utils/commons'
 import { ScreenHeader } from './ui'
 import AdBox from './AdBox'
 import { AD_SLOTS } from '../ads'
-import { LineIcon } from './icons'
+import { LineIcon, ChevronLeftIcon } from './icons'
+import { useBackToClose } from '../utils/backClose'
 import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History } from 'lucide-react'
 
 // The list opens on FLAGS alone. Everything else loads on demand, once: a
@@ -948,6 +949,8 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
   // Which tile's fun-fact overlay is open (keyed by title). Floats below the
   // tile without shifting the grid; scrolling dismisses it.
   const [openKey, setOpenKey] = useState<string | null>(null)
+  // The phone's Back closes the wall (it used to leave the site).
+  useBackToClose(onClose)
 
   useEffect(() => {
     const onResize = () => { setVw(window.innerWidth); setVh(window.innerHeight) }
@@ -957,8 +960,8 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
 
   const flags = useMemo(() => {
     const a = [...all]
-    if (sort === 'az') a.sort((x, y) => x.title.localeCompare(y.title))
-    else if (sort === 'za') a.sort((x, y) => y.title.localeCompare(x.title))
+    if (sort === 'az') a.sort((x, y) => titleSortKey(x.title).localeCompare(titleSortKey(y.title)))
+    else if (sort === 'za') a.sort((x, y) => titleSortKey(y.title).localeCompare(titleSortKey(x.title)))
     else for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] }
     return a
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1055,16 +1058,19 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
         padding: '0 12px', display: 'flex', alignItems: 'center', gap: 10,
         background: tint(T.bg, 0.92), backdropFilter: 'blur(10px)', borderBottom: `1px solid ${T.line}`,
       }}>
-        <button onClick={onClose} aria-label="Close" className="geo-tap"
-          style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, fontSize: 22, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>‹</button>
+        <button onClick={onClose} aria-label="Back" className="geo-tap"
+          style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+          <ChevronLeftIcon size={22} color={T.muted} strokeWidth={1.8} />
+        </button>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="geo-display" style={{ fontWeight: 800, fontSize: 17, color: T.text, lineHeight: 1.1 }}>Mega Codex</div>
-          <div style={{ fontSize: 11, color: T.muted }}>Every flag · {all.length}</div>
+          <div style={{ fontSize: 11, color: T.muted }}>Every flag · {all.length.toLocaleString('en-US')}</div>
         </div>
         <div style={{ display: 'flex', gap: 3, background: T.surface, borderRadius: 999, padding: 3, border: `1px solid ${T.line}`, flexShrink: 0 }}>
           {([['az', 'A–Z'], ['za', 'Z–A'], ['rand', 'Shuffle']] as const).map(([k, label]) => (
             <button key={k} onClick={() => { setSort(k); if (k === 'rand') setShuffleKey(v => v + 1); scrollRef.current?.scrollTo({ top: 0 }) }}
-              style={{ fontSize: 10.5, fontWeight: 700, padding: '5px 9px', borderRadius: 999, border: 'none', cursor: 'pointer', background: sort === k ? ACCENT.codex : 'transparent', color: sort === k ? T.onAccent : T.muted }}>{label}</button>
+              aria-pressed={sort === k}
+              style={{ minHeight: 36, fontSize: 11.5, fontWeight: 700, padding: '0 8px', borderRadius: 999, border: 'none', cursor: 'pointer', background: sort === k ? ACCENT.codex : 'transparent', color: sort === k ? T.onAccent : T.muted }}>{label}</button>
           ))}
         </div>
       </div>
