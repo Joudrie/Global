@@ -140,7 +140,7 @@ export default function DeadOrAliveScreen({ onBack }: Props) {
         ) : (
           <div className="w-full max-w-sm flex flex-col gap-3">
             {reveal.correct
-              ? <div className="geo-display" style={{ fontSize: 17, fontWeight: 700, color: T.green, textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+              ? <div className="geo-display" style={{ fontSize: 17, fontWeight: 700, color: ink(T.green), textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
                   <LineIcon name="check" size={18} strokeWidth={2} /> Correct!
                 </div>
               : <ResultCard share={{ score: `Streak ${streak}`, details: [`best ${best}`] }}>

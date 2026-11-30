@@ -3,6 +3,8 @@ import type { ButtonHTMLAttributes, CSSProperties, MouseEvent, MouseEventHandler
 import { X, Timer, TrendingDown, Scissors, Star, Plus, Shield, Rows3, Columns3, Hourglass, Anchor, Share2, Check } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { T, FONT, tint, ink, over } from "../ui/tokens"
+import { answerTone, VERDICT_WORDS } from "../ui/answers"
+import type { Verdict } from "../ui/answers"
 import { GameContext } from "../ui/gameContext"
 import { shareOrCopy } from "../utils/share"
 import { shareResultText } from "../utils/resultShare"
@@ -280,6 +282,29 @@ export function FlagLoadFailed({ onRetry, onBack, accent = T.green }:
       <SecondaryButton onClick={onBack}>Home</SecondaryButton>
     </div>
   )
+}
+
+/* ── Right and wrong answers (ui/answers.ts): readable colours, and a check
+   or a cross with words, so colour is never the only sign. ─────────────── */
+export { answerTone, answerWords } from "../ui/answers"
+export type { Verdict } from "../ui/answers"
+
+/** The check (right) or cross (wrong) on a marked answer, with its words for
+ *  screen readers. `badge` puts it in a filled circle in the corner of an
+ *  image tile (the tile needs position: relative). */
+export function AnswerMark({ verdict, size, badge = false, wash = 0.13, hue, style }:
+  { verdict: Verdict | null | undefined; size?: number; badge?: boolean; wash?: number; hue?: string; style?: CSSProperties }) {
+  if (!verdict) return null
+  const Icon = verdict === "right" ? Check : X
+  const { ink: color } = answerTone(verdict, wash, hue)
+  const words = <span className="sr-only"> ({VERDICT_WORDS[verdict]})</span>
+  if (badge) return (
+    <span style={{ position: "absolute", top: 6, right: 6, width: 24, height: 24, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center",
+      background: color, boxShadow: `0 1px 4px ${tint(T.text, 0.35)}`, ...style }}>
+      <Icon size={size ?? 15} strokeWidth={2.6} color={T.onAccent} aria-hidden />{words}
+    </span>
+  )
+  return <><Icon size={size ?? 16} strokeWidth={2.4} color={color} aria-hidden style={{ flexShrink: 0, ...style }} />{words}</>
 }
 
 /* ── Image-only answer buttons: a screen reader hears "Flag 2 of 4", never

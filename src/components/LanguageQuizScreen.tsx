@@ -4,7 +4,8 @@ import type { LanguageRecord, Difficulty } from "../data/languages"
 import { shuffleWithSeed, seededRandom } from "../utils/prng"
 import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat } from "./gameUi"
+import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat, AnswerMark, answerTone } from "./gameUi"
+import type { Verdict } from "./gameUi"
 import { LineIcon } from "./icons"
 
 interface Props { onBack: () => void }
@@ -183,7 +184,7 @@ export default function LanguageQuizScreen({ onBack }: Props) {
       <div className="flex-1 flex flex-col px-5 py-4" style={{ zIndex: 1, position: "relative" }}>
         <div className="rounded-2xl p-5 mb-4"
           style={{ background: T.surface, border: `1px solid ${tint(diff.border, 0.3)}` }}>
-          <div className="text-xs font-semibold uppercase tracking-widest mb-3 flex items-center gap-1.5" style={{ color: diff.border }}>
+          <div className="text-xs font-semibold uppercase tracking-widest mb-3 flex items-center gap-1.5" style={{ color: ink(diff.border, T.surface) }}>
             <LineIcon name="language" size={13} color={diff.border} /> What language is this?
           </div>
           <p className="text-xl leading-relaxed font-semibold" style={{
@@ -195,7 +196,7 @@ export default function LanguageQuizScreen({ onBack }: Props) {
           {!q.target.isLatinScript && (
             <button onClick={() => setShowRoman(s => !s)}
               className="mt-3 text-xs px-3 py-1 rounded-full transition-all active:scale-95"
-              style={{ background: tint(ACC, 0.12), color: ACC, border: `1px solid ${tint(ACC, 0.3)}` }}>
+              style={{ background: tint(ACC, 0.12), color: ink(ACC, over(ACC, 0.12)), border: `1px solid ${tint(ACC, 0.3)}` }}>
               {showRoman ? "Show original script" : "Aa Show Latin alphabet"}
             </button>
           )}
@@ -203,18 +204,14 @@ export default function LanguageQuizScreen({ onBack }: Props) {
 
         <div className="grid grid-cols-2 gap-3 mb-4">
           {q.choices.map((choice, i) => {
-            let bg = T.surface
-            let border = T.line
-            let color = T.text
-            if (answered) {
-              if (i === correctIdx) { bg = tint(T.green, 0.13); border = T.green; color = T.green }
-              else if (i === selected) { bg = tint(T.danger, 0.13); border = T.danger; color = T.danger }
-            }
+            // Marked once answered: readable colours, a check or a cross, words (gameUi).
+            const verdict: Verdict | null = !answered ? null : i === correctIdx ? "right" : i === selected ? "wrong" : null
+            const tone = verdict && answerTone(verdict)
             return (
               <button key={choice.code} onClick={() => handleAnswer(i)} disabled={answered}
                 className="py-4 px-3 rounded-xl font-semibold text-sm transition-all active:scale-95"
-                style={{ background: bg, border: `1.5px solid ${border}`, color, cursor: answered ? "default" : "pointer" }}>
-                <div style={{ fontSize: 14, fontWeight: 700 }}>{choice.name}</div>
+                style={{ background: tone ? tone.wash : T.surface, border: `1.5px solid ${tone ? tone.border : T.line}`, color: tone ? tone.ink : T.text, cursor: answered ? "default" : "pointer" }}>
+                <div className="flex items-center justify-center gap-1.5" style={{ fontSize: 14, fontWeight: 700 }}>{choice.name}<AnswerMark verdict={verdict} size={14} /></div>
               </button>
             )
           })}
@@ -223,7 +220,7 @@ export default function LanguageQuizScreen({ onBack }: Props) {
         {answered && (
           <div className="rounded-xl p-4 mb-4 animate-slide-up"
             style={{ background: T.surface, border: `1px solid ${tint(selected === correctIdx ? T.green : T.danger, 0.4)}` }}>
-            <div className="text-xs font-semibold mb-1" style={{ color: selected === correctIdx ? T.green : T.danger }}>
+            <div className="text-xs font-semibold mb-1" style={{ color: ink(selected === correctIdx ? T.green : T.danger, T.surface) }}>
               {selected === correctIdx ? `✓ Correct — ${q.target.name}` : `✗ That was ${q.target.name}`}
             </div>
             <p className="text-sm" style={{ color: T.text }}>{languageNote(q.target)}</p>

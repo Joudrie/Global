@@ -3,7 +3,8 @@ import { LGBTQ_FLAGS } from "../data/identityFlags"
 import type { IdentityFlag } from "../data/identityFlags"
 import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
+import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
+import type { Verdict } from "./gameUi"
 
 
 interface Props { onBack: () => void }
@@ -138,19 +139,16 @@ export default function PrideRouletteScreen({ onBack }: Props) {
           {round.choices.map(f => {
             const isTarget = f.id === round.target.id
             const isChosen = picked === f.id
-            let border = `1.5px solid ${T.line}`
-            if (answered) {
-              // Same width as before the answer, so the choices don't shift.
-              if (isTarget) border = `1.5px solid ${T.green}`
-              else if (isChosen) border = `1.5px solid ${T.danger}`
-            }
+            // Marked once answered: a readable border, a check or a cross,
+            // words (gameUi). Same width as before, so the choices don't shift.
+            const verdict: Verdict | null = !answered ? null : isTarget ? "right" : isChosen ? "wrong" : null
+            const border = `1.5px solid ${verdict ? answerTone(verdict).border : T.line}`
             return (
               <button key={f.id} onClick={() => pick(f.id)} disabled={answered}
                 className="py-3 px-4 rounded-xl font-semibold text-sm transition-all active:scale-95"
                 style={{ background: T.surface, border, color: T.text, textAlign: "left" }}>
                 {f.name}
-                {answered && isTarget && <span style={{ float: "right", color: T.green }}>✓</span>}
-                {answered && isChosen && !isTarget && <span style={{ float: "right", color: T.danger }}>✗</span>}
+                <span style={{ float: "right", display: "inline-flex", marginTop: 1 }}><AnswerMark verdict={verdict} /></span>
               </button>
             )
           })}

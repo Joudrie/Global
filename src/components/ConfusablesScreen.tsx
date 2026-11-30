@@ -1,9 +1,10 @@
 import { useState } from "react"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, choiceLabel } from "./gameUi"
+import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, choiceLabel, AnswerMark, answerTone, answerWords } from "./gameUi"
+import type { Verdict } from "./gameUi"
 
 const ACC = ACCENT.play
 
@@ -122,28 +123,29 @@ function ConfusablesScreenGame({ onBack , onReplay }: Props & { onReplay: () => 
           {round.choices.map((flag, i) => {
             const isCorrect = i === round.correctIndex
             const isChosen  = selected === i
+            // Marked once answered: readable colours, a check or a cross, words (gameUi).
+            const verdict: Verdict | null = !answered ? null : isCorrect ? "right" : isChosen ? "wrong" : null
+            const tone = verdict && answerTone(verdict, 0.15)
             let border = `1.5px solid ${T.line}`
-            if (answered) {
-              if (isCorrect)          border = `2px solid ${T.green}`
-              else if (isChosen)      border = `2px solid ${T.danger}`
-            } else if (isChosen) {
+            if (tone) border = `2px solid ${tone.border}`
+            else if (!answered && isChosen) {
               border = `2px solid ${ACC}`
             }
 
             return (
               <button key={flag.code} onClick={() => handlePick(i)}
                 disabled={answered}
-                aria-label={answered ? `${choiceLabel(i, round.choices.length)}: ${flag.name}` : choiceLabel(i, round.choices.length)}
+                aria-label={answered ? `${choiceLabel(i, round.choices.length)}: ${flag.name}${answerWords(verdict)}` : choiceLabel(i, round.choices.length)}
                 className="relative rounded-xl overflow-hidden transition-all active:scale-95"
                 style={{ border, background: T.surface, aspectRatio: "3/2" }}>
                 <img src={flag.flagUrl} alt="" className="w-full h-full object-cover" />
-                {answered && (isCorrect || isChosen) && (
+                {tone && (
                   <div style={{
                     position: 'absolute', inset: 0,
-                    background: isCorrect ? tint(T.green, 0.15) : tint(T.danger, 0.15),
+                    background: tone.wash,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}>
-                    <span style={{ fontSize: 28, color: "#fff", textShadow: "0 1px 4px rgba(0,0,0,0.55)" }}>{isCorrect ? '✓' : '✗'}</span>
+                    <AnswerMark verdict={verdict} badge wash={0.15} size={20} style={{ position: "static", width: 34, height: 34 }} />
                   </div>
                 )}
               </button>
@@ -155,7 +157,7 @@ function ConfusablesScreenGame({ onBack , onReplay }: Props & { onReplay: () => 
         {answered && (
           <div className="w-full max-w-sm mb-3 px-4 py-3 rounded-xl"
             style={{ background: T.surface, border: `1px solid ${tint(isRight ? T.green : T.danger, 0.35)}` }}>
-            <p className="text-sm font-semibold" style={{ color: isRight ? T.green : T.danger }}>
+            <p className="text-sm font-semibold" style={{ color: ink(isRight ? T.green : T.danger, T.surface) }}>
               {isRight ? `✓ Correct — ${round.target.name}` : `✗ That was ${round.choices[selected!].name}`}
             </p>
             {/* The tip shows here, under the flags, so answering doesn't push the grid down. */}

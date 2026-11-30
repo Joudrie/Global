@@ -4,10 +4,10 @@ import type { FlagRecord } from "../data/flags"
 import { CAPITALS } from "../data/capitals"
 import { neighborsOf } from "../data/borders"
 import { STATS } from "../data/countryStats"
-import { T, ACCENT, tint } from "../ui/tokens"
+import { T, ACCENT, tint, ink, over } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
+import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, AnswerMark } from "./gameUi"
 
 interface Props { onBack: () => void }
 
@@ -232,8 +232,10 @@ function TwoTruthsGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
               <button key={i} onClick={() => choose(i)} disabled={answered} className="geo-tap"
                 style={{ textAlign: "left", padding: "13px 15px", borderRadius: 12, background: bg, border, color: T.text, fontSize: 14, fontWeight: 500, display: "flex", alignItems: "center", gap: 10, transition: "background 0.2s ease, border-color 0.2s ease" }}>
                 <span style={{ flex: 1 }}>{s.text}</span>
-                {answered && isLie && <span style={{ color: T.warm, fontWeight: 700, fontSize: 12 }}>LIE</span>}
-                {answered && !isLie && <span style={{ color: i === picked ? T.danger : ACCENT.codex, fontWeight: 700, fontSize: 12 }}>TRUE</span>}
+                {/* LIE / TRUE in words; the lie and a wrong pick also take a
+                    check or a cross, named for screen readers (gameUi). */}
+                {answered && isLie && <span style={{ color: ink(T.warm, over(T.warm, 0.1)), fontWeight: 700, fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4 }}>LIE<AnswerMark verdict="right" hue={T.warm} wash={0.1} size={14} /></span>}
+                {answered && !isLie && <span style={{ color: i === picked ? T.danger : ACCENT.codex, fontWeight: 700, fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4 }}>TRUE{i === picked && <AnswerMark verdict="wrong" wash={0} size={14} />}</span>}
               </button>
             )
           })}

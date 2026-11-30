@@ -6,7 +6,7 @@ import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton } from "./gameUi"
+import { HeaderStat, ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, AnswerMark } from "./gameUi"
 
 interface Props { onBack: () => void }
 
@@ -127,6 +127,8 @@ function StatClashGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
               cards don't grow and jump up when the numbers appear. */}
           <div className="geo-mono" aria-hidden={!reveal} style={{ fontSize: 11, color: isWinner ? ACCENT.codex : T.muted, marginTop: 2 }}>{reveal ? fmt(q.metric, code) : "\u00a0"}</div>
         </div>
+        {/* The bigger one in ochre, a wrong pick in clay, with a check or a cross (gameUi). */}
+        {reveal && <AnswerMark verdict={isWinner ? "right" : isPick ? "wrong" : null} hue={isWinner ? ACCENT.codex : T.warm} wash={0} badge size={13} style={{ width: 22, height: 22 }} />}
       </button>
     )
   }

@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { Lightbulb } from 'lucide-react'
 import type { Question } from '../utils/quiz'
-import { T, ACCENT, tint, ink, over } from '../ui/tokens'
+import { T, ACCENT, tint, ink } from '../ui/tokens'
 import { ScreenHeader } from "./ui"
-import { PrimaryButton } from "./gameUi"
+import { PrimaryButton, AnswerMark, answerTone } from "./gameUi"
+import type { Verdict } from "./gameUi"
 import { LineIcon } from './icons'
 
 interface Props {
@@ -73,27 +74,21 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
     setIdx(idx + 1)
   }
 
-  const choiceBg = (i: number) => {
-    if (answerState === 'idle') return T.surface
-    if (i === q.correctIndex) return tint(T.green, 0.13)
-    if (i === selectedIdx && answerState === 'wrong') return tint(T.danger, 0.13)
-    return T.surface
+  // Once answered: the right answer and a wrong pick are marked (gameUi's
+  // answerTone and AnswerMark: readable colours, a check or a cross, words).
+  const verdictOf = (i: number): Verdict | null => {
+    if (answerState === 'idle') return null
+    if (i === q.correctIndex) return 'right'
+    if (i === selectedIdx && answerState === 'wrong') return 'wrong'
+    return null
   }
 
-  const choiceBorder = (i: number) => {
-    if (answerState === 'idle') return T.line
-    if (i === q.correctIndex) return T.green
-    if (i === selectedIdx && answerState === 'wrong') return T.danger
-    return T.line
-  }
-
+  const choiceBg = (i: number) => { const v = verdictOf(i); return v ? answerTone(v).wash : T.surface }
+  const choiceBorder = (i: number) => { const v = verdictOf(i); return v ? answerTone(v).border : T.line }
   const choiceTextColor = (i: number) => {
     if (answerState === 'idle') return T.text
-    // Read on their 13% washes (the buttons are disabled by now, but the
-    // colour still says which was right).
-    if (i === q.correctIndex) return ink(T.green, over(T.green, 0.13))
-    if (i === selectedIdx && answerState === 'wrong') return ink(T.danger, over(T.danger, 0.13))
-    return T.muted
+    const v = verdictOf(i)
+    return v ? answerTone(v).ink : T.muted
   }
 
   const choiceAnimClass = (i: number) => {
@@ -137,7 +132,7 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
         {answerState === 'correct' && (
           <div className="w-full max-w-sm mb-3 px-4 py-3 rounded-xl animate-slide-up"
             style={{ background: T.surface, border: `1px solid ${tint(T.green, 0.27)}` }}>
-            <div className="text-xs font-semibold mb-1" style={{ color: T.green }}>✓ Correct — {q.target.name}</div>
+            <div className="text-xs font-semibold mb-1" style={{ color: ink(T.green, T.surface) }}>✓ Correct — {q.target.name}</div>
             <p className="text-sm" style={{ color: T.text }}>{q.target.funFact}</p>
           </div>
         )}
@@ -176,7 +171,7 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
                 cursor: answerState !== 'idle' ? 'default' : 'pointer',
               }}
             >
-              {choice.name}
+              <span className="inline-flex items-center justify-center gap-1.5">{choice.name}<AnswerMark verdict={verdictOf(i)} size={14} /></span>
             </button>
           ))}
         </div>

@@ -278,7 +278,7 @@ function FrankenflagGame({ onBack, onReplay }: Props & { onReplay: () => void })
                     ? <div className="px-4 py-3 rounded-xl font-semibold flex items-center justify-between gap-3"
                         style={{ background: T.surface, border: `1.5px solid ${right ? T.green : T.danger}`, color: T.text }}>
                         <span>{answer.name}</span>
-                        <span style={{ color: right ? T.green : T.danger, textAlign: "right" }}>
+                        <span style={{ color: ink(right ? T.green : T.danger, T.surface), textAlign: "right" }}>
                           {right ? (g?.code === answer.code ? "✓" : `✓ (${g?.name} looks the same)`) : `✗ (you: ${g?.name ?? "—"})`}
                         </span>
                       </div>

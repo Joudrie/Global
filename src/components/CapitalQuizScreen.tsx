@@ -4,7 +4,8 @@ import type { CapitalRecord } from "../data/capitals"
 import { CITIES } from "../data/cities"
 import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat } from "./gameUi"
+import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat, AnswerMark, answerTone } from "./gameUi"
+import type { Verdict } from "./gameUi"
 import { LineIcon } from "./icons"
 
 interface Props { onBack: () => void }
@@ -91,27 +92,21 @@ export default function CapitalQuizScreen({ onBack }: Props) {
     setAnimating(null)
   }
 
-  const bgColor = (i: number) => {
-    if (!answered) return T.surface
-    if (i === q.correctIndex) return tint(T.green, 0.13)
-    if (i === selected && i !== q.correctIndex) return tint(T.danger, 0.13)
-    return T.surface
+  // Once answered: the right answer and a wrong pick are marked (gameUi's
+  // answerTone and AnswerMark: readable colours, a check or a cross, words).
+  const verdictOf = (i: number): Verdict | null => {
+    if (!answered) return null
+    if (i === q.correctIndex) return "right"
+    if (i === selected) return "wrong"
+    return null
   }
-
-  const borderColor = (i: number) => {
-    if (!answered) return T.line
-    if (i === q.correctIndex) return T.green
-    if (i === selected && i !== q.correctIndex) return T.danger
-    return T.line
-  }
-
+  const bgColor = (i: number) => { const v = verdictOf(i); return v ? answerTone(v).wash : T.surface }
+  const borderColor = (i: number) => { const v = verdictOf(i); return v ? answerTone(v).border : T.line }
   const textColor = (i: number) => {
     if (!answered) return T.text
-    if (i === q.correctIndex) return T.green
-    if (i === selected && i !== q.correctIndex) return T.danger
-    return T.muted
+    const v = verdictOf(i)
+    return v ? answerTone(v).ink : T.muted
   }
-
   const animClass = (i: number) => {
     if (animating !== i) return ""
     return i === q.correctIndex ? "animate-correct-bounce" : "animate-wrong-shake"
@@ -167,7 +162,7 @@ export default function CapitalQuizScreen({ onBack }: Props) {
                 color: textColor(i),
                 cursor: answered ? "default" : "pointer",
               }}>
-              {choice}
+              <span className="inline-flex items-center justify-center gap-1.5">{choice}<AnswerMark verdict={verdictOf(i)} size={14} /></span>
             </button>
           ))}
         </div>
@@ -175,7 +170,7 @@ export default function CapitalQuizScreen({ onBack }: Props) {
         {answered && (
           <div className="w-full max-w-sm mb-3 px-4 py-3 rounded-xl animate-slide-up"
             style={{ background: T.surface, border: `1px solid ${tint(selected === q.correctIndex ? T.green : T.danger, 0.4)}` }}>
-            <div className="text-xs font-semibold" style={{ color: selected === q.correctIndex ? T.green : T.danger }}>
+            <div className="text-xs font-semibold" style={{ color: ink(selected === q.correctIndex ? T.green : T.danger, T.surface) }}>
               {selected === q.correctIndex
                 ? `✓ Correct! ${q.target.capital} is the capital of ${q.target.country}.`
                 : `✗ The capital of ${q.target.country} is ${q.target.capital}.`}

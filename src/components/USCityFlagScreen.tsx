@@ -1,9 +1,10 @@
 import { useState } from "react"
 import { US_CITY_FLAGS } from "../data/usCityFlags"
 import type { CityFlag } from "../data/usCityFlags"
-import { T, ACCENT, tint } from "../ui/tokens"
+import { T, ACCENT } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
-import { FlagLoadFailed, MAX_FLAG_RETRIES, HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
+import { FlagLoadFailed, MAX_FLAG_RETRIES, HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
+import type { Verdict } from "./gameUi"
 
 interface Props { onBack: () => void }
 
@@ -118,15 +119,15 @@ function USCityFlagGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
           {round.choices.map(c => {
             const isAnswer = c.id === round.target.id
             const isChosen = picked === c.id
-            let border = `2px solid ${T.line}`, bg = T.surface
-            if (answered) {
-              if (isAnswer) { border = `2px solid ${ACCENT.codex}`; bg = tint(ACCENT.codex, 0.1) }
-              else if (isChosen) { border = `2px solid ${T.warm}`; bg = tint(T.warm, 0.1) }
-            }
+            // Marked once answered, in the game's ochre (right) and clay (a
+            // wrong pick): readable colours, a check or a cross, words (gameUi).
+            const verdict: Verdict | null = !answered ? null : isAnswer ? "right" : isChosen ? "wrong" : null
+            const hue = verdict === "right" ? ACCENT.codex : T.warm
+            const tone = verdict && answerTone(verdict, 0.1, hue)
             return (
               <button key={c.id} onClick={() => choose(c.id)} disabled={answered} className="geo-tap"
-                style={{ padding: "12px 10px", borderRadius: 12, background: bg, border, color: T.text, fontSize: 13.5, fontWeight: 600, textAlign: "center", transition: "background 0.2s ease, border-color 0.2s ease" }}>
-                {c.name}
+                style={{ padding: "12px 10px", borderRadius: 12, background: tone ? tone.wash : T.surface, border: `2px solid ${tone ? tone.border : T.line}`, color: T.text, fontSize: 13.5, fontWeight: 600, textAlign: "center", transition: "background 0.2s ease, border-color 0.2s ease" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{c.name}<AnswerMark verdict={verdict} wash={0.1} hue={hue} size={14} /></span>
               </button>
             )
           })}
