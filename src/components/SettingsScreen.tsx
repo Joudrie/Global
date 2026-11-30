@@ -10,14 +10,19 @@ import { exportProgress } from "../utils/backup"
 import RestoreBackup from "./RestoreBackup"
 import { accountsVisible } from "../accounts"
 import { previewAll, setPreviewAll } from "../profile/preview"
+import { useAccount } from "../account/useAccount"
+import { isOwnerName } from "../account/gifts"
 
 const AccountCard = lazy(() => import("./AccountCard"))
+const GiveGachaPulls = lazy(() => import("./GiveGachaPulls"))
 
 interface Props { onBack: () => void; onFlagCheck: () => void; onPatchNotes: () => void }
 
 // The creator's own tools (the ad-free unlock and the flag QA list) stay out of
 // sight for players: they show in dev builds, or after opening the site once
-// with ?creator in the address, which this device then remembers.
+// with ?creator in the address, which this device then remembers. Give Gacha
+// pulls shows whenever the signed-in profile is the owner's ("sean"), on any
+// device (the database checks that again).
 const CREATOR_KEY = "globalio_creator"
 function creatorTools(): boolean {
   if (import.meta.env.DEV) return true
@@ -140,6 +145,8 @@ export default function SettingsScreen({ onBack, onFlagCheck, onPatchNotes }: Pr
   const [creator] = useState(creatorTools)
   const [accounts] = useState(accountsVisible)
   const [restoring, setRestoring] = useState(false)
+  const { view } = useAccount()
+  const owner = !!view?.ready && view.signedIn && isOwnerName(view.profile.mine?.username)
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
       <ScreenHeader title="Settings" subtitle="Account, progress and help" onBack={onBack} />
@@ -198,18 +205,24 @@ export default function SettingsScreen({ onBack, onFlagCheck, onPatchNotes }: Pr
         </Group>
         <Footnote>Flags, names and dates come from Wikipedia and Wikimedia Commons. Small mistakes can slip through; tell us and we'll fix them fast.</Footnote>
 
-        {/* Creator tools (only with ?creator): the ad-free unlock, the
-            achievements preview and the flag-QA list */}
-        {creator && (
+        {/* Creator tools: Give Gacha pulls for the owner's profile; with
+            ?creator, the ad-free unlock, the achievements preview and the
+            flag-QA list */}
+        {(creator || owner) && (
           <>
             <SectionTitle>Creator tools</SectionTitle>
-            <CreatorUnlock />
-            <PreviewAllToggle />
-            <button onClick={onFlagCheck}
-              className="w-full mt-3 py-2.5 rounded-xl text-xs font-semibold transition-all active:scale-95"
-              style={{ background: 'transparent', border: `1px dashed ${T.line}`, color: T.dim }}>
-              <span className="inline-flex items-center justify-center gap-2"><LineIcon name="flags" size={14} color={T.dim} /> Flag Check (QA)</span>
-            </button>
+            {owner && <Suspense fallback={null}><GiveGachaPulls /></Suspense>}
+            {creator && (
+              <>
+                <CreatorUnlock />
+                <PreviewAllToggle />
+                <button onClick={onFlagCheck}
+                  className="w-full mt-3 py-2.5 rounded-xl text-xs font-semibold transition-all active:scale-95"
+                  style={{ background: 'transparent', border: `1px dashed ${T.line}`, color: T.dim }}>
+                  <span className="inline-flex items-center justify-center gap-2"><LineIcon name="flags" size={14} color={T.dim} /> Flag Check (QA)</span>
+                </button>
+              </>
+            )}
           </>
         )}
       </div>

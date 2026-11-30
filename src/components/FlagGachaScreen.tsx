@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect, useRef } from "react"
+import { CircleAlert, Gift } from "lucide-react"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
 import { todayString } from "../utils/prng"
@@ -7,8 +8,37 @@ import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
+import { useAccount } from "../account/useAccount"
+import { accountsConfigured, hasStoredSession } from "../accounts"
+import { GiftError, nextPull, pullsLeft, pullsText } from "../account/gifts"
+import type { GiftsBackend } from "../account/gifts"
 
 interface Props { onBack: () => void }
+
+// Gift pulls (src/account/gifts.ts): extra pulls Globalio gave this player,
+// kept on their account. Signed in only; hidden until the database has them.
+type Gifts =
+  | { status: "off" }
+  | { status: "loading" }
+  | { status: "ready"; count: number; backend: GiftsBackend }
+
+/** Why a gift pull didn't open, in words. Nothing was spent here. */
+function giftPullError(e: unknown): string {
+  const kind = e instanceof GiftError ? e.kind : "offline"
+  if (kind === "no_pulls") return "Your gift pulls are used up."
+  if (kind === "signed_out") return "Sign in again to use your gift pulls."
+  if (kind === "unavailable") return "Gift pulls aren’t available right now."
+  return "Couldn’t open a gift pull. Check your connection and try again."
+}
+
+function PullError({ children }: { children: string }) {
+  return (
+    <div role="alert" style={{ display: "flex", alignItems: "flex-start", gap: 8, maxWidth: 280, width: "100%", margin: "0 auto", color: T.danger, fontSize: 13, lineHeight: 1.4 }}>
+      <CircleAlert size={16} strokeWidth={1.6} aria-hidden style={{ flexShrink: 0, marginTop: 1 }} />
+      <span>{children}</span>
+    </div>
+  )
+}
 
 // ── rarity ──────────────────────────────────────────────────────────────────
 const LEGENDARY = new Set(["NR", "TV", "KI", "FM", "MH", "PW", "ST", "KM", "VU", "SB", "TO", "WS", "DM", "KN", "VC", "AG", "LC", "GD", "SC", "MV", "BT", "SM", "AD", "MC", "LI", "BN"])
@@ -85,21 +115,76 @@ export default function FlagGachaScreen({ onBack }: Props) {
   // Open on the pull when today's pull is waiting; otherwise straight into the
   // collection, so "Gacha Collection" is one tap to the grid. New players (no
   // pulls yet) start on pulls.
-  const [browse, setBrowse] = useState(() => save.collected.length > 0 && save.tokens <= 0)
+  const [browse, setBrowseState] = useState(() => save.collected.length > 0 && save.tokens <= 0)
+  const chose = useRef(false)
+  const setBrowse = (on: boolean) => { chose.current = true; setBrowseState(on) }
   const collected = useMemo(() => new Set(save.collected), [save.collected])
 
-  const pull = () => {
-    if (save.tokens <= 0) return
+  // Gift pulls: looked up once the account is known (signed-in players only).
+  const { svc, view } = useAccount()
+  const signedIn = !!view?.ready && view.signedIn
+  const who = signedIn ? view?.email ?? "" : null
+  const [gifts, setGifts] = useState<Gifts>(() => (accountsConfigured() && hasStoredSession() ? { status: "loading" } : { status: "off" }))
+  useEffect(() => {
+    if (!view?.ready) return // still checking the stored session
+    if (!svc || !signedIn) { setGifts({ status: "off" }); return }
+    let live = true
+    setGifts(g => (g.status === "ready" ? g : { status: "loading" }))
+    svc.giftsBackend()
+      .then(async backend => { const count = await backend.mine(); if (live) setGifts({ status: "ready", count, backend }) })
+      .catch(() => { if (live) setGifts({ status: "off" }) }) // not set up yet, or offline: the daily pull only
+    return () => { live = false }
+  }, [svc, view?.ready, signedIn, who])
+  // Never "checking" for long: a session that can't load shows the daily pull only.
+  useEffect(() => {
+    const t = window.setTimeout(() => setGifts(g => (g.status === "loading" ? { status: "off" } : g)), 10000)
+    return () => window.clearTimeout(t)
+  }, [])
+  const giftCount = gifts.status === "ready" ? gifts.count : null
+  // Gift pulls waiting: open on the pull, unless the player already chose.
+  useEffect(() => { if (giftCount && !chose.current) setBrowseState(false) }, [giftCount])
+
+  const [busy, setBusy] = useState(false)
+  const [pullError, setPullError] = useState<string | null>(null)
+  const left = pullsLeft(save.tokens, giftCount)
+
+  // Show a new flag. The daily pull is spent here; a gift pull was already
+  // spent on the server (spendDaily false).
+  const reveal1 = (spendDaily: boolean) => {
     const flag = FLAGS[Math.floor(Math.random() * FLAGS.length)]
     const dupe = collected.has(flag.code)
     const next: Save = {
       ...save,
-      tokens: save.tokens - 1,
+      tokens: spendDaily ? save.tokens - 1 : save.tokens,
       xp: save.xp + (dupe ? 15 : 25),
       collected: dupe ? save.collected : [...save.collected, flag.code],
     }
     setSave(next); persist(next); setSkip(false); setReveal(r => ({ flag, dupe, n: (r?.n ?? 0) + 1 }))
   }
+
+  // The free pull of the day first, then a gift pull: the server takes one
+  // first, and the flag only shows once it has.
+  const pull = async () => {
+    if (busy) return
+    const source = nextPull(save.tokens, giftCount)
+    if (!source) return
+    setPullError(null)
+    if (source === "daily") { reveal1(true); return }
+    if (gifts.status !== "ready") return
+    setBusy(true)
+    try {
+      const count = await gifts.backend.use()
+      setGifts({ ...gifts, count })
+      reveal1(false)
+    } catch (e) {
+      if (e instanceof GiftError && e.kind === "no_pulls") setGifts({ ...gifts, count: 0 })
+      if (e instanceof GiftError && e.kind === "unavailable") setGifts({ status: "off" })
+      setPullError(giftPullError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const pullLabel = (idle: string) => (busy ? "Opening a gift pull…" : idle)
 
   const pct = Math.round((save.collected.length / FLAGS.length) * 100)
 
@@ -153,10 +238,11 @@ export default function FlagGachaScreen({ onBack }: Props) {
             </span>
           </button>
           <div className="gacha-later" style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
-            {save.tokens > 0
-              ? <PrimaryButton onClick={pull} accent={ACCENT.codex}>Pull again ({save.tokens})</PrimaryButton>
-              : <PrimaryButton onClick={() => setReveal(null)} accent={ACCENT.codex}>Done</PrimaryButton>}
-            <SecondaryButton onClick={() => { setReveal(null); setBrowse(true) }}>Collection</SecondaryButton>
+            {left > 0
+              ? <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex}>{pullLabel(`Pull again (${left})`)}</PrimaryButton>
+              : <PrimaryButton onClick={() => { setReveal(null); setPullError(null) }} accent={ACCENT.codex}>Done</PrimaryButton>}
+            {pullError && <PullError>{pullError}</PullError>}
+            <SecondaryButton onClick={() => { setReveal(null); setPullError(null); setBrowse(true) }}>Collection</SecondaryButton>
           </div>
         </div>
       </div>
@@ -183,17 +269,29 @@ export default function FlagGachaScreen({ onBack }: Props) {
         {!browse ? (
           <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18 }}>
             <div style={{ width: 128, height: 128, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(ACCENT.codex, 0.1), border: `2px dashed ${tint(ACCENT.codex, 0.4)}` }}><LineIcon name="gift" size={48} color={ACCENT.codex} /></div>
-            {save.tokens > 0 ? (
+            {!!giftCount && (
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 999,
+                background: tint(ACCENT.codex, 0.1), border: `1px solid ${tint(ACCENT.codex, 0.3)}`, color: T.text, fontSize: 13, fontWeight: 600 }}>
+                <Gift size={16} strokeWidth={1.6} color={ACCENT.codex} aria-hidden />
+                Gift pulls from Globalio: {giftCount}
+              </div>
+            )}
+            {left > 0 ? (
               <>
-                <PrimaryButton onClick={pull} accent={ACCENT.codex} style={{ maxWidth: 280 }}>Pull a flag</PrimaryButton>
-                <div className="geo-mono" style={{ fontSize: 11, color: T.muted }}>{save.tokens} pull{save.tokens === 1 ? "" : "s"} available</div>
+                <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex} style={{ maxWidth: 280 }}>{pullLabel("Pull a flag")}</PrimaryButton>
+                <div className="geo-mono" style={{ fontSize: 11, color: T.muted }}>{pullsText(save.tokens, giftCount)}</div>
               </>
+            ) : gifts.status === "loading" ? (
+              <div role="status" aria-busy="true" style={{ color: T.muted, fontSize: 13 }}>Checking for gift pulls…</div>
             ) : (
               <div style={{ textAlign: "center" }}>
                 <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text }}>Out of pulls</div>
-                <div style={{ color: T.muted, fontSize: 12, marginTop: 4 }}>Come back tomorrow for a free pull.</div>
+                <div style={{ color: T.muted, fontSize: 12, marginTop: 4 }}>
+                  {giftCount === 0 && pullError ? "You’ve used every gift pull. " : ""}Come back tomorrow for a free pull.
+                </div>
               </div>
             )}
+            {pullError && !(left === 0 && giftCount === 0) && <PullError>{pullError}</PullError>}
             <SecondaryButton onClick={() => setBrowse(true)} style={{ maxWidth: 280 }}>View collection →</SecondaryButton>
           </div>
         ) : (

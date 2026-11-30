@@ -19,6 +19,8 @@ import { FriendsStore, FriendError, FRIENDS_OFF, FRIEND_MESSAGE, supabaseFriends
 import type { FriendsState } from "../profile/friends"
 import { supabaseExplore } from "./explore"
 import type { ExploreBackend } from "./explore"
+import { supabaseGifts } from "./gifts"
+import type { GiftsBackend } from "./gifts"
 
 export interface AccountView {
   /** The stored session has been checked. */
@@ -411,6 +413,15 @@ if (typeof document !== "undefined") {
 export async function exploreBackend(): Promise<ExploreBackend> {
   await start()
   return supabaseExplore(client!)
+}
+
+// ── Gift pulls ──────────────────────────────────────────────────────────────
+
+/** Gift pulls (src/account/gifts.ts) for the signed-in player: Flag Gacha
+ *  reads and spends them, and the owner gives them (Settings → Creator tools). */
+export async function giftsBackend(): Promise<GiftsBackend> {
+  await start()
+  return supabaseGifts(client!, uid)
 }
 
 // ── Sign-in and the account itself ──────────────────────────────────────────
