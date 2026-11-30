@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react"
 import { CAPITALS } from "../data/capitals"
 import type { CapitalRecord } from "../data/capitals"
 import { CITIES } from "../data/cities"
+import { OTHER_CAPITALS } from "../data/countryFacts"
 import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat, AnswerMark, answerTone } from "./gameUi"
@@ -21,6 +22,11 @@ interface CapQ {
 const ACC = ACCENT.drill
 
 const shuffle = <X,>(a: X[]): X[] => [...a].sort(() => Math.random() - 0.5)
+// Another country's capital that this country also claims (Jerusalem for
+// Palestine) is never offered as a wrong answer.
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+const claims = (code: string, city: string) =>
+  (OTHER_CAPITALS[code] ?? []).some(o => plain(o).includes(plain(city)) || plain(city).includes(plain(o)))
 
 function buildCapitalQuiz(count = 10): CapQ[] {
   const shuffled = shuffle([...CAPITALS]).slice(0, count)
@@ -39,7 +45,7 @@ function buildCapitalQuiz(count = 10): CapQ[] {
     ]
     for (const c of otherCaps) {
       if (distractors.length >= 3) break
-      if (c.capital !== target.capital && !distractors.includes(c.capital)) distractors.push(c.capital)
+      if (c.capital !== target.capital && !distractors.includes(c.capital) && !claims(target.code, c.capital)) distractors.push(c.capital)
     }
     const allChoices = shuffle([target.capital, ...distractors])
     const correctIndex = allChoices.indexOf(target.capital)

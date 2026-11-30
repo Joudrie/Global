@@ -340,7 +340,7 @@ export const FACTS = {
   capitalSameName: { yes: ['MX', 'GT', 'PA', 'KW', 'SG', 'MC', 'VA', 'SM', 'LU', 'DJ', 'AD', 'ST', 'GW'], maybe: ['BR', 'TN', 'DZ', 'SV'] },
   // The capital is not the country's biggest city.
   capitalNotLargest: {
-    yes: ['US', 'CA', 'AU', 'NZ', 'BR', 'TR', 'CH', 'NG', 'PK', 'CN', 'VN', 'MA', 'TZ', 'CI', 'BO', 'KZ', 'MM', 'LK', 'BZ', 'MT', 'AE', 'BJ', 'BI', 'GM', 'LI', 'SM'],
+    yes: ['US', 'CA', 'AU', 'NZ', 'BR', 'TR', 'CH', 'NG', 'PK', 'CN', 'VN', 'MA', 'TZ', 'CI', 'BO', 'KZ', 'MM', 'LK', 'BZ', 'MT', 'AE', 'BJ', 'BI', 'GM', 'LI', 'SM', 'GQ'],
     maybe: ['IN', 'EC', 'ZA', 'IL', 'CM', 'SY', 'MW', 'PH', 'SZ', 'OM', 'PS', 'NL', 'MH', 'KI', 'PW', 'FM', 'TW', 'TT', 'YE', 'KW', 'BE'],
   },
   // The capital is named after a person: Washington, Monrovia (James Monroe),
@@ -377,7 +377,7 @@ export const FACTS = {
   // The capital was built from scratch to be the capital. `maybe`: an older
   // town greatly expanded, or a planned city that became capital later.
   plannedCapital: {
-    yes: ['BR', 'AU', 'NG', 'PK', 'MM', 'BZ', 'US', 'IN', 'BW'],
+    yes: ['BR', 'AU', 'NG', 'PK', 'MM', 'BZ', 'US', 'IN', 'BW', 'GQ'],
     maybe: ['KZ', 'TZ', 'CI', 'MW', 'BI', 'PW', 'MT', 'MR', 'ZM', 'FM', 'TR'],
   },
 
@@ -446,14 +446,9 @@ export const OFFICIAL: Record<string, Fact> = {
   sw: { yes: ['KE', 'TZ', 'UG', 'RW'], maybe: ['CD'] },
 }
 
-// Border pairs that are true only through an overseas territory, an exclave
-// or a disputed area. The border graph leaves them out; a "borders X" rule
-// treats them as `maybe`.
-export const DISPUTED_BORDERS: [string, string][] = [
-  ['ES', 'MA'], ['GB', 'ES'], ['GB', 'CY'], ['FR', 'BR'], ['FR', 'SR'], ['FR', 'NL'],
-  ['IN', 'AF'], ['MA', 'MR'], ['CY', 'TR'],
-  ['CA', 'DK'], // Hans Island, split between them since 2022
-]
+// Border pairs that are true only through an overseas territory, a leased
+// base or a disputed area live in data/borders.ts (EXTRA_BORDERS), next to
+// the border graph; a "borders X" rule treats them as `maybe`.
 
 // Capitals that are split or often confused. The first one is the official
 // seat used by capitals.ts; a capital rule is `maybe` if any of them matches.
@@ -463,4 +458,5 @@ export const OTHER_CAPITALS: Record<string, string[]> = {
   PS: ['East Jerusalem', 'Gaza'], MM: ['Yangon'], YE: ['Aden'], KZ: ['Almaty'], PW: ['Melekeok', 'Koror'],
   NG: ['Lagos'], BI: ['Bujumbura'], TR: ['Istanbul'], PK: ['Karachi'], AU: ['Sydney'], CA: ['Toronto'],
   BR: ['Rio de Janeiro'], KI: ['Tarawa'], CH: ['Zurich', 'Geneva'], NZ: ['Auckland'], US: ['New York'],
+  GQ: ['Malabo'], // the capital until the decree of 2 January 2026
 }

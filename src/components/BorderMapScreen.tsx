@@ -1,7 +1,7 @@
 import { useState, useRef, useLayoutEffect, useMemo } from "react"
 import { WORLD_VIEWBOX as FULL_VB } from "virtual:world-outlines"
 import { FLAGS } from "../data/flags"
-import { neighborsOf, countriesWithBorders } from "../data/borders"
+import { neighborsOf, countriesWithBorders, extraBorder } from "../data/borders"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { hasOutline as hasPath, useOutlines } from "./CountryOutline"
@@ -35,7 +35,8 @@ function BorderMapGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
   const [input, setInput] = useState("")
   const [showDrop, setShowDrop] = useState(false)
   const [misses, setMisses] = useState(0)
-  const [flash, setFlash] = useState<null | "ok" | "no" | "dup">(null)
+  const [flash, setFlash] = useState<null | "ok" | "no" | "dup" | "far">(null)
+  const [via, setVia] = useState("")
   const [revealed, setRevealed] = useState(false)
   const [maybe, setMaybe] = useState<FlagRecord[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
@@ -66,13 +67,18 @@ function BorderMapGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
     if (targetSet.has(code) && !found.has(code)) {
       setFound(s => new Set(s).add(code))
       setFlash("ok")
+    } else if (!targetSet.has(code) && extraBorder(primary, code)) {
+      // A real border, but only overseas or in disputed land (Spain and
+      // Morocco at Ceuta): not one of this round's neighbours, and not a miss.
+      setVia(extraBorder(primary, code)!)
+      setFlash("far")
     } else if (!targetSet.has(code)) {
       setMisses(m => m + 1)
       setFlash("no")
     } else {
       setFlash("dup")
     }
-    setTimeout(() => setFlash(null), 500)
+    setTimeout(() => setFlash(null), extraBorder(primary, code) ? 1600 : 500)
     inputRef.current?.focus()
   }
 
@@ -118,8 +124,8 @@ function BorderMapGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
           {done && <Confetti />}
           {flash && (
             <div style={{ position: "absolute", top: 10, left: "50%", transform: "translateX(-50%)", padding: "5px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, fontFamily: FONT.display,
-              background: flash === "ok" ? tint(ACCENT.codex, 0.95) : flash === "dup" ? tint(T.muted, 0.95) : tint(MISS_FILL, 0.95), color: "#fff" }}>
-              {flash === "ok" ? "✓ Got it" : flash === "dup" ? "Already found" : "✗ Not a neighbour"}
+              background: flash === "ok" ? tint(ACCENT.codex, 0.95) : flash === "dup" || flash === "far" ? tint(T.muted, 0.95) : tint(MISS_FILL, 0.95), color: "#fff" }}>
+              {flash === "ok" ? "✓ Got it" : flash === "dup" ? "Already found" : flash === "far" ? `Only ${via}, not counted` : "✗ Not a neighbour"}
             </div>
           )}
         </div>
