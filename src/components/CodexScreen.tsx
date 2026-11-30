@@ -296,13 +296,12 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
         )}
 
 
-        {/* Beyond-countries order: Mega Codex first (the "pick a random one"
-            entry point), then the themed collections, signal flags last. */}
-        {/* Beyond-countries, ordered by likely-to-click (E8): A–Z up top, the
-            rich peoples/identity/micronation sets next, themed galleries, then
-            organisations and signal flags last. */}
-        {/* Mega Codex A–Z — every flag in the app, alphabetical, up top */}
-        {!isSearching && <MegaCodexSection />}
+        {/* Beyond-countries, ordered by likely-to-click (E8): the Mega Codex
+            up top, the rich peoples/identity/micronation sets next, themed
+            galleries, then organisations and signal flags. */}
+        {/* The Mega Codex: every flag in the app, A–Z / Z–A / Shuffle, tap a
+            flag for its description */}
+        {!isSearching && <MegaCodexButton />}
         {/* Peoples & Cultures — ethnic/cultural + pan-national + indigenous */}
         {!isSearching && <EthnicCodexSection />}
         {/* Movements & Identity — pride, separatist & civic causes */}
@@ -317,9 +316,6 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
         {!isSearching && <OrgCodexSection />}
         {/* Maritime / signal alphabet — last of the themed sections */}
         {!isSearching && <SignalCodexSection />}
-        {/* The Mega Codex again at the bottom: every flag, A–Z / Z–A / Shuffle,
-            tap a flag for its description */}
-        {!isSearching && <MegaCodexButton />}
         {/* Coats of arms (beta) — national emblems by region */}
         {!isSearching && <ArmsCodexSection />}
         {/* Ad box — dormant until a publisher ID is set in src/ads.ts */}
@@ -965,44 +961,21 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
   )
 }
 
-// The "Mega Codex" button at the bottom of the Codex: opens the same Mega
-// Codex wall as the entry up top (sort and shuffle, tap a flag to read it).
+// The "Mega Codex" button at the top of Beyond countries: opens the Mega Codex
+// wall as a full page. Sorting lives in the wall's pinned top bar (A–Z / Z–A /
+// Shuffle), always reachable above the flag grid; tap a flag to read it.
 function MegaCodexButton() {
   const [open, setOpen] = useState(false)
   const all = useData(ALL_FLAGS, open)
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className="geo-tap"
-        style={{ width: "100%", minHeight: 48, marginTop: 24, padding: "12px 16px", borderRadius: 12, fontSize: 14, fontWeight: 600,
+        style={{ width: "100%", minHeight: 48, marginTop: 14, padding: "12px 16px", borderRadius: 12, fontSize: 14, fontWeight: 600,
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer",
           background: T.surface, border: `1px solid ${T.line}`, color: T.text }}>
         <LineIcon name="codex" size={14} color={T.muted} /> Mega Codex
       </button>
       {open && all && <MegaCodexWall all={all} onClose={() => setOpen(false)} />}
     </>
-  )
-}
-
-// Codex entry that opens the Mega Codex wall as a full page. Sorting lives in
-// the wall's pinned top bar (A–Z / Z–A / Shuffle), always reachable above the
-// flag grid.
-function MegaCodexSection() {
-  const [open, setOpen] = useState(false)
-  const all = useData(ALL_FLAGS, open)
-  return (
-    <div className="mt-5">
-      <button onClick={() => setOpen(true)}
-        className="geo-tap w-full flex items-center justify-between px-1 py-3 transition-all active:scale-[0.99]"
-        style={{ background: 'transparent', borderBottom: `1px solid ${T.line}` }}>
-        <div className="text-left">
-          <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: T.danger }}>
-            <Search size={15} color={T.danger} strokeWidth={1.6} absoluteStrokeWidth /> Mega Codex A–Z
-          </h3>
-          <p className="text-xs" style={{ color: T.dim }}>Every flag in the app · {CODEX_COUNTS.mega} · tap to open the wall</p>
-        </div>
-        <span style={{ color: T.danger, fontSize: 18, flexShrink: 0 }}>›</span>
-      </button>
-      {open && all && <MegaCodexWall all={all} onClose={() => setOpen(false)} />}
-    </div>
   )
 }
