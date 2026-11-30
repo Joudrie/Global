@@ -620,7 +620,7 @@ export default function ProfileView({ data, own, tools, extra }: { data: Profile
     <section aria-label={`Profile: ${data.name}`} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div>
         <div style={{ position: "relative" }}>
-          <BannerArt id={data.banner} style={{ aspectRatio: "18 / 5", minHeight: 80, maxHeight: 132, borderRadius: 12, border: `1px solid ${T.line}` }} />
+          <BannerArt id={data.banner} style={{ width: "100%", aspectRatio: "18 / 5", minHeight: 80, maxHeight: 132, borderRadius: 12, border: `1px solid ${T.line}` }} />
           <div style={{ position: "absolute", top: 4, right: 4, display: "flex", alignItems: "center" }}>
             {own && <EditPill onClick={own.onEdit} />}
             {tools}

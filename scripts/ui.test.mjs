@@ -210,3 +210,10 @@ test("Flag Forgery's verdict speaks of the card just judged, in the past tense",
   assert.doesNotMatch(s, /that's the real/)
   assert.match(s, /Correct — that was the real \$\{card\.flag\.name\}\./)
 })
+
+test('profile banner spans the column on tablets and desktops', () => {
+  // With only an aspect ratio and a max height, a wide column shrank the
+  // banner to 475px and left Edit profile floating beside it.
+  assert.match(read('src/components/ProfileView.tsx'), /<BannerArt id=\{data\.banner\} style=\{\{ width: "100%", aspectRatio: "18 \/ 5", minHeight: 80, maxHeight: 132/)
+  assert.match(read('src/components/ProfileEditor.tsx'), /<BannerArt id=\{profile\.banner\} style=\{\{ width: "100%", aspectRatio: "18 \/ 5", minHeight: 72, maxHeight: 112/)
+})

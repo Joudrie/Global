@@ -149,7 +149,7 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
 
         {/* What the top of your profile looks like now */}
         <div aria-label="Preview" role="img" style={{ display: "flex", flexDirection: "column" }}>
-          <BannerArt id={profile.banner} style={{ aspectRatio: "18 / 5", minHeight: 72, maxHeight: 112, borderRadius: 12, border: `1px solid ${T.line}` }} />
+          <BannerArt id={profile.banner} style={{ width: "100%", aspectRatio: "18 / 5", minHeight: 72, maxHeight: 112, borderRadius: 12, border: `1px solid ${T.line}` }} />
           <div style={{ marginTop: -32, paddingLeft: 8 }}><RingedAvatar source={avatarFor(profile.picture, snap)} size={56} /></div>
         </div>
 
