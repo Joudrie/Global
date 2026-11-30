@@ -34,6 +34,35 @@ const byContinent = (() => {
   return keys.map(k => ({ region: k, flags: [...map.get(k)!].sort((a, b) => a.name.localeCompare(b.name)) }))
 })()
 
+// The pull's reveal. The flip holds the back face up during the shake
+// ("both" fill), then turns to the flag. With no animation (reduced motion or
+// a skip) the card simply shows the flag.
+const GACHA_CSS = `
+.gacha-stage { perspective: 900px; }
+.gacha-flip { transform-style: preserve-3d; }
+.gacha-face { position: absolute; inset: 0; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.gacha-back { transform: rotateY(180deg); border: 2px solid ${T.line}; background-color: ${T.surface}; }
+.gacha-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.gacha-burst i { position: absolute; left: -6px; top: -4px; width: 12px; height: 8px; border-radius: 2px; opacity: 0; }
+@keyframes gachaShake { 0%, 100% { transform: none; } 12% { transform: rotate(-5deg) scale(1.02); } 26% { transform: rotate(5deg) scale(1.03); }
+  40% { transform: rotate(-4deg) scale(1.04); } 54% { transform: rotate(4deg) scale(1.05); } 68% { transform: rotate(-2deg) scale(1.05); } 82% { transform: scale(1.05); } }
+@keyframes gachaFlip { from { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
+@keyframes gachaHint { from { border-color: ${T.line}; background-color: ${T.surface}; } to { border-color: var(--rc); background-color: var(--rt); } }
+@keyframes gachaIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes gachaBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-120px) scale(1); }
+  65% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(140deg) scale(0.7); } }
+@media (prefers-reduced-motion: no-preference) {
+  .gacha-shake { animation: gachaShake 0.8s ease-in-out both; }
+  .gacha-flip { animation: gachaFlip 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.85s both; }
+  .gacha-back { animation: gachaHint 0.45s ease-out 0.3s both; }
+  .gacha-later { animation: gachaIn 0.3s ease-out 1.3s both; }
+  .gacha-burst i { animation: gachaBurst 0.9s cubic-bezier(0.15, 0.7, 0.3, 1) 1.1s both; }
+  .gacha-skip .gacha-shake, .gacha-skip .gacha-flip, .gacha-skip .gacha-back, .gacha-skip .gacha-later { animation: none; }
+  .gacha-skip .gacha-burst { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .gacha-burst { display: none; } }
+`
+
 // ── persistence ──────────────────────────────────────────────────────────────
 const KEY = "globalio_gacha"
 interface Save { collected: string[]; xp: number; tokens: number; lastDaily: string; seeded?: boolean }
@@ -50,7 +79,9 @@ function persist(s: Save) { try { localStorage.setItem(KEY, JSON.stringify(s)) }
 
 export default function FlagGachaScreen({ onBack }: Props) {
   const [save, setSave] = useState<Save>(load)
-  const [reveal, setReveal] = useState<null | { flag: FlagRecord; dupe: boolean }>(null)
+  const [reveal, setReveal] = useState<null | { flag: FlagRecord; dupe: boolean; n: number }>(null)
+  // Tapping the card during the reveal skips straight to the flag.
+  const [skip, setSkip] = useState(false)
   // Open on the pull when today's pull is waiting; otherwise straight into the
   // collection, so "Gacha Collection" is one tap to the grid. New players (no
   // pulls yet) start on pulls.
@@ -67,28 +98,61 @@ export default function FlagGachaScreen({ onBack }: Props) {
       xp: save.xp + (dupe ? 15 : 25),
       collected: dupe ? save.collected : [...save.collected, flag.code],
     }
-    setSave(next); persist(next); setReveal({ flag, dupe })
+    setSave(next); persist(next); setSkip(false); setReveal(r => ({ flag, dupe, n: (r?.n ?? 0) + 1 }))
   }
 
   const pct = Math.round((save.collected.length / FLAGS.length) * 100)
 
   // ── reveal card ──
+  // A face-down card shakes, its edge takes the rarity's colour, then it flips
+  // to show the flag; rare and legendary pulls throw a little burst. About
+  // 1.5 s in all, skipped by a tap, and shown straight away under reduced motion.
   if (reveal) {
     const r = rarity(reveal.flag.code)
+    const rc = RARITY_COLOR[r]
+    const bits = r === "legendary" ? 22 : r === "rare" ? 12 : 0
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
+        <style>{GACHA_CSS}</style>
         <ScreenHeader title="Flag Gacha" subtitle="Your pull" onBack={onBack}
           right={<HeaderStat accent={ACCENT.codex}>{save.xp} XP</HeaderStat>} />
-        <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
-          <ResultHeader icon="gift" accent={RARITY_COLOR[r]}
-            eyebrow={`${RARITY_LABEL[r]} · ${reveal.dupe ? "Duplicate" : "New"}`}
-            title={reveal.flag.name}
-            score={reveal.dupe ? "+15 XP (already collected)" : `${save.collected.length} of ${FLAGS.length} collected`} />
-          <div className="carto-rise" style={{ width: 260, borderRadius: 16, overflow: "hidden", border: `2px solid ${RARITY_COLOR[r]}`, background: T.surface }}>
-            <div style={{ height: 168 }}><FlagImage code={reveal.flag.code} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /></div>
-            <div style={{ padding: "12px 16px", color: T.muted, fontSize: 12, lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{reveal.flag.funFact}</div>
+        <div key={reveal.n} className={`w-full max-w-sm mx-auto px-5 pb-8${skip ? " gacha-skip" : ""}`}
+          style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, ["--rc" as string]: rc, ["--rt" as string]: tint(rc, 0.14) }}>
+          <div className="gacha-later">
+            <ResultHeader icon="gift" accent={rc}
+              eyebrow={`${RARITY_LABEL[r]} · ${reveal.dupe ? "Duplicate" : "New"}`}
+              title={reveal.flag.name}
+              score={reveal.dupe ? "+15 XP (already collected)" : `${save.collected.length} of ${FLAGS.length} collected`} />
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
+          <button type="button" className="gacha-stage" onClick={() => setSkip(true)} aria-label={`Your pull: ${reveal.flag.name}`}
+            style={{ position: "relative", width: 260, height: 252, padding: 0, background: "transparent", border: "none", cursor: skip ? "default" : "pointer" }}>
+            {bits > 0 && (
+              <span className="gacha-burst" aria-hidden>
+                {Array.from({ length: bits }, (_, i) => (
+                  <i key={i} style={{ ["--a" as string]: `${(360 / bits) * i + (i % 2 ? 8 : -8)}deg`, ["--d" as string]: `${215 + (i % 4) * 24}px`,
+                    background: i % 3 === 2 ? T.text : rc }} />
+                ))}
+              </span>
+            )}
+            <span className="gacha-shake" style={{ position: "absolute", inset: 0, display: "block" }}>
+              <span className="gacha-flip" style={{ position: "absolute", inset: 0, display: "block" }}>
+                {/* Front: the flag and its fact */}
+                <span className="gacha-face" style={{ borderRadius: 16, overflow: "hidden", border: `2px solid ${rc}`, background: T.surface, textAlign: "left" }}>
+                  <span style={{ display: "block", height: 168 }}><FlagImage code={reveal.flag.code} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /></span>
+                  <span style={{ padding: "12px 16px", color: T.muted, fontSize: 12, lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{reveal.flag.funFact}</span>
+                </span>
+                {/* Back: face down until the flip */}
+                <span className="gacha-face gacha-back" aria-hidden style={{ borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center",
+                  backgroundImage: `repeating-linear-gradient(45deg, ${tint(ACCENT.codex, 0.07)} 0 10px, transparent 10px 20px)` }}>
+                  <span style={{ width: 84, height: 84, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
+                    background: T.surface, border: `2px solid ${tint(ACCENT.codex, 0.35)}` }}>
+                    <LineIcon name="gift" size={36} color={ACCENT.codex} />
+                  </span>
+                </span>
+              </span>
+            </span>
+          </button>
+          <div className="gacha-later" style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
             {save.tokens > 0
               ? <PrimaryButton onClick={pull} accent={ACCENT.codex}>Pull again ({save.tokens})</PrimaryButton>
               : <PrimaryButton onClick={() => setReveal(null)} accent={ACCENT.codex}>Done</PrimaryButton>}

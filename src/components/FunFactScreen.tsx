@@ -108,8 +108,9 @@ export default function FunFactScreen({ onBack }: Props) {
         </div>
       </div>
 
-      {/* Card area — vertically centred in the remaining space */}
-      <div className="flex flex-col items-center justify-center px-5 gap-4 pb-10 flex-1">
+      {/* Card area, pinned to the top: centring it made the flag and text jump
+          up and down from card to card as the facts changed length. */}
+      <div className="flex flex-col items-center px-5 gap-4 pt-3 pb-6 flex-1">
         {card ? (
           <>
             <div className="w-full max-w-sm rounded-2xl overflow-hidden"
@@ -122,13 +123,15 @@ export default function FunFactScreen({ onBack }: Props) {
               </div>
               {/* Name sits in a solid caption bar below the flag, never over it. */}
               <div style={{ background: T.surfaceHi, borderTop: `1px solid ${T.line}`, padding: "10px 16px" }}>
-                <div className="text-xl font-black" style={{ color: T.text, fontFamily: FONT.display }}>{card.name}</div>
-                <div className="text-xs" style={{ color: T.muted }}>{card.sub}</div>
+                {/* One line each, so a long name never pushes the fact down. */}
+                <div className="text-xl font-black" title={card.name}
+                  style={{ color: T.text, fontFamily: FONT.display, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{card.name}</div>
+                <div className="text-xs" style={{ color: T.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{card.sub}</div>
               </div>
 
               {/* Fact + optional tip toggle */}
               <div style={{ background: T.surface, padding: "18px 20px" }}>
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-3" style={{ minHeight: 26 }}>
                   <div className="text-xs font-bold uppercase tracking-widest" style={{ color: A }}>Did you know?</div>
                   {card.tip && (
                     <button onClick={() => setShowTip(v => !v)} aria-label="Show flag tip" aria-pressed={showTip}
@@ -151,15 +154,6 @@ export default function FunFactScreen({ onBack }: Props) {
               )}
             </div>
 
-            {/* Navigation */}
-            <div className="flex gap-3 w-full max-w-sm">
-              <SecondaryButton onClick={handlePrev} disabled={cardIdx === 0} style={{ flex: 1, width: "auto" }}>
-                ← Prev
-              </SecondaryButton>
-              <PrimaryButton onClick={handleNext} accent={A} style={{ flex: 1, width: "auto" }}>
-                Next →
-              </PrimaryButton>
-            </div>
           </>
         ) : (
           <div className="w-full max-w-sm rounded-2xl text-center" style={{ background: T.surface, border: `1px dashed ${T.line}`, padding: "32px 20px", color: T.muted }}>
@@ -168,6 +162,21 @@ export default function FunFactScreen({ onBack }: Props) {
           </div>
         )}
       </div>
+
+      {/* Prev and Next stay in one place at the bottom, whatever the fact's length. */}
+      {card && (
+        <div style={{ position: "sticky", bottom: 0, background: T.bg, borderTop: `1px solid ${T.line}`,
+          padding: "12px 20px calc(12px + env(safe-area-inset-bottom))" }}>
+          <div className="flex gap-3 w-full max-w-sm mx-auto">
+            <SecondaryButton onClick={handlePrev} disabled={cardIdx === 0} style={{ flex: 1, width: "auto" }}>
+              ← Prev
+            </SecondaryButton>
+            <PrimaryButton onClick={handleNext} accent={A} style={{ flex: 1, width: "auto" }}>
+              Next →
+            </PrimaryButton>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

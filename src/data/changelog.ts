@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-29",
+    title: "A livelier Flag Gacha, steadier Fun Facts",
+    items: [
+      "Flag Gacha's pull now builds up: the card shakes, its edge shows the rarity's colour, then it flips to reveal your flag, with a burst of confetti for Rare and Legendary pulls. Tap the card to skip it.",
+      "Fun Facts no longer jump up and down as you go from card to card: the flag and the fact stay in place, and Prev and Next stay put at the bottom.",
+      "Connections is off the Today page for now. It's still in Play.",
+    ],
+  },
+  {
+    date: "2026-11-29",
     title: "Show your flags on your profile from My flags",
     items: [
       "Each flag in Flag Studio's My flags now has a Show on my profile switch, so you can choose which of your flags appear on your public profile without leaving the studio.",
