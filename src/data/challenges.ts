@@ -634,7 +634,7 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
     locked: false,
     countries: [
       // Northern
-      { code: "US", name: "United States", emoji: "🇺🇸", subTitle: "50 States + 6 Territories", subRegions: US_STATES, locked: false },
+      { code: "US", name: "United States", emoji: "🇺🇸", subTitle: "50 States, DC + 5 Territories", subRegions: US_STATES, locked: false },
       { code: "CA", name: "Canada", emoji: "🇨🇦", subTitle: "13 Provinces & Territories", subRegions: CA_PROVINCES, locked: false },
       { code: "MX", name: "Mexico", emoji: "🇲🇽", subTitle: "32 States", subRegions: MX_STATES, locked: false },
       // Central America
@@ -1388,9 +1388,9 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
         ],
       },
 
-      // ── Laos (18 provinces + Vientiane Prefecture) ───────────────────────────
+      // ── Laos (17 provinces + Vientiane Prefecture) ───────────────────────────
       {
-        code: "LA", name: "Laos", emoji: "🇱🇦", subTitle: "18 Provinces + Prefecture", locked: false,
+        code: "LA", name: "Laos", emoji: "🇱🇦", subTitle: "17 Provinces + Prefecture", locked: false,
         subRegions: [
           { code: "la-at", name: "Attapeu" },
           { code: "la-bk", name: "Bokeo" },
@@ -1406,6 +1406,7 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
           { code: "la-sv", name: "Savannakhet" },
           { code: "la-vi", name: "Vientiane Province" },
           { code: "la-vt", name: "Vientiane Prefecture" },
+          { code: "la-xa", name: "Xaignabouli" },
           { code: "la-xk", name: "Xaisomboun" },
           { code: "la-xe", name: "Xekong" },
           { code: "la-xi", name: "Xiangkhouang" },
@@ -1571,9 +1572,9 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
         ],
       },
 
-      // ── Philippines (17 regions) ─────────────────────────────────────────────
+      // ── Philippines (18 regions; Negros Island Region re-created in 2024) ────
       {
-        code: "PH", name: "Philippines", emoji: "🇵🇭", subTitle: "17 Regions", locked: false,
+        code: "PH", name: "Philippines", emoji: "🇵🇭", subTitle: "18 Regions", locked: false,
         subRegions: [
           // Luzon
           { code: "ph-ncr", name: "Metro Manila (NCR)",                          group: "Luzon" },
@@ -1588,6 +1589,7 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
           { code: "ph-6",   name: "Western Visayas",                            group: "Visayas" },
           { code: "ph-7",   name: "Central Visayas",                            group: "Visayas" },
           { code: "ph-8",   name: "Eastern Visayas",                            group: "Visayas" },
+          { code: "ph-nir", name: "Negros Island Region",                       group: "Visayas" },
           // Mindanao
           { code: "ph-9",   name: "Zamboanga Peninsula",                        group: "Mindanao" },
           { code: "ph-10",  name: "Northern Mindanao",                          group: "Mindanao" },
@@ -1720,10 +1722,12 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
           { code: "th-sp", name: "Suphan Buri", flagUrl: wiki("Flag of Suphan Buri Province.svg"),   group: "Central" },
           // Western
           { code: "th-kj", name: "Kanchanaburi", flagUrl: wiki("Flag of Kanchanaburi Province.svg"),  group: "Western" },
+          { code: "th-kp", name: "Kamphaeng Phet", group: "Western" },
           { code: "th-pk", name: "Phetchabun", flagUrl: wiki("Flag of Phetchabun Province.svg"),    group: "Western" },
           { code: "th-pc", name: "Phichit", flagUrl: wiki("Flag of Phichit Province.svg"),       group: "Western" },
           { code: "th-pl", name: "Phitsanulok", flagUrl: wiki("Flag of Phitsanulok Province.svg"),   group: "Western" },
           { code: "th-nw", name: "Nakhon Sawan", flagUrl: wiki("Flag of Nakhon Sawan Province.svg"),  group: "Western" },
+          { code: "th-skt", name: "Sukhothai", group: "Western" },
           { code: "th-tk", name: "Tak", flagUrl: wiki("Flag of Tak Province.svg"),           group: "Western" },
           { code: "th-utn",name: "Uthai Thani", flagUrl: wiki("Flag of Uthai Thani Province.svg"),   group: "Western" },
           // Eastern
@@ -1752,12 +1756,13 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
         ],
       },
 
-      // ── Timor-Leste (13 municipalities) ──────────────────────────────────────
+      // ── Timor-Leste (14 municipalities) ──────────────────────────────────────
       {
-        code: "TL", name: "Timor-Leste", emoji: "🇹🇱", subTitle: "13 Municipalities", locked: false,
+        code: "TL", name: "Timor-Leste", emoji: "🇹🇱", subTitle: "14 Municipalities", locked: false,
         subRegions: [
           { code: "tl-al", name: "Aileu" },
           { code: "tl-an", name: "Ainaro" },
+          { code: "tl-at", name: "Atauro" },
           { code: "tl-ba", name: "Baucau" },
           { code: "tl-bo", name: "Bobonaro" },
           { code: "tl-co", name: "Cova Lima" },
@@ -1806,75 +1811,44 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
         ],
       },
 
-      // ── Vietnam (63 provinces & municipalities) ───────────────────────────────
+      // ── Vietnam (34 provinces & cities since 1 July 2025, merged from 63) ───── ───────────────────────────────
       {
-        code: "VN", name: "Vietnam", emoji: "🇻🇳", subTitle: "63 Provinces & Municipalities", locked: false,
+        code: "VN", name: "Vietnam", emoji: "🇻🇳", subTitle: "34 Provinces & Cities", locked: false,
         subRegions: [
-          // North
-          { code: "vn-bg", name: "Bắc Giang",         group: "North" },
-          { code: "vn-bk", name: "Bắc Kạn",           group: "North" },
-          { code: "vn-bn", name: "Bắc Ninh",          group: "North" },
-          { code: "vn-cb", name: "Cao Bằng",          group: "North" },
-          { code: "vn-db", name: "Điện Biên",         group: "North" },
-          { code: "vn-hg", name: "Hà Giang",          group: "North" },
-          { code: "vn-hm", name: "Hà Nam",            group: "North" },
-          { code: "vn-hn", name: "Hà Nội",            group: "North" },
-          { code: "vn-hd", name: "Hải Dương",         group: "North" },
-          { code: "vn-hp", name: "Hải Phòng",         group: "North" },
-          { code: "vn-hb", name: "Hòa Bình",          group: "North" },
-          { code: "vn-hy", name: "Hưng Yên",          group: "North" },
-          { code: "vn-lc", name: "Lai Châu",          group: "North" },
-          { code: "vn-ls", name: "Lạng Sơn",          group: "North" },
-          { code: "vn-lk", name: "Lào Cai",           group: "North" },
-          { code: "vn-nd", name: "Nam Định",          group: "North" },
-          { code: "vn-nb", name: "Ninh Bình",         group: "North" },
-          { code: "vn-pt", name: "Phú Thọ",           group: "North" },
-          { code: "vn-qn", name: "Quảng Ninh",        group: "North" },
-          { code: "vn-sl", name: "Sơn La",            group: "North" },
-          { code: "vn-tb", name: "Thái Bình",         group: "North" },
-          { code: "vn-tn", name: "Thái Nguyên",       group: "North" },
-          { code: "vn-tq", name: "Tuyên Quang",       group: "North" },
-          { code: "vn-vp", name: "Vĩnh Phúc",         group: "North" },
-          { code: "vn-yb", name: "Yên Bái",           group: "North" },
-          // Central
-          { code: "vn-bdi",name: "Bình Định",         group: "Central" },
-          { code: "vn-bt", name: "Bình Thuận",        group: "Central" },
-          { code: "vn-dn", name: "Đà Nẵng",           group: "Central" },
-          { code: "vn-dl", name: "Đắk Lắk",          group: "Central" },
-          { code: "vn-dno",name: "Đắk Nông",         group: "Central" },
-          { code: "vn-gl", name: "Gia Lai",           group: "Central" },
-          { code: "vn-ht", name: "Hà Tĩnh",          group: "Central" },
-          { code: "vn-kh", name: "Khánh Hòa",        group: "Central" },
-          { code: "vn-kt", name: "Kon Tum",           group: "Central" },
-          { code: "vn-ld", name: "Lâm Đồng",         group: "Central" },
-          { code: "vn-na", name: "Nghệ An",           group: "Central" },
-          { code: "vn-nt", name: "Ninh Thuận",        group: "Central" },
-          { code: "vn-py", name: "Phú Yên",           group: "Central" },
-          { code: "vn-qb", name: "Quảng Bình",        group: "Central" },
-          { code: "vn-qnm",name: "Quảng Nam",         group: "Central" },
-          { code: "vn-qng",name: "Quảng Ngãi",        group: "Central" },
-          { code: "vn-qt", name: "Quảng Trị",         group: "Central" },
-          { code: "vn-tth",name: "Thừa Thiên Huế",    group: "Central" },
-          // South
-          { code: "vn-ag", name: "An Giang",          group: "South" },
-          { code: "vn-bv", name: "Bà Rịa–Vũng Tàu",  group: "South" },
-          { code: "vn-bl", name: "Bạc Liêu",          group: "South" },
-          { code: "vn-btr",name: "Bến Tre",           group: "South" },
-          { code: "vn-bp", name: "Bình Dương",        group: "South" },
-          { code: "vn-bph",name: "Bình Phước",        group: "South" },
-          { code: "vn-cm", name: "Cà Mau",            group: "South" },
-          { code: "vn-ct", name: "Cần Thơ",           group: "South" },
-          { code: "vn-dn2",name: "Đồng Nai",          group: "South" },
-          { code: "vn-dt", name: "Đồng Tháp",         group: "South" },
-          { code: "vn-hau",name: "Hậu Giang",         group: "South" },
-          { code: "vn-hcm",name: "Hồ Chí Minh City",  group: "South" },
-          { code: "vn-kg", name: "Kiên Giang",        group: "South" },
-          { code: "vn-la", name: "Long An",           group: "South" },
-          { code: "vn-st", name: "Sóc Trăng",         group: "South" },
-          { code: "vn-ty", name: "Tây Ninh",          group: "South" },
-          { code: "vn-tg", name: "Tiền Giang",        group: "South" },
-          { code: "vn-trv",name: "Trà Vinh",          group: "South" },
-          { code: "vn-vl", name: "Vĩnh Long",         group: "South" },
+          { code: "vn-hn", name: "Hà Nội", group: "North" },
+          { code: "vn-hp", name: "Hải Phòng", group: "North" },
+          { code: "vn-qn", name: "Quảng Ninh", group: "North" },
+          { code: "vn-bn", name: "Bắc Ninh", group: "North" },
+          { code: "vn-hy", name: "Hưng Yên", group: "North" },
+          { code: "vn-nb", name: "Ninh Bình", group: "North" },
+          { code: "vn-cb", name: "Cao Bằng", group: "North" },
+          { code: "vn-ls", name: "Lạng Sơn", group: "North" },
+          { code: "vn-pt", name: "Phú Thọ", group: "North" },
+          { code: "vn-tn", name: "Thái Nguyên", group: "North" },
+          { code: "vn-tq", name: "Tuyên Quang", group: "North" },
+          { code: "vn-lk", name: "Lào Cai", group: "North" },
+          { code: "vn-db", name: "Điện Biên", group: "North" },
+          { code: "vn-lc", name: "Lai Châu", group: "North" },
+          { code: "vn-sl", name: "Sơn La", group: "North" },
+          { code: "vn-th", name: "Thanh Hóa", group: "Central" },
+          { code: "vn-na", name: "Nghệ An", group: "Central" },
+          { code: "vn-ht", name: "Hà Tĩnh", group: "Central" },
+          { code: "vn-qt", name: "Quảng Trị", group: "Central" },
+          { code: "vn-hue", name: "Huế", group: "Central" },
+          { code: "vn-dn", name: "Đà Nẵng", group: "Central" },
+          { code: "vn-qng", name: "Quảng Ngãi", group: "Central" },
+          { code: "vn-gl", name: "Gia Lai", group: "Central" },
+          { code: "vn-kh", name: "Khánh Hòa", group: "Central" },
+          { code: "vn-dl", name: "Đắk Lắk", group: "Central" },
+          { code: "vn-ld", name: "Lâm Đồng", group: "Central" },
+          { code: "vn-sg", name: "Hồ Chí Minh City", group: "South" },
+          { code: "vn-dna", name: "Đồng Nai", group: "South" },
+          { code: "vn-ty", name: "Tây Ninh", group: "South" },
+          { code: "vn-ct", name: "Cần Thơ", group: "South" },
+          { code: "vn-vl", name: "Vĩnh Long", group: "South" },
+          { code: "vn-dt", name: "Đồng Tháp", group: "South" },
+          { code: "vn-ag", name: "An Giang", group: "South" },
+          { code: "vn-cm", name: "Cà Mau", group: "South" },
         ],
       },
 
@@ -2199,7 +2173,7 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
       // ── Algeria (58 provinces / wilayas) ─────────────────────────────────
       // Expanded from 48 to 58 wilayas in 2019 (ten new provinces carved from the south).
       {
-        code: "DZ", name: "Algeria", emoji: "🇩🇿", subTitle: "58 Provinces", locked: false,
+        code: "DZ", name: "Algeria", emoji: "🇩🇿", subTitle: "69 Provinces", locked: false,
         subRegions: [
           { code: "dz-01", name: "Adrar" },
           { code: "dz-02", name: "Chlef" },
@@ -2259,30 +2233,44 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
           { code: "dz-56", name: "Djanet" },
           { code: "dz-57", name: "El M'Ghair" },
           { code: "dz-58", name: "El Menia" },
+          { code: "dz-59", name: "Aflou" },
+          { code: "dz-60", name: "Barika" },
+          { code: "dz-61", name: "El Kantara" },
+          { code: "dz-62", name: "Bir El Ater" },
+          { code: "dz-63", name: "El Aricha" },
+          { code: "dz-64", name: "Ksar Chellala" },
+          { code: "dz-65", name: "Aïn Oussera" },
+          { code: "dz-66", name: "Messaad" },
+          { code: "dz-67", name: "Ksar El Boukhari" },
+          { code: "dz-68", name: "Bou Saâda" },
+          { code: "dz-69", name: "El Abiodh Sidi Cheikh" },
         ],
       },
 
-      // ── Angola (18 provinces) ────────────────────────────────────────────
-      // Note: a 2024 reform expanded Angola to 21 provinces; the classic 18 are listed
-      // here. Provinces have no official flags.
+      // ── Angola (21 provinces) ────────────────────────────────────────────
+      // A 2024 law split Cuando Cubango (into Cuando and Cubango), Moxico (Moxico
+      // Leste) and Luanda (Icolo e Bengo). Provinces have no official flags.
       {
-        code: "AO", name: "Angola", emoji: "🇦🇴", subTitle: "18 Provinces", locked: false,
+        code: "AO", name: "Angola", emoji: "🇦🇴", subTitle: "21 Provinces", locked: false,
         subRegions: [
           { code: "ao-bgo", name: "Bengo" },
           { code: "ao-bgu", name: "Benguela" },
           { code: "ao-bie", name: "Bié" },
           { code: "ao-cab", name: "Cabinda" },
-          { code: "ao-ccu", name: "Cuando Cubango" },
+          { code: "ao-cua", name: "Cuando" },
           { code: "ao-cno", name: "Cuanza Norte" },
           { code: "ao-cus", name: "Cuanza Sul" },
+          { code: "ao-ccu", name: "Cubango" },
           { code: "ao-cnn", name: "Cunene" },
           { code: "ao-hua", name: "Huambo" },
           { code: "ao-hui", name: "Huíla" },
+          { code: "ao-ieb", name: "Icolo e Bengo" },
           { code: "ao-lua", name: "Luanda" },
           { code: "ao-lno", name: "Lunda Norte" },
           { code: "ao-lsu", name: "Lunda Sul" },
           { code: "ao-mal", name: "Malanje" },
           { code: "ao-mox", name: "Moxico" },
+          { code: "ao-mxl", name: "Moxico Leste" },
           { code: "ao-nam", name: "Namibe" },
           { code: "ao-uig", name: "Uíge" },
           { code: "ao-zai", name: "Zaire" },
@@ -2390,48 +2378,39 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
         ],
       },
 
-      // ── Burkina Faso (13 regions) ────────────────────────────────────────
+      // ── Burkina Faso (17 regions, renamed and redrawn on 2 July 2025) ────────────────────────────────────────
       {
-        code: "BF", name: "Burkina Faso", emoji: "🇧🇫", subTitle: "13 Regions", locked: false,
+        code: "BF", name: "Burkina Faso", emoji: "🇧🇫", subTitle: "17 Regions", locked: false,
         subRegions: [
-          { code: "bf-bml", name: "Boucle du Mouhoun" },
-          { code: "bf-cas", name: "Cascades" },
-          { code: "bf-cen", name: "Centre" },
-          { code: "bf-est", name: "Centre-Est" },
-          { code: "bf-nor", name: "Centre-Nord" },
-          { code: "bf-oue", name: "Centre-Ouest" },
-          { code: "bf-sud", name: "Centre-Sud" },
-          { code: "bf-e",   name: "Est" },
-          { code: "bf-hba", name: "Hauts-Bassins" },
-          { code: "bf-n",   name: "Nord" },
-          { code: "bf-plc", name: "Plateau-Central" },
-          { code: "bf-sah", name: "Sahel" },
-          { code: "bf-sow", name: "Sud-Ouest" },
+          { code: "bf-bnk", name: "Bankui" },
+          { code: "bf-djo", name: "Djôrô" },
+          { code: "bf-glm", name: "Goulmou" },
+          { code: "bf-grk", name: "Guiriko" },
+          { code: "bf-kad", name: "Kadiogo" },
+          { code: "bf-kls", name: "Kuilsé" },
+          { code: "bf-lip", name: "Liptako" },
+          { code: "bf-nak", name: "Nakambé" },
+          { code: "bf-nan", name: "Nando" },
+          { code: "bf-naz", name: "Nazinon" },
+          { code: "bf-oub", name: "Oubri" },
+          { code: "bf-sir", name: "Sirba" },
+          { code: "bf-som", name: "Soum" },
+          { code: "bf-sor", name: "Sourou" },
+          { code: "bf-tan", name: "Tannounyan" },
+          { code: "bf-tap", name: "Tapoa" },
+          { code: "bf-yaa", name: "Yaadga" },
         ],
       },
 
-      // ── Burundi (18 provinces) ───────────────────────────────────────────
+      // ── Burundi (5 provinces since the 2025 elections, merged from 18) ───────────────────────────────────────────
       {
-        code: "BI", name: "Burundi", emoji: "🇧🇮", subTitle: "18 Provinces", locked: false,
+        code: "BI", name: "Burundi", emoji: "🇧🇮", subTitle: "5 Provinces", locked: false,
         subRegions: [
-          { code: "bi-bb", name: "Bubanza" },
-          { code: "bi-bm", name: "Bujumbura Mairie" },
-          { code: "bi-br", name: "Bujumbura Rural" },
-          { code: "bi-br2",name: "Bururi" },
-          { code: "bi-ca", name: "Cankuzo" },
-          { code: "bi-ci", name: "Cibitoke" },
+          { code: "bi-bh", name: "Buhumuza" },
+          { code: "bi-bj", name: "Bujumbura" },
+          { code: "bi-bg", name: "Burunga" },
+          { code: "bi-bt", name: "Butanyerera" },
           { code: "bi-gi", name: "Gitega" },
-          { code: "bi-ka", name: "Karuzi" },
-          { code: "bi-ky", name: "Kayanza" },
-          { code: "bi-ki", name: "Kirundo" },
-          { code: "bi-ma", name: "Makamba" },
-          { code: "bi-mu", name: "Muramvya" },
-          { code: "bi-my", name: "Muyinga" },
-          { code: "bi-mw", name: "Mwaro" },
-          { code: "bi-ng", name: "Ngozi" },
-          { code: "bi-rm", name: "Rumonge" },
-          { code: "bi-rt", name: "Rutana" },
-          { code: "bi-ry", name: "Ruyigi" },
         ],
       },
 
@@ -2466,9 +2445,9 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
         ],
       },
 
-      // ── Central African Republic (16 prefectures + Bangui) ───────────────
+      // ── Central African Republic (20 prefectures, Bangui included, since 2020) ───────────────
       {
-        code: "CF", name: "Central African Republic", emoji: "🇨🇫", subTitle: "16 Prefectures + Bangui", locked: false,
+        code: "CF", name: "Central African Republic", emoji: "🇨🇫", subTitle: "20 Prefectures", locked: false,
         subRegions: [
           { code: "cf-bgf", name: "Bangui" },
           { code: "cf-bb",  name: "Bamingui-Bangoran" },
@@ -2477,6 +2456,8 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
           { code: "cf-hk",  name: "Haute-Kotto" },
           { code: "cf-kg",  name: "Kémo" },
           { code: "cf-lb",  name: "Lobaye" },
+          { code: "cf-lp",  name: "Lim-Pendé" },
+          { code: "cf-ma",  name: "Mambéré" },
           { code: "cf-hs",  name: "Mambéré-Kadéï" },
           { code: "cf-mb",  name: "Mbomou" },
           { code: "cf-kb",  name: "Nana-Grébizi" },
@@ -2484,6 +2465,7 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
           { code: "cf-mp",  name: "Ombella-M'Poko" },
           { code: "cf-uk",  name: "Ouaka" },
           { code: "cf-ac",  name: "Ouham" },
+          { code: "cf-of",  name: "Ouham-Fafa" },
           { code: "cf-op",  name: "Ouham-Pendé" },
           { code: "cf-se",  name: "Sangha-Mbaéré" },
           { code: "cf-vk",  name: "Vakaga" },
@@ -2803,21 +2785,30 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
         ],
       },
 
-      // ── Mali (10 regions + Bamako) ───────────────────────────────────────
+      // ── Mali (19 regions + Bamako since 2023) ───────────────────────────────────────
       {
-        code: "ML", name: "Mali", emoji: "🇲🇱", subTitle: "10 Regions + Bamako", locked: false,
+        code: "ML", name: "Mali", emoji: "🇲🇱", subTitle: "19 Regions + Bamako", locked: false,
         subRegions: [
-          { code: "ml-bko",name: "Bamako" },
-          { code: "ml-1",  name: "Kayes" },
-          { code: "ml-2",  name: "Koulikoro" },
-          { code: "ml-3",  name: "Sikasso" },
-          { code: "ml-4",  name: "Ségou" },
-          { code: "ml-5",  name: "Mopti" },
-          { code: "ml-6",  name: "Tombouctou (Timbuktu)" },
-          { code: "ml-7",  name: "Gao" },
-          { code: "ml-8",  name: "Kidal" },
-          { code: "ml-9",  name: "Taoudénit" },
+          { code: "ml-bko", name: "Bamako" },
+          { code: "ml-1", name: "Kayes" },
+          { code: "ml-2", name: "Koulikoro" },
+          { code: "ml-3", name: "Sikasso" },
+          { code: "ml-4", name: "Ségou" },
+          { code: "ml-5", name: "Mopti" },
+          { code: "ml-6", name: "Tombouctou (Timbuktu)" },
+          { code: "ml-7", name: "Gao" },
+          { code: "ml-8", name: "Kidal" },
+          { code: "ml-9", name: "Taoudénit" },
           { code: "ml-10", name: "Ménaka" },
+          { code: "ml-bgn", name: "Bougouni" },
+          { code: "ml-dio", name: "Dioïla" },
+          { code: "ml-nio", name: "Nioro du Sahel" },
+          { code: "ml-kou", name: "Koutiala" },
+          { code: "ml-kit", name: "Kita" },
+          { code: "ml-nar", name: "Nara" },
+          { code: "ml-bdg", name: "Bandiagara" },
+          { code: "ml-san", name: "San" },
+          { code: "ml-dtz", name: "Douentza" },
         ],
       },
 

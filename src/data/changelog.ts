@@ -5,6 +5,34 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Pride and identity flags, checked",
+    items: [
+      "All 424 pride, identity, regional and movement flags were checked: 117 notes or pictures corrected.",
+      "Right pictures for the polyamory, queer, omnisexual and peace flags, and for Normandy, Friuli, Cabinda and Novorossiya.",
+      "The identity quiz and Pride Roulette never offer two flags that look the same, such as the lipstick and pink lesbian flags.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "US city flags and provinces, checked",
+    items: [
+      "US City Flags: Anaheim, Riverside, Irving, Grand Rapids and Tempe now show their current flags, and every note describes the flag you see.",
+      "US City Flags never puts two look-alike flags in one round, such as two city seals on plain blue.",
+      "Province counts updated for countries that redrew their maps, like Vietnam's 34 provinces since 2025.",
+      "Cocos (Keeling) Islands no longer shows Australia's flag in its place.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "Cities and Countries Abroad, checked",
+    items: [
+      "Every name was compared with Wiktionary, and wrong ones were removed, such as Armenian \"Orleans Parish\" for New Orleans.",
+      "No card has two right answers any more: Greek Λιντς is both Leeds and Linz, so it is gone.",
+      "Latin spellings for Greek, Belarusian and Armenian now follow the standard systems.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Historical flags, checked one by one",
     items: [
       "All 477 historical flags were checked: 187 corrected, and 5 removed that had no real flag.",
