@@ -83,7 +83,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
       style={{ position: "relative", padding: 16, borderRadius: 16, background: T.surface, border: `1px solid ${T.line}`,
         display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", touchAction: "pan-y" }}>
       <button onClick={finish}
-        style={{ position: "absolute", top: 8, right: 8, padding: "8px 12px", background: "transparent", border: "none", color: T.muted, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+        style={{ position: "absolute", top: 4, right: 4, minHeight: 44, padding: "0 12px", background: "transparent", border: "none", color: T.muted, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
         Skip
       </button>
 

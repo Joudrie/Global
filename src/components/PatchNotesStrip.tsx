@@ -20,14 +20,15 @@ export default function PatchNotesStrip({ onOpen }: { onOpen: () => void }) {
     return () => window.removeEventListener("storage", reread)
   }, [])
 
-  // Two names when they fit on the line, else one ("Demonyms and 18 more")
-  // rather than a name cut off mid-word. Measured before paint, so no flicker.
+  // Two names when they fit on the line, else one ("Demonyms and 18 more"),
+  // else just the count ("53 updates") rather than a name cut off mid-word.
+  // Measured before paint, so no flicker.
   const [fit, setFit] = useState(2)
   const [measure, remeasure] = useReducer((n: number) => n + 1, 0)
   const namesRef = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
     const el = namesRef.current
-    if (el && fit > 1 && el.scrollWidth > el.clientWidth + 1) setFit(f => f - 1)
+    if (el && fit > 0 && el.scrollWidth > el.clientWidth + 1) setFit(f => f - 1)
   }, [fit, measure])
   useEffect(() => {
     const retry = () => { setFit(2); remeasure() }

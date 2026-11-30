@@ -277,3 +277,10 @@ body {
 @keyframes pfSheetIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) { .pf-sheet { animation: pfSheetIn 0.16s ease-out both; } }
 @media (prefers-reduced-motion: reduce) { .pf-face, .pf-row { transition: none; } }
+
+/* Narrow phones (320–359px): Today's hero slides drop their art so the CTA
+   stays on one line, and the Daily Expedition card drops its flag fan so its
+   title fits on one line. */
+@media (max-width: 359px) {
+  .hero-art, .dx-fan { display: none !important; }
+}
