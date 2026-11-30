@@ -1963,3 +1963,175 @@ test('layer locks: Ideas never move, mirror, swap or remove a locked layer, and 
   assert.equal(V.variation(S.withBaseLock(d, true), 'layout', seededRandom('layout')), null)
   assert.ok(V.variation(d, 'layout', seededRandom('layout')), 'unlocked, it has one')
 })
+
+// ── Bar thickness ──────────────────────────────────────────────────────────
+// The Nordic cross, the centred cross, the saltire and the border: thicker or
+// thinner bars (and the Nordic cross's upright nearer the hoist or the
+// middle), kept in a share link as g only when they're set.
+
+const L = id => S.LAYOUTS.find(l => l.id === id)
+const linkJson = code => JSON.parse(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'))
+/** The x positions of a cross outline's corners, without the flag's own edges. */
+const innerXs = svg => [...new Set(shapesIn(svg)[1].rings[0].map(([x]) => +x.toFixed(2)))].filter(x => x > 0 && x < 900).sort((a, b) => a - b)
+
+test('bar thickness: a cross layout without bars draws exactly as it always did, and its link has no g', () => {
+  assert.match(S.layoutSvg(L('nordic').body), /<path d="M250 0H350V250H900V350H350V600H250V350H0V250H250Z"/)
+  assert.match(S.layoutSvg(L('cross').body), /<path d="M390 0H510V240H900V360H510V600H390V360H0V240H390Z"/)
+  assert.match(S.layoutSvg(L('saltire').body), /<path d="M0 0L75 0L450 250L825 0L900 0L900 50L525 300L900 550L900 600L825 600L450 350L75 600L0 600L0 550L375 300L0 50Z"/)
+  assert.match(S.layoutSvg(L('border').body), /<rect x="60" y="60" width="780" height="480" fill="#007A3D"\/>/)
+  for (const id of ['nordic', 'cross', 'saltire', 'border']) {
+    for (const ratio of [1.5, 2]) assert.equal(S.layoutSvg(L(id).body, ratio, undefined), S.layoutSvg(L(id).body, ratio), id)
+    const d = { ...S.newDesign(`layout:${id}`, 'Before bars'), parts: { 0: { f: '#1f6f6b' } }, overlays: [{ id: 's', kind: 'star5', x: 139, y: 139, size: 150, rot: 0, color: '#fffcf4' }] }
+    const code = S.encodeDesign(d)
+    assert.ok(!('g' in linkJson(code)), id)
+    assert.equal(S.encodeDesign(S.decodeDesign(code)), code, `${id}: a link from before bars comes back byte for byte`)
+    assert.equal(S.decodeDesign(code).bars, undefined)
+  }
+})
+
+test('bar thickness: thicker and thinner bars, and the Nordic cross moved, leave no seam at any shape', () => {
+  for (const ratio of [1.5, 1, 5 / 3, 2]) for (const id of ['nordic', 'cross', 'saltire', 'border']) {
+    const spec = S.BAR_LAYOUTS[id]
+    for (const w of [spec.min, 0.1, spec.max]) for (const x of id === 'nordic' ? [S.CROSS_X_MIN, 0.33, 0.5, S.CROSS_X_MAX] : [undefined]) {
+      const svg = S.layoutSvg(L(id).body, ratio, { w, ...(x === undefined ? {} : { x }) })
+      assert.deepEqual(seams(svg), [], `${id} w ${w} x ${x} at ${ratio}`)
+      const shapes = shapesIn(svg)
+      assert.equal(shapes.length, 2, `${id}: still a field and one more part`)
+      if (id !== 'border') assert.equal(shapes[1].rings.length, 1, `${id}: still one outline`)
+    }
+  }
+})
+
+test('bar thickness: a share of the flag\'s height, square across a saltire\'s bands; the upright as far across as asked', () => {
+  // 2:3, 900 × 600: a bar 30% of the height is 180 thick.
+  const [a, b] = innerXs(S.layoutSvg(L('nordic').body, 1.5, { w: 0.3 }))
+  assert.equal(+(b - a).toFixed(2), 180)
+  assert.equal(+((a + b) / 2).toFixed(2), 300, 'the upright stays where it was drawn')
+  const [c, e] = innerXs(S.layoutSvg(L('cross').body, 1.5, { w: 0.3 }))
+  assert.deepEqual([c, e], [360, 540])
+  assert.match(S.layoutSvg(L('border').body, 1.5, { w: 0.2 }), /<rect x="120" y="120" width="660" height="360"/)
+  // The Nordic cross's upright in the middle of the flag, its own width.
+  const [m, n] = innerXs(S.layoutSvg(L('nordic').body, 1.5, { x: 0.5 }))
+  assert.deepEqual([m, n], [400, 500])
+  // The saltire at the thickness it's drawn with is the saltire as drawn, at 2:3.
+  assert.equal(S.layoutSvg(L('saltire').body, 1.5, { w: S.BAR_LAYOUTS.saltire.drawn(600) }), S.layoutSvg(L('saltire').body, 1.5))
+  // Thicker saltire bands: each band's edges stay parallel to its centre line, at any shape.
+  for (const ratio of [1.5, 1, 2]) {
+    const h = Math.round(900 / ratio)
+    const ring = shapesIn(S.layoutSvg(L('saltire').body, ratio, { w: 0.25 }))[1].rings[0]
+    // Where a band meets the top edge (in from the corner), and the side (down from it).
+    const top = ring[1][0], side = ring[5][1]
+    assert.ok(Math.abs(top * h / 900 - side) < 0.02, `parallel at ${ratio}: ${top}, ${side}`)
+    assert.ok(Math.abs(2 * top * h / Math.hypot(900, h) - 0.25 * h) < 0.05, `0.25 of the height across at ${ratio}`)
+  }
+})
+
+test('bar thickness: kept as g in a link, only when set, only on a cross layout, within its limits', () => {
+  const d = { ...S.newDesign('layout:nordic', 'Thick'), bars: { w: 0.25, x: 0.4 } }
+  const j = linkJson(S.encodeDesign(d))
+  assert.deepEqual(j.g, { w: 0.25, x: 0.4 })
+  assert.deepEqual(S.decodeDesign(S.encodeDesign(d)).bars, { w: 0.25, x: 0.4 })
+  // Only the Nordic cross has a position; nothing set is nothing written.
+  assert.deepEqual(linkJson(S.encodeDesign({ ...S.newDesign('layout:cross', 'x'), bars: { w: 0.3, x: 0.4 } })).g, { w: 0.3 })
+  assert.ok(!('g' in linkJson(S.encodeDesign({ ...S.newDesign('layout:cross', 'x'), bars: { x: 0.4 } }))))
+  assert.ok(!('g' in linkJson(S.encodeDesign({ ...S.newDesign('layout:tricolour-v', 'x'), bars: { w: 0.3 } }))), 'no bars on a tricolour')
+  assert.ok(!('g' in linkJson(S.encodeDesign({ ...S.newDesign('real:se', 'x'), bars: { w: 0.3 } }))), 'nor on a real flag')
+  // Read back: limits, and junk left out.
+  const code = g => Buffer.from(JSON.stringify({ n: 'x', b: 'layout:nordic', p: {}, o: [], g }), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  assert.deepEqual(S.decodeDesign(code({ w: 9, x: -1 })).bars, { w: S.BAR_LAYOUTS.nordic.max, x: S.CROSS_X_MIN })
+  assert.equal(S.decodeDesign(code({ w: 'thick' })).bars, undefined)
+  assert.equal(S.decodeDesign(code([0.3])).bars, undefined)
+  assert.equal(S.decodeDesign(code('x')).bars, undefined)
+  assert.deepEqual(S.decodeDesign(code({ w: 0.12345 })).bars, { w: 0.123 })
+  // withBars: cleaned, and gone when empty.
+  assert.deepEqual(S.withBars(S.newDesign('layout:border', 'x'), { w: 0.5 }).bars, { w: S.BAR_LAYOUTS.border.max })
+  assert.ok(!('bars' in S.withBars(d, null)))
+  assert.ok(!('bars' in S.withBars(d, {})))
+  // A saved flag with bars isn't the same as one without (Save notices the change).
+  assert.notEqual(S.designKey(d), S.designKey({ ...d, bars: undefined }))
+  // Drawn without the DOM too (Real or Bot, the Ideas wall): the thicker cross.
+  assert.match(S.drawnSvg({ ...S.newDesign('layout:nordic', 'x'), bars: { w: 0.3 } }), /H390V/)
+  assert.equal(S.drawnFills({ ...S.newDesign('layout:nordic', 'x'), bars: { w: 0.3 } }).length, 2)
+})
+
+// ── Flags from the Codex ("Redesign this flag") ─────────────────────────────
+
+const R = await import(path.join(ROOT, 'src/utils/codexRemix.ts'))
+const RD = await import(path.join(ROOT, 'src/data/codexRemix.ts'))
+
+test('Codex flags: the ids never change, so old links keep their flag', () => {
+  assert.equal(R.shortHash('abrosexual-flag.svg'), 'addf55a19597')
+  assert.equal(R.remixBase('/flags/wm/abrosexual-flag.svg'), 'flag:wm-addf55a19597')
+  assert.equal(R.remixBase('/city-flags/es/barcelona.png'), 'flag:ct-b4ffde3362dd')
+  assert.equal(R.remixBase('/cf/87fa2862f2628e1a.svg'), 'flag:cf-87fa2862f2628e1a')
+  assert.equal(R.remixBase('/cf/2fd9783ee1606131.png'), 'flag:cf-2fd9783ee1606131')
+  // A country (or region) in the Codex is its quiz artwork, opened as its official artwork when there is some.
+  assert.equal(R.remixBase('/flags/al.svg'), 'flag:al')
+  assert.equal(S.studioBase('flag:al'), 'real:al')
+  assert.equal(S.studioBase('flag:gb-eng'), 'flag:gb-eng')
+  assert.equal(S.studioBase('flag:cf-87fa2862f2628e1a'), 'flag:cf-87fa2862f2628e1a')
+  assert.equal(R.isCodexBase('flag:cf'), false, 'the Central African Republic is a country, not a Codex id')
+  // Still hotlinked from Commons: no id yet.
+  assert.equal(R.remixBase('https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Basra_Governorate.svg'), null)
+  assert.equal(R.remixName('Bisexual pride flag'), 'Bisexual pride flag remix')
+  assert.ok(R.remixName('x'.repeat(80)).length <= 60)
+})
+
+test('Codex flags: every one (but the few still hotlinked) opens by a short id that a link and Explore take, back to its own file', async () => {
+  const { ALL_FLAGS_AZ } = await import(path.join(ROOT, 'src/data/megaCodex.ts'))
+  const seen = new Map()
+  let none = 0
+  for (const f of ALL_FLAGS_AZ) {
+    const b = R.remixBase(f.url)
+    if (!b) { none++; assert.ok(/^https:\/\/commons\.wikimedia\.org\//.test(f.url) || R.NO_REMIX.has(f.url), f.title); continue }
+    assert.match(b, /^((flag|real|layout):[a-z0-9-]{1,24}|stripes)$/, `${f.title}: the base fits a link and Explore's check`)
+    assert.ok(!seen.has(b) || seen.get(b) === f.url, `${b} is both ${seen.get(b)} and ${f.url}`)
+    seen.set(b, f.url)
+    if (R.isCodexBase(b)) {
+      const src = await RD.resolveRemix(b)
+      assert.equal(src?.url, f.url, f.title)
+      assert.equal(src.picture, !/\.svg$/i.test(f.url))
+      if (b.startsWith('flag:ct-') || b.startsWith('flag:cf-')) assert.match(src.commons ?? '', /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, `${f.title} is credited`)
+    }
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', f.url)), `${f.url} is there to load`)
+    const back = S.decodeDesign(S.encodeDesign(S.newDesign(S.studioBase(b), R.remixName(f.title))))
+    assert.equal(back?.base, S.studioBase(b), f.title)
+  }
+  assert.ok(none <= 10, `${none} flags can't be redesigned yet`)
+  assert.ok(seen.size > 4000, `${seen.size} files`)
+  assert.equal(await RD.resolveRemix('flag:cf-0000000000000000'), null, 'an id that matches nothing')
+  assert.equal(await RD.resolveRemix('real:al'), null)
+  // Not the swastika flag, not even from a link made by hand.
+  assert.equal(R.remixBase('/cf/d25035e3f3ce3a27.svg'), null)
+  assert.equal(await RD.resolveRemix('flag:cf-d25035e3f3ce3a27'), null)
+})
+
+test('Codex flags: files are cleaned of scripts, handlers, links and embedded HTML; the Codex\'s own come through as they are', async () => {
+  const dirty = '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><a href="https://x.example"><path d="M0 0h1v1z" onclick="x()"/></a>'
+    + '<foreignObject><div>hi</div></foreignObject><use href="javascript:alert(3)"/><animate attributeName="x"/><rect width="1" height="1"/></svg>'
+  const clean = S.cleanSvg(dirty)
+  assert.ok(!/script|onload|onclick|foreignObject|javascript:|<a\b|x\.example/.test(clean), clean)
+  assert.match(clean, /<g><path d="M0 0h1v1z"\/><\/g>/)
+  assert.match(clean, /<animate attributeName="x"\/><rect width="1" height="1"\/>/)
+  assert.equal(S.cleanSvg(clean), clean)
+  // Commons refuses files with scripts or handlers: of the Codex's 4,000 SVGs only a few change, and
+  // only by dropping Illustrator's private data (in <foreignObject>) or a link around shapes.
+  const { ALL_FLAGS_AZ } = await import(path.join(ROOT, 'src/data/megaCodex.ts'))
+  const files = [...new Set(ALL_FLAGS_AZ.map(f => f.url).filter(u => /^\/(cf|flags)\/.*\.svg$/.test(u)))]
+  const changed = files.filter(u => { const t = fs.readFileSync(path.join(ROOT, 'public', u), 'utf8'); return t.length <= S.MAX_VECTOR && S.cleanSvg(t) !== t })
+  assert.ok(changed.length < 30, `${changed.length} changed`)
+  for (const u of changed) {
+    const t = fs.readFileSync(path.join(ROOT, 'public', u), 'utf8')
+    assert.ok(/<foreignObject|<a\b/.test(t) && !/<script/i.test(t), u)
+  }
+})
+
+test('Codex flags: a picture (a PNG, or an SVG too big to edit) is one image filling the flag, with no part to recolour', () => {
+  const svg = S.pictureSvg('data:image/png;base64,iVBORw0KGgo=', 300, 200)
+  assert.ok(S.isPictureBase(svg))
+  assert.match(svg, /viewBox="0 0 300 200" width="300" height="200"/)
+  assert.ok(!/<(path|rect|circle|ellipse|polygon|polyline|line|use|text)\b/.test(svg), 'nothing Flag Studio counts as a part')
+  assert.ok(!S.isPictureBase(S.layoutSvg(L('nordic').body)))
+  assert.ok(!S.isPictureBase(null))
+  assert.ok(S.MAX_VECTOR >= 500_000)
+})

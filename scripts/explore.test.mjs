@@ -90,6 +90,11 @@ test('a real flag or a layout exactly as it comes is untouched; any change makes
   assert.equal(X.isUntouched({ ...newDesign(countryBase('FR'), ''), overlays: [ov('image', { src: 'data:image/png;base64,AA' })] }), true, 'an uploaded picture isn’t in the code, so it doesn’t count')
   assert.equal(X.isUntouched(stripesDesign('h', ['#ff0000', '#ffffff'], '')), false, 'stripes are always the player’s')
   assert.equal(X.isUntouched({ ...newDesign(countryBase('JP'), ''), parts: { 0: {} } }), true, 'an empty part override is no change')
+  // Bar thickness (Edit → Bar thickness) is a change to a cross layout; a flag from the Codex is a real flag.
+  assert.equal(X.isUntouched({ ...newDesign('layout:nordic', ''), bars: { w: 0.3 } }), false, 'thicker bars')
+  assert.equal(X.isUntouched({ ...newDesign('layout:saltire', ''), bars: { w: 0.06 } }), false, 'thinner bars')
+  assert.equal(X.isUntouched(newDesign('flag:cf-87fa2862f2628e1a', 'x')), true, 'a Codex flag as it comes')
+  assert.equal(X.isUntouched({ ...newDesign('flag:wm-0123456789ab', ''), parts: { 3: { f: '#000000' } } }), false, 'a Codex flag recoloured')
 })
 
 test('the post sheet says what’s wrong with the flag first, then the account, then the week', () => {
@@ -134,6 +139,11 @@ test('codes read back are stripped again, whatever the server sent', () => {
   assert.deepEqual(json(stripped), { ...json(clean) })
   const extra = X.toCode({ n: '', b: 'layout:disc', p: { 0: { f: '#000000' } }, o: [], z: 'a newer key' })
   assert.ok(!('z' in json(X.stripCode(extra))))
+  // A cross's bars are part of the flag: they stay.
+  const bars = X.exploreCode(nordic({ bars: { w: 0.25, x: 0.4 } }), encode)
+  assert.deepEqual(json(bars).g, { w: 0.25, x: 0.4 })
+  assert.equal(X.stripCode(bars), bars)
+  assert.deepEqual(json(X.stripCode(encodeDesign(nordic({ name: 'Named', bars: { w: 0.25 } })))).g, { w: 0.25 })
   for (const junk of ['', 'not a code!', 'aGVsbG8', X.toCode({ n: '' }), X.toCode([1, 2]), 'A'.repeat(8001)]) assert.equal(X.stripCode(junk), null, junk.slice(0, 20))
 })
 
@@ -412,6 +422,11 @@ test('explore SQL: the rules', () => {
   assert.match(m, /char_length\(code\) > 8000/)
   assert.match(m, /e ->> 0 = 'image'/, 'uploaded pictures refused')
   assert.match(m, /return 'untouched';/)
+  // A cross layout's bars ride in g (flagStudio.ts → encodeDesign): numbers only, and a change of their own.
+  assert.match(m, /k not in \('n', 'b', 'p', 'o', 'r', 's', 'g'\)/, 'g is a key a flag can have')
+  assert.match(m, /e\.key not in \('w', 'x'\) or jsonb_typeof\(e\.value\) <> 'number'/, 'bars hold two numbers')
+  assert.match(m, /and not j \? 'g'\s+and jsonb_array_length/, 'bars made thicker are a change')
+  assert.match(read('src/utils/flagStudio.ts'), /\? \{ g: cleanBars\(d\.bars, d\.base\) \}/, 'the app writes bars as g')
   assert.match(m, /where not p\.hidden and not p\.removed and not pr\.hidden_by_owner/, 'hidden and taken-down flags, and hidden profiles, stay off Explore')
   assert.match(m, /case when pr\.is_public then pr\.picture end, case when pr\.is_public then e\.badge end/, 'a private profile shows its username only')
   assert.match(m, /if target\.user_id = me then\s+raise exception 'own_post'/)

@@ -97,6 +97,8 @@ import { gameSnapshot } from "./utils/backup"
 import { noteFirstSeen, requestProfileEdit } from "./profile/local"
 import { checkAchievements } from "./profile/achievements"
 import { demoOn, profileLinkUser } from "./profile/link"
+import { REMIX_EVENT } from "./utils/codexRemix"
+import type { RemixStart } from "./utils/codexRemix"
 import { FLAGS } from "./data/flags"
 import type { FlagRecord } from "./data/flags"
 import { loadState, saveState, markFlagLearned, markSubLearned, recordDailyResult, awardCrown, saveShareResult, setPremium, recordGamePlayed } from "./utils/storage"
@@ -230,6 +232,10 @@ export default function App() {
   const [codexInitial, setCodexInitial] = useState<string | null>(null)
   // A shared Flag Studio design opens once; after that the studio shows the player's own work.
   const sharedDesign = useRef(SHARED_DESIGN)
+  // "Redesign this flag" in the Codex: the studio opens on that flag, once.
+  // Back returns to the Codex it came from (the tab, or the full-screen one).
+  const studioStart = useRef<RemixStart | null>(null)
+  const screenNow = useRef<Screen>("splash")
   // The player whose profile is open (Find a player, or a ?u= link).
   const [player, setPlayer] = useState<string | null>(LINKED_PLAYER)
   // The switch an old Abroad link asked for; used once.
@@ -240,6 +246,19 @@ export default function App() {
   const [exploreFocus, setExploreFocus] = useState<number | null>(null)
   const [studioBack, setStudioBack] = useState<Screen>("home")
   const [playerBack, setPlayerBack] = useState<Screen>("home")
+  screenNow.current = screen
+  useEffect(() => {
+    const open = (e: Event) => {
+      const start = (e as CustomEvent<RemixStart>).detail
+      if (!start?.base) return
+      sharedDesign.current = null
+      studioStart.current = start
+      setStudioBack(screenNow.current === "codex" ? "codex" : "home")
+      setScreen("flagstudio")
+    }
+    window.addEventListener(REMIX_EVENT, open)
+    return () => window.removeEventListener(REMIX_EVENT, open)
+  }, [])
   useEffect(() => {
     if (screen !== "home") return
     setExploreBack("home"); setStudioBack("home"); setPlayerBack("home"); setExploreFocus(null)
@@ -532,18 +551,19 @@ export default function App() {
       {screen === "thecrop"    && <TheCropScreen    onBack={() => setScreen("home")} />}
       {screen === "flagdna"    && <FlagDNAScreen     onBack={() => setScreen("home")} />}
       {screen === "buildflag"    && <BuildFlagScreen    onBack={() => setScreen("home")} />}
-      {screen === "flagstudio"   && <FlagStudioScreen   onBack={() => { sharedDesign.current = null; setScreen(studioBack) }} initialDesign={sharedDesign.current}
+      {screen === "flagstudio"   && <FlagStudioScreen   onBack={() => { sharedDesign.current = null; studioStart.current = null; setScreen(studioBack) }} initialDesign={sharedDesign.current}
+        startFrom={studioStart.current}
         onExplore={id => {
           // Back to the Explore this studio was opened from, or on to a new one.
-          sharedDesign.current = null
+          sharedDesign.current = null; studioStart.current = null
           if (studioBack !== "explore") setExploreBack("flagstudio")
           setExploreFocus(id ?? null); setScreen("explore")
         }}
-        onPickUsername={() => { sharedDesign.current = null; pickUsername() }} />}
+        onPickUsername={() => { sharedDesign.current = null; studioStart.current = null; pickUsername() }} />}
       {screen === "explore" && (
         <ExploreScreen focus={exploreFocus} onBack={() => setScreen(exploreBack)}
-          onRemix={code => { sharedDesign.current = code; setExploreFocus(null); if (exploreBack !== "flagstudio") setStudioBack("explore"); setScreen("flagstudio") }}
-          onMakeFlag={() => { setExploreFocus(null); if (exploreBack !== "flagstudio") setStudioBack("explore"); setScreen("flagstudio") }}
+          onRemix={code => { sharedDesign.current = code; studioStart.current = null; setExploreFocus(null); if (exploreBack !== "flagstudio") setStudioBack("explore"); setScreen("flagstudio") }}
+          onMakeFlag={() => { studioStart.current = null; setExploreFocus(null); if (exploreBack !== "flagstudio") setStudioBack("explore"); setScreen("flagstudio") }}
           onOpenPlayer={u => { setExploreFocus(null); setPlayer(u); setPlayerBack("explore"); setScreen("player") }} />
       )}
       {screen === "flagidentifier" && <FlagIdentifierScreen onBack={() => setScreen("home")} />}

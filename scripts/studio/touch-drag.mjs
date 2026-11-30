@@ -301,6 +301,40 @@ await top0()
 await tap(field)
 check('lock: unlocked again, a tap picks the piece', !(await draft()).baseLocked && await pieceOn())
 
+// Layers open and the page at the top, where the flag isn't pinned yet: a star dragged on the flag is
+// picked by the drag, and its row (further down the list, off screen) is brought into view only once
+// the finger lifts. Scrolling the page mid-drag would move the flag out from under the finger.
+await template('Plain field')
+await add('symbol') // the star to drag: the bottom layer, the last row
+f = await flagBox()
+let lone0 = last(await draft())
+await drag(onScreen(f, lone0), { x: onScreen(f, lone0).x - f.w * 0.3, y: onScreen(f, lone0).y - f.h * 0.25 }) // out of the way of the others
+for (let i = 0; i < 5; i++) await add('symbol') // five more on top, in the middle
+const low = (await draft()).overlays[0]
+await layers()
+await top0()
+f = await flagBox()
+const lowRow = page.locator('.fs-lgroup[aria-label="Layers on the flag"] .fs-lrow').last()
+const rowOff = await lowRow.evaluate(e => e.getBoundingClientRect().top > window.innerHeight)
+at = onScreen(f, low)
+const to = { x: at.x + 60, y: at.y + 40 }
+const scrolls = []
+await touch('touchStart', at.x, at.y)
+for (let i = 1; i <= 12; i++) {
+  await touch('touchMove', at.x + (to.x - at.x) * i / 12, at.y + (to.y - at.y) * i / 12); await wait(16)
+  scrolls.push(await page.evaluate(() => window.scrollY))
+}
+const flagMid = await flagBox()
+await touch('touchEnd'); await wait(500)
+d = await draft()
+const moved = d.overlays.find(o => o.id === low.id)
+check('layers at the top: the picked row starts off screen (so this checks the bug)', rowOff)
+check('layers at the top: the page doesn\'t scroll while the finger is on the flag', scrolls.every(y => y === 0) && Math.abs(flagMid.y - f.y) < 1, `scrollY ${[...new Set(scrolls)].join(',')}`)
+check('layers at the top: the star lands where it was dragged', Math.abs(moved.x - low.x - 60 * 1000 / f.w) < 12 && Math.abs(moved.y - low.y - 40 * 1000 / f.w) < 12,
+  `x ${low.x.toFixed(0)} → ${moved.x.toFixed(0)}, y ${low.y.toFixed(0)} → ${moved.y.toFixed(0)}`)
+const shown = await page.$eval('.fs-lgroup[aria-label="Layers on the flag"] .fs-lrow.on', e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight }).catch(() => false)
+check('layers at the top: once the finger lifts, the picked row is in view', shown)
+
 check('no page errors', !errors.length, errors.join(' | '))
 await browser.close()
 console.log(`${results.filter(Boolean).length}/${results.length} passed`)

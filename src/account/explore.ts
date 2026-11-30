@@ -174,9 +174,9 @@ export function forgetExploreMissing() { missing = false }
 // ── Share codes: base64url JSON ─────────────────────────────────────────────
 
 const CODE = /^[A-Za-z0-9_-]+$/
-// What a flag is made of; everything else (n name, m motto, f nation facts, or
-// keys a newer version adds) stays off Explore.
-const FLAG_KEYS = ["b", "p", "o", "r", "s"]
+// What a flag is made of (g: a cross layout's bar thickness); everything else
+// (n name, m motto, f nation facts, or keys a newer version adds) stays off Explore.
+const FLAG_KEYS = ["b", "p", "o", "r", "s", "g"]
 
 function fromCode(code: string): Record<string, unknown> | null {
   try {
@@ -221,10 +221,12 @@ export function exploreCode(d: Record<string, unknown>, encode: (d: Record<strin
 // ── Can this flag be posted? ────────────────────────────────────────────────
 
 /** A real flag or a layout exactly as it comes: nothing recoloured, hidden or
- *  added (the same rule as the database's). Stripes are always the player's. */
+ *  added, and no bars made thicker or thinner (the same rule as the
+ *  database's). Stripes are always the player's. */
 export function isUntouched(d: Record<string, unknown>): boolean {
   const base = typeof d.base === "string" ? d.base : ""
   if (base === "stripes" || !/^(real|flag|layout):/.test(base)) return false
+  if (d.bars && typeof d.bars === "object" && Object.keys(d.bars).length && /^layout:(nordic|cross|saltire|border)$/.test(base)) return false
   const parts = d.parts && typeof d.parts === "object" ? Object.values(d.parts as Record<string, unknown>) : []
   const changed = parts.some(p => !!p && typeof p === "object" && ["f", "s", "h"].some(k => k in (p as object)))
   const overlays = Array.isArray(d.overlays) ? d.overlays.filter(o => (o as { kind?: unknown } | null)?.kind !== "image") : []
