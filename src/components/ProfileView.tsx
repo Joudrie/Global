@@ -18,6 +18,7 @@ import { MAX_PINNED, monthName } from "../profile/local"
 import { profileLink } from "../profile/link"
 import type { PlayerProfile } from "../account/profiles"
 import { todayString } from "../utils/prng"
+import { useBackToClose } from "../utils/backClose"
 
 /* The profile, laid out the same for the player's own and, read-only, for
    anyone else's: a slim banner with Edit profile and the save-card button on
@@ -462,6 +463,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
   const head = useRef<HTMLHeadingElement>(null)
   const close = useRef(onClose)
   close.current = onClose
+  useBackToClose(onClose) // the phone's Back closes the sheet, not the page
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
     head.current?.focus()
@@ -554,6 +556,7 @@ function FlagsPage({ data, own, onClose }: { data: ProfileData; own?: OwnControl
   const head = useRef<HTMLHeadingElement>(null)
   const close = useRef(onClose)
   close.current = onClose
+  useBackToClose(onClose) // the phone's Back closes the page, not the site
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
     head.current?.focus()
