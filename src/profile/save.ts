@@ -3,6 +3,8 @@
 // Pure and safe with anything: a value that won't parse counts as nothing.
 import { MAIN_KEY } from "../utils/storage"
 import type { Snapshot } from "../utils/mergeProgress"
+import { readGacha, totalCollected } from "../utils/gacha"
+import type { GachaSave } from "../utils/gacha"
 
 const parse = (s: string | undefined): unknown => {
   if (typeof s !== "string") return undefined
@@ -83,10 +85,14 @@ export function bestOf(entries: BestEntry[], game: string, tier?: string): numbe
   return top
 }
 
-/** Flags pulled in Flag Gacha. */
+/** The Flag Gacha save (src/utils/gacha.ts), or an empty one. */
+export function gachaSave(snap: Snapshot): GachaSave {
+  return readGacha(parse(snap?.globalio_gacha))
+}
+
+/** Flags pulled in Flag Gacha, across every album. */
 export function gachaCount(snap: Snapshot): number {
-  const g = parse(snap?.globalio_gacha)
-  return isObj(g) && Array.isArray(g.collected) ? new Set(g.collected.filter(c => typeof c === "string")).size : 0
+  return totalCollected(gachaSave(snap))
 }
 
 /** Designs saved in Flag Studio (read only; the studio owns this key). */

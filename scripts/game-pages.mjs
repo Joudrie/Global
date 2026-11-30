@@ -55,7 +55,7 @@ export const GAME_PAGES = {
   },
   gacha: {
     tagline: 'pull a flag a day, collect them all',
-    how: 'Come back once a day for a free pull: a random country flag, revealed like a trading card. Flags are common, rare or legendary, and the legendary ones are mostly small island nations and microstates. Every pull goes into your collection, sorted by continent, so you can see which flags you still need.',
+    how: 'Come back once a day for a free pull from the album you choose: the 197 country flags, or the flags of the 50 US states, Japan\'s 47 prefectures and six more countries\' regions. Each flag is revealed like a trading card, and is common, rare or legendary. Most pulls are a flag you still need, and a duplicate gives you a spare: spares trade in for any missing flag you pick. Finish a continent, the whole world or an album to earn its badge.',
     genre: ['Collection', 'Casual'],
   },
   flagfusion: {

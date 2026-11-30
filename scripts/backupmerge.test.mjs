@@ -281,6 +281,47 @@ test('gacha: every flag, the higher XP, a spent pull stays spent', () => {
   assert.equal(P(ab).tokens, 1, "today's unused pull beats yesterday's spent one")
 })
 
+test('gacha albums: every flag in every album, spare counts the higher, this device\'s album', () => {
+  const key = 'globalio_gacha'
+  const phone = { collected: ['FR'], xp: 90, tokens: 0, lastDaily: '2026-11-30', albums: { 'us-states': ['us-ca', 'us-tx'], 'jp-prefectures': ['jp-13'] }, sparesGot: 7, sparesUsed: 3, album: 'us-states' }
+  const laptop = { collected: ['DE'], xp: 40, tokens: 0, lastDaily: '2026-11-30', albums: { 'us-states': ['us-ny', 'us-ca'], 'de-states': ['de-by'] }, sparesGot: 5, sparesUsed: 3, album: 'countries' }
+  const [ab, ba] = both(key, S(phone), S(laptop)).map(P)
+  for (const out of [ab, ba]) {
+    assert.deepEqual(out.collected, ['DE', 'FR'])
+    assert.deepEqual(out.albums, { 'de-states': ['de-by'], 'jp-prefectures': ['jp-13'], 'us-states': ['us-ca', 'us-ny', 'us-tx'] })
+    assert.equal(out.sparesGot, 7)
+    assert.equal(out.sparesUsed, 3)
+  }
+  assert.equal(ab.album, 'us-states', 'each device keeps the album it chose')
+  assert.equal(ba.album, 'countries')
+  const { album: _a, ...abRest } = ab, { album: _b, ...baRest } = ba
+  assert.deepEqual(abRest, baRest, 'apart from the album choice, the same either way round')
+  // A device that hasn't chosen takes the other's choice.
+  assert.equal(P(merge({ [key]: S({ ...laptop, album: undefined }) }, { [key]: S(phone) })[key]).album, 'us-states')
+  // A trade made here stays made: the account's older, higher spare count can't undo it.
+  const traded = { ...phone, sparesUsed: 6, albums: { ...phone.albums, 'us-states': [...phone.albums['us-states'], 'us-ak'] } }
+  const synced = P(merge({ [key]: S(traded) }, { [key]: S(phone) })[key])
+  assert.equal(synced.sparesGot - synced.sparesUsed, 1, '7 earned, 6 traded in')
+  assert.ok(synced.albums['us-states'].includes('us-ak'))
+  // An old save without the new fields merges exactly as before.
+  const old1 = S({ collected: ['A'], xp: 5, tokens: 1, lastDaily: '2026-11-26' }), old2 = S({ collected: ['B'], xp: 9, tokens: 1, lastDaily: '2026-11-26' })
+  assert.deepEqual(P(merge({ [key]: old1 }, { [key]: old2 })[key]), { collected: ['A', 'B'], xp: 9, tokens: 1, lastDaily: '2026-11-26' })
+  // An old device and a new one: the new fields come through whole.
+  const mixed = P(merge({ [key]: old1 }, { [key]: S(phone) })[key])
+  assert.deepEqual(mixed.albums, { 'jp-prefectures': ['jp-13'], 'us-states': ['us-ca', 'us-tx'] })
+  assert.equal(mixed.sparesGot, 7)
+  assert.equal(mixed.album, 'us-states')
+  // Junk in the new fields never crashes and never beats good values.
+  const junk = S({ ...phone, albums: 'x', sparesGot: 'many', album: 5 })
+  const fixed = P(merge({ [key]: junk }, { [key]: S(laptop) })[key])
+  assert.deepEqual(fixed.albums, { 'de-states': ['de-by'], 'us-states': ['us-ca', 'us-ny'] })
+  assert.equal(fixed.sparesGot, 5)
+  assert.equal(fixed.album, 'countries')
+  assertIdempotent({ [key]: S(phone) }, { [key]: S(laptop) })
+  assertIdempotent({ [key]: S(laptop) }, { [key]: S(phone) })
+  assert.match(ruleFor(key).note, /album/)
+})
+
 test('Flag Studio: every design, newer edit wins, the open one stays', () => {
   const key = 'globalio_flagstudio_v1'
   const local = S({ current: null, saved: [design('a', 'A new', 900), design('b', 'B', 100)] })

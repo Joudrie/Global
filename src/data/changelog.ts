@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Flag Gacha: albums, badges and trades",
+    items: [
+      "Pick an album to pull from: countries, or the flags of U.S. states, Canada, Mexico, Brazil, Germany, Spain, Japan or Australia.",
+      "Finish a set to earn its badge, such as Grand tour of Europe or All 50 states. 15 badges to collect, and you can pin them on your profile.",
+      "Most pulls now give a flag you don't have yet. A duplicate becomes a spare, and 3 spares trade for any flag you're missing.",
+      "Tap a flag in your collection to read about it.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "City flags from every continent",
     items: [
       "The Codex's City Flags section now covers the whole world: 992 cities, up from 609, adding Asia, Africa, North and South America and Oceania.",

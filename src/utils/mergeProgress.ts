@@ -75,7 +75,7 @@ export const RULES: Rule[] = [
     note: "Favourite games ({ id: { on, at } }): every game starred on either device, unless it was unstarred later (the later choice per game; same time, starred)." },
 
   { key: "globalio_gacha", rule: "gacha", symmetric: true,
-    note: "Gacha: every flag collected, the higher XP, the later daily pull (same day: a pull spent on either device stays spent)." },
+    note: "Gacha: every flag collected in every album, the higher XP and spare counts, the later daily pull (same day: a pull spent on either device stays spent); the album pulls come from stays this device's choice." },
   { key: "globalio_flagstudio_v1", rule: "flagStudio", symmetric: false,
     note: "Flag Studio: every saved design (newer edit wins, newest first, 60 max); the open design stays this device's." },
   { key: "globalio_flag_briefs", rule: "union", symmetric: true,
@@ -261,6 +261,26 @@ function mergeGacha(local: Json, incoming: Json): Json {
   out.tokens = newer ? (isNum(newer.tokens) ? newer.tokens : 0)
     : Math.min(isNum(local.tokens) ? local.tokens : 0, isNum(incoming.tokens) ? incoming.tokens : 0)
   if (local.seeded === true || incoming.seeded === true) out.seeded = true
+  // Regional albums ({ album id: codes }, src/utils/gacha.ts): every flag
+  // collected in each album on either device.
+  if (has(local, "albums") || has(incoming, "albums")) {
+    const a = isObj(local.albums) ? local.albums : {}, b = isObj(incoming.albums) ? incoming.albums : {}
+    const albums: Obj = {}
+    for (const k of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) put(albums, k, union(a[k], b[k]))
+    out.albums = albums
+  }
+  // Spares are two counts that only go up (earned, traded in), each the
+  // higher, so a sync never hands back a trade. A known limitation: spares
+  // earned or traded on two devices before they sync count once, the higher
+  // device's (a few spares lost or a trade repeated, never a flag lost).
+  for (const k of ["sparesGot", "sparesUsed"]) {
+    if (has(local, k) || has(incoming, k)) out[k] = maxNum(local[k], incoming[k])
+  }
+  // The album pulls come from: this device's choice; the other's when this
+  // device hasn't chosen (like the username in the main save).
+  const album = (v: Json) => (typeof v === "string" && v ? v : null)
+  const chosen = album(local.album) ?? album(incoming.album)
+  if (chosen) out.album = chosen
   return out
 }
 
