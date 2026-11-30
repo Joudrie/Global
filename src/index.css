@@ -325,3 +325,20 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Today's Flag Grid card (components/FlagGridCard.tsx): the Daily Expedition's
+   look, its 3×3 in the flag fan's 56px, but hover only darkens its border;
+   nothing lifts or moves. Under 360px (where the fan goes) the 3×3 keeps just
+   its own width, and the gaps and button narrow so "Flag Grid" stays on one line. */
+.tg-card { gap: 14px; padding: 15px 16px; border: 1px solid var(--tg-line); transition: border-color 0.15s ease; }
+.tg-card:hover, .tg-card:focus-visible { border-color: var(--tg-line-hi); }
+.tg-card:focus-visible { outline: 2px solid #5C8CA8; outline-offset: 2px; }
+.tg-art { width: 56px; height: 42px; }
+.tg-pill { padding: 10px 18px; }
+@media (max-width: 359px) {
+  .tg-card { gap: 10px; padding: 15px 14px; }
+  .tg-art { width: auto; }
+  .tg-pill { padding: 10px 12px; }
+  .tg-arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tg-card { transition: none; } }

@@ -1,4 +1,6 @@
-const STORAGE_KEY = 'dailyglobe_v1'
+/** The main save (AppState). utils/mergeProgress.ts and the backup read it by this name. */
+export const MAIN_KEY = 'dailyglobe_v1'
+const STORAGE_KEY = MAIN_KEY
 
 export interface DailyResult {
   score: number

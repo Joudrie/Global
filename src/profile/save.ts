@@ -1,7 +1,7 @@
 // Reading a player's save (a localStorage snapshot: key → stored text) for the
 // profile: the main save, best scores, the Gacha collection and Flag Studio.
 // Pure and safe with anything: a value that won't parse counts as nothing.
-import { MAIN_KEY } from "../utils/mergeProgress"
+import { MAIN_KEY } from "../utils/storage"
 import type { Snapshot } from "../utils/mergeProgress"
 
 const parse = (s: string | undefined): unknown => {
