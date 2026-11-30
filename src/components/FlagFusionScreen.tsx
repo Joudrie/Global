@@ -141,7 +141,7 @@ function Start({ onStart, onBack, help }: { onStart: (t: Tier) => void; onBack: 
   return (
     <>
       <ScreenHeader title="Flag Fusion" onBack={onBack} right={help} />
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div aria-hidden style={{ position: "relative", height: 112, borderRadius: 16, overflow: "hidden", border: `1px solid ${T.line}` }}>
             <GamePoster id="flagfusion" accent={ACC} />
@@ -182,7 +182,7 @@ function Start({ onStart, onBack, help }: { onStart: (t: Tier) => void; onBack: 
             })}
           </div>
         </section>
-      </main>
+      </div>
     </>
   )
 }
@@ -314,9 +314,9 @@ function Play({ game, onBack, onDone, help }: { game: Game; onBack: () => void; 
     return (
       <>
         <ScreenHeader title="Flag Fusion" onBack={onBack} />
-        <main className="w-full mx-auto flex flex-col items-center" style={{ maxWidth: 720, padding: "12px 16px 32px" }}>
+        <div className="w-full mx-auto flex flex-col items-center" style={{ maxWidth: 720, padding: "12px 16px 32px" }}>
           <FlagLoadFailed onRetry={stencils.retry} onBack={onBack} accent={ACC} />
-        </main>
+        </div>
       </>
     )
   }
@@ -325,7 +325,7 @@ function Play({ game, onBack, onDone, help }: { game: Game; onBack: () => void; 
     <>
       <ScreenHeader title="Flag Fusion" subtitle={`${TIER_META[tier].label} · ${idx + 1}/${fusions.length} · ${score} pts`} onBack={onBack} right={help} />
       <div aria-live="polite" style={srOnly}>{said}</div>
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 520, padding: "4px 16px 32px", gap: 12 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 520, padding: "4px 16px 32px", gap: 12 }}>
         <div key={idx} className="ff-in" aria-busy={!stencils.ready || undefined}>
           {stencils.ready
             ? <FusedFlag fusion={f} />
@@ -353,7 +353,7 @@ function Play({ game, onBack, onDone, help }: { game: Game; onBack: () => void; 
             <PrimaryButton accent={ACC} onClick={next}>{last ? "See results" : "Next flag"}</PrimaryButton>
           </div>
         )}
-      </main>
+      </div>
     </>
   )
 }
@@ -539,7 +539,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
   return (
     <>
       <ScreenHeader title="Flag Fusion" subtitle={`Results · ${TIER_META[game.tier].label}`} onBack={onBack} />
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 520, padding: "4px 16px 32px", gap: 12 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 520, padding: "4px 16px 32px", gap: 12 }}>
         <ResultCard share={{ points: score, details: [`${full}/${played.length} flags solved`, TIER_META[game.tier].label], rounds: played.map(p => p.solved.length === PARTS.length) }}>
           <ResultHeader icon={great ? "trophy" : "flag"} accent={great ? T.gold : ACC}
             eyebrow={beat ? "New best" : `${TIER_META[game.tier].label} · best ${best}`}
@@ -576,7 +576,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
 
         <PrimaryButton accent={ACC} onClick={onAgain}>Play again</PrimaryButton>
         <SecondaryButton onClick={onChange}>Change difficulty</SecondaryButton>
-      </main>
+      </div>
     </>
   )
 }

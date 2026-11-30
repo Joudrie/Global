@@ -60,14 +60,14 @@ function Loading({ switcher, onBack, noun }: { switcher: ReactNode; onBack: () =
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
       <style>{ABROAD_STYLES}</style>
       <ScreenHeader title="Abroad" onBack={onBack} />
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         {switcher}
         <div role="status" aria-busy="true"
           style={{ height: 112, borderRadius: 16, border: `1px solid ${T.line}`, background: T.surfaceHi,
             display: "flex", alignItems: "center", justifyContent: "center", color: T.muted, fontSize: 13 }}>
           Loading the {noun}…
         </div>
-      </main>
+      </div>
     </div>
   )
 }

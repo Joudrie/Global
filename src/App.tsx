@@ -502,6 +502,10 @@ export default function App() {
           onOpenPlayer={u => { setPlayer(u); setScreen("player") }} />
       )}
 
+      {/* Every other screen is the page's one main landmark (the home tabs
+          carry their own <main>), so screens use plain containers inside. */}
+      {screen !== "home" && <main>
+
       {screen === "flags" && (
         <FlagsScreen state={appState} onBack={() => setScreen("home")} onStartSet={(id, flags, label) => startSet(id, flags, "flags", label)}
           onStartHistorical={(region) => { setHistRegion(region); setDeckBack("flags"); setScreen("historical") }}
@@ -633,6 +637,7 @@ export default function App() {
           onRetry={activeQuiz.isDaily ? undefined : handleRetry}
           onSaveShare={(r: ShareResult) => setAppState(s => saveShareResult(s, r))} />
       )}
+      </main>}
       </Suspense>
       </GameContext.Provider>
       </ScreenErrorBoundary>

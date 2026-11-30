@@ -58,7 +58,7 @@ export default function PlayerScreen({ username, onBack, onPlay }: { username: s
   return (
     <div className="min-h-screen" style={{ background: T.bg, color: T.text, maxWidth: 720, margin: "0 auto" }}>
       <ScreenHeader title={found?.username ?? username} subtitle="Player profile" onBack={onBack} />
-      <main style={{ padding: "0 16px 32px", display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={{ padding: "0 16px 32px", display: "flex", flexDirection: "column", gap: 16 }}>
         {state.kind === "loading" && (
           <div role="status" aria-busy="true" style={{ padding: 32, textAlign: "center", color: T.muted, fontSize: 14 }}>Looking up {username}…</div>
         )}
@@ -91,7 +91,7 @@ export default function PlayerScreen({ username, onBack, onPlay }: { username: s
             tools={<>{!isPrivate && <ShareTool username={found.username} />}<CardTool data={data} link={cardLink(isPrivate ? null : found.username)} /></>}
             extra={<FriendPanel player={found} stats={found.stats} privateProfile={isPrivate} onPlay={onPlay} />} />
         )}
-      </main>
+      </div>
     </div>
   )
 }

@@ -404,7 +404,7 @@ function SiteLinks({ onPatchNotes }: { onPatchNotes: () => void }) {
   }
   return (
     <>
-      <nav style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 4px", padding: "6px 0 0", fontSize: 11.5 }}>
+      <nav aria-label="Site" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 4px", padding: "6px 0 0", fontSize: 11.5 }}>
         {/* Each link is a 32px-tall target (they were 17px, packed 2px apart). */}
         {SITE_LINKS.map(([href, label]) => (
           <a key={href} href={href} onClick={href === WHATS_NEW ? openPatchNotes : undefined}

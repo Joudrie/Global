@@ -93,7 +93,7 @@ function Start({ prefs, onPrefs, onStart, onBack }:
   return (
     <>
       <ScreenHeader title="Subdivision Stumper" onBack={onBack} />
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div aria-hidden style={{ position: "relative", height: 112, borderRadius: 16, overflow: "hidden", border: `1px solid ${T.line}` }}>
             <GamePoster id="substumper" accent={A} />
@@ -131,7 +131,7 @@ function Start({ prefs, onPrefs, onStart, onBack }:
             {NAMEABLE_COUNTRIES.length} countries have enough flags to name from four of their own. Flags with the name written on them, like Kansas, never come up to name.
           </p>
         )}
-      </main>
+      </div>
     </>
   )
 }
@@ -220,7 +220,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
   return (
     <>
       <ScreenHeader title="Subdivision Stumper" subtitle="Results" onBack={onBack} />
-      <main className="w-full max-w-sm mx-auto flex flex-col" style={{ padding: "4px 16px 32px", gap: 12 }}>
+      <div className="w-full max-w-sm mx-auto flex flex-col" style={{ padding: "4px 16px 32px", gap: 12 }}>
         <ResultCard share={{ score: correct, total, details: [modeLine(game.mode, game.pool)], rounds: results }}>
           <ResultHeader icon={correct >= total * 0.8 ? "map" : correct >= total * 0.5 ? "pin" : "compass"} accent={correct === total ? T.gold : T.green}
             eyebrow={modeLine(game.mode, game.pool)}
@@ -233,7 +233,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
         <SecondaryButton onClick={onBack}>Home</SecondaryButton>
         <div style={{ height: 8 }} />
         <Review title="This game" items={rounds.slice(0, total).map((r, i) => ({ flag: r.target, marks: [{ label: game.mode === "whose" ? "Country" : "Name", ok: results[i] }] }))} />
-      </main>
+      </div>
     </>
   )
 }

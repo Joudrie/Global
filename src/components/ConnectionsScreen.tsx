@@ -290,7 +290,7 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
       <ScreenHeader title="Connections" subtitle="Beta · a new puzzle every two weeks" onBack={onBack}
         right={<HeaderStat label="No.">{n}</HeaderStat>} />
 
-      <main className="w-full mx-auto flex flex-col" style={{ maxWidth: 480, padding: "4px 16px 32px", gap: 12 }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 480, padding: "4px 16px 32px", gap: 12 }}>
         <p role="note" style={{ margin: 0, padding: "8px 12px", borderRadius: 10, fontSize: 13, lineHeight: 1.5, color: T.muted,
           background: tint(T.amber, 0.08), border: `1px solid ${tint(T.amber, 0.3)}` }}>
           <strong style={{ color: T.amber, letterSpacing: "0.06em" }}>BETA</strong> · Connections is still being tuned, so for now a new puzzle comes every two weeks. A group that doesn’t fit?{" "}
@@ -448,7 +448,7 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
             </ResultCard>
           </section>
         )}
-      </main>
+      </div>
     </div>
   )
 }

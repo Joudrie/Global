@@ -300,9 +300,11 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
 <div class="wrap">
 <header class="top">
   <a class="brand" href="/">Globalio</a>
-  <nav>${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav>
+  <nav aria-label="Site">${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav>
 </header>
+<main>
 ${body}
+</main>
 <footer>
   <p><a href="/">Play Globalio</a><a href="/flags/">Country flags</a><a href="/historical/">Historical flags</a><a href="/identity/">Identity flags</a><a href="/games/">Games</a><a href="/flag-maker/">Flag maker</a><a href="/flag-identifier/">Flag identifier</a></p>
   <p><a href="/?play=patchnotes">What's new</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
