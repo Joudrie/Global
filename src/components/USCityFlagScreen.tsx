@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { US_CITY_FLAGS } from "../data/usCityFlags"
 import type { CityFlag } from "../data/usCityFlags"
+import { cityChoices } from "../utils/usCityQuiz"
 import { T, ACCENT } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { FlagLoadFailed, MAX_FLAG_RETRIES, HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
@@ -20,15 +21,10 @@ const CITIES = US_CITY_FLAGS.filter(c => !WRONG_FLAG.has(c.id))
 
 interface Round { target: CityFlag; choices: CityFlag[] }
 
-// The choices show only the city's name, and three cities are called
-// Springfield (IL, MO, MA): never put two of the same name in one round.
+// Never two cities of one name (three Springfields) or two near-identical
+// flags (a seal on plain blue) in one round: utils/usCityQuiz.ts.
 function buildRound(target: CityFlag): Round {
-  const others: CityFlag[] = []
-  for (const c of shuffle(CITIES)) {
-    if (others.length === 3) break
-    if (c.name !== target.name && !others.some(o => o.name === c.name)) others.push(c)
-  }
-  return { target, choices: shuffle([target, ...others]) }
+  return { target, choices: cityChoices(target, CITIES, Math.random) }
 }
 
 function buildRounds(): Round[] {
