@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Clearer right and wrong answers",
+    items: [
+      "After you answer, the right and wrong choices are easier to read and now carry a small check or cross, so they don't rely on colour alone. Screen readers say right answer or wrong answer.",
+      "The Codex reads better with a screen reader: section titles are real headings, the Mega Codex behaves like a proper pop-up, and faint text in country entries is a shade darker.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Put a flag in the corner",
     items: [
       "Flag Studio's Symbols tab can now put any flag in the corner of yours, the way Australia and New Zealand carry the Union Jack: pick a country or search the Codex, choose Quarter or Canton, then drag, stretch or recolour it like any other piece.",
