@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "The Codex, fact-checked",
+    items: [
+      "We checked every country's Codex summary, flag meaning and flag details against sources and corrected about 130 of them: Argentina's Flag Day is 20 June, Syria's stars, the Marshall Islands' stripes and the UAE's colours now carry their real meanings, and out-of-date figures are fixed.",
+      "Look-alike flags are better matched: Thailand and Costa Rica, Canada and Peru, Albania and Montenegro now count as look-alikes, so Lookalikes has more than half as many flags again to choose from and quiz wrong answers are trickier.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Every country fact, checked again",
     items: [
       "We re-checked all 197 country fun facts against sources: 87 were sharpened or replaced (Estonia's first national online vote was 2007, not 2005; the croissant didn't come from Austria; Istanbul isn't the only city on two continents) and 8 flag-spotting tips were corrected, such as Burundi's stars and Saint Lucia's triangles.",
