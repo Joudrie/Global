@@ -202,7 +202,7 @@ const visibleOf = (d: Design) => d.overlays.filter(o => !o.hidden)
 /** Symbols that sit on the flag (not a full-width stripe or cross). */
 const chargesOf = (d: Design) => visibleOf(d).filter(o => !FULL_WIDTH_SYMBOLS.has(o.kind as SymbolKind))
 // A crest's centrepiece outranks the crown, scroll or wreath around it.
-const RANK: Record<string, number> = { arms: 1.5, emblem: 1.5, image: 1.5, shield: 1.5, shieldround: 1.5, shieldfrench: 1.5, shieldcurved: 1.5, cartouche: 1.5,
+const RANK: Record<string, number> = { arms: 1.5, emblem: 1.5, image: 1.5, piece: 1.5, shield: 1.5, shieldround: 1.5, shieldfrench: 1.5, shieldcurved: 1.5, cartouche: 1.5,
   scroll: 0.5, laurel: 0.6, crown: 0.6, muralcrown: 0.6, shieldborder: 0.8 }
 /** The flag's main symbol: the one a riff swaps first, and keeps when it takes one away. */
 const mainCharge = (d: Design) => [...chargesOf(d)].sort((a, b) => b.size * (RANK[b.kind] ?? 1) - a.size * (RANK[a.kind] ?? 1))[0]
@@ -213,7 +213,7 @@ const mainCharge = (d: Design) => [...chargesOf(d)].sort((a, b) => b.size * (RAN
 // not be in this file's types.
 const isPattern = (o: Overlay) => (o.kind as string) === "pattern"
 
-const ovName = (o: Overlay) => (o.kind === "emblem" ? "emblem" : o.kind === "arms" ? "coat of arms" : o.kind === "image" ? "picture"
+const ovName = (o: Overlay) => (o.kind === "emblem" || o.kind === "piece" ? "emblem" : o.kind === "arms" ? "coat of arms" : o.kind === "image" ? "picture"
   : isPattern(o) ? "star pattern" : symbolOf(o.kind).name.toLowerCase())
 
 let names: Map<string, string> | null = null
@@ -432,7 +432,8 @@ const MAKERS: Record<RiffKind, Maker> = {
   // The main symbol swapped for another of its kind (a star for a sun, a
   // shield for another shield, one country's emblem or arms for another's).
   swap: (d, c, r) => {
-    const o = [mainCharge(d), ...chargesOf(d), ...visibleOf(d)].find(x => x && x.kind !== "image" && !isPattern(x))
+    // A piece lifted out of a real flag (its eagle) is that flag's own artwork: nothing to swap it for.
+    const o = [mainCharge(d), ...chargesOf(d), ...visibleOf(d)].find(x => x && x.kind !== "image" && x.kind !== "piece" && !isPattern(x))
     if (!o) return null
     let next: Overlay, lines: string[]
     if (o.kind === "emblem") {

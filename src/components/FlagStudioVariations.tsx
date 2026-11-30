@@ -62,7 +62,7 @@ function tileMarkup(d: Design, text: string, uid: string): { html: string; h: nu
   const { url, h } = baseImage(d, text)
   const symbols = d.overlays.filter(o => !o.hidden).map(o => {
     const id = `${uid}${o.id}`
-    const body = (o.kind === "arms" ? armsPreviewInner(o, id) : overlayBody(o, id)) || (o.kind === "arms" || o.kind === "emblem" ? placeholder(o) : "")
+    const body = (o.kind === "arms" ? armsPreviewInner(o, id) : overlayBody(o, id)) || (o.kind === "arms" || o.kind === "emblem" || o.kind === "piece" ? placeholder(o) : "")
     return body ? `<g transform="${overlayTransform(o, false)}">${body}</g>` : ""
   }).join("")
   return { html: `<image href="${url}" x="0" y="0" width="${FLAG_W}" height="${h}" preserveAspectRatio="none"/>${symbols}`, h }
@@ -136,7 +136,7 @@ export default function FlagStudioVariations({ design, baseText, context, canUnd
     if (!riffs) return
     let live = true
     const bump = () => { if (live) setTick(t => t + 1) }
-    const need = [design, ...riffs.map(r => r.design)].filter(d => d.overlays.some(o => o.kind === "emblem" || o.kind === "arms"))
+    const need = [design, ...riffs.map(r => r.design)].filter(d => d.overlays.some(o => o.kind === "emblem" || o.kind === "arms" || o.kind === "piece"))
     if (need.length) Promise.all(need.map(d => ensureEmblems(d, bump))).then(bump)
     return () => { live = false }
   }, [riffs, design])

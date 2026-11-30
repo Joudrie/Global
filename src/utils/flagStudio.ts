@@ -31,7 +31,7 @@ export type SymbolKind =
 
 export interface Overlay {
   id: string
-  kind: SymbolKind | "emblem" | "image" | "arms" | "pattern"
+  kind: SymbolKind | "emblem" | "image" | "arms" | "pattern" | "piece"
   emblem?: string // emblem code when kind is "emblem"
   arms?: string   // a country's code ("fr") when kind is "arms": its current coat of arms
   src?: string    // an uploaded picture (data URL) when kind is "image"
@@ -53,10 +53,30 @@ export interface Overlay {
   // Many stars as one shape (kind "pattern"): a ring, rows, an arc, a line or
   // the Southern Cross, how many stars and which star (src/utils/starPatterns.ts).
   pattern?: StarPattern
+  // Part of a real flag's own artwork lifted out to move freely (kind
+  // "piece"): Albania's eagle, Mexico's eagle, Spain's coat of arms.
+  piece?: Piece
 }
 
-/** A part's fill / stroke override, and `h` when it's hidden in Layers. */
-export interface PartColor { f?: string; s?: string; h?: 1 }
+/** A part's fill / stroke override, `h` when it's hidden in Layers, and `x`
+ *  when it's been lifted out of the flag into a layer of its own (a "piece"
+ *  overlay draws it now). */
+export interface PartColor { f?: string; s?: string; h?: 1; x?: 1 }
+
+/** Shapes of a real flag's artwork lifted out of it into one layer, drawn
+ *  from the flag's own file exactly as they were, so they look the same until
+ *  they're moved. The flag's parts stay put in the file and are marked `x`. */
+export interface Piece {
+  from: string        // the base they came from ("real:al")
+  ids: number[]       // their part numbers there, in paint order
+  n: number           // how many parts that file has: another file never stands in
+  fh: number          // the flag's height then (a 1000-wide flag): drawn at that shape
+  c: [number, number] // their box's centre then, in flag units
+  s: number           // their box's longer side then: an overlay this size draws them as they were
+  w: number; h: number // their box then
+  e?: 1               // it's the flag's emblem (the eagle, the coat of arms), not just some of its shapes
+  cols?: Record<string, PartColor> // colour changes (f, s) by part number: theirs, and those of shapes they draw copies of
+}
 
 /** Outline thickness, as a percentage of a symbol's size. Detailed artwork
  *  (emblems, arms, pictures) starts thinner: its feathers and scrolls are thin. */
@@ -91,7 +111,7 @@ export interface Design {
   parts: Record<string, PartColor>
   overlays: Overlay[]
   updated: number
-  edited?: boolean // only edited designs are kept in My flags
+  edited?: boolean // changed since it was a template, a random flag or a shared one: leaving without saving asks first
 }
 
 export const FLAG_W = 1000
@@ -383,6 +403,7 @@ export function mirrorOverlay(o: Overlay): Overlay {
  *  each draw it with their own. */
 export function overlayBody(o: Overlay, uid = o.id): string {
   if (o.kind === "pattern") return patternBody(o, uid)
+  if (o.kind === "piece") return pieceInner(o, uid)
   if (o.kind === "emblem") return emblemInner(o, uid)
   if (o.kind === "image") return imageInner(o, uid)
   if (o.kind === "arms") return armsInner(o, uid)
@@ -475,12 +496,14 @@ export function loadEmblem(code: string): Promise<string> {
   return p
 }
 
-/** Load every emblem and coat of arms a design uses, so it can be composed
- *  synchronously. One that fails to load is left out, never an error.
- *  `onPicture`: a slow coat of arms' stand-in picture arrived (see loadArmsArt). */
+/** Load every emblem, coat of arms and lifted-out piece's flag a design uses,
+ *  so it can be composed synchronously. One that fails to load is left out,
+ *  never an error. `onPicture`: a slow coat of arms' stand-in picture arrived
+ *  (see loadArmsArt). */
 export const ensureEmblems = (d: Pick<Design, "overlays">, onPicture?: () => void) =>
   Promise.all([
     ...d.overlays.filter(o => o.kind === "emblem" && o.emblem).map(o => loadEmblem(o.emblem!).catch(() => "")),
+    ...[...new Set(d.overlays.flatMap(o => (o.kind === "piece" && o.piece ? [o.piece.from] : [])))].map(b => loadBase({ base: b }).catch(() => "")),
     ...[...new Set(d.overlays.filter(o => o.kind === "arms" && o.arms).map(o => armsCode(o.arms!)))].map(c => loadArmsArt(c, onPicture).catch(() => null)),
   ])
 
@@ -532,6 +555,7 @@ const tinted = (o: Overlay, body: string, uid = o.id) => {
 /** Width and height of any overlay's artwork in flag units. */
 export function overlaySize(o: Overlay): { w: number; h: number } {
   if (o.kind === "emblem") return emblemSize(o)
+  if (o.kind === "piece" && o.piece) { const k = o.size / o.piece.s; return { w: o.piece.w * k, h: o.piece.h * k } }
   if (o.kind === "pattern") { const b = patternOf(o).box; return { w: b.w * o.size / 2, h: b.h * o.size / 2 } }
   if (o.kind === "image" || o.kind === "arms") {
     // A coat of arms goes by its drawing once loaded (the SVG, else the
@@ -1194,7 +1218,7 @@ export function loadBase(d: Pick<Design, "base" | "ratio" | "stripes">): Promise
   }).then(t => { if (!t.includes("<svg")) throw new Error("not svg"); return t })
   const quizArt = () => get(`/flags/${code}.svg`).catch(() => get(`https://flagcdn.com/${code}.svg`))
   const real = base.startsWith("real:") ? STUDIO_FLAGS[code] : undefined
-  p = real ? get(real[0]).catch(quizArt) : quizArt()
+  p = (real ? get(real[0]).catch(quizArt) : quizArt()).then(t => { primeBase(base, t); return t })
   p.catch(() => baseCache.delete(base))
   baseCache.set(base, p)
   return p
@@ -1245,12 +1269,9 @@ function parsedCopy(text: string): Document {
   return doc.cloneNode(true) as Document
 }
 
-/** The base flag as an SVG string sized FLAG_W wide, with every part numbered
- *  (data-p) and the design's colour changes applied. */
-export function composeBase(text: string, parts: Record<string, PartColor>, ratio?: number): { svg: string; h: number } {
-  const doc = parsedCopy(text)
-  const root = doc.documentElement
-  if (!root || root.nodeName !== "svg") return { svg: "", h: Math.round(FLAG_W * 2 / 3) }
+/** Size a flag file's root FLAG_W wide (stretched to `ratio` when one is
+ *  chosen) and say how tall it came out. */
+function fitRoot(root: Element, ratio?: number): number {
   let vb = (root.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number)
   // Like a browser: width/height set the shape when both are given in plain
   // units (Qatar stretches a 75×18 viewBox to 1400×550), else the viewBox.
@@ -1268,25 +1289,458 @@ export function composeBase(text: string, parts: Record<string, PartColor>, rati
   root.setAttribute("x", "0")
   root.setAttribute("y", "0")
   root.setAttribute("preserveAspectRatio", "none")
+  return h
+}
+
+/** A part's colour changes, laid on its own style. */
+function paintPart(el: Element, o: PartColor | undefined) {
+  if (!o || !(o.f || o.s)) return
+  let style = el.getAttribute("style") || ""
+  if (o.f) style += `;fill:${o.f}`
+  if (o.s) style += `;stroke:${o.s}`
+  el.setAttribute("style", style.replace(/^;/, ""))
+}
+
+/** Where nothing is drawn in place: shapes in these are only drawn through copies, or clip. */
+const PAINTS_NOWHERE = "defs, symbol, pattern, marker, clipPath, mask"
+const useRef = (u: Element) => (u.getAttribute("href") ?? u.getAttribute("xlink:href") ?? "").replace(/^#/, "")
+/** Every id a <use> in the file draws. */
+const usedIds = (root: Element) => new Set(Array.from(root.querySelectorAll("use")).map(useRef))
+function defsOf(root: Element): Element {
+  let defs = Array.from(root.children).find(c => c.tagName === "defs")
+  if (!defs) { defs = root.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "defs"); root.insertBefore(defs, root.firstChild) }
+  return defs
+}
+
+/** <use> copies of shapes drawn in place (China's small stars are copies of
+ *  its big one; Micronesia's of a group holding its first star) draw from a
+ *  copy of their target kept in <defs> instead, so taking shapes away from
+ *  where they're drawn never takes them out of the copies. Only targets that
+ *  hold one of `going` when it's given; every in-place target when it isn't.
+ *  A copy loses its part numbers: it's drawn only through its <use>s. */
+function detachUses(root: Element, going?: Set<Element>) {
+  if (going && !going.size) return
+  const byId = new Map<string, Element>()
+  root.querySelectorAll("[id]").forEach(el => { const id = el.getAttribute("id")!; if (!byId.has(id)) byId.set(id, el) })
+  // Everything that holds a shape that's going (the shape itself included).
+  const holds = new Set<Element>()
+  for (const g of going ?? []) for (let e: Element | null = g; e && e !== root && !holds.has(e); e = e.parentElement) holds.add(e)
+  const copies = new Map<Element, string>()
+  let n = 0
+  for (const u of Array.from(root.querySelectorAll("use"))) {
+    if (going?.has(u)) continue
+    const t = byId.get(useRef(u))
+    if (!t || t.closest(PAINTS_NOWHERE) || (going && !holds.has(t))) continue
+    let id = copies.get(t)
+    if (!id) {
+      const k = n++, suffix = `--copy${k}`
+      id = `${t.getAttribute("id")}${suffix}`
+      const c = t.cloneNode(true) as Element
+      // Ids inside the copy get the same suffix, and so do the copy's own references to them.
+      const inner = new Set<string>()
+      for (const x of [c, ...Array.from(c.querySelectorAll("*"))]) {
+        for (const a of ["data-p", "data-q", "data-i", "data-h", "data-box"]) x.removeAttribute(a)
+        const xid = x.getAttribute("id")
+        if (xid) { inner.add(xid); x.setAttribute("id", `${xid}${suffix}`) }
+      }
+      for (const x of [c, ...Array.from(c.querySelectorAll("*"))]) {
+        for (const a of Array.from(x.attributes)) {
+          const v = a.value
+          const ref = /^#(.+)$/.exec(v)?.[1]
+          if ((a.name === "href" || a.name === "xlink:href") && ref && inner.has(ref)) a.value = `#${ref}${suffix}`
+          else if (v.includes("url(#")) a.value = v.replace(/url\(#([^)]+)\)/g, (m, r: string) => (inner.has(r) ? `url(#${r}${suffix})` : m))
+        }
+      }
+      defsOf(root).appendChild(c)
+      copies.set(t, id)
+    }
+    for (const a of ["href", "xlink:href"]) if (u.hasAttribute(a)) u.setAttribute(a, `#${id}`)
+  }
+}
+
+/** The base flag as an SVG string sized FLAG_W wide, with every part numbered
+ *  (data-p) and the design's colour changes applied. Parts lifted out into a
+ *  layer of their own (`x`) aren't drawn here any more. */
+export function composeBase(text: string, parts: Record<string, PartColor>, ratio?: number): { svg: string; h: number } {
+  const doc = parsedCopy(text)
+  const root = doc.documentElement
+  if (!root || root.nodeName !== "svg") return { svg: "", h: Math.round(FLAG_W * 2 / 3) }
+  const h = fitRoot(root, ratio)
+  const lifted: Element[] = []
   partElements(root).forEach((el, i) => {
     el.setAttribute("data-p", String(i))
     const o = parts[i]
     if (!o) return
-    let style = el.getAttribute("style") || ""
-    if (o.f) style += `;fill:${o.f}`
-    if (o.s) style += `;stroke:${o.s}`
+    // A lifted part keeps its colour for copies of it the flag still draws (China's small stars).
+    paintPart(el, o)
+    if (o.x) { lifted.push(el); return }
     // Hidden in Layers: still there (and still measurable), never painted.
-    if (o.h) { style += ";visibility:hidden"; el.setAttribute("data-h", "1") }
-    el.setAttribute("style", style.replace(/^;/, ""))
+    if (o.h) { el.setAttribute("style", `${el.getAttribute("style") ? `${el.getAttribute("style")};` : ""}visibility:hidden`); el.setAttribute("data-h", "1") }
   })
+  const going = lifted.filter(el => !el.closest(PAINTS_NOWHERE))
+  if (going.length) {
+    detachUses(root, new Set(going))
+    for (const el of going) el.remove()
+  }
   return { svg: new XMLSerializer().serializeToString(root), h }
 }
 
 /** The finished flag (base plus symbols) as one standalone SVG document. */
 export function composeFull(text: string, d: Pick<Design, "parts" | "overlays" | "ratio"> & { base?: string }): { svg: string; h: number } {
+  // Pieces lifted out of this flag draw from the same text.
+  if (typeof d.base === "string") primeBase(d.base, text)
   const { svg, h } = composeBase(text, typeof d.base === "string" ? migrateParts(d.base, d.parts) : d.parts, d.ratio)
   const out = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${FLAG_W} ${h}" width="${FLAG_W}" height="${h}">${svg}${d.overlays.map(o => overlayMarkup(o)).join("")}</svg>`
   return { svg: out, h }
+}
+
+// ── Pieces: part of a real flag lifted out ────────────────────────────────
+// Albania's eagle is two shapes of the flag's own artwork, not a symbol laid
+// on it: it can be recoloured but not moved. Lifting it out (a drag on it, or
+// "Move the eagle") moves those shapes into a layer of their own, a "piece"
+// overlay that draws them from the same file, in the same place, size and
+// colours, so nothing changes until it's moved. In the flag their parts are
+// marked `x` and left out. Only real flags have pieces: a layout's shapes
+// are symbols already.
+
+/** Flag files as loaded, by base, so a piece draws without waiting. */
+const baseTexts = new Map<string, string>()
+export function primeBase(base: string, text: string) {
+  if (canLift(base) && baseTexts.get(base) !== text) baseTexts.set(base, text)
+}
+/** Whether a base's shapes can be lifted out: real flags, not layouts or stripes. */
+export function canLift(base: string) { return /^(real|flag):/.test(base) }
+
+/** One shape of a flag as laid out: its box in flag units, how much drawing
+ *  it holds (its path data), and whether it's a plain rectangle. */
+export interface LiftPart { i: number; x: number; y: number; w: number; h: number; detail: number; rect?: boolean }
+/** Shapes that belong together (an eagle's feathers), to lift out as one.
+ *  `emblem`: the flag's emblem, the most detailed group. */
+export interface LiftGroup { ids: number[]; box: [number, number, number, number]; emblem: boolean }
+
+/** The shapes of a W × H flag that can be lifted out, in groups, most detailed
+ *  first. Like the Emblems library's cut (scripts/flags/emblems.mjs): what
+ *  spans the flag is its field (stripes, crosses, triangles, a background,
+ *  and a plain rectangle a twelfth of it or more, like the Dominican
+ *  Republic's quarters); the rest goes together where shapes touch or nearly
+ *  touch. Too many shapes to sort: none. */
+export function liftGroups(parts: LiftPart[], W: number, H: number): LiftGroup[] {
+  const A = W * H
+  const field = (q: LiftPart) => q.w >= W * 0.97 || q.h >= H * 0.97 || q.w * q.h >= A * 0.45 || (!!q.rect && q.w * q.h >= A * 0.08)
+  // A straight line has no width (or height) but still shows: it counts, as long as it has a length.
+  const keep = parts.filter(q => q.w >= 0 && q.h >= 0 && q.w + q.h > 0 && Number.isFinite(q.x + q.y + q.w + q.h) && !field(q)).sort((a, b) => a.x - b.x)
+  if (!keep.length || keep.length > 4000) return []
+  const gap = W * 0.015
+  const up = keep.map((_, i) => i)
+  const root = (i: number): number => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i] } return i }
+  for (let i = 0; i < keep.length; i++) {
+    const a = keep[i]
+    for (let j = i + 1; j < keep.length && keep[j].x - gap < a.x + a.w; j++) {
+      const b = keep[j]
+      if (a.y - gap < b.y + b.h && b.y - gap < a.y + a.h) up[root(i)] = root(j)
+    }
+  }
+  const by = new Map<number, LiftPart[]>()
+  keep.forEach((q, i) => { const r = root(i); by.set(r, [...(by.get(r) ?? []), q]) })
+  const groups = [...by.values()].map(ps => {
+    const x0 = Math.min(...ps.map(q => q.x)), y0 = Math.min(...ps.map(q => q.y))
+    const x1 = Math.max(...ps.map(q => q.x + q.w)), y1 = Math.max(...ps.map(q => q.y + q.h))
+    return { ids: ps.map(q => q.i).sort((a, b) => a - b), box: [x0, y0, x1 - x0, y1 - y0] as [number, number, number, number],
+      score: ps.reduce((n, q) => n + q.detail + 40, 0), area: ((x1 - x0) * (y1 - y0)) / A }
+  }).sort((a, b) => b.score - a.score || a.ids[0] - b.ids[0])
+  return groups.map((g, k) => ({ ids: g.ids, box: g.box, emblem: k === 0 && g.score >= 900 && g.area >= 0.004 && g.area <= 0.7 }))
+}
+
+/** Where a clip path lets a shape show, on screen: Brazil's motto band is a
+ *  wide arc cut to the globe, so it's the globe's size, not the arc's. */
+function clipRect(el: Element, svg: Element): { left: number; top: number; right: number; bottom: number } | null {
+  for (let e: Element | null = el; e && e !== svg; e = e.parentElement) {
+    const ref = e.getAttribute("clip-path") || (e as SVGElement).style?.clipPath || ""
+    const id = ref.match(/url\(\s*["']?#([^"')]+)["']?\s*\)/)?.[1]
+    const cp = id ? svg.querySelector(`[id="${id.replace(/["\\]/g, "")}"]`) : null
+    const ctm = (e as SVGGraphicsElement).getScreenCTM?.()
+    if (!cp || !ctm || cp.getAttribute("clipPathUnits") === "objectBoundingBox") continue
+    const own = (x: Element) => (x as SVGGraphicsElement).transform?.baseVal?.consolidate()?.matrix
+    const cpm = own(cp), m0 = cpm ? ctm.multiply(cpm) : ctm
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity
+    for (const c of Array.from(cp.children)) {
+      if (!(c as SVGGraphicsElement).getBBox) continue
+      let b: DOMRect
+      try { b = (c as SVGGraphicsElement).getBBox() } catch { continue }
+      const cm = own(c), m = cm ? m0.multiply(cm) : m0
+      for (const [x, y] of [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]]) {
+        const q = new DOMPoint(x, y).matrixTransform(m)
+        left = Math.min(left, q.x); right = Math.max(right, q.x); top = Math.min(top, q.y); bottom = Math.max(bottom, q.y)
+      }
+    }
+    return Number.isFinite(left) ? { left, top, right, bottom } : null
+  }
+  return null
+}
+
+/** The shapes of the flag drawn in `host` (the editor's base), in flag units,
+ *  for liftGroups: each one where it shows (inside its clip path, if any).
+ *  Hidden ones and ones kept for copies (<defs>) are left out. */
+export function liftParts(host: Element): { parts: LiftPart[]; W: number; H: number; shared: number[] } | null {
+  const svg = host.querySelector("svg")
+  const a = svg?.getBoundingClientRect()
+  if (!svg || !a || a.width <= 0 || a.height <= 0) return null
+  const k = FLAG_W / a.width
+  const parts: LiftPart[] = []
+  // Shapes drawn elsewhere by a <use> (or only there, from <defs>): a piece
+  // keeps their colours for its own copies of them (see liftPieces).
+  const refs = usedIds(svg)
+  const shared: number[] = []
+  const copied = (el: Element) => { for (let e: Element | null = el; e && e !== svg; e = e.parentElement) { const id = e.getAttribute("id"); if (id && refs.has(id)) return true } return false }
+  host.querySelectorAll("[data-p]").forEach(el => {
+    if (el.closest("defs, symbol, pattern, marker") || copied(el)) shared.push(Number(el.getAttribute("data-p")))
+    if (el.hasAttribute("data-h") || el.closest("defs, symbol, pattern, marker")) return
+    const box = el.getBoundingClientRect(), clip = clipRect(el, svg)
+    const l = Math.max(box.left, clip?.left ?? -Infinity), t = Math.max(box.top, clip?.top ?? -Infinity)
+    const r = { left: l, top: t, width: Math.max(0, Math.min(box.right, clip?.right ?? Infinity) - l), height: Math.max(0, Math.min(box.bottom, clip?.bottom ?? Infinity) - t) }
+    const d = (el.getAttribute("d") ?? "") + (el.getAttribute("points") ?? "")
+    parts.push({ i: Number(el.getAttribute("data-p")), x: (r.left - a.left) * k, y: (r.top - a.top) * k, w: r.width * k, h: r.height * k, detail: d.length,
+      ...(el.tagName === "rect" || (/^(path|polygon)$/.test(el.tagName) && d.length < 60 && !/[aAcCqQsStT]/.test(d)) ? { rect: true } : {}) })
+  })
+  return { parts, W: FLAG_W, H: a.height * k, shared }
+}
+
+/** The design with group `g` lifted out of its flag (drawn `fh` tall, from a
+ *  file of `n` parts) into a new piece overlay with id `id`. It goes at the
+ *  bottom of the layers, under every symbol, so it's drawn just as it was.
+ *  `shared`: parts its shapes may draw copies of (liftParts), whose colours
+ *  it keeps too. */
+export function liftPieces(d: Design, g: Pick<LiftGroup, "ids" | "box"> & { emblem?: boolean }, fh: number, n: number, id = newId(), shared: number[] = []): Design {
+  const ids = [...new Set(g.ids)].filter(i => Number.isInteger(i) && i >= 0 && i < n).sort((a, b) => a - b)
+  const [bx, by, bw, bh] = g.box
+  if (!ids.length || !canLift(d.base) || !(bw > 0 && bh > 0)) return d
+  const parts = { ...migrateParts(d.base, d.parts) }
+  const cols: Record<string, PartColor> = {}
+  for (const i of ids) {
+    const { f, s } = parts[i] ?? {}
+    const c = { ...(f ? { f } : {}), ...(s ? { s } : {}) }
+    if (f || s) cols[i] = c
+    // Its colour stays on the flag's part only where the flag still draws copies of it.
+    parts[i] = { ...(shared.includes(i) ? c : {}), x: 1 }
+  }
+  for (const i of shared) {
+    const { f, s } = parts[i] ?? {}
+    if (!cols[i] && i >= 0 && i < n && (f || s)) cols[i] = { ...(f ? { f } : {}), ...(s ? { s } : {}) }
+  }
+  const piece: Piece = {
+    from: d.base, ids, n, fh: Math.round(fh), c: [Math.round(bx + bw / 2), Math.round(by + bh / 2)],
+    s: Math.max(1, Math.ceil(Math.max(bw, bh))), w: +bw.toFixed(1), h: +bh.toFixed(1),
+    ...(g.emblem ? { e: 1 as const } : {}), ...(Object.keys(cols).length ? { cols } : {}),
+  }
+  const o: Overlay = { id, kind: "piece", piece, x: piece.c[0], y: piece.c[1], size: piece.s, rot: 0, color: "" }
+  return { ...d, parts, overlays: [o, ...d.overlays] }
+}
+
+/** Whether a piece can go back into the flag: it came from this one, and its shapes are still out. */
+export const canPutBack = (d: Pick<Design, "base" | "parts">, o: Overlay) =>
+  o.kind === "piece" && !!o.piece && o.piece.from === d.base && o.piece.ids.some(i => !!d.parts[i]?.x)
+
+/** The piece's shapes back in the flag where they were, in the colours they
+ *  have, and its layer gone. The same design when it can't go back. */
+export function putBackPiece(d: Design, id: string): Design {
+  const o = d.overlays.find(x => x.id === id)
+  if (!o || !canPutBack(d, o)) return d
+  const p = o.piece!
+  const parts = { ...d.parts }
+  for (const i of p.ids) {
+    if (!parts[i]?.x) continue
+    const c = p.cols?.[i] ?? parts[i]
+    if (c && (c.f || c.s)) parts[i] = { ...(c.f ? { f: c.f } : {}), ...(c.s ? { s: c.s } : {}) }
+    else delete parts[i]
+  }
+  return { ...d, parts, overlays: d.overlays.filter(x => x.id !== id) }
+}
+
+/** The piece with one of its shapes' fill or outline colour changed, or (null) given back its own. */
+export function pieceSetColour(o: Overlay, i: number, prop: "f" | "s", hex: string | null): Overlay {
+  if (o.kind !== "piece" || !o.piece || !o.piece.ids.includes(i)) return o
+  const { [i]: old, ...rest } = o.piece.cols ?? {}
+  const next: PartColor = { ...old }
+  if (hex && HEX.test(hex)) next[prop] = hex.toLowerCase(); else delete next[prop]
+  const cols = { ...rest, ...(next.f || next.s ? { [i]: next } : {}) }
+  const { cols: _gone, ...piece } = o.piece
+  return { ...o, piece: Object.keys(cols).length ? { ...piece, cols } : piece }
+}
+
+// What the emblems lifted out of real flags are, for "Move the eagle".
+// Anything else detailed is an "emblem"; a few plain shapes are "shapes".
+const PIECE_THINGS: Record<string, string> = {
+  al: "eagle", mx: "eagle", eg: "eagle", zm: "eagle", ug: "crane", zw: "bird", pg: "bird of paradise", ki: "frigatebird",
+  bt: "dragon", lk: "lion", cy: "island", kz: "sun and eagle", lb: "cedar", ca: "maple leaf", br: "globe", tr: "crescent and star",
+  ar: "sun", uy: "sun", kh: "temple", np: "sun and moon", by: "ornament",
+  rs: "coat of arms", me: "coat of arms", es: "coat of arms", pt: "coat of arms", ec: "coat of arms", ad: "coat of arms", md: "coat of arms",
+  sm: "coat of arms", gt: "coat of arms", sv: "coat of arms", ni: "coat of arms", cr: "coat of arms", do: "coat of arms", bo: "coat of arms",
+  hr: "coat of arms", sk: "coat of arms", si: "coat of arms", fj: "coat of arms", ht: "coat of arms", pe: "coat of arms", ve: "coat of arms",
+  mt: "George Cross", li: "crown", va: "keys and tiara", af: "emblem", ir: "emblem", sa: "inscription",
+}
+/** What a piece is called: "eagle", "coat of arms", "emblem", or "shape(s)" for plain bits of the flag. */
+export function pieceThing(p: Pick<Piece, "from" | "ids" | "e">): string {
+  if (p.e) return PIECE_THINGS[p.from.replace(/^(real|flag):/, "")] ?? "emblem"
+  return p.ids.length === 1 ? "shape" : "shapes"
+}
+
+const pieceCache = new Map<string, string | null>()
+const keyHash = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36) }
+
+/** The piece's shapes on their own: the flag file at the shape it was then,
+ *  with every other shape left out. Null until the file loads, or when the
+ *  file isn't the one it came from. */
+function pieceMarkup(p: Piece): string | null {
+  const text = baseTexts.get(p.from)
+  if (!text) return null
+  const key = `${p.from}|${text.length}|${p.fh}|${p.n}|${p.ids.join(",")}|${p.cols ? JSON.stringify(p.cols) : ""}`
+  if (pieceCache.has(key)) {
+    const hit = pieceCache.get(key) ?? null
+    pieceCache.delete(key); pieceCache.set(key, hit)
+    return hit
+  }
+  let out: string | null = null
+  try { out = buildPiece(text, p) } catch { out = null }
+  pieceCache.set(key, out)
+  if (pieceCache.size > 16) pieceCache.delete(pieceCache.keys().next().value!)
+  return out
+}
+
+// Shapes of the flag drawn over the piece's shapes cover them where they
+// overlap (Malawi's red stripe hides the bottom of its rising sun), so the
+// piece is cut by them, in its own frame, through masks: what it shows is
+// what showed on the flag, wherever it's moved. Its shapes go in runs between
+// the shapes drawn over them, each run cut only by what's drawn after it.
+const SVG_NS = "http://www.w3.org/2000/svg"
+function buildPiece(text: string, p: Piece): string | null {
+  const doc = parsedCopy(text)
+  const root = doc.documentElement
+  if (!root || root.nodeName !== "svg") return null
+  fitRoot(root, FLAG_W / p.fh)
+  const els = partElements(root)
+  if (els.length !== p.n) return null
+  const keep = new Set(p.ids)
+  const first = Math.min(...p.ids)
+  const shown = (el: Element) => !el.closest(PAINTS_NOWHERE)
+  // Colours go on its shapes, and on shapes it draws copies of (in <defs>, or
+  // in place through a <use>): a copy shows the colour it had on the flag.
+  els.forEach((el, i) => {
+    el.setAttribute("data-i", String(i))
+    if (keep.has(i)) el.setAttribute("data-q", String(i))
+    paintPart(el, p.cols?.[i])
+  })
+  detachUses(root)
+  const over = els.flatMap((el, i) => (i > first && !keep.has(i) && shown(el) ? [i] : []))
+  const runs: { ids: Set<number>; cut: Set<number> }[] = []
+  let run: number[] = []
+  for (let i = first; i < els.length; i++) {
+    if (keep.has(i)) run.push(i)
+    else if (run.length && shown(els[i])) { runs.push({ ids: new Set(run), cut: new Set(over.filter(j => j >= i)) }); run = [] }
+  }
+  if (run.length) runs.push({ ids: new Set(run), cut: new Set() })
+  const template = root.cloneNode(true) as Element
+  /** The flag with only these shapes drawn (and everything that only clips, fills or is copied). */
+  const only = (ids: Set<number>) => {
+    const c = template.cloneNode(true) as Element
+    c.querySelectorAll("[data-i]").forEach(el => { if (!ids.has(Number(el.getAttribute("data-i"))) && shown(el)) el.remove() })
+    c.querySelectorAll("image, foreignObject").forEach(el => { if (shown(el)) el.remove() })
+    return c
+  }
+  const mk = (tag: string, attrs: Record<string, string>) => {
+    const el = doc.createElementNS(SVG_NS, tag)
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v)
+    return el
+  }
+  const vb = (root.getAttribute("viewBox") || "0 0 1 1").trim().split(/[\s,]+/).map(Number)
+  const region = { x: String(vb[0] - vb[2]), y: String(vb[1] - vb[3]), width: String(vb[2] * 3), height: String(vb[3] * 3) }
+  // The flag's own <defs> and styles stay once; each run is a copy of the flag with just its shapes.
+  for (const c of Array.from(root.childNodes)) if (!(c instanceof Element) || !/^(defs|style)$/i.test(c.tagName)) c.remove()
+  const defs = defsOf(root)
+  if (runs.some(r => r.cut.size)) {
+    const black = mk("filter", { id: "lift-black", ...region, filterUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" })
+    black.appendChild(mk("feColorMatrix", { type: "matrix", values: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" }))
+    defs.appendChild(black)
+  }
+  runs.forEach((r, k) => {
+    const body = only(r.ids)
+    body.querySelectorAll("defs, style").forEach(el => el.remove())
+    const g = mk("g", {})
+    for (const c of Array.from(body.childNodes)) g.appendChild(c)
+    if (r.cut.size) {
+      // What's drawn over this run, as it's drawn, turned black in a mask.
+      const cover = only(r.cut)
+      cover.querySelectorAll("defs, style, title, desc, metadata").forEach(el => el.remove())
+      cover.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"))
+      cover.querySelectorAll("[data-q]").forEach(el => el.removeAttribute("data-q"))
+      const mask = mk("mask", { id: `lift-cover-${k}`, maskUnits: "userSpaceOnUse", ...region })
+      mask.appendChild(mk("rect", { ...region, fill: "#fff" }))
+      const ink = mk("g", { filter: "url(#lift-black)" })
+      for (const c of Array.from(cover.childNodes)) ink.appendChild(c)
+      mask.appendChild(ink)
+      defs.appendChild(mask)
+      g.setAttribute("mask", `url(#lift-cover-${k})`)
+    }
+    root.appendChild(g)
+  })
+  root.querySelectorAll("[data-i]").forEach(el => el.removeAttribute("data-i"))
+  // Its ids apart from the flag's own, so a recoloured copy never points at the flag's.
+  const pre = `pc${keyHash(`${p.from}|${p.fh}|${p.ids.join()}|${JSON.stringify(p.cols ?? {})}`)}-`
+  return new XMLSerializer().serializeToString(root)
+    .replace(/\sid="([^"]+)"/g, ` id="${pre}$1"`)
+    .replace(/url\(#([^)]+)\)/g, `url(#${pre}$1)`)
+    .replace(/(\s(?:xlink:)?href)="#([^"]+)"/g, `$1="#${pre}$2"`)
+}
+
+/** How many parts a flag file has (partElements), which a piece keeps to
+ *  know its file again. */
+const partCounts = new Map<string, number>()
+export function partCount(text: string): number {
+  let n = partCounts.get(text)
+  if (n === undefined) {
+    const root = parsedCopy(text).documentElement
+    n = root && root.nodeName === "svg" ? partElements(root).length : 0
+    partCounts.set(text, n)
+    if (partCounts.size > 8) partCounts.delete(partCounts.keys().next().value!)
+  }
+  return n
+}
+
+/** A piece in its own frame (centred on 0,0): tinted if it has a colour, traced if it's an outline. */
+export function pieceInner(o: Overlay, uid = o.id): string {
+  const p = o.piece
+  const m = p ? pieceMarkup(p) : null
+  if (!p || !m) return ""
+  const body = `<g transform="scale(${+(o.size / p.s).toFixed(5)}) translate(${-p.c[0]} ${-p.c[1]})">${m}</g>`
+  const { w, h } = overlaySize(o)
+  return o.outline ? traced(o, uid, w, h, body) : tinted(o, body, uid)
+}
+/** Whether a piece can be drawn: its flag's file has loaded, and it's the file it came from. */
+export const pieceReady = (o: Overlay) => !!o.piece && pieceMarkup(o.piece) !== null
+
+/** Part numbers as a link keeps them: runs of three or more as [first, last]. */
+export function packIds(ids: number[]): (number | [number, number])[] {
+  const s = [...new Set(ids)].sort((a, b) => a - b)
+  const out: (number | [number, number])[] = []
+  for (let i = 0; i < s.length;) {
+    let j = i
+    while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++
+    if (j - i >= 2) out.push([s[i], s[j]]); else for (let k = i; k <= j; k++) out.push(s[k])
+    i = j + 1
+  }
+  return out
+}
+/** Part numbers read back from a link (each under `n`), or null if any is malformed. */
+export function unpackIds(raw: unknown, n: number, max = 6000): number[] | null {
+  if (!Array.isArray(raw) || !raw.length) return null
+  const ok = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v < n
+  const out = new Set<number>()
+  for (const r of raw.slice(0, max)) {
+    if (ok(r)) out.add(r)
+    else if (Array.isArray(r) && r.length === 2 && ok(r[0]) && ok(r[1]) && r[0] <= r[1] && r[1] - r[0] <= max) for (let i = r[0]; i <= r[1]; i++) out.add(i)
+    else return null
+    if (out.size > max) return null
+  }
+  return [...out].sort((a, b) => a - b)
 }
 
 export const svgDataUri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
@@ -1457,7 +1911,7 @@ export function drawnSvg(d: Design): string {
   const w = vb ? +vb[1] : 900, hh = vb ? +vb[2] : 600
   const H = Math.round(FLAG_W * hh / w)
   const inner = body.replace(/^<svg[^>]*>/, `<svg width="${FLAG_W}" height="${H}" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none">`)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FLAG_W} ${H}" preserveAspectRatio="none">${inner}${d.overlays.filter(o => o.kind !== "emblem" && o.kind !== "arms").map(o => overlayMarkup(o)).join("")}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FLAG_W} ${H}" preserveAspectRatio="none">${inner}${d.overlays.filter(o => o.kind !== "emblem" && o.kind !== "arms" && o.kind !== "piece").map(o => overlayMarkup(o)).join("")}</svg>`
 }
 
 // ── Share links ────────────────────────────────────────────────────────────
@@ -1505,11 +1959,60 @@ function readNation(v: unknown): NationFacts | undefined {
   return Object.keys(out).length ? out : undefined
 }
 
+/** Part colours from a link (or a lifted piece's): f and s as "#rrggbb", and,
+ *  for the flag's own parts, h (hidden) and x (lifted out). */
+function readPartColours(raw: unknown, flags: boolean): Record<string, PartColor> {
+  const parts: Record<string, PartColor> = {}
+  if (!isPlain(raw)) return parts
+  for (const [k, v] of Object.entries(raw as Record<string, PartColor>).slice(0, 20000)) {
+    if (!/^\d{1,5}$/.test(k) || !v || typeof v !== "object") continue
+    const pc: PartColor = {}
+    if (typeof v.f === "string" && HEX.test(v.f)) pc.f = v.f
+    if (typeof v.s === "string" && HEX.test(v.s)) pc.s = v.s
+    if (flags && v.h === 1) pc.h = 1
+    if (flags && v.x === 1) pc.x = 1
+    if (pc.f || pc.s || pc.h || pc.x) parts[k] = pc
+  }
+  const lifted = flags ? unpackIds((raw as Record<string, unknown>).x, 100000, 20000) : null
+  for (const i of lifted ?? []) parts[i] = { ...parts[i], x: 1 }
+  return parts
+}
+
+/** A piece's shapes, box and colours as a link keeps them (see encodeDesign). */
+const linkPiece = (p: Piece) => ({
+  k: [packIds(p.ids), p.n, p.fh, p.c[0], p.c[1], p.s, p.w, p.h, ...(p.e ? [1] : [])],
+  ...(p.cols && Object.keys(p.cols).length ? { q: p.cols } : {}),
+})
+function readLinkPiece(from: unknown, k: unknown, q: unknown): Piece | null {
+  if (typeof from !== "string" || !canLift(from) || !/^(flag|real):[a-z0-9-]{1,24}$/.test(from) || !Array.isArray(k)) return null
+  const [raw, n, fh, cx, cy, sz, w, h, e] = k as unknown[]
+  const num = (v: unknown, lo: number, hi: number): v is number => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi
+  if (!num(n, 1, 100000) || !num(fh, 20, 5000) || !num(cx, -5000, 5000) || !num(cy, -5000, 5000) || !num(sz, 1, 5000) || !num(w, 0.1, 5000) || !num(h, 0.1, 5000)) return null
+  const ids = unpackIds(raw, Math.round(n))
+  if (!ids) return null
+  // Its own shapes' colours, and those of shapes it draws copies of.
+  const cols = Object.fromEntries(Object.entries(readPartColours(q, false)).filter(([i]) => Number(i) < n))
+  return { from, ids, n: Math.round(n), fh: Math.round(fh), c: [Math.round(cx), Math.round(cy)], s: Math.round(sz), w: +w.toFixed(1), h: +h.toFixed(1),
+    ...(e === 1 ? { e: 1 as const } : {}), ...(Object.keys(cols).length ? { cols } : {}) }
+}
+
+/** The flag's part colours as a link keeps them. Parts lifted out into a
+ *  piece (only `x`, often hundreds: Ecuador's coat of arms) ride together as
+ *  one list of part numbers, `x`, which a link from before pieces never has. */
+function linkParts(parts: Record<string, PartColor>): Record<string, unknown> {
+  const out: Record<string, unknown> = {}, lifted: number[] = []
+  for (const [k, v] of Object.entries(parts)) {
+    if (v?.x && !v.f && !v.s && !v.h) lifted.push(Number(k)); else out[k] = v
+  }
+  if (lifted.length) out.x = packIds(lifted)
+  return out
+}
+
 export function encodeDesign(d: Design): string {
   const payload = {
     n: d.name.slice(0, 60),
     b: d.base,
-    p: migrateParts(d.base, d.parts),
+    p: linkParts(migrateParts(d.base, d.parts)),
     // [kind, x, y, size, rot, colour] plus the emblem's code, or the country
     // whose coat of arms it is: ["arms", 500, 333, 400, 0, "", "fr"], or a
     // star pattern's kind, count and points: ["pattern", 500, 333, 520, 0,
@@ -1517,12 +2020,18 @@ export function encodeDesign(d: Design): string {
     // only when needed, its options: {h: 1} hidden, {l: 6} outline thickness,
     // {fx: 1} / {fy: 1} flipped left to right / upside down,
     // and a coat of arms' edits, {x: ["cows"], c: {cows: "05f"}, a: {d52b1e: "0a0"}}
-    // (see linkEdits). Overlays stay in their layer order, bottom first.
-    o: d.overlays.filter(o => o.kind !== "image").map(o => {
+    // (see linkEdits). A piece lifted out of a real flag names that flag,
+    // with its shapes and box in {k: [parts, n, fh, cx, cy, s, w, h, e?]}
+    // (see Piece; parts as packIds writes them) and their colours in {q}:
+    // ["piece", 500, 357, 437, 0, "", "real:al", {k: [[1, 2], 3, 714, 500, 357, 437, 408, 436.2, 1]}].
+    // Overlays stay in their layer order, bottom first.
+    o: d.overlays.filter(o => o.kind !== "image" && (o.kind !== "piece" || o.piece)).map(o => {
       const opt = { ...(o.hidden ? { h: 1 } : {}), ...(o.outline ? { l: +o.outline.toFixed(1) } : {}),
-        ...(o.fx ? { fx: 1 } : {}), ...(o.fy ? { fy: 1 } : {}), ...(o.kind === "arms" ? linkEdits(o.edits) : {}) }
+        ...(o.fx ? { fx: 1 } : {}), ...(o.fy ? { fy: 1 } : {}), ...(o.kind === "arms" ? linkEdits(o.edits) : {}),
+        ...(o.kind === "piece" && o.piece ? linkPiece(o.piece) : {}) }
       return [o.kind, Math.round(o.x), Math.round(o.y), Math.round(o.size), Math.round(o.rot), o.color,
-        ...(o.kind === "arms" ? [armsCode(o.arms ?? "")] : o.kind === "pattern" ? [patternRef(cleanPattern(o.pattern))] : o.emblem ? [o.emblem] : []),
+        ...(o.kind === "arms" ? [armsCode(o.arms ?? "")] : o.kind === "pattern" ? [patternRef(cleanPattern(o.pattern))]
+          : o.kind === "piece" && o.piece ? [o.piece.from] : o.emblem ? [o.emblem] : []),
         ...(Object.keys(opt).length ? [opt] : [])]
     }),
     ...(d.ratio ? { r: +d.ratio.toFixed(4) } : {}),
@@ -1543,34 +2052,26 @@ export function decodeDesign(s: string): Design | null {
     const json = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))))
     const base = typeof json.b === "string" && (/^(flag|real|layout):[a-z0-9-]{1,24}$/.test(json.b) || json.b === "stripes") ? json.b : null
     if (!base) return null
-    const parts: Record<string, PartColor> = {}
-    if (json.p && typeof json.p === "object") {
-      for (const [k, v] of Object.entries(json.p as Record<string, PartColor>)) {
-        if (!/^\d{1,5}$/.test(k) || !v || typeof v !== "object") continue
-        const pc: PartColor = {}
-        if (typeof v.f === "string" && HEX.test(v.f)) pc.f = v.f
-        if (typeof v.s === "string" && HEX.test(v.s)) pc.s = v.s
-        if (v.h === 1) pc.h = 1
-        if (pc.f || pc.s || pc.h) parts[k] = pc
-      }
-    }
+    const parts = readPartColours(json.p, true)
     const overlays: Overlay[] = Array.isArray(json.o) ? (json.o as unknown[]).slice(0, 60).flatMap(raw => {
       if (!Array.isArray(raw)) return []
       const [kind, x, y, size, rot, color, ref] = raw
-      const isEmblem = kind === "emblem", isArms = kind === "arms", isPattern = kind === "pattern"
+      const isEmblem = kind === "emblem", isArms = kind === "arms", isPattern = kind === "pattern", isPiece = kind === "piece"
       // A kind this version doesn't know (from a newer one) is left out; the rest of the flag still opens.
-      if (!(SYMBOL_KINDS.has(kind as SymbolKind) || isEmblem || isArms || isPattern) || ![x, y, size, rot].every(n => typeof n === "number" && isFinite(n))) return []
-      if (typeof color !== "string" || !(HEX.test(color) || ((isEmblem || isArms) && color === ""))) return []
+      if (!(SYMBOL_KINDS.has(kind as SymbolKind) || isEmblem || isArms || isPattern || isPiece) || ![x, y, size, rot].every(n => typeof n === "number" && isFinite(n))) return []
+      if (typeof color !== "string" || !(HEX.test(color) || ((isEmblem || isArms || isPiece) && color === ""))) return []
       if (isEmblem && !(typeof ref === "string" && /^[a-z-]{2,10}$/.test(ref))) return []
       if (isArms && !(typeof ref === "string" && ARMS_CODE.test(ref))) return []
       const pattern = isPattern ? readPatternRef(ref) : null
       if (isPattern && !pattern) return []
       // Options ride last, after the code if there is one. Older links have none.
-      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; l?: unknown; fx?: unknown; fy?: unknown; x?: unknown; c?: unknown; a?: unknown } | undefined
+      const opt = raw.slice(6).find(v => !!v && typeof v === "object" && !Array.isArray(v)) as { h?: unknown; l?: unknown; fx?: unknown; fy?: unknown; x?: unknown; c?: unknown; a?: unknown; k?: unknown; q?: unknown } | undefined
+      const piece = isPiece ? readLinkPiece(ref, opt?.k, opt?.q) : null
+      if (isPiece && !piece) return []
       const outline = typeof opt?.l === "number" && isFinite(opt.l) && opt.l > 0 ? Math.max(OUTLINE_MIN, Math.min(OUTLINE_MAX, opt.l)) : undefined
       const edits = isArms ? readLinkEdits(opt, ref as string) : undefined
       return [{ id: newId(), kind, x, y, size: Math.max(4, Math.min(3000, size)), rot: ((rot % 360) + 360) % 360, color,
-        ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : pattern ? { pattern } : {}),
+        ...(isEmblem ? { emblem: ref } : isArms ? { arms: ref } : pattern ? { pattern } : piece ? { piece } : {}),
         ...(opt?.h === 1 ? { hidden: true } : {}), ...(outline ? { outline } : {}),
         ...(opt?.fx === 1 ? { fx: true } : {}), ...(opt?.fy === 1 ? { fy: true } : {}), ...(edits ? { edits } : {}) }]
     }) : []
@@ -1586,11 +2087,71 @@ export function decodeDesign(s: string): Design | null {
 }
 
 // ── Saving on this device ──────────────────────────────────────────────────
+// `saved` is My flags: the flags the player saved, on purpose, with Save. It
+// goes to their account when they're signed in (src/utils/mergeProgress.ts →
+// flagStudio), and only flags in it can go on their profile. `current` is the
+// working draft, kept as it's edited so nothing is lost if the page closes,
+// but never in My flags until it's saved. Before Save existed every edited
+// flag was put in `saved` by itself; those stay saved.
 
 const STORE_KEY = "globalio_flagstudio_v1"
-const MAX_SAVED = 60
+/** How many flags My flags keeps. */
+export const MAX_SAVED = 60
 
 interface Store { current: Design | null; saved: Design[] }
+
+/** Everything a saved flag keeps, as one string to compare: the design
+ *  without its id or when it was changed. An uploaded picture counts by its
+ *  length and ends (comparing a 600 KB picture at every drag would be slow). */
+export function designKey(d: Design): string {
+  const pic = (src: string) => `${src.length}:${src.slice(0, 48)}:${src.slice(-48)}`
+  return JSON.stringify([d.name, d.base, d.ratio ?? null, d.stripes ?? null, d.motto ?? "", d.nation ?? null, d.parts ?? {},
+    (d.overlays ?? []).map(o => (o.src ? { ...o, src: pic(o.src) } : o))])
+}
+
+/** Where the flag being edited stands with My flags: not in it ("new"), in it
+ *  as it is ("saved"), or in it with changes since ("changed"). */
+export type SaveState = "new" | "saved" | "changed"
+export function saveStateOf(d: Design, saved: Design[]): SaveState {
+  const s = saved.find(x => x.id === d.id)
+  return !s ? "new" : designKey(s) === designKey(d) ? "saved" : "changed"
+}
+
+/** Whether leaving (or opening another flag) would leave work out of My
+ *  flags: changes since it was saved, or a flag that was changed and never
+ *  saved. An untouched template, a random flag or a shared one doesn't count. */
+export function hasUnsavedWork(d: Design, saved: Design[]): boolean {
+  const st = saveStateOf(d, saved)
+  return st === "changed" || (st === "new" && !!d.edited)
+}
+
+/** My flags with this flag saved: its saved copy replaced, newest first. */
+export function saveDesign(saved: Design[], d: Design, now = Date.now()): Design[] {
+  return [{ ...d, edited: true, updated: now }, ...saved.filter(x => x.id !== d.id)]
+}
+
+/** A name no other saved flag has: "New Albania", then "New Albania 2", "New Albania 3"… */
+export function freshName(name: string, saved: Design[]): string {
+  const own = name.trim() || "My flag"
+  const taken = new Set(saved.map(d => d.name.trim().toLowerCase()))
+  if (!taken.has(own.toLowerCase())) return own
+  // "New Albania 2" counts on from "New Albania"; "Area 51" is a name of its own.
+  const stem = own.replace(/\s+\d+$/, "")
+  const base = (stem !== own && taken.has(stem.toLowerCase()) ? stem : own).slice(0, 56)
+  for (let n = 2; n < 1000; n++) if (!taken.has(`${base} ${n}`.toLowerCase())) return `${base} ${n}`
+  return `${base.slice(0, 54)} copy`
+}
+
+/** "Save as a new flag": a copy of the flag with a new id and a name of its
+ *  own, saved next to the one it came from, which stays as it was saved. The
+ *  copy is the one being edited from then on. */
+export function saveAsNew(saved: Design[], d: Design, now = Date.now()): { saved: Design[]; design: Design } {
+  const copy: Design = { ...(JSON.parse(JSON.stringify(d)) as Design), id: newId(), name: freshName(d.name, saved), edited: true, updated: now }
+  return { saved: [copy, ...saved], design: copy }
+}
+
+/** Whether My flags has room for this flag (one already in it always does). */
+export const roomToSave = (d: Design, saved: Design[]) => saved.length < MAX_SAVED || saved.some(x => x.id === d.id)
 
 export function loadStore(): Store {
   try {

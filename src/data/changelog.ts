@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Flag Studio: a real Save button, and emblems you can move",
+    items: [
+      "Flags no longer go into My flags by themselves: tap Save (top right, or at the top of Export) to keep one. Your work in progress is still kept on this device, and leaving with unsaved changes asks first: Save and leave, Leave without saving, or Keep editing.",
+      "The Export tab is reorganised: Save (private), Download & share, Make it public (Post to Explore, Show on my profile), then Extras (nation card, Wave it).",
+      "The emblem in a real country's flag can now be dragged on its own: move Albania's eagle, Mexico's eagle or Cyprus's island anywhere, or tap Move the eagle, then flip it, outline it or put it back.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Former coats of arms everywhere, and former U.S. state flags",
     items: [
       "Every country's coat of arms in the Codex now shows its former versions, or says plainly when it has never changed: 27 former coats of arms joined, from Sweden's and Denmark's great arms to the Ottoman arms and Vatican City's earlier designs. Nothing says Coming soon any more.",

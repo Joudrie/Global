@@ -1395,3 +1395,250 @@ test('Ideas: a real star pattern survives every riff (moved, mirrored or recolou
     }
   }
 })
+
+// ── Save, and My flags ─────────────────────────────────────────────────────
+// My flags holds only flags saved with Save; the working draft is kept apart.
+
+const savedDesign = (name = 'Fjordland') => ({ ...S.newDesign('layout:nordic', name), parts: { 0: { f: '#0b3d91' } }, edited: true, updated: 1000 })
+
+test('Save: a flag is "new" until it is saved, "saved" as it is, and "changed" after an edit', () => {
+  const d = savedDesign()
+  assert.equal(S.saveStateOf(d, []), 'new')
+  const saved = S.saveDesign([], d, 2000)
+  assert.equal(saved.length, 1)
+  assert.equal(saved[0].updated, 2000, 'saved now')
+  assert.equal(S.saveStateOf(d, saved), 'saved', 'when it was changed or saved never counts')
+  const edited = { ...d, parts: { 0: { f: '#c8102e' } }, updated: 3000 }
+  assert.equal(S.saveStateOf(edited, saved), 'changed')
+  assert.equal(S.saveStateOf({ ...d, name: 'Other name' }, saved), 'changed', 'a new name is a change')
+  assert.equal(S.saveStateOf({ ...d, motto: 'Onward' }, saved), 'changed', 'so is a motto')
+  // Undo back to what was saved: saved again.
+  assert.equal(S.saveStateOf({ ...edited, parts: { 0: { f: '#0b3d91' } } }, saved), 'saved')
+  // Save changes replaces the saved copy and puts it first.
+  const other = { ...savedDesign('Other'), id: 'other' }
+  const two = S.saveDesign([...saved, other], edited, 4000)
+  assert.deepEqual(two.map(x => x.id), [d.id, 'other'])
+  assert.equal(two[0].parts[0].f, '#c8102e')
+  assert.equal(S.saveStateOf(edited, two), 'saved')
+})
+
+test('Save: leaving asks only when there is work that is not in My flags', () => {
+  const template = S.newDesign('real:al', 'New Albania') // untouched: never edited
+  assert.equal(S.hasUnsavedWork(template, []), false, 'an untouched template')
+  assert.equal(S.hasUnsavedWork(S.randomDesign([], () => 0.3), []), false, 'a random flag')
+  assert.equal(S.hasUnsavedWork({ ...template, parts: { 0: { f: '#fcd116' } }, edited: true }, []), true, 'changed and never saved')
+  const d = savedDesign()
+  const saved = S.saveDesign([], d)
+  assert.equal(S.hasUnsavedWork(d, saved), false, 'saved as it is')
+  assert.equal(S.hasUnsavedWork({ ...d, ratio: 2 }, saved), true, 'changed since it was saved')
+})
+
+test('Save as a new flag: a copy with its own id and name, beside the original, which stays as it was saved', () => {
+  const d = savedDesign('New Albania')
+  const saved = S.saveDesign([], d)
+  const changed = { ...d, parts: { 0: { f: '#c8102e' } } }
+  const out = S.saveAsNew(saved, changed, 5000)
+  assert.equal(out.saved.length, 2)
+  assert.notEqual(out.design.id, d.id)
+  assert.equal(out.design.name, 'New Albania 2')
+  assert.equal(out.saved[0].id, out.design.id, 'newest first')
+  assert.equal(out.saved.find(x => x.id === d.id).parts[0].f, '#0b3d91', 'the original keeps its saved colours')
+  assert.equal(S.saveStateOf(out.design, out.saved), 'saved')
+  assert.equal(S.freshName('New Albania 2', out.saved), 'New Albania 3')
+  assert.equal(S.freshName('Area 51', [{ ...d, name: 'Area 51' }]), 'Area 51 2', 'a number of its own stays')
+  assert.equal(S.freshName('Unique', out.saved), 'Unique')
+})
+
+test('Save: My flags has room for 60, and a flag already in it can always be saved again', () => {
+  const full = Array.from({ length: S.MAX_SAVED }, (_, i) => ({ ...savedDesign(`F${i}`), id: `f${i}` }))
+  assert.equal(S.roomToSave(savedDesign(), full), false)
+  assert.equal(S.roomToSave(full[10], full), true)
+  assert.equal(S.roomToSave(savedDesign(), full.slice(1)), true)
+})
+
+test('Save: flags saved before Save existed stay in My flags, and the draft that was open reads as saved', () => {
+  const store = new Map()
+  globalThis.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) }
+  try {
+    // The old studio put every edited flag in `saved`, the open one first.
+    const open = { ...savedDesign('Open one'), id: 'open', updated: 3000 }
+    const older = { ...savedDesign('Older'), id: 'older', updated: 2000 }
+    store.set('globalio_flagstudio_v1', JSON.stringify({ current: open, saved: [open, older] }))
+    const s = S.loadStore()
+    assert.deepEqual(s.saved.map(d => d.id), ['open', 'older'], 'everything that was saved stays saved')
+    assert.equal(S.saveStateOf(s.current, s.saved), 'saved', 'no "unsaved changes" for a flag nobody touched')
+    assert.equal(S.hasUnsavedWork(s.current, s.saved), false)
+    // The draft is kept on its own; My flags only changes with Save.
+    const draft = { ...s.current, parts: { 0: { f: '#007a3d' } } }
+    assert.ok(S.saveStore({ current: draft, saved: s.saved }))
+    const again = S.loadStore()
+    assert.equal(again.current.parts[0].f, '#007a3d')
+    assert.equal(again.saved[0].parts[0].f, '#0b3d91', 'the saved copy is the one saved')
+    assert.equal(S.saveStateOf(again.current, again.saved), 'changed')
+  } finally { delete globalThis.localStorage }
+})
+
+test('Save: the account merge keeps every saved flag and this device\'s draft (mergeProgress flagStudio rule)', async () => {
+  const M = await import(path.join(ROOT, 'src/utils/mergeProgress.ts'))
+  const a = { ...savedDesign('A'), id: 'a', updated: 10 }, b = { ...savedDesign('B'), id: 'b', updated: 20 }
+  const draftHere = { ...savedDesign('Draft here'), id: 'draft', edited: true }
+  const local = { globalio_flagstudio_v1: JSON.stringify({ current: draftHere, saved: [a] }) }
+  const incoming = { globalio_flagstudio_v1: JSON.stringify({ current: { ...savedDesign('Draft there'), id: 'there' }, saved: [b, { ...a, updated: 5 }] }) }
+  const out = JSON.parse(M.mergeSnapshots(local, incoming).globalio_flagstudio_v1)
+  assert.deepEqual(out.saved.map(d => d.id), ['b', 'a'])
+  assert.equal(out.saved[1].updated, 10, 'the newer save of a flag wins')
+  assert.equal(out.current.id, 'draft', 'the draft open here stays here, and never joins My flags')
+})
+
+// ── Pieces: part of a real flag lifted out (Albania's eagle) ───────────────
+
+// Albania as laid out (src/utils/flagStudio.ts → liftParts): the red field,
+// and the eagle's two halves, which touch in the middle.
+const ALBANIA = [
+  { i: 0, x: 0, y: 0, w: 1000, h: 714, detail: 0, rect: true },
+  { i: 1, x: 296, y: 139, w: 207, h: 436, detail: 6000 },
+  { i: 2, x: 497, y: 139, w: 207, h: 436, detail: 6000 },
+]
+
+test('Pieces: the eagle\'s two halves are one group, the field none', () => {
+  const groups = S.liftGroups(ALBANIA, 1000, 714)
+  assert.equal(groups.length, 1)
+  assert.deepEqual(groups[0].ids, [1, 2])
+  assert.equal(groups[0].emblem, true)
+  assert.deepEqual(groups[0].box.map(Math.round), [296, 139, 408, 436])
+  assert.equal(S.pieceThing({ from: 'real:al', ids: [1, 2], e: 1 }), 'eagle')
+  assert.equal(S.pieceThing({ from: 'real:es', ids: [2, 3], e: 1 }), 'coat of arms')
+  assert.equal(S.pieceThing({ from: 'real:zz', ids: [2, 3], e: 1 }), 'emblem')
+  assert.equal(S.pieceThing({ from: 'real:tr', ids: [1] }), 'shape')
+})
+
+test('Pieces: stripes, crosses and big plain rectangles are the field; thin lines count; far-apart shapes are apart', () => {
+  const parts = [
+    { i: 0, x: 0, y: 0, w: 1000, h: 333, detail: 20, rect: true },         // a stripe
+    { i: 1, x: 0, y: 0, w: 450, h: 300, detail: 0, rect: true },           // a quarter (the Dominican Republic's)
+    { i: 2, x: 450, y: 0, w: 100, h: 667, detail: 30 },                    // the cross's upright
+    { i: 3, x: 470, y: 300, w: 60, h: 60, detail: 900 },                    // the crest
+    { i: 4, x: 500, y: 362, w: 0, h: 20, detail: 10 },                      // a line in it, no width
+    { i: 5, x: 900, y: 600, w: 30, h: 30, detail: 200 },                    // a star far away
+    { i: 6, x: 300, y: 300, w: 0, h: 0, detail: 10 },                       // nothing to see
+  ]
+  const groups = S.liftGroups(parts, 1000, 667)
+  assert.deepEqual(groups.map(g => g.ids), [[3, 4], [5]])
+  assert.equal(groups[0].emblem, true)
+  assert.equal(groups[1].emblem, false)
+  assert.deepEqual(S.liftGroups([], 1000, 667), [])
+})
+
+test('Pieces: lifting the eagle out keeps it where it was, as big, in its colours, as one layer under the rest', () => {
+  // Sean's flag: the field yellow, one half of the eagle red, a star on top.
+  const star = { id: 'st', kind: 'star5', x: 100, y: 100, size: 80, rot: 0, color: '#ffffff' }
+  const d = { ...S.newDesign('real:al', 'New Albania'), parts: { 0: { f: '#fcd116' }, 2: { f: '#c8102e' } }, overlays: [star], edited: true }
+  const [g] = S.liftGroups(ALBANIA, 1000, 714)
+  const out = S.liftPieces(d, g, 714, 3, 'eagle')
+  assert.deepEqual(out.parts, { 0: { f: '#fcd116' }, 1: { x: 1 }, 2: { x: 1 } }, 'the field stays; the halves are out of the flag')
+  assert.deepEqual(out.overlays.map(o => o.id), ['eagle', 'st'], 'under every symbol, as it was')
+  const o = out.overlays[0]
+  assert.equal(o.kind, 'piece')
+  assert.deepEqual(o.piece, { from: 'real:al', ids: [1, 2], n: 3, fh: 714, c: [500, 357], s: 436, w: 408, h: 436, e: 1, cols: { 2: { f: '#c8102e' } } })
+  // Drawn as it was: the overlay sits at its box's centre at its own size, so
+  // its move and the piece's own placement cancel out exactly.
+  assert.equal(o.x, o.piece.c[0]); assert.equal(o.y, o.piece.c[1]); assert.equal(o.size, o.piece.s); assert.equal(o.rot, 0)
+  assert.equal(S.overlayTransform(o, false), 'translate(500.0 357.0) rotate(0)')
+  assert.deepEqual(S.overlaySize(o), { w: 408, h: 436 })
+  assert.deepEqual(S.overlaySize({ ...o, size: 218 }), { w: 204, h: 218 }, 'resized, it keeps its shape')
+  // The original design is untouched; putting it back gives the flag back as it was.
+  assert.deepEqual(d.parts, { 0: { f: '#fcd116' }, 2: { f: '#c8102e' } })
+  const back = S.putBackPiece({ ...out, overlays: out.overlays.map(x => (x.id === 'eagle' ? { ...x, x: 700 } : x)) }, 'eagle')
+  assert.deepEqual(back.parts, d.parts)
+  assert.deepEqual(back.overlays, [star])
+  assert.equal(S.canPutBack(out, o), true)
+  assert.equal(S.canPutBack({ ...out, base: 'real:rs' }, o), false, 'only into the flag it came from')
+  // Recolouring one half, then giving it back its own colour.
+  const red = S.pieceSetColour(o, 1, 'f', '#FFFFFF')
+  assert.deepEqual(red.piece.cols, { 1: { f: '#ffffff' }, 2: { f: '#c8102e' } })
+  assert.equal(S.pieceSetColour(red, 1, 'f', null).piece.cols[1], undefined)
+  assert.equal(S.pieceSetColour(o, 7, 'f', '#ffffff'), o, 'a shape that isn\'t in it')
+  // Layouts have symbols already: nothing to lift.
+  const lay = S.newDesign('layout:plain', 'X')
+  assert.equal(S.liftPieces(lay, g, 667, 3), lay)
+  assert.equal(S.canLift('layout:plain'), false); assert.equal(S.canLift('stripes'), false); assert.equal(S.canLift('flag:mx'), true)
+})
+
+test('Pieces ride in share links, Ecuador\'s 1,260 shapes too, in a short code the profile and Explore take', () => {
+  const ids = [...Array.from({ length: 1260 }, (_, i) => i + 3)].filter(i => i !== 700)
+  const d = { ...S.newDesign('real:ec', 'New Ecuador'), parts: { 0: { f: '#ffffff' } }, edited: true }
+  const out = S.liftPieces(d, { ids, box: [361, 167, 278, 333], emblem: true }, 667, 1266, 'arms')
+  const moved = { ...out, overlays: out.overlays.map(o => ({ ...o, x: 620, y: 300, size: 200, rot: 15, fx: true, outline: 3 })) }
+  const code = S.encodeDesign(moved)
+  assert.ok(code.length < 500, `link is ${code.length} characters`)
+  const json = JSON.parse(Buffer.from(code, 'base64url').toString())
+  assert.deepEqual(json.p.x, [[3, 699], [701, 1262]], 'the lifted parts as one short list')
+  assert.equal(json.p[0].f, '#ffffff')
+  assert.ok(!/"[^"]{65,}"/.test(JSON.stringify(json)), 'no long strings (Explore refuses them)')
+  const back = S.decodeDesign(code)
+  assert.deepEqual(back.parts, moved.parts)
+  const o = back.overlays[0]
+  assert.equal(o.kind, 'piece')
+  assert.deepEqual(o.piece, moved.overlays[0].piece)
+  assert.deepEqual([o.x, o.y, o.size, o.rot, o.fx, o.outline, o.color], [620, 300, 200, 15, true, 3, ''])
+  assert.equal(S.encodeDesign(back), code, 'and the same link again')
+})
+
+test('Pieces: links from before still open unchanged, and a broken piece is left out', () => {
+  // A link made before pieces: a recoloured real flag with a star and a hidden part.
+  const old = link({ n: 'Old Albania', b: 'real:al', p: { 0: { f: '#fcd116' }, 1: { h: 1 } }, o: [['star5', 200, 150, 120, 0, '#ffffff']] })
+  const d = S.decodeDesign(old)
+  assert.deepEqual(d.parts, { 0: { f: '#fcd116' }, 1: { h: 1 } })
+  assert.deepEqual(d.overlays.map(o => [o.kind, o.x, o.y, o.size, o.color]), [['star5', 200, 150, 120, '#ffffff']])
+  assert.equal(S.saveStateOf(d, []), 'new')
+  // Pieces that don't check out are dropped; the rest of the flag still opens.
+  const k = [[1, 2], 3, 714, 500, 357, 436, 408, 436, 1]
+  const good = ['piece', 500, 357, 436, 0, '', 'real:al', { k }]
+  for (const bad of [
+    ['piece', 500, 357, 436, 0, '', 'layout:plain', { k }],              // a layout has no pieces
+    ['piece', 500, 357, 436, 0, '', 'real:al'],                          // no shapes
+    ['piece', 500, 357, 436, 0, '', 'real:al', { k: [[1, 5], 3, 714, 500, 357, 436, 408, 436] }], // parts the file hasn't got
+    ['piece', 500, 357, 436, 0, '', 'real:al', { k: [[1, 2], 3, 0, 500, 357, 436, 408, 436] }],   // no height
+    ['piece', 500, 357, 436, 0, 'red', 'real:al', { k }],                // not a colour
+  ]) {
+    const out = S.decodeDesign(link({ n: 'X', b: 'real:al', p: { x: [1, 2] }, o: [bad, good] }))
+    assert.equal(out.overlays.length, 1, JSON.stringify(bad))
+    assert.deepEqual(out.parts, { 1: { x: 1 }, 2: { x: 1 } })
+  }
+  // A piece's colours keep to its own shapes, as "#rrggbb".
+  const c = S.decodeDesign(link({ n: 'X', b: 'real:al', p: {}, o: [['piece', 500, 357, 436, 0, '', 'real:al', { k, q: { 2: { f: '#c8102e' }, 9: { f: '#ffffff' }, 1: { f: 'red' } } }]] }))
+  assert.deepEqual(c.overlays[0].piece.cols, { 2: { f: '#c8102e' } })
+})
+
+test('Pieces: packed part numbers round-trip, and malformed ones are refused', () => {
+  assert.deepEqual(S.packIds([5, 1, 2, 3, 9, 10, 3]), [[1, 3], 5, 9, 10])
+  assert.deepEqual(S.unpackIds([[1, 3], 5, 9, 10], 20), [1, 2, 3, 5, 9, 10])
+  for (const bad of [null, [], ['1'], [[3, 1]], [[1, 2, 3]], [-1], [1.5], [25]]) assert.equal(S.unpackIds(bad, 20), null, JSON.stringify(bad))
+  assert.equal(S.unpackIds([[0, 100000]], 200000, 6000), null, 'too many')
+})
+
+test('Pieces: the Ideas wall never swaps a lifted-out emblem for a symbol, and a layout riff keeps it drawing from its own flag', () => {
+  const d = { ...S.newDesign('real:al', 'New Albania'), edited: true }
+  const out = S.liftPieces(d, { ids: [1, 2], box: [296, 139, 408, 436], emblem: true }, 714, 3, 'eagle')
+  let seed = 5
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+  for (let i = 0; i < 20; i++) {
+    for (const v of V.variations(out, 8, rand)) {
+      const p = v.design.overlays.find(o => o.id === 'eagle')
+      if (p) { assert.equal(p.kind, 'piece'); assert.equal(p.piece.from, 'real:al') }
+    }
+  }
+})
+
+test('Pieces: a lifted shape the flag still draws copies of keeps its colour there too (China\'s small stars copy its big one)', () => {
+  // Part 1 is the big star; the flag's four small stars are <use> copies of it,
+  // so liftParts lists it as shared. Part 6 is drawn only from <defs>.
+  const d = { ...S.newDesign('real:cn', 'New China'), parts: { 0: { f: '#0b3d91' }, 1: { f: '#ffffff' }, 6: { f: '#c8102e' } }, edited: true }
+  const out = S.liftPieces(d, { ids: [1], box: [72, 67, 190, 181] }, 667, 8, 'star', [1, 6])
+  assert.deepEqual(out.parts, { 0: { f: '#0b3d91' }, 1: { f: '#ffffff', x: 1 }, 6: { f: '#c8102e' } }, 'the copies on the flag stay white')
+  assert.deepEqual(out.overlays[0].piece.cols, { 1: { f: '#ffffff' }, 6: { f: '#c8102e' } }, 'and the piece knows the colours of what it copies')
+  const back = S.decodeDesign(S.encodeDesign(out))
+  assert.deepEqual(back.parts, out.parts)
+  assert.deepEqual(back.overlays[0].piece.cols, out.overlays[0].piece.cols)
+  assert.deepEqual(S.putBackPiece(out, 'star').parts, d.parts, 'and goes back as it was')
+})
