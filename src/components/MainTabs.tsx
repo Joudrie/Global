@@ -852,7 +852,7 @@ function PlayTab({ launch, state, today }: { launch: (e: Entry) => void; state: 
           </span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span className="geo-display" style={{ display: "block", fontWeight: 700, fontSize: 16, color: T.text, lineHeight: 1.15 }}>View all games</span>
-            {/* The same count as the Play header (58 games), with the tools named
+            {/* The same count as the Play header (59 games), with the tools named
                 apart, not one bigger number ("All 61") that disagrees with it. */}
             <span style={{ display: "block", color: T.muted, fontSize: 12, marginTop: 2 }}>{GAME_COUNT} games and {TOOLS.length} tools, A–Z</span>
           </span>

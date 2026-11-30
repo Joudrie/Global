@@ -139,13 +139,13 @@ test('Flag Studio shows North Korea at its 2026 proportions', async () => {
   assert.match(read('scripts/flags/studioFlags.mjs'), /kp: 'Flag_of_North_Korea_\(Naenara_Oct_2026\)\.svg'/)
 })
 
-test('Flag News is a tool on Play (not a game), so the game count stays 58', () => {
+test('Flag News is a tool on Play (not a game), so the game count stays 59', () => {
   const e = REGISTRY.find(x => x.id === 'flagnews')
   assert.ok(e, 'in the registry')
   assert.equal(e.title, 'Flag News')
   assert.ok(e.tool && e.tab === 'play' && !e.sandbox && !e.featured)
   assert.ok(!GAMES.includes(e) && TOOLS.includes(e))
-  assert.equal(GAME_COUNT, 58)
+  assert.equal(GAME_COUNT, 59)
   const app = read('src/App.tsx')
   assert.match(app, /screen === "flagnews"/)
   assert.match(app, /lazy\(\(\) => import\("\.\/components\/FlagNewsScreen"\)\)/, 'its own chunk')

@@ -125,12 +125,12 @@ export const FLAG_ATTRIBS: Record<string, FlagAttribs> = {
   TT: a(['red','black','white'],       false, false, false, false, false ), // Trinidad
   US: a(['red','white','blue'],        true,  false, true,  false, false ), // USA
   UY: a(['blue','white','yellow'],     true,  false, false, false, false ), // Uruguay (sun, not a star)
-  VE: a(['yellow','blue','red'],       true,  false, true,  false, false ), // Venezuela (civil flag, no arms)
+  VE: a(['yellow','blue','red','white'], true, false, true,  false, false ), // Venezuela (civil flag, no arms; eight white stars)
 
   // ── Middle East ───────────────────────────────────────────────────────────────
   BH: a(['red','white'],               false, false, false, false, false ), // Bahrain
-  IR: a(['green','white','red'],       true,  false, false, true,  false ), // Iran
-  IQ: a(['red','white','black'],       true,  false, false, false, false ), // Iraq
+  IR: a(['green','white','red'],       true,  false, false, true,  true  ), // Iran (the national emblem in red)
+  IQ: a(['red','white','black','green'], true, false, false, false, false ), // Iraq (green takbir)
   IL: a(['blue','white'],              true,  false, true,  false, false ), // Israel (Star of David)
   JO: a(['black','white','green','red'], true, false, true,  false, false ), // Jordan
   KW: a(['green','white','red','black'], true, false, false, false, false ), // Kuwait
@@ -149,7 +149,7 @@ export const FLAG_ATTRIBS: Record<string, FlagAttribs> = {
   AM: a(['red','blue','orange'],       true,  false, false, false, false ), // Armenia
   AZ: a(['blue','red','green','white'], true,  false, true,  true,  false ), // Azerbaijan
   BD: a(['green','red'],               false, false, false, false, false ), // Bangladesh
-  BT: a(['yellow','orange'],           false, false, false, false, true  ), // Bhutan (dragon)
+  BT: a(['yellow','orange','white'],   false, false, false, false, true  ), // Bhutan (white dragon)
   BN: a(['yellow','white','black','red'], false, false, false, true, true ), // Brunei (diagonal bands, red crest)
   KH: a(['blue','red','white'],        true,  false, false, false, true  ), // Cambodia (Angkor Wat)
   CN: a(['red','yellow'],              false, false, true,  false, false ), // China
@@ -210,7 +210,7 @@ export const FLAG_ATTRIBS: Record<string, FlagAttribs> = {
   LR: a(['red','white','blue'],        true,  false, true,  false, false ), // Liberia
   LY: a(['black','red','green','white'], true, false, true,  true,  false ), // Libya
   MG: a(['red','white','green'],       true,  false, false, false, false ), // Madagascar
-  MW: a(['black','red','green','yellow'], true, false, false, false, false ), // Malawi (sun, not a star)
+  MW: a(['black','red','green'],       true,  false, false, false, false ), // Malawi (a red sun, not a star)
   ML: a(['green','yellow','red'],      false, false, false, false, false ), // Mali
   MR: a(['green','red','yellow'],      true,  false, true,  true,  false ), // Mauritania (red edge stripes)
   MU: a(['red','blue','yellow','green'], true, false, false, false, false ), // Mauritius
@@ -251,4 +251,46 @@ export const FLAG_ATTRIBS: Record<string, FlagAttribs> = {
   // Tuvalu's Union Jack fills a quarter of the flag, so its red and white count.
   TV: a(['blue','yellow','red','white'], false, true,  true,  false, false ), // Tuvalu
   VU: a(['red','green','black','yellow'], true, false, false, false, false ), // Vanuatu
+}
+
+// Colours a player could fairly point to that `colors` leaves out: ones only
+// in a coat of arms or another small detail (Cyprus's olive branches,
+// Portugal's shield, Haiti's white panel behind its arms), and Armenia's
+// apricot, a shade between orange and yellow. Flag Grid (utils/flagGrid.ts)
+// accepts these but never asks for them, never counts them among a square's
+// answers and never tells a player the flag lacks them. Checked against the
+// flags as drawn (public/flags/<code>.svg), by eye and by measuring each
+// flag's colours when it was written.
+export const DETAIL_COLORS: Record<string, string[]> = {
+  // Europe
+  AM: ['yellow'],
+  CY: ['green'],
+  ES: ['blue', 'white'],
+  HR: ['yellow'],
+  LI: ['black'],
+  MD: ['black'],
+  ME: ['blue'],
+  PT: ['white', 'blue'],
+  RS: ['yellow'],
+  SI: ['yellow'],
+  SM: ['green', 'yellow'],
+  VA: ['red'],
+  // Americas
+  BO: ['blue'],
+  BZ: ['green'],
+  DO: ['green'],
+  EC: ['green', 'white'],
+  GT: ['green', 'yellow'],
+  HT: ['white', 'green', 'yellow'],
+  MX: ['blue', 'yellow'],
+  NI: ['green', 'yellow'],
+  PY: ['green', 'yellow'],
+  SV: ['green', 'yellow'],
+  // Asia
+  KH: ['black'],
+  LK: ['black'],
+  TM: ['yellow', 'orange'],
+  // Africa and Oceania
+  GQ: ['yellow'],
+  FJ: ['green', 'yellow'],
 }

@@ -50,7 +50,7 @@ const FAMILY_DEFS: Family[] = [
     maybe: ['BW','GM','KE','SS','KP','TH','CR','IL','SR','MZ','TT','ZA','DO'] },
   // ── Colour palette ───────────────────────────────────────────────────────
   { id: 'rwb',        label: 'Red, White & Blue',   codes: ['US','GB','FR','NL','RU','NO','IS','CZ','LU','TH','CL','CU','CR','PA','SK','KH','LA','NP','KP','TW','LR','AU','NZ','WS'],
-    maybe: ['BZ','DO','FJ','SI','RS','HR','PY','AG','AZ','MY','PH','KR','UZ','CV','CF','KM','DJ','GQ','GM','NA','SC','ZA','SS','KI','TV','SZ'] },
+    maybe: ['BZ','DO','FJ','SI','RS','HR','PY','AG','AZ','MY','PH','KR','UZ','CV','CF','KM','DJ','GQ','GM','NA','SC','ZA','SS','KI','TV','SZ','VE'] },
   { id: 'red-white',  label: 'Red & White Only',    codes: ['AT','PL','MC','ID','BH','QA','CA','PE','MT','SG','DK','CH','GE','TO','TR','TN','JP','LV'],
     maybe: ['LB'] },
   { id: 'blue-white', label: 'Blue & White Only',   codes: ['GR','FI','IL','SO','HN','FM'],

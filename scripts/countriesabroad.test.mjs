@@ -328,8 +328,8 @@ test('Abroad (Countries and Cities) sits before Native Names on the Sharp Recall
     assert.ok(!e.sandbox)
   }
   assert.equal(REGISTRY.find(x => x.id === 'abroad').title, 'Abroad')
-  // One game since Cities Abroad and Countries Abroad became Abroad; 57 with Spoken Here, 58 with Whose Arms?.
-  assert.equal(GAME_COUNT, 58)
+  // One game since Cities Abroad and Countries Abroad became Abroad; 57 with Spoken Here, 58 with Whose Arms?, 59 with Flag Grid.
+  assert.equal(GAME_COUNT, 59)
   const prerender = fs.readFileSync(path.join(ROOT, 'scripts/prerender.mjs'), 'utf8')
   assert.match(prerender, /abroad: '/)
   assert.match(prerender, /nativenames: '/)

@@ -97,6 +97,10 @@ export const RULES: Rule[] = [
     note: "Flagle guesses: the later day; same day, the one with more guesses." },
   { key: "globalio_atlas_daily", rule: "dated", symmetric: true,
     note: "Atlas daily guess: the later day." },
+  { key: "globalio_flaggrid_v1", rule: "dated", symmetric: true,
+    note: "Flag Grid's game today ({ date, history: [{ cell, code, ok }], ended }, utils/flagGrid.ts): the later day; same day, the one with more guesses." },
+  { key: "globalio_flaggrid_days", rule: "max", symmetric: true,
+    note: "Flag Grid's finished days ({ \"2026-11-30\": 612 }, rarity scores) for its streak: every day finished on either device, the higher score." },
 
   { key: "globalio_patchnotes_seen", rule: "patchNotes", symmetric: true,
     note: "Patch notes read ({ date, count }: every entry before date, count on it): the later date, then the higher count." },
@@ -442,7 +446,7 @@ export interface ProgressSummary {
 }
 
 /** "max" keys that count plays rather than hold a best score. */
-const PLAY_COUNTERS = new Set(["globalio_total_plays", "globalio_playcounts"])
+const PLAY_COUNTERS = new Set(["globalio_total_plays", "globalio_playcounts", "globalio_flaggrid_days"])
 const isBestKey = (k: string) => ruleFor(k)?.rule === "max" && !PLAY_COUNTERS.has(k)
 
 export function summarize(snap: Snapshot): ProgressSummary {
