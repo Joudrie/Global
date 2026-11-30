@@ -1851,3 +1851,115 @@ test('stretch: an outlined coat of arms on the editor\'s flag comes in parts tha
   assert.notEqual(q.filter, p.filter)
   assert.equal(S.armsTracedParts({ ...o, outline: undefined }), null, 'filled: drawn whole')
 })
+
+// ── Locking a layer ────────────────────────────────────────────────────────
+
+test('layer locks ride in share links only when on, never the flag\'s own lock; old links read back byte for byte', () => {
+  const d = { ...S.newDesign('layout:plain', 'Locked'), baseLocked: true, overlays: [sq({ locked: true }), sq({ id: 'b', locked: true, hidden: true, fx: true }), sq({ id: 'c' })] }
+  const code = S.encodeDesign(d)
+  const json = JSON.parse(Buffer.from(code, 'base64url').toString())
+  assert.deepEqual(json.o[0], ['square', 500, 300, 200, 0, '#ffffff', { lk: 1 }])
+  assert.deepEqual(json.o[1], ['square', 500, 300, 200, 0, '#ffffff', { h: 1, lk: 1, fx: 1 }])
+  assert.deepEqual(json.o[2], ['square', 500, 300, 200, 0, '#ffffff'], 'an unlocked layer writes nothing')
+  const back = S.decodeDesign(code)
+  assert.deepEqual(back.overlays.map(o => o.locked), [true, true, undefined])
+  assert.ok(!('locked' in back.overlays[2]))
+  assert.equal(back.overlays[1].hidden, true)
+  assert.ok(!('baseLocked' in back), 'the flag\'s own lock stays on this device')
+  assert.equal(S.encodeDesign({ ...back, name: 'Locked' }), code, 'writes back the same')
+  // Junk is left off.
+  const odd = S.decodeDesign(link({ n: 'Odd', b: 'layout:plain', p: {}, o: [['square', 500, 333, 200, 0, '#ffffff', { lk: true }], ['disc', 1, 2, 30, 0, '#000000', { lk: 2 }]] }))
+  assert.ok(odd.overlays.every(o => !('locked' in o)))
+  // Links made before locks read back unchanged, and write back the same.
+  for (const old of [OLD_LINK, PRE_LAYERS, OLD_CODE]) assert.ok(S.decodeDesign(old).overlays.every(x => !('locked' in x)))
+  assert.equal(S.encodeDesign(S.decodeDesign(OLD_LINK)), OLD_LINK)
+  assert.equal(S.encodeDesign({ ...S.decodeDesign(OLD_CODE), id: 'x' }), OLD_CODE)
+  // An unlocked flag's link is the one it always was.
+  const plain = { ...d, baseLocked: undefined, overlays: d.overlays.map(o => S.withLock(o, false)) }
+  assert.doesNotMatch(Buffer.from(S.encodeDesign(plain), 'base64url').toString(), /lk/)
+  // Explore takes it: the server checks the code's top-level keys only (supabase/migrations/…_explore.sql).
+  assert.ok(Object.keys(json).every(k => ['n', 'b', 'p', 'o', 'r', 's'].includes(k)))
+  assert.doesNotMatch(JSON.stringify(json), /[^!-~]/)
+})
+
+test('layer locks are kept in My flags and the draft, and locking counts as a change to save', () => {
+  const was = { ...savedDesign('Fortress'), id: 'f', overlays: [sq()] }
+  const saved = S.saveDesign([], was, 2000)
+  const locked = { ...was, overlays: was.overlays.map(o => S.withLock(o, true)) }
+  assert.equal(S.saveStateOf(locked, saved), 'changed', 'a layer locked')
+  assert.equal(S.saveStateOf(S.withBaseLock(was, true), saved), 'changed', 'the flag locked')
+  assert.equal(S.saveStateOf(S.withBaseLock(S.withBaseLock(was, true), false), saved), 'saved', 'and unlocked again: as saved')
+  assert.equal(S.saveStateOf({ ...locked, overlays: locked.overlays.map(o => S.withLock(o, false)) }, saved), 'saved')
+  const store = new Map()
+  globalThis.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) }
+  try {
+    const both = S.withBaseLock(locked, true)
+    assert.ok(S.saveStore({ current: both, saved: S.saveDesign(saved, both, 3000) }))
+    const again = S.loadStore()
+    for (const d of [again.current, again.saved[0]]) {
+      assert.equal(d.baseLocked, true)
+      assert.equal(d.overlays[0].locked, true)
+    }
+    assert.equal(S.saveStateOf(again.current, again.saved), 'saved')
+  } finally { delete globalThis.localStorage }
+  // withLock / withBaseLock leave no key behind when off, and change nothing that's already so.
+  const o = sq()
+  assert.equal(S.withLock(o, false), o)
+  assert.ok(!('locked' in S.withLock(S.withLock(o, true), false)))
+  assert.ok(!('baseLocked' in S.withBaseLock(S.withBaseLock(was, true), false)))
+  // Copies are new layers: a mirror image of a locked layer can be moved.
+  assert.ok(!('locked' in S.mirrorOverlay(S.withLock(o, true))))
+})
+
+test('layer locks: a touch on the flag goes through a locked layer to the one underneath, or to nothing', () => {
+  const under = sq({ id: 'under' }), top = sq({ id: 'top', locked: true }), off = sq({ id: 'off', hidden: true })
+  const box = { x: -100, y: -100, w: 200, h: 200 } // a square's box in its own frame, before its stretch
+  // What a point lands on: the last grab box laid down that holds it (as the browser hit-tests them).
+  const at = (list, x, y, picked = []) => [...S.grabOrder(list, picked)].reverse().find(o => S.inOverlayBox(o, box, x, y))?.id ?? null
+  assert.deepEqual(S.grabOrder([under, top, off]).map(o => o.id), ['under'], 'no box for a locked or hidden layer')
+  assert.equal(at([under, top], 500, 300), 'under', 'a locked layer on top: the one underneath')
+  assert.equal(at([top], 500, 300), null, 'alone: nothing, so the flag itself (or nothing) takes it')
+  assert.equal(at([under, S.withLock(top, false)], 500, 300), 'top', 'unlocked again: the top one')
+  // Picked ones go on top of the rest, still never a locked one.
+  const a = sq({ id: 'a' }), b = sq({ id: 'b' })
+  assert.deepEqual(S.grabOrder([a, b, top], ['a', 'top']).map(o => o.id), ['b', 'a'])
+  assert.equal(at([a, b], 500, 300, ['a']), 'a')
+  assert.ok(S.canGrab(a) && !S.canGrab(top) && !S.canGrab(off))
+})
+
+test('layer locks: locked layers stay out of several picked together, nudges and the Delete key', () => {
+  const d = { ...S.newDesign('layout:plain', 'Nudge'), overlays: [sq({ id: 'a' }), sq({ id: 'b', locked: true }), sq({ id: 'c', x: 995 })] }
+  assert.deepEqual(S.unlockedIds(d.overlays, ['a', 'b', 'c', 'gone']), ['a', 'c'])
+  assert.deepEqual(S.unlockedIds(d.overlays, ['b']), [])
+  const moved = S.nudgeOverlays(d, ['a', 'b', 'c'], 10, -5, 600)
+  assert.deepEqual(moved.overlays.map(o => [o.id, o.x, o.y]), [['a', 510, 295], ['b', 500, 300], ['c', 1000, 295]], 'the locked one stays; the rest stay on the flag')
+  assert.equal(S.nudgeOverlays(d, ['b'], 10, 10, 600), d, 'only locked ones: nothing to do')
+})
+
+test('layer locks: Ideas never move, mirror, swap or remove a locked layer, and a locked flag keeps its layout', () => {
+  const star = { id: 's', kind: 'star5', x: 250, y: 200, size: 140, rot: 0, color: '#ffffff' }
+  const crescent = { id: 'm', kind: 'crescent', x: 700, y: 333, size: 260, rot: 15, color: '#fcd116' }
+  const d = { ...S.newDesign('layout:tricolour-v', 'Locked riffs'), overlays: [{ ...star, locked: true }, crescent] }
+  const same = (a, b) => ['x', 'y', 'size', 'rot', 'kind', 'fx', 'fy', 'sw', 'sh'].every(k => a[k] === b[k])
+  let moves = 0
+  for (const kind of ['move', 'flip', 'swap', 'remove', 'colours', 'mix', 'invert', 'layout']) {
+    for (let i = 0; i < 12; i++) {
+      const riff = V.variation(d, kind, seededRandom(`lock-${kind}-${i}`))
+      if (!riff) continue
+      const s = riff.design.overlays.find(o => o.id === 's')
+      assert.ok(s, `${kind}: the locked star is still there`)
+      assert.ok(s.locked && same(s, d.overlays[0]), `${kind}: the locked star stays where and what it is`)
+      if (kind === 'move' || kind === 'flip' || kind === 'swap') moves += !same(riff.design.overlays.find(o => o.id === 'm'), crescent)
+    }
+  }
+  assert.ok(moves > 0, 'the unlocked crescent still gets moved, mirrored or swapped')
+  // Everything locked: no symbol riff applies, and the colour riffs still recolour it.
+  const all = { ...d, overlays: d.overlays.map(o => S.withLock(o, true)) }
+  for (const kind of ['move', 'flip', 'swap', 'remove']) assert.equal(V.variation(all, kind, seededRandom(kind)), null, kind)
+  const wall = V.variations(all, 8, seededRandom('wall'))
+  assert.ok(wall.length > 0 && wall.every(r => r.design.overlays.every((o, i) => o.locked && same(o, all.overlays[i]))))
+  assert.ok(wall.some(r => r.design.overlays.some((o, i) => o.color !== all.overlays[i].color)) || wall.some(r => JSON.stringify(r.design.parts) !== '{}'), 'colours still change')
+  // The flag locked: no layout riff.
+  assert.equal(V.variation(S.withBaseLock(d, true), 'layout', seededRandom('layout')), null)
+  assert.ok(V.variation(d, 'layout', seededRandom('layout')), 'unlocked, it has one')
+})
