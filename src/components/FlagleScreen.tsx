@@ -21,6 +21,8 @@ type Tile = "hit" | "near" | "miss"
 // Wordle-style semantics kept, remapped so they read on the token palette.
 const TILE_BG: Record<Tile, string> = { hit: T.green, near: T.gold, miss: T.line }
 const TILE_EMOJI: Record<Tile, string> = { hit: "🟩", near: "🟨", miss: "⬛" }
+// What a screen reader hears for each tile (the legend under the box, in words).
+const TILE_WORD: Record<Tile, string> = { hit: "match", near: "partial colours", miss: "no match" }
 
 const swatch = (c: string) => ({ width: 10, height: 10, borderRadius: 3, display: "inline-block", background: c })
 
@@ -101,6 +103,12 @@ export default function FlagleScreen({ onBack }: Props) {
     setInput(""); setShowDrop(false); setMaybe([])
   }
 
+  // The newest guess, read out once it's in: the tiles' colours, in words.
+  const lastGuess = guesses[guesses.length - 1]
+  const said = lastGuess
+    ? `${lastGuess.flag.name}: ${COLS.map(c => `${c.label} ${TILE_WORD[lastGuess.tiles[c.key]]}`).join(", ")}.`
+    : ""
+
   // Today's clue grid, one row per guess: no names, so it can't spoil the flag.
   const shareGrid = () => guesses.map(g => COLS.map(c => TILE_EMOJI[g.tiles[c.key]]).join(""))
 
@@ -113,7 +121,7 @@ export default function FlagleScreen({ onBack }: Props) {
       <div className="flex flex-col items-center px-4 gap-3">
         {/* Column legend */}
         <div className="grid w-full max-w-sm items-center" style={{ gridTemplateColumns: TILE_GRID, gap: 4 }}>
-          {COLS.map(c => <div key={c.key} title={c.label} aria-label={c.label} style={{ display: "flex", justifyContent: "center", color: ACC }}><GameIcon name={c.icon} size={15} /></div>)}
+          {COLS.map(c => <div key={c.key} title={c.label} aria-hidden style={{ display: "flex", justifyContent: "center", color: ACC }}><GameIcon name={c.icon} size={15} /></div>)}
         </div>
 
         {/* Guess rows */}
@@ -126,7 +134,7 @@ export default function FlagleScreen({ onBack }: Props) {
             </div>
             <div className="grid items-center" style={{ gridTemplateColumns: TILE_GRID, gap: 4 }}>
             {COLS.map(c => (
-              <div key={c.key} style={{
+              <div key={c.key} role="img" aria-label={`${c.label}: ${TILE_WORD[g.tiles[c.key]]}`} style={{
                 height: 28, borderRadius: 4, background: TILE_BG[g.tiles[c.key]],
                 display: "flex", alignItems: "center", justifyContent: "center",
                 fontSize: 9, color: T.onAccent, fontWeight: 700,
@@ -138,10 +146,12 @@ export default function FlagleScreen({ onBack }: Props) {
 
         {/* Empty rows */}
         {!finished && Array.from({ length: MAX_GUESSES - guesses.length }).map((_, i) => (
-          <div key={i} className="grid w-full max-w-sm" style={{ gridTemplateColumns: TILE_GRID, gap: 4 }}>
+          <div key={i} aria-hidden className="grid w-full max-w-sm" style={{ gridTemplateColumns: TILE_GRID, gap: 4 }}>
             {COLS.map(c => <div key={c.key} style={{ height: 28, borderRadius: 4, background: T.surface, border: `1px solid ${T.line}` }} />)}
           </div>
         ))}
+
+        <p role="status" className="sr-only">{said}</p>
 
         {/* Input or result */}
         {!finished ? (

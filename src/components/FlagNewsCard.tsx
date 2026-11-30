@@ -12,7 +12,9 @@ export default function FlagNewsCard({ onOpen }: { onOpen: () => void }) {
   const [flagOk, setFlagOk] = useState(true)
   const n = FLAG_NEWS_LATEST
   return (
-    <button onClick={onOpen} className="geo-note geo-row" aria-label={`Flag News, latest: ${n.title}, ${formatDate(n.date)}`}
+    // Named by its own words ("Flag News · date, headline"): a label that
+    // reordered them hid the visible text from voice control (WCAG 2.5.3).
+    <button onClick={onOpen} className="geo-note geo-row"
       style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 64, padding: "12px 16px", borderRadius: 16, textAlign: "left", cursor: "pointer" }}>
       <span aria-hidden style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, flexShrink: 0, borderRadius: 10,
         background: tint(A, 0.12), border: `1px solid ${tint(A, 0.34)}` }}>

@@ -119,7 +119,7 @@ export default function FlagsScreen({ state, onBack, onStartSet, onStartHistoric
                       <div className="text-xs" style={{ color: T.muted }}>{learned}/{total} flags</div>
                     </div>
                   </div>
-                  {hasCrown ? <span className="animate-crown-pop" aria-label="Crown earned" style={{ display: 'flex' }}><CrownIcon size={22} color={T.gold} strokeWidth={1.6} /></span> : <ChevronRight size={15} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />}
+                  {hasCrown ? <span className="animate-crown-pop" role="img" aria-label="Crown earned" style={{ display: 'flex' }}><CrownIcon size={22} color={T.gold} strokeWidth={1.6} /></span> : <ChevronRight size={15} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />}
                 </div>
                 <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: T.line }}>
                   <div className="h-full rounded-full transition-all duration-500"
