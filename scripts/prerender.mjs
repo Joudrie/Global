@@ -15,6 +15,7 @@
 //                      civic flags, one page per category
 //   /games/            every game and how it plays
 //   /flag-identifier/  the Flag Identifier tool, with flags listed by design
+//   /flag-news/        Flag News: every recent flag change, with its sources
 //   /about/, /contact/, 404.html, sitemap.xml
 //
 // Data is imported straight from the TypeScript sources via Node's native type
@@ -45,8 +46,9 @@ const { CHALLENGE_CONTINENTS } = await data('challenges.ts')
 const { CHANGELOG, LAST_UPDATED, formatDate } = await data('changelog.ts')
 const { GAMES, GAME_COUNT, TOOLS } = await import(path.join(ROOT, 'src/ui/registry.ts'))
 // Tools with their own landing page link there from /games/.
-const TOOL_PAGE = { flagidentifier: '/flag-identifier/' }
+const TOOL_PAGE = { flagidentifier: '/flag-identifier/', flagnews: '/flag-news/' }
 const { FLAG_MEANINGS } = await data('flagMeanings.ts')
+const NEWS = await data('flagNews.ts')
 const { FLAG_DETAILS } = await data('flagDetails.ts')
 const { neighborsOf } = await data('borders.ts')
 const { STATS } = await data('countryStats.ts')
@@ -123,6 +125,7 @@ const NAV = [
   ['/games/', 'Games'],
   ['/flag-maker/', 'Flag maker'],
   ['/flag-identifier/', 'Flag identifier'],
+  ['/flag-news/', 'Flag news'],
   ['/about/', 'About'],
 ]
 
@@ -567,6 +570,7 @@ const GAME_DESC = {
   thepeel: 'Scratch away the cover to reveal a flag bit by bit, and guess it as early as you can.',
   composer: 'A flag is hidden under a grid of tiles. Each guess flips a tile, and closer guesses reveal better ones. Solve it and the next level hides the next flag under more, smaller tiles, from 3×3 up to 7×5.',
   flagidentifier: 'Saw a flag you can\'t name? Describe its shape, its colours and anything on it, like a star or a sun, and see every flag that fits, best match first: countries, US states and provinces, cities, historical flags, pride flags and more.',
+  flagnews: 'A short story every time a flag changes: a new design, a new colour, a new shape, a vote to keep the old one. Each one has its date, the flag before and after, and its sources.',
   explore: 'See the flags other players made in Flag Studio: this week\'s most liked, the most liked of all time, and the newest. Like your favourites, and remix any of them into a flag of your own. Each player can post one flag a week.',
   flagstudio: 'Make your own flag. Start from any real flag or a blank layout, recolour any part, add stars, suns and crescents, then download it as a PNG or share a link.',
   buildflag: 'Put a flag together from its stripes and bands in the right order. Every colour can be used as many times as you need, so the palette never gives the answer away.',
@@ -632,7 +636,7 @@ ${games.filter(e => (e.sandbox ? 'More games' : e.group) === g).map(e => `<div c
 </div>`).join('\n')}
 </div>`).join('\n')}
 <h2>Tools</h2>
-<p class="muted">Not games: name a flag you meet in the wild, or see the flags other players made.</p>
+<p class="muted">Not games: name a flag you meet in the wild, see the flags other players made, or read about the latest flag changes.</p>
 <div class="games">
 ${TOOLS.map(e => `<div class="game">
   <h3><a href="${TOOL_PAGE[e.id] ?? `/?play=${esc(e.id)}`}">${esc(e.title)}</a></h3>
@@ -975,6 +979,52 @@ ${CHANGELOG.map(e => `
   })
 }
 
+// ── flag news: /flag-news/ ───────────────────────────────────────────────────
+// Every story in src/data/flagNews.ts, newest first, with its flags and
+// sources. The same list opens in the app at /?play=flagnews.
+function flagNewsPage() {
+  const flagFig = (src, alt, label) => `<figure style="margin:0">
+    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" style="display:block;height:64px;width:auto;max-width:100%;border-radius:4px;border:1px solid #DDCEAF;background:#fff" />
+    <figcaption class="small muted">${esc(label)}</figcaption>
+  </figure>`
+  const flags = n => {
+    if (n.oldFlag && n.newFlag) return `<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:12px 0">
+  ${flagFig(n.oldFlag, NEWS.oldAltOf(n), NEWS.oldLabelOf(n))}
+  ${NEWS.isChange(n) ? '<span aria-hidden="true" style="line-height:64px;color:#7A6C56">→</span>' : ''}
+  ${flagFig(n.newFlag, NEWS.newAltOf(n), NEWS.newLabelOf(n))}
+</div>`
+    const one = n.newFlag ?? n.oldFlag
+    if (!one) return ''
+    return `<div style="margin:12px 0">${n.newFlag ? flagFig(one, NEWS.newAltOf(n), NEWS.newLabelOf(n)) : flagFig(one, NEWS.oldAltOf(n), NEWS.oldLabelOf(n))}</div>`
+  }
+  const body = `
+<div class="crumbs"><a href="/">Home</a> › Flag news</div>
+<h1>Flag news</h1>
+<p class="lead">When a flag changes, it shows up here: a new design, a new colour or a new shape, a new flag, or a vote
+to keep the old one. Each story has its date and its sources, newest first.</p>
+${NEWS.FLAG_NEWS.map(n => `
+<article class="entry" id="${esc(n.id)}">
+  <div>
+    <div class="when"><time datetime="${esc(n.date)}">${formatDate(n.date)}</time> · ${esc(NEWS.kindLabel(n.kind))} · ${esc(n.place)}</div>
+    <h2 class="entry-title">${esc(n.title)}</h2>
+    ${flags(n)}
+    <p>${esc(n.body)}</p>
+    <p class="small muted">Sources: ${n.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join(' · ')}</p>
+  </div>
+</article>`).join('')}
+<p>Every story is checked against at least two sources. Spot a mistake, or a flag change we missed? <a href="/contact/">Tell us</a>.</p>
+<a class="cta" href="/?play=flagnews">Open Flag News in Globalio</a>
+`
+  const latest = NEWS.FLAG_NEWS[0]
+  return page({
+    title: 'Flag news: the latest flag changes | Globalio',
+    description: clip(`Every recent change to a country's or state's flag, with dates and sources. Latest: ${latest.title} (${formatDate(latest.date)}).`),
+    canonical: `${ORIGIN}/flag-news/`,
+    body,
+    jsonLd: crumbs([['Home', '/'], ['Flag news', '/flag-news/']]),
+  })
+}
+
 function notFoundPage() {
   const body = `
 <h1>Page not found</h1>
@@ -998,6 +1048,7 @@ emit('/flag-identifier/', identifierPage())
 emit('/about/', aboutPage())
 emit('/contact/', contactPage())
 emit('/whats-new/', whatsNewPage())
+emit('/flag-news/', flagNewsPage())
 
 function sitemap() {
   const urls = [
