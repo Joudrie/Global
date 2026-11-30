@@ -92,7 +92,7 @@ function ForgeryGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
     } else {
       if (!correct) setFalseAlarms(a => [...a, card.flag])
       setVerdict(correct
-        ? { ok: true, text: `Correct — that's the real ${card.flag.name}.` }
+        ? { ok: true, text: `Correct — that was the real ${card.flag.name}.` }
         : { ok: false, text: `That was the genuine ${card.flag.name}.` })
     }
     setExit(guessReal ? "right" : "left")

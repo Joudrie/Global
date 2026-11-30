@@ -11,7 +11,7 @@ import type { Entry, TabKey } from "../ui/registry"
 import { TabBar, FlagTile, FavoriteStar, SectionHeader } from "./ui"
 import { Crown, LayoutGrid, Megaphone, Star } from "lucide-react"
 import { FAVORITES_EVENT, readFavorites, readPlayCounts, setFavorite, rankFavorites, hasUsedFavorites } from "../utils/favorites"
-import { LineIcon, FlameIcon, ChevronDownIcon, SearchIcon, ShuffleIcon, TrendingUpIcon } from "./icons"
+import { LineIcon, FlameIcon, ChevronDownIcon, ChevronLeftIcon, SearchIcon, ShuffleIcon, TrendingUpIcon } from "./icons"
 import FlagImage from "./FlagImage"
 import EarthLogo from "./EarthLogo"
 import { GamePoster } from "./GamePoster"
@@ -287,12 +287,12 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
       ]} />
 
       {/* Quick Play — instant fun, charged up */}
-      <button onClick={dailyDone ? undefined : onStartDaily} className="geo-tap carto-card"
-        style={{ display: "flex", alignItems: "center", gap: 14, padding: "15px 16px", borderRadius: 16, textAlign: "left",
+      <button onClick={dailyDone ? undefined : onStartDaily} disabled={dailyDone} className="geo-tap carto-card"
+        style={{ display: "flex", alignItems: "center", gap: 14, padding: "15px 16px", borderRadius: 16, textAlign: "left", cursor: dailyDone ? "default" : "pointer",
           border: `1px solid ${tint(ACCENT.today, 0.4)}`,
           background: `linear-gradient(150deg, ${tint(ACCENT.today, 0.16)}, ${T.surface} 72%)`,
           ["--wash" as string]: tint(ACCENT.today, 0.45) }}>
-        <span style={{ position: "relative", width: 56, height: 42, flexShrink: 0 }}>
+        <span className="dx-fan" style={{ position: "relative", width: 56, height: 42, flexShrink: 0 }}>
           {["ke", "in", "br"].map((c, k) => (
             <span key={c} style={{ position: "absolute", top: 6, left: 10, width: 36, height: 26, borderRadius: 5, overflow: "hidden",
               border: `1.5px solid ${T.surface}`, transform: `translateX(${(k - 1) * 7}px) rotate(${(k - 1) * 7}deg)`,
@@ -403,9 +403,11 @@ function SiteLinks({ onPatchNotes }: { onPatchNotes: () => void }) {
   }
   return (
     <>
-      <nav style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "2px 10px", padding: "10px 0 2px", fontSize: 11 }}>
+      <nav style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 4px", padding: "6px 0 0", fontSize: 11.5 }}>
+        {/* Each link is a 32px-tall target (they were 17px, packed 2px apart). */}
         {SITE_LINKS.map(([href, label]) => (
-          <a key={href} href={href} onClick={href === WHATS_NEW ? openPatchNotes : undefined} style={{ color: T.dim, textDecoration: "none" }}>{label}</a>
+          <a key={href} href={href} onClick={href === WHATS_NEW ? openPatchNotes : undefined}
+            style={{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 4px", color: T.dim, textDecoration: "none" }}>{label}</a>
         ))}
       </nav>
       <p style={{ textAlign: "center", fontSize: 10.5, color: T.dim, margin: "2px 0 8px" }}>
@@ -453,11 +455,11 @@ function SoccerBall({ size = 18, color = "currentColor" }: { size?: number; colo
 
 function DeckArrow({ dir, onClick }: { dir: -1 | 1; onClick: () => void }) {
   return (
-    <button aria-label={dir < 0 ? "Previous" : "Next"} onClick={onClick} className="geo-tap"
-      style={{ width: 28, height: 28, margin: dir < 0 ? "0 8px 0 0" : "0 0 0 8px", borderRadius: 999,
+    <button aria-label={dir < 0 ? "Previous slide" : "Next slide"} onClick={onClick} className="geo-tap"
+      style={{ width: 32, height: 32, margin: dir < 0 ? "0 8px 0 0" : "0 0 0 8px", borderRadius: 999,
         display: "flex", alignItems: "center", justifyContent: "center",
-        background: T.surface, border: `1px solid ${T.line}`, color: T.muted, fontSize: 16, lineHeight: 1, cursor: "pointer" }}>
-      {dir < 0 ? "‹" : "›"}
+        background: T.surface, border: `1px solid ${T.line}`, color: T.muted, cursor: "pointer" }}>
+      {dir < 0 ? <ChevronLeftIcon size={16} color={T.muted} strokeWidth={1.8} absoluteStrokeWidth /> : <LineIcon name="chevronright" size={16} strokeWidth={1.8} color={T.muted} />}
     </button>
   )
 }
@@ -589,19 +591,21 @@ function DeckSlide({ accent, eyebrow, title, body, cta, onClick, href, art, wate
           {href ? (
             <a href={href} onPointerDown={e => e.stopPropagation()} className="geo-tap"
               style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: 14, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 20px", borderRadius: 999, minHeight: 44, background: accent, color: T.onAccent, textDecoration: "none" }}>
-              <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14.5 }}>{cta}</span>
+              <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14.5, whiteSpace: "nowrap" }}>{cta}</span>
               <span style={{ fontSize: 15 }}>→</span>
             </a>
           ) : (
             <button onClick={onClick} onPointerDown={e => e.stopPropagation()} disabled={disabled}
               className={disabled ? "" : "geo-tap"}
               style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: 14, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 20px", borderRadius: 999, minHeight: 44, background: accent, color: T.onAccent, cursor: disabled ? "default" : "pointer" }}>
-              <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14.5 }}>{cta}</span>
+              <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14.5, whiteSpace: "nowrap" }}>{cta}</span>
               {!disabled && <span style={{ fontSize: 15 }}>→</span>}
             </button>
           )}
         </div>
-        {art}
+        {/* Under 360px the art goes, so the CTA keeps to one line (it wrapped
+            to three, "Open / Flag / Studio") and the body isn't cut short. */}
+        {art && <div className="hero-art" style={{ display: "flex", flexShrink: 0 }}>{art}</div>}
       </div>
     </div>
   )
@@ -780,7 +784,7 @@ function PlayTab({ launch, state, today }: { launch: (e: Entry) => void; state: 
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                 <div>
                   <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text }}>All games</div>
-                  <div style={{ color: T.muted, fontSize: 11 }}>{filtered.length} games and tools · A–Z</div>
+                  <div style={{ color: T.muted, fontSize: 11 }}>{GAME_COUNT} games and {TOOLS.length} tools · A–Z</div>
                 </div>
                 <button onClick={() => selectChip(null)} className="geo-tap"
                   style={{ minHeight: 36, padding: "6px 13px", borderRadius: 999, flexShrink: 0, fontFamily: FONT.display, fontWeight: 600, fontSize: 12.5,
@@ -832,7 +836,7 @@ function PlayTab({ launch, state, today }: { launch: (e: Entry) => void; state: 
         </div>
 
         {/* View all — every game and tool A–Z on one page (also the All chip) */}
-        <button onClick={viewAll} className="geo-tap" aria-label={`View all ${allGamesAZ().length} games, A to Z`}
+        <button onClick={viewAll} className="geo-tap" aria-label={`View all ${GAME_COUNT} games and ${TOOLS.length} tools, A to Z`}
           style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, cursor: "pointer", textAlign: "left",
             background: tint(ACCENT.play, 0.1), border: `1px solid ${tint(ACCENT.play, 0.45)}`, color: T.text }}>
           <span style={{ width: 40, height: 40, borderRadius: 10, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
@@ -841,7 +845,9 @@ function PlayTab({ launch, state, today }: { launch: (e: Entry) => void; state: 
           </span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span className="geo-display" style={{ display: "block", fontWeight: 700, fontSize: 16, color: T.text, lineHeight: 1.15 }}>View all games</span>
-            <span style={{ display: "block", color: T.muted, fontSize: 12, marginTop: 2 }}>All {allGamesAZ().length}, A–Z, in one place</span>
+            {/* The same count as the Play header (58 games), with the tools named
+                apart, not one bigger number ("All 61") that disagrees with it. */}
+            <span style={{ display: "block", color: T.muted, fontSize: 12, marginTop: 2 }}>{GAME_COUNT} games and {TOOLS.length} tools, A–Z</span>
           </span>
           <span aria-hidden style={{ color: ACCENT.play, fontSize: 22, lineHeight: 1, flexShrink: 0 }}>›</span>
         </button>

@@ -122,3 +122,101 @@ test('Codex: the Mega Codex button opens Beyond countries, and the old A–Z row
   assert.ok(button < s.indexOf('<EthnicCodexSection />'), 'above every other Beyond-countries section')
   assert.match(s, /<LineIcon name="codex" size=\{14\} color=\{T\.muted\} \/> Mega Codex\n/)
 })
+
+test("the phone's Back closes an overlay on the home tabs instead of leaving the site", async () => {
+  // The Mega Codex wall, Edit profile and the profile and Explore sheets sat
+  // on no history entry, so Android's Back gesture left Globalio.
+  const hook = read('src/utils/backClose.ts')
+  assert.match(hook, /window\.history\.pushState\(\{ globalio: "overlay", overlay: id \}, ""\)/)
+  assert.match(hook, /if \(window\.history\.state\?\.overlay === e\.id\) return \/\/ a sheet over this one closed/, "a sheet over an overlay closes alone")
+  assert.match(hook, /if \(performance\.now\(\) - e\.at < RACE_MS\) \{ push\(e\.id\); return \}/, "a Back already on its way does not close a new overlay")
+  assert.match(hook, /if \(window\.history\.state\?\.overlay === e\.id\) window\.history\.back\(\)/, 'closing by hand drops the entry')
+  const uses = {
+    'src/components/CodexScreen.tsx': 1, 'src/components/ProfileEditor.tsx': 1,
+    'src/components/ProfileView.tsx': 2, 'src/components/ExploreParts.tsx': 1,
+  }
+  for (const [f, n] of Object.entries(uses)) assert.equal(read(f).match(/useBackToClose\(onClose\)/g)?.length, n, f)
+  const codex = read('src/components/CodexScreen.tsx')
+  const wall = codex.slice(codex.indexOf('function MegaCodexWall'), codex.indexOf('function MegaCodexButton'))
+  assert.match(wall, /useBackToClose\(onClose\)/)
+  assert.match(wall, /aria-label="Back"[\s\S]{0,80}width: 44, height: 44/, 'a 44px back button like every screen header')
+  assert.doesNotMatch(wall, />‹<\/button>/, 'an icon, not a text glyph')
+})
+
+test('Mega Codex: A–Z ignores leading quotes, and the count has a thousands separator', async () => {
+  const { titleSortKey } = await import(path.join(ROOT, 'src/utils/pickOnEnter.ts'))
+  const titles = ["'Full sun' flag", 'Aachen', "'s-Hertogenbosch", '1934 eagle redesign', 'Zambia']
+  assert.deepEqual([...titles].sort((a, b) => titleSortKey(a).localeCompare(titleSortKey(b))),
+    ['1934 eagle redesign', 'Aachen', "'Full sun' flag", "'s-Hertogenbosch", 'Zambia'])
+  assert.match(read('src/components/CodexScreen.tsx'), /\{all\.length\.toLocaleString\('en-US'\)\} flags<\/div>/)
+  assert.match(read('src/index.css'), /\.mega-shuffle-label \{ display: none; \}/, 'Shuffle is an icon at 320px so the title fits')
+})
+
+test('Play: View all counts games like the header does, tools apart', () => {
+  const s = read('src/components/MainTabs.tsx')
+  // "58 games" in the header but "All 61" on View all read as a mistake.
+  assert.doesNotMatch(s, /All \{allGamesAZ\(\)\.length\}/)
+  assert.match(s, /\{GAME_COUNT\} games and \{TOOLS\.length\} tools, A–Z/)
+  assert.match(s, /\{GAME_COUNT\} games and \{TOOLS\.length\} tools · A–Z/)
+})
+
+test('Today at 320px: hero art and the expedition fan make room, the CTA never wraps', () => {
+  const s = read('src/components/MainTabs.tsx')
+  assert.match(s, /\{art && <div className="hero-art"/)
+  assert.match(s, /<span className="dx-fan"/)
+  assert.equal(s.match(/fontSize: 14\.5, whiteSpace: "nowrap" \}\}>\{cta\}/g)?.length, 2)
+  assert.match(read('src/index.css'), /@media \(max-width: 359px\) \{\n  \.hero-art, \.dx-fan \{ display: none !important; \}/)
+  assert.match(read("src/index.css"), /\.maker-blurb \{ display: -webkit-box; -webkit-line-clamp: 2;/, "Crown & Succession's blurb ran under its button")
+  // The finished expedition is not a live button that does nothing.
+  assert.match(s, /onClick=\{dailyDone \? undefined : onStartDaily\} disabled=\{dailyDone\}/)
+  // The footer links were 17px tall, 2px apart.
+  assert.match(s, /style=\{\{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 4px", color: T\.dim/)
+})
+
+test('The Peel: brush sizes are drawn dots, not text glyphs', () => {
+  const s = read('src/components/ThePeelScreen.tsx')
+  assert.doesNotMatch(s, /'·' : sz === 'medium' \? '○' : '◯'/)
+  assert.match(s, /aria-pressed=\{on\}/)
+  assert.match(s, /minHeight: 40/)
+})
+
+test('Codex: a country whose regions have no flags lists their names, not a wall of "No flag" tiles', () => {
+  const s = read('src/components/CodexCountry.tsx')
+  const grid = s.slice(s.indexOf('function SubdivisionGrid'))
+  const flagless = grid.indexOf('subRegions.every(sr => !sr.flagUrl && (sr.noFlag || confirmedNoFlags))')
+  assert.ok(flagless > 0 && flagless < grid.indexOf('const hasGroups'), 'checked before any grid is drawn')
+  assert.match(grid, /None of the \$\{subRegions\.length\} has an official flag of its own\./)
+  assert.match(grid, /subRegions\.map\(sr => <li key=\{sr\.code\}[^>]*>\{sr\.name\}<\/li>\)/, 'a bulleted list, not a dot run')
+  assert.doesNotMatch(grid, /sr\.name\)\.join\(' · '\)/)
+})
+
+test('Flag Fusion opens without naming the same colours half a million times', async () => {
+  const F = await import(path.join(ROOT, 'src/utils/flagFusion.ts'))
+  assert.equal(F.colourNames('#ce1126'), F.colourNames('#ce1126'), 'remembered per shade')
+  assert.match(read('src/utils/flagFusion.ts'), /const NAMES_OF = new Map<string, ColourName\[\]>\(\)/)
+})
+
+test('reduced motion stops every transition and animation, inline ones too', () => {
+  const css = read('src/index.css')
+  const rule = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {'))
+  for (const d of ['animation-duration: 0.01ms !important', 'animation-delay: 0s !important', 'animation-iteration-count: 1 !important',
+    'transition-duration: 0.01ms !important', 'transition-delay: 0s !important']) assert.ok(rule.includes(d), d)
+})
+
+test('content pages: footer links never break inside a name', () => {
+  assert.match(read('scripts/prerender.mjs'), /footer a\{margin-right:14px;color:#5F726D;display:inline-block;white-space:nowrap;padding:4px 0\}/)
+})
+
+test("Flag Forgery's verdict speaks of the card just judged, in the past tense", () => {
+  // It shows under the next card: "that's the real Uganda" sat under China.
+  const s = read('src/components/ForgeryScreen.tsx')
+  assert.doesNotMatch(s, /that's the real/)
+  assert.match(s, /Correct — that was the real \$\{card\.flag\.name\}\./)
+})
+
+test('profile banner spans the column on tablets and desktops', () => {
+  // With only an aspect ratio and a max height, a wide column shrank the
+  // banner to 475px and left Edit profile floating beside it.
+  assert.match(read('src/components/ProfileView.tsx'), /<BannerArt id=\{data\.banner\} style=\{\{ width: "100%", aspectRatio: "18 \/ 5", minHeight: 80, maxHeight: 132/)
+  assert.match(read('src/components/ProfileEditor.tsx'), /<BannerArt id=\{profile\.banner\} style=\{\{ width: "100%", aspectRatio: "18 \/ 5", minHeight: 72, maxHeight: 112/)
+})

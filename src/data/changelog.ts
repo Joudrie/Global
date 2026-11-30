@@ -5,6 +5,17 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Polish from a check of every screen",
+    items: [
+      "The phone's Back gesture now closes the Mega Codex, Edit profile and other sheets instead of leaving the site.",
+      "Today fits small phones (320 px) without buttons wrapping onto three lines, and its footer links and Skip are easier to tap.",
+      "Countries whose regions have no flags of their own now list the regions instead of a wall of No flag tiles.",
+      "Flag Fusion opens much faster on phones; the Mega Codex has a proper back button and sorts names starting with quotes correctly; Play says 58 games and 3 tools; profile banners fill the width on tablets and computers; Reduce Motion now stops every transition.",
+      "Small fixes in Flag Forgery, Flag Bracket, The Peel, Border Map and Border Path.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Flag Studio: stretch any piece",
     items: [
       "Any piece on your flag can now be stretched: drag the new side handles, or use Width and Height under Stretch, to turn a square into a bar, a disc into an oval or a star into a wide star. Presets like Bar across, Fill the flag and Oval do it in one tap, and Reset shape puts it back. Outlines stay an even thickness.",

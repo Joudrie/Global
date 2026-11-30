@@ -13,6 +13,7 @@ import { MAX_DESIGNS, PROFILE_EVENT, readProfile, saveProfile } from "../profile
 import { offeredDesigns, hasUpload } from "../profile/public"
 import { gameSnapshot } from "../utils/backup"
 import { bioLength, bioProblem, cleanBio, BIO_MAX, BIO_MESSAGE } from "../profile/text"
+import { useBackToClose } from "../utils/backClose"
 
 /* "Edit profile": name and username (passed in as `top`), then a preview of
    the banner and picture, the picture (any country's flag or one of your
@@ -106,6 +107,8 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
   // every pick and while typing.
   const close = useRef(onClose)
   close.current = onClose
+  // The phone's Back closes the editor (it used to leave the site).
+  useBackToClose(onClose)
 
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
@@ -146,7 +149,7 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
 
         {/* What the top of your profile looks like now */}
         <div aria-label="Preview" role="img" style={{ display: "flex", flexDirection: "column" }}>
-          <BannerArt id={profile.banner} style={{ aspectRatio: "18 / 5", minHeight: 72, maxHeight: 112, borderRadius: 12, border: `1px solid ${T.line}` }} />
+          <BannerArt id={profile.banner} style={{ width: "100%", aspectRatio: "18 / 5", minHeight: 72, maxHeight: 112, borderRadius: 12, border: `1px solid ${T.line}` }} />
           <div style={{ marginTop: -32, paddingLeft: 8 }}><RingedAvatar source={avatarFor(profile.picture, snap)} size={56} /></div>
         </div>
 

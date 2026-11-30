@@ -144,10 +144,12 @@ export function shortName(title: string, names: string[] = []): string {
 export function headline(entries: ChangelogEntry[], today: string, names: string[] = [], max = 2): { label: string; names: string; more: string } {
   const from = weekStart(entries)
   const week = entries.filter(e => e.date >= from)
-  const picks = [...week.filter(e => isNewGame(e.title)), ...week.filter(e => !isNewGame(e.title))].slice(0, Math.max(1, max))
+  const recent = today <= addDays(newestDate(entries), 6)
+  // No room for even one name (a 320px phone): just the count, never "Flag …".
+  if (max < 1) return { label: recent ? "New this week" : "Latest updates", names: `${week.length} update${week.length === 1 ? "" : "s"}`, more: "" }
+  const picks = [...week.filter(e => isNewGame(e.title)), ...week.filter(e => !isNewGame(e.title))].slice(0, max)
   const list = picks.map(e => shortName(e.title, names))
   const rest = week.length - picks.length
-  const recent = today <= addDays(newestDate(entries), 6)
   return {
     label: recent ? "New this week" : "Latest updates",
     names: rest > 0 ? list.join(", ") : list.join(" and "),

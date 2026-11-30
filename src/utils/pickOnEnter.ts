@@ -155,3 +155,8 @@ export function didYouMean<X extends Named>(list: X[], typed: string, limit = 3)
   }
   return best <= max ? out.slice(0, limit) : []
 }
+
+/** A title as an A–Z list files it: leading quotes, dashes and brackets don't
+ *  count, so the Mega Codex files "'Full sun' flag" under F instead of ahead
+ *  of the A's. The title itself shows unchanged. */
+export const titleSortKey = (title: string) => title.replace(/^[^\p{L}\p{N}]+/u, "")

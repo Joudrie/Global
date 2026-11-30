@@ -104,6 +104,8 @@ test('the Today line names new games first and counts the rest', () => {
   assert.deepEqual(P.headline(log, '2026-11-27', names), { label: 'New this week', names: 'Demonyms, coats of arms in the Codex', more: ' and 2 more' })
   assert.equal(P.headline(log, '2026-12-20', names).label, 'Latest updates', 'over a week since the last change')
   assert.deepEqual(P.headline(log, '2026-11-27', names, 1), { label: 'New this week', names: 'Demonyms', more: ' and 3 more' }, 'one name when two do not fit')
+  assert.deepEqual(P.headline(log, '2026-11-27', names, 0), { label: 'New this week', names: '4 updates', more: '' }, 'just the count when no name fits (320px)')
+  assert.equal(P.headline(log.slice(2, 3), '2026-11-27', names, 0).names, '1 update')
   assert.deepEqual(P.headline(log.slice(0, 2), '2026-11-27', names), { label: 'New this week', names: 'coats of arms in the Codex and Flag Bracket', more: '' })
   assert.deepEqual(P.headline(log.slice(2, 3), '2026-11-27', names), { label: 'New this week', names: 'Demonyms', more: '' })
   // Names keep their capitals; sentence-case phrases read inside the sentence.

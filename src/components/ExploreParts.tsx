@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { useBackToClose } from "../utils/backClose"
 
 /* Pieces Explore's screen (./ExploreScreen.tsx) and Flag Studio's "Post to
    Explore" sheet (./ExplorePost.tsx) share: the sheet itself, the sign-in
@@ -20,6 +21,7 @@ export function Sheet({ title, onClose, children, wide = false }: { title: React
   const heading = useRef<HTMLHeadingElement>(null)
   const close = useRef(onClose)
   close.current = onClose
+  useBackToClose(onClose) // the phone's Back closes the sheet, not the page
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
     heading.current?.focus()

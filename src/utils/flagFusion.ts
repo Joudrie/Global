@@ -47,8 +47,17 @@ export const luminance = (hex: string) => { const [r, g, b] = rgbOf(hex).map(lin
 export const contrast = (a: string, b: string) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
 
 /** The plain names a colour goes by. A shade on the edge of two names
- *  (sky blue or blue, gold or orange, crimson or maroon) gets both. */
+ *  (sky blue or blue, gold or orange, crimson or maroon) gets both.
+ *  Remembered per shade: building COLOUR_POOL below asks about the same few
+ *  hundred shades about half a million times, which held up opening the game
+ *  for most of a second on a phone. Callers only read the list. */
+const NAMES_OF = new Map<string, ColourName[]>()
 export function colourNames(hex: string): ColourName[] {
+  let names = NAMES_OF.get(hex)
+  if (!names) { names = nameColour(hex); NAMES_OF.set(hex, names) }
+  return names
+}
+function nameColour(hex: string): ColourName[] {
   const [r, g, b] = rgbOf(hex)
   const max = Math.max(r, g, b), min = Math.min(r, g, b), v = max, s = max ? (max - min) / max : 0
   let h = 0

@@ -41,7 +41,7 @@ const CODEX_DECKS: { id: CodexDeckId; title: string; beta?: boolean; icon: Lucid
   { id: 'orgs',         title: 'International Organizations', icon: Building2, color: T.green,      blurb: 'UN, NATO, the Olympics, FIFA…' },
   { id: 'signal',       title: 'Signal & Maritime Flags',     icon: Anchor,    color: T.cyan,       blurb: 'Code flags, Alpha to Zulu' },
   { id: 'arms',         title: 'Coats of Arms', beta: true,   icon: Shield,    color: T.gold,       blurb: 'National emblems, by region' },
-  { id: 'formerStates', title: 'Former U.S. State Flags',     icon: History,   color: T.warm,       blurb: 'Flags states flew before today\'s' },
+  { id: 'formerStates', title: 'Former U.S. State Flags',     icon: History,   color: T.warm,       blurb: 'Earlier flags of U.S. states' },
 ]
 // The slate tile behind a pale emblem (Afghanistan's), as in the Codex.
 const PALE_BACKING = tint(T.text, 0.32)

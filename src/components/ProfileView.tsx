@@ -18,6 +18,7 @@ import { MAX_PINNED, monthName } from "../profile/local"
 import { profileLink } from "../profile/link"
 import type { PlayerProfile } from "../account/profiles"
 import { todayString } from "../utils/prng"
+import { useBackToClose } from "../utils/backClose"
 
 /* The profile, laid out the same for the player's own and, read-only, for
    anyone else's: a slim banner with Edit profile and the save-card button on
@@ -462,6 +463,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
   const head = useRef<HTMLHeadingElement>(null)
   const close = useRef(onClose)
   close.current = onClose
+  useBackToClose(onClose) // the phone's Back closes the sheet, not the page
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
     head.current?.focus()
@@ -554,6 +556,7 @@ function FlagsPage({ data, own, onClose }: { data: ProfileData; own?: OwnControl
   const head = useRef<HTMLHeadingElement>(null)
   const close = useRef(onClose)
   close.current = onClose
+  useBackToClose(onClose) // the phone's Back closes the page, not the site
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
     head.current?.focus()
@@ -617,7 +620,7 @@ export default function ProfileView({ data, own, tools, extra }: { data: Profile
     <section aria-label={`Profile: ${data.name}`} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div>
         <div style={{ position: "relative" }}>
-          <BannerArt id={data.banner} style={{ aspectRatio: "18 / 5", minHeight: 80, maxHeight: 132, borderRadius: 12, border: `1px solid ${T.line}` }} />
+          <BannerArt id={data.banner} style={{ width: "100%", aspectRatio: "18 / 5", minHeight: 80, maxHeight: 132, borderRadius: 12, border: `1px solid ${T.line}` }} />
           <div style={{ position: "absolute", top: 4, right: 4, display: "flex", alignItems: "center" }}>
             {own && <EditPill onClick={own.onEdit} />}
             {tools}
