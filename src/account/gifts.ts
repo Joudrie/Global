@@ -1,7 +1,9 @@
 // Gift pulls: extra Flag Gacha pulls the owner gives a player, kept on the
 // server, on top of the free pull a day (which stays on the device, in
-// src/components/FlagGachaScreen.tsx). The free pull goes first; gift pulls
-// wait on the account until they're used, on any device.
+// src/components/FlagGachaScreen.tsx) and the sign-up bonus (kept in the save,
+// src/utils/gacha.ts). The free pull goes first, then bonus pulls; gift pulls
+// wait on the account until they're used, on any device. The owner's own
+// pulls never run out (hasUnlimitedPulls).
 //
 // The database side is supabase/migrations/20261130100000_gift_pulls.sql: a
 // gacha_pulls column on public.entitlements (players read their own row, as
@@ -108,27 +110,45 @@ export function giveCount(v: unknown): number | null {
 
 // ── Which pull the button spends ────────────────────────────────────────────
 
-export type PullSource = "daily" | "gift"
+/** The owner never runs out of Flag Gacha pulls: signed in, with the profile
+ *  "sean" (read from the server; the name is reserved, so nobody else can
+ *  claim it). Their pulls spend nothing: not the daily pull, not a bonus or
+ *  a gift pull. Signed out, still loading, or any other username: false. */
+export function hasUnlimitedPulls(view: { ready?: boolean; signedIn?: boolean; profile?: { mine?: { username?: string | null } | null } } | null | undefined): boolean {
+  return !!view?.ready && view.signedIn === true && isOwnerName(view.profile?.mine?.username)
+}
 
-/** The free pull of the day first (it can't be saved for later), then a gift
- *  pull; null when there are none. `gifts` is null when unknown or signed out. */
-export function nextPull(daily: number, gifts: number | null): PullSource | null {
+export type PullSource = "unlimited" | "daily" | "bonus" | "gift"
+
+/** The owner's pull first (it spends nothing), then the free pull of the day
+ *  (it can't be saved for later), then a sign-up bonus pull (kept in the
+ *  save, src/utils/gacha.ts), then a gift pull; null when there are none.
+ *  `gifts` is null when unknown or signed out. */
+export function nextPull(daily: number, gifts: number | null, bonus = 0, unlimited = false): PullSource | null {
+  if (unlimited) return "unlimited"
   if (daily > 0) return "daily"
+  if (bonus > 0) return "bonus"
   if ((gifts ?? 0) > 0) return "gift"
   return null
 }
 
-/** Every pull there is now, for "Pull again (6)". */
-export const pullsLeft = (daily: number, gifts: number | null) => Math.max(0, daily) + Math.max(0, gifts ?? 0)
+/** Every pull there is now, for "Pull again (6)"; Infinity for the owner. */
+export const pullsLeft = (daily: number, gifts: number | null, bonus = 0, unlimited = false) =>
+  unlimited ? Infinity : Math.max(0, daily) + Math.max(0, bonus) + Math.max(0, gifts ?? 0)
 
 const pulls = (n: number, what = "") => `${n} ${what}pull${n === 1 ? "" : "s"}`
 
-/** The line under the pull button: "1 daily pull + 5 gift pulls", or as before
- *  ("1 pull available") when there are no gift pulls. */
-export function pullsText(daily: number, gifts: number | null): string {
-  const d = Math.max(0, daily), g = Math.max(0, gifts ?? 0)
-  if (!g) return `${pulls(d)} available`
-  return d ? `${pulls(d, "daily ")} + ${pulls(g, "gift ")}` : pulls(g, "gift ")
+/** The line under the pull button: "1 daily pull + 5 gift pulls", "Unlimited
+ *  pulls" for the owner, or as before ("1 pull available") with only the
+ *  daily pull. */
+export function pullsText(daily: number, gifts: number | null, bonus = 0, unlimited = false): string {
+  if (unlimited) return "Unlimited pulls"
+  const d = Math.max(0, daily), b = Math.max(0, bonus), g = Math.max(0, gifts ?? 0)
+  const kinds: [number, string][] = [[d, "daily "], [b, "bonus "], [g, "gift "]]
+  const parts = kinds.filter(([n]) => n > 0)
+  if (!b && !g) return `${pulls(d)} available`
+  if (parts.length === 3) return `${d} daily, ${b} bonus and ${pulls(g, "gift ")}`
+  return parts.map(([n, what]) => pulls(n, what)).join(" + ")
 }
 
 /** "Gave aburex 5 pulls. They now have 5." */

@@ -1,7 +1,7 @@
-import { useState, useMemo, useEffect, useRef } from "react"
+import { useState, useMemo, useEffect, useRef, lazy, Suspense } from "react"
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react"
 import { createPortal } from "react-dom"
-import { Check, ChevronRight, CircleAlert, Gift, Layers, X } from "lucide-react"
+import { Award, Check, ChevronLeft, ChevronRight, CircleAlert, Gift, Layers, X } from "lucide-react"
 import { FLAGS } from "../data/flags"
 import { SUB_FLAGS } from "../data/subdivisions"
 import { achievementById } from "../data/achievements"
@@ -12,17 +12,20 @@ import { LineIcon } from "./icons"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultHeader, PrimaryButton, SecondaryButton, ShareResultButton } from "./gameUi"
 import { useAccount } from "../account/useAccount"
-import { accountsConfigured, hasStoredSession } from "../accounts"
-import { GiftError, nextPull, pullsLeft, pullsText } from "../account/gifts"
+import { accountsConfigured, accountsVisible, hasStoredSession, SIGN_IN_RETURN } from "../accounts"
+import { GiftError, hasUnlimitedPulls, nextPull, pullsLeft, pullsText } from "../account/gifts"
 import type { GiftsBackend } from "../account/gifts"
 import { useBackToClose } from "../utils/backClose"
 import { keepTabInside } from "../utils/focusTrap"
 import {
-  ALBUMS, COUNTRIES, GACHA_SETS, TRADE_COST, XP_DUPE,
-  addPull, albumById, chosenAlbum, collectedIn, completedSets, missingIn, newlyCompleted, pickPull,
-  rarityOf, readGacha, setBadgeId, setById, setProgress, setsOfAlbum, sparesOf, totalCollected, trade,
+  ALBUMS, COUNTRIES, GACHA_SETS, SIGNUP_BONUS_PULLS, TRADE_COST, XP_DUPE,
+  addPull, albumById, bonusLeft, chosenAlbum, collectedIn, completedSets, grantSignupBonus, hadSignupBonus, missingIn, newlyCompleted, pickPull,
+  rarityOf, readGacha, setBadgeId, setById, setProgress, setsOfAlbum, sparesOf, spendBonus, totalCollected, trade,
 } from "../utils/gacha"
 import type { Album, GachaSave, GachaSet, Rarity, SetProgress } from "../utils/gacha"
+
+// The same sign-in card as the You tab and Settings, loaded only when opened.
+const AccountCard = lazy(() => import("./AccountCard"))
 
 interface Props { onBack: () => void }
 
@@ -110,9 +113,9 @@ function FlagPic({ item }: { item: Item }) {
 // ── small pieces ────────────────────────────────────────────────────────────
 const CARD: CSSProperties = { borderRadius: 14, padding: 16, background: T.surface, border: `1px solid ${T.line}` }
 
-function Bar({ have, total, label }: { have: number; total: number; label?: string }) {
+function Bar({ have, total, label, thin = false }: { have: number; total: number; label?: string; thin?: boolean }) {
   const pct = total ? Math.round((have / total) * 100) : 0
-  const track: CSSProperties = { height: 8, borderRadius: 999, background: tint(ACCENT.codex, 0.12), overflow: "hidden" }
+  const track: CSSProperties = { height: thin ? 4 : 8, borderRadius: 999, background: tint(ACCENT.codex, 0.12), overflow: "hidden" }
   const fill = <div style={{ width: `${pct}%`, height: "100%", background: have >= total ? T.gold : ACCENT.codex, transition: "width 0.5s" }} />
   return label
     ? <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={have} style={track}>{fill}</div>
@@ -131,40 +134,37 @@ function BadgeFace({ icon, earned, size }: { icon: string; earned: boolean; size
 const badgeOf = (set: GachaSet) => achievementById(setBadgeId(set.id))
 
 /** The album's cover: the globe for Countries, the country's flag for the rest. */
-function AlbumCover({ album }: { album: Album }) {
+function AlbumCover({ album, small = false }: { album: Album; small?: boolean }) {
+  const w = small ? 30 : 42
   if (!album.country) {
     return (
-      <span aria-hidden style={{ width: 42, height: 42, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
+      <span aria-hidden style={{ width: w, height: small ? 20 : w, borderRadius: small ? 4 : "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
         background: tint(ACCENT.codex, 0.1), border: `1px solid ${tint(ACCENT.codex, 0.3)}` }}>
-        <LineIcon name="globe" size={20} color={ACCENT.codex} />
+        <LineIcon name="globe" size={small ? 14 : 20} color={ACCENT.codex} />
       </span>
     )
   }
   return (
-    <span aria-hidden style={{ width: 42, height: 28, borderRadius: 4, overflow: "hidden", flexShrink: 0, border: `1px solid ${T.line}`, display: "block" }}>
+    <span aria-hidden style={{ width: w, height: Math.round(w * 2 / 3), borderRadius: 4, overflow: "hidden", flexShrink: 0, border: `1px solid ${T.line}`, display: "block" }}>
       <FlagImage code={album.country} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
     </span>
   )
 }
 
-/** One set's progress: its badge, the count, a bar and how many to go. */
-function SetHeader({ p, heading }: { p: SetProgress; heading: "h2" | "h3" }) {
+/** One set's progress in a line: its badge (gold once earned), its name and
+ *  count, and a thin bar. The badge's name is in the badge list. */
+function SetLine({ p, heading }: { p: SetProgress; heading: "h2" | "h3" }) {
   const b = badgeOf(p.set)
   const done = p.left === 0
   const H = heading
   return (
-    <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-      <BadgeFace icon={b?.icon ?? "flag"} earned={done} size={36} />
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-          <H className="geo-display" style={{ margin: 0, fontWeight: 700, fontSize: heading === "h2" ? 16 : 14, color: T.text, minWidth: 0, overflowWrap: "anywhere" }}>{p.set.name}</H>
-          <span style={{ fontFamily: FONT.mono, fontSize: 12, color: T.muted, flexShrink: 0 }}>{p.have}<span style={{ color: T.dim }}>/{p.total}</span></span>
-        </div>
-        <Bar have={p.have} total={p.total} label={`${p.set.name}: ${p.have} of ${p.total} collected`} />
-        <div style={{ fontSize: 12, lineHeight: 1.4, color: done ? ink(T.gold) : T.muted }}>
-          {done ? `Badge earned: ${b?.title ?? "set complete"}` : `${p.left} to go for the badge ${b ? `“${b.title}”` : ""}`}
-        </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <BadgeFace icon={b?.icon ?? "flag"} earned={done} size={24} />
+        <H className="geo-display" style={{ flex: 1, minWidth: 0, margin: 0, fontWeight: 700, fontSize: heading === "h2" ? 15 : 14, lineHeight: 1.25, color: T.text, overflowWrap: "anywhere" }}>{p.set.name}</H>
+        <span style={{ fontFamily: FONT.mono, fontSize: 12, color: done ? ink(T.gold) : T.muted, flexShrink: 0 }}>{p.have}<span style={{ color: done ? ink(T.gold) : T.dim }}>/{p.total}</span></span>
       </div>
+      <Bar thin have={p.have} total={p.total} label={`${p.set.name}: ${p.have} of ${p.total} collected${done ? `, badge earned: ${b?.title ?? "set complete"}` : ""}`} />
     </div>
   )
 }
@@ -220,7 +220,7 @@ function AlbumSheet({ save, chosen, onChoose, onClose }: { save: GachaSave; chos
   return (
     <Sheet title="Choose an album" onClose={onClose}>
       <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.5, color: T.muted }}>
-        Your free pull and any gift pulls come from this album. You can switch whenever you like; every album keeps its own collection.
+        Pulls come from this album. Each album keeps its own collection.
       </p>
       <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {ALBUMS.map(a => {
@@ -266,7 +266,7 @@ function TradeSheet({ save, album, onTrade, onClose }: { save: GachaSave; album:
         </PrimaryButton>
       }>
       <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.5, color: T.muted }}>
-        You have {spares} spares. Pick any flag you’re missing from {album.name}; you’ll see it when it’s revealed.
+        You have {spares} spares. Pick a flag you’re missing; you’ll see it when it’s revealed.
       </p>
       {missing.length > 12 && (
         <label style={{ display: "block", marginBottom: 8 }}>
@@ -318,11 +318,71 @@ function FlagSheet({ item, onClose }: { item: Item; onClose: () => void }) {
   )
 }
 
+/** Every set and its badge: earned (gold) or how far along. */
+function BadgeSheet({ save, onClose }: { save: GachaSave; onClose: () => void }) {
+  const all = GACHA_SETS.map(s => setProgress(save, s))
+  const earned = all.filter(p => p.left === 0).length
+  return (
+    <Sheet title="Set badges" onClose={onClose}>
+      <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.5, color: T.muted }}>
+        {earned} of {all.length} earned. Finish a set to earn its badge; badges show on your profile too.
+      </p>
+      <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+        {all.map(p => {
+          const b = badgeOf(p.set)
+          const done = p.left === 0
+          return (
+            <li key={p.set.id} style={{ ...ROW, cursor: "default", minHeight: 52 }}>
+              <BadgeFace icon={b?.icon ?? "flag"} earned={done} size={32} />
+              <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+                <span style={{ fontSize: 15, fontWeight: 600, overflowWrap: "anywhere" }}>{b?.title ?? p.set.name}</span>
+                <span style={{ fontSize: 12, color: T.muted, overflowWrap: "anywhere" }}>{p.set.name}</span>
+              </span>
+              <span style={{ fontFamily: FONT.mono, fontSize: 12, flexShrink: 0, color: done ? ink(T.gold, T.surface) : T.muted }}>
+                {done ? "Earned" : <>{p.have}<span style={{ color: T.dim }}>/{p.total}</span></>}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </Sheet>
+  )
+}
+
+/** Sign in (the app's own account card) for the sign-up bonus. */
+function SignInSheet({ onClose }: { onClose: () => void }) {
+  return (
+    <Sheet title={`Sign in for ${SIGNUP_BONUS_PULLS} bonus pulls`} onClose={onClose}>
+      <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.5, color: T.muted }}>
+        Your {SIGNUP_BONUS_PULLS} bonus pulls are added once, the first time you sign in.
+      </p>
+      <Suspense fallback={<p role="status" style={{ margin: 0, fontSize: 13, color: T.muted }}>Loading sign-in…</p>}>
+        <AccountCard compact />
+      </Suspense>
+    </Sheet>
+  )
+}
+
 // ── the collection ──────────────────────────────────────────────────────────
 
-/** Album tabs: arrow keys, Home and End move between them (ARIA tabs). */
+/** Album tabs: one row of small chips that scrolls sideways. Arrow keys,
+ *  Home and End move between them (ARIA tabs). */
 function AlbumTabs({ value, save, onChange }: { value: string; save: GachaSave; onChange: (id: string) => void }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const row = useRef<HTMLDivElement>(null)
+  const first = useRef(true)
+  // The chosen chip sits in the middle of the row where it can, so its
+  // neighbours show (the last few start off the right edge). On opening it's
+  // there at once; after a tap the row glides, unless motion is reduced.
+  useEffect(() => {
+    const r = row.current, el = refs.current[ALBUMS.findIndex(a => a.id === value)]
+    if (!r || !el) return
+    const left = Math.max(0, el.offsetLeft - (r.clientWidth - el.offsetWidth) / 2)
+    const glide = !first.current && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    first.current = false
+    if (typeof r.scrollTo === "function") r.scrollTo({ left, behavior: glide ? "smooth" : "auto" })
+    else r.scrollLeft = left
+  }, [value])
   const onKey = (e: ReactKeyboardEvent, i: number) => {
     const n = ALBUMS.length
     const to = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1
@@ -333,18 +393,20 @@ function AlbumTabs({ value, save, onChange }: { value: string; save: GachaSave; 
   }
   const done = new Set(completedSets(save))
   return (
-    <div role="tablist" aria-label="Albums" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+    <div ref={row} role="tablist" aria-label="Albums" className="gacha-chips"
+      style={{ position: "relative", display: "flex", gap: 6, overflowX: "auto", margin: "0 -16px", padding: "6px 16px" }}>
       {ALBUMS.map((a, i) => {
         const on = a.id === value
         const wash = over(ACCENT.codex, 0.12, T.surface)
         return (
           <button key={a.id} ref={el => { refs.current[i] = el }} type="button" role="tab" id={`gacha-tab-${a.id}`}
             aria-selected={on} aria-controls="gacha-panel" tabIndex={on ? 0 : -1}
-            onClick={() => onChange(a.id)} onKeyDown={e => onKey(e, i)}
-            style={{ minHeight: 44, padding: "0 14px", borderRadius: 999, display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, cursor: "pointer",
+            onClick={() => onChange(a.id)} onKeyDown={e => onKey(e, i)} className="gacha-chip"
+            style={{ position: "relative", flexShrink: 0, height: 32, padding: "0 12px", borderRadius: 999, display: "inline-flex", alignItems: "center", gap: 4,
+              fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", cursor: "pointer",
               color: on ? ink(ACCENT.codex, wash) : T.text, background: on ? wash : T.surface, border: `1px solid ${on ? ACCENT.codex : T.line}` }}>
             {a.tab}
-            {done.has(a.id === COUNTRIES ? "world" : a.id) && <Check size={14} strokeWidth={2} color={ink(T.gold, on ? wash : T.surface)} aria-label="complete" role="img" />}
+            {done.has(a.id === COUNTRIES ? "world" : a.id) && <Check size={13} strokeWidth={2} color={ink(T.gold, on ? wash : T.surface)} aria-label="complete" role="img" />}
           </button>
         )
       })}
@@ -352,46 +414,32 @@ function AlbumTabs({ value, save, onChange }: { value: string; save: GachaSave; 
   )
 }
 
-/** Every set badge earned so far, across every album. */
-function BadgeShelf({ save }: { save: GachaSave }) {
-  const earned = completedSets(save).map(id => setById(id)).filter((s): s is GachaSet => !!s)
+/** "Badges 0/15 ›": opens the list of every set badge. */
+function BadgesButton({ save, onOpen }: { save: GachaSave; onOpen: () => void }) {
+  const earned = completedSets(save).length
   return (
-    <section aria-labelledby="gacha-badges" style={CARD}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-        <h2 id="gacha-badges" className="geo-display" style={{ margin: 0, fontWeight: 700, fontSize: 16, color: T.text }}>Set badges</h2>
-        <span style={{ fontFamily: FONT.mono, fontSize: 13, color: ink(T.gold) }}>{earned.length}<span style={{ color: T.dim }}>/{GACHA_SETS.length}</span></span>
-      </div>
-      {earned.length ? (
-        <ul style={{ listStyle: "none", margin: "12px 0 0", padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {earned.map(s => {
-            const b = badgeOf(s)
-            return (
-              <li key={s.id} style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 12px 4px 4px", borderRadius: 999, background: tint(T.gold, 0.08), border: `1px solid ${tint(T.gold, 0.3)}`, maxWidth: "100%" }}>
-                <BadgeFace icon={b?.icon ?? "flag"} earned size={28} />
-                <span style={{ fontSize: 13, fontWeight: 600, color: T.text, minWidth: 0, overflowWrap: "anywhere" }}>{b?.title ?? s.name}</span>
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.5, color: T.muted }}>
-          Finish a set to earn its badge: a region, all 197 countries, or a whole album. Badges also show on your profile.
-        </p>
-      )}
-    </section>
+    <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-label={`Set badges: ${earned} of ${GACHA_SETS.length} earned`}
+      style={{ minHeight: 44, padding: "0 0 0 8px", display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "none", cursor: "pointer",
+        fontSize: 13, fontWeight: 600, color: T.text }}>
+      <Award size={16} strokeWidth={1.6} color={ink(T.gold)} aria-hidden />
+      Badges
+      <span style={{ fontFamily: FONT.mono, fontSize: 12, color: ink(T.gold) }}>{earned}<span style={{ color: T.dim }}>/{GACHA_SETS.length}</span></span>
+      <ChevronRight size={15} strokeWidth={1.6} absoluteStrokeWidth color={T.muted} aria-hidden />
+    </button>
   )
 }
 
 function Tiles({ items, have, onOpen }: { items: Item[]; have: Set<string>; onOpen: (item: Item) => void }) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(64px, 1fr))", gap: 8 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(80px, 1fr))", gap: 8 }}>
       {items.map(item => {
         const got = have.has(item.code)
         const tile: CSSProperties = { aspectRatio: "3/2", minHeight: 44, width: "100%", padding: 0, borderRadius: 6, overflow: "hidden", position: "relative", display: "block" }
         if (!got) {
+          // A mystery tile: there, but quieter than the flags.
           return (
             <div key={item.code} role="img" aria-label="Not collected yet"
-              style={{ ...tile, border: `1px solid ${T.line}`, background: tint(T.muted, 0.08), display: "flex", alignItems: "center", justifyContent: "center", color: T.dim, fontSize: 14 }}>?</div>
+              style={{ ...tile, border: `1px solid ${tint(T.line, 0.6)}`, background: tint(T.muted, 0.05), display: "flex", alignItems: "center", justifyContent: "center", color: T.lineHi, fontSize: 13 }}>?</div>
           )
         }
         return (
@@ -410,12 +458,14 @@ function Collection({ save, album, onOpen }: { save: GachaSave; album: Album; on
   const sets = setsOfAlbum(album.id)
   const [whole, ...regions] = sets // Countries: the world, then its regions; any other album is one set
   return (
-    <div role="tabpanel" id="gacha-panel" aria-labelledby={`gacha-tab-${album.id}`} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={CARD}><SetHeader p={setProgress(save, whole)} heading="h2" /></div>
-      {regions.length === 0 && <Tiles items={itemsOf(whole)} have={have} onOpen={onOpen} />}
+    <div role="tabpanel" id="gacha-panel" aria-labelledby={`gacha-tab-${album.id}`} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <SetLine p={setProgress(save, whole)} heading="h2" />
+        {regions.length === 0 && <Tiles items={itemsOf(whole)} have={have} onOpen={onOpen} />}
+      </div>
       {regions.map(set => (
-        <section key={set.id} aria-label={set.name} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <SetHeader p={setProgress(save, set)} heading="h3" />
+        <section key={set.id} aria-label={set.name} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <SetLine p={setProgress(save, set)} heading="h3" />
           <Tiles items={itemsOf(set)} have={have} onOpen={onOpen} />
         </section>
       ))}
@@ -429,6 +479,10 @@ function Collection({ save, album, onOpen }: { save: GachaSave; album: Album; on
 const GACHA_CSS = `
 .gacha-stage { perspective: 900px; }
 .gacha-root { overflow-x: hidden; overflow-x: clip; } /* the burst flies past the screen's edges, never widens the page */
+.gacha-chips { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.gacha-chips::-webkit-scrollbar { display: none; }
+@media (hover: hover) and (pointer: fine) { .gacha-chips { scrollbar-width: thin; scrollbar-color: ${T.lineHi} transparent; } } /* a mouse can see and drag it */
+.gacha-chip::before { content: ""; position: absolute; inset: -6px -3px; } /* a 44px tap target around a 32px chip */
 .gacha-flip { transform-style: preserve-3d; }
 .gacha-face { position: absolute; inset: 0; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .gacha-back { transform: rotateY(180deg); border: 2px solid ${T.line}; background-color: ${T.surface}; }
@@ -470,17 +524,25 @@ function load(): Save {
 function persist(s: Save) { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* ignore */ } }
 
 interface Reveal { item: Item; dupe: boolean; traded: boolean; sets: string[]; n: number }
-type SheetState = null | { kind: "albums" } | { kind: "trade" } | { kind: "flag"; item: Item }
+type SheetState = null | { kind: "albums" } | { kind: "trade" } | { kind: "flag"; item: Item } | { kind: "badges" } | { kind: "signin" }
+
+/** What a pull uses up on this device: the free pull of the day, a bonus
+ *  pull, or nothing (a gift pull, already taken on the server, or the
+ *  owner's unlimited pulls). */
+type Spend = "daily" | "bonus" | "none"
 
 export default function FlagGachaScreen({ onBack }: Props) {
   const [save, setSave] = useState<Save>(load)
+  // The newest save, for a pull that finishes after a wait (a gift pull).
+  const saveRef = useRef(save)
+  saveRef.current = save
   const [reveal, setReveal] = useState<null | Reveal>(null)
   // Tapping the card during the reveal skips straight to the flag.
   const [skip, setSkip] = useState(false)
-  // Open on the pull when today's pull is waiting; otherwise straight into the
+  // Open on the pull when a pull is waiting; otherwise straight into the
   // collection, so "Gacha Collection" is one tap to the grid. New players (no
   // pulls yet) start on pulls.
-  const [browse, setBrowseState] = useState(() => totalCollected(save) > 0 && save.tokens <= 0)
+  const [browse, setBrowseState] = useState(() => totalCollected(save) > 0 && save.tokens <= 0 && bonusLeft(save) <= 0)
   const chose = useRef(false)
   const setBrowse = (on: boolean) => { chose.current = true; setBrowseState(on) }
   const [sheet, setSheet] = useState<SheetState>(null)
@@ -490,10 +552,19 @@ export default function FlagGachaScreen({ onBack }: Props) {
   const [view, setView] = useState(albumId)
   const viewAlbum = albumById(view) ?? ALBUMS[0]
 
+  // A sync (or another tab) changed the save: show it, so nothing here is stale.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => { if (e.key == null || e.key === KEY) setSave(load()) }
+    window.addEventListener("storage", onStorage)
+    return () => window.removeEventListener("storage", onStorage)
+  }, [])
+
   // Gift pulls: looked up once the account is known (signed-in players only).
   const { svc, view: account } = useAccount()
   const signedIn = !!account?.ready && account.signedIn
   const who = signedIn ? account?.email ?? "" : null
+  // The owner (the profile "sean") never runs out of pulls (src/account/gifts.ts).
+  const unlimited = hasUnlimitedPulls(account)
   const [gifts, setGifts] = useState<Gifts>(() => (accountsConfigured() && hasStoredSession() ? { status: "loading" } : { status: "off" }))
   useEffect(() => {
     if (!account?.ready) return // still checking the stored session
@@ -511,12 +582,33 @@ export default function FlagGachaScreen({ onBack }: Props) {
     return () => window.clearTimeout(t)
   }, [])
   const giftCount = gifts.status === "ready" ? gifts.count : null
-  // Gift pulls waiting: open on the pull, unless the player already chose.
-  useEffect(() => { if (giftCount && !chose.current) setBrowseState(false) }, [giftCount])
+  // Pulls waiting (gift pulls, the owner's): open on the pull, unless the player already chose.
+  useEffect(() => { if ((giftCount || unlimited) && !chose.current) setBrowseState(false) }, [giftCount, unlimited])
+
+  // The sign-up bonus (src/utils/gacha.ts): SIGNUP_BONUS_PULLS once, for a
+  // signed-in player, given once the account has synced (so a bonus given on
+  // another device is here first and isn't given again). Signed out: none.
+  const [bonusNote, setBonusNote] = useState(false)
+  const synced = signedIn && account?.status === "synced"
+  useEffect(() => {
+    if (!synced) return
+    const next = grantSignupBonus(load(), true) // the save as the sync left it
+    if (!next) return
+    persist(next); setSave(next); setBonusNote(true)
+    if (!chose.current) setBrowseState(false)
+  }, [synced])
+  // Signing in from here: the sheet closes itself once it has worked.
+  useEffect(() => { if (signedIn) setSheet(s => (s?.kind === "signin" ? null : s)) }, [signedIn])
+  // Signed out (known, not still loading a session), with sign-in on offer and no bonus yet.
+  const signedOut = account ? account.ready && !account.signedIn : !(hasStoredSession() || SIGN_IN_RETURN)
+  const offerBonus = signedOut && accountsConfigured() && accountsVisible() && !hadSignupBonus(save)
 
   const [busy, setBusy] = useState(false)
   const [pullError, setPullError] = useState<string | null>(null)
-  const left = pullsLeft(save.tokens, giftCount)
+  const bonus = bonusLeft(save)
+  const left = pullsLeft(save.tokens, giftCount, bonus, unlimited)
+  // Still finding out what this player has (gift pulls, or whether they're the owner).
+  const checking = gifts.status === "loading" || (signedIn && account?.profile.status === "loading")
 
   // Save, then show the flag with the reveal (a pull or a trade).
   const show = (next: Save, r: Omit<Reveal, "n">) => {
@@ -525,29 +617,32 @@ export default function FlagGachaScreen({ onBack }: Props) {
   }
 
   // Show a new flag from the chosen album (src/utils/gacha.ts pickPull: most
-  // pulls are a flag still missing). The daily pull is spent here; a gift
-  // pull was already spent on the server (spendDaily false).
-  const reveal1 = (spendDaily: boolean) => {
-    const code = pickPull(album.codes, collectedIn(save, albumId))
-    const pulled = addPull(save, albumId, code)
-    const next: Save = { ...pulled.save, tokens: spendDaily ? save.tokens - 1 : save.tokens }
-    show(next, { item: itemOf(albumId, code), dupe: pulled.dupe, traded: false, sets: newlyCompleted(save, next) })
+  // pulls are a flag still missing), spending what the pull uses here.
+  const reveal1 = (spend: Spend) => {
+    const now = saveRef.current
+    const base = spend === "daily" ? { ...now, tokens: now.tokens - 1 } : spend === "bonus" ? spendBonus(now) : now
+    if (!base) return
+    const code = pickPull(album.codes, collectedIn(base, albumId))
+    const pulled = addPull(base, albumId, code)
+    show(pulled.save, { item: itemOf(albumId, code), dupe: pulled.dupe, traded: false, sets: newlyCompleted(now, pulled.save) })
   }
 
-  // The free pull of the day first, then a gift pull: the server takes one
-  // first, and the flag only shows once it has.
+  // The owner's pull (spends nothing), then the free pull of the day, then a
+  // bonus pull, then a gift pull: the server takes a gift pull first, and the
+  // flag only shows once it has.
   const pull = async () => {
     if (busy) return
-    const source = nextPull(save.tokens, giftCount)
+    const source = nextPull(save.tokens, giftCount, bonus, unlimited)
     if (!source) return
-    setPullError(null)
-    if (source === "daily") { reveal1(true); return }
+    setPullError(null); setBonusNote(false)
+    if (source === "unlimited") { reveal1("none"); return }
+    if (source === "daily" || source === "bonus") { reveal1(source); return }
     if (gifts.status !== "ready") return
     setBusy(true)
     try {
       const count = await gifts.backend.use()
       setGifts({ ...gifts, count })
-      reveal1(false)
+      reveal1("none")
     } catch (e) {
       if (e instanceof GiftError && e.kind === "no_pulls") setGifts({ ...gifts, count: 0 })
       if (e instanceof GiftError && e.kind === "unavailable") setGifts({ status: "off" })
@@ -557,6 +652,7 @@ export default function FlagGachaScreen({ onBack }: Props) {
     }
   }
   const pullLabel = (idle: string) => (busy ? "Opening a gift pull…" : idle)
+  const again = unlimited ? "Pull again" : `Pull again (${left})`
 
   // Trade TRADE_COST spares for a missing flag of the player's choosing.
   const tradeFor = (code: string) => {
@@ -579,6 +675,8 @@ export default function FlagGachaScreen({ onBack }: Props) {
       {sheet?.kind === "albums" && <AlbumSheet save={save} chosen={albumId} onChoose={choose} onClose={() => setSheet(null)} />}
       {sheet?.kind === "trade" && <TradeSheet save={save} album={album} onTrade={tradeFor} onClose={() => setSheet(null)} />}
       {sheet?.kind === "flag" && <FlagSheet item={sheet.item} onClose={() => setSheet(null)} />}
+      {sheet?.kind === "badges" && <BadgeSheet save={save} onClose={() => setSheet(null)} />}
+      {sheet?.kind === "signin" && <SignInSheet onClose={() => setSheet(null)} />}
     </>
   )
 
@@ -623,7 +721,10 @@ export default function FlagGachaScreen({ onBack }: Props) {
                 {/* Front: the flag and its fact */}
                 <span className="gacha-face" style={{ borderRadius: 16, overflow: "hidden", border: `2px solid ${rc}`, background: T.surface, textAlign: "left" }}>
                   <span style={{ display: "block", height: 168, background: reveal.item.img ? T.surfaceHi : T.surface, padding: reveal.item.img ? 12 : 0 }}><FlagPic item={reveal.item} /></span>
-                  <span style={{ padding: "12px 16px", color: T.muted, fontSize: 12, lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{reveal.item.fact}</span>
+                  {/* The padding sits outside the clamp, so a fourth line never peeks out under the third. */}
+                  <span style={{ display: "block", padding: "12px 16px" }}>
+                    <span style={{ color: T.muted, fontSize: 12, lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{reveal.item.fact}</span>
+                  </span>
                 </span>
                 {/* Back: face down until the flip */}
                 <span className="gacha-face gacha-back" aria-hidden style={{ borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center",
@@ -656,7 +757,7 @@ export default function FlagGachaScreen({ onBack }: Props) {
           )}
           <div className="gacha-later" style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
             {left > 0
-              ? <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex}>{pullLabel(`Pull again (${left})`)}</PrimaryButton>
+              ? <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex}>{pullLabel(again)}</PrimaryButton>
               : <PrimaryButton onClick={() => { setReveal(null); setPullError(null) }} accent={ACCENT.codex}>Done</PrimaryButton>}
             {pullError && <PullError>{pullError}</PullError>}
             {/* A random pull, so naming the flag spoils nothing. */}
@@ -671,72 +772,56 @@ export default function FlagGachaScreen({ onBack }: Props) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
+      <style>{GACHA_CSS}</style>
       <ScreenHeader title="Flag Gacha" subtitle="One free pull a day" onBack={onBack}
         right={<HeaderStat accent={ACCENT.codex}>{save.xp} XP</HeaderStat>} />
 
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "8px 16px 24px", gap: 16, width: "100%", maxWidth: 640, margin: "0 auto" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "4px 16px 24px", gap: 12, width: "100%", maxWidth: 640, margin: "0 auto" }}>
         {!browse ? (
           <>
-            {/* The album pulls come from: tap to choose another. */}
-            <button type="button" onClick={() => setSheet({ kind: "albums" })} aria-haspopup="dialog"
-              aria-label={`Pulling from ${album.name}: ${albumHave} of ${album.codes.length} collected. Change album`}
-              style={{ ...CARD, width: "100%", textAlign: "left", display: "flex", flexDirection: "column", gap: 8, cursor: "pointer", color: T.text }}>
-              <span style={{ display: "flex", alignItems: "center", gap: 12, width: "100%" }}>
-                <AlbumCover album={album} />
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <span className="geo-micro" style={{ display: "block", fontSize: 11, color: T.muted }}>Pulling from</span>
-                  <span className="geo-display" style={{ display: "block", fontWeight: 700, fontSize: 16, color: T.text, overflowWrap: "anywhere" }}>{album.name}</span>
+            {/* The album pulls come from (tap to choose another), and spares. */}
+            <div style={{ ...CARD, padding: 0, overflow: "hidden" }}>
+              <button type="button" onClick={() => setSheet({ kind: "albums" })} aria-haspopup="dialog"
+                aria-label={`Pulling from ${album.name}: ${albumHave} of ${album.codes.length} collected. Change album`}
+                className="geo-row"
+                style={{ width: "100%", minHeight: 56, padding: "12px 16px", textAlign: "left", display: "flex", flexDirection: "column", gap: 8, cursor: "pointer", color: T.text, background: "transparent", border: "none" }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
+                  <AlbumCover album={album} small />
+                  <span className="geo-display" style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 15, lineHeight: 1.25, color: T.text, overflowWrap: "anywhere" }}>{album.name}</span>
+                  <span style={{ fontFamily: FONT.mono, fontSize: 12, color: ink(ACCENT.codex), flexShrink: 0 }}>{albumHave}<span style={{ color: T.dim }}>/{album.codes.length}</span></span>
+                  <ChevronRight size={16} color={T.muted} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />
                 </span>
-                <span style={{ fontFamily: FONT.mono, fontSize: 13, color: ink(ACCENT.codex), flexShrink: 0 }}>{albumHave}<span style={{ color: T.dim }}>/{album.codes.length}</span></span>
-              </span>
-              <span style={{ display: "block", width: "100%" }}><Bar have={albumHave} total={album.codes.length} /></span>
-              <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, width: "100%", fontSize: 12, color: T.muted }}>
-                <span>{albumLeft ? `${albumLeft} to go` : "Album complete. Choose another to keep collecting."}</span>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 2, fontWeight: 600, color: ink(ACCENT.codex), flexShrink: 0 }}>
-                  Change album <ChevronRight size={15} color={ink(ACCENT.codex)} strokeWidth={1.6} absoluteStrokeWidth aria-hidden />
+                <span style={{ display: "block", width: "100%" }}><Bar thin have={albumHave} total={album.codes.length} /></span>
+              </button>
+              {/* Spares: one per duplicate, TRADE_COST of them for any missing flag. */}
+              <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 52, padding: "4px 8px 4px 16px", borderTop: `1px solid ${T.line}` }}>
+                <Layers size={16} strokeWidth={1.6} color={ACCENT.codex} aria-hidden style={{ flexShrink: 0 }} />
+                <span style={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.4, color: T.muted }}>
+                  <strong style={{ fontWeight: 700, color: T.text }}>{spares} {spares === 1 ? "spare" : "spares"}</strong>
+                  {" · "}{albumLeft === 0 ? "album complete" : `trade ${TRADE_COST} for any flag`}
                 </span>
-              </span>
-            </button>
-
-            {/* Spares: one per duplicate, TRADE_COST of them for any missing flag. */}
-            <div style={{ ...CARD, display: "flex", alignItems: "center", gap: 12 }}>
-              <span aria-hidden style={{ width: 40, height: 40, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
-                background: tint(ACCENT.codex, 0.1), border: `1px solid ${tint(ACCENT.codex, 0.3)}` }}>
-                <Layers size={18} strokeWidth={1.6} color={ACCENT.codex} />
-              </span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="geo-display" style={{ fontWeight: 700, fontSize: 15, color: T.text }}>{spares} {spares === 1 ? "spare" : "spares"}</div>
-                <div style={{ fontSize: 12, lineHeight: 1.4, color: T.muted, marginTop: 2 }}>
-                  {albumLeft === 0 ? "Every flag in this album is yours."
-                    : spares >= TRADE_COST ? `Trade ${TRADE_COST} for any flag you’re missing.`
-                    : `A duplicate pull gives you a spare. ${TRADE_COST - spares} more and you can trade for a flag you choose.`}
-                </div>
+                {albumLeft > 0 && spares >= TRADE_COST && (
+                  <button type="button" onClick={() => setSheet({ kind: "trade" })} aria-haspopup="dialog" aria-label={`Trade ${TRADE_COST} spares for a flag`}
+                    style={{ minHeight: 36, padding: "0 16px", borderRadius: 999, flexShrink: 0, fontWeight: 700, fontSize: 13, cursor: "pointer",
+                      color: T.onAccent, background: ink(ACCENT.codex, T.onAccent), border: `1px solid ${ink(ACCENT.codex, T.onAccent)}` }}>
+                    Trade
+                  </button>
+                )}
               </div>
-              {albumLeft > 0 && spares >= TRADE_COST && (
-                <button type="button" onClick={() => setSheet({ kind: "trade" })} aria-haspopup="dialog" aria-label={`Trade ${TRADE_COST} spares for a flag`}
-                  style={{ minHeight: 44, padding: "0 16px", borderRadius: 999, flexShrink: 0, fontWeight: 700, fontSize: 14, cursor: "pointer",
-                    color: T.onAccent, background: ink(ACCENT.codex, T.onAccent), border: `1px solid ${ink(ACCENT.codex, T.onAccent)}` }}>
-                  Trade
-                </button>
-              )}
             </div>
 
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16 }}>
-              <div style={{ width: 112, height: 112, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(ACCENT.codex, 0.1), border: `2px dashed ${tint(ACCENT.codex, 0.4)}` }}><LineIcon name="gift" size={44} color={ACCENT.codex} /></div>
-              {!!giftCount && (
-                <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 999,
-                  background: tint(ACCENT.codex, 0.1), border: `1px solid ${tint(ACCENT.codex, 0.3)}`, color: T.text, fontSize: 13, fontWeight: 600 }}>
-                  <Gift size={16} strokeWidth={1.6} color={ACCENT.codex} aria-hidden />
-                  Gift pulls from Globalio: {giftCount}
-                </div>
-              )}
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, paddingTop: 8 }}>
+              <div style={{ width: 96, height: 96, marginBottom: 4, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(ACCENT.codex, 0.1), border: `2px dashed ${tint(ACCENT.codex, 0.4)}` }}><LineIcon name="gift" size={40} color={ACCENT.codex} /></div>
               {left > 0 ? (
                 <>
                   <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex} style={{ maxWidth: 280 }}>{pullLabel("Pull a flag")}</PrimaryButton>
-                  <div className="geo-mono" style={{ fontSize: 11, color: T.muted }}>{pullsText(save.tokens, giftCount)}</div>
+                  <div className="geo-mono" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, color: T.muted }}>
+                    {!!giftCount && !unlimited && <Gift size={13} strokeWidth={1.6} color={ACCENT.codex} aria-hidden />}
+                    {pullsText(save.tokens, giftCount, bonus, unlimited)}
+                  </div>
                 </>
-              ) : gifts.status === "loading" ? (
-                <div role="status" aria-busy="true" style={{ color: T.muted, fontSize: 13 }}>Checking for gift pulls…</div>
+              ) : checking ? (
+                <div role="status" aria-busy="true" style={{ color: T.muted, fontSize: 13 }}>Checking your pulls…</div>
               ) : (
                 <div style={{ textAlign: "center" }}>
                   <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text }}>Out of pulls</div>
@@ -745,16 +830,39 @@ export default function FlagGachaScreen({ onBack }: Props) {
                   </div>
                 </div>
               )}
+              {bonusNote && (
+                <div role="status" style={{ display: "inline-flex", alignItems: "center", gap: 6, maxWidth: "100%", padding: "6px 12px", borderRadius: 12, fontSize: 12, lineHeight: 1.4, fontWeight: 600, color: T.text,
+                  background: tint(ACCENT.codex, 0.1), border: `1px solid ${tint(ACCENT.codex, 0.3)}` }}>
+                  <Gift size={15} strokeWidth={1.6} color={ACCENT.codex} aria-hidden />
+                  +{SIGNUP_BONUS_PULLS} bonus pulls for connecting your email
+                </div>
+              )}
+              {offerBonus && (
+                <button type="button" onClick={() => setSheet({ kind: "signin" })} aria-haspopup="dialog"
+                  style={{ minHeight: 44, padding: "0 8px", display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "none", cursor: "pointer",
+                    fontSize: 13, fontWeight: 600, color: ink(ACCENT.codex) }}>
+                  <Gift size={15} strokeWidth={1.6} aria-hidden />
+                  Sign in to get {SIGNUP_BONUS_PULLS} bonus pulls
+                </button>
+              )}
               {pullError && !(left === 0 && giftCount === 0) && <PullError>{pullError}</PullError>}
               <SecondaryButton onClick={() => { setView(albumId); setBrowse(true) }} style={{ maxWidth: 280 }}>View collection →</SecondaryButton>
             </div>
           </>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <button onClick={() => setBrowse(false)} className="geo-micro geo-tap" style={{ alignSelf: "flex-start", color: T.muted, background: "transparent", minHeight: 44, fontSize: 12 }}>← Back to pulls</button>
-            <BadgeShelf save={save} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <button type="button" onClick={() => setBrowse(false)}
+                style={{ minHeight: 44, padding: "0 8px 0 0", display: "inline-flex", alignItems: "center", gap: 4, background: "transparent", border: "none", cursor: "pointer", fontSize: 13, fontWeight: 600, color: T.muted }}>
+                <ChevronLeft size={16} strokeWidth={1.6} absoluteStrokeWidth aria-hidden />
+                Back to pulls
+              </button>
+              <BadgesButton save={save} onOpen={() => setSheet({ kind: "badges" })} />
+            </div>
             <AlbumTabs value={viewAlbum.id} save={save} onChange={setView} />
-            <Collection save={save} album={viewAlbum} onOpen={item => setSheet({ kind: "flag", item })} />
+            <div style={{ paddingTop: 4 }}>
+              <Collection save={save} album={viewAlbum} onOpen={item => setSheet({ kind: "flag", item })} />
+            </div>
           </div>
         )}
       </div>

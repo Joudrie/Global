@@ -57,41 +57,70 @@ export function WordUpSlide() {
   )
 }
 
-/* ── Crown & Succession: parchment, old-print serif, crimson crown badge. ── */
-const CS = { paper: "#f1ece2", card: "#faf7f1", ink: "#231f1a", muted: "#6b6256", crimson: "#8a1c2b", rule: "#ddd4c4",
+/* ── Crown & Succession, in the app's own look (joudrie.github.io/reign):
+   its paper, names in IM Fell English, small-caps labels in Source Serif 4,
+   crimson for the ruler being read, and its plum house colour for England.
+   The art is the app's ruler card as a line of succession: England's first
+   five rulers, with the names and dates the app's cards and Compare view
+   give them, running off the slide's right edge the way the app's next card
+   peeks in. Real names and dates, no made-up figures. ── */
+const CS = { paper: "#f1ece2", card: "#fbf9f4", ink: "#231f1a", muted: "#6f665a", crimson: "#8a2432", rule: "#e2d9c8",
+  house: "#7a3e65", gold: "#e8c46a",
   head: "'IM Fell English', 'Iowan Old Style', Georgia, serif", body: "'Source Serif 4', 'Iowan Old Style', Georgia, serif" }
+
+const ENGLAND: { name: string; epithet?: string; years: string }[] = [
+  { name: "Alfred", epithet: "the Great", years: "871–899" },
+  { name: "Edward", epithet: "the Elder", years: "899–924" },
+  { name: "Æthelstan", years: "924–939" },
+  { name: "Edmund I", years: "939–946" },
+  { name: "Eadred", years: "946–955" },
+]
+
+const caps = { fontFamily: CS.body, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em" } as const
 
 export function ReignSlide() {
   useMakerFonts()
   return (
-    <div style={{ height: "100%", borderRadius: 16, overflow: "hidden", background: CS.paper, padding: 10 }}>
-      <div style={{ height: "100%", background: CS.card, borderRadius: 14, border: `1px solid ${CS.rule}`, padding: "14px 16px",
-        display: "flex", flexDirection: "column", color: CS.ink }}>
-        <div style={{ fontFamily: CS.body, fontWeight: 600, fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: CS.crimson, marginBottom: 6 }}>Also by the maker of Globalio</div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ width: 40, height: 40, borderRadius: 9, background: CS.crimson, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <Crown size={24} color="#e8c46a" strokeWidth={1.8} aria-hidden />
-          </span>
-          {/* Still being built, so it carries the same BETA pill as Globalio's own
-              beta features. On a phone the pill wraps under the title; the tighter
-              spacing around this row keeps the card's height the same. */}
-          <div style={{ minWidth: 0, display: "flex", alignItems: "center", flexWrap: "wrap", gap: "2px 8px" }}>
-            <span style={{ fontFamily: CS.head, fontSize: 26, lineHeight: 1 }}>Crown &amp; Succession</span>
-            <span style={{ fontFamily: FONT.mono, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", lineHeight: 1, padding: "3px 6px", borderRadius: 999,
-              color: T.amber, background: tint(T.amber, 0.1), border: `1px solid ${tint(T.amber, 0.35)}` }}>BETA</span>
-          </div>
+    <div style={{ height: "100%", borderRadius: 16, overflow: "hidden", background: CS.paper, border: `1px solid ${CS.rule}`,
+      padding: "13px 0 13px 16px", display: "flex", flexDirection: "column", color: CS.ink }}>
+      <div style={{ ...caps, fontSize: 10.5, lineHeight: 1.2, color: CS.crimson, paddingRight: 16 }}>Also by the maker of Globalio</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, paddingRight: 16 }}>
+        {/* The app's icon, a gold crown on crimson. Under 360px it goes (.hero-art),
+            so the title and its pill stay on one line. */}
+        <span className="hero-art" aria-hidden style={{ width: 28, height: 28, borderRadius: 7, background: CS.crimson, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <Crown size={16} color={CS.gold} fill={CS.gold} strokeWidth={1.6} />
+        </span>
+        {/* Still being built, so it carries the same BETA pill as Globalio's own beta features. */}
+        <div style={{ minWidth: 0, display: "flex", alignItems: "center", flexWrap: "wrap", gap: "2px 8px" }}>
+          <span style={{ fontFamily: CS.head, fontSize: "clamp(23px, 7vw, 28px)", lineHeight: 1, whiteSpace: "nowrap" }}>Crown &amp; Succession</span>
+          <span style={{ fontFamily: FONT.mono, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", lineHeight: 1, padding: "3px 6px", borderRadius: 999,
+            color: T.amber, background: tint(T.amber, 0.1), border: `1px solid ${tint(T.amber, 0.35)}` }}>BETA</span>
         </div>
-        {/* Two lines on a 320px phone, where the title wraps too and a third ran under the button. */}
-        <div className="maker-blurb" style={{ fontFamily: CS.body, fontSize: 14, lineHeight: 1.45, color: CS.muted, marginTop: 8 }}>
-          Every ruler of 48 countries and empires, from the first pharaohs to today, one card at a time.
-        </div>
-        <a href="https://joudrie.github.io/reign/" target="_blank" rel="noopener" onPointerDown={stop}
-          style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 44, padding: "10px 16px",
-            background: CS.ink, color: "#fff", borderRadius: 10, boxShadow: `0 0 0 2px ${CS.card}, 0 0 0 3px ${CS.crimson}`,
-            fontFamily: CS.body, fontWeight: 600, fontSize: 15, textDecoration: "none" }}>
-          Start reading <span aria-hidden>{"↗\uFE0E"}</span>
-        </a>
       </div>
+      {/* Two lines at most, on a 320px phone too, so it never runs under the cards. */}
+      <div className="maker-blurb" style={{ fontFamily: CS.body, fontSize: 13, lineHeight: 1.35, color: CS.muted, marginTop: 6, paddingRight: 16 }}>
+        Every ruler of 48 countries and empires, from the first pharaohs to today.
+      </div>
+      {/* The line of succession: each card picks up where the last one left off.
+          It fades out at the slide's edge, so the line reads as running on. */}
+      <ol aria-label="England's first rulers in Crown & Succession"
+        style={{ listStyle: "none", margin: "auto 0 0", padding: "10px 0 0", display: "flex", gap: 6, overflow: "hidden",
+          maskImage: "linear-gradient(90deg, #000 calc(100% - 36px), transparent)", WebkitMaskImage: "linear-gradient(90deg, #000 calc(100% - 36px), transparent)" }}>
+        {ENGLAND.map((r, i) => (
+          <li key={r.name} style={{ flexShrink: 0, width: 96, padding: "6px 8px 6px 9px", borderRadius: 8, background: CS.card,
+            border: `1px solid ${i === 0 ? CS.crimson : CS.rule}`, borderLeft: `3px solid ${CS.house}` }}>
+            <div style={{ ...caps, fontSize: 9, lineHeight: 1.2, color: CS.muted, letterSpacing: "0.06em" }}>{r.years}</div>
+            <div style={{ fontFamily: CS.head, fontSize: 17, lineHeight: 1.1, marginTop: 2, whiteSpace: "nowrap", color: i === 0 ? CS.crimson : CS.ink }}>{r.name}</div>
+            <div style={{ fontFamily: CS.head, fontSize: 12, lineHeight: 1.2, height: 14, color: CS.crimson, whiteSpace: "nowrap" }}>{r.epithet}</div>
+          </li>
+        ))}
+      </ol>
+      <a href="https://joudrie.github.io/reign/" target="_blank" rel="noopener" onPointerDown={stop}
+        style={{ marginTop: 10, alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "10px 20px",
+          background: CS.ink, color: "#fff", borderRadius: 10, boxShadow: `0 0 0 2px ${CS.paper}, 0 0 0 3px ${CS.crimson}`,
+          fontFamily: CS.body, fontWeight: 600, fontSize: 15, textDecoration: "none", whiteSpace: "nowrap" }}>
+        Start reading <span aria-hidden>{"↗\uFE0E"}</span>
+      </a>
     </div>
   )
 }

@@ -12,9 +12,12 @@
 //   albums       { regional album id: codes collected }
 //   sparesGot    spares ever earned (one per duplicate pull)
 //   sparesUsed   spares ever traded in
+//   bonusGot     sign-up bonus pulls ever given (SIGNUP_BONUS_PULLS, once)
+//   bonusUsed    bonus pulls ever spent
 //   album        the album pulls come from (missing: Countries)
-// Spares are kept as two counts that only go up, so a sync can take the
-// higher of each without handing back a trade (see mergeGacha).
+// Spares and bonus pulls are kept as two counts that only go up, so a sync
+// can take the higher of each without handing back a trade or a pull, or
+// giving the bonus twice (see mergeGacha).
 
 import { FLAGS } from "../data/flags"
 import { REGIONAL_ALBUMS } from "../data/gachaAlbums"
@@ -26,6 +29,8 @@ export const MISSING_CHANCE = 0.7
 export const TRADE_COST = 3
 export const XP_NEW = 25
 export const XP_DUPE = 15
+/** Bonus pulls every account gets once, for signing in (connecting an email). */
+export const SIGNUP_BONUS_PULLS = 5
 
 export interface GachaSave {
   collected: string[]
@@ -36,6 +41,8 @@ export interface GachaSave {
   albums?: Record<string, string[]>
   sparesGot?: number
   sparesUsed?: number
+  bonusGot?: number
+  bonusUsed?: number
   album?: string
   [field: string]: unknown
 }
@@ -106,6 +113,8 @@ export function readGacha(raw: unknown): GachaSave {
     albums,
     sparesGot: count(o.sparesGot),
     sparesUsed: count(o.sparesUsed),
+    bonusGot: count(o.bonusGot),
+    bonusUsed: count(o.bonusUsed),
   }
   if (typeof o.album !== "string") delete out.album
   return out
@@ -130,6 +139,34 @@ export function missingIn(save: GachaSave, album: string): string[] {
 
 /** Spares to trade in now. */
 export const sparesOf = (save: GachaSave): number => Math.max(0, count(save.sparesGot) - count(save.sparesUsed))
+
+// ── The sign-up bonus ───────────────────────────────────────────────────────
+// SIGNUP_BONUS_PULLS extra pulls, once per save, for a signed-in player (the
+// screen asks once the account's first sync has gone through, so a save that
+// had the bonus on another device has it here first). bonusGot is set to
+// the bonus, never added to: two devices that each give it before they sync
+// still come to one bonus, and signing out and in again (the save stays on
+// the device) finds it given. The screen spends the free pull of the day
+// first, then bonus pulls, then gift pulls (src/account/gifts.ts nextPull).
+
+/** Bonus pulls left to spend. */
+export const bonusLeft = (save: GachaSave): number => Math.max(0, count(save.bonusGot) - count(save.bonusUsed))
+
+/** Whether this save has had the sign-up bonus. */
+export const hadSignupBonus = (save: GachaSave): boolean => count(save.bonusGot) >= SIGNUP_BONUS_PULLS
+
+/** The save with the sign-up bonus, or null when there's nothing to give:
+ *  signed out, or given already (on this device or, after a sync, another). */
+export function grantSignupBonus(save: GachaSave, signedIn: boolean): GachaSave | null {
+  if (!signedIn || hadSignupBonus(save)) return null
+  return { ...save, bonusGot: SIGNUP_BONUS_PULLS }
+}
+
+/** The save with one bonus pull spent, or null when none are left. */
+export function spendBonus(save: GachaSave): GachaSave | null {
+  if (bonusLeft(save) <= 0) return null
+  return { ...save, bonusUsed: count(save.bonusUsed) + 1 }
+}
 
 /** Every flag collected, across every album. */
 export function totalCollected(save: GachaSave): number {
