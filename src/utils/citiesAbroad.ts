@@ -163,9 +163,11 @@ const CAPITAL_OF = new Map(CAPITALS.map(c => [c.code, c.capital]))
  *  (Stuttgart, not Estugarda). They never become the answer, so the English
  *  stands; a round still never shows them (they're the language's own). The
  *  other Portugal-only forms (Nova Iorque, Colónia) lose to the dictionary's
- *  Brazilian name (cityName: Nova York, Colônia). */
+ *  Brazilian name (cityName: Nova York, Colônia). French writes South Sudan's
+ *  capital Juba, as its capital list does, not Wikidata's Djouba. */
 const NOT_OURS: Record<string, ReadonlySet<string>> = {
   pt: new Set(["Avinhão", "Carcóvia", "Estugarda", "Ruão", "Utreque"]),
+  fr: new Set(["Djouba"]),
 }
 
 /** A city's name as the game shows it in the language in use ("Mailand"; "Milan" in English). */

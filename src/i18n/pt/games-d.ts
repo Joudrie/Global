@@ -593,6 +593,7 @@ const part: PackPart = {
   "Roll a nation": "Sortear uma nação",
   "Motto (optional)": "Lema (opcional)",
   "Motto": "Lema",
+  "“{motto}”": "“{motto}”",
   "Capital": "Capital",
   "People": "Habitantes",
   "Anthem": "Hino",

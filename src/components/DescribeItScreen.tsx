@@ -51,7 +51,7 @@ const NAME_FILLER = new RegExp(`^(${[
   "und|der|die|das|von|republik|inseln|insel|sankt|nord|süd|ost|west|vereinigte|vereinigtes|demokratische|königreich|staaten",
   "del|las|los|república|islas?|san|santa|santo|norte|sur|este|oeste|unidos?|democrática|central|reino|estados",
   "ilhas?|norte|leste|oeste|unidos?|democrática|central|reino|estados|guiné|nova",
-  "îles?|république|saint|sainte|ouest|unis|démocratique|centrale|guinée|royaume|états|nouvelle",
+  "îles?|république|saint|sainte|nord|ouest|unis|unie|démocratique|centrale|guinée|royaume|états?|fédération|fédérés|orientale?|pays|nouvelle",
 ].join("|")})$`, "iu")
 // A word's start: no letter before it (\b knows only ASCII: "Ägypten").
 function namesCountry(tip: string, name: string): boolean {

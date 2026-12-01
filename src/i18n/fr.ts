@@ -633,14 +633,14 @@ const messages: Dictionary = {
   "Shares the card image — or screenshot it": "Partage l’image de la carte, ou fais une capture d’écran",
 
   // ── Today's cards: patch notes, Flag Grid, Flag News, the brief, maker slides ──
-  "New this week": "Nouveau cette semaine",
+  "New this week": "Cette semaine",
   "Latest updates": "Dernières nouveautés",
   " and ": " et ",
-  " and {n} more": " et {n} autres",
+  " and {n} more": { one: " et {n} autre", other: " et {n} autres" },
   "{n} updates": { one: "{n} nouveauté", other: "{n} nouveautés" },
   "{n} you haven't read.": { one: "{n} non lue.", other: "{n} non lues." },
   "Continue": "Continuer",
-  "{n} of {total} squares": "{n} cases sur {total}",
+  "{n} of {total} squares": { one: "{n} case sur {total}", other: "{n} cases sur {total}" },
   "{n} guesses left": { one: "Il te reste {n} essai", other: "Il te reste {n} essais" },
   "Rarity {score}": "Rareté {score}",
   "Flag Grid: done today, {squares}. See your result": "Grille de drapeaux : faite aujourd’hui, {squares}. Voir ton résultat",

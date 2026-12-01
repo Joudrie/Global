@@ -14,6 +14,8 @@ const C = await import(path.join(ROOT, 'src/utils/designCheck.ts'))
 const S = await import(path.join(ROOT, 'src/utils/flagStudio.ts'))
 const { FLAGS } = await import(path.join(ROOT, 'src/data/flags.ts'))
 const { FLAG_FINGERPRINTS } = await import(path.join(ROOT, 'src/data/flagFingerprints.ts'))
+const I = await import(path.join(ROOT, 'src/i18n/index.ts'))
+const { fullPack } = await import(path.join(ROOT, 'src/i18n/packs.ts'))
 
 const fp = code => T.countryFingerprint(code)
 const top = code => T.findTwins(fp(code), 3, [code])[0]
@@ -149,7 +151,7 @@ test('the fingerprints only load on demand: nothing in the main bundle imports t
   assert.deepEqual(static_.map(f => path.relative(ROOT, f)), [])
 })
 
-test('meaning: a symbol, a motto or a name of your own; the studio\'s own names don\'t count', () => {
+test('meaning: a symbol, a motto or a name of your own; the studio\'s own names don\'t count', async () => {
   const d = (over = {}) => ({ ...S.newDesign('layout:plain', 'My flag'), ...over })
   const star = { id: 's', kind: 'star5', x: 500, y: 333, size: 200, rot: 0, color: '#ffffff' }
   assert.equal(C.designMeaning(d()), null)
@@ -166,6 +168,12 @@ test('meaning: a symbol, a motto or a name of your own; the studio\'s own names 
     const n = S.randomNationName(rand)
     assert.ok(C.isStudioName(n), `Random's "${n}" should count as the studio's name (update RANDOM_NAME in src/utils/designCheck.ts)`)
   }
+  // French elides "de" before a vowel: « République d’Ostania » is still Random's.
+  I.usePack('fr', await fullPack('fr'))
+  try {
+    for (const n of ['République d’Ostania', 'Royaume d’Elania', 'République de Valia', 'Grand-duché d’Arora']) assert.ok(C.isStudioName(n), n)
+    assert.equal(C.designMeaning(d({ name: 'République d’Aldmere' })), 'name')
+  } finally { I.usePack('en', null) }
 })
 
 test('an untouched template is still its country\'s flag', () => {

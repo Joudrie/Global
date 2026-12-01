@@ -43,6 +43,8 @@ const STYLES = `
   }
   .fb-chev { transition: transform 200ms ease-out; }
   @media (prefers-reduced-motion: reduce) { .fb-tap, .fb-chev { transition: none; } }
+  /* A continent's name fits beside its count at 320px ("Amériques"). */
+  @media (max-width: 359px) { .fb-cont { padding: 0 8px !important; gap: 6px !important; } .fb-cont > .fb-name { font-size: 13px !important; } }
 `
 
 /** A flag in any set: countries get FlagImage's fallback sources; the rest
@@ -161,11 +163,11 @@ function Setup({ onBack, onStart }: Props & { onStart: (field: Entrant[], sets: 
             {REGIONS.map(r => {
               const on = sets.includes(r)
               return (
-                <button key={r} type="button" onClick={() => toggle(r)} aria-pressed={on} className="fb-tap fb-opt"
+                <button key={r} type="button" onClick={() => toggle(r)} aria-pressed={on} className="fb-tap fb-opt fb-cont"
                   style={{ minHeight: 48, padding: "0 12px", borderRadius: 12, display: "flex", alignItems: "center", gap: 8, textAlign: "left", cursor: "pointer",
                     background: on ? tint(A, 0.1) : T.surface, border: `1px solid ${on ? A : T.line}` }}>
                   <Tick on={on} />
-                  <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: on ? 700 : 600, color: T.text, lineHeight: 1.2 }}>{t(r)}</span>
+                  <span className="fb-name" style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: on ? 700 : 600, color: T.text, lineHeight: 1.2 }}>{t(r)}</span>
                   <span style={{ ...countStyle, color: on ? ink(T.muted, over(A, 0.1)) : T.muted }}>{setCount(r)}</span>
                 </button>
               )

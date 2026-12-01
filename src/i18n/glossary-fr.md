@@ -412,7 +412,7 @@ checks that no two files translate one key differently. Reuse these:
 | English | French |
 | --- | --- |
 | Templates / Symbols / Emblems / Edit / Layers / Export / My flags | Modèles / Symboles / Emblèmes / Modifier / Calques / Exporter / Mes drapeaux |
-| Random / Shuffle / Ideas / Reroll / Mirror | Au hasard / Mélanger / Idées / Relancer / Miroir (the three toolbar buttons must fit one row at 320px; "Roll again" → « Relancer ») |
+| Random / Shuffle / Ideas / Reroll / Mirror | Hasard / Mélanger / Idées / Relancer / Miroir (the three toolbar buttons must fit one row at 320px; "Roll again" → « Relancer ») |
 | layout (a blank one) / piece (of a flag) | disposition / pièce |
 | New {country} (a design's name) | « Projet {country} » ("Nouveau/Nouvelle" would have to agree with each country, and the name must start with fixed words: designCheck.ts reads them) |
 | like / post (Explore) | j’aime / une publication; "Reported" (the owner's tab) → Signalés |
@@ -427,6 +427,24 @@ checks that no two files translate one key differently. Reuse these:
 | Nordic cross, Diagonal split | Croix nordique, Divisé en diagonale |
 | make it yours | « à ta façon » |
 | uploaded picture | ton image |
+
+### Settled by the translators
+
+Use these as they are; the parts already do.
+
+| Part | Terms |
+| --- | --- |
+| A | tour (a round), Réussites, Épreuve réussie, Astuce, paquet, Me tester; Länder / comitats / voïvodies / départements / sujets fédéraux |
+| B, C | étape, chemin, double, MENSONGE / VRAI, autochtone, Langue isolée, Turcique, Langues mongoles, Langue créole; right / left → à droite / à gauche; Connected → Reliés; Gave up → Abandon |
+| D | Hasard (Random), Plusieurs, Égaliser, 5 min / 3 h / 2 j, écu, liseré, j’aime, signalement, Remixer, Semaine / Général / Récents / Signalés, Rangées, Cercle, Recommencer |
+| E | Effacer, « Indice · ½ points », Historique, « {n} à lire », Subdivisions, « Depuis {year} », Reliés |
+
+Kept as translated, open to a native reader's call: Azéri, Bosnien,
+« années {decade} », bispirituel, grisexuel, drapeau bear, Haut-Ghana
+oriental / occidental, Ukraine's oblasts by their bare names. In content:
+enclavé, date au plus tard / au plus tôt, chamois, talibans, chahada.
+Cities Abroad answers Juba, as the capitals do, never Wikidata's Djouba
+(`utils/citiesAbroad.ts → NOT_OURS`).
 
 ## Sentences with a country in them
 
