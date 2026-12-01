@@ -219,7 +219,7 @@ const part: PackPart = {
     "Slovenia was the first former Yugoslav republic to join both NATO and the EU.":
       "A Eslovênia foi a primeira ex-república iugoslava a entrar tanto na Otan quanto na UE.",
     // ES Spain
-    "Horizontal red-yellow-red, the yellow twice as wide, with the Spanish coat of arms set towards the hoist.":
+    "Horizontal red-yellow-red, the yellow twice as wide, with the national coat of arms set towards the hoist.":
       "Faixas horizontais vermelha, amarela e vermelha, a amarela com o dobro da largura, e o brasão nacional deslocado para o lado do mastro.",
     "Spain is home to La Tomatina — an annual festival where participants throw tomatoes at each other.":
       "Na Espanha acontece La Tomatina, uma festa anual em que os participantes atiram tomates uns nos outros.",
@@ -341,8 +341,8 @@ const part: PackPart = {
     "Eritrea gained independence from Ethiopia in 1993 after a 30-year war — one of Africa's longest.":
       "A Eritreia se tornou independente da Etiópia em 1993, depois de uma guerra de 30 anos, uma das mais longas da África.",
     // SZ Eswatini
-    "Horizontal blue-yellow-red-yellow-blue with a black-and-white Swazi shield and spears in the centre.":
-      "Faixas horizontais azul, amarela, vermelha, amarela e azul, com um escudo tradicional preto e branco e lanças no centro.",
+    "Horizontal blue-yellow-red-yellow-blue with a black-and-white oxhide shield and spears in the centre.":
+      "Faixas horizontais azul, amarela, vermelha, amarela e azul, com um escudo de couro de boi preto e branco e lanças no centro.",
     "Eswatini (formerly Swaziland) is one of the last absolute monarchies in the world.":
       "Essuatíni (antiga Suazilândia) é uma das últimas monarquias absolutas do mundo.",
     // ET Ethiopia
@@ -381,8 +381,8 @@ const part: PackPart = {
     "Kenya is home to the Great Rift Valley, one of the most geologically significant places on Earth.":
       "O Quênia abriga o Grande Vale do Rift, um dos lugares geologicamente mais importantes da Terra.",
     // LS Lesotho
-    "Horizontal blue-white-green with a black Basotho hat (mokorotlo) in the centre.":
-      "Faixas horizontais azul, branca e verde, com um chapéu tradicional preto (mokorotlo) no centro.",
+    "Horizontal blue-white-green with a black conical straw hat (mokorotlo) in the centre.":
+      "Faixas horizontais azul, branca e verde, com um chapéu cônico de palha preto (mokorotlo) no centro.",
     "Lesotho is one of only three countries in the world that is completely surrounded by one other country (South Africa).":
       "O Lesoto é um dos três únicos países do mundo totalmente cercados por um único outro país (a África do Sul).",
     // LR Liberia
