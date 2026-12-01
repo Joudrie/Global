@@ -51,6 +51,8 @@ const MAP: Record<string, LucideIcon> = {
   // profiles
   download: Download, pushpin: Pin, link: Link2, lock: Lock, close: X, edit: Pencil,
   plus: Plus, share: Share2, history: History, chevronright: ChevronRight, chevrondown: ChevronDown,
+  // the universal "A文" language sign: the language picker (src/components/LanguagePicker.tsx)
+  translate: Languages,
 }
 
 export function LineIcon({ name, size = 21, strokeWidth = 1.6, color = "currentColor" }:

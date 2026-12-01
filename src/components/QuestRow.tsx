@@ -1,6 +1,7 @@
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { LineIcon } from "./icons"
 import type { Quest } from "../profile/achievements"
+import { t, lang } from "../i18n"
 
 /* One quest in the quest log (./AchievementsScreen.tsx) and on the You tab's
    Quest log card: the badge's icon, its name, what to do, and a thin meter
@@ -8,7 +9,7 @@ import type { Quest } from "../profile/achievements"
    unlocked. Compact (the You tab) leaves out what to do when there's a meter. */
 
 const nf = new Intl.NumberFormat("en-US")
-const dateText = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : lang(), { day: "numeric", month: "short", year: "numeric" })
 
 function Face({ icon, state }: { icon: string; state: Quest["state"] }) {
   const look = state === "done"
@@ -40,7 +41,7 @@ export function QuestMeter({ have, need, label, done }: { have: number; need: nu
 
 export default function QuestRow({ q, compact }: { q: Quest; compact?: boolean }) {
   const { a, state, progress, at } = q
-  const status = state === "done" ? (at ? dateText(at) : "Done") : !progress ? "Not yet" : null
+  const status = state === "done" ? (at ? dateText(at) : t("Done")) : !progress ? t("Not yet") : null
   return (
     <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "12px 12px" }}>
       <Face icon={a.icon} state={state} />

@@ -4,6 +4,7 @@ import { CheckIcon } from "./icons"
 import { Sheet } from "./ExploreParts"
 import ClaimUsernameForm from "./ClaimUsernameForm"
 import { USERNAME_MAX } from "../profile/text"
+import { t } from "../i18n"
 
 /* "Pick a username": the sheet a signed-in player without one sees on the
    home screen (./UsernamePrompt.tsx decides when). The same claim form as
@@ -48,16 +49,16 @@ export default function UsernameSheet({ svc, done, onNotNow, onClaimed, onClose 
             <CheckIcon size={20} strokeWidth={2} />
           </span>
           <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-            <p className="geo-display" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>You’re @{done}</p>
-            <p className="ex-small">Friends can find you now. You can change it in Edit profile.</p>
+            <p className="geo-display" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{t("You’re @{name}", { name: done })}</p>
+            <p className="ex-small">{t("Friends can find you now. You can change it in Edit profile.")}</p>
           </div>
         </div>
       )}
       {!done && (
         <>
-          <p className="ex-p">Friends can find you by it, and you show up in Explore and on friends’ lists.</p>
+          <p className="ex-p">{t("Friends can find you by it, and you show up in Explore and on friends’ lists.")}</p>
           <ClaimUsernameForm svc={svc} id="ask-username" inputRef={input} noteLast
-            hint={`Username: 3–${USERNAME_MAX} letters, numbers or _.`}
+            hint={t("Username: 3–{max} letters, numbers or _.", { max: USERNAME_MAX })}
             cancel={{ label: "Not now", onClick: onNotNow }} onDone={onClaimed} />
         </>
       )}

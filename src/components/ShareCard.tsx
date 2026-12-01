@@ -4,6 +4,7 @@ import type { ShareResult } from "../utils/storage"
 import { quizShareText, resultGameId } from "../utils/resultShare"
 import { T, FONT, tint } from "../ui/tokens"
 import { ShareResultButton } from "./gameUi"
+import { t, lang } from '../i18n'
 
 interface Props {
   result: ShareResult
@@ -12,6 +13,9 @@ interface Props {
 
 function formatDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number)
+  if (lang() !== 'en') {
+    try { return new Date(y, m - 1, d).toLocaleDateString(lang(), { day: 'numeric', month: 'short', year: 'numeric' }) } catch { /* below */ }
+  }
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
   return `${months[m - 1]} ${d}, ${y}`
 }
@@ -72,7 +76,7 @@ export default function ShareCard({ result, showCopyButton = true }: Props) {
           fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase',
           color: accent, marginBottom: 10, position: 'relative',
         }}>
-          {game}
+          {t(game)}
         </div>
 
         {/* Answer grid (ink-friendly dots on parchment) */}
@@ -109,7 +113,7 @@ export default function ShareCard({ result, showCopyButton = true }: Props) {
             display: 'flex', alignItems: 'center', gap: 5,
           }}>
             <Flame size={14} color={T.amber} strokeWidth={1.6} absoluteStrokeWidth />
-            {streak} day streak
+            {t('{n}-day streak', { n: streak })}
           </div>
         ) : <div style={{ marginBottom: 10 }} />}
 
@@ -128,7 +132,7 @@ export default function ShareCard({ result, showCopyButton = true }: Props) {
 
       {showCopyButton && <ShareResultButton text={quizShareText(result)} file={cardPicture} share={{ id: resultGameId(result), title: game }} />}
       <p style={{ fontSize: 11, color: T.dim, textAlign: 'center' }}>
-        Shares the card image — or screenshot it
+        {t('Shares the card image — or screenshot it')}
       </p>
     </div>
   )

@@ -1,5 +1,8 @@
 import { useState, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspense } from "react"
-import { formatDate } from "../utils/formatDate"
+import { t, msg, localDate } from "../i18n"
+import { tr } from "../i18n/react"
+import { nameOf } from "../i18n/places"
+import { AutoLanguageNote } from "./LanguagePicker"
 import { LAST_UPDATED } from "virtual:changelog-latest"
 import type { ComponentType, MouseEvent, ReactNode } from "react"
 import { FLAGS } from "../data/flags"
@@ -55,8 +58,8 @@ const FlagBriefCard = lazy(() => import("./FlagBriefCard").catch(() => ({ defaul
 type SignInSheetProps = { onClose: () => void; onFail: () => void }
 const SignInSheet = lazy<ComponentType<SignInSheetProps>>(() => import("./ExploreParts").then(m => ({
   default: ({ onClose }: SignInSheetProps) => (
-    <m.Sheet title="Save your progress" onClose={onClose}>
-      <m.SignInPrompt why={`Sign in with your email or Google and get ${SIGNUP_BONUS_PULLS} bonus Flag Gacha pulls.`} />
+    <m.Sheet title={t("Save your progress")} onClose={onClose}>
+      <m.SignInPrompt why={t("Sign in with your email or Google and get {n} bonus Flag Gacha pulls.", { n: SIGNUP_BONUS_PULLS })} />
     </m.Sheet>
   ),
 }), () => ({ default: OpenSettingsInstead })))
@@ -178,17 +181,17 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
         <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
           <EarthLogo size={26} />
           <h1 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 22, letterSpacing: "0.01em", margin: 0 }}>
-            Globalio<span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>: learn every flag in the world</span>
+            Globalio<span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>: {t("learn every flag in the world")}</span>
           </h1>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {/* The streak, small and always on top — Today's big celebration is gone */}
-          <div role="img" aria-label={`Day streak: ${streak}`} style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 999, background: T.surface, border: `1px solid ${tint(T.amber, 0.45)}` }}>
+          <div role="img" aria-label={t("Day streak: {n}", { n: streak })} style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 999, background: T.surface, border: `1px solid ${tint(T.amber, 0.45)}` }}>
             <FlameIcon size={13} color={T.amber} strokeWidth={1.7} />
             <span style={{ fontFamily: FONT.mono, fontWeight: 600, fontSize: 14, color: T.amber, letterSpacing: "-0.02em" }}>{streak}</span>
           </div>
           <HeaderAvatar onOpen={() => handleTab("you")} active={tab === "you"} />
-          <button onClick={() => onNavigate("settings")} aria-label="Settings" className="geo-tap"
+          <button onClick={() => onNavigate("settings")} aria-label={t("Settings")} className="geo-tap"
             style={{ width: 44, height: 44, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <LineIcon name="settings" size={18} color={T.muted} />
           </button>
@@ -202,12 +205,12 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
             onStartDaily={onStartDaily} intro={intro} />
         )}
         {tab === "play" && (
-          <Suspense fallback={<div role="status" aria-busy="true" style={{ padding: 32, textAlign: "center", color: T.muted, fontSize: 13 }}>Loading games…</div>}>
+          <Suspense fallback={<div role="status" aria-busy="true" style={{ padding: 32, textAlign: "center", color: T.muted, fontSize: 13 }}>{t("Loading games…")}</div>}>
             <PlayTabLazy launch={launch} state={state} today={today} />
           </Suspense>
         )}
         {tab === "codex" && (
-          <Suspense fallback={<div style={{ padding: 48, textAlign: "center", color: T.dim, fontSize: 13 }}>Opening the codex…</div>}>
+          <Suspense fallback={<div style={{ padding: 48, textAlign: "center", color: T.dim, fontSize: 13 }}>{t("Opening the Codex…")}</div>}>
             <CodexScreenLazy embedded initialCode={codexCode} />
           </Suspense>
         )}
@@ -243,14 +246,15 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
   const [signingIn, setSigningIn] = useState(false)
   // The Daily Expedition's line: the streak the header's flame counts (the
   // daily ten flags, displayStreak in utils/storage.ts), as a streak to keep.
+  const streakWords = <strong style={{ color: T.amber, fontWeight: 600 }}>{t("{n}-day streak", { n: streak })}</strong>
   const streakLine = dailyDone
-    ? (streak > 0 ? <><strong style={{ color: T.amber, fontWeight: 600 }}>{streak}-day streak</strong> · back tomorrow</> : "Logged for today — back tomorrow")
-    : (streak > 0 ? <><strong style={{ color: T.amber, fontWeight: 600 }}>{streak}-day streak</strong> · keep it going</> : "Start a streak: ten flags a day")
+    ? (streak > 0 ? tr("{streak} · back tomorrow", { streak: streakWords }) : t("Logged for today — back tomorrow"))
+    : (streak > 0 ? tr("{streak} · keep it going", { streak: streakWords }) : t("Start a streak: ten flags a day"))
   // Flag Gacha's card: the started set closest to done ("3 to go for Oceania").
   const [gachaNext] = useState(() => {
     try {
       const next = nearestSet(readGacha(JSON.parse(localStorage.getItem("globalio_gacha") ?? "null")))
-      return next ? `${next.left} to go for ${next.set.name}` : null
+      return next ? t("{n} to go for {set}", { n: next.left, set: t(next.set.name) }) : null
     } catch { return null }
   })
   const flagGrid = REGISTRY.find(r => r.id === "flaggrid")
@@ -272,6 +276,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
 
   return (
     <div className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      <AutoLanguageNote />
       {intro}
 
       <PatchNotesStrip onOpen={() => onNavigate("patchnotes")} />
@@ -283,21 +288,21 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           save-progress slide (signed-out players only) and World Cup last.
           Swipe; it loops. */}
       <HeroDeck slides={[
-        { accent: ACCENT.play, eyebrow: "Flag Studio", title: "Make your own flag",
-          body: "Start from any real flag or a blank one, add stars and emblems, then share it.",
-          cta: "Open Flag Studio", onClick: () => onNavigate("flagstudio"),
+        { accent: ACCENT.play, eyebrow: t("Flag Studio"), title: t("Make your own flag"),
+          body: t("Start from any real flag or a blank one, add stars and emblems, then share it."),
+          cta: t("Open Flag Studio"), onClick: () => onNavigate("flagstudio"),
           art: (
             <div aria-hidden style={{ position: "relative", width: 112, aspectRatio: "3 / 2", flexShrink: 0, borderRadius: 8, overflow: "hidden",
               border: `1.5px solid ${T.surface}`, boxShadow: `0 3px 8px -4px ${tint(T.text, 0.6)}` }}>
               <FlagStudioArt />
             </div>
           ) },
-        { accent: ACCENT.challenge, eyebrow: "The Arcade", title: `${gameCount} games await`,
-          body: "A swipeable trending deck, fresh picks daily, every shelf one tap from play.",
-          cta: "Open the Arcade", onClick: onGoPlay, art: flagFan },
-        { accent: T.cyan, eyebrow: "The Codex", title: "Explore 5,000+ flags",
-          body: "Every country, region, historical and identity flag — tap any one to dig into its story.",
-          cta: "Open the Codex", onClick: () => onGoCodex(),
+        { accent: ACCENT.challenge, eyebrow: t("The Arcade"), title: t("{n} games await", { n: gameCount }),
+          body: t("A swipeable trending deck, fresh picks daily, every shelf one tap from play."),
+          cta: t("Open the Arcade"), onClick: onGoPlay, art: flagFan },
+        { accent: T.cyan, eyebrow: t("The Codex"), title: t("Explore 5,000+ flags"),
+          body: t("Every country, region, historical and identity flag — tap any one to dig into its story."),
+          cta: t("Open the Codex"), onClick: () => onGoCodex(),
           art: (
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, width: 84, height: 60, flexShrink: 0 }}>
               {["za", "jp", "ch", "br"].map(c => (
@@ -309,28 +314,28 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           ) },
         { accent: "#6c3ce1", eyebrow: "WordUp", title: "WordUp", body: "", cta: "", custom: <WordUpSlide /> },
         // Our own slide inviting advertisers (not an AdSense unit, so not labelled "Advertisement").
-        { accent: T.green, eyebrow: "Advertise on Globalio", title: "Your ad here",
-          body: "Want your project or business in front of flag fans? Get in touch and we'll set it up.",
-          cta: "Contact us", href: ADVERTISE_HREF, onClick: () => { window.location.href = ADVERTISE_HREF },
+        { accent: T.green, eyebrow: t("Advertise on Globalio"), title: t("Your ad here"),
+          body: t("Want your project or business in front of flag fans? Get in touch and we'll set it up."),
+          cta: t("Contact us"), href: ADVERTISE_HREF, onClick: () => { window.location.href = ADVERTISE_HREF },
           art: (
             <div aria-hidden style={{ width: 92, height: 64, flexShrink: 0, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
               border: `1.5px dashed ${tint(T.green, 0.6)}`, background: tint(T.green, 0.06) }}>
               <Megaphone size={24} color={T.green} strokeWidth={1.6} />
             </div>
           ) },
-        { accent: ACCENT.codex, eyebrow: `Flag of the Day · ${fotd.region}`, title: fotd.name,
-          body: fotd.funFact, cta: "Read in the Codex", onClick: () => onGoCodex(fotd.code),
+        { accent: ACCENT.codex, eyebrow: `${t("Flag of the Day")} · ${t(fotd.region)}`, title: nameOf(fotd),
+          body: fotd.funFact, cta: t("Read in the Codex"), onClick: () => onGoCodex(fotd.code),
           cover: fotd.code },
         { accent: "#8a2432", eyebrow: "Crown & Succession", title: "Crown & Succession", body: "", cta: "", custom: <ReignSlide /> },
         // Signed-out players only: sign in to keep progress everywhere, with a
         // Flag Gacha bonus. Opens the app's own sign-in card (SignInSheet above).
-        ...(accounts && !signedIn ? [{ accent: ACCENT.learn, eyebrow: "Save your progress", title: "Connect your email",
-          body: `Keep your streaks, flags and badges on every device, and get ${SIGNUP_BONUS_PULLS} bonus Flag Gacha pulls.`,
-          cta: "Connect email", onClick: () => setSigningIn(true),
+        ...(accounts && !signedIn ? [{ accent: ACCENT.learn, eyebrow: t("Save your progress"), title: t("Connect your email"),
+          body: t("Keep your streaks, flags and badges on every device, and get {n} bonus Flag Gacha pulls.", { n: SIGNUP_BONUS_PULLS }),
+          cta: t("Connect email"), onClick: () => setSigningIn(true),
           art: <SaveProgressArt /> }] : []),
-        { accent: ACCENT.today, eyebrow: "World Cup 2026", title: "48 nations, one summer",
-          body: "Flip through every team's flag, story and historical flags before kickoff.",
-          cta: "Explore the field", onClick: () => onNavigate("worldcup"),
+        { accent: ACCENT.today, eyebrow: t("World Cup 2026"), title: t("48 nations, one summer"),
+          body: t("Flip through every team's flag, story and historical flags before kickoff."),
+          cta: t("Explore the field"), onClick: () => onNavigate("worldcup"),
           art: (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 7, width: 108, flexShrink: 0 }}>
               {/* The three hosts fanned out in a rainbow arc — each flag whole, none cropped. */}
@@ -378,7 +383,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           ))}
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="geo-display" style={{ fontWeight: 800, fontSize: 19, letterSpacing: "-0.01em", color: T.text }}>Daily Expedition</div>
+          <div className="geo-display" style={{ fontWeight: 800, fontSize: 19, letterSpacing: "-0.01em", color: T.text }}>{t("Daily Expedition")}</div>
           {/* The flame sits in the line of text, so a wrapped line runs on under it. */}
           <div style={{ color: T.muted, fontSize: 11.5, lineHeight: 1.45, marginTop: 2 }}>
             {streak > 0 && <FlameIcon size={12} color={T.amber} strokeWidth={1.7} aria-hidden style={{ display: "inline-block", verticalAlign: "-2px", marginRight: 4 }} />}
@@ -387,8 +392,8 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
         </div>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 18px", borderRadius: 999, flexShrink: 0, background: dailyDone ? T.green : ACCENT.today, color: T.onAccent }}>
           {dailyDone
-            ? <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14 }}>{todayResult ? `✓ ${todayResult.score}/${todayResult.total}` : "✓ Done"}</span>
-            : <><span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14 }}>Go</span><span style={{ fontSize: 14 }}>→</span></>}
+            ? <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14 }}>{todayResult ? `✓ ${todayResult.score}/${todayResult.total}` : `✓ ${t("Done")}`}</span>
+            : <><span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14 }}>{t("Go")}</span><span style={{ fontSize: 14 }}>→</span></>}
         </span>
       </button>
 
@@ -400,7 +405,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           make in Flag Studio, for ideas), each given a bespoke, eye-catching
           card with its own accent, a faded watermark glyph and a clear CTA. */}
       <div>
-        <SectionHeader title="Daily rituals" accent={ACCENT.today} />
+        <SectionHeader title={t("Daily rituals")} accent={ACCENT.today} />
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {dailyRituals.map(e => {
             const isGacha = e.id === "gacha"
@@ -421,15 +426,15 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
                     <LineIcon name={e.id} size={18} color={accent} />
                   </span>
                 ) : <VaultArt />}
-                {!isGacha && <div className="geo-micro" style={{ fontSize: 9, color: words, marginBottom: 3 }}>The Vault</div>}
+                {!isGacha && <div className="geo-micro" style={{ fontSize: 9, color: words, marginBottom: 3 }}>{t("The Vault")}</div>}
                 <div className="geo-display" style={{ fontWeight: 800, fontSize: 15, color: T.text, letterSpacing: "-0.01em", lineHeight: 1.2 }}>
-                  {isGacha ? e.title : "Explore community flags!"}
+                  {isGacha ? t(e.title) : t("Explore community flags!")}
                 </div>
                 <div style={{ color: T.muted, fontSize: 11, marginTop: 2, lineHeight: 1.35 }}>
-                  {isGacha ? (gachaNext || e.subtitle) : "Flags players made in Flag Studio"}
+                  {isGacha ? (gachaNext || t(e.subtitle)) : t("Flags players made in Flag Studio")}
                 </div>
                 <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: "auto", paddingTop: 9, fontFamily: FONT.display, fontWeight: 700, fontSize: 11.5, color: isGacha ? accent : words }}>
-                  {isGacha ? "Pull now" : "Find inspiration"} <span>→</span>
+                  {isGacha ? t("Pull now") : t("Find inspiration")} <span>→</span>
                 </div>
               </button>
             )
@@ -485,20 +490,19 @@ function AboutGlobalio() {
   return (
     <details style={{ marginTop: 24, paddingTop: 14, borderTop: `1px solid ${T.line}` }}>
       <summary style={{ cursor: "pointer", listStyle: "revert", color: T.dim, fontSize: 11.5, fontWeight: 600 }}>
-        <h2 style={{ display: "inline", fontSize: 11.5, fontWeight: 600, margin: 0, color: T.dim }}>About Globalio</h2>
-        <span style={{ fontWeight: 400, color: T.dim }}> · free flag games and a hand-researched flag archive</span>
+        <h2 style={{ display: "inline", fontSize: 11.5, fontWeight: 600, margin: 0, color: T.dim }}>{t("About Globalio")}</h2>
+        <span style={{ fontWeight: 400, color: T.dim }}> · {t("free flag games and a hand-researched flag archive")}</span>
       </summary>
       <p style={p}>
-        Globalio is a free flag and geography game made by one person who loves flags. Learn the flags of all
-        197 countries through quick daily games: quizzes, a Connections puzzle, drawing and colouring
-        games, lookalike spotting, map and border puzzles, and Real or Bot, where you tell real flags from
-        computer-made ones.
+        {t("Globalio is a free flag and geography game made by one person who loves flags. Learn the flags of all 197 countries through quick daily games: quizzes, a Connections puzzle, drawing and colouring games, lookalike spotting, map and border puzzles, and Real or Bot, where you tell real flags from computer-made ones.")}
       </p>
       <p style={p}>
-        Behind the games is a hand-researched flag archive. Every <a href="/flags/" style={link}>country page</a> tells
-        the story of its flag through history, the <a href="/historical/" style={link}>historical archive</a> covers
-        hundreds of vanished states and empires, and the <a href="/identity/" style={link}>identity archive</a> covers
-        pride, indigenous, regional and micronation flags. No sign-up needed: your progress stays on your device, and a free, optional account keeps it the same on every device.
+        {tr("Behind the games is a hand-researched flag archive. Every {country} tells the story of its flag through history, the {historical} covers hundreds of vanished states and empires, and the {identity} covers pride, indigenous, regional and micronation flags.", {
+          country: <a href="/flags/" style={link}>{t("country page")}</a>,
+          historical: <a href="/historical/" style={link}>{t("historical archive")}</a>,
+          identity: <a href="/identity/" style={link}>{t("identity archive")}</a>,
+        })}{" "}
+        {t("No sign-up needed: your progress stays on your device, and a free, optional account keeps it the same on every device.")}
       </p>
     </details>
   )
@@ -510,9 +514,9 @@ function AboutGlobalio() {
    patch notes instead (a new tab or window still gets the page). ─────────── */
 const WHATS_NEW = "/whats-new/"
 const SITE_LINKS: [string, string][] = [
-  ["/flags/", "Country flags"], ["/historical/", "Historical flags"], ["/identity/", "Identity flags"],
-  ["/games/", "All games"], [WHATS_NEW, "What's new"], ["/about/", "About"], ["/contact/", "Contact"],
-  ["/privacy.html", "Privacy"], ["/terms.html", "Terms"],
+  ["/flags/", msg("Country flags")], ["/historical/", msg("Historical flags")], ["/identity/", msg("Identity flags")],
+  ["/games/", msg("All games")], [WHATS_NEW, msg("What's new")], ["/about/", msg("About")], ["/contact/", msg("Contact")],
+  ["/privacy.html", msg("Privacy")], ["/terms.html", msg("Terms")],
 ]
 function SiteLinks({ onPatchNotes }: { onPatchNotes: () => void }) {
   const openPatchNotes = (e: MouseEvent) => {
@@ -522,15 +526,15 @@ function SiteLinks({ onPatchNotes }: { onPatchNotes: () => void }) {
   }
   return (
     <>
-      <nav aria-label="Site" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 4px", padding: "6px 0 0", fontSize: 11.5 }}>
+      <nav aria-label={t("Site")} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 4px", padding: "6px 0 0", fontSize: 11.5 }}>
         {/* Each link is a 32px-tall target (they were 17px, packed 2px apart). */}
         {SITE_LINKS.map(([href, label]) => (
           <a key={href} href={href} onClick={href === WHATS_NEW ? openPatchNotes : undefined}
-            style={{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 4px", color: T.dim, textDecoration: "none" }}>{label}</a>
+            style={{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 4px", color: T.dim, textDecoration: "none" }}>{t(label)}</a>
         ))}
       </nav>
       <p style={{ textAlign: "center", fontSize: 10.5, color: T.dim, margin: "2px 0 8px" }}>
-        Last updated {formatDate(LAST_UPDATED)} · New games every month
+        {t("Last updated {date} · New games every month", { date: localDate(LAST_UPDATED) })}
       </p>
     </>
   )
@@ -613,7 +617,7 @@ function SaveProgressArt() {
 
 function DeckArrow({ dir, onClick }: { dir: -1 | 1; onClick: () => void }) {
   return (
-    <button aria-label={dir < 0 ? "Previous slide" : "Next slide"} onClick={onClick} className="geo-tap"
+    <button aria-label={dir < 0 ? t("Previous slide") : t("Next slide")} onClick={onClick} className="geo-tap"
       style={{ width: 32, height: 32, margin: dir < 0 ? "0 8px 0 0" : "0 0 0 8px", borderRadius: 999,
         display: "flex", alignItems: "center", justifyContent: "center",
         background: T.surface, border: `1px solid ${T.line}`, color: T.muted, cursor: "pointer" }}>
@@ -782,7 +786,7 @@ function YouTab({ state, onNavigate, onSetUsername, onOpenPlayer }: {
   state: AppState; onNavigate: (s: string) => void; onSetUsername: (name: string) => void; onOpenPlayer: (username: string) => void
 }) {
   return (
-    <Suspense fallback={<div role="status" aria-busy="true" style={{ padding: 32, textAlign: "center", color: T.muted, fontSize: 13 }}>Loading your profile…</div>}>
+    <Suspense fallback={<div role="status" aria-busy="true" style={{ padding: 32, textAlign: "center", color: T.muted, fontSize: 13 }}>{t("Loading your profile…")}</div>}>
       <YouTabLazy state={state} onNavigate={onNavigate} onSetName={onSetUsername} onOpenPlayer={onOpenPlayer} />
     </Suspense>
   )

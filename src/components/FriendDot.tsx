@@ -1,5 +1,6 @@
 import { T } from "../ui/tokens"
 import { useAccount } from "../account/useAccount"
+import { t } from "../i18n"
 
 /* The count of friend requests waiting, on the header's profile button. Tiny
    on purpose: it's in the first-load bundle, and loads nothing for a player
@@ -23,4 +24,4 @@ export function FriendDot({ count }: { count: number }) {
 }
 
 export const friendRequestsLabel = (count: number) =>
-  count > 0 ? `Your profile: ${count} friend ${count === 1 ? "request" : "requests"}` : "Your profile"
+  count > 0 ? t(["Your profile: {n} friend request", "Your profile: {n} friend requests"], { n: count }) : t("Your profile")

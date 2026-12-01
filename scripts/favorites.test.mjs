@@ -161,7 +161,7 @@ test('US City Flags is on a main shelf, counted, with its own poster', () => {
 test('the favourite star: a labelled toggle beside the card, never inside its button', () => {
   const ui = read('src/components/ui.tsx')
   assert.match(ui, /aria-pressed=\{on\}/)
-  assert.match(ui, /aria-label=\{`Add \$\{title\} to favourites`\}/)
+  assert.match(ui, /aria-label=\{t\("Add \{title\} to favourites", \{ title \}\)\}/)
   assert.match(ui, /e\.stopPropagation\(\)/)
   assert.match(ui, /position: "absolute"/)
   // The tile's button closes before the star opens (components/FlagTile.tsx,
@@ -184,8 +184,8 @@ test("Play: Carousel, Favourites, Creator's Picks, View all, then the categories
   assert.ok(az.length >= reg.GAME_COUNT)
   const tabs = fs.readFileSync(path.join(ROOT, 'src/components/PlayTab.tsx'), 'utf8') // the Play tab (MainTabs.tsx loads it lazily)
   const at = t => tabs.indexOf(t, tabs.indexOf('<TrendingDeck games'))
-  assert.ok(at('<TrendingDeck') < at('title="Favourites"') && at('title="Favourites"') < at(`title="Creator's Picks"`) &&
-    at(`title="Creator's Picks"`) < at('View all games') && at('View all games') < at('{categoryGroups.map(g => ('), 'row order')
+  assert.ok(at('<TrendingDeck') < at('title={t("Favourites")}') && at('title={t("Favourites")}') < at(`title={t("Creator's Picks")}`) &&
+    at(`title={t("Creator's Picks")}`) < at('View all games') && at('View all games') < at('{categoryGroups.map(g => ('), 'row order')
   for (const gone of ['title="Jump back in"', 'title="Recommended for you"', 'title="Top games"', 'title="Discover something new"'])
     assert.ok(!tabs.includes(gone), `${gone} is gone`)
   const groups = reg.groupsFor('play').map(g => g.group)
@@ -197,7 +197,7 @@ test("Play: Carousel, Favourites, Creator's Picks, View all, then the categories
 
 test('Play: an All button left of the search bar opens the A–Z page, four to a row; no chip row', () => {
   const tabs = fs.readFileSync(path.join(ROOT, 'src/components/PlayTab.tsx'), 'utf8') // the Play tab (MainTabs.tsx loads it lazily)
-  const all = tabs.indexOf('aria-label="All games, A to Z"'), search = tabs.indexOf('aria-label="Search games"')
+  const all = tabs.indexOf('aria-label={t("All games, A to Z")}'), search = tabs.indexOf('aria-label={t("Search games")}')
   assert.ok(all > 0 && search > all, 'All comes before the search box')
   assert.doesNotMatch(tabs, /Category chips|label: "Popular"/)
   assert.match(tabs, /gridTemplateColumns: "repeat\(4, minmax\(0, 1fr\)\)"/)

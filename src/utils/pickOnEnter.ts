@@ -1,11 +1,18 @@
 // Type-a-country boxes: which countries match what was typed, and what Enter
 // should submit. Matching ignores case, accents and punctuation, and knows the
-// other names people type ("USA", "Ivory Coast", "Holland", "Burma").
+// other names people type ("USA", "Ivory Coast", "Holland", "Burma"). In
+// another language (src/i18n) the country's name there counts too, so a German
+// player can type Österreich, Oesterreich, Osterreich or Austria.
+import { lang } from "../i18n"
+import { localNames } from "../i18n/places"
 
-/** Lowercase, strip accents and punctuation, collapse spaces. */
+/** Lowercase, strip accents and punctuation, collapse spaces. ß is ss. */
 export const normName = (s: string) => s
   .normalize("NFD").replace(/[̀-ͯ]/g, "")
-  .toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim()
+  .toLowerCase().replace(/ß/g, "ss").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim()
+
+/** German spells an umlaut out when it can't type it: Österreich is Oesterreich. */
+const spellUmlauts = (s: string) => s.replace(/[äÄ]/g, "ae").replace(/[öÖ]/g, "oe").replace(/[üÜ]/g, "ue")
 
 // Other names for countries, by code. Short forms ("us", "uk") count as exact
 // names, so Enter on "uk" submits the United Kingdom and never Ukraine. Old
@@ -65,7 +72,18 @@ export const COUNTRY_ALIASES: Record<string, string[]> = {
 
 interface Named { name: string; code?: string }
 
-const namesOf = (x: Named) => [normName(x.name), ...((x.code && COUNTRY_ALIASES[x.code]) || [])]
+// Every folded name for one entry: its English name and aliases, then its
+// names in the language in use (each also with its umlauts spelt out).
+// Remembered per entry, since a box checks every country on each key press.
+const NAMES = new WeakMap<Named, { lang: string; names: string[] }>()
+const namesOf = (x: Named) => {
+  const seen = NAMES.get(x)
+  if (seen?.lang === lang()) return seen.names
+  const local = x.code ? localNames(x.code).flatMap(n => [normName(n), normName(spellUmlauts(n))]) : []
+  const names = [...new Set([normName(x.name), ...((x.code && COUNTRY_ALIASES[x.code]) || []), ...local])]
+  NAMES.set(x, { lang: lang(), names })
+  return names
+}
 
 /** True when `typed` is this country's name or one of its other names. */
 export const isExactName = (x: Named, typed: string) => {

@@ -5,6 +5,7 @@ import { T } from "../ui/tokens"
 import { todayString } from "../utils/prng"
 import { headline, loadSeen, unseenCount, SEEN_KEY } from "../utils/patchNotes"
 import { LineIcon } from "./icons"
+import { t } from "../i18n"
 
 const NAMES = REGISTRY.map(r => r.title)
 // Every entry by its date: the unread count needs no more. The changelog itself
@@ -44,7 +45,7 @@ export default function PatchNotesStrip({ onOpen }: { onOpen: () => void }) {
   const { label, names, more } = headline(CHANGELOG_WEEK, todayString(), NAMES, fit)
   return (
     <button onClick={onOpen} className="geo-row geo-note"
-      aria-label={`Patch notes. ${label}: ${names}${more}.${unseen ? ` ${unseen} you haven't read.` : ""}`}
+      aria-label={`${t("Patch notes")}. ${label}: ${names}${more}.${unseen ? ` ${t("{n} you haven't read.", { n: unseen })}` : ""}`}
       style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minHeight: 44, padding: "0 12px",
         borderRadius: 12, textAlign: "left", cursor: "pointer" }}>
       <span aria-hidden style={{ position: "relative", display: "flex", flexShrink: 0 }}>

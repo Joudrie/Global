@@ -18,6 +18,7 @@ import { shownStreak, statsOf } from "../profile/stats"
 import { hasUpload, offeredDesigns } from "../profile/public"
 import { noteUsernameFormShown } from "../profile/usernameAsk"
 import { profileLink } from "../profile/link"
+import { t } from "../i18n"
 
 /* The top of the You tab: the player's own profile, in the one profile layout
    (./ProfileView.tsx) with its edit controls, and Edit profile (name,
@@ -91,25 +92,25 @@ function UsernameSection({ svc, signedIn, ready, onSignIn }: { svc: Svc | null; 
   useEffect(() => { if (claiming) noteUsernameFormShown() }, [claiming])
 
   if (!signedIn) return (
-    <Box label="Username">
-      <Note>Sign in to claim a username, so friends can find your profile. <a href="#pf-signin" style={{ color: ACCENT.learn, fontWeight: 600 }}
-        onClick={e => { e.preventDefault(); onSignIn() }}>Sign in</a></Note>
+    <Box label={t("Username")}>
+      <Note>{t("Sign in to claim a username, so friends can find your profile.")} <a href="#pf-signin" style={{ color: ACCENT.learn, fontWeight: 600 }}
+        onClick={e => { e.preventDefault(); onSignIn() }}>{t("Sign in")}</a></Note>
     </Box>
   )
   if (!svc || !p || !ready || p.status === "loading" || p.status === "off") return (
-    <Box label="Username"><div role="status" aria-busy="true"><Note>Checking your profile…</Note></div></Box>
+    <Box label={t("Username")}><div role="status" aria-busy="true"><Note>{t("Checking your profile…")}</Note></div></Box>
   )
-  if (p.status === "unavailable") return <Box label="Username"><Note>Profiles aren’t available yet.</Note></Box>
+  if (p.status === "unavailable") return <Box label={t("Username")}><Note>{t("Profiles aren’t available yet.")}</Note></Box>
   if (p.status === "offline") return (
-    <Box label="Username">
-      <Note>Couldn’t load your profile. Check your connection.</Note>
-      <SecondaryButton onClick={() => void svc.refreshProfile()}>Try again</SecondaryButton>
+    <Box label={t("Username")}>
+      <Note>{t("Couldn’t load your profile. Check your connection.")}</Note>
+      <SecondaryButton onClick={() => void svc.refreshProfile()}>{t("Try again")}</SecondaryButton>
     </Box>
   )
 
   const mine = p.mine
   if (!mine || changing) return (
-    <Box label="Username">
+    <Box label={t("Username")}>
       <ClaimUsernameForm svc={svc} current={mine?.username ?? null} title={mine ? "Change your username" : "Claim a username"}
         cancel={mine ? { label: "Cancel", onClick: () => setChanging(false) } : undefined}
         onDone={() => setChanging(false)} />
@@ -121,32 +122,32 @@ function UsernameSection({ svc, signedIn, ready, onSignIn }: { svc: Svc | null; 
     try {
       const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> }
       if (typeof nav.share === "function" && window.matchMedia?.("(pointer: coarse)").matches) await nav.share({ url: link, title: `${mine.username} on Globalio` })
-      else { await navigator.clipboard.writeText(link); setCopied("Link copied.") }
+      else { await navigator.clipboard.writeText(link); setCopied(t("Link copied.")) }
     } catch { /* cancelled */ }
   }
   return (
-    <Box label="Username">
+    <Box label={t("Username")}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <span className="text-xs" style={{ color: T.muted }}>Username</span>
+        <span className="text-xs" style={{ color: T.muted }}>{t("Username")}</span>
         <span className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text, overflowWrap: "anywhere", minWidth: 0 }}>{mine.username}</span>
         <button type="button" onClick={() => { setChanging(true); setError("") }} className="text-xs font-semibold"
-          style={{ marginLeft: "auto", minHeight: 44, padding: "0 8px", color: ACCENT.learn, background: "transparent", border: "none", cursor: "pointer" }}>Change</button>
+          style={{ marginLeft: "auto", minHeight: 44, padding: "0 8px", color: ACCENT.learn, background: "transparent", border: "none", cursor: "pointer" }}>{t("Change")}</button>
       </div>
       <Switch on={mine.isPublic} busy={busy} onChange={async on => {
         setBusy(true); setError("")
         const message = await svc.setProfilePublic(on)
         setBusy(false)
         if (message) setError(message)
-      }}>Public profile: anyone can find you by username</Switch>
+      }}>{t("Public profile: anyone can find you by username")}</Switch>
       <Note>{mine.isPublic
-        ? "Shown to anyone: your username, picture, banner, bio, badges, stats and the designs you choose. Never your email."
-        : "Private: only you and your friends can see your profile. Nobody else can find it or open its link."}</Note>
-      {mine.hidden && <Note color={T.danger}>Your profile has been hidden by Globalio, so nobody else can see it. Email sjoudrie@gmail.com if you think that’s a mistake.</Note>}
+        ? t("Shown to anyone: your username, picture, banner, bio, badges, stats and the designs you choose. Never your email.")
+        : t("Private: only you and your friends can see your profile. Nobody else can find it or open its link.")}</Note>
+      {mine.hidden && <Note color={T.danger}>{t("Your profile has been hidden by Globalio, so nobody else can see it. Email sjoudrie@gmail.com if you think that’s a mistake.")}</Note>}
       {p.note && <Note color={T.danger}>{p.note}</Note>}
       {error && <div role="alert"><Note color={T.danger}>{error}</Note></div>}
       {mine.isPublic && !mine.hidden && (
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <SecondaryButton onClick={copy}><LineIcon name="link" size={16} color={T.muted} />Share my profile link</SecondaryButton>
+          <SecondaryButton onClick={copy}><LineIcon name="link" size={16} color={T.muted} />{t("Share my profile link")}</SecondaryButton>
           <div role="status" aria-live="polite"><Note>{copied}</Note></div>
         </div>
       )}
@@ -160,14 +161,14 @@ function NameField({ name, onSave }: { name: string; onSave: (n: string) => void
   const clean = clampName(draft.trim())
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <h3 className="geo-display" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: T.text }}>Name</h3>
-      <form onSubmit={e => { e.preventDefault(); onSave(clean); setDraft(clean); setSaid(clean ? "Name saved." : "Name removed.") }} style={{ display: "flex", gap: 8, alignItems: "center" }}>
-        <label htmlFor="pf-name" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Your name</label>
-        <input id="pf-name" className="pf-input" value={draft} placeholder="Explorer" autoComplete="nickname" onChange={e => { setDraft(clampName(e.target.value)); setSaid("") }}
+      <h3 className="geo-display" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: T.text }}>{t("Name")}</h3>
+      <form onSubmit={e => { e.preventDefault(); onSave(clean); setDraft(clean); setSaid(clean ? t("Name saved.") : t("Name removed.")) }} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <label htmlFor="pf-name" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{t("Your name")}</label>
+        <input id="pf-name" className="pf-input" value={draft} placeholder={t("Explorer")} autoComplete="nickname" onChange={e => { setDraft(clampName(e.target.value)); setSaid("") }}
           style={{ flex: 1, minWidth: 0, height: 44, padding: "0 12px", borderRadius: 10, fontSize: 16, background: T.surface, border: `1px solid ${T.line}`, color: T.text }} />
         <button type="submit" disabled={clean === name.trim()} className="pf-row"
           style={{ flexShrink: 0, height: 44, padding: "0 16px", borderRadius: 10, fontSize: 14, fontWeight: 600, cursor: clean === name.trim() ? "not-allowed" : "pointer",
-            color: clean === name.trim() ? T.dim : T.text, background: T.surface, border: `1px solid ${T.line}` }}>Save</button>
+            color: clean === name.trim() ? T.dim : T.text, background: T.surface, border: `1px solid ${T.line}` }}>{t("Save")}</button>
       </form>
       <span role="status" className="text-xs" style={{ color: T.green, marginTop: said ? 0 : -8 }}>{said}</span>
     </section>
@@ -195,7 +196,7 @@ export default function YouProfile({ state, snap, onSetName, onNavigate, onSignI
   const mine = publicOn && signedIn ? view?.profile.mine ?? null : null
   const offered = offeredDesigns(snap).filter(d => !hasUpload(d))
   const designs = profile.designs.map(id => offered.find(d => d.id === id)).filter((d): d is Record<string, unknown> => !!d)
-  const name = state.username.trim() || "Explorer"
+  const name = state.username.trim() || t("Explorer")
 
   const data: ProfileData = {
     name,

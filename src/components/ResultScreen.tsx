@@ -7,6 +7,7 @@ import type { ShareResult } from '../utils/storage'
 import { T, ACCENT } from '../ui/tokens'
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
+import { t } from '../i18n'
 
 interface Props {
   score: number
@@ -27,11 +28,11 @@ export default function ResultScreen({ score, total, answers, gameId, setLabel, 
   const accent = ACCENT.play
 
   const getMessage = () => {
-    if (pct === 100) return { icon: 'trophy', iconColor: T.gold, text: 'Perfect score! Incredible!' }
-    if (pct >= 80)  return { icon: 'star', iconColor: T.gold, text: 'Fantastic! You really know your flags.' }
-    if (pct >= 60)  return { icon: 'check', iconColor: T.green, text: 'Solid! A few sneaky ones tripped you up.' }
-    if (pct >= 40)  return { icon: 'codex', iconColor: accent, text: "Room to grow — but that's the fun part!" }
-    return { icon: 'target', iconColor: T.muted, text: "Flags are hard! You'll get them next time." }
+    if (pct === 100) return { icon: 'trophy', iconColor: T.gold, text: t('Perfect score! Incredible!') }
+    if (pct >= 80)  return { icon: 'star', iconColor: T.gold, text: t('Fantastic! You really know your flags.') }
+    if (pct >= 60)  return { icon: 'check', iconColor: T.green, text: t('Solid! A few sneaky ones tripped you up.') }
+    if (pct >= 40)  return { icon: 'codex', iconColor: accent, text: t("Room to grow — but that's the fun part!") }
+    return { icon: 'target', iconColor: T.muted, text: t("Flags are hard! You'll get them next time.") }
   }
 
   const { icon, iconColor, text } = getMessage()
@@ -54,13 +55,13 @@ export default function ResultScreen({ score, total, answers, gameId, setLabel, 
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, minHeight: '100vh', color: T.text, overflowY: 'auto' }}>
-      <ScreenHeader title={setLabel} subtitle="Results" onBack={onHome} />
+      <ScreenHeader title={t(setLabel)} subtitle={t('Results')} onBack={onHome} />
 
       <div className="w-full max-w-sm mx-auto flex flex-col gap-4 px-5 pb-8">
 
         {/* Score summary */}
         <ResultCard>
-          <ResultHeader icon={icon} accent={iconColor} title={text} score={`${score} / ${total} correct · ${pct}%`} />
+          <ResultHeader icon={icon} accent={iconColor} title={text} score={t('{score} / {total} correct · {pct}%', { score, total, pct })} />
           <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: T.line }}>
             <div className="h-full rounded-full transition-all duration-700"
               style={{ width: `${pct}%`, background: pct === 100 ? T.gold : T.green }} />
@@ -76,8 +77,8 @@ export default function ResultScreen({ score, total, answers, gameId, setLabel, 
 
         {/* Buttons */}
         <div className="flex flex-col gap-3">
-          {onRetry && <PrimaryButton onClick={onRetry} accent={accent}>Play again</PrimaryButton>}
-          <SecondaryButton onClick={onHome}>Home</SecondaryButton>
+          {onRetry && <PrimaryButton onClick={onRetry} accent={accent}>{t('Play again')}</PrimaryButton>}
+          <SecondaryButton onClick={onHome}>{t('Home')}</SecondaryButton>
         </div>
       </div>
     </div>

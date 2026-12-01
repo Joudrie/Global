@@ -1,6 +1,7 @@
 import { ArrowRight, Check } from "lucide-react"
 import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { FLAG_GRID_DAYS_KEY, FLAG_GRID_KEY, gridCardText, gridDate, gridSummary } from "../utils/flagGridDay"
+import { t } from "../i18n"
 
 /* ── Today: the day's Flag Grid, in the Daily Expedition's family. A 3×3 of
    today's squares (filled ones green, as in its shared result), one line on
@@ -20,7 +21,7 @@ export default function FlagGridCard({ onOpen }: { onOpen: () => void }) {
   // working out New York's date: a browser's first time-zone lookup costs
   // a phone tens of milliseconds, in the middle of Today's first paint.
   const summary = saved === null ? gridSummary(null, null, "") : gridSummary(saved, load(FLAG_GRID_DAYS_KEY), gridDate())
-  const { action, line, label } = gridCardText(summary)
+  const { action, line, label } = gridCardText(summary, t)
   const done = action === "Done"
   return (
     <button type="button" onClick={onOpen} aria-label={label} className="tg-card"
@@ -38,14 +39,14 @@ export default function FlagGridCard({ onOpen }: { onOpen: () => void }) {
         </span>
       </span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span className="geo-display" style={{ display: "block", fontWeight: 800, fontSize: 19, letterSpacing: "-0.01em", color: T.text }}>Flag Grid</span>
+        <span className="geo-display" style={{ display: "block", fontWeight: 800, fontSize: 19, letterSpacing: "-0.01em", color: T.text }}>{t("Flag Grid")}</span>
         <span style={{ display: "block", color: T.muted, fontSize: 11.5, marginTop: 2 }}>{line}</span>
       </span>
       <span aria-hidden className="tg-pill" style={{ display: "inline-flex", alignItems: "center", gap: 6, borderRadius: 999, flexShrink: 0,
         fontFamily: FONT.display, fontWeight: 700, fontSize: 14,
         background: done ? "transparent" : A, color: done ? ink(T.green) : T.onAccent, border: `1px solid ${done ? ink(T.green) : A}` }}>
         {done && <Check size={14} strokeWidth={2.4} />}
-        {action}
+        {t(action)}
         {!done && <ArrowRight className="tg-arrow" size={14} strokeWidth={2} />}
       </span>
     </button>

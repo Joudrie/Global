@@ -5,6 +5,7 @@
 import { MAIN_KEY } from "./storage"
 import type { Snapshot } from "./mergeProgress"
 import { isAccountKey } from "../accounts"
+import { LANGUAGE_KEY, LANGUAGE_NOTE_KEY } from "../i18n/detect"
 
 /** Every key that passes `keep`, with its stored string. */
 export function readStorage(keep: (key: string) => boolean): Snapshot {
@@ -22,8 +23,12 @@ export function snapshot(): Snapshot {
 }
 
 /** The game's own keys: what account sync sends. Other scripts' storage (ads,
- *  consent) stays on the device. */
-export const isGameKey = (k: string) => (k === MAIN_KEY || k.startsWith("globalio_")) && !isAccountKey(k)
+ *  consent) stays on the device, and so does the language: the screen in
+ *  front of the player, which each browser's own languages already pick, so a
+ *  choice made on one device never switches another (src/i18n/detect.ts). A
+ *  backup still holds it, as a copy of this device. */
+const DEVICE_ONLY = new Set([LANGUAGE_KEY, LANGUAGE_NOTE_KEY])
+export const isGameKey = (k: string) => (k === MAIN_KEY || k.startsWith("globalio_")) && !isAccountKey(k) && !DEVICE_ONLY.has(k)
 export function gameSnapshot(): Snapshot {
   return readStorage(isGameKey)
 }

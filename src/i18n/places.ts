@@ -1,0 +1,70 @@
+// Country, place and capital names in the language in use.
+//
+// Country names come from the browser's own data, Intl.DisplayNames (no
+// download), corrected by the language file's countryNames where the browser
+// is wrong for a game, long-winded, or has no name (see src/i18n/de/places.ts
+// and its notes). Subdivisions, cities and historical flags stay English for now.
+//
+// Typed answers: localNames() gives the names a player of this language may
+// type for a country (the shown name and its aliases); utils/pickOnEnter.ts
+// adds them to the English names, so either language's name is right.
+import { currentPack, lang } from "./index"
+
+const display = new Map<string, Intl.DisplayNames | null>()
+function regionNames(code: string): Intl.DisplayNames | null {
+  if (!display.has(code)) {
+    let names: Intl.DisplayNames | null = null
+    try { names = new Intl.DisplayNames([code], { type: "region", fallback: "none" }) } catch { /* an old browser */ }
+    display.set(code, names)
+  }
+  return display.get(code) ?? null
+}
+
+/** The browser's name for an ISO 3166 code in `code`'s language, or null. */
+export function intlCountryName(iso: string, code: string = lang()): string | null {
+  if (!/^[A-Z]{2}$/i.test(iso)) return null
+  try {
+    const name = regionNames(code)?.of(iso.toUpperCase())
+    return name && name.toUpperCase() !== iso.toUpperCase() ? name : null
+  } catch {
+    return null
+  }
+}
+
+/** A country's name: `english` (from src/data/flags.ts) in English, else the
+ *  language file's name, the browser's, or the English as a last resort. */
+export function countryName(iso: string, english: string): string {
+  const pack = currentPack()
+  if (!pack) return english
+  return pack.countryNames[iso.toUpperCase()] ?? intlCountryName(iso) ?? english
+}
+
+/** Shorthand for anything with a code and an English name (a FlagRecord). */
+export const nameOf = (f: { code: string; name: string }) => countryName(f.code, f.name)
+
+/** A place keyed by its English name (England, Greenland, Hong Kong…). */
+export function placeName(english: string): string {
+  return currentPack()?.placeNames[english] ?? english
+}
+
+/** A capital, keyed by its English name in src/data/capitals.ts. */
+export function capitalName(english: string): string {
+  return currentPack()?.capitals[english] ?? english
+}
+
+const typed = new Map<string, string[]>()
+/** What a player of this language may type for a country: its shown name,
+ *  the browser's name if that differs, and the aliases. Empty in English (the
+ *  English names and aliases live in utils/pickOnEnter.ts). */
+export function localNames(iso: string): string[] {
+  const pack = currentPack()
+  if (!pack || !iso) return []
+  const key = iso.toUpperCase()
+  let out = typed.get(`${lang()}:${key}`)
+  if (!out) {
+    const names = [pack.countryNames[key], intlCountryName(key), ...(pack.countryAliases[key] ?? [])]
+    out = [...new Set(names.filter((n): n is string => !!n))]
+    typed.set(`${lang()}:${key}`, out)
+  }
+  return out
+}

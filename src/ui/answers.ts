@@ -10,6 +10,7 @@
      a button named by aria-label adds answerWords()).
    Plain TypeScript, so the Node tests can check the numbers. */
 import { T, tint, ink, over, contrast } from "./tokens"
+import { t } from "../i18n"
 
 export type Verdict = "right" | "wrong"
 export const VERDICT_HUE: Record<Verdict, string> = { right: T.green, wrong: T.danger }
@@ -25,4 +26,4 @@ export function answerTone(verdict: Verdict, wash = 0.13, hue: string = VERDICT_
 }
 
 /** ", right answer" for a button that names itself with aria-label. */
-export const answerWords = (verdict: Verdict | null | undefined) => (verdict ? `, ${VERDICT_WORDS[verdict]}` : "")
+export const answerWords = (verdict: Verdict | null | undefined) => (verdict ? `, ${t(VERDICT_WORDS[verdict])}` : "")

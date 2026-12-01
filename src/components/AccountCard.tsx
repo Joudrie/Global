@@ -5,6 +5,8 @@ import { PrimaryButton, SecondaryButton } from "./gameUi"
 import { LineIcon } from "./icons"
 import { accountsConfigured, EMAIL_CODE, EMAIL_SIGNIN, GOOGLE_CLIENT_ID, hasStoredSession, loadAccountService, SIGN_IN_ERROR, SIGN_IN_RETURN } from "../accounts"
 import type { AccountView } from "../account/service"
+import { t, lang } from "../i18n"
+import { tr } from "../i18n/react"
 
 /* "Keep your progress on every device": sign in with Google or an emailed
    link, then see the sync status, sign out or delete the account. Shown in
@@ -79,7 +81,7 @@ function GoogleButton({ busy, onToken, fallback }: { busy: boolean; onToken: (to
       })
       box.current.innerHTML = ""
       gid.renderButton(box.current, {
-        type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill",
+        type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill", locale: lang(),
         logo_alignment: "center", width: Math.max(200, Math.min(400, box.current.clientWidth || 320)),
       })
       setState("ready")
@@ -91,8 +93,8 @@ function GoogleButton({ busy, onToken, fallback }: { busy: boolean; onToken: (to
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 4, opacity: busy ? 0.5 : 1, pointerEvents: busy ? "none" : "auto" }}>
       <div ref={box} aria-busy={state === "loading" || busy} style={{ minHeight: 44, display: "flex", justifyContent: "center" }} />
-      {state === "loading" && <Note color={T.dim}>Loading Google sign-in…</Note>}
-      {busy && <div role="status"><Note>Signing in…</Note></div>}
+      {state === "loading" && <Note color={T.dim}>{t("Loading Google sign-in…")}</Note>}
+      {busy && <div role="status"><Note>{t("Signing in…")}</Note></div>}
     </div>
   )
 }
@@ -107,37 +109,37 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 function Fine({ inSettings }: { inSettings: boolean }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <Note>Free. We only use your email and your game progress.</Note>
-      <Note>You must be 13 or older to make an account.</Note>
+      <Note>{t("Free. We only use your email and your game progress.")}</Note>
+      <Note>{t("You must be 13 or older to make an account.")}</Note>
       <Note>
-        <a href="/privacy.html#accounts" target="_blank" rel="noopener" style={{ color: T.muted, textDecoration: "underline" }}>How accounts use your data</a>
-        {!inSettings && <> · Back up and Restore are in Settings.</>}
+        <a href="/privacy.html#accounts" target="_blank" rel="noopener" style={{ color: T.muted, textDecoration: "underline" }}>{t("How accounts use your data")}</a>
+        {!inSettings && <> · {t("Back up and Restore are in Settings.")}</>}
       </Note>
     </div>
   )
 }
 
-function ago(t: number | null, now: number): string {
-  if (t == null) return "Synced"
-  const s = Math.max(0, Math.round((now - t) / 1000))
-  if (s < 60) return "Synced just now"
+function ago(at: number | null, now: number): string {
+  if (at == null) return t("Synced")
+  const s = Math.max(0, Math.round((now - at) / 1000))
+  if (s < 60) return t("Synced just now")
   const m = Math.round(s / 60)
-  if (m < 60) return `Synced ${m} min ago`
-  return `Synced at ${new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+  if (m < 60) return t("Synced {n} min ago", { n: m })
+  return t("Synced at {time}", { time: new Date(at).toLocaleTimeString(lang() === "en" ? [] : lang(), { hour: "numeric", minute: "2-digit" }) })
 }
 
 function statusLine(v: AccountView, now: number): { text: string; color: string } {
   switch (v.status) {
     case "synced": return { text: ago(v.lastSynced, now), color: T.green }
-    case "offline": return { text: "Offline — will sync later", color: T.amber }
-    case "error": return { text: "Couldn’t sync — will try again", color: T.danger }
-    default: return { text: "Syncing…", color: T.muted }
+    case "offline": return { text: t("Offline — will sync later"), color: T.amber }
+    case "error": return { text: t("Couldn’t sync — will try again"), color: T.danger }
+    default: return { text: t("Syncing…"), color: T.muted }
   }
 }
 
 function Card({ children, cardRef, compact = false }: { children: ReactNode; cardRef?: Ref<HTMLElement>; compact?: boolean }) {
   return (
-    <section ref={cardRef} aria-label="Account" id="account"
+    <section ref={cardRef} aria-label={t("Account")} id="account"
       style={compact ? { display: "flex", flexDirection: "column", gap: 12 } : { borderRadius: 16, padding: 16, background: T.surface, border: `1px solid ${T.line}`, display: "flex", flexDirection: "column", gap: 12 }}>
       {children}
     </section>
@@ -200,7 +202,7 @@ export default function AccountCard({ inSettings = false, compact = false }: { i
       if (message) setError(message)
       return !message
     } catch {
-      setError("Couldn’t reach the server. Check your connection and try again.")
+      setError(t("Couldn’t reach the server. Check your connection and try again."))
       return false
     } finally {
       setBusy("")
@@ -209,20 +211,20 @@ export default function AccountCard({ inSettings = false, compact = false }: { i
 
   if (!configured) return (
     <Card compact={compact}>
-      <Title>Keep your progress on every device</Title>
-      <Note>Sign-in isn’t available yet. Until then, {inSettings ? "Back up and Restore below" : "Back up and Restore in Settings"} move your progress between devices.</Note>
+      <Title>{t("Keep your progress on every device")}</Title>
+      <Note>{inSettings ? t("Sign-in isn’t available yet. Until then, Back up and Restore below move your progress between devices.") : t("Sign-in isn’t available yet. Until then, Back up and Restore in Settings move your progress between devices.")}</Note>
     </Card>
   )
 
   if (wanted && !view?.ready) return (
     <Card cardRef={ref} compact={compact}>
-      <Title>Your account</Title>
+      <Title>{t("Your account")}</Title>
       {loadFailed
         ? <>
-            <Note>Couldn’t load your account. Your progress is safe on this device.</Note>
-            <SecondaryButton onClick={() => setAttempt(a => a + 1)}>Try again</SecondaryButton>
+            <Note>{t("Couldn’t load your account. Your progress is safe on this device.")}</Note>
+            <SecondaryButton onClick={() => setAttempt(a => a + 1)}>{t("Try again")}</SecondaryButton>
           </>
-        : <div role="status" aria-busy="true"><Note>Checking your account…</Note></div>}
+        : <div role="status" aria-busy="true"><Note>{t("Checking your account…")}</Note></div>}
     </Card>
   )
 
@@ -230,25 +232,25 @@ export default function AccountCard({ inSettings = false, compact = false }: { i
     const line = statusLine(view, now)
     if (confirmDelete) return (
       <Card cardRef={ref} compact={compact}>
-        <Title>Delete your account?</Title>
-        <Note>This deletes your account and the progress saved in it. Your other devices stop syncing. This device keeps its progress. It can’t be undone.</Note>
+        <Title>{t("Delete your account?")}</Title>
+        <Note>{t("This deletes your account and the progress saved in it. Your other devices stop syncing. This device keeps its progress. It can’t be undone.")}</Note>
         <Alert text={error} />
         <PrimaryButton accent={T.danger} disabled={busy === "delete"} aria-busy={busy === "delete"}
           onClick={async () => {
             const ok = await act("delete", s => s.deleteAccount())
             if (ok) { setConfirmDelete(false); setDeleted(true) }
           }}>
-          {busy === "delete" ? "Deleting…" : "Delete account"}
+          {busy === "delete" ? t("Deleting…") : t("Delete account")}
         </PrimaryButton>
-        <SecondaryButton disabled={busy === "delete"} onClick={() => { setError(""); setConfirmDelete(false) }}>Cancel</SecondaryButton>
+        <SecondaryButton disabled={busy === "delete"} onClick={() => { setError(""); setConfirmDelete(false) }}>{t("Cancel")}</SecondaryButton>
       </Card>
     )
     return (
       <Card cardRef={ref} compact={compact}>
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <span className="geo-micro" style={{ fontSize: 10, color: ACC }}>Signed in</span>
+          <span className="geo-micro" style={{ fontSize: 10, color: ACC }}>{t("Signed in")}</span>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-            <span className="geo-display" style={{ fontSize: 17, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{view.email ?? "Your account"}</span>
+            <span className="geo-display" style={{ fontSize: 17, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{view.email ?? t("Your account")}</span>
             {view.badge && (
               <span style={{ fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 999, color: T.gold, background: tint(T.gold, 0.12), border: `1px solid ${tint(T.gold, 0.35)}` }}>
                 {view.badge}
@@ -260,15 +262,15 @@ export default function AccountCard({ inSettings = false, compact = false }: { i
           <span aria-hidden style={{ width: 8, height: 8, borderRadius: 999, background: line.color, flexShrink: 0 }} />
           <span className="text-sm" style={{ color: T.text, fontVariantNumeric: "tabular-nums" }}>{line.text}</span>
         </div>
-        <Note>Your progress is saved to your account and kept the same on every device you sign in on.</Note>
-        {view.supporter && <Note color={T.gold}>Supporter: ads are off on every device you sign in on.</Note>}
+        <Note>{t("Your progress is saved to your account and kept the same on every device you sign in on.")}</Note>
+        {view.supporter && <Note color={T.gold}>{t("Supporter: ads are off on every device you sign in on.")}</Note>}
         <Alert text={error} />
         <SecondaryButton disabled={busy === "signout"} aria-busy={busy === "signout"} onClick={() => act("signout", s => s.signOut())}>
-          {busy === "signout" ? "Signing out…" : "Sign out"}
+          {busy === "signout" ? t("Signing out…") : t("Sign out")}
         </SecondaryButton>
         <button type="button" onClick={() => { setError(""); setConfirmDelete(true) }} className="text-xs font-semibold"
           style={{ alignSelf: "center", padding: "8px 16px", minHeight: 44, color: T.danger, background: "transparent", border: "none", cursor: "pointer" }}>
-          Delete account
+          {t("Delete account")}
         </button>
       </Card>
     )
@@ -277,34 +279,34 @@ export default function AccountCard({ inSettings = false, compact = false }: { i
   // Signed out.
   if (sentTo) return (
     <Card cardRef={ref} compact={compact}>
-      <Title>Check your email</Title>
-      <Note>We sent a sign-in link to <strong style={{ color: T.text, overflowWrap: "anywhere" }}>{sentTo}</strong>. Open it on this device. It can take a minute, so check your spam folder too.</Note>
+      <Title>{t("Check your email")}</Title>
+      <Note>{tr("We sent a sign-in link to {email}. Open it on this device. It can take a minute, so check your spam folder too.", { email: <strong style={{ color: T.text, overflowWrap: "anywhere" }}>{sentTo}</strong> })}</Note>
       {EMAIL_CODE ? (
       <form onSubmit={async (e: FormEvent) => {
         e.preventDefault()
         const token = code.replace(/\s+/g, "")
-        if (!/^\d{6,10}$/.test(token)) { setError("Enter the code from the email: 6 or more digits."); return }
+        if (!/^\d{6,10}$/.test(token)) { setError(t("Enter the code from the email: 6 or more digits.")); return }
         const ok = await act("code", s => s.verifyCode(sentTo, token))
         if (ok) { setSentTo(""); setCode("") }
       }} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <label htmlFor="account-code" className="text-xs font-semibold" style={{ color: T.muted }}>Or enter the code from the email</label>
+        <label htmlFor="account-code" className="text-xs font-semibold" style={{ color: T.muted }}>{t("Or enter the code from the email")}</label>
         <input id="account-code" className="pf-input" value={code} onChange={e => { setCode(e.target.value); setError("") }}
           inputMode="numeric" autoComplete="one-time-code" maxLength={12} placeholder="123456"
           style={{ ...inputStyle(!!error), fontFamily: FONT.mono, letterSpacing: "0.2em", fontVariantNumeric: "tabular-nums" }} />
         <Alert text={error} />
         <PrimaryButton type="submit" accent={ACC} disabled={!code.trim() || busy === "code"} aria-busy={busy === "code"}>
-          {busy === "code" ? "Signing in…" : "Sign in"}
+          {busy === "code" ? t("Signing in…") : t("Sign in")}
         </PrimaryButton>
       </form>
       ) : <Alert text={error} />}
-      <SecondaryButton onClick={() => { setSentTo(""); setCode(""); setError("") }}>Use a different email</SecondaryButton>
+      <SecondaryButton onClick={() => { setSentTo(""); setCode(""); setError("") }}>{t("Use a different email")}</SecondaryButton>
     </Card>
   )
 
   const sendLink = async (e: FormEvent) => {
     e.preventDefault()
     const address = email.trim()
-    if (!EMAIL.test(address)) { setError("Enter your email address, like name@example.com."); return }
+    if (!EMAIL.test(address)) { setError(t("Enter your email address, like name@example.com.")); return }
     const ok = await act("link", s => s.sendSignInLink(address))
     if (ok) { setSentTo(address); setCode("") }
   }
@@ -312,32 +314,32 @@ export default function AccountCard({ inSettings = false, compact = false }: { i
   return (
     <Card cardRef={ref} compact={compact}>
       {/* compact: opened from a row that already says it */}
-      {!compact && <Title>Keep your progress on every device</Title>}
-      <Note>Sign in and your flags, streaks and best scores stay the same on your phone, tablet and computer. What’s on this device now comes with you.</Note>
-      {deleted && <div role="status"><Note color={T.green}>Your account is deleted. Your progress is still on this device.</Note></div>}
+      {!compact && <Title>{t("Keep your progress on every device")}</Title>}
+      <Note>{t("Sign in and your flags, streaks and best scores stay the same on your phone, tablet and computer. What’s on this device now comes with you.")}</Note>
+      {deleted && <div role="status"><Note color={T.green}>{t("Your account is deleted. Your progress is still on this device.")}</Note></div>}
       <GoogleButton busy={busy === "google"}
         onToken={(token, nonce) => { void act("google", s => s.signInWithGoogleToken(token, nonce)) }}
         fallback={
           <PrimaryButton accent={ACC} disabled={busy !== ""} aria-busy={busy === "google"}
             onClick={() => act("google", s => s.signInWithGoogle())}>
-            {busy === "google" ? "Opening Google…" : "Continue with Google"}
+            {busy === "google" ? t("Opening Google…") : t("Continue with Google")}
           </PrimaryButton>
         } />
       {EMAIL_SIGNIN ? (<>
       <div aria-hidden style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <span style={{ flex: 1, height: 1, background: T.line }} />
-        <span className="text-xs" style={{ color: T.dim }}>or</span>
+        <span className="text-xs" style={{ color: T.dim }}>{t("or")}</span>
         <span style={{ flex: 1, height: 1, background: T.line }} />
       </div>
       <form onSubmit={sendLink} noValidate style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <label htmlFor="account-email" className="text-xs font-semibold" style={{ color: T.muted }}>Email</label>
+        <label htmlFor="account-email" className="text-xs font-semibold" style={{ color: T.muted }}>{t("Email")}</label>
         <input id="account-email" className="pf-input" type="email" autoComplete="email" inputMode="email" autoCapitalize="off" spellCheck={false}
-          value={email} onChange={e => { setEmail(e.target.value); setError("") }} placeholder="name@example.com"
+          value={email} onChange={e => { setEmail(e.target.value); setError("") }} placeholder={t("name@example.com")}
           style={inputStyle(!!error && !!email)} />
         <Alert text={error} />
         <SecondaryButton type="submit" disabled={busy !== ""} aria-busy={busy === "link"}>
           <LineIcon name="mail" size={16} color={busy !== "" ? T.dim : T.muted} />
-          {busy === "link" ? "Sending…" : "Email me a sign-in link"}
+          {busy === "link" ? t("Sending…") : t("Email me a sign-in link")}
         </SecondaryButton>
       </form>
       </>) : <Alert text={error} />}

@@ -16,6 +16,7 @@ import { LineIcon } from './icons'
 import { ChevronDown, Crown, X } from 'lucide-react'
 import { FlagImg, FlagHistoryCard, HistoryBrowser } from './CodexHistory'
 import RemixButton from './RemixButton'
+import { nameOf, placeName } from '../i18n/places'
 
 // One country's Codex entry, opened beneath its row in the Codex list. Its own
 // chunk: the codex, history and subdivision data load when a country opens
@@ -79,7 +80,7 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
       <div className="rounded-xl overflow-hidden mb-3" style={{ border: `1px solid ${T.line}` }}>
         <img
           src={flag.flagUrl}
-          alt={flag.name}
+          alt={nameOf(flag)}
           style={{ width: '100%', height: 140, objectFit: 'contain', display: 'block', background: T.surface, padding: '8px 0' }}
           onError={e => { (e.target as HTMLImageElement).style.opacity = '0' }}
         />
@@ -138,7 +139,7 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
               <div className="rounded-2xl p-5 text-center"
                 style={{ background: T.surface, border: `1px solid ${T.line}` }}>
                 <div className="mb-2 flex justify-center"><LineIcon name="flags" size={30} color={T.dim} /></div>
-                <p className="text-sm" style={{ color: T.muted }}>No earlier national flags are recorded for {flag.name}.</p>
+                <p className="text-sm" style={{ color: T.muted }}>No earlier national flags are recorded for {nameOf(flag)}.</p>
               </div>
             ) : (
               <HistoryBrowser history={history} idx={historyIdx} onIdx={setHistoryIdx}
@@ -269,7 +270,7 @@ function UKNationsSection() {
                     style={{ width: 46, height: 30, objectFit: 'contain', borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0, background: T.surfaceHi }}
                     onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{nation.name}</div>
+                    <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{placeName(nation.name)}</div>
                     <div className="text-xs truncate" style={{ color: T.muted, marginTop: 1 }}>{nation.emblem}</div>
                   </div>
                   <span className="text-xs" style={{ color: ink(T.violet, over(T.violet, 0.06, T.surface)), fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{nation.flagHistory.length} flags</span>
@@ -363,14 +364,14 @@ function TerritoriesSection({ territories }: { territories: Territory[] }) {
                           {t.noFlag ? (
                             <span style={{ fontSize: 9, fontWeight: 700, color: T.dim, textAlign: 'center', lineHeight: 1.2, textTransform: 'uppercase', letterSpacing: '0.04em' }}>No flag</span>
                           ) : (
-                            <img src={t.flagUrl} alt={t.name}
+                            <img src={t.flagUrl} alt={placeName(t.name)}
                               style={{ width: '100%', maxHeight: 56, objectFit: 'contain', borderRadius: 3 }}
                               onError={e => { (e.target as HTMLImageElement).style.opacity = '0.25' }} />
                           )}
                         </div>
                         <div className="p-3 min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2 mb-1">
-                            <div className="geo-display font-bold text-sm" style={{ color: T.text }}>{t.name}</div>
+                            <div className="geo-display font-bold text-sm" style={{ color: T.text }}>{placeName(t.name)}</div>
                           </div>
                           <span className="text-xs px-2 py-0.5 rounded-full inline-block mb-1.5"
                             style={{ background: tint(T.cyan, 0.12), color: ink(T.cyan, over(T.cyan, 0.12, T.surface)), border: `1px solid ${tint(T.cyan, 0.25)}`, whiteSpace: 'nowrap' }}>

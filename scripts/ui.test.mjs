@@ -93,10 +93,10 @@ test('Today carousel: Crown & Succession carries a BETA pill like the app\'s own
 test('Today carousel: a "Your ad here" slide near the end invites advertisers by email', () => {
   const s = read('src/components/MainTabs.tsx')
   const deck = s.slice(s.indexOf('<HeroDeck slides={['), s.indexOf(']} />', s.indexOf('<HeroDeck slides={[')))
-  assert.match(deck, /title: "Your ad here"/)
-  assert.match(deck, /eyebrow: "Advertise on Globalio"/)
-  assert.match(deck, /cta: "Contact us", href: ADVERTISE_HREF/)
-  assert.ok(deck.indexOf('Your ad here') > deck.indexOf('<WordUpSlide />') && deck.indexOf('Your ad here') < deck.indexOf('eyebrow: `Flag of the Day'), 'between WordUp and Flag of the Day')
+  assert.match(deck, /title: t\("Your ad here"\)/)
+  assert.match(deck, /eyebrow: t\("Advertise on Globalio"\)/)
+  assert.match(deck, /cta: t\("Contact us"\), href: ADVERTISE_HREF/)
+  assert.ok(deck.indexOf('Your ad here') > deck.indexOf('<WordUpSlide />') && deck.indexOf('Your ad here') < deck.indexOf('eyebrow: `${t("Flag of the Day")}'), 'between WordUp and Flag of the Day')
   assert.doesNotMatch(deck, /: "Advertisement"/, "our own slide, not an ad unit")
   assert.match(s, /const ADVERTISE_HREF = "mailto:sjoudrie@gmail\.com\?subject=Advertising%20on%20Globalio"/)
   // The CTA is a real link, and the whole card opens it too.
@@ -106,21 +106,21 @@ test('Today carousel: a "Your ad here" slide near the end invites advertisers by
 test('Today carousel: the slides run in the order asked for, World Cup last, no fun-fact slide', () => {
   const s = read('src/components/MainTabs.tsx')
   const deck = s.slice(s.indexOf('<HeroDeck slides={['), s.indexOf(']} />', s.indexOf('<HeroDeck slides={[')))
-  const order = ['eyebrow: "Flag Studio"', 'eyebrow: "The Arcade"', 'eyebrow: "The Codex"', '<WordUpSlide />', 'title: "Your ad here"',
-    'eyebrow: `Flag of the Day', '<ReignSlide />', 'eyebrow: "Save your progress"', 'title: "48 nations, one summer"']
+  const order = ['eyebrow: t("Flag Studio")', 'eyebrow: t("The Arcade")', 'eyebrow: t("The Codex")', '<WordUpSlide />', 'title: t("Your ad here")',
+    'eyebrow: `${t("Flag of the Day")}', '<ReignSlide />', 'eyebrow: t("Save your progress")', 'title: t("48 nations, one summer")']
   const at = order.map(k => deck.indexOf(k))
   assert.ok(at.every(i => i >= 0), `every slide is there: ${order.filter((_, k) => at[k] < 0)}`)
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'in this order')
   assert.doesNotMatch(deck, /Did you know\?/)
   // The save-progress slide is for signed-out players, and opens the app's own sign-in card.
-  assert.match(deck, /\.\.\.\(accounts && !signedIn \? \[\{ accent: ACCENT\.learn, eyebrow: "Save your progress", title: "Connect your email"/)
+  assert.match(deck, /\.\.\.\(accounts && !signedIn \? \[\{ accent: ACCENT\.learn, eyebrow: t\("Save your progress"\), title: t\("Connect your email"\)/)
   // The bonus it promises is the one Flag Gacha grants.
   assert.match(s, /import \{ [^}]*SIGNUP_BONUS_PULLS[^}]* \} from "\.\.\/utils\/gacha"/)
   assert.match(read('src/utils/gacha.ts'), /export const SIGNUP_BONUS_PULLS = 5\n/)
   assert.match(s, /<m\.SignInPrompt why=/)
   // The Daily Expedition keeps its streak with the header's flame.
   assert.match(s, /\{streak > 0 && <FlameIcon /)
-  assert.match(s, /: "Start a streak: ten flags a day"\)/)
+  assert.match(s, /: t\("Start a streak: ten flags a day"\)\)/)
   // Daily rituals: Flag Gacha and the Vault (Explore).
   assert.match(s, /const dailyRituals = \["gacha", "explore"\]\.map\(/)
 })
@@ -138,11 +138,11 @@ test('Codex: the Mega Codex button opens Beyond countries, and the old A–Z row
   const s = read('src/components/CodexScreen.tsx')
   assert.doesNotMatch(s, /MegaCodexSection/)
   assert.equal(s.match(/<MegaCodexButton \/>/g)?.length, 1)
-  const beyond = s.indexOf('>Beyond countries<')
+  const beyond = s.indexOf(">{t('Beyond countries')}<")
   const button = s.indexOf('<MegaCodexButton />')
   assert.ok(beyond > 0 && button > beyond, 'below the divider')
   assert.ok(button < s.indexOf('<EthnicCodexSection />'), 'above every other Beyond-countries section')
-  assert.match(s, /<LineIcon name="codex" size=\{14\} color=\{T\.muted\} \/> Mega Codex\n/)
+  assert.match(s, /<LineIcon name="codex" size=\{14\} color=\{T\.muted\} \/> \{t\('Mega Codex'\)\}\n/)
 })
 
 test("the phone's Back closes an overlay on the home tabs instead of leaving the site", async () => {
@@ -161,7 +161,7 @@ test("the phone's Back closes an overlay on the home tabs instead of leaving the
   const codex = read('src/components/CodexScreen.tsx')
   const wall = codex.slice(codex.indexOf('function MegaCodexWall'), codex.indexOf('function MegaCodexButton'))
   assert.match(wall, /useBackToClose\(onClose\)/)
-  assert.match(wall, /aria-label="Back"[\s\S]{0,80}width: 44, height: 44/, 'a 44px back button like every screen header')
+  assert.match(wall, /aria-label=\{t\('Back'\)\}[\s\S]{0,80}width: 44, height: 44/, 'a 44px back button like every screen header')
   assert.doesNotMatch(wall, />‹<\/button>/, 'an icon, not a text glyph')
 })
 
@@ -170,7 +170,7 @@ test('Mega Codex: A–Z ignores leading quotes, and the count has a thousands se
   const titles = ["'Full sun' flag", 'Aachen', "'s-Hertogenbosch", '1934 eagle redesign', 'Zambia']
   assert.deepEqual([...titles].sort((a, b) => titleSortKey(a).localeCompare(titleSortKey(b))),
     ['1934 eagle redesign', 'Aachen', "'Full sun' flag", "'s-Hertogenbosch", 'Zambia'])
-  assert.match(read('src/components/CodexScreen.tsx'), /\{all\.length\.toLocaleString\('en-US'\)\} flags<\/div>/)
+  assert.match(read('src/components/CodexScreen.tsx'), /\{t\('\{n\} flags', \{ n: num\(all\.length\) \}\)\}<\/div>/)
   assert.match(read('src/index.css'), /\.mega-shuffle-label \{ display: none; \}/, 'Shuffle is an icon at 320px so the title fits')
 })
 
@@ -178,8 +178,8 @@ test('Play: View all counts games like the header does, tools apart', () => {
   const s = read('src/components/PlayTab.tsx')
   // "58 games" in the header but "All 61" on View all read as a mistake.
   assert.doesNotMatch(s, /All \{allGamesAZ\(\)\.length\}/)
-  assert.match(s, /\{GAME_COUNT\} games and \{TOOLS\.length\} tools, A–Z/)
-  assert.match(s, /\{GAME_COUNT\} games and \{TOOLS\.length\} tools · A–Z/)
+  assert.match(s, /t\("\{games\} games and \{tools\} tools, A–Z", \{ games: GAME_COUNT, tools: TOOLS\.length \}\)/)
+  assert.match(s, /t\("\{games\} games and \{tools\} tools · A–Z", \{ games: GAME_COUNT, tools: TOOLS\.length \}\)/)
 })
 
 test('Today at 320px: hero art and the expedition fan make room, the CTA never wraps', () => {
@@ -335,8 +335,8 @@ test('shared buttons and pills take ink() wherever an accent carries words', () 
   assert.match(stat, /color: ink\(accent, paper\)/)
   assert.match(stat, /color: ink\(T\.muted, paper\)/)
   const ui = read('src/components/ui.tsx')
-  assert.match(ui, /color: on \? ink\(t\.accent\) : T\.dim \}\}>\{t\.label\}/, 'the active tab name')
-  assert.match(ui, /<nav aria-label="Tabs"/)
+  assert.match(ui, /color: on \? ink\(tab\.accent\) : T\.dim \}\}>\{t\(tab\.label\)\}/, 'the active tab name')
+  assert.match(ui, /<nav aria-label=\{t\("Tabs"\)\}/)
 })
 
 test('one <main> per page: the home tabs carry theirs, every other screen sits in App\'s', () => {
@@ -348,7 +348,7 @@ test('one <main> per page: the home tabs carry theirs, every other screen sits i
     assert.doesNotMatch(uncommentJsx(read(`src/components/${f}`)), /<main[\s>]/, `${f}: a screen inside App's <main> uses a <div>, not a second <main>`)
   }
   assert.equal(uncommentJsx(read('src/components/MainTabs.tsx')).match(/<main\b/g)?.length, 1)
-  assert.match(read('src/components/MainTabs.tsx'), /<nav aria-label="Site"/, 'two navs on Today, each named')
+  assert.match(read('src/components/MainTabs.tsx'), /<nav aria-label=\{t\("Site"\)\}/, 'two navs on Today, each named')
   const pre = read('scripts/prerender.mjs')
   assert.match(pre, /<nav aria-label="Site">/)
   assert.match(pre, /<main>\n\$\{body\}\n<\/main>/, 'content pages put their body in <main>')
@@ -446,7 +446,7 @@ test('right and wrong answers read at 4.5:1 (words) and 3:1 (borders) on every w
 test('answer buttons say right or wrong in words and marks, not in colour alone', () => {
   const game = read('src/components/gameUi.tsx')
   const mark = game.slice(game.indexOf('export function AnswerMark'), game.indexOf('/* ── Image-only answer buttons'))
-  assert.match(mark, /const words = <span className="sr-only"> \(\{VERDICT_WORDS\[verdict\]\}\)<\/span>/)
+  assert.match(mark, /const words = <span className="sr-only"> \(\{t\(VERDICT_WORDS\[verdict\]\)\}\)<\/span>/)
   assert.match(mark, /const Icon = verdict === "right" \? Check : X/, 'a lucide check or cross')
   assert.equal(mark.match(/aria-hidden/g)?.length, 2, 'the drawn mark is hidden; the words speak')
   // Every quiz that marks its answers uses the mark (and its words).
