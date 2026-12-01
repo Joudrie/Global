@@ -5,7 +5,7 @@ import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { LineIcon } from "./icons"
 import { gameFor, groupPatches, itemGame, loadSeen, markAllSeen, unseenFlags } from "../utils/patchNotes"
-import { t, localDate } from "../i18n"
+import { t, localShortDate } from "../i18n"
 import { tr } from "../i18n/react"
 
 // Screens an entry can link to: everything opened by its id (not the quiz launches).
@@ -73,7 +73,7 @@ export default function PatchNotesScreen({ onBack, onPlay }: { onBack: () => voi
                 <button onClick={() => setOpenDays(s => flip(s, p.date))} aria-expanded={open} aria-controls={`patch-${p.date}`} className="geo-row"
                   style={{ width: "100%", minHeight: 52, display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", border: "none", textAlign: "left", cursor: "pointer" }}>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text }}>{localDate(p.date)}</span>
+                    <span className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text }}>{localShortDate(p.date)}</span>
                     <span style={{ fontFamily: FONT.mono, fontWeight: 400, fontSize: 12, color: T.muted, whiteSpace: "nowrap" }}> · {t(["{n} update", "{n} updates"], { n: p.entries.length })}</span>
                   </span>
                   {newHere > 0 && !open && <NewLabel text={t("{n} new", { n: newHere })} />}

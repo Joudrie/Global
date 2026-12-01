@@ -7,6 +7,7 @@ import { ScreenHeader } from "./ui"
 import { FlagLoadFailed, MAX_FLAG_RETRIES, HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
 import { t } from "../i18n"
+import { cityName } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -124,7 +125,7 @@ function USCityFlagGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
             return (
               <button key={c.id} onClick={() => choose(c.id)} disabled={answered} className="geo-tap"
                 style={{ padding: "12px 10px", borderRadius: 12, background: tone ? tone.wash : T.surface, border: `2px solid ${tone ? tone.border : T.line}`, color: T.text, fontSize: 13.5, fontWeight: 600, textAlign: "center", transition: "background 0.2s ease, border-color 0.2s ease" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{c.name}<AnswerMark verdict={verdict} wash={0.1} hue={hue} size={14} /></span>
+                <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{cityName(c.name)}<AnswerMark verdict={verdict} wash={0.1} hue={hue} size={14} /></span>
               </button>
             )
           })}
@@ -133,7 +134,7 @@ function USCityFlagGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
         {/* Under the choices, so they stay put under the finger when it appears. */}
         {answered && (
           <div className="w-full max-w-sm" style={{ padding: "12px 14px", borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` }}>
-            <div className="geo-display" style={{ fontWeight: 700, fontSize: 15, color: T.text }}>{round.target.name}, {round.target.state}</div>
+            <div className="geo-display" style={{ fontWeight: 700, fontSize: 15, color: T.text }}>{cityName(round.target.name)}, {round.target.state}</div>
             <p style={{ color: T.muted, fontSize: 11.5, lineHeight: 1.5, marginTop: 4 }}>{round.target.note}</p>
           </div>
         )}

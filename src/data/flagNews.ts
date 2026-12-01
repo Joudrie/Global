@@ -51,8 +51,10 @@ export const kindLabel = (k: FlagNewsKind): string => FLAG_NEWS_KINDS.find(x => 
 export const isChange = (item: FlagNewsItem): boolean => item.kind === "changed" || item.kind === "restored"
 export const oldLabelOf = (item: FlagNewsItem): string => item.oldLabel ?? "Before"
 export const newLabelOf = (item: FlagNewsItem): string => item.newLabel ?? (item.oldFlag ? "After" : "The flag")
-export const oldAltOf = (item: FlagNewsItem): string => item.oldAlt ?? `Flag of ${item.place}, ${oldLabelOf(item).toLowerCase()}`
-export const newAltOf = (item: FlagNewsItem): string => item.newAlt ?? `Flag of ${item.place}, ${newLabelOf(item).toLowerCase()}`
+/** A label inside a sentence: only its first letter lowered, so "UN" stays "UN" ("Before (still used at the UN)"). */
+const midSentence = (label: string) => label.charAt(0).toLowerCase() + label.slice(1)
+export const oldAltOf = (item: FlagNewsItem): string => item.oldAlt ?? `Flag of ${item.place}, ${midSentence(oldLabelOf(item))}`
+export const newAltOf = (item: FlagNewsItem): string => item.newAlt ?? `Flag of ${item.place}, ${midSentence(newLabelOf(item))}`
 
 export const FLAG_NEWS: FlagNewsItem[] = [
   {
@@ -245,6 +247,7 @@ export const FLAG_NEWS: FlagNewsItem[] = [
     newFlag: fp("Flag_of_the_Taliban.svg"),
     oldLabel: "Before (still used at the UN)",
     newLabel: "Taliban flag",
+    newAlt: "Flag of Afghanistan, the Taliban flag",
     sources: [
       { label: "Al Jazeera", url: "https://www.aljazeera.com/news/2021/8/19/infographic-what-afghanistans-new-flag-looks-like-interactive" },
       { label: "PBS NewsHour (AP)", url: "https://www.pbs.org/newshour/world/as-world-marks-9-11-taliban-flag-raised-over-seat-of-power" },

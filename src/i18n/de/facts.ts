@@ -214,8 +214,8 @@ const part: PackPart = {
     "Slovenia was the first former Yugoslav republic to join both NATO and the EU.":
       "Slowenien trat als erste ehemalige jugoslawische Republik sowohl der NATO als auch der EU bei.",
     // ES Spain
-    "Horizontal red-yellow-red, the yellow twice as wide, with the Spanish coat of arms set towards the hoist.":
-      "Waagerecht Rot-Gelb-Rot, der gelbe Streifen doppelt so breit, mit dem spanischen Wappen zum Mast hin versetzt.",
+    "Horizontal red-yellow-red, the yellow twice as wide, with the national coat of arms set towards the hoist.":
+      "Waagerecht Rot-Gelb-Rot, der gelbe Streifen doppelt so breit, mit dem Staatswappen zum Mast hin versetzt.",
     "Spain is home to La Tomatina — an annual festival where participants throw tomatoes at each other.":
       "In Spanien findet La Tomatina statt – ein Fest, bei dem sich die Teilnehmer jedes Jahr gegenseitig mit Tomaten bewerfen.",
     // SE Sweden
@@ -336,8 +336,8 @@ const part: PackPart = {
     "Eritrea gained independence from Ethiopia in 1993 after a 30-year war — one of Africa's longest.":
       "Eritrea wurde 1993 nach einem 30-jährigen Krieg von Äthiopien unabhängig – einem der längsten Kriege Afrikas.",
     // SZ Eswatini
-    "Horizontal blue-yellow-red-yellow-blue with a black-and-white Swazi shield and spears in the centre.":
-      "Waagerecht Blau-Gelb-Rot-Gelb-Blau, in der Mitte ein schwarz-weißer Swasi-Schild mit Speeren.",
+    "Horizontal blue-yellow-red-yellow-blue with a black-and-white oxhide shield and spears in the centre.":
+      "Waagerecht Blau-Gelb-Rot-Gelb-Blau, in der Mitte ein schwarz-weißer Schild aus Rinderhaut mit Speeren.",
     "Eswatini (formerly Swaziland) is one of the last absolute monarchies in the world.":
       "Eswatini (früher Swasiland) ist eine der letzten absoluten Monarchien der Welt.",
     // ET Ethiopia
@@ -376,8 +376,8 @@ const part: PackPart = {
     "Kenya is home to the Great Rift Valley, one of the most geologically significant places on Earth.":
       "In Kenia liegt das Great Rift Valley, der Große Grabenbruch, einer der geologisch bedeutendsten Orte der Erde.",
     // LS Lesotho
-    "Horizontal blue-white-green with a black Basotho hat (mokorotlo) in the centre.":
-      "Waagerecht Blau-Weiß-Grün mit einem schwarzen Basotho-Hut (Mokorotlo) in der Mitte.",
+    "Horizontal blue-white-green with a black conical straw hat (mokorotlo) in the centre.":
+      "Waagerecht Blau-Weiß-Grün mit einem schwarzen kegelförmigen Strohhut (Mokorotlo) in der Mitte.",
     "Lesotho is one of only three countries in the world that is completely surrounded by one other country (South Africa).":
       "Lesotho ist eines von nur drei Ländern der Welt, die vollständig von einem einzigen anderen Land umschlossen sind (Südafrika).",
     // LR Liberia
@@ -999,8 +999,8 @@ const part: PackPart = {
     "Tonga is the only Pacific Island nation that was never fully colonised by a European power.":
       "Tonga ist der einzige pazifische Inselstaat, der nie vollständig von einer europäischen Macht kolonisiert wurde.",
     // TV Tuvalu
-    "Light blue with the Union Jack in the canton and nine yellow stars representing the nine atolls.":
-      "Hellblau mit dem Union Jack im Obereck und neun gelben Sternen für die neun Atolle.",
+    "Light blue with the Union Jack in the canton and nine yellow stars, one for each of its nine islands.":
+      "Hellblau mit dem Union Jack im Obereck und neun gelben Sternen für die neun Inseln.",
     "Tuvalu is the world's fourth-smallest country and one of the most threatened by rising sea levels.":
       "Tuvalu ist das viertkleinste Land der Welt und eines der am stärksten vom steigenden Meeresspiegel bedrohten.",
     // VU Vanuatu

@@ -153,7 +153,7 @@ export default function AccountCard({ inSettings = false, compact = false }: { i
   const [attempt, setAttempt] = useState(0)
   const [, rerender] = useReducer((n: number) => n + 1, 0)
   const [busy, setBusy] = useState<"" | "google" | "link" | "code" | "signout" | "delete">("")
-  const [error, setError] = useState(SIGN_IN_ERROR ?? "")
+  const [error, setError] = useState(() => (SIGN_IN_ERROR ? t(SIGN_IN_ERROR.text, { why: SIGN_IN_ERROR.why ?? "" }) : ""))
   const [email, setEmail] = useState("")
   const [sentTo, setSentTo] = useState("")
   const [code, setCode] = useState("")

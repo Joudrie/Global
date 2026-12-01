@@ -9,14 +9,14 @@ import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, H
 import type { Verdict } from "./gameUi"
 import { LineIcon } from "./icons"
 import { t } from "../i18n"
-import { capitalName, countryName } from "../i18n/places"
+import { capitalName, cityName, countryName } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
 // A choice as shown: a capital's name in the language in use (Wien), or a
 // city's (München; its German name, where it has one, is in t()).
 const CAPITAL_NAMES = new Set(CAPITALS.map(c => c.capital))
-const cityName = (city: string) => (CAPITAL_NAMES.has(city) ? capitalName(city) : t(city))
+const shownCity = (city: string) => (CAPITAL_NAMES.has(city) ? capitalName(city) : cityName(city))
 
 type Phase = "menu" | "quiz" | "result"
 
@@ -176,7 +176,7 @@ export default function CapitalQuizScreen({ onBack }: Props) {
                 color: textColor(i),
                 cursor: answered ? "default" : "pointer",
               }}>
-              <span className="inline-flex items-center justify-center gap-1.5">{cityName(choice)}<AnswerMark verdict={verdictOf(i)} size={14} /></span>
+              <span className="inline-flex items-center justify-center gap-1.5">{shownCity(choice)}<AnswerMark verdict={verdictOf(i)} size={14} /></span>
             </button>
           ))}
         </div>
