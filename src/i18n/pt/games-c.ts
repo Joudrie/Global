@@ -1074,6 +1074,13 @@ const messages: PackPart["messages"] = {
   "{n} hops": { one: "{n} passo", other: "{n} passos" },
   "shortest {n}": "rota mais curta: {n}",
   "flags in order": "bandeiras em ordem",
+  // Atlas verdicts and labels added in the Spanish review
+  "the exact year": "o ano exato",
+  "{n} years off": { one: "{n} ano de diferença", other: "{n} anos de diferença" },
+  "daily map": "mapa do dia",
+  "archive map": "mapa do arquivo",
+  "Badge": "Insígnia",
+  "Tswana": "Tsuana",
 }
 
 const part: PackPart = {
