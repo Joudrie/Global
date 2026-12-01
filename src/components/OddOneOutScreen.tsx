@@ -9,6 +9,8 @@ import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, choiceLabel, AnswerMark, answerTone, answerWords } from "./gameUi"
 import type { Verdict } from "./gameUi"
+import { t, msg } from "../i18n"
+import { nameOf } from "../i18n/places"
 
 const FEATURES = ['stripes', 'cross', 'star', 'crescent', 'emblem'] as const
 
@@ -88,12 +90,12 @@ const RED_DETAIL    = new Set(['SV', 'NI', 'GT', 'VA', 'SM', 'BT'])
 // Stars or crescents some players see and others don't (in a coat of arms, a stylised moon).
 const STAR_DETAIL   = new Set([...(FACTS.flagStar.maybe ?? []), ...(FACTS.flagCrescent.maybe ?? [])])
 
-function regionCat(region: FlagRecord['region'], from: string, label: string, also: string[] = [], unsure: string[] = []): Category {
+function regionCat(region: FlagRecord['region'], question: string, label: string, also: string[] = [], unsure: string[] = []): Category {
   const codes = new Set(FLAGS.filter(f => f.region === region || also.includes(f.code)).map(f => f.code))
   for (const c of unsure) codes.delete(c)
   return {
     id: `region-${region}`,
-    question: `Which flag is NOT from ${from}?`,
+    question,
     themeLabel: label,
     codes,
     unsure: new Set(unsure),
@@ -103,24 +105,24 @@ function regionCat(region: FlagRecord['region'], from: string, label: string, al
 const MIDDLE_EAST = FLAGS.filter(f => f.region === 'Middle East').map(f => f.code)
 
 const CATEGORIES: Category[] = [
-  { id: 'english',     question: 'Which country does NOT have English as an official language?', themeLabel: 'official English-speaking countries', ...fromFact(OFFICIAL.en) },
-  { id: 'landlocked',  question: 'Which country is NOT landlocked?',                             themeLabel: 'landlocked countries (no sea access)', ...fromFact(FACTS.landlocked) },
-  { id: 'island',      question: 'Which country is NOT an island nation?',                       themeLabel: 'island nations',                        ...fromFact(FACTS.island) },
-  { id: 'monarchy',    question: 'Which country is NOT a monarchy?',                             themeLabel: 'monarchies',                            ...fromFact(FACTS.monarchy) },
-  { id: 'eu',          question: 'Which country is NOT in the EU?',                              themeLabel: 'EU member states',                      ...fromFact(FACTS.eu) },
-  { id: 'mediterr',    question: 'Which country does NOT border the Mediterranean?',             themeLabel: 'Mediterranean countries',               ...fromFact(FACTS.mediterranean) },
-  { id: 'g20',         question: 'Which country is NOT in the G20?',                             themeLabel: 'G20 nations',                           ...fromFact(FACTS.g20) },
-  { id: 'nato',        question: 'Which country is NOT a NATO member?',                          themeLabel: 'NATO members',                          ...fromFact(FACTS.nato) },
-  { id: 'red',         question: 'Which flag does NOT feature any red?',                          themeLabel: 'flags that feature red',                codes: RED_FLAG, unsure: RED_DETAIL },
-  { id: 'crescent',    question: 'Which flag does NOT have a crescent or star symbol?',          themeLabel: 'crescent & star flags',                 codes: CRESCENT_STAR, unsure: STAR_DETAIL },
+  { id: 'english',     question: msg('Which country does NOT have English as an official language?'), themeLabel: msg('official English-speaking countries'), ...fromFact(OFFICIAL.en) },
+  { id: 'landlocked',  question: msg('Which country is NOT landlocked?'),                             themeLabel: msg('landlocked countries (no sea access)'), ...fromFact(FACTS.landlocked) },
+  { id: 'island',      question: msg('Which country is NOT an island nation?'),                       themeLabel: msg('island nations'),                        ...fromFact(FACTS.island) },
+  { id: 'monarchy',    question: msg('Which country is NOT a monarchy?'),                             themeLabel: msg('monarchies'),                            ...fromFact(FACTS.monarchy) },
+  { id: 'eu',          question: msg('Which country is NOT in the EU?'),                              themeLabel: msg('EU member states'),                      ...fromFact(FACTS.eu) },
+  { id: 'mediterr',    question: msg('Which country does NOT border the Mediterranean?'),             themeLabel: msg('Mediterranean countries'),               ...fromFact(FACTS.mediterranean) },
+  { id: 'g20',         question: msg('Which country is NOT in the G20?'),                             themeLabel: msg('G20 nations'),                           ...fromFact(FACTS.g20) },
+  { id: 'nato',        question: msg('Which country is NOT a NATO member?'),                          themeLabel: msg('NATO members'),                          ...fromFact(FACTS.nato) },
+  { id: 'red',         question: msg('Which flag does NOT feature any red?'),                          themeLabel: msg('flags that feature red'),                codes: RED_FLAG, unsure: RED_DETAIL },
+  { id: 'crescent',    question: msg('Which flag does NOT have a crescent or star symbol?'),          themeLabel: msg('crescent & star flags'),                 codes: CRESCENT_STAR, unsure: STAR_DETAIL },
   // Countries in two continents (or counted in either) sit out of the region they could belong to.
-  regionCat('Europe', 'Europe', 'European flags', [], ['TR', 'GE', 'AM', 'AZ', 'KZ']),
-  regionCat('Africa', 'Africa', 'African flags'),
+  regionCat('Europe', msg('Which flag is NOT from Europe?'), msg('European flags'), [], ['TR', 'GE', 'AM', 'AZ', 'KZ']),
+  regionCat('Africa', msg('Which flag is NOT from Africa?'), msg('African flags')),
   // The Middle East is part of Asia, so its flags count as Asian here.
-  regionCat('Asia', 'Asia', 'Asian flags', MIDDLE_EAST, ['TR', 'RU', 'EG', 'CY']),
-  regionCat('Americas', 'the Americas', 'flags from the Americas'),
-  regionCat('Oceania', 'Oceania', 'flags from Oceania', [], ['ID', 'TL']),
-  regionCat('Middle East', 'the Middle East', 'Middle Eastern flags', [], ['EG', 'CY']),
+  regionCat('Asia', msg('Which flag is NOT from Asia?'), msg('Asian flags'), MIDDLE_EAST, ['TR', 'RU', 'EG', 'CY']),
+  regionCat('Americas', msg('Which flag is NOT from the Americas?'), msg('flags from the Americas')),
+  regionCat('Oceania', msg('Which flag is NOT from Oceania?'), msg('flags from Oceania'), [], ['ID', 'TL']),
+  regionCat('Middle East', msg('Which flag is NOT from the Middle East?'), msg('Middle Eastern flags'), [], ['EG', 'CY']),
 ]
 
 // One round from one category, or null if it can't make a fair one. `usedOdd`
@@ -193,16 +195,16 @@ function OddOneOutScreenGame({ onBack , onReplay }: Props & { onReplay: () => vo
     const pct = Math.round((correct / TOTAL_ROUNDS) * 100)
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Odd One Out" subtitle="Results" onBack={onBack} />
+        <ScreenHeader title={t("Odd One Out")} subtitle={t("Results")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3" style={{ position: "relative", zIndex: 1 }}>
           <ResultCard share={{ score: correct, total: TOTAL_ROUNDS, rounds: scores }}>
             <ResultHeader icon={pct === 100 ? "trophy" : pct >= 60 ? "check" : "codex"} accent={pct === 100 ? T.gold : ACC}
-              title={`${correct} of ${TOTAL_ROUNDS} impostors found`}
-              score={pct === 100 ? "Perfect round!" : pct >= 60 ? "Well played" : "Keep practising"} />
+              title={t("{n} of {total} impostors found", { n: correct, total: TOTAL_ROUNDS })}
+              score={pct === 100 ? t("Perfect round!") : pct >= 60 ? t("Well played") : t("Keep practising")} />
             <ResultDots results={scores} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACC}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACC}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -212,7 +214,7 @@ function OddOneOutScreenGame({ onBack , onReplay }: Props & { onReplay: () => vo
     <div className="min-h-screen flex flex-col"
       style={{ background: T.bg, color: T.text }}>
 
-      <ScreenHeader title="Odd One Out" subtitle={`${scores.filter(Boolean).length} correct so far`} onBack={onBack}
+      <ScreenHeader title={t("Odd One Out")} subtitle={t("{n} correct so far", { n: scores.filter(Boolean).length })} onBack={onBack}
         right={<HeaderStat accent={ACC}>{idx + 1} / {TOTAL_ROUNDS}</HeaderStat>} />
 
       <div className="mx-5 h-1.5 rounded-full overflow-hidden" style={{ background: T.line, zIndex: 1 }}>
@@ -226,7 +228,7 @@ function OddOneOutScreenGame({ onBack , onReplay }: Props & { onReplay: () => vo
         <div className="w-full max-w-sm mb-4 px-4 py-3 rounded-xl"
           style={{ background: T.surface, border: `1px solid ${tint(ACC, 0.3)}` }}>
           <p className="text-sm font-semibold text-center" style={{ color: T.text, fontFamily: FONT.display }}>
-            {round.question}
+            {t(round.question)}
           </p>
         </div>
 
@@ -247,7 +249,7 @@ function OddOneOutScreenGame({ onBack , onReplay }: Props & { onReplay: () => vo
             return (
               <button key={flag.code} onClick={() => handlePick(i)}
                 disabled={answered}
-                aria-label={answered ? `${choiceLabel(i, round.flags.length)}: ${flag.name}${answerWords(verdict)}` : choiceLabel(i, round.flags.length)}
+                aria-label={answered ? `${choiceLabel(i, round.flags.length)}: ${nameOf(flag)}${answerWords(verdict)}` : choiceLabel(i, round.flags.length)}
                 className="relative rounded-xl overflow-hidden transition-all active:scale-95"
                 style={{ border, background: T.surface, aspectRatio: "3/2" }}>
                 <img src={flag.flagUrl} alt="" className="w-full h-full object-cover"
@@ -266,7 +268,7 @@ function OddOneOutScreenGame({ onBack , onReplay }: Props & { onReplay: () => vo
                     position: 'absolute', bottom: 0, left: 0, right: 0,
                     background: tint(T.text, 0.65), padding: '3px 5px', textAlign: 'center',
                   }}>
-                    <span style={{ fontSize: 10, color: T.bg, fontWeight: 600, lineHeight: 1.15, display: 'block' }}>{flag.name}</span>
+                    <span style={{ fontSize: 10, color: T.bg, fontWeight: 600, lineHeight: 1.15, display: 'block' }}>{nameOf(flag)}</span>
                   </div>
                 )}
               </button>
@@ -279,17 +281,17 @@ function OddOneOutScreenGame({ onBack , onReplay }: Props & { onReplay: () => vo
           <div className="w-full max-w-sm mt-3 px-4 py-3 rounded-xl"
             style={{ background: T.surface, border: `1px solid ${tint(isRight ? T.green : T.danger, 0.4)}` }}>
             <p className="text-sm font-semibold" style={{ color: ink(isRight ? T.green : T.danger, T.surface) }}>
-              {isRight ? "✓ Correct!" : `✗ Wrong — ${round.flags[round.oddIndex].name} was the odd one out`}
+              {isRight ? t("✓ Correct!") : t("✗ Wrong — {country} was the odd one out", { country: nameOf(round.flags[round.oddIndex]) })}
             </p>
             <p className="text-xs mt-1" style={{ color: T.muted }}>
-              The other three are all {round.themeLabel}.
+              {t("The other three are all {theme}.", { theme: t(round.themeLabel) })}
             </p>
           </div>
         )}
 
         {answered && (
           <PrimaryButton onClick={handleNext} accent={ACC} style={{ maxWidth: 384, marginTop: 12 }}>
-            {idx + 1 >= TOTAL_ROUNDS ? "See results →" : "Next →"}
+            {idx + 1 >= TOTAL_ROUNDS ? t("See results →") : t("Next →")}
           </PrimaryButton>
         )}
       </div>

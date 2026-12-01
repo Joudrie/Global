@@ -8,6 +8,7 @@ import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { loadRecord, raiseRecord, saveRecord } from "../utils/records"
 import type { BestRecord } from "../utils/records"
 import { nameOf } from "../i18n/places"
+import { t, msg, num } from "../i18n"
 
 const ACC = ACCENT.play
 
@@ -34,6 +35,7 @@ const BRUSH_SIZES = { small: 5, medium: 22, large: 38 } as const
 // The dot drawn on each brush button, in px.
 const BRUSH_DOTS = { small: 4, medium: 8, large: 12 } as const
 type BrushSize = keyof typeof BRUSH_SIZES
+const BRUSH_LABEL: Record<BrushSize, string> = { small: msg("Small"), medium: msg("Medium"), large: msg("Large") }
 
 function scoreFromPct(pct: number): number {
   if (pct < 5)  return 1000
@@ -129,19 +131,19 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
     <div className="min-h-screen flex flex-col"
       style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
 
-      <ScreenHeader title="The Peel" onBack={onBack}
+      <ScreenHeader title={t("The Peel")} onBack={onBack}
         subtitle={<>
-          <span data-peel-best>Best {best.streak}</span>
+          <span data-peel-best>{t("Best {n}", { n: best.streak })}</span>
           {" · "}
           {phase === 'scratch'
-            ? <span style={{ color: ink(ACC) }}>{revealed < 5 ? "Scratch to reveal" : `${revealed}% — guess for ${scoreFromPct(revealed)} pts`}</span>
+            ? <span style={{ color: ink(ACC) }}>{revealed < 5 ? t("Scratch to reveal") : t("{pct}% — guess for {points} pts", { pct: revealed, points: scoreFromPct(revealed) })}</span>
             : phase === 'result'
               ? <span style={{ fontWeight: 700, color: right ? T.green : T.danger }}>
-                  {right ? `Right · ${score} pts` : "Wrong flag"}
+                  {right ? t("Right · {points} pts", { points: score }) : t("Wrong flag")}
                 </span>
-              : <span>{revealed}% revealed</span>}
+              : <span>{t("{pct}% revealed", { pct: revealed })}</span>}
         </>}
-        right={<HeaderStat label="Streak" accent={ACC}>{run.over ? 0 : run.streak}</HeaderStat>} />
+        right={<HeaderStat label={t("Streak")} accent={ACC}>{run.over ? 0 : run.streak}</HeaderStat>} />
 
       <div className="flex flex-col items-center gap-4 px-5">
 
@@ -154,7 +156,7 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
             : `2px solid ${T.line}`,
           boxShadow: `0 10px 28px -12px ${tint(T.text, 0.5)}`, userSelect: 'none',
         }}>
-          <img src={target.flagUrl} alt="hidden flag"
+          <img src={target.flagUrl} alt={t("hidden flag")}
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
           <canvas ref={canvasRef}
             width={CANVAS_W} height={CANVAS_H}
@@ -174,8 +176,8 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
           <div className="w-full max-w-sm flex flex-col gap-2">
             {/* Brush sizes: a dot drawn to scale beside each name (they were
                 text glyphs, "·", "○" and "◯", that didn't line up). */}
-            <div className="flex items-center gap-2" role="group" aria-label="Brush size">
-              <span className="text-xs" style={{ color: T.muted }}>Brush</span>
+            <div className="flex items-center gap-2" role="group" aria-label={t("Brush size")}>
+              <span className="text-xs" style={{ color: T.muted }}>{t("Brush")}</span>
               {(Object.keys(BRUSH_SIZES) as BrushSize[]).map(sz => {
                 const on = brushSize === sz
                 return (
@@ -188,17 +190,17 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
                       border: `1px solid ${on ? ink(ACC, T.onAccent) : T.line}`,
                     }}>
                     <span aria-hidden style={{ width: BRUSH_DOTS[sz], height: BRUSH_DOTS[sz], borderRadius: 999, flexShrink: 0, background: on ? T.onAccent : T.muted }} />
-                    {sz[0].toUpperCase() + sz.slice(1)}
+                    {t(BRUSH_LABEL[sz])}
                   </button>
                 )
               })}
             </div>
             <div className="grid grid-cols-4 gap-1.5">
               {[
-                { label: '<5%', pts: '1000', color: T.green },
-                { label: '5–22%', pts: '750–900', color: ACC },
-                { label: '22–50%', pts: '400–600', color: T.gold },
-                { label: '50%+', pts: '100–200', color: T.danger },
+                { label: t('<5%'), pts: '1000', color: T.green },
+                { label: t('5–22%'), pts: '750–900', color: ACC },
+                { label: t('22–50%'), pts: '400–600', color: T.gold },
+                { label: t('50%+'), pts: '100–200', color: T.danger },
               ].map(({ label, pts, color }) => (
                 <div key={label} className="rounded-lg text-center"
                   style={{ background: T.surface, border: `1px solid ${tint(color, 0.35)}`, color: ink(color), padding: '5px 3px', lineHeight: 1.25 }}>
@@ -212,7 +214,7 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
 
         {phase === 'scratch' && (
           <PrimaryButton onClick={() => setPhase('guess')} accent={ACC} style={{ maxWidth: 384 }}>
-            Make my guess →
+            {t("Make my guess →")}
           </PrimaryButton>
         )}
 
@@ -220,11 +222,11 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
         {phase === 'guess' && (
           <div className="w-full max-w-sm relative">
             <p className="text-sm text-center mb-3 font-semibold" style={{ color: T.muted }}>
-              Which flag did you reveal?{" "}
+              {t("Which flag did you reveal?")}{" "}
               <button onClick={() => { setPhase('scratch'); setInput(""); setShowDrop(false); setMaybe([]) }} className="geo-tap"
-                style={{ color: ACC, fontWeight: 600, background: "transparent", minHeight: 32 }}>← keep scratching</button>
+                style={{ color: ACC, fontWeight: 600, background: "transparent", minHeight: 32 }}>{t("← keep scratching")}</button>
             </p>
-            <input aria-label="Type a country"
+            <input aria-label={t("Type a country")}
               ref={inputRef}
               autoFocus
               value={input}
@@ -238,7 +240,7 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
               }}
               onFocus={() => setShowDrop(true)}
               onBlur={() => setTimeout(() => setShowDrop(false), 150)}
-              placeholder="Type a country name or code…"
+              placeholder={t("Type a country name or code…")}
               autoComplete="off"
               className="w-full px-4 py-3.5 rounded-xl outline-none font-semibold"
               style={{ background: T.surface, border: `1.5px solid ${T.line}`, color: T.text, fontSize: 16 }}
@@ -267,21 +269,21 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
             {/* Shared when the streak ends, so every right flag stays one tap from the next. */}
             <ResultCard share={right ? undefined : { score: `Streak ${run.streak}`, points: run.points }}>
               <ResultHeader icon={right ? "check" : "x"} accent={right ? T.green : T.danger}
-                eyebrow={newBest ? "New best!" : right && score === 1000 ? "Perfect peel, under 5%" : !right && run.streak > 0 ? "Streak over" : undefined}
-                title={`${right ? score : 0} pts`}
+                eyebrow={newBest ? t("New best!") : right && score === 1000 ? t("Perfect peel, under 5%") : !right && run.streak > 0 ? t("Streak over") : undefined}
+                title={t("{points} pts", { points: right ? score : 0 })}
                 score={right
-                  ? `${target.name}: you revealed ${revealed}%`
-                  : `That was ${target.name}. You guessed ${guess?.name}.`} />
+                  ? t("{country}: you revealed {pct}%", { country: nameOf(target), pct: revealed })
+                  : t("That was {country}. You guessed {guess}.", { country: nameOf(target), guess: guess ? nameOf(guess) : "" })} />
               <ResultStats stats={[
-                { label: right ? "Streak" : "Final streak", value: run.streak, accent: raised.includes("streak") ? T.green : ACC },
-                { label: "Streak points", value: run.points.toLocaleString(), accent: raised.includes("points") ? T.green : T.text },
+                { label: right ? t("Streak") : t("Final streak"), value: run.streak, accent: raised.includes("streak") ? T.green : ACC },
+                { label: t("Streak points"), value: num(run.points), accent: raised.includes("points") ? T.green : T.text },
               ]} />
               <div data-peel-record style={{ textAlign: "center", fontSize: 13, color: T.muted, fontVariantNumeric: "tabular-nums" }}>
-                Best: {best.streak} in a row · {best.points.toLocaleString()} pts
+                {t("Best: {n} in a row · {points} pts", { n: best.streak, points: num(best.points) })}
               </div>
             </ResultCard>
-            <PrimaryButton onClick={onReplay} accent={ACC}>New flag</PrimaryButton>
-            <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+            <PrimaryButton onClick={onReplay} accent={ACC}>{t("New flag")}</PrimaryButton>
+            <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
           </div>
         )}
       </div>

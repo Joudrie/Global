@@ -7,6 +7,8 @@ import { T, ACCENT } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, choiceLabel } from "./gameUi"
+import { t } from "../i18n"
+import { countryName } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -74,15 +76,15 @@ function SymbolHuntGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
     const misses = scores.reduce((a, s) => a + s.miss, 0)
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-        <ScreenHeader title="Symbol Hunt" subtitle="Round complete" onBack={onBack} />
+        <ScreenHeader title={t("Symbol Hunt")} subtitle={t("Round complete")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <ResultCard share={{ score: hits, total, details: [misses ? `${misses} wrong ${misses === 1 ? "pick" : "picks"}` : "no wrong picks"] }}>
             <ResultHeader icon="symbolhunt" accent={ACCENT.play}
-              title={`${hits} of ${total} symbols found`}
-              score={misses ? `${misses} wrong pick${misses === 1 ? "" : "s"}` : hits ? "Flawless, no wrong picks" : "No flags picked"} />
+              title={t("{n} of {total} symbols found", { n: hits, total })}
+              score={misses ? t(["{n} wrong pick", "{n} wrong picks"], { n: misses }) : hits ? t("Flawless, no wrong picks") : t("No flags picked")} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACCENT.play}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACCENT.play}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -90,13 +92,13 @@ function SymbolHuntGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title="Symbol Hunt" subtitle="Find every flag with the symbol" onBack={onBack}
+      <ScreenHeader title={t("Symbol Hunt")} subtitle={t("Find every flag with the symbol")} onBack={onBack}
         right={<HeaderStat accent={ACCENT.play}>{idx + 1} / {ROUNDS}</HeaderStat>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "8px 16px 20px", gap: 14 }}>
         <div style={{ textAlign: "center" }}>
-          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>Tap every flag with</div>
-          <div className="geo-display" style={{ fontWeight: 700, fontSize: 24, color: T.text }}>{round.sym.label}</div>
+          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{t("Tap every flag with")}</div>
+          <div className="geo-display" style={{ fontWeight: 700, fontSize: 24, color: T.text }}>{t(round.sym.label)}</div>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 9 }}>
@@ -110,7 +112,7 @@ function SymbolHuntGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
             }
             return (
               <button key={cell.key} onClick={() => toggle(cell.key)} className="geo-tap"
-                aria-label={checked ? `${choiceLabel(i, round.grid.length)}: ${cell.name ?? ""}` : choiceLabel(i, round.grid.length)} aria-pressed={isPicked}
+                aria-label={checked ? `${choiceLabel(i, round.grid.length)}: ${cell.code ? countryName(cell.code, cell.name ?? "") : cell.name ?? ""}` : choiceLabel(i, round.grid.length)} aria-pressed={isPicked}
                 style={{ position: "relative", aspectRatio: "3/2", borderRadius: 8, overflow: "hidden", border, background: "#fff", opacity: checked && !isMatch && !isPicked ? 0.5 : 1 }}>
                 {cell.code
                   ? <FlagImage code={cell.code} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
@@ -126,7 +128,7 @@ function SymbolHuntGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
                       : { background: T.warm, color: "#fff" }),
                   }}>{isMatch ? "✓" : "✗"}</span>
                 )}
-                {checked && !cell.code && <span style={{ position: "absolute", top: 2, left: 3, fontSize: 11, fontWeight: 700, color: T.warm, background: T.bg, padding: "0 4px", borderRadius: 4 }}>not a country</span>}
+                {checked && !cell.code && <span style={{ position: "absolute", top: 2, left: 3, fontSize: 11, fontWeight: 700, color: T.warm, background: T.bg, padding: "0 4px", borderRadius: 4 }}>{t("not a country")}</span>}
               </button>
             )
           })}
@@ -134,15 +136,15 @@ function SymbolHuntGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
 
         {checked && scores[idx] && (
           <p role="status" style={{ margin: 0, textAlign: "center", fontSize: 13, color: T.muted }}>
-            Found {scores[idx].hit} of {scores[idx].total}{scores[idx].miss ? ` · ${scores[idx].miss} wrong` : ""}
-            {scores[idx].hit < scores[idx].total ? " · an outlined ✓ is one you missed" : ""}
+            {t("Found {n} of {total}", { n: scores[idx].hit, total: scores[idx].total })}{scores[idx].miss ? t(" · {n} wrong", { n: scores[idx].miss }) : ""}
+            {scores[idx].hit < scores[idx].total ? t(" · an outlined ✓ is one you missed") : ""}
           </p>
         )}
 
         <div style={{ marginTop: "auto" }}>
           {!checked
-            ? <PrimaryButton onClick={check} accent={ACCENT.play}>Submit{picked.size ? ` (${picked.size})` : ""}</PrimaryButton>
-            : <PrimaryButton onClick={next} accent={ACCENT.play}>{idx + 1 >= ROUNDS ? "See result →" : "Next →"}</PrimaryButton>}
+            ? <PrimaryButton onClick={check} accent={ACCENT.play}>{picked.size ? t("Submit ({n})", { n: picked.size }) : t("Submit")}</PrimaryButton>
+            : <PrimaryButton onClick={next} accent={ACCENT.play}>{idx + 1 >= ROUNDS ? t("See result →") : t("Next →")}</PrimaryButton>}
         </div>
       </div>
     </div>

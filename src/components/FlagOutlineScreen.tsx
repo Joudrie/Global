@@ -6,6 +6,8 @@ import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, DidYouMean } from "./gameUi"
 import { didYouMean, isExactName, matchNames, normName, pickOnEnter } from "../utils/pickOnEnter"
 import { nameOf } from "../i18n/places"
+import { t } from "../i18n"
+import { tr } from "../i18n/react"
 
 const ACC = ACCENT.codex
 const MAX = 6
@@ -23,6 +25,9 @@ function makeDealer() {
 const deal = makeDealer()
 
 // The country a guess names: its name, another name ("USA", "Ivory Coast") or its code.
+// A past guess (kept by its English name) as the language in use names it.
+const shownName = (english: string) => { const f = FLAGS.find(x => x.name === english); return f ? nameOf(f) : english }
+
 const countryNamed = (input: string): FlagRecord | undefined =>
   FLAGS.find(f => isExactName(f, input)) ?? FLAGS.find(f => f.code.toLowerCase() === normName(input))
 
@@ -54,7 +59,7 @@ export default function FlagOutlineScreen({ onBack }: { onBack: () => void }) {
       const close = didYouMean(FLAGS, input)
       const fresh = close.filter(f => !guesses.includes(f.name))
       setMaybe(fresh)
-      setNote(fresh.length ? "" : close.length ? `Already guessed ${close[0].name}` : "That's not a country on the list")
+      setNote(fresh.length ? "" : close.length ? t("Already guessed {country}", { country: nameOf(close[0]) }) : t("That's not a country on the list"))
       return
     }
     guess(country)
@@ -63,7 +68,7 @@ export default function FlagOutlineScreen({ onBack }: { onBack: () => void }) {
     if (status !== "play") return
     setMaybe([]); setShowDrop(false)
     if (country.code === answer.code) { setStatus("won"); setWins(w => w + 1); setNote(""); return }
-    if (guesses.includes(country.name)) { setNote(`Already guessed ${country.name}`); return }
+    if (guesses.includes(country.name)) { setNote(t("Already guessed {country}", { country: nameOf(country) })); return }
     setNote("")
     const g = [...guesses, country.name]
     setGuesses(g); setInput("")
@@ -76,12 +81,12 @@ export default function FlagOutlineScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title="Flag Outline" subtitle={status === "play" ? `${MAX - wrong} ${MAX - wrong === 1 ? "guess" : "guesses"} left` : nameOf(answer)} onBack={onBack}
-        right={<HeaderStat label="Solved" accent={ACC}>{wins}</HeaderStat>} />
+      <ScreenHeader title={t("Flag Outline")} subtitle={status === "play" ? t(["{n} guess left", "{n} guesses left"], { n: MAX - wrong }) : nameOf(answer)} onBack={onBack}
+        right={<HeaderStat label={t("Solved")} accent={ACC}>{wins}</HeaderStat>} />
 
       <div className="flex-1 flex flex-col items-center px-5 pt-2 pb-10 gap-4">
         <p className="text-sm text-center" style={{ color: T.muted }}>
-          Only the flag's <span style={{ color: ACC, fontWeight: 700 }}>outlines</span> show. Guess the country — each miss reveals more colour.
+          {tr("Only the flag's {outlines} show. Guess the country — each miss reveals more colour.", { outlines: <span style={{ color: ACC, fontWeight: 700 }}>{t("outlines")}</span> })}
         </p>
 
         {/* The flag: edge-filtered outline layer + a colour layer that fades in.
@@ -116,12 +121,12 @@ export default function FlagOutlineScreen({ onBack }: { onBack: () => void }) {
                   if (e.key === "Escape") { setShowDrop(false); setMaybe([]) }
                 }}
                 onFocus={() => setShowDrop(true)} onBlur={() => setTimeout(() => setShowDrop(false), 150)}
-                placeholder="Type a country…" aria-label="Guess the country" autoComplete="off"
+                placeholder={t("Type a country…")} aria-label={t("Guess the country")} autoComplete="off"
                 style={{ flex: 1, minWidth: 0, padding: "0 14px", height: 46, borderRadius: 12, background: T.surface, border: `1px solid ${T.line}`, color: T.text, fontSize: 16 }} />
               <button onClick={submit} disabled={!input.trim()}
                 className="px-5 rounded-xl font-bold transition-all active:scale-95"
                 style={{ background: input.trim() ? ACC : T.surface, border: input.trim() ? "none" : `1px solid ${T.line}`, color: input.trim() ? T.onAccent : T.dim, fontFamily: FONT.display }}>
-                Guess
+                {t("Guess")}
               </button>
               {showDrop && matches.length > 0 && (
                 <div className="absolute left-0 right-0 top-full mt-1 rounded-xl overflow-hidden z-10"
@@ -147,23 +152,23 @@ export default function FlagOutlineScreen({ onBack }: { onBack: () => void }) {
                 {guesses.map((g, i) => (
                   <div key={i} className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: T.surface, border: `1px solid ${tint(T.danger, 0.3)}` }}>
                     <span style={{ color: T.danger, fontWeight: 800 }}>✗</span>
-                    <span className="text-sm" style={{ color: T.muted }}>{g}</span>
+                    <span className="text-sm" style={{ color: T.muted }}>{shownName(g)}</span>
                   </div>
                 ))}
               </div>
             )}
 
-            <SecondaryButton onClick={giveUp} style={{ maxWidth: 384 }}>Give up</SecondaryButton>
+            <SecondaryButton onClick={giveUp} style={{ maxWidth: 384 }}>{t("Give up")}</SecondaryButton>
           </>
         ) : (
           <div className="w-full max-w-sm flex flex-col gap-3">
             <ResultCard share={{ score: status === "won" ? `Got it in ${wrong + 1}` : "Not this time" }}>
               <ResultHeader icon={status === "won" ? "trophy" : "flagoutline"} accent={status === "won" ? T.green : T.danger}
-                eyebrow={status === "won" ? `Got it in ${wrong + 1}` : giveUpNote ? "The answer" : "Out of guesses"}
+                eyebrow={status === "won" ? t("Got it in {n}", { n: wrong + 1 }) : giveUpNote ? t("The answer") : t("Out of guesses")}
                 title={nameOf(answer)} score={answer.funFact} />
             </ResultCard>
-            <PrimaryButton onClick={next} accent={ACC}>Next flag →</PrimaryButton>
-            <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+            <PrimaryButton onClick={next} accent={ACC}>{t("Next flag →")}</PrimaryButton>
+            <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
           </div>
         )}
       </div>

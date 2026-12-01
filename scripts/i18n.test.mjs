@@ -96,6 +96,34 @@ const BATCH_A = [
 
 // Batch B (src/i18n/de/games-b.ts)
 const BATCH_B = [
+  'src/components/SilhouetteScreen.tsx',
+  'src/components/TheCropScreen.tsx',
+  'src/components/ThePeelScreen.tsx',
+  'src/components/TheComposerScreen.tsx',  // Tile Flipper; flags' distinguishing tips stay English (data/flags.ts)
+  'src/components/BuildFlagScreen.tsx',
+  'src/components/GeoPaintScreen.tsx',
+  'src/components/SketchFlagScreen.tsx',
+  'src/components/FlagOutlineScreen.tsx',  // the fun fact under the answer stays English (data/flags.ts)
+  'src/components/CountryOutline.tsx',     // no text of its own
+  'src/components/FrankenflagScreen.tsx',
+  'src/components/FlagFusionScreen.tsx',
+  'src/components/FlagBracketScreen.tsx',  // non-country flags keep their data names
+  'src/components/TierListScreen.tsx',     // likewise
+  'src/components/OddOneOutScreen.tsx',
+  'src/components/ConfusablesScreen.tsx',  // Lookalikes; the tips stay English (data/flags.ts)
+  'src/components/FlagDNAScreen.tsx',
+  'src/components/FlagGridScreen.tsx',
+  'src/components/SymbolHuntScreen.tsx',
+  'src/components/FlagFamiliesScreen.tsx',
+  'src/components/SpotErrorScreen.tsx',
+  'src/utils/flagDna.ts',
+  'src/utils/flagFusion.ts',
+  'src/utils/flagGrid.ts',
+  'src/utils/spotError.ts',
+  'src/utils/tierList.ts',
+  'src/utils/bracket.ts',
+  'src/utils/flagHalves.ts',
+  'src/utils/starPatterns.ts',
 ]
 
 // Batch C (src/i18n/de/games-c.ts)

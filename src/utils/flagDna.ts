@@ -21,6 +21,7 @@ import { IDENTIFY_COUNTRIES } from "../data/flagIdentifyCountries"
 import type { IdentifyEntry } from "./flagIdentify"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
+import { msg } from "../i18n"
 
 export type Region = FlagRecord["region"]
 
@@ -37,43 +38,43 @@ export interface Trait { id: TraitId; kind: TraitKind; label: string }
 
 /** Every trait, in the order a row lists them (colours, then pattern, then symbols). */
 export const TRAITS: Trait[] = [
-  { id: "red", kind: "colour", label: "red" },
-  { id: "orange", kind: "colour", label: "orange" },
-  { id: "yellow", kind: "colour", label: "yellow" },
-  { id: "green", kind: "colour", label: "green" },
-  { id: "blue", kind: "colour", label: "blue" },
-  { id: "white", kind: "colour", label: "white" },
-  { id: "black", kind: "colour", label: "black" },
+  { id: "red", kind: "colour", label: msg("red") },
+  { id: "orange", kind: "colour", label: msg("orange") },
+  { id: "yellow", kind: "colour", label: msg("yellow") },
+  { id: "green", kind: "colour", label: msg("green") },
+  { id: "blue", kind: "colour", label: msg("blue") },
+  { id: "white", kind: "colour", label: msg("white") },
+  { id: "black", kind: "colour", label: msg("black") },
 
-  { id: "hstripes", kind: "pattern", label: "Horizontal stripes" },
-  { id: "vstripes", kind: "pattern", label: "Vertical stripes" },
-  { id: "manystripes", kind: "pattern", label: "5+ stripes" },
-  { id: "split", kind: "pattern", label: "Two halves" },
-  { id: "diagonal", kind: "pattern", label: "Diagonal" },
-  { id: "cross", kind: "pattern", label: "Cross" },
-  { id: "nordic", kind: "pattern", label: "Nordic cross" },
-  { id: "saltire", kind: "pattern", label: "Diagonal cross" },
-  { id: "unionjack", kind: "pattern", label: "Union Jack" },
-  { id: "canton", kind: "pattern", label: "Corner box" },
-  { id: "triangle", kind: "pattern", label: "Triangle" },
-  { id: "circle", kind: "pattern", label: "Circle" },
-  { id: "diamond", kind: "pattern", label: "Diamond" },
-  { id: "border", kind: "pattern", label: "Border" },
-  { id: "plain", kind: "pattern", label: "One main colour" },
-  { id: "quartered", kind: "pattern", label: "Quarters" },
-  { id: "shape", kind: "pattern", label: "Not a rectangle" },
+  { id: "hstripes", kind: "pattern", label: msg("Horizontal stripes") },
+  { id: "vstripes", kind: "pattern", label: msg("Vertical stripes") },
+  { id: "manystripes", kind: "pattern", label: msg("5+ stripes") },
+  { id: "split", kind: "pattern", label: msg("Two halves") },
+  { id: "diagonal", kind: "pattern", label: msg("Diagonal") },
+  { id: "cross", kind: "pattern", label: msg("Cross") },
+  { id: "nordic", kind: "pattern", label: msg("Nordic cross") },
+  { id: "saltire", kind: "pattern", label: msg("Diagonal cross") },
+  { id: "unionjack", kind: "pattern", label: msg("Union Jack") },
+  { id: "canton", kind: "pattern", label: msg("Corner box") },
+  { id: "triangle", kind: "pattern", label: msg("Triangle") },
+  { id: "circle", kind: "pattern", label: msg("Circle") },
+  { id: "diamond", kind: "pattern", label: msg("Diamond") },
+  { id: "border", kind: "pattern", label: msg("Border") },
+  { id: "plain", kind: "pattern", label: msg("One main colour") },
+  { id: "quartered", kind: "pattern", label: msg("Quarters") },
+  { id: "shape", kind: "pattern", label: msg("Not a rectangle") },
 
-  { id: "star", kind: "symbol", label: "Star" },
-  { id: "crescent", kind: "symbol", label: "Crescent" },
-  { id: "sun", kind: "symbol", label: "Sun" },
-  { id: "emblem", kind: "symbol", label: "Emblem" },
-  { id: "crown", kind: "symbol", label: "Crown" },
-  { id: "animal", kind: "symbol", label: "Animal" },
-  { id: "plant", kind: "symbol", label: "Plant" },
-  { id: "weapon", kind: "symbol", label: "Weapon" },
-  { id: "building", kind: "symbol", label: "Building" },
-  { id: "writing", kind: "symbol", label: "Writing" },
-  { id: "map", kind: "symbol", label: "Map" },
+  { id: "star", kind: "symbol", label: msg("Star") },
+  { id: "crescent", kind: "symbol", label: msg("Crescent") },
+  { id: "sun", kind: "symbol", label: msg("Sun") },
+  { id: "emblem", kind: "symbol", label: msg("Emblem") },
+  { id: "crown", kind: "symbol", label: msg("Crown") },
+  { id: "animal", kind: "symbol", label: msg("Animal") },
+  { id: "plant", kind: "symbol", label: msg("Plant") },
+  { id: "weapon", kind: "symbol", label: msg("Weapon") },
+  { id: "building", kind: "symbol", label: msg("Building") },
+  { id: "writing", kind: "symbol", label: msg("Writing") },
+  { id: "map", kind: "symbol", label: msg("Map") },
 ]
 export const TRAIT = Object.fromEntries(TRAITS.map(t => [t.id, t])) as Record<TraitId, Trait>
 const ORDER = new Map(TRAITS.map((t, i) => [t.id, i]))
@@ -256,9 +257,9 @@ export function knownSoFar(results: GuessResult[], colourCount: number): Known {
 
 /** The warmth word under a guess's match %. */
 export function warmth(match: number): "Hot" | "Very warm" | "Warm" | "Cool" | "Cold" {
-  if (match >= 80) return "Hot"
-  if (match >= 65) return "Very warm"
-  if (match >= 50) return "Warm"
-  if (match >= 35) return "Cool"
-  return "Cold"
+  if (match >= 80) return msg("Hot")
+  if (match >= 65) return msg("Very warm")
+  if (match >= 50) return msg("Warm")
+  if (match >= 35) return msg("Cool")
+  return msg("Cold")
 }

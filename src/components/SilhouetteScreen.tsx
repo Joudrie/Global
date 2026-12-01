@@ -7,6 +7,7 @@ import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat, DidYouMean } from "./gameUi"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { nameOf } from "../i18n/places"
+import { t, msg, num } from "../i18n"
 
 const ACC = ACCENT.play
 
@@ -17,11 +18,11 @@ interface Props { onBack: () => void }
 // the real contrast. grayscale starts at 1 (no colour tell) and fades to a
 // faint hint near the end before the full-colour reveal.
 const STAGES = [
-  { filter: "grayscale(1) brightness(0.04)",   label: "Barely visible", pts: 1000 },
-  { filter: "grayscale(1) brightness(0.12)",   label: "Very dark",      pts: 800  },
-  { filter: "grayscale(1) brightness(0.30)",   label: "Dark grey",      pts: 600  },
-  { filter: "grayscale(0.7) brightness(0.55)", label: "Grey",           pts: 400  },
-  { filter: "grayscale(0.3) brightness(0.82)", label: "Faint colour",   pts: 200  },
+  { filter: "grayscale(1) brightness(0.04)",   label: msg("Barely visible"), pts: 1000 },
+  { filter: "grayscale(1) brightness(0.12)",   label: msg("Very dark"),      pts: 800  },
+  { filter: "grayscale(1) brightness(0.30)",   label: msg("Dark grey"),      pts: 600  },
+  { filter: "grayscale(0.7) brightness(0.55)", label: msg("Grey"),           pts: 400  },
+  { filter: "grayscale(0.3) brightness(0.82)", label: msg("Faint colour"),   pts: 200  },
 ]
 
 const ROUNDS = 5
@@ -108,16 +109,16 @@ function SilhouetteGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
     const maxPts = ROUNDS * STAGES[0].pts
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
-        <ScreenHeader title="Silhouette" subtitle="Results" onBack={onBack} />
+        <ScreenHeader title={t("Silhouette")} subtitle={t("Results")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
           <ResultCard share={{ score: results.filter(r => r.correct).length, total: ROUNDS, points: totalPts, rounds: results.map(r => r.correct) }}>
             <ResultHeader icon={totalPts >= maxPts * 0.8 ? "trophy" : totalPts >= maxPts * 0.4 ? "moon" : "codex"}
               accent={totalPts >= maxPts * 0.8 ? T.gold : totalPts >= maxPts * 0.4 ? ACC : T.muted}
-              title={`${totalPts.toLocaleString()} pts`} score={`${results.filter(r => r.correct).length} of ${ROUNDS} named · max ${maxPts.toLocaleString()}`} />
+              title={t("{points} pts", { points: num(totalPts) })} score={t("{n} of {total} named · max {max}", { n: results.filter(r => r.correct).length, total: ROUNDS, max: num(maxPts) })} />
             <ResultDots results={results.map(r => r.correct)} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACC}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACC}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -125,7 +126,7 @@ function SilhouetteGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
-      <ScreenHeader title="Silhouette" subtitle={`${results.filter(r => r.correct).length} named so far`} onBack={onBack}
+      <ScreenHeader title={t("Silhouette")} subtitle={t("{n} named so far", { n: results.filter(r => r.correct).length })} onBack={onBack}
         right={<HeaderStat accent={ACC}>{idx + 1} / {ROUNDS}</HeaderStat>} />
 
       <div className="flex flex-col items-center px-5 gap-4">
@@ -133,12 +134,12 @@ function SilhouetteGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
         <div className="flex items-center gap-3">
           <div className="px-3 py-1 rounded-full text-xs font-bold"
             style={{ background: tint(ACC, 0.12), color: ink(ACC, over(ACC, 0.12)), border: `1px solid ${tint(ACC, 0.35)}` }}>
-            {revealed ? (solved ? "Revealed" : target.name) : currentStage.label}
+            {revealed ? (solved ? t("Revealed") : nameOf(target)) : t(currentStage.label)}
           </div>
           {!revealed && (
             <div className="px-3 py-1 rounded-full text-xs font-bold"
               style={{ background: tint(T.green, 0.12), color: ink(T.green, over(T.green, 0.12)), border: `1px solid ${tint(T.green, 0.35)}` }}>
-              {currentStage.pts} pts
+              {t("{points} pts", { points: currentStage.pts })}
             </div>
           )}
         </div>
@@ -175,7 +176,7 @@ function SilhouetteGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
 
         {/* Reveal-progress pips */}
         <div className="flex items-center gap-2">
-          <span style={{ fontSize: 11, color: T.dim }}>reveal</span>
+          <span style={{ fontSize: 11, color: T.dim }}>{t("reveal")}</span>
           {STAGES.map((_s, i) => (
             <div key={i} style={{
               width: 18, height: 4, borderRadius: 2,
@@ -187,14 +188,14 @@ function SilhouetteGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
         {/* Type-in */}
         {!revealed && (
           <div className="w-full max-w-sm relative">
-            <input aria-label="Type a country"
+            <input aria-label={t("Type a country")}
               ref={inputRef}
               value={input}
               onChange={e => { setInput(e.target.value); setShowDrop(true); setMaybe([]) }}
               onKeyDown={handleKeyDown}
               onFocus={() => setShowDrop(true)}
               onBlur={() => setTimeout(() => setShowDrop(false), 150)}
-              placeholder="Type the country name…"
+              placeholder={t("Type the country name…")}
               autoComplete="off"
               className="w-full px-4 py-3.5 rounded-xl outline-none font-semibold"
               // 16px: iPhone Safari zooms the page into any smaller text field on focus.
@@ -216,7 +217,7 @@ function SilhouetteGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
             <DidYouMean options={maybe} onPick={submitGuess} accent={ACC} />
             {guessedCodes.current.size > 0 && (
               <p className="text-xs mt-2 text-center" style={{ color: T.danger }}>
-                {guessedCodes.current.size} wrong · it lightens with each miss
+                {t("{n} wrong · it lightens with each miss", { n: guessedCodes.current.size })}
               </p>
             )}
           </div>

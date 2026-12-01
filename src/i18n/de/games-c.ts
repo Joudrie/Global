@@ -890,7 +890,7 @@ const messages: PackPart["messages"] = {
   "no cross": "kein Kreuz",
   "Nordic cross": "Nordisches Kreuz",
   "no Nordic cross": "kein nordisches Kreuz",
-  "Diagonal cross": "Schrägkreuz",
+  "Diagonal cross": "Andreaskreuz",
   "no diagonal cross": "kein Schrägkreuz",
   "Diagonal band": "Schrägstreifen",
   "no diagonal band": "kein Schrägstreifen",
