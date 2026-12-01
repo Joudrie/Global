@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "Globalio en français",
+    items: [
+      "Globalio now speaks French: every game, the Codex, the facts and the news. Phones set to French open in French, with your country's flag on the language button (France, Canada, Belgium, Switzerland, Senegal…).",
+      "Typed answers accept French or English, with or without accents (États-Unis = Etats-Unis).",
+      "Small fixes everywhere: Capital Match's shared result is translated, counts like \"1 square\" read right, and long country names no longer break mid-word on small phones.",
+    ],
+  },
+  {
+    date: "2026-12-01",
     title: "Bhutan's happiness fact",
     items: [
       "Bhutan's fact now quotes its king correctly: in the 1970s he called Gross National Happiness more important than Gross National Product.",
