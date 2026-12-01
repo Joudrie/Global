@@ -38,6 +38,26 @@
 // changes the verb, so never make one country the subject of a verb or an
 // adjective on its own: "{a} e {b} são vizinhos" is fine.
 //
+// French: most names take an article, as Portuguese's do, and its form is
+// the name's: "la France", "le Japon", "les États-Unis", "l’Iran" (l’ before a
+// vowel or a mute h). Island states and a few others take none ("Cuba",
+// "Malte", "Monaco", "Israël", "Haïti", "Singapour"). Every country Globalio
+// uses is in the table below with its article, its gender and its in/to form
+// ("en France", "au Japon", "aux États-Unis", "à Cuba", "à la Barbade", "en
+// Israël"): the articles from the list of France's Commission nationale de
+// toponymie (CNT, "Pays, territoires et villes du monde", 2025), which the
+// Quai d'Orsay follows; where usage or the name we show differs (Vatican,
+// Eswatini, RD Congo, Trinité-et-Tobago), the line says so. One form for
+// every case, like Spanish. t() then contracts and elides once the placeholders are in
+// (./grammar.ts): "de {country}" reads "du Japon", "des États-Unis", "de la
+// France", "de l’Iran", "d’Israël"; "à {country}" reads "au Japon", "aux
+// Pays-Bas"; "en {country}" is the place, in or to it: "en France", "au
+// Japon", "aux États-Unis", "à Cuba" (the table's `at`, which the test checks
+// t() gets right for every country). A plural name (les États-Unis, les
+// Philippines) changes the verb, and the gender changes the adjective, so
+// never make one country the subject of a verb or an adjective on its own:
+// "{a} et {b} sont voisins" is fine.
+//
 // `start`: the name begins the sentence, so its article is capitalised. The
 // call site decides it from the English and German, so a translation that
 // fills such a placeholder must begin with it too (or not use the article form).
@@ -186,13 +206,109 @@ const PT: Record<string, Entry> = {
   TV: pt("Tuvalu", ""), VU: pt("Vanuatu", ""),
 }
 
+type Article = "le" | "la" | "l’" | "les" | ""
+/** Masculine, feminine; plural. Kept for adjectives and pronouns that must agree. */
+export type Gender = "m" | "f" | "mp" | "fp"
+/** A French name: its article form, its gender and its in/to form. */
+export interface FrenchEntry extends Entry { gender: Gender; at: string }
+/** The in/to form by the rule (le → au, les → aux, la and l’ → en, no
+ *  article → à), unless the table says otherwise (en Israël, à la Barbade). */
+const frAt = (name: string, article: Article) =>
+  article === "le" ? `au ${name}` : article === "les" ? `aux ${name}` : article ? `en ${name}` : `à ${name}`
+const fr = (name: string, article: Article, gender: Gender, at = frAt(name, article)): FrenchEntry =>
+  ({ name, forms: same(article === "l’" ? `l’${name}` : article ? `${article} ${name}` : name), gender, at })
+
+/** Every country in French, by code: the name shown (fr/places.ts, else the
+ *  browser's), its article ("" for none), its gender and, where the rule
+ *  doesn't give it, its in/to form. Source for the articles and genders: the
+ *  CNT's list (Commission nationale de toponymie, "Pays, territoires et
+ *  villes du monde", February 2025), which the Quai d'Orsay follows. The
+ *  in/to forms follow the rule the OQLF and Canada's Translation Bureau give
+ *  (en before a feminine name or a vowel, au, aux, and à before an island
+ *  state without an article: the Bureau's list has à Cuba, à Bahreïn, à
+ *  Oman, à la Barbade), and the OQLF for "en Haïti". The test checks every
+ *  country is here and that t() builds each `at` from "en {country}"
+ *  (./grammar.ts). */
+export const FR: Record<string, FrenchEntry> = {
+  // Europe
+  AL: fr("Albanie", "l’", "f"), AD: fr("Andorre", "l’", "f"), AT: fr("Autriche", "l’", "f"), BY: fr("Biélorussie", "la", "f"),
+  BE: fr("Belgique", "la", "f"), BA: fr("Bosnie-Herzégovine", "la", "f"), BG: fr("Bulgarie", "la", "f"), HR: fr("Croatie", "la", "f"),
+  CY: fr("Chypre", "", "f"), CZ: fr("Tchéquie", "la", "f"), DK: fr("Danemark", "le", "m"), EE: fr("Estonie", "l’", "f"),
+  FI: fr("Finlande", "la", "f"), FR: fr("France", "la", "f"), DE: fr("Allemagne", "l’", "f"), GR: fr("Grèce", "la", "f"),
+  HU: fr("Hongrie", "la", "f"), // an aspirated h: "la Hongrie", "de la Hongrie"
+  IS: fr("Islande", "l’", "f"), IE: fr("Irlande", "l’", "f"), IT: fr("Italie", "l’", "f"),
+  XK: fr("Kosovo", "le", "m"), LV: fr("Lettonie", "la", "f"), LI: fr("Liechtenstein", "le", "m"), LT: fr("Lituanie", "la", "f"),
+  LU: fr("Luxembourg", "le", "m"), MT: fr("Malte", "", "f"), MD: fr("Moldavie", "la", "f"), MC: fr("Monaco", "", "m"),
+  ME: fr("Monténégro", "le", "m"), NL: fr("Pays-Bas", "les", "mp"), MK: fr("Macédoine du Nord", "la", "f"), NO: fr("Norvège", "la", "f"),
+  PL: fr("Pologne", "la", "f"), PT: fr("Portugal", "le", "m"), RO: fr("Roumanie", "la", "f"), RU: fr("Russie", "la", "f"),
+  SM: fr("Saint-Marin", "", "m"), RS: fr("Serbie", "la", "f"), SK: fr("Slovaquie", "la", "f"), SI: fr("Slovénie", "la", "f"),
+  ES: fr("Espagne", "l’", "f"), SE: fr("Suède", "la", "f"), CH: fr("Suisse", "la", "f"), UA: fr("Ukraine", "l’", "f"),
+  GB: fr("Royaume-Uni", "le", "m"),
+  VA: fr("Vatican", "le", "m"), // the CNT's short form for the State (and "le Saint-Siège" for the Holy See)
+  // Africa
+  DZ: fr("Algérie", "l’", "f"), AO: fr("Angola", "l’", "m"), BJ: fr("Bénin", "le", "m"), BW: fr("Botswana", "le", "m"),
+  BF: fr("Burkina Faso", "le", "m"), BI: fr("Burundi", "le", "m"), CM: fr("Cameroun", "le", "m"), CV: fr("Cap-Vert", "le", "m"),
+  CF: fr("Centrafrique", "la", "f"), TD: fr("Tchad", "le", "m"), KM: fr("Comores", "les", "fp"),
+  CG: fr("République du Congo", "la", "f"), // the CNT says "le Congo"; the long form keeps it apart from its neighbour
+  CD: fr("RD Congo", "la", "f"), // "la République démocratique du Congo", short as the press and football write it
+  CI: fr("Côte d’Ivoire", "la", "f"), DJ: fr("Djibouti", "", "m"), EG: fr("Égypte", "l’", "f"),
+  GQ: fr("Guinée équatoriale", "la", "f"), ER: fr("Érythrée", "l’", "f"),
+  SZ: fr("Eswatini", "l’", "m"), // the UN's French name since 2018; the CNT still lists le Swaziland
+  ET: fr("Éthiopie", "l’", "f"), GA: fr("Gabon", "le", "m"), GM: fr("Gambie", "la", "f"), GH: fr("Ghana", "le", "m"),
+  GN: fr("Guinée", "la", "f"), GW: fr("Guinée-Bissau", "la", "f"), KE: fr("Kenya", "le", "m"), LS: fr("Lesotho", "le", "m"),
+  LR: fr("Liberia", "le", "m"), LY: fr("Libye", "la", "f"), MG: fr("Madagascar", "", "f"), MW: fr("Malawi", "le", "m"),
+  ML: fr("Mali", "le", "m"), MR: fr("Mauritanie", "la", "f"), MU: fr("Maurice", "", "f"), MA: fr("Maroc", "le", "m"),
+  MZ: fr("Mozambique", "le", "m"), NA: fr("Namibie", "la", "f"), NE: fr("Niger", "le", "m"), NG: fr("Nigeria", "le", "m"),
+  RW: fr("Rwanda", "le", "m"), ST: fr("Sao Tomé-et-Principe", "", "m"), SN: fr("Sénégal", "le", "m"), SC: fr("Seychelles", "les", "fp"),
+  SL: fr("Sierra Leone", "la", "f"), SO: fr("Somalie", "la", "f"), ZA: fr("Afrique du Sud", "l’", "f"), SS: fr("Soudan du Sud", "le", "m"),
+  SD: fr("Soudan", "le", "m"), TZ: fr("Tanzanie", "la", "f"), TG: fr("Togo", "le", "m"), TN: fr("Tunisie", "la", "f"),
+  UG: fr("Ouganda", "l’", "m"), ZM: fr("Zambie", "la", "f"), ZW: fr("Zimbabwe", "le", "m"),
+  // Asia
+  AF: fr("Afghanistan", "l’", "m"), AM: fr("Arménie", "l’", "f"), AZ: fr("Azerbaïdjan", "l’", "m"), BD: fr("Bangladesh", "le", "m"),
+  BT: fr("Bhoutan", "le", "m"), BN: fr("Brunei", "le", "m"), KH: fr("Cambodge", "le", "m"), CN: fr("Chine", "la", "f"),
+  GE: fr("Géorgie", "la", "f"), IN: fr("Inde", "l’", "f"), ID: fr("Indonésie", "l’", "f"), JP: fr("Japon", "le", "m"),
+  KZ: fr("Kazakhstan", "le", "m"), KG: fr("Kirghizstan", "le", "m"), LA: fr("Laos", "le", "m"), MY: fr("Malaisie", "la", "f"),
+  MV: fr("Maldives", "les", "fp"), MN: fr("Mongolie", "la", "f"), MM: fr("Birmanie", "la", "f"), NP: fr("Népal", "le", "m"),
+  KP: fr("Corée du Nord", "la", "f"), PK: fr("Pakistan", "le", "m"), PH: fr("Philippines", "les", "fp"), SG: fr("Singapour", "", "f"),
+  LK: fr("Sri Lanka", "le", "m"), KR: fr("Corée du Sud", "la", "f"),
+  TW: fr("Taïwan", "", "m"), // no article and no gender in the CNT's list; "à Taïwan" in the press
+  TJ: fr("Tadjikistan", "le", "m"), TH: fr("Thaïlande", "la", "f"), TL: fr("Timor oriental", "le", "m"), TM: fr("Turkménistan", "le", "m"),
+  UZ: fr("Ouzbékistan", "l’", "m"), VN: fr("Vietnam", "le", "m"),
+  // Middle East
+  BH: fr("Bahreïn", "", "m"), IR: fr("Iran", "l’", "m"), IQ: fr("Irak", "l’", "m"),
+  IL: fr("Israël", "", "m", "en Israël"), // no article, but "en", as everyone writes it
+  JO: fr("Jordanie", "la", "f"), KW: fr("Koweït", "le", "m"), LB: fr("Liban", "le", "m"), OM: fr("Oman", "", "m"),
+  PS: fr("Palestine", "la", "f"), QA: fr("Qatar", "le", "m"), SA: fr("Arabie saoudite", "l’", "f"), SY: fr("Syrie", "la", "f"),
+  TR: fr("Turquie", "la", "f"), AE: fr("Émirats arabes unis", "les", "mp"), YE: fr("Yémen", "le", "m"),
+  // Americas
+  AG: fr("Antigua-et-Barbuda", "", "f"), AR: fr("Argentine", "l’", "f"), BS: fr("Bahamas", "les", "fp"),
+  BB: fr("Barbade", "la", "f", "à la Barbade"), // an island: "à la", as Dominique and Grenade
+  BZ: fr("Belize", "le", "m"), BO: fr("Bolivie", "la", "f"), BR: fr("Brésil", "le", "m"), CA: fr("Canada", "le", "m"),
+  CL: fr("Chili", "le", "m"), CO: fr("Colombie", "la", "f"), CR: fr("Costa Rica", "le", "m"), CU: fr("Cuba", "", "f"),
+  DM: fr("Dominique", "la", "f", "à la Dominique"), DO: fr("République dominicaine", "la", "f"), EC: fr("Équateur", "l’", "m"),
+  SV: fr("Salvador", "le", "m"), GD: fr("Grenade", "la", "f", "à la Grenade"), GT: fr("Guatemala", "le", "m"),
+  GY: fr("Guyana", "le", "m"),
+  HT: fr("Haïti", "", "f", "en Haïti"), // a mute h: "d’Haïti"; "en Haïti" is by far the usual form (OQLF)
+  HN: fr("Honduras", "le", "m"), // an aspirated h: "du Honduras"
+  JM: fr("Jamaïque", "la", "f"), MX: fr("Mexique", "le", "m"), NI: fr("Nicaragua", "le", "m"), PA: fr("Panama", "le", "m"),
+  PY: fr("Paraguay", "le", "m"), PE: fr("Pérou", "le", "m"), KN: fr("Saint-Christophe-et-Niévès", "", "m"), LC: fr("Sainte-Lucie", "", "f"),
+  VC: fr("Saint-Vincent-et-les-Grenadines", "", "m"), SR: fr("Suriname", "le", "m"),
+  TT: fr("Trinité-et-Tobago", "", "f"), // the CNT says "la"; usage (Larousse, the press) has none: "à Trinité-et-Tobago"
+  US: fr("États-Unis", "les", "mp"), UY: fr("Uruguay", "l’", "m"), VE: fr("Venezuela", "le", "m"),
+  // Oceania: the archipelagos are plural in the CNT's list (les Fidji, les Tonga, les Samoa, les Tuvalu, les Kiribati)
+  AU: fr("Australie", "l’", "f"), FJ: fr("Fidji", "les", "fp"), KI: fr("Kiribati", "les", "fp"), MH: fr("Îles Marshall", "les", "fp"),
+  FM: fr("Micronésie", "la", "f"), NR: fr("Nauru", "", "f"), NZ: fr("Nouvelle-Zélande", "la", "f"), PW: fr("Palaos", "les", "fp"),
+  PG: fr("Papouasie-Nouvelle-Guinée", "la", "f"), WS: fr("Samoa", "les", "fp"), SB: fr("Îles Salomon", "les", "fp"), TO: fr("Tonga", "les", "fp"),
+  TV: fr("Tuvalu", "les", "fp"), VU: fr("Vanuatu", "le", "m"),
+}
+
 /** Each language's names that take an article, by language. */
-export const ARTICLE_NAMES: Record<string, Record<string, Entry>> = { de: DE, es: ES, pt: PT }
+export const ARTICLE_NAMES: Record<string, Record<string, Entry>> = { de: DE, es: ES, pt: PT, fr: FR }
 const SLOT: Record<Case, number> = { nom: 0, acc: 1, dat: 2 }
 
 /** The country's name as a sentence in the language in use needs it, in
- *  `kase` (German's case; Spanish and Portuguese have one form). `start`: it begins the
- *  sentence, so its article is capitalised. */
+ *  `kase` (German's case; Spanish, Portuguese and French have one form).
+ *  `start`: it begins the sentence, so its article is capitalised. */
 export function nameIn(code: string, english: string, kase: Case, start = false): string {
   const shown = countryName(code, english)
   const entry = ARTICLE_NAMES[lang()]?.[code.toUpperCase()]

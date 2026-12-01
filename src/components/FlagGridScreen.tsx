@@ -15,7 +15,7 @@ import { ScreenHeader } from "./ui"
 import { DidYouMean, HeaderStat, PrimaryButton, ResultHeader, ResultStats, SecondaryButton, ShareResultButton } from "./gameUi"
 import FlagImage from "./FlagImage"
 import { nameOf } from "../i18n/places"
-import { t, lang, locale } from "../i18n"
+import { t, lang, locale, punct } from "../i18n"
 import { tr } from "../i18n/react"
 
 /* Flag Grid: a daily 3×3 grid. Each row and column has a rule; a square takes
@@ -387,7 +387,7 @@ export default function FlagGridScreen({ onBack, onFinish }: Props) {
           if (code) {
             const r1 = rarity(grid, cell, code)
             return (
-              <div key={cell} role="img" aria-label={over ? t("{square}: {country}, rarity {n}", { square: label, country: countryName(code), n: r1 }) : `${label}: ${countryName(code)}`} style={box}>
+              <div key={cell} role="img" aria-label={over ? t("{square}: {country}, rarity {n}", { square: label, country: countryName(code), n: r1 }) : `${label}${punct(":")} ${countryName(code)}`} style={box}>
                 <FlagImage code={code} alt="" style={{ width: "88%", aspectRatio: "3 / 2", objectFit: "cover", borderRadius: 4, border: `1px solid ${T.line}`, flexShrink: 0 }} />
                 <span style={{ fontSize: 11, fontWeight: 700, lineHeight: 1.15, textAlign: "center", color: T.text, overflow: "hidden",
                   hyphens: "auto", overflowWrap: "anywhere", // long one-word names ("Äquatorialguinea")

@@ -5,7 +5,7 @@ import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, choiceLabel, AnswerMark, answerTone, answerWords } from "./gameUi"
 import type { Verdict } from "./gameUi"
-import { t } from "../i18n"
+import { punct, t } from "../i18n"
 import { nameOf } from "../i18n/places"
 
 const ACC = ACCENT.play
@@ -137,7 +137,7 @@ function ConfusablesScreenGame({ onBack , onReplay }: Props & { onReplay: () => 
             return (
               <button key={flag.code} onClick={() => handlePick(i)}
                 disabled={answered}
-                aria-label={answered ? `${choiceLabel(i, round.choices.length)}: ${nameOf(flag)}${answerWords(verdict)}` : choiceLabel(i, round.choices.length)}
+                aria-label={answered ? `${choiceLabel(i, round.choices.length)}${punct(":")} ${nameOf(flag)}${answerWords(verdict)}` : choiceLabel(i, round.choices.length)}
                 className="relative rounded-xl overflow-hidden transition-all active:scale-95"
                 style={{ border, background: T.surface, aspectRatio: "3/2" }}>
                 <img src={flag.flagUrl} alt="" className="w-full h-full object-cover" />
@@ -164,7 +164,7 @@ function ConfusablesScreenGame({ onBack , onReplay }: Props & { onReplay: () => 
             </p>
             {/* The tip shows here, under the flags, so answering doesn't push the grid down. */}
             <p className="text-xs mt-1" style={{ color: T.muted }}>
-              {isRight ? t(round.target.distinguishingTip) : `${nameOf(round.target)}: ${t(round.target.distinguishingTip)}`}
+              {isRight ? t(round.target.distinguishingTip) : `${nameOf(round.target)}${punct(":")} ${t(round.target.distinguishingTip)}`}
             </p>
           </div>
         )}

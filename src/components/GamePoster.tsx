@@ -258,6 +258,20 @@ const STAMPS_IN: Record<string, { stamps: Record<string, Partial<{ [K in keyof S
     },
     cities: ["+ CIDADES", "VENEZA", 6, 21],
   },
+  // French: the French stamp becomes the one the player answers in, so the
+  // foreign one is Spanish ALEMANIA.
+  fr: {
+    stamps: {
+      citiesabroad: { pill: { label: "FRANÇAIS", name: "VENISE", lang: "fr", size: 11, width: 40 } },
+      countriesabroad: {
+        rect: { label: "ENTRADA", name: "ALEMANIA", lang: "es", size: 9.6, width: 46, sub: "ESPAÑOL" },
+        pill: { label: "FRANÇAIS", name: "ALLEMAGNE", lang: "fr", size: 8.6, width: 46 },
+      },
+      nativenames: { rect: { label: "FINLANDE" }, circle: { label: "JAPON" }, pill: { label: "HONGRIE" } },
+      demonyms: { rect: { label: "DE", name: "NAPLES", lang: "fr", sub: "ITALIE" }, pill: { label: "EN ANGLAIS" } },
+    },
+    cities: ["+ VILLES", "VENISE", 6, 21],
+  },
 }
 function stampsFor(id: string): Stamps {
   const base = ABROAD_STAMPS[id] ?? ABROAD_STAMPS.citiesabroad

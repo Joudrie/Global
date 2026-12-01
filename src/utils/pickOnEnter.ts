@@ -6,10 +6,11 @@
 import { lang } from "../i18n"
 import { localNames, typedSpellings } from "../i18n/places"
 
-/** Lowercase, strip accents and punctuation, collapse spaces. ß is ss. */
+/** Lowercase, strip accents and punctuation, collapse spaces. ß is ss, æ ae
+ *  and œ oe (French typed without the ligature: Bœuf = Boeuf). */
 export const normName = (s: string) => s
   .normalize("NFD").replace(/[̀-ͯ]/g, "")
-  .toLowerCase().replace(/ß/g, "ss").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim()
+  .toLowerCase().replace(/ß/g, "ss").replace(/æ/g, "ae").replace(/œ/g, "oe").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim()
 
 
 // Other names for countries, by code. Short forms ("us", "uk") count as exact

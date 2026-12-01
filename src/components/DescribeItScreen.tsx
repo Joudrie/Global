@@ -41,15 +41,17 @@ interface Round { target: FlagRecord; clues: string[] }
 // A tip that names the country ("the Bolivian coat of arms", "a map of
 // Kosovo", "Chad's is a darker indigo") would hand over the answer, so such
 // tips are left out. A name word's stem is enough to catch "Omani", "Fijian".
-// The shown tip may be translated (de/facts.ts, es/facts.ts, pt/facts.ts), so
-// it's checked against the name in the language in use too ("spanischen
-// Wappen", "escudo español", "brasão espanhol"). The words that don't tell a country apart are listed in
+// The shown tip may be translated (de/facts.ts, es/facts.ts, pt/facts.ts,
+// fr/facts.ts), so it's checked against the name in the language in use too
+// ("spanischen Wappen", "escudo español", "brasão espanhol", "armoiries
+// espagnoles"). The words that don't tell a country apart are listed in
 // English and in each language Globalio speaks.
 const NAME_FILLER = new RegExp(`^(${[
   "and|the|of|republic|islands?|saint|north|south|east|west|united|democratic|central|guinea|kingdom|states",
   "und|der|die|das|von|republik|inseln|insel|sankt|nord|süd|ost|west|vereinigte|vereinigtes|demokratische|königreich|staaten",
   "del|las|los|república|islas?|san|santa|santo|norte|sur|este|oeste|unidos?|democrática|central|reino|estados",
   "ilhas?|norte|leste|oeste|unidos?|democrática|central|reino|estados|guiné|nova",
+  "îles?|république|saint|sainte|ouest|unis|démocratique|centrale|guinée|royaume|états|nouvelle",
 ].join("|")})$`, "iu")
 // A word's start: no letter before it (\b knows only ASCII: "Ägypten").
 function namesCountry(tip: string, name: string): boolean {

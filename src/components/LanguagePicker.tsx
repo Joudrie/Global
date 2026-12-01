@@ -3,7 +3,7 @@ import type { ComponentType, CSSProperties } from "react"
 import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { LineIcon, CheckIcon, ChevronDownIcon } from "./icons"
 import FlagImage from "./FlagImage"
-import { LANGUAGES, chooseLanguage, lang, languageChosen, languageFlag, languageNoteSeen, languageOffered, languageSheetOpened, markLanguageNoteSeen, markLanguageOffered, markLanguageSheetOpened, pickedAutomatically, pickerLanguages, t } from "../i18n"
+import { LANGUAGES, chooseLanguage, lang, languageChosen, languageFlag, languageNoteSeen, languageOffered, languageSheetOpened, markLanguageNoteSeen, markLanguageOffered, markLanguageSheetOpened, pickedAutomatically, pickerLanguages, punct, t } from "../i18n"
 import type { Language } from "../i18n"
 import { languageNudge, shownFlag } from "../i18n/hint"
 import { reportHref, REPORT_EMAIL } from "../i18n/report"
@@ -177,7 +177,7 @@ export function LanguageChip() {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, width: "100%" }}>
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
-        aria-label={`${t("Language")}: ${now.name}`} className="geo-row"
+        aria-label={`${t("Language")}${punct(":")} ${now.name}`} className="geo-row"
         style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "0 12px", borderRadius: 999,
           background: T.surfaceHi, border: `1px solid ${T.line}`, color: T.text, cursor: "pointer" }}>
         <LineIcon name="translate" size={17} color={T.muted} />

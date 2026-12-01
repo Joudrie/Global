@@ -2,7 +2,8 @@
 
 Globalio is written in English. Other languages are dictionaries keyed by the
 English text. German, Spanish and Brazilian Portuguese are complete and
-offered; a new language follows the same path (hidden until it's done).
+offered. French is being translated: hidden until it's done (`?lang=fr` opens
+it), as every new language is.
 
 ## How it works
 
@@ -58,14 +59,14 @@ Files:
 
 | File | What it is |
 | --- | --- |
-| `index.ts` | `t()`, `msg()`, `num()`, `locale()`, `localDate()`, `localShortDate()`, `initI18n()`, `loadLanguageData()`, `chooseLanguage()`, `englishOnly()` |
+| `index.ts` | `t()`, `msg()`, `num()`, `punct()`, `locale()`, `localDate()`, `localShortDate()`, `initI18n()`, `loadLanguageData()`, `chooseLanguage()`, `englishOnly()` |
 | `languages.ts` | The list of languages (code, own name, flag, loaders, offer, hidden) |
 | `detect.ts` | Picking the language from the saved choice and the browser, the region's flag and locale, `?lang=` links (pure, tested) |
 | `hint.ts` | The nudge towards the language button: browser languages, then the time zone (pure, tested) |
 | `zones.ts` | Time zones that hint at a language, keyed by language (inert until the language is offered) |
 | `places.ts` | `countryName()`, `nameOf()`, `placeName()`, `capitalName()`, `regionName()`, `cityName()`, `languageName()`, `localNames()`, `typedSpellings()` |
 | `countryCase.ts` | `nameIn()`, `caseOf()`: a country's name with its article where a sentence needs it, per language |
-| `grammar.ts` | Rules a language applies once the placeholders are filled (Spanish "de el" → "del", Portuguese "de o" → "do"), and Portuguese's plural zero |
+| `grammar.ts` | Rules a language applies once the placeholders are filled (Spanish "de el" → "del", Portuguese "de o" → "do", French "de le" → "du", "en le" → "au", "de Israël" → "d’Israël"), Portuguese's plural zero, French's space before punctuation (`punct()`) and "1er" in long dates |
 | `react.tsx` | `tr()`: `t()` with React elements in the placeholders; `useLanguageData()` for the App root |
 | `report.ts` | The "Report a translation" email |
 | `types.ts` | The dictionary types and `mergeParts()` |
@@ -75,7 +76,7 @@ Files:
 | `<code>/places.ts` | Country-name overrides, typed aliases, place and capital names |
 | `<code>/games-a.ts` … `games-e.ts` | One file per batch of game screens |
 | `<code>/facts.ts`, `<code>/content.ts` | The data texts: facts and tips; Codex overviews, Flag News, World Cup, Atlas |
-| `glossary-de.md`, `glossary-es.md`, `glossary-pt.md` | Each language's game names, terms and style. Follow it. |
+| `glossary-de.md`, `glossary-es.md`, `glossary-pt.md`, `glossary-fr.md` | Each language's game names, terms and style. Follow it. |
 
 The picker is `src/components/LanguagePicker.tsx`: the "A文" button with the
 flag in the top bar of every main tab (it opens a sheet with every language),
@@ -102,6 +103,11 @@ Settings, Onboarding and the one-time notes on Today.
      `tr("We sent a link to {email}.", { email: <strong>{address}</strong> })`.
    - Never build a sentence out of pieces (`t("You have") + n + t("flags")`):
      word order differs between languages.
+   - Punctuation the code puts after translated text goes through `punct()`:
+     `` `${t("Language")}${punct(":")} ${name}` `` reads "Language: …" in
+     English and "Langue : …" in French, which puts a no-break space before
+     ":" (and a narrow one before ";", "!" and "?"). Better still, make the
+     whole line one key ("Language: {name}").
 2. **Call `t()` where the text is shown, never at a module's top level.** The
    module may run before the dictionary has loaded. For text kept in a
    constant, mark it with `msg()` and translate it where it's shown:
@@ -181,6 +187,11 @@ Reino Unido", "los Países Bajos", "el Líbano"). Two ways to get it right:
   every country, and `t()` contracts "de o" → "do", "em a" → "na", "a a" →
   "à", "por os" → "pelos": "a bandeira de {country}" reads "do Brasil" and
   "de Portugal".
+  French does the same ("la France", "le Japon", "les États-Unis", "l’Iran";
+  "Cuba" and "Israël" take none), and its table also gives each country's
+  gender and in/to form: `t()` contracts "de le" → "du", "à les" → "aux",
+  elides "de Israël" → "d’Israël", and reads "en {country}" as the place:
+  "en France", "au Japon", "aux États-Unis", "à Cuba", "à la Barbade".
 
 ### Language names
 
@@ -199,9 +210,11 @@ plus each language's own spellings (`typedSpellings()`: German umlauts spelt
 out, Oesterreich), through `src/utils/pickOnEnter.ts`. A box built on another
 matcher should add `localNames(code)` and `typedSpellings()`.
 
-## Adding a language (French, say)
+## Adding a language
 
-Spanish and Brazilian Portuguese went this way; follow them.
+Spanish and Brazilian Portuguese went this way, and French is going it now
+(its foundation: the entry, the shell, places, the glossary, the grammar and
+empty parts); follow them. The steps, with French as the example:
 
 1. `languages.ts`: one entry, `{ code: "fr", name: "Français", flag: "fr",
    hidden: true, load: () => import("./fr"), loadData: () => import("./fr-data"), offer: [...] }`.
@@ -264,7 +277,7 @@ form of address, typography and terms.
 
 Each batch owns its files and its dictionary part, so batches (and
 languages) can run in parallel without touching the same file. German,
-Spanish and Portuguese are done; a new language fills the same parts:
+Spanish and Portuguese are done; French fills the same parts now:
 
 - **A** (`games-a.ts`): learning and recall: the quiz engine, Flag Sets,
   Flashcards, Historical and Identity Flags, Province Roulette, Subdivision

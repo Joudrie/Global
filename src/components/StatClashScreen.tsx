@@ -7,7 +7,7 @@ import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, AnswerMark } from "./gameUi"
-import { t, msg, lang, locale, num } from "../i18n"
+import { t, msg, lang, locale, num, punct } from "../i18n"
 import { nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
@@ -115,7 +115,7 @@ function StatClashGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
           <ResultCard share={{ score: t("Streak {n}", { n: streak }), details: [t("best {n}", { n: best })] }}>
             <ResultHeader icon="trending-down" accent={ACCENT.play}
               title={t(WINNER[q.metric], { country: NAME(winner) })}
-              score={<>{NAME(q.a)}: {fmt(q.metric, q.a)}<br />{NAME(q.b)}: {fmt(q.metric, q.b)}</>} />
+              score={<>{NAME(q.a)}{punct(":")} {fmt(q.metric, q.a)}<br />{NAME(q.b)}{punct(":")} {fmt(q.metric, q.b)}</>} />
             <ResultStats stats={[
               { label: t("Streak"), value: streak, accent: ACCENT.play },
               { label: t("Best"), value: best, accent: T.amber },
