@@ -61,7 +61,7 @@ Files:
 | `zones.ts` | Time zones that hint at a language, keyed by language (inert until the language is offered) |
 | `places.ts` | `countryName()`, `nameOf()`, `placeName()`, `capitalName()`, `regionName()`, `cityName()`, `languageName()`, `localNames()`, `typedSpellings()` |
 | `countryCase.ts` | `nameIn()`, `caseOf()`: a country's name with its article where a sentence needs it, per language |
-| `grammar.ts` | Rules a language applies once the placeholders are filled (Spanish "de el" → "del") |
+| `grammar.ts` | Rules a language applies once the placeholders are filled (Spanish "de el" → "del", Portuguese "de o" → "do"), and Portuguese's plural zero |
 | `react.tsx` | `tr()`: `t()` with React elements in the placeholders; `useLanguageData()` for the App root |
 | `report.ts` | The "Report a translation" email |
 | `types.ts` | The dictionary types and `mergeParts()` |
@@ -71,7 +71,7 @@ Files:
 | `<code>/places.ts` | Country-name overrides, typed aliases, place and capital names |
 | `<code>/games-a.ts` … `games-e.ts` | One file per batch of game screens |
 | `<code>/facts.ts`, `<code>/content.ts` | The data texts: facts and tips; Codex overviews, Flag News, World Cup, Atlas |
-| `glossary-de.md`, `glossary-es.md` | Each language's game names, terms and style. Follow it. |
+| `glossary-de.md`, `glossary-es.md`, `glossary-pt.md` | Each language's game names, terms and style. Follow it. |
 
 The picker is `src/components/LanguagePicker.tsx`: the "A文" button with the
 flag in the top bar of every main tab (it opens a sheet with every language),
@@ -172,6 +172,11 @@ Reino Unido", "los Países Bajos", "el Líbano"). Two ways to get it right:
   begin with that placeholder too. Plural names (die USA, los Países Bajos)
   also change the verb, so never make a country the subject of a verb on its
   own. A new language with articles adds its table to `ARTICLE_NAMES`.
+  Portuguese gives most names an article ("o Brasil", "a França", "os
+  Estados Unidos"; "Portugal" and "Cuba" take none), so its table lists
+  every country, and `t()` contracts "de o" → "do", "em a" → "na", "a a" →
+  "à", "por os" → "pelos": "a bandeira de {country}" reads "do Brasil" and
+  "de Portugal".
 
 ### Language names
 
