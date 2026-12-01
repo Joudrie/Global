@@ -7,6 +7,8 @@
 // Layers and every export treat it like any other symbol. No DOM: it also
 // runs in Node (tests, Real or Bot).
 
+import { msg, t } from "../i18n"
+
 export type PatternKind = "ring" | "rows" | "arc" | "line" | "cross"
 export type StarKind = "star5" | "star6" | "star7" | "star4"
 
@@ -14,17 +16,19 @@ export type StarKind = "star5" | "star6" | "star7" | "star4"
  *  `grid`: rows straight under each other (rows only); unset = offset rows. */
 export interface StarPattern { kind: PatternKind; n: number; star: StarKind; grid?: boolean }
 
-/** The studio's own stars (SYMBOLS in flagStudio.ts uses the same proportions). */
+/** The studio's own stars (SYMBOLS in flagStudio.ts uses the same proportions).
+ *  `name` is English, marked with msg(): t() it where it's shown. */
 export const STAR_SHAPES: Record<StarKind, { points: number; inner: number; name: string }> = {
-  star5: { points: 5, inner: 0.382, name: "Five-point star" },
-  star6: { points: 6, inner: 0.577, name: "Six-point star" },
-  star7: { points: 7, inner: 0.45, name: "Seven-point star" },
-  star4: { points: 4, inner: 0.35, name: "Four-point star" },
+  star5: { points: 5, inner: 0.382, name: msg("Five-point star") },
+  star6: { points: 6, inner: 0.577, name: msg("Six-point star") },
+  star7: { points: 7, inner: 0.45, name: msg("Seven-point star") },
+  star4: { points: 4, inner: 0.35, name: msg("Four-point star") },
 }
 export const STAR_KINDS: StarKind[] = ["star5", "star6", "star7", "star4"]
 
 export interface PatternInfo {
   kind: PatternKind
+  /** English, marked with msg(): t() it where it's shown. */
   name: string
   /** What a new one starts as: its count, star, and the tile's picture. */
   n: number; star: StarKind
@@ -32,12 +36,12 @@ export interface PatternInfo {
 }
 
 export const PATTERNS: PatternInfo[] = [
-  { kind: "ring", name: "Ring", n: 12, star: "star5", min: 3, max: 24 },
-  { kind: "rows", name: "Rows", n: 50, star: "star5", min: 2, max: 60 },
-  { kind: "arc", name: "Arc", n: 8, star: "star5", min: 3, max: 15 },
-  { kind: "line", name: "Line", n: 3, star: "star5", min: 2, max: 9 },
+  { kind: "ring", name: msg("Ring"), n: 12, star: "star5", min: 3, max: 24 },
+  { kind: "rows", name: msg("Rows"), n: 50, star: "star5", min: 2, max: 60 },
+  { kind: "arc", name: msg("Arc"), n: 8, star: "star5", min: 3, max: 15 },
+  { kind: "line", name: msg("Line"), n: 3, star: "star5", min: 2, max: 9 },
   // 4 stars: New Zealand's. 5: Australia's, with the small Epsilon Crucis.
-  { kind: "cross", name: "Southern Cross", n: 5, star: "star7", min: 4, max: 5 },
+  { kind: "cross", name: msg("Southern Cross"), n: 5, star: "star7", min: 4, max: 5 },
 ]
 export const patternInfo = (kind: PatternKind) => PATTERNS.find(p => p.kind === kind) ?? PATTERNS[0]
 export const isPatternKind = (v: unknown): v is PatternKind => PATTERNS.some(p => p.kind === v)
@@ -301,33 +305,38 @@ export function patternPath(kind: PatternKind, n: number, star: StarKind, grid =
 
 export const patternShape = (p: StarPattern) => patternPath(p.kind, p.n, p.star, !!p.grid)
 
-/** What Layers and the edit panel call it: "Ring of 12 stars", "Southern Cross". */
+/** What Layers and the edit panel call it: "Ring of 12 stars", "Southern Cross"
+ *  (in the language in use; a pattern always has two stars or more). */
 export function patternName(p: StarPattern): string {
   const c = cleanPattern(p)
   switch (c.kind) {
-    case "ring": return `Ring of ${c.n} stars`
-    case "rows": return `${c.n} stars in rows`
-    case "arc": return `Arc of ${c.n} stars`
-    case "line": return `Line of ${c.n} stars`
-    case "cross": return "Southern Cross"
+    case "ring": return t("Ring of {n} stars", { n: c.n })
+    case "rows": return t("{n} stars in rows", { n: c.n })
+    case "arc": return t("Arc of {n} stars", { n: c.n })
+    case "line": return t("Line of {n} stars", { n: c.n })
+    case "cross": return t("Southern Cross")
   }
 }
 
-/** A short line under the count: how the stars are set out, and the real flag it matches. */
+/** A short line under the count: how the stars are set out, and the real flag
+ *  it matches (in the language in use). */
 export function patternNote(p: StarPattern): string {
   const c = cleanPattern(p)
-  if (c.kind === "cross") return c.n === 4 ? "Four stars, as on New Zealand's flag." : "Five stars, as on Australia's flag."
+  if (c.kind === "cross") return c.n === 4 ? t("Four stars, as on New Zealand's flag.") : t("Five stars, as on Australia's flag.")
   if (c.kind === "rows") {
     const { rows } = rowsLayout(c.n, !c.grid)
+    if (rows.length === 1) return t("One row.")
     const sizes = [...new Set(rows)].sort((a, b) => b - a)
-    const say = sizes.map(s => `${rows.filter(x => x === s).length} of ${s}`)
-    const text = rows.length === 1 ? "One row." : sizes.length === 1 ? `${rows.length} rows of ${sizes[0]}.` : `${rows.length} rows: ${say.join(" and ")}.`
-    return c.n === 50 && !c.grid ? `${text.slice(0, -1)}, as on the US flag.` : text
+    const say = sizes.map(s => t("{count} of {n}", { count: rows.filter(x => x === s).length, n: s }))
+    const layout = sizes.length === 1
+      ? t("{rows} rows of {n}", { rows: rows.length, n: sizes[0] })
+      : t("{rows} rows: {parts}", { rows: rows.length, parts: say.join(t(" and ")) })
+    return c.n === 50 && !c.grid ? t("{layout}, as on the US flag.", { layout }) : `${layout}.`
   }
-  if (c.kind === "ring" && c.n === 12) return "As on the European flag."
-  if (c.kind === "ring" && c.n === 10) return "As on Cape Verde's flag."
-  if (c.kind === "arc" && c.n === 8) return "As on Venezuela's flag."
-  if (c.kind === "line" && c.n === 3) return "As on Syria's flag."
+  if (c.kind === "ring" && c.n === 12) return t("As on the European flag.")
+  if (c.kind === "ring" && c.n === 10) return t("As on Cape Verde's flag.")
+  if (c.kind === "arc" && c.n === 8) return t("As on Venezuela's flag.")
+  if (c.kind === "line" && c.n === 3) return t("As on Syria's flag.")
   return ""
 }
 

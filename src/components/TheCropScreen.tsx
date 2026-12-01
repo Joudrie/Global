@@ -7,6 +7,7 @@ import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, PrimaryButton, SecondaryButton, HeaderStat, DidYouMean } from "./gameUi"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { nameOf } from "../i18n/places"
+import { t } from "../i18n"
 
 interface Props { onBack: () => void }
 
@@ -78,15 +79,15 @@ function TheCropScreenGame({ onBack , onReplay }: Props & { onReplay: () => void
     <div className="min-h-screen flex flex-col"
       style={{ background: T.bg, color: T.text }}>
 
-      <ScreenHeader title="The Crop" onBack={onBack}
+      <ScreenHeader title={t("The Crop")} onBack={onBack}
         subtitle={
           <span style={{ color: ACC }}>
             {phase === "playing"
-              ? `${SCALES.length - 1 - wrongGuesses} reveal${SCALES.length - 1 - wrongGuesses !== 1 ? "s" : ""} left`
-              : solved ? "Identified!" : "Better luck next time"}
+              ? t(["{n} reveal left", "{n} reveals left"], { n: SCALES.length - 1 - wrongGuesses })
+              : solved ? t("Identified!") : t("Better luck next time")}
           </span>
         }
-        right={<HeaderStat label="Misses" accent={ACC}>{wrongGuesses} / {SCALES.length - 1}</HeaderStat>} />
+        right={<HeaderStat label={t("Misses")} accent={ACC}>{wrongGuesses} / {SCALES.length - 1}</HeaderStat>} />
 
       <div className="flex flex-col items-center px-5 gap-4">
 
@@ -104,7 +105,7 @@ function TheCropScreenGame({ onBack , onReplay }: Props & { onReplay: () => void
         }}>
           <FlagImage
             code={target.code}
-            alt="flag"
+            alt={t("flag")}
             style={{
               width: "100%",
               height: "100%",
@@ -128,7 +129,7 @@ function TheCropScreenGame({ onBack , onReplay }: Props & { onReplay: () => void
 
         {/* Zoom indicator */}
         <div className="flex items-center gap-2">
-          <span style={{ fontSize: 11, color: T.dim }}>zoom</span>
+          <span style={{ fontSize: 11, color: T.dim }}>{t("zoom")}</span>
           {SCALES.map((_s, i) => (
             <div key={i} style={{
               width: 18, height: 4, borderRadius: 2,
@@ -144,22 +145,22 @@ function TheCropScreenGame({ onBack , onReplay }: Props & { onReplay: () => void
             <ResultCard share={{ score: solved ? `Found in ${wrongGuesses + 1}` : "Fully revealed", rounds: [...Array.from({ length: wrongGuesses }, () => false), ...(solved ? [true] : [])] }}>
               <ResultHeader icon={solved ? "target" : "x"} accent={solved ? T.green : T.danger}
                 title={nameOf(target)}
-                score={solved ? `Found in ${wrongGuesses + 1} guess${wrongGuesses + 1 !== 1 ? "es" : ""}!` : "Fully revealed. Better luck next time."} />
+                score={solved ? t(["Found in {n} guess!", "Found in {n} guesses!"], { n: wrongGuesses + 1 }) : t("Fully revealed. Better luck next time.")} />
             </ResultCard>
-            <PrimaryButton onClick={onReplay} accent={ACC}>New flag</PrimaryButton>
-            <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+            <PrimaryButton onClick={onReplay} accent={ACC}>{t("New flag")}</PrimaryButton>
+            <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
           </div>
         ) : (
           /* Type-in */
           <div className="w-full max-w-sm relative">
-            <input aria-label="Type a country"
+            <input aria-label={t("Type a country")}
               ref={inputRef}
               value={input}
               onChange={e => { setInput(e.target.value); setShowDrop(true); setMaybe([]) }}
               onKeyDown={handleKeyDown}
               onFocus={() => setShowDrop(true)}
               onBlur={() => setTimeout(() => setShowDrop(false), 150)}
-              placeholder="Type a country name or code…"
+              placeholder={t("Type a country name or code…")}
               autoComplete="off"
               className="w-full px-4 py-3.5 rounded-xl outline-none font-semibold"
               style={{

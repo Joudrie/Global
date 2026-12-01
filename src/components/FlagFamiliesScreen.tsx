@@ -6,6 +6,8 @@ import type { FlagAttribs } from "../data/flagAttribs"
 import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, GameIcon } from "./gameUi"
+import { t, msg } from "../i18n"
+import { nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -30,63 +32,63 @@ interface Family {
 
 const FAMILY_DEFS: Family[] = [
   // ── Structure / layout ───────────────────────────────────────────────────
-  { id: 'nordic',     label: 'Nordic Cross',        kin: 'cross', codes: ['DK','NO','SE','FI','IS'] },
-  { id: 'cross-mid',  label: 'Centered Cross',      kin: 'cross', codes: ['CH','GE','DO','DM'],
+  { id: 'nordic',     label: msg('Nordic Cross'),        kin: 'cross', codes: ['DK','NO','SE','FI','IS'] },
+  { id: 'cross-mid',  label: msg('Centered Cross'),      kin: 'cross', codes: ['CH','GE','DO','DM'],
     maybe: ['GB','JM','BI','TO','GR','MT','SK'] },
-  { id: 'uk-ensign',  label: 'Union Jack Canton',   kin: 'cross', codes: ['AU','NZ','FJ','TV'], maybe: ['GB'] },
-  { id: 'v-tricolor', label: 'Vertical Tricolor',   codes: ['FR','IT','IE','BE','RO','MD','AD','TD','ML','GN','CI','SN','CM','MX','VC','AF'],
+  { id: 'uk-ensign',  label: msg('Union Jack Canton'),   kin: 'cross', codes: ['AU','NZ','FJ','TV'], maybe: ['GB'] },
+  { id: 'v-tricolor', label: msg('Vertical Tricolor'),   codes: ['FR','IT','IE','BE','RO','MD','AD','TD','ML','GN','CI','SN','CM','MX','VC','AF'],
     maybe: ['NG','PE','CA','GT','BB','MN'] },
-  { id: 'h-tricolor', label: 'Horizontal Tricolor', codes: ['DE','NL','RU','HU','BG','LT','EE','AM','GA','SL','LU','YE','IQ','EG','SY','IN','NE','IR','TJ',
+  { id: 'h-tricolor', label: msg('Horizontal Tricolor'), codes: ['DE','NL','RU','HU','BG','LT','EE','AM','GA','SL','LU','YE','IQ','EG','SY','IN','NE','IR','TJ',
     'BO','CO','EC','VE','MM','ET','GH','LS','MW','AZ','SI','SK','RS','HR','PY'],
     maybe: ['AT','LV','LB','ES','KH','LA','BW','HN','SV','NI','AR','GM','KE','UZ','SD','KW','JO','PS','AE','SS','GQ','OM','CR','TH','MU','CF','KM'] },
-  { id: 'bicolor',    label: 'Two-Band Bicolor',    codes: ['ID','MC','PL','UA','SM','LI','HT','SG'],
+  { id: 'bicolor',    label: msg('Two-Band Bicolor'),    codes: ['ID','MC','PL','UA','SM','LI','HT','SG'],
     maybe: ['BY','CL','CZ','PH','DJ','MG','BJ','GW','VU','MT','VA','PT','DZ','BH','QA'] },
-  { id: 'hoist-tri',  label: 'Hoist Triangle',      codes: ['CZ','PH','ER','DJ','BS','GY','MZ','ZA','SS','JO','PS','SD','VU','CU','GQ','KM','ST','TL','ZW'],
+  { id: 'hoist-tri',  label: msg('Hoist Triangle'),      codes: ['CZ','PH','ER','DJ','BS','GY','MZ','ZA','SS','JO','PS','SD','VU','CU','GQ','KM','ST','TL','ZW'],
     maybe: ['KW','BA','LC','AG','GD'] },
-  { id: 'diagonal',   label: 'Diagonal Band',       codes: ['CD','CG','TZ','NA','TT','BN','SB','KN'],
+  { id: 'diagonal',   label: msg('Diagonal Band'),       codes: ['CD','CG','TZ','NA','TT','BN','SB','KN'],
     maybe: ['SC','MH','PG','BT','JM','BI'] },
-  { id: 'white-mid',  label: 'White Center Band',   codes: ['AT','LV','LB','IR','TJ','HU','NE','IN','SL','NL','LU','YE','IQ','SY','EG','SD','KW','JO','PS','AE',
+  { id: 'white-mid',  label: msg('White Center Band'),   codes: ['AT','LV','LB','IR','TJ','HU','NE','IN','SL','NL','LU','YE','IQ','SY','EG','SD','KW','JO','PS','AE',
     'HR','PY','AR','SV','HN','NI','LS','GQ','UZ','NG','PE','CA','MX','FR','IT','IE','CI','GT'],
     maybe: ['BW','GM','KE','SS','KP','TH','CR','IL','SR','MZ','TT','ZA','DO'] },
   // ── Colour palette ───────────────────────────────────────────────────────
-  { id: 'rwb',        label: 'Red, White & Blue',   codes: ['US','GB','FR','NL','RU','NO','IS','CZ','LU','TH','CL','CU','CR','PA','SK','KH','LA','NP','KP','TW','LR','AU','NZ','WS'],
+  { id: 'rwb',        label: msg('Red, White & Blue'),   codes: ['US','GB','FR','NL','RU','NO','IS','CZ','LU','TH','CL','CU','CR','PA','SK','KH','LA','NP','KP','TW','LR','AU','NZ','WS'],
     maybe: ['BZ','DO','FJ','SI','RS','HR','PY','AG','AZ','MY','PH','KR','UZ','CV','CF','KM','DJ','GQ','GM','NA','SC','ZA','SS','KI','TV','SZ','VE'] },
-  { id: 'red-white',  label: 'Red & White Only',    codes: ['AT','PL','MC','ID','BH','QA','CA','PE','MT','SG','DK','CH','GE','TO','TR','TN','JP','LV'],
+  { id: 'red-white',  label: msg('Red & White Only'),    codes: ['AT','PL','MC','ID','BH','QA','CA','PE','MT','SG','DK','CH','GE','TO','TR','TN','JP','LV'],
     maybe: ['LB'] },
-  { id: 'blue-white', label: 'Blue & White Only',   codes: ['GR','FI','IL','SO','HN','FM'],
+  { id: 'blue-white', label: msg('Blue & White Only'),   codes: ['GR','FI','IL','SO','HN','FM'],
     maybe: ['AR','UY','GT','SV','NI','SM'] },
-  { id: 'pan-african',label: 'Pan-African Colours', codes: ['ET','GH','ML','GN','BJ','BF','CG','CM','GW','TG','ZW','SN','ST','KE','MW','ZM','MR'],
+  { id: 'pan-african',label: msg('Pan-African Colours'), codes: ['ET','GH','ML','GN','BJ','BF','CG','CM','GW','TG','ZW','SN','ST','KE','MW','ZM','MR'],
     maybe: ['TZ','UG','AO','MZ','SS','ER','CF','KM','MU','NA','SC','ZA','GQ','LY','SD','LT','BO','MM','GD','SR','GY','DM','KN','VU','LK','JM','AF','PT','TJ',
       'JO','KW','PS','SY','AE'] },
-  { id: 'pan-arab',   label: 'Pan-Arab Colours',    codes: ['EG','IQ','SY','YE','JO','KW','AE','PS','SD','LY'],
+  { id: 'pan-arab',   label: msg('Pan-Arab Colours'),    codes: ['EG','IQ','SY','YE','JO','KW','AE','PS','SD','LY'],
     maybe: ['OM','SA','AF','KE','MW','SS','DM','GY','KN','GH','GW','MZ','ST','ZA','ZM','ZW','VU'] },
-  { id: 'green-dom',  label: 'Green-Dominant',      codes: ['SA','PK','NG','BD','TM','MR','ZM','BR','DM','GY'],
+  { id: 'green-dom',  label: msg('Green-Dominant'),      codes: ['SA','PK','NG','BD','TM','MR','ZM','BR','DM','GY'],
     maybe: ['DZ','ST','MV','SB','JM','PT','ER'] },
-  { id: 'yellow-dom', label: 'Yellow-Dominant',     codes: ['BN','CO','EC','BT'],
+  { id: 'yellow-dom', label: msg('Yellow-Dominant'),     codes: ['BN','CO','EC','BT'],
     maybe: ['VE','UA','VA','ES','VC','BB','AD','LK','MK','BR'] },
-  { id: 'has-black',  label: 'Contains Black',      codes: ['AL','BE','EE','DE','AG','BB','BS','DM','GY','JM','KN','LC','TT','IQ','JO','KW','PS','SY','AE','YE','AF','BN',
+  { id: 'has-black',  label: msg('Contains Black'),      codes: ['AL','BE','EE','DE','AG','BB','BS','DM','GY','JM','KN','LC','TT','IQ','JO','KW','PS','SY','AE','YE','AF','BN',
     'KR','TL','AO','BW','EG','GH','GW','KE','LS','LY','MW','MZ','ST','SZ','ZA','SS','SD','TZ','UG','ZM','ZW','PG','VU'],
     // a coat of arms or emblem drawn with black detail
     maybe: ['HR','LI','MT','PT','SM','RS','ES','VA','BZ','BO','DO','EC','SV','GT','HT','MX','PY','UY','BT','KH','KP','LK','GQ','FJ'] },
   // ── Emblems ──────────────────────────────────────────────────────────────
-  { id: 'crescent',   label: 'Crescent & Star',     kin: 'star', codes: ['TR','PK','MY','TN','DZ','AZ','TM','MR','LY','KM','SG','UZ'],
+  { id: 'crescent',   label: msg('Crescent & Star'),     kin: 'star', codes: ['TR','PK','MY','TN','DZ','AZ','TM','MR','LY','KM','SG','UZ'],
     maybe: ['MV','BN','NP','IR','MN','MD','HR'] }, // Moldova's and Croatia's are small, in the arms
-  { id: 'one-star',   label: 'Single Star',         kin: 'star', codes: ['VN','MA','SO','GH','SN','BF','CM','LR','TG','SS','CL','CU','DJ','MZ','AO','GW','CD',
+  { id: 'one-star',   label: msg('Single Star'),         kin: 'star', codes: ['VN','MA','SO','GH','SN','BF','CM','LR','TG','SS','CL','CU','DJ','MZ','AO','GW','CD',
     'TL','ET','MM','KP','ZW','IL','JO','NR','MH','SR','CF'] },
-  { id: 'south-cross',label: 'Southern Cross',      kin: 'star', codes: ['AU','NZ','PG','WS'], maybe: ['BR','SB'] },
-  { id: 'disc',       label: 'Disc / Circle',       kin: 'disc', codes: ['JP','BD','LA','PW','NE','KR'],
+  { id: 'south-cross',label: msg('Southern Cross'),      kin: 'star', codes: ['AU','NZ','PG','WS'], maybe: ['BR','SB'] },
+  { id: 'disc',       label: msg('Disc / Circle'),       kin: 'disc', codes: ['JP','BD','LA','PW','NE','KR'],
     maybe: ['TN','ET','UG','BZ','KP','GD','DM','BR','IN','CV'] },
-  { id: 'sun',        label: 'Sun Emblem',          kin: 'disc', codes: ['AR','UY','MK','TW','PH','KI','AG','RW','NP','KZ','KG','MW','NA'],
+  { id: 'sun',        label: msg('Sun Emblem'),          kin: 'disc', codes: ['AR','UY','MK','TW','PH','KI','AG','RW','NP','KZ','KG','MW','NA'],
     maybe: ['NE','JP','BD','EC','BO','MN','SV','NI','MH'] },
-  { id: 'arms',       label: 'Coat of Arms',        kin: 'emblem', codes: ['ES','PT','ME','MX','EC','BO','HR','AD','MD','GT','FJ','SZ','BZ','RS','SK','SI','SM','VA',
+  { id: 'arms',       label: msg('Coat of Arms'),        kin: 'emblem', codes: ['ES','PT','ME','MX','EC','BO','HR','AD','MD','GT','FJ','SZ','BZ','RS','SK','SI','SM','VA',
     'DO','SV','HT','NI','PY','OM','AF','BN','EG','GQ','KE'],
     maybe: ['AL','LK','IR','TJ','LI','MN'] },
-  { id: 'eagle2',     label: 'Double-Headed Eagle', kin: 'emblem', codes: ['AL','ME','RS'] },
-  { id: 'eagle1',     label: 'Single Eagle',        kin: 'emblem', codes: ['EG','MX','ZM','KZ','MD'],
+  { id: 'eagle2',     label: msg('Double-Headed Eagle'), kin: 'emblem', codes: ['AL','ME','RS'] },
+  { id: 'eagle1',     label: msg('Single Eagle'),        kin: 'emblem', codes: ['EG','MX','ZM','KZ','MD'],
     maybe: ['ZW'] }, // the Zimbabwe Bird is thought to be a fish eagle
-  { id: 'bird',       label: 'Bird (not eagle)',    kin: 'emblem', codes: ['UG','PG','KI','DM','GT'],
+  { id: 'bird',       label: msg('Bird (not eagle)'),    kin: 'emblem', codes: ['UG','PG','KI','DM','GT'],
     maybe: ['ZW','EC','BO','FJ'] },
-  { id: 'map',        label: 'Map of the Country',  kin: 'emblem', codes: ['CY','XK'] },
+  { id: 'map',        label: msg('Map of the Country'),  kin: 'emblem', codes: ['CY','XK'] },
 ]
 
 // Every flag that shows a kin's feature at all: the kin's own families plus
@@ -245,15 +247,15 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
     const correct = scores.filter(Boolean).length
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
-        <ScreenHeader title="Flag Families" subtitle="Results" onBack={onBack} />
+        <ScreenHeader title={t("Flag Families")} subtitle={t("Results")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
           <ResultCard share={{ score: correct, total: scores.length, rounds: scores }}>
             <ResultHeader icon={correct === scores.length ? "trophy" : correct >= 2 ? "check" : "codex"} accent={correct === scores.length ? T.gold : correct >= 2 ? T.green : ACCENT_A}
-              title={`${correct} of ${scores.length} sorted`} score="Rounds sorted into the right families" />
+              title={t("{n} of {total} sorted", { n: correct, total: scores.length })} score={t("Rounds sorted into the right families")} />
             <ResultDots results={scores} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACCENT_A}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACCENT_A}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -263,6 +265,7 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
   const flagsInB    = round.flags.filter(f => assignments[f.flag.code] === 'B')
   const unassigned  = round.flags.filter(f => !assignments[f.flag.code])
   const roundScore  = checked ? scores[scores.length - 1] : null
+  const picked      = round.flags.find(f => f.flag.code === selected)
 
   const renderFlag = (
     { flag, family }: { flag: FlagRecord; family: 'A' | 'B' },
@@ -293,12 +296,12 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
         <div style={{ height: LABEL_H, padding: '2px 4px', textAlign: 'center', width: '100%' }}>
           <span style={{ fontSize: 9, color: T.muted, fontWeight: 600, lineHeight: '10px',
             display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-            {flag.name}
+            {nameOf(flag)}
           </span>
         </div>
         {/* The verdict sits over the flag's corner, so marking a tile doesn't make it taller. */}
         {marked && (
-          <span role="img" aria-label={correctRow ? 'Right group' : 'Wrong group'}
+          <span role="img" aria-label={correctRow ? t('Right group') : t('Wrong group')}
             style={{ position: 'absolute', top: 3, right: 3, width: 16, height: 16, borderRadius: 999,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               background: correctRow ? T.green : T.danger, color: T.onAccent, border: `1px solid ${T.surface}` }}>
@@ -324,7 +327,7 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
     const lit = (selected || dragged) && !checked
     const fam = row === 'A' ? (revealSwap ? round.familyB : round.familyA) : (revealSwap ? round.familyA : round.familyB)
     return (
-      <div role="group" aria-label={`Group ${row}`} tabIndex={selected && !checked ? 0 : -1} data-group={row}
+      <div role="group" aria-label={t("Group {name}", { name: row })} tabIndex={selected && !checked ? 0 : -1} data-group={row}
         onClick={() => handleRowTap(row)}
         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleRowTap(row) } }}
         onDragOver={e => { if (!checked) e.preventDefault() }}
@@ -338,12 +341,12 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
         }}>
         <div className="flex items-center gap-2 mb-2">
           <span style={{ width: 22, height: 22, flexShrink: 0, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', background: tint(accent, 0.15), color: accent, fontSize: 11, fontWeight: 800 }}>{row}</span>
-          <span className="text-sm font-bold" style={{ color: checked ? T.text : ink(accent), fontFamily: FONT.display, lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{checked ? fam.label : `Group ${row}`}</span>
+          <span className="text-sm font-bold" style={{ color: checked ? T.text : ink(accent), fontFamily: FONT.display, lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{checked ? t(fam.label) : t("Group {name}", { name: row })}</span>
         </div>
         <div className="flex flex-wrap gap-2" style={{ minHeight: TILE_H, alignContent: 'flex-start' }}>
           {items.map(item => renderFlag(item, row))}
           {items.length === 0 && (
-            <span style={{ fontSize: 11, color: T.dim, paddingLeft: 2, alignSelf: 'center' }}>drop here</span>
+            <span style={{ fontSize: 11, color: T.dim, paddingLeft: 2, alignSelf: 'center' }}>{t('drop here')}</span>
           )}
         </div>
       </div>
@@ -354,7 +357,7 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
     <div className="min-h-screen flex flex-col"
       style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
 
-      <ScreenHeader title="Flag Families" subtitle={`${scores.filter(Boolean).length} sorted so far`} onBack={onBack}
+      <ScreenHeader title={t("Flag Families")} subtitle={t("{n} sorted so far", { n: scores.filter(Boolean).length })} onBack={onBack}
         right={<HeaderStat accent={ACCENT_A}>{idx + 1} / {rounds.length}</HeaderStat>} />
 
       <div className="mx-5 h-1.5 rounded-full overflow-hidden mb-4" style={{ background: T.line }}>
@@ -369,10 +372,10 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
         <p className="text-xs text-center w-full max-w-sm" data-hint
           style={{ color: T.muted, height: HINT_H, lineHeight: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {checked
-            ? 'Revealed! Two hidden families:'
+            ? t('Revealed! Two hidden families:')
             : selected
-              ? `"${round.flags.find(f => f.flag.code === selected)?.flag.name}" — tap a group to place it`
-              : 'Two secret groups. Sort each flag by what it shares — tap or drag.'}
+              ? t('"{country}" — tap a group to place it', { country: picked ? nameOf(picked.flag) : '' })
+              : t('Two secret groups. Sort each flag by what it shares — tap or drag.')}
         </p>
 
         {renderGroup('A')}
@@ -383,7 +386,7 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
           onDragOver={e => { if (!checked) e.preventDefault() }}
           onDrop={() => { if (dragged && !checked) { handleUnassign(dragged); setDragged(null) } }}>
           <div className="text-xs mb-2 font-semibold" style={{ color: T.muted, lineHeight: '16px' }}>
-            {unassigned.length > 0 ? 'Unsorted flags:' : 'All sorted.'}
+            {unassigned.length > 0 ? t('Unsorted flags:') : t('All sorted.')}
           </div>
           <div className="flex flex-wrap gap-3">
             {round.flags.map(item => assignments[item.flag.code] ? emptySlot(item.flag.code) : renderFlag(item, null))}
@@ -394,7 +397,7 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
         {tryAgain && !checked && (
           <div className="w-full max-w-sm px-4 py-3 rounded-xl"
             style={{ background: T.surface, border: `1px solid ${tint(T.danger, 0.35)}` }}>
-            <p className="text-sm font-semibold" style={{ color: T.danger }}>✗ Not quite — those aren't the groups. Try again.</p>
+            <p className="text-sm font-semibold" style={{ color: T.danger }}>{t("✗ Not quite — those aren't the groups. Try again.")}</p>
           </div>
         )}
 
@@ -403,18 +406,18 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
           <div className="w-full max-w-sm px-4 py-3 rounded-xl"
             style={{ background: T.surface, border: `1px solid ${tint(roundScore ? T.green : T.gold, 0.35)}` }}>
             {roundScore
-              ? <p className="text-sm font-semibold" style={{ color: T.green }}>✓ Yes — these are the categories! Nailed it first try.</p>
-              : <p className="text-sm font-semibold" style={{ color: T.gold }}>✓ Right groups — got there after a retry.</p>}
+              ? <p className="text-sm font-semibold" style={{ color: T.green }}>{t("✓ Yes — these are the categories! Nailed it first try.")}</p>
+              : <p className="text-sm font-semibold" style={{ color: T.gold }}>{t("✓ Right groups — got there after a retry.")}</p>}
           </div>
         )}
 
         {!checked ? (
           <PrimaryButton onClick={handleCheck} disabled={!allAssigned} accent={ACCENT_A} style={{ maxWidth: 384 }}>
-            Check →
+            {t("Check →")}
           </PrimaryButton>
         ) : (
           <PrimaryButton onClick={handleNext} accent={ACCENT_A} style={{ maxWidth: 384 }}>
-            {idx + 1 >= rounds.length ? "See results →" : "Next Round →"}
+            {idx + 1 >= rounds.length ? t("See results →") : t("Next Round →")}
           </PrimaryButton>
         )}
       </div>

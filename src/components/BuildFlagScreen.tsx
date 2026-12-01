@@ -5,6 +5,8 @@ import type { BuildPuzzle, Piece } from "../data/buildFlagPuzzles"
 import { T, ACCENT, tint, ink, contrast } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
+import { t, msg } from "../i18n"
+import { countryName } from "../i18n/places"
 
 const ACC = ACCENT.play
 
@@ -18,11 +20,14 @@ const CLEAR = "clear"
 
 // What each part of the flag is called, for the labels under it and screen readers.
 const SLOT_NAME: Record<string, string> = {
-  left: "Left", center: "Centre", right: "Right",
-  top: "Top", middle: "Middle", bottom: "Bottom", upper: "Upper middle", lower: "Lower middle",
-  bg: "Background", disc: "Disc", star: "Star",
+  left: msg("Left"), center: msg("Centre"), right: msg("Right"),
+  top: msg("Top"), middle: msg("Middle"), bottom: msg("Bottom"), upper: msg("Upper middle"), lower: msg("Lower middle"),
+  bg: msg("Background"), disc: msg("Disc"), star: msg("Star"),
 }
-const slotName = (s: string) => SLOT_NAME[s] ?? s
+// The part's name in the language in use.
+const slotName = (s: string) => t(SLOT_NAME[s] ?? s)
+// A colour's name (the puzzles' piece labels: "Red", "Light blue") in the language in use.
+const colourWord = (piece: Piece) => t(piece.label)
 
 // A slot is correct if the COLOUR placed matches the colour the solution wants —
 // not the specific piece id (Latvia's two maroon bands are the same colour).
@@ -54,7 +59,7 @@ function FlagCanvas({ puzzle, placed, phase, over, onSlotClick }: {
     'data-slot': slotId,
     role: 'button',
     tabIndex: 0,
-    'aria-label': `${slotName(slotId)}: ${getPiece(slotId)?.label ?? 'empty'}`,
+    'aria-label': `${slotName(slotId)}: ${getPiece(slotId) ? colourWord(getPiece(slotId)!) : t('empty')}`,
     onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onSlotClick(slotId) } },
   } : {}
 
@@ -94,7 +99,7 @@ function FlagCanvas({ puzzle, placed, phase, over, onSlotClick }: {
       position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none',
       fontSize: 10, fontWeight: piece ? 700 : 400,
       color: piece ? wordsOn(piece.color) : ink(T.dim, T.void),
-    }}>{piece ? piece.label : slotName(slotId)}</span>
+    }}>{piece ? colourWord(piece) : slotName(slotId)}</span>
   }
   const centredMark = (slotId: string) => phase === 'result'
     ? <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{mark(slotId)}</span>
@@ -232,7 +237,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
 
   const remaining = puzzle.slots.filter(s => !placed[s]).length
   const allSlotsFilled = remaining === 0
-  const labelOf = (id: string | null) => id === CLEAR ? "Clear" : puzzle.pieces.find(p => p.id === id)?.label ?? ""
+  const labelOf = (id: string | null) => { const piece = puzzle.pieces.find(p => p.id === id); return id === CLEAR ? t("Clear") : piece ? colourWord(piece) : "" }
 
   // Paint one part of the flag. The colour stays in the palette.
   const paint = (slotId: string, pieceId: string) => setPlaced(prev => {
@@ -293,7 +298,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
       <div className="min-h-screen flex flex-col items-center"
         style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
         <div className="w-full">
-          <ScreenHeader title="Build the Flag" subtitle={puzzle.name} onBack={onBack} />
+          <ScreenHeader title={t("Build the Flag")} subtitle={countryName(puzzle.code, puzzle.name)} onBack={onBack} />
         </div>
 
         <div className="flex flex-col items-center px-5 gap-4 w-full max-w-sm">
@@ -303,19 +308,21 @@ export default function BuildFlagScreen({ onBack }: Props) {
           {/* Score */}
           <ResultCard style={{ width: "100%" }} share={{ score: `${correct}/${total} bands`, details: [perfect ? "perfect" : null] }}>
             <ResultHeader icon={perfect ? "palette" : "buildflag"} accent={perfect ? T.green : ACC}
-              title={`${correct} of ${total} bands`}
+              title={t("{n} of {total} bands", { n: correct, total })}
               score={<>
-                {perfect ? `Perfect! That's ${puzzle.name}!` : `${correct} of ${total} bands correct for ${puzzle.name}`}
-                {!perfect && <><br /><span style={{ color: ACC }}>Correct order: {puzzle.slots.map(s => {
+                {perfect
+                  ? t("Perfect! That's {country}!", { country: countryName(puzzle.code, puzzle.name) })
+                  : t("{n} of {total} bands correct for {country}", { n: correct, total, country: countryName(puzzle.code, puzzle.name) })}
+                {!perfect && <><br /><span style={{ color: ACC }}>{t("Correct order: {colours}", { colours: puzzle.slots.map(s => {
                   const piece = puzzle.pieces.find(p => p.id === puzzle.solution[s])
-                  return piece?.label
-                }).join(' · ')}</span></>}
+                  return piece ? colourWord(piece) : ""
+                }).join(' · ') })}</span></>}
               </>} />
           </ResultCard>
 
           <div className="flex flex-col gap-3 w-full">
-            <PrimaryButton onClick={startNewGame} accent={ACC}>New flag</PrimaryButton>
-            <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+            <PrimaryButton onClick={startNewGame} accent={ACC}>{t("New flag")}</PrimaryButton>
+            <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
           </div>
         </div>
       </div>
@@ -332,7 +339,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
         onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}
         onClick={() => onPieceClick(id)}
         role="button" tabIndex={0} aria-pressed={isSelected}
-        aria-label={eraser ? "Clear: empties the part of the flag you tap" : piece!.label}
+        aria-label={eraser ? t("Clear: empties the part of the flag you tap") : colourWord(piece!)}
         onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePick(id) } }}
         style={{
           width: 64, height: 44, borderRadius: 10, boxSizing: 'border-box',
@@ -348,7 +355,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
         }}>
         {eraser && <Eraser size={15} strokeWidth={1.8} color={T.muted} aria-hidden />}
         <span style={{ fontSize: 9, fontWeight: 700, color: eraser ? T.muted : wordsOn(piece!.color) }}>
-          {eraser ? "Clear" : piece!.label}
+          {eraser ? t("Clear") : colourWord(piece!)}
         </span>
       </div>
     )
@@ -360,14 +367,14 @@ export default function BuildFlagScreen({ onBack }: Props) {
     <div className="min-h-screen flex flex-col"
       style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
 
-      <ScreenHeader title="Build the Flag" subtitle={puzzle.name} onBack={onBack} />
+      <ScreenHeader title={t("Build the Flag")} subtitle={countryName(puzzle.code, puzzle.name)} onBack={onBack} />
 
       <div className="flex flex-col items-center gap-6 px-5" style={{ zIndex: 1 }}>
         {/* Instruction */}
         <p role="status" className="text-xs text-center" style={{ color: T.muted, maxWidth: 340, minHeight: 32 }}>
-          {selected === CLEAR ? "Clear picked: tap a part of the flag to empty it"
-            : selected ? `${labelOf(selected)} picked: tap any part of the flag to paint it. Tap ${labelOf(selected)} again to put it down.`
-            : "Drag a colour onto the flag, or tap a colour, then the flag. Each colour can go in as many places as you like."}
+          {selected === CLEAR ? t("Clear picked: tap a part of the flag to empty it")
+            : selected ? t("{colour} picked: tap any part of the flag to paint it. Tap {colour} again to put it down.", { colour: labelOf(selected) })
+            : t("Drag a colour onto the flag, or tap a colour, then the flag. Each colour can go in as many places as you like.")}
         </p>
 
         {/* Flag canvas */}
@@ -380,7 +387,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
             return (
               <div key={s} className="flex-1 text-center text-xs py-1 rounded"
                 style={{ color: piece ? ACC : T.dim, fontSize: 10, fontWeight: piece ? 700 : 400 }}>
-                {piece ? piece.label : slotName(s)}
+                {piece ? colourWord(piece) : slotName(s)}
               </div>
             )
           })}
@@ -390,7 +397,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
         <div>
           <div className="text-xs mb-3 text-center font-semibold uppercase tracking-widest"
             style={{ color: T.muted }}>
-            Colours
+            {t("Colours")}
           </div>
           <div className="flex flex-wrap gap-3 justify-center" style={{ maxWidth: 340 }}>
             {puzzle.pieces.map(piece => swatch(piece.id, piece))}
@@ -400,7 +407,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
 
         {/* Confirm */}
         <PrimaryButton onClick={() => setPhase('result')} disabled={!allSlotsFilled} accent={ACC} style={{ maxWidth: 384 }}>
-          {allSlotsFilled ? "Confirm →" : remaining === 1 ? "Fill the last slot" : `Fill all ${remaining} remaining slots`}
+          {allSlotsFilled ? t("Confirm →") : remaining === 1 ? t("Fill the last slot") : t("Fill all {n} remaining slots", { n: remaining })}
         </PrimaryButton>
       </div>
 
@@ -421,7 +428,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
           display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 4,
         }}>
           <span style={{ fontSize: 9, fontWeight: 700, color: !ghostPiece ? T.muted : wordsOn(ghostPiece.color) }}>
-            {ghostPiece ? ghostPiece.label : "Clear"}
+            {ghostPiece ? colourWord(ghostPiece) : t("Clear")}
           </span>
         </div>
       )}

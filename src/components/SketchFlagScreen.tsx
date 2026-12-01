@@ -10,6 +10,9 @@ import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
 import { LineIcon } from "./icons"
 import { Undo2, Eraser, Trash2 } from "lucide-react"
+import { t } from "../i18n"
+import { tr } from "../i18n/react"
+import { countryName } from "../i18n/places"
 
 const ACC = ACCENT.play
 // Drawing space (strokes are kept in these units). The canvas itself is
@@ -97,11 +100,11 @@ function grid(data: ImageData, gx: number, gy: number): RGB[] {
 
 // Bands for the score above a blank canvas (0 = blank, 100 = the real flag).
 function gradeOf(a: number) {
-  if (a >= 80) return { t: "Spot on!", c: T.green }
-  if (a >= 60) return { t: "Great likeness", c: T.green }
-  if (a >= 40) return { t: "Recognisable", c: ACC }
-  if (a >= 20) return { t: "Rough sketch", c: T.amber }
-  return { t: "Abstract art", c: T.danger }
+  if (a >= 80) return { t: t("Spot on!"), c: T.green }
+  if (a >= 60) return { t: t("Great likeness"), c: T.green }
+  if (a >= 40) return { t: t("Recognisable"), c: ACC }
+  if (a >= 20) return { t: t("Rough sketch"), c: T.amber }
+  return { t: t("Abstract art"), c: T.danger }
 }
 
 export default function SketchFlagScreen({ onBack }: { onBack: () => void }) {
@@ -221,26 +224,27 @@ export default function SketchFlagScreen({ onBack }: { onBack: () => void }) {
 
   const grade = gradeOf(accuracy)
   const hasStrokes = opsRef.current.length > 0
+  const country = countryName(target.code, target.name)
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title="Sketch the Flag" subtitle={phase === "draw" ? "Draw from memory" : target.name} onBack={onBack} />
+      <ScreenHeader title={t("Sketch the Flag")} subtitle={phase === "draw" ? t("Draw from memory") : country} onBack={onBack} />
 
       <div className="flex-1 flex flex-col items-center px-5 pt-2 pb-10 gap-4">
         {phase === "draw" && (
           <p className="text-sm text-center" style={{ color: T.muted }}>
-            Draw the <span style={{ color: ink(ACC), fontWeight: 800, fontFamily: FONT.display }}>{target.name}</span> flag from memory.
+            {tr("Draw the {country} flag from memory.", { country: <span style={{ color: ink(ACC), fontWeight: 800, fontFamily: FONT.display }}>{country}</span> })}
           </p>
         )}
 
         {/* Canvas (+ real-flag overlay on reveal) */}
         <div style={{ position: "relative", width: "100%", maxWidth: 340, aspectRatio: "3 / 2", borderRadius: 10, overflow: "hidden", border: `1px solid ${T.line}`, boxShadow: `0 8px 24px -12px ${tint(T.text, 0.5)}` }}>
           <canvas ref={canvasRef} width={W * dpr} height={H * dpr}
-            aria-label={`Drawing canvas for the ${target.name} flag`}
+            aria-label={t("Drawing canvas for the {country} flag", { country })}
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
             style={{ width: "100%", height: "100%", display: "block", touchAction: "none", cursor: tool === "fill" ? "cell" : "crosshair" }} />
           {phase === "result" && (
-            <img src={`/flags/${target.code.toLowerCase()}.svg`} alt={target.name}
+            <img src={`/flags/${target.code.toLowerCase()}.svg`} alt={country}
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.5, pointerEvents: "none" }} />
           )}
         </div>
@@ -250,7 +254,7 @@ export default function SketchFlagScreen({ onBack }: { onBack: () => void }) {
             {/* Paints */}
             <div className="flex flex-wrap gap-1 min-[360px]:gap-2 justify-center" style={{ maxWidth: 340 }}>
               {PAINTS.map(c => (
-                <button key={c} onClick={() => setColor(c)} aria-label={`${colorName(c)} paint`} aria-pressed={color === c}
+                <button key={c} onClick={() => setColor(c)} aria-label={t("{colour} paint", { colour: t(colorName(c)) })} aria-pressed={color === c}
                   style={{ width: 30, height: 30, borderRadius: 8, background: c,
                     border: color === c ? `3px solid ${ACC}` : `1px solid ${T.line}` }} />
               ))}
@@ -258,26 +262,26 @@ export default function SketchFlagScreen({ onBack }: { onBack: () => void }) {
             {/* Tools: three brushes, the eraser and the paint bucket, then undo and clear.
                 The two groups wrap onto two rows on narrow phones. */}
             <div className="flex items-center gap-2 justify-center flex-wrap">
-              <div className="flex items-center gap-1" role="group" aria-label="Tools">
+              <div className="flex items-center gap-1" role="group" aria-label={t("Tools")}>
                 {[6, 10, 18].map(sz => (
-                  <ToolButton key={sz} label={`Brush ${sz}`} on={tool === "brush" && size === sz}
+                  <ToolButton key={sz} label={t("Brush {size}", { size: sz })} on={tool === "brush" && size === sz}
                     onClick={() => { setTool("brush"); setSize(sz) }}>
                     <span style={{ width: sz, height: sz, borderRadius: 999, background: T.text }} />
                   </ToolButton>
                 ))}
-                <ToolButton label="Eraser" on={tool === "brush" && color === ERASER}
+                <ToolButton label={t("Eraser")} on={tool === "brush" && color === ERASER}
                   onClick={() => { setTool("brush"); setColor(ERASER) }}>
                   <Eraser size={18} color={T.text} strokeWidth={1.6} absoluteStrokeWidth />
                 </ToolButton>
-                <ToolButton label="Fill" on={tool === "fill"} onClick={() => setTool("fill")}>
+                <ToolButton label={t("Fill")} on={tool === "fill"} onClick={() => setTool("fill")}>
                   <LineIcon name="bucket" size={18} color={T.text} />
                 </ToolButton>
               </div>
               <div className="flex items-center gap-1">
-                <ToolButton label="Undo" disabled={!hasStrokes} onClick={undo}>
+                <ToolButton label={t("Undo")} disabled={!hasStrokes} onClick={undo}>
                   <Undo2 size={18} color={T.text} strokeWidth={1.6} absoluteStrokeWidth />
                 </ToolButton>
-                <ToolButton label="Clear" disabled={!hasStrokes} onClick={clear}>
+                <ToolButton label={t("Clear")} disabled={!hasStrokes} onClick={clear}>
                   <Trash2 size={18} color={T.danger} strokeWidth={1.6} absoluteStrokeWidth />
                 </ToolButton>
               </div>
@@ -285,22 +289,22 @@ export default function SketchFlagScreen({ onBack }: { onBack: () => void }) {
             {/* Two lines reserved, so switching tools doesn't move the button below. */}
             <p className="text-xs text-center" aria-live="polite" style={{ color: T.muted, maxWidth: 300, minHeight: 32, margin: 0 }}>
               {tool === "fill"
-                ? "Tap an area to fill it. Tap the blank canvas to paint the background."
-                : "Draw with a brush, or pick the bucket to fill an area."}
+                ? t("Tap an area to fill it. Tap the blank canvas to paint the background.")
+                : t("Draw with a brush, or pick the bucket to fill an area.")}
             </p>
 
             <PrimaryButton onClick={reveal} disabled={!hasStrokes} accent={ACC} style={{ maxWidth: 384 }}>
-              {hasStrokes ? "Reveal the real flag →" : "Draw something first"}
+              {hasStrokes ? t("Reveal the real flag →") : t("Draw something first")}
             </PrimaryButton>
           </>
         ) : (
           <div className="w-full max-w-sm flex flex-col gap-3">
             <ResultCard share={{ score: `${accuracy}% match` }}>
               <ResultHeader icon="sketchflag" accent={grade.c} eyebrow={grade.t}
-                title={`${accuracy}% match`} score={`The real ${target.name} flag is laid over your sketch.`} />
+                title={t("{pct}% match", { pct: accuracy })} score={t("The real {country} flag is laid over your sketch.", { country })} />
             </ResultCard>
-            <PrimaryButton onClick={next} accent={ACC}>Next flag →</PrimaryButton>
-            <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+            <PrimaryButton onClick={next} accent={ACC}>{t("Next flag →")}</PrimaryButton>
+            <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
           </div>
         )}
       </div>

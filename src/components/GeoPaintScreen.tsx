@@ -5,6 +5,9 @@ import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
 import FlagImage from "./FlagImage"
+import { t, lang } from "../i18n"
+import { tr } from "../i18n/react"
+import { countryName } from "../i18n/places"
 
 const ACC = ACCENT.challenge
 
@@ -35,12 +38,15 @@ function accuracyOf(a: RGB, b: RGB): number {
   const dist = Math.sqrt((2 + rmean / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rmean) / 256) * db * db)
   return Math.max(0, Math.round(100 * (1 - dist / MAX_DIST)))
 }
+// The grade "Close" (nearly the colour) isn't the shell's "Close" button
+// (Schließen), so other languages read it from a key of its own.
+const nearly = () => (lang() === "en" ? "Close" : t("Close (nearly the colour)"))
 function gradeOf(a: number): { t: string; c: string } {
-  if (a >= 96) return { t: "Perfect!", c: T.green }
-  if (a >= 88) return { t: "Excellent", c: T.green }
-  if (a >= 75) return { t: "Great", c: ACC }
-  if (a >= 55) return { t: "Close", c: T.amber }
-  return { t: "Way off", c: T.danger }
+  if (a >= 96) return { t: t("Perfect!"), c: T.green }
+  if (a >= 88) return { t: t("Excellent"), c: T.green }
+  if (a >= 75) return { t: t("Great"), c: ACC }
+  if (a >= 55) return { t: nearly(), c: T.amber }
+  return { t: t("Way off"), c: T.danger }
 }
 
 // ── Puzzle dealing (no-repeat bag) ────────────────────────────────────────────
@@ -136,6 +142,9 @@ export default function GeoPaintScreen({ onBack }: Props) {
   const targetHex = puzzle.colors[puzzle.target]
   const accuracy = accuracyOf(playerRgb, hexToRgb(targetHex))
   const grade = gradeOf(accuracy)
+  // The country and the part to paint ("the gold cross"), in the language in use.
+  const country = countryName(puzzle.code, puzzle.name)
+  const part = t(puzzle.targetLabel)
 
   // The flag the player sees: target slot is their colour while playing.
   const liveColors = { ...puzzle.colors, [puzzle.target]: playerHex }
@@ -150,13 +159,15 @@ export default function GeoPaintScreen({ onBack }: Props) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title="GeoPaint" subtitle={rounds ? `avg ${avg}% · round ${rounds + (phase === "play" ? 1 : 0)}` : "Match the colour"} onBack={onBack} />
+      <ScreenHeader title={t("GeoPaint")} subtitle={rounds ? t("avg {pct}% · round {n}", { pct: avg, n: rounds + (phase === "play" ? 1 : 0) }) : t("Match the colour")} onBack={onBack} />
 
       {phase === "play" ? (
         <div className="flex-1 flex flex-col items-center px-5 pt-2 pb-10 gap-5">
           <p className="text-sm text-center" style={{ color: T.muted }}>
-            Slide to paint <span style={{ color: T.text, fontWeight: 700 }}>{puzzle.targetLabel}</span> of the{" "}
-            <span style={{ color: ACC, fontWeight: 800, fontFamily: FONT.display }}>{puzzle.name}</span> flag.
+            {tr("Slide to paint {part} of the {country} flag.", {
+              part: <span style={{ color: T.text, fontWeight: 700 }}>{part}</span>,
+              country: <span style={{ color: ACC, fontWeight: 800, fontFamily: FONT.display }}>{country}</span>,
+            })}
           </p>
 
           <div style={{ width: "100%", maxWidth: 260 }}>
@@ -171,26 +182,26 @@ export default function GeoPaintScreen({ onBack }: Props) {
 
           {/* Sliders */}
           <div className="w-full max-w-sm flex flex-col gap-5">
-            <Slider label="Hue" value={h} max={360} badge="°" track={hueTrack} onChange={v => setHSL(c => ({ ...c, h: v }))} />
-            <Slider label="Saturation" value={s} max={100} badge="%" track={satTrack} onChange={v => setHSL(c => ({ ...c, s: v }))} />
-            <Slider label="Lightness" value={l} max={100} badge="%" track={lightTrack} onChange={v => setHSL(c => ({ ...c, l: v }))} />
+            <Slider label={t("Hue")} value={h} max={360} badge="°" track={hueTrack} onChange={v => setHSL(c => ({ ...c, h: v }))} />
+            <Slider label={t("Saturation")} value={s} max={100} badge="%" track={satTrack} onChange={v => setHSL(c => ({ ...c, s: v }))} />
+            <Slider label={t("Lightness")} value={l} max={100} badge="%" track={lightTrack} onChange={v => setHSL(c => ({ ...c, l: v }))} />
           </div>
 
-          <PrimaryButton onClick={check} accent={ACC} style={{ maxWidth: 384 }}>Check my colour →</PrimaryButton>
+          <PrimaryButton onClick={check} accent={ACC} style={{ maxWidth: 384 }}>{t("Check my colour →")}</PrimaryButton>
         </div>
       ) : (
         <div className="flex-1 flex flex-col items-center px-5 pt-2 pb-10 gap-4">
           {/* Score */}
           <ResultCard style={{ width: "100%", maxWidth: 384 }} share={{ score: `${accuracy}% accurate` }}>
             <ResultHeader icon="geopaint" accent={grade.c} eyebrow={grade.t}
-              title={`${accuracy}% accurate`} score={`${puzzle.targetLabel} of ${puzzle.name}`} />
+              title={t("{pct}% accurate", { pct: accuracy })} score={t("{part} of {country}", { part, country })} />
           </ResultCard>
 
           {/* Yours vs actual */}
           <div className="w-full max-w-sm flex gap-3">
             {[
-              { lbl: "Your colour", hex: playerHex },
-              { lbl: "Actual colour", hex: targetHex },
+              { lbl: t("Your colour"), hex: playerHex },
+              { lbl: t("Actual colour"), hex: targetHex },
             ].map(sw => (
               <div key={sw.lbl} className="flex-1 rounded-xl overflow-hidden" style={{ border: `1px solid ${T.line}` }}>
                 <div style={{ height: 52, background: sw.hex }} />
@@ -205,11 +216,11 @@ export default function GeoPaintScreen({ onBack }: Props) {
           {/* Your paint vs the real flag */}
           <div className="w-full max-w-sm flex items-center gap-3">
             <div className="flex-1">
-              <div className="text-xs font-semibold mb-1.5 text-center" style={{ color: T.muted }}>Your paint</div>
+              <div className="text-xs font-semibold mb-1.5 text-center" style={{ color: T.muted }}>{t("Your paint")}</div>
               <FlagFrame layout={puzzle.layout} colors={liveColors} />
             </div>
             <div className="flex-1">
-              <div className="text-xs font-semibold mb-1.5 text-center" style={{ color: T.muted }}>The real flag</div>
+              <div className="text-xs font-semibold mb-1.5 text-center" style={{ color: T.muted }}>{t("The real flag")}</div>
               <div style={{ aspectRatio: "3 / 2", borderRadius: 10, overflow: "hidden", border: `1px solid ${T.line}`, background: T.surfaceHi }}>
                 {/* cover, like "Your paint" beside it: the 4:3 artwork in a 3:2 frame would leave bars */}
                 <FlagImage code={puzzle.code} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
@@ -218,8 +229,8 @@ export default function GeoPaintScreen({ onBack }: Props) {
           </div>
 
           <div className="flex flex-col gap-3 w-full max-w-sm mt-1">
-            <PrimaryButton onClick={next} accent={ACC}>Next flag →</PrimaryButton>
-            <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+            <PrimaryButton onClick={next} accent={ACC}>{t("Next flag →")}</PrimaryButton>
+            <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
           </div>
         </div>
       )}
