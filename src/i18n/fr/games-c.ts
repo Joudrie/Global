@@ -790,7 +790,7 @@ const messages: PackPart["messages"] = {
   "No image — name the flag from its description. Each wrong guess reveals another clue.": "Pas d’image : trouve le drapeau d’après sa description. Chaque essai raté révèle un nouvel indice.",
   "✓ {country} — +{n}": "✓ {country} : +{n}",
   "✗ It was {country}": "✗ Réponse : {country}", // the name alone
-  "Type a country name or code…": "Écris un pays ou un code…",
+  "Type a country name or code…": "Écris un pays ou son code…",
   "{n} more clues on a wrong guess": { one: "Encore {n} indice en cas d’erreur", other: "Encore {n} indices en cas d’erreur" },
 
   // ── Colours (Describe-It, Flag Identifier): nouns, lower case in a sentence ─
