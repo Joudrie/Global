@@ -41,9 +41,11 @@ interface Round { target: FlagRecord; clues: string[] }
 // A tip that names the country ("the Bolivian coat of arms", "a map of
 // Kosovo", "Chad's is a darker indigo") would hand over the answer, so such
 // tips are left out. A name word's stem is enough to catch "Omani", "Fijian".
+// The shown tip may be German (de/facts.ts), so it's checked against the German
+// name too ("spanischen Wappen").
 const NAME_FILLER = /^(and|the|of|republic|islands?|saint|north|south|east|west|united|democratic|central|guinea|kingdom|states)$/i
-function namesCountry(tip: string, f: FlagRecord): boolean {
-  return f.name.split(/[\s,()'’-]+/).filter(w => w.length > 3 && !NAME_FILLER.test(w))
+function namesCountry(tip: string, name: string): boolean {
+  return name.split(/[\s,()'’-]+/).filter(w => w.length > 3 && !NAME_FILLER.test(w))
     .some(w => new RegExp(`\\b${w.slice(0, Math.max(4, w.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i").test(tip))
 }
 
@@ -52,7 +54,8 @@ function buildRounds(): Round[] {
     const clues = describe(target)
     // region + fun-fact as deeper hints
     clues.push(t("Region: {region}.", { region: t(target.region) }))
-    if (target.distinguishingTip && !namesCountry(target.distinguishingTip, target)) clues.push(t("Tip: {tip}", { tip: target.distinguishingTip }))
+    const tip = t(target.distinguishingTip)
+    if (target.distinguishingTip && !namesCountry(target.distinguishingTip, target.name) && !namesCountry(tip, nameOf(target))) clues.push(t("Tip: {tip}", { tip }))
     return { target, clues }
   })
 }

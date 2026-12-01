@@ -135,7 +135,7 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
           <div className="w-full max-w-sm mb-3 px-4 py-3 rounded-xl animate-slide-up"
             style={{ background: T.surface, border: `1px solid ${tint(T.green, 0.27)}` }}>
             <div className="text-xs font-semibold mb-1" style={{ color: ink(T.green, T.surface) }}>{t('✓ Correct — {name}', { name: nameOf(q.target) })}</div>
-            <p className="text-sm" style={{ color: T.text }}>{q.target.funFact}</p>
+            <p className="text-sm" style={{ color: T.text }}>{t(q.target.funFact)}</p>
           </div>
         )}
 
@@ -155,7 +155,7 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
               <Lightbulb size={13} color={T.gold} strokeWidth={1.6} absoluteStrokeWidth />
               {t('How to tell them apart')}
             </div>
-            <p className="text-sm" style={{ color: T.text }}>{q.target.distinguishingTip}</p>
+            <p className="text-sm" style={{ color: T.text }}>{t(q.target.distinguishingTip)}</p>
           </div>
         )}
 

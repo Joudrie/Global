@@ -85,7 +85,7 @@ function itemOf(album: string, code: string): Item {
   const rarity = rarityOf(album, code)
   if (album === COUNTRIES) {
     const f = FLAG_BY.get(code)
-    return { album, code, name: f?.name ?? code, label: f ? nameOf(f) : code, img: null, where: t(f?.region ?? ""), fact: f?.funFact ?? "", rarity }
+    return { album, code, name: f?.name ?? code, label: f ? nameOf(f) : code, img: null, where: t(f?.region ?? ""), fact: f ? t(f.funFact) : "", rarity }
   }
   const s = SUB_BY.get(code)
   const about = albumById(album)?.about

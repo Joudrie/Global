@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "Fun facts in German, and three flag tips fixed",
+    items: [
+      "Every country's fun fact and flag tip is now in German, in Quick Play, the Codex, Flag Gacha, Flashcards, Describe-It, Lookalikes and more.",
+      "Fixed the tips for Iceland, Norway and Jamaica, which had their colours the wrong way round.",
+    ],
+  },
+  {
+    date: "2026-12-01",
     title: "The games in German",
     items: [
       "Quick Play, the Daily Game, Flag Sets, Flashcards, Capitals, Capital Match, Gauntlet, Challenge Mode, Stat Clash, Continent Sort, Province Roulette, Subdivision Stumper, World Cup and more are now fully in German, with German names for regions such as Bayern, Katalonien and Toskana.",

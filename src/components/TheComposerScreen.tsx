@@ -269,7 +269,7 @@ export default function TheComposerScreen({ onBack }: Props) {
               accent={guesses.length <= 3 ? T.gold : T.green}
               eyebrow={t("Level {level} cleared · +{points} pts", { level, points: num(pts) })}
               title={nameOf(target)}
-              score={<>{t(["{n} guess", "{n} guesses"], { n: guesses.length })}{target.distinguishingTip && <><br /><i>{target.distinguishingTip}</i></>}</>} />
+              score={<>{t(["{n} guess", "{n} guesses"], { n: guesses.length })}{target.distinguishingTip && <><br /><i>{t(target.distinguishingTip)}</i></>}</>} />
           </ResultCard>
         )}
         {gaveUp && (
@@ -277,7 +277,7 @@ export default function TheComposerScreen({ onBack }: Props) {
             <ResultHeader icon="x" accent={T.danger}
               eyebrow={t("Run over")}
               title={nameOf(target)}
-              score={<>{target.distinguishingTip ? <i>{target.distinguishingTip}</i> : t("It was {country}.", { country: nameOf(target) })}</>} />
+              score={<>{target.distinguishingTip ? <i>{t(target.distinguishingTip)}</i> : t("It was {country}.", { country: nameOf(target) })}</>} />
             <ResultStats stats={[
               { label: t("Level reached"), value: level },
               { label: t("Run score"), value: num(runScore), accent: ACC },

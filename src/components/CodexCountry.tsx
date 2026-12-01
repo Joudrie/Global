@@ -205,12 +205,12 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
           {triviaExpanded && (
             <div className="carto-slide-up">
               {flag.funFact && (
-                <p className="text-xs leading-relaxed px-1 pt-1" style={{ color: T.text, lineHeight: 1.6 }}>{flag.funFact}</p>
+                <p className="text-xs leading-relaxed px-1 pt-1" style={{ color: T.text, lineHeight: 1.6 }}>{t(flag.funFact)}</p>
               )}
               {flag.distinguishingTip && (
                 <div className="mt-2.5 rounded-xl" style={{ background: T.surface, border: `1px solid ${T.line}`, padding: '10px 12px' }}>
                   <div className="text-xs font-semibold mb-1" style={{ color: ACCENT.codex }}>{t('How to tell it apart')}</div>
-                  <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.6 }}>{flag.distinguishingTip}</p>
+                  <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.6 }}>{t(flag.distinguishingTip)}</p>
                 </div>
               )}
             </div>
