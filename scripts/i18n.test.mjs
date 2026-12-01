@@ -159,6 +159,38 @@ const BATCH_D = [
 
 // Batch E (src/i18n/de/games-e.ts)
 const BATCH_E = [
+  'src/components/FlagleScreen.tsx',
+  'src/components/ConnectionsScreen.tsx',      // the puzzles stay English: tiles, group names, wordplay
+  'src/components/ForgeryScreen.tsx',
+  'src/utils/connections.ts',
+  'src/utils/connectionsRules.ts',              // nothing shown
+  'src/utils/connectionsTiles.ts',
+  'src/components/AbroadGameScreen.tsx',
+  'src/components/AbroadScreen.tsx',
+  'src/components/CitiesAbroadScreen.tsx',
+  'src/components/CountriesAbroadScreen.tsx',
+  'src/components/NativeNamesScreen.tsx',
+  'src/components/DemonymsScreen.tsx',          // the English words it asks for, and their notes, stay English
+  'src/utils/abroad.ts',
+  'src/utils/citiesAbroad.ts',
+  'src/utils/countryNames.ts',
+  'src/utils/demonyms.ts',
+  'src/components/CodexCountry.tsx',            // the chrome; summaries, histories and notes are data, still English
+  'src/components/CodexHistory.tsx',
+  'src/components/CodexCities.tsx',
+  'src/components/CodexArms.tsx',
+  'src/components/MegaCodexScreen.tsx',
+  'src/components/AchievementsScreen.tsx',
+  'src/components/AchievementToast.tsx',
+  'src/profile/achievements.ts',
+  'src/data/achievements.ts',                   // names and how-to lines, marked with msg()
+  'src/components/PatchNotesScreen.tsx',        // the changelog's own text stays English
+  'src/components/SupporterScreen.tsx',
+  'src/components/RestoreBackup.tsx',
+  'src/components/AdBox.tsx',
+  'src/components/AdSlot.tsx',                  // nothing shown
+  'src/utils/backup.ts',                        // nothing shown
+  'src/utils/supporterNav.ts',                  // nothing shown
 ]
 
 const ALL_CONVERTED = [...CONVERTED, ...BATCH_A, ...BATCH_B, ...BATCH_C, ...BATCH_D, ...BATCH_E]
@@ -271,10 +303,11 @@ test('t(): English is the key, German the entry, a missing one falls back to Eng
   assert.equal(I.t('A sentence nobody translated'), 'A sentence nobody translated', 'never blank, never a key id')
   assert.equal(I.localDate('2026-12-01'), '1. Dezember 2026')
   assert.equal(I.localMonthYear('November 2026'), 'November 2026')
-  assert.equal(I.englishOnly('flagle'), true, 'its own screen is still English (the hook for a badge)')
+  assert.equal(I.englishOnly('connections'), true, 'its own screen is still English (the hook for a badge)')
+  assert.equal(I.englishOnly('flagle'), false, 'a translated screen (batch E)')
   I.usePack('en', null)
   assert.equal(I.localDate('2026-12-01'), '1 December 2026')
-  assert.equal(I.englishOnly('flagle'), false)
+  assert.equal(I.englishOnly('connections'), false)
 })
 
 test('the German dictionary loads lazily: English players download none of it', () => {

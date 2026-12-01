@@ -3,10 +3,12 @@ import AdSlot from "./AdSlot"
 import { ADS_ENABLED } from "../ads"
 import { isSupporter } from "../utils/storage"
 import { T, tint } from "../ui/tokens"
+import { t } from "../i18n"
 
 /**
  * A framed ad container: a soft card labelled "Advertisement" (one of the two
- * labels AdSense allows), with the ad inside. Always non-sticky: it sits inline at the
+ * labels AdSense allows; "Anzeige" in German, the label German law and
+ * readers expect), with the ad inside. Always non-sticky: it sits inline at the
  * bottom of a screen, so you only see it if you scroll to it.
  *
  * Renders nothing for Supporters or when AdSense isn't configured. In local dev
@@ -29,7 +31,7 @@ export default function AdBox({ slot, style }: { slot: string; style?: CSSProper
         ...style,
       }}
     >
-      <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>Advertisement</div>
+      <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>{t("Advertisement")}</div>
       {showPlaceholder ? (
         <div style={{ height: 90, borderRadius: 10, border: `1px dashed ${T.lineHi}`, display: "flex", alignItems: "center", justifyContent: "center", color: T.dim, fontSize: 12 }}>
           Ad placeholder (set VITE/AdSense id to serve real ads)

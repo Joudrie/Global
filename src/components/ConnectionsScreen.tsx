@@ -13,6 +13,8 @@ import { gameLink } from "../utils/resultShare"
 import { LineIcon } from "./icons"
 import FlagImage from "./FlagImage"
 import { unlockAchievement } from "../profile/achievements"
+import { t, msg, lang } from "../i18n"
+import { tr } from "../i18n/react"
 
 interface Props { onBack: () => void; onFinish?: () => void }
 
@@ -80,22 +82,26 @@ function fitTiles(words: Iterable<HTMLElement>) {
   }
 }
 
-/** How long until local midnight starting `day` ("YYYY-MM-DD"): "3 days", "5h 12m". */
+/** How long until local midnight starting `day` ("YYYY-MM-DD"): "in 3 days", "in 5h 12m". */
 function untilDay(day: string): string {
   const [y, mo, d] = day.split("-").map(Number)
   const mins = Math.max(1, Math.ceil((new Date(y, mo - 1, d).getTime() - Date.now()) / 60000))
-  if (mins >= 48 * 60) return `${Math.round(mins / 1440)} days`
+  if (mins >= 48 * 60) return t(["in {n} day", "in {n} days"], { n: Math.round(mins / 1440) })
   const h = Math.floor(mins / 60), m = mins % 60
-  return h ? `${h}h ${m}m` : `${m}m`
+  return h ? t("in {h}h {m}m", { h, m }) : t("in {m}m", { m })
 }
 
-/** "tomorrow" or "on Fri 11 Dec". */
-function whenDay(day: string, today: string): string {
+/** "Puzzle #5 arrives tomorrow, in 5h 12m." or "… on Fri 11 Dec, in 3 days." */
+function arrives(n: number, day: string, today: string, countdown: string): string {
   const [y, mo, d] = day.split("-").map(Number)
-  const t = new Date(y, mo - 1, d), now = new Date(today + "T12:00:00")
-  if (Math.round((t.getTime() - now.getTime()) / 86_400_000) <= 1) return "tomorrow"
-  return "on " + t.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })
+  const date = new Date(y, mo - 1, d), now = new Date(today + "T12:00:00")
+  if (Math.round((date.getTime() - now.getTime()) / 86_400_000) <= 1) return t("Puzzle #{n} arrives tomorrow, {countdown}.", { n, countdown })
+  const on = date.toLocaleDateString(lang() === "en" ? "en-GB" : lang(), { weekday: "short", day: "numeric", month: "short" })
+  return t("Puzzle #{n} arrives on {date}, {countdown}.", { n, date: on, countdown })
 }
+
+// The four group colours, read aloud (ui/tokens GROUP_TONE_NAMES).
+const TONE_WORDS: Record<string, string> = { ochre: msg("ochre"), sage: msg("sage"), slate: msg("slate"), plum: msg("plum") }
 
 // The small line under a capital or local-name tile, so the four kinds read
 // apart at a glance: country names stand alone in bold, flags are pictures.
@@ -108,9 +114,22 @@ function Caption({ tile, on }: { tile: Tile; on: boolean }) {
       color: on ? tint(T.surface, 0.8) : T.muted,
     }}>
       {tile.kind === "capital" && <LineIcon name="landmark" size={10} strokeWidth={1.6} />}
-      {tile.kind === "capital" ? "capital" : "local name"}
+      {/* halve(): a long word ("Hauptstadt") may break in two on a narrow tile */}
+      {tile.kind === "capital" ? halve(t("capital")) : t("local name")}
     </span>
   )
+}
+
+/** The end card's line: groups found, mistakes and hints, as one sentence. */
+function endLine(won: boolean, mistakes: number, found: number, hints: number): string {
+  if (won) {
+    if (!hints) return t(["All four groups with {n} mistake and no hints.", "All four groups with {n} mistakes and no hints."], { n: mistakes })
+    if (hints === 1) return t(["All four groups with {n} mistake and 1 hint.", "All four groups with {n} mistakes and 1 hint."], { n: mistakes })
+    return t(["All four groups with {n} mistake and {hints} hints.", "All four groups with {n} mistakes and {hints} hints."], { n: mistakes, hints })
+  }
+  if (!hints) return t("You found {n} of 4 groups.", { n: found })
+  if (hints === 1) return t("You found {n} of 4 groups, using 1 hint.", { n: found })
+  return t("You found {n} of 4 groups, using {hints} hints.", { n: found, hints })
 }
 
 function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNewDay: () => void }) {
@@ -226,7 +245,7 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
     if (busy || s.over || picked.length !== SIZE) return
     const pick = picked
     const r = check(P, pick, history)
-    if (r.result === "repeat") { say("Already guessed."); return }
+    if (r.result === "repeat") { say(t("Already guessed.")); return }
     const nextHistory = [...history, pick]
     const after = state(P, nextHistory)
     save({ date: start, n, history: nextHistory, hints })
@@ -240,7 +259,7 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
       setFresh([r.group])
       setHistory(nextHistory)
     } else {
-      say(r.result === "one-away" ? "One away." : "Not a group.")
+      say(r.result === "one-away" ? t("One away.") : t("Not a group."))
       if (after.over) {
         setPicked([])
         setFresh([0, 1, 2, 3].filter(g => !s.solved.includes(g)))
@@ -259,8 +278,8 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
     const next = [...hints, hint]
     setHints(next)
     save({ date: start, n, history, hints: next })
-    const t = hint.word ? tileById(P, hint.word) : undefined
-    say(!t ? "" : t.kind === "flag" ? "The marked flag is in that group." : `${tileText(t)} is in that group.`)
+    const tile = hint.word ? tileById(P, hint.word) : undefined
+    say(!tile ? "" : tile.kind === "flag" ? t("The marked flag is in that group.") : t("{tile} is in that group.", { tile: tileText(tile) }))
   }
 
   const pill = (primary: boolean, enabled: boolean): CSSProperties => ({
@@ -289,17 +308,19 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
         }
       `}</style>
 
-      <ScreenHeader title="Connections" subtitle="Beta · a new puzzle every two weeks" onBack={onBack}
-        right={<HeaderStat label="No.">{n}</HeaderStat>} />
+      <ScreenHeader title={t("Connections")} subtitle={t("Beta · a new puzzle every two weeks")} onBack={onBack}
+        right={<HeaderStat label={t("No.")}>{n}</HeaderStat>} />
 
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 480, padding: "4px 16px 32px", gap: 12 }}>
         <p role="note" style={{ margin: 0, padding: "8px 12px", borderRadius: 10, fontSize: 13, lineHeight: 1.5, color: ink(T.muted, BETA_PAPER),
           background: tint(T.amber, 0.08), border: `1px solid ${tint(T.amber, 0.3)}` }}>
-          <strong style={{ color: ink(T.amber, BETA_PAPER), letterSpacing: "0.06em" }}>BETA</strong> · Connections is still being tuned, so for now a new puzzle comes every two weeks. A group that doesn’t fit?{" "}
-          <a href="mailto:sjoudrie@gmail.com?subject=Globalio%20Connections%20feedback" style={{ color: ink(T.amber, BETA_PAPER), fontWeight: 600 }}>Tell us</a>.
+          {tr("{beta} · Connections is still being tuned, so for now a new puzzle comes every two weeks. A group that doesn’t fit? {tell}.", {
+            beta: <strong style={{ color: ink(T.amber, BETA_PAPER), letterSpacing: "0.06em" }}>BETA</strong>,
+            tell: <a href="mailto:sjoudrie@gmail.com?subject=Globalio%20Connections%20feedback" style={{ color: ink(T.amber, BETA_PAPER), fontWeight: 600 }}>{t("Tell us")}</a>,
+          })}
         </p>
         <p style={{ margin: 0, fontSize: 14, color: T.muted, textAlign: "center", lineHeight: 1.4 }}>
-          Find four groups of four. A tile shows a country, its capital, its flag or its own name for itself, and each group is all one kind.
+          {t("Find four groups of four. A tile shows a country, its capital, its flag or its own name for itself, and each group is all one kind.")}
         </p>
 
         {shown.length > 0 && (
@@ -313,14 +334,16 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
                 <li key={g} className={isNew ? "cx-pop" : undefined}
                   style={{ background: GROUP_TONES[g], borderRadius: 8, padding: "12px 16px", minHeight: 72, display: "grid", gap: 4, alignContent: "center", textAlign: "center",
                     animationDelay: isNew ? `${fresh.indexOf(g) * M.stagger * 4}ms` : undefined }}
-                  aria-label={`${GROUP_TONE_NAMES[g]} group: ${grp.name}. ${flags ? "Flags of " : ""}${answers.join(", ")}. ${grp.why}`}>
+                  aria-label={flags
+                    ? t("{tone} group: {name}. Flags of {answers}. {why}", { tone: t(TONE_WORDS[GROUP_TONE_NAMES[g]]), name: grp.name, answers: answers.join(", "), why: grp.why })
+                    : t("{tone} group: {name}. {answers}. {why}", { tone: t(TONE_WORDS[GROUP_TONE_NAMES[g]]), name: grp.name, answers: answers.join(", "), why: grp.why })}>
                   <span style={{ fontWeight: 700, fontSize: 15, letterSpacing: "0.04em", textTransform: "uppercase" }}>{grp.name}</span>
                   {flags ? (
                     <span style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px 12px", fontSize: 14 }}>
-                      {grp.tiles.map(t => (
-                        <span key={t.code} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <FlagImage code={t.code} style={{ width: 20, height: 15, objectFit: "cover", borderRadius: 2, boxShadow: `0 0 0 1px ${tint(T.text, 0.2)}` }} />
-                          {tileAnswer(t)}
+                      {grp.tiles.map(tile => (
+                        <span key={tile.code} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                          <FlagImage code={tile.code} style={{ width: 20, height: 15, objectFit: "cover", borderRadius: 2, boxShadow: `0 0 0 1px ${tint(T.text, 0.2)}` }} />
+                          {tileAnswer(tile)}
                         </span>
                       ))}
                     </span>
@@ -337,23 +360,22 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
         {!s.over && hintedGroup !== undefined && (
           <p role="note" style={{ margin: 0, padding: "8px 12px", borderRadius: 8, fontSize: 14, textAlign: "center",
             background: T.surface, border: `1px solid ${T.line}`, borderLeft: `4px solid ${GROUP_TONES[hintedGroup]}` }}>
-            <span style={{ color: T.muted }}>Hint: one group is </span>
-            <strong style={{ fontWeight: 700 }}>{P.groups[hintedGroup].name}</strong>
+            <span style={{ color: T.muted }}>{tr("Hint: one group is {name}", { name: <strong style={{ fontWeight: 700, color: T.text }}>{P.groups[hintedGroup].name}</strong> })}</span>
           </p>
         )}
 
         {!s.over && (
-          <div role="group" aria-label="Tiles" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8 }}>
+          <div role="group" aria-label={t("Tiles")} style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8 }}>
             {unsolved.map(w => {
-              const t = tileById(P, w)!
+              const tile = tileById(P, w)!
               const on = picked.includes(w)
               const marked = hintedWords.has(w)
               const tone = GROUP_TONES[groupOf(P, w)]
-              const flag = t.kind === "flag"
-              const native = t.kind === "native"
+              const flag = tile.kind === "flag"
+              const native = tile.kind === "native"
               return (
                 <button key={w} type="button" className="cx-tile" aria-pressed={on} disabled={busy}
-                  aria-label={tileLabel(t) + (marked ? " (hinted)" : "")} data-hinted={marked || undefined} data-kind={t.kind} data-tile={w}
+                  aria-label={marked ? t("{tile} (hinted)", { tile: tileLabel(tile) }) : tileLabel(tile)} data-hinted={marked || undefined} data-kind={tile.kind} data-tile={w}
                   ref={el => { if (el) tileRefs.current.set(w, el); else tileRefs.current.delete(w) }}
                   onClick={() => toggle(w)}
                   style={{
@@ -367,22 +389,22 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
                     cursor: busy ? "default" : "pointer",
                   }}>
                   {flag ? (
-                    <FlagImage code={t.code} alt="" style={{
+                    <FlagImage code={tile.code} alt="" style={{
                       display: "block", width: "100%", maxWidth: 84, aspectRatio: "4 / 3", objectFit: "cover", borderRadius: 2,
                       boxShadow: `0 0 0 1px ${on ? T.surface : tint(T.text, 0.2)}`, pointerEvents: "none",
                     }} />
                   ) : (
                     <>
-                      <span lang={native ? endonymOf(t.code)?.lang : undefined}
+                      <span lang={native ? endonymOf(tile.code)?.lang : undefined}
                         ref={el => { if (el) wordRefs.current.set(w, el); else wordRefs.current.delete(w) }}
                         style={{
                           display: "block", width: "100%", lineHeight: 1.15, overflowWrap: "normal", wordBreak: "normal",
                           fontFamily: native ? FONT.display : FONT.mono, fontStyle: native ? "italic" : "normal",
-                          fontWeight: t.kind === "country" ? 700 : 600,
+                          fontWeight: tile.kind === "country" ? 700 : 600,
                         }}>
-                        {halve(tileText(t))}
+                        {halve(tileText(tile))}
                       </span>
-                      <Caption tile={t} on={on} />
+                      <Caption tile={tile} on={on} />
                     </>
                   )}
                 </button>
@@ -396,30 +418,30 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
         {!s.over && (
           <>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12 }}>
-              <span style={{ fontSize: 14, color: T.muted }}>Mistakes left:</span>
+              <span style={{ fontSize: 14, color: T.muted }}>{t("Mistakes left:")}</span>
               <span aria-hidden style={{ display: "inline-flex", gap: 8 }}>
                 {Array.from({ length: MISTAKES }, (_, i) => (
                   <span key={i} style={{ width: 12, height: 12, borderRadius: 999, background: i < s.left ? T.text : "transparent", border: `1px solid ${i < s.left ? T.text : T.line}` }} />
                 ))}
               </span>
-              <span className="sr-only" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{s.left} of {MISTAKES}</span>
+              <span className="sr-only" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{t("{n} of {total}", { n: s.left, total: MISTAKES })}</span>
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 }}>
               <button type="button" className="cx-btn" style={pill(false, !busy)} disabled={busy}
-                onClick={() => setOrder(o => shuffle(o))}>Shuffle</button>
+                onClick={() => setOrder(o => shuffle(o))}>{t("Shuffle")}</button>
               <button type="button" className="cx-btn" style={pill(false, !busy && picked.length > 0)} disabled={busy || picked.length === 0}
-                onClick={() => setPicked([])}>Deselect all</button>
+                onClick={() => setPicked([])}>{t("Deselect all")}</button>
               <button type="button" className="cx-btn cx-primary" style={pill(true, !busy && picked.length === SIZE)} disabled={busy || picked.length !== SIZE}
-                onClick={submit}>Submit</button>
+                onClick={submit}>{t("Submit")}</button>
             </div>
             <div style={{ display: "flex", justifyContent: "center" }}>
               <button type="button" className="cx-btn" disabled={busy || !hint} onClick={takeHint}
                 style={{ ...pill(false, !busy && !!hint), ...(hint ? {} : { borderStyle: "dashed", background: T.surfaceHi }) }}>
-                {hint ? `Hint (${hintsLeft} left)` : "No hints left"}
+                {hint ? t("Hint ({n} left)", { n: hintsLeft }) : t("No hints left")}
               </button>
             </div>
             <p style={{ margin: 0, fontSize: 13, color: T.muted, textAlign: "center" }}>
-              Hints are free: the first names a group, the next two each mark one of its tiles.
+              {t("Hints are free: the first names a group, the next two each mark one of its tiles.")}
             </p>
           </>
         )}
@@ -428,15 +450,12 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
           <section aria-labelledby="cx-end" style={{ display: "grid" }}>
             <ResultCard style={{ alignItems: "center", textAlign: "center" }}>
             <ResultHeader icon={s.won ? "connections" : "x"} accent={s.won ? T.green : T.danger}
-              titleId="cx-end" title={s.won ? (s.mistakes === 0 && hints.length === 0 ? "Perfect" : "Solved") : "Out of mistakes"}
+              titleId="cx-end" title={s.won ? (s.mistakes === 0 && hints.length === 0 ? t("Perfect") : t("Solved")) : t("Out of mistakes")}
               score={<>
-                {s.won
-                  ? `All four groups with ${s.mistakes} ${s.mistakes === 1 ? "mistake" : "mistakes"}`
-                  : `You found ${s.solved.length} of 4 groups`}
-                {hints.length ? `${s.won ? " and" : ", using"} ${hints.length} ${hints.length === 1 ? "hint" : "hints"}.` : s.won ? " and no hints." : "."}
-                {s.lost && " The rest are shown above."}
+                {endLine(s.won, s.mistakes, s.solved.length, hints.length)}
+                {s.lost && ` ${t("The rest are shown above.")}`}
               </>} />
-            <div aria-label="Your guesses, one row each" role="img" style={{ display: "grid", gap: 4 }}>
+            <div aria-label={t("Your guesses, one row each")} role="img" style={{ display: "grid", gap: 4 }}>
               {rows(P, history).map((r, i) => (
                 <div key={i} style={{ display: "flex", gap: 4 }}>
                   {r.map((g, j) => <span key={j} style={{ width: 20, height: 20, borderRadius: 4, background: GROUP_TONES[g] }} />)}
@@ -445,7 +464,7 @@ function Game({ date, onBack, onFinish, onNewDay }: Props & { date: string; onNe
             </div>
             <ShareResultButton text={shareText(P, history, `\u{1F30D} Globalio Connections #${n}`, SHARE_URL, hints.length)} />
             <p style={{ margin: 0, fontSize: 14 }}>
-              Puzzle #{n + 1 > PUZZLE_COUNT ? 1 : n + 1} arrives {whenDay(next, date)}, in {countdown}.
+              {arrives(n + 1 > PUZZLE_COUNT ? 1 : n + 1, next, date, countdown)}
             </p>
             </ResultCard>
           </section>

@@ -10,6 +10,7 @@ import { HeaderStat, ResultCard, ResultHeader, SecondaryButton, GameIcon, DidYou
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { unlockAchievement } from "../profile/achievements"
 import { nameOf } from "../i18n/places"
+import { t, msg, lang } from "../i18n"
 
 interface Props { onBack: () => void }
 
@@ -23,20 +24,20 @@ type Tile = "hit" | "near" | "miss"
 const TILE_BG: Record<Tile, string> = { hit: T.green, near: T.gold, miss: T.line }
 const TILE_EMOJI: Record<Tile, string> = { hit: "🟩", near: "🟨", miss: "⬛" }
 // What a screen reader hears for each tile (the legend under the box, in words).
-const TILE_WORD: Record<Tile, string> = { hit: "match", near: "partial colours", miss: "no match" }
+const TILE_WORD: Record<Tile, string> = { hit: msg("match"), near: msg("partial colours"), miss: msg("no match") }
 
 const swatch = (c: string) => ({ width: 10, height: 10, borderRadius: 3, display: "inline-block", background: c })
 
 // Attribute columns shown per guess. icon: a LineIcon name; label: what it means.
 const COLS: { key: string; icon: string; label: string }[] = [
-  { key: "colors",   icon: "palette", label: "Colours" },
-  { key: "stripesH", icon: "rows",    label: "Horizontal stripes" },
-  { key: "stripesV", icon: "columns", label: "Vertical stripes" },
-  { key: "cross",    icon: "plus",    label: "Cross" },
-  { key: "star",     icon: "star",    label: "Star" },
-  { key: "crescent", icon: "moon",    label: "Crescent" },
-  { key: "emblem",   icon: "shield",  label: "Emblem" },
-  { key: "region",   icon: "globe",   label: "Region" },
+  { key: "colors",   icon: "palette", label: msg("Colours") },
+  { key: "stripesH", icon: "rows",    label: msg("Horizontal stripes") },
+  { key: "stripesV", icon: "columns", label: msg("Vertical stripes") },
+  { key: "cross",    icon: "plus",    label: msg("Cross") },
+  { key: "star",     icon: "star",    label: msg("Star") },
+  { key: "crescent", icon: "moon",    label: msg("Crescent") },
+  { key: "emblem",   icon: "shield",  label: msg("Emblem") },
+  { key: "region",   icon: "globe",   label: msg("Region") },
 ]
 
 function compare(guess: FlagRecord, target: FlagRecord): Record<string, Tile> {
@@ -59,6 +60,12 @@ function compare(guess: FlagRecord, target: FlagRecord): Record<string, Tile> {
 }
 
 const TILE_GRID = `repeat(${COLS.length}, 1fr)`
+
+/** "2026-12-01" as a short date in the language in use ("1. Dez. 2026"). */
+function shortDay(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number)
+  try { return new Date(y, m - 1, d).toLocaleDateString(lang(), { day: "numeric", month: "short", year: "numeric" }) } catch { return iso }
+}
 
 interface Guess { flag: FlagRecord; tiles: Record<string, Tile> }
 
@@ -107,22 +114,25 @@ export default function FlagleScreen({ onBack }: Props) {
   // The newest guess, read out once it's in: the tiles' colours, in words.
   const lastGuess = guesses[guesses.length - 1]
   const said = lastGuess
-    ? `${lastGuess.flag.name}: ${COLS.map(c => `${c.label} ${TILE_WORD[lastGuess.tiles[c.key]]}`).join(", ")}.`
+    ? t("{country}: {clues}.", { country: nameOf(lastGuess.flag), clues: COLS.map(c => t("{label} {word}", { label: t(c.label), word: t(TILE_WORD[lastGuess.tiles[c.key]]) })).join(", ") })
     : ""
 
   // Today's clue grid, one row per guess: no names, so it can't spoil the flag.
   const shareGrid = () => guesses.map(g => COLS.map(c => TILE_EMOJI[g.tiles[c.key]]).join(""))
+  // The share text names the day the way the player reads dates ("Dec 1, 2026",
+  // "1. Dez. 2026"); utils/resultShare.ts shows a date that isn't ISO as given.
+  const shareDay = lang() === "en" ? today : shortDay(today)
 
   return (
     <div className="min-h-screen flex flex-col"
       style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
-      <ScreenHeader title="Flagle" onBack={onBack} subtitle="Daily flag puzzle"
+      <ScreenHeader title={t("Flagle")} onBack={onBack} subtitle={t("Daily flag puzzle")}
         right={<HeaderStat accent={ACC}>{Math.min(guesses.length + (finished ? 0 : 1), MAX_GUESSES)} / {MAX_GUESSES}</HeaderStat>} />
 
       <div className="flex flex-col items-center px-4 gap-3">
         {/* Column legend */}
         <div className="grid w-full max-w-sm items-center" style={{ gridTemplateColumns: TILE_GRID, gap: 4 }}>
-          {COLS.map(c => <div key={c.key} title={c.label} aria-hidden style={{ display: "flex", justifyContent: "center", color: ACC }}><GameIcon name={c.icon} size={15} /></div>)}
+          {COLS.map(c => <div key={c.key} title={t(c.label)} aria-hidden style={{ display: "flex", justifyContent: "center", color: ACC }}><GameIcon name={c.icon} size={15} /></div>)}
         </div>
 
         {/* Guess rows */}
@@ -135,7 +145,7 @@ export default function FlagleScreen({ onBack }: Props) {
             </div>
             <div className="grid items-center" style={{ gridTemplateColumns: TILE_GRID, gap: 4 }}>
             {COLS.map(c => (
-              <div key={c.key} role="img" aria-label={`${c.label}: ${TILE_WORD[g.tiles[c.key]]}`} style={{
+              <div key={c.key} role="img" aria-label={t("{label}: {word}", { label: t(c.label), word: t(TILE_WORD[g.tiles[c.key]]) })} style={{
                 height: 28, borderRadius: 4, background: TILE_BG[g.tiles[c.key]],
                 display: "flex", alignItems: "center", justifyContent: "center",
                 fontSize: 9, color: T.onAccent, fontWeight: 700,
@@ -157,7 +167,7 @@ export default function FlagleScreen({ onBack }: Props) {
         {/* Input or result */}
         {!finished ? (
           <div className="w-full max-w-sm relative mt-1">
-            <input aria-label="Type a country" value={input} autoComplete="off"
+            <input aria-label={t("Type a country")} value={input} autoComplete="off"
               onChange={e => { setInput(e.target.value); setShowDrop(true); setMaybe([]) }}
               onFocus={() => setShowDrop(true)} onBlur={() => setTimeout(() => setShowDrop(false), 150)}
               onKeyDown={e => {
@@ -168,7 +178,7 @@ export default function FlagleScreen({ onBack }: Props) {
                 // compare is never swapped for a lookalike name.
                 else if (!matches.length) setMaybe(didYouMean(FLAGS, input).filter(f => FLAG_ATTRIBS[f.code] && !guessedCodes.has(f.code)))
               }}
-              placeholder="Guess a country…"
+              placeholder={t("Guess a country…")}
               className="w-full px-4 py-3 rounded-xl outline-none font-semibold"
               style={{ background: T.surface, border: `1.5px solid ${T.line}`, color: T.text, fontSize: 16 }} />
             {showDrop && matches.length > 0 && (
@@ -186,23 +196,23 @@ export default function FlagleScreen({ onBack }: Props) {
             )}
             <DidYouMean options={maybe} onPick={submit} accent={ACC} />
             <p className="text-xs text-center mt-2 flex items-center justify-center gap-3" style={{ color: T.muted }}>
-              <span className="inline-flex items-center gap-1.5"><span style={swatch(T.green)} /> match</span>
-              <span className="inline-flex items-center gap-1.5"><span style={swatch(T.gold)} /> partial colours</span>
-              <span className="inline-flex items-center gap-1.5"><span style={swatch(T.line)} /> no match</span>
+              <span className="inline-flex items-center gap-1.5"><span style={swatch(T.green)} /> {t(TILE_WORD.hit)}</span>
+              <span className="inline-flex items-center gap-1.5"><span style={swatch(T.gold)} /> {t(TILE_WORD.near)}</span>
+              <span className="inline-flex items-center gap-1.5"><span style={swatch(T.line)} /> {t(TILE_WORD.miss)}</span>
             </p>
           </div>
         ) : (
           <div className="w-full max-w-sm flex flex-col items-center gap-3 mt-1">
             <ResultCard style={{ width: "100%" }}
-              share={{ date: today, score: won ? guesses.length : "X", total: MAX_GUESSES, grid: shareGrid() }}>
+              share={{ date: shareDay, score: won ? guesses.length : "X", total: MAX_GUESSES, grid: shareGrid() }}>
               <ResultHeader icon={won ? "trophy" : "flagle"} accent={won ? T.green : T.danger}
-                eyebrow={won ? `Solved in ${guesses.length}` : "Out of guesses"}
+                eyebrow={won ? t("Solved in {n}", { n: guesses.length }) : t("Out of guesses")}
                 title={nameOf(target)} />
-              <img src={target.flagUrl} alt={target.name}
+              <img src={target.flagUrl} alt={nameOf(target)}
                 style={{ width: 120, height: 80, objectFit: "cover", borderRadius: 8, margin: "0 auto", border: `1px solid ${T.line}` }} />
             </ResultCard>
-            <SecondaryButton onClick={onBack}>Home</SecondaryButton>
-            <p className="text-xs text-center" style={{ color: T.dim }}>New flag every day · come back tomorrow</p>
+            <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
+            <p className="text-xs text-center" style={{ color: T.dim }}>{t("New flag every day · come back tomorrow")}</p>
           </div>
         )}
       </div>

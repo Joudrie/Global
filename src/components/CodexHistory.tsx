@@ -3,6 +3,7 @@ import type { HistoricalFlag } from '../data/codex'
 import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { LineIcon } from './icons'
 import { ChevronLeft, ChevronRight, GitBranch } from 'lucide-react'
+import { t, msg } from '../i18n'
 
 // The Codex's history browser: a card for the chosen entry, Previous and Next to step
 // through, and a strip of thumbnails to jump. Shared by a country's Flag
@@ -47,12 +48,19 @@ export function FlagImg({ src, alt, height, pale = false }: { src: string; alt: 
 
 /** "1949 — 1956", "1912 — Present", "1826" (a one-year design), "Date unknown". */
 export function yearRange(hf: { fromYear: number | null; toYear: number | null }) {
-  if (hf.fromYear === null) return 'Date unknown'
+  if (hf.fromYear === null) return t('Date unknown')
   if (hf.toYear === hf.fromYear) return `${hf.fromYear}`
-  return hf.toYear === null ? `${hf.fromYear} — Present` : `${hf.fromYear} — ${hf.toYear}`
+  return hf.toYear === null ? t('{from} — Present', { from: hf.fromYear }) : `${hf.fromYear} — ${hf.toYear}`
 }
 
-export function FlagHistoryCard({ hf, isFirst, currentLabel = '↑ Current flag', footer }: {
+// Previous / Next, by what the browser steps through (whole phrases: the
+// word for "previous" changes with the noun in some languages).
+const STEP_LABELS: Record<string, { prev: string; next: string }> = {
+  flag: { prev: msg('Previous flag'), next: msg('Next flag') },
+  emblem: { prev: msg('Previous emblem'), next: msg('Next emblem') },
+}
+
+export function FlagHistoryCard({ hf, isFirst, currentLabel = t('↑ Current flag'), footer }: {
   hf: HistoryItem; isFirst: boolean
   /** The banner over the newest entry. */
   currentLabel?: string
@@ -85,7 +93,7 @@ export function FlagHistoryCard({ hf, isFirst, currentLabel = '↑ Current flag'
             <div className="flex items-center gap-1.5 mb-2.5">
               <GitBranch size={13} color={T.gold} strokeWidth={1.6} absoluteStrokeWidth />
               <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: T.gold }}>
-                {hf.parallelCaption ?? 'Flown at the same time'}
+                {hf.parallelCaption ?? t('Flown at the same time')}
               </span>
             </div>
             <div className={`grid gap-2.5 ${hf.parallel.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
@@ -136,13 +144,13 @@ export function HistoryBrowser({ history, idx, onIdx, unit = 'flag', currentLabe
       {/* Navigation row */}
       <div className="flex items-center justify-between mb-3">
         <span className="text-xs" style={{ color: T.dim, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>
-          {idx + 1} / {history.length} · newest → oldest
+          {t('{n} / {total} · newest → oldest', { n: idx + 1, total: history.length })}
         </span>
         {/* 44px tap targets around 32px circles; the negative margin
             keeps the row its old height. */}
         <div className="flex" style={{ margin: '-6px -6px -6px 0' }}>
-          {step(`Previous ${unit}`, Math.max(0, idx - 1), idx === 0, ChevronLeft)}
-          {step(`Next ${unit}`, Math.min(last, idx + 1), idx === last, ChevronRight)}
+          {step(STEP_LABELS[unit] ? t(STEP_LABELS[unit].prev) : `Previous ${unit}`, Math.max(0, idx - 1), idx === 0, ChevronLeft)}
+          {step(STEP_LABELS[unit] ? t(STEP_LABELS[unit].next) : `Next ${unit}`, Math.min(last, idx + 1), idx === last, ChevronRight)}
         </div>
       </div>
 
@@ -152,7 +160,7 @@ export function HistoryBrowser({ history, idx, onIdx, unit = 'flag', currentLabe
 
       {/* Timeline strip */}
       <div className="mt-4">
-        <p className="text-xs mb-2" style={{ color: T.dim }}>Timeline — tap to jump</p>
+        <p className="text-xs mb-2" style={{ color: T.dim }}>{t('Timeline — tap to jump')}</p>
         <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 6 }}>
           {history.map((hf, i) => (
             <button key={i} onClick={() => onIdx(i)}

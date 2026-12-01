@@ -11,6 +11,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Capital Match fits small phones better: long country names sit under the flag instead of breaking mid-word.",
       "Also in German: Border Map, Border Path, Odd Border Out, Atlas, Guess the Language, Spoken Here, Whose Arms?, Real or Bot, Two Truths, Dead or Alive, Lineage, Flag Timeline, Higher / Lower, Describe-It, Flag Gacha, Flag Identifier and Flag News, with German names for languages.",
       "Flag Studio, the daily design brief, Explore, profiles and friends are in German too.",
+      "Flagle, Connections, Flag Forgery, Abroad and Native Names play in German: answer with the German country name (English still counts). The Codex pages, the Quest log and achievements are in German as well.",
     ],
   },
   {

@@ -4,6 +4,7 @@ import type { CountryArms, ArmsCredit } from '../data/coatsOfArms'
 import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { HistoryBrowser, PALE_BACKING } from './CodexHistory'
 import type { HistoryItem } from './CodexHistory'
+import { t, msg } from '../i18n'
 
 // One country's coat of arms (or emblem, or seal), opened beneath its row in
 // the Codex's "Coats of arms" section: the current one large, then its former
@@ -11,7 +12,7 @@ import type { HistoryItem } from './CodexHistory'
 // row first opens (the section's data loads when the section opens).
 
 const FORMER_HEADING: Record<CountryArms['kind'], string> = {
-  arms: 'Former coats of arms', emblem: 'Former emblems', seal: 'Former seals', crest: 'Former crests',
+  arms: msg('Former coats of arms'), emblem: msg('Former emblems'), seal: msg('Former seals'), crest: msg('Former crests'),
 }
 
 /** "Image: Wikimedia Commons · Heralder · CC BY-SA 3.0", each part linked. */
@@ -19,7 +20,7 @@ function Credit({ c, color }: { c: ArmsCredit; color: string }) {
   const link = { color: ink(color, T.surfaceHi), fontWeight: 600 }
   return (
     <p className="text-xs" style={{ color: T.dim, lineHeight: 1.6, marginTop: 8, overflowWrap: 'anywhere' }}>
-      Image: <a href={c.commons} target="_blank" rel="noopener noreferrer" style={link}>Wikimedia Commons ↗</a>
+      {t('Image:')} <a href={c.commons} target="_blank" rel="noopener noreferrer" style={link}>Wikimedia Commons ↗</a>
       {c.author && <> · {c.author}</>}
       {' · '}
       {c.licenceUrl ? <a href={c.licenceUrl} target="_blank" rel="noopener noreferrer" style={link}>{c.licence}</a> : c.licence}
@@ -30,7 +31,7 @@ function Credit({ c, color }: { c: ArmsCredit; color: string }) {
 export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: string }) {
   const [formerOpen, setFormerOpen] = useState(false)
   const [idx, setIdx] = useState(0)
-  const heading = FORMER_HEADING[arms.kind]
+  const heading = t(FORMER_HEADING[arms.kind])
   const history: HistoryItem[] = arms.former.map(f => ({ fromYear: f.from ?? null, toYear: f.to ?? null, flagUrl: f.src, label: f.name, note: f.note ?? '', light: f.light }))
   return (
     <div className="carto-slide-up" style={{ margin: '6px 0 10px', padding: 14, borderRadius: 14, background: T.surfaceHi, border: `1px solid ${tint(color, 0.22)}` }}>
@@ -48,13 +49,13 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
         {arms.unofficial && (
           <span className="text-xs px-2 py-0.5 rounded-full flex-shrink-0"
             style={{ background: T.surface, color: T.muted, border: `1px solid ${T.line}`, whiteSpace: 'nowrap' }}>
-            Unofficial
+            {t('Unofficial')}
           </span>
         )}
         {arms.adopted && (
           <span className="text-xs px-2 py-0.5 rounded-full flex-shrink-0"
             style={{ background: tint(ACCENT.codex, 0.12), color: ink(ACCENT.codex, over(ACCENT.codex, 0.12, T.surfaceHi)), border: `1px solid ${tint(ACCENT.codex, 0.25)}`, whiteSpace: 'nowrap', fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>
-            Adopted {arms.adopted}
+            {t('Adopted {year}', { year: arms.adopted })}
           </span>
         )}
       </div>
@@ -63,7 +64,7 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
       {arms.article && (
         <a href={arms.article} target="_blank" rel="noopener noreferrer"
           className="text-xs inline-block mt-1.5" style={{ color: ink(color, T.surfaceHi), fontWeight: 600 }}>
-          Source: Wikipedia ↗
+          {t('Source: Wikipedia ↗')}
         </a>
       )}
       <Credit c={arms} color={color} />
@@ -104,7 +105,7 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
           <div className="w-full flex items-center justify-between px-4 py-3 rounded-xl"
             style={{ background: T.surface, border: `1px dashed ${T.line}` }}>
             <h4 className="text-xs font-bold uppercase tracking-widest" style={{ color: T.dim, margin: 0 }}>{heading}</h4>
-            <span className="text-xs" style={{ color: T.dim }}>Coming soon</span>
+            <span className="text-xs" style={{ color: T.dim }}>{t('Coming soon')}</span>
           </div>
         )}
       </div>

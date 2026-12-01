@@ -10,6 +10,7 @@ import { FLAGS } from "../data/flags"
 import { CAPITALS } from "../data/capitals"
 import { ENDONYMS } from "../data/endonyms"
 import type { Tile, TileKind } from "./connections"
+import { t } from "../i18n"
 
 export const KINDS: TileKind[] = ["country", "capital", "flag", "native"]
 
@@ -60,12 +61,12 @@ export function tileAnswer(t: Tile): string {
 }
 
 /** What a screen reader says for the tile. */
-export function tileLabel(t: Tile): string {
-  switch (t.kind) {
-    case "country": return `${tileText(t)}, country`
-    case "capital": return `${tileText(t)}, capital city`
-    case "native": return `${tileText(t)}, local name`
-    case "flag": return `Flag of ${countryName(t.code)}`
+export function tileLabel(tile: Tile): string {
+  switch (tile.kind) {
+    case "country": return t("{name}, country", { name: tileText(tile) })
+    case "capital": return t("{name}, capital city", { name: tileText(tile) })
+    case "native": return t("{name}, local name", { name: tileText(tile) })
+    case "flag": return t("Flag of {country}", { country: countryName(tile.code) })
   }
 }
 

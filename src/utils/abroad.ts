@@ -10,6 +10,7 @@
 // (citiesAbroad.ts, countryNames.ts) says what counts as a right answer, what
 // the hint says and which names look too much like the answer to show.
 import { shuffleWithRng } from "./prng"
+import { t, lang } from "../i18n"
 
 export type Tier = "easy" | "medium" | "hard"
 export type AnswerMode = "type" | "choice"
@@ -310,10 +311,38 @@ export function gameState(answers: { correct: boolean }[]): GameState {
 }
 
 /** "Spanish", "Spanish and Catalan", "German, Dutch and Swedish"; past `max`
- *  languages, "Swedish, Danish, Czech and 4 more". */
+ *  languages, "Swedish, Danish, Czech and 4 more". The names are the
+ *  language in use's (languageName), "and" too. */
 export function listLanguages(codes: string[], names: Record<string, string>, max = Infinity): string {
-  const n = codes.map(c => names[c] ?? c)
+  const n = codes.map(c => languageName(c, names[c] ?? c))
   if (n.length <= 1) return n[0] ?? ""
-  if (n.length > max) return `${n.slice(0, max).join(", ")} and ${n.length - max} more`
-  return `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`
+  if (n.length > max) return `${n.slice(0, max).join(", ")}${t(" and {n} more", { n: n.length - max })}`
+  return `${n.slice(0, -1).join(", ")}${t(" and ")}${n[n.length - 1]}`
+}
+
+// Language names in another language come from the browser (Intl.DisplayNames,
+// as country names do), except where its name isn't the one people use or
+// doesn't match ours (Tagalog and Filipino share a code). Keyed by our English name.
+const LANGUAGE_NAMES: Record<string, Record<string, string>> = {
+  de: {
+    "Norwegian": "Norwegisch", "Norwegian Nynorsk": "Nynorsk", "Scottish Gaelic": "Schottisch-Gälisch", "Swahili": "Swahili",
+    "Tagalog": "Tagalog", "Filipino": "Filipino", "Montenegrin": "Montenegrinisch", "Tok Pisin": "Tok Pisin",
+    "Marshallese": "Marshallesisch", "Fijian": "Fidschianisch", "Haitian Creole": "Haitianisch", "Sesotho": "Sesotho",
+    "Southern Ndebele": "Süd-Ndebele", "Northern Sotho": "Nord-Sotho", "Hausa": "Hausa",
+  },
+}
+const displayNames = new Map<string, Intl.DisplayNames | null>()
+/** A language's name in the language in use: `english` (our name for it) in
+ *  English, else the browser's name for `code`, or `english` if it has none. */
+export function languageName(code: string, english: string): string {
+  const here = lang()
+  if (here === "en") return english
+  const fixed = LANGUAGE_NAMES[here]?.[english]
+  if (fixed) return fixed
+  if (!displayNames.has(here)) {
+    let d: Intl.DisplayNames | null = null
+    try { d = new Intl.DisplayNames([here], { type: "language", fallback: "none" }) } catch { /* an old browser */ }
+    displayNames.set(here, d)
+  }
+  try { return displayNames.get(here)?.of(code) ?? english } catch { return english }
 }

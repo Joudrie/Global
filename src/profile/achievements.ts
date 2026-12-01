@@ -19,6 +19,7 @@ import { bestEntries, bestOf, gachaCount, gachaSave, gamesCount, mainOf, studioD
 import { completedSets, setById, setProgress } from "../utils/gacha"
 import { todayString } from "../utils/prng"
 import { previewAll } from "./preview"
+import { msg } from "../i18n"
 
 export const ACHIEVEMENTS_KEY = "globalio_achievements"
 export const ACHIEVEMENTS_EVENT = "globalio:achievements"
@@ -41,7 +42,7 @@ export function unlocksOf(snap: Snapshot): Unlocks {
 /** World and the six regions: the Flag Sets and the Gauntlets. Ids as both
  *  store them ("world", "middle-east"). */
 const PLACES = [
-  { id: "world", name: "World", codes: FLAGS.map(f => f.code) },
+  { id: "world", name: msg("World"), codes: FLAGS.map(f => f.code) },
   ...REGIONS.map(r => ({ id: gauntletRegionKey(r), name: r as string, codes: FLAGS.filter(f => f.region === r).map(f => f.code) })),
 ]
 
