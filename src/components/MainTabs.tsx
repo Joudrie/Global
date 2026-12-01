@@ -324,7 +324,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
             </div>
           ) },
         { accent: ACCENT.codex, eyebrow: `${t("Flag of the Day")} · ${t(fotd.region)}`, title: nameOf(fotd),
-          body: fotd.funFact, cta: t("Read in the Codex"), onClick: () => onGoCodex(fotd.code),
+          body: t(fotd.funFact), cta: t("Read in the Codex"), onClick: () => onGoCodex(fotd.code),
           cover: fotd.code },
         { accent: "#8a2432", eyebrow: "Crown & Succession", title: "Crown & Succession", body: "", cta: "", custom: <ReignSlide /> },
         // Signed-out players only: sign in to keep progress everywhere, with a

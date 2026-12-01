@@ -481,7 +481,7 @@ function ResultRow({ m, open, onToggle }: { m: Match; open: boolean; onToggle: (
   const why = m.diff > 0 ? m.misses.slice(0, 2).join(" · ") : ""
   const panel = `fi-panel-${e.code}`
   const href = country ? `/flags/${e.code.toLowerCase()}/` : e.href
-  const note = country ? country.distinguishingTip : e.note
+  const note = country ? t(country.distinguishingTip) : e.note
   const box: CSSProperties = { borderRadius: 12, background: T.surface, border: `1px solid ${open ? T.lineHi : T.line}`, overflow: "hidden" }
   return (
     <div style={box}>

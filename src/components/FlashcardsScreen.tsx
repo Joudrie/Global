@@ -133,7 +133,7 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
     )
     return [...recent, ...rest].map(f => ({
       key: f.code, flagUrl: f.flagUrl, name: nameOf(f), subtitle: t(f.region),
-      funFact: f.funFact, tip: f.distinguishingTip,
+      funFact: t(f.funFact), tip: t(f.distinguishingTip),
     }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedRegion, sessionSeed])
