@@ -37,6 +37,65 @@ test('the free pull of the day goes first, then a gift pull', () => {
   assert.equal(G.pullsLeft(0, null), 0)
 })
 
+test('sign-up bonus pulls come after the daily pull and before gift pulls', () => {
+  assert.equal(G.nextPull(1, 5, 5), 'daily', 'the daily pull first: it can’t be saved for later')
+  assert.equal(G.nextPull(0, 5, 5), 'bonus', 'then a bonus pull, kept on the device')
+  assert.equal(G.nextPull(0, null, 2), 'bonus', 'signed out with bonus pulls left: still a bonus pull')
+  assert.equal(G.nextPull(0, 5, 0), 'gift', 'then a gift pull, from the server')
+  assert.equal(G.nextPull(0, 0, 0), null)
+  assert.equal(G.pullsLeft(1, 3, 5), 9)
+  assert.equal(G.pullsLeft(0, null, 4), 4)
+  assert.equal(G.pullsText(1, 0, 5), '1 daily pull + 5 bonus pulls')
+  assert.equal(G.pullsText(0, null, 1), '1 bonus pull')
+  assert.equal(G.pullsText(0, 3, 4), '4 bonus pulls + 3 gift pulls')
+  assert.equal(G.pullsText(1, 3, 4), '1 daily, 4 bonus and 3 gift pulls')
+  assert.equal(G.pullsText(1, null, 0), '1 pull available', 'no bonus: as before')
+})
+
+// ── The owner's unlimited pulls ─────────────────────────────────────────────
+
+const account = (username, over = {}) => ({ ready: true, signedIn: true, profile: { status: 'ready', mine: username == null ? null : { username } }, ...over })
+
+test('the owner (the profile "sean", signed in) has unlimited pulls; nobody else does', () => {
+  assert.equal(G.hasUnlimitedPulls(account('sean')), true)
+  assert.equal(G.hasUnlimitedPulls(account('Sean')), true)
+  for (const [why, view] of [
+    ['signed out', account('sean', { signedIn: false })],
+    ['the session is still being checked', account('sean', { ready: false })],
+    ['no username yet', account(null)],
+    ['another player', account('aburex')],
+    ['a lookalike', account('sean_2')],
+    ['a lookalike', account('seann')],
+    ['no account at all', null],
+    ['no account at all', undefined],
+    ['no profile', { ready: true, signedIn: true }],
+  ]) assert.equal(G.hasUnlimitedPulls(view), false, why)
+  // The owner's pull comes first and spends nothing; the count never runs out.
+  assert.equal(G.nextPull(0, 0, 0, true), 'unlimited')
+  assert.equal(G.nextPull(1, 5, 5, true), 'unlimited', 'not the daily, bonus or gift pull')
+  assert.equal(G.pullsLeft(0, 0, 0, true), Infinity)
+  assert.equal(G.pullsText(0, 0, 0, true), 'Unlimited pulls')
+  assert.equal(G.pullsText(1, 5, 5, true), 'Unlimited pulls')
+})
+
+test('everyone else pulls exactly as before', () => {
+  for (const [daily, gifts, bonus] of [[1, null, 0], [0, null, 0], [1, 5, 0], [0, 5, 0], [0, 0, 0], [1, 0, 3], [0, 2, 3]]) {
+    assert.equal(G.nextPull(daily, gifts, bonus, false), G.nextPull(daily, gifts, bonus), `${daily}/${gifts}/${bonus}`)
+    assert.notEqual(G.nextPull(daily, gifts, bonus, false), 'unlimited')
+    assert.equal(G.pullsLeft(daily, gifts, bonus, false), daily + (gifts ?? 0) + bonus)
+    assert.notEqual(G.pullsText(daily, gifts, bonus, false), 'Unlimited pulls')
+  }
+  assert.equal(G.nextPull(0, 0, 0, false), null, 'out of pulls is still out of pulls')
+  // The screen asks hasUnlimitedPulls about the signed-in account's own
+  // profile (read from the server), and the owner's pull spends nothing.
+  const s = read('src/components/FlagGachaScreen.tsx')
+  assert.match(s, /const unlimited = hasUnlimitedPulls\(account\)/)
+  assert.match(s, /if \(source === "unlimited"\) \{ reveal1\("none"\); return \}/)
+  assert.match(s, /const again = unlimited \? "Pull again" : `Pull again \(\$\{left\}\)`/)
+  assert.match(s, /pullsText\(save\.tokens, giftCount, bonus, unlimited\)/)
+  assert.ok(!/isOwnerName/.test(s), 'one owner check, in src/account/gifts.ts')
+})
+
 test('the line under the pull button names both kinds, and reads as before without gifts', () => {
   assert.equal(G.pullsText(1, 5), '1 daily pull + 5 gift pulls')
   assert.equal(G.pullsText(1, 1), '1 daily pull + 1 gift pull')
@@ -54,17 +113,17 @@ test('the line under the pull button names both kinds, and reads as before witho
 test('Flag Gacha: a gift pull is taken on the server first, and the flag shows only once it is', () => {
   const s = read('src/components/FlagGachaScreen.tsx')
   const pull = s.slice(s.indexOf('const pull = async'), s.indexOf('const pullLabel'))
-  assert.match(pull, /nextPull\(save\.tokens, giftCount\)/)
-  assert.match(pull, /if \(source === "daily"\) \{ reveal1\(true\); return \}/, 'the daily pull is spent on the device, as before')
-  const use = pull.indexOf('await gifts.backend.use()'), show = pull.indexOf('reveal1(false)')
+  assert.match(pull, /nextPull\(save\.tokens, giftCount, bonus, unlimited\)/)
+  assert.match(pull, /if \(source === "daily" \|\| source === "bonus"\) \{ reveal1\(source\); return \}/, 'the daily and bonus pulls are spent on the device')
+  const use = pull.indexOf('await gifts.backend.use()'), show = pull.indexOf('reveal1("none")', use)
   assert.ok(use > 0 && show > use, 'use_gacha_pull first, then the reveal')
   assert.ok(pull.slice(pull.indexOf('catch'), pull.indexOf('finally')).indexOf('reveal1') < 0, 'a failed gift pull shows no flag and spends nothing here')
   assert.match(pull, /setBusy\(true\)/, 'a loading state while the server answers')
   assert.match(s, /Opening a gift pull…/)
-  assert.match(s, /Gift pulls from Globalio: \{giftCount\}/)
-  assert.match(s, /pullsText\(save\.tokens, giftCount\)/)
+  assert.match(s, /\{!!giftCount && !unlimited && <Gift /, 'gift pulls waiting: the gift icon beside the count')
+  assert.match(s, /pullsText\(save\.tokens, giftCount, bonus, unlimited\)/)
   assert.match(s, /Pull again \(\$\{left\}\)/)
-  assert.match(s, /Checking for gift pulls…/)
+  assert.match(s, /Checking your pulls…/)
   assert.match(s, /role="alert"/, 'a failed pull says so')
   // The daily pull and its sync rule are unchanged.
   assert.match(s, /if \(s\.lastDaily !== todayString\(\)\) \{ s\.tokens = 1; s\.lastDaily = todayString\(\); s\.seeded = true \}/)

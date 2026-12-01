@@ -75,7 +75,7 @@ export const RULES: Rule[] = [
     note: "Favourite games ({ id: { on, at } }): every game starred on either device, unless it was unstarred later (the later choice per game; same time, starred)." },
 
   { key: "globalio_gacha", rule: "gacha", symmetric: true,
-    note: "Gacha: every flag collected in every album, the higher XP and spare counts, the later daily pull (same day: a pull spent on either device stays spent); the album pulls come from stays this device's choice." },
+    note: "Gacha: every flag collected in every album, the higher XP, spare and bonus-pull counts, the later daily pull (same day: a pull spent on either device stays spent); the album pulls come from stays this device's choice." },
   { key: "globalio_flagstudio_v1", rule: "flagStudio", symmetric: false,
     note: "Flag Studio: every saved design (newer edit wins, newest first, 60 max); the open design stays this device's." },
   { key: "globalio_flag_briefs", rule: "union", symmetric: true,
@@ -273,7 +273,9 @@ function mergeGacha(local: Json, incoming: Json): Json {
   // higher, so a sync never hands back a trade. A known limitation: spares
   // earned or traded on two devices before they sync count once, the higher
   // device's (a few spares lost or a trade repeated, never a flag lost).
-  for (const k of ["sparesGot", "sparesUsed"]) {
+  // The sign-up bonus (bonusGot: given, bonusUsed: spent) works the same way:
+  // the higher of each, so a sync can't give it twice or hand back a pull.
+  for (const k of ["sparesGot", "sparesUsed", "bonusGot", "bonusUsed"]) {
     if (has(local, k) || has(incoming, k)) out[k] = maxNum(local[k], incoming[k])
   }
   // The album pulls come from: this device's choice; the other's when this
