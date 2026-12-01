@@ -4,7 +4,8 @@
 // WorldCupScreen, FlagNewsCard, FlagNewsScreen, AtlasScreen).
 // Keyed by the exact English, like every other part: if the English changes,
 // the game shows the new English until the Spanish is updated, never a stale fact.
-// Left as published, on purpose: Flag News sources, and each Atlas map's catalogue
+// Left as published, on purpose: Flag News sources' names (our words in them are
+// translated), and each Atlas map's catalogue
 // record (title, maker, publisher, credit). Merged in ../es-data.ts, the chunk
 // loaded right after the first render. Exactly the keys of ../de/content.ts, in
 // the same order (scripts/i18n.test.mjs checks). Rules and names: ../README.md
@@ -622,6 +623,19 @@ const part: PackPart = {
     "Curaçao is a Dutch Caribbean island off the coast of Venezuela, known for the pastel waterfront of UNESCO-listed Willemstad, its coral reefs and the namesake blue liqueur. The 2026 World Cup is its first ever — among the smallest nations by population to qualify.":
       "Curazao es una isla neerlandesa del Caribe frente a la costa de Venezuela, conocida por el paseo marítimo de tonos pastel de Willemstad, Patrimonio de la Humanidad de la UNESCO, por sus arrecifes de coral y por el licor azul que lleva su nombre. El Mundial 2026 es el primero de su historia: es uno de los países menos poblados que se han clasificado nunca.",
 
+    // ── Flag News sources: the outlets' names stay as published; only our
+    //    own words in a label are translated (its language, "the bill"). ──
+    "AP (via WJLA)": "AP (vía WJLA)",
+    "Alwihda Info (French)": "Alwihda Info (en francés)",
+    "Banque des Territoires (French)": "Banque des Territoires (en francés)",
+    "Constitutional Declaration, Article 6": "Declaración Constitucional, artículo 6",
+    "El Heraldo (Spanish)": "El Heraldo",
+    "El Heraldo: the September 2026 bill (Spanish)": "El Heraldo: el proyecto de ley de septiembre de 2026",
+    "Estrategia y Negocios (Spanish)": "Estrategia y Negocios",
+    "French Senate: the bill (French)": "Senado de Francia: el proyecto de ley (en francés)",
+    "La Prensa (Spanish)": "La Prensa",
+    "Le360 Afrique (French)": "Le360 Afrique (en francés)",
+
     // ── Flag News (data/flagNews.ts): headline, story, captions and alt texts ──
     // Spanish headline style: short, present tense. Alt texts include the ones
     // flagNews.ts builds ("Flag of <place>, <label>") when a story names none.
@@ -691,18 +705,18 @@ const part: PackPart = {
     "Maine voters keep their state flag":
       "Los votantes de Maine conservan su bandera",
     "Maine voters turned down a new state flag on 5 November 2024, by about 56% to 44%. The proposal was a green pine tree and a blue star on a buff field, based on the state flag Maine flew from 1901 to 1909. The blue flag with the state coat of arms stays.":
-      "Los votantes de Maine rechazaron una nueva bandera estatal el 5 de noviembre de 2024, por un 56\u00a0% frente a un 44\u00a0%, aproximadamente. La propuesta era un pino verde y una estrella azul sobre fondo beis, basada en la bandera estatal que Maine usó de 1901 a 1909. Se mantiene la bandera azul con el escudo del estado.",
+      "Los votantes de Maine rechazaron una nueva bandera estatal el 5 de noviembre de 2024, por un 56\u00a0% frente a un 44\u00a0%, aproximadamente. La propuesta era un pino verde y una estrella azul sobre fondo beige, basada en la bandera estatal que Maine usó de 1901 a 1909. Se mantiene la bandera azul con el escudo del estado.",
     "Turned down":
       "Rechazada",
     "The proposed Maine flag: a pine tree and a blue star on a buff field":
-      "La bandera propuesta para Maine: un pino y una estrella azul sobre fondo beis",
+      "La bandera propuesta para Maine: un pino y una estrella azul sobre fondo beige",
     "Flag of Maine, the state coat of arms on blue":
       "Bandera de Maine: el escudo del estado sobre fondo azul",
     // minnesota-2024
     "Minnesota raises its new flag":
       "Minnesota iza su nueva bandera",
     "Minnesota's new flag became official on 11 May 2024, Statehood Day. A dark blue shape of the state carries a white, eight-pointed North Star, beside a light blue field for the state's lakes and rivers. A state commission chose the design in December 2023, and it replaced the state seal on a blue field.":
-      "La nueva bandera de Minnesota se hizo oficial el 11 de mayo de 2024, aniversario de su entrada en la Unión como estado. Una silueta del estado en azul oscuro lleva la estrella del Norte, blanca y de ocho puntas, junto a un campo azul claro que representa los lagos y ríos del estado. Una comisión estatal eligió el diseño en diciembre de 2023, y la nueva bandera sustituyó a la anterior, con el sello del estado sobre fondo azul.",
+      "La nueva bandera de Minnesota se hizo oficial el 11 de mayo de 2024, aniversario de su entrada en la Unión como estado. Una silueta del estado en azul oscuro lleva una estrella polar blanca de ocho puntas, junto a un campo azul claro que representa los lagos y ríos del estado. Una comisión estatal eligió el diseño en diciembre de 2023, y la nueva bandera sustituyó a la anterior, con el sello del estado sobre fondo azul.",
     "Flag of Minnesota, United States, before":
       "Bandera de Minnesota (Estados Unidos), antes",
     "Flag of Minnesota, United States, after":
@@ -743,9 +757,9 @@ const part: PackPart = {
       "Antes (aún se usa en la ONU)",
     "Taliban flag":
       "Bandera talibán",
-    "Flag of Afghanistan, before (still used at the un)":
+    "Flag of Afghanistan, before (still used at the UN)":
       "Bandera de Afganistán antes de 2021, aún en uso en la ONU",
-    "Flag of Afghanistan, taliban flag":
+    "Flag of Afghanistan, the Taliban flag":
       "La bandera de los talibanes en Afganistán",
     // mississippi-2021
     "Mississippi adopts the magnolia flag":

@@ -564,6 +564,11 @@ const messages: Dictionary = {
   "Signing out…": "Abmeldung läuft …",
   "Sign out": "Abmelden",
   "Check your email": "Schau in dein Postfach",
+  // A sign-in that came back failed (accounts.ts → SIGN_IN_ERROR)
+  "That sign-in link has expired or was already used. Ask for a new one.": "Dieser Anmeldelink ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an.",
+  "Sign-in was cancelled or didn’t finish. Try again.": "Die Anmeldung wurde abgebrochen oder nicht abgeschlossen. Versuch es erneut.",
+  "Sign-in didn’t work ({why}). Try again.": "Die Anmeldung hat nicht geklappt ({why}). Versuch es erneut.",
+  "Sign-in didn’t work. Try again.": "Die Anmeldung hat nicht geklappt. Versuch es erneut.",
   "We sent a sign-in link to {email}. Open it on this device. It can take a minute, so check your spam folder too.": "Wir haben einen Anmeldelink an {email} geschickt. Öffne ihn auf diesem Gerät. Das kann eine Minute dauern, schau also auch im Spam-Ordner nach.",
   "Enter the code from the email: 6 or more digits.": "Gib den Code aus der E-Mail ein: 6 oder mehr Ziffern.",
   "Or enter the code from the email": "Oder gib den Code aus der E-Mail ein",

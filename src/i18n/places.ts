@@ -3,7 +3,8 @@
 // Country names come from the browser's own data, Intl.DisplayNames (no
 // download), corrected by the language file's countryNames where the browser
 // is wrong for a game, long-winded, or has no name (see src/i18n/de/places.ts
-// and its notes). Subdivisions, cities and historical flags stay English for now.
+// and its notes). States, provinces and cities with a name of their own in the
+// language are in its games parts (regionName, cityName); historical flags stay English.
 //
 // Typed answers: localNames() gives the names a player of this language may
 // type for a country (the shown name and its aliases); utils/pickOnEnter.ts
@@ -53,6 +54,31 @@ export function placeName(english: string): string {
 /** A capital, keyed by its English name in src/data/capitals.ts. */
 export function capitalName(english: string): string {
   return currentPack()?.capitals[english] ?? english
+}
+
+/** A state, province or region (data/challenges.ts), or its group, in the
+ *  language in use, keyed by its English name: the dictionary's name, else
+ *  the capital of that name (Baku → Bakú), else the English. A region whose
+ *  English name is also a city's ("Valencia", the Valencian Community) is
+ *  keyed "<name> (region)" so the two can differ; the plain name is the fallback. */
+export function regionName(english: string): string {
+  const key = `${english} (region)`
+  const own = t(key)
+  if (own !== key) return own
+  const plain = t(english)
+  return plain !== english ? plain : capitalName(english)
+}
+
+/** A city keyed by its English name (data/cities.ts, data/citiesAbroad.ts):
+ *  the dictionary's name (Munich → Múnich), else the capital's, else the
+ *  English. A city whose English name is also a word on screen ("Hue", Flag
+ *  Studio's colour) is keyed "<name> (city)"; the plain name is the fallback. */
+export function cityName(english: string): string {
+  const key = `${english} (city)`
+  const own = t(key)
+  if (own !== key) return own
+  const plain = t(english)
+  return plain !== english ? plain : capitalName(english)
 }
 
 /** A language's name in the language in use, keyed by its English name

@@ -9,7 +9,7 @@ import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, H
 import type { Verdict } from "./gameUi"
 import { LineIcon } from "./icons"
 import { t, currentPack } from "../i18n"
-import { countryName, nameOf } from "../i18n/places"
+import { countryName, nameOf, regionName } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -263,7 +263,7 @@ export default function ChallengeScreen({ onBack }: Props) {
               <button key={choice.code} onClick={() => handleAnswer(i)} disabled={answered}
                 className={`py-3.5 px-3 rounded-xl font-semibold text-sm transition-colors active:scale-95 ${animClass(i)}`}
                 style={{ background: bgColor(i), border: `1.5px solid ${borderColor(i)}`, color: textColor(i), cursor: answered ? "default" : "pointer" }}>
-                <span className="inline-flex items-center justify-center gap-1.5">{t(choice.name)}<AnswerMark verdict={verdictOf(i)} size={14} /></span>
+                <span className="inline-flex items-center justify-center gap-1.5">{regionName(choice.name)}<AnswerMark verdict={verdictOf(i)} size={14} /></span>
               </button>
             ))}
           </div>
@@ -273,7 +273,7 @@ export default function ChallengeScreen({ onBack }: Props) {
             <div className="w-full max-w-sm mb-3 px-4 py-3 rounded-xl animate-slide-up"
               style={{ background: T.surface, border: `1px solid ${tint(selected === q.correctIndex ? T.green : T.danger, 0.4)}` }}>
               <div className="text-xs font-semibold" style={{ color: ink(selected === q.correctIndex ? T.green : T.danger, T.surface) }}>
-                {selected === q.correctIndex ? t("✓ Correct — {name}", { name: t(q.target.name) }) : t("✗ That was {name}", { name: t(q.target.name) })}
+                {selected === q.correctIndex ? t("✓ Correct — {name}", { name: regionName(q.target.name) }) : t("✗ That was {name}", { name: regionName(q.target.name) })}
               </div>
             </div>
           )}

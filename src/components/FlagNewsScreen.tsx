@@ -98,7 +98,7 @@ function Article({ item }: { item: FlagNewsItem }) {
         {item.sources.map((s, i) => (
           <span key={s.url}>
             {i > 0 && " · "}
-            <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: T.muted, textDecoration: "underline" }}>{s.label}</a>
+            <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: T.muted, textDecoration: "underline" }}>{t(s.label)}</a>
           </span>
         ))}
       </div>
