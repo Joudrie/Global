@@ -99,7 +99,7 @@ const BATCH_C = [
   'src/components/BorderMapScreen.tsx',
   'src/components/BorderChainScreen.tsx',
   'src/components/OddBorderOutScreen.tsx',
-  'src/components/AtlasScreen.tsx',          // the maps' hints and clues are data, still English
+  'src/components/AtlasScreen.tsx',          // the hints and clues come from src/i18n/de/content.ts; map titles and credits stay as published
   'src/components/AtlasMapViewer.tsx',
   'src/components/LanguageQuizScreen.tsx',
   'src/components/SpokenHereScreen.tsx',     // the sources' names stay as published
@@ -113,7 +113,7 @@ const BATCH_C = [
   'src/components/DescribeItScreen.tsx',     // the tip line is data, still English
   'src/components/FlagGachaScreen.tsx',      // fun facts stay English; pullsText is batch D's
   'src/components/FlagIdentifierScreen.tsx', // other flags' names, kinds and notes stay English
-  'src/components/FlagNewsScreen.tsx',       // the stories stay English
+  'src/components/FlagNewsScreen.tsx',       // the stories come from src/i18n/de/content.ts; sources stay as published
   'src/components/ProgressMapScreen.tsx',
   'src/components/SubdivisionStatsScreen.tsx',
   'src/utils/languageQuiz.ts',
