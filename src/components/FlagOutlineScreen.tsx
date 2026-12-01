@@ -82,7 +82,8 @@ export default function FlagOutlineScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
       <ScreenHeader title={t("Flag Outline")} subtitle={status === "play" ? t(["{n} guess left", "{n} guesses left"], { n: MAX - wrong }) : nameOf(answer)} onBack={onBack}
-        right={<HeaderStat label={t("Solved")} accent={ACC}>{wins}</HeaderStat>} />
+        // The flags named this visit: a count, like Province Roulette's "Hits" ("Solved" is a verdict elsewhere).
+        right={<HeaderStat label={t("Hits")} accent={ACC}>{wins}</HeaderStat>} />
 
       <div className="flex-1 flex flex-col items-center px-5 pt-2 pb-10 gap-4">
         <p className="text-sm text-center" style={{ color: T.muted }}>

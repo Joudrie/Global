@@ -592,7 +592,9 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
 }
 
 /* ── How it works: a sheet over the screen. No ads in it. ───────────────── */
-const partWord = (p: Part) => (lang() === "en" ? PART_LABEL[p].toLowerCase() : t(PART_LABEL[p]))
+// The boxes' own names mid-sentence: lower case ("its structure", "la estructura",
+// "a estrutura"), except in German, which capitalises every noun ("den Aufbau").
+const partWord = (p: Part) => (lang() === "de" ? t(PART_LABEL[p]) : t(PART_LABEL[p]).toLowerCase())
 function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -622,7 +624,7 @@ function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: T.text }}>
           {tr("Every flag here is made up. It takes its {structure} from one country, its {emblem} from a second and its {colours} from a third. Name all three.", {
-            // The boxes' own names: lower case in English ("its structure"), as they are in German.
+            // The boxes' own names (partWord), in bold.
             structure: <b>{partWord("structure")}</b>, emblem: <b>{partWord("emblem")}</b>, colours: <b>{partWord("colours")}</b>,
           })}
         </p>

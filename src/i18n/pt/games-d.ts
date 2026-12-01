@@ -8,7 +8,8 @@
 // design → design (o design), layer → camada, template → modelo, layout →
 // layout, piece (of a flag) → peça, part (of a coat of arms) → parte, canton →
 // cantão, lock → bloquear, recolour → mudar a cor, reroll → sortear (the
-// toolbar button; "Roll again" → “Sortear de novo”), flip → virar, mirror →
+// toolbar button; "Roll again" → “Sortear de novo”), random (a flag) →
+// sortear, shuffle (the colours) → misturar, flip → virar, mirror →
 // espelhar, pinch → “use dois dedos”, uploaded picture → imagem própria,
 // make it yours → “deixar com a sua cara”, brief → desafio (de design),
 // Explore → “Explorar bandeiras”, post (Explore) → postar / a postagem,
@@ -37,9 +38,10 @@ const part: PackPart = {
   "Undo": "Desfazer",
   "Redo": "Refazer",
   "Random flag": "Bandeira aleatória",
-  "Random": "Aleatório",
-  "Shuffle the colours that aren't locked": "Embaralhar as cores não bloqueadas",
-  "Shuffle colours": "Embaralhar as cores",
+  // The top bar's button (a random flag); "Aleatório" doesn't fit beside "Misturar" and "Ideias" at 320px.
+  "Random": "Sortear",
+  "Shuffle the colours that aren't locked": "Misturar as cores não bloqueadas",
+  "Shuffle colours": "Misturar as cores",
   "Click me!": "Experimente!",
   "Ideas: eight variations on your flag": "Ideias: oito variações da sua bandeira",
   "Ideas": "Ideias",
@@ -78,7 +80,7 @@ const part: PackPart = {
   "{name} copy": "{name} (cópia)",
   "A flag": "Uma bandeira",
   "Your last flag": "Sua última bandeira",
-  "{name} is yours to redesign. Tap any part of it to recolour it, or Shuffle its colours.": "Agora você pode recriar “{name}”. Toque em qualquer parte para mudar a cor ou use “Embaralhar”.",
+  "{name} is yours to redesign. Tap any part of it to recolour it, or Shuffle its colours.": "Agora você pode recriar “{name}”. Toque em qualquer parte para mudar a cor ou use “Misturar”.",
   "You opened a shared flag. Some of its layers are locked: unlock them in Layers to move them.": "Você abriu uma bandeira compartilhada. Algumas camadas estão bloqueadas: desbloqueie em “Camadas” para movê-las.",
   "You opened a shared flag. Change anything to make it yours.": "Você abriu uma bandeira compartilhada. Mude o que quiser para deixá-la com a sua cara.",
   "That flag link didn't work.": "Esse link de bandeira não funcionou.",
@@ -99,11 +101,11 @@ const part: PackPart = {
   "In this flag": "Nesta bandeira",
   "Every part in {hex}": "Todas as partes em {hex}",
   "Select every part in {hex}": "Selecionar todas as partes em {hex}",
-  "Lock colour {hex} so Shuffle keeps it": "Bloquear a cor {hex} para “Embaralhar” mantê-la",
-  "Colour locked: Shuffle keeps it. Tap to unlock": "Cor bloqueada: “Embaralhar” a mantém. Toque para desbloquear",
-  "Lock colour: Shuffle keeps it": "Bloquear a cor: “Embaralhar” a mantém",
-  "Tap a colour to change it everywhere. Lock a colour to keep it when you shuffle.": "Toque em uma cor para mudá-la na bandeira toda. Bloqueie uma cor para mantê-la ao embaralhar.",
-  "Every colour is locked. Unlock one to shuffle the rest.": "Todas as cores estão bloqueadas. Desbloqueie uma para embaralhar as outras.",
+  "Lock colour {hex} so Shuffle keeps it": "Bloquear a cor {hex} para “Misturar” mantê-la",
+  "Colour locked: Shuffle keeps it. Tap to unlock": "Cor bloqueada: “Misturar” a mantém. Toque para desbloquear",
+  "Lock colour: Shuffle keeps it": "Bloquear a cor: “Misturar” a mantém",
+  "Tap a colour to change it everywhere. Lock a colour to keep it when you shuffle.": "Toque em uma cor para mudá-la na bandeira toda. Bloqueie uma cor para mantê-la ao misturar.",
+  "Every colour is locked. Unlock one to shuffle the rest.": "Todas as cores estão bloqueadas. Desbloqueie uma para misturar as outras.",
   "Tap part of the flag, or a colour in the strip, first.": "Primeiro, toque em uma parte da bandeira ou em uma cor da barra.",
   "Colours in this coat of arms": "Cores deste brasão",
   "In this coat of arms": "Neste brasão",

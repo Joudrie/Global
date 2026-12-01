@@ -403,7 +403,9 @@ const messages: Dictionary = {
   "Flag of {state}": "Bandeira: {state}",
   "Flag of {state} (back)": "Bandeira: {state} (verso)",
   "Mega Codex": "Mega Codex",
-  "Shuffle": "Embaralhar",
+  // Connections' tiles and Flag Studio's colours; short, so Flag Studio's three
+  // buttons share one row at 320px.
+  "Shuffle": "Misturar",
 
   // ── You: progress, quests, profile, friends (YouTab, YouProfile, ProfileView…) ──
   "Mid-East": "O. Médio",
@@ -597,10 +599,11 @@ const messages: Dictionary = {
   // ── Shared game parts: results, sharing, buttons (gameUi, ResultScreen, ShareCard) ──
   "Did you mean": "Você quis dizer",
   "{n} of {total} right": "{n} de {total} certas",
-  "Share result": "Compartilhar resultado",
+  // One line on a result card at 320px: the card says what's shared.
+  "Share result": "Compartilhar",
   "Sharing…": "Compartilhando…",
   "Shared": "Compartilhado",
-  "Copied to clipboard": "Copiado para a área de transferência",
+  "Copied to clipboard": "Texto copiado",
   "Sharing isn't available here. The text is below to copy.": "Não dá para compartilhar aqui. O texto está logo abaixo para copiar.",
   "Copy this:": "Copie isto:",
   "Couldn't load flags": "Não foi possível carregar as bandeiras",
