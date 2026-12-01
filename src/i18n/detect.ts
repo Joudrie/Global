@@ -27,14 +27,17 @@ export interface Detected {
  * The language to show.
  * - `saved`: the stored choice (or null); it always wins when it's one we speak.
  * - `browser`: navigator.languages, most preferred first.
- * - `supported`: the codes in LANGUAGES; the first is the fallback (English).
+ * - `supported`: the codes the browser may pick (LANGUAGES without the hidden
+ *   ones); the first is the fallback (English).
+ * - `hidden`: languages still being translated (languages.ts → hidden): a
+ *   saved choice (from a ?lang= link) may name one, the browser never picks one.
  * A French browser that also lists German gets German; one that lists only
  * French gets English, the language the site is written in.
  */
-export function detectLanguage(saved: string | null | undefined, browser: readonly string[] | null | undefined, supported: readonly string[]): Detected {
+export function detectLanguage(saved: string | null | undefined, browser: readonly string[] | null | undefined, supported: readonly string[], hidden: readonly string[] = []): Detected {
   const fallback = supported[0] ?? "en"
   const choice = saved ? baseCode(saved) : ""
-  if (choice && supported.includes(choice)) return { lang: choice, auto: false }
+  if (choice && (supported.includes(choice) || hidden.includes(choice))) return { lang: choice, auto: false }
   for (const tag of browser ?? []) {
     const code = baseCode(tag)
     if (supported.includes(code)) return { lang: code, auto: true }
@@ -77,6 +80,30 @@ export function regionFor(code: string, browser: readonly string[] | null | unde
  *  `fallback`, the language's own flag (languages.ts). */
 export const flagFor = (code: string, fallback: string, browser: readonly string[] | null | undefined) =>
   regionFor(code, browser) ?? fallback
+
+/**
+ * The locale to write numbers and dates in while `code` is in use: the
+ * player's own regional variant when the browser's languages name one for
+ * that language (es-MX writes "5,000", es-ES "5000" and "50.000", de-CH
+ * "5’000"), else the language itself ("es", "de"). A UN M.49 area counts here,
+ * though it has no flag: es-419 (Latin America) writes "5,000" too. Another
+ * language's region never counts (en-US says nothing about German).
+ */
+export function regionalLocale(code: string, browser: readonly string[] | null | undefined): string {
+  for (const tag of browser ?? []) {
+    const parts = String(tag ?? "").trim().split(/[-_]/)
+    if (parts[0].toLowerCase() !== code) continue
+    for (const part of parts.slice(1)) {
+      if (part.length === 1) break // an extension or private use
+      const region = part.toUpperCase()
+      if (!/^([A-Z]{2}|\d{3})$/.test(region) || NOT_A_COUNTRY.test(region.toLowerCase())) continue
+      const tagged = `${code}-${region}`
+      try { if (Intl.NumberFormat.supportedLocalesOf([tagged]).length) return tagged } catch { /* malformed */ }
+      break
+    }
+  }
+  return code
+}
 
 /** "%20" and "+" both read as a space in a query, as URLSearchParams has it. */
 function decodeParam(s: string): string {

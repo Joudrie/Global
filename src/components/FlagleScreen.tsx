@@ -10,7 +10,7 @@ import { HeaderStat, ResultCard, ResultHeader, SecondaryButton, GameIcon, DidYou
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { unlockAchievement } from "../profile/achievements"
 import { nameOf } from "../i18n/places"
-import { t, msg, lang } from "../i18n"
+import { t, msg, lang, locale } from "../i18n"
 
 interface Props { onBack: () => void }
 
@@ -64,7 +64,7 @@ const TILE_GRID = `repeat(${COLS.length}, 1fr)`
 /** "2026-12-01" as a short date in the language in use ("1. Dez. 2026"). */
 function shortDay(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number)
-  try { return new Date(y, m - 1, d).toLocaleDateString(lang(), { day: "numeric", month: "short", year: "numeric" }) } catch { return iso }
+  try { return new Date(y, m - 1, d).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" }) } catch { return iso }
 }
 
 interface Guess { flag: FlagRecord; tiles: Record<string, Tile> }

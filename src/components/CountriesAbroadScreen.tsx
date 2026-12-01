@@ -1,5 +1,5 @@
 import { LANGUAGES, NAMES } from "../data/countriesAbroad"
-import { COUNTRIES_ABROAD_SAMPLES, countryRounds } from "../utils/countryNames"
+import { COUNTRIES_ABROAD_SAMPLES, COUNTRIES_ABROAD_SAMPLES_IN, countryRounds } from "../utils/countryNames"
 import type { ComponentProps } from "react"
 import AbroadScreen from "./AbroadScreen"
 import type { AbroadGame } from "./AbroadScreen"
@@ -7,8 +7,8 @@ import { msg } from "../i18n"
 
 /* Countries Abroad, the Countries switch of Abroad (AbroadGameScreen) — a
    country's name as another language writes it ("Allemagne", French); type the
-   English name ("Germany"), or pick it from four; in German, "Deutschland"
-   counts too (utils/countryNames.ts). Same rules and screen as
+   English name ("Germany"), or pick it from four; in another language its
+   name there counts too ("Deutschland", "Alemania": utils/countryNames.ts). Same rules and screen as
    Cities Abroad (AbroadScreen). The names come from Wikidata
    (src/data/countriesAbroad.ts); a country's own languages are left out, for
    Native Names. Its id stays "countriesabroad", so its best scores and
@@ -26,6 +26,7 @@ const COUNTRIES_ABROAD: AbroadGame = {
   choicesLabel: msg("Choose the country in English"),
   ...countryRounds(NAMES),
   samples: COUNTRIES_ABROAD_SAMPLES,
+  localSamples: COUNTRIES_ABROAD_SAMPLES_IN,
   languages: LANGUAGES,
 }
 

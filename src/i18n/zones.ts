@@ -5,11 +5,13 @@
 // Intl.DateTimeFormat().resolvedOptions().timeZone; nothing is looked up or
 // sent.
 //
-// A language that isn't in LANGUAGES yet is inert: its zones start working
-// when its entry is added there. "America/Argentina/*" covers every zone
-// under that name. Zones are IANA names, including the older ones browsers
-// still report (Chrome says America/Buenos_Aires, not America/Argentina/
-// Buenos_Aires); scripts/i18n.test.mjs checks each is a zone Intl knows.
+// A language that isn't offered yet is inert: one not in LANGUAGES, or one
+// marked hidden there while it's being translated (Spanish, for now). Its
+// zones start working the day it's offered. "America/Argentina/*" covers
+// every zone under that name. Zones are IANA names, including the older ones
+// browsers still report (Chrome says America/Buenos_Aires, not
+// America/Argentina/Buenos_Aires); scripts/i18n.test.mjs checks each is a
+// zone Intl knows.
 
 export const ZONES: Record<string, readonly string[]> = {
   de: [

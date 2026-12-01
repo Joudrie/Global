@@ -9,7 +9,7 @@
 import { acceptedSet, foldName, judgeTyped, looksLikeAny, pickChoices, pickEntries, MAX_ROUNDS } from "./abroad"
 import type { AbroadEntry, GuessField, Tier, Verdict } from "./abroad"
 import { t, msg, lang } from "../i18n"
-import { capitalName, countryName, spellUmlauts } from "../i18n/places"
+import { capitalName, countryName, typedSpellings } from "../i18n/places"
 import { FLAGS } from "../data/flags"
 
 // The engine's shared pieces, under the names this game has always used.
@@ -121,7 +121,7 @@ export const CITY_ALIASES: Record<string, string[]> = {
  *  city's name in the language in use (localCities), which counts too. */
 export function acceptedAnswers(c: Pick<AbroadCity, "id" | "city">, local?: LocalCities): Set<string> {
   const own = local?.get(c.id)
-  return acceptedSet([c.city, ...(CITY_ALIASES[c.id] ?? []), ...(own ? [own, spellUmlauts(own)] : [])])
+  return acceptedSet([c.city, ...(CITY_ALIASES[c.id] ?? []), ...(own ? typedSpellings(own) : [])])
 }
 
 // ── In another language ────────────────────────────────────────────────────

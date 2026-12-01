@@ -10,6 +10,7 @@ import EarthLogo from "./components/EarthLogo"
 import type { HistoricalRegion } from "./data/historicalFlags"
 import { t, msg } from "./i18n"
 import { noteScreen } from "./i18n/report"
+import { useLanguageData } from "./i18n/react"
 
 // The Flag Sets that earn a crown when every flag in them is learned.
 const CROWN_SET_IDS = new Set(["world", "europe", "africa", "asia", "americas", "oceania", "middle-east"])
@@ -223,6 +224,9 @@ function readDeepLink(): string | null {
 }
 
 export default function App() {
+  // The language's facts and long texts arrive just after the first render:
+  // this re-renders the app once when they do (src/i18n/react.tsx).
+  useLanguageData()
   const [screen, setScreen] = useState<Screen>("splash")
   const [appState, setAppState] = useState<AppState>(() => loadState())
   // The welcome card shows on the first visit only: it counts as seen as soon

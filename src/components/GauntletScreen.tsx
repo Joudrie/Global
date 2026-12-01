@@ -12,7 +12,7 @@ import { ScreenHeader } from "./ui"
 import { LineIcon } from "./icons"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
-import { t, lang } from '../i18n'
+import { t, lang, locale } from '../i18n'
 import { tr } from '../i18n/react'
 import { nameOf } from '../i18n/places'
 
@@ -54,8 +54,8 @@ function regionIcon(r: string): LucideIcon {
 function passDate(ms: number): string {
   const d = new Date(ms)
   const sameYear = d.getFullYear() === new Date().getFullYear()
-  const locale = lang() === 'en' ? undefined : lang()
-  return d.toLocaleDateString(locale, sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })
+  const where = lang() === 'en' ? undefined : locale()
+  return d.toLocaleDateString(where, sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 /** A region row's record line: a slim bar of the best run, or the pass mark. */

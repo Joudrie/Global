@@ -47,7 +47,7 @@ const messages: PackPart["messages"] = {
   "You said {country}.": "Deine Antwort: {country}.",
   "It's {country}": "Lösung: {country}", // the name alone
   "It was {country}": "Lösung: {country}", // the name alone
-  "Flag of {country}": "Flagge: {country}", // dative
+  "Flag of {country}": "Flagge: {country}", // the name alone: nameOf
   "Worth {n} points.": "{n} Punkte möglich.",
   "Correct!": "Richtig!",
   "✓ Correct!": "✓ Richtig!",

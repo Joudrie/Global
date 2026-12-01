@@ -16,7 +16,7 @@
 
 import type { ShareResult } from "./storage"
 import { GAMES, TOOLS } from "../ui/registry"
-import { t, msg, num, lang } from "../i18n"
+import { t, msg, num, lang, locale } from "../i18n"
 
 /** The production site. Share links always point here, even from the test
  *  site: that's where a friend should land. Origin and path are one literal
@@ -84,7 +84,7 @@ export function shareDate(iso: string): string {
   const english = `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}`
   if (lang() === "en") return english
   try {
-    return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(lang(), { day: "numeric", month: "short", year: "numeric" })
+    return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" })
   } catch {
     return english
   }

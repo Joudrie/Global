@@ -12,7 +12,7 @@ import type { ProfileStats } from "../profile/stats"
 import { statsOf } from "../profile/stats"
 import { gameSnapshot } from "../utils/backup"
 import { REGISTRY } from "../ui/registry"
-import { t, lang } from "../i18n"
+import { t, lang, locale } from "../i18n"
 
 /* Friends, for signed-in players with a username: mutual, never followers.
    - FriendsSection, on the You tab: requests to you (Accept / Decline), your
@@ -59,7 +59,7 @@ function Pill({ kind, onClick, busy, disabled, children, label }: {
 
 const shortDate = (iso: string | null) => {
   const ms = iso ? Date.parse(iso) : NaN
-  return Number.isFinite(ms) ? new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : lang(), { day: "numeric", month: "short" }) : ""
+  return Number.isFinite(ms) ? new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : locale(), { day: "numeric", month: "short" }) : ""
 }
 
 // ── The You tab ─────────────────────────────────────────────────────────────

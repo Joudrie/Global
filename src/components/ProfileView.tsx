@@ -20,7 +20,7 @@ import type { PlayerProfile } from "../account/profiles"
 import { todayString } from "../utils/prng"
 import { useBackToClose } from "../utils/backClose"
 import { keepTabInside } from "../utils/focusTrap"
-import { t, lang, localMonthYear } from "../i18n"
+import { t, lang, locale, localMonthYear } from "../i18n"
 
 /* The profile, laid out the same for the player's own and, read-only, for
    anyone else's: a slim banner with Edit profile and the save-card button on
@@ -102,8 +102,8 @@ const RANKS: { min: number; title: string }[] = [
 export const rankFor = (learned: number) => RANKS.find(r => learned >= r.min)!.title
 
 /** A number as the language in use writes it ("1,580" / "1.580"). */
-export const fmt = (n: number) => n.toLocaleString(lang() === "en" ? "en-US" : lang())
-const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : lang(), { day: "numeric", month: "short", year: "numeric" })
+export const fmt = (n: number) => n.toLocaleString(lang() === "en" ? "en-US" : locale())
+const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : locale(), { day: "numeric", month: "short", year: "numeric" })
 
 /** The stat tiles on the saved card. */
 export function statTiles(s: ProfileStats, streak: number) {

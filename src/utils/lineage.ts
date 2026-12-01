@@ -5,7 +5,7 @@
 // picking it from four doubles the round, so the incentive is to learn the
 // name. The best score is one number for the game, whichever way it was played.
 import { COUNTRIES, judgeCountry } from "./countryNames"
-import { localNames, spellUmlauts } from "../i18n/places"
+import { localNames, typedSpellings } from "../i18n/places"
 import { msg } from "../i18n"
 import { foldName } from "./abroad"
 import type { Verdict } from "./abroad"
@@ -71,7 +71,7 @@ export function judgeLineage(code: string, typed: string): Verdict {
   // The country's name in the language in use counts too (Österreich,
   // Oesterreich); there's no name on the card to give away, so it's safe here.
   const q = foldName(typed)
-  if (q && localNames(code).some(n => foldName(n) === q || foldName(spellUmlauts(n)) === q)) return { correct: true, misspelt: false, near: false }
+  if (q && localNames(code).some(n => typedSpellings(n).some(s => foldName(s) === q))) return { correct: true, misspelt: false, near: false }
   return judgeCountry(c, typed, "")
 }
 

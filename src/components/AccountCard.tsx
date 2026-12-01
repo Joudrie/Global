@@ -5,7 +5,7 @@ import { PrimaryButton, SecondaryButton } from "./gameUi"
 import { LineIcon } from "./icons"
 import { accountsConfigured, EMAIL_CODE, EMAIL_SIGNIN, GOOGLE_CLIENT_ID, hasStoredSession, loadAccountService, SIGN_IN_ERROR, SIGN_IN_RETURN } from "../accounts"
 import type { AccountView } from "../account/service"
-import { t, lang } from "../i18n"
+import { t, lang, locale } from "../i18n"
 import { tr } from "../i18n/react"
 
 /* "Keep your progress on every device": sign in with Google or an emailed
@@ -125,7 +125,7 @@ function ago(at: number | null, now: number): string {
   if (s < 60) return t("Synced just now")
   const m = Math.round(s / 60)
   if (m < 60) return t("Synced {n} min ago", { n: m })
-  return t("Synced at {time}", { time: new Date(at).toLocaleTimeString(lang() === "en" ? [] : lang(), { hour: "numeric", minute: "2-digit" }) })
+  return t("Synced at {time}", { time: new Date(at).toLocaleTimeString(lang() === "en" ? [] : locale(), { hour: "numeric", minute: "2-digit" }) })
 }
 
 function statusLine(v: AccountView, now: number): { text: string; color: string } {

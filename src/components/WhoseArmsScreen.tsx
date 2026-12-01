@@ -16,7 +16,6 @@ import { PALE_BACKING } from "./CodexHistory"
 import { GamePoster } from "./GamePoster"
 import FlagImage from "./FlagImage"
 import { nameOf } from "../i18n/places"
-import { caseOf } from "../i18n/countryCase"
 import { t, msg } from "../i18n"
 
 /* Whose Arms?: a country's current coat of arms (or emblem, or seal), and the
@@ -416,7 +415,7 @@ function Reveal({ a, answer, verdict }: { a: CountryArms; answer: Answer; verdic
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, padding: 12, borderRadius: 12, background: T.surfaceHi }}>
         <img src={a.src} alt={armsTitleIn(a)} style={{ height: 72, width: 96, objectFit: "contain", flexShrink: 0,
           ...(a.light ? { background: PALE_BACKING, borderRadius: 8, padding: 6, boxSizing: "border-box" } : {}) }} />
-        <FlagImage code={a.code} alt={t("Flag of {country}", { country: caseOf(country, "dat") })}
+        <FlagImage code={a.code} alt={t("Flag of {country}", { country: nameOf(country) })}
           style={{ width: 96, height: 64, objectFit: "contain", borderRadius: 6, background: T.surface, border: `1px solid ${T.line}`, flexShrink: 0 }} />
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>

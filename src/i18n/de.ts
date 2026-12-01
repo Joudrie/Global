@@ -1,10 +1,13 @@
-// Globalio auf Deutsch: the German dictionary. Loaded only when German is in
-// use (its own chunk; see languages.ts). Keys are the English text exactly as
-// passed to t() or msg(); values are the German. Follow glossary-de.md (du,
-// game names, flag terms) and the rules in README.md.
+// Globalio auf Deutsch: the German dictionary's core. Loaded only when German
+// is in use (its own chunk, before the first render; see languages.ts). Keys
+// are the English text exactly as passed to t() or msg(); values are the
+// German. Follow glossary-de.md (du, game names, flag terms) and the rules in
+// README.md.
 //
 // The shell's strings are here. Each batch of game screens has its own file
-// in ./de/ (already merged below), so batches never edit the same lines.
+// in ./de/ (merged below), so batches never edit the same lines. The data
+// parts (./de/facts.ts, ./de/content.ts) are merged in ./de-data.ts, their own
+// chunk, loaded right after the first render.
 import type { Dictionary } from "./types"
 import { mergeParts } from "./types"
 import places from "./de/places"
@@ -13,8 +16,6 @@ import gamesB from "./de/games-b"
 import gamesC from "./de/games-c"
 import gamesD from "./de/games-d"
 import gamesE from "./de/games-e"
-import facts from "./de/facts"
-import content from "./de/content"
 
 const messages: Dictionary = {
   // ── Document, header and tab bar (index.html, MainTabs, ui.tsx) ──────────
@@ -670,7 +671,7 @@ const messages: Dictionary = {
   "We want every flag and fact to be right.": "Jede Flagge und jede Angabe soll stimmen.",
   "Some facts and games are still in English while we translate them.": "Einige Fakten und Spiele sind noch auf Englisch, während wir sie übersetzen.",
   "Report a translation": "Übersetzungsfehler melden",
-  // The About page (scripts/prerender.mjs → germanNote) says where the switch is.
+  // The About page (scripts/prerender.mjs → languageNote) says where the switch is.
   "Switch the language in the app under Settings → Language.": "Die Sprache stellst du in der App unter Einstellungen → Sprache um.",
   "What reads oddly or looks wrong? Copy the words if you can:": "Was klingt seltsam oder sieht falsch aus? Kopiere den Text, wenn du kannst:",
 }
@@ -678,4 +679,5 @@ const messages: Dictionary = {
 /** The shell's own strings (scripts/i18n.test.mjs checks no part redefines one). */
 export const shellMessages = messages
 
-export default mergeParts([{ messages }, places, gamesA, gamesB, gamesC, gamesD, gamesE, facts, content])
+/** The core: the shell, places and game screens. The data parts are ./de-data.ts. */
+export default mergeParts([{ messages }, places, gamesA, gamesB, gamesC, gamesD, gamesE])

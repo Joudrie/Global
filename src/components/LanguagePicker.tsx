@@ -3,7 +3,7 @@ import type { ComponentType, CSSProperties } from "react"
 import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { LineIcon, CheckIcon, ChevronDownIcon } from "./icons"
 import FlagImage from "./FlagImage"
-import { LANGUAGES, chooseLanguage, lang, languageChosen, languageFlag, languageNoteSeen, languageOffered, languageSheetOpened, markLanguageNoteSeen, markLanguageOffered, markLanguageSheetOpened, pickedAutomatically, t } from "../i18n"
+import { LANGUAGES, chooseLanguage, lang, languageChosen, languageFlag, languageNoteSeen, languageOffered, languageSheetOpened, markLanguageNoteSeen, markLanguageOffered, markLanguageSheetOpened, pickedAutomatically, pickerLanguages, t } from "../i18n"
 import type { Language } from "../i18n"
 import { languageNudge } from "../i18n/hint"
 import { reportHref, REPORT_EMAIL } from "../i18n/report"
@@ -12,7 +12,10 @@ import { reportHref, REPORT_EMAIL } from "../i18n/report"
    by someone who reads no English: the universal "A文" sign, and every
    language written in itself beside its flag ("Deutsch" with Germany's flag,
    or Austria's for a browser set to de-AT: languageFlag()).
-   Choosing one saves it and reloads the page in that language.
+   Choosing one saves it and reloads the page in that language. A hidden
+   language (still being translated: languages.ts → hidden) is never listed,
+   unless a ?lang= link has put the player in it: then it shows as the
+   language in use, with the others below it as the way back.
    - LanguageButton: "A文" and the current flag in the top bar of every main
      tab; it opens the language sheet, the rows in a sheet. A dot on it
      nudges a player whose device suggests another language (../i18n/hint.ts)
@@ -40,15 +43,16 @@ function languageWord(): string {
   return word === "Language" ? word : `${word} · Language`
 }
 
-/** Every language, each in its own name with its flag; the current one
- *  checked. `onChosen` runs when the player picks the language already in
- *  use (any other reloads the page). */
+/** Every offered language, each in its own name with its flag; the current
+ *  one checked (a hidden one too, once a link has chosen it). `onChosen` runs
+ *  when the player picks the language already in use (any other reloads the
+ *  page). */
 export function LanguageList({ compact = false, onChosen }: { compact?: boolean; onChosen?: () => void }) {
   const [switching, setSwitching] = useState<string | null>(null)
   const now = lang()
   return (
     <ul role="list" style={{ listStyle: "none", margin: 0, padding: 0, borderRadius: 14, overflow: "hidden", background: T.surface, border: `1px solid ${T.line}` }}>
-      {LANGUAGES.map((l, i) => {
+      {pickerLanguages(now).map((l, i) => {
         const on = l.code === now
         const busy = switching === l.code
         return (

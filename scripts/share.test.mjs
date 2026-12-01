@@ -71,6 +71,27 @@ test('in German: the title, "pts" and the day in German; the link and the square
   }
 })
 
+test('in every language: its words, its numbers and its day; the link and the squares as they are', async () => {
+  const I = await src('i18n/index.ts')
+  const { fullPack } = await src('i18n/packs.ts')
+  const { LANGUAGES } = await src('i18n/languages.ts')
+  for (const l of LANGUAGES.filter(x => x.load)) {
+    I.usePack(l.code, await fullPack(l.code))
+    try {
+      const t = shareResultText({ id: 'flagle', title: 'Daily Game', score: 3, total: 6, points: 1240, date: '2026-11-30', rounds: [true, false, true] })
+      const lines = t.split('\n')
+      assert.equal(lines.at(-1), 'https://globalio.app/play/flagle/', `${l.code}: the link never changes`)
+      assert.equal(lines[2], `${RIGHT}${WRONG}${RIGHT}`, l.code)
+      assert.equal(lines[0], `\u{1F30D} Globalio · ${I.t('Daily Game')} · ${shareDate('2026-11-30')}`, l.code)
+      assert.notEqual(I.t('Daily Game'), 'Daily Game', `${l.code}: the title in the language`)
+      assert.notEqual(shareDate('2026-11-30'), 'Nov 30, 2026', `${l.code}: the day in the language`)
+      assert.equal(lines[1], `3/6 · ${I.t('{n} pts', { n: I.num(1240) })}`, l.code)
+    } finally {
+      I.usePack('en', null)
+    }
+  }
+})
+
 test('every game links to its page (or ?play=<id>) on globalio.app, and the app opens that id', () => {
   for (const g of [...GAMES, { id: 'daily' }, { id: 'quickplay' }, ...Object.keys(RENAMED).map(id => ({ id }))]) {
     const t = shareResultText({ id: g.id, title: g.title ?? g.id, score: 1, total: 2 })

@@ -1,7 +1,7 @@
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { LineIcon } from "./icons"
 import type { Quest } from "../profile/achievements"
-import { t, lang, num } from "../i18n"
+import { t, lang, locale, num } from "../i18n"
 
 /* One quest in the quest log (./AchievementsScreen.tsx) and on the You tab's
    Quest log card: the badge's icon, its name, what to do, and a thin meter
@@ -11,7 +11,7 @@ import { t, lang, num } from "../i18n"
    (data/achievements.ts marks them with msg()) and the meter's label
    ("Best", a region). */
 
-const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : lang(), { day: "numeric", month: "short", year: "numeric" })
+const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : locale(), { day: "numeric", month: "short", year: "numeric" })
 
 function Face({ icon, state }: { icon: string; state: Quest["state"] }) {
   const look = state === "done"

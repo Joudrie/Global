@@ -21,7 +21,6 @@ import { LineIcon } from "./icons"
 import FlagImage from "./FlagImage"
 import { t, msg, num } from "../i18n"
 import { nameOf } from "../i18n/places"
-import { caseOf } from "../i18n/countryCase"
 
 /* Flag Identifier — someone saw a flag (on the drive, on TV) and can't look
    it up, so they rebuild it from memory: what kind of flag it might be, its
@@ -497,7 +496,7 @@ function ResultRow({ m, open, onToggle }: { m: Match; open: boolean; onToggle: (
       </button>
       {open && (
         <div id={panel} style={{ padding: "4px 12px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
-          <FlagThumb entry={e} full alt={t("Flag of {country}", { country: country ? caseOf(country, "dat") : e.name })} style={{ width: "100%", maxWidth: 320, height: "auto", maxHeight: 240, borderRadius: 6, border: `1px solid ${T.line}`, display: "block", objectFit: "contain" }} />
+          <FlagThumb entry={e} full alt={t("Flag of {country}", { country: name })} style={{ width: "100%", maxWidth: 320, height: "auto", maxHeight: 240, borderRadius: 6, border: `1px solid ${T.line}`, display: "block", objectFit: "contain" }} />
           {note && <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: T.muted }}>{note}</p>}
           {href && (
             <a href={href} className="fi-link"

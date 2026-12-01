@@ -41,12 +41,19 @@ interface Round { target: FlagRecord; clues: string[] }
 // A tip that names the country ("the Bolivian coat of arms", "a map of
 // Kosovo", "Chad's is a darker indigo") would hand over the answer, so such
 // tips are left out. A name word's stem is enough to catch "Omani", "Fijian".
-// The shown tip may be German (de/facts.ts), so it's checked against the German
-// name too ("spanischen Wappen").
-const NAME_FILLER = /^(and|the|of|republic|islands?|saint|north|south|east|west|united|democratic|central|guinea|kingdom|states)$/i
+// The shown tip may be translated (de/facts.ts, es/facts.ts), so it's checked
+// against the name in the language in use too ("spanischen Wappen",
+// "escudo español"). The words that don't tell a country apart are listed in
+// English and in each language Globalio speaks.
+const NAME_FILLER = new RegExp(`^(${[
+  "and|the|of|republic|islands?|saint|north|south|east|west|united|democratic|central|guinea|kingdom|states",
+  "und|der|die|das|von|republik|inseln|insel|sankt|nord|süd|ost|west|vereinigte|vereinigtes|demokratische|königreich|staaten",
+  "del|las|los|república|islas?|san|santa|santo|norte|sur|este|oeste|unidos?|democrática|central|reino|estados",
+].join("|")})$`, "iu")
+// A word's start: no letter before it (\b knows only ASCII: "Ägypten").
 function namesCountry(tip: string, name: string): boolean {
   return name.split(/[\s,()'’-]+/).filter(w => w.length > 3 && !NAME_FILLER.test(w))
-    .some(w => new RegExp(`\\b${w.slice(0, Math.max(4, w.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i").test(tip))
+    .some(w => new RegExp(`(?<!\\p{L})${w.slice(0, Math.max(4, w.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "iu").test(tip))
 }
 
 function buildRounds(): Round[] {

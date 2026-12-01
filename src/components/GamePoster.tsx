@@ -240,6 +240,15 @@ const STAMPS_IN: Record<string, { stamps: Record<string, Partial<{ [K in keyof S
     // The corner stamp on Abroad's poster: label, name, name's size and width.
     cities: ["+ STÄDTE", "VENEDIG", 6, 23],
   },
+  es: {
+    stamps: {
+      citiesabroad: { pill: { label: "ESPAÑOL", name: "VENECIA", lang: "es", size: 10.5, width: 42 } },
+      countriesabroad: { pill: { label: "ESPAÑOL", name: "ALEMANIA", lang: "es", size: 9.6, width: 46 } },
+      nativenames: { rect: { label: "FINLANDIA" }, circle: { label: "JAPÓN" }, pill: { label: "HUNGRÍA" } },
+      demonyms: { rect: { label: "DE", name: "NÁPOLES", lang: "es", sub: "ITALIA" }, pill: { label: "EN INGLÉS" } },
+    },
+    cities: ["+ CIUDADES", "VENECIA", 6, 23],
+  },
 }
 function stampsFor(id: string): Stamps {
   const base = ABROAD_STAMPS[id] ?? ABROAD_STAMPS.citiesabroad
