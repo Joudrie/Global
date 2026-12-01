@@ -16,7 +16,7 @@ import { LineIcon } from './icons'
 import { ChevronDown, Crown, X } from 'lucide-react'
 import { FlagImg, FlagHistoryCard, HistoryBrowser } from './CodexHistory'
 import RemixButton from './RemixButton'
-import { nameOf, placeName } from '../i18n/places'
+import { nameOf, placeName, regionName } from '../i18n/places'
 import { t } from '../i18n'
 
 // One country's Codex entry, opened beneath its row in the Codex list. Its own
@@ -271,10 +271,12 @@ function UKNationsSection() {
                     style={{ width: 46, height: 30, objectFit: 'contain', borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0, background: T.surfaceHi }}
                     onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{placeName(nation.name)}</div>
-                    <div className="text-xs truncate" style={{ color: T.muted, marginTop: 1 }}>{nation.emblem}</div>
+                    <div className="font-semibold text-sm" style={{ color: T.text, lineHeight: 1.25, overflowWrap: 'break-word' }}>{placeName(nation.name)}</div>
+                    {/* The count sits under the name, so the name keeps the row's width at 320px ("Inglaterra"). */}
+                    <div className="text-xs" style={{ color: T.muted, marginTop: 1, lineHeight: 1.35 }}>
+                      {t(nation.emblem)} · <span style={{ color: ink(T.violet, over(T.violet, 0.06, T.surface)), fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{t(['{n} flag', '{n} flags'], { n: nation.flagHistory.length })}</span>
+                    </div>
                   </div>
-                  <span className="text-xs" style={{ color: ink(T.violet, over(T.violet, 0.06, T.surface)), fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{t(['{n} flag', '{n} flags'], { n: nation.flagHistory.length })}</span>
                   <ChevronDown size={15} color={T.violet} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
                     style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                 </button>
@@ -449,7 +451,7 @@ function SubRegionTile({ sr, confirmedNoFlags, onSelect, selected }: { sr: SubRe
       }
       {/* Hyphenate long names ("Aberdeen-shire") where the browser can, rather
           than splitting them at any letter ("Aberdeenshi / re"). */}
-      <span style={{ fontSize: 8.5, color: selected ? ink(T.green, over(T.green, 0.12, T.surfaceHi)) : T.muted, textAlign: 'center', lineHeight: 1.2, wordBreak: 'break-word', hyphens: 'auto', WebkitHyphens: 'auto' }}>{sr.name}</span>
+      <span style={{ fontSize: 8.5, color: selected ? ink(T.green, over(T.green, 0.12, T.surfaceHi)) : T.muted, textAlign: 'center', lineHeight: 1.2, wordBreak: 'break-word', hyphens: 'auto', WebkitHyphens: 'auto' }}>{regionName(sr.name)}</span>
     </>
   )
   const colStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }
@@ -481,17 +483,17 @@ function SubDetailPanel({ sr, facts, onClose }: { sr: SubRegion; facts: Facts | 
     <div ref={ref} style={{ marginBottom: 14, padding: 12, borderRadius: 12, background: T.surface, border: `1px solid ${tint(T.green, 0.4)}`, scrollMarginTop: 12 }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
         {sr.flagUrl && (
-          <img src={sr.flagUrl} alt={sr.name}
+          <img src={sr.flagUrl} alt={regionName(sr.name)}
             style={{ width: 128, aspectRatio: '3/2', objectFit: 'contain', borderRadius: 6, border: `1px solid ${T.line}`, background: T.surfaceHi, flexShrink: 0 }} />
         )}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="font-semibold text-sm" style={{ color: T.text }}>{sr.name}</div>
+          <div className="font-semibold text-sm" style={{ color: T.text }}>{regionName(sr.name)}</div>
           <p className="text-xs" style={{ color: T.muted, lineHeight: 1.6, marginTop: 5 }}>
             {facts && (facts.curatedFact(sr.name) ?? facts.pickPhrase(sr.name, [
-              t('The flag of {name}.', { name: sr.name }),
-              t("{name} — one of this country's subdivisions.", { name: sr.name }),
-              t('The regional flag of {name}.', { name: sr.name }),
-              t('The banner of {name}.', { name: sr.name }),
+              t('The flag of {name}.', { name: regionName(sr.name) }),
+              t("{name} — one of this country's subdivisions.", { name: regionName(sr.name) }),
+              t('The regional flag of {name}.', { name: regionName(sr.name) }),
+              t('The banner of {name}.', { name: regionName(sr.name) }),
             ]))}
           </p>
           {sr.flagUrl && commonsSource(sr.flagUrl) && (
@@ -531,7 +533,7 @@ function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlag
         </p>
         {/* A bulleted list in two columns, not a run of "A · B · C" */}
         <ul style={{ margin: '8px 0 0', paddingLeft: 18, columns: subRegions.length > 6 ? 2 : 1, columnGap: 20, fontSize: 12.5, lineHeight: 1.6, color: T.text }}>
-          {subRegions.map(sr => <li key={sr.code} style={{ breakInside: 'avoid' }}>{sr.name}</li>)}
+          {subRegions.map(sr => <li key={sr.code} style={{ breakInside: 'avoid' }}>{regionName(sr.name)}</li>)}
         </ul>
       </div>
     )
@@ -542,7 +544,7 @@ function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlag
   }
   const groups: { label: string; items: SubRegion[] }[] = []
   for (const sr of subRegions) {
-    const label = sr.group ?? t('Other')
+    const label = sr.group ? regionName(sr.group) : t('Other')
     let g = groups.find(g => g.label === label)
     if (!g) { g = { label, items: [] }; groups.push(g) }
     g.items.push(sr)

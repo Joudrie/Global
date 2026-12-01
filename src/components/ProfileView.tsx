@@ -330,7 +330,8 @@ function Counts({ data, achievements, onAchievements, onFlags }: { data: Profile
   const face = (n: number, label: string) => (
     <>
       <span style={{ fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums", fontWeight: 700, fontSize: 18, lineHeight: "24px", color: T.text, whiteSpace: "nowrap" }}>{fmt(n)}</span>
-      <span className="pf-count-label" style={{ fontSize: 12, lineHeight: "16px", color: T.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{label}</span>
+      {/* A longer label wraps ("Banderas aprendidas") rather than being cut off. */}
+      <span className="pf-count-label" style={{ fontSize: 12, lineHeight: "16px", color: T.muted, overflowWrap: "break-word", maxWidth: "100%" }}>{label}</span>
     </>
   )
   const box: CSSProperties = { minWidth: 0, minHeight: 44, padding: "4px 0", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", textAlign: "left" }

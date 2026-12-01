@@ -243,9 +243,10 @@ export default function FlagGridScreen({ onBack, onFinish }: Props) {
                   }}
                   placeholder={t("Type a country")} autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="go"
                   aria-autocomplete="list" aria-controls={drop && matches.length > 0 ? "fg-drop" : undefined}
-                  style={{ flex: 1, minWidth: 0, height: 52, padding: "0 16px", borderRadius: 12, fontSize: 17, fontWeight: 600, color: T.text,
+                  style={{ flex: 1, minWidth: 0, height: 52, padding: "0 12px", borderRadius: 12, fontSize: 16, fontWeight: 600, color: T.text,
                     background: T.surface, border: `1.5px solid ${note?.bad ? T.danger : selRules ? ACC : T.line}` }} />
-                <PrimaryButton type="submit" accent={ACC} disabled={!typed.trim()} style={{ width: "auto", flexShrink: 0 }}>{t("Check")}</PrimaryButton>
+                {/* Snug padding, so a longer word ("Comprobar", "Prüfen") leaves the box room for its placeholder at 320px. */}
+                <PrimaryButton type="submit" accent={ACC} disabled={!typed.trim()} style={{ width: "auto", flexShrink: 0, padding: "0 14px" }}>{t("Check")}</PrimaryButton>
                 {drop && matches.length > 0 && (
                   <div id="fg-drop" className="fg-drop" role="listbox" aria-label={t("Countries")}
                     style={{ position: "absolute", left: 0, right: 0, top: "100%", marginTop: 4, zIndex: 10, borderRadius: 12, overflow: "hidden",

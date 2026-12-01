@@ -702,7 +702,7 @@ const part: PackPart = {
     // ── Flag Fusion (and utils/flagFusion.ts) ──────────────────────────────
     "Structure": "Aufbau",
     "Famous flags": "Bekannte Flaggen",
-    "Better known": "Weniger bekannt",
+    "Lesser known": "Weniger bekannt",
     "Obscure flags": "Exotische Flaggen",
     "Country": "Land",
     "How it works": "So geht’s",
