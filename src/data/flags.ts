@@ -230,7 +230,7 @@ export const FLAGS: FlagRecord[] = [
   f('WS','Samoa','Oceania',['TW'],'Red with a blue rectangle in the upper left containing five white stars of the Southern Cross.','In 2011 Samoa moved to the west of the International Date Line, skipping 30 December entirely, so it is now one of the first countries to see each new day.'),
   f('SB','Solomon Islands','Oceania',['TZ','NA'],'Diagonal blue-green split with a yellow stripe and five white stars on the blue section.','The Solomon Islands was the site of some of the fiercest naval battles of World War II.'),
   f('TO','Tonga','Oceania',['CH','GE'],'Red with a white canton containing a red Greek cross.','Tonga is the only Pacific Island nation that was never fully colonised by a European power.'),
-  f('TV','Tuvalu','Oceania',['AU','FJ','NZ','GB'],'Light blue with the Union Jack in the canton and nine yellow stars representing the nine atolls.','Tuvalu is the world\'s fourth-smallest country and one of the most threatened by rising sea levels.'),
+  f('TV','Tuvalu','Oceania',['AU','FJ','NZ','GB'],'Light blue with the Union Jack in the canton and nine yellow stars, one for each of its nine islands.','Tuvalu is the world\'s fourth-smallest country and one of the most threatened by rising sea levels.'),
   f('VU','Vanuatu','Oceania',['ZA'],'Horizontal red-over-green split by a black triangle at the hoist with a yellow boar\'s tusk emblem.','The curled boar\'s tusk on Vanuatu\'s flag is a symbol of prosperity, and the two namele leaves inside it stand for peace.'),
 ]
 

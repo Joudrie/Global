@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "Tuvalu's stars",
+    items: [
+      "Tuvalu's flag tip now says its nine stars stand for its nine islands: six are atolls and three are reef islands.",
+    ],
+  },
+  {
+    date: "2026-12-01",
     title: "Globalio en español",
     items: [
       "Globalio now speaks Spanish: every game, the Codex, the facts and the news. Phones set to Spanish open in Spanish, with your own country's flag on the language button (Mexico, Argentina, Spain…).",

@@ -999,8 +999,8 @@ const part: PackPart = {
     "Tonga is the only Pacific Island nation that was never fully colonised by a European power.":
       "Tonga ist der einzige pazifische Inselstaat, der nie vollständig von einer europäischen Macht kolonisiert wurde.",
     // TV Tuvalu
-    "Light blue with the Union Jack in the canton and nine yellow stars representing the nine atolls.":
-      "Hellblau mit dem Union Jack im Obereck und neun gelben Sternen für die neun Atolle.",
+    "Light blue with the Union Jack in the canton and nine yellow stars, one for each of its nine islands.":
+      "Hellblau mit dem Union Jack im Obereck und neun gelben Sternen für die neun Inseln.",
     "Tuvalu is the world's fourth-smallest country and one of the most threatened by rising sea levels.":
       "Tuvalu ist das viertkleinste Land der Welt und eines der am stärksten vom steigenden Meeresspiegel bedrohten.",
     // VU Vanuatu
