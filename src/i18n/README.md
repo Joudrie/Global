@@ -1,8 +1,8 @@
 # Translations (src/i18n)
 
 Globalio is written in English. Other languages are dictionaries keyed by the
-English text. German and Spanish are complete and offered; Brazilian
-Portuguese follows the same path (hidden until it's done).
+English text. German, Spanish and Brazilian Portuguese are complete and
+offered; a new language follows the same path (hidden until it's done).
 
 ## How it works
 
@@ -199,33 +199,39 @@ plus each language's own spellings (`typedSpellings()`: German umlauts spelt
 out, Oesterreich), through `src/utils/pickOnEnter.ts`. A box built on another
 matcher should add `localNames(code)` and `typedSpellings()`.
 
-## Adding a language (Brazilian Portuguese, say)
+## Adding a language (French, say)
 
-Spanish went this way; follow it.
+Spanish and Brazilian Portuguese went this way; follow them.
 
-1. `languages.ts`: one entry, `{ code: "pt", name: "Português", flag: "br",
-   hidden: true, load: () => import("./pt"), loadData: () => import("./pt-data"), offer: [...] }`.
+1. `languages.ts`: one entry, `{ code: "fr", name: "Français", flag: "fr",
+   hidden: true, load: () => import("./fr"), loadData: () => import("./fr-data"), offer: [...] }`.
    The name is the language's own name; the flag is a `FlagImage` code (a
-   player's own region replaces it: pt-PT shows Portugal's). `offer` is the
+   player's own region replaces it: fr-CA shows Canada's). `offer` is the
    "also available" note in the language, copied from its dictionary's
    translations of `OFFER_KEYS` (the test checks the copy). Keep it `hidden`
-   until every part is done: its time zones in `zones.ts` start nudging, and
-   it joins the picker and the footer, the day `hidden` goes.
-2. `pt.ts`: copy `es.ts`'s shape, with every key of `de.ts`'s shell
-   translated. `pt-data.ts`: copy `es-data.ts`.
-3. `pt/places.ts`: check `Intl.DisplayNames(["pt"], { type: "region" })` for
+   until every part is done: its time zones in `zones.ts` (by country, for
+   the flag beside it) start nudging, and it joins the picker and the
+   footer, the day `hidden` goes.
+2. `fr.ts`: copy `pt.ts`'s shape, with every key of `de.ts`'s shell
+   translated. `fr-data.ts`: copy `pt-data.ts`.
+3. `fr/places.ts`: check `Intl.DisplayNames(["fr"], { type: "region" })` for
    all 197 countries and override only what's wrong, long or unstable;
    aliases people type; capitals and place names with standard forms.
-4. `pt/games-a.ts` … `games-e.ts`, `pt/facts.ts`, `pt/content.ts`: empty
+4. `fr/games-a.ts` … `games-e.ts`, `fr/facts.ts`, `fr/content.ts`: empty
    parts with the same header comments as German's. Each is filled with
    exactly the keys (and `screens`) of its German counterpart; the test
    enforces it.
-5. A glossary, `glossary-pt.md`, before translating the games.
+5. A glossary, `glossary-fr.md`, before translating the games.
 6. Language-specific helpers, where the language needs them: articles in
    `countryCase.ts`, rules after filling in `grammar.ts`, typed spellings in
    `places.ts`, language names in `utils/abroad.ts`, the Abroad games'
    examples and posters (`*_SAMPLES_IN`, `GamePoster.tsx → STAMPS_IN`), the
    words that don't tell a country apart (`countryNames.ts`, `DescribeItScreen.tsx`).
+7. A polish pass before `hidden` goes: the names from the data that German
+   writes as English does (states, cities, languages: see "Adding a
+   string"), the Abroad cities' names Wikidata gives the language but its
+   players don't use (`utils/citiesAbroad.ts → NOT_OURS`), every screen at
+   320px, and the glossary's record of the terms the translators settled.
 
 Nothing else needs to change: detection, the picker, the top bar's button,
 the content pages' footer and About page, `t()`, the tests and the matcher
@@ -257,8 +263,8 @@ form of address, typography and terms.
 ## Batches
 
 Each batch owns its files and its dictionary part, so batches (and
-languages) can run in parallel without touching the same file. German and
-Spanish are done; a new language fills the same parts:
+languages) can run in parallel without touching the same file. German,
+Spanish and Portuguese are done; a new language fills the same parts:
 
 - **A** (`games-a.ts`): learning and recall: the quiz engine, Flag Sets,
   Flashcards, Historical and Identity Flags, Province Roulette, Subdivision

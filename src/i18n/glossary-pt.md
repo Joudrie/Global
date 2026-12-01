@@ -578,8 +578,7 @@ English does). Patterns:
 - Facts must stay true: numbers, dates and names as in the English;
   Portuguese country and capital names from `pt/places.ts`, their articles
   from `countryCase.ts → PT`.
-- Check your screens at 320px with `?lang=pt` (Portuguese is hidden until
-  every part is done; the link opens it).
+- Check your screens at 320px with `?lang=pt` (or a Portuguese browser).
 
 ## Open questions
 
