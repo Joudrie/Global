@@ -685,7 +685,7 @@ const part: PackPart = {
     "Honduras's new Congress brought back the navy blue flag at its first session on 25 January 2026, ending four years of turquoise. The ruling National Party had promised the change. It isn't in the law yet: the 1949 decree that describes the flag still says turquoise, and a bill to make the darker blue official was filed in September 2026.":
       "Le nouveau Congrès du Honduras a rétabli le drapeau bleu marine lors de sa première session, le 25 janvier 2026, mettant fin à quatre années de turquoise. Le Parti national, au pouvoir, avait promis ce changement. Il n’est pas encore inscrit dans la loi : le décret de 1949 qui décrit le drapeau parle toujours de turquoise, et une proposition de loi visant à officialiser ce bleu plus foncé a été déposée en septembre 2026.",
     "Turquoise, 2022–2026":
-      "Turquoise, 2022–2026",
+      "Turquoise, de 2022 à 2026",
     "Navy, from 2026":
       "Bleu marine, depuis 2026",
     "Flag of Honduras, turquoise, 2022–2026":
