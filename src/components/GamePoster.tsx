@@ -7,6 +7,8 @@ import { LineIcon } from "./icons"
 import { LayoutIcon } from "./LayoutIcon"
 import FlagImage from "./FlagImage"
 import { FlagStudioArt } from "./FlagStudioArt"
+import { t, num, lang } from "../i18n"
+import { languageName } from "../i18n/places"
 
 /**
  * GamePoster — the art for a game card. Every poster *demonstrates* its game:
@@ -127,7 +129,8 @@ function FourGrid({ codes, ring, badge }: { codes: string[]; ring?: number; badg
 }
 
 // Two flags head-to-head with a VS seal (plus optional higher/lower arrows).
-// Spoken Here's poster: Switzerland's main languages (2021), as a donut.
+// Spoken Here's poster: Switzerland's main languages (2021), as a donut. The
+// labels are the languages' English names, shown with languageName().
 const POSTER_PIE = [
   { label: "German", pct: 62, color: "#2E64AD" },
   { label: "French", pct: 23, color: "#B4492B" },
@@ -222,11 +225,34 @@ const ABROAD_STAMPS: Record<string, { rect: StampText; circle: StampText; pill: 
     pill: { label: "YOU ARE A", name: "NEAPOLITAN", lang: "en", size: 9.6, width: 52 },
   },
 }
+// In another language, the stamps that speak the player's language say it in
+// theirs (the Abroad games and Native Names take answers in it; Demonyms asks
+// for the English word, so its pill says so). Sized per word, like the above.
+type Stamps = { rect: StampText; circle: StampText; pill: StampText }
+const STAMPS_IN: Record<string, { stamps: Record<string, Partial<{ [K in keyof Stamps]: Partial<StampText> }>>; cities: [string, string, number, number] }> = {
+  de: {
+    stamps: {
+      citiesabroad: { pill: { label: "DEUTSCH", name: "VENEDIG", lang: "de", size: 10.5, width: 42 } },
+      countriesabroad: { pill: { label: "DEUTSCH", name: "DEUTSCHLAND", lang: "de", size: 8, width: 52 } },
+      nativenames: { rect: { label: "FINNLAND" }, pill: { label: "UNGARN" } },
+      demonyms: { rect: { label: "AUS", name: "NEAPEL", lang: "de", sub: "ITALIEN" }, pill: { label: "AUF ENGLISCH" } },
+    },
+    // The corner stamp on Abroad's poster: label, name, name's size and width.
+    cities: ["+ STÄDTE", "VENEDIG", 6, 23],
+  },
+}
+function stampsFor(id: string): Stamps {
+  const base = ABROAD_STAMPS[id] ?? ABROAD_STAMPS.citiesabroad
+  const local = STAMPS_IN[lang()]?.stamps[id]
+  return local ? { rect: { ...base.rect, ...local.rect }, circle: { ...base.circle, ...local.circle }, pill: { ...base.pill, ...local.pill } } : base
+}
+
 // Abroad's poster is Countries Abroad's (Germany three ways: the cover people
 // recognise) with one more small stamp in the corner saying cities are in it too.
 function AbroadStamps({ id }: { id: string }) {
   const both = id === "abroad"
-  const { rect, circle, pill } = ABROAD_STAMPS[both ? "countriesabroad" : id] ?? ABROAD_STAMPS.citiesabroad
+  const { rect, circle, pill } = stampsFor(both ? "countriesabroad" : id)
+  const [citiesLabel, citiesName, citiesSize, citiesWidth] = STAMPS_IN[lang()]?.cities ?? ["+ CITIES", "VENICE", 6.4, 22]
   const sans = "'Inter', system-ui, sans-serif"
   const ink = { fill: "none", strokeWidth: 1.4 } as const
   const label = (y: number, text: string, color: string, size = 3.4) => (
@@ -262,8 +288,8 @@ function AbroadStamps({ id }: { id: string }) {
       {both && (
         <g transform="translate(122 60) rotate(7)" style={stamp}>
           <rect x={-15} y={-8} width={30} height={16} rx={2} stroke={T.green} fill="none" strokeWidth={1.1} />
-          {label(-2.4, "+ CITIES", T.green, 3)}
-          {name(4.4, "VENICE", T.green, 6.4, 22, "en")}
+          {label(-2.4, citiesLabel, T.green, 3)}
+          {name(4.4, citiesName, T.green, citiesSize, citiesWidth, lang())}
         </g>
       )}
     </svg>
@@ -699,7 +725,7 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
             {POSTER_PIE.filter(p => p.label).map(p => (
               <span key={p.label} style={{ display: "flex", alignItems: "center", gap: hero ? 6 : 3, fontSize: hero ? 13 : 8.5, fontWeight: 700, color: T.text, lineHeight: 1.1, whiteSpace: "nowrap" }}>
                 <span style={{ width: hero ? 9 : 6, height: hero ? 9 : 6, borderRadius: 2, background: p.color, flexShrink: 0 }} />
-                {p.label}{hero && <span style={{ fontWeight: 600, color: T.muted }}>{p.pct}%</span>}
+                {languageName({ name: p.label })}{hero && <span style={{ fontWeight: 600, color: T.muted }}>{t("{pct}%", { pct: num(p.pct) })}</span>}
               </span>
             ))}
           </div>

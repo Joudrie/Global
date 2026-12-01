@@ -23,6 +23,10 @@ const DE = (await src('i18n/de.ts')).default
 const { FLAGS } = await src('data/flags.ts')
 const { REGISTRY } = await src('ui/registry.ts')
 const PICK = await src('utils/pickOnEnter.ts')
+const BRIEFS = await src('data/designBriefs.ts')
+const { FLAG_FORMATS } = await src('utils/flagFormats.ts')
+const { STAR_SHAPES, PATTERNS } = await src('utils/starPatterns.ts')
+const { SYMBOLS, LAYOUTS } = await src('utils/flagStudio.ts')
 
 // Files whose own text is translated. A file marked "partly" has some of its
 // text still in English (a later batch owns the rest); its t() calls are checked.
@@ -60,6 +64,8 @@ export const CONVERTED = [
   'src/profile/friends.ts',               // partly: friendHeadline; the friend buttons are batch D
   'src/ui/answers.ts',
   'src/i18n/report.ts',
+  'src/components/GamePoster.tsx',        // the pie's labels and the stamps (per language, in the file)
+  'src/utils/resultShare.ts',             // the share text's words; the link and ids never change
 ]
 
 // Wave 2: each batch lists its converted files in its own block, so the
@@ -252,6 +258,25 @@ const DATA_KEYS = [
   'Globalio — Learn Every Flag in the World',
   // Explorer ranks (ProfileView.tsx → RANKS)
   ...[...read('src/components/ProfileView.tsx').matchAll(/\{ min: \d+, title: "([^"]+)" \}/g)].map(m => m[1]),
+  // Flag Studio's Daily Design Brief (data/designBriefs.ts): the themes, their
+  // flags' names and the rules (utils/designBrief.ts → ruleText)
+  ...BRIEFS.BRIEF_THEMES.flatMap(b => [b.title, b.name]),
+  ...Object.values(BRIEFS.SYMBOL_RULES).flatMap(r => [r.text, r.where]),
+  ...Object.values(BRIEFS.COLOUR_RULES),
+  ...Object.values(BRIEFS.LAYOUT_INFO).map(l => l.text).filter(Boolean),
+  // Flag Studio's other sizes (utils/flagFormats.ts), stars, star patterns,
+  // symbols and blank layouts
+  ...FLAG_FORMATS.flatMap(f => [f.name, f.note]),
+  ...Object.values(STAR_SHAPES).map(s => s.name),
+  ...PATTERNS.map(p => p.name),
+  ...SYMBOLS.map(s => s.name),
+  ...LAYOUTS.map(l => l.name),
+  // The Codex galleries' region headings (data/codexGalleries.ts; CodexScreen → RegionHeader)
+  'the Middle East', 'the Indian subcontinent', 'the Americas (indigenous)', 'the Americas (modern)',
+  'multiethnic/multicultural states and regions', 'Europe & Caucasus', 'Predecessor & former states',
+  'Global', 'Transcontinental', 'Global · Multi-sport', 'Global · Single sport', 'Cultural and linguistic',
+  // The example profile's bio (profile/demo.ts, translated in YouTab.tsx)
+  (await src('profile/demo.ts')).demoProfile(0).player.bio,
 ]
 
 test('every t("…") in a converted file has a German translation', () => {
@@ -262,7 +287,7 @@ test('every t("…") in a converted file has a German translation', () => {
   assert.deepEqual(missing, [], 'add these to src/i18n/de.ts (or the batch file in src/i18n/de/)')
 })
 
-test('every game title, subtitle, shelf, region and rank has German (brand names map to themselves)', () => {
+test('every game title, subtitle, shelf, region, rank and Flag Studio data key has German (brand names map to themselves)', () => {
   const missing = DATA_KEYS.filter(k => !(k in DE.messages))
   assert.deepEqual(missing, [])
 })
@@ -293,6 +318,38 @@ test('no German entry is empty, and none is left as a different key by mistake',
     const forms = typeof v === 'string' ? [v] : Object.values(v)
     for (const form of forms) assert.ok(form.trim(), `${k} is empty`)
   }
+})
+
+// The German parts in src/i18n/de/, read file by file (not merged).
+async function germanParts() {
+  const dir = path.join(ROOT, 'src/i18n/de')
+  const parts = []
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.ts')).sort())
+    parts.push([f, (await import(path.join(dir, f))).default])
+  return parts
+}
+
+test('no part in src/i18n/de/ redefines one of the shell\'s own keys (de.ts)', async () => {
+  // A part loads after the shell and would silently change it: reuse the
+  // shell's key instead, or change the wording in de.ts.
+  const { shellMessages } = await src('i18n/de.ts')
+  const again = []
+  for (const [f, part] of await germanParts())
+    for (const k of Object.keys(part.messages ?? {})) if (Object.hasOwn(shellMessages, k)) again.push(`${f}: "${k}"`)
+  assert.deepEqual(again, [], 'these keys are already in de.ts: delete them from the part')
+})
+
+test('a key in more than one part of src/i18n/de/ has the same German in each', async () => {
+  const seen = new Map()
+  const differ = []
+  for (const [f, part] of await germanParts()) {
+    for (const [k, v] of Object.entries(part.messages ?? {})) {
+      const before = seen.get(k)
+      if (before && JSON.stringify(before[1]) !== JSON.stringify(v)) differ.push(`"${k}": ${before[0]} ${JSON.stringify(before[1])} ≠ ${f} ${JSON.stringify(v)}`)
+      if (!before) seen.set(k, [f, v])
+    }
+  }
+  assert.deepEqual(differ, [], 'pick the better wording and use it in every file')
 })
 
 test('the parts of the German dictionary never give one key two translations', async () => {

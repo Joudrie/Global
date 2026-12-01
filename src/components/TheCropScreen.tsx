@@ -142,7 +142,7 @@ function TheCropScreenGame({ onBack , onReplay }: Props & { onReplay: () => void
         {/* Result card */}
         {phase === "result" ? (
           <div className="w-full max-w-sm flex flex-col gap-3">
-            <ResultCard share={{ score: solved ? `Found in ${wrongGuesses + 1}` : "Fully revealed", rounds: [...Array.from({ length: wrongGuesses }, () => false), ...(solved ? [true] : [])] }}>
+            <ResultCard share={{ score: solved ? t("Found in {n}", { n: wrongGuesses + 1 }) : t("Fully revealed"), rounds: [...Array.from({ length: wrongGuesses }, () => false), ...(solved ? [true] : [])] }}>
               <ResultHeader icon={solved ? "target" : "x"} accent={solved ? T.green : T.danger}
                 title={nameOf(target)}
                 score={solved ? t(["Found in {n} guess!", "Found in {n} guesses!"], { n: wrongGuesses + 1 }) : t("Fully revealed. Better luck next time.")} />

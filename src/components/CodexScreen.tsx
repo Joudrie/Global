@@ -19,6 +19,8 @@ import { useBackToClose } from '../utils/backClose'
 import { keepTabInside } from '../utils/focusTrap'
 import RemixButton from './RemixButton'
 import { t, num, lang } from '../i18n'
+import { tr } from '../i18n/react'
+import { armsKind } from '../utils/whoseArms'
 import { capitalName, nameOf } from '../i18n/places'
 import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History, Shuffle } from 'lucide-react'
 
@@ -461,7 +463,7 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
                 <div className="flex items-center gap-3">
                   {f.noFlag ? (
                     <div style={{ width: 46, height: 30, borderRadius: 5, border: `1px dashed ${T.line}`, flexShrink: 0, background: T.surfaceHi, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <span style={{ fontSize: 7.5, fontWeight: 700, color: T.dim, textAlign: 'center', lineHeight: 1.1, textTransform: 'uppercase', letterSpacing: '0.03em' }}>No flag</span>
+                      <span style={{ fontSize: 7.5, fontWeight: 700, color: T.dim, textAlign: 'center', lineHeight: 1.1, textTransform: 'uppercase', letterSpacing: '0.03em' }}>{t('No flag')}</span>
                     </div>
                   ) : (
                     <img src={f.flagUrl} alt=""
@@ -607,7 +609,7 @@ function GalleryRow({ row, color, open, onToggle }: { row: GRow; color: string; 
         <div className="flex items-center gap-3">
           <div style={{ width: 46, height: 30, flexShrink: 0, borderRadius: 5, overflow: 'hidden', border: `1px solid ${T.line}`, background: T.surfaceHi, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {err
-              ? <span style={{ fontSize: 7, color: T.dim }}>no img</span>
+              ? <span style={{ fontSize: 7, color: T.dim }}>{t('no img')}</span>
               : <img src={galleryThumb(row.file)} alt="" loading="lazy" onError={() => setErr(true)} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />}
           </div>
           <div className="flex-1 min-w-0">
@@ -645,7 +647,7 @@ function RegionHeader({ label, count, icon: Icon, color, open, onToggle }: {
         style={{ minHeight: 44, background: 'transparent', borderBottom: `1px solid ${tint(T.line, 0.6)}` }}>
         <span className="flex items-center gap-2 min-w-0">
           {Icon && <Icon size={13} color={color} strokeWidth={1.6} absoluteStrokeWidth style={{ flexShrink: 0 }} />}
-          <span className="text-xs font-bold uppercase tracking-wider truncate" style={{ color: ink(color) }}>{label}</span>
+          <span className="text-xs font-bold uppercase tracking-wider truncate" style={{ color: ink(color) }}>{t(label)}</span>
           <span className="text-xs" style={{ color: T.dim, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{count}</span>
         </span>
         <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
@@ -668,7 +670,7 @@ function GalleryRegionBlock({ region, icon: Icon, color, open, onToggle, keyPref
         <div className="mt-1">
           {region.groups.map((g, gi) => (
             <div key={gi}>
-              {g.label && <div style={{ fontSize: 8.5, fontWeight: 700, color: ink(color), letterSpacing: '0.07em', textTransform: 'uppercase', margin: '9px 0 1px 4px' }}>{g.label}</div>}
+              {g.label && <div style={{ fontSize: 8.5, fontWeight: 700, color: ink(color), letterSpacing: '0.07em', textTransform: 'uppercase', margin: '9px 0 1px 4px' }}>{t(g.label)}</div>}
               {g.items.map((row, ii) => {
                 const k = `${keyPrefix}-${gi}-${ii}`
                 return <GalleryRow key={ii} row={row} color={color} open={openRow === k} onToggle={() => setOpenRow(openRow === k ? null : k)} />
@@ -747,8 +749,13 @@ function OrgCodexSection() {
 // emblem, or seal) instead of its flag; a row opens the current one large and
 // its former ones (CodexArms). Built by scripts/arms/fetch.mjs.
 const FLAG_BY_CODE = new Map(FLAGS.map(f => [f.code, f]))
-/** "Coat of arms of Albania" → "Coat of arms"; "State Emblem of India" → "State Emblem". */
-const armsTerm = (name: string) => name.replace(/ of (?!arms\b).*$/, '')
+/** "Coat of arms of Albania" → "Coat of arms"; "State Emblem of India" → "State Emblem".
+ *  In another language, the kind of thing (utils/whoseArms.ts), translated. */
+const armsTerm = (name: string) => {
+  if (lang() === 'en') return name.replace(/ of (?!arms\b).*$/, '')
+  const kind = armsKind(name)
+  return kind ? t(kind) : name
+}
 // Pale emblems (Afghanistan's) on a slate tile; same tone as CodexHistory's PALE_BACKING.
 const PALE_THUMB = tint(T.text, 0.32)
 
@@ -761,7 +768,7 @@ function ArmsCodexSection() {
   const regions = useMemo(() => {
     if (!arms) return []
     const rows = arms.map(a => ({ a, f: FLAG_BY_CODE.get(a.code)! })).filter(r => r.f)
-      .sort((x, y) => x.f.name.localeCompare(y.f.name))
+      .sort((x, y) => nameOf(x.f).localeCompare(nameOf(y.f), lang()))
     return REGION_ORDER.map(region => ({ region, rows: rows.filter(r => r.f.region === region) })).filter(g => g.rows.length)
   }, [arms])
   const allOpen = regions.length > 0 && openRegions.size === regions.length
@@ -786,7 +793,7 @@ function ArmsCodexSection() {
                 {regionOpen && (
                   <div className="mt-1">
                     {rows.map(({ a, f }) => (
-                      <ArmsRow key={a.code} arms={a} country={f.name} color={color}
+                      <ArmsRow key={a.code} arms={a} country={nameOf(f)} color={color}
                         open={openCode === a.code} onToggle={() => setOpenCode(c => (c === a.code ? null : a.code))} />
                     ))}
                   </div>
@@ -814,7 +821,7 @@ function ArmsRow({ arms: a, country, color, open, onToggle }: { arms: CountryArm
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{country}</div>
           <div className="truncate" style={{ color: open ? ink(T.muted, over(color, 0.07)) : T.muted, marginTop: 2, fontSize: 11 }}>
-            {armsTerm(a.name)}{a.unofficial && ' · unofficial'}{a.former.length > 0 && ` · ${a.former.length} former`}
+            {[armsTerm(a.name), a.unofficial && t('unofficial'), a.former.length > 0 && t('{n} former', { n: a.former.length })].filter(Boolean).join(' · ')}
           </div>
         </div>
         <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
@@ -848,7 +855,7 @@ function FormerStateFlagsSection() {
       {open && data && (
         <>
           <p className="text-xs px-1" style={{ color: T.muted, lineHeight: 1.6, margin: '10px 0' }}>
-            {states} states, A–Z, oldest flag first. Tap a flag to see when and why it changed, beside today's.
+            {t("{n} states, A–Z, oldest flag first. Tap a flag to see when and why it changed, beside today's.", { n: states })}
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gridAutoFlow: 'row dense', gap: 8 }}>
             {data.FORMER_STATE_FLAGS.map(x => (
@@ -856,7 +863,7 @@ function FormerStateFlagsSection() {
                 <StateFlagTile flag={x} color={color} open={openId === x.id} onToggle={() => setOpenId(id => (id === x.id ? null : x.id))} />
                 {openId === x.id && (
                   <StateFlagDetail flag={x} current={data.CURRENT_STATE_FLAGS[x.state]} color={color}
-                    title={data.stateFlagTitle(x)} commons={data.commonsPage(x.file)} licenceUrl={data.licenceUrl(x.licence)} />
+                    title={stateFlagTitle(x)} commons={data.commonsPage(x.file)} licenceUrl={data.licenceUrl(x.licence)} />
                 )}
               </Fragment>
             ))}
@@ -868,6 +875,9 @@ function FormerStateFlagsSection() {
 }
 
 const yearsOf = (x: { from: number; to: number }) => `${x.from}–${x.to}`
+/** "Georgia state flag (1879–1902)", as data/formerStateFlags.ts → stateFlagTitle writes it, in the language in use. */
+const stateFlagTitle = (x: FormerStateFlag) =>
+  x.side ? t('{state} state flag, reverse ({years})', { state: x.state, years: yearsOf(x) }) : t('{state} state flag ({years})', { state: x.state, years: yearsOf(x) })
 
 function StateFlagTile({ flag: x, color, open, onToggle }: { flag: FormerStateFlag; color: string; open: boolean; onToggle: () => void }) {
   return (
@@ -880,7 +890,7 @@ function StateFlagTile({ flag: x, color, open, onToggle }: { flag: FormerStateFl
       </div>
       <div className="font-semibold truncate" style={{ color: T.text, fontSize: 12, marginTop: 6 }}>{x.state}</div>
       <div style={{ color: T.muted, fontSize: 11, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>
-        {yearsOf(x)}{x.side === 'reverse' && ' · back'}
+        {yearsOf(x)}{x.side === 'reverse' && ` · ${t('back')}`}
       </div>
     </button>
   )
@@ -900,24 +910,24 @@ function StateFlagDetail({ flag: x, current, color, title, commons, licenceUrl }
             <img src={commonsThumb(x.flagUrl, 480)} alt={title} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
           </div>
           <figcaption className="text-xs" style={{ color: T.muted, marginTop: 6, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>
-            {yearsOf(x)}{x.side === 'reverse' && ' · back of the flag'}
+            {yearsOf(x)}{x.side === 'reverse' && ` · ${t('back of the flag')}`}
           </figcaption>
         </figure>
         {current && (
           <figure style={{ flex: '1 1 100px', margin: 0, minWidth: 0 }}>
             <div style={box}>
-              <img src={commonsThumb(current.flagUrl, 320)} alt={`Today's flag of ${x.state}`} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+              <img src={commonsThumb(current.flagUrl, 320)} alt={t("Today's flag of {state}", { state: x.state })} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
             </div>
             <figcaption className="text-xs" style={{ color: T.muted, marginTop: 6 }}>
-              Today's flag, since <span style={{ fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{current.since}</span>
+              {tr("Today's flag, since {year}", { year: <span style={{ fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{current.since}</span> })}
             </figcaption>
           </figure>
         )}
       </div>
-      <h4 className="geo-display font-bold text-sm" style={{ color: T.text, margin: '12px 0 4px' }}>Flag of {x.state}{x.side === 'reverse' ? ' (back)' : ''}</h4>
+      <h4 className="geo-display font-bold text-sm" style={{ color: T.text, margin: '12px 0 4px' }}>{x.side === 'reverse' ? t('Flag of {state} (back)', { state: x.state }) : t('Flag of {state}', { state: x.state })}</h4>
       <p className="text-xs" style={{ color: T.muted, lineHeight: 1.65, margin: 0 }}>{x.note}</p>
       <p className="text-xs" style={{ color: T.dim, lineHeight: 1.6, marginTop: 8, overflowWrap: 'anywhere' }}>
-        Image: <a href={commons} target="_blank" rel="noopener noreferrer" style={link}>Wikimedia Commons ↗</a>
+        {t('Image:')} <a href={commons} target="_blank" rel="noopener noreferrer" style={link}>Wikimedia Commons ↗</a>
         {x.author && <> · {x.author}</>}
         {' · '}
         {licenceUrl ? <a href={licenceUrl} target="_blank" rel="noopener noreferrer" style={{ ...link, whiteSpace: 'nowrap' }}>{x.licence}</a> : x.licence}

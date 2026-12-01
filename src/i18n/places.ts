@@ -8,7 +8,7 @@
 // Typed answers: localNames() gives the names a player of this language may
 // type for a country (the shown name and its aliases); utils/pickOnEnter.ts
 // adds them to the English names, so either language's name is right.
-import { currentPack, lang } from "./index"
+import { currentPack, lang, t } from "./index"
 
 const display = new Map<string, Intl.DisplayNames | null>()
 function regionNames(code: string): Intl.DisplayNames | null {
@@ -50,6 +50,16 @@ export function placeName(english: string): string {
 /** A capital, keyed by its English name in src/data/capitals.ts. */
 export function capitalName(english: string): string {
   return currentPack()?.capitals[english] ?? english
+}
+
+/** A language's name in the language in use, keyed by its English name
+ *  (data/languages.ts, data/languageShares.ts). A language that shares its
+ *  English name with a place ("Silesian" is also a Polish region) is keyed
+ *  "<name> (language)" so the two can differ; the plain name is the fallback. */
+export function languageName(l: { name: string }): string {
+  const key = `${l.name} (language)`
+  const own = t(key)
+  return own !== key ? own : t(l.name)
 }
 
 /** A German umlaut spelt out, as people type it without the key: Österreich → Oesterreich. */

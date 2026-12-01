@@ -124,7 +124,7 @@ const part: PackPart = {
 
     // ── Historical and Identity Flags ──
     "Historical Flag": "Historische Flagge",
-    "{points} pts · max {max}": "{points} Punkte · max. {max}",
+    "{points} pts · max {max}": "{points} Pkt. · max. {max}",
     "Which vanished state flew this flag?": "Welcher untergegangene Staat führte diese Flagge?",
     "mystery historical flag": "Gesuchte historische Flagge",
     "Identity Flag": "Identitätsflagge",
@@ -286,7 +286,7 @@ const part: PackPart = {
     "Keep exploring!": "Entdeck weiter!",
 
     // ── Continent Sort ──
-    "{time} left": "noch {time}",
+    "{time} left": "Noch {time}",
     "Sorted": "Sortiert",
     "Which region?": "Welche Region?",
     "Time's up": "Zeit abgelaufen",
@@ -776,6 +776,13 @@ const part: PackPart = {
     "Shymkent": "Schymkent",
     "Mazar-i-Sharif": "Masar-e Scharif",
     "Zanzibar City": "Sansibar-Stadt",
+
+    // ── The shared result text (Province Roulette, Gauntlet) ───────────────
+    "{n} spins": { one: "{n} Runde", other: "{n} Runden" },
+    "{region} run": "{region}",
+    "one life": "ein Leben",
+    "All {n} flags": "Alle {n} Flaggen",
+    "no mistakes": "ohne Fehler",
   },
   screens: [
     "flags", "flashcards", "historical", "identity", "provinceroulette", "substumper", "funfact", "worldcup",

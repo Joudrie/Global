@@ -9,9 +9,14 @@
 // Short (at most SHARE_MAX characters), spoiler-free (a game passes numbers
 // and right/wrong marks, never the answers) and ending in a link that opens
 // the same game. Pure, with no DOM, so scripts/share.test.mjs can test it.
+//
+// In another language the words are that language's (the game's title, "pts",
+// the day, the quiz's flavour line); the link, ids and analytics names never
+// change.
 
 import type { ShareResult } from "./storage"
 import { GAMES, TOOLS } from "../ui/registry"
+import { t, msg, num, lang } from "../i18n"
 
 /** The production site. Share links always point here, even from the test
  *  site: that's where a friend should land. Origin and path are one literal
@@ -71,11 +76,18 @@ export interface ShareResultInput {
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-/** "2026-11-30" → "Nov 30, 2026" (anything else is shown as given). */
+/** "2026-11-30" → "Nov 30, 2026", in German "30. Nov. 2026" (anything else
+ *  is shown as given). */
 export function shareDate(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
   if (!m || +m[2] < 1 || +m[2] > 12) return iso
-  return `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}`
+  const english = `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}`
+  if (lang() === "en") return english
+  try {
+    return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(lang(), { day: "numeric", month: "short", year: "numeric" })
+  } catch {
+    return english
+  }
 }
 
 /** Right/wrong marks as rows of squares; none past MAX_ROUNDS. */
@@ -86,19 +98,17 @@ export function roundRows(rounds: boolean[] | undefined): string[] {
   return rows
 }
 
-const plain = (n: number) => n.toLocaleString("en-US")
-
-/** The score line: "7/10 · 820 pts · Hard". */
+/** The score line: "7/10 · 820 pts · Hard" ("7/10 · 820 Pkt. · Schwer"). */
 export function scoreLine(r: ShareResultInput): string {
   const score = r.score == null || r.score === "" ? "" : r.total != null ? `${r.score}/${r.total}` : String(r.score)
-  const parts = [score, r.points != null ? `${plain(r.points)} pts` : "", ...(r.details ?? [])]
+  const parts = [score, r.points != null ? t("{n} pts", { n: num(r.points) }) : "", ...(r.details ?? [])]
   return parts.filter((p): p is string => typeof p === "string" && p.trim() !== "").join(" · ")
 }
 
 /** The whole share text, at most SHARE_MAX long: the grid goes first if it
  *  doesn't fit, then the score line is shortened. The link always stays. */
 export function shareResultText(r: ShareResultInput & { id: string; title: string }): string {
-  const head = ["\u{1F30D} Globalio", r.title, r.date ? shareDate(r.date) : ""].filter(Boolean).join(" · ")
+  const head = ["\u{1F30D} Globalio", t(r.title), r.date ? shareDate(r.date) : ""].filter(Boolean).join(" · ")
   const link = gameLink(r.id)
   let line = scoreLine(r)
   let grid = r.grid ?? roundRows(r.rounds)
@@ -117,23 +127,23 @@ export function shareResultText(r: ShareResultInput & { id: string; title: strin
 // ── Quiz results (the Daily Game, Quick Play, flag sets) ─────────────────
 // A distinct, Wordle-style flavour line for each score out of 10.
 const SHARE_PHRASES = [
-  "Blanked! 🌑 The atlas wins this round.", // 0
-  "A flicker of recognition 🌱",            // 1
-  "Finding my bearings 🧭",                 // 2
-  "The map's coming into focus 🗺️",        // 3
-  "Getting warmer 🚩",                      // 4
-  "Dead even with the flags ⚖️",            // 5
-  "More right than wrong 📈",               // 6
-  "Sharp eyes 🔥",                          // 7
-  "Flag connoisseur 🌟",                    // 8
-  "So close to flawless 🦅",                // 9
-  "Flawless! A true vexillologist 🏆",      // 10
+  msg("Blanked! 🌑 The atlas wins this round."), // 0
+  msg("A flicker of recognition 🌱"),            // 1
+  msg("Finding my bearings 🧭"),                 // 2
+  msg("The map's coming into focus 🗺️"),        // 3
+  msg("Getting warmer 🚩"),                      // 4
+  msg("Dead even with the flags ⚖️"),            // 5
+  msg("More right than wrong 📈"),               // 6
+  msg("Sharp eyes 🔥"),                          // 7
+  msg("Flag connoisseur 🌟"),                    // 8
+  msg("So close to flawless 🦅"),                // 9
+  msg("Flawless! A true vexillologist 🏆"),      // 10
 ]
 
 // Pick the flavour line for a score (scales to a 0-10 tier if the quiz isn't out of 10).
 export function scorePhrase(score: number, total: number): string {
   const idx = total === 10 ? score : Math.round((score / total) * 10)
-  return SHARE_PHRASES[idx] ?? ""
+  return SHARE_PHRASES[idx] ? t(SHARE_PHRASES[idx]) : ""
 }
 
 /** The game a saved quiz result links to. Results saved before they carried
@@ -154,7 +164,7 @@ export function quizShareText(result: ShareResult): string {
     score: result.score,
     details: [
       outOf ? scorePhrase(+outOf[1], +outOf[2]) : null,
-      daily && result.streak && result.streak > 1 ? `\u{1F525} ${result.streak}-day streak` : null,
+      daily && result.streak && result.streak > 1 ? `\u{1F525} ${t("{n}-day streak", { n: result.streak })}` : null,
     ],
     rounds: result.emojiGrid.map(e => e === RIGHT),
   })

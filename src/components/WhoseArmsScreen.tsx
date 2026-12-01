@@ -465,7 +465,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
     <>
       <ScreenHeader title={t(TITLE)} subtitle={t("Results · {level}", { level: t(TIER_META[tier].label) })} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
-        <ResultCard share={{ score, total: answers.length, details: [TIER_META[tier].label], rounds: answers.map(x => x.correct) }}>
+        <ResultCard share={{ score, total: answers.length, details: [t(TIER_META[tier].label)], rounds: answers.map(x => x.correct) }}>
           <ResultHeader icon={score >= answers.length / 2 ? "trophy" : "shield"} accent={score >= answers.length / 2 ? T.gold : ACC}
             eyebrow={beat ? t("New best") : all ? t("Every one") : undefined}
             title={t("{n} of {total} right", { n: score, total: answers.length })}

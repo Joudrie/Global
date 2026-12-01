@@ -6,7 +6,7 @@
 // Flag Forgery, Connections and Flagle are batch E's (games-e.ts).
 //
 // Terms used across these games (glossary-de.md): Obereck (canton),
-// Andreaskreuz (saltire, "Diagonal cross"), skandinavisches Kreuz, Streifen
+// Andreaskreuz (saltire, "Diagonal cross"), nordisches Kreuz, Streifen
 // (stripe and band), waagerecht / senkrecht, Trikolore, Dreieck am Mast
 // (hoist triangle), Schrägstreifen (diagonal band), Halbmond, Stern, Scheibe,
 // Wappen, Emblem, Doppeladler; colours as nouns ("Rot", "Weiß"), so every
@@ -16,7 +16,8 @@
 // stand alone ("{country}: …", "Gesucht war: {country}"), so no sentence
 // needs an article for "die Schweiz" or "die USA".
 //
-// Shared results (the share text) stay English, like the shell's.
+// The shared result text is in German too (utils/resultShare.ts); its link
+// never changes.
 // Rules and names: ../README.md and ../glossary-de.md.
 import type { PackPart } from "../types"
 
@@ -531,7 +532,7 @@ const part: PackPart = {
     "See result →": "Zum Ergebnis →",
 
     // ── Flag Families ──────────────────────────────────────────────────────
-    "Nordic Cross": "Skandinavisches Kreuz",
+    "Nordic Cross": "Nordisches Kreuz",
     "Centered Cross": "Kreuz in der Mitte",
     "Union Jack Canton": "Union Jack im Obereck",
     "Vertical Tricolor": "Senkrechte Trikolore",
@@ -613,7 +614,7 @@ const part: PackPart = {
     "The star sits perfectly upright — on the real flag it's turned on its side, with one point aimed straight at the crescent.": "Der Stern steht kerzengerade – auf der echten Flagge ist er gekippt, und eine Spitze zeigt genau auf den Halbmond.",
     "The Sun of May is a blank golden disc — the real sun wears a human face.": "Die Maisonne ist eine leere goldene Scheibe – die echte Sonne trägt ein menschliches Gesicht.",
     "The star has six points — Cuba's is a five-pointed star.": "Der Stern hat sechs Zacken – Kubas Stern hat fünf.",
-    "The cross sits dead centre — Norway's Nordic cross is shifted toward the hoist.": "Das Kreuz sitzt genau in der Mitte – Norwegens skandinavisches Kreuz ist zum Mast hin verschoben.",
+    "The cross sits dead centre — Norway's Nordic cross is shifted toward the hoist.": "Das Kreuz sitzt genau in der Mitte – Norwegens nordisches Kreuz ist zum Mast hin verschoben.",
     "The white roundel holds four stars — Burundi's carries three.": "Im weißen Kreis stehen vier Sterne – auf Burundis Flagge sind es drei.",
     "The central taegeuk shows blue over red — on the real flag the red half sits on top.": "Das Taegeuk in der Mitte zeigt Blau über Rot – auf der echten Flagge liegt die rote Hälfte oben.",
     "The star in the fly quarter points downward — on Panama's flag both stars stand upright.": "Der Stern im Viertel an der freien Seite zeigt nach unten – auf Panamas Flagge stehen beide Sterne aufrecht.",
@@ -761,7 +762,7 @@ const part: PackPart = {
     "Type a country into any box, then tap Guess. Fill one box or all three.": "Gib in ein beliebiges Feld ein Land ein und tippe auf „Raten“. Fülle ein Feld oder alle drei.",
     "A right box turns green and stays. Each wrong box uses one of your five wrong guesses for that flag.": "Ein richtiges Feld wird grün und bleibt. Jedes falsche Feld kostet einen deiner fünf Fehlversuche für diese Flagge.",
     "Name all three to solve the flag. Run out of guesses and it's over, but you keep the boxes you named.": "Benenne alle drei, um die Flagge zu lösen. Sind die Versuche aufgebraucht, ist die Flagge vorbei, aber deine richtigen Felder zählen.",
-    "When countries share a layout or a set of colours, each of them counts. Any plain Nordic cross is Denmark, Sweden or Finland; any flag in exactly the same colours is right.": "Teilen sich Länder einen Aufbau oder dieselben Farben, zählt jedes davon. Ein schlichtes skandinavisches Kreuz kann Dänemark, Schweden oder Finnland sein; jede Flagge in genau denselben Farben ist richtig.",
+    "When countries share a layout or a set of colours, each of them counts. Any plain Nordic cross is Denmark, Sweden or Finland; any flag in exactly the same colours is right.": "Teilen sich Länder einen Aufbau oder dieselben Farben, zählt jedes davon. Ein schlichtes nordisches Kreuz kann Dänemark, Schweden oder Finnland sein; jede Flagge in genau denselben Farben ist richtig.",
     "{part} points for each part you name, plus {spare} for every wrong guess left when you name all three. Five flags a game. Easy uses famous flags; Hard, obscure ones.": "{part} Punkte für jeden erkannten Teil, dazu {spare} für jeden übrigen Fehlversuch, wenn du alle drei erkennst. Fünf Flaggen pro Spiel. „Leicht“ nimmt bekannte Flaggen, „Schwer“ exotische.",
     "Got it": "Verstanden",
 
@@ -789,6 +790,21 @@ const part: PackPart = {
     "As on Cape Verde's flag.": "Wie auf der Flagge Kap Verdes.",
     "As on Venezuela's flag.": "Wie auf der Flagge Venezuelas.",
     "As on Syria's flag.": "Wie auf der Flagge Syriens.",
+
+    // ── The shared result text ─────────────────────────────────────────────
+    "Found in {n}": "Im {n}. Versuch gefunden",
+    "Fully revealed": "Ganz aufgedeckt",
+    "Level {n}": "Level {n}",
+    "{n}/{total} bands": "{n}/{total} Streifen",
+    "perfect": "perfekt",
+    "Not this time": "Diesmal nicht",
+    "{n}/{total} pieces": "{n}/{total} Teile",
+    "new best": "neuer Rekord",
+    "{n}/{total} flags solved": "{n}/{total} Flaggen gelöst",
+    "My champion: {name}": "Mein Sieger: {name}",
+    "Not solved": "Nicht gelöst",
+    "streak {n}": "Serie {n}",
+    "no wrong picks": "kein falscher Tipp",
   },
   screens: [
     "silhouette", "thecrop", "thepeel", "composer", "buildflag", "geopaint", "sketchflag", "flagoutline",

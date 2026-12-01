@@ -550,7 +550,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
     <>
       <ScreenHeader title={t("Spoken Here")} subtitle={t("Results · {level} · {mode}", { level: t(TIER_META[tier].label), mode: t(MODE_LABEL[mode]) })} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
-        <ResultCard share={{ score: `${right} right`, points: score, details: [TIER_META[tier].label, MODE_LABEL[mode]], rounds: answers.map(a => a.correct) }}>
+        <ResultCard share={{ score: t("{n} right", { n: right }), points: score, details: [t(TIER_META[tier].label), t(MODE_LABEL[mode])], rounds: answers.map(a => a.correct) }}>
           <ResultHeader icon={won ? "trophy" : "x"} accent={won ? T.gold : T.danger}
             eyebrow={beat ? t("New best") : won ? t("Ten right") : strikes >= STRIKES ? t("Three strikes") : t("Out of countries")}
             title={won ? t("You made it: {n} points", { n: score }) : t(["Out with {n} right", "Out with {n} right"], { n: right })}

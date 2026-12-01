@@ -139,7 +139,8 @@ test('Abroad: one game, old links open it on the right switch, bests kept per sw
   assert.deepEqual(s.bests, { abroad: 500 })
   // The thumbnail is Countries Abroad's Germany stamps, and the app routes it.
   assert.match(read('src/components/GamePoster.tsx'), /case "abroad":/)
-  assert.match(read('src/components/GamePoster.tsx'), /ABROAD_STAMPS\[both \? "countriesabroad" : id\]/)
+  assert.match(read('src/components/GamePoster.tsx'), /stampsFor\(both \? "countriesabroad" : id\)/)
+  assert.match(read('src/components/GamePoster.tsx'), /const base = ABROAD_STAMPS\[id\]/)
   assert.match(read('src/components/icons.tsx'), /abroad: \w+/)
   assert.match(read('src/App.tsx'), /screen === "abroad"/)
   assert.doesNotMatch(read('src/App.tsx'), /screen === "(cities|countries)abroad"/)
