@@ -12,7 +12,9 @@ import { T, tint } from "../ui/tokens"
 import { FLAGS } from "../data/flags"
 import { composeFull, ensureEmblems } from "../utils/flagStudio"
 import type { Design } from "../utils/flagStudio"
-import { untouchedCountry, flagOf } from "../utils/designCheck"
+import { untouchedCountry, flagWord } from "../utils/designCheck"
+import { t } from "../i18n"
+import { countryName } from "../i18n/places"
 import { twinVerdict, TWIN_RELATED } from "../utils/flagFingerprint"
 import type { Twin } from "../utils/flagTwins"
 
@@ -21,7 +23,10 @@ let twinsModule: Promise<TwinsModule> | null = null
 const loadTwins = () => (twinsModule ??= import("../utils/flagTwins").catch(e => { twinsModule = null; throw e }))
 
 const NAMES = new Map(FLAGS.map(f => [f.code, f.name]))
-const nameOf = (code: string) => NAMES.get(code) ?? code
+/** A country's name, in the language in use. */
+const nameOf = (code: string) => countryName(code, NAMES.get(code) ?? code)
+/** A country's flag as a {flag} placeholder fills it ("Chad's flag"; in German the name alone). */
+const flagOf = (code: string) => flagWord({ code, name: NAMES.get(code) ?? code })
 
 // "load": the fingerprints didn't arrive. A browser keeps a failed import()
 // failed until the page reloads, so there's no point offering to try again.
@@ -106,13 +111,13 @@ export function useFlagTwins(design: Design, baseText: string | null): { ref: Re
 /** The Design check's fifth rule, from the twin finder's result. `hint`: not known yet, not scored. */
 export function distinctiveCheck(state: TwinState): { ok: boolean; warn?: boolean; hint?: boolean; text: string } {
   const top = state.status === "ready" ? state.twins[0] : undefined
-  if (!top) return { ok: false, hint: true, text: "Be distinctive, or related on purpose" }
+  if (!top) return { ok: false, hint: true, text: t("Be distinctive, or related on purpose") }
   const verdict = twinVerdict(top.score)
   return verdict === "copy"
-    ? { ok: false, warn: true, text: `Very close to ${flagOf(nameOf(top.code))}. Try changing a colour or adding a symbol` }
+    ? { ok: false, warn: true, text: t("Very close to {flag}. Try changing a colour or adding a symbol", { flag: flagOf(top.code) }) }
     : verdict === "related"
-      ? { ok: true, text: `Related to ${flagOf(nameOf(top.code))}, without copying it` }
-      : { ok: true, text: "Distinctive: no country flag looks like it" }
+      ? { ok: true, text: t("Related to {flag}, without copying it", { flag: flagOf(top.code) }) }
+      : { ok: true, text: t("Distinctive: no country flag looks like it") }
 }
 
 /** The closest real flag, its score and up to two runners-up. */
@@ -125,22 +130,22 @@ export function TwinCard({ state, innerRef }: { state: TwinState; innerRef: RefO
         <>
           <FlagImage code={top.code} className={`fs-twin-flag${top.mirrored ? " mirrored" : ""}`} />
           <div className="fs-twin-text" aria-live="polite">
-            <b>{top.score >= TWIN_RELATED ? `Looks ${top.score}% like ${nameOf(top.code)}` : `Closest real flag: ${nameOf(top.code)}, ${top.score}%`}</b>
-            {top.mirrored && <span>Mirrored: {flagOf(nameOf(top.code))} seen from the back</span>}
-            {state.status === "ready" && state.own && <span>This is {flagOf(nameOf(state.own))}, so it's left out</span>}
-            {rest.length > 0 && <span>Also {rest.map(t => `${nameOf(t.code)} ${t.score}%`).join(" · ")}</span>}
+            <b>{top.score >= TWIN_RELATED ? t("Looks {score}% like {country}", { score: top.score, country: nameOf(top.code) }) : t("Closest real flag: {country}, {score}%", { country: nameOf(top.code), score: top.score })}</b>
+            {top.mirrored && <span>{t("Mirrored: {flag} seen from the back", { flag: flagOf(top.code) })}</span>}
+            {state.status === "ready" && state.own && <span>{t("This is {flag}, so it's left out", { flag: flagOf(state.own) })}</span>}
+            {rest.length > 0 && <span>{t("Also {list}", { list: rest.map(x => t("{country} {score}%", { country: nameOf(x.code), score: x.score })).join(" · ") })}</span>}
           </div>
         </>
       ) : state.status === "failed" ? (
         <span className="fs-twin-text" role="status">
           <span>{state.why === "load"
-            ? "The lookalike check didn't load. Reload the page to try again; your flag is saved."
-            : "This flag couldn't be checked for lookalikes. Change something to try again."}</span>
+            ? t("The lookalike check didn't load. Reload the page to try again; your flag is saved.")
+            : t("This flag couldn't be checked for lookalikes. Change something to try again.")}</span>
         </span>
       ) : (
         <>
           <span className="fs-twin-flag fs-twin-wait" aria-hidden="true" />
-          <span className="fs-twin-text" role="status"><span>Checking lookalikes…</span></span>
+          <span className="fs-twin-text" role="status"><span>{t("Checking lookalikes…")}</span></span>
         </>
       )}
     </div>

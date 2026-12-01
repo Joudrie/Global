@@ -7,6 +7,7 @@ import { CODEX } from "../data/codex"
 import { ALL_FLAGS_AZ } from "../data/megaCodex"
 import { T, tint } from "../ui/tokens"
 import { ChevronLeftIcon } from "./icons"
+import { t } from "../i18n"
 
 interface Props { onBack: () => void }
 
@@ -84,7 +85,7 @@ export default function MegaCodexScreen({ onBack }: Props) {
 
   return (
     <div style={{ position: "fixed", inset: 0, maxWidth: MAX_W, margin: "0 auto", background: T.void, color: T.text, zIndex: 1 }}>
-      <button onClick={onBack} aria-label="Back" className="geo-tap"
+      <button onClick={onBack} aria-label={t("Back")} className="geo-tap"
         style={{
           position: "fixed", top: 12, left: 12, zIndex: 50,
           width: 44, height: 44, borderRadius: 999,

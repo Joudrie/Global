@@ -46,7 +46,7 @@ const part: PackPart = {
     "{n} of {total} named · max {max}": "{n} von {total} erkannt · max. {max}",
     "{n} named so far": "Bisher {n} erkannt",
     "Revealed": "Aufgedeckt",
-    "reveal": "Sicht",
+    "reveal": "aufdecken",
     "{n} wrong · it lightens with each miss": "{n} falsch · mit jedem Fehler wird sie heller",
 
     // ── The Crop ───────────────────────────────────────────────────────────
@@ -101,7 +101,7 @@ const part: PackPart = {
     "Cold": "Kalt",
     "Level {level} cleared · +{points} pts": "Level {level} geschafft · +{points} Pkt.",
     "{n} guesses": { one: "{n} Versuch", other: "{n} Versuche" },
-    "Run over": "Serie vorbei",
+    "Run over": "Serie gerissen",
     "It was {country}.": "Gesucht war: {country}.",
     "Level reached": "Erreichtes Level",
     "Run score": "Punkte",
@@ -349,7 +349,7 @@ const part: PackPart = {
     "5+ stripes": "5+ Streifen",
     "Two halves": "Zwei Hälften",
     "Cross": "Kreuz",
-    "Nordic cross": "Skandinavisches Kreuz",
+    "Nordic cross": "Nordisches Kreuz",
     "Diagonal cross": "Andreaskreuz",
     "Union Jack": "Union Jack",
     "Corner box": "Obereck",

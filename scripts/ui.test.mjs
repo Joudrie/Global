@@ -207,7 +207,7 @@ test('Codex: a country whose regions have no flags lists their names, not a wall
   const grid = s.slice(s.indexOf('function SubdivisionGrid'))
   const flagless = grid.indexOf('subRegions.every(sr => !sr.flagUrl && (sr.noFlag || confirmedNoFlags))')
   assert.ok(flagless > 0 && flagless < grid.indexOf('const hasGroups'), 'checked before any grid is drawn')
-  assert.match(grid, /None of the \$\{subRegions\.length\} has an official flag of its own\./)
+  assert.match(grid, /t\('None of the \{n\} has an official flag of its own\.', \{ n: subRegions\.length \}\)/)
   assert.match(grid, /subRegions\.map\(sr => <li key=\{sr\.code\}[^>]*>\{sr\.name\}<\/li>\)/, 'a bulleted list, not a dot run')
   assert.doesNotMatch(grid, /sr\.name\)\.join\(' · '\)/)
 })
@@ -233,7 +233,7 @@ test("Flag Forgery's verdict speaks of the card just judged, in the past tense",
   // It shows under the next card: "that's the real Uganda" sat under China.
   const s = read('src/components/ForgeryScreen.tsx')
   assert.doesNotMatch(s, /that's the real/)
-  assert.match(s, /Correct — that was the real \$\{card\.flag\.name\}\./)
+  assert.match(s, /t\("Correct — that was the real \{country\}\.", \{ country: nameOf\(card\.flag\) \}\)/)
 })
 
 test('profile banner spans the column on tablets and desktops', () => {
@@ -404,8 +404,8 @@ test('modal sheets keep Tab inside, close on Escape and hand the focus back', ()
 
 test('Flagle says each clue in words, not only in colour', () => {
   const s = read('src/components/FlagleScreen.tsx')
-  assert.match(s, /const TILE_WORD: Record<Tile, string> = \{ hit: "match", near: "partial colours", miss: "no match" \}/)
-  assert.match(s, /role="img" aria-label=\{`\$\{c\.label\}: \$\{TILE_WORD\[g\.tiles\[c\.key\]\]\}`\}/)
+  assert.match(s, /const TILE_WORD: Record<Tile, string> = \{ hit: msg\("match"\), near: msg\("partial colours"\), miss: msg\("no match"\) \}/)
+  assert.match(s, /role="img" aria-label=\{t\("\{label\}: \{word\}", \{ label: t\(c\.label\), word: t\(TILE_WORD\[g\.tiles\[c\.key\]\]\) \}\)\}/)
   assert.match(s, /<p role="status" className="sr-only">\{said\}<\/p>/)
   assert.doesNotMatch(s, /title=\{c\.label\} aria-label=/)
 })

@@ -299,8 +299,14 @@ test('Whose Arms?: the alt text names the kind of emblem, never its country', ()
   assert.equal(W.armsTitle({ name: 'Emblem of Turkey', unofficial: true }), 'Emblem of Turkey (unofficial)')
   assert.equal(W.armsTitle({ name: 'Coat of arms of Albania' }), 'Coat of arms of Albania')
   const screen = read('src/components/WhoseArmsScreen.tsx')
-  // Before an answer the image says only what it is.
-  assert.match(screen, /alt=\{answered \? armsTitle\(a\) : `\$\{armsNoun\(a\.kind\)/)
+  // Before an answer the image says only what it is: one fixed line per kind
+  // (translated where it's shown), never a name.
+  assert.match(screen, /alt=\{answered \? armsTitleIn\(a\) : t\(ALT\[a\.kind\]\)\}/)
+  const alts = screen.match(/const ALT: Record<CountryArms\["kind"\], string> = \{([\s\S]*?)\n\}/)?.[1] ?? assert.fail('no ALT lines')
+  for (const kind of ['arms', 'emblem', 'seal', 'crest']) {
+    const line = alts.match(new RegExp(`${kind}: msg\\("([^"]+)"\\)`))?.[1] ?? assert.fail(`no ALT line for ${kind}`)
+    assert.equal(line, `${W.armsNoun(kind).replace(/^./, c => c.toUpperCase())}. Name its country.`)
+  }
   // The answer box is 16px or more (iPhone zooms in on smaller ones) and offers no AutoFill.
   const input = screen.slice(screen.indexOf('<input id="wa-guess"'), screen.indexOf('/>', screen.indexOf('<input id="wa-guess"')))
   assert.ok(Number(input.match(/fontSize: (\d+)/)[1]) >= 16)

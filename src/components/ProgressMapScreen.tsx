@@ -5,6 +5,8 @@ import type { AppState } from "../utils/storage"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { Lightbulb } from "lucide-react"
+import { t } from "../i18n"
+import { tr } from "../i18n/react"
 
 interface Props {
   state: AppState
@@ -28,12 +30,12 @@ export default function ProgressMapScreen({ state, onBack }: Props) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: "relative", zIndex: 1 }}>
-      <ScreenHeader title="Progress Map" subtitle="Learn a flag and its country lights up — forever" onBack={onBack} />
+      <ScreenHeader title={t("Progress Map")} subtitle={t("Learn a flag and its country lights up — forever")} onBack={onBack} />
 
       {/* Real world map — each learned country fills ochre */}
       <div className="px-4 pt-2">
         <div style={{ borderRadius: 16, overflow: "hidden", border: `1px solid ${T.line}`, background: OCEAN }}>
-          <svg viewBox={WORLD_VIEWBOX} width="100%" style={{ display: "block" }} role="img" aria-label={`World map: ${learned.size} countries learned`}>
+          <svg viewBox={WORLD_VIEWBOX} width="100%" style={{ display: "block" }} role="img" aria-label={t("World map: {n} countries learned", { n: learned.size })}>
             {WORLD_COARSE.map(([id, d]) => {
               const lit = learned.has(id.toUpperCase())
               return (
@@ -50,10 +52,12 @@ export default function ProgressMapScreen({ state, onBack }: Props) {
           </svg>
         </div>
         <div className="text-center mt-3 mb-1">
-          <span className="text-2xl font-black" style={{ color: LIT, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums" }}>{litCount}</span>
-          <span className="text-sm" style={{ color: T.muted }}> / {FLAGS.length} countries lit up</span>
+          <span className="text-sm" style={{ color: T.muted }}>{tr("{n} / {total} countries lit up", {
+            n: <span className="text-2xl font-black" style={{ color: LIT, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums" }}>{litCount}</span>,
+            total: FLAGS.length,
+          })}</span>
         </div>
-        <div className="text-center text-xs mb-4" style={{ color: ACCENT.codex, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums" }}>{Math.round(worldPct * 100)}% of the world</div>
+        <div className="text-center text-xs mb-4" style={{ color: ACCENT.codex, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums" }}>{t("{pct}% of the world", { pct: Math.round(worldPct * 100) })}</div>
       </div>
 
       {/* Region progress */}
@@ -64,9 +68,9 @@ export default function ProgressMapScreen({ state, onBack }: Props) {
             <div key={s.region} className="px-4 py-2.5 rounded-xl" style={{ background: T.surface, border: `1px solid ${done ? tint(T.amber, 0.45) : T.line}` }}>
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-sm font-semibold" style={{ color: T.text }}>
-                  {s.region} {done && (
+                  {t(s.region)} {done && (
                     <span className="text-xs" style={{ color: LIT, display: "inline-flex", alignItems: "center", gap: 3, verticalAlign: "middle" }}>
-                      <Lightbulb size={12} color={LIT} strokeWidth={1.6} absoluteStrokeWidth /> lit
+                      <Lightbulb size={12} color={LIT} strokeWidth={1.6} absoluteStrokeWidth /> {t("lit")}
                     </span>
                   )}
                 </span>

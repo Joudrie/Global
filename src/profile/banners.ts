@@ -13,6 +13,7 @@
 // closest preset (LEGACY), and anything unknown is plain tan.
 import { T, tint } from "../ui/tokens"
 import { FLAGS } from "../data/flags"
+import { msg } from "../i18n"
 
 export interface Banner {
   id: string
@@ -121,17 +122,17 @@ function stars(): string {
 }
 
 export const BANNERS: Banner[] = [
-  { id: "plain", name: "Plain tan", accent: null, body: "" },
-  { id: "waves", name: "Waves", accent: BLUE, body: waves() },
-  { id: "nordic", name: "Nordic cross", accent: INK, body: nordic() },
-  { id: "disc", name: "Disc", accent: RED, body: disc() },
-  { id: "chevron", name: "Hoist triangle", accent: GREEN, body: chevron() },
-  { id: "band", name: "Diagonal band", accent: AMBER, body: band() },
-  { id: "saltire", name: "Saltire", accent: RED, body: saltire() },
-  { id: "sun", name: "Sun", accent: AMBER, body: sun() },
-  { id: "crescent", name: "Crescent", accent: GREEN, body: crescent() },
-  { id: "stripes", name: "Stripes", accent: BLUE, body: stripes() },
-  { id: "stars", name: "Star field", accent: INK, body: stars() },
+  { id: "plain", name: msg("Plain tan"), accent: null, body: "" },
+  { id: "waves", name: msg("Waves"), accent: BLUE, body: waves() },
+  { id: "nordic", name: msg("Nordic cross"), accent: INK, body: nordic() },
+  { id: "disc", name: msg("Disc"), accent: RED, body: disc() },
+  { id: "chevron", name: msg("Hoist triangle"), accent: GREEN, body: chevron() },
+  { id: "band", name: msg("Diagonal band"), accent: AMBER, body: band() },
+  { id: "saltire", name: msg("Saltire"), accent: RED, body: saltire() },
+  { id: "sun", name: msg("Sun"), accent: AMBER, body: sun() },
+  { id: "crescent", name: msg("Crescent"), accent: GREEN, body: crescent() },
+  { id: "stripes", name: msg("Stripes"), accent: BLUE, body: stripes() },
+  { id: "stars", name: msg("Star field"), accent: INK, body: stars() },
 ]
 
 export const DEFAULT_BANNER = BANNERS[0].id

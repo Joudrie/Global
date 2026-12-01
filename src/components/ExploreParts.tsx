@@ -5,7 +5,7 @@ import { X } from "lucide-react"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { useBackToClose } from "../utils/backClose"
 import { keepTabInside } from "../utils/focusTrap"
-import { t } from "../i18n"
+import { t, num } from "../i18n"
 
 /* Pieces Explore's screen (./ExploreScreen.tsx) and Flag Studio's "Post to
    Explore" sheet (./ExplorePost.tsx) share: the sheet itself, the sign-in
@@ -99,8 +99,8 @@ export function TextButton({ children, onClick, danger = false, busy = false }: 
   )
 }
 
-const nf = new Intl.NumberFormat("en-US")
-export const fmt = (n: number) => nf.format(n)
+/** A count as the language in use writes it ("5,000" / "5.000"). */
+export const fmt = (n: number) => num(n)
 
 export const EXPLORE_CSS = `
 .ex-layer { position: fixed; inset: 0; z-index: 70; }

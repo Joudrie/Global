@@ -6,6 +6,7 @@ import { T, ACCENT } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { FlagLoadFailed, MAX_FLAG_RETRIES, HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
+import { t } from "../i18n"
 
 interface Props { onBack: () => void }
 
@@ -77,15 +78,15 @@ function USCityFlagGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
     const correct = scores.filter(Boolean).length
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-        <ScreenHeader title="US City Flags" subtitle="Round complete" onBack={onBack} />
+        <ScreenHeader title={t("US City Flags")} subtitle={t("Round complete")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <ResultCard share={{ score: correct, total: ROUNDS, rounds: scores }}>
             <ResultHeader icon={correct >= ROUNDS * 0.75 ? "trophy" : correct >= ROUNDS * 0.4 ? "building" : "compass"} accent={ACCENT.play}
-              title={`${correct} of ${ROUNDS} city flags named`}
-              score={correct >= ROUNDS * 0.75 ? "You know your city flags." : "City flags are a deep cut. Try another round."} />
+              title={t("{n} of {total} city flags named", { n: correct, total: ROUNDS })}
+              score={correct >= ROUNDS * 0.75 ? t("You know your city flags.") : t("City flags are a deep cut. Try another round.")} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACCENT.play}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACCENT.play}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -93,7 +94,7 @@ function USCityFlagGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title="US City Flags" subtitle={`${scores.filter(Boolean).length} correct so far`} onBack={onBack}
+      <ScreenHeader title={t("US City Flags")} subtitle={t("{n} correct so far", { n: scores.filter(Boolean).length })} onBack={onBack}
         right={<HeaderStat accent={ACCENT.play}>{idx + 1} / {ROUNDS}</HeaderStat>} />
 
       {fails >= MAX_FLAG_RETRIES ? (
@@ -102,11 +103,11 @@ function USCityFlagGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
         </div>
       ) : (
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 18px 24px", gap: 16 }}>
-        <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>Which U.S. city flies this flag?</div>
+        <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{t("Which U.S. city flies this flag?")}</div>
 
         {/* flag — contain so nothing's cropped */}
         <div style={{ width: 260, height: 173, borderRadius: 14, overflow: "hidden", border: `1px solid ${T.lineHi}`, background: "#fff", boxShadow: "0 12px 28px -14px rgba(31,58,60,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 8 }}>
-          <img key={round.target.id} src={round.target.flagUrl} alt="city flag"
+          <img key={round.target.id} src={round.target.flagUrl} alt={t("city flag")}
             style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" }}
             onLoad={() => setFails(0)} onError={onFlagError} />
         </div>
@@ -139,7 +140,7 @@ function USCityFlagGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
 
         {answered && (
           <PrimaryButton onClick={next} accent={ACCENT.play} style={{ marginTop: "auto", maxWidth: 360 }}>
-            {idx + 1 >= ROUNDS ? "See result →" : "Next →"}
+            {idx + 1 >= ROUNDS ? t("See result →") : t("Next →")}
           </PrimaryButton>
         )}
       </div>

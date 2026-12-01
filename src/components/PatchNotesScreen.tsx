@@ -4,12 +4,14 @@ import { REGISTRY } from "../ui/registry"
 import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { LineIcon } from "./icons"
-import { gameFor, groupPatches, itemGame, loadSeen, markAllSeen, plural, shortDate, unseenFlags } from "../utils/patchNotes"
+import { gameFor, groupPatches, itemGame, loadSeen, markAllSeen, unseenFlags } from "../utils/patchNotes"
+import { t, localDate } from "../i18n"
+import { tr } from "../i18n/react"
 
 // Screens an entry can link to: everything opened by its id (not the quiz launches).
 const LINKABLE = REGISTRY.filter(r => !r.action)
 
-function NewLabel({ text = "New" }: { text?: string }) {
+function NewLabel({ text = t("New") }: { text?: string }) {
   return (
     <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", lineHeight: 1,
       padding: "4px 8px", borderRadius: 999, color: ink(T.warm, over(T.warm, 0.1)), background: tint(T.warm, 0.1), border: `1px solid ${tint(T.warm, 0.35)}` }}>
@@ -31,8 +33,15 @@ function Chevron({ open }: { open: boolean }) {
    what changed. Days and updates the player hadn't read when the screen
    opened say New, and opening it counts as reading them all. A bullet that
    starts with a game's name ("Flag Bracket: …") links to that game. ───── */
-const SUPPORT_HREF = "mailto:sjoudrie@gmail.com?subject=" + encodeURIComponent("Globalio: support or feature request") +
-  "&body=" + encodeURIComponent("Something's not working, or a feature I'd like:\n\n")
+// The subject stays English, so every request lands the same way; the
+// prompt in the body is in the player's language.
+const supportHref = () => "mailto:sjoudrie@gmail.com?subject=" + encodeURIComponent("Globalio: support or feature request") +
+  "&body=" + encodeURIComponent(t("Something's not working, or a feature I'd like:") + "\n\n")
+
+// "Play Flag Bracket", "Open Flag Studio": tools and You screens open.
+const actionFor = (g: { tool?: boolean; tab?: string; title: string }) => g.tool || g.tab === "you"
+  ? { word: t("Open"), label: t("Open {title}", { title: t(g.title) }) }
+  : { word: t("Play"), label: t("Play {title}", { title: t(g.title) }) }
 
 export default function PatchNotesScreen({ onBack, onPlay }: { onBack: () => void; onPlay: (id: string) => void }) {
   const [unseen] = useState(() => unseenFlags(CHANGELOG, loadSeen()))
@@ -45,15 +54,15 @@ export default function PatchNotesScreen({ onBack, onPlay }: { onBack: () => voi
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title="Patch notes" onBack={onBack}
-        subtitle={fresh ? `${plural(fresh, "update")} you haven't read` : "Every change to Globalio, newest first"} />
+      <ScreenHeader title={t("Patch notes")} onBack={onBack}
+        subtitle={fresh ? t(["{n} update you haven't read", "{n} updates you haven't read"], { n: fresh }) : t("Every change to Globalio, newest first")} />
 
       <div style={{ display: "flex", flexDirection: "column", gap: 12, padding: "4px 16px 40px" }}>
         {/* Contact support or ask for a feature — opens the mail app */}
-        <a href={SUPPORT_HREF} className="geo-tap"
+        <a href={supportHref()} className="geo-tap"
           style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 48, padding: "12px 16px", borderRadius: 12,
             background: ink(ACCENT.play, T.onAccent), color: T.onAccent, textDecoration: "none", fontFamily: FONT.display, fontWeight: 700, fontSize: 15 }}>
-          <LineIcon name="mail" size={16} color={T.onAccent} strokeWidth={1.8} /> Contact support or request a feature
+          <LineIcon name="mail" size={16} color={T.onAccent} strokeWidth={1.8} /> {t("Contact support or request a feature")}
         </a>
         {patches.map(p => {
           const open = openDays.has(p.date)
@@ -64,10 +73,10 @@ export default function PatchNotesScreen({ onBack, onPlay }: { onBack: () => voi
                 <button onClick={() => setOpenDays(s => flip(s, p.date))} aria-expanded={open} aria-controls={`patch-${p.date}`} className="geo-row"
                   style={{ width: "100%", minHeight: 52, display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", border: "none", textAlign: "left", cursor: "pointer" }}>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text }}>{shortDate(p.date)}</span>
-                    <span style={{ fontFamily: FONT.mono, fontWeight: 400, fontSize: 12, color: T.muted }}> · {plural(p.entries.length, "update")}</span>
+                    <span className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text }}>{localDate(p.date)}</span>
+                    <span style={{ fontFamily: FONT.mono, fontWeight: 400, fontSize: 12, color: T.muted, whiteSpace: "nowrap" }}> · {t(["{n} update", "{n} updates"], { n: p.entries.length })}</span>
                   </span>
-                  {newHere > 0 && !open && <NewLabel text={`${newHere} new`} />}
+                  {newHere > 0 && !open && <NewLabel text={t("{n} new", { n: newHere })} />}
                   <Chevron open={open} />
                 </button>
               </h2>
@@ -96,10 +105,10 @@ export default function PatchNotesScreen({ onBack, onPlay }: { onBack: () => voi
                                   <li key={k}>
                                     <strong style={{ color: T.text, fontWeight: 600 }}>{about.name}:</strong> {about.rest}{" "}
                                     <button onClick={() => onPlay(about.game.id)} className="geo-tap"
-                                      aria-label={`${about.game.tool || about.game.tab === "you" ? "Open" : "Play"} ${about.game.title}`}
+                                      aria-label={actionFor(about.game).label}
                                       style={{ display: "inline", padding: 0, border: "none", background: "none", cursor: "pointer",
                                         fontWeight: 600, fontSize: 13, color: ACCENT[about.game.accent], textDecoration: "underline" }}>
-                                      {about.game.tool || about.game.tab === "you" ? "Open" : "Play"}<span aria-hidden> →</span>
+                                      {actionFor(about.game).word}<span aria-hidden> →</span>
                                     </button>
                                   </li>
                                 )
@@ -110,7 +119,7 @@ export default function PatchNotesScreen({ onBack, onPlay }: { onBack: () => voi
                                 style={{ marginTop: 12, minHeight: 36, display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 16px", borderRadius: 999,
                                   fontFamily: FONT.display, fontWeight: 700, fontSize: 13, color: ACCENT[game.accent],
                                   background: tint(ACCENT[game.accent], 0.1), border: `1px solid ${tint(ACCENT[game.accent], 0.4)}`, cursor: "pointer" }}>
-                                {game.tool || game.tab === "you" ? "Open" : "Play"} {game.title} <span aria-hidden>→</span>
+                                {actionFor(game).label} <span aria-hidden>→</span>
                               </button>
                             )}
                           </div>
@@ -125,7 +134,7 @@ export default function PatchNotesScreen({ onBack, onPlay }: { onBack: () => voi
         })}
 
         <p style={{ margin: "8px 0 0", textAlign: "center", fontSize: 12, color: T.muted }}>
-          Every update on one page: <a href="/whats-new/" style={{ color: T.text, fontWeight: 600, textDecoration: "underline" }}>What's new</a>
+          {tr("Every update on one page: {link}", { link: <a href="/whats-new/" style={{ color: T.text, fontWeight: 600, textDecoration: "underline" }}>{t("What's new")}</a> })}
         </p>
       </div>
     </div>

@@ -12,6 +12,7 @@ import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
 import type { CountryArms } from "../data/coatsOfArms"
 import { shuffleWithRng } from "./prng"
+import { lang, msg, t } from "../i18n"
 
 export type ArmsTier = "easy" | "medium" | "hard"
 export const ARMS_TIERS: ArmsTier[] = ["easy", "medium", "hard"]
@@ -151,3 +152,25 @@ export const armsNoun = (kind: CountryArms["kind"]): string =>
  *  "Coat of arms of Albania", "Emblem of Turkey (unofficial)". */
 export const armsTitle = (a: Pick<CountryArms, "name" | "unofficial">): string =>
   a.unofficial ? `${a.name} (unofficial)` : a.name
+
+// What the arms are called, for a language other than English: the kind of
+// thing ("Coat of arms", "Great Seal") without "of <country>", whose name is
+// always shown beside it. Matched on the English name (data/coatsOfArms.ts).
+const TITLE_KIND: [RegExp, string][] = [
+  [/^Coat of arms of /, msg("Coat of arms")],
+  [/^(National|State) emblem of /i, msg("State emblem")],
+  [/^Emblem of /, msg("Emblem")],
+  [/^Great Seal of /, msg("Great Seal")],
+  [/^(National|State|Public) seal of /i, msg("State seal")],
+  [/^Seal of /, msg("Seal")],
+  [/^Imperial crest of /, msg("Imperial Seal")],
+  [/^Blue Sky with a White Sun$/, msg("Blue Sky with a White Sun")],
+]
+
+/** armsTitle() in the language in use. English is armsTitle() itself. */
+export function armsTitleIn(a: Pick<CountryArms, "name" | "unofficial">): string {
+  if (lang() === "en") return armsTitle(a)
+  const kind = TITLE_KIND.find(([re]) => re.test(a.name))?.[1]
+  const title = kind ? t(kind) : a.name
+  return a.unofficial ? t("{title} (unofficial)", { title }) : title
+}

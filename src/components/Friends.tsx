@@ -234,8 +234,8 @@ export function FriendPanel({ player, stats, missing, privateProfile, onPlay }: 
   const mine = view.profile.mine
   if (mine && mine.username.toLowerCase() === player.username.toLowerCase()) return null
   const rel = f.status === "ready" ? relationOf(f, player.username) : null
-  if (!rel || (!mine && view.profile.status !== "ready")) return <div role="status" aria-busy="true"><Note>Checking whether you’re friends…</Note></div>
-  if (!mine) return <Note>Claim a username in Edit profile on the You tab to add friends.</Note>
+  if (!rel || (!mine && view.profile.status !== "ready")) return <div role="status" aria-busy="true"><Note>{t("Checking whether you’re friends…")}</Note></div>
+  if (!mine) return <Note>{t("Claim a username in Edit profile on the You tab to add friends.")}</Note>
 
   const name = player.username
   const c = friendControls(rel, name)
@@ -247,18 +247,18 @@ export function FriendPanel({ player, stats, missing, privateProfile, onPlay }: 
       : await svc.removeFriend(name)
     if (message) setError(message)
   }
-  const busyText = rel === "none" ? "Sending…" : "Saving…"
+  const busyText = rel === "none" ? t("Sending…") : t("Saving…")
   const note = missing && rel === "none"
-    ? `${name}’s profile may be private. You can still send a friend request: once they accept, you can see each other’s stats.`
+    ? t("{name}’s profile may be private. You can still send a friend request: once they accept, you can see each other’s stats.", { name })
     : c.note
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div role="group" aria-label="Friend" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div role="group" aria-label={t("Friend")} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {privateProfile && rel === "friends" && (
           <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
             <span aria-hidden style={{ display: "flex", flexShrink: 0 }}><LineIcon name="lock" size={14} color={T.muted} /></span>
-            <Note>Private profile. You can see it because you’re friends.</Note>
+            <Note>{t("Private profile. You can see it because you’re friends.")}</Note>
           </div>
         )}
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -277,16 +277,16 @@ export function FriendPanel({ player, stats, missing, privateProfile, onPlay }: 
           {c.secondary && !confirming && (
             <Pill kind={c.primary ? "plain" : "link"} disabled={busy}
               onClick={() => (c.confirm ? setConfirming(true) : void act(c.secondary!.act))}>
-              {busy && !c.primary ? "Saving…" : c.secondary.label}
+              {busy && !c.primary ? t("Saving…") : c.secondary.label}
             </Pill>
           )}
         </div>
         {confirming && c.secondary && (
-          <div role="group" aria-label="Confirm" style={{ ...card, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+          <div role="group" aria-label={t("Confirm")} style={{ ...card, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
             <Note color={T.text}>{c.confirm}</Note>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <Pill kind="plain" onClick={() => void act(c.secondary!.act)}><span style={{ color: T.danger }}>{c.secondary.label}</span></Pill>
-              <Pill kind="link" onClick={() => setConfirming(false)}>Keep {name}</Pill>
+              <Pill kind="link" onClick={() => setConfirming(false)}>{t("Keep {name}", { name })}</Pill>
             </div>
           </div>
         )}
@@ -301,16 +301,19 @@ export function FriendPanel({ player, stats, missing, privateProfile, onPlay }: 
 // ── You vs a friend ─────────────────────────────────────────────────────────
 
 const PLAYABLE = new Set(REGISTRY.filter(r => !r.action).map(r => r.id))
+/** "You" over your column. The shell's "You" is the tab (German "Profil"), so
+ *  another language says it with a key of its own ("Du"). */
+const youColumn = () => (lang() === "en" ? "You" : t("You (your column)"))
 const num = (n: number) => (n > 0 ? fmt(n) : "–")
 
 function Result({ row, game, onPlay, name }: { row: VsRow; game: boolean; onPlay?: (id: string) => void; name: string }) {
-  if (row.result === "ahead") return <span style={{ color: T.green, fontWeight: 600 }}>Ahead</span>
-  if (row.result === "tied") return <span style={{ color: T.muted }}>Tied</span>
-  if (!game) return <span style={{ color: T.muted }}>{fmt(row.theirs - row.mine)} behind</span>
-  const text = `Beat ${fmt(row.beat ?? row.theirs)}`
+  if (row.result === "ahead") return <span style={{ color: T.green, fontWeight: 600 }}>{t("Ahead")}</span>
+  if (row.result === "tied") return <span style={{ color: T.muted }}>{t("Tied")}</span>
+  if (!game) return <span style={{ color: T.muted }}>{t("{n} behind", { n: fmt(row.theirs - row.mine) })}</span>
+  const text = t("Beat {n}", { n: fmt(row.beat ?? row.theirs) })
   if (onPlay && PLAYABLE.has(row.id)) {
     return (
-      <button type="button" onClick={() => onPlay(row.id)} className="pf-link" aria-label={`Play ${row.title} to beat ${name}’s ${fmt(row.theirs)}`}
+      <button type="button" onClick={() => onPlay(row.id)} className="pf-link" aria-label={t("Play {game} to beat {name}’s {score}", { game: t(row.title), name, score: fmt(row.theirs) })}
         style={{ minHeight: 44, padding: 0, display: "inline-flex", alignItems: "center", gap: 2, background: "transparent", border: "none", fontSize: 13, fontWeight: 600, color: ACCENT.learn, cursor: "pointer", whiteSpace: "nowrap" }}>
         {text}<LineIcon name="chevronright" size={12} color={ACCENT.learn} />
       </button>
@@ -325,7 +328,7 @@ function VersusCard({ name, theirs, onPlay }: { name: string; theirs: ProfileSta
   const cell: CSSProperties = { padding: "8px 0 8px 8px", fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums", fontSize: 14, textAlign: "right", color: T.text }
   const rows = (list: VsRow[], game: boolean) => list.map(r => (
     <tr key={r.id} style={{ borderTop: `1px solid ${T.line}` }}>
-      <th scope="row" style={{ padding: "8px 8px 8px 0", textAlign: "left", fontSize: 14, fontWeight: 400, color: T.text, overflowWrap: "anywhere" }}>{r.title}</th>
+      <th scope="row" style={{ padding: "8px 8px 8px 0", textAlign: "left", fontSize: 14, fontWeight: 400, color: T.text, overflowWrap: "anywhere", hyphens: lang() === "en" ? undefined : "auto" }}>{t(r.title)}</th>
       <td style={{ ...cell, fontWeight: r.result === "ahead" ? 700 : 400 }}>{num(r.mine)}</td>
       <td style={{ ...cell, fontWeight: r.result === "behind" ? 700 : 400 }}>{num(r.theirs)}</td>
       <td style={{ padding: "0 0 0 8px", textAlign: "right", fontSize: 13 }}><Result row={r} game={game} onPlay={onPlay} name={name} /></td>
@@ -336,27 +339,28 @@ function VersusCard({ name, theirs, onPlay }: { name: string; theirs: ProfileSta
   )
   const summary = vs.games.length
     ? vs.behind
-      ? `${name} leads ${vs.behind} of ${vs.games.length} ${vs.games.length === 1 ? "game" : "games"}. Beat their best to take it.`
-      : `You lead ${vs.ahead} of ${vs.games.length} ${vs.games.length === 1 ? "game" : "games"}.`
-    : "No best scores to compare yet. Play a game and come back."
+      ? t(["{name} leads {behind} of {n} game. Beat their best to take it.", "{name} leads {behind} of {n} games. Beat their best to take it."], { name, behind: vs.behind, n: vs.games.length })
+      : t(["You lead {ahead} of {n} game.", "You lead {ahead} of {n} games."], { ahead: vs.ahead, n: vs.games.length })
+    : t("No best scores to compare yet. Play a game and come back.")
   return (
     <section aria-labelledby="vs-title" style={{ ...card, padding: 12, display: "flex", flexDirection: "column", gap: 4 }}>
-      <h3 id="vs-title" className="geo-display" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>You vs {name}</h3>
+      <h3 id="vs-title" className="geo-display" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{t("You vs {name}", { name })}</h3>
       <Note>{summary}</Note>
       <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
-        <colgroup><col /><col style={{ width: 56 }} /><col style={{ width: 64 }} /><col style={{ width: 88 }} /></colgroup>
+        {/* German game names are long words: narrower score columns give them room to hyphenate. */}
+        <colgroup><col /><col style={{ width: lang() === "en" ? 56 : 44 }} /><col style={{ width: lang() === "en" ? 64 : 52 }} /><col style={{ width: 88 }} /></colgroup>
         <thead>
           <tr>
-            <th scope="col" style={{ padding: "4px 0", textAlign: "left", fontSize: 12, fontWeight: 600, color: T.muted }}><span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Game</span></th>
-            <th scope="col" style={{ padding: "4px 0 4px 8px", textAlign: "right", fontSize: 12, fontWeight: 600, color: T.muted }}>You</th>
+            <th scope="col" style={{ padding: "4px 0", textAlign: "left", fontSize: 12, fontWeight: 600, color: T.muted }}><span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{t("Game")}</span></th>
+            <th scope="col" style={{ padding: "4px 0 4px 8px", textAlign: "right", fontSize: 12, fontWeight: 600, color: T.muted }}>{youColumn()}</th>
             <th scope="col" title={name} style={{ padding: "4px 0 4px 8px", textAlign: "right", fontSize: 12, fontWeight: 600, color: T.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</th>
-            <th scope="col" style={{ padding: "4px 0" }}><span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Result</span></th>
+            <th scope="col" style={{ padding: "4px 0" }}><span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{t("Result")}</span></th>
           </tr>
         </thead>
         <tbody>
-          {group("Overall")}
+          {group(t("Overall"))}
           {rows(vs.overall, false)}
-          {vs.games.length > 0 && group("Best scores")}
+          {vs.games.length > 0 && group(t("Best scores"))}
           {rows(vs.games, true)}
         </tbody>
       </table>

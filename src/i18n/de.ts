@@ -13,6 +13,8 @@ import gamesB from "./de/games-b"
 import gamesC from "./de/games-c"
 import gamesD from "./de/games-d"
 import gamesE from "./de/games-e"
+import facts from "./de/facts"
+import content from "./de/content"
 
 const messages: Dictionary = {
   // ── Document, header and tab bar (index.html, MainTabs, ui.tsx) ──────────
@@ -227,7 +229,7 @@ const messages: Dictionary = {
   "Flag Gacha": "Flaggen-Gacha",
   "Daily pull · collect them all": "Täglich ziehen · alle sammeln",
   "Flag Fusion": "Flaggenfusion",
-  "Structure · emblem · colours": "Aufbau · Wappen · Farben",
+  "Structure · emblem · colours": "Aufbau · Emblem · Farben",
   "Silhouette": "Silhouette",
   "Guess from the dark": "Rate im Dunkeln",
   "The Crop": "Der Ausschnitt",
@@ -285,9 +287,9 @@ const messages: Dictionary = {
   "Capital Cities": "Hauptstädte",
   "Name that capital": "Nenne die Hauptstadt",
   "Abroad": "Fremde Namen",
-  "Allemagne → Germany": "Allemagne → Germany",
+  "Allemagne → Germany": "Allemagne → Deutschland",
   "Native Names": "Namen im Original",
-  "Suomi → Finland": "Suomi → Finland",
+  "Suomi → Finland": "Suomi → Finnland",
   "Demonyms": "Einwohnernamen",
   "Neapolitan or Nepalese?": "Neapolitan or Nepalese?",
   "Stat Clash": "Zahlenduell",
@@ -453,7 +455,7 @@ const messages: Dictionary = {
   "Pin to profile": "Ans Profil heften",
   "Unpin one first (up to {n}).": "Nimm erst eins ab (höchstens {n}).",
   "Pinned badges show on your profile and card, up to {n}.": "Angeheftete Abzeichen erscheinen auf deinem Profil und deiner Karte, bis zu {n}.",
-  "Nothing to pin yet. Finish a Daily Game to unlock “First expedition”, then pin it here.": "Noch nichts zum Anheften. Schließ ein Tagesspiel ab, um „First expedition“ freizuschalten, und hefte es dann hier an.",
+  "Nothing to pin yet. Finish a Daily Game to unlock “First expedition”, then pin it here.": "Noch nichts zum Anheften. Schließ ein Tagesspiel ab, um „Erste Expedition“ freizuschalten, und hefte es dann hier an.",
   "Full": "Voll",
   "Pin": "Anheften",
   "Flag Studio designs you show on your profile.": "Entwürfe aus dem Flaggenstudio, die du auf deinem Profil zeigst.",
@@ -631,4 +633,4 @@ const messages: Dictionary = {
 /** The shell's own strings (scripts/i18n.test.mjs checks no part redefines one). */
 export const shellMessages = messages
 
-export default mergeParts([{ messages }, places, gamesA, gamesB, gamesC, gamesD, gamesE])
+export default mergeParts([{ messages }, places, gamesA, gamesB, gamesC, gamesD, gamesE, facts, content])

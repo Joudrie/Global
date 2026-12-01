@@ -7,6 +7,7 @@
 //
 // The engine works on tile ids ("capital:AT"): guesses, history and hints
 // are lists of ids, so saved progress is plain strings.
+import { t } from "../i18n"
 
 export type TileKind = "country" | "capital" | "flag" | "native"
 export interface Tile { kind: TileKind; code: string; label?: string }
@@ -171,10 +172,13 @@ export function validHistory(p: Puzzle, raw: unknown): string[][] {
 const SQUARES = ["\u{1F7E8}", "\u{1F7E9}", "\u{1F7E6}", "\u{1F7EA}"]
 export function shareText(p: Puzzle, history: string[][], title: string, url?: string, hints = 0): string {
   const s = state(p, history)
-  const plural = (n: number, one: string) => `${n} ${n === 1 ? one : one + "s"}`
-  const summary = (s.won
-    ? `Solved with ${plural(s.mistakes, "mistake")}`
-    : `Found ${s.solved.length} of ${SIZE} groups`) + (hints ? `, ${plural(hints, "hint")}` : ", no hints")
+  const summary = s.won
+    ? (!hints ? t(["Solved with {n} mistake, no hints", "Solved with {n} mistakes, no hints"], { n: s.mistakes })
+      : hints === 1 ? t(["Solved with {n} mistake, 1 hint", "Solved with {n} mistakes, 1 hint"], { n: s.mistakes })
+      : t(["Solved with {n} mistake, {hints} hints", "Solved with {n} mistakes, {hints} hints"], { n: s.mistakes, hints }))
+    : (!hints ? t("Found {n} of {size} groups, no hints", { n: s.solved.length, size: SIZE })
+      : hints === 1 ? t("Found {n} of {size} groups, 1 hint", { n: s.solved.length, size: SIZE })
+      : t("Found {n} of {size} groups, {hints} hints", { n: s.solved.length, size: SIZE, hints }))
   const grid = rows(p, history).map(r => r.map(g => SQUARES[g]).join(""))
   return [title, summary, ...grid, url].filter(Boolean).join("\n")
 }

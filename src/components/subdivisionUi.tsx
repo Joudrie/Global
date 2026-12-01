@@ -7,10 +7,17 @@ import { T, FONT, tint } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
+import { t, num, lang } from "../i18n"
+import { tr } from "../i18n/react"
+import { countryName } from "../i18n/places"
 
 /* Pieces shared by Province Roulette and Subdivision Stumper: the picker for
    where the flags come from, the flag frame, the four (or eight) answer
-   buttons and the end-of-game review list. */
+   buttons and the end-of-game review list.
+
+   Names: a state's or province's name goes through t(), so it shows as German
+   players know it where German has its own name (Bayern, Kalifornien; the list
+   is in src/i18n/de/games-a.ts); countries through countryName(). */
 
 // Hover and focus only change colour; nothing moves (and nothing animates
 // under reduced motion).
@@ -52,7 +59,7 @@ export function PoolPicker({ label, allowWorld, region, onRegion, onPick, bestFo
   bestFor: (pool: Pool) => string | null
   accent: string
 }) {
-  const regions = [...(allowWorld ? [{ id: "world", name: "World" }] : []), ...PICK_CONTINENTS.map(c => ({ id: c.id, name: c.name }))]
+  const regions = [...(allowWorld ? [{ id: "world", name: t("World") }] : []), ...PICK_CONTINENTS.map(c => ({ id: c.id, name: t(c.name) }))]
   const cont = PICK_CONTINENTS.find(c => c.id === region)
   const showWorld = allowWorld && region === "world"
   const open = showWorld || !cont ? null : cont
@@ -76,18 +83,20 @@ export function PoolPicker({ label, allowWorld, region, onRegion, onPick, bestFo
       </div>
 
       {showWorld && (
-        <PoolRow title="The whole world" sub={`Every continent · ${NAMEABLE_FLAGS.length.toLocaleString("en")} flags`}
+        <PoolRow title={t("The whole world")} sub={t("Every continent · {n} flags", { n: num(NAMEABLE_FLAGS.length) })}
           best={bestFor({ kind: "world" })} accent={accent} onClick={() => onPick({ kind: "world" })} />
       )}
       {open && (
         <>
           {open.wholeContinent && (
-            <PoolRow title={`All of ${open.name}`} sub={`${open.countries.length} countries · ${open.total.toLocaleString("en")} flags`}
+            <PoolRow title={t("All of {continent}", { continent: t(open.name) })} sub={t("{countries} countries · {n} flags", { countries: open.countries.length, n: num(open.total) })}
               best={bestFor({ kind: "continent", id: open.id, name: open.name })} accent={accent}
               onClick={() => onPick({ kind: "continent", id: open.id, name: open.name })} />
           )}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
-            {open.countries.map(c => {
+            {[...open.countries].map(c => ({ ...c, shown: countryName(c.code, c.name) }))
+              .sort((a, b) => a.shown.localeCompare(b.shown, lang()))
+              .map(c => {
               const pool: Pool = { kind: "country", code: c.code, name: c.name, continentId: c.continentId }
               const best = bestFor(pool)
               return (
@@ -97,8 +106,8 @@ export function PoolPicker({ label, allowWorld, region, onRegion, onPick, bestFo
                     background: T.surface, border: `1px solid ${T.line}`, color: T.text }}>
                   <FlagImage code={c.code} style={{ width: 28, height: 19, objectFit: "cover", borderRadius: 4, border: `1px solid ${T.line}`, flexShrink: 0 }} />
                   <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-                    <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.25, overflowWrap: "anywhere" }}>{c.name}</span>
-                    <span className="geo-mono" style={{ fontSize: 12, color: T.muted }}>{c.total} flags{best ? ` · ${best}` : ""}</span>
+                    <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.25, overflowWrap: "anywhere" }}>{c.shown}</span>
+                    <span className="geo-mono" style={{ fontSize: 12, color: T.muted }}>{t(["{n} flag", "{n} flags"], { n: c.total })}{best ? ` · ${best}` : ""}</span>
                   </span>
                 </button>
               )
@@ -132,25 +141,27 @@ export function FlagFrame({ flag, accent, onLoad, onError }:
   { flag: SubFlag; accent: string; onLoad: () => void; onError: () => void }) {
   return (
     <div style={{ width: 280, maxWidth: "100%", height: 186, borderRadius: 14, overflow: "hidden", border: `2px solid ${tint(accent, 0.3)}`, boxShadow: `0 6px 18px -10px ${tint(T.text, 0.5)}`, background: T.surfaceHi }}>
-      <img key={flag.code} src={flag.flagUrl} alt="subdivision flag"
+      <img key={flag.code} src={flag.flagUrl} alt={t("subdivision flag")}
         style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", padding: 8 }}
         onLoad={onLoad} onError={onError} />
     </div>
   )
 }
 
-/** "🇺🇸 Oregon — United States", under the flag once it's answered. */
+/** "🇺🇸 Oregon — United States" (German: "Bayern – Deutschland"), under the flag once it's answered. */
 export function Reveal({ flag }: { flag: SubFlag }) {
   return (
     <div className="w-full max-w-sm" style={{ padding: "8px 16px", borderRadius: 12, fontSize: 14, textAlign: "center", background: T.surface, border: `1px solid ${T.line}`, color: T.muted }}>
-      {flag.countryEmoji} <span style={{ color: T.text, fontWeight: 700 }}>{flag.name}</span> — {flag.countryName}
+      {flag.countryEmoji} {tr("{name} — {country}", { name: <span style={{ color: T.text, fontWeight: 700 }}>{t(flag.name)}</span>, country: countryName(flag.countryCode, flag.countryName) })}
     </div>
   )
 }
 
-/* ── Answer buttons: one column of four, or two columns for the continents. */
-export function Choices({ choices, answer, picked, onPick, columns = 1 }:
-  { choices: string[]; answer: string; picked: string | null; onPick: (c: string) => void; columns?: 1 | 2 }) {
+/* ── Answer buttons: one column of four, or two columns for the continents.
+   `choices` are the English names (compared with `answer`); `show` gives the
+   name as shown in the language in use. */
+export function Choices({ choices, answer, picked, onPick, columns = 1, show = t }:
+  { choices: string[]; answer: string; picked: string | null; onPick: (c: string) => void; columns?: 1 | 2; show?: (c: string) => string }) {
   const answered = picked !== null
   return (
     <div className="w-full max-w-sm" style={{ display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: 8 }}>
@@ -166,7 +177,7 @@ export function Choices({ choices, answer, picked, onPick, columns = 1 }:
             style={{ minHeight: 48, padding: "12px 16px", borderRadius: 12, fontSize: 14, fontWeight: 600, textAlign: "left",
               display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, cursor: answered ? "default" : "pointer",
               background: tone ? tone.wash : T.surface, border: `2px solid ${tone ? tone.border : T.line}`, color: T.text }}>
-            <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{c}</span>
+            <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{show(c)}</span>
             <AnswerMark verdict={verdict} wash={0.1} />
           </button>
         )
@@ -188,16 +199,16 @@ export function Review({ title, items }: { title: string; items: { flag: SubFlag
               style={{ width: 48, height: 32, objectFit: "contain", flexShrink: 0, borderRadius: 4, background: T.surfaceHi }}
               onError={e => { (e.target as HTMLImageElement).style.opacity = "0.3" }} />
             <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{flag.name}</span>
-              <span style={{ fontSize: 12, color: T.muted }}>{flag.countryName} · {flag.continent}</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{t(flag.name)}</span>
+              <span style={{ fontSize: 12, color: T.muted }}>{countryName(flag.countryCode, flag.countryName)} · {t(flag.continent)}</span>
             </span>
             <span style={{ display: "flex", gap: 4, flexShrink: 0 }}>
               {marks.map(m => (
-                <span key={m.label} title={`${m.label}: ${m.ok ? "right" : "wrong"}`}
+                <span key={m.label} title={m.ok ? t("{step}: right", { step: m.label }) : t("{step}: wrong", { step: m.label })}
                   style={{ width: 20, height: 20, borderRadius: 6, display: "grid", placeItems: "center", background: tint(m.ok ? T.green : T.danger, 0.13), border: `1px solid ${tint(m.ok ? T.green : T.danger, 0.4)}` }}>
                   {m.ok
-                    ? <Check size={12} strokeWidth={2.6} color={T.green} aria-label={`${m.label} right`} />
-                    : <X size={12} strokeWidth={2.6} color={T.danger} aria-label={`${m.label} wrong`} />}
+                    ? <Check size={12} strokeWidth={2.6} color={T.green} aria-label={t("{step} right", { step: m.label })} />
+                    : <X size={12} strokeWidth={2.6} color={T.danger} aria-label={t("{step} wrong", { step: m.label })} />}
                 </span>
               ))}
             </span>

@@ -8,6 +8,9 @@
 // fetch script and the tests.
 import { acceptedSet, foldName, judgeTyped, looksLikeAny, pickChoices, pickEntries, MAX_ROUNDS } from "./abroad"
 import type { AbroadEntry, GuessField, Tier, Verdict } from "./abroad"
+import { t, msg, lang } from "../i18n"
+import { capitalName, countryName, spellUmlauts } from "../i18n/places"
+import { FLAGS } from "../data/flags"
 
 // The engine's shared pieces, under the names this game has always used.
 export {
@@ -21,6 +24,11 @@ export const TIER_SAMPLES: Record<Tier, { name: string; lang: string }> = {
   easy: { name: "Wien", lang: "de" },
   medium: { name: "Mailand", lang: "de" },
   hard: { name: "Pietari", lang: "fi" },
+}
+/** The examples in another language, where the English ones are its own
+ *  names (Wien, Mailand): real names from each tier it still plays. */
+export const TIER_SAMPLES_IN: Record<string, Record<Tier, { name: string; lang: string }>> = {
+  de: { easy: { name: "Londres", lang: "fr" }, medium: { name: "Mediolan", lang: "pl" }, hard: { name: "Pietari", lang: "fi" } },
 }
 
 /** One city: the English answer and its country. */
@@ -109,9 +117,77 @@ export const CITY_ALIASES: Record<string, string[]> = {
   "quebec-city": ["Quebec"],
 }
 
-/** Every folded answer that counts as right for this city. */
-export function acceptedAnswers(c: Pick<AbroadCity, "id" | "city">): Set<string> {
-  return acceptedSet([c.city, ...(CITY_ALIASES[c.id] ?? [])])
+/** Every folded answer that counts as right for this city. `local` gives a
+ *  city's name in the language in use (localCities), which counts too. */
+export function acceptedAnswers(c: Pick<AbroadCity, "id" | "city">, local?: LocalCities): Set<string> {
+  const own = local?.get(c.id)
+  return acceptedSet([c.city, ...(CITY_ALIASES[c.id] ?? []), ...(own ? [own, spellUmlauts(own)] : [])])
+}
+
+// ── In another language ────────────────────────────────────────────────────
+// A German player answers "Mailand" or "Milan": a city's name in the language
+// in use is that language's own name in the data (Mailand, Köln, Den Haag) or,
+// for a capital, its name in i18n/places.ts (Wien); else the English. It shows
+// as the answer and counts when typed. Rounds that show that name, or one
+// spelled nearly like it, are left out (playableCityNames).
+
+/** City id → its name in the language in use, where that differs from the English. */
+export type LocalCities = Map<string, string>
+const localByLang = new Map<string, WeakMap<AbroadName[], LocalCities>>()
+/** The cities' names in the language in use (empty in English). */
+export function localCities(names: AbroadName[], cities: Record<string, AbroadCity>): LocalCities {
+  const here = lang()
+  if (here === "en") return new Map()
+  let byList = localByLang.get(here)
+  if (!byList) { byList = new WeakMap(); localByLang.set(here, byList) }
+  let out = byList.get(names)
+  if (out) return out
+  out = new Map()
+  for (const n of names) if (n.langs.includes(here) && !out.has(n.city) && cities[n.city]) out.set(n.city, n.name)
+  for (const c of Object.values(cities)) {
+    if (out.has(c.id) || !c.capital) continue
+    const cap = capitalName(c.city)
+    if (cap !== c.city) out.set(c.id, cap)
+  }
+  byList.set(names, out)
+  return out
+}
+
+/** A city's name as the game shows it in the language in use ("Mailand"; "Milan" in English). */
+export const shownCity = (c: AbroadCity, local?: LocalCities) => local?.get(c.id) ?? c.city
+
+const NAME_CODE = new Map(FLAGS.map(f => [f.name, f.code]))
+/** The city's country in the language in use ("Italien"; "Israel / Palästina"). */
+export function shownCountryOf(c: AbroadCity): string {
+  if (c.code) return countryName(c.code, c.country)
+  return c.country.split(" / ").map(n => countryName(NAME_CODE.get(n) ?? "", n)).join(" / ")
+}
+
+/** True when a name gives a round away in the language in use, though not in
+ *  English: it is that language's own name for the city, or is spelled
+ *  (nearly) like it. Never in English. */
+export function cityFreeInLanguage(n: AbroadName, local: LocalCities): boolean {
+  const here = lang()
+  if (here === "en") return false
+  if (n.langs.includes(here)) return true
+  const own = local.get(n.city)
+  return !!own && looksLikeAny([own], n.roman ?? n.name)
+}
+
+const playableByLang = new Map<string, WeakMap<AbroadName[], AbroadName[]>>()
+/** The names a game can show in the language in use: all of them in English. */
+export function playableCityNames(names: AbroadName[], cities: Record<string, AbroadCity>): AbroadName[] {
+  const here = lang()
+  if (here === "en") return names
+  let byList = playableByLang.get(here)
+  if (!byList) { byList = new WeakMap(); playableByLang.set(here, byList) }
+  let out = byList.get(names)
+  if (!out) {
+    const local = localCities(names, cities)
+    out = names.filter(n => !cityFreeInLanguage(n, local))
+    byList.set(names, out)
+  }
+  return out
 }
 
 /** True when a shown name is spelled the same as, or nearly the same as, the
@@ -126,20 +202,20 @@ export function looksLikeAnswer(c: Pick<AbroadCity, "id" | "city">, shown: strin
  *  right. A few slips (typoAllowance) are right too, unless the guess is just
  *  as close to another city's English name, or no further from the name on
  *  the card than from the answer (copying "Lontoo" isn't "London"). */
-export function judgeAnswer(c: Pick<AbroadCity, "id" | "city">, typed: string, shown: string, others: Pick<AbroadCity, "id" | "city">[]): Verdict {
-  return judgeTyped(acceptedAnswers(c), typed, shown, others.filter(o => o.id !== c.id).map(acceptedAnswers))
+export function judgeAnswer(c: Pick<AbroadCity, "id" | "city">, typed: string, shown: string, others: Pick<AbroadCity, "id" | "city">[], local?: LocalCities): Verdict {
+  return judgeTyped(acceptedAnswers(c, local), typed, shown, others.filter(o => o.id !== c.id).map(o => acceptedAnswers(o, local)))
 }
 
-/** True when `picked` (a 4-choices button, always an English name) is this city. */
-export const isCity = (c: Pick<AbroadCity, "id" | "city">, picked: string) => acceptedAnswers(c).has(foldName(picked))
+/** True when `picked` (a 4-choices button: the English name, or the name in the language in use) is this city. */
+export const isCity = (c: Pick<AbroadCity, "id" | "city">, picked: string, local?: LocalCities) => acceptedAnswers(c, local).has(foldName(picked))
 
 // ── The answer box ─────────────────────────────────────────────────────────
 
 /** The answer box's attributes: none mentions a name, or iOS offers contacts. */
 export const GUESS_FIELD = {
   id: "ca-guess",
-  placeholder: "City in English",
-  label: "The city in English",
+  placeholder: msg("City in English"),
+  label: msg("The city in English"),
   autoComplete: "off",
   autoCorrect: "off",
   autoCapitalize: "words",
@@ -173,11 +249,35 @@ export function choicesFor(entry: AbroadName, answer: AbroadCity, all: AbroadCit
   return pickChoices(entry.roman ?? entry.name, asChoice(answer), acceptedAnswers(answer), all.map(asChoice), rng)
 }
 
+// The hints as whole sentences, for languages whose "in" changes with the
+// region ("im Nahen Osten") or that can't put an article-taking country after
+// "in" ("in der Schweiz").
+const CAPITAL_IN: Record<string, string> = {
+  Europe: msg("A capital in Europe, starting with {letter}"),
+  Africa: msg("A capital in Africa, starting with {letter}"),
+  Asia: msg("A capital in Asia, starting with {letter}"),
+  Americas: msg("A capital in Americas, starting with {letter}"),
+  "Middle East": msg("A capital in Middle East, starting with {letter}"),
+  Oceania: msg("A capital in Oceania, starting with {letter}"),
+}
+const CITY_IN: Record<string, string> = {
+  Europe: msg("A city in Europe, starting with {letter}"),
+  Africa: msg("A city in Africa, starting with {letter}"),
+  Asia: msg("A city in Asia, starting with {letter}"),
+  Americas: msg("A city in Americas, starting with {letter}"),
+  "Middle East": msg("A city in Middle East, starting with {letter}"),
+  Oceania: msg("A city in Oceania, starting with {letter}"),
+}
+
 /** The hint: the country, unless the country's name gives the city away
- *  (Singapore, Kuwait City, Tunis), then the region and first letter. */
-export function hintFor(c: AbroadCity): string {
+ *  (Singapore, Kuwait City, Tunis), then the region and first letter, of the
+ *  city's name in the language in use (`local`). */
+export function hintFor(c: AbroadCity, local?: LocalCities): string {
   const city = foldName(c.city), country = foldName(c.country)
-  const what = c.capital ? "A capital" : "A city"
-  if (city.includes(country) || country.includes(city) || c.country.includes("/")) return `${what} in ${c.region}, starting with ${c.city[0]}`
-  return c.capital ? `The capital of ${c.country}` : `A city in ${c.country}`
+  const letter = shownCity(c, local)[0]
+  if (city.includes(country) || country.includes(city) || c.country.includes("/")) {
+    const key = (c.capital ? CAPITAL_IN : CITY_IN)[c.region]
+    return key ? t(key, { letter }) : `${c.capital ? "A capital" : "A city"} in ${c.region}, starting with ${letter}`
+  }
+  return c.capital ? t("The capital of {country}", { country: shownCountryOf(c) }) : t("A city in {country}", { country: shownCountryOf(c) })
 }
