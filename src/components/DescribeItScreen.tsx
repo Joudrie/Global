@@ -8,6 +8,8 @@ import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, Second
 
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { nameOf } from "../i18n/places"
+import { t, num } from "../i18n"
+import { caseOf } from "../i18n/countryCase"
 
 interface Props { onBack: () => void }
 
@@ -24,14 +26,14 @@ const ROUNDS = 5
 function describe(f: FlagRecord): string[] {
   const a = FLAG_ATTRIBS[f.code]
   const lines: string[] = []
-  if (a.colors.length === 1) lines.push(`A solid ${a.colors[0]} field.`)
-  else lines.push(`Main colours: ${a.colors.join(", ")}.`)
-  if (a.stripes) lines.push("It has horizontal stripes.")
-  if (STRIPES_V.has(f.code)) lines.push("It has vertical stripes.")
-  if (a.cross) lines.push("There is a cross (upright or diagonal).")
-  if (a.star) lines.push("There is at least one star.")
-  if (a.crescent) lines.push("There is a crescent.")
-  if (a.emblem) lines.push("It carries a coat of arms or emblem.")
+  if (a.colors.length === 1) lines.push(t("A solid {colour} field.", { colour: t(a.colors[0]) }))
+  else lines.push(t("Main colours: {colours}.", { colours: a.colors.map(c => t(c)).join(", ") }))
+  if (a.stripes) lines.push(t("It has horizontal stripes."))
+  if (STRIPES_V.has(f.code)) lines.push(t("It has vertical stripes."))
+  if (a.cross) lines.push(t("There is a cross (upright or diagonal)."))
+  if (a.star) lines.push(t("There is at least one star."))
+  if (a.crescent) lines.push(t("There is a crescent."))
+  if (a.emblem) lines.push(t("It carries a coat of arms or emblem."))
   return lines
 }
 
@@ -50,8 +52,8 @@ function buildRounds(): Round[] {
   return [...ELIGIBLE].sort(() => Math.random() - 0.5).slice(0, ROUNDS).map(target => {
     const clues = describe(target)
     // region + fun-fact as deeper hints
-    clues.push(`Region: ${target.region}.`)
-    if (target.distinguishingTip && !namesCountry(target.distinguishingTip, target)) clues.push(`Tip: ${target.distinguishingTip}`)
+    clues.push(t("Region: {region}.", { region: t(target.region) }))
+    if (target.distinguishingTip && !namesCountry(target.distinguishingTip, target)) clues.push(t("Tip: {tip}", { tip: target.distinguishingTip }))
     return { target, clues }
   })
 }
@@ -99,16 +101,16 @@ function DescribeItGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
     const total = scores.reduce((a, b) => a + b, 0)
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Describe-It" subtitle="Results" onBack={onBack} />
+        <ScreenHeader title={t("Describe-It")} subtitle={t("Results")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
           <ResultCard share={{ score: scores.filter(s => s > 0).length, total: ROUNDS, points: total, rounds: scores.map(s => s > 0) }}>
             <ResultHeader icon="describeit" accent={ACCENT.play}
-              title={`${total.toLocaleString()} pts`}
-              score={`${scores.filter(s => s > 0).length} of ${ROUNDS} solved`} />
+              title={t("{n} pts", { n: num(total) })}
+              score={t("{n} of {total} solved", { n: scores.filter(s => s > 0).length, total: ROUNDS })} />
             <ResultDots results={scores.map(s => s > 0)} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACCENT.play}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACCENT.play}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -116,11 +118,11 @@ function DescribeItGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title="Describe-It" subtitle="Name the flag from its clues" onBack={onBack}
+      <ScreenHeader title={t("Describe-It")} subtitle={t("Name the flag from its clues")} onBack={onBack}
         right={<HeaderStat accent={ACCENT.play}>{idx + 1} / {ROUNDS}</HeaderStat>} />
 
       <div className="flex flex-col items-center px-5 gap-4">
-        <p className="text-xs text-center" style={{ color: T.muted }}>No image — name the flag from its description. Each wrong guess reveals another clue.</p>
+        <p className="text-xs text-center" style={{ color: T.muted }}>{t("No image — name the flag from its description. Each wrong guess reveals another clue.")}</p>
 
         {/* Clue card */}
         <div className="w-full max-w-sm rounded-2xl p-5" style={{ background: T.surface, border: `1px solid ${T.line}` }}>
@@ -130,7 +132,7 @@ function DescribeItGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
             </p>
           ))}
           {!result && shown < round.clues.length && (
-            <p className="text-xs mt-1" style={{ color: T.dim }}>{round.clues.length - shown === 1 ? "1 more clue" : `${round.clues.length - shown} more clues`} on a wrong guess</p>
+            <p className="text-xs mt-1" style={{ color: T.dim }}>{t(["{n} more clue on a wrong guess", "{n} more clues on a wrong guess"], { n: round.clues.length - shown })}</p>
           )}
         </div>
 
@@ -138,26 +140,26 @@ function DescribeItGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
           <>
             {/* reveal the flag now that the round is over */}
             <div style={{ width: 220, height: 147, borderRadius: 12, overflow: "hidden", border: `2px solid ${result.correct ? T.green : T.danger}`, boxShadow: `0 6px 18px ${tint(T.text, 0.18)}` }}>
-              <img src={round.target.flagUrl} alt={round.target.name}
+              <img src={round.target.flagUrl} alt={nameOf(round.target)}
                 style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                 onError={e => { (e.target as HTMLImageElement).style.opacity = "0.3" }} />
             </div>
             <div className="w-full max-w-sm px-4 py-3 rounded-xl"
               style={{ background: T.surface, border: `1px solid ${tint(result.correct ? T.green : T.danger, 0.4)}` }}>
               <p className="text-sm font-bold" style={{ color: result.correct ? T.green : T.danger }}>
-                {result.correct ? `✓ ${round.target.name} — +${scores[scores.length - 1]}` : `✗ It was ${round.target.name}`}
+                {result.correct ? t("✓ {country} — +{n}", { country: nameOf(round.target), n: scores[scores.length - 1] }) : t("✗ It was {country}", { country: caseOf(round.target, "nom") })}
               </p>
             </div>
             <PrimaryButton onClick={next} accent={ACCENT.play} style={{ maxWidth: 384 }}>
-              {idx + 1 >= ROUNDS ? "See results →" : "Next →"}
+              {idx + 1 >= ROUNDS ? t("See results →") : t("Next →")}
             </PrimaryButton>
           </>
         ) : (
           <div className="w-full max-w-sm relative">
             {wrongGuesses.length > 0 && (
-              <p className="text-xs mb-2" style={{ color: T.danger }}>✗ {wrongGuesses.join(" · ")}</p>
+              <p className="text-xs mb-2" style={{ color: T.danger }}>✗ {wrongGuesses.map(n => { const f = FLAGS.find(x => x.name === n); return f ? nameOf(f) : n }).join(" · ")}</p>
             )}
-            <input aria-label="Type a country" value={input} autoFocus autoComplete="off"
+            <input aria-label={t("Type a country")} value={input} autoFocus autoComplete="off"
               onChange={e => { setInput(e.target.value); setShowDrop(true); setMaybe([]) }}
               onFocus={() => setShowDrop(true)} onBlur={() => setTimeout(() => setShowDrop(false), 150)}
               onKeyDown={e => {
@@ -166,7 +168,7 @@ function DescribeItGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
                 if (pick) submit(pick)
                 else if (!matches.length) setMaybe(didYouMean(FLAGS, input).filter(f => !wrongGuesses.includes(f.name)))
               }}
-              placeholder="Type a country name or code…"
+              placeholder={t("Type a country name or code…")}
               className="w-full px-4 py-3.5 rounded-xl outline-none font-semibold"
               style={{ background: T.surface, border: `1.5px solid ${T.line}`, color: T.text, fontSize: 16 }} />
             {showDrop && matches.length > 0 && (

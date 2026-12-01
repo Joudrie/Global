@@ -163,7 +163,7 @@ test('Today shows the latest story after the daily rituals, without loading the 
   assert.ok(!/translate|rotate|scale\(/.test(cardSrc.replace(/\/\*[\s\S]*?\*\//g, '')), 'no lifting or tilting')
   assert.match(cardSrc, /minHeight: 64/, 'a full-size touch target')
   const screen = read('src/components/FlagNewsScreen.tsx')
-  assert.match(screen, /title="Flag News"/)
+  assert.match(screen, /title=(?:"Flag News"|\{t\("Flag News"\)\})/)
   assert.match(screen, /When a flag changes, it shows up here\./)
   assert.match(screen, /minHeight: 44/, 'filter chips are 44px tall')
   assert.match(screen, /target="_blank" rel="noopener noreferrer"/, 'sources open in a new tab')

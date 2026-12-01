@@ -5,6 +5,7 @@
 import { T } from "../ui/tokens"
 import { composeFull, FLAG_W } from "./flagStudio"
 import type { Design } from "./flagStudio"
+import { t, msg } from "../i18n"
 
 export const CARD_W = 1200
 export const CARD_H = 630
@@ -82,7 +83,7 @@ export async function nationCard(baseText: string, design: Design, credit = ""):
   for (let y = 0; y <= CARD_H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(CARD_W, y + 0.5); ctx.stroke() }
 
   const nation = design.nation
-  const facts = ([["Capital", nation?.capital], ["People", nation?.demonym], ["Anthem", nation?.anthem]] as const)
+  const facts = ([[t("Capital"), nation?.capital], [t("People"), nation?.demonym], [t("Anthem"), nation?.anthem]] as const)
     .flatMap(([label, v]) => (v?.trim() ? [[label, v.trim()] as const] : []))
   const meaning = nation?.colours?.trim() ?? ""
 
@@ -122,9 +123,9 @@ export async function nationCard(baseText: string, design: Design, credit = ""):
   const lift = credits.length ? 22 + credits.length * 18 : 0
 
   // "Kingdom of Valoria": the eyebrow says the kingdom, the name is Valoria.
-  const raw = design.name.trim() || "My flag"
+  const raw = design.name.trim() || t("My flag")
   const styled = raw.match(STYLED)
-  const eyebrow = styled ? `THE ${styled[1].toUpperCase()} OF` : "THE NATION OF"
+  const eyebrow = t((styled && EYEBROW[styled[1].toLowerCase()]) || NATION_OF)
   const name = styled ? styled[2] : raw
   let size = 64
   let lines: string[] = []
@@ -182,7 +183,7 @@ export async function nationCard(baseText: string, design: Design, credit = ""):
   ctx.fillRect(tx, CARD_H - 104 - lift, 48, 3)
   ctx.fillStyle = T.muted
   ctx.font = `500 20px ${body}`
-  ctx.fillText("Made in Flag Studio · globalio.app", tx, CARD_H - 70 - lift)
+  ctx.fillText(t("Made in Flag Studio · globalio.app"), tx, CARD_H - 70 - lift)
   ctx.font = `500 14px ${body}`
   credits.forEach((l, i) => ctx.fillText(l, tx, CARD_H - 70 - lift + 30 + i * 18))
   return canvas
@@ -190,6 +191,15 @@ export async function nationCard(baseText: string, design: Design, credit = ""):
 
 // A styled name: "Republic of Valoria", "United Provinces of Ostheim".
 const STYLED = /^(Republic|Kingdom|Federation|Free State|Principality|Commonwealth|United Provinces|Grand Duchy|Confederation|Empire|Union|Duchy|Sultanate|Emirate|Dominion) of (.+)$/i
+// The eyebrow over a styled name, one whole line per style so each language can word it.
+const EYEBROW: Record<string, string> = {
+  "republic": msg("THE REPUBLIC OF"), "kingdom": msg("THE KINGDOM OF"), "federation": msg("THE FEDERATION OF"),
+  "free state": msg("THE FREE STATE OF"), "principality": msg("THE PRINCIPALITY OF"), "commonwealth": msg("THE COMMONWEALTH OF"),
+  "united provinces": msg("THE UNITED PROVINCES OF"), "grand duchy": msg("THE GRAND DUCHY OF"), "confederation": msg("THE CONFEDERATION OF"),
+  "empire": msg("THE EMPIRE OF"), "union": msg("THE UNION OF"), "duchy": msg("THE DUCHY OF"), "sultanate": msg("THE SULTANATE OF"),
+  "emirate": msg("THE EMIRATE OF"), "dominion": msg("THE DOMINION OF"),
+}
+const NATION_OF = msg("THE NATION OF")
 
 export const canvasBlob = (c: HTMLCanvasElement) =>
   new Promise<Blob>((resolve, reject) => c.toBlob(b => (b ? resolve(b) : reject(new Error("card failed"))), "image/png"))

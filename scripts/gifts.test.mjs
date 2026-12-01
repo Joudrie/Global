@@ -95,7 +95,7 @@ test('everyone else pulls exactly as before', () => {
   const s = read('src/components/FlagGachaScreen.tsx')
   assert.match(s, /const unlimited = hasUnlimitedPulls\(account\)/)
   assert.match(s, /if \(source === "unlimited"\) \{ reveal1\("none"\); return \}/)
-  assert.match(s, /const again = unlimited \? "Pull again" : `Pull again \(\$\{left\}\)`/)
+  assert.match(s, /const again = unlimited \? t\("Pull again"\) : t\("Pull again \(\{n\}\)", \{ n: left \}\)/)
   assert.match(s, /pullsText\(save\.tokens, giftCount, bonus, unlimited\)/)
   assert.ok(!/isOwnerName/.test(s), 'one owner check, in src/account/gifts.ts')
 })
@@ -126,7 +126,7 @@ test('Flag Gacha: a gift pull is taken on the server first, and the flag shows o
   assert.match(s, /Opening a gift pull…/)
   assert.match(s, /\{!!giftCount && !unlimited && <Gift /, 'gift pulls waiting: the gift icon beside the count')
   assert.match(s, /pullsText\(save\.tokens, giftCount, bonus, unlimited\)/)
-  assert.match(s, /Pull again \(\$\{left\}\)/)
+  assert.match(s, /t\("Pull again \(\{n\}\)", \{ n: left \}\)/)
   assert.match(s, /Checking your pulls…/)
   assert.match(s, /role="alert"/, 'a failed pull says so')
   // The daily pull and its sync rule are unchanged.

@@ -4,7 +4,7 @@ import { flushSync } from "react-dom"
 import { Check, ExternalLink, Lightbulb, X } from "lucide-react"
 import { STRIKES, TARGET, TIERS, gameState, roundPoints } from "../utils/abroad"
 import type { AnswerMode, GameState, Tier } from "../utils/abroad"
-import { VALUE, ageLine, countryOf, fineprint, judgeTyped, lookalikes, measureLine, pickChoices, pickRounds, sliceColors, viewFor } from "../utils/spokenHere"
+import { VALUE, ageLine, countryOf, familyText, fineprint, judgeTyped, lookalikes, measureLine, pctText, pickChoices, pickRounds, sliceColors, sliceName, viewFor } from "../utils/spokenHere"
 import type { PieView } from "../utils/spokenHere"
 import { LANGUAGE_GROUPS } from "../data/languageShares"
 import type { LanguageShare, LanguageSlice } from "../data/languageShares"
@@ -18,6 +18,9 @@ import { ABROAD_STYLES, Segmented, Strikes } from "./AbroadScreen"
 import { GamePoster } from "./GamePoster"
 import FlagImage from "./FlagImage"
 import { nameOf } from "../i18n/places"
+import { caseOf } from "../i18n/countryCase"
+import { t, msg } from "../i18n"
+import { tr } from "../i18n/react"
 
 /* Spoken Here: one country's languages as a pie, from its latest census or
    survey (the year and the question are under it), and the player names the
@@ -35,13 +38,15 @@ const ACC = ACCENT.codex
 const PRESS_MS = 240
 
 const TIER_META: Record<Tier, { label: string; color: string; sample: string }> = {
-  easy:   { label: "Easy",   color: T.green,  sample: "Czech 95%" },
-  medium: { label: "Medium", color: T.gold,   sample: "German 90%" },
-  hard:   { label: "Hard",   color: T.danger, sample: "Families only" },
+  easy:   { label: msg("Easy"),   color: T.green,  sample: msg("Czech 95%") },
+  medium: { label: msg("Medium"), color: T.gold,   sample: msg("German 90%") },
+  hard:   { label: msg("Hard"),   color: T.danger, sample: msg("Families only") },
 }
-const MODE_LABEL: Record<AnswerMode, string> = { type: "Type it", choice: "4 choices" }
+const MODE_LABEL: Record<AnswerMode, string> = { type: msg("Type it"), choice: msg("4 choices") }
+// The hint, one whole sentence per region.
 const REGION_IN: Record<FlagRecord["region"], string> = {
-  Europe: "in Europe", Africa: "in Africa", Asia: "in Asia", Americas: "in the Americas", Oceania: "in Oceania", "Middle East": "in the Middle East",
+  Europe: msg("It's in Europe."), Africa: msg("It's in Africa."), Asia: msg("It's in Asia."), Americas: msg("It's in the Americas."),
+  Oceania: msg("It's in Oceania."), "Middle East": msg("It's in the Middle East."),
 }
 
 const read = <V,>(key: string, fallback: V): V => { try { return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback } catch { return fallback } }
@@ -60,7 +65,6 @@ const loadBest = (): Record<string, number> => {
 }
 
 const srOnly: CSSProperties = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }
-const pctText = (n: number) => `${n % 1 === 0 ? n : n.toFixed(1)}%`
 
 interface Round { share: LanguageShare; choices: string[] }
 interface Answer { correct: boolean; lookalike: boolean; hinted: boolean; given: string; givenCode: string | null; points: number }
@@ -125,63 +129,63 @@ function Start({ prefs, onMode, onStart, onBack }: { prefs: Prefs; onMode: (m: A
   const keyProxy = useRef<HTMLInputElement>(null)
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
   const best = loadBest()
-  const press = (t: Tier) => {
+  const press = (tier: Tier) => {
     if (pressed) return
-    setPressed(t)
+    setPressed(tier)
     if (prefs.mode === "type") keyProxy.current?.focus({ preventScroll: true })
-    timer.current = setTimeout(() => onStart(t), PRESS_MS)
+    timer.current = setTimeout(() => onStart(tier), PRESS_MS)
   }
   return (
     <>
-      <ScreenHeader title="Spoken Here" onBack={onBack} />
+      <ScreenHeader title={t("Spoken Here")} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div aria-hidden style={{ position: "relative", height: 112, borderRadius: 16, overflow: "hidden", border: `1px solid ${T.line}` }}>
             <GamePoster id={ID} accent={ACC} variant="hero" />
           </div>
           <div>
-            <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>Name the country from the languages it speaks.</h2>
+            <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>{t("Name the country from the languages it speaks.")}</h2>
             <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: T.muted }}>
-              Each pie is one country's languages, from its latest census or survey, and says what year it's from. Easy and medium name the languages; hard shows only their families.
+              {t("Each pie is one country's languages, from its latest census or survey, and says what year it's from. Easy and medium name the languages; hard shows only their families.")}
             </p>
           </div>
         </section>
 
         <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <Segmented id="sh-mode" label="Answer" value={prefs.mode} onChange={m => onMode(m as AnswerMode)} disabled={!!pressed}
-            options={(["choice", "type"] as AnswerMode[]).map(m => ({ id: m, label: MODE_LABEL[m] }))} />
-          <p style={{ margin: 0, fontSize: 13, color: T.muted }}>Typing scores double. Ten right before three strikes wins.</p>
+          <Segmented id="sh-mode" label={t("Answer")} value={prefs.mode} onChange={m => onMode(m as AnswerMode)} disabled={!!pressed}
+            options={(["choice", "type"] as AnswerMode[]).map(m => ({ id: m, label: t(MODE_LABEL[m]) }))} />
+          <p style={{ margin: 0, fontSize: 13, color: T.muted }}>{t("Typing scores double. Ten right before three strikes wins.")}</p>
         </section>
 
         <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>Difficulty · tap to start</div>
+          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{t("Difficulty · tap to start")}</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
-            {TIERS.map(t => {
-              const m = TIER_META[t]
-              const on = pressed === t
-              const b = best[bestKey(t, prefs.mode)]
-              const last = prefs.tier === t
+            {TIERS.map(tier => {
+              const m = TIER_META[tier]
+              const on = pressed === tier
+              const b = best[bestKey(tier, prefs.mode)]
+              const last = prefs.tier === tier
               return (
-                <div key={t} style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-                  <button type="button" onClick={() => press(t)} disabled={!!pressed && !on} data-on={on || undefined}
-                    aria-label={`Start ${m.label}${t === "hard" ? ", only the families are shown" : ""}${last ? ", last played" : ""}${b !== undefined ? `, best ${b}` : ""}`}
+                <div key={tier} style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+                  <button type="button" onClick={() => press(tier)} disabled={!!pressed && !on} data-on={on || undefined}
+                    aria-label={`${t("Start {level}", { level: t(m.label) })}${tier === "hard" ? t(", only the families are shown") : ""}${last ? t(", last played") : ""}${b !== undefined ? t(", best {n}", { n: b }) : ""}`}
                     className="ca-tap ca-tier"
                     style={{ minHeight: 96, padding: "12px 8px", borderRadius: 12, cursor: pressed ? "default" : "pointer",
                       display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, textAlign: "center",
                       background: on ? m.color : T.surface, border: `1px solid ${on ? m.color : T.line}`, color: on ? T.onAccent : T.text }}>
                     <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span aria-hidden style={{ width: 8, height: 8, borderRadius: 999, background: on ? T.onAccent : m.color }} />
-                      <span className="geo-display" style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.1 }}>{m.label}</span>
+                      <span className="geo-display" style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.1 }}>{t(m.label)}</span>
                     </span>
-                    <span style={{ fontSize: 13, color: on ? T.onAccent : T.muted, fontFamily: FONT.display }}>{m.sample}</span>
-                    <span className="geo-mono" style={{ fontSize: 12, color: on ? T.onAccent : T.dim }}>{b !== undefined ? `Best ${b}` : "Best —"}</span>
+                    <span style={{ fontSize: 13, color: on ? T.onAccent : T.muted, fontFamily: FONT.display }}>{t(m.sample)}</span>
+                    <span className="geo-mono" style={{ fontSize: 12, color: on ? T.onAccent : T.dim }}>{b !== undefined ? t("Best {n}", { n: b }) : t("Best —")}</span>
                   </button>
-                  <span aria-hidden className="geo-micro" style={{ fontSize: 10, textAlign: "center", color: last ? T.muted : "transparent" }}>Last played</span>
+                  <span aria-hidden className="geo-micro" style={{ fontSize: 10, textAlign: "center", color: last ? T.muted : "transparent" }}>{t("Last played")}</span>
                 </div>
               )
             })}
           </div>
-          <p style={{ margin: 0, fontSize: 13, color: T.muted }}>Hard: only the families are shown.</p>
+          <p style={{ margin: 0, fontSize: 13, color: T.muted }}>{t("Hard: only the families are shown.")}</p>
         </section>
         <input ref={keyProxy} aria-hidden tabIndex={-1} autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false}
           style={{ position: "fixed", top: 0, left: 0, width: 1, height: 1, padding: 0, border: 0, opacity: 0, fontSize: 16, pointerEvents: "none" }} />
@@ -217,11 +221,11 @@ export function LanguagePie({ share, view, size = 200, revealNames = false }:
     const [x0, y0] = pt(R, a0), [x1, y1] = pt(R, a1), [x2, y2] = pt(r, a1), [x3, y3] = pt(r, a0)
     return `M${x0} ${y0}A${R} ${R} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${big} 0 ${x3} ${y3}Z`
   }
-  const label = (s: LanguageSlice) => (showNames ? s.name : s.family)
+  const label = (s: LanguageSlice) => (showNames ? sliceName(s) : familyText(s.family))
   const summary = slices.map(s => `${label(s)} ${pctText(s.pct)}`).join(", ")
   return (
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 16 }}>
-      <svg viewBox="0 0 200 200" width={size} height={size} role="img" aria-label={`Pie chart: ${summary}`} style={{ flexShrink: 0, maxWidth: "100%" }}>
+      <svg viewBox="0 0 200 200" width={size} height={size} role="img" aria-label={t("Pie chart: {summary}", { summary })} style={{ flexShrink: 0, maxWidth: "100%" }}>
         {/* "Two languages" slices are striped: people who use both. */}
         <defs>
           <pattern id={stripes} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -238,7 +242,7 @@ export function LanguagePie({ share, view, size = 200, revealNames = false }:
               {s.pct / total >= 0.08 && (
                 <text x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fill={colors[i].ink}
                   style={{ fontFamily: FONT.mono, fontWeight: 700, fontSize: 13, fontVariantNumeric: "tabular-nums", pointerEvents: "none" }}>
-                  {Math.round(s.pct)}%
+                  {t("{pct}%", { pct: Math.round(s.pct) })}
                 </text>
               )}
             </g>
@@ -246,10 +250,10 @@ export function LanguagePie({ share, view, size = 200, revealNames = false }:
         })}
         <text x={C} y={C - 6} textAnchor="middle" dominantBaseline="central" fill={T.text} style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 24 }}>{share.year}</text>
         <text x={C} y={C + 16} textAnchor="middle" dominantBaseline="central" fill={T.muted} style={{ fontFamily: FONT.mono, fontSize: 11 }}>
-          {share.kind === "register" ? "register" : share.kind}
+          {t(share.kind)}
         </text>
       </svg>
-      <ol aria-label={showNames ? "Languages" : "Language families"} style={{ listStyle: "none", margin: 0, padding: 0, flex: "1 1 220px", minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+      <ol aria-label={showNames ? t("Languages") : t("Language families")} style={{ listStyle: "none", margin: 0, padding: 0, flex: "1 1 220px", minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
         {slices.map((s, i) => (
           <li key={i} className="sh-row" onPointerEnter={() => setActive(i)} onPointerLeave={() => setActive(null)}
             style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 8px", borderRadius: 8, background: active === i ? T.surfaceHi : "transparent" }}>
@@ -257,11 +261,11 @@ export function LanguagePie({ share, view, size = 200, revealNames = false }:
               background: colors[i].striped ? `repeating-linear-gradient(45deg, ${LANGUAGE_GROUPS.two.color} 0 3px, #8A7A60 3px 6px)` : colors[i].fill }} />
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: T.text, overflowWrap: "anywhere", lineHeight: 1.25 }}>
-                {showNames ? s.name : s.group === "other" ? "Other" : s.family.split(" · ")[0]}
+                {showNames ? sliceName(s) : s.group === "other" ? t("Other") : t(s.family.split(" · ")[0])}
               </span>
               {s.group !== "other" && (
                 <span style={{ display: "block", fontSize: 12, color: T.muted, lineHeight: 1.3 }}>
-                  {s.group === "two" ? "People who use both" : showNames ? s.family : s.family.split(" · ")[1] ?? (s.group === "isolate" ? "No known relatives" : "Language family")}
+                  {s.group === "two" ? t("People who use both") : showNames ? familyText(s.family) : t(s.family.split(" · ")[1] ?? (s.group === "isolate" ? "No known relatives" : "Language family"))}
                 </span>
               )}
             </span>
@@ -348,31 +352,31 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
     return () => window.removeEventListener("keydown", onKey)
   })
 
-  const twin = answer?.lookalike && answer.givenCode ? countryOf(answer.givenCode).name : null
+  const twin = answer?.lookalike && answer.givenCode ? countryOf(answer.givenCode) : null
   const verdict = !answer ? "" : answer.correct
-    ? (twin ? `Right · +${answer.points}. It's ${country.name}, but ${twin}'s pie looks the same.` : `Right · +${answer.points}`)
-    : `It's ${country.name}`
-  const strikeLine = answer && !answer.correct ? (strikes >= STRIKES ? "Third strike: game over." : `Strike ${strikes} of ${STRIKES}.`) : ""
-  const hint = `It's ${REGION_IN[country.region]}.`
-  const spoken = share.slices.map(s => `${view === "names" ? s.name : s.family} ${pctText(s.pct)}`).join(", ")
+    ? (twin ? t("Right · +{n}. It's {country}, but {twin}'s pie looks the same.", { n: answer.points, country: caseOf(country, "nom"), twin: caseOf(twin, "dat") }) : t("Right · +{n}", { n: answer.points }))
+    : t("It's {country}", { country: caseOf(country, "nom") })
+  const strikeLine = answer && !answer.correct ? (strikes >= STRIKES ? t("Third strike: game over.") : t("Strike {n} of {total}.", { n: strikes, total: STRIKES })) : ""
+  const hint = t(REGION_IN[country.region])
+  const spoken = share.slices.map(s => `${view === "names" ? sliceName(s) : familyText(s.family)} ${pctText(s.pct)}`).join(", ")
 
   return (
     <>
-      <ScreenHeader title="Spoken Here" subtitle={`${m.label} · ${right}/${TARGET} right · ${score} pts`} onBack={onBack} right={<Strikes used={strikes} />} />
-      <div role="progressbar" aria-label="Right answers" aria-valuemin={0} aria-valuemax={TARGET} aria-valuenow={right} aria-valuetext={`${right} of ${TARGET} right`}
+      <ScreenHeader title={t("Spoken Here")} subtitle={t("{level} · {right}/{target} right · {score} pts", { level: t(m.label), right, target: TARGET, score })} onBack={onBack} right={<Strikes used={strikes} />} />
+      <div role="progressbar" aria-label={t("Right answers")} aria-valuemin={0} aria-valuemax={TARGET} aria-valuenow={right} aria-valuetext={t("{n} of {total} right", { n: right, total: TARGET })}
         style={{ margin: "0 16px", height: 4, borderRadius: 999, background: T.line, overflow: "hidden" }}>
         <div className="ca-bar" style={{ height: "100%", width: `${(right / TARGET) * 100}%`, background: m.color }} />
       </div>
       <div aria-live="polite" style={srOnly}>
-        {answer ? `${verdict}. ${strikeLine}` : `Which country? ${spoken}. ${measureLine(share)}. Worth ${worth} points.`}
+        {answer ? `${verdict}. ${strikeLine}` : t("Which country? {languages}. {measure}. Worth {n} points.", { languages: spoken, measure: measureLine(share), n: worth })}
       </div>
 
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "12px 16px 32px", gap: 12 }}>
-        <section key={idx} className="ca-in" aria-label="The country's languages"
+        <section key={idx} className="ca-in" aria-label={t("The country's languages")}
           style={{ padding: 16, borderRadius: 16, background: T.surface, border: `1px solid ${T.line}`, display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-            <span className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{view === "names" ? "Which country speaks this?" : "Which country? Families only"}</span>
-            <span className="geo-mono" aria-hidden style={{ flexShrink: 0, fontSize: 12, color: T.muted, fontVariantNumeric: "tabular-nums" }}>{answered ? "" : `${worth} pts`}</span>
+            <span className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{view === "names" ? t("Which country speaks this?") : t("Which country? Families only")}</span>
+            <span className="geo-mono" aria-hidden style={{ flexShrink: 0, fontSize: 12, color: T.muted, fontVariantNumeric: "tabular-nums" }}>{answered ? "" : t("{n} pts", { n: worth })}</span>
           </div>
           <LanguagePie share={share} view={view} revealNames={answered} />
           <div style={{ display: "flex", flexDirection: "column", gap: 2, borderTop: `1px solid ${T.line}`, paddingTop: 8 }}>
@@ -385,18 +389,18 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
 
         {mode === "type" ? (
           <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <label htmlFor="sh-guess" style={srOnly}>Your answer: a country</label>
+            <label htmlFor="sh-guess" style={srOnly}>{t("Your answer: a country")}</label>
             <div style={{ position: "relative" }}>
               <input id="sh-guess" ref={inputRef} className="ca-input" value={answered ? answer.given : typed} readOnly={answered}
                 onChange={e => { setTyped(e.target.value); setDrop(true); setMaybe([]) }}
                 onFocus={() => setDrop(true)} onBlur={() => setTimeout(() => setDrop(false), 150)}
                 onKeyDown={e => { if (e.key === "Escape") { setTyped(""); setDrop(false); setMaybe([]) } }}
-                placeholder="Type a country" autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="go"
+                placeholder={t("Type a country")} autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="go"
                 aria-invalid={answered && !answer.correct ? true : undefined} aria-autocomplete="list" aria-controls="sh-drop"
                 style={{ width: "100%", height: 52, padding: "0 16px", borderRadius: 12, fontSize: 17, fontWeight: 600, color: T.text, background: T.surface,
                   border: `1.5px solid ${answered ? (answer.correct ? T.green : T.danger) : T.line}` }} />
               {!answered && drop && matches.length > 0 && (
-                <div id="sh-drop" className="sh-drop" role="listbox" aria-label="Countries"
+                <div id="sh-drop" className="sh-drop" role="listbox" aria-label={t("Countries")}
                   style={{ position: "absolute", left: 0, right: 0, top: "100%", marginTop: 4, zIndex: 10, borderRadius: 12, overflow: "hidden",
                     background: T.surface, border: `1px solid ${T.line}`, boxShadow: `0 8px 24px -8px ${tint(T.text, 0.35)}` }}>
                   {matches.map(c => (
@@ -413,13 +417,13 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
             {!answered && (
               <div style={{ display: "flex", gap: 8 }}>
                 <HintButton used={hinted} onClick={() => { setHinted(true); inputRef.current?.focus({ preventScroll: true }) }} />
-                <PrimaryButton type="submit" accent={ACC} disabled={!typed.trim()} style={{ flex: 1, width: "auto" }}>Check</PrimaryButton>
+                <PrimaryButton type="submit" accent={ACC} disabled={!typed.trim()} style={{ flex: 1, width: "auto" }}>{t("Check")}</PrimaryButton>
               </div>
             )}
           </form>
         ) : (
           <>
-            <div role="group" aria-label="Choose the country" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <div role="group" aria-label={t("Choose the country")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               {round.choices.map((code, i) => {
                 const c = countryOf(code)
                 const isRight = code === share.code
@@ -429,9 +433,9 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
                 const tone = mark && answerTone(mark, 0.12)
                 return (
                   <button key={code} type="button" disabled={answered} onClick={() => pick(code)}
-                    aria-label={`${c.name}${answerWords(mark)}`} aria-keyshortcuts={String(i + 1)}
+                    aria-label={`${nameOf(c)}${answerWords(mark)}`} aria-keyshortcuts={String(i + 1)}
                     className="ca-tap ca-choice"
-                    style={{ minHeight: 56, padding: "8px 12px", borderRadius: 12, fontWeight: 600, lineHeight: 1.25, fontSize: c.name.length > 22 ? 14 : 15,
+                    style={{ minHeight: 56, padding: "8px 12px", borderRadius: 12, fontWeight: 600, lineHeight: 1.25, fontSize: nameOf(c).length > 22 ? 14 : 15,
                       cursor: answered ? "default" : "pointer", textAlign: "center", overflowWrap: "anywhere",
                       background: tone ? tone.wash : T.surface, border: `1.5px solid ${tone ? tone.border : T.line}`, color: tone ? tone.ink : look === "off" ? T.muted : T.text }}>
                     <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{nameOf(c)}<AnswerMark verdict={mark} size={14} /></span>
@@ -447,7 +451,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
           <div className="ca-fade" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <Reveal share={share} answer={answer} verdict={verdict} strikeLine={strikeLine} view={view} />
             <div ref={nextWrap}>
-              <PrimaryButton accent={ACC} onClick={next}>{over ? "See results" : "Next"}</PrimaryButton>
+              <PrimaryButton accent={ACC} onClick={next}>{over ? t("See results") : t("Next")}</PrimaryButton>
             </div>
           </div>
         )}
@@ -462,7 +466,12 @@ function Reveal({ share, answer, verdict, strikeLine, view }:
   { share: LanguageShare; answer: Answer; verdict: string; strikeLine: string; view: PieView }) {
   const country = countryOf(share.code)
   const ok = answer.correct
-  const twins = lookalikes(share, view).map(c => countryOf(c).name)
+  const twins = lookalikes(share, view).map(c => caseOf(countryOf(c), "dat"))
+  const source = (
+    <a className="sh-link" href={share.url} target="_blank" rel="noopener noreferrer" style={{ color: T.text, fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 2 }}>
+      {share.source}<ExternalLink size={12} strokeWidth={2} aria-hidden style={{ display: "inline", marginLeft: 4, verticalAlign: "-1px" }} />
+    </a>
+  )
   return (
     <div style={{ padding: 16, borderRadius: 12, background: T.surface, border: `1px solid ${tint(ok ? T.green : T.danger, 0.45)}`, display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
@@ -473,26 +482,28 @@ function Reveal({ share, answer, verdict, strikeLine, view }:
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: answerTone(ok ? "right" : "wrong", 0).ink }}>{verdict}</div>
           {strikeLine && <div style={{ marginTop: 2, fontSize: 13, fontWeight: 600, color: T.muted }}>{strikeLine}</div>}
-          {!ok && answer.givenCode && <div style={{ marginTop: 2, fontSize: 13, color: T.muted }}>You said {countryOf(answer.givenCode).name}.</div>}
+          {!ok && answer.givenCode && <div style={{ marginTop: 2, fontSize: 13, color: T.muted }}>{t("You said {country}.", { country: nameOf(countryOf(answer.givenCode)) })}</div>}
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <FlagImage code={share.code} alt={`Flag of ${country.name}`}
+        <FlagImage code={share.code} alt={t("Flag of {country}", { country: caseOf(country, "dat") })}
           style={{ width: 72, height: 48, objectFit: "contain", borderRadius: 6, background: T.surfaceHi, border: `1px solid ${T.line}`, flexShrink: 0 }} />
         <div style={{ minWidth: 0 }}>
           <div className="geo-display" style={{ fontSize: 20, fontWeight: 700, color: T.text, lineHeight: 1.2 }}>{nameOf(country)}</div>
           <div style={{ fontSize: 13, color: T.muted }}>{measureLine(share)}</div>
         </div>
       </div>
-      {twins.length > 0 && <p style={{ margin: 0, fontSize: 13, color: T.muted, lineHeight: 1.45 }}>Looks the same as {twins.join(" and ")}, so typing {twins.length > 1 ? "those" : "that"} counts too.</p>}
+      {twins.length > 0 && <p style={{ margin: 0, fontSize: 13, color: T.muted, lineHeight: 1.45 }}>{twins.length > 1
+        ? t("Looks the same as {list}, so typing those counts too.", { list: twins.join(t(" and ")) })
+        : t("Looks the same as {list}, so typing that counts too.", { list: twins[0] })}</p>}
       <div>
-        <div className="geo-micro" style={{ fontSize: 11, color: T.muted, marginBottom: 4 }}>Every language counted</div>
+        <div className="geo-micro" style={{ fontSize: 11, color: T.muted, marginBottom: 4 }}>{t("Every language counted")}</div>
         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {share.full.map((s, i) => (
             <li key={i} style={{ display: "flex", alignItems: "baseline", gap: 8, padding: "4px 0", borderTop: i ? `1px solid ${T.line}` : "none" }}>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ fontSize: 14, fontWeight: 600, color: T.text }}>{s.name}</span>
-                {s.group !== "other" && s.group !== "two" && <span style={{ fontSize: 12, color: T.muted }}> · {s.family}</span>}
+                <span style={{ fontSize: 14, fontWeight: 600, color: T.text }}>{sliceName(s)}</span>
+                {s.group !== "other" && s.group !== "two" && <span style={{ fontSize: 12, color: T.muted }}> · {familyText(s.family)}</span>}
               </span>
               <span style={{ flexShrink: 0, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums", fontSize: 14, color: T.text }}>{pctText(s.pct)}</span>
             </li>
@@ -500,13 +511,13 @@ function Reveal({ share, answer, verdict, strikeLine, view }:
         </ul>
       </div>
       <div style={{ fontSize: 13, color: T.muted, lineHeight: 1.5, display: "flex", flexDirection: "column", gap: 2 }}>
-        {share.note && <p style={{ margin: 0, color: T.text }}>{share.note}</p>}
+        {share.note && <p style={{ margin: 0, color: T.text }}>{t(share.note)}</p>}
         <p style={{ margin: 0 }}>
-          Source: <a className="sh-link" href={share.url} target="_blank" rel="noopener noreferrer" style={{ color: T.text, fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 2 }}>
-            {share.source}<ExternalLink size={12} strokeWidth={2} aria-hidden style={{ display: "inline", marginLeft: 4, verticalAlign: "-1px" }} />
-          </a>{" "}({share.year}{ageLine(share) ? `, ${new Date().getFullYear() - share.year} years ago` : ""}).
+          {ageLine(share)
+            ? tr("Source: {source} ({year}, {n} years ago).", { source, year: share.year, n: new Date().getFullYear() - share.year })
+            : tr("Source: {source} ({year}).", { source, year: share.year })}
         </p>
-        {share.checks.length > 0 && <p style={{ margin: 0 }}>Matches {share.checks.join(" and ")}.</p>}
+        {share.checks.length > 0 && <p style={{ margin: 0 }}>{t("Matches {list}.", { list: share.checks.join(t(" and ")) })}</p>}
       </div>
     </div>
   )
@@ -515,12 +526,12 @@ function Reveal({ share, answer, verdict, strikeLine, view }:
 function HintButton({ used, onClick, wide = false }: { used: boolean; onClick: () => void; wide?: boolean }) {
   return (
     <button type="button" onClick={onClick} disabled={used} className="ca-tap ca-hint"
-      aria-label={used ? "Hint used" : "Hint: where it is, for half points"}
+      aria-label={used ? t("Hint used") : t("Hint: where it is, for half points")}
       style={{ height: 52, padding: "0 16px", borderRadius: 12, flexShrink: 0, width: wide ? "100%" : "auto",
         display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 14, fontWeight: 600,
         background: used ? T.surfaceHi : T.surface, border: `1px solid ${used ? T.line : tint(ACC, 0.4)}`, color: used ? T.dim : ACC,
         cursor: used ? "default" : "pointer" }}>
-      <Lightbulb size={16} strokeWidth={1.8} aria-hidden /> {used ? "Hint used" : "Where? · half points"}
+      <Lightbulb size={16} strokeWidth={1.8} aria-hidden /> {used ? t("Hint used") : t("Where? · half points")}
     </button>
   )
 }
@@ -537,17 +548,19 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
   const played = rounds.slice(0, answers.length)
   return (
     <>
-      <ScreenHeader title="Spoken Here" subtitle={`Results · ${TIER_META[tier].label} · ${MODE_LABEL[mode]}`} onBack={onBack} />
+      <ScreenHeader title={t("Spoken Here")} subtitle={t("Results · {level} · {mode}", { level: t(TIER_META[tier].label), mode: t(MODE_LABEL[mode]) })} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
         <ResultCard share={{ score: `${right} right`, points: score, details: [TIER_META[tier].label, MODE_LABEL[mode]], rounds: answers.map(a => a.correct) }}>
           <ResultHeader icon={won ? "trophy" : "x"} accent={won ? T.gold : T.danger}
-            eyebrow={beat ? "New best" : won ? "Ten right" : strikes >= STRIKES ? "Three strikes" : "Out of countries"}
-            title={won ? `You made it: ${score} points` : `Out with ${right} right`}
-            score={won ? `${strikes === 0 ? "No strikes" : `${strikes} ${strikes === 1 ? "strike" : "strikes"}`} · best ${best}` : `${score} points · best ${best}`} />
+            eyebrow={beat ? t("New best") : won ? t("Ten right") : strikes >= STRIKES ? t("Three strikes") : t("Out of countries")}
+            title={won ? t("You made it: {n} points", { n: score }) : t(["Out with {n} right", "Out with {n} right"], { n: right })}
+            score={won
+              ? t("{strikes} · best {best}", { strikes: strikes === 0 ? t("No strikes") : t(["{n} strike", "{n} strikes"], { n: strikes }), best })
+              : t("{n} points · best {best}", { n: score, best })} />
           <ResultDots results={answers.map(a => a.correct)} />
         </ResultCard>
         <section aria-labelledby="sh-played" style={{ borderRadius: 16, background: T.surface, border: `1px solid ${T.line}`, padding: "16px 16px 8px" }}>
-          <h3 id="sh-played" className="geo-micro" style={{ margin: "0 0 4px", fontSize: 11, color: T.muted }}>You played</h3>
+          <h3 id="sh-played" className="geo-micro" style={{ margin: "0 0 4px", fontSize: 11, color: T.muted }}>{t("You played")}</h3>
           <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {played.map((r, i) => {
               const a = answers[i]
@@ -556,13 +569,13 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
                 <li key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderTop: i ? `1px solid ${T.line}` : "none" }}>
                   <span style={{ flexShrink: 0, display: "flex", color: a.correct ? T.green : T.danger }}>
                     {a.correct ? <Check size={16} strokeWidth={2.4} aria-hidden /> : <X size={16} strokeWidth={2.4} aria-hidden />}
-                    <span style={srOnly}>{a.correct ? "Right:" : "Missed:"}</span>
+                    <span style={srOnly}>{a.correct ? t("Right:") : t("Missed:")}</span>
                   </span>
                   <FlagImage code={c.code} alt="" style={{ width: 36, height: 24, objectFit: "contain", flexShrink: 0, borderRadius: 3, background: T.surfaceHi }} />
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span className="geo-display" style={{ display: "block", fontSize: 16, fontWeight: 700, color: T.text }}>{c.name}</span>
+                    <span className="geo-display" style={{ display: "block", fontSize: 16, fontWeight: 700, color: T.text }}>{nameOf(c)}</span>
                     <span style={{ display: "block", fontSize: 12, color: T.muted, marginTop: 2 }}>
-                      {r.share.slices.filter(s => s.group !== "other").slice(0, 3).map(s => `${s.name} ${pctText(s.pct)}`).join(" · ")} · {r.share.year}
+                      {r.share.slices.filter(s => s.group !== "other").slice(0, 3).map(s => `${sliceName(s)} ${pctText(s.pct)}`).join(" · ")} · {r.share.year}
                     </span>
                   </span>
                 </li>
@@ -570,8 +583,8 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
             })}
           </ol>
         </section>
-        <PrimaryButton accent={ACC} onClick={onAgain}>Play again</PrimaryButton>
-        <SecondaryButton onClick={onChange}>Change difficulty</SecondaryButton>
+        <PrimaryButton accent={ACC} onClick={onAgain}>{t("Play again")}</PrimaryButton>
+        <SecondaryButton onClick={onChange}>{t("Change difficulty")}</SecondaryButton>
       </div>
     </>
   )

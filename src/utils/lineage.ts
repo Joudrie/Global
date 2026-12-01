@@ -6,6 +6,7 @@
 // name. The best score is one number for the game, whichever way it was played.
 import { COUNTRIES, judgeCountry } from "./countryNames"
 import { localNames, spellUmlauts } from "../i18n/places"
+import { msg } from "../i18n"
 import { foldName } from "./abroad"
 import type { Verdict } from "./abroad"
 import type { HistoricalFlag } from "../data/codex"
@@ -77,8 +78,9 @@ export function judgeLineage(code: string, typed: string): Verdict {
 /** The answer box: nothing in it may mention a name, or iOS offers contacts. */
 export const LINEAGE_FIELD = {
   id: "lineage-guess",
-  placeholder: "Modern country in English",
-  label: "The modern country in English",
+  // Shown through t(): a German player may type the German name too.
+  placeholder: msg("Modern country in English"),
+  label: msg("The modern country in English"),
   autoComplete: "off",
   autoCorrect: "off",
   autoCapitalize: "words",

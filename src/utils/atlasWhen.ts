@@ -1,4 +1,5 @@
 import { ROWS, STRINGS } from "../data/atlasWhen"
+import { t } from "../i18n"
 
 /* Atlas — decode the map table and the game rules that decide the
    score and the daily map. Kept free of React so scripts/atlaswhen.test.mjs
@@ -78,10 +79,10 @@ export const MAX_YEAR = 2020
 export const atlasScore = (guess: number, year: number) => Math.round(1000 * Math.exp(-Math.abs(guess - year) / 125))
 
 export function verdict(delta: number) {
-  if (delta === 0) return "Right on the year!"
-  if (delta <= 15) return "A very good eye."
-  if (delta <= 50) return "A good historical read."
-  return "A new date to discover."
+  if (delta === 0) return t("Right on the year!")
+  if (delta <= 15) return t("A very good eye.")
+  if (delta <= 50) return t("A good historical read.")
+  return t("A new date to discover.")
 }
 
 /** Today's date in the UK, where the daily map changes at midnight. */

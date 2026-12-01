@@ -6,9 +6,51 @@
 // Norwegian) stay as distractors because each sentence uses words or spellings
 // the other language doesn't (kava/kafa, taksi/teksi, opp/op);
 // scripts/languagequiz.test.mjs checks those markers and the choices.
-import { detectScript } from "../data/languages"
-import type { LanguageRecord } from "../data/languages"
+import { detectScript, languageNote } from "../data/languages"
+import type { LanguageRecord, Script } from "../data/languages"
 import { seededRandom } from "./prng"
+import { t, msg, fill } from "../i18n"
+
+/** A language's name in the language in use. Names are keyed by their
+ *  English (data/languages.ts, data/languageShares.ts): German is a reviewed
+ *  table in src/i18n/de/games-c.ts, checked against Intl.DisplayNames("de"). */
+export const languageName = (l: { name: string }) => t(l.name)
+
+// The reveal's line for a language with no note of its own (data/languages.ts
+// languageNote), one whole sentence per script so each language can word it.
+const SCRIPT_NOTE: Record<Script, string> = {
+  latin: msg("{language} is written in the Latin script."),
+  cyrillic: msg("{language} is written in the Cyrillic script."),
+  greek: msg("{language} is written in the Greek script."),
+  han: msg("{language} is written in the Chinese (Han) script."),
+  hangul: msg("{language} is written in the Korean Hangul script."),
+  arabic: msg("{language} is written in the Arabic script."),
+  hebrew: msg("{language} is written in the Hebrew script."),
+  devanagari: msg("{language} is written in the Devanagari script."),
+  bengali: msg("{language} is written in the Bengali script."),
+  tamil: msg("{language} is written in the Tamil script."),
+  sinhala: msg("{language} is written in the Sinhala script."),
+  thai: msg("{language} is written in the Thai script."),
+  khmer: msg("{language} is written in the Khmer script."),
+  burmese: msg("{language} is written in the Burmese script."),
+  ethiopic: msg("{language} is written in the Ethiopic script."),
+  georgian: msg("{language} is written in the Georgian script."),
+  armenian: msg("{language} is written in the Armenian script."),
+  gothic: msg("{language} is written in the Gothic script."),
+  coptic: msg("{language} is written in the Coptic script."),
+  cuneiform: msg("{language} is written in the cuneiform script."),
+  hieroglyph: msg("{language} is written in the Egyptian hieroglyph script."),
+  other: msg("{language} ({native})."),
+}
+
+/** The line under an answer, in the language in use: the language's own
+ *  note (translated where it's shown), or which script it's written in. */
+export function noteFor(l: LanguageRecord): string {
+  const english = languageNote(l)
+  const key = SCRIPT_NOTE[detectScript(l.sample)]
+  if (english !== fill(key, { language: l.name, native: l.nativeName })) return t(english)
+  return t(key, { language: languageName(l), native: l.nativeName })
+}
 
 /** The target and three distractors, shuffled. Distractors are drawn from ALL
  *  languages and strongly prefer the SAME writing system as the target, so you

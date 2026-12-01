@@ -5,6 +5,8 @@ import type { AppState } from "../utils/storage"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import FlagImage from "./FlagImage"
+import { t, num } from "../i18n"
+import { countryName } from "../i18n/places"
 
 interface Props { state: AppState; onBack: () => void }
 
@@ -26,7 +28,7 @@ export default function SubdivisionStatsScreen({ state, onBack }: Props) {
 
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Subdivision Stats" subtitle={`${totalGot.toLocaleString("en-US")} / ${totalAll.toLocaleString("en-US")} subdivision flags learned`} onBack={onBack} />
+        <ScreenHeader title={t("Subdivision Stats")} subtitle={t("{n} / {total} subdivision flags learned", { n: num(totalGot), total: num(totalAll) })} onBack={onBack} />
         <div className="flex-1 overflow-y-auto px-5 pt-3 pb-10 space-y-2.5">
           {contStat.map(c => {
             const pct = c.total ? c.got / c.total : 0
@@ -37,7 +39,7 @@ export default function SubdivisionStatsScreen({ state, onBack }: Props) {
                 <div className="flex items-center justify-between mb-2">
                   <span className="geo-display font-bold flex items-center gap-2" style={{ color: T.text }}>
                     <Globe2 size={18} strokeWidth={1.6} color={ACCENT.codex} absoluteStrokeWidth />
-                    {c.name}
+                    {t(c.name)}
                   </span>
                   <span className="text-xs font-semibold flex items-center gap-1" style={{ color: ACCENT.codex, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums" }}>{c.got} / {c.total}<ChevronRight size={15} strokeWidth={1.6} absoluteStrokeWidth aria-hidden /></span>
                 </div>
@@ -56,7 +58,7 @@ export default function SubdivisionStatsScreen({ state, onBack }: Props) {
   const countries = countriesWithSubs(continent)
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title={continent} subtitle="subdivision completion by country" onBack={() => setContinent(null)} />
+      <ScreenHeader title={t(continent)} subtitle={t("subdivision completion by country")} onBack={() => setContinent(null)} />
       <div className="flex-1 overflow-y-auto px-5 pt-3 pb-10 space-y-2">
         {countries.map(c => {
           const got = learnedInCountry(c.code)
@@ -67,7 +69,7 @@ export default function SubdivisionStatsScreen({ state, onBack }: Props) {
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-sm font-semibold flex items-center gap-2" style={{ color: T.text }}>
                   <FlagImage code={c.code} style={{ width: 22, height: 15, objectFit: "cover", borderRadius: 3, border: `1px solid ${T.line}`, flexShrink: 0 }} />
-                  {c.name} {full && <span className="text-xs" style={{ color: T.green }}>✓</span>}
+                  {countryName(c.code, c.name)} {full && <span className="text-xs" style={{ color: T.green }}>✓</span>}
                 </span>
                 <span className="text-xs font-semibold" style={{ color: full ? T.green : ACCENT.codex, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums" }}>{got} / {c.total}</span>
               </div>

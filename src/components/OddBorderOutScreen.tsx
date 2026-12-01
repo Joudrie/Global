@@ -6,12 +6,18 @@ import FlagImage from "./FlagImage"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
+import { t } from "../i18n"
+import { tr } from "../i18n/react"
+import { nameOf } from "../i18n/places"
+import { nameIn } from "../i18n/countryCase"
+import type { Case } from "../i18n/countryCase"
 
 interface Props { onBack: () => void }
 
 const ROUNDS = 6
 const shuffle = <X,>(a: X[]): X[] => [...a].sort(() => Math.random() - 0.5)
-const NAME = (code: string) => FLAGS.find(f => f.code === code)?.name ?? code
+const NAME = (code: string) => { const f = FLAGS.find(x => x.code === code); return f ? nameOf(f) : code }
+const IN = (code: string, kase: Case, start = false) => nameIn(code, FLAGS.find(x => x.code === code)?.name ?? code, kase, start)
 const REGION = (code: string) => FLAGS.find(f => f.code === code)?.region
 
 // Targets with at least 3 neighbours so we can show 3 real borders + 1 impostor.
@@ -57,15 +63,15 @@ function OddBorderGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
     const correct = scores.filter(Boolean).length
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-        <ScreenHeader title="Odd Border Out" subtitle="Round complete" onBack={onBack} />
+        <ScreenHeader title={t("Odd Border Out")} subtitle={t("Round complete")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <ResultCard share={{ score: correct, total: ROUNDS, rounds: scores }}>
             <ResultHeader icon="oddborder" accent={ACCENT.learn}
-              title={`${correct} of ${ROUNDS} impostors spotted`}
-              score="Countries that don't share the border" />
+              title={t("{n} of {total} impostors spotted", { n: correct, total: ROUNDS })}
+              score={t("Countries that don't share the border")} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACCENT.learn}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACCENT.learn}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -73,12 +79,12 @@ function OddBorderGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title="Odd Border Out" subtitle="Spot the non-neighbour" onBack={onBack}
+      <ScreenHeader title={t("Odd Border Out")} subtitle={t("Spot the non-neighbour")} onBack={onBack}
         right={<HeaderStat accent={ACCENT.learn}>{idx + 1} / {ROUNDS}</HeaderStat>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "12px 18px 22px", gap: 14, alignItems: "center" }}>
-        <p style={{ textAlign: "center", color: T.muted, fontSize: 13 }}>Which one does <b style={{ color: T.text }}>NOT</b> border</p>
-        <div className="geo-display" style={{ fontWeight: 700, fontSize: 26, color: ACCENT.learn, marginTop: -8 }}>{NAME(round.target)}?</div>
+        <p style={{ textAlign: "center", color: T.muted, fontSize: 13 }}>{tr("Which one does {not} border", { not: <b style={{ color: T.text }}>{t("NOT")}</b> })}</p>
+        <div className="geo-display" style={{ fontWeight: 700, fontSize: 26, color: ACCENT.learn, marginTop: -8, textAlign: "center" }}>{t("{country}?", { country: IN(round.target, "acc") })}</div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, width: "100%", maxWidth: 360, marginTop: 4 }}>
           {round.options.map(code => {
@@ -104,13 +110,13 @@ function OddBorderGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         {answered && (
           <p role="status" style={{ textAlign: "center", fontSize: 13, fontWeight: 600, color: ink(picked === round.odd ? T.green : T.danger) }}>
             {picked === round.odd
-              ? `✓ Right: ${NAME(round.odd)} doesn't border ${NAME(round.target)}`
-              : `✗ ${NAME(picked!)} borders ${NAME(round.target)}. The odd one out is ${NAME(round.odd)}.`}
+              ? t("✓ Right: {odd} doesn't border {target}", { odd: IN(round.odd, "nom", true), target: IN(round.target, "acc") })
+              : t("✗ {picked} borders {target}. The odd one out is {odd}.", { picked: IN(picked!, "nom", true), target: IN(round.target, "acc"), odd: IN(round.odd, "nom") })}
           </p>
         )}
         {answered && (
           <PrimaryButton onClick={next} accent={ACCENT.learn} style={{ marginTop: "auto", maxWidth: 360 }}>
-            {idx + 1 >= ROUNDS ? "See result →" : "Next →"}
+            {idx + 1 >= ROUNDS ? t("See result →") : t("Next →")}
           </PrimaryButton>
         )}
       </div>

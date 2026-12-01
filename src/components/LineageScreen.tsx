@@ -11,6 +11,9 @@ import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, Second
 import type { Verdict } from "./gameUi"
 import { ROUNDS, TYPE_MULTIPLIER, LINEAGE_FIELD, judgeLineage, lineageChain, loadBest, loadMode, recordScore, roundPoints, roundWorth, saveMode } from "../utils/lineage"
 import type { LineageMode } from "../utils/lineage"
+import { t, msg, num } from "../i18n"
+import { countryName } from "../i18n/places"
+import { nameIn } from "../i18n/countryCase"
 
 interface Props { onBack: () => void }
 
@@ -18,6 +21,10 @@ const A = ACCENT.play
 const field = LINEAGE_FIELD
 function shuffle<X>(a: X[]): X[] { return [...a].sort(() => Math.random() - 0.5) }
 const nameOf = (code: string) => FLAGS.find(f => f.code === code)?.name ?? code
+// Choices and answers are English names (compared as data); shown in the language in use.
+const CODE_OF = new Map(FLAGS.map(f => [f.name, f.code]))
+const shownName = (name: string) => countryName(CODE_OF.get(name) ?? "", name)
+const nameAs = (name: string) => nameIn(CODE_OF.get(name) ?? "", name, "nom")
 
 // Countries with a deep enough flag history to form a lineage. The chain
 // reads oldest → … → modern, capped to keep the board readable (lineageChain).
@@ -39,7 +46,7 @@ function buildRounds(): Round[] {
 interface RoundResult { correct: boolean; pts: number; mode: LineageMode; given: string; misspelt: boolean; near: boolean; gaveUp: boolean }
 
 const yearOf = (h: HistoricalFlag) => h.fromYear ?? "?"
-const MODE_LABEL: Record<LineageMode, string> = { choice: "Choices", type: "Type-in" }
+const MODE_LABEL: Record<LineageMode, string> = { choice: msg("Choices"), type: msg("Type-in") }
 
 // Visually hidden, still read aloud.
 const srOnly: CSSProperties = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }
@@ -75,7 +82,7 @@ function TypedTag() {
   return (
     <span className="geo-mono" style={{ display: "inline-block", padding: "0 8px", borderRadius: 999, fontSize: 11, fontWeight: 700, lineHeight: "20px",
       color: A, background: tint(A, 0.1), border: `1px solid ${tint(A, 0.3)}`, whiteSpace: "nowrap" }}>
-      ×{TYPE_MULTIPLIER} typed
+      {t("×{n} typed", { n: TYPE_MULTIPLIER })}
     </span>
   )
 }
@@ -166,17 +173,17 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
     const choiceMax = ROUNDS * 1000
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Lineage" subtitle="Results" onBack={onBack} />
+        <ScreenHeader title={t("Lineage")} subtitle={t("Results")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-4 pb-8 flex flex-col gap-3">
           <ResultCard share={{ score: traced, total: ROUNDS, points: totalPts, rounds: results.map(r => r.correct) }}>
             <ResultHeader icon={totalPts >= choiceMax * 0.7 ? "tree" : traced >= ROUNDS * 0.5 ? "scroll" : "dna"} accent={A}
-              eyebrow={outcome.beat ? "New best" : undefined}
-              title={`${totalPts.toLocaleString()} pts`}
-              score={`${traced} of ${ROUNDS} traced · Best ${outcome.best.toLocaleString()}`} />
+              eyebrow={outcome.beat ? t("New best") : undefined}
+              title={t("{n} pts", { n: num(totalPts) })}
+              score={t("{n} of {total} traced · Best {best}", { n: traced, total: ROUNDS, best: num(outcome.best) })} />
             <ResultDots results={results.map(r => r.correct)} />
           </ResultCard>
 
-          <ol aria-label="Your rounds" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
+          <ol aria-label={t("Your rounds")} style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
             {rounds.map((r, i) => {
               const res = results[i]
               if (!res) return null
@@ -184,12 +191,12 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
                 <li key={r.code} style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 12px", borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` }}>
                   <MiniFlag src={r.timeline[0].flagUrl} w={40} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{r.name}</div>
-                    <div style={{ fontSize: 12, color: T.muted }}>from {yearOf(r.timeline[0])}</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{shownName(r.name)}</div>
+                    <div style={{ fontSize: 12, color: T.muted }}>{t("from {year}", { year: yearOf(r.timeline[0]) })}</div>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
                     <span className="geo-mono" style={{ fontSize: 14, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: ink(res.correct ? T.green : T.danger, T.surface) }}>
-                      {res.correct ? `+${res.pts.toLocaleString()}` : res.gaveUp ? "gave up" : "0"}
+                      {res.correct ? `+${num(res.pts)}` : res.gaveUp ? t("gave up") : "0"}
                     </span>
                     {res.correct && res.mode === "type" && <TypedTag />}
                   </div>
@@ -198,8 +205,8 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
             })}
           </ol>
 
-          <PrimaryButton onClick={onReplay} accent={A}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={A}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -207,30 +214,30 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
   // What the answer card says.
   const headline = !result ? "" : result.correct
-    ? `${round.name} · +${result.pts.toLocaleString()} pts`
-    : result.near ? `Almost — it's spelled ${round.name}` : `It was ${round.name}`
+    ? t("{country} · +{n} pts", { country: shownName(round.name), n: num(result.pts) })
+    : result.near ? t("Almost — it's spelled {country}", { country: shownName(round.name) }) : t("It was {country}", { country: nameAs(round.name) })
   const subline = !result ? "" : result.correct
-    ? (result.misspelt ? `Right — it's spelled ${round.name}` : "")
-    : (result.mode === "type" && !result.gaveUp && !result.near ? `You typed “${result.given}”` : "")
+    ? (result.misspelt ? t("Right — it's spelled {country}", { country: shownName(round.name) }) : "")
+    : (result.mode === "type" && !result.gaveUp && !result.near ? t("You typed “{given}”", { given: result.given }) : "")
   const showTyped = mode === "type" && !(answered && (result.mode === "choice" || result.gaveUp))
   const showChoices = !showTyped && !(answered && result.mode === "type" && !result.gaveUp)
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
       <style>{STYLES}</style>
-      <ScreenHeader title="Lineage" subtitle={`${traced} traced so far · Best ${best.toLocaleString()}`} onBack={onBack}
+      <ScreenHeader title={t("Lineage")} subtitle={t("{n} traced so far · Best {best}", { n: traced, best: num(best) })} onBack={onBack}
         right={<HeaderStat accent={A}>{idx + 1} / {ROUNDS}</HeaderStat>} />
       <div aria-live="polite" style={srOnly}>
-        {result ? `${result.correct ? "Right" : "Wrong"}. ${headline}.` : `Worth ${worth} points.`}
+        {result ? `${result.correct ? t("Right") : t("Wrong")}. ${headline}.` : t("Worth {n} points.", { n: worth })}
       </div>
 
       <div className="flex flex-col items-center px-4 gap-4 pb-8">
         <div className="text-sm font-semibold text-center" style={{ color: ink(A) }}>
-          Trace this flag's lineage — which modern country is it?
+          {t("Trace this flag's lineage — which modern country is it?")}
         </div>
         {!answered && (
           <div className="text-xs px-3 py-1 rounded-full text-center" style={{ background: tint(T.green, 0.13), color: ink(T.green, over(T.green, 0.13)), border: `1px solid ${tint(T.green, 0.3)}` }}>
-            Guess now for {worth.toLocaleString()} pts · reveal a newer flag to lower it
+            {t("Guess now for {n} pts · reveal a newer flag to lower it", { n: num(worth) })}
           </div>
         )}
 
@@ -249,10 +256,10 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
                     <span style={{ fontSize: 9, color: ink(A, T.surfaceHi), fontFamily: FONT.mono }}>{yearOf(h)}</span>
                   </div>
                 ) : isNextToReveal ? (
-                  <button type="button" onClick={revealNext} aria-label="Reveal the next flag, for fewer points" className="ln-tap ln-reveal flex flex-col items-center justify-center gap-0.5"
+                  <button type="button" onClick={revealNext} aria-label={t("Reveal the next flag, for fewer points")} className="ln-tap ln-reveal flex flex-col items-center justify-center gap-0.5"
                     style={{ width: 70, height: 70 * 0.62, borderRadius: 4, background: T.surfaceHi, border: `1px dashed ${tint(A, 0.45)}`, color: ink(A, T.surfaceHi), fontSize: 10, fontWeight: 700, cursor: "pointer" }}>
                     <Eye size={13} color={A} strokeWidth={1.6} absoluteStrokeWidth />
-                    reveal
+                    {t("reveal")}
                   </button>
                 ) : (
                   <div aria-hidden style={{ width: 70, height: 70 * 0.62, borderRadius: 4, background: T.surfaceHi, border: `1px solid ${T.line}`, display: "flex", alignItems: "center", justifyContent: "center", color: T.dim, fontSize: 16 }}>?</div>
@@ -265,17 +272,17 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         {/* Answer-mode toggle: typing scores double */}
         {!answered && (
           <div className="flex flex-col items-center gap-2">
-            <div role="radiogroup" aria-label="How to answer" className="inline-flex p-0.5 rounded-full" style={{ background: T.surface, border: `1px solid ${T.line}` }}>
+            <div role="radiogroup" aria-label={t("How to answer")} className="inline-flex p-0.5 rounded-full" style={{ background: T.surface, border: `1px solid ${T.line}` }}>
               {(["choice", "type"] as const).map(m => (
                 <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)}
                   className="ln-tap ln-seg px-4 py-1 rounded-full text-xs font-bold"
                   style={{ minHeight: 32, background: mode === m ? ink(A, T.onAccent) : "transparent", color: mode === m ? T.onAccent : T.muted, border: "none", cursor: "pointer" }}>
-                  {MODE_LABEL[m]}{m === "type" && <span className="geo-mono" style={{ marginLeft: 4 }}>×{TYPE_MULTIPLIER}</span>}
+                  {t(MODE_LABEL[m])}{m === "type" && <span className="geo-mono" style={{ marginLeft: 4 }}>×{TYPE_MULTIPLIER}</span>}
                 </button>
               ))}
             </div>
             <p style={{ margin: 0, fontSize: 12, color: T.muted, textAlign: "center" }}>
-              {mode === "choice" ? "Type it in for double points" : "Double points · small spelling slips still count"}
+              {mode === "choice" ? t("Type it in for double points") : t("Double points · small spelling slips still count")}
             </p>
           </div>
         )}
@@ -294,7 +301,7 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
                   className="ln-tap ln-choice py-3 px-4 rounded-xl font-semibold text-sm"
                   style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, background: T.surface,
                     border: color ? `2px solid ${color}` : `1.5px solid ${T.line}`, color: T.text, textAlign: "left", cursor: answered ? "default" : "pointer" }}>
-                  <span>{c}</span>
+                  <span>{shownName(c)}</span>
                   <AnswerMark verdict={verdict} />
                 </button>
               )
@@ -303,17 +310,17 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         )}
         {showTyped && (
           <form onSubmit={submitTyped} className="w-full max-w-sm" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <label htmlFor={field.id} style={srOnly}>{field.label}</label>
+            <label htmlFor={field.id} style={srOnly}>{t(field.label)}</label>
             <input id={field.id} ref={inputRef} className="ln-input" value={answered ? result.given : typed} readOnly={answered}
-              onChange={e => { setTyped(e.target.value); setVague(false) }} placeholder={field.placeholder}
+              onChange={e => { setTyped(e.target.value); setVague(false) }} placeholder={t(field.placeholder)}
               autoComplete={field.autoComplete} autoCorrect={field.autoCorrect} autoCapitalize={field.autoCapitalize}
               spellCheck={field.spellCheck} enterKeyHint={field.enterKeyHint} aria-invalid={answered && !result.correct ? true : undefined}
               style={{ width: "100%", height: 52, padding: "0 16px", borderRadius: 12, fontSize: 16, fontWeight: 600, color: T.text, background: T.surface,
                 border: `1.5px solid ${answered ? (result.correct ? T.green : T.danger) : vague ? T.gold : tint(A, 0.4)}` }} />
             {vague && !answered && (
-              <p className="ln-fade" role="status" style={{ margin: 0, fontSize: 13, fontWeight: 600, color: T.gold }}>That fits two countries. Which one?</p>
+              <p className="ln-fade" role="status" style={{ margin: 0, fontSize: 13, fontWeight: 600, color: T.gold }}>{t("That fits two countries. Which one?")}</p>
             )}
-            {!answered && <PrimaryButton type="submit" accent={A} disabled={!typed.trim()}>Check</PrimaryButton>}
+            {!answered && <PrimaryButton type="submit" accent={A} disabled={!typed.trim()}>{t("Check")}</PrimaryButton>}
           </form>
         )}
 
@@ -322,7 +329,7 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
           <button type="button" onClick={giveUp}
             className="ln-tap text-xs px-4 py-1.5 rounded-full font-semibold"
             style={{ minHeight: 32, background: T.surface, border: `1px solid ${tint(T.danger, 0.25)}`, color: T.danger, cursor: "pointer" }}>
-            Give up &amp; reveal
+            {t("Give up & reveal")}
           </button>
         )}
 
@@ -345,7 +352,7 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
             </div>
             <div ref={nextWrap}>
               <PrimaryButton onClick={next} accent={A}>
-                {idx + 1 >= ROUNDS ? "See results →" : "Next →"}
+                {idx + 1 >= ROUNDS ? t("See results →") : t("Next →")}
               </PrimaryButton>
             </div>
           </div>

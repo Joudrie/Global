@@ -5,7 +5,7 @@ import { Check, ChevronDown, X } from "lucide-react"
 import type { CountryArms } from "../data/coatsOfArms"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
-import { ARMS_ROUNDS, ARMS_TIERS, armsNoun, armsScore, armsTitle, countryOf, dealArmsRounds, nextArmsBest } from "../utils/whoseArms"
+import { ARMS_ROUNDS, ARMS_TIERS, armsScore, armsTitleIn, countryOf, dealArmsRounds, nextArmsBest } from "../utils/whoseArms"
 import type { ArmsRound, ArmsTier } from "../utils/whoseArms"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { T, ACCENT, tint } from "../ui/tokens"
@@ -16,6 +16,8 @@ import { PALE_BACKING } from "./CodexHistory"
 import { GamePoster } from "./GamePoster"
 import FlagImage from "./FlagImage"
 import { nameOf } from "../i18n/places"
+import { caseOf } from "../i18n/countryCase"
+import { t, msg } from "../i18n"
 
 /* Whose Arms?: a country's current coat of arms (or emblem, or seal), and the
    player names the country. Easy and medium give four choices (well-known
@@ -28,7 +30,7 @@ import { nameOf } from "../i18n/places"
    scripts/arms/fetch.mjs), loaded when the game opens. */
 
 const ID = "whosearms"
-const TITLE = "Whose Arms?"
+const TITLE = msg("Whose Arms?")
 const ACC = ACCENT.codex
 const PRESS_MS = 240
 /** Spare rounds dealt with each game, for an image that won't load. */
@@ -37,13 +39,18 @@ const SPARES = MAX_FLAG_RETRIES
 // The Codex's entry for a country's arms: its own chunk, opened from the reveal.
 const ArmsDetail = lazy(() => import("./CodexArms"))
 
-const TIER_META: Record<ArmsTier, { label: string; color: string; sample: string }> = {
-  easy:   { label: "Easy",   color: T.green,  sample: "Well-known countries" },
-  medium: { label: "Medium", color: T.gold,   sample: "Any country, one region" },
-  hard:   { label: "Hard",   color: T.danger, sample: "Type the country" },
+const TIER_META: Record<ArmsTier, { label: string; color: string; sample: string; start: string }> = {
+  easy:   { label: msg("Easy"),   color: T.green,  sample: msg("Well-known countries"), start: msg("Start Easy: well-known countries") },
+  medium: { label: msg("Medium"), color: T.gold,   sample: msg("Any country, one region"), start: msg("Start Medium: any country, one region") },
+  hard:   { label: msg("Hard"),   color: T.danger, sample: msg("Type the country"), start: msg("Start Hard: type the country") },
 }
 const ASK: Record<CountryArms["kind"], string> = {
-  arms: "Whose coat of arms?", emblem: "Whose emblem?", seal: "Whose seal?", crest: "Whose crest?",
+  arms: msg("Whose coat of arms?"), emblem: msg("Whose emblem?"), seal: msg("Whose seal?"), crest: msg("Whose crest?"),
+}
+// The image's alt text before an answer: what it is, never whose (utils/whoseArms armsNoun).
+const ALT: Record<CountryArms["kind"], string> = {
+  arms: msg("A coat of arms. Name its country."), emblem: msg("An emblem. Name its country."),
+  seal: msg("A seal. Name its country."), crest: msg("A crest. Name its country."),
 }
 
 const read = <V,>(key: string, fallback: V): V => { try { return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback } catch { return fallback } }
@@ -128,65 +135,65 @@ function Start({ ready, failed, onRetry, last, onStart, onBack }:
   const keyProxy = useRef<HTMLInputElement>(null)
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
   const best = loadBest()
-  const press = (t: ArmsTier) => {
+  const press = (tier: ArmsTier) => {
     if (pressed || !ready) return
-    setPressed(t)
+    setPressed(tier)
     // iPhone raises the keyboard only from a tap: focus a box now, and Hard's
     // answer box takes the focus over when it appears.
-    if (t === "hard") keyProxy.current?.focus({ preventScroll: true })
-    timer.current = setTimeout(() => onStart(t), PRESS_MS)
+    if (tier === "hard") keyProxy.current?.focus({ preventScroll: true })
+    timer.current = setTimeout(() => onStart(tier), PRESS_MS)
   }
   return (
     <>
-      <ScreenHeader title={TITLE} onBack={onBack} />
+      <ScreenHeader title={t(TITLE)} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div aria-hidden style={{ position: "relative", height: 112, borderRadius: 16, overflow: "hidden", border: `1px solid ${T.line}` }}>
             <GamePoster id={ID} accent={ACC} variant="hero" />
           </div>
           <div>
-            <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>Name the country from its coat of arms.</h2>
+            <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>{t("Name the country from its coat of arms.")}</h2>
             <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: T.muted }}>
-              Ten countries' coats of arms, emblems and seals, the ones they use today. After each answer you see the flag beside them and what they're called.
+              {t("Ten countries' coats of arms, emblems and seals, the ones they use today. After each answer you see the flag beside them and what they're called.")}
             </p>
           </div>
         </section>
 
         <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>Difficulty · tap to start</div>
+          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{t("Difficulty · tap to start")}</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
-            {ARMS_TIERS.map(t => {
-              const m = TIER_META[t]
-              const on = pressed === t
-              const b = best[t]
+            {ARMS_TIERS.map(tier => {
+              const m = TIER_META[tier]
+              const on = pressed === tier
+              const b = best[tier]
               return (
-                <div key={t} style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-                  <button type="button" onClick={() => press(t)} disabled={!ready || (!!pressed && !on)} data-on={on || undefined}
-                    aria-label={`Start ${m.label}: ${m.sample.toLowerCase()}${last === t ? ", last played" : ""}${b !== undefined ? `, best ${b} of ${ARMS_ROUNDS}` : ""}`}
+                <div key={tier} style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+                  <button type="button" onClick={() => press(tier)} disabled={!ready || (!!pressed && !on)} data-on={on || undefined}
+                    aria-label={`${t(m.start)}${last === tier ? t(", last played") : ""}${b !== undefined ? t(", best {n} of {total}", { n: b, total: ARMS_ROUNDS }) : ""}`}
                     className="ca-tap ca-tier"
                     style={{ minHeight: 96, padding: "12px 8px", borderRadius: 12, cursor: !ready || pressed ? "default" : "pointer",
                       display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, textAlign: "center",
                       background: on ? m.color : T.surface, border: `1px solid ${on ? m.color : T.line}`, color: on ? T.onAccent : T.text, opacity: ready ? 1 : 0.6 }}>
                     <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span aria-hidden style={{ width: 8, height: 8, borderRadius: 999, background: on ? T.onAccent : m.color }} />
-                      <span className="geo-display" style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.1 }}>{m.label}</span>
+                      <span className="geo-display" style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.1 }}>{t(m.label)}</span>
                     </span>
-                    <span style={{ fontSize: 13, lineHeight: 1.25, color: on ? T.onAccent : T.muted }}>{m.sample}</span>
-                    <span className="geo-mono" style={{ fontSize: 12, color: on ? T.onAccent : T.dim }}>{b !== undefined ? `Best ${b}/${ARMS_ROUNDS}` : "Best —"}</span>
+                    <span style={{ fontSize: 13, lineHeight: 1.25, color: on ? T.onAccent : T.muted }}>{t(m.sample)}</span>
+                    <span className="geo-mono" style={{ fontSize: 12, color: on ? T.onAccent : T.dim }}>{b !== undefined ? t("Best {n}/{total}", { n: b, total: ARMS_ROUNDS }) : t("Best —")}</span>
                   </button>
-                  <span aria-hidden className="geo-micro" style={{ fontSize: 10, textAlign: "center", color: last === t ? T.muted : "transparent" }}>Last played</span>
+                  <span aria-hidden className="geo-micro" style={{ fontSize: 10, textAlign: "center", color: last === tier ? T.muted : "transparent" }}>{t("Last played")}</span>
                 </div>
               )
             })}
           </div>
-          <p style={{ margin: 0, fontSize: 13, color: T.muted }}>Easy and medium: pick from four. Hard: type the country.</p>
-          {!ready && !failed && <p role="status" style={{ margin: 0, fontSize: 13, color: T.muted }}>Loading the coats of arms…</p>}
+          <p style={{ margin: 0, fontSize: 13, color: T.muted }}>{t("Easy and medium: pick from four. Hard: type the country.")}</p>
+          {!ready && !failed && <p role="status" style={{ margin: 0, fontSize: 13, color: T.muted }}>{t("Loading the coats of arms…")}</p>}
           {failed && (
             <div role="alert" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", fontSize: 13, color: T.text }}>
-              <span>The coats of arms didn't load. Check your connection.</span>
+              <span>{t("The coats of arms didn't load. Check your connection.")}</span>
               <button type="button" onClick={onRetry} className="ca-tap"
                 style={{ minHeight: 40, padding: "0 16px", borderRadius: 999, fontWeight: 700, fontSize: 14, cursor: "pointer",
-                  background: T.surface, color: T.text, border: `1.5px solid ${tint(ACC, 0.55)}` }}>Try again</button>
+                  background: T.surface, color: T.text, border: `1.5px solid ${tint(ACC, 0.55)}` }}>{t("Try again")}</button>
             </div>
           )}
         </section>
@@ -286,27 +293,27 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
 
   if (broken) return (
     <>
-      <ScreenHeader title={TITLE} onBack={onBack} />
+      <ScreenHeader title={t(TITLE)} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col items-center" style={{ maxWidth: 720, padding: "24px 16px" }}>
         <FlagLoadFailed accent={ACC} onBack={onBack} onRetry={() => { spares.current = [...game.spares]; setBroken(false) }} />
       </div>
     </>
   )
 
-  const verdict = !answer ? "" : answer.correct ? "Right" : `It's ${country.name}`
-  const question = ASK[a.kind]
+  const verdict = !answer ? "" : answer.correct ? t("Right") : t("It's {country}", { country: caseOf(country, "nom") })
+  const question = t(ASK[a.kind])
 
   return (
     <>
-      <ScreenHeader title={TITLE} subtitle={`${m.label} · Round ${idx + 1} of ${rounds.length}`} onBack={onBack}
-        right={<HeaderStat label="Score" accent={ACC}>{score}</HeaderStat>} />
-      <div role="progressbar" aria-label="Rounds" aria-valuemin={0} aria-valuemax={rounds.length} aria-valuenow={answers.length}
-        aria-valuetext={`${answers.length} of ${rounds.length} answered`}
+      <ScreenHeader title={t(TITLE)} subtitle={t("{level} · Round {n} of {total}", { level: t(m.label), n: idx + 1, total: rounds.length })} onBack={onBack}
+        right={<HeaderStat label={t("Score")} accent={ACC}>{score}</HeaderStat>} />
+      <div role="progressbar" aria-label={t("Rounds")} aria-valuemin={0} aria-valuemax={rounds.length} aria-valuenow={answers.length}
+        aria-valuetext={t("{n} of {total} answered", { n: answers.length, total: rounds.length })}
         style={{ margin: "0 16px", height: 4, borderRadius: 999, background: T.line, overflow: "hidden" }}>
         <div className="ca-bar" style={{ height: "100%", width: `${(answers.length / rounds.length) * 100}%`, background: m.color }} />
       </div>
       <div aria-live="polite" style={srOnly}>
-        {answer ? `${verdict}. ${country.name}: ${armsTitle(a)}.` : `Round ${idx + 1}. ${question}`}
+        {answer ? `${verdict}. ${t("{country}: {title}.", { country: nameOf(country), title: armsTitleIn(a) })}` : t("Round {n}. {question}", { n: idx + 1, question })}
       </div>
 
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "12px 16px 32px", gap: 12 }}>
@@ -315,23 +322,23 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
           <span className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{question}</span>
           {/* The alt text says what it is, never whose: the answer is the country. */}
           <ArmsImage a={a} height={200} onError={onImageError}
-            alt={answered ? armsTitle(a) : `${armsNoun(a.kind).replace(/^./, c => c.toUpperCase())}. Name its country.`} />
+            alt={answered ? armsTitleIn(a) : t(ALT[a.kind])} />
         </section>
 
         {typing ? (
           <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <label htmlFor="wa-guess" style={srOnly}>Your answer: a country</label>
+            <label htmlFor="wa-guess" style={srOnly}>{t("Your answer: a country")}</label>
             <div style={{ position: "relative" }}>
               <input id="wa-guess" ref={inputRef} className="ca-input" value={answered ? answer.given : typed} readOnly={answered}
                 onChange={e => { setTyped(e.target.value); setDrop(true); setMaybe([]) }}
                 onFocus={() => setDrop(true)} onBlur={() => setTimeout(() => setDrop(false), 150)}
                 onKeyDown={e => { if (e.key === "Escape") { setTyped(""); setDrop(false); setMaybe([]) } }}
-                placeholder="Type a country" autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="go"
+                placeholder={t("Type a country")} autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="go"
                 aria-invalid={answered && !answer.correct ? true : undefined} aria-autocomplete="list" aria-controls="wa-drop"
                 style={{ width: "100%", height: 52, padding: "0 16px", borderRadius: 12, fontSize: 17, fontWeight: 600, color: T.text, background: T.surface,
                   border: `1.5px solid ${answered ? (answer.correct ? T.green : T.danger) : T.line}` }} />
               {!answered && drop && matches.length > 0 && (
-                <div id="wa-drop" className="wa-drop" role="listbox" aria-label="Countries"
+                <div id="wa-drop" className="wa-drop" role="listbox" aria-label={t("Countries")}
                   style={{ position: "absolute", left: 0, right: 0, top: "100%", marginTop: 4, zIndex: 10, borderRadius: 12, overflow: "hidden",
                     background: T.surface, border: `1px solid ${T.line}`, boxShadow: `0 8px 24px -8px ${tint(T.text, 0.35)}` }}>
                   {matches.map(c => (
@@ -345,10 +352,10 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
               )}
             </div>
             <DidYouMean options={maybe} onPick={submitCountry} accent={ACC} style={{ marginTop: 0 }} />
-            {!answered && <PrimaryButton type="submit" accent={ACC} disabled={!typed.trim()}>Check</PrimaryButton>}
+            {!answered && <PrimaryButton type="submit" accent={ACC} disabled={!typed.trim()}>{t("Check")}</PrimaryButton>}
           </form>
         ) : (
-          <div role="group" aria-label="Choose the country" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          <div role="group" aria-label={t("Choose the country")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
             {round.choices.map((code, i) => {
               const c = countryOf(code)
               const isRight = code === a.code
@@ -358,9 +365,9 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
                 const tone = mark && answerTone(mark, 0.12)
               return (
                 <button key={code} type="button" disabled={answered} onClick={() => pick(code)}
-                  aria-label={`${c.name}${answerWords(mark)}`} aria-keyshortcuts={String(i + 1)}
+                  aria-label={`${nameOf(c)}${answerWords(mark)}`} aria-keyshortcuts={String(i + 1)}
                   className="ca-tap ca-choice"
-                  style={{ minHeight: 56, padding: "8px 12px", borderRadius: 12, fontWeight: 600, lineHeight: 1.25, fontSize: c.name.length > 22 ? 14 : 15,
+                  style={{ minHeight: 56, padding: "8px 12px", borderRadius: 12, fontWeight: 600, lineHeight: 1.25, fontSize: nameOf(c).length > 22 ? 14 : 15,
                     cursor: answered ? "default" : "pointer", textAlign: "center", overflowWrap: "anywhere",
                     background: tone ? tone.wash : T.surface, border: `1.5px solid ${tone ? tone.border : T.line}`, color: tone ? tone.ink : look === "off" ? T.muted : T.text }}>
                   <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{nameOf(c)}<AnswerMark verdict={mark} size={14} /></span>
@@ -375,7 +382,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
             {/* Next sits right under the choices, so moving on never needs a
                 scroll; the flag, name and Codex panel follow below it. */}
             <div ref={nextWrap}>
-              <PrimaryButton accent={ACC} onClick={next}>{last ? "See results" : "Next"}</PrimaryButton>
+              <PrimaryButton accent={ACC} onClick={next}>{last ? t("See results") : t("Next")}</PrimaryButton>
             </div>
             <Reveal a={a} answer={answer} verdict={verdict} />
           </div>
@@ -401,28 +408,28 @@ function Reveal({ a, answer, verdict }: { a: CountryArms; answer: Answer; verdic
         </span>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: answerTone(ok ? "right" : "wrong", 0).ink }}>{verdict}</div>
-          {!ok && answer.givenCode && <div style={{ marginTop: 2, fontSize: 13, color: T.muted }}>You said {countryOf(answer.givenCode).name}.</div>}
+          {!ok && answer.givenCode && <div style={{ marginTop: 2, fontSize: 13, color: T.muted }}>{t("You said {country}.", { country: nameOf(countryOf(answer.givenCode)) })}</div>}
         </div>
       </div>
 
       {/* The flag beside the arms */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, padding: 12, borderRadius: 12, background: T.surfaceHi }}>
-        <img src={a.src} alt={armsTitle(a)} style={{ height: 72, width: 96, objectFit: "contain", flexShrink: 0,
+        <img src={a.src} alt={armsTitleIn(a)} style={{ height: 72, width: 96, objectFit: "contain", flexShrink: 0,
           ...(a.light ? { background: PALE_BACKING, borderRadius: 8, padding: 6, boxSizing: "border-box" } : {}) }} />
-        <FlagImage code={a.code} alt={`Flag of ${country.name}`}
+        <FlagImage code={a.code} alt={t("Flag of {country}", { country: caseOf(country, "dat") })}
           style={{ width: 96, height: 64, objectFit: "contain", borderRadius: 6, background: T.surface, border: `1px solid ${T.line}`, flexShrink: 0 }} />
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <div className="geo-display" style={{ fontSize: 20, fontWeight: 700, color: T.text, lineHeight: 1.2 }}>{nameOf(country)}</div>
         <div style={{ fontSize: 14, color: T.text }}>
-          {armsTitle(a)}{a.adopted ? <span style={{ color: T.muted }}> · adopted {a.adopted}</span> : null}
+          {armsTitleIn(a)}{a.adopted ? <span style={{ color: T.muted }}> · {t("adopted {year}", { year: a.adopted })}</span> : null}
         </div>
-        {a.note && <p style={{ margin: "4px 0 0", fontSize: 13, lineHeight: 1.5, color: T.muted }}>{a.note}</p>}
+        {a.note && <p style={{ margin: "4px 0 0", fontSize: 13, lineHeight: 1.5, color: T.muted }}>{t(a.note)}</p>}
       </div>
       {/* The image's credit (the Codex entry carries its own when open). */}
       {!codex && (
         <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: T.dim, overflowWrap: "anywhere" }}>
-          Image: <a className="wa-link" href={a.commons} target="_blank" rel="noopener noreferrer" style={link}>Wikimedia Commons</a>
+          {t("Image:")} <a className="wa-link" href={a.commons} target="_blank" rel="noopener noreferrer" style={link}>Wikimedia Commons</a>
           {a.author && <> · {a.author}</>} · {a.licenceUrl
             ? <a className="wa-link" href={a.licenceUrl} target="_blank" rel="noopener noreferrer" style={link}>{a.licence}</a>
             : a.licence}
@@ -434,11 +441,11 @@ function Reveal({ a, answer, verdict }: { a: CountryArms; answer: Answer; verdic
           style={{ width: "100%", minHeight: 44, padding: "0 12px", borderRadius: 10, cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 14, fontWeight: 700,
             background: T.surface, color: ACC, border: `1px solid ${tint(ACC, 0.4)}` }}>
-          <span>{codex ? "Hide the Codex entry" : "See in Codex"}</span>
+          <span>{codex ? t("Hide the Codex entry") : t("See in Codex")}</span>
           <ChevronDown size={16} strokeWidth={2} aria-hidden style={{ transform: codex ? "rotate(180deg)" : "none" }} />
         </button>
         {codex && (
-          <Suspense fallback={<p role="status" style={{ margin: "8px 0 0", fontSize: 13, color: T.muted }}>Loading the Codex entry…</p>}>
+          <Suspense fallback={<p role="status" style={{ margin: "8px 0 0", fontSize: 13, color: T.muted }}>{t("Loading the Codex entry…")}</p>}>
             <ArmsDetail arms={a} color={ACC} />
           </Suspense>
         )}
@@ -456,17 +463,17 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
   const all = score === answers.length
   return (
     <>
-      <ScreenHeader title={TITLE} subtitle={`Results · ${TIER_META[tier].label}`} onBack={onBack} />
+      <ScreenHeader title={t(TITLE)} subtitle={t("Results · {level}", { level: t(TIER_META[tier].label) })} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
         <ResultCard share={{ score, total: answers.length, details: [TIER_META[tier].label], rounds: answers.map(x => x.correct) }}>
           <ResultHeader icon={score >= answers.length / 2 ? "trophy" : "shield"} accent={score >= answers.length / 2 ? T.gold : ACC}
-            eyebrow={beat ? "New best" : all ? "Every one" : undefined}
-            title={`${score} of ${answers.length} right`}
-            score={`${TIER_META[tier].label} · best ${best} of ${answers.length}`} />
+            eyebrow={beat ? t("New best") : all ? t("Every one") : undefined}
+            title={t("{n} of {total} right", { n: score, total: answers.length })}
+            score={t("{level} · best {best} of {total}", { level: t(TIER_META[tier].label), best, total: answers.length })} />
           <ResultDots results={answers.map(x => x.correct)} />
         </ResultCard>
         <section aria-labelledby="wa-played" style={{ borderRadius: 16, background: T.surface, border: `1px solid ${T.line}`, padding: "16px 16px 8px" }}>
-          <h3 id="wa-played" className="geo-micro" style={{ margin: "0 0 4px", fontSize: 11, color: T.muted }}>You played</h3>
+          <h3 id="wa-played" className="geo-micro" style={{ margin: "0 0 4px", fontSize: 11, color: T.muted }}>{t("You played")}</h3>
           <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {rounds.slice(0, answers.length).map((r, i) => {
               const x = answers[i]
@@ -475,15 +482,15 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
                 <li key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderTop: i ? `1px solid ${T.line}` : "none" }}>
                   <span style={{ flexShrink: 0, display: "flex", color: x.correct ? T.green : T.danger }}>
                     {x.correct ? <Check size={16} strokeWidth={2.4} aria-hidden /> : <X size={16} strokeWidth={2.4} aria-hidden />}
-                    <span style={srOnly}>{x.correct ? "Right:" : "Missed:"}</span>
+                    <span style={srOnly}>{x.correct ? t("Right:") : t("Missed:")}</span>
                   </span>
                   <img src={r.arms.thumb} alt="" style={{ width: 40, height: 40, objectFit: "contain", flexShrink: 0,
                     ...(r.arms.light ? { background: PALE_BACKING, borderRadius: 6, padding: 3, boxSizing: "border-box" } : {}) }} />
                   <FlagImage code={c.code} alt="" style={{ width: 36, height: 24, objectFit: "contain", flexShrink: 0, borderRadius: 3, background: T.surfaceHi }} />
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span className="geo-display" style={{ display: "block", fontSize: 16, fontWeight: 700, color: T.text }}>{c.name}</span>
+                    <span className="geo-display" style={{ display: "block", fontSize: 16, fontWeight: 700, color: T.text }}>{nameOf(c)}</span>
                     <span style={{ display: "block", fontSize: 12, color: T.muted, marginTop: 2 }}>
-                      {armsTitle(r.arms)}{!x.correct && x.givenCode ? ` · you said ${countryOf(x.givenCode).name}` : ""}
+                      {armsTitleIn(r.arms)}{!x.correct && x.givenCode ? t(" · you said {country}", { country: nameOf(countryOf(x.givenCode)) }) : ""}
                     </span>
                   </span>
                 </li>
@@ -491,9 +498,9 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
             })}
           </ol>
         </section>
-        <PrimaryButton accent={ACC} onClick={onAgain}>Play again</PrimaryButton>
-        <SecondaryButton onClick={onChange}>Change difficulty</SecondaryButton>
-        <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+        <PrimaryButton accent={ACC} onClick={onAgain}>{t("Play again")}</PrimaryButton>
+        <SecondaryButton onClick={onChange}>{t("Change difficulty")}</SecondaryButton>
+        <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
       </div>
     </>
   )

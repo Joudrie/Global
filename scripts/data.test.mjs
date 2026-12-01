@@ -111,8 +111,10 @@ test('flag attributes fixed after checking every flag against its SVG (2026-11)'
   assert.ok(G.criterion('hstripes').yes.has('ZA'))
 })
 
-test('Describe It and Higher or Lower say only what the attributes mean', () => {
-  const D = screenLogic('DescribeItScreen.tsx', 'function describe', 'interface Round', { FLAG_ATTRIBS, STRIPES_V }, ['describe'])
+test('Describe It and Higher or Lower say only what the attributes mean', async () => {
+  // The clue lines go through t() (src/i18n): with no language loaded it is the English.
+  const { t } = await src('i18n/index.ts')
+  const D = screenLogic('DescribeItScreen.tsx', 'function describe', 'interface Round', { FLAG_ATTRIBS, STRIPES_V, t }, ['describe'])
   for (const f of FLAGS) {
     const lines = D.describe(f)
     // Colours in a coat of arms are left out, so the list is the main colours.
