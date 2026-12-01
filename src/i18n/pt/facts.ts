@@ -545,8 +545,8 @@ const part: PackPart = {
     // BT Bhutan
     "Diagonally split yellow and orange with a white dragon (Druk) in the centre.":
       "Dividida na diagonal em amarelo e laranja, com um dragão branco (Druk) no centro.",
-    "Bhutan measures its progress by Gross National Happiness, which its king declared in 1972 to be \"more important than GDP\".":
-      "O Butão mede seu progresso pela Felicidade Interna Bruta, que o rei declarou em 1972 ser “mais importante que o PIB”.",
+    "Bhutan measures its progress by Gross National Happiness, which its king declared in the 1970s to be \"more important than Gross National Product\".":
+      "O Butão mede seu progresso pela Felicidade Interna Bruta, que o rei declarou nos anos 1970 ser “mais importante que o Produto Nacional Bruto”.",
     // BN Brunei
     "Yellow with black and white diagonal stripes and the Brunei coat of arms in the centre.":
       "Amarela com faixas diagonais preta e branca e o brasão nacional no centro.",
