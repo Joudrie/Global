@@ -1337,8 +1337,6 @@ test('French: hidden until it is complete, France\'s flag (or the region\'s), it
   assert.equal(I.punct(':'), ':')
   assert.equal(I.localDate('2026-12-01'), '1. Dezember 2026')
   I.usePack('en', null)
-  // Every French part but the shell and places waits for its translator: empty, and merged.
-  for (const [f, part] of PARTS.fr) if (!['fr.ts', 'fr/places.ts'].includes(f)) assert.deepEqual(Object.keys(part.messages ?? {}), [], `${f} is not started yet`)
 })
 
 test('French country names, places and capitals: the CNT\'s names, with the overrides', () => {
