@@ -11,6 +11,7 @@ import { FlagLoadFailed, MAX_FLAG_RETRIES, HeaderStat, ResultCard, ResultHeader,
 import { GamePoster } from "./GamePoster"
 import { Choices, FlagFrame, Micro, PoolPicker, Reveal, Review, SUB_STYLES, Segmented, readBests, readJson, writeJson } from "./subdivisionUi"
 import { t, msg } from "../i18n"
+import { regionName } from "../i18n/places"
 
 /* Subdivision Stumper: two ways to play, ten flags a game.
    - Whose is it? A state or province flag from anywhere; pick its country.
@@ -200,7 +201,7 @@ function Play({ game, onBack, onSubLearned, onDone }:
           {answered
             ? <Reveal flag={round.target} />
             : <div className="text-sm font-semibold" style={{ color: A, textAlign: "center" }}>{round.label}</div>}
-          <Choices choices={round.choices} answer={round.answer} picked={picked} onPick={choose} show={game.mode === "whose" ? countryChoiceName : t} />
+          <Choices choices={round.choices} answer={round.answer} picked={picked} onPick={choose} show={game.mode === "whose" ? countryChoiceName : regionName} />
           {answered && (
             <PrimaryButton onClick={next} accent={A} style={{ maxWidth: 384 }}>
               {idx + 1 >= total ? t("See results") : t("Next")}

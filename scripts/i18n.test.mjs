@@ -1,7 +1,8 @@
 // Translations (src/i18n), for every language in LANGUAGES: every string a
 // converted file shows has its translation, placeholders survive translation,
 // each language's parts have exactly the keys of German's (the reference
-// inventory) once started, the language is picked from the browser (never the
+// inventory) once started, beyond them only names that reach t() from data
+// (DATA_NAMES), the language is picked from the browser (never the
 // country) and a saved choice wins, hidden languages are never offered,
 // country names come out right, and typed answers take the language's names
 // and English names alike.
@@ -402,6 +403,39 @@ test('every part is merged: the core (<code>.ts) has the shell, places and games
   }
 })
 
+// Names that reach t() from data, read from the files the screens read: the
+// states, provinces and regions (data/challenges.ts; regionName() also tries
+// "<name> (region)") and their groups, the cities (data/cities.ts, Abroad's
+// data/citiesAbroad.ts; cityName() also tries "<name> (city)"), the
+// capitals, and the languages (data/languages.ts, data/languageShares.ts:
+// names, "<name> (language)", groups and families).
+// German keeps most of them as English writes them (Berlin, Swahili), so it
+// has no key for them; another language may add these keys to a part beyond
+// German's (Berlin → Berlín, Swahili → Suajili), and nothing else.
+const { CHALLENGE_CONTINENTS } = await src('data/challenges.ts')
+const { SUB_FLAGS } = await src('data/subdivisions.ts')
+const { CITIES } = await src('data/cities.ts')
+const { CAPITALS } = await src('data/capitals.ts')
+const { ABROAD_CITIES } = await src('data/citiesAbroad.ts')
+const LANGUAGE_DATA = await src('data/languages.ts')
+const SHARES = await src('data/languageShares.ts')
+const REGION_NAMES = [
+  ...CHALLENGE_CONTINENTS.flatMap(c => c.countries.flatMap(co => co.subRegions.flatMap(r => [r.name, r.group]))),
+  ...SUB_FLAGS.map(s => s.name),
+].filter(Boolean)
+const CITY_NAMES = [...Object.values(CITIES).flat(), ...Object.values(ABROAD_CITIES).map(c => c.city)]
+const LANGUAGE_NAMES = [
+  ...LANGUAGE_DATA.LANGUAGES.map(l => l.name),
+  ...SHARES.LANGUAGE_SHARES.flatMap(s => [...s.slices, ...s.full].map(sl => sl.name)),
+]
+export const DATA_NAMES = new Set([
+  ...REGION_NAMES, ...REGION_NAMES.map(n => `${n} (region)`),
+  ...CITY_NAMES, ...CITY_NAMES.map(n => `${n} (city)`), ...CAPITALS.map(c => c.capital),
+  ...LANGUAGE_NAMES, ...LANGUAGE_NAMES.map(n => `${n} (language)`),
+  ...Object.values(SHARES.LANGUAGE_GROUPS).flatMap(g => [g.name, g.family]),
+  ...SHARES.LANGUAGE_SHARES.flatMap(s => [...s.slices, ...s.full].flatMap(sl => sl.family.split(' · '))),
+].filter(Boolean))
+
 test('completeness: a started part has exactly the keys (and screens) of its German counterpart; only a hidden language may leave parts unstarted', () => {
   const refNames = PARTS[REF].map(([f]) => partName(REF, f))
   for (const l of TRANSLATED.filter(x => x.code !== REF)) {
@@ -416,9 +450,11 @@ test('completeness: a started part has exactly the keys (and screens) of its Ger
       const want = Object.keys(ref.messages)
       const have = Object.keys(part.messages)
       const missing = want.filter(k => !Object.hasOwn(part.messages, k))
-      const extra = have.filter(k => !Object.hasOwn(ref.messages, k))
+      const beyond = have.filter(k => !Object.hasOwn(ref.messages, k))
+      const extra = beyond.filter(k => !DATA_NAMES.has(k))
       assert.deepEqual(missing, [], `${g}: started, so it needs every key ${f} has`)
-      assert.deepEqual(extra, [], `${g}: keys German doesn't have (${f}); add them there first`)
+      assert.deepEqual(extra, [], `${g}: keys German doesn't have (${f}); add them there first (only names from the data may go beyond German's)`)
+      assert.deepEqual(beyond.filter(k => part.messages[k] === k), [], `${g}: a name written as in English needs no entry`)
       assert.deepEqual([...(part.screens ?? [])].sort(), [...(ref.screens ?? [])].sort(), `${g}: the same screens as ${f}`)
     }
     if (!l.hidden) assert.deepEqual(unstarted, [], `${l.code} is offered (not hidden), so every part must be translated`)
@@ -880,6 +916,41 @@ test('Spanish country names: the browser\'s, with the overrides; places and capi
     ['Mexico City', 'Ciudad de México'], ['New Delhi', 'Nueva Delhi'], ['Tokyo', 'Tokio'], ['Washington, D.C.', 'Washington D. C.'],
     ['Bogota', 'Bogotá'], ['Havana', 'La Habana'], ['Kyiv', 'Kiev'], ['Madrid', 'Madrid'], ['Lima', 'Lima']]) assert.equal(P.capitalName(en), es, en)
   I.usePack('en', null)
+})
+
+test('regions, cities and languages from the data get their names: a region and a city of one English name stay apart', async () => {
+  const CA = await src('utils/citiesAbroad.ts')
+  const cities = await src('data/citiesAbroad.ts')
+  I.usePack('es', PACKS.es)
+  for (const [en, es] of [['Bavaria', 'Baviera'], ['Berlin', 'Berlín'], ['New York', 'Nueva York'], ['British Columbia', 'Columbia Británica'],
+    ['Valencia', 'Comunidad Valenciana'], ['Baku', 'Bakú'], ['Moscow Oblast', 'Óblast de Moscú'], ['North Sumatra', 'Sumatra Septentrional']])
+    assert.equal(P.regionName(en), es, en)
+  for (const [en, es] of [['Valencia', 'Valencia'], ['Munich', 'Múnich'], ['Florence', 'Florencia'], ['Hue', 'Hué'], ['Istanbul', 'Estambul']])
+    assert.equal(P.cityName(en), es, en)
+  for (const [en, es] of [['Swahili', 'Suajili'], ['Mandarin', 'Mandarín'], ['Thai', 'Tailandés'], ['Silesian', 'Silesio']])
+    assert.equal(P.languageName({ name: en }), es, en)
+  // Abroad's cities answer in Spanish, and skip the rounds that show the Spanish name or one a letter off it.
+  const local = CA.localCities(cities.ABROAD_NAMES, cities.ABROAD_CITIES)
+  for (const [id, es] of [['florence', 'Florencia'], ['munich', 'Múnich'], ['istanbul', 'Estambul'], ['saint-petersburg', 'San Petersburgo'], ['reykjavik', 'Reikiavik']])
+    assert.equal(local.get(id), es, id)
+  const playable = new Set(CA.playableCityNames(cities.ABROAD_NAMES, cities.ABROAD_CITIES))
+  for (const shown of ['Φλωρεντία', 'Amburgo', 'Marselha', 'Nàpols', 'Sewilla', 'Florencia'])
+    assert.ok(cities.ABROAD_NAMES.filter(n => n.name === shown).every(n => !playable.has(n)), shown)
+  I.usePack('de', DE)
+  assert.equal(P.regionName('Valencia'), 'Valencianische Gemeinschaft')
+  assert.equal(P.cityName('Hue'), 'Huế', 'the city, not the colour (Farbton)')
+  assert.equal(P.regionName('Bavaria'), 'Bayern')
+  assert.equal(P.cityName('Genoa'), 'Genua')
+  I.usePack('en', null)
+  assert.equal(P.regionName('Valencia'), 'Valencia')
+  assert.equal(P.cityName('Hue'), 'Hue')
+  // Every screen that shows a region's name asks regionName() for it.
+  for (const [f, re] of [
+    ['src/components/subdivisionUi.tsx', /show = regionName/], ['src/components/ChallengeScreen.tsx', /regionName\(choice\.name\)/],
+    ['src/components/FlashcardsScreen.tsx', /name: regionName\(s\.name\)/], ['src/components/CodexCountry.tsx', /\{regionName\(sr\.name\)\}/],
+    ['src/components/FlagGachaScreen.tsx', /regionName\(s\.name\)/], ['src/components/ProvinceRouletteScreen.tsx', /countryChoiceName : regionName/],
+    ['src/components/SubdivisionStumperScreen.tsx', /countryChoiceName : regionName/], ['src/components/CapitalQuizScreen.tsx', /cityName\(city\)/],
+  ]) assert.match(read(f), re, f)
 })
 
 test('every capital, place and country override names one in our data, in every language', async () => {

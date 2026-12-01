@@ -12,6 +12,7 @@ import { FlagLoadFailed, MAX_FLAG_RETRIES, ResultCard, ResultHeader, ResultStats
 import { GamePoster } from "./GamePoster"
 import { Choices, FlagFrame, PoolPicker, Reveal, Review, SUB_STYLES, readBests, readJson, writeJson } from "./subdivisionUi"
 import { t } from "../i18n"
+import { regionName } from "../i18n/places"
 
 /* Province Roulette: where is this flag from? Pick where the spins come from
    (the whole world, a continent or one country). Each spin is a state or
@@ -250,7 +251,7 @@ function Run({ pool, onBack, onSubLearned, onDone }:
             ? <Reveal flag={flag} />
             : <div className="text-sm font-semibold" style={{ color: A, textAlign: "center" }}>{step.label}</div>}
           <Choices choices={step.choices} answer={step.answer} picked={picked} onPick={choose} columns={step.kind === "continent" ? 2 : 1}
-            show={step.kind === "country" ? countryChoiceName : t} />
+            show={step.kind === "country" ? countryChoiceName : regionName} />
           {answered && (
             <PrimaryButton onClick={next} accent={out ? T.danger : A} style={{ maxWidth: 384 }}>{nextLabel}</PrimaryButton>
           )}

@@ -59,7 +59,7 @@ Files:
 | `detect.ts` | Picking the language from the saved choice and the browser, the region's flag and locale, `?lang=` links (pure, tested) |
 | `hint.ts` | The nudge towards the language button: browser languages, then the time zone (pure, tested) |
 | `zones.ts` | Time zones that hint at a language, keyed by language (inert until the language is offered) |
-| `places.ts` | `countryName()`, `nameOf()`, `placeName()`, `capitalName()`, `languageName()`, `localNames()`, `typedSpellings()` |
+| `places.ts` | `countryName()`, `nameOf()`, `placeName()`, `capitalName()`, `regionName()`, `cityName()`, `languageName()`, `localNames()`, `typedSpellings()` |
 | `countryCase.ts` | `nameIn()`, `caseOf()`: a country's name with its article where a sentence needs it, per language |
 | `grammar.ts` | Rules a language applies once the placeholders are filled (Spanish "de el" → "del") |
 | `react.tsx` | `tr()`: `t()` with React elements in the placeholders; `useLanguageData()` for the App root |
@@ -110,7 +110,15 @@ Settings, Onboarding and the one-time notes on Today.
    by the exact English text, following `glossary-de.md`. German is the
    reference inventory: every other language that has started that part
    needs the same key in the same file (`es.ts` or `es/…`), following its
-   glossary.
+   glossary. The one exception is a name that reaches `t()` from data (a
+   state or region, a city, a capital, a language or language family):
+   German keeps most of them as English writes them (Berlin, Swahili), so
+   it has no key, and another language may add one beyond German's
+   ("Berlin" → "Berlín", "Swahili" → "Suajili"). The test derives the names
+   it allows from the data files the screens read (`DATA_NAMES` in
+   `scripts/i18n.test.mjs`); everything else must match German's keys exactly.
+   Where German writes such a name its own way too (München, Genua), add the
+   German as well.
 4. Add the file to `CONVERTED` (or your batch's `BATCH_X` list) in `scripts/i18n.test.mjs`. The test fails until
    every `t("…")`, `msg("…")` and `tr("…")` in it has German, and checks the
    placeholders match in every language. Keys that reach `t()` from data (a
@@ -135,7 +143,13 @@ language too: the game's title, "pts", the day and the details a game passes
 Use `nameOf(flag)` (or `countryName(code, englishName)`) wherever a country's
 name is shown. Logic keeps using codes and the English data. `placeName()` is
 for places keyed by English name (England, Greenland), `capitalName()` for
-capitals. Subdivisions, cities and historical flags stay English for now.
+capitals, `regionName()` for states, provinces and regions
+(data/challenges.ts) and their groups, `cityName()` for cities (data/cities.ts,
+Abroad's data/citiesAbroad.ts). A region and a city of one English name are
+told apart by a "(region)" or "(city)" key: "Valencia (region)" →
+"Comunidad Valenciana" while the city stays "Valencia"; "Hue (city)" → "Huế",
+not Flag Studio's colour. Both fall back to the plain key, then the capital
+of that name (Baku → Bakú). Historical flags' names stay English for now.
 
 Some names take an article: in German one that changes with the case ("die
 Schweiz", "an die Schweiz", "von der Schweiz"; "der Iran", "den Iran", "dem
@@ -166,7 +180,9 @@ Reino Unido", "los Países Bajos", "el Líbano"). Two ways to get it right:
 keyed by its English name ("German" → „Deutsch“). A language whose English
 name is also a place's is keyed `"<name> (language)"` ("Silesian (language)"
 → „Schlesisch“, while "Silesian" stays free for the region), and the plain
-name is the fallback. Add a "(language)" key only when the two differ.
+name is the fallback. Add a "(language)" key only when the two differ. A
+language name German writes as English does ("Swahili") has no German key;
+another language adds its own beyond German's (see "Adding a string").
 
 Typed answers already accept the name in the language in use and the English
 name, ignoring case and accents (Österreich = Osterreich, España = Espana),

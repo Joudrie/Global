@@ -249,8 +249,9 @@ const messages: PackPart["messages"] = {
   // ── Language names (Guess the Language, Spoken Here), keyed by the English
   //    name in data/languages.ts and data/languageShares.ts. Checked against
   //    Intl.DisplayNames("es") and the RAE. Capitalised: each starts a label
-  //    (the choices, the pie's legend). A name with no key here shows as the
-  //    English (Hindi, Swahili, Tagalog…): German needs no entry for those. ──
+  //    (the choices, the pie's legend). A name Spanish writes as English does
+  //    (Hindi, Urdu, Xhosa) needs no key; the ones German writes as English
+  //    does but Spanish doesn't (Swahili → Suajili) close this section. ──
   "Afrikaans": "Afrikáans",
   "Akkadian": "Acadio",
   "Albanian": "Albanés",
@@ -381,6 +382,39 @@ const messages: PackPart["messages"] = {
   "West Frisian": "Frisón occidental",
   "Yazidi": "Yazidí",
   "Yiddish": "Yidis",
+
+  // ── Languages and families German writes as English does (Swahili, Bantu):
+  //    a language may add them beyond German's keys (they reach t() from data). ──
+  // Languages German writes as English does
+  "Aymara": "Aimara",
+  "Bikol": "Bicolano",
+  "Dari": "Darí",
+  "Dyula": "Diula",
+  "Gujarati": "Guyaratí",
+  "Khmer": "Jemer",
+  "Makhuwa": "Macua",
+  "Mandarin": "Mandarín",
+  "Mandinka": "Mandinga",
+  "Marathi": "Maratí",
+  "Māori": "Maorí",
+  "Romani": "Romaní",
+  "Sanskrit": "Sánscrito",
+  "Sindhi": "Sindi",
+  "Somali": "Somalí",
+  "Soninke": "Soninké",
+  "Swahili": "Suajili",
+  "Tagalog": "Tagalo",
+  "Tarifit": "Rifeño",
+  "Tashelhit": "Tashelhit",
+  "Tetum": "Tetún",
+  "Thai": "Tailandés",
+  "Tigrinya": "Tigriña",
+  "Tswana": "Setsuana",
+  "Wolof": "Wólof",
+  "Zulu": "Zulú",
+  "Bantu": "Bantú",
+  "Mande": "Mandé",
+  "Nuristani": "Nuristaní",
 
   // ── Spoken Here ─────────────────────────────────────────────────────────
   "Czech 95%": "Checo 95\u00a0%",

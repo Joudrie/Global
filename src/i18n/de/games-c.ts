@@ -374,6 +374,11 @@ const messages: PackPart["messages"] = {
   "Yazidi": "Jesidisch",
   "Yiddish": "Jiddisch",
 
+  // ── Languages German writes its own way (Taschelhit, Setswana) ──
+  // Languages German writes as English does
+  "Tashelhit": "Taschelhit",
+  "Tswana": "Setswana",
+
   // ── Spoken Here ─────────────────────────────────────────────────────────
   "Czech 95%": "Tschechisch 95 %",
   "German 90%": "Deutsch 90 %",
