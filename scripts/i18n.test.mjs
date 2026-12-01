@@ -271,6 +271,10 @@ const DATA_KEYS = [
   ...PATTERNS.map(p => p.name),
   ...SYMBOLS.map(s => s.name),
   ...LAYOUTS.map(l => l.name),
+  // The Codex galleries' region headings (data/codexGalleries.ts; CodexScreen → RegionHeader)
+  'the Middle East', 'the Indian subcontinent', 'the Americas (indigenous)', 'the Americas (modern)',
+  'multiethnic/multicultural states and regions', 'Europe & Caucasus', 'Predecessor & former states',
+  'Global', 'Transcontinental', 'Global · Multi-sport', 'Global · Single sport', 'Cultural and linguistic',
   // The example profile's bio (profile/demo.ts, translated in YouTab.tsx)
   (await src('profile/demo.ts')).demoProfile(0).player.bio,
 ]

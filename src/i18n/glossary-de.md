@@ -87,9 +87,9 @@ names and names of puzzle formats are kept. Brand names still get an entry
 | Continent Sort | Kontinente sortieren | |
 | Flag ID Challenge | Flaggen erkennen | |
 | Capital Cities | Hauptstädte | |
-| Abroad | Fremde Namen | subtitle stays "Allemagne → Germany" while the game wants English answers |
-| Native Names | Namen im Original | subtitle stays "Suomi → Finland" (same reason) |
-| Demonyms | Einwohnernamen | subtitle stays English: the game asks for English demonyms |
+| Abroad | Fremde Namen | takes German answers: "Allemagne → Deutschland" (English still counts) |
+| Native Names | Namen im Original | takes German answers: "Suomi → Finnland" |
+| Demonyms | Einwohnernamen | keeps the English words: it asks for the English demonym („auf Englisch“), so its subtitle "Neapolitan or Nepalese?" stays English |
 | Stat Clash | Zahlenduell | |
 | Pride Roulette | Pride-Roulette | |
 | US City Flags | US-Stadtflaggen | |
@@ -147,18 +147,22 @@ Middle East → Naher Osten (short: Nahost); Oceania → Ozeanien; World → Wel
 | field | Feld; Flaggentuch for the whole cloth | |
 | charge | Figur (heraldic); plain: Motiv, Symbol | |
 | emblem | Emblem; Wappen when it is one | |
-| coat of arms | Wappen | |
+| coat of arms | Wappen | „Wappen oder Emblem“ when it may be either |
+| national emblem, state emblem | Staatswappen (the Codex section), Staatsemblem (the thing) | |
+| seal / Great Seal | Siegel / Großes Siegel | |
 | seal | Siegel | |
 | crest | Helmzier (heraldic); plain: Wappen | |
 | tricolour | Trikolore | |
 | bicolour | zweifarbige Flagge | |
 | stripe / band | Streifen | |
 | horizontal / vertical | waagerecht / senkrecht | |
-| Nordic cross | skandinavisches Kreuz | |
-| saltire | Andreaskreuz (Schrägkreuz) | |
+| Nordic cross | Nordisches Kreuz | in a sentence: „ein nordisches Kreuz“ |
+| saltire, diagonal cross | Andreaskreuz | never „Schrägkreuz“ |
+| diagonal band | Schrägstreifen | |
+| diagonal split | Diagonal geteilt | |
 | star / crescent | Stern / Halbmond | |
 | disc | Scheibe | |
-| triangle at the hoist | Dreieck am Liek | |
+| triangle at the hoist, hoist triangle | Dreieck am Mast | plain words; „Liek“ only in heraldic text |
 | fimbriation | Saum (Fimbriation) | |
 | swallowtail | Schwalbenschwanz | |
 | pennant | Wimpel | |
@@ -167,8 +171,92 @@ Middle East → Naher Osten (short: Nahost); Oceania → Ozeanien; World → Wel
 | Union Jack | Union Jack | |
 | vexillology | Vexillologie | |
 | subdivision | Region (player-facing); Verwaltungseinheit when precise | |
+| subdivision flag | Regionalflagge | |
+| Subdivisions (a tab) | Regionen | |
 | territory | Gebiet / Territorium | |
 | micronation | Mikronation | |
+
+Colours stand alone as nouns, capitalised: Rot, Weiß, Blau, Grün, Gelb,
+Schwarz, Orange, Lila, Rosa, Braun, Grau, Hellblau, Weinrot. A sentence names
+one as „die Farbe Rot“ or „in Rot“, never as an adjective left without a noun.
+
+## Game terms
+
+The same English is the same German everywhere; `scripts/i18n.test.mjs`
+checks that no two dictionary files translate one key differently. Reuse
+these:
+
+| English | German | Note |
+| --- | --- | --- |
+| Best (a best score) | Rekord | "Best {n}" → „Rekord {n}“; "New best" → „Neuer Rekord“ |
+| Best streak | Beste Serie | |
+| streak | Serie | "{n}-day streak" → „{n} Tage in Folge“ |
+| Score | Punkte | |
+| points / pts | Punkte / Pkt. | "{n} pts" → „{n} Pkt.“ with a no-break space |
+| Results | Ergebnis | "See results" → „Zum Ergebnis“ |
+| round; Province Roulette's spin | Runde | |
+| Easy / Medium / Hard | Leicht / Mittel / Schwer | |
+| Type it / 4 choices | Eintippen / 4 zur Auswahl | |
+| Give up / Skip | Aufgeben / Überspringen | |
+| Next → | Weiter → | |
+| How to play | So geht’s | |
+| mistake; strike (three strikes) | Fehler | "Three strikes" → „Drei Fehler“ |
+| wrong guess (a budget of them) | Fehlversuch | |
+| guess (the noun) | Tipp („Dein Tipp“) or Versuch (counting them) | "{n} guesses left" → „Noch {n} Versuche“ |
+| lives | Leben | |
+| hint | Tipp | "Hint used" → „Tipp genutzt“ |
+| reveal | aufdecken | The Peel's scratching: freirubbeln |
+| "The answer was {name}" | „Richtige Antwort: {name}“ | |
+| mystery flag | Gesuchte Flagge | |
+| "Names of" (a heading) | Gesucht | |
+| solution line | Lösung | „Lösung: {country}“ |
+| "Flag of {country}" | „Flagge: {country}“ | never „Flagge von …“: it breaks for names with an article |
+| People (a demonym's label) | Einwohner | |
+| Complete (a set, a stage) | Abgeschlossen | |
+| Coming soon | Demnächst | |
+| "{region} Gauntlet" | „Härtetest: {region}“ | |
+| Survival mode | Überlebensmodus | |
+| deck | Stapel | "Codex deck" → „Codex-Stapel“ |
+| Fun Facts | Wusstest du? | the card's label "Did you know?" → „Schon gewusst?“ |
+| host nation | Gastgeber | |
+| spare (a Gacha duplicate) | Doppelte | |
+| rarity: Common / Rare / Legendary | Gewöhnlich / Selten / Legendär | |
+| doctored | gefälscht | |
+| spotted (a forgery, a lie) | entlarvt | a mistake found in Spot the Error: erkannt |
+| pie (chart) | Kreisdiagramm | |
+| Codex: Predecessor & Related States | Frühere Staaten | also the galleries' "Predecessor & former states" |
+| Codex: Territories & Dependencies | Abhängige Gebiete | |
+| Codex: Constituent Nations | Landesteile | |
+| Connections' tile colours: ochre, sage, slate, plum | Ocker, Salbei, Schiefer, Pflaume | |
+| My champion (Flag Bracket) | Mein Sieger; "Your champion" → „Dein Sieger“ | |
+| Level | Level | kept, as in most German games |
+
+### Flag Studio
+
+| English | German |
+| --- | --- |
+| Templates / Symbols / Emblems / Edit / Layers / Export / My flags | Vorlagen / Symbole / Embleme / Bearbeiten / Ebenen / Export / Meine Flaggen |
+| Random / Shuffle / Ideas / Reroll / Mirror | Zufall / Mischen / Ideen / Würfeln / Spiegeln |
+| Lock / Unlock / Show / Hide | Sperren / Entsperren / Einblenden / Ausblenden |
+| design | Entwurf |
+| Layouts: Plain field, Bicolour, Horizontal / Vertical tricolour | Einfarbig, Zweifarbig, Waagerechte / Senkrechte Trikolore |
+| Saltire, Canton, Hoist triangle, Quartered, Disc, Bordered | Andreaskreuz, Obereck, Dreieck am Mast, Geviertelt, Scheibe, Mit Rand |
+| Nordic cross, Diagonal split | Nordisches Kreuz, Diagonal geteilt |
+
+## Sentences with a country in them
+
+German names with an article (die Schweiz, der Iran, die USA, die
+Niederlande) change with the case. Let the name stand alone („Flagge:
+{country}“, „{country}: Die Flagge hat …“, „Gesucht war: {country}“). Where a
+sentence needs the name inside it, `nameIn()` / `caseOf()` in
+`countryCase.ts` give it with its article in the right case (README: Country
+names).
+
+## The shared result
+
+What a player shares (utils/resultShare.ts) is German too: „🌍 Globalio ·
+Tagesspiel · 1. Dez. 2026“, „7/10 · 1.240 Pkt.“ and the game's details. The
+link stays as it is.
 
 ## Country names
 

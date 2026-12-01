@@ -286,7 +286,7 @@ const part: PackPart = {
     "Keep exploring!": "Entdeck weiter!",
 
     // ── Continent Sort ──
-    "{time} left": "noch {time}",
+    "{time} left": "Noch {time}",
     "Sorted": "Sortiert",
     "Which region?": "Welche Region?",
     "Time's up": "Zeit abgelaufen",

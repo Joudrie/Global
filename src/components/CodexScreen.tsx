@@ -670,7 +670,7 @@ function GalleryRegionBlock({ region, icon: Icon, color, open, onToggle, keyPref
         <div className="mt-1">
           {region.groups.map((g, gi) => (
             <div key={gi}>
-              {g.label && <div style={{ fontSize: 8.5, fontWeight: 700, color: ink(color), letterSpacing: '0.07em', textTransform: 'uppercase', margin: '9px 0 1px 4px' }}>{g.label}</div>}
+              {g.label && <div style={{ fontSize: 8.5, fontWeight: 700, color: ink(color), letterSpacing: '0.07em', textTransform: 'uppercase', margin: '9px 0 1px 4px' }}>{t(g.label)}</div>}
               {g.items.map((row, ii) => {
                 const k = `${keyPrefix}-${gi}-${ii}`
                 return <GalleryRow key={ii} row={row} color={color} open={openRow === k} onToggle={() => setOpenRow(openRow === k ? null : k)} />
