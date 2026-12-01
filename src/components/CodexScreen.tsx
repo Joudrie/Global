@@ -491,7 +491,7 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
 
 function MicronationsCodexSection() {
   if (!CODEX_COUNTS.micronations) return null
-  return <IdentityFlatSection title={t('Micronations')} blurb={t('{n} self-declared nations', { n: CODEX_COUNTS.micronations })} color={T.green} icon={Crown} category="Micronations" />
+  return <IdentityFlatSection title={t('Micronations')} blurb={t('{n} self-declared nations', { n: num(CODEX_COUNTS.micronations) })} color={T.green} icon={Crown} category="Micronations" />
 }
 
 // ── Identity / cause flags (E10) ──
@@ -537,7 +537,7 @@ function SignalCodexSection() {
   const flags = useData(IDENTITY, open)?.SIGNAL_FLAGS
   return (
     <div className="mt-3">
-      <SectionToggle title={t('Signal & Maritime Flags')} blurb={t('{n} international code / phonetic flags', { n: CODEX_COUNTS.signal })}
+      <SectionToggle title={t('Signal & Maritime Flags')} blurb={t('{n} international code / phonetic flags', { n: num(CODEX_COUNTS.signal) })}
         icon={Anchor} iconSize={14} gap={6} color={T.cyan} open={open} onToggle={() => setOpen(o => !o)} />
       {open && flags && (
         <div className="mt-2 space-y-1.5">
@@ -731,17 +731,17 @@ function OpenAllPill({ color, allOpen, onClick }: { color: string; allOpen: bool
 // "Peoples & Cultures" — ethnic/cultural regions take a continent icon; the
 // Pan-National & Ethnic and Indigenous Peoples identity groups their own.
 function EthnicCodexSection() {
-  return <GallerySection title={t('Peoples & Cultures')} icon={Users} color={T.warm} blurb={t('{n} flags of peoples, cultures & nations · by region', { n: CODEX_COUNTS.peoples })}
+  return <GallerySection title={t('Peoples & Cultures')} icon={Users} color={T.warm} blurb={t('{n} flags of peoples, cultures & nations · by region', { n: num(CODEX_COUNTS.peoples) })}
     data={PEOPLES} iconOf={name => (name ? CAT_ICONS[name] ?? galleryIcon(name) : undefined)} />
 }
 
 function ExtinctStatesCodexSection() {
-  return <GallerySection title={t('Extinct & Former States')} icon={Landmark} color={T.cyan} blurb={t('{n} flags of vanished & predecessor states · by continent', { n: CODEX_COUNTS.extinct })}
+  return <GallerySection title={t('Extinct & Former States')} icon={Landmark} color={T.cyan} blurb={t('{n} flags of vanished & predecessor states · by continent', { n: num(CODEX_COUNTS.extinct) })}
     data={EXTINCT} iconOf={name => (name ? galleryIcon(name) : undefined)} />
 }
 
 function OrgCodexSection() {
-  return <GallerySection title={t('International Organizations')} icon={Building2} color={T.green} blurb={t('{n} flags · UN, NATO, EU, AU, FIFA, the Olympics…', { n: CODEX_COUNTS.orgs })}
+  return <GallerySection title={t('International Organizations')} icon={Building2} color={T.green} blurb={t('{n} flags · UN, NATO, EU, AU, FIFA, the Olympics…', { n: num(CODEX_COUNTS.orgs) })}
     data={ORGS} iconOf={() => Building2} />
 }
 
@@ -779,7 +779,7 @@ function ArmsCodexSection() {
   return (
     <div className="mt-5">
       <SectionToggle title={<>{t('Coats of Arms')} <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span></>} icon={Shield} color={color}
-        blurb={t('{n} national emblems · by region', { n: CODEX_COUNTS.arms })} open={open} onToggle={() => setOpen(o => !o)} />
+        blurb={t('{n} national emblems · by region', { n: num(CODEX_COUNTS.arms) })} open={open} onToggle={() => setOpen(o => !o)} />
       {open && !arms && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading coats of arms…')}</p>}
       {open && arms && (
         <div className="mt-2">
@@ -850,7 +850,7 @@ function FormerStateFlagsSection() {
   const states = useMemo(() => new Set(data?.FORMER_STATE_FLAGS.map(x => x.state)).size, [data])
   return (
     <div className="mt-5" id="codex-former-state-flags">
-      <SectionToggle title={t('Former U.S. State Flags')} blurb={t('{n} earlier flags of U.S. states · A–Z', { n: CODEX_COUNTS.formerStates })}
+      <SectionToggle title={t('Former U.S. State Flags')} blurb={t('{n} earlier flags of U.S. states · A–Z', { n: num(CODEX_COUNTS.formerStates) })}
         icon={History} color={color} open={open} onToggle={() => setOpen(o => !o)} />
       {open && !data && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading former state flags…')}</p>}
       {open && data && (
