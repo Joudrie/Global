@@ -24,6 +24,10 @@ Portuguese follows the same path (hidden until it's done).
   language button until the sheet is first opened, and a note on Today once,
   written in that language. The time zone only nudges; it never picks the
   language. English is never the nudge (the "Switch to English" note offers it).
+  When the time zone suggested it, the note and the sheet show the zone's
+  country's flag beside the language (`zoneFlag()`, from `zones.ts`: Spanish
+  with Mexico's in America/Mexico_City, Portuguese with Angola's in
+  Africa/Luanda).
 - Each language's dictionary comes in two chunks. The core (`<code>.ts`: the
   shell, places and game screens) loads before the first render, so there's no
   flash of English. The data parts (`<code>-data.ts`: the countries' facts and

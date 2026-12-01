@@ -5,13 +5,14 @@ import { LineIcon, CheckIcon, ChevronDownIcon } from "./icons"
 import FlagImage from "./FlagImage"
 import { LANGUAGES, chooseLanguage, lang, languageChosen, languageFlag, languageNoteSeen, languageOffered, languageSheetOpened, markLanguageNoteSeen, markLanguageOffered, markLanguageSheetOpened, pickedAutomatically, pickerLanguages, t } from "../i18n"
 import type { Language } from "../i18n"
-import { languageNudge } from "../i18n/hint"
+import { languageNudge, shownFlag } from "../i18n/hint"
 import { reportHref, REPORT_EMAIL } from "../i18n/report"
 
 /* The language picker and the notes around it (src/i18n). Made to be found
    by someone who reads no English: the universal "A文" sign, and every
    language written in itself beside its flag ("Deutsch" with Germany's flag,
-   or Austria's for a browser set to de-AT: languageFlag()).
+   or Austria's for a browser set to de-AT: languageFlag(); "Español" with
+   Mexico's for an English browser in Mexico City's time zone: shownFlag()).
    Choosing one saves it and reloads the page in that language. A hidden
    language (still being translated: languages.ts → hidden) is never listed,
    unless a ?lang= link has put the player in it: then it shows as the
@@ -63,7 +64,7 @@ export function LanguageList({ compact = false, onChosen }: { compact?: boolean;
               style={{ width: "100%", minHeight: compact ? 48 : 52, display: "flex", alignItems: "center", gap: 12, padding: "0 14px",
                 background: on ? tint(ACCENT.learn, 0.08) : "transparent", border: "none", color: T.text, textAlign: "left",
                 cursor: switching ? "wait" : "pointer", opacity: switching && !busy ? 0.55 : 1 }}>
-              <FlagImage code={languageFlag(l.code)} style={flagStyle} />
+              <FlagImage code={shownFlag(l.code)} style={flagStyle} />
               <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: on ? 700 : 600 }}>{l.name}</span>
               {busy ? <Wait /> : on && <CheckIcon size={18} color={ink(ACCENT.learn)} strokeWidth={2} aria-hidden />}
             </button>
@@ -249,7 +250,7 @@ export function LanguageOffer() {
   return (
     <div role="note" lang={l.code} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 6px 6px 12px", borderRadius: 12,
       background: T.surface, border: `1px solid ${tint(ACCENT.learn, 0.45)}` }}>
-      <FlagImage code={languageFlag(l.code)} style={{ ...flagStyle, width: 24, height: 16 }} />
+      <FlagImage code={shownFlag(l.code)} style={{ ...flagStyle, width: 24, height: 16 }} />
       <span style={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.35, color: T.text }}>
         <strong style={{ fontWeight: 700 }}>{text}</strong>
         <span aria-hidden style={{ color: T.dim }}> · </span>

@@ -25,7 +25,8 @@ const I = await src('i18n/index.ts')
 const { detectLanguage, baseCode, regionFor, flagFor, langFromQuery, regionalLocale, LANGUAGE_KEY, LANGUAGE_NOTE_KEY, LANGUAGE_OFFER_KEY, LANGUAGE_SHEET_KEY } = await src('i18n/detect.ts')
 const { LANGUAGES, OFFER_KEYS, offeredLanguages, pickerLanguages } = await src('i18n/languages.ts')
 const H = await src('i18n/hint.ts')
-const { ZONES, SHARED_ZONES } = await src('i18n/zones.ts')
+const Z = await src('i18n/zones.ts')
+const { ZONES, SHARED_ZONES } = Z
 const P = await src('i18n/places.ts')
 const { fullPack } = await src('i18n/packs.ts')
 const { FLAGS } = await src('data/flags.ts')
@@ -881,6 +882,30 @@ test('zones are data keyed by language: a hidden language\'s, and Portuguese, wa
   }
   for (const z of SHARED_ZONES) assert.ok(seen.has(z), z)
   assert.ok(ZONES.de.includes('Europe/Berlin') && ZONES.de.includes('Europe/Vienna') && ZONES.de.includes('Europe/Busingen'))
+})
+
+test('a nudge from the time zone shows the zone\'s country flag beside the language; one from the browser, its region or the language\'s own', () => {
+  for (const [code, zone, want] of [
+    ['es', 'America/Mexico_City', 'mx'], ['es', 'America/Cancun', 'mx'], ['es', 'Europe/Madrid', 'es'], ['es', 'America/Bogota', 'co'],
+    ['es', 'America/Argentina/Salta', 'ar'], ['es', 'America/Buenos_Aires', 'ar'], ['es', 'Africa/Malabo', 'gq'],
+    ['pt', 'America/Sao_Paulo', 'br'], ['pt', 'America/Manaus', 'br'], ['pt', 'Europe/Lisbon', 'pt'], ['pt', 'Atlantic/Azores', 'pt'],
+    ['pt', 'Africa/Luanda', 'ao'], ['pt', 'Africa/Maputo', 'mz'], ['pt', 'Atlantic/Cape_Verde', 'cv'], ['pt', 'Asia/Dili', 'tl'],
+    ['de', 'Europe/Vienna', 'at'], ['de', 'Europe/Berlin', 'de'], ['de', 'Europe/Zurich', 'ch'],
+  ]) assert.equal(H.zoneFlag(code, ['en-US'], zone), want, `${code} in ${zone}`)
+  // Only for the language the zone suggests, and only when the browser doesn't list it.
+  assert.equal(H.zoneFlag('es', ['en-US', 'es-ES'], 'America/Mexico_City'), null, 'the browser lists Spanish: its region (or Spain) decides')
+  assert.equal(H.zoneFlag('es', ['en-US', 'es'], 'America/Mexico_City'), null)
+  assert.equal(H.zoneFlag('es', ['en-US'], 'Europe/Berlin'), null, 'Berlin suggests German')
+  assert.equal(H.zoneFlag('de', ['fr-CH'], 'Europe/Zurich'), null, 'a shared zone suggests nothing to a French browser')
+  assert.equal(H.zoneFlag('es', ['en-US'], null), null)
+  // Every zone has a country with a flag, and the note and the sheet's rows show it.
+  for (const [code, zones] of Object.entries(ZONES)) for (const z of zones) {
+    const country = Z.zoneCountry(z.replace(/\*$/, 'Salta'))
+    assert.ok(country && fs.existsSync(path.join(ROOT, 'public/flags', `${country}.svg`)), `${code} ${z}: ${country}`)
+  }
+  const picker = read('src/components/LanguagePicker.tsx')
+  assert.match(picker, /<FlagImage code=\{shownFlag\(l\.code\)\} style=\{flagStyle\} \/>/, 'the sheet\'s rows')
+  assert.match(picker, /<FlagImage code=\{shownFlag\(l\.code\)\} style=\{\{ \.\.\.flagStyle, width: 24, height: 16 \}\} \/>\n      <span style=\{\{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1\.35, color: T\.text \}\}>\n        <strong style=\{\{ fontWeight: 700 \}\}>\{text\}/, 'the note on Today')
 })
 
 test('the "also available" note is written in its language: the dictionary\'s words, copied', async () => {
