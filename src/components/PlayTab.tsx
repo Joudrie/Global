@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect, useLayoutEffect, useReducer } from "react"
-import type { CSSProperties, ReactNode } from "react"
+import { memo, useState, useRef, useEffect, useLayoutEffect, useReducer } from "react"
+import type { CSSProperties, ReactNode, PointerEvent as ReactPointerEvent } from "react"
 import { FLAGS } from "../data/flags"
 import type { AppState } from "../utils/storage"
 import { dayIndex } from "../utils/prng"
@@ -358,56 +358,84 @@ function ShelfHead({ icon, title, reason, accent, action }: {
 
 /* ── Trending this week — the showpiece. A swipeable stack of bold, full-colour
    flag cards: flick through games like a deck of postcards, one tap to play.
-   Pointer-drag is an enhancement; explicit Play + Skip buttons and a position
-   counter keep every game reachable without dragging, and it honours
-   prefers-reduced-motion (instant swap, no fly-out). ─────────────────────── */
-function TrendingDeck({ games, launch, fav }: { games: Entry[]; launch: (e: Entry) => void; fav: Fav }) {
-  const [idx, setIdx] = useState(0)
-  const [dx, setDx] = useState(0)
-  const startX = useRef(0)
-  const startY = useRef(0)
-  // Axis lock: a touch only becomes a card-drag once it moves clearly more
-  // horizontally than vertically — otherwise the page scroll owns it. Without
-  // this, vertical scrolls that *started* on the card froze mid-gesture.
-  const axis = useRef<null | "h" | "v">(null)
-  const dragging = useRef(false)
-  // For flicks: where and when the last move happened.
-  const last = useRef({ x: 0, t: 0, v: 0 })
-  // The new top card appears in place after a swipe instead of sliding back in.
-  const [instant, setInstant] = useState(false)
-  const [reduce] = useState(() =>
-    typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+   Dragging is an enhancement; explicit Play + Skip buttons, the arrow keys and
+   a position counter keep every game reachable without it, and it honours
+   prefers-reduced-motion (instant swap, no fly-out).
 
-  if (!games.length) return null
-  const n = games.length
-  // Direction-aware: swiping right (dir > 0) goes to the PREVIOUS card, swiping
-  // left (dir < 0) advances to the NEXT — so the deck scrolls both ways.
-  const go = (delta: number) => {
-    setInstant(true)
-    setIdx(i => (i + delta + n) % n)
-    setDx(0)
-    requestAnimationFrame(() => requestAnimationFrame(() => setInstant(false)))
-  }
-  const commit = (dir: number) => {
-    if (reduce) { go(-dir); return }
-    setDx(dir * 540)
-    window.setTimeout(() => go(-dir), 200)
-  }
+   What keeps the swipe smooth on a phone:
+   - React renders the deck only when it moves on to another game. While a
+     finger is down, the card's transform is written straight to the element,
+     once per frame, and nothing re-renders.
+   - Each card is its own GPU layer (will-change) and only its transform and
+     opacity change, so moving it never repaints it.
+   - Cards are keyed by game: the card behind slides up to become the top one
+     instead of the top one swapping its art, and the previous game and the one
+     after the visible stack wait unseen, already loaded and decoded.
+   - touch-action: pan-y hands a mostly vertical drag to the page, which
+     scrolls. A sideways drag follows the finger 1:1; a quick flick changes
+     the card even when it's short. ──────────────────────────────────────── */
+const CARD_H = 252
+const POSTER_H = 114
+// The poster art is laid out at 1/ART_SCALE of its frame and scaled up, so every
+// flag, icon and scene is 16% bigger and GamePoster stays as it is (its hero
+// variant is shared with game screens).
+const ART_SCALE = 1.16
+const EASE = "cubic-bezier(0.2, 0.7, 0.3, 1)" // a short ease-out
+const SETTLE_MS = 220
+const SLOP = 8      // px a pointer moves before it's a drag, not a tap
+const FLICK = 0.3   // px/ms (300px/s): a release this fast changes the card
 
-  const top = games[idx]
-  const accent = ACCENT[top.accent]
-  const CARD_H = 236
+interface Pose { x: number; y: number; r: number; s: number; o: number; shade: number; z: number }
+// Where a card rests, `off` places from the top one (0). Cards 1 and 2 peek out
+// right and below, fainter; -1 (the previous game) waits invisibly under the
+// top card and 3 behind card 2, so both are loaded before they show.
+function restPose(off: number): Pose {
+  const d = off < 0 ? 0 : Math.min(off, 2)
+  return { x: d * 7, y: d * 8, r: 0, s: 1 - d * 0.03, o: off < 0 || off > 2 ? 0 : 1 - d * 0.12, shade: [0, 0.22, 0.4][d], z: off < 0 ? 1 : 10 - off }
+}
+// Where game i sits when game `top` is on top: 0–3 counting back, -1 for the
+// previous game, null when it's not on the table.
+function stackOff(i: number, top: number, n: number): number | null {
+  const d = (((i - top) % n) + n) % n
+  return d <= 2 ? d : d === n - 1 ? -1 : d === 3 ? 3 : null
+}
+const transformOf = (x: number, y: number, r: number, s: number) => `translate3d(${x}px, ${y}px, 0) rotate(${r}deg) scale(${s})`
+function put(el: HTMLElement, p: Pose, ms: number) {
+  el.style.transition = ms ? `transform ${ms}ms ${EASE}, opacity ${ms}ms ${EASE}` : "none"
+  el.style.transform = transformOf(p.x, p.y, p.r, p.s)
+  el.style.opacity = String(p.o)
+  el.style.zIndex = String(p.z)
+  const shade = el.querySelector<HTMLElement>("[data-shade]")
+  if (shade) { shade.style.transition = ms ? `opacity ${ms}ms ${EASE}` : "none"; shade.style.opacity = String(p.shade) }
+}
 
-  // Framed poster + caption, shared by the live card and the depth cards behind
-  // it. The flag sits inset with parchment around it (calm, not loud) and the
-  // title is the loudest element.
-  const face = (g: Entry, gAccent: string) => (
+interface Drag { id: number; x0: number; y0: number; axis: null | "h" | "v"; dx: number; raf: number; pts: { x: number; t: number }[] }
+// Release speed in px/ms over the drag's last 100ms; 0 if the finger stopped
+// before it lifted.
+function releaseSpeed(pts: Drag["pts"], tUp: number): number {
+  const last = pts[pts.length - 1]
+  if (!last || tUp - last.t > 80) return 0
+  let first = last
+  for (let k = pts.length - 2; k >= 0 && last.t - pts[k].t <= 100; k--) first = pts[k]
+  return last.t > first.t ? (last.x - first.x) / (last.t - first.t) : 0
+}
+
+// Framed poster + caption, shared by every card in the stack. The flag sits
+// inset with parchment around it (calm, not loud) and the title is the loudest
+// element. Memoized: when the deck moves on, only the card that has just joined
+// the stack renders its poster.
+const CardFace = memo(function CardFace({ g, accent }: { g: Entry; accent: string }) {
+  return (
     <>
-      <div style={{ position: "relative", margin: "12px 12px 0", height: 98, borderRadius: 12, overflow: "hidden", border: `1px solid ${T.line}`, background: tint(gAccent, 0.08) }}>
-        <GamePoster id={g.id} accent={gAccent} variant="hero" />
-        <div style={{ position: "absolute", top: 9, left: 9, display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 10px", borderRadius: 999, background: `${T.surface}F0`, border: `1px solid ${tint(gAccent, 0.4)}` }}>
-          <TrendingUpIcon size={12} color={gAccent} strokeWidth={2} />
-          <span className="geo-micro" style={{ fontSize: 8.5, color: gAccent }}>Trending this week</span>
+      <div style={{ position: "relative", margin: "12px 12px 0", height: POSTER_H, borderRadius: 12, overflow: "hidden", border: `1px solid ${T.line}`, background: tint(accent, 0.08) }}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: `${100 / ART_SCALE}%`, height: `${100 / ART_SCALE}%`, transform: `scale(${ART_SCALE})`, transformOrigin: "0 0" }}>
+          <GamePoster id={g.id} accent={accent} variant="hero" />
+        </div>
+        {/* Tucked into the poster's top-left corner */}
+        <div style={{ position: "absolute", top: 0, left: 0, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 11px 6px 10px",
+          borderBottomRightRadius: 10, background: `${T.surface}F0`, borderRight: `1px solid ${tint(accent, 0.4)}`, borderBottom: `1px solid ${tint(accent, 0.4)}` }}>
+          <TrendingUpIcon size={12} color={accent} strokeWidth={2} />
+          <span className="geo-micro" style={{ fontSize: 8.5, color: accent }}>Trending this week</span>
         </div>
       </div>
       <div style={{ padding: "11px 16px 0" }}>
@@ -416,84 +444,225 @@ function TrendingDeck({ games, launch, fav }: { games: Entry[]; launch: (e: Entr
       </div>
     </>
   )
+})
+
+function TrendingDeck({ games, launch, fav }: { games: Entry[]; launch: (e: Entry) => void; fav: Fav }) {
+  const n = games.length
+  const [idx, setIdx] = useState(0)
+  const cur = idx < n ? idx : 0
+  const at = useRef(cur)                                   // idx, for handlers between renders
+  const cards = useRef(new Map<string, HTMLDivElement>())  // game id → its card
+  const drag = useRef<Drag | null>(null)
+  const leaving = useRef<{ id: string; dir: number; from: number; v: number; land?: () => void } | null>(null)
+  const quietUntil = useRef(0)     // a click this soon after a drag is not a tap
+  const placedIdx = useRef(-1)
+  const refocus = useRef<string | null>(null)
+  const decoded = useRef(new WeakSet<HTMLImageElement>())
+  const [reduce] = useState(() =>
+    typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+
+  // The cards on the table: the top one, two behind it, and the previous game
+  // and the next-but-two waiting unseen. Listed in game order, which every move
+  // keeps, so React never moves a card in the DOM (that would cancel its
+  // transition).
+  const slots: { off: number; i: number }[] = []
+  for (let i = 0; i < n; i++) {
+    const off = stackOff(i, cur, n)
+    if (off !== null) slots.push({ off, i })
+  }
+
+  // The top card flies off the way it was pushed, then waits in its new place.
+  const fly = (l: NonNullable<typeof leaving.current>) => {
+    const el = cards.current.get(l.id)
+    if (!el) { leaving.current = null; return }
+    const to = l.dir * (el.offsetWidth + 64)
+    const ms = Math.round(Math.min(260, Math.max(140, Math.abs(to - l.from) / Math.max(Math.abs(l.v), 1.8))))
+    el.style.zIndex = "11"
+    el.style.transition = `transform ${ms}ms ${EASE}`
+    el.style.transform = transformOf(to, 0, to * 0.022, 1)
+    let timer = 0
+    const land = () => {
+      el.removeEventListener("transitionend", onEnd)
+      window.clearTimeout(timer)
+      if (leaving.current === l) leaving.current = null
+      const i = games.findIndex(g => g.id === l.id), off = i < 0 ? null : stackOff(i, at.current, n)
+      if (off !== null) put(el, restPose(off), 0)
+    }
+    const onEnd = (e: TransitionEvent) => { if (e.target === el && e.propertyName === "transform") land() }
+    el.addEventListener("transitionend", onEnd)
+    timer = window.setTimeout(land, ms + 100)
+    l.land = land
+  }
+
+  // Put each card in its place: instantly on first paint and for a card that
+  // has just mounted; after a move, the cards are already on their way
+  // (commit() starts them), so this only confirms where they're going.
+  useLayoutEffect(() => {
+    if (!n) return
+    const moved = placedIdx.current !== -1 && placedIdx.current !== cur
+    placedIdx.current = cur
+    if (at.current >= n) at.current = cur // the list got shorter
+    const l = leaving.current
+    for (const { off, i } of slots) {
+      const id = games[i].id, el = cards.current.get(id)
+      if (!el || id === l?.id) continue
+      if (off === 0 && drag.current?.axis === "h") continue // already under a finger again
+      const fresh = !el.dataset.placed
+      if (!fresh && !moved) continue
+      el.dataset.placed = "1"
+      put(el, restPose(off), moved && !fresh && !reduce ? SETTLE_MS : 0)
+    }
+    if (l && !l.land) fly(l)
+    if (moved && refocus.current) {
+      cards.current.get(games[cur].id)?.querySelector<HTMLElement>(`[data-act="${refocus.current}"]`)?.focus({ preventScroll: true })
+      refocus.current = null
+    }
+    // Decode the waiting cards' art now, not mid-swipe.
+    for (const el of cards.current.values()) {
+      el.querySelectorAll("img").forEach(img => {
+        if (decoded.current.has(img)) return
+        decoded.current.add(img)
+        img.decode().catch(() => { /* not loaded yet or failed; it paints when it can */ })
+      })
+    }
+  })
+
+  if (!n) return null
+  const top = games[cur]
+  const accent = ACCENT[top.accent]
+  const topEl = () => cards.current.get(games[at.current]?.id ?? "")
+
+  // dir: the way the top card leaves. Left (-1) is the next game, right (+1)
+  // the previous one, so the deck scrolls both ways.
+  const commit = (dir: number, from = 0, v = 0) => {
+    if (n < 2) return
+    leaving.current?.land?.()
+    // Keyboard focus on the card that leaves moves to the same button on the new one.
+    const f = document.activeElement
+    refocus.current = f instanceof HTMLElement && f.closest("[data-top]") ? f.dataset.act ?? "skip" : null
+    const was = at.current
+    at.current = (was - dir + n) % n
+    if (reduce) { setIdx(at.current); return }
+    // Start the fly-out and slide the stack up in this frame, and re-render
+    // after it: rendering first held the card still where the finger let go
+    // for a few frames on a slow phone.
+    const l = { id: games[was].id, dir, from, v }
+    leaving.current = l
+    fly(l)
+    // Until React catches up, presses go to the new top card, not the old one.
+    const old = cards.current.get(l.id), next = cards.current.get(games[at.current].id)
+    if (old) old.style.pointerEvents = "none"
+    if (next) next.style.pointerEvents = "auto"
+    games.forEach((g, i) => {
+      const el = cards.current.get(g.id), off = stackOff(i, at.current, n)
+      if (el && g.id !== l.id && off !== null && el.dataset.placed) put(el, restPose(off), SETTLE_MS)
+    })
+    requestAnimationFrame(() => window.setTimeout(() => setIdx(at.current)))
+  }
+  const settle = (el: HTMLElement) => put(el, restPose(0), reduce ? 0 : 180)
+
+  const down = (e: ReactPointerEvent<HTMLDivElement>) => {
+    // Anywhere on the deck drags the top card (the cards behind it let
+    // pointers through); the star stops its own presses.
+    if (drag.current || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return
+    leaving.current?.land?.() // a card still in the air lands at once
+    drag.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, axis: null, dx: 0, raf: 0, pts: [{ x: e.clientX, t: e.timeStamp }] }
+  }
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    if (!d || e.pointerId !== d.id || d.axis === "v") return
+    const ax = e.clientX - d.x0, ay = e.clientY - d.y0
+    d.pts.push({ x: e.clientX, t: e.timeStamp })
+    if (d.pts.length > 12) d.pts.shift()
+    if (!d.axis) {
+      if (Math.abs(ax) < SLOP && Math.abs(ay) < SLOP) return
+      // Mostly vertical: the page scrolls it (touch-action: pan-y) and the card stays put.
+      d.axis = Math.abs(ax) > Math.abs(ay) ? "h" : "v"
+      if (d.axis === "v") return
+      const el = topEl()
+      if (el) el.style.transition = "none"
+      // A touch is captured by the card already; a mouse keeps dragging off it.
+      if (e.pointerType !== "touch") { try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* ignore */ } }
+    }
+    d.dx = ax
+    if (!d.raf) d.raf = requestAnimationFrame(() => {
+      d.raf = 0
+      const el = topEl()
+      if (el && drag.current === d) el.style.transform = transformOf(d.dx, 0, reduce ? 0 : d.dx * 0.022, 1)
+    })
+  }
+  const end = (e: ReactPointerEvent<HTMLDivElement>, cancelled: boolean) => {
+    const d = drag.current
+    if (!d || e.pointerId !== d.id) return
+    drag.current = null
+    cancelAnimationFrame(d.raf)
+    if (d.axis) quietUntil.current = performance.now() + 400 // a drag is never also a tap
+    if (d.axis !== "h") return
+    const el = topEl()
+    const v = cancelled ? 0 : releaseSpeed(d.pts, e.timeStamp)
+    const far = Math.abs(d.dx) > Math.max(48, Math.min(80, (el?.offsetWidth ?? 300) * 0.2))
+    const fast = Math.abs(v) > FLICK, toward = Math.sign(v) === Math.sign(d.dx)
+    // Past the line, or flicked that way: the card goes, unless it was thrown
+    // back toward the middle. Otherwise it settles back.
+    if (!cancelled && ((fast && toward && Math.abs(d.dx) > 12) || (far && !(fast && !toward)))) commit(d.dx > 0 ? 1 : -1, d.dx, toward ? v : 0)
+    else if (el) settle(el)
+  }
 
   return (
     <div>
-      <div style={{ position: "relative", height: CARD_H + 18 }}>
-        {/* Depth cards — the next games peek out (now with art that actually
-            represents them), so you can see what's coming and want to swipe. */}
-        {[2, 1].filter(off => off < n).map(off => {
-          const g = games[(idx + off) % n]
-          return (
-            <div key={off} aria-hidden style={{
-              position: "absolute", left: 0, right: 0, top: 0, height: CARD_H, borderRadius: 18, overflow: "hidden",
-              background: T.surface, border: `1px solid ${T.line}`,
-              transform: `translate(${off * 7}px, ${off * 8}px) scale(${1 - off * 0.03})`,
-              opacity: 1 - off * 0.12, boxShadow: "0 8px 20px -16px rgba(31,58,60,0.4)",
-            }}>
-              {face(g, ACCENT[g.accent])}
-              <div style={{ position: "absolute", inset: 0, background: tint(T.surface, off === 1 ? 0.22 : 0.4) }} />
-            </div>
-          )
-        })}
-
-        {/* Live top card — drag surface */}
-        <div
-          onPointerDown={e => { dragging.current = true; axis.current = null; startX.current = e.clientX; startY.current = e.clientY; last.current = { x: e.clientX, t: performance.now(), v: 0 }; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) } catch { /* ignore */ } }}
-          onPointerMove={e => {
-            if (!dragging.current) return
-            const ax = e.clientX - startX.current, ay = e.clientY - startY.current
-            const now = performance.now(), dt = now - last.current.t
-            if (dt > 0) last.current = { x: e.clientX, t: now, v: (e.clientX - last.current.x) / dt }
-            if (axis.current === null) {
-              if (Math.abs(ax) < 6 && Math.abs(ay) < 6) return
-              axis.current = Math.abs(ax) > Math.abs(ay) ? "h" : "v"
-              // Hand a vertical gesture back to the page so it scrolls smoothly
-              // instead of stuttering under the card's pointer capture.
-              if (axis.current === "v") { try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId) } catch { /* ignore */ } }
-            }
-            if (axis.current === "v") { dragging.current = false; setDx(0); return }
-            setDx(ax)
+      {/* Clips a card flying off at the screen edges (sideways only, so the
+          shadows below still show): <main> scrolls, and a card past its edge
+          would widen the page for a moment. */}
+      <div style={{ margin: "0 -16px", padding: "0 16px", overflowX: "clip" }}>
+        <div data-deck
+          onPointerDown={down} onPointerMove={move} onPointerUp={e => end(e, false)} onPointerCancel={e => end(e, true)}
+          onClickCapture={e => { if (performance.now() < quietUntil.current) { e.preventDefault(); e.stopPropagation() } }}
+          onDragStart={e => e.preventDefault()}
+          onKeyDown={e => {
+            if (e.key === "ArrowRight") { e.preventDefault(); commit(-1) }
+            else if (e.key === "ArrowLeft") { e.preventDefault(); commit(1) }
           }}
-          onPointerUp={() => {
-            if (!dragging.current) { axis.current = null; return }
-            dragging.current = false
-            const horizontal = axis.current === "h"
-            axis.current = null
-            // A drag past 60px, or a quick flick, moves to the next card.
-            const flick = Math.abs(last.current.v) > 0.3 && Math.abs(dx) > 24 && performance.now() - last.current.t < 120
-            if (horizontal && (Math.abs(dx) > 60 || flick)) commit((flick ? last.current.v : dx) > 0 ? 1 : -1); else setDx(0)
-          }}
-          onPointerCancel={() => { dragging.current = false; axis.current = null; setDx(0) }}
-          className="fav-host"
-          style={{
-            position: "absolute", left: 0, right: 0, top: 0, height: CARD_H, borderRadius: 18, overflow: "hidden", touchAction: "pan-y", cursor: "grab",
-            background: T.surface, border: `1px solid ${tint(accent, 0.5)}`,
-            boxShadow: `0 2px 6px rgba(31,58,60,0.08), 0 22px 42px -22px ${tint(accent, 0.85)}`,
-            transform: `translateX(${dx}px) rotate(${dx * 0.022}deg)`,
-            transition: dragging.current || instant ? "none" : "transform 0.22s cubic-bezier(0.2,0.7,0.2,1)",
-          }}>
-          {face(top, accent)}
-          {/* The poster's top-right corner (it sits 12px in; 9px more, like the Trending pill) */}
-          <FavoriteStar on={fav.on(top.id)} title={top.title} onToggle={el => fav.toggle(top.id, el)} style={{ top: 21, right: 21 }} />
-          {/* Actions */}
-          <div style={{ position: "absolute", left: 16, right: 16, bottom: 14, display: "flex", alignItems: "center", gap: 10 }}>
-            <button onClick={() => launch(top)} onPointerDown={e => e.stopPropagation()}
-              style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "11px 22px", borderRadius: 999, minHeight: 44, background: accent, color: T.onAccent }}>
-              <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 15 }}>Play</span><span style={{ fontSize: 15 }}>→</span>
-            </button>
-            <button onClick={() => commit(-1)} onPointerDown={e => e.stopPropagation()} aria-label="Skip to next game"
-              style={{ display: "inline-flex", alignItems: "center", padding: "11px 18px", borderRadius: 999, minHeight: 44, background: T.surface, border: `1px solid ${T.line}`, color: T.muted }}>
-              <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 13 }}>Skip</span>
-            </button>
-          </div>
+          style={{ position: "relative", height: CARD_H + 18, touchAction: "pan-y", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}>
+          {slots.map(({ off, i }) => {
+            const g = games[i], a = ACCENT[g.accent], isTop = off === 0
+            return (
+              <div key={g.id} ref={el => { if (el) cards.current.set(g.id, el); else cards.current.delete(g.id) }}
+                data-top={isTop ? "" : undefined} aria-hidden={isTop ? undefined : true} className={isTop ? "fav-host" : undefined}
+                // A tap on the card opens the game (its buttons do their own thing).
+                onClick={isTop ? e => { if (!(e.target as HTMLElement).closest("button")) launch(g) } : undefined}
+                style={{
+                  position: "absolute", left: 0, right: 0, top: 0, height: CARD_H, borderRadius: 18, overflow: "hidden",
+                  background: T.surface, border: `1px solid ${isTop ? tint(a, 0.5) : T.line}`,
+                  boxShadow: isTop ? `0 2px 6px rgba(31,58,60,0.08), 0 22px 42px -22px ${tint(a, 0.85)}` : "0 8px 20px -16px rgba(31,58,60,0.4)",
+                  willChange: "transform, opacity", touchAction: "pan-y", pointerEvents: isTop ? "auto" : "none", cursor: isTop ? "grab" : undefined,
+                }}>
+                <CardFace g={g} accent={a} />
+                {/* Fades a card behind the top one */}
+                <div data-shade aria-hidden style={{ position: "absolute", inset: 0, background: T.surface, opacity: 0, pointerEvents: "none" }} />
+                {isTop && <>
+                  {/* The poster's top-right corner (it sits 12px in; 9px more) */}
+                  <FavoriteStar on={fav.on(g.id)} title={g.title} onToggle={el => fav.toggle(g.id, el)} style={{ top: 21, right: 21 }} />
+                  <div style={{ position: "absolute", left: 16, right: 16, bottom: 14, display: "flex", alignItems: "center", gap: 10 }}>
+                    <button data-act="play" onClick={() => launch(g)}
+                      style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "11px 22px", borderRadius: 999, minHeight: 44, background: a, color: T.onAccent }}>
+                      <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 15 }}>Play</span><span style={{ fontSize: 15 }}>→</span>
+                    </button>
+                    <button data-act="skip" onClick={() => commit(-1)} aria-label="Skip to next game"
+                      style={{ display: "inline-flex", alignItems: "center", padding: "11px 18px", borderRadius: 999, minHeight: 44, background: T.surface, border: `1px solid ${T.line}`, color: T.muted }}>
+                      <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 13 }}>Skip</span>
+                    </button>
+                  </div>
+                </>}
+              </div>
+            )
+          })}
         </div>
       </div>
 
       {/* Position dots */}
       <div style={{ display: "flex", justifyContent: "center", gap: 5, marginTop: 13 }} aria-hidden>
         {games.map((_, i) => (
-          <span key={i} style={{ width: i === idx ? 16 : 5, height: 5, borderRadius: 3, background: i === idx ? accent : T.line, transition: "width 0.25s, background 0.2s" }} />
+          <span key={i} style={{ width: i === cur ? 16 : 5, height: 5, borderRadius: 3, background: i === cur ? accent : T.line, transition: reduce ? "none" : "width 0.25s, background 0.2s" }} />
         ))}
       </div>
     </div>
