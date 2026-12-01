@@ -105,7 +105,7 @@ export default function WorldCupScreen({ onBack, onOpenCodex, initialCode }: Pro
 
         {/* Description */}
         {summary && (
-          <p style={{ color: T.muted, fontSize: 13.5, lineHeight: 1.6, marginTop: 16 }}>{summary}</p>
+          <p style={{ color: T.muted, fontSize: 13.5, lineHeight: 1.6, marginTop: 16 }}>{t(summary)}</p>
         )}
 
         {/* Open the full Codex entry */}

@@ -27,8 +27,8 @@ const matches = (f: Filter, item: FlagNewsItem) => f === "all" || FILTERS.find(x
 const KIND_LABEL: Record<FlagNewsKind, string> = {
   changed: msg("Changed"), restored: msg("Changed back"), new: msg("New flag"), vote: msg("Vote"), proposed: msg("Proposed"),
 }
-const oldLabel = (item: FlagNewsItem) => item.oldLabel ?? t("Before")
-const newLabel = (item: FlagNewsItem) => item.newLabel ?? (item.oldFlag ? t("After") : t("The flag"))
+const oldLabel = (item: FlagNewsItem) => item.oldLabel ? t(item.oldLabel) : t("Before")
+const newLabel = (item: FlagNewsItem) => item.newLabel ? t(item.newLabel) : item.oldFlag ? t("After") : t("The flag")
 
 // One flag picture: a plain plate while it loads, and a labelled plate (not a
 // broken-image icon) if it can't be fetched.
@@ -69,13 +69,13 @@ function Flags({ item }: { item: FlagNewsItem }) {
   if (!oldFlag && !newFlag) return null
   if (!oldFlag || !newFlag) {
     const src = (newFlag ?? oldFlag)!
-    return <Figure src={src} alt={newFlag ? newAltOf(item) : oldAltOf(item)} label={newFlag ? newLabel(item) : oldLabel(item)} height={72} />
+    return <Figure src={src} alt={t(newFlag ? newAltOf(item) : oldAltOf(item))} label={newFlag ? newLabel(item) : oldLabel(item)} height={72} />
   }
   return (
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 12 }}>
-      <Figure src={oldFlag} alt={oldAltOf(item)} label={oldLabel(item)} height={60} />
+      <Figure src={oldFlag} alt={t(oldAltOf(item))} label={oldLabel(item)} height={60} />
       {isChange(item) && <span aria-hidden style={{ alignSelf: "flex-start", lineHeight: "60px", fontSize: 16, color: T.dim }}>→</span>}
-      <Figure src={newFlag} alt={newAltOf(item)} label={newLabel(item)} height={60} />
+      <Figure src={newFlag} alt={t(newAltOf(item))} label={newLabel(item)} height={60} />
     </div>
   )
 }
@@ -90,9 +90,9 @@ function Article({ item }: { item: FlagNewsItem }) {
           {t(KIND_LABEL[item.kind] ?? kindLabel(item.kind))}
         </span>
       </div>
-      <h2 className="geo-display" style={{ margin: 0, fontSize: 18, fontWeight: 700, lineHeight: 1.25, color: T.text }}>{item.title}</h2>
+      <h2 className="geo-display" style={{ margin: 0, fontSize: 18, fontWeight: 700, lineHeight: 1.25, color: T.text }}>{t(item.title)}</h2>
       <Flags item={item} />
-      <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: T.text }}>{item.body}</p>
+      <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: T.text }}>{t(item.body)}</p>
       <div style={{ fontSize: 12, lineHeight: 1.5, color: T.muted }}>
         <span style={{ fontWeight: 600 }}>{t("Sources:")} </span>
         {item.sources.map((s, i) => (
