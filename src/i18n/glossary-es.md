@@ -52,10 +52,14 @@ Spanish here.
 - **Numbers come from `num()`**, never typed into a translation: es-MX and
   es-419 write "5,000", es-ES "5000" and "50.000". A number fixed in the text
   ("más de 5000 banderas") is written without a separator below 10 000, which
-  is right in every region.
+  is right in every region, and with a non-breaking space from 10 000 up, as
+  the RAE groups them ("más de 17\u00a000 islas", "385\u00a0000"). Decimals in
+  words where they can be ("un millón y medio").
 - **Dates come from `localDate()`** and the like: "1 de diciembre de 2026",
   "1 dic 2026". Months and weekdays are lower case.
-- Abbreviations: "p. ej.", "EE. UU.", "D. C.", "min" (minutes), "US$".
+- Abbreviations: "p. ej.", "EE. UU.", "D. C.", "min" (minutes), "US$". In
+  shown text "EE. UU." takes a non-breaking space ("EE.\u00a0UU."), so a
+  title never ends a line on "EE.".
 - A colon before a list or an explanation, a dash only for a real aside: the
   English "—" usually becomes a colon or a comma in Spanish ("Listo por hoy:
   vuelve mañana").
@@ -188,6 +192,9 @@ Explorador.
 Regions: Europe → Europa; Africa → África; Asia → Asia; Americas → América;
 Middle East → Oriente Medio (short: O. Medio); Oceania → Oceanía; World →
 Mundo. "the Middle East" as a heading → Oriente Medio, with no article.
+Continents as labels (the subdivision games, Abroad): North America → América
+del Norte, South America → América del Sur, Caribbean → Caribe; a fact's prose
+may keep "Sudamérica".
 
 ## Flag terms (vexillology)
 
@@ -201,7 +208,8 @@ Mundo. "the Middle East" as a heading → Oriente Medio, with no article.
 | charge | figura (heraldic); plain: motivo, símbolo | |
 | emblem | emblema; escudo when it is one | |
 | coat of arms | escudo (de armas) | “escudo o emblema” when it may be either |
-| national emblem, state emblem | escudo nacional | |
+| national emblem, state emblem | escudo nacional; emblema nacional when it is an emblem, not a shield | the Codex's and Whose Arms?'s kind label "State emblem" → Emblema nacional (India's, China's) |
+| badge (a British colony's) | insignia | the arms kind label "Badge" |
 | seal / Great Seal | sello / Gran Sello | |
 | crest | cimera (heraldic); plain: escudo | |
 | tricolour | tricolor ("una bandera tricolor"; "la tricolor") | |
@@ -220,7 +228,7 @@ Mundo. "the Middle East" as a heading → Oriente Medio, with no article.
 | pennant | banderín | |
 | ensign | bandera, pabellón | |
 | ratio (proportions) | proporción | "2:3" stays |
-| Union Jack | Union Jack | |
+| Union Jack | Union Jack | feminine, as la bandera: “la Union Jack” |
 | vexillology / vexillologist | vexilología / vexilólogo | |
 | subdivision | región (player-facing); subdivisión when precise | |
 | subdivision flag | bandera regional | |
@@ -256,6 +264,18 @@ checks that no two files translate one key differently. Reuse these:
 | Type it / 4 choices | Escribir / 4 opciones | |
 | Give up / Skip | Rendirse / Saltar | |
 | Next → | Siguiente → | |
+| Next flag | Siguiente bandera | everywhere |
+| Check (a typed answer) | Comprobar | Flag Grid's box leaves room for it at 320px |
+| Restart / Reset | Reiniciar / Restablecer | "Restart?" → “¿Reiniciar?”; Reset (colours, a shape) → Restablecer |
+| Start {level} (a difficulty button) | Empezar: {level} | |
+| Last played (a tag) | Última partida | in a screen reader's list: “jugado la última vez” |
+| Best — (no score yet) | Récord: – | an en dash |
+| Right: / Missed: (a tally) | Aciertos: / Fallos: | |
+| Hits (Province Roulette's stat) | Aciertos | |
+| Misses, Mistakes | Fallos | |
+| Try again | Intentar de nuevo (a button); “Inténtalo de nuevo” in a sentence | |
+| left / right (a position) | a la izquierda / a la derecha | "Bottom right" → “Abajo a la derecha” |
+| tile (Tile Flipper, Connections) | ficha | |
 | Continue | Continuar | |
 | Done | Listo | |
 | Play again | Jugar otra vez | |
@@ -294,7 +314,8 @@ checks that no two files translate one key differently. Reuse these:
 | Connections' tile colours: ochre, sage, slate, plum | ocre, salvia, pizarra, ciruela | |
 | My champion (Flag Bracket) | Mi campeona; "Your champion" → “Tu campeona” | the flag is feminine |
 | Level | Nivel | |
-| Share result | Compartir el resultado | |
+| Share result | Compartir resultado | short, so it fits on one line at 320px |
+| picture (a profile's) | imagen | it is a flag or a design, never a photo |
 | sign in / sign out | iniciar sesión / cerrar sesión | |
 | account | cuenta | |
 | email | correo | "correo electrónico" only where it must be spelled out |
@@ -309,7 +330,10 @@ checks that no two files translate one key differently. Reuse these:
 | English | Spanish |
 | --- | --- |
 | Templates / Symbols / Emblems / Edit / Layers / Export / My flags | Plantillas / Símbolos / Emblemas / Editar / Capas / Exportar / Mis banderas |
-| Random / Shuffle / Ideas / Reroll / Mirror | Al azar / Mezclar / Ideas / Volver a tirar / Reflejar |
+| Random / Shuffle / Ideas / Reroll / Mirror | Al azar / Mezclar / Ideas / Sortear / Reflejar (“Sortear” fits the toolbar) |
+| New {country} (a design's name) | Mi {country} (“Nuevo/Nueva” would have to agree with each country) |
+| layout (a blank one) | modelo ("Start from a layout" → “Empezar con un modelo”) |
+| Ring (a star pattern) / Ring of {n} stars | Círculo / Círculo de {n} estrellas |
 | Undo / Redo | Deshacer / Rehacer |
 | Lock / Unlock / Show / Hide | Bloquear / Desbloquear / Mostrar / Ocultar |
 | design / layer / template | diseño / capa / plantilla |
@@ -387,14 +411,50 @@ Washington D. C. and the others in `es/places.ts`; accents restored where our
 English list drops them (Bogotá, Asunción, San José, Yaundé, Lomé).
 
 Subdivisions and cities: a state or city with a standard Spanish name gets
-it, the way German's batch A does (Baviera, Renania del Norte-Westfalia,
-Nueva York, Luisiana, Quebec, Múnich, Colonia, Venecia, Florencia…); others
-stay as written locally.
+it (Baviera, Renania del Norte-Westfalia, Nueva York, Luisiana, Columbia
+Británica, Múnich, Colonia, Venecia, Florencia, Estambul…); others stay as
+written locally. They reach the screen through `regionName()` and `cityName()`
+(`places.ts`), and the test lets Spanish add a key German doesn't have when
+it is such a name from the data (German writes Berlin, New York as English
+does). Patterns:
+
+- Russia's oblasts and krais: “Óblast de Moscú”, “Krai de Krasnodar”; the
+  republics by their Spanish names (Daguestán, Tartaristán).
+- Directions in a region's name: Norte, Sur, Este, Oeste, Noreste, Noroeste,
+  Sudeste, Sudoeste, Extremo Norte; "North Kivu" → “Kivu del Norte”, "West
+  Java" → “Java Occidental”, "East Kazakhstan" → “Kazajistán Oriental”
+  (Spanish Wikipedia's forms).
+- A region and a city of one English name: "Valencia (region)" →
+  “Comunidad Valenciana” while the city stays Valencia; "Hue (city)" → “Hué”.
+- A subdivision named like a capital takes the capital's name (Bakú, Riad,
+  Ereván) from `places.ts`, with no key of its own.
+- Abroad's cities answer in Spanish (Florencia, Múnich, Nápoles, Sevilla,
+  Estambul, San Petersburgo) and skip the rounds that show that name or one
+  a letter off it.
+
+## Content decisions
+
+- Burkina Faso: “tierra de los hombres íntegros” (the usual rendering).
+- Maine's 1901 buff field: “fondo beige” (read everywhere; “beis” looks odd
+  to many Latin American readers).
+- Andorra's co-prince: “el obispo de Urgel” (the traditional Spanish name).
+- Minnesota's North Star on its flag: “una estrella polar”.
+- A decade in an era range (Dead or Alive): "1380s–1893" → “c. 1380–1893”.
+- Progress Map's "lit" beside a whole region: “brilla” (a verb, so it agrees
+  with every region's gender).
+- Language names start a label, so they're capitalised there (“Suajili”,
+  “Mandarín”, “Tailandés”); in running text they're lower case (“en tagalo”).
+- Pride flags by the names Spanish-speaking communities use: “bandera
+  aquileana / MLM”, “bandera demichico”, “bandera del orgullo oso”.
+- The Challenge units line "32 States" (Mexico) → “32 entidades
+  federativas”: 31 states and Mexico City.
 
 ## For the seven translators
 
 - Your part must end with **exactly the keys of its German counterpart** (the
-  test lists what's missing or extra) and the same `screens`. Copy the German
+  test lists what's missing or extra) and the same `screens`. The one
+  exception: names from the data (regions, cities, languages) that German
+  writes as English does may be added beyond German's keys. Copy the German
   file's keys in their order and comments, then translate from the English,
   using the German only to see how a tricky line was solved.
 - Never touch `es.ts` (the shell): a key there is already translated, and a
@@ -406,8 +466,7 @@ stay as written locally.
   Spanish needs `one` and `other` (`{ one: "{n} bandera", other: "{n} banderas" }`).
 - Facts must stay true: numbers, dates and names as in the English; Spanish
   country and capital names from `es/places.ts`.
-- Check your screens at 320px with `?lang=es` (Spanish is hidden until every
-  part is done; the link opens it).
+- Check your screens at 320px with `?lang=es` (or a Spanish browser).
 
 ## Open questions
 

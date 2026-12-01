@@ -9,7 +9,7 @@ import { AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
 import { t, num, lang } from "../i18n"
 import { tr } from "../i18n/react"
-import { countryName } from "../i18n/places"
+import { countryName, regionName } from "../i18n/places"
 
 /* Pieces shared by Province Roulette and Subdivision Stumper: the picker for
    where the flags come from, the flag frame, the four (or eight) answer
@@ -152,7 +152,7 @@ export function FlagFrame({ flag, accent, onLoad, onError }:
 export function Reveal({ flag }: { flag: SubFlag }) {
   return (
     <div className="w-full max-w-sm" style={{ padding: "8px 16px", borderRadius: 12, fontSize: 14, textAlign: "center", background: T.surface, border: `1px solid ${T.line}`, color: T.muted }}>
-      {flag.countryEmoji} {tr("{name} — {country}", { name: <span style={{ color: T.text, fontWeight: 700 }}>{t(flag.name)}</span>, country: countryName(flag.countryCode, flag.countryName) })}
+      {flag.countryEmoji} {tr("{name} — {country}", { name: <span style={{ color: T.text, fontWeight: 700 }}>{regionName(flag.name)}</span>, country: countryName(flag.countryCode, flag.countryName) })}
     </div>
   )
 }
@@ -160,7 +160,7 @@ export function Reveal({ flag }: { flag: SubFlag }) {
 /* ── Answer buttons: one column of four, or two columns for the continents.
    `choices` are the English names (compared with `answer`); `show` gives the
    name as shown in the language in use. */
-export function Choices({ choices, answer, picked, onPick, columns = 1, show = t }:
+export function Choices({ choices, answer, picked, onPick, columns = 1, show = regionName }:
   { choices: string[]; answer: string; picked: string | null; onPick: (c: string) => void; columns?: 1 | 2; show?: (c: string) => string }) {
   const answered = picked !== null
   return (
@@ -199,7 +199,7 @@ export function Review({ title, items }: { title: string; items: { flag: SubFlag
               style={{ width: 48, height: 32, objectFit: "contain", flexShrink: 0, borderRadius: 4, background: T.surfaceHi }}
               onError={e => { (e.target as HTMLImageElement).style.opacity = "0.3" }} />
             <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{t(flag.name)}</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{regionName(flag.name)}</span>
               <span style={{ fontSize: 12, color: T.muted }}>{countryName(flag.countryCode, flag.countryName)} · {t(flag.continent)}</span>
             </span>
             <span style={{ display: "flex", gap: 4, flexShrink: 0 }}>

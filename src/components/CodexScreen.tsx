@@ -279,7 +279,8 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
                               onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }}
                             />
                             <div className="flex-1 min-w-0">
-                              <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{nameOf(f)}</div>
+                              {/* Long names wrap ("San Vicente y las Granadinas"), never cut off. */}
+                              <div className="font-semibold text-sm" style={{ color: T.text, lineHeight: 1.25, overflowWrap: 'break-word' }}>{nameOf(f)}</div>
                               {capital && (
                                 <div className="flex items-center gap-1 truncate" style={{ color: open ? ink(T.muted, over(ACCENT.codex, 0.07)) : T.muted, marginTop: 2, fontSize: 11 }}>
                                   <LineIcon name="capitalquiz" size={10} color={T.muted} />
@@ -819,7 +820,7 @@ function ArmsRow({ arms: a, country, color, open, onToggle }: { arms: CountryArm
           style={{ width: 46, height: 40, objectFit: 'contain', flexShrink: 0, ...(a.light ? { background: PALE_THUMB, borderRadius: 6, padding: 3, boxSizing: 'border-box' } : {}) }}
           onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
         <div className="flex-1 min-w-0">
-          <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{country}</div>
+          <div className="font-semibold text-sm" style={{ color: T.text, lineHeight: 1.25, overflowWrap: 'break-word' }}>{country}</div>
           <div className="truncate" style={{ color: open ? ink(T.muted, over(color, 0.07)) : T.muted, marginTop: 2, fontSize: 11 }}>
             {[armsTerm(a.name), a.unofficial && t('unofficial'), a.former.length > 0 && t('{n} former', { n: a.former.length })].filter(Boolean).join(' · ')}
           </div>

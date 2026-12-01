@@ -244,7 +244,10 @@ const whose = (code: string, key: "colours" | "emblem" | "arms") => {
   return s ? t("{country}' arms", { country }) : t("{country}'s arms", { country })
 }
 /** A symbol's name in the middle of a riff's name: lowercase in English ("With a star"), as it is in German ("Mit Stern"). */
-const symbolSaid = (kind: SymbolKind) => (lang() === "en" ? symbolOf(kind).name.toLowerCase() : t(symbolOf(kind).name))
+/** A symbol's name inside a sentence ("With a {symbol}"): a common noun, so
+ *  lower case in English and Spanish ("Sin estrella"); German capitalises nouns. */
+const symbolSaid = (kind: SymbolKind) => (lang() === "en" ? symbolOf(kind).name.toLowerCase()
+  : lang() === "de" ? t(symbolOf(kind).name) : t(symbolOf(kind).name).toLocaleLowerCase(lang()))
 /** What a symbol is, after "Without the …". */
 const ovSaid = (o: Overlay) => (o.kind === "emblem" || o.kind === "piece" ? t("emblem") : o.kind === "arms" ? t("coat of arms") : o.kind === "image" ? t("picture")
   : isPattern(o) ? t("star pattern") : symbolSaid(o.kind as SymbolKind))
