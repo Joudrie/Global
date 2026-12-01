@@ -249,6 +249,15 @@ const STAMPS_IN: Record<string, { stamps: Record<string, Partial<{ [K in keyof S
     },
     cities: ["+ CIUDADES", "VENECIA", 6, 23],
   },
+  pt: {
+    stamps: {
+      citiesabroad: { pill: { label: "PORTUGUÊS", name: "VENEZA", lang: "pt", size: 11, width: 40 } },
+      countriesabroad: { pill: { label: "PORTUGUÊS", name: "ALEMANHA", lang: "pt", size: 9.6, width: 46 } },
+      nativenames: { rect: { label: "FINLÂNDIA" }, circle: { label: "JAPÃO" }, pill: { label: "HUNGRIA" } },
+      demonyms: { rect: { label: "DE", name: "NÁPOLES", lang: "pt", sub: "ITÁLIA" }, pill: { label: "EM INGLÊS" } },
+    },
+    cities: ["+ CIDADES", "VENEZA", 6, 21],
+  },
 }
 function stampsFor(id: string): Stamps {
   const base = ABROAD_STAMPS[id] ?? ABROAD_STAMPS.citiesabroad

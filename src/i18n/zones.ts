@@ -40,6 +40,7 @@ export const ZONES: Record<string, readonly string[]> = {
     "America/Santarem", "America/Araguaina", "America/Manaus", "America/Cuiaba", "America/Campo_Grande",
     "America/Porto_Velho", "America/Boa_Vista", "America/Rio_Branco", "America/Eirunepe", "America/Noronha", // Brazil
     "Africa/Luanda", "Africa/Maputo", "Africa/Bissau", "Atlantic/Cape_Verde", "Africa/Sao_Tome",
+    "Asia/Dili",                                        // Timor-Leste
   ],
   fr: [
     "Europe/Paris", "Europe/Monaco",

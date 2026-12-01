@@ -23,7 +23,7 @@ import type { LanguagePack, Message } from "./types"
 import { mergeParts } from "./types"
 import { LANGUAGES, SOURCE } from "./languages"
 import { LANGUAGE_KEY, LANGUAGE_NOTE_KEY, LANGUAGE_OFFER_KEY, LANGUAGE_SHEET_KEY, detectLanguage, flagFor, langFromQuery, regionalLocale } from "./detect"
-import { AFTER_FILL } from "./grammar"
+import { AFTER_FILL, PLURAL_OF_ZERO } from "./grammar"
 
 export type { LanguagePack, Message } from "./types"
 export { LANGUAGES, offeredLanguages, pickerLanguages } from "./languages"
@@ -56,6 +56,8 @@ export function usePack(code: string, p: LanguagePack | null) {
 
 const rules = new Map<string, Intl.PluralRules>()
 function pluralOf(n: number, code: string): Intl.LDMLPluralRule {
+  // Brazilian Portuguese counts zero in the plural ("0 jogos"): ./grammar.ts.
+  if (n === 0 && PLURAL_OF_ZERO[code]) return PLURAL_OF_ZERO[code]
   let r = rules.get(code)
   if (!r) { r = new Intl.PluralRules(code); rules.set(code, r) }
   return r.select(n)
