@@ -1,7 +1,8 @@
 // Translations (src/i18n), for every language in LANGUAGES: every string a
 // converted file shows has its translation, placeholders survive translation,
 // each language's parts have exactly the keys of German's (the reference
-// inventory) once started, the language is picked from the browser (never the
+// inventory) once started, beyond them only names that reach t() from data
+// (DATA_NAMES), the language is picked from the browser (never the
 // country) and a saved choice wins, hidden languages are never offered,
 // country names come out right, and typed answers take the language's names
 // and English names alike.
@@ -305,6 +306,10 @@ const DATA_KEYS = [
   'the Middle East', 'the Indian subcontinent', 'the Americas (indigenous)', 'the Americas (modern)',
   'multiethnic/multicultural states and regions', 'Europe & Caucasus', 'Predecessor & former states',
   'Global', 'Transcontinental', 'Global · Multi-sport', 'Global · Single sport', 'Cultural and linguistic',
+  // A sign-in that came back failed (accounts.ts → SIGN_IN_ERROR, translated in AccountCard.tsx)
+  ...[...read('src/accounts.ts').matchAll(/text: "([^"]+)"/g)].map(m => m[1]),
+  // The UK nations' flags under their names (data/ukNations.ts, CodexCountry.tsx)
+  ...(await src('data/ukNations.ts')).UK_NATIONS.map(n => n.emblem),
   // The example profile's bio (profile/demo.ts, translated in YouTab.tsx)
   (await src('profile/demo.ts')).demoProfile(0).player.bio,
 ]
@@ -402,6 +407,39 @@ test('every part is merged: the core (<code>.ts) has the shell, places and games
   }
 })
 
+// Names that reach t() from data, read from the files the screens read: the
+// states, provinces and regions (data/challenges.ts; regionName() also tries
+// "<name> (region)") and their groups, the cities (data/cities.ts, Abroad's
+// data/citiesAbroad.ts, data/usCityFlags.ts; cityName() also tries "<name> (city)"), the
+// capitals, and the languages (data/languages.ts, data/languageShares.ts:
+// names, "<name> (language)", groups and families).
+// German keeps most of them as English writes them (Berlin, Swahili), so it
+// has no key for them; another language may add these keys to a part beyond
+// German's (Berlin → Berlín, Swahili → Suajili), and nothing else.
+const { CHALLENGE_CONTINENTS } = await src('data/challenges.ts')
+const { SUB_FLAGS } = await src('data/subdivisions.ts')
+const { CITIES } = await src('data/cities.ts')
+const { CAPITALS } = await src('data/capitals.ts')
+const { ABROAD_CITIES } = await src('data/citiesAbroad.ts')
+const LANGUAGE_DATA = await src('data/languages.ts')
+const SHARES = await src('data/languageShares.ts')
+const REGION_NAMES = [
+  ...CHALLENGE_CONTINENTS.flatMap(c => c.countries.flatMap(co => co.subRegions.flatMap(r => [r.name, r.group]))),
+  ...SUB_FLAGS.map(s => s.name),
+].filter(Boolean)
+const CITY_NAMES = [...Object.values(CITIES).flat(), ...Object.values(ABROAD_CITIES).map(c => c.city), ...(await src('data/usCityFlags.ts')).US_CITY_FLAGS.map(c => c.name)]
+const LANGUAGE_NAMES = [
+  ...LANGUAGE_DATA.LANGUAGES.map(l => l.name),
+  ...SHARES.LANGUAGE_SHARES.flatMap(s => [...s.slices, ...s.full].map(sl => sl.name)),
+]
+export const DATA_NAMES = new Set([
+  ...REGION_NAMES, ...REGION_NAMES.map(n => `${n} (region)`),
+  ...CITY_NAMES, ...CITY_NAMES.map(n => `${n} (city)`), ...CAPITALS.map(c => c.capital),
+  ...LANGUAGE_NAMES, ...LANGUAGE_NAMES.map(n => `${n} (language)`),
+  ...Object.values(SHARES.LANGUAGE_GROUPS).flatMap(g => [g.name, g.family]),
+  ...SHARES.LANGUAGE_SHARES.flatMap(s => [...s.slices, ...s.full].flatMap(sl => sl.family.split(' · '))),
+].filter(Boolean))
+
 test('completeness: a started part has exactly the keys (and screens) of its German counterpart; only a hidden language may leave parts unstarted', () => {
   const refNames = PARTS[REF].map(([f]) => partName(REF, f))
   for (const l of TRANSLATED.filter(x => x.code !== REF)) {
@@ -415,10 +453,14 @@ test('completeness: a started part has exactly the keys (and screens) of its Ger
       if (!hasMessages(part)) { unstarted.push(g); continue }
       const want = Object.keys(ref.messages)
       const have = Object.keys(part.messages)
-      const missing = want.filter(k => !Object.hasOwn(part.messages, k))
-      const extra = have.filter(k => !Object.hasOwn(ref.messages, k))
+      // Names from the data are optional both ways: a language lists one only where its name
+      // differs from the English, so German's names aren't required of every other language.
+      const missing = want.filter(k => !DATA_NAMES.has(k) && !Object.hasOwn(part.messages, k))
+      const beyond = have.filter(k => !Object.hasOwn(ref.messages, k))
+      const extra = beyond.filter(k => !DATA_NAMES.has(k))
       assert.deepEqual(missing, [], `${g}: started, so it needs every key ${f} has`)
-      assert.deepEqual(extra, [], `${g}: keys German doesn't have (${f}); add them there first`)
+      assert.deepEqual(extra, [], `${g}: keys German doesn't have (${f}); add them there first (only names from the data may go beyond German's)`)
+      assert.deepEqual(beyond.filter(k => part.messages[k] === k), [], `${g}: a name written as in English needs no entry`)
       assert.deepEqual([...(part.screens ?? [])].sort(), [...(ref.screens ?? [])].sort(), `${g}: the same screens as ${f}`)
     }
     if (!l.hidden) assert.deepEqual(unstarted, [], `${l.code} is offered (not hidden), so every part must be translated`)
@@ -633,34 +675,51 @@ test('detection: the browser languages pick German, never the country; a saved c
   assert.equal(LANGUAGE_KEY, 'globalio_language')
 })
 
-test('a hidden language is never picked or offered, but a ?lang= link (a saved choice) opens it', () => {
-  const hidden = LANGUAGES.filter(l => l.hidden).map(l => l.code)
+test('Spanish is offered: the browser picks it, and the picker, the nudge, the footer and the About page list it', () => {
   const offered = offeredLanguages().map(l => l.code)
-  assert.ok(hidden.includes('es'), 'Spanish is hidden while it is translated')
-  assert.ok(offered.includes('en') && offered.includes('de') && !offered.includes('es'))
-  assert.deepEqual(LANGUAGES.find(l => l.code === 'es') && { ...LANGUAGES.find(l => l.code === 'es'), load: undefined, loadData: undefined, offer: undefined },
-    { code: 'es', name: 'Español', flag: 'es', hidden: true, load: undefined, loadData: undefined, offer: undefined })
-  // The browser never picks it ...
-  assert.deepEqual(detectLanguage(null, ['es-MX', 'en'], offered, hidden), { lang: 'en', auto: true })
-  assert.deepEqual(detectLanguage(null, ['es-ES', 'de'], offered, hidden), { lang: 'de', auto: true })
-  // ... a saved choice (a ?lang=es link saves one) opens it.
-  assert.deepEqual(detectLanguage('es', ['en-US'], offered, hidden), { lang: 'es', auto: false })
-  assert.deepEqual(detectLanguage('es', ['en-US'], offered), { lang: 'en', auto: true }, 'not a language we speak without the hidden list')
+  assert.deepEqual(offered, ['en', 'de', 'es'])
+  assert.deepEqual({ ...LANGUAGES.find(l => l.code === 'es'), load: undefined, loadData: undefined, offer: undefined },
+    { code: 'es', name: 'Español', flag: 'es', load: undefined, loadData: undefined, offer: undefined })
+  // A Spanish browser opens in Spanish, with its region's flag.
+  assert.deepEqual(detectLanguage(null, ['es-MX', 'en'], offered), { lang: 'es', auto: true })
+  assert.deepEqual(detectLanguage(null, ['es-ES', 'de'], offered), { lang: 'es', auto: true })
+  assert.deepEqual(detectLanguage(null, ['en-US', 'es-MX'], offered), { lang: 'en', auto: true }, 'the first language the browser lists wins')
+  const es = LANGUAGES.find(l => l.code === 'es')
+  assert.equal(flagFor('es', es.flag, ['es-MX']), 'mx')
+  assert.equal(flagFor('es', es.flag, ['es-ES']), 'es')
+  // An English browser in Mexico City's time zone is nudged towards it.
+  assert.deepEqual(H.decideLanguage(null, ['en-US'], 'America/Mexico_City', offered), { lang: 'en', auto: true, nudge: 'es' })
+  assert.deepEqual(H.decideLanguage(null, ['en-US', 'es-MX'], 'Europe/London', offered), { lang: 'en', auto: true, nudge: 'es' })
+  // In the picker and the sheet from any language; ?lang=es still opens it.
+  for (const now of ['en', 'de', 'es']) assert.deepEqual(pickerLanguages(now).map(l => l.code), ['en', 'de', 'es'], now)
   assert.deepEqual(langFromQuery('?lang=es&play=flagle', LANGUAGES.map(l => l.code)), { code: 'es', search: '?play=flagle' })
+  assert.deepEqual(detectLanguage('es', ['en-US'], offered), { lang: 'es', auto: false })
+})
+
+test('a hidden language is never picked or offered, but a ?lang= link (a saved choice) opens it', () => {
+  // Portuguese is hidden while it's translated, as Spanish was: a stand-in shows the rule.
+  const offered = offeredLanguages().map(l => l.code)
+  const hidden = ['pt']
+  // The browser never picks it ...
+  assert.deepEqual(detectLanguage(null, ['pt-BR', 'en'], offered, hidden), { lang: 'en', auto: true })
+  assert.deepEqual(detectLanguage(null, ['pt-PT', 'es'], offered, hidden), { lang: 'es', auto: true })
+  // ... a saved choice (a ?lang=pt link saves one) opens it.
+  assert.deepEqual(detectLanguage('pt', ['en-US'], offered, hidden), { lang: 'pt', auto: false })
+  assert.deepEqual(detectLanguage('pt', ['en-US'], offered), { lang: 'en', auto: true }, 'not a language we speak without the hidden list')
+  assert.deepEqual(langFromQuery('?lang=pt&play=flagle', [...LANGUAGES.map(l => l.code), 'pt']), { code: 'pt', search: '?play=flagle' })
   // initI18n reads links against every language, the browser against the offered ones.
   const init = read('src/i18n/index.ts')
   const body = init.slice(init.indexOf('export async function initI18n'), init.indexOf('// ── The data parts'))
   assert.match(body, /const codes = LANGUAGES\.map\(l => l\.code\)/)
   assert.match(body, /detectLanguage\(linked \?\? read\(LANGUAGE_KEY\), browserLanguages\(\), offered, hidden\)/)
   // Never in the picker, the sheet or the nudge; shown as the current language once chosen.
-  assert.ok(!pickerLanguages('en').some(l => l.hidden))
-  assert.ok(!pickerLanguages('de').some(l => l.hidden))
-  assert.deepEqual(pickerLanguages('es').map(l => l.code), ['en', 'de', 'es'], 'in use: checked, with the way back above it')
+  assert.match(read('src/i18n/languages.ts'), /export const pickerLanguages = \(current: string\): Language\[\] => LANGUAGES\.filter\(l => !l\.hidden \|\| l\.code === current\)/)
+  assert.match(read('src/i18n/languages.ts'), /export const offeredLanguages = \(\): Language\[\] => LANGUAGES\.filter\(l => !l\.hidden\)/)
   assert.match(read('src/components/LanguagePicker.tsx'), /pickerLanguages\(now\)\.map/)
   assert.doesNotMatch(read('src/components/LanguagePicker.tsx'), /\{LANGUAGES\.map/)
   assert.match(read('src/i18n/hint.ts'), /const offered = offeredLanguages\(\)/)
-  assert.deepEqual(H.decideLanguage(null, ['en-US', 'es-MX'], 'America/Mexico_City', offered, hidden), { lang: 'en', auto: true, nudge: null }, 'no nudge, not even by time zone')
-  assert.deepEqual(H.decideLanguage('es', ['en-US'], 'America/New_York', offered, hidden), { lang: 'es', auto: false, nudge: null })
+  assert.deepEqual(H.decideLanguage(null, ['en-US', 'pt-BR'], 'America/Sao_Paulo', offered, hidden), { lang: 'en', auto: true, nudge: null }, 'no nudge, not even by time zone')
+  assert.deepEqual(H.decideLanguage('pt', ['en-US'], 'America/New_York', offered, hidden), { lang: 'pt', auto: false, nudge: null })
   // The content pages' footer and About page leave it out (scripts/prerender.mjs).
   const about = read('scripts/prerender.mjs')
   assert.match(about, /const OFFERED = LANGUAGES\.filter\(l => !l\.hidden\)/)
@@ -791,10 +850,11 @@ test('the nudge: a choice wins, the browser picks the language, the time zone on
 })
 
 test('zones are data keyed by language: a hidden language\'s, and Portuguese, wait until it\'s offered', () => {
-  // Spanish is in LANGUAGES but hidden: its zones are inert, as languageNudge()
-  // asks only about the offered languages ...
-  assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Madrid', offeredLanguages().map(l => l.code)), null)
-  assert.equal(H.nudgeFor('en', ['en-US', 'es'], 'America/Bogota', offeredLanguages().map(l => l.code)), null)
+  // Spanish is offered: its zones nudge, as languageNudge() asks about the offered languages ...
+  assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Madrid', offeredLanguages().map(l => l.code)), 'es')
+  assert.equal(H.nudgeFor('en', ['en-US', 'es'], 'America/Bogota', offeredLanguages().map(l => l.code)), 'es')
+  // ... and Portuguese's wait until it is.
+  assert.equal(H.nudgeFor('en', ['en-US'], 'America/Sao_Paulo', offeredLanguages().map(l => l.code)), null)
   // Inert until the language is in LANGUAGES ...
   assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Madrid', ['en', 'de']), null)
   assert.equal(H.nudgeFor('en', ['en-US'], 'America/Sao_Paulo', ['en', 'de']), null)
@@ -880,6 +940,41 @@ test('Spanish country names: the browser\'s, with the overrides; places and capi
     ['Mexico City', 'Ciudad de México'], ['New Delhi', 'Nueva Delhi'], ['Tokyo', 'Tokio'], ['Washington, D.C.', 'Washington D. C.'],
     ['Bogota', 'Bogotá'], ['Havana', 'La Habana'], ['Kyiv', 'Kiev'], ['Madrid', 'Madrid'], ['Lima', 'Lima']]) assert.equal(P.capitalName(en), es, en)
   I.usePack('en', null)
+})
+
+test('regions, cities and languages from the data get their names: a region and a city of one English name stay apart', async () => {
+  const CA = await src('utils/citiesAbroad.ts')
+  const cities = await src('data/citiesAbroad.ts')
+  I.usePack('es', PACKS.es)
+  for (const [en, es] of [['Bavaria', 'Baviera'], ['Berlin', 'Berlín'], ['New York', 'Nueva York'], ['British Columbia', 'Columbia Británica'],
+    ['Valencia', 'Comunidad Valenciana'], ['Baku', 'Bakú'], ['Moscow Oblast', 'Óblast de Moscú'], ['North Sumatra', 'Sumatra Septentrional']])
+    assert.equal(P.regionName(en), es, en)
+  for (const [en, es] of [['Valencia', 'Valencia'], ['Munich', 'Múnich'], ['Florence', 'Florencia'], ['Hue', 'Hué'], ['Istanbul', 'Estambul']])
+    assert.equal(P.cityName(en), es, en)
+  for (const [en, es] of [['Swahili', 'Suajili'], ['Mandarin', 'Mandarín'], ['Thai', 'Tailandés'], ['Silesian', 'Silesio']])
+    assert.equal(P.languageName({ name: en }), es, en)
+  // Abroad's cities answer in Spanish, and skip the rounds that show the Spanish name or one a letter off it.
+  const local = CA.localCities(cities.ABROAD_NAMES, cities.ABROAD_CITIES)
+  for (const [id, es] of [['florence', 'Florencia'], ['munich', 'Múnich'], ['istanbul', 'Estambul'], ['saint-petersburg', 'San Petersburgo'], ['reykjavik', 'Reikiavik']])
+    assert.equal(local.get(id), es, id)
+  const playable = new Set(CA.playableCityNames(cities.ABROAD_NAMES, cities.ABROAD_CITIES))
+  for (const shown of ['Φλωρεντία', 'Amburgo', 'Marselha', 'Nàpols', 'Sewilla', 'Florencia'])
+    assert.ok(cities.ABROAD_NAMES.filter(n => n.name === shown).every(n => !playable.has(n)), shown)
+  I.usePack('de', DE)
+  assert.equal(P.regionName('Valencia'), 'Valencianische Gemeinschaft')
+  assert.equal(P.cityName('Hue'), 'Huế', 'the city, not the colour (Farbton)')
+  assert.equal(P.regionName('Bavaria'), 'Bayern')
+  assert.equal(P.cityName('Genoa'), 'Genua')
+  I.usePack('en', null)
+  assert.equal(P.regionName('Valencia'), 'Valencia')
+  assert.equal(P.cityName('Hue'), 'Hue')
+  // Every screen that shows a region's name asks regionName() for it.
+  for (const [f, re] of [
+    ['src/components/subdivisionUi.tsx', /show = regionName/], ['src/components/ChallengeScreen.tsx', /regionName\(choice\.name\)/],
+    ['src/components/FlashcardsScreen.tsx', /name: regionName\(s\.name\)/], ['src/components/CodexCountry.tsx', /\{regionName\(sr\.name\)\}/],
+    ['src/components/FlagGachaScreen.tsx', /regionName\(s\.name\)/], ['src/components/ProvinceRouletteScreen.tsx', /countryChoiceName : regionName/],
+    ['src/components/SubdivisionStumperScreen.tsx', /countryChoiceName : regionName/], ['src/components/CapitalQuizScreen.tsx', /cityName\(city\)/],
+  ]) assert.match(read(f), re, f)
 })
 
 test('every capital, place and country override names one in our data, in every language', async () => {

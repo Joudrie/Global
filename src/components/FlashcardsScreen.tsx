@@ -12,7 +12,7 @@ import { LineIcon } from './icons'
 import { Brain, ChevronDown, ChevronLeft, ChevronRight, Search, Users, Rainbow, MapPin, Vote, Crown, Landmark, Building2, Anchor, Shield, History } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { t, msg, num } from '../i18n'
-import { countryName, nameOf } from '../i18n/places'
+import { countryName, nameOf, regionName } from '../i18n/places'
 
 interface Props {
   onBack: () => void
@@ -145,8 +145,8 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
     if (!country) return []
     const withFlags = country.subRegions.filter(s => s.flagUrl)
     return shuffleWithSeed(withFlags, sessionSeed + subCountry.code).map(s => ({
-      key: s.code, flagUrl: s.flagUrl!, name: t(s.name),
-      subtitle: s.group ? `${countryName(country.code, country.name)} · ${t(s.group)}` : countryName(country.code, country.name),
+      key: s.code, flagUrl: s.flagUrl!, name: regionName(s.name),
+      subtitle: s.group ? `${countryName(country.code, country.name)} · ${regionName(s.group)}` : countryName(country.code, country.name),
     }))
   })()
 

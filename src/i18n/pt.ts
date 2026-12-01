@@ -682,6 +682,11 @@ const messages: Dictionary = {
   // The About page (scripts/prerender.mjs → languageNote) says where the switch is.
   "Switch the language in the app under Settings → Language.": "Você pode mudar o idioma no app, em Configurações → Idioma.",
   "What reads oddly or looks wrong? Copy the words if you can:": "O que soa estranho ou parece errado? Copie o texto, se puder:",
+  // Sign-in errors (account/accounts.ts SIGN_IN_ERROR)
+  "That sign-in link has expired or was already used. Ask for a new one.": "Esse link de acesso expirou ou já foi usado. Peça um novo.",
+  "Sign-in was cancelled or didn’t finish. Try again.": "O login foi cancelado ou não terminou. Tente de novo.",
+  "Sign-in didn’t work ({why}). Try again.": "O login não deu certo ({why}). Tente de novo.",
+  "Sign-in didn’t work. Try again.": "O login não deu certo. Tente de novo.",
 }
 
 /** The shell's own strings (scripts/i18n.test.mjs checks no part redefines one). */

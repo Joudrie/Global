@@ -156,7 +156,8 @@ function Round({ map, daily = false, day, onFinish, onNext, onArchive }:
               </>}
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          {/* At 320px the four steps leave room for a four-digit year: they and the year shrink a little. */}
+          <div style={{ display: "flex", alignItems: "center", gap: "clamp(4px, 1.5vw, 6px)" }}>
             <Step label={t("10 years earlier")} onClick={() => nudge(-10)} disabled={year <= MIN_YEAR}>−10</Step>
             <Step label={t("1 year earlier")} onClick={() => nudge(-1)} disabled={year <= MIN_YEAR}>−1</Step>
             <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} aria-label={t("Your guess, as a year")}
@@ -165,7 +166,7 @@ function Round({ map, daily = false, day, onFinish, onNext, onArchive }:
               onChange={e => setTyped(e.target.value.replace(/\D/g, "").slice(0, 4))}
               onBlur={() => { if (typed !== null) { const n = Number(typed); if (n >= 1000) setYear(clampYear(n)); setTyped(null) } }}
               onKeyDown={e => { if (e.key === "Enter") { e.currentTarget.blur(); submit() } }}
-              style={{ flex: 1, minWidth: 0, textAlign: "center", fontFamily: FONT.display, fontSize: 40, fontWeight: 700, lineHeight: 1, color: T.text, background: "transparent", border: "none", borderRadius: 10, padding: "4px 0" }} />
+              style={{ flex: 1, minWidth: 0, textAlign: "center", fontFamily: FONT.display, fontSize: "clamp(30px, 10vw, 40px)", fontWeight: 700, lineHeight: 1, color: T.text, background: "transparent", border: "none", borderRadius: 10, padding: "4px 0" }} />
             <Step label={t("1 year later")} onClick={() => nudge(1)} disabled={year >= MAX_YEAR}>+1</Step>
             <Step label={t("10 years later")} onClick={() => nudge(10)} disabled={year >= MAX_YEAR}>+10</Step>
           </div>
@@ -202,7 +203,7 @@ function Tray({ children }: { children: ReactNode }) {
 function Step({ children, label, onClick, disabled }: { children: ReactNode; label: string; onClick: () => void; disabled?: boolean }) {
   return (
     <button type="button" aria-label={label} onClick={onClick} disabled={disabled} className="geo-mono"
-      style={{ flexShrink: 0, width: 46, height: 46, borderRadius: 12, border: `1px solid ${T.line}`, background: T.surfaceHi, color: T.text,
+      style={{ flexShrink: 0, width: "clamp(40px, 13vw, 46px)", height: 46, borderRadius: 12, border: `1px solid ${T.line}`, background: T.surfaceHi, color: T.text,
         fontSize: 14, fontWeight: 700, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.4 : 1, touchAction: "manipulation" }}>
       {children}
     </button>
@@ -285,7 +286,7 @@ function Reveal({ map, guess, daily, day, onNext, onArchive }:
       {/* How far off, never the year: the daily map is everyone's puzzle today. */}
       <ShareResultButton accent={ACC} share={{
         date: daily ? day : undefined, points,
-        details: [delta === 0 ? "the exact year" : `${delta} ${delta === 1 ? "year" : "years"} off`, daily ? "daily map" : "archive map"],
+        details: [delta === 0 ? t("the exact year") : t(["{n} year off", "{n} years off"], { n: delta }), daily ? t("daily map") : t("archive map")],
       }} />
       {/* The next step stays in reach while the clues scroll above it. */}
       <div style={{ position: "sticky", bottom: -16, margin: "0 -16px -16px", padding: "10px 16px 16px", background: T.surface, borderTop: `1px solid ${T.line}`, display: "flex", gap: 8 }}>

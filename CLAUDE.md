@@ -46,11 +46,14 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
 
 ## Translations
 
-- Globalio speaks English and German (`src/i18n/`, see its README). Every new player-visible string
-  goes through `t()` (or `msg()` for constants) and needs its German in `src/i18n/de.ts` or a file in
-  `src/i18n/de/`, following `src/i18n/glossary-de.md` (casual "du"). Add new files to `CONVERTED` in
-  `scripts/i18n.test.mjs`. Check new screens in German at 320px: German runs about 30% longer.
-- One language at a time: German must be right before Spanish starts.
+- Globalio speaks English, German and Spanish; Brazilian Portuguese is being added (hidden until complete,
+  open it with `?lang=pt`). See `src/i18n/README.md`. Every new player-visible string goes through
+  `t()` (or `msg()` for constants) and needs its translation in every language: German in `src/i18n/de.ts`
+  or `src/i18n/de/` (the reference key inventory), Spanish in `es.ts`/`es/`, and so on, following each
+  language's glossary (`src/i18n/glossary-<code>.md`). The tests fail until every offered language has it.
+- Check new screens in every language at 320px: German runs about 30% longer than English.
+- New languages start hidden (`hidden: true` in `src/i18n/languages.ts`) and are switched on only when
+  every part is translated and reviewed.
 
 ## Ads
 

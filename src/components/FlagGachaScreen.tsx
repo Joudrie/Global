@@ -23,7 +23,7 @@ import {
   rarityOf, readGacha, setBadgeId, setById, setProgress, setsOfAlbum, sparesOf, spendBonus, totalCollected, trade,
 } from "../utils/gacha"
 import type { Album, GachaSave, GachaSet, Rarity, SetProgress } from "../utils/gacha"
-import { countryName, nameOf } from "../i18n/places"
+import { countryName, nameOf, regionName } from "../i18n/places"
 import { t, msg, lang } from "../i18n"
 
 // The same sign-in card as the You tab and Settings, loaded only when opened.
@@ -70,7 +70,7 @@ interface Item {
   code: string
   /** English (searched as well as the shown name). */
   name: string
-  /** The name shown, in the language in use: a country's from places.ts; a region's stays English. */
+  /** The name shown, in the language in use: a country's from places.ts, a region's from regionName(). */
   label: string
   /** A regional flag's picture; null for a country (FlagImage draws it). */
   img: string | null
@@ -89,7 +89,7 @@ function itemOf(album: string, code: string): Item {
   }
   const s = SUB_BY.get(code)
   const about = albumById(album)?.about
-  return { album, code, name: s?.name ?? code, label: s?.name ?? code, img: s?.flagUrl ?? null,
+  return { album, code, name: s?.name ?? code, label: s ? regionName(s.name) : code, img: s?.flagUrl ?? null,
     where: s ? countryName(s.countryCode, s.countryName) : "", fact: about ? t(about) : "", rarity }
 }
 const byName = (a: Item, b: Item) => a.label.localeCompare(b.label, lang())
