@@ -86,8 +86,8 @@ test('gauntlet screen saves through the record helpers', () => {
   const s = read('components/GauntletScreen.tsx')
   assert.match(s, /recordRun\(loadGauntlet\(\), config\.id/)
   assert.match(s, /saveGauntlet\(next\)/)
-  assert.match(s, /New best: \$\{score\} \/ \$\{total\}/)
-  assert.match(s, /eyebrow="Gauntlet passed"/)
+  assert.match(s, /t\("New best: \{score\} \/ \{total\}", \{ score, total \}\)/)
+  assert.match(s, /eyebrow=\{t\("Gauntlet passed"\)\}/)
 })
 
 // ── The Peel ────────────────────────────────────────────────────────────────

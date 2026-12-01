@@ -11,6 +11,7 @@ import { SecondaryButton, ShareResultButton } from "./gameUi"
 import { briefDay, ruleKey, ruleText } from "../utils/designBrief"
 import type { Brief } from "../utils/designBrief"
 import type { SaveState } from "../utils/flagStudio"
+import { t } from "../i18n"
 
 const ACC = ACCENT.play
 
@@ -45,27 +46,27 @@ export default function FlagStudioBrief({ brief, met, open, onToggle, doneToday,
       <button className="fs-brief-head" aria-expanded={open} aria-controls={open ? "fs-brief-body" : undefined} onClick={onToggle}>
         <span className="fs-brief-icon" aria-hidden="true"><ListChecks size={16} /></span>
         <span className="fs-brief-titles">
-          <span className="fs-brief-eyebrow">Today's brief · {briefDay(brief.date)}</span>
+          <span className="fs-brief-eyebrow">{t("Today's brief · {date}", { date: briefDay(brief.date) })}</span>
           <b id="fs-brief-title">{brief.theme.title}</b>
         </span>
         {doneToday
-          ? <span className="fs-brief-count done"><Check size={14} strokeWidth={2.5} aria-hidden="true" />Done</span>
-          : <span className="fs-brief-count"><span aria-hidden="true">{count}/{n}</span><span className="sr-only">, {count} of {n} rules met</span></span>}
+          ? <span className="fs-brief-count done"><Check size={14} strokeWidth={2.5} aria-hidden="true" />{t("Done")}</span>
+          : <span className="fs-brief-count"><span aria-hidden="true">{count}/{n}</span><span className="sr-only">, {t("{n} of {total} rules met", { n: count, total: n })}</span></span>}
         <ChevronDown size={16} className={`fs-brief-chev${open ? " open" : ""}`} aria-hidden="true" />
       </button>
       {/* Told as the checklist ticks, folded or not. */}
-      <span className="sr-only" aria-live="polite">{`${count} of ${n} rules met`}</span>
+      <span className="sr-only" aria-live="polite">{t("{n} of {total} rules met", { n: count, total: n })}</span>
       {open && (
         <div id="fs-brief-body" className="fs-brief-body">
           <ul className="fs-brief-rules">
             {brief.rules.map((r, i) => {
-              const t = ruleText(r)
+              const rule = ruleText(r)
               return (
                 <li key={ruleKey(r)} className={met[i] ? "ok" : undefined}>
                   {met[i] ? <CircleCheck size={18} color={T.green} aria-hidden="true" /> : <Circle size={18} color={T.muted} aria-hidden="true" />}
                   <span>
-                    {t.text}<span className="sr-only">{met[i] ? ": done" : ": not yet"}</span>
-                    <small>{t.where}</small>
+                    {rule.text}<span className="sr-only">{met[i] ? t(": done") : t(": not yet")}</span>
+                    <small>{rule.where}</small>
                   </span>
                 </li>
               )
@@ -75,21 +76,21 @@ export default function FlagStudioBrief({ brief, met, open, onToggle, doneToday,
             <div className="fs-brief-done">
               <div className="fs-brief-cheer" role="status">
                 <CircleCheck size={20} color={T.green} aria-hidden="true" />
-                <b>Brief done!</b>
-                {streak >= 2 && <span><Flame size={14} color={T.amber} aria-hidden="true" />{streak} days in a row</span>}
+                <b>{t("Brief done!")}</b>
+                {streak >= 2 && <span><Flame size={14} color={T.amber} aria-hidden="true" />{t("{n} days in a row", { n: streak })}</span>}
               </div>
               <div className="fs-brief-actions">
                 <SecondaryButton onClick={onSave} disabled={saveState === "saved"}>
                   {saveState === "saved" ? <Check size={18} color={T.green} aria-hidden="true" /> : <Save size={18} aria-hidden="true" />}
-                  {saveState === "saved" ? "Saved" : saveState === "changed" ? "Save changes" : "Save it"}
+                  {saveState === "saved" ? t("Saved") : saveState === "changed" ? t("Save changes") : t("Save it")}
                 </SecondaryButton>
                 <ShareResultButton text={shareText} share={{ id: "flagstudio", title: "Flag Studio" }} primary accent={ACC} />
               </div>
             </div>
           ) : (
             <div className="fs-brief-start">
-              <button className="fs-secondary" onClick={onStart}><PencilRuler size={16} aria-hidden="true" />{started ? "Start over" : "Start this brief"}</button>
-              <span>{started ? `Puts a fresh copy of ${startName} on the flag. Undo brings this one back.` : `Puts ${startName} on the flag, named for the brief. Undo brings this flag back.`}</span>
+              <button className="fs-secondary" onClick={onStart}><PencilRuler size={16} aria-hidden="true" />{started ? t("Start over") : t("Start this brief")}</button>
+              <span>{started ? t("Puts a fresh copy of {start} on the flag. Undo brings this one back.", { start: startName }) : t("Puts {start} on the flag, named for the brief. Undo brings this flag back.", { start: startName })}</span>
             </div>
           )}
         </div>

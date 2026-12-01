@@ -67,6 +67,27 @@ export const CONVERTED = [
 
 // Batch A (src/i18n/de/games-a.ts)
 const BATCH_A = [
+  'src/components/QuizScreen.tsx',          // the facts and tips it shows are data, still English
+  'src/components/ReverseQuizScreen.tsx',
+  'src/components/FlagsScreen.tsx',
+  'src/components/FlashcardsScreen.tsx',    // the Codex decks' cards are data, still English
+  'src/components/HistoricalFlagScreen.tsx', // the flags' names and notes are data, still English
+  'src/components/IdentityFlagScreen.tsx',  // the flags' names and notes are data, still English
+  'src/components/ProvinceRouletteScreen.tsx',
+  'src/components/SubdivisionStumperScreen.tsx',
+  'src/components/subdivisionUi.tsx',
+  'src/components/ChallengeScreen.tsx',
+  'src/components/GauntletScreen.tsx',
+  'src/components/FunFactScreen.tsx',       // the facts are data, still English
+  'src/components/WorldCupScreen.tsx',      // the team summaries are data, still English
+  'src/components/CapitalQuizScreen.tsx',
+  'src/components/CapitalMatchScreen.tsx',
+  'src/components/GeoQuizScreen.tsx',
+  'src/components/ContinentSortScreen.tsx',
+  'src/components/StatClashScreen.tsx',
+  'src/components/PrideRouletteScreen.tsx',
+  'src/components/USCityFlagScreen.tsx',    // the cities' notes are data, still English
+  'src/utils/subdivisionQuiz.ts',
 ]
 
 // Batch B (src/i18n/de/games-b.ts)
@@ -75,10 +96,65 @@ const BATCH_B = [
 
 // Batch C (src/i18n/de/games-c.ts)
 const BATCH_C = [
+  'src/components/BorderMapScreen.tsx',
+  'src/components/BorderChainScreen.tsx',
+  'src/components/OddBorderOutScreen.tsx',
+  'src/components/AtlasScreen.tsx',          // the maps' hints and clues are data, still English
+  'src/components/AtlasMapViewer.tsx',
+  'src/components/LanguageQuizScreen.tsx',
+  'src/components/SpokenHereScreen.tsx',     // the sources' names stay as published
+  'src/components/WhoseArmsScreen.tsx',
+  'src/components/RealOrBotScreen.tsx',
+  'src/components/TwoTruthsScreen.tsx',
+  'src/components/DeadOrAliveScreen.tsx',    // historical flags' names stay English
+  'src/components/LineageScreen.tsx',        // the Codex's notes stay English
+  'src/components/FlagTimelineScreen.tsx',   // the Codex's flag labels stay English
+  'src/components/HigherLowerScreen.tsx',
+  'src/components/DescribeItScreen.tsx',     // the tip line is data, still English
+  'src/components/FlagGachaScreen.tsx',      // fun facts stay English; pullsText is batch D's
+  'src/components/FlagIdentifierScreen.tsx', // other flags' names, kinds and notes stay English
+  'src/components/FlagNewsScreen.tsx',       // the stories stay English
+  'src/components/ProgressMapScreen.tsx',
+  'src/components/SubdivisionStatsScreen.tsx',
+  'src/utils/languageQuiz.ts',
+  'src/utils/lineage.ts',
+  'src/utils/spokenHere.ts',
+  'src/utils/whoseArms.ts',
+  'src/utils/gacha.ts',
+  'src/utils/flagIdentify.ts',
+  'src/utils/atlasWhen.ts',
+  'src/utils/nationCard.ts',                 // nationRoll.ts writes English words by design
 ]
 
 // Batch D (src/i18n/de/games-d.ts)
 const BATCH_D = [
+  'src/components/FlagStudioScreen.tsx',
+  'src/components/FlagStudioBrief.tsx',
+  'src/components/FlagStudioTwins.tsx',
+  'src/components/FlagStudioVariations.tsx',
+  'src/components/RemixButton.tsx',
+  'src/components/ExploreScreen.tsx',
+  'src/components/ExplorePost.tsx',
+  'src/components/ProfileEditor.tsx',
+  'src/components/ProfileScreen.tsx',
+  'src/components/PlayerScreen.tsx',
+  'src/components/Avatar.tsx',
+  'src/components/Verified.tsx',
+  'src/components/GiveGachaPulls.tsx',
+  'src/utils/flagStudio.ts',
+  'src/utils/flagVariations.ts',
+  'src/utils/designBrief.ts',
+  'src/utils/designBriefCheck.ts',
+  'src/utils/designCheck.ts',
+  'src/utils/codexRemix.ts',
+  'src/account/explore.ts',
+  'src/account/profiles.ts',
+  'src/account/service.ts',
+  'src/account/gifts.ts',
+  'src/profile/text.ts',
+  'src/profile/card.ts',
+  'src/profile/saveCard.tsx',
+  'src/profile/banners.ts',
 ]
 
 // Batch E (src/i18n/de/games-e.ts)

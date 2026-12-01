@@ -1,6 +1,7 @@
 // The account service: the Supabase client, sign-in, and the sync engine wired
 // to this page. Loaded on demand (src/accounts.ts → loadAccountService), so
 // players who never open the account card never download it.
+import { t } from "../i18n"
 import { createClient } from "@supabase/supabase-js"
 import type { Session, SupabaseClient } from "@supabase/supabase-js"
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SESSION_KEY, ACCOUNT_KEY_PREFIX, EMAIL_SIGNIN, profilesVisible } from "../accounts"
@@ -283,7 +284,7 @@ async function pushProfile(): Promise<void> {
         // Keep the rest of the profile up to date without the bio.
         try {
           await backend().update({ ...row, bio: null })
-          if (uid === id) { lastPushed = text; setProfile({ note: "Your bio isn’t on your public profile: a word in it isn’t allowed." }) }
+          if (uid === id) { lastPushed = text; setProfile({ note: t("Your bio isn’t on your public profile: a word in it isn’t allowed.") }) }
           return
         } catch (e2) { err = e2 instanceof ProfileError ? e2 : err }
       }
@@ -432,8 +433,8 @@ const here = () => window.location.origin + window.location.pathname
 /** Supabase's error, in words for a player. `invalid` is what "invalid" means here. */
 const friendly = (message: string | undefined, fallback: string, invalid = fallback) => {
   const m = (message ?? "").toLowerCase()
-  if (m.includes("rate limit") || m.includes("security purposes") || m.includes("too many")) return "Too many tries. Wait a minute, then try again."
-  if (m.includes("fetch") || m.includes("network")) return "Couldn’t reach the server. Check your connection and try again."
+  if (m.includes("rate limit") || m.includes("security purposes") || m.includes("too many")) return t("Too many tries. Wait a minute, then try again.")
+  if (m.includes("fetch") || m.includes("network")) return t("Couldn’t reach the server. Check your connection and try again.")
   if (m.includes("expired") || m.includes("invalid")) return invalid
   return fallback
 }
@@ -457,9 +458,9 @@ async function googleEnabled(): Promise<boolean> {
 export async function signInWithGoogle(): Promise<string | null> {
   await start()
   // (The email link is only offered while EMAIL_SIGNIN is on, so only then point to it.)
-  if (!(await googleEnabled())) return EMAIL_SIGNIN ? "Google sign-in isn’t set up yet. Use the email link instead." : "Google sign-in isn’t available right now. Try again later."
+  if (!(await googleEnabled())) return EMAIL_SIGNIN ? t("Google sign-in isn’t set up yet. Use the email link instead.") : t("Google sign-in isn’t available right now. Try again later.")
   const { error } = await client!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here() } })
-  return error ? friendly(error.message, "Couldn’t open Google sign-in. Try again.") : null
+  return error ? friendly(error.message, t("Couldn’t open Google sign-in. Try again.")) : null
 }
 
 /** Sign in with the ID token from Google's own button (see GoogleButton in
@@ -468,21 +469,21 @@ export async function signInWithGoogle(): Promise<string | null> {
 export async function signInWithGoogleToken(token: string, nonce: string): Promise<string | null> {
   await start()
   const { error } = await client!.auth.signInWithIdToken({ provider: "google", token, nonce })
-  return error ? friendly(error.message, "Google sign-in didn’t work. Try again.") : null
+  return error ? friendly(error.message, t("Google sign-in didn’t work. Try again.")) : null
 }
 
 /** Email a sign-in link (and code). An error message, or null when sent. */
 export async function sendSignInLink(email: string): Promise<string | null> {
   await start()
   const { error } = await client!.auth.signInWithOtp({ email, options: { emailRedirectTo: here(), shouldCreateUser: true } })
-  return error ? friendly(error.message, "Couldn’t send the email. Try again in a minute.", "That email address doesn’t look right. Check it and try again.") : null
+  return error ? friendly(error.message, t("Couldn’t send the email. Try again in a minute."), t("That email address doesn’t look right. Check it and try again.")) : null
 }
 
 /** Sign in with the code from the email (for when the link opens in another browser). */
 export async function verifyCode(email: string, code: string): Promise<string | null> {
   await start()
   const { error } = await client!.auth.verifyOtp({ email, token: code, type: "email" })
-  return error ? friendly(error.message, "That code didn’t work. Check it, or ask for a new email.", "That code didn’t work or has expired. Check it, or ask for a new email.") : null
+  return error ? friendly(error.message, t("That code didn’t work. Check it, or ask for a new email."), t("That code didn’t work or has expired. Check it, or ask for a new email.")) : null
 }
 
 const within = (p: Promise<unknown>, ms: number) => Promise.race([p, new Promise(r => setTimeout(r, ms))])
@@ -509,7 +510,7 @@ export async function deleteAccount(): Promise<string | null> {
     const { data } = await client!.auth.getSession()
     uid = null
     applySession(data.session)
-    return friendly(error.message, "Couldn’t delete your account. Check your connection and try again.")
+    return friendly(error.message, t("Couldn’t delete your account. Check your connection and try again."))
   }
   writeMeta(null)
   await client!.auth.signOut({ scope: "local" }).catch(() => undefined)

@@ -16,6 +16,8 @@ import { MAX_ROUNDS } from "./abroad"
 import type { Tier, Value } from "./abroad"
 import { isExactName, matchNames, pickOnEnter } from "./pickOnEnter"
 import { shuffleWithRng } from "./prng"
+import { t, msg, num } from "../i18n"
+import { languageName } from "./languageQuiz"
 
 export type { Tier }
 /** Names: the pie shows each language. Families: only each language's family (hard). */
@@ -32,30 +34,38 @@ export const shareOf = (code: string) => SHARE_BY_CODE.get(code)
 // ── The line under the pie ─────────────────────────────────────────────────
 
 const MEASURE_TEXT: Record<Measure, string> = {
-  mother: "Mother tongue", first: "First language", home: "Language spoken at home", main: "Main language",
-  everyday: "Language of everyday use", household: "Language of the household", spoken: "Languages spoken",
+  mother: msg("Mother tongue"), first: msg("First language"), home: msg("Language spoken at home"), main: msg("Main language"),
+  everyday: msg("Language of everyday use"), household: msg("Language of the household"), spoken: msg("Languages spoken"),
 }
-const KIND_TEXT: Record<LanguageShare["kind"], string> = { census: "census", survey: "survey", register: "population register", estimate: "estimate" }
+const KIND_TEXT: Record<LanguageShare["kind"], string> = { census: msg("census"), survey: msg("survey"), register: msg("population register"), estimate: msg("estimate") }
 
-/** "Mother tongue, 2021 census" */
-export const measureLine = (s: LanguageShare) => `${MEASURE_TEXT[s.measure]}, ${s.year} ${KIND_TEXT[s.kind]}`
+/** "Mother tongue, 2021 census", in the language in use. */
+export const measureLine = (s: LanguageShare) =>
+  t("{measure}, {year} {kind}", { measure: t(MEASURE_TEXT[s.measure]), year: s.year, kind: t(KIND_TEXT[s.kind]) })
 
 /** How old the figures are, when they're old enough to say so: "From 2001, 25 years ago." */
 export function ageLine(s: LanguageShare, now = new Date().getFullYear()): string | null {
   const age = now - s.year
-  return age >= 10 ? `From ${s.year}, ${age} years ago.` : null
+  return age >= 10 ? t("From {year}, {n} years ago.", { year: s.year, n: age }) : null
 }
 
 /** What else a player should know about the numbers. */
 export function fineprint(s: LanguageShare): string[] {
   const out: string[] = []
-  if (s.multi) out.push("People could name more than one language, so the shares add up to more than 100%.")
-  if (s.answered !== null) out.push(`Shares of the ${s.answered}% who answered.`)
+  if (s.multi) out.push(t("People could name more than one language, so the shares add up to more than 100%."))
+  if (s.answered !== null) out.push(t("Shares of the {pct}% who answered.", { pct: num(s.answered) }))
   return out
 }
 
-/** The family a slice is shown as on hard: "Romance · Indo-European". */
-export const familyLabel = (sl: LanguageSlice) => sl.family
+/** The family a slice is shown as on hard: "Romance · Indo-European", each
+ *  part in the language in use. */
+export const familyLabel = (sl: LanguageSlice) => familyText(sl.family)
+/** "Romance · Indo-European" → "Romanisch · Indogermanisch". */
+export const familyText = (family: string) => family.split(" · ").map(part => t(part)).join(" · ")
+/** A language's name in the language in use (the dictionary's table). */
+export const sliceName = (sl: LanguageSlice) => languageName(sl)
+/** A share as the language writes it: "40.3%", "40,3 %". */
+export const pctText = (n: number) => t("{pct}%", { pct: num(n % 1 === 0 ? n : Number(n.toFixed(1))) })
 
 // ── How alike two pies are ────────────────────────────────────────────────
 

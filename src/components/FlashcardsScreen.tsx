@@ -11,6 +11,8 @@ import { PrimaryButton, SecondaryButton } from "./gameUi"
 import { LineIcon } from './icons'
 import { Brain, ChevronDown, ChevronLeft, ChevronRight, Search, Users, Rainbow, MapPin, Vote, Crown, Landmark, Building2, Anchor, Shield, History } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { t, msg, num } from '../i18n'
+import { countryName, nameOf } from '../i18n/places'
 
 interface Props {
   onBack: () => void
@@ -21,28 +23,33 @@ type Mode = 'menu' | 'learn'
 type DeckType = 'countries' | 'subdivisions' | 'codex'
 
 const DECK_TABS: { id: DeckType; label: string; glyph: string }[] = [
-  { id: 'countries',    label: 'Countries',    glyph: 'flags' },
-  { id: 'subdivisions', label: 'Subdivisions', glyph: 'substumper' },
-  { id: 'codex',        label: 'Codex',        glyph: 'codex' },
+  { id: 'countries',    label: msg('Countries'),    glyph: 'flags' },
+  { id: 'subdivisions', label: msg('Subdivisions'), glyph: 'substumper' },
+  { id: 'codex',        label: msg('Codex'),        glyph: 'codex' },
 ]
 
 // One deck for each "Beyond countries" section of the Codex, in the Codex's
 // order, with the section's icon and colour there. The cards come from
 // data/codexDecks.ts, which builds them from the section's own rows.
 const CODEX_DECKS: { id: CodexDeckId; title: string; beta?: boolean; icon: LucideIcon; color: string; blurb: string }[] = [
-  { id: 'mega',         title: 'Mega Codex',                  icon: Search,    color: T.danger,     blurb: `Every flag, ${MEGA_SESSION} at random each time` },
-  { id: 'peoples',      title: 'Peoples & Cultures',          icon: Users,     color: T.warm,       blurb: 'Peoples and nations, by region' },
-  { id: 'pride',        title: 'Pride & LGBTQ+',              icon: Rainbow,   color: T.violet,     blurb: 'Pride and identity flags' },
-  { id: 'separatist',   title: 'Separatist & Autonomous',     icon: MapPin,    color: T.gold,       blurb: 'Independence movements' },
-  { id: 'civic',        title: 'Civic & Ideological',         icon: Vote,      color: T.chartreuse, blurb: 'Causes, faiths and world bodies' },
-  { id: 'micronations', title: 'Micronations',                icon: Crown,     color: T.green,      blurb: 'Self-declared nations' },
-  { id: 'extinct',      title: 'Extinct & Former States',     icon: Landmark,  color: T.cyan,       blurb: 'Vanished states, by continent' },
-  { id: 'cities',       title: 'City Flags',      beta: true, icon: Building2, color: T.chartreuse, blurb: 'City flags, by country' },
-  { id: 'orgs',         title: 'International Organizations', icon: Building2, color: T.green,      blurb: 'UN, NATO, the Olympics, FIFA…' },
-  { id: 'signal',       title: 'Signal & Maritime Flags',     icon: Anchor,    color: T.cyan,       blurb: 'Code flags, Alpha to Zulu' },
-  { id: 'arms',         title: 'Coats of Arms', beta: true,   icon: Shield,    color: T.gold,       blurb: 'National emblems, by region' },
-  { id: 'formerStates', title: 'Former U.S. State Flags',     icon: History,   color: T.warm,       blurb: 'Earlier flags of U.S. states' },
+  { id: 'mega',         title: msg('Mega Codex'),                  icon: Search,    color: T.danger,     blurb: msg('Every flag, {n} at random each time') },
+  { id: 'peoples',      title: msg('Peoples & Cultures'),          icon: Users,     color: T.warm,       blurb: msg('Peoples and nations, by region') },
+  { id: 'pride',        title: msg('Pride & LGBTQ+'),              icon: Rainbow,   color: T.violet,     blurb: msg('Pride and identity flags') },
+  { id: 'separatist',   title: msg('Separatist & Autonomous'),     icon: MapPin,    color: T.gold,       blurb: msg('Independence movements') },
+  { id: 'civic',        title: msg('Civic & Ideological'),         icon: Vote,      color: T.chartreuse, blurb: msg('Causes, faiths and world bodies') },
+  { id: 'micronations', title: msg('Micronations'),                icon: Crown,     color: T.green,      blurb: msg('Self-declared nations') },
+  { id: 'extinct',      title: msg('Extinct & Former States'),     icon: Landmark,  color: T.cyan,       blurb: msg('Vanished states, by continent') },
+  { id: 'cities',       title: msg('City Flags'),      beta: true, icon: Building2, color: T.chartreuse, blurb: msg('City flags, by country') },
+  { id: 'orgs',         title: msg('International Organizations'), icon: Building2, color: T.green,      blurb: msg('UN, NATO, the Olympics, FIFA…') },
+  { id: 'signal',       title: msg('Signal & Maritime Flags'),     icon: Anchor,    color: T.cyan,       blurb: msg('Code flags, Alpha to Zulu') },
+  { id: 'arms',         title: msg('Coats of Arms'), beta: true,   icon: Shield,    color: T.gold,       blurb: msg('National emblems, by region') },
+  { id: 'formerStates', title: msg('Former U.S. State Flags'),     icon: History,   color: T.warm,       blurb: msg('Earlier flags of U.S. states') },
 ]
+// A deck's region as shown: City Flags' groups are countries (their English
+// names from data/flags.ts), the others regions with their German in t().
+const FLAG_BY_NAME = new Map(FLAGS.map(f => [f.name, f]))
+const groupLabel = (label: string) => { const f = FLAG_BY_NAME.get(label); return f ? nameOf(f) : t(label) }
+
 // The slate tile behind a pale emblem (Afghanistan's), as in the Codex.
 const PALE_BACKING = tint(T.text, 0.32)
 
@@ -59,7 +66,7 @@ interface StudyCard {
 }
 
 const REGION_OPTS: { label: string; value: 'all' | Region }[] = [
-  { label: 'World', value: 'all' },
+  { label: msg('World'), value: 'all' },
   ...REGIONS.map(r => ({ label: r, value: r as Region })),
 ]
 
@@ -125,7 +132,7 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
       sessionSeed + selectedRegion
     )
     return [...recent, ...rest].map(f => ({
-      key: f.code, flagUrl: f.flagUrl, name: f.name, subtitle: f.region,
+      key: f.code, flagUrl: f.flagUrl, name: nameOf(f), subtitle: t(f.region),
       funFact: f.funFact, tip: f.distinguishingTip,
     }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -138,8 +145,8 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
     if (!country) return []
     const withFlags = country.subRegions.filter(s => s.flagUrl)
     return shuffleWithSeed(withFlags, sessionSeed + subCountry.code).map(s => ({
-      key: s.code, flagUrl: s.flagUrl!, name: s.name,
-      subtitle: s.group ? `${country.name} · ${s.group}` : country.name,
+      key: s.code, flagUrl: s.flagUrl!, name: t(s.name),
+      subtitle: s.group ? `${countryName(country.code, country.name)} · ${t(s.group)}` : countryName(country.code, country.name),
     }))
   })()
 
@@ -223,22 +230,22 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
 
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Flashcards" subtitle="Swipe through flags & facts" onBack={onBack} />
+        <ScreenHeader title={t("Flashcards")} subtitle={t("Swipe through flags & facts")} onBack={onBack} />
 
         {/* Deck type tabs */}
         <div className="px-5 mb-4" style={{ zIndex: 1, position: 'relative' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, background: T.surface, border: `1px solid ${T.line}`, padding: 4, borderRadius: 14 }}>
-            {DECK_TABS.map(t => (
-              <button key={t.id} onClick={() => setDeckType(t.id)}
+            {DECK_TABS.map(tab => (
+              <button key={tab.id} onClick={() => setDeckType(tab.id)}
                 style={{
                   flex: '1 0 28%', padding: '8px 4px', borderRadius: 10, fontSize: 12.5, fontWeight: 700,
                   border: 'none', cursor: 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
-                  background: deckType === t.id ? ink(ACCENT.learn, T.onAccent) : 'transparent',
-                  color: deckType === t.id ? T.onAccent : T.muted,
+                  background: deckType === tab.id ? ink(ACCENT.learn, T.onAccent) : 'transparent',
+                  color: deckType === tab.id ? T.onAccent : T.muted,
                 }}>
-                <LineIcon name={t.glyph} size={14} color={deckType === t.id ? T.onAccent : T.muted} />
-                {t.label}
+                <LineIcon name={tab.glyph} size={14} color={deckType === tab.id ? T.onAccent : T.muted} />
+                {t(tab.label)}
               </button>
             ))}
           </div>
@@ -248,7 +255,7 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
           <>
             {/* Region filter */}
             <div className="px-5 mb-4" style={{ zIndex: 1, position: 'relative' }}>
-              <div className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: T.muted }}>Region</div>
+              <div className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: T.muted }}>{t('Region')}</div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {REGION_OPTS.map(opt => (
                   <button key={opt.value} onClick={() => setSelectedRegion(opt.value)}
@@ -258,25 +265,25 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                       background: selectedRegion === opt.value ? ink(ACCENT.learn, T.onAccent) : 'transparent',
                       color: selectedRegion === opt.value ? T.onAccent : T.muted, cursor: 'pointer',
                     }}>
-                    {opt.label}
+                    {t(opt.label)}
                   </button>
                 ))}
               </div>
               <div className="text-xs mt-2" style={{ color: T.dim }}>
-                {countryCards.length} flag{countryCards.length !== 1 ? 's' : ''}{recent.length > 0 ? ` · ${recent.length} recently studied` : ''}
+                {t(['{n} flag', '{n} flags'], { n: countryCards.length })}{recent.length > 0 ? ` · ${t('{n} recently studied', { n: recent.length })}` : ''}
               </div>
             </div>
 
             {recent.length > 0 && (
               <div className="px-5 mb-4" style={{ zIndex: 1, position: 'relative' }}>
-                <div className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: T.muted }}>Recently Studied</div>
+                <div className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: T.muted }}>{t('Recently Studied')}</div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   {recent.map(f => (
                     <div key={f.code} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                      <img src={f.flagUrl} alt={f.name}
+                      <img src={f.flagUrl} alt={nameOf(f)}
                         style={{ width: 44, height: 30, objectFit: 'cover', borderRadius: 6, border: `1px solid ${T.line}` }}
                         onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
-                      <span style={{ fontSize: 8, color: T.muted, textAlign: 'center', maxWidth: 44, lineHeight: 1.2 }}>{f.name}</span>
+                      <span style={{ fontSize: 8, color: T.muted, textAlign: 'center', maxWidth: 44, lineHeight: 1.2 }}>{nameOf(f)}</span>
                     </div>
                   ))}
                 </div>
@@ -285,16 +292,16 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
 
             <div className="flex-1 flex flex-col items-center justify-center px-5 gap-5" style={{ zIndex: 1, position: 'relative' }}>
               <PrimaryButton onClick={startLearn} accent={ACCENT.learn} style={{ maxWidth: 384 }}>
-                <LineIcon name="codex" size={19} color={T.onAccent} /> Learn
+                <LineIcon name="codex" size={19} color={T.onAccent} /> {t('Learn')}
               </PrimaryButton>
-              <div className="text-xs" style={{ color: T.muted, marginTop: -12 }}>Swipe through flags &amp; facts</div>
+              <div className="text-xs" style={{ color: T.muted, marginTop: -12 }}>{t('Swipe through flags & facts')}</div>
               <button onClick={() => onQuizSet(sourceFlags)}
                 className="geo-tap w-full max-w-sm py-4 rounded-2xl font-bold text-lg transition-all active:scale-95"
                 style={{ background: T.surface, border: `1px solid ${tint(ACCENT.learn, 0.3)}`, color: ink(ACCENT.learn), fontFamily: FONT.display }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  <Brain size={19} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth /> Quiz Me
+                  <Brain size={19} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth /> {t('Quiz Me')}
                 </span>
-                <div className="text-xs font-normal mt-0.5">Test yourself on {countryCards.length} flags</div>
+                <div className="text-xs font-normal mt-0.5">{t('Test yourself on {n} flags', { n: countryCards.length })}</div>
               </button>
             </div>
           </>
@@ -302,7 +309,7 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
           /* ── Subdivisions browser: continent → country ── */
           <div className="flex-1 px-5 overflow-y-auto" style={{ zIndex: 1, position: 'relative' }}>
             <div className="text-xs mb-3" style={{ color: T.dim }}>
-              Pick a continent, then a country to study its subdivision flags. Only countries with subdivision flags are shown.
+              {t('Pick a continent, then a country to study its subdivision flags. Only countries with subdivision flags are shown.')}
             </div>
             <div className="space-y-2 pb-10">
               {CHALLENGE_CONTINENTS.map(cont => {
@@ -315,8 +322,8 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                       className="w-full flex items-center justify-between px-4 py-3"
                       style={{ background: 'transparent', cursor: 'pointer' }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <span className="geo-display" style={{ fontWeight: 800, color: T.text }}>{cont.name}</span>
-                        <span style={{ fontSize: 11, color: T.muted }}>{eligible.length} countries</span>
+                        <span className="geo-display" style={{ fontWeight: 800, color: T.text }}>{t(cont.name)}</span>
+                        <span style={{ fontSize: 11, color: T.muted }}>{t(['{n} country', '{n} countries'], { n: eligible.length })}</span>
                       </span>
                       <ChevronDown size={15} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden className="codex-chev"
                         style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
@@ -333,7 +340,7 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                                 background: T.surfaceHi, border: `1px solid ${T.line}`, color: T.text,
                                 fontSize: 13, fontWeight: 600, cursor: 'pointer',
                               }}>
-                              <span>{c.emoji}</span>{c.name}
+                              <span>{c.emoji}</span>{countryName(c.code, c.name)}
                               <span style={{ fontSize: 10, fontFamily: FONT.mono, color: ACCENT.learn }}>{n}</span>
                             </button>
                           )
@@ -348,9 +355,9 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
         ) : (
           /* ── Codex decks: one per Codex section; the big ones split by region ── */
           <div className="flex-1 px-5 overflow-y-auto" style={{ zIndex: 1, position: 'relative' }}>
-            <div className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: T.muted }}>Codex decks</div>
+            <div className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: T.muted }}>{t('Codex decks')}</div>
             <div className="text-xs mb-3" style={{ color: T.dim }}>
-              A deck for each section of the Codex. The big ones split by region, as in the Codex: pick one, or all.
+              {t('A deck for each section of the Codex. The big ones split by region, as in the Codex: pick one, or all.')}
             </div>
             <div className="space-y-2 pb-10">
               {CODEX_DECKS.map(d => {
@@ -373,10 +380,10 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                       </span>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span className="geo-display" style={{ display: 'block', fontWeight: 700, fontSize: 16, color: T.text, lineHeight: 1.2 }}>
-                          {d.title}{d.beta && <span style={{ fontFamily: FONT.mono, fontSize: 10, fontWeight: 600, color: T.muted, marginLeft: 6 }}>Beta</span>}
+                          {t(d.title)}{d.beta && <span style={{ fontFamily: FONT.mono, fontSize: 10, fontWeight: 600, color: T.muted, marginLeft: 6 }}>Beta</span>}
                         </span>
                         <span style={{ display: 'block', fontSize: 12, color: T.muted, marginTop: 2, lineHeight: 1.35 }}>
-                          <span style={{ fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', color: ACCENT.learn, fontWeight: 600 }}>{DECK_COUNTS[d.id].toLocaleString('en-US')}</span> · {d.blurb}
+                          <span style={{ fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', color: ACCENT.learn, fontWeight: 600 }}>{num(DECK_COUNTS[d.id])}</span> · {t(d.blurb, { n: MEGA_SESSION })}
                         </span>
                       </span>
                       <ChevronDown size={17} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden className="codex-chev"
@@ -385,7 +392,7 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                     {byRegion && open && (
                       <div style={{ padding: '0 12px 12px', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                         {groups ? (
-                          [{ label: 'All', group: null as number | null, n: DECK_COUNTS[d.id] },
+                          [{ label: msg('All'), group: null as number | null, n: DECK_COUNTS[d.id] },
                             ...groups.map((g, i) => ({ label: g.label, group: i as number | null, n: g.cards.length }))].map(c => (
                             <button key={c.label} onClick={() => startCodex(d.id, c.group)}
                               style={{
@@ -394,17 +401,17 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                                 border: `1px solid ${c.group == null ? tint(ACCENT.learn, 0.4) : T.line}`, color: T.text,
                                 fontSize: 13, fontWeight: 600, cursor: 'pointer', textAlign: 'left',
                               }}>
-                              {c.label}
-                              <span style={{ fontSize: 10, fontFamily: FONT.mono, color: ACCENT.learn }}>{c.n.toLocaleString('en-US')}</span>
+                              {groupLabel(c.label)}
+                              <span style={{ fontSize: 10, fontFamily: FONT.mono, color: ACCENT.learn }}>{num(c.n)}</span>
                             </button>
                           ))
                         ) : failed === d.id ? (
                           <span className="text-xs" style={{ color: T.muted, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                            These flags didn't load.
-                            <button onClick={() => loadDeck(d.id)} style={{ color: ACCENT.learn, fontWeight: 700, fontSize: 12, minHeight: 36, cursor: 'pointer' }}>Try again</button>
+                            {t("These flags didn't load.")}
+                            <button onClick={() => loadDeck(d.id)} style={{ color: ACCENT.learn, fontWeight: 700, fontSize: 12, minHeight: 36, cursor: 'pointer' }}>{t('Try again')}</button>
                           </span>
                         ) : (
-                          <span className="text-xs" role="status" style={{ color: T.dim, padding: '8px 0' }}>Loading regions…</span>
+                          <span className="text-xs" role="status" style={{ color: T.dim, padding: '8px 0' }}>{t('Loading regions…')}</span>
                         )}
                       </div>
                     )}
@@ -425,10 +432,10 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
     const didFail = failed === codexMeta.id
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title={codexMeta.title} subtitle="Codex deck" onBack={() => setMode('menu')} />
+        <ScreenHeader title={t(codexMeta.title)} subtitle={t('Codex deck')} onBack={() => setMode('menu')} />
         <div className="flex-1 flex flex-col items-center justify-center px-5 gap-4">
-          <p role="status" style={{ color: T.muted, fontSize: 14, margin: 0 }}>{didFail ? "These flags didn't load." : 'Loading flags…'}</p>
-          {didFail && <SecondaryButton onClick={() => loadDeck(codexMeta.id)} style={{ maxWidth: 240 }}>Try again</SecondaryButton>}
+          <p role="status" style={{ color: T.muted, fontSize: 14, margin: 0 }}>{didFail ? t("These flags didn't load.") : t('Loading flags…')}</p>
+          {didFail && <SecondaryButton onClick={() => loadDeck(codexMeta.id)} style={{ maxWidth: 240 }}>{t('Try again')}</SecondaryButton>}
         </div>
       </div>
     )
@@ -438,22 +445,22 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-5 gap-4"
         style={{ background: T.bg, color: T.text }}>
-        <p style={{ color: T.muted }}>No flags to study here yet.</p>
-        <SecondaryButton onClick={() => setMode('menu')} style={{ maxWidth: 240 }}>Back</SecondaryButton>
+        <p style={{ color: T.muted }}>{t('No flags to study here yet.')}</p>
+        <SecondaryButton onClick={() => setMode('menu')} style={{ maxWidth: 240 }}>{t('Back')}</SecondaryButton>
       </div>
     )
   }
 
   const headerTitle =
-    deckType === 'countries'    ? 'Flashcards' :
-    deckType === 'subdivisions' ? `${subCountry?.name ?? ''} Subdivisions` :
-                                  (codexMeta?.title ?? 'Flashcards')
+    deckType === 'countries'    ? t('Flashcards') :
+    deckType === 'subdivisions' ? t('{country} Subdivisions', { country: subCountry ? countryName(subCountry.code, subCountry.name) : '' }) :
+                                  t(codexMeta?.title ?? 'Flashcards')
   const headerSub =
-    deckType === 'countries'    ? (selectedRegion === 'all' ? 'World' : selectedRegion) :
-    deckType === 'subdivisions' ? 'subdivision flags' :
-    codexDeck === 'mega'        ? `drawn from ${DECK_COUNTS.mega.toLocaleString('en-US')} flags` :
-    codexGroup != null          ? (codexGroups?.[codexGroup]?.label ?? '') :
-    codexDeck && DECK_REGIONS.includes(codexDeck) ? 'All regions' : ''
+    deckType === 'countries'    ? t(selectedRegion === 'all' ? 'World' : selectedRegion) :
+    deckType === 'subdivisions' ? t('subdivision flags') :
+    codexDeck === 'mega'        ? t('drawn from {n} flags', { n: num(DECK_COUNTS.mega) }) :
+    codexGroup != null          ? groupLabel(codexGroups?.[codexGroup]?.label ?? '') :
+    codexDeck && DECK_REGIONS.includes(codexDeck) ? t('All regions') : ''
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
@@ -465,14 +472,14 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
       <div className="flex-1 flex flex-col items-center justify-center px-5 pb-10" style={{ zIndex: 1, position: 'relative' }}>
         <div style={{ width: '100%', maxWidth: 360, position: 'relative' }}>
           {/* Desktop-only navigation arrows (mobile uses swipe) */}
-          <button onClick={e => { e.stopPropagation(); goPrev() }} aria-label="Previous card"
+          <button onClick={e => { e.stopPropagation(); goPrev() }} aria-label={t("Previous card")}
             className="hidden sm:flex items-center justify-center active:scale-90 transition-transform"
             style={{ position: 'absolute', left: -64, top: '50%', transform: 'translateY(-50%)', zIndex: 5,
               width: 44, height: 44, borderRadius: 999,
               background: T.surface, border: `1px solid ${tint(ACCENT.learn, 0.3)}`, color: ACCENT.learn, cursor: 'pointer' }}>
             <ChevronLeft size={22} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth />
           </button>
-          <button onClick={e => { e.stopPropagation(); advance('left') }} aria-label="Next card"
+          <button onClick={e => { e.stopPropagation(); advance('left') }} aria-label={t("Next card")}
             className="hidden sm:flex items-center justify-center active:scale-90 transition-transform"
             style={{ position: 'absolute', right: -64, top: '50%', transform: 'translateY(-50%)', zIndex: 5,
               width: 44, height: 44, borderRadius: 999,
@@ -491,7 +498,7 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
             onTouchStart={e => handleDragStart(e.touches[0].clientX)}
             onTouchEnd={e => handleDragEnd(e.changedTouches[0].clientX)}
             onClick={() => !isDragging.current && handleFlip()}
-            role="button" tabIndex={0} aria-label={flipped ? "Show the flag" : "Reveal the answer"}
+            role="button" tabIndex={0} aria-label={flipped ? t("Show the flag") : t("Reveal the answer")}
             onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleFlip() } }}
           >
             <div style={{
@@ -512,14 +519,14 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                   <div style={{ width: '100%', height: 180, background: T.surfaceHi, borderRadius: 12, border: `2px dashed ${T.line}`,
                     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                     <LineIcon name="flag" size={28} color={T.dim} />
-                    <span style={{ color: T.dim, fontSize: 12 }}>This flag's image didn't load</span>
+                    <span style={{ color: T.dim, fontSize: 12 }}>{t("This flag's image didn't load")}</span>
                   </div>
                 ) : (
-                  <img key={card.key} src={card.flagUrl} alt={codexDeck === 'arms' ? 'emblem' : 'flag'}
+                  <img key={card.key} src={card.flagUrl} alt={codexDeck === 'arms' ? t('emblem') : t('flag')}
                     style={{ width: '100%', height: 180, objectFit: 'contain', background: card.pale ? PALE_BACKING : T.surfaceHi, borderRadius: 12, border: `2px solid ${T.line}`, ...(codexDeck === 'arms' ? { padding: 12, boxSizing: 'border-box' } : {}) }}
                     onError={() => setBrokenImg(card.flagUrl)} />
                 )}
-                <p style={{ color: ACCENT.learn, fontSize: 14, margin: 0 }}>Tap to reveal · Swipe to skip</p>
+                <p style={{ color: ACCENT.learn, fontSize: 14, margin: 0, textAlign: 'center' }}>{t('Tap to reveal · Swipe to skip')}</p>
               </div>
 
               {/* BACK */}
@@ -542,12 +549,12 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                 {card.tip && (
                   <div style={{ background: tint(T.gold, 0.08), border: `1px solid ${tint(T.gold, 0.25)}`, borderRadius: 10, padding: '10px 12px' }}>
                     <div style={{ color: T.gold, fontSize: 12, fontWeight: 600, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <LineIcon name="funfact" size={13} color={T.gold} /> How to recognise it
+                      <LineIcon name="funfact" size={13} color={T.gold} /> {t('How to recognise it')}
                     </div>
                     <p style={{ color: T.text, fontSize: 13, margin: 0 }}>{card.tip}</p>
                   </div>
                 )}
-                <p style={{ color: T.dim, fontSize: 12, marginTop: 16, textAlign: 'center' }}>Swipe to next</p>
+                <p style={{ color: T.dim, fontSize: 12, marginTop: 16, textAlign: 'center' }}>{t('Swipe to next')}</p>
               </div>
             </div>
           </div>

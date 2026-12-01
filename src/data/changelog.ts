@@ -5,6 +5,17 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "The games in German",
+    items: [
+      "Quick Play, the Daily Game, Flag Sets, Flashcards, Capitals, Capital Match, Gauntlet, Challenge Mode, Stat Clash, Continent Sort, Province Roulette, Subdivision Stumper, World Cup and more are now fully in German, with German names for regions such as Bayern, Katalonien and Toskana.",
+      "Capital Match fits small phones better: long country names sit under the flag instead of breaking mid-word.",
+      "Also in German: Border Map, Border Path, Odd Border Out, Atlas, Guess the Language, Spoken Here, Whose Arms?, Real or Bot, Two Truths, Dead or Alive, Lineage, Flag Timeline, Higher / Lower, Describe-It, Flag Gacha, Flag Identifier and Flag News, with German names for languages.",
+      "Flag Studio, the daily design brief, Explore, profiles and friends are in German too.",
+      "Flagle, Connections, Flag Forgery, Abroad and Native Names play in German: answer with the German country name (English still counts). The Codex pages, the Quest log and achievements are in German as well.",
+    ],
+  },
+  {
+    date: "2026-12-01",
     title: "Globalio auf Deutsch",
     items: [
       "Globalio now speaks German. If your phone or browser is set to German, it opens in German; anyone can switch in Settings, under the speech icon with each language's flag.",

@@ -6,6 +6,7 @@ import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
 import { LineIcon } from "./icons"
+import { t, num } from "../i18n"
 
 interface Props { onBack: () => void; region?: HistoricalRegion }
 
@@ -93,16 +94,16 @@ function HistoricalFlagScreenGame({ onBack, onReplay, region }: Props & { onRepl
     const maxPts = ROUNDS * PTS
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Historical Flag" subtitle="Results" onBack={onBack} />
+        <ScreenHeader title={t("Historical Flag")} subtitle={t("Results")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
           <ResultCard share={{ score: correct, total: ROUNDS, points: totalPts, rounds: scores.map(s => s.correct) }}>
             <ResultHeader icon={correct >= ROUNDS * 0.8 ? "crown" : correct >= ROUNDS * 0.5 ? "scroll" : "landmark"} accent={A}
-              title={`${correct} of ${ROUNDS} correct`}
-              score={`${totalPts.toLocaleString()} pts · max ${maxPts.toLocaleString()}`} />
+              title={t("{n} of {total} correct", { n: correct, total: ROUNDS })}
+              score={t("{points} pts · max {max}", { points: num(totalPts), max: num(maxPts) })} />
             <ResultDots results={scores.map(s => s.correct)} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={A}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={A}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -112,7 +113,7 @@ function HistoricalFlagScreenGame({ onBack, onReplay, region }: Props & { onRepl
     <div className="min-h-screen flex flex-col"
       style={{ background: T.bg, color: T.text }}>
 
-      <ScreenHeader title="Historical Flag" subtitle={`${scores.filter(s => s.correct).length} correct so far`} onBack={onBack}
+      <ScreenHeader title={t("Historical Flag")} subtitle={t("{n} correct so far", { n: scores.filter(s => s.correct).length })} onBack={onBack}
         right={<HeaderStat accent={A}>{idx + 1} / {ROUNDS}</HeaderStat>} />
 
       <div className="mx-5 h-1.5 rounded-full overflow-hidden mb-4" style={{ background: T.line }}>
@@ -121,9 +122,9 @@ function HistoricalFlagScreenGame({ onBack, onReplay, region }: Props & { onRepl
       </div>
 
       <div className="flex flex-col items-center px-5 gap-4">
-        <div className="text-sm font-semibold" style={{ color: ink(A) }}>Which vanished state flew this flag?</div>
+        <div className="text-sm font-semibold" style={{ color: ink(A) }}>{t("Which vanished state flew this flag?")}</div>
 
-        <FlagImg src={round.target.flagUrl} alt="mystery historical flag" />
+        <FlagImg src={round.target.flagUrl} alt={t("mystery historical flag")} />
 
         <div className="grid grid-cols-1 gap-2.5 w-full max-w-sm">
           {round.choices.map(ent => {
@@ -161,7 +162,7 @@ function HistoricalFlagScreenGame({ onBack, onReplay, region }: Props & { onRepl
               <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.6 }}>{round.target.note}</p>
             </div>
             <PrimaryButton onClick={handleNext} accent={A} style={{ maxWidth: 384 }}>
-              {idx + 1 >= ROUNDS ? "See results →" : "Next →"}
+              {idx + 1 >= ROUNDS ? t("See results →") : t("Next →")}
             </PrimaryButton>
             <div ref={endRef} aria-hidden />
           </>

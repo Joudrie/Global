@@ -6,6 +6,7 @@ import { shuffleWithSeed, seededRandom } from '../utils/prng'
 import { scorePhrase } from '../utils/resultShare'
 import { didYouMean, matchNames, pickOnEnter } from '../utils/pickOnEnter'
 import { nameOf } from '../i18n/places'
+import { t } from '../i18n'
 import CountryOutline, { loadOutlines } from './CountryOutline'
 import { T, ACCENT, tint, ink, over } from '../ui/tokens'
 import { ScreenHeader } from "./ui"
@@ -119,16 +120,16 @@ export default function GeoQuizScreen({ onBack }: Props) {
     const color = pct >= 0.8 ? T.green : pct >= 0.5 ? T.gold : T.danger
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Geography" subtitle="Results" onBack={onBack} />
+        <ScreenHeader title={t("Geography")} subtitle={t("Results")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
           <ResultCard share={{ score, total: questions.length, details: [scorePhrase(score, questions.length)], rounds: answers.map(a => a === 'correct') }}>
             <ResultHeader icon="geo" accent={color}
-              title={`${score} of ${questions.length} countries`}
-              score={pct >= 0.8 ? 'Geography master!' : pct >= 0.5 ? 'Not bad!' : 'Keep exploring!'} />
+              title={t("{n} of {total} countries", { n: score, total: questions.length })}
+              score={pct >= 0.8 ? t('Geography master!') : pct >= 0.5 ? t('Not bad!') : t('Keep exploring!')} />
             <ResultDots results={answers.map(a => a === 'correct')} />
           </ResultCard>
-          <PrimaryButton onClick={resetGame} accent={ACC}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={resetGame} accent={ACC}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -136,13 +137,13 @@ export default function GeoQuizScreen({ onBack }: Props) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
-      <ScreenHeader title="Geography" subtitle={`${idx + 1} / ${questions.length} · ${score} correct`} onBack={onBack}
+      <ScreenHeader title={t("Geography")} subtitle={t("{i} / {total} · {n} correct", { i: idx + 1, total: questions.length, n: score })} onBack={onBack}
         right={
           <button
             onClick={useHint}
             disabled={hintUsed}
-            title={hintUsed ? 'Hint used' : 'Use your one hint (reveals the continent)'}
-            aria-label={hintUsed ? 'Hint used' : 'Use your 1 hint: show the continent'}
+            title={hintUsed ? t('Hint used') : t('Use your one hint (reveals the continent)')}
+            aria-label={hintUsed ? t('Hint used') : t('Use your 1 hint: show the continent')}
             className="px-3 h-9 flex items-center gap-1.5 rounded-full text-sm font-bold transition-all active:scale-95"
             style={{
               background: T.surface,
@@ -150,7 +151,7 @@ export default function GeoQuizScreen({ onBack }: Props) {
               color: hintUsed ? T.dim : T.gold,
               cursor: hintUsed ? 'default' : 'pointer',
             }}
-          ><Lightbulb size={14} strokeWidth={1.6} absoluteStrokeWidth /> {hintUsed ? 'Used' : '1'}</button>
+          ><Lightbulb size={14} strokeWidth={1.6} absoluteStrokeWidth /> {hintUsed ? t('Used') : '1'}</button>
         } />
 
       {/* Full-width progress bar */}
@@ -166,7 +167,7 @@ export default function GeoQuizScreen({ onBack }: Props) {
             <button key={m} onClick={() => setMode(m)}
               className="px-4 py-1 rounded-full text-xs font-bold transition-all"
               style={{ background: mode === m ? ink(ACC, T.onAccent) : 'transparent', color: mode === m ? T.onAccent : T.muted }}>
-              {m === 'mc' ? 'Choices' : 'Type-in'}
+              {m === 'mc' ? t('Choices') : t('Type-in')}
             </button>
           ))}
         </div>
@@ -196,7 +197,7 @@ export default function GeoQuizScreen({ onBack }: Props) {
             background: tint(T.gold, 0.13), border: `1px solid ${tint(T.gold, 0.4)}`,
             fontSize: 11, color: ink(T.gold, over(T.gold, 0.13)), fontWeight: 600,
             display: 'flex', alignItems: 'center', gap: 5,
-          }}><Lightbulb size={12} strokeWidth={1.6} absoluteStrokeWidth /> {q.target.region}</div>
+          }}><Lightbulb size={12} strokeWidth={1.6} absoluteStrokeWidth /> {t(q.target.region)}</div>
         ) : (
           <div style={{ height: 25 }} />
         )}
@@ -217,7 +218,7 @@ export default function GeoQuizScreen({ onBack }: Props) {
                   className="py-3 px-4 rounded-2xl font-semibold text-sm text-left transition-all active:scale-95 flex items-center justify-between gap-1.5"
                   style={{ background: tone ? tone.wash : T.surface, border: `1px solid ${tone ? tone.border : T.line}`, color: tone ? tone.ink : T.text }}
                 >
-                  <span>{choice.name}</span><AnswerMark verdict={verdict} size={14} />
+                  <span>{nameOf(choice)}</span><AnswerMark verdict={verdict} size={14} />
                 </button>
               )
             })}
@@ -231,7 +232,7 @@ export default function GeoQuizScreen({ onBack }: Props) {
                   border: `1px solid ${answerTone(typedGuess.code === q.target.code ? 'right' : 'wrong').border}`,
                   color: T.text,
                 }}>
-                {typedGuess.code === q.target.code ? `✓ ${q.target.name}` : `✗ ${typedGuess.name} — it was ${q.target.name}`}
+                {typedGuess.code === q.target.code ? `✓ ${nameOf(q.target)}` : t("✗ {guess} — it was {name}", { guess: nameOf(typedGuess), name: nameOf(q.target) })}
               </div>
             ) : (
               <>
@@ -248,13 +249,13 @@ export default function GeoQuizScreen({ onBack }: Props) {
                     setTypeHint(true)
                     if (!matches.length) setMaybe(didYouMean(FLAGS, input))
                   }}
-                  aria-label="Name the country"
-                  placeholder="Name the country…"
+                  aria-label={t("Name the country")}
+                  placeholder={t("Name the country…")}
                   className="w-full px-4 py-3.5 rounded-2xl outline-none font-semibold"
                   style={{ background: T.surface, border: `1.5px solid ${T.line}`, color: T.text, fontSize: 16 }} />
                 {typeHint && !maybe.length && (
                   <p role="status" className="text-xs mt-1.5" style={{ color: T.muted }}>
-                    {matches.length ? "Pick one from the list" : "No country matches that"}
+                    {matches.length ? t("Pick one from the list") : t("No country matches that")}
                   </p>
                 )}
                 <DidYouMean options={maybe} onPick={handleType} accent={ACC} />

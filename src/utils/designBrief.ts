@@ -14,6 +14,7 @@
 import { BRIEF_THEMES, SYMBOL_RULES, COLOUR_RULES, LAYOUT_INFO } from "../data/designBriefs"
 import type { BriefTheme, ColourFamily, LayoutId, SymbolRuleId } from "../data/designBriefs"
 import { seededRandom, shuffleWithRng } from "./prng"
+import { t, lang } from "../i18n"
 
 export type { BriefTheme }
 
@@ -66,8 +67,15 @@ export const dayNumber = (date: string) => { const [y, m, d] = ymd(date); return
 export const prevDate = (date: string) => { const [y, m, d] = ymd(date); return new Date(Date.UTC(y, m - 1, d) - DAY).toISOString().slice(0, 10) }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-/** "2026-11-30" → "Nov 30". */
-export const briefDay = (date: string) => { const [, m, d] = ymd(date); return `${MONTHS[m - 1] ?? ""} ${d}` }
+/** "2026-11-30" → "Nov 30" (German "30. Nov."). */
+export const briefDay = (date: string) => {
+  const [y, m, d] = ymd(date)
+  if (lang() !== "en") {
+    // One piece ("1. Dez."): a no-break space, so a narrow line never splits the date.
+    try { return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(lang(), { day: "numeric", month: "short", timeZone: "UTC" }).replace(/ /g, "\u00a0") } catch { /* below */ }
+  }
+  return `${MONTHS[m - 1] ?? ""} ${d}`
+}
 
 // ── The theme ──────────────────────────────────────────────────────────────
 // Every theme once per cycle (as many days as there are themes), in an order
@@ -221,8 +229,15 @@ const made = new Map<number, Brief>()
 const dateOf = (day: number) => new Date(day * DAY).toISOString().slice(0, 10)
 const keysOf = (b: Brief) => b.rules.map(ruleKey)
 
-/** The brief for a day: the same for everyone, whenever and in whatever order it's asked for. */
+/** The brief for a day: the same for everyone, whenever and in whatever order it's asked for.
+ *  Its theme's title and name are in the language in use (Today's card shows
+ *  them as they come); everything that picks or checks the brief goes by ids. */
 export function briefFor(date: string): Brief {
+  const b = briefOf(date)
+  return lang() === "en" ? b : { ...b, theme: { ...b.theme, title: t(b.theme.title), name: t(b.theme.name) } }
+}
+
+function briefOf(date: string): Brief {
   const day = dayNumber(date)
   const hit = made.get(day)
   if (hit) return hit
@@ -247,21 +262,21 @@ export function briefFor(date: string): Brief {
 /** A rule in words, and where in the studio to meet it. */
 export function ruleText(rule: BriefRule): { text: string; where: string } {
   switch (rule.kind) {
-    case "layout": return { text: LAYOUT_INFO[rule.id].text ?? rule.id, where: "Templates tab → Start from a layout" }
-    case "symbol": return { text: SYMBOL_RULES[rule.id].text, where: SYMBOL_RULES[rule.id].where }
+    case "layout": return { text: LAYOUT_INFO[rule.id].text ? t(LAYOUT_INFO[rule.id].text!) : rule.id, where: t("Templates tab → Start from a layout") }
+    case "symbol": return { text: t(SYMBOL_RULES[rule.id].text), where: t(SYMBOL_RULES[rule.id].where) }
     // New symbols land in the middle, so neither of these is met by adding one.
     case "place": return rule.at === "hoist"
-      ? { text: "Put a symbol near the hoist, the left side", where: "Drag it on the flag" }
-      : { text: "Put a symbol in the top-left corner", where: "Drag it on the flag" }
-    case "colours": return { text: `Use exactly ${rule.n} colours`, where: "The colour strip counts them" }
-    case "colour": return { text: COLOUR_RULES[rule.family], where: "Tap a piece, then pick a colour" }
+      ? { text: t("Put a symbol near the hoist, the left side"), where: t("Drag it on the flag") }
+      : { text: t("Put a symbol in the top-left corner"), where: t("Drag it on the flag") }
+    case "colours": return { text: t("Use exactly {n} colours", { n: rule.n }), where: t("The colour strip counts them") }
+    case "colour": return { text: t(COLOUR_RULES[rule.family]), where: t("Tap a piece, then pick a colour") }
     case "symbols": return rule.max === 0
-      ? { text: "No symbols at all", where: "Only shapes and colours" }
-      : { text: "One symbol at most", where: "Layers lists them" }
-    case "layers": return { text: `No more than ${rule.max} layers in all`, where: "The Layers tab counts them" }
+      ? { text: t("No symbols at all"), where: t("Only shapes and colours") }
+      : { text: t("One symbol at most"), where: t("Layers lists them") }
+    case "layers": return { text: t("No more than {n} layers in all", { n: rule.max }), where: t("The Layers tab counts them") }
     case "shape": return rule.ratio === 1
-      ? { text: "Make it square, 1:1", where: "Edit → Flag shape" }
-      : { text: "Make it long, 1:2", where: "Edit → Flag shape" }
+      ? { text: t("Make it square, 1:1"), where: t("Edit → Flag shape") }
+      : { text: t("Make it long, 1:2"), where: t("Edit → Flag shape") }
   }
 }
 
@@ -289,8 +304,8 @@ export const BRIEF_SHARE_MAX = 1000
  *  link to the brief; with the flag's own link too when the whole text stays
  *  under BRIEF_SHARE_MAX. Words only: no picture. */
 export function briefShareText(brief: Brief, designUrl?: string | null): string {
-  const head = `\u{1F3A8} Globalio Flag Brief · ${briefDay(brief.date)}: ${brief.theme.title} ${"✅".repeat(brief.rules.length)}`
-  const full = designUrl ? [head, `My flag: ${designUrl}`, BRIEF_LINK].join("\n") : ""
+  const head = `\u{1F3A8} ${t("Globalio Flag Brief · {day}: {title}", { day: briefDay(brief.date), title: brief.theme.title })} ${"✅".repeat(brief.rules.length)}`
+  const full = designUrl ? [head, t("My flag: {url}", { url: designUrl }), BRIEF_LINK].join("\n") : ""
   return full && full.length <= BRIEF_SHARE_MAX ? full : [head, BRIEF_LINK].join("\n")
 }
 

@@ -6,6 +6,9 @@ import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, choiceLabel } from "./gameUi"
 import { timelineFlags, timelineScore } from "../utils/timeline"
+import { t } from "../i18n"
+import { tr } from "../i18n/react"
+import { countryName } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -18,10 +21,10 @@ const ELIGIBLE = Object.entries(CODEX)
   .map(([code, e]) => ({ code, name: nameOf(code), chrono: timelineFlags(e.flagHistory) }))
   .filter(e => e.chrono.length >= 3 && FLAGS.some(f => f.code === e.code))
 
-interface Round { name: string; chrono: HistoricalFlag[]; shuffled: HistoricalFlag[] }
+interface Round { code: string; name: string; chrono: HistoricalFlag[]; shuffled: HistoricalFlag[] }
 
 function buildRounds(): Round[] {
-  return shuffle(ELIGIBLE).slice(0, ROUNDS).map(c => ({ name: c.name, chrono: c.chrono, shuffled: shuffle(c.chrono) }))
+  return shuffle(ELIGIBLE).slice(0, ROUNDS).map(c => ({ code: c.code, name: c.name, chrono: c.chrono, shuffled: shuffle(c.chrono) }))
 }
 
 // Flags that differ only in a few stars (Brazil's 21, 23 and 27) need room:
@@ -101,15 +104,15 @@ function TimelineGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
     const max = rounds.reduce((a, r) => a + r.chrono.length, 0)
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-        <ScreenHeader title="Flag Timeline" subtitle="Round complete" onBack={onBack} />
+        <ScreenHeader title={t("Flag Timeline")} subtitle={t("Round complete")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <ResultCard share={{ score: total, total: max, details: ["flags in order"] }}>
             <ResultHeader icon="hourglass" accent={ACCENT.learn}
-              title={`${total} of ${max} in the right era`}
-              score="Flags placed in the correct order" />
+              title={t("{n} of {total} in the right era", { n: total, total: max })}
+              score={t("Flags placed in the correct order")} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACCENT.learn}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACCENT.learn}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -119,13 +122,13 @@ function TimelineGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title="Flag Timeline" subtitle={round.name} onBack={onBack}
+      <ScreenHeader title={t("Flag Timeline")} subtitle={countryName(round.code, round.name)} onBack={onBack}
         right={<HeaderStat accent={ACCENT.learn}>{idx + 1} / {ROUNDS}</HeaderStat>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", padding: "10px 18px 24px", gap: 18 }}>
         <p style={{ color: T.muted, fontSize: 12.5, textAlign: "center", maxWidth: 300 }}>
-          Tap <i>or drag</i> the flags in order — <b style={{ color: ink(ACCENT.learn) }}>oldest → newest</b>.
-          {placed.size > 0 && !locked && <> Tap a placed flag to take it back.</>}
+          {tr("Tap {orDrag} the flags in order — {order}.", { orDrag: <i>{t("or drag")}</i>, order: <b style={{ color: ink(ACCENT.learn) }}>{t("oldest → newest")}</b> })}
+          {placed.size > 0 && !locked && <> {t("Tap a placed flag to take it back.")}</>}
         </p>
 
         {/* ordered slots */}
@@ -143,7 +146,7 @@ function TimelineGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
                     any slot to put it exactly there. */}
                 <button type="button" disabled={!canRemove} onClick={() => canRemove && remove(shufIdx)}
                   className={canRemove ? "geo-tap" : ""}
-                  aria-label={filled ? `Slot ${pos + 1}: ${choiceLabel(shufIdx, round.shuffled.length)}${canRemove ? ", tap to take it back" : ""}` : `Slot ${pos + 1}, empty`}
+                  aria-label={filled ? `${t("Slot {n}: {flag}", { n: pos + 1, flag: choiceLabel(shufIdx, round.shuffled.length) })}${canRemove ? t(", tap to take it back") : ""}` : t("Slot {n}, empty", { n: pos + 1 })}
                   draggable={canRemove} onDragStart={canRemove ? () => setDragIdx(shufIdx) : undefined}
                   onDragOver={e => { if (!locked) e.preventDefault() }}
                   onDrop={e => { e.stopPropagation(); dropAt(pos) }}
@@ -159,7 +162,7 @@ function TimelineGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         </div>
 
         {locked && (
-          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>Correct order with years</div>
+          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{t("Correct order with years")}</div>
         )}
         {locked && (
           <div style={{ display: "flex", flexDirection: "column", gap: 6, width: "100%", maxWidth: 340 }}>
@@ -167,7 +170,7 @@ function TimelineGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: 8, borderRadius: 10, background: T.surface, border: `1px solid ${T.line}` }}>
                 <FlagTile src={h.flagUrl} />
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontFamily: FONT.mono, fontSize: 11, color: ACCENT.learn }}>{h.fromYear ?? "?"}{h.toYear ? `–${h.toYear}` : "–now"}</div>
+                  <div style={{ fontFamily: FONT.mono, fontSize: 11, color: ACCENT.learn }}>{h.fromYear ?? "?"}{h.toYear ? `–${h.toYear}` : t("–now")}</div>
                   <div style={{ color: T.muted, fontSize: 10.5, lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{h.label}</div>
                 </div>
               </div>
@@ -180,7 +183,7 @@ function TimelineGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", marginTop: 4, width: "100%", maxWidth: 340 }}>
             {round.shuffled.map((h, i) => (
               <FlagTile key={i} big src={h.flagUrl} dim={placed.has(i)} badge={placed.has(i) ? String(slotOf(i) + 1) : undefined}
-                label={placed.has(i) ? `${choiceLabel(i, round.shuffled.length)}, in slot ${slotOf(i) + 1}, tap to take it back` : choiceLabel(i, round.shuffled.length)}
+                label={placed.has(i) ? t("{flag}, in slot {n}, tap to take it back", { flag: choiceLabel(i, round.shuffled.length), n: slotOf(i) + 1 }) : choiceLabel(i, round.shuffled.length)}
                 onClick={() => tap(i)}
                 onDragStart={() => setDragIdx(i)} />
             ))}
@@ -189,11 +192,11 @@ function TimelineGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
         <div style={{ marginTop: "auto", width: "100%", maxWidth: 340, display: "flex", gap: 10 }}>
           {!locked && placed.size > 0 && (
-            <SecondaryButton onClick={undo} style={{ flex: 1, width: "auto" }}>Undo</SecondaryButton>
+            <SecondaryButton onClick={undo} style={{ flex: 1, width: "auto" }}>{t("Undo")}</SecondaryButton>
           )}
           {!locked
-            ? <PrimaryButton onClick={lockIn} disabled={!allPlaced} accent={ACCENT.learn} style={{ flex: 2, width: "auto" }}>{allPlaced ? "Lock in" : `Place all ${round.chrono.length}`}</PrimaryButton>
-            : <PrimaryButton onClick={next} accent={ACCENT.learn} style={{ flex: 1, width: "auto" }}>{idx + 1 >= ROUNDS ? "See result →" : "Next →"}</PrimaryButton>}
+            ? <PrimaryButton onClick={lockIn} disabled={!allPlaced} accent={ACCENT.learn} style={{ flex: 2, width: "auto" }}>{allPlaced ? t("Lock in") : t("Place all {n}", { n: round.chrono.length })}</PrimaryButton>
+            : <PrimaryButton onClick={next} accent={ACCENT.learn} style={{ flex: 1, width: "auto" }}>{idx + 1 >= ROUNDS ? t("See result →") : t("Next →")}</PrimaryButton>}
         </div>
       </div>
     </div>

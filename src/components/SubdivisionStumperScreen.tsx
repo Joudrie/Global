@@ -1,7 +1,7 @@
 import { useState } from "react"
 import type { SubFlag } from "../data/subdivisions"
 import {
-  NAMEABLE_COUNTRIES, PICK_CONTINENTS, WORLD, poolFromKey, poolKey, poolLabel, poolRegion,
+  NAMEABLE_COUNTRIES, PICK_CONTINENTS, WORLD, countryChoiceName, poolFromKey, poolKey, poolLabel, poolName, poolRegion,
   stumperBestKey, stumperFlags, stumperLength, stumperRound, stumperRounds,
 } from "../utils/subdivisionQuiz"
 import type { Pool, StumperMode, StumperRound } from "../utils/subdivisionQuiz"
@@ -10,6 +10,7 @@ import { ScreenHeader } from "./ui"
 import { FlagLoadFailed, MAX_FLAG_RETRIES, HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton } from "./gameUi"
 import { GamePoster } from "./GamePoster"
 import { Choices, FlagFrame, Micro, PoolPicker, Reveal, Review, SUB_STYLES, Segmented, readBests, readJson, writeJson } from "./subdivisionUi"
+import { t, msg } from "../i18n"
 
 /* Subdivision Stumper: two ways to play, ten flags a game.
    - Whose is it? A state or province flag from anywhere; pick its country.
@@ -30,8 +31,8 @@ const BEST_KEY = "globalio_substumper_best"
 const DEFAULT_REGION = "north-america"
 
 const MODES: { value: StumperMode; label: string }[] = [
-  { value: "whose", label: "Whose is it?" },
-  { value: "name", label: "Name it" },
+  { value: "whose", label: msg("Whose is it?") },
+  { value: "name", label: msg("Name it") },
 ]
 
 type Prefs = { mode: StumperMode; region: string; pool: string | null }
@@ -83,7 +84,9 @@ export default function SubdivisionStumperScreen({ onBack, onSubLearned }: Props
   )
 }
 
+// The mode as a line: in English for the shared result text, and as shown.
 const modeLine = (mode: StumperMode, pool: Pool) => mode === "whose" ? "Whose is it?" : `Name it · ${poolLabel(pool)}`
+const modeText = (mode: StumperMode, pool: Pool) => mode === "whose" ? t("Whose is it?") : t("Name it · {pool}", { pool: poolName(pool) })
 
 /* ── Start: the two ways to play. ───────────────────────────────────────── */
 function Start({ prefs, onPrefs, onStart, onBack }:
@@ -92,43 +95,43 @@ function Start({ prefs, onPrefs, onStart, onBack }:
   const whoseBest = bests[stumperBestKey("whose", WORLD)]
   return (
     <>
-      <ScreenHeader title="Subdivision Stumper" onBack={onBack} />
+      <ScreenHeader title={t("Subdivision Stumper")} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div aria-hidden style={{ position: "relative", height: 112, borderRadius: 16, overflow: "hidden", border: `1px solid ${T.line}` }}>
             <GamePoster id="substumper" accent={A} />
           </div>
-          <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>Two ways to play, ten flags a game.</h2>
+          <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>{t("Two ways to play, ten flags a game.")}</h2>
         </section>
 
         <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <Micro id="ss-mode">How to play</Micro>
-          <Segmented labelId="ss-mode" options={MODES} value={prefs.mode} onChange={mode => onPrefs({ mode })} />
+          <Micro id="ss-mode">{t("How to play")}</Micro>
+          <Segmented labelId="ss-mode" options={MODES.map(m => ({ ...m, label: t(m.label) }))} value={prefs.mode} onChange={mode => onPrefs({ mode })} />
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: T.muted }}>
             {prefs.mode === "whose"
-              ? "See the flag of a state or province from anywhere in the world, and pick the country it belongs to."
-              : "Pick a country or a continent, then name each flag. All four answers come from the same country, like Oregon, Florida, Texas and Massachusetts, so you have to know the flag, not guess from the spelling."}
+              ? t("See the flag of a state or province from anywhere in the world, and pick the country it belongs to.")
+              : t("Pick a country or a continent, then name each flag. All four answers come from the same country, like Oregon, Florida, Texas and Massachusetts, so you have to know the flag, not guess from the spelling.")}
           </p>
         </section>
 
         {prefs.mode === "whose" ? (
           <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <PrimaryButton onClick={() => onStart("whose", WORLD)} accent={A}>Play ten flags</PrimaryButton>
+            <PrimaryButton onClick={() => onStart("whose", WORLD)} accent={A}>{t("Play ten flags")}</PrimaryButton>
             <p className="geo-mono" style={{ margin: 0, fontSize: 12, color: T.muted, textAlign: "center" }}>
-              {whoseBest !== undefined ? `Best ${whoseBest} of 10` : "Best —"}
+              {whoseBest !== undefined ? t("Best {n} of {total}", { n: whoseBest, total: 10 }) : t("Best —")}
             </p>
           </section>
         ) : (
-          <PoolPicker label="Name flags from · tap to start" allowWorld={false} region={prefs.region} onRegion={region => onPrefs({ region })}
+          <PoolPicker label={t("Name flags from · tap to start")} allowWorld={false} region={prefs.region} onRegion={region => onPrefs({ region })}
             onPick={pool => onStart("name", pool)} accent={A}
             bestFor={p => {
               const b = bests[stumperBestKey("name", p)]
-              return b !== undefined ? `Best ${b}/${stumperLength("name", p)}` : poolKey(p) === prefs.pool ? "Last played" : null
+              return b !== undefined ? t("Best {n}/{total}", { n: b, total: stumperLength("name", p) }) : poolKey(p) === prefs.pool ? t("Last played") : null
             }} />
         )}
         {prefs.mode === "name" && (
           <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: T.muted }}>
-            {NAMEABLE_COUNTRIES.length} countries have enough flags to name from four of their own. Flags with the name written on them, like Kansas, never come up to name.
+            {t("{n} countries have enough flags to name from four of their own. Flags with the name written on them, like Kansas, never come up to name.", { n: NAMEABLE_COUNTRIES.length })}
           </p>
         )}
       </div>
@@ -186,7 +189,7 @@ function Play({ game, onBack, onSubLearned, onDone }:
 
   return (
     <>
-      <ScreenHeader title="Subdivision Stumper" subtitle={`${modeLine(game.mode, game.pool)} · ${results.filter(Boolean).length} right`} onBack={onBack}
+      <ScreenHeader title={t("Subdivision Stumper")} subtitle={t("{mode} · {n} right", { mode: modeText(game.mode, game.pool), n: results.filter(Boolean).length })} onBack={onBack}
         right={<HeaderStat accent={A}>{idx + 1} / {total}</HeaderStat>} />
       {fails >= MAX_FLAG_RETRIES ? (
         <div className="flex flex-col items-center px-4">
@@ -198,10 +201,10 @@ function Play({ game, onBack, onSubLearned, onDone }:
           {answered
             ? <Reveal flag={round.target} />
             : <div className="text-sm font-semibold" style={{ color: A, textAlign: "center" }}>{round.label}</div>}
-          <Choices choices={round.choices} answer={round.answer} picked={picked} onPick={choose} />
+          <Choices choices={round.choices} answer={round.answer} picked={picked} onPick={choose} show={game.mode === "whose" ? countryChoiceName : t} />
           {answered && (
             <PrimaryButton onClick={next} accent={A} style={{ maxWidth: 384 }}>
-              {idx + 1 >= total ? "See results" : "Next"}
+              {idx + 1 >= total ? t("See results") : t("Next")}
             </PrimaryButton>
           )}
         </div>
@@ -216,23 +219,22 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
   const { rounds, results, best, beat } = outcome
   const total = results.length
   const correct = results.filter(Boolean).length
-  const verb = game.mode === "whose" ? "placed" : "named"
   return (
     <>
-      <ScreenHeader title="Subdivision Stumper" subtitle="Results" onBack={onBack} />
+      <ScreenHeader title={t("Subdivision Stumper")} subtitle={t("Results")} onBack={onBack} />
       <div className="w-full max-w-sm mx-auto flex flex-col" style={{ padding: "4px 16px 32px", gap: 12 }}>
         <ResultCard share={{ score: correct, total, details: [modeLine(game.mode, game.pool)], rounds: results }}>
           <ResultHeader icon={correct >= total * 0.8 ? "map" : correct >= total * 0.5 ? "pin" : "compass"} accent={correct === total ? T.gold : T.green}
-            eyebrow={modeLine(game.mode, game.pool)}
-            title={`${correct} of ${total} ${verb}`}
-            score={beat ? "A new best." : `Best ${best} of ${total}`} />
+            eyebrow={modeText(game.mode, game.pool)}
+            title={game.mode === "whose" ? t("{n} of {total} placed", { n: correct, total }) : t("{n} of {total} named", { n: correct, total })}
+            score={beat ? t("A new best.") : t("Best {n} of {total}", { n: best, total })} />
           <ResultDots results={results} />
         </ResultCard>
-        <PrimaryButton onClick={onAgain} accent={A}>Play again</PrimaryButton>
-        <SecondaryButton onClick={onChange}>{game.mode === "whose" ? "Other way to play" : "Pick somewhere else"}</SecondaryButton>
-        <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+        <PrimaryButton onClick={onAgain} accent={A}>{t("Play again")}</PrimaryButton>
+        <SecondaryButton onClick={onChange}>{game.mode === "whose" ? t("Other way to play") : t("Pick somewhere else")}</SecondaryButton>
+        <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         <div style={{ height: 8 }} />
-        <Review title="This game" items={rounds.slice(0, total).map((r, i) => ({ flag: r.target, marks: [{ label: game.mode === "whose" ? "Country" : "Name", ok: results[i] }] }))} />
+        <Review title={t("This game")} items={rounds.slice(0, total).map((r, i) => ({ flag: r.target, marks: [{ label: game.mode === "whose" ? t("Country") : t("Name"), ok: results[i] }] }))} />
       </div>
     </>
   )

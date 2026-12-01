@@ -12,6 +12,7 @@ import type { Design, SymbolKind } from "./flagStudio"
 import { SYMBOL_RULES } from "../data/designBriefs"
 import type { LayoutId } from "../data/designBriefs"
 import type { Brief, BriefRule } from "./designBrief"
+import { t, lang } from "../i18n"
 
 export interface BriefFacts {
   /** The flag's colours as the colour strip shows them: near-identical shades count once. */
@@ -74,8 +75,9 @@ export function briefStartDesign(brief: Pick<Brief, "start" | "theme">): Design 
   return l.stripes ? stripesDesign(l.stripes.dir, l.stripes.colors, brief.theme.name) : newDesign(`layout:${l.id}`, brief.theme.name)
 }
 
-/** "a blank Nordic cross layout", for the note under "Start this brief". */
+/** "a blank Nordic cross layout", for the note under "Start this brief"
+ *  (German "ein leeres Layout „Skandinavisches Kreuz“"). */
 export function startName(brief: Pick<Brief, "start">): string {
-  const name = (LAYOUTS.find(x => x.id === brief.start) ?? LAYOUTS[0]).name.toLowerCase().replace("nordic", "Nordic")
-  return `a blank ${name} layout`
+  const name = (LAYOUTS.find(x => x.id === brief.start) ?? LAYOUTS[0]).name
+  return t("a blank {layout} layout", { layout: lang() === "en" ? name.toLowerCase().replace("nordic", "Nordic") : t(name) })
 }

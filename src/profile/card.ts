@@ -6,6 +6,7 @@
 // run it with a fake one; renderProfileCard loads the fonts and images first.
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { isCreator } from "./verified"
+import { t, num, localMonthYear } from "../i18n"
 
 export const CARD_W = 1080
 export const CARD_H = 1350
@@ -45,8 +46,13 @@ export type Ctx = Pick<CanvasRenderingContext2D,
 
 const display = FONT.display
 const body = FONT.mono // Inter
-const nf = new Intl.NumberFormat("en-US")
-const fmt = (n: number) => nf.format(Math.max(0, Math.round(n)))
+/** A count as the language in use writes it ("5,000" / "5.000"). */
+const fmt = (n: number) => num(Math.max(0, Math.round(n)))
+/** A stat tile's label: "Crowns" or "Crowns of 43" (ProfileView's cardData), in the language in use. */
+const tileLabel = (label: string) => {
+  const m = /^(.+) of (\d+)$/.exec(label)
+  return m ? t("{label} of {n}", { label: t(m[1]), n: m[2] }) : t(label)
+}
 
 function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath()
@@ -155,7 +161,7 @@ export function drawProfileCard(ctx: Ctx, d: CardData, im: CardImages = {}): voi
   y += 30
   if (d.badge) {
     ctx.font = `600 28px ${body}`
-    const label = fit(ctx, d.badge, INNER - 40, "600", body, 28, 22)
+    const label = fit(ctx, t(d.badge), INNER - 40, "600", body, 28, 22)
     ctx.font = `600 ${label.size}px ${body}`
     const w = ctx.measureText(label.text).width + 40
     roundRect(ctx, PAD, y, w, 50, 25)
@@ -167,7 +173,7 @@ export function drawProfileCard(ctx: Ctx, d: CardData, im: CardImages = {}): voi
   }
   ctx.font = `500 30px ${body}`
   ctx.fillStyle = T.muted
-  const line = [d.rank, d.since ? `Playing since ${d.since}` : ""].filter(Boolean).join("  ·  ")
+  const line = [t(d.rank), d.since ? t("Playing since {month}", { month: localMonthYear(d.since) }) : ""].filter(Boolean).join("  ·  ")
   y += 30
   ctx.fillText(fit(ctx, line, INNER, "500", body, 30, 22).text, PAD, y)
 
@@ -186,7 +192,7 @@ export function drawProfileCard(ctx: Ctx, d: CardData, im: CardImages = {}): voi
   const bw = ctx.measureText(big).width
   ctx.font = `500 30px ${body}`
   ctx.fillStyle = T.muted
-  ctx.fillText(`of ${fmt(d.flagsOf)} flags learned`, PAD + bw + 16, y)
+  ctx.fillText(t("of {total} flags learned", { total: fmt(d.flagsOf) }), PAD + bw + 16, y)
   y += 26
   roundRect(ctx, PAD, y, INNER, 14, 7); ctx.fillStyle = tint(T.text, 0.08); ctx.fill()
   const pct = d.flagsOf ? Math.min(1, d.flags / d.flagsOf) : 0
@@ -204,7 +210,7 @@ export function drawProfileCard(ctx: Ctx, d: CardData, im: CardImages = {}): voi
     ctx.font = `800 ${v.size}px ${body}`
     ctx.fillStyle = T.text
     ctx.fillText(v.text, x + 22, ty + 60)
-    const l = fit(ctx, t.label.toUpperCase(), TW - 40, "600", body, 20, 14)
+    const l = fit(ctx, tileLabel(t.label).toUpperCase(), TW - 40, "600", body, 20, 14)
     ctx.font = `600 ${l.size}px ${body}`
     ctx.fillStyle = T.muted
     ctx.fillText(l.text, x + 22, ty + 94)
@@ -219,7 +225,7 @@ export function drawProfileCard(ctx: Ctx, d: CardData, im: CardImages = {}): voi
     y += 36
     ctx.font = `600 20px ${body}`
     ctx.fillStyle = T.muted
-    ctx.fillText("BEST SCORES", PAD, y)
+    ctx.fillText(t("Best scores").toUpperCase(), PAD, y)
     d.bests.slice(0, rows).forEach((b, i) => {
       const by = y + ROW * (i + 1)
       ctx.font = `700 28px ${body}`
@@ -229,7 +235,7 @@ export function drawProfileCard(ctx: Ctx, d: CardData, im: CardImages = {}): voi
       ctx.fillText(v, CARD_W - PAD, by)
       ctx.textAlign = "left"
       ctx.font = `500 28px ${body}`
-      ctx.fillText(fit(ctx, b.title, INNER - vw - 24, "500", body, 28, 20).text, PAD, by)
+      ctx.fillText(fit(ctx, t(b.title), INNER - vw - 24, "500", body, 28, 20).text, PAD, by)
     })
   }
 

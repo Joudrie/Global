@@ -28,12 +28,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { readPicture, DESIGN_CODE_MAX, hasUpload } from "../profile/public"
 import type { PublicPicture } from "../profile/public"
+import { t, msg, lang } from "../i18n"
 
 export type ExploreSort = "week" | "all" | "new"
 export const SORTS: { id: ExploreSort; label: string }[] = [
-  { id: "week", label: "This week" },
-  { id: "all", label: "All time" },
-  { id: "new", label: "Newest" },
+  { id: "week", label: msg("This week") },
+  { id: "all", label: msg("All time") },
+  { id: "new", label: msg("Newest") },
 ]
 export const PAGE_SIZE = 24
 /** Weeks start on Monday at midnight here (the owner's time zone). */
@@ -104,23 +105,24 @@ export type ExploreErrorKind =
   | "untouched" | "upload" | "too_big" | "bad_design" | "duplicate" | "profile_hidden"
   | "not_found" | "own_post" | "rate_limited" | "not_admin" | "error"
 
+/** In English; an error's message is in the language in use (t() as it's made). */
 export const EXPLORE_MESSAGE: Record<ExploreErrorKind, string> = {
-  unavailable: "Explore isn’t open yet.",
-  offline: "Couldn’t reach the server. Check your connection and try again.",
-  signed_out: "Sign in again to do that.",
-  needs_username: "Pick a username first, so players know whose flag it is.",
-  already_posted: "You’ve posted this week’s flag.",
-  untouched: "Make it your own first: change a colour or add a symbol.",
-  upload: "Flags with your own pictures can’t go on Explore.",
-  too_big: "This flag has too much in it to post. Remove a few symbols, then try again.",
-  bad_design: "This flag can’t be posted. Change something, then try again.",
-  duplicate: "That exact flag is already on Explore. Change something to make it yours.",
-  profile_hidden: "Your profile is hidden, so you can’t post, like or report flags.",
-  not_found: "That flag isn’t on Explore any more.",
-  own_post: "That’s your own flag.",
-  rate_limited: "That’s a lot for one day. Try again tomorrow.",
-  not_admin: "Only Globalio can do that.",
-  error: "Something went wrong. Try again.",
+  unavailable: msg("Explore isn’t open yet."),
+  offline: msg("Couldn’t reach the server. Check your connection and try again."),
+  signed_out: msg("Sign in again to do that."),
+  needs_username: msg("Pick a username first, so players know whose flag it is."),
+  already_posted: msg("You’ve posted this week’s flag."),
+  untouched: msg("Make it your own first: change a colour or add a symbol."),
+  upload: msg("Flags with your own pictures can’t go on Explore."),
+  too_big: msg("This flag has too much in it to post. Remove a few symbols, then try again."),
+  bad_design: msg("This flag can’t be posted. Change something, then try again."),
+  duplicate: msg("That exact flag is already on Explore. Change something to make it yours."),
+  profile_hidden: msg("Your profile is hidden, so you can’t post, like or report flags."),
+  not_found: msg("That flag isn’t on Explore any more."),
+  own_post: msg("That’s your own flag."),
+  rate_limited: msg("That’s a lot for one day. Try again tomorrow."),
+  not_admin: msg("Only Globalio can do that."),
+  error: msg("Something went wrong. Try again."),
 }
 
 export class ExploreError extends Error {
@@ -128,7 +130,7 @@ export class ExploreError extends Error {
   /** For already_posted: when the next week starts (an ISO time). */
   nextPostAt: string | null
   constructor(kind: ExploreErrorKind, nextPostAt: string | null = null) {
-    super(EXPLORE_MESSAGE[kind])
+    super(t(EXPLORE_MESSAGE[kind]))
     this.kind = kind
     this.nextPostAt = nextPostAt
   }
@@ -173,7 +175,7 @@ export function exploreError(err: PgError | null | undefined, status: number): E
 }
 
 /** A failure of any kind, in words for the player. */
-export const messageOf = (e: unknown) => (e instanceof ExploreError ? e.message : EXPLORE_MESSAGE.offline)
+export const messageOf = (e: unknown) => (e instanceof ExploreError ? e.message : t(EXPLORE_MESSAGE.offline))
 
 // ── Before the SQL is run ───────────────────────────────────────────────────
 // What this page load knows about the explore functions: null until a call
@@ -534,8 +536,16 @@ export function nextWeekStart(at: Date | number | string = Date.now(), tz = TIME
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
+/** A day in the language in use, read in `tz` (German "Montag, 1. Dez."), or null in English. */
+function localDay(at: number, tz: string, o: Intl.DateTimeFormatOptions): string | null {
+  if (lang() === "en") return null
+  try { return new Intl.DateTimeFormat(lang(), { ...o, timeZone: tz }).format(new Date(at)) } catch { return null }
+}
+
 /** "Monday, 1 Dec": the day `at` falls on in New York (for "Next one on …"). */
 export function dayText(at: Date | number | string, tz = TIME_ZONE): string {
+  const local = localDay(ms(at), tz, { weekday: "long", day: "numeric", month: "short" })
+  if (local) return local
   const z = zoned(ms(at), tz)
   return `${DAYS[z.weekday - 1]}, ${z.d} ${MONTHS[z.m - 1]}`
 }
@@ -544,7 +554,7 @@ export function dayText(at: Date | number | string, tz = TIME_ZONE): string {
  *  didn't say, the next Monday after `now`). */
 export function nextPostText(nextPostAt: string | null | undefined, now: Date | number = Date.now()): string {
   const at = nextPostAt && !Number.isNaN(Date.parse(nextPostAt)) ? nextPostAt : nextWeekStart(now)
-  return `Next one on ${dayText(at)}.`
+  return t("Next one on {day}.", { day: dayText(at) })
 }
 
 /** "Monday, 23 Nov": this week's Monday, for "Flags posted since …". */
@@ -556,23 +566,29 @@ export function weekText(now: Date | number = Date.now()): string {
 /** How long ago a flag was posted: "Just now", "5 min ago", "3 h ago",
  *  "2 days ago", then the day it was posted ("12 Nov"). */
 export function agoText(iso: string, now: Date | number = Date.now(), tz?: string): string {
-  const t = Date.parse(iso)
-  if (Number.isNaN(t)) return ""
-  const mins = Math.floor((ms(now) - t) / 60000)
-  if (mins < 1) return "Just now"
-  if (mins < 60) return `${mins} min ago`
-  if (mins < 24 * 60) return `${Math.floor(mins / 60)} h ago`
+  const at = Date.parse(iso)
+  if (Number.isNaN(at)) return ""
+  const mins = Math.floor((ms(now) - at) / 60000)
+  if (mins < 1) return t("Just now")
+  if (mins < 60) return t("{n} min ago", { n: mins })
+  if (mins < 24 * 60) return t("{n} h ago", { n: Math.floor(mins / 60) })
   const days = Math.floor(mins / (24 * 60))
-  if (days < 7) return days === 1 ? "Yesterday" : `${days} days ago`
-  const z = zoned(t, tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC")
+  if (days < 7) return days === 1 ? t("Yesterday") : t("{n} days ago", { n: days })
+  const zone = tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC"
+  const local = localDay(at, zone, { day: "numeric", month: "short" })
+  if (local) return local
+  const z = zoned(at, zone)
   return `${z.d} ${MONTHS[z.m - 1]}`
 }
 
 /** "29 Nov 2026", in the viewer's own time zone. */
 export function postedText(iso: string, tz?: string): string {
-  const t = Date.parse(iso)
-  if (Number.isNaN(t)) return ""
-  const z = zoned(t, tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC")
+  const at = Date.parse(iso)
+  if (Number.isNaN(at)) return ""
+  const zone = tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC"
+  const local = localDay(at, zone, { day: "numeric", month: "short", year: "numeric" })
+  if (local) return local
+  const z = zoned(at, zone)
   return `${z.d} ${MONTHS[z.m - 1]} ${z.y}`
 }
 
@@ -727,12 +743,12 @@ export function supabaseExplore(c: Client): ExploreBackend {
 /** Riffs on real flag families, shown (labelled as examples) until the
  *  database is set up. Layouts and stripes only: they draw without a download. */
 export const EXAMPLE_FLAGS: { label: string; code: string }[] = [
-  { label: "A Nordic cross in teal and gold", payload: { b: "layout:nordic", p: { 0: { f: "#1f6f6b" }, 1: { f: "#e3b23c" } }, o: [["star5", 139, 139, 150, 0, "#fffcf4"]] } },
-  { label: "A sunset tricolour", payload: { b: "layout:tricolour-v", p: { 0: { f: "#2b2d77" }, 1: { f: "#f4e9d8" }, 2: { f: "#c2735a" } }, o: [["sun", 500, 333, 260, 0, "#946620"]] } },
-  { label: "A crescent in a gold disc", payload: { b: "layout:disc", p: { 0: { f: "#1f3a3c" }, 1: { f: "#e3b23c" } }, o: [["crescent", 470, 333, 250, 0, "#1f3a3c"]] } },
-  { label: "A saltire with a red sun", payload: { b: "layout:saltire", p: { 0: { f: "#5c8a6b" }, 1: { f: "#fffcf4" } }, o: [["disc", 500, 333, 170, 0, "#b4452f"]] } },
-  { label: "A ring of stars in the canton", payload: { b: "layout:canton", p: { 0: { f: "#a85440" }, 1: { f: "#1f3a3c" } }, o: [["pattern", 222, 167, 250, 0, "#e3b23c", "ring.12.5"]] } },
-  { label: "A diagonal with a white star", payload: { b: "layout:diagonal", p: { 0: { f: "#0b3d91" }, 1: { f: "#fcd116" } }, o: [["star5", 250, 210, 190, 0, "#ffffff"]] } },
-  { label: "A hoist triangle and a gold star", payload: { b: "layout:triangle", p: { 0: { f: "#1f3a3c" }, 1: { f: "#5c8a6b" }, 2: { f: "#b4452f" } }, o: [["star5", 165, 333, 160, 0, "#e3b23c"]] } },
-  { label: "A maple leaf on sky blue bands", payload: { b: "stripes", s: { d: "h", w: [1, 2, 1] }, p: { 0: { f: "#5c8ca8" }, 1: { f: "#fffcf4" }, 2: { f: "#5c8ca8" } }, o: [["maple", 500, 333, 300, 0, "#c2735a"]] } },
+  { label: msg("A Nordic cross in teal and gold"), payload: { b: "layout:nordic", p: { 0: { f: "#1f6f6b" }, 1: { f: "#e3b23c" } }, o: [["star5", 139, 139, 150, 0, "#fffcf4"]] } },
+  { label: msg("A sunset tricolour"), payload: { b: "layout:tricolour-v", p: { 0: { f: "#2b2d77" }, 1: { f: "#f4e9d8" }, 2: { f: "#c2735a" } }, o: [["sun", 500, 333, 260, 0, "#946620"]] } },
+  { label: msg("A crescent in a gold disc"), payload: { b: "layout:disc", p: { 0: { f: "#1f3a3c" }, 1: { f: "#e3b23c" } }, o: [["crescent", 470, 333, 250, 0, "#1f3a3c"]] } },
+  { label: msg("A saltire with a red sun"), payload: { b: "layout:saltire", p: { 0: { f: "#5c8a6b" }, 1: { f: "#fffcf4" } }, o: [["disc", 500, 333, 170, 0, "#b4452f"]] } },
+  { label: msg("A ring of stars in the canton"), payload: { b: "layout:canton", p: { 0: { f: "#a85440" }, 1: { f: "#1f3a3c" } }, o: [["pattern", 222, 167, 250, 0, "#e3b23c", "ring.12.5"]] } },
+  { label: msg("A diagonal with a white star"), payload: { b: "layout:diagonal", p: { 0: { f: "#0b3d91" }, 1: { f: "#fcd116" } }, o: [["star5", 250, 210, 190, 0, "#ffffff"]] } },
+  { label: msg("A hoist triangle and a gold star"), payload: { b: "layout:triangle", p: { 0: { f: "#1f3a3c" }, 1: { f: "#5c8a6b" }, 2: { f: "#b4452f" } }, o: [["star5", 165, 333, 160, 0, "#e3b23c"]] } },
+  { label: msg("A maple leaf on sky blue bands"), payload: { b: "stripes", s: { d: "h", w: [1, 2, 1] }, p: { 0: { f: "#5c8ca8" }, 1: { f: "#fffcf4" }, 2: { f: "#5c8ca8" } }, o: [["maple", 500, 333, 300, 0, "#c2735a"]] } },
 ].map(x => ({ label: x.label, code: toCode({ n: "", ...x.payload }) }))

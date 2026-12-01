@@ -8,6 +8,8 @@ import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat, AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
 import { LineIcon } from "./icons"
+import { t, currentPack } from "../i18n"
+import { countryName } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -40,6 +42,16 @@ interface ChallengeQ {
   choices: SubRegion[]
   correctIndex: number
 }
+
+/** A country's "32 States" line in the language in use. Where two countries
+ *  share an English line but not a German one (Germany's and Palau's
+ *  "16 States": Länder and Staaten), the country's own entry, "DE · 16 States",
+ *  comes first. */
+function unitsLine(c: ChallengeCountry): string {
+  const own = `${c.code} · ${c.subTitle}`
+  return currentPack()?.messages[own] ? t(own) : t(c.subTitle)
+}
+const nameOfCountry = (c: ChallengeCountry) => countryName(c.code, c.name)
 
 // Only regions with a real flag image can be quizzed.
 const flaggedRegions = (country: ChallengeCountry) => country.subRegions.filter(s => s.flagUrl && !s.noFlag)
@@ -144,7 +156,7 @@ export default function ChallengeScreen({ onBack }: Props) {
   if (phase === "continents") {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Challenge Mode" subtitle="Master sub-national flags by region" onBack={onBack} />
+        <ScreenHeader title={t("Challenge Mode")} subtitle={t("Master sub-national flags by region")} onBack={onBack} />
         <div className="px-5 pb-10 space-y-3" style={{ zIndex: 1, position: "relative" }}>
           {CHALLENGE_CONTINENTS.map(c => (
             <button key={c.id} onClick={() => handleContinentClick(c)} disabled={c.locked}
@@ -153,11 +165,11 @@ export default function ChallengeScreen({ onBack }: Props) {
               <div className="flex items-center gap-3">
                 {(() => { const Icon = continentIcon(c.id); return <Icon size={22} color={c.locked ? T.dim : ACC} strokeWidth={1.6} absoluteStrokeWidth /> })()}
                 <div className="text-left">
-                  <div className="font-bold" style={{ color: T.text, fontFamily: FONT.display }}>{c.name}</div>
+                  <div className="font-bold" style={{ color: T.text, fontFamily: FONT.display }}>{t(c.name)}</div>
                   {c.locked
-                    ? <div className="text-xs" style={{ color: T.muted }}>Coming soon</div>
+                    ? <div className="text-xs" style={{ color: T.muted }}>{t("Coming soon")}</div>
                     : <div className="text-xs" style={{ color: ACC }}>
-                        {(n => `${n} ${n === 1 ? "country" : "countries"} available`)(c.countries.filter(isPlayable).length)}
+                        {t(["{n} country available", "{n} countries available"], { n: c.countries.filter(isPlayable).length })}
                       </div>
                   }
                 </div>
@@ -175,7 +187,7 @@ export default function ChallengeScreen({ onBack }: Props) {
   if (phase === "countries" && activeContinent) {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title={activeContinent.name} subtitle="Select a country"
+        <ScreenHeader title={t(activeContinent.name)} subtitle={t("Select a country")}
           onBack={() => setPhase("continents")} />
         <div className="px-5 pb-10 space-y-3" style={{ zIndex: 1, position: "relative" }}>
           {/* Only countries with a full round of region flags are listed; the
@@ -185,10 +197,10 @@ export default function ChallengeScreen({ onBack }: Props) {
               className="w-full flex items-center justify-between px-5 py-4 rounded-2xl transition-all active:scale-[0.98] hover:brightness-95"
               style={{ background: T.surface, border: `1px solid ${tint(ACC, 0.35)}` }}>
               <div className="flex items-center gap-3">
-                <CountryFlag code={country.code} name={country.name} />
+                <CountryFlag code={country.code} name={nameOfCountry(country)} />
                 <div className="text-left">
-                  <div className="font-bold" style={{ color: T.text, fontFamily: FONT.display }}>{country.name}</div>
-                  <div className="text-xs" style={{ color: T.muted }}>{country.subTitle}</div>
+                  <div className="font-bold" style={{ color: T.text, fontFamily: FONT.display }}>{nameOfCountry(country)}</div>
+                  <div className="text-xs" style={{ color: T.muted }}>{unitsLine(country)}</div>
                 </div>
               </div>
               <ChevronRight size={15} color={ACC} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />
@@ -203,16 +215,16 @@ export default function ChallengeScreen({ onBack }: Props) {
     const pct = Math.round((score / total) * 100)
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title={activeCountry.name} subtitle="Results" onBack={() => setPhase("countries")} />
+        <ScreenHeader title={nameOfCountry(activeCountry)} subtitle={t("Results")} onBack={() => setPhase("countries")} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3" style={{ zIndex: 1, position: "relative" }}>
           <ResultCard share={{ score, total, details: [activeCountry.name], rounds: answers.map(a => a === "correct") }}>
             <ResultHeader icon={pct >= 80 ? "trophy" : pct >= 50 ? "check" : "codex"} accent={pct >= 80 ? T.gold : ACC}
-              title={`${score} of ${total} correct`} score={`${activeCountry.subTitle} · ${pct}%`} />
+              title={t("{n} of {total} correct", { n: score, total })} score={t("{units} · {pct}%", { units: unitsLine(activeCountry), pct })} />
             <ResultDots results={answers.map(a => a === "correct")} />
           </ResultCard>
-          <PrimaryButton onClick={() => handleCountryClick(activeCountry)} accent={ACC}>Play again</PrimaryButton>
-          <SecondaryButton onClick={() => setPhase("countries")}>Other countries</SecondaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={() => handleCountryClick(activeCountry)} accent={ACC}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={() => setPhase("countries")}>{t("Other countries")}</SecondaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -221,7 +233,7 @@ export default function ChallengeScreen({ onBack }: Props) {
   if (phase === "quiz" && q) {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title={activeCountry?.name ?? ""} subtitle={`${score} correct so far`}
+        <ScreenHeader title={activeCountry ? nameOfCountry(activeCountry) : ""} subtitle={t("{n} correct so far", { n: score })}
           onBack={() => setPhase("countries")}
           right={<HeaderStat accent={ACC}>{idx + 1} / {total}</HeaderStat>} />
 
@@ -239,7 +251,7 @@ export default function ChallengeScreen({ onBack }: Props) {
                   <LineIcon name="flags" size={48} color={T.muted} />
                 </div>
               ) : (
-                <img src={q.target.flagUrl} alt="flag" width={280} height={175}
+                <img src={q.target.flagUrl} alt={t("flag")} width={280} height={175}
                   className="object-contain" style={{ display: "block", width: 280, height: 175, background: T.surfaceHi }}
                   onError={() => setImgError(e => ({ ...e, [q.target.code]: true }))} />
               )}
@@ -251,7 +263,7 @@ export default function ChallengeScreen({ onBack }: Props) {
               <button key={choice.code} onClick={() => handleAnswer(i)} disabled={answered}
                 className={`py-3.5 px-3 rounded-xl font-semibold text-sm transition-colors active:scale-95 ${animClass(i)}`}
                 style={{ background: bgColor(i), border: `1.5px solid ${borderColor(i)}`, color: textColor(i), cursor: answered ? "default" : "pointer" }}>
-                <span className="inline-flex items-center justify-center gap-1.5">{choice.name}<AnswerMark verdict={verdictOf(i)} size={14} /></span>
+                <span className="inline-flex items-center justify-center gap-1.5">{t(choice.name)}<AnswerMark verdict={verdictOf(i)} size={14} /></span>
               </button>
             ))}
           </div>
@@ -261,14 +273,14 @@ export default function ChallengeScreen({ onBack }: Props) {
             <div className="w-full max-w-sm mb-3 px-4 py-3 rounded-xl animate-slide-up"
               style={{ background: T.surface, border: `1px solid ${tint(selected === q.correctIndex ? T.green : T.danger, 0.4)}` }}>
               <div className="text-xs font-semibold" style={{ color: ink(selected === q.correctIndex ? T.green : T.danger, T.surface) }}>
-                {selected === q.correctIndex ? `✓ Correct — ${q.target.name}` : `✗ That was ${q.target.name}`}
+                {selected === q.correctIndex ? t("✓ Correct — {name}", { name: t(q.target.name) }) : t("✗ That was {name}", { name: t(q.target.name) })}
               </div>
             </div>
           )}
 
           {answered && (
             <PrimaryButton onClick={handleNext} accent={ACC} style={{ maxWidth: 384 }}>
-              {idx + 1 >= questions.length ? "See results →" : "Next →"}
+              {idx + 1 >= questions.length ? t("See results →") : t("Next →")}
             </PrimaryButton>
           )}
         </div>

@@ -4,6 +4,8 @@ import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { PrimaryButton, choiceLabel, AnswerMark, answerTone, answerWords } from "./gameUi"
 import type { Verdict } from "./gameUi"
+import { t } from "../i18n"
+import { nameOf } from "../i18n/places"
 
 interface Props {
   questions: Question[]
@@ -75,7 +77,7 @@ export default function ReverseQuizScreen({ questions, title, onFinish, onBack }
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
-      <ScreenHeader title={title} subtitle={`${idx + 1} / ${questions.length}`} onBack={onBack} />
+      <ScreenHeader title={t(title)} subtitle={`${idx + 1} / ${questions.length}`} onBack={onBack} />
 
       <div className="mx-5 mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: T.line, zIndex: 1 }}>
         <div className="h-full rounded-full transition-all duration-500"
@@ -86,16 +88,16 @@ export default function ReverseQuizScreen({ questions, title, onFinish, onBack }
         <div className="w-full max-w-sm mb-5 rounded-2xl p-5 text-center"
           style={{ background: T.surface, border: `1px solid ${T.line}` }}>
           <div className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: ink(accent) }}>
-            Which flag belongs to...
+            {t("Which flag belongs to...")}
           </div>
-          <div className="text-3xl font-black geo-display" style={{ color: T.text }}>{q.target.name}</div>
-          <div className="text-sm mt-1" style={{ color: T.muted }}>{q.target.region}</div>
+          <div className="text-3xl font-black geo-display" style={{ color: T.text }}>{nameOf(q.target)}</div>
+          <div className="text-sm mt-1" style={{ color: T.muted }}>{t(q.target.region)}</div>
         </div>
 
         <div className="w-full max-w-sm grid grid-cols-2 gap-3 mb-4">
           {q.choices.map((choice, i) => (
             <button key={choice.code} onClick={() => handleChoice(i)} disabled={answerState !== "idle"}
-              aria-label={answerState === "idle" ? choiceLabel(i, q.choices.length) : `${choiceLabel(i, q.choices.length)}: ${choice.name}${answerWords(verdictOf(i))}`}
+              aria-label={answerState === "idle" ? choiceLabel(i, q.choices.length) : `${choiceLabel(i, q.choices.length)}: ${nameOf(choice)}${answerWords(verdictOf(i))}`}
               className={`rounded-xl overflow-hidden transition-all active:scale-95 ${animClass(i)}`}
               style={{
                 border: `2.5px solid ${borderColor(i)}`,
@@ -126,15 +128,15 @@ export default function ReverseQuizScreen({ questions, title, onFinish, onBack }
             }}>
             <div className="text-xs font-semibold" style={{ color: ink(answerState === "correct" ? T.green : T.danger, T.surface) }}>
               {answerState === "correct"
-                ? `✓ Correct — ${q.target.name}`
-                : `✗ That's ${selectedIdx !== null ? q.choices[selectedIdx].name : "not it"}. ${q.target.name} is marked ✓`}
+                ? t("✓ Correct — {name}", { name: nameOf(q.target) })
+                : t("✗ That's {picked}. {name} is marked ✓", { picked: selectedIdx !== null ? nameOf(q.choices[selectedIdx]) : t("not it"), name: nameOf(q.target) })}
             </div>
           </div>
         )}
 
         {answerState !== "idle" && (
           <PrimaryButton onClick={handleNext} accent={accent} style={{ maxWidth: 384 }}>
-            {idx + 1 >= questions.length ? "See results →" : "Next →"}
+            {idx + 1 >= questions.length ? t("See results →") : t("Next →")}
           </PrimaryButton>
         )}
       </div>
