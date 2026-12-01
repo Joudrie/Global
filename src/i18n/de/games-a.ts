@@ -168,14 +168,14 @@ const part: PackPart = {
     "Name it": "Benenne sie",
     "Name it · {pool}": "Benenne sie · {pool}",
     "Two ways to play, ten flags a game.": "Zwei Spielarten, zehn Flaggen pro Spiel.",
-    "How to play": "Spielart",
+    "How to play": "So geht’s",
     "See the flag of a state or province from anywhere in the world, and pick the country it belongs to.":
       "Du siehst die Flagge eines Bundesstaats oder einer Provinz von irgendwo auf der Welt und wählst das Land, zu dem sie gehört.",
     "Pick a country or a continent, then name each flag. All four answers come from the same country, like Oregon, Florida, Texas and Massachusetts, so you have to know the flag, not guess from the spelling.":
       "Wähle ein Land oder einen Kontinent und benenne dann jede Flagge. Alle vier Antworten stammen aus demselben Land, etwa Oregon, Florida, Texas und Massachusetts. Du musst also die Flagge kennen und kannst nicht am Namen raten.",
     "Play ten flags": "Zehn Flaggen spielen",
     "Best {n} of {total}": "Rekord: {n} von {total}",
-    "Best —": "Rekord: –",
+    "Best —": "Rekord –",
     "Name flags from · tap to start": "Flaggen benennen aus · Antippen startet",
     "Best {n}/{total}": "Rekord {n}/{total}",
     "{n} countries have enough flags to name from four of their own. Flags with the name written on them, like Kansas, never come up to name.":
@@ -260,7 +260,7 @@ const part: PackPart = {
     "✓ Correct! {capital} is the capital of {country}.": "✓ Richtig! {country}: Die Hauptstadt ist {capital}.",
     "✗ The capital of {country} is {capital}.": "✗ Leider falsch. {country}: Die Hauptstadt ist {capital}.",
     "{n} of {total} capitals": "{n} von {total} Hauptstädten",
-    "{pct}% correct": "{pct} % richtig",
+    "{pct}% correct": "{pct} % richtig",
     "Tap a flag and its capital city": "Tippe eine Flagge und ihre Hauptstadt an",
     "Mistakes": "Fehler",
     "{n} mistakes": "{n} Fehler",
@@ -269,7 +269,7 @@ const part: PackPart = {
 
     // ── Geography ──
     "{i} / {total} · {n} correct": "{i} / {total} · {n} richtig",
-    "Hint used": "Tipp verbraucht",
+    "Hint used": "Tipp genutzt",
     "Use your one hint (reveals the continent)": "Nutze deinen einzigen Tipp (zeigt den Kontinent)",
     "Use your 1 hint: show the continent": "Deinen Tipp nutzen: Kontinent zeigen",
     "Used": "Genutzt",
@@ -307,7 +307,7 @@ const part: PackPart = {
     "{n} M people": "{n} Mio. Einwohner",
     "{n} /km²": "{n} Einw./km²",
     "{n} land borders": { one: "{n} Nachbarland", other: "{n} Nachbarländer" },
-    "Run over": "Serie vorbei",
+    "Run over": "Serie gerissen",
     "{country} had more people": "Mehr Einwohner: {country}",
     "{country} had the bigger area": "Größere Fläche: {country}",
     "{country} had more neighbours": "Mehr Nachbarländer: {country}",

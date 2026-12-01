@@ -9,6 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       "Quick Play, the Daily Game, Flag Sets, Flashcards, Capitals, Capital Match, Gauntlet, Challenge Mode, Stat Clash, Continent Sort, Province Roulette, Subdivision Stumper, World Cup and more are now fully in German, with German names for regions such as Bayern, Katalonien and Toskana.",
       "Capital Match fits small phones better: long country names sit under the flag instead of breaking mid-word.",
+      "Also in German: Border Map, Border Path, Odd Border Out, Atlas, Guess the Language, Spoken Here, Whose Arms?, Real or Bot, Two Truths, Dead or Alive, Lineage, Flag Timeline, Higher / Lower, Describe-It, Flag Gacha, Flag Identifier and Flag News, with German names for languages.",
     ],
   },
   {

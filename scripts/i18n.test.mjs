@@ -96,6 +96,34 @@ const BATCH_B = [
 
 // Batch C (src/i18n/de/games-c.ts)
 const BATCH_C = [
+  'src/components/BorderMapScreen.tsx',
+  'src/components/BorderChainScreen.tsx',
+  'src/components/OddBorderOutScreen.tsx',
+  'src/components/AtlasScreen.tsx',          // the maps' hints and clues are data, still English
+  'src/components/AtlasMapViewer.tsx',
+  'src/components/LanguageQuizScreen.tsx',
+  'src/components/SpokenHereScreen.tsx',     // the sources' names stay as published
+  'src/components/WhoseArmsScreen.tsx',
+  'src/components/RealOrBotScreen.tsx',
+  'src/components/TwoTruthsScreen.tsx',
+  'src/components/DeadOrAliveScreen.tsx',    // historical flags' names stay English
+  'src/components/LineageScreen.tsx',        // the Codex's notes stay English
+  'src/components/FlagTimelineScreen.tsx',   // the Codex's flag labels stay English
+  'src/components/HigherLowerScreen.tsx',
+  'src/components/DescribeItScreen.tsx',     // the tip line is data, still English
+  'src/components/FlagGachaScreen.tsx',      // fun facts stay English; pullsText is batch D's
+  'src/components/FlagIdentifierScreen.tsx', // other flags' names, kinds and notes stay English
+  'src/components/FlagNewsScreen.tsx',       // the stories stay English
+  'src/components/ProgressMapScreen.tsx',
+  'src/components/SubdivisionStatsScreen.tsx',
+  'src/utils/languageQuiz.ts',
+  'src/utils/lineage.ts',
+  'src/utils/spokenHere.ts',
+  'src/utils/whoseArms.ts',
+  'src/utils/gacha.ts',
+  'src/utils/flagIdentify.ts',
+  'src/utils/atlasWhen.ts',
+  'src/utils/nationCard.ts',                 // nationRoll.ts writes English words by design
 ]
 
 // Batch D (src/i18n/de/games-d.ts)

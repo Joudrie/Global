@@ -10,10 +10,11 @@ import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, D
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import type { FlagRecord } from "../data/flags"
 import { nameOf } from "../i18n/places"
+import { t } from "../i18n"
 
 interface Props { onBack: () => void }
 
-const NAME = (code: string) => FLAGS.find(f => f.code === code)?.name ?? code
+const NAME = (code: string) => { const f = FLAGS.find(x => x.code === code); return f ? nameOf(f) : code }
 
 const SEA = () => "#E6E9DD"
 const PRIMARY_FILL = "#F4B740"
@@ -100,7 +101,7 @@ function BorderMapGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title="Border Map" subtitle={done ? "All neighbours found" : revealed ? "Revealed" : "Name every neighbour"} onBack={onBack}
+      <ScreenHeader title={t("Border Map")} subtitle={done ? t("All neighbours found") : revealed ? t("Revealed") : t("Name every neighbour")} onBack={onBack}
         right={<HeaderStat accent={ACCENT.codex}>{found.size} / {targets.length}</HeaderStat>} />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, padding: "0 16px 4px" }}>
         <div style={{ width: 38, height: 26, borderRadius: 4, overflow: "hidden", border: `1px solid ${T.line}`, flexShrink: 0 }}>
@@ -126,7 +127,7 @@ function BorderMapGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
           {flash && (
             <div style={{ position: "absolute", top: 10, left: "50%", transform: "translateX(-50%)", padding: "5px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, fontFamily: FONT.display,
               background: flash === "ok" ? tint(ACCENT.codex, 0.95) : flash === "dup" || flash === "far" ? tint(T.muted, 0.95) : tint(MISS_FILL, 0.95), color: "#fff" }}>
-              {flash === "ok" ? "✓ Got it" : flash === "dup" ? "Already found" : flash === "far" ? `Only ${via}, not counted` : "✗ Not a neighbour"}
+              {flash === "ok" ? t("✓ Got it") : flash === "dup" ? t("Already found") : flash === "far" ? t("Only {via}, not counted", { via: t(via) }) : t("✗ Not a neighbour")}
             </div>
           )}
         </div>
@@ -144,25 +145,25 @@ function BorderMapGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <ResultCard share={{ score: `${found.size}/${targets.length} neighbours`, details: [misses === 0 ? "no wrong guesses" : `${misses} wrong`] }}>
               <ResultHeader icon="bordermap" accent={ACCENT.codex}
-                title={done ? `All ${targets.length} neighbours!` : `${found.size} of ${targets.length} neighbours`}
-                score={!done ? `Missed: ${targets.filter(c => !found.has(c)).map(NAME).join(", ")}.`
-                  : misses === 0 ? "Flawless, no wrong guesses." : `${misses} wrong guess${misses === 1 ? "" : "es"}`} />
+                title={done ? t("All {n} neighbours!", { n: targets.length }) : t("{n} of {total} neighbours", { n: found.size, total: targets.length })}
+                score={!done ? t("Missed: {list}.", { list: targets.filter(c => !found.has(c)).map(NAME).join(", ") })
+                  : misses === 0 ? t("Flawless, no wrong guesses.") : t(["{n} wrong guess", "{n} wrong guesses"], { n: misses })} />
               {!done && found.size > 0 && (
-                <p style={{ fontSize: 12.5, color: T.muted, textAlign: "center" }}>Found: {[...found].map(NAME).join(", ")}</p>
+                <p style={{ fontSize: 12.5, color: T.muted, textAlign: "center" }}>{t("Found: {list}", { list: [...found].map(NAME).join(", ") })}</p>
               )}
             </ResultCard>
-            <PrimaryButton onClick={onReplay} accent={ACCENT.codex}>New country</PrimaryButton>
-            <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+            <PrimaryButton onClick={onReplay} accent={ACCENT.codex}>{t("New country")}</PrimaryButton>
+            <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
           </div>
         )}
 
         {/* Input */}
         {!over && (
           <div style={{ position: "relative" }}>
-            <input aria-label="Type a country" ref={inputRef} value={input}
+            <input aria-label={t("Type a country")} ref={inputRef} value={input}
               onChange={e => { setInput(e.target.value); setShowDrop(true); setMaybe([]) }} onKeyDown={onKey}
               onFocus={() => setShowDrop(true)} onBlur={() => setTimeout(() => setShowDrop(false), 150)}
-              placeholder="Type a bordering country…" autoComplete="off"
+              placeholder={t("Type a bordering country…")} autoComplete="off"
               style={{ width: "100%", padding: "13px 14px", borderRadius: 12, fontWeight: 600, fontSize: 16, background: T.surface, border: `1.5px solid ${T.lineHi}`, color: T.text }} />
             {showDrop && matches.length > 0 && (
               <div style={{ position: "absolute", left: 0, right: 0, bottom: "100%", marginBottom: 6, borderRadius: 12, overflow: "hidden", background: T.surface, border: `1px solid ${T.line}`, boxShadow: "0 8px 32px rgba(0,0,0,0.25)", zIndex: 5 }}>
@@ -176,7 +177,7 @@ function BorderMapGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
             )}
             <DidYouMean options={maybe} onPick={f => submit(f.code)} accent={ACCENT.codex} />
             <button onClick={() => setRevealed(true)} className="geo-micro geo-tap"
-              style={{ marginTop: 8, fontSize: 11, color: T.muted, background: "transparent", minHeight: 44 }}>give up · reveal the rest</button>
+              style={{ marginTop: 8, fontSize: 11, color: T.muted, background: "transparent", minHeight: 44 }}>{t("give up · reveal the rest")}</button>
           </div>
         )}
       </div>

@@ -7,12 +7,15 @@ import type { AdvanceTimer } from "../utils/autoAdvance"
 import { LineIcon } from "./icons"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, PrimaryButton, ResultCard, ResultHeader } from "./gameUi"
+import { t } from "../i18n"
+import { nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
-interface Card { flagUrl: string; name: string; alive: boolean; sub: string }
+// `code`: a country's, so its name shows in the language in use (historical names stay English).
+interface Card { flagUrl: string; name: string; alive: boolean; sub: string; code?: string }
 
-const ALIVE: Card[] = FLAGS.map(f => ({ flagUrl: f.flagUrl, name: f.name, alive: true, sub: f.region }))
+const ALIVE: Card[] = FLAGS.map(f => ({ flagUrl: f.flagUrl, name: f.name, alive: true, sub: f.region, code: f.code }))
 // The game asks whether a flag is still flown today, so a
 // "dead" card must not show a flag that is still flown. Entries whose era ends
 // "present" are alive and never dealt. These are left out too, because the flag
@@ -59,6 +62,9 @@ function nextCard(): Card {
   const pool = Math.random() < 0.5 ? ALIVE : DEAD
   return pool[Math.floor(Math.random() * pool.length)]
 }
+
+/** "1380s–1893", "medieval–1658" in the language in use. */
+const eraText = (era: string) => era.replace(/medieval/g, () => t("medieval")).replace(/\b(\d{3,4})s\b/g, (_, d: string) => t("{decade}s", { decade: d }))
 
 export default function DeadOrAliveScreen({ onBack }: Props) {
   const [card, setCard] = useState<Card>(nextCard)
@@ -128,17 +134,17 @@ export default function DeadOrAliveScreen({ onBack }: Props) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title="Dead or Alive" subtitle={`Best ${best}`} onBack={onBack}
-        right={<HeaderStat label="Streak" accent={ACCENT.play}>{streak}</HeaderStat>} />
+      <ScreenHeader title={t("Dead or Alive")} subtitle={t("Best {n}", { n: best })} onBack={onBack}
+        right={<HeaderStat label={t("Streak")} accent={ACCENT.play}>{streak}</HeaderStat>} />
 
       <div className="flex-1 flex flex-col items-center justify-center px-5 gap-5">
-        <p style={{ fontSize: 13, color: T.muted }}>Is this flag still flown today?</p>
+        <p style={{ fontSize: 13, color: T.muted }}>{t("Is this flag still flown today?")}</p>
 
         <div className="transition-[border-color] duration-200 motion-reduce:transition-none" style={{
           width: 300, maxWidth: "100%", aspectRatio: "3 / 2", borderRadius: 14, overflow: "hidden",
           border: `2.5px solid ${border}`, background: "#fff", position: "relative",
         }}>
-          <img src={card.flagUrl} alt="mystery flag"
+          <img src={card.flagUrl} alt={t("mystery flag")}
             style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
             onError={e => { (e.target as HTMLImageElement).style.opacity = "0.15" }} />
           {reveal && (
@@ -146,12 +152,12 @@ export default function DeadOrAliveScreen({ onBack }: Props) {
               position: "absolute", bottom: 0, left: 0, right: 0,
               background: T.text, padding: "8px 12px", textAlign: "center",
             }}>
-              <div style={{ color: "#fff", fontWeight: 800 }}>{card.name}</div>
+              <div style={{ color: "#fff", fontWeight: 800 }}>{card.code ? nameOf({ code: card.code, name: card.name }) : card.name}</div>
               {/* the accent lightened so it reads on the dark band */}
               <div style={{ color: `color-mix(in srgb, ${card.alive ? T.green : T.warm} 45%, #fff)`, fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
                 {card.alive
-                  ? <><LineIcon name="check" size={13} strokeWidth={2} /> Still flying today</>
-                  : <><LineIcon name="skull" size={13} /> Vanished · {card.sub}</>}
+                  ? <><LineIcon name="check" size={13} strokeWidth={2} /> {t("Still flying today")}</>
+                  : <><LineIcon name="skull" size={13} /> {t("Vanished · {era}", { era: eraText(card.sub) })}</>}
               </div>
             </div>
           )}
@@ -161,25 +167,25 @@ export default function DeadOrAliveScreen({ onBack }: Props) {
           <div className="flex gap-3 w-full max-w-sm">
             <button onClick={() => guess(false)} className="geo-tap flex-1 py-4 rounded-xl"
               style={{ background: T.warm, color: T.onAccent, fontFamily: FONT.display, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-              <LineIcon name="skull" size={18} /> Vanished
+              <LineIcon name="skull" size={18} /> {t("Vanished")}
             </button>
             <button onClick={() => guess(true)} className="geo-tap flex-1 py-4 rounded-xl"
               style={{ background: ink(T.green, T.onAccent), color: T.onAccent, fontFamily: FONT.display, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-              <LineIcon name="check" size={18} strokeWidth={2} /> Current
+              <LineIcon name="check" size={18} strokeWidth={2} /> {t("Current")}
             </button>
           </div>
         ) : (
           <div className="w-full max-w-sm flex flex-col gap-3">
             {reveal.correct
               ? <div className="geo-display" style={{ fontSize: 17, fontWeight: 700, color: ink(T.green), textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-                  <LineIcon name="check" size={18} strokeWidth={2} /> Correct!
+                  <LineIcon name="check" size={18} strokeWidth={2} /> {t("Correct!")}
                 </div>
               : <ResultCard share={{ score: `Streak ${streak}`, details: [`best ${best}`] }}>
-                  <ResultHeader icon="skull" accent={T.warm} eyebrow="Run over"
-                    title={`You survived ${streak}`} score={`Best streak: ${best}`} />
+                  <ResultHeader icon="skull" accent={T.warm} eyebrow={t("Run over")}
+                    title={t(["You survived {n}", "You survived {n}"], { n: streak })} score={t("Best streak: {n}", { n: best })} />
                 </ResultCard>}
             <PrimaryButton onClick={cont} accent={ACCENT.play}>
-              {reveal.correct ? "Next →" : "Try again"}
+              {reveal.correct ? t("Next →") : t("Try again")}
             </PrimaryButton>
           </div>
         )}

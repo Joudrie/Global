@@ -7,6 +7,8 @@ import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, PrimaryButton, SecondaryButton, ShareResultButton } from "./gameUi"
 import AtlasMapViewer from "./AtlasMapViewer"
+import { t, lang, num } from "../i18n"
+import { tr } from "../i18n/react"
 
 /* Atlas — a real world map from 1784 to 2015, its printed date masked.
    Explore it, read the borders and names, guess the publication year.
@@ -27,7 +29,8 @@ const PAGE = 24
 const read = <V,>(key: string, fallback: V): V => { try { return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback } catch { return fallback } }
 const write = (key: string, value: unknown) => { try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* private mode */ } }
 const clampYear = (n: number) => Math.min(MAX_YEAR, Math.max(MIN_YEAR, Math.round(n)))
-const shortDay = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" })
+// English keeps the browser's own short date; another language writes it its way.
+const shortDay = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString(lang() === "en" ? undefined : lang(), { day: "numeric", month: "short", timeZone: "UTC" })
 const mapNo = (i: number) => String(i + 1).padStart(3, "0")
 
 type View = { mode: "daily" } | { mode: "archive" } | { mode: "practice"; index: number }
@@ -41,7 +44,7 @@ export default function AtlasScreen({ onBack, onFinish }: Props) {
 
   // The daily map rolls over at UK midnight even if the screen stays open.
   useEffect(() => {
-    const id = window.setInterval(() => setDay(d => { const t = ukToday(); return t === d ? d : t }), 30000)
+    const id = window.setInterval(() => setDay(d => { const now = ukToday(); return now === d ? d : now }), 30000)
     return () => clearInterval(id)
   }, [])
 
@@ -49,14 +52,14 @@ export default function AtlasScreen({ onBack, onFinish }: Props) {
   const playRandom = () => open({ mode: "practice", index: Math.floor(Math.random() * ATLAS_MAPS.length) })
   const playing = view.mode !== "archive"
 
-  const subtitle = view.mode === "daily" ? `Daily map · ${shortDay(day)}` : view.mode === "practice" ? `Archive · map ${mapNo(view.index)} of ${ATLAS_MAPS.length}` : `${ATLAS_MAPS.length} maps, 1784–2015`
+  const subtitle = view.mode === "daily" ? t("Daily map · {day}", { day: shortDay(day) }) : view.mode === "practice" ? t("Archive · map {no} of {total}", { no: mapNo(view.index), total: ATLAS_MAPS.length }) : t("{n} maps, 1784–2015", { n: ATLAS_MAPS.length })
 
   return (
     // While a map is open the screen is exactly one viewport tall: header,
     // map, tray. The archive scrolls like any other page.
     <div className="flex flex-col" style={{ background: T.bg, height: playing ? "100dvh" : undefined, minHeight: "100dvh" }}>
-      <ScreenHeader title="Atlas" subtitle={subtitle} onBack={onBack}
-        right={<button type="button" aria-label="How to play" aria-expanded={help} onClick={() => setHelp(h => !h)}
+      <ScreenHeader title={t("Atlas")} subtitle={subtitle} onBack={onBack}
+        right={<button type="button" aria-label={t("How to play")} aria-expanded={help} onClick={() => setHelp(h => !h)}
           style={{ width: 40, height: 40, display: "grid", placeItems: "center", borderRadius: 999, border: `1px solid ${T.line}`, background: help ? tint(ACC, 0.12) : T.surface, color: help ? ACC : T.muted, cursor: "pointer" }}>
           <HelpCircle size={19} />
         </button>} />
@@ -91,9 +94,9 @@ function ModeSwitch({ mode, onDaily, onArchive }: { mode: "daily" | "archive"; o
     </button>
   )
   return (
-    <div role="tablist" aria-label="Game mode" style={{ display: "flex", gap: 4, padding: 3, borderRadius: 12, background: T.surfaceHi, border: `1px solid ${T.line}` }}>
-      {tab(mode === "daily", "Today", onDaily)}
-      {tab(mode === "archive", "Archive", onArchive)}
+    <div role="tablist" aria-label={t("Game mode")} style={{ display: "flex", gap: 4, padding: 3, borderRadius: 12, background: T.surfaceHi, border: `1px solid ${T.line}` }}>
+      {tab(mode === "daily", t("Today"), onDaily)}
+      {tab(mode === "archive", t("Archive"), onArchive)}
     </div>
   )
 }
@@ -102,12 +105,12 @@ function HowToPlay({ onClose }: { onClose: () => void }) {
   return (
     <div style={{ marginTop: 10, background: T.surface, border: `1px solid ${T.line}`, borderRadius: 14, padding: "14px 16px", fontSize: 14, color: T.text, lineHeight: 1.5 }}>
       <ol style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 6 }}>
-        <li><b>Explore.</b> Drag the map and pinch or scroll to zoom. Country names, borders and colonies are your clues.</li>
-        <li><b>Guess the year</b> it was published, with the slider or the − / + buttons.</li>
-        <li><b>Score up to 1,000.</b> The exact year scores 1,000, ten years off 923, 42 years off 715.</li>
+        <li>{tr("{explore} Drag the map and pinch or scroll to zoom. Country names, borders and colonies are your clues.", { explore: <b>{t("Explore.")}</b> })}</li>
+        <li>{tr("{guess} it was published, with the slider or the − / + buttons.", { guess: <b>{t("Guess the year")}</b> })}</li>
+        <li>{tr("{score} The exact year scores 1,000, ten years off 923, 42 years off 715.", { score: <b>{t("Score up to 1,000.")}</b> })}</li>
       </ol>
-      <p style={{ margin: "8px 0 0", color: T.muted, fontSize: 13 }}>Printed years are masked. Today’s map is the same for everyone and changes at midnight UK time; the archive is for unlimited practice. Old maps carry outdated borders and their makers’ language.</p>
-      <button type="button" onClick={onClose} style={{ marginTop: 8, fontSize: 14, fontWeight: 700, color: ACC, background: "none", border: "none", padding: 0, cursor: "pointer" }}>Got it</button>
+      <p style={{ margin: "8px 0 0", color: T.muted, fontSize: 13 }}>{t("Printed years are masked. Today’s map is the same for everyone and changes at midnight UK time; the archive is for unlimited practice. Old maps carry outdated borders and their makers’ language.")}</p>
+      <button type="button" onClick={onClose} style={{ marginTop: 8, fontSize: 14, fontWeight: 700, color: ACC, background: "none", border: "none", padding: 0, cursor: "pointer" }}>{t("Got it")}</button>
     </div>
   )
 }
@@ -145,30 +148,30 @@ function Round({ map, daily = false, day, onFinish, onNext, onArchive }:
             {hint
               ? <p style={{ margin: 0, fontSize: 13, color: T.text, display: "flex", gap: 6, lineHeight: 1.4 }}><Lightbulb size={16} color={ACC} style={{ flexShrink: 0, marginTop: 1 }} />{map.hint}</p>
               : <>
-                <span style={{ fontSize: 14, fontWeight: 600, color: T.text }}>What year was this map made?</span>
+                <span style={{ fontSize: 14, fontWeight: 600, color: T.text }}>{t("What year was this map made?")}</span>
                 <button type="button" onClick={() => setHint(true)}
                   style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 5, height: 32, padding: "0 12px", borderRadius: 999, border: `1px solid ${tint(ACC, 0.4)}`, background: tint(ACC, 0.08), color: ink(ACC, over(ACC, 0.08, T.void)), fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
-                  <Lightbulb size={14} /> Hint
+                  <Lightbulb size={14} /> {t("Hint")}
                 </button>
               </>}
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <Step label="10 years earlier" onClick={() => nudge(-10)} disabled={year <= MIN_YEAR}>−10</Step>
-            <Step label="1 year earlier" onClick={() => nudge(-1)} disabled={year <= MIN_YEAR}>−1</Step>
-            <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} aria-label="Your guess, as a year"
+            <Step label={t("10 years earlier")} onClick={() => nudge(-10)} disabled={year <= MIN_YEAR}>−10</Step>
+            <Step label={t("1 year earlier")} onClick={() => nudge(-1)} disabled={year <= MIN_YEAR}>−1</Step>
+            <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} aria-label={t("Your guess, as a year")}
               value={typed ?? String(year)}
               onFocus={e => { setTyped(String(year)); e.currentTarget.select() }}
               onChange={e => setTyped(e.target.value.replace(/\D/g, "").slice(0, 4))}
               onBlur={() => { if (typed !== null) { const n = Number(typed); if (n >= 1000) setYear(clampYear(n)); setTyped(null) } }}
               onKeyDown={e => { if (e.key === "Enter") { e.currentTarget.blur(); submit() } }}
               style={{ flex: 1, minWidth: 0, textAlign: "center", fontFamily: FONT.display, fontSize: 40, fontWeight: 700, lineHeight: 1, color: T.text, background: "transparent", border: "none", borderRadius: 10, padding: "4px 0" }} />
-            <Step label="1 year later" onClick={() => nudge(1)} disabled={year >= MAX_YEAR}>+1</Step>
-            <Step label="10 years later" onClick={() => nudge(10)} disabled={year >= MAX_YEAR}>+10</Step>
+            <Step label={t("1 year later")} onClick={() => nudge(1)} disabled={year >= MAX_YEAR}>+1</Step>
+            <Step label={t("10 years later")} onClick={() => nudge(10)} disabled={year >= MAX_YEAR}>+10</Step>
           </div>
 
           <div>
-            <input type="range" min={MIN_YEAR} max={MAX_YEAR} value={year} aria-label="Choose a year"
+            <input type="range" min={MIN_YEAR} max={MAX_YEAR} value={year} aria-label={t("Choose a year")}
               onChange={e => { setTyped(null); setYear(Number(e.target.value)) }}
               style={{ width: "100%", accentColor: ACC, margin: 0, height: 28 }} />
             {/* Century marks sit where those years fall on the slider. */}
@@ -179,7 +182,7 @@ function Round({ map, daily = false, day, onFinish, onNext, onArchive }:
             </div>
           </div>
 
-          <PrimaryButton accent={ACC} disabled={!ready} onClick={submit}>{ready ? `Guess ${typed && Number(typed) >= 1000 ? clampYear(Number(typed)) : year}` : "Loading the map…"}</PrimaryButton>
+          <PrimaryButton accent={ACC} disabled={!ready} onClick={submit}>{ready ? t("Guess {year}", { year: typed && Number(typed) >= 1000 ? clampYear(Number(typed)) : year }) : t("Loading the map…")}</PrimaryButton>
         </Tray>
       ) : (
         <Reveal map={map} guess={guess} daily={daily} day={day} onNext={onNext} onArchive={onArchive} />
@@ -240,18 +243,21 @@ function Reveal({ map, guess, daily, day, onNext, onArchive }:
           <div className="geo-micro" style={{ fontSize: 10, color: ACC }}>{verdict(delta)}</div>
           <div className="geo-display" style={{ fontSize: 48, lineHeight: 1, fontWeight: 700, color: ACC, marginTop: 4 }}>{map.year}</div>
           <div style={{ fontSize: 13, color: T.muted, marginTop: 4 }}>
-            You said <b style={{ color: T.text }}>{guess}</b> · {delta === 0 ? "exact!" : `${delta} year${delta === 1 ? "" : "s"} ${guess < map.year ? "early" : "late"}`}
+            {tr("You said {guess} · {off}", {
+              guess: <b style={{ color: T.text }}>{guess}</b>,
+              off: delta === 0 ? t("exact!") : guess < map.year ? t(["{n} year early", "{n} years early"], { n: delta }) : t(["{n} year late", "{n} years late"], { n: delta }),
+            })}
           </div>
         </div>
-        <HeaderStat accent={ACC}>{points.toLocaleString()} pts</HeaderStat>
+        <HeaderStat accent={ACC}>{t("{n} pts", { n: num(points) })}</HeaderStat>
       </div>
       <YearLine guess={guess} year={map.year} />
 
       <div>
-        <div style={{ fontSize: 13, fontWeight: 700, color: T.text, marginBottom: 6 }}>{map.referenceClues ? "How to date it" : "The clues in the ink"}</div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: T.text, marginBottom: 6 }}>{map.referenceClues ? t("How to date it") : t("The clues in the ink")}</div>
         <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: T.text, display: "flex", flexDirection: "column", gap: 7, lineHeight: 1.45 }}>
           {map.clues.map((c, i) => (
-            <li key={i}>{c.text}{c.source && <> <a href={c.source} target="_blank" rel="noopener" aria-label="Historical source" style={{ color: ACC }}><ExternalLink size={12} style={{ display: "inline", verticalAlign: "-1px" }} /></a></>}</li>
+            <li key={i}>{c.text}{c.source && <> <a href={c.source} target="_blank" rel="noopener" aria-label={t("Historical source")} style={{ color: ACC }}><ExternalLink size={12} style={{ display: "inline", verticalAlign: "-1px" }} /></a></>}</li>
           ))}
         </ul>
       </div>
@@ -259,23 +265,23 @@ function Reveal({ map, guess, daily, day, onNext, onArchive }:
       <div style={{ borderTop: `1px solid ${T.line}`, paddingTop: 10 }}>
         <button type="button" aria-expanded={about} onClick={() => setAbout(a => !a)}
           style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", padding: 0, fontSize: 13, fontWeight: 700, color: T.text, cursor: "pointer" }}>
-          About this map <ChevronDown size={16} style={{ transform: about ? "rotate(180deg)" : "none", transition: "transform .15s" }} />
+          {t("About this map")} <ChevronDown size={16} style={{ transform: about ? "rotate(180deg)" : "none", transition: "transform .15s" }} />
         </button>
         {about && (
           <div style={{ fontSize: 12, color: T.muted, lineHeight: 1.5, marginTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
             <div style={{ color: T.text }}>{map.title}</div>
             {(map.maker || map.publisher) && <div>{[map.maker, map.publisher].filter(Boolean).join(" · ")}</div>}
-            <div>{map.credit}. The game masks printed years; some scans are cropped.</div>
+            <div>{t("{credit}. The game masks printed years; some scans are cropped.", { credit: map.credit })}</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
-              <a href={map.source} target="_blank" rel="noopener" style={{ color: ACC, fontWeight: 600 }}>Original and date record ↗</a>
-              {map.rightsLink && <a href={map.rightsLink} target="_blank" rel="noopener" style={{ color: ACC }}>Reuse terms ↗</a>}
-              <a href={report} style={{ color: T.muted }}>Report a problem</a>
+              <a href={map.source} target="_blank" rel="noopener" style={{ color: ACC, fontWeight: 600 }}>{t("Original and date record ↗")}</a>
+              {map.rightsLink && <a href={map.rightsLink} target="_blank" rel="noopener" style={{ color: ACC }}>{t("Reuse terms ↗")}</a>}
+              <a href={report} style={{ color: T.muted }}>{t("Report a problem")}</a>
             </div>
           </div>
         )}
       </div>
 
-      {daily && <div style={{ fontSize: 13, color: T.muted }}>That’s today’s map. A new one arrives at midnight UK time.</div>}
+      {daily && <div style={{ fontSize: 13, color: T.muted }}>{t("That’s today’s map. A new one arrives at midnight UK time.")}</div>}
       {/* How far off, never the year: the daily map is everyone's puzzle today. */}
       <ShareResultButton accent={ACC} share={{
         date: daily ? day : undefined, points,
@@ -283,8 +289,8 @@ function Reveal({ map, guess, daily, day, onNext, onArchive }:
       }} />
       {/* The next step stays in reach while the clues scroll above it. */}
       <div style={{ position: "sticky", bottom: -16, margin: "0 -16px -16px", padding: "10px 16px 16px", background: T.surface, borderTop: `1px solid ${T.line}`, display: "flex", gap: 8 }}>
-        {onArchive && <SecondaryButton onClick={onArchive} style={{ flex: 1, width: "auto" }}>Archive</SecondaryButton>}
-        <PrimaryButton accent={ACC} onClick={onNext} style={{ flex: 2, width: "auto" }}>{daily ? "Practise on the archive →" : <><Shuffle size={16} /> Next map</>}</PrimaryButton>
+        {onArchive && <SecondaryButton onClick={onArchive} style={{ flex: 1, width: "auto" }}>{t("Archive")}</SecondaryButton>}
+        <PrimaryButton accent={ACC} onClick={onNext} style={{ flex: 2, width: "auto" }}>{daily ? t("Practise on the archive →") : <><Shuffle size={16} /> {t("Next map")}</>}</PrimaryButton>
       </div>
     </div>
   )
@@ -312,25 +318,25 @@ function Archive({ page, setPage, filter, setFilter, onPick, onRandom }:
 
   return (
     <div className="w-full mx-auto" style={{ maxWidth: 760, padding: "4px 16px 32px", display: "flex", flexDirection: "column", gap: 14 }}>
-      <PrimaryButton accent={ACC} onClick={onRandom}><Shuffle size={17} /> Play a random map</PrimaryButton>
+      <PrimaryButton accent={ACC} onClick={onRandom}><Shuffle size={17} /> {t("Play a random map")}</PrimaryButton>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-        {chip("all", "All")}{chip("unplayed", "New")}{chip("played", `Played · ${playedCount}`)}
+        {chip("all", t("All"))}{chip("unplayed", t("New"))}{chip("played", t("Played · {n}", { n: playedCount }))}
       </div>
       {shown.length === 0
-        ? <p style={{ fontSize: 14, color: T.muted, margin: "20px 0", textAlign: "center" }}>{filter === "played" ? "Maps you play show up here." : "You’ve played every map!"}</p>
+        ? <p style={{ fontSize: 14, color: T.muted, margin: "20px 0", textAlign: "center" }}>{filter === "played" ? t("Maps you play show up here.") : t("You’ve played every map!")}</p>
         : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
             {shown.map(({ m, i }) => {
               const g = played[m.id]
               return (
-                <button key={m.id} type="button" onClick={() => onPick(i)} className="geo-tap" aria-label={`Map ${mapNo(i)}${g !== undefined ? `, played, ${atlasScore(g, m.year)} points` : ""}`}
+                <button key={m.id} type="button" onClick={() => onPick(i)} className="geo-tap" aria-label={`${t("Map {no}", { no: mapNo(i) })}${g !== undefined ? t(", played, {n} points", { n: atlasScore(g, m.year) }) : ""}`}
                   style={{ textAlign: "left", padding: 0, borderRadius: 12, border: `1px solid ${T.line}`, background: T.surface, cursor: "pointer", overflow: "hidden" }}>
                   <Thumb map={m} />
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px" }}>
                     <span className="geo-mono" style={{ fontSize: 12, fontWeight: 700, color: T.text }}>#{mapNo(i)}</span>
                     {g !== undefined
                       ? <span className="geo-mono" style={{ fontSize: 12, fontWeight: 700, color: ACC }}>{atlasScore(g, m.year)}</span>
-                      : <span style={{ fontSize: 11, fontWeight: 700, color: T.muted }}>NEW</span>}
+                      : <span style={{ fontSize: 11, fontWeight: 700, color: T.muted }}>{t("NEW")}</span>}
                   </div>
                 </button>
               )
@@ -339,12 +345,12 @@ function Archive({ page, setPage, filter, setFilter, onPick, onRandom }:
         )}
       {pages > 1 && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, fontSize: 14, color: T.text }}>
-          <button type="button" aria-label="Previous page" disabled={p === 0} onClick={() => go(p - 1)} style={pagerBtn(p === 0)}><ChevronLeft size={20} /></button>
+          <button type="button" aria-label={t("Previous page")} disabled={p === 0} onClick={() => go(p - 1)} style={pagerBtn(p === 0)}><ChevronLeft size={20} /></button>
           <span className="geo-mono">{p + 1} / {pages}</span>
-          <button type="button" aria-label="Next page" disabled={p === pages - 1} onClick={() => go(p + 1)} style={pagerBtn(p === pages - 1)}><ChevronRight size={20} /></button>
+          <button type="button" aria-label={t("Next page")} disabled={p === pages - 1} onClick={() => go(p + 1)} style={pagerBtn(p === pages - 1)}><ChevronRight size={20} /></button>
         </div>
       )}
-      <p style={{ margin: 0, fontSize: 12, color: T.muted, textAlign: "center" }}>Scans courtesy of the Library of Congress and the David Rumsey Map Collection, Stanford University Libraries.</p>
+      <p style={{ margin: 0, fontSize: 12, color: T.muted, textAlign: "center" }}>{t("Scans courtesy of the Library of Congress and the David Rumsey Map Collection, Stanford University Libraries.")}</p>
     </div>
   )
 }
@@ -390,7 +396,7 @@ function Thumb({ map }: { map: AtlasMap }) {
       <canvas ref={ref} aria-hidden style={{ width: "100%", height: "100%", display: "block" }} />
       {state !== "loaded" && (
         <span className={state === "idle" ? "animate-pulse" : undefined} style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 11, color: T.dim, background: state === "idle" ? tint(T.line, 0.35) : undefined }}>
-          {state === "error" ? "Preview unavailable" : ""}
+          {state === "error" ? t("Preview unavailable") : ""}
         </span>
       )}
     </div>

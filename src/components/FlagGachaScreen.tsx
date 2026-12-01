@@ -23,7 +23,8 @@ import {
   rarityOf, readGacha, setBadgeId, setById, setProgress, setsOfAlbum, sparesOf, spendBonus, totalCollected, trade,
 } from "../utils/gacha"
 import type { Album, GachaSave, GachaSet, Rarity, SetProgress } from "../utils/gacha"
-import { nameOf } from "../i18n/places"
+import { countryName, nameOf } from "../i18n/places"
+import { t, msg, lang } from "../i18n"
 
 // The same sign-in card as the You tab and Settings, loaded only when opened.
 const AccountCard = lazy(() => import("./AccountCard"))
@@ -40,10 +41,10 @@ type Gifts =
 /** Why a gift pull didn't open, in words. Nothing was spent here. */
 function giftPullError(e: unknown): string {
   const kind = e instanceof GiftError ? e.kind : "offline"
-  if (kind === "no_pulls") return "Your gift pulls are used up."
-  if (kind === "signed_out") return "Sign in again to use your gift pulls."
-  if (kind === "unavailable") return "Gift pulls aren’t available right now."
-  return "Couldn’t open a gift pull. Check your connection and try again."
+  if (kind === "no_pulls") return t("Your gift pulls are used up.")
+  if (kind === "signed_out") return t("Sign in again to use your gift pulls.")
+  if (kind === "unavailable") return t("Gift pulls aren’t available right now.")
+  return t("Couldn’t open a gift pull. Check your connection and try again.")
 }
 
 function PullError({ children }: { children: string }) {
@@ -59,7 +60,7 @@ function PullError({ children }: { children: string }) {
 // Rarity itself is in src/utils/gacha.ts (rarityOf). Palette tokens only:
 // ochre, sky and ink-grey.
 const RARITY_COLOR: Record<Rarity, string> = { legendary: T.gold, rare: T.cyan, common: T.muted }
-const RARITY_LABEL: Record<Rarity, string> = { legendary: "Legendary", rare: "Rare", common: "Common" }
+const RARITY_LABEL: Record<Rarity, string> = { legendary: msg("Legendary"), rare: msg("Rare"), common: msg("Common") }
 
 // ── what a flag shows ───────────────────────────────────────────────────────
 // Country flags draw with FlagImage (self-hosted, with CDN fallbacks); a
@@ -67,7 +68,10 @@ const RARITY_LABEL: Record<Rarity, string> = { legendary: "Legendary", rare: "Ra
 interface Item {
   album: string
   code: string
+  /** English (searched as well as the shown name). */
   name: string
+  /** The name shown, in the language in use: a country's from places.ts; a region's stays English. */
+  label: string
   /** A regional flag's picture; null for a country (FlagImage draws it). */
   img: string | null
   /** The country's region, or the subdivision's country. */
@@ -81,12 +85,14 @@ function itemOf(album: string, code: string): Item {
   const rarity = rarityOf(album, code)
   if (album === COUNTRIES) {
     const f = FLAG_BY.get(code)
-    return { album, code, name: f?.name ?? code, img: null, where: f?.region ?? "", fact: f?.funFact ?? "", rarity }
+    return { album, code, name: f?.name ?? code, label: f ? nameOf(f) : code, img: null, where: t(f?.region ?? ""), fact: f?.funFact ?? "", rarity }
   }
   const s = SUB_BY.get(code)
-  return { album, code, name: s?.name ?? code, img: s?.flagUrl ?? null, where: s?.countryName ?? "", fact: albumById(album)?.about ?? "", rarity }
+  const about = albumById(album)?.about
+  return { album, code, name: s?.name ?? code, label: s?.name ?? code, img: s?.flagUrl ?? null,
+    where: s ? countryName(s.countryCode, s.countryName) : "", fact: about ? t(about) : "", rarity }
 }
-const byName = (a: Item, b: Item) => a.name.localeCompare(b.name)
+const byName = (a: Item, b: Item) => a.label.localeCompare(b.label, lang())
 const SET_ITEMS = new Map<string, Item[]>()
 /** A set's flags, A to Z. */
 function itemsOf(set: GachaSet): Item[] {
@@ -94,8 +100,14 @@ function itemsOf(set: GachaSet): Item[] {
   if (!list) { list = set.codes.map(c => itemOf(set.album, c)).sort(byName); SET_ITEMS.set(set.id, list) }
   return list
 }
-/** "countries", "US states": what a count of an album's flags is of. */
+/** "countries", "US states": what a count of an album's flags is of (English, for the share text). */
 const nounOf = (a: Album) => (a.id === COUNTRIES ? "countries" : a.name)
+/** The same, shown: "countries", "US-Bundesstaaten". */
+const nounShown = (a: Album) => (a.id === COUNTRIES ? t("countries") : t(a.name))
+/** An album's tab: its country's name, or "Countries". */
+const tabOf = (a: Album) => (a.country ? countryName(a.country, a.tab) : t(a.tab))
+/** "3 of 50 US states collected" */
+const collectedLine = (a: Album, n: number, total: number) => t("{n} of {total} {noun} collected", { n, total, noun: nounShown(a) })
 
 function SubFlag({ src, style }: { src: string; style: CSSProperties }) {
   const [bad, setBad] = useState(false)
@@ -162,10 +174,10 @@ function SetLine({ p, heading }: { p: SetProgress; heading: "h2" | "h3" }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <BadgeFace icon={b?.icon ?? "flag"} earned={done} size={24} />
-        <H className="geo-display" style={{ flex: 1, minWidth: 0, margin: 0, fontWeight: 700, fontSize: heading === "h2" ? 15 : 14, lineHeight: 1.25, color: T.text, overflowWrap: "anywhere" }}>{p.set.name}</H>
+        <H className="geo-display" style={{ flex: 1, minWidth: 0, margin: 0, fontWeight: 700, fontSize: heading === "h2" ? 15 : 14, lineHeight: 1.25, color: T.text, overflowWrap: "anywhere" }}>{t(p.set.name)}</H>
         <span style={{ fontFamily: FONT.mono, fontSize: 12, color: done ? ink(T.gold) : T.muted, flexShrink: 0 }}>{p.have}<span style={{ color: done ? ink(T.gold) : T.dim }}>/{p.total}</span></span>
       </div>
-      <Bar thin have={p.have} total={p.total} label={`${p.set.name}: ${p.have} of ${p.total} collected${done ? `, badge earned: ${b?.title ?? "set complete"}` : ""}`} />
+      <Bar thin have={p.have} total={p.total} label={`${t("{set}: {n} of {total} collected", { set: t(p.set.name), n: p.have, total: p.total })}${done ? t(", badge earned: {badge}", { badge: b?.title ? t(b.title) : t("set complete") }) : ""}`} />
     </div>
   )
 }
@@ -199,7 +211,7 @@ function Sheet({ title, onClose, children, footer }: { title: string; onClose: (
         <div style={{ display: "flex", alignItems: "center", gap: 8, paddingBottom: 8 }}>
           <h2 id="gacha-sheet-title" ref={head} tabIndex={-1} className="geo-display"
             style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 17, fontWeight: 700, color: T.text, outline: "none", overflowWrap: "anywhere" }}>{title}</h2>
-          <button type="button" onClick={() => close.current()} aria-label="Close" className="geo-tap"
+          <button type="button" onClick={() => close.current()} aria-label={t("Close")} className="geo-tap"
             style={{ width: 44, height: 44, borderRadius: 999, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: T.surface, border: `1px solid ${T.line}`, color: T.muted }}>
             <X size={20} strokeWidth={1.6} aria-hidden />
           </button>
@@ -219,9 +231,9 @@ const ROW: CSSProperties = {
 
 function AlbumSheet({ save, chosen, onChoose, onClose }: { save: GachaSave; chosen: string; onChoose: (id: string) => void; onClose: () => void }) {
   return (
-    <Sheet title="Choose an album" onClose={onClose}>
+    <Sheet title={t("Choose an album")} onClose={onClose}>
       <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.5, color: T.muted }}>
-        Pulls come from this album. Each album keeps its own collection.
+        {t("Pulls come from this album. Each album keeps its own collection.")}
       </p>
       <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {ALBUMS.map(a => {
@@ -232,8 +244,8 @@ function AlbumSheet({ save, chosen, onChoose, onClose }: { save: GachaSave; chos
               <button type="button" aria-pressed={on} onClick={() => onChoose(a.id)} style={ROW}>
                 <AlbumCover album={a} />
                 <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-                  <span style={{ fontSize: 15, fontWeight: 600 }}>{a.name}</span>
-                  <span style={{ fontSize: 12, color: T.muted }}>{have >= total ? `All ${total} collected` : `${have} of ${total} collected`}</span>
+                  <span style={{ fontSize: 15, fontWeight: 600 }}>{t(a.name)}</span>
+                  <span style={{ fontSize: 12, color: T.muted }}>{have >= total ? t("All {n} collected", { n: total }) : t("{n} of {total} collected", { n: have, total })}</span>
                   <Bar have={have} total={total} />
                 </span>
                 <span aria-hidden style={{ width: 24, flexShrink: 0, display: "flex", justifyContent: "center" }}>
@@ -257,27 +269,27 @@ function TradeSheet({ save, album, onTrade, onClose }: { save: GachaSave; album:
   const [q, setQ] = useState("")
   const missing = useMemo(() => missingIn(save, album.id).map(c => itemOf(album.id, c)).sort(byName), [save, album.id])
   // A country is found by its English name or its name in the language in use.
-  const shown = q.trim() ? missing.filter(i => plain(i.name).includes(plain(q.trim())) || plain(nameOf(i)).includes(plain(q.trim()))) : missing
+  const shown = q.trim() ? missing.filter(i => plain(i.name).includes(plain(q.trim())) || plain(i.label).includes(plain(q.trim()))) : missing
   const picked = missing.find(i => i.code === pick)
   const spares = sparesOf(save)
   return (
-    <Sheet title={`Trade ${TRADE_COST} spares for a flag`} onClose={onClose}
+    <Sheet title={t("Trade {n} spares for a flag", { n: TRADE_COST })} onClose={onClose}
       footer={
         <PrimaryButton onClick={() => { if (picked) onTrade(picked.code) }} disabled={!picked} accent={ACCENT.codex}>
-          {picked ? `Trade for ${picked.name}` : "Choose a flag first"}
+          {picked ? t("Trade for {flag}", { flag: picked.label }) : t("Choose a flag first")}
         </PrimaryButton>
       }>
       <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.5, color: T.muted }}>
-        You have {spares} spares. Pick a flag you’re missing; you’ll see it when it’s revealed.
+        {t("You have {n} spares. Pick a flag you’re missing; you’ll see it when it’s revealed.", { n: spares })}
       </p>
       {missing.length > 12 && (
         <label style={{ display: "block", marginBottom: 8 }}>
-          <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: T.text, marginBottom: 4 }}>Find a flag</span>
+          <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: T.text, marginBottom: 4 }}>{t("Find a flag")}</span>
           <input type="search" value={q} onChange={e => setQ(e.target.value)} autoComplete="off" spellCheck={false}
             style={{ width: "100%", minWidth: 0, height: 44, padding: "0 12px", borderRadius: 10, border: `1px solid ${T.lineHi}`, background: T.bg, color: T.text, fontSize: 16 }} />
         </label>
       )}
-      <ul aria-label={`Flags missing from ${album.name}`} style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      <ul aria-label={t("Flags missing from {album}", { album: t(album.name) })} style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {shown.map(i => {
           const on = i.code === pick
           return (
@@ -286,7 +298,7 @@ function TradeSheet({ save, album, onTrade, onClose }: { save: GachaSave; album:
                 style={{ ...ROW, minHeight: 48, background: on ? tint(ACCENT.codex, 0.1) : "transparent", borderRadius: on ? 8 : 0 }}>
                 <span aria-hidden style={{ width: 36, height: 24, borderRadius: 4, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
                   border: `1px solid ${T.line}`, background: tint(T.muted, 0.08), color: T.dim, fontSize: 13 }}>?</span>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: on ? 600 : 400 }}>{i.name}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: on ? 600 : 400 }}>{i.label}</span>
                 {album.id === COUNTRIES && <span style={{ fontSize: 12, color: T.muted, flexShrink: 0 }}>{i.where}</span>}
                 <span aria-hidden style={{ width: 20, flexShrink: 0, display: "flex", justifyContent: "center" }}>
                   {on && <Check size={18} strokeWidth={2} color={ink(ACCENT.codex)} />}
@@ -296,7 +308,7 @@ function TradeSheet({ save, album, onTrade, onClose }: { save: GachaSave; album:
           )
         })}
       </ul>
-      {shown.length === 0 && <p role="status" style={{ margin: "8px 0", fontSize: 13, color: T.muted }}>No missing flag matches “{q.trim()}”.</p>}
+      {shown.length === 0 && <p role="status" style={{ margin: "8px 0", fontSize: 13, color: T.muted }}>{t("No missing flag matches “{q}”.", { q: q.trim() })}</p>}
     </Sheet>
   )
 }
@@ -305,13 +317,13 @@ function TradeSheet({ save, album, onTrade, onClose }: { save: GachaSave; album:
 function FlagSheet({ item, onClose }: { item: Item; onClose: () => void }) {
   const rc = RARITY_COLOR[item.rarity]
   return (
-    <Sheet title={item.name} onClose={onClose}>
+    <Sheet title={item.label} onClose={onClose}>
       <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingBottom: 4 }}>
         <div style={{ height: 160, borderRadius: 12, overflow: "hidden", border: `2px solid ${rc}`, background: item.img ? T.surfaceHi : T.surface, padding: item.img ? 12 : 0 }}>
           <FlagPic item={item} />
         </div>
         <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-          <span className="geo-micro" style={{ fontSize: 11, padding: "4px 8px", borderRadius: 999, color: ink(rc, over(rc, 0.12, T.surface)), background: tint(rc, 0.12), border: `1px solid ${tint(rc, 0.4)}` }}>{RARITY_LABEL[item.rarity]}</span>
+          <span className="geo-micro" style={{ fontSize: 11, padding: "4px 8px", borderRadius: 999, color: ink(rc, over(rc, 0.12, T.surface)), background: tint(rc, 0.12), border: `1px solid ${tint(rc, 0.4)}` }}>{t(RARITY_LABEL[item.rarity])}</span>
           <span style={{ fontSize: 13, color: T.muted }}>{item.where}</span>
         </div>
         {item.fact && <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: T.text }}>{item.fact}</p>}
@@ -325,9 +337,9 @@ function BadgeSheet({ save, onClose }: { save: GachaSave; onClose: () => void })
   const all = GACHA_SETS.map(s => setProgress(save, s))
   const earned = all.filter(p => p.left === 0).length
   return (
-    <Sheet title="Set badges" onClose={onClose}>
+    <Sheet title={t("Set badges")} onClose={onClose}>
       <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.5, color: T.muted }}>
-        {earned} of {all.length} earned. Finish a set to earn its badge; badges show on your profile too.
+        {t("{n} of {total} earned. Finish a set to earn its badge; badges show on your profile too.", { n: earned, total: all.length })}
       </p>
       <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {all.map(p => {
@@ -337,11 +349,11 @@ function BadgeSheet({ save, onClose }: { save: GachaSave; onClose: () => void })
             <li key={p.set.id} style={{ ...ROW, cursor: "default", minHeight: 52 }}>
               <BadgeFace icon={b?.icon ?? "flag"} earned={done} size={32} />
               <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-                <span style={{ fontSize: 15, fontWeight: 600, overflowWrap: "anywhere" }}>{b?.title ?? p.set.name}</span>
-                <span style={{ fontSize: 12, color: T.muted, overflowWrap: "anywhere" }}>{p.set.name}</span>
+                <span style={{ fontSize: 15, fontWeight: 600, overflowWrap: "anywhere" }}>{t(b?.title ?? p.set.name)}</span>
+                <span style={{ fontSize: 12, color: T.muted, overflowWrap: "anywhere" }}>{t(p.set.name)}</span>
               </span>
               <span style={{ fontFamily: FONT.mono, fontSize: 12, flexShrink: 0, color: done ? ink(T.gold, T.surface) : T.muted }}>
-                {done ? "Earned" : <>{p.have}<span style={{ color: T.dim }}>/{p.total}</span></>}
+                {done ? t("Earned") : <>{p.have}<span style={{ color: T.dim }}>/{p.total}</span></>}
               </span>
             </li>
           )
@@ -354,11 +366,11 @@ function BadgeSheet({ save, onClose }: { save: GachaSave; onClose: () => void })
 /** Sign in (the app's own account card) for the sign-up bonus. */
 function SignInSheet({ onClose }: { onClose: () => void }) {
   return (
-    <Sheet title={`Sign in for ${SIGNUP_BONUS_PULLS} bonus pulls`} onClose={onClose}>
+    <Sheet title={t("Sign in for {n} bonus pulls", { n: SIGNUP_BONUS_PULLS })} onClose={onClose}>
       <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.5, color: T.muted }}>
-        Your {SIGNUP_BONUS_PULLS} bonus pulls are added once, the first time you sign in.
+        {t("Your {n} bonus pulls are added once, the first time you sign in.", { n: SIGNUP_BONUS_PULLS })}
       </p>
-      <Suspense fallback={<p role="status" style={{ margin: 0, fontSize: 13, color: T.muted }}>Loading sign-in…</p>}>
+      <Suspense fallback={<p role="status" style={{ margin: 0, fontSize: 13, color: T.muted }}>{t("Loading sign-in…")}</p>}>
         <AccountCard compact />
       </Suspense>
     </Sheet>
@@ -395,7 +407,7 @@ function AlbumTabs({ value, save, onChange }: { value: string; save: GachaSave; 
   }
   const done = new Set(completedSets(save))
   return (
-    <div ref={row} role="tablist" aria-label="Albums" className="gacha-chips"
+    <div ref={row} role="tablist" aria-label={t("Albums")} className="gacha-chips"
       style={{ position: "relative", display: "flex", gap: 6, overflowX: "auto", margin: "0 -16px", padding: "6px 16px" }}>
       {ALBUMS.map((a, i) => {
         const on = a.id === value
@@ -407,8 +419,8 @@ function AlbumTabs({ value, save, onChange }: { value: string; save: GachaSave; 
             style={{ position: "relative", flexShrink: 0, height: 32, padding: "0 12px", borderRadius: 999, display: "inline-flex", alignItems: "center", gap: 4,
               fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", cursor: "pointer",
               color: on ? ink(ACCENT.codex, wash) : T.text, background: on ? wash : T.surface, border: `1px solid ${on ? ACCENT.codex : T.line}` }}>
-            {a.tab}
-            {done.has(a.id === COUNTRIES ? "world" : a.id) && <Check size={13} strokeWidth={2} color={ink(T.gold, on ? wash : T.surface)} aria-label="complete" role="img" />}
+            {tabOf(a)}
+            {done.has(a.id === COUNTRIES ? "world" : a.id) && <Check size={13} strokeWidth={2} color={ink(T.gold, on ? wash : T.surface)} aria-label={t("complete")} role="img" />}
           </button>
         )
       })}
@@ -420,11 +432,11 @@ function AlbumTabs({ value, save, onChange }: { value: string; save: GachaSave; 
 function BadgesButton({ save, onOpen }: { save: GachaSave; onOpen: () => void }) {
   const earned = completedSets(save).length
   return (
-    <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-label={`Set badges: ${earned} of ${GACHA_SETS.length} earned`}
+    <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-label={t("Set badges: {n} of {total} earned", { n: earned, total: GACHA_SETS.length })}
       style={{ minHeight: 44, padding: "0 0 0 8px", display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "none", cursor: "pointer",
         fontSize: 13, fontWeight: 600, color: T.text }}>
       <Award size={16} strokeWidth={1.6} color={ink(T.gold)} aria-hidden />
-      Badges
+      {t("Badges")}
       <span style={{ fontFamily: FONT.mono, fontSize: 12, color: ink(T.gold) }}>{earned}<span style={{ color: T.dim }}>/{GACHA_SETS.length}</span></span>
       <ChevronRight size={15} strokeWidth={1.6} absoluteStrokeWidth color={T.muted} aria-hidden />
     </button>
@@ -440,12 +452,12 @@ function Tiles({ items, have, onOpen }: { items: Item[]; have: Set<string>; onOp
         if (!got) {
           // A mystery tile: there, but quieter than the flags.
           return (
-            <div key={item.code} role="img" aria-label="Not collected yet"
+            <div key={item.code} role="img" aria-label={t("Not collected yet")}
               style={{ ...tile, border: `1px solid ${tint(T.line, 0.6)}`, background: tint(T.muted, 0.05), display: "flex", alignItems: "center", justifyContent: "center", color: T.lineHi, fontSize: 13 }}>?</div>
           )
         }
         return (
-          <button key={item.code} type="button" onClick={() => onOpen(item)} aria-haspopup="dialog" aria-label={`${item.name}, ${RARITY_LABEL[item.rarity]}`}
+          <button key={item.code} type="button" onClick={() => onOpen(item)} aria-haspopup="dialog" aria-label={`${item.label}, ${t(RARITY_LABEL[item.rarity])}`}
             style={{ ...tile, cursor: "pointer", border: `1px solid ${tint(RARITY_COLOR[item.rarity], 0.7)}`, background: item.img ? T.surfaceHi : "#fff" }}>
             <FlagPic item={item} />
           </button>
@@ -466,7 +478,7 @@ function Collection({ save, album, onOpen }: { save: GachaSave; album: Album; on
         {regions.length === 0 && <Tiles items={itemsOf(whole)} have={have} onOpen={onOpen} />}
       </div>
       {regions.map(set => (
-        <section key={set.id} aria-label={set.name} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <section key={set.id} aria-label={t(set.name)} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <SetLine p={setProgress(save, set)} heading="h3" />
           <Tiles items={itemsOf(set)} have={have} onOpen={onOpen} />
         </section>
@@ -653,8 +665,8 @@ export default function FlagGachaScreen({ onBack }: Props) {
       setBusy(false)
     }
   }
-  const pullLabel = (idle: string) => (busy ? "Opening a gift pull…" : idle)
-  const again = unlimited ? "Pull again" : `Pull again (${left})`
+  const pullLabel = (idle: string) => (busy ? t("Opening a gift pull…") : idle)
+  const again = unlimited ? t("Pull again") : t("Pull again ({n})", { n: left })
 
   // Trade TRADE_COST spares for a missing flag of the player's choosing.
   const tradeFor = (code: string) => {
@@ -694,21 +706,22 @@ export default function FlagGachaScreen({ onBack }: Props) {
     const have = collectedIn(save, a.id).length
     const done = reveal.sets.map(id => setById(id)).filter((s): s is GachaSet => !!s)
     const bits = done.length ? 28 : r === "legendary" ? 22 : r === "rare" ? 12 : 0
-    const how = reveal.traded ? "Traded in" : reveal.dupe ? "Duplicate" : "New"
+    const rarity = t(RARITY_LABEL[r])
+    const eyebrow = reveal.traded ? t("{rarity}, traded in", { rarity }) : reveal.dupe ? t("{rarity}, duplicate", { rarity }) : t("{rarity}, new", { rarity })
     return (
       <div className="gacha-root min-h-screen flex flex-col" style={{ background: T.bg }}>
         <style>{GACHA_CSS}</style>
-        <ScreenHeader title="Flag Gacha" subtitle={reveal.traded ? "Your trade" : "Your pull"} onBack={onBack}
+        <ScreenHeader title={t("Flag Gacha")} subtitle={reveal.traded ? t("Your trade") : t("Your pull")} onBack={onBack}
           right={<HeaderStat accent={ACCENT.codex}>{save.xp} XP</HeaderStat>} />
         <div key={reveal.n} className={`w-full max-w-sm mx-auto px-5 pb-8${skip ? " gacha-skip" : ""}`}
           style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, ["--rc" as string]: rc, ["--rt" as string]: tint(rc, 0.14) }}>
           <div className="gacha-later">
             <ResultHeader icon="gift" accent={rc}
-              eyebrow={`${RARITY_LABEL[r]}, ${how.toLowerCase()}`}
-              title={reveal.item.name}
-              score={reveal.dupe ? `+${XP_DUPE} XP and 1 spare (already collected)` : `${have} of ${a.codes.length} ${nounOf(a)} collected`} />
+              eyebrow={eyebrow}
+              title={reveal.item.label}
+              score={reveal.dupe ? t("+{xp} XP and 1 spare (already collected)", { xp: XP_DUPE }) : collectedLine(a, have, a.codes.length)} />
           </div>
-          <button type="button" className="gacha-stage" onClick={() => setSkip(true)} aria-label={`Your ${reveal.traded ? "trade" : "pull"}: ${reveal.item.name}`}
+          <button type="button" className="gacha-stage" onClick={() => setSkip(true)} aria-label={reveal.traded ? t("Your trade: {flag}", { flag: reveal.item.label }) : t("Your pull: {flag}", { flag: reveal.item.label })}
             style={{ position: "relative", width: 260, maxWidth: "100%", height: 252, padding: 0, background: "transparent", border: "none", cursor: skip ? "default" : "pointer" }}>
             {bits > 0 && (
               <span className="gacha-burst" aria-hidden>
@@ -749,8 +762,8 @@ export default function FlagGachaScreen({ onBack }: Props) {
                   <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <BadgeFace icon={b?.icon ?? "flag"} earned size={44} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text, overflowWrap: "anywhere" }}>{s.name} complete: new badge</div>
-                      <div style={{ fontSize: 13, color: ink(T.gold, over(T.gold, 0.1)), marginTop: 2 }}>{b?.title}</div>
+                      <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text, overflowWrap: "anywhere" }}>{t("{set} complete: new badge", { set: t(s.name) })}</div>
+                      <div style={{ fontSize: 13, color: ink(T.gold, over(T.gold, 0.1)), marginTop: 2 }}>{b?.title ? t(b.title) : null}</div>
                     </div>
                   </div>
                 )
@@ -760,12 +773,12 @@ export default function FlagGachaScreen({ onBack }: Props) {
           <div className="gacha-later" style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
             {left > 0
               ? <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex}>{pullLabel(again)}</PrimaryButton>
-              : <PrimaryButton onClick={() => { setReveal(null); setPullError(null) }} accent={ACCENT.codex}>Done</PrimaryButton>}
+              : <PrimaryButton onClick={() => { setReveal(null); setPullError(null) }} accent={ACCENT.codex}>{t("Done")}</PrimaryButton>}
             {pullError && <PullError>{pullError}</PullError>}
             {/* A random pull, so naming the flag spoils nothing. */}
             <ShareResultButton accent={ACCENT.codex}
               share={{ score: `${RARITY_LABEL[r]} pull: ${reveal.item.name}`, details: [`${have}/${a.codes.length} ${nounOf(a)}`, ...done.map(s => `${s.name} complete`)] }} />
-            <SecondaryButton onClick={() => { setReveal(null); setPullError(null); setView(a.id); setBrowse(true) }}>Collection</SecondaryButton>
+            <SecondaryButton onClick={() => { setReveal(null); setPullError(null); setView(a.id); setBrowse(true) }}>{t("Collection")}</SecondaryButton>
           </div>
         </div>
       </div>
@@ -775,7 +788,7 @@ export default function FlagGachaScreen({ onBack }: Props) {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
       <style>{GACHA_CSS}</style>
-      <ScreenHeader title="Flag Gacha" subtitle="One free pull a day" onBack={onBack}
+      <ScreenHeader title={t("Flag Gacha")} subtitle={t("One free pull a day")} onBack={onBack}
         right={<HeaderStat accent={ACCENT.codex}>{save.xp} XP</HeaderStat>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "4px 16px 24px", gap: 12, width: "100%", maxWidth: 640, margin: "0 auto" }}>
@@ -784,12 +797,12 @@ export default function FlagGachaScreen({ onBack }: Props) {
             {/* The album pulls come from (tap to choose another), and spares. */}
             <div style={{ ...CARD, padding: 0, overflow: "hidden" }}>
               <button type="button" onClick={() => setSheet({ kind: "albums" })} aria-haspopup="dialog"
-                aria-label={`Pulling from ${album.name}: ${albumHave} of ${album.codes.length} collected. Change album`}
+                aria-label={t("Pulling from {album}: {n} of {total} collected. Change album", { album: t(album.name), n: albumHave, total: album.codes.length })}
                 className="geo-row"
                 style={{ width: "100%", minHeight: 56, padding: "12px 16px", textAlign: "left", display: "flex", flexDirection: "column", gap: 8, cursor: "pointer", color: T.text, background: "transparent", border: "none" }}>
                 <span style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
                   <AlbumCover album={album} small />
-                  <span className="geo-display" style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 15, lineHeight: 1.25, color: T.text, overflowWrap: "anywhere" }}>{album.name}</span>
+                  <span className="geo-display" style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 15, lineHeight: 1.25, color: T.text, overflowWrap: "anywhere" }}>{t(album.name)}</span>
                   <span style={{ fontFamily: FONT.mono, fontSize: 12, color: ink(ACCENT.codex), flexShrink: 0 }}>{albumHave}<span style={{ color: T.dim }}>/{album.codes.length}</span></span>
                   <ChevronRight size={16} color={T.muted} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />
                 </span>
@@ -799,14 +812,14 @@ export default function FlagGachaScreen({ onBack }: Props) {
               <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 52, padding: "4px 8px 4px 16px", borderTop: `1px solid ${T.line}` }}>
                 <Layers size={16} strokeWidth={1.6} color={ACCENT.codex} aria-hidden style={{ flexShrink: 0 }} />
                 <span style={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.4, color: T.muted }}>
-                  <strong style={{ fontWeight: 700, color: T.text }}>{spares} {spares === 1 ? "spare" : "spares"}</strong>
-                  {" · "}{albumLeft === 0 ? "album complete" : `trade ${TRADE_COST} for any flag`}
+                  <strong style={{ fontWeight: 700, color: T.text }}>{t(["{n} spare", "{n} spares"], { n: spares })}</strong>
+                  {" · "}{albumLeft === 0 ? t("album complete") : t("trade {n} for any flag", { n: TRADE_COST })}
                 </span>
                 {albumLeft > 0 && spares >= TRADE_COST && (
-                  <button type="button" onClick={() => setSheet({ kind: "trade" })} aria-haspopup="dialog" aria-label={`Trade ${TRADE_COST} spares for a flag`}
+                  <button type="button" onClick={() => setSheet({ kind: "trade" })} aria-haspopup="dialog" aria-label={t("Trade {n} spares for a flag", { n: TRADE_COST })}
                     style={{ minHeight: 36, padding: "0 16px", borderRadius: 999, flexShrink: 0, fontWeight: 700, fontSize: 13, cursor: "pointer",
                       color: T.onAccent, background: ink(ACCENT.codex, T.onAccent), border: `1px solid ${ink(ACCENT.codex, T.onAccent)}` }}>
-                    Trade
+                    {t("Trade")}
                   </button>
                 )}
               </div>
@@ -816,19 +829,19 @@ export default function FlagGachaScreen({ onBack }: Props) {
               <div style={{ width: 96, height: 96, marginBottom: 4, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(ACCENT.codex, 0.1), border: `2px dashed ${tint(ACCENT.codex, 0.4)}` }}><LineIcon name="gift" size={40} color={ACCENT.codex} /></div>
               {left > 0 ? (
                 <>
-                  <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex} style={{ maxWidth: 280 }}>{pullLabel("Pull a flag")}</PrimaryButton>
+                  <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex} style={{ maxWidth: 280 }}>{pullLabel(t("Pull a flag"))}</PrimaryButton>
                   <div className="geo-mono" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, color: T.muted }}>
                     {!!giftCount && !unlimited && <Gift size={13} strokeWidth={1.6} color={ACCENT.codex} aria-hidden />}
                     {pullsText(save.tokens, giftCount, bonus, unlimited)}
                   </div>
                 </>
               ) : checking ? (
-                <div role="status" aria-busy="true" style={{ color: T.muted, fontSize: 13 }}>Checking your pulls…</div>
+                <div role="status" aria-busy="true" style={{ color: T.muted, fontSize: 13 }}>{t("Checking your pulls…")}</div>
               ) : (
                 <div style={{ textAlign: "center" }}>
-                  <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text }}>Out of pulls</div>
+                  <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text }}>{t("Out of pulls")}</div>
                   <div style={{ color: T.muted, fontSize: 12, marginTop: 4 }}>
-                    {giftCount === 0 && pullError ? "You’ve used every gift pull. " : ""}Come back tomorrow for a free pull.
+                    {giftCount === 0 && pullError ? `${t("You’ve used every gift pull.")} ` : ""}{t("Come back tomorrow for a free pull.")}
                   </div>
                 </div>
               )}
@@ -836,7 +849,7 @@ export default function FlagGachaScreen({ onBack }: Props) {
                 <div role="status" style={{ display: "inline-flex", alignItems: "center", gap: 6, maxWidth: "100%", padding: "6px 12px", borderRadius: 12, fontSize: 12, lineHeight: 1.4, fontWeight: 600, color: T.text,
                   background: tint(ACCENT.codex, 0.1), border: `1px solid ${tint(ACCENT.codex, 0.3)}` }}>
                   <Gift size={15} strokeWidth={1.6} color={ACCENT.codex} aria-hidden />
-                  +{SIGNUP_BONUS_PULLS} bonus pulls for connecting your email
+                  {t("+{n} bonus pulls for connecting your email", { n: SIGNUP_BONUS_PULLS })}
                 </div>
               )}
               {offerBonus && (
@@ -844,11 +857,11 @@ export default function FlagGachaScreen({ onBack }: Props) {
                   style={{ minHeight: 44, padding: "0 8px", display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "none", cursor: "pointer",
                     fontSize: 13, fontWeight: 600, color: ink(ACCENT.codex) }}>
                   <Gift size={15} strokeWidth={1.6} aria-hidden />
-                  Sign in to get {SIGNUP_BONUS_PULLS} bonus pulls
+                  {t("Sign in to get {n} bonus pulls", { n: SIGNUP_BONUS_PULLS })}
                 </button>
               )}
               {pullError && !(left === 0 && giftCount === 0) && <PullError>{pullError}</PullError>}
-              <SecondaryButton onClick={() => { setView(albumId); setBrowse(true) }} style={{ maxWidth: 280 }}>View collection →</SecondaryButton>
+              <SecondaryButton onClick={() => { setView(albumId); setBrowse(true) }} style={{ maxWidth: 280 }}>{t("View collection →")}</SecondaryButton>
             </div>
           </>
         ) : (
@@ -857,7 +870,7 @@ export default function FlagGachaScreen({ onBack }: Props) {
               <button type="button" onClick={() => setBrowse(false)}
                 style={{ minHeight: 44, padding: "0 8px 0 0", display: "inline-flex", alignItems: "center", gap: 4, background: "transparent", border: "none", cursor: "pointer", fontSize: 13, fontWeight: 600, color: T.muted }}>
                 <ChevronLeft size={16} strokeWidth={1.6} absoluteStrokeWidth aria-hidden />
-                Back to pulls
+                {t("Back to pulls")}
               </button>
               <BadgesButton save={save} onOpen={() => setSheet({ kind: "badges" })} />
             </div>
