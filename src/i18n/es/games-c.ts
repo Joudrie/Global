@@ -186,7 +186,7 @@ const messages: PackPart["messages"] = {
   "NEW": "NUEVO",
   "Previous page": "Página anterior",
   "Next page": "Página siguiente",
-  "Scans courtesy of the Library of Congress and the David Rumsey Map Collection, Stanford University Libraries.": "Escaneos por cortesía de la Biblioteca del Congreso de EE. UU. y de la David Rumsey Map Collection, Stanford University Libraries.",
+  "Scans courtesy of the Library of Congress and the David Rumsey Map Collection, Stanford University Libraries.": "Escaneos por cortesía de la Biblioteca del Congreso de EE.\u00a0UU. y de la David Rumsey Map Collection, Stanford University Libraries.",
   "Preview unavailable": "Vista previa no disponible",
   "Historical world map. Drag to pan, pinch or scroll to zoom, or use plus, minus and the arrow keys.": "Mapamundi histórico. Arrastra para moverte, pellizca o desplaza para hacer zoom, o usa más, menos y las flechas del teclado.",
   "Unfolding your map…": "Desplegando tu mapa…",
@@ -842,7 +842,7 @@ const messages: PackPart["messages"] = {
   "View collection →": "Ver colección →",
   "Back to pulls": "A las tiradas",
   // What each regional album is (data/gachaAlbums.ts about)
-  "One of the 50 US states.": "Uno de los 50 estados de EE. UU.",
+  "One of the 50 US states.": "Uno de los 50 estados de EE.\u00a0UU.",
   "One of Canada's 10 provinces and 3 territories.": "Una de las 10 provincias y los 3 territorios de Canadá.",
   "One of Mexico's 32 federal entities: 31 states and Mexico City.": "Una de las 32 entidades federativas de México: 31 estados y la Ciudad de México.",
   "One of the 27 stars on Brazil's flag: 26 states and the Federal District.": "Una de las 27 estrellas de la bandera de Brasil: 26 estados y el Distrito Federal.",

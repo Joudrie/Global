@@ -6,7 +6,7 @@
 // Exactly the keys of ../de/games-d.ts, in its order, and the same `screens`.
 // Rules and names: ../README.md and ../glossary-es.md. Terms decided here:
 // design → diseño, layer → capa, template → plantilla, layout (a blank one) →
-// modelo, canton → cantón, reroll → volver a tirar, lock → bloquear,
+// modelo, canton → cantón, reroll → sortear (it fits the toolbar), lock → bloquear,
 // recolour → cambiar el color, brief → reto de diseño, Explore → “Explorar
 // banderas”, post → publicar, like → me gusta (“dar me gusta”), report →
 // denunciar, banner → portada, bio → biografía, pull → tirada. A country's
@@ -222,7 +222,7 @@ const part: PackPart = {
   "Star patterns": "Patrones de estrellas",
   "Star pattern": "Patrón de estrellas",
   "Add star pattern: {name}": "Agregar patrón de estrellas: {name}",
-  "Many stars as one piece, like the European, US or Australian flag. Then pick how many and which star.": "Muchas estrellas en una sola pieza, como en la bandera europea, la de EE. UU. o la de Australia. Después elige cuántas y qué estrella.",
+  "Many stars as one piece, like the European, US or Australian flag. Then pick how many and which star.": "Muchas estrellas en una sola pieza, como en la bandera europea, la de EE.\u00a0UU. o la de Australia. Después elige cuántas y qué estrella.",
   "Fewer stars": "Menos estrellas",
   "Number of stars": "Número de estrellas",
   "More stars": "Más estrellas",
@@ -244,7 +244,7 @@ const part: PackPart = {
   "{rows} rows of {size}.": "{rows} filas de {size}.",
   "{n} of {size}": "{n} de {size}",
   "{rows} rows: {list}.": "{rows} filas: {list}.",
-  "{rows}, as on the US flag.": "{rows}, como en la bandera de EE. UU.",
+  "{rows}, as on the US flag.": "{rows}, como en la bandera de EE.\u00a0UU.",
   "As on the European flag.": "Como en la bandera europea.",
   "As on Cape Verde's flag.": "Como en la bandera de Cabo Verde.",
   "As on Venezuela's flag.": "Como en la bandera de Venezuela.",
@@ -260,7 +260,7 @@ const part: PackPart = {
   "Size in the corner": "Tamaño en el cantón",
   "Quarter": "Un cuarto",
   "Half as tall and half as wide as your flag, like Australia's and New Zealand's.": "La mitad de alto y la mitad de ancho que tu bandera, como en las de Australia y Nueva Zelanda.",
-  "Two fifths as wide as your flag, like the US flag's canton, at its own shape so nothing is stretched.": "Dos quintos del ancho de tu bandera, como el cantón de la bandera de EE. UU., con su propia proporción para que nada se estire.",
+  "Two fifths as wide as your flag, like the US flag's canton, at its own shape so nothing is stretched.": "Dos quintos del ancho de tu bandera, como el cantón de la bandera de EE.\u00a0UU., con su propia proporción para que nada se estire.",
   "Pick a size to put it back in the upper corner by the pole.": "Elige un tamaño para devolverla a la esquina superior junto al asta.",
   "Edge line": "Línea de borde",
   "A thin line round it. Pick its colour above.": "Una línea fina alrededor. Elige su color arriba.",
@@ -294,7 +294,7 @@ const part: PackPart = {
   "Flag shape": "Forma de la bandera",
   "Original": "Original",
   "As drawn": "Tal cual",
-  "USA": "EE. UU.",
+  "USA": "EE.\u00a0UU.",
   "UK": "Reino Unido",
   "{ratio}, like {example}": "{ratio}, p. ej., {example}",
   "{ratio}: the shape it was drawn in": "{ratio}: la forma en que se dibujó",

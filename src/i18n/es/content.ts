@@ -4,7 +4,8 @@
 // WorldCupScreen, FlagNewsCard, FlagNewsScreen, AtlasScreen).
 // Keyed by the exact English, like every other part: if the English changes,
 // the game shows the new English until the Spanish is updated, never a stale fact.
-// Left as published, on purpose: Flag News sources, and each Atlas map's catalogue
+// Left as published, on purpose: Flag News sources' names (our words in them are
+// translated), and each Atlas map's catalogue
 // record (title, maker, publisher, credit). Merged in ../es-data.ts, the chunk
 // loaded right after the first render. Exactly the keys of ../de/content.ts, in
 // the same order (scripts/i18n.test.mjs checks). Rules and names: ../README.md
@@ -621,6 +622,19 @@ const part: PackPart = {
     // CW
     "Curaçao is a Dutch Caribbean island off the coast of Venezuela, known for the pastel waterfront of UNESCO-listed Willemstad, its coral reefs and the namesake blue liqueur. The 2026 World Cup is its first ever — among the smallest nations by population to qualify.":
       "Curazao es una isla neerlandesa del Caribe frente a la costa de Venezuela, conocida por el paseo marítimo de tonos pastel de Willemstad, Patrimonio de la Humanidad de la UNESCO, por sus arrecifes de coral y por el licor azul que lleva su nombre. El Mundial 2026 es el primero de su historia: es uno de los países menos poblados que se han clasificado nunca.",
+
+    // ── Flag News sources: the outlets' names stay as published; only our
+    //    own words in a label are translated (its language, "the bill"). ──
+    "AP (via WJLA)": "AP (vía WJLA)",
+    "Alwihda Info (French)": "Alwihda Info (en francés)",
+    "Banque des Territoires (French)": "Banque des Territoires (en francés)",
+    "Constitutional Declaration, Article 6": "Declaración Constitucional, artículo 6",
+    "El Heraldo (Spanish)": "El Heraldo",
+    "El Heraldo: the September 2026 bill (Spanish)": "El Heraldo: el proyecto de ley de septiembre de 2026",
+    "Estrategia y Negocios (Spanish)": "Estrategia y Negocios",
+    "French Senate: the bill (French)": "Senado de Francia: el proyecto de ley (en francés)",
+    "La Prensa (Spanish)": "La Prensa",
+    "Le360 Afrique (French)": "Le360 Afrique (en francés)",
 
     // ── Flag News (data/flagNews.ts): headline, story, captions and alt texts ──
     // Spanish headline style: short, present tense. Alt texts include the ones

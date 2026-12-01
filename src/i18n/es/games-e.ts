@@ -478,7 +478,7 @@ const part: PackPart = {
     "Island hopper": "De isla en isla",
     "Collect all 14 flags of Oceania in Flag Gacha.": "Colecciona las 14 banderas de Oceanía en Gacha de banderas.",
     "All 50 states": "Los 50 estados",
-    "Collect all 50 US state flags in Flag Gacha.": "Colecciona las 50 banderas de los estados de EE. UU. en Gacha de banderas.",
+    "Collect all 50 US state flags in Flag Gacha.": "Colecciona las 50 banderas de los estados de EE.\u00a0UU. en Gacha de banderas.",
     "Coast to coast to coast": "De costa a costa a costa",
     "Collect all 13 flags of Canada's provinces and territories in Flag Gacha.": "Colecciona las 13 banderas de las provincias y territorios de Canadá en Gacha de banderas.",
     "From Baja to Yucatán": "De Baja California a Yucatán",

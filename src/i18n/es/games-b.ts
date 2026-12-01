@@ -634,15 +634,15 @@ const part: PackPart = {
 
     // ── Flag Bracket (and utils/bracket.ts) ────────────────────────────────
     // Sets: the Codex's section names are the shell's; these are the rest.
-    "American Cities": "Ciudades de EE. UU.",
-    "US States & Territories": "Estados y territorios de EE. UU.",
+    "American Cities": "Ciudades de EE.\u00a0UU.",
+    "US States & Territories": "Estados y territorios de EE.\u00a0UU.",
     "Provinces & Regions": "Provincias y regiones",
     "Peoples": "Pueblos",
     "Pride": "Orgullo",
     "Separatist": "Separatistas",
     "Civic": "Política",
     "Former states": "Antiguos estados",
-    "US cities": "Ciudades de EE. UU.",
+    "US cities": "Ciudades de EE.\u00a0UU.",
     "Organizations": "Organizaciones",
     "Signal flags": "Banderas de señales",
     "Provinces": "Provincias",
@@ -787,7 +787,7 @@ const part: PackPart = {
     "{count} of {n}": "{count} de {n}",
     "{rows} rows of {n}": "{rows} filas de {n}",
     "{rows} rows: {parts}": "{rows} filas: {parts}",
-    "{layout}, as on the US flag.": "{layout}, como en la bandera de EE. UU.",
+    "{layout}, as on the US flag.": "{layout}, como en la bandera de EE.\u00a0UU.",
     "As on the European flag.": "Como en la bandera europea.",
     "As on Cape Verde's flag.": "Como en la bandera de Cabo Verde.",
     "As on Venezuela's flag.": "Como en la bandera de Venezuela.",

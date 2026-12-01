@@ -410,7 +410,7 @@ test('every part is merged: the core (<code>.ts) has the shell, places and games
 // Names that reach t() from data, read from the files the screens read: the
 // states, provinces and regions (data/challenges.ts; regionName() also tries
 // "<name> (region)") and their groups, the cities (data/cities.ts, Abroad's
-// data/citiesAbroad.ts; cityName() also tries "<name> (city)"), the
+// data/citiesAbroad.ts, data/usCityFlags.ts; cityName() also tries "<name> (city)"), the
 // capitals, and the languages (data/languages.ts, data/languageShares.ts:
 // names, "<name> (language)", groups and families).
 // German keeps most of them as English writes them (Berlin, Swahili), so it
@@ -427,7 +427,7 @@ const REGION_NAMES = [
   ...CHALLENGE_CONTINENTS.flatMap(c => c.countries.flatMap(co => co.subRegions.flatMap(r => [r.name, r.group]))),
   ...SUB_FLAGS.map(s => s.name),
 ].filter(Boolean)
-const CITY_NAMES = [...Object.values(CITIES).flat(), ...Object.values(ABROAD_CITIES).map(c => c.city)]
+const CITY_NAMES = [...Object.values(CITIES).flat(), ...Object.values(ABROAD_CITIES).map(c => c.city), ...(await src('data/usCityFlags.ts')).US_CITY_FLAGS.map(c => c.name)]
 const LANGUAGE_NAMES = [
   ...LANGUAGE_DATA.LANGUAGES.map(l => l.name),
   ...SHARES.LANGUAGE_SHARES.flatMap(s => [...s.slices, ...s.full].map(sl => sl.name)),

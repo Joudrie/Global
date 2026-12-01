@@ -272,9 +272,11 @@ function UKNationsSection() {
                     onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-sm" style={{ color: T.text, lineHeight: 1.25, overflowWrap: 'break-word' }}>{placeName(nation.name)}</div>
-                    <div className="text-xs" style={{ color: T.muted, marginTop: 1, lineHeight: 1.35 }}>{t(nation.emblem)}</div>
+                    {/* The count sits under the name, so the name keeps the row's width at 320px ("Inglaterra"). */}
+                    <div className="text-xs" style={{ color: T.muted, marginTop: 1, lineHeight: 1.35 }}>
+                      {t(nation.emblem)} · <span style={{ color: ink(T.violet, over(T.violet, 0.06, T.surface)), fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{t(['{n} flag', '{n} flags'], { n: nation.flagHistory.length })}</span>
+                    </div>
                   </div>
-                  <span className="text-xs" style={{ color: ink(T.violet, over(T.violet, 0.06, T.surface)), fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{t(['{n} flag', '{n} flags'], { n: nation.flagHistory.length })}</span>
                   <ChevronDown size={15} color={T.violet} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
                     style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                 </button>

@@ -115,7 +115,7 @@ const messages: Dictionary = {
   "Middle East": "Oriente Medio",
   "Oceania": "Oceanía",
   "World": "Mundo",
-  "US states": "Estados de EE. UU.",
+  "US states": "Estados de EE.\u00a0UU.",
   "Canadian provinces and territories": "Provincias y territorios de Canadá",
   "Mexican states": "Estados de México",
   "Brazilian states": "Estados de Brasil",
@@ -300,7 +300,7 @@ const messages: Dictionary = {
   "Bigger population or area?": "¿Más población o superficie?",
   "Pride Roulette": "Ruleta del Orgullo",
   "Name the pride flag": "Nombra la bandera del Orgullo",
-  "US City Flags": "Banderas de ciudades de EE. UU.",
+  "US City Flags": "Banderas de ciudades de EE.\u00a0UU.",
   "Name the American city": "Nombra la ciudad estadounidense",
   "Guess the Language": "Adivina el idioma",
   "88 languages · easy → extreme": "88 idiomas · fácil → extremo",
@@ -368,8 +368,8 @@ const messages: Dictionary = {
   "Coats of Arms": "Escudos",
   "{n} national emblems · by region": "{n} escudos nacionales · por región",
   "Loading coats of arms…": "Cargando escudos…",
-  "Former U.S. State Flags": "Antiguas banderas de estados de EE. UU.",
-  "{n} earlier flags of U.S. states · A–Z": "{n} banderas anteriores de estados de EE. UU. · A–Z",
+  "Former U.S. State Flags": "Antiguas banderas de estados de EE.\u00a0UU.",
+  "{n} earlier flags of U.S. states · A–Z": "{n} banderas anteriores de estados de EE.\u00a0UU. · A–Z",
   "Loading former state flags…": "Cargando antiguas banderas de estados…",
   // The galleries' region headings (data/codexGalleries.ts); the peoples'
   // own group names under them are data and stay English for now

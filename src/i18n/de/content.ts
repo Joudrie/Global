@@ -4,7 +4,8 @@
 // WorldCupScreen, FlagNewsCard, FlagNewsScreen, AtlasScreen).
 // Keyed by the exact English, like every other part: if the English changes,
 // the game shows the new English until the German is updated, never a stale fact.
-// Left as published, on purpose: Flag News sources, and each Atlas map's catalogue
+// Left as published, on purpose: Flag News sources' names (our words in them are
+// translated), and each Atlas map's catalogue
 // record (title, maker, publisher, credit). scripts/i18n.test.mjs checks every
 // one of these texts has German here.
 import type { PackPart } from "../types"
@@ -614,6 +615,19 @@ const part: PackPart = {
     // CW
     "Curaçao is a Dutch Caribbean island off the coast of Venezuela, known for the pastel waterfront of UNESCO-listed Willemstad, its coral reefs and the namesake blue liqueur. The 2026 World Cup is its first ever — among the smallest nations by population to qualify.":
       "Curaçao ist eine niederländische Karibikinsel vor der Küste Venezuelas, bekannt für die pastellfarbene Uferfront von Willemstad, die zum UNESCO-Welterbe gehört, für ihre Korallenriffe und den gleichnamigen blauen Likör. Die WM 2026 ist ihre allererste – Curaçao gehört zu den bevölkerungsmäßig kleinsten Ländern, die sich je qualifiziert haben.",
+
+    // ── Flag News sources: the outlets' names stay as published; only our
+    //    own words in a label are translated (its language, "the bill"). ──
+    "AP (via WJLA)": "AP (über WJLA)",
+    "Alwihda Info (French)": "Alwihda Info (französisch)",
+    "Banque des Territoires (French)": "Banque des Territoires (französisch)",
+    "Constitutional Declaration, Article 6": "Verfassungserklärung, Artikel 6",
+    "El Heraldo (Spanish)": "El Heraldo (spanisch)",
+    "El Heraldo: the September 2026 bill (Spanish)": "El Heraldo: der Gesetzentwurf vom September 2026 (spanisch)",
+    "Estrategia y Negocios (Spanish)": "Estrategia y Negocios (spanisch)",
+    "French Senate: the bill (French)": "Französischer Senat: der Gesetzentwurf (französisch)",
+    "La Prensa (Spanish)": "La Prensa (spanisch)",
+    "Le360 Afrique (French)": "Le360 Afrique (französisch)",
 
     // ── Flag News (data/flagNews.ts): headline, story, captions and alt texts ──
     // German headline style: short, present tense. Alt texts include the ones

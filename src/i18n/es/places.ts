@@ -128,7 +128,7 @@ const part: PackPart = {
     Réunion: "Reunión",
     "French Guiana": "Guayana Francesa",
     "Saint Barthélemy": "San Bartolomé",
-    "U.S. Virgin Islands": "Islas Vírgenes de EE. UU.",
+    "U.S. Virgin Islands": "Islas Vírgenes de EE.\u00a0UU.",
     "American Samoa": "Samoa Americana",
     "Northern Mariana Islands": "Islas Marianas del Norte",
     Greenland: "Groenlandia",
