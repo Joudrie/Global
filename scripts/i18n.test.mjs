@@ -128,6 +128,33 @@ const BATCH_C = [
 
 // Batch D (src/i18n/de/games-d.ts)
 const BATCH_D = [
+  'src/components/FlagStudioScreen.tsx',
+  'src/components/FlagStudioBrief.tsx',
+  'src/components/FlagStudioTwins.tsx',
+  'src/components/FlagStudioVariations.tsx',
+  'src/components/RemixButton.tsx',
+  'src/components/ExploreScreen.tsx',
+  'src/components/ExplorePost.tsx',
+  'src/components/ProfileEditor.tsx',
+  'src/components/ProfileScreen.tsx',
+  'src/components/PlayerScreen.tsx',
+  'src/components/Avatar.tsx',
+  'src/components/Verified.tsx',
+  'src/components/GiveGachaPulls.tsx',
+  'src/utils/flagStudio.ts',
+  'src/utils/flagVariations.ts',
+  'src/utils/designBrief.ts',
+  'src/utils/designBriefCheck.ts',
+  'src/utils/designCheck.ts',
+  'src/utils/codexRemix.ts',
+  'src/account/explore.ts',
+  'src/account/profiles.ts',
+  'src/account/service.ts',
+  'src/account/gifts.ts',
+  'src/profile/text.ts',
+  'src/profile/card.ts',
+  'src/profile/saveCard.tsx',
+  'src/profile/banners.ts',
 ]
 
 // Batch E (src/i18n/de/games-e.ts)

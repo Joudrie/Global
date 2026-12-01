@@ -102,7 +102,7 @@ const part: PackPart = {
     "Show the flag": "Flagge zeigen",
     "Reveal the answer": "Antwort aufdecken",
     "This flag's image didn't load": "Das Bild dieser Flagge wurde nicht geladen",
-    "emblem": "Wappen",
+    "emblem": "Emblem",
     // No-break spaces: at 320px the line breaks only between the two halves.
     "Tap to reveal · Swipe to skip": "Antippen:\u00a0aufdecken · Wischen:\u00a0weiter",
     "How to recognise it": "So erkennst du sie",
@@ -223,7 +223,7 @@ const part: PackPart = {
     "Best {n} / {total}": "Rekord {n} / {total}",
     "Game over": "Spiel vorbei",
     "You survived {n} flags": { one: "Du hast {n} Flagge überstanden", other: "Du hast {n} Flaggen überstanden" },
-    "Complete": "Geschafft",
+    "Complete": "Abgeschlossen",
     "All {n} flags named": "Alle {n} Flaggen erkannt",
     "Not a single mistake.": "Kein einziger Fehler.",
     "Run it again": "Noch einmal",

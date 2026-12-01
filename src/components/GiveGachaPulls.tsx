@@ -1,3 +1,4 @@
+import { t, num } from "../i18n"
 import { useState } from "react"
 import type { ReactNode } from "react"
 import { Check, CircleAlert, Gift, Minus, Plus } from "lucide-react"
@@ -57,33 +58,33 @@ export default function GiveGachaPulls() {
   return (
     <div style={{ borderRadius: 14, padding: 16, background: T.surface, border: `1px solid ${T.line}` }}>
       <h3 style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, fontSize: 14, fontWeight: 600, color: T.text }}>
-        <Gift size={16} strokeWidth={1.6} color={ACC} aria-hidden /> Give Gacha pulls
+        <Gift size={16} strokeWidth={1.6} color={ACC} aria-hidden /> {t("Give Gacha pulls")}
       </h3>
       <p style={{ margin: "4px 0 0", fontSize: 12, lineHeight: 1.5, color: T.muted }}>
-        Extra Flag Gacha pulls for a player, used after their free pull of the day. They wait on the player’s account.
+        {t("Extra Flag Gacha pulls for a player, used after their free pull of the day. They wait on the player’s account.")}
       </p>
 
-      <label htmlFor="gift-player" style={LABEL}>Username</label>
+      <label htmlFor="gift-player" style={LABEL}>{t("Username")}</label>
       <input id="gift-player" className="pf-input" value={name} autoComplete="off" autoCapitalize="none" spellCheck={false}
-        placeholder="Their username" maxLength={21}
+        placeholder={t("Their username")} maxLength={21}
         onChange={e => edit(() => setName(e.target.value))}
         onKeyDown={e => { if (e.key === "Enter") void give() }}
         style={{ ...FIELD, width: "100%", minWidth: 0, boxSizing: "border-box" }} />
 
-      <label htmlFor="gift-count" style={LABEL}>Pulls ({GIVE_MIN} to {GIVE_MAX})</label>
+      <label htmlFor="gift-count" style={LABEL}>{t("Pulls ({min} to {max})", { min: GIVE_MIN, max: GIVE_MAX })}</label>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <StepButton label="One fewer" onClick={() => edit(() => step(-1))} disabled={busy || (n ?? GIVE_DEFAULT) <= GIVE_MIN}><Minus size={16} strokeWidth={1.8} aria-hidden /></StepButton>
+          <StepButton label={t("One fewer")} onClick={() => edit(() => step(-1))} disabled={busy || (n ?? GIVE_DEFAULT) <= GIVE_MIN}><Minus size={16} strokeWidth={1.8} aria-hidden /></StepButton>
           <input id="gift-count" className="pf-input" value={count} inputMode="numeric" pattern="[0-9]*" maxLength={3}
             onChange={e => edit(() => setCount(e.target.value.replace(/[^0-9]/g, "")))}
             onBlur={() => setCount(c => String(Math.min(GIVE_MAX, Math.max(GIVE_MIN, Number(c) || GIVE_DEFAULT))))}
             onKeyDown={e => { if (e.key === "Enter") void give() }}
             style={{ ...FIELD, width: 64, textAlign: "center", fontVariantNumeric: "tabular-nums" }} />
-          <StepButton label="One more" onClick={() => edit(() => step(1))} disabled={busy || (n ?? GIVE_DEFAULT) >= GIVE_MAX}><Plus size={16} strokeWidth={1.8} aria-hidden /></StepButton>
+          <StepButton label={t("One more")} onClick={() => edit(() => step(1))} disabled={busy || (n ?? GIVE_DEFAULT) >= GIVE_MAX}><Plus size={16} strokeWidth={1.8} aria-hidden /></StepButton>
         </div>
         <PrimaryButton accent={ACC} onClick={() => void give()} disabled={!typed || busy} aria-busy={busy}
           style={{ flex: "1 1 140px", width: "auto", height: 44, fontSize: 15 }}>
-          {busy ? "Giving…" : n == null ? "Give pulls" : `Give ${n} pull${n === 1 ? "" : "s"}`}
+          {busy ? t("Giving…") : n == null ? t("Give pulls") : t(["Give {n} pull", "Give {n} pulls"], { n })}
         </PrimaryButton>
       </div>
 
@@ -98,7 +99,7 @@ export default function GiveGachaPulls() {
         )}
       </div>
       <p style={{ margin: "4px 0 0", fontSize: 12, lineHeight: 1.5, color: T.dim }}>
-        Only your profile “sean” can give pulls; the server checks. A player holds up to 1,000.
+        {t("Only your profile “sean” can give pulls; the server checks. A player holds up to {n}.", { n: num(1000) })}
       </p>
     </div>
   )

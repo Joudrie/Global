@@ -55,7 +55,7 @@ const messages: PackPart["messages"] = {
   "Hint": "Tipp",
   "Archive": "Archiv",
   "New": "Neu",
-  "Show": "Anzeigen",
+  "Show": "Einblenden",
   "Not sure": "Nicht sicher", // not "Weiß nicht": Weiß is a colour on the same grid
   "None": "Nichts",
   "Start over": "Neu anfangen",

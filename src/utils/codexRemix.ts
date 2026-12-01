@@ -18,6 +18,7 @@
 // Anything else (the few flags still hotlinked from Commons) has no id yet,
 // so it can't be redesigned until it's hosted (scripts/flags/cf). Nor can the
 // flags of fascist regimes the Codex shows as history (NO_REMIX).
+import { t } from "../i18n"
 
 /** A Flag Studio base naming a Codex file (cf, wm or ct), not a country. */
 export const CODEX_BASE = /^flag:(?:cf-[0-9a-f]{16}|(?:wm|ct)-[0-9a-f]{12})$/
@@ -59,7 +60,16 @@ export function remixBase(url: string): string | null {
 }
 
 /** What a remix is called at first: "Bisexual pride flag remix" (a share link keeps 60 characters). */
-export const remixName = (title: string) => `${(title.trim() || "Flag").slice(0, 54).trim()} remix`
+export function remixName(title: string): string {
+  const room = 60 - t("{title} remix").replace("{title}", "").length
+  return t("{title} remix", { title: (title.trim() || t("Flag")).slice(0, room).trim() })
+}
+/** The title a remix's name was made from: "Bisexual pride flag" for "Bisexual pride flag remix", in English or the language in use. */
+export function remixTitle(name: string): string {
+  if (/ remix$/.test(name)) return name.replace(/ remix$/, "")
+  const post = t("{title} remix").split("{title}")[1] ?? ""
+  return post && name.endsWith(post) && name.length > post.length ? name.slice(0, -post.length) : name
+}
 
 /** The message that opens Flag Studio on a Codex flag (src/App.tsx listens). */
 export const REMIX_EVENT = "globalio:remix"

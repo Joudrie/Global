@@ -3,6 +3,7 @@
 // profiles migration), so the app can't be talked out of them; checking here
 // first just gives a quicker, friendlier answer. See ./words.ts for how
 // words are matched.
+import { t } from "../i18n"
 import { OFFENSIVE_ANYWHERE, OFFENSIVE_WORDS, RESERVED_ANYWHERE, RESERVED_WORDS } from "./words"
 
 export const USERNAME_MIN = 3
@@ -51,11 +52,12 @@ export function usernameProblem(name: string): UsernameProblem | null {
   return null
 }
 
+/** Each read in the language in use (getters: t() runs when it's shown, after the dictionary has loaded). */
 export const USERNAME_MESSAGE: Record<UsernameProblem | "taken", string> = {
-  format: `Use ${USERNAME_MIN}–${USERNAME_MAX} letters, numbers or _ (no spaces).`,
-  offensive: "That one isn’t allowed. Try another.",
-  reserved: "That one is reserved. Try another.",
-  taken: "That one is taken. Try another.",
+  get format() { return t("Use {min}–{max} letters, numbers or _ (no spaces).", { min: USERNAME_MIN, max: USERNAME_MAX }) },
+  get offensive() { return t("That one isn’t allowed. Try another.") },
+  get reserved() { return t("That one is reserved. Try another.") },
+  get taken() { return t("That one is taken. Try another.") },
 }
 
 /** A bio as it's saved: one line, single spaces. */
@@ -72,7 +74,7 @@ export function bioProblem(bio: string): BioProblem | null {
 }
 
 export const BIO_MESSAGE: Record<BioProblem, string> = {
-  length: `Keep it to ${BIO_MAX} characters.`,
-  link: "Links can’t go in a bio.",
-  offensive: "A word in there isn’t allowed. Try different words.",
+  get length() { return t("Keep it to {n} characters.", { n: BIO_MAX }) },
+  get link() { return t("Links can’t go in a bio.") },
+  get offensive() { return t("A word in there isn’t allowed. Try different words.") },
 }

@@ -8,6 +8,7 @@ import { LineIcon } from "../components/icons"
 import { flagSources } from "../components/FlagImage"
 import { achievementById } from "../data/achievements"
 import { T } from "../ui/tokens"
+import { t } from "../i18n"
 import { FLAG_WASH, bannerFlag, bannerSvg } from "./banners"
 import { renderProfileCard, canvasPng, shareOrSave, sizedSvg, svgUri } from "./card"
 import type { CardData } from "./card"
@@ -52,7 +53,7 @@ export async function saveProfileCard(data: CardData, banner: string, picture: C
   const [bannerSrc, pictureUri] = await Promise.all([flag ? flagPicture(flag) : svgUri(bannerSvg(banner)), pictureSrc(picture)])
   const canvas = await renderProfileCard(data, { banner: bannerSrc, bannerWash: flag ? FLAG_WASH : null, picture: pictureUri, pins })
   const blob = await canvasPng(canvas)
-  return shareOrSave(blob, filename, `${data.name} on Globalio`)
+  return shareOrSave(blob, filename, t("{name} on Globalio", { name: data.name }))
 }
 
 export const cardFileName = (name: string) =>

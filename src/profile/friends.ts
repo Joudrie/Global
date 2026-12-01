@@ -20,7 +20,7 @@ import { EMPTY_STATS, readStats, shownStreak } from "./stats"
 import type { ProfileStats } from "./stats"
 import { REGISTRY } from "../ui/registry"
 import { achievementById } from "../data/achievements"
-import { t } from "../i18n"
+import { t, msg } from "../i18n"
 
 export interface Friend extends PlayerCard {
   stats: ProfileStats
@@ -62,24 +62,25 @@ export type FriendErrorKind =
   | "unavailable" | "offline" | "not_found" | "self" | "limit" | "rate_limited"
   | "needs_username" | "not_allowed" | "signed_out" | "error"
 
+/** Each read in the language in use (getters: t() runs as an error is made). */
 export const FRIEND_MESSAGE: Record<FriendErrorKind, string> = {
-  unavailable: "Friends aren’t available yet.",
-  offline: "Couldn’t reach the server. Check your connection and try again.",
-  not_found: "There’s no player with that username.",
-  self: "That’s you.",
-  limit: "That’s more than Globalio allows.",
-  rate_limited: "That’s a lot of friend requests. Try again tomorrow.",
-  needs_username: "Claim a username first, so they know who’s asking.",
-  not_allowed: "Your profile is hidden, so you can’t add friends.",
-  signed_out: "Sign in again to add friends.",
-  error: "Something went wrong. Try again.",
+  get unavailable() { return t("Friends aren’t available yet.") },
+  get offline() { return t("Couldn’t reach the server. Check your connection and try again.") },
+  get not_found() { return t("There’s no player with that username.") },
+  get self() { return t("That’s you.") },
+  get limit() { return t("That’s more than Globalio allows.") },
+  get rate_limited() { return t("That’s a lot of friend requests. Try again tomorrow.") },
+  get needs_username() { return t("Claim a username first, so they know who’s asking.") },
+  get not_allowed() { return t("Your profile is hidden, so you can’t add friends.") },
+  get signed_out() { return t("Sign in again to add friends.") },
+  get error() { return t("Something went wrong. Try again.") },
 }
 
 const LIMIT_MESSAGE: Record<string, string> = {
-  pending: `You have ${MAX_PENDING} requests waiting. Cancel one, or wait for an answer.`,
-  theirs: "They have too many requests waiting. Try again later.",
-  friends: `You have ${MAX_FRIENDS} friends, the most Globalio allows.`,
-  their_friends: `They have ${MAX_FRIENDS} friends, the most Globalio allows.`,
+  get pending() { return t("You have {n} requests waiting. Cancel one, or wait for an answer.", { n: MAX_PENDING }) },
+  get theirs() { return t("They have too many requests waiting. Try again later.") },
+  get friends() { return t("You have {n} friends, the most Globalio allows.", { n: MAX_FRIENDS }) },
+  get their_friends() { return t("They have {n} friends, the most Globalio allows.", { n: MAX_FRIENDS }) },
 }
 
 export class FriendError extends Error {
@@ -237,10 +238,10 @@ export interface FriendControls {
 /** The friend button on `name`'s profile. */
 export function friendControls(rel: Relation, name: string): FriendControls {
   switch (rel) {
-    case "none": return { primary: { label: "Add friend", act: "send" }, label: null, secondary: null, confirm: null, note: "Friends can see each other’s stats, even on a private profile." }
-    case "outgoing": return { primary: null, label: "Requested", secondary: { label: "Cancel request", act: "cancel" }, confirm: null, note: `Waiting for ${name} to accept.` }
-    case "incoming": return { primary: { label: "Accept request", act: "accept" }, label: null, secondary: { label: "Decline", act: "decline" }, confirm: null, note: `${name} wants to be friends.` }
-    case "friends": return { primary: null, label: "Friends", secondary: { label: "Remove", act: "remove" }, confirm: `Remove ${name} from your friends? They won’t be told, and you’ll stop seeing each other’s stats.`, note: null }
+    case "none": return { primary: { label: t("Add friend"), act: "send" }, label: null, secondary: null, confirm: null, note: t("Friends can see each other’s stats, even on a private profile.") }
+    case "outgoing": return { primary: null, label: t("Requested"), secondary: { label: t("Cancel request"), act: "cancel" }, confirm: null, note: t("Waiting for {name} to accept.", { name }) }
+    case "incoming": return { primary: { label: t("Accept request"), act: "accept" }, label: null, secondary: { label: t("Decline"), act: "decline" }, confirm: null, note: t("{name} wants to be friends.", { name }) }
+    case "friends": return { primary: null, label: t("Friends"), secondary: { label: t("Remove"), act: "remove" }, confirm: t("Remove {name} from your friends? They won’t be told, and you’ll stop seeing each other’s stats.", { name }), note: null }
   }
 }
 
@@ -305,10 +306,10 @@ const ORDER: Record<VsResult, number> = { behind: 0, tied: 1, ahead: 2 }
 
 export function versus(mine: ProfileStats, theirs: ProfileStats): Versus {
   const overall = [
-    row("flags", "Flags learned", mine.flags, theirs.flags),
-    row("bestStreak", "Best streak", mine.bestStreak, theirs.bestStreak),
-    row("achievements", "Achievements", mine.achievements, theirs.achievements),
-    row("dailies", "Daily Games", mine.dailies, theirs.dailies),
+    row("flags", msg("Flags learned"), mine.flags, theirs.flags),
+    row("bestStreak", msg("Best streak"), mine.bestStreak, theirs.bestStreak),
+    row("achievements", msg("Achievements"), mine.achievements, theirs.achievements),
+    row("dailies", msg("Daily Games"), mine.dailies, theirs.dailies),
   ]
   const games = REGISTRY
     .filter(r => (mine.bests[r.id] ?? 0) > 0 || (theirs.bests[r.id] ?? 0) > 0)

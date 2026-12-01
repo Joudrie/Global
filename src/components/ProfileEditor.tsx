@@ -15,6 +15,8 @@ import { gameSnapshot } from "../utils/backup"
 import { bioLength, bioProblem, cleanBio, BIO_MAX, BIO_MESSAGE } from "../profile/text"
 import { useBackToClose } from "../utils/backClose"
 import { keepTabInside } from "../utils/focusTrap"
+import { t, lang } from "../i18n"
+import { nameOf } from "../i18n/places"
 
 /* "Edit profile": name and username (passed in as `top`), then a preview of
    the banner and picture, the picture (any country's flag or one of your
@@ -48,27 +50,29 @@ const SmallLink = ({ children, onClick, color = ACCENT.learn }: { children: Reac
 )
 
 /** Search every country's flag and pick one, in a short box that scrolls. */
-function FlagPicker({ chosen, onPick, label }: { chosen: string | null; onPick: (code: string) => void; label: string }) {
+function FlagPicker({ chosen, onPick, label }: { chosen: string | null; onPick: (code: string) => void; label: "picture" | "banner" }) {
   const [q, setQ] = useState("")
   const query = q.trim().toLowerCase()
-  const flags = query ? FLAGS.filter(f => f.name.toLowerCase().includes(query) || f.code.toLowerCase() === query) : FLAGS
+  // A–Z by the name shown, and found by it or the English one.
+  const sorted = useMemo(() => [...FLAGS].sort((a, b) => nameOf(a).localeCompare(nameOf(b), lang())), [])
+  const flags = query ? sorted.filter(f => nameOf(f).toLowerCase().includes(query) || f.name.toLowerCase().includes(query) || f.code.toLowerCase() === query) : sorted
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <div style={{ position: "relative" }}>
         <span aria-hidden style={{ position: "absolute", left: 12, top: 13, display: "flex" }}><SearchIcon size={18} color={T.muted} strokeWidth={1.7} /></span>
-        <input type="search" className="pf-input" value={q} onChange={e => setQ(e.target.value)} aria-label={`Search countries for your ${label}`} placeholder="Search countries"
+        <input type="search" className="pf-input" value={q} onChange={e => setQ(e.target.value)} aria-label={label === "picture" ? t("Search countries for your picture") : t("Search countries for your banner")} placeholder={t("Search countries")}
           autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
           style={{ width: "100%", height: 44, padding: "0 12px 0 40px", borderRadius: 10, fontSize: 16, background: T.surface, border: `1px solid ${T.line}`, color: T.text }} />
       </div>
       {flags.length === 0
-        ? <p className="text-xs" style={{ margin: 0, color: T.muted, overflowWrap: "anywhere" }}>No country matches “{q.trim()}”.</p>
+        ? <p className="text-xs" style={{ margin: 0, color: T.muted, overflowWrap: "anywhere" }}>{t("No country matches “{q}”.", { q: q.trim() })}</p>
         : (
           <div style={{ maxHeight: 196, overflowY: "auto", padding: 8, borderRadius: 10, background: T.surface, border: `1px solid ${T.line}` }}>
-            <div role="group" aria-label={`Flags for your ${label}`} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(66px, 1fr))", gap: 8 }}>
+            <div role="group" aria-label={label === "picture" ? t("Flags for your picture") : t("Flags for your banner")} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(66px, 1fr))", gap: 8 }}>
               {flags.map(f => {
                 const on = chosen === f.code
                 return (
-                  <button key={f.code} type="button" aria-pressed={on} aria-label={f.name} title={f.name} onClick={() => onPick(f.code)}
+                  <button key={f.code} type="button" aria-pressed={on} aria-label={nameOf(f)} title={nameOf(f)} onClick={() => onPick(f.code)}
                     className="geo-row" style={{ ...choice(on), aspectRatio: "3 / 2" }}>
                     <FlagImage code={f.code} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                   </button>
@@ -142,23 +146,23 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
       style={{ position: "fixed", inset: 0, zIndex: 60, background: T.bg, display: "flex", flexDirection: "column", maxWidth: 720, margin: "0 auto" }}>
       <header style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `1px solid ${T.line}`, background: T.bg }}>
         <h2 id="profile-editor-title" ref={heading} tabIndex={-1} className="geo-display"
-          style={{ flex: 1, margin: 0, fontSize: 20, fontWeight: 700, color: T.text, outline: "none" }}>Edit profile</h2>
-        <PrimaryButton accent={ACCENT.learn} onClick={() => close.current()} style={{ width: "auto", height: 44 }}>Done</PrimaryButton>
+          style={{ flex: 1, margin: 0, fontSize: 20, fontWeight: 700, color: T.text, outline: "none" }}>{t("Edit profile")}</h2>
+        <PrimaryButton accent={ACCENT.learn} onClick={() => close.current()} style={{ width: "auto", height: 44 }}>{t("Done")}</PrimaryButton>
       </header>
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "16px 16px 48px", display: "flex", flexDirection: "column", gap: 24 }}>
-        {failed && <p role="alert" className="text-xs" style={{ margin: 0, color: T.danger }}>Couldn’t save on this device: its storage is full or blocked.</p>}
+        {failed && <p role="alert" className="text-xs" style={{ margin: 0, color: T.danger }}>{t("Couldn’t save on this device: its storage is full or blocked.")}</p>}
         {top}
 
         {/* What the top of your profile looks like now */}
-        <div aria-label="Preview" role="img" style={{ display: "flex", flexDirection: "column" }}>
+        <div aria-label={t("Preview")} role="img" style={{ display: "flex", flexDirection: "column" }}>
           <BannerArt id={profile.banner} style={{ width: "100%", aspectRatio: "18 / 5", minHeight: 72, maxHeight: 112, borderRadius: 12, border: `1px solid ${T.line}` }} />
           <div style={{ marginTop: -32, paddingLeft: 8 }}><RingedAvatar source={avatarFor(profile.picture, snap)} size={56} /></div>
         </div>
 
-        <Section title="Picture" note="Any country’s flag, or one of your Flag Studio designs."
-          action={profile.picture ? <SmallLink color={T.danger} onClick={() => save({ picture: null })}>Remove</SmallLink> : undefined}>
-          <div role="tablist" aria-label="Picture" style={{ display: "flex", padding: 4, gap: 4, borderRadius: 12, background: T.surfaceHi, border: `1px solid ${T.line}` }}>
-            {([["flag", "Country flag"], ["design", "My designs"]] as const).map(([id, label]) => {
+        <Section title={t("Picture")} note={t("Any country’s flag, or one of your Flag Studio designs.")}
+          action={profile.picture ? <SmallLink color={T.danger} onClick={() => save({ picture: null })}>{t("Remove")}</SmallLink> : undefined}>
+          <div role="tablist" aria-label={t("Picture")} style={{ display: "flex", padding: 4, gap: 4, borderRadius: 12, background: T.surfaceHi, border: `1px solid ${T.line}` }}>
+            {([["flag", t("Country flag")], ["design", t("My designs")]] as const).map(([id, label]) => {
               const on = tab === id
               return (
                 <button key={id} role="tab" type="button" aria-selected={on} onClick={() => setTab(id)} className={on ? undefined : "pf-row"}
@@ -172,19 +176,19 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
           {tab === "flag" ? (
             <FlagPicker chosen={pictureFlag} label="picture" onPick={code => save({ picture: { kind: "flag", code } })} />
           ) : designs.length === 0 ? (
-            <p className="text-xs" style={{ margin: 0, color: T.muted, lineHeight: 1.6 }}>Save a design in Flag Studio and it can be your picture.</p>
+            <p className="text-xs" style={{ margin: 0, color: T.muted, lineHeight: 1.6 }}>{t("Save a design in Flag Studio and it can be your picture.")}</p>
           ) : (
             <>
-              <p className="text-xs" style={{ margin: 0, color: T.muted, lineHeight: 1.6 }}>Your newest {Math.min(designs.length, MAX_DESIGNS)} saved designs. A design with an uploaded picture in it can’t be used.</p>
+              <p className="text-xs" style={{ margin: 0, color: T.muted, lineHeight: 1.6 }}>{t("Your newest {n} saved designs. A design with an uploaded picture in it can’t be used.", { n: Math.min(designs.length, MAX_DESIGNS) })}</p>
               <div style={{ maxHeight: 196, overflowY: "auto", padding: 8, borderRadius: 10, background: T.surface, border: `1px solid ${T.line}` }}>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(72px, 1fr))", gap: 8 }}>
                   {designs.map((d, i) => {
                     const id = String(d.id)
                     const blocked = hasUpload(d)
                     const on = profile.picture?.kind === "design" && profile.picture.id === id
-                    const name = typeof d.name === "string" && d.name.trim() ? d.name : `Design ${i + 1}`
+                    const name = typeof d.name === "string" && d.name.trim() ? d.name : t("Design {n}", { n: i + 1 })
                     return (
-                      <button key={id} type="button" aria-pressed={on} disabled={blocked} aria-label={blocked ? `${name} (has an uploaded picture)` : name}
+                      <button key={id} type="button" aria-pressed={on} disabled={blocked} aria-label={blocked ? t("{name} (has an uploaded picture)", { name }) : name}
                         onClick={() => save({ picture: { kind: "design", id } })} className="geo-row"
                         style={{ ...choice(on), aspectRatio: "3 / 2", cursor: blocked ? "not-allowed" : "pointer", opacity: blocked ? 0.45 : 1 }}>
                         <DesignImage design={d} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
@@ -197,15 +201,15 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
           )}
         </Section>
 
-        <Section title="Banner" note="The site’s tan paper with one colour, after a flag. Or any country’s flag.">
-          <div role="group" aria-label="Banners" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(88px, 1fr))", gap: 8 }}>
+        <Section title={t("Banner")} note={t("The site’s tan paper with one colour, after a flag. Or any country’s flag.")}>
+          <div role="group" aria-label={t("Banners")} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(88px, 1fr))", gap: 8 }}>
             {BANNERS.map(b => {
               const on = profile.banner === b.id
               return (
                 <button key={b.id} type="button" aria-pressed={on} onClick={() => { save({ banner: b.id }); setAnyFlag(false) }} className="geo-row"
                   style={{ ...choice(on), display: "flex", flexDirection: "column", textAlign: "left" }}>
                   <BannerArt id={b.id} style={{ width: "100%", aspectRatio: "3 / 1" }} />
-                  <span style={{ padding: "4px 8px", fontSize: 12, lineHeight: "16px", fontWeight: 600, color: on ? ACCENT.learn : T.text }}>{b.name}</span>
+                  <span style={{ padding: "4px 8px", fontSize: 12, lineHeight: "16px", fontWeight: 600, color: on ? ACCENT.learn : T.text, overflowWrap: "break-word", hyphens: "auto" }}>{t(b.name)}</span>
                 </button>
               )
             })}
@@ -214,7 +218,7 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
               {bannerCode
                 ? <BannerArt id={profile.banner} style={{ width: "100%", aspectRatio: "3 / 1" }} />
                 : <span aria-hidden style={{ width: "100%", aspectRatio: "3 / 1", display: "flex", alignItems: "center", justifyContent: "center", background: tint(T.text, 0.04) }}><LineIcon name="flag" size={16} color={T.muted} /></span>}
-              <span style={{ padding: "4px 8px", fontSize: 12, lineHeight: "16px", fontWeight: 600, color: bannerCode ? ACCENT.learn : T.text }}>Any flag</span>
+              <span style={{ padding: "4px 8px", fontSize: 12, lineHeight: "16px", fontWeight: 600, color: bannerCode ? ACCENT.learn : T.text }}>{t("Any flag")}</span>
             </button>
           </div>
           {anyFlag && (
@@ -224,10 +228,10 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
           )}
         </Section>
 
-        <Section title="Bio" note={`A line about you, up to ${BIO_MAX} characters. No links.`}>
-          <label htmlFor="profile-bio" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Bio</label>
+        <Section title={t("Bio")} note={t("A line about you, up to {n} characters. No links.", { n: BIO_MAX })}>
+          <label htmlFor="profile-bio" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{t("Bio")}</label>
           <textarea id="profile-bio" className="pf-input" value={bio} onChange={e => { setBio(e.target.value); setBioSaid("") }} rows={3}
-            autoComplete="off" spellCheck placeholder="e.g. Learning every flag in Africa this year"
+            autoComplete="off" spellCheck placeholder={t("e.g. Learning every flag in Africa this year")}
             aria-invalid={!!bioBad} aria-describedby="profile-bio-help"
             style={{ width: "100%", padding: 12, borderRadius: 10, fontSize: 16, lineHeight: 1.5, resize: "vertical", background: T.surface, border: `1px solid ${bioBad ? T.danger : T.line}`, color: T.text, fontFamily: "inherit" }} />
           <div id="profile-bio-help" style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
@@ -235,27 +239,27 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
             <span className="text-xs" style={{ flexShrink: 0, color: bioLength(bioClean) > BIO_MAX ? T.danger : T.dim, fontVariantNumeric: "tabular-nums" }}>{bioLength(bioClean)}/{BIO_MAX}</span>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <SecondaryButton disabled={!!bioBad || !bioChanged} onClick={() => { save({ bio: bioClean }); setBio(bioClean); setBioSaid("Bio saved.") }} style={{ flex: "1 1 140px", width: "auto" }}>Save bio</SecondaryButton>
-            {profile.bio && <SecondaryButton onClick={() => { save({ bio: "" }); setBio(""); setBioSaid("Bio removed.") }} style={{ flex: "1 1 140px", width: "auto" }}>Remove bio</SecondaryButton>}
+            <SecondaryButton disabled={!!bioBad || !bioChanged} onClick={() => { save({ bio: bioClean }); setBio(bioClean); setBioSaid(t("Bio saved.")) }} style={{ flex: "1 1 140px", width: "auto" }}>{t("Save bio")}</SecondaryButton>
+            {profile.bio && <SecondaryButton onClick={() => { save({ bio: "" }); setBio(""); setBioSaid(t("Bio removed.")) }} style={{ flex: "1 1 140px", width: "auto" }}>{t("Remove bio")}</SecondaryButton>}
           </div>
         </Section>
 
         <div ref={designsRef} style={{ scrollMarginTop: 16 }}>
-          <Section title="Published flags" note={publicOn
-            ? "Choose which of your Flag Studio designs show under Published flags. Anyone can see them on your public profile. Their names stay private."
-            : "Choose which of your Flag Studio designs show under Published flags on your profile. Their names stay private."}>
+          <Section title={t("Published flags")} note={publicOn
+            ? t("Choose which of your Flag Studio designs show under Published flags. Anyone can see them on your public profile. Their names stay private.")
+            : t("Choose which of your Flag Studio designs show under Published flags on your profile. Their names stay private.")}>
             {designs.length === 0 ? (
-              <p className="text-xs" style={{ margin: 0, color: T.muted }}>You haven’t saved any designs yet.</p>
+              <p className="text-xs" style={{ margin: 0, color: T.muted }}>{t("You haven’t saved any designs yet.")}</p>
             ) : (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(88px, 1fr))", gap: 8 }}>
                 {designs.map((d, i) => {
                   const id = String(d.id)
                   const blocked = hasUpload(d)
                   const on = profile.designs.includes(id)
-                  const name = typeof d.name === "string" && d.name.trim() ? d.name : `Design ${i + 1}`
+                  const name = typeof d.name === "string" && d.name.trim() ? d.name : t("Design {n}", { n: i + 1 })
                   return (
                     <button key={id} type="button" aria-pressed={on} disabled={blocked}
-                      aria-label={blocked ? `${name}: has an uploaded picture, so it can’t be shown` : `Show ${name}`}
+                      aria-label={blocked ? t("{name}: has an uploaded picture, so it can’t be shown", { name }) : t("Show {name}", { name })}
                       onClick={() => save({ designs: on ? profile.designs.filter(x => x !== id) : [...profile.designs, id] })}
                       className="geo-row" style={{ ...choice(on), position: "relative", aspectRatio: "3 / 2", cursor: blocked ? "not-allowed" : "pointer", opacity: blocked ? 0.45 : 1 }}>
                       <DesignImage design={d} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
@@ -269,7 +273,7 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
                 })}
               </div>
             )}
-            {designs.some(hasUpload) && <p className="text-xs" style={{ margin: 0, color: T.muted, background: tint(T.amber, 0.08), padding: 8, borderRadius: 8 }}>Designs with an uploaded picture can’t go on a public profile.</p>}
+            {designs.some(hasUpload) && <p className="text-xs" style={{ margin: 0, color: T.muted, background: tint(T.amber, 0.08), padding: 8, borderRadius: 8 }}>{t("Designs with an uploaded picture can’t go on a public profile.")}</p>}
           </Section>
         </div>
       </div>

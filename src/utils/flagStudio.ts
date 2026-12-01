@@ -19,6 +19,7 @@ import type { ArmsEdits } from "./armsParts"
 import { cleanPattern, patternShape, patternRef, readPatternRef } from "./starPatterns"
 import type { StarPattern, PatternShape } from "./starPatterns"
 import { isCodexBase } from "./codexRemix"
+import { t, msg } from "../i18n"
 
 export type { ArmsEdits, StarPattern }
 
@@ -219,11 +220,11 @@ export function saltireOutline(t: number, s: number, w: number, h: number): stri
 /** The layouts with bars to thicken: how thick they can be (a share of the
  *  flag's height) and how thick they're drawn, at a flag `h` tall and 900 wide. */
 export const BAR_LAYOUTS: Record<string, { min: number; max: number; drawn: (h: number) => number; label: string }> = {
-  nordic: { min: 0.04, max: 0.4, drawn: () => 1 / 6, label: "Bar thickness" },
-  cross: { min: 0.04, max: 0.4, drawn: () => 0.2, label: "Bar thickness" },
+  nordic: { min: 0.04, max: 0.4, drawn: () => 1 / 6, label: msg("Bar thickness") },
+  cross: { min: 0.04, max: 0.4, drawn: () => 0.2, label: msg("Bar thickness") },
   // Each band as wide, square across it, as the one drawn at 2:3 (75 in from the corners).
-  saltire: { min: 0.04, max: 0.4, drawn: h => (2 * 75) / Math.hypot(LW, h), label: "Bar thickness" },
-  border: { min: 0.02, max: 0.3, drawn: () => 0.1, label: "Border thickness" },
+  saltire: { min: 0.04, max: 0.4, drawn: h => (2 * 75) / Math.hypot(LW, h), label: msg("Bar thickness") },
+  border: { min: 0.02, max: 0.3, drawn: () => 0.1, label: msg("Border thickness") },
 }
 /** Where the Nordic cross's upright can go: the middle of it, as a share of the flag's width. */
 export const CROSS_X_MIN = 0.12, CROSS_X_MAX = 0.88
@@ -265,30 +266,30 @@ function saltirePath(h: number, t: number): string {
 }
 
 export const LAYOUTS: { id: string; name: string; body: (h: number, bars?: Bars) => string; parts: string[]; stripes?: { dir: "h" | "v"; colors: string[] } }[] = [
-  { id: "plain", name: "Plain field", parts: ["Field"], body: h => rect(0, 0, LW, h, B) },
-  { id: "bicolour", name: "Bicolour", parts: ["Top band", "Bottom band"], body: h => band("h", 0, h / 2, h, Wt) + band("h", h / 2, h, h, R), stripes: { dir: "h", colors: [Wt, R] } },
-  { id: "tricolour-h", name: "Horizontal tricolour", parts: ["Top band", "Middle band", "Bottom band"], body: h => band("h", 0, h / 3, h, R) + band("h", h / 3, 2 * h / 3, h, Wt) + band("h", 2 * h / 3, h, h, G), stripes: { dir: "h", colors: [R, Wt, G] } },
-  { id: "tricolour-v", name: "Vertical tricolour", parts: ["Hoist band", "Centre band", "Fly band"], body: h => band("v", 0, 300, h, B) + band("v", 300, 600, h, Wt) + band("v", 600, 900, h, R), stripes: { dir: "v", colors: [B, Wt, R] } },
-  { id: "nordic", name: "Nordic cross", parts: ["Field", "Cross"], body: (h, b) => rect(0, 0, LW, h, B) + shapePath(!b
+  { id: "plain", name: msg("Plain field"), parts: [msg("Field")], body: h => rect(0, 0, LW, h, B) },
+  { id: "bicolour", name: msg("Bicolour"), parts: [msg("Top band"), msg("Bottom band")], body: h => band("h", 0, h / 2, h, Wt) + band("h", h / 2, h, h, R), stripes: { dir: "h", colors: [Wt, R] } },
+  { id: "tricolour-h", name: msg("Horizontal tricolour"), parts: [msg("Top band"), msg("Middle band"), msg("Bottom band")], body: h => band("h", 0, h / 3, h, R) + band("h", h / 3, 2 * h / 3, h, Wt) + band("h", 2 * h / 3, h, h, G), stripes: { dir: "h", colors: [R, Wt, G] } },
+  { id: "tricolour-v", name: msg("Vertical tricolour"), parts: [msg("Hoist band"), msg("Centre band"), msg("Fly band")], body: h => band("v", 0, 300, h, B) + band("v", 300, 600, h, Wt) + band("v", 600, 900, h, R), stripes: { dir: "v", colors: [B, Wt, R] } },
+  { id: "nordic", name: msg("Nordic cross"), parts: [msg("Field"), msg("Cross")], body: (h, b) => rect(0, 0, LW, h, B) + shapePath(!b
     ? crossOutline(h * 5 / 12, h * 7 / 12, h * 5 / 12, h * 7 / 12, LW, h)
     : nordicPath(h, h * (b.w ?? 1 / 6), LW * (b.x ?? crossXDrawn(h))), Y) },
-  { id: "cross", name: "Centred cross", parts: ["Field", "Cross"], body: (h, b) => rect(0, 0, LW, h, Wt) + shapePath(b?.w === undefined
+  { id: "cross", name: msg("Centred cross"), parts: [msg("Field"), msg("Cross")], body: (h, b) => rect(0, 0, LW, h, Wt) + shapePath(b?.w === undefined
     ? crossOutline(LW / 2 - h / 10, LW / 2 + h / 10, h * 2 / 5, h * 3 / 5, LW, h)
     : crossOutline(LW / 2 - h * b.w / 2, LW / 2 + h * b.w / 2, h / 2 - h * b.w / 2, h / 2 + h * b.w / 2, LW, h), R) },
-  { id: "saltire", name: "Saltire", parts: ["Field", "Saltire"], body: (h, b) => rect(0, 0, LW, h, B) + shapePath(b?.w === undefined ? saltireOutline(75, 50, LW, h) : saltirePath(h, h * b.w), Wt) },
-  { id: "canton", name: "Canton", parts: ["Field", "Canton"], body: h => rect(0, 0, LW, h, R) + rect(0, 0, 400, h / 2, B) },
-  { id: "triangle", name: "Hoist triangle", parts: ["Top band", "Bottom band", "Triangle"], body: h => band("h", 0, h / 2, h, Wt) + band("h", h / 2, h, h, R) + poly(`0,0 ${n2(h * 0.75)},${n2(h / 2)} 0,${h}`, B) },
+  { id: "saltire", name: msg("Saltire"), parts: [msg("Field"), msg("Saltire")], body: (h, b) => rect(0, 0, LW, h, B) + shapePath(b?.w === undefined ? saltireOutline(75, 50, LW, h) : saltirePath(h, h * b.w), Wt) },
+  { id: "canton", name: msg("Canton"), parts: [msg("Field"), msg("Canton")], body: h => rect(0, 0, LW, h, R) + rect(0, 0, 400, h / 2, B) },
+  { id: "triangle", name: msg("Hoist triangle"), parts: [msg("Top band"), msg("Bottom band"), msg("Triangle")], body: h => band("h", 0, h / 2, h, Wt) + band("h", h / 2, h, h, R) + poly(`0,0 ${n2(h * 0.75)},${n2(h / 2)} 0,${h}`, B) },
   // The upper triangle is the whole field; the lower one is laid over it.
-  { id: "diagonal", name: "Diagonal split", parts: ["Upper triangle", "Lower triangle"], body: h => rect(0, 0, LW, h, G) + poly(`${LW},0 ${LW},${h} 0,${h}`, Y) },
+  { id: "diagonal", name: msg("Diagonal split"), parts: [msg("Upper triangle"), msg("Lower triangle")], body: h => rect(0, 0, LW, h, G) + poly(`${LW},0 ${LW},${h} 0,${h}`, Y) },
   // Each quarter reaches under the quarters drawn after it.
-  { id: "quartered", name: "Quartered", parts: ["Top left", "Top right", "Bottom left", "Bottom right"], body: h =>
+  { id: "quartered", name: msg("Quartered"), parts: [msg("Top left"), msg("Top right"), msg("Bottom left"), msg("Bottom right")], body: h =>
     rect(0, 0, LW, h, R, [0, 0, LW / 2, h / 2]) + rect(LW / 2, 0, LW / 2, h, Wt, [LW / 2, 0, LW / 2, h / 2])
     + rect(0, h / 2, LW, h / 2, Wt, [0, h / 2, LW / 2, h / 2]) + rect(LW / 2, h / 2, LW / 2, h / 2, R) },
-  { id: "disc", name: "Disc", parts: ["Field", "Disc"], body: h => rect(0, 0, LW, h, Wt) + `<circle cx="${LW / 2}" cy="${n2(h / 2)}" r="${n2(h * 0.3)}" fill="${R}"/>` },
-  { id: "border", name: "Bordered", parts: ["Border", "Centre"], body: (h, b) => rect(0, 0, LW, h, Y) + (b?.w === undefined
+  { id: "disc", name: msg("Disc"), parts: [msg("Field"), msg("Disc")], body: h => rect(0, 0, LW, h, Wt) + `<circle cx="${LW / 2}" cy="${n2(h / 2)}" r="${n2(h * 0.3)}" fill="${R}"/>` },
+  { id: "border", name: msg("Bordered"), parts: [msg("Border"), msg("Centre")], body: (h, b) => rect(0, 0, LW, h, Y) + (b?.w === undefined
     ? rect(h / 10, h / 10, LW - h / 5, h * 0.8, G)
     : rect(h * b.w, h * b.w, LW - 2 * h * b.w, h - 2 * h * b.w, G)) },
-  { id: "stripes", name: "Five stripes", parts: [1, 2, 3, 4, 5].map(i => `Stripe ${i}`), body: h => [0, 1, 2, 3, 4].map(i => band("h", i * h / 5, (i + 1) * h / 5, h, i % 2 ? Wt : B)).join(""), stripes: { dir: "h", colors: [B, Wt, B, Wt, B] } },
+  { id: "stripes", name: msg("Five stripes"), parts: [1, 2, 3, 4, 5].map(i => `Stripe ${i}`), body: h => [0, 1, 2, 3, 4].map(i => band("h", i * h / 5, (i + 1) * h / 5, h, i % 2 ? Wt : B)).join(""), stripes: { dir: "h", colors: [B, Wt, B, Wt, B] } },
 ]
 
 // The Nordic cross, the centred cross and the saltire used to be two bars
@@ -324,8 +325,8 @@ export function stripesSvg(spec: StripeSpec, ratio = 1.5): string {
 
 /** What each part of a drawn base is called in Layers ("Top band", "Cross", "Stripe 3"). */
 export function partNames(d: Pick<Design, "base" | "stripes">): string[] | null {
-  if (d.base === "stripes") return (d.stripes?.w ?? [1, 1, 1]).map((_, i) => `Stripe ${i + 1}`)
-  if (d.base.startsWith("layout:")) return (LAYOUTS.find(x => x.id === d.base.slice(7)) ?? LAYOUTS[0]).parts
+  if (d.base === "stripes") return (d.stripes?.w ?? [1, 1, 1]).map((_, i) => t("Stripe {n}", { n: i + 1 }))
+  if (d.base.startsWith("layout:")) return (LAYOUTS.find(x => x.id === d.base.slice(7)) ?? LAYOUTS[0]).parts.map(p => (/^Stripe (\d+)$/.test(p) ? t("Stripe {n}", { n: p.slice(7) }) : t(p)))
   return null
 }
 
@@ -344,15 +345,15 @@ export const layoutSvg = (body: (h: number, bars?: Bars) => string, ratio = 1.5,
 
 /** Flag shapes, height:width, squarest first, each with a flag that uses it. */
 export const RATIOS: { label: string; value?: number; example?: string }[] = [
-  { label: "Original", example: "As drawn" },
+  { label: msg("Original"), example: msg("As drawn") },
   { label: "1:1", value: 1, example: "Switzerland" },
   { label: "7:10", value: 10 / 7, example: "Brazil" },
   { label: "2:3", value: 1.5, example: "France" },
   { label: "5:8", value: 1.6, example: "Sweden" },
   { label: "3:5", value: 5 / 3, example: "Germany" },
   { label: "4:7", value: 1.75, example: "Mexico" },
-  { label: "10:19", value: 1.9, example: "USA" },
-  { label: "1:2", value: 2, example: "UK" },
+  { label: "10:19", value: 1.9, example: msg("USA") },
+  { label: "1:2", value: 2, example: msg("UK") },
 ]
 /** Whether a design's ratio is this one (a link keeps four decimals: 3:5 comes back as 1.6667). */
 export const sameRatio = (a: number | undefined, b: number | undefined) =>
@@ -398,48 +399,48 @@ function waves(): string {
 }
 
 export const SYMBOLS: { kind: SymbolKind; name: string; d: string; evenOdd?: boolean; group?: "basic" | "crest" }[] = [
-  { kind: "star5", name: "Star", d: starPath(5, 0.382) },
-  { kind: "star6", name: "Six-point star", d: starPath(6, 0.577) },
-  { kind: "star7", name: "Seven-point star", d: starPath(7, 0.45) },
-  { kind: "sun", name: "Sun", d: starPath(16, 0.72) },
-  { kind: "disc", name: "Disc", d: CIRCLE(1) },
-  { kind: "ring", name: "Ring", d: CIRCLE(1) + CIRCLE(0.72), evenOdd: true },
-  { kind: "crescent", name: "Crescent", d: "M.6893 -.7245A1 1 0 1 0 .6893 .7245A.8 .8 0 1 1 .6893 -.7245Z" },
-  { kind: "cross", name: "Cross", d: "M-.2 -1H.2V-.2H1V.2H.2V1H-.2V.2H-1V-.2H-.2Z" },
-  { kind: "triangle", name: "Triangle", d: "M0 -1L.866 .5L-.866 .5Z" },
-  { kind: "diamond", name: "Diamond", d: "M0 -1L.7 0L0 1L-.7 0Z" },
-  { kind: "square", name: "Square", d: "M-1 -1H1V1H-1Z" },
-  { kind: "stripe", name: "Stripe", d: "M-1 -.12H1V.12H-1Z" },
-  { kind: "heart", name: "Heart", d: "M0 .9C-1.2 0 -.7 -1 0 -.45C.7 -1 1.2 0 0 .9Z" },
-  { kind: "star4", name: "Four-point star", d: starPath(4, 0.35) },
-  { kind: "maple", name: "Maple leaf", d: ART.maple.d, evenOdd: ART.maple.evenOdd },
-  { kind: "shamrock", name: "Shamrock", d: ART.shamrock.d, evenOdd: ART.shamrock.evenOdd },
-  { kind: "laurel", name: "Laurel wreath", d: ART.laurel.d, evenOdd: ART.laurel.evenOdd },
-  { kind: "crescentstar", name: "Crescent and star", d: "M.317 -.5434A.75 .75 0 1 0 .317 .5434A.6 .6 0 1 1 .317 -.5434Z" + starAt(5, 0.382, 0.52, 0, 0.3) },
-  { kind: "wheel", name: "Wheel", d: ART.wheel.d, evenOdd: ART.wheel.evenOdd },
-  { kind: "chevron", name: "Chevron", d: "M-1 -1L.3 0L-1 1L-1 .62L-.2 0L-1 -.62Z" },
-  { kind: "nordic", name: "Nordic cross", d: "M-1 -.1H1V.1H-1Z" + "M-.44 -.6667H-.24V.6667H-.44Z" },
+  { kind: "star5", name: msg("Star"), d: starPath(5, 0.382) },
+  { kind: "star6", name: msg("Six-point star"), d: starPath(6, 0.577) },
+  { kind: "star7", name: msg("Seven-point star"), d: starPath(7, 0.45) },
+  { kind: "sun", name: msg("Sun"), d: starPath(16, 0.72) },
+  { kind: "disc", name: msg("Disc"), d: CIRCLE(1) },
+  { kind: "ring", name: msg("Ring"), d: CIRCLE(1) + CIRCLE(0.72), evenOdd: true },
+  { kind: "crescent", name: msg("Crescent"), d: "M.6893 -.7245A1 1 0 1 0 .6893 .7245A.8 .8 0 1 1 .6893 -.7245Z" },
+  { kind: "cross", name: msg("Cross"), d: "M-.2 -1H.2V-.2H1V.2H.2V1H-.2V.2H-1V-.2H-.2Z" },
+  { kind: "triangle", name: msg("Triangle"), d: "M0 -1L.866 .5L-.866 .5Z" },
+  { kind: "diamond", name: msg("Diamond"), d: "M0 -1L.7 0L0 1L-.7 0Z" },
+  { kind: "square", name: msg("Square"), d: "M-1 -1H1V1H-1Z" },
+  { kind: "stripe", name: msg("Stripe"), d: "M-1 -.12H1V.12H-1Z" },
+  { kind: "heart", name: msg("Heart"), d: "M0 .9C-1.2 0 -.7 -1 0 -.45C.7 -1 1.2 0 0 .9Z" },
+  { kind: "star4", name: msg("Four-point star"), d: starPath(4, 0.35) },
+  { kind: "maple", name: msg("Maple leaf"), d: ART.maple.d, evenOdd: ART.maple.evenOdd },
+  { kind: "shamrock", name: msg("Shamrock"), d: ART.shamrock.d, evenOdd: ART.shamrock.evenOdd },
+  { kind: "laurel", name: msg("Laurel wreath"), d: ART.laurel.d, evenOdd: ART.laurel.evenOdd },
+  { kind: "crescentstar", name: msg("Crescent and star"), d: "M.317 -.5434A.75 .75 0 1 0 .317 .5434A.6 .6 0 1 1 .317 -.5434Z" + starAt(5, 0.382, 0.52, 0, 0.3) },
+  { kind: "wheel", name: msg("Wheel"), d: ART.wheel.d, evenOdd: ART.wheel.evenOdd },
+  { kind: "chevron", name: msg("Chevron"), d: "M-1 -1L.3 0L-1 1L-1 .62L-.2 0L-1 -.62Z" },
+  { kind: "nordic", name: msg("Nordic cross"), d: "M-1 -.1H1V.1H-1Z" + "M-.44 -.6667H-.24V.6667H-.44Z" },
   // One outline: as two bands wound opposite ways, the crossing cancelled out to a hole.
-  { kind: "saltire", name: "Saltire", d: "M-1 -.6667L-.86 -.6667L0 -.0933L.86 -.6667L1 -.6667L1 -.5733L.14 0L1 .5733L1 .6667L.86 .6667L0 .0933L-.86 .6667L-1 .6667L-1 .5733L-.14 0L-1 -.5733Z" },
+  { kind: "saltire", name: msg("Saltire"), d: "M-1 -.6667L-.86 -.6667L0 -.0933L.86 -.6667L1 -.6667L1 -.5733L.14 0L1 .5733L1 .6667L.86 .6667L0 .0933L-.86 .6667L-1 .6667L-1 .5733L-.14 0L-1 -.5733Z" },
 ]
 for (const s of SYMBOLS) s.group = "basic"
 SYMBOLS.push(
-  { kind: "mountains", name: "Mountains", d: "M-1 .6L-.42 -.45L-.12 .02L.25 -.68L1 .6Z", group: "basic" },
-  { kind: "waves", name: "Waves", d: waves(), group: "basic" },
-  { kind: "shield", name: "Shield", d: ART.shield.d, evenOdd: ART.shield.evenOdd, group: "crest" },
-  { kind: "shieldround", name: "Round shield", d: ART.shieldround.d, evenOdd: ART.shieldround.evenOdd, group: "crest" },
-  { kind: "shieldfrench", name: "French shield", d: ART.shieldfrench.d, evenOdd: ART.shieldfrench.evenOdd, group: "crest" },
-  { kind: "shieldcurved", name: "Curved shield", d: ART.shieldcurved.d, evenOdd: ART.shieldcurved.evenOdd, group: "crest" },
-  { kind: "cartouche", name: "Oval", d: ART.cartouche.d, evenOdd: ART.cartouche.evenOdd, group: "crest" },
-  { kind: "shieldborder", name: "Shield border", d: ART.shieldborder.d, evenOdd: ART.shieldborder.evenOdd, group: "crest" },
-  { kind: "crown", name: "Crown", d: ART.crown.d, evenOdd: ART.crown.evenOdd, group: "crest" },
-  { kind: "muralcrown", name: "Mural crown", d: ART.muralcrown.d, evenOdd: ART.muralcrown.evenOdd, group: "crest" },
-  { kind: "scroll", name: "Scroll", d: ART.scroll.d, evenOdd: ART.scroll.evenOdd, group: "crest" },
-  { kind: "fleur", name: "Fleur-de-lis", d: ART.fleur.d, evenOdd: ART.fleur.evenOdd, group: "crest" },
-  { kind: "tower", name: "Tower", d: ART.tower.d, evenOdd: ART.tower.evenOdd, group: "crest" },
-  { kind: "anchor", name: "Anchor", d: ART.anchor.d, evenOdd: ART.anchor.evenOdd, group: "crest" },
-  { kind: "sword", name: "Sword", d: ART.sword.d, evenOdd: ART.sword.evenOdd, group: "crest" },
-  { kind: "pattee", name: "Cross pattée", d: ART.pattee.d, evenOdd: ART.pattee.evenOdd, group: "crest" },
+  { kind: "mountains", name: msg("Mountains"), d: "M-1 .6L-.42 -.45L-.12 .02L.25 -.68L1 .6Z", group: "basic" },
+  { kind: "waves", name: msg("Waves"), d: waves(), group: "basic" },
+  { kind: "shield", name: msg("Shield"), d: ART.shield.d, evenOdd: ART.shield.evenOdd, group: "crest" },
+  { kind: "shieldround", name: msg("Round shield"), d: ART.shieldround.d, evenOdd: ART.shieldround.evenOdd, group: "crest" },
+  { kind: "shieldfrench", name: msg("French shield"), d: ART.shieldfrench.d, evenOdd: ART.shieldfrench.evenOdd, group: "crest" },
+  { kind: "shieldcurved", name: msg("Curved shield"), d: ART.shieldcurved.d, evenOdd: ART.shieldcurved.evenOdd, group: "crest" },
+  { kind: "cartouche", name: msg("Oval"), d: ART.cartouche.d, evenOdd: ART.cartouche.evenOdd, group: "crest" },
+  { kind: "shieldborder", name: msg("Shield border"), d: ART.shieldborder.d, evenOdd: ART.shieldborder.evenOdd, group: "crest" },
+  { kind: "crown", name: msg("Crown"), d: ART.crown.d, evenOdd: ART.crown.evenOdd, group: "crest" },
+  { kind: "muralcrown", name: msg("Mural crown"), d: ART.muralcrown.d, evenOdd: ART.muralcrown.evenOdd, group: "crest" },
+  { kind: "scroll", name: msg("Scroll"), d: ART.scroll.d, evenOdd: ART.scroll.evenOdd, group: "crest" },
+  { kind: "fleur", name: msg("Fleur-de-lis"), d: ART.fleur.d, evenOdd: ART.fleur.evenOdd, group: "crest" },
+  { kind: "tower", name: msg("Tower"), d: ART.tower.d, evenOdd: ART.tower.evenOdd, group: "crest" },
+  { kind: "anchor", name: msg("Anchor"), d: ART.anchor.d, evenOdd: ART.anchor.evenOdd, group: "crest" },
+  { kind: "sword", name: msg("Sword"), d: ART.sword.d, evenOdd: ART.sword.evenOdd, group: "crest" },
+  { kind: "pattee", name: msg("Cross pattée"), d: ART.pattee.d, evenOdd: ART.pattee.evenOdd, group: "crest" },
 )
 
 /** A symbol's artwork credit (Wikimedia Commons file, author, licence), in
@@ -1934,18 +1935,18 @@ export function pieceSetColour(o: Overlay, i: number, prop: "f" | "s", hex: stri
 // What the emblems lifted out of real flags are, for "Move the eagle".
 // Anything else detailed is an "emblem"; a few plain shapes are "shapes".
 const PIECE_THINGS: Record<string, string> = {
-  al: "eagle", mx: "eagle", eg: "eagle", zm: "eagle", ug: "crane", zw: "bird", pg: "bird of paradise", ki: "frigatebird",
-  bt: "dragon", lk: "lion", cy: "island", kz: "sun and eagle", lb: "cedar", ca: "maple leaf", br: "globe", tr: "crescent and star",
-  ar: "sun", uy: "sun", kh: "temple", np: "sun and moon", by: "ornament",
-  rs: "coat of arms", me: "coat of arms", es: "coat of arms", pt: "coat of arms", ec: "coat of arms", ad: "coat of arms", md: "coat of arms",
-  sm: "coat of arms", gt: "coat of arms", sv: "coat of arms", ni: "coat of arms", cr: "coat of arms", do: "coat of arms", bo: "coat of arms",
-  hr: "coat of arms", sk: "coat of arms", si: "coat of arms", fj: "coat of arms", ht: "coat of arms", pe: "coat of arms", ve: "coat of arms",
-  mt: "George Cross", li: "crown", va: "keys and tiara", af: "emblem", ir: "emblem", sa: "inscription",
+  al: msg("eagle"), mx: msg("eagle"), eg: msg("eagle"), zm: msg("eagle"), ug: msg("crane"), zw: msg("bird"), pg: msg("bird of paradise"), ki: msg("frigatebird"),
+  bt: msg("dragon"), lk: msg("lion"), cy: msg("island"), kz: msg("sun and eagle"), lb: msg("cedar"), ca: msg("maple leaf"), br: msg("globe"), tr: msg("crescent and star"),
+  ar: msg("sun"), uy: msg("sun"), kh: msg("temple"), np: msg("sun and moon"), by: msg("ornament"),
+  rs: msg("coat of arms"), me: msg("coat of arms"), es: msg("coat of arms"), pt: msg("coat of arms"), ec: msg("coat of arms"), ad: msg("coat of arms"), md: msg("coat of arms"),
+  sm: msg("coat of arms"), gt: msg("coat of arms"), sv: msg("coat of arms"), ni: msg("coat of arms"), cr: msg("coat of arms"), do: msg("coat of arms"), bo: msg("coat of arms"),
+  hr: msg("coat of arms"), sk: msg("coat of arms"), si: msg("coat of arms"), fj: msg("coat of arms"), ht: msg("coat of arms"), pe: msg("coat of arms"), ve: msg("coat of arms"),
+  mt: msg("George Cross"), li: msg("crown"), va: msg("keys and tiara"), af: msg("emblem"), ir: msg("emblem"), sa: msg("inscription"),
 }
 /** What a piece is called: "eagle", "coat of arms", "emblem", or "shape(s)" for plain bits of the flag. */
 export function pieceThing(p: Pick<Piece, "from" | "ids" | "e">): string {
-  if (p.e) return PIECE_THINGS[p.from.replace(/^(real|flag):/, "")] ?? "emblem"
-  return p.ids.length === 1 ? "shape" : "shapes"
+  if (p.e) return PIECE_THINGS[p.from.replace(/^(real|flag):/, "")] ?? msg("emblem")
+  return p.ids.length === 1 ? msg("shape") : msg("shapes")
 }
 
 const pieceCache = new Map<string, string | null>()
@@ -2104,8 +2105,8 @@ export const CANTON_FROM = /^(flag|real):[a-z0-9-]{1,24}$/
  *  taller than three fifths of the flag: a square flag's is narrower). */
 export type CantonSize = "quarter" | "canton"
 export const CANTON_SIZES: { id: CantonSize; label: string; note: string }[] = [
-  { id: "quarter", label: "Quarter", note: "Half as tall and half as wide as your flag, like Australia's and New Zealand's." },
-  { id: "canton", label: "Canton", note: "Two fifths as wide as your flag, like the US flag's canton, at its own shape so nothing is stretched." },
+  { id: "quarter", label: msg("Quarter"), note: msg("Half as tall and half as wide as your flag, like Australia's and New Zealand's.") },
+  { id: "canton", label: msg("Canton"), note: msg("Two fifths as wide as your flag, like the US flag's canton, at its own shape so nothing is stretched.") },
 ]
 
 /** A flag file's own shape (width / height), once it has loaded, else null. */
@@ -2325,12 +2326,14 @@ function randomColours(n: number, r: Rand): string[] {
 const NAME_START = ["Val", "Mor", "Kar", "Lun", "Ost", "Bel", "Dra", "Sel", "Tor", "Ar", "Cal", "Ver", "Nor", "Zan", "El", "Mar", "Quel", "Ish", "Rav", "Tal"]
 const NAME_MID = ["", "", "a", "e", "o", "an", "en", "or", "ir", "el"]
 const NAME_END = ["ia", "ora", "ova", "land", "stan", "eria", "ania", "is", "aro", "enia", "ica", "mark"]
-const NAME_FORM = ["Republic of", "Kingdom of", "Federation of", "Free State of", "Principality of", "Commonwealth of", "United Provinces of", "Grand Duchy of", ""]
+// The same keys as NATION_FORMS in designCheck.ts, which knows them for the Design check.
+const NAME_FORM = [msg("Republic of {name}"), msg("Kingdom of {name}"), msg("Federation of {name}"), msg("Free State of {name}"), msg("Principality of {name}"),
+  msg("Commonwealth of {name}"), msg("United Provinces of {name}"), msg("Grand Duchy of {name}"), ""]
 
 export function randomNationName(r: Rand = Math.random): string {
   const core = pickR(NAME_START, r) + pickR(NAME_MID, r) + pickR(NAME_END, r)
   const form = pickR(NAME_FORM, r)
-  return form ? `${form} ${core}` : core
+  return form ? t(form, { name: core }) : core
 }
 
 /** A fresh flag that follows the design rules: one structure, two or three
@@ -2389,10 +2392,13 @@ export function rerollKind(kind: SymbolKind, r: Rand = Math.random): SymbolKind 
   return others.length ? others[Math.floor(r() * others.length)] : kind
 }
 
+/** "<name> copy", in 60 characters at most (a share link's limit). */
+const copyName = (name: string) => t("{name} copy", { name: name.slice(0, 60 - t("{name} copy").replace("{name}", "").length) })
+
 /** A copy of a saved flag, kept apart from it: a new id, "<name> copy". */
 export function duplicateDesign(d: Design, now = Date.now()): Design {
   const copy = JSON.parse(JSON.stringify(d)) as Design
-  return { ...copy, id: newId(), name: `${(d.name.trim() || "Untitled").slice(0, 55)} copy`, updated: now, edited: true }
+  return { ...copy, id: newId(), name: copyName(d.name.trim() || t("Untitled")), updated: now, edited: true }
 }
 
 /** The list with a copy of the flag `id` right after it (null when it isn't there). */
@@ -2670,7 +2676,7 @@ export function decodeDesign(s: string): Design | null {
         ...(opt?.fx === 1 ? { fx: true } : {}), ...(opt?.fy === 1 ? { fy: true } : {}),
         ...(sw !== 1 ? { sw } : {}), ...(sh !== 1 ? { sh } : {}), ...(edits ? { edits } : {}) }]
     }) : []
-    const name = typeof json.n === "string" && json.n.trim() ? json.n.slice(0, 60) : "Shared flag"
+    const name = typeof json.n === "string" && json.n.trim() ? json.n.slice(0, 60) : t("Shared flag")
     const ratio = typeof json.r === "number" && json.r >= 0.5 && json.r <= 3 ? json.r : undefined
     const st = json.s
     const stripes: StripeSpec | undefined = base === "stripes" && st && (st.d === "h" || st.d === "v") && Array.isArray(st.w) && st.w.length >= 2 && st.w.length <= 9 && st.w.every((n: unknown) => typeof n === "number" && n > 0 && n < 100)
@@ -2754,14 +2760,14 @@ export function saveDesign(saved: Design[], d: Design, now = Date.now()): Design
 
 /** A name no other saved flag has: "New Albania", then "New Albania 2", "New Albania 3"… */
 export function freshName(name: string, saved: Design[]): string {
-  const own = name.trim() || "My flag"
+  const own = name.trim() || t("My flag")
   const taken = new Set(saved.map(d => d.name.trim().toLowerCase()))
   if (!taken.has(own.toLowerCase())) return own
   // "New Albania 2" counts on from "New Albania"; "Area 51" is a name of its own.
   const stem = own.replace(/\s+\d+$/, "")
   const base = (stem !== own && taken.has(stem.toLowerCase()) ? stem : own).slice(0, 56)
   for (let n = 2; n < 1000; n++) if (!taken.has(`${base} ${n}`.toLowerCase())) return `${base} ${n}`
-  return `${base.slice(0, 54)} copy`
+  return copyName(base.slice(0, 54))
 }
 
 /** "Save as a new flag": a copy of the flag with a new id and a name of its

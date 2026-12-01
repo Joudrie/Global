@@ -8,6 +8,7 @@ import ShareCard from "./ShareCard"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { LineIcon, FlameIcon, CrownIcon } from "./icons"
+import { t } from "../i18n"
 
 interface Props {
   state: AppState
@@ -21,7 +22,7 @@ const A = ACCENT.learn
 export default function ProfileScreen({ state, onBack, onSetUsername }: Props) {
   const [editingName, setEditingName] = useState(false)
   const [draftName, setDraftName] = useState(state.username)
-  const displayName = state.username.trim() || "Explorer"
+  const displayName = state.username.trim() || t("Explorer")
 
   const saveName = () => {
     onSetUsername(draftName.trim().slice(0, 24))
@@ -41,7 +42,7 @@ export default function ProfileScreen({ state, onBack, onSetUsername }: Props) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: "relative", zIndex: 1 }}>
-      <ScreenHeader title="Profile" onBack={onBack} />
+      <ScreenHeader title={t("Profile")} onBack={onBack} />
 
       {/* Profile banner */}
       <div className="mx-5 mb-4 flex items-center gap-4 px-5 py-4 rounded-2xl"
@@ -58,13 +59,13 @@ export default function ProfileScreen({ state, onBack, onSetUsername }: Props) {
                 value={draftName}
                 onChange={e => setDraftName(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter") saveName(); if (e.key === "Escape") setEditingName(false) }}
-                placeholder="Your name"
+                placeholder={t("Your name")}
                 maxLength={24}
                 className="min-w-0 flex-1 px-2 py-1 rounded-lg text-lg font-black outline-none"
                 style={{ background: T.surfaceHi, border: `1px solid ${tint(A, 0.4)}`, color: T.text }}
               />
               <button onClick={saveName} className="px-3 py-1.5 rounded-lg text-sm font-bold flex-shrink-0"
-                style={{ background: A, color: T.onAccent }}>Save</button>
+                style={{ background: A, color: T.onAccent }}>{t("Save")}</button>
             </div>
           ) : (
             <button onClick={() => { setDraftName(state.username); setEditingName(true) }}
@@ -74,7 +75,7 @@ export default function ProfileScreen({ state, onBack, onSetUsername }: Props) {
             </button>
           )}
           <div className="text-xs mt-0.5" style={{ color: T.muted }}>
-            {state.learnedFlags.length} flags learned · {state.crowns.length} crowns earned
+            {t("{n} flags learned", { n: state.learnedFlags.length })} · {t("{n} crowns earned", { n: state.crowns.length })}
           </div>
         </div>
       </div>
@@ -82,9 +83,9 @@ export default function ProfileScreen({ state, onBack, onSetUsername }: Props) {
       {/* Stats grid */}
       <div className="mx-5 mb-4 grid grid-cols-3 gap-3">
         {[
-          { label: "Learned", value: state.learnedFlags.length, sub: <span style={{ color: A }}>/ {FLAGS.length}</span> },
-          { label: "Day Streak", value: displayStreak(state, todayString()), sub: <FlameIcon size={13} color={T.amber} strokeWidth={1.7} /> },
-          { label: "Best", value: state.longestStreak, sub: <span style={{ color: A }}>days</span> },
+          { label: t("Learned"), value: state.learnedFlags.length, sub: <span style={{ color: A }}>/ {FLAGS.length}</span> },
+          { label: t("Day Streak"), value: displayStreak(state, todayString()), sub: <FlameIcon size={13} color={T.amber} strokeWidth={1.7} /> },
+          { label: t("Best"), value: state.longestStreak, sub: <span style={{ color: A }}>{t("days")}</span> },
         ].map(({ label, value, sub }) => (
           <div key={label} className="flex flex-col items-center py-3 rounded-xl" style={{ background: T.surface, border: `1px solid ${T.line}` }}>
             <span className="text-xl font-black" style={{ color: T.text, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums" }}>{value}</span>
@@ -96,7 +97,7 @@ export default function ProfileScreen({ state, onBack, onSetUsername }: Props) {
 
       {/* Progress bars */}
       <div className="mx-5 mb-4">
-        <h3 className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: T.muted }}>Progress</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: T.muted }}>{t("Progress")}</h3>
         <div className="space-y-3">
 
           {/* World Flags */}
@@ -104,7 +105,7 @@ export default function ProfileScreen({ state, onBack, onSetUsername }: Props) {
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <LineIcon name="geo" size={15} color={A} />
-                <span className="font-semibold text-sm" style={{ color: T.text }}>World Flags</span>
+                <span className="font-semibold text-sm" style={{ color: T.text }}>{t("World Flags")}</span>
               </div>
               <span className="text-xs font-semibold" style={{ color: A, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums" }}>
                 {state.learnedFlags.length} / {FLAGS.length}
@@ -115,7 +116,7 @@ export default function ProfileScreen({ state, onBack, onSetUsername }: Props) {
                 style={{ width: `${worldPct * 100}%`, background: A }} />
             </div>
             <div className="text-xs mt-1 text-right" style={{ color: T.muted }}>
-              {Math.round(worldPct * 100)}%
+              {t("{n}%", { n: Math.round(worldPct * 100) })}
             </div>
           </div>
 
@@ -125,7 +126,7 @@ export default function ProfileScreen({ state, onBack, onSetUsername }: Props) {
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <LineIcon name="geo" size={15} color={T.muted} />
-                  <span className="font-semibold text-sm" style={{ color: T.text }}>{rs.region}</span>
+                  <span className="font-semibold text-sm" style={{ color: T.text }}>{t(rs.region)}</span>
                 </div>
                 <span className="text-xs font-semibold" style={{ color: A, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums" }}>
                   {rs.learned} / {rs.total}
@@ -135,7 +136,7 @@ export default function ProfileScreen({ state, onBack, onSetUsername }: Props) {
                 <div className="h-full rounded-full transition-all duration-700"
                   style={{ width: `${rs.pct * 100}%`, background: rs.pct >= 1 ? T.gold : A }} />
               </div>
-              {rs.pct >= 1 && <div className="text-xs mt-1" style={{ color: T.gold, display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 4 }}><CrownIcon size={12} color={T.gold} strokeWidth={1.7} /> Complete</div>}
+              {rs.pct >= 1 && <div className="text-xs mt-1" style={{ color: T.gold, display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 4 }}><CrownIcon size={12} color={T.gold} strokeWidth={1.7} /> {t("Complete")}</div>}
             </div>
           ))}
         </div>
@@ -144,7 +145,7 @@ export default function ProfileScreen({ state, onBack, onSetUsername }: Props) {
       {/* Last result share card */}
       {state.lastShareResult && (
         <div className="mx-5 mb-4">
-          <h3 className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: T.muted }}>Last Result</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: T.muted }}>{t("Last Result")}</h3>
           <ShareCard result={state.lastShareResult} showCopyButton />
         </div>
       )}
@@ -152,7 +153,7 @@ export default function ProfileScreen({ state, onBack, onSetUsername }: Props) {
       {/* Daily history */}
       {dailyDates.length > 0 && (
         <div className="mx-5 mb-8">
-          <h3 className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: T.muted }}>Daily History</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: T.muted }}>{t("Daily History")}</h3>
           <div className="flex gap-2 flex-wrap">
             {dailyDates.map(date => {
               const result = state.dailyHistory[date]

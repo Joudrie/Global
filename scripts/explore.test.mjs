@@ -524,15 +524,15 @@ test('Explore is a tool next to Flag Studio (not a game), so the game count stay
 
 test('Flag Studio: Post to Explore sits under Make it public, after Save and Share and before the nation card, and My flags links to Explore and the profile', () => {
   const s = read('src/components/FlagStudioScreen.tsx')
-  const save = s.indexOf('<h2 id="fs-sec-save" className="fs-h">Save</h2>')
-  const share = s.indexOf('<h2 id="fs-sec-share" className="fs-h">Download &amp; share</h2>')
-  const pub = s.indexOf('<h2 id="fs-sec-public" className="fs-h">Make it public</h2>')
-  const post = s.indexOf('<Compass size={16} /> Post to Explore…</button>')
-  const card = s.indexOf('<h3 className="fs-h3">Nation card</h3>')
+  const save = s.indexOf('<h2 id="fs-sec-save" className="fs-h">{t("Save")}</h2>')
+  const share = s.indexOf('<h2 id="fs-sec-share" className="fs-h">{t("Download & share")}</h2>')
+  const pub = s.indexOf('<h2 id="fs-sec-public" className="fs-h">{t("Make it public")}</h2>')
+  const post = s.indexOf('<Compass size={16} /> {t("Post to Explore…")}</button>')
+  const card = s.indexOf('<h3 className="fs-h3">{t("Nation card")}</h3>')
   assert.ok(save > 0 && save < share && share < pub && pub < post && post < card, 'Save, then Download & share, then Make it public with Post to Explore, then the nation card')
   assert.match(s, /lazy\(\(\) => import\("\.\/ExplorePost"\)\)/, 'the post sheet loads only when asked for')
   assert.match(s, /Explore flags other players made/)
-  assert.match(s, /aria-label=\{`Show \$\{d\.name \|\| "Untitled"\} on my profile`\}/)
+  assert.match(s, /aria-label=\{t\("Show \{name\} on my profile", \{ name: d\.name \|\| t\("Untitled"\) \}\)\}/)
   assert.match(s, /saveProfile\(\{ designs:/, 'the same Published flags list Edit profile uses')
   const sheet = read('src/components/ExplorePost.tsx')
   for (const words of ['This posts your flag to Explore for everyone to see, under your username', 'You can post one flag a week.',
