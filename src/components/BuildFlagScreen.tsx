@@ -5,7 +5,7 @@ import type { BuildPuzzle, Piece } from "../data/buildFlagPuzzles"
 import { T, ACCENT, tint, ink, contrast } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
-import { t, msg } from "../i18n"
+import { t, msg, lang } from "../i18n"
 import { countryName } from "../i18n/places"
 
 const ACC = ACCENT.play
@@ -20,12 +20,14 @@ const CLEAR = "clear"
 
 // What each part of the flag is called, for the labels under it and screen readers.
 const SLOT_NAME: Record<string, string> = {
-  left: msg("Left"), center: msg("Centre"), right: msg("Right"),
+  // "right" stays unmarked: the key "Right" is a right answer ("Richtig"). See slotName.
+  left: msg("Left"), center: msg("Centre"), right: "Right",
   top: msg("Top"), middle: msg("Middle"), bottom: msg("Bottom"), upper: msg("Upper middle"), lower: msg("Lower middle"),
   bg: msg("Background"), disc: msg("Disc"), star: msg("Star"),
 }
-// The part's name in the language in use.
-const slotName = (s: string) => t(SLOT_NAME[s] ?? s)
+// The part's name in the language in use. The right-hand part has a key of its
+// own, since "Right" elsewhere is a right answer.
+const slotName = (s: string) => (s === "right" && lang() !== "en" ? t("Right-hand part") : t(SLOT_NAME[s] ?? s))
 // A colour's name (the puzzles' piece labels: "Red", "Light blue") in the language in use.
 const colourWord = (piece: Piece) => t(piece.label)
 

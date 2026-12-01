@@ -15,7 +15,7 @@ import { DidYouMean, FlagLoadFailed, PrimaryButton, ResultCard, ResultDots, Resu
 import { GamePoster } from "./GamePoster"
 import FlagImage from "./FlagImage"
 import { nameOf } from "../i18n/places"
-import { t, msg } from "../i18n"
+import { t, msg, lang } from "../i18n"
 import { tr } from "../i18n/react"
 
 /* Flag Fusion — one made-up flag that takes its structure (layout) from one
@@ -592,6 +592,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
 }
 
 /* ── How it works: a sheet over the screen. No ads in it. ───────────────── */
+const partWord = (p: Part) => (lang() === "en" ? PART_LABEL[p].toLowerCase() : t(PART_LABEL[p]))
 function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -621,7 +622,8 @@ function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: T.text }}>
           {tr("Every flag here is made up. It takes its {structure} from one country, its {emblem} from a second and its {colours} from a third. Name all three.", {
-            structure: <b>{t("structure")}</b>, emblem: <b>{t("emblem")}</b>, colours: <b>{t("colours")}</b>,
+            // The boxes' own names: lower case in English ("its structure"), as they are in German.
+            structure: <b>{partWord("structure")}</b>, emblem: <b>{partWord("emblem")}</b>, colours: <b>{partWord("colours")}</b>,
           })}
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
