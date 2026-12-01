@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react"
-import { LANGUAGES, detectScript, scriptFont, languageNote } from "../data/languages"
+import { LANGUAGES, detectScript, scriptFont } from "../data/languages"
 import type { LanguageRecord, Difficulty } from "../data/languages"
 import { shuffleWithSeed } from "../utils/prng"
-import { getChoices } from "../utils/languageQuiz"
+import { getChoices, languageName, noteFor } from "../utils/languageQuiz"
 import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat, AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
 import { LineIcon } from "./icons"
+import { t, msg } from "../i18n"
 
 interface Props { onBack: () => void }
 
@@ -28,10 +29,10 @@ function loadHistoricFonts() {
 }
 
 const DIFF_COLORS: Record<Difficulty, { bg: string; border: string; label: string }> = {
-  easy:    { bg: tint(T.green, 0.12),  border: T.green,  label: "Easy" },
-  medium:  { bg: tint(T.gold, 0.12),   border: T.gold,   label: "Medium" },
-  hard:    { bg: tint(T.danger, 0.12), border: T.danger, label: "Hard" },
-  extreme: { bg: tint(ACC, 0.12),      border: ACC,      label: "Extreme" },
+  easy:    { bg: tint(T.green, 0.12),  border: T.green,  label: msg("Easy") },
+  medium:  { bg: tint(T.gold, 0.12),   border: T.gold,   label: msg("Medium") },
+  hard:    { bg: tint(T.danger, 0.12), border: T.danger, label: msg("Hard") },
+  extreme: { bg: tint(ACC, 0.12),      border: ACC,      label: msg("Extreme") },
 }
 
 export default function LanguageQuizScreen({ onBack }: Props) {
@@ -83,12 +84,12 @@ export default function LanguageQuizScreen({ onBack }: Props) {
   if (phase === "menu") {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Guess the Language" onBack={onBack} />
+        <ScreenHeader title={t("Guess the Language")} onBack={onBack} />
         <div className="flex-1 flex flex-col items-center justify-center px-5 gap-5" style={{ zIndex: 1, position: "relative" }}>
           <LineIcon name="language" size={56} color={ACC} strokeWidth={1.3} />
           <div className="text-center">
-            <h2 className="text-xl mb-2" style={{ color: T.text, fontFamily: FONT.display, fontWeight: 800 }}>Which language is this?</h2>
-            <p className="text-sm" style={{ color: T.muted }}>Read a sentence and identify the language from 4 choices.</p>
+            <h2 className="text-xl mb-2" style={{ color: T.text, fontFamily: FONT.display, fontWeight: 800 }}>{t("Which language is this?")}</h2>
+            <p className="text-sm" style={{ color: T.muted }}>{t("Read a sentence and identify the language from 4 choices.")}</p>
           </div>
           <div className="w-full max-w-sm space-y-3">
             {(["easy", "medium", "hard", "extreme"] as Difficulty[]).map(d => (
@@ -97,13 +98,13 @@ export default function LanguageQuizScreen({ onBack }: Props) {
                 style={{ background: DIFF_COLORS[d].bg, border: `1px solid ${tint(DIFF_COLORS[d].border, 0.4)}`, color: T.text }}>
                 <div className="font-bold text-base flex items-center gap-2" style={{ fontFamily: FONT.display }}>
                   <span style={{ width: 9, height: 9, borderRadius: "50%", background: DIFF_COLORS[d].border, display: "inline-block" }} />
-                  {DIFF_COLORS[d].label}
+                  {t(DIFF_COLORS[d].label)}
                 </div>
                 <div className="text-xs mt-0.5" style={{ color: ink(T.muted, over(DIFF_COLORS[d].border, 0.12)) }}>
-                  {d === "easy" && "Major world languages — Spanish, French, Mandarin…"}
-                  {d === "medium" && "Familiar but tricky — Polish, Greek, Hebrew…"}
-                  {d === "hard" && "Obscure & similar-looking — Basque, Georgian, Welsh…"}
-                  {d === "extreme" && "Ancient & dead languages — Latin, Sanskrit, Gothic…"}
+                  {d === "easy" && t("Major world languages — Spanish, French, Mandarin…")}
+                  {d === "medium" && t("Familiar but tricky — Polish, Greek, Hebrew…")}
+                  {d === "hard" && t("Obscure & similar-looking — Basque, Georgian, Welsh…")}
+                  {d === "extreme" && t("Ancient & dead languages — Latin, Sanskrit, Gothic…")}
                 </div>
               </button>
             ))}
@@ -118,16 +119,16 @@ export default function LanguageQuizScreen({ onBack }: Props) {
     const pct = Math.round((score / total) * 100)
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Guess the Language" subtitle={`Results · ${DIFF_COLORS[difficulty].label}`} onBack={onBack} />
+        <ScreenHeader title={t("Guess the Language")} subtitle={t("Results · {level}", { level: t(DIFF_COLORS[difficulty].label) })} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3" style={{ zIndex: 1, position: "relative" }}>
           <ResultCard share={{ score, total, details: [DIFF_COLORS[difficulty].label], rounds: answers.map(a => a === "correct") }}>
             <ResultHeader icon={pct >= 80 ? "trophy" : pct >= 50 ? "check" : "codex"} accent={pct >= 80 ? T.gold : ACC}
-              title={`${score} of ${total} languages`} score={`${pct}% correct`} />
+              title={t("{n} of {total} languages", { n: score, total })} score={t("{pct}% correct", { pct })} />
             <ResultDots results={answers.map(a => a === "correct")} />
           </ResultCard>
-          <PrimaryButton onClick={() => startQuiz(difficulty)} accent={ACC}>Play again</PrimaryButton>
-          <SecondaryButton onClick={() => setPhase("menu")}>Change difficulty</SecondaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={() => startQuiz(difficulty)} accent={ACC}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={() => setPhase("menu")}>{t("Change difficulty")}</SecondaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -141,7 +142,7 @@ export default function LanguageQuizScreen({ onBack }: Props) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title="Guess the Language" subtitle={DIFF_COLORS[difficulty].label} onBack={onBack}
+      <ScreenHeader title={t("Guess the Language")} subtitle={t(DIFF_COLORS[difficulty].label)} onBack={onBack}
         right={<HeaderStat accent={diff.border}>{idx + 1} / {questions.length}</HeaderStat>} />
 
       <div className="mx-5 mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: T.line, zIndex: 1 }}>
@@ -153,7 +154,7 @@ export default function LanguageQuizScreen({ onBack }: Props) {
         <div className="rounded-2xl p-5 mb-4"
           style={{ background: T.surface, border: `1px solid ${tint(diff.border, 0.3)}` }}>
           <div className="text-xs font-semibold uppercase tracking-widest mb-3 flex items-center gap-1.5" style={{ color: ink(diff.border, T.surface) }}>
-            <LineIcon name="language" size={13} color={diff.border} /> What language is this?
+            <LineIcon name="language" size={13} color={diff.border} /> {t("What language is this?")}
           </div>
           <p className="text-xl leading-relaxed font-semibold" style={{
             color: T.text,
@@ -165,7 +166,7 @@ export default function LanguageQuizScreen({ onBack }: Props) {
             <button onClick={() => setShowRoman(s => !s)}
               className="mt-3 text-xs px-3 py-1 rounded-full transition-all active:scale-95"
               style={{ background: tint(ACC, 0.12), color: ink(ACC, over(ACC, 0.12)), border: `1px solid ${tint(ACC, 0.3)}` }}>
-              {showRoman ? "Show original script" : "Aa Show Latin alphabet"}
+              {showRoman ? t("Show original script") : t("Aa Show Latin alphabet")}
             </button>
           )}
         </div>
@@ -179,7 +180,10 @@ export default function LanguageQuizScreen({ onBack }: Props) {
               <button key={choice.code} onClick={() => handleAnswer(i)} disabled={answered}
                 className="py-4 px-3 rounded-xl font-semibold text-sm transition-all active:scale-95"
                 style={{ background: tone ? tone.wash : T.surface, border: `1.5px solid ${tone ? tone.border : T.line}`, color: tone ? tone.ink : T.text, cursor: answered ? "default" : "pointer" }}>
-                <div className="flex items-center justify-center gap-1.5" style={{ fontSize: 14, fontWeight: 700 }}>{choice.name}<AnswerMark verdict={verdict} size={14} /></div>
+                {/* German names run long ("Altkirchenslawisch"): they break with a hyphen rather than spill. */}
+                <div className="flex items-center justify-center gap-1.5" style={{ fontSize: 14, fontWeight: 700 }}>
+                  <span style={{ minWidth: 0, hyphens: "auto", overflowWrap: "break-word" }}>{languageName(choice)}</span><AnswerMark verdict={verdict} size={14} />
+                </div>
               </button>
             )
           })}
@@ -189,15 +193,15 @@ export default function LanguageQuizScreen({ onBack }: Props) {
           <div className="rounded-xl p-4 mb-4 animate-slide-up"
             style={{ background: T.surface, border: `1px solid ${tint(selected === correctIdx ? T.green : T.danger, 0.4)}` }}>
             <div className="text-xs font-semibold mb-1" style={{ color: ink(selected === correctIdx ? T.green : T.danger, T.surface) }}>
-              {selected === correctIdx ? `✓ Correct — ${q.target.name}` : `✗ That was ${q.target.name}`}
+              {selected === correctIdx ? t("✓ Correct — {language}", { language: languageName(q.target) }) : t("✗ That was {language}", { language: languageName(q.target) })}
             </div>
-            <p className="text-sm" style={{ color: T.text }}>{languageNote(q.target)}</p>
+            <p className="text-sm" style={{ color: T.text }}>{noteFor(q.target)}</p>
           </div>
         )}
 
         {answered && (
           <PrimaryButton onClick={handleNext} accent={ACC}>
-            {idx + 1 >= questions.length ? "See results →" : "Next →"}
+            {idx + 1 >= questions.length ? t("See results →") : t("Next →")}
           </PrimaryButton>
         )}
       </div>

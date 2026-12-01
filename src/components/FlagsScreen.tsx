@@ -8,6 +8,7 @@ import { ScreenHeader } from './ui'
 import { LineIcon, CrownIcon } from './icons'
 import { Globe2, Castle, Sun, Mountain, Landmark, Sailboat, MoonStar, ChevronDown, ChevronRight } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { t, msg } from '../i18n'
 
 interface Props {
   state: AppState
@@ -24,14 +25,14 @@ interface FlagSet {
   flags: typeof FLAGS
 }
 
-// Map each continent to its broad historical region + a display label.
-const HIST: Record<string, { region: HistoricalRegion; label: string }> = {
-  Europe:        { region: 'Europe',              label: 'Europe' },
-  Africa:        { region: 'Africa & Middle East', label: 'Africa & the Middle East' },
-  'Middle East': { region: 'Africa & Middle East', label: 'Africa & the Middle East' },
-  Asia:          { region: 'Asia & Oceania',       label: 'Asia & Oceania' },
-  Oceania:       { region: 'Asia & Oceania',       label: 'Asia & Oceania' },
-  Americas:      { region: 'Americas',             label: 'the Americas' },
+// Map each continent to its broad historical region + the title of its sets.
+const HIST: Record<string, { region: HistoricalRegion; title: string }> = {
+  Europe:        { region: 'Europe',              title: msg('Historical Flags of Europe') },
+  Africa:        { region: 'Africa & Middle East', title: msg('Historical Flags of Africa & the Middle East') },
+  'Middle East': { region: 'Africa & Middle East', title: msg('Historical Flags of Africa & the Middle East') },
+  Asia:          { region: 'Asia & Oceania',       title: msg('Historical Flags of Asia & Oceania') },
+  Oceania:       { region: 'Asia & Oceania',       title: msg('Historical Flags of Asia & Oceania') },
+  Americas:      { region: 'Americas',             title: msg('Historical Flags of the Americas') },
 }
 
 function buildSets(): FlagSet[] {
@@ -69,7 +70,7 @@ export default function FlagsScreen({ state, onBack, onStartSet, onStartHistoric
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title="Flag Sets" subtitle="Country, historical & identity sets" onBack={onBack} />
+      <ScreenHeader title={t("Flag Sets")} subtitle={t("Country, historical & identity sets")} onBack={onBack} />
 
       <div className="flex-1 px-5 pb-8 pt-2 space-y-3">
         {/* Dedicated Identity Flags section — pride, ethnic/pan-national,
@@ -86,8 +87,8 @@ export default function FlagsScreen({ state, onBack, onStartSet, onStartHistoric
               <LineIcon name="identity" size={20} color={ACCENT.learn} />
             </span>
             <div>
-              <div className="geo-display font-bold text-base" style={{ color: T.text }}>Identity Flags</div>
-              <div className="text-xs" style={{ color: T.muted }}>Pride · ethnic · separatist · micronations · signal</div>
+              <div className="geo-display font-bold text-base" style={{ color: T.text }}>{t('Identity Flags')}</div>
+              <div className="text-xs" style={{ color: T.muted }}>{t('Pride · ethnic · separatist · micronations · signal')}</div>
             </div>
           </div>
           <ChevronRight size={15} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />
@@ -115,11 +116,11 @@ export default function FlagsScreen({ state, onBack, onStartSet, onStartHistoric
                       <Icon size={20} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth />
                     </span>
                     <div>
-                      <div className="geo-display font-bold text-base" style={{ color: T.text }}>{label}</div>
-                      <div className="text-xs" style={{ color: T.muted }}>{learned}/{total} flags</div>
+                      <div className="geo-display font-bold text-base" style={{ color: T.text }}>{t(label)}</div>
+                      <div className="text-xs" style={{ color: T.muted }}>{t('{learned}/{total} flags', { learned, total })}</div>
                     </div>
                   </div>
-                  {hasCrown ? <span className="animate-crown-pop" role="img" aria-label="Crown earned" style={{ display: 'flex' }}><CrownIcon size={22} color={T.gold} strokeWidth={1.6} /></span> : <ChevronRight size={15} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />}
+                  {hasCrown ? <span className="animate-crown-pop" role="img" aria-label={t('Crown earned')} style={{ display: 'flex' }}><CrownIcon size={22} color={T.gold} strokeWidth={1.6} /></span> : <ChevronRight size={15} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />}
                 </div>
                 <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: T.line }}>
                   <div className="h-full rounded-full transition-all duration-500"
@@ -131,7 +132,7 @@ export default function FlagsScreen({ state, onBack, onStartSet, onStartHistoric
               <button onClick={() => toggle(id)}
                 className="w-full flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-all"
                 style={{ borderTop: `1px dashed ${T.line}`, color: ink(ACCENT.learn), minHeight: 44 }}>
-                <span>{isOpen ? 'Hide sets' : 'More sets'}</span>
+                <span>{isOpen ? t('Hide sets') : t('More sets')}</span>
                 <span style={{ display: 'inline-flex', transition: 'transform 0.2s', transform: isOpen ? 'rotate(180deg)' : 'none' }}>
                   <ChevronDown size={14} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth />
                 </span>
@@ -144,8 +145,8 @@ export default function FlagsScreen({ state, onBack, onStartSet, onStartHistoric
                     style={{ background: T.surfaceHi, border: `1px solid ${T.line}` }}>
                     <LineIcon name="capitalquiz" size={20} color={ACCENT.learn} />
                     <div>
-                      <div className="text-sm font-bold" style={{ color: T.text }}>Modern political flags</div>
-                      <div className="text-xs" style={{ color: T.muted }}>{total} current national flags</div>
+                      <div className="text-sm font-bold" style={{ color: T.text }}>{t('Modern political flags')}</div>
+                      <div className="text-xs" style={{ color: T.muted }}>{t('{n} current national flags', { n: total })}</div>
                     </div>
                   </button>
                   <button onClick={() => onStartHistorical(hist?.region)}
@@ -154,9 +155,9 @@ export default function FlagsScreen({ state, onBack, onStartSet, onStartHistoric
                     <LineIcon name="historical" size={20} color={T.gold} />
                     <div>
                       <div className="text-sm font-bold" style={{ color: T.text }}>
-                        Historical Flags{hist ? ` of ${hist.label}` : ''}
+                        {t(hist?.title ?? 'Historical Flags')}
                       </div>
-                      <div className="text-xs" style={{ color: T.muted }}>Vanished states &amp; past regimes</div>
+                      <div className="text-xs" style={{ color: T.muted }}>{t('Vanished states & past regimes')}</div>
                     </div>
                   </button>
                 </div>

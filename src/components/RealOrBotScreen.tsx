@@ -6,6 +6,8 @@ import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton } from "./gameUi"
+import { t } from "../i18n"
+import { tr } from "../i18n/react"
 
 interface Props { onBack: () => void }
 
@@ -103,20 +105,20 @@ function RealOrBotGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
   if (over) {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, overflowX: "clip" }}>
-        <ScreenHeader title="Real or Bot" subtitle="Run over" onBack={onBack} />
+        <ScreenHeader title={t("Real or Bot")} subtitle={t("Run over")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <ResultCard share={{ score: `Streak ${streak}`, details: [`best ${best}`] }}>
             <ResultHeader icon={over.wasReal ? "flag" : "bot"} accent={ACCENT.play}
-              eyebrow={streak >= 8 ? "Great run" : streak >= 3 ? "Nice job" : "Good try"}
-              title={`That one was ${over.wasReal ? "a real flag" : "an AI fake"}`}
-              score={over.wasReal ? "You called a genuine flag a bot." : "A fabricated flag slipped past you."} />
+              eyebrow={streak >= 8 ? t("Great run") : streak >= 3 ? t("Nice job") : t("Good try")}
+              title={over.wasReal ? t("That one was a real flag") : t("That one was an AI fake")}
+              score={over.wasReal ? t("You called a genuine flag a bot.") : t("A fabricated flag slipped past you.")} />
             <ResultStats stats={[
-              { label: "Streak", value: streak, accent: ACCENT.play },
-              { label: "Best", value: best, accent: T.amber },
+              { label: t("Streak"), value: streak, accent: ACCENT.play },
+              { label: t("Best"), value: best, accent: T.amber },
             ]} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACCENT.play}>Go again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACCENT.play}>{t("Go again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -124,8 +126,8 @@ function RealOrBotGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, overflowX: "clip" }}>
-      <ScreenHeader title="Real or Bot" subtitle={`Best ${best}`} onBack={onBack}
-        right={<HeaderStat label="Streak" accent={ACCENT.play}>{streak}</HeaderStat>} />
+      <ScreenHeader title={t("Real or Bot")} subtitle={t("Best {n}", { n: best })} onBack={onBack}
+        right={<HeaderStat label={t("Streak")} accent={ACCENT.play}>{streak}</HeaderStat>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 24px 20px", position: "relative" }}>
         {/* swipe hints: faint icons that light up, with their word, as the card
@@ -133,10 +135,10 @@ function RealOrBotGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
             the buttons below say the same to a screen reader */}
         <div aria-hidden style={{ position: "absolute", inset: 0, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 8px", pointerEvents: "none" }}>
           <div style={{ opacity: dx < -30 ? 1 : 0.25, transition: "opacity 0.15s", textAlign: "center", color: T.warm }}>
-            <div style={{ display: "flex", justifyContent: "center" }}><LineIcon name="bot" size={26} /></div><div className="geo-micro" style={{ fontSize: 11, marginTop: 4, opacity: dx < -30 ? 1 : 0 }}>Bot</div>
+            <div style={{ display: "flex", justifyContent: "center" }}><LineIcon name="bot" size={26} /></div><div className="geo-micro" style={{ fontSize: 11, marginTop: 4, opacity: dx < -30 ? 1 : 0 }}>{t("Bot")}</div>
           </div>
           <div style={{ opacity: dx > 30 ? 1 : 0.25, transition: "opacity 0.15s", textAlign: "center", color: ink(ACCENT.learn) }}>
-            <div style={{ display: "flex", justifyContent: "center" }}><LineIcon name="check" size={26} /></div><div className="geo-micro" style={{ fontSize: 11, marginTop: 4, opacity: dx > 30 ? 1 : 0 }}>Real</div>
+            <div style={{ display: "flex", justifyContent: "center" }}><LineIcon name="check" size={26} /></div><div className="geo-micro" style={{ fontSize: 11, marginTop: 4, opacity: dx > 30 ? 1 : 0 }}>{t("Real")}</div>
           </div>
         </div>
 
@@ -168,13 +170,16 @@ function RealOrBotGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         </div>
 
         <p style={{ color: T.muted, fontSize: 12, marginTop: 18, textAlign: "center", maxWidth: 280 }}>
-          Swipe <b style={{ color: ink(ACCENT.learn) }}>right</b> if it's a real flag, <b style={{ color: T.warm }}>left</b> if it's an AI fake.
+          {tr("Swipe {right} if it's a real flag, {left} if it's an AI fake.", {
+            right: <b style={{ color: ink(ACCENT.learn) }}>{t("right")}</b>,
+            left: <b style={{ color: T.warm }}>{t("left")}</b>,
+          })}
         </p>
 
         {/* tap fallbacks */}
         <div style={{ display: "flex", gap: 14, marginTop: 16 }}>
-          <button onClick={() => answer(false)} aria-label="AI fake" className="geo-tap" style={{ width: 64, height: 64, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(T.warm, 0.14), border: `1.5px solid ${tint(T.warm, 0.5)}`, color: T.warm }}><LineIcon name="bot" size={26} /></button>
-          <button onClick={() => answer(true)} aria-label="Real flag" className="geo-tap" style={{ width: 64, height: 64, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(ACCENT.learn, 0.14), border: `1.5px solid ${tint(ACCENT.learn, 0.5)}`, color: ACCENT.learn }}><LineIcon name="check" size={26} /></button>
+          <button onClick={() => answer(false)} aria-label={t("AI fake")} className="geo-tap" style={{ width: 64, height: 64, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(T.warm, 0.14), border: `1.5px solid ${tint(T.warm, 0.5)}`, color: T.warm }}><LineIcon name="bot" size={26} /></button>
+          <button onClick={() => answer(true)} aria-label={t("Real flag")} className="geo-tap" style={{ width: 64, height: 64, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(ACCENT.learn, 0.14), border: `1.5px solid ${tint(ACCENT.learn, 0.5)}`, color: ACCENT.learn }}><LineIcon name="check" size={26} /></button>
         </div>
       </div>
     </div>

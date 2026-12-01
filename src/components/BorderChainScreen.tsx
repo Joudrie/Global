@@ -8,10 +8,15 @@ import { HeaderStat, ResultCard, ResultHeader, ResultStats, PrimaryButton, Secon
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import type { FlagRecord } from "../data/flags"
 import { nameOf } from "../i18n/places"
+import { nameIn } from "../i18n/countryCase"
+import type { Case } from "../i18n/countryCase"
+import { t } from "../i18n"
 
 interface Props { onBack: () => void }
 
-const NAME = (code: string) => FLAGS.find(f => f.code === code)?.name ?? code
+const NAME = (code: string) => { const f = FLAGS.find(x => x.code === code); return f ? nameOf(f) : code }
+/** The name as a translated sentence needs it (German: "an die Schweiz"). */
+const IN = (code: string, kase: Case, start = false) => nameIn(code, FLAGS.find(x => x.code === code)?.name ?? code, kase, start)
 const rand = <X,>(a: X[]): X => a[Math.floor(Math.random() * a.length)]
 
 // Start on a well-connected country (islands are absent from the graph, so they
@@ -53,12 +58,12 @@ function ChainGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
   const submit = (code: string) => {
     if (outcome) return
     setInput(""); setShowDrop(false); setErr(null); setMaybe([])
-    if (used.has(code)) { setErr(`${NAME(code)} is already in your route.`); return }
+    if (used.has(code)) { setErr(t("{a} is already in your route.", { a: NAME(code) })); return }
     // A border only overseas or in disputed land is real, so don't deny it,
     // but routes keep to each country's own territory (EXTRA_BORDERS).
     const via = extraBorder(current, code)
-    if (via) { setErr(`${NAME(code)} and ${NAME(current)} only meet ${via}: routes here skip that border.`); return }
-    if (!neighborsOf(current).includes(code)) { setErr(`${NAME(code)} doesn't border ${NAME(current)}.`); return }
+    if (via) { setErr(t("{a} and {b} only meet {via}: routes here skip that border.", { a: IN(code, "nom", true), b: IN(current, "nom"), via: t(via) })); return }
+    if (!neighborsOf(current).includes(code)) { setErr(t("{a} doesn't border {b}.", { a: IN(code, "dat"), b: IN(current, "dat") })); return }
     const next = [...chain, code]
     setChain(next)
     if (code === puzzle.target) setOutcome("win")
@@ -89,15 +94,15 @@ function ChainGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
     const perfect = win && hops === puzzle.par
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-        <ScreenHeader title="Border Path" subtitle={win ? "Connected" : "Gave up"} onBack={onBack} />
+        <ScreenHeader title={t("Border Path")} subtitle={win ? t("Connected") : t("Gave up")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <ResultCard share={{ score: win ? `${hops} ${hops === 1 ? "hop" : "hops"}` : "Gave up", details: [`shortest ${puzzle.par}`] }}>
             <ResultHeader icon={perfect ? "trophy" : win ? "compass" : "x"} accent={win ? ACCENT.learn : T.warm}
-              title={win ? (perfect ? "Perfect route!" : "Connected!") : "Gave up"}
+              title={win ? (perfect ? t("Perfect route!") : t("Connected!")) : t("Gave up")}
               score={`${NAME(puzzle.start)} → ${NAME(puzzle.target)}`} />
             <ResultStats stats={[
-              { label: "Your hops", value: win ? hops : "—", accent: ACCENT.learn },
-              { label: "Best route", value: puzzle.par, accent: T.amber },
+              { label: t("Your hops"), value: win ? hops : "—", accent: ACCENT.learn },
+              { label: t("Best route"), value: puzzle.par, accent: T.amber },
             ]} />
             {/* show the optimal route */}
             <div>
@@ -111,13 +116,13 @@ function ChainGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
                   </div>
                 ))}
               </div>
-              <div className="geo-micro" style={{ fontSize: 11, color: T.dim, marginTop: 8, textAlign: "center" }}>The shortest path</div>
+              <div className="geo-micro" style={{ fontSize: 11, color: T.dim, marginTop: 8, textAlign: "center" }}>{t("The shortest path")}</div>
               {/* The flags alone don't say which countries the route runs through. */}
               <div style={{ fontSize: 12, color: T.muted, marginTop: 4, textAlign: "center", lineHeight: 1.5 }}>{optimal.map(NAME).join(" → ")}</div>
             </div>
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACCENT.learn}>New pair</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACCENT.learn}>{t("New pair")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -125,19 +130,19 @@ function ChainGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title="Border Path" subtitle={`Best route: ${puzzle.par} hops`} onBack={onBack}
-        right={<HeaderStat label="Hops" accent={ACCENT.learn}>{hops}</HeaderStat>} />
+      <ScreenHeader title={t("Border Path")} subtitle={t("Best route: {n} hops", { n: puzzle.par })} onBack={onBack}
+        right={<HeaderStat label={t("Hops")} accent={ACCENT.learn}>{hops}</HeaderStat>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "8px 18px 22px", gap: 14 }}>
         {/* the two endpoints to connect */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 8px", borderRadius: 14, background: T.surface, border: `1px solid ${T.line}` }}>
-          <Endpoint code={puzzle.start} label="From" glow={ACCENT.learn} />
+          <Endpoint code={puzzle.start} label={t("From")} glow={ACCENT.learn} />
           <span style={{ color: T.dim, fontSize: 20 }}>⇢</span>
-          <Endpoint code={puzzle.target} label="To" glow={T.amber} />
+          <Endpoint code={puzzle.target} label={t("To")} glow={T.amber} />
         </div>
 
         <div style={{ textAlign: "center", fontSize: 12, color: T.muted }}>
-          Hop border-to-border to connect them. Match the best route for a perfect score.
+          {t("Hop border-to-border to connect them. Match the best route for a perfect score.")}
         </div>
 
         {/* chain so far */}
@@ -154,7 +159,7 @@ function ChainGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
         {/* current */}
         <div style={{ textAlign: "center" }}>
-          <div className="geo-micro" style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>Name a country bordering</div>
+          <div className="geo-micro" style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>{t("Name a country bordering")}</div>
           <div style={{ width: 160, height: 107, margin: "0 auto", borderRadius: 14, overflow: "hidden", border: `1px solid ${T.lineHi}`, boxShadow: "0 12px 28px -14px rgba(31,58,60,0.45)" }}>
             <FlagImage code={current} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
           </div>
@@ -163,10 +168,10 @@ function ChainGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         </div>
 
         <div style={{ position: "relative", marginTop: "auto" }}>
-          <input aria-label="Type a country" ref={inputRef} value={input}
+          <input aria-label={t("Type a country")} ref={inputRef} value={input}
             onChange={e => { setInput(e.target.value); setShowDrop(true); setMaybe([]) }} onKeyDown={onKey}
             onFocus={() => setShowDrop(true)} onBlur={() => setTimeout(() => setShowDrop(false), 150)}
-            placeholder={`Borders ${NAME(current)}…`} autoComplete="off"
+            placeholder={t("Borders {country}…", { country: IN(current, "acc") })} autoComplete="off"
             style={{ width: "100%", padding: "13px 14px", borderRadius: 12, fontWeight: 600, fontSize: 16, background: T.surface, border: `1.5px solid ${T.lineHi}`, color: T.text }} />
           {showDrop && matches.length > 0 && (
             <div style={{ position: "absolute", left: 0, right: 0, bottom: "100%", marginBottom: 6, borderRadius: 12, overflow: "hidden", background: T.surface, border: `1px solid ${T.line}`, boxShadow: "0 8px 32px rgba(0,0,0,0.25)", zIndex: 5 }}>
@@ -184,10 +189,10 @@ function ChainGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
             {/* Out of a dead end (Spain → Portugal) without giving up. */}
             {chain.length > 1 && (
               <button onClick={() => { setChain(c => c.slice(0, -1)); setErr(null) }} className="geo-micro geo-tap"
-                style={{ fontSize: 11, color: ACCENT.learn, background: "transparent", minHeight: 44 }}>undo last hop</button>
+                style={{ fontSize: 11, color: ACCENT.learn, background: "transparent", minHeight: 44 }}>{t("undo last hop")}</button>
             )}
             <button onClick={() => setOutcome("gaveup")} className="geo-micro geo-tap"
-              style={{ fontSize: 11, color: T.muted, background: "transparent", minHeight: 44 }}>give up · show the route</button>
+              style={{ fontSize: 11, color: T.muted, background: "transparent", minHeight: 44 }}>{t("give up · show the route")}</button>
           </div>
         </div>
       </div>

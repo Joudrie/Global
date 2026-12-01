@@ -21,6 +21,7 @@
 
 import { FLAGS } from "../data/flags"
 import { REGIONAL_ALBUMS } from "../data/gachaAlbums"
+import { msg } from "../i18n"
 
 export const COUNTRIES = "countries"
 /** While an album has flags missing, the chance a pull is one of them. */
@@ -58,7 +59,7 @@ export interface Album {
 }
 
 export const ALBUMS: readonly Album[] = [
-  { id: COUNTRIES, tab: "Countries", name: "Countries", country: null, about: null, codes: FLAGS.map(f => f.code) },
+  { id: COUNTRIES, tab: msg("Countries"), name: msg("Countries"), country: null, about: null, codes: FLAGS.map(f => f.code) },
   ...REGIONAL_ALBUMS.map(a => ({ id: a.id, tab: a.tab, name: a.name, country: a.country, about: a.about, codes: a.codes })),
 ]
 const ALBUM_BY_ID = new Map(ALBUMS.map(a => [a.id, a]))

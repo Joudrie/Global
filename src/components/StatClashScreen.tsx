@@ -7,13 +7,15 @@ import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, AnswerMark } from "./gameUi"
+import { t, msg, lang, num } from "../i18n"
+import { nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
 const BEST_KEY = "globalio_statclash_best"
 const loadBest = () => { try { return Number(localStorage.getItem(BEST_KEY)) || 0 } catch { return 0 } }
 const saveBest = (n: number) => { try { localStorage.setItem(BEST_KEY, String(n)) } catch { /* ignore */ } }
-const NAME = (c: string) => FLAGS.find(f => f.code === c)?.name ?? c
+const NAME = (c: string) => { const f = FLAGS.find(x => x.code === c); return f ? nameOf(f) : c }
 const rand = () => STAT_CODES[Math.floor(Math.random() * STAT_CODES.length)]
 
 type Metric = "pop" | "area" | "density" | "borders"
@@ -55,13 +57,30 @@ function nextQ(): Q {
   return { metric: "pop", a: "CN", b: "TV" }
 }
 
+// Numbers as the language writes them ("1,234" / "1.234"); in English as before.
+const grouped = (n: number) => (lang() === "en" ? n.toLocaleString() : num(n))
 const fmt = (metric: Metric, code: string) => {
-  if (metric === "density") return `${Math.round(val("density", code)).toLocaleString()} /km²`
-  if (metric === "borders") { const n = neighborsOf(code).length; return `${n} land border${n === 1 ? "" : "s"}` }
+  if (metric === "density") return t("{n} /km²", { n: grouped(Math.round(val("density", code))) })
+  if (metric === "borders") { const n = neighborsOf(code).length; return t(["{n} land border", "{n} land borders"], { n }) }
   const v = STATS[code][metric]
-  if (metric === "pop") return v >= 1 ? `${v % 1 ? v.toFixed(1) : v} M people` : `${Math.round(v * 1e6).toLocaleString()} people`
+  if (metric === "pop") {
+    if (v < 1) return t("{n} people", { n: grouped(Math.round(v * 1e6)) })
+    const m = v % 1 ? v.toFixed(1) : String(v)
+    const shown = lang() === "en" ? m : Number(m).toLocaleString(lang(), { useGrouping: false, minimumFractionDigits: m.includes(".") ? 1 : 0 })
+    return t("{n} M people", { n: shown })
+  }
   const km2 = v * 1000
-  return `${km2 >= 1000 ? Math.round(km2).toLocaleString() : km2.toLocaleString()} km²`
+  return `${grouped(km2 >= 1000 ? Math.round(km2) : km2)} km²`
+}
+
+// The question and the result line for each kind of number, as whole sentences.
+const QUESTION: Record<Metric, string> = {
+  pop: msg("Which has more people?"), area: msg("Which has the bigger area?"),
+  borders: msg("Which has more land neighbours?"), density: msg("Which has more people per km²?"),
+}
+const WINNER: Record<Metric, string> = {
+  pop: msg("{country} had more people"), area: msg("{country} had the bigger area"),
+  borders: msg("{country} had more neighbours"), density: msg("{country} had higher density"),
 }
 
 function StatClashGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
@@ -70,7 +89,6 @@ function StatClashGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
   const [best, setBest] = useState(loadBest)
   const [reveal, setReveal] = useState<null | { correct: boolean; pick: string }>(null)
 
-  const prompt = q.metric === "pop" ? "more people?" : q.metric === "area" ? "the bigger area?" : q.metric === "borders" ? "more land neighbours?" : "more people per km²?"
   const winner = val(q.metric, q.a) >= val(q.metric, q.b) ? q.a : q.b
 
   const choose = (code: string) => {
@@ -92,19 +110,19 @@ function StatClashGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
   if (reveal && !reveal.correct) {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-        <ScreenHeader title="Stat Clash" subtitle="Run over" onBack={onBack} />
+        <ScreenHeader title={t("Stat Clash")} subtitle={t("Run over")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <ResultCard share={{ score: `Streak ${streak}`, details: [`best ${best}`] }}>
             <ResultHeader icon="trending-down" accent={ACCENT.play}
-              title={`${NAME(winner)} had ${q.metric === "pop" ? "more people" : q.metric === "area" ? "the bigger area" : q.metric === "borders" ? "more neighbours" : "higher density"}`}
+              title={t(WINNER[q.metric], { country: NAME(winner) })}
               score={<>{NAME(q.a)}: {fmt(q.metric, q.a)}<br />{NAME(q.b)}: {fmt(q.metric, q.b)}</>} />
             <ResultStats stats={[
-              { label: "Streak", value: streak, accent: ACCENT.play },
-              { label: "Best", value: best, accent: T.amber },
+              { label: t("Streak"), value: streak, accent: ACCENT.play },
+              { label: t("Best"), value: best, accent: T.amber },
             ]} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACCENT.play}>Go again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACCENT.play}>{t("Go again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -141,20 +159,20 @@ function StatClashGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title="Stat Clash" subtitle={`Best ${best}`} onBack={onBack}
-        right={<HeaderStat label="Streak" accent={ACCENT.play}>{streak}</HeaderStat>} />
+      <ScreenHeader title={t("Stat Clash")} subtitle={t("Best {n}", { n: best })} onBack={onBack}
+        right={<HeaderStat label={t("Streak")} accent={ACCENT.play}>{streak}</HeaderStat>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 18px 30px", gap: 16 }}>
         <div style={{ textAlign: "center" }}>
           <div className="geo-micro" style={{ fontSize: 11, color: q.metric === "pop" ? ACCENT.learn : ACCENT.codex, display: "inline-flex", alignItems: "center", gap: 6 }}>
             <LineIcon name={q.metric === "pop" ? "users" : q.metric === "area" ? "map" : q.metric === "borders" ? "compass" : "building"} size={14} />
-            {q.metric === "pop" ? "Population" : q.metric === "area" ? "Area" : q.metric === "borders" ? "Land borders" : "Density"}
+            {q.metric === "pop" ? t("Population") : q.metric === "area" ? t("Area") : q.metric === "borders" ? t("Land borders") : t("Density")}
           </div>
-          <div className="geo-display" style={{ fontWeight: 700, fontSize: 21, color: T.text, marginTop: 2 }}>Which has {prompt}</div>
+          <div className="geo-display" style={{ fontWeight: 700, fontSize: 21, color: T.text, marginTop: 2 }}>{t(QUESTION[q.metric])}</div>
         </div>
         <div style={{ display: "flex", gap: 12, alignItems: "stretch" }}>
           {card(q.a)}
-          <div style={{ display: "flex", alignItems: "center", fontFamily: FONT.display, fontWeight: 700, color: T.dim, fontSize: 13 }}>vs</div>
+          <div style={{ display: "flex", alignItems: "center", fontFamily: FONT.display, fontWeight: 700, color: T.dim, fontSize: 13 }}>{t("vs")}</div>
           {card(q.b)}
         </div>
       </div>

@@ -181,5 +181,5 @@ test('Spoken Here sits after Guess the Language on Loremaster, and every count s
   const screen = read('src/components/SpokenHereScreen.tsx')
   assert.match(screen, /globalio_spoken_best/)
   assert.match(screen, /Hard: only the families are shown/)
-  assert.match(screen, /role="img" aria-label=\{`Pie chart:/, 'the chart has a text alternative')
+  assert.match(screen, /role="img" aria-label=\{(`Pie chart:|t\("Pie chart: \{summary\}", \{ summary \}\))/, 'the chart has a text alternative')
 })

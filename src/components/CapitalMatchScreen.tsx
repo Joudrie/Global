@@ -7,6 +7,8 @@ import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
+import { t } from "../i18n"
+import { capitalName, countryName } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -83,15 +85,15 @@ function CapitalMatchGame({ onBack, onReplay }: Props & { onReplay: () => void }
     const total = ROUNDS * PER
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-        <ScreenHeader title="Capital Match" subtitle="Round complete" onBack={onBack} />
+        <ScreenHeader title={t("Capital Match")} subtitle={t("Round complete")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <ResultCard share={{ score: `${total} matched`, details: [mistakes === 0 ? "no mistakes" : `${mistakes} ${mistakes === 1 ? "mistake" : "mistakes"}`] }}>
             <ResultHeader icon="capitalmatch" accent={ACCENT.learn}
-              title={`All ${total} capitals matched`}
-              score={mistakes === 0 ? "Flawless, no mistakes." : `${mistakes} mistake${mistakes === 1 ? "" : "s"}`} />
+              title={t("All {n} capitals matched", { n: total })}
+              score={mistakes === 0 ? t("Flawless, no mistakes.") : t(["{n} mistake", "{n} mistakes"], { n: mistakes })} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACCENT.learn}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACCENT.learn}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -99,11 +101,11 @@ function CapitalMatchGame({ onBack, onReplay }: Props & { onReplay: () => void }
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title="Capital Match" subtitle="Tap a flag and its capital city" onBack={onBack}
+      <ScreenHeader title={t("Capital Match")} subtitle={t("Tap a flag and its capital city")} onBack={onBack}
         right={<div style={{ display: "flex", gap: 6 }}>
           {/* Space kept from the start, so the first mistake doesn't push the board down. */}
           <span aria-hidden={mistakes === 0 || undefined} style={{ display: "inline-flex", visibility: mistakes > 0 ? "visible" : "hidden" }}>
-            <HeaderStat label="Mistakes" accent={T.danger}>{mistakes}</HeaderStat>
+            <HeaderStat label={t("Mistakes")} accent={T.danger}>{mistakes}</HeaderStat>
           </span>
           <HeaderStat accent={ACCENT.learn}>{idx + 1} / {ROUNDS}</HeaderStat>
         </div>} />
@@ -117,14 +119,14 @@ function CapitalMatchGame({ onBack, onReplay }: Props & { onReplay: () => void }
               const isSel = sel === c.code
               return (
                 <button key={c.code} onClick={() => pickFlag(c.code)} aria-pressed={isSel} className="geo-tap"
-                  style={{ display: "flex", alignItems: "center", gap: 8, padding: 7, borderRadius: 10, flex: 1,
+                  style={{ display: "flex", flexWrap: "wrap", alignItems: "center", alignContent: "center", gap: 6, columnGap: 8, padding: 7, borderRadius: 10, flex: 1,
                     background: isMatched ? tint(ACCENT.learn, 0.12) : T.surface,
                     border: `2px solid ${isMatched ? ACCENT.learn : isSel ? ACCENT.codex : selCap ? tint(ACCENT.codex, 0.5) : T.line}`,
                     opacity: isMatched ? 0.55 : 1, transition: "border-color 0.15s, background 0.15s, opacity 0.2s" }}>
                   <div style={{ width: 58, height: 39, borderRadius: 5, overflow: "hidden", flexShrink: 0, border: `1px solid ${T.line}` }}>
                     <FlagImage code={c.code} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   </div>
-                  <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 12, color: T.text, textAlign: "left", lineHeight: 1.1 }}>{c.country}</span>
+                  <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 12, color: T.text, textAlign: "left", lineHeight: 1.1, minWidth: 0, flex: "1 1 64px", hyphens: "auto" }}>{countryName(c.code, c.country)}</span>
                 </button>
               )
             })}
@@ -141,7 +143,7 @@ function CapitalMatchGame({ onBack, onReplay }: Props & { onReplay: () => void }
                     background: isMatched ? tint(ACCENT.learn, 0.12) : isWrong ? tint(T.danger, 0.12) : T.surface,
                     border: `2px solid ${isMatched ? ACCENT.learn : isWrong ? T.danger : isSelCap ? ACCENT.codex : sel ? tint(ACCENT.codex, 0.5) : T.line}`,
                     opacity: isMatched ? 0.55 : 1, transition: "border-color 0.15s" }}>
-                  <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 13, color: T.text, textAlign: "left" }}>{c.capital}</span>
+                  <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 13, color: T.text, textAlign: "left" }}>{capitalName(c.capital)}</span>
                   {isMatched && <span style={{ marginLeft: "auto", color: ACCENT.learn }}>✓</span>}
                 </button>
               )

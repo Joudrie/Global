@@ -11,7 +11,7 @@ import { IDENTIFY_FLAGS } from "../data/flagIdentify"
 import {
   LAYOUTS, COLOURS, DETAILS, IDENTIFY_CATEGORIES, CLOSE, NO_ANSWERS, hasAnswers, rankFlags, isKind,
 } from "../utils/flagIdentify"
-import type { Answers, ColourId, DetailId, IdentifyCategory, IdentifyEntry, LayoutId, Match } from "../utils/flagIdentify"
+import type { Answers, ColourId, DetailId, IdentifyCategory, IdentifyEntry, IdentifyKind, LayoutId, Match } from "../utils/flagIdentify"
 import { galleryThumb } from "../utils/commons"
 import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
@@ -19,6 +19,9 @@ import { PrimaryButton, SecondaryButton } from "./gameUi"
 import { LayoutIcon } from "./LayoutIcon"
 import { LineIcon } from "./icons"
 import FlagImage from "./FlagImage"
+import { t, msg, num } from "../i18n"
+import { nameOf } from "../i18n/places"
+import { caseOf } from "../i18n/countryCase"
 
 /* Flag Identifier — someone saw a flag (on the drive, on TV) and can't look
    it up, so they rebuild it from memory: what kind of flag it might be, its
@@ -33,7 +36,7 @@ const ACC = ACCENT.play
 const PAGE = 30   // results shown before "Show more"
 
 type Step = 0 | 1 | 2 | 3 | 4
-const STEPS = ["Kind", "Shape", "Colours", "Details", "Matches"] as const
+const STEPS = [msg("Kind"), msg("Shape"), msg("Colours"), msg("Details"), msg("Matches")] as const
 const LAST = 4
 
 // Lucide has no fleur-de-lis: one drawn the same way (24 grid, round 1.6 stroke).
@@ -59,16 +62,16 @@ const KIND_ICON: Record<IdentifyCategory, LucideIcon> = {
 }
 
 const COUNTRY = new Map(FLAGS.map(f => [f.code, f]))
-const TOTAL = IDENTIFY_FLAGS.length.toLocaleString("en-US")   // "1,192"
+const TOTAL = () => num(IDENTIFY_FLAGS.length)   // "1,192", "1.192"
 // The Codex's whole collection, as the home screen puts it ("Explore 5,000+
 // flags"). The identifier covers most of it so far, and says so, so it never
 // reads as if it searched everything.
 const CODEX_TOTAL = "5,000+"
-const SO_FAR = `${TOTAL} of the Codex's ${CODEX_TOTAL} flags so far`
+const SO_FAR = () => ({ total: TOTAL(), codex: t(CODEX_TOTAL) })
 // Only the kinds that have flags yet: a kind with none would be a dead choice.
 const KINDS = IDENTIFY_CATEGORIES
-  .map(c => ({ ...c, count: IDENTIFY_FLAGS.filter(e => isKind(e, c.id)).length }))
-  .filter(c => c.count > 0)
+  .map(c => ({ ...c, flags: IDENTIFY_FLAGS.filter(e => isKind(e, c.id)).length }))
+  .filter(c => c.flags > 0)
 const kindOf = (id: IdentifyCategory) => IDENTIFY_CATEGORIES.find(c => c.id === id)!
 
 // Motion: colour and border only, and only after a tap; none under reduced motion.
@@ -85,7 +88,8 @@ const STYLES = `
 interface State extends Answers { unsure: [boolean, boolean, boolean] }   // shape, colours, details
 const START: State = { ...NO_ANSWERS, unsure: [false, false, false] }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`
+/** "1 flag", "1,192 flags" */
+const flags = (n: number) => t(["{count} flag", "{count} flags"], { n, count: num(n) })
 
 export default function FlagIdentifierScreen({ onBack }: { onBack: () => void }) {
   const [step, setStep] = useState<Step>(0)
@@ -121,35 +125,35 @@ export default function FlagIdentifierScreen({ onBack }: { onBack: () => void })
 
   const stepDone = [s.kind !== null, s.layouts.length > 0 || s.unsure[0], s.colors.length > 0 || s.unsure[1], s.details.length > 0 || s.noDetails || s.unsure[2]]
   const countLine = !answered
-    ? `${TOTAL} flags to search`
-    : exact.length ? `Fits ${plural(exact.length, "flag")}` : "No flag fits everything"
+    ? t("{total} flags to search", { total: TOTAL() })
+    : exact.length ? t(["Fits {count} flag", "Fits {count} flags"], { n: exact.length, count: num(exact.length) }) : t("No flag fits everything")
   // Short: "3 more are close", or with a kind picked "41 close · 2 of other kinds" (flags that fit).
   const moreLine = othersFit > 0
-    ? [close.length ? `${close.length.toLocaleString("en-US")} close` : "", `${othersFit.toLocaleString("en-US")} of other kinds`].filter(Boolean).join(" · ")
-    : answered && close.length > 0 ? `${plural(close.length, "more is", "more are")} close`
-    : !answered ? `Of the Codex's ${CODEX_TOTAL} so far` : ""
+    ? [close.length ? t("{count} close", { count: num(close.length) }) : "", t("{count} of other kinds", { count: num(othersFit) })].filter(Boolean).join(" · ")
+    : answered && close.length > 0 ? t(["{count} more is close", "{count} more are close"], { n: close.length, count: num(close.length) })
+    : !answered ? t("Of the Codex's {codex} so far", { codex: t(CODEX_TOTAL) }) : ""
   const preview = (exact.length ? exact : close.length ? close : others).slice(0, 3)
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
       <style>{STYLES}</style>
-      <ScreenHeader title="Flag Identifier" subtitle="Describe a flag, find it" onBack={onBack} />
+      <ScreenHeader title={t("Flag Identifier")} subtitle={t("Describe a flag, find it")} onBack={onBack} />
 
       <div className="w-full max-w-md mx-auto" style={{ flex: 1, display: "flex", flexDirection: "column", padding: "0 16px" }}>
         {/* Steps: tap any one to change that answer, in any order. */}
-        <nav aria-label="Steps" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.15fr 1.1fr 1.35fr", gap: 4, padding: 4, borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` }}>
+        <nav aria-label={t("Steps")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.15fr 1.1fr 1.35fr", gap: 4, padding: 4, borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` }}>
           {STEPS.map((label, i) => {
             const on = step === i
             const done = i < LAST && stepDone[i]
             return (
               <button key={label} onClick={() => go(i as Step)} className="fi-tap" aria-current={on ? "step" : undefined}
-                aria-label={done ? `${label} (answered)` : undefined}
+                aria-label={done ? t("{step} (answered)", { step: t(label) }) : undefined}
                 style={{
                   position: "relative", minHeight: 44, minWidth: 0, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", gap: 3,
                   fontSize: 12.5, fontWeight: on ? 700 : 600, color: on ? T.onAccent : done ? T.text : T.muted,
                   background: on ? ink(ACC, T.onAccent) : "transparent", border: "none", cursor: "pointer", padding: "0 2px",
                 }}>
-                {label}
+                {t(label)}
                 {i === LAST && answered && <span style={{ fontFamily: FONT.mono, fontSize: 11.5, fontVariantNumeric: "tabular-nums" }}>{exact.length}</span>}
                 {done && !on && <Check size={10} strokeWidth={3} color={ACC} aria-hidden style={{ position: "absolute", top: 4, right: 4 }} />}
               </button>
@@ -159,32 +163,32 @@ export default function FlagIdentifierScreen({ onBack }: { onBack: () => void })
 
         <div style={{ display: "flex", flexDirection: "column", gap: 14, padding: "18px 0 20px", flex: 1 }}>
           {step === 0 && (
-            <Question eyebrow="Step 1 of 4 · optional" title="What kind of flag was it?"
-              hint="If you think you know, pick it and those flags come first. Every other flag that fits still shows below, in case it was something else."
+            <Question eyebrow={t("Step 1 of 4 · optional")} title={t("What kind of flag was it?")}
+              hint={t("If you think you know, pick it and those flags come first. Every other flag that fits still shows below, in case it was something else.")}
               onReset={answered ? reset : undefined}>
-              <div role="radiogroup" aria-label="Kind of flag" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <KindOption on={s.kind === null} label="Not sure" note={`Search ${SO_FAR}`} icon={CircleHelp} onClick={() => setKind(null)} />
+              <div role="radiogroup" aria-label={t("Kind of flag")} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <KindOption on={s.kind === null} label={t("Not sure")} note={t("Search {total} of the Codex's {codex} flags so far", SO_FAR())} icon={CircleHelp} onClick={() => setKind(null)} />
                 {KINDS.map(k => (
-                  <KindOption key={k.id} on={s.kind === k.id} label={k.label} note={plural(k.count, "flag")} icon={KIND_ICON[k.id]} onClick={() => setKind(k.id)} />
+                  <KindOption key={k.id} on={s.kind === k.id} label={t(k.label)} note={flags(k.flags)} icon={KIND_ICON[k.id]} onClick={() => setKind(k.id)} />
                 ))}
               </div>
             </Question>
           )}
 
           {step === 1 && (
-            <Question eyebrow="Step 2 of 4" title="Which shape was it closest to?"
-              hint="Start with its layout. Pick more than one if it had both, like stripes and a triangle. A seal or coat of arms in a round frame counts as a circle in the middle."
+            <Question eyebrow={t("Step 2 of 4")} title={t("Which shape was it closest to?")}
+              hint={t("Start with its layout. Pick more than one if it had both, like stripes and a triangle. A seal or coat of arms in a round frame counts as a circle in the middle.")}
               onReset={answered ? reset : undefined}>
               <Grid>
                 {LAYOUTS.map(l => {
                   const on = s.layouts.includes(l.id)
                   return (
-                    <Option key={l.id} on={on} label={l.label} onClick={() => toggleLayout(l.id)}>
+                    <Option key={l.id} on={on} label={t(l.label)} onClick={() => toggleLayout(l.id)}>
                       <LayoutIcon id={l.id} width={64} ink={on ? ACC : T.muted} field={T.surface} line={on ? ACC : T.lineHi} />
                     </Option>
                   )
                 })}
-                <Option on={s.unsure[0]} label="Not sure" onClick={() => setUnsure(0)}>
+                <Option on={s.unsure[0]} label={t("Not sure")} onClick={() => setUnsure(0)}>
                   <CircleHelp size={26} strokeWidth={1.6} color={s.unsure[0] ? ACC : T.muted} aria-hidden />
                 </Option>
               </Grid>
@@ -192,19 +196,19 @@ export default function FlagIdentifierScreen({ onBack }: { onBack: () => void })
           )}
 
           {step === 2 && (
-            <Question eyebrow="Step 3 of 4" title="What colours was it?"
-              hint="Tap every colour you remember. A close shade still counts as close."
+            <Question eyebrow={t("Step 3 of 4")} title={t("What colours was it?")}
+              hint={t("Tap every colour you remember. A close shade still counts as close.")}
               onReset={answered ? reset : undefined}>
               <Grid>
                 {COLOURS.map(c => {
                   const on = s.colors.includes(c.id)
                   return (
-                    <Option key={c.id} on={on} label={c.label} onClick={() => toggleColour(c.id)}>
+                    <Option key={c.id} on={on} label={t(c.label)} onClick={() => toggleColour(c.id)}>
                       <span aria-hidden style={{ width: 44, height: 30, borderRadius: 4, background: c.swatch, border: `1px solid ${c.id === "white" ? T.lineHi : tint(T.text, 0.15)}` }} />
                     </Option>
                   )
                 })}
-                <Option on={s.unsure[1]} label="Not sure" onClick={() => setUnsure(1)}>
+                <Option on={s.unsure[1]} label={t("Not sure")} onClick={() => setUnsure(1)}>
                   <CircleHelp size={26} strokeWidth={1.6} color={s.unsure[1] ? ACC : T.muted} aria-hidden />
                 </Option>
               </Grid>
@@ -212,23 +216,23 @@ export default function FlagIdentifierScreen({ onBack }: { onBack: () => void })
           )}
 
           {step === 3 && (
-            <Question eyebrow="Step 4 of 4" title="What else was on it?"
-              hint="Stars, a sun, a coat of arms… Tap all you remember, or None if it was only colours and shapes."
+            <Question eyebrow={t("Step 4 of 4")} title={t("What else was on it?")}
+              hint={t("Stars, a sun, a coat of arms… Tap all you remember, or None if it was only colours and shapes.")}
               onReset={answered ? reset : undefined}>
               <Grid>
                 {DETAILS.map(d => {
                   const on = s.details.includes(d.id)
                   const Icon = DETAIL_ICON[d.id]
                   return (
-                    <Option key={d.id} on={on} label={d.label} onClick={() => toggleDetail(d.id)}>
+                    <Option key={d.id} on={on} label={t(d.label)} onClick={() => toggleDetail(d.id)}>
                       <Icon size={26} strokeWidth={1.6} color={on ? ACC : T.muted} aria-hidden />
                     </Option>
                   )
                 })}
-                <Option on={s.noDetails} label="None" onClick={setNone}>
+                <Option on={s.noDetails} label={t("None")} onClick={setNone}>
                   <Ban size={26} strokeWidth={1.6} color={s.noDetails ? ACC : T.muted} aria-hidden />
                 </Option>
-                <Option on={s.unsure[2]} label="Not sure" onClick={() => setUnsure(2)}>
+                <Option on={s.unsure[2]} label={t("Not sure")} onClick={() => setUnsure(2)}>
                   <CircleHelp size={26} strokeWidth={1.6} color={s.unsure[2] ? ACC : T.muted} aria-hidden />
                 </Option>
               </Grid>
@@ -246,7 +250,7 @@ export default function FlagIdentifierScreen({ onBack }: { onBack: () => void })
       {step < LAST && (
         <div style={{ position: "sticky", bottom: 0, background: T.bg, borderTop: `1px solid ${T.line}` }}>
           <div className="w-full max-w-md mx-auto" style={{ padding: "10px 16px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
-            <button onClick={() => go(LAST)} className="fi-tap fi-row" aria-label={`${countLine}. See the list`}
+            <button onClick={() => go(LAST)} className="fi-tap fi-row" aria-label={t("{line}. See the list", { line: countLine })}
               style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 48, padding: "6px 12px", borderRadius: 12, background: T.surface, border: `1px solid ${T.line}`, cursor: "pointer", textAlign: "left" }}>
               <span style={{ display: "flex", gap: 3, flexShrink: 0 }} aria-hidden>
                 {preview.map(m => (
@@ -257,12 +261,12 @@ export default function FlagIdentifierScreen({ onBack }: { onBack: () => void })
                 <span data-testid="fit-count" style={{ display: "block", fontWeight: 700, fontSize: 14, color: T.text, fontVariantNumeric: "tabular-nums" }}>{countLine}</span>
                 {moreLine && <span style={{ display: "block", fontSize: 12, color: T.muted }}>{moreLine}</span>}
               </span>
-              <span style={{ fontSize: 13, fontWeight: 600, color: ink(ACC, T.surface), flexShrink: 0 }}>See list</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: ink(ACC, T.surface), flexShrink: 0 }}>{t("See list")}</span>
             </button>
             <div style={{ display: "flex", gap: 8 }}>
-              {step > 0 && <SecondaryButton onClick={() => go((step - 1) as Step)} style={{ flex: 1 }}>Back</SecondaryButton>}
+              {step > 0 && <SecondaryButton onClick={() => go((step - 1) as Step)} style={{ flex: 1 }}>{t("Back")}</SecondaryButton>}
               <PrimaryButton accent={ACC} onClick={() => go((step + 1) as Step)} style={{ flex: 2 }}>
-                {step === LAST - 1 ? "See matches" : `Next: ${STEPS[step + 1]}`}
+                {step === LAST - 1 ? t("See matches") : t("Next: {step}", { step: t(STEPS[step + 1]) })}
               </PrimaryButton>
             </div>
           </div>
@@ -293,7 +297,7 @@ function StartOver({ onClick }: { onClick: () => void }) {
   return (
     <button onClick={onClick} className="fi-tap fi-ghost"
       style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 12px", marginRight: -4, borderRadius: 999, fontSize: 13, fontWeight: 600, color: T.muted, background: "transparent", border: "1px solid transparent", cursor: "pointer" }}>
-      <RotateCcw size={14} strokeWidth={1.8} aria-hidden /> Start over
+      <RotateCcw size={14} strokeWidth={1.8} aria-hidden /> {t("Start over")}
     </button>
   )
 }
@@ -378,13 +382,14 @@ function Results({ s, ranked, exact, close, others, answered, countLine, open, s
   open: string | null; setOpen: (c: string | null) => void; limit: number; setLimit: (n: number) => void
   go: (n: Step) => void; reset: () => void
 }) {
-  const label = (ids: string[], all: { id: string; label: string }[]) => ids.map(id => all.find(x => x.id === id)!.label).join(", ")
+  const label = (ids: string[], all: { id: string; label: string }[]) => ids.map(id => t(all.find(x => x.id === id)!.label)).join(", ")
   const kind = s.kind ? kindOf(s.kind) : null
+  const unsure = t("Not sure")
   const summary: { step: Step; title: string; value: string }[] = [
-    { step: 0, title: "Kind", value: kind ? kind.label : "Not sure" },
-    { step: 1, title: "Shape", value: s.layouts.length ? label(s.layouts, LAYOUTS) : "Not sure" },
-    { step: 2, title: "Colours", value: s.colors.length ? label(s.colors, COLOURS) : "Not sure" },
-    { step: 3, title: "Details", value: s.noDetails ? "None" : s.details.length ? label(s.details, DETAILS) : "Not sure" },
+    { step: 0, title: t("Kind"), value: kind ? t(kind.label) : unsure },
+    { step: 1, title: t("Shape"), value: s.layouts.length ? label(s.layouts, LAYOUTS) : unsure },
+    { step: 2, title: t("Colours"), value: s.colors.length ? label(s.colors, COLOURS) : unsure },
+    { step: 3, title: t("Details"), value: s.noDetails ? t("None") : s.details.length ? label(s.details, DETAILS) : unsure },
   ]
   // Nothing of that kind fits closely: show its nearest few anyway, so there is always somewhere to look.
   const further = exact.length + close.length < 5 ? ranked.slice(exact.length + close.length, 5) : []
@@ -398,24 +403,24 @@ function Results({ s, ranked, exact, close, others, answered, countLine, open, s
   const counts: Record<Group, number> = {
     exact: exact.length, otherExact: otherExact.length, close: close.length, further: further.length, otherClose: otherClose.length,
   }
-  const fits = kind ? `${plural(exact.length, kind.one, kind.plural)}` : plural(exact.length, "flag")
-  const where = kind ? `${kind.label} flags first; other kinds that fit are below.` : `Searching ${SO_FAR}.`
+  const fits = kind ? kind.count(exact.length) : flags(exact.length)
+  const where = kind ? t(kind.first) : t("Searching {total} of the Codex's {codex} flags so far.", SO_FAR())
 
   return (
     <>
       <div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 44 }}>
-          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>Matches</div>
+          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{t("Matches")}</div>
           {answered && <StartOver onClick={reset} />}
         </div>
         <div>
           <h2 data-testid="results-title" className="geo-display" style={{ margin: 0, fontWeight: 700, fontSize: 22, lineHeight: 1.2, color: T.text }}>
-            {answered ? (exact.length ? `Your description fits ${fits}` : "No flag fits everything") : `All ${TOTAL} searchable flags`}
+            {answered ? (exact.length ? t("Your description fits {fits}", { fits }) : t("No flag fits everything")) : t("All {total} searchable flags", { total: TOTAL() })}
           </h2>
           <p style={{ margin: "6px 0 0", fontSize: 13.5, lineHeight: 1.5, color: T.muted }}>
             {answered
-              ? exact.length ? `Best fit first. ${where}` : `These are the closest. ${where}`
-              : `Answer a question or two to narrow it down. Searching ${SO_FAR}.`}
+              ? `${exact.length ? t("Best fit first.") : t("These are the closest.")} ${where}`
+              : t("Answer a question or two to narrow it down. Searching {total} of the Codex's {codex} flags so far.", SO_FAR())}
           </p>
         </div>
       </div>
@@ -426,8 +431,8 @@ function Results({ s, ranked, exact, close, others, answered, countLine, open, s
           <button key={row.title} onClick={() => go(row.step)} className="fi-tap fi-row"
             style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, padding: "8px 12px", background: "transparent", border: "none", borderTop: i ? `1px solid ${T.line}` : "none", cursor: "pointer", textAlign: "left" }}>
             <span className="geo-micro" style={{ fontSize: 10.5, color: T.muted, width: 62, flexShrink: 0 }}>{row.title}</span>
-            <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, color: row.value === "Not sure" ? T.dim : T.text }}>{row.value}</span>
-            <span style={{ fontSize: 12.5, fontWeight: 600, color: ACC, flexShrink: 0 }}>Change</span>
+            <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, color: row.value === unsure ? T.dim : T.text }}>{row.value}</span>
+            <span style={{ fontSize: 12.5, fontWeight: 600, color: ACC, flexShrink: 0 }}>{t("Change")}</span>
           </button>
         ))}
       </div>
@@ -437,29 +442,29 @@ function Results({ s, ranked, exact, close, others, answered, countLine, open, s
           const heading = i === 0 || visible[i - 1][1] !== group
           return (
             <li key={m.entry.code} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {heading && answered && <GroupHeading group={group} count={counts[group]} kind={kind?.label} />}
+              {heading && answered && <GroupHeading group={group} count={counts[group]} kind={kind} />}
               <ResultRow m={m} open={open === m.entry.code} onToggle={() => setOpen(open === m.entry.code ? null : m.entry.code)} />
             </li>
           )
         })}
       </ol>
       {shown.length > limit && (
-        <SecondaryButton onClick={() => setLimit(limit + PAGE)}>Show {Math.min(PAGE, shown.length - limit)} more</SecondaryButton>
+        <SecondaryButton onClick={() => setLimit(limit + PAGE)}>{t("Show {n} more", { n: Math.min(PAGE, shown.length - limit) })}</SecondaryButton>
       )}
       <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-        <SecondaryButton onClick={() => go(3)} style={{ flex: 1 }}>Back</SecondaryButton>
-        <SecondaryButton onClick={reset} style={{ flex: 1 }}><RotateCcw size={16} strokeWidth={1.8} aria-hidden /> Start over</SecondaryButton>
+        <SecondaryButton onClick={() => go(3)} style={{ flex: 1 }}>{t("Back")}</SecondaryButton>
+        <SecondaryButton onClick={reset} style={{ flex: 1 }}><RotateCcw size={16} strokeWidth={1.8} aria-hidden /> {t("Start over")}</SecondaryButton>
       </div>
     </>
   )
 }
 
-function GroupHeading({ group, count, kind }: { group: Group; count: number; kind?: string }) {
-  const text = group === "exact" ? "Fits your description"
-    : group === "otherExact" ? "Other kinds of flag that fit"
-    : group === "close" ? "Close: one detail differs"
-    : group === "further" ? (kind ? `Nearest ${kind.toLowerCase()} flags` : "Further off")
-    : "Other kinds, one detail differs"
+function GroupHeading({ group, count, kind }: { group: Group; count: number; kind: IdentifyKind | null }) {
+  const text = group === "exact" ? t("Fits your description")
+    : group === "otherExact" ? t("Other kinds of flag that fit")
+    : group === "close" ? t("Close: one detail differs")
+    : group === "further" ? (kind ? t(kind.nearest) : t("Further off"))
+    : t("Other kinds, one detail differs")
   return (
     <h3 className="geo-micro" style={{ margin: "8px 0 0", fontSize: 11, color: group === "exact" || group === "otherExact" ? ACC : T.muted, display: "flex", gap: 6 }}>
       {text}<span style={{ fontVariantNumeric: "tabular-nums" }}>· {count}</span>
@@ -470,7 +475,9 @@ function GroupHeading({ group, count, kind }: { group: Group; count: number; kin
 function ResultRow({ m, open, onToggle }: { m: Match; open: boolean; onToggle: () => void }) {
   const e = m.entry
   const country = e.category === "country" ? COUNTRY.get(e.code) : undefined
-  const kindLine = country ? `${e.label} · ${country.region}` : e.label
+  // A country's kind and region are ours to say; another flag's kind is its data's (English).
+  const kindLine = country ? `${t(e.label)} · ${t(country.region)}` : e.label
+  const name = country ? nameOf(country) : e.name
   const why = m.diff > 0 ? m.misses.slice(0, 2).join(" · ") : ""
   const panel = `fi-panel-${e.code}`
   const href = country ? `/flags/${e.code.toLowerCase()}/` : e.href
@@ -482,20 +489,20 @@ function ResultRow({ m, open, onToggle }: { m: Match; open: boolean; onToggle: (
         style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, minHeight: 60, padding: "8px 12px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}>
         <FlagThumb entry={e} style={{ width: 60, height: 40, objectFit: "cover", borderRadius: 3, border: `1px solid ${T.line}`, display: "block", flexShrink: 0, background: "#fff" }} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontWeight: 700, fontSize: 15, color: T.text }}>{e.name}</span>
+          <span style={{ display: "block", fontWeight: 700, fontSize: 15, color: T.text }}>{name}</span>
           <span data-testid="kind-label" style={{ display: "block", fontSize: 12.5, color: T.muted, marginTop: 1 }}>{kindLine}</span>
-          {why && <span style={{ display: "block", fontSize: 12.5, color: T.dim, marginTop: 1 }}>Differs: {why}</span>}
+          {why && <span style={{ display: "block", fontSize: 12.5, color: T.dim, marginTop: 1 }}>{t("Differs: {why}", { why })}</span>}
         </span>
         <ChevronDown size={18} color={T.muted} strokeWidth={1.8} aria-hidden style={{ flexShrink: 0, transform: open ? "rotate(180deg)" : "none" }} />
       </button>
       {open && (
         <div id={panel} style={{ padding: "4px 12px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
-          <FlagThumb entry={e} full alt={`Flag of ${e.name}`} style={{ width: "100%", maxWidth: 320, height: "auto", maxHeight: 240, borderRadius: 6, border: `1px solid ${T.line}`, display: "block", objectFit: "contain" }} />
+          <FlagThumb entry={e} full alt={t("Flag of {country}", { country: country ? caseOf(country, "dat") : e.name })} style={{ width: "100%", maxWidth: 320, height: "auto", maxHeight: 240, borderRadius: 6, border: `1px solid ${T.line}`, display: "block", objectFit: "contain" }} />
           {note && <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: T.muted }}>{note}</p>}
           {href && (
             <a href={href} className="fi-link"
               style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontSize: 14, fontWeight: 700, color: ACC }}>
-              {e.name} flag: meaning and history
+              {t("{name} flag: meaning and history", { name })}
             </a>
           )}
         </div>

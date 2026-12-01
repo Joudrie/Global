@@ -12,6 +12,9 @@ import { ScreenHeader } from "./ui"
 import { LineIcon } from "./icons"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
+import { t, lang } from '../i18n'
+import { tr } from '../i18n/react'
+import { nameOf } from '../i18n/places'
 
 interface Props { onBack: () => void }
 
@@ -47,11 +50,12 @@ function regionIcon(r: string): LucideIcon {
   return map[r] ?? Globe
 }
 
-/** "12 Nov" (with the year when it isn't this year). */
+/** "12 Nov" (with the year when it isn't this year); in German "12. Nov.". */
 function passDate(ms: number): string {
   const d = new Date(ms)
   const sameYear = d.getFullYear() === new Date().getFullYear()
-  return d.toLocaleDateString(undefined, sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })
+  const locale = lang() === 'en' ? undefined : lang()
+  return d.toLocaleDateString(locale, sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 /** A region row's record line: a slim bar of the best run, or the pass mark. */
@@ -59,18 +63,18 @@ function RecordLine({ rec, total }: { rec: GauntletRecord; total: number }) {
   const pct = Math.round(bestShare(rec, total) * 100)
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
-      <div role="progressbar" aria-label="Best run" aria-valuemin={0} aria-valuemax={total} aria-valuenow={rec.completed ? total : Math.min(rec.best, total)}
+      <div role="progressbar" aria-label={t("Best run")} aria-valuemin={0} aria-valuemax={total} aria-valuenow={rec.completed ? total : Math.min(rec.best, total)}
         style={{ flex: 1, minWidth: 32, height: 4, borderRadius: 999, background: T.line, overflow: 'hidden' }}>
         <div style={{ width: `${pct}%`, height: '100%', borderRadius: 999, background: rec.completed ? T.green : ACC }} />
       </div>
       {rec.completed ? (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0, fontSize: 12, fontWeight: 600, color: T.green, whiteSpace: 'nowrap' }}>
           <LineIcon name="check" size={14} strokeWidth={2} />
-          {rec.firstCompleted ? `Passed · ${passDate(rec.firstCompleted)}` : 'Passed'}
+          {rec.firstCompleted ? t('Passed · {date}', { date: passDate(rec.firstCompleted) }) : t('Passed')}
         </span>
       ) : (
         <span style={{ flexShrink: 0, fontSize: 12, color: T.muted, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
-          Best {Math.min(rec.best, total)} / {total}
+          {t('Best {n} / {total}', { n: Math.min(rec.best, total), total })}
         </span>
       )}
     </div>
@@ -84,8 +88,8 @@ function RunRecord({ config, score, start, now }: { config: GauntletConfig; scor
   const firstPass = passed && !start?.completed
   const raised = score > (start?.best ?? 0)
   const line = passed
-    ? (firstPass ? `Passed · ${passDate(now?.firstCompleted ?? Date.now())}` : now?.firstCompleted ? `Passed again · first on ${passDate(now.firstCompleted)}` : 'Passed again')
-    : raised ? `New best: ${score} / ${total}` : `Best ${Math.min(start?.best ?? 0, total)} / ${total}`
+    ? (firstPass ? t('Passed · {date}', { date: passDate(now?.firstCompleted ?? Date.now()) }) : now?.firstCompleted ? t('Passed again · first on {date}', { date: passDate(now.firstCompleted) }) : t('Passed again'))
+    : raised ? t("New best: {score} / {total}", { score, total }) : t('Best {n} / {total}', { n: Math.min(start?.best ?? 0, total), total })
   const good = passed || raised
   if (!good && !start?.best) return null // a first run that fell on flag one: nothing to show yet
   return (
@@ -161,13 +165,13 @@ export default function GauntletScreen({ onBack }: Props) {
   if (phase === 'menu') {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
-        <ScreenHeader title="Gauntlet" subtitle="One wrong answer — game over" onBack={onBack} />
+        <ScreenHeader title={t("Gauntlet")} subtitle={t("One wrong answer — game over")} onBack={onBack} />
 
         <div className="px-5 pb-8 space-y-3">
           <div className="px-4 py-3 rounded-xl mb-2" style={{ background: tint(ACC, 0.1), border: `1px solid ${tint(ACC, 0.3)}` }}>
             <p className="text-sm flex items-center gap-2" style={{ color: ink(ACC, over(ACC, 0.1)) }}>
               <Swords size={15} strokeWidth={1.6} absoluteStrokeWidth />
-              <span><strong>Survival mode</strong> — get through every flag without a single mistake</span>
+              <span>{tr("{mode} — get through every flag without a single mistake", { mode: <strong>{t("Survival mode")}</strong> })}</span>
             </p>
           </div>
           {configs.map(cfg => {
@@ -185,8 +189,8 @@ export default function GauntletScreen({ onBack }: Props) {
                     <cfg.Icon size={20} color={ACC} strokeWidth={1.6} absoluteStrokeWidth />
                   </span>
                   <div className="text-left" style={{ flex: 1, minWidth: 0 }}>
-                    <div className="font-bold" style={{ color: T.text, fontFamily: FONT.display }}>{cfg.label}</div>
-                    <div className="text-xs" style={{ color: T.muted }}>{cfg.flags.length} flags to survive</div>
+                    <div className="font-bold" style={{ color: T.text, fontFamily: FONT.display }}>{t(cfg.label)}</div>
+                    <div className="text-xs" style={{ color: T.muted }}>{t("{n} flags to survive", { n: cfg.flags.length })}</div>
                     {played && <RecordLine rec={rec} total={cfg.flags.length} />}
                   </div>
                 </div>
@@ -202,16 +206,16 @@ export default function GauntletScreen({ onBack }: Props) {
   if (phase === 'dead') {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
-        <ScreenHeader title={`${config?.label ?? ''} Gauntlet`} subtitle="Game over" onBack={toMenu} />
+        <ScreenHeader title={t("{region} Gauntlet", { region: t(config?.label ?? '') })} subtitle={t("Game over")} onBack={toMenu} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
           <ResultCard share={{ score: `${score} ${score === 1 ? "flag" : "flags"}`, details: [config ? `${config.label} run` : null, "one life"] }}>
-            <ResultHeader icon="skull" accent={T.danger} eyebrow="Game over"
-              title={`You survived ${score} flag${score !== 1 ? 's' : ''}`}
-              score={q ? <>The answer was <strong style={{ color: T.text }}>{q.target.name}</strong></> : undefined} />
+            <ResultHeader icon="skull" accent={T.danger} eyebrow={t("Game over")}
+              title={t(["You survived {n} flag", "You survived {n} flags"], { n: score })}
+              score={q ? tr("The answer was {name}", { name: <strong style={{ color: T.text }}>{nameOf(q.target)}</strong> }) : undefined} />
             {config && <RunRecord config={config} score={score} start={startRec} now={records[config.id]} />}
           </ResultCard>
-          {config && <PrimaryButton onClick={() => startRun(config)} accent={ACC}>Try again</PrimaryButton>}
-          <SecondaryButton onClick={toMenu}>All Gauntlets</SecondaryButton>
+          {config && <PrimaryButton onClick={() => startRun(config)} accent={ACC}>{t("Try again")}</PrimaryButton>}
+          <SecondaryButton onClick={toMenu}>{t("All Gauntlets")}</SecondaryButton>
         </div>
       </div>
     )
@@ -220,15 +224,15 @@ export default function GauntletScreen({ onBack }: Props) {
   if (phase === 'win') {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
-        <ScreenHeader title={`${config?.label ?? ''} Gauntlet`} subtitle="Complete" onBack={toMenu} />
+        <ScreenHeader title={t("{region} Gauntlet", { region: t(config?.label ?? '') })} subtitle={t("Complete")} onBack={toMenu} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
           <ResultCard share={{ score: `All ${score} flags`, details: [config ? `${config.label} run` : null, "no mistakes"] }}>
-            <ResultHeader icon="trophy" accent={T.gold} eyebrow="Gauntlet passed"
-              title={`All ${score} flags named`} score="Not a single mistake." />
+            <ResultHeader icon="trophy" accent={T.gold} eyebrow={t("Gauntlet passed")}
+              title={t("All {n} flags named", { n: score })} score={t("Not a single mistake.")} />
             {config && <RunRecord config={config} score={score} start={startRec} now={records[config.id]} />}
           </ResultCard>
-          {config && <PrimaryButton onClick={() => startRun(config)} accent={ACC}>Run it again</PrimaryButton>}
-          <SecondaryButton onClick={toMenu}>All Gauntlets</SecondaryButton>
+          {config && <PrimaryButton onClick={() => startRun(config)} accent={ACC}>{t("Run it again")}</PrimaryButton>}
+          <SecondaryButton onClick={toMenu}>{t("All Gauntlets")}</SecondaryButton>
         </div>
       </div>
     )
@@ -237,9 +241,9 @@ export default function GauntletScreen({ onBack }: Props) {
   // Run phase
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
-      <ScreenHeader title={`${config?.label} Gauntlet`} subtitle={`${idx + 1} / ${questions.length} · ${score} survived`}
+      <ScreenHeader title={t("{region} Gauntlet", { region: t(config?.label ?? '') })} subtitle={t("{i} / {total} · {n} survived", { i: idx + 1, total: questions.length, n: score })}
         onBack={toMenu}
-        right={<HeaderStat label="Lives" accent={T.danger}>1</HeaderStat>} />
+        right={<HeaderStat label={t("Lives")} accent={T.danger}>1</HeaderStat>} />
 
       <div className="flex-1 flex flex-col items-center px-5 pb-8 gap-5">
         {/* Survival progress */}
@@ -259,7 +263,7 @@ export default function GauntletScreen({ onBack }: Props) {
           <img
             key={q.target.code}
             src={q.target.flagUrl}
-            alt="flag"
+            alt={t("flag")}
             style={{ width: '100%', height: 200, objectFit: 'contain', background: T.surfaceHi, display: 'block' }}
             onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
           />
@@ -280,7 +284,7 @@ export default function GauntletScreen({ onBack }: Props) {
                 className="py-4 px-4 rounded-2xl font-semibold text-sm text-left transition-all active:scale-95 flex items-center justify-between gap-1.5"
                 style={{ background: tone ? tone.wash : T.surface, border: `1px solid ${tone ? tone.border : T.line}`, color: tone ? tone.ink : T.text }}
               >
-                <span>{choice.name}</span><AnswerMark verdict={verdict} size={14} />
+                <span>{nameOf(choice)}</span><AnswerMark verdict={verdict} size={14} />
               </button>
             )
           })}

@@ -8,8 +8,15 @@ import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat, AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
 import { LineIcon } from "./icons"
+import { t } from "../i18n"
+import { capitalName, countryName } from "../i18n/places"
 
 interface Props { onBack: () => void }
+
+// A choice as shown: a capital's name in the language in use (Wien), or a
+// city's (München; its German name, where it has one, is in t()).
+const CAPITAL_NAMES = new Set(CAPITALS.map(c => c.capital))
+const cityName = (city: string) => (CAPITAL_NAMES.has(city) ? capitalName(city) : t(city))
 
 type Phase = "menu" | "quiz" | "result"
 
@@ -122,25 +129,26 @@ export default function CapitalQuizScreen({ onBack }: Props) {
     const pct = Math.round((score / TOTAL) * 100)
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Capital Cities" subtitle="Results" onBack={onBack} />
+        <ScreenHeader title={t("Capital Cities")} subtitle={t("Results")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3" style={{ zIndex: 1, position: "relative" }}>
           <ResultCard share={{ score, total: TOTAL, rounds: answers.map(a => a === "correct") }}>
             <ResultHeader icon={pct >= 80 ? "trophy" : pct >= 50 ? "check" : "codex"} accent={pct >= 80 ? T.gold : ACC}
-              title={`${score} of ${TOTAL} capitals`} score={`${pct}% correct`} />
+              title={t("{n} of {total} capitals", { n: score, total: TOTAL })} score={t("{pct}% correct", { pct })} />
             <ResultDots results={answers.map(a => a === "correct")} />
           </ResultCard>
-          <PrimaryButton onClick={startQuiz} accent={ACC}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={startQuiz} accent={ACC}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
   }
 
   if (!q) return null
+  const country = countryName(q.target.code, q.target.country)
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title="Capital Cities" subtitle={`${score} correct so far`} onBack={onBack}
+      <ScreenHeader title={t("Capital Cities")} subtitle={t("{n} correct so far", { n: score })} onBack={onBack}
         right={<HeaderStat accent={ACC}>{idx + 1} / {TOTAL}</HeaderStat>} />
 
       <div className="mx-5 mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: T.line, zIndex: 1 }}>
@@ -152,10 +160,10 @@ export default function CapitalQuizScreen({ onBack }: Props) {
         <div className="w-full max-w-sm mb-5 rounded-2xl p-5 text-center"
           style={{ background: T.surface, border: `1px solid ${T.line}` }}>
           <div className="text-xs font-semibold uppercase tracking-widest mb-2 flex items-center justify-center gap-1.5" style={{ color: ink(ACC) }}>
-            <LineIcon name="capitalquiz" size={13} color={ACC} /> Capital of...
+            <LineIcon name="capitalquiz" size={13} color={ACC} /> {t("Capital of...")}
           </div>
-          <div className="text-3xl mb-1" style={{ color: T.text, fontFamily: FONT.display, fontWeight: 800 }}>{q.target.country}</div>
-          <div className="text-sm" style={{ color: T.muted }}>{q.target.region}</div>
+          <div className="text-3xl mb-1" style={{ color: T.text, fontFamily: FONT.display, fontWeight: 800 }}>{country}</div>
+          <div className="text-sm" style={{ color: T.muted }}>{t(q.target.region)}</div>
         </div>
 
         <div className="w-full max-w-sm grid grid-cols-2 gap-3 mb-4">
@@ -168,7 +176,7 @@ export default function CapitalQuizScreen({ onBack }: Props) {
                 color: textColor(i),
                 cursor: answered ? "default" : "pointer",
               }}>
-              <span className="inline-flex items-center justify-center gap-1.5">{choice}<AnswerMark verdict={verdictOf(i)} size={14} /></span>
+              <span className="inline-flex items-center justify-center gap-1.5">{cityName(choice)}<AnswerMark verdict={verdictOf(i)} size={14} /></span>
             </button>
           ))}
         </div>
@@ -178,15 +186,15 @@ export default function CapitalQuizScreen({ onBack }: Props) {
             style={{ background: T.surface, border: `1px solid ${tint(selected === q.correctIndex ? T.green : T.danger, 0.4)}` }}>
             <div className="text-xs font-semibold" style={{ color: ink(selected === q.correctIndex ? T.green : T.danger, T.surface) }}>
               {selected === q.correctIndex
-                ? `✓ Correct! ${q.target.capital} is the capital of ${q.target.country}.`
-                : `✗ The capital of ${q.target.country} is ${q.target.capital}.`}
+                ? t("✓ Correct! {capital} is the capital of {country}.", { capital: capitalName(q.target.capital), country })
+                : t("✗ The capital of {country} is {capital}.", { capital: capitalName(q.target.capital), country })}
             </div>
           </div>
         )}
 
         {answered && (
           <PrimaryButton onClick={handleNext} accent={ACC} style={{ maxWidth: 384 }}>
-            {idx + 1 >= questions.length ? "See results →" : "Next →"}
+            {idx + 1 >= questions.length ? t("See results →") : t("Next →")}
           </PrimaryButton>
         )}
       </div>

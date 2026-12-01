@@ -24,6 +24,8 @@
 // flags of that kind are listed first, and every other flag that fits is still
 // listed after them, in case the guess was wrong.
 
+import { t, msg, num } from "../i18n"
+
 export type LayoutId =
   | "hstripes" | "vstripes" | "split" | "cross" | "nordic" | "saltire" | "diagonal" | "hoist"
   | "chevron" | "canton" | "unionjack" | "disc" | "diamond" | "border" | "plain" | "quartered" | "shape"
@@ -41,14 +43,24 @@ export type ColourSpec = ColourId | `${ColourId}|${ColourId}`
  *  flag most people mean first). A flag has one kind, and may also count as
  *  others (Scotland is a part of the UK that people call a country). */
 export type IdentifyCategory = "country" | "region" | "city" | "identity" | "movement" | "organization" | "historical"
-export const IDENTIFY_CATEGORIES: { id: IdentifyCategory; label: string; one: string; plural: string }[] = [
-  { id: "country", label: "Country", one: "country flag", plural: "country flags" },
-  { id: "region", label: "State, province or region", one: "state, province or region flag", plural: "state, province and region flags" },
-  { id: "city", label: "City", one: "city flag", plural: "city flags" },
-  { id: "identity", label: "Pride, peoples & identity", one: "pride, people or identity flag", plural: "pride, people and identity flags" },
-  { id: "movement", label: "Separatist or movement", one: "separatist or movement flag", plural: "separatist and movement flags" },
-  { id: "organization", label: "Organization", one: "organization flag", plural: "organization flags" },
-  { id: "historical", label: "Historical", one: "historical flag", plural: "historical flags" },
+// Each kind's words, called where they're shown (t() needs the language loaded):
+// its name, a count of its flags, and the lines the list uses for it.
+export interface IdentifyKind { id: IdentifyCategory; label: string; count: (n: number) => string; first: string; nearest: string }
+export const IDENTIFY_CATEGORIES: IdentifyKind[] = [
+  { id: "country", label: msg("Country"), count: n => t(["{count} country flag", "{count} country flags"], { n, count: num(n) }),
+    first: msg("Country flags first; other kinds that fit are below."), nearest: msg("Nearest country flags") },
+  { id: "region", label: msg("State, province or region"), count: n => t(["{count} state, province or region flag", "{count} state, province and region flags"], { n, count: num(n) }),
+    first: msg("State, province or region flags first; other kinds that fit are below."), nearest: msg("Nearest state, province or region flags") },
+  { id: "city", label: msg("City"), count: n => t(["{count} city flag", "{count} city flags"], { n, count: num(n) }),
+    first: msg("City flags first; other kinds that fit are below."), nearest: msg("Nearest city flags") },
+  { id: "identity", label: msg("Pride, peoples & identity"), count: n => t(["{count} pride, people or identity flag", "{count} pride, people and identity flags"], { n, count: num(n) }),
+    first: msg("Pride, peoples & identity flags first; other kinds that fit are below."), nearest: msg("Nearest pride, peoples & identity flags") },
+  { id: "movement", label: msg("Separatist or movement"), count: n => t(["{count} separatist or movement flag", "{count} separatist and movement flags"], { n, count: num(n) }),
+    first: msg("Separatist or movement flags first; other kinds that fit are below."), nearest: msg("Nearest separatist or movement flags") },
+  { id: "organization", label: msg("Organization"), count: n => t(["{count} organization flag", "{count} organization flags"], { n, count: num(n) }),
+    first: msg("Organization flags first; other kinds that fit are below."), nearest: msg("Nearest organization flags") },
+  { id: "historical", label: msg("Historical"), count: n => t(["{count} historical flag", "{count} historical flags"], { n, count: num(n) }),
+    first: msg("Historical flags first; other kinds that fit are below."), nearest: msg("Nearest historical flags") },
 ]
 
 export interface IdentifyEntry {
@@ -72,65 +84,65 @@ export const isKind = (e: IdentifyEntry, kind: IdentifyCategory) => e.category =
 const KIND_ORDER = new Map(IDENTIFY_CATEGORIES.map((c, i) => [c.id, i]))
 
 export const LAYOUTS: { id: LayoutId; label: string; miss: string }[] = [
-  { id: "hstripes", label: "Horizontal stripes", miss: "no horizontal stripes" },
-  { id: "vstripes", label: "Vertical stripes", miss: "no vertical stripes" },
-  { id: "split", label: "Two halves", miss: "not split in two" },
-  { id: "cross", label: "A cross", miss: "no cross" },
-  { id: "nordic", label: "Nordic cross", miss: "no Nordic cross" },
-  { id: "saltire", label: "Diagonal cross", miss: "no diagonal cross" },
-  { id: "diagonal", label: "Diagonal band", miss: "no diagonal band" },
-  { id: "hoist", label: "Triangle at the pole", miss: "no triangle at the pole" },
-  { id: "chevron", label: "Chevron or Y", miss: "no chevron" },
-  { id: "canton", label: "Box in the corner", miss: "no box in the corner" },
-  { id: "unionjack", label: "Union Jack", miss: "no Union Jack" },
-  { id: "disc", label: "Circle in the middle", miss: "no circle in the middle" },
-  { id: "diamond", label: "Diamond", miss: "no diamond" },
-  { id: "border", label: "Border", miss: "no border" },
-  { id: "plain", label: "One colour, a symbol", miss: "not one plain colour" },
-  { id: "quartered", label: "Four quarters", miss: "not in quarters" },
-  { id: "shape", label: "Not a rectangle", miss: "it's a rectangle" },
+  { id: "hstripes", label: msg("Horizontal stripes"), miss: msg("no horizontal stripes") },
+  { id: "vstripes", label: msg("Vertical stripes"), miss: msg("no vertical stripes") },
+  { id: "split", label: msg("Two halves"), miss: msg("not split in two") },
+  { id: "cross", label: msg("A cross"), miss: msg("no cross") },
+  { id: "nordic", label: msg("Nordic cross"), miss: msg("no Nordic cross") },
+  { id: "saltire", label: msg("Diagonal cross"), miss: msg("no diagonal cross") },
+  { id: "diagonal", label: msg("Diagonal band"), miss: msg("no diagonal band") },
+  { id: "hoist", label: msg("Triangle at the pole"), miss: msg("no triangle at the pole") },
+  { id: "chevron", label: msg("Chevron or Y"), miss: msg("no chevron") },
+  { id: "canton", label: msg("Box in the corner"), miss: msg("no box in the corner") },
+  { id: "unionjack", label: msg("Union Jack"), miss: msg("no Union Jack") },
+  { id: "disc", label: msg("Circle in the middle"), miss: msg("no circle in the middle") },
+  { id: "diamond", label: msg("Diamond"), miss: msg("no diamond") },
+  { id: "border", label: msg("Border"), miss: msg("no border") },
+  { id: "plain", label: msg("One colour, a symbol"), miss: msg("not one plain colour") },
+  { id: "quartered", label: msg("Four quarters"), miss: msg("not in quarters") },
+  { id: "shape", label: msg("Not a rectangle"), miss: msg("it's a rectangle") },
 ]
 
 // Swatches are the colours themselves (they are what's being described).
 export const COLOURS: { id: ColourId; label: string; swatch: string }[] = [
-  { id: "red", label: "Red", swatch: "#D52B1E" },
-  { id: "maroon", label: "Maroon", swatch: "#8D153A" },
-  { id: "pink", label: "Pink", swatch: "#F5A9B8" },
-  { id: "orange", label: "Orange", swatch: "#F28C28" },
-  { id: "yellow", label: "Yellow or gold", swatch: "#FCD116" },
-  { id: "green", label: "Green", swatch: "#078930" },
-  { id: "lightblue", label: "Light blue", swatch: "#75AADB" },
-  { id: "blue", label: "Blue or navy", swatch: "#0A3A8C" },
-  { id: "purple", label: "Purple", swatch: "#7A3E9D" },
-  { id: "brown", label: "Brown", swatch: "#7B4A26" },
-  { id: "white", label: "White", swatch: "#FFFFFF" },
-  { id: "grey", label: "Grey or silver", swatch: "#A3A3A3" },
-  { id: "black", label: "Black", swatch: "#111111" },
+  { id: "red", label: msg("Red"), swatch: "#D52B1E" },
+  { id: "maroon", label: msg("Maroon"), swatch: "#8D153A" },
+  { id: "pink", label: msg("Pink"), swatch: "#F5A9B8" },
+  { id: "orange", label: msg("Orange"), swatch: "#F28C28" },
+  { id: "yellow", label: msg("Yellow or gold"), swatch: "#FCD116" },
+  { id: "green", label: msg("Green"), swatch: "#078930" },
+  { id: "lightblue", label: msg("Light blue"), swatch: "#75AADB" },
+  { id: "blue", label: msg("Blue or navy"), swatch: "#0A3A8C" },
+  { id: "purple", label: msg("Purple"), swatch: "#7A3E9D" },
+  { id: "brown", label: msg("Brown"), swatch: "#7B4A26" },
+  { id: "white", label: msg("White"), swatch: "#FFFFFF" },
+  { id: "grey", label: msg("Grey or silver"), swatch: "#A3A3A3" },
+  { id: "black", label: msg("Black"), swatch: "#111111" },
 ]
 
 export const DETAILS: { id: DetailId; label: string; miss: string; has: string }[] = [
-  { id: "star", label: "Star or stars", miss: "no star", has: "a star" },
-  { id: "crescent", label: "Crescent moon", miss: "no crescent", has: "a crescent" },
-  { id: "sun", label: "Sun", miss: "no sun", has: "a sun" },
-  { id: "cross", label: "Cross", miss: "no cross", has: "a cross" },
-  { id: "emblem", label: "Coat of arms or emblem", miss: "no coat of arms", has: "a coat of arms" },
-  { id: "crown", label: "Crown", miss: "no crown", has: "a crown" },
-  { id: "animal", label: "Bird or animal", miss: "no bird or animal", has: "an animal" },
-  { id: "plant", label: "Plant, leaf or tree", miss: "no plant", has: "a plant" },
-  { id: "weapon", label: "Weapon", miss: "no weapon", has: "a weapon" },
-  { id: "building", label: "Building", miss: "no building", has: "a building" },
-  { id: "person", label: "Person or face", miss: "no person", has: "a person" },
-  { id: "writing", label: "Writing", miss: "no writing", has: "writing" },
-  { id: "map", label: "Map", miss: "no map", has: "a map" },
-  { id: "fleur", label: "Fleur-de-lis", miss: "no fleur-de-lis", has: "a fleur-de-lis" },
-  { id: "key", label: "Key", miss: "no key", has: "a key" },
-  { id: "anchor", label: "Anchor", miss: "no anchor", has: "an anchor" },
-  { id: "hand", label: "Hand", miss: "no hand", has: "a hand" },
-  { id: "heart", label: "Heart", miss: "no heart", has: "a heart" },
-  { id: "checkers", label: "Checkerboard", miss: "no checkerboard", has: "a checkerboard" },
-  { id: "circle", label: "Circle or disc", miss: "no circle", has: "a circle" },
-  { id: "triangle", label: "Triangle", miss: "no triangle", has: "a triangle" },
-  { id: "manystripes", label: "Many stripes (5+)", miss: "fewer than five stripes", has: "many stripes" },
+  { id: "star", label: msg("Star or stars"), miss: msg("no star"), has: msg("has a star") },
+  { id: "crescent", label: msg("Crescent moon"), miss: msg("no crescent"), has: msg("has a crescent") },
+  { id: "sun", label: msg("Sun"), miss: msg("no sun"), has: msg("has a sun") },
+  { id: "cross", label: msg("Cross"), miss: msg("no cross"), has: msg("has a cross") },
+  { id: "emblem", label: msg("Coat of arms or emblem"), miss: msg("no coat of arms"), has: msg("has a coat of arms") },
+  { id: "crown", label: msg("Crown"), miss: msg("no crown"), has: msg("has a crown") },
+  { id: "animal", label: msg("Bird or animal"), miss: msg("no bird or animal"), has: msg("has an animal") },
+  { id: "plant", label: msg("Plant, leaf or tree"), miss: msg("no plant"), has: msg("has a plant") },
+  { id: "weapon", label: msg("Weapon"), miss: msg("no weapon"), has: msg("has a weapon") },
+  { id: "building", label: msg("Building"), miss: msg("no building"), has: msg("has a building") },
+  { id: "person", label: msg("Person or face"), miss: msg("no person"), has: msg("has a person") },
+  { id: "writing", label: msg("Writing"), miss: msg("no writing"), has: msg("has writing") },
+  { id: "map", label: msg("Map"), miss: msg("no map"), has: msg("has a map") },
+  { id: "fleur", label: msg("Fleur-de-lis"), miss: msg("no fleur-de-lis"), has: msg("has a fleur-de-lis") },
+  { id: "key", label: msg("Key"), miss: msg("no key"), has: msg("has a key") },
+  { id: "anchor", label: msg("Anchor"), miss: msg("no anchor"), has: msg("has an anchor") },
+  { id: "hand", label: msg("Hand"), miss: msg("no hand"), has: msg("has a hand") },
+  { id: "heart", label: msg("Heart"), miss: msg("no heart"), has: msg("has a heart") },
+  { id: "checkers", label: msg("Checkerboard"), miss: msg("no checkerboard"), has: msg("has a checkerboard") },
+  { id: "circle", label: msg("Circle or disc"), miss: msg("no circle"), has: msg("has a circle") },
+  { id: "triangle", label: msg("Triangle"), miss: msg("no triangle"), has: msg("has a triangle") },
+  { id: "manystripes", label: msg("Many stripes (5+)"), miss: msg("fewer than five stripes"), has: msg("has many stripes") },
 ]
 
 /** The detail every flag with a layout has: the data adds it for them. */
@@ -165,14 +177,19 @@ export interface Match { entry: IdentifyEntry; diff: number; extras: number; mis
 const MINOR = 0.25
 
 const names = (spec: ColourSpec) => spec.split("|") as ColourId[]
-const colourLabel = (id: ColourId) => COLOURS.find(c => c.id === id)!.label.split(" or ")[0].toLowerCase()
+// A colour as a word in a difference ("red, not orange"), in the language in use.
+const COLOUR_WORD: Record<ColourId, string> = {
+  red: msg("red"), maroon: msg("maroon"), pink: msg("pink"), orange: msg("orange"), yellow: msg("yellow"), green: msg("green"),
+  lightblue: msg("light blue"), blue: msg("blue"), purple: msg("purple"), brown: msg("brown"), white: msg("white"), grey: msg("grey"), black: msg("black"),
+}
+const colourLabel = (id: ColourId) => t(COLOUR_WORD[id])
 
 export function scoreFlag(entry: IdentifyEntry, a: Answers): Match {
   let diff = 0, extras = 0
   const misses: string[] = []
 
   for (const l of a.layouts) {
-    if (!entry.layouts.includes(l)) { diff += 1; misses.push(LAYOUTS.find(x => x.id === l)!.miss) }
+    if (!entry.layouts.includes(l)) { diff += 1; misses.push(t(LAYOUTS.find(x => x.id === l)!.miss)) }
   }
   if (a.layouts.length) extras += entry.layouts.filter(l => !a.layouts.includes(l)).length
 
@@ -183,7 +200,7 @@ export function scoreFlag(entry: IdentifyEntry, a: Answers): Match {
     for (const c of a.colors) {
       if (has.has(c)) continue
       const near = NEAR[c].find(n => has.has(n))
-      if (near) { diff += 0.5; misses.push(`${colourLabel(near)}, not ${colourLabel(c)}`) }
+      if (near) { diff += 0.5; misses.push(t("{a}, not {b}", { a: colourLabel(near), b: colourLabel(c) })) }
       else wrong.push(c)
     }
     // A near colour covers one the flag has (blue for its light blue), unless
@@ -193,8 +210,8 @@ export function scoreFlag(entry: IdentifyEntry, a: Answers): Match {
       !ids.some(id => a.colors.includes(id) || NEAR[id].some(n => a.colors.includes(n) && !has.has(n)))).map(ids => ids[0])
     diff += Math.max(wrong.length, missing.length)
     for (let i = 0; i < Math.max(wrong.length, missing.length); i++) {
-      misses.push(wrong[i] && missing[i] ? `${colourLabel(missing[i])}, not ${colourLabel(wrong[i])}`
-        : wrong[i] ? `no ${colourLabel(wrong[i])}` : `also ${colourLabel(missing[i])}`)
+      misses.push(wrong[i] && missing[i] ? t("{a}, not {b}", { a: colourLabel(missing[i]), b: colourLabel(wrong[i]) })
+        : wrong[i] ? t("no {colour}", { colour: colourLabel(wrong[i]) }) : t("also {colour}", { colour: colourLabel(missing[i]) }))
     }
     extras += MINOR * entry.minorColors.filter(c => !a.colors.includes(c)).length
   }
@@ -203,11 +220,11 @@ export function scoreFlag(entry: IdentifyEntry, a: Answers): Match {
   const shown = (d: DetailId) => a.details.includes(d) || a.layouts.some(l => LAYOUT_DETAIL[l] === d)
   if (a.noDetails) {
     const symbols = entry.details.filter(d => !STRUCTURAL.has(d))
-    if (symbols.length) { diff += 1; misses.push(`has ${DETAILS.find(x => x.id === symbols[0])!.has}`) }
+    if (symbols.length) { diff += 1; misses.push(t(DETAILS.find(x => x.id === symbols[0])!.has)) }
     extras += entry.details.filter(d => STRUCTURAL.has(d) && !shown(d)).length + MINOR * entry.minorDetails.length
   } else if (a.details.length) {
     for (const d of a.details) {
-      if (!entry.details.includes(d) && !entry.minorDetails.includes(d)) { diff += 1; misses.push(DETAILS.find(x => x.id === d)!.miss) }
+      if (!entry.details.includes(d) && !entry.minorDetails.includes(d)) { diff += 1; misses.push(t(DETAILS.find(x => x.id === d)!.miss)) }
     }
     extras += entry.details.filter(d => !shown(d)).length
     extras += MINOR * entry.minorDetails.filter(d => !a.details.includes(d)).length

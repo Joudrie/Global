@@ -6,6 +6,8 @@ import { ScreenHeader } from "./ui"
 import { PrimaryButton, AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
 import { LineIcon } from './icons'
+import { t } from '../i18n'
+import { nameOf } from '../i18n/places'
 
 interface Props {
   questions: Question[]
@@ -98,7 +100,7 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, minHeight: '100vh', color: T.text }}>
-      <ScreenHeader title={title} subtitle={`${idx + 1} / ${questions.length}`} onBack={onBack} />
+      <ScreenHeader title={t(title)} subtitle={`${idx + 1} / ${questions.length}`} onBack={onBack} />
 
       <div className="mx-5 mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: T.line, zIndex: 1 }}>
         <div className="h-full rounded-full transition-all duration-500"
@@ -114,7 +116,7 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
                 <LineIcon name="flags" size={48} color={T.muted} />
               </div>
             ) : (
-              <img src={q.target.flagUrl} alt="mystery flag" width={280} height={175}
+              <img src={q.target.flagUrl} alt={t("mystery flag")} width={280} height={175}
                 className="object-contain" style={{ display: 'block', background: T.surfaceHi }} onError={() => setImgError(true)} />
             )}
           </div>
@@ -122,7 +124,7 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
           {answerState !== 'idle' && (
             <button
               onClick={() => setShowLightbulb(s => !s)}
-              aria-label="How to tell them apart" aria-pressed={showLightbulb}
+              aria-label={t("How to tell them apart")} aria-pressed={showLightbulb}
               className="absolute -bottom-3 -right-3 w-11 h-11 rounded-full flex items-center justify-center transition-all active:scale-90 animate-fade-in"
               style={{ background: T.surface, border: `1px solid ${tint(T.gold, 0.4)}`, boxShadow: `0 2px 8px ${tint(T.text, 0.18)}` }}
             ><Lightbulb size={17} color={T.gold} strokeWidth={1.6} absoluteStrokeWidth /></button>
@@ -132,7 +134,7 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
         {answerState === 'correct' && (
           <div className="w-full max-w-sm mb-3 px-4 py-3 rounded-xl animate-slide-up"
             style={{ background: T.surface, border: `1px solid ${tint(T.green, 0.27)}` }}>
-            <div className="text-xs font-semibold mb-1" style={{ color: ink(T.green, T.surface) }}>✓ Correct — {q.target.name}</div>
+            <div className="text-xs font-semibold mb-1" style={{ color: ink(T.green, T.surface) }}>{t('✓ Correct — {name}', { name: nameOf(q.target) })}</div>
             <p className="text-sm" style={{ color: T.text }}>{q.target.funFact}</p>
           </div>
         )}
@@ -142,7 +144,7 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
           // below — no answer/fun-fact box — so it's a calmer moment to learn. The fun
           // fact is the reward for getting it right.
           <div className="w-full max-w-sm mb-1 text-center animate-fade-in">
-            <span className="text-xs font-semibold" style={{ color: T.danger }}>✗ The answer was {q.target.name}</span>
+            <span className="text-xs font-semibold" style={{ color: T.danger }}>{t('✗ The answer was {name}', { name: nameOf(q.target) })}</span>
           </div>
         )}
 
@@ -151,7 +153,7 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
             style={{ background: T.surface, border: `1px solid ${tint(T.gold, 0.27)}` }}>
             <div className="text-xs font-semibold mb-1 flex items-center gap-1.5" style={{ color: T.gold }}>
               <Lightbulb size={13} color={T.gold} strokeWidth={1.6} absoluteStrokeWidth />
-              How to tell them apart
+              {t('How to tell them apart')}
             </div>
             <p className="text-sm" style={{ color: T.text }}>{q.target.distinguishingTip}</p>
           </div>
@@ -171,14 +173,14 @@ export default function QuizScreen({ questions, title, onFinish, onCorrect, resu
                 cursor: answerState !== 'idle' ? 'default' : 'pointer',
               }}
             >
-              <span className="inline-flex items-center justify-center gap-1.5">{choice.name}<AnswerMark verdict={verdictOf(i)} size={14} /></span>
+              <span className="inline-flex items-center justify-center gap-1.5">{nameOf(choice)}<AnswerMark verdict={verdictOf(i)} size={14} /></span>
             </button>
           ))}
         </div>
 
         {answerState !== 'idle' && (
           <PrimaryButton onClick={handleNext} accent={accent} style={{ maxWidth: 384 }}>
-            {idx + 1 >= questions.length ? 'See results →' : 'Next →'}
+            {idx + 1 >= questions.length ? t('See results →') : t('Next →')}
           </PrimaryButton>
         )}
       </div>

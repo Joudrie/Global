@@ -4,6 +4,7 @@ import { Plus, Minus, Maximize, Hand } from "lucide-react"
 import type { AtlasMap } from "../utils/atlasWhen"
 import { scanUrl, tileUrl } from "../utils/atlasWhen"
 import { T, ACCENT, tint } from "../ui/tokens"
+import { t } from "../i18n"
 
 /* The pan-and-zoom map table for Atlas. A canvas draws a whole-map
    image from the archive's IIIF server, then, as the player zooms in, swaps
@@ -258,25 +259,25 @@ export default function AtlasMapViewer({ map, onReady }: { map: AtlasMap; onRead
     // clips the bottom of the map, the zoom-out button and the hint chip.
     <div ref={vpRef} style={{ position: "relative", height: "100%", minHeight: 200, overflow: "hidden", touchAction: "none", cursor: "grab",
       background: "radial-gradient(#aebbad 1px, transparent 1px) 0 0 / 20px 20px #d9dfd4" }}>
-      <canvas ref={canvasRef} tabIndex={0} aria-label="Historical world map. Drag to pan, pinch or scroll to zoom, or use plus, minus and the arrow keys."
+      <canvas ref={canvasRef} tabIndex={0} aria-label={t("Historical world map. Drag to pan, pinch or scroll to zoom, or use plus, minus and the arrow keys.")}
         style={{ display: "block", width: "100%", height: "100%", outlineOffset: -3 }} />
       {status !== "ready" && (
         <div role="status" style={{ position: "absolute", inset: 0, display: "grid", placeContent: "center", textAlign: "center", gap: 10, background: tint("#e7e9df", 0.85), padding: 24, color: T.text }}>
-          {status === "loading" ? "Unfolding your map…" : <>
-            <span>This scan couldn’t be loaded.</span>
-            <button type="button" onClick={() => setAttempt(a => a + 1)} style={{ padding: "10px 18px", borderRadius: 12, border: `1px solid ${T.lineHi}`, background: T.surface, color: T.text, cursor: "pointer", fontWeight: 600 }}>Try again</button>
+          {status === "loading" ? t("Unfolding your map…") : <>
+            <span>{t("This scan couldn’t be loaded.")}</span>
+            <button type="button" onClick={() => setAttempt(a => a + 1)} style={{ padding: "10px 18px", borderRadius: 12, border: `1px solid ${T.lineHi}`, background: T.surface, color: T.text, cursor: "pointer", fontWeight: 600 }}>{t("Try again")}</button>
           </>}
         </div>
       )}
       <div style={{ position: "absolute", right: 10, bottom: 10, display: "flex", flexDirection: "column", gap: 8 }}>
-        {tool("Zoom in", () => api.current.zoom(1.6), <Plus size={20} />, atMax)}
-        {tool("Zoom out", () => api.current.zoom(1 / 1.6), <Minus size={20} />, zoomPct <= 100)}
-        {zoomPct > 100 && tool("Show the whole map", () => api.current.fit(), <Maximize size={18} />)}
+        {tool(t("Zoom in"), () => api.current.zoom(1.6), <Plus size={20} />, atMax)}
+        {tool(t("Zoom out"), () => api.current.zoom(1 / 1.6), <Minus size={20} />, zoomPct <= 100)}
+        {zoomPct > 100 && tool(t("Show the whole map"), () => api.current.fit(), <Maximize size={18} />)}
       </div>
       {status === "ready" && (
-        !touched ? chip(<><Hand size={14} /> Drag to explore · pinch or scroll to zoom</>)
-        : detail === "loading" ? chip("Sharpening the scan…")
-        : detail === "error" ? chip(<>Some detail didn’t load <button type="button" onClick={() => api.current.retryDetail()} style={{ fontSize: 12, fontWeight: 700, color: ACCENT.codex, background: "none", border: "none", padding: 0, cursor: "pointer" }}>Retry</button></>)
+        !touched ? chip(<><Hand size={14} /> {t("Drag to explore · pinch or scroll to zoom")}</>)
+        : detail === "loading" ? chip(t("Sharpening the scan…"))
+        : detail === "error" ? chip(<>{t("Some detail didn’t load")} <button type="button" onClick={() => api.current.retryDetail()} style={{ fontSize: 12, fontWeight: 700, color: ACCENT.codex, background: "none", border: "none", padding: 0, cursor: "pointer" }}>{t("Retry")}</button></>)
         : null
       )}
     </div>
