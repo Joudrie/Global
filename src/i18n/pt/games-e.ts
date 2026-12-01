@@ -486,9 +486,9 @@ const part: PackPart = {
     "From Baja to Yucatán": "Da Baixa Califórnia a Iucatã",
     // 31 states and Mexico City; 26 states and the Federal District; 17
     // autonomous communities and 2 autonomous cities: named as Portuguese does.
-    "Collect all 32 Mexican state flags in Flag Gacha.": "Colecione as 32 bandeiras das entidades federativas do México no Gacha de bandeiras.",
+    "Collect all 32 flags of Mexico's states and its capital in Flag Gacha.": "Colecione no Gacha de bandeiras as 32 bandeiras dos estados do México e da capital.",
     "Twenty-seven stars": "Vinte e sete estrelas",
-    "Collect all 27 Brazilian state flags in Flag Gacha.": "Colecione as 27 bandeiras das unidades federativas do Brasil no Gacha de bandeiras.",
+    "Collect all 27 flags of Brazil's states and its Federal District in Flag Gacha.": "Colecione no Gacha de bandeiras as 27 bandeiras dos estados do Brasil e do Distrito Federal.",
     "All 16 Länder": "Os 16 estados alemães",
     "Collect all 16 German state flags in Flag Gacha.": "Colecione as 16 bandeiras dos estados da Alemanha no Gacha de bandeiras.",
     "Every corner of Spain": "Cada canto da Espanha",
@@ -579,6 +579,11 @@ const part: PackPart = {
 
     // ── The ad label (AdBox) ─────────────────────────────────────────────────
     "Advertisement": "Publicidade",
+    // The UK's nations (Codex)
+    "St George's Cross": "Cruz de São Jorge",
+    "The Saltire · St Andrew's Cross": "Saltire · cruz de Santo André",
+    "Y Ddraig Goch · the Red Dragon": "Y Ddraig Goch · o dragão vermelho",
+    "No official flag · Union Jack used": "Sem bandeira oficial própria · usa a Union Jack",
   },
   // Whole screens in Portuguese. Connections and Demonyms are left out: their
   // puzzles and words are English on purpose (see the top of this file).
