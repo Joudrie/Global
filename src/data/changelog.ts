@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Pick a username",
+    items: [
+      "Signed in without a username? Globalio now asks you to pick one, so friends can find you and your flags show up in Explore. Tap Not now to be asked again in a few days.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Smoother Trending deck",
     items: [
       "Swiping the Play tab's Trending this week cards is much smoother on phones, and a quick flick now changes the card.",
