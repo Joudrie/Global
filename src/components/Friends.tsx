@@ -328,7 +328,7 @@ function VersusCard({ name, theirs, onPlay }: { name: string; theirs: ProfileSta
   const cell: CSSProperties = { padding: "8px 0 8px 8px", fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums", fontSize: 14, textAlign: "right", color: T.text }
   const rows = (list: VsRow[], game: boolean) => list.map(r => (
     <tr key={r.id} style={{ borderTop: `1px solid ${T.line}` }}>
-      <th scope="row" style={{ padding: "8px 8px 8px 0", textAlign: "left", fontSize: 14, fontWeight: 400, color: T.text, overflowWrap: "anywhere" }}>{t(r.title)}</th>
+      <th scope="row" style={{ padding: "8px 8px 8px 0", textAlign: "left", fontSize: 14, fontWeight: 400, color: T.text, overflowWrap: "anywhere", hyphens: lang() === "en" ? undefined : "auto" }}>{t(r.title)}</th>
       <td style={{ ...cell, fontWeight: r.result === "ahead" ? 700 : 400 }}>{num(r.mine)}</td>
       <td style={{ ...cell, fontWeight: r.result === "behind" ? 700 : 400 }}>{num(r.theirs)}</td>
       <td style={{ padding: "0 0 0 8px", textAlign: "right", fontSize: 13 }}><Result row={r} game={game} onPlay={onPlay} name={name} /></td>
@@ -347,7 +347,8 @@ function VersusCard({ name, theirs, onPlay }: { name: string; theirs: ProfileSta
       <h3 id="vs-title" className="geo-display" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{t("You vs {name}", { name })}</h3>
       <Note>{summary}</Note>
       <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
-        <colgroup><col /><col style={{ width: 56 }} /><col style={{ width: 64 }} /><col style={{ width: 88 }} /></colgroup>
+        {/* German game names are long words: narrower score columns give them room to hyphenate. */}
+        <colgroup><col /><col style={{ width: lang() === "en" ? 56 : 44 }} /><col style={{ width: lang() === "en" ? 64 : 52 }} /><col style={{ width: 88 }} /></colgroup>
         <thead>
           <tr>
             <th scope="col" style={{ padding: "4px 0", textAlign: "left", fontSize: 12, fontWeight: 600, color: T.muted }}><span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{t("Game")}</span></th>

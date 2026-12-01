@@ -71,7 +71,8 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 export const briefDay = (date: string) => {
   const [y, m, d] = ymd(date)
   if (lang() !== "en") {
-    try { return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(lang(), { day: "numeric", month: "short", timeZone: "UTC" }) } catch { /* below */ }
+    // One piece ("1. Dez."): a no-break space, so a narrow line never splits the date.
+    try { return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(lang(), { day: "numeric", month: "short", timeZone: "UTC" }).replace(/ /g, "\u00a0") } catch { /* below */ }
   }
   return `${MONTHS[m - 1] ?? ""} ${d}`
 }

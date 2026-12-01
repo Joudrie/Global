@@ -209,7 +209,7 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
                 <button key={b.id} type="button" aria-pressed={on} onClick={() => { save({ banner: b.id }); setAnyFlag(false) }} className="geo-row"
                   style={{ ...choice(on), display: "flex", flexDirection: "column", textAlign: "left" }}>
                   <BannerArt id={b.id} style={{ width: "100%", aspectRatio: "3 / 1" }} />
-                  <span style={{ padding: "4px 8px", fontSize: 12, lineHeight: "16px", fontWeight: 600, color: on ? ACCENT.learn : T.text }}>{t(b.name)}</span>
+                  <span style={{ padding: "4px 8px", fontSize: 12, lineHeight: "16px", fontWeight: 600, color: on ? ACCENT.learn : T.text, overflowWrap: "break-word", hyphens: "auto" }}>{t(b.name)}</span>
                 </button>
               )
             })}
