@@ -9,6 +9,7 @@ import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, DidYouMean } from "./gameUi"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import type { FlagRecord } from "../data/flags"
+import { nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -168,7 +169,7 @@ function BorderMapGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
                 {matches.map(f => (
                   <button key={f.code} onMouseDown={() => submit(f.code)} className="geo-tap"
                     style={{ width: "100%", textAlign: "left", padding: "10px 14px", background: found.has(f.code) ? tint(ACCENT.codex, 0.1) : "transparent", borderBottom: `1px solid ${T.line}`, color: T.text, fontWeight: 600, fontSize: 13.5 }}>
-                    {f.name}{found.has(f.code) && <span style={{ color: ACCENT.codex, marginLeft: 6 }}>✓</span>}
+                    {nameOf(f)}{found.has(f.code) && <span style={{ color: ACCENT.codex, marginLeft: 6 }}>✓</span>}
                   </button>
                 ))}
               </div>

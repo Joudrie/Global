@@ -9,6 +9,7 @@ import { HeaderStat, ResultCard, ResultHeader, SecondaryButton, GameIcon, DidYou
 
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { unlockAchievement } from "../profile/achievements"
+import { nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -130,7 +131,7 @@ export default function FlagleScreen({ onBack }: Props) {
           <div key={gi} className="w-full max-w-sm flex flex-col" style={{ gap: 4 }}>
             <div className="flex items-center gap-2 min-w-0">
               <img src={g.flag.flagUrl} alt="" style={{ width: 22, height: 14, objectFit: "contain", borderRadius: 2, flexShrink: 0 }} />
-              <span style={{ color: T.text, fontSize: 12, fontWeight: 600, lineHeight: 1.25, overflowWrap: "anywhere" }}>{g.flag.name}</span>
+              <span style={{ color: T.text, fontSize: 12, fontWeight: 600, lineHeight: 1.25, overflowWrap: "anywhere" }}>{nameOf(g.flag)}</span>
             </div>
             <div className="grid items-center" style={{ gridTemplateColumns: TILE_GRID, gap: 4 }}>
             {COLS.map(c => (
@@ -178,7 +179,7 @@ export default function FlagleScreen({ onBack }: Props) {
                     className="w-full flex items-center gap-3 px-4 py-2.5 hover:brightness-125"
                     style={{ background: "transparent", borderBottom: `1px solid ${T.line}` }}>
                     <img src={f.flagUrl} alt="" style={{ width: 30, height: 20, objectFit: "cover", borderRadius: 3 }} />
-                    <span style={{ color: T.text, fontWeight: 600, fontSize: 13 }}>{f.name}</span>
+                    <span style={{ color: T.text, fontWeight: 600, fontSize: 13 }}>{nameOf(f)}</span>
                   </button>
                 ))}
               </div>
@@ -196,7 +197,7 @@ export default function FlagleScreen({ onBack }: Props) {
               share={{ date: today, score: won ? guesses.length : "X", total: MAX_GUESSES, grid: shareGrid() }}>
               <ResultHeader icon={won ? "trophy" : "flagle"} accent={won ? T.green : T.danger}
                 eyebrow={won ? `Solved in ${guesses.length}` : "Out of guesses"}
-                title={target.name} />
+                title={nameOf(target)} />
               <img src={target.flagUrl} alt={target.name}
                 style={{ width: 120, height: 80, objectFit: "cover", borderRadius: 8, margin: "0 auto", border: `1px solid ${T.line}` }} />
             </ResultCard>

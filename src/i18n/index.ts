@@ -53,7 +53,7 @@ function pluralOf(n: number, code: string): Intl.LDMLPluralRule {
 /** Fill {name} placeholders; one with no value stays as it is. */
 export function fill(text: string, vars?: Vars): string {
   if (!vars) return text
-  return text.replace(/\{(\w+)\}/g, (all, name: string) => (vars[name] ?? vars[name] === 0 ? String(vars[name]) : all))
+  return text.replace(/\{(\w+)\}/g, (all, name: string) => (vars[name] === undefined || vars[name] === null ? all : String(vars[name])))
 }
 
 function pick(m: Message, n: number | undefined, code: string): string {

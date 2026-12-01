@@ -153,7 +153,8 @@ export function headline(entries: Pick<ChangelogEntry, "date" | "title">[], toda
   // No room for even one name (a 320px phone): just the count, never "Flag …".
   if (max < 1) return { label: recent ? t("New this week") : t("Latest updates"), names: t(["{n} update", "{n} updates"], { n: week.length }), more: "" }
   const picks = [...week.filter(e => isNewGame(e.title)), ...week.filter(e => !isNewGame(e.title))].slice(0, max)
-  const list = picks.map(e => shortName(e.title, names))
+  // A game's own name is shown in the language in use (the rest of an entry's title stays as written).
+  const list = picks.map(e => shortName(e.title, names)).map(n => (names.includes(n) ? t(n) : n))
   const rest = week.length - picks.length
   return {
     label: recent ? t("New this week") : t("Latest updates"),

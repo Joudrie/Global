@@ -17,6 +17,7 @@ import { AnswerMark, DidYouMean, PrimaryButton, ResultCard, ResultDots, ResultHe
 import { ABROAD_STYLES, Segmented, Strikes } from "./AbroadScreen"
 import { GamePoster } from "./GamePoster"
 import FlagImage from "./FlagImage"
+import { nameOf } from "../i18n/places"
 
 /* Spoken Here: one country's languages as a pie, from its latest census or
    survey (the year and the question are under it), and the player names the
@@ -402,7 +403,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
                     <button key={c.code} type="button" role="option" aria-selected={false} onMouseDown={e => e.preventDefault()} onClick={() => submitCountry(c)}
                       style={{ display: "block", width: "100%", textAlign: "left", minHeight: 44, padding: "0 16px", fontSize: 15, fontWeight: 600, color: T.text,
                         background: "transparent", border: "none", borderBottom: `1px solid ${T.line}`, cursor: "pointer" }}>
-                      {c.name}
+                      {nameOf(c)}
                     </button>
                   ))}
                 </div>
@@ -433,7 +434,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
                     style={{ minHeight: 56, padding: "8px 12px", borderRadius: 12, fontWeight: 600, lineHeight: 1.25, fontSize: c.name.length > 22 ? 14 : 15,
                       cursor: answered ? "default" : "pointer", textAlign: "center", overflowWrap: "anywhere",
                       background: tone ? tone.wash : T.surface, border: `1.5px solid ${tone ? tone.border : T.line}`, color: tone ? tone.ink : look === "off" ? T.muted : T.text }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{c.name}<AnswerMark verdict={mark} size={14} /></span>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{nameOf(c)}<AnswerMark verdict={mark} size={14} /></span>
                   </button>
                 )
               })}
@@ -479,7 +480,7 @@ function Reveal({ share, answer, verdict, strikeLine, view }:
         <FlagImage code={share.code} alt={`Flag of ${country.name}`}
           style={{ width: 72, height: 48, objectFit: "contain", borderRadius: 6, background: T.surfaceHi, border: `1px solid ${T.line}`, flexShrink: 0 }} />
         <div style={{ minWidth: 0 }}>
-          <div className="geo-display" style={{ fontSize: 20, fontWeight: 700, color: T.text, lineHeight: 1.2 }}>{country.name}</div>
+          <div className="geo-display" style={{ fontSize: 20, fontWeight: 700, color: T.text, lineHeight: 1.2 }}>{nameOf(country)}</div>
           <div style={{ fontSize: 13, color: T.muted }}>{measureLine(share)}</div>
         </div>
       </div>

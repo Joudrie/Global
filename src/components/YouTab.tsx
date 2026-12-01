@@ -166,7 +166,7 @@ function Progress({ state, onNavigate, stats, unlocks }: {
       <H>{t("Your progress")}</H>
       <List>
         {[
-          <FoldRow key="mastery" icon="globe" title={t("World mastery")} value={`${pct}% · ${learned}/${FLAGS.length}`} {...fold("mastery")}>
+          <FoldRow key="mastery" icon="globe" title={t("World mastery")} value={t("{pct}% · {n}/{total}", { pct, n: learned, total: FLAGS.length })} {...fold("mastery")}>
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
               {regions.map(r => (
                 <li key={r.region} style={{ display: "flex", alignItems: "center", gap: 8 }}>

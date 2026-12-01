@@ -7,6 +7,7 @@ import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, DidYouMean } from "./gameUi"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import type { FlagRecord } from "../data/flags"
+import { nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -173,7 +174,7 @@ function ChainGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
                 <button key={f.code} onMouseDown={() => submit(f.code)} className="geo-tap"
                   style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, textAlign: "left", padding: "9px 13px", borderBottom: `1px solid ${T.line}`, color: T.text, fontWeight: 600, fontSize: 13.5, background: "transparent" }}>
                   <FlagImage code={f.code} style={{ width: 26, height: 17, objectFit: "cover", borderRadius: 3 }} />
-                  {f.name}
+                  {nameOf(f)}
                 </button>
               ))}
             </div>

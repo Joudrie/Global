@@ -101,8 +101,8 @@ const RANKS: { min: number; title: string }[] = [
 ]
 export const rankFor = (learned: number) => RANKS.find(r => learned >= r.min)!.title
 
-const nf = new Intl.NumberFormat("en-US")
-export const fmt = (n: number) => nf.format(n)
+/** A number as the language in use writes it ("1,580" / "1.580"). */
+export const fmt = (n: number) => n.toLocaleString(lang() === "en" ? "en-US" : lang())
 const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : lang(), { day: "numeric", month: "short", year: "numeric" })
 
 /** The stat tiles on the saved card. */

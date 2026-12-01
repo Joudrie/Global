@@ -7,6 +7,7 @@ import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, DidYouMean } from "./gameUi"
 
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
+import { nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -176,7 +177,7 @@ function DescribeItGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
                     className="w-full flex items-center gap-3 px-4 py-3 hover:brightness-95"
                     style={{ background: "transparent", borderBottom: `1px solid ${T.line}` }}>
                     <img src={f.flagUrl} alt="" style={{ width: 32, height: 21, objectFit: "cover", borderRadius: 3 }} />
-                    <span style={{ color: T.text, fontWeight: 600 }}>{f.name}</span>
+                    <span style={{ color: T.text, fontWeight: 600 }}>{nameOf(f)}</span>
                   </button>
                 ))}
               </div>

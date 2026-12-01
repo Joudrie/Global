@@ -5,6 +5,7 @@ import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, DidYouMean } from "./gameUi"
 import { didYouMean, isExactName, matchNames, normName, pickOnEnter } from "../utils/pickOnEnter"
+import { nameOf } from "../i18n/places"
 
 const ACC = ACCENT.codex
 const MAX = 6
@@ -75,7 +76,7 @@ export default function FlagOutlineScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title="Flag Outline" subtitle={status === "play" ? `${MAX - wrong} ${MAX - wrong === 1 ? "guess" : "guesses"} left` : answer.name} onBack={onBack}
+      <ScreenHeader title="Flag Outline" subtitle={status === "play" ? `${MAX - wrong} ${MAX - wrong === 1 ? "guess" : "guesses"} left` : nameOf(answer)} onBack={onBack}
         right={<HeaderStat label="Solved" accent={ACC}>{wins}</HeaderStat>} />
 
       <div className="flex-1 flex flex-col items-center px-5 pt-2 pb-10 gap-4">
@@ -129,7 +130,7 @@ export default function FlagOutlineScreen({ onBack }: { onBack: () => void }) {
                     <button key={f.code} onMouseDown={() => guess(f)}
                       className="w-full flex items-center gap-3 px-4 py-3 hover:brightness-95 transition-all"
                       style={{ background: "transparent", borderBottom: `1px solid ${T.line}` }}>
-                      <span style={{ color: T.text, fontWeight: 600 }}>{f.name}</span>
+                      <span style={{ color: T.text, fontWeight: 600 }}>{nameOf(f)}</span>
                       <span style={{ color: T.dim, fontSize: 11, marginLeft: "auto", fontFamily: FONT.mono }}>{f.code}</span>
                     </button>
                   ))}
@@ -159,7 +160,7 @@ export default function FlagOutlineScreen({ onBack }: { onBack: () => void }) {
             <ResultCard share={{ score: status === "won" ? `Got it in ${wrong + 1}` : "Not this time" }}>
               <ResultHeader icon={status === "won" ? "trophy" : "flagoutline"} accent={status === "won" ? T.green : T.danger}
                 eyebrow={status === "won" ? `Got it in ${wrong + 1}` : giveUpNote ? "The answer" : "Out of guesses"}
-                title={answer.name} score={answer.funFact} />
+                title={nameOf(answer)} score={answer.funFact} />
             </ResultCard>
             <PrimaryButton onClick={next} accent={ACC}>Next flag →</PrimaryButton>
             <SecondaryButton onClick={onBack}>Home</SecondaryButton>

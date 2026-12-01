@@ -12,7 +12,7 @@ import { accountsVisible } from "../accounts"
 import { previewAll, setPreviewAll } from "../profile/preview"
 import { useAccount } from "../account/useAccount"
 import { isOwnerName } from "../account/gifts"
-import { t } from "../i18n"
+import { t, lang } from "../i18n"
 import { LanguageList, LanguageTitle, TranslationNote } from "./LanguagePicker"
 
 const AccountCard = lazy(() => import("./AccountCard"))
@@ -214,6 +214,8 @@ export default function SettingsScreen({ onBack, onFlagCheck, onPatchNotes }: Pr
           <Row icon="flags" label={t("Report a flag mistake")} last href="mailto:sjoudrie@gmail.com?subject=Globalio%20flag%20correction" />
         </Group>
         <Footnote>{t("Flags, names and dates come from Wikipedia and Wikimedia Commons. Small mistakes can slip through; tell us and we'll fix them fast.")}</Footnote>
+        {/* Both pages are in English for now: say so in another language. */}
+        {lang() !== "en" && <Footnote>{t("The privacy policy and terms of use are in English for now.")}</Footnote>}
 
         {/* Creator tools: Give Gacha pulls for the owner's profile; with
             ?creator, the ad-free unlock, the achievements preview and the

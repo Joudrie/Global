@@ -14,6 +14,7 @@ import { ScreenHeader } from "./ui"
 import { DidYouMean, FlagLoadFailed, PrimaryButton, ResultCard, ResultDots, ResultHeader, SecondaryButton, answerTone } from "./gameUi"
 import { GamePoster } from "./GamePoster"
 import FlagImage from "./FlagImage"
+import { nameOf } from "../i18n/places"
 
 /* Flag Fusion — one made-up flag that takes its structure (layout) from one
    country, its emblem from a second and its colours from a third. Name all
@@ -468,7 +469,7 @@ function PartBox({ part, box, fusion, over, onPick, onSubmit }:
               onClick={() => choose(c)}
               style={{ padding: "10px 12px", borderRadius: 8, cursor: "pointer", fontSize: 15, fontWeight: 600,
                 color: T.text, background: i === active ? T.surfaceHi : T.bg, border: `1px solid ${i === active ? T.lineHi : T.line}` }}>
-              {c.name}
+              {nameOf(c)}
             </li>
           ))}
         </ul>
