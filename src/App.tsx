@@ -95,6 +95,7 @@ import { notePlay } from "./utils/favorites"
 import { startAccountSync, SIGN_IN_RETURN, accountsVisible, profilesVisible } from "./accounts"
 import AchievementToast from "./components/AchievementToast"
 import OwnerGrants from "./components/OwnerGrants"
+import UsernamePrompt from "./components/UsernamePrompt"
 import { gameSnapshot } from "./utils/snapshot"
 import { noteFirstSeen, requestProfileEdit } from "./profile/local"
 import { checkAchievements } from "./profile/achievements"
@@ -687,6 +688,8 @@ export default function App() {
       {/* "Achievement unlocked" note (no ads in it, over nothing you need) */}
       <AchievementToast />
       <OwnerGrants />
+      {/* "Pick a username" for a signed-in player without one (home screen only, no ads in it) */}
+      <UsernamePrompt screen={screen} />
 
       {/* Boxed ad break over the result screen (dormant until ads are live) */}
     </div>

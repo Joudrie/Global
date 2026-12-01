@@ -40,7 +40,7 @@ test('Edit profile sets itself up once, so saving a choice never moves the focus
 test('profile, account and restore text boxes show a focus ring', () => {
   const css = read('src/index.css')
   assert.match(css, /\.pf-input:focus-visible \{ outline: 2px solid/)
-  for (const f of ['YouProfile', 'ProfileEditor', 'FindPlayer', 'AccountCard', 'RestoreBackup']) {
+  for (const f of ['YouProfile', 'ClaimUsernameForm', 'ProfileEditor', 'FindPlayer', 'AccountCard', 'RestoreBackup']) {
     const s = read(`src/components/${f}.tsx`)
     for (const tag of fields(s)) {
       if (/type="(file|radio|checkbox)"/.test(tag)) continue

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from "react"
-import type { ReactNode } from "react"
+import type { ReactNode, RefObject } from "react"
 import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
@@ -17,16 +17,22 @@ export const EX_ACCENT = ACCENT.play
 
 /** A sheet over the page: from the bottom on a phone, a centred box on a
  *  wider screen. Closed with its X, Escape or a tap outside it. The page
- *  behind doesn't scroll while it's open. */
-export function Sheet({ title, onClose, children, wide = false }: { title: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean }) {
+ *  behind doesn't scroll while it's open. The focus moves to its title, or to
+ *  `focus` (a text box). With `keyboard`, it stays above a phone's on-screen
+ *  keyboard (the "Pick a username" sheet). */
+export function Sheet({ title, onClose, children, wide = false, focus, keyboard = false }: {
+  title: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean
+  focus?: RefObject<HTMLElement | null>; keyboard?: boolean
+}) {
   const heading = useRef<HTMLHeadingElement>(null)
   const dialog = useRef<HTMLDivElement>(null)
+  const layer = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
   close.current = onClose
   useBackToClose(onClose) // the phone's Back closes the sheet, not the page
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
-    heading.current?.focus()
+    ;(focus?.current ?? heading.current)?.focus()
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current(); else keepTabInside(e, dialog.current) }
     document.addEventListener("keydown", onKey)
     const body = document.body.style.overflow
@@ -37,8 +43,25 @@ export function Sheet({ title, onClose, children, wide = false }: { title: React
       back?.focus?.()
     }
   }, [])
+  // An iPhone's keyboard shrinks only the visible part of the page (the
+  // visual viewport), so a sheet pinned to the bottom of the screen would sit
+  // behind it. The layer follows the visible part instead; a pinch zoom is
+  // left alone.
+  useEffect(() => {
+    const vv = window.visualViewport, el = layer.current
+    if (!keyboard || !vv || !el) return
+    const fit = () => {
+      const zoomed = Math.abs(vv.scale - 1) > 0.01
+      el.style.top = zoomed ? "" : `${vv.offsetTop}px`
+      el.style.height = zoomed ? "" : `${vv.height}px`
+    }
+    fit()
+    vv.addEventListener("resize", fit)
+    vv.addEventListener("scroll", fit)
+    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit) }
+  }, [keyboard])
   return createPortal(
-    <div className="ex-layer">
+    <div ref={layer} className={`ex-layer${keyboard ? " kb" : ""}`}>
       <style>{EXPLORE_CSS}</style>
       <div className="ex-scrim" onClick={() => close.current()} aria-hidden="true" />
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="ex-sheet-title" className={`ex-sheet${wide ? " wide" : ""}`}>
@@ -84,10 +107,12 @@ export const EXPLORE_CSS = `
 .ex-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92vh; overflow-y: auto; overscroll-behavior: contain;
   background: ${T.bg}; border: 1px solid ${T.line}; border-bottom: 0; border-radius: 16px 16px 0 0;
   padding: 0 16px calc(24px + env(safe-area-inset-bottom)); color: ${T.text}; }
+.ex-layer.kb .ex-sheet { max-height: min(92vh, calc(100% - 16px)); scroll-padding-top: 72px; }
 @media (min-width: 640px) {
   .ex-sheet { left: 50%; right: auto; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: min(480px, calc(100% - 32px));
     max-height: calc(100vh - 48px); border-bottom: 1px solid ${T.line}; border-radius: 16px; padding-bottom: 24px; }
   .ex-sheet.wide { width: min(560px, calc(100% - 32px)); }
+  .ex-layer.kb .ex-sheet { max-height: min(calc(100vh - 48px), calc(100% - 32px)); }
 }
 .ex-sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 12px 0; background: ${T.bg}; }
 .ex-sheet-head h2 { flex: 1; min-width: 0; margin: 0; font-family: ${FONT.display}; font-size: 20px; font-weight: 700; line-height: 1.2; outline: none; overflow-wrap: anywhere; }

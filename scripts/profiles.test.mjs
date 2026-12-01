@@ -603,6 +603,85 @@ test('before the SQL is run: a quiet "Profiles aren’t available yet"', async (
   await assert.rejects(P.searchPlayers(P.supabaseProfiles(off.client, null), 'map'), e => e.kind === 'offline')
 })
 
+// ── "Pick a username" after signing in ─────────────────────────────────────
+
+const ASK = await src('profile/usernameAsk.ts')
+const DAY = 24 * 60 * 60 * 1000
+const NOW = Date.UTC(2026, 11, 1, 15)
+/** The account view as src/account/service.ts publishes it. */
+const accountView = (over = {}, profile = {}) => ({ ready: true, signedIn: true, ...over, profile: { status: 'ready', mine: null, note: null, ...profile } })
+const component = f => fs.readFileSync(path.join(ROOT, 'src/components', f), 'utf8')
+
+test('pick a username: asked when signed in, the profile loaded, no username, on the home screen', () => {
+  const ask = (v, screen = 'home', dismissedAt = null) => ASK.shouldAskUsername(v, screen, dismissedAt, NOW)
+  assert.equal(ask(accountView()), true, 'signed in, no username, home, never dismissed')
+  assert.equal(ask(null), false, 'signed out on this device: the account never loaded')
+  assert.equal(ask(accountView({ signedIn: false })), false, 'signed out')
+  assert.equal(ask(accountView({ ready: false })), false, 'the stored session is still being checked')
+  for (const status of ['loading', 'off', 'unavailable', 'offline']) assert.equal(ask(accountView({}, { status })), false, `profile ${status}`)
+  assert.equal(ask(accountView({}, { mine: { username: 'Map_Lover', isPublic: true, hidden: false, createdAt: null } })), false, 'has a username')
+  for (const screen of ['splash', 'quiz', 'result', 'flagstudio', 'explore', 'gacha', 'settings', 'player']) assert.equal(ask(accountView(), screen), false, `not over ${screen}`)
+  assert.equal(ask(accountView(), 'home', NOW - 1 * DAY), false, 'Not now 1 day ago')
+  assert.equal(ask(accountView(), 'home', NOW - 4 * DAY), true, 'Not now 4 days ago: asks again')
+  assert.equal(ask(accountView(), 'home', NOW - 3 * DAY), true, 'after exactly 3 days')
+  assert.equal(ask(accountView(), 'home', NOW + 1 * DAY), false, 'a Not now dated ahead (the clock was changed) still counts')
+})
+
+test('pick a username: Not now is remembered on this device only, and blocked storage never throws', () => {
+  globalThis.localStorage = new MemoryStorage()
+  assert.equal(ASK.readUsernameAskDismissed(), null)
+  assert.equal(ASK.saveUsernameAskDismissed(NOW), NOW)
+  assert.equal(ASK.readUsernameAskDismissed(), NOW)
+  for (const junk of ['junk', '', '-5']) {
+    localStorage.setItem(ASK.USERNAME_ASK_KEY, junk)
+    assert.equal(ASK.readUsernameAskDismissed(), null, JSON.stringify(junk))
+  }
+  assert.ok(A.isAccountKey(ASK.USERNAME_ASK_KEY), 'an account key: never synced, never in a backup')
+  globalThis.localStorage = new Proxy({}, { get() { throw new Error('storage blocked') } })
+  assert.equal(ASK.readUsernameAskDismissed(), null)
+  assert.equal(ASK.saveUsernameAskDismissed(NOW), NOW)
+  delete globalThis.localStorage
+  assert.equal(ASK.ASK_AGAIN_MS, 3 * DAY)
+})
+
+test('pick a username: Edit profile (Claim and Change) and the sheet use the one claim form', () => {
+  const you = component('YouProfile.tsx')
+  const section = you.slice(you.indexOf('function UsernameSection'), you.indexOf('function NameField'))
+  assert.match(section, /<ClaimUsernameForm svc=\{svc\} current=\{mine\?\.username \?\? null\} title=\{mine \? "Change your username" : "Claim a username"\}/)
+  assert.match(section, /cancel=\{mine \? \{ label: "Cancel", onClick: \(\) => setChanging\(false\) \} : undefined\}/, 'changing keeps its Cancel')
+  assert.match(section, /onClick=\{\(\) => \{ setChanging\(true\); setError\(""\) \}\}[^<]*>Change<\/button>/, 'Change opens the form on the current name')
+  assert.doesNotMatch(you, /<input id="profile-tag"|usernameProblem|svc\.claimUsername/, 'no second copy of the form')
+  const form = component('ClaimUsernameForm.tsx')
+  assert.match(form, /await svc\.claimUsername\(name\)/)
+  assert.match(form, /usernameProblem\(draft\)/)
+  assert.match(form, /maxLength=\{USERNAME_MAX\}/)
+  assert.match(form, /id = "profile-tag"/, 'Edit profile keeps its ids')
+  assert.match(form, /Never your email\./, 'the privacy note')
+  assert.match(form, /\{busy \? "Saving…" : current \? "Save" : "Claim"\}/)
+  const sheet = component('UsernameSheet.tsx')
+  assert.match(sheet, /<ClaimUsernameForm svc=\{svc\}/)
+  assert.match(sheet, /<Sheet title="Pick a username" onClose=\{onClose\} focus=\{input\} keyboard>/, 'a labelled dialog, the focus on the box, kept above the keyboard')
+  assert.match(sheet, /label: "Not now", onClick: onNotNow/)
+  assert.match(sheet, /You’re @\{done\}/)
+  const parts = component('ExploreParts.tsx')
+  assert.match(parts, /\(focus\?\.current \?\? heading\.current\)\?\.focus\(\)/)
+  assert.match(parts, /if \(!keyboard \|\| !vv \|\| !el\) return/, 'other sheets are left as they were')
+})
+
+test('pick a username: mounted in App, respects the profiles switch, loads nothing for everyone else, no ads', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8')
+  assert.match(app, /<OwnerGrants \/>[\s\S]{0,200}<UsernamePrompt screen=\{screen\} \/>/)
+  const prompt = component('UsernamePrompt.tsx')
+  assert.match(prompt, /const \[publicOn\] = useState\(profilesVisible\)/)
+  assert.match(prompt, /const ask = publicOn && shouldAskUsername\(view, screen, dismissedAt, Date\.now\(\)\)/)
+  assert.match(prompt, /const UsernameSheet = lazy\(\(\) => import\("\.\/UsernameSheet"\)\)/)
+  assert.match(prompt, /saveUsernameAskDismissed\(Date\.now\(\)\)/)
+  assert.match(component('YouProfile.tsx'), /if \(claiming\) noteUsernameFormShown\(\)/, 'Edit profile asking already means the sheet does not')
+  for (const f of ['UsernamePrompt.tsx', 'UsernameSheet.tsx', 'ClaimUsernameForm.tsx']) {
+    assert.doesNotMatch(component(f), /AdSlot|AdBox|adsbygoogle/, `${f}: no ads in it`)
+  }
+})
+
 // ── The switch and the SQL ──────────────────────────────────────────────────
 
 test('public profiles are live (switched on 2026-11-27 after the owner ran supabase/profiles-setup.sql)', () => {
