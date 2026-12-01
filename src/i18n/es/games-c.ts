@@ -159,6 +159,11 @@ const messages: PackPart["messages"] = {
   "A new date to discover.": "Una fecha nueva por descubrir.",
   "You said {guess} · {off}": "Tu respuesta: {guess} · {off}",
   "exact!": "¡exacto!",
+  // The shared result's details (how far off, never the year)
+  "the exact year": "año exacto",
+  "{n} years off": { one: "{n} año de diferencia", other: "{n} años de diferencia" },
+  "daily map": "mapa del día",
+  "archive map": "mapa del archivo",
   "{n} years early": { one: "{n} año de menos", other: "{n} años de menos" },
   "{n} years late": { one: "{n} año de más", other: "{n} años de más" },
   "How to date it": "Cómo fecharlo",
@@ -181,7 +186,7 @@ const messages: PackPart["messages"] = {
   "NEW": "NUEVO",
   "Previous page": "Página anterior",
   "Next page": "Página siguiente",
-  "Scans courtesy of the Library of Congress and the David Rumsey Map Collection, Stanford University Libraries.": "Escaneos por cortesía de la Biblioteca del Congreso de EE. UU. y de la David Rumsey Map Collection, Stanford University Libraries.",
+  "Scans courtesy of the Library of Congress and the David Rumsey Map Collection, Stanford University Libraries.": "Escaneos por cortesía de la Biblioteca del Congreso de EE.\u00a0UU. y de la David Rumsey Map Collection, Stanford University Libraries.",
   "Preview unavailable": "Vista previa no disponible",
   "Historical world map. Drag to pan, pinch or scroll to zoom, or use plus, minus and the arrow keys.": "Mapamundi histórico. Arrastra para moverte, pellizca o desplaza para hacer zoom, o usa más, menos y las flechas del teclado.",
   "Unfolding your map…": "Desplegando tu mapa…",
@@ -249,8 +254,9 @@ const messages: PackPart["messages"] = {
   // ── Language names (Guess the Language, Spoken Here), keyed by the English
   //    name in data/languages.ts and data/languageShares.ts. Checked against
   //    Intl.DisplayNames("es") and the RAE. Capitalised: each starts a label
-  //    (the choices, the pie's legend). A name with no key here shows as the
-  //    English (Hindi, Swahili, Tagalog…): German needs no entry for those. ──
+  //    (the choices, the pie's legend). A name Spanish writes as English does
+  //    (Hindi, Urdu, Xhosa) needs no key; the ones German writes as English
+  //    does but Spanish doesn't (Swahili → Suajili) close this section. ──
   "Afrikaans": "Afrikáans",
   "Akkadian": "Acadio",
   "Albanian": "Albanés",
@@ -381,6 +387,39 @@ const messages: PackPart["messages"] = {
   "West Frisian": "Frisón occidental",
   "Yazidi": "Yazidí",
   "Yiddish": "Yidis",
+
+  // ── Languages and families German writes as English does (Swahili, Bantu):
+  //    a language may add them beyond German's keys (they reach t() from data). ──
+  // Languages German writes as English does
+  "Aymara": "Aimara",
+  "Bikol": "Bicolano",
+  "Dari": "Darí",
+  "Dyula": "Diula",
+  "Gujarati": "Guyaratí",
+  "Khmer": "Jemer",
+  "Makhuwa": "Macua",
+  "Mandarin": "Mandarín",
+  "Mandinka": "Mandinga",
+  "Marathi": "Maratí",
+  "Māori": "Maorí",
+  "Romani": "Romaní",
+  "Sanskrit": "Sánscrito",
+  "Sindhi": "Sindi",
+  "Somali": "Somalí",
+  "Soninke": "Soninké",
+  "Swahili": "Suajili",
+  "Tagalog": "Tagalo",
+  "Tarifit": "Rifeño",
+  "Tashelhit": "Tashelhit",
+  "Tetum": "Tetún",
+  "Thai": "Tailandés",
+  "Tigrinya": "Tigriña",
+  "Tswana": "Setsuana",
+  "Wolof": "Wólof",
+  "Zulu": "Zulú",
+  "Bantu": "Bantú",
+  "Mande": "Mandé",
+  "Nuristani": "Nuristaní",
 
   // ── Spoken Here ─────────────────────────────────────────────────────────
   "Czech 95%": "Checo 95\u00a0%",
@@ -577,6 +616,7 @@ const messages: PackPart["messages"] = {
   "State emblem": "Emblema nacional",
   "Emblem": "Emblema",
   "Great Seal": "Gran Sello",
+  "Badge": "Insignia", // a British colony's badge (data/coatsOfArms.ts)
   "State seal": "Sello nacional",
   "Seal": "Sello",
   "Imperial Seal": "Sello imperial",
@@ -802,7 +842,7 @@ const messages: PackPart["messages"] = {
   "View collection →": "Ver colección →",
   "Back to pulls": "A las tiradas",
   // What each regional album is (data/gachaAlbums.ts about)
-  "One of the 50 US states.": "Uno de los 50 estados de EE. UU.",
+  "One of the 50 US states.": "Uno de los 50 estados de EE.\u00a0UU.",
   "One of Canada's 10 provinces and 3 territories.": "Una de las 10 provincias y los 3 territorios de Canadá.",
   "One of Mexico's 32 federal entities: 31 states and Mexico City.": "Una de las 32 entidades federativas de México: 31 estados y la Ciudad de México.",
   "One of the 27 stars on Brazil's flag: 26 states and the Federal District.": "Una de las 27 estrellas de la bandera de Brasil: 26 estados y el Distrito Federal.",

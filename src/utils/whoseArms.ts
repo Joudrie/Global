@@ -158,12 +158,16 @@ export const armsTitle = (a: Pick<CountryArms, "name" | "unofficial">): string =
 // always shown beside it. Matched on the English name (data/coatsOfArms.ts).
 const TITLE_KIND: [RegExp, string][] = [
   [/^Coat of arms of /, msg("Coat of arms")],
+  // "Arms of Canada", "Greater coat of arms of Denmark", "Variant of the coat of arms of Iraq"
+  [/^((Greater|Great|Lesser|Second|Imperial|Provisional|Early|Royal|Heraldic) )?(coat of )?arms of |^Variant of the coat of arms of /i, msg("Coat of arms")],
   [/^(National|State) emblem of /i, msg("State emblem")],
-  [/^Emblem of /, msg("Emblem")],
+  [/^((First|Original) )?[Ee]mblem of |^Garuda Pancasila/, msg("Emblem")],
   [/^Great Seal of /, msg("Great Seal")],
   [/^(National|State|Public) seal of /i, msg("State seal")],
-  [/^Seal of /, msg("Seal")],
+  [/^(Royal )?Seal of /, msg("Seal")],
   [/^Imperial crest of /, msg("Imperial Seal")],
+  // A British colony's badge: "Badge of Malta (colony)", "Solomon Islands badge (colony)"
+  [/^Badge of |\bbadge \(colony\)$/, msg("Badge")],
   [/^Blue Sky with a White Sun$/, msg("Blue Sky with a White Sun")],
 ]
 
