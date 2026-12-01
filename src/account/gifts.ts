@@ -15,6 +15,7 @@
 //
 // No page code here: the account service (src/account/service.ts) passes in
 // the Supabase client, and tests pass a fake one. Nothing is kept in storage.
+import { t } from "../i18n"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 /** The owner's username: only that profile can give pulls (the database checks). */
@@ -33,15 +34,16 @@ export type GiftErrorKind =
   | "unavailable" | "offline" | "signed_out" | "no_pulls"
   | "not_found" | "not_owner" | "bad_pulls" | "error"
 
+/** Each read in the language in use (getters: t() runs as an error is made). */
 export const GIFT_MESSAGE: Record<GiftErrorKind, string> = {
-  unavailable: "Gift pulls aren’t set up yet: run supabase/gift-pulls-setup.sql",
-  offline: "Couldn’t reach the server. Check your connection and try again.",
-  signed_out: "Sign in again to do that.",
-  no_pulls: "Your gift pulls are used up.",
-  not_found: "No player has that username.",
-  not_owner: "Only the owner can do this",
-  bad_pulls: `Give between ${GIVE_MIN} and ${GIVE_MAX} pulls.`,
-  error: "Something went wrong. Try again.",
+  get unavailable() { return t("Gift pulls aren’t set up yet: run supabase/gift-pulls-setup.sql") },
+  get offline() { return t("Couldn’t reach the server. Check your connection and try again.") },
+  get signed_out() { return t("Sign in again to do that.") },
+  get no_pulls() { return t("Your gift pulls are used up.") },
+  get not_found() { return t("No player has that username.") },
+  get not_owner() { return t("Only the owner can do this") },
+  get bad_pulls() { return t("Give between {min} and {max} pulls.", { min: GIVE_MIN, max: GIVE_MAX }) },
+  get error() { return t("Something went wrong. Try again.") },
 }
 
 export class GiftError extends Error {
@@ -143,25 +145,32 @@ export function nextPull(daily: number, gifts: number | null, bonus = 0, unlimit
 export const pullsLeft = (daily: number, gifts: number | null, bonus = 0, unlimited = false) =>
   unlimited ? Infinity : Math.max(0, daily) + Math.max(0, bonus) + Math.max(0, gifts ?? 0)
 
-const pulls = (n: number, what = "") => `${n} ${what}pull${n === 1 ? "" : "s"}`
+// Whole phrases, so each language can say them its own way (German: "3 Bonus-Ziehungen").
+const PULLS = {
+  "": (n: number) => t(["{n} pull", "{n} pulls"], { n }),
+  "daily ": (n: number) => t(["{n} daily pull", "{n} daily pulls"], { n }),
+  "bonus ": (n: number) => t(["{n} bonus pull", "{n} bonus pulls"], { n }),
+  "gift ": (n: number) => t(["{n} gift pull", "{n} gift pulls"], { n }),
+}
+const pulls = (n: number, what: keyof typeof PULLS = "") => PULLS[what](n)
 
 /** The line under the pull button: "1 daily pull + 5 gift pulls", "Unlimited
  *  pulls" for the owner, or as before ("1 pull available") with only the
  *  daily pull. */
 export function pullsText(daily: number, gifts: number | null, bonus = 0, unlimited = false): string {
-  if (unlimited) return "Unlimited pulls"
+  if (unlimited) return t("Unlimited pulls")
   const d = Math.max(0, daily), b = Math.max(0, bonus), g = Math.max(0, gifts ?? 0)
-  const kinds: [number, string][] = [[d, "daily "], [b, "bonus "], [g, "gift "]]
+  const kinds: [number, keyof typeof PULLS][] = [[d, "daily "], [b, "bonus "], [g, "gift "]]
   const parts = kinds.filter(([n]) => n > 0)
-  if (!b && !g) return `${pulls(d)} available`
-  if (parts.length === 3) return `${d} daily, ${b} bonus and ${pulls(g, "gift ")}`
+  if (!b && !g) return t(["{n} pull available", "{n} pulls available"], { n: d })
+  if (parts.length === 3) return t(["{d} daily, {b} bonus and {n} gift pull", "{d} daily, {b} bonus and {n} gift pulls"], { d, b, n: g })
   return parts.map(([n, what]) => pulls(n, what)).join(" + ")
 }
 
 /** "Gave aburex 5 pulls. They now have 5." */
-export const gaveText = (player: string, n: number, total: number) => `Gave ${player} ${pulls(n)}. They now have ${total}.`
+export const gaveText = (player: string, n: number, total: number) => t(["Gave {player} {n} pull. They now have {total}.", "Gave {player} {n} pulls. They now have {total}."], { player, n, total })
 /** "No player called aburex." */
-export const notFoundText = (player: string) => `No player called ${player}.`
+export const notFoundText = (player: string) => t("No player called {player}.", { player })
 
 // ── The calls ───────────────────────────────────────────────────────────────
 

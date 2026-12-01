@@ -12,6 +12,7 @@
 // (tests pass a fake one).
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { usernameProblem, USERNAME_MESSAGE, bioProblem, BIO_MESSAGE } from "../profile/text"
+import { t } from "../i18n"
 import type { UsernameProblem } from "../profile/text"
 import { readStats } from "../profile/stats"
 import type { ProfileStats } from "../profile/stats"
@@ -56,14 +57,15 @@ export class ProfileError extends Error {
   }
 }
 
+/** Each read in the language in use (getters: t() runs as an error is made). */
 export const PROFILE_MESSAGE: Record<ProfileErrorKind, string> = {
-  unavailable: "Profiles aren’t available yet.",
-  offline: "Couldn’t reach the server. Check your connection and try again.",
-  taken: USERNAME_MESSAGE.taken,
-  not_allowed: "That isn’t allowed. Try something else.",
-  invalid: "That doesn’t look right. Check it and try again.",
-  signed_out: "Sign in again to change your profile.",
-  error: "Something went wrong. Try again.",
+  get unavailable() { return t("Profiles aren’t available yet.") },
+  get offline() { return t("Couldn’t reach the server. Check your connection and try again.") },
+  get taken() { return USERNAME_MESSAGE.taken },
+  get not_allowed() { return t("That isn’t allowed. Try something else.") },
+  get invalid() { return t("That doesn’t look right. Check it and try again.") },
+  get signed_out() { return t("Sign in again to change your profile.") },
+  get error() { return t("Something went wrong. Try again.") },
 }
 
 interface PgError { code?: string; message?: string; details?: string | null; hint?: string | null }

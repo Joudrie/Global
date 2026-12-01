@@ -6,6 +6,7 @@ import FlagImage from "./FlagImage"
 import type { Picture } from "../profile/local"
 import type { Snapshot } from "../utils/mergeProgress"
 import { studioDesigns } from "../profile/save"
+import { t } from "../i18n"
 
 /* A profile picture in a circle: a country flag, a Flag Studio design (drawn
    by src/profile/designs.ts, which loads only when a design is shown), or a
@@ -39,7 +40,7 @@ export function DesignImage({ design, style, alt = "", className }: { design: st
   }, [key])
   if (!uri) {
     return (
-      <span aria-hidden={!failed} role={failed ? "img" : undefined} aria-label={failed ? "Design couldn’t load" : undefined}
+      <span aria-hidden={!failed} role={failed ? "img" : undefined} aria-label={failed ? t("Design couldn’t load") : undefined}
         style={{ ...style, display: "flex", alignItems: "center", justifyContent: "center", background: T.surfaceHi, color: T.dim }}>
         {failed && <LineIcon name="flagstudio" size={18} />}
       </span>

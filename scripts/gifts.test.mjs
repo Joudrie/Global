@@ -171,7 +171,7 @@ test('Settings: Give Gacha pulls shows for the profile "sean" (any case), with 1
   assert.match(tool, /height: 44/)
   assert.match(tool, /useState\(String\(GIVE_DEFAULT\)\)/)
   assert.equal(G.GIVE_DEFAULT, 5)
-  assert.match(tool, /\{busy \? "Giving…"/, 'a loading state')
+  assert.match(tool, /\{busy \? t\("Giving…"\)/, 'a loading state')
   assert.match(tool, /role="status" aria-live="polite"/)
   assert.ok(!/translate|rotate|scale\(/.test(tool.replace(/\/\*[\s\S]*?\*\//g, '')), 'no lifting or tilting')
 })

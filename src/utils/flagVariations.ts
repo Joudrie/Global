@@ -27,6 +27,8 @@ import {
 import type { Design, Overlay, PartColor, SymbolKind } from "./flagStudio"
 import { FLAG_PALETTES } from "../data/flagPalettes"
 import { FLAGS } from "../data/flags"
+import { t, msg, lang } from "../i18n"
+import { countryName as localName } from "../i18n/places"
 
 type Rand = () => number
 
@@ -231,12 +233,38 @@ let names: Map<string, string> | null = null
 const countryName = (code: string) => (names ??= new Map(FLAGS.map(f => [f.code.toUpperCase(), f.name]))).get(code.toUpperCase()) ?? code.toUpperCase()
 const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`)
 
+// ── A riff's name in the language in use ──
+// English keeps its hand-split lines ("In the" / "middle"); another language
+// says the whole name (t()) and splits it where its two lines come out most even.
+/** "{country}'s colours" (or "Chad's emblem"): the English possessive picks the key. */
+const whose = (code: string, key: "colours" | "emblem" | "arms") => {
+  const country = localName(code.toUpperCase(), countryName(code)), s = /s$/i.test(countryName(code))
+  if (key === "colours") return s ? t("{country}' colours", { country }) : t("{country}'s colours", { country })
+  if (key === "emblem") return s ? t("{country}' emblem", { country }) : t("{country}'s emblem", { country })
+  return s ? t("{country}' arms", { country }) : t("{country}'s arms", { country })
+}
+/** A symbol's name in the middle of a riff's name: lowercase in English ("With a star"), as it is in German ("Mit Stern"). */
+const symbolSaid = (kind: SymbolKind) => (lang() === "en" ? symbolOf(kind).name.toLowerCase() : t(symbolOf(kind).name))
+/** What a symbol is, after "Without the …". */
+const ovSaid = (o: Overlay) => (o.kind === "emblem" || o.kind === "piece" ? t("emblem") : o.kind === "arms" ? t("coat of arms") : o.kind === "image" ? t("picture")
+  : isPattern(o) ? t("star pattern") : symbolSaid(o.kind as SymbolKind))
+/** A name in one or two lines, split at the space that makes them most even. */
+export function splitLabel(text: string): string[] {
+  let best = [text], worst = text.length
+  for (let i = text.indexOf(" "); i > 0; i = text.indexOf(" ", i + 1)) {
+    const a = text.slice(0, i), b = text.slice(i + 1), w = Math.max(a.length, b.length)
+    if (w < worst) { best = [a, b]; worst = w }
+  }
+  return best
+}
+
 /** Where a symbol can go: the middle, the canton (top hoist corner) or the
  *  hoist; with a flag in the corner, the fly or under the corner too (as
  *  Australia's stars are). */
 type Spot = "centre" | "canton" | "hoist" | "fly" | "under"
 const SPOTS: Spot[] = ["centre", "canton", "hoist"]
 const SPOT_LINES: Record<Spot, string[]> = { centre: ["In the", "middle"], canton: ["In the", "corner"], hoist: ["By the", "pole"], fly: ["In the", "fly"], under: ["Under the", "corner"] }
+const SPOT_SAID: Record<Spot, string> = { centre: msg("In the middle"), canton: msg("In the corner"), hoist: msg("By the pole"), fly: msg("In the fly"), under: msg("Under the corner") }
 function spotBox(s: Spot, h: number) {
   // Centre and the box a symbol (or a group of them) is fitted into there.
   if (s === "centre") return { x: FLAG_W / 2, y: h / 2, w: Math.min(FLAG_W * 0.5, h * 0.62), h: h * 0.62 }
@@ -354,7 +382,8 @@ const riffId = (r: Rand) => `v${Math.floor(r() * 2 ** 31).toString(36)}`
 
 const SIMPLE: SymbolKind[] = ["star5", "star5", "disc", "crescentstar", "star6", "sun", "crescent"]
 
-type Maker = (d: Design, c: Ctx, r: Rand) => { design: Design; lines: string[] } | null
+/** `lines`: the English name in one or two lines; `say`: the whole name in the language in use. */
+type Maker = (d: Design, c: Ctx, r: Rand) => { design: Design; lines: string[]; say: string } | null
 /** A name in at most two short lines, split after its first word ("Hoist" / "triangle"). */
 const twoLines = (name: string) => { const i = name.indexOf(" "); return i < 0 ? [name] : [name.slice(0, i), name.slice(i + 1)] }
 const MAKERS: Record<RiffKind, Maker> = {
@@ -363,7 +392,7 @@ const MAKERS: Record<RiffKind, Maker> = {
     if (!c.strip.some(h => !c.locked.has(h))) return null
     const next = shuffleColours(c.strip, { locked: c.locked, touching: c.touching, r, tries: 160 })
     const map = new Map(c.strip.flatMap((h, i) => (next[i] !== h ? [[h, next[i]] as [string, string]] : [])))
-    return map.size ? { design: recolour(d, c, map), lines: ["New", "colours"] } : null
+    return map.size ? { design: recolour(d, c, map), lines: ["New", "colours"], say: t("New colours") } : null
   },
 
   // This flag in a real flag's colours (Templates' "Mix in its colours").
@@ -382,7 +411,7 @@ const MAKERS: Record<RiffKind, Maker> = {
         const n = lc(mixColor(h, c.main, plan))
         if (n && n !== h) map.set(h, n)
       }
-      if (map.size) return { design: recolour(d, c, map), lines: [possessive(countryName(code)), "colours"] }
+      if (map.size) return { design: recolour(d, c, map), lines: [possessive(countryName(code)), "colours"], say: whose(code, "colours") }
     }
     return null
   },
@@ -394,7 +423,7 @@ const MAKERS: Record<RiffKind, Maker> = {
     if (free.length < 2) return null
     const [a, b] = free
     if (deltaE(a, b) < 0.08) return null
-    return { design: recolour(d, c, new Map([[a, b], [b, a]])), lines: ["Colours", "swapped"] }
+    return { design: recolour(d, c, new Map([[a, b], [b, a]])), lines: ["Colours", "swapped"], say: t("Colours swapped") }
   },
 
   // The same colours on another layout, its symbols kept and fitted.
@@ -428,7 +457,7 @@ const MAKERS: Record<RiffKind, Maker> = {
     const { stripes: _old, ratio: _r, ...rest } = d
     const out: Design = { ...rest, base: nd.base, parts: nd.parts, ...(nd.stripes ? { stripes: nd.stripes } : {}), ...(ratio ? { ratio } : {}) }
     out.overlays = refitOverlays(d.overlays, c.h, flagHeight(out)).map(o => ({ ...o, x: Math.round(o.x), y: Math.round(o.y) }))
-    return { design: keepVisible(out, { ...c, h: flagHeight(out) }, own, r), lines: twoLines(l.name) }
+    return { design: keepVisible(out, { ...c, h: flagHeight(out) }, own, r), lines: twoLines(l.name), say: t(l.name) }
   },
 
   // The symbols, as one group (a crest stays in one piece), somewhere else
@@ -444,12 +473,13 @@ const MAKERS: Record<RiffKind, Maker> = {
     const spots = spotsFree(d, h).filter(s => s !== near)
     const resize = near && (grow || shrink) && (r() < 0.35 || !spots.length)
     if (!resize && !spots.length) return null
-    let out: Design, lines: string[]
+    let out: Design, lines: string[], say: string
     if (resize) {
       const k = grow && (!shrink || r() < 0.5) ? 1.3 : 0.72
       const x = Math.max(g.w * k / 2, Math.min(FLAG_W - g.w * k / 2, g.x)), y = Math.max(g.h * k / 2, Math.min(h - g.h * k / 2, g.y))
       out = placeGroup(d, ids, x, y, k)
       lines = [k > 1 ? "Bigger" : "Smaller"]
+      say = k > 1 ? t("Bigger") : t("Smaller")
     } else {
       const fitIn = (s: Spot) => { const b = spotBox(s, h); return Math.min(b.w / g.w, b.h / g.h) }
       // On a real flag's artwork, somewhere plain (not over its own emblem or stars) when it can tell.
@@ -458,10 +488,11 @@ const MAKERS: Record<RiffKind, Maker> = {
       const k = Math.max(0.25, Math.min(3, fitIn(spot) * (0.85 + r() * 0.2)))
       out = placeGroup(d, ids, b.x, b.y, k)
       lines = SPOT_LINES[spot]
+      say = t(SPOT_SAID[spot])
     }
     const own = [...new Set([...c.strip, ...c.base])]
     // Bigger or smaller where it is keeps the colour it was given there.
-    return { design: resize ? out : keepVisible(out, c, own, r), lines }
+    return { design: resize ? out : keepVisible(out, c, own, r), lines, say }
   },
 
   // The symbols mirrored to the other side of the flag (and flipped, so a
@@ -471,7 +502,7 @@ const MAKERS: Record<RiffKind, Maker> = {
     if (!list.length) return null
     const overlays = d.overlays.map(o => (o.hidden || o.locked || isCanton(o) ? o : { ...mirrorOverlay(o), id: o.id }))
     if (looks(overlays) === looks(d.overlays)) return null
-    return { design: { ...d, overlays }, lines: ["Mirrored"] }
+    return { design: { ...d, overlays }, lines: ["Mirrored"], say: t("Mirrored") }
   },
 
   // The main symbol swapped for another of its kind (a star for a sun, a
@@ -480,13 +511,14 @@ const MAKERS: Record<RiffKind, Maker> = {
     // A piece lifted out of a real flag (its eagle) is that flag's own artwork: nothing to swap it for.
     const o = [mainCharge(d), ...chargesOf(d), ...visibleOf(d)].find(x => x && !x.locked && x.kind !== "image" && x.kind !== "piece" && !isPattern(x))
     if (!o) return null
-    let next: Overlay, lines: string[]
+    let next: Overlay, lines: string[], say: string
     if (o.kind === "emblem") {
       const others = c.emblems.filter(e => e !== o.emblem)
       if (!others.length) return null
       const e = pick(others, r)
       next = { ...o, emblem: e }
       lines = [possessive(countryName(e)), "emblem"]
+      say = whose(e, "emblem")
     } else if (o.kind === "arms") {
       const others = c.arms.filter(a => a.code !== o.arms)
       if (!others.length) return null
@@ -494,13 +526,15 @@ const MAKERS: Record<RiffKind, Maker> = {
       const { edits: _edits, ...rest } = o // its edits were for the other country's parts
       next = { ...rest, arms: a.code, ratio: a.ratio }
       lines = [possessive(countryName(a.code)), "arms"]
+      say = whose(a.code, "arms")
     } else {
       const kind = rerollKind(o.kind as SymbolKind, r)
       if (kind === o.kind) return null
       next = { ...o, kind }
       lines = [symbolOf(kind).name, "instead"]
+      say = t("{symbol} instead", { symbol: t(symbolOf(kind).name) })
     }
-    return { design: { ...d, overlays: d.overlays.map(x => (x.id === o.id ? next : x)) }, lines }
+    return { design: { ...d, overlays: d.overlays.map(x => (x.id === o.id ? next : x)) }, lines, say }
   },
 
   // A bare flag gets one simple symbol, in a colour that shows on it.
@@ -522,7 +556,7 @@ const MAKERS: Record<RiffKind, Maker> = {
     const bg = fieldAt(d, c, b.x, b.y) ?? c.strip[0] ?? null
     const color = standOut(bg, [...new Set([...c.base, ...c.strip])], r)
     const o: Overlay = { id: riffId(r), kind, x: Math.round(b.x), y: Math.round(b.y), size: sizeAt(spot), rot: 0, color }
-    return { design: { ...d, overlays: [...d.overlays, o] }, lines: ["With a", symbolOf(kind).name.toLowerCase()] }
+    return { design: { ...d, overlays: [...d.overlays, o] }, lines: ["With a", symbolOf(kind).name.toLowerCase()], say: t("With a {symbol}", { symbol: symbolSaid(kind) }) }
   },
 
   // A busy flag loses one of its smaller symbols.
@@ -533,7 +567,7 @@ const MAKERS: Record<RiffKind, Maker> = {
     const off = free(list).filter(x => x.id !== keep.id)
     if (!off.length) return null
     const o = pick(off, r)
-    return { design: { ...d, overlays: d.overlays.filter(x => x.id !== o.id) }, lines: ["Without", `the ${ovName(o)}`] }
+    return { design: { ...d, overlays: d.overlays.filter(x => x.id !== o.id) }, lines: ["Without", `the ${ovName(o)}`], say: t("Without the {thing}", { thing: ovSaid(o) }) }
   },
 }
 
@@ -556,8 +590,9 @@ function make(design: Design, kind: RiffKind, r: Rand, c: Ctx): Riff | null {
   const d = out.design
   // Rotations as a link keeps them (0–359), so a riff reads back exactly.
   const overlays = d.overlays.map(o => (o.rot >= 0 && o.rot < 360 ? o : { ...o, rot: ((o.rot % 360) + 360) % 360 }))
+  const en = lang() === "en"
   return {
-    kind, label: out.lines.join(" "), lines: out.lines,
+    kind, label: en ? out.lines.join(" ") : out.say, lines: en ? out.lines : splitLabel(out.say),
     design: { ...d, overlays, id: design.id, name: design.name, ...(design.motto !== undefined ? { motto: design.motto } : {}), updated: design.updated },
   }
 }

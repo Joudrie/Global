@@ -15,6 +15,7 @@ import type { Design, Overlay } from "../utils/flagStudio"
 import { variations, rerollRiff, riffKey, flagHeight } from "../utils/flagVariations"
 import type { Riff, RiffContext } from "../utils/flagVariations"
 import { keepTabInside } from "../utils/focusTrap"
+import { t } from "../i18n"
 
 interface Props {
   design: Design
@@ -152,7 +153,7 @@ export default function FlagStudioVariations({ design, baseText, context, canUnd
     const c = measure(key)
     if (!riffs || !c) return
     const next = rerollRiff(design, riffs, i, Math.random, c)
-    if (!next) { setNote("That's every idea of that kind for this flag. Try More ideas."); return }
+    if (!next) { setNote(t("That's every idea of that kind for this flag. Try More ideas.")); return }
     setNote("")
     setWalls(m => keep(new Map(m).set(key, riffs.map((r, j) => (j === i ? next : r)))))
   }
@@ -215,14 +216,14 @@ export default function FlagStudioVariations({ design, baseText, context, canUnd
   const centreText = textFor(design)
   const centreH = centreText ? baseImage(design, centreText).h : flagHeight(design)
   const frame = Math.max(1, Math.min(2, FLAG_W / centreH))
-  const name = design.name.trim() || "your flag"
+  const name = design.name.trim() || t("your flag")
 
   const cells = Array.from({ length: 9 }, (_, cell) => {
     if (cell === 4) {
       return (
-        <div key={`you|${key}`} className="fv-tile you" role="img" aria-label={`${name}, as it is now`}>
+        <div key={`you|${key}`} className="fv-tile you" role="img" aria-label={t("{name}, as it is now", { name })}>
           <span className="fv-frame"><Thumb design={design} text={centreText} uid="fvc" frame={frame} tick={tick} /></span>
-          <span className="fv-label"><span>Yours</span></span>
+          <span className="fv-label"><span>{t("Yours")}</span></span>
         </div>
       )
     }
@@ -239,11 +240,11 @@ export default function FlagStudioVariations({ design, baseText, context, canUnd
     const k = riffKey(r.design)
     return (
       <div key={`${cell}|${k}`} className="fv-tile">
-        <button className="fv-pick" onClick={() => pick(i)} aria-label={`Use this idea: ${r.label}`}>
+        <button className="fv-pick" onClick={() => pick(i)} aria-label={t("Use this idea: {idea}", { idea: r.label })}>
           <span className="fv-frame"><Thumb design={r.design} text={textFor(r.design)} uid={`fv${cell}`} frame={frame} tick={tick} /></span>
           <span className="fv-label" title={r.label}>{r.lines.flatMap((l, j) => [...(j ? [" "] : []), <span key={l}>{l}</span>])}</span>
         </button>
-        <button className="fv-dice" onClick={() => reroll(i)} aria-label={`Another idea instead of ${r.label}`} title="Another idea"><Dices size={16} /></button>
+        <button className="fv-dice" onClick={() => reroll(i)} aria-label={t("Another idea instead of {idea}", { idea: r.label })} title={t("Another idea")}><Dices size={16} /></button>
       </div>
     )
   })
@@ -255,20 +256,20 @@ export default function FlagStudioVariations({ design, baseText, context, canUnd
       <div className="fv-in">
         <div className="fv-head">
           <div className="fv-titles">
-            <h2 id="fv-title" ref={headRef} tabIndex={-1}>Ideas</h2>
-            <p id="fv-sub">Eight takes on your flag. Tap one to use it, then keep going from there.</p>
+            <h2 id="fv-title" ref={headRef} tabIndex={-1}>{t("Ideas")}</h2>
+            <p id="fv-sub">{t("Eight takes on your flag. Tap one to use it, then keep going from there.")}</p>
           </div>
-          <button className="fv-x" onClick={() => close.current()} aria-label="Close"><X size={20} /></button>
+          <button className="fv-x" onClick={() => close.current()} aria-label={t("Close")}><X size={20} /></button>
         </div>
         <div className="fv-grid" aria-busy={!riffs}>
           {cells}
         </div>
-        {!riffs && <p className="fv-note" role="status">{baseText ? "Finding ideas…" : "Your flag is still loading…"}</p>}
+        {!riffs && <p className="fv-note" role="status">{baseText ? t("Finding ideas…") : t("Your flag is still loading…")}</p>}
         {note && <p className="fv-note" role="status">{note}</p>}
         <div className="fv-actions">
-          <button className="fv-secondary" onClick={undo} disabled={!undoable}><Undo2 size={16} /> Undo</button>
-          <button className="fv-primary" onClick={more} disabled={!riffs}><Dices size={16} /> More ideas</button>
-          <button className="fv-secondary" onClick={() => close.current()}><Check size={16} /> Done</button>
+          <button className="fv-secondary" onClick={undo} disabled={!undoable}><Undo2 size={16} /> {t("Undo")}</button>
+          <button className="fv-primary" onClick={more} disabled={!riffs}><Dices size={16} /> {t("More ideas")}</button>
+          <button className="fv-secondary" onClick={() => close.current()}><Check size={16} /> {t("Done")}</button>
         </div>
       </div>
     </div>,

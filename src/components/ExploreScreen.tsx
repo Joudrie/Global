@@ -11,10 +11,11 @@ import { loadAccountService } from "../accounts"
 import { useAccount } from "../account/useAccount"
 import {
   SORTS, PAGE_SIZE, EXAMPLE_FLAGS, REPORTS_TO_HIDE, ExploreError, messageOf, isAdminName, exploreMissing,
-  agoText, nextPostText, postedText, weekStart, weekText,
+  agoText, dayText, nextWeekStart, postedText, weekStart, weekText,
 } from "../account/explore"
 import type { ExploreBackend, ExplorePost, ExploreSort, ReportedPost } from "../account/explore"
 import type { PublicPicture } from "../profile/public"
+import { t, msg } from "../i18n"
 
 /* Explore: flags players made in Flag Studio and posted, one a week each.
    Three tabs (This week · All time · Newest), a grid of flags with their
@@ -51,12 +52,12 @@ type Open =
 
 const IMG: CSSProperties = { display: "block", maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto" }
 const avatarOf = (p: PublicPicture | null): AvatarSource => (p ? (p.kind === "flag" ? p : { kind: "design", design: p.design }) : null)
-const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`
+const likesOf = (n: number) => t(["{count} like", "{count} likes"], { n, count: fmt(n) })
 
 const INTRO: Record<ExploreSort, (now: number) => string> = {
-  week: now => `Flags posted since ${weekText(now)}, most liked first.`,
-  all: () => "The most liked flags ever posted.",
-  new: () => "The latest flags, newest first.",
+  week: now => t("Flags posted since {day}, most liked first.", { day: weekText(now) }),
+  all: () => t("The most liked flags ever posted."),
+  new: () => t("The latest flags, newest first."),
 }
 
 export default function ExploreScreen({ onBack, onRemix, onOpenPlayer, onMakeFlag, focus }: {
@@ -83,8 +84,8 @@ export default function ExploreScreen({ onBack, onRemix, onOpenPlayer, onMakeFla
   const say = useCallback((text: string) => setToast(text), [])
   useEffect(() => {
     if (!toast) return
-    const t = window.setTimeout(() => setToast(""), 4000)
-    return () => window.clearTimeout(t)
+    const timer = window.setTimeout(() => setToast(""), 4000)
+    return () => window.clearTimeout(timer)
   }, [toast])
 
   // Signing in or out changes what's liked and what's yours: load again.
@@ -147,7 +148,7 @@ export default function ExploreScreen({ onBack, onRemix, onOpenPlayer, onMakeFla
 
   // The heart: shown straight away, put back if the server refuses.
   const like = async (p: ExplorePost) => {
-    if (!signedIn) { setOpen({ kind: "signin", title: "Sign in to like flags", why: "Each player’s heart counts once, and your likes stay with your account." }); return }
+    if (!signedIn) { setOpen({ kind: "signin", title: msg("Sign in to like flags"), why: msg("Each player’s heart counts once, and your likes stay with your account.") }); return }
     if (p.mine || busy.current.has(p.id)) return
     busy.current.add(p.id)
     const want = !p.liked
@@ -165,42 +166,42 @@ export default function ExploreScreen({ onBack, onRemix, onOpenPlayer, onMakeFla
   }
 
   const ranked = tab === "week" || tab === "all"
-  const tabs: { id: Tab; label: string }[] = [...SORTS, ...(admin ? [{ id: "reported" as const, label: "Reported" }] : [])]
+  const tabs: { id: Tab; label: string }[] = [...SORTS, ...(admin ? [{ id: "reported" as const, label: msg("Reported") }] : [])]
 
   return (
     <div className="min-h-screen" style={{ background: T.bg, color: T.text }}>
       <style>{EXPLORE_CSS + SCREEN_CSS}</style>
       <div className="ex-wrap">
-        <ScreenHeader title="Explore" subtitle="Flags made by players" onBack={onBack}
-          right={<button type="button" className="ex-chip" onClick={onMakeFlag}><PenTool size={16} aria-hidden /> Make a flag</button>} />
+        <ScreenHeader title={t("Explore flags")} subtitle={t("Flags made by players")} onBack={onBack}
+          right={<button type="button" className="ex-chip" onClick={onMakeFlag}><PenTool size={16} aria-hidden /> {t("Make a flag")}</button>} />
         <div className="ex-main">
           {feed.status === "preview" && tab !== "reported" ? (
-            <Preview onOpen={x => setOpen({ kind: "flag", title: "Example flag", code: x.code,
-              note: `${x.label}. An example, not a real post: likes, reports and posting switch on when Explore opens.` })} onMakeFlag={onMakeFlag} />
+            <Preview onOpen={x => setOpen({ kind: "flag", title: msg("Example flag"), code: x.code,
+              note: t("{label}. An example, not a real post: likes, reports and posting switch on when Explore opens.", { label: t(x.label) }) })} onMakeFlag={onMakeFlag} />
           ) : (
             <>
-              <div role="tablist" aria-label="Which flags" className={`ex-tabs${tabs.length > 3 ? " four" : ""}`}>
-                {tabs.map(t => (
-                  <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>{t.label}</button>
+              <div role="tablist" aria-label={t("Which flags")} className={`ex-tabs${tabs.length > 3 ? " four" : ""}`}>
+                {tabs.map(x => (
+                  <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}>{t(x.label)}</button>
                 ))}
               </div>
               {tab === "reported" ? (
-                <Reported onOpenFlag={p => setOpen({ kind: "flag", title: `Flag ${p.id}`, code: p.design })} say={say} />
+                <Reported onOpenFlag={p => setOpen({ kind: "flag", title: t("Flag {id}", { id: p.id }), code: p.design })} say={say} />
               ) : (
                 <>
                   <p className="ex-small">{INTRO[tab](Date.now())}</p>
                   {feed.status === "loading" && <Loading />}
                   {feed.status === "offline" && (
                     <div role="alert" className="ex-confirm">
-                      <p className="ex-p">Couldn’t load the flags. Check your connection and try again.</p>
-                      <SecondaryButton onClick={() => setAttempt(a => a + 1)}>Try again</SecondaryButton>
+                      <p className="ex-p">{t("Couldn’t load the flags. Check your connection and try again.")}</p>
+                      <SecondaryButton onClick={() => setAttempt(a => a + 1)}>{t("Try again")}</SecondaryButton>
                     </div>
                   )}
                   {feed.status === "ready" && feed.posts.length === 0 && (
                     <div className="ex-confirm">
-                      <h2 className="ex-h">{tab === "week" ? "No flags yet this week" : "No flags yet"}</h2>
-                      <p className="ex-p">Be the first: make a flag in Flag Studio, then post it from Export. Everyone gets one flag a week.</p>
-                      <PrimaryButton accent={ACC} onClick={onMakeFlag}><PenTool size={18} aria-hidden /> Open Flag Studio</PrimaryButton>
+                      <h2 className="ex-h">{tab === "week" ? t("No flags yet this week") : t("No flags yet")}</h2>
+                      <p className="ex-p">{t("Be the first: make a flag in Flag Studio, then post it from Export. Everyone gets one flag a week.")}</p>
+                      <PrimaryButton accent={ACC} onClick={onMakeFlag}><PenTool size={18} aria-hidden /> {t("Open Flag Studio")}</PrimaryButton>
                     </div>
                   )}
                   {feed.status === "ready" && feed.posts.length > 0 && (
@@ -213,11 +214,11 @@ export default function ExploreScreen({ onBack, onRemix, onOpenPlayer, onMakeFla
                       </ul>
                       {feed.more && (
                         <SecondaryButton onClick={() => void loadMore()} disabled={feed.loadingMore} aria-busy={feed.loadingMore}>
-                          {feed.loadingMore ? "Loading more flags…" : "Load more flags"}
+                          {feed.loadingMore ? t("Loading more flags…") : t("Load more flags")}
                         </SecondaryButton>
                       )}
-                      {feed.moreFailed && <p role="alert" className="ex-small" style={{ color: T.danger }}>Couldn’t load more. Check your connection and try again.</p>}
-                      {!feed.more && feed.posts.length > PAGE_SIZE && <p className="ex-small" style={{ textAlign: "center" }}>That’s every flag here.</p>}
+                      {feed.moreFailed && <p role="alert" className="ex-small" style={{ color: T.danger }}>{t("Couldn’t load more. Check your connection and try again.")}</p>}
+                      {!feed.more && feed.posts.length > PAGE_SIZE && <p className="ex-small" style={{ textAlign: "center" }}>{t("That’s every flag here.")}</p>}
                     </>
                   )}
                 </>
@@ -237,10 +238,10 @@ export default function ExploreScreen({ onBack, onRemix, onOpenPlayer, onMakeFla
       )}
       {open?.kind === "flag" && (
         <Sheet title={open.title} onClose={() => setOpen(null)}>
-          <div className="ex-big"><DesignImage design={open.code} className="ex-flagimg" style={IMG} alt={open.title} /></div>
+          <div className="ex-big"><DesignImage design={open.code} className="ex-flagimg" style={IMG} alt={t(open.title)} /></div>
           {open.note && <p className="ex-p">{open.note}</p>}
-          <PrimaryButton accent={ACC} onClick={() => onRemix(open.code)}><PenTool size={18} aria-hidden /> Remix in Flag Studio</PrimaryButton>
-          <p className="ex-small">Opens a copy in Flag Studio to change as you like.</p>
+          <PrimaryButton accent={ACC} onClick={() => onRemix(open.code)}><PenTool size={18} aria-hidden /> {t("Remix in Flag Studio")}</PrimaryButton>
+          <p className="ex-small">{t("Opens a copy in Flag Studio to change as you like.")}</p>
         </Sheet>
       )}
       {open?.kind === "signin" && (
@@ -256,17 +257,20 @@ export default function ExploreScreen({ onBack, onRemix, onOpenPlayer, onMakeFla
 // ── The grid ────────────────────────────────────────────────────────────────
 
 function FlagCard({ post, rank, onOpen, onLike }: { post: ExplorePost; rank: number | null; onOpen: () => void; onLike: () => void }) {
-  const what = `${rank ? `Number ${rank}: ` : ""}${post.mine ? "your flag" : `flag by ${post.username}`}, ${plural(post.likes, "like", "likes")}`
+  const likes = likesOf(post.likes), name = post.username
+  const open = rank
+    ? (post.mine ? t("Open Number {rank}: your flag, {likes}", { rank, likes }) : t("Open Number {rank}: flag by {name}, {likes}", { rank, name, likes }))
+    : post.mine ? t("Open your flag, {likes}", { likes }) : t("Open flag by {name}, {likes}", { name, likes })
   return (
     <li className="ex-card">
-      <button type="button" className="ex-art" onClick={onOpen} aria-label={`Open ${what}`}>
+      <button type="button" className="ex-art" onClick={onOpen} aria-label={open}>
         <DesignImage design={post.design} className="ex-flagimg" style={IMG} />
       </button>
       <div className="ex-meta">
         <div className="ex-who">
           <Avatar source={avatarOf(post.picture)} size={24} />
           <span className="ex-name">{post.username}</span>
-          {post.mine && <span className="ex-tag">Yours</span>}
+          {post.mine && <span className="ex-tag">{t("Yours")}</span>}
         </div>
         <div className="ex-stats">
           {rank != null
@@ -282,14 +286,14 @@ function FlagCard({ post, rank, onOpen, onLike }: { post: ExplorePost; rank: num
 function LikeButton({ post, onLike }: { post: ExplorePost; onLike: () => void }) {
   if (post.mine) {
     return (
-      <span className="ex-like static" role="img" aria-label={plural(post.likes, "like", "likes")}>
+      <span className="ex-like static" role="img" aria-label={likesOf(post.likes)}>
         <Heart size={18} strokeWidth={1.8} aria-hidden /><span>{fmt(post.likes)}</span>
       </span>
     )
   }
   return (
     <button type="button" className={`ex-like${post.liked ? " on" : ""}`} aria-pressed={post.liked} onClick={onLike}
-      aria-label={`${post.liked ? "Liked" : "Like"} ${post.username}’s flag, ${plural(post.likes, "like", "likes")}`}>
+      aria-label={post.liked ? t("Liked {name}’s flag, {likes}", { name: post.username, likes: likesOf(post.likes) }) : t("Like {name}’s flag, {likes}", { name: post.username, likes: likesOf(post.likes) })}>
       <Heart size={18} strokeWidth={1.8} fill={post.liked ? ACC : "none"} aria-hidden /><span>{fmt(post.likes)}</span>
     </button>
   )
@@ -298,7 +302,7 @@ function LikeButton({ post, onLike }: { post: ExplorePost; onLike: () => void })
 function Loading() {
   return (
     <div role="status" aria-busy="true" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <p className="ex-small">Loading flags…</p>
+      <p className="ex-small">{t("Loading flags…")}</p>
       <ul className="ex-grid" aria-hidden="true">
         {Array.from({ length: 8 }, (_, i) => (
           <li key={i} className="ex-card"><div className="ex-art" /><div className="ex-meta"><div className="ex-who"><span className="ex-bar" /></div><div className="ex-stats" /></div></li>
@@ -313,20 +317,20 @@ function Preview({ onOpen, onMakeFlag }: { onOpen: (x: { label: string; code: st
   return (
     <>
       <section className="ex-confirm" aria-labelledby="ex-soon">
-        <h2 id="ex-soon" className="ex-h">Example flags: Explore opens soon</h2>
-        <p className="ex-p">Soon players post the flags they make in Flag Studio here, one a week, and like their favourites. The flags below are examples, not real posts, so their hearts don’t work yet.</p>
-        <PrimaryButton accent={ACC} onClick={onMakeFlag}><PenTool size={18} aria-hidden /> Make a flag in Flag Studio</PrimaryButton>
+        <h2 id="ex-soon" className="ex-h">{t("Example flags: Explore opens soon")}</h2>
+        <p className="ex-p">{t("Soon players post the flags they make in Flag Studio here, one a week, and like their favourites. The flags below are examples, not real posts, so their hearts don’t work yet.")}</p>
+        <PrimaryButton accent={ACC} onClick={onMakeFlag}><PenTool size={18} aria-hidden /> {t("Make a flag in Flag Studio")}</PrimaryButton>
       </section>
-      <ul className="ex-grid" aria-label="Example flags">
+      <ul className="ex-grid" aria-label={t("Example flags")}>
         {EXAMPLE_FLAGS.map(x => (
           <li key={x.code} className="ex-card">
-            <button type="button" className="ex-art" onClick={() => onOpen(x)} aria-label={`Open example: ${x.label}`}>
+            <button type="button" className="ex-art" onClick={() => onOpen(x)} aria-label={t("Open example: {label}", { label: t(x.label) })}>
               <DesignImage design={x.code} className="ex-flagimg" style={IMG} />
             </button>
             <div className="ex-meta">
-              <div className="ex-who"><span className="ex-name" style={{ color: T.muted }}>Example</span></div>
+              <div className="ex-who"><span className="ex-name" style={{ color: T.muted }}>{t("Example")}</span></div>
               <div className="ex-stats">
-                <span className="ex-ago">Not a real post</span>
+                <span className="ex-ago">{t("Not a real post")}</span>
                 <span className="ex-like static" aria-hidden><Heart size={18} strokeWidth={1.8} /></span>
               </div>
             </div>
@@ -362,7 +366,7 @@ function FlagSheet({ post, signedIn, admin, onClose, onLike, onRemix, onOpenPlay
       if (e instanceof ExploreError && e.kind === "not_found") onDone(e.message, true)
     } finally { setBusy(false) }
   }
-  const who = post.mine ? "Your flag" : `Flag by ${post.username}`
+  const who = post.mine ? t("Your flag") : t("Flag by {name}", { name: post.username })
   return (
     <Sheet title={who} onClose={onClose}>
       <div className="ex-big"><DesignImage design={post.design} className="ex-flagimg" style={IMG} alt={who} /></div>
@@ -371,41 +375,41 @@ function FlagSheet({ post, signedIn, admin, onClose, onLike, onRemix, onOpenPlay
         <div style={{ flex: "1 1 140px", minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <b className="ex-name" style={{ flex: "0 1 auto", fontSize: 16 }}>{post.username}</b>
-            {post.badge && <span className="ex-badge">{post.badge}</span>}
+            {post.badge && <span className="ex-badge">{t(post.badge)}</span>}
           </span>
-          <span className="ex-small">Posted {postedText(post.createdAt)}{admin ? ` · flag ${post.id}` : ""}</span>
+          <span className="ex-small">{t("Posted {date}", { date: postedText(post.createdAt) })}{admin ? t(" · flag {id}", { id: post.id }) : ""}</span>
         </div>
-        {post.publicProfile && !post.mine && <button type="button" className="ex-chip" onClick={onOpenPlayer}>View profile</button>}
+        {post.publicProfile && !post.mine && <button type="button" className="ex-chip" onClick={onOpenPlayer}>{t("View profile")}</button>}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <LikeButton post={post} onLike={onLike} />
-        <span className="ex-small">{post.mine ? "Players’ likes on your flag" : post.liked ? "You like this flag" : signedIn ? "Tap the heart if you like it" : "Sign in to like it"}</span>
+        <span className="ex-small">{post.mine ? t("Players’ likes on your flag") : post.liked ? t("You like this flag") : signedIn ? t("Tap the heart if you like it") : t("Sign in to like it")}</span>
       </div>
-      <PrimaryButton accent={ACC} onClick={onRemix}><PenTool size={18} aria-hidden /> Remix in Flag Studio</PrimaryButton>
-      <p className="ex-small" style={{ marginTop: -8 }}>Opens a copy in Flag Studio to change as you like. The original stays as it is.</p>
+      <PrimaryButton accent={ACC} onClick={onRemix}><PenTool size={18} aria-hidden /> {t("Remix in Flag Studio")}</PrimaryButton>
+      <p className="ex-small" style={{ marginTop: -8 }}>{t("Opens a copy in Flag Studio to change as you like. The original stays as it is.")}</p>
       {error && <p role="alert" className="ex-small" style={{ color: T.danger }}>{error}</p>}
       {ask === "report" ? (
         <div className="ex-confirm" ref={askRef}>
-          <p className="ex-p"><b>Report this flag?</b> Report flags that are hateful, rude or copied from someone else. {REPORTS_TO_HIDE} reports hide a flag until Globalio checks it.</p>
+          <p className="ex-p"><b>{t("Report this flag?")}</b> {t("Report flags that are hateful, rude or copied from someone else. {n} reports hide a flag until Globalio checks it.", { n: REPORTS_TO_HIDE })}</p>
           <PrimaryButton accent={T.danger} disabled={busy} aria-busy={busy}
-            onClick={() => void act(b => b.report(post.id), "Thanks. Globalio will take a look.")}>{busy ? "Reporting…" : "Report flag"}</PrimaryButton>
-          <SecondaryButton disabled={busy} onClick={() => setAsk(null)}>Cancel</SecondaryButton>
+            onClick={() => void act(b => b.report(post.id), t("Thanks. Globalio will take a look."))}>{busy ? t("Reporting…") : t("Report flag")}</PrimaryButton>
+          <SecondaryButton disabled={busy} onClick={() => setAsk(null)}>{t("Cancel")}</SecondaryButton>
         </div>
       ) : ask === "remove" ? (
         <div className="ex-confirm" ref={askRef}>
-          <p className="ex-p"><b>Take your flag down?</b> It leaves Explore for good.{weekStart(post.createdAt) === weekStart() ? ` It still counts as this week’s flag: ${nextPostText(null).replace(/^N/, "n")}` : ""}</p>
+          <p className="ex-p"><b>{t("Take your flag down?")}</b> {t("It leaves Explore for good.")}{weekStart(post.createdAt) === weekStart() ? ` ${t("It still counts as this week’s flag: next one on {day}.", { day: dayText(nextWeekStart()) })}` : ""}</p>
           <PrimaryButton accent={T.danger} disabled={busy} aria-busy={busy}
-            onClick={() => void act(b => b.remove(post.id), "Your flag is off Explore.")}>{busy ? "Taking it down…" : "Take down"}</PrimaryButton>
-          <SecondaryButton disabled={busy} onClick={() => setAsk(null)}>Keep it up</SecondaryButton>
+            onClick={() => void act(b => b.remove(post.id), t("Your flag is off Explore."))}>{busy ? t("Taking it down…") : t("Take down")}</PrimaryButton>
+          <SecondaryButton disabled={busy} onClick={() => setAsk(null)}>{t("Keep it up")}</SecondaryButton>
         </div>
       ) : (
         <div style={{ display: "flex", justifyContent: "center", gap: 8, flexWrap: "wrap" }}>
           {admin && (
-            <TextButton busy={busy} onClick={() => void act(b => b.moderate(post.id, true), "Hidden from Explore. Unhide it from the Reported tab.")}>{busy ? "Hiding…" : "Hide"}</TextButton>
+            <TextButton busy={busy} onClick={() => void act(b => b.moderate(post.id, true), t("Hidden from Explore. Unhide it from the Reported tab."))}>{busy ? t("Hiding…") : t("Hide")}</TextButton>
           )}
           {post.mine
-            ? <TextButton danger onClick={() => setAsk("remove")}>Take down</TextButton>
-            : !admin && <TextButton onClick={() => (signedIn ? setAsk("report") : onSignIn("Sign in to report flags", "Reports come from accounts, so nobody can bury a flag alone."))}>Report</TextButton>}
+            ? <TextButton danger onClick={() => setAsk("remove")}>{t("Take down")}</TextButton>
+            : !admin && <TextButton onClick={() => (signedIn ? setAsk("report") : onSignIn(msg("Sign in to report flags"), msg("Reports come from accounts, so nobody can bury a flag alone.")))}>{t("Report")}</TextButton>}
         </div>
       )}
     </Sheet>
@@ -430,35 +434,35 @@ function Reported({ onOpenFlag, say }: { onOpenFlag: (p: ReportedPost) => void; 
     try {
       const hidden = await (await getBackend()).moderate(p.id, !p.hidden)
       setList(l => l && l.map(x => (x.id === p.id ? { ...x, hidden, reviewed: true, newReports: 0 } : x)))
-      say(hidden ? "Hidden from Explore." : "Back on Explore.")
+      say(hidden ? t("Hidden from Explore.") : t("Back on Explore."))
     } catch (e) { say(messageOf(e)) } finally { setBusy(null) }
   }
   if (failed) return (
     <div role="alert" className="ex-confirm">
       <p className="ex-p">{failed}</p>
-      <SecondaryButton onClick={() => setAttempt(a => a + 1)}>Try again</SecondaryButton>
+      <SecondaryButton onClick={() => setAttempt(a => a + 1)}>{t("Try again")}</SecondaryButton>
     </div>
   )
-  if (!list) return <p role="status" className="ex-small">Loading reported flags…</p>
-  if (!list.length) return <p className="ex-small">Nothing reported. Flags show here once someone reports them.</p>
+  if (!list) return <p role="status" className="ex-small">{t("Loading reported flags…")}</p>
+  if (!list.length) return <p className="ex-small">{t("Nothing reported. Flags show here once someone reports them.")}</p>
   return (
     <>
-      <p className="ex-small">Hidden by reports first. Only you see this tab.</p>
+      <p className="ex-small">{t("Hidden by reports first. Only you see this tab.")}</p>
       <ul className="ex-list">
         {list.map(p => (
           <li key={p.id} className="ex-row">
-            <button type="button" className="ex-art" onClick={() => onOpenFlag(p)} aria-label={`Open flag ${p.id}`}>
+            <button type="button" className="ex-art" onClick={() => onOpenFlag(p)} aria-label={t("Open flag {id}", { id: p.id })}>
               <DesignImage design={p.design} className="ex-flagimg" style={IMG} />
             </button>
             <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-              <b className="ex-name">{p.username ?? "No username"}</b>
-              <span className="ex-small">Flag {p.id} · {plural(p.reports, "report", "reports")}{p.reviewed && p.newReports ? ` (${p.newReports} new)` : ""} · {plural(p.likes, "like", "likes")}</span>
+              <b className="ex-name">{p.username ?? t("No username")}</b>
+              <span className="ex-small">{t("Flag {id}", { id: p.id })} · {t(["{count} report", "{count} reports"], { n: p.reports, count: fmt(p.reports) })}{p.reviewed && p.newReports ? t(" ({n} new)", { n: p.newReports }) : ""} · {likesOf(p.likes)}</span>
               <span className="ex-small" style={{ color: p.hidden && !p.reviewed ? T.danger : T.muted }}>
-                {p.hidden ? (p.reviewed ? "Hidden by you" : "Hidden by reports: waiting for you") : "On Explore"}
+                {p.hidden ? (p.reviewed ? t("Hidden by you") : t("Hidden by reports: waiting for you")) : t("On Explore")}
               </span>
             </div>
             <SecondaryButton onClick={() => void toggle(p)} disabled={busy === p.id} aria-busy={busy === p.id} style={{ width: "auto", height: 44 }}>
-              {busy === p.id ? "Saving…" : p.hidden ? "Unhide" : "Hide"}
+              {busy === p.id ? t("Saving…") : p.hidden ? t("Unhide") : t("Hide")}
             </SecondaryButton>
           </li>
         ))}
