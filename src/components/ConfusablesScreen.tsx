@@ -164,7 +164,7 @@ function ConfusablesScreenGame({ onBack , onReplay }: Props & { onReplay: () => 
             </p>
             {/* The tip shows here, under the flags, so answering doesn't push the grid down. */}
             <p className="text-xs mt-1" style={{ color: T.muted }}>
-              {isRight ? round.target.distinguishingTip : `${nameOf(round.target)}: ${round.target.distinguishingTip}`}
+              {isRight ? t(round.target.distinguishingTip) : `${nameOf(round.target)}: ${t(round.target.distinguishingTip)}`}
             </p>
           </div>
         )}

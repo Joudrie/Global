@@ -67,7 +67,7 @@ export const CONVERTED = [
 
 // Batch A (src/i18n/de/games-a.ts)
 const BATCH_A = [
-  'src/components/QuizScreen.tsx',          // the facts and tips it shows are data, still English
+  'src/components/QuizScreen.tsx',          // the facts and tips come from src/i18n/de/facts.ts
   'src/components/ReverseQuizScreen.tsx',
   'src/components/FlagsScreen.tsx',
   'src/components/FlashcardsScreen.tsx',    // the Codex decks' cards are data, still English
@@ -78,7 +78,7 @@ const BATCH_A = [
   'src/components/subdivisionUi.tsx',
   'src/components/ChallengeScreen.tsx',
   'src/components/GauntletScreen.tsx',
-  'src/components/FunFactScreen.tsx',       // the facts are data, still English
+  'src/components/FunFactScreen.tsx',       // the country facts come from src/i18n/de/facts.ts; the other sets are still English
   'src/components/WorldCupScreen.tsx',      // the team summaries are data, still English
   'src/components/CapitalQuizScreen.tsx',
   'src/components/CapitalMatchScreen.tsx',
@@ -138,8 +138,8 @@ const BATCH_C = [
   'src/components/LineageScreen.tsx',        // the Codex's notes stay English
   'src/components/FlagTimelineScreen.tsx',   // the Codex's flag labels stay English
   'src/components/HigherLowerScreen.tsx',
-  'src/components/DescribeItScreen.tsx',     // the tip line is data, still English
-  'src/components/FlagGachaScreen.tsx',      // fun facts stay English; pullsText is batch D's
+  'src/components/DescribeItScreen.tsx',     // the tip line comes from src/i18n/de/facts.ts
+  'src/components/FlagGachaScreen.tsx',      // fun facts come from src/i18n/de/facts.ts
   'src/components/FlagIdentifierScreen.tsx', // other flags' names, kinds and notes stay English
   'src/components/FlagNewsScreen.tsx',       // the stories stay English
   'src/components/ProgressMapScreen.tsx',
@@ -487,4 +487,39 @@ test('the translation note: in Settings under the picker, with a prefilled repor
   assert.match(DE.messages['This translation is new.'], /^Globalio auf Deutsch ist neu\./)
   for (const k of [...about.matchAll(/de\((['"])(.+?)\1\)/g)].map(m => m[2].replace(/\\'/g, "'")))
     assert.equal(typeof DE.messages[k], 'string', `About page: no German for "${k}"`)
+})
+
+// ── Data text: country facts and tips (src/i18n/de/facts.ts) ───────────────
+
+test('every country\'s fun fact and tip has German, and reaches the screen through t()', async () => {
+  const facts = (await src('i18n/de/facts.ts')).default.messages
+  const english = FLAGS.flatMap(f => [f.funFact, f.distinguishingTip])
+  // A new country, or a fact whose English changed, needs its German here.
+  const missing = FLAGS.flatMap(f => [f.funFact, f.distinguishingTip].filter(k => !facts[k]).map(k => `${f.code}: ${k}`))
+  assert.deepEqual(missing, [], 'add the German to src/i18n/de/facts.ts, keyed by the exact English')
+  // And nothing left over from an English text that has since changed.
+  const have = new Set(english)
+  assert.deepEqual(Object.keys(facts).filter(k => !have.has(k)), [], 'German for a fact or tip that is no longer in src/data/flags.ts')
+  I.usePack('de', DE)
+  const at = FLAGS.find(f => f.code === 'AT')
+  assert.match(I.t(at.funFact), /Akkon/)
+  assert.match(I.t(at.distinguishingTip), /Rot-Weiß-Rot/)
+  I.usePack('en', null)
+  assert.equal(I.t(at.funFact), at.funFact, 'English is untouched')
+  // Each screen that shows them translates them where they're shown.
+  const shown = {
+    'src/components/QuizScreen.tsx': [/t\(q\.target\.funFact\)/, /t\(q\.target\.distinguishingTip\)/],
+    'src/components/CodexCountry.tsx': [/t\(flag\.funFact\)/, /t\(flag\.distinguishingTip\)/],
+    'src/components/MainTabs.tsx': [/t\(fotd\.funFact\)/],
+    'src/components/FunFactScreen.tsx': [/t\(card\.fact\)/, /t\(card\.tip\)/],
+    'src/components/FlagGachaScreen.tsx': [/t\(f\.funFact\)/],
+    'src/components/FlashcardsScreen.tsx': [/t\(f\.funFact\)/, /t\(f\.distinguishingTip\)/],
+    'src/components/DescribeItScreen.tsx': [/t\(target\.distinguishingTip\)/],
+    'src/components/FlagIdentifierScreen.tsx': [/t\(country\.distinguishingTip\)/],
+    'src/components/WorldCupScreen.tsx': [/t\(rec\.funFact\)/],
+    'src/components/ConfusablesScreen.tsx': [/t\(round\.target\.distinguishingTip\)/],
+    'src/components/TheComposerScreen.tsx': [/t\(target\.distinguishingTip\)/],
+    'src/components/FlagOutlineScreen.tsx': [/t\(answer\.funFact\)/],
+  }
+  for (const [f, res] of Object.entries(shown)) for (const re of res) assert.match(read(f), re, f)
 })
