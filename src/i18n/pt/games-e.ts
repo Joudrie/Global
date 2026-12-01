@@ -234,7 +234,7 @@ const part: PackPart = {
     "New best": "Novo recorde!",
     "Ten right": "Dez acertos",
     "Three strikes": "Três erros",
-    "You made it: {n} points": "Você conseguiu: {n} pontos",
+    "You made it: {n} points": "Você conseguiu! {n} pontos",
     "Out with {n} right": { one: "Fim de jogo com {n} acerto", other: "Fim de jogo com {n} acertos" },
     "No strikes · best {best}": "Nenhum erro · recorde: {best}",
     "{n} strikes · best {best}": { one: "{n} erro · recorde: {best}", other: "{n} erros · recorde: {best}" },
