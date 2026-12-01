@@ -486,7 +486,7 @@ function Reveal({ share, answer, verdict, strikeLine, view }:
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <FlagImage code={share.code} alt={t("Flag of {country}", { country: caseOf(country, "dat") })}
+        <FlagImage code={share.code} alt={t("Flag of {country}", { country: nameOf(country) })}
           style={{ width: 72, height: 48, objectFit: "contain", borderRadius: 6, background: T.surfaceHi, border: `1px solid ${T.line}`, flexShrink: 0 }} />
         <div style={{ minWidth: 0 }}>
           <div className="geo-display" style={{ fontSize: 20, fontWeight: 700, color: T.text, lineHeight: 1.2 }}>{nameOf(country)}</div>

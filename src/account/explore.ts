@@ -28,7 +28,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { readPicture, DESIGN_CODE_MAX, hasUpload } from "../profile/public"
 import type { PublicPicture } from "../profile/public"
-import { t, msg, lang } from "../i18n"
+import { t, msg, lang, locale } from "../i18n"
 
 export type ExploreSort = "week" | "all" | "new"
 export const SORTS: { id: ExploreSort; label: string }[] = [
@@ -539,7 +539,7 @@ const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
 /** A day in the language in use, read in `tz` (German "Montag, 1. Dez."), or null in English. */
 function localDay(at: number, tz: string, o: Intl.DateTimeFormatOptions): string | null {
   if (lang() === "en") return null
-  try { return new Intl.DateTimeFormat(lang(), { ...o, timeZone: tz }).format(new Date(at)) } catch { return null }
+  try { return new Intl.DateTimeFormat(locale(), { ...o, timeZone: tz }).format(new Date(at)) } catch { return null }
 }
 
 /** "Monday, 1 Dec": the day `at` falls on in New York (for "Next one on …"). */

@@ -11,12 +11,14 @@
 //    switches the language by itself; it only adds the nudge.
 //
 // English is never the nudge: the "Switch to English" note on Today already
-// offers it to a player the browser put in another language.
+// offers it to a player the browser put in another language. A hidden
+// language (languages.ts → hidden, still being translated) is never the nudge
+// either: its time zones (./zones.ts) wait until it's offered.
 //
 // Everything here is read on the device (navigator.languages and
 // Intl.DateTimeFormat().resolvedOptions().timeZone); nothing is looked up or
 // sent. The decision is pure, so scripts/i18n.test.mjs checks it.
-import { LANGUAGES, SOURCE } from "./languages"
+import { SOURCE, offeredLanguages } from "./languages"
 import type { Language } from "./languages"
 import { baseCode, detectLanguage } from "./detect"
 import type { Detected } from "./detect"
@@ -56,9 +58,10 @@ export interface Decision extends Detected {
 }
 
 /** The whole decision: a saved choice → the browser's languages → the time
- *  zone. The time zone can add a nudge, never change `lang`. */
-export function decideLanguage(saved: string | null | undefined, browser: readonly string[] | null | undefined, zone: string | null | undefined, supported: readonly string[]): Decision {
-  const found = detectLanguage(saved, browser, supported)
+ *  zone. The time zone can add a nudge, never change `lang`. `supported` are
+ *  the offered languages; `hidden` ones count only as a saved choice. */
+export function decideLanguage(saved: string | null | undefined, browser: readonly string[] | null | undefined, zone: string | null | undefined, supported: readonly string[], hidden: readonly string[] = []): Decision {
+  const found = detectLanguage(saved, browser, supported, hidden)
   return { ...found, nudge: found.auto ? nudgeFor(found.lang, browser, zone, supported) : null }
 }
 
@@ -69,12 +72,13 @@ function deviceZone(): string | null {
 
 let nudge: Language | null | undefined
 /** The language this player is nudged towards, decided once per page load;
- *  null once they've chosen one. */
+ *  null once they've chosen one. Only offered languages: never a hidden one. */
 export function languageNudge(): Language | null {
   if (languageChosen()) return null
   if (nudge === undefined) {
-    const code = nudgeFor(lang(), browserLanguages(), deviceZone(), LANGUAGES.map(l => l.code))
-    nudge = LANGUAGES.find(l => l.code === code) ?? null
+    const offered = offeredLanguages()
+    const code = nudgeFor(lang(), browserLanguages(), deviceZone(), offered.map(l => l.code))
+    nudge = offered.find(l => l.code === code) ?? null
   }
   return nudge
 }

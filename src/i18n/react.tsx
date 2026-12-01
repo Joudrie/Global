@@ -3,9 +3,9 @@
 // translator, who can move the part wherever their language puts it.
 //
 //   tr("{streak} · back tomorrow", { streak: <strong>{t("{n}-day streak", { n })}</strong> })
-import { createElement, Fragment } from "react"
+import { createElement, Fragment, useEffect, useSyncExternalStore } from "react"
 import type { ReactNode } from "react"
-import { t } from "./index"
+import { languageDataVersion, loadLanguageData, onLanguageData, t } from "./index"
 import type { Key } from "./index"
 
 export function tr(key: Key, vars: Record<string, ReactNode>): ReactNode {
@@ -23,4 +23,14 @@ export function tr(key: Key, vars: Record<string, ReactNode>): ReactNode {
   }
   parts.push(text.slice(at))
   return createElement(Fragment, null, ...parts)
+}
+
+/** For the App root: loads the language's data parts (facts, Codex overviews,
+ *  news…) once the first render is on screen, and re-renders when they
+ *  arrive, so their text turns from English into the language in use. One
+ *  re-render, once; nothing happens in English. */
+export function useLanguageData(): number {
+  const version = useSyncExternalStore(onLanguageData, languageDataVersion, languageDataVersion)
+  useEffect(() => { void loadLanguageData() }, [])
+  return version
 }

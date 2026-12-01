@@ -21,7 +21,7 @@ import QuestRow from "./QuestRow"
 import { bestsList, statsOf } from "../profile/stats"
 import { demoProfile } from "../profile/demo"
 import { demoOn, leaveDemo } from "../profile/link"
-import { t, msg, lang } from "../i18n"
+import { t, msg, lang, locale } from "../i18n"
 import { tr } from "../i18n/react"
 
 /* The You tab: your profile first (./YouProfile.tsx), then Friends (signed
@@ -107,7 +107,7 @@ const H = ({ children }: { children: ReactNode }) => (
 )
 
 // Dates as the language writes them: "24 Nov" in English (British order), "24. Nov." in German.
-const dateLocale = () => (lang() === "en" ? "en-GB" : lang())
+const dateLocale = () => (lang() === "en" ? "en-GB" : locale())
 const when = (ms: number) => new Date(ms).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })
 /** "24 Nov" for a "2026-11-24" Daily Game, read as that local day (not UTC
  *  midnight, which is the day before west of London). */

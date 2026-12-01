@@ -10,19 +10,23 @@
 // A missing translation falls back to the English, never a blank or a key.
 // The language is chosen once, before the first paint (initI18n() in
 // main.tsx), from a ?lang= link, the saved choice or the browser; switching
-// language saves the choice and reloads the page, so nothing has to
-// re-render live. How to add strings and languages:
-// src/i18n/README.md.
+// language saves the choice and reloads the page. Its dictionary comes in two
+// chunks: the core (the shell, places and games) before the first render, and
+// the data parts (facts, Codex overviews, news…) right after it
+// (loadLanguageData(), started by the App root), which re-render the app once.
+// How to add strings and languages: src/i18n/README.md.
 //
 // No library: this is ~150 lines, needs no build step, and keeps the first
 // load the same size for English players. A message-format library would buy
 // gender and select rules we don't use yet.
 import type { LanguagePack, Message } from "./types"
+import { mergeParts } from "./types"
 import { LANGUAGES, SOURCE } from "./languages"
-import { LANGUAGE_KEY, LANGUAGE_NOTE_KEY, LANGUAGE_OFFER_KEY, LANGUAGE_SHEET_KEY, detectLanguage, flagFor, langFromQuery } from "./detect"
+import { LANGUAGE_KEY, LANGUAGE_NOTE_KEY, LANGUAGE_OFFER_KEY, LANGUAGE_SHEET_KEY, detectLanguage, flagFor, langFromQuery, regionalLocale } from "./detect"
+import { AFTER_FILL } from "./grammar"
 
 export type { LanguagePack, Message } from "./types"
-export { LANGUAGES } from "./languages"
+export { LANGUAGES, offeredLanguages, pickerLanguages } from "./languages"
 export type { Language } from "./languages"
 
 type Vars = Record<string, string | number>
@@ -32,16 +36,22 @@ export type Key = string | readonly [one: string, other: string]
 let current = SOURCE
 let pack: LanguagePack | null = null
 let auto = false
+// The data parts' load (loadLanguageData, below): once per language in use.
+let dataLoad: Promise<void> | null = null
+let dataVersion = 0
+const dataListeners = new Set<() => void>()
 
 /** The language in use ("en", "de"). */
 export const lang = () => current
 /** The loaded language's pack, or null for English. */
 export const currentPack = () => pack
 
-/** Use a language straight away (initI18n does this; the tests call it). */
+/** Use a language straight away (initI18n does this; the tests call it).
+ *  Its data parts are loaded afresh by the next loadLanguageData(). */
 export function usePack(code: string, p: LanguagePack | null) {
   current = p ? code : SOURCE
   pack = p
+  dataLoad = null
 }
 
 const rules = new Map<string, Intl.PluralRules>()
@@ -69,8 +79,11 @@ export function t(key: Key, vars?: Vars): string {
   const english = typeof key === "string" ? key : n !== undefined && pluralOf(n, SOURCE) === "one" ? key[0] : key[1]
   const id = typeof key === "string" ? key : key[1]
   const found = pack?.messages[id]
-  const text = found === undefined || found === "" ? english : pick(found, n, current)
-  return fill(text, vars)
+  if (found === undefined || found === "") return fill(english, vars)
+  const text = fill(pick(found, n, current), vars)
+  // The language's own rules once the placeholders are in (Spanish "de el" → "del": ./grammar.ts).
+  const after = vars && AFTER_FILL[current]
+  return after ? after(text) : text
 }
 
 /** Marks English text for translation without translating it yet: for text
@@ -79,8 +92,22 @@ export function t(key: Key, vars?: Vars): string {
  *  check every msg("…") has a translation, like every t("…"). */
 export const msg = <S extends string>(s: S): S => s
 
-/** A number written the way the language writes it ("5,000" / "5.000"). */
-export const num = (n: number) => n.toLocaleString(current)
+let regional: { code: string; browser: readonly string[]; locale: string } | null = null
+/** The locale numbers and dates are written in: the player's own regional
+ *  variant of the language in use when their browser names one (es-MX →
+ *  "5,000", es-ES → "5000" and "50.000", de-AT, de-CH), else the language
+ *  ("es", "de"); see regionalLocale() in ./detect.ts. English keeps its own
+ *  house style everywhere ("en"; screens that want British dates or US
+ *  grouping still ask for "en-GB" / "en-US" themselves). */
+export function locale(): string {
+  if (current === SOURCE) return SOURCE
+  const browser = browserLanguages()
+  if (regional?.code !== current || regional.browser !== browser) regional = { code: current, browser, locale: regionalLocale(current, browser) }
+  return regional.locale
+}
+
+/** A number written the way the player's language and region write it ("5,000" / "5.000" / "5000"). */
+export const num = (n: number) => n.toLocaleString(locale())
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 /** "2026-12-01" → "1 December 2026" (English, as utils/formatDate) or "1. Dezember 2026". */
@@ -88,7 +115,7 @@ export function localDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number)
   if (current === SOURCE) return `${d} ${MONTHS[m - 1]} ${y}`
   try {
-    return new Date(y, m - 1, d).toLocaleDateString(current, { day: "numeric", month: "long", year: "numeric" })
+    return new Date(y, m - 1, d).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" })
   } catch {
     return `${d} ${MONTHS[m - 1]} ${y}`
   }
@@ -101,7 +128,7 @@ export function localMonthYear(text: string): string {
   const month = m ? MONTHS.indexOf(m[1]) : -1
   if (current === SOURCE || month < 0) return text
   try {
-    return new Date(Number(m![2]), month, 1).toLocaleDateString(current, { month: "long", year: "numeric" })
+    return new Date(Number(m![2]), month, 1).toLocaleDateString(locale(), { month: "long", year: "numeric" })
   } catch {
     return text
   }
@@ -171,9 +198,11 @@ function linkedLanguage(codes: readonly string[]): string | null {
 }
 
 /**
- * Pick the language and load its dictionary, before the first paint (an
- * await in main.tsx), so a German player never sees a flash of English.
- * Never throws: if the dictionary can't load, the app opens in English.
+ * Pick the language and load the core of its dictionary, before the first
+ * paint (an await in main.tsx), so a German player never sees a flash of
+ * English. Never throws: if the dictionary can't load, the app opens in English.
+ * A ?lang= link and a saved choice may name a hidden language (languages.ts);
+ * the browser's languages pick only from the offered ones.
  */
 export async function initI18n(): Promise<void> {
   const codes = LANGUAGES.map(l => l.code)
@@ -181,7 +210,9 @@ export async function initI18n(): Promise<void> {
   // so it holds on the next visit too; no reload needed, the app isn't up yet.
   const linked = linkedLanguage(codes)
   if (linked) { write(LANGUAGE_KEY, linked); write(LANGUAGE_NOTE_KEY, "1") }
-  const found = detectLanguage(linked ?? read(LANGUAGE_KEY), browserLanguages(), codes)
+  const offered = LANGUAGES.filter(l => !l.hidden).map(l => l.code)
+  const hidden = LANGUAGES.filter(l => l.hidden).map(l => l.code)
+  const found = detectLanguage(linked ?? read(LANGUAGE_KEY), browserLanguages(), offered, hidden)
   const language = LANGUAGES.find(l => l.code === found.lang)
   auto = found.auto
   if (language?.load) {
@@ -191,6 +222,36 @@ export async function initI18n(): Promise<void> {
     document.documentElement.lang = current
     document.title = t(document.title)
   } catch { /* no document */ }
+}
+
+// ── The data parts, right after the first render ───────────────────────────
+// The facts and the long content texts are most of a dictionary's weight, and
+// none of them is on the first screen's critical path, so they come in their
+// own chunk once the app is up. t() stays synchronous: until they arrive
+// those texts show in English, then every listener (the App root) re-renders.
+
+/** Load the data parts of the language in use and merge them into its pack,
+ *  once per page load; listeners hear about it once. English loads nothing.
+ *  Never throws: if they can't load, those texts stay English. */
+export function loadLanguageData(): Promise<void> {
+  if (dataLoad) return dataLoad
+  const code = current
+  const language = LANGUAGES.find(l => l.code === code)
+  if (!pack || !language?.loadData) return (dataLoad = Promise.resolve())
+  dataLoad = language.loadData().then(m => {
+    if (!pack || current !== code) return
+    pack = mergeParts([pack, m.default])
+    dataVersion++
+    dataListeners.forEach(f => f())
+  }).catch(() => { /* the data texts stay in English */ })
+  return dataLoad
+}
+/** How many times data parts have arrived (for useSyncExternalStore). */
+export const languageDataVersion = () => dataVersion
+/** Hear when the data parts arrive; returns the unsubscribe. */
+export function onLanguageData(listener: () => void): () => void {
+  dataListeners.add(listener)
+  return () => { dataListeners.delete(listener) }
 }
 
 /** Save an explicit choice and reload in that language. */

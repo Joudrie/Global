@@ -7,7 +7,10 @@
 //
 // Typed answers: localNames() gives the names a player of this language may
 // type for a country (the shown name and its aliases); utils/pickOnEnter.ts
-// adds them to the English names, so either language's name is right.
+// adds them to the English names, so either language's name is right. The
+// matcher already ignores case, accents and punctuation (España = Espana,
+// Österreich = Osterreich); typedSpellings() adds what a language's players
+// write without their keyboard's letters (German: Oesterreich).
 import { currentPack, lang, t } from "./index"
 
 const display = new Map<string, Intl.DisplayNames | null>()
@@ -64,6 +67,20 @@ export function languageName(l: { name: string }): string {
 
 /** A German umlaut spelt out, as people type it without the key: Österreich → Oesterreich. */
 export const spellUmlauts = (s: string) => s.replace(/[äÄ]/g, "ae").replace(/[öÖ]/g, "oe").replace(/[üÜ]/g, "ue")
+
+/** Other ways a language's players spell a name when their keyboard lacks a
+ *  letter, by language. Accents, ñ and case need nothing here: the matchers
+ *  fold them away (España = Espana). */
+const SPELLINGS: Record<string, (s: string) => string> = {
+  de: spellUmlauts,
+}
+
+/** A name and the other ways a player of the language in use may type it
+ *  ("Österreich", "Oesterreich" in German; just the name in Spanish). */
+export function typedSpellings(name: string, code: string = lang()): string[] {
+  const other = SPELLINGS[code]?.(name)
+  return other && other !== name ? [name, other] : [name]
+}
 
 const typed = new Map<string, string[]>()
 /** What a player of this language may type for a country: its shown name,

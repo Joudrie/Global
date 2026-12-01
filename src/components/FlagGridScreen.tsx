@@ -15,7 +15,7 @@ import { ScreenHeader } from "./ui"
 import { DidYouMean, HeaderStat, PrimaryButton, ResultHeader, ResultStats, SecondaryButton, ShareResultButton } from "./gameUi"
 import FlagImage from "./FlagImage"
 import { nameOf } from "../i18n/places"
-import { t, lang } from "../i18n"
+import { t, lang, locale } from "../i18n"
 import { tr } from "../i18n/react"
 
 /* Flag Grid: a daily 3×3 grid. Each row and column has a rule; a square takes
@@ -87,7 +87,7 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 const dayLabel = (date: string) => {
   const [y, m, d] = date.split("-").map(Number)
   if (lang() !== "en") {
-    try { return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(lang(), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) } catch { /* below */ }
+    try { return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) } catch { /* below */ }
   }
   return `${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${MONTHS[m - 1]} ${d}`
 }

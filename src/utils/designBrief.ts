@@ -14,7 +14,7 @@
 import { BRIEF_THEMES, SYMBOL_RULES, COLOUR_RULES, LAYOUT_INFO } from "../data/designBriefs"
 import type { BriefTheme, ColourFamily, LayoutId, SymbolRuleId } from "../data/designBriefs"
 import { seededRandom, shuffleWithRng } from "./prng"
-import { t, lang } from "../i18n"
+import { t, lang, locale } from "../i18n"
 
 export type { BriefTheme }
 
@@ -72,7 +72,7 @@ export const briefDay = (date: string) => {
   const [y, m, d] = ymd(date)
   if (lang() !== "en") {
     // One piece ("1. Dez."): a no-break space, so a narrow line never splits the date.
-    try { return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(lang(), { day: "numeric", month: "short", timeZone: "UTC" }).replace(/ /g, "\u00a0") } catch { /* below */ }
+    try { return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale(), { day: "numeric", month: "short", timeZone: "UTC" }).replace(/ /g, "\u00a0") } catch { /* below */ }
   }
   return `${MONTHS[m - 1] ?? ""} ${d}`
 }

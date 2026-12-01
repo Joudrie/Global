@@ -16,7 +16,7 @@ import {
 } from "./abroad"
 import type { AbroadEntry, AbroadRound, GuessField, Tier, Verdict } from "./abroad"
 import { t, msg, lang } from "../i18n"
-import { countryName, localNames, spellUmlauts } from "../i18n/places"
+import { countryName, localNames, typedSpellings } from "../i18n/places"
 
 /** One country: the English answer and its region. */
 export interface AbroadCountry {
@@ -95,9 +95,10 @@ export const VAGUE: Record<string, string[]> = {
 const answersOf = (c: Pick<AbroadCountry, "id" | "country">) => [c.country, ...(COUNTRY_ALIASES[c.id] ?? [])]
 
 // ── In another language ────────────────────────────────────────────────────
-// A German player sees "Allemagne" and may answer "Deutschland" or "Germany":
-// the answer shows in the language in use (i18n/places.ts), and its names
-// count as well as the English ones (with umlauts spelt out: Oesterreich).
+// A German player sees "Allemagne" and may answer "Deutschland" or "Germany",
+// a Spanish one "Alemania": the answer shows in the language in use
+// (i18n/places.ts), and its names count as well as the English ones (as typed
+// without the language's own letters too: Oesterreich).
 // Rounds whose name is, or nearly is, the answer in that language are left out
 // (playable below), as those near the English are left out of the data.
 
@@ -107,7 +108,7 @@ export const shownCountry = (c: Pick<AbroadCountry, "id" | "country">) => countr
 /** The names a player of the language in use may type besides the English ones (none in English). */
 function localAnswers(id: string): string[] {
   if (lang() === "en") return []
-  return [...new Set(localNames(id).flatMap(n => [n, spellUmlauts(n)]))]
+  return [...new Set(localNames(id).flatMap(n => typedSpellings(n)))]
 }
 
 const acceptedByLang = new Map<string, Map<string, Set<string>>>()
@@ -156,10 +157,19 @@ export function judgeCountry(c: Pick<AbroadCountry, "id" | "country">, typed: st
 // keeps foldName as it is, so its names don't change.)
 const latinOf = (s: string) => s.replace(/[əɛ]/g, "e").replace(/[ƏƐ]/g, "E").replace(/ɔ/g, "o").replace(/Ɔ/g, "O").replace(/ɣ/g, "gh")
 
-// Words of an English name that don't tell a country apart: a card that
-// shows every other word of the name gives it away ("Îles Marshall").
-const GENERIC = new Set(["and", "of", "the", "islands", "island", "republic", "saint",
-  "und", "der", "die", "das", "von", "inseln", "insel", "republik", "sankt"])
+// Words of a name that don't tell a country apart: a card that shows every
+// other word of the name gives it away ("Îles Marshall"). The names checked
+// are the English ones and, in another language, its own (Marshallinseln,
+// Islas Marshall), so each language Globalio speaks lists its words, folded
+// (no accents). Words under three letters never count anyway. One set serves
+// every language, so a word here must tell no English name apart: "san"
+// stays out, as it's half of San Marino.
+const GENERIC_WORDS: Record<string, readonly string[]> = {
+  en: ["and", "of", "the", "islands", "island", "republic", "saint"],
+  de: ["und", "der", "die", "das", "von", "inseln", "insel", "republik", "sankt"],
+  es: ["del", "las", "los", "islas", "isla", "republica", "santa", "santo"],
+}
+const GENERIC = new Set(Object.values(GENERIC_WORDS).flat())
 const telling = (s: string) => nameWords(s).filter(w => w.length >= 3 && !GENERIC.has(w))
 
 /** True when a shown name holds a country's name: every telling word of the
@@ -308,6 +318,12 @@ export const COUNTRIES_ABROAD_SAMPLES: Record<Tier, { name: string; lang: string
   easy: { name: "Dinamarca", lang: "es" },
   medium: { name: "Allemagne", lang: "fr" },
   hard: { name: "Saksa", lang: "fi" },
+}
+/** The examples in another language, where an English one is its own name
+ *  (Dinamarca, in Spanish): real names from each tier it still plays
+ *  (checked with freeInLanguage in scripts/i18n.test.mjs). */
+export const COUNTRIES_ABROAD_SAMPLES_IN: Record<string, Record<Tier, { name: string; lang: string }>> = {
+  es: { ...COUNTRIES_ABROAD_SAMPLES, easy: { name: "Frankreich", lang: "de" } },
 }
 export const NATIVE_NAMES_SAMPLES: Record<Tier, { name: string; lang: string }> = {
   easy: { name: "Deutschland", lang: "de" },

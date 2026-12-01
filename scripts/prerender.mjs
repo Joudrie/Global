@@ -50,15 +50,19 @@ const { UK_NATIONS } = await data('ukNations.ts')
 const { CHALLENGE_CONTINENTS } = await data('challenges.ts')
 const { CHANGELOG, LAST_UPDATED, formatDate } = await data('changelog.ts')
 const { GAMES, GAME_COUNT, TOOLS, REGISTRY } = await import(path.join(ROOT, 'src/ui/registry.ts'))
-// The German note on the translation, for the About page (the same words as
-// Settings → Language in the app: src/components/LanguagePicker.tsx).
-const { default: DE } = await import(path.join(ROOT, 'src/i18n/de.ts'))
-// Every language the app speaks, for the footer's language line: each opens
+// Every language the app offers, for the footer's language line: each opens
 // the app in that language (?lang=, read by initI18n in src/i18n/index.ts).
+// A hidden language (still being translated: languages.ts → hidden) is left
+// out here and on the About page until it's offered.
 const { LANGUAGES } = await import(path.join(ROOT, 'src/i18n/languages.ts'))
+const OFFERED = LANGUAGES.filter(l => !l.hidden)
 function languageLine() {
-  return LANGUAGES.map(l => `<a href="/?lang=${l.code}" lang="${l.code}" hreflang="${l.code}">${esc(l.name)}</a>`).join('<span aria-hidden="true"> · </span>')
+  return OFFERED.map(l => `<a href="/?lang=${l.code}" lang="${l.code}" hreflang="${l.code}">${esc(l.name)}</a>`).join('<span aria-hidden="true"> · </span>')
 }
+// The note on each translation, for the About page, in that language (the
+// same words as Settings → Language in the app: src/components/LanguagePicker.tsx).
+// Its keys are the shell's, so each language's core dictionary has them.
+const NOTE_PACKS = await Promise.all(OFFERED.filter(l => l.load).map(async l => [l, (await l.load()).default]))
 // Tools with their own landing page link there from /games/.
 const TOOL_PAGE = { flagidentifier: '/flag-identifier/', flagnews: '/flag-news/' }
 // Each game's tagline, how to play and genre for its /play/<id>/ page.
@@ -1090,7 +1094,7 @@ advertising. Identity and separatist flags are described, not endorsed.</p>
 <h2>Accuracy</h2>
 <p>We do our best to get every flag, name and date right, but we're not an official reference and
 mistakes can slip through. If you spot one, please <a href="/contact/">let us know</a> and we'll fix it.</p>
-${germanNote()}
+${languageNotes()}
 <h2>Free to play</h2>
 <p>Globalio is free, with no account or sign-up, and your progress is saved only on your own device.
 Ads from Google help cover its running costs. See the <a href="/privacy.html">privacy policy</a> for details.</p>
@@ -1105,24 +1109,30 @@ Ads from Google help cover its running costs. See the <a href="/privacy.html">pr
   })
 }
 
-// "Globalio auf Deutsch": the note to German players, in German, with a
-// prefilled "Report a translation" email (as in the app's Settings).
-function germanNote() {
-  const de = k => {
-    const v = DE.messages[k]
-    if (typeof v !== 'string') throw new Error(`prerender: no German for "${k}"`)
+// "Globalio auf Deutsch", "Globalio en español": the note to each language's
+// players, in their language, with a prefilled "Report a translation" email
+// (as in the app's Settings). One section per offered translation.
+function languageNotes() {
+  return NOTE_PACKS.map(([l, pack]) => languageNote(l, pack)).join('\n')
+}
+/** The section's id: the language's own name, folded ("deutsch", "espanol"). */
+const noteId = l => l.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+function languageNote(l, pack) {
+  const say = k => {
+    const v = pack.messages[k]
+    if (typeof v !== 'string') throw new Error(`prerender: no ${l.name} for "${k}"`)
     return v
   }
   const email = 'sjoudrie@gmail.com'
-  const report = `mailto:${email}?subject=${encodeURIComponent('Globalio translation (Deutsch)')}&body=${encodeURIComponent(`Language: Deutsch (de)\nScreen: About page\n\n${de('What reads oddly or looks wrong? Copy the words if you can:')}\n\n`)}`
-  return `<section lang="de" id="deutsch">
-<h2>Globalio auf Deutsch</h2>
-<p>${esc(de('This translation is new.'))} ${esc(de('We translated it with care, with help from AI, and we keep checking it.'))}
-${esc(de("Some things don't carry over neatly between languages and cultures."))}
-${esc(de("If anything reads oddly or looks wrong, in this language or in English, email us at {email} and we'll fix it.")).replace('{email}', `<a href="mailto:${email}">${email}</a>`)}
-${esc(de('We want every flag and fact to be right.'))}</p>
-<p>${esc(de('Some facts and games are still in English while we translate them.'))} ${esc(de('Switch the language in the app under Settings → Language.'))}</p>
-<p><a href="${esc(report)}">${esc(de('Report a translation'))}</a></p>
+  const report = `mailto:${email}?subject=${encodeURIComponent(`Globalio translation (${l.name})`)}&body=${encodeURIComponent(`Language: ${l.name} (${l.code})\nScreen: About page\n\n${say('What reads oddly or looks wrong? Copy the words if you can:')}\n\n`)}`
+  return `<section lang="${l.code}" id="${noteId(l)}">
+<h2>${esc(say('Globalio in your language'))}</h2>
+<p>${esc(say('This translation is new.'))} ${esc(say('We translated it with care, with help from AI, and we keep checking it.'))}
+${esc(say("Some things don't carry over neatly between languages and cultures."))}
+${esc(say("If anything reads oddly or looks wrong, in this language or in English, email us at {email} and we'll fix it.")).replace('{email}', `<a href="mailto:${email}">${email}</a>`)}
+${esc(say('We want every flag and fact to be right.'))}</p>
+<p>${esc(say('Some facts and games are still in English while we translate them.'))} ${esc(say('Switch the language in the app under Settings → Language.'))}</p>
+<p><a href="${esc(report)}">${esc(say('Report a translation'))}</a></p>
 </section>`
 }
 

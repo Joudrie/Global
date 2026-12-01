@@ -4,7 +4,7 @@ import type { ShareResult } from "../utils/storage"
 import { quizShareText, resultGameId } from "../utils/resultShare"
 import { T, FONT, tint } from "../ui/tokens"
 import { ShareResultButton } from "./gameUi"
-import { t, lang } from '../i18n'
+import { t, lang, locale } from '../i18n'
 
 interface Props {
   result: ShareResult
@@ -14,7 +14,7 @@ interface Props {
 function formatDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number)
   if (lang() !== 'en') {
-    try { return new Date(y, m - 1, d).toLocaleDateString(lang(), { day: 'numeric', month: 'short', year: 'numeric' }) } catch { /* below */ }
+    try { return new Date(y, m - 1, d).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) } catch { /* below */ }
   }
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
   return `${months[m - 1]} ${d}, ${y}`

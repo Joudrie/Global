@@ -14,10 +14,12 @@ import { t, msg, lang } from "../i18n"
    three strikes. Every answer is checked against Wikidata, Wikipedia and
    Wiktionary (scripts/demonyms/verify.mjs → src/data/demonyms.ts).
 
-   In German the game still asks for the English word: no German table of
-   words for people from 195 places (Neapolitaner, Glasgower…) is sourced
-   like these are. So its places, words and notes stay English, and its own
-   lines say so ("Wie heißt jemand aus Neapel auf Englisch?"). */
+   In every other language the game still asks for the English word: no
+   table of words for people from 195 places in German (Neapolitaner,
+   Glasgower…) or Spanish (napolitano, glasgowense…) is sourced like these
+   are. So its places, words and notes stay English, and its own lines say so
+   in the player's language ("Wie heißt jemand aus Neapel auf Englisch?",
+   "¿Cómo se dice en inglés…?"): each translation of its keys names English. */
 
 // "the Isle of Man", "the Philippines": places that take "the" in a sentence.
 const withThe = (place: string) => (/^(isle of |canary |cayman )|islands$|territory$|^(philippines|seychelles)$/i.test(place) ? `the ${place}` : place)

@@ -1,7 +1,8 @@
 # Translations (src/i18n)
 
 Globalio is written in English. Other languages are dictionaries keyed by the
-English text. German is the first; Spanish is next.
+English text. German is the first and is complete; Spanish is being
+translated (hidden until it's done); Brazilian Portuguese follows the same path.
 
 ## How it works
 
@@ -23,8 +24,27 @@ English text. German is the first; Spanish is next.
   language button until the sheet is first opened, and a note on Today once,
   written in that language. The time zone only nudges; it never picks the
   language. English is never the nudge (the "Switch to English" note offers it).
-- Each language's dictionary is its own chunk, loaded before the first render
-  (no flash of English). Switching language saves the choice and reloads.
+- Each language's dictionary comes in two chunks. The core (`<code>.ts`: the
+  shell, places and game screens) loads before the first render, so there's no
+  flash of English. The data parts (`<code>-data.ts`: the countries' facts and
+  tips, the Codex overviews, Flag News, World Cup and Atlas texts) are most of
+  the weight and load right after the first render (`loadLanguageData()`,
+  started by `useLanguageData()` in the App root); when they arrive they're
+  merged into the pack and the app re-renders once. `t()` stays synchronous:
+  until then those texts show in English. Switching language saves the choice
+  and reloads.
+- A language marked `hidden` in `languages.ts` is still being translated: the
+  browser never picks it, and it's never offered (the picker, the sheet, the
+  nudge, the time-zone hint, the content pages' footer and About page). A
+  `?lang=es` link opens it and saves the choice, so it can be tried on the test
+  site; it then shows in the picker as the language in use, with the others
+  below it as the way back. Drop `hidden` once every part is translated (the
+  test insists).
+- Numbers and dates (`num()`, `localDate()`, `locale()`) follow the player's
+  own region when their browser names one for the language in use (es-MX
+  writes "5,000", es-ES "5000" and "50.000", de-CH "5’000"), else the
+  language. English keeps its house style. Write dates and numbers with
+  `locale()`, never `lang()`.
 - `<html lang>` and the page title follow the language.
 - The choice stays on the device: it's left out of account sync
   (`isGameKey` in `src/utils/snapshot.ts`), because every browser already
@@ -34,20 +54,24 @@ Files:
 
 | File | What it is |
 | --- | --- |
-| `index.ts` | `t()`, `msg()`, `num()`, `localDate()`, `initI18n()`, `chooseLanguage()`, `englishOnly()` |
-| `languages.ts` | The list of languages (code, own name, flag, loader) |
-| `detect.ts` | Picking the language from the saved choice and the browser, the region's flag, `?lang=` links (pure, tested) |
+| `index.ts` | `t()`, `msg()`, `num()`, `locale()`, `localDate()`, `initI18n()`, `loadLanguageData()`, `chooseLanguage()`, `englishOnly()` |
+| `languages.ts` | The list of languages (code, own name, flag, loaders, offer, hidden) |
+| `detect.ts` | Picking the language from the saved choice and the browser, the region's flag and locale, `?lang=` links (pure, tested) |
 | `hint.ts` | The nudge towards the language button: browser languages, then the time zone (pure, tested) |
-| `zones.ts` | Time zones that hint at a language, keyed by language (Spanish and Portuguese wait for their language) |
-| `places.ts` | `countryName()`, `nameOf()`, `placeName()`, `capitalName()`, `languageName()`, `localNames()` |
-| `countryCase.ts` | `nameIn()`, `caseOf()`: a country's name with its article, in the case a sentence needs |
-| `react.tsx` | `tr()`: `t()` with React elements in the placeholders |
+| `zones.ts` | Time zones that hint at a language, keyed by language (inert until the language is offered) |
+| `places.ts` | `countryName()`, `nameOf()`, `placeName()`, `capitalName()`, `languageName()`, `localNames()`, `typedSpellings()` |
+| `countryCase.ts` | `nameIn()`, `caseOf()`: a country's name with its article where a sentence needs it, per language |
+| `grammar.ts` | Rules a language applies once the placeholders are filled (Spanish "de el" → "del") |
+| `react.tsx` | `tr()`: `t()` with React elements in the placeholders; `useLanguageData()` for the App root |
 | `report.ts` | The "Report a translation" email |
 | `types.ts` | The dictionary types and `mergeParts()` |
-| `de.ts` | German: the shell's strings, merging the parts in `de/` |
-| `de/places.ts` | German country-name overrides, typed aliases, place and capital names |
-| `de/games-a.ts` … `games-e.ts` | One file per batch of game screens (empty until translated) |
-| `glossary-de.md` | German game names, terms and style. Follow it. |
+| `packs.ts` | `fullPack(code)`: core and data merged, for the tests and the build (never the app) |
+| `<code>.ts` | A language's core: the shell's strings, merging its places and games parts |
+| `<code>-data.ts` | A language's data parts (facts, content): their own chunk |
+| `<code>/places.ts` | Country-name overrides, typed aliases, place and capital names |
+| `<code>/games-a.ts` … `games-e.ts` | One file per batch of game screens |
+| `<code>/facts.ts`, `<code>/content.ts` | The data texts: facts and tips; Codex overviews, Flag News, World Cup, Atlas |
+| `glossary-de.md`, `glossary-es.md` | Each language's game names, terms and style. Follow it. |
 
 The picker is `src/components/LanguagePicker.tsx`: the "A文" button with the
 flag in the top bar of every main tab (it opens a sheet with every language),
@@ -83,14 +107,17 @@ Settings, Onboarding and the one-time notes on Today.
    <span>{t(tab.label)}</span>
    ```
 3. Add the German to `de.ts` (shell) or to your batch's file in `de/`, keyed
-   by the exact English text, following `glossary-de.md`.
+   by the exact English text, following `glossary-de.md`. German is the
+   reference inventory: every other language that has started that part
+   needs the same key in the same file (`es.ts` or `es/…`), following its
+   glossary.
 4. Add the file to `CONVERTED` (or your batch's `BATCH_X` list) in `scripts/i18n.test.mjs`. The test fails until
    every `t("…")`, `msg("…")` and `tr("…")` in it has German, and checks the
-   placeholders match. Keys that reach `t()` from data (a variable, not a
-   literal) go in its `DATA_KEYS`.
-   The same test keeps the German consistent: a part in `de/` may not
-   redefine a key that `de.ts` has (reuse the shell's wording instead), and a
-   key in two parts must have the same German in both.
+   placeholders match in every language. Keys that reach `t()` from data (a
+   variable, not a literal) go in its `DATA_KEYS`.
+   The same test keeps each language consistent: a part may not redefine a
+   key its shell has (reuse the shell's wording instead), and a key in two
+   parts must have the same translation in both.
 5. Once a game's whole screen is in German, add its registry id to `screens`
    in your batch file (the hook for an "English only" badge, `englishOnly()`).
 6. Check the screen at 320px in German: it runs about 30% longer.
@@ -110,9 +137,10 @@ name is shown. Logic keeps using codes and the English data. `placeName()` is
 for places keyed by English name (England, Greenland), `capitalName()` for
 capitals. Subdivisions, cities and historical flags stay English for now.
 
-Some German names take an article that changes with the case ("die Schweiz",
-"an die Schweiz", "von der Schweiz"; "der Iran", "den Iran", "dem Iran";
-"die Niederlande", "den Niederlanden"). Two ways to get it right:
+Some names take an article: in German one that changes with the case ("die
+Schweiz", "an die Schweiz", "von der Schweiz"; "der Iran", "den Iran", "dem
+Iran"; "die Niederlande", "den Niederlanden"), in Spanish a fixed one ("el
+Reino Unido", "los Países Bajos", "el Líbano"). Two ways to get it right:
 
 - Let the name stand alone: "Flagge: {country}", "Lösung: {country}",
   "{country}: Die Flagge hat …". Never "Flagge von {country}", which breaks
@@ -120,12 +148,16 @@ Some German names take an article that changes with the case ("die Schweiz",
 - When the sentence really needs the name inside it, use
   `nameIn(code, englishName, "nom" | "acc" | "dat", start?)` from
   `countryCase.ts` (or `caseOf(flag, case)` for a FlagRecord). It returns
-  the name with its article in that case ("grenzt an die Schweiz", "größer
-  als der Iran") and the plain name for the rest, and is `countryName()` in
-  English. The case is the one the German sentence uses: keep the call next
-  to its key and in step with the German. Plural names (die USA, die
-  Niederlande) also change the verb, so never make a country the subject of
-  a verb on its own.
+  the name with its article ("grenzt an die Schweiz", "größer als der Iran";
+  "más grande que el Reino Unido") and the plain name for the rest, and is
+  `countryName()` in English. The case is the one the German sentence uses:
+  keep the call next to its key and in step with the German. Spanish has one
+  form whatever the case, and `t()` contracts "de el" / "a el" once the
+  placeholders are in (`grammar.ts`), so "la bandera de {country}" reads
+  "del Reino Unido". `start` capitalises the article: a translation must then
+  begin with that placeholder too. Plural names (die USA, los Países Bajos)
+  also change the verb, so never make a country the subject of a verb on its
+  own. A new language with articles adds its table to `ARTICLE_NAMES`.
 
 ### Language names
 
@@ -136,32 +168,48 @@ name is also a place's is keyed `"<name> (language)"` ("Silesian (language)"
 → „Schlesisch“, while "Silesian" stays free for the region), and the plain
 name is the fallback. Add a "(language)" key only when the two differ.
 
-Typed answers already accept the German and the English name, ignoring case,
-accents and umlauts (Österreich = Oesterreich = Osterreich), through
-`src/utils/pickOnEnter.ts`. A box built on another matcher should add
-`localNames(code)`.
+Typed answers already accept the name in the language in use and the English
+name, ignoring case and accents (Österreich = Osterreich, España = Espana),
+plus each language's own spellings (`typedSpellings()`: German umlauts spelt
+out, Oesterreich), through `src/utils/pickOnEnter.ts`. A box built on another
+matcher should add `localNames(code)` and `typedSpellings()`.
 
-## Adding a language (Spanish, say)
+## Adding a language (Brazilian Portuguese, say)
 
-1. `languages.ts`: one entry, `{ code: "es", name: "Español", flag: "es", load: () => import("./es"), offer: [...] }`.
+Spanish went this way; follow it.
+
+1. `languages.ts`: one entry, `{ code: "pt", name: "Português", flag: "br",
+   hidden: true, load: () => import("./pt"), loadData: () => import("./pt-data"), offer: [...] }`.
    The name is the language's own name; the flag is a `FlagImage` code (a
-   player's own region replaces it: es-MX shows Mexico's). `offer` is the
+   player's own region replaces it: pt-PT shows Portugal's). `offer` is the
    "also available" note in the language, copied from its dictionary's
-   translations of `OFFER_KEYS` (the test checks the copy). Its time zones in
-   `zones.ts` start nudging the day the entry is added.
-2. `es.ts`: copy `de.ts`'s shape: `export default mergeParts([{ messages }, places, …])`.
-   Start from the English keys in `de.ts` and its parts.
-3. `es/places.ts`: check `Intl.DisplayNames(["es"], { type: "region" })` for all
-   197 countries (`scripts/i18n.test.mjs` shows how) and override only what's
-   wrong, long or unstable; capitals and place names with standard Spanish forms.
-4. A glossary, `glossary-es.md`, before translating the games.
-5. Tests: copy the German blocks in `scripts/i18n.test.mjs` for Spanish.
-6. The About page note (`germanNote()` in `scripts/prerender.mjs`): add one for Spanish.
+   translations of `OFFER_KEYS` (the test checks the copy). Keep it `hidden`
+   until every part is done: its time zones in `zones.ts` start nudging, and
+   it joins the picker and the footer, the day `hidden` goes.
+2. `pt.ts`: copy `es.ts`'s shape, with every key of `de.ts`'s shell
+   translated. `pt-data.ts`: copy `es-data.ts`.
+3. `pt/places.ts`: check `Intl.DisplayNames(["pt"], { type: "region" })` for
+   all 197 countries and override only what's wrong, long or unstable;
+   aliases people type; capitals and place names with standard forms.
+4. `pt/games-a.ts` … `games-e.ts`, `pt/facts.ts`, `pt/content.ts`: empty
+   parts with the same header comments as German's. Each is filled with
+   exactly the keys (and `screens`) of its German counterpart; the test
+   enforces it.
+5. A glossary, `glossary-pt.md`, before translating the games.
+6. Language-specific helpers, where the language needs them: articles in
+   `countryCase.ts`, rules after filling in `grammar.ts`, typed spellings in
+   `places.ts`, language names in `utils/abroad.ts`, the Abroad games'
+   examples and posters (`*_SAMPLES_IN`, `GamePoster.tsx → STAMPS_IN`), the
+   words that don't tell a country apart (`countryNames.ts`, `DescribeItScreen.tsx`).
 
 Nothing else needs to change: detection, the picker, the top bar's button,
-the content pages' footer, `t()` and the matcher read the list.
+the content pages' footer and About page, `t()`, the tests and the matcher
+read the list.
 
 ## Rules for translators
+
+These are German's; each language's glossary (`glossary-es.md`) sets its own
+form of address, typography and terms.
 
 - Natural, correct German as a German speaker would write it for a game.
   Not word for word: carry the meaning and the tone.
@@ -181,28 +229,33 @@ the content pages' footer, `t()` and the matcher read the list.
   name in their usual form.
 - If you're unsure, write it down in the glossary's "Open questions".
 
-## Batches still to translate
+## Batches
 
-Each batch owns its files and its dictionary part, so batches can run in
-parallel without touching the same file. The shell (this wave) is done.
+Each batch owns its files and its dictionary part, so batches (and
+languages) can run in parallel without touching the same file. German is
+done; Spanish has its shell and places, and these parts to fill:
 
-- **A** (`de/games-a.ts`): learning and recall: the quiz engine, Flag Sets,
+- **A** (`games-a.ts`): learning and recall: the quiz engine, Flag Sets,
   Flashcards, Historical and Identity Flags, Province Roulette, Subdivision
   Stumper, Challenge Mode, Gauntlet, Fun Fact, World Cup, Capitals, Capital
-  Match, Geography, Continent Sort, Stat Clash, Pride Roulette, US City Flags,
-  Abroad, Native Names, Demonyms; the Achievements screen and the achievements'
-  text, Patch notes screen, Supporter, Restore; the quiz titles in `App.tsx`.
-- **B** (`de/games-b.ts`): the visual games and daily puzzles: Silhouette, The
+  Match, Geography, Continent Sort, Stat Clash, Pride Roulette, US City Flags;
+  the quiz titles in `App.tsx`.
+- **B** (`games-b.ts`): the visual games and daily puzzles: Silhouette, The
   Crop, The Peel, Tile Flipper, Build the Flag, GeoPaint, Sketch the Flag, Flag
   Outline, Frankenflag, Flag Fusion, Flag Bracket, Tier List, Odd One Out,
-  Lookalikes, Flag DNA, Flag Grid, Symbol Hunt, Flag Families, Spot the Error,
-  Flag Forgery, Connections, Flagle.
-- **C** (`de/games-c.ts`): maps, lore and collecting: Border Map, Border Path,
+  Lookalikes, Flag DNA, Flag Grid, Symbol Hunt, Flag Families, Spot the Error.
+- **C** (`games-c.ts`): maps, lore and collecting: Border Map, Border Path,
   Odd Border Out, Atlas, Guess the Language, Spoken Here, Whose Arms?, Real or
   Bot, Two Truths, Dead or Alive, Lineage, Flag Timeline, Higher / Lower,
-  Describe-It, Flag Gacha, Flag Identifier, Flag News; the Codex's entries
-  (country pages, history, cities, arms, Mega Codex), Progress Map and
+  Describe-It, Flag Gacha, Flag Identifier, Flag News; Progress Map and
   Subdivision Stats.
-- **D** (`de/games-d.ts`): Flag Studio (all its files and its design briefs),
+- **D** (`games-d.ts`): Flag Studio (all its files and its design briefs),
   Explore and posting to it, Edit profile, another player's profile and the
   friend buttons, and the account service's messages.
+- **E** (`games-e.ts`): Flagle, Connections, Flag Forgery; Abroad, Native
+  Names, Demonyms; the Codex's entries (country pages, history, cities, arms,
+  Mega Codex); the Quest log and achievements, Patch notes, Supporter,
+  Restore and the ad label.
+- **Facts** (`facts.ts`): every country's fun fact and tip.
+- **Content** (`content.ts`): Codex overviews, World Cup blurbs, Flag News
+  and Atlas hints and clues.

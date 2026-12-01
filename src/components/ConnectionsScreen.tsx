@@ -13,7 +13,7 @@ import { gameLink } from "../utils/resultShare"
 import { LineIcon } from "./icons"
 import FlagImage from "./FlagImage"
 import { unlockAchievement } from "../profile/achievements"
-import { t, msg, lang } from "../i18n"
+import { t, msg, lang, locale } from "../i18n"
 import { tr } from "../i18n/react"
 
 interface Props { onBack: () => void; onFinish?: () => void }
@@ -96,7 +96,7 @@ function arrives(n: number, day: string, today: string, countdown: string): stri
   const [y, mo, d] = day.split("-").map(Number)
   const date = new Date(y, mo - 1, d), now = new Date(today + "T12:00:00")
   if (Math.round((date.getTime() - now.getTime()) / 86_400_000) <= 1) return t("Puzzle #{n} arrives tomorrow, {countdown}.", { n, countdown })
-  const on = date.toLocaleDateString(lang() === "en" ? "en-GB" : lang(), { weekday: "short", day: "numeric", month: "short" })
+  const on = date.toLocaleDateString(lang() === "en" ? "en-GB" : locale(), { weekday: "short", day: "numeric", month: "short" })
   return t("Puzzle #{n} arrives on {date}, {countdown}.", { n, date: on, countdown })
 }
 

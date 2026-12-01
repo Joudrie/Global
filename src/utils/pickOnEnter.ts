@@ -4,7 +4,7 @@
 // another language (src/i18n) the country's name there counts too, so a German
 // player can type Österreich, Oesterreich, Osterreich or Austria.
 import { lang } from "../i18n"
-import { localNames, spellUmlauts } from "../i18n/places"
+import { localNames, typedSpellings } from "../i18n/places"
 
 /** Lowercase, strip accents and punctuation, collapse spaces. ß is ss. */
 export const normName = (s: string) => s
@@ -71,13 +71,14 @@ export const COUNTRY_ALIASES: Record<string, string[]> = {
 interface Named { name: string; code?: string }
 
 // Every folded name for one entry: its English name and aliases, then its
-// names in the language in use (each also with its umlauts spelt out).
+// names in the language in use (each also as typed without the language's own
+// letters: Oesterreich).
 // Remembered per entry, since a box checks every country on each key press.
 const NAMES = new WeakMap<Named, { lang: string; names: string[] }>()
 const namesOf = (x: Named) => {
   const seen = NAMES.get(x)
   if (seen?.lang === lang()) return seen.names
-  const local = x.code ? localNames(x.code).flatMap(n => [normName(n), normName(spellUmlauts(n))]) : []
+  const local = x.code ? localNames(x.code).flatMap(n => typedSpellings(n).map(normName)) : []
   const names = [...new Set([normName(x.name), ...((x.code && COUNTRY_ALIASES[x.code]) || []), ...local])]
   NAMES.set(x, { lang: lang(), names })
   return names

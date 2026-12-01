@@ -7,7 +7,7 @@ import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, AnswerMark } from "./gameUi"
-import { t, msg, lang, num } from "../i18n"
+import { t, msg, lang, locale, num } from "../i18n"
 import { nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
@@ -66,7 +66,7 @@ const fmt = (metric: Metric, code: string) => {
   if (metric === "pop") {
     if (v < 1) return t("{n} people", { n: grouped(Math.round(v * 1e6)) })
     const m = v % 1 ? v.toFixed(1) : String(v)
-    const shown = lang() === "en" ? m : Number(m).toLocaleString(lang(), { useGrouping: false, minimumFractionDigits: m.includes(".") ? 1 : 0 })
+    const shown = lang() === "en" ? m : Number(m).toLocaleString(locale(), { useGrouping: false, minimumFractionDigits: m.includes(".") ? 1 : 0 })
     return t("{n} M people", { n: shown })
   }
   const km2 = v * 1000
