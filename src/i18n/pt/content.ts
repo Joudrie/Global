@@ -747,9 +747,9 @@ const part: PackPart = {
       "Antes (ainda usada na ONU)",
     "Taliban flag":
       "Bandeira do Talibã",
-    "Flag of Afghanistan, before (still used at the un)":
+    "Flag of Afghanistan, before (still used at the UN)":
       "Bandeira do Afeganistão antes de 2021, ainda usada na ONU",
-    "Flag of Afghanistan, taliban flag":
+    "Flag of Afghanistan, the Taliban flag":
       "A bandeira do Talibã no Afeganistão",
     // mississippi-2021
     "Mississippi adopts the magnolia flag":
@@ -900,6 +900,17 @@ const part: PackPart = {
       "A Suazilândia ainda aparece com o nome antigo. Ela virou Essuatíni em 19 de abril de 2018, o que dá um limite superior. Juntas, essas pistas sugerem mais ou menos 2011–18.",
     "Macedonia has not yet become North Macedonia. The new name took effect in February 2019.":
       "A Macedônia ainda não virou Macedônia do Norte. O novo nome passou a valer em fevereiro de 2019.",
+    // Flag News sources (shown under each story)
+    "AP (via WJLA)": "AP (via WJLA)",
+    "Alwihda Info (French)": "Alwihda Info (em francês)",
+    "Banque des Territoires (French)": "Banque des Territoires (em francês)",
+    "Constitutional Declaration, Article 6": "Declaração Constitucional, artigo 6",
+    "El Heraldo (Spanish)": "El Heraldo (em espanhol)",
+    "El Heraldo: the September 2026 bill (Spanish)": "El Heraldo: o projeto de lei de setembro de 2026 (em espanhol)",
+    "Estrategia y Negocios (Spanish)": "Estrategia y Negocios (em espanhol)",
+    "French Senate: the bill (French)": "Senado da França: o projeto de lei (em francês)",
+    "La Prensa (Spanish)": "La Prensa (em espanhol)",
+    "Le360 Afrique (French)": "Le360 Afrique (em francês)",
   },
 }
 
