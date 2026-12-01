@@ -716,7 +716,7 @@ const part: PackPart = {
   "Brief done!": "¡Reto completado!",
   "{n} days in a row": "{n} días seguidos",
   "Save it": "Guardarla",
-  "Start over": "Empezar de nuevo",
+  "Start over": "Reiniciar",
   "Start this brief": "Empezar este reto",
   "a blank {layout} layout": "el modelo “{layout}”",
   "Puts a fresh copy of {start} on the flag. Undo brings this one back.": "Vuelve a cargar {start} desde cero. “Deshacer” recupera esta bandera.",
