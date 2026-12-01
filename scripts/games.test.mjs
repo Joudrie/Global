@@ -505,6 +505,41 @@ test('Flag Gacha saves: old saves read as before, junk is cleaned, unknown field
   for (const junk of [null, 5, 'x', []]) assert.deepEqual(G.readGacha(junk).collected, [])
 })
 
+test('Flag Gacha sign-up bonus: 5 pulls once, for a signed-in player only', () => {
+  assert.equal(G.SIGNUP_BONUS_PULLS, 5)
+  const s = blank({ collected: ['FR'] })
+  assert.equal(G.bonusLeft(s), 0)
+  assert.equal(G.hadSignupBonus(s), false)
+  assert.equal(G.grantSignupBonus(s, false), null, 'signed out: no bonus')
+  const got = G.grantSignupBonus(s, true)
+  assert.equal(got.bonusGot, 5)
+  assert.equal(G.bonusLeft(got), 5)
+  assert.deepEqual(got.collected, ['FR'], 'nothing else changes')
+  assert.equal(G.grantSignupBonus(got, true), null, 'once: signing in again gives nothing')
+  // Spending: one at a time, never below none, and spent pulls aren't given back.
+  let t = got
+  for (let i = 0; i < 5; i++) t = G.spendBonus(t)
+  assert.equal(G.bonusLeft(t), 0)
+  assert.equal(t.bonusUsed, 5)
+  assert.equal(G.spendBonus(t), null)
+  assert.equal(G.grantSignupBonus(t, true), null, 'all spent: still had it')
+  // Signed out later, the save (on the device) still has it: no second bonus.
+  assert.equal(G.grantSignupBonus(G.readGacha(JSON.parse(JSON.stringify(t))), true), null)
+  // Read from storage: counts cleaned like spares, unknown values never crash.
+  assert.equal(G.bonusLeft(G.readGacha({ bonusGot: 5, bonusUsed: 2 })), 3)
+  assert.equal(G.bonusLeft(G.readGacha({ bonusGot: 'x', bonusUsed: -1 })), 0)
+  assert.equal(G.bonusLeft(G.readGacha({ bonusGot: 5, bonusUsed: 9 })), 0)
+  // The screen gives it once the account has synced, and only signed in.
+  const screen = fs.readFileSync(path.join(ROOT, 'src/components/FlagGachaScreen.tsx'), 'utf8')
+  assert.match(screen, /const synced = signedIn && account\?\.status === "synced"/)
+  assert.match(screen, /grantSignupBonus\(load\(\), true\)/)
+  assert.match(screen, /\+\{SIGNUP_BONUS_PULLS\} bonus pulls for connecting your email/)
+  assert.match(screen, /Sign in to get \{SIGNUP_BONUS_PULLS\} bonus pulls/)
+  assert.match(screen, /const offerBonus = signedOut && accountsConfigured\(\) && accountsVisible\(\) && !hadSignupBonus\(save\)/)
+  assert.match(screen, /<AccountCard compact \/>/, 'the same sign-in as the You tab and Settings')
+  assert.match(screen, /spend === "bonus" \? spendBonus\(now\)/)
+})
+
 test('Flag Gacha rarity: fixed, every album has legendary flags, and about 28% rare', () => {
   for (const a of G.ALBUMS) {
     const r = a.codes.map(c => G.rarityOf(a.id, c))

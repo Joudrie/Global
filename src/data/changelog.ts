@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Flag Gacha: more flags, less clutter",
+    items: [
+      "Bigger flags in your albums, with small album buttons in one row and your badges tucked into a single line.",
+      "Connect your email and get 5 bonus pulls, once per account.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Quest log",
     items: [
       "See how close you are to every achievement: a bar and a count for each one, nearest to done first.",

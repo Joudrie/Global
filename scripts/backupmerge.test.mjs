@@ -322,6 +322,36 @@ test('gacha albums: every flag in every album, spare counts the higher, this dev
   assert.match(ruleFor(key).note, /album/)
 })
 
+test('gacha sign-up bonus: a sync never gives it twice or hands back a pull spent', async () => {
+  const key = 'globalio_gacha'
+  const G = await src('utils/gacha.ts')
+  const day = { xp: 0, tokens: 0, lastDaily: '2026-12-01' }
+  const sync = (a, b) => P(merge({ [key]: S(a) }, { [key]: S(b) })[key])
+  // Signed in on the phone: the bonus, then two of it spent.
+  const phone = G.spendBonus(G.spendBonus(G.grantSignupBonus(G.readGacha({ collected: ['FR'], ...day }), true)))
+  assert.equal(G.bonusLeft(phone), G.SIGNUP_BONUS_PULLS - 2)
+  // The laptop gave the bonus too before the two had synced: still one bonus.
+  const laptop = G.grantSignupBonus(G.readGacha({ collected: ['DE'], ...day }), true)
+  const [ab, ba] = both(key, S(phone), S(laptop)).map(P)
+  assert.deepEqual(ab, ba, 'the same either way round')
+  assert.equal(ab.bonusGot, G.SIGNUP_BONUS_PULLS, 'given once, not twice')
+  assert.equal(ab.bonusUsed, 2, 'the pulls spent stay spent')
+  assert.equal(G.bonusLeft(G.readGacha(ab)), 3)
+  assert.equal(G.grantSignupBonus(G.readGacha(ab), true), null, 'after the sync, nothing more to give')
+  // A new device (nothing on it) takes the account's counts, so it gives nothing.
+  const fresh = sync(G.readGacha({}), phone)
+  assert.equal(G.grantSignupBonus(G.readGacha(fresh), true), null)
+  assert.equal(G.bonusLeft(G.readGacha(fresh)), 3)
+  // The account's older copy (before the pulls) can't undo them.
+  assert.equal(sync(phone, G.grantSignupBonus(G.readGacha({}), true)).bonusUsed, 2)
+  // An old save without the counts: they stay out, exactly as before.
+  assert.ok(!('bonusGot' in sync({ collected: ['A'], ...day }, { collected: ['B'], ...day })))
+  // Junk never beats a real count.
+  assert.equal(sync({ ...phone, bonusGot: 'lots', bonusUsed: -9 }, phone).bonusUsed, 2)
+  assertIdempotent({ [key]: S(phone) }, { [key]: S(laptop) })
+  assert.match(ruleFor(key).note, /bonus/)
+})
+
 test('Flag Studio: every design, newer edit wins, the open one stays', () => {
   const key = 'globalio_flagstudio_v1'
   const local = S({ current: null, saved: [design('a', 'A new', 900), design('b', 'B', 100)] })
