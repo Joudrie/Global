@@ -636,7 +636,7 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
       // Northern
       { code: "US", name: "United States", emoji: "🇺🇸", subTitle: "50 States, DC + 5 Territories", subRegions: US_STATES, locked: false },
       { code: "CA", name: "Canada", emoji: "🇨🇦", subTitle: "13 Provinces & Territories", subRegions: CA_PROVINCES, locked: false },
-      { code: "MX", name: "Mexico", emoji: "🇲🇽", subTitle: "32 States", subRegions: MX_STATES, locked: false },
+      { code: "MX", name: "Mexico", emoji: "🇲🇽", subTitle: "31 States + Mexico City", subRegions: MX_STATES, locked: false },
       // Central America
       { code: "BZ", name: "Belize", emoji: "🇧🇿", subTitle: "6 Districts", subRegions: BZ_DISTRICTS, locked: true },
       { code: "GT", name: "Guatemala", emoji: "🇬🇹", subTitle: "22 Departments", subRegions: GT_DEPARTMENTS, locked: false },
@@ -657,7 +657,7 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
     countries: [
       { code: "CU", name: "Cuba", emoji: "🇨🇺", subTitle: "15 Provinces", subRegions: CU_PROVINCES, locked: false },
       { code: "HT", name: "Haiti", emoji: "🇭🇹", subTitle: "10 Departments", subRegions: HT_DEPARTMENTS, locked: false },
-      { code: "DO", name: "Dominican Republic", emoji: "🇩🇴", subTitle: "32 Provinces", subRegions: DO_PROVINCES, locked: false },
+      { code: "DO", name: "Dominican Republic", emoji: "🇩🇴", subTitle: "31 Provinces + National District", subRegions: DO_PROVINCES, locked: false },
 
       // ── Jamaica (14 parishes, in 3 historic counties) ────────────────────
       {
@@ -870,8 +870,8 @@ export const CHALLENGE_CONTINENTS: ChallengeContinent[] = [
     emoji: "🌎",
     locked: false,
     countries: [
-      { code: "BR", name: "Brazil", emoji: "🇧🇷", subTitle: "27 States", subRegions: BR_STATES, locked: false },
-      { code: "AR", name: "Argentina", emoji: "🇦🇷", subTitle: "24 Provinces", subRegions: AR_PROVINCES, locked: false },
+      { code: "BR", name: "Brazil", emoji: "🇧🇷", subTitle: "26 States + Federal District", subRegions: BR_STATES, locked: false },
+      { code: "AR", name: "Argentina", emoji: "🇦🇷", subTitle: "23 Provinces + Buenos Aires City", subRegions: AR_PROVINCES, locked: false },
       { code: "CO", name: "Colombia", emoji: "🇨🇴", subTitle: "32 Departments", subRegions: CO_DEPARTMENTS, locked: false },
       { code: "VE", name: "Venezuela", emoji: "🇻🇪", subTitle: "23 States + Capital District", subRegions: VE_STATES, locked: false },
       { code: "PE", name: "Peru", emoji: "🇵🇪", subTitle: "25 Regions", subRegions: PE_REGIONS, locked: false },

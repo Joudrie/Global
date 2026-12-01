@@ -43,7 +43,7 @@ interface ChallengeQ {
   correctIndex: number
 }
 
-/** A country's "32 States" line in the language in use. Where two countries
+/** A country's "31 States + Mexico City" line in the language in use. Where two countries
  *  share an English line but not a German one (Germany's and Palau's
  *  "16 States": Länder and Staaten), the country's own entry, "DE · 16 States",
  *  comes first. */

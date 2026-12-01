@@ -400,22 +400,19 @@ const part: PackPart = {
     //    countries share the English line (ChallengeScreen → unitsLine).
     //    The terms Portuguese uses for each country's divisions: Japan's
     //    "prefeituras", Poland's "voivodias", Sweden's, Norway's and
-    //    Croatia's "condados", Romania's "distritos". A line used by one
-    //    country only says what it really has (Brazil: 26 estados + DF). ──
+    //    Croatia's "condados", Romania's "distritos". ──
     "50 States, DC + 5 Territories": "50 estados, D.C. + 5 territórios",
     "13 Provinces & Territories": "13 províncias e territórios",
-    // Mexico only: 31 states and Mexico City.
-    "32 States": "31 estados + Cidade do México",
+    "31 States + Mexico City": "31 estados + Cidade do México",
     "22 Departments": "22 departamentos",
     "18 Departments": "18 departamentos",
     "14 Departments": "14 departamentos",
     "17 Departments": "17 departamentos",
     "7 Provinces": "7 províncias",
     "10 Provinces": "10 províncias",
-    // The Dominican Republic only: 31 provinces and the Distrito Nacional.
-    "32 Provinces": "31 províncias + Distrito Nacional",
-    // Brazil only: 26 states and the Federal District, as every Brazilian learns it.
-    "27 States": "26 estados + Distrito Federal",
+    "31 Provinces + National District": "31 províncias + Distrito Nacional",
+    "26 States + Federal District": "26 estados + Distrito Federal",
+    "23 Provinces + Buenos Aires City": "23 províncias + Cidade de Buenos Aires",
     "24 Provinces": "24 províncias",
     "32 Departments": "32 departamentos",
     "23 States + Capital District": "23 estados + Distrito Capital",
