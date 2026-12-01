@@ -4,6 +4,7 @@ import type { AbroadKind } from "../ui/registry"
 import { T } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ABROAD_STYLES, Segmented } from "./AbroadScreen"
+import { t, msg } from "../i18n"
 
 /* Abroad — Countries Abroad and Cities Abroad as one game. The start screen
    opens with a Countries / Cities switch; each switch is the old game, with
@@ -19,7 +20,7 @@ import { ABROAD_STYLES, Segmented } from "./AbroadScreen"
 const loadCountries = () => import("./CountriesAbroadScreen")
 const loadCities = () => import("./CitiesAbroadScreen")
 const SCREENS = { countries: lazy(loadCountries), cities: lazy(loadCities) }
-const NOUN: Record<AbroadKind, string> = { countries: "countries", cities: "cities" }
+const LOADING: Record<AbroadKind, string> = { countries: msg("Loading the countries…"), cities: msg("Loading the cities…") }
 
 const KIND_KEY = "globalio_abroad_prefs"
 function loadKind(): AbroadKind {
@@ -42,30 +43,30 @@ export default function AbroadGameScreen({ initialKind, onBack, onFinish }: Prop
     saveKind(next)
   }
   const switcher = (
-    <Segmented id="abroad-kind" label="Names of" value={kind} onChange={choose}
-      options={[{ id: "countries", label: "Countries" }, { id: "cities", label: "Cities" }]} />
+    <Segmented id="abroad-kind" label={t("Names of")} value={kind} onChange={choose}
+      options={[{ id: "countries", label: t("Countries") }, { id: "cities", label: t("Cities") }]} />
   )
   const Screen = SCREENS[kind]
   return (
-    <Suspense fallback={<Loading switcher={switcher} onBack={onBack} noun={NOUN[kind]} />}>
-      <Screen key={kind} title="Abroad" switcher={switcher} onBack={onBack} onFinish={onFinish} />
+    <Suspense fallback={<Loading switcher={switcher} onBack={onBack} text={t(LOADING[kind])} />}>
+      <Screen key={kind} title={msg("Abroad")} switcher={switcher} onBack={onBack} onFinish={onFinish} />
     </Suspense>
   )
 }
 
 /* While a switch's names load: the same header, the switch, and a plain
    status in the poster's place, so nothing jumps when they arrive. */
-function Loading({ switcher, onBack, noun }: { switcher: ReactNode; onBack: () => void; noun: string }) {
+function Loading({ switcher, onBack, text }: { switcher: ReactNode; onBack: () => void; text: string }) {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
       <style>{ABROAD_STYLES}</style>
-      <ScreenHeader title="Abroad" onBack={onBack} />
+      <ScreenHeader title={t("Abroad")} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         {switcher}
         <div role="status" aria-busy="true"
           style={{ height: 112, borderRadius: 16, border: `1px solid ${T.line}`, background: T.surfaceHi,
             display: "flex", alignItems: "center", justifyContent: "center", color: T.muted, fontSize: 13 }}>
-          Loading the {noun}…
+          {text}
         </div>
       </div>
     </div>

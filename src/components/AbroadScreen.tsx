@@ -9,6 +9,7 @@ import { ScreenHeader } from "./ui"
 import { AnswerMark, PrimaryButton, ResultCard, ResultDots, ResultHeader, SecondaryButton, answerTone, answerWords } from "./gameUi"
 import { GamePoster } from "./GamePoster"
 import { unlockAchievement } from "../profile/achievements"
+import { t, msg, lang } from "../i18n"
 
 /* The screen of the Abroad games: Abroad (its Countries and Cities switches,
    see AbroadGameScreen), Native Names and Demonyms. A place's name as some language writes it
@@ -20,9 +21,16 @@ import { unlockAchievement } from "../profile/achievements"
    screen its names, copy and rules as an AbroadGame.
 
    The start screen is one tap: the answer switch keeps its last setting, and
-   tapping a difficulty starts the game. */
+   tapping a difficulty starts the game.
 
-/** What makes one Abroad game itself. */
+   In another language the game's text is translated (its strings are marked
+   with msg() in each game's file and t() here), the languages are named in
+   it (languageName), and each game's rounds answer in it where it can
+   (utils/countryNames.ts, utils/citiesAbroad.ts; Demonyms keeps the English
+   words it asks for). */
+
+/** What makes one Abroad game itself. Its text is English, marked with
+ *  msg() where it's written and translated here. */
 export interface AbroadGame {
   id: string                            // registry id: the poster and the saved settings and bests
   title: string                         // "Cities Abroad"
@@ -30,12 +38,16 @@ export interface AbroadGame {
   blurb: string
   noun: string                          // "city"
   plural: string                        // "cities"
+  cardLabel: string                     // the card, read aloud: "The city to name"
+  outOf: string                         // a game that ran out of rounds: "Out of cities"
   field: GuessField                     // the answer box: nothing in it may mention a name (iOS AutoFill)
   samples: Record<Tier, { name: string; lang: string }>
+  /** Examples for another language, where `samples` are its own names (Wien). */
+  localSamples?: Record<string, Record<Tier, { name: string; lang: string }>>
   languages: Record<string, string>
   rounds: (tier: Tier, rng: () => number) => AbroadRound[]
   typingNote?: string                   // under the answer switch, instead of "Small slips in spelling still count."
-  choicesLabel?: string                 // the four choices, read aloud
+  choicesLabel: string                  // the four choices, read aloud
 }
 export type { AbroadRound }
 
@@ -51,11 +63,11 @@ const ACC = ACCENT.drill
 const PRESS_MS = 240 // how long a tapped difficulty shows its fill before round 1
 
 const TIER_META: Record<Tier, { label: string; color: string }> = {
-  easy:   { label: "Easy",   color: T.green },
-  medium: { label: "Medium", color: T.gold },
-  hard:   { label: "Hard",   color: T.danger },
+  easy:   { label: msg("Easy"),   color: T.green },
+  medium: { label: msg("Medium"), color: T.gold },
+  hard:   { label: msg("Hard"),   color: T.danger },
 }
-const MODE_LABEL: Record<AnswerMode, string> = { type: "Type it", choice: "4 choices" }
+const MODE_LABEL: Record<AnswerMode, string> = { type: msg("Type it"), choice: msg("4 choices") }
 
 // Storage can be missing or throw (private windows); the game works without it.
 // Each game keeps its own: globalio_<id>_prefs ({ mode, tier } last chosen) and
@@ -77,7 +89,9 @@ const loadBest = (g: AbroadGame): Record<string, number> => {
 
 const langsOf = (g: AbroadGame, n: AbroadEntry, max = 3) => listLanguages(n.langs, g.languages, max)
 // "Benetke — Slovenian for Venice, Italy"; "Москва (Moskva) — Russian for Moscow, Russia"
-const learnLine = (g: AbroadGame, r: AbroadRound) => r.learn ?? `${r.entry.name}${r.entry.roman ? ` (${r.entry.roman})` : ""} — ${langsOf(g, r.entry)} for ${r.learnAs}`
+const learnLine = (g: AbroadGame, r: AbroadRound) => r.learn ?? t("{name} — {languages} for {place}", {
+  name: `${r.entry.name}${r.entry.roman ? ` (${r.entry.roman})` : ""}`, languages: langsOf(g, r.entry), place: r.learnAs,
+})
 const endStop = (s: string) => (/[.!?]["”]?$/.test(s) ? s : `${s}.`)
 
 // Visually hidden, still read aloud.
@@ -165,6 +179,7 @@ function Start({ abroad, prefs, onMode, onStart, onBack, switcher }:
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
   const best = loadBest(abroad)
   const field = abroad.field
+  const samples = abroad.localSamples?.[lang()] ?? abroad.samples
 
   const press = (t: Tier) => {
     if (pressed) return
@@ -175,7 +190,7 @@ function Start({ abroad, prefs, onMode, onStart, onBack, switcher }:
 
   return (
     <>
-      <ScreenHeader title={abroad.title} onBack={onBack} />
+      <ScreenHeader title={t(abroad.title)} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         {switcher}
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -183,41 +198,41 @@ function Start({ abroad, prefs, onMode, onStart, onBack, switcher }:
             <GamePoster id={abroad.id} accent={ACC} />
           </div>
           <div>
-            <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>{abroad.headline}</h2>
-            <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: T.muted }}>{abroad.blurb}</p>
+            <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>{t(abroad.headline)}</h2>
+            <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: T.muted }}>{t(abroad.blurb)}</p>
           </div>
         </section>
 
         <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <Segmented id="ca-mode" label="Answer" value={prefs.mode} onChange={m => onMode(m as AnswerMode)} disabled={!!pressed}
-            options={(["type", "choice"] as AnswerMode[]).map(m => ({ id: m, label: MODE_LABEL[m] }))} />
-          <p style={{ margin: 0, fontSize: 13, color: T.muted }}>{abroad.typingNote ?? "Typing scores double. Small slips in spelling still count."}</p>
+          <Segmented id="ca-mode" label={t("Answer")} value={prefs.mode} onChange={m => onMode(m as AnswerMode)} disabled={!!pressed}
+            options={(["type", "choice"] as AnswerMode[]).map(m => ({ id: m, label: t(MODE_LABEL[m]) }))} />
+          <p style={{ margin: 0, fontSize: 13, color: T.muted }}>{t(abroad.typingNote ?? msg("Typing scores double. Small slips in spelling still count."))}</p>
         </section>
 
         <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>Difficulty · tap to start</div>
+          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{t("Difficulty · tap to start")}</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
-            {TIERS.map(t => {
-              const m = TIER_META[t]
-              const on = pressed === t
-              const b = best[bestKey(t, prefs.mode)]
-              const last = prefs.tier === t
+            {TIERS.map(tier => {
+              const m = TIER_META[tier]
+              const on = pressed === tier
+              const b = best[bestKey(tier, prefs.mode)]
+              const last = prefs.tier === tier
               return (
-                <div key={t} style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-                  <button type="button" onClick={() => press(t)} disabled={!!pressed && !on} data-on={on || undefined}
-                    aria-label={`Start ${m.label}${last ? ", last played" : ""}${b !== undefined ? `, best ${b}` : ""}`}
+                <div key={tier} style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+                  <button type="button" onClick={() => press(tier)} disabled={!!pressed && !on} data-on={on || undefined}
+                    aria-label={[t("Start {level}", { level: t(m.label) }), last && t("last played"), b !== undefined && t("best {n}", { n: b })].filter(Boolean).join(", ")}
                     className="ca-tap ca-tier"
                     style={{ minHeight: 96, padding: "12px 8px", borderRadius: 12, cursor: pressed ? "default" : "pointer",
                       display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, textAlign: "center",
                       background: on ? m.color : T.surface, border: `1px solid ${on ? m.color : T.line}`, color: on ? T.onAccent : T.text }}>
                     <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span aria-hidden style={{ width: 8, height: 8, borderRadius: 999, background: on ? T.onAccent : m.color }} />
-                      <span className="geo-display" style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.1 }}>{m.label}</span>
+                      <span className="geo-display" style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.1 }}>{t(m.label)}</span>
                     </span>
-                    <span lang={abroad.samples[t].lang} style={{ fontSize: 13, color: on ? T.onAccent : T.muted, fontFamily: FONT.display, overflowWrap: "anywhere" }}>{abroad.samples[t].name}</span>
-                    <span className="geo-mono" style={{ fontSize: 12, color: on ? T.onAccent : T.dim }}>{b !== undefined ? `Best ${b}` : "Best —"}</span>
+                    <span lang={samples[tier].lang} style={{ fontSize: 13, color: on ? T.onAccent : T.muted, fontFamily: FONT.display, overflowWrap: "anywhere" }}>{samples[tier].name}</span>
+                    <span className="geo-mono" style={{ fontSize: 12, color: on ? T.onAccent : T.dim }}>{b !== undefined ? t("Best {n}", { n: b }) : t("Best —")}</span>
                   </button>
-                  <span aria-hidden className="geo-micro" style={{ fontSize: 10, textAlign: "center", color: last ? T.muted : "transparent" }}>Last played</span>
+                  <span aria-hidden className="geo-micro" style={{ fontSize: 10, textAlign: "center", color: last ? T.muted : "transparent" }}>{t("Last played")}</span>
                 </div>
               )
             })}
@@ -262,7 +277,7 @@ export const ABROAD_STYLES = STYLES
 /* ── Three strikes in the header: hollow until used (Spoken Here uses it too). */
 export function Strikes({ used }: { used: number }) {
   return (
-    <span role="img" aria-label={`${used} of ${STRIKES} strikes`} style={{ display: "inline-flex", gap: 4, flexShrink: 0 }}>
+    <span role="img" aria-label={t("{n} of {total} strikes", { n: used, total: STRIKES })} style={{ display: "inline-flex", gap: 4, flexShrink: 0 }}>
       {Array.from({ length: STRIKES }, (_, i) => {
         const on = i < used
         return (
@@ -340,23 +355,23 @@ function Play({ abroad, game, onBack, onDone }: { abroad: AbroadGame; game: Game
 
   const onSubmit = (e: FormEvent) => { e.preventDefault(); submit(typed, r.judge(typed)) }
   const verdict = !answer ? "" : answer.correct
-    ? (answer.misspelt ? `Right — it's spelled ${r.answer} · +${answer.points}` : `Right · +${answer.points}`)
-    : answer.vague ? `Which one? It's ${r.answer}` : answer.near ? `Almost — it's spelled ${r.answer}` : `It's ${r.answer}`
-  const strikeLine = answer && !answer.correct ? (strikes >= STRIKES ? "Third strike: game over." : `Strike ${strikes} of ${STRIKES}.`) : ""
+    ? (answer.misspelt ? t("Right — it's spelled {answer} · +{points}", { answer: r.answer, points: answer.points }) : t("Right · +{points}", { points: answer.points }))
+    : answer.vague ? t("Which one? It's {answer}", { answer: r.answer }) : answer.near ? t("Almost — it's spelled {answer}", { answer: r.answer }) : t("It's {answer}", { answer: r.answer })
+  const strikeLine = answer && !answer.correct ? (strikes >= STRIKES ? t("Third strike: game over.") : t("Strike {n} of {total}.", { n: strikes, total: STRIKES })) : ""
   const aside = answer ? r.aside?.(answer.given) ?? null : null
 
   return (
     <>
-      <ScreenHeader title={abroad.title} subtitle={`${m.label} · ${right}/${TARGET} right · ${score} pts`} onBack={onBack}
+      <ScreenHeader title={t(abroad.title)} subtitle={t("{level} · {n}/{total} right · {points} pts", { level: t(m.label), n: right, total: TARGET, points: score })} onBack={onBack}
         right={<Strikes used={strikes} />} />
-      <div role="progressbar" aria-label="Right answers" aria-valuemin={0} aria-valuemax={TARGET} aria-valuenow={right}
-        aria-valuetext={`${right} of ${TARGET} right`}
+      <div role="progressbar" aria-label={t("Right answers")} aria-valuemin={0} aria-valuemax={TARGET} aria-valuenow={right}
+        aria-valuetext={t("{n} of {total} right", { n: right, total: TARGET })}
         style={{ margin: "0 16px", height: 4, borderRadius: 999, background: T.line, overflow: "hidden" }}>
         <div className="ca-bar" style={{ height: "100%", width: `${(right / TARGET) * 100}%`, background: m.color }} />
       </div>
       {/* One live region for the round and its result, so both are read aloud. */}
       <div aria-live="polite" style={srOnly}>
-        {answer ? `${verdict}. ${strikeLine} ${aside ? `${aside} ` : ""}${endStop(learnLine(abroad, r))}` : `${r.spoken ?? `${r.entry.name}, in ${langsOf(abroad, r.entry)}`}. Worth ${worth} points.`}
+        {answer ? `${verdict}. ${strikeLine} ${aside ? `${aside} ` : ""}${endStop(learnLine(abroad, r))}` : `${r.spoken ?? t("{name}, in {languages}", { name: r.entry.name, languages: langsOf(abroad, r.entry) })}. ${t("Worth {n} points.", { n: worth })}`}
       </div>
 
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "12px 16px 32px", gap: 12 }}>
@@ -364,9 +379,9 @@ function Play({ abroad, game, onBack, onDone }: { abroad: AbroadGame; game: Game
 
         {mode === "type" ? (
           <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <label htmlFor={field.id} style={srOnly}>{field.label}</label>
+            <label htmlFor={field.id} style={srOnly}>{t(field.label)}</label>
             <input id={field.id} ref={inputRef} className="ca-input" value={answered ? answer.given : typed} readOnly={answered}
-              onChange={e => setTyped(e.target.value)} placeholder={field.placeholder} autoComplete={field.autoComplete}
+              onChange={e => setTyped(e.target.value)} placeholder={t(field.placeholder)} autoComplete={field.autoComplete}
               autoCorrect={field.autoCorrect} autoCapitalize={field.autoCapitalize} spellCheck={field.spellCheck}
               enterKeyHint={field.enterKeyHint} aria-invalid={answered && !answer.correct ? true : undefined}
               style={{ width: "100%", height: 52, padding: "0 16px", borderRadius: 12, fontSize: 17, fontWeight: 600, color: T.text, background: T.surface,
@@ -374,13 +389,13 @@ function Play({ abroad, game, onBack, onDone }: { abroad: AbroadGame; game: Game
             {!answered && (
               <div style={{ display: "flex", gap: 8 }}>
                 <HintButton used={hinted} onClick={() => { setHinted(true); inputRef.current?.focus({ preventScroll: true }) }} />
-                <PrimaryButton type="submit" accent={ACC} disabled={!typed.trim()} style={{ flex: 1, width: "auto" }}>Check</PrimaryButton>
+                <PrimaryButton type="submit" accent={ACC} disabled={!typed.trim()} style={{ flex: 1, width: "auto" }}>{t("Check")}</PrimaryButton>
               </div>
             )}
           </form>
         ) : (
           <>
-            <div role="group" aria-label={abroad.choicesLabel ?? `Choose the ${abroad.noun} in English`} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <div role="group" aria-label={t(abroad.choicesLabel)} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               {r.choices.map((c, i) => {
                 const isRight = r.isRight(c)
                 const look = !answered ? "idle" : isRight ? "right" : picked === c ? "wrong" : "off"
@@ -422,7 +437,7 @@ function Play({ abroad, game, onBack, onDone }: { abroad: AbroadGame; game: Game
               </div>
             </div>
             <div ref={nextWrap}>
-              <PrimaryButton accent={ACC} onClick={next}>{over ? "See results" : "Next"}</PrimaryButton>
+              <PrimaryButton accent={ACC} onClick={next}>{over ? t("See results") : t("Next")}</PrimaryButton>
             </div>
           </div>
         )}
@@ -440,13 +455,13 @@ function NameCard({ abroad, round, hinted, worth }: { abroad: AbroadGame; round:
   const size = Math.min(entry.name.length > 22 ? 26 : entry.name.length > 14 ? 32 : 40,
     longest > 17 ? 22 : longest > 14 ? 26 : longest > 11 ? 30 : longest > 9 ? 34 : 40)
   return (
-    <section className="ca-in" aria-label={`The ${abroad.noun} to name`}
+    <section className="ca-in" aria-label={t(abroad.cardLabel)}
       style={{ padding: "16px 16px 20px", borderRadius: 16, background: T.surface, border: `1px solid ${T.line}`, textAlign: "center",
         display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
       <div style={{ alignSelf: "stretch", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-        <span className="geo-micro" style={{ fontSize: 11, color: T.muted, textAlign: "left", minWidth: 0 }}>{round.prompt ?? `in ${langsOf(abroad, entry)}`}</span>
+        <span className="geo-micro" style={{ fontSize: 11, color: T.muted, textAlign: "left", minWidth: 0 }}>{round.prompt ?? t("in {languages}", { languages: langsOf(abroad, entry) })}</span>
         <span className="geo-mono" aria-hidden style={{ flexShrink: 0, fontSize: 12, color: T.muted, fontVariantNumeric: "tabular-nums" }}>
-          {worth !== null ? `${worth} pts` : ""}
+          {worth !== null ? t("{n} pts", { n: worth }) : ""}
         </span>
       </div>
       <p lang={lang} className="geo-display" style={{ margin: 0, fontSize: size, fontWeight: 700, lineHeight: 1.15, color: T.text, overflowWrap: "anywhere", hyphens: "auto" }}>
@@ -455,7 +470,7 @@ function NameCard({ abroad, round, hinted, worth }: { abroad: AbroadGame; round:
       {round.context && <p style={{ margin: 0, fontSize: 15, color: T.muted, fontWeight: 500, overflowWrap: "anywhere" }}>{round.context}</p>}
       {entry.roman && (
         <p style={{ margin: 0, fontSize: 17, color: T.muted, fontWeight: 500, overflowWrap: "anywhere" }}>
-          <span style={srOnly}>In Latin letters: </span><span lang={`${lang}-Latn`}>{entry.roman}</span>
+          <span style={srOnly}>{t("In Latin letters:")} </span><span lang={`${lang}-Latn`}>{entry.roman}</span>
         </p>
       )}
       {hinted && <p className="ca-fade" style={{ margin: 0, fontSize: 14, color: ACC, fontWeight: 600 }}>{round.hint}</p>}
@@ -466,12 +481,12 @@ function NameCard({ abroad, round, hinted, worth }: { abroad: AbroadGame; round:
 function HintButton({ used, onClick, wide = false }: { used: boolean; onClick: () => void; wide?: boolean }) {
   return (
     <button type="button" onClick={onClick} disabled={used} className="ca-tap ca-hint"
-      aria-label={used ? "Hint used" : "Hint, for half points"}
+      aria-label={used ? t("Hint used") : t("Hint, for half points")}
       style={{ height: 52, padding: "0 16px", borderRadius: 12, flexShrink: 0, width: wide ? "100%" : "auto",
         display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 14, fontWeight: 600,
         background: used ? T.surfaceHi : T.surface, border: `1px solid ${used ? T.line : tint(ACC, 0.4)}`, color: used ? T.dim : ACC,
         cursor: used ? "default" : "pointer" }}>
-      <Lightbulb size={16} strokeWidth={1.8} aria-hidden /> {used ? "Hint used" : "Hint · half points"}
+      <Lightbulb size={16} strokeWidth={1.8} aria-hidden /> {used ? t("Hint used") : t("Hint · half points")}
     </button>
   )
 }
@@ -489,20 +504,20 @@ function Result({ abroad, game, outcome, onBack, onAgain, onChange }:
 
   return (
     <>
-      <ScreenHeader title={abroad.title} subtitle={`Results · ${TIER_META[tier].label} · ${MODE_LABEL[mode]}`} onBack={onBack} />
+      <ScreenHeader title={t(abroad.title)} subtitle={t("Results · {level} · {mode}", { level: t(TIER_META[tier].label), mode: t(MODE_LABEL[mode]) })} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
-        <ResultCard share={{ id: abroad.id, score: `${right} right`, points: score, details: [TIER_META[tier].label, MODE_LABEL[mode]], rounds: answers.map(a => a.correct) }}>
+        <ResultCard share={{ id: abroad.id, score: t("{n} right", { n: right }), points: score, details: [t(TIER_META[tier].label), t(MODE_LABEL[mode])], rounds: answers.map(a => a.correct) }}>
           <ResultHeader icon={won ? "trophy" : "x"} accent={won ? T.gold : T.danger}
-            eyebrow={beat ? "New best" : won ? "Ten right" : strikes >= STRIKES ? "Three strikes" : `Out of ${abroad.plural}`}
-            title={won ? `You made it: ${score} points` : `Out with ${right} right`}
+            eyebrow={beat ? t("New best") : won ? t("Ten right") : strikes >= STRIKES ? t("Three strikes") : t(abroad.outOf)}
+            title={won ? t("You made it: {n} points", { n: score }) : t("Out with {n} right", { n: right })}
             score={won
-              ? `${strikes === 0 ? "No strikes" : `${strikes} ${strikes === 1 ? "strike" : "strikes"}`} · best ${best}`
-              : `${score} points · best ${best}`} />
+              ? (strikes === 0 ? t("No strikes · best {best}", { best }) : t(["{n} strike · best {best}", "{n} strikes · best {best}"], { n: strikes, best }))
+              : t("{n} points · best {best}", { n: score, best })} />
           <ResultDots results={answers.map(a => a.correct)} />
         </ResultCard>
 
         <section aria-labelledby="ca-learned" style={{ borderRadius: 16, background: T.surface, border: `1px solid ${T.line}`, padding: "16px 16px 8px" }}>
-          <h3 id="ca-learned" className="geo-micro" style={{ margin: "0 0 4px", fontSize: 11, color: T.muted }}>You learned</h3>
+          <h3 id="ca-learned" className="geo-micro" style={{ margin: "0 0 4px", fontSize: 11, color: T.muted }}>{t("You learned")}</h3>
           <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {played.map((r, i) => {
               const a = answers[i]
@@ -510,7 +525,7 @@ function Result({ abroad, game, outcome, onBack, onAgain, onChange }:
                 <li key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderTop: i ? `1px solid ${T.line}` : "none" }}>
                   <span style={{ flexShrink: 0, display: "flex", color: a.correct ? T.green : T.danger }}>
                     {a.correct ? <Check size={16} strokeWidth={2.4} aria-hidden /> : <X size={16} strokeWidth={2.4} aria-hidden />}
-                    <span style={srOnly}>{a.correct ? "Right:" : "Missed:"}</span>
+                    <span style={srOnly}>{a.correct ? t("Right:") : t("Missed:")}</span>
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span lang={r.entry.langs[0]} className="geo-display" style={{ display: "block", fontSize: 16, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{r.entry.name}</span>
@@ -519,7 +534,7 @@ function Result({ abroad, game, outcome, onBack, onAgain, onChange }:
                     </span>
                   </span>
                   <span style={{ flexShrink: 0, maxWidth: "45%", textAlign: "right", fontSize: 15, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>
-                    <span style={srOnly}>is </span>{r.answer}
+                    <span style={srOnly}>{t("is")} </span>{r.answer}
                     {r.where && <span style={{ display: "block", fontSize: 12, fontWeight: 400, color: T.muted }}>{r.where}</span>}
                   </span>
                 </li>
@@ -528,8 +543,8 @@ function Result({ abroad, game, outcome, onBack, onAgain, onChange }:
           </ol>
         </section>
 
-        <PrimaryButton accent={ACC} onClick={onAgain}>Play again</PrimaryButton>
-        <SecondaryButton onClick={onChange}>Change difficulty</SecondaryButton>
+        <PrimaryButton accent={ACC} onClick={onAgain}>{t("Play again")}</PrimaryButton>
+        <SecondaryButton onClick={onChange}>{t("Change difficulty")}</SecondaryButton>
       </div>
     </>
   )

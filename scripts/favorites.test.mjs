@@ -131,9 +131,9 @@ test('Abroad: one game, old links open it on the right switch, bests kept per sw
   assert.match(read('src/components/CitiesAbroadScreen.tsx'), /id: "citiesabroad"/)
   assert.match(read('src/components/CountriesAbroadScreen.tsx'), /id: "countriesabroad"/)
   const screen = read('src/components/AbroadGameScreen.tsx')
-  assert.match(screen, /label: "Countries"/)
-  assert.match(screen, /label: "Cities"/)
-  assert.match(screen, /title="Abroad"/)
+  assert.match(screen, /label: t\("Countries"\)/)
+  assert.match(screen, /label: t\("Cities"\)/)
+  assert.match(screen, /title=\{msg\("Abroad"\)\}/)
   // Profile bests: the higher of the two switches, under Abroad.
   const s = statsOf({ globalio_citiesabroad_best: S({ 'easy-type': 340 }), globalio_countriesabroad_best: S({ 'hard-choice': 500 }) })
   assert.deepEqual(s.bests, { abroad: 500 })

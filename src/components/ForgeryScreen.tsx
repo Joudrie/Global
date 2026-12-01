@@ -8,6 +8,9 @@ import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, GameIcon } from "./gameUi"
+import { t } from "../i18n"
+import { tr } from "../i18n/react"
+import { countryName, nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -48,7 +51,9 @@ function buildDeck(): Card[] {
   ])
 }
 
-const cardName = (c: Card) => c.fake ? c.forgery.name : c.flag.name
+/** A forgery's country in the language in use (fake codes are lowercase). */
+const forgedName = (f: FakeFlag) => countryName(f.code.toUpperCase(), f.name)
+const cardName = (c: Card) => c.fake ? forgedName(c.forgery) : nameOf(c.flag)
 // Fakes and genuine flags must render identically, or the frame gives the
 // answer away. Every artwork (public/flags and public/fakes) is a 640×480 SVG,
 // so both fill the 3:2 card with the same cover crop.
@@ -87,13 +92,13 @@ function ForgeryGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
     if (card.fake) {
       setCaught(m => ({ ...m, [card.forgery.code]: correct }))
       setVerdict(correct
-        ? { ok: true, text: `Doctored! ${card.forgery.short}.` }
-        : { ok: false, text: `Fooled — ${card.forgery.name} was doctored. ${card.forgery.short}.` })
+        ? { ok: true, text: t("Doctored! {what}.", { what: t(card.forgery.short) }) }
+        : { ok: false, text: t("Fooled — {country} was doctored. {what}.", { country: forgedName(card.forgery), what: t(card.forgery.short) }) })
     } else {
       if (!correct) setFalseAlarms(a => [...a, card.flag])
       setVerdict(correct
-        ? { ok: true, text: `Correct — that was the real ${card.flag.name}.` }
-        : { ok: false, text: `That was the genuine ${card.flag.name}.` })
+        ? { ok: true, text: t("Correct — that was the real {country}.", { country: nameOf(card.flag) }) }
+        : { ok: false, text: t("That was the genuine {country}.", { country: nameOf(card.flag) }) })
     }
     setExit(guessReal ? "right" : "left")
     window.setTimeout(() => {
@@ -128,44 +133,44 @@ function ForgeryGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
     const spotted = roundForgeries.filter(f => caught[f.code]).length
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, overflowY: "auto" }}>
-        <ScreenHeader title="Flag Forgery" subtitle="Round complete" onBack={onBack} />
+        <ScreenHeader title={t("Flag Forgery")} subtitle={t("Round complete")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard share={{ score, total: deck.length, details: [`${spotted}/${roundForgeries.length} forgeries spotted`] }}>
+          <ResultCard share={{ score, total: deck.length, details: [t("{n}/{total} forgeries spotted", { n: spotted, total: roundForgeries.length })] }}>
             <ResultHeader icon="forgery" accent={ACCENT.play}
-              eyebrow={score >= 18 ? "Eagle eyes" : score >= 14 ? "Sharp work" : "Good try"}
-              title={`You spotted ${spotted} of ${roundForgeries.length} forgeries`} />
+              eyebrow={score >= 18 ? t("Eagle eyes") : score >= 14 ? t("Sharp work") : t("Good try")}
+              title={t("You spotted {n} of {total} forgeries", { n: spotted, total: roundForgeries.length })} />
             <ResultStats stats={[
-              { label: "Score", value: <>{score}<span style={{ fontSize: 15, color: T.muted }}>/{deck.length}</span></>, accent: ACCENT.play },
-              { label: "Best", value: best, accent: T.amber },
+              { label: t("Score"), value: <>{score}<span style={{ fontSize: 15, color: T.muted }}>/{deck.length}</span></>, accent: ACCENT.play },
+              { label: t("Best"), value: best, accent: T.amber },
             ]} />
           </ResultCard>
 
           {/* recap: every forgery, what was doctored, and whether it slipped past */}
           <div style={{ borderRadius: 16, padding: "14px 16px", background: T.surface, border: `1px solid ${T.line}`, display: "flex", flexDirection: "column", gap: 12 }}>
-            <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>The forgeries</div>
+            <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{t("The forgeries")}</div>
             {roundForgeries.map(f => (
               <div key={f.code} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                 <img src={f.src} alt="" style={{ width: 54, height: 36, objectFit: "cover", borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span style={{ color: T.text, fontWeight: 700, fontSize: 13 }}>{f.name}</span>
+                    <span style={{ color: T.text, fontWeight: 700, fontSize: 13 }}>{forgedName(f)}</span>
                     <span className="geo-micro" style={{ fontSize: 11, color: caught[f.code] ? ACCENT.learn : T.warm }}>
-                      {caught[f.code] ? "✓ caught" : "✗ fooled you"}
+                      {caught[f.code] ? t("✓ caught") : t("✗ fooled you")}
                     </span>
                   </div>
-                  <div style={{ color: T.muted, fontSize: 11, marginTop: 2, lineHeight: 1.45 }}>{f.reason}</div>
+                  <div style={{ color: T.muted, fontSize: 11, marginTop: 2, lineHeight: 1.45 }}>{t(f.reason)}</div>
                 </div>
               </div>
             ))}
             {falseAlarms.length > 0 && (
               <div style={{ color: T.muted, fontSize: 11, borderTop: `1px solid ${T.line}`, paddingTop: 10 }}>
-                False alarms — these were genuine: <b style={{ color: T.text }}>{falseAlarms.map(f => f.name).join(", ")}</b>
+                {tr("False alarms — these were genuine: {flags}", { flags: <b style={{ color: T.text }}>{falseAlarms.map(nameOf).join(", ")}</b> })}
               </div>
             )}
           </div>
 
-          <PrimaryButton onClick={onReplay} accent={ACCENT.play}>New round</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACCENT.play}>{t("New round")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -173,18 +178,18 @@ function ForgeryGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, overflowX: "clip" }}>
-      <ScreenHeader title="Flag Forgery" subtitle={`Card ${i + 1} / ${deck.length} · Best ${best}`} onBack={onBack}
-        right={<HeaderStat label="Score" accent={ACCENT.play}>{score}</HeaderStat>} />
+      <ScreenHeader title={t("Flag Forgery")} subtitle={t("Card {i} / {total} · Best {best}", { i: i + 1, total: deck.length, best })} onBack={onBack}
+        right={<HeaderStat label={t("Score")} accent={ACCENT.play}>{score}</HeaderStat>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 24px 20px", position: "relative" }}>
         {/* swipe hints. On a phone only the icons fit beside the 300px card;
             the words would run under it ("DOCT…", "…RECT"). */}
         <div style={{ position: "absolute", inset: 0, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 8px", pointerEvents: "none" }}>
           <div style={{ opacity: dx < -30 ? 1 : 0.25, transition: "opacity 0.15s", textAlign: "center", color: T.warm }}>
-            <div style={{ display: "flex", justifyContent: "center" }}><GameIcon name="scissors" size={26} /></div><div className="geo-micro hidden min-[480px]:block" style={{ fontSize: 11, marginTop: 4 }}>Doctored</div>
+            <div style={{ display: "flex", justifyContent: "center" }}><GameIcon name="scissors" size={26} /></div><div className="geo-micro hidden min-[480px]:block" style={{ fontSize: 11, marginTop: 4 }}>{t("Doctored")}</div>
           </div>
           <div style={{ opacity: dx > 30 ? 1 : 0.25, transition: "opacity 0.15s", textAlign: "center", color: ACCENT.learn }}>
-            <div style={{ display: "flex", justifyContent: "center" }}><LineIcon name="check" size={26} /></div><div className="geo-micro hidden min-[480px]:block" style={{ fontSize: 11, marginTop: 4 }}>Correct</div>
+            <div style={{ display: "flex", justifyContent: "center" }}><LineIcon name="check" size={26} /></div><div className="geo-micro hidden min-[480px]:block" style={{ fontSize: 11, marginTop: 4 }}>{t("Correct")}</div>
           </div>
         </div>
 
@@ -221,13 +226,15 @@ function ForgeryGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         <p style={{ fontSize: 12, marginTop: 18, textAlign: "center", maxWidth: 300, minHeight: 34, lineHeight: 1.45, color: verdict ? (verdict.ok ? ACCENT.learn : T.warm) : T.muted }}>
           {verdict
             ? verdict.text
-            : <>Swipe <b style={{ color: ACCENT.learn }}>right</b> if the flag is correct, <b style={{ color: T.warm }}>left</b> if it's been doctored.</>}
+            : tr("Swipe {right} if the flag is correct, {left} if it's been doctored.", {
+                right: <b style={{ color: ACCENT.learn }}>{t("right")}</b>, left: <b style={{ color: T.warm }}>{t("left")}</b>,
+              })}
         </p>
 
         {/* tap fallbacks */}
         <div style={{ display: "flex", gap: 14, marginTop: 12 }}>
-          <button onClick={() => answer(false)} aria-label="Doctored" className="geo-tap" style={{ width: 64, height: 64, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(T.warm, 0.14), border: `1.5px solid ${tint(T.warm, 0.5)}`, color: T.warm }}><GameIcon name="scissors" size={26} /></button>
-          <button onClick={() => answer(true)} aria-label="Correct flag" className="geo-tap" style={{ width: 64, height: 64, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(ACCENT.learn, 0.14), border: `1.5px solid ${tint(ACCENT.learn, 0.5)}`, color: ACCENT.learn }}><LineIcon name="check" size={26} /></button>
+          <button onClick={() => answer(false)} aria-label={t("Doctored")} className="geo-tap" style={{ width: 64, height: 64, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(T.warm, 0.14), border: `1.5px solid ${tint(T.warm, 0.5)}`, color: T.warm }}><GameIcon name="scissors" size={26} /></button>
+          <button onClick={() => answer(true)} aria-label={t("Correct flag")} className="geo-tap" style={{ width: 64, height: 64, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(ACCENT.learn, 0.14), border: `1.5px solid ${tint(ACCENT.learn, 0.5)}`, color: ACCENT.learn }}><LineIcon name="check" size={26} /></button>
         </div>
       </div>
     </div>

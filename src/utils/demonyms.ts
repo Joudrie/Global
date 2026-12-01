@@ -10,6 +10,7 @@
 import { editDistance } from "./abroad"
 import type { AbroadEntry, GuessField, Tier, Value, Verdict } from "./abroad"
 import { shuffleWithRng } from "./prng"
+import { t, msg, lang } from "../i18n"
 
 export type DemonymKind = "city" | "region" | "island" | "country"
 
@@ -122,7 +123,7 @@ export function demonymHint(d: Pick<Demonym, "answer" | "fakes" | "place">): str
   const outByStart = d.fakes.filter(x => !f(x).startsWith(f(start))).length
   const outByEnd = d.fakes.filter(x => !f(x).endsWith(f(end))).length
   const useStart = outByStart > outByEnd || (outByStart === outByEnd && f(d.place).slice(0, 2) !== f(start) && outByEnd === 0)
-  return useStart ? `Starts with ${start}…` : `Ends in -${end}`
+  return useStart ? t("Starts with {letters}…", { letters: start }) : t("Ends in -{ending}", { ending: end })
 }
 
 // ── Rounds ─────────────────────────────────────────────────────────────────
@@ -130,8 +131,8 @@ export function demonymHint(d: Pick<Demonym, "answer" | "fakes" | "place">): str
 /** The answer box: nothing in it mentions a name, or iOS offers contacts. */
 export const DEMONYM_FIELD = {
   id: "dm-guess",
-  placeholder: "Type the word",
-  label: "The word for someone from this place",
+  placeholder: msg("Type the word"),
+  label: msg("The word for someone from this place"),
   autoComplete: "off",
   autoCorrect: "off",
   autoCapitalize: "words",
@@ -183,12 +184,13 @@ export function afterAnswer(d: Demonym, given: string): string | null {
   const trap = Object.entries(d.traps ?? {}).find(([w]) => foldDemonym(w) === g)
   if (trap) return trap[1]
   const variant = (d.variants ?? []).find(v => foldDemonym(v) === g)
-  if (variant && foldDemonym(variant) !== foldDemonym(d.answer)) return `${variant} counts too, but ${d.answer} is the usual word.`
+  if (variant && foldDemonym(variant) !== foldDemonym(d.answer)) return t("{variant} counts too, but {word} is the usual word.", { variant, word: d.answer })
   const nick = (d.aka ?? []).find(n => foldDemonym(n) === g)
-  if (nick) return `${nick} is a nickname; the word is ${d.answer}.`
+  if (nick) return t("{nickname} is a nickname; the word is {word}.", { nickname: nick, word: d.answer })
   return null
 }
 
 /** "Also called a Scouser." for a sourced nickname. */
-export const akaLine = (d: Pick<Demonym, "aka">) => d.aka?.length
-  ? `Also called ${d.aka.map(n => `${/^[aeiou]/i.test(n) ? "an" : "a"} ${n}`).join(" or ")}.` : null
+export const akaLine = (d: Pick<Demonym, "aka">) => !d.aka?.length ? null
+  : lang() === "en" ? `Also called ${d.aka.map(n => `${/^[aeiou]/i.test(n) ? "an" : "a"} ${n}`).join(" or ")}.`
+  : t("Also called {nicknames}.", { nicknames: d.aka.join(` ${t("or")} `) })

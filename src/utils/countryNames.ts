@@ -15,6 +15,8 @@ import {
   soundFold, typoAllowance, MAX_OTHER_SCRIPT, MAX_ROUNDS,
 } from "./abroad"
 import type { AbroadEntry, AbroadRound, GuessField, Tier, Verdict } from "./abroad"
+import { t, msg, lang } from "../i18n"
+import { countryName, localNames, spellUmlauts } from "../i18n/places"
 
 /** One country: the English answer and its region. */
 export interface AbroadCountry {
@@ -92,14 +94,43 @@ export const VAGUE: Record<string, string[]> = {
 
 const answersOf = (c: Pick<AbroadCountry, "id" | "country">) => [c.country, ...(COUNTRY_ALIASES[c.id] ?? [])]
 
+// ── In another language ────────────────────────────────────────────────────
+// A German player sees "Allemagne" and may answer "Deutschland" or "Germany":
+// the answer shows in the language in use (i18n/places.ts), and its names
+// count as well as the English ones (with umlauts spelt out: Oesterreich).
+// Rounds whose name is, or nearly is, the answer in that language are left out
+// (playable below), as those near the English are left out of the data.
+
+/** A country's name in the language in use ("Deutschland"; "Germany" in English). */
+export const shownCountry = (c: Pick<AbroadCountry, "id" | "country">) => countryName(c.id, c.country)
+
+/** The names a player of the language in use may type besides the English ones (none in English). */
+function localAnswers(id: string): string[] {
+  if (lang() === "en") return []
+  return [...new Set(localNames(id).flatMap(n => [n, spellUmlauts(n)]))]
+}
+
+const acceptedByLang = new Map<string, Map<string, Set<string>>>()
+/** Every folded answer that counts as right in the language in use: the
+ *  English ones (acceptedAnswers) and, in another language, its names too. */
+function acceptedHere(c: Pick<AbroadCountry, "id" | "country">): Set<string> {
+  const here = lang()
+  if (here === "en") return acceptedAnswers(c)
+  let byId = acceptedByLang.get(here)
+  if (!byId) { byId = new Map(); acceptedByLang.set(here, byId) }
+  let set = byId.get(c.id)
+  if (!set) { set = acceptedSet([...answersOf(c), ...localAnswers(c.id)]); byId.set(c.id, set) }
+  return set
+}
+
 /** Every folded answer that counts as right for this country. */
 export function acceptedAnswers(c: Pick<AbroadCountry, "id" | "country">): Set<string> {
   return acceptedSet(answersOf(c))
 }
 const ACCEPTED = new Map(COUNTRY_LIST.map(c => [c.id, acceptedAnswers(c)]))
 
-/** True when `picked` (a 4-choices button, always an English name) is this country. */
-export const isCountry = (c: Pick<AbroadCountry, "id" | "country">, picked: string) => acceptedAnswers(c).has(foldName(picked))
+/** True when `picked` (a 4-choices button: the English name, or the name in the language in use) is this country. */
+export const isCountry = (c: Pick<AbroadCountry, "id" | "country">, picked: string) => acceptedHere(c).has(foldName(picked))
 
 /** Judge a typed answer. Exact (after folding) or an accepted alternative is
  *  right. A name that fits two countries ("Congo", "Korea") is vague, so
@@ -109,11 +140,12 @@ export const isCountry = (c: Pick<AbroadCountry, "id" | "country">, picked: stri
  *  country in FLAGS counts as another, not only those in the game. */
 export function judgeCountry(c: Pick<AbroadCountry, "id" | "country">, typed: string, shown: string): Verdict {
   const q = foldName(typed)
-  const mine = acceptedAnswers(c)
+  const mine = acceptedHere(c)
   if (q && !mine.has(q) && (VAGUE[c.id] ?? []).some(v => editDistance(q, foldName(v)) <= typoAllowance(foldName(v).length)))
     return { correct: false, misspelt: false, near: false, vague: true }
   const others: Set<string>[] = []
-  for (const [id, set] of ACCEPTED) if (id !== c.id) others.push(set)
+  if (lang() === "en") { for (const [id, set] of ACCEPTED) if (id !== c.id) others.push(set) }
+  else for (const o of COUNTRY_LIST) if (o.id !== c.id) others.push(acceptedHere(o))
   return judgeTyped(mine, typed, shown, others)
 }
 
@@ -126,7 +158,8 @@ const latinOf = (s: string) => s.replace(/[əɛ]/g, "e").replace(/[ƏƐ]/g, "E")
 
 // Words of an English name that don't tell a country apart: a card that
 // shows every other word of the name gives it away ("Îles Marshall").
-const GENERIC = new Set(["and", "of", "the", "islands", "island", "republic", "saint"])
+const GENERIC = new Set(["and", "of", "the", "islands", "island", "republic", "saint",
+  "und", "der", "die", "das", "von", "inseln", "insel", "republik", "sankt"])
 const telling = (s: string) => nameWords(s).filter(w => w.length >= 3 && !GENERIC.has(w))
 
 /** True when a shown name holds a country's name: every telling word of the
@@ -135,9 +168,12 @@ const telling = (s: string) => nameWords(s).filter(w => w.length >= 3 && !GENERI
  *  ("Marshallinseln", "Vatikanstadt"). `fold` is soundFold for Countries
  *  Abroad and foldName for Native Names. */
 export function holdsAnswer(c: Pick<AbroadCountry, "id" | "country">, shown: string, fold: (s: string) => string = soundFold): boolean {
+  return holdsAny(answersOf(c), shown, fold)
+}
+function holdsAny(answers: string[], shown: string, fold: (s: string) => string): boolean {
   const words = nameWords(latinOf(shown)).map(fold)
   const whole = fold(latinOf(shown))
-  return answersOf(c).some(a => {
+  return answers.some(a => {
     const need = telling(a).map(fold)
     if (!need.length) return false
     if (need.every(x => words.some(w => nearlySame(w, x)))) return true
@@ -165,10 +201,40 @@ export const looksLikeAbroad = (c: Pick<AbroadCountry, "id" | "country">, shown:
  *  Soomaaliya, Pilipinas, Ayiti, Ityop'iya), while Italia, Brasil, México,
  *  Türkiye or Nepal go. `shown` is the name, or its Latin spelling. */
 export function looksLikeNative(c: Pick<AbroadCountry, "id" | "country">, shown: string): boolean {
+  return nativeClose([...answersOf(c), ...(VAGUE[c.id] ?? [])], shown) || holdsAnswer(c, shown, foldName)
+}
+function nativeClose(answers: string[], shown: string): boolean {
   const forms = (s: string) => [foldName(s), coreFold(s)].filter(Boolean)
   const mine = forms(latinOf(shown))
-  const close = [...answersOf(c), ...(VAGUE[c.id] ?? [])].some(a => forms(a).some(t => mine.some(m => nearlySame(m, t))))
-  return close || holdsAnswer(c, shown, foldName)
+  return answers.some(a => forms(a).some(x => mine.some(m => nearlySame(m, x))))
+}
+
+/** True when a name gives a round away in the language in use, though not
+ *  in English: it is that language's own name for the country (Frankreich,
+ *  for a German player), or is spelled (nearly) like its name there, by the
+ *  test the game uses against the English (Duitsland, Danmark). Never in English. */
+export function freeInLanguage(n: CountryName, native = false): boolean {
+  const here = lang()
+  if (here === "en") return false
+  if (n.langs.includes(here)) return true
+  const local = localAnswers(n.country)
+  if (!local.length) return false
+  const shown = n.roman ?? n.name
+  return native
+    ? nativeClose(local, shown) || holdsAny(local, shown, foldName)
+    : looksLikeAny(local, latinOf(shown), ABROAD_RATIO) || holdsAny(local, shown, soundFold)
+}
+
+const playableByLang = new Map<string, WeakMap<CountryName[], CountryName[]>>()
+/** The names a game can show in the language in use: all of them in English. */
+export function playableNames(names: CountryName[], native = false): CountryName[] {
+  const here = lang()
+  if (here === "en") return names
+  let byList = playableByLang.get(`${here}:${native}`)
+  if (!byList) { byList = new WeakMap(); playableByLang.set(`${here}:${native}`, byList) }
+  let out = byList.get(names)
+  if (!out) { out = names.filter(n => !freeInLanguage(n, native)); byList.set(names, out) }
+  return out
 }
 // A name without the Arabic article (al-Maghrib → Maghrib, as-Sudan → Sudan).
 const coreFold = (s: string) => foldName(s.replace(/^(?:a[lnrstdz]|ad-d|ash|ath|adh)-/i, ""))
@@ -178,8 +244,8 @@ const coreFold = (s: string) => foldName(s.replace(/^(?:a[lnrstdz]|ad-d|ash|ath|
 /** The answer box's attributes: none mentions a name, or iOS offers contacts. */
 export const GUESS_FIELD = {
   id: "cn-guess",
-  placeholder: "Country in English",
-  label: "The country in English",
+  placeholder: msg("Country in English"),
+  label: msg("The country in English"),
   autoComplete: "off",
   autoCorrect: "off",
   autoCapitalize: "words",
@@ -214,17 +280,23 @@ export function countryChoices(entry: CountryName, answer: AbroadCountry, rng: (
   return pickChoices(entry.roman ?? entry.name, asChoice(answer), acceptedAnswers(answer), CHOICES, rng, { sameCode: 0, sameRegion: 2 })
 }
 
-/** The screen's rounds for a list of names: Countries Abroad or Native Names. */
-export function countryRounds(names: CountryName[], opts: { maxOtherScript?: number } = {}) {
+const BY_NAME = new Map(COUNTRY_LIST.map(c => [c.country, c]))
+/** A 4-choices button's text: the country's name in the language in use. */
+const choiceName = (english: string) => { const c = BY_NAME.get(english); return c ? shownCountry(c) : english }
+
+/** The screen's rounds for a list of names: Countries Abroad, or Native Names
+ *  (`native`). In another language, the answers, choices and hints use its
+ *  names, and rounds that would give the answer away there are left out. */
+export function countryRounds(names: CountryName[], opts: { maxOtherScript?: number; native?: boolean } = {}) {
   return {
     field: GUESS_FIELD,
-    rounds: (tier: Tier, rng: () => number): AbroadRound[] => pickCountryRounds(names, tier, rng, opts).map(r => ({
+    rounds: (tier: Tier, rng: () => number): AbroadRound[] => pickCountryRounds(playableNames(names, opts.native), tier, rng, opts).map(r => ({
       entry: r.entry,
-      answer: r.country.country,
-      where: r.country.region,
-      learnAs: r.country.country,
+      answer: shownCountry(r.country),
+      where: t(r.country.region),
+      learnAs: shownCountry(r.country),
       hint: countryHint(r.country),
-      choices: r.choices,
+      choices: r.choices.map(choiceName),
       judge: (typed: string) => judgeCountry(r.country, typed, r.entry.roman ?? r.entry.name),
       isRight: (picked: string) => isCountry(r.country, picked),
     })),
@@ -243,9 +315,29 @@ export const NATIVE_NAMES_SAMPLES: Record<Tier, { name: string; lang: string }> 
   hard: { name: "Magyarország", lang: "hu" },
 }
 
-const REGION_IN: Record<string, string> = { Americas: "the Americas", "Middle East": "the Middle East" }
+/** The example on each difficulty button in another language, where the
+ *  English one is that language's own name (Deutschland). Each is a real name
+ *  from that tier the language still plays (checked with freeInLanguage). */
+export const NATIVE_NAMES_SAMPLES_IN: Record<string, Record<Tier, { name: string; lang: string }>> = {
+  de: { ...NATIVE_NAMES_SAMPLES, easy: { name: "Polska", lang: "pl" } },
+}
 
-/** The hint: the region and the first letter ("A country in Europe, starting with G"). */
+const REGION_IN: Record<string, string> = { Americas: "the Americas", "Middle East": "the Middle East" }
+// The hint as a whole sentence per region, for languages whose "in" changes
+// with the region ("im Nahen Osten").
+const HINT_IN: Record<string, string> = {
+  Europe: msg("A country in Europe, starting with {letter}"),
+  Africa: msg("A country in Africa, starting with {letter}"),
+  Asia: msg("A country in Asia, starting with {letter}"),
+  Americas: msg("A country in the Americas, starting with {letter}"),
+  "Middle East": msg("A country in the Middle East, starting with {letter}"),
+  Oceania: msg("A country in Oceania, starting with {letter}"),
+}
+
+/** The hint: the region and the first letter ("A country in Europe, starting with G"),
+ *  of the name in the language in use ("… beginnt mit D"). */
 export function countryHint(c: AbroadCountry): string {
-  return `A country in ${REGION_IN[c.region] ?? c.region}, starting with ${c.country[0]}`
+  const letter = shownCountry(c)[0]
+  const key = HINT_IN[c.region]
+  return key ? t(key, { letter }) : `A country in ${REGION_IN[c.region] ?? c.region}, starting with ${letter}`
 }
