@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspense } from "react"
 import { formatDate } from "../utils/formatDate"
 import { LAST_UPDATED } from "virtual:changelog-latest"
-import type { MouseEvent, ReactNode } from "react"
+import type { ComponentType, MouseEvent, ReactNode } from "react"
 import { FLAGS } from "../data/flags"
 import type { AppState } from "../utils/storage"
 import { displayStreak } from "../utils/storage"
 import { dayIndex, todayString } from "../utils/prng"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { REGISTRY, GAME_COUNT, RENAMED } from "../ui/registry"
 import type { Entry, TabKey } from "../ui/registry"
 import { TabBar, SectionHeader } from "./ui"
@@ -25,6 +25,8 @@ import { PROFILE_EVENT, readProfile } from "../profile/local"
 import { FriendDot, friendRequestsLabel, useFriendRequests } from "./FriendDot"
 import { gameSnapshot } from "../utils/snapshot"
 import { nearestSet, readGacha } from "../utils/gacha"
+import { accountsConfigured, accountsVisible, hasStoredSession } from "../accounts"
+import { useAccount } from "../account/useAccount"
 
 // The Codex tab renders the real Codex directly (no launcher page between).
 // Lazy so the dashboard bundle stays lean — same chunk App.tsx already splits.
@@ -36,8 +38,8 @@ const YouTabLazy = lazy(() => import("./YouTab"))
 // Today's first paint doesn't wait for it.
 const loadPlayTab = () => import("./PlayTab")
 const PlayTabLazy = lazy(loadPlayTab)
-// The carousel's slides for the maker's other projects come late in the deck:
-// they load with the first touch too, or when swiped to. If their chunk can't
+// The carousel's slides for the maker's other projects come after its first
+// three: they load with the first touch too, or when swiped to. If their chunk can't
 // load, the slide stays an empty card instead of taking the app down.
 const loadMakerSlides = () => import("./MakerSlides")
 const noSlide = { default: () => <></> }
@@ -46,6 +48,26 @@ const ReignSlide = lazy(() => loadMakerSlides().then(m => ({ default: m.ReignSli
 // Today's flag brief (Flag Studio's design challenge of the day): its themes load as Today scrolls
 // near it (WhenNear below), not with the app. If its chunk can't load, Today goes on without it.
 const FlagBriefCard = lazy(() => import("./FlagBriefCard").catch(() => ({ default: () => <></> })))
+// The save-progress slide's sign-in: the account card Settings and the You tab
+// use, in Explore's sheet (./ExploreParts.tsx, the same pair Explore shows
+// when liking a flag needs an account). It loads when the slide is tapped; if
+// its chunk can't load, Settings opens instead, which has the same card.
+type SignInSheetProps = { onClose: () => void; onFail: () => void }
+const SignInSheet = lazy<ComponentType<SignInSheetProps>>(() => import("./ExploreParts").then(m => ({
+  default: ({ onClose }: SignInSheetProps) => (
+    <m.Sheet title="Save your progress" onClose={onClose}>
+      <m.SignInPrompt why={`Sign in with your email or Google and get ${SIGNUP_BONUS_PULLS} bonus Flag Gacha pulls.`} />
+    </m.Sheet>
+  ),
+}), () => ({ default: OpenSettingsInstead })))
+function OpenSettingsInstead({ onFail }: SignInSheetProps) {
+  useEffect(() => { onFail() }, [onFail])
+  return null
+}
+
+/** Flag Gacha pulls a player gets for signing in, as the save-progress slide
+ *  promises. Must match the bonus src/utils/gacha.ts grants. */
+const SIGNUP_BONUS_PULLS = 5
 
 interface Props {
   state: AppState
@@ -178,7 +200,7 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
 
       <main ref={mainRef} style={{ position: "relative", flex: 1, minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch", padding: tab === "codex" ? "0 0 24px" : "8px 16px 24px" }}>
         {tab === "today" && (
-          <TodayTab state={state} today={today} dailyDone={dailyDone} launch={launch}
+          <TodayTab state={state} today={today} dailyDone={dailyDone} streak={streak} launch={launch}
             onNavigate={onNavigate} onGoCodex={goCodex} onGoPlay={() => onTab("play")}
             onStartDaily={onStartDaily} intro={intro} />
         )}
@@ -201,21 +223,32 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
 }
 
 /* ── TODAY — the launchpad. The streak lives small in the shared header; the
-   page opens straight onto a hero deck of four image-led slides (Expedition ·
-   Flag of the Day · the Arcade · a daily fact), then a charged-up Quick Play,
-   the two daily rituals as poster tiles, jump-back-in, and the learning
-   resume. Every road leads to Play — or the Codex. ───────────────────────── */
-function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGoPlay, onStartDaily, intro }: {
-  state: AppState; today: string; dailyDone: boolean; launch: (e: Entry) => void
+   page opens straight onto the hero deck (the comment on it gives the order),
+   then the Daily Expedition with its streak, Flag Grid, the two daily rituals
+   as poster tiles (Flag Gacha and the Vault), the flag brief and Flag News.
+   Every road leads to Play — or the Codex. ───────────────────────────────── */
+function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCodex, onGoPlay, onStartDaily, intro }: {
+  state: AppState; today: string; dailyDone: boolean; streak: number; launch: (e: Entry) => void
   onNavigate: (s: string) => void; onGoCodex: (code?: string) => void; onGoPlay: () => void; onStartDaily: () => void
   intro?: ReactNode
 }) {
   const dayIdx = dayIndex(today)
   const fotd = FLAGS[dayIdx % FLAGS.length]
-  const dyk = FLAGS[(dayIdx * 7 + 3) % FLAGS.length]
   const gameCount = GAME_COUNT
   const todayResult = state.dailyHistory[today]
-  const dailyRituals = ["gacha", "funfact"].map(id => REGISTRY.find(r => r.id === id)).filter((e): e is Entry => !!e)
+  const dailyRituals = ["gacha", "explore"].map(id => REGISTRY.find(r => r.id === id)).filter((e): e is Entry => !!e)
+  // The save-progress slide shows only while the player isn't signed in (and
+  // sign-in is on). Until the account loads, a stored session counts as signed
+  // in, so a signed-in player never sees it flash up.
+  const [accounts] = useState(() => accountsVisible() && accountsConfigured())
+  const { view } = useAccount()
+  const signedIn = view?.ready ? view.signedIn : hasStoredSession()
+  const [signingIn, setSigningIn] = useState(false)
+  // The Daily Expedition's line: the streak the header's flame counts (the
+  // daily ten flags, displayStreak in utils/storage.ts), as a streak to keep.
+  const streakLine = dailyDone
+    ? (streak > 0 ? <><strong style={{ color: T.amber, fontWeight: 600 }}>{streak}-day streak</strong> · back tomorrow</> : "Logged for today — back tomorrow")
+    : (streak > 0 ? <><strong style={{ color: T.amber, fontWeight: 600 }}>{streak}-day streak</strong> · keep it going</> : "Start a streak: ten flags a day")
   // Flag Gacha's card: the started set closest to done ("3 to go for Oceania").
   const [gachaNext] = useState(() => {
     try {
@@ -246,11 +279,12 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
 
       <PatchNotesStrip onOpen={() => onNavigate("patchnotes")} />
 
-      {/* Hero deck opens the page (the streak chip lives in the header above).
-          Flag Studio first (one of the best features, so it isn't hidden),
-          then Play, the Codex, World Cup, Flag of the Day and a daily fact,
-          the maker's other projects, and a "Your ad here" slide for
-          advertisers last. Swipe; it loops. */}
+      {/* Hero deck opens the page (the streak chip lives in the header above),
+          in this order: Flag Studio first (one of the best features, so it
+          isn't hidden), the Arcade, the Codex, WordUp, the "Your ad here"
+          slide for advertisers, Flag of the Day, Crown & Succession, the
+          save-progress slide (signed-out players only) and World Cup last.
+          Swipe; it loops. */}
       <HeroDeck slides={[
         { accent: ACCENT.play, eyebrow: "Flag Studio", title: "Make your own flag",
           body: "Start from any real flag or a blank one, add stars and emblems, then share it.",
@@ -276,6 +310,27 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
               ))}
             </div>
           ) },
+        { accent: "#6c3ce1", eyebrow: "WordUp", title: "WordUp", body: "", cta: "", custom: <WordUpSlide /> },
+        // Our own slide inviting advertisers (not an AdSense unit, so not labelled "Advertisement").
+        { accent: T.green, eyebrow: "Advertise on Globalio", title: "Your ad here",
+          body: "Want your project or business in front of flag fans? Get in touch and we'll set it up.",
+          cta: "Contact us", href: ADVERTISE_HREF, onClick: () => { window.location.href = ADVERTISE_HREF },
+          art: (
+            <div aria-hidden style={{ width: 92, height: 64, flexShrink: 0, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
+              border: `1.5px dashed ${tint(T.green, 0.6)}`, background: tint(T.green, 0.06) }}>
+              <Megaphone size={24} color={T.green} strokeWidth={1.6} />
+            </div>
+          ) },
+        { accent: ACCENT.codex, eyebrow: `Flag of the Day · ${fotd.region}`, title: fotd.name,
+          body: fotd.funFact, cta: "Read in the Codex", onClick: () => onGoCodex(fotd.code),
+          cover: fotd.code },
+        { accent: "#8a2432", eyebrow: "Crown & Succession", title: "Crown & Succession", body: "", cta: "", custom: <ReignSlide /> },
+        // Signed-out players only: sign in to keep progress everywhere, with a
+        // Flag Gacha bonus. Opens the app's own sign-in card (SignInSheet above).
+        ...(accounts && !signedIn ? [{ accent: ACCENT.learn, eyebrow: "Save your progress", title: "Connect your email",
+          body: `Keep your streaks, flags and badges on every device, and get ${SIGNUP_BONUS_PULLS} bonus Flag Gacha pulls.`,
+          cta: "Connect email", onClick: () => setSigningIn(true),
+          art: <SaveProgressArt /> }] : []),
         { accent: ACCENT.today, eyebrow: "World Cup 2026", title: "48 nations, one summer",
           body: "Flip through every team's flag, story and historical flags before kickoff.",
           cta: "Explore the field", onClick: () => onNavigate("worldcup"),
@@ -303,25 +358,12 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
               </div>
             </div>
           ) },
-        { accent: ACCENT.codex, eyebrow: `Flag of the Day · ${fotd.region}`, title: fotd.name,
-          body: fotd.funFact, cta: "Read in the Codex", onClick: () => onGoCodex(fotd.code),
-          cover: fotd.code },
-        { accent: ACCENT.learn, eyebrow: "Did you know?", title: dyk.name,
-          body: dyk.funFact, cta: "More fun facts", onClick: () => onNavigate("funfact"),
-          cover: dyk.code },
-        { accent: "#6c3ce1", eyebrow: "WordUp", title: "WordUp", body: "", cta: "", custom: <WordUpSlide /> },
-        { accent: "#8a1c2b", eyebrow: "Crown & Succession", title: "Crown & Succession", body: "", cta: "", custom: <ReignSlide /> },
-        // Our own slide inviting advertisers (not an AdSense unit, so not labelled "Advertisement").
-        { accent: T.green, eyebrow: "Advertise on Globalio", title: "Your ad here",
-          body: "Want your project or business in front of flag fans? Get in touch and we'll set it up.",
-          cta: "Contact us", href: ADVERTISE_HREF, onClick: () => { window.location.href = ADVERTISE_HREF },
-          art: (
-            <div aria-hidden style={{ width: 92, height: 64, flexShrink: 0, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
-              border: `1.5px dashed ${tint(T.green, 0.6)}`, background: tint(T.green, 0.06) }}>
-              <Megaphone size={24} color={T.green} strokeWidth={1.6} />
-            </div>
-          ) },
       ]} />
+      {signingIn && (
+        <Suspense fallback={null}>
+          <SignInSheet onClose={() => setSigningIn(false)} onFail={() => { setSigningIn(false); onNavigate("settings") }} />
+        </Suspense>
+      )}
 
       {/* Quick Play — instant fun, charged up */}
       <button onClick={dailyDone ? undefined : onStartDaily} disabled={dailyDone} className="geo-tap carto-card"
@@ -340,7 +382,11 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="geo-display" style={{ fontWeight: 800, fontSize: 19, letterSpacing: "-0.01em", color: T.text }}>Daily Expedition</div>
-          <div style={{ color: T.muted, fontSize: 11.5, marginTop: 2 }}>{dailyDone ? "Logged for today — back tomorrow" : "Ten flags from around the world · once a day"}</div>
+          {/* The flame sits in the line of text, so a wrapped line runs on under it. */}
+          <div style={{ color: T.muted, fontSize: 11.5, lineHeight: 1.45, marginTop: 2 }}>
+            {streak > 0 && <FlameIcon size={12} color={T.amber} strokeWidth={1.7} aria-hidden style={{ display: "inline-block", verticalAlign: "-2px", marginRight: 4 }} />}
+            {streakLine}
+          </div>
         </div>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 18px", borderRadius: 999, flexShrink: 0, background: dailyDone ? T.green : ACCENT.today, color: T.onAccent }}>
           {dailyDone
@@ -353,14 +399,16 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
           (components/FlagGridCard.tsx reads the saves, not the grid). */}
       {flagGrid && <FlagGridCard onOpen={() => launch(flagGrid)} />}
 
-      {/* Daily rituals — Flag Gacha & Fun Fact, each given a bespoke, eye-catching
+      {/* Daily rituals — Flag Gacha and the Vault (Explore: the flags players
+          make in Flag Studio, for ideas), each given a bespoke, eye-catching
           card with its own accent, a faded watermark glyph and a clear CTA. */}
       <div>
         <SectionHeader title="Daily rituals" accent={ACCENT.today} />
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {dailyRituals.map(e => {
             const isGacha = e.id === "gacha"
-            const accent = isGacha ? ACCENT.codex : ACCENT.learn
+            const accent = isGacha ? ACCENT.codex : ACCENT.play
+            const words = ink(accent) // terracotta, darkened just enough for small text
             return (
               <button key={e.id} onClick={() => launch(e)} className="geo-tap carto-card"
                 style={{ position: "relative", overflow: "hidden", textAlign: "left", padding: "13px 14px", borderRadius: 16, minHeight: 104,
@@ -370,14 +418,21 @@ function TodayTab({ state, today, dailyDone, launch, onNavigate, onGoCodex, onGo
                 <span aria-hidden style={{ position: "absolute", top: -12, right: -10, opacity: 0.15, transform: "rotate(-12deg)", pointerEvents: "none" }}>
                   <LineIcon name={e.id} size={66} color={accent} strokeWidth={1.1} />
                 </span>
-                <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 34, height: 34, borderRadius: 10,
-                  background: tint(accent, 0.16), border: `1px solid ${tint(accent, 0.34)}`, marginBottom: 9 }}>
-                  <LineIcon name={e.id} size={18} color={accent} />
-                </span>
-                <div className="geo-display" style={{ fontWeight: 800, fontSize: 15, color: T.text, letterSpacing: "-0.01em" }}>{e.title}</div>
-                <div style={{ color: T.muted, fontSize: 11, marginTop: 2, lineHeight: 1.35 }}>{(isGacha && gachaNext) || e.subtitle}</div>
-                <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: "auto", paddingTop: 9, fontFamily: FONT.display, fontWeight: 700, fontSize: 11.5, color: accent }}>
-                  {isGacha ? "Pull now" : "Today's fact"} <span>→</span>
+                {isGacha ? (
+                  <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 34, height: 34, borderRadius: 10,
+                    background: tint(accent, 0.16), border: `1px solid ${tint(accent, 0.34)}`, marginBottom: 9 }}>
+                    <LineIcon name={e.id} size={18} color={accent} />
+                  </span>
+                ) : <VaultArt />}
+                {!isGacha && <div className="geo-micro" style={{ fontSize: 9, color: words, marginBottom: 3 }}>The Vault</div>}
+                <div className="geo-display" style={{ fontWeight: 800, fontSize: 15, color: T.text, letterSpacing: "-0.01em", lineHeight: 1.2 }}>
+                  {isGacha ? e.title : "Explore community flags!"}
+                </div>
+                <div style={{ color: T.muted, fontSize: 11, marginTop: 2, lineHeight: 1.35 }}>
+                  {isGacha ? (gachaNext || e.subtitle) : "Flags players made in Flag Studio"}
+                </div>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: "auto", paddingTop: 9, fontFamily: FONT.display, fontWeight: 700, fontSize: 11.5, color: isGacha ? accent : words }}>
+                  {isGacha ? "Pull now" : "Find inspiration"} <span>→</span>
                 </div>
               </button>
             )
@@ -520,6 +575,45 @@ function SoccerBall({ size = 18, color = "currentColor" }: { size?: number; colo
   )
 }
 
+/* The Vault tile's art (Daily rituals → Explore community flags). Sean will
+   make a flag to use here; until then it's Flag Studio's poster flag laid
+   over a real one. To swap it, change only what this draws: it sits in a
+   58×34 box above the tile's title. */
+function VaultArt() {
+  const flag = { position: "absolute", width: 42, height: 28, borderRadius: 4, overflow: "hidden",
+    border: `1.5px solid ${T.surface}`, boxShadow: `0 2px 6px -3px ${tint(T.text, 0.6)}` } as const
+  return (
+    <span aria-hidden style={{ position: "relative", display: "block", width: 58, height: 34, marginBottom: 9, flexShrink: 0 }}>
+      <span style={{ ...flag, left: 0, top: 3, transform: "rotate(-7deg)" }}>
+        <FlagImage code="za" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+      </span>
+      <span style={{ ...flag, left: 14, top: 4, transform: "rotate(5deg)" }}>
+        <FlagStudioArt />
+      </span>
+    </span>
+  )
+}
+
+/* The save-progress slide's art: the mascot, with the Flag Gacha bonus that
+   comes with signing in. */
+function SaveProgressArt() {
+  return (
+    <div aria-hidden style={{ position: "relative", width: 92, height: 68, flexShrink: 0, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center",
+      border: `1.5px solid ${tint(ACCENT.learn, 0.5)}`, background: tint(ACCENT.learn, 0.08) }}>
+      <EarthLogo size={46} />
+      <span style={{ position: "absolute", top: -9, right: -9, width: 26, height: 26, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center",
+        background: T.surface, border: `1px solid ${tint(ACCENT.learn, 0.6)}` }}>
+        <LineIcon name="mail" size={14} color={ink(ACCENT.learn)} />
+      </span>
+      <span style={{ position: "absolute", bottom: -10, left: "50%", transform: "translateX(-50%)", display: "inline-flex", alignItems: "center", gap: 4,
+        padding: "3px 8px", borderRadius: 999, whiteSpace: "nowrap", background: T.surface, border: `1px solid ${tint(ACCENT.codex, 0.5)}`,
+        fontFamily: FONT.mono, fontWeight: 700, fontSize: 11, color: ACCENT.codex }}>
+        <LineIcon name="gacha" size={12} color={ACCENT.codex} /> +{SIGNUP_BONUS_PULLS}
+      </span>
+    </div>
+  )
+}
+
 function DeckArrow({ dir, onClick }: { dir: -1 | 1; onClick: () => void }) {
   return (
     <button aria-label={dir < 0 ? "Previous slide" : "Next slide"} onClick={onClick} className="geo-tap"
@@ -543,14 +637,17 @@ function HeroDeck({ slides }: { slides: SlideData[] }) {
   const [reduce] = useState(() =>
     typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
   if (!n) return null
+  // The deck can lose a slide while it's open (signing in drops the
+  // save-progress slide): stay on a slide that's still there.
+  const at = Math.min(idx, n - 1)
 
-  const go = (d: number) => { setIdx(i => (i + d + n) % n); setDx(0) }
+  const go = (d: number) => { setIdx(i => (Math.min(i, n - 1) + d + n) % n); setDx(0) }
   const commit = (dir: number) => {
     if (reduce) { go(dir); return }
     setDx(-dir * (typeof window !== "undefined" ? window.innerWidth : 400))
     window.setTimeout(() => go(dir), 200)
   }
-  const cur = slides[idx]
+  const cur = slides[at]
 
   return (
     <div>
@@ -587,7 +684,7 @@ function HeroDeck({ slides }: { slides: SlideData[] }) {
         {/* Mouse users can't swipe naturally: arrows sit beside the dots, never over the slide text. */}
         {HAS_MOUSE && <DeckArrow dir={-1} onClick={() => commit(-1)} />}
         {slides.map((_, i) => (
-          <span key={i} aria-hidden style={{ width: i === idx ? 18 : 6, height: 6, borderRadius: 3, background: i === idx ? cur.accent : T.line, transition: "width 0.25s, background 0.2s" }} />
+          <span key={i} aria-hidden style={{ width: i === at ? 18 : 6, height: 6, borderRadius: 3, background: i === at ? cur.accent : T.line, transition: "width 0.25s, background 0.2s" }} />
         ))}
         {HAS_MOUSE && <DeckArrow dir={1} onClick={() => commit(1)} />}
       </div>
