@@ -192,7 +192,7 @@ in the dictionary.
 | streak | sequência; "{n}-day streak" → “{n} dias seguidos” | |
 | pull (gacha) | giro / girar | "bonus pulls" → “giros extras”; "Pull now" → “Girar agora” |
 | Back up / Restore | Fazer backup / Restaurar | the thing: o backup |
-| Patch notes | Notas da versão | |
+| Patch notes | Notas da versão | its tile's subtitle "What changed lately" → “O que mudou” (one line) |
 | Supporter | Apoiador | |
 | username | nome de usuário | |
 | profile card | cartão de perfil | |
@@ -327,7 +327,7 @@ checks that no two files translate one key differently. Reuse these:
 | Connections' tile colours: ochre, sage, slate, plum | ocre, sálvia, ardósia, ameixa | |
 | My champion (Flag Bracket) | Minha campeã; "Your champion" → “Sua campeã” | the flag is feminine |
 | Level | Nível | |
-| Share result | Compartilhar resultado | |
+| Share result | Compartilhar | one line on a result card at 320px; "Copied to clipboard" → “Texto copiado” |
 | sign in / sign out | entrar / sair | "Signing in…" → “Entrando…”; "Signed in" → “Conectado”; the screen: login |
 | account | conta | |
 | email | e-mail | |
@@ -338,6 +338,28 @@ checks that no two files translate one key differently. Reuse these:
 | swipe | deslizar | |
 | download / downloads | baixar / downloads | |
 | clipboard | área de transferência | |
+| Check (a typed answer) | Conferir | everywhere |
+| Go again | Jogar de novo | like "Play again" |
+| Guess (the button) | Chutar | "Make my guess →" → “Chutar →”; a typed guess of a year: palpite (“Seu palpite: {guess}”) |
+| Hits (a count of right answers) | Acertos | Province Roulette's stat and Flag Outline's counter |
+| Solved (a verdict) | Resolvido | Connections, Flag DNA |
+| Right / Wrong (a verdict) | Certo / Errado | Lineage, Whose Arms? |
+| Restart? / Start over | Recomeçar? / Recomeçar | |
+| Reset (colours, a shape) | Redefinir | "Reset colours" → “Redefinir as cores” |
+| Revealed (all of it) | Tudo revelado | no gender to agree with |
+| Every one (all right) | Gabaritou! | as a Brazilian student says it |
+| Codex entry | verbete (do Codex) | |
+| gift pull (Gacha) | giro de presente | |
+| Matches (Flag Identifier's last tab) | Lista | "Resultados" doesn't fit beside the other four tabs |
+| "Daily · {date}" (Flag Grid) | “{date}” | the day alone, so it fits at 320px |
+| vs | x | “Você x {name}”, “Brasil x Argentina”, as Brazilian sport writes it |
+| wrong guesses left | erros | “Pode errar mais {n} vezes” |
+| tile (Tile Flipper) / square (Flag Grid) / piece (Frankenflag) | peça / casa / pedaço | |
+| quarter (of a flag) | quadrante | |
+| tier (Tier List) | nível | |
+| Flag Bracket | mata-mata; the bracket: chaveamento; a round: fase | |
+| Southern Cross | Cruzeiro do Sul | |
+| Diamond / Crescent / Ring (star patterns, shapes) | Losango / Crescente / Anel | "Ring of {n} stars" → “Anel de {n} estrelas”; "Flags with a crescent" → “Bandeiras com crescente” |
 | screenshot | print ("tire um print") | |
 
 ### Flag Studio
@@ -345,7 +367,13 @@ checks that no two files translate one key differently. Reuse these:
 | English | Portuguese |
 | --- | --- |
 | Templates / Symbols / Emblems / Edit / Layers / Export / My flags | Modelos / Símbolos / Emblemas / Editar / Camadas / Exportar / Minhas bandeiras |
-| Random / Shuffle / Ideas / Reroll / Mirror | Aleatório / Embaralhar / Ideias / Sortear de novo / Espelhar |
+| Random / Shuffle / Ideas / Reroll / Mirror | Sortear / Misturar / Ideias / Sortear / Espelhar (the three toolbar buttons fit one row at 320px; "Roll again" → “Sortear de novo”) |
+| layout (a blank one) / piece (of a flag) | layout / peça |
+| New {country} (a design's name) | Projeto {country} ("Novo/Nova" would have to agree with each country) |
+| like / post (Explore) | curtir, curtidas / postar, a postagem; "Reported" (the owner's tab) → Denúncias |
+| Sticker (an export) | Figurinha, as WhatsApp's are in Brazil |
+| Wave it / Wave your flag | Ao vento / Hastear sua bandeira |
+| Design check | Avaliação do design |
 | Undo / Redo | Desfazer / Refazer |
 | Lock / Unlock / Show / Hide | Bloquear / Desbloquear / Mostrar / Ocultar |
 | design / layer / template | design / camada / modelo |
@@ -448,13 +476,87 @@ Estocolmo, Helsinque, Amsterdã, Madri, Lisboa, Berna, Kiev, Pequim, Tóquio,
 Nova Délhi, Seul, Teerã, Bagdá, Riad, Damasco, Jerusalém, Cairo, Argel,
 Cartum, Adis Abeba, Cidade do México, Havana, Cidade da Guatemala, Cidade do
 Panamá, Porto Príncipe, Assunção, Montevidéu, Brasília, Camberra and the
-others in `pt/places.ts`; Washington, D.C., Bangkok, Phnom Penh and
-Pyongyang as their countries write them.
+others in `pt/places.ts`; Bangcoc and Ierevan as Itamaraty and the press
+write them (Portugal: Banguecoque, Erevan); Cidade da Paz, Equatorial
+Guinea's new capital, in Portuguese; Washington, D.C., Phnom Penh,
+Pyongyang and Tashkent as their countries write them.
 
 Subdivisions and cities: a state or city with a standard Portuguese name
-gets it, the way German's batch A does (Baviera, Renânia do
-Norte-Vestfália, Nova York, Luisiana, Califórnia, Quebec, Munique, Colônia,
-Veneza, Florença, Nápoles…); others stay as written locally.
+gets it (Baviera, Renânia do Norte-Vestfália, Nova York, Havaí,
+Pensilvânia, Flórida, Geórgia, Colúmbia Britânica, Nova Escócia, Hamburgo,
+Sarre, Brandemburgo, Munique, Colônia, Turim, Gênova, Joanesburgo…);
+others stay as written locally (Ontário takes its accent; Stuttgart,
+Utrecht, Kharkiv, Avignon, Rouen, Bordeaux stay as Brazil writes them).
+They reach the screen through `regionName()` and `cityName()`
+(`places.ts`), and the test lets Portuguese add a key German doesn't have
+when it is such a name from the data (German writes Berlin, New York as
+English does). Patterns:
+
+- Russia's oblasts and krais: “Oblast de Moscou”, “Krai de Krasnodar” (o
+  oblast, o krai); the republics by their Portuguese names (Daguestão,
+  Tartaristão). Ukraine's and Belarus's regions by their centres' names; the
+  one that shares its centre's name is “Região de Kiev” / “Região de Minsk”.
+- Directions in a region's name: "North X" → “X do Norte”, "South X" → “X
+  do Sul” (Carolina do Norte, Kivu do Sul, Sumatra do Norte), "West X" → “X
+  Ocidental”, "East X" → “X Oriental” (Java Ocidental, Bengala Ocidental,
+  Cazaquistão Oriental), "Central X" → “X Central”; England's regions as
+  “Nordeste da Inglaterra”, “Midlands Orientais”. On their own: Norte, Sul,
+  Leste, Oeste, Nordeste, Noroeste, Sudeste, Sudoeste, Centro-Norte,
+  Extremo Norte.
+- -stan names in -stão where Portuguese has the form: Curdistão,
+  Baluchistão, Turquestão, Nuristão, Caracalpaquistão, Cuzistão.
+- Portuguese history's own names: Damão e Diu, Dadrá e Nagar Aveli,
+  Socotorá, Ano-Bom, Rio do Ouro (Dakhla-Rio do Ouro), Zambézia.
+- A region and a city of one English name: "Valencia (region)" →
+  “Comunidade Valenciana” while the city is Valência; "Hue (city)" → “Huế”
+  (not Flag Studio's colour, Matiz); "Hanover (city)" → “Hannover” while
+  Jamaica's parish keeps Hanover; "Savannah (region)" → “Savana” (Ghana)
+  while the US city keeps Savannah.
+- A subdivision named like a capital takes the capital's name (Berlim, Riad,
+  Bangcoc) from `places.ts`, with no key of its own.
+- Abroad's cities answer in Brazil's names (Nova York, Colônia, Nova
+  Orleans, Nova Délhi, Ierevan, Cidade de Ho Chi Minh), never Portugal's
+  Wikidata forms: `utils/citiesAbroad.ts → NOT_OURS` leaves out Estugarda,
+  Utreque, Carcóvia, Avinhão and Ruão, so the city's own name stands. Rounds
+  that show a Portuguese name, Brazil's or Portugal's, or one a letter off
+  it, never come up.
+- Language names start a label, so they're capitalised there (Mandarim,
+  Híndi, Tailandês, Suaíli, Tâmil, Iorubá, Tagalo, Maori, Hauçá, Sânscrito,
+  Marati, Quiniaruanda, Guzerate, Quíchua, Aimará); in running text they're
+  lower case (“o híndi”). Angola's, Mozambique's, Guinea-Bissau's and
+  Timor-Leste's languages as those countries write them in Portuguese
+  (Quimbundo, Umbundo, Quicongo, Nhaneca, Cuanhama, Macua, Manjaco, Crioulo
+  guineense, Tétum, Macassai). Families agree with "língua" (Banto and Mandê
+  stay as they are).
+
+## Content decisions
+
+- Burquina Faso: “terra das pessoas íntegras” (the usual rendering of the
+  name's meaning).
+- Utah's flag day: “Dia da Bandeira de Utah”.
+- The Nobel Prizes are awarded in Stockholm, the Peace Prize in Oslo; of
+  Giza's pyramids, the Great Pyramid is the surviving wonder; Guinea-Bissau
+  declared independence in 1973, recognised by Portugal in 1974; Bolivia has
+  the largest lithium resources (not reserves). The English says the same.
+- Challenge Mode's units lines say what a country really has: “26 estados +
+  Distrito Federal” (Brazil), “31 estados + Cidade do México”, “31
+  províncias + Distrito Nacional” (the Dominican Republic), “23 províncias +
+  Cidade de Buenos Aires” (Argentina, apart from Ecuador's 24 províncias).
+- Spot the Error names the right colour as a noun, so it fits every part:
+  “A faixa de cima deveria estar em vermelho, não em verde.”
+- Flag Fusion's boxes are lower case mid-sentence: “Cada uma tem a
+  estrutura de um país, o emblema de um segundo e as cores de um terceiro.”
+- Pride flags as Brazilian LGBTQIA+ communities name them: “bandeira
+  demigaroto”, “bandeira gray-assexual”, “bandeira lésbica com lábris”.
+- Places Brazil writes its own way: Zaporíjia, Galícia (Portugal: Galiza),
+  Iucatã (“Da Baixa Califórnia a Iucatã”), Scotland's council areas →
+  “áreas de conselho”, Puerto Rico's and the Northern Marianas' status →
+  “Estado livre associado (território não incorporado)”.
+- Achievements in Brazil's own idiom: Regular → “Assíduo”, Down Under →
+  “Terra dos cangurus”, Grand tour of Europe → “Mochilão pela Europa”.
+- The Roma in a census note: “ciganos”, the word Brazil's own census and
+  laws use (“povos ciganos”).
+- A decade in an era range (Dead or Alive): "1380s–1893" → “c. 1380–1893”.
 
 ## For the seven translators
 
@@ -482,7 +584,8 @@ Veneza, Florença, Nápoles…); others stay as written locally.
 ## Open questions
 
 - **Kiev or Kyiv.** Brazilian news still mostly writes Kiev; some outlets
-  now write Kyiv. We show Kiev; Kyiv (the English) is accepted when typed.
+  now write Kyiv. We show Kiev (and “Região de Kiev”); Kyiv (the English) is
+  accepted when typed.
 - **o Marrocos.** The Senate's list gives Marrocos without an article (as
   Portugal says it); Brazilian usage (Itamaraty, FUNAG, the news) says "o
   Marrocos", which we follow. **o Chipre** follows the Senate, though "em
