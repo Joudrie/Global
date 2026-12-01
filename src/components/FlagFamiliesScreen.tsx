@@ -295,6 +295,8 @@ function FlagFamiliesScreenGame({ onBack , onReplay }: Props & { onReplay: () =>
           style={{ width: FLAG_W - 2 * TILE_BORDER, height: FLAG_H, objectFit: 'cover', display: 'block', flexShrink: 0 }} />
         <div style={{ height: LABEL_H, padding: '2px 4px', textAlign: 'center', width: '100%' }}>
           <span style={{ fontSize: 9, color: T.muted, fontWeight: 600, lineHeight: '10px',
+            // Long one-word names ("Äquatorialguinea") break rather than run past the tile.
+            hyphens: 'auto', overflowWrap: 'anywhere',
             display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
             {nameOf(flag)}
           </span>

@@ -9,11 +9,12 @@
 // Andreaskreuz (saltire, "Diagonal cross"), skandinavisches Kreuz, Streifen
 // (stripe and band), waagerecht / senkrecht, Trikolore, Dreieck am Mast
 // (hoist triangle), Schrägstreifen (diagonal band), Halbmond, Stern, Scheibe,
-// Wappen, Emblem, Doppeladler; colours as adjectives in sentences and on the
-// Flag DNA pills ("rot", "weiß"), as nouns on Build the Flag's palette ("Rot");
-// "{n} Pkt." for points, Serie (streak), Rekord (best), Fehlversuch (wrong
-// guess). Country names stand alone ("{country}: …", "Gesucht war: {country}")
-// so no sentence needs an article for "die Schweiz" or "die USA".
+// Wappen, Emblem, Doppeladler; colours as nouns ("Rot", "Weiß"), so every
+// sentence names them as one ("sollte die Farbe Rot haben");
+// "{n} Pkt." for points (a non-breaking space before "Pkt." and "%"),
+// Serie (streak), Rekord (best), Fehlversuch (wrong guess). Country names
+// stand alone ("{country}: …", "Gesucht war: {country}"), so no sentence
+// needs an article for "die Schweiz" or "die USA".
 //
 // Shared results (the share text) stay English, like the shell's.
 // Rules and names: ../README.md and ../glossary-de.md.
@@ -24,8 +25,8 @@ const part: PackPart = {
     // ── Shared across this batch's games ───────────────────────────────────
     "Type a country": "Land eingeben",
     "Type the country name…": "Land eingeben …",
-    "Type a country name or code…": "Land oder Ländercode eingeben …",
-    "{points} pts": "{points} Pkt.",
+    "Type a country name or code…": "Land oder Code eingeben …",
+    "{points} pts": "{points} Pkt.",
     "{n} correct so far": "Bisher {n} richtig",
     "Next →": "Weiter →",
     "See results →": "Zum Ergebnis →",
@@ -63,27 +64,27 @@ const part: PackPart = {
     "Medium": "Mittel",
     "Large": "Groß",
     "Best {n}": "Rekord {n}",
-    "{pct}% — guess for {points} pts": "{pct} % – raten für {points} Pkt.",
-    "Right · {points} pts": "Richtig · {points} Pkt.",
+    "{pct}% — guess for {points} pts": "{pct} % – raten für {points} Pkt.",
+    "Right · {points} pts": "Richtig · {points} Pkt.",
     "Wrong flag": "Falsche Flagge",
-    "{pct}% revealed": "{pct} % freigerubbelt",
+    "{pct}% revealed": "{pct} % freigerubbelt",
     "hidden flag": "verdeckte Flagge",
     "Brush size": "Pinselgröße",
     "Brush": "Pinsel",
-    "<5%": "<5 %",
-    "5–22%": "5–22 %",
-    "22–50%": "22–50 %",
-    "50%+": "50 %+",
+    "<5%": "<5 %",
+    "5–22%": "5–22 %",
+    "22–50%": "22–50 %",
+    "50%+": "50 %+",
     "Make my guess →": "Jetzt raten →",
     "Which flag did you reveal?": "Welche Flagge hast du freigerubbelt?",
     "← keep scratching": "← weiterrubbeln",
-    "Perfect peel, under 5%": "Perfekt gerubbelt, unter 5 %",
+    "Perfect peel, under 5%": "Perfekt gerubbelt, unter 5 %",
     "Streak over": "Serie vorbei",
-    "{country}: you revealed {pct}%": "{country}: {pct} % freigerubbelt",
+    "{country}: you revealed {pct}%": "{country}: {pct} % freigerubbelt",
     "That was {country}. You guessed {guess}.": "Gesucht war: {country}. Dein Tipp: {guess}.",
     "Final streak": "Erreichte Serie",
     "Streak points": "Serienpunkte",
-    "Best: {n} in a row · {points} pts": "Rekord: {n} in Folge · {points} Pkt.",
+    "Best: {n} in a row · {points} pts": "Rekord: {n} in Folge · {points} Pkt.",
 
     // ── Tile Flipper ───────────────────────────────────────────────────────
     "Level {level} · {cols}×{rows}": "Level {level} · {cols}×{rows}",
@@ -92,13 +93,13 @@ const part: PackPart = {
     "Hidden flag, {n} of {total} tiles turned": "Verdeckte Flagge, {n} von {total} Kacheln umgedreht",
     "Guess the flag. Each guess flips a tile — closer guesses flip better tiles!": "Rate die Flagge. Jeder Tipp dreht eine Kachel um – je näher dran, desto bessere Kacheln!",
     "Level {level}: {n} tiles. Guess the flag before every tile is turned.": "Level {level}: {n} Kacheln. Rate die Flagge, bevor alle umgedreht sind.",
-    "Best: level {n} · {points} pts": "Rekord: Level {n} · {points} Pkt.",
-    "New best: level {n} · {points} pts": "Neuer Rekord: Level {n} · {points} Pkt.",
+    "Best: level {n} · {points} pts": "Rekord: Level {n} · {points} Pkt.",
+    "New best: level {n} · {points} pts": "Neuer Rekord: Level {n} · {points} Pkt.",
     "{n} of {total} tiles turned": "{n} von {total} Kacheln umgedreht",
     "Hot": "Heiß",
     "Warm": "Warm",
     "Cold": "Kalt",
-    "Level {level} cleared · +{points} pts": "Level {level} geschafft · +{points} Pkt.",
+    "Level {level} cleared · +{points} pts": "Level {level} geschafft · +{points} Pkt.",
     "{n} guesses": { one: "{n} Versuch", other: "{n} Versuche" },
     "Run over": "Serie vorbei",
     "It was {country}.": "Gesucht war: {country}.",
@@ -153,14 +154,14 @@ const part: PackPart = {
     "Great": "Super",
     "Close (nearly the colour)": "Knapp daneben",
     "Way off": "Weit daneben",
-    "avg {pct}% · round {n}": "Ø {pct} % · Runde {n}",
+    "avg {pct}% · round {n}": "Ø {pct} % · Runde {n}",
     "Match the colour": "Triff die Farbe",
     "Slide to paint {part} of the {country} flag.": "{country}: Schieb die Regler, bis {part} stimmt.",
     "Hue": "Farbton",
     "Saturation": "Sättigung",
     "Lightness": "Helligkeit",
     "Check my colour →": "Farbe prüfen →",
-    "{pct}% accurate": "{pct} % genau",
+    "{pct}% accurate": "{pct} % genau",
     "{part} of {country}": "{country}: {part}",
     "Your colour": "Deine Farbe",
     "Actual colour": "Echte Farbe",
@@ -204,21 +205,22 @@ const part: PackPart = {
     "Draw with a brush, or pick the bucket to fill an area.": "Zeichne mit dem Pinsel oder nimm den Farbeimer, um eine Fläche zu füllen.",
     "Reveal the real flag →": "Echte Flagge zeigen →",
     "Draw something first": "Zeichne erst etwas",
-    "{pct}% match": "{pct} % Übereinstimmung",
+    "{pct}% match": "{pct} % Übereinstimmung",
     "The real {country} flag is laid over your sketch.": "{country}: Die echte Flagge liegt über deiner Skizze.",
-    // Colour names (utils/color.ts → colorName), as adjectives: "Farbe: rot"
-    "white": "weiß",
-    "black": "schwarz",
-    "light grey": "hellgrau",
-    "grey": "grau",
-    "red": "rot",
-    "orange": "orange",
-    "yellow": "gelb",
-    "green": "grün",
-    "teal": "türkis",
-    "blue": "blau",
-    "purple": "lila",
-    "pink": "rosa",
+    // Colour names (utils/color.ts → colorName, Flag DNA's pills), as nouns:
+    // "Farbe: Rot", "sollte die Farbe Rot haben"
+    "white": "Weiß",
+    "black": "Schwarz",
+    "light grey": "Hellgrau",
+    "grey": "Grau",
+    "red": "Rot",
+    "orange": "Orange",
+    "yellow": "Gelb",
+    "green": "Grün",
+    "teal": "Türkis",
+    "blue": "Blau",
+    "purple": "Lila",
+    "pink": "Rosa",
 
     // ── Flag Outline ───────────────────────────────────────────────────────
     "Already guessed {country}": "Schon geraten: {country}",
@@ -285,7 +287,7 @@ const part: PackPart = {
     "Round {n} / {total}": "Runde {n} / {total}",
     "Stitching flags…": "Flaggen werden zusammengenäht …",
     "✓ ({country} looks the same)": "✓ ({country} sieht gleich aus)",
-    "✗ (you: {country})": "✗ (dein Tipp: {country})",
+    "✗ (you: {country})": "✗ (Tipp: {country})",
     "{piece}: type a country": "{piece}: Land eingeben",
     "Checking…": "Wird geprüft …",
     "Check →": "Prüfen →",
@@ -341,7 +343,7 @@ const part: PackPart = {
     "✗ That was {country}": "✗ Daneben – gewählt: {country}",
 
     // ── Flag DNA (and utils/flagDna.ts) ────────────────────────────────────
-    // The traits, as pills. Colours: the same words as everywhere ("rot").
+    // The traits, as pills. Colours: the same words as everywhere ("Rot").
     "Horizontal stripes": "Waagerechte Streifen",
     "Vertical stripes": "Senkrechte Streifen",
     "5+ stripes": "5+ Streifen",
@@ -375,7 +377,7 @@ const part: PackPart = {
     "Has it": "Hat sie",
     "Other way round": "Andersherum",
     "Doesn't have it": "Hat sie nicht",
-    "Known so far": "Bisher bekannt",
+    "Known so far": "Bekannt",
     "All {n} colours found": "Alle {n} Farben gefunden",
     "{n} of {total} colours found": "{n} von {total} Farben gefunden",
     "a colour not found yet": "eine noch unbekannte Farbe",
@@ -385,10 +387,10 @@ const part: PackPart = {
     "Same DNA as the mystery flag: it's a lookalike.": "Gleiche DNA wie die gesuchte Flagge: ein Doppelgänger.",
     "All of this matches. The mystery flag has more.": "Das passt alles. Die gesuchte Flagge hat noch mehr.",
     "{country}, the mystery flag": "{country}, die gesuchte Flagge",
-    "{country}, {pct}% match": "{country}, {pct} % Übereinstimmung",
-    "{pct}%": "{pct} %",
-    "It was {country}": "Gesucht war: {country}",
-    "Best match {pct}%": "Bester Treffer {pct} %",
+    "{country}, {pct}% match": "{country}, {pct} % Übereinstimmung",
+    "{pct}%": "{pct} %",
+    "It was {country}": "Lösung: {country}",
+    "Best match {pct}%": "Bester Treffer {pct} %",
     "Find the mystery flag": "Finde die gesuchte Flagge",
     "Streak {n}": "Serie {n}",
     "First guess!": "Beim ersten Versuch!",
@@ -399,7 +401,7 @@ const part: PackPart = {
     "Guess a country": "Land raten",
     "Guess another country…": "Noch ein Land raten …",
     "Guess any country…": "Rate ein beliebiges Land …",
-    "Each guess lists its own flag's colours, pattern and symbols. Green: the mystery flag has it too. Yellow: its stripes or cross run the other way. Grey: it doesn't.": "Jeder Tipp zeigt Farben, Muster und Symbole seiner eigenen Flagge. Grün: Die gesuchte Flagge hat das auch. Gelb: Ihre Streifen oder ihr Kreuz verlaufen andersherum. Grau: Hat sie nicht.",
+    "Each guess lists its own flag's colours, pattern and symbols. Green: the mystery flag has it too. Yellow: its stripes or cross run the other way. Grey: it doesn't.": "Jeder Tipp zeigt Farben, Muster und Symbole seiner eigenen Flagge. Grün: Die gesuchte Flagge hat das auch. Gelb: Ihre Streifen oder ihr Kreuz verlaufen andersherum. Grau: Das hat sie nicht.",
 
     // ── Flag Grid (and utils/flagGrid.ts) ──────────────────────────────────
     // The rules: headers over the grid, and in "Nenne ein Land, das zu beidem
@@ -476,7 +478,7 @@ const part: PackPart = {
     "Not right: {why} {n} guesses left.": { one: "Falsch: {why} Noch {n} Versuch.", other: "Falsch: {why} Noch {n} Versuche." },
     "Tap a square first.": "Tippe zuerst auf ein Feld.",
     "That's not a country on the list.": "Das ist kein Land auf der Liste.",
-    "Daily · {date}": "Tagesrätsel · {date}",
+    "Daily · {date}": "Täglich · {date}",
     "Guesses": "Versuche",
     "Your guess": "Dein Tipp",
     "Name a country that fits {row} and {col}.": "Nenne ein Land, das zu beidem passt: {row} und {col}.",
@@ -506,7 +508,7 @@ const part: PackPart = {
     "{square}, empty": "{square}, leer",
 
     // ── Symbol Hunt ────────────────────────────────────────────────────────
-    "Round complete": "Runde beendet",
+    "Round complete": "Runde geschafft",
     "{n} of {total} symbols found": "{n} von {total} Symbolen gefunden",
     "{n} wrong picks": { one: "{n} falscher Tipp", other: "{n} falsche Tipps" },
     "Flawless, no wrong picks": "Fehlerlos, kein falscher Tipp",
@@ -587,7 +589,7 @@ const part: PackPart = {
     "Found it": "Gefunden",
     "Not quite": "Nicht ganz",
     // A plain flag painted wrong: "{part} should be {right}, not {wrong}."
-    "{part} should be {right}, not {wrong}.": "{part} sollte {right} sein, nicht {wrong}.",
+    "{part} should be {right}, not {wrong}.": "{part} sollte die Farbe {right} haben, nicht {wrong}.",
     "The left band": "Der linke Streifen",
     "The middle band": "Der mittlere Streifen",
     "The right band": "Der rechte Streifen",
@@ -688,7 +690,7 @@ const part: PackPart = {
     "International organizations": "Internationale Organisationen",
     "Movements": "Bewegungen",
     "Movements & beliefs": "Bewegungen & Überzeugungen",
-    "Drag flags into tiers — or tap a flag, then tap a tier": "Flaggen in die Ränge ziehen – oder Flagge und Rang antippen",
+    "Drag flags into tiers — or tap a flag, then tap a tier": "Flaggen in die Ränge ziehen – oder antippen",
     "Tap again to clear": "Noch mal tippen",
     "Reset": "Zurücksetzen",
     "Which flags": "Welche Flaggen",
@@ -705,7 +707,7 @@ const part: PackPart = {
     "How it works": "So geht’s",
     "One flag, fused from three.": "Eine Flagge, verschmolzen aus dreien.",
     "Each flag takes its layout from one country, its emblem from another and its colours from a third. Name all three before your five wrong guesses run out. Five flags a game.": "Jede Flagge hat den Aufbau eines Landes, das Emblem eines zweiten und die Farben eines dritten. Benenne alle drei, bevor deine fünf Fehlversuche aufgebraucht sind. Fünf Flaggen pro Spiel.",
-    "Difficulty · tap to start": "Schwierigkeit · tippen und los",
+    "Difficulty · tap to start": "Schwierigkeit · zum Start antippen",
     "Start {level}, {sample}": "{level} starten, {sample}",
     ", last played": ", zuletzt gespielt",
     ", best {n}": ", Rekord {n}",

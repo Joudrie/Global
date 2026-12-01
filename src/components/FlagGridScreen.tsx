@@ -389,6 +389,7 @@ export default function FlagGridScreen({ onBack, onFinish }: Props) {
               <div key={cell} role="img" aria-label={over ? t("{square}: {country}, rarity {n}", { square: label, country: countryName(code), n: r1 }) : `${label}: ${countryName(code)}`} style={box}>
                 <FlagImage code={code} alt="" style={{ width: "88%", aspectRatio: "3 / 2", objectFit: "cover", borderRadius: 4, border: `1px solid ${T.line}`, flexShrink: 0 }} />
                 <span style={{ fontSize: 11, fontWeight: 700, lineHeight: 1.15, textAlign: "center", color: T.text, overflow: "hidden",
+                  hyphens: "auto", overflowWrap: "anywhere", // long one-word names ("Äquatorialguinea")
                   display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{countryName(code)}</span>
                 {over && (
                   <span aria-hidden style={{ position: "absolute", top: 4, right: 4, padding: "1px 6px", borderRadius: 999, fontSize: 11, fontWeight: 800,
