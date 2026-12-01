@@ -136,7 +136,7 @@ export async function nationCard(baseText: string, design: Design, credit = ""):
   }
   const motto = design.motto?.trim()
   ctx.font = `500 26px ${display}`
-  const mottoLines = motto ? wrap(ctx, `“${motto}”`, tw, 2) : []
+  const mottoLines = motto ? wrap(ctx, t("“{motto}”", { motto }), tw, 2) : []
 
   // Without facts the words start where they always have. With them, the
   // block is centred in the room above the studio's line.

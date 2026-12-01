@@ -575,6 +575,7 @@ const part: PackPart = {
   "Roll a nation": "Nation würfeln",
   "Motto (optional)": "Motto (optional)",
   "Motto": "Motto",
+  "“{motto}”": "„{motto}“",
   "Capital": "Hauptstadt",
   "People": "Einwohner",
   "Anthem": "Hymne",

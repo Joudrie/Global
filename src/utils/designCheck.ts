@@ -18,8 +18,11 @@ const RANDOM_CORE = /^(?:Val|Mor|Kar|Lun|Ost|Bel|Dra|Sel|Tor|Ar|Cal|Ver|Nor|Zan|
 /** Random's forms of state (NAME_FORM in flagStudio.ts, the same keys). */
 export const NATION_FORMS = [msg("Republic of {name}"), msg("Kingdom of {name}"), msg("Federation of {name}"), msg("Free State of {name}"),
   msg("Principality of {name}"), msg("Commonwealth of {name}"), msg("United Provinces of {name}"), msg("Grand Duchy of {name}")]
-/** The text around {name} in a key, in English and in the language in use. */
-const around = (key: string) => [...new Set([key, t(key)])].map(k => k.split("{name}")).filter(p => p.length === 2) as [string, string][]
+/** French elides before a vowel once {name} is filled ("République d’Ostania"). */
+const ELIDED: [RegExp, string][] = [[/(^|\s)de $/, "$1d’"], [/(^|\s)l[ea] $/, "$1l’"], [/(^|\s)que $/, "$1qu’"]]
+/** The text around {name} in a key, in English and in the language in use, with any elided form. */
+const around = (key: string) => ([...new Set([key, t(key)])].map(k => k.split("{name}")).filter(p => p.length === 2) as [string, string][])
+  .flatMap(([pre, post]) => [[pre, post], ...ELIDED.filter(([re]) => re.test(pre)).map(([re, to]) => [pre.replace(re, to), post])] as [string, string][])
 const fills = (n: string, key: string, core: RegExp) => around(key).some(([pre, post]) => n.length > pre.length + post.length && n.startsWith(pre) && n.endsWith(post) && core.test(n.slice(pre.length, n.length - post.length)))
 const isRandomName = (n: string) => RANDOM_CORE.test(n) || NATION_FORMS.some(f => fills(n, f, RANDOM_CORE))
 const same = (n: string, key: string) => n === key || n === t(key)

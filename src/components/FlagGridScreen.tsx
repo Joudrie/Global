@@ -351,7 +351,7 @@ export default function FlagGridScreen({ onBack, onFinish }: Props) {
                       </div>
                       <div style={{ fontSize: 13, color: T.muted }}>
                         {t(["{n} country fits", "{n} countries fit"], { n: all.length })}
-                        {showAll && <>: {more > 0
+                        {showAll && <>{punct(":")} {more > 0
                           ? t("{countries} and {n} more", { countries: shown.map(countryName).join(", "), n: more })
                           : shown.map(countryName).join(", ")}.</>}
                       </div>

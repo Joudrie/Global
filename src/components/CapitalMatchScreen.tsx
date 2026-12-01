@@ -87,7 +87,7 @@ function CapitalMatchGame({ onBack, onReplay }: Props & { onReplay: () => void }
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
         <ScreenHeader title={t("Capital Match")} subtitle={t("Round complete")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ResultCard share={{ score: `${total} matched`, details: [mistakes === 0 ? "no mistakes" : `${mistakes} ${mistakes === 1 ? "mistake" : "mistakes"}`] }}>
+          <ResultCard share={{ score: t("{n} matched", { n: total }), details: [mistakes === 0 ? t("no mistakes") : t(["{n} mistake", "{n} mistakes"], { n: mistakes })] }}>
             <ResultHeader icon="capitalmatch" accent={ACCENT.learn}
               title={t("All {n} capitals matched", { n: total })}
               score={mistakes === 0 ? t("Flawless, no mistakes.") : t(["{n} mistake", "{n} mistakes"], { n: mistakes })} />

@@ -574,9 +574,9 @@ const part: PackPart = {
     "$2 once, no ads": "2 $ US en une fois, sans pub",
     "No ads, ever": "Plus jamais de pub",
     // Globalio's ads are banners only (no breaks): « toutes les pubs » says what goes.
-    "Every banner and break disappears across the whole app.": "Toutes les pubs disparaissent, partout dans l’appli.",
+    "Every ad disappears across the whole app.": "Toutes les pubs disparaissent, partout dans l’appli.",
     "Keeps Globalio free": "Globalio reste gratuit",
-    "Your $2 helps cover hosting so the world keeps free access.": "Tes 2 $ US aident à couvrir les frais du site, pour que tout le monde y ait accès gratuitement.",
+    "Your $2 helps keep Globalio growing and free for everyone.": "Tes 2 $ US aident Globalio à grandir et à rester gratuit pour tout le monde.",
     "A real thank-you": "Un vrai merci",
     "A personal note from me — this is a one-person, human project.": "Un petit mot personnel de ma part : Globalio est le projet d’une seule personne, bien humaine.",
     "Front-of-the-queue help": "Aide prioritaire",

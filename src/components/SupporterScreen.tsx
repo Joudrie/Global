@@ -12,8 +12,8 @@ interface Props {
 }
 
 const PERKS = [
-  { icon: "shield", title: msg("No ads, ever"), body: msg("Every banner and break disappears across the whole app.") },
-  { icon: "globe", title: msg("Keeps Globalio free"), body: msg("Your $2 helps cover hosting so the world keeps free access.") },
+  { icon: "shield", title: msg("No ads, ever"), body: msg("Every ad disappears across the whole app.") },
+  { icon: "globe", title: msg("Keeps Globalio free"), body: msg("Your $2 helps keep Globalio growing and free for everyone.") },
   { icon: "mail", title: msg("A real thank-you"), body: msg("A personal note from me — this is a one-person, human project.") },
   { icon: "quickplay", title: msg("Front-of-the-queue help"), body: msg("Questions and ideas from Supporters get answered first.") },
 ]

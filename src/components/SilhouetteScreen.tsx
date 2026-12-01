@@ -139,7 +139,7 @@ function SilhouetteGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
           {!revealed && (
             <div className="px-3 py-1 rounded-full text-xs font-bold"
               style={{ background: tint(T.green, 0.12), color: ink(T.green, over(T.green, 0.12)), border: `1px solid ${tint(T.green, 0.35)}` }}>
-              {t("{points} pts", { points: currentStage.pts })}
+              {t("{points} pts", { points: num(currentStage.pts) })}
             </div>
           )}
         </div>

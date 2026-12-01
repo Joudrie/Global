@@ -28,6 +28,9 @@ export const SUB_STYLES = `
     .sp-tap:not(:disabled):not([aria-checked="true"]):hover { border-color: ${T.lineHi}; background: ${T.surfaceHi}; }
   }
   @media (prefers-reduced-motion: reduce) { .sp-tap { transition: none; } }
+  /* A country's name fits its tile at 320px, breaking at a hyphen, never mid-word ("Liechtenstein", "Monténégro"). */
+  .sp-name { hyphens: auto; -webkit-hyphens: auto; }
+  @media (max-width: 359px) { .sp-country { padding: 8px !important; gap: 6px !important; } .sp-country .sp-name { font-size: 13px !important; } }
 `
 
 // Storage can be missing or throw (private windows); the games work without it.
@@ -100,13 +103,13 @@ export function PoolPicker({ label, allowWorld, region, onRegion, onPick, bestFo
               const pool: Pool = { kind: "country", code: c.code, name: c.name, continentId: c.continentId }
               const best = bestFor(pool)
               return (
-                <button key={c.code} type="button" onClick={() => onPick(pool)} className="sp-tap"
+                <button key={c.code} type="button" onClick={() => onPick(pool)} className="sp-tap sp-country"
                   style={{ minHeight: 56, padding: "8px 12px", borderRadius: 12, cursor: "pointer", textAlign: "left",
                     display: "flex", alignItems: "center", gap: 8, minWidth: 0,
                     background: T.surface, border: `1px solid ${T.line}`, color: T.text }}>
                   <FlagImage code={c.code} style={{ width: 28, height: 19, objectFit: "cover", borderRadius: 4, border: `1px solid ${T.line}`, flexShrink: 0 }} />
                   <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-                    <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.25, overflowWrap: "anywhere" }}>{c.shown}</span>
+                    <span className="sp-name" style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.25, overflowWrap: "anywhere" }}>{c.shown}</span>
                     <span className="geo-mono" style={{ fontSize: 12, color: T.muted }}>{t(["{n} flag", "{n} flags"], { n: c.total })}{best ? ` · ${best}` : ""}</span>
                   </span>
                 </button>

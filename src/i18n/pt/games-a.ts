@@ -1391,6 +1391,7 @@ const part: PackPart = {
     "one life": "uma vida",
     "All {n} flags": "As {n} bandeiras",
     "no mistakes": "sem erros",
+    "{n} matched": "{n} combinadas",
   },
   screens: [
     "flags", "flashcards", "historical", "identity", "provinceroulette", "substumper", "funfact", "worldcup",
