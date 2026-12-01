@@ -488,7 +488,7 @@ const part: PackPart = {
     "Tap a square, then name a country whose flag fits its row and its column. {n} guesses; each country once.": "Toca una casilla y nombra un país cuya bandera encaje en su fila y su columna. {n} intentos; cada país, una sola vez.",
     "A country for {row} and {col}": "Un país para “{row}” y “{col}”",
     "A country (tap a square first)": "Un país (primero toca una casilla)",
-    "Check": "Probar",
+    "Check": "Comprobar",
     "Countries": "Países",
     "Flag Grid, {n} of {total} squares filled": "Cuadrícula de banderas, {n} de {total} casillas completas",
     "End today's grid? You can't play it again today.": "¿Terminar la cuadrícula de hoy? No podrás volver a jugarla hoy.",
