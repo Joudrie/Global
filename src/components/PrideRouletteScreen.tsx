@@ -5,6 +5,7 @@ import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
+import { t } from "../i18n"
 
 
 interface Props { onBack: () => void }
@@ -89,13 +90,13 @@ export default function PrideRouletteScreen({ onBack }: Props) {
   if (done) {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
-        <ScreenHeader title="Pride Roulette" subtitle="Results" onBack={onBack} />
+        <ScreenHeader title={t("Pride Roulette")} subtitle={t("Results")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
           <ResultCard share={{ score, total, details: [`best ${best}`] }}>
-            <ResultHeader icon="identity" accent={ACCENT.play} title={`${score} of ${total} pride flags`} score={`Best: ${best}`} />
+            <ResultHeader icon="identity" accent={ACCENT.play} title={t("{n} of {total} pride flags", { n: score, total })} score={t("Best: {n}", { n: best })} />
           </ResultCard>
-          <PrimaryButton onClick={() => restart()} accent={ACCENT.play}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={() => restart()} accent={ACCENT.play}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -104,7 +105,7 @@ export default function PrideRouletteScreen({ onBack }: Props) {
   return (
     <div className="min-h-screen flex flex-col"
       style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
-      <ScreenHeader title="Pride Roulette" subtitle={`${score} correct · Best ${best}`} onBack={onBack}
+      <ScreenHeader title={t("Pride Roulette")} subtitle={t("{n} correct · Best {best}", { n: score, best })} onBack={onBack}
         right={<HeaderStat accent={ACCENT.play}>{idx + 1} / {total}</HeaderStat>} />
 
       {/* Length toggle — 10 (default) or the whole set */}
@@ -114,14 +115,14 @@ export default function PrideRouletteScreen({ onBack }: Props) {
             const on = len === n
             return (
               <button key={label} onClick={() => chooseLen(n as number)} aria-pressed={on}
-                style={{ fontSize: 11.5, fontWeight: 700, padding: "5px 14px", minHeight: 32, borderRadius: 999, border: "none", cursor: "pointer", background: on ? ink(ACCENT.play, T.onAccent) : confirmLen === n ? T.danger : "transparent", color: on || confirmLen === n ? T.onAccent : T.muted }}>{confirmLen === n ? "Restart?" : label}</button>
+                style={{ fontSize: 11.5, fontWeight: 700, padding: "5px 14px", minHeight: 32, borderRadius: 999, border: "none", cursor: "pointer", background: on ? ink(ACCENT.play, T.onAccent) : confirmLen === n ? T.danger : "transparent", color: on || confirmLen === n ? T.onAccent : T.muted }}>{confirmLen === n ? t("Restart?") : t(label as string)}</button>
             )
           })}
         </div>
       </div>
 
       <div className="flex-1 flex flex-col items-center px-5 gap-4">
-        <p className="text-sm" style={{ color: T.muted }}>Name that pride flag.</p>
+        <p className="text-sm" style={{ color: T.muted }}>{t("Name that pride flag.")}</p>
 
         {/* Flag */}
         <div style={{
@@ -130,7 +131,7 @@ export default function PrideRouletteScreen({ onBack }: Props) {
           background: T.surface, position: "relative",
           boxShadow: `0 10px 28px -12px ${tint(T.text, 0.45)}`,
         }}>
-          <img src={round.target.flagUrl} alt="pride flag"
+          <img src={round.target.flagUrl} alt={t("pride flag")}
             style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", padding: 8 }}
             onError={e => { (e.target as HTMLImageElement).style.opacity = "0.15" }} />
         </div>
@@ -148,7 +149,7 @@ export default function PrideRouletteScreen({ onBack }: Props) {
               <button key={f.id} onClick={() => pick(f.id)} disabled={answered}
                 className="py-3 px-4 rounded-xl font-semibold text-sm transition-all active:scale-95"
                 style={{ background: T.surface, border, color: T.text, textAlign: "left" }}>
-                {f.name}
+                {t(f.name)}
                 <span style={{ float: "right", display: "inline-flex", marginTop: 1 }}><AnswerMark verdict={verdict} /></span>
               </button>
             )
@@ -157,7 +158,7 @@ export default function PrideRouletteScreen({ onBack }: Props) {
 
         {answered && (
           <PrimaryButton onClick={next} accent={ACCENT.play} style={{ maxWidth: 384 }}>
-            {isLast ? "See score →" : "Next →"}
+            {isLast ? t("See score →") : t("Next →")}
           </PrimaryButton>
         )}
       </div>

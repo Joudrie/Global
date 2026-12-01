@@ -6,6 +6,7 @@ import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, GameIcon, AnswerMark, answerTone } from "./gameUi"
 import type { Verdict } from "./gameUi"
 import { LineIcon } from "./icons"
+import { t, msg } from "../i18n"
 
 interface Props { onBack: () => void }
 
@@ -20,13 +21,13 @@ type ModeId = "lgbtq" | "separatist" | "civic" | "micronations" | "pannational" 
 // Entries with no flag (noFlag, or an empty flagUrl) can't be shown — keep them out of every pool.
 const inCategory = (c: IdentityCategory) => IDENTITY_FLAGS.filter(f => f.category === c && f.flagUrl && !f.noFlag)
 const MODES: { id: ModeId; label: string; icon: string; pool: IdentityFlag[]; accent: string }[] = [
-  { id: "lgbtq",        label: "Pride & LGBTQ+",          icon: "heart",   pool: inCategory("Pride & LGBTQ+"),          accent: T.violet },
-  { id: "separatist",   label: "Separatist & Autonomous", icon: "pin",     pool: inCategory("Separatist & Autonomous"), accent: T.gold },
-  { id: "civic",        label: "Civic & Ideological",     icon: "vote",    pool: inCategory("Civic & Ideological"),     accent: T.chartreuse },
-  { id: "micronations", label: "Micronations",            icon: "crown",   pool: inCategory("Micronations"),            accent: T.green },
-  { id: "pannational",  label: "Pan-National & Ethnic",   icon: "users",   pool: inCategory("Pan-National & Ethnic"),   accent: T.warm },
-  { id: "indigenous",   label: "Indigenous Peoples",      icon: "feather", pool: inCategory("Indigenous Peoples"),      accent: T.amber },
-  { id: "signal",       label: "Signal & Maritime Flags", icon: "anchor",  pool: inCategory("Maritime & Signal"),       accent: A },
+  { id: "lgbtq",        label: msg("Pride & LGBTQ+"),          icon: "heart",   pool: inCategory("Pride & LGBTQ+"),          accent: T.violet },
+  { id: "separatist",   label: msg("Separatist & Autonomous"), icon: "pin",     pool: inCategory("Separatist & Autonomous"), accent: T.gold },
+  { id: "civic",        label: msg("Civic & Ideological"),     icon: "vote",    pool: inCategory("Civic & Ideological"),     accent: T.chartreuse },
+  { id: "micronations", label: msg("Micronations"),            icon: "crown",   pool: inCategory("Micronations"),            accent: T.green },
+  { id: "pannational",  label: msg("Pan-National & Ethnic"),   icon: "users",   pool: inCategory("Pan-National & Ethnic"),   accent: T.warm },
+  { id: "indigenous",   label: msg("Indigenous Peoples"),      icon: "feather", pool: inCategory("Indigenous Peoples"),      accent: T.amber },
+  { id: "signal",       label: msg("Signal & Maritime Flags"), icon: "anchor",  pool: inCategory("Maritime & Signal"),       accent: A },
 ]
 
 function pickChoices(target: IdentityFlag, pool: IdentityFlag[]): IdentityFlag[] {
@@ -101,10 +102,10 @@ export default function IdentityFlagScreen({ onBack }: Props) {
     return (
       <div className="min-h-screen flex flex-col"
         style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title="Identity Flags" onBack={onBack} />
+        <ScreenHeader title={t("Identity Flags")} onBack={onBack} />
         <div className="flex-1 flex flex-col items-center justify-center px-5 pb-8 gap-3">
           <p className="text-sm text-center mb-1" style={{ color: T.muted, maxWidth: 320 }}>
-            Pick a deck. Each one matches a section of the Codex.
+            {t("Pick a deck. Each one matches a section of the Codex.")}
           </p>
           {MODES.map(m => (
             <button key={m.id} onClick={() => startMode(m.id)}
@@ -114,8 +115,8 @@ export default function IdentityFlagScreen({ onBack }: Props) {
                 <GameIcon name={m.icon} size={20} color={m.accent} />
               </span>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span className="geo-display" style={{ display: "block", fontWeight: 700, fontSize: 17, color: T.text }}>{m.label}</span>
-                <span style={{ display: "block", fontSize: 12, color: T.muted, marginTop: 2 }}>{m.pool.length} flags</span>
+                <span className="geo-display" style={{ display: "block", fontWeight: 700, fontSize: 17, color: T.text }}>{t(m.label)}</span>
+                <span style={{ display: "block", fontSize: 12, color: T.muted, marginTop: 2 }}>{t(["{n} flag", "{n} flags"], { n: m.pool.length })}</span>
               </span>
               <span style={{ color: m.accent, fontSize: 18 }}>→</span>
             </button>
@@ -144,17 +145,17 @@ export default function IdentityFlagScreen({ onBack }: Props) {
     const correct = scores.filter(s => s.correct).length
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-        <ScreenHeader title={activeMode?.label ?? "Identity Flags"} subtitle="Results" onBack={onBack} />
+        <ScreenHeader title={t(activeMode?.label ?? "Identity Flags")} subtitle={t("Results")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
           <ResultCard share={{ score: correct, total: ROUNDS, details: [activeMode?.label], rounds: scores.map(s => s.correct) }}>
             <ResultHeader icon={activeMode?.icon ?? "flag"} accent={activeMode?.accent ?? A}
-              title={`${correct} of ${ROUNDS} identified`}
-              score={correct >= ROUNDS * 0.8 ? "You know your identity flags." : "Each round adds a few more to your memory."} />
+              title={t("{n} of {total} identified", { n: correct, total: ROUNDS })}
+              score={correct >= ROUNDS * 0.8 ? t("You know your identity flags.") : t("Each round adds a few more to your memory.")} />
             <ResultDots results={scores.map(s => s.correct)} />
           </ResultCard>
-          <PrimaryButton onClick={() => startMode(mode)} accent={activeMode?.accent ?? A}>Play again</PrimaryButton>
-          <SecondaryButton onClick={() => setMode(null)}>Change deck</SecondaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={() => startMode(mode)} accent={activeMode?.accent ?? A}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={() => setMode(null)}>{t("Change deck")}</SecondaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -164,7 +165,7 @@ export default function IdentityFlagScreen({ onBack }: Props) {
     <div className="min-h-screen flex flex-col"
       style={{ background: T.bg, color: T.text }}>
 
-      <ScreenHeader title={activeMode?.label ?? "Identity Flag"} subtitle={`${scores.filter(s => s.correct).length} correct so far`} onBack={onBack}
+      <ScreenHeader title={t(activeMode?.label ?? "Identity Flag")} subtitle={t("{n} correct so far", { n: scores.filter(s => s.correct).length })} onBack={onBack}
         right={<HeaderStat accent={activeMode?.accent ?? A}>{idx + 1} / {ROUNDS}</HeaderStat>} />
 
       <div className="mx-5 h-1.5 rounded-full overflow-hidden mb-4" style={{ background: T.line }}>
@@ -175,10 +176,10 @@ export default function IdentityFlagScreen({ onBack }: Props) {
       <div className="flex flex-col items-center px-5 gap-4">
         <div className="px-3 py-1 rounded-full text-xs font-bold"
           style={{ background: tint(A, 0.13), color: ink(A, over(A, 0.13)), border: `1px solid ${tint(A, 0.3)}` }}>
-          {round.target.category}
+          {t(round.target.category)}
         </div>
 
-        <FlagImg src={round.target.flagUrl} alt="mystery identity flag" />
+        <FlagImg src={round.target.flagUrl} alt={t("mystery identity flag")} />
 
         <div className="grid grid-cols-1 gap-2.5 w-full max-w-sm">
           {round.choices.map(f => {
@@ -209,7 +210,7 @@ export default function IdentityFlagScreen({ onBack }: Props) {
               <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.6 }}>{round.target.note}</p>
             </div>
             <PrimaryButton onClick={handleNext} accent={activeMode?.accent ?? A} style={{ maxWidth: 384 }}>
-              {idx + 1 >= ROUNDS ? "See results →" : "Next →"}
+              {idx + 1 >= ROUNDS ? t("See results →") : t("Next →")}
             </PrimaryButton>
             <div ref={endRef} aria-hidden />
           </>

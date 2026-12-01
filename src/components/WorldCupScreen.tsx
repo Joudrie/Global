@@ -7,6 +7,8 @@ import { ScreenHeader } from "./ui"
 import { HeaderStat } from "./gameUi"
 import { ChevronLeftIcon, LineIcon } from "./icons"
 import FlagImage from "./FlagImage"
+import { t } from "../i18n"
+import { countryName, nameOf, placeName } from "../i18n/places"
 
 // 2026 World Cup flashcard explorer — swipe (or tap the arrows) through the
 // 48-nation field. Each card pulls the flag, a real Codex description, and the
@@ -30,7 +32,9 @@ export default function WorldCupScreen({ onBack, onOpenCodex, initialCode }: Pro
   const team = teams[i]
   const code = team.code.toLowerCase()
   const rec = FLAGS.find(f => f.code === team.code)
-  const name = WC_NAME_OVERRIDE[team.code] ?? rec?.name ?? team.code
+  // England and Scotland are places (gb-eng, gb-sct); Curaçao (CW) has its ISO code.
+  const override = WC_NAME_OVERRIDE[team.code]
+  const name = override ? (/^[A-Z]{2}$/.test(team.code) ? countryName(team.code, override) : placeName(override)) : rec ? nameOf(rec) : team.code
   const summary = CODEX_SUMMARIES[team.code] ?? WC_BLURB[team.code] ?? rec?.funFact ?? ""
   const region = rec?.region ?? ""
   const hasCodex = !!CODEX[team.code]
@@ -39,7 +43,7 @@ export default function WorldCupScreen({ onBack, onOpenCodex, initialCode }: Pro
 
   return (
     <div style={{ position: "fixed", inset: 0, maxWidth: 720, margin: "0 auto", background: T.bg, color: T.text, zIndex: 1, display: "flex", flexDirection: "column" }}>
-      <ScreenHeader title="World Cup 2026" subtitle={`${n} nations · flags, facts & history`} onBack={onBack}
+      <ScreenHeader title={t("World Cup 2026")} subtitle={t("{n} nations · flags, facts & history", { n })} onBack={onBack}
         right={<HeaderStat>{i + 1} / {n}</HeaderStat>} />
 
       <div style={{ flex: 1, overflowY: "auto", WebkitOverflowScrolling: "touch", padding: "4px 16px 32px" }}>
@@ -76,24 +80,24 @@ export default function WorldCupScreen({ onBack, onOpenCodex, initialCode }: Pro
             <div style={{ height: 188, background: tint(A, 0.1), position: "relative" }}>
               <FlagImage code={code} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
               {team.host && (
-                <span className="geo-micro" style={{ position: "absolute", top: 10, left: 10, fontSize: 8.5, color: T.onAccent, background: A, padding: "5px 9px", borderRadius: 999 }}>◦ Host nation</span>
+                <span className="geo-micro" style={{ position: "absolute", top: 10, left: 10, fontSize: 8.5, color: T.onAccent, background: A, padding: "5px 9px", borderRadius: 999 }}>{t("◦ Host nation")}</span>
               )}
             </div>
             <div style={{ padding: "13px 16px 15px" }}>
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
                 <div className="geo-display" style={{ fontWeight: 800, fontSize: 24, letterSpacing: "-0.02em", color: T.text, lineHeight: 1.05 }}>{name}</div>
-                <span className="geo-micro" style={{ fontSize: 8.5, color: A, flexShrink: 0 }}>{team.conf}</span>
+                <span className="geo-micro" style={{ fontSize: 8.5, color: A, flexShrink: 0 }}>{team.conf === "Hosts" ? t("Hosts") : team.conf}</span>
               </div>
-              {region && <div style={{ color: T.muted, fontSize: 11.5, marginTop: 2 }}>{region}</div>}
+              {region && <div style={{ color: T.muted, fontSize: 11.5, marginTop: 2 }}>{t(region)}</div>}
             </div>
           </div>
 
           {/* Arrow controls (≥44px) */}
-          <button onClick={() => go(-1)} aria-label="Previous nation" className="geo-tap"
+          <button onClick={() => go(-1)} aria-label={t("Previous nation")} className="geo-tap"
             style={{ ...arrowStyle, left: 8 }}>
             <ChevronLeftIcon size={22} color={T.text} strokeWidth={1.8} />
           </button>
-          <button onClick={() => go(1)} aria-label="Next nation" className="geo-tap"
+          <button onClick={() => go(1)} aria-label={t("Next nation")} className="geo-tap"
             style={{ ...arrowStyle, right: 8, transform: "translateY(-50%) scaleX(-1)" }}>
             <ChevronLeftIcon size={22} color={T.text} strokeWidth={1.8} />
           </button>
@@ -110,7 +114,7 @@ export default function WorldCupScreen({ onBack, onOpenCodex, initialCode }: Pro
             style={{ marginTop: 12, display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 16px", borderRadius: 999, minHeight: 44,
               background: tint(A, 0.12), border: `1px solid ${tint(A, 0.4)}`, color: ink(A, over(A, 0.12, T.void)) }}>
             <LineIcon name="codex" size={15} color={A} />
-            <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 13 }}>Open {name} in the Codex</span>
+            <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 13 }}>{t("Open {name} in the Codex", { name })}</span>
             <span style={{ fontSize: 14 }}>→</span>
           </button>
         )}
@@ -120,7 +124,7 @@ export default function WorldCupScreen({ onBack, onOpenCodex, initialCode }: Pro
           <div style={{ marginTop: 18 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
               <span style={{ width: 12, height: 1.5, background: A, opacity: 0.7 }} />
-              <span className="geo-micro" style={{ fontSize: 10, color: A }}>Flags through history · tap to explore</span>
+              <span className="geo-micro" style={{ fontSize: 10, color: A }}>{t("Flags through history · tap to explore")}</span>
             </div>
             <div className="carto-rail" style={{ display: "flex", gap: 10, overflowX: "auto", margin: "0 -16px", padding: "2px 16px 8px" }}>
               {history.map((h, k) => (
@@ -134,7 +138,7 @@ export default function WorldCupScreen({ onBack, onOpenCodex, initialCode }: Pro
                   <div style={{ padding: "7px 9px 9px" }}>
                     <div className="geo-display" style={{ fontSize: 11, fontWeight: 600, color: T.text, lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "2.4em" }}>{h.label}</div>
                     <div style={{ fontFamily: FONT.mono, fontSize: 9.5, color: T.muted, marginTop: 1 }}>
-                      {h.fromYear}{h.toYear ? `–${h.toYear}` : "–now"}
+                      {h.fromYear}{h.toYear ? `–${h.toYear}` : t("–now")}
                     </div>
                   </div>
                 </button>
@@ -146,7 +150,7 @@ export default function WorldCupScreen({ onBack, onOpenCodex, initialCode }: Pro
         {!hasCodex && (
           <div style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 8, color: T.dim, fontSize: 11.5 }}>
             <LineIcon name="historical" size={14} color={T.dim} />
-            A full Codex entry for {name} is on the way.
+            {t("A full Codex entry for {name} is on the way.", { name })}
           </div>
         )}
       </div>

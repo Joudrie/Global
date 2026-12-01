@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "The games in German",
+    items: [
+      "Quick Play, the Daily Game, Flag Sets, Flashcards, Capitals, Capital Match, Gauntlet, Challenge Mode, Stat Clash, Continent Sort, Province Roulette, Subdivision Stumper, World Cup and more are now fully in German, with German names for regions such as Bayern, Katalonien and Toskana.",
+      "Capital Match fits small phones better: long country names sit under the flag instead of breaking mid-word.",
+    ],
+  },
+  {
+    date: "2026-12-01",
     title: "Globalio auf Deutsch",
     items: [
       "Globalio now speaks German. If your phone or browser is set to German, it opens in German; anyone can switch in Settings, under the speech icon with each language's flag.",

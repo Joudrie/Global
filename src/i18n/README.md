@@ -32,7 +32,7 @@ Files:
 | `types.ts` | The dictionary types and `mergeParts()` |
 | `de.ts` | German: the shell's strings, merging the parts in `de/` |
 | `de/places.ts` | German country-name overrides, typed aliases, place and capital names |
-| `de/games-a.ts` … `games-d.ts` | One file per batch of game screens (empty until translated) |
+| `de/games-a.ts` … `games-e.ts` | One file per batch of game screens (empty until translated) |
 | `glossary-de.md` | German game names, terms and style. Follow it. |
 
 The picker is `src/components/LanguagePicker.tsx` (Settings, Onboarding and
@@ -69,7 +69,7 @@ the one-time note on Today).
    ```
 3. Add the German to `de.ts` (shell) or to your batch's file in `de/`, keyed
    by the exact English text, following `glossary-de.md`.
-4. Add the file to `CONVERTED` in `scripts/i18n.test.mjs`. The test fails until
+4. Add the file to `CONVERTED` (or your batch's `BATCH_X` list) in `scripts/i18n.test.mjs`. The test fails until
    every `t("…")`, `msg("…")` and `tr("…")` in it has German, and checks the
    placeholders match.
 5. Once a game's whole screen is in German, add its registry id to `screens`
