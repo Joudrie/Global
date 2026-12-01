@@ -5,7 +5,7 @@ import type { BuildPuzzle, Piece } from "../data/buildFlagPuzzles"
 import { T, ACCENT, tint, ink, contrast } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
-import { t, msg, lang } from "../i18n"
+import { t, msg, lang, punct } from "../i18n"
 import { countryName } from "../i18n/places"
 
 const ACC = ACCENT.play
@@ -61,7 +61,7 @@ function FlagCanvas({ puzzle, placed, phase, over, onSlotClick }: {
     'data-slot': slotId,
     role: 'button',
     tabIndex: 0,
-    'aria-label': `${slotName(slotId)}: ${getPiece(slotId) ? colourWord(getPiece(slotId)!) : t('empty')}`,
+    'aria-label': `${slotName(slotId)}${punct(":")} ${getPiece(slotId) ? colourWord(getPiece(slotId)!) : t('empty')}`,
     onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onSlotClick(slotId) } },
   } : {}
 

@@ -9,7 +9,7 @@ import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, choiceLabel, AnswerMark, answerTone, answerWords } from "./gameUi"
 import type { Verdict } from "./gameUi"
-import { t, msg } from "../i18n"
+import { t, msg, punct } from "../i18n"
 import { nameOf } from "../i18n/places"
 
 const FEATURES = ['stripes', 'cross', 'star', 'crescent', 'emblem'] as const
@@ -249,7 +249,7 @@ function OddOneOutScreenGame({ onBack , onReplay }: Props & { onReplay: () => vo
             return (
               <button key={flag.code} onClick={() => handlePick(i)}
                 disabled={answered}
-                aria-label={answered ? `${choiceLabel(i, round.flags.length)}: ${nameOf(flag)}${answerWords(verdict)}` : choiceLabel(i, round.flags.length)}
+                aria-label={answered ? `${choiceLabel(i, round.flags.length)}${punct(":")} ${nameOf(flag)}${answerWords(verdict)}` : choiceLabel(i, round.flags.length)}
                 className="relative rounded-xl overflow-hidden transition-all active:scale-95"
                 style={{ border, background: T.surface, aspectRatio: "3/2" }}>
                 <img src={flag.flagUrl} alt="" className="w-full h-full object-cover"

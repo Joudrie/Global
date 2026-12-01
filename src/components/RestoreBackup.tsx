@@ -7,7 +7,7 @@ import { readBackup, restoreBackup } from "../utils/backup"
 import type { RestoreMode, RestoreResult } from "../utils/backup"
 import { summarize, bestsRaised } from "../utils/mergeProgress"
 import type { ProgressSummary, Snapshot } from "../utils/mergeProgress"
-import { t, msg, num } from "../i18n"
+import { t, msg, num, punct } from "../i18n"
 
 /* Restore, in three steps inside the Settings screen (no popup):
    1. paste a backup code or choose a backup file;
@@ -71,7 +71,7 @@ function Option({ value, mode, onPick, title, badge, children }:
 function changes(r: RestoreResult): string[] {
   const a = summarize(r.before), b = summarize(r.after)
   const lines: string[] = []
-  const line = (label: string, x: number, y: number) => { if (x !== y) lines.push(`${t(label)}: ${num(x)} → ${num(y)}`) }
+  const line = (label: string, x: number, y: number) => { if (x !== y) lines.push(`${t(label)}${punct(":")} ${num(x)} → ${num(y)}`) }
   line(msg("Flags learned"), a.flags, b.flags)
   line(msg("Subdivision flags learned"), a.subs, b.subs)
   line(msg("Crowns"), a.crowns, b.crowns)

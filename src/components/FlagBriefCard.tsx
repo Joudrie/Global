@@ -2,7 +2,7 @@ import { ArrowRight, Check, PencilRuler } from "lucide-react"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { briefDate, briefFor, briefStreak, readBriefsDone, ruleText } from "../utils/designBrief"
 import { openTodaysBrief } from "../utils/briefEvent"
-import { t } from "../i18n"
+import { punct, t } from "../i18n"
 
 /* ── Today: the day's Flag Studio design brief (utils/designBrief.ts), its
    theme and rules, one tap from the studio with the brief open. Compact like
@@ -21,7 +21,7 @@ export default function FlagBriefCard() {
   const status = doneToday ? (streak >= 2 ? t("Done · {n} days in a row", { n: streak }) : t("Done today")) : streak >= 2 ? t("{n} days in a row so far", { n: streak }) : ""
   return (
     <button onClick={openTodaysBrief} className="geo-note geo-row"
-      aria-label={`${t("Today's flag brief")}: ${brief.theme.title}. ${rules.join(". ")}.${status ? ` ${status}.` : ""} ${doneToday ? t("Open Flag Studio") : t("Design it")}`}
+      aria-label={`${t("Today's flag brief")}${punct(":")} ${brief.theme.title}. ${rules.join(". ")}.${status ? ` ${status}.` : ""} ${doneToday ? t("Open Flag Studio") : t("Design it")}`}
       style={{ display: "flex", alignItems: "flex-start", gap: 12, width: "100%", minHeight: 64, padding: "12px 16px", borderRadius: 16, textAlign: "left", cursor: "pointer" }}>
       <span aria-hidden style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, flexShrink: 0, borderRadius: 10,
         background: tint(A, 0.12), border: `1px solid ${tint(A, 0.34)}` }}>

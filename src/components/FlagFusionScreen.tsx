@@ -15,7 +15,7 @@ import { DidYouMean, FlagLoadFailed, PrimaryButton, ResultCard, ResultDots, Resu
 import { GamePoster } from "./GamePoster"
 import FlagImage from "./FlagImage"
 import { nameOf } from "../i18n/places"
-import { t, msg, lang } from "../i18n"
+import { t, msg, lang, punct } from "../i18n"
 import { tr } from "../i18n/react"
 
 /* Flag Fusion — one made-up flag that takes its structure (layout) from one
@@ -638,7 +638,7 @@ function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
                   <FlagImage code={code} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                 </div>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: T.text }}>{t(PART_LABEL[part])}: {countryName(code)}</div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: T.text }}>{t(PART_LABEL[part])}{punct(":")} {countryName(code)}</div>
                   <p style={{ margin: "2px 0 0", fontSize: 13, lineHeight: 1.45, color: T.muted }}>{text}</p>
                 </div>
               </li>

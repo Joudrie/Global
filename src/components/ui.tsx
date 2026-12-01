@@ -230,8 +230,9 @@ export function TabBar({ active, onChange }: { active: TabKey; onChange: (t: Tab
     }}>
       {TAB_META.map(tab => {
         const on = active === tab.key
+        const label = t(tab.label)
         return (
-          <button key={tab.key} onClick={() => onChange(tab.key)} aria-label={t(tab.label)} aria-current={on ? "page" : undefined}
+          <button key={tab.key} onClick={() => onChange(tab.key)} aria-label={label} aria-current={on ? "page" : undefined}
             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, padding: "11px 0 10px", minHeight: 54, position: "relative", background: "transparent" }}>
             <span style={{
               position: "absolute", top: 0, height: 2, width: 26, borderRadius: 2,
@@ -240,7 +241,8 @@ export function TabBar({ active, onChange }: { active: TabKey; onChange: (t: Tab
             <span style={{ display: "flex", color: on ? tab.accent : T.dim, opacity: on ? 1 : 0.8, transition: "all 0.15s" }}>
               <Glyph glyph={tab.glyph} size={19} color={on ? tab.accent : T.dim} />
             </span>
-            <span className="geo-micro" style={{ fontSize: 9.5, color: on ? ink(tab.accent) : T.dim }}>{t(tab.label)}</span>
+            {/* A long label (French "Aujourd’hui") tracks tighter so it fits a quarter of 320px. */}
+            <span className="geo-micro" style={{ fontSize: 9.5, ...(label.length > 9 ? { letterSpacing: "0.1em" } : null), color: on ? ink(tab.accent) : T.dim }}>{t(tab.label)}</span>
           </button>
         )
       })}

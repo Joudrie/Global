@@ -6,7 +6,7 @@
 // sent.
 //
 // A language that isn't offered yet is inert: one not in LANGUAGES, or one
-// marked hidden there while it's being translated (none, for now). Its
+// marked hidden there while it's being translated (French, for now). Its
 // zones start working the day it's offered. "America/Argentina/*" covers
 // every zone under that name. Zones are IANA names, including the older ones
 // browsers still report (Chrome says America/Buenos_Aires, not
@@ -47,8 +47,23 @@ export const ZONE_COUNTRIES: Record<string, Record<string, readonly string[]>> =
     ao: ["Africa/Luanda"], mz: ["Africa/Maputo"], gw: ["Africa/Bissau"], cv: ["Atlantic/Cape_Verde"], st: ["Africa/Sao_Tome"],
     tl: ["Asia/Dili"],
   },
+  // French: France with its overseas departments and territories (France's
+  // flag: they're France), Monaco, Belgium (shared with Dutch, see
+  // SHARED_ZONES), Haiti and the French-speaking states of Africa and the
+  // Indian Ocean. No Canadian zone: most of Canada speaks English, and
+  // Quebec's zones are Canada-wide names (America/Toronto). Switzerland and
+  // Luxembourg are German's zones already (shared).
   fr: {
-    fr: ["Europe/Paris"], mc: ["Europe/Monaco"],
+    fr: ["Europe/Paris", "America/Martinique", "America/Guadeloupe", "America/Cayenne", "America/Miquelon",
+      "America/St_Barthelemy", "America/Marigot", "Indian/Reunion", "Indian/Mayotte", "Indian/Kerguelen",
+      "Pacific/Noumea", "Pacific/Tahiti", "Pacific/Marquesas", "Pacific/Gambier", "Pacific/Wallis"],
+    mc: ["Europe/Monaco"],
+    be: ["Europe/Brussels"], // shared
+    ht: ["America/Port-au-Prince"],
+    sn: ["Africa/Dakar"], ci: ["Africa/Abidjan"], ml: ["Africa/Bamako"], bf: ["Africa/Ouagadougou"], ne: ["Africa/Niamey"],
+    gn: ["Africa/Conakry"], tg: ["Africa/Lome"], bj: ["Africa/Porto-Novo"], cm: ["Africa/Douala"], ga: ["Africa/Libreville"],
+    cg: ["Africa/Brazzaville"], cd: ["Africa/Kinshasa", "Africa/Lubumbashi"], cf: ["Africa/Bangui"], td: ["Africa/Ndjamena"],
+    bi: ["Africa/Bujumbura"], dj: ["Africa/Djibouti"], km: ["Indian/Comoro"], mg: ["Indian/Antananarivo"],
   },
 }
 
@@ -69,7 +84,8 @@ export function zoneCountry(zone: string | null | undefined): string | null {
 }
 
 /** Zones where several languages are at home (Switzerland: German, French,
- *  Italian, Romansh). Their language is suggested only when the browser's
- *  languages name no other one besides English: a Zurich browser set to
- *  English gets the German nudge, one set to French doesn't. */
-export const SHARED_ZONES: readonly string[] = ["Europe/Zurich", "Europe/Luxembourg"]
+ *  Italian, Romansh; Belgium: Dutch, French, German). Their language is
+ *  suggested only when the browser's languages name no other one besides
+ *  English: a Zurich browser set to English gets the German nudge, one set to
+ *  French doesn't; a Brussels one that lists Dutch gets no French nudge. */
+export const SHARED_ZONES: readonly string[] = ["Europe/Zurich", "Europe/Luxembourg", "Europe/Brussels"]

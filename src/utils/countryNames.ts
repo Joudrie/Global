@@ -169,6 +169,7 @@ const GENERIC_WORDS: Record<string, readonly string[]> = {
   de: ["und", "der", "die", "das", "von", "inseln", "insel", "republik", "sankt"],
   es: ["del", "las", "los", "islas", "isla", "republica", "santa", "santo"],
   pt: ["dos", "das", "ilhas", "ilha"],
+  fr: ["des", "les", "iles", "ile", "republique", "sainte"],
 }
 const GENERIC = new Set(Object.values(GENERIC_WORDS).flat())
 const telling = (s: string) => nameWords(s).filter(w => w.length >= 3 && !GENERIC.has(w))
@@ -326,6 +327,8 @@ export const COUNTRIES_ABROAD_SAMPLES: Record<Tier, { name: string; lang: string
 export const COUNTRIES_ABROAD_SAMPLES_IN: Record<string, Record<Tier, { name: string; lang: string }>> = {
   es: { ...COUNTRIES_ABROAD_SAMPLES, easy: { name: "Frankreich", lang: "de" } },
   pt: { ...COUNTRIES_ABROAD_SAMPLES, easy: { name: "Frankreich", lang: "de" } },
+  // Allemagne is French's own name: Spanish's for the middle tier.
+  fr: { ...COUNTRIES_ABROAD_SAMPLES, medium: { name: "Alemania", lang: "es" } },
 }
 export const NATIVE_NAMES_SAMPLES: Record<Tier, { name: string; lang: string }> = {
   easy: { name: "Deutschland", lang: "de" },

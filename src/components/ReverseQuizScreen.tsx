@@ -4,7 +4,7 @@ import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { PrimaryButton, choiceLabel, AnswerMark, answerTone, answerWords } from "./gameUi"
 import type { Verdict } from "./gameUi"
-import { t } from "../i18n"
+import { punct, t } from "../i18n"
 import { nameOf } from "../i18n/places"
 
 interface Props {
@@ -97,7 +97,7 @@ export default function ReverseQuizScreen({ questions, title, onFinish, onBack }
         <div className="w-full max-w-sm grid grid-cols-2 gap-3 mb-4">
           {q.choices.map((choice, i) => (
             <button key={choice.code} onClick={() => handleChoice(i)} disabled={answerState !== "idle"}
-              aria-label={answerState === "idle" ? choiceLabel(i, q.choices.length) : `${choiceLabel(i, q.choices.length)}: ${nameOf(choice)}${answerWords(verdictOf(i))}`}
+              aria-label={answerState === "idle" ? choiceLabel(i, q.choices.length) : `${choiceLabel(i, q.choices.length)}${punct(":")} ${nameOf(choice)}${answerWords(verdictOf(i))}`}
               className={`rounded-xl overflow-hidden transition-all active:scale-95 ${animClass(i)}`}
               style={{
                 border: `2.5px solid ${borderColor(i)}`,

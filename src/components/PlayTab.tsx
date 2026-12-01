@@ -14,7 +14,7 @@ import { LineIcon, ChevronDownIcon, SearchIcon, ShuffleIcon, TrendingUpIcon } fr
 import { GamePoster } from "./GamePoster"
 import AdBox from "./AdBox"
 import { AD_SLOTS } from "../ads"
-import { t } from "../i18n"
+import { punct, t } from "../i18n"
 import { tr } from "../i18n/react"
 import { normName } from "../utils/pickOnEnter"
 
@@ -318,7 +318,7 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
    under it, four to a row, like a phone's app grid. ────────────────────── */
 function MiniTile({ e, accent, onClick }: { e: Entry; accent: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="geo-tap" aria-label={`${t(e.title)}: ${t(e.subtitle)}`}
+    <button onClick={onClick} className="geo-tap" aria-label={`${t(e.title)}${punct(":")} ${t(e.subtitle)}`}
       style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: "stretch", gap: 5, padding: 0, background: "transparent", border: "none", textAlign: "center", cursor: "pointer" }}>
       <span style={{ position: "relative", display: "block", width: "100%", aspectRatio: "1 / 1", borderRadius: 14, overflow: "hidden",
         border: `1px solid ${T.line}`, background: tint(accent, 0.08) }}>

@@ -7,7 +7,7 @@ import { T, ACCENT } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton, choiceLabel } from "./gameUi"
-import { t } from "../i18n"
+import { punct, t } from "../i18n"
 import { countryName } from "../i18n/places"
 
 interface Props { onBack: () => void }
@@ -112,7 +112,7 @@ function SymbolHuntGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
             }
             return (
               <button key={cell.key} onClick={() => toggle(cell.key)} className="geo-tap"
-                aria-label={checked ? `${choiceLabel(i, round.grid.length)}: ${cell.code ? countryName(cell.code, cell.name ?? "") : cell.name ?? ""}` : choiceLabel(i, round.grid.length)} aria-pressed={isPicked}
+                aria-label={checked ? `${choiceLabel(i, round.grid.length)}${punct(":")} ${cell.code ? countryName(cell.code, cell.name ?? "") : cell.name ?? ""}` : choiceLabel(i, round.grid.length)} aria-pressed={isPicked}
                 style={{ position: "relative", aspectRatio: "3/2", borderRadius: 8, overflow: "hidden", border, background: "#fff", opacity: checked && !isMatch && !isPicked ? 0.5 : 1 }}>
                 {cell.code
                   ? <FlagImage code={cell.code} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />

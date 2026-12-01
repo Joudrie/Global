@@ -23,7 +23,7 @@ import type { LanguagePack, Message } from "./types"
 import { mergeParts } from "./types"
 import { LANGUAGES, SOURCE } from "./languages"
 import { LANGUAGE_KEY, LANGUAGE_NOTE_KEY, LANGUAGE_OFFER_KEY, LANGUAGE_SHEET_KEY, detectLanguage, flagFor, langFromQuery, regionalLocale } from "./detect"
-import { AFTER_FILL, PLURAL_OF_ZERO } from "./grammar"
+import { AFTER_FILL, DATE_AFTER, PLURAL_OF_ZERO, SPACE_BEFORE } from "./grammar"
 
 export type { LanguagePack, Message } from "./types"
 export { LANGUAGES, offeredLanguages, pickerLanguages } from "./languages"
@@ -88,6 +88,14 @@ export function t(key: Key, vars?: Vars): string {
   return after ? after(text) : text
 }
 
+/** A punctuation mark that code puts after translated text, with the space
+ *  the language in use writes before it: `${t("Language")}${punct(":")} …`
+ *  reads "Language: …" in English and "Langue : …" in French (a no-break
+ *  space before ":" and "%", a narrow one before ";", "!" and "?":
+ *  SPACE_BEFORE in ./grammar.ts). Inside a translation the translator types
+ *  the space; this is only for marks the code adds. */
+export const punct = (mark: string) => (SPACE_BEFORE[current]?.[mark] ?? "") + mark
+
 /** Marks English text for translation without translating it yet: for text
  *  kept in a constant at a module's top level, where t() would run before the
  *  language has loaded. t() it where it's shown: t(SLIDE.title). The tests
@@ -111,13 +119,18 @@ export function locale(): string {
 /** A number written the way the player's language and region write it ("5,000" / "5.000" / "5000"). */
 export const num = (n: number) => n.toLocaleString(locale())
 
+/** Intl's long date with the language's own fix-ups (French "1er décembre":
+ *  ./grammar.ts → DATE_AFTER). Short dates stay as Intl writes them ("1 déc."),
+ *  as every screen that writes one asks Intl itself. */
+const dated = (text: string, day: number) => DATE_AFTER[current]?.(text, day) ?? text
+
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-/** "2026-12-01" → "1 December 2026" (English, as utils/formatDate) or "1. Dezember 2026". */
+/** "2026-12-01" → "1 December 2026" (English, as utils/formatDate), "1. Dezember 2026" or "1er décembre 2026". */
 export function localDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number)
   if (current === SOURCE) return `${d} ${MONTHS[m - 1]} ${y}`
   try {
-    return new Date(y, m - 1, d).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" })
+    return dated(new Date(y, m - 1, d).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }), d)
   } catch {
     return `${d} ${MONTHS[m - 1]} ${y}`
   }
