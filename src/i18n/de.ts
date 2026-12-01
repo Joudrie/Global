@@ -48,7 +48,7 @@ const messages: Dictionary = {
   "Open Flag Studio": "Flaggenstudio öffnen",
   "The Arcade": "Die Spielhalle",
   "{n} games await": { one: "{n} Spiel wartet", other: "{n} Spiele warten" },
-  "A swipeable trending deck, fresh picks daily, every shelf one tap from play.": "Ein Stapel zum Wischen, jeden Tag neue Tipps und jedes Regal nur einen Tipp vom Spiel entfernt.",
+  "A swipeable trending deck, fresh picks daily, every shelf one tap from play.": "Ein Stapel zum Durchwischen, täglich neue Empfehlungen und jedes Spiel nur einen Tipp entfernt.",
   "Open the Arcade": "Zur Spielhalle",
   "The Codex": "Der Codex",
   "Explore 5,000+ flags": "Über 5.000 Flaggen entdecken",
@@ -81,7 +81,7 @@ const messages: Dictionary = {
   "Globalio is a free flag and geography game made by one person who loves flags. Learn the flags of all 197 countries through quick daily games: quizzes, a Connections puzzle, drawing and colouring games, lookalike spotting, map and border puzzles, and Real or Bot, where you tell real flags from computer-made ones.":
     "Globalio ist ein kostenloses Flaggen- und Geografiespiel, gemacht von einer Person, die Flaggen liebt. Lerne die Flaggen aller 197 Länder mit kurzen täglichen Spielen: Quizze, ein Connections-Rätsel, Zeichen- und Malspiele, Doppelgänger finden, Karten- und Grenzrätsel und Real or Bot, wo du echte Flaggen von computergemachten unterscheidest.",
   "Behind the games is a hand-researched flag archive. Every {country} tells the story of its flag through history, the {historical} covers hundreds of vanished states and empires, and the {identity} covers pride, indigenous, regional and micronation flags.":
-    "Hinter den Spielen steht ein sorgfältig recherchiertes Flaggenarchiv. Jede {country} erzählt die Geschichte ihrer Flagge, das {historical} umfasst Hunderte verschwundene Staaten und Reiche, und das {identity} Pride-, indigene, regionale und Mikronationen-Flaggen (auf Englisch).",
+    "Hinter den Spielen steht ein sorgfältig recherchiertes Flaggenarchiv. Jede {country} erzählt die Geschichte ihrer Flagge, das {historical} umfasst Hunderte verschwundener Staaten und Reiche, und das {identity} Pride-, indigene, regionale und Mikronationen-Flaggen. Die Archivseiten gibt es bisher nur auf Englisch.",
   "country page": "Länderseite",
   "historical archive": "historische Archiv",
   "identity archive": "Identitätsarchiv",
@@ -450,7 +450,7 @@ const messages: Dictionary = {
   "Not on this profile": "Nicht auf diesem Profil",
   "Pinned": "Angeheftet",
   "Pin to profile": "Ans Profil heften",
-  "Unpin one first (up to {n}).": "Löse zuerst eines (höchstens {n}).",
+  "Unpin one first (up to {n}).": "Nimm erst eins ab (höchstens {n}).",
   "Pinned badges show on your profile and card, up to {n}.": "Angeheftete Abzeichen erscheinen auf deinem Profil und deiner Karte, bis zu {n}.",
   "Nothing to pin yet. Finish a Daily Game to unlock “First expedition”, then pin it here.": "Noch nichts zum Anheften. Schließ ein Tagesspiel ab, um „First expedition“ freizuschalten, und hefte es dann hier an.",
   "Full": "Voll",
@@ -478,7 +478,7 @@ const messages: Dictionary = {
   "Keep typing: at least {n} characters.": "Tipp weiter: mindestens {n} Zeichen.",
   "Searching…": "Suche läuft …",
   "No public profiles start with “{q}”.": "Kein öffentliches Profil beginnt mit „{q}“.",
-  "Wants to be friends": "Möchte befreundet sein",
+  "Wants to be friends": "Möchte mit dir befreundet sein",
   "Accept {name}’s request": "Anfrage von {name} annehmen",
   "Saving…": "Wird gespeichert …",
   "Accept": "Annehmen",
@@ -502,7 +502,7 @@ const messages: Dictionary = {
   "Best streak {count}": "Beste Serie {count}",
   "{count} achievements": { one: "{count} Erfolg", other: "{count} Erfolge" },
   "{count} flags learned": { one: "{count} Flagge gelernt", other: "{count} Flaggen gelernt" },
-  "Just getting started": "Fängt gerade an",
+  "Just getting started": "Gerade erst dabei",
 
   // ── Account and sign-in (AccountCard, ClaimUsernameForm, UsernameSheet) ──
   "Loading Google sign-in…": "Google-Anmeldung wird geladen …",

@@ -52,6 +52,9 @@ export function capitalName(english: string): string {
   return currentPack()?.capitals[english] ?? english
 }
 
+/** A German umlaut spelt out, as people type it without the key: Österreich → Oesterreich. */
+export const spellUmlauts = (s: string) => s.replace(/[äÄ]/g, "ae").replace(/[öÖ]/g, "oe").replace(/[üÜ]/g, "ue")
+
 const typed = new Map<string, string[]>()
 /** What a player of this language may type for a country: its shown name,
  *  the browser's name if that differs, and the aliases. Empty in English (the

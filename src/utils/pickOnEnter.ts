@@ -4,15 +4,13 @@
 // another language (src/i18n) the country's name there counts too, so a German
 // player can type Österreich, Oesterreich, Osterreich or Austria.
 import { lang } from "../i18n"
-import { localNames } from "../i18n/places"
+import { localNames, spellUmlauts } from "../i18n/places"
 
 /** Lowercase, strip accents and punctuation, collapse spaces. ß is ss. */
 export const normName = (s: string) => s
   .normalize("NFD").replace(/[̀-ͯ]/g, "")
   .toLowerCase().replace(/ß/g, "ss").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim()
 
-/** German spells an umlaut out when it can't type it: Österreich is Oesterreich. */
-const spellUmlauts = (s: string) => s.replace(/[äÄ]/g, "ae").replace(/[öÖ]/g, "oe").replace(/[üÜ]/g, "ue")
 
 // Other names for countries, by code. Short forms ("us", "uk") count as exact
 // names, so Enter on "uk" submits the United Kingdom and never Ukraine. Old

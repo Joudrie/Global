@@ -257,7 +257,7 @@ test('every capital override names a capital in src/data/capitals.ts', async () 
 
 // ── Typed answers ──────────────────────────────────────────────────────────
 
-test('typed answers take the German and the English name, ignoring case, accents and umlauts', () => {
+test('typed answers take the German and the English name, ignoring case, accents and umlauts', async () => {
   I.usePack('de', DE)
   const list = FLAGS.map(f => ({ ...f })) // fresh objects: names are remembered per object
   const by = code => list.find(f => f.code === code)
@@ -276,6 +276,10 @@ test('typed answers take the German and the English name, ignoring case, accents
   assert.ok(PICK.matchNames(list, 'Schwe').some(f => f.code === 'CH'))
   assert.equal(PICK.matchNames(list, 'Elfenbein')[0]?.code, 'CI')
   assert.deepEqual(PICK.didYouMean(list, 'Osterreick').map(f => f.code), ['AT'], 'a typo in German still finds it')
+  // Lineage judges with its own rules; the German name counts there too.
+  const { judgeLineage } = await src('utils/lineage.ts')
+  for (const typed of ['Österreich', 'Oesterreich', 'Austria']) assert.equal(judgeLineage('AT', typed).correct, true, typed)
+  assert.equal(judgeLineage('AT', 'Australien').correct, false)
   I.usePack('en', null)
   const en = FLAGS.map(f => ({ ...f }))
   assert.ok(!PICK.isExactName(en.find(f => f.code === 'DE'), 'Deutschland'), 'in English, only the English names (as before)')
