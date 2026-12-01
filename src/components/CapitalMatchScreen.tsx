@@ -119,14 +119,14 @@ function CapitalMatchGame({ onBack, onReplay }: Props & { onReplay: () => void }
               const isSel = sel === c.code
               return (
                 <button key={c.code} onClick={() => pickFlag(c.code)} aria-pressed={isSel} className="geo-tap"
-                  style={{ display: "flex", alignItems: "center", gap: 8, padding: 7, borderRadius: 10, flex: 1,
+                  style={{ display: "flex", flexWrap: "wrap", alignItems: "center", alignContent: "center", gap: 6, columnGap: 8, padding: 7, borderRadius: 10, flex: 1,
                     background: isMatched ? tint(ACCENT.learn, 0.12) : T.surface,
                     border: `2px solid ${isMatched ? ACCENT.learn : isSel ? ACCENT.codex : selCap ? tint(ACCENT.codex, 0.5) : T.line}`,
                     opacity: isMatched ? 0.55 : 1, transition: "border-color 0.15s, background 0.15s, opacity 0.2s" }}>
                   <div style={{ width: 58, height: 39, borderRadius: 5, overflow: "hidden", flexShrink: 0, border: `1px solid ${T.line}` }}>
                     <FlagImage code={c.code} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   </div>
-                  <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 12, color: T.text, textAlign: "left", lineHeight: 1.1, minWidth: 0, hyphens: "auto" }}>{countryName(c.code, c.country)}</span>
+                  <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 12, color: T.text, textAlign: "left", lineHeight: 1.1, minWidth: 0, flex: "1 1 64px", hyphens: "auto" }}>{countryName(c.code, c.country)}</span>
                 </button>
               )
             })}
