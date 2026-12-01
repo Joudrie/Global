@@ -218,7 +218,8 @@ function Setup({ onBack, onStart }: Props & { onStart: (field: Entrant[], sets: 
               return (
                 <button key={s} type="button" onClick={() => setSize(s)} aria-pressed={on} disabled={!fits} className="fb-tap fb-size"
                   aria-label={s === "all" ? t("Everyone in the pool") : t(["{n} flag", "{n} flags"], { n: s })}
-                  style={{ flex: 1, minWidth: 0, minHeight: 44, borderRadius: 10, fontSize: 14, fontWeight: 700, fontVariantNumeric: "tabular-nums",
+                  // "All" never narrower than its word ("Todos"), so a longer one keeps its padding.
+                  style={{ flex: 1, minWidth: s === "all" ? "max-content" : 0, padding: "0 6px", minHeight: 44, borderRadius: 10, fontSize: 14, fontWeight: 700, fontVariantNumeric: "tabular-nums",
                     cursor: fits ? "pointer" : "not-allowed", opacity: fits ? 1 : 0.45,
                     background: on ? ink(A, T.onAccent) : T.surface, color: on ? T.onAccent : fits ? T.text : T.dim, border: `1px solid ${on ? ink(A, T.onAccent) : T.line}` }}>
                   {s === "all" ? t("All") : s}

@@ -6,45 +6,66 @@
 // sent.
 //
 // A language that isn't offered yet is inert: one not in LANGUAGES, or one
-// marked hidden there while it's being translated (Portuguese, next). Its
+// marked hidden there while it's being translated (none, for now). Its
 // zones start working the day it's offered. "America/Argentina/*" covers
 // every zone under that name. Zones are IANA names, including the older ones
 // browsers still report (Chrome says America/Buenos_Aires, not
 // America/Argentina/Buenos_Aires); scripts/i18n.test.mjs checks each is a
 // zone Intl knows.
 
-export const ZONES: Record<string, readonly string[]> = {
-  de: [
-    "Europe/Berlin", "Europe/Busingen", // Germany
-    "Europe/Vienna",                    // Austria
-    "Europe/Vaduz",                     // Liechtenstein
-    "Europe/Zurich",                    // Switzerland: shared, see SHARED_ZONES
-    "Europe/Luxembourg",                // Luxembourg: shared
-  ],
-  es: [
-    "Europe/Madrid", "Atlantic/Canary", "Africa/Ceuta", // Spain
-    "America/Mexico_City", "America/Cancun", "America/Merida", "America/Monterrey", "America/Matamoros",
-    "America/Chihuahua", "America/Ciudad_Juarez", "America/Ojinaga", "America/Mazatlan", "America/Bahia_Banderas",
-    "America/Hermosillo", "America/Tijuana",            // Mexico
-    "America/Guatemala", "America/El_Salvador", "America/Tegucigalpa", "America/Managua", "America/Costa_Rica", "America/Panama",
-    "America/Havana", "America/Santo_Domingo", "America/Puerto_Rico",
-    "America/Bogota", "America/Caracas", "America/Guayaquil", "Pacific/Galapagos", "America/Lima", "America/La_Paz",
-    "America/Santiago", "America/Punta_Arenas", "Pacific/Easter",
-    "America/Argentina/*", "America/Buenos_Aires", "America/Cordoba", "America/Mendoza", "America/Jujuy", "America/Catamarca",
-    "America/Asuncion", "America/Montevideo",
-    "Africa/Malabo",                                    // Equatorial Guinea
-  ],
-  pt: [
-    "Europe/Lisbon", "Atlantic/Madeira", "Atlantic/Azores", // Portugal
-    "America/Sao_Paulo", "America/Bahia", "America/Fortaleza", "America/Recife", "America/Maceio", "America/Belem",
-    "America/Santarem", "America/Araguaina", "America/Manaus", "America/Cuiaba", "America/Campo_Grande",
-    "America/Porto_Velho", "America/Boa_Vista", "America/Rio_Branco", "America/Eirunepe", "America/Noronha", // Brazil
-    "Africa/Luanda", "Africa/Maputo", "Africa/Bissau", "Atlantic/Cape_Verde", "Africa/Sao_Tome",
-    "Asia/Dili",                                        // Timor-Leste
-  ],
-  fr: [
-    "Europe/Paris", "Europe/Monaco",
-  ],
+/** The zones, by language and then by country (the FlagImage code of the
+ *  flag the note shows beside the language when the zone suggested it:
+ *  Spanish with Mexico's flag in America/Mexico_City, Portuguese with
+ *  Angola's in Africa/Luanda; ./hint.ts → zoneFlag). */
+export const ZONE_COUNTRIES: Record<string, Record<string, readonly string[]>> = {
+  de: {
+    de: ["Europe/Berlin", "Europe/Busingen"],
+    at: ["Europe/Vienna"],
+    li: ["Europe/Vaduz"],
+    ch: ["Europe/Zurich"],     // shared, see SHARED_ZONES
+    lu: ["Europe/Luxembourg"], // shared
+  },
+  es: {
+    es: ["Europe/Madrid", "Atlantic/Canary", "Africa/Ceuta"],
+    mx: ["America/Mexico_City", "America/Cancun", "America/Merida", "America/Monterrey", "America/Matamoros",
+      "America/Chihuahua", "America/Ciudad_Juarez", "America/Ojinaga", "America/Mazatlan", "America/Bahia_Banderas",
+      "America/Hermosillo", "America/Tijuana"],
+    gt: ["America/Guatemala"], sv: ["America/El_Salvador"], hn: ["America/Tegucigalpa"], ni: ["America/Managua"],
+    cr: ["America/Costa_Rica"], pa: ["America/Panama"],
+    cu: ["America/Havana"], do: ["America/Santo_Domingo"], pr: ["America/Puerto_Rico"],
+    co: ["America/Bogota"], ve: ["America/Caracas"], ec: ["America/Guayaquil", "Pacific/Galapagos"], pe: ["America/Lima"],
+    bo: ["America/La_Paz"], cl: ["America/Santiago", "America/Punta_Arenas", "Pacific/Easter"],
+    ar: ["America/Argentina/*", "America/Buenos_Aires", "America/Cordoba", "America/Mendoza", "America/Jujuy", "America/Catamarca"],
+    py: ["America/Asuncion"], uy: ["America/Montevideo"],
+    gq: ["Africa/Malabo"],
+  },
+  pt: {
+    pt: ["Europe/Lisbon", "Atlantic/Madeira", "Atlantic/Azores"],
+    br: ["America/Sao_Paulo", "America/Bahia", "America/Fortaleza", "America/Recife", "America/Maceio", "America/Belem",
+      "America/Santarem", "America/Araguaina", "America/Manaus", "America/Cuiaba", "America/Campo_Grande",
+      "America/Porto_Velho", "America/Boa_Vista", "America/Rio_Branco", "America/Eirunepe", "America/Noronha"],
+    ao: ["Africa/Luanda"], mz: ["Africa/Maputo"], gw: ["Africa/Bissau"], cv: ["Atlantic/Cape_Verde"], st: ["Africa/Sao_Tome"],
+    tl: ["Asia/Dili"],
+  },
+  fr: {
+    fr: ["Europe/Paris"], mc: ["Europe/Monaco"],
+  },
+}
+
+/** Every zone that hints at a language, keyed by language. */
+export const ZONES: Record<string, readonly string[]> =
+  Object.fromEntries(Object.entries(ZONE_COUNTRIES).map(([code, countries]) => [code, Object.values(countries).flat()]))
+
+/** Whether `zone` is `listed` or under it ("America/Argentina/*"). */
+export const zoneMatches = (listed: string, zone: string) =>
+  listed === zone || (listed.endsWith("/*") && zone.startsWith(listed.slice(0, -1)))
+
+/** The country a listed zone is in (a FlagImage code), or null. */
+export function zoneCountry(zone: string | null | undefined): string | null {
+  if (!zone) return null
+  for (const countries of Object.values(ZONE_COUNTRIES))
+    for (const [country, zones] of Object.entries(countries)) if (zones.some(z => zoneMatches(z, zone))) return country
+  return null
 }
 
 /** Zones where several languages are at home (Switzerland: German, French,

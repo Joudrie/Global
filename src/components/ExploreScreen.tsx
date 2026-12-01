@@ -483,7 +483,8 @@ const SCREEN_CSS = `
   color: ${T.muted}; background: transparent; border: 1px solid transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ex-tabs button:hover { color: ${T.text}; }
 .ex-tabs button[aria-selected="true"] { color: ${T.text}; background: ${T.surface}; border-color: ${T.lineHi}; }
-.ex-tabs.four button { padding: 0 4px; font-size: 13px; }
+/* The owner's four tabs at 320px: a label wraps rather than being cut ("This week"), and none is narrower than its longest word ("Denúncias"). */
+.ex-tabs.four button { padding: 0 4px; font-size: 13px; min-width: auto; overflow: visible; white-space: normal; line-height: 1.15; }
 .ex-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 640px) { .ex-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
 @media (min-width: 960px) { .ex-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

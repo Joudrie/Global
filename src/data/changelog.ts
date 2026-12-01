@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "Globalio em português",
+    items: [
+      "Globalio now speaks Brazilian Portuguese: every game, the Codex, the facts and the news. Phones set to Portuguese open in Portuguese, with Brazil's or Portugal's flag on the language button.",
+      "Typed answers accept Portuguese or English, with or without accents (França = Franca).",
+      "When your phone's time zone suggests another language Globalio speaks, the language button's note now shows your country's flag.",
+      "Fact fixes in every language: the Nobel Peace Prize is awarded in Oslo, only the Great Pyramid survives of the Seven Wonders, Guinea-Bissau declared independence in 1973, and Challenge Mode counts Brazil's, Mexico's, Argentina's and the Dominican Republic's capitals separately.",
+    ],
+  },
+  {
+    date: "2026-12-01",
     title: "Tuvalu's stars",
     items: [
       "Tuvalu's flag tip now says its nine stars stand for its nine islands: six are atolls and three are reef islands.",

@@ -87,7 +87,7 @@ const messages: Dictionary = {
   "About Globalio": "Sobre o Globalio",
   "free flag games and a hand-researched flag archive": "jogos de bandeiras grátis e um arquivo de bandeiras pesquisado à mão",
   "Globalio is a free flag and geography game made by one person who loves flags. Learn the flags of all 197 countries through quick daily games: quizzes, a Connections puzzle, drawing and colouring games, lookalike spotting, map and border puzzles, and Real or Bot, where you tell real flags from computer-made ones.":
-    "O Globalio é um jogo grátis de bandeiras e geografia, feito por uma pessoa apaixonada por bandeiras. Aprenda as bandeiras dos 197 países com jogos diários e rápidos: quizzes, um desafio de Connections, jogos de desenhar e colorir, bandeiras parecidas, desafios de mapas e fronteiras e Real ou bot?, em que você separa as bandeiras reais das feitas por computador.",
+    "O Globalio é um jogo grátis de bandeiras e geografia, feito por uma pessoa apaixonada por bandeiras. Aprenda as bandeiras dos 197 países com jogos diários e rápidos: quizzes, um desafio de Connections, jogos de desenhar e colorir, bandeiras parecidas, desafios de mapas e fronteiras e o “Real ou bot?”, em que você separa as bandeiras reais das feitas por computador.",
   "Behind the games is a hand-researched flag archive. Every {country} tells the story of its flag through history, the {historical} covers hundreds of vanished states and empires, and the {identity} covers pride, indigenous, regional and micronation flags.":
     "Por trás dos jogos há um arquivo de bandeiras pesquisado à mão. Cada {country} conta a história da bandeira daquele país, o {historical} reúne centenas de estados e impérios desaparecidos e o {identity}, bandeiras do Orgulho, indígenas, regionais e de micronações. Por enquanto, as páginas do arquivo estão só em inglês.",
   "country page": "página de país",
@@ -403,7 +403,9 @@ const messages: Dictionary = {
   "Flag of {state}": "Bandeira: {state}",
   "Flag of {state} (back)": "Bandeira: {state} (verso)",
   "Mega Codex": "Mega Codex",
-  "Shuffle": "Embaralhar",
+  // Connections' tiles and Flag Studio's colours; short, so Flag Studio's three
+  // buttons share one row at 320px.
+  "Shuffle": "Misturar",
 
   // ── You: progress, quests, profile, friends (YouTab, YouProfile, ProfileView…) ──
   "Mid-East": "O. Médio",
@@ -597,10 +599,11 @@ const messages: Dictionary = {
   // ── Shared game parts: results, sharing, buttons (gameUi, ResultScreen, ShareCard) ──
   "Did you mean": "Você quis dizer",
   "{n} of {total} right": "{n} de {total} certas",
-  "Share result": "Compartilhar resultado",
+  // One line on a result card at 320px: the card says what's shared.
+  "Share result": "Compartilhar",
   "Sharing…": "Compartilhando…",
   "Shared": "Compartilhado",
-  "Copied to clipboard": "Copiado para a área de transferência",
+  "Copied to clipboard": "Texto copiado",
   "Sharing isn't available here. The text is below to copy.": "Não dá para compartilhar aqui. O texto está logo abaixo para copiar.",
   "Copy this:": "Copie isto:",
   "Couldn't load flags": "Não foi possível carregar as bandeiras",

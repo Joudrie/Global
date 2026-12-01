@@ -2308,7 +2308,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
       {saveButton(true)}
     </div>
   )
-  const phoneTools = <div className="fs-tools">{eyebrow}<span style={{ flex: 1 }} />{randomShuffle}</div>
+  const phoneTools = <div className="fs-tools">{eyebrow}<span className="fs-spacer" style={{ flex: 1 }} />{randomShuffle}</div>
 
   const stripEl = (
     <div className="fs-strip" role="group" aria-label={t("Colours in this flag")}>
@@ -4450,7 +4450,8 @@ const CSS = `
 .fs-bar .fs-name { font-size: 19px !important; height: 44px; box-sizing: border-box; }
 .fs-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 16px; background: ${T.surface}; border-bottom: 1px solid ${T.line}; }
 /* Random, Shuffle and Ideas stay on one row on a small phone: the name above says where you are. */
-@media (max-width: 420px) { .fs-tools > .fs-eyebrow { display: none; } }
+/* Without the eyebrow the buttons sit right without the spacer, whose gap a longer language needs (Sortear, Misturar, Ideias). */
+@media (max-width: 420px) { .fs-tools > .fs-eyebrow, .fs-tools > .fs-spacer { display: none; } .fs-tools { justify-content: flex-end; } }
 @media (max-width: 360px) { .fs-tools .fs-btn { padding: 0 10px; } }
 .fs-phone .fs-stage { position: sticky; top: var(--fs-bar, 61px); z-index: 6; border-bottom: 1px solid ${T.line}; }
 .fs-phone .fs-table { padding: 12px 16px; }

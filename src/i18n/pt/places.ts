@@ -157,8 +157,9 @@ const part: PackPart = {
   // and Portugal differ (Moscou, not Moscovo; Teerã, not Teerão; Madri, not
   // Madrid; Amsterdã, Copenhague, Helsinque, Bagdá, Montevidéu), plus the
   // accents our English list leaves out. Names Brazilian news leaves as the
-  // country writes them (Bangkok, Phnom Penh, Pyongyang, Tashkent, Abu
-  // Dhabi, Washington, D.C.) need no entry.
+  // country writes them (Phnom Penh, Pyongyang, Tashkent, Abu Dhabi,
+  // Washington, D.C.) need no entry; Bangkok is Bangcoc, as Itamaraty and
+  // the Brazilian press write it.
   capitals: {
     "Andorra la Vella": "Andorra-a-Velha",
     Vienna: "Viena",
@@ -203,6 +204,8 @@ const part: PackPart = {
     Tripoli: "Trípoli",
     "Sao Tome": "São Tomé",
     Dakar: "Dacar",
+    // Equatorial Guinea's new capital, in Portuguese (one of its official languages).
+    "Ciudad de la Paz": "Cidade da Paz",
     Victoria: "Vitória",
     Mogadishu: "Mogadíscio",
     Pretoria: "Pretória",
@@ -210,7 +213,8 @@ const part: PackPart = {
     Lome: "Lomé",
     Tunis: "Túnis",
     Kabul: "Cabul",
-    Yerevan: "Erevan",
+    // Ierevan, as Itamaraty and the Brazilian press write it (Portugal: Erevan).
+    Yerevan: "Ierevan",
     Dhaka: "Daca",
     Beijing: "Pequim",
     "New Delhi": "Nova Délhi",
@@ -221,6 +225,7 @@ const part: PackPart = {
     Kathmandu: "Katmandu",
     Singapore: "Singapura",
     Seoul: "Seul",
+    Bangkok: "Bangcoc",
     Taipei: "Taipé",
     Dili: "Díli",
     Hanoi: "Hanói",

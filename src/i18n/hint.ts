@@ -22,8 +22,8 @@ import { SOURCE, offeredLanguages } from "./languages"
 import type { Language } from "./languages"
 import { baseCode, detectLanguage } from "./detect"
 import type { Detected } from "./detect"
-import { ZONES, SHARED_ZONES } from "./zones"
-import { browserLanguages, lang, languageChosen } from "./index"
+import { ZONES, SHARED_ZONES, zoneCountry, zoneMatches } from "./zones"
+import { browserLanguages, lang, languageChosen, languageFlag } from "./index"
 
 /** The language a time zone suggests, whether or not Globalio speaks it yet.
  *  A shared zone (Europe/Zurich) suggests its language only when the
@@ -31,7 +31,7 @@ import { browserLanguages, lang, languageChosen } from "./index"
 export function zoneLanguage(zone: string | null | undefined, browser: readonly string[] | null | undefined): string | null {
   if (!zone) return null
   for (const [code, zones] of Object.entries(ZONES)) {
-    if (!zones.some(z => z === zone || (z.endsWith("/*") && zone.startsWith(z.slice(0, -1))))) continue
+    if (!zones.some(z => zoneMatches(z, zone))) continue
     if (SHARED_ZONES.includes(zone) && (browser ?? []).some(tag => ![SOURCE, code].includes(baseCode(tag)))) return null
     return code
   }
@@ -50,6 +50,17 @@ export function nudgeFor(current: string, browser: readonly string[] | null | un
   }
   const local = zoneLanguage(zone, browser)
   return fits(local) ? local : null
+}
+
+/** The flag beside the language a player is nudged towards when the time
+ *  zone suggested it (the browser lists no tag in that language): the zone's
+ *  country, so an English browser in America/Mexico_City sees Spanish with
+ *  Mexico's flag, and one in Africa/Luanda Portuguese with Angola's. Null
+ *  otherwise, and languageFlag() decides: the browser's region for the
+ *  language (es-AR → Argentina), else the language's own flag. */
+export function zoneFlag(code: string, browser: readonly string[] | null | undefined, zone: string | null | undefined): string | null {
+  if ((browser ?? []).some(tag => baseCode(tag) === code)) return null
+  return zoneLanguage(zone, browser) === code ? zoneCountry(zone) : null
 }
 
 export interface Decision extends Detected {
@@ -81,4 +92,11 @@ export function languageNudge(): Language | null {
     nudge = offered.find(l => l.code === code) ?? null
   }
   return nudge
+}
+
+/** The flag shown beside a language this visit (the sheet's rows, the note on
+ *  Today): for the language the time zone nudges towards, the zone's country
+ *  (zoneFlag); else languageFlag(). */
+export function shownFlag(code: string): string {
+  return (languageNudge()?.code === code && zoneFlag(code, browserLanguages(), deviceZone())) || languageFlag(code)
 }

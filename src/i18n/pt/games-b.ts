@@ -14,7 +14,7 @@
 // are masculine nouns, lower case in a sentence ("Tinta: vermelho"); the
 // palettes that name one on its own start with a capital ("Vermelho") where
 // the key does. A sentence never makes a colour placeholder agree with a
-// feminine noun: "{part}: o certo é {right}, não {wrong}." "{n} pts" with a
+// feminine noun: "{part} deveria estar em {right}, não em {wrong}." "{n} pts" with a
 // non-breaking space, "39%" with none; sequência (streak), recorde (best),
 // tentativa (guess), erro (a wrong guess in a budget: "Pode errar mais {n}
 // vezes"), chutar (the Guess button), peça (a Tile Flipper tile), casa (a
@@ -216,7 +216,7 @@ const part: PackPart = {
     "{pct}% match": "{pct}% de semelhança",
     "The real {country} flag is laid over your sketch.": "{country}: a bandeira real está sobre o seu desenho.",
     // Colour names (utils/color.ts → colorName, Flag DNA's pills), as nouns
-    // and lower case: "Tinta: vermelho", "{part}: o certo é vermelho, não verde."
+    // and lower case: "Tinta: vermelho", "A faixa de cima deveria estar em vermelho, não em verde."
     "white": "branco",
     "black": "preto",
     "light grey": "cinza-claro",
@@ -599,9 +599,9 @@ const part: PackPart = {
     "Found it": "Achou!",
     "Not quite": "Quase",
     // A plain flag painted wrong. {right} and {wrong} are colour nouns
-    // (masculine), so they never agree with the part: "A faixa de cima: o
-    // certo é vermelho, não verde."
-    "{part} should be {right}, not {wrong}.": "{part}: o certo é {right}, não {wrong}.",
+    // (masculine), so "em {right}" fits every part, a faixa or o fundo: "A
+    // faixa de cima deveria estar em vermelho, não em verde."
+    "{part} should be {right}, not {wrong}.": "{part} deveria estar em {right}, não em {wrong}.",
     "The left band": "A faixa da esquerda",
     "The middle band": "A faixa do meio",
     "The right band": "A faixa da direita",
@@ -771,7 +771,7 @@ const part: PackPart = {
     "The layout: the shapes that fill the flag. Here, Brazil's field and diamond, without its globe.": "O desenho: as formas que preenchem a bandeira. Aqui, o campo e o losango do Brasil, sem a esfera azul.",
     "The symbol in the middle, drawn in one colour. Here, Afghanistan's emblem.": "O símbolo do centro, desenhado em uma só cor. Aqui, o emblema do Afeganistão.",
     "The paint, largest area first. Here, Bhutan's yellow, orange and white.": "A pintura, da maior área para a menor. Aqui, o amarelo, o laranja e o branco do Butão.",
-    // {structure}, {emblem}, {colours}: the boxes' own names, in bold ("a Estrutura")
+    // {structure}, {emblem}, {colours}: the boxes' own names, in bold and lower case ("a estrutura")
     "Every flag here is made up. It takes its {structure} from one country, its {emblem} from a second and its {colours} from a third. Name all three.": "Todas as bandeiras aqui são inventadas. Cada uma tem a {structure} de um país, o {emblem} de um segundo e as {colours} de um terceiro. Descubra os três.",
     "Example: a yellow flag with an orange diamond and a white emblem in the middle": "Exemplo: uma bandeira amarela com um losango laranja e um emblema branco no centro",
     "Playing": "Como jogar",

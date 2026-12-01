@@ -152,11 +152,21 @@ export function localCities(names: AbroadName[], cities: Record<string, AbroadCi
     const own = capital ? capitalName(capital) : cityName(c.city)
     if (own !== c.city && own !== capital) out.set(c.id, own)
   }
-  for (const n of names) if (n.langs.includes(here) && !out.has(n.city) && cities[n.city]) out.set(n.city, n.name)
+  const theirs = NOT_OURS[here]
+  for (const n of names) if (n.langs.includes(here) && !out.has(n.city) && cities[n.city] && !theirs?.has(n.name)) out.set(n.city, n.name)
   byList.set(names, out)
   return out
 }
 const CAPITAL_OF = new Map(CAPITALS.map(c => [c.code, c.capital]))
+/** Names the data gives a language that its players don't use: Wikidata's
+ *  Portuguese labels are Portugal's, and Brazil keeps these cities' own names
+ *  (Stuttgart, not Estugarda). They never become the answer, so the English
+ *  stands; a round still never shows them (they're the language's own). The
+ *  other Portugal-only forms (Nova Iorque, Colónia) lose to the dictionary's
+ *  Brazilian name (cityName: Nova York, Colônia). */
+const NOT_OURS: Record<string, ReadonlySet<string>> = {
+  pt: new Set(["Avinhão", "Carcóvia", "Estugarda", "Ruão", "Utreque"]),
+}
 
 /** A city's name as the game shows it in the language in use ("Mailand"; "Milan" in English). */
 export const shownCity = (c: AbroadCity, local?: LocalCities) => local?.get(c.id) ?? c.city

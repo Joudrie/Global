@@ -446,8 +446,8 @@ does). Patterns:
   “Mandarín”, “Tailandés”); in running text they're lower case (“en tagalo”).
 - Pride flags by the names Spanish-speaking communities use: “bandera
   aquileana / MLM”, “bandera demichico”, “bandera del orgullo oso”.
-- The Challenge units line "32 States" (Mexico) → “32 entidades
-  federativas”: 31 states and Mexico City.
+- The Challenge units line "31 States + Mexico City" (Mexico) → “32
+  entidades federativas”, as Mexico counts them.
 
 ## For the seven translators
 

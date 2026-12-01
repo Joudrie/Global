@@ -46,8 +46,7 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
 
 ## Translations
 
-- Globalio speaks English, German and Spanish; Brazilian Portuguese is being added (hidden until complete,
-  open it with `?lang=pt`). See `src/i18n/README.md`. Every new player-visible string goes through
+- Globalio speaks English, German, Spanish and Brazilian Portuguese. See `src/i18n/README.md`. Every new player-visible string goes through
   `t()` (or `msg()` for constants) and needs its translation in every language: German in `src/i18n/de.ts`
   or `src/i18n/de/` (the reference key inventory), Spanish in `es.ts`/`es/`, and so on, following each
   language's glossary (`src/i18n/glossary-<code>.md`). The tests fail until every offered language has it.
