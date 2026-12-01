@@ -47,9 +47,9 @@ const part: PackPart = {
     "{n} countries": { one: "{n} país", other: "{n} países" },
 
     // Continents of the subdivision games (data/challenges.ts); the others are in es.ts
-    "North America": "Norteamérica",
+    "North America": "América del Norte",
     "Caribbean": "Caribe",
-    "South America": "Sudamérica",
+    "South America": "América del Sur",
 
     // ── Flag Sets (FlagsScreen) ──
     "Pride · ethnic · separatist · micronations · signal": "Orgullo · pueblos · separatistas · micronaciones · señales",
