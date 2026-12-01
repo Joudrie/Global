@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "German, polished",
+    items: [
+      "Shared results, achievement names and the Quest log read fully in German, with German dates and numbers.",
+      "The same flag terms everywhere in German (Nordisches Kreuz, Andreaskreuz, Obereck), and long German titles no longer run under the counters on small phones.",
+    ],
+  },
+  {
+    date: "2026-12-01",
     title: "Facts and stories in German, and a few fixes",
     items: [
       "Every country's fun fact and flag tip is now in German, in Quick Play, the Codex, Flag Gacha, Flashcards, Describe-It, Lookalikes and more.",

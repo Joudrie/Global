@@ -102,12 +102,13 @@ function CapitalMatchGame({ onBack, onReplay }: Props & { onReplay: () => void }
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
       <ScreenHeader title={t("Capital Match")} subtitle={t("Tap a flag and its capital city")} onBack={onBack}
-        right={<div style={{ display: "flex", gap: 6 }}>
-          {/* Space kept from the start, so the first mistake doesn't push the board down. */}
+        right={<div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+          <HeaderStat accent={ACCENT.learn}>{idx + 1} / {ROUNDS}</HeaderStat>
+          {/* Space kept from the start, so the first mistake doesn't push the board down.
+              Stacked under the round counter, so the title keeps its width on small phones. */}
           <span aria-hidden={mistakes === 0 || undefined} style={{ display: "inline-flex", visibility: mistakes > 0 ? "visible" : "hidden" }}>
             <HeaderStat label={t("Mistakes")} accent={T.danger}>{mistakes}</HeaderStat>
           </span>
-          <HeaderStat accent={ACCENT.learn}>{idx + 1} / {ROUNDS}</HeaderStat>
         </div>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "8px 16px 22px", gap: 12 }}>
