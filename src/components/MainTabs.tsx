@@ -24,7 +24,7 @@ import Avatar, { avatarFor } from "./Avatar"
 import { PROFILE_EVENT, readProfile } from "../profile/local"
 import { FriendDot, friendRequestsLabel, useFriendRequests } from "./FriendDot"
 import { gameSnapshot } from "../utils/snapshot"
-import { nearestSet, readGacha } from "../utils/gacha"
+import { nearestSet, readGacha, SIGNUP_BONUS_PULLS } from "../utils/gacha"
 import { accountsConfigured, accountsVisible, hasStoredSession } from "../accounts"
 import { useAccount } from "../account/useAccount"
 
@@ -65,9 +65,6 @@ function OpenSettingsInstead({ onFail }: SignInSheetProps) {
   return null
 }
 
-/** Flag Gacha pulls a player gets for signing in, as the save-progress slide
- *  promises. Must match the bonus src/utils/gacha.ts grants. */
-const SIGNUP_BONUS_PULLS = 5
 
 interface Props {
   state: AppState

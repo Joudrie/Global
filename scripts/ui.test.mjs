@@ -114,7 +114,9 @@ test('Today carousel: the slides run in the order asked for, World Cup last, no 
   assert.doesNotMatch(deck, /Did you know\?/)
   // The save-progress slide is for signed-out players, and opens the app's own sign-in card.
   assert.match(deck, /\.\.\.\(accounts && !signedIn \? \[\{ accent: ACCENT\.learn, eyebrow: "Save your progress", title: "Connect your email"/)
-  assert.match(s, /const SIGNUP_BONUS_PULLS = 5\n/)
+  // The bonus it promises is the one Flag Gacha grants.
+  assert.match(s, /import \{ [^}]*SIGNUP_BONUS_PULLS[^}]* \} from "\.\.\/utils\/gacha"/)
+  assert.match(read('src/utils/gacha.ts'), /export const SIGNUP_BONUS_PULLS = 5\n/)
   assert.match(s, /<m\.SignInPrompt why=/)
   // The Daily Expedition keeps its streak with the header's flame.
   assert.match(s, /\{streak > 0 && <FlameIcon /)
