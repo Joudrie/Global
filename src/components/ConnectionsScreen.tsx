@@ -114,7 +114,8 @@ function Caption({ tile, on }: { tile: Tile; on: boolean }) {
       color: on ? tint(T.surface, 0.8) : T.muted,
     }}>
       {tile.kind === "capital" && <LineIcon name="landmark" size={10} strokeWidth={1.6} />}
-      {tile.kind === "capital" ? t("capital") : t("local name")}
+      {/* halve(): a long word ("Hauptstadt") may break in two on a narrow tile */}
+      {tile.kind === "capital" ? halve(t("capital")) : t("local name")}
     </span>
   )
 }

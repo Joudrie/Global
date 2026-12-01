@@ -64,6 +64,11 @@ const cardImg = (c: Card) => c.fake
 
 interface Verdict { ok: boolean; text: string }
 
+// A long one-word title ("Flaggenfälschung") breaks at a syllable beside the
+// score on a narrow phone, instead of running under it ("Flaggen-fälschung":
+// seven letters at least after the break, so it breaks between the words).
+const HYPHENATE = { hyphens: "auto", WebkitHyphens: "auto", hyphenateLimitChars: "auto 5 7", fontFamily: "inherit" } as const
+
 function ForgeryGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
   const deck = useMemo(buildDeck, [])
   const roundForgeries = useMemo(() => deck.flatMap(c => (c.fake ? [c.forgery] : [])), [deck])
@@ -133,7 +138,7 @@ function ForgeryGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
     const spotted = roundForgeries.filter(f => caught[f.code]).length
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, overflowY: "auto" }}>
-        <ScreenHeader title={t("Flag Forgery")} subtitle={t("Round complete")} onBack={onBack} />
+        <ScreenHeader title={<span style={HYPHENATE}>{t("Flag Forgery")}</span>} subtitle={t("Round complete")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <ResultCard share={{ score, total: deck.length, details: [t("{n}/{total} forgeries spotted", { n: spotted, total: roundForgeries.length })] }}>
             <ResultHeader icon="forgery" accent={ACCENT.play}
@@ -178,7 +183,7 @@ function ForgeryGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, overflowX: "clip" }}>
-      <ScreenHeader title={t("Flag Forgery")} subtitle={t("Card {i} / {total} · Best {best}", { i: i + 1, total: deck.length, best })} onBack={onBack}
+      <ScreenHeader title={<span style={HYPHENATE}>{t("Flag Forgery")}</span>} subtitle={t("Card {i} / {total} · Best {best}", { i: i + 1, total: deck.length, best })} onBack={onBack}
         right={<HeaderStat label={t("Score")} accent={ACCENT.play}>{score}</HeaderStat>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 24px 20px", position: "relative" }}>

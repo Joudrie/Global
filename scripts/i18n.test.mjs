@@ -227,10 +227,11 @@ test('t(): English is the key, German the entry, a missing one falls back to Eng
   assert.equal(I.t('A sentence nobody translated'), 'A sentence nobody translated', 'never blank, never a key id')
   assert.equal(I.localDate('2026-12-01'), '1. Dezember 2026')
   assert.equal(I.localMonthYear('November 2026'), 'November 2026')
-  assert.equal(I.englishOnly('flagle'), true, 'its own screen is still English (the hook for a badge)')
+  assert.equal(I.englishOnly('connections'), true, 'its own screen is still English (the hook for a badge)')
+  assert.equal(I.englishOnly('flagle'), false, 'a translated screen (batch E)')
   I.usePack('en', null)
   assert.equal(I.localDate('2026-12-01'), '1 December 2026')
-  assert.equal(I.englishOnly('flagle'), false)
+  assert.equal(I.englishOnly('connections'), false)
 })
 
 test('the German dictionary loads lazily: English players download none of it', () => {

@@ -94,6 +94,11 @@ const learnLine = (g: AbroadGame, r: AbroadRound) => r.learn ?? t("{name} — {l
 })
 const endStop = (s: string) => (/[.!?]["”]?$/.test(s) ? s : `${s}.`)
 
+// A long one-word title ("Einwohnernamen") breaks at a syllable beside the
+// strikes on a narrow phone, instead of running under them ("Einwohner-namen":
+// five letters at least on each side, so it breaks between the words).
+const HYPHENATE = { hyphens: "auto", WebkitHyphens: "auto", hyphenateLimitChars: "auto 5 5", fontFamily: "inherit" } as const
+
 // Visually hidden, still read aloud.
 const srOnly: CSSProperties = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }
 
@@ -190,7 +195,7 @@ function Start({ abroad, prefs, onMode, onStart, onBack, switcher }:
 
   return (
     <>
-      <ScreenHeader title={t(abroad.title)} onBack={onBack} />
+      <ScreenHeader title={<span style={HYPHENATE}>{t(abroad.title)}</span>} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         {switcher}
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -362,7 +367,7 @@ function Play({ abroad, game, onBack, onDone }: { abroad: AbroadGame; game: Game
 
   return (
     <>
-      <ScreenHeader title={t(abroad.title)} subtitle={t("{level} · {n}/{total} right · {points} pts", { level: t(m.label), n: right, total: TARGET, points: score })} onBack={onBack}
+      <ScreenHeader title={<span style={HYPHENATE}>{t(abroad.title)}</span>} subtitle={t("{level} · {n}/{total} right · {points} pts", { level: t(m.label), n: right, total: TARGET, points: score })} onBack={onBack}
         right={<Strikes used={strikes} />} />
       <div role="progressbar" aria-label={t("Right answers")} aria-valuemin={0} aria-valuemax={TARGET} aria-valuenow={right}
         aria-valuetext={t("{n} of {total} right", { n: right, total: TARGET })}
@@ -504,7 +509,7 @@ function Result({ abroad, game, outcome, onBack, onAgain, onChange }:
 
   return (
     <>
-      <ScreenHeader title={t(abroad.title)} subtitle={t("Results · {level} · {mode}", { level: t(TIER_META[tier].label), mode: t(MODE_LABEL[mode]) })} onBack={onBack} />
+      <ScreenHeader title={<span style={HYPHENATE}>{t(abroad.title)}</span>} subtitle={t("Results · {level} · {mode}", { level: t(TIER_META[tier].label), mode: t(MODE_LABEL[mode]) })} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 12 }}>
         <ResultCard share={{ id: abroad.id, score: t("{n} right", { n: right }), points: score, details: [t(TIER_META[tier].label), t(MODE_LABEL[mode])], rounds: answers.map(a => a.correct) }}>
           <ResultHeader icon={won ? "trophy" : "x"} accent={won ? T.gold : T.danger}

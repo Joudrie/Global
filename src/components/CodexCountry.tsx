@@ -354,7 +354,7 @@ function TerritoriesSection({ territories }: { territories: Territory[] }) {
               <div key={gi}>
                 {g.label && (
                   <div style={{ fontSize: 10, fontWeight: 700, color: ink(T.cyan, T.surfaceHi), letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 8, paddingLeft: 2 }}>
-                    {g.label}
+                    {t(g.label)}
                   </div>
                 )}
                 <div className="space-y-2.5">
@@ -375,8 +375,8 @@ function TerritoriesSection({ territories }: { territories: Territory[] }) {
                             <div className="geo-display font-bold text-sm" style={{ color: T.text }}>{placeName(terr.name)}</div>
                           </div>
                           <span className="text-xs px-2 py-0.5 rounded-full inline-block mb-1.5"
-                            style={{ background: tint(T.cyan, 0.12), color: ink(T.cyan, over(T.cyan, 0.12, T.surface)), border: `1px solid ${tint(T.cyan, 0.25)}`, whiteSpace: 'nowrap' }}>
-                            {terr.status}
+                            style={{ background: tint(T.cyan, 0.12), color: ink(T.cyan, over(T.cyan, 0.12, T.surface)), border: `1px solid ${tint(T.cyan, 0.25)}`, maxWidth: '100%' }}>
+                            {t(terr.status)}
                           </span>
                           <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.6 }}>{terr.note}</p>
                         </div>
