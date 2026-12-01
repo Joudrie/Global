@@ -69,7 +69,11 @@ test('the owner (the profile "sean", signed in) has unlimited pulls; nobody else
     ['no account at all', null],
     ['no account at all', undefined],
     ['no profile', { ready: true, signedIn: true }],
-  ]) assert.equal(G.hasUnlimitedPulls(view), false, why)
+  ]) {
+    assert.equal(G.hasUnlimitedPulls(view), false, why)
+    assert.equal(G.isOwnerView(view), false, why)
+  }
+  assert.equal(G.isOwnerView(account('sean')), true)
   // The owner's pull comes first and spends nothing; the count never runs out.
   assert.equal(G.nextPull(0, 0, 0, true), 'unlimited')
   assert.equal(G.nextPull(1, 5, 5, true), 'unlimited', 'not the daily, bonus or gift pull')
@@ -393,4 +397,28 @@ test('supabase/gift-pulls-rls-check.sql runs in one transaction that is rolled b
 
 test('the privacy policy says gift pulls are kept with the account', () => {
   assert.match(read('public/privacy.html'), /any extra Flag Gacha pulls we give you, until you use them/)
+})
+
+test('the owner has every achievement: unlocked for real, only when signed in as the owner', () => {
+  const g = read('src/components/OwnerGrants.tsx')
+  assert.match(g, /const owner = isOwnerView\(view\)/)
+  assert.match(g, /useEffect\(\(\) => \{ if \(owner\) unlockAll\(\) \}, \[owner\]\)/)
+  assert.match(read('src/App.tsx'), /<OwnerGrants \/>/)
+  // unlockAll records every achievement id, like a game's unlock.
+  assert.match(read('src/profile/achievements.ts'), /export function unlockAll\(\): string\[\] \{\n  return record\(ACHIEVEMENTS\.map\(a => a\.id\)\)\n\}/)
+})
+
+test('unlockAll unlocks every achievement once and keeps earlier unlock times', async () => {
+  const store = new Map([['globalio_achievements', JSON.stringify({ 'daily-first': 1000 })]])
+  globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) }
+  try {
+    const { unlockAll, ACHIEVEMENTS_KEY } = await import(path.join(ROOT, 'src/profile/achievements.ts'))
+    const { ACHIEVEMENTS } = await import(path.join(ROOT, 'src/data/achievements.ts'))
+    const fresh = unlockAll()
+    assert.equal(fresh.length, ACHIEVEMENTS.length - 1, 'everything but the one already unlocked')
+    const saved = JSON.parse(store.get(ACHIEVEMENTS_KEY))
+    assert.deepEqual(Object.keys(saved).sort(), ACHIEVEMENTS.map(a => a.id).sort())
+    assert.equal(saved['daily-first'], 1000, 'an earlier unlock keeps its time')
+    assert.deepEqual(unlockAll(), [], 'a second run unlocks nothing')
+  } finally { delete globalThis.localStorage }
 })

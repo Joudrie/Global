@@ -110,12 +110,19 @@ export function giveCount(v: unknown): number | null {
 
 // ── Which pull the button spends ────────────────────────────────────────────
 
-/** The owner never runs out of Flag Gacha pulls: signed in, with the profile
- *  "sean" (read from the server; the name is reserved, so nobody else can
- *  claim it). Their pulls spend nothing: not the daily pull, not a bonus or
- *  a gift pull. Signed out, still loading, or any other username: false. */
-export function hasUnlimitedPulls(view: { ready?: boolean; signedIn?: boolean; profile?: { mine?: { username?: string | null } | null } } | null | undefined): boolean {
+type OwnerView = { ready?: boolean; signedIn?: boolean; profile?: { mine?: { username?: string | null } | null } } | null | undefined
+
+/** This device is signed in as the owner: the profile "sean", read from the
+ *  server (the name is reserved, so nobody else can claim it). Signed out,
+ *  still loading, or any other username: false. */
+export function isOwnerView(view: OwnerView): boolean {
   return !!view?.ready && view.signedIn === true && isOwnerName(view.profile?.mine?.username)
+}
+
+/** The owner never runs out of Flag Gacha pulls. Their pulls spend nothing:
+ *  not the daily pull, not a bonus or a gift pull. */
+export function hasUnlimitedPulls(view: OwnerView): boolean {
+  return isOwnerView(view)
 }
 
 export type PullSource = "unlimited" | "daily" | "bonus" | "gift"

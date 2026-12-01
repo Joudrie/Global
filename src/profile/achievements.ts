@@ -132,6 +132,13 @@ export function unlockAchievement(...ids: string[]): void {
   record(ids)
 }
 
+/** The owner has every achievement (src/components/OwnerGrants.tsx): unlock
+ *  whatever isn't yet, for real, so it syncs to the account and shows on the
+ *  public profile. The ids just unlocked (one toast: "… and 42 more"). */
+export function unlockAll(): string[] {
+  return record(ACHIEVEMENTS.map(a => a.id))
+}
+
 /** Every unlock, newest first: the profile's activity list. */
 export function activityOf(unlocks: Unlocks): { id: string; at: number }[] {
   return Object.entries(unlocks).map(([id, at]) => ({ id, at })).sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1))

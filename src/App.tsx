@@ -94,6 +94,7 @@ import { countGameOpen } from "./utils/gameCounts"
 import { notePlay } from "./utils/favorites"
 import { startAccountSync, SIGN_IN_RETURN, accountsVisible, profilesVisible } from "./accounts"
 import AchievementToast from "./components/AchievementToast"
+import OwnerGrants from "./components/OwnerGrants"
 import { gameSnapshot } from "./utils/snapshot"
 import { noteFirstSeen, requestProfileEdit } from "./profile/local"
 import { checkAchievements } from "./profile/achievements"
@@ -685,6 +686,7 @@ export default function App() {
 
       {/* "Achievement unlocked" note (no ads in it, over nothing you need) */}
       <AchievementToast />
+      <OwnerGrants />
 
       {/* Boxed ad break over the result screen (dormant until ads are live) */}
     </div>
