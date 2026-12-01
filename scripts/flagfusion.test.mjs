@@ -254,6 +254,10 @@ test('no input mentions a name, so iOS offers no contact AutoFill', () => {
   assert.match(field, /autoComplete: "off"/)
   assert.match(field, /autoCorrect: "off"/)
   assert.match(field, /spellCheck: false/)
+  // The boxes' labels ("Structure country", in t() with the part as {part}) never say "name" either.
+  const partLabels = [...screen.matchAll(/aria-label=\{t\("\{part\} ([^"]*)"/g)].map(m => m[1])
+  assert.ok(partLabels.length >= 1)
+  for (const label of partLabels) assert.doesNotMatch(label, /name/i)
   for (const label of [...screen.matchAll(/aria-label=\{`\$\{PART_LABEL\[part\]\} ([^`]*)`\}/g)]) assert.doesNotMatch(label[1], /name/i)
 })
 

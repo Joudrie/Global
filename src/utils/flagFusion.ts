@@ -20,12 +20,15 @@ import { FLAG_PALETTES } from "../data/flagPalettes"
 import { FLAGS } from "../data/flags"
 import { STRUCTURE_FAMILIES, EMBLEM_FAME, COLOUR_FAME } from "../data/flagFusionSetup"
 import type { Fame } from "../data/flagFusionSetup"
+import { msg } from "../i18n"
+import { countryName as localName } from "../i18n/places"
 
 export type Tier = "easy" | "medium" | "hard"
 export const TIERS: Tier[] = ["easy", "medium", "hard"]
 export type Part = "structure" | "emblem" | "colours"
 export const PARTS: Part[] = ["structure", "emblem", "colours"]
-export const PART_LABEL: Record<Part, string> = { structure: "Structure", emblem: "Emblem", colours: "Colours" }
+/** English, marked with msg(): t() it where it's shown. */
+export const PART_LABEL: Record<Part, string> = { structure: msg("Structure"), emblem: msg("Emblem"), colours: msg("Colours") }
 
 export const ROUNDS = 5          // fused flags per game
 export const WRONG_GUESSES = 5   // shared by the three boxes, per flag
@@ -33,7 +36,8 @@ export const PART_POINTS = 100   // per box named
 export const SPARE_POINTS = 20   // per wrong guess left, when all three are named
 
 const NAMES: Record<string, string> = Object.fromEntries(FLAGS.map(f => [f.code, f.name]))
-export const countryName = (code: string) => NAMES[code] ?? code
+/** A country's name in the language in use. */
+export const countryName = (code: string) => localName(code, NAMES[code] ?? code)
 
 // ── Colours ───────────────────────────────────────────────────────────────
 

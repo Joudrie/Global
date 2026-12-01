@@ -5,6 +5,8 @@ import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { ScreenHeader } from './ui'
 import { SUBCATEGORIES, migrateOther, tierKey } from '../utils/tierList'
 import type { Placement, SubId, TierChip } from '../utils/tierList'
+import { t, msg } from '../i18n'
+import { nameOf } from '../i18n/places'
 
 interface Props { onBack: () => void }
 
@@ -24,12 +26,13 @@ const POOL = 'pool'
 const A = ACCENT.play
 
 // A list: the world, a region, or one of the lists beyond countries
-// (src/utils/tierList.ts). Each is saved as globalio_tierlist_<id>.
+// (src/utils/tierList.ts). Each is saved as globalio_tierlist_<id>. Labels
+// and titles are English, marked with msg(); t() them where they're shown.
 type Choice = 'World' | Region | SubId
 interface ListOption { id: Choice; label: string; title: string; flags: () => TierChip[] }
-const countryChips = (list: typeof FLAGS): TierChip[] => list.map(f => ({ code: f.code, flagUrl: f.flagUrl, name: f.name }))
+const countryChips = (list: typeof FLAGS): TierChip[] => list.map(f => ({ code: f.code, flagUrl: f.flagUrl, name: nameOf(f) }))
 const OPTIONS: ListOption[] = [
-  { id: 'World', label: 'World', title: 'Every country', flags: () => countryChips(FLAGS) },
+  { id: 'World', label: msg('World'), title: msg('Every country'), flags: () => countryChips(FLAGS) },
   ...REGIONS.map((r): ListOption => ({ id: r, label: r, title: r, flags: () => countryChips(getFlagsByRegion(r)) })),
   ...SUBCATEGORIES.map((s): ListOption => ({ id: s.id, label: s.label, title: s.title, flags: () => s.flags })),
 ]
@@ -157,17 +160,17 @@ export default function TierListScreen({ onBack }: Props) {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
       <style>{STYLES}</style>
-      <ScreenHeader title="Tier List Maker"
-        subtitle="Drag flags into tiers — or tap a flag, then tap a tier"
+      <ScreenHeader title={t("Tier List Maker")}
+        subtitle={t("Drag flags into tiers — or tap a flag, then tap a tier")}
         onBack={onBack}
         right={
           <button onClick={resetAll} className="px-3 h-9 rounded-full text-xs font-bold geo-tap"
-            style={{ background: confirmReset ? T.danger : T.surface, border: `1px solid ${tint(T.danger, 0.35)}`, color: confirmReset ? T.onAccent : T.danger, cursor: 'pointer', minHeight: 44 }}>{confirmReset ? "Tap again to clear" : "Reset"}</button>
+            style={{ background: confirmReset ? T.danger : T.surface, border: `1px solid ${tint(T.danger, 0.35)}`, color: confirmReset ? T.onAccent : T.danger, cursor: 'pointer', minHeight: 44 }}>{confirmReset ? t("Tap again to clear") : t("Reset")}</button>
         } />
 
       {/* Which list: countries by region, then the lists beyond countries */}
       <div className="px-4 pb-2" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <div role="group" aria-label="Which flags" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <div role="group" aria-label={t("Which flags")} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {OPTIONS.map(o => {
             const on = choice === o.id
             return (
@@ -177,12 +180,12 @@ export default function TierListScreen({ onBack }: Props) {
                   border: `1px solid ${on ? A : T.line}`,
                   background: on ? tint(A, 0.15) : 'transparent',
                   color: on ? ink(A, over(A, 0.15)) : T.muted, cursor: 'pointer',
-                }}>{o.label}</button>
+                }}>{t(o.label)}</button>
             )
           })}
         </div>
         <div style={{ fontSize: 12, color: T.muted }}>
-          <span style={{ fontWeight: 700, color: T.text }}>{option.title}</span> · {flags.length} flags
+          <span style={{ fontWeight: 700, color: T.text }}>{t(option.title)}</span> · {t(['{n} flag', '{n} flags'], { n: flags.length })}
         </div>
       </div>
 
@@ -213,7 +216,7 @@ export default function TierListScreen({ onBack }: Props) {
         {/* Unranked pool */}
         <div style={{ marginTop: 14 }}>
           <div className="text-xs font-semibold uppercase tracking-widest mb-2 px-1" style={{ color: T.muted }}>
-            Unranked {selected ? '· tap a tier to place the selected flag' : `· ${left} left`}
+            {selected ? t('Unranked · tap a tier to place the selected flag') : t('Unranked · {n} left', { n: left })}
           </div>
           <div {...dropProps(POOL)} data-tier={POOL}
             style={{
@@ -222,7 +225,7 @@ export default function TierListScreen({ onBack }: Props) {
             }}>
             {flagsIn(POOL).map(chip)}
             {left === 0 && (
-              <div style={{ color: T.dim, fontSize: 13, padding: 8 }}>Every flag has been ranked.</div>
+              <div style={{ color: T.dim, fontSize: 13, padding: 8 }}>{t('Every flag has been ranked.')}</div>
             )}
           </div>
         </div>

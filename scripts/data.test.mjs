@@ -227,8 +227,11 @@ test('Symbol Hunt decoys exist and have a flag', () => {
 
 // ── Flag Families ─────────────────────────────────────────────────────────
 
+// msg() marks the screen's text for translation (src/i18n); here it's the English itself.
+const msg = s => s
+
 const FF = screenLogic('FlagFamiliesScreen.tsx', 'const FAMILY_DEFS', 'const TOTAL_ROUNDS',
-  { FLAGS, FLAG_ATTRIBS }, ['FAMILY_DEFS', 'heldBack', 'tryPair', 'buildRounds'])
+  { FLAGS, FLAG_ATTRIBS, msg }, ['FAMILY_DEFS', 'heldBack', 'tryPair', 'buildRounds'])
 const family = id => FF.FAMILY_DEFS.find(d => d.id === id)
 
 test('Flag Families lists', () => {
@@ -277,7 +280,7 @@ test('Flag Families rounds have one right sort', () => {
 // ── Odd One Out ───────────────────────────────────────────────────────────
 
 const OOO = screenLogic('OddOneOutScreen.tsx', 'const FEATURES', 'const TOTAL_ROUNDS',
-  { FLAGS, FLAG_ATTRIBS, FACTS, OFFICIAL, ACCENT: { play: '' } }, ['CATEGORIES', 'buildRounds'])
+  { FLAGS, FLAG_ATTRIBS, FACTS, OFFICIAL, ACCENT: { play: '' }, msg }, ['CATEGORIES', 'buildRounds'])
 
 test('Odd One Out: the odd one never belongs, and answers spread out', () => {
   const count = {}

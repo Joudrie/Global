@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "Facts and stories in German, and a few fixes",
+    items: [
+      "Every country's fun fact and flag tip is now in German, in Quick Play, the Codex, Flag Gacha, Flashcards, Describe-It, Lookalikes and more.",
+      "Fixed the tips for Iceland, Norway and Jamaica, which had their colours the wrong way round.",
+      "The Codex's country overviews, Flag News stories, World Cup team cards and Atlas clues are in German too.",
+      "Corrected two Codex overviews: Bosnia and Herzegovina has a short coast, and Cape Horn belongs to Chile, not Argentina.",
+    ],
+  },
+  {
+    date: "2026-12-01",
     title: "The games in German",
     items: [
       "Quick Play, the Daily Game, Flag Sets, Flashcards, Capitals, Capital Match, Gauntlet, Challenge Mode, Stat Clash, Continent Sort, Province Roulette, Subdivision Stumper, World Cup and more are now fully in German, with German names for regions such as Bayern, Katalonien and Toskana.",
@@ -12,6 +22,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Also in German: Border Map, Border Path, Odd Border Out, Atlas, Guess the Language, Spoken Here, Whose Arms?, Real or Bot, Two Truths, Dead or Alive, Lineage, Flag Timeline, Higher / Lower, Describe-It, Flag Gacha, Flag Identifier and Flag News, with German names for languages.",
       "Flag Studio, the daily design brief, Explore, profiles and friends are in German too.",
       "Flagle, Connections, Flag Forgery, Abroad and Native Names play in German: answer with the German country name (English still counts). The Codex pages, the Quest log and achievements are in German as well.",
+      "The visual games are in German too: Silhouette, The Crop, The Peel, Tile Flipper, Build the Flag, GeoPaint, Sketch the Flag, Flag Outline, Frankenflag, Flag Fusion, Flag Bracket, Tier List, Odd One Out, Lookalikes, Flag DNA, Flag Grid, Symbol Hunt, Flag Families and Spot the Error.",
     ],
   },
   {

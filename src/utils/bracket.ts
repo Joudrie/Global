@@ -11,6 +11,7 @@ import { FLAGS, REGIONS } from "../data/flags"
 import type { Region } from "../data/flags"
 import type { GRegion } from "../data/codexGalleries"
 import type { IdentityCategory } from "../data/identityFlags"
+import { msg, t } from "../i18n"
 
 export type ExtraId =
   | "peoples" | "pride" | "separatist" | "civic" | "micronations" | "extinct"
@@ -31,9 +32,9 @@ export interface Entrant {
 
 export interface ExtraSet {
   id: ExtraId
-  /** The Codex section's name. */
+  /** The Codex section's name (English, marked with msg(): t() it where it's shown). */
   label: string
-  /** For the header line during play ("Asia + Pride"). */
+  /** For the header line during play ("Asia + Pride"); English, like `label`. */
   short: string
   /** Flags this set brings on its own, before loading it (one per image).
    *  scripts/bracket.test.mjs checks these against the data. */
@@ -64,24 +65,24 @@ const subdivisions = (set: ExtraId, us: boolean) => () =>
 // In the Codex's order, with the subdivisions (shown inside each country's
 // Codex entry) last.
 const SETS: ExtraSet[] = [
-  { id: "peoples", label: "Peoples & Cultures", short: "Peoples", count: 1110,
+  { id: "peoples", label: msg("Peoples & Cultures"), short: msg("Peoples"), count: 1110,
     load: () => Promise.all([import("../data/codexGalleries"), import("../data/ethnicFlags"), import("../data/identityFlags")])
       .then(([g, e, i]) => galleryRows("peoples", g.peoplesRegions(e.ETHNIC_FLAGS, i.IDENTITY_FLAGS))) },
-  { id: "pride", label: "Pride & LGBTQ+", short: "Pride", count: 44, load: identity("pride", "Pride & LGBTQ+") },
-  { id: "separatist", label: "Separatist & Autonomous", short: "Separatist", count: 142, load: identity("separatist", "Separatist & Autonomous") },
-  { id: "civic", label: "Civic & Ideological", short: "Civic", count: 42, load: identity("civic", "Civic & Ideological") },
-  { id: "micronations", label: "Micronations", short: "Micronations", count: 50, load: identity("micronations", "Micronations") },
-  { id: "extinct", label: "Extinct & Former States", short: "Former states", count: 550,
+  { id: "pride", label: msg("Pride & LGBTQ+"), short: msg("Pride"), count: 44, load: identity("pride", "Pride & LGBTQ+") },
+  { id: "separatist", label: msg("Separatist & Autonomous"), short: msg("Separatist"), count: 142, load: identity("separatist", "Separatist & Autonomous") },
+  { id: "civic", label: msg("Civic & Ideological"), short: msg("Civic"), count: 42, load: identity("civic", "Civic & Ideological") },
+  { id: "micronations", label: msg("Micronations"), short: msg("Micronations"), count: 50, load: identity("micronations", "Micronations") },
+  { id: "extinct", label: msg("Extinct & Former States"), short: msg("Former states"), count: 550,
     load: () => Promise.all([import("../data/codexGalleries"), import("../data/extinctStates"), import("../data/historicalFlags")])
       .then(([g, e, h]) => galleryRows("extinct", g.extinctRegions(e.EXTINCT_STATES, h.HISTORICAL_FLAGS))) },
-  { id: "cities", label: "American Cities", short: "US cities", count: 118,
+  { id: "cities", label: msg("American Cities"), short: msg("US cities"), count: 118,
     load: () => import("../data/usCityFlags").then(m => m.US_CITY_FLAGS.map(f => entrant("cities", `${f.name}, ${f.state}`, f.flagUrl))) },
-  { id: "orgs", label: "International Organizations", short: "Organizations", count: 67,
+  { id: "orgs", label: msg("International Organizations"), short: msg("Organizations"), count: 67,
     load: () => Promise.all([import("../data/codexGalleries"), import("../data/orgFlags")])
       .then(([g, o]) => galleryRows("orgs", g.orgRegions(o.ORG_FLAGS))) },
-  { id: "signal", label: "Signal & Maritime Flags", short: "Signal flags", count: 27, load: identity("signal", "Maritime & Signal") },
-  { id: "states", label: "US States & Territories", short: "US states", count: 56, load: subdivisions("states", true) },
-  { id: "provinces", label: "Provinces & Regions", short: "Provinces", count: 1522, load: subdivisions("provinces", false) },
+  { id: "signal", label: msg("Signal & Maritime Flags"), short: msg("Signal flags"), count: 27, load: identity("signal", "Maritime & Signal") },
+  { id: "states", label: msg("US States & Territories"), short: msg("US states"), count: 56, load: subdivisions("states", true) },
+  { id: "provinces", label: msg("Provinces & Regions"), short: msg("Provinces"), count: 1522, load: subdivisions("provinces", false) },
 ]
 export const EXTRA_SETS: readonly ExtraSet[] = SETS.map(s => ({ ...s, load: () => s.load().then(onePerImage) }))
 const EXTRA_BY_ID = new Map(EXTRA_SETS.map(s => [s.id, s]))
@@ -95,7 +96,8 @@ const COUNTRIES = new Map<Region, Entrant[]>(REGIONS.map(r => [r, FLAGS.filter(f
 export const setCount = (id: SetId): number =>
   isRegion(id) ? COUNTRIES.get(id)!.length : EXTRA_BY_ID.get(id)?.count ?? 0
 
-export const setLabel = (id: SetId): string => (isRegion(id) ? id : EXTRA_BY_ID.get(id)?.label ?? id)
+/** A set's name, in the language in use. */
+export const setLabel = (id: SetId): string => t(isRegion(id) ? id : EXTRA_BY_ID.get(id)?.label ?? id)
 
 // ── Loading the extra sets ──────────────────────────────────────────────────
 
@@ -184,25 +186,28 @@ export function drawField(pool: readonly Entrant[], size: Size, rand: Rand = Mat
   return shuffle(field, rand)
 }
 
-/** "World", "Asia", "Europe + Asia + Pride", "Europe + Asia + 2 more". */
-export function selectionLabel(sets: readonly SetId[]): string {
+/** "World", "Asia", "Europe + Asia + Pride", "Europe + Asia + 2 more": in the
+ *  language in use, or in English (`inLanguage` false) for the share text. */
+export function selectionLabel(sets: readonly SetId[], inLanguage = true): string {
+  const say = (s: string) => (inLanguage ? t(s) : s)
   const ordered = orderSets(sets)
   const regions = ordered.filter(isRegion)
   const parts = [
-    ...(regions.length === REGIONS.length ? ["World"] : regions),
-    ...ordered.filter(id => !isRegion(id)).map(id => EXTRA_BY_ID.get(id as ExtraId)!.short),
+    ...(regions.length === REGIONS.length ? [say("World")] : regions.map(say)),
+    ...ordered.filter(id => !isRegion(id)).map(id => say(EXTRA_BY_ID.get(id as ExtraId)!.short)),
   ]
   if (parts.length <= 3) return parts.join(" + ")
-  return `${parts[0]} + ${parts[1]} + ${parts.length - 2} more`
+  const vars = { a: parts[0], b: parts[1], n: parts.length - 2 }
+  return inLanguage ? t("{a} + {b} + {n} more", vars) : `${vars.a} + ${vars.b} + ${vars.n} more`
 }
 
 /** The closed "More flags" line: "Pride & LGBTQ+", "Pride, Micronations",
  *  "Peoples, Separatist, Civic and 7 more". */
 export function extrasSummary(ids: readonly SetId[]): string {
   const on = EXTRA_SETS.filter(s => ids.includes(s.id))
-  if (on.length === 1) return on[0].label
-  const names = on.map(s => s.short)
-  return names.length <= 3 ? names.join(", ") : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`
+  if (on.length === 1) return t(on[0].label)
+  const names = on.map(s => t(s.short))
+  return names.length <= 3 ? names.join(", ") : t("{names} and {n} more", { names: names.slice(0, 3).join(", "), n: names.length - 3 })
 }
 
 // ── The saved choice ────────────────────────────────────────────────────────

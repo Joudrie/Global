@@ -22,8 +22,9 @@ const A = ACCENT.today
 
 // A normalised fun-fact card, drawn from any of the codex's flag collections.
 // The cards hold English, translated where they're shown (t() can't run at a
-// module's top level): a country's name (by `code`) and the `sub` line. The
-// facts, tips and other names are data and stay English for now.
+// module's top level): a country's name (by `code`), the `sub` line and the
+// fact and tip (countries' are in de/facts.ts; the other collections' notes
+// and names are data, still English, so t() falls back to them).
 interface FactCard { name: string; sub: string; flagUrl: string; fact: string; tip?: string; code?: string }
 
 // Each "segment" is a pool of facts you can browse. A segment with no written
@@ -148,14 +149,14 @@ export default function FunFactScreen({ onBack }: Props) {
                     </button>
                   )}
                 </div>
-                <p className="text-base leading-relaxed font-medium" style={{ color: T.text }}>{card.fact}</p>
+                <p className="text-base leading-relaxed font-medium" style={{ color: T.text }}>{t(card.fact)}</p>
               </div>
 
               {/* Tip — only when the ⓘ is tapped */}
               {card.tip && showTip && (
                 <div style={{ background: T.surfaceHi, padding: "12px 20px", borderTop: `1px solid ${T.line}` }}>
                   <div className="text-xs font-semibold mb-1" style={{ color: A }}>{t("Flag tip")}</div>
-                  <p className="text-xs" style={{ color: T.muted }}>{card.tip}</p>
+                  <p className="text-xs" style={{ color: T.muted }}>{t(card.tip)}</p>
                 </div>
               )}
             </div>

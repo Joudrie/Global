@@ -35,7 +35,7 @@ export default function WorldCupScreen({ onBack, onOpenCodex, initialCode }: Pro
   // England and Scotland are places (gb-eng, gb-sct); Curaçao (CW) has its ISO code.
   const override = WC_NAME_OVERRIDE[team.code]
   const name = override ? (/^[A-Z]{2}$/.test(team.code) ? countryName(team.code, override) : placeName(override)) : rec ? nameOf(rec) : team.code
-  const summary = CODEX_SUMMARIES[team.code] ?? WC_BLURB[team.code] ?? rec?.funFact ?? ""
+  const summary = CODEX_SUMMARIES[team.code] ?? WC_BLURB[team.code] ?? (rec ? t(rec.funFact) : "")
   const region = rec?.region ?? ""
   const hasCodex = !!CODEX[team.code]
   // Skip the live flag (history[0] is usually current) — show only the past.

@@ -13,6 +13,7 @@ import {
 } from "../utils/tileFlipper"
 import type { Best, Warmth } from "../utils/tileFlipper"
 import { nameOf } from "../i18n/places"
+import { t, num } from "../i18n"
 
 const ACC = ACCENT.play
 
@@ -165,21 +166,21 @@ export default function TheComposerScreen({ onBack }: Props) {
     <div className="min-h-screen flex flex-col"
       style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
 
-      <ScreenHeader title="Tile Flipper" onBack={onBack}
+      <ScreenHeader title={t("Tile Flipper")} onBack={onBack}
         subtitle={
           <span>
-            <span style={{ color: ink(ACC), fontWeight: 600 }}>Level {level} · {cols}×{rows}</span>
-            {best.level > 0 && <> · <span style={{ whiteSpace: "nowrap" }}>Best level {best.level}</span></>}
+            <span style={{ color: ink(ACC), fontWeight: 600 }}>{t("Level {level} · {cols}×{rows}", { level, cols, rows })}</span>
+            {best.level > 0 && <> · <span style={{ whiteSpace: "nowrap" }}>{t("Best level {n}", { n: best.level })}</span></>}
           </span>
         }
-        right={<HeaderStat accent={ACC}>{runScore.toLocaleString()} pts</HeaderStat>} />
+        right={<HeaderStat accent={ACC}>{t("{points} pts", { points: num(runScore) })}</HeaderStat>} />
 
       <div className="flex flex-col items-center px-5 pb-10 gap-4">
 
         {/* The board: the flag's 4:3 shape (content box) at every level; only the
             tiles shrink. Tiles meet edge to edge; the gap lines are drawn on top. */}
         <div key={round} role="img"
-          aria-label={done ? `${target.name} flag` : `Hidden flag, ${flipped.size} of ${tiles} tiles turned`}
+          aria-label={done ? t("Flag: {country}", { country: nameOf(target) }) : t("Hidden flag, {n} of {total} tiles turned", { n: flipped.size, total: tiles })}
           style={{
             position: "relative", display: "grid", boxSizing: "content-box",
             gridTemplateColumns: `repeat(${cols}, 1fr)`,
@@ -230,11 +231,11 @@ export default function TheComposerScreen({ onBack }: Props) {
           <div className="text-xs text-center flex flex-col gap-1" style={{ color: T.muted, maxWidth: 300 }}>
             <p>
               {level === 1
-                ? "Guess the flag. Each guess flips a tile — closer guesses flip better tiles!"
-                : `Level ${level}: ${tiles} tiles. Guess the flag before every tile is turned.`}
+                ? t("Guess the flag. Each guess flips a tile — closer guesses flip better tiles!")
+                : t("Level {level}: {n} tiles. Guess the flag before every tile is turned.", { level, n: tiles })}
             </p>
             {level === 1 && best.level > 0 && (
-              <p style={{ color: T.text, fontWeight: 600 }}>Best: level {best.level} · {best.score.toLocaleString()} pts</p>
+              <p style={{ color: T.text, fontWeight: 600 }}>{t("Best: level {n} · {points} pts", { n: best.level, points: num(best.score) })}</p>
             )}
           </div>
         )}
@@ -242,7 +243,7 @@ export default function TheComposerScreen({ onBack }: Props) {
         {/* Guess history */}
         {guesses.length > 0 && !done && (
           <div className="w-full max-w-sm flex flex-col gap-1.5">
-            <p className="text-xs text-center" style={{ color: T.muted }}>{flipped.size} of {tiles} tiles turned</p>
+            <p className="text-xs text-center" style={{ color: T.muted }}>{t("{n} of {total} tiles turned", { n: flipped.size, total: tiles })}</p>
             {[...guesses].reverse().slice(0, 4).map((g, i) => (
               <div key={i} className="flex items-center gap-2 px-3 py-2 rounded-xl"
                 style={{ background: T.surface, border: `1px solid ${T.line}` }}>
@@ -254,7 +255,7 @@ export default function TheComposerScreen({ onBack }: Props) {
                     : <Snowflake size={15} color={ACCENT.learn} strokeWidth={1.6} absoluteStrokeWidth />}
                 </span>
                 <span style={{ fontSize: 11, color: T.muted }}>
-                  {g.level === "hot" ? "Hot" : g.level === "warm" ? "Warm" : "Cold"}
+                  {g.level === "hot" ? t("Hot") : g.level === "warm" ? t("Warm") : t("Cold")}
                 </span>
               </div>
             ))}
@@ -266,23 +267,25 @@ export default function TheComposerScreen({ onBack }: Props) {
           <ResultCard style={{ width: "100%", maxWidth: 384 }}>
             <ResultHeader icon={guesses.length <= 3 ? "trophy" : "check"}
               accent={guesses.length <= 3 ? T.gold : T.green}
-              eyebrow={`Level ${level} cleared · +${pts.toLocaleString()} pts`}
+              eyebrow={t("Level {level} cleared · +{points} pts", { level, points: num(pts) })}
               title={nameOf(target)}
-              score={<>{guesses.length} {guesses.length === 1 ? "guess" : "guesses"}{target.distinguishingTip && <><br /><i>{target.distinguishingTip}</i></>}</>} />
+              score={<>{t(["{n} guess", "{n} guesses"], { n: guesses.length })}{target.distinguishingTip && <><br /><i>{t(target.distinguishingTip)}</i></>}</>} />
           </ResultCard>
         )}
         {gaveUp && (
           <ResultCard style={{ width: "100%", maxWidth: 384 }} share={{ score: `Level ${level}`, points: runScore }}>
             <ResultHeader icon="x" accent={T.danger}
-              eyebrow="Run over"
+              eyebrow={t("Run over")}
               title={nameOf(target)}
-              score={<>{target.distinguishingTip ? <i>{target.distinguishingTip}</i> : `It was ${target.name}.`}</>} />
+              score={<>{target.distinguishingTip ? <i>{t(target.distinguishingTip)}</i> : t("It was {country}.", { country: nameOf(target) })}</>} />
             <ResultStats stats={[
-              { label: "Level reached", value: level },
-              { label: "Run score", value: runScore.toLocaleString(), accent: ACC },
+              { label: t("Level reached"), value: level },
+              { label: t("Run score"), value: num(runScore), accent: ACC },
             ]} />
             <p className="text-sm text-center" style={{ color: newBest ? T.gold : T.muted, fontWeight: newBest ? 700 : 400 }}>
-              {newBest ? "New best: " : "Best: "}level {best.level} · {best.score.toLocaleString()} pts
+              {newBest
+                ? t("New best: level {n} · {points} pts", { n: best.level, points: num(best.score) })
+                : t("Best: level {n} · {points} pts", { n: best.level, points: num(best.score) })}
             </p>
           </ResultCard>
         )}
@@ -290,7 +293,7 @@ export default function TheComposerScreen({ onBack }: Props) {
         {/* Type-in */}
         {!done && (
           <div className="w-full max-w-sm relative">
-            <input aria-label="Type a country"
+            <input aria-label={t("Type a country")}
               value={input}
               onChange={e => { setInput(e.target.value); setShowDrop(true); setMaybe([]) }}
               onKeyDown={e => {
@@ -303,7 +306,7 @@ export default function TheComposerScreen({ onBack }: Props) {
               }}
               onFocus={() => setShowDrop(true)}
               onBlur={() => setTimeout(() => setShowDrop(false), 150)}
-              placeholder="Type a country name or code…"
+              placeholder={t("Type a country name or code…")}
               autoComplete="off"
               className="w-full px-4 py-3.5 rounded-xl outline-none font-semibold"
               style={{ background: T.surface, border: `1.5px solid ${T.line}`, color: T.text, fontSize: 16 }}
@@ -330,16 +333,16 @@ export default function TheComposerScreen({ onBack }: Props) {
           <button onClick={handleGiveUp}
             className="text-xs px-4 py-2 rounded-full font-semibold transition-transform motion-reduce:transition-none motion-safe:active:scale-95"
             style={{ background: T.surface, border: `1px solid ${tint(T.danger, 0.3)}`, color: T.danger }}>
-            Give up
+            {t("Give up")}
           </button>
         )}
 
         {done && (
           <div className="w-full max-w-sm flex flex-col gap-3">
             {solved
-              ? <PrimaryButton onClick={handleNextLevel} accent={ACC}>Next level · {nextGrid.cols}×{nextGrid.rows} →</PrimaryButton>
-              : <PrimaryButton onClick={handleNewRun} accent={ACC}>New run</PrimaryButton>}
-            <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+              ? <PrimaryButton onClick={handleNextLevel} accent={ACC}>{t("Next level · {cols}×{rows} →", { cols: nextGrid.cols, rows: nextGrid.rows })}</PrimaryButton>
+              : <PrimaryButton onClick={handleNewRun} accent={ACC}>{t("New run")}</PrimaryButton>}
+            <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
           </div>
         )}
       </div>

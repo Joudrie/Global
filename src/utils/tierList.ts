@@ -13,6 +13,7 @@
 // moves into the new lists the first time the tier list opens.
 import { IDENTITY_FLAGS } from "../data/identityFlags"
 import type { IdentityCategory, IdentityFlag } from "../data/identityFlags"
+import { msg } from "../i18n"
 
 export interface TierChip { code: string; flagUrl: string; name: string }
 
@@ -20,20 +21,20 @@ export type SubId = "pride" | "separatist" | "regions" | "peoples" | "indigenous
 
 export interface SubCategory {
   id: SubId
-  label: string   // on the chip
-  title: string   // the line under the chips
+  label: string   // on the chip (English, marked with msg(): t() it where it's shown)
+  title: string   // the line under the chips (likewise)
   flags: TierChip[]
 }
 
 const SUBS: Omit<SubCategory, "flags">[] = [
-  { id: "pride", label: "Pride", title: "Pride flags" },
-  { id: "separatist", label: "Separatist", title: "Separatist & independence movements" },
-  { id: "regions", label: "Regions", title: "Regions & nations within countries" },
-  { id: "peoples", label: "Peoples", title: "Peoples & pan-national flags" },
-  { id: "indigenous", label: "Indigenous", title: "Indigenous peoples" },
-  { id: "micronations", label: "Micronations", title: "Micronations" },
-  { id: "orgs", label: "Organizations", title: "International organizations" },
-  { id: "movements", label: "Movements", title: "Movements & beliefs" },
+  { id: "pride", label: msg("Pride"), title: msg("Pride flags") },
+  { id: "separatist", label: msg("Separatist"), title: msg("Separatist & independence movements") },
+  { id: "regions", label: msg("Regions"), title: msg("Regions & nations within countries") },
+  { id: "peoples", label: msg("Peoples"), title: msg("Peoples & pan-national flags") },
+  { id: "indigenous", label: msg("Indigenous"), title: msg("Indigenous peoples") },
+  { id: "micronations", label: msg("Micronations"), title: msg("Micronations") },
+  { id: "orgs", label: msg("Organizations"), title: msg("International organizations") },
+  { id: "movements", label: msg("Movements"), title: msg("Movements & beliefs") },
 ]
 
 // Each identity category's list. Maritime & Signal (the signal alphabet) has none.
