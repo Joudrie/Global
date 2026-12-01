@@ -15,6 +15,7 @@ import type { ErrorKind, FakeFlag, HitBox, SpotInfo } from "../data/fakeFlags"
 import { PLAIN_FLAGS } from "../data/plainFlags"
 import type { PlainFlag, PlainPart } from "../data/plainFlags"
 import { colorAccuracy, colorName, hexToRgb } from "./color"
+import { msg, t } from "../i18n"
 
 export type { ErrorKind, HitBox }
 export type Level = 1 | 2 | 3
@@ -30,7 +31,8 @@ export const MIN_HIT = 60
 /** A country isn't dealt again until this many other rounds have passed. */
 export const RECENT = 8
 
-export const LEVEL_NAME: Record<Level, string> = { 1: "Easy", 2: "Medium", 3: "Hard" }
+/** English, marked for translation: t() it where it's shown. */
+export const LEVEL_NAME: Record<Level, string> = { 1: msg("Easy"), 2: msg("Medium"), 3: msg("Hard") }
 
 export interface SpotRound {
   /** One id per distinct error. */
@@ -49,7 +51,7 @@ export interface SpotRound {
   paint?: { color: string; boxes: HitBox[] }[]
   /** Where the error is. */
   hits: HitBox[]
-  /** What was wrong, for the reveal. */
+  /** What was wrong, for the reveal (in the language in use). */
   reason: string
 }
 
@@ -101,6 +103,15 @@ export function wrongColours(f: PlainFlag): string[] {
 export const paintableParts = (f: PlainFlag): number[] =>
   f.parts.flatMap((p, i) => (fairHits(p.boxes) ? [i] : []))
 
+// A plain flag's part with its article, so the reveal is one whole sentence in
+// every language ("The top band should be red, not green.").
+const PART: Record<string, string> = {
+  "left band": msg("The left band"), "middle band": msg("The middle band"), "right band": msg("The right band"),
+  "top band": msg("The top band"), "second band": msg("The second band"), "third band": msg("The third band"),
+  "fourth band": msg("The fourth band"), "bottom band": msg("The bottom band"),
+  background: msg("The background"), cross: msg("The cross"), "outer cross": msg("The outer cross"), "inner cross": msg("The inner cross"),
+}
+
 /** One plain flag with part `i` painted `wrong`. */
 export function paintRound(f: PlainFlag, i: number, wrong: string): SpotRound {
   const part: PlainPart = f.parts[i]
@@ -111,7 +122,11 @@ export function paintRound(f: PlainFlag, i: number, wrong: string): SpotRound {
     src: real, real,
     paint: [{ color: wrong, boxes: part.boxes }, ...above.map(p => ({ color: p.color, boxes: p.boxes }))],
     hits: part.boxes,
-    reason: `The ${part.label} should be ${part.word ?? colorName(part.color)}, not ${colorName(wrong)}.`,
+    reason: t("{part} should be {right}, not {wrong}.", {
+      part: PART[part.label] ? t(PART[part.label]) : `The ${part.label}`,
+      right: t(part.word ?? colorName(part.color)),
+      wrong: t(colorName(wrong)),
+    }),
   }
 }
 
@@ -119,7 +134,8 @@ export function paintRound(f: PlainFlag, i: number, wrong: string): SpotRound {
 export function fakeRound(f: FakeFlag & { spot: SpotInfo }): SpotRound {
   return {
     id: `fake:${f.code}`, code: f.code, name: f.name, kind: f.spot.kind, level: f.spot.level,
-    src: f.src, real: `/flags/${f.code}.svg`, hits: f.spot.hits, reason: f.reason,
+    // The reasons are data (data/fakeFlags.ts), translated in the language files.
+    src: f.src, real: `/flags/${f.code}.svg`, hits: f.spot.hits, reason: t(f.reason),
   }
 }
 

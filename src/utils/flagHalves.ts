@@ -7,6 +7,8 @@
 // looks like the one shown, and a flag is only dealt for a piece that shows
 // more than one plain colour, so every piece has something to recognise.
 
+import { msg } from "../i18n"
+
 export type Cut = "h2" | "v2" | "diag" | "h3" | "v3" | "quad"
 
 /** A point in the flag, 0–1 across and 0–1 down. */
@@ -14,8 +16,10 @@ export type Pt = [number, number]
 
 export interface PieceDef {
   id: string
-  /** What the input box says ("Top third", "Bottom-right"). */
+  /** The name over its input box ("Top third", "Bottom-right"). */
   label: string
+  /** The input box's placeholder ("Name the top third…"). */
+  ask: string
   /** The piece's outline, 0–1 across and down. */
   poly: Pt[]
 }
@@ -24,39 +28,39 @@ const rect = (x0: number, y0: number, x1: number, y1: number): Pt[] => [[x0, y0]
 
 export const CUTS: Record<Cut, PieceDef[]> = {
   h2: [
-    { id: "top", label: "Top half", poly: rect(0, 0, 1, 1 / 2) },
-    { id: "bottom", label: "Bottom half", poly: rect(0, 1 / 2, 1, 1) },
+    { id: "top", label: msg("Top half"), ask: msg("Name the top half…"), poly: rect(0, 0, 1, 1 / 2) },
+    { id: "bottom", label: msg("Bottom half"), ask: msg("Name the bottom half…"), poly: rect(0, 1 / 2, 1, 1) },
   ],
   v2: [
-    { id: "left", label: "Left half", poly: rect(0, 0, 1 / 2, 1) },
-    { id: "right", label: "Right half", poly: rect(1 / 2, 0, 1, 1) },
+    { id: "left", label: msg("Left half"), ask: msg("Name the left half…"), poly: rect(0, 0, 1 / 2, 1) },
+    { id: "right", label: msg("Right half"), ask: msg("Name the right half…"), poly: rect(1 / 2, 0, 1, 1) },
   ],
   // Corner to corner, bottom-left to top-right.
   diag: [
-    { id: "tl", label: "Top-left", poly: [[0, 0], [1, 0], [0, 1]] },
-    { id: "br", label: "Bottom-right", poly: [[1, 0], [1, 1], [0, 1]] },
+    { id: "tl", label: msg("Top-left"), ask: msg("Name the top-left…"), poly: [[0, 0], [1, 0], [0, 1]] },
+    { id: "br", label: msg("Bottom-right"), ask: msg("Name the bottom-right…"), poly: [[1, 0], [1, 1], [0, 1]] },
   ],
   h3: [
-    { id: "top", label: "Top third", poly: rect(0, 0, 1, 1 / 3) },
-    { id: "middle", label: "Middle third", poly: rect(0, 1 / 3, 1, 2 / 3) },
-    { id: "bottom", label: "Bottom third", poly: rect(0, 2 / 3, 1, 1) },
+    { id: "top", label: msg("Top third"), ask: msg("Name the top third…"), poly: rect(0, 0, 1, 1 / 3) },
+    { id: "middle", label: msg("Middle third"), ask: msg("Name the middle third…"), poly: rect(0, 1 / 3, 1, 2 / 3) },
+    { id: "bottom", label: msg("Bottom third"), ask: msg("Name the bottom third…"), poly: rect(0, 2 / 3, 1, 1) },
   ],
   v3: [
-    { id: "left", label: "Left third", poly: rect(0, 0, 1 / 3, 1) },
-    { id: "middle", label: "Middle third", poly: rect(1 / 3, 0, 2 / 3, 1) },
-    { id: "right", label: "Right third", poly: rect(2 / 3, 0, 1, 1) },
+    { id: "left", label: msg("Left third"), ask: msg("Name the left third…"), poly: rect(0, 0, 1 / 3, 1) },
+    { id: "middle", label: msg("Middle third"), ask: msg("Name the middle third…"), poly: rect(1 / 3, 0, 2 / 3, 1) },
+    { id: "right", label: msg("Right third"), ask: msg("Name the right third…"), poly: rect(2 / 3, 0, 1, 1) },
   ],
   quad: [
-    { id: "tl", label: "Top-left quarter", poly: rect(0, 0, 1 / 2, 1 / 2) },
-    { id: "tr", label: "Top-right quarter", poly: rect(1 / 2, 0, 1, 1 / 2) },
-    { id: "bl", label: "Bottom-left quarter", poly: rect(0, 1 / 2, 1 / 2, 1) },
-    { id: "br", label: "Bottom-right quarter", poly: rect(1 / 2, 1 / 2, 1, 1) },
+    { id: "tl", label: msg("Top-left quarter"), ask: msg("Name the top-left quarter…"), poly: rect(0, 0, 1 / 2, 1 / 2) },
+    { id: "tr", label: msg("Top-right quarter"), ask: msg("Name the top-right quarter…"), poly: rect(1 / 2, 0, 1, 1 / 2) },
+    { id: "bl", label: msg("Bottom-left quarter"), ask: msg("Name the bottom-left quarter…"), poly: rect(0, 1 / 2, 1 / 2, 1) },
+    { id: "br", label: msg("Bottom-right quarter"), ask: msg("Name the bottom-right quarter…"), poly: rect(1 / 2, 1 / 2, 1, 1) },
   ],
 }
 
 /** What each round's cut is called, for the header. */
 export const CUT_NAME: Record<Cut, string> = {
-  h2: "Top and bottom", v2: "Left and right", diag: "Diagonal", h3: "Thirds", v3: "Thirds", quad: "Quarters",
+  h2: msg("Top and bottom"), v2: msg("Left and right"), diag: msg("Diagonal"), h3: msg("Thirds"), v3: msg("Thirds"), quad: msg("Quarters"),
 }
 
 /** The cuts each round can use, easiest first: 2, 2, 2, 3, then 4 pieces. */

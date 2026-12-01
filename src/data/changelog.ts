@@ -12,6 +12,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Also in German: Border Map, Border Path, Odd Border Out, Atlas, Guess the Language, Spoken Here, Whose Arms?, Real or Bot, Two Truths, Dead or Alive, Lineage, Flag Timeline, Higher / Lower, Describe-It, Flag Gacha, Flag Identifier and Flag News, with German names for languages.",
       "Flag Studio, the daily design brief, Explore, profiles and friends are in German too.",
       "Flagle, Connections, Flag Forgery, Abroad and Native Names play in German: answer with the German country name (English still counts). The Codex pages, the Quest log and achievements are in German as well.",
+      "The visual games are in German too: Silhouette, The Crop, The Peel, Tile Flipper, Build the Flag, GeoPaint, Sketch the Flag, Flag Outline, Frankenflag, Flag Fusion, Flag Bracket, Tier List, Odd One Out, Lookalikes, Flag DNA, Flag Grid, Symbol Hunt, Flag Families and Spot the Error.",
     ],
   },
   {

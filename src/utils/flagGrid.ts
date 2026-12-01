@@ -25,6 +25,8 @@ import { STATS } from "../data/countryStats"
 import { seededRandom } from "./prng"
 import type { ShareResultInput } from "./resultShare"
 import { CELLS, GUESSES, SIZE, prevDate } from "./flagGridDay"
+import { msg, t } from "../i18n"
+import { countryName as localName } from "../i18n/places"
 
 // The day, the sizes and the save keys live in utils/flagGridDay.ts, which
 // Today's card reads without loading the rules below.
@@ -37,13 +39,13 @@ export type CriterionKind = "region" | "colour" | "feature" | "fact"
 export interface Criterion {
   id: string
   kind: CriterionKind
-  /** The header: "Has a star". */
+  /** The header: "Has a star" (English, marked with msg(); t() it where it's shown). */
   label: string
   /** Countries that certainly fit. */
   yes: ReadonlySet<string>
   /** Countries that fit by some readings: accepted, never counted or shown. */
   maybe: ReadonlySet<string>
-  /** Why a country that fits in no reading doesn't: "Chad's flag has no star". */
+  /** Why a country that fits in no reading doesn't, in the language in use: "Chad's flag has no star". */
   miss: (name: string) => string
   /** Rules of one family never share a grid: a colour and "No" it, the two population sizes. */
   family: string
@@ -54,10 +56,13 @@ export interface Criterion {
 const BY_CODE = new Map(FLAGS.map(f => [f.code, f]))
 const CODES = FLAGS.map(f => f.code)
 
-/** A country's name as the app writes it ("Côte d'Ivoire"). */
-export const countryName = (code: string): string => BY_CODE.get(code)?.name ?? code
-/** "Chad's", "Belarus'". */
-const of = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}'s`)
+const englishName = (code: string): string => BY_CODE.get(code)?.name ?? code
+/** A country's name in the language in use ("Côte d'Ivoire", "Elfenbeinküste"). */
+export const countryName = (code: string): string => localName(code, englishName(code))
+/** English writes "Chad's" but "Belarus'": the sentences say "{country}'s", and
+ *  this drops the s after a name ending in s. (German puts the name first,
+ *  "Belarus: Die Flagge hat keinen Stern", with no 's to drop.) */
+const possessive = (text: string) => text.replace(/s's\b/g, "s'")
 /** Population in millions (approximate, data/countryStats.ts). */
 export const population = (code: string): number => STATS[code]?.pop ?? 0
 
@@ -73,15 +78,37 @@ function rule(id: string, kind: CriterionKind, label: string, yes: Iterable<stri
 }
 
 const inRegion = (...regions: string[]) => where(c => regions.includes(BY_CODE.get(c)!.region))
-const region = (id: string, label: string, yes: string[], maybe: string[], place: string) =>
-  rule(id, "region", label, yes, maybe, n => `${n} isn't ${place}`, { weight: 0.9 })
+const region = (id: string, label: string, yes: string[], maybe: string[], miss: (name: string) => string) =>
+  rule(id, "region", label, yes, maybe, miss, { weight: 0.9 })
 
-const flagHas = (id: string, label: string, fact: { yes: string[]; maybe?: string[] }, thing: string, weight = 1) =>
-  rule(id, "feature", label, fact.yes, fact.maybe ?? [], n => `${of(n)} flag has no ${thing}`, { weight })
+const flagHas = (id: string, label: string, fact: { yes: string[]; maybe?: string[] }, miss: (name: string) => string, weight = 1) =>
+  rule(id, "feature", label, fact.yes, fact.maybe ?? [], miss, { weight })
 
 const COLOURS = ["red", "white", "blue", "green", "yellow", "black", "orange"] as const
 /** The colours a grid can ask the flag NOT to have. */
 const NOT_COLOURS = ["red", "blue", "white"] as const
+type Colour = typeof COLOURS[number]
+type NotColour = typeof NOT_COLOURS[number]
+// Each colour rule's header and reason, whole, so every language words them its own way.
+const HAS_LABEL: Record<Colour, string> = {
+  red: msg("Has red"), white: msg("Has white"), blue: msg("Has blue"), green: msg("Has green"),
+  yellow: msg("Has yellow"), black: msg("Has black"), orange: msg("Has orange"),
+}
+const HAS_NO: Record<Colour, (country: string) => string> = {
+  red: country => possessive(t("{country}'s flag has no red", { country })),
+  white: country => possessive(t("{country}'s flag has no white", { country })),
+  blue: country => possessive(t("{country}'s flag has no blue", { country })),
+  green: country => possessive(t("{country}'s flag has no green", { country })),
+  yellow: country => possessive(t("{country}'s flag has no yellow", { country })),
+  black: country => possessive(t("{country}'s flag has no black", { country })),
+  orange: country => possessive(t("{country}'s flag has no orange", { country })),
+}
+const NO_LABEL: Record<NotColour, string> = { red: msg("No red"), blue: msg("No blue"), white: msg("No white") }
+const HAS: Record<NotColour, (country: string) => string> = {
+  red: country => possessive(t("{country}'s flag has red", { country })),
+  blue: country => possessive(t("{country}'s flag has blue", { country })),
+  white: country => possessive(t("{country}'s flag has white", { country })),
+}
 
 // Coats of arms and other pictures in the middle of a flag that FLAG_ATTRIBS
 // doesn't count as an emblem: Zambia's eagle, Zimbabwe's bird, Canada's leaf,
@@ -101,63 +128,64 @@ const colourCount = (code: string) => attr(code).colors.length
 export const CRITERIA: Criterion[] = [
   // Where: Asia includes the Middle East, which is also a rule of its own;
   // the two never share a grid (one holds the other), nor do the Americas and South America.
-  region("europe", "Europe", inRegion("Europe"), ["TR", "GE", "AM", "AZ", "KZ"], "in Europe"),
-  region("africa", "Africa", inRegion("Africa"), [], "in Africa"),
-  region("asia", "Asia", inRegion("Asia", "Middle East"), ["RU", "EG", "CY"], "in Asia"),
-  region("middleeast", "Middle East", inRegion("Middle East"), ["EG", "CY"], "in the Middle East"),
-  region("americas", "The Americas", inRegion("Americas"), [], "in the Americas"),
+  region("europe", msg("Europe"), inRegion("Europe"), ["TR", "GE", "AM", "AZ", "KZ"], country => t("{country} isn't in Europe", { country })),
+  region("africa", msg("Africa"), inRegion("Africa"), [], country => t("{country} isn't in Africa", { country })),
+  region("asia", msg("Asia"), inRegion("Asia", "Middle East"), ["RU", "EG", "CY"], country => t("{country} isn't in Asia", { country })),
+  region("middleeast", msg("Middle East"), inRegion("Middle East"), ["EG", "CY"], country => t("{country} isn't in the Middle East", { country })),
+  region("americas", msg("The Americas"), inRegion("Americas"), [], country => t("{country} isn't in the Americas", { country })),
   // (Not France for French Guiana: an overseas region doesn't make the country South American.)
-  region("southamerica", "South America", FACTS.southAmerica.yes, FACTS.southAmerica.maybe?.filter(c => c !== "FR") ?? [], "in South America"),
-  region("oceania", "Oceania", inRegion("Oceania"), [], "in Oceania"),
+  region("southamerica", msg("South America"), FACTS.southAmerica.yes, FACTS.southAmerica.maybe?.filter(c => c !== "FR") ?? [],
+    country => t("{country} isn't in South America", { country })),
+  region("oceania", msg("Oceania"), inRegion("Oceania"), [], country => t("{country} isn't in Oceania", { country })),
 
   // Colours: FLAG_ATTRIBS's colours for sure; DETAIL_COLORS's (a coat of arms,
   // an outline, a shade between two names) accepted either way.
-  ...COLOURS.map(c => rule(c, "colour", `Has ${c}`,
+  ...COLOURS.map(c => rule(c, "colour", HAS_LABEL[c],
     where(code => attr(code).colors.includes(c)), where(code => details(code).includes(c)),
-    n => `${of(n)} flag has no ${c}`, { weight: c === "orange" ? 0.5 : 0.8 })),
-  ...NOT_COLOURS.map(c => rule(`no${c}`, "colour", `No ${c}`,
+    HAS_NO[c], { weight: c === "orange" ? 0.5 : 0.8 })),
+  ...NOT_COLOURS.map(c => rule(`no${c}`, "colour", NO_LABEL[c],
     where(code => !attr(code).colors.includes(c) && !details(code).includes(c)),
     where(code => !attr(code).colors.includes(c) && details(code).includes(c)),
-    n => `${of(n)} flag has ${c}`, { family: c, weight: 0.5 })),
+    HAS[c], { family: c, weight: 0.5 })),
 
   // What's on the flag. Star, crescent and cross come from the hand-checked
   // lists in data/countryFacts.ts, which scripts/data.test.mjs keeps in step
   // with FLAG_ATTRIBS.
-  rule("hstripes", "feature", "Horizontal stripes", where(c => attr(c).stripes), HSTRIPES_MAYBE,
-    n => `${of(n)} flag has no horizontal stripes`),
-  rule("vstripes", "feature", "Vertical stripes", STRIPES_V, VSTRIPES_MAYBE,
-    n => `${of(n)} flag has no vertical stripes`, { weight: 0.8 }),
-  flagHas("star", "Has a star", FACTS.flagStar, "star"),
-  flagHas("crescent", "Has a crescent", FACTS.flagCrescent, "crescent"),
-  flagHas("cross", "Has a cross", FACTS.flagCross, "cross"),
-  rule("emblem", "feature", "Coat of arms or emblem", where(c => attr(c).emblem), EMBLEM_MAYBE,
-    n => `${of(n)} flag has no coat of arms or emblem`, { weight: 1.2 }),
-  flagHas("animal", "Has an animal", FACTS.flagAnimal, "animal", 0.8),
-  flagHas("sun", "Has a sun", FACTS.flagSun, "sun"),
-  flagHas("plant", "Plant or tree", FACTS.flagPlant, "plant or tree", 0.7),
-  flagHas("hoist", "Triangle by the pole", FACTS.flagHoistTriangle, "triangle by the pole"),
-  flagHas("diagonal", "Diagonal band", FACTS.flagDiagonal, "diagonal band", 0.8),
+  rule("hstripes", "feature", msg("Horizontal stripes"), where(c => attr(c).stripes), HSTRIPES_MAYBE,
+    country => possessive(t("{country}'s flag has no horizontal stripes", { country }))),
+  rule("vstripes", "feature", msg("Vertical stripes"), STRIPES_V, VSTRIPES_MAYBE,
+    country => possessive(t("{country}'s flag has no vertical stripes", { country })), { weight: 0.8 }),
+  flagHas("star", msg("Has a star"), FACTS.flagStar, country => possessive(t("{country}'s flag has no star", { country }))),
+  flagHas("crescent", msg("Has a crescent"), FACTS.flagCrescent, country => possessive(t("{country}'s flag has no crescent", { country }))),
+  flagHas("cross", msg("Has a cross"), FACTS.flagCross, country => possessive(t("{country}'s flag has no cross", { country }))),
+  rule("emblem", "feature", msg("Coat of arms or emblem"), where(c => attr(c).emblem), EMBLEM_MAYBE,
+    country => possessive(t("{country}'s flag has no coat of arms or emblem", { country })), { weight: 1.2 }),
+  flagHas("animal", msg("Has an animal"), FACTS.flagAnimal, country => possessive(t("{country}'s flag has no animal", { country })), 0.8),
+  flagHas("sun", msg("Has a sun"), FACTS.flagSun, country => possessive(t("{country}'s flag has no sun", { country }))),
+  flagHas("plant", msg("Plant or tree"), FACTS.flagPlant, country => possessive(t("{country}'s flag has no plant or tree", { country })), 0.7),
+  flagHas("hoist", msg("Triangle by the pole"), FACTS.flagHoistTriangle, country => possessive(t("{country}'s flag has no triangle by the pole", { country }))),
+  flagHas("diagonal", msg("Diagonal band"), FACTS.flagDiagonal, country => possessive(t("{country}'s flag has no diagonal band", { country })), 0.8),
   // How many colours: FLAG_ATTRIBS's count for sure. A flag whose count goes
   // up with its detail colours fits either way; so does any flag
   // countryFacts.ts lists as two colours.
-  rule("twocolours", "feature", "Only two colours",
+  rule("twocolours", "feature", msg("Only two colours"),
     where(c => colourCount(c) === 2 && !details(c).length),
     [...where(c => colourCount(c) === 2), ...FACTS.twoColours.yes, ...(FACTS.twoColours.maybe ?? [])],
-    n => `${of(n)} flag has more than two colours`, { family: "colours", weight: 0.8 }),
-  rule("fourcolours", "feature", "Four or more colours",
+    country => possessive(t("{country}'s flag has more than two colours", { country })), { family: "colours", weight: 0.8 }),
+  rule("fourcolours", "feature", msg("Four or more colours"),
     where(c => colourCount(c) >= 4), where(c => colourCount(c) + details(c).length >= 4),
-    n => `${of(n)} flag has fewer than four colours`, { family: "colours" }),
+    country => possessive(t("{country}'s flag has fewer than four colours", { country })), { family: "colours" }),
 
   // About the country. Hand-checked lists, and populations (rounded, so a
   // country within a tenth of the line fits either way).
-  rule("landlocked", "fact", "Landlocked", FACTS.landlocked.yes, FACTS.landlocked.maybe ?? [],
-    n => `${n} has a coastline`, { weight: 0.3 }),
-  rule("island", "fact", "Island country", FACTS.island.yes, FACTS.island.maybe ?? [],
-    n => `${n} isn't an island country`, { weight: 0.3 }),
-  rule("bigpop", "fact", "Over 50 million people", where(c => population(c) >= 55), where(c => population(c) >= 45),
-    n => `${n} has fewer than 50 million people`, { family: "population", weight: 0.2 }),
-  rule("smallpop", "fact", "Under 1 million people", where(c => population(c) < 0.9), where(c => population(c) < 1.1),
-    n => `${n} has more than 1 million people`, { family: "population", weight: 0.2 }),
+  rule("landlocked", "fact", msg("Landlocked"), FACTS.landlocked.yes, FACTS.landlocked.maybe ?? [],
+    country => t("{country} has a coastline", { country }), { weight: 0.3 }),
+  rule("island", "fact", msg("Island country"), FACTS.island.yes, FACTS.island.maybe ?? [],
+    country => t("{country} isn't an island country", { country }), { weight: 0.3 }),
+  rule("bigpop", "fact", msg("Over 50 million people"), where(c => population(c) >= 55), where(c => population(c) >= 45),
+    country => t("{country} has fewer than 50 million people", { country }), { family: "population", weight: 0.2 }),
+  rule("smallpop", "fact", msg("Under 1 million people"), where(c => population(c) < 0.9), where(c => population(c) < 1.1),
+    country => t("{country} has more than 1 million people", { country }), { family: "population", weight: 0.2 }),
 ]
 
 export const criterion = (id: string): Criterion | undefined => CRITERIA.find(c => c.id === id)
@@ -188,7 +216,7 @@ export const rulesOf = (g: FlagGrid, cell: number) => ({ row: g.rows[rowOf(cell)
 const both = (a: Criterion, b: Criterion, pick: (c: Criterion, code: string) => boolean) =>
   CODES.filter(code => pick(a, code) && pick(b, code))
 const sureIn = (c: Criterion, code: string) => c.yes.has(code)
-const byPopulation = (a: string, b: string) => population(b) - population(a) || countryName(a).localeCompare(countryName(b))
+const byPopulation = (a: string, b: string) => population(b) - population(a) || englishName(a).localeCompare(englishName(b))
 
 /** A square's countries, most populous first: `sure` fit both rules for
  *  certain; `all` is every country the square accepts. */
@@ -349,7 +377,7 @@ export function progress(history: Guess[], ended = false): Progress {
   return { filled, used, left, over: ended || left === 0 || used.size === CELLS }
 }
 
-/** Is `code` right for a square? If not, why, in the data's words. */
+/** Is `code` right for a square? If not, why, in the data's words (in the language in use). */
 export function judge(g: FlagGrid, cell: number, code: string): { ok: true } | { ok: false; why: string } {
   const { row, col } = rulesOf(g, cell)
   if (fits(row, code) && fits(col, code)) return { ok: true }
@@ -368,7 +396,7 @@ export function rarity(g: FlagGrid, cell: number, code: string): number {
   return Math.round((100 * (all.length - smaller)) / all.length)
 }
 /** One line for the result screen saying how rarity works. */
-export const RARITY_NOTE = "Rarity: how small your pick is by population, next to every country that fits its square. The smallest scores 100."
+export const RARITY_NOTE = msg("Rarity: how small your pick is by population, next to every country that fits its square. The smallest scores 100.")
 
 /** The day's score: each filled square's rarity, added up (900 at most). */
 export function gridScore(g: FlagGrid, history: Guess[]): number {

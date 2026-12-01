@@ -5,6 +5,8 @@ import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, choiceLabel, AnswerMark, answerTone, answerWords } from "./gameUi"
 import type { Verdict } from "./gameUi"
+import { t } from "../i18n"
+import { nameOf } from "../i18n/places"
 
 const ACC = ACCENT.play
 
@@ -81,16 +83,16 @@ function ConfusablesScreenGame({ onBack , onReplay }: Props & { onReplay: () => 
     const pct     = total > 0 ? Math.round((correct / total) * 100) : 0
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
-        <ScreenHeader title="Lookalikes" subtitle="Results" onBack={onBack} />
+        <ScreenHeader title={t("Lookalikes")} subtitle={t("Results")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
           <ResultCard share={{ score: correct, total, rounds: scores }}>
             <ResultHeader icon={pct === 100 ? "trophy" : pct >= 60 ? "target" : "codex"} accent={pct === 100 ? T.gold : pct >= 60 ? T.green : ACC}
-              title={`${correct} of ${total} spotted`}
-              score={pct === 100 ? "Unbeatable! You know your lookalikes." : "These are the trickiest flags in the world. Don't feel bad."} />
+              title={t("{n} of {total} spotted", { n: correct, total })}
+              score={pct === 100 ? t("Unbeatable! You know your lookalikes.") : t("These are the trickiest flags in the world. Don't feel bad.")} />
             <ResultDots results={scores} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACC}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACC}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -101,7 +103,7 @@ function ConfusablesScreenGame({ onBack , onReplay }: Props & { onReplay: () => 
     <div className="min-h-screen flex flex-col"
       style={{ background: T.bg, minHeight: "100vh", color: T.text }}>
 
-      <ScreenHeader title="Lookalikes" subtitle={`${scores.filter(Boolean).length} correct so far`} onBack={onBack}
+      <ScreenHeader title={t("Lookalikes")} subtitle={t("{n} correct so far", { n: scores.filter(Boolean).length })} onBack={onBack}
         right={<HeaderStat accent={ACC}>{idx + 1} / {rounds.length}</HeaderStat>} />
 
       {/* Progress */}
@@ -114,8 +116,8 @@ function ConfusablesScreenGame({ onBack , onReplay }: Props & { onReplay: () => 
         {/* Prompt */}
         <div className="w-full max-w-sm mb-5 rounded-2xl px-5 py-4 text-center"
           style={{ background: T.surface, border: `1px solid ${T.line}` }}>
-          <p className="text-xs uppercase tracking-widest mb-1" style={{ color: T.muted }}>Which flag is…</p>
-          <p className="text-2xl font-black" style={{ color: T.text, fontFamily: FONT.display, fontWeight: 800 }}>{round.target.name}</p>
+          <p className="text-xs uppercase tracking-widest mb-1" style={{ color: T.muted }}>{t("Which flag is…")}</p>
+          <p className="text-2xl font-black" style={{ color: T.text, fontFamily: FONT.display, fontWeight: 800 }}>{nameOf(round.target)}</p>
         </div>
 
         {/* 2×2 flag grid */}
@@ -135,7 +137,7 @@ function ConfusablesScreenGame({ onBack , onReplay }: Props & { onReplay: () => 
             return (
               <button key={flag.code} onClick={() => handlePick(i)}
                 disabled={answered}
-                aria-label={answered ? `${choiceLabel(i, round.choices.length)}: ${flag.name}${answerWords(verdict)}` : choiceLabel(i, round.choices.length)}
+                aria-label={answered ? `${choiceLabel(i, round.choices.length)}: ${nameOf(flag)}${answerWords(verdict)}` : choiceLabel(i, round.choices.length)}
                 className="relative rounded-xl overflow-hidden transition-all active:scale-95"
                 style={{ border, background: T.surface, aspectRatio: "3/2" }}>
                 <img src={flag.flagUrl} alt="" className="w-full h-full object-cover" />
@@ -158,18 +160,18 @@ function ConfusablesScreenGame({ onBack , onReplay }: Props & { onReplay: () => 
           <div className="w-full max-w-sm mb-3 px-4 py-3 rounded-xl"
             style={{ background: T.surface, border: `1px solid ${tint(isRight ? T.green : T.danger, 0.35)}` }}>
             <p className="text-sm font-semibold" style={{ color: ink(isRight ? T.green : T.danger, T.surface) }}>
-              {isRight ? `✓ Correct — ${round.target.name}` : `✗ That was ${round.choices[selected!].name}`}
+              {isRight ? t("✓ Correct — {country}", { country: nameOf(round.target) }) : t("✗ That was {country}", { country: nameOf(round.choices[selected!]) })}
             </p>
             {/* The tip shows here, under the flags, so answering doesn't push the grid down. */}
             <p className="text-xs mt-1" style={{ color: T.muted }}>
-              {isRight ? round.target.distinguishingTip : `${round.target.name}: ${round.target.distinguishingTip}`}
+              {isRight ? round.target.distinguishingTip : `${nameOf(round.target)}: ${round.target.distinguishingTip}`}
             </p>
           </div>
         )}
 
         {answered && (
           <PrimaryButton onClick={handleNext} accent={ACC} style={{ maxWidth: 384 }}>
-            {idx + 1 >= rounds.length ? "See results →" : "Next →"}
+            {idx + 1 >= rounds.length ? t("See results →") : t("Next →")}
           </PrimaryButton>
         )}
       </div>

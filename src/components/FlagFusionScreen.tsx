@@ -15,6 +15,8 @@ import { DidYouMean, FlagLoadFailed, PrimaryButton, ResultCard, ResultDots, Resu
 import { GamePoster } from "./GamePoster"
 import FlagImage from "./FlagImage"
 import { nameOf } from "../i18n/places"
+import { t, msg, lang } from "../i18n"
+import { tr } from "../i18n/react"
 
 /* Flag Fusion — one made-up flag that takes its structure (layout) from one
    country, its emblem from a second and its colours from a third. Name all
@@ -28,13 +30,13 @@ const PRESS_MS = 240     // how long a tapped difficulty shows its fill before f
 const FLASH_MS = 900     // how long a wrong box shows red before it clears
 
 const TIER_META: Record<Tier, { label: string; sample: string; color: string }> = {
-  easy:   { label: "Easy",   sample: "Famous flags", color: T.green },
-  medium: { label: "Medium", sample: "Better known", color: T.gold },
-  hard:   { label: "Hard",   sample: "Obscure flags", color: T.danger },
+  easy:   { label: msg("Easy"),   sample: msg("Famous flags"), color: T.green },
+  medium: { label: msg("Medium"), sample: msg("Better known"), color: T.gold },
+  hard:   { label: msg("Hard"),   sample: msg("Obscure flags"), color: T.danger },
 }
 
 // The type-ahead box. Nothing in it mentions a name, so iOS offers no contact AutoFill.
-const FIELD = { placeholder: "Country", autoComplete: "off", autoCorrect: "off", autoCapitalize: "words", spellCheck: false, enterKeyHint: "done" } as const
+const FIELD = { placeholder: msg("Country"), autoComplete: "off", autoCorrect: "off", autoCapitalize: "words", spellCheck: false, enterKeyHint: "done" } as const
 
 // Storage can be missing or throw (private windows); the game works without it.
 const BEST_KEY = "globalio_flagfusion_best"
@@ -118,10 +120,10 @@ export default function FlagFusionScreen({ onBack, onFinish }: { onBack: () => v
 
 function HelpButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} aria-label="How it works" className="ff-tap ff-help"
+    <button type="button" onClick={onClick} aria-label={t("How it works")} className="ff-tap ff-help"
       style={{ height: 44, minWidth: 44, borderRadius: 999, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6,
         background: T.surface, border: `1px solid ${T.line}`, color: T.text, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
-      <CircleHelp size={16} strokeWidth={1.8} aria-hidden color={ACC} /><span className="ff-help-label" aria-hidden>How it works</span>
+      <CircleHelp size={16} strokeWidth={1.8} aria-hidden color={ACC} /><span className="ff-help-label" aria-hidden>{t("How it works")}</span>
     </button>
   )
 }
@@ -133,51 +135,51 @@ function Start({ onStart, onBack, help }: { onStart: (t: Tier) => void; onBack: 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
   const best = loadBest()
   const last = lastTier()
-  const press = (t: Tier) => {
+  const press = (tier: Tier) => {
     if (pressed) return
-    setPressed(t)
-    timer.current = setTimeout(() => onStart(t), PRESS_MS)
+    setPressed(tier)
+    timer.current = setTimeout(() => onStart(tier), PRESS_MS)
   }
 
   return (
     <>
-      <ScreenHeader title="Flag Fusion" onBack={onBack} right={help} />
+      <ScreenHeader title={t("Flag Fusion")} onBack={onBack} right={help} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div aria-hidden style={{ position: "relative", height: 112, borderRadius: 16, overflow: "hidden", border: `1px solid ${T.line}` }}>
             <GamePoster id="flagfusion" accent={ACC} />
           </div>
           <div>
-            <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>One flag, fused from three.</h2>
+            <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>{t("One flag, fused from three.")}</h2>
             <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: T.muted }}>
-              Each flag takes its layout from one country, its emblem from another and its colours from a third. Name all three before your five wrong guesses run out. Five flags a game.
+              {t("Each flag takes its layout from one country, its emblem from another and its colours from a third. Name all three before your five wrong guesses run out. Five flags a game.")}
             </p>
           </div>
         </section>
 
         <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>Difficulty · tap to start</div>
+          <div className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{t("Difficulty · tap to start")}</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
-            {TIERS.map(t => {
-              const m = TIER_META[t]
-              const on = pressed === t
-              const b = best[t]
+            {TIERS.map(tier => {
+              const m = TIER_META[tier]
+              const on = pressed === tier
+              const b = best[tier]
               return (
-                <div key={t} style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-                  <button type="button" onClick={() => press(t)} disabled={!!pressed && !on} data-on={on || undefined}
-                    aria-label={`Start ${m.label}, ${m.sample}${last === t ? ", last played" : ""}${b !== undefined ? `, best ${b}` : ""}`}
+                <div key={tier} style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+                  <button type="button" onClick={() => press(tier)} disabled={!!pressed && !on} data-on={on || undefined}
+                    aria-label={`${t("Start {level}, {sample}", { level: t(m.label), sample: t(m.sample) })}${last === tier ? t(", last played") : ""}${b !== undefined ? t(", best {n}", { n: b }) : ""}`}
                     className="ff-tap ff-tier"
                     style={{ minHeight: 96, padding: "12px 8px", borderRadius: 12, cursor: pressed ? "default" : "pointer",
                       display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, textAlign: "center",
                       background: on ? m.color : T.surface, border: `1px solid ${on ? m.color : T.line}`, color: on ? T.onAccent : T.text }}>
                     <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span aria-hidden style={{ width: 8, height: 8, borderRadius: 999, background: on ? T.onAccent : m.color }} />
-                      <span className="geo-display" style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.1 }}>{m.label}</span>
+                      <span className="geo-display" style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.1 }}>{t(m.label)}</span>
                     </span>
-                    <span style={{ fontSize: 13, color: on ? T.onAccent : T.muted }}>{m.sample}</span>
-                    <span className="geo-mono" style={{ fontSize: 12, color: on ? T.onAccent : T.dim }}>{b !== undefined ? `Best ${b}` : "Best —"}</span>
+                    <span style={{ fontSize: 13, color: on ? T.onAccent : T.muted }}>{t(m.sample)}</span>
+                    <span className="geo-mono" style={{ fontSize: 12, color: on ? T.onAccent : T.dim }}>{b !== undefined ? t("Best {n}", { n: b }) : t("Best —")}</span>
                   </button>
-                  <span aria-hidden className="geo-micro" style={{ fontSize: 10, textAlign: "center", color: last === t ? T.muted : "transparent" }}>Last played</span>
+                  <span aria-hidden className="geo-micro" style={{ fontSize: 10, textAlign: "center", color: last === tier ? T.muted : "transparent" }}>{t("Last played")}</span>
                 </div>
               )
             })}
@@ -212,7 +214,7 @@ function useStencils(codes: string[]) {
 
 /** The fused flag as one image. Its colours and parts are the puzzle, so the
  *  label says nothing about them. */
-function FusedFlag({ fusion, label = "The fused flag", style }: { fusion: Fusion; label?: string; style?: CSSProperties }) {
+function FusedFlag({ fusion, label = t("The fused flag"), style }: { fusion: Fusion; label?: string; style?: CSSProperties }) {
   const stencil = stencilCache.get(fusion.emblem.code)
   const svg = useMemo(() => (stencil ? fusionSvg(fusion, stencil) : null), [fusion, stencil])
   // If the browser won't decode the SVG as an image (an iPhone showed a
@@ -280,15 +282,19 @@ function Play({ game, onBack, onDone, help }: { game: Game; onBack: () => void; 
     setBoxes(next)
     setWrongLeft(left)
     const bits = [
-      ...rightParts.map(p => `${PART_LABEL[p]} right: ${countryName(next[p].pick!.code)}.`),
-      ...wrongParts.map(p => `${PART_LABEL[p]} wrong.`),
+      ...rightParts.map(p => t("{part} right: {country}.", { part: t(PART_LABEL[p]), country: countryName(next[p].pick!.code) })),
+      ...wrongParts.map(p => t("{part} wrong.", { part: t(PART_LABEL[p]) })),
     ]
     if (won || lost) {
       const points = fusionPoints(solved.length, left)
       setPlayed(pl => [...pl, { fusion: f, solved, wrongLeft: left, points }])
-      setSaid(`${bits.join(" ")} ${won ? `All three named: plus ${points} points.` : `Out of wrong guesses: plus ${points} points.`} It was ${countryName(f.structure.code)}, ${countryName(f.emblem.code)} and ${countryName(f.colours.code)}.`)
+      setSaid([
+        ...bits,
+        won ? t("All three named: plus {points} points.", { points }) : t("Out of wrong guesses: plus {points} points.", { points }),
+        t("It was {a}, {b} and {c}.", { a: countryName(f.structure.code), b: countryName(f.emblem.code), c: countryName(f.colours.code) }),
+      ].join(" "))
     } else {
-      setSaid(`${bits.join(" ")} ${left} wrong ${left === 1 ? "guess" : "guesses"} left.`)
+      setSaid([...bits, t(["{n} wrong guess left.", "{n} wrong guesses left."], { n: left })].join(" "))
     }
     if (wrongParts.length) {
       if (flashTimer.current) clearTimeout(flashTimer.current)
@@ -314,7 +320,7 @@ function Play({ game, onBack, onDone, help }: { game: Game; onBack: () => void; 
   if (stencils.failed) {
     return (
       <>
-        <ScreenHeader title="Flag Fusion" onBack={onBack} />
+        <ScreenHeader title={t("Flag Fusion")} onBack={onBack} />
         <div className="w-full mx-auto flex flex-col items-center" style={{ maxWidth: 720, padding: "12px 16px 32px" }}>
           <FlagLoadFailed onRetry={stencils.retry} onBack={onBack} accent={ACC} />
         </div>
@@ -324,17 +330,17 @@ function Play({ game, onBack, onDone, help }: { game: Game; onBack: () => void; 
 
   return (
     <>
-      <ScreenHeader title="Flag Fusion" subtitle={`${TIER_META[tier].label} · ${idx + 1}/${fusions.length} · ${score} pts`} onBack={onBack} right={help} />
+      <ScreenHeader title={t("Flag Fusion")} subtitle={`${t(TIER_META[tier].label)} · ${idx + 1}/${fusions.length} · ${t("{points} pts", { points: score })}`} onBack={onBack} right={help} />
       <div aria-live="polite" style={srOnly}>{said}</div>
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 520, padding: "4px 16px 32px", gap: 12 }}>
         <div key={idx} className="ff-in" aria-busy={!stencils.ready || undefined}>
           {stencils.ready
             ? <FusedFlag fusion={f} />
             : <div role="status" style={{ aspectRatio: "4 / 3", width: "100%", borderRadius: 4, border: `1px solid ${T.line}`, background: T.surfaceHi,
-                display: "flex", alignItems: "center", justifyContent: "center", color: T.muted, fontSize: 14 }}>Fusing the flag…</div>}
+                display: "flex", alignItems: "center", justifyContent: "center", color: T.muted, fontSize: 14 }}>{t("Fusing the flag…")}</div>}
         </div>
 
-        <div role="group" aria-label="Name the three countries" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div role="group" aria-label={t("Name the three countries")} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {PARTS.map(p => (
             <PartBox key={`${idx}-${p}`} part={p} box={boxes[p]} fusion={f} over={over}
               onPick={c => setPick(p, c)} onSubmit={guess} />
@@ -344,14 +350,14 @@ function Play({ game, onBack, onDone, help }: { game: Game; onBack: () => void; 
         {!over ? (
           <>
             <WrongDots left={wrongLeft} />
-            <PrimaryButton accent={ACC} disabled={!canGuess} onClick={guess}>Guess</PrimaryButton>
+            <PrimaryButton accent={ACC} disabled={!canGuess} onClick={guess}>{t("Guess")}</PrimaryButton>
           </>
         ) : (
           <Reveal fusion={f} result={result} />
         )}
         {over && (
           <div ref={nextWrap}>
-            <PrimaryButton accent={ACC} onClick={next}>{last ? "See results" : "Next flag"}</PrimaryButton>
+            <PrimaryButton accent={ACC} onClick={next}>{last ? t("See results") : t("Next flag")}</PrimaryButton>
           </div>
         )}
       </div>
@@ -363,21 +369,21 @@ function Play({ game, onBack, onDone, help }: { game: Game; onBack: () => void; 
 function WrongDots({ left }: { left: number }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-      <span role="img" aria-label={`${left} of ${WRONG_GUESSES} wrong guesses left`} style={{ display: "inline-flex", gap: 6 }}>
+      <span role="img" aria-label={t("{n} of {total} wrong guesses left", { n: left, total: WRONG_GUESSES })} style={{ display: "inline-flex", gap: 6 }}>
         {Array.from({ length: WRONG_GUESSES }, (_, i) => {
           const on = i < left
           return <span key={i} className="ff-dot" style={{ width: 12, height: 12, borderRadius: 999, background: on ? ACC : "transparent", border: `1.5px solid ${on ? ACC : T.lineHi}` }} />
         })}
       </span>
       <span aria-hidden style={{ fontSize: 13, fontWeight: 600, color: left <= 1 ? T.danger : T.muted, fontVariantNumeric: "tabular-nums" }}>
-        {left} wrong {left === 1 ? "guess" : "guesses"} left
+        {t(["{n} wrong guess left", "{n} wrong guesses left"], { n: left })}
       </span>
     </div>
   )
 }
 
 /* ── One box: a type-ahead country picker, then a chip; green once right. ── */
-const PART_HINT: Record<Part, string> = { structure: "the layout", emblem: "the symbol", colours: "the paint" }
+const PART_HINT: Record<Part, string> = { structure: msg("the layout"), emblem: msg("the symbol"), colours: msg("the paint") }
 
 function PartBox({ part, box, fusion, over, onPick, onSubmit }:
   { part: Part; box: Box; fusion: Fusion; over: boolean; onPick: (c: FlagRecord | null) => void; onSubmit: () => void }) {
@@ -419,15 +425,15 @@ function PartBox({ part, box, fusion, over, onPick, onSubmit }:
       border: `1.5px solid ${tone ? tone.border : box.pick ? tint(ACC, 0.5) : T.line}` }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
         <label htmlFor={id} style={{ width: 92, flexShrink: 0, paddingLeft: 4, display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
-          <span className="geo-display" style={{ fontSize: 16, fontWeight: 700, color: color ?? T.text }}>{PART_LABEL[part]}</span>
-          <span style={{ fontSize: 11, color: T.muted }}>{PART_HINT[part]}</span>
+          <span className="geo-display" style={{ fontSize: 16, fontWeight: 700, color: color ?? T.text }}>{t(PART_LABEL[part])}</span>
+          <span style={{ fontSize: 11, color: T.muted }}>{t(PART_HINT[part])}</span>
         </label>
         <div style={{ flex: 1, minWidth: 0 }}>
           {state === "right" || state === "missed" ? (
             <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, color: state === "right" ? color! : T.text }}>
               {state === "right" ? <Check size={18} strokeWidth={2.4} aria-hidden /> : <X size={18} strokeWidth={2.4} aria-hidden color={color!} />}
               <span style={{ fontSize: 15, fontWeight: 700, overflowWrap: "anywhere" }}>
-                {state === "right" ? countryName(box.pick!.code) : <><span style={srOnly}>Not named. It was </span>{countryName(answer)}</>}
+                {state === "right" ? countryName(box.pick!.code) : <><span style={srOnly}>{t("Not named. It was ")}</span>{countryName(answer)}</>}
               </span>
             </div>
           ) : state === "wrong" ? (
@@ -439,7 +445,7 @@ function PartBox({ part, box, fusion, over, onPick, onSubmit }:
             <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
               <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: T.text, overflowWrap: "anywhere" }}>{countryName(box.pick.code)}</span>
               <button type="button" onClick={() => { onPick(null); requestAnimationFrame(() => inputRef.current?.focus()) }}
-                aria-label={`Clear ${PART_LABEL[part]}`} className="ff-tap ff-clear"
+                aria-label={t("Clear {part}", { part: t(PART_LABEL[part]) })} className="ff-tap ff-clear"
                 style={{ width: 44, height: 44, borderRadius: 999, flexShrink: 0, display: "grid", placeItems: "center", cursor: "pointer",
                   background: T.surface, border: `1px solid ${T.line}`, color: T.muted }}>
                 <X size={16} strokeWidth={2} aria-hidden />
@@ -447,11 +453,11 @@ function PartBox({ part, box, fusion, over, onPick, onSubmit }:
             </div>
           ) : (
             <input ref={inputRef} id={id} className="ff-input" value={typed} role="combobox"
-              aria-label={`${PART_LABEL[part]} country`} aria-expanded={showList} aria-controls={`${id}-list`} aria-autocomplete="list"
+              aria-label={t("{part} country", { part: t(PART_LABEL[part]) })} aria-expanded={showList} aria-controls={`${id}-list`} aria-autocomplete="list"
               aria-activedescendant={showList && active >= 0 ? `${id}-opt-${active}` : undefined}
               onChange={e => { setTyped(e.target.value); setMaybe([]); setFocused(true) }} onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)} onKeyDown={onKey}
-              placeholder={FIELD.placeholder} autoComplete={FIELD.autoComplete} autoCorrect={FIELD.autoCorrect}
+              placeholder={t(FIELD.placeholder)} autoComplete={FIELD.autoComplete} autoCorrect={FIELD.autoCorrect}
               autoCapitalize={FIELD.autoCapitalize} spellCheck={FIELD.spellCheck} enterKeyHint={FIELD.enterKeyHint}
               style={{ width: "100%", height: 44, padding: "0 12px", borderRadius: 8, fontSize: 16, fontWeight: 600, color: T.text,
                 background: T.bg, border: `1px solid ${T.line}` }} />
@@ -459,7 +465,7 @@ function PartBox({ part, box, fusion, over, onPick, onSubmit }:
         </div>
       </div>
       {showList && (
-        <ul id={`${id}-list`} role="listbox" aria-label={`${PART_LABEL[part]} suggestions`}
+        <ul id={`${id}-list`} role="listbox" aria-label={t("{part} suggestions", { part: t(PART_LABEL[part]) })}
           style={{ listStyle: "none", margin: "8px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           {options.map((c, i) => (
             <li key={c.code} id={`${id}-opt-${i}`} role="option" aria-selected={i === active}
@@ -477,7 +483,7 @@ function PartBox({ part, box, fusion, over, onPick, onSubmit }:
       {state === "open" && !box.pick && <DidYouMean options={maybe} onPick={choose} accent={ACC} style={{ marginLeft: 4 }} />}
       {!over && state === "open" && box.tried.length > 0 && (
         <p style={{ margin: "4px 0 0 4px", fontSize: 12, color: T.muted }}>
-          Not {box.tried.map(countryName).join(", not ")}
+          {t("Not {countries}", { countries: box.tried.map(countryName).join(t(", not ")) })}
         </p>
       )}
     </div>
@@ -489,11 +495,11 @@ function Reveal({ fusion, result }: { fusion: Fusion; result: Played }) {
   const won = result.solved.length === PARTS.length
   const shared = PARTS.filter(p => fusion[p].accept.length > 1)
   return (
-    <section className="ff-fade" aria-label="The three flags" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 16, borderRadius: 16,
+    <section className="ff-fade" aria-label={t("The three flags")} style={{ display: "flex", flexDirection: "column", gap: 12, padding: 16, borderRadius: 16,
       background: T.surface, border: `1px solid ${tint(won ? T.green : T.danger, 0.45)}` }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
         <span style={{ fontSize: 15, fontWeight: 700, color: won ? T.green : T.danger }}>
-          {won ? (result.wrongLeft === WRONG_GUESSES ? "All three, no wrong guesses" : "All three named") : `${result.solved.length} of 3 named`}
+          {won ? (result.wrongLeft === WRONG_GUESSES ? t("All three, no wrong guesses") : t("All three named")) : t("{n} of 3 named", { n: result.solved.length })}
         </span>
         <span className="geo-mono" style={{ fontSize: 14, fontWeight: 700, color: T.text }}>+{result.points}</span>
       </div>
@@ -503,7 +509,7 @@ function Reveal({ fusion, result }: { fusion: Fusion; result: Played }) {
           const got = result.solved.includes(p)
           return (
             <figure key={p} style={{ margin: 0, display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-              <figcaption className="geo-micro" style={{ fontSize: 10, color: T.muted, order: -1 }}>{PART_LABEL[p]}</figcaption>
+              <figcaption className="geo-micro" style={{ fontSize: 10, color: T.muted, order: -1 }}>{t(PART_LABEL[p])}</figcaption>
               <div style={{ aspectRatio: "4 / 3", borderRadius: 4, overflow: "hidden", border: `1px solid ${T.line}`, background: T.surfaceHi }}>
                 <FlagImage code={code} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
               </div>
@@ -511,7 +517,7 @@ function Reveal({ fusion, result }: { fusion: Fusion; result: Played }) {
                 <span style={{ flexShrink: 0, marginTop: 1, color: got ? T.green : T.danger, display: "flex" }}>
                   {got ? <Check size={14} strokeWidth={2.6} aria-hidden /> : <X size={14} strokeWidth={2.6} aria-hidden />}
                 </span>
-                <span><span style={srOnly}>{got ? "Named: " : "Missed: "}</span>{countryName(code)}</span>
+                <span><span style={srOnly}>{got ? t("Named: ") : t("Missed: ")}</span>{countryName(code)}</span>
               </span>
             </figure>
           )
@@ -521,8 +527,9 @@ function Reveal({ fusion, result }: { fusion: Fusion; result: Played }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           {shared.map(p => (
             <p key={p} style={{ margin: 0, fontSize: 12, lineHeight: 1.45, color: T.muted }}>
-              {p === "structure" ? "Same layout, also right: " : p === "colours" ? "Same colours, also right: " : "Also right: "}
-              {fusion[p].accept.filter(c => c !== fusion[p].code).map(countryName).join(", ")}
+              {(countries => p === "structure" ? t("Same layout, also right: {countries}", { countries })
+                : p === "colours" ? t("Same colours, also right: {countries}", { countries })
+                : t("Also right: {countries}", { countries }))(fusion[p].accept.filter(c => c !== fusion[p].code).map(countryName).join(", "))}
             </p>
           ))}
         </div>
@@ -541,22 +548,22 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
   const great = score >= MAX_POINTS * 0.6
   return (
     <>
-      <ScreenHeader title="Flag Fusion" subtitle={`Results · ${TIER_META[game.tier].label}`} onBack={onBack} />
+      <ScreenHeader title={t("Flag Fusion")} subtitle={t("Results · {level}", { level: t(TIER_META[game.tier].label) })} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 520, padding: "4px 16px 32px", gap: 12 }}>
         <ResultCard share={{ points: score, details: [`${full}/${played.length} flags solved`, TIER_META[game.tier].label], rounds: played.map(p => p.solved.length === PARTS.length) }}>
           <ResultHeader icon={great ? "trophy" : "flag"} accent={great ? T.gold : ACC}
-            eyebrow={beat ? "New best" : `${TIER_META[game.tier].label} · best ${best}`}
-            title={`${score} points`}
-            score={`${named} of ${played.length * PARTS.length} parts named · ${full} of ${played.length} flags solved`} />
+            eyebrow={beat ? t("New best") : t("{level} · best {n}", { level: t(TIER_META[game.tier].label), n: best })}
+            title={t(["{n} point", "{n} points"], { n: score })}
+            score={t("{named} of {parts} parts named · {full} of {flags} flags solved", { named, parts: played.length * PARTS.length, full, flags: played.length })} />
           <ResultDots results={played.map(p => p.solved.length === PARTS.length)} />
         </ResultCard>
 
         <section aria-labelledby="ff-flags" style={{ borderRadius: 16, background: T.surface, border: `1px solid ${T.line}`, padding: "16px 16px 8px" }}>
-          <h3 id="ff-flags" className="geo-micro" style={{ margin: "0 0 4px", fontSize: 11, color: T.muted }}>Your flags</h3>
+          <h3 id="ff-flags" className="geo-micro" style={{ margin: "0 0 4px", fontSize: 11, color: T.muted }}>{t("Your flags")}</h3>
           <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {played.map((p, i) => (
               <li key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderTop: i ? `1px solid ${T.line}` : "none" }}>
-                <FusedFlag fusion={p.fusion} label={`Flag ${i + 1}`} style={{ width: 80, flexShrink: 0, boxShadow: "none" }} />
+                <FusedFlag fusion={p.fusion} label={t("Flag {n}", { n: i + 1 })} style={{ width: 80, flexShrink: 0, boxShadow: "none" }} />
                 <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                   {PARTS.map(part => {
                     const got = p.solved.includes(part)
@@ -565,7 +572,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
                         <span style={{ display: "flex", color: got ? T.green : T.danger, flexShrink: 0 }}>
                           {got ? <Check size={14} strokeWidth={2.6} aria-hidden /> : <X size={14} strokeWidth={2.6} aria-hidden />}
                         </span>
-                        <span style={{ color: T.muted, width: 66, flexShrink: 0 }}>{PART_LABEL[part]}</span>
+                        <span style={{ color: T.muted, width: 66, flexShrink: 0 }}>{t(PART_LABEL[part])}</span>
                         <span style={{ fontWeight: 700, color: T.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{countryName(p.fusion[part].code)}</span>
                       </span>
                     )
@@ -577,14 +584,15 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
           </ol>
         </section>
 
-        <PrimaryButton accent={ACC} onClick={onAgain}>Play again</PrimaryButton>
-        <SecondaryButton onClick={onChange}>Change difficulty</SecondaryButton>
+        <PrimaryButton accent={ACC} onClick={onAgain}>{t("Play again")}</PrimaryButton>
+        <SecondaryButton onClick={onChange}>{t("Change difficulty")}</SecondaryButton>
       </div>
     </>
   )
 }
 
 /* ── How it works: a sheet over the screen. No ads in it. ───────────────── */
+const partWord = (p: Part) => (lang() === "en" ? PART_LABEL[p].toLowerCase() : t(PART_LABEL[p]))
 function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -594,9 +602,9 @@ function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
     if (!open && d.open) d.close()
   }, [open])
   const parts: { part: Part; code: string; text: string }[] = [
-    { part: "structure", code: "BR", text: "The layout: the shapes that fill the flag. Here, Brazil's field and diamond, without its globe." },
-    { part: "emblem", code: "AF", text: "The symbol in the middle, drawn in one colour. Here, Afghanistan's emblem." },
-    { part: "colours", code: "BT", text: "The paint, largest area first. Here, Bhutan's yellow, orange and white." },
+    { part: "structure", code: "BR", text: t("The layout: the shapes that fill the flag. Here, Brazil's field and diamond, without its globe.") },
+    { part: "emblem", code: "AF", text: t("The symbol in the middle, drawn in one colour. Here, Afghanistan's emblem.") },
+    { part: "colours", code: "BT", text: t("The paint, largest area first. Here, Bhutan's yellow, orange and white.") },
   ]
   return (
     <dialog ref={ref} className="ff-sheet" aria-labelledby="ff-how" onClose={onClose}
@@ -605,18 +613,21 @@ function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
         borderRadius: "16px 16px 0 0", background: T.bg, color: T.text, overflowY: "auto" }}>
       <div style={{ padding: "16px 16px 24px", display: "flex", flexDirection: "column", gap: 16 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <h2 id="ff-how" className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, color: T.text }}>How it works</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="ff-tap ff-clear"
+          <h2 id="ff-how" className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, color: T.text }}>{t("How it works")}</h2>
+          <button type="button" onClick={onClose} aria-label={t("Close")} className="ff-tap ff-clear"
             style={{ width: 44, height: 44, borderRadius: 999, display: "grid", placeItems: "center", cursor: "pointer",
               background: T.surface, border: `1px solid ${T.line}`, color: T.muted }}>
             <X size={20} strokeWidth={1.8} aria-hidden />
           </button>
         </div>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: T.text }}>
-          Every flag here is made up. It takes its <b>structure</b> from one country, its <b>emblem</b> from a second and its <b>colours</b> from a third. Name all three.
+          {tr("Every flag here is made up. It takes its {structure} from one country, its {emblem} from a second and its {colours} from a third. Name all three.", {
+            // The boxes' own names: lower case in English ("its structure"), as they are in German.
+            structure: <b>{partWord("structure")}</b>, emblem: <b>{partWord("emblem")}</b>, colours: <b>{partWord("colours")}</b>,
+          })}
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <img src="/fusion/example.svg" alt="Example: a yellow flag with an orange diamond and a white emblem in the middle"
+          <img src="/fusion/example.svg" alt={t("Example: a yellow flag with an orange diamond and a white emblem in the middle")}
             style={{ width: "100%", maxWidth: 320, alignSelf: "center", aspectRatio: "4 / 3", borderRadius: 4, border: `1px solid ${T.line}`, display: "block" }} />
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
             {parts.map(({ part, code, text }) => (
@@ -625,7 +636,7 @@ function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
                   <FlagImage code={code} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                 </div>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: T.text }}>{PART_LABEL[part]}: {countryName(code)}</div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: T.text }}>{t(PART_LABEL[part])}: {countryName(code)}</div>
                   <p style={{ margin: "2px 0 0", fontSize: 13, lineHeight: 1.45, color: T.muted }}>{text}</p>
                 </div>
               </li>
@@ -633,18 +644,18 @@ function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
           </ul>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <h3 className="geo-micro" style={{ margin: 0, fontSize: 11, color: T.muted }}>Playing</h3>
+          <h3 className="geo-micro" style={{ margin: 0, fontSize: 11, color: T.muted }}>{t("Playing")}</h3>
           <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc", display: "flex", flexDirection: "column", gap: 6, fontSize: 14, lineHeight: 1.5, color: T.text }}>
-            <li>Type a country into any box, then tap Guess. Fill one box or all three.</li>
-            <li>A right box turns green and stays. Each wrong box uses one of your five wrong guesses for that flag.</li>
-            <li>Name all three to solve the flag. Run out of guesses and it's over, but you keep the boxes you named.</li>
-            <li>When countries share a layout or a set of colours, each of them counts. Any plain Nordic cross is Denmark, Sweden or Finland; any flag in exactly the same colours is right.</li>
+            <li>{t("Type a country into any box, then tap Guess. Fill one box or all three.")}</li>
+            <li>{t("A right box turns green and stays. Each wrong box uses one of your five wrong guesses for that flag.")}</li>
+            <li>{t("Name all three to solve the flag. Run out of guesses and it's over, but you keep the boxes you named.")}</li>
+            <li>{t("When countries share a layout or a set of colours, each of them counts. Any plain Nordic cross is Denmark, Sweden or Finland; any flag in exactly the same colours is right.")}</li>
           </ul>
         </div>
         <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: T.muted }}>
-          {PART_POINTS} points for each part you name, plus {SPARE_POINTS} for every wrong guess left when you name all three. Five flags a game. Easy uses famous flags; Hard, obscure ones.
+          {t("{part} points for each part you name, plus {spare} for every wrong guess left when you name all three. Five flags a game. Easy uses famous flags; Hard, obscure ones.", { part: PART_POINTS, spare: SPARE_POINTS })}
         </p>
-        <PrimaryButton accent={ACC} onClick={onClose}>Got it</PrimaryButton>
+        <PrimaryButton accent={ACC} onClick={onClose}>{t("Got it")}</PrimaryButton>
       </div>
     </dialog>
   )

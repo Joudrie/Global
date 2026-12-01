@@ -55,7 +55,7 @@ test('profile, account and restore text boxes show a focus ring', () => {
 test('Flag Fusion: the help pill is a 44px button with a name, icon-only on narrow phones', () => {
   const s = read('src/components/FlagFusionScreen.tsx')
   const help = s.slice(s.indexOf('function HelpButton'), s.indexOf('/* ── Start'))
-  assert.match(help, /aria-label="How it works"/)
+  assert.match(help, /aria-label=\{t\("How it works"\)\}/)
   assert.match(help, /height: 44, minWidth: 44/)
   assert.match(s, /@media \(max-width: 389px\) \{ \.ff-help \{ padding: 0; \} \.ff-help-label \{ display: none; \} \}/)
 })

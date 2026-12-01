@@ -5,6 +5,9 @@ import type { HitBox, SpotRound } from "../utils/spotError"
 import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { FlagLoadFailed, HeaderStat, MAX_FLAG_RETRIES, ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
+import { t, msg } from "../i18n"
+import { tr } from "../i18n/react"
+import { countryName } from "../i18n/places"
 
 const ACC = ACCENT.play
 
@@ -113,6 +116,7 @@ function SpotErrorGame({ onBack }: Props) {
   useEffect(() => { const img = new Image(); img.src = round.real }, [round.real])
 
   const found = tap !== null && isHit(round, tap.x, tap.y)
+  const country = countryName(round.code, round.name)
 
   const place = (p: Point) => { if (phase === "play" && loaded) setTap({ x: clamp(p.x, 0, VIEW_W), y: clamp(p.y, 0, VIEW_H) }) }
   const onFlagClick = (e: MouseEvent<HTMLDivElement>) => {
@@ -145,8 +149,8 @@ function SpotErrorGame({ onBack }: Props) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title="Spot the Error" subtitle={`${score} found · best streak ${best}`} onBack={onBack}
-        right={<HeaderStat label="Streak" accent={ACC}>{streak}</HeaderStat>} />
+      <ScreenHeader title={t("Spot the Error")} subtitle={t("{n} found · best streak {best}", { n: score, best })} onBack={onBack}
+        right={<HeaderStat label={t("Streak")} accent={ACC}>{streak}</HeaderStat>} />
 
       <div className="flex-1 flex flex-col items-center px-5 pt-2 pb-10 gap-4">
         {fails >= MAX_FLAG_RETRIES ? (
@@ -155,16 +159,16 @@ function SpotErrorGame({ onBack }: Props) {
           <>
             {/* Room for a two-line name, so the flag sits at the same height every round. */}
             <div className="w-full max-w-sm text-center" style={{ minHeight: 64 }}>
-              <div className="geo-micro" style={{ fontSize: 11, color: ink(ACC) }}>{LEVEL_NAME[round.level]}</div>
+              <div className="geo-micro" style={{ fontSize: 11, color: ink(ACC) }}>{t(LEVEL_NAME[round.level])}</div>
               <p className="text-sm" style={{ color: T.muted, marginTop: 4, lineHeight: 1.45 }}>
-                One detail of the <span style={{ color: T.text, fontWeight: 800, fontFamily: FONT.display }}>{round.name}</span> flag is wrong.
+                {tr("One detail of the {country} flag is wrong.", { country: <span style={{ color: T.text, fontWeight: 800, fontFamily: FONT.display }}>{country}</span> })}
               </p>
             </div>
 
             {phase === "play" ? (
               <>
                 <div className="w-full max-w-sm" style={{ position: "relative" }}>
-                  <div role="application" tabIndex={0} aria-label={`The ${round.name} flag. Tap where it's wrong, or use the arrow keys and Enter.`}
+                  <div role="application" tabIndex={0} aria-label={t("The {country} flag. Tap where it's wrong, or use the arrow keys and Enter.", { country })}
                     onClick={onFlagClick} onKeyDown={onFlagKey} data-flag
                     style={{ cursor: loaded ? "crosshair" : "progress", borderRadius: 10, boxShadow: `0 8px 24px -12px ${tint(T.text, 0.5)}`, touchAction: "manipulation" }}>
                     <FlagFrame key={round.id} src={round.src} paint={loaded ? round.paint : undefined} tap={tap}
@@ -172,20 +176,20 @@ function SpotErrorGame({ onBack }: Props) {
                   </div>
                   {!loaded && (
                     <div role="status" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: T.muted, fontSize: 13, pointerEvents: "none" }}>
-                      Loading flag…
+                      {t("Loading flag…")}
                     </div>
                   )}
                 </div>
                 <PrimaryButton onClick={submit} disabled={!tap} accent={ACC} style={{ maxWidth: 384 }}>
-                  {tap ? "Lock it in →" : "Tap the flag where it's wrong"}
+                  {tap ? t("Lock it in →") : t("Tap the flag where it's wrong")}
                 </PrimaryButton>
               </>
             ) : (
               <div className="w-full max-w-sm flex flex-col gap-4">
                 <div className="grid grid-cols-2 gap-3" data-reveal>
-                  {[{ label: "Doctored", src: round.src, paint: round.paint, tap }, { label: "Real", src: round.real, paint: undefined, tap: null }].map(f => (
+                  {[{ label: msg("Doctored"), src: round.src, paint: round.paint, tap }, { label: msg("Real"), src: round.real, paint: undefined, tap: null }].map(f => (
                     <figure key={f.label} style={{ margin: 0, display: "flex", flexDirection: "column", gap: 6 }}>
-                      <figcaption className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{f.label}</figcaption>
+                      <figcaption className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{t(f.label)}</figcaption>
                       <FlagFrame src={f.src} paint={f.paint} hits={round.hits} tap={f.tap} />
                     </figure>
                   ))}
@@ -193,10 +197,10 @@ function SpotErrorGame({ onBack }: Props) {
                 {/* Shared when a miss ends the streak, so a right answer stays one tap from the next flag. */}
                 <ResultCard share={found ? undefined : { score: `Streak ${ended}`, details: [`${score} found`, `best ${best}`] }}>
                   <ResultHeader icon={found ? "check" : "spoterror"} accent={found ? T.green : T.danger}
-                    title={found ? "Found it" : "Not quite"} score={round.reason} />
+                    title={found ? t("Found it") : t("Not quite")} score={round.reason} />
                 </ResultCard>
-                <PrimaryButton onClick={next} accent={ACC}>Next flag →</PrimaryButton>
-                <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+                <PrimaryButton onClick={next} accent={ACC}>{t("Next flag →")}</PrimaryButton>
+                <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
               </div>
             )}
           </>

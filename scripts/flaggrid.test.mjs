@@ -340,7 +340,7 @@ test('Flag Grid is game 59: on Spot It, routed, drawn, described and paged', () 
   assert.match(screen, /RARITY_NOTE/, 'rarity explained in one line')
   assert.match(screen, /matchNames\(FLAGS\.filter/, 'the app\'s own suggestion list')
   assert.doesNotMatch(screen, /<FlagImage[^>]*\{c\.code\}/, 'no flags in the suggestions')
-  assert.match(screen, /aria-label=\{`\$\{label\}, empty`\}/, 'squares say their rules')
+  assert.match(screen, /aria-label=\{t\("\{square\}, empty", \{ square: label \}\)\}/, 'squares say their rules')
 })
 
 // ── Today's card ───────────────────────────────────────────────────────────

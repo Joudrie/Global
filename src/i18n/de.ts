@@ -229,7 +229,7 @@ const messages: Dictionary = {
   "Flag Gacha": "Flaggen-Gacha",
   "Daily pull · collect them all": "Täglich ziehen · alle sammeln",
   "Flag Fusion": "Flaggenfusion",
-  "Structure · emblem · colours": "Aufbau · Wappen · Farben",
+  "Structure · emblem · colours": "Aufbau · Emblem · Farben",
   "Silhouette": "Silhouette",
   "Guess from the dark": "Rate im Dunkeln",
   "The Crop": "Der Ausschnitt",
