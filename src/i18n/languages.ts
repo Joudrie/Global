@@ -48,8 +48,7 @@ export const LANGUAGES: Language[] = [
   { code: "de", name: "Deutsch", flag: "de", load: () => import("./de"), loadData: () => import("./de-data"), offer: ["Globalio gibt es auch auf Deutsch", "Wechseln"] },
   { code: "es", name: "Español", flag: "es", load: () => import("./es"), loadData: () => import("./es-data"), offer: ["Globalio también está en español", "Cambiar"] },
   { code: "pt", name: "Português", flag: "br", load: () => import("./pt"), loadData: () => import("./pt-data"), offer: ["O Globalio também está em português", "Mudar"] },
-  // Hidden while it's translated: ?lang=fr opens it on the test site.
-  { code: "fr", name: "Français", flag: "fr", hidden: true, load: () => import("./fr"), loadData: () => import("./fr-data"), offer: ["Globalio existe aussi en français", "Changer"] },
+  { code: "fr", name: "Français", flag: "fr", load: () => import("./fr"), loadData: () => import("./fr-data"), offer: ["Globalio existe aussi en français", "Changer"] },
 ]
 
 export const SOURCE = "en"

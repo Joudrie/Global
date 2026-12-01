@@ -633,7 +633,7 @@ const messages: Dictionary = {
   "Shares the card image — or screenshot it": "Partage l’image de la carte, ou fais une capture d’écran",
 
   // ── Today's cards: patch notes, Flag Grid, Flag News, the brief, maker slides ──
-  "New this week": "Nouveau cette semaine",
+  "New this week": "Cette semaine",
   "Latest updates": "Dernières nouveautés",
   " and ": " et ",
   " and {n} more": { one: " et {n} autre", other: " et {n} autres" },

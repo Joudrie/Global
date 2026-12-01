@@ -678,7 +678,7 @@ test('detection: the browser languages pick German, never the country; a saved c
 
 test('Spanish is offered: the browser picks it, and the picker, the nudge, the footer and the About page list it', () => {
   const offered = offeredLanguages().map(l => l.code)
-  assert.deepEqual(offered, ['en', 'de', 'es', 'pt'])
+  assert.deepEqual(offered, ['en', 'de', 'es', 'pt', 'fr'])
   assert.deepEqual({ ...LANGUAGES.find(l => l.code === 'es'), load: undefined, loadData: undefined, offer: undefined },
     { code: 'es', name: 'Español', flag: 'es', load: undefined, loadData: undefined, offer: undefined })
   // A Spanish browser opens in Spanish, with its region's flag.
@@ -692,16 +692,17 @@ test('Spanish is offered: the browser picks it, and the picker, the nudge, the f
   assert.deepEqual(H.decideLanguage(null, ['en-US'], 'America/Mexico_City', offered), { lang: 'en', auto: true, nudge: 'es' })
   assert.deepEqual(H.decideLanguage(null, ['en-US', 'es-MX'], 'Europe/London', offered), { lang: 'en', auto: true, nudge: 'es' })
   // In the picker and the sheet from any language; ?lang=es still opens it.
-  for (const now of ['en', 'de', 'es', 'pt']) assert.deepEqual(pickerLanguages(now).map(l => l.code), ['en', 'de', 'es', 'pt'], now)
+  for (const now of ['en', 'de', 'es', 'pt', 'fr']) assert.deepEqual(pickerLanguages(now).map(l => l.code), ['en', 'de', 'es', 'pt', 'fr'], now)
   assert.deepEqual(langFromQuery('?lang=es&play=flagle', LANGUAGES.map(l => l.code)), { code: 'es', search: '?play=flagle' })
   assert.deepEqual(detectLanguage('es', ['en-US'], offered), { lang: 'es', auto: false })
 })
 
 test('a hidden language is never picked or offered, but a ?lang= link (a saved choice) opens it', () => {
-  // French is hidden while it's translated, as Spanish and Portuguese were.
-  assert.deepEqual(LANGUAGES.filter(l => l.hidden).map(l => l.code), ['fr'])
-  const offered = offeredLanguages().map(l => l.code)
-  const hidden = LANGUAGES.filter(l => l.hidden).map(l => l.code)
+  // No language is hidden now (Spanish, Portuguese and French were, while
+  // they were translated): French, as a stand-in, shows the rule.
+  assert.deepEqual(LANGUAGES.filter(l => l.hidden).map(l => l.code), [])
+  const offered = offeredLanguages().map(l => l.code).filter(c => c !== 'fr')
+  const hidden = ['fr']
   // The browser never picks it ...
   assert.deepEqual(detectLanguage(null, ['fr-FR', 'en'], offered, hidden), { lang: 'en', auto: true })
   assert.deepEqual(detectLanguage(null, ['fr-CA', 'es'], offered, hidden), { lang: 'es', auto: true })
@@ -836,7 +837,7 @@ test('the nudge: a choice wins, the browser picks the language, the time zone on
   assert.deepEqual(d(null, ['en-US'], 'Europe/Busingen'), { lang: 'en', auto: true, nudge: 'de' })
   assert.deepEqual(d(null, ['en-US'], 'America/New_York'), { lang: 'en', auto: true, nudge: null })
   assert.deepEqual(d(null, ['en-US'], null), { lang: 'en', auto: true, nudge: null })
-  assert.deepEqual(d(null, ['fr-FR'], 'Europe/Paris'), { lang: 'en', auto: true, nudge: null }, 'French isn\'t here yet')
+  assert.deepEqual(d(null, ['it-IT'], 'Europe/Rome'), { lang: 'en', auto: true, nudge: null }, 'Italian isn\'t here')
   // Switzerland speaks four languages: German only if the browser names no other.
   assert.deepEqual(d(null, ['en-US'], 'Europe/Zurich'), { lang: 'en', auto: true, nudge: 'de' })
   assert.deepEqual(d(null, ['fr-CH', 'en'], 'Europe/Zurich'), { lang: 'en', auto: true, nudge: null })
@@ -852,12 +853,13 @@ test('the nudge: a choice wins, the browser picks the language, the time zone on
 })
 
 test('zones are data keyed by language: a language\'s wait until it\'s offered', () => {
-  // Spanish and Portuguese are offered: their zones nudge, as languageNudge() asks about the offered languages ...
+  // Spanish, Portuguese and French are offered: their zones nudge, as languageNudge() asks about the offered languages ...
   assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Madrid', offeredLanguages().map(l => l.code)), 'es')
   assert.equal(H.nudgeFor('en', ['en-US', 'es'], 'America/Bogota', offeredLanguages().map(l => l.code)), 'es')
   assert.equal(H.nudgeFor('en', ['en-US'], 'America/Sao_Paulo', offeredLanguages().map(l => l.code)), 'pt')
-  // ... and French's wait until it is.
-  assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Paris', offeredLanguages().map(l => l.code)), null)
+  assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Paris', offeredLanguages().map(l => l.code)), 'fr')
+  // ... and a language's wait until it is (French's, without French).
+  assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Paris', ['en', 'de', 'es', 'pt']), null)
   // Inert until the language is in LANGUAGES ...
   assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Madrid', ['en', 'de']), null)
   assert.equal(H.nudgeFor('en', ['en-US'], 'America/Sao_Paulo', ['en', 'de']), null)
@@ -1129,7 +1131,7 @@ test('Portuguese is offered: the browser picks it with its region\'s flag, its z
   assert.equal(H.zoneFlag('pt', ['en-US'], 'Africa/Luanda'), 'ao')
   assert.equal(H.zoneFlag('pt', ['en-US'], 'Europe/Lisbon'), 'pt')
   // In the picker, the sheet and Settings, from any language.
-  for (const now of ['en', 'de', 'es', 'pt']) assert.ok(pickerLanguages(now).some(l => l.code === 'pt'), now)
+  for (const now of ['en', 'de', 'es', 'pt', 'fr']) assert.ok(pickerLanguages(now).some(l => l.code === 'pt'), now)
   // Brazilian Portuguese by default; a player's own region shows its flag.
   const flag = browser => flagFor('pt', PT.flag, browser)
   for (const [browser, want] of [[['pt-BR'], 'br'], [['pt'], 'br'], [['en-US'], 'br'], [['pt-PT'], 'pt'], [['pt-AO'], 'ao'], [['pt-MZ'], 'mz'], [['pt-CV'], 'cv']])
@@ -1261,23 +1263,28 @@ test('typed answers take the Portuguese and the English name, ignoring case, acc
   assert.ok(!PICK.isExactName(FLAGS.map(f => ({ ...f })).find(f => f.code === 'BR'), 'Brasil'), 'in English, only the English names')
 })
 
-// ── French (hidden while it's translated) ──────────────────────────────────
+// ── French ─────────────────────────────────────────────────────────────────
 
-test('French: hidden until it is complete, France\'s flag (or the region\'s), its offer, its zones waiting, and t() in French', () => {
+test('French is offered: the browser picks it with its region\'s flag, its zones nudge, and t() in French', () => {
   const FR = LANGUAGES.find(l => l.code === 'fr')
   assert.deepEqual({ ...FR, load: undefined, loadData: undefined, offer: undefined },
-    { code: 'fr', name: 'Français', flag: 'fr', hidden: true, load: undefined, loadData: undefined, offer: undefined })
+    { code: 'fr', name: 'Français', flag: 'fr', load: undefined, loadData: undefined, offer: undefined })
   assert.deepEqual(FR.offer, ['Globalio existe aussi en français', 'Changer'])
   const offered = offeredLanguages().map(l => l.code)
-  const hidden = LANGUAGES.filter(l => l.hidden).map(l => l.code)
-  assert.ok(!offered.includes('fr') && hidden.includes('fr'))
-  assert.deepEqual(detectLanguage(null, ['fr-FR', 'en'], offered, hidden), { lang: 'en', auto: true }, 'the browser never picks it')
-  assert.deepEqual(detectLanguage(null, ['fr-CA', 'es'], offered, hidden), { lang: 'es', auto: true })
-  assert.deepEqual(detectLanguage('fr', ['en-US'], offered, hidden), { lang: 'fr', auto: false }, 'a ?lang=fr link (a saved choice) opens it')
+  assert.ok(offered.includes('fr') && complete('fr'))
+  // A French browser opens in French, France's or Canada's.
+  assert.deepEqual(detectLanguage(null, ['fr-FR', 'en'], offered), { lang: 'fr', auto: true })
+  assert.deepEqual(detectLanguage(null, ['fr-CA'], offered), { lang: 'fr', auto: true })
+  assert.deepEqual(detectLanguage(null, ['en-US', 'fr-FR'], offered), { lang: 'en', auto: true }, 'the first language the browser lists wins')
+  assert.deepEqual(detectLanguage('fr', ['en-US'], offered), { lang: 'fr', auto: false }, 'a ?lang=fr link (a saved choice) opens it')
   assert.deepEqual(langFromQuery('?lang=fr&play=flagle', LANGUAGES.map(l => l.code)), { code: 'fr', search: '?play=flagle' })
-  assert.deepEqual(H.decideLanguage(null, ['en-US', 'fr-FR'], 'Europe/Paris', offered, hidden).nudge, null, 'no nudge yet')
-  assert.ok(!pickerLanguages('en').some(l => l.code === 'fr'))
-  assert.equal(pickerLanguages('fr').at(-1).code, 'fr', 'in use: shown, with the way back above it')
+  // An English browser in Paris's time zone is nudged towards it, with France's flag; in Dakar's, Senegal's.
+  assert.deepEqual(H.decideLanguage(null, ['en-US'], 'Europe/Paris', offered), { lang: 'en', auto: true, nudge: 'fr' })
+  assert.deepEqual(H.decideLanguage(null, ['en-US', 'fr-FR'], 'America/New_York', offered), { lang: 'en', auto: true, nudge: 'fr' })
+  assert.equal(H.zoneFlag('fr', ['en-US'], 'Europe/Paris'), 'fr')
+  assert.equal(H.zoneFlag('fr', ['en-US'], 'Africa/Dakar'), 'sn')
+  // In the picker, the sheet and Settings, from any language.
+  for (const now of ['en', 'de', 'es', 'pt', 'fr']) assert.ok(pickerLanguages(now).some(l => l.code === 'fr'), now)
   // France's flag by default; a player's own region shows its flag.
   const flag = browser => flagFor('fr', FR.flag, browser)
   for (const [browser, want] of [[['fr-FR'], 'fr'], [['fr'], 'fr'], [['en-US'], 'fr'], [['fr-CA'], 'ca'], [['fr-BE'], 'be'], [['fr-CH'], 'ch'],
