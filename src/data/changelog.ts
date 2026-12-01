@@ -5,10 +5,12 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
-    title: "Fun facts in German, and three flag tips fixed",
+    title: "Facts and stories in German, and a few fixes",
     items: [
       "Every country's fun fact and flag tip is now in German, in Quick Play, the Codex, Flag Gacha, Flashcards, Describe-It, Lookalikes and more.",
       "Fixed the tips for Iceland, Norway and Jamaica, which had their colours the wrong way round.",
+      "The Codex's country overviews, Flag News stories, World Cup team cards and Atlas clues are in German too.",
+      "Corrected two Codex overviews: Bosnia and Herzegovina has a short coast, and Cape Horn belongs to Chile, not Argentina.",
     ],
   },
   {

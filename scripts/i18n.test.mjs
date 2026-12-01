@@ -127,7 +127,7 @@ const BATCH_C = [
   'src/components/BorderMapScreen.tsx',
   'src/components/BorderChainScreen.tsx',
   'src/components/OddBorderOutScreen.tsx',
-  'src/components/AtlasScreen.tsx',          // the maps' hints and clues are data, still English
+  'src/components/AtlasScreen.tsx',          // the hints and clues come from src/i18n/de/content.ts; map titles and credits stay as published
   'src/components/AtlasMapViewer.tsx',
   'src/components/LanguageQuizScreen.tsx',
   'src/components/SpokenHereScreen.tsx',     // the sources' names stay as published
@@ -141,7 +141,7 @@ const BATCH_C = [
   'src/components/DescribeItScreen.tsx',     // the tip line comes from src/i18n/de/facts.ts
   'src/components/FlagGachaScreen.tsx',      // fun facts come from src/i18n/de/facts.ts
   'src/components/FlagIdentifierScreen.tsx', // other flags' names, kinds and notes stay English
-  'src/components/FlagNewsScreen.tsx',       // the stories stay English
+  'src/components/FlagNewsScreen.tsx',       // the stories come from src/i18n/de/content.ts; sources stay as published
   'src/components/ProgressMapScreen.tsx',
   'src/components/SubdivisionStatsScreen.tsx',
   'src/utils/languageQuiz.ts',
@@ -487,6 +487,39 @@ test('the translation note: in Settings under the picker, with a prefilled repor
   assert.match(DE.messages['This translation is new.'], /^Globalio auf Deutsch ist neu\./)
   for (const k of [...about.matchAll(/de\((['"])(.+?)\1\)/g)].map(m => m[2].replace(/\\'/g, "'")))
     assert.equal(typeof DE.messages[k], 'string', `About page: no German for "${k}"`)
+})
+
+// ── Data text shown in play (src/i18n/de/content.ts) ───────────────────────
+
+test('Codex overviews, World Cup blurbs, Flag News stories and Atlas hints and clues all have German, wired where shown', async () => {
+  const { CODEX_SUMMARIES } = await src('data/codex.ts')
+  const { WORLD_CUP_2026, WC_BLURB } = await src('data/worldCup2026.ts')
+  const N = await src('data/flagNews.ts')
+  const { FLAG_NEWS_LATEST } = await src('data/flagNewsLatest.ts')
+  const { STRINGS, ROWS } = await src('data/atlasWhen.ts')
+  // Every World Cup team has an overview or blurb (never the fun-fact fallback).
+  assert.deepEqual(WORLD_CUP_2026.filter(team => !CODEX_SUMMARIES[team.code] && !WC_BLURB[team.code]).map(team => team.code), [])
+  const sets = {
+    'Codex overview': Object.values(CODEX_SUMMARIES),
+    'World Cup blurb': Object.values(WC_BLURB),
+    'Flag News': [FLAG_NEWS_LATEST.title, ...N.FLAG_NEWS.flatMap(n => [
+      n.title, n.body, n.oldLabel, n.newLabel, n.oldFlag && N.oldAltOf(n), n.newFlag && N.newAltOf(n),
+    ])],
+    'Atlas': ROWS.flatMap(r => [STRINGS[r[4]], ...r[5].map(c => STRINGS[c[0]])]),
+  }
+  for (const [set, texts] of Object.entries(sets)) assert.ok(texts.filter(Boolean).length > 0, `${set}: no texts found`)
+  const missing = Object.entries(sets).flatMap(([set, texts]) =>
+    [...new Set(texts.filter(Boolean))].filter(k => typeof DE.messages[k] !== 'string' || DE.messages[k] === k).map(k => `${set}: ${k}`))
+  assert.deepEqual(missing, [], 'add these to src/i18n/de/content.ts')
+  // Each is translated where it's shown.
+  for (const [f, re] of [
+    ['src/components/CodexCountry.tsx', /\{t\(entry\.summary\)\}/],
+    ['src/components/WorldCupScreen.tsx', /\{t\(summary\)\}/],
+    ['src/components/FlagNewsCard.tsx', /\{t\(n\.title\)\}/],
+    ['src/components/FlagNewsScreen.tsx', /\{t\(item\.title\)\}[\s\S]*\{t\(item\.body\)\}/],
+    ['src/components/FlagNewsScreen.tsx', /t\(item\.oldLabel\)[\s\S]*t\(item\.newLabel\)[\s\S]*alt=\{t\(oldAltOf\(item\)\)\}[\s\S]*alt=\{t\(newAltOf\(item\)\)\}/],
+    ['src/components/AtlasScreen.tsx', /\{t\(map\.hint\)\}[\s\S]*\{t\(c\.text\)\}/],
+  ]) assert.match(read(f), re, `${f} shows the text through t()`)
 })
 
 // ── Data text: country facts and tips (src/i18n/de/facts.ts) ───────────────

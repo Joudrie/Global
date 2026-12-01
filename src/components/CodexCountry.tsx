@@ -96,7 +96,7 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
             color: T.text, fontSize: 12.5, lineHeight: 1.6,
             ...(sumExpanded ? {} : { display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden' }),
           }}>
-            {entry.summary}
+            {t(entry.summary)}
           </p>
           {/* 44px tall; the negative margins keep the old spacing. */}
           <button onClick={() => setSumExpanded(v => !v)} aria-expanded={sumExpanded} className="text-xs"
