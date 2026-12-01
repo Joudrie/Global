@@ -67,7 +67,7 @@ export const CONVERTED = [
 
 // Batch A (src/i18n/de/games-a.ts)
 const BATCH_A = [
-  'src/components/QuizScreen.tsx',          // the facts and tips it shows are data, still English
+  'src/components/QuizScreen.tsx',          // the facts and tips come from src/i18n/de/facts.ts
   'src/components/ReverseQuizScreen.tsx',
   'src/components/FlagsScreen.tsx',
   'src/components/FlashcardsScreen.tsx',    // the Codex decks' cards are data, still English
@@ -78,7 +78,7 @@ const BATCH_A = [
   'src/components/subdivisionUi.tsx',
   'src/components/ChallengeScreen.tsx',
   'src/components/GauntletScreen.tsx',
-  'src/components/FunFactScreen.tsx',       // the facts are data, still English
+  'src/components/FunFactScreen.tsx',       // the country facts come from src/i18n/de/facts.ts; the other sets are still English
   'src/components/WorldCupScreen.tsx',      // the team summaries are data, still English
   'src/components/CapitalQuizScreen.tsx',
   'src/components/CapitalMatchScreen.tsx',
@@ -138,8 +138,8 @@ const BATCH_C = [
   'src/components/LineageScreen.tsx',        // the Codex's notes stay English
   'src/components/FlagTimelineScreen.tsx',   // the Codex's flag labels stay English
   'src/components/HigherLowerScreen.tsx',
-  'src/components/DescribeItScreen.tsx',     // the tip line is data, still English
-  'src/components/FlagGachaScreen.tsx',      // fun facts stay English; pullsText is batch D's
+  'src/components/DescribeItScreen.tsx',     // the tip line comes from src/i18n/de/facts.ts
+  'src/components/FlagGachaScreen.tsx',      // fun facts come from src/i18n/de/facts.ts
   'src/components/FlagIdentifierScreen.tsx', // other flags' names, kinds and notes stay English
   'src/components/FlagNewsScreen.tsx',       // the stories stay English
   'src/components/ProgressMapScreen.tsx',

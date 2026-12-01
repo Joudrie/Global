@@ -65,7 +65,7 @@ const part: PackPart = {
       "Tschechien hat den höchsten Bierkonsum pro Kopf weltweit.",
     // DK Denmark
     "Red with a white Nordic cross. Often called the oldest national flag in continuous use; legend says it fell from the sky in 1219.":
-      "Rot mit weißem skandinavischem Kreuz. Gilt oft als älteste ununterbrochen genutzte Nationalflagge; der Legende nach fiel sie 1219 vom Himmel.",
+      "Rot mit weißem nordischem Kreuz. Gilt oft als älteste ununterbrochen genutzte Nationalflagge; der Legende nach fiel sie 1219 vom Himmel.",
     "Denmark consistently ranks as one of the happiest countries in the world.":
       "Dänemark landet regelmäßig unter den glücklichsten Ländern der Welt.",
     // EE Estonia
@@ -75,7 +75,7 @@ const part: PackPart = {
       "Estland hielt als erstes Land eine landesweite Wahl mit Stimmabgabe im Internet ab, 2005 bei den Kommunalwahlen, und nutzte sie 2007 als erstes Land auch für die Parlamentswahl.",
     // FI Finland
     "White field with a blue Nordic cross slightly offset to the left.":
-      "Weiß mit blauem skandinavischem Kreuz, leicht nach links versetzt.",
+      "Weiß mit blauem nordischem Kreuz, leicht nach links versetzt.",
     "Finland has the most metal bands per capita of any country in the world.":
       "Finnland hat pro Kopf mehr Metal-Bands als jedes andere Land der Welt.",
     // FR France
@@ -99,8 +99,8 @@ const part: PackPart = {
     "Hungarian inventors gave the world the Rubik's Cube, the modern ballpoint pen and holography.":
       "Ungarische Erfinder schenkten der Welt den Zauberwürfel, den modernen Kugelschreiber und die Holografie.",
     // IS Iceland
-    "Blue with a red-bordered white Nordic cross. Norway swaps the colours: red with blue-bordered white.":
-      "Blau mit rotem, weiß gesäumtem skandinavischem Kreuz. Norwegen tauscht die Farben: Rot mit blauem, weiß gesäumtem Kreuz.",
+    "Blue with a white-bordered red Nordic cross. Norway swaps the colours: red with a white-bordered blue cross.":
+      "Blau mit rotem, weiß gesäumtem nordischem Kreuz. Norwegen tauscht die Farben: Rot mit blauem, weiß gesäumtem Kreuz.",
     "Iceland has no army and has not been at war with another country since gaining independence in 1944.":
       "Island hat keine Armee und war seit seiner Unabhängigkeit 1944 mit keinem anderen Land im Krieg.",
     // IE Ireland
@@ -169,8 +169,8 @@ const part: PackPart = {
     "Mother Teresa was born in Skopje, now the capital of North Macedonia, in 1910.":
       "Mutter Teresa wurde 1910 in Skopje geboren, der heutigen Hauptstadt Nordmazedoniens.",
     // NO Norway
-    "Red with a blue-bordered white Nordic cross offset left. Iceland swaps colours: blue with red-bordered white.":
-      "Rot mit blauem, weiß gesäumtem skandinavischem Kreuz, nach links versetzt. Island tauscht die Farben: Blau mit rotem, weiß gesäumtem Kreuz.",
+    "Red with a white-bordered blue Nordic cross offset left. Iceland swaps the colours: blue with a white-bordered red cross.":
+      "Rot mit blauem, weiß gesäumtem nordischem Kreuz, nach links versetzt. Island tauscht die Farben: Blau mit rotem, weiß gesäumtem Kreuz.",
     "Norway's sovereign wealth fund is the largest in the world, worth more than $2 trillion.":
       "Norwegens Staatsfonds ist der größte der Welt und mehr als 2 Billionen US-Dollar wert.",
     // PL Poland
@@ -220,7 +220,7 @@ const part: PackPart = {
       "In Spanien findet La Tomatina statt – ein Fest, bei dem sich die Teilnehmer jedes Jahr gegenseitig mit Tomaten bewerfen.",
     // SE Sweden
     "Blue with a yellow Nordic cross offset to the left.":
-      "Blau mit gelbem skandinavischem Kreuz, nach links versetzt.",
+      "Blau mit gelbem nordischem Kreuz, nach links versetzt.",
     "Sweden has given the world IKEA, Spotify, Minecraft, and the Nobel Prize.":
       "Schweden schenkte der Welt IKEA, Spotify, Minecraft und den Nobelpreis.",
     // CH Switzerland
@@ -867,7 +867,7 @@ const part: PackPart = {
     "Honduras is home to Copán, one of the most important Maya archaeological sites in the world.":
       "In Honduras liegt Copán, eine der bedeutendsten Ausgrabungsstätten der Maya weltweit.",
     // JM Jamaica
-    "Diagonal gold cross (saltire) dividing black upper/lower triangles from green left/right triangles.":
+    "Diagonal gold cross (saltire) dividing green upper/lower triangles from black left/right triangles.":
       "Ein goldenes Andreaskreuz teilt die Flagge in vier Dreiecke: oben und unten grün, links und rechts schwarz.",
     "Jamaica is the birthplace of reggae, and its black, green and gold flag is the only national flag with no red, white or blue.":
       "Jamaika ist die Heimat des Reggae, und seine schwarz-grün-goldene Flagge ist die einzige Nationalflagge ohne Rot, Weiß oder Blau.",
