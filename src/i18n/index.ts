@@ -123,6 +123,18 @@ export function localDate(iso: string): string {
   }
 }
 
+/** "2026-12-01" → "1 Dec 2026", "1 dic 2026", "1. Dez. 2026": a date where a
+ *  long one would wrap (the patch notes' day headings). */
+export function localShortDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number)
+  if (current === SOURCE) return `${d} ${MONTHS[m - 1].slice(0, 3)} ${y}`
+  try {
+    return new Date(y, m - 1, d).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" })
+  } catch {
+    return `${d} ${MONTHS[m - 1].slice(0, 3)} ${y}`
+  }
+}
+
 /** "November 2026" (English, as profile/local.ts writes it) in the language
  *  in use: "November 2026" in German too, "noviembre de 2026" in Spanish. */
 export function localMonthYear(text: string): string {
