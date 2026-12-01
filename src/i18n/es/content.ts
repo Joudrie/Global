@@ -691,18 +691,18 @@ const part: PackPart = {
     "Maine voters keep their state flag":
       "Los votantes de Maine conservan su bandera",
     "Maine voters turned down a new state flag on 5 November 2024, by about 56% to 44%. The proposal was a green pine tree and a blue star on a buff field, based on the state flag Maine flew from 1901 to 1909. The blue flag with the state coat of arms stays.":
-      "Los votantes de Maine rechazaron una nueva bandera estatal el 5 de noviembre de 2024, por un 56\u00a0% frente a un 44\u00a0%, aproximadamente. La propuesta era un pino verde y una estrella azul sobre fondo beis, basada en la bandera estatal que Maine usó de 1901 a 1909. Se mantiene la bandera azul con el escudo del estado.",
+      "Los votantes de Maine rechazaron una nueva bandera estatal el 5 de noviembre de 2024, por un 56\u00a0% frente a un 44\u00a0%, aproximadamente. La propuesta era un pino verde y una estrella azul sobre fondo beige, basada en la bandera estatal que Maine usó de 1901 a 1909. Se mantiene la bandera azul con el escudo del estado.",
     "Turned down":
       "Rechazada",
     "The proposed Maine flag: a pine tree and a blue star on a buff field":
-      "La bandera propuesta para Maine: un pino y una estrella azul sobre fondo beis",
+      "La bandera propuesta para Maine: un pino y una estrella azul sobre fondo beige",
     "Flag of Maine, the state coat of arms on blue":
       "Bandera de Maine: el escudo del estado sobre fondo azul",
     // minnesota-2024
     "Minnesota raises its new flag":
       "Minnesota iza su nueva bandera",
     "Minnesota's new flag became official on 11 May 2024, Statehood Day. A dark blue shape of the state carries a white, eight-pointed North Star, beside a light blue field for the state's lakes and rivers. A state commission chose the design in December 2023, and it replaced the state seal on a blue field.":
-      "La nueva bandera de Minnesota se hizo oficial el 11 de mayo de 2024, aniversario de su entrada en la Unión como estado. Una silueta del estado en azul oscuro lleva la estrella del Norte, blanca y de ocho puntas, junto a un campo azul claro que representa los lagos y ríos del estado. Una comisión estatal eligió el diseño en diciembre de 2023, y la nueva bandera sustituyó a la anterior, con el sello del estado sobre fondo azul.",
+      "La nueva bandera de Minnesota se hizo oficial el 11 de mayo de 2024, aniversario de su entrada en la Unión como estado. Una silueta del estado en azul oscuro lleva una estrella polar blanca de ocho puntas, junto a un campo azul claro que representa los lagos y ríos del estado. Una comisión estatal eligió el diseño en diciembre de 2023, y la nueva bandera sustituyó a la anterior, con el sello del estado sobre fondo azul.",
     "Flag of Minnesota, United States, before":
       "Bandera de Minnesota (Estados Unidos), antes",
     "Flag of Minnesota, United States, after":
@@ -743,9 +743,9 @@ const part: PackPart = {
       "Antes (aún se usa en la ONU)",
     "Taliban flag":
       "Bandera talibán",
-    "Flag of Afghanistan, before (still used at the un)":
+    "Flag of Afghanistan, before (still used at the UN)":
       "Bandera de Afganistán antes de 2021, aún en uso en la ONU",
-    "Flag of Afghanistan, taliban flag":
+    "Flag of Afghanistan, the Taliban flag":
       "La bandera de los talibanes en Afganistán",
     // mississippi-2021
     "Mississippi adopts the magnolia flag":

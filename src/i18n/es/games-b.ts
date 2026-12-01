@@ -704,7 +704,7 @@ const part: PackPart = {
     // ── Flag Fusion (and utils/flagFusion.ts) ──────────────────────────────
     "Structure": "Estructura",
     "Famous flags": "Banderas famosas",
-    "Better known": "Menos conocidas",
+    "Lesser known": "Menos conocidas",
     "Obscure flags": "Banderas raras",
     "Country": "País",
     "How it works": "Cómo funciona",
@@ -773,7 +773,7 @@ const part: PackPart = {
     "Six-point star": "Estrella de seis puntas",
     "Seven-point star": "Estrella de siete puntas",
     "Four-point star": "Estrella de cuatro puntas",
-    "Ring": "Anillo",
+    "Ring": "Círculo",
     "Rows": "Filas",
     "Arc": "Arco",
     "Line": "Línea",

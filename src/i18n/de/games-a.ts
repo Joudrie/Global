@@ -159,7 +159,7 @@ const part: PackPart = {
     "{n} right, and never three misses.": "{n} richtig, und nie drei Fehler.",
     "A new best from here.": "Neuer Rekord für diese Auswahl.",
     "Three misses after {n} spins.": { one: "Drei Fehler nach {n} Runde.", other: "Drei Fehler nach {n} Runden." },
-    "Right": "Richtig",
+    "Hits": "Treffer", // the right answers, a stat under the result
     "Spins": "Runden",
     "Spin again": "Noch mal drehen",
     "Spin somewhere else": "Woanders drehen",

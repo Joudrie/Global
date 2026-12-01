@@ -159,6 +159,11 @@ const messages: PackPart["messages"] = {
   "A new date to discover.": "Una fecha nueva por descubrir.",
   "You said {guess} · {off}": "Tu respuesta: {guess} · {off}",
   "exact!": "¡exacto!",
+  // The shared result's details (how far off, never the year)
+  "the exact year": "año exacto",
+  "{n} years off": { one: "{n} año de diferencia", other: "{n} años de diferencia" },
+  "daily map": "mapa del día",
+  "archive map": "mapa del archivo",
   "{n} years early": { one: "{n} año de menos", other: "{n} años de menos" },
   "{n} years late": { one: "{n} año de más", other: "{n} años de más" },
   "How to date it": "Cómo fecharlo",
@@ -611,6 +616,7 @@ const messages: PackPart["messages"] = {
   "State emblem": "Emblema nacional",
   "Emblem": "Emblema",
   "Great Seal": "Gran Sello",
+  "Badge": "Insignia", // a British colony's badge (data/coatsOfArms.ts)
   "State seal": "Sello nacional",
   "Seal": "Sello",
   "Imperial Seal": "Sello imperial",

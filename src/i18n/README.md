@@ -54,7 +54,7 @@ Files:
 
 | File | What it is |
 | --- | --- |
-| `index.ts` | `t()`, `msg()`, `num()`, `locale()`, `localDate()`, `initI18n()`, `loadLanguageData()`, `chooseLanguage()`, `englishOnly()` |
+| `index.ts` | `t()`, `msg()`, `num()`, `locale()`, `localDate()`, `localShortDate()`, `initI18n()`, `loadLanguageData()`, `chooseLanguage()`, `englishOnly()` |
 | `languages.ts` | The list of languages (code, own name, flag, loaders, offer, hidden) |
 | `detect.ts` | Picking the language from the saved choice and the browser, the region's flag and locale, `?lang=` links (pure, tested) |
 | `hint.ts` | The nudge towards the language button: browser languages, then the time zone (pure, tested) |

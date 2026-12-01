@@ -165,7 +165,7 @@ const part: PackPart = {
     "{n} right, and never three misses.": { one: "{n} acierto y nunca tres fallos.", other: "{n} aciertos y nunca tres fallos." },
     "A new best from here.": "¡Nuevo récord en esta zona!",
     "Three misses after {n} spins.": { one: "Tres fallos tras {n} ronda.", other: "Tres fallos tras {n} rondas." },
-    "Right": "Correcto",
+    "Hits": "Aciertos", // the right answers, a stat under the result
     "Spins": "Rondas",
     "Spin again": "Girar otra vez",
     "Spin somewhere else": "Girar en otra zona",
@@ -348,7 +348,7 @@ const part: PackPart = {
     "Androgyne Flag": "Bandera andrógina",
     "Aroace Flag": "Bandera aroace",
     "Aromantic Pride Flag": "Bandera arromántica",
-    "Bear Brotherhood Flag": "Bandera osa (Bear Brotherhood)",
+    "Bear Brotherhood Flag": "Bandera del orgullo oso",
     "Bigender Pride Flag": "Bandera bigénero",
     "Demiboy Flag": "Bandera demichico",
     "Demigirl Flag": "Bandera demichica",

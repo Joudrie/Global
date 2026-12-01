@@ -736,9 +736,9 @@ const part: PackPart = {
       "Vorher (bei der UNO weiter genutzt)",
     "Taliban flag":
       "Taliban-Flagge",
-    "Flag of Afghanistan, before (still used at the un)":
+    "Flag of Afghanistan, before (still used at the UN)":
       "Flagge von Afghanistan vor 2021, bei der UNO weiter genutzt",
-    "Flag of Afghanistan, taliban flag":
+    "Flag of Afghanistan, the Taliban flag":
       "Die Flagge der Taliban in Afghanistan",
     // mississippi-2021
     "Mississippi adopts the magnolia flag":

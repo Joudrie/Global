@@ -90,18 +90,20 @@ export const SIGN_IN_RETURN: boolean = (() => {
 })()
 
 /** Why a sign-in that came back failed (an expired or already-used email
- *  link, a cancelled Google sign-in), in words for the player; or null. */
-export const SIGN_IN_ERROR: string | null = (() => {
+ *  link, a cancelled Google sign-in), in words for the player; or null. The
+ *  text is English, translated where it's shown (AccountCard: t(text, { why })),
+ *  since this file imports nothing. */
+export const SIGN_IN_ERROR: { text: string; why?: string } | null = (() => {
   try {
     if (!SIGN_IN_RETURN) return null
     const p = new URLSearchParams(window.location.hash.slice(1))
     const code = p.get("error_code") ?? "", error = p.get("error") ?? ""
     if (!code && !error && !p.get("error_description")) return null
-    if (code === "otp_expired") return "That sign-in link has expired or was already used. Ask for a new one."
-    if (error === "access_denied") return "Sign-in was cancelled or didn’t finish. Try again."
+    if (code === "otp_expired") return { text: "That sign-in link has expired or was already used. Ask for a new one." }
+    if (error === "access_denied") return { text: "Sign-in was cancelled or didn’t finish. Try again." }
     // Keep Supabase's reason (short) so a setup problem can be told apart.
     const why = (p.get("error_description") ?? "").replace(/\+/g, " ").slice(0, 90)
-    return why ? `Sign-in didn’t work (${why}). Try again.` : "Sign-in didn’t work. Try again."
+    return why ? { text: "Sign-in didn’t work ({why}). Try again.", why } : { text: "Sign-in didn’t work. Try again." }
   } catch { return null }
 })()
 

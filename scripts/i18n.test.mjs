@@ -306,6 +306,10 @@ const DATA_KEYS = [
   'the Middle East', 'the Indian subcontinent', 'the Americas (indigenous)', 'the Americas (modern)',
   'multiethnic/multicultural states and regions', 'Europe & Caucasus', 'Predecessor & former states',
   'Global', 'Transcontinental', 'Global · Multi-sport', 'Global · Single sport', 'Cultural and linguistic',
+  // A sign-in that came back failed (accounts.ts → SIGN_IN_ERROR, translated in AccountCard.tsx)
+  ...[...read('src/accounts.ts').matchAll(/text: "([^"]+)"/g)].map(m => m[1]),
+  // The UK nations' flags under their names (data/ukNations.ts, CodexCountry.tsx)
+  ...(await src('data/ukNations.ts')).UK_NATIONS.map(n => n.emblem),
   // The example profile's bio (profile/demo.ts, translated in YouTab.tsx)
   (await src('profile/demo.ts')).demoProfile(0).player.bio,
 ]

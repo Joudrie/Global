@@ -324,6 +324,11 @@ const part: PackPart = {
     "Did you know?": "¿Sabías que…?",
     "How to tell it apart": "Cómo distinguirla",
     "Constituent Nations": "Naciones constituyentes",
+    // Each nation's flag under its name (data/ukNations.ts → emblem)
+    "St George's Cross": "Cruz de San Jorge",
+    "The Saltire · St Andrew's Cross": "Saltire · cruz de San Andrés",
+    "Y Ddraig Goch · the Red Dragon": "Y Ddraig Goch · el dragón rojo",
+    "No official flag · Union Jack used": "Sin bandera oficial propia · se usa la Union Jack",
     "England · Scotland · Wales · N. Ireland": "Inglaterra · Escocia · Gales · Irlanda del Norte",
     "Click here to expand — 4 nations": "Toca para abrir: 4 naciones",
     "Territories & Dependencies": "Territorios dependientes",
@@ -479,9 +484,9 @@ const part: PackPart = {
     "From Baja to Yucatán": "De Baja California a Yucatán",
     // 31 states and Mexico City; 26 states and the Federal District; 17
     // autonomous communities and 2 autonomous cities: named as Spanish does.
-    "Collect all 32 Mexican state flags in Flag Gacha.": "Colecciona las 32 banderas de las entidades federativas de México en Gacha de banderas.",
+    "Collect the flags of Mexico's 31 states and its capital in Flag Gacha.": "Colecciona las banderas de los 31 estados de México y de su capital en Gacha de banderas.",
     "Twenty-seven stars": "Veintisiete estrellas",
-    "Collect all 27 Brazilian state flags in Flag Gacha.": "Colecciona las 27 banderas de las unidades federativas de Brasil en Gacha de banderas.",
+    "Collect the flags of Brazil's 26 states and its Federal District in Flag Gacha.": "Colecciona las banderas de los 26 estados de Brasil y de su Distrito Federal en Gacha de banderas.",
     "All 16 Länder": "Los 16 estados federados",
     "Collect all 16 German state flags in Flag Gacha.": "Colecciona las 16 banderas de los estados federados de Alemania en Gacha de banderas.",
     "Every corner of Spain": "Todos los rincones de España",

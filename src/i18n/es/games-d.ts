@@ -364,7 +364,7 @@ const part: PackPart = {
   "Seven-point star": "Estrella de siete puntas",
   "Four-point star": "Estrella de cuatro puntas",
   "Sun": "Sol",
-  "Ring": "Anillo",
+  "Ring": "Círculo",
   "Crescent": "Media luna",
   "Diamond": "Rombo",
   "Square": "Cuadrado",

@@ -276,7 +276,7 @@ function Result({ outcome, onBack, onAgain, onChange }:
             title={cleared ? t("All {n} flags spun", { n: spins.length }) : t("{n} right", { n: score })}
             score={cleared ? t("{n} right, and never three misses.", { n: score }) : beat ? t("A new best from here.") : t(["Three misses after {n} spin.", "Three misses after {n} spins."], { n: spins.length })} />
           <ResultStats stats={[
-            { label: t("Right"), value: score, accent: A },
+            { label: t("Hits"), value: score, accent: A },
             { label: t("Spins"), value: spins.length },
             { label: t("Best"), value: best, accent: beat ? T.green : undefined },
           ]} />
