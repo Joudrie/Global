@@ -62,6 +62,31 @@ export const CONVERTED = [
   'src/i18n/report.ts',
 ]
 
+// Wave 2: each batch lists its converted files in its own block, so the
+// batches merge without conflicts. Keep one file per line.
+
+// Batch A (src/i18n/de/games-a.ts)
+const BATCH_A = [
+]
+
+// Batch B (src/i18n/de/games-b.ts)
+const BATCH_B = [
+]
+
+// Batch C (src/i18n/de/games-c.ts)
+const BATCH_C = [
+]
+
+// Batch D (src/i18n/de/games-d.ts)
+const BATCH_D = [
+]
+
+// Batch E (src/i18n/de/games-e.ts)
+const BATCH_E = [
+]
+
+const ALL_CONVERTED = [...CONVERTED, ...BATCH_A, ...BATCH_B, ...BATCH_C, ...BATCH_D, ...BATCH_E]
+
 // ── Reading the keys out of the source ─────────────────────────────────────
 
 const unescape = raw => raw.replace(/\\(.)/g, (_, c) => ({ n: '\n', t: '\t' })[c] ?? c)
@@ -95,7 +120,7 @@ const DATA_KEYS = [
 
 test('every t("…") in a converted file has a German translation', () => {
   const missing = []
-  for (const f of CONVERTED) {
+  for (const f of ALL_CONVERTED) {
     for (const k of keysIn(read(f))) if (!(k in DE.messages)) missing.push(`${f}: ${k}`)
   }
   assert.deepEqual(missing, [], 'add these to src/i18n/de.ts (or the batch file in src/i18n/de/)')

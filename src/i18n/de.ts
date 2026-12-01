@@ -12,6 +12,7 @@ import gamesA from "./de/games-a"
 import gamesB from "./de/games-b"
 import gamesC from "./de/games-c"
 import gamesD from "./de/games-d"
+import gamesE from "./de/games-e"
 
 const messages: Dictionary = {
   // ── Document, header and tab bar (index.html, MainTabs, ui.tsx) ──────────
@@ -630,4 +631,4 @@ const messages: Dictionary = {
 /** The shell's own strings (scripts/i18n.test.mjs checks no part redefines one). */
 export const shellMessages = messages
 
-export default mergeParts([{ messages }, places, gamesA, gamesB, gamesC, gamesD])
+export default mergeParts([{ messages }, places, gamesA, gamesB, gamesC, gamesD, gamesE])
