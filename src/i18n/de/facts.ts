@@ -687,8 +687,8 @@ const part: PackPart = {
     // BH Bahrain
     "Red with a white band at the hoist ending in five white points. Qatar is similar but maroon, longer and with nine points.":
       "Rot mit einem weißen Streifen am Mast, der in fünf weißen Zacken endet. Katar ist ähnlich, aber weinrot, länger und hat neun Zacken.",
-    "Bahrain struck oil in 1932, the first discovery in the Persian Gulf outside Iran.":
-      "Bahrain stieß 1932 auf Öl – der erste Fund am Persischen Golf außerhalb des Iran.",
+    "Bahrain struck oil in 1932, the first discovery on the Arab side of the Persian Gulf.":
+      "Bahrain stieß 1932 auf Öl – der erste Fund auf der arabischen Seite des Persischen Golfs.",
     // IR Iran
     "Horizontal green-white-red with the Allah emblem and \"Allahu Akbar\" inscribed on the borders.":
       "Waagerecht Grün-Weiß-Rot mit dem Allah-Emblem und dem Schriftzug „Allahu Akbar“ an den Streifenrändern.",
@@ -887,8 +887,8 @@ const part: PackPart = {
     "The Panama Canal, opened in 1914, lets ships cross between the Atlantic and Pacific without sailing around South America.":
       "Durch den 1914 eröffneten Panamakanal kommen Schiffe vom Atlantik in den Pazifik, ohne Südamerika umrunden zu müssen.",
     // PY Paraguay
-    "Horizontal red-white-blue — the only flag in the world with different emblems on each side.":
-      "Waagerecht Rot-Weiß-Blau – die einzige Flagge der Welt mit unterschiedlichen Emblemen auf Vorder- und Rückseite.",
+    "Horizontal red-white-blue — the only national flag with different emblems on each side.":
+      "Waagerecht Rot-Weiß-Blau – die einzige Nationalflagge mit unterschiedlichen Emblemen auf Vorder- und Rückseite.",
     "Paraguay is one of the few countries where most people speak an indigenous language: Guaraní, official alongside Spanish.":
       "Paraguay ist eines der wenigen Länder, in denen die meisten Menschen eine indigene Sprache sprechen: Guaraní, neben Spanisch Amtssprache.",
     // PE Peru
