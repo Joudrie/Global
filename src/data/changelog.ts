@@ -5,6 +5,17 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "A fresher home screen",
+    items: [
+      "The home carousel has a new order, ending with the World Cup's 48 nations.",
+      "Crown & Succession gets a full slide of its own, with a line of real rulers.",
+      "Not signed in? A new slide shows how to save your progress and get 5 bonus Flag Gacha pulls.",
+      "Daily Expedition now shows your streak for the ten daily flags.",
+      "The Vault: explore the flags players make in Flag Studio, right from Daily Rituals.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Flag Gacha: more flags, less clutter",
     items: [
       "Bigger flags in your albums, with small album buttons in one row and your badges tucked into a single line.",

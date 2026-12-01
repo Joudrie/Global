@@ -96,11 +96,33 @@ test('Today carousel: a "Your ad here" slide near the end invites advertisers by
   assert.match(deck, /title: "Your ad here"/)
   assert.match(deck, /eyebrow: "Advertise on Globalio"/)
   assert.match(deck, /cta: "Contact us", href: ADVERTISE_HREF/)
-  assert.ok(deck.indexOf('Your ad here') > deck.indexOf('<ReignSlide />'), 'after the maker\'s other projects, at the end')
+  assert.ok(deck.indexOf('Your ad here') > deck.indexOf('<WordUpSlide />') && deck.indexOf('Your ad here') < deck.indexOf('eyebrow: `Flag of the Day'), 'between WordUp and Flag of the Day')
   assert.doesNotMatch(deck, /: "Advertisement"/, "our own slide, not an ad unit")
   assert.match(s, /const ADVERTISE_HREF = "mailto:sjoudrie@gmail\.com\?subject=Advertising%20on%20Globalio"/)
   // The CTA is a real link, and the whole card opens it too.
   assert.match(s, /\{href \? \(\s*<a href=\{href\}/)
+})
+
+test('Today carousel: the slides run in the order asked for, World Cup last, no fun-fact slide', () => {
+  const s = read('src/components/MainTabs.tsx')
+  const deck = s.slice(s.indexOf('<HeroDeck slides={['), s.indexOf(']} />', s.indexOf('<HeroDeck slides={[')))
+  const order = ['eyebrow: "Flag Studio"', 'eyebrow: "The Arcade"', 'eyebrow: "The Codex"', '<WordUpSlide />', 'title: "Your ad here"',
+    'eyebrow: `Flag of the Day', '<ReignSlide />', 'eyebrow: "Save your progress"', 'title: "48 nations, one summer"']
+  const at = order.map(k => deck.indexOf(k))
+  assert.ok(at.every(i => i >= 0), `every slide is there: ${order.filter((_, k) => at[k] < 0)}`)
+  assert.deepEqual([...at].sort((a, b) => a - b), at, 'in this order')
+  assert.doesNotMatch(deck, /Did you know\?/)
+  // The save-progress slide is for signed-out players, and opens the app's own sign-in card.
+  assert.match(deck, /\.\.\.\(accounts && !signedIn \? \[\{ accent: ACCENT\.learn, eyebrow: "Save your progress", title: "Connect your email"/)
+  // The bonus it promises is the one Flag Gacha grants.
+  assert.match(s, /import \{ [^}]*SIGNUP_BONUS_PULLS[^}]* \} from "\.\.\/utils\/gacha"/)
+  assert.match(read('src/utils/gacha.ts'), /export const SIGNUP_BONUS_PULLS = 5\n/)
+  assert.match(s, /<m\.SignInPrompt why=/)
+  // The Daily Expedition keeps its streak with the header's flame.
+  assert.match(s, /\{streak > 0 && <FlameIcon /)
+  assert.match(s, /: "Start a streak: ten flags a day"\)/)
+  // Daily rituals: Flag Gacha and the Vault (Explore).
+  assert.match(s, /const dailyRituals = \["gacha", "explore"\]\.map\(/)
 })
 
 test('content pages list long runs of links as bulleted lists, in columns on wider screens', () => {
