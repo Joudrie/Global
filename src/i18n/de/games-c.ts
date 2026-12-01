@@ -347,7 +347,7 @@ const messages: PackPart["messages"] = {
   "Serbian": "Serbisch",
   "Serbo-Croatian": "Serbokroatisch",
   "Seychellois Creole": "Seychellen-Kreol",
-  "Silesian": "Schlesisch",
+  "Silesian (language)": "Schlesisch",
   "Sinhala": "Singhalesisch",
   "Slovak": "Slowakisch",
   "Slovene": "Slowenisch",
@@ -624,7 +624,7 @@ const messages: PackPart["messages"] = {
 
   // ── Dead or Alive ───────────────────────────────────────────────────────
   "Is this flag still flown today?": "Weht diese Flagge heute noch?",
-  "mystery flag": "Rätselflagge",
+  "mystery flag": "Gesuchte Flagge",
   "Still flying today": "Weht noch heute",
   "Vanished · {era}": "Verschwunden · {era}",
   "Vanished": "Verschwunden",

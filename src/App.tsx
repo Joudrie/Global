@@ -8,7 +8,7 @@ import { T } from "./ui/tokens"
 import { GameContext } from "./ui/gameContext"
 import EarthLogo from "./components/EarthLogo"
 import type { HistoricalRegion } from "./data/historicalFlags"
-import { t } from "./i18n"
+import { t, msg } from "./i18n"
 import { noteScreen } from "./i18n/report"
 
 // The Flag Sets that earn a crown when every flag in them is learned.
@@ -443,7 +443,7 @@ export default function App() {
     if (dailyDoneToday) { setTab("today"); setScreen("home"); return }
     const questions = buildDailyQuiz(todayString(), 10)
     const resume = loadDailyProgress(todayString()).slice(0, questions.length - 1)
-    setActiveQuiz({ questions, resume, title: "Daily Game", isDaily: true, setId: "daily", setFlags: FLAGS, backTo: "home" })
+    setActiveQuiz({ questions, resume, title: msg("Daily Game"), isDaily: true, setId: "daily", setFlags: FLAGS, backTo: "home" })
     setScreen("quiz")
   }, [dailyDoneToday])
 
@@ -451,7 +451,7 @@ export default function App() {
     const seed = `${setId}-${Date.now()}`
     const questions = buildSetQuiz(flags, seed, flags.length)
     // "flashcards-all" read as "Flashcards all" even for a one-region deck.
-    const label = title ?? (setId === "flashcards-all" ? "Flashcards quiz"
+    const label = title ?? (setId === "flashcards-all" ? msg("Flashcards quiz")
       : setId.charAt(0).toUpperCase() + setId.slice(1).replace(/-/g, " "))
     setActiveQuiz({ questions, title: label, isDaily: false, setId, setFlags: flags, backTo })
     setScreen("quiz")
@@ -460,14 +460,14 @@ export default function App() {
   const startQuickPlay = useCallback(() => {
     const seed = Date.now().toString()
     const questions = buildSetQuiz(FLAGS, seed, 10)
-    setActiveQuiz({ questions, title: "Quick Play", isDaily: false, setId: "quickplay", setFlags: FLAGS, backTo: "home" })
+    setActiveQuiz({ questions, title: msg("Quick Play"), isDaily: false, setId: "quickplay", setFlags: FLAGS, backTo: "home" })
     setScreen("quiz")
   }, [])
 
   const startReverseQuiz = useCallback(() => {
     const seed = Date.now().toString()
     const questions = buildSetQuiz(FLAGS, seed, 10)
-    setActiveQuiz({ questions, title: "Flag ID Challenge", isDaily: false, setId: "reversequiz", setFlags: FLAGS, backTo: "home" })
+    setActiveQuiz({ questions, title: msg("Flag ID Challenge"), isDaily: false, setId: "reversequiz", setFlags: FLAGS, backTo: "home" })
     setScreen("reversequiz")
   }, [])
 

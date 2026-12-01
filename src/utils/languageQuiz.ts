@@ -14,7 +14,13 @@ import { t, msg, fill } from "../i18n"
 /** A language's name in the language in use. Names are keyed by their
  *  English (data/languages.ts, data/languageShares.ts): German is a reviewed
  *  table in src/i18n/de/games-c.ts, checked against Intl.DisplayNames("de"). */
-export const languageName = (l: { name: string }) => t(l.name)
+export const languageName = (l: { name: string }) => {
+  // A language that shares its English name with a place ("Silesian" is also a
+  // Polish region) is keyed "<name> (language)" so the two can differ.
+  const key = `${l.name} (language)`
+  const own = t(key)
+  return own !== key ? own : t(l.name)
+}
 
 // The reveal's line for a language with no note of its own (data/languages.ts
 // languageNote), one whole sentence per script so each language can word it.

@@ -17,6 +17,7 @@ import type { Tier, Value } from "./abroad"
 import { isExactName, matchNames, pickOnEnter } from "./pickOnEnter"
 import { shuffleWithRng } from "./prng"
 import { t, msg, num } from "../i18n"
+import { languageName } from "./languageQuiz"
 
 export type { Tier }
 /** Names: the pie shows each language. Families: only each language's family (hard). */
@@ -62,7 +63,7 @@ export const familyLabel = (sl: LanguageSlice) => familyText(sl.family)
 /** "Romance · Indo-European" → "Romanisch · Indogermanisch". */
 export const familyText = (family: string) => family.split(" · ").map(part => t(part)).join(" · ")
 /** A language's name in the language in use (the dictionary's table). */
-export const sliceName = (sl: LanguageSlice) => t(sl.name)
+export const sliceName = (sl: LanguageSlice) => languageName(sl)
 /** A share as the language writes it: "40.3%", "40,3 %". */
 export const pctText = (n: number) => t("{pct}%", { pct: num(n % 1 === 0 ? n : Number(n.toFixed(1))) })
 
