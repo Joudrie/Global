@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Shared results link to the game",
+    items: [
+      "When you share a score, the link now opens that game's own page, so the preview in a chat shows the game you played instead of the Globalio home page.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Flag Gacha: albums, badges and trades",
     items: [
       "Pick an album to pull from: countries, or the flags of U.S. states, Canada, Mexico, Brazil, Germany, Spain, Japan or Australia.",

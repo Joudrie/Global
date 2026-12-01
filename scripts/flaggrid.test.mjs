@@ -290,7 +290,7 @@ test('share text: date, squares, rarity, a 3×3 of filled and empty, the link; n
   assert.equal(lines[0], '\u{1F30D} Globalio · Flag Grid · Nov 30, 2026')
   assert.equal(lines[1], `7/9 · Rarity ${G.gridScore(g, h)} · \u{1F525} 3-day streak`)
   assert.deepEqual(lines.slice(2, 5), ['\u{1F7E9}\u{1F7E9}\u{1F7E9}', '\u{1F7E9}\u{1F7E9}\u{1F7E9}', '\u{1F7E9}⬜⬜'])
-  assert.equal(lines[5], 'https://globalio.app/?play=flaggrid')
+  assert.equal(lines[5], 'https://globalio.app/play/flaggrid/')
   assert.ok(text.length <= SHARE_MAX)
   for (const f of FLAGS) assert.ok(!new RegExp(`\\b${f.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(text), `names ${f.name}`)
   assert.ok(!G.gridShare(g, h, 1).details.some(x => typeof x === 'string' && /streak/.test(x)), 'no streak of one')

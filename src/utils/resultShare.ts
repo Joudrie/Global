@@ -20,14 +20,14 @@ import { GAMES, TOOLS } from "../ui/registry"
  *  into https://globalio.app/Global/?play=…, which doesn't exist. */
 const PLAY_URL = "https://globalio.app/?play="
 
-/** Switch for share links, off until production deploys resume. When true, a
- *  game's link is its own page on globalio.app, https://globalio.app/play/<id>/
+/** Switch for share links, on since globalio.app moved to GitHub Pages
+ *  (2026-11-30) with the /play/ pages. When true, a game's link is its own page on globalio.app, https://globalio.app/play/<id>/
  *  (built by scripts/prerender.mjs, with the game's title, description and
  *  share card), so a pasted link previews as that game instead of the generic
  *  home card; the page's Play now button opens the game. Turn it on only once
  *  globalio.app has been deployed with those pages: until then they exist only
  *  on the test site. One literal for the same reason as PLAY_URL. */
-export const PLAY_PAGES_LIVE = false
+export const PLAY_PAGES_LIVE = true
 const PAGE_URL = "https://globalio.app/play/"
 /** Ids with a page under PAGE_URL: every game and tool. The daily, Quick Play
  *  and old ids that now open another game keep their ?play= link. */
