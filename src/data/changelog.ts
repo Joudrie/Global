@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Smoother Trending deck",
+    items: [
+      "Swiping the Play tab's Trending this week cards is much smoother on phones, and a quick flick now changes the card.",
+      "Tap a card to open its game. The flags and icons are bigger, and the Trending label sits in the corner.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "A fresher home screen",
     items: [
       "The home carousel has a new order, ending with the World Cup's 48 nations.",
