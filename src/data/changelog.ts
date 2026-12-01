@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "Two facts corrected",
+    items: [
+      "Paraguay's flag is the only national flag with a different emblem on each side (Oregon's state flag does it too).",
+      "Bahrain's 1932 oil strike was the first on the Arab side of the Persian Gulf.",
+    ],
+  },
+  {
+    date: "2026-12-01",
     title: "German opens faster",
     items: [
       "Globalio auf Deutsch now opens with about half the download: the menus and games load first, and the facts follow a moment later.",
