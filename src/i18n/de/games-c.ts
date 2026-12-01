@@ -48,7 +48,6 @@ const messages: PackPart["messages"] = {
   "It's {country}": "Lösung: {country}", // the name alone
   "It was {country}": "Lösung: {country}", // the name alone
   "Flag of {country}": "Flagge: {country}", // dative
-  "{n} pts": "{n} Punkte",
   "Worth {n} points.": "{n} Punkte möglich.",
   "Correct!": "Richtig!",
   "✓ Correct!": "✓ Richtig!",
@@ -641,7 +640,7 @@ const messages: PackPart["messages"] = {
   "Your rounds": "Deine Runden",
   "from {year}": "ab {year}",
   "gave up": "aufgegeben",
-  "{country} · +{n} pts": "{country} · +{n} Punkte",
+  "{country} · +{n} pts": "{country} · +{n} Pkt.",
   "Almost — it's spelled {country}": "Fast – richtig geschrieben: {country}",
   "Right — it's spelled {country}": "Richtig – geschrieben: {country}",
   "You typed “{given}”": "Du hast „{given}“ getippt",
@@ -891,7 +890,7 @@ const messages: PackPart["messages"] = {
   "Nordic cross": "Nordisches Kreuz",
   "no Nordic cross": "kein nordisches Kreuz",
   "Diagonal cross": "Andreaskreuz",
-  "no diagonal cross": "kein Schrägkreuz",
+  "no diagonal cross": "kein Andreaskreuz",
   "Diagonal band": "Schrägstreifen",
   "no diagonal band": "kein Schrägstreifen",
   "Triangle at the pole": "Dreieck am Mast",
@@ -1048,6 +1047,11 @@ const messages: PackPart["messages"] = {
   "THE SULTANATE OF": "DAS SULTANAT",
   "THE EMIRATE OF": "DAS EMIRAT",
   "THE DOMINION OF": "DAS DOMINION",
+
+  // ── The shared result text (Border Path, Flag Timeline) ──────────────────
+  "{n} hops": { one: "{n} Schritt", other: "{n} Schritte" },
+  "shortest {n}": "kürzester Weg: {n}",
+  "flags in order": "Flaggen richtig sortiert",
 }
 
 const part: PackPart = {

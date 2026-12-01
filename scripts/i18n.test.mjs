@@ -26,6 +26,10 @@ const DE = (await src('i18n/de.ts')).default
 const { FLAGS } = await src('data/flags.ts')
 const { REGISTRY } = await src('ui/registry.ts')
 const PICK = await src('utils/pickOnEnter.ts')
+const BRIEFS = await src('data/designBriefs.ts')
+const { FLAG_FORMATS } = await src('utils/flagFormats.ts')
+const { STAR_SHAPES, PATTERNS } = await src('utils/starPatterns.ts')
+const { SYMBOLS, LAYOUTS } = await src('utils/flagStudio.ts')
 
 // Files whose own text is translated. A file marked "partly" has some of its
 // text still in English (a later batch owns the rest); its t() calls are checked.
@@ -63,6 +67,8 @@ export const CONVERTED = [
   'src/profile/friends.ts',               // partly: friendHeadline; the friend buttons are batch D
   'src/ui/answers.ts',
   'src/i18n/report.ts',
+  'src/components/GamePoster.tsx',        // the pie's labels and the stamps (per language, in the file)
+  'src/utils/resultShare.ts',             // the share text's words; the link and ids never change
 ]
 
 // Wave 2: each batch lists its converted files in its own block, so the
@@ -130,7 +136,7 @@ const BATCH_C = [
   'src/components/BorderMapScreen.tsx',
   'src/components/BorderChainScreen.tsx',
   'src/components/OddBorderOutScreen.tsx',
-  'src/components/AtlasScreen.tsx',          // the maps' hints and clues are data, still English
+  'src/components/AtlasScreen.tsx',          // the hints and clues come from src/i18n/de/content.ts; map titles and credits stay as published
   'src/components/AtlasMapViewer.tsx',
   'src/components/LanguageQuizScreen.tsx',
   'src/components/SpokenHereScreen.tsx',     // the sources' names stay as published
@@ -144,7 +150,7 @@ const BATCH_C = [
   'src/components/DescribeItScreen.tsx',     // the tip line comes from src/i18n/de/facts.ts
   'src/components/FlagGachaScreen.tsx',      // fun facts come from src/i18n/de/facts.ts
   'src/components/FlagIdentifierScreen.tsx', // other flags' names, kinds and notes stay English
-  'src/components/FlagNewsScreen.tsx',       // the stories stay English
+  'src/components/FlagNewsScreen.tsx',       // the stories come from src/i18n/de/content.ts; sources stay as published
   'src/components/ProgressMapScreen.tsx',
   'src/components/SubdivisionStatsScreen.tsx',
   'src/utils/languageQuiz.ts',
@@ -255,6 +261,25 @@ const DATA_KEYS = [
   'Globalio — Learn Every Flag in the World',
   // Explorer ranks (ProfileView.tsx → RANKS)
   ...[...read('src/components/ProfileView.tsx').matchAll(/\{ min: \d+, title: "([^"]+)" \}/g)].map(m => m[1]),
+  // Flag Studio's Daily Design Brief (data/designBriefs.ts): the themes, their
+  // flags' names and the rules (utils/designBrief.ts → ruleText)
+  ...BRIEFS.BRIEF_THEMES.flatMap(b => [b.title, b.name]),
+  ...Object.values(BRIEFS.SYMBOL_RULES).flatMap(r => [r.text, r.where]),
+  ...Object.values(BRIEFS.COLOUR_RULES),
+  ...Object.values(BRIEFS.LAYOUT_INFO).map(l => l.text).filter(Boolean),
+  // Flag Studio's other sizes (utils/flagFormats.ts), stars, star patterns,
+  // symbols and blank layouts
+  ...FLAG_FORMATS.flatMap(f => [f.name, f.note]),
+  ...Object.values(STAR_SHAPES).map(s => s.name),
+  ...PATTERNS.map(p => p.name),
+  ...SYMBOLS.map(s => s.name),
+  ...LAYOUTS.map(l => l.name),
+  // The Codex galleries' region headings (data/codexGalleries.ts; CodexScreen → RegionHeader)
+  'the Middle East', 'the Indian subcontinent', 'the Americas (indigenous)', 'the Americas (modern)',
+  'multiethnic/multicultural states and regions', 'Europe & Caucasus', 'Predecessor & former states',
+  'Global', 'Transcontinental', 'Global · Multi-sport', 'Global · Single sport', 'Cultural and linguistic',
+  // The example profile's bio (profile/demo.ts, translated in YouTab.tsx)
+  (await src('profile/demo.ts')).demoProfile(0).player.bio,
 ]
 
 test('every t("…") in a converted file has a German translation', () => {
@@ -265,7 +290,7 @@ test('every t("…") in a converted file has a German translation', () => {
   assert.deepEqual(missing, [], 'add these to src/i18n/de.ts (or the batch file in src/i18n/de/)')
 })
 
-test('every game title, subtitle, shelf, region and rank has German (brand names map to themselves)', () => {
+test('every game title, subtitle, shelf, region, rank and Flag Studio data key has German (brand names map to themselves)', () => {
   const missing = DATA_KEYS.filter(k => !(k in DE.messages))
   assert.deepEqual(missing, [])
 })
@@ -296,6 +321,38 @@ test('no German entry is empty, and none is left as a different key by mistake',
     const forms = typeof v === 'string' ? [v] : Object.values(v)
     for (const form of forms) assert.ok(form.trim(), `${k} is empty`)
   }
+})
+
+// The German parts in src/i18n/de/, read file by file (not merged).
+async function germanParts() {
+  const dir = path.join(ROOT, 'src/i18n/de')
+  const parts = []
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.ts')).sort())
+    parts.push([f, (await import(path.join(dir, f))).default])
+  return parts
+}
+
+test('no part in src/i18n/de/ redefines one of the shell\'s own keys (de.ts)', async () => {
+  // A part loads after the shell and would silently change it: reuse the
+  // shell's key instead, or change the wording in de.ts.
+  const { shellMessages } = await src('i18n/de.ts')
+  const again = []
+  for (const [f, part] of await germanParts())
+    for (const k of Object.keys(part.messages ?? {})) if (Object.hasOwn(shellMessages, k)) again.push(`${f}: "${k}"`)
+  assert.deepEqual(again, [], 'these keys are already in de.ts: delete them from the part')
+})
+
+test('a key in more than one part of src/i18n/de/ has the same German in each', async () => {
+  const seen = new Map()
+  const differ = []
+  for (const [f, part] of await germanParts()) {
+    for (const [k, v] of Object.entries(part.messages ?? {})) {
+      const before = seen.get(k)
+      if (before && JSON.stringify(before[1]) !== JSON.stringify(v)) differ.push(`"${k}": ${before[0]} ${JSON.stringify(before[1])} ≠ ${f} ${JSON.stringify(v)}`)
+      if (!before) seen.set(k, [f, v])
+    }
+  }
+  assert.deepEqual(differ, [], 'pick the better wording and use it in every file')
 })
 
 test('the parts of the German dictionary never give one key two translations', async () => {
@@ -637,6 +694,39 @@ test('the translation note: in Settings under the picker, with a prefilled repor
   assert.match(DE.messages['This translation is new.'], /^Globalio auf Deutsch ist neu\./)
   for (const k of [...about.matchAll(/de\((['"])(.+?)\1\)/g)].map(m => m[2].replace(/\\'/g, "'")))
     assert.equal(typeof DE.messages[k], 'string', `About page: no German for "${k}"`)
+})
+
+// ── Data text shown in play (src/i18n/de/content.ts) ───────────────────────
+
+test('Codex overviews, World Cup blurbs, Flag News stories and Atlas hints and clues all have German, wired where shown', async () => {
+  const { CODEX_SUMMARIES } = await src('data/codex.ts')
+  const { WORLD_CUP_2026, WC_BLURB } = await src('data/worldCup2026.ts')
+  const N = await src('data/flagNews.ts')
+  const { FLAG_NEWS_LATEST } = await src('data/flagNewsLatest.ts')
+  const { STRINGS, ROWS } = await src('data/atlasWhen.ts')
+  // Every World Cup team has an overview or blurb (never the fun-fact fallback).
+  assert.deepEqual(WORLD_CUP_2026.filter(team => !CODEX_SUMMARIES[team.code] && !WC_BLURB[team.code]).map(team => team.code), [])
+  const sets = {
+    'Codex overview': Object.values(CODEX_SUMMARIES),
+    'World Cup blurb': Object.values(WC_BLURB),
+    'Flag News': [FLAG_NEWS_LATEST.title, ...N.FLAG_NEWS.flatMap(n => [
+      n.title, n.body, n.oldLabel, n.newLabel, n.oldFlag && N.oldAltOf(n), n.newFlag && N.newAltOf(n),
+    ])],
+    'Atlas': ROWS.flatMap(r => [STRINGS[r[4]], ...r[5].map(c => STRINGS[c[0]])]),
+  }
+  for (const [set, texts] of Object.entries(sets)) assert.ok(texts.filter(Boolean).length > 0, `${set}: no texts found`)
+  const missing = Object.entries(sets).flatMap(([set, texts]) =>
+    [...new Set(texts.filter(Boolean))].filter(k => typeof DE.messages[k] !== 'string' || DE.messages[k] === k).map(k => `${set}: ${k}`))
+  assert.deepEqual(missing, [], 'add these to src/i18n/de/content.ts')
+  // Each is translated where it's shown.
+  for (const [f, re] of [
+    ['src/components/CodexCountry.tsx', /\{t\(entry\.summary\)\}/],
+    ['src/components/WorldCupScreen.tsx', /\{t\(summary\)\}/],
+    ['src/components/FlagNewsCard.tsx', /\{t\(n\.title\)\}/],
+    ['src/components/FlagNewsScreen.tsx', /\{t\(item\.title\)\}[\s\S]*\{t\(item\.body\)\}/],
+    ['src/components/FlagNewsScreen.tsx', /t\(item\.oldLabel\)[\s\S]*t\(item\.newLabel\)[\s\S]*alt=\{t\(oldAltOf\(item\)\)\}[\s\S]*alt=\{t\(newAltOf\(item\)\)\}/],
+    ['src/components/AtlasScreen.tsx', /\{t\(map\.hint\)\}[\s\S]*\{t\(c\.text\)\}/],
+  ]) assert.match(read(f), re, `${f} shows the text through t()`)
 })
 
 // ── Data text: country facts and tips (src/i18n/de/facts.ts) ───────────────

@@ -226,7 +226,7 @@ test('countries without official arms say so: unofficial ones are marked and nev
   for (const a of COATS_OF_ARMS) if (a.unofficial !== undefined) assert.equal(a.unofficial, true, a.code)
   // The Codex marks them.
   assert.match(read('src/components/CodexArms.tsx'), /arms\.unofficial &&/)
-  assert.match(read('src/components/CodexScreen.tsx'), /a\.unofficial && ' · unofficial'/)
+  assert.match(read('src/components/CodexScreen.tsx'), /a\.unofficial && t\('unofficial'\)/)
 })
 
 // ── Whose Arms? ───────────────────────────────────────────────────────────

@@ -1,14 +1,16 @@
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { LineIcon } from "./icons"
 import type { Quest } from "../profile/achievements"
-import { t, lang } from "../i18n"
+import { t, lang, num } from "../i18n"
 
 /* One quest in the quest log (./AchievementsScreen.tsx) and on the You tab's
    Quest log card: the badge's icon, its name, what to do, and a thin meter
    with "23/50". A one-step goal says "Not yet"; a finished one, the day it
-   unlocked. Compact (the You tab) leaves out what to do when there's a meter. */
+   unlocked. Compact (the You tab) leaves out what to do when there's a meter.
+   The words are translated here: the achievement's name and how-to
+   (data/achievements.ts marks them with msg()) and the meter's label
+   ("Best", a region). */
 
-const nf = new Intl.NumberFormat("en-US")
 const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : lang(), { day: "numeric", month: "short", year: "numeric" })
 
 function Face({ icon, state }: { icon: string; state: Quest["state"] }) {
@@ -33,7 +35,7 @@ export function QuestMeter({ have, need, label, done }: { have: number; need: nu
         <span style={{ display: "block", width: `${pct}%`, height: "100%", borderRadius: 2, background: done ? T.gold : ACCENT.learn }} />
       </span>
       <span style={{ flexShrink: 0, fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums", fontSize: 12, color: T.muted, whiteSpace: "nowrap" }}>
-        {label && <>{label} </>}{nf.format(have)}/{nf.format(need)}
+        {label && <>{t(label)} </>}{num(have)}/{num(need)}
       </span>
     </span>
   )
@@ -47,10 +49,10 @@ export default function QuestRow({ q, compact }: { q: Quest; compact?: boolean }
       <Face icon={a.icon} state={state} />
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-          <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, lineHeight: 1.4, color: T.text, overflowWrap: "anywhere" }}>{a.title}</span>
+          <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, lineHeight: 1.4, color: T.text, overflowWrap: "anywhere" }}>{t(a.title)}</span>
           {status && <span style={{ flexShrink: 0, fontSize: 12, color: state === "done" ? T.gold : T.dim, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{status}</span>}
         </div>
-        {!(compact && progress) && <span style={{ fontSize: 13, lineHeight: 1.5, color: T.muted, overflowWrap: "anywhere" }}>{a.how}</span>}
+        {!(compact && progress) && <span style={{ fontSize: 13, lineHeight: 1.5, color: T.muted, overflowWrap: "anywhere" }}>{t(a.how)}</span>}
         {progress && state !== "done" && <QuestMeter {...progress} />}
       </div>
     </div>

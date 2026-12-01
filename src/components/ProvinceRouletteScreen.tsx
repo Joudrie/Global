@@ -3,7 +3,7 @@ import type { SubFlag } from "../data/subdivisions"
 import { shuffleWithRng } from "../utils/prng"
 import { ADVANCE_MS, advanceTimer } from "../utils/autoAdvance"
 import {
-  ROULETTE_LIVES, STEP_LABEL, countryChoiceName, poolFlags, poolFromKey, poolKey, poolLabel, poolName, poolRegion, spinSteps, stepKinds,
+  ROULETTE_LIVES, STEP_LABEL, countryChoiceName, poolFlags, poolFromKey, poolKey, poolName, poolRegion, spinSteps, stepKinds,
 } from "../utils/subdivisionQuiz"
 import type { Pool, Step } from "../utils/subdivisionQuiz"
 import { T, ACCENT, tint } from "../ui/tokens"
@@ -269,7 +269,7 @@ function Result({ outcome, onBack, onAgain, onChange }:
     <>
       <ScreenHeader title={t("Province Roulette")} subtitle={t("Results")} onBack={onBack} />
       <div className="w-full max-w-sm mx-auto flex flex-col" style={{ padding: "4px 16px 32px", gap: 12 }}>
-        <ResultCard share={{ score: `${score} right`, details: [`${spins.length} ${spins.length === 1 ? "spin" : "spins"}`, poolLabel(pool)] }}>
+        <ResultCard share={{ score: t("{n} right", { n: score }), details: [t(["{n} spin", "{n} spins"], { n: spins.length }), poolName(pool)] }}>
           <ResultHeader icon={cleared ? "trophy" : score >= 10 ? "target" : "compass"} accent={cleared ? T.gold : A}
             eyebrow={poolName(pool)}
             title={cleared ? t("All {n} flags spun", { n: spins.length }) : t("{n} right", { n: score })}

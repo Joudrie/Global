@@ -24,7 +24,7 @@ export default function FlagNewsCard({ onOpen }: { onOpen: () => void }) {
         <span style={{ fontSize: 11, fontWeight: 600, color: T.muted }}>
           <span style={{ fontFamily: FONT.display, fontWeight: 700, color: ink(A) }}>{t("Flag News")}</span> · {localDate(n.date)}
         </span>
-        <span className="geo-display" style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3, color: T.text }}>{n.title}</span>
+        <span className="geo-display" style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3, color: T.text }}>{t(n.title)}</span>
       </span>
       {flagOk && (
         <img src={n.flag} alt="" loading="lazy" decoding="async" onError={() => setFlagOk(false)}

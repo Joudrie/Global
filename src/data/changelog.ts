@@ -5,10 +5,29 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
-    title: "Fun facts in German, and three flag tips fixed",
+    title: "A language button on every screen",
+    items: [
+      "Tap the A文 button at the top of any tab to switch language. It shows your region's flag, so an Austrian phone shows Austria's and a British one the UK's.",
+      "If your phone suggests German but Globalio is in English, a small dot and a one-time note point you to the switch.",
+      "Links ending in ?lang=de open Globalio straight in German, and every page's footer links to each language.",
+    ],
+  },
+  {
+    date: "2026-12-01",
+    title: "German, polished",
+    items: [
+      "Shared results, achievement names and the Quest log read fully in German, with German dates and numbers.",
+      "The same flag terms everywhere in German (Nordisches Kreuz, Andreaskreuz, Obereck), and long German titles no longer run under the counters on small phones.",
+    ],
+  },
+  {
+    date: "2026-12-01",
+    title: "Facts and stories in German, and a few fixes",
     items: [
       "Every country's fun fact and flag tip is now in German, in Quick Play, the Codex, Flag Gacha, Flashcards, Describe-It, Lookalikes and more.",
       "Fixed the tips for Iceland, Norway and Jamaica, which had their colours the wrong way round.",
+      "The Codex's country overviews, Flag News stories, World Cup team cards and Atlas clues are in German too.",
+      "Corrected two Codex overviews: Bosnia and Herzegovina has a short coast, and Cape Horn belongs to Chile, not Argentina.",
     ],
   },
   {

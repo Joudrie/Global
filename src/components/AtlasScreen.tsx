@@ -146,7 +146,7 @@ function Round({ map, daily = false, day, onFinish, onNext, onArchive }:
         <Tray>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, minHeight: 32 }}>
             {hint
-              ? <p style={{ margin: 0, fontSize: 13, color: T.text, display: "flex", gap: 6, lineHeight: 1.4 }}><Lightbulb size={16} color={ACC} style={{ flexShrink: 0, marginTop: 1 }} />{map.hint}</p>
+              ? <p style={{ margin: 0, fontSize: 13, color: T.text, display: "flex", gap: 6, lineHeight: 1.4 }}><Lightbulb size={16} color={ACC} style={{ flexShrink: 0, marginTop: 1 }} />{t(map.hint)}</p>
               : <>
                 <span style={{ fontSize: 14, fontWeight: 600, color: T.text }}>{t("What year was this map made?")}</span>
                 <button type="button" onClick={() => setHint(true)}
@@ -257,7 +257,7 @@ function Reveal({ map, guess, daily, day, onNext, onArchive }:
         <div style={{ fontSize: 13, fontWeight: 700, color: T.text, marginBottom: 6 }}>{map.referenceClues ? t("How to date it") : t("The clues in the ink")}</div>
         <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: T.text, display: "flex", flexDirection: "column", gap: 7, lineHeight: 1.45 }}>
           {map.clues.map((c, i) => (
-            <li key={i}>{c.text}{c.source && <> <a href={c.source} target="_blank" rel="noopener" aria-label={t("Historical source")} style={{ color: ACC }}><ExternalLink size={12} style={{ display: "inline", verticalAlign: "-1px" }} /></a></>}</li>
+            <li key={i}>{t(c.text)}{c.source && <> <a href={c.source} target="_blank" rel="noopener" aria-label={t("Historical source")} style={{ color: ACC }}><ExternalLink size={12} style={{ display: "inline", verticalAlign: "-1px" }} /></a></>}</li>
           ))}
         </ul>
       </div>

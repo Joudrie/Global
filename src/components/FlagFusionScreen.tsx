@@ -550,7 +550,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
     <>
       <ScreenHeader title={t("Flag Fusion")} subtitle={t("Results · {level}", { level: t(TIER_META[game.tier].label) })} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 520, padding: "4px 16px 32px", gap: 12 }}>
-        <ResultCard share={{ points: score, details: [`${full}/${played.length} flags solved`, TIER_META[game.tier].label], rounds: played.map(p => p.solved.length === PARTS.length) }}>
+        <ResultCard share={{ points: score, details: [t("{n}/{total} flags solved", { n: full, total: played.length }), t(TIER_META[game.tier].label)], rounds: played.map(p => p.solved.length === PARTS.length) }}>
           <ResultHeader icon={great ? "trophy" : "flag"} accent={great ? T.gold : ACC}
             eyebrow={beat ? t("New best") : t("{level} · best {n}", { level: t(TIER_META[game.tier].label), n: best })}
             title={t(["{n} point", "{n} points"], { n: score })}

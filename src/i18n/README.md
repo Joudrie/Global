@@ -39,7 +39,8 @@ Files:
 | `detect.ts` | Picking the language from the saved choice and the browser, the region's flag, `?lang=` links (pure, tested) |
 | `hint.ts` | The nudge towards the language button: browser languages, then the time zone (pure, tested) |
 | `zones.ts` | Time zones that hint at a language, keyed by language (Spanish and Portuguese wait for their language) |
-| `places.ts` | `countryName()`, `nameOf()`, `placeName()`, `capitalName()`, `localNames()` |
+| `places.ts` | `countryName()`, `nameOf()`, `placeName()`, `capitalName()`, `languageName()`, `localNames()` |
+| `countryCase.ts` | `nameIn()`, `caseOf()`: a country's name with its article, in the case a sentence needs |
 | `react.tsx` | `tr()`: `t()` with React elements in the placeholders |
 | `report.ts` | The "Report a translation" email |
 | `types.ts` | The dictionary types and `mergeParts()` |
@@ -85,7 +86,11 @@ Settings, Onboarding and the one-time notes on Today.
    by the exact English text, following `glossary-de.md`.
 4. Add the file to `CONVERTED` (or your batch's `BATCH_X` list) in `scripts/i18n.test.mjs`. The test fails until
    every `t("…")`, `msg("…")` and `tr("…")` in it has German, and checks the
-   placeholders match.
+   placeholders match. Keys that reach `t()` from data (a variable, not a
+   literal) go in its `DATA_KEYS`.
+   The same test keeps the German consistent: a part in `de/` may not
+   redefine a key that `de.ts` has (reuse the shell's wording instead), and a
+   key in two parts must have the same German in both.
 5. Once a game's whole screen is in German, add its registry id to `screens`
    in your batch file (the hook for an "English only" badge, `englishOnly()`).
 6. Check the screen at 320px in German: it runs about 30% longer.
@@ -94,12 +99,42 @@ Keep out of `t()`: analytics names (`countGameOpen`), storage keys, ids, and
 anything compared with data (`option === answer.name`). Translate only what's
 shown.
 
+The text a player shares from a result (`utils/resultShare.ts`) is in their
+language too: the game's title, "pts", the day and the details a game passes
+(`share={{ details: [t("best {n}", { n })] }}`). Its link and ids never change.
+
 ### Country names
 
 Use `nameOf(flag)` (or `countryName(code, englishName)`) wherever a country's
 name is shown. Logic keeps using codes and the English data. `placeName()` is
 for places keyed by English name (England, Greenland), `capitalName()` for
 capitals. Subdivisions, cities and historical flags stay English for now.
+
+Some German names take an article that changes with the case ("die Schweiz",
+"an die Schweiz", "von der Schweiz"; "der Iran", "den Iran", "dem Iran";
+"die Niederlande", "den Niederlanden"). Two ways to get it right:
+
+- Let the name stand alone: "Flagge: {country}", "Lösung: {country}",
+  "{country}: Die Flagge hat …". Never "Flagge von {country}", which breaks
+  for every name with an article. This is the default.
+- When the sentence really needs the name inside it, use
+  `nameIn(code, englishName, "nom" | "acc" | "dat", start?)` from
+  `countryCase.ts` (or `caseOf(flag, case)` for a FlagRecord). It returns
+  the name with its article in that case ("grenzt an die Schweiz", "größer
+  als der Iran") and the plain name for the rest, and is `countryName()` in
+  English. The case is the one the German sentence uses: keep the call next
+  to its key and in step with the German. Plural names (die USA, die
+  Niederlande) also change the verb, so never make a country the subject of
+  a verb on its own.
+
+### Language names
+
+`languageName({ name })` (in `places.ts`; also exported from
+`utils/languageQuiz.ts`) gives a language's name in the language in use,
+keyed by its English name ("German" → „Deutsch“). A language whose English
+name is also a place's is keyed `"<name> (language)"` ("Silesian (language)"
+→ „Schlesisch“, while "Silesian" stays free for the region), and the plain
+name is the fallback. Add a "(language)" key only when the two differ.
 
 Typed answers already accept the German and the English name, ignoring case,
 accents and umlauts (Österreich = Oesterreich = Osterreich), through

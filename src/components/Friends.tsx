@@ -96,7 +96,7 @@ function FriendRow({ f, onOpen }: { f: Friend; onOpen: () => void }) {
             {f.badge && <BadgeChip text={f.badge} />}
           </span>
           <span style={{ fontSize: 13, color: T.muted, overflowWrap: "anywhere" }}>{f.since ? friendHeadline(f.stats) : t("Friends now")}</span>
-          {news && <span style={{ fontSize: 12, color: T.dim, overflowWrap: "anywhere" }}>{t("Unlocked {achievement}", { achievement: news.title })} · {shortDate(new Date(news.at).toISOString())}</span>}
+          {news && <span style={{ fontSize: 12, color: T.dim, overflowWrap: "anywhere" }}>{t("Unlocked {achievement}", { achievement: t(news.title) })} · {shortDate(new Date(news.at).toISOString())}</span>}
         </span>
         <span aria-hidden style={{ display: "flex", flexShrink: 0 }}><LineIcon name="chevronright" size={16} color={T.dim} /></span>
       </button>

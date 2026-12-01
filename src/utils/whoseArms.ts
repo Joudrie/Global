@@ -167,10 +167,14 @@ const TITLE_KIND: [RegExp, string][] = [
   [/^Blue Sky with a White Sun$/, msg("Blue Sky with a White Sun")],
 ]
 
+/** The kind of thing the arms are ("Coat of arms", "Great Seal"), from their
+ *  English name, marked for t(); null when the name isn't one of these. */
+export const armsKind = (name: string): string | null => TITLE_KIND.find(([re]) => re.test(name))?.[1] ?? null
+
 /** armsTitle() in the language in use. English is armsTitle() itself. */
 export function armsTitleIn(a: Pick<CountryArms, "name" | "unofficial">): string {
   if (lang() === "en") return armsTitle(a)
-  const kind = TITLE_KIND.find(([re]) => re.test(a.name))?.[1]
+  const kind = armsKind(a.name)
   const title = kind ? t(kind) : a.name
   return a.unofficial ? t("{title} (unofficial)", { title }) : title
 }

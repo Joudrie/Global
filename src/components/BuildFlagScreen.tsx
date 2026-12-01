@@ -308,7 +308,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
           <FlagCanvas puzzle={puzzle} placed={placed} phase="result" onSlotClick={() => {}} />
 
           {/* Score */}
-          <ResultCard style={{ width: "100%" }} share={{ score: `${correct}/${total} bands`, details: [perfect ? "perfect" : null] }}>
+          <ResultCard style={{ width: "100%" }} share={{ score: t("{n}/{total} bands", { n: correct, total }), details: [perfect ? t("perfect") : null] }}>
             <ResultHeader icon={perfect ? "palette" : "buildflag"} accent={perfect ? T.green : ACC}
               title={t("{n} of {total} bands", { n: correct, total })}
               score={<>
