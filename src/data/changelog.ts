@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "A language button on every screen",
+    items: [
+      "Tap the A文 button at the top of any tab to switch language. It shows your region's flag, so an Austrian phone shows Austria's and a British one the UK's.",
+      "If your phone suggests German but Globalio is in English, a small dot and a one-time note point you to the switch.",
+      "Links ending in ?lang=de open Globalio straight in German, and every page's footer links to each language.",
+    ],
+  },
+  {
+    date: "2026-12-01",
     title: "German, polished",
     items: [
       "Shared results, achievement names and the Quest log read fully in German, with German dates and numbers.",

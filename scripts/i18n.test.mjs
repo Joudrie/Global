@@ -17,7 +17,10 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
 const src = f => import(path.join(ROOT, 'src', f))
 
 const I = await src('i18n/index.ts')
-const { detectLanguage, baseCode, LANGUAGE_KEY } = await src('i18n/detect.ts')
+const { detectLanguage, baseCode, regionFor, flagFor, langFromQuery, LANGUAGE_KEY, LANGUAGE_NOTE_KEY, LANGUAGE_OFFER_KEY, LANGUAGE_SHEET_KEY } = await src('i18n/detect.ts')
+const { LANGUAGES, OFFER_KEYS } = await src('i18n/languages.ts')
+const H = await src('i18n/hint.ts')
+const { ZONES, SHARED_ZONES } = await src('i18n/zones.ts')
 const P = await src('i18n/places.ts')
 const DE = (await src('i18n/de.ts')).default
 const { FLAGS } = await src('data/flags.ts')
@@ -397,7 +400,7 @@ test('t(): English is the key, German the entry, a missing one falls back to Eng
 
 test('the German dictionary loads lazily: English players download none of it', () => {
   assert.match(read('src/i18n/languages.ts'), /load: \(\) => import\("\.\/de"\)/)
-  for (const f of ['src/main.tsx', 'src/i18n/index.ts', 'src/i18n/languages.ts', 'src/i18n/places.ts', 'src/i18n/detect.ts']) {
+  for (const f of ['src/main.tsx', 'src/i18n/index.ts', 'src/i18n/languages.ts', 'src/i18n/places.ts', 'src/i18n/detect.ts', 'src/i18n/hint.ts', 'src/i18n/zones.ts']) {
     assert.doesNotMatch(read(f), /^import[^;]*from ["']\.\/de["']/m, `${f} imports the dictionary statically`)
   }
   // Loaded before the first render, so there's no flash of English.
@@ -425,13 +428,160 @@ test('detection: the browser languages pick German, never the country; a saved c
 test('the language choice stays on this device: not synced to the account, kept in a backup', async () => {
   const { isGameKey } = await src('utils/snapshot.ts')
   const { ruleFor } = await src('utils/mergeProgress.ts')
-  assert.equal(isGameKey('globalio_language'), false)
-  assert.equal(isGameKey('globalio_language_note'), false)
+  for (const k of [LANGUAGE_KEY, LANGUAGE_NOTE_KEY, LANGUAGE_OFFER_KEY, LANGUAGE_SHEET_KEY]) {
+    assert.ok(k.startsWith('globalio_language'), k)
+    assert.equal(isGameKey(k), false, k)
+    assert.equal(ruleFor(k)?.rule, 'device', k)
+  }
   assert.equal(isGameKey('globalio_onboarded'), true, 'other settings still sync')
-  assert.equal(ruleFor('globalio_language').rule, 'device')
-  // Detection reads only the browser's languages: no IP lookup, nothing sent.
+  // Detection reads only the browser's languages: no IP lookup, nothing sent,
+  // and never the time zone, so the time zone can't pick the language.
   const code = ['src/i18n/index.ts', 'src/i18n/detect.ts'].map(read).join('\n')
   assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|ipapi|geoip|timeZone/i)
+  // The nudge (hint.ts) reads the time zone on the device, and sends nothing.
+  const hint = ['src/i18n/hint.ts', 'src/i18n/zones.ts'].map(read).join('\n')
+  assert.match(hint, /Intl\.DateTimeFormat\(\)\.resolvedOptions\(\)\.timeZone/)
+  assert.doesNotMatch(hint, /fetch\(|XMLHttpRequest|sendBeacon|ipapi|geoip/i)
+})
+
+// ── The flag beside a language ─────────────────────────────────────────────
+
+test('the flag follows the region in the browser\'s languages: de-AT → Austria, else the language\'s own', () => {
+  assert.equal(regionFor('de', ['de-AT', 'en']), 'at')
+  assert.equal(regionFor('de', ['de_CH']), 'ch')
+  assert.equal(regionFor('de', ['de', 'de-LI']), 'li', 'the first tag in the language that names a region')
+  assert.equal(regionFor('en', ['de-AT', 'en-GB']), 'gb')
+  assert.equal(regionFor('zh', ['zh-Hant-TW']), 'tw', 'a script before the region')
+  assert.equal(regionFor('de', ['de-Latn-AT']), 'at')
+  assert.equal(regionFor('en', ['EN-ca']), 'ca')
+  assert.equal(regionFor('es', ['es-419']), null, 'Latin America is no country')
+  assert.equal(regionFor('en', ['en-001']), null, 'nor is the world')
+  assert.equal(regionFor('en', ['en-XA', 'en-ZZ']), null, 'test locales and placeholders')
+  assert.equal(regionFor('de', ['de-u-co-phonebk']), null, 'an extension is no region')
+  assert.equal(regionFor('en', ['en-x-ab']), null)
+  assert.equal(regionFor('de', ['de']), null)
+  assert.equal(regionFor('de', ['en-US']), null, 'another language\'s region doesn\'t count')
+  assert.equal(regionFor('de', null), null)
+  const flag = (code, browser) => flagFor(code, LANGUAGES.find(l => l.code === code).flag, browser)
+  for (const [code, browser, want] of [
+    ['de', ['de-AT'], 'at'], ['de', ['de-CH', 'fr-CH'], 'ch'], ['de', ['de-DE'], 'de'], ['de', ['de'], 'de'], ['de', ['en-US'], 'de'],
+    ['en', ['en-GB'], 'gb'], ['en', ['en-CA'], 'ca'], ['en', ['en-AU'], 'au'], ['en', ['en-NZ'], 'nz'], ['en', ['en-IE'], 'ie'],
+    ['en', ['en-US'], 'us'], ['en', ['en'], 'us'], ['en', ['de-AT'], 'us'], ['en', [], 'us'],
+  ]) assert.equal(flag(code, browser), want, `${code} with ${browser}`)
+})
+
+test('languageFlag() reads navigator.languages, and every language\'s own flag exists', () => {
+  const real = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  try {
+    Object.defineProperty(globalThis, 'navigator', { value: { languages: ['de-AT', 'en-GB'], language: 'de-AT' }, configurable: true })
+    assert.equal(I.languageFlag('de'), 'at')
+    assert.equal(I.languageFlag('en'), 'gb')
+    Object.defineProperty(globalThis, 'navigator', { value: { languages: ['en-US'], language: 'en-US' }, configurable: true })
+    assert.equal(I.languageFlag('de'), 'de')
+    assert.equal(I.languageFlag('en'), 'us')
+  } finally {
+    if (real) Object.defineProperty(globalThis, 'navigator', real)
+  }
+  for (const l of LANGUAGES) assert.ok(fs.existsSync(path.join(ROOT, 'public/flags', `${l.flag}.svg`)), `${l.code}: public/flags/${l.flag}.svg`)
+})
+
+// ── ?lang= links ───────────────────────────────────────────────────────────
+
+test('?lang= picks a language we speak, drops the parameter and keeps the rest of the address', () => {
+  const S = ['en', 'de']
+  const q = search => langFromQuery(search, S)
+  assert.deepEqual(q('?lang=de'), { code: 'de', search: '' })
+  assert.deepEqual(q('?lang=en'), { code: 'en', search: '' })
+  assert.deepEqual(q('?lang=DE'), { code: 'de', search: '' }, 'any case')
+  assert.deepEqual(q('?lang=de-AT'), { code: 'de', search: '' }, 'a regional tag counts as its language')
+  assert.deepEqual(q('?play=flagle&lang=de'), { code: 'de', search: '?play=flagle' })
+  assert.deepEqual(q('?lang=de&play=flagstudio&brief=1'), { code: 'de', search: '?play=flagstudio&brief=1' })
+  assert.deepEqual(q('?design=a%2Cb~c&lang=de&u=x'), { code: 'de', search: '?design=a%2Cb~c&u=x' }, 'the others stay exactly as written')
+  assert.deepEqual(q('?lang=xx'), { code: null, search: '' }, 'an unknown code is ignored, and dropped')
+  assert.deepEqual(q('?lang=&play=flagle'), { code: null, search: '?play=flagle' })
+  assert.deepEqual(q('?lang'), { code: null, search: '' })
+  assert.deepEqual(q('?lang=xx&lang=de'), { code: 'de', search: '' })
+  assert.deepEqual(q('?play=flagle'), { code: null, search: '?play=flagle' }, 'no lang: unchanged')
+  assert.deepEqual(q('?language=de'), { code: null, search: '?language=de' }, 'only lang itself')
+  assert.deepEqual(q(''), { code: null, search: '' })
+  // Read in initI18n, before the first render: saved as the choice, the
+  // address tidied with replaceState, and no reload.
+  const init = read('src/i18n/index.ts')
+  const body = init.slice(init.indexOf('export async function initI18n'), init.indexOf('export function chooseLanguage'))
+  assert.match(body, /linkedLanguage\(codes\)/)
+  assert.match(body, /write\(LANGUAGE_KEY, linked\)/)
+  assert.doesNotMatch(body, /reload\(/)
+  assert.match(init, /history\.replaceState\(window\.history\.state, "", pathname \+ link\.search \+ hash\)/)
+})
+
+// ── The nudge: browser languages, then the time zone ───────────────────────
+
+test('the nudge: a choice wins, the browser picks the language, the time zone only nudges', () => {
+  const S = ['en', 'de']
+  const d = (saved, browser, zone) => H.decideLanguage(saved, browser, zone, S)
+  // A saved choice: that language, no nudge, whatever the device says.
+  assert.deepEqual(d('en', ['de-AT'], 'Europe/Vienna'), { lang: 'en', auto: false, nudge: null })
+  assert.deepEqual(d('de', ['en-US'], 'America/New_York'), { lang: 'de', auto: false, nudge: null })
+  // The browser's languages decide; another one they list that we speak is the nudge.
+  assert.deepEqual(d(null, ['en-US', 'de-DE'], 'America/New_York'), { lang: 'en', auto: true, nudge: 'de' })
+  assert.deepEqual(d(null, ['en-GB', 'fr-FR', 'de'], null), { lang: 'en', auto: true, nudge: 'de' })
+  // The time zone never switches the language by itself, only nudges.
+  assert.deepEqual(d(null, ['en-US'], 'Europe/Berlin'), { lang: 'en', auto: true, nudge: 'de' })
+  assert.deepEqual(d(null, ['en-US'], 'Europe/Vienna'), { lang: 'en', auto: true, nudge: 'de' })
+  assert.deepEqual(d(null, ['en-US'], 'Europe/Busingen'), { lang: 'en', auto: true, nudge: 'de' })
+  assert.deepEqual(d(null, ['en-US'], 'America/New_York'), { lang: 'en', auto: true, nudge: null })
+  assert.deepEqual(d(null, ['en-US'], null), { lang: 'en', auto: true, nudge: null })
+  assert.deepEqual(d(null, ['fr-FR'], 'Europe/Paris'), { lang: 'en', auto: true, nudge: null }, 'French isn\'t here yet')
+  // Switzerland speaks four languages: German only if the browser names no other.
+  assert.deepEqual(d(null, ['en-US'], 'Europe/Zurich'), { lang: 'en', auto: true, nudge: 'de' })
+  assert.deepEqual(d(null, ['fr-CH', 'en'], 'Europe/Zurich'), { lang: 'en', auto: true, nudge: null })
+  assert.deepEqual(d(null, ['it-CH'], 'Europe/Zurich'), { lang: 'en', auto: true, nudge: null })
+  // Never English, never the one in use: German picked by the browser gets no
+  // nudge (the "Switch to English" note offers English).
+  assert.deepEqual(d(null, ['de-DE', 'en-US'], 'America/New_York'), { lang: 'de', auto: true, nudge: null })
+  assert.deepEqual(d(null, ['de-CH'], 'Europe/Berlin'), { lang: 'de', auto: true, nudge: null })
+  // The time zone can't change the language, wherever it is.
+  for (const zone of [null, 'Europe/Berlin', 'Europe/Zurich', 'America/Sao_Paulo', 'Asia/Tokyo'])
+    for (const browser of [['en-US'], ['de-AT'], ['fr-FR', 'de'], []])
+      assert.equal(d(null, browser, zone).lang, detectLanguage(null, browser, S).lang, `${zone} ${browser}`)
+})
+
+test('zones are data keyed by language: Spanish and Portuguese wait for their language', () => {
+  // Inert until the language is in LANGUAGES ...
+  assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Madrid', ['en', 'de']), null)
+  assert.equal(H.nudgeFor('en', ['en-US'], 'America/Sao_Paulo', ['en', 'de']), null)
+  // ... and live the day it is.
+  assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Madrid', ['en', 'de', 'es']), 'es')
+  assert.equal(H.nudgeFor('en', ['en-US'], 'America/Argentina/Salta', ['en', 'de', 'es']), 'es', 'a wildcard')
+  assert.equal(H.nudgeFor('en', ['en-US'], 'America/Buenos_Aires', ['en', 'de', 'es']), 'es', 'the older name Chrome reports')
+  assert.equal(H.nudgeFor('en', ['en-US'], 'America/Mexico_City', ['en', 'es']), 'es')
+  assert.equal(H.nudgeFor('en', ['en-US'], 'America/Bogota', ['en', 'es']), 'es')
+  assert.equal(H.nudgeFor('en', ['en-US'], 'America/Sao_Paulo', ['en', 'pt']), 'pt')
+  assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Lisbon', ['en', 'pt']), 'pt')
+  assert.equal(H.nudgeFor('es', ['es-MX'], 'America/Mexico_City', ['en', 'es']), null, 'already in use')
+  assert.equal(H.nudgeFor('en', ['en-US', 'es'], 'Europe/Berlin', ['en', 'de', 'es']), 'es', 'the browser\'s languages come before the time zone')
+  // Every zone is one Intl knows, under one language only; shared zones are listed.
+  const seen = new Map()
+  for (const [code, zones] of Object.entries(ZONES)) {
+    assert.match(code, /^[a-z]{2}$/)
+    for (const z of zones) {
+      assert.ok(!seen.has(z), `${z}: under ${seen.get(z)} and ${code}`)
+      seen.set(z, code)
+      if (z.endsWith('/*')) continue
+      assert.doesNotThrow(() => new Intl.DateTimeFormat('en', { timeZone: z }), z)
+    }
+  }
+  for (const z of SHARED_ZONES) assert.ok(seen.has(z), z)
+  assert.ok(ZONES.de.includes('Europe/Berlin') && ZONES.de.includes('Europe/Vienna') && ZONES.de.includes('Europe/Busingen'))
+})
+
+test('the "also available" note is written in its language: the dictionary\'s words, copied', async () => {
+  for (const l of LANGUAGES) {
+    if (!l.load) { assert.equal(l.offer, undefined, `${l.code}: English needs no offer`); continue }
+    const pack = (await src(`i18n/${l.code}.ts`)).default // what l.load() loads
+    assert.deepEqual(l.offer, OFFER_KEYS.map(k => pack.messages[k]), `${l.code}: languages.ts → offer must match its dictionary`)
+  }
+  assert.deepEqual(LANGUAGES.find(l => l.code === 'de').offer, ['Globalio gibt es auch auf Deutsch', 'Wechseln'])
 })
 
 // ── Country names ──────────────────────────────────────────────────────────

@@ -9,9 +9,20 @@ English text. German is the first; Spanish is next.
   dictionary: its text is the key, so English players download nothing extra.
 - A missing translation falls back to the English, never a blank or a key.
 - The language is picked once, before the first paint (`initI18n()` in
-  `src/main.tsx`): the saved choice (`globalio_language`) if there is one, else
-  the first of the browser's `navigator.languages` that Globalio speaks, else
-  English. Never the player's country, so nothing is looked up or sent.
+  `src/main.tsx`): a `?lang=de` link (saved as the choice, then removed from
+  the address bar; the content pages' footer links each language this way),
+  else the saved choice (`globalio_language`), else the first of the
+  browser's `navigator.languages` that Globalio speaks, else English. Never
+  the player's country, so nothing is looked up or sent.
+- The flag beside a language follows the region in `navigator.languages`
+  (`languageFlag()`: de-AT shows Austria's, en-GB the UK's), else the one in
+  `languages.ts`.
+- A player the browser picked for is nudged towards another language the
+  device suggests (`hint.ts`): one the browser also lists, else the time
+  zone's (`zones.ts`: Europe/Berlin → German). A dot on the top bar's
+  language button until the sheet is first opened, and a note on Today once,
+  written in that language. The time zone only nudges; it never picks the
+  language. English is never the nudge (the "Switch to English" note offers it).
 - Each language's dictionary is its own chunk, loaded before the first render
   (no flash of English). Switching language saves the choice and reloads.
 - `<html lang>` and the page title follow the language.
@@ -25,7 +36,9 @@ Files:
 | --- | --- |
 | `index.ts` | `t()`, `msg()`, `num()`, `localDate()`, `initI18n()`, `chooseLanguage()`, `englishOnly()` |
 | `languages.ts` | The list of languages (code, own name, flag, loader) |
-| `detect.ts` | Picking the language from the saved choice and the browser (pure, tested) |
+| `detect.ts` | Picking the language from the saved choice and the browser, the region's flag, `?lang=` links (pure, tested) |
+| `hint.ts` | The nudge towards the language button: browser languages, then the time zone (pure, tested) |
+| `zones.ts` | Time zones that hint at a language, keyed by language (Spanish and Portuguese wait for their language) |
 | `places.ts` | `countryName()`, `nameOf()`, `placeName()`, `capitalName()`, `languageName()`, `localNames()` |
 | `countryCase.ts` | `nameIn()`, `caseOf()`: a country's name with its article, in the case a sentence needs |
 | `react.tsx` | `tr()`: `t()` with React elements in the placeholders |
@@ -36,8 +49,9 @@ Files:
 | `de/games-a.ts` … `games-e.ts` | One file per batch of game screens (empty until translated) |
 | `glossary-de.md` | German game names, terms and style. Follow it. |
 
-The picker is `src/components/LanguagePicker.tsx` (Settings, Onboarding and
-the one-time note on Today).
+The picker is `src/components/LanguagePicker.tsx`: the "A文" button with the
+flag in the top bar of every main tab (it opens a sheet with every language),
+Settings, Onboarding and the one-time notes on Today.
 
 ## Adding a string
 
@@ -129,8 +143,12 @@ accents and umlauts (Österreich = Oesterreich = Osterreich), through
 
 ## Adding a language (Spanish, say)
 
-1. `languages.ts`: one entry, `{ code: "es", name: "Español", flag: "es", load: () => import("./es") }`.
-   The name is the language's own name; the flag is a `FlagImage` code.
+1. `languages.ts`: one entry, `{ code: "es", name: "Español", flag: "es", load: () => import("./es"), offer: [...] }`.
+   The name is the language's own name; the flag is a `FlagImage` code (a
+   player's own region replaces it: es-MX shows Mexico's). `offer` is the
+   "also available" note in the language, copied from its dictionary's
+   translations of `OFFER_KEYS` (the test checks the copy). Its time zones in
+   `zones.ts` start nudging the day the entry is added.
 2. `es.ts`: copy `de.ts`'s shape: `export default mergeParts([{ messages }, places, …])`.
    Start from the English keys in `de.ts` and its parts.
 3. `es/places.ts`: check `Intl.DisplayNames(["es"], { type: "region" })` for all
@@ -140,8 +158,8 @@ accents and umlauts (Österreich = Oesterreich = Osterreich), through
 5. Tests: copy the German blocks in `scripts/i18n.test.mjs` for Spanish.
 6. The About page note (`germanNote()` in `scripts/prerender.mjs`): add one for Spanish.
 
-Nothing else needs to change: detection, the picker, `t()` and the matcher
-read the list.
+Nothing else needs to change: detection, the picker, the top bar's button,
+the content pages' footer, `t()` and the matcher read the list.
 
 ## Rules for translators
 
