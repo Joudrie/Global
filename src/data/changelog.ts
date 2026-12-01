@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "Bhutan's happiness fact",
+    items: [
+      "Bhutan's fact now quotes its king correctly: in the 1970s he called Gross National Happiness more important than Gross National Product.",
+    ],
+  },
+  {
+    date: "2026-12-01",
     title: "Globalio em português",
     items: [
       "Globalio now speaks Brazilian Portuguese: every game, the Codex, the facts and the news. Phones set to Portuguese open in Portuguese, with Brazil's or Portugal's flag on the language button.",
