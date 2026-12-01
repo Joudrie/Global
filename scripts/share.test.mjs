@@ -18,7 +18,9 @@ const C = await src('utils/connections.ts')
 const { FLAGS } = await src('data/flags.ts')
 const { GAMES, REGISTRY, RENAMED, currentId } = await src('ui/registry.ts')
 
-const LINK = /https:\/\/globalio\.app\/\?play=([a-z]+)$/
+// A game's own page, or ?play= for the daily, Quick Play and old ids.
+const LINK = /https:\/\/globalio\.app\/(?:play\/([a-z]+)\/|\?play=([a-z]+))$/
+const linkId = m => m[1] ?? m[2]
 const lastLine = t => t.split('\n').at(-1)
 // Country names a text must never contain (whole words, so "Oman" doesn't
 // match "woman"). Short names like "Chad" are words too, so they're checked.
@@ -31,7 +33,7 @@ test('a share text: title, score line, squares, then a link to the same game', (
     '\u{1F30D} Globalio · Silhouette',
     '7/10 · 1,240 pts',
     `${RIGHT}${RIGHT}${WRONG}${RIGHT}${RIGHT}${RIGHT}${WRONG}${RIGHT}${RIGHT}${RIGHT}`,
-    'https://globalio.app/?play=silhouette',
+    'https://globalio.app/play/silhouette/',
   ])
 })
 
@@ -43,14 +45,14 @@ test('a daily names its day; empty details are left out', () => {
   assert.equal(shareDate('not a date'), 'not a date')
 })
 
-test('every game links to ?play=<its id> on globalio.app, and the app opens that id', () => {
+test('every game links to its page (or ?play=<id>) on globalio.app, and the app opens that id', () => {
   for (const g of [...GAMES, { id: 'daily' }, { id: 'quickplay' }, ...Object.keys(RENAMED).map(id => ({ id }))]) {
     const t = shareResultText({ id: g.id, title: g.title ?? g.id, score: 1, total: 2 })
     const m = LINK.exec(lastLine(t))
     assert.ok(m, `${g.id}: ${lastLine(t)}`)
-    assert.ok(['daily', 'quickplay'].includes(m[1]) || currentId(m[1]), `${g.id}: the app has no game for ?play=${m[1]}`)
+    assert.ok(['daily', 'quickplay'].includes(linkId(m)) || currentId(linkId(m)), `${g.id}: the app has no game for ${linkId(m)}`)
   }
-  assert.equal(gameLink('flagle'), 'https://globalio.app/?play=flagle')
+  assert.equal(gameLink('flagle'), 'https://globalio.app/play/flagle/')
 })
 
 test('the test site leaves share links on globalio.app', () => {
@@ -106,7 +108,7 @@ test('Daily Game: date, streak, squares and ?play=daily, and no flag names', () 
 test('Flagle: clue grid and guesses, never the answer', () => {
   const grid = ['\u{1F7E9}\u{2B1B}\u{1F7E9}\u{1F7E9}\u{2B1B}\u{1F7E9}\u{1F7E9}\u{1F7E8}', '\u{1F7E9}'.repeat(8)]
   const t = shareResultText({ id: 'flagle', title: 'Flagle', date: '2026-11-30', score: 2, total: 6, grid })
-  assert.deepEqual(t.split('\n'), ['\u{1F30D} Globalio · Flagle · Nov 30, 2026', '2/6', ...grid, 'https://globalio.app/?play=flagle'])
+  assert.deepEqual(t.split('\n'), ['\u{1F30D} Globalio · Flagle · Nov 30, 2026', '2/6', ...grid, 'https://globalio.app/play/flagle/'])
   const six = shareResultText({ id: 'flagle', title: 'Flagle', date: '2026-11-30', score: 'X', total: 6, grid: Array(6).fill('\u{2B1B}'.repeat(8)) })
   assert.ok(six.length <= SHARE_MAX, `${six.length}`)
   assert.equal(six.split('\n')[1], 'X/6')
@@ -122,7 +124,7 @@ test('Connections: its own grid, the puzzle number and the link, within the cap,
   const t = C.shareText(P, [...wrong, ...g], '\u{1F30D} Globalio Connections #61', gameLink('connections'), 3)
   assert.equal(t.split('\n').length, 1 + 1 + 10 + 1)
   assert.ok(t.length <= SHARE_MAX, `${t.length}`)
-  assert.equal(lastLine(t), 'https://globalio.app/?play=connections')
+  assert.equal(lastLine(t), 'https://globalio.app/play/connections/')
   assert.deepEqual(named(t), [])
 })
 

@@ -173,10 +173,11 @@ test('content pages: breadcrumbs on every hub, a share card on each country, Fla
   assert.equal(meta(built('flag-identifier'), 'property', 'og:image'), `${ORIGIN}/og/games/flagidentifier.jpg`)
 })
 
-test('share links: ?play= while PLAY_PAGES_LIVE is off, the game page when it is on', () => {
-  assert.equal(PLAY_PAGES_LIVE, false, 'stays off until globalio.app is deployed with the /play/ pages')
-  assert.match(read('src/utils/resultShare.ts'), /export const PLAY_PAGES_LIVE = false\n/)
-  assert.equal(gameLink('flagle'), `${ORIGIN}/?play=flagle`)
+test('share links: the game page while PLAY_PAGES_LIVE is on, ?play= when it is off', () => {
+  assert.equal(PLAY_PAGES_LIVE, true, 'globalio.app serves the /play/ pages')
+  assert.match(read('src/utils/resultShare.ts'), /export const PLAY_PAGES_LIVE = true\n/)
+  assert.equal(gameLink('flagle'), `${ORIGIN}/play/flagle/`)
+  assert.equal(gameLink('flagle', false), `${ORIGIN}/?play=flagle`)
   assert.equal(gameLink('flagle', true), `${ORIGIN}/play/flagle/`)
   for (const e of ALL) {
     const link = gameLink(e.id, true)
@@ -185,7 +186,7 @@ test('share links: ?play= while PLAY_PAGES_LIVE is off, the game page when it is
   }
   // No page for these: they keep the link the app opens.
   for (const id of ['daily', 'quickplay', 'citiesabroad', 'atlaswhen']) assert.equal(gameLink(id, true), `${ORIGIN}/?play=${id}`)
-  assert.match(shareResultText({ id: 'silhouette', title: 'Silhouette', score: 3, total: 5 }), /\nhttps:\/\/globalio\.app\/\?play=silhouette$/)
+  assert.match(shareResultText({ id: 'silhouette', title: 'Silhouette', score: 3, total: 5 }), /\nhttps:\/\/globalio\.app\/play\/silhouette\/$/)
 })
 
 test('the test site rebases /play/ pages, their links and their share cards onto /Global/', () => {

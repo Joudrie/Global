@@ -11,7 +11,7 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
 
 - Sean never merges by hand. When a PR is ready (build passes, checks green), merge it yourself
   (squash). Don't leave PRs waiting on him.
-- After merging, globalio.app publishes itself within about 15 minutes (see Deploys); check it.
+- After merging, start the globalio.app publish (see Deploys) and check the live site.
 
 ## Test site
 
@@ -26,8 +26,11 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
   (`.github/workflows/publish.yml`), because Global's own Pages site is the test site. Every 15 minutes
   it checks Global's `main` and publishes it if it changed; `deployed.txt` there (and
   https://globalio.app/version.txt) is the commit being served. "Run workflow" on it publishes at once.
-- So merging to `main` puts the work on the test site right away and on globalio.app within about
-  15 minutes. Sean wants finished work live right away (2026-10-08): after merging, check the live site
+- The schedule hasn't fired reliably, so after merging, start a publish straight away:
+  `gh api -X POST repos/Joudrie/Globalio/actions/workflows/publish.yml/dispatches -f ref=main`
+  (if Joudrie/Globalio isn't in the session, add it with add_repo first). The schedule is the backup.
+- So merging to `main` puts the work on the test site right away and on globalio.app within a few
+  minutes of that publish. Sean wants finished work live right away (2026-10-08): after merging, check the live site
   (version.txt, ads.txt, /about/, a 404).
 - Each publish ships everything on `main`, including other sessions' merged work. Only merge work that
   is finished; never leave half-done work on `main`.
