@@ -257,7 +257,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
     setDrop(false); setMaybe([])
     setAnswers(prev => [...prev, { correct: givenCode === a.code, given, givenCode }])
   }
-  const submitCountry = (c: FlagRecord) => submit(c.name, c.code)
+  const submitCountry = (c: FlagRecord) => submit(nameOf(c), c.code) // shown in the box as the player's language names it
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
     if (answered || !typed.trim()) return
@@ -269,7 +269,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
   const pick = (code: string) => {
     if (answered || locked.current) return
     setPicked(code)
-    submit(countryOf(code).name, code)
+    submit(nameOf(countryOf(code)), code)
   }
   const next = () => {
     if (!answered) return
@@ -300,7 +300,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
     </>
   )
 
-  const verdict = !answer ? "" : answer.correct ? t("Right") : t("It's {country}", { country: caseOf(country, "nom") })
+  const verdict = !answer ? "" : answer.correct ? t("Right") : t("It's {country}", { country: nameOf(country) })
   const question = t(ASK[a.kind])
 
   return (

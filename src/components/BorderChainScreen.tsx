@@ -58,12 +58,12 @@ function ChainGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
   const submit = (code: string) => {
     if (outcome) return
     setInput(""); setShowDrop(false); setErr(null); setMaybe([])
-    if (used.has(code)) { setErr(t("{a} is already in your route.", { a: IN(code, "nom", true) })); return }
+    if (used.has(code)) { setErr(t("{a} is already in your route.", { a: NAME(code) })); return }
     // A border only overseas or in disputed land is real, so don't deny it,
     // but routes keep to each country's own territory (EXTRA_BORDERS).
     const via = extraBorder(current, code)
     if (via) { setErr(t("{a} and {b} only meet {via}: routes here skip that border.", { a: IN(code, "nom", true), b: IN(current, "nom"), via: t(via) })); return }
-    if (!neighborsOf(current).includes(code)) { setErr(t("{a} doesn't border {b}.", { a: IN(code, "nom", true), b: IN(current, "acc") })); return }
+    if (!neighborsOf(current).includes(code)) { setErr(t("{a} doesn't border {b}.", { a: IN(code, "dat"), b: IN(current, "dat") })); return }
     const next = [...chain, code]
     setChain(next)
     if (code === puzzle.target) setOutcome("win")

@@ -317,7 +317,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
   }
   const submitCountry = (c: FlagRecord) => {
     const j = judgeTyped(c.name, share, view)
-    submit(c.name, c.code, j.correct, j.lookalike)
+    submit(nameOf(c), c.code, j.correct, j.lookalike) // shown in the box as the player's language names it
   }
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -330,7 +330,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
   const pick = (code: string) => {
     if (answered || locked.current) return
     setPicked(code)
-    submit(countryOf(code).name, code, code === share.code, false)
+    submit(nameOf(countryOf(code)), code, code === share.code, false)
   }
   const next = () => {
     if (!answered) return
@@ -354,8 +354,8 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
 
   const twin = answer?.lookalike && answer.givenCode ? countryOf(answer.givenCode) : null
   const verdict = !answer ? "" : answer.correct
-    ? (twin ? t("Right · +{n}. It's {country}, but {twin}'s pie looks the same.", { n: answer.points, country: caseOf(country, "nom"), twin: caseOf(twin, "dat") }) : t("Right · +{n}", { n: answer.points }))
-    : t("It's {country}", { country: caseOf(country, "nom") })
+    ? (twin ? t("Right · +{n}. It's {country}, but {twin}'s pie looks the same.", { n: answer.points, country: nameOf(country), twin: caseOf(twin, "dat") }) : t("Right · +{n}", { n: answer.points }))
+    : t("It's {country}", { country: nameOf(country) })
   const strikeLine = answer && !answer.correct ? (strikes >= STRIKES ? t("Third strike: game over.") : t("Strike {n} of {total}.", { n: strikes, total: STRIKES })) : ""
   const hint = t(REGION_IN[country.region])
   const spoken = share.slices.map(s => `${view === "names" ? sliceName(s) : familyText(s.family)} ${pctText(s.pct)}`).join(", ")

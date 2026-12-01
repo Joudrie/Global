@@ -180,7 +180,10 @@ export default function LanguageQuizScreen({ onBack }: Props) {
               <button key={choice.code} onClick={() => handleAnswer(i)} disabled={answered}
                 className="py-4 px-3 rounded-xl font-semibold text-sm transition-all active:scale-95"
                 style={{ background: tone ? tone.wash : T.surface, border: `1.5px solid ${tone ? tone.border : T.line}`, color: tone ? tone.ink : T.text, cursor: answered ? "default" : "pointer" }}>
-                <div className="flex items-center justify-center gap-1.5" style={{ fontSize: 14, fontWeight: 700 }}>{languageName(choice)}<AnswerMark verdict={verdict} size={14} /></div>
+                {/* German names run long ("Altkirchenslawisch"): they break with a hyphen rather than spill. */}
+                <div className="flex items-center justify-center gap-1.5" style={{ fontSize: 14, fontWeight: 700 }}>
+                  <span style={{ minWidth: 0, hyphens: "auto", overflowWrap: "break-word" }}>{languageName(choice)}</span><AnswerMark verdict={verdict} size={14} />
+                </div>
               </button>
             )
           })}

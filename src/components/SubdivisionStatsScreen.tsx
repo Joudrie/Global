@@ -5,7 +5,7 @@ import type { AppState } from "../utils/storage"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import FlagImage from "./FlagImage"
-import { t, num } from "../i18n"
+import { t, num, lang } from "../i18n"
 import { countryName } from "../i18n/places"
 
 interface Props { state: AppState; onBack: () => void }
@@ -55,7 +55,8 @@ export default function SubdivisionStatsScreen({ state, onBack }: Props) {
   }
 
   // ── Country bar graph for a continent ────────────────────────────────────────
-  const countries = countriesWithSubs(continent)
+  // A to Z by the name shown (the data is A to Z in English).
+  const countries = countriesWithSubs(continent).sort((a, b) => countryName(a.code, a.name).localeCompare(countryName(b.code, b.name), lang()))
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
       <ScreenHeader title={t(continent)} subtitle={t("subdivision completion by country")} onBack={() => setContinent(null)} />

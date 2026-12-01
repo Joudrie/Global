@@ -45,10 +45,10 @@ const messages: PackPart["messages"] = {
   "Missed:": "Verpasst:",
   "You played": "Deine Runden",
   "You said {country}.": "Deine Antwort: {country}.",
-  "It's {country}": "Gesucht war {country}", // nominative
-  "It was {country}": "Gesucht war {country}", // nominative
+  "It's {country}": "Lösung: {country}", // the name alone
+  "It was {country}": "Lösung: {country}", // the name alone
   "Flag of {country}": "Flagge von {country}", // dative
-  "{n} pts": "{n} Punkte",
+  "{n} pts": "{n} Punkte",
   "Worth {n} points.": "{n} Punkte möglich.",
   "Correct!": "Richtig!",
   "✓ Correct!": "✓ Richtig!",
@@ -56,13 +56,13 @@ const messages: PackPart["messages"] = {
   "Archive": "Archiv",
   "New": "Neu",
   "Show": "Anzeigen",
-  "Not sure": "Weiß nicht",
+  "Not sure": "Nicht sicher", // not "Weiß nicht": Weiß is a colour on the same grid
   "None": "Nichts",
   "Start over": "Neu anfangen",
   "Retry": "Erneut laden",
   "Country": "Land",
   "Other": "Sonstige",
-  "{pct}%": "{pct} %",
+  "{pct}%": "{pct} %",
   "{country}?": "{country}?",
   "5,000+": "über 5.000",
 
@@ -96,9 +96,9 @@ const messages: PackPart["messages"] = {
   "in disputed Western Sahara": "in der umstrittenen Westsahara",
 
   // ── Border Path ─────────────────────────────────────────────────────────
-  "{a} is already in your route.": "{a} ist schon auf deiner Route.", // a: nominative, sentence start
+  "{a} is already in your route.": "{a}: schon auf deiner Route.", // the name alone
   "{a} and {b} only meet {via}: routes here skip that border.": "{a} und {b} grenzen nur {via} aneinander: Routen hier lassen diese Grenze aus.", // a, b: nominative
-  "{a} doesn't border {b}.": "{a} grenzt nicht an {b}.", // a: nominative, b: accusative
+  "{a} doesn't border {b}.": "Keine Grenze zwischen {a} und {b}.", // a, b: dative
   "Connected": "Verbunden",
   "Connected!": "Verbunden!",
   "Gave up": "Aufgegeben",
@@ -122,8 +122,8 @@ const messages: PackPart["messages"] = {
   "Countries that don't share the border": "Länder ohne gemeinsame Grenze",
   "Which one does {not} border": "Welches Land grenzt {not} an", // then "{country}?" in the accusative
   "NOT": "NICHT",
-  "✓ Right: {odd} doesn't border {target}": "✓ Richtig: {odd} grenzt nicht an {target}", // odd: nominative, target: accusative
-  "✗ {picked} borders {target}. The odd one out is {odd}.": "✗ {picked} grenzt an {target}. Der Nicht-Nachbar ist {odd}.", // picked, odd: nominative; target: accusative
+  "✓ Right: {odd} doesn't border {target}": "✓ Richtig: keine Grenze zwischen {odd} und {target}", // odd, target: dative
+  "✗ {picked} borders {target}. The odd one out is {odd}.": "✗ {picked} und {target} sind Nachbarn. Lösung: {odd}.", // picked (sentence start), target: nominative; odd alone
 
   // ── Atlas ───────────────────────────────────────────────────────────────
   "Daily map · {day}": "Tageskarte · {day}",
@@ -197,7 +197,7 @@ const messages: PackPart["messages"] = {
   "Obscure & similar-looking — Basque, Georgian, Welsh…": "Selten & zum Verwechseln ähnlich – Baskisch, Georgisch, Walisisch …",
   "Ancient & dead languages — Latin, Sanskrit, Gothic…": "Alte & tote Sprachen – Latein, Sanskrit, Gotisch …",
   "{n} of {total} languages": "{n} von {total} Sprachen",
-  "{pct}% correct": "{pct} % richtig",
+  "{pct}% correct": "{pct} % richtig",
   "Show original script": "Originalschrift zeigen",
   "Aa Show Latin alphabet": "Aa Lateinische Umschrift",
   "✓ Correct — {language}": "✓ Richtig – {language}",
@@ -376,11 +376,11 @@ const messages: PackPart["messages"] = {
   "Yiddish": "Jiddisch",
 
   // ── Spoken Here ─────────────────────────────────────────────────────────
-  "Czech 95%": "Tschechisch 95 %",
-  "German 90%": "Deutsch 90 %",
+  "Czech 95%": "Tschechisch 95 %",
+  "German 90%": "Deutsch 90 %",
   "Families only": "Nur Familien",
   "Type it": "Eintippen",
-  "4 choices": "4 Antworten",
+  "4 choices": "4 zur Auswahl",
   "It's in Europe.": "Das Land liegt in Europa.",
   "It's in Africa.": "Das Land liegt in Afrika.",
   "It's in Asia.": "Das Land liegt in Asien.",
@@ -406,11 +406,11 @@ const messages: PackPart["messages"] = {
   "People who use both": "Menschen, die beide nutzen",
   "No known relatives": "Keine bekannten Verwandten",
   "Language family": "Sprachfamilie",
-  "Right · +{n}. It's {country}, but {twin}'s pie looks the same.": "Richtig · +{n}. Gesucht war {country}, aber das Diagramm von {twin} sieht genauso aus.", // country: nominative, twin: dative
+  "Right · +{n}. It's {country}, but {twin}'s pie looks the same.": "Richtig · +{n}. Lösung: {country}, aber das Diagramm von {twin} sieht genauso aus.", // country alone, twin: dative
   "Right · +{n}": "Richtig · +{n}",
   "Third strike: game over.": "Dritter Fehler: Spiel vorbei.",
   "Strike {n} of {total}.": "Fehler {n} von {total}.",
-  "{level} · {right}/{target} right · {score} pts": "{level} · {right}/{target} richtig · {score} Pkt.",
+  "{level} · {right}/{target} right · {score} pts": "{level} · {right}/{target} richtig · {score} Pkt.",
   "Right answers": "Richtige Antworten",
   "Which country? {languages}. {measure}. Worth {n} points.": "Welches Land? {languages}. {measure}. {n} Punkte möglich.",
   "The country's languages": "Die Sprachen des Landes",
@@ -444,8 +444,8 @@ const messages: PackPart["messages"] = {
   "Languages spoken": "Gesprochene Sprachen",
   "{measure}, {year} {kind}": "{measure}, {kind} {year}",
   "From {year}, {n} years ago.": "Stand {year}, vor {n} Jahren.",
-  "People could name more than one language, so the shares add up to more than 100%.": "Mehrfachnennungen waren möglich, daher ergeben die Anteile zusammen über 100 %.",
-  "Shares of the {pct}% who answered.": "Anteile unter den {pct} %, die geantwortet haben.",
+  "People could name more than one language, so the shares add up to more than 100%.": "Mehrfachnennungen waren möglich, daher ergeben die Anteile zusammen über 100 %.",
+  "Shares of the {pct}% who answered.": "Anteile unter den {pct} %, die geantwortet haben.",
   // Language families (data/languageShares.ts), shown part by part: "Romance · Indo-European"
   "Afro-Asiatic": "Afroasiatisch",
   "Arawakan": "Arawak",
@@ -500,12 +500,12 @@ const messages: PackPart["messages"] = {
   "A survey of adults. Italian here includes the regional languages many speak beside it.": "Eine Umfrage unter Erwachsenen. Italienisch umfasst hier auch die Regionalsprachen, die viele daneben sprechen.",
   "The census left out northern Kosovo and many Serbs and Roma boycotted it, so their languages are undercounted.": "Die Volkszählung ließ den Norden des Kosovo aus, und viele Serben und Roma boykottierten sie; ihre Sprachen sind daher zu niedrig erfasst.",
   "A survey of adults.": "Eine Umfrage unter Erwachsenen.",
-  "Romanian includes the 46% who called it Moldovan.": "Rumänisch umfasst die 46 %, die es Moldauisch nannten.",
+  "Romanian includes the 46% who called it Moldovan.": "Rumänisch umfasst die 46 %, die es Moldauisch nannten.",
   "A survey of adults; the Netherlands' census does not ask about language.": "Eine Umfrage unter Erwachsenen; die niederländische Volkszählung fragt nicht nach der Sprache.",
-  "Shares of the 87% who gave a mother tongue.": "Anteile unter den 87 %, die eine Muttersprache angegeben haben.",
+  "Shares of the 87% who gave a mother tongue.": "Anteile unter den 87 %, die eine Muttersprache angegeben haben.",
   "Most ethnic Albanians boycotted this census.": "Die meisten ethnischen Albaner boykottierten diese Volkszählung.",
   "The last census to ask about language. Other includes people who did not answer.": "Die letzte Volkszählung mit einer Frage zur Sprache. „Sonstige“ schließt Menschen ein, die nicht geantwortet haben.",
-  "A survey of adults. Catalan includes Valencian (4%).": "Eine Umfrage unter Erwachsenen. Katalanisch umfasst Valencianisch (4 %).",
+  "A survey of adults. Catalan includes Valencian (4%).": "Eine Umfrage unter Erwachsenen. Katalanisch umfasst Valencianisch (4 %).",
   "A survey of adults; Sweden records no languages.": "Eine Umfrage unter Erwachsenen; Schweden erfasst keine Sprachen.",
   "Ukraine has held no census since 2001.": "Die Ukraine hat seit 2001 keine Volkszählung mehr abgehalten.",
   "England and Wales only (nine in ten of the UK). English includes Welsh as a main language in Wales.": "Nur England und Wales (neun Zehntel des Vereinigten Königreichs). Englisch schließt Walisisch als Hauptsprache in Wales ein.",
@@ -517,10 +517,10 @@ const messages: PackPart["messages"] = {
   "Other is mostly the languages of the highland minorities.": "„Sonstige“ sind meist die Sprachen der Minderheiten im Hochland.",
   "Hindi counts the many languages the census files under it, such as Bhojpuri.": "Hindi umfasst die vielen Sprachen, die die Volkszählung darunter führt, etwa Bhojpuri.",
   "Other is mostly Kazakh and Russian.": "„Sonstige“ sind vor allem Kasachisch und Russisch.",
-  "Shares of households. Cebuano includes the 16% who called it Bisaya.": "Anteile der Haushalte. Cebuano umfasst die 16 %, die es Bisaya nannten.",
+  "Shares of households. Cebuano includes the 16% who called it Bisaya.": "Anteile der Haushalte. Cebuano umfasst die 16 %, die es Bisaya nannten.",
   "The language spoken most often at home, by residents aged 5 and over.": "Die zu Hause am häufigsten gesprochene Sprache, bei Einwohnern ab 5 Jahren.",
   "Thai includes Isan, Northern and Southern Thai.": "Thai umfasst Isan sowie Nord- und Süd-Thai.",
-  "Tetum is Tetun Prasa (30.6%) and Tetun Terik (6.1%).": "Tetum ist Tetun Prasa (30,6 %) und Tetun Terik (6,1 %).",
+  "Tetum is Tetun Prasa (30.6%) and Tetun Terik (6.1%).": "Tetum ist Tetun Prasa (30,6 %) und Tetun Terik (6,1 %).",
   "A survey of people aged 20 and over.": "Eine Umfrage unter Menschen ab 20 Jahren.",
   "A survey; Turkey's census has not asked about language since 1965.": "Eine Umfrage; die türkische Volkszählung fragt seit 1965 nicht mehr nach der Sprache.",
   "Other is every language besides English and French.": "„Sonstige“ sind alle Sprachen außer Englisch und Französisch.",
@@ -530,10 +530,10 @@ const messages: PackPart["messages"] = {
 
   // ── Whose Arms? ─────────────────────────────────────────────────────────
   "Well-known countries": "Bekannte Länder",
-  "Any country, one region": "Jedes Land, eine Region",
+  "Any country, one region": "Länder einer Region",
   "Type the country": "Land eintippen",
   "Start Easy: well-known countries": "Leicht starten: bekannte Länder",
-  "Start Medium: any country, one region": "Mittel starten: jedes Land, eine Region",
+  "Start Medium: any country, one region": "Mittel starten: Länder einer Region",
   "Start Hard: type the country": "Schwer starten: Land eintippen",
   "Whose coat of arms?": "Wessen Wappen?",
   "Whose emblem?": "Wessen Emblem?",
@@ -647,7 +647,7 @@ const messages: PackPart["messages"] = {
   "You typed “{given}”": "Du hast „{given}“ getippt",
   "{n} traced so far · Best {best}": "Bisher {n} erkannt · Rekord {best}",
   "Trace this flag's lineage — which modern country is it?": "Folge dem Stammbaum dieser Flagge – welches heutige Land ist es?",
-  "Guess now for {n} pts · reveal a newer flag to lower it": "Jetzt raten für {n} Pkt. · eine neuere Flagge aufdecken senkt den Wert",
+  "Guess now for {n} pts · reveal a newer flag to lower it": "Jetzt raten für {n} Pkt. · eine neuere Flagge aufdecken senkt den Wert",
   "Reveal the next flag, for fewer points": "Nächste Flagge aufdecken, für weniger Punkte",
   "reveal": "aufdecken",
   "How to answer": "Antwortart",
@@ -715,8 +715,8 @@ const messages: PackPart["messages"] = {
   "Name the flag from its clues": "Erkenne die Flagge an den Hinweisen",
   "No image — name the flag from its description. Each wrong guess reveals another clue.": "Kein Bild – erkenne die Flagge an ihrer Beschreibung. Jeder falsche Tipp deckt einen weiteren Hinweis auf.",
   "✓ {country} — +{n}": "✓ {country} – +{n}",
-  "✗ It was {country}": "✗ Gesucht war {country}", // nominative
-  "Type a country name or code…": "Land oder Ländercode eingeben …",
+  "✗ It was {country}": "✗ Lösung: {country}", // the name alone
+  "Type a country name or code…": "Land oder Code eingeben …",
   "{n} more clues on a wrong guess": { one: "Noch ein Hinweis bei einem falschen Tipp", other: "Noch {n} Hinweise bei falschen Tipps" },
 
   // ── Colours (Describe-It, Flag Identifier): as nouns, so capitalised ─────
@@ -792,7 +792,7 @@ const messages: PackPart["messages"] = {
   "+{n} bonus pulls for connecting your email": "+{n} Bonus-Ziehungen fürs Verbinden deiner E-Mail",
   "Sign in to get {n} bonus pulls": "Melde dich an für {n} Bonus-Ziehungen",
   "View collection →": "Zur Sammlung →",
-  "Back to pulls": "Zurück zum Ziehen",
+  "Back to pulls": "Zum Ziehen",
   // What each regional album is (data/gachaAlbums.ts about)
   "One of the 50 US states.": "Einer der 50 US-Bundesstaaten.",
   "One of Canada's 10 provinces and 3 territories.": "Eine von Kanadas 10 Provinzen und 3 Territorien.",
@@ -809,13 +809,13 @@ const messages: PackPart["messages"] = {
   "Colours": "Farben",
   "Details": "Details",
   "Matches": "Treffer",
-  "{total} flags to search": "{total} Flaggen zum Durchsuchen",
+  "{total} flags to search": "Suche in {total} Flaggen",
   "Fits {count} flags": { one: "Passt auf {count} Flagge", other: "Passt auf {count} Flaggen" },
   "No flag fits everything": "Keine Flagge passt auf alles",
   "{count} close": "{count} ähnlich",
   "{count} of other kinds": "{count} anderer Art",
-  "{count} more are close": { one: "{count} weitere ist ähnlich", other: "{count} weitere sind ähnlich" },
-  "Of the Codex's {codex} so far": "Von bislang {codex} Codex-Flaggen",
+  "{count} more are close": { one: "{count} weitere ähnlich", other: "{count} weitere ähnlich" },
+  "Of the Codex's {codex} so far": "von {codex} im Codex",
   "Steps": "Schritte",
   "{step} (answered)": "{step} (beantwortet)",
   "Step 1 of 4 · optional": "Schritt 1 von 4 · optional",
@@ -1018,7 +1018,7 @@ const messages: PackPart["messages"] = {
   "Learn a flag and its country lights up — forever": "Lerne eine Flagge, und ihr Land leuchtet auf – für immer",
   "World map: {n} countries learned": { one: "Weltkarte: {n} Land gelernt", other: "Weltkarte: {n} Länder gelernt" },
   "{n} / {total} countries lit up": "{n} / {total} Länder leuchten",
-  "{pct}% of the world": "{pct} % der Welt",
+  "{pct}% of the world": "{pct} % der Welt",
   "lit": "leuchtet",
   "{n} / {total} subdivision flags learned": "{n} / {total} Regionalflaggen gelernt",
   "subdivision completion by country": "Fortschritt bei Regionen nach Land",

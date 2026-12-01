@@ -13,7 +13,6 @@ import { ROUNDS, TYPE_MULTIPLIER, LINEAGE_FIELD, judgeLineage, lineageChain, loa
 import type { LineageMode } from "../utils/lineage"
 import { t, msg, num } from "../i18n"
 import { countryName } from "../i18n/places"
-import { nameIn } from "../i18n/countryCase"
 
 interface Props { onBack: () => void }
 
@@ -24,7 +23,6 @@ const nameOf = (code: string) => FLAGS.find(f => f.code === code)?.name ?? code
 // Choices and answers are English names (compared as data); shown in the language in use.
 const CODE_OF = new Map(FLAGS.map(f => [f.name, f.code]))
 const shownName = (name: string) => countryName(CODE_OF.get(name) ?? "", name)
-const nameAs = (name: string) => nameIn(CODE_OF.get(name) ?? "", name, "nom")
 
 // Countries with a deep enough flag history to form a lineage. The chain
 // reads oldest → … → modern, capped to keep the board readable (lineageChain).
@@ -215,7 +213,7 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
   // What the answer card says.
   const headline = !result ? "" : result.correct
     ? t("{country} · +{n} pts", { country: shownName(round.name), n: num(result.pts) })
-    : result.near ? t("Almost — it's spelled {country}", { country: shownName(round.name) }) : t("It was {country}", { country: nameAs(round.name) })
+    : result.near ? t("Almost — it's spelled {country}", { country: shownName(round.name) }) : t("It was {country}", { country: shownName(round.name) })
   const subline = !result ? "" : result.correct
     ? (result.misspelt ? t("Right — it's spelled {country}", { country: shownName(round.name) }) : "")
     : (result.mode === "type" && !result.gaveUp && !result.near ? t("You typed “{given}”", { given: result.given }) : "")
@@ -228,7 +226,7 @@ function LineageGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
       <ScreenHeader title={t("Lineage")} subtitle={t("{n} traced so far · Best {best}", { n: traced, best: num(best) })} onBack={onBack}
         right={<HeaderStat accent={A}>{idx + 1} / {ROUNDS}</HeaderStat>} />
       <div aria-live="polite" style={srOnly}>
-        {result ? `${result.correct ? t("Right") : t("Wrong")}. ${headline}.` : t("Worth {n} points.", { n: worth })}
+        {result ? `${result.correct ? t("Right") : t("Wrong")}. ${headline}.` : t("Worth {n} points.", { n: num(worth) })}
       </div>
 
       <div className="flex flex-col items-center px-4 gap-4 pb-8">

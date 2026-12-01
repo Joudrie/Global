@@ -9,6 +9,9 @@
 // The case is the one the German sentence uses (the English has none), so a
 // call reads nameIn(code, name, "acc") next to the key it fills. Keep each
 // sentence's case in step with its German in src/i18n/de/games-c.ts.
+// Plural names (die Niederlande, die USA) also change the verb, so a German
+// sentence never makes one country the subject of a verb on its own: it says
+// "Lösung: Niederlande" or "Keine Grenze zwischen {a} und {b}" instead.
 import { lang } from "./index"
 import { countryName } from "./places"
 

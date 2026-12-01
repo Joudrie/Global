@@ -110,8 +110,8 @@ function OddBorderGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         {answered && (
           <p role="status" style={{ textAlign: "center", fontSize: 13, fontWeight: 600, color: ink(picked === round.odd ? T.green : T.danger) }}>
             {picked === round.odd
-              ? t("✓ Right: {odd} doesn't border {target}", { odd: IN(round.odd, "nom", true), target: IN(round.target, "acc") })
-              : t("✗ {picked} borders {target}. The odd one out is {odd}.", { picked: IN(picked!, "nom", true), target: IN(round.target, "acc"), odd: IN(round.odd, "nom") })}
+              ? t("✓ Right: {odd} doesn't border {target}", { odd: IN(round.odd, "dat"), target: IN(round.target, "dat") })
+              : t("✗ {picked} borders {target}. The odd one out is {odd}.", { picked: IN(picked!, "nom", true), target: IN(round.target, "nom"), odd: NAME(round.odd) })}
           </p>
         )}
         {answered && (

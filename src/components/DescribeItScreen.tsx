@@ -9,7 +9,6 @@ import { HeaderStat, ResultCard, ResultHeader, ResultDots, PrimaryButton, Second
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { nameOf } from "../i18n/places"
 import { t, num } from "../i18n"
-import { caseOf } from "../i18n/countryCase"
 
 interface Props { onBack: () => void }
 
@@ -147,7 +146,7 @@ function DescribeItGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
             <div className="w-full max-w-sm px-4 py-3 rounded-xl"
               style={{ background: T.surface, border: `1px solid ${tint(result.correct ? T.green : T.danger, 0.4)}` }}>
               <p className="text-sm font-bold" style={{ color: result.correct ? T.green : T.danger }}>
-                {result.correct ? t("✓ {country} — +{n}", { country: nameOf(round.target), n: scores[scores.length - 1] }) : t("✗ It was {country}", { country: caseOf(round.target, "nom") })}
+                {result.correct ? t("✓ {country} — +{n}", { country: nameOf(round.target), n: scores[scores.length - 1] }) : t("✗ It was {country}", { country: nameOf(round.target) })}
               </p>
             </div>
             <PrimaryButton onClick={next} accent={ACCENT.play} style={{ maxWidth: 384 }}>
