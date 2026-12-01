@@ -170,7 +170,7 @@ const part: PackPart = {
     "{n} right, and never three misses.": { one: "{n} acerto, sem nunca chegar a três erros.", other: "{n} acertos, sem nunca chegar a três erros." },
     "A new best from here.": "Novo recorde aqui!",
     "Three misses after {n} spins.": { one: "Três erros depois de {n} giro.", other: "Três erros depois de {n} giros." },
-    "Right": "Certo",
+    "Hits": "Acertos",
     "Spins": "Giros",
     "Spin again": "Girar de novo",
     "Spin somewhere else": "Girar em outro lugar",
