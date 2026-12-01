@@ -692,7 +692,7 @@ const part: PackPart = {
     // BH Bahrain
     "Red with a white band at the hoist ending in five white points. Qatar is similar but maroon, longer and with nine points.":
       "Roja con una franja blanca junto al asta que termina en cinco puntas blancas. La de Catar es parecida, pero granate, más alargada y con nueve puntas.",
-    "Bahrain struck oil in 1932, the first discovery in the Persian Gulf outside Iran.":
+    "Bahrain struck oil in 1932, the first discovery on the Arab side of the Persian Gulf.":
       "Baréin encontró petróleo en 1932: fue el primer hallazgo en la orilla árabe del golfo Pérsico.",
     // IR Iran
     "Horizontal green-white-red with the Allah emblem and \"Allahu Akbar\" inscribed on the borders.":
@@ -892,7 +892,7 @@ const part: PackPart = {
     "The Panama Canal, opened in 1914, lets ships cross between the Atlantic and Pacific without sailing around South America.":
       "El canal de Panamá, inaugurado en 1914, permite a los barcos pasar del Atlántico al Pacífico sin rodear Sudamérica.",
     // PY Paraguay
-    "Horizontal red-white-blue — the only flag in the world with different emblems on each side.":
+    "Horizontal red-white-blue — the only national flag with different emblems on each side.":
       "Franjas horizontales roja, blanca y azul: la única bandera nacional con un emblema distinto en cada cara.",
     "Paraguay is one of the few countries where most people speak an indigenous language: Guaraní, official alongside Spanish.":
       "Paraguay es uno de los pocos países donde la mayoría de la gente habla una lengua indígena: el guaraní, oficial junto con el español.",
