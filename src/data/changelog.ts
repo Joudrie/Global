@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "German opens faster",
+    items: [
+      "Globalio auf Deutsch now opens with about half the download: the menus and games load first, and the facts follow a moment later.",
+      "Numbers and dates follow your region, so Austria and Switzerland see their own formats.",
+    ],
+  },
+  {
+    date: "2026-12-01",
     title: "A language button on every screen",
     items: [
       "Tap the A文 button at the top of any tab to switch language. It shows your region's flag, so an Austrian phone shows Austria's and a British one the UK's.",
