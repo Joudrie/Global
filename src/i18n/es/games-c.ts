@@ -47,8 +47,8 @@ const messages: PackPart["messages"] = {
   "Check": "Comprobar",
   "Right": "Correcto",
   "Wrong": "Incorrecto",
-  "Right:": "Correcto:",
-  "Missed:": "Fallo:",
+  "Right:": "Aciertos:",
+  "Missed:": "Fallos:",
   "You played": "Tus rondas",
   "You said {country}.": "Tu respuesta: {country}.",
   "It's {country}": "Respuesta correcta: {country}", // the name alone
@@ -398,7 +398,7 @@ const messages: PackPart["messages"] = {
   "Each pie is one country's languages, from its latest census or survey, and says what year it's from. Easy and medium name the languages; hard shows only their families.": "Cada gráfico circular muestra los idiomas de un país según su último censo o encuesta, con el año. En fácil y medio se ven los idiomas; en difícil, solo sus familias.",
   "Answer": "Respuesta",
   "Typing scores double. Ten right before three strikes wins.": "Escribir da el doble de puntos. Ganas con diez aciertos antes de tres fallos.",
-  "Start {level}": "Empezar en {level}",
+  "Start {level}": "Empezar: {level}",
   ", only the families are shown": ", solo se muestran las familias",
   ", best {n}": ", récord: {n}",
   "Hard: only the families are shown.": "Difícil: solo se muestran las familias.",
@@ -415,7 +415,7 @@ const messages: PackPart["messages"] = {
   "Language family": "Familia lingüística",
   "Right · +{n}. It's {country}, but {twin}'s pie looks the same.": "Correcto · +{n}. Respuesta: {country}, pero el gráfico de {twin} es igual.", // country alone, twin: with article
   "Right · +{n}": "Correcto · +{n}",
-  "Third strike: game over.": "Tercer fallo: fin del juego.",
+  "Third strike: game over.": "Tercer fallo: fin de la partida.",
   "Strike {n} of {total}.": "Fallo {n} de {total}.",
   "{level} · {right}/{target} right · {score} pts": "{level} · {right}/{target} aciertos · {score}\u00a0pts",
   "Right answers": "Respuestas correctas",
@@ -436,7 +436,7 @@ const messages: PackPart["messages"] = {
   "Ten right": "Diez aciertos",
   "Three strikes": "Tres fallos",
   "Out of countries": "No quedan países",
-  "You made it: {n} points": "Lo lograste: {n} puntos",
+  "You made it: {n} points": "¡Lo lograste! {n} puntos",
   "Out with {n} right": { one: "Terminaste con {n} acierto", other: "Terminaste con {n} aciertos" },
   "{strikes} · best {best}": "{strikes} · récord: {best}",
   "No strikes": "Sin fallos",
@@ -1020,7 +1020,7 @@ const messages: PackPart["messages"] = {
   "Picture unavailable": "Imagen no disponible",
   "Sources:": "Fuentes:",
   "Every story is checked against at least two sources. Spot a mistake, or a flag change we missed? {link}": "Cada noticia se verifica con al menos dos fuentes. ¿Viste un error o un cambio de bandera que se nos escapó? {link}",
-  "Tell us": "Avísanos",
+  "Tell us": "Escríbenos",
 
   // ── Progress Map and Subdivision Stats ──────────────────────────────────
   "Learn a flag and its country lights up — forever": "Aprende una bandera y su país se ilumina para siempre",

@@ -122,9 +122,9 @@ const part: PackPart = {
     "Doctored": "Falsificada",
     "Correct": "Auténtica",
     "Correct flag": "Bandera auténtica",
-    "Swipe {right} if the flag is correct, {left} if it's been doctored.": "Desliza a la {right} si la bandera es auténtica y a la {left} si está falsificada.",
-    "right": "derecha",
-    "left": "izquierda",
+    "Swipe {right} if the flag is correct, {left} if it's been doctored.": "Desliza {right} si la bandera es auténtica y {left} si está falsificada.",
+    "right": "a la derecha",
+    "left": "a la izquierda",
     // What was doctored (data/fakeFlags.ts: short, then reason). Spot the Error
     // shows the reasons too (games-b.ts): keep them identical there.
     "The crest was centred": "El escudo estaba centrado",
@@ -201,8 +201,8 @@ const part: PackPart = {
     "last played": "jugado la última vez",
     "best {n}": "récord: {n}",
     "Best {n}": "Récord: {n}",
-    "Best —": "Récord: —",
-    "Last played": "Última vez",
+    "Best —": "Récord: –",
+    "Last played": "Última partida",
     "{n} of {total} strikes": "{n} de {total} fallos",
     // {answer} is the bare name: it stands alone or after "se escribe".
     "Right — it's spelled {answer} · +{points}": "Correcto: se escribe {answer} · +{points}",
@@ -234,8 +234,8 @@ const part: PackPart = {
     "{n} strikes · best {best}": { one: "{n} fallo · récord: {best}", other: "{n} fallos · récord: {best}" },
     "{n} points · best {best}": "{n} puntos · récord: {best}",
     "You learned": "Lo que aprendiste",
-    "Right:": "Acierto:",
-    "Missed:": "Fallo:",
+    "Right:": "Aciertos:",
+    "Missed:": "Fallos:",
     "is": "es",
     "Change difficulty": "Cambiar dificultad",
     // Abroad's two switches, Countries and Cities
@@ -363,7 +363,7 @@ const part: PackPart = {
     "Date unknown": "Fecha desconocida",
     "{from} — Present": "{from} — hoy",
     "Previous flag": "Bandera anterior",
-    "Next flag": "Bandera siguiente",
+    "Next flag": "Siguiente bandera",
     "Previous emblem": "Emblema anterior",
     "Next emblem": "Emblema siguiente",
     "↑ Current flag": "↑ Bandera actual",
