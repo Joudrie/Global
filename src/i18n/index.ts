@@ -9,8 +9,9 @@
 //
 // A missing translation falls back to the English, never a blank or a key.
 // The language is chosen once, before the first paint (initI18n() in
-// main.tsx); switching language saves the choice and reloads the page, so
-// nothing has to re-render live. How to add strings and languages:
+// main.tsx), from a ?lang= link, the saved choice or the browser; switching
+// language saves the choice and reloads the page, so nothing has to
+// re-render live. How to add strings and languages:
 // src/i18n/README.md.
 //
 // No library: this is ~150 lines, needs no build step, and keeps the first
@@ -18,7 +19,7 @@
 // gender and select rules we don't use yet.
 import type { LanguagePack, Message } from "./types"
 import { LANGUAGES, SOURCE } from "./languages"
-import { LANGUAGE_KEY, LANGUAGE_NOTE_KEY, detectLanguage } from "./detect"
+import { LANGUAGE_KEY, LANGUAGE_NOTE_KEY, LANGUAGE_OFFER_KEY, LANGUAGE_SHEET_KEY, detectLanguage, flagFor, langFromQuery } from "./detect"
 
 export type { LanguagePack, Message } from "./types"
 export { LANGUAGES } from "./languages"
@@ -116,12 +117,27 @@ export function englishOnly(id: string): boolean {
 
 /** True when the language was picked from the browser, not chosen. */
 export const pickedAutomatically = () => auto && current !== SOURCE
+/** True when the player chose the language (in the app or with a ?lang= link). */
+export const languageChosen = () => !auto
 
 function read(key: string): string | null {
   try { return localStorage.getItem(key) } catch { return null }
 }
 function write(key: string, value: string) {
   try { localStorage.setItem(key, value) } catch { /* private mode: the choice lasts this visit */ }
+}
+
+/** The browser's languages, most preferred first: what every site is told. */
+export function browserLanguages(): readonly string[] {
+  try { return navigator.languages?.length ? navigator.languages : [navigator.language] } catch { return [] /* no navigator */ }
+}
+
+/** The flag to show beside a language (FlagImage code): the player's own
+ *  region's when their browser's languages name one for it (de-AT → Austria,
+ *  de-CH → Switzerland, en-GB → the UK), else the language's own from
+ *  languages.ts. Read on the device: nothing is looked up or sent. */
+export function languageFlag(code: string): string {
+  return flagFor(code, LANGUAGES.find(l => l.code === code)?.flag ?? code, browserLanguages())
 }
 
 /** The language the player chose, if they did. */
@@ -131,15 +147,41 @@ export const savedLanguage = () => read(LANGUAGE_KEY)
 export const languageNoteSeen = () => read(LANGUAGE_NOTE_KEY) === "1"
 export const markLanguageNoteSeen = () => write(LANGUAGE_NOTE_KEY, "1")
 
+/** The languages the "also available" note on Today has offered (hint.ts). */
+const offered = () => (read(LANGUAGE_OFFER_KEY) ?? "").split(",").filter(Boolean)
+export const languageOffered = (code: string) => offered().includes(code)
+export const markLanguageOffered = (code: string) => write(LANGUAGE_OFFER_KEY, [...new Set([...offered(), code])].join(","))
+/** Has the player opened the language sheet? Its button's dot goes then. */
+export const languageSheetOpened = () => read(LANGUAGE_SHEET_KEY) === "1"
+export const markLanguageSheetOpened = () => write(LANGUAGE_SHEET_KEY, "1")
+
+/** A ?lang=de link (the content pages' footer, a shared link) chooses the
+ *  language, as picking it in Settings would. The parameter leaves the
+ *  address bar straight away, so a refresh or a copied link doesn't carry it;
+ *  the others (?play=) stay. An unknown code is dropped and ignored. */
+function linkedLanguage(codes: readonly string[]): string | null {
+  try {
+    const { pathname, search, hash } = window.location
+    const link = langFromQuery(search, codes)
+    if (link.search !== search) window.history.replaceState(window.history.state, "", pathname + link.search + hash)
+    return link.code
+  } catch {
+    return null /* not a browser */
+  }
+}
+
 /**
  * Pick the language and load its dictionary, before the first paint (an
  * await in main.tsx), so a German player never sees a flash of English.
  * Never throws: if the dictionary can't load, the app opens in English.
  */
 export async function initI18n(): Promise<void> {
-  let browser: readonly string[] = []
-  try { browser = navigator.languages?.length ? navigator.languages : [navigator.language] } catch { /* no navigator */ }
-  const found = detectLanguage(read(LANGUAGE_KEY), browser, LANGUAGES.map(l => l.code))
+  const codes = LANGUAGES.map(l => l.code)
+  // A ?lang= link is saved as the player's choice before anything is read,
+  // so it holds on the next visit too; no reload needed, the app isn't up yet.
+  const linked = linkedLanguage(codes)
+  if (linked) { write(LANGUAGE_KEY, linked); write(LANGUAGE_NOTE_KEY, "1") }
+  const found = detectLanguage(linked ?? read(LANGUAGE_KEY), browserLanguages(), codes)
   const language = LANGUAGES.find(l => l.code === found.lang)
   auto = found.auto
   if (language?.load) {
@@ -156,6 +198,7 @@ export function chooseLanguage(code: string) {
   if (!LANGUAGES.some(l => l.code === code)) return
   write(LANGUAGE_KEY, code)
   write(LANGUAGE_NOTE_KEY, "1")
+  auto = false // a choice: no more nudges towards the language button
   if (code === current) return
   try { window.location.reload() } catch { /* not a browser */ }
 }

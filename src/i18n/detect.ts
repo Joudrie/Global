@@ -1,7 +1,10 @@
-// Which language to show: the player's own choice if they made one, else the
-// first of the browser's languages that Globalio speaks, else English. It reads
-// only navigator.languages (what the browser already tells every site), never
-// the player's country, so it needs no lookup and sends nothing anywhere.
+// Which language to show: a ?lang= link or the player's own choice if they
+// made one, else the first of the browser's languages that Globalio speaks,
+// else English. It reads only navigator.languages (what the browser already
+// tells every site), never the player's country or time zone, so it needs no
+// lookup and sends nothing anywhere. (The time zone only ever adds a nudge
+// towards the language button: ./hint.ts.) The flag beside a language follows
+// the region in the same list (de-AT → Austria).
 //
 // Pure functions, so scripts/i18n.test.mjs can check them without a browser.
 
@@ -37,4 +40,71 @@ export function detectLanguage(saved: string | null | undefined, browser: readon
     if (supported.includes(code)) return { lang: code, auto: true }
   }
   return { lang: fallback, auto: true }
+}
+
+/** The languages the one-time "Globalio gibt es auch auf Deutsch" note on
+ *  Today has offered ("de", or "de,es"): each is offered once (hint.ts). */
+export const LANGUAGE_OFFER_KEY = "globalio_language_offer"
+/** Set once the player has opened the language sheet: the top bar's language
+ *  button stops showing its dot (hint.ts). */
+export const LANGUAGE_SHEET_KEY = "globalio_language_sheet"
+
+// ISO 3166's user-assigned codes (AA, QM–QZ, XA–XZ, ZZ) name no country:
+// test locales ("en-XA") and placeholders have no flag to show.
+const NOT_A_COUNTRY = /^(aa|q[m-z]|x[a-z]|zz)$/
+
+/**
+ * The region a browser names for a language, lower case: "de-AT" → "at",
+ * "zh-Hant-TW" → "tw", from the first of its languages in that language that
+ * names one. Null when none does, or the region isn't a country ("es-419",
+ * Latin America; "en-001", the world).
+ */
+export function regionFor(code: string, browser: readonly string[] | null | undefined): string | null {
+  for (const tag of browser ?? []) {
+    const parts = String(tag ?? "").trim().split(/[-_]/)
+    if (parts[0].toLowerCase() !== code) continue
+    for (const part of parts.slice(1)) {
+      if (part.length === 1) break // an extension or private use ("-u-…", "-x-…")
+      const region = part.toLowerCase()
+      if (/^[a-z]{2}$/.test(region) && !NOT_A_COUNTRY.test(region)) return region
+    }
+  }
+  return null
+}
+
+/** The flag beside a language: the player's own region's when the browser
+ *  names one for it (de-AT → Austria, en-GB → the UK, en-CA → Canada), else
+ *  `fallback`, the language's own flag (languages.ts). */
+export const flagFor = (code: string, fallback: string, browser: readonly string[] | null | undefined) =>
+  regionFor(code, browser) ?? fallback
+
+/** "%20" and "+" both read as a space in a query, as URLSearchParams has it. */
+function decodeParam(s: string): string {
+  try { return decodeURIComponent(s.replace(/\+/g, " ")) } catch { return s }
+}
+
+/**
+ * A link that names a language ("globalio.app/?lang=de", as the content
+ * pages' footer links): the language, when Globalio speaks it ("DE" and
+ * "de-AT" count as "de"), and the query without it. Every lang parameter is
+ * dropped, known or not; the others stay exactly as they were written
+ * (?play=, ?design=…). `search` is location.search; when it has no lang
+ * parameter it comes back unchanged.
+ */
+export function langFromQuery(search: string, supported: readonly string[]): { code: string | null; search: string } {
+  const query = String(search ?? "")
+  const parts = query.replace(/^\?/, "").split("&")
+  let code: string | null = null
+  let found = false
+  const keep = parts.filter(part => {
+    const eq = part.indexOf("=")
+    if (decodeParam(eq < 0 ? part : part.slice(0, eq)) !== "lang") return true
+    found = true
+    const value = baseCode(decodeParam(eq < 0 ? "" : part.slice(eq + 1)))
+    if (!code && supported.includes(value)) code = value
+    return false
+  })
+  if (!found) return { code: null, search: query }
+  const rest = keep.filter(Boolean)
+  return { code, search: rest.length ? `?${rest.join("&")}` : "" }
 }

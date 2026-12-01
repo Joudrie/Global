@@ -617,6 +617,10 @@ const messages: Dictionary = {
   // ── Language picker and notes (LanguagePicker.tsx, i18n/report.ts) ───────
   "Language": "Sprache",
   "Globalio in your language": "Globalio auf Deutsch",
+  // The one-time note on Today for an English player whose device suggests
+  // German, shown in German: copied into languages.ts (LANGUAGES → offer).
+  "Globalio is also available in your language": "Globalio gibt es auch auf Deutsch",
+  "Switch to this language": "Wechseln",
   "Close": "Schließen",
   "This translation is new.": "Globalio auf Deutsch ist neu.",
   "We translated it with care, with help from AI, and we keep checking it.": "Wir haben sorgfältig übersetzt, auch mit Hilfe von KI, und prüfen die Texte laufend nach.",

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspens
 import { t, msg, localDate } from "../i18n"
 import { tr } from "../i18n/react"
 import { nameOf } from "../i18n/places"
-import { AutoLanguageNote } from "./LanguagePicker"
+import { AutoLanguageNote, LanguageButton, LanguageOffer, preloadLanguageSheet } from "./LanguagePicker"
 import { LAST_UPDATED } from "virtual:changelog-latest"
 import type { ComponentType, MouseEvent, ReactNode } from "react"
 import { FLAGS } from "../data/flags"
@@ -144,6 +144,7 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
     const early = () => {
       loadPlayTab().catch(() => { /* fetched again when opened */ })
       loadMakerSlides().catch(() => { /* an empty slide */ })
+      preloadLanguageSheet()
       off()
     }
     const off = () => { window.removeEventListener("pointerdown", early, true); window.removeEventListener("keydown", early, true) }
@@ -176,20 +177,27 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
   return (
     <div className="carto-paper" style={{ position: "fixed", inset: 0, maxWidth: 720, margin: "0 auto", display: "flex", flexDirection: "column", zIndex: 1, background: T.bg }}>
 
-      {/* ── Shared header: wordmark · live streak · system actions ── */}
-      <header style={{ position: "relative", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 18px 6px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-          <EarthLogo size={26} />
-          <h1 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 22, letterSpacing: "0.01em", margin: 0 }}>
+      {/* ── Shared header: wordmark · live streak · system actions ──
+          The wordmark gives way when the buttons need its room (a phone
+          under ~375px, a long streak, a longer label): its box is one 44px
+          line high, so the name wraps onto a second line out of sight and
+          the globe stays. The heading is still read out. The side padding
+          matches the page's 16px, so the globe lines up with the cards. */}
+      <header style={{ position: "relative", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 16px 6px" }}>
+        <div style={{ flex: "1 1 auto", minWidth: 0, height: 44, overflow: "hidden", display: "flex", flexWrap: "wrap", alignItems: "center", alignContent: "flex-start", columnGap: 9 }}>
+          <span style={{ height: 44, display: "flex", alignItems: "center" }}><EarthLogo size={26} /></span>
+          <h1 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 22, letterSpacing: "0.01em", margin: "0 8px 0 0", whiteSpace: "nowrap" }}>
             Globalio<span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>: {t("learn every flag in the world")}</span>
           </h1>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
           {/* The streak, small and always on top — Today's big celebration is gone */}
-          <div role="img" aria-label={t("Day streak: {n}", { n: streak })} style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 999, background: T.surface, border: `1px solid ${tint(T.amber, 0.45)}` }}>
+          <div role="img" aria-label={t("Day streak: {n}", { n: streak })} style={{ display: "flex", alignItems: "center", gap: 4, padding: "5px 8px", borderRadius: 999, background: T.surface, border: `1px solid ${tint(T.amber, 0.45)}` }}>
             <FlameIcon size={13} color={T.amber} strokeWidth={1.7} />
             <span style={{ fontFamily: FONT.mono, fontWeight: 600, fontSize: 14, color: T.amber, letterSpacing: "-0.02em" }}>{streak}</span>
           </div>
+          {/* The language, findable without reading a word: "A文" and the flag (./LanguagePicker.tsx) */}
+          <LanguageButton onFail={() => onNavigate("settings")} />
           <HeaderAvatar onOpen={() => handleTab("you")} active={tab === "you"} />
           <button onClick={() => onNavigate("settings")} aria-label={t("Settings")} className="geo-tap"
             style={{ width: 44, height: 44, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -277,6 +285,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
   return (
     <div className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <AutoLanguageNote />
+      <LanguageOffer />
       {intro}
 
       <PatchNotesStrip onOpen={() => onNavigate("patchnotes")} />

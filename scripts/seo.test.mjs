@@ -207,3 +207,17 @@ test('the test site rebases /play/ pages, their links and their share cards onto
   assert.ok(games.includes('<a class="play" href="/Global/?play=flagle"'))
   assert.match(read('scripts/test-site.mjs'), /\|og\/\|play\/\|/)
 })
+
+test('every content page and the 404 end with a language line: each language in itself, opening the app with ?lang=', async () => {
+  const { LANGUAGES } = await import(path.join(ROOT, 'src/i18n/languages.ts'))
+  const line = dir => LANGUAGES.map(l => `<a href="${dir}?lang=${l.code}" lang="${l.code}" hreflang="${l.code}">${l.name}</a>`).join('<span aria-hidden="true"> · </span>')
+  const want = `<nav class="langs" aria-label="Language">${line('/')}</nav>`
+  assert.ok(want.includes('>English</a>') && want.includes('>Deutsch</a>'))
+  const notFound = fs.readFileSync(path.join(DIST, '404.html'), 'utf8')
+  for (const [p, html] of [...['flags', 'flags/fr', 'historical', 'games', 'play/flagle', 'flag-maker', 'about', 'contact', 'whats-new'].map(p => [p, built(p)]), ['404', notFound]]) {
+    const footer = html.slice(html.indexOf('<footer>'), html.indexOf('</footer>'))
+    assert.ok(footer.includes(want), `/${p}: the language line in the footer`)
+  }
+  // The test site opens its own copy of the app.
+  assert.ok(built('about', TEST).includes(`<nav class="langs" aria-label="Language">${line('/Global/')}</nav>`))
+})

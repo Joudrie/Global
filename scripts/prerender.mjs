@@ -53,6 +53,12 @@ const { GAMES, GAME_COUNT, TOOLS, REGISTRY } = await import(path.join(ROOT, 'src
 // The German note on the translation, for the About page (the same words as
 // Settings → Language in the app: src/components/LanguagePicker.tsx).
 const { default: DE } = await import(path.join(ROOT, 'src/i18n/de.ts'))
+// Every language the app speaks, for the footer's language line: each opens
+// the app in that language (?lang=, read by initI18n in src/i18n/index.ts).
+const { LANGUAGES } = await import(path.join(ROOT, 'src/i18n/languages.ts'))
+function languageLine() {
+  return LANGUAGES.map(l => `<a href="/?lang=${l.code}" lang="${l.code}" hreflang="${l.code}">${esc(l.name)}</a>`).join('<span aria-hidden="true"> · </span>')
+}
 // Tools with their own landing page link there from /games/.
 const TOOL_PAGE = { flagidentifier: '/flag-identifier/', flagnews: '/flag-news/' }
 // Each game's tagline, how to play and genre for its /play/<id>/ page.
@@ -296,6 +302,8 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   footer{margin-top:48px;padding-top:18px;border-top:1px solid #DDCEAF;font-size:13px;color:#5F726D}
   footer a{margin-right:14px;color:#5F726D;display:inline-block;white-space:nowrap;padding:4px 0}
   footer .credit a{margin-right:0;display:inline;padding:0}
+  footer .langs{margin:0 0 14px}
+  footer .langs a{margin-right:0}
   @media (max-width:520px){h1{font-size:28px}.entry .thumb{width:72px}.entry .entry{flex-direction:column;gap:8px}}
 </style>
 </head>
@@ -311,6 +319,7 @@ ${body}
 <footer>
   <p><a href="/">Play Globalio</a><a href="/flags/">Country flags</a><a href="/historical/">Historical flags</a><a href="/identity/">Identity flags</a><a href="/games/">Games</a><a href="/flag-maker/">Flag maker</a><a href="/flag-identifier/">Flag identifier</a></p>
   <p><a href="/?play=patchnotes">What's new</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
+  <nav class="langs" aria-label="Language">${languageLine()}</nav>
   <p class="credit">© Globalio. Flags, names and dates are researched from Wikipedia, Wikimedia Commons and official sources. Spot a mistake? <a href="/contact/">Tell us</a>.</p>
   <p class="muted">Last updated ${formatDate(LAST_UPDATED)}. New games every month.</p>
 </footer>
