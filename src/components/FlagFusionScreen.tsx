@@ -31,7 +31,7 @@ const FLASH_MS = 900     // how long a wrong box shows red before it clears
 
 const TIER_META: Record<Tier, { label: string; sample: string; color: string }> = {
   easy:   { label: msg("Easy"),   sample: msg("Famous flags"), color: T.green },
-  medium: { label: msg("Medium"), sample: msg("Better known"), color: T.gold },
+  medium: { label: msg("Medium"), sample: msg("Lesser known"), color: T.gold },
   hard:   { label: msg("Hard"),   sample: msg("Obscure flags"), color: T.danger },
 }
 

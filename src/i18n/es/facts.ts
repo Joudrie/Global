@@ -219,7 +219,7 @@ const part: PackPart = {
     "Slovenia was the first former Yugoslav republic to join both NATO and the EU.":
       "Eslovenia fue la primera antigua república yugoslava en entrar tanto en la OTAN como en la UE.",
     // ES Spain
-    "Horizontal red-yellow-red, the yellow twice as wide, with the Spanish coat of arms set towards the hoist.":
+    "Horizontal red-yellow-red, the yellow twice as wide, with the national coat of arms set towards the hoist.":
       "Franjas horizontales roja, amarilla y roja, la amarilla el doble de ancha, con el escudo nacional desplazado hacia el asta.",
     "Spain is home to La Tomatina — an annual festival where participants throw tomatoes at each other.":
       "En España se celebra La Tomatina, una fiesta anual en la que los participantes se lanzan tomates unos a otros.",
@@ -274,7 +274,7 @@ const part: PackPart = {
     "Horizontal red-over-green with a yellow five-pointed star in the centre.":
       "Rojo arriba y verde abajo, con una estrella amarilla de cinco puntas en el centro.",
     "Burkina Faso means \"Land of Incorruptible People\" in the Mossi and Dioula languages.":
-      "Burkina Faso significa “tierra de personas incorruptibles” en las lenguas mossi y diula.",
+      "Burkina Faso significa “tierra de los hombres íntegros” en las lenguas mossi y diula.",
     // BI Burundi
     "Red-white-green divided diagonally by a white saltire, with three green-edged red stars on a white disc in the centre.":
       "Triángulos rojos y verdes separados por un aspa blanca, con tres estrellas rojas bordeadas de verde sobre un disco blanco en el centro.",
@@ -341,8 +341,8 @@ const part: PackPart = {
     "Eritrea gained independence from Ethiopia in 1993 after a 30-year war — one of Africa's longest.":
       "Eritrea se independizó de Etiopía en 1993 tras una guerra de 30 años, una de las más largas de África.",
     // SZ Eswatini
-    "Horizontal blue-yellow-red-yellow-blue with a black-and-white Swazi shield and spears in the centre.":
-      "Franjas horizontales azul, amarilla, roja, amarilla y azul, con un escudo tradicional blanco y negro y lanzas en el centro.",
+    "Horizontal blue-yellow-red-yellow-blue with a black-and-white oxhide shield and spears in the centre.":
+      "Franjas horizontales azul, amarilla, roja, amarilla y azul, con un escudo de piel de vaca blanco y negro y lanzas en el centro.",
     "Eswatini (formerly Swaziland) is one of the last absolute monarchies in the world.":
       "Esuatini (antes Suazilandia) es una de las últimas monarquías absolutas del mundo.",
     // ET Ethiopia
@@ -381,8 +381,8 @@ const part: PackPart = {
     "Kenya is home to the Great Rift Valley, one of the most geologically significant places on Earth.":
       "En Kenia está el Gran Valle del Rift, uno de los lugares geológicamente más importantes de la Tierra.",
     // LS Lesotho
-    "Horizontal blue-white-green with a black Basotho hat (mokorotlo) in the centre.":
-      "Franjas horizontales azul, blanca y verde, con un sombrero tradicional negro (mokorotlo) en el centro.",
+    "Horizontal blue-white-green with a black conical straw hat (mokorotlo) in the centre.":
+      "Franjas horizontales azul, blanca y verde, con un sombrero cónico de paja negro (mokorotlo) en el centro.",
     "Lesotho is one of only three countries in the world that is completely surrounded by one other country (South Africa).":
       "Lesoto es uno de los tres únicos países del mundo totalmente rodeados por otro país (Sudáfrica).",
     // LR Liberia
@@ -1004,8 +1004,8 @@ const part: PackPart = {
     "Tonga is the only Pacific Island nation that was never fully colonised by a European power.":
       "Tonga es el único país insular del Pacífico que nunca fue colonizado del todo por una potencia europea.",
     // TV Tuvalu
-    "Light blue with the Union Jack in the canton and nine yellow stars representing the nine atolls.":
-      "Celeste con la Union Jack en el cantón y nueve estrellas amarillas que representan los nueve atolones.",
+    "Light blue with the Union Jack in the canton and nine yellow stars, one for each of its nine islands.":
+      "Celeste con la Union Jack en el cantón y nueve estrellas amarillas que representan sus nueve islas.",
     "Tuvalu is the world's fourth-smallest country and one of the most threatened by rising sea levels.":
       "Tuvalu es el cuarto país más pequeño del mundo y uno de los más amenazados por la subida del nivel del mar.",
     // VU Vanuatu

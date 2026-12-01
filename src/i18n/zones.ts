@@ -6,7 +6,7 @@
 // sent.
 //
 // A language that isn't offered yet is inert: one not in LANGUAGES, or one
-// marked hidden there while it's being translated (Spanish, for now). Its
+// marked hidden there while it's being translated (Portuguese, next). Its
 // zones start working the day it's offered. "America/Argentina/*" covers
 // every zone under that name. Zones are IANA names, including the older ones
 // browsers still report (Chrome says America/Buenos_Aires, not

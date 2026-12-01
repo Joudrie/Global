@@ -9,8 +9,9 @@
 import { acceptedSet, foldName, judgeTyped, looksLikeAny, pickChoices, pickEntries, MAX_ROUNDS } from "./abroad"
 import type { AbroadEntry, GuessField, Tier, Verdict } from "./abroad"
 import { t, msg, lang } from "../i18n"
-import { capitalName, countryName, typedSpellings } from "../i18n/places"
+import { capitalName, cityName, countryName, typedSpellings } from "../i18n/places"
 import { FLAGS } from "../data/flags"
+import { CAPITALS } from "../data/capitals"
 
 // The engine's shared pieces, under the names this game has always used.
 export {
@@ -126,10 +127,12 @@ export function acceptedAnswers(c: Pick<AbroadCity, "id" | "city">, local?: Loca
 
 // ── In another language ────────────────────────────────────────────────────
 // A German player answers "Mailand" or "Milan": a city's name in the language
-// in use is that language's own name in the data (Mailand, Köln, Den Haag) or,
-// for a capital, its name in i18n/places.ts (Wien); else the English. It shows
-// as the answer and counts when typed. Rounds that show that name, or one
-// spelled nearly like it, are left out (playableCityNames).
+// in use is, for a capital, its name in i18n/places.ts (Wien); else the city's
+// name in the language's dictionary (cityName: "Florence" → „Florencia“), which
+// Wikidata's labels often leave out because they look like the English; else
+// that language's own name in the data (Mailand, Köln, Den Haag); else the
+// English. It shows as the answer and counts when typed. Rounds that show it,
+// or a name spelled nearly like it, are left out (playableCityNames).
 
 /** City id → its name in the language in use, where that differs from the English. */
 export type LocalCities = Map<string, string>
@@ -143,15 +146,17 @@ export function localCities(names: AbroadName[], cities: Record<string, AbroadCi
   let out = byList.get(names)
   if (out) return out
   out = new Map()
-  for (const n of names) if (n.langs.includes(here) && !out.has(n.city) && cities[n.city]) out.set(n.city, n.name)
   for (const c of Object.values(cities)) {
-    if (out.has(c.id) || !c.capital) continue
-    const cap = capitalName(c.city)
-    if (cap !== c.city) out.set(c.id, cap)
+    // A capital by its country (our list spells it without accents: Reykjavik, Sao Tome).
+    const capital = c.capital ? CAPITAL_OF.get(c.code) : undefined
+    const own = capital ? capitalName(capital) : cityName(c.city)
+    if (own !== c.city && own !== capital) out.set(c.id, own)
   }
+  for (const n of names) if (n.langs.includes(here) && !out.has(n.city) && cities[n.city]) out.set(n.city, n.name)
   byList.set(names, out)
   return out
 }
+const CAPITAL_OF = new Map(CAPITALS.map(c => [c.code, c.capital]))
 
 /** A city's name as the game shows it in the language in use ("Mailand"; "Milan" in English). */
 export const shownCity = (c: AbroadCity, local?: LocalCities) => local?.get(c.id) ?? c.city
