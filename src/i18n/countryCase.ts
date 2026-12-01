@@ -23,6 +23,21 @@
 // change the verb, so, as in German, never make one country the subject of a
 // verb on its own ("{a} y {b} son vecinos" is fine).
 //
+// Portuguese: most names take an article, and its gender and number are the
+// name's ("o Brasil", "a França", "os Estados Unidos", "as Filipinas"); some
+// take none ("Portugal", "Angola", "Moçambique", "Cuba", "Israel",
+// "Honduras"). Every country Globalio uses is in the table below, with its
+// article or none, as Brazilian usage has it (the Senate's style guide,
+// Manual de Comunicação do Senado Federal → Países). Like Spanish, the form
+// doesn't change with the case. After "de", "em", "a" and "por" the article
+// contracts ("do Brasil", "na França", "à Itália", "pelos Estados Unidos"):
+// t() does that once the placeholders are in (./grammar.ts), so a Portuguese
+// sentence says "a bandeira de {country}" and "em {country}", and gets "de
+// Portugal" and "em Cuba" right too. A name without an article has no
+// gender a sentence can lean on, and a plural one (os Estados Unidos)
+// changes the verb, so never make one country the subject of a verb or an
+// adjective on its own: "{a} e {b} são vizinhos" is fine.
+//
 // `start`: the name begins the sentence, so its article is capitalised. The
 // call site decides it from the English and German, so a translation that
 // fills such a placeholder must begin with it too (or not use the article form).
@@ -98,12 +113,85 @@ const ES: Record<string, Entry> = {
   SB: es("Islas Salomón", "las"),
 }
 
+type Artigo = "o" | "a" | "os" | "as" | ""
+const pt = (name: string, article: Artigo): Entry => ({ name, forms: same(article ? `${article} ${name}` : name) })
+
+/** Every country in Portuguese, by code: the name shown (pt/places.ts, else
+ *  the browser's) and its article ("" for none). One form for every case.
+ *  Source: the Brazilian Senate's list (Manual de Comunicação → Países),
+ *  which matches Itamaraty and Brazilian news; the names it doesn't list
+ *  (Kosovo, Taiwan) and the one where Brazilian usage has settled
+ *  otherwise (o Marrocos) say so. The test checks every country is here. */
+const PT: Record<string, Entry> = {
+  // Europe
+  AL: pt("Albânia", "a"), AD: pt("Andorra", ""), AT: pt("Áustria", "a"), BY: pt("Bielorrússia", "a"),
+  BE: pt("Bélgica", "a"), BA: pt("Bósnia e Herzegovina", "a"), BG: pt("Bulgária", "a"), HR: pt("Croácia", "a"),
+  CY: pt("Chipre", "o"), CZ: pt("Tchéquia", "a"), DK: pt("Dinamarca", "a"), EE: pt("Estônia", "a"),
+  FI: pt("Finlândia", "a"), FR: pt("França", "a"), DE: pt("Alemanha", "a"), GR: pt("Grécia", "a"),
+  HU: pt("Hungria", "a"), IS: pt("Islândia", "a"), IE: pt("Irlanda", "a"), IT: pt("Itália", "a"),
+  XK: pt("Kosovo", "o"), // not in the Senate's list; "no Kosovo" in Brazilian news
+  LV: pt("Letônia", "a"), LI: pt("Liechtenstein", ""), LT: pt("Lituânia", "a"), LU: pt("Luxemburgo", ""),
+  MT: pt("Malta", ""), MD: pt("Moldávia", "a"), MC: pt("Mônaco", ""), ME: pt("Montenegro", ""),
+  NL: pt("Países Baixos", "os"), MK: pt("Macedônia do Norte", "a"), NO: pt("Noruega", "a"), PL: pt("Polônia", "a"),
+  PT: pt("Portugal", ""), RO: pt("Romênia", "a"), RU: pt("Rússia", "a"), SM: pt("San Marino", ""),
+  RS: pt("Sérvia", "a"), SK: pt("Eslováquia", "a"), SI: pt("Eslovênia", "a"), ES: pt("Espanha", "a"),
+  SE: pt("Suécia", "a"), CH: pt("Suíça", "a"), UA: pt("Ucrânia", "a"), GB: pt("Reino Unido", "o"),
+  VA: pt("Cidade do Vaticano", "a"),
+  // Africa
+  DZ: pt("Argélia", "a"), AO: pt("Angola", ""), BJ: pt("Benin", "o"), BW: pt("Botsuana", ""),
+  BF: pt("Burquina Faso", ""), BI: pt("Burundi", ""), CM: pt("Camarões", ""), CV: pt("Cabo Verde", ""),
+  CF: pt("República Centro-Africana", "a"), TD: pt("Chade", "o"), KM: pt("Comores", "as"), CG: pt("República do Congo", "a"),
+  CD: pt("República Democrática do Congo", "a"), CI: pt("Costa do Marfim", "a"), DJ: pt("Djibuti", "o"), EG: pt("Egito", "o"),
+  GQ: pt("Guiné Equatorial", "a"), ER: pt("Eritreia", "a"), SZ: pt("Essuatíni", ""), ET: pt("Etiópia", "a"),
+  GA: pt("Gabão", "o"), GM: pt("Gâmbia", "a"), GH: pt("Gana", ""), GN: pt("Guiné", "a"),
+  GW: pt("Guiné-Bissau", "a"), KE: pt("Quênia", "o"), LS: pt("Lesoto", "o"), LR: pt("Libéria", "a"),
+  LY: pt("Líbia", "a"), MG: pt("Madagascar", ""), MW: pt("Malaui", "o"), ML: pt("Mali", "o"),
+  MR: pt("Mauritânia", "a"), MU: pt("Maurício", ""),
+  MA: pt("Marrocos", "o"), // the Senate lists it bare; Brazil says "o Marrocos" (Itamaraty, FUNAG, the news)
+  MZ: pt("Moçambique", ""), NA: pt("Namíbia", "a"), NE: pt("Níger", "o"), NG: pt("Nigéria", "a"),
+  RW: pt("Ruanda", ""), ST: pt("São Tomé e Príncipe", ""), SN: pt("Senegal", "o"), SC: pt("Seicheles", "as"),
+  SL: pt("Serra Leoa", ""), SO: pt("Somália", "a"), ZA: pt("África do Sul", "a"), SS: pt("Sudão do Sul", "o"),
+  SD: pt("Sudão", "o"), TZ: pt("Tanzânia", "a"), TG: pt("Togo", "o"), TN: pt("Tunísia", "a"),
+  UG: pt("Uganda", ""), ZM: pt("Zâmbia", "a"), ZW: pt("Zimbábue", "o"),
+  // Asia
+  AF: pt("Afeganistão", "o"), AM: pt("Armênia", "a"), AZ: pt("Azerbaijão", "o"), BD: pt("Bangladesh", ""),
+  BT: pt("Butão", "o"), BN: pt("Brunei", ""), KH: pt("Camboja", "o"), CN: pt("China", "a"),
+  GE: pt("Geórgia", "a"), IN: pt("Índia", "a"), ID: pt("Indonésia", "a"), JP: pt("Japão", "o"),
+  KZ: pt("Cazaquistão", "o"), KG: pt("Quirguistão", "o"), LA: pt("Laos", "o"), MY: pt("Malásia", "a"),
+  MV: pt("Maldivas", "as"), MN: pt("Mongólia", "a"), MM: pt("Mianmar", ""), NP: pt("Nepal", "o"),
+  KP: pt("Coreia do Norte", "a"), PK: pt("Paquistão", "o"), PH: pt("Filipinas", "as"), SG: pt("Singapura", ""),
+  LK: pt("Sri Lanka", "o"), KR: pt("Coreia do Sul", "a"),
+  TW: pt("Taiwan", ""), // not in the Senate's list; "em Taiwan" in Brazilian news
+  TJ: pt("Tadjiquistão", "o"), TH: pt("Tailândia", "a"), TL: pt("Timor-Leste", ""), TM: pt("Turcomenistão", "o"),
+  UZ: pt("Uzbequistão", "o"), VN: pt("Vietnã", "o"),
+  // Middle East
+  BH: pt("Barein", "o"), IR: pt("Irã", "o"), IQ: pt("Iraque", "o"), IL: pt("Israel", ""),
+  JO: pt("Jordânia", "a"), KW: pt("Kuwait", "o"), LB: pt("Líbano", "o"), OM: pt("Omã", ""),
+  PS: pt("Palestina", "a"), QA: pt("Catar", "o"), SA: pt("Arábia Saudita", "a"), SY: pt("Síria", "a"),
+  TR: pt("Turquia", "a"), AE: pt("Emirados Árabes Unidos", "os"), YE: pt("Iêmen", "o"),
+  // Americas
+  AG: pt("Antígua e Barbuda", ""), AR: pt("Argentina", "a"), BS: pt("Bahamas", "as"), BB: pt("Barbados", ""),
+  BZ: pt("Belize", ""), BO: pt("Bolívia", "a"), BR: pt("Brasil", "o"), CA: pt("Canadá", "o"),
+  CL: pt("Chile", "o"), CO: pt("Colômbia", "a"), CR: pt("Costa Rica", "a"), CU: pt("Cuba", ""),
+  DM: pt("Dominica", "a"), DO: pt("República Dominicana", "a"), EC: pt("Equador", "o"), SV: pt("El Salvador", ""),
+  GD: pt("Granada", ""), GT: pt("Guatemala", "a"), GY: pt("Guiana", "a"), HT: pt("Haiti", "o"),
+  HN: pt("Honduras", ""), JM: pt("Jamaica", "a"), MX: pt("México", "o"), NI: pt("Nicarágua", "a"),
+  PA: pt("Panamá", "o"), PY: pt("Paraguai", "o"), PE: pt("Peru", "o"), KN: pt("São Cristóvão e Névis", ""),
+  LC: pt("Santa Lúcia", ""), VC: pt("São Vicente e Granadinas", ""), SR: pt("Suriname", "o"), TT: pt("Trinidad e Tobago", ""),
+  US: pt("Estados Unidos", "os"), UY: pt("Uruguai", "o"), VE: pt("Venezuela", "a"),
+  // Oceania
+  AU: pt("Austrália", "a"), FJ: pt("Fiji", ""), KI: pt("Quiribati", ""), MH: pt("Ilhas Marshall", "as"),
+  FM: pt("Micronésia", "a"), NR: pt("Nauru", ""), NZ: pt("Nova Zelândia", "a"), PW: pt("Palau", ""),
+  PG: pt("Papua-Nova Guiné", "a"), WS: pt("Samoa", "a"), SB: pt("Ilhas Salomão", "as"), TO: pt("Tonga", ""),
+  TV: pt("Tuvalu", ""), VU: pt("Vanuatu", ""),
+}
+
 /** Each language's names that take an article, by language. */
-export const ARTICLE_NAMES: Record<string, Record<string, Entry>> = { de: DE, es: ES }
+export const ARTICLE_NAMES: Record<string, Record<string, Entry>> = { de: DE, es: ES, pt: PT }
 const SLOT: Record<Case, number> = { nom: 0, acc: 1, dat: 2 }
 
 /** The country's name as a sentence in the language in use needs it, in
- *  `kase` (German's case; Spanish has one form). `start`: it begins the
+ *  `kase` (German's case; Spanish and Portuguese have one form). `start`: it begins the
  *  sentence, so its article is capitalised. */
 export function nameIn(code: string, english: string, kase: Case, start = false): string {
   const shown = countryName(code, english)

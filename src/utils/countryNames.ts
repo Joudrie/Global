@@ -168,6 +168,7 @@ const GENERIC_WORDS: Record<string, readonly string[]> = {
   en: ["and", "of", "the", "islands", "island", "republic", "saint"],
   de: ["und", "der", "die", "das", "von", "inseln", "insel", "republik", "sankt"],
   es: ["del", "las", "los", "islas", "isla", "republica", "santa", "santo"],
+  pt: ["dos", "das", "ilhas", "ilha"],
 }
 const GENERIC = new Set(Object.values(GENERIC_WORDS).flat())
 const telling = (s: string) => nameWords(s).filter(w => w.length >= 3 && !GENERIC.has(w))
@@ -320,10 +321,11 @@ export const COUNTRIES_ABROAD_SAMPLES: Record<Tier, { name: string; lang: string
   hard: { name: "Saksa", lang: "fi" },
 }
 /** The examples in another language, where an English one is its own name
- *  (Dinamarca, in Spanish): real names from each tier it still plays
+ *  (Dinamarca, in Spanish and Portuguese): real names from each tier it still plays
  *  (checked with freeInLanguage in scripts/i18n.test.mjs). */
 export const COUNTRIES_ABROAD_SAMPLES_IN: Record<string, Record<Tier, { name: string; lang: string }>> = {
   es: { ...COUNTRIES_ABROAD_SAMPLES, easy: { name: "Frankreich", lang: "de" } },
+  pt: { ...COUNTRIES_ABROAD_SAMPLES, easy: { name: "Frankreich", lang: "de" } },
 }
 export const NATIVE_NAMES_SAMPLES: Record<Tier, { name: string; lang: string }> = {
   easy: { name: "Deutschland", lang: "de" },

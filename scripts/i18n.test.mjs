@@ -585,7 +585,7 @@ test('Spanish grammar after filling: "de el" and "a el" contract, a capitalised 
   assert.equal(contractSpanish('la bandera de El Salvador'), 'la bandera de El Salvador', 'the article that is part of a name')
   assert.equal(contractSpanish('de él y de ella'), 'de él y de ella', 'the pronoun')
   assert.equal(contractSpanish('desde el mar, para el Reino'), 'desde el mar, para el Reino', 'whole words only')
-  assert.deepEqual(Object.keys(AFTER_FILL), ['es'])
+  assert.deepEqual(Object.keys(AFTER_FILL), ['es', 'pt'])
   // In t(): only once placeholders are filled, only in Spanish.
   const { nameIn, caseOf } = await src('i18n/countryCase.ts')
   I.usePack('es', { ...PACKS.es, messages: { ...PACKS.es.messages, 'Flag of {country} (test)': 'Bandera de {country}' } })
@@ -954,6 +954,152 @@ test('typed answers take the Spanish and the English name, ignoring case, accent
   for (const typed of ['Austria', 'Hungría', 'Hungria']) assert.equal(judgeLineage(typed === 'Austria' ? 'AT' : 'HU', typed).correct, true, typed)
   I.usePack('en', null)
   assert.ok(!PICK.isExactName(FLAGS.map(f => ({ ...f })).find(f => f.code === 'ES'), 'España'), 'in English, only the English names')
+})
+
+// ── Brazilian Portuguese (hidden while it's translated) ────────────────────
+
+test('Portuguese: hidden until it is complete, Brazil\'s flag, its offer, and t() in Portuguese', () => {
+  const PT = LANGUAGES.find(l => l.code === 'pt')
+  assert.deepEqual({ ...PT, load: undefined, loadData: undefined, offer: undefined },
+    { code: 'pt', name: 'Português', flag: 'br', hidden: true, load: undefined, loadData: undefined, offer: undefined })
+  assert.deepEqual(PT.offer, ['O Globalio também está em português', 'Mudar'])
+  const offered = offeredLanguages().map(l => l.code)
+  const hidden = LANGUAGES.filter(l => l.hidden).map(l => l.code)
+  assert.ok(!offered.includes('pt') && hidden.includes('pt'))
+  assert.deepEqual(detectLanguage(null, ['pt-BR', 'en'], offered, hidden), { lang: 'en', auto: true }, 'the browser never picks it')
+  assert.deepEqual(detectLanguage('pt', ['en-US'], offered, hidden), { lang: 'pt', auto: false }, 'a ?lang=pt link (a saved choice) opens it')
+  assert.deepEqual(H.decideLanguage(null, ['en-US', 'pt-BR'], 'America/Sao_Paulo', offered, hidden).nudge, null, 'no nudge yet')
+  assert.ok(!pickerLanguages('en').some(l => l.code === 'pt'))
+  assert.equal(pickerLanguages('pt').at(-1).code, 'pt', 'in use: shown, with the way back above it')
+  // Brazilian Portuguese by default; a player's own region shows its flag.
+  const flag = browser => flagFor('pt', PT.flag, browser)
+  for (const [browser, want] of [[['pt-BR'], 'br'], [['pt'], 'br'], [['en-US'], 'br'], [['pt-PT'], 'pt'], [['pt-AO'], 'ao'], [['pt-MZ'], 'mz'], [['pt-CV'], 'cv']])
+    assert.equal(flag(browser), want, String(browser))
+  // Its zones (Brazil, Portugal, Africa, Timor-Leste) wake the day it's offered.
+  for (const zone of ['America/Sao_Paulo', 'America/Manaus', 'America/Noronha', 'Europe/Lisbon', 'Atlantic/Azores', 'Africa/Luanda', 'Africa/Maputo', 'Asia/Dili'])
+    assert.equal(H.nudgeFor('en', ['en-US'], zone, ['en', 'pt']), 'pt', zone)
+  withBrowser(['pt-BR'], () => {
+    I.usePack('pt', PACKS.pt)
+    try {
+      assert.equal(I.t('Settings'), 'Configurações')
+      assert.equal(I.t('{n} games await', { n: 1 }), '1 jogo espera por você')
+      assert.equal(I.t('{n} games await', { n: 59 }), '59 jogos esperam por você')
+      assert.equal(I.t('{n}-day streak', { n: 1 }), '1 dia seguido')
+      assert.equal(I.t('{n}-day streak', { n: 4 }), '4 dias seguidos')
+      assert.equal(I.t('{n}-day streak', { n: 0 }), '0 dias seguidos', 'zero is plural in Brazilian Portuguese (Intl says "one")')
+      assert.equal(I.t(['{n} flag', '{n} flags'], { n: 0 }), '0 bandeiras')
+      assert.equal(I.t('A sentence nobody translated'), 'A sentence nobody translated')
+      assert.equal(I.t('View all {games} games and {tools} tools, A to Z', { games: 90, tools: 3 }), 'Ver os 90 jogos e as 3 ferramentas, de A a Z', '"de A a Z" is no article')
+      assert.equal(I.locale(), 'pt-BR')
+      assert.equal(I.num(5000), '5.000')
+      assert.equal(I.num(3.5), '3,5')
+      assert.equal(I.localDate('2026-12-01'), '1 de dezembro de 2026')
+      assert.equal(I.localMonthYear('November 2026'), 'novembro de 2026')
+    } finally {
+      I.usePack('en', null)
+    }
+  })
+  // Only Portuguese reads zero that way: German and Spanish keep Intl's.
+  withBrowser(['en-US'], () => {
+    I.usePack('de', DE)
+    assert.equal(I.t('{n}-day streak', { n: 0 }), '0 Tage in Folge')
+    I.usePack('es', PACKS.es)
+    assert.equal(I.t('{n}-day streak', { n: 0 }), '0 días seguidos')
+    I.usePack('en', null)
+  })
+})
+
+test('Portuguese country names, places and capitals: Brazil\'s forms, with the overrides', () => {
+  I.usePack('pt', PACKS.pt)
+  const name = code => P.countryName(code, FLAGS.find(f => f.code === code).name)
+  const sample = {
+    BR: 'Brasil', PT: 'Portugal', US: 'Estados Unidos', GB: 'Reino Unido', NL: 'Países Baixos', DE: 'Alemanha',
+    FR: 'França', ES: 'Espanha', JP: 'Japão', MX: 'México', ZA: 'África do Sul', EG: 'Egito',
+    // Brazil's spelling where Portugal's differs
+    IR: 'Irã', KE: 'Quênia', VN: 'Vietnã', PL: 'Polônia', MC: 'Mônaco', YE: 'Iêmen',
+    // overrides
+    CD: 'República Democrática do Congo', CG: 'República do Congo', CI: 'Costa do Marfim', MM: 'Mianmar',
+    PS: 'Palestina', XK: 'Kosovo', CZ: 'Tchéquia', MK: 'Macedônia do Norte', SZ: 'Essuatíni', BY: 'Bielorrússia',
+  }
+  for (const [code, want] of Object.entries(sample)) assert.equal(name(code), want, code)
+  for (const f of FLAGS) assert.ok(name(f.code).length > 2 && name(f.code) !== f.code, f.code)
+  for (const [en, pt] of [['England', 'Inglaterra'], ['Scotland', 'Escócia'], ['Wales', 'País de Gales'], ['Northern Ireland', 'Irlanda do Norte'],
+    ['Falkland Islands', 'Ilhas Malvinas'], ['Greenland', 'Groenlândia'], ['Puerto Rico', 'Porto Rico'], ['Gibraltar', 'Gibraltar'], ['Hong Kong', 'Hong Kong']])
+    assert.equal(P.placeName(en), pt, en)
+  for (const [en, pt] of [['London', 'Londres'], ['Beijing', 'Pequim'], ['Moscow', 'Moscou'], ['Vienna', 'Viena'], ['Berlin', 'Berlim'],
+    ['Mexico City', 'Cidade do México'], ['New Delhi', 'Nova Délhi'], ['Tokyo', 'Tóquio'], ['Washington, D.C.', 'Washington, D.C.'],
+    ['Tehran', 'Teerã'], ['Madrid', 'Madri'], ['Amsterdam', 'Amsterdã'], ['Brasilia', 'Brasília'], ['Montevideo', 'Montevidéu'],
+    ['Asuncion', 'Assunção'], ['Kyiv', 'Kiev'], ['Lisbon', 'Lisboa'], ['Lima', 'Lima']]) assert.equal(P.capitalName(en), pt, en)
+  I.usePack('en', null)
+})
+
+test('Portuguese grammar: every country has its article or none, and de/em/a/por contract with it', async () => {
+  const { contractPortuguese } = await src('i18n/grammar.ts')
+  const { nameIn, caseOf, ARTICLE_NAMES } = await src('i18n/countryCase.ts')
+  // The rule on its own.
+  assert.equal(contractPortuguese('a bandeira de o Brasil'), 'a bandeira do Brasil')
+  assert.equal(contractPortuguese('em a França e em os Estados Unidos'), 'na França e nos Estados Unidos')
+  assert.equal(contractPortuguese('vai a a Itália, a o Japão, a as Filipinas'), 'vai à Itália, ao Japão, às Filipinas')
+  assert.equal(contractPortuguese('passa por o Chile e por as Bahamas'), 'passa pelo Chile e pelas Bahamas')
+  assert.equal(contractPortuguese('De o Brasil a a Argentina. Em a Índia.'), 'Do Brasil à Argentina. Na Índia.', 'a capital at a sentence start stays')
+  assert.equal(contractPortuguese('de Portugal, em Cuba, a Angola'), 'de Portugal, em Cuba, a Angola', 'no article, nothing to contract')
+  assert.equal(contractPortuguese('antes de o jogo começar, de A a Z'), 'antes de o jogo começar, de A a Z', 'only before a name')
+  assert.equal(contractPortuguese('pede o Brasil, toda a França, para a Itália'), 'pede o Brasil, toda a França, para a Itália', 'whole words only')
+  // Every country Globalio uses has its decision, under the name shown.
+  assert.deepEqual(FLAGS.filter(f => !ARTICLE_NAMES.pt[f.code]).map(f => f.code), [], 'countryCase.ts → PT')
+  // In t(), once the placeholders are in: the dozen that trip people up.
+  const key = '{country} (test)'
+  I.usePack('pt', { ...PACKS.pt, messages: { ...PACKS.pt.messages, [key]: 'a bandeira de {country} · em {country}' } })
+  try {
+    const say = code => I.t(key, { country: nameIn(code, FLAGS.find(f => f.code === code).name, 'dat') })
+    for (const [code, want] of [
+      ['BR', 'a bandeira do Brasil · no Brasil'], ['PT', 'a bandeira de Portugal · em Portugal'],
+      ['US', 'a bandeira dos Estados Unidos · nos Estados Unidos'], ['NL', 'a bandeira dos Países Baixos · nos Países Baixos'],
+      ['GB', 'a bandeira do Reino Unido · no Reino Unido'], ['CV', 'a bandeira de Cabo Verde · em Cabo Verde'],
+      ['TL', 'a bandeira de Timor-Leste · em Timor-Leste'], ['HN', 'a bandeira de Honduras · em Honduras'],
+      ['IL', 'a bandeira de Israel · em Israel'], ['MZ', 'a bandeira de Moçambique · em Moçambique'],
+      ['AO', 'a bandeira de Angola · em Angola'], ['CU', 'a bandeira de Cuba · em Cuba'],
+      ['IN', 'a bandeira da Índia · na Índia'], ['JP', 'a bandeira do Japão · no Japão'],
+      ['ES', 'a bandeira da Espanha · na Espanha'], ['FR', 'a bandeira da França · na França'],
+      ['PH', 'a bandeira das Filipinas · nas Filipinas'], ['MA', 'a bandeira do Marrocos · no Marrocos'],
+    ]) assert.equal(say(code), want, code)
+    const br = FLAGS.find(f => f.code === 'BR'), pt = FLAGS.find(f => f.code === 'PT')
+    assert.equal(caseOf(br, 'acc'), 'o Brasil', 'one form, whatever the German case')
+    assert.equal(caseOf(br, 'nom', true), 'O Brasil', 'a sentence start')
+    assert.equal(caseOf(pt, 'nom', true), 'Portugal')
+    assert.equal(nameIn('US', 'United States', 'nom', true), 'Os Estados Unidos')
+    // The real sentences that take a name with its article read right once translated.
+    I.usePack('pt', { ...PACKS.pt, messages: { ...PACKS.pt.messages, 'Borders {country}…': 'Faz fronteira com {country}…', "{a} doesn't border {b}.": 'Não há fronteira entre {a} e {b}.' } })
+    assert.equal(I.t('Borders {country}…', { country: nameIn('PY', 'Paraguay', 'acc') }), 'Faz fronteira com o Paraguai…')
+    assert.equal(I.t("{a} doesn't border {b}.", { a: nameIn('PT', 'Portugal', 'dat'), b: nameIn('FR', 'France', 'dat') }), 'Não há fronteira entre Portugal e a França.')
+  } finally {
+    I.usePack('en', null)
+  }
+})
+
+test('typed answers take the Portuguese and the English name, ignoring case, accents, ç and the tilde', async () => {
+  I.usePack('pt', PACKS.pt)
+  const list = FLAGS.map(f => ({ ...f }))
+  const by = code => list.find(f => f.code === code)
+  const exact = (code, typed) => PICK.isExactName(by(code), typed)
+  for (const [code, typed] of [
+    ['BR', ['Brasil', 'brasil', 'BRASIL', 'Brazil']], ['FR', ['França', 'Franca', 'franca', 'France']],
+    ['US', ['Estados Unidos', 'os Estados Unidos', 'EUA', 'USA', 'United States']],
+    ['GB', ['Reino Unido', 'o Reino Unido', 'Inglaterra', 'Grã-Bretanha', 'Gra Bretanha', 'United Kingdom']],
+    ['NL', ['Países Baixos', 'Paises Baixos', 'Holanda', 'Netherlands']], ['DE', ['Alemanha', 'Germany']],
+    ['JP', ['Japão', 'Japao', 'Japan']], ['ES', ['Espanha', 'Spain']], ['IR', ['Irã', 'Ira', 'Irão', 'Iran']],
+    ['MZ', ['Moçambique', 'Mocambique', 'Mozambique']], ['CI', ['Costa do Marfim', "Côte d'Ivoire", 'Ivory Coast']],
+    ['SG', ['Singapura', 'Cingapura', 'Singapore']], ['CZ', ['Tchéquia', 'República Tcheca', 'Czechia']],
+    ['VN', ['Vietnã', 'Vietna', 'Vietname', 'Vietnam']], ['KE', ['Quênia', 'Quénia', 'Kenya']], ['CV', ['Cabo Verde', 'Cape Verde']],
+  ]) for (const t of typed) assert.ok(exact(code, t), `${code}: ${t}`)
+  assert.equal(PICK.pickOnEnter(PICK.matchNames(list, 'franca'), 'franca')?.code, 'FR')
+  assert.equal(PICK.matchNames(list, 'Alema')[0]?.code, 'DE')
+  assert.ok(PICK.matchNames(list, 'Suí').some(f => f.code === 'CH'))
+  assert.deepEqual(PICK.didYouMean(list, 'Alemnha').map(f => f.code), ['DE'], 'a typo in Portuguese still finds it')
+  const { judgeLineage } = await src('utils/lineage.ts')
+  for (const [code, typed] of [['AT', 'Áustria'], ['AT', 'Austria'], ['HU', 'Hungria']]) assert.equal(judgeLineage(code, typed).correct, true, typed)
+  I.usePack('en', null)
+  assert.ok(!PICK.isExactName(FLAGS.map(f => ({ ...f })).find(f => f.code === 'BR'), 'Brasil'), 'in English, only the English names')
 })
 
 test('no name or alias in any language is another country\'s name', () => {
