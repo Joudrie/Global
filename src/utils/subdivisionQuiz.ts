@@ -112,10 +112,6 @@ export function poolFromKey(key: unknown): Pool | null {
   return country ? { kind: "country", code: country.code, name: country.name, continentId: country.continentId } : null
 }
 
-/** A pool's name in English, for the shared result text ("The whole world", "Europe", "Japan"). */
-export function poolLabel(p: Pool): string {
-  return p.kind === "world" ? "The whole world" : p.name
-}
 
 /** A pool's name in the language in use, for the screen. */
 export function poolName(p: Pool): string {

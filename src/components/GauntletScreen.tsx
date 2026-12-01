@@ -208,7 +208,7 @@ export default function GauntletScreen({ onBack }: Props) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
         <ScreenHeader title={t("{region} Gauntlet", { region: t(config?.label ?? '') })} subtitle={t("Game over")} onBack={toMenu} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
-          <ResultCard share={{ score: `${score} ${score === 1 ? "flag" : "flags"}`, details: [config ? `${config.label} run` : null, "one life"] }}>
+          <ResultCard share={{ score: t(["{n} flag", "{n} flags"], { n: score }), details: [config ? t("{region} run", { region: t(config.label) }) : null, t("one life")] }}>
             <ResultHeader icon="skull" accent={T.danger} eyebrow={t("Game over")}
               title={t(["You survived {n} flag", "You survived {n} flags"], { n: score })}
               score={q ? tr("The answer was {name}", { name: <strong style={{ color: T.text }}>{nameOf(q.target)}</strong> }) : undefined} />
@@ -226,7 +226,7 @@ export default function GauntletScreen({ onBack }: Props) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
         <ScreenHeader title={t("{region} Gauntlet", { region: t(config?.label ?? '') })} subtitle={t("Complete")} onBack={toMenu} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3">
-          <ResultCard share={{ score: `All ${score} flags`, details: [config ? `${config.label} run` : null, "no mistakes"] }}>
+          <ResultCard share={{ score: t("All {n} flags", { n: score }), details: [config ? t("{region} run", { region: t(config.label) }) : null, t("no mistakes")] }}>
             <ResultHeader icon="trophy" accent={T.gold} eyebrow={t("Gauntlet passed")}
               title={t("All {n} flags named", { n: score })} score={t("Not a single mistake.")} />
             {config && <RunRecord config={config} score={score} start={startRec} now={records[config.id]} />}

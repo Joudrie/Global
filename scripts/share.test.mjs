@@ -45,6 +45,32 @@ test('a daily names its day; empty details are left out', () => {
   assert.equal(shareDate('not a date'), 'not a date')
 })
 
+test('in German: the title, "pts" and the day in German; the link and the squares as they are', async () => {
+  const I = await src('i18n/index.ts')
+  I.usePack('de', (await src('i18n/de.ts')).default)
+  try {
+    const t = shareResultText({ id: 'silhouette', title: 'Silhouette', score: 7, total: 10, points: 1240,
+      rounds: [true, true, false, true, true, true, false, true, true, true] })
+    assert.deepEqual(t.split('\n'), [
+      '\u{1F30D} Globalio · Silhouette',
+      '7/10 · 1.240\u00a0Pkt.',
+      `${RIGHT}${RIGHT}${WRONG}${RIGHT}${RIGHT}${RIGHT}${WRONG}${RIGHT}${RIGHT}${RIGHT}`,
+      'https://globalio.app/play/silhouette/',
+    ])
+    assert.equal(shareResultText({ id: 'atlas', title: 'Atlas', date: '2026-11-30' }).split('\n')[0], '\u{1F30D} Globalio · Atlas · 30. Nov. 2026')
+    assert.equal(shareDate('2026-01-05'), '5. Jan. 2026')
+    assert.equal(shareDate('not a date'), 'not a date')
+    const daily = quizShareText({ id: 'daily', game: 'Daily Game', score: '8/10', date: '2026-11-30', streak: 4, emojiGrid: [RIGHT, WRONG] })
+    const lines = daily.split('\n')
+    assert.equal(lines[0], '\u{1F30D} Globalio · Tagesspiel · 30. Nov. 2026')
+    assert.equal(lines[1], '8/10 · Flaggenkenner \u{1F31F} · \u{1F525} 4 Tage in Folge')
+    assert.equal(lastLine(daily), 'https://globalio.app/?play=daily', 'the link never changes')
+    assert.equal(lastLine(shareResultText({ id: 'flagstudio', title: 'Flag Studio' })), 'https://globalio.app/play/flagstudio/')
+  } finally {
+    I.usePack('en', null)
+  }
+})
+
 test('every game links to its page (or ?play=<id>) on globalio.app, and the app opens that id', () => {
   for (const g of [...GAMES, { id: 'daily' }, { id: 'quickplay' }, ...Object.keys(RENAMED).map(id => ({ id }))]) {
     const t = shareResultText({ id: g.id, title: g.title ?? g.id, score: 1, total: 2 })

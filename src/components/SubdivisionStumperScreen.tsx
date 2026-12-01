@@ -1,7 +1,7 @@
 import { useState } from "react"
 import type { SubFlag } from "../data/subdivisions"
 import {
-  NAMEABLE_COUNTRIES, PICK_CONTINENTS, WORLD, countryChoiceName, poolFromKey, poolKey, poolLabel, poolName, poolRegion,
+  NAMEABLE_COUNTRIES, PICK_CONTINENTS, WORLD, countryChoiceName, poolFromKey, poolKey, poolName, poolRegion,
   stumperBestKey, stumperFlags, stumperLength, stumperRound, stumperRounds,
 } from "../utils/subdivisionQuiz"
 import type { Pool, StumperMode, StumperRound } from "../utils/subdivisionQuiz"
@@ -84,8 +84,7 @@ export default function SubdivisionStumperScreen({ onBack, onSubLearned }: Props
   )
 }
 
-// The mode as a line: in English for the shared result text, and as shown.
-const modeLine = (mode: StumperMode, pool: Pool) => mode === "whose" ? "Whose is it?" : `Name it · ${poolLabel(pool)}`
+// The mode as a line, on the screen and in the shared result text.
 const modeText = (mode: StumperMode, pool: Pool) => mode === "whose" ? t("Whose is it?") : t("Name it · {pool}", { pool: poolName(pool) })
 
 /* ── Start: the two ways to play. ───────────────────────────────────────── */
@@ -223,7 +222,7 @@ function Result({ game, outcome, onBack, onAgain, onChange }:
     <>
       <ScreenHeader title={t("Subdivision Stumper")} subtitle={t("Results")} onBack={onBack} />
       <div className="w-full max-w-sm mx-auto flex flex-col" style={{ padding: "4px 16px 32px", gap: 12 }}>
-        <ResultCard share={{ score: correct, total, details: [modeLine(game.mode, game.pool)], rounds: results }}>
+        <ResultCard share={{ score: correct, total, details: [modeText(game.mode, game.pool)], rounds: results }}>
           <ResultHeader icon={correct >= total * 0.8 ? "map" : correct >= total * 0.5 ? "pin" : "compass"} accent={correct === total ? T.gold : T.green}
             eyebrow={modeText(game.mode, game.pool)}
             title={game.mode === "whose" ? t("{n} of {total} placed", { n: correct, total }) : t("{n} of {total} named", { n: correct, total })}

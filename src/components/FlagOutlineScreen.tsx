@@ -162,7 +162,7 @@ export default function FlagOutlineScreen({ onBack }: { onBack: () => void }) {
           </>
         ) : (
           <div className="w-full max-w-sm flex flex-col gap-3">
-            <ResultCard share={{ score: status === "won" ? `Got it in ${wrong + 1}` : "Not this time" }}>
+            <ResultCard share={{ score: status === "won" ? t("Got it in {n}", { n: wrong + 1 }) : t("Not this time") }}>
               <ResultHeader icon={status === "won" ? "trophy" : "flagoutline"} accent={status === "won" ? T.green : T.danger}
                 eyebrow={status === "won" ? t("Got it in {n}", { n: wrong + 1 }) : giveUpNote ? t("The answer") : t("Out of guesses")}
                 title={nameOf(answer)} score={answer.funFact} />

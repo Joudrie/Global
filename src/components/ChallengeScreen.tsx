@@ -9,7 +9,7 @@ import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, H
 import type { Verdict } from "./gameUi"
 import { LineIcon } from "./icons"
 import { t, currentPack } from "../i18n"
-import { countryName } from "../i18n/places"
+import { countryName, nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -217,7 +217,7 @@ export default function ChallengeScreen({ onBack }: Props) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
         <ScreenHeader title={nameOfCountry(activeCountry)} subtitle={t("Results")} onBack={() => setPhase("countries")} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3" style={{ zIndex: 1, position: "relative" }}>
-          <ResultCard share={{ score, total, details: [activeCountry.name], rounds: answers.map(a => a === "correct") }}>
+          <ResultCard share={{ score, total, details: [nameOf(activeCountry)], rounds: answers.map(a => a === "correct") }}>
             <ResultHeader icon={pct >= 80 ? "trophy" : pct >= 50 ? "check" : "codex"} accent={pct >= 80 ? T.gold : ACC}
               title={t("{n} of {total} correct", { n: score, total })} score={t("{units} · {pct}%", { units: unitsLine(activeCountry), pct })} />
             <ResultDots results={answers.map(a => a === "correct")} />

@@ -121,7 +121,7 @@ export default function LanguageQuizScreen({ onBack }: Props) {
       <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
         <ScreenHeader title={t("Guess the Language")} subtitle={t("Results · {level}", { level: t(DIFF_COLORS[difficulty].label) })} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8 flex flex-col gap-3" style={{ zIndex: 1, position: "relative" }}>
-          <ResultCard share={{ score, total, details: [DIFF_COLORS[difficulty].label], rounds: answers.map(a => a === "correct") }}>
+          <ResultCard share={{ score, total, details: [t(DIFF_COLORS[difficulty].label)], rounds: answers.map(a => a === "correct") }}>
             <ResultHeader icon={pct >= 80 ? "trophy" : pct >= 50 ? "check" : "codex"} accent={pct >= 80 ? T.gold : ACC}
               title={t("{n} of {total} languages", { n: score, total })} score={t("{pct}% correct", { pct })} />
             <ResultDots results={answers.map(a => a === "correct")} />

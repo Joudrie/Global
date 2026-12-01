@@ -180,7 +180,7 @@ export default function DeadOrAliveScreen({ onBack }: Props) {
               ? <div className="geo-display" style={{ fontSize: 17, fontWeight: 700, color: ink(T.green), textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
                   <LineIcon name="check" size={18} strokeWidth={2} /> {t("Correct!")}
                 </div>
-              : <ResultCard share={{ score: `Streak ${streak}`, details: [`best ${best}`] }}>
+              : <ResultCard share={{ score: t("Streak {n}", { n: streak }), details: [t("best {n}", { n: best })] }}>
                   <ResultHeader icon="skull" accent={T.warm} eyebrow={t("Run over")}
                     title={t(["You survived {n}", "You survived {n}"], { n: streak })} score={t("Best streak: {n}", { n: best })} />
                 </ResultCard>}

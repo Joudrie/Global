@@ -64,6 +64,8 @@ export const CONVERTED = [
   'src/profile/friends.ts',               // partly: friendHeadline; the friend buttons are batch D
   'src/ui/answers.ts',
   'src/i18n/report.ts',
+  'src/components/GamePoster.tsx',        // the pie's labels and the stamps (per language, in the file)
+  'src/utils/resultShare.ts',             // the share text's words; the link and ids never change
 ]
 
 // Wave 2: each batch lists its converted files in its own block, so the

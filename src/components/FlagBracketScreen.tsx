@@ -242,8 +242,6 @@ function Setup({ onBack, onStart }: Props & { onStart: (field: Entrant[], sets: 
 
 function BracketGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
   const [label, setLabelText] = useState<string | null>(null)
-  // The same choice in English, for the share text (shared results stay English).
-  const [shareLabel, setShareLabel] = useState("")
   // More than one set in the bracket: each flag says which it's from.
   const [mixed, setMixed] = useState(false)
   const [field, setField] = useState<Entrant[]>([])
@@ -264,7 +262,6 @@ function BracketGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
   // An odd-sized field (All) gives a bye each round.
   const start = (drawn: Entrant[], sets: SetId[]) => {
     setLabelText(selectionLabel(sets))
-    setShareLabel(selectionLabel(sets, false))
     setMixed(new Set(drawn.map(f => f.set)).size > 1)
     setField(drawn)
     setPair(0); setWinners([]); setChampion(null); setHistory([]); setUndoStack([])
@@ -305,7 +302,7 @@ function BracketGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
         <div className="flex-1 overflow-y-auto px-5 pb-6">
           <div className="w-full max-w-sm mx-auto text-center">
             {/* A favourite, not an answer: the champion is the point of sharing. */}
-            <ResultCard style={{ marginBottom: 16 }} share={{ score: `My champion: ${champion.name}`, details: [shareLabel] }}>
+            <ResultCard style={{ marginBottom: 16 }} share={{ score: t("My champion: {name}", { name: shown(champion) }), details: [label] }}>
               <ResultHeader icon="crown" accent={T.gold} eyebrow={t("Your champion")} title={shown(champion)} score={t("Your coolest flag · {sets}", { sets: label })} />
               <FlagPic flag={champion} width={480}
                 style={{ width: 200, height: 133, objectFit: "contain", background: T.void, borderRadius: 12, margin: "0 auto", border: `2px solid ${T.gold}`, display: "block" }} />

@@ -3,7 +3,7 @@ import { Star } from "lucide-react"
 import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import type { TabKey } from "../ui/registry"
 import { LineIcon, ChevronLeftIcon, CrownIcon } from "./icons"
-import { t, msg } from "../i18n"
+import { t, msg, lang } from "../i18n"
 
 /* ── Screen chrome: the ONE back button + header used by every destination
    screen. 44px touch target, token colours, serif display title. ─────────── */
@@ -26,7 +26,10 @@ export function ScreenHeader({ title, subtitle, onBack, right }:
     <header style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px 10px", position: "relative" }}>
       <BackButton onClick={onBack} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <h1 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 20, letterSpacing: "-0.01em", lineHeight: 1.1, margin: 0 }}>{title}</h1>
+        {/* A long one-word title (German's "Hauptstadt-Paare") hyphenates and
+            wraps instead of running under the pill on the right. */}
+        <h1 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 20, letterSpacing: "-0.01em", lineHeight: 1.1, margin: 0,
+          overflowWrap: "break-word", hyphens: lang() === "en" ? undefined : "auto" }}>{title}</h1>
         {subtitle && <div style={{ color: T.muted, fontSize: 12, marginTop: 2 }}>{subtitle}</div>}
       </div>
       {right}
