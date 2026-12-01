@@ -67,6 +67,27 @@ export const CONVERTED = [
 
 // Batch A (src/i18n/de/games-a.ts)
 const BATCH_A = [
+  'src/components/QuizScreen.tsx',          // the facts and tips it shows are data, still English
+  'src/components/ReverseQuizScreen.tsx',
+  'src/components/FlagsScreen.tsx',
+  'src/components/FlashcardsScreen.tsx',    // the Codex decks' cards are data, still English
+  'src/components/HistoricalFlagScreen.tsx', // the flags' names and notes are data, still English
+  'src/components/IdentityFlagScreen.tsx',  // the flags' names and notes are data, still English
+  'src/components/ProvinceRouletteScreen.tsx',
+  'src/components/SubdivisionStumperScreen.tsx',
+  'src/components/subdivisionUi.tsx',
+  'src/components/ChallengeScreen.tsx',
+  'src/components/GauntletScreen.tsx',
+  'src/components/FunFactScreen.tsx',       // the facts are data, still English
+  'src/components/WorldCupScreen.tsx',      // the team summaries are data, still English
+  'src/components/CapitalQuizScreen.tsx',
+  'src/components/CapitalMatchScreen.tsx',
+  'src/components/GeoQuizScreen.tsx',
+  'src/components/ContinentSortScreen.tsx',
+  'src/components/StatClashScreen.tsx',
+  'src/components/PrideRouletteScreen.tsx',
+  'src/components/USCityFlagScreen.tsx',    // the cities' notes are data, still English
+  'src/utils/subdivisionQuiz.ts',
 ]
 
 // Batch B (src/i18n/de/games-b.ts)

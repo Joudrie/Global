@@ -5,6 +5,8 @@ import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { ScreenHeader } from "./ui"
 import { HeaderStat, ResultCard, ResultHeader, PrimaryButton, SecondaryButton } from "./gameUi"
+import { t } from "../i18n"
+import { nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -56,15 +58,15 @@ function ContinentSortGame({ onBack, onReplay }: Props & { onReplay: () => void 
   if (done) {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-        <ScreenHeader title="Continent Sort" subtitle="Time's up" onBack={onBack} />
+        <ScreenHeader title={t("Continent Sort")} subtitle={t("Time's up")} onBack={onBack} />
         <div className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <ResultCard share={{ score: `${correct} sorted`, details: [`${SECONDS}s`, `${attempts} tried`] }}>
             <ResultHeader icon="timer" accent={ACCENT.learn}
-              title={`${correct} sorted correctly`}
-              score={`in ${SECONDS}s · ${attempts} attempted`} />
+              title={t("{n} sorted correctly", { n: correct })}
+              score={t("in {s}s · {n} attempted", { s: SECONDS, n: attempts })} />
           </ResultCard>
-          <PrimaryButton onClick={onReplay} accent={ACCENT.learn}>Play again</PrimaryButton>
-          <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+          <PrimaryButton onClick={onReplay} accent={ACCENT.learn}>{t("Play again")}</PrimaryButton>
+          <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         </div>
       </div>
     )
@@ -73,15 +75,15 @@ function ContinentSortGame({ onBack, onReplay }: Props & { onReplay: () => void 
   const low = timeLeft <= 10
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title="Continent Sort" subtitle={<span style={{ color: low ? T.danger : T.muted, fontVariantNumeric: "tabular-nums" }}>{Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, "0")} left</span>} onBack={onBack}
-        right={<HeaderStat label="Sorted" accent={ACCENT.learn}>{correct}</HeaderStat>} />
+      <ScreenHeader title={t("Continent Sort")} subtitle={<span style={{ color: low ? T.danger : T.muted, fontVariantNumeric: "tabular-nums" }}>{t("{time} left", { time: `${Math.floor(timeLeft / 60)}:${String(timeLeft % 60).padStart(2, "0")}` })}</span>} onBack={onBack}
+        right={<HeaderStat label={t("Sorted")} accent={ACCENT.learn}>{correct}</HeaderStat>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "12px 18px 22px", gap: 16, alignItems: "center" }}>
         <div style={{ width: 220, height: 146, borderRadius: 14, overflow: "hidden", border: `1px solid ${T.lineHi}`, background: T.surfaceHi, boxShadow: "0 12px 28px -14px rgba(31,58,60,0.45)" }}>
           <FlagImage code={flag.code} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", padding: 8 }} />
         </div>
-        <div className="geo-display" style={{ fontWeight: 700, fontSize: 18, color: T.text, marginTop: -6 }}>{flag.name}</div>
-        <div className="geo-micro" style={{ fontSize: 11, color: T.muted, marginTop: -8 }}>Which region?</div>
+        <div className="geo-display" style={{ fontWeight: 700, fontSize: 18, color: T.text, marginTop: -6, textAlign: "center" }}>{nameOf(flag)}</div>
+        <div className="geo-micro" style={{ fontSize: 11, color: T.muted, marginTop: -8 }}>{t("Which region?")}</div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, width: "100%", maxWidth: 360 }}>
           {REGIONS.map(r => {
@@ -95,7 +97,7 @@ function ContinentSortGame({ onBack, onReplay }: Props & { onReplay: () => void 
             return (
               <button key={r} onClick={() => choose(r)} disabled={answered} className="geo-tap"
                 style={{ padding: "14px 10px", borderRadius: 12, background: bg, border, color: T.text, fontFamily: FONT.display, fontWeight: 600, fontSize: 14, transition: "background 0.2s ease, border-color 0.2s ease" }}>
-                {r}
+                {t(r)}
               </button>
             )
           })}

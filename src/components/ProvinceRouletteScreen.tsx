@@ -3,7 +3,7 @@ import type { SubFlag } from "../data/subdivisions"
 import { shuffleWithRng } from "../utils/prng"
 import { ADVANCE_MS, advanceTimer } from "../utils/autoAdvance"
 import {
-  ROULETTE_LIVES, STEP_LABEL, poolFlags, poolFromKey, poolKey, poolLabel, poolRegion, spinSteps, stepKinds,
+  ROULETTE_LIVES, STEP_LABEL, countryChoiceName, poolFlags, poolFromKey, poolKey, poolLabel, poolName, poolRegion, spinSteps, stepKinds,
 } from "../utils/subdivisionQuiz"
 import type { Pool, Step } from "../utils/subdivisionQuiz"
 import { T, ACCENT, tint } from "../ui/tokens"
@@ -11,6 +11,7 @@ import { ScreenHeader } from "./ui"
 import { FlagLoadFailed, MAX_FLAG_RETRIES, ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton } from "./gameUi"
 import { GamePoster } from "./GamePoster"
 import { Choices, FlagFrame, PoolPicker, Reveal, Review, SUB_STYLES, readBests, readJson, writeJson } from "./subdivisionUi"
+import { t } from "../i18n"
 
 /* Province Roulette: where is this flag from? Pick where the spins come from
    (the whole world, a continent or one country). Each spin is a state or
@@ -80,7 +81,7 @@ function Start({ prefs, onRegion, onPick, onBack }:
   const last = prefs.pool
   return (
     <>
-      <ScreenHeader title="Province Roulette" onBack={onBack} />
+      <ScreenHeader title={t("Province Roulette")} onBack={onBack} />
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "4px 16px 32px", gap: 20 }}>
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {/* Wider than a phone, the banner's middle is all of Quebec's white
@@ -90,21 +91,20 @@ function Start({ prefs, onRegion, onPick, onBack }:
             <GamePoster id="provinceroulette" accent={A} />
           </div>
           <div>
-            <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>Spin a flag, then say where it's from.</h2>
+            <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>{t("Spin a flag, then say where it's from.")}</h2>
             <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: T.muted }}>
-              Each spin is the flag of a state or province. Name its continent, then its country, then the place itself.
-              Three misses and the wheel stops.
+              {t("Each spin is the flag of a state or province. Name its continent, then its country, then the place itself. Three misses and the wheel stops.")}
             </p>
             <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.5, color: T.muted }}>
-              Spin a continent to skip straight to the country, or one country to name its flags.
+              {t("Spin a continent to skip straight to the country, or one country to name its flags.")}
             </p>
           </div>
         </section>
-        <PoolPicker label="Spin from · tap to start" allowWorld region={prefs.region} onRegion={onRegion} onPick={onPick} accent={A}
+        <PoolPicker label={t("Spin from · tap to start")} allowWorld region={prefs.region} onRegion={onRegion} onPick={onPick} accent={A}
           bestFor={p => {
             const b = bests[poolKey(p)]
-            const tag = poolKey(p) === last ? "Last played" : null
-            return b !== undefined ? `Best ${b}` : tag
+            const tag = poolKey(p) === last ? t("Last played") : null
+            return b !== undefined ? t("Best {n}", { n: b }) : tag
           }} />
       </div>
     </>
@@ -114,7 +114,7 @@ function Start({ prefs, onRegion, onPick, onBack }:
 /* ── Misses left, as three marks that fill as they're used. ─────────────── */
 function Lives({ used }: { used: number }) {
   return (
-    <span role="img" aria-label={`${used} of ${ROULETTE_LIVES} misses`} style={{ display: "inline-flex", gap: 4, flexShrink: 0 }}>
+    <span role="img" aria-label={t("{used} of {total} misses", { used, total: ROULETTE_LIVES })} style={{ display: "inline-flex", gap: 4, flexShrink: 0 }}>
       {Array.from({ length: ROULETTE_LIVES }, (_, i) => {
         const on = i < used
         return <span key={i} style={{ width: 20, height: 20, borderRadius: 6, background: on ? T.danger : "transparent", border: `1.5px solid ${on ? T.danger : T.line}` }} />
@@ -191,11 +191,11 @@ function Run({ pool, onBack, onSubLearned, onDone }:
   const rightAnswer = answered && picked === step.answer
   useEffect(() => {
     if (!rightAnswer) return
-    const t = advanceTimer(() => nextRef.current(), lastStep ? ADVANCE_MS.correct : STEP_MS)
-    const onVisibility = () => (document.hidden ? t.pause() : t.resume())
-    if (document.hidden) t.pause()
+    const timer = advanceTimer(() => nextRef.current(), lastStep ? ADVANCE_MS.correct : STEP_MS)
+    const onVisibility = () => (document.hidden ? timer.pause() : timer.resume())
+    if (document.hidden) timer.pause()
     document.addEventListener("visibilitychange", onVisibility)
-    return () => { t.cancel(); document.removeEventListener("visibilitychange", onVisibility) }
+    return () => { timer.cancel(); document.removeEventListener("visibilitychange", onVisibility) }
   }, [rightAnswer, lastStep, pos, stepIdx])
 
   // A flag that won't load can't be answered: swap in another from the pool
@@ -215,11 +215,11 @@ function Run({ pool, onBack, onSubLearned, onDone }:
     swapFlag()
   }
 
-  const nextLabel = out ? "See results" : !lastStep ? "Next" : pos + 1 >= deck.length ? "See results" : "Next spin"
+  const nextLabel = out ? t("See results") : !lastStep ? t("Next") : pos + 1 >= deck.length ? t("See results") : t("Next spin")
 
   return (
     <>
-      <ScreenHeader title="Province Roulette" subtitle={`${poolLabel(pool)} · ${score} right`} onBack={onBack}
+      <ScreenHeader title={t("Province Roulette")} subtitle={t("{pool} · {n} right", { pool: poolName(pool), n: score })} onBack={onBack}
         right={<Lives used={misses} />} />
       {fails >= MAX_FLAG_RETRIES ? (
         <div className="flex flex-col items-center px-4">
@@ -228,7 +228,7 @@ function Run({ pool, onBack, onSubLearned, onDone }:
       ) : (
         <div className="flex flex-col items-center px-4 pb-8" style={{ gap: 16 }}>
           <div className="w-full max-w-sm" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-            <span className="geo-micro" style={{ fontSize: 11, color: T.muted }}>Spin {spins.length + 1}</span>
+            <span className="geo-micro" style={{ fontSize: 11, color: T.muted }}>{t("Spin {n}", { n: spins.length + 1 })}</span>
             {kinds.length > 1 && (
               <span style={{ display: "flex", gap: 4 }}>
                 {kinds.map((k, i) => {
@@ -238,7 +238,7 @@ function Run({ pool, onBack, onSubLearned, onDone }:
                   return (
                     <span key={k} style={{ padding: "2px 8px", borderRadius: 999, fontSize: 12, fontWeight: now ? 700 : 600, color,
                       background: m === undefined && !now ? "transparent" : tint(color, 0.1), border: `1px solid ${m === undefined && !now ? T.line : tint(color, 0.4)}` }}>
-                      {STEP_LABEL[k]}
+                      {t(STEP_LABEL[k])}
                     </span>
                   )
                 })}
@@ -249,7 +249,8 @@ function Run({ pool, onBack, onSubLearned, onDone }:
           {answered && (lastStep || out)
             ? <Reveal flag={flag} />
             : <div className="text-sm font-semibold" style={{ color: A, textAlign: "center" }}>{step.label}</div>}
-          <Choices choices={step.choices} answer={step.answer} picked={picked} onPick={choose} columns={step.kind === "continent" ? 2 : 1} />
+          <Choices choices={step.choices} answer={step.answer} picked={picked} onPick={choose} columns={step.kind === "continent" ? 2 : 1}
+            show={step.kind === "country" ? countryChoiceName : t} />
           {answered && (
             <PrimaryButton onClick={next} accent={out ? T.danger : A} style={{ maxWidth: 384 }}>{nextLabel}</PrimaryButton>
           )}
@@ -266,24 +267,24 @@ function Result({ outcome, onBack, onAgain, onChange }:
   const kinds = stepKinds(pool)
   return (
     <>
-      <ScreenHeader title="Province Roulette" subtitle="Results" onBack={onBack} />
+      <ScreenHeader title={t("Province Roulette")} subtitle={t("Results")} onBack={onBack} />
       <div className="w-full max-w-sm mx-auto flex flex-col" style={{ padding: "4px 16px 32px", gap: 12 }}>
         <ResultCard share={{ score: `${score} right`, details: [`${spins.length} ${spins.length === 1 ? "spin" : "spins"}`, poolLabel(pool)] }}>
           <ResultHeader icon={cleared ? "trophy" : score >= 10 ? "target" : "compass"} accent={cleared ? T.gold : A}
-            eyebrow={poolLabel(pool)}
-            title={cleared ? `All ${spins.length} flags spun` : `${score} right`}
-            score={cleared ? `${score} right, and never three misses.` : beat ? "A new best from here." : `Three misses after ${spins.length} ${spins.length === 1 ? "spin" : "spins"}.`} />
+            eyebrow={poolName(pool)}
+            title={cleared ? t("All {n} flags spun", { n: spins.length }) : t("{n} right", { n: score })}
+            score={cleared ? t("{n} right, and never three misses.", { n: score }) : beat ? t("A new best from here.") : t(["Three misses after {n} spin.", "Three misses after {n} spins."], { n: spins.length })} />
           <ResultStats stats={[
-            { label: "Right", value: score, accent: A },
-            { label: "Spins", value: spins.length },
-            { label: "Best", value: best, accent: beat ? T.green : undefined },
+            { label: t("Right"), value: score, accent: A },
+            { label: t("Spins"), value: spins.length },
+            { label: t("Best"), value: best, accent: beat ? T.green : undefined },
           ]} />
         </ResultCard>
-        <PrimaryButton onClick={onAgain} accent={A}>Spin again</PrimaryButton>
-        <SecondaryButton onClick={onChange}>Spin somewhere else</SecondaryButton>
-        <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+        <PrimaryButton onClick={onAgain} accent={A}>{t("Spin again")}</PrimaryButton>
+        <SecondaryButton onClick={onChange}>{t("Spin somewhere else")}</SecondaryButton>
+        <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
         <div style={{ height: 8 }} />
-        <Review title="This run" items={spins.map(s => ({ flag: s.flag, marks: s.marks.map((ok, i) => ({ label: STEP_LABEL[kinds[i]], ok })) }))} />
+        <Review title={t("This run")} items={spins.map(s => ({ flag: s.flag, marks: s.marks.map((ok, i) => ({ label: t(STEP_LABEL[kinds[i]]), ok })) }))} />
       </div>
     </>
   )

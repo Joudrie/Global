@@ -17,6 +17,8 @@ import { SUB_FLAGS, SUB_CONTINENTS } from "../data/subdivisions"
 import type { SubFlag } from "../data/subdivisions"
 import { COUNTRY_ON_FLAG, NAME_ON_FLAG } from "../data/flagText"
 import { shuffleWithRng } from "./prng"
+import { t, msg } from "../i18n"
+import { countryName } from "../i18n/places"
 
 export type Rng = () => number
 
@@ -110,8 +112,14 @@ export function poolFromKey(key: unknown): Pool | null {
   return country ? { kind: "country", code: country.code, name: country.name, continentId: country.continentId } : null
 }
 
+/** A pool's name in English, for the shared result text ("The whole world", "Europe", "Japan"). */
 export function poolLabel(p: Pool): string {
   return p.kind === "world" ? "The whole world" : p.name
+}
+
+/** A pool's name in the language in use, for the screen. */
+export function poolName(p: Pool): string {
+  return p.kind === "world" ? t("The whole world") : p.kind === "continent" ? t(p.name) : countryName(p.code, p.name)
 }
 
 /** The continent a pool sits in ("world" for the world), to open the picker on. */
@@ -143,6 +151,10 @@ function fourOf(answer: string, lists: string[][], rng: Rng): string[] {
 
 const ALL_COUNTRY_NAMES = [...new Set(SUB_FLAGS.map(s => s.countryName))]
 
+const CODE_OF = new Map(SUB_FLAGS.map(s => [s.countryName, s.countryCode]))
+/** A country choice (its English name, as in the data) in the language in use. */
+export const countryChoiceName = (english: string) => countryName(CODE_OF.get(english) ?? "", english)
+
 /** Four countries: the answer and three from the same continent (others only if it has too few). */
 export function countryChoices(target: SubFlag, rng: Rng): string[] {
   const near = [...new Set(SUB_FLAGS.filter(s => s.continent === target.continent).map(s => s.countryName))]
@@ -162,8 +174,11 @@ export function nameChoices(target: SubFlag, rng: Rng): string[] {
 // Country names that take "the" in a sentence (as in scripts/prerender.mjs).
 const THE = new Set(["AE", "CZ", "DO", "GB", "KM", "MH", "NL", "PH", "SB", "US"])
 
-/** "Which part of the United States?", "Which part of Japan?" */
-export const namePrompt = (s: SubFlag) => `Which part of ${THE.has(s.countryCode) ? "the " : ""}${s.countryName}?`
+/** "Which part of the United States?", "Which part of Japan?" (German: "Vereinigte Staaten: Welche Region?") */
+export function namePrompt(s: SubFlag): string {
+  const country = countryName(s.countryCode, s.countryName)
+  return THE.has(s.countryCode) ? t("Which part of the {country}?", { country }) : t("Which part of {country}?", { country })
+}
 
 /** Every continent, always in the same order so they're quick to scan. */
 export const CONTINENT_NAMES: string[] = SUB_CONTINENTS.filter(c => SUB_FLAGS.some(s => s.continent === c.name)).map(c => c.name)
@@ -171,9 +186,11 @@ export const CONTINENT_NAMES: string[] = SUB_CONTINENTS.filter(c => SUB_FLAGS.so
 // ── Province Roulette: one spin, traced down from the pool ─────────────────
 
 export type StepKind = "continent" | "country" | "name"
+/** `label` is the question as shown; `choices` and `answer` stay English (they're compared). */
 export interface Step { kind: StepKind; label: string; choices: string[]; answer: string }
 
-export const STEP_LABEL: Record<StepKind, string> = { continent: "Continent", country: "Country", name: "Name" }
+/** Each step's name (English: t() it where it's shown). */
+export const STEP_LABEL: Record<StepKind, string> = { continent: msg("Continent"), country: msg("Country"), name: msg("Name") }
 
 /** The steps a pool asks: from the world all three, from a continent two, from a country just the name. */
 export function stepKinds(p: Pool): StepKind[] {
@@ -182,8 +199,8 @@ export function stepKinds(p: Pool): StepKind[] {
 
 export function spinSteps(p: Pool, target: SubFlag, rng: Rng): Step[] {
   return stepKinds(p).map(kind => {
-    if (kind === "continent") return { kind, label: "Which continent?", choices: CONTINENT_NAMES, answer: target.continent }
-    if (kind === "country") return { kind, label: "Which country?", choices: countryChoices(target, rng), answer: target.countryName }
+    if (kind === "continent") return { kind, label: t("Which continent?"), choices: CONTINENT_NAMES, answer: target.continent }
+    if (kind === "country") return { kind, label: t("Which country?"), choices: countryChoices(target, rng), answer: target.countryName }
     return { kind, label: namePrompt(target), choices: nameChoices(target, rng), answer: target.name }
   })
 }
@@ -200,7 +217,7 @@ export interface StumperRound { target: SubFlag; label: string; choices: string[
 
 export function stumperRound(mode: StumperMode, target: SubFlag, rng: Rng): StumperRound {
   return mode === "whose"
-    ? { target, label: "Which country is this from?", choices: countryChoices(target, rng), answer: target.countryName }
+    ? { target, label: t("Which country is this from?"), choices: countryChoices(target, rng), answer: target.countryName }
     : { target, label: namePrompt(target), choices: nameChoices(target, rng), answer: target.name }
 }
 
