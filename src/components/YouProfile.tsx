@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useReducer, useState } from "react"
-import type { FormEvent, ReactNode } from "react"
+import type { ReactNode } from "react"
 import { T, ACCENT } from "../ui/tokens"
-import { PrimaryButton, SecondaryButton } from "./gameUi"
+import { SecondaryButton } from "./gameUi"
 import { LineIcon } from "./icons"
 import ProfileView, { CardTool, cardLink, rankFor } from "./ProfileView"
 import type { OwnControls, ProfileData } from "./ProfileView"
 import { avatarFor } from "./Avatar"
+import ClaimUsernameForm from "./ClaimUsernameForm"
 import type { AppState } from "../utils/storage"
 import type { Snapshot } from "../utils/mergeProgress"
 import { todayString } from "../utils/prng"
@@ -15,7 +16,7 @@ import { ACHIEVEMENTS_EVENT, shownUnlocks, unlocksOf } from "../profile/achievem
 import { PROFILE_EVENT, PROFILE_KEY, monthName, profileOf, saveProfile, takeProfileEdit } from "../profile/local"
 import { shownStreak, statsOf } from "../profile/stats"
 import { hasUpload, offeredDesigns } from "../profile/public"
-import { usernameProblem, USERNAME_MESSAGE, USERNAME_MAX } from "../profile/text"
+import { noteUsernameFormShown } from "../profile/usernameAsk"
 import { profileLink } from "../profile/link"
 
 /* The top of the You tab: the player's own profile, in the one profile layout
@@ -76,16 +77,18 @@ function Switch({ on, busy, onChange, children }: { on: boolean; busy: boolean; 
 }
 
 /** Claim a username, or (once claimed) the public switch. Signed-in only.
- *  `onSignIn` opens the sign-in row on the You tab. */
+ *  `onSignIn` opens the sign-in row on the You tab. The claim form itself is
+ *  shared with the "Pick a username" sheet (./ClaimUsernameForm.tsx). */
 function UsernameSection({ svc, signedIn, ready, onSignIn }: { svc: Svc | null; signedIn: boolean; ready: boolean; onSignIn: () => void }) {
   const view = svc?.getView()
   const p = view?.profile
-  const [draft, setDraft] = useState("")
-  const [touched, setTouched] = useState(false)
   const [changing, setChanging] = useState(false)
-  const [busy, setBusy] = useState<"" | "claim" | "public">("")
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [copied, setCopied] = useState("")
+  // The claim form shows here: the sheet after sign-in doesn't ask as well.
+  const claiming = signedIn && ready && p?.status === "ready" && !p.mine
+  useEffect(() => { if (claiming) noteUsernameFormShown() }, [claiming])
 
   if (!signedIn) return (
     <Box label="Username">
@@ -105,40 +108,11 @@ function UsernameSection({ svc, signedIn, ready, onSignIn }: { svc: Svc | null; 
   )
 
   const mine = p.mine
-  const problem = draft ? usernameProblem(draft) : "format"
-  const shownProblem = touched && draft && problem ? USERNAME_MESSAGE[problem] : ""
-  const claim = async (e: FormEvent) => {
-    e.preventDefault()
-    setTouched(true)
-    if (problem) { setError(USERNAME_MESSAGE[problem]); return }
-    setBusy("claim"); setError("")
-    const message = await svc.claimUsername(draft)
-    setBusy("")
-    if (message) setError(message)
-    else { setChanging(false); setDraft(""); setTouched(false) }
-  }
-
   if (!mine || changing) return (
     <Box label="Username">
-      <form onSubmit={claim} noValidate style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <div className="geo-display" style={{ fontSize: 16, fontWeight: 700, color: T.text }}>{mine ? "Change your username" : "Claim a username"}</div>
-        <label htmlFor="profile-tag" className="text-xs" style={{ color: T.muted, lineHeight: 1.5 }}>
-          3–{USERNAME_MAX} letters, numbers or _. Friends find you by it.
-        </label>
-        <input id="profile-tag" className="pf-input" value={draft} maxLength={USERNAME_MAX}
-          onChange={e => { setDraft(e.target.value.replace(/\s/g, "")); setError("") }} onBlur={() => setTouched(true)}
-          autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} inputMode="text" enterKeyHint="done"
-          placeholder="e.g. map_lover" aria-invalid={!!(shownProblem || error)} aria-describedby="profile-tag-help"
-          style={{ width: "100%", height: 48, padding: "0 12px", borderRadius: 10, fontSize: 16, background: T.surface, border: `1px solid ${shownProblem || error ? T.danger : T.line}`, color: T.text }} />
-        <div id="profile-tag-help" role="alert">{(error || shownProblem) && <Note color={T.danger}>{error || shownProblem}</Note>}</div>
-        {!mine && <Note>Your profile is public once you claim one: anyone can find it by your username. Only your username, picture, banner, bio, badges, stats and the designs you choose are shown. Never your email. You can make it private at any time.</Note>}
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <PrimaryButton type="submit" accent={ACCENT.learn} disabled={busy === "claim" || !draft} aria-busy={busy === "claim"} style={{ flex: "1 1 140px", width: "auto" }}>
-            {busy === "claim" ? "Saving…" : mine ? "Save" : "Claim"}
-          </PrimaryButton>
-          {mine && <SecondaryButton onClick={() => { setChanging(false); setDraft(""); setError(""); setTouched(false) }} style={{ flex: "1 1 120px", width: "auto" }}>Cancel</SecondaryButton>}
-        </div>
-      </form>
+      <ClaimUsernameForm svc={svc} current={mine?.username ?? null} title={mine ? "Change your username" : "Claim a username"}
+        cancel={mine ? { label: "Cancel", onClick: () => setChanging(false) } : undefined}
+        onDone={() => setChanging(false)} />
     </Box>
   )
 
@@ -155,13 +129,13 @@ function UsernameSection({ svc, signedIn, ready, onSignIn }: { svc: Svc | null; 
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <span className="text-xs" style={{ color: T.muted }}>Username</span>
         <span className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text, overflowWrap: "anywhere", minWidth: 0 }}>{mine.username}</span>
-        <button type="button" onClick={() => { setChanging(true); setDraft(mine.username); setError("") }} className="text-xs font-semibold"
+        <button type="button" onClick={() => { setChanging(true); setError("") }} className="text-xs font-semibold"
           style={{ marginLeft: "auto", minHeight: 44, padding: "0 8px", color: ACCENT.learn, background: "transparent", border: "none", cursor: "pointer" }}>Change</button>
       </div>
-      <Switch on={mine.isPublic} busy={busy === "public"} onChange={async on => {
-        setBusy("public"); setError("")
+      <Switch on={mine.isPublic} busy={busy} onChange={async on => {
+        setBusy(true); setError("")
         const message = await svc.setProfilePublic(on)
-        setBusy("")
+        setBusy(false)
         if (message) setError(message)
       }}>Public profile: anyone can find you by username</Switch>
       <Note>{mine.isPublic
