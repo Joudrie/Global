@@ -227,7 +227,7 @@ function Progress({ state, onNavigate, stats, unlocks }: {
               <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {activity.map(([id, at]) => (
                   <li key={id} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 32, fontSize: 14 }}>
-                    <span style={{ flex: 1, minWidth: 0, color: T.text, overflowWrap: "anywhere" }}>{tr("Unlocked {achievement}", { achievement: <strong style={{ fontWeight: 600 }}>{achievementById(id)!.title}</strong> })}</span>
+                    <span style={{ flex: 1, minWidth: 0, color: T.text, overflowWrap: "anywhere" }}>{tr("Unlocked {achievement}", { achievement: <strong style={{ fontWeight: 600 }}>{t(achievementById(id)!.title)}</strong> })}</span>
                     <span style={{ flexShrink: 0, fontSize: 12, color: T.dim, fontVariantNumeric: "tabular-nums" }}>{when(at)}</span>
                   </li>
                 ))}
@@ -269,7 +269,7 @@ function SignInRow({ open, onToggle }: { open: boolean; onToggle: () => void }) 
 /** Bob, as another player's profile would show. Built fresh; never saved. */
 function demoData() {
   const d = demoProfile()
-  return playerData(d.player, { name: d.name, unlocks: d.unlocks })
+  return playerData({ ...d.player, bio: t(d.player.bio) }, { name: d.name, unlocks: d.unlocks })
 }
 
 function DemoLabel({ onLeave }: { onLeave: () => void }) {

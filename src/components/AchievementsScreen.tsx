@@ -26,20 +26,11 @@ interface Props {
 
 const card = { borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` } as const
 
-/** A quest with its words in the language in use: the achievement's name and
- *  how-to (data/achievements.ts marks them with msg()), and the meter's label
- *  ("Best", a region). */
-const shown = (q: Quest): Quest => ({
-  ...q,
-  a: { ...q.a, title: t(q.a.title), how: t(q.a.how) },
-  progress: q.progress && (q.progress.label ? { ...q.progress, label: t(q.progress.label) } : q.progress),
-})
-
 function QuestList({ quests, id }: { quests: Quest[]; id?: string }) {
   return (
     <ul id={id} style={{ ...card, listStyle: 'none', margin: 0, padding: 0 }}>
       {quests.map((q, i) => (
-        <li key={q.a.id} style={{ borderTop: i ? `1px solid ${T.line}` : 'none' }}><QuestRow q={shown(q)} /></li>
+        <li key={q.a.id} style={{ borderTop: i ? `1px solid ${T.line}` : 'none' }}><QuestRow q={q} /></li>
       ))}
     </ul>
   )

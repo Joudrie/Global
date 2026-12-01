@@ -140,7 +140,7 @@ export function cardLink(username: string | null): string {
 export function BadgeChip({ text }: { text: string }) {
   return (
     <span style={{ display: "inline-block", maxWidth: "100%", overflowWrap: "anywhere", fontSize: 11, fontWeight: 600, lineHeight: 1.4, padding: "2px 8px", borderRadius: 999,
-      color: T.gold, background: tint(T.gold, 0.12), border: `1px solid ${tint(T.gold, 0.35)}` }}>{text}</span>
+      color: T.gold, background: tint(T.gold, 0.12), border: `1px solid ${tint(T.gold, 0.35)}` }}>{t(text)}</span>
   )
 }
 
@@ -298,7 +298,7 @@ function PinnedSlots({ data, own, size, onOpen, onAdd }: { data: ProfileData; ow
         return (
           <li key={id ?? `empty-${i}`}>
             {a
-              ? <Hit onClick={() => onOpen(a.id)} label={t("Pinned badge: {title}", { title: a.title })}><BadgeFace a={a} size={size} unlocked /></Hit>
+              ? <Hit onClick={() => onOpen(a.id)} label={t("Pinned badge: {title}", { title: t(a.title) })}><BadgeFace a={a} size={size} unlocked /></Hit>
               : <Hit onClick={onAdd} label={t("Pin a badge")}><BadgeFace size={size} unlocked={false} dashedPlus /></Hit>}
           </li>
         )
@@ -448,7 +448,7 @@ function BadgeGrid({ badges, onOpen }: { badges: Badge[]; onOpen: (id: string) =
     <ul aria-label={t("Achievements")} style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", rowGap: 4, columnGap: 0, justifyItems: "center" }}>
       {badges.map(({ a, at }) => (
         <li key={a.id}>
-          <Hit onClick={() => onOpen(a.id)} label={at ? a.title : t("{title} (locked)", { title: a.title })}>
+          <Hit onClick={() => onOpen(a.id)} label={at ? t(a.title) : t("{title} (locked)", { title: t(a.title) })}>
             <BadgeFace a={a} size={36} unlocked={!!at} />
           </Hit>
         </li>
@@ -498,14 +498,14 @@ function AchievementSheet({ id, data, own, onClose }: { id: string; data: Profil
   const pinned = data.pinned.includes(id)
   const full = !pinned && data.pinned.length >= MAX_PINNED
   return (
-    <Sheet title={a.title} onClose={onClose}>
+    <Sheet title={t(a.title)} onClose={onClose}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 12, paddingTop: 8 }}>
         <BadgeFace a={a} size={48} unlocked={!!at} />
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: T.text }}>{a.how}</p>
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: T.text }}>{t(a.how)}</p>
           <p style={{ margin: 0, fontSize: 13, color: at ? T.green : T.muted }}>
             {at ? t("Unlocked {date}", { date: dateText(at) }) : data.allKnown ? t("Not unlocked yet") : t("Not on this profile")}
-            <span style={{ color: T.dim }}> · {a.group}</span>
+            <span style={{ color: T.dim }}> · {t(a.group)}</span>
           </p>
         </div>
       </div>
@@ -543,7 +543,7 @@ function PinPicker({ data, own, onClose }: { data: ProfileData; own: OwnControls
                 }}
                 style={{ width: "100%", minHeight: 52, display: "flex", alignItems: "center", gap: 12, padding: "4px 8px", textAlign: "left", background: "transparent", border: "1px solid transparent", borderRadius: 8, cursor: full ? "not-allowed" : "pointer", opacity: full ? 0.5 : 1 }}>
                 <BadgeFace a={a} size={32} unlocked />
-                <span style={{ flex: 1, minWidth: 0, fontSize: 15, color: T.text, overflowWrap: "anywhere" }}>{a.title}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 15, color: T.text, overflowWrap: "anywhere" }}>{t(a.title)}</span>
                 <span style={{ fontSize: 13, fontWeight: 600, color: on ? T.gold : T.muted }}>{on ? t("Pinned") : full ? t("Full") : t("Pin")}</span>
               </button>
             </li>
