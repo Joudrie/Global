@@ -267,6 +267,138 @@ test('the public row: only what is meant to be public', () => {
   assert.ok(S(row).length < 8192)
 })
 
+// ── The quest log ───────────────────────────────────────────────────────────
+
+const QDAY = '2026-11-27'
+const codesIn = region => FLAGS.filter(f => f.region === region).map(f => f.code)
+/** Part-way: 45 flags from all over, three dailies (best 8/10), a 4-day streak still running,
+ *  a Real or Bot run of 8, some Gacha and a Gauntlet run. */
+const partWay = () => ({
+  [MAIN_KEY]: main({
+    learnedFlags: FLAGS.filter((_, i) => i % 4 === 0).slice(0, 45).map(f => f.code), currentStreak: 4, longestStreak: 4, lastDailyDate: '2026-11-26', gamesPlayed: 12,
+    dailyHistory: { '2026-11-24': { score: 6, total: 10 }, '2026-11-25': { score: 8, total: 10 }, '2026-11-26': { score: 7, total: 10 } },
+  }),
+  globalio_realorbot_best: '8',
+  globalio_gacha: S({ collected: codesIn('Oceania').slice(0, 10), xp: 0, tokens: 0, lastDaily: '' }),
+  globalio_gauntlet_best: S({ europe: { best: 12, completed: false, firstCompleted: null } }),
+})
+/** Everything past every goal, with counts far beyond them. */
+const maxed = () => ({
+  [MAIN_KEY]: main({
+    learnedFlags: FLAGS.map(f => f.code), crowns: ['world', 'europe', 'africa', 'asia', 'americas', 'oceania', 'middle-east'],
+    currentStreak: 400, longestStreak: 400, lastDailyDate: '2026-11-26', gamesPlayed: 9000,
+    dailyHistory: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`2026-10-${String(i % 28 + 1).padStart(2, '0')}`, { score: 10, total: 10 }])),
+  }),
+  globalio_realorbot_best: '999', globalio_forgery_best: '500', globalio_flagfusion_best: S({ hard: 1e6 }),
+  globalio_composer_best: S({ level: 99, score: 1 }),
+  globalio_gacha: S({ collected: FLAGS.map(f => f.code), albums: Object.fromEntries(G.ALBUMS.slice(1).map(a => [a.id, [...a.codes]])) }),
+  globalio_gauntlet_best: S(Object.fromEntries(['world', 'europe', 'africa', 'asia', 'americas', 'oceania', 'middle-east'].map(r => [r, { best: 9999, completed: true, firstCompleted: 1 }]))),
+  globalio_flagstudio_v1: S({ saved: [{ id: 'd1' }] }),
+})
+const questSaves = () => [{}, sample(), partWay(), maxed(), { [MAIN_KEY]: '{', globalio_gacha: 'null', globalio_gauntlet_best: '[]' }]
+const allQuests = log => [...log.active, ...log.todo, ...log.done]
+
+test('quest log: a meter never runs past its goal or below zero', () => {
+  for (const snap of questSaves()) {
+    const f = ACH.factsOf(snap, QDAY)
+    for (const a of ACHIEVEMENTS) {
+      const p = ACH.progressOf(a, f)
+      if (!p) continue
+      assert.ok(Number.isInteger(p.have) && Number.isInteger(p.need), `${a.id}: whole numbers`)
+      assert.ok(p.need >= 1 && p.have >= 0 && p.have <= p.need, `${a.id}: ${p.have}/${p.need}`)
+    }
+    for (const q of allQuests(ACH.questsOf(snap, ACH.unlocksOf(snap), QDAY))) {
+      if (q.progress) assert.ok(q.progress.have >= 0 && q.progress.have <= q.progress.need, q.a.id)
+    }
+  }
+  // 197 flags is held at Fifty flags' 50, not 197/50.
+  const f = ACH.factsOf(maxed(), QDAY)
+  assert.deepEqual(ACH.progressOf(ACHIEVEMENTS.find(a => a.id === 'learn-50'), f), { have: 50, need: 50 })
+  // A meter that throws, or has no goal, is no meter.
+  assert.equal(ACH.progressOf({ id: 'x', progress: () => { throw new Error('bad') } }, f), null)
+  assert.equal(ACH.progressOf({ id: 'x', progress: () => ({ have: 3, need: 0 }) }, f), null)
+  assert.deepEqual(ACH.progressOf({ id: 'x', progress: () => ({ have: NaN, need: 4.7 }) }, f), { have: 0, need: 4 })
+  // Goals with a number to reach have a meter; one-step goals don't.
+  const metered = ACHIEVEMENTS.filter(a => a.progress).map(a => a.id)
+  for (const id of ['daily-10', 'streak-7', 'learn-50', 'learn-all', 'crown-all', 'realorbot-10', 'flagfusion-hard', 'gauntlet-world', 'forgery-20', 'composer-5', 'games-50', 'gacha-25', 'gacha-set-europe']) assert.ok(metered.includes(id), id)
+  for (const id of ['daily-first', 'flagle-3', 'connections-perfect', 'citiesabroad-hard', 'studio-first']) assert.ok(!metered.includes(id), id)
+  assert.ok(ACHIEVEMENTS.filter(a => a.id.startsWith('gacha-set-')).every(a => a.progress), 'every Gacha set has a meter')
+})
+
+test('quest log: an unlocked achievement is done, its meter full; a full meter unlocks', () => {
+  for (const snap of questSaves()) {
+    const f = ACH.factsOf(snap, QDAY)
+    // What the save has earned, as the app would have recorded it, plus moments only games report.
+    const unlocks = { ...ACH.unlocksOf(snap), 'flagle-win': 5 }
+    for (const id of ACH.earned(snap, unlocks)) unlocks[id] = 10
+    const log = ACH.questLog(f, unlocks)
+    assert.equal(allQuests(log).length, ACHIEVEMENTS.length, 'every achievement once')
+    const doneIds = new Set(log.done.map(q => q.a.id))
+    for (const id of Object.keys(unlocks)) assert.ok(doneIds.has(id), `${id} is unlocked, so done`)
+    for (const q of log.done) {
+      assert.equal(q.state, 'done')
+      if (q.progress) assert.equal(q.progress.have, q.progress.need, `${q.a.id} shows full`)
+    }
+    for (const q of [...log.active, ...log.todo]) {
+      assert.ok(!unlocks[q.a.id], `${q.a.id} is not unlocked`)
+      // A full meter means its check passes (so it unlocks on the next check),
+      // except First crown: a set fully learned still has to be played through.
+      if (q.progress && q.progress.have >= q.progress.need) assert.equal(q.a.id, 'crown-first', `${q.a.id} is full but not done`)
+    }
+    for (const q of log.active) assert.ok(q.progress && q.progress.have > 0, `${q.a.id}: under way means started`)
+  }
+  // Earned but not recorded yet (the check runs a moment after start): done all the same, no date.
+  const log = ACH.questLog(ACH.factsOf(maxed(), QDAY), {})
+  assert.deepEqual([...log.active, ...log.todo].map(q => q.a.id), ACHIEVEMENTS.filter(a => !a.check).map(a => a.id), 'only the moments games report are left')
+  assert.ok(log.done.every(q => q.at === null))
+  // Nothing played: nothing under way, nothing done.
+  const empty = ACH.questsOf({}, {}, QDAY)
+  assert.equal(empty.active.length, 0)
+  assert.equal(empty.done.length, 0)
+  assert.equal(empty.todo.length, ACHIEVEMENTS.length)
+  assert.deepEqual(empty.todo.map(q => q.a.id), ACHIEVEMENTS.map(a => a.id), 'not started: in list order')
+})
+
+test('quest log: nearest to done first, then not started; done newest first', () => {
+  const log = ACH.questsOf(partWay(), {}, QDAY)
+  const ids = log.active.map(q => q.a.id)
+  // 45/50 flags (90%), Real or Bot 8/10 (80%), best day 8/10 (80%, as many left: list order), Oceania Gacha 10/14…
+  assert.deepEqual(ids.slice(0, 3), ['learn-50', 'daily-perfect', 'realorbot-10'])
+  const shares = log.active.map(q => q.progress.have / q.progress.need)
+  for (let i = 1; i < shares.length; i++) assert.ok(shares[i] <= shares[i - 1], `${ids[i]} after ${ids[i - 1]}`)
+  for (const id of ['streak-7', 'daily-10', 'learn-100', 'gacha-set-oceania', 'gauntlet-pass', 'gacha-25']) assert.ok(ids.includes(id), id)
+  assert.deepEqual(log.active.find(q => q.a.id === 'streak-7').progress, { have: 4, need: 7 })
+  assert.deepEqual(log.active.find(q => q.a.id === 'daily-perfect').progress, { have: 8, need: 10, label: 'Best' })
+  assert.deepEqual(log.todo.find(q => q.a.id === 'flagfusion-hard').progress, { have: 0, need: 1200 }, 'no "Best 0" before the first game')
+  assert.deepEqual(log.active.find(q => q.a.id === 'gacha-set-oceania').progress, { have: 10, need: 14 })
+  assert.deepEqual(log.active.find(q => q.a.id === 'gauntlet-pass').progress, { have: 12, need: codesIn('Europe').length, label: 'Europe' })
+  // The You tab's card: the three nearest, then the first not started.
+  assert.deepEqual(ACH.nextQuests(log).map(q => q.a.id), ids.slice(0, 3))
+  const fresh = ACH.questsOf({}, {}, QDAY)
+  assert.deepEqual(ACH.nextQuests(fresh).map(q => q.a.id), ['daily-first', 'daily-perfect', 'daily-10'])
+  assert.deepEqual(ACH.nextQuests({ active: log.active.slice(0, 1), todo: fresh.todo, done: [] }).map(q => q.a.id), ['learn-50', 'daily-first', 'daily-perfect'])
+  // Same share: fewer left first; same again: list order.
+  const q = (id, have, need) => ({ a: ACHIEVEMENTS.find(a => a.id === id), state: 'active', progress: { have, need }, at: null })
+  assert.deepEqual([q('learn-100', 50, 100), q('daily-10', 5, 10), q('games-50', 25, 50)].sort(ACH.byNearest).map(x => x.a.id), ['daily-10', 'games-50', 'learn-100'])
+  assert.deepEqual([q('games-50', 5, 10), q('daily-10', 5, 10)].sort(ACH.byNearest).map(x => x.a.id), ['daily-10', 'games-50'])
+  // Done: newest first.
+  const done = ACH.questsOf(sample(), { 'learn-50': 300, 'daily-first': 100, 'flagle-win': 200 }, QDAY).done
+  assert.deepEqual(done.filter(d => d.at).map(d => d.a.id), ['learn-50', 'flagle-win', 'daily-first'])
+})
+
+test('quest log: the streak meter counts only a streak still running', () => {
+  const snap = day => ({ [MAIN_KEY]: main({ currentStreak: 4, longestStreak: 5, lastDailyDate: day }) })
+  assert.equal(ACH.factsOf(snap('2026-11-27'), QDAY).streak, 4, 'played today')
+  assert.equal(ACH.factsOf(snap('2026-11-26'), QDAY).streak, 4, 'played yesterday: today can keep it going')
+  assert.equal(ACH.factsOf(snap('2026-11-25'), QDAY).streak, 0, 'a day missed')
+  assert.equal(ACH.factsOf(snap('2026-11-30'), '2026-12-01').streak, 4, 'across a month')
+  // First crown: the Flag Set nearest to done, by name.
+  const crown = ACH.factsOf({ [MAIN_KEY]: main({ learnedFlags: [...codesIn('Oceania').slice(0, 8), ...codesIn('Europe').slice(0, 41)] }) }, QDAY)
+  const p = ACH.progressOf(ACHIEVEMENTS.find(a => a.id === 'crown-first'), crown)
+  assert.deepEqual(p, { have: 41, need: codesIn('Europe').length, label: 'Europe' }, 'Europe has 5 left, Oceania 6')
+  assert.deepEqual(ACH.progressOf(ACHIEVEMENTS.find(a => a.id === 'crown-first'), ACH.factsOf({}, QDAY)).label, 'Oceania', 'none started: the smallest set (14 flags)')
+})
+
 // ── Links ───────────────────────────────────────────────────────────────────
 
 test('profile links: ?u=username, on globalio.app and the test site', () => {

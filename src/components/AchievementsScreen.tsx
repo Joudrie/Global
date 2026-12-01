@@ -1,116 +1,95 @@
-import { Flag, Flame, Star } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import type { AppState } from '../utils/storage'
-import { displayStreak } from '../utils/storage'
-import { todayString } from '../utils/prng'
-import { FLAGS } from '../data/flags'
-import { T, ACCENT, FONT, tint } from '../ui/tokens'
+import { MAIN_KEY } from '../utils/storage'
+import { gameSnapshot } from '../utils/snapshot'
+import type { Snapshot } from '../utils/mergeProgress'
+import { ACHIEVEMENTS } from '../data/achievements'
+import { questsOf, shownUnlocks, unlocksOf } from '../profile/achievements'
+import type { Quest } from '../profile/achievements'
+import { T, FONT } from '../ui/tokens'
 import { ScreenHeader } from './ui'
-import { CrownIcon } from './icons'
+import { LineIcon } from './icons'
+import QuestRow from './QuestRow'
+
+/* The quest log (screen id "achievements": ids are stored and linked, so it
+   keeps the name). Every achievement and how close you are: those under way
+   first, nearest to done; then the ones not started, in list order; and the
+   finished ones folded away at the bottom, newest first, with the day each
+   unlocked. A place to look, never a nag: nothing here pops up or pushes. */
 
 interface Props {
   state: AppState
   onBack: () => void
 }
 
-const A = ACCENT.codex
+const card = { borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` } as const
 
-const SET_IDS = [
-  { id: 'world', label: 'World' },
-  { id: 'europe', label: 'Europe' },
-  { id: 'africa', label: 'Africa' },
-  { id: 'asia', label: 'Asia' },
-  { id: 'americas', label: 'Americas' },
-  { id: 'oceania', label: 'Oceania' },
-  { id: 'middle-east', label: 'Middle East' },
-]
+function QuestList({ quests, id }: { quests: Quest[]; id?: string }) {
+  return (
+    <ul id={id} style={{ ...card, listStyle: 'none', margin: 0, padding: 0 }}>
+      {quests.map((q, i) => (
+        <li key={q.a.id} style={{ borderTop: i ? `1px solid ${T.line}` : 'none' }}><QuestRow q={q} /></li>
+      ))}
+    </ul>
+  )
+}
+
+function Head({ id, children, count }: { id: string; children: ReactNode; count: number }) {
+  return (
+    <h2 id={id} className="geo-display" style={{ margin: '0 0 8px', fontSize: 16, fontWeight: 700, color: T.text }}>
+      {children} <span style={{ fontFamily: FONT.mono, fontSize: 13, fontWeight: 400, color: T.muted, fontVariantNumeric: 'tabular-nums' }}>{count}</span>
+    </h2>
+  )
+}
 
 export default function AchievementsScreen({ state, onBack }: Props) {
-  const totalFlags = FLAGS.length
-  const learned = state.learnedFlags.length
-  const pct = totalFlags ? Math.round((learned / totalFlags) * 100) : 0
+  const [showDone, setShowDone] = useState(false)
+  const log = useMemo(() => {
+    const snap: Snapshot = { ...gameSnapshot(), [MAIN_KEY]: JSON.stringify(state) }
+    return questsOf(snap, shownUnlocks(unlocksOf(snap)))
+  }, [state])
+  const { active, todo, done } = log
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title="Trophy Case" onBack={onBack} />
+      <ScreenHeader title="Quest log" onBack={onBack} subtitle={`${done.length} of ${ACHIEVEMENTS.length} achievements done`} />
 
-      <div className="flex-1 px-5 pb-8 space-y-4">
-        {/* Overall stats */}
-        <div className="rounded-2xl p-5" style={{ background: T.surface, border: `1px solid ${tint(A, 0.3)}` }}>
-          <div className="grid grid-cols-3 gap-3 mb-4">
-            {[
-              { label: 'Flags Learned', value: learned, icon: <Flag size={22} color={A} strokeWidth={1.6} absoluteStrokeWidth /> },
-              { label: 'Day Streak', value: displayStreak(state, todayString()), icon: <Flame size={22} color={T.amber} strokeWidth={1.6} absoluteStrokeWidth /> },
-              { label: 'Best Streak', value: state.longestStreak, icon: <Star size={22} color={T.gold} strokeWidth={1.6} absoluteStrokeWidth /> },
-            ].map(({ label, value, icon }) => (
-              <div key={label} className="text-center py-2">
-                <div className="mb-1 flex justify-center">{icon}</div>
-                <div className="text-2xl font-black" style={{ color: T.text, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{value}</div>
-                <div className="text-xs" style={{ color: T.muted }}>{label}</div>
-              </div>
-            ))}
-          </div>
-          <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: tint(T.text, 0.08) }}>
-            <div
-              className="h-full rounded-full"
-              style={{ width: `${pct}%`, background: A }}
-            />
-          </div>
-          <div className="text-xs mt-1 text-right" style={{ color: T.muted }}>{pct}% of all flags mastered</div>
-        </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24, padding: '4px 16px 40px' }}>
+        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: T.muted }}>
+          Every achievement and how close you are. They fill in as you play; none of them is required.
+        </p>
 
-        {/* Crowns */}
-        <div>
-          <h2 className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: T.muted }}>
-            Crowns ({SET_IDS.filter(s => state.crowns.includes(s.id)).length}/{SET_IDS.length})
-          </h2>
-          <div className="grid grid-cols-2 gap-3">
-            {SET_IDS.map(({ id, label }) => {
-              const earned = state.crowns.includes(id)
-              return (
-                <div
-                  key={id}
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl"
-                  style={{
-                    background: T.surface,
-                    border: `1px solid ${earned ? tint(T.gold, 0.45) : T.line}`,
-                    opacity: earned ? 1 : 0.45,
-                  }}
-                >
-                  <span style={{ display: 'flex', flexShrink: 0 }}><CrownIcon size={22} color={earned ? T.gold : T.dim} strokeWidth={1.6} /></span>
-                  <div>
-                    <div className="font-semibold text-sm" style={{ color: earned ? T.gold : T.muted }}>{label}</div>
-                    <div className="text-xs" style={{ color: T.muted }}>{earned ? 'Crown earned' : 'Crown'}</div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
+        {active.length > 0 && (
+          <section aria-labelledby="quests-active">
+            <Head id="quests-active" count={active.length}>Under way</Head>
+            <QuestList quests={active} />
+          </section>
+        )}
 
-        {/* Daily history */}
-        {Object.keys(state.dailyHistory).length > 0 && (
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: T.muted }}>Daily History</h2>
-            <div className="space-y-2">
-              {Object.entries(state.dailyHistory)
-                .sort(([a], [b]) => b.localeCompare(a))
-                .slice(0, 7)
-                .map(([date, result]) => (
-                  <div key={date} className="flex items-center justify-between px-4 py-3 rounded-xl"
-                    style={{ background: T.surface, border: `1px solid ${T.line}` }}>
-                    <div className="text-sm" style={{ color: T.muted }}>{date}</div>
-                    <div className="flex items-center gap-2">
-                      <div className="flex gap-0.5">
-                        {(result.answers ?? []).map((a, i) => (
-                          <span key={i} style={{ width: 10, height: 10, borderRadius: 2, display: 'inline-block', background: a === 'correct' ? T.green : T.danger }} />
-                        ))}
-                      </div>
-                      <span className="font-bold text-sm" style={{ color: T.text, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{result.score}/{result.total}</span>
-                    </div>
-                  </div>
-                ))}
-            </div>
-          </div>
+        {todo.length > 0 && (
+          <section aria-labelledby="quests-todo">
+            <Head id="quests-todo" count={todo.length}>Not started</Head>
+            <QuestList quests={todo} />
+          </section>
+        )}
+
+        {!active.length && !todo.length && (
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: T.text }}>Every achievement is done. New ones come with new games.</p>
+        )}
+
+        {done.length > 0 && (
+          <section>
+            <h2 style={{ margin: 0 }}>
+              <button type="button" onClick={() => setShowDone(v => !v)} aria-expanded={showDone} aria-controls="quests-done" className="pf-row"
+                style={{ ...card, width: '100%', minHeight: 52, display: 'flex', alignItems: 'center', gap: 12, padding: '4px 12px', textAlign: 'left', cursor: 'pointer' }}>
+                <LineIcon name="check" size={18} color={T.gold} />
+                <span className="geo-display" style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, color: T.text }}>Completed ({done.length})</span>
+                <span aria-hidden style={{ display: 'flex', transform: showDone ? 'rotate(180deg)' : undefined }}><LineIcon name="chevrondown" size={16} color={T.dim} /></span>
+              </button>
+            </h2>
+            {showDone && <div style={{ marginTop: 8 }}><QuestList quests={done} id="quests-done" /></div>}
+          </section>
         )}
       </div>
     </div>

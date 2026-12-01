@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from "react"
 import type { ReactNode } from "react"
-import { T, ACCENT, FONT, tint } from "../ui/tokens"
+import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { LineIcon, CrownIcon } from "./icons"
 import ProfileView, { CardTool, cardLink, fmt, playerData } from "./ProfileView"
 import YouProfile, { useProfileTick } from "./YouProfile"
@@ -16,13 +16,15 @@ import type { Snapshot } from "../utils/mergeProgress"
 import { openSupporter } from "../utils/supporterNav"
 import { accountsVisible, hasStoredSession, profilesVisible, SIGN_IN_ERROR, SIGN_IN_RETURN } from "../accounts"
 import { useAccount } from "../account/useAccount"
-import { shownUnlocks, unlocksOf } from "../profile/achievements"
+import { nextQuests, questsOf, shownUnlocks, unlocksOf } from "../profile/achievements"
+import QuestRow from "./QuestRow"
 import { bestsList, statsOf } from "../profile/stats"
 import { demoProfile } from "../profile/demo"
 import { demoOn, leaveDemo } from "../profile/link"
 
 /* The You tab: your profile first (./YouProfile.tsx), then Friends (signed
-   in, once friends are available: ./Friends.tsx), then one calm "Your
+   in, once friends are available: ./Friends.tsx), the Quest log card (the
+   next few achievements nearest to done, and See all), then one calm "Your
    progress" list (World mastery, Trophy shelf, Daily log, best scores,
    activity, the Collection tools and Gacha), a slim sign-in row while signed
    out (nothing once signed in: the sync status is in Settings), Find a player
@@ -108,6 +110,28 @@ const when = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "nu
 const dayText = (ymd: string) => {
   const [y, m, d] = ymd.split("-").map(Number)
   return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+}
+
+// ── Quest log ───────────────────────────────────────────────────────────────
+
+/** The next few achievements, nearest to done, with See all (the quest log,
+ *  screen "achievements"). Just a look: it never pops up or asks. */
+function QuestCard({ snap, unlocks, onAll }: { snap: Snapshot; unlocks: Record<string, number>; onAll: () => void }) {
+  const next = nextQuests(questsOf(snap, unlocks), 3)
+  return (
+    <section aria-labelledby="you-quests">
+      <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, margin: "-12px 0 0" }}>
+        <h2 id="you-quests" className="geo-display" style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 16, fontWeight: 700, color: T.text }}>Quest log</h2>
+        <button type="button" onClick={onAll} className="pf-link"
+          style={{ minHeight: 44, padding: "0 4px", display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 600, color: ink(ACCENT.learn), background: "transparent", border: "none", cursor: "pointer", whiteSpace: "nowrap" }}>
+          See all <LineIcon name="chevronright" size={14} color={ink(ACCENT.learn)} />
+        </button>
+      </div>
+      {next.length
+        ? <List>{next.map(q => <QuestRow key={q.a.id} q={q} compact />)}</List>
+        : <p style={{ margin: 0, fontSize: 14, color: T.muted }}>Every achievement is done.</p>}
+    </section>
+  )
 }
 
 // ── "Your progress" ─────────────────────────────────────────────────────────
@@ -300,6 +324,8 @@ export default function YouTab({ state, onNavigate, onSetName, onOpenPlayer }: {
       {accounts && publicOn && (
         <Suspense fallback={null}><FriendsSection onOpen={onOpenPlayer} onFind={openFind} /></Suspense>
       )}
+
+      <QuestCard snap={snap} unlocks={unlocks} onAll={() => onNavigate("achievements")} />
 
       <Progress state={state} onNavigate={onNavigate} stats={stats} unlocks={unlocks} />
 

@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
+    title: "Quest log",
+    items: [
+      "See how close you are to every achievement: a bar and a count for each one, nearest to done first.",
+      "Your next three quests show on the You tab. Tap See all for the full log, with finished ones folded at the bottom.",
+    ],
+  },
+  {
+    date: "2026-11-30",
     title: "Shared results link to the game",
     items: [
       "When you share a score, the link now opens that game's own page, so the preview in a chat shows the game you played instead of the Globalio home page.",
