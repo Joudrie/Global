@@ -2,6 +2,12 @@ import type { CSSProperties } from "react"
 import { T, tint } from "../ui/tokens"
 import { FavoriteStar } from "./ui"
 import { GamePoster } from "./GamePoster"
+import { englishOnly, t } from "../i18n"
+
+/** An "English" badge on games whose own screen isn't translated yet into the
+ *  language in use (englishOnly() in src/i18n). Off for now: the first German
+ *  wave shows none. Switch it on to label them all at once. */
+export const ENGLISH_ONLY_BADGES = false
 
 // Its own file, not ui.tsx (which the home screen loads at once): a tile
 // draws a GamePoster, and the posters load with the Play tab.
@@ -24,6 +30,10 @@ export function FlagTile({ id, title, subtitle, accent, onClick, style, favorite
       }}>
       <div style={{ position: "relative", width: "100%", aspectRatio: "140 / 72", borderRadius: 9, overflow: "hidden", border: `1px solid ${T.line}`, background: tint(accent, 0.08) }}>
         <GamePoster id={id} accent={accent} />
+        {ENGLISH_ONLY_BADGES && englishOnly(id) && (
+          <span lang="en" title={t("This game is still in English")} style={{ position: "absolute", left: 4, bottom: 4, padding: "1px 5px", borderRadius: 4,
+            fontSize: 9, fontWeight: 700, background: T.surface, color: T.muted, border: `1px solid ${T.line}` }}>EN</span>
+        )}
       </div>
       <div style={{ padding: "0 3px 3px" }}>
         <div className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 13, lineHeight: 1.14, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "2.28em" }}>{title}</div>

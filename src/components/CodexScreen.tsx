@@ -18,6 +18,8 @@ import { LineIcon, ChevronLeftIcon } from './icons'
 import { useBackToClose } from '../utils/backClose'
 import { keepTabInside } from '../utils/focusTrap'
 import RemixButton from './RemixButton'
+import { t, num, lang } from '../i18n'
+import { capitalName, nameOf } from '../i18n/places'
 import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History, Shuffle } from 'lucide-react'
 
 // The list opens on FLAGS alone. Everything else loads on demand, once: a
@@ -156,7 +158,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
   const filteredFlags = useMemo(() => {
     if (!q) return FLAGS
     const hits = new Set(matchNames(FLAGS, q, FLAGS.length))
-    return FLAGS.filter(f => hits.has(f) || normName(f.region).includes(q))
+    return FLAGS.filter(f => hits.has(f) || normName(f.region).includes(q) || normName(t(f.region)).includes(q))
   }, [q])
   const allFlags = useData(ALL_FLAGS, !!q)
   const otherFlags = useMemo(() => (allFlags ? otherFlagMatches(allFlags, q) : []), [allFlags, q])
@@ -166,7 +168,9 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
   const grouped = useMemo(() => {
     return REGION_ORDER.map(region => ({
       region,
-      flags: filteredFlags.filter(f => f.region === region),
+      // A–Z by the name shown: in another language, by that language's names.
+      flags: lang() === 'en' ? filteredFlags.filter(f => f.region === region)
+        : filteredFlags.filter(f => f.region === region).sort((x, y) => nameOf(x).localeCompare(nameOf(y), lang())),
     })).filter(g => g.flags.length > 0)
   }, [filteredFlags])
 
@@ -188,14 +192,14 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
     <div ref={rootRef} className={embedded ? (initialCode ? undefined : 'carto-rise') : 'min-h-screen flex flex-col'} style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
       {embedded || !onBack ? (
         <header style={{ padding: '14px 16px 10px' }}>
-          <h2 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 20, letterSpacing: '-0.01em', lineHeight: 1.1, margin: 0 }}>Codex</h2>
-          <div style={{ color: T.muted, fontSize: 12, marginTop: 2 }}>{FLAGS.length} countries · flags, facts and histories</div>
+          <h2 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 20, letterSpacing: '-0.01em', lineHeight: 1.1, margin: 0 }}>{t('Codex')}</h2>
+          <div style={{ color: T.muted, fontSize: 12, marginTop: 2 }}>{t('{n} countries · flags, facts and histories', { n: FLAGS.length })}</div>
         </header>
       ) : (
         // Opened on its own (from World Cup), the Codex scrolls down to the
         // nation; the header stays pinned so its Back button is always in reach.
         <div ref={headRef} style={{ position: 'sticky', top: 0, zIndex: 5, background: T.bg }}>
-          <ScreenHeader title="Codex" subtitle={`${FLAGS.length} countries · flags, facts and histories`} onBack={onBack} />
+          <ScreenHeader title={t('Codex')} subtitle={t('{n} countries · flags, facts and histories', { n: FLAGS.length })} onBack={onBack} />
         </div>
       )}
 
@@ -205,8 +209,8 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
           <Search size={16} color={T.dim} strokeWidth={1.6} absoluteStrokeWidth />
           <input
             type="text"
-            placeholder="Search every flag…"
-            aria-label="Search every flag"
+            placeholder={t('Search every flag…')}
+            aria-label={t('Search every flag')}
             value={search}
             onChange={e => setSearch(e.target.value)}
             onFocus={() => quietly(ALL_FLAGS.load())}
@@ -215,7 +219,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
           />
           {search && (
             // 44px target; the negative margins keep the search bar its size.
-            <button onClick={() => setSearch('')} aria-label="Clear search" className="flex items-center justify-center"
+            <button onClick={() => setSearch('')} aria-label={t('Clear search')} className="flex items-center justify-center"
               style={{ width: 44, height: 44, margin: '-12px -14px -12px 0', flexShrink: 0, color: T.dim, fontSize: 16 }}>✕</button>
           )}
         </div>
@@ -224,7 +228,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
       <div className={embedded ? 'px-5 pb-12' : 'flex-1 overflow-y-auto px-5 pb-12'}>
         {grouped.length === 0 ? (
           // Only when nothing at all matches; other flags may match below.
-          otherFlags.length === 0 && <div className="text-center py-12" style={{ color: T.muted }}>No flags match "{search.trim()}"</div>
+          otherFlags.length === 0 && <div className="text-center py-12" style={{ color: T.muted }}>{t('No flags match “{q}”', { q: search.trim() })}</div>
         ) : (
           grouped.map(({ region, flags }) => {
             const isExpanded = isSearching || expandedRegions.has(region)
@@ -245,7 +249,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
                   >
                     <span className="flex items-center gap-2.5">
                       {(() => { const Icon = REGION_ICONS[region] ?? Landmark; return <Icon size={15} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth /> })()}
-                      <span className="text-sm font-bold uppercase tracking-widest" style={{ color: ACCENT.codex }}>{region}</span>
+                      <span className="text-sm font-bold uppercase tracking-widest" style={{ color: ACCENT.codex }}>{t(region)}</span>
                       <span className="text-xs" style={{ color: T.dim, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{flags.length}</span>
                     </span>
                     <ChevronDown size={17} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
@@ -273,11 +277,11 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
                               onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }}
                             />
                             <div className="flex-1 min-w-0">
-                              <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{f.name}</div>
+                              <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{nameOf(f)}</div>
                               {capital && (
                                 <div className="flex items-center gap-1 truncate" style={{ color: open ? ink(T.muted, over(ACCENT.codex, 0.07)) : T.muted, marginTop: 2, fontSize: 11 }}>
                                   <LineIcon name="capitalquiz" size={10} color={T.muted} />
-                                  <span className="truncate">{capital}</span>
+                                  <span className="truncate">{capitalName(capital)}</span>
                                 </div>
                               )}
                             </div>
@@ -302,7 +306,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
         {!isSearching && (
           <div aria-hidden className="flex items-center gap-3" style={{ margin: '28px 2px 6px' }}>
             <span style={{ flex: 1, height: 1, background: T.line }} />
-            <span className="geo-micro" style={{ fontSize: 8.5, color: T.dim }}>Beyond countries</span>
+            <span className="geo-micro" style={{ fontSize: 8.5, color: T.dim }}>{t('Beyond countries')}</span>
             <span style={{ flex: 1, height: 1, background: T.line }} />
           </div>
         )}
@@ -359,7 +363,7 @@ function OtherFlagsResults({ matches }: { matches: MegaFlag[] }) {
     <div className="mt-4">
       <div aria-hidden className="flex items-center gap-3" style={{ margin: '8px 2px 8px' }}>
         <span style={{ flex: 1, height: 1, background: T.line }} />
-        <span className="geo-micro" style={{ fontSize: 8.5, color: T.dim }}>Former states &amp; other flags · {matches.length}</span>
+        <span className="geo-micro" style={{ fontSize: 8.5, color: T.dim }}>{t('Former states & other flags · {n}', { n: matches.length })}</span>
         <span style={{ flex: 1, height: 1, background: T.line }} />
       </div>
       <div className="space-y-1.5">
@@ -484,7 +488,7 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
 
 function MicronationsCodexSection() {
   if (!CODEX_COUNTS.micronations) return null
-  return <IdentityFlatSection title="Micronations" blurb={`${CODEX_COUNTS.micronations} self-declared nations`} color={T.green} icon={Crown} category="Micronations" />
+  return <IdentityFlatSection title={t('Micronations')} blurb={t('{n} self-declared nations', { n: CODEX_COUNTS.micronations })} color={T.green} icon={Crown} category="Micronations" />
 }
 
 // ── Identity / cause flags (E10) ──
@@ -498,7 +502,7 @@ function IdentityCodexSection() {
       {CODEX_COUNTS.identity.map(([cat, count]) => {
         if (!count) return null
         return (
-          <IdentityFlatSection key={cat} title={cat} blurb={`${count} flags`}
+          <IdentityFlatSection key={cat} title={t(cat)} blurb={t('{n} flags', { n: count })}
             color={CAT_COLORS[cat] ?? T.amber} icon={CAT_ICONS[cat] ?? Users} category={cat} />
         )
       })}
@@ -512,10 +516,10 @@ function CityFlagsCodexSection() {
   const [open, setOpen] = useState(false)
   return (
     <div className="mt-5" id="codex-cities">
-      <SectionToggle title={<>City Flags <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span></>} icon={Building2} color={color}
-        blurb={`${CODEX_COUNTS.cities.toLocaleString('en-US')} city flags from every continent`} open={open} onToggle={() => setOpen(o => !o)} />
+      <SectionToggle title={<>{t('City Flags')} <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span></>} icon={Building2} color={color}
+        blurb={t('{n} city flags from every continent', { n: num(CODEX_COUNTS.cities) })} open={open} onToggle={() => setOpen(o => !o)} />
       {open && (
-        <Suspense fallback={<p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>Loading city flags…</p>}>
+        <Suspense fallback={<p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading city flags…')}</p>}>
           <CitiesBrowser color={color} />
         </Suspense>
       )}
@@ -530,7 +534,7 @@ function SignalCodexSection() {
   const flags = useData(IDENTITY, open)?.SIGNAL_FLAGS
   return (
     <div className="mt-3">
-      <SectionToggle title="Signal & Maritime Flags" blurb={`${CODEX_COUNTS.signal} international code / phonetic flags`}
+      <SectionToggle title={t('Signal & Maritime Flags')} blurb={t('{n} international code / phonetic flags', { n: CODEX_COUNTS.signal })}
         icon={Anchor} iconSize={14} gap={6} color={T.cyan} open={open} onToggle={() => setOpen(o => !o)} />
       {open && flags && (
         <div className="mt-2 space-y-1.5">
@@ -715,7 +719,7 @@ function OpenAllPill({ color, allOpen, onClick }: { color: string; allOpen: bool
     <button onClick={onClick} className="geo-tap active:scale-95"
       style={{ minHeight: 44, margin: '-9px 0', padding: 0, display: 'inline-flex', alignItems: 'center', background: 'transparent', border: 'none', cursor: 'pointer' }}>
       <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: ink(color, over(color, 0.1)), background: tint(color, 0.1), border: `1px solid ${tint(color, 0.4)}`, borderRadius: 999, padding: '4px 12px' }}>
-        {allOpen ? 'Collapse all' : 'Open all'}
+        {allOpen ? t('Collapse all') : t('Open all')}
       </span>
     </button>
   )
@@ -724,17 +728,17 @@ function OpenAllPill({ color, allOpen, onClick }: { color: string; allOpen: bool
 // "Peoples & Cultures" — ethnic/cultural regions take a continent icon; the
 // Pan-National & Ethnic and Indigenous Peoples identity groups their own.
 function EthnicCodexSection() {
-  return <GallerySection title="Peoples &amp; Cultures" icon={Users} color={T.warm} blurb={`${CODEX_COUNTS.peoples} flags of peoples, cultures & nations · by region`}
+  return <GallerySection title={t('Peoples & Cultures')} icon={Users} color={T.warm} blurb={t('{n} flags of peoples, cultures & nations · by region', { n: CODEX_COUNTS.peoples })}
     data={PEOPLES} iconOf={name => (name ? CAT_ICONS[name] ?? galleryIcon(name) : undefined)} />
 }
 
 function ExtinctStatesCodexSection() {
-  return <GallerySection title="Extinct &amp; Former States" icon={Landmark} color={T.cyan} blurb={`${CODEX_COUNTS.extinct} flags of vanished & predecessor states · by continent`}
+  return <GallerySection title={t('Extinct & Former States')} icon={Landmark} color={T.cyan} blurb={t('{n} flags of vanished & predecessor states · by continent', { n: CODEX_COUNTS.extinct })}
     data={EXTINCT} iconOf={name => (name ? galleryIcon(name) : undefined)} />
 }
 
 function OrgCodexSection() {
-  return <GallerySection title="International Organizations" icon={Building2} color={T.green} blurb={`${CODEX_COUNTS.orgs} flags · UN, NATO, EU, AU, FIFA, the Olympics…`}
+  return <GallerySection title={t('International Organizations')} icon={Building2} color={T.green} blurb={t('{n} flags · UN, NATO, EU, AU, FIFA, the Olympics…', { n: CODEX_COUNTS.orgs })}
     data={ORGS} iconOf={() => Building2} />
 }
 
@@ -766,9 +770,9 @@ function ArmsCodexSection() {
   const toggleRegion = (r: string) => setOpenRegions(prev => (prev.has(r) ? new Set() : new Set([r])))
   return (
     <div className="mt-5">
-      <SectionToggle title={<>Coats of Arms <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span></>} icon={Shield} color={color}
-        blurb={`${CODEX_COUNTS.arms} national emblems · by region`} open={open} onToggle={() => setOpen(o => !o)} />
-      {open && !arms && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>Loading coats of arms…</p>}
+      <SectionToggle title={<>{t('Coats of Arms')} <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span></>} icon={Shield} color={color}
+        blurb={t('{n} national emblems · by region', { n: CODEX_COUNTS.arms })} open={open} onToggle={() => setOpen(o => !o)} />
+      {open && !arms && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading coats of arms…')}</p>}
       {open && arms && (
         <div className="mt-2">
           <div className="flex justify-end mb-1.5">
@@ -817,7 +821,7 @@ function ArmsRow({ arms: a, country, color, open, onToggle }: { arms: CountryArm
           style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
       </button>
       {open && (
-        <Suspense fallback={<p className="text-xs px-1.5 py-3" role="status" style={{ color: T.dim }}>Loading…</p>}>
+        <Suspense fallback={<p className="text-xs px-1.5 py-3" role="status" style={{ color: T.dim }}>{t('Loading…')}</p>}>
           <ArmsDetail arms={a} color={color} />
         </Suspense>
       )}
@@ -838,9 +842,9 @@ function FormerStateFlagsSection() {
   const states = useMemo(() => new Set(data?.FORMER_STATE_FLAGS.map(x => x.state)).size, [data])
   return (
     <div className="mt-5" id="codex-former-state-flags">
-      <SectionToggle title="Former U.S. State Flags" blurb={`${CODEX_COUNTS.formerStates} earlier flags of U.S. states · A–Z`}
+      <SectionToggle title={t('Former U.S. State Flags')} blurb={t('{n} earlier flags of U.S. states · A–Z', { n: CODEX_COUNTS.formerStates })}
         icon={History} color={color} open={open} onToggle={() => setOpen(o => !o)} />
-      {open && !data && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>Loading former state flags…</p>}
+      {open && !data && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading former state flags…')}</p>}
       {open && data && (
         <>
           <p className="text-xs px-1" style={{ color: T.muted, lineHeight: 1.6, margin: '10px 0' }}>
@@ -1077,17 +1081,17 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
         padding: '0 12px', display: 'flex', alignItems: 'center', gap: 10,
         background: tint(T.bg, 0.92), backdropFilter: 'blur(10px)', borderBottom: `1px solid ${T.line}`,
       }}>
-        <button onClick={onClose} aria-label="Back" className="geo-tap"
+        <button onClick={onClose} aria-label={t('Back')} className="geo-tap"
           style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
           <ChevronLeftIcon size={22} color={T.muted} strokeWidth={1.8} />
         </button>
         <div style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          <h2 id="mega-codex-title" ref={heading} tabIndex={-1} className="geo-display" style={{ fontWeight: 800, fontSize: 17, color: T.text, lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis', margin: 0, outline: 'none' }}>Mega Codex</h2>
-          <div style={{ fontSize: 11, color: T.muted, overflow: 'hidden', textOverflow: 'ellipsis' }}>{all.length.toLocaleString('en-US')} flags</div>
+          <h2 id="mega-codex-title" ref={heading} tabIndex={-1} className="geo-display" style={{ fontWeight: 800, fontSize: 17, color: T.text, lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis', margin: 0, outline: 'none' }}>{t('Mega Codex')}</h2>
+          <div style={{ fontSize: 11, color: T.muted, overflow: 'hidden', textOverflow: 'ellipsis' }}>{t('{n} flags', { n: num(all.length) })}</div>
         </div>
         <div style={{ display: 'flex', gap: 3, background: T.surface, borderRadius: 999, padding: 3, border: `1px solid ${T.line}`, flexShrink: 0 }}>
           {/* On a 320px phone Shuffle is just its icon, so the title fits beside it. */}
-          {([['az', 'A–Z'], ['za', 'Z–A'], ['rand', 'Shuffle']] as const).map(([k, label]) => (
+          {([['az', 'A–Z'], ['za', 'Z–A'], ['rand', t('Shuffle')]] as const).map(([k, label]) => (
             <button key={k} onClick={() => { setSort(k); if (k === 'rand') setShuffleKey(v => v + 1); scrollRef.current?.scrollTo({ top: 0 }) }}
               aria-pressed={sort === k} aria-label={label}
               style={{ minHeight: 36, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 700, padding: '0 8px', borderRadius: 999, border: 'none', cursor: 'pointer', background: sort === k ? ACCENT.codex : 'transparent', color: sort === k ? T.onAccent : T.muted }}>
@@ -1113,7 +1117,7 @@ function MegaCodexButton() {
         style={{ width: "100%", minHeight: 48, marginTop: 14, padding: "12px 16px", borderRadius: 12, fontSize: 14, fontWeight: 600,
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer",
           background: T.surface, border: `1px solid ${T.line}`, color: T.text }}>
-        <LineIcon name="codex" size={14} color={T.muted} /> Mega Codex
+        <LineIcon name="codex" size={14} color={T.muted} /> {t('Mega Codex')}
       </button>
       {open && all && <MegaCodexWall all={all} onClose={() => setOpen(false)} />}
     </>

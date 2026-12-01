@@ -8,6 +8,8 @@ import { T } from "./ui/tokens"
 import { GameContext } from "./ui/gameContext"
 import EarthLogo from "./components/EarthLogo"
 import type { HistoricalRegion } from "./data/historicalFlags"
+import { t } from "./i18n"
+import { noteScreen } from "./i18n/report"
 
 // The Flag Sets that earn a crown when every flag in them is learned.
 const CROWN_SET_IDS = new Set(["world", "europe", "africa", "asia", "americas", "oceania", "middle-east"])
@@ -154,11 +156,11 @@ class ScreenErrorBoundary extends Component<{ children: ReactNode }, { failed: b
     return (
       <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, background: T.bg, color: T.text, padding: 24, textAlign: "center" }}>
         <EarthLogo size={46} />
-        <div style={{ fontWeight: 700, fontSize: 17 }}>That screen failed to load</div>
-        <div style={{ color: T.muted, fontSize: 13, maxWidth: 260 }}>Usually a connection blip or a fresh update. Reloading fixes it.</div>
+        <div style={{ fontWeight: 700, fontSize: 17 }}>{t("That screen failed to load")}</div>
+        <div style={{ color: T.muted, fontSize: 13, maxWidth: 260 }}>{t("Usually a connection blip or a fresh update. Reloading fixes it.")}</div>
         <button onClick={() => window.location.reload()}
           style={{ marginTop: 6, padding: "10px 22px", borderRadius: 999, background: T.amber, color: T.onAccent, fontWeight: 700, fontSize: 14 }}>
-          Reload
+          {t("Reload")}
         </button>
       </div>
     )
@@ -169,7 +171,7 @@ class ScreenErrorBoundary extends Component<{ children: ReactNode }, { failed: b
 function ScreenFallback() {
   return (
     <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: T.bg }}>
-      <div className="geo-loading" role="status" aria-label="Loading" style={{ opacity: 0.6 }}>
+      <div className="geo-loading" role="status" aria-label={t("Loading")} style={{ opacity: 0.6 }}>
         <EarthLogo size={46} />
       </div>
       <style>{`@keyframes geoPulse{0%,100%{opacity:0.35}50%{opacity:0.85}}@media (prefers-reduced-motion: no-preference){.geo-loading{animation:geoPulse 1s ease-in-out infinite}}`}</style>
@@ -286,6 +288,9 @@ export default function App() {
     setExploreBack("home"); setStudioBack("home"); setPlayerBack("home"); setExploreFocus(null); studioBrief.current = false
   }, [screen])
   const pickUsername = useCallback(() => { requestProfileEdit(); setTab("you"); setScreen("home") }, [])
+
+  // The screen the player is on, for "Report a translation" (src/i18n/report.ts).
+  useEffect(() => { if (screen !== "splash") noteScreen(screen === "home" ? `${tab} tab` : screen) }, [screen, tab])
 
   // Count which games people open (cookie-free, in GoatCounter; see utils/gameCounts),
   // and how often each game is opened on this device, for the Favourites row

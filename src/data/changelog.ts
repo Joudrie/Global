@@ -4,6 +4,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-01",
+    title: "Globalio auf Deutsch",
+    items: [
+      "Globalio now speaks German. If your phone or browser is set to German, it opens in German; anyone can switch in Settings, under the speech icon with each language's flag.",
+      "Menus, the Play tab, the Codex, your profile and Settings are in German, and country names and capitals use their German names. Typed answers accept German or English, with or without umlauts.",
+      "The games themselves are being translated next. Spot something that reads oddly? Tap Report a translation in Settings and we'll fix it.",
+    ],
+  },
+  {
     date: "2026-11-30",
     title: "Pick a username",
     items: [

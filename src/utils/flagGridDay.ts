@@ -3,7 +3,8 @@
 // the home screen never loads the rules, the flag tables they read, or the
 // daily draw (utils/flagGrid.ts, which re-exports all of this).
 //
-// No imports: this module is part of the home screen's first load.
+// No imports: this module is part of the home screen's first load. (The
+// card's words come through gridCardText's `tr`, the app's t().)
 
 /** A grid is 3×3. */
 export const SIZE = 3
@@ -94,19 +95,27 @@ export function gridSummary(rawSaved: string | null, rawDays: string | null, dat
 
 /** What Today's card says for a summary: its button word, the line under
  *  the title, and the whole of it for a screen reader. */
-export function gridCardText(s: GridSummary): { action: "Go" | "Continue" | "Done"; line: string; label: string } {
-  const squares = `${s.filledCount} of ${CELLS} squares`
-  const guesses = `${s.left} ${s.left === 1 ? "guess" : "guesses"} left`
+/** A translator, t() from src/i18n; the default writes the English. */
+export type Tr = (key: string | readonly [string, string], vars?: Record<string, string | number>) => string
+const english: Tr = (key, vars = {}) => {
+  const text = typeof key === "string" ? key : vars.n === 1 ? key[0] : key[1]
+  return text.replace(/\{(\w+)\}/g, (all, k: string) => (k in vars ? String(vars[k]) : all))
+}
+
+export function gridCardText(s: GridSummary, t: Tr = english): { action: "Go" | "Continue" | "Done"; line: string; label: string } {
+  const squares = t("{n} of {total} squares", { n: s.filledCount, total: CELLS })
+  const guesses = t(["{n} guess left", "{n} guesses left"], { n: s.left })
   if (s.over) {
-    const rarity = s.score === null ? "" : ` · Rarity ${s.score}`
+    const rarity = s.score === null ? "" : ` · ${t("Rarity {score}", { score: s.score })}`
     return {
       action: "Done",
       line: `${s.filledCount}/${CELLS}${rarity}`,
-      label: `Flag Grid: done today, ${squares}${s.score === null ? "" : `, rarity ${s.score}`}. See your result`,
+      label: s.score === null ? t("Flag Grid: done today, {squares}. See your result", { squares })
+        : t("Flag Grid: done today, {squares}, rarity {score}. See your result", { squares, score: s.score }),
     }
   }
   if (s.guesses === 0) {
-    return { action: "Go", line: `A new 3×3 flag puzzle · ${GUESSES} guesses`, label: `Flag Grid: today's 3×3 flag puzzle, ${GUESSES} guesses. Go` }
+    return { action: "Go", line: t("A new 3×3 flag puzzle · {n} guesses", { n: GUESSES }), label: t("Flag Grid: today's 3×3 flag puzzle, {n} guesses. Go", { n: GUESSES }) }
   }
-  return { action: "Continue", line: `${squares} · ${guesses}`, label: `Flag Grid: ${squares} filled, ${guesses}. Continue` }
+  return { action: "Continue", line: `${squares} · ${guesses}`, label: t("Flag Grid: {squares} filled, {guesses}. Continue", { squares, guesses }) }
 }

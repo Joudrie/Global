@@ -401,9 +401,9 @@ test("Today's card reads the saves as the screen does, without the grid", async 
 
 test("Today's card: after the Daily Expedition, before the rituals, light, labelled and still on hover", () => {
   const tabs = read('src/components/MainTabs.tsx')
-  const expedition = tabs.indexOf('>Daily Expedition</div>')
+  const expedition = tabs.indexOf('>{t("Daily Expedition")}</div>')
   const card = tabs.indexOf('<FlagGridCard onOpen={() => launch(flagGrid)} />')
-  assert.ok(expedition > 0 && card > expedition && card < tabs.indexOf('title="Daily rituals"'), 'after the Daily Expedition, above Daily rituals')
+  assert.ok(expedition > 0 && card > expedition && card < tabs.indexOf('title={t("Daily rituals")}'), 'after the Daily Expedition, above Daily rituals')
   assert.match(tabs, /const flagGrid = REGISTRY\.find\(r => r\.id === "flaggrid"\)/, 'opens through launch(), like every Today tile')
   const cardSrc = read('src/components/FlagGridCard.tsx')
   assert.doesNotMatch(cardSrc, /utils\/flagGrid"/, 'reads the saves (flagGridDay.ts), never the rules and their flag tables')

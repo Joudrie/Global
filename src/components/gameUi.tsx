@@ -6,6 +6,8 @@ import { T, FONT, tint, ink, over } from "../ui/tokens"
 import { answerTone, VERDICT_WORDS } from "../ui/answers"
 import type { Verdict } from "../ui/answers"
 import { GameContext } from "../ui/gameContext"
+import { t, msg } from "../i18n"
+import { countryName } from "../i18n/places"
 import { shareOrCopy } from "../utils/share"
 import { shareResultText } from "../utils/resultShare"
 import type { ShareResultInput } from "../utils/resultShare"
@@ -113,15 +115,15 @@ export function DidYouMean<X extends { code: string; name: string }>({ options, 
   if (!options.length) return null
   return (
     <div role="status" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8, fontSize: 13, color: T.muted, ...style }}>
-      <span>Did you mean</span>
+      <span>{t("Did you mean")}</span>
       {options.map((o, i) => (
         <Fragment key={o.code}>
-          {i > 0 && <span>or</span>}
+          {i > 0 && <span>{t("or")}</span>}
           <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => onPick(o)}
             className="geo-tap"
             style={{ minHeight: 40, padding: "0 12px", borderRadius: 999, cursor: "pointer", fontSize: 14, fontWeight: 700,
               color: T.text, background: T.surface, border: `1.5px solid ${tint(accent, 0.55)}` }}>
-            {o.name}
+            {countryName(o.code, o.name)}
           </button>
         </Fragment>
       ))}
@@ -165,7 +167,7 @@ export function ResultStats({ stats }: { stats: { label: string; value: ReactNod
 /* ── Round-by-round marks under a result (right / wrong per round). ─────── */
 export function ResultDots({ results }: { results: boolean[] }) {
   return (
-    <div role="img" aria-label={`${results.filter(Boolean).length} of ${results.length} right`}
+    <div role="img" aria-label={t("{n} of {total} right", { n: results.filter(Boolean).length, total: results.length })}
       style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 4 }}>
       {results.map((ok, i) => (
         <span key={i} style={{ width: 12, height: 12, borderRadius: 3, background: ok ? T.green : T.danger }} />
@@ -194,7 +196,7 @@ export function ResultCard({ children, style, share }: { children: ReactNode; st
    (Connections), and `file` adds a picture where the sheet takes one. ─── */
 type ShareState = "idle" | "busy" | "shared" | "copied" | "failed"
 const SHARE_LABEL: Record<ShareState, string> = {
-  idle: "Share result", busy: "Sharing…", shared: "Shared", copied: "Copied to clipboard", failed: "Share result",
+  idle: msg("Share result"), busy: msg("Sharing…"), shared: msg("Shared"), copied: msg("Copied to clipboard"), failed: msg("Share result"),
 }
 
 // Daily games live on being shared, so their share button is the main one.
@@ -236,7 +238,7 @@ export function ShareResultButton({ share, text, file, accent = T.amber, primary
           {done
             ? <Check size={18} strokeWidth={1.8} color={T.onAccent} absoluteStrokeWidth aria-hidden />
             : <Share2 size={18} strokeWidth={1.6} color={T.onAccent} absoluteStrokeWidth aria-hidden />}
-          {SHARE_LABEL[state]}
+          {t(SHARE_LABEL[state])}
         </PrimaryButton>
       ) : (
         <SecondaryButton onClick={onShare} aria-busy={state === "busy"} data-share-result
@@ -244,15 +246,15 @@ export function ShareResultButton({ share, text, file, accent = T.amber, primary
           {done
             ? <Check size={18} strokeWidth={1.8} color={T.green} absoluteStrokeWidth aria-hidden />
             : <Share2 size={18} strokeWidth={1.6} color={accent} absoluteStrokeWidth aria-hidden />}
-          {SHARE_LABEL[state]}
+          {t(SHARE_LABEL[state])}
         </SecondaryButton>
       )}
       <span role="status" aria-live="polite" className="sr-only">
-        {done ? SHARE_LABEL[state] : state === "failed" ? "Sharing isn't available here. The text is below to copy." : ""}
+        {done ? t(SHARE_LABEL[state]) : state === "failed" ? t("Sharing isn't available here. The text is below to copy.") : ""}
       </span>
       {state === "failed" && (
         <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13, color: T.muted, textAlign: "left" }}>
-          Copy this:
+          {t("Copy this:")}
           <textarea ref={box} readOnly value={manual} rows={Math.min(7, manual.split("\n").length)} className="pf-input"
             onFocus={e => e.currentTarget.select()}
             style={{ width: "100%", resize: "none", padding: 12, borderRadius: BUTTON_RADIUS, fontSize: 16, lineHeight: 1.4,
@@ -273,13 +275,13 @@ export function FlagLoadFailed({ onRetry, onBack, accent = T.green }:
   return (
     <div role="alert" className="w-full max-w-sm" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ padding: 20, borderRadius: 16, background: T.surface, border: `1px solid ${T.line}`, textAlign: "center" }}>
-        <div className="geo-display" style={{ fontWeight: 700, fontSize: 17, color: T.text }}>Couldn't load flags</div>
+        <div className="geo-display" style={{ fontWeight: 700, fontSize: 17, color: T.text }}>{t("Couldn't load flags")}</div>
         <p style={{ color: T.muted, fontSize: 13, lineHeight: 1.5, marginTop: 4 }}>
-          The flag images didn't load. Check your connection and try again.
+          {t("The flag images didn't load. Check your connection and try again.")}
         </p>
       </div>
-      <PrimaryButton onClick={onRetry} accent={accent}>Try again</PrimaryButton>
-      <SecondaryButton onClick={onBack}>Home</SecondaryButton>
+      <PrimaryButton onClick={onRetry} accent={accent}>{t("Try again")}</PrimaryButton>
+      <SecondaryButton onClick={onBack}>{t("Home")}</SecondaryButton>
     </div>
   )
 }
@@ -297,7 +299,7 @@ export function AnswerMark({ verdict, size, badge = false, wash = 0.13, hue, sty
   if (!verdict) return null
   const Icon = verdict === "right" ? Check : X
   const { ink: color } = answerTone(verdict, wash, hue)
-  const words = <span className="sr-only"> ({VERDICT_WORDS[verdict]})</span>
+  const words = <span className="sr-only"> ({t(VERDICT_WORDS[verdict])})</span>
   if (badge) return (
     <span style={{ position: "absolute", top: 6, right: 6, width: 24, height: 24, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center",
       background: color, boxShadow: `0 1px 4px ${tint(T.text, 0.35)}`, ...style }}>
@@ -310,4 +312,4 @@ export function AnswerMark({ verdict, size, badge = false, wash = 0.13, hue, sty
 /* ── Image-only answer buttons: a screen reader hears "Flag 2 of 4", never
    the country, so the label can't give the answer away. The <img> inside
    gets alt="" (a broken image would otherwise print the name on screen). */
-export const choiceLabel = (i: number, n: number, noun = "Flag") => `${noun} ${i + 1} of ${n}`
+export const choiceLabel = (i: number, n: number, noun = "Flag") => t("{noun} {i} of {total}", { noun: t(noun), i: i + 1, total: n })

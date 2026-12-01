@@ -10,6 +10,7 @@ import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { DNA, TRAIT, SWATCH, compare, isColour, knownSoFar, warmth } from "../utils/flagDna"
 import type { GuessResult, Mark, Region, TraitId } from "../utils/flagDna"
 import { loadRecord, raiseRecord, saveRecord } from "../utils/records"
+import { nameOf } from "../i18n/places"
 
 /* Flag DNA: guess a country and its flag's colours, pattern and symbols are
    checked against the mystery flag, Wordle style (rules in utils/flagDna.ts).
@@ -152,7 +153,7 @@ function GuessRow({ r, latest }: { r: GuessResult; latest: boolean }) {
         <img src={record.flagUrl} alt="" width={48} height={32}
           style={{ width: 48, height: 32, objectFit: "cover", borderRadius: 4, flexShrink: 0, border: `1px solid ${T.line}` }} />
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-start" }}>
-          <span style={{ fontWeight: 700, fontSize: 14, color: T.text, lineHeight: 1.2, overflowWrap: "anywhere" }}>{flag.name}</span>
+          <span style={{ fontWeight: 700, fontSize: 14, color: T.text, lineHeight: 1.2, overflowWrap: "anywhere" }}>{nameOf(flag)}</span>
           <RegionPill region={flag.region} mark={r.region ? "hit" : "miss"} />
         </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", flexShrink: 0 }}>
@@ -223,7 +224,7 @@ function FlagDNAGame({ onBack, onReplay, streak, onFinish }:
             <ResultCard share={{ score: won ? `Solved in ${guesses.length}` : "Not solved", details: [after && after.streak > 1 ? `streak ${after.streak}` : null] }}>
               <ResultHeader icon={won ? "trophy" : "flagdna"} accent={won ? T.green : T.danger}
                 eyebrow={won ? (guesses.length === 1 ? "First guess!" : `Solved in ${guesses.length}`) : phase === "gaveup" ? "Gave up" : "Out of guesses"}
-                title={target.name} />
+                title={nameOf(target)} />
               <img src={target.flagUrl} alt={`Flag of ${target.name}`} width={180} height={120}
                 style={{ width: 180, height: 120, objectFit: "contain", display: "block", margin: "0 auto", borderRadius: 6 }} />
               <div role="group" aria-label={`${target.name}'s flag DNA`} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
@@ -271,7 +272,7 @@ function FlagDNAGame({ onBack, onReplay, streak, onFinish }:
                     onMouseDown={e => { e.preventDefault(); submitGuess(f) }}
                     style={{ color: T.text, background: T.surface }}>
                     <img src={f.flagUrl} alt="" style={{ width: 28, height: 18, objectFit: "cover", borderRadius: 3 }} />
-                    {f.name}
+                    {nameOf(f)}
                     <span style={{ marginLeft: "auto", fontSize: 11, color: T.dim, fontFamily: FONT.mono }}>{f.code}</span>
                   </button>
                 ))}

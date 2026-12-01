@@ -1,0 +1,216 @@
+# German glossary (Globalio auf Deutsch)
+
+Every game name, recurring term and style decision for German. Later waves
+follow it; add to it whenever you name something new. The strings themselves
+live in `de.ts` and `de/*.ts`.
+
+## Style
+
+- **du**, always: casual and friendly, as in a game. Imperatives in the du
+  form: "Tippe", "Wähle", "Rate", "Zieh". Never "Sie".
+- Short and natural over literal. Buttons are verbs or short phrases
+  ("Los", "Weiter", "Noch mal spielen", "Überspringen").
+- Gender: generic forms are kept short ("Entdecker", "Spieler", "Freunde");
+  no gender colon or asterisk. See Open questions.
+- Typography: „…“ quotes, "z. B.", "Wird geladen …" (space before the
+  ellipsis), "39 %" (space before %), "5.000", dates as "1. Dezember 2026".
+- English stays English where a German player would expect it: brand names,
+  "Pride", "Beta", "Tools", "Fake", "Patchnotes", "Questlog".
+
+## Names: translate or keep?
+
+Rule: names that describe what something is are translated; coined brand
+names and names of puzzle formats are kept. Brand names still get an entry
+(mapping to themselves) so every decision is visible in the dictionary.
+
+### Kept (brand names)
+
+| English | German |
+| --- | --- |
+| Globalio | Globalio |
+| Flagle | Flagle |
+| WordUp | WordUp |
+| Crown & Succession | Crown & Succession |
+| GeoPaint | GeoPaint |
+| Connections | Connections (the puzzle format's own name) |
+| Codex | Codex (the section; "Kodex" would read as a code of conduct) |
+| Mega Codex | Mega-Codex |
+| Atlas | Atlas |
+| Silhouette | Silhouette |
+
+### Translated
+
+| English | German | Note |
+| --- | --- | --- |
+| Today / Play / Codex / You (tabs) | Heute / Spielen / Codex / Profil | "Du" reads oddly as a tab name |
+| Flag of the Day | Flagge des Tages | |
+| Daily Expedition | Tagesexpedition | |
+| Daily Game (the daily quiz) | Tagesspiel | |
+| Quick Play | Schnelles Spiel | |
+| The Arcade | Die Spielhalle | |
+| The Vault | Schatzkammer | |
+| Daily rituals | Tägliche Rituale | |
+| Flag Studio | Flaggenstudio | |
+| Flag Gacha | Flaggen-Gacha | "Gacha" kept as the loanword it is |
+| Flag Sets | Flaggen-Sets | |
+| Flashcards | Lernkarten | |
+| Historical Flags | Historische Flaggen | |
+| Identity Flags | Identitätsflaggen | |
+| Province Roulette | Provinz-Roulette | |
+| Subdivision Stumper | Regionen-Rätsel | "subdivision" = Region in player-facing text |
+| Fun Fact | Wusstest du? | |
+| World Cup 2026 | WM 2026 | |
+| Flag News | Flaggen-News | |
+| Flag Fusion | Flaggenfusion | |
+| The Crop | Der Ausschnitt | |
+| The Peel | Rubbelflagge | a scratch card ("Rubbellos") |
+| Tile Flipper | Kachelpuzzle | |
+| Flag Identifier | Flaggenfinder | |
+| Explore flags (Explore) | Flaggen entdecken | refer to it as „Flaggen entdecken“ |
+| Build the Flag | Bau die Flagge | |
+| Sketch the Flag | Zeichne die Flagge | |
+| Flag Outline | Flaggenumriss | |
+| Frankenflag | Frankenflagge | the pun works in German |
+| Flag Bracket | Flaggen-Turnier | |
+| Tier List Maker | Rangliste | never "Tierliste" (Tier = animal) |
+| Odd One Out | Was passt nicht? | |
+| Lookalikes | Doppelgänger | |
+| Flag DNA | Flaggen-DNA | |
+| Flag Grid | Flaggenraster | |
+| Symbol Hunt | Symboljagd | |
+| Flag Families | Flaggenfamilien | |
+| Spot the Error | Finde den Fehler | |
+| Flag Forgery | Flaggenfälschung | |
+| Geography | Geografie | |
+| Border Map | Grenzkarte | |
+| Border Path | Grenzweg | |
+| Continent Sort | Kontinente sortieren | |
+| Flag ID Challenge | Flaggen erkennen | |
+| Capital Cities | Hauptstädte | |
+| Abroad | Fremde Namen | subtitle stays "Allemagne → Germany" while the game wants English answers |
+| Native Names | Namen im Original | subtitle stays "Suomi → Finland" (same reason) |
+| Demonyms | Einwohnernamen | subtitle stays English: the game asks for English demonyms |
+| Stat Clash | Zahlenduell | |
+| Pride Roulette | Pride-Roulette | |
+| US City Flags | US-Stadtflaggen | |
+| Guess the Language | Errate die Sprache | |
+| Spoken Here | Hier gesprochen | |
+| Whose Arms? | Wessen Wappen? | |
+| Real or Bot | Echt oder Bot | |
+| Two Truths | Zwei Wahrheiten | |
+| Dead or Alive | Tot oder lebendig | |
+| Lineage | Stammbaum | |
+| Flag Timeline | Zeitleiste | |
+| Gauntlet | Härtetest | |
+| Challenge Mode | Profi-Modus | |
+| Capital Match | Hauptstadt-Paare | |
+| Higher / Lower | Mehr oder weniger | |
+| Odd Border Out | Kein Nachbar | |
+| Describe-It | Steckbrief | |
+| Progress Map | Fortschrittskarte | |
+| Subdivision Stats | Regionen-Statistik | |
+| Quest log | Questlog | |
+| Achievements | Erfolge | |
+| badge | Abzeichen | |
+| streak | Serie; "{n} Tage in Folge" | |
+| pull (gacha) | Ziehung / ziehen | |
+| Back up / Restore | Sichern / Zurückholen | "Wiederherstellen" didn't fit a 320px button |
+| Patch notes | Patchnotes | |
+| Supporter | Unterstützer | |
+| username | Benutzername | |
+| profile card | Profilkarte | |
+| design (Flag Studio) | Entwurf | |
+| publish | veröffentlichen | |
+| Report a translation | Übersetzungsfehler melden | |
+
+Shelves on Play: Learn the World → Die Welt lernen; One Glance → Auf einen
+Blick; Spot It → Genau hinsehen; Cartographer → Kartografie; Sharp Recall →
+Blitzwissen; Loremaster → Für Kenner; Challenge → Herausforderung; Beta
+Sandbox → Beta-Spielwiese; Collection → Sammlung; Daily Rituals → Tägliche Rituale.
+
+Explorer ranks (profile): Atlas Incarnate → Wandelnder Atlas; Master
+Cartographer → Meisterkartograf; Seasoned Navigator → Erfahrener Navigator;
+Wayfinder → Spurensucher; Apprentice Cartographer → Kartografie-Lehrling;
+Armchair Traveller → Sofa-Globetrotter.
+
+Regions: Europe → Europa; Africa → Afrika; Asia → Asien; Americas → Amerika;
+Middle East → Naher Osten (short: Nahost); Oceania → Ozeanien; World → Welt.
+
+## Flag terms (vexillology)
+
+| English | German | Note |
+| --- | --- | --- |
+| flag | Flagge | "Fahne" only for a specific cloth or in idioms |
+| canton | Obereck | the upper corner at the hoist |
+| hoist (the side) | Liek; in plain text "die Seite am Mast" | |
+| fly (the side) | fliegendes Ende; plain: "die freie Seite" | |
+| field | Feld; Flaggentuch for the whole cloth | |
+| charge | Figur (heraldic); plain: Motiv, Symbol | |
+| emblem | Emblem; Wappen when it is one | |
+| coat of arms | Wappen | |
+| seal | Siegel | |
+| crest | Helmzier (heraldic); plain: Wappen | |
+| tricolour | Trikolore | |
+| bicolour | zweifarbige Flagge | |
+| stripe / band | Streifen | |
+| horizontal / vertical | waagerecht / senkrecht | |
+| Nordic cross | skandinavisches Kreuz | |
+| saltire | Andreaskreuz (Schrägkreuz) | |
+| star / crescent | Stern / Halbmond | |
+| disc | Scheibe | |
+| triangle at the hoist | Dreieck am Liek | |
+| fimbriation | Saum (Fimbriation) | |
+| swallowtail | Schwalbenschwanz | |
+| pennant | Wimpel | |
+| ensign | Flagge, Dienstflagge | |
+| ratio (proportions) | Seitenverhältnis | |
+| Union Jack | Union Jack | |
+| vexillology | Vexillologie | |
+| subdivision | Region (player-facing); Verwaltungseinheit when precise | |
+| territory | Gebiet / Territorium | |
+| micronation | Mikronation | |
+
+## Country names
+
+From the browser's `Intl.DisplayNames("de")`, with overrides in
+`de/places.ts` (each with its reason). The rule: the name German news
+(Tagesschau) and Duden use; the official form is still accepted when typed.
+
+| Code | Shown | Why not the browser's |
+| --- | --- | --- |
+| CV | Kap Verde | browser: "Cabo Verde" |
+| CG | Republik Kongo | browser: "Kongo-Brazzaville" |
+| CD | DR Kongo | browser: "Kongo-Kinshasa" |
+| CI | Elfenbeinküste | browser: "Côte d’Ivoire" (accepted when typed) |
+| BN | Brunei | browser: "Brunei Darussalam" |
+| PS | Palästina | browser: "Palästinensische Autonomiegebiete" |
+| MD | Moldau | browser: "Republik Moldau" |
+| TL | Osttimor | browser: "Timor-Leste" (accepted when typed) |
+| XK | Kosovo | not ISO: some browsers have none |
+| CZ, MK, SZ, BY | Tschechien, Nordmazedonien, Eswatini, Belarus | older browsers show old names |
+| KN, LC, VC | St. Kitts und Nevis, St. Lucia, St. Vincent und die Grenadinen | pinned "St." form |
+
+Kept from the browser: Vereinigtes Königreich (Großbritannien accepted),
+Vereinigte Staaten (USA accepted), Vereinigte Arabische Emirate (VAE accepted).
+
+Capitals with a German name: Wien, Rom, Moskau, Prag, Warschau, Kopenhagen,
+Lissabon, Athen, Brüssel, Bukarest, Belgrad, Kiew, Peking, Tokio, Neu-Delhi,
+Kairo, Algier, Tripolis, Mogadischu, Khartum, Addis Abeba, Teheran, Bagdad,
+Damaskus, Riad, Maskat, Taschkent, Tiflis, Jerewan, Ulan Bator, Pjöngjang,
+Singapur, Taipeh, Havanna, Mexiko-Stadt and the others in `de/places.ts`;
+accents restored where our English list drops them (Bogotá, Brasília,
+Asunción, Reykjavík, Yaoundé).
+
+## Open questions
+
+- **Kiew or Kyjiw.** German media still mostly write Kiew; the Foreign Office
+  and some outlets now use Kyjiw. We show Kiew. Revisit if players ask.
+- **Gendered words.** "Entdecker" (the default name), "Meisterkartograf",
+  "Spieler", "Unterstützer" are generic masculine. Neutral forms would be
+  longer; decide before more ranks or roles are added.
+- **Elfenbeinküste / Osttimor** follow news usage over the official names
+  (Côte d’Ivoire, Timor-Leste), unlike our English list. Both are accepted
+  when typed.
+- **Age for an account.** The German says "mindestens 13 Jahre", as the
+  English does. Germany sets the GDPR age of consent at 16; check whether the
+  sign-in rule should differ for German players.

@@ -6,6 +6,7 @@ import { T, ACCENT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, ResultDots, PrimaryButton, SecondaryButton, HeaderStat, DidYouMean } from "./gameUi"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
+import { nameOf } from "../i18n/places"
 
 const ACC = ACCENT.play
 
@@ -167,7 +168,7 @@ function SilhouetteGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
               position: "absolute", bottom: 0, left: 0, right: 0,
               background: "linear-gradient(transparent,rgba(0,0,0,0.6))", padding: "20px 12px 8px", textAlign: "center",
             }}>
-              <span style={{ color: "#fff", fontWeight: 700 }}>{target.name}</span>
+              <span style={{ color: "#fff", fontWeight: 700 }}>{nameOf(target)}</span>
             </div>
           )}
         </div>
@@ -206,7 +207,7 @@ function SilhouetteGame({ onBack, onReplay }: Props & { onReplay: () => void }) 
                   <button key={flag.code} onMouseDown={() => submitGuess(flag)}
                     className="w-full flex items-center gap-3 px-4 py-3 hover:brightness-125 transition-all"
                     style={{ background: "transparent", borderBottom: `1px solid ${T.line}` }}>
-                    <span style={{ color: T.text, fontWeight: 600 }}>{flag.name}</span>
+                    <span style={{ color: T.text, fontWeight: 600 }}>{nameOf(flag)}</span>
                     <span style={{ color: T.dim, fontSize: 11, marginLeft: "auto" }}>{flag.code}</span>
                   </button>
                 ))}

@@ -6,6 +6,7 @@ import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { ResultCard, ResultHeader, PrimaryButton, SecondaryButton, HeaderStat, DidYouMean } from "./gameUi"
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
+import { nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -120,7 +121,7 @@ function TheCropScreenGame({ onBack , onReplay }: Props & { onReplay: () => void
               background: `linear-gradient(transparent,${tint(T.text, 0.55)})`,
               padding: "20px 12px 10px", textAlign: "center",
             }}>
-              <span style={{ color: T.bg, fontWeight: 700, fontFamily: FONT.display }}>{target.name}</span>
+              <span style={{ color: T.bg, fontWeight: 700, fontFamily: FONT.display }}>{nameOf(target)}</span>
             </div>
           )}
         </div>
@@ -142,7 +143,7 @@ function TheCropScreenGame({ onBack , onReplay }: Props & { onReplay: () => void
           <div className="w-full max-w-sm flex flex-col gap-3">
             <ResultCard share={{ score: solved ? `Found in ${wrongGuesses + 1}` : "Fully revealed", rounds: [...Array.from({ length: wrongGuesses }, () => false), ...(solved ? [true] : [])] }}>
               <ResultHeader icon={solved ? "target" : "x"} accent={solved ? T.green : T.danger}
-                title={target.name}
+                title={nameOf(target)}
                 score={solved ? `Found in ${wrongGuesses + 1} guess${wrongGuesses + 1 !== 1 ? "es" : ""}!` : "Fully revealed. Better luck next time."} />
             </ResultCard>
             <PrimaryButton onClick={onReplay} accent={ACC}>New flag</PrimaryButton>
@@ -174,7 +175,7 @@ function TheCropScreenGame({ onBack , onReplay }: Props & { onReplay: () => void
                     onMouseDown={() => submitGuess(flag)}
                     className="w-full flex items-center gap-3 px-4 py-3 hover:brightness-95 transition-all"
                     style={{ background: "transparent", borderBottom: `1px solid ${T.line}` }}>
-                    <span style={{ color: T.text, fontWeight: 600 }}>{flag.name}</span>
+                    <span style={{ color: T.text, fontWeight: 600 }}>{nameOf(flag)}</span>
                     <span style={{ color: T.dim, fontSize: 11, marginLeft: "auto", fontFamily: FONT.mono }}>{flag.code}</span>
                   </button>
                 ))}

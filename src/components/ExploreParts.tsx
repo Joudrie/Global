@@ -5,6 +5,7 @@ import { X } from "lucide-react"
 import { T, ACCENT, FONT, tint } from "../ui/tokens"
 import { useBackToClose } from "../utils/backClose"
 import { keepTabInside } from "../utils/focusTrap"
+import { t } from "../i18n"
 
 /* Pieces Explore's screen (./ExploreScreen.tsx) and Flag Studio's "Post to
    Explore" sheet (./ExplorePost.tsx) share: the sheet itself, the sign-in
@@ -66,8 +67,8 @@ export function Sheet({ title, onClose, children, wide = false, focus, keyboard 
       <div className="ex-scrim" onClick={() => close.current()} aria-hidden="true" />
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="ex-sheet-title" className={`ex-sheet${wide ? " wide" : ""}`}>
         <div className="ex-sheet-head">
-          <h2 id="ex-sheet-title" ref={heading} tabIndex={-1}>{title}</h2>
-          <button type="button" className="ex-icon" onClick={() => close.current()} aria-label="Close"><X size={20} aria-hidden /></button>
+          <h2 id="ex-sheet-title" ref={heading} tabIndex={-1}>{typeof title === "string" ? t(title) : title}</h2>
+          <button type="button" className="ex-icon" onClick={() => close.current()} aria-label={t("Close")}><X size={20} aria-hidden /></button>
         </div>
         <div className="ex-sheet-body">{children}</div>
       </div>
@@ -80,8 +81,8 @@ export function Sheet({ title, onClose, children, wide = false, focus, keyboard 
 export function SignInPrompt({ why }: { why: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <p className="ex-p">{why}</p>
-      <Suspense fallback={<p className="ex-p" role="status">Loading sign-in…</p>}>
+      <p className="ex-p">{t(why)}</p>
+      <Suspense fallback={<p className="ex-p" role="status">{t("Loading sign-in…")}</p>}>
         <AccountCard compact />
       </Suspense>
     </div>

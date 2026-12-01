@@ -12,6 +12,7 @@ import type { ProfileStats } from "../profile/stats"
 import { statsOf } from "../profile/stats"
 import { gameSnapshot } from "../utils/backup"
 import { REGISTRY } from "../ui/registry"
+import { t, lang } from "../i18n"
 
 /* Friends, for signed-in players with a username: mutual, never followers.
    - FriendsSection, on the You tab: requests to you (Accept / Decline), your
@@ -57,8 +58,8 @@ function Pill({ kind, onClick, busy, disabled, children, label }: {
 }
 
 const shortDate = (iso: string | null) => {
-  const t = iso ? Date.parse(iso) : NaN
-  return Number.isFinite(t) ? new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : ""
+  const ms = iso ? Date.parse(iso) : NaN
+  return Number.isFinite(ms) ? new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : lang(), { day: "numeric", month: "short" }) : ""
 }
 
 // ── The You tab ─────────────────────────────────────────────────────────────
@@ -70,11 +71,11 @@ function RequestRow({ r, busy, error, onAnswer }: { r: FriendRequest; busy: bool
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <span className="geo-display" style={{ fontWeight: 700, fontSize: 15, color: T.text, overflowWrap: "anywhere" }}>{r.username}</span>
-          <span style={{ fontSize: 13, color: T.muted }}>Wants to be friends{r.at ? ` · ${shortDate(r.at)}` : ""}</span>
+          <span style={{ fontSize: 13, color: T.muted }}>{t("Wants to be friends")}{r.at ? ` · ${shortDate(r.at)}` : ""}</span>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Pill kind="filled" onClick={() => onAnswer(true)} busy={busy} label={`Accept ${r.username}’s request`}>{busy ? "Saving…" : "Accept"}</Pill>
-          <Pill kind="plain" onClick={() => onAnswer(false)} disabled={busy} label={`Decline ${r.username}’s request`}>Decline</Pill>
+          <Pill kind="filled" onClick={() => onAnswer(true)} busy={busy} label={t("Accept {name}’s request", { name: r.username })}>{busy ? t("Saving…") : t("Accept")}</Pill>
+          <Pill kind="plain" onClick={() => onAnswer(false)} disabled={busy} label={t("Decline {name}’s request", { name: r.username })}>{t("Decline")}</Pill>
         </div>
         {error && <Note color={T.danger} role="alert">{error}</Note>}
       </div>
@@ -94,8 +95,8 @@ function FriendRow({ f, onOpen }: { f: Friend; onOpen: () => void }) {
             <span className="geo-display" style={{ fontWeight: 700, fontSize: 15, color: T.text, overflowWrap: "anywhere" }}>{f.username}</span>
             {f.badge && <BadgeChip text={f.badge} />}
           </span>
-          <span style={{ fontSize: 13, color: T.muted, overflowWrap: "anywhere" }}>{f.since ? friendHeadline(f.stats) : "Friends now"}</span>
-          {news && <span style={{ fontSize: 12, color: T.dim, overflowWrap: "anywhere" }}>Unlocked {news.title} · {shortDate(new Date(news.at).toISOString())}</span>}
+          <span style={{ fontSize: 13, color: T.muted, overflowWrap: "anywhere" }}>{f.since ? friendHeadline(f.stats) : t("Friends now")}</span>
+          {news && <span style={{ fontSize: 12, color: T.dim, overflowWrap: "anywhere" }}>{t("Unlocked {achievement}", { achievement: news.title })} · {shortDate(new Date(news.at).toISOString())}</span>}
         </span>
         <span aria-hidden style={{ display: "flex", flexShrink: 0 }}><LineIcon name="chevronright" size={16} color={T.dim} /></span>
       </button>
@@ -110,9 +111,9 @@ function SentRow({ r, busy, error, onCancel }: { r: FriendRequest; busy: boolean
         <Avatar source={r.picture} size={32} />
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
           <span style={{ fontWeight: 600, fontSize: 14, color: T.text, overflowWrap: "anywhere" }}>{r.username}</span>
-          <span style={{ fontSize: 12, color: T.muted }}>Request sent{r.at ? ` · ${shortDate(r.at)}` : ""}</span>
+          <span style={{ fontSize: 12, color: T.muted }}>{t("Request sent")}{r.at ? ` · ${shortDate(r.at)}` : ""}</span>
         </span>
-        <Pill kind="link" onClick={onCancel} busy={busy} label={`Cancel your request to ${r.username}`}>{busy ? "Cancelling…" : "Cancel"}</Pill>
+        <Pill kind="link" onClick={onCancel} busy={busy} label={t("Cancel your request to {name}", { name: r.username })}>{busy ? t("Cancelling…") : t("Cancel")}</Pill>
       </div>
       {error && <Note color={T.danger} role="alert">{error}</Note>}
     </li>
@@ -139,11 +140,11 @@ export default function FriendsSection({ onOpen, onFind }: { onOpen: (username: 
   const count = f.friends?.length ?? 0
   const head = (
     <div style={{ display: "flex", alignItems: "baseline", gap: 8, margin: "0 0 8px" }}>
-      <h2 id="you-friends" className="geo-display" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: T.text }}>Friends</h2>
+      <h2 id="you-friends" className="geo-display" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: T.text }}>{t("Friends")}</h2>
       {count > 0 && <span style={{ fontSize: 13, color: T.muted, fontVariantNumeric: "tabular-nums" }}>{fmt(count)}</span>}
       {f.incoming.length > 0 && (
         <span style={{ fontSize: 12, fontWeight: 600, color: T.warm, padding: "2px 8px", borderRadius: 999, background: tint(T.warm, 0.1), border: `1px solid ${tint(T.warm, 0.35)}` }}>
-          {f.incoming.length === 1 ? "1 request" : `${f.incoming.length} requests`}
+          {t(["{n} request", "{n} requests"], { n: f.incoming.length })}
         </span>
       )}
     </div>
@@ -151,12 +152,12 @@ export default function FriendsSection({ onOpen, onFind }: { onOpen: (username: 
 
   let body: ReactNode
   if (f.status === "loading" || (f.status === "ready" && !f.friends)) {
-    body = <div role="status" aria-busy="true" style={{ ...card, padding: 12 }}><Note>Loading your friends…</Note></div>
+    body = <div role="status" aria-busy="true" style={{ ...card, padding: 12 }}><Note>{t("Loading your friends…")}</Note></div>
   } else if (f.status === "offline") {
     body = (
       <div role="alert" style={{ ...card, padding: 12, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <Note>Couldn’t load your friends. Check your connection.</Note>
-        <Pill kind="plain" onClick={() => void svc.refreshFriends()}>Try again</Pill>
+        <Note>{t("Couldn’t load your friends. Check your connection.")}</Note>
+        <Pill kind="plain" onClick={() => void svc.refreshFriends()}>{t("Try again")}</Pill>
       </div>
     )
   } else {
@@ -168,7 +169,7 @@ export default function FriendsSection({ onOpen, onFind }: { onOpen: (username: 
       <div style={{ ...card, padding: 0 }}>
         {f.incoming.length > 0 && (
           <>
-            <GroupLabel>Friend requests</GroupLabel>
+            <GroupLabel>{t("Friend requests")}</GroupLabel>
             <ul style={{ listStyle: "none", margin: 0, padding: "0 0 4px" }}>
               {f.incoming.map(r => (
                 <RequestRow key={r.username} r={r} busy={busy(r.username)} error={errors[r.username] ?? ""}
@@ -187,19 +188,19 @@ export default function FriendsSection({ onOpen, onFind }: { onOpen: (username: 
         )}
         {empty && (
           <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 4 }}>
-            <Note color={T.text}>No friends yet.</Note>
+            <Note color={T.text}>{t("No friends yet.")}</Note>
             <Note>{!needsName
-              ? "Open a player’s profile and tap Add friend. Once they accept, you can see each other’s stats and best scores, even on a private profile."
-              : "Claim a username in Edit profile at the top of this tab, so friends can add you. Friends see each other’s stats and best scores, even on a private profile."}</Note>
+              ? t("Open a player’s profile and tap Add friend. Once they accept, you can see each other’s stats and best scores, even on a private profile.")
+              : t("Claim a username in Edit profile at the top of this tab, so friends can add you. Friends see each other’s stats and best scores, even on a private profile.")}</Note>
             {!needsName && (
-              <div><Pill kind="link" onClick={onFind}><LineIcon name="search" size={14} color={ACCENT.learn} />Find a player</Pill></div>
+              <div><Pill kind="link" onClick={onFind}><LineIcon name="search" size={14} color={ACCENT.learn} />{t("Find a player")}</Pill></div>
             )}
           </div>
         )}
         {f.outgoing.length > 0 && (
           <>
             {(friends.length > 0 || f.incoming.length > 0) && <Divider />}
-            <GroupLabel>Sent</GroupLabel>
+            <GroupLabel>{t("Sent")}</GroupLabel>
             <ul style={{ listStyle: "none", margin: 0, padding: "0 0 8px" }}>
               {f.outgoing.map(r => (
                 <SentRow key={r.username} r={r} busy={busy(r.username)} error={errors[r.username] ?? ""}

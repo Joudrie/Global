@@ -8,6 +8,7 @@ import { ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, 
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { CUTS, CUT_NAME, ROUND_CUTS, TOTAL_PIECES, cutForRound, isPlainPiece, samePiece } from "../utils/flagHalves"
 import type { Cut, PieceDef, Pt } from "../utils/flagHalves"
+import { nameOf } from "../i18n/places"
 
 interface Props { onBack: () => void }
 
@@ -121,7 +122,7 @@ function SelectedChip({ flag, onClear }: { flag: FlagRecord; onClear: () => void
     <div className="px-3 py-2.5 rounded-xl flex items-center gap-3"
       style={{ background: T.surface, border: `1.5px solid ${tint(ACC, 0.45)}` }}>
       <img src={flag.flagUrl} alt="" style={{ width: 38, height: 25, objectFit: "cover", borderRadius: 4, flexShrink: 0 }} />
-      <span style={{ color: T.text, fontWeight: 700, fontSize: 17, flex: 1, minWidth: 0, lineHeight: 1.1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{flag.name}</span>
+      <span style={{ color: T.text, fontWeight: 700, fontSize: 17, flex: 1, minWidth: 0, lineHeight: 1.1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{nameOf(flag)}</span>
       <button onClick={onClear} aria-label={`Clear ${flag.name}`}
         className="active:scale-90 transition-all"
         style={{ width: 36, height: 36, borderRadius: 999, background: T.surfaceHi, border: `1px solid ${T.line}`, color: T.muted, fontSize: 14, flexShrink: 0 }}>✕</button>
@@ -159,7 +160,7 @@ function FlagInput({ placeholder, label, onPick, onFocus, onBlur }: {
               className="w-full flex items-center gap-3 px-4 py-2.5 hover:brightness-95"
               style={{ background: "transparent", borderBottom: `1px solid ${T.line}` }}>
               <img src={f.flagUrl} alt="" style={{ width: 30, height: 20, objectFit: "cover", borderRadius: 3 }} />
-              <span style={{ color: T.text, fontWeight: 600, fontSize: 13 }}>{f.name}</span>
+              <span style={{ color: T.text, fontWeight: 600, fontSize: 13 }}>{nameOf(f)}</span>
             </button>
           ))}
         </div>
@@ -277,7 +278,7 @@ function FrankenflagGame({ onBack, onReplay }: Props & { onReplay: () => void })
                   {checked
                     ? <div className="px-4 py-3 rounded-xl font-semibold flex items-center justify-between gap-3"
                         style={{ background: T.surface, border: `1.5px solid ${right ? T.green : T.danger}`, color: T.text }}>
-                        <span>{answer.name}</span>
+                        <span>{nameOf(answer)}</span>
                         <span style={{ color: ink(right ? T.green : T.danger, T.surface), textAlign: "right" }}>
                           {right ? (g?.code === answer.code ? "✓" : `✓ (${g?.name} looks the same)`) : `✗ (you: ${g?.name ?? "—"})`}
                         </span>

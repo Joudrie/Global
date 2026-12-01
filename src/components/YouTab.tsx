@@ -21,6 +21,8 @@ import QuestRow from "./QuestRow"
 import { bestsList, statsOf } from "../profile/stats"
 import { demoProfile } from "../profile/demo"
 import { demoOn, leaveDemo } from "../profile/link"
+import { t, msg, lang } from "../i18n"
+import { tr } from "../i18n/react"
 
 /* The You tab: your profile first (./YouProfile.tsx), then Friends (signed
    in, once friends are available: ./Friends.tsx), the Quest log card (the
@@ -35,12 +37,12 @@ const FindPlayer = lazy(() => import("./FindPlayer"))
 const FriendsSection = lazy(() => import("./Friends"))
 const AccountCard = lazy(() => import("./AccountCard"))
 
-const FEEDBACK_HREF = "mailto:sjoudrie@gmail.com?subject=" + encodeURIComponent("Globalio feedback") +
-  "&body=" + encodeURIComponent("What I love / what I'd change / an idea:\n\n")
+const feedbackHref = () => "mailto:sjoudrie@gmail.com?subject=" + encodeURIComponent("Globalio feedback") +
+  "&body=" + encodeURIComponent(t("What I love / what I'd change / an idea:") + "\n\n")
 
 const CROWN_SETS = [
-  { id: "world", label: "World" }, { id: "europe", label: "Europe" }, { id: "africa", label: "Africa" }, { id: "asia", label: "Asia" },
-  { id: "americas", label: "Americas" }, { id: "oceania", label: "Oceania" }, { id: "middle-east", label: "Mid-East" },
+  { id: "world", label: msg("World") }, { id: "europe", label: msg("Europe") }, { id: "africa", label: msg("Africa") }, { id: "asia", label: msg("Asia") },
+  { id: "americas", label: msg("Americas") }, { id: "oceania", label: msg("Oceania") }, { id: "middle-east", label: msg("Mid-East") },
 ]
 const REGIONS = ["Europe", "Africa", "Asia", "Americas", "Middle East", "Oceania"] as const
 
@@ -104,12 +106,14 @@ const H = ({ children }: { children: ReactNode }) => (
   <h2 className="geo-display" style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700, color: T.text }}>{children}</h2>
 )
 
-const when = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+// Dates as the language writes them: "24 Nov" in English (British order), "24. Nov." in German.
+const dateLocale = () => (lang() === "en" ? "en-GB" : lang())
+const when = (ms: number) => new Date(ms).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })
 /** "24 Nov" for a "2026-11-24" Daily Game, read as that local day (not UTC
  *  midnight, which is the day before west of London). */
 const dayText = (ymd: string) => {
   const [y, m, d] = ymd.split("-").map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+  return new Date(y, m - 1, d).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })
 }
 
 // ── Quest log ───────────────────────────────────────────────────────────────
@@ -121,15 +125,15 @@ function QuestCard({ snap, unlocks, onAll }: { snap: Snapshot; unlocks: Record<s
   return (
     <section aria-labelledby="you-quests">
       <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, margin: "-12px 0 0" }}>
-        <h2 id="you-quests" className="geo-display" style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 16, fontWeight: 700, color: T.text }}>Quest log</h2>
+        <h2 id="you-quests" className="geo-display" style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 16, fontWeight: 700, color: T.text }}>{t("Quest log")}</h2>
         <button type="button" onClick={onAll} className="pf-link"
           style={{ minHeight: 44, padding: "0 4px", display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 600, color: ink(ACCENT.learn), background: "transparent", border: "none", cursor: "pointer", whiteSpace: "nowrap" }}>
-          See all <LineIcon name="chevronright" size={14} color={ink(ACCENT.learn)} />
+          {t("See all")} <LineIcon name="chevronright" size={14} color={ink(ACCENT.learn)} />
         </button>
       </div>
       {next.length
         ? <List>{next.map(q => <QuestRow key={q.a.id} q={q} compact />)}</List>
-        : <p style={{ margin: 0, fontSize: 14, color: T.muted }}>Every achievement is done.</p>}
+        : <p style={{ margin: 0, fontSize: 14, color: T.muted }}>{t("Every achievement is done.")}</p>}
     </section>
   )
 }
@@ -158,16 +162,16 @@ function Progress({ state, onNavigate, stats, unlocks }: {
   const tools = groupsFor("you").flatMap(g => g.entries)
 
   return (
-    <section aria-label="Your progress">
-      <H>Your progress</H>
+    <section aria-label={t("Your progress")}>
+      <H>{t("Your progress")}</H>
       <List>
         {[
-          <FoldRow key="mastery" icon="globe" title="World mastery" value={`${pct}% · ${learned}/${FLAGS.length}`} {...fold("mastery")}>
+          <FoldRow key="mastery" icon="globe" title={t("World mastery")} value={t("{pct}% · {n}/{total}", { pct, n: learned, total: FLAGS.length })} {...fold("mastery")}>
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
               {regions.map(r => (
                 <li key={r.region} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ width: 92, flexShrink: 0, fontSize: 13, color: T.text, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                    {r.region}{r.done && <CrownIcon size={12} color={T.gold} strokeWidth={1.7} aria-label="complete" />}
+                    {t(r.region)}{r.done && <CrownIcon size={12} color={T.gold} strokeWidth={1.7} aria-label={t("complete")} />}
                   </span>
                   <span style={{ flex: 1, height: 4, borderRadius: 2, overflow: "hidden", background: tint(T.text, 0.08) }}>
                     <span style={{ display: "block", width: `${r.total ? (r.got / r.total) * 100 : 0}%`, height: "100%", background: r.done ? T.gold : ACCENT.learn }} />
@@ -177,20 +181,20 @@ function Progress({ state, onNavigate, stats, unlocks }: {
               ))}
             </ul>
           </FoldRow>,
-          <FoldRow key="crowns" icon="crown" title="Trophy shelf" value={`${crowns} of ${CROWN_SETS.length} crowns`} {...fold("crowns")}>
+          <FoldRow key="crowns" icon="crown" title={t("Trophy shelf")} value={t("{n} of {total} crowns", { n: crowns, total: CROWN_SETS.length })} {...fold("crowns")}>
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(64px, 1fr))", gap: 8 }}>
               {CROWN_SETS.map(c => {
                 const got = state.crowns.includes(c.id)
                 return (
                   <li key={c.id} style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: got ? T.gold : T.dim }}>
-                    <CrownIcon size={14} color={got ? T.gold : T.dim} strokeWidth={1.6} />{c.label}
+                    <CrownIcon size={14} color={got ? T.gold : T.dim} strokeWidth={1.6} />{t(c.label)}
                   </li>
                 )
               })}
             </ul>
           </FoldRow>,
           days.length > 0 && (
-            <FoldRow key="daily" icon="today" title="Daily log" value={`Last ${days.length} ${days.length === 1 ? "day" : "days"}`} {...fold("daily")}>
+            <FoldRow key="daily" icon="today" title={t("Daily log")} value={t(["Last {n} day", "Last {n} days"], { n: days.length })} {...fold("daily")}>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {days.map(day => {
                   const r = state.dailyHistory[day]
@@ -207,11 +211,11 @@ function Progress({ state, onNavigate, stats, unlocks }: {
             </FoldRow>
           ),
           bests.length > 0 && (
-            <FoldRow key="bests" icon="trophy" title="Best scores" value={`${bests.length} ${bests.length === 1 ? "game" : "games"}`} {...fold("bests")}>
+            <FoldRow key="bests" icon="trophy" title={t("Best scores")} value={t(["{n} game", "{n} games"], { n: bests.length })} {...fold("bests")}>
               <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {bests.map(b => (
                   <li key={b.id} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 32, fontSize: 14 }}>
-                    <span style={{ flex: 1, minWidth: 0, color: T.text, overflowWrap: "anywhere" }}>{b.title}</span>
+                    <span style={{ flex: 1, minWidth: 0, color: T.text, overflowWrap: "anywhere" }}>{t(b.title)}</span>
                     <span style={{ fontFamily: FONT.mono, fontVariantNumeric: "tabular-nums", fontWeight: 600, color: T.text }}>{fmt(b.value)}</span>
                   </li>
                 ))}
@@ -219,11 +223,11 @@ function Progress({ state, onNavigate, stats, unlocks }: {
             </FoldRow>
           ),
           activity.length > 0 && (
-            <FoldRow key="activity" icon="history" title="Activity" value={`${activity.length} unlocked`} {...fold("activity")}>
+            <FoldRow key="activity" icon="history" title={t("Activity")} value={t("{n} unlocked", { n: activity.length })} {...fold("activity")}>
               <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {activity.map(([id, at]) => (
                   <li key={id} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 32, fontSize: 14 }}>
-                    <span style={{ flex: 1, minWidth: 0, color: T.text, overflowWrap: "anywhere" }}>Unlocked <strong style={{ fontWeight: 600 }}>{achievementById(id)!.title}</strong></span>
+                    <span style={{ flex: 1, minWidth: 0, color: T.text, overflowWrap: "anywhere" }}>{tr("Unlocked {achievement}", { achievement: <strong style={{ fontWeight: 600 }}>{achievementById(id)!.title}</strong> })}</span>
                     <span style={{ flexShrink: 0, fontSize: 12, color: T.dim, fontVariantNumeric: "tabular-nums" }}>{when(at)}</span>
                   </li>
                 ))}
@@ -232,9 +236,9 @@ function Progress({ state, onNavigate, stats, unlocks }: {
           ),
           ...tools.map(e => {
             const p = e.progress?.(state)
-            return <NavRow key={e.id} icon={e.id} title={e.title} value={p ? `${fmt(p.done)}/${fmt(p.total)}` : undefined} onClick={() => onNavigate(e.id)} />
+            return <NavRow key={e.id} icon={e.id} title={t(e.title)} value={p ? `${fmt(p.done)}/${fmt(p.total)}` : undefined} onClick={() => onNavigate(e.id)} />
           }),
-          <NavRow key="gacha" icon="gacha" title="Gacha collection" value={gacha ? `${gacha}/${FLAGS.length}` : "Daily pull"} onClick={() => onNavigate("gacha")} />,
+          <NavRow key="gacha" icon="gacha" title={t("Gacha collection")} value={gacha ? `${gacha}/${FLAGS.length}` : t("Daily pull")} onClick={() => onNavigate("gacha")} />,
         ]}
       </List>
     </section>
@@ -253,9 +257,9 @@ function SignInRow({ open, onToggle }: { open: boolean; onToggle: () => void }) 
   if (signedIn && !seen) return null
   return (
     <div id="pf-signin" style={card}>
-      <FoldRow icon="profile" title={signedIn ? "Your account" : "Sign in to keep your progress on every device"} open={open} onToggle={onToggle} id="you-signin">
+      <FoldRow icon="profile" title={signedIn ? t("Your account") : t("Sign in to keep your progress on every device")} open={open} onToggle={onToggle} id="you-signin">
         <div style={{ marginLeft: -30 }}>
-          <Suspense fallback={<Loading text="Loading sign-in…" />}><AccountCard compact /></Suspense>
+          <Suspense fallback={<Loading text={t("Loading sign-in…")} />}><AccountCard compact /></Suspense>
         </div>
       </FoldRow>
     </div>
@@ -270,11 +274,11 @@ function demoData() {
 
 function DemoLabel({ onLeave }: { onLeave: () => void }) {
   return (
-    <div role="note" aria-label="Example profile" style={{ ...card, padding: "8px 12px", display: "flex", flexDirection: "column", gap: 4 }}>
-      <span className="geo-micro" style={{ fontSize: 11, color: ACCENT.learn }}>Example profile</span>
+    <div role="note" aria-label={t("Example profile")} style={{ ...card, padding: "8px 12px", display: "flex", flexDirection: "column", gap: 4 }}>
+      <span className="geo-micro" style={{ fontSize: 11, color: ACCENT.learn }}>{t("Example profile")}</span>
       <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: T.muted }}>
-        Sample data. Bob isn’t a real player and nothing is saved.{" "}
-        <button type="button" onClick={onLeave} className="pf-link" style={{ padding: 0, minHeight: 0, background: "transparent", border: "none", fontSize: 13, fontWeight: 600, color: ACCENT.learn, cursor: "pointer" }}>Show my profile</button>
+        {t("Sample data. Bob isn’t a real player and nothing is saved.")}{" "}
+        <button type="button" onClick={onLeave} className="pf-link" style={{ padding: 0, minHeight: 0, background: "transparent", border: "none", fontSize: 13, fontWeight: 600, color: ACCENT.learn, cursor: "pointer" }}>{t("Show my profile")}</button>
       </p>
     </div>
   )
@@ -334,9 +338,9 @@ export default function YouTab({ state, onNavigate, onSetName, onOpenPlayer }: {
           {accounts && <SignInRow open={signInOpen} onToggle={() => setSignInOpen(o => !o)} />}
           {publicOn && (
             <div id="you-find-card" style={card}>
-              <FoldRow icon="search" title="Find a player" open={findOpen} onToggle={() => setFindOpen(o => !o)} id="you-find">
+              <FoldRow icon="search" title={t("Find a player")} open={findOpen} onToggle={() => setFindOpen(o => !o)} id="you-find">
                 <div style={{ marginLeft: -30 }}>
-                  <Suspense fallback={<Loading text="Loading search…" />}><FindPlayer onOpen={onOpenPlayer} /></Suspense>
+                  <Suspense fallback={<Loading text={t("Loading search…")} />}><FindPlayer onOpen={onOpenPlayer} /></Suspense>
                 </div>
               </FoldRow>
             </div>
@@ -346,10 +350,10 @@ export default function YouTab({ state, onNavigate, onSetName, onOpenPlayer }: {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {SUPPORTER_LIVE && !state.premium && (
-          <div style={card}><NavRow icon="heart" title="Support Globalio" value="$2 one-time" onClick={openSupporter} /></div>
+          <div style={card}><NavRow icon="heart" title={t("Support Globalio")} value={t("$2 one-time")} onClick={openSupporter} /></div>
         )}
-        <a href={FEEDBACK_HREF} className="pf-row" style={{ ...rowStyle, ...card }}>
-          <RowFace icon="mail" title="Send feedback or ideas" end={<LineIcon name="chevronright" size={16} color={T.dim} />} />
+        <a href={feedbackHref()} className="pf-row" style={{ ...rowStyle, ...card }}>
+          <RowFace icon="mail" title={t("Send feedback or ideas")} end={<LineIcon name="chevronright" size={16} color={T.dim} />} />
         </a>
       </div>
 

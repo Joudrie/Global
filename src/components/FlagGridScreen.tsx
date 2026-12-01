@@ -14,6 +14,7 @@ import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { DidYouMean, HeaderStat, PrimaryButton, ResultHeader, ResultStats, SecondaryButton, ShareResultButton } from "./gameUi"
 import FlagImage from "./FlagImage"
+import { nameOf } from "../i18n/places"
 
 /* Flag Grid: a daily 3×3 grid. Each row and column has a rule; a square takes
    a country that fits both. Tap a square, type a country (the app's own
@@ -249,7 +250,7 @@ export default function FlagGridScreen({ onBack, onFinish }: Props) {
                       <button key={c.code} type="button" role="option" aria-selected={false} onMouseDown={e => e.preventDefault()} onClick={() => guess(c)}
                         style={{ display: "block", width: "100%", textAlign: "left", minHeight: 44, padding: "0 16px", fontSize: 15, fontWeight: 600, color: T.text,
                           background: "transparent", border: "none", borderBottom: `1px solid ${T.line}`, cursor: "pointer" }}>
-                        {c.name}
+                        {nameOf(c)}
                       </button>
                     ))}
                   </div>

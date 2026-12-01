@@ -20,6 +20,7 @@ import { EMPTY_STATS, readStats, shownStreak } from "./stats"
 import type { ProfileStats } from "./stats"
 import { REGISTRY } from "../ui/registry"
 import { achievementById } from "../data/achievements"
+import { t } from "../i18n"
 
 export interface Friend extends PlayerCard {
   stats: ProfileStats
@@ -247,14 +248,13 @@ export function friendControls(rel: Relation, name: string): FriendControls {
 
 const nf = new Intl.NumberFormat("en-US")
 const fmt = (n: number) => nf.format(n)
-const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`
 
-/** "Best streak 14 · 23 achievements" (or what there is to say). */
+/** "Best streak 14 · 23 achievements" (or what there is to say), in the language in use. */
 export function friendHeadline(s: ProfileStats): string {
   const parts: string[] = []
-  if (s.bestStreak > 0) parts.push(`Best streak ${fmt(s.bestStreak)}`)
-  if (s.achievements > 0) parts.push(plural(s.achievements, "achievement", "achievements"))
-  if (!parts.length) parts.push(s.flags > 0 ? plural(s.flags, "flag learned", "flags learned") : "Just getting started")
+  if (s.bestStreak > 0) parts.push(t("Best streak {count}", { count: fmt(s.bestStreak) }))
+  if (s.achievements > 0) parts.push(t(["{count} achievement", "{count} achievements"], { n: s.achievements, count: fmt(s.achievements) }))
+  if (!parts.length) parts.push(s.flags > 0 ? t(["{count} flag learned", "{count} flags learned"], { n: s.flags, count: fmt(s.flags) }) : t("Just getting started"))
   return parts.join(" · ")
 }
 

@@ -7,6 +7,7 @@ import { ResultCard, ResultHeader, ResultStats, PrimaryButton, SecondaryButton, 
 import { didYouMean, matchNames, pickOnEnter } from "../utils/pickOnEnter"
 import { loadRecord, raiseRecord, saveRecord } from "../utils/records"
 import type { BestRecord } from "../utils/records"
+import { nameOf } from "../i18n/places"
 
 const ACC = ACCENT.play
 
@@ -250,7 +251,7 @@ function ThePeelScreenGame({ onBack, onReplay, run, best, raised, onRound }: Pro
                     onMouseDown={() => handleGuess(flag)}
                     className="w-full flex items-center gap-3 px-4 py-3 hover:brightness-125 transition-all"
                     style={{ background: "transparent", borderBottom: `1px solid ${T.line}` }}>
-                    <span style={{ color: T.text, fontWeight: 600 }}>{flag.name}</span>
+                    <span style={{ color: T.text, fontWeight: 600 }}>{nameOf(flag)}</span>
                     <span style={{ color: T.dim, fontSize: 11, marginLeft: "auto" }}>{flag.code}</span>
                   </button>
                 ))}

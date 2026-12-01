@@ -44,6 +44,14 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
   It feeds /whats-new/ and the "Last updated" line on the home screen and every content page,
   which show Google the site is maintained. The site promises new games every month.
 
+## Translations
+
+- Globalio speaks English and German (`src/i18n/`, see its README). Every new player-visible string
+  goes through `t()` (or `msg()` for constants) and needs its German in `src/i18n/de.ts` or a file in
+  `src/i18n/de/`, following `src/i18n/glossary-de.md` (casual "du"). Add new files to `CONVERTED` in
+  `scripts/i18n.test.mjs`. Check new screens in German at 320px: German runs about 30% longer.
+- One language at a time: German must be right before Spanish starts.
+
 ## Ads
 
 - AdSense publisher `ca-pub-2216954143093824`; `public/ads.txt` must stay served at the root.

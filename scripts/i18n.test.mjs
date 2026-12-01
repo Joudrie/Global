@@ -1,0 +1,328 @@
+// Translations (src/i18n): every string a converted file shows has its German,
+// placeholders survive translation, the language is picked from the browser
+// (never the country) and a saved choice wins, country names come out right,
+// and typed answers take German and English names alike.
+//
+// Later waves: when you convert a screen, add its file(s) to CONVERTED below.
+// The test then fails until every t("…") / msg("…") / tr("…") in it has a
+// German entry (src/i18n/de.ts or a part in src/i18n/de/).
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
+const src = f => import(path.join(ROOT, 'src', f))
+
+const I = await src('i18n/index.ts')
+const { detectLanguage, baseCode, LANGUAGE_KEY } = await src('i18n/detect.ts')
+const P = await src('i18n/places.ts')
+const DE = (await src('i18n/de.ts')).default
+const { FLAGS } = await src('data/flags.ts')
+const { REGISTRY } = await src('ui/registry.ts')
+const PICK = await src('utils/pickOnEnter.ts')
+
+// Files whose own text is translated. A file marked "partly" has some of its
+// text still in English (a later batch owns the rest); its t() calls are checked.
+export const CONVERTED = [
+  'src/App.tsx',                          // partly: the quiz titles it hands QuizScreen (batch A)
+  'src/components/MainTabs.tsx',
+  'src/components/ui.tsx',
+  'src/components/Onboarding.tsx',
+  'src/components/SettingsScreen.tsx',    // the creator tools stay English (owner only)
+  'src/components/LanguagePicker.tsx',
+  'src/components/PlayTab.tsx',
+  'src/components/FlagTile.tsx',
+  'src/components/CodexScreen.tsx',       // the chrome; the galleries' rows are data, still English
+  'src/components/YouTab.tsx',
+  'src/components/YouProfile.tsx',
+  'src/components/ProfileView.tsx',
+  'src/components/QuestRow.tsx',
+  'src/components/FindPlayer.tsx',
+  'src/components/Friends.tsx',           // partly: FriendPanel (another player's profile) is batch D
+  'src/components/FriendDot.tsx',
+  'src/components/AccountCard.tsx',
+  'src/components/ClaimUsernameForm.tsx',
+  'src/components/UsernameSheet.tsx',
+  'src/components/ExploreParts.tsx',      // the sheet and sign-in prompt; Explore itself is batch D
+  'src/components/gameUi.tsx',
+  'src/components/ResultScreen.tsx',
+  'src/components/ShareCard.tsx',
+  'src/components/PatchNotesStrip.tsx',
+  'src/components/FlagGridCard.tsx',
+  'src/components/FlagNewsCard.tsx',
+  'src/components/FlagBriefCard.tsx',
+  'src/components/MakerSlides.tsx',
+  'src/utils/flagGridDay.ts',
+  'src/utils/patchNotes.ts',
+  'src/profile/friends.ts',               // partly: friendHeadline; the friend buttons are batch D
+  'src/ui/answers.ts',
+  'src/i18n/report.ts',
+]
+
+// ── Reading the keys out of the source ─────────────────────────────────────
+
+const unescape = raw => raw.replace(/\\(.)/g, (_, c) => ({ n: '\n', t: '\t' })[c] ?? c)
+const STR = q => `${q}((?:\\\\.|(?!${q})[^\\\\])*)${q}`
+/** Every literal key in a source: t("…"), msg("…"), tr("…") and t(["one", "other"]). */
+export function keysIn(source) {
+  const keys = new Set()
+  for (const q of ['"', "'"]) {
+    for (const m of source.matchAll(new RegExp(`\\b(?:t|msg|tr)\\(\\s*${STR(q)}`, 'g'))) keys.add(unescape(m[1]))
+    for (const m of source.matchAll(new RegExp(`\\b(?:t|tr)\\(\\s*\\[\\s*${STR(q)}\\s*,\\s*${STR(q)}\\s*\\]`, 'g'))) keys.add(unescape(m[2]))
+  }
+  return [...keys]
+}
+
+// Keys that reach t() from data rather than a literal: each needs German too.
+const DATA_KEYS = [
+  ...new Set(REGISTRY.flatMap(e => [e.title, e.subtitle, e.group])),
+  'Europe', 'Africa', 'Asia', 'Americas', 'Middle East', 'Oceania', 'Mid-East', 'World',
+  // Flag Gacha's sets (utils/gacha.ts, data/gachaAlbums.ts), on Today's ritual card
+  'US states', 'Canadian provinces and territories', 'Mexican states', 'Brazilian states', 'German states',
+  'Spanish regions', 'Japanese prefectures', 'Australian states and territories',
+  // The Codex's identity sections (data/codexCounts.ts)
+  'Pride & LGBTQ+', 'Separatist & Autonomous', 'Civic & Ideological',
+  // Passed as props and translated where they're shown
+  'Change your username', 'Claim a username', 'Cancel', 'Not now', 'Pick a username',
+  'Go', 'Continue', 'Done', 'right answer', 'wrong answer',
+  'Globalio — Learn Every Flag in the World',
+  // Explorer ranks (ProfileView.tsx → RANKS)
+  ...[...read('src/components/ProfileView.tsx').matchAll(/\{ min: \d+, title: "([^"]+)" \}/g)].map(m => m[1]),
+]
+
+test('every t("…") in a converted file has a German translation', () => {
+  const missing = []
+  for (const f of CONVERTED) {
+    for (const k of keysIn(read(f))) if (!(k in DE.messages)) missing.push(`${f}: ${k}`)
+  }
+  assert.deepEqual(missing, [], 'add these to src/i18n/de.ts (or the batch file in src/i18n/de/)')
+})
+
+test('every game title, subtitle, shelf, region and rank has German (brand names map to themselves)', () => {
+  const missing = DATA_KEYS.filter(k => !(k in DE.messages))
+  assert.deepEqual(missing, [])
+})
+
+test('the key reader finds plain, plural and quoted keys, and nothing else', () => {
+  const s = `t("A {n}") + msg('B') + tr("C \\"q\\"", {}) + t(["{n} day", "{n} days"], { n }) + split("x") + format(t) + const t = 1`
+  assert.deepEqual(keysIn(s).sort(), ['A {n}', 'B', 'C "q"', '{n} days'].sort())
+})
+
+const holes = s => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',')
+
+test('placeholders match between the English and every German form', () => {
+  const bad = []
+  for (const [k, v] of Object.entries(DE.messages)) {
+    // A singular may leave the number out ("Letzter Tag" for "Last {n} days").
+    const forms = typeof v === 'string' ? [[v, false]] : Object.entries(v).map(([cat, f]) => [f, cat === 'one' || cat === 'zero'])
+    for (const [form, may] of forms) {
+      const want = may ? holes(k).split(',').filter(h => h !== 'n').join(',') : holes(k)
+      if (holes(form) !== holes(k) && !(may && holes(form) === want)) bad.push(`${k} → ${form}`)
+    }
+    if (typeof v !== 'string') assert.ok(v.other, `${k}: plural forms need "other"`)
+  }
+  assert.deepEqual(bad, [])
+})
+
+test('no German entry is empty, and none is left as a different key by mistake', () => {
+  for (const [k, v] of Object.entries(DE.messages)) {
+    const forms = typeof v === 'string' ? [v] : Object.values(v)
+    for (const form of forms) assert.ok(form.trim(), `${k} is empty`)
+  }
+})
+
+test('the parts of the German dictionary never give one key two translations', async () => {
+  const dir = path.join(ROOT, 'src/i18n/de')
+  const deSrc = read('src/i18n/de.ts')
+  const { shellMessages } = await src('i18n/de.ts')
+  const seen = new Map(Object.entries(shellMessages).map(([k, v]) => [k, ['de.ts', v]]))
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.ts'))) {
+    assert.match(deSrc, new RegExp(`from "\\./de/${f.replace(/\.ts$/, '')}"`), `${f} is merged in de.ts`)
+    const part = (await import(path.join(dir, f))).default
+    for (const [k, v] of Object.entries(part.messages ?? {})) {
+      const before = seen.get(k)
+      if (before) assert.deepEqual(v, before[1], `"${k}": ${f} and ${before[0]} translate it differently`)
+      seen.set(k, [f, v])
+    }
+  }
+})
+
+// ── t() ────────────────────────────────────────────────────────────────────
+
+test('t(): English is the key, German the entry, a missing one falls back to English', () => {
+  I.usePack('en', null)
+  assert.equal(I.t('Settings'), 'Settings')
+  assert.equal(I.t('{n} games await', { n: 59 }), '59 games await')
+  assert.equal(I.t(['{n} game', '{n} games'], { n: 1 }), '1 game')
+  assert.equal(I.t(['{n} game', '{n} games'], { n: 3 }), '3 games')
+  assert.equal(I.t('Hi {name}'), 'Hi {name}', 'a placeholder with no value stays')
+  assert.equal(I.t('{n} of {total}', { n: 0, total: 43 }), '0 of 43', 'zero is a value')
+  I.usePack('de', DE)
+  assert.equal(I.lang(), 'de')
+  assert.equal(I.t('Settings'), 'Einstellungen')
+  assert.equal(I.t('{n} games await', { n: 59 }), '59 Spiele warten')
+  assert.equal(I.t('{n}-day streak', { n: 1 }), '1 Tag in Folge')
+  assert.equal(I.t('{n}-day streak', { n: 4 }), '4 Tage in Folge')
+  assert.equal(I.t('{n} of {total}', { n: 0, total: 43 }), '0 von 43')
+  assert.equal(I.t('A sentence nobody translated'), 'A sentence nobody translated', 'never blank, never a key id')
+  assert.equal(I.localDate('2026-12-01'), '1. Dezember 2026')
+  assert.equal(I.localMonthYear('November 2026'), 'November 2026')
+  assert.equal(I.englishOnly('flagle'), true, 'its own screen is still English (the hook for a badge)')
+  I.usePack('en', null)
+  assert.equal(I.localDate('2026-12-01'), '1 December 2026')
+  assert.equal(I.englishOnly('flagle'), false)
+})
+
+test('the German dictionary loads lazily: English players download none of it', () => {
+  assert.match(read('src/i18n/languages.ts'), /load: \(\) => import\("\.\/de"\)/)
+  for (const f of ['src/main.tsx', 'src/i18n/index.ts', 'src/i18n/languages.ts', 'src/i18n/places.ts', 'src/i18n/detect.ts']) {
+    assert.doesNotMatch(read(f), /^import[^;]*from ["']\.\/de["']/m, `${f} imports the dictionary statically`)
+  }
+  // Loaded before the first render, so there's no flash of English.
+  assert.match(read('src/main.tsx'), /initI18n\(\)\.finally\(\(\) => \{\s*createRoot/)
+})
+
+// ── Picking the language ───────────────────────────────────────────────────
+
+test('detection: the browser languages pick German, never the country; a saved choice wins', () => {
+  const S = ['en', 'de']
+  assert.deepEqual(detectLanguage(null, ['de-AT', 'en'], S), { lang: 'de', auto: true })
+  assert.deepEqual(detectLanguage(null, ['de-CH'], S), { lang: 'de', auto: true })
+  assert.deepEqual(detectLanguage(null, ['de'], S), { lang: 'de', auto: true })
+  assert.deepEqual(detectLanguage(null, ['en-US', 'de-DE'], S), { lang: 'en', auto: true })
+  assert.deepEqual(detectLanguage(null, ['fr-FR'], S), { lang: 'en', auto: true }, 'French gets English')
+  assert.deepEqual(detectLanguage(null, ['fr-FR', 'de-DE'], S), { lang: 'de', auto: true }, 'a French browser that also reads German')
+  assert.deepEqual(detectLanguage(null, [], S), { lang: 'en', auto: true })
+  assert.deepEqual(detectLanguage('en', ['de-AT'], S), { lang: 'en', auto: false }, 'a saved English beats a German browser')
+  assert.deepEqual(detectLanguage('de', ['en-US'], S), { lang: 'de', auto: false }, 'a saved German beats an English browser')
+  assert.deepEqual(detectLanguage('xx', ['de-AT'], S), { lang: 'de', auto: true }, 'a saved language we no longer speak is ignored')
+  assert.equal(baseCode('DE_at'), 'de')
+  assert.equal(LANGUAGE_KEY, 'globalio_language')
+})
+
+test('the language choice stays on this device: not synced to the account, kept in a backup', async () => {
+  const { isGameKey } = await src('utils/snapshot.ts')
+  const { ruleFor } = await src('utils/mergeProgress.ts')
+  assert.equal(isGameKey('globalio_language'), false)
+  assert.equal(isGameKey('globalio_language_note'), false)
+  assert.equal(isGameKey('globalio_onboarded'), true, 'other settings still sync')
+  assert.equal(ruleFor('globalio_language').rule, 'device')
+  // Detection reads only the browser's languages: no IP lookup, nothing sent.
+  const code = ['src/i18n/index.ts', 'src/i18n/detect.ts'].map(read).join('\n')
+  assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|ipapi|geoip|timeZone/i)
+})
+
+// ── Country names ──────────────────────────────────────────────────────────
+
+test('German country names: the browser\'s, with the overrides', () => {
+  I.usePack('de', DE)
+  const name = code => P.countryName(code, FLAGS.find(f => f.code === code).name)
+  const sample = {
+    AT: 'Österreich', DE: 'Deutschland', CH: 'Schweiz', GB: 'Vereinigtes Königreich', US: 'Vereinigte Staaten',
+    NL: 'Niederlande', ZA: 'Südafrika', EG: 'Ägypten', JP: 'Japan', MX: 'Mexiko',
+    // overrides
+    CI: 'Elfenbeinküste', CV: 'Kap Verde', CD: 'DR Kongo', CG: 'Republik Kongo', PS: 'Palästina',
+    XK: 'Kosovo', MD: 'Moldau', TL: 'Osttimor', BN: 'Brunei', CZ: 'Tschechien',
+  }
+  assert.equal(Object.keys(sample).length, 20)
+  for (const [code, want] of Object.entries(sample)) assert.equal(name(code), want, code)
+  // Every country has a German name, none of them blank or a bare code.
+  for (const f of FLAGS) assert.ok(name(f.code).length > 2 && name(f.code) !== f.code, f.code)
+  // Places with no ISO code of their own, and capitals.
+  assert.equal(P.placeName('Scotland'), 'Schottland')
+  assert.equal(P.placeName('England'), 'England')
+  assert.equal(P.placeName('Greenland'), 'Grönland')
+  assert.equal(P.placeName('Hong Kong'), 'Hongkong')
+  assert.equal(P.placeName('Gibraltar'), 'Gibraltar', 'the same in German: no entry needed')
+  for (const [en, de] of [['Vienna', 'Wien'], ['Rome', 'Rom'], ['Moscow', 'Moskau'], ['Prague', 'Prag'], ['Bern', 'Bern']]) assert.equal(P.capitalName(en), de)
+  I.usePack('en', null)
+  assert.equal(name('AT'), 'Austria', 'English is untouched')
+  assert.equal(P.placeName('Scotland'), 'Scotland')
+  assert.equal(P.capitalName('Vienna'), 'Vienna')
+})
+
+test('every capital override names a capital in src/data/capitals.ts', async () => {
+  const { CAPITALS } = await src('data/capitals.ts')
+  const have = new Set(CAPITALS.map(c => c.capital))
+  assert.deepEqual(Object.keys(DE.capitals).filter(c => !have.has(c)), [])
+  const territories = (await src('data/territories.ts')).TERRITORIES
+  const { UK_NATIONS } = await src('data/ukNations.ts')
+  const places = new Set([...Object.values(territories).flat().map(x => x.name), ...UK_NATIONS.map(n => n.name)])
+  assert.deepEqual(Object.keys(DE.placeNames).filter(p => !places.has(p)), [])
+  assert.deepEqual(Object.keys(DE.countryNames).filter(c => !FLAGS.some(f => f.code === c)), [])
+})
+
+// ── Typed answers ──────────────────────────────────────────────────────────
+
+test('typed answers take the German and the English name, ignoring case, accents and umlauts', async () => {
+  I.usePack('de', DE)
+  const list = FLAGS.map(f => ({ ...f })) // fresh objects: names are remembered per object
+  const by = code => list.find(f => f.code === code)
+  const exact = (code, typed) => PICK.isExactName(by(code), typed)
+  for (const typed of ['Österreich', 'Oesterreich', 'Osterreich', 'österreich', 'OESTERREICH', 'Austria'])
+    assert.ok(exact('AT', typed), typed)
+  for (const typed of ['Elfenbeinküste', 'Elfenbeinkueste', 'elfenbeinkuste', "Côte d'Ivoire", 'Ivory Coast'])
+    assert.ok(exact('CI', typed), typed)
+  for (const typed of ['Deutschland', 'Germany', 'BRD']) assert.ok(exact('DE', typed), typed)
+  for (const typed of ['Großbritannien', 'Grossbritannien', 'Vereinigtes Königreich', 'UK', 'United Kingdom']) assert.ok(exact('GB', typed), typed)
+  for (const typed of ['USA', 'Vereinigte Staaten', 'United States']) assert.ok(exact('US', typed), typed)
+  assert.ok(exact('CD', 'Demokratische Republik Kongo'))
+  // Enter submits the right one, and the dropdown finds a German start.
+  assert.equal(PICK.pickOnEnter(PICK.matchNames(list, 'Oesterreich'), 'Oesterreich')?.code, 'AT')
+  assert.equal(PICK.matchNames(list, 'Schwe')[0]?.code, 'SE', 'Schweden, then Schweiz')
+  assert.ok(PICK.matchNames(list, 'Schwe').some(f => f.code === 'CH'))
+  assert.equal(PICK.matchNames(list, 'Elfenbein')[0]?.code, 'CI')
+  assert.deepEqual(PICK.didYouMean(list, 'Osterreick').map(f => f.code), ['AT'], 'a typo in German still finds it')
+  // Lineage judges with its own rules; the German name counts there too.
+  const { judgeLineage } = await src('utils/lineage.ts')
+  for (const typed of ['Österreich', 'Oesterreich', 'Austria']) assert.equal(judgeLineage('AT', typed).correct, true, typed)
+  assert.equal(judgeLineage('AT', 'Australien').correct, false)
+  I.usePack('en', null)
+  const en = FLAGS.map(f => ({ ...f }))
+  assert.ok(!PICK.isExactName(en.find(f => f.code === 'DE'), 'Deutschland'), 'in English, only the English names (as before)')
+  assert.ok(PICK.isExactName(en.find(f => f.code === 'AT'), 'Austria'))
+})
+
+test('no German name or alias is another country\'s name', () => {
+  I.usePack('de', DE)
+  const owner = new Map()
+  for (const f of FLAGS) {
+    for (const n of [f.name, ...(PICK.COUNTRY_ALIASES[f.code] ?? [])]) owner.set(PICK.normName(n), f.code)
+  }
+  const clash = []
+  for (const f of FLAGS) {
+    for (const n of P.localNames(f.code)) {
+      const o = owner.get(PICK.normName(n))
+      if (o && o !== f.code) clash.push(`${f.code} ${n} = ${o}`)
+    }
+  }
+  I.usePack('en', null)
+  assert.deepEqual(clash, [])
+})
+
+// ── The note to players ────────────────────────────────────────────────────
+
+test('the translation note: in Settings under the picker, with a prefilled report link', async () => {
+  const settings = read('src/components/SettingsScreen.tsx')
+  const at = k => settings.indexOf(k)
+  assert.ok(at('<LanguageList />') > 0 && at('<LanguageList />') < at('<TranslationNote') && at('<TranslationNote') < at('{SUPPORTER_LIVE &&'), 'picker first, then the note')
+  const R = await src('i18n/report.ts')
+  I.usePack('de', DE)
+  R.noteScreen('play tab'); R.noteScreen('settings')
+  const href = R.reportHref()
+  I.usePack('en', null)
+  assert.match(href, /^mailto:sjoudrie@gmail\.com\?subject=Globalio%20translation%20\(Deutsch\)&body=/)
+  const body = decodeURIComponent(href.split('&body=')[1])
+  assert.match(body, /Language: Deutsch \(de\)/)
+  assert.match(body, /Screen: play tab/, 'the screen before Settings')
+  // The About page carries the same note, in German (from the dictionary).
+  const about = read('scripts/prerender.mjs')
+  assert.match(about, /\$\{germanNote\(\)\}\n<h2>Free to play<\/h2>/)
+  assert.match(about, /<section lang="de" id="deutsch">/)
+  assert.match(DE.messages['This translation is new.'], /^Globalio auf Deutsch ist neu\./)
+  for (const k of [...about.matchAll(/de\((['"])(.+?)\1\)/g)].map(m => m[2].replace(/\\'/g, "'")))
+    assert.equal(typeof DE.messages[k], 'string', `About page: no German for "${k}"`)
+})

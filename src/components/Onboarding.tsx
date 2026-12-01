@@ -5,6 +5,8 @@ import { T, ACCENT, tint, FONT } from "../ui/tokens"
 import EarthLogo from "./EarthLogo"
 import FlagImage from "./FlagImage"
 import { GAME_COUNT } from "../ui/registry"
+import { t, msg } from "../i18n"
+import { LanguageChip } from "./LanguagePicker"
 
 export const ONBOARDED_KEY = "globalio_onboarded"
 
@@ -37,20 +39,20 @@ const SLIDES: Slide[] = [
     center: <EarthLogo size={64} />,
     left: <FlagImage code="br" style={FLANK} />,
     right: <FlagImage code="vu" style={FLANK} />,
-    title: "Welcome to Globalio",
-    body: `Learn every flag in the world through ${GAME_COUNT} quick games, and a flag codex that doubles as a real reference tool.`,
+    title: msg("Welcome to Globalio"),
+    body: msg("Learn every flag in the world through {n} quick games, and a flag codex that doubles as a real reference tool."),
   },
   {
     center: <Compass size={44} strokeWidth={1.5} color={ACCENT.codex} absoluteStrokeWidth />,
-    title: "A new challenge daily",
-    body: "Daily quizzes and Flagle-style puzzles. Build a streak, beat your best, and share your score with one tap.",
+    title: msg("A new challenge daily"),
+    body: msg("Daily quizzes and Flagle-style puzzles. Build a streak, beat your best, and share your score with one tap."),
   },
   {
     center: <BookOpen size={42} strokeWidth={1.5} color={ACCENT.codex} absoluteStrokeWidth />,
     left: <img src={ESTELADA} alt="" style={FLANK} />,
     right: <img src={KANAKA} alt="" style={FLANK} />,
-    title: "Explore the Codex",
-    body: "Search 5,000+ flags — countries, historical states, regions, peoples and more. Tap any flag to learn its story.",
+    title: msg("Explore the Codex"),
+    body: msg("Search 5,000+ flags — countries, historical states, regions, peoples and more. Tap any flag to learn its story."),
   },
 ]
 
@@ -79,12 +81,12 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   // An inline welcome card at the top of Today, not an overlay: the page
   // underneath stays readable and scrollable the whole time.
   return (
-    <section aria-label="Welcome to Globalio" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
+    <section aria-label={t("Welcome to Globalio")} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
       style={{ position: "relative", padding: 16, borderRadius: 16, background: T.surface, border: `1px solid ${T.line}`,
         display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", touchAction: "pan-y" }}>
       <button onClick={finish}
         style={{ position: "absolute", top: 4, right: 4, minHeight: 44, padding: "0 12px", background: "transparent", border: "none", color: T.muted, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
-        Skip
+        {t("Skip")}
       </button>
 
       <div key={i} className="carto-onb-slide" style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
@@ -93,8 +95,8 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
           <div style={{ lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{s.center}</div>
           {s.right && <div style={{ transform: "rotate(8deg)" }}>{s.right}</div>}
         </div>
-        <h2 className="geo-display" style={{ color: T.text, fontWeight: 800, fontSize: 20, margin: 0, marginBottom: 8, fontFamily: FONT.display }}>{s.title}</h2>
-        <p style={{ color: T.muted, fontSize: 14, lineHeight: 1.55, margin: 0, marginBottom: 16, maxWidth: 360 }}>{s.body}</p>
+        <h2 className="geo-display" style={{ color: T.text, fontWeight: 800, fontSize: 20, margin: 0, marginBottom: 8, fontFamily: FONT.display }}>{t(s.title)}</h2>
+        <p style={{ color: T.muted, fontSize: 14, lineHeight: 1.55, margin: 0, marginBottom: 16, maxWidth: 360 }}>{t(s.body, { n: GAME_COUNT })}</p>
       </div>
       <style>{`.carto-onb-slide{animation:onbSlide .28s ease}@keyframes onbSlide{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}@media (prefers-reduced-motion:reduce){.carto-onb-slide{animation:none}}`}</style>
 
@@ -109,8 +111,12 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
       <button onClick={next}
         style={{ width: "100%", maxWidth: 360, padding: 12, borderRadius: 12, border: "none", cursor: "pointer",
           background: ACCENT.codex, color: T.onAccent, fontWeight: 800, fontSize: 15 }}>
-        {last ? "Start playing" : "Next"}
+        {last ? t("Start playing") : t("Next")}
       </button>
+
+      {/* The language, findable without reading a word: the "A文" sign and
+          each language in itself with its flag (./LanguagePicker.tsx). */}
+      <div style={{ marginTop: 12, width: "100%" }}><LanguageChip /></div>
     </section>
   )
 }

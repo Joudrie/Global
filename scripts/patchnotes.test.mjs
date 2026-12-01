@@ -157,7 +157,7 @@ test("every 'What's new' link in the app and on the content pages opens the patc
   const tabs = read('src/components/MainTabs.tsx')
   assert.match(tabs, /<SiteLinks onPatchNotes=\{\(\) => onNavigate\("patchnotes"\)\} \/>/)
   assert.match(tabs, /const WHATS_NEW = "\/whats-new\/"/)
-  assert.match(tabs, /\[WHATS_NEW, "What's new"\]/)
+  assert.match(tabs, /\[WHATS_NEW, msg\("What's new"\)\]/)
   assert.match(tabs, /onClick=\{href === WHATS_NEW \? openPatchNotes : undefined\}/)
   assert.match(tabs, /e\.preventDefault\(\)\n\s*onPatchNotes\(\)/)
   // Content pages (scripts/prerender.mjs) link to the app's patch notes; the

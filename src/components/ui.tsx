@@ -3,12 +3,13 @@ import { Star } from "lucide-react"
 import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import type { TabKey } from "../ui/registry"
 import { LineIcon, ChevronLeftIcon, CrownIcon } from "./icons"
+import { t, msg } from "../i18n"
 
 /* ── Screen chrome: the ONE back button + header used by every destination
    screen. 44px touch target, token colours, serif display title. ─────────── */
-export function BackButton({ onClick, label = "Back" }: { onClick: () => void; label?: string }) {
+export function BackButton({ onClick, label }: { onClick: () => void; label?: string }) {
   return (
-    <button onClick={onClick} aria-label={label} className="geo-tap"
+    <button onClick={onClick} aria-label={label ?? t("Back")} className="geo-tap"
       style={{
         width: 44, height: 44, borderRadius: 999, flexShrink: 0,
         background: T.surface, border: `1px solid ${T.line}`, color: T.muted,
@@ -120,7 +121,7 @@ export function ModuleCard({ glyph, title, subtitle, accent, progress, onClick }
       }}><Glyph glyph={glyph} size={21} color={accent} /></span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="geo-display" style={{ color: T.text, fontWeight: 600, fontSize: 15, letterSpacing: "-0.01em" }}>
-          {title}{mastered && <span role="img" style={{ marginLeft: 6, display: "inline-flex", verticalAlign: "-1px" }} aria-label="mastered"><CrownIcon size={13} color={T.gold} strokeWidth={1.7} /></span>}
+          {title}{mastered && <span role="img" style={{ marginLeft: 6, display: "inline-flex", verticalAlign: "-1px" }} aria-label={t("mastered")}><CrownIcon size={13} color={T.gold} strokeWidth={1.7} /></span>}
         </div>
         <div style={{ color: T.muted, fontSize: 11.5, marginTop: 1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{subtitle}</div>
       </div>
@@ -172,7 +173,7 @@ export function FavoriteStar({ on, title, onToggle, style }:
   }
   return (
     <button type="button" className="fav-star" onClick={press} onPointerDown={e => e.stopPropagation()}
-      aria-pressed={on} aria-label={`Add ${title} to favourites`} title={on ? "Remove from favourites" : "Add to favourites"}
+      aria-pressed={on} aria-label={t("Add {title} to favourites", { title })} title={on ? t("Remove from favourites") : t("Add to favourites")}
       style={{
         position: "absolute", width: 26, height: 26, borderRadius: 999, padding: 0, zIndex: 2,
         display: "flex", alignItems: "center", justifyContent: "center",
@@ -209,34 +210,34 @@ export function HeroCard({ eyebrow, title, subtitle, accent, image, onClick, tal
 
 /* ── Bottom tab bar ─────────────────────────────────────────────────────── */
 const TAB_META: { key: TabKey; label: string; glyph: string; accent: string }[] = [
-  { key: "today", label: "Today", glyph: "today", accent: T.warm },
-  { key: "play",  label: "Play",  glyph: "play",  accent: ACCENT.play },
-  { key: "codex", label: "Codex", glyph: "codex", accent: T.amber },
-  { key: "you",   label: "You",   glyph: "you",   accent: T.cyan },
+  { key: "today", label: msg("Today"), glyph: "today", accent: T.warm },
+  { key: "play",  label: msg("Play"),  glyph: "play",  accent: ACCENT.play },
+  { key: "codex", label: msg("Codex"), glyph: "codex", accent: T.amber },
+  { key: "you",   label: msg("You"),   glyph: "you",   accent: T.cyan },
 ]
 
 export function TabBar({ active, onChange }: { active: TabKey; onChange: (t: TabKey) => void }) {
   return (
-    <nav aria-label="Tabs" style={{
+    <nav aria-label={t("Tabs")} style={{
       position: "relative", zIndex: 60, flexShrink: 0,
       display: "grid", gridTemplateColumns: "repeat(4,1fr)",
       background: "rgba(251,244,228,0.94)",
       backdropFilter: "blur(14px)",
       borderTop: `1px solid ${T.line}`, paddingBottom: "env(safe-area-inset-bottom)",
     }}>
-      {TAB_META.map(t => {
-        const on = active === t.key
+      {TAB_META.map(tab => {
+        const on = active === tab.key
         return (
-          <button key={t.key} onClick={() => onChange(t.key)} aria-label={t.label} aria-current={on ? "page" : undefined}
+          <button key={tab.key} onClick={() => onChange(tab.key)} aria-label={t(tab.label)} aria-current={on ? "page" : undefined}
             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, padding: "11px 0 10px", minHeight: 54, position: "relative", background: "transparent" }}>
             <span style={{
               position: "absolute", top: 0, height: 2, width: 26, borderRadius: 2,
-              background: on ? t.accent : "transparent", boxShadow: "none",
+              background: on ? tab.accent : "transparent", boxShadow: "none",
             }} />
-            <span style={{ display: "flex", color: on ? t.accent : T.dim, opacity: on ? 1 : 0.8, transition: "all 0.15s" }}>
-              <Glyph glyph={t.glyph} size={19} color={on ? t.accent : T.dim} />
+            <span style={{ display: "flex", color: on ? tab.accent : T.dim, opacity: on ? 1 : 0.8, transition: "all 0.15s" }}>
+              <Glyph glyph={tab.glyph} size={19} color={on ? tab.accent : T.dim} />
             </span>
-            <span className="geo-micro" style={{ fontSize: 9.5, color: on ? ink(t.accent) : T.dim }}>{t.label}</span>
+            <span className="geo-micro" style={{ fontSize: 9.5, color: on ? ink(tab.accent) : T.dim }}>{t(tab.label)}</span>
           </button>
         )
       })}

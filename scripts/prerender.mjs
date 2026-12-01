@@ -50,6 +50,9 @@ const { UK_NATIONS } = await data('ukNations.ts')
 const { CHALLENGE_CONTINENTS } = await data('challenges.ts')
 const { CHANGELOG, LAST_UPDATED, formatDate } = await data('changelog.ts')
 const { GAMES, GAME_COUNT, TOOLS, REGISTRY } = await import(path.join(ROOT, 'src/ui/registry.ts'))
+// The German note on the translation, for the About page (the same words as
+// Settings → Language in the app: src/components/LanguagePicker.tsx).
+const { default: DE } = await import(path.join(ROOT, 'src/i18n/de.ts'))
 // Tools with their own landing page link there from /games/.
 const TOOL_PAGE = { flagidentifier: '/flag-identifier/', flagnews: '/flag-news/' }
 // Each game's tagline, how to play and genre for its /play/<id>/ page.
@@ -1078,6 +1081,7 @@ advertising. Identity and separatist flags are described, not endorsed.</p>
 <h2>Accuracy</h2>
 <p>We do our best to get every flag, name and date right, but we're not an official reference and
 mistakes can slip through. If you spot one, please <a href="/contact/">let us know</a> and we'll fix it.</p>
+${germanNote()}
 <h2>Free to play</h2>
 <p>Globalio is free, with no account or sign-up, and your progress is saved only on your own device.
 Ads from Google help cover its running costs. See the <a href="/privacy.html">privacy policy</a> for details.</p>
@@ -1090,6 +1094,27 @@ Ads from Google help cover its running costs. See the <a href="/privacy.html">pr
     jsonLd: crumbs([['Home', '/'], ['About', '/about/']]),
     body,
   })
+}
+
+// "Globalio auf Deutsch": the note to German players, in German, with a
+// prefilled "Report a translation" email (as in the app's Settings).
+function germanNote() {
+  const de = k => {
+    const v = DE.messages[k]
+    if (typeof v !== 'string') throw new Error(`prerender: no German for "${k}"`)
+    return v
+  }
+  const email = 'sjoudrie@gmail.com'
+  const report = `mailto:${email}?subject=${encodeURIComponent('Globalio translation (Deutsch)')}&body=${encodeURIComponent(`Language: Deutsch (de)\nScreen: About page\n\n${de('What reads oddly or looks wrong? Copy the words if you can:')}\n\n`)}`
+  return `<section lang="de" id="deutsch">
+<h2>Globalio auf Deutsch</h2>
+<p>${esc(de('This translation is new.'))} ${esc(de('We translated it with care, with help from AI, and we keep checking it.'))}
+${esc(de("Some things don't carry over neatly between languages and cultures."))}
+${esc(de("If anything reads oddly or looks wrong, in this language or in English, email us at {email} and we'll fix it.")).replace('{email}', `<a href="mailto:${email}">${email}</a>`)}
+${esc(de('We want every flag and fact to be right.'))}</p>
+<p>${esc(de('Some facts and games are still in English while we translate them.'))} ${esc(de('Switch the language in the app under Settings → Language.'))}</p>
+<p><a href="${esc(report)}">${esc(de('Report a translation'))}</a></p>
+</section>`
 }
 
 function contactPage() {

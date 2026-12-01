@@ -155,7 +155,7 @@ test('Flag News is a tool on Play (not a game), so the game count stays 59', () 
 
 test('Today shows the latest story after the daily rituals, without loading the list', () => {
   const tabs = read('src/components/MainTabs.tsx')
-  const rituals = tabs.indexOf('title="Daily rituals"')
+  const rituals = tabs.indexOf('title={t("Daily rituals")}')
   const card = tabs.indexOf('<FlagNewsCard onOpen={() => onNavigate("flagnews")} />')
   assert.ok(rituals > 0 && card > rituals && card < tabs.indexOf('<AboutGlobalio />'), 'after Daily rituals')
   const cardSrc = read('src/components/FlagNewsCard.tsx')

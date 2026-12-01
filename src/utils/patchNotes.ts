@@ -3,6 +3,7 @@
 // summary on Today. Pure helpers plus one storage key; the screen is
 // components/PatchNotesScreen.tsx and the Today line components/PatchNotesStrip.tsx.
 import type { ChangelogEntry } from "../data/changelog"
+import { t } from "../i18n"
 
 /** All the unread count and dates need of an entry (Today has no more:
  *  see virtual:changelog-latest). */
@@ -150,14 +151,15 @@ export function headline(entries: Pick<ChangelogEntry, "date" | "title">[], toda
   const week = entries.filter(e => e.date >= from)
   const recent = today <= addDays(newestDate(entries), 6)
   // No room for even one name (a 320px phone): just the count, never "Flag …".
-  if (max < 1) return { label: recent ? "New this week" : "Latest updates", names: `${week.length} update${week.length === 1 ? "" : "s"}`, more: "" }
+  if (max < 1) return { label: recent ? t("New this week") : t("Latest updates"), names: t(["{n} update", "{n} updates"], { n: week.length }), more: "" }
   const picks = [...week.filter(e => isNewGame(e.title)), ...week.filter(e => !isNewGame(e.title))].slice(0, max)
-  const list = picks.map(e => shortName(e.title, names))
+  // A game's own name is shown in the language in use (the rest of an entry's title stays as written).
+  const list = picks.map(e => shortName(e.title, names)).map(n => (names.includes(n) ? t(n) : n))
   const rest = week.length - picks.length
   return {
-    label: recent ? "New this week" : "Latest updates",
-    names: rest > 0 ? list.join(", ") : list.join(" and "),
-    more: rest > 0 ? ` and ${rest} more` : "",
+    label: recent ? t("New this week") : t("Latest updates"),
+    names: rest > 0 ? list.join(", ") : list.join(t(" and ")),
+    more: rest > 0 ? t(" and {n} more", { n: rest }) : "",
   }
 }
 

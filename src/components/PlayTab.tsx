@@ -14,6 +14,9 @@ import { LineIcon, ChevronDownIcon, SearchIcon, ShuffleIcon, TrendingUpIcon } fr
 import { GamePoster } from "./GamePoster"
 import AdBox from "./AdBox"
 import { AD_SLOTS } from "../ads"
+import { t } from "../i18n"
+import { tr } from "../i18n/react"
+import { normName } from "../utils/pickOnEnter"
 
 // The Play tab (MainTabs.tsx loads it when it's first opened): every game's
 // poster lives here, not in the home screen's first load.
@@ -77,7 +80,7 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
   const sandbox = all.filter(r => r.sandbox)
   // Every game tile on Play, with its favourite star.
   const tile = (e: Entry, accent: string, style?: CSSProperties) => (
-    <FlagTile key={e.id} id={e.id} title={e.title} subtitle={e.subtitle} accent={accent} onClick={() => launch(e)} style={style}
+    <FlagTile key={e.id} id={e.id} title={t(e.title)} subtitle={t(e.subtitle)} accent={accent} onClick={() => launch(e)} style={style}
       favorite={fav.on(e.id)} onFavorite={el => fav.toggle(e.id, el)} />
   )
   const categoryGroups = groupsFor("play").filter(g => !g.entries[0].sandbox)
@@ -112,10 +115,12 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
   // games filed on Today such as Flag Gacha, and tools) so every game stays findable
   // by name. The All button opens every game A–Z.
   const VIEW_ALL = "__all"
-  const query = q.trim().toLowerCase()
+  // A game is found by its English name or its name in the language in use,
+  // ignoring case and accents (Flaggen-Quiz, flaggen quiz).
+  const query = normName(q)
   const filtering = !!query || activeGroup !== null
   const filtered = query
-    ? [...GAMES, ...TOOLS].filter(r => `${r.title} ${r.subtitle}`.toLowerCase().includes(query))
+    ? [...GAMES, ...TOOLS].filter(r => normName(`${r.title} ${r.subtitle} ${t(r.title)} ${t(r.subtitle)}`).includes(query))
     : activeGroup === VIEW_ALL
       ? allGamesAZ()
       : []
@@ -147,17 +152,17 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
       {/* Title + Surprise me (variable-reward shuffle across the whole catalogue) */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <div>
-          <div className="geo-display" style={{ fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", color: T.text }}>Play</div>
+          <div className="geo-display" style={{ fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", color: T.text }}>{t("Play")}</div>
           <div style={{ color: T.muted, fontSize: 12.5, marginTop: 3 }}>
-            <span style={{ fontFamily: FONT.mono, fontWeight: 700, color: ACCENT.play }}>{GAME_COUNT}</span> games · one tap to dive in
+            {tr("{count} games · one tap to dive in", { count: <span style={{ fontFamily: FONT.mono, fontWeight: 700, color: ACCENT.play }}>{GAME_COUNT}</span> })}
           </div>
         </div>
-        <button onClick={shuffle} className="geo-tap" aria-label="Surprise me — play a random game"
+        <button onClick={shuffle} className="geo-tap" aria-label={t("Surprise me — play a random game")}
           style={{ display: "flex", alignItems: "center", gap: 7, padding: "11px 16px", borderRadius: 999, flexShrink: 0,
             background: ACCENT.play, border: `1px solid ${ACCENT.play}`, color: T.onAccent,
             boxShadow: `0 6px 16px -8px ${tint(ACCENT.play, 0.9)}` }}>
           <ShuffleIcon size={15} color={T.onAccent} strokeWidth={1.9} />
-          <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 13 }}>Surprise me</span>
+          <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 13 }}>{t("Surprise me")}</span>
         </button>
       </div>
 
@@ -167,21 +172,21 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
         {(() => {
           const on = !query && activeGroup === VIEW_ALL
           return (
-            <button onClick={() => (on ? selectChip(null) : viewAll())} aria-pressed={on} aria-label="All games, A to Z" className="geo-tap"
+            <button onClick={() => (on ? selectChip(null) : viewAll())} aria-pressed={on} aria-label={t("All games, A to Z")} className="geo-tap"
               style={{ flexShrink: 0, height: 44, padding: "0 16px", borderRadius: 12, whiteSpace: "nowrap",
                 fontFamily: FONT.display, fontWeight: 700, fontSize: 14,
                 background: on ? ACCENT.play : T.surface, color: on ? T.onAccent : T.text,
                 border: `1px solid ${on ? ACCENT.play : T.line}` }}>
-              All
+              {t("All")}
             </button>
           )
         })()}
         <div className="field-box" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, padding: "0 12px", height: 44, borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` }}>
           <SearchIcon size={16} color={T.dim} strokeWidth={1.6} />
-          <input value={q} onChange={e => { setQ(e.target.value); if (e.target.value) setActiveGroup(null) }} placeholder="Find a game…" aria-label="Search games"
+          <input value={q} onChange={e => { setQ(e.target.value); if (e.target.value) setActiveGroup(null) }} placeholder={t("Find a game…")} aria-label={t("Search games")}
             style={{ flex: 1, minWidth: 0, background: "transparent", border: "none", outline: "none", color: T.text, fontSize: 16 }} />
           {q && (
-            <button onClick={() => setQ("")} aria-label="Clear search"
+            <button onClick={() => setQ("")} aria-label={t("Clear search")}
               style={{ width: 44, height: 44, marginRight: -12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
                 color: T.dim, background: "transparent", fontSize: 18, lineHeight: 1 }}>×</button>
           )}
@@ -194,13 +199,13 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
             {activeGroup === VIEW_ALL && !query && (
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                 <div>
-                  <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text }}>All games</div>
-                  <div style={{ color: T.muted, fontSize: 11 }}>{GAME_COUNT} games and {TOOLS.length} tools · A–Z</div>
+                  <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text }}>{t("All games")}</div>
+                  <div style={{ color: T.muted, fontSize: 11 }}>{t("{games} games and {tools} tools · A–Z", { games: GAME_COUNT, tools: TOOLS.length })}</div>
                 </div>
                 <button onClick={() => selectChip(null)} className="geo-tap"
                   style={{ minHeight: 36, padding: "6px 13px", borderRadius: 999, flexShrink: 0, fontFamily: FONT.display, fontWeight: 600, fontSize: 12.5,
                     background: T.surface, color: T.muted, border: `1px solid ${T.line}` }}>
-                  Back
+                  {t("Back")}
                 </button>
               </div>
             )}
@@ -216,7 +221,7 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
           </div>
         ) : (
           <div style={{ padding: 18, borderRadius: 12, border: `1px dashed ${T.line}`, textAlign: "center", color: T.dim, fontSize: 12 }}>
-            No game matches "{q.trim()}".
+            {t("No game matches “{q}”.", { q: q.trim() })}
           </div>
         )
       ) : (
@@ -229,25 +234,25 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
         {favorites.length > 0 ? (
           <div>
             <ShelfHead icon={<Star size={15} color={T.gold} strokeWidth={1.7} />} accent={T.gold}
-              title="Favourites" reason="Your starred games · most played first" />
+              title={t("Favourites")} reason={t("Your starred games · most played first")} />
             <Rail>{favorites.map(e => tile(e, e.sandbox ? T.muted : ACCENT[e.accent]))}</Rail>
           </div>
         ) : !usedFavorites && (
           <p style={{ display: "flex", alignItems: "center", gap: 6, margin: 0, color: T.dim, fontSize: 11.5 }}>
             <Star size={13} color={T.dim} strokeWidth={1.7} aria-hidden />
-            {HAS_MOUSE ? "Hover a game and click its star to keep it up here." : "Tap the star on a game to keep it up here."}
+            {HAS_MOUSE ? t("Hover a game and click its star to keep it up here.") : t("Tap the star on a game to keep it up here.")}
           </p>
         )}
 
         {/* Creator's Picks — the creator's personal favourites, in a fixed order */}
         <div>
           <ShelfHead icon={<Crown size={15} color={T.gold} strokeWidth={1.7} />} accent={T.gold}
-            title="Creator's Picks" reason="My personal favourites · try these first" />
+            title={t("Creator's Picks")} reason={t("My personal favourites · try these first")} />
           <Rail>{creatorPicks().map(e => tile(e, ACCENT[e.accent]))}</Rail>
         </div>
 
         {/* View all — every game and tool A–Z on one page (also the All chip) */}
-        <button onClick={viewAll} className="geo-tap" aria-label={`View all ${GAME_COUNT} games and ${TOOLS.length} tools, A to Z`}
+        <button onClick={viewAll} className="geo-tap" aria-label={t("View all {games} games and {tools} tools, A to Z", { games: GAME_COUNT, tools: TOOLS.length })}
           style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, cursor: "pointer", textAlign: "left",
             background: tint(ACCENT.play, 0.1), border: `1px solid ${tint(ACCENT.play, 0.45)}`, color: T.text }}>
           <span style={{ width: 40, height: 40, borderRadius: 10, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
@@ -255,10 +260,10 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
             <LayoutGrid size={20} color={T.onAccent} strokeWidth={1.8} aria-hidden />
           </span>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span className="geo-display" style={{ display: "block", fontWeight: 700, fontSize: 16, color: T.text, lineHeight: 1.15 }}>View all games</span>
+            <span className="geo-display" style={{ display: "block", fontWeight: 700, fontSize: 16, color: T.text, lineHeight: 1.15 }}>{t("View all games")}</span>
             {/* The same count as the Play header (59 games), with the tools named
                 apart, not one bigger number ("All 61") that disagrees with it. */}
-            <span style={{ display: "block", color: T.muted, fontSize: 12, marginTop: 2 }}>{GAME_COUNT} games and {TOOLS.length} tools, A–Z</span>
+            <span style={{ display: "block", color: T.muted, fontSize: 12, marginTop: 2 }}>{t("{games} games and {tools} tools, A–Z", { games: GAME_COUNT, tools: TOOLS.length })}</span>
           </span>
           <ChevronRight size={17} color={ACCENT.play} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />
         </button>
@@ -270,10 +275,10 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
           <div key={g.group}>
             {g.group === "Learn the World" ? (
               <ShelfHead icon={<LineIcon name="learn" size={15} color={ACCENT.learn} />} accent={ACCENT.learn}
-                title="Learn the World"
-                reason={learned > 0 ? `${learned} of ${FLAGS.length} flags learned · ${learnPct}%` : "Structured sets with mastery tracking"} />
+                title={t("Learn the World")}
+                reason={learned > 0 ? t("{learned} of {total} flags learned · {pct}%", { learned, total: FLAGS.length, pct: learnPct }) : t("Structured sets with mastery tracking")} />
             ) : (
-              <SectionHeader title={g.group} accent={ACCENT[g.entries[0].accent]} />
+              <SectionHeader title={t(g.group)} accent={ACCENT[g.entries[0].accent]} />
             )}
             <Rail>{g.entries.map(e => tile(e, ACCENT[e.accent]))}</Rail>
           </div>
@@ -286,8 +291,8 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
               borderRadius: 12, background: T.surfaceHi, border: `1px dashed ${T.lineHi}`, textAlign: "left" }}>
             <span style={{ display: "flex", color: T.muted }}><ShuffleIcon size={18} color={T.muted} strokeWidth={1.6} /></span>
             <div style={{ flex: 1 }}>
-              <div className="geo-display" style={{ fontWeight: 600, fontSize: 14, color: T.text }}>More games</div>
-              <div style={{ color: T.muted, fontSize: 10.5, marginTop: 1 }}>{sandbox.length} more quick games</div>
+              <div className="geo-display" style={{ fontWeight: 600, fontSize: 14, color: T.text }}>{t("More games")}</div>
+              <div style={{ color: T.muted, fontSize: 10.5, marginTop: 1 }}>{t("{n} more quick games", { n: sandbox.length })}</div>
             </div>
             <span style={{ display: "flex", color: T.muted, transform: sandboxOpen ? "rotate(180deg)" : "none", transition: "transform 0.28s cubic-bezier(0.2,0.7,0.2,1)" }}>
               <ChevronDownIcon size={18} color={T.muted} strokeWidth={1.6} />
@@ -313,14 +318,14 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
    under it, four to a row, like a phone's app grid. ────────────────────── */
 function MiniTile({ e, accent, onClick }: { e: Entry; accent: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="geo-tap" aria-label={`${e.title}: ${e.subtitle}`}
+    <button onClick={onClick} className="geo-tap" aria-label={`${t(e.title)}: ${t(e.subtitle)}`}
       style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: "stretch", gap: 5, padding: 0, background: "transparent", border: "none", textAlign: "center", cursor: "pointer" }}>
       <span style={{ position: "relative", display: "block", width: "100%", aspectRatio: "1 / 1", borderRadius: 14, overflow: "hidden",
         border: `1px solid ${T.line}`, background: tint(accent, 0.08) }}>
         <GamePoster id={e.id} accent={accent} variant="square" />
       </span>
       <span className="geo-display" style={{ color: T.text, fontWeight: 600, fontSize: 11, lineHeight: 1.15,
-        display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{e.title}</span>
+        display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{t(e.title)}</span>
     </button>
   )
 }
@@ -435,12 +440,12 @@ const CardFace = memo(function CardFace({ g, accent }: { g: Entry; accent: strin
         <div style={{ position: "absolute", top: 0, left: 0, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 11px 6px 10px",
           borderBottomRightRadius: 10, background: `${T.surface}F0`, borderRight: `1px solid ${tint(accent, 0.4)}`, borderBottom: `1px solid ${tint(accent, 0.4)}` }}>
           <TrendingUpIcon size={12} color={accent} strokeWidth={2} />
-          <span className="geo-micro" style={{ fontSize: 8.5, color: accent }}>Trending this week</span>
+          <span className="geo-micro" style={{ fontSize: 8.5, color: accent }}>{t("Trending this week")}</span>
         </div>
       </div>
       <div style={{ padding: "11px 16px 0" }}>
-        <div className="geo-display" style={{ color: T.text, fontWeight: 800, fontSize: 25, letterSpacing: "-0.02em", lineHeight: 1.02, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{g.title}</div>
-        <div style={{ color: T.muted, fontSize: 12.5, marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{g.subtitle}</div>
+        <div className="geo-display" style={{ color: T.text, fontWeight: 800, fontSize: 25, letterSpacing: "-0.02em", lineHeight: 1.02, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{t(g.title)}</div>
+        <div style={{ color: T.muted, fontSize: 12.5, marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t(g.subtitle)}</div>
       </div>
     </>
   )
@@ -641,15 +646,15 @@ function TrendingDeck({ games, launch, fav }: { games: Entry[]; launch: (e: Entr
                 <div data-shade aria-hidden style={{ position: "absolute", inset: 0, background: T.surface, opacity: 0, pointerEvents: "none" }} />
                 {isTop && <>
                   {/* The poster's top-right corner (it sits 12px in; 9px more) */}
-                  <FavoriteStar on={fav.on(g.id)} title={g.title} onToggle={el => fav.toggle(g.id, el)} style={{ top: 21, right: 21 }} />
+                  <FavoriteStar on={fav.on(g.id)} title={t(g.title)} onToggle={el => fav.toggle(g.id, el)} style={{ top: 21, right: 21 }} />
                   <div style={{ position: "absolute", left: 16, right: 16, bottom: 14, display: "flex", alignItems: "center", gap: 10 }}>
                     <button data-act="play" onClick={() => launch(g)}
                       style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "11px 22px", borderRadius: 999, minHeight: 44, background: a, color: T.onAccent }}>
-                      <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 15 }}>Play</span><span style={{ fontSize: 15 }}>→</span>
+                      <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 15 }}>{t("Play")}</span><span style={{ fontSize: 15 }}>→</span>
                     </button>
-                    <button data-act="skip" onClick={() => commit(-1)} aria-label="Skip to next game"
+                    <button data-act="skip" onClick={() => commit(-1)} aria-label={t("Skip to next game")}
                       style={{ display: "inline-flex", alignItems: "center", padding: "11px 18px", borderRadius: 999, minHeight: 44, background: T.surface, border: `1px solid ${T.line}`, color: T.muted }}>
-                      <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 13 }}>Skip</span>
+                      <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 13 }}>{t("Skip")}</span>
                     </button>
                   </div>
                 </>}

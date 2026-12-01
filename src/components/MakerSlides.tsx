@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { Crown } from "lucide-react"
 import { T, FONT, tint } from "../ui/tokens"
+import { t } from "../i18n"
 
 // Hero-carousel slides for Sean's other projects. Each one deliberately wears
 // its own app's look (not Globalio's), so it reads as "something else to try".
@@ -35,22 +36,22 @@ export function WordUpSlide() {
     <div style={{ height: "100%", borderRadius: 16, overflow: "hidden", background: WU.yellow, padding: 10 }}>
       <div style={{ height: "100%", background: WU.paper, border: `2.5px solid ${WU.ink}`, boxShadow: `5px 5px 0 ${WU.ink}`, borderRadius: 12,
         padding: "14px 16px", display: "flex", flexDirection: "column", fontFamily: WU.font, color: WU.ink }}>
-        <div style={{ fontWeight: 800, fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase" }}>Also by the maker of Globalio</div>
+        <div style={{ fontWeight: 800, fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase" }}>{t("Also by the maker of Globalio")}</div>
         <div style={{ fontWeight: 800, fontSize: 38, lineHeight: 1, marginTop: 6, letterSpacing: "-0.03em" }}>
           Word<span style={{ color: WU.brand }}>Up</span>
         </div>
         <div style={{ fontWeight: 600, fontSize: 13.5, lineHeight: 1.35, marginTop: 6 }}>
-          Type any word. See where it came from.
+          {t("Type any word. See where it came from.")}
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
           <span style={sticker(WU.pink, -3)}>nausea</span>
-          <span style={{ ...sticker(WU.paper, 2), fontWeight: 600 }}>Greek for "ship"</span>
+          <span style={{ ...sticker(WU.paper, 2), fontWeight: 600 }}>{t("Greek for “ship”")}</span>
         </div>
         <a href="https://joudrie.github.io/WordUp/" target="_blank" rel="noopener" onPointerDown={stop}
           style={{ marginTop: "auto", alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8, padding: "9px 16px", minHeight: 44,
             background: WU.brand, color: "#fff", border: `2.5px solid ${WU.ink}`, boxShadow: `4px 4px 0 ${WU.ink}`, borderRadius: 10,
             fontWeight: 800, fontSize: 15, textDecoration: "none" }}>
-          Try WordUp <span aria-hidden>{"↗\uFE0E"}</span>
+          {t("Try WordUp")} <span aria-hidden>{"↗\uFE0E"}</span>
         </a>
       </div>
     </div>
@@ -83,7 +84,7 @@ export function ReignSlide() {
   return (
     <div style={{ height: "100%", borderRadius: 16, overflow: "hidden", background: CS.paper, border: `1px solid ${CS.rule}`,
       padding: "13px 0 13px 16px", display: "flex", flexDirection: "column", color: CS.ink }}>
-      <div style={{ ...caps, fontSize: 10.5, lineHeight: 1.2, color: CS.crimson, paddingRight: 16 }}>Also by the maker of Globalio</div>
+      <div style={{ ...caps, fontSize: 10.5, lineHeight: 1.2, color: CS.crimson, paddingRight: 16 }}>{t("Also by the maker of Globalio")}</div>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, paddingRight: 16 }}>
         {/* The app's icon, a gold crown on crimson. Under 360px it goes (.hero-art),
             so the title and its pill stay on one line. */}
@@ -99,11 +100,11 @@ export function ReignSlide() {
       </div>
       {/* Two lines at most, on a 320px phone too, so it never runs under the cards. */}
       <div className="maker-blurb" style={{ fontFamily: CS.body, fontSize: 13, lineHeight: 1.35, color: CS.muted, marginTop: 6, paddingRight: 16 }}>
-        Every ruler of 48 countries and empires, from the first pharaohs to today.
+        {t("Every ruler of 48 countries and empires, from the first pharaohs to today.")}
       </div>
       {/* The line of succession: each card picks up where the last one left off.
           It fades out at the slide's edge, so the line reads as running on. */}
-      <ol aria-label="England's first rulers in Crown & Succession"
+      <ol aria-label={t("England's first rulers in Crown & Succession")}
         style={{ listStyle: "none", margin: "auto 0 0", padding: "10px 0 0", display: "flex", gap: 6, overflow: "hidden",
           maskImage: "linear-gradient(90deg, #000 calc(100% - 36px), transparent)", WebkitMaskImage: "linear-gradient(90deg, #000 calc(100% - 36px), transparent)" }}>
         {ENGLAND.map((r, i) => (
@@ -119,7 +120,7 @@ export function ReignSlide() {
         style={{ marginTop: 10, alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "10px 20px",
           background: CS.ink, color: "#fff", borderRadius: 10, boxShadow: `0 0 0 2px ${CS.paper}, 0 0 0 3px ${CS.crimson}`,
           fontFamily: CS.body, fontWeight: 600, fontSize: 15, textDecoration: "none", whiteSpace: "nowrap" }}>
-        Start reading <span aria-hidden>{"↗\uFE0E"}</span>
+        {t("Start reading")} <span aria-hidden>{"↗\uFE0E"}</span>
       </a>
     </div>
   )

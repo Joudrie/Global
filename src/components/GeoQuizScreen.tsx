@@ -5,6 +5,7 @@ import type { FlagRecord } from '../data/flags'
 import { shuffleWithSeed, seededRandom } from '../utils/prng'
 import { scorePhrase } from '../utils/resultShare'
 import { didYouMean, matchNames, pickOnEnter } from '../utils/pickOnEnter'
+import { nameOf } from '../i18n/places'
 import CountryOutline, { loadOutlines } from './CountryOutline'
 import { T, ACCENT, tint, ink, over } from '../ui/tokens'
 import { ScreenHeader } from "./ui"
@@ -264,7 +265,7 @@ export default function GeoQuizScreen({ onBack }: Props) {
                       <button key={f.code} onMouseDown={() => handleType(f)}
                         className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:brightness-95"
                         style={{ background: 'transparent', borderBottom: `1px solid ${T.line}`, color: T.text }}>
-                        <span className="font-semibold text-sm">{f.name}</span>
+                        <span className="font-semibold text-sm">{nameOf(f)}</span>
                       </button>
                     ))}
                   </div>

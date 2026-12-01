@@ -15,6 +15,7 @@ import { ABROAD_STYLES } from "./AbroadScreen"
 import { PALE_BACKING } from "./CodexHistory"
 import { GamePoster } from "./GamePoster"
 import FlagImage from "./FlagImage"
+import { nameOf } from "../i18n/places"
 
 /* Whose Arms?: a country's current coat of arms (or emblem, or seal), and the
    player names the country. Easy and medium give four choices (well-known
@@ -337,7 +338,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
                     <button key={c.code} type="button" role="option" aria-selected={false} onMouseDown={e => e.preventDefault()} onClick={() => submitCountry(c)}
                       style={{ display: "block", width: "100%", textAlign: "left", minHeight: 44, padding: "0 16px", fontSize: 15, fontWeight: 600, color: T.text,
                         background: "transparent", border: "none", borderBottom: `1px solid ${T.line}`, cursor: "pointer" }}>
-                      {c.name}
+                      {nameOf(c)}
                     </button>
                   ))}
                 </div>
@@ -362,7 +363,7 @@ function Play({ game, onBack, onDone }: { game: Game; onBack: () => void; onDone
                   style={{ minHeight: 56, padding: "8px 12px", borderRadius: 12, fontWeight: 600, lineHeight: 1.25, fontSize: c.name.length > 22 ? 14 : 15,
                     cursor: answered ? "default" : "pointer", textAlign: "center", overflowWrap: "anywhere",
                     background: tone ? tone.wash : T.surface, border: `1.5px solid ${tone ? tone.border : T.line}`, color: tone ? tone.ink : look === "off" ? T.muted : T.text }}>
-                  <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{c.name}<AnswerMark verdict={mark} size={14} /></span>
+                  <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{nameOf(c)}<AnswerMark verdict={mark} size={14} /></span>
                 </button>
               )
             })}
@@ -412,7 +413,7 @@ function Reveal({ a, answer, verdict }: { a: CountryArms; answer: Answer; verdic
           style={{ width: 96, height: 64, objectFit: "contain", borderRadius: 6, background: T.surface, border: `1px solid ${T.line}`, flexShrink: 0 }} />
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <div className="geo-display" style={{ fontSize: 20, fontWeight: 700, color: T.text, lineHeight: 1.2 }}>{country.name}</div>
+        <div className="geo-display" style={{ fontSize: 20, fontWeight: 700, color: T.text, lineHeight: 1.2 }}>{nameOf(country)}</div>
         <div style={{ fontSize: 14, color: T.text }}>
           {armsTitle(a)}{a.adopted ? <span style={{ color: T.muted }}> · adopted {a.adopted}</span> : null}
         </div>

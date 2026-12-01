@@ -23,6 +23,7 @@ import {
   rarityOf, readGacha, setBadgeId, setById, setProgress, setsOfAlbum, sparesOf, spendBonus, totalCollected, trade,
 } from "../utils/gacha"
 import type { Album, GachaSave, GachaSet, Rarity, SetProgress } from "../utils/gacha"
+import { nameOf } from "../i18n/places"
 
 // The same sign-in card as the You tab and Settings, loaded only when opened.
 const AccountCard = lazy(() => import("./AccountCard"))
@@ -255,7 +256,8 @@ function TradeSheet({ save, album, onTrade, onClose }: { save: GachaSave; album:
   const [pick, setPick] = useState<string | null>(null)
   const [q, setQ] = useState("")
   const missing = useMemo(() => missingIn(save, album.id).map(c => itemOf(album.id, c)).sort(byName), [save, album.id])
-  const shown = q.trim() ? missing.filter(i => plain(i.name).includes(plain(q.trim()))) : missing
+  // A country is found by its English name or its name in the language in use.
+  const shown = q.trim() ? missing.filter(i => plain(i.name).includes(plain(q.trim())) || plain(nameOf(i)).includes(plain(q.trim()))) : missing
   const picked = missing.find(i => i.code === pick)
   const spares = sparesOf(save)
   return (

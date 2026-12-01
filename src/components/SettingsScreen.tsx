@@ -12,6 +12,8 @@ import { accountsVisible } from "../accounts"
 import { previewAll, setPreviewAll } from "../profile/preview"
 import { useAccount } from "../account/useAccount"
 import { isOwnerName } from "../account/gifts"
+import { t, lang } from "../i18n"
+import { LanguageList, LanguageTitle, TranslationNote } from "./LanguagePicker"
 
 const AccountCard = lazy(() => import("./AccountCard"))
 const GiveGachaPulls = lazy(() => import("./GiveGachaPulls"))
@@ -87,7 +89,7 @@ function CreatorUnlock() {
 async function backUpProgress() {
   let code: string
   try { code = exportProgress() } catch {
-    alert("Couldn’t read your progress on this device, so there’s nothing to back up.")
+    alert(t("Couldn’t read your progress on this device, so there’s nothing to back up."))
     return
   }
   let copied = false, downloaded = false
@@ -104,13 +106,13 @@ async function backUpProgress() {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     downloaded = true
   } catch { /* download may be blocked */ }
-  const keep = "Keep it somewhere safe. Restore it on any device (or after clearing your browser) to bring your progress back, or to combine it with the progress already there."
+  const keep = t("Keep it somewhere safe. Restore it on any device (or after clearing your browser) to bring your progress back, or to combine it with the progress already there.")
   if (!copied && !downloaded) {
-    window.prompt("Copy this backup code and keep it somewhere safe. Paste it into “Restore” to bring your progress back.", code)
+    window.prompt(t("Copy this backup code and keep it somewhere safe. Paste it into “Restore” to bring your progress back."), code)
     return
   }
-  const what = copied && downloaded ? "Backup copied to your clipboard and downloaded."
-    : copied ? "Backup copied to your clipboard." : "Backup downloaded as a file."
+  const what = copied && downloaded ? t("Backup copied to your clipboard and downloaded.")
+    : copied ? t("Backup copied to your clipboard.") : t("Backup downloaded as a file.")
   alert(`${what}\n\n${keep}`)
 }
 
@@ -149,61 +151,71 @@ export default function SettingsScreen({ onBack, onFlagCheck, onPatchNotes }: Pr
   const owner = !!view?.ready && view.signedIn && isOwnerName(view.profile.mine?.username)
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
-      <ScreenHeader title="Settings" subtitle="Account, progress and help" onBack={onBack} />
+      <ScreenHeader title={t("Settings")} subtitle={t("Account, progress and help")} onBack={onBack} />
 
       <div className="px-5 pb-10">
+        {/* Language first, where anyone looks for it: the "A文" sign, each
+            language in itself with its flag, then the note on the translation. */}
+        <section aria-label={t("Language")}>
+          <LanguageTitle style={{ margin: "12px 4px 10px" }} />
+          <LanguageList />
+          <TranslationNote style={{ margin: "12px 4px 0" }} />
+        </section>
+
         {/* Support Globalio — opens the Supporter screen (hidden until checkout is live) */}
         {SUPPORTER_LIVE && <button onClick={openSupporter}
           className="w-full mt-2 py-3 rounded-xl text-sm font-semibold transition-all active:scale-95 block text-center"
           style={{ background: tint(T.gold, 0.12), border: `1px solid ${tint(T.gold, 0.4)}`, color: T.gold }}>
-          <span className="inline-flex items-center justify-center gap-2"><HeartIcon size={15} color={T.gold} strokeWidth={1.7} /> Support Globalio</span>
+          <span className="inline-flex items-center justify-center gap-2"><HeartIcon size={15} color={T.gold} strokeWidth={1.7} /> {t("Support Globalio")}</span>
         </button>}
 
         {/* Account (when accounts are on) */}
         {accounts && (
           <>
-            <SectionTitle>Account</SectionTitle>
+            <SectionTitle>{t("Account")}</SectionTitle>
             <Suspense fallback={null}><AccountCard inSettings /></Suspense>
           </>
         )}
 
         {/* Your progress — back up / restore (no account needed) */}
-        <SectionTitle>Your progress</SectionTitle>
+        <SectionTitle>{t("Your progress")}</SectionTitle>
         <div className="grid grid-cols-2 gap-3">
           <button onClick={backUpProgress}
             className="py-3 rounded-xl text-sm font-semibold transition-all active:scale-95"
             style={{ background: tint(ACCENT.codex, 0.12), border: `1px solid ${tint(ACCENT.codex, 0.4)}`, color: ink(ACCENT.codex, over(ACCENT.codex, 0.12)) }}>
-            <span className="inline-flex items-center justify-center gap-2"><LineIcon name="codex" size={15} color={ACCENT.codex} /> Back up</span>
+            <span className="inline-flex items-center justify-center gap-2"><LineIcon name="codex" size={15} color={ACCENT.codex} /> {t("Back up")}</span>
           </button>
           <button onClick={() => setRestoring(r => !r)} aria-expanded={restoring}
             className="py-3 rounded-xl text-sm font-semibold transition-all active:scale-95"
             style={{ background: tint(ACCENT.learn, restoring ? 0.2 : 0.12), border: `1px solid ${tint(ACCENT.learn, restoring ? 0.7 : 0.4)}`, color: ink(ACCENT.learn, over(ACCENT.learn, 0.2)) }}>
-            <span className="inline-flex items-center justify-center gap-2"><LineIcon name="historical" size={15} color={ACCENT.learn} /> Restore</span>
+            <span className="inline-flex items-center justify-center gap-2"><LineIcon name="historical" size={15} color={ACCENT.learn} /> {t("Restore")}</span>
           </button>
         </div>
         {restoring && <RestoreBackup onClose={() => setRestoring(false)} />}
-        <Footnote>Keep a copy of your progress, or move it to another device.</Footnote>
+        <Footnote>{t("Keep a copy of your progress, or move it to another device.")}</Footnote>
 
         {/* Help — feedback, patch notes, the intro */}
-        <SectionTitle>Help</SectionTitle>
+        <SectionTitle>{t("Help")}</SectionTitle>
         <Group>
-          <Row icon="mail" label="Send feedback or ideas"
-            href={"mailto:sjoudrie@gmail.com?subject=" + encodeURIComponent("Globalio feedback") + "&body=" + encodeURIComponent("What I love / what I'd change / an idea:\n\n")} />
-          <Row icon="scroll" label="Patch notes" hint="What changed lately" onClick={onPatchNotes} />
+          <Row icon="mail" label={t("Send feedback or ideas")}
+            href={"mailto:sjoudrie@gmail.com?subject=" + encodeURIComponent("Globalio feedback") + "&body=" + encodeURIComponent(t("What I love / what I'd change / an idea:") + "\n\n")} />
+          <Row icon="scroll" label={t("Patch notes")} hint={t("What changed lately")} onClick={onPatchNotes} />
           {/* Replay the first-run intro (clears the flag and reloads) */}
-          <Row icon="intro" label="Replay intro" last
+          <Row icon="intro" label={t("Replay intro")} last
             onClick={() => { try { localStorage.removeItem("globalio_onboarded") } catch { /* ignore */ } window.location.reload() }} />
         </Group>
-        <Footnote>Globalio is made by one person, and I read every message.</Footnote>
+        <Footnote>{t("Globalio is made by one person, and I read every message.")}</Footnote>
 
         {/* About — legal (required for ad networks & app stores) and accuracy */}
-        <SectionTitle>About</SectionTitle>
+        <SectionTitle>{t("About")}</SectionTitle>
         <Group>
-          <Row icon="lock" label="Privacy Policy" href="/privacy.html" external />
-          <Row icon="scroll" label="Terms of Use" href="/terms.html" external />
-          <Row icon="flags" label="Report a flag mistake" last href="mailto:sjoudrie@gmail.com?subject=Globalio%20flag%20correction" />
+          <Row icon="lock" label={t("Privacy Policy")} href="/privacy.html" external />
+          <Row icon="scroll" label={t("Terms of Use")} href="/terms.html" external />
+          <Row icon="flags" label={t("Report a flag mistake")} last href="mailto:sjoudrie@gmail.com?subject=Globalio%20flag%20correction" />
         </Group>
-        <Footnote>Flags, names and dates come from Wikipedia and Wikimedia Commons. Small mistakes can slip through; tell us and we'll fix them fast.</Footnote>
+        <Footnote>{t("Flags, names and dates come from Wikipedia and Wikimedia Commons. Small mistakes can slip through; tell us and we'll fix them fast.")}</Footnote>
+        {/* Both pages are in English for now: say so in another language. */}
+        {lang() !== "en" && <Footnote>{t("The privacy policy and terms of use are in English for now.")}</Footnote>}
 
         {/* Creator tools: Give Gacha pulls for the owner's profile; with
             ?creator, the ad-free unlock, the achievements preview and the

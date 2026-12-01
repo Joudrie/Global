@@ -12,6 +12,7 @@ import {
   BEST_KEY, BOARD_BORDER, BOARD_MAX, TILE_GAP, betterBest, gridFor, levelPoints, nextTile, parseBest, pickFlag, tileBands,
 } from "../utils/tileFlipper"
 import type { Best, Warmth } from "../utils/tileFlipper"
+import { nameOf } from "../i18n/places"
 
 const ACC = ACCENT.play
 
@@ -246,7 +247,7 @@ export default function TheComposerScreen({ onBack }: Props) {
               <div key={i} className="flex items-center gap-2 px-3 py-2 rounded-xl"
                 style={{ background: T.surface, border: `1px solid ${T.line}` }}>
                 <img src={g.flag.flagUrl} alt="" style={{ width: 28, height: 18, objectFit: "cover", borderRadius: 3 }} />
-                <span style={{ color: T.text, fontSize: 13, fontWeight: 600, flex: 1 }}>{g.flag.name}</span>
+                <span style={{ color: T.text, fontSize: 13, fontWeight: 600, flex: 1 }}>{nameOf(g.flag)}</span>
                 <span style={{ display: "flex" }}>
                   {g.level === "hot" ? <Flame size={15} color={T.warm} strokeWidth={1.6} absoluteStrokeWidth />
                     : g.level === "warm" ? <Thermometer size={15} color={T.gold} strokeWidth={1.6} absoluteStrokeWidth />
@@ -266,7 +267,7 @@ export default function TheComposerScreen({ onBack }: Props) {
             <ResultHeader icon={guesses.length <= 3 ? "trophy" : "check"}
               accent={guesses.length <= 3 ? T.gold : T.green}
               eyebrow={`Level ${level} cleared · +${pts.toLocaleString()} pts`}
-              title={target.name}
+              title={nameOf(target)}
               score={<>{guesses.length} {guesses.length === 1 ? "guess" : "guesses"}{target.distinguishingTip && <><br /><i>{target.distinguishingTip}</i></>}</>} />
           </ResultCard>
         )}
@@ -274,7 +275,7 @@ export default function TheComposerScreen({ onBack }: Props) {
           <ResultCard style={{ width: "100%", maxWidth: 384 }} share={{ score: `Level ${level}`, points: runScore }}>
             <ResultHeader icon="x" accent={T.danger}
               eyebrow="Run over"
-              title={target.name}
+              title={nameOf(target)}
               score={<>{target.distinguishingTip ? <i>{target.distinguishingTip}</i> : `It was ${target.name}.`}</>} />
             <ResultStats stats={[
               { label: "Level reached", value: level },
@@ -315,7 +316,7 @@ export default function TheComposerScreen({ onBack }: Props) {
                     onMouseDown={() => handleGuess(flag)}
                     className="w-full flex items-center gap-3 px-4 py-3 hover:brightness-125 transition-all"
                     style={{ background: "transparent", borderBottom: `1px solid ${T.line}` }}>
-                    <span style={{ color: T.text, fontWeight: 600 }}>{flag.name}</span>
+                    <span style={{ color: T.text, fontWeight: 600 }}>{nameOf(flag)}</span>
                     <span style={{ color: T.dim, fontSize: 11, marginLeft: "auto" }}>{flag.code}</span>
                   </button>
                 ))}
