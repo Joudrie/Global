@@ -1,8 +1,8 @@
 # Translations (src/i18n)
 
 Globalio is written in English. Other languages are dictionaries keyed by the
-English text. German is the first and is complete; Spanish is being
-translated (hidden until it's done); Brazilian Portuguese follows the same path.
+English text. German and Spanish are complete and offered; Brazilian
+Portuguese follows the same path (hidden until it's done).
 
 ## How it works
 
@@ -248,8 +248,8 @@ form of address, typography and terms.
 ## Batches
 
 Each batch owns its files and its dictionary part, so batches (and
-languages) can run in parallel without touching the same file. German is
-done; Spanish has its shell and places, and these parts to fill:
+languages) can run in parallel without touching the same file. German and
+Spanish are done; a new language fills the same parts:
 
 - **A** (`games-a.ts`): learning and recall: the quiz engine, Flag Sets,
   Flashcards, Historical and Identity Flags, Province Roulette, Subdivision

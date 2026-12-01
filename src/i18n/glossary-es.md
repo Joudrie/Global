@@ -466,8 +466,7 @@ does). Patterns:
   Spanish needs `one` and `other` (`{ one: "{n} bandera", other: "{n} banderas" }`).
 - Facts must stay true: numbers, dates and names as in the English; Spanish
   country and capital names from `es/places.ts`.
-- Check your screens at 320px with `?lang=es` (Spanish is hidden until every
-  part is done; the link opens it).
+- Check your screens at 320px with `?lang=es` (or a Spanish browser).
 
 ## Open questions
 

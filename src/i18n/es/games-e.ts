@@ -484,9 +484,9 @@ const part: PackPart = {
     "From Baja to Yucatán": "De Baja California a Yucatán",
     // 31 states and Mexico City; 26 states and the Federal District; 17
     // autonomous communities and 2 autonomous cities: named as Spanish does.
-    "Collect the flags of Mexico's 31 states and its capital in Flag Gacha.": "Colecciona las banderas de los 31 estados de México y de su capital en Gacha de banderas.",
+    "Collect all 32 flags of Mexico's states and its capital in Flag Gacha.": "Colecciona las 32 banderas de los estados de México y de su capital en Gacha de banderas.",
     "Twenty-seven stars": "Veintisiete estrellas",
-    "Collect the flags of Brazil's 26 states and its Federal District in Flag Gacha.": "Colecciona las banderas de los 26 estados de Brasil y de su Distrito Federal en Gacha de banderas.",
+    "Collect all 27 flags of Brazil's states and its Federal District in Flag Gacha.": "Colecciona las 27 banderas de los estados de Brasil y de su Distrito Federal en Gacha de banderas.",
     "All 16 Länder": "Los 16 estados federados",
     "Collect all 16 German state flags in Flag Gacha.": "Colecciona las 16 banderas de los estados federados de Alemania en Gacha de banderas.",
     "Every corner of Spain": "Todos los rincones de España",

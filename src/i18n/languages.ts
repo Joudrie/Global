@@ -46,7 +46,7 @@ export const OFFER_KEYS = ["Globalio is also available in your language", "Switc
 export const LANGUAGES: Language[] = [
   { code: "en", name: "English", flag: "us" },
   { code: "de", name: "Deutsch", flag: "de", load: () => import("./de"), loadData: () => import("./de-data"), offer: ["Globalio gibt es auch auf Deutsch", "Wechseln"] },
-  { code: "es", name: "Español", flag: "es", hidden: true, load: () => import("./es"), loadData: () => import("./es-data"), offer: ["Globalio también está en español", "Cambiar"] },
+  { code: "es", name: "Español", flag: "es", load: () => import("./es"), loadData: () => import("./es-data"), offer: ["Globalio también está en español", "Cambiar"] },
 ]
 
 export const SOURCE = "en"

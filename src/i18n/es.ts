@@ -9,8 +9,8 @@
 // file in ./es/ (merged below), with exactly the keys of its German
 // counterpart once it's started. The data parts (./es/facts.ts,
 // ./es/content.ts) are merged in ./es-data.ts, their own chunk, loaded right
-// after the first render. Spanish stays hidden (languages.ts) until every
-// part is complete.
+// after the first render. Spanish is offered (languages.ts) since every part
+// is complete.
 import type { Dictionary } from "./types"
 import { mergeParts } from "./types"
 import places from "./es/places"
