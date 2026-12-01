@@ -977,6 +977,33 @@ test('regions, cities and languages from the data get their names: a region and 
   ]) assert.match(read(f), re, f)
 })
 
+test('Portuguese regions, cities and languages: Brazil\'s forms, and Abroad answers in them, never Portugal\'s', async () => {
+  const CA = await src('utils/citiesAbroad.ts')
+  const cities = await src('data/citiesAbroad.ts')
+  I.usePack('pt', PACKS.pt)
+  for (const [en, pt] of [['New York', 'Nova York'], ['Hawaii', 'Havaí'], ['Pennsylvania', 'Pensilvânia'], ['British Columbia', 'Colúmbia Britânica'],
+    ['Nova Scotia', 'Nova Escócia'], ['Hamburg', 'Hamburgo'], ['Berlin', 'Berlim'], ['Saarland', 'Sarre'], ['Mecklenburg-Vorpommern', 'Meclemburgo-Pomerânia Ocidental'],
+    ['Moscow Oblast', 'Oblast de Moscou'], ['West Java', 'Java Ocidental'], ['North East England', 'Nordeste da Inglaterra'], ['Valencia', 'Comunidade Valenciana'],
+    ['Hanover', 'Hanover'], ['Savannah', 'Savana']])
+    assert.equal(P.regionName(en), pt, en)
+  for (const [en, pt] of [['Valencia', 'Valência'], ['Hue', 'Huế'], ['Cologne', 'Colônia'], ['New Orleans', 'Nova Orleans'], ['Hanover', 'Hannover'], ['Savannah', 'Savannah']])
+    assert.equal(P.cityName(en), pt, en)
+  for (const [en, pt] of [['Mandarin', 'Mandarim'], ['Hindi', 'Híndi'], ['Swahili', 'Suaíli'], ['Kinyarwanda', 'Quiniaruanda'], ['Bantu', 'Banto']])
+    assert.equal(P.languageName({ name: en }), pt, en)
+  assert.equal(P.capitalName('Ciudad de la Paz'), 'Cidade da Paz')
+  // Wikidata's Portuguese names are Portugal's: the answers are Brazil's, or the city's own name.
+  const local = CA.localCities(cities.ABROAD_NAMES, cities.ABROAD_CITIES)
+  for (const [id, pt] of [['new-york', 'Nova York'], ['cologne', 'Colônia'], ['bangkok', 'Bangcoc'], ['new-orleans', 'Nova Orleans'],
+    ['new-delhi', 'Nova Délhi'], ['yerevan', 'Ierevan'], ['ho-chi-minh-city', 'Cidade de Ho Chi Minh']])
+    assert.equal(local.get(id), pt, id)
+  for (const id of ['stuttgart', 'utrecht', 'kharkiv', 'avignon', 'rouen']) assert.equal(local.get(id), undefined, `${id}: Brazil keeps the city's own name`)
+  // No round shows a Portuguese name, Brazil's or Portugal's, or one a letter off it.
+  const playable = new Set(CA.playableCityNames(cities.ABROAD_NAMES, cities.ABROAD_CITIES))
+  for (const shown of ['Nova York', 'Nova Iorque', 'Colónia', 'Colonia', 'Estugarda', 'Nova Orleáns', 'Basilea'])
+    assert.ok(cities.ABROAD_NAMES.filter(n => n.name === shown).every(n => !playable.has(n)), shown)
+  I.usePack('en', null)
+})
+
 test('every capital, place and country override names one in our data, in every language', async () => {
   const { CAPITALS } = await src('data/capitals.ts')
   const have = new Set(CAPITALS.map(c => c.capital))
