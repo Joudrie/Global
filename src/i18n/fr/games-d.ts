@@ -1245,8 +1245,22 @@ const part: PackPart = {
   "Give pulls": "Offrir des tirages",
   "Give {n} pulls": { one: "Offrir {n} tirage", other: "Offrir {n} tirages" },
   "Only your profile “sean” can give pulls; the server checks. A player holds up to {n}.": "Seul ton profil « sean » peut offrir des tirages ; le serveur vérifie. Un joueur peut en avoir jusqu’à {n}.",
+
+  // ── Flag Map (FlagMapScreen): the map of US flags. Counties and towns keep their Census names. ──
+  "Up one level": "Remonter d’un niveau",
+  "Where you are": "Où tu es",
+  "Map of {place}. Tap an area to go in; pinch or scroll to zoom.": "Carte : {place}. Touche une zone pour y entrer ; pince ou fais défiler pour zoomer.",
+  "The map couldn’t load": "La carte n’a pas pu se charger",
+  "It needs WebGL and a connection. Reloading often fixes it.": "Il faut WebGL et une connexion. Recharger règle souvent le problème.",
+  "Show flags": "Afficher les drapeaux",
+  "Fill": "Remplir",
+  "Label": "Noms",
+  "Flag of {place}": "Drapeau : {place}",
+  "No flag on record": "Aucun drapeau connu",
+  "Flag image": "Image du drapeau",
+  "Report a flag": "Signaler un drapeau",
   },
-  screens: ["flagstudio", "explore"],
+  screens: ["flagstudio", "explore", "flagmap"],
 }
 
 export default part

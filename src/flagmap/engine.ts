@@ -1,0 +1,1011 @@
+// Flag Map's engine: a WebGL map that draws every level's areas with their
+// flags glued on, and the gestures that move it. No React here; the screen
+// (components/FlagMapScreen.tsx) gives it a canvas and listens.
+//
+// Smoothness: the geometry of a level is uploaded to the GPU once (the worker
+// cuts it into triangles), so a frame is only a camera uniform and one draw
+// per landmass. Each flag is a texture; its texture coordinates come from the
+// map position through the flag's fixed rectangle in map units, so zooming
+// can only sharpen it (a bigger texture once the gesture settles), never move it.
+import type { AreaData, Box, LayerData } from "./types"
+
+export type Mode = "fill" | "label"
+
+export interface Crumb { id: string; name: string; depth: number }
+export interface CardInfo { id: string; name: string; flag: string | null; credit: string[] | null; aspect: number }
+export interface EngineEvents {
+  /** The breadcrumb below the United States: [] at the first two levels. */
+  path(depth: number, crumbs: Crumb[]): void
+  card(c: CardInfo | null): void
+  busy(on: boolean): void
+  failed(): void
+}
+
+// Scene colours (art, not chrome): light tan water, dark tan land, thin borders.
+const WATER = [0.949, 0.918, 0.847] as const
+const LAND = [0.784, 0.659, 0.471] as const
+const BORDER = [0.40, 0.31, 0.19] as const
+const LABEL_INK = "#3d2f1c"
+const LABEL_HALO = "rgba(242, 234, 216, 0.92)"
+const DIM = 0.42          // how much a level's surroundings fade behind it
+const GLIDE_MS = 400
+const MAX_TEX = 2048
+
+interface Level {
+  layer: LayerData
+  region: Box
+  parent: AreaData | null
+  alpha: number           // fade in / out
+}
+
+interface Tex { img: HTMLImageElement | null; tex: WebGLTexture | null; w: number; h: number; failed: boolean; ready: Promise<void>; small: HTMLCanvasElement | null; used: number }
+interface GpuLod { fillPos: WebGLBuffer; fillIdx: WebGLBuffer; linePos: WebGLBuffer; lineIdx: WebGLBuffer }
+interface GpuLayer { lods: (GpuLod | null)[]; grid: Grid }
+interface Cam { x: number; y: number; s: number } // centre in map units, CSS px per map unit
+
+// ── shaders ─────────────────────────────────────────────────────────────────
+const FILL_VS = `
+attribute vec2 a_pos;
+uniform vec4 u_cam;   // centre (relative to the layer's origin), scale to clip space
+uniform vec4 u_rect;  // the flag's rectangle (relative to the layer's origin)
+varying vec2 v_uv;
+void main() {
+  vec2 p = (a_pos - u_cam.xy) * u_cam.zw;
+  v_uv = (a_pos - u_rect.xy) / u_rect.zw;
+  gl_Position = vec4(p, 0.0, 1.0);
+}`
+const FILL_FS = `
+precision mediump float;
+varying vec2 v_uv;
+uniform sampler2D u_tex;
+uniform float u_useTex;
+uniform vec3 u_land;
+uniform vec3 u_water;
+uniform float u_dim;
+uniform float u_alpha;
+void main() {
+  vec3 c = u_land;
+  if (u_useTex > 0.5) {
+    vec4 t = texture2D(u_tex, clamp(v_uv, 0.0, 1.0));
+    c = mix(u_land, t.rgb, t.a); // straight alpha: a flag's transparent parts show the land
+  }
+  c = mix(c, u_water, u_dim);
+  gl_FragColor = vec4(c * u_alpha, u_alpha);
+}`
+const LINE_VS = `
+attribute vec2 a_pos;
+attribute vec2 a_nrm;
+attribute vec2 a_tan;
+attribute float a_side;
+uniform vec4 u_cam;
+uniform float u_half; // half the quad's width (the line's, plus half a pixel to smooth), in map units
+varying float v_side;
+void main() {
+  vec2 p = a_pos + (a_nrm + a_tan) * u_half;
+  v_side = a_side;
+  gl_Position = vec4((p - u_cam.xy) * u_cam.zw, 0.0, 1.0);
+}`
+// Smooth edges without multisampling (which a phone's GPU does cheaply but a
+// software one, as in tests, doesn't): coverage falls off over the outer pixel.
+const LINE_FS = `
+precision mediump float;
+uniform vec4 u_color; // premultiplied
+uniform float u_halfPx; // the quad's half-width in device pixels
+varying float v_side;
+void main() { gl_FragColor = u_color * clamp((1.0 - abs(v_side)) * u_halfPx, 0.0, 1.0); }`
+
+// ── a coarse grid over a layer's areas, for taps ────────────────────────────
+interface Grid { box: Box; n: number; cells: number[][] }
+function makeGrid(layer: LayerData): Grid {
+  const n = Math.max(1, Math.min(32, Math.round(Math.sqrt(layer.areas.length))))
+  const [x0, y0, x1, y1] = layer.box
+  const cw = (x1 - x0) / n || 1, ch = (y1 - y0) / n || 1
+  const cells: number[][] = Array.from({ length: n * n }, () => [])
+  layer.areas.forEach((a, i) => {
+    const cx0 = Math.max(0, Math.floor((a.box[0] - x0) / cw)), cx1 = Math.min(n - 1, Math.floor((a.box[2] - x0) / cw))
+    const cy0 = Math.max(0, Math.floor((a.box[1] - y0) / ch)), cy1 = Math.min(n - 1, Math.floor((a.box[3] - y0) / ch))
+    for (let y = cy0; y <= cy1; y++) for (let x = cx0; x <= cx1; x++) cells[y * n + x].push(i)
+  })
+  return { box: layer.box, n, cells }
+}
+function inRing(pos: Float32Array, start: number, count: number, x: number, y: number): boolean {
+  let inside = false
+  for (let i = 0, j = count - 1; i < count; j = i++) {
+    const xi = pos[(start + i) * 2], yi = pos[(start + i) * 2 + 1]
+    const xj = pos[(start + j) * 2], yj = pos[(start + j) * 2 + 1]
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+/** The area of `layer` under map point (x, y), or null. */
+export function hitTest(layer: LayerData, grid: Grid, x: number, y: number): AreaData | null {
+  const [x0, y0, x1, y1] = grid.box
+  if (x < x0 || x > x1 || y < y0 || y > y1) return null
+  const cx = Math.min(grid.n - 1, Math.floor(((x - x0) / (x1 - x0 || 1)) * grid.n))
+  const cy = Math.min(grid.n - 1, Math.floor(((y - y0) / (y1 - y0 || 1)) * grid.n))
+  const lx = x - layer.origin[0], ly = y - layer.origin[1]
+  for (const i of grid.cells[cy * grid.n + cx]) {
+    const a = layer.areas[i]
+    if (x < a.box[0] || x > a.box[2] || y < a.box[1] || y > a.box[3]) continue
+    for (const rings of a.polys) {
+      if (!inRing(layer.ringPos, rings[0][0], rings[0][1], lx, ly)) continue
+      let hole = false
+      for (let r = 1; r < rings.length && !hole; r++) hole = inRing(layer.ringPos, rings[r][0], rings[r][1], lx, ly)
+      if (!hole) return a
+    }
+  }
+  return null
+}
+
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+const pow2 = (n: number) => 2 ** Math.ceil(Math.log2(Math.max(1, n)))
+const now = () => performance.now()
+
+function compile(gl: WebGLRenderingContext, vs: string, fs: string) {
+  const p = gl.createProgram()!
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) {
+    const s = gl.createShader(type)!
+    gl.shaderSource(s, src)
+    gl.compileShader(s)
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? "shader")
+    gl.attachShader(p, s)
+  }
+  gl.linkProgram(p)
+  const u = (n: string) => gl.getUniformLocation(p, n)
+  const a = (n: string) => gl.getAttribLocation(p, n)
+  return { p, u, a }
+}
+
+export class FlagMapEngine {
+  private canvas: HTMLCanvasElement
+  private labels: HTMLCanvasElement
+  private lctx: CanvasRenderingContext2D
+  private gl!: WebGLRenderingContext
+  private progs!: { fill: ReturnType<typeof compile>; line: ReturnType<typeof compile> }
+  private worker: Worker
+  private base: string
+  private ev: EngineEvents
+  private reduced: boolean
+
+  private W = 1
+  private H = 1
+  private dpr = 1
+  private cam: Cam = { x: 480, y: 300, s: 0.4 }
+  private stack: Level[] = []
+  private leaving: Level | null = null   // the level fading out (up, or across)
+  private leavingDepth = 0
+  private mode: Mode = "fill"
+
+  private layers = new Map<string, Promise<LayerData>>()
+  private gpu = new Map<string, GpuLayer>()
+  private texs = new Map<string, Tex>()
+  private pending = new Map<number, { ok: (l: LayerData) => void; fail: (e: Error) => void }>()
+  private nextId = 1
+
+  private raf = 0
+  private dirty = true
+  private anim: ((t: number) => boolean) | null = null // returns true while running
+  private busyNav = false
+  private destroyed = false
+  private frameHook: ((t: number) => void) | null = null
+
+  // gestures
+  private pointers = new Map<number, { x: number; y: number }>()
+  private anchor: { mx: number; my: number; s0: number; d0: number } | null = null
+  private samples: { t: number; x: number; y: number }[] = []
+  private vel: { x: number; y: number } | null = null
+  private downAt = 0
+  private downPos = { x: 0, y: 0 }
+  private moved = 0
+  private lastTap = { t: 0, x: 0, y: 0 }
+  private tapTimer = 0
+  private settleTimer = 0
+  private lastFrame = 0
+
+  constructor(canvas: HTMLCanvasElement, labels: HTMLCanvasElement, base: string, ev: EngineEvents) {
+    this.canvas = canvas
+    this.labels = labels
+    this.lctx = labels.getContext("2d")!
+    this.base = base
+    this.ev = ev
+    this.reduced = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" })
+    this.worker.onmessage = (e: MessageEvent<{ id: number; layer?: LayerData; error?: string }>) => {
+      const p = this.pending.get(e.data.id)
+      if (!p) return
+      this.pending.delete(e.data.id)
+      if (e.data.layer) p.ok(e.data.layer)
+      else p.fail(new Error(e.data.error ?? "load failed"))
+    }
+    if (!this.initGL()) { ev.failed(); return }
+    for (const [type, fn, opts] of this.listeners) canvas.addEventListener(type, fn, opts)
+  }
+  private listeners: [string, EventListener, AddEventListenerOptions?][] = [
+    ["webglcontextlost", e => this.onLost(e)],
+    ["webglcontextrestored", () => this.onRestored()],
+    ["pointerdown", e => this.onDown(e as PointerEvent)],
+    ["pointermove", e => this.onMove(e as PointerEvent)],
+    ["pointerup", e => this.onUp(e as PointerEvent)],
+    ["pointercancel", e => this.onUp(e as PointerEvent)],
+    ["wheel", e => this.onWheel(e as WheelEvent), { passive: false }],
+    ["keydown", e => this.onKey(e as KeyboardEvent)],
+    ["dblclick", e => e.preventDefault()],
+  ]
+
+  // ── setup ─────────────────────────────────────────────────────────────────
+  private initGL(): boolean {
+    const opts: WebGLContextAttributes = { antialias: false, alpha: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "high-performance" }
+    const gl = (this.canvas.getContext("webgl2", opts) ?? this.canvas.getContext("webgl", opts)) as WebGLRenderingContext | null
+    if (!gl) return false
+    if (!(gl instanceof (window.WebGL2RenderingContext ?? class {})) && !gl.getExtension("OES_element_index_uint")) return false
+    this.gl = gl
+    try {
+      this.progs = { fill: compile(gl, FILL_VS, FILL_FS), line: compile(gl, LINE_VS, LINE_FS) }
+    } catch { return false }
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    return true
+  }
+  private onLost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(this.raf); this.raf = 0 }
+  private onRestored = () => {
+    this.gpu.clear()
+    for (const t of this.texs.values()) { t.tex = null; t.w = 0; t.h = 0 }
+    if (this.initGL()) { this.dirty = true; this.kick() }
+  }
+
+  destroy() {
+    this.destroyed = true
+    cancelAnimationFrame(this.raf)
+    clearTimeout(this.tapTimer); clearTimeout(this.settleTimer)
+    this.worker.terminate()
+    for (const [type, fn] of this.listeners) this.canvas.removeEventListener(type, fn)
+  }
+
+  resize(w: number, h: number) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const keep = this.stack.length > 0
+    const fitBefore = keep ? this.fitScale(this.top().region) : 1
+    this.W = Math.max(1, w); this.H = Math.max(1, h); this.dpr = dpr
+    for (const c of [this.canvas, this.labels]) {
+      c.width = Math.round(this.W * dpr)
+      c.height = Math.round(this.H * dpr)
+    }
+    if (keep) this.cam.s *= this.fitScale(this.top().region) / fitBefore
+    this.dirty = true
+    this.kick()
+  }
+
+  /** Opens on the nation. */
+  async start() {
+    this.ev.busy(true)
+    try {
+      const us = await this.load("us")
+      await this.loadFlags(us, 1200)
+      if (this.destroyed) return
+      const level: Level = { layer: us, region: us.box, parent: null, alpha: 1 }
+      this.stack = [level]
+      this.cam = this.fitCam(us.box)
+      this.ev.path(0, [])
+      this.dirty = true
+      this.kick()
+      this.settleSoon()
+    } catch {
+      this.ev.failed()
+    } finally {
+      this.ev.busy(false)
+    }
+  }
+
+  setMode(m: Mode) {
+    this.mode = m
+    this.dirty = true
+    this.kick()
+  }
+
+  // ── data ──────────────────────────────────────────────────────────────────
+  private url(key: string) {
+    const file = key === "us" ? "us.json" : key === "states" ? "states.json" : `${key}.json`
+    return new URL(`${this.base}flagmap/geo/${file}`, window.location.href).href
+  }
+  private load(key: string): Promise<LayerData> {
+    let p = this.layers.get(key)
+    if (!p) {
+      p = new Promise<LayerData>((ok, fail) => {
+        const id = this.nextId++
+        this.pending.set(id, { ok, fail })
+        this.worker.postMessage({ id, key, url: this.url(key) })
+      })
+      p.catch(() => this.layers.delete(key))
+      this.layers.set(key, p)
+    }
+    return p
+  }
+  /** Starts every flag of a layer loading; resolves when they're ready or after `wait` ms. */
+  private loadFlags(layer: LayerData, wait: number): Promise<void> {
+    const all = layer.areas.filter(a => a.flag).map(a => this.tex(a.flag!.url).ready)
+    return Promise.race([Promise.all(all).then(() => {}), new Promise<void>(r => setTimeout(r, wait))])
+  }
+  private tex(url: string): Tex {
+    let t = this.texs.get(url)
+    if (t) return t
+    const img = new Image()
+    img.decoding = "async"
+    const entry: Tex = { img: null, tex: null, w: 0, h: 0, failed: false, ready: Promise.resolve(), small: null, used: 0 }
+    entry.ready = new Promise<void>(resolve => {
+      img.onload = () => {
+        const done = () => { entry.img = img; this.dirty = true; this.kick(); resolve() }
+        img.decode ? img.decode().then(done, done) : done()
+      }
+      img.onerror = () => { entry.failed = true; resolve() }
+    })
+    img.src = new URL(this.base + url, window.location.href).href
+    this.texs.set(url, entry)
+    return (t = entry)
+  }
+  /** Rasterizes the flag into a power-of-two texture about `want` device px wide. */
+  private upload(t: Tex, want: number) {
+    const gl = this.gl
+    if (!t.img || gl.isContextLost()) return
+    const aspect = (t.img.naturalWidth || 3) / (t.img.naturalHeight || 2)
+    const w = Math.min(MAX_TEX, Math.max(64, pow2(want)))
+    const h = Math.min(MAX_TEX, Math.max(32, pow2(w / aspect)))
+    if (t.tex && t.w >= w) return
+    const c = document.createElement("canvas")
+    c.width = w; c.height = h
+    const ctx = c.getContext("2d")!
+    try { ctx.drawImage(t.img, 0, 0, w, h) } catch { t.failed = true; return }
+    if (!t.tex) t.tex = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, t.tex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    t.w = w; t.h = h
+  }
+  private smallFlag(t: Tex): HTMLCanvasElement | null {
+    if (t.small || !t.img) return t.small
+    const aspect = (t.img.naturalWidth || 3) / (t.img.naturalHeight || 2)
+    const h = 48, w = Math.round(Math.min(96, h * aspect))
+    const c = document.createElement("canvas")
+    c.width = w; c.height = h
+    try { c.getContext("2d")!.drawImage(t.img, 0, 0, w, h) } catch { return null }
+    return (t.small = c)
+  }
+  private gpuLayer(layer: LayerData): GpuLayer {
+    let g = this.gpu.get(layer.key)
+    if (!g) {
+      g = { lods: layer.lods.map(() => null), grid: makeGrid(layer) }
+      this.gpu.set(layer.key, g)
+    }
+    return g
+  }
+  /** A level of detail's buffers, uploaded the first time it's drawn. */
+  private gpuLod(layer: LayerData, g: GpuLayer, i: number): GpuLod {
+    let b = g.lods[i]
+    if (b) return b
+    const gl = this.gl
+    const lod = layer.lods[i]
+    const buf = (target: number, data: ArrayBufferView) => {
+      const x = gl.createBuffer()!
+      gl.bindBuffer(target, x)
+      gl.bufferData(target, data, gl.STATIC_DRAW)
+      return x
+    }
+    b = {
+      fillPos: buf(gl.ARRAY_BUFFER, lod.fillPos), fillIdx: buf(gl.ELEMENT_ARRAY_BUFFER, lod.fillIdx),
+      linePos: buf(gl.ARRAY_BUFFER, lod.linePos), lineIdx: buf(gl.ELEMENT_ARRAY_BUFFER, lod.lineIdx),
+    }
+    g.lods[i] = b
+    return b
+  }
+  /** The coarsest level of detail whose error stays under a pixel at this zoom. */
+  private lodFor(layer: LayerData): number {
+    const px = this.cam.s * this.dpr
+    let best = 0
+    layer.lods.forEach((l, i) => { if (l.tol * px <= 0.8) best = i })
+    return best
+  }
+
+  // ── camera ────────────────────────────────────────────────────────────────
+  private top() { return this.stack[this.stack.length - 1] }
+  private pad() { return Math.min(28, this.W * 0.06) }
+  private fitScale(b: Box) {
+    const p = this.pad()
+    return Math.min((this.W - 2 * p) / Math.max(1e-6, b[2] - b[0]), (this.H - 2 * p) / Math.max(1e-6, b[3] - b[1]))
+  }
+  private fitCam(b: Box): Cam { return { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, s: this.fitScale(b) } }
+  private zoomLimits(): [number, number] {
+    const fit = this.fitScale(this.top().region)
+    return [fit, fit * 80]
+  }
+  /** Where the centre may be at scale s: the region can't leave the screen. */
+  private panLimits(s: number): [number, number, number, number] {
+    const b = this.top().region
+    const hw = this.W / 2 / s, hh = this.H / 2 / s, m = this.pad() / s
+    const lim = (lo: number, hi: number, half: number): [number, number] => {
+      const a = lo + half - m, z = hi - half + m
+      return a <= z ? [a, z] : [z, a]
+    }
+    const [x0, x1] = lim(b[0], b[2], hw)
+    const [y0, y1] = lim(b[1], b[3], hh)
+    return [x0, x1, y0, y1]
+  }
+  private rubber(v: number, lo: number, hi: number, k = 0.35) {
+    return v < lo ? lo - (lo - v) * k : v > hi ? hi + (v - hi) * k : v
+  }
+  private rubberScale(s: number) {
+    const [lo, hi] = this.zoomLimits()
+    return s < lo ? lo * (s / lo) ** 0.35 : s > hi ? hi * (s / hi) ** 0.35 : s
+  }
+  private toMap(px: number, py: number) {
+    return { x: this.cam.x + (px - this.W / 2) / this.cam.s, y: this.cam.y + (py - this.H / 2) / this.cam.s }
+  }
+  private local(e: PointerEvent | WheelEvent | MouseEvent) {
+    const r = this.canvas.getBoundingClientRect()
+    return { x: e.clientX - r.left, y: e.clientY - r.top }
+  }
+  /** Zoom by `f` keeping the map point under (px, py) still. */
+  private zoomAt(px: number, py: number, s: number) {
+    const m = this.toMap(px, py)
+    this.cam.s = s
+    this.cam.x = m.x - (px - this.W / 2) / s
+    this.cam.y = m.y - (py - this.H / 2) / s
+  }
+  private outOfBounds(): boolean {
+    const [lo, hi] = this.zoomLimits()
+    if (this.cam.s < lo * 0.999 || this.cam.s > hi * 1.001) return true
+    const [x0, x1, y0, y1] = this.panLimits(this.cam.s)
+    return this.cam.x < x0 - 1e-6 || this.cam.x > x1 + 1e-6 || this.cam.y < y0 - 1e-6 || this.cam.y > y1 + 1e-6
+  }
+
+  // ── gestures ──────────────────────────────────────────────────────────────
+  private reanchor() {
+    const pts = [...this.pointers.values()]
+    if (!pts.length) { this.anchor = null; return }
+    const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length
+    const cy = pts.reduce((a, p) => a + p.y, 0) / pts.length
+    const d = pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0
+    const m = this.toMap(cx, cy)
+    this.anchor = { mx: m.x, my: m.y, s0: this.cam.s, d0: d }
+    this.samples = [{ t: now(), x: cx, y: cy }]
+  }
+  private onDown = (e: PointerEvent) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return
+    this.canvas.focus({ preventScroll: true })
+    try { this.canvas.setPointerCapture(e.pointerId) } catch { /* a synthetic pointer */ }
+    this.pointers.set(e.pointerId, this.local(e))
+    this.vel = null
+    this.anim = this.busyNav ? this.anim : null
+    if (this.pointers.size === 1) {
+      this.downAt = now()
+      this.downPos = this.local(e)
+      this.moved = 0
+      // Start loading what a tap here would open, before the finger lifts.
+      this.prefetchAt(this.downPos.x, this.downPos.y)
+    }
+    this.reanchor()
+    this.kick()
+  }
+  private onMove = (e: PointerEvent) => {
+    if (!this.pointers.has(e.pointerId)) return
+    const p = this.local(e)
+    this.pointers.set(e.pointerId, p)
+    if (this.pointers.size === 1) this.moved = Math.max(this.moved, Math.hypot(p.x - this.downPos.x, p.y - this.downPos.y))
+    else this.moved = 99
+    if (this.busyNav || !this.anchor) return
+    const pts = [...this.pointers.values()]
+    const cx = pts.reduce((a, q) => a + q.x, 0) / pts.length
+    const cy = pts.reduce((a, q) => a + q.y, 0) / pts.length
+    if (this.pointers.size === 1 && this.moved < 4) return
+    let s = this.cam.s
+    if (pts.length > 1 && this.anchor.d0 > 0) {
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
+      s = this.rubberScale(this.anchor.s0 * (d / this.anchor.d0))
+    }
+    // Keep the map point that was under the fingers under them.
+    const x = this.anchor.mx - (cx - this.W / 2) / s
+    const y = this.anchor.my - (cy - this.H / 2) / s
+    const [x0, x1, y0, y1] = this.panLimits(s)
+    this.cam = { x: this.rubber(x, x0, x1), y: this.rubber(y, y0, y1), s }
+    const t = now()
+    this.samples.push({ t, x: cx, y: cy })
+    while (this.samples.length > 2 && t - this.samples[0].t > 100) this.samples.shift()
+    this.dirty = true
+    this.kick()
+  }
+  private onUp = (e: PointerEvent) => {
+    if (!this.pointers.has(e.pointerId)) return
+    const wasPinch = this.pointers.size > 1
+    this.pointers.delete(e.pointerId)
+    if (this.pointers.size) { this.reanchor(); return }
+    this.anchor = null
+    const t = now()
+    const p = this.local(e)
+    if (!wasPinch && this.moved < 10 && t - this.downAt < 500) {
+      this.tap(p.x, p.y, e.pointerType)
+    } else if (!wasPinch && this.samples.length > 1) {
+      const a = this.samples[0], b = this.samples[this.samples.length - 1]
+      const dt = Math.max(16, b.t - a.t)
+      if (t - b.t < 80) this.vel = { x: (b.x - a.x) / dt, y: (b.y - a.y) / dt }
+    }
+    this.samples = []
+    this.kick()
+    this.settleSoon()
+  }
+  private onWheel = (e: WheelEvent) => {
+    e.preventDefault()
+    if (this.busyNav || !this.stack.length) return
+    const p = this.local(e)
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1
+    const k = e.ctrlKey ? 0.01 : 0.0022
+    const [lo, hi] = this.zoomLimits()
+    const s = Math.max(lo * 0.98, Math.min(hi, this.cam.s * Math.exp(-e.deltaY * unit * k)))
+    this.vel = null
+    this.anim = null
+    this.zoomAt(p.x, p.y, s)
+    const [x0, x1, y0, y1] = this.panLimits(this.cam.s)
+    this.cam.x = Math.max(x0, Math.min(x1, this.cam.x))
+    this.cam.y = Math.max(y0, Math.min(y1, this.cam.y))
+    this.dirty = true
+    this.kick()
+    this.settleSoon()
+  }
+  private onKey = (e: KeyboardEvent) => {
+    if (this.busyNav || !this.stack.length) return
+    const step = 80 / this.cam.s
+    const k = e.key
+    if (k === "+" || k === "=") this.zoomTo(this.W / 2, this.H / 2, 1.6)
+    else if (k === "-" || k === "_") this.zoomTo(this.W / 2, this.H / 2, 1 / 1.6)
+    else if (k.startsWith("Arrow")) {
+      this.vel = null
+      const [x0, x1, y0, y1] = this.panLimits(this.cam.s)
+      const dx = k === "ArrowLeft" ? -step : k === "ArrowRight" ? step : 0
+      const dy = k === "ArrowUp" ? -step : k === "ArrowDown" ? step : 0
+      this.cam.x = Math.max(x0, Math.min(x1, this.cam.x + dx))
+      this.cam.y = Math.max(y0, Math.min(y1, this.cam.y + dy))
+      this.dirty = true
+      this.kick()
+      this.settleSoon()
+    } else if (k === "Enter" || k === " ") this.activate(this.W / 2, this.H / 2)
+    else return
+    e.preventDefault()
+  }
+
+  private tap(x: number, y: number, type: string) {
+    const t = now()
+    const double = t - this.lastTap.t < 300 && Math.hypot(x - this.lastTap.x, y - this.lastTap.y) < 30
+    clearTimeout(this.tapTimer)
+    if (double) {
+      this.lastTap.t = 0
+      this.zoomTo(x, y, 2.2)
+      return
+    }
+    this.lastTap = { t, x, y }
+    // Wait long enough to tell a tap from a double-tap. (A mouse's double-click
+    // also zooms, so it waits too.)
+    this.tapTimer = window.setTimeout(() => this.activate(x, y), type === "mouse" ? 240 : 260)
+  }
+  /** Zooms by `f` around a point, gliding (or at once, with reduced motion). */
+  private zoomTo(px: number, py: number, f: number) {
+    const [lo, hi] = this.zoomLimits()
+    const from = { ...this.cam }
+    const s1 = Math.max(lo, Math.min(hi, from.s * f))
+    const m = this.toMap(px, py)
+    const [x0, x1, y0, y1] = this.panLimits(s1)
+    const to = {
+      s: s1,
+      x: Math.max(x0, Math.min(x1, m.x - (px - this.W / 2) / s1)),
+      y: Math.max(y0, Math.min(y1, m.y - (py - this.H / 2) / s1)),
+    }
+    this.glide(from, to, this.reduced ? 0 : 260, () => {}, () => this.settleSoon())
+  }
+
+  // ── navigation ────────────────────────────────────────────────────────────
+  /** What a tap at (x, y) would do. */
+  private targetAt(x: number, y: number): { kind: "down"; area: AreaData; key: string } | { kind: "side"; area: AreaData; key: string | null } | { kind: "card"; area: AreaData } | null {
+    if (!this.stack.length) return null
+    const m = this.toMap(x, y)
+    const depth = this.stack.length - 1
+    const top = this.top()
+    const a = hitTest(top.layer, this.gpuLayer(top.layer).grid, m.x, m.y)
+    if (a) {
+      if (depth === 0) return { kind: "down", area: a, key: "states" }
+      if (a.kids) return { kind: "down", area: a, key: depth === 1 ? `c/${a.id}` : `t/${a.id}` }
+      return { kind: "card", area: a }
+    }
+    if (depth >= 2) {
+      const ctx = this.stack[depth - 1]
+      const b = hitTest(ctx.layer, this.gpuLayer(ctx.layer).grid, m.x, m.y)
+      if (b && b.id !== top.parent?.id) return { kind: "side", area: b, key: b.kids ? (depth === 2 ? `c/${b.id}` : `t/${b.id}`) : null }
+    }
+    return null
+  }
+  private prefetchAt(x: number, y: number) {
+    const t = this.targetAt(x, y)
+    if (t && t.kind !== "card" && t.key) this.load(t.key).then(l => this.loadFlags(l, 0), () => {})
+  }
+  private activate(x: number, y: number) {
+    if (this.busyNav) return
+    const t = this.targetAt(x, y)
+    if (!t) { this.ev.card(null); return }
+    if (t.kind === "card") { this.ev.card(this.cardOf(t.area)); return }
+    this.ev.card(null)
+    if (t.kind === "down") void this.down(t.area, t.key)
+    else if (t.key) void this.side(t.area, t.key)
+    else this.ev.card(this.cardOf(t.area))
+  }
+  private cardOf(a: AreaData): CardInfo {
+    return { id: a.id, name: a.name, flag: a.flag ? this.base + a.flag.url : null, credit: a.flag?.credit ?? null, aspect: a.flag?.aspect ?? 1.5 }
+  }
+  private crumbs(): Crumb[] {
+    return this.stack.slice(2).map((l, i) => ({ id: l.parent!.id, name: l.parent!.name, depth: i + 2 }))
+  }
+
+  /** Down one level: into `area`, showing `key`'s areas. */
+  private async down(area: AreaData, key: string) {
+    this.busyNav = true
+    const slow = window.setTimeout(() => this.ev.busy(true), 150)
+    try {
+      const layer = await this.load(key)
+      await this.loadFlags(layer, 700)
+      const region = this.stack.length === 1 ? layer.box : area.box
+      const level: Level = { layer, region, parent: this.stack.length === 1 ? null : area, alpha: 0 }
+      this.stack.push(level)
+      this.ev.path(this.stack.length - 1, this.crumbs())
+      this.uploadFor(layer, this.fitCam(region))
+      this.glide({ ...this.cam }, this.fitCam(region), this.reduced ? 0 : GLIDE_MS, k => { level.alpha = k }, () => { this.busyNav = false; this.settleSoon() })
+    } catch {
+      this.busyNav = false
+    } finally {
+      clearTimeout(slow)
+      this.ev.busy(false)
+    }
+  }
+  /** Across: from the current area to a neighbour at the same level. */
+  private async side(area: AreaData, key: string) {
+    this.busyNav = true
+    const slow = window.setTimeout(() => this.ev.busy(true), 150)
+    try {
+      const layer = await this.load(key)
+      await this.loadFlags(layer, 700)
+      const old = this.stack.pop()!
+      this.leaving = old
+      this.leavingDepth = this.stack.length
+      const level: Level = { layer, region: area.box, parent: area, alpha: 0 }
+      this.stack.push(level)
+      this.ev.path(this.stack.length - 1, this.crumbs())
+      this.uploadFor(layer, this.fitCam(area.box))
+      this.glide({ ...this.cam }, this.fitCam(area.box), this.reduced ? 0 : GLIDE_MS, k => { level.alpha = k; old.alpha = 1 - k },
+        () => { this.leaving = null; this.busyNav = false; this.settleSoon() })
+    } catch {
+      this.busyNav = false
+    } finally {
+      clearTimeout(slow)
+      this.ev.busy(false)
+    }
+  }
+  /** Up to `depth` (0: the nation). */
+  goTo(depth: number) {
+    if (!this.stack.length || depth >= this.stack.length - 1) return
+    this.ev.card(null)
+    clearTimeout(this.tapTimer)
+    // Finish any glide at once, then glide out.
+    if (this.anim) { this.anim(Infinity); this.anim = null }
+    const removed = this.stack.splice(depth + 1)
+    const old = removed[removed.length - 1]
+    // Levels between are dropped at once; the deepest fades out over the glide.
+    this.leaving = old
+    this.leavingDepth = depth + removed.length
+    this.busyNav = true
+    const toCam = this.fitCam(this.top().region)
+    this.ev.path(this.stack.length - 1, this.crumbs())
+    this.glide({ ...this.cam }, toCam, this.reduced ? 0 : GLIDE_MS, k => { old.alpha = 1 - k },
+      () => { this.leaving = null; this.busyNav = false; this.settleSoon() })
+  }
+  depth() { return this.stack.length - 1 }
+  /** Where an area of the deepest level is on screen (CSS px in the canvas), for tests. */
+  screenOf(id: string): { x: number; y: number } | null {
+    const a = this.stack.length ? this.top().layer.areas.find(x => x.id === id) : null
+    const p = a?.label ?? (a ? [(a.box[0] + a.box[2]) / 2, (a.box[1] + a.box[3]) / 2] : null)
+    return p ? { x: (p[0] - this.cam.x) * this.cam.s + this.W / 2, y: (p[1] - this.cam.y) * this.cam.s + this.H / 2 } : null
+  }
+  isBusy() { return this.busyNav }
+
+  private glide(from: Cam, to: Cam, ms: number, step: (k: number) => void, done: () => void) {
+    const t0 = now()
+    const ls0 = Math.log(from.s), ls1 = Math.log(to.s)
+    // Interpolate the centre in screen terms, so the glide feels even while it zooms.
+    this.anim = (t: number) => {
+      const k = ms <= 0 ? 1 : Math.min(1, (t - t0) / ms)
+      const e = ease(k)
+      const s = Math.exp(ls0 + (ls1 - ls0) * e)
+      const w = Math.abs(ls1 - ls0) < 1e-3 ? e : (1 / from.s - 1 / s) / (1 / from.s - 1 / to.s)
+      const u = Number.isFinite(w) ? Math.max(0, Math.min(1, w)) : e
+      this.cam = { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u, s }
+      step(e)
+      if (k >= 1) { done(); return false }
+      return true
+    }
+    this.vel = null
+    this.dirty = true
+    this.kick()
+  }
+
+  // ── frames ────────────────────────────────────────────────────────────────
+  /** Calls `fn` with how long each frame's drawing took, in ms (the frame-time probe). */
+  onFrame(fn: ((t: number) => void) | null) { this.frameHook = fn }
+
+  private kick() {
+    if (!this.raf && !this.destroyed) this.raf = requestAnimationFrame(this.frame)
+  }
+  private frame = (t: number) => {
+    this.raf = 0
+    if (this.destroyed || this.gl.isContextLost()) return
+    const dt = this.lastFrame ? Math.min(50, t - this.lastFrame) : 16
+    this.lastFrame = t
+    let moving = false
+    if (this.anim) {
+      if (this.anim(t)) moving = true
+      else this.anim = null
+      this.dirty = true
+    } else if (this.vel && !this.pointers.size) {
+      // Momentum, slowing like a puck on ice; much faster past the edge.
+      this.cam.x -= (this.vel.x * dt) / this.cam.s
+      this.cam.y -= (this.vel.y * dt) / this.cam.s
+      const out = this.outOfBounds()
+      const decay = Math.exp(-dt / (out ? 50 : 325))
+      this.vel.x *= decay; this.vel.y *= decay
+      if (Math.hypot(this.vel.x, this.vel.y) < 0.02) this.vel = null
+      moving = true
+      this.dirty = true
+    } else if (!this.pointers.size && this.stack.length && this.outOfBounds()) {
+      // Spring back inside the edges.
+      const [lo, hi] = this.zoomLimits()
+      const k = 1 - Math.exp(-dt / 90)
+      const ts = Math.max(lo, Math.min(hi, this.cam.s))
+      if (ts !== this.cam.s) this.zoomAt(this.W / 2, this.H / 2, this.cam.s * (ts / this.cam.s) ** k)
+      const [x0, x1, y0, y1] = this.panLimits(this.cam.s)
+      const tx = Math.max(x0, Math.min(x1, this.cam.x)), ty = Math.max(y0, Math.min(y1, this.cam.y))
+      this.cam.x += (tx - this.cam.x) * k
+      this.cam.y += (ty - this.cam.y) * k
+      if (Math.abs(tx - this.cam.x) * this.cam.s < 0.3 && Math.abs(ty - this.cam.y) * this.cam.s < 0.3 && Math.abs(ts / this.cam.s - 1) < 0.002) {
+        this.cam.x = tx; this.cam.y = ty
+        if (ts !== this.cam.s) this.zoomAt(this.W / 2, this.H / 2, ts)
+        this.settleSoon()
+      } else moving = true
+      this.dirty = true
+    }
+    if (this.dirty) {
+      this.dirty = false
+      const t0 = now()
+      this.draw()
+      this.frameHook?.(now() - t0)
+    }
+    if (moving || this.anim || this.dirty) this.kick()
+    else this.lastFrame = 0
+  }
+
+  /** Once the map is still: sharper flags where they're now drawn bigger. */
+  private settleSoon() {
+    clearTimeout(this.settleTimer)
+    this.settleTimer = window.setTimeout(() => {
+      if (this.pointers.size || this.vel || this.anim) { this.settleSoon(); return }
+      this.sharpen()
+    }, 120)
+  }
+  private visibleFlags(cam: Cam, layer: LayerData): { url: string; want: number }[] {
+    const out: { url: string; want: number }[] = []
+    const vx0 = cam.x - this.W / 2 / cam.s, vx1 = cam.x + this.W / 2 / cam.s
+    const vy0 = cam.y - this.H / 2 / cam.s, vy1 = cam.y + this.H / 2 / cam.s
+    for (const a of layer.areas) {
+      if (!a.flag || a.box[2] < vx0 || a.box[0] > vx1 || a.box[3] < vy0 || a.box[1] > vy1) continue
+      const w = Math.max(...a.flag.rects.map(r => r[2]))
+      out.push({ url: a.flag.url, want: w * cam.s * this.dpr })
+    }
+    return out
+  }
+  private uploadFor(layer: LayerData, cam: Cam) {
+    for (const f of this.visibleFlags(cam, layer)) this.upload(this.tex(f.url), Math.min(f.want, 1024))
+  }
+  private sharpen() {
+    const jobs: { t: Tex; want: number }[] = []
+    for (const lv of this.stack) {
+      for (const f of this.visibleFlags(this.cam, lv.layer)) {
+        const t = this.tex(f.url)
+        if (t.img && !t.failed && t.w < Math.min(MAX_TEX, pow2(f.want))) jobs.push({ t, want: f.want })
+      }
+    }
+    // A few per frame, so sharpening never holds up a touch.
+    const run = () => {
+      if (this.destroyed || this.pointers.size || this.anim) return
+      const t0 = now()
+      while (jobs.length && now() - t0 < 8) {
+        const j = jobs.shift()!
+        this.upload(j.t, j.want)
+        this.dirty = true
+      }
+      this.kick()
+      if (jobs.length) requestAnimationFrame(run)
+    }
+    if (jobs.length) requestAnimationFrame(run)
+  }
+
+  private draw() {
+    const gl = this.gl
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height)
+    gl.clearColor(WATER[0], WATER[1], WATER[2], 1)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    const top = this.top()
+    // Drawn bottom to top; each level from the third on dims what's under it.
+    // Going up, the level being left fades out on top; going across, the
+    // neighbour fades in over the one being left, under one shared dim.
+    const lv: { level: Level; dim: number; focus: boolean }[] = this.stack.map((level, i) => ({ level, dim: i >= 2 ? DIM * level.alpha : 0, focus: level === top }))
+    if (this.leaving) {
+      if (this.leaving.layer.key !== top.layer.key && this.leaving.parent && top.parent && this.stack.length - 1 === this.leavingDepth) {
+        lv.splice(lv.length - 1, 0, { level: this.leaving, dim: DIM, focus: true })
+        lv[lv.length - 1].dim = 0
+      } else lv.push({ level: this.leaving, dim: this.leavingDepth >= 2 ? DIM * this.leaving.alpha : 0, focus: true })
+    }
+    // The nation is hidden under the states once they're fully in.
+    const from = lv.length > 1 && lv[1].level.alpha >= 1 ? 1 : 0
+    // Each level is faded towards the water by every dim above it (no extra full-screen pass).
+    for (let i = from; i < lv.length; i++) {
+      let keep = 1
+      for (let j = i + 1; j < lv.length; j++) keep *= 1 - lv[j].dim
+      // The area a fully faded-in level sits on is hidden under it: skip it.
+      const over = lv[i + 1]?.level
+      const hidden = over && over.alpha >= 1 && over.parent ? over.parent.id : null
+      this.drawLayer(lv[i].level, lv[i].focus, 1 - keep, hidden)
+    }
+    this.drawLabels(lv.filter(x => x.focus).map(x => x.level))
+  }
+  private camUniform(layer: LayerData): [number, number, number, number] {
+    return [this.cam.x - layer.origin[0], this.cam.y - layer.origin[1], (2 * this.cam.s) / this.W, (-2 * this.cam.s) / this.H]
+  }
+  private drawLayer(level: Level, focus: boolean, dim: number, hidden: string | null) {
+    const gl = this.gl
+    const layer = level.layer
+    const a = level.alpha
+    if (a <= 0.001) return
+    const g = this.gpuLayer(layer)
+    const li = this.lodFor(layer)
+    const lod = layer.lods[li]
+    const b = this.gpuLod(layer, g, li)
+    const cam = this.camUniform(layer)
+    const vx0 = this.cam.x - this.W / 2 / this.cam.s, vx1 = this.cam.x + this.W / 2 / this.cam.s
+    const vy0 = this.cam.y - this.H / 2 / this.cam.s, vy1 = this.cam.y + this.H / 2 / this.cam.s
+    // Fills: one draw per landmass, with its flag's texture and rectangle.
+    const f = this.progs.fill
+    gl.useProgram(f.p)
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.fillPos)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.fillIdx)
+    const ap = f.a("a_pos")
+    gl.enableVertexAttribArray(ap)
+    gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0)
+    gl.uniform4f(f.u("u_cam"), ...cam)
+    gl.uniform3f(f.u("u_land"), LAND[0], LAND[1], LAND[2])
+    gl.uniform3f(f.u("u_water"), WATER[0], WATER[1], WATER[2])
+    gl.uniform1f(f.u("u_dim"), dim)
+    gl.uniform1f(f.u("u_alpha"), a)
+    gl.uniform1i(f.u("u_tex"), 0)
+    gl.activeTexture(gl.TEXTURE0)
+    const uRect = f.u("u_rect"), uUse = f.u("u_useTex")
+    const fill = this.mode === "fill"
+    layer.areas.forEach((ar, ai) => {
+      if (ar.id === hidden || ar.box[2] < vx0 || ar.box[0] > vx1 || ar.box[3] < vy0 || ar.box[1] > vy1) return
+      let t: Tex | null = null
+      if (fill && ar.flag) {
+        t = this.tex(ar.flag.url)
+        if (!t.tex && t.img) this.upload(t, Math.min(1024, Math.max(...ar.flag.rects.map(r => r[2])) * this.cam.s * this.dpr))
+        if (!t.tex) t = null
+      }
+      gl.uniform1f(uUse, t ? 1 : 0)
+      if (t) { gl.bindTexture(gl.TEXTURE_2D, t.tex); t.used = now() }
+      for (const [gi, start, count] of lod.draws[ai]) {
+        if (t) {
+          const r = ar.flag!.rects[gi] ?? ar.flag!.rects[0]
+          gl.uniform4f(uRect, r[0] - layer.origin[0], r[1] - layer.origin[1], r[2], r[3])
+        }
+        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, start * 4)
+      }
+    })
+    gl.disableVertexAttribArray(ap)
+    // Borders: thin, a set number of pixels whatever the zoom; only the tiles in view.
+    const l = this.progs.line
+    gl.useProgram(l.p)
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.linePos)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.lineIdx)
+    const lp = l.a("a_pos"), ln = l.a("a_nrm"), lt = l.a("a_tan"), ls = l.a("a_side")
+    for (const [loc, off, n] of [[lp, 0, 2], [ln, 8, 2], [lt, 16, 2], [ls, 24, 1]] as const) {
+      gl.enableVertexAttribArray(loc)
+      gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 28, off)
+    }
+    gl.uniform4f(l.u("u_cam"), ...cam)
+    // Width in CSS px; drawn half a device pixel wider each side, which the shader fades.
+    const halfPx = ((focus ? 0.9 : 0.7) * this.dpr) / 2 + 0.5
+    gl.uniform1f(l.u("u_half"), halfPx / this.dpr / this.cam.s)
+    gl.uniform1f(l.u("u_halfPx"), halfPx)
+    // Faded towards the water with the land under it.
+    const ba = a * (focus ? 0.85 : 0.55) * (1 - dim)
+    gl.uniform4f(l.u("u_color"), BORDER[0] * ba, BORDER[1] * ba, BORDER[2] * ba, ba)
+    const m = 2 / this.cam.s // a little margin for the line's width
+    for (const [first, count, x0, y0, x1, y1] of lod.lineTiles) {
+      if (x1 < vx0 - m || x0 > vx1 + m || y1 < vy0 - m || y0 > vy1 + m) continue
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first * 4)
+    }
+    for (const loc of [lp, ln, lt, ls]) gl.disableVertexAttribArray(loc)
+  }
+  // ── Label mode: names and small flags, drawn over the map each frame ──────
+  private textW = new Map<string, number>()
+  private labelsShown = true
+  private sorted = new WeakMap<LayerData, AreaData[]>()
+  /** Biggest first, so a big area's label wins over its small neighbours'. */
+  private bySize(layer: LayerData): AreaData[] {
+    let s = this.sorted.get(layer)
+    if (!s) {
+      const size = (a: AreaData) => (a.box[2] - a.box[0]) * (a.box[3] - a.box[1])
+      s = [...layer.areas].sort((a, b) => size(b) - size(a))
+      this.sorted.set(layer, s)
+    }
+    return s
+  }
+  private drawLabels(lv: Level[]) {
+    const c = this.lctx
+    if (this.mode !== "label" && !this.labelsShown) return
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    c.clearRect(0, 0, this.labels.width, this.labels.height)
+    this.labelsShown = this.mode === "label"
+    if (!this.labelsShown) return
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+    const placed: Box[] = []
+    for (const level of lv) {
+      if (level.alpha <= 0.02) continue
+      c.globalAlpha = level.alpha
+      for (const a of this.bySize(level.layer)) {
+        if (!a.label) continue
+        const sw = (a.box[2] - a.box[0]) * this.cam.s
+        if (sw < 28) continue
+        const x = (a.label[0] - this.cam.x) * this.cam.s + this.W / 2
+        const y = (a.label[1] - this.cam.y) * this.cam.s + this.H / 2
+        if (x < -80 || x > this.W + 80 || y < -40 || y > this.H + 40) continue
+        const name = this.labelName(a)
+        const size = sw > 160 ? 13 : 11
+        c.font = `600 ${size}px Inter, system-ui, sans-serif`
+        const key = `${size}|${name}`
+        let tw = this.textW.get(key)
+        if (tw === undefined) { tw = c.measureText(name).width; this.textW.set(key, tw) }
+        if (tw > sw * 1.6) continue
+        const t = a.flag ? this.tex(a.flag.url) : null
+        const small = t ? this.smallFlag(t) : null
+        const fh = small ? Math.round(Math.min(18, Math.max(10, sw / 8))) : 0
+        const fw = small ? Math.round((fh * small.width) / small.height) : 0
+        const hgt = fh + (fh ? 3 : 0) + size
+        const box: Box = [x - Math.max(tw, fw) / 2 - 3, y - hgt / 2 - 2, x + Math.max(tw, fw) / 2 + 3, y + hgt / 2 + 2]
+        if (placed.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3])) continue
+        placed.push(box)
+        let ty = y - hgt / 2
+        if (small) {
+          c.drawImage(small, x - fw / 2, ty, fw, fh)
+          c.strokeStyle = "rgba(61, 47, 28, 0.5)"
+          c.lineWidth = 0.5
+          c.strokeRect(x - fw / 2, ty, fw, fh)
+          ty += fh + 3
+        }
+        c.textAlign = "center"
+        c.textBaseline = "top"
+        c.lineJoin = "round"
+        c.lineWidth = 3
+        c.strokeStyle = LABEL_HALO
+        c.strokeText(name, x, ty)
+        c.fillStyle = LABEL_INK
+        c.fillText(name, x, ty)
+      }
+    }
+    c.globalAlpha = 1
+  }
+  /** Set by the screen: an area's name in the player's language. */
+  labelName: (a: { id: string; name: string }) => string = a => a.name
+}

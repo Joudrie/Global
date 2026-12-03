@@ -46,6 +46,7 @@ const FlagDNAScreen = lazy(() => import("./components/FlagDNAScreen"))
 const BuildFlagScreen = lazy(() => import("./components/BuildFlagScreen"))
 const FlagStudioScreen = lazy(() => import("./components/FlagStudioScreen"))
 const FlagIdentifierScreen = lazy(() => import("./components/FlagIdentifierScreen"))
+const FlagMapScreen = lazy(() => import("./components/FlagMapScreen"))
 const ExploreScreen = lazy(() => import("./components/ExploreScreen"))
 const GeoPaintScreen = lazy(() => import("./components/GeoPaintScreen"))
 const SketchFlagScreen = lazy(() => import("./components/SketchFlagScreen"))
@@ -114,7 +115,7 @@ import { buildDailyQuiz, buildSetQuiz } from "./utils/quiz"
 import type { Question } from "./utils/quiz"
 import { todayString } from "./utils/prng"
 
-type Screen = "splash" | "patchnotes" | "home" | "flags" | "quiz" | "reversequiz" | "result" | "achievements" | "profile" | "flashcards" | "language" | "capitalquiz" | "challenge" | "codex" | "geo" | "gauntlet" | "tierlist" | "settings" | "oddoneout" | "thecrop" | "flagdna" | "buildflag" | "geopaint" | "sketchflag" | "spoterror" | "flagoutline" | "thepeel" | "lookalikes" | "composer" | "silhouette" | "flagfamilies" | "funfact" | "progressmap" | "historical" | "identity" | "provinceroulette" | "substumper" | "lineage" | "substats" | "megacodex" | "flagle" | "higherlower" | "deadoralive" | "frankenflag" | "describeit" | "flagbracket" | "realorbot" | "forgery" | "timeline" | "bordermap" | "borderchain" | "gacha" | "symbolhunt" | "twotruths" | "capitalmatch" | "oddborder" | "continentsort" | "statclash" | "atlas" | "uscityflags" | "prideroulette" | "flagdiag" | "worldcup" | "supporter" | "connections" | "flagstudio" | "flagidentifier" | "explore" | "flagnews" | "abroad" | "nativenames" | "demonyms" | "spoken" | "whosearms" | "flaggrid" | "flagfusion" | "player"
+type Screen = "splash" | "patchnotes" | "home" | "flags" | "quiz" | "reversequiz" | "result" | "achievements" | "profile" | "flashcards" | "language" | "capitalquiz" | "challenge" | "codex" | "geo" | "gauntlet" | "tierlist" | "settings" | "oddoneout" | "thecrop" | "flagdna" | "buildflag" | "geopaint" | "sketchflag" | "spoterror" | "flagoutline" | "thepeel" | "lookalikes" | "composer" | "silhouette" | "flagfamilies" | "funfact" | "progressmap" | "historical" | "identity" | "provinceroulette" | "substumper" | "lineage" | "substats" | "megacodex" | "flagle" | "higherlower" | "deadoralive" | "frankenflag" | "describeit" | "flagbracket" | "realorbot" | "forgery" | "timeline" | "bordermap" | "borderchain" | "gacha" | "symbolhunt" | "twotruths" | "capitalmatch" | "oddborder" | "continentsort" | "statclash" | "atlas" | "uscityflags" | "prideroulette" | "flagdiag" | "worldcup" | "supporter" | "connections" | "flagstudio" | "flagidentifier" | "flagmap" | "explore" | "flagnews" | "abroad" | "nativenames" | "demonyms" | "spoken" | "whosearms" | "flaggrid" | "flagfusion" | "player"
 
 // The daily's answers so far, so leaving mid-round and coming back resumes it
 // instead of dealing the same questions again for a second try.
@@ -603,6 +604,7 @@ export default function App() {
           onOpenPlayer={u => { setExploreFocus(null); setPlayer(u); setPlayerBack("explore"); setScreen("player") }} />
       )}
       {screen === "flagidentifier" && <FlagIdentifierScreen onBack={() => setScreen("home")} />}
+      {screen === "flagmap" && <FlagMapScreen onBack={() => setScreen("home")} />}
       {screen === "flagnews" && <FlagNewsScreen onBack={() => setScreen("home")} />}
       {screen === "geopaint"     && <GeoPaintScreen     onBack={() => setScreen("home")} />}
       {screen === "sketchflag"   && <SketchFlagScreen   onBack={() => setScreen("home")} />}

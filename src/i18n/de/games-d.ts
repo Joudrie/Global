@@ -1197,8 +1197,22 @@ const part: PackPart = {
   "Give pulls": "Ziehungen verschenken",
   "Give {n} pulls": { one: "{n} Ziehung verschenken", other: "{n} Ziehungen verschenken" },
   "Only your profile “sean” can give pulls; the server checks. A player holds up to {n}.": "Nur dein Profil „sean“ kann Ziehungen verschenken; der Server prüft das. Ein Spieler kann bis zu {n} haben.",
+
+  // ── Flag Map (FlagMapScreen): the map of US flags. Counties and towns keep their Census names. ──
+  "Up one level": "Eine Ebene höher",
+  "Where you are": "Wo du bist",
+  "Map of {place}. Tap an area to go in; pinch or scroll to zoom.": "Karte: {place}. Tippe auf ein Gebiet, um hineinzugehen; zoome mit zwei Fingern oder dem Mausrad.",
+  "The map couldn’t load": "Die Karte ließ sich nicht laden",
+  "It needs WebGL and a connection. Reloading often fixes it.": "Sie braucht WebGL und eine Verbindung. Neu laden hilft oft.",
+  "Show flags": "Flaggen zeigen",
+  "Fill": "Füllen",
+  "Label": "Namen",
+  "Flag of {place}": "Flagge: {place}",
+  "No flag on record": "Keine Flagge bekannt",
+  "Flag image": "Flaggenbild",
+  "Report a flag": "Flagge melden",
   },
-  screens: ["flagstudio", "explore"],
+  screens: ["flagstudio", "explore", "flagmap"],
 }
 
 export default part

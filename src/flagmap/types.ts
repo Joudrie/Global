@@ -1,0 +1,51 @@
+// Flag Map: the shapes the worker hands the screen (src/flagmap/worker.ts) and
+// the properties scripts/flagmap/geo.mjs writes on every area.
+
+export type Box = [number, number, number, number] // minX, minY, maxX, maxY in map units
+
+/** The properties of an area in public/flagmap/geo/*.json. */
+export interface AreaProps {
+  id: string               // GEOID ("25", "25017", "2501711000"), or "us"
+  n: string                // name, English, from the Census
+  k?: 1                    // has a deeper level
+  lp?: [number, number]    // label point
+  f?: string               // flag image, relative to the site's base ("flagmap/f/….svg")
+  fa?: number              // the flag's width / height
+  fr?: [number, number, number, number][] // where the flag is glued, per landmass: x, y, w, h
+  fg?: number[]            // each polygon's landmass (absent: all in the first)
+  fc?: string[]            // credit: Commons page, licence, author
+}
+
+export interface AreaData {
+  id: string
+  name: string
+  kids: boolean
+  box: Box
+  label: [number, number] | null
+  flag: { url: string; aspect: number; rects: [number, number, number, number][]; credit: string[] | null } | null
+  /** Hit-testing: per polygon, its rings as [first vertex, vertex count] in ringPos. */
+  polys: [number, number][][]
+}
+
+/** One level of detail: the same areas, simplified for drawing at a zoom. */
+export interface Lod {
+  /** Drawn when a map unit of error is at most this many device pixels… */
+  tol: number               // …i.e. this is the simplification's tolerance, in map units
+  fillPos: Float32Array     // x, y
+  fillIdx: Uint32Array
+  /** Per area: fill triangles per landmass, [landmass, first index, index count]. */
+  draws: [number, number, number][][]
+  linePos: Float32Array     // x, y, normal x, y, tangent x, y, side (a border segment's corner)
+  lineIdx: Uint32Array
+  /** Borders in tiles, so only the visible ones are drawn: [first index, count, minX, minY, maxX, maxY]. */
+  lineTiles: [number, number, number, number, number, number][]
+}
+
+export interface LayerData {
+  key: string
+  origin: [number, number]  // every position is relative to this (float32 precision)
+  box: Box
+  areas: AreaData[]
+  lods: Lod[]               // finest first
+  ringPos: Float32Array     // x, y of every ring, at full detail, for hit-testing
+}
