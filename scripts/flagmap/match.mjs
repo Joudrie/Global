@@ -39,6 +39,7 @@ export const EXCLUDED_FILES = new Set([
   'Flags in Swansea, Massachusetts (cropped).jpg', // a photo of flags outside a building
   'Bedford Minutemen Flag (1775).svg',             // the Revolutionary War standard, not the town's flag
   'US Sons OfLiberty 9Stripes Flag.svg',           // not a place's flag
+  'Flag of Acadia.svg',                            // Madawaska's P41: the Acadian people's flag, not the town's
 ])
 export const usableFile = file => !!file && !EXCLUDED_FILES.has(file) && !NOT_A_FLAG.test(file)
 

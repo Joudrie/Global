@@ -174,6 +174,7 @@ decision is visible in the dictionary.
 | The Peel | À gratter | a scratch card; scratching = gratter |
 | Tile Flipper | Mosaïque | a tile = un carreau |
 | Flag Identifier | Identifier un drapeau | |
+| Flag Map | Carte des drapeaux | Modes : Fill = « Remplir », Label = « Noms » ; county and town names stay as the Census writes them |
 | Explore flags (Explore) | Explorer les drapeaux | refer to it as « Explorer les drapeaux » |
 | Build the Flag | Construis le drapeau | |
 | GeoPaint | GeoPaint | |
