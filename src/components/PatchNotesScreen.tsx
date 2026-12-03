@@ -72,9 +72,11 @@ export default function PatchNotesScreen({ onBack, onPlay }: { onBack: () => voi
               <h2 style={{ margin: 0 }}>
                 <button onClick={() => setOpenDays(s => flip(s, p.date))} aria-expanded={open} aria-controls={`patch-${p.date}`} className="geo-row"
                   style={{ width: "100%", minHeight: 52, display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", border: "none", textAlign: "left", cursor: "pointer" }}>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <span className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text, whiteSpace: "nowrap" }}>{localShortDate(p.date)}</span>{" "}
-                    <span style={{ fontFamily: FONT.mono, fontWeight: 400, fontSize: 12, color: T.muted, whiteSpace: "nowrap" }}>· {t(["{n} update", "{n} updates"], { n: p.entries.length })}</span>
+                  {/* Date over count: side by side, the count wrapped under the
+                      date on narrow phones with its "·" left dangling. */}
+                  <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+                    <span className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text, whiteSpace: "nowrap" }}>{localShortDate(p.date)}</span>
+                    <span style={{ fontFamily: FONT.mono, fontWeight: 400, fontSize: 12, color: T.muted, whiteSpace: "nowrap" }}>{t(["{n} update", "{n} updates"], { n: p.entries.length })}</span>
                   </span>
                   {newHere > 0 && !open && <NewLabel text={t("{n} new", { n: newHere })} />}
                   <Chevron open={open} />
