@@ -313,6 +313,11 @@ export const GAME_PAGES = {
     how: 'Scroll the stories, newest first, or use the chips to show only changed flags, new flags or votes. Each story sets the old and new flags side by side, says what happened and links to the reports it is based on.',
     genre: ['News', 'Reference'],
   },
+  flagmap: {
+    tagline: 'every US flag, glued to the map',
+    how: "Tap the United States to see each state wearing its own flag, then tap a state for its counties and a county for its towns (New England's for now). Each flag covers its land exactly and stays put as you pinch and zoom, so you can look closely at any part of it. Switch to Label to see the names with small flags instead. A place with no flag on record stays plain, and you can report one.",
+    genre: ['Reference', 'Geography'],
+  },
   flagidentifier: {
     tagline: 'describe a flag, find its name',
     how: "Answer up to four questions about the flag you saw: what kind of flag it might be, its layout, its colours and anything on it, like a star, a sun or a coat of arms. Every flag that fits is listed, best match first, from countries and US states to cities, historical flags and pride flags. Flags are ranked rather than filtered, so one colour remembered wrong doesn't hide the answer.",

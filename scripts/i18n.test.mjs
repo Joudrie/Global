@@ -207,6 +207,8 @@ const BATCH_D = [
   'src/components/Avatar.tsx',
   'src/components/Verified.tsx',
   'src/components/GiveGachaPulls.tsx',
+  'src/components/FlagMapScreen.tsx',        // county and town names stay as the Census writes them
+  'src/flagmap/engine.ts',                   // nothing shown: the screen names the areas
   'src/utils/flagStudio.ts',
   'src/utils/flagVariations.ts',
   'src/utils/designBrief.ts',

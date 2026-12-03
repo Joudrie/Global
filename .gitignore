@@ -39,3 +39,6 @@ scripts/flags/verify*.mjs
 scripts/flags/verify*.cjs
 scripts/flags/staging-*.txt
 .netlify/
+
+# Flag Map: Census downloads (scripts/flagmap/common.mjs)
+scripts/flagmap/.cache/

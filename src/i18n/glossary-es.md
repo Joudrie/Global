@@ -117,6 +117,7 @@ dictionary.
 | The Peel | Raspa la bandera | a scratch card; scratching = raspar |
 | Tile Flipper | Mosaico | a tile = ficha |
 | Flag Identifier | Identificador de banderas | |
+| Flag Map | Mapa de banderas | Modes: Fill = “Rellenar”, Label = “Nombres”; county and town names stay as the Census writes them |
 | Explore flags (Explore) | Explorar banderas | refer to it as “Explorar banderas” |
 | Build the Flag | Arma la bandera | |
 | Sketch the Flag | Dibuja la bandera | |

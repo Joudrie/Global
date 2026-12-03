@@ -1,0 +1,243 @@
+import { useEffect, useRef, useState } from "react"
+import { ChevronRight, X } from "lucide-react"
+import { T, FONT, tint, ink } from "../ui/tokens"
+import { BackButton } from "./ui"
+import { t, punct } from "../i18n"
+import { countryName, regionName } from "../i18n/places"
+import { FlagMapEngine } from "../flagmap/engine"
+import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
+
+/**
+ * Flag Map: the United States, with every area's real flag glued onto its
+ * land. Tap to go down: the nation, its states, a state's counties, a county's
+ * towns. Not a game: no score. The map is drawn by src/flagmap/engine.ts
+ * (WebGL); its data is public/flagmap/ (scripts/flagmap/).
+ */
+
+const MODE_KEY = "globalio_flagmap_mode"
+const HIST = "flagmap"
+const CONTACT = "sjoudrie@gmail.com"
+const A = T.cyan
+
+function savedMode(): Mode {
+  try { return localStorage.getItem(MODE_KEY) === "label" ? "label" : "fill" } catch { return "fill" }
+}
+
+/** An area's name in the player's language: the US and its states have
+ *  translations; counties and towns keep the Census's English. */
+function areaName(id: string, name: string): string {
+  if (id === "us") return countryName("us", "United States")
+  if (id.length === 2) return regionName(name === "District of Columbia" ? "Washington, D.C." : name)
+  return name
+}
+
+export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
+  const wrap = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const labels = useRef<HTMLCanvasElement>(null)
+  const engine = useRef<FlagMapEngine | null>(null)
+  const [mode, setMode] = useState<Mode>(savedMode)
+  const [depth, setDepth] = useState(0)
+  const [crumbs, setCrumbs] = useState<Crumb[]>([])
+  const [card, setCard] = useState<CardInfo | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [ready, setReady] = useState(false)
+  const depthRef = useRef(0)
+  const leaving = useRef(false)
+  const onBackRef = useRef(onBack)
+  onBackRef.current = onBack
+
+  // The engine: one per visit.
+  useEffect(() => {
+    if (!canvas.current || !labels.current || !wrap.current) return
+    const e = new FlagMapEngine(canvas.current, labels.current, import.meta.env.BASE_URL, {
+      path: (d, c) => {
+        // A level deeper sits on its own history entry, so the phone's Back goes up one.
+        const st = window.history.state as { globalio?: string; id?: string; depth?: number } | null
+        const at = st?.globalio === HIST ? st.depth ?? 0 : 0
+        if (d > at && d > depthRef.current) {
+          try { window.history.pushState({ globalio: HIST, depth: d, ...(st?.id ? { id: st.id } : {}) }, "") } catch { /* ignore */ }
+        } else if (d === at && st?.globalio === HIST && c.length) {
+          try { window.history.replaceState({ ...st, depth: d }, "") } catch { /* ignore */ }
+        }
+        depthRef.current = d
+        setDepth(d)
+        setCrumbs(c)
+      },
+      card: setCard,
+      busy: setBusy,
+      failed: () => setFailed(true),
+    })
+    e.labelName = a => areaName(a.id, a.name)
+    e.setMode(savedMode())
+    engine.current = e
+    const ro = new ResizeObserver(([entry]) => e.resize(entry.contentRect.width, entry.contentRect.height))
+    ro.observe(wrap.current)
+    const r = wrap.current.getBoundingClientRect()
+    e.resize(r.width, r.height)
+    void e.start().then(() => setReady(true))
+    if (import.meta.env.DEV || new URLSearchParams(window.location.search).has("fmprobe")) {
+      (window as unknown as { __flagMap?: FlagMapEngine }).__flagMap = e
+    }
+    return () => { ro.disconnect(); e.destroy(); engine.current = null }
+  }, [])
+
+  // The phone's and browser's Back: up one level (each level has its own
+  // history entry, laid over App's for this screen).
+  useEffect(() => {
+    const onPop = (ev: PopStateEvent) => {
+      const st = ev.state as { globalio?: string; depth?: number } | null
+      if (leaving.current) {
+        if (st?.globalio !== HIST) { leaving.current = false; onBackRef.current() }
+        return
+      }
+      const d = st?.globalio === HIST ? st.depth ?? 0 : 0
+      setCard(null)
+      if (d < depthRef.current) engine.current?.goTo(d)
+    }
+    window.addEventListener("popstate", onPop)
+    return () => window.removeEventListener("popstate", onPop)
+  }, [])
+
+  /** Up to `d` by stepping back through the history, so it stays in step. */
+  const upTo = (d: number) => {
+    setCard(null)
+    const st = window.history.state as { globalio?: string; depth?: number } | null
+    const at = st?.globalio === HIST ? st.depth ?? 0 : 0
+    if (at > d) window.history.go(d - at)
+    else engine.current?.goTo(d)
+  }
+  const back = () => {
+    if (card) { setCard(null); return }
+    if (depthRef.current > 0) { upTo(depthRef.current - 1); return }
+    leave()
+  }
+  const leave = () => {
+    const st = window.history.state as { globalio?: string; depth?: number } | null
+    const at = st?.globalio === HIST ? st.depth ?? 0 : 0
+    if (at > 0) { leaving.current = true; window.history.go(-at) }
+    else onBack()
+  }
+
+  const pickMode = (m: Mode) => {
+    setMode(m)
+    engine.current?.setMode(m)
+    try { localStorage.setItem(MODE_KEY, m) } catch { /* ignore */ }
+  }
+
+  const us = areaName("us", "United States")
+  const trail: { name: string; depth: number }[] = [{ name: us, depth: depth >= 1 ? 1 : 0 }, ...crumbs.map(c => ({ name: areaName(c.id, c.name), depth: c.depth }))]
+
+  return (
+    <div className="flex flex-col" style={{ height: "100dvh", background: T.bg, color: T.text, overflow: "hidden" }}>
+      <header style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px 8px" }}>
+        <BackButton onClick={back} label={depth > 0 ? t("Up one level") : t("Back")} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h1 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 20, lineHeight: 1.1, margin: 0 }}>{t("Flag Map")}</h1>
+          <nav aria-label={t("Where you are")} style={{ marginTop: 2 }}>
+            <ol style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 2, margin: 0, padding: 0, listStyle: "none", fontSize: 13, lineHeight: "20px" }}>
+              {trail.map((c, i) => {
+                const last = i === trail.length - 1
+                return (
+                  <li key={i} style={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>
+                    {i > 0 && <ChevronRight aria-hidden size={14} color={T.dim} strokeWidth={2} style={{ flexShrink: 0 }} />}
+                    {last
+                      ? <span aria-current="location" style={{ color: T.text, fontWeight: 600 }}>{c.name}</span>
+                      : <button onClick={() => upTo(c.depth)} className="geo-tap"
+                          style={{ color: ink(A), fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3, padding: "4px 0", background: "none", border: 0, cursor: "pointer", font: "inherit" }}>
+                          {c.name}
+                        </button>}
+                  </li>
+                )
+              })}
+            </ol>
+          </nav>
+        </div>
+      </header>
+
+      <div ref={wrap} style={{ position: "relative", flex: 1, minHeight: 0, background: "#F2EAD8", borderTop: `1px solid ${T.line}` }}>
+        <canvas ref={canvas} tabIndex={0} role="img"
+          aria-label={t("Map of {place}. Tap an area to go in; pinch or scroll to zoom.", { place: trail[trail.length - 1].name })}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", touchAction: "none", outline: "none", cursor: "pointer" }} />
+        <canvas ref={labels} aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />
+
+        {!ready && !failed && (
+          <div role="status" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: T.muted, fontSize: 14 }}>
+            {t("Loading…")}
+          </div>
+        )}
+        {busy && ready && (
+          <div role="status" style={{ position: "absolute", top: 12, left: "50%", transform: "translateX(-50%)", padding: "4px 12px", borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, fontSize: 12 }}>
+            {t("Loading…")}
+          </div>
+        )}
+        {failed && (
+          <div role="alert" style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, padding: 24, textAlign: "center" }}>
+            <div style={{ fontWeight: 700 }}>{t("The map couldn’t load")}</div>
+            <div style={{ color: T.muted, fontSize: 13, maxWidth: 280 }}>{t("It needs WebGL and a connection. Reloading often fixes it.")}</div>
+            <button onClick={() => window.location.reload()} className="geo-tap"
+              style={{ minHeight: 44, padding: "8px 20px", borderRadius: 999, background: ink(A, T.onAccent), color: T.onAccent, fontWeight: 700, border: 0 }}>
+              {t("Reload")}
+            </button>
+          </div>
+        )}
+
+        {/* Fill or Label, remembered on this device. */}
+        <div role="group" aria-label={t("Show flags")}
+          style={{ position: "absolute", right: 12, bottom: card ? undefined : 12, top: card ? 12 : undefined, display: "flex", padding: 4, gap: 4, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, boxShadow: `0 2px 8px -4px ${tint(T.text, 0.4)}` }}>
+          {(["fill", "label"] as const).map(m => {
+            const on = mode === m
+            return (
+              <button key={m} onClick={() => pickMode(m)} aria-pressed={on}
+                style={{ minHeight: 36, minWidth: 56, padding: "4px 12px", borderRadius: 999, border: 0, cursor: "pointer", fontSize: 13, fontWeight: 700,
+                  background: on ? ink(A, T.onAccent) : "transparent", color: on ? T.onAccent : T.muted }}>
+                {m === "fill" ? t("Fill") : t("Label")}
+              </button>
+            )
+          })}
+        </div>
+
+        {card && <AreaCard card={card} onClose={() => setCard(null)} />}
+      </div>
+    </div>
+  )
+}
+
+function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
+  const name = areaName(card.id, card.name)
+  const subject = `Flag Map: ${card.name} (${card.id})`
+  const body = `${card.name} (Census GEOID ${card.id})\n\n${card.flag ? "This flag is wrong or out of date:" : "This place has a flag:"} \n`
+  const [img, setImg] = useState(true)
+  const credit = card.credit
+  return (
+    <section aria-label={name} role="dialog"
+      style={{ position: "absolute", left: 12, right: 12, bottom: 12, maxWidth: 420, margin: "0 auto", padding: 16, borderRadius: 16,
+        background: T.surface, border: `1px solid ${T.line}`, boxShadow: `0 8px 24px -12px ${tint(T.text, 0.5)}`, display: "flex", gap: 12, alignItems: "flex-start" }}>
+      <div style={{ width: 88, flexShrink: 0 }}>
+        {card.flag && img
+          ? <img src={card.flag} alt={t("Flag of {place}", { place: name })} onError={() => setImg(false)}
+              style={{ width: 88, aspectRatio: `${Math.max(1, Math.min(2.2, card.aspect))}`, objectFit: "contain", display: "block", borderRadius: 4, border: `1px solid ${T.line}`, background: "#fff" }} />
+          : <div style={{ width: 88, aspectRatio: "3 / 2", borderRadius: 4, border: `1px dashed ${T.lineHi}`, background: "#C8A878" }} aria-hidden />}
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <h2 style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 17, margin: 0, lineHeight: 1.2, overflowWrap: "break-word" }}>{name}</h2>
+        {!card.flag && <p style={{ color: T.muted, fontSize: 13, margin: "4px 0 0" }}>{t("No flag on record")}</p>}
+        {credit && (
+          <p style={{ color: T.muted, fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>
+            <a href={credit[0]} target="_blank" rel="noopener noreferrer" style={{ color: T.muted, textDecoration: "underline" }}>{t("Flag image")}</a>
+            {punct(":")} {credit[1]}{credit[2] ? ` · ${credit[2]}` : ""}
+          </p>
+        )}
+        <a href={`mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+          style={{ display: "inline-flex", alignItems: "center", minHeight: 36, marginTop: 4, color: ink(A), fontWeight: 700, fontSize: 13, textDecoration: "underline", textUnderlineOffset: 3 }}>
+          {t("Report a flag")}
+        </a>
+      </div>
+      <button onClick={onClose} aria-label={t("Close")} className="geo-tap"
+        style={{ width: 36, height: 36, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 999, background: "transparent", border: `1px solid ${T.line}`, color: T.muted, cursor: "pointer" }}>
+        <X size={16} />
+      </button>
+    </section>
+  )
+}

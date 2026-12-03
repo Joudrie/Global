@@ -247,6 +247,8 @@ const messages: Dictionary = {
   "Flag Identifier": "Identificador de bandeiras",
   "Describe a flag, find it": "Descreva e encontre",
   "Explore flags": "Explorar bandeiras",
+  "Flag Map": "Mapa de bandeiras",
+  "Every US flag on the map": "As bandeiras dos EUA no mapa",
   "Flags made by players": "Criadas por jogadores",
   "Build the Flag": "Monte a bandeira",
   "Assemble the bands": "Junte as faixas",
