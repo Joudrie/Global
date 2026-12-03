@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-03",
+    title: "Flag Map",
+    items: [
+      "New on the Play tab: Flag Map. The United States with its flag on every piece of land, from the mainland to Alaska and Hawaii. Tap in to see all 50 state flags, then a state's counties and a county's towns.",
+      "Switch between Fill (the flag covers the land) and Label (names with a small flag). Pinch, drag and double-tap to explore.",
+      "County and town flags are being added; places without a flag on record stay plain.",
+    ],
+  },
+  {
+    date: "2026-12-03",
     title: "Small-screen fixes",
     items: [
       "Patch notes: each day's update count sits neatly under its date on small phones.",
