@@ -249,7 +249,7 @@ export default function AtlasMapViewer({ map, onReady }: { map: AtlasMap; onRead
   )
 
   const chip = (children: ReactNode) => (
-    <div role="status" aria-live="polite" style={{ position: "absolute", left: 10, bottom: 10, display: "inline-flex", alignItems: "center", gap: 8,
+    <div role="status" aria-live="polite" style={{ position: "absolute", left: 10, bottom: 10, maxWidth: "calc(100% - 72px)", display: "inline-flex", alignItems: "center", gap: 8,
       fontSize: 12, fontWeight: 600, color: T.text, background: tint(T.surface, 0.92), border: `1px solid ${T.line}`, borderRadius: 999, padding: "6px 12px",
       boxShadow: `0 3px 10px -4px ${tint(T.text, 0.45)}`, pointerEvents: "auto" }}>{children}</div>
   )

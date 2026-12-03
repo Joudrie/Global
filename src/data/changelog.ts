@@ -4,6 +4,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-03",
+    title: "Small-screen fixes",
+    items: [
+      "Patch notes: each day's update count sits neatly under its date on small phones.",
+      "Atlas: the drag-and-zoom hint no longer covers the zoom buttons on small phones.",
+    ],
+  },
+  {
     date: "2026-12-01",
     title: "Globalio en français",
     items: [
