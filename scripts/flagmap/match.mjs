@@ -159,3 +159,34 @@ export function flagPlacement(rings, aspect, gap) {
   groups.forEach((gi, i) => { gb[gi] = unionBox(gb[gi], boxes[i]) })
   return { groups, rects: gb.map(b => coverRect(b, aspect)) }
 }
+
+// ── Commons file pages ───────────────────────────────────────────────────────
+const decode = s => String(s ?? '').replace(/&#95;/g, '_').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&nbsp;/g, ' ')
+const htmlText = s => decode(String(s ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
+const span = (html, cls) => [...html.matchAll(new RegExp(`<span class="licensetpl&#95;${cls}"[^>]*>([\\s\\S]*?)</span>`, 'g'))].map(m => htmlText(m[1]))
+
+/** A Commons file page → { title, url, licences, nonFree, author }, or null. */
+export function parseFilePage(html) {
+  const canon = html.match(/<link rel="canonical" href="https:\/\/commons\.wikimedia\.org\/wiki\/(File:[^"]+)"/)
+  const orig = html.match(/href="(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/[0-9a-f]\/[0-9a-f]{2}\/[^"?]+)/)
+  if (!canon || !orig) return null
+  const aut = html.match(/id="fileinfotpl&#95;aut"[^>]*>[\s\S]*?<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/)
+  return {
+    title: decodeURIComponent(canon[1]).replace(/_/g, ' '),
+    url: orig[1],
+    licences: span(html, 'short'),
+    nonFree: /licensetpl&#95;nonfree/.test(html),
+    author: aut ? htmlText(aut[1]) : '',
+  }
+}
+
+/** The first licence that's free to reuse: public domain, CC0 or Creative Commons. */
+export function licenceOf(info) {
+  if (!info) return { ok: false, why: 'not on Wikimedia Commons' }
+  if (info.nonFree) return { ok: false, why: 'non-free' }
+  for (const short of info.licences) {
+    if (/^(public domain|pd\b|pd-|cc0|no restrictions)/i.test(short)) return { ok: true, licence: /cc0/i.test(short) ? 'CC0' : 'Public domain' }
+    if (/^cc[ -]by/i.test(short)) return { ok: true, licence: short.replace(/^CC-BY/i, 'CC BY') }
+  }
+  return { ok: false, why: `licence "${info.licences.join(', ') || 'unknown'}"` }
+}

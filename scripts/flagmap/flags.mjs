@@ -18,7 +18,7 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import shapefile from 'shapefile'
 import { MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, fetchRetry, cached, cachedJson, censusFile, imageSize, sleep } from './common.mjs'
-import { buildIndex, matchCounty, matchTown } from './match.mjs'
+import { buildIndex, matchCounty, matchTown, parseFilePage, licenceOf } from './match.mjs'
 
 const SPARQL = 'https://query.wikidata.org/sparql'
 const THUMB_W = 1280
@@ -66,35 +66,6 @@ async function readDbf(base) {
 // Read from each file's own page on Commons (its licence box carries
 // machine-readable licence fields), since Commons' API throttles shared
 // cloud addresses hard; the file itself comes from upload.wikimedia.org.
-const decode = s => String(s ?? '').replace(/&#95;/g, '_').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&nbsp;/g, ' ')
-const htmlText = s => decode(String(s ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
-const span = (html, cls) => [...html.matchAll(new RegExp(`<span class="licensetpl&#95;${cls}"[^>]*>([\\s\\S]*?)</span>`, 'g'))].map(m => htmlText(m[1]))
-
-/** A Commons file page → { title, url, licences, nonFree, author }, or null. */
-export function parseFilePage(html) {
-  const canon = html.match(/<link rel="canonical" href="https:\/\/commons\.wikimedia\.org\/wiki\/(File:[^"]+)"/)
-  const orig = html.match(/href="(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/[0-9a-f]\/[0-9a-f]{2}\/[^"?]+)/)
-  if (!canon || !orig) return null
-  const aut = html.match(/id="fileinfotpl&#95;aut"[^>]*>[\s\S]*?<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/)
-  return {
-    title: decodeURIComponent(canon[1]).replace(/_/g, ' '),
-    url: orig[1],
-    licences: span(html, 'short'),
-    nonFree: /licensetpl&#95;nonfree/.test(html),
-    author: aut ? htmlText(aut[1]) : '',
-  }
-}
-
-/** The first licence that's free to reuse: public domain, CC0 or Creative Commons. */
-export function licenceOf(info) {
-  if (!info) return { ok: false, why: 'not on Wikimedia Commons' }
-  if (info.nonFree) return { ok: false, why: 'non-free' }
-  for (const short of info.licences) {
-    if (/^(public domain|pd\b|pd-|cc0|no restrictions)/i.test(short)) return { ok: true, licence: /cc0/i.test(short) ? 'CC0' : 'Public domain' }
-    if (/^cc[ -]by/i.test(short)) return { ok: true, licence: short.replace(/^CC-BY/i, 'CC BY') }
-  }
-  return { ok: false, why: `licence "${info.licences.join(', ') || 'unknown'}"` }
-}
 function authorOf(info) {
   let a = (info?.author ?? '').replace(/^(Original|Author|Image)\s*:\s*/i, '').replace(/\s+/g, ' ').trim()
   if (!a || /see file history|^unknown( author)?$|^own work$|no machine-readable author/i.test(a)) return ''
@@ -183,6 +154,8 @@ for (const w of wanted.sort((a, b) => a.geoid.localeCompare(b.geoid))) {
     licence: lic.licence, author: authorOf(ii) || undefined,
     wikidata: w.item, via: w.via,
   }
+  // Progress survives an interrupted run (downloads are kept and the answers cached).
+  if (Object.keys(manifest).length % 20 === 0) fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 1) + '\n')
 }
 // Files no longer used by any area.
 const used = new Set(Object.values(manifest).map(m => path.basename(m.file)))
