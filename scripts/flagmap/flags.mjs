@@ -17,7 +17,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import shapefile from 'shapefile'
-import { MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, fetchRetry, cached, cachedJson, censusFile, imageSize, sleep } from './common.mjs'
+import { ROOT, MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, fetchRetry, cached, cachedJson, censusFile, imageSize, sleep } from './common.mjs'
+import { canonName } from '../flags/cf/common.mjs'
 import { buildIndex, matchCounty, matchTown, parseFilePage, licenceOf } from './match.mjs'
 
 const SPARQL = 'https://query.wikidata.org/sparql'
@@ -104,26 +105,46 @@ function sizedSvg(text) {
   return text.replace(tag, fixed)
 }
 
-/** Downloads the original; one too heavy to ship becomes a 1280px PNG thumbnail. */
+// Flags the app already hosts (scripts/flags/cf → /cf/, and the /flags/ copies
+// in LOCAL_FLAGS) are reused, not downloaded twice.
+const appHosted = new Map()
+for (const f of ['src/data/hostedFlags.ts', 'src/data/localFlags.ts']) {
+  for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/^\s*"([^"]+)":\s*"\/((?:cf|flags)\/[^"]+)",?\s*$/gm)) {
+    if (fs.existsSync(path.join(ROOT, 'public', m[2]))) appHosted.set(canonName(m[1]), m[2])
+  }
+}
+
+/** The flag under public/: the app's copy, else ours, downloading the original
+ *  (one too heavy to ship becomes a 1280px PNG thumbnail). Once Wikimedia
+ *  throttles downloads, the rest wait for the next run. */
+let throttled = false
 async function download(file, info) {
+  const hosted = appHosted.get(canonName(file)) ?? appHosted.get(canonName(info.title.replace(/^File:/, '')))
+  if (hosted) return hosted
   const name0 = createHash('sha1').update(file).digest('hex').slice(0, 16)
   const have = fs.readdirSync(FLAG_DIR).find(f => f.startsWith(name0 + '.'))
-  if (have) return have
+  if (have) return `flagmap/f/${have}`
+  if (throttled) throw new Error('not downloaded yet (Wikimedia is throttling; re-run later)')
   let ext = info.url.split('.').pop().toLowerCase()
   if (ext === 'jpeg') ext = 'jpg'
-  let buf = Buffer.from(await (await fetchRetry(info.url, { tries: 6 })).arrayBuffer())
+  const get = async url => {
+    try { return Buffer.from(await (await fetchRetry(url, { tries: 2 })).arrayBuffer()) } catch (e) {
+      if (/^429\b/.test(e.message)) throttled = true
+      throw e
+    }
+  }
+  let buf = await get(info.url)
   await sleep(1200)
   if (buf.length > (ext === 'svg' ? BIG_SVG : BIG_RASTER)) {
     const base = info.url.split('/').pop()
-    const thumb = info.url.replace('/wikipedia/commons/', '/wikipedia/commons/thumb/') + `/${THUMB_W}px-${base}${ext === 'svg' ? '.png' : ''}`
-    buf = Buffer.from(await (await fetchRetry(thumb, { tries: 6 })).arrayBuffer())
+    buf = await get(info.url.replace('/wikipedia/commons/', '/wikipedia/commons/thumb/') + `/${THUMB_W}px-${base}${ext === 'svg' ? '.png' : ''}`)
     ext = ext === 'svg' ? 'png' : ext
-    await sleep(400)
+    await sleep(1200)
   }
   if (ext === 'svg') buf = Buffer.from(sizedSvg(buf.toString('utf8')))
   const name = `${name0}.${ext}`
   fs.writeFileSync(path.join(FLAG_DIR, name), buf)
-  return name
+  return `flagmap/f/${name}`
 }
 
 // ── main ────────────────────────────────────────────────────────────────────
@@ -155,9 +176,9 @@ for (const w of wanted.sort((a, b) => a.geoid.localeCompare(b.geoid))) {
   if (!lic.ok) { skipped.push(`${w.geoid} ${w.name}: ${w.file}: ${lic.why}`); continue }
   let local
   try { local = await download(w.file, ii) } catch (e) { skipped.push(`${w.geoid} ${w.name}: ${e.message.slice(0, 120)}`); continue }
-  const { w: iw, h: ih } = imageSize(path.join(FLAG_DIR, local))
+  const { w: iw, h: ih } = imageSize(path.join(ROOT, 'public', local))
   manifest[w.geoid] = {
-    name: w.name, kind: w.kind, file: `flagmap/f/${local}`, w: Math.round(iw), h: Math.round(ih),
+    name: w.name, kind: w.kind, file: local, w: Math.round(iw), h: Math.round(ih),
     commons: 'https://commons.wikimedia.org/wiki/' + encodeURI(ii.title.replace(/ /g, '_')),
     licence: lic.licence, author: authorOf(ii) || undefined,
     wikidata: w.item, via: w.via,

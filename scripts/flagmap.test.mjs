@@ -103,7 +103,7 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
   for (const [geoid, m] of entries) {
     assert.match(geoid, /^\d{5}$|^\d{10}$/, geoid)
     assert.equal(m.kind, geoid.length === 5 ? 'county' : 'town', geoid)
-    assert.match(m.file, /^flagmap\/f\/[0-9a-f]{16}\.(svg|png|jpg|gif|webp)$/, geoid)
+    assert.match(m.file, /^(flagmap\/f\/[0-9a-f]{16}|cf\/[0-9a-f]{16}|flags\/[a-z0-9/-]+)\.(svg|png|jpg|gif|webp)$/, geoid)
     const file = path.join(ROOT, 'public', m.file)
     assert.ok(fs.existsSync(file) && fs.statSync(file).size > 100, `${geoid}: ${m.file} is missing`)
     assert.ok(m.w > 0 && m.h > 0, `${geoid}: size`)
