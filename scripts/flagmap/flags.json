@@ -59,18 +59,6 @@
   "wikidata": "Q43421",
   "via": "FIPS"
  },
- "2300342520": {
-  "name": "Madawaska, ME",
-  "kind": "town",
-  "file": "flags/wm/flag-of-acadia.svg",
-  "w": 720,
-  "h": 480,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Acadia.svg",
-  "licence": "CC0",
-  "author": "Jean-Francois Arseneau (PD), referencing openclipart.org…",
-  "wikidata": "Q1007939",
-  "via": "GNIS"
- },
  "2501367000": {
   "name": "Springfield, MA",
   "kind": "town",

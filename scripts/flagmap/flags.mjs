@@ -11,8 +11,14 @@
 //    rest into public/flagmap/f/ (a very big file as a 1280px PNG thumbnail).
 // 4. Writes scripts/flagmap/flags.json: per Census GEOID, the hosted file, its
 //    size, the Commons page, licence and author, and the Wikidata item.
-// Then run scripts/flagmap/geo.mjs, which reads it. Safe to re-run: files
-// already downloaded are kept.
+// Then run scripts/flagmap/geo.mjs, which reads it.
+//
+// Safe to re-run, and meant to be: Wikimedia throttles shared cloud addresses
+// (429 with Retry-After up to 10 minutes). Each run keeps what earlier ones
+// got (files in public/flagmap/f/, flags the app already hosts under /cf/ and
+// /flags/, the file pages' licences in scripts/flagmap/commons.json, answers
+// in the gitignored .cache/), waits out one throttle, then stops downloading
+// and writes flags.json with what it has; the next run picks up the rest.
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -73,10 +79,15 @@ function authorOf(info) {
   return a.length > 60 ? a.slice(0, 58).replace(/[\s,;:(]+\S*$/, '') + '…' : a
 }
 
+// What each Commons file page said (licence, author, original's URL), kept in
+// the repo so a re-run on another machine skips straight to the downloads.
+const PAGES = path.join(ROOT, 'scripts/flagmap/commons.json')
 async function commonsInfo(files) {
+  const known = fs.existsSync(PAGES) ? JSON.parse(fs.readFileSync(PAGES, 'utf8')) : {}
   const out = new Map()
   let throttled = false
   for (const f of [...new Set(files)]) {
+    if (known[f]) { out.set(f, known[f]); continue }
     const page = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent('File:' + f.replace(/ /g, '_')).replace(/%3A/g, ':')
     const t0 = Date.now()
     try {
@@ -89,6 +100,8 @@ async function commonsInfo(files) {
     }
     if (Date.now() - t0 > 30) await sleep(300) // fetched, not cached: be polite
   }
+  const keep = Object.fromEntries([...out].filter(([, v]) => v).sort(([a], [b]) => a.localeCompare(b)))
+  fs.writeFileSync(PAGES, JSON.stringify(keep, null, 1) + '\n')
   return out
 }
 
@@ -117,7 +130,7 @@ for (const f of ['src/data/hostedFlags.ts', 'src/data/localFlags.ts']) {
 /** The flag under public/: the app's copy, else ours, downloading the original
  *  (one too heavy to ship becomes a 1280px PNG thumbnail). Once Wikimedia
  *  throttles downloads, the rest wait for the next run. */
-let throttled = false
+let throttled = !!process.env.NO_DOWNLOADS // NO_DOWNLOADS=1: rebuild flags.json from what is already here
 async function download(file, info) {
   const hosted = appHosted.get(canonName(file)) ?? appHosted.get(canonName(info.title.replace(/^File:/, '')))
   if (hosted) return hosted
