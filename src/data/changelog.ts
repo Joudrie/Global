@@ -10,6 +10,10 @@ export const CHANGELOG: ChangelogEntry[] = [
       "New on the Play tab: Flag Map. The United States with its flag on every piece of land, from the mainland to Alaska and Hawaii. Tap in to see all 50 state flags, then a state's counties and a county's towns.",
       "Switch between Fill (the flag covers the land) and Label (names with a small flag). Pinch, drag and double-tap to explore.",
       "County and town flags are being added; places without a flag on record stay plain.",
+    ],
+  },
+  {
+    date: "2026-12-03",
     title: "The Codex on the web",
     items: [
       "The Codex has pages of its own at globalio.app/codex/: flags of the world's peoples, vanished states, international organisations, nearly 1,000 city flags and former US state flags, each with its notes.",
