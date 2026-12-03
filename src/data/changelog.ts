@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-03",
+    title: "The Codex on the web",
+    items: [
+      "The Codex has pages of its own at globalio.app/codex/: flags of the world's peoples, vanished states, international organisations, nearly 1,000 city flags and former US state flags, each with its notes.",
+      "The home screen links to the Codex pages, and its About section says what the Codex holds.",
+      "Codex fixes: Goryeo's and the Maratha Empire's names no longer show stray code.",
+    ],
+  },
+  {
+    date: "2026-12-03",
     title: "Small-screen fixes",
     items: [
       "Patch notes: each day's update count sits neatly under its date on small phones.",

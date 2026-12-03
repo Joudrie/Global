@@ -3274,7 +3274,7 @@ const HISTORICAL_2: IdentifyEntry[] = [
   f("ext-state-of-burma-ee2cfe","State of Burma","historical","Former state","/cf/ee2cfea0ea555c97.svg","hstripes disc","yellow green red white","","animal circle",""),
   f("ext-east-turkestan-f633c2","East Turkestan","historical","Former state","/cf/f633c29da2057424.svg","plain","lightblue white","","crescent star",""),
   f("ext-republic-of-ezo-5d9b59","Republic of Ezo","historical","Former state","/cf/5d9b59e29dcdf2c6.svg","plain","white red","","emblem",""),
-  f("ext-goryeo-noborder-yes-0639d2","Goryeo|NoBorder=yes","historical","Former state","/cf/5def24ab15db9bcc.svg","shape","yellow","green red blue","animal",""),
+  f("ext-goryeo-0639d2","Goryeo","historical","Former state","/cf/5def24ab15db9bcc.svg","shape","yellow","green red blue","animal",""),
   f("ext-ha-il-state-under-the-al-rasheed-dynasty-3b6451","Ha'il state under the Al-Rasheed Dynasty","historical","Former state","/cf/a2fc41633374bdfc.svg","plain","red yellow","","crescent star",""),
   f("ext-second-flag-of-the-kingdom-of-hejaz-abde23","Second Flag of the Kingdom of Hejaz","historical","Former state","/cf/abde2362b691c3ab.svg","hstripes hoist","black white green red","","triangle",""),
   f("ext-joseon-274419","Joseon","historical","Former state","/cf/ee910d92beb85e6b.svg","shape border","red black","","emblem",""),
