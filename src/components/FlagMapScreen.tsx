@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { X } from "lucide-react"
+import { ChevronRight, X } from "lucide-react"
 import { T, FONT, tint, ink } from "../ui/tokens"
 import { BackButton } from "./ui"
 import { t, punct } from "../i18n"
@@ -141,7 +141,7 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
                 const last = i === trail.length - 1
                 return (
                   <li key={i} style={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>
-                    {i > 0 && <span aria-hidden style={{ color: T.dim, padding: "0 2px" }}>›</span>}
+                    {i > 0 && <ChevronRight aria-hidden size={14} color={T.dim} strokeWidth={2} style={{ flexShrink: 0 }} />}
                     {last
                       ? <span aria-current="location" style={{ color: T.text, fontWeight: 600 }}>{c.name}</span>
                       : <button onClick={() => upTo(c.depth)} className="geo-tap"
