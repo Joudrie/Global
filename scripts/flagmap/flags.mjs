@@ -74,10 +74,18 @@ function authorOf(info) {
 
 async function commonsInfo(files) {
   const out = new Map()
+  let throttled = false
   for (const f of [...new Set(files)]) {
     const page = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent('File:' + f.replace(/ /g, '_')).replace(/%3A/g, ':')
     const t0 = Date.now()
-    try { out.set(f, await cached(page, { headers: { Accept: 'text/html' } }, async r => parseFilePage(await r.text()), 'page:')) } catch (e) { process.stderr.write(`  ${f}: ${e.message}\n`); out.set(f, null) }
+    try {
+      out.set(f, await cached(page, { headers: { Accept: 'text/html' }, tries: 2 }, async r => parseFilePage(await r.text()), 'page:', { offline: throttled }))
+    } catch (e) {
+      // Once Commons throttles, read only what's cached: the rest waits for the next run.
+      if (/^429\b/.test(e.message)) throttled = true
+      process.stderr.write(`  ${f}: ${e.message.slice(0, 100)}\n`)
+      out.set(f, null)
+    }
     if (Date.now() - t0 > 30) await sleep(300) // fetched, not cached: be polite
   }
   return out
@@ -103,12 +111,12 @@ async function download(file, info) {
   if (have) return have
   let ext = info.url.split('.').pop().toLowerCase()
   if (ext === 'jpeg') ext = 'jpg'
-  let buf = Buffer.from(await (await fetchRetry(info.url)).arrayBuffer())
-  await sleep(400)
+  let buf = Buffer.from(await (await fetchRetry(info.url, { tries: 6 })).arrayBuffer())
+  await sleep(1200)
   if (buf.length > (ext === 'svg' ? BIG_SVG : BIG_RASTER)) {
     const base = info.url.split('/').pop()
     const thumb = info.url.replace('/wikipedia/commons/', '/wikipedia/commons/thumb/') + `/${THUMB_W}px-${base}${ext === 'svg' ? '.png' : ''}`
-    buf = Buffer.from(await (await fetchRetry(thumb)).arrayBuffer())
+    buf = Buffer.from(await (await fetchRetry(thumb, { tries: 6 })).arrayBuffer())
     ext = ext === 'svg' ? 'png' : ext
     await sleep(400)
   }

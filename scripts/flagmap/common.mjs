@@ -26,12 +26,13 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 /** fetch, retrying politely: Wikimedia throttles shared addresses (429) in bursts. */
 export async function fetchRetry(url, init = {}) {
+  const { tries = 60, ...opts } = init
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch(url, { ...init, headers: { 'User-Agent': UA, 'Api-User-Agent': UA, ...init.headers }, signal: AbortSignal.timeout(180_000) })
+    const res = await fetch(url, { ...opts, headers: { 'User-Agent': UA, 'Api-User-Agent': UA, ...opts.headers }, signal: AbortSignal.timeout(180_000) })
       .catch(err => ({ ok: false, status: 0, text: async () => String(err), headers: new Headers() }))
     if (res.ok) return res
-    if (attempt >= 60 || ![0, 429, 500, 502, 503, 504].includes(res.status)) throw new Error(`${res.status} ${url}: ${(await res.text()).slice(0, 200)}`)
-    const wait = Math.min(180, Number(res.headers.get('retry-after')) || 5 * attempt)
+    if (attempt >= tries || ![0, 429, 500, 502, 503, 504].includes(res.status)) throw new Error(`${res.status} ${url}: ${(await res.text()).slice(0, 200)}`)
+    const wait = Math.min(900, Number(res.headers.get('retry-after')) || 5 * attempt) // honour Retry-After: retrying early only extends the block
     process.stderr.write(`  ${res.status}, retrying in ${wait}s\n`)
     await sleep(wait * 1000)
   }
@@ -93,10 +94,11 @@ export function imageSize(file) {
 // throttled one picks up where it stopped (scripts/flagmap/.cache/http.json).
 const HTTP_CACHE = path.join(CACHE, 'http.json')
 let httpCache = null
-export async function cached(url, init, read, tag = '') {
+export async function cached(url, init, read, tag = '', { offline = false } = {}) {
   if (!httpCache) httpCache = fs.existsSync(HTTP_CACHE) ? JSON.parse(fs.readFileSync(HTTP_CACHE, 'utf8')) : {}
   const key = tag + (init?.body ? `${url}\n${init.body}` : url)
   if (key in httpCache) return httpCache[key]
+  if (offline) throw new Error('not cached (Commons is throttling; re-run later)')
   const value = await read(await fetchRetry(url, init))
   httpCache[key] = value
   fs.mkdirSync(CACHE, { recursive: true })

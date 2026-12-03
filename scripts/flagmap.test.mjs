@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { feature } from 'topojson-client'
 import {
   gnisKey, fips55Key, commonsFile, usableFile, buildIndex, pickFlag, matchCounty, matchTown,
-  ringBox, landmassGroups, coverRect, flagPlacement,
+  ringBox, landmassGroups, coverRect, flagPlacement, parseFilePage, licenceOf,
 } from './flagmap/match.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -53,6 +53,21 @@ test('a county matches by FIPS first, then by GNIS; a town by GNIS, then FIPS 55
   assert.deepEqual(matchTown({ STATEFP: '25', COUSUBFP: '44140', COUSUBNS: '00618325' }, by), { item: 'Q4', file: 'Flag of Needham, Massachusetts.jpg', via: 'FIPS 55' })
   // The same FIPS 55 code in another state is another place.
   assert.equal(matchTown({ STATEFP: '09', COUSUBFP: '44140', COUSUBNS: '00000001' }, by), null)
+})
+
+test('a Commons file page gives its file, licence and author; only free licences pass', () => {
+  const page = (lic, extra = '') => `<link rel="canonical" href="https://commons.wikimedia.org/wiki/File:Flag_of_Boston.svg">
+<a href="https://upload.wikimedia.org/wikipedia/commons/0/08/Flag_of_Boston.svg?utm_source=x">Original file</a>
+<td id="fileinfotpl&#95;aut" class="fileinfo-paramfield">Author</td>
+<td><a href="/wiki/User:Someone">Someone</a></td>
+<table class="licensetpl"><tr><td><span class="licensetpl&#95;short">${lic}</span></td></tr></table>${extra}`
+  const info = parseFilePage(page('Public domain'))
+  assert.deepEqual(info, { title: 'File:Flag of Boston.svg', url: 'https://upload.wikimedia.org/wikipedia/commons/0/08/Flag_of_Boston.svg', licences: ['Public domain'], nonFree: false, author: 'Someone' })
+  assert.deepEqual(licenceOf(info), { ok: true, licence: 'Public domain' })
+  assert.deepEqual(licenceOf(parseFilePage(page('CC BY-SA 4.0'))), { ok: true, licence: 'CC BY-SA 4.0' })
+  assert.equal(licenceOf(parseFilePage(page('CC BY-SA 4.0', '<span class="licensetpl&#95;nonfree">true</span>'))).ok, false)
+  assert.equal(licenceOf(parseFilePage(page('Copyrighted, used with permission'))).ok, false)
+  assert.equal(parseFilePage('<html>no file</html>'), null)
 })
 
 test('an item with several current flags gives its preferred one', () => {
