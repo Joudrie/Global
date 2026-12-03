@@ -159,6 +159,7 @@ const NAV = [
   ['/flags/', 'Country flags'],
   ['/historical/', 'Historical flags'],
   ['/identity/', 'Identity flags'],
+  ['/codex/', 'Codex'],
   ['/games/', 'Games'],
   ['/flag-maker/', 'Flag maker'],
   ['/flag-identifier/', 'Flag identifier'],
@@ -321,7 +322,7 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
 ${body}
 </main>
 <footer>
-  <p><a href="/">Play Globalio</a><a href="/flags/">Country flags</a><a href="/historical/">Historical flags</a><a href="/identity/">Identity flags</a><a href="/games/">Games</a><a href="/flag-maker/">Flag maker</a><a href="/flag-identifier/">Flag identifier</a></p>
+  <p><a href="/">Play Globalio</a><a href="/flags/">Country flags</a><a href="/historical/">Historical flags</a><a href="/identity/">Identity flags</a><a href="/codex/">Codex</a><a href="/games/">Games</a><a href="/flag-maker/">Flag maker</a><a href="/flag-identifier/">Flag identifier</a></p>
   <p><a href="/?play=patchnotes">What's new</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
   <nav class="langs" aria-label="Language">${languageLine()}</nav>
   <p class="credit">© Globalio. Flags, names and dates are researched from Wikipedia, Wikimedia Commons and official sources. Spot a mistake? <a href="/contact/">Tell us</a>.</p>
@@ -1266,6 +1267,362 @@ function notFoundPage() {
   return page({ title: 'Page not found | Globalio', description: 'This page could not be found.', body, noindex: true })
 }
 
+// ── the Codex's collections: /codex/… ────────────────────────────────────────
+// The in-app Codex holds over 5,000 flags, but most of them only exist inside
+// the app. These pages list its galleries that no other page covers: peoples,
+// vanished states, international organisations, city flags and former US
+// state flags. One page per collection rather than per flag: most entries carry
+// one sentence, which on a page of its own would be thin. Only hand-written
+// text is shown; the app's generated one-liners ("A people of …") are not.
+// The app is unchanged: these pages are for search and for people arriving
+// from it, and each one links into the app.
+const { ETHNIC_FLAGS } = await data('ethnicFlags.ts')
+const { EXTINCT_STATES } = await data('extinctStates.ts')
+const { ORG_FLAGS } = await data('orgFlags.ts')
+const { US_CITY_FLAGS } = await data('usCityFlags.ts')
+const { WORLD_CITY_FLAGS } = await data('cityFlags.ts')
+const { FORMER_STATE_FLAGS, CURRENT_STATE_FLAGS, licenceUrl } = await data('formerStateFlags.ts')
+const { cityContinent, CITY_CONTINENTS } = await data('cityContinents.ts')
+const { formatPopulation } = await data('cityAtlas.ts')
+const { stripFlagOf, splitParen } = await data('codexGalleries.ts')
+
+// Flags on these pages that are hate symbols (see NO_AD_FLAGS): the pages
+// that show them say what they stood for and carry no ads.
+const ustasa = EXTINCT_STATES.flatMap(r => r.items).find(i => /Independent State of Croatia/.test(i.name))
+const csa = EXTINCT_STATES.flatMap(r => r.items).find(i => /Confederate States/.test(i.name))
+for (const i of [ustasa, csa]) if (i) NO_AD_FLAGS.push(fp(i.file))
+for (const x of FORMER_STATE_FLAGS) if (/Confederate/.test(x.note)) NO_AD_FLAGS.push(x.flagUrl)
+// Context for entries with no hand-written note whose flag needs one.
+const PAGE_NOTES = {
+  'Independent State of Croatia': 'A puppet state of Nazi Germany and Fascist Italy (1941–45), ruled by the Ustaše, who murdered hundreds of thousands of Serbs, Jews and Roma in camps such as Jasenovac. Its flag is banned in Croatia today.',
+  'Confederate States of America': 'The secessionist Southern states (1861–65) that went to war to preserve slavery; this is the last of their three national flags. The Confederacy\'s flags are widely seen today as symbols of slavery and white supremacy.',
+}
+// The app matches a curated fact by a keyword anywhere in the title, which
+// can land on the wrong entry (a Champa note on another people). Here a fact
+// only counts when its keyword is the whole name, give or take "the", a
+// plural "s" or a trailing qualifier in brackets.
+const { CURATED_FACTS } = await data('curatedFacts.ts')
+const norm = t => t.toLowerCase().replace(/\s*\(.*\)$/, '').replace(/^the /, '').replace(/s$/, '').trim()
+const EXACT_FACT = new Map()
+for (const [kw, fact] of CURATED_FACTS) if (!EXACT_FACT.has(norm(kw))) EXACT_FACT.set(norm(kw), fact)
+const noteFor = title => PAGE_NOTES[title] ?? EXACT_FACT.get(norm(title))
+
+const COUNTRY = new Map(FLAGS.map(f => [f.code, f]))
+const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`
+// A gallery entry: with a note, a full row; without, a small card in a grid.
+const noteEntry = (id, url, name, note, when = '', credit = '') => `
+<div class="entry"${id ? ` id="${esc(id)}"` : ''}>
+  ${img(url, name)}
+  <div><h3 class="entry-title">${esc(name)}</h3>${when ? `<div class="when">${esc(when)}</div>` : ''}${note ? `<p>${esc(note)}</p>` : ''}${credit}</div>
+</div>`
+const cardGrid = items => items.length ? `<div class="grid">${items.map(([url, name]) => `<div class="card">${img(url, name)}<span>${esc(name)}</span></div>`).join('')}</div>` : ''
+// Notes first as rows, then every flag without one as a compact grid.
+const gallery = items => {
+  // A note shared by several entries (one state's successive flags) shows once.
+  const seen = new Set()
+  items = items.map(i => i.note && seen.has(i.note) ? { ...i, note: '' } : (seen.add(i.note), i))
+  const withNote = items.filter(i => i.note), bare = items.filter(i => !i.note)
+  return withNote.map(i => noteEntry(i.id, i.url, i.name, i.note, i.when, i.credit)).join('')
+    + (bare.length ? `${withNote.length ? '<p class="muted small" style="margin-top:14px">Also in this group:</p>' : ''}${cardGrid(bare.map(i => [i.url, i.name]))}` : '')
+}
+const codexCta = (label = 'Open the Codex in Globalio', href = '/') => `<div class="open-app"><a class="cta" href="${href}">${label}</a><a href="/?play=flashcards">Study them as flashcards</a></div>`
+const codexCrumbs = (trail) => `<div class="crumbs"><a href="/">Home</a> › ${trail.map(([n, p], i) => i === trail.length - 1 ? esc(n) : `<a href="${p}">${esc(n)}</a>`).join(' › ')}</div>`
+const codexJsonLd = trail => crumbs([['Home', '/'], ...trail])
+const fitTitle = (...ts) => ts.find(t => t.length <= 65) ?? ts[ts.length - 1]
+
+// ── peoples ──
+const PEOPLE_INTRO = {
+  'Peoples of Europe': 'Europe has around fifty states but far more peoples. Many of them, from the Basques and Bretons to the Sorbs and Frisians, fly flags of their own, some centuries old and some designed during the national revivals of the 1800s and 1900s.',
+  'Peoples of the Middle East': 'Flags of the region\'s peoples and minorities, many of whom live across several states: Kurds, Assyrians, Turkmen, Druze and others. Several of these flags are flown at home but restricted by the states they live in.',
+  'Peoples of Africa': 'Africa\'s borders were mostly drawn by colonial powers and cut across hundreds of peoples. These flags belong to peoples and traditional kingdoms whose identity runs across or beneath today\'s countries.',
+  'Peoples of the Indian subcontinent': 'Flags of peoples of South Asia, a region of hundreds of languages, from the hills of the north-east to the Tamil south.',
+  'Peoples of Eurasia': 'From the Volga to the Pacific, Russia and its neighbours are home to more than a hundred peoples. Many of their republics and communities adopted flags after the Soviet Union broke up in 1991.',
+  'Peoples of Oceania (indigenous)': 'Flags of the first peoples of Australia, New Zealand and the Pacific islands. The Australian Aboriginal flag, designed by Harold Thomas in 1971, has been an official flag of Australia since 1995.',
+  'Peoples of Oceania (modern)': 'Flags of communities that settled in Oceania in more recent centuries.',
+  'Peoples of the Americas (indigenous)': 'Flags of the first peoples of the Americas, from the Arctic to the Andes. Some belong to nations that govern their own lands under treaties and constitutions.',
+  'Peoples of the Americas (modern)': 'Flags of communities formed in the Americas after 1492, through migration, settlement and the slave trade, from the Acadians of Canada and New England onwards.',
+  'Creole peoples': 'Creole peoples formed where Europeans, Africans and others met, mostly in colonial ports and plantation islands, and developed languages and cultures of their own.',
+  'Peoples of multiethnic/multicultural states and regions': 'Flags that stand for several peoples at once, or for the shared identity of a mixed region.',
+  'Historic peoples': 'Flags of, and attributed to, peoples of the past, kept in use by descendants, re-enactors and revival movements.',
+}
+const PEOPLE_NAME = {
+  'Peoples of Oceania (indigenous)': 'Indigenous peoples of Oceania',
+  'Peoples of Oceania (modern)': 'Modern peoples of Oceania',
+  'Peoples of the Americas (indigenous)': 'Indigenous peoples of the Americas',
+  'Peoples of the Americas (modern)': 'Modern peoples of the Americas',
+  'Peoples of multiethnic/multicultural states and regions': 'Multiethnic states and regions',
+}
+const peopleName = r => PEOPLE_NAME[r] ?? r
+const peopleItems = g => g.items.map(it => ({ id: slug(it.name), url: fp(it.file), name: it.name, note: it.note ?? noteFor(it.name) }))
+// A region with few notes gets no page of its own (it would be thin): the hub
+// shows its flags instead.
+const hasPage = r => r.groups.reduce((a, g) => a + peopleItems(g).filter(i => i.note).length, 0) >= 10
+function peoplesPage(r) {
+  const count = r.groups.reduce((a, g) => a + g.items.length, 0)
+  const name = peopleName(r.region)
+  const head = /^Peoples of/.test(name) ? `Flags of the ${name.replace(/^Peoples/, 'peoples')}` : `Flags of ${name.replace(/^([A-Z])/, c => c.toLowerCase()).replace(/^multiethnic/, 'multiethnic')}`
+  const body = `
+${codexCrumbs([['Codex', '/codex/'], ['Peoples', '/codex/peoples/'], [name, '']])}
+<div class="eyebrow">The Codex · Peoples</div>
+<h1>${esc(head)}</h1>
+<p class="lead">${esc(PEOPLE_INTRO[r.region] ?? '')} ${plural(count, 'flag')} in ${plural(r.groups.length, 'group')}.</p>
+${r.groups.map(g => `<h2 id="${esc(slug(g.label))}">${esc(g.label.split(' · ').pop())}</h2>
+${g.note ? `<p>${esc(g.note)}</p>` : ''}${gallery(peopleItems(g))}`).join('\n')}
+<p class="muted small" style="margin-top:20px">A flag listed here is the one a people's own organisations use most; for many peoples there are rival designs. Including a flag describes it; it does not endorse any political claim.</p>
+${codexCta()}`
+  return page({
+    title: fitTitle(`${head}: ${count} flags | Globalio`, `${head} | Globalio`),
+    description: clip(`${PEOPLE_INTRO[r.region] ?? ''} ${count} flags in the Globalio Codex.`),
+    canonical: `${ORIGIN}/codex/peoples/${slug(peopleName(r.region))}/`,
+    jsonLd: codexJsonLd([['Codex', '/codex/'], ['Peoples', '/codex/peoples/'], [name, `/codex/peoples/${slug(name)}/`]]),
+    body,
+  })
+}
+function peoplesHub() {
+  const total = ETHNIC_FLAGS.reduce((a, r) => a + r.groups.reduce((b, g) => b + g.items.length, 0), 0)
+  const body = `
+${codexCrumbs([['Codex', '/codex/'], ['Peoples', '']])}
+<div class="eyebrow">The Codex</div>
+<h1>Flags of the world's peoples</h1>
+<p class="lead">There are about 200 countries but thousands of peoples. ${total.toLocaleString('en')} of their flags are in the Globalio Codex, grouped by region and by language family.</p>
+<p>These flags are flown at festivals, on community buildings and at protests. Some are official in the regions where a people lives; others are banned there. Each flag is the one most widely used by the people's own organisations, and including it takes no side in any political dispute.</p>
+${ETHNIC_FLAGS.map(r => {
+    const n = r.groups.reduce((a, g) => a + g.items.length, 0)
+    if (!hasPage(r)) return `<h2 id="${slug(peopleName(r.region))}">${esc(peopleName(r.region))} <span class="muted" style="font-size:15px;font-weight:400">(${n})</span></h2>
+<p>${esc(PEOPLE_INTRO[r.region] ?? '')}</p>
+${r.groups.map(g => gallery(peopleItems(g))).join('')}`
+    return `<h2><a href="/codex/peoples/${slug(peopleName(r.region))}/">${esc(peopleName(r.region))}</a> <span class="muted" style="font-size:15px;font-weight:400">(${n})</span></h2>
+<p>${esc(PEOPLE_INTRO[r.region] ?? '')}</p>
+${linkList(r.groups.map(g => `<a href="/codex/peoples/${slug(peopleName(r.region))}/#${esc(slug(g.label))}">${esc(g.label.split(' · ').pop())}</a> <span class="muted">(${g.items.length})</span>`))}`
+  }).join('\n')}
+${codexCta()}`
+  return page({
+    title: `Flags of the world's peoples: ${total.toLocaleString('en')} flags | Globalio`,
+    description: `${total.toLocaleString('en')} flags of peoples and ethnic groups, from the Basques and Kurds to the Sorbs and the Māori, grouped by region.`,
+    canonical: `${ORIGIN}/codex/peoples/`,
+    jsonLd: codexJsonLd([['Codex', '/codex/'], ['Peoples', '/codex/peoples/']]),
+    body,
+  })
+}
+
+// ── vanished states ──
+const VANISHED_INTRO = {
+  Africa: 'Kingdoms, sultanates and breakaway republics of Africa that no longer exist, from the Boer republics of the Orange Free State and the South African Republic to Biafra.',
+  Americas: 'Republics, kingdoms and breakaway states of the Americas that were absorbed, merged or defeated, from the Republic of Texas to the Federal Republic of Central America.',
+  Asia: 'Sultanates, kingdoms, empires and puppet states of Asia, from the Aceh Sultanate and the Sikh Empire to Manchukuo and South Vietnam.',
+  'Australia/Oceania': 'Kingdoms and colonies of the Pacific that existed before today\'s states, from the Kingdom of Hawaiʻi to the kingdoms of Fiji and Bau.',
+  Europe: 'Republics, kingdoms and empires of Europe that have vanished from the map, from the Republic of Venice and the Holy Roman Empire to Czechoslovakia and the Soviet Union.',
+}
+const vanishedTitle = r => r === 'Australia/Oceania' ? 'Oceania' : r
+const vanishedIn = r => r === 'Americas' ? 'the Americas' : vanishedTitle(r)
+const vanishedItems = r => r.items.map(it => {
+  const [main, paren] = splitParen(it.name)
+  const name = stripFlagOf(main)
+  const when = paren ? paren.charAt(0).toUpperCase() + paren.slice(1).replace(/(\d{3,4})-(\d{2,4})/g, '$1–$2') : ''
+  return { id: slug(name), url: fp(it.file), name, note: noteFor(name), when }
+})
+function vanishedPage(r) {
+  const items = vanishedItems(r), place = vanishedTitle(r.region)
+  const body = `
+${codexCrumbs([['Codex', '/codex/'], ['Vanished states', '/codex/vanished-states/'], [place, '']])}
+<div class="eyebrow">The Codex · Vanished states</div>
+<h1>Vanished states of ${esc(vanishedIn(r.region))}</h1>
+<p class="lead">${esc(VANISHED_INTRO[r.region] ?? '')} ${plural(items.length, 'flag')}.</p>
+<p>Dates are the years each state was independent or existed in its own right, as the Codex records them. For the flags that countries flew before their current one, see each <a href="/flags/">country's page</a>; for empires and kingdoms by region, see <a href="/historical/">historical flags</a>.</p>
+${gallery(items)}
+${codexCta()}`
+  return page({
+    title: fitTitle(`Vanished states of ${vanishedIn(r.region)}: ${items.length} flags | Globalio`, `Vanished states of ${vanishedIn(r.region)} | Globalio`),
+    description: clip(VANISHED_INTRO[r.region] ?? ''),
+    canonical: `${ORIGIN}/codex/vanished-states/${slug(place)}/`,
+    jsonLd: codexJsonLd([['Codex', '/codex/'], ['Vanished states', '/codex/vanished-states/'], [place, `/codex/vanished-states/${slug(place)}/`]]),
+    body,
+  })
+}
+function vanishedHub() {
+  const total = EXTINCT_STATES.reduce((a, r) => a + r.items.length, 0)
+  const body = `
+${codexCrumbs([['Codex', '/codex/'], ['Vanished states', '']])}
+<div class="eyebrow">The Codex</div>
+<h1>Flags of vanished states</h1>
+<p class="lead">${total} states that once existed and no longer do: kingdoms that were annexed, republics that merged into bigger ones, breakaway states that lost their wars and puppet states that fell with their patrons.</p>
+<p>Some lasted a thousand years, like the Republic of Venice; others a few weeks. Their flags often live on in the regions that replaced them.</p>
+${EXTINCT_STATES.map(r => {
+    const place = vanishedTitle(r.region)
+    return `<h2><a href="/codex/vanished-states/${slug(place)}/">${esc(place)}</a> <span class="muted" style="font-size:15px;font-weight:400">(${r.items.length})</span></h2>
+<p>${esc(VANISHED_INTRO[r.region] ?? '')}</p>
+${linkList(vanishedItems(r).map(i => `<a href="/codex/vanished-states/${slug(place)}/#${esc(i.id)}">${esc(i.name)}</a>`))}`
+  }).join('\n')}
+${codexCta('Play Dead or Alive', '/?play=deadoralive')}`
+  return page({
+    title: `Flags of vanished states: ${total} former countries | Globalio`,
+    description: `${total} flags of states that no longer exist, from the Republic of Venice and the Holy Roman Empire to Biafra, Manchukuo and Czechoslovakia.`,
+    canonical: `${ORIGIN}/codex/vanished-states/`,
+    jsonLd: codexJsonLd([['Codex', '/codex/'], ['Vanished states', '/codex/vanished-states/']]),
+    body,
+  })
+}
+
+// ── organisations ──
+function orgsPage() {
+  const total = ORG_FLAGS.reduce((a, r) => a + r.groups.reduce((b, g) => b + g.items.length, 0), 0)
+  const body = `
+${codexCrumbs([['Codex', '/codex/'], ['Organisations', '']])}
+<div class="eyebrow">The Codex</div>
+<h1>Flags of international organisations</h1>
+<p class="lead">${total} flags of alliances, unions and sports federations, from the United Nations and the European Union to FIFA and the Olympic movement.</p>
+<p>Most international flags avoid any one country's colours. Many use light blue, the colour the United Nations chose as neutral, and symbols of the whole world: a globe, a map, a ring of stars or olive branches.</p>
+${ORG_FLAGS.map(r => `<h2>${esc(r.region)}</h2>
+${r.groups.map(g => `${g.label ? `<h3 style="margin-top:18px">${esc(g.label)}</h3>` : ''}${gallery(g.items.map(it => { const name = stripFlagOf(it.name); return { id: slug(name), url: fp(it.file), name, note: noteFor(name) } }))}`).join('\n')}`).join('\n')}
+${codexCta()}`
+  return page({
+    title: 'Flags of international organisations | Globalio',
+    description: `${total} flags of international organisations, from the UN, EU, NATO and African Union to FIFA and the Olympic movement, with what they stand for.`,
+    canonical: `${ORIGIN}/codex/organisations/`,
+    jsonLd: codexJsonLd([['Codex', '/codex/'], ['Organisations', '/codex/organisations/']]),
+    body,
+  })
+}
+
+// ── city flags ──
+const CITY_INTRO = {
+  Europe: 'Europe\'s city flags are among the oldest in the world: many go back to medieval guilds, city-states and coats of arms, and several cities fly their arms\' colours as plain stripes.',
+  Africa: 'City flags of Africa, most of them adopted after independence and many built around the city\'s coat of arms.',
+  Asia: 'City flags of Asia, from Japan, where almost every city flies a stylised emblem on a plain field, to the Philippines, Korea and Indonesia.',
+  'North America': 'City flags of Canada, Mexico, Central America and the Caribbean. US cities have a page of their own.',
+  'South America': 'City flags of South America, where many cities take their colours from the flags of independence or of their province.',
+  Oceania: 'City flags of Australia, New Zealand and the Pacific.',
+}
+const cityCredit = c => c.author || c.licence
+  ? `<div class="muted small">Image: ${esc(c.author || 'Wikimedia Commons')}${c.licence ? `, ${licenceUrl(c.licence) ? `<a href="${licenceUrl(c.licence)}" rel="license nofollow">${esc(c.licence)}</a>` : esc(c.licence)}` : ''}</div>` : ''
+function cityPage(cont) {
+  const cities = WORLD_CITY_FLAGS.filter(c => COUNTRY.has(c.country) && cityContinent(c.country, COUNTRY.get(c.country).region) === cont)
+  const byCountry = [...new Set(cities.map(c => c.country))].map(code => [COUNTRY.get(code), cities.filter(c => c.country === code)])
+    .sort((a, b) => a[0].name.localeCompare(b[0].name))
+  const body = `
+${codexCrumbs([['Codex', '/codex/'], ['City flags', '/codex/city-flags/'], [cont, '']])}
+<div class="eyebrow">The Codex · City flags</div>
+<h1>City flags of ${esc(cont)}</h1>
+<p class="lead">${esc(CITY_INTRO[cont] ?? '')} ${plural(cities.length, 'city', 'cities')} in ${plural(byCountry.length, 'country', 'countries')}, the largest of each.</p>
+${byCountry.map(([f, list]) => `<h2 id="${f.code.toLowerCase()}"><a href="/flags/${f.code.toLowerCase()}/">${esc(f.name)}</a> <span class="muted" style="font-size:15px;font-weight:400">(${list.length})</span></h2>
+${list.map(c => noteEntry(c.id, c.flagUrl, c.name, c.description ?? '', `${c.capital ? 'Capital · ' : ''}Population ${formatPopulation(c.population)} (${c.year})`, cityCredit(c))).join('')}`).join('\n')}
+<p class="muted small" style="margin-top:20px">Populations are the latest official figures, with their year. Flag images come from Wikimedia Commons; each credit names the author and licence.</p>
+${codexCta()}`
+  return page({
+    title: fitTitle(`City flags of ${cont}: ${cities.length} cities | Globalio`, `City flags of ${cont} | Globalio`),
+    description: clip(`${CITY_INTRO[cont] ?? ''} ${cities.length} city flags.`),
+    canonical: `${ORIGIN}/codex/city-flags/${slug(cont)}/`,
+    jsonLd: codexJsonLd([['Codex', '/codex/'], ['City flags', '/codex/city-flags/'], [cont, `/codex/city-flags/${slug(cont)}/`]]),
+    body,
+  })
+}
+const US_STATE = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' }
+const stateName = s => US_STATE[s] ?? s
+function usCityPage() {
+  const states = [...new Set(US_CITY_FLAGS.map(c => stateName(c.state)))].sort()
+  const body = `
+${codexCrumbs([['Codex', '/codex/'], ['City flags', '/codex/city-flags/'], ['United States', '']])}
+<div class="eyebrow">The Codex · City flags</div>
+<h1>US city flags</h1>
+<p class="lead">${US_CITY_FLAGS.length} American city flags, each with a note on what it shows. Some, like Chicago's, are flown everywhere in their city; others rarely leave city hall.</p>
+<p>Many US city flags used to be a seal on a plain blue sheet. Since the 2010s dozens of cities have redesigned theirs as simple, bold flags, among them Pocatello, Tulsa and Salt Lake City, and the redesigns are still coming.</p>
+${states.map(s => `<h2 id="${slug(s)}">${esc(s)}</h2>
+${US_CITY_FLAGS.filter(c => stateName(c.state) === s).map(c => noteEntry(c.id, c.flagUrl, c.name, c.note)).join('')}`).join('\n')}
+${codexCta('Play US City Flags', '/?play=uscityflags')}`
+  return page({
+    title: `US city flags: ${US_CITY_FLAGS.length} American city flags | Globalio`,
+    description: `${US_CITY_FLAGS.length} American city flags, from Chicago and Denver to Washington, D.C., with what each one shows and when it was adopted.`,
+    canonical: `${ORIGIN}/codex/city-flags/united-states/`,
+    jsonLd: codexJsonLd([['Codex', '/codex/'], ['City flags', '/codex/city-flags/'], ['United States', '/codex/city-flags/united-states/']]),
+    body,
+  })
+}
+function cityHub() {
+  const counts = CITY_CONTINENTS.map(c => [c, WORLD_CITY_FLAGS.filter(x => COUNTRY.has(x.country) && cityContinent(x.country, COUNTRY.get(x.country).region) === c).length]).filter(([, n]) => n)
+  const total = counts.reduce((a, [, n]) => a + n, 0) + US_CITY_FLAGS.length
+  const body = `
+${codexCrumbs([['Codex', '/codex/'], ['City flags', '']])}
+<div class="eyebrow">The Codex</div>
+<h1>City flags of the world</h1>
+<p class="lead">${total.toLocaleString('en')} city flags: the largest cities of every country that has city flags, and ${US_CITY_FLAGS.length} American cities.</p>
+<p>City flags are older than most national ones. Medieval cities flew their colours over walls and ships long before there were nation states, and many still do: Amsterdam's three crosses, Berlin's bear, Kyiv's archangel. Each page lists cities country by country, with population and, where we have it, what the flag shows.</p>
+${linkList([...counts.map(([c, n]) => `<a href="/codex/city-flags/${slug(c)}/">${esc(c)}</a> <span class="muted">(${n})</span>`), `<a href="/codex/city-flags/united-states/">United States</a> <span class="muted">(${US_CITY_FLAGS.length})</span>`])}
+${counts.map(([c]) => `<h2><a href="/codex/city-flags/${slug(c)}/">${esc(c)}</a></h2><p>${esc(CITY_INTRO[c] ?? '')}</p>`).join('\n')}
+<h2><a href="/codex/city-flags/united-states/">United States</a></h2>
+<p>American city flags from Chicago to Washington, D.C., each with a note on what it shows.</p>
+${codexCta('Play US City Flags', '/?play=uscityflags')}`
+  return page({
+    title: `City flags of the world: ${total.toLocaleString('en')} cities | Globalio`,
+    description: `${total.toLocaleString('en')} city flags from Europe, Asia, Africa, the Americas and Oceania, with population and what each flag shows.`,
+    canonical: `${ORIGIN}/codex/city-flags/`,
+    jsonLd: codexJsonLd([['Codex', '/codex/'], ['City flags', '/codex/city-flags/']]),
+    body,
+  })
+}
+
+// ── former US state flags ──
+function formerStatesPage() {
+  const states = [...new Set(FORMER_STATE_FLAGS.map(x => x.state))]
+  const credit = x => `<div class="muted small">Image: ${esc(x.author || 'Wikimedia Commons')}, ${licenceUrl(x.licence) ? `<a href="${licenceUrl(x.licence)}" rel="license nofollow">${esc(x.licence)}</a>` : esc(x.licence)}</div>`
+  const body = `
+${codexCrumbs([['Codex', '/codex/'], ['Former US state flags', '']])}
+<div class="eyebrow">The Codex</div>
+<h1>Former US state flags</h1>
+<p class="lead">${FORMER_STATE_FLAGS.length} flags that ${states.length} US states flew before their current one, oldest first, with what each looked like and why it changed.</p>
+<p>State flags change more often than national ones. Some were redesigned in contests, some to drop Confederate symbols (Georgia in 2001 and 2003, Mississippi in 2020), and since 2023 Utah and Minnesota have replaced seal-on-blue flags with simpler designs. Flags that only had their seal redrawn or their shades adjusted are left out.</p>
+${states.map(s => {
+    const cur = CURRENT_STATE_FLAGS[s]
+    return `<h2 id="${slug(s)}">${esc(s)}</h2>
+${FORMER_STATE_FLAGS.filter(x => x.state === s).map(x => noteEntry(x.id, x.flagUrl, `${s} state flag${x.side ? ', reverse' : ''}`, x.note, `${x.from}–${x.to}`, credit(x))).join('')}
+${cur ? noteEntry('', cur.flagUrl, `${s} state flag today`, '', `Since ${cur.since}`) : ''}`
+  }).join('\n')}
+${codexCta()}`
+  return page({
+    title: `Former US state flags: ${FORMER_STATE_FLAGS.length} flags | Globalio`,
+    description: `${FORMER_STATE_FLAGS.length} flags US states flew before their current one, from Georgia and Mississippi to Utah and Minnesota, and why each changed.`,
+    canonical: `${ORIGIN}/codex/former-us-state-flags/`,
+    jsonLd: codexJsonLd([['Codex', '/codex/'], ['Former US state flags', '/codex/former-us-state-flags/']]),
+    body,
+    // The Georgia and Mississippi flags carried the Confederate battle flag.
+    ads: false,
+  })
+}
+
+// ── the hub: /codex/ ──
+function codexHub() {
+  const peoples = ETHNIC_FLAGS.reduce((a, r) => a + r.groups.reduce((b, g) => b + g.items.length, 0), 0)
+  const vanished = EXTINCT_STATES.reduce((a, r) => a + r.items.length, 0)
+  const orgs = ORG_FLAGS.reduce((a, r) => a + r.groups.reduce((b, g) => b + g.items.length, 0), 0)
+  const cities = WORLD_CITY_FLAGS.length + US_CITY_FLAGS.length
+  const sections = [
+    ['/flags/', 'Country flags', `All ${FLAGS.length} countries, each with its flag's meaning, its full flag history and its regional flags.`, FLAGS.length],
+    ['/historical/', 'Historical flags', 'Empires, kingdoms and republics, region by region.', HISTORICAL_FLAGS.length],
+    ['/identity/', 'Identity flags', 'Pride, ethnic, indigenous, separatist and micronation flags, with the story behind each.', IDENTITY_FLAGS.length],
+    ['/codex/peoples/', 'Peoples', 'Flags of the world\'s peoples and ethnic groups, by region and language family.', peoples],
+    ['/codex/vanished-states/', 'Vanished states', 'Kingdoms, republics and breakaway states that no longer exist.', vanished],
+    ['/codex/city-flags/', 'City flags', 'The largest cities of the world and of the United States.', cities],
+    ['/codex/organisations/', 'Organisations', 'Alliances, unions and sports federations.', orgs],
+    ['/codex/former-us-state-flags/', 'Former US state flags', 'What US states flew before their current flag, and why it changed.', FORMER_STATE_FLAGS.length],
+  ]
+  const body = `
+${codexCrumbs([['Codex', '']])}
+<h1>The Globalio Codex</h1>
+<p class="lead">The Codex is Globalio's flag encyclopedia: more than 5,000 flags of countries, regions, cities, peoples, organisations and states that no longer exist, each with its name and, for most, a note on what it shows or where it comes from.</p>
+<p>In the app you can search it, browse it section by section and open any flag. These pages list the same collections so you can read them without opening the game. Every flag is checked against Wikipedia, Wikimedia Commons and official sources; if you spot a mistake, <a href="/contact/">tell us</a>.</p>
+<div class="games">${sections.map(([href, name, text, n]) => `<div class="game"><div class="game-head"><h3><a href="${href}">${esc(name)}</a></h3><span class="muted small">${n.toLocaleString('en')} flags</span></div><p>${esc(text)}</p></div>`).join('')}</div>
+<h2>How the Codex is put together</h2>
+<p>Flags come from Wikimedia Commons, where most are public domain because they are official symbols; the others are credited to their authors. Images are stored on Globalio itself so they load quickly. Names, dates and notes are written for Globalio and checked by hand; where a flag is disputed or has rival versions, the Codex shows the one in widest use and says so.</p>
+<p>Flags that are hate symbols today, like those of Nazi Germany or the Confederacy, are included because they are part of history, with a note on what they stood for, and the pages that show them carry no advertising.</p>
+${codexCta()}`
+  return page({
+    title: 'The Globalio Codex: 5,000+ flags of the world | Globalio',
+    description: 'Globalio\'s flag encyclopedia: more than 5,000 flags of countries, regions, cities, peoples, organisations and vanished states, with notes on each.',
+    canonical: `${ORIGIN}/codex/`,
+    jsonLd: codexJsonLd([['Codex', '/codex/']]),
+    body,
+  })
+}
+
 // ── build ────────────────────────────────────────────────────────────────────
 emit('/flags/', flagsHub())
 for (const flag of FLAGS) emit(`/flags/${slug(flag.code)}/`, countryPage(flag))
@@ -1278,6 +1635,16 @@ emit('/games/', gamesPage())
 for (const e of [...GAMES, ...TOOLS]) emit(`/play/${e.id}/`, gamePage(e), { sitemap: !LANDING[e.id] })
 emit('/flag-maker/', flagMakerPage())
 emit('/flag-identifier/', identifierPage())
+emit('/codex/', codexHub())
+emit('/codex/peoples/', peoplesHub())
+for (const r of ETHNIC_FLAGS.filter(hasPage)) emit(`/codex/peoples/${slug(peopleName(r.region))}/`, peoplesPage(r))
+emit('/codex/vanished-states/', vanishedHub())
+for (const r of EXTINCT_STATES) emit(`/codex/vanished-states/${slug(vanishedTitle(r.region))}/`, vanishedPage(r))
+emit('/codex/organisations/', orgsPage())
+emit('/codex/city-flags/', cityHub())
+for (const c of CITY_CONTINENTS) if (WORLD_CITY_FLAGS.some(x => COUNTRY.has(x.country) && cityContinent(x.country, COUNTRY.get(x.country).region) === c)) emit(`/codex/city-flags/${slug(c)}/`, cityPage(c))
+emit('/codex/city-flags/united-states/', usCityPage())
+emit('/codex/former-us-state-flags/', formerStatesPage())
 emit('/about/', aboutPage())
 emit('/contact/', contactPage())
 emit('/whats-new/', whatsNewPage())

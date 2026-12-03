@@ -1,7 +1,7 @@
 // Hand-written facts for the well-known gallery entries (organisations, extinct
 // states, peoples) that otherwise only get a generic descriptor. Matched by a
 // keyword appearing in the title, most-specific first.
-const CURATED_FACTS: [string, string][] = [
+export const CURATED_FACTS: [string, string][] = [
   // Organisations
   ["United Nations", "Founded in 1945 after WWII, the UN now unites 193 member states — nearly every country on Earth — under its pale-blue flag wrapped in olive branches of peace."],
   ["NATO", "A military alliance born in 1949: under Article 5, an armed attack on one member is treated as an attack on all of them."],

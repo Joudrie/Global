@@ -511,6 +511,9 @@ function AboutGlobalio() {
           historical: <a href="/historical/" style={link}>{t("historical archive")}</a>,
           identity: <a href="/identity/" style={link}>{t("identity archive")}</a>,
         })}{" "}
+        {tr("The {codex} gathers more than 5,000 flags, from peoples and cities to organisations and states that no longer exist.", {
+          codex: <a href="/codex/" style={link}>{t("Codex")}</a>,
+        })}{" "}
         {t("No sign-up needed: your progress stays on your device, and a free, optional account keeps it the same on every device.")}
       </p>
     </details>
@@ -524,7 +527,7 @@ function AboutGlobalio() {
 const WHATS_NEW = "/whats-new/"
 const SITE_LINKS: [string, string][] = [
   ["/flags/", msg("Country flags")], ["/historical/", msg("Historical flags")], ["/identity/", msg("Identity flags")],
-  ["/games/", msg("All games")], [WHATS_NEW, msg("What's new")], ["/about/", msg("About")], ["/contact/", msg("Contact")],
+  ["/codex/", msg("Codex")], ["/games/", msg("All games")], [WHATS_NEW, msg("What's new")], ["/about/", msg("About")], ["/contact/", msg("Contact")],
   ["/privacy.html", msg("Privacy")], ["/terms.html", msg("Terms")],
 ]
 function SiteLinks({ onPatchNotes }: { onPatchNotes: () => void }) {
