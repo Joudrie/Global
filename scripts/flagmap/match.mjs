@@ -7,7 +7,11 @@
 //     else by its GNIS id (P590);
 //   - a county subdivision, our "town" (GEOID "2501711000", COUSUBNS
 //     "00619396"), by its GNIS id (P590), else by its FIPS 55 code (P774,
-//     state + place: "25-11000" or "2511000").
+//     state + place: "25-11000" or "2511000");
+//   - in Canada, a census division (CDUID "3520") or census subdivision
+//     (CSDUID "3520005") by its Statistics Canada Geographic code (P3012),
+//     the same code Statistics Canada's boundary files carry. Province codes
+//     ("35") share the property; each level's code has its own length.
 
 /** Digits only. */
 export const digits = s => String(s ?? '').replace(/\D/g, '')
@@ -23,6 +27,16 @@ export function gnisKey(s) {
 export function fips55Key(s) {
   const d = digits(s)
   return d.length === 7 ? d : ''
+}
+
+/** A Statistics Canada Geographic code as Wikidata writes it (P3012: "3520005",
+ *  sometimes spaced, or as a 2021 DGUID "2021A00053520005") → the bare code
+ *  (2 digits: province, 4: census division, 7: census subdivision), or ''. */
+export function sgcKey(s) {
+  const raw = String(s ?? '').trim()
+  const dguid = raw.match(/^\d{4}[A-Z]\d{4}(\d+)$/)
+  const d = dguid ? dguid[1] : digits(raw)
+  return [2, 4, 7].includes(d.length) ? d : ''
 }
 
 /** "http://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20X.svg" → "Flag of X.svg". */
@@ -44,10 +58,10 @@ export const EXCLUDED_FILES = new Set([
 export const usableFile = file => !!file && !EXCLUDED_FILES.has(file) && !NOT_A_FLAG.test(file)
 
 /** SPARQL rows → indexes from each identifier to the items' flags.
- *  Rows: { item, id, kind: 'fips' | 'gnis' | 'f55', flag, rank }. */
+ *  Rows: { item, id, kind: 'fips' | 'gnis' | 'f55' | 'sgc', flag, rank }. */
 export function buildIndex(rows) {
   const items = new Map() // item → { item, flags: Map(file → preferred) }
-  const by = { fips: new Map(), gnis: new Map(), f55: new Map() }
+  const by = { fips: new Map(), gnis: new Map(), f55: new Map(), sgc: new Map() }
   for (const r of rows) {
     const file = commonsFile(r.flag)
     if (!usableFile(file)) continue
@@ -55,7 +69,7 @@ export function buildIndex(rows) {
     if (!it) items.set(r.item, it = { item: r.item, flags: new Map() })
     const pref = /PreferredRank$/.test(r.rank ?? '')
     it.flags.set(file, (it.flags.get(file) ?? false) || pref)
-    const key = r.kind === 'gnis' ? gnisKey(r.id) : r.kind === 'f55' ? fips55Key(r.id) : digits(r.id)
+    const key = r.kind === 'gnis' ? gnisKey(r.id) : r.kind === 'f55' ? fips55Key(r.id) : r.kind === 'sgc' ? sgcKey(r.id) : digits(r.id)
     if (!key) continue
     const m = by[r.kind]
     if (!m.has(key)) m.set(key, new Set())
@@ -97,6 +111,63 @@ export function matchTown(p, by) {
   if (viaGnis) return { ...viaGnis, via: 'GNIS' }
   const viaF55 = agree(by.f55.get(p.STATEFP + p.COUSUBFP))
   return viaF55 ? { ...viaF55, via: 'FIPS 55' } : null
+}
+
+/** A Canadian census division or subdivision (its code: CDUID or CSDUID) →
+ *  { item, file, via } or null. */
+export function matchStatcan(code, by) {
+  const m = agree(by.sgc.get(sgcKey(code)))
+  return m ? { ...m, via: 'SGC' } : null
+}
+
+// ── Statistics Canada's projected boundary files ─────────────────────────────
+
+/** A shapefile's .prj (ESRI WKT) → its Lambert conformal conic parameters, or
+ *  null when the file is in longitude and latitude already. Statistics
+ *  Canada's files are Lambert conformal conic on the GRS 1980 ellipsoid
+ *  (2021: Statistics Canada Lambert, EPSG:3347). */
+export function parsePrj(wkt) {
+  if (!/^\s*PROJCS\[/i.test(wkt)) return null
+  if (!/Lambert_Conformal_Conic/i.test(wkt)) throw new Error(`unsupported projection: ${wkt.slice(0, 120)}`)
+  const par = name => {
+    const m = wkt.match(new RegExp(`PARAMETER\\["${name}",\\s*([-\\d.eE]+)\\]`, 'i'))
+    if (!m) throw new Error(`no ${name} in the .prj`)
+    return Number(m[1])
+  }
+  const sph = wkt.match(/SPHEROID\["[^"]*",\s*([\d.]+),\s*([\d.]+)\]/i)
+  return {
+    a: sph ? Number(sph[1]) : 6378137, rf: sph ? Number(sph[2]) : 298.257222101,
+    lat1: par('Standard_Parallel_1'), lat2: par('Standard_Parallel_2'), lat0: par('Latitude_Of_Origin'),
+    lon0: par('Central_Meridian'), x0: par('False_Easting'), y0: par('False_Northing'),
+  }
+}
+
+/** Lambert conformal conic (two standard parallels, ellipsoidal; Snyder,
+ *  "Map Projections: A Working Manual", 15-1 to 15-11) → a function from
+ *  projected metres [x, y] to [longitude, latitude] in degrees. */
+export function lccInverse({ a, rf, lat1, lat2, lat0, lon0, x0, y0 }) {
+  const rad = Math.PI / 180, f = 1 / rf, e = Math.sqrt(2 * f - f * f)
+  const m = p => Math.cos(p) / Math.sqrt(1 - e * e * Math.sin(p) ** 2)
+  const t = p => Math.tan(Math.PI / 4 - p / 2) / ((1 - e * Math.sin(p)) / (1 + e * Math.sin(p))) ** (e / 2)
+  const p1 = lat1 * rad, p2 = lat2 * rad
+  const n = p1 === p2 ? Math.sin(p1) : (Math.log(m(p1)) - Math.log(m(p2))) / (Math.log(t(p1)) - Math.log(t(p2)))
+  const F = m(p1) / (n * t(p1) ** n)
+  const rho0 = a * F * t(lat0 * rad) ** n
+  const sn = Math.sign(n)
+  return ([x, y]) => {
+    const dx = x - x0, dy = rho0 - (y - y0)
+    const rho = sn * Math.hypot(dx, dy)
+    const theta = Math.atan2(sn * dx, sn * dy)
+    const tt = (rho / (a * F)) ** (1 / n)
+    let phi = Math.PI / 2 - 2 * Math.atan(tt)
+    for (let i = 0; i < 15; i++) {
+      const es = e * Math.sin(phi)
+      const next = Math.PI / 2 - 2 * Math.atan(tt * ((1 - es) / (1 + es)) ** (e / 2))
+      if (Math.abs(next - phi) < 1e-12) { phi = next; break }
+      phi = next
+    }
+    return [theta / n / rad + lon0, phi / rad]
+  }
 }
 
 // ── Layers: which flag each piece of land shows ──────────────────────────────
@@ -181,7 +252,10 @@ export function flagPlacement(rings, aspect, gap) {
 }
 
 // ── Commons file pages ───────────────────────────────────────────────────────
-const decode = s => String(s ?? '').replace(/&#95;/g, '_').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&nbsp;/g, ' ')
+const decode = s => String(s ?? '')
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+  .replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
 const htmlText = s => decode(String(s ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
 const span = (html, cls) => [...html.matchAll(new RegExp(`<span class="licensetpl&#95;${cls}"[^>]*>([\\s\\S]*?)</span>`, 'g'))].map(m => htmlText(m[1]))
 

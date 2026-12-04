@@ -1,8 +1,11 @@
-// Flag Map build: shared paths, the polite fetcher and the Census downloads.
+// Flag Map build: shared paths, the polite fetcher and the boundary downloads
+// (the US Census Bureau's and Statistics Canada's).
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import shapefile from 'shapefile'
+import { parsePrj, lccInverse } from './match.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const DIR = path.join(ROOT, 'scripts/flagmap')
@@ -55,6 +58,109 @@ export async function censusFile(name) {
     execFileSync('unzip', ['-o', '-q', zip, '-d', dir])
   }
   return path.join(dir, name)
+}
+
+// ── Statistics Canada ───────────────────────────────────────────────────────
+// The 2021 Census cartographic boundary files (land only, so coasts follow the
+// shore), Statistics Canada, Open Government Licence – Canada
+// (open.canada.ca/en/open-government-licence-canada).
+export const STATCAN = {
+  provinces: { file: 'lpr_000b21a_e', layer: 0 },     // 13 provinces and territories (PRUID "35")
+  divisions: { file: 'lcd_000b21a_e', layer: 4 },     // census divisions (CDUID "3520")
+  subdivisions: { file: 'lcsd000b21a_e', layer: 9 },  // census subdivisions (CSDUID "3520005")
+}
+const STATCAN_ZIP = 'https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/'
+// The same files as a map service: the fallback when www12 refuses the download.
+const STATCAN_REST = 'https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Cartographic_boundary_files/MapServer/'
+
+/** A Statistics Canada level ('provinces', 'divisions', 'subdivisions') as
+ *  GeoJSON features in longitude and latitude, with the files' fields (and
+ *  CDUID on every subdivision). Read from, in order:
+ *    1. STATCAN_DIR=<dir>, when set: <dir>/<level>.shp (any Lambert conformal
+ *       conic or longitude/latitude .prj), for a machine that can reach
+ *       neither source below. Not for the published map: the runner leaves it unset.
+ *    2. the 2021 shapefile, downloaded once from www12.statcan.gc.ca into the cache;
+ *    3. else the same layer from Statistics Canada's map service (geo.statcan.gc.ca),
+ *       paged, cached as GeoJSON.
+ *  `geometry: false` reads only the fields. */
+export async function statcanFeatures(level, { geometry = true } = {}) {
+  const { file, layer } = STATCAN[level]
+  let features
+  if (process.env.STATCAN_DIR) {
+    process.stderr.write(`statcan ${level}: from STATCAN_DIR (${process.env.STATCAN_DIR}), not the 2021 download\n`)
+    features = await readShapefile(path.join(process.env.STATCAN_DIR, level), geometry)
+  } else {
+    const base = path.join(CACHE, file, file)
+    const json = path.join(CACHE, `${file}.geojson`)
+    if (!fs.existsSync(base + '.shp') && !fs.existsSync(json)) {
+      try {
+        await download(STATCAN_ZIP + file + '.zip', path.join(CACHE, `${file}.zip`))
+        fs.mkdirSync(path.dirname(base), { recursive: true })
+        execFileSync('unzip', ['-o', '-q', '-j', path.join(CACHE, `${file}.zip`), '-d', path.dirname(base)])
+      } catch (e) {
+        process.stderr.write(`statcan ${file}.zip: ${e.message.slice(0, 120)}; trying the map service\n`)
+        fs.writeFileSync(json, JSON.stringify(await restLayer(layer)))
+      }
+    }
+    features = fs.existsSync(base + '.shp') ? await readShapefile(base, geometry) : JSON.parse(fs.readFileSync(json, 'utf8')).features
+  }
+  for (const f of features) {
+    const p = f.properties
+    if (p.CSDUID && !p.CDUID) p.CDUID = p.CSDUID.slice(0, 4)
+    if (p.CDUID && !p.PRUID) p.PRUID = p.CDUID.slice(0, 2)
+    if (!geometry) delete f.geometry
+  }
+  return features
+}
+
+async function download(url, to) {
+  if (fs.existsSync(to)) return
+  fs.mkdirSync(path.dirname(to), { recursive: true })
+  process.stderr.write(`download ${url}\n`)
+  const res = await fetchRetry(url, { tries: 4 })
+  fs.writeFileSync(to + '.part', Buffer.from(await res.arrayBuffer()))
+  fs.renameSync(to + '.part', to)
+}
+
+/** Every feature of a layer of the 2021 map service, in longitude and latitude. */
+async function restLayer(layer) {
+  const out = []
+  for (let offset = 0; ; offset += 200) {
+    const q = new URLSearchParams({ where: '1=1', outFields: '*', outSR: '4326', f: 'geojson', orderByFields: 'OBJECTID', resultOffset: String(offset), resultRecordCount: '200', geometryPrecision: '6' })
+    const page = await (await fetchRetry(`${STATCAN_REST}${layer}/query?${q}`, { tries: 6 })).json()
+    if (!page.features) throw new Error(`map service: ${JSON.stringify(page).slice(0, 200)}`)
+    out.push(...page.features.map(f => ({ type: 'Feature', properties: f.properties, geometry: f.geometry })))
+    process.stderr.write(`  map service layer ${layer}: ${out.length}\n`)
+    if (page.features.length < 200 && !page.properties?.exceededTransferLimit) break
+  }
+  return { type: 'FeatureCollection', features: out }
+}
+
+/** A shapefile's features in longitude and latitude (its .prj says how it's
+ *  projected), its fields decoded as UTF-8 when they are, else Windows-1252. */
+async function readShapefile(base, geometry = true) {
+  // The .cpg names the encoding; without one, records that are valid UTF-8 are UTF-8.
+  const cpg = fs.existsSync(base + '.cpg') ? fs.readFileSync(base + '.cpg', 'utf8').trim() : ''
+  let encoding = /^utf-?8$/i.test(cpg) ? 'utf-8' : 'windows-1252'
+  if (!cpg) {
+    const dbf = fs.readFileSync(base + '.dbf')
+    try { new TextDecoder('utf-8', { fatal: true }).decode(dbf.subarray(dbf.readUInt16LE(8))); encoding = 'utf-8' } catch { /* not UTF-8 */ }
+  }
+  const src = geometry ? await shapefile.open(base + '.shp', base + '.dbf', { encoding }) : await shapefile.openDbf(base + '.dbf', { encoding })
+  const prj = geometry && fs.existsSync(base + '.prj') ? parsePrj(fs.readFileSync(base + '.prj', 'utf8')) : null
+  const inv = prj ? lccInverse(prj) : null
+  const ring = r => r.map(inv)
+  const out = []
+  for (;;) {
+    const r = await src.read()
+    if (r.done) return out
+    const f = geometry ? r.value : { type: 'Feature', properties: r.value, geometry: null }
+    if (inv && f.geometry) {
+      const g = f.geometry
+      g.coordinates = g.type === 'Polygon' ? g.coordinates.map(ring) : g.coordinates.map(poly => poly.map(ring))
+    }
+    out.push(f)
+  }
 }
 
 /** Width and height of an SVG, PNG, GIF, JPEG or WebP file. */
