@@ -1,5 +1,23 @@
 // Flag Map: pure helpers shared by the build scripts (flags.mjs, geo.mjs) and
 // the tests (scripts/flagmap.test.mjs). No network, no files.
+import { geoEqualEarthRaw } from 'd3-geo'
+
+// ── The map's projection ─────────────────────────────────────────────────────
+
+/** Map units per radian of Equal Earth: about 6.4 km a unit. */
+export const MAP_SCALE = 1000
+const RAD = Math.PI / 180
+/** Longitude and latitude (degrees) → map units: Equal Earth (an equal-area
+ *  world projection), central meridian 0°, so the world is cut at the
+ *  antimeridian in the Pacific; x grows east, y south (as on screen), and
+ *  (0, 0) is where the equator meets the Greenwich meridian. One projection for
+ *  every level of every country, so adding a country never moves another.
+ *  A longitude beyond ±180° (Alaska's western Aleutians, given as −187°) carries
+ *  on past the cut, so an island chain that crosses it stays in one piece. */
+export function equalEarth(lon, lat) {
+  const [x, y] = geoEqualEarthRaw(lon * RAD, lat * RAD)
+  return [MAP_SCALE * x, -MAP_SCALE * y]
+}
 //
 // Matching: a Census area gets a Wikidata item's flag (P41) only through an
 // identifier, never a name:
@@ -12,6 +30,10 @@
 //     (CSDUID "3520005") by its Statistics Canada Geographic code (P3012),
 //     the same code Statistics Canada's boundary files carry. Province codes
 //     ("35") share the property; each level's code has its own length.
+//   - elsewhere in the Americas, a first-level division (a Mexican state, an
+//     Argentine province) by the Wikidata item Natural Earth gives it
+//     (`wikidataid`), and a Brazilian municipality (IBGE code "3550308") by
+//     its IBGE municipality code (P1585).
 
 /** Digits only. */
 export const digits = s => String(s ?? '').replace(/\D/g, '')
@@ -56,12 +78,34 @@ export const EXCLUDED_FILES = new Set([
   'Flag of Acadia.svg',                            // Madawaska's P41: the Acadian people's flag, not the town's
 ])
 export const usableFile = file => !!file && !EXCLUDED_FILES.has(file) && !NOT_A_FLAG.test(file)
+/** Areas whose Wikidata item gives another place's flag (two areas sharing one
+ *  file showed them up): the area's id → the file it must not take. */
+export const WRONG_FLAG = {
+  br1300680: 'Flag of Barcelos (Amazonas).svg',  // Boa Vista do Ramos: Barcelos's
+  br2707909: 'Bdcoru por reberth.GIF',           // Santa Luzia do Norte: Coruripe's
+  br2918100: 'Bandeira de Jarinu.jpg',           // Jeremoabo (Bahia): Jarinu's (São Paulo)
+  'PA-EM': 'Flag of Chocó.svg',                  // Panama's Emberá comarca: Colombia's Chocó department
+  'PER-591': 'Flag of Lima.svg',                 // Lima Region: the city of Lima's
+}
+
+/** An IBGE municipality code as 7 digits ("3550308"), or ''. */
+export function ibgeKey(s) {
+  const d = digits(s)
+  return d.length === 7 ? d : ''
+}
+
+/** A Wikidata item id ("Q175", or its URL) → "Q175", or ''. */
+export function qid(s) {
+  const m = String(s ?? '').match(/(Q\d+)\s*$/)
+  return m ? m[1] : ''
+}
 
 /** SPARQL rows → indexes from each identifier to the items' flags.
- *  Rows: { item, id, kind: 'fips' | 'gnis' | 'f55' | 'sgc', flag, rank }. */
+ *  Rows: { item, id, kind: 'fips' | 'gnis' | 'f55' | 'sgc' | 'wd' | 'ibge', flag, rank }
+ *  ('wd': the id is the item itself). */
 export function buildIndex(rows) {
   const items = new Map() // item → { item, flags: Map(file → preferred) }
-  const by = { fips: new Map(), gnis: new Map(), f55: new Map(), sgc: new Map() }
+  const by = { fips: new Map(), gnis: new Map(), f55: new Map(), sgc: new Map(), wd: new Map(), ibge: new Map() }
   for (const r of rows) {
     const file = commonsFile(r.flag)
     if (!usableFile(file)) continue
@@ -69,7 +113,8 @@ export function buildIndex(rows) {
     if (!it) items.set(r.item, it = { item: r.item, flags: new Map() })
     const pref = /PreferredRank$/.test(r.rank ?? '')
     it.flags.set(file, (it.flags.get(file) ?? false) || pref)
-    const key = r.kind === 'gnis' ? gnisKey(r.id) : r.kind === 'f55' ? fips55Key(r.id) : r.kind === 'sgc' ? sgcKey(r.id) : digits(r.id)
+    const key = r.kind === 'gnis' ? gnisKey(r.id) : r.kind === 'f55' ? fips55Key(r.id) : r.kind === 'sgc' ? sgcKey(r.id)
+      : r.kind === 'wd' ? qid(r.id) : r.kind === 'ibge' ? ibgeKey(r.id) : digits(r.id)
     if (!key) continue
     const m = by[r.kind]
     if (!m.has(key)) m.set(key, new Set())
@@ -118,6 +163,22 @@ export function matchTown(p, by) {
 export function matchStatcan(code, by) {
   const m = agree(by.sgc.get(sgcKey(code)))
   return m ? { ...m, via: 'SGC' } : null
+}
+
+/** A first-level division by its Natural Earth `wikidataid` → { item, file, via } or null.
+ *  `not`: items never to take a flag from (the division's own country: Natural
+ *  Earth sometimes gives a division its country's item). */
+export function matchWikidata(id, by, not = []) {
+  const q = qid(id)
+  if (!q || not.includes(q)) return null
+  const m = agree(by.wd.get(q))
+  return m ? { ...m, via: 'Wikidata' } : null
+}
+
+/** A Brazilian municipality by its IBGE code → { item, file, via } or null. */
+export function matchIbge(code, by) {
+  const m = agree(by.ibge.get(ibgeKey(code)))
+  return m ? { ...m, via: 'IBGE' } : null
 }
 
 // ── Statistics Canada's projected boundary files ─────────────────────────────
@@ -257,7 +318,7 @@ const decode = s => String(s ?? '')
   .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
   .replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
 const htmlText = s => decode(String(s ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
-const span = (html, cls) => [...html.matchAll(new RegExp(`<span class="licensetpl&#95;${cls}"[^>]*>([\\s\\S]*?)</span>`, 'g'))].map(m => htmlText(m[1]))
+const span = (html, cls) => [...html.matchAll(new RegExp(`<span class="(?:[^"]* )?licensetpl&#95;${cls}(?: [^"]*)?"[^>]*>([\\s\\S]*?)</span>`, 'g'))].map(m => htmlText(m[1]))
 
 /** A Commons file page → { title, url, licences, nonFree, author }, or null. */
 export function parseFilePage(html) {
@@ -274,13 +335,15 @@ export function parseFilePage(html) {
   }
 }
 
-/** The first licence that's free to reuse: public domain, CC0 or Creative Commons. */
+/** The first licence that's free to reuse: public domain, CC0, Creative Commons or France's Licence Ouverte. */
 export function licenceOf(info) {
   if (!info) return { ok: false, why: 'not on Wikimedia Commons' }
   if (info.nonFree) return { ok: false, why: 'non-free' }
   for (const short of info.licences) {
     if (/^(public domain|pd\b|pd-|cc0|no restrictions)/i.test(short)) return { ok: true, licence: /cc0/i.test(short) ? 'CC0' : 'Public domain' }
     if (/^cc[ -]by/i.test(short)) return { ok: true, licence: short.replace(/^CC-BY/i, 'CC BY') }
+    // France's Etalab Open Licence: free reuse with credit, like CC BY.
+    if (/^licence ouverte|^open licen[cs]e/i.test(short)) return { ok: true, licence: 'Licence Ouverte' }
   }
   return { ok: false, why: `licence "${info.licences.join(', ') || 'unknown'}"` }
 }

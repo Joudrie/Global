@@ -21,15 +21,16 @@
 // Layers: each level draws its areas with their flags, then its patches (an
 // unflagged area's flagged descendants, in their own shapes, no borders).
 // Borders are thick between counties (and census divisions), thin between
-// towns (and census subdivisions). The levels under the current one are drawn
-// dimmed around it, so a neighbour (Canada from a US state) is a tap away.
+// towns (and census subdivisions, and Brazil's municipalities). The levels
+// under the current one are drawn dimmed around it, so a neighbour (Mexico
+// from a US state) is a tap away.
 import type { AreaData, Box, LayerData } from "./types"
 import { isMouseWheel, leaveBase, leavesLevel, zoomFloor, WHEEL_GAP } from "./zoom"
 
 export type Mode = "fill" | "label"
 
-export interface Crumb { id: string; name: string; depth: number }
-export interface CardInfo { id: string; name: string; flag: string | null; credit: string[] | null; aspect: number }
+export interface Crumb { id: string; name: string; en?: string; depth: number }
+export interface CardInfo { id: string; name: string; en?: string; flag: string | null; credit: string[] | null; aspect: number }
 export interface EngineEvents {
   /** The breadcrumb below the first level: one crumb per level down (the country, the state…). */
   path(depth: number, crumbs: Crumb[]): void
@@ -47,16 +48,18 @@ const LABEL_HALO = "rgba(242, 234, 216, 0.92)"
 const DIM = 0.42          // how much a level's surroundings fade behind it
 const MAX_TEX = 2048
 const FLAG_WAIT = 1500    // how long a level waits for its flags before showing without them
-/** Border width in CSS px by level: the countries' coasts, the states and
- *  provinces, the counties and census divisions (thick: the lines a state or
- *  province view is built on) and the towns and municipalities (thin). */
+/** The first level: every country and territory (public/flagmap/geo/countries.json). */
+const FIRST = "countries"
+/** Border width in CSS px by level: the countries, their states and
+ *  provinces ("a1/…"), the counties and census divisions (thick: the lines a
+ *  state or province view is built on) and the towns and municipalities (thin). */
 const lineWidth = (key: string) =>
-  key === "na" ? 0.9 : key === "states" || key === "ca/provinces" ? 1.2 : key.startsWith("t/") || key.startsWith("ca/s/") ? 0.8 : 1.8
+  key === FIRST ? 0.9 : key.startsWith("a1/") ? 1.2 : key.startsWith("t/") || key.startsWith("ca/s/") || key.startsWith("br/m/") ? 0.8 : 1.8
 const REPEAT_TAP_MS = 350 // a second tap this soon on the same spot (a double-tap) doesn't go down again
 /** The deepest close-up: 80 times the scale at which the smallest level today
- *  (Bristol County, Rhode Island's towns, about 2.1 map units across) fits the
- *  screen. The same at every level. */
-const DEEPEST = 2.1
+ *  (Bristol County, Rhode Island's towns, about 2.3 map units of Equal Earth
+ *  across) fits the screen. The same at every level. */
+const DEEPEST = 2.3
 const CLOSE_UP = 80
 
 interface Level {
@@ -322,12 +325,12 @@ export class FlagMapEngine {
     this.kick()
   }
 
-  /** Opens on the first level (the United States and Canada), fitted to the
-   *  screen: the only time the camera is placed for you. */
+  /** Opens on the first level (the Americas), fitted to the screen: the only
+   *  time the camera is placed for you. */
   async start() {
     this.ev.busy(true)
     try {
-      const top = await this.load("na")
+      const top = await this.load(FIRST)
       await this.loadFlags(top, 1200)
       if (this.destroyed) return
       this.cam = this.fitCam(top.box)
@@ -336,8 +339,7 @@ export class FlagMapEngine {
       this.dirty = true
       this.kick()
       this.settleSoon()
-      // The states and the provinces are the only ways down from here: get them ready now, so the first tap shows them at once.
-      for (const key of new Set(top.areas.map(a => a.kids).filter(k => k !== null))) this.prefetch(key)
+      // Each level loads when it's needed: a tap's starts loading on pointerdown.
     } catch {
       this.ev.failed()
     } finally {
@@ -749,10 +751,10 @@ export class FlagMapEngine {
     else this.ev.card(this.cardOf(t.area))
   }
   private cardOf(a: AreaData): CardInfo {
-    return { id: a.id, name: a.name, flag: a.flag ? this.base + a.flag.url : null, credit: a.flag?.credit ?? null, aspect: a.flag?.aspect ?? 1.5 }
+    return { id: a.id, name: a.name, en: a.en, flag: a.flag ? this.base + a.flag.url : null, credit: a.flag?.credit ?? null, aspect: a.flag?.aspect ?? 1.5 }
   }
   private crumbs(): Crumb[] {
-    return this.stack.slice(1).map((l, i) => ({ id: l.parent!.id, name: l.parent!.name, depth: i + 1 }))
+    return this.stack.slice(1).map((l, i) => ({ id: l.parent!.id, name: l.parent!.name, en: l.parent!.en, depth: i + 1 }))
   }
 
   /** Waits for `key`'s level (the current view stays meanwhile), then hands it
@@ -1107,5 +1109,5 @@ export class FlagMapEngine {
     }
   }
   /** Set by the screen: an area's name in the player's language. */
-  labelName: (a: { id: string; name: string }) => string = a => a.name
+  labelName: (a: { id: string; name: string; en?: string }) => string = a => a.name
 }

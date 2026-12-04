@@ -1223,9 +1223,9 @@ const part: PackPart = {
   "Give {n} pulls": { one: "Dar {n} giro", other: "Dar {n} giros" },
   "Only your profile “sean” can give pulls; the server checks. A player holds up to {n}.": "Só o seu perfil “sean” pode dar giros; o servidor confere. Um jogador pode ter até {n}.",
 
-  // ── Flag Map (FlagMapScreen): the map of US and Canadian flags. Counties, towns and Canada's divisions and municipalities keep their official names. ──
+  // ── Flag Map (FlagMapScreen): the map of the Americas' flags (its first breadcrumb, "The Americas", is in games-b). Divisions without a name in the app's own lists, counties, towns and municipalities keep their official names. ──
   "Up one level": "Subir um nível",
-  "US and Canada": "EUA e Canadá",
+  "Southern Patagonian Ice Field": "Campo de Gelo Patagônico Sul",
   "Where you are": "Onde você está",
   "Map of {place}. Tap an area to go in; pinch or scroll to zoom. Zoom out past it to go up a level.": "Mapa: {place}. Toque em uma área para entrar; faça pinça ou role para dar zoom. Afaste o zoom além dela para subir um nível.",
   "The map couldn’t load": "Não foi possível carregar o mapa",

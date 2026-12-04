@@ -1,5 +1,5 @@
 // Flag Map build: shared paths, the polite fetcher and the boundary downloads
-// (the US Census Bureau's and Statistics Canada's).
+// (the US Census Bureau's, Statistics Canada's, Natural Earth's and IBGE's).
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -9,7 +9,7 @@ import { parsePrj, lccInverse } from './match.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const DIR = path.join(ROOT, 'scripts/flagmap')
-export const CACHE = path.join(DIR, '.cache')             // Census zips (gitignored)
+export const CACHE = path.join(DIR, '.cache')             // downloads (gitignored)
 export const MANIFEST = path.join(DIR, 'flags.json')       // every flag we host: source, licence, size
 export const PUBLIC = path.join(ROOT, 'public/flagmap')
 export const FLAG_DIR = path.join(PUBLIC, 'f')             // the downloaded flags
@@ -89,7 +89,7 @@ const SOURCES_2016 = [
   'statcan_statcan/Census_Recensement/census_subdivisions_2016/census_subdivisions_2016_en.gdb.zip',
   'nrcan_rncan/vector/framework_cadre/Atlas_of_Canada_1M/boundary/AC_1M_BoundaryPolygons.shp.zip',
 ]
-// statcan2016.py's libraries, pinned so every machine clips the same way.
+// statcan2016.py's and conform.py's libraries, pinned so every machine clips the same way.
 const PY_PACKAGES = ['numpy==2.4.6', 'pyogrio==0.13.0', 'shapely==2.2.0']
 
 /** A Statistics Canada level ('provinces', 'divisions', 'subdivisions') as
@@ -154,23 +154,79 @@ async function statcan2016() {
     await download(NRCAN + rel, zip, { tries: 4 })
     execFileSync('unzip', ['-o', '-q', zip, '-d', src])
   }
+  python('statcan2016.py', CACHE)
+  return dir
+}
+
+/** Runs one of this folder's Python scripts with the pinned libraries, in a
+ *  virtual environment in the cache (python3 needed): statcan2016.py, conform.py. */
+export function python(script, ...args) {
   const venv = path.join(CACHE, 'py')
   const py = path.join(venv, 'bin', 'python')
   if (!fs.existsSync(py)) {
     execFileSync('python3', ['-m', 'venv', venv], { stdio: 'inherit' })
     execFileSync(py, ['-m', 'pip', 'install', '-q', '--disable-pip-version-check', ...PY_PACKAGES], { stdio: 'inherit' })
   }
-  execFileSync(py, ['-I', path.join(DIR, 'statcan2016.py'), CACHE], { stdio: 'inherit' })
-  return dir
+  execFileSync(py, ['-I', path.join(DIR, script), ...args], { stdio: 'inherit' })
 }
 
-async function download(url, to, opts = { tries: 4 }) {
+export async function download(url, to, opts = { tries: 4 }) {
   if (fs.existsSync(to)) return
   fs.mkdirSync(path.dirname(to), { recursive: true })
   process.stderr.write(`download ${url}\n`)
   const res = await fetchRetry(url, opts)
   fs.writeFileSync(to + '.part', Buffer.from(await res.arrayBuffer()))
   fs.renameSync(to + '.part', to)
+}
+
+// ── Natural Earth ───────────────────────────────────────────────────────────
+// Country outlines (admin 0 map units: France's overseas departments and the
+// Caribbean Netherlands on their own) and first-level divisions (admin 1
+// states and provinces) outside the US and Canada, at 1:10 million. Public
+// domain (naturalearthdata.com), from Natural Earth's own CDN.
+const NATURAL_EARTH = 'https://naciscdn.org/naturalearth/10m/cultural/'
+export const NE = { units: 'ne_10m_admin_0_map_units', admin1: 'ne_10m_admin_1_states_provinces' }
+
+/** A Natural Earth 10m layer, downloaded once and unzipped into the cache.
+ *  Returns the path without extension. */
+export async function naturalEarth(name) {
+  const dir = path.join(CACHE, name)
+  const zip = path.join(CACHE, `${name}.zip`)
+  await download(NATURAL_EARTH + name + '.zip', zip)
+  if (!fs.existsSync(path.join(dir, `${name}.shp`))) {
+    fs.mkdirSync(dir, { recursive: true })
+    execFileSync('unzip', ['-o', '-q', zip, '-d', dir])
+  }
+  return path.join(dir, name)
+}
+
+// ── IBGE (Brazil) ───────────────────────────────────────────────────────────
+// Brazil's 27 federative units and 5,570 municipalities, from the Brazilian
+// Institute of Geography and Statistics' public APIs (servicodados.ibge.gov.br):
+// the names from Localidades, the shapes from Malhas (its current municipal
+// mesh, at its middle detail, which the map simplifies further anyway).
+const IBGE = 'https://servicodados.ibge.gov.br/api/'
+
+/** The 27 federative units: { id: 35, sigla: 'SP', nome: 'São Paulo' }, by code. */
+export async function ibgeStates() {
+  const file = path.join(CACHE, 'ibge', 'estados.json')
+  await download(IBGE + 'v1/localidades/estados', file)
+  return JSON.parse(fs.readFileSync(file, 'utf8')).map(e => ({ id: e.id, sigla: e.sigla, nome: e.nome })).sort((a, b) => a.id - b.id)
+}
+
+/** Every municipality: { id: '3550308', nome: 'São Paulo', uf: 35 }. */
+export async function ibgeMunicipalities() {
+  const file = path.join(CACHE, 'ibge', 'municipios.json')
+  await download(IBGE + 'v1/localidades/municipios', file)
+  return JSON.parse(fs.readFileSync(file, 'utf8')).map(m => ({ id: String(m.id), nome: m.nome, uf: Number(String(m.id).slice(0, 2)) }))
+}
+
+/** One federative unit's municipalities as GeoJSON in longitude and latitude,
+ *  each with `codarea` (its 7-digit code). */
+export async function ibgeMesh(uf) {
+  const file = path.join(CACHE, 'ibge', `malha-${uf}.geojson`)
+  await download(`${IBGE}v3/malhas/estados/${uf}?formato=application/vnd.geo+json&intrarregiao=municipio&qualidade=intermediaria`, file)
+  return JSON.parse(fs.readFileSync(file, 'utf8'))
 }
 
 /** Every feature of a layer of the 2021 map service, in longitude and latitude. */
@@ -189,7 +245,7 @@ async function restLayer(layer) {
 
 /** A shapefile's features in longitude and latitude (its .prj says how it's
  *  projected), its fields decoded as UTF-8 when they are, else Windows-1252. */
-async function readShapefile(base, geometry = true) {
+export async function readShapefile(base, geometry = true) {
   // The .cpg names the encoding; without one, records that are valid UTF-8 are UTF-8.
   const cpg = fs.existsSync(base + '.cpg') ? fs.readFileSync(base + '.cpg', 'utf8').trim() : ''
   let encoding = /^utf-?8$/i.test(cpg) ? 'utf-8' : 'windows-1252'
@@ -238,7 +294,9 @@ export function imageSize(file) {
   const s = b.toString('utf8', 0, Math.min(b.length, 4000))
   const tag = s.match(/<svg\b[^>]*>/i)?.[0]
   if (tag) {
-    const num = a => { const m = tag.match(new RegExp(`\\b${a}\\s*=\\s*["']\\s*([\\d.]+)\\s*(px)?\\s*["']`)); return m ? Number(m[1]) : NaN }
+    // "700", "1e3", "297mm": in px (only the proportions matter).
+    const UNIT = { '': 1, px: 1, pt: 4 / 3, pc: 16, mm: 96 / 25.4, cm: 96 / 2.54, in: 96 }
+    const num = a => { const m = tag.match(new RegExp(`\\b${a}\\s*=\\s*["']\\s*([\\d.]+(?:e\\d+)?)\\s*(px|pt|pc|mm|cm|in)?\\s*["']`)); return m ? Number(m[1]) * UNIT[m[2] ?? ''] : NaN }
     const vb = tag.match(/viewBox\s*=\s*["']\s*([-\d.e]+)[\s,]+([-\d.e]+)[\s,]+([\d.e]+)[\s,]+([\d.e]+)/i)
     let w = num('width'), h = num('height')
     if (vb && (!(w > 0) || !(h > 0))) { w = Number(vb[3]); h = Number(vb[4]) }
