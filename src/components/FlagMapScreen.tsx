@@ -11,10 +11,13 @@ import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
  * Flag Map: the United States and Canada, with every area's real flag glued
  * onto its land. Tap to go down: the two countries, then the states (a
  * state's counties, a county's towns) or the provinces and territories (a
- * province's census divisions, a division's municipalities); zoom out past
- * the fit (pinch, wheel, −), the breadcrumb or Back to go up. Levels switch at once, with no animation. Not a game: no score. The map
- * is drawn by src/flagmap/engine.ts (WebGL); its data is public/flagmap/
- * (scripts/flagmap/).
+ * province's census divisions, a division's municipalities); zoom out well
+ * past where you came in (pinch, wheel, −), the breadcrumb or Back to go up.
+ * The map is yours to move: drag, scroll or zoom anywhere over the whole map
+ * at any level, and a tap, the breadcrumb or Back change only which level is
+ * shown, at once, never where the map is (only the first view is fitted).
+ * Not a game: no score. The map is drawn by src/flagmap/engine.ts (WebGL);
+ * its data is public/flagmap/ (scripts/flagmap/).
  */
 
 const MODE_KEY = "globalio_flagmap_mode"
