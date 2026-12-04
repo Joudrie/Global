@@ -1,5 +1,5 @@
 // Flag Map (components/FlagMapScreen.tsx): matching Census, Statistics
-// Canada, Natural Earth, IBGE, CBS, swisstopo and OCHA areas to their Wikidata flags
+// Canada, Natural Earth, IBGE, CBS, swisstopo, OCHA and MLIT areas to their Wikidata flags
 // (scripts/flagmap/match.mjs), the projection, where each flag is glued, and
 // the data the screen loads (public/flagmap/, written by
 // scripts/flagmap/flags.mjs and geo.mjs).
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { feature } from 'topojson-client'
 import {
   gnisKey, fips55Key, sgcKey, ibgeKey, cbsKey, bfsKey, isoKey, qid, commonsFile, usableFile, buildIndex, pickFlag, matchCounty, matchTown, matchStatcan,
-  matchWikidata, matchIbge, matchIso, matchCbs, matchBfs, ringBox, landmassGroups, coverRect, flagPlacement, parseFilePage, licenceOf, flagPatches,
+  matchWikidata, matchIbge, matchIso, matchCbs, matchBfs, matchDantai, dantaiKey, ringBox, landmassGroups, coverRect, flagPlacement, parseFilePage, licenceOf, flagPatches,
   parsePrj, lccInverse, lv95Inverse, equalEarth,
 } from './flagmap/match.mjs'
 import { LEAVE_AT, leaveBase, leavesLevel, zoomFloor, isMouseWheel } from '../src/flagmap/zoom.ts'
@@ -26,6 +26,7 @@ const { UNITS } = await import('./flagmap/world.mjs')
 const { AMERICAS } = await import('./flagmap/americas.mjs')
 const { EUROPE } = await import('./flagmap/europe.mjs')
 const { AFRICA, AFRICA_APP_CODE } = await import('./flagmap/africa.mjs')
+const { ASIA, ASIA_APP_CODE } = await import('./flagmap/asia.mjs')
 
 const FP = 'http://commons.wikimedia.org/wiki/Special:FilePath/'
 /** A division's or region's id: its ISO 3166-2 code, Natural Earth's own code, or OCHA's p-code. */
@@ -124,6 +125,19 @@ test('a region matches by its ISO 3166-2 code, a Dutch municipality by its CBS c
   assert.equal(matchBfs('262', by), null)
 })
 
+test("a Japanese municipality matches by its local government code, Wikidata's with its check digit", () => {
+  assert.equal(dantaiKey('131016'), '13101', "Wikidata's dantai code (P429) carries a check digit")
+  assert.equal(dantaiKey('13101'), '13101', "MLIT's code as it is")
+  assert.equal(dantaiKey('1310'), '')
+  const by = buildIndex([
+    row('jp', 'Q214051', '131016', 'Flag of Chiyoda, Tokyo.svg'),
+    row('jp', 'Q38283', '141003', 'Flag of Yokohama, Kanagawa.svg'),
+  ])
+  assert.deepEqual(matchDantai('13101', by), { item: 'Q214051', file: 'Flag of Chiyoda, Tokyo.svg', via: 'dantai code' })
+  assert.deepEqual(matchDantai('14100', by), { item: 'Q38283', file: 'Flag of Yokohama, Kanagawa.svg', via: 'dantai code' }, 'a designated city by its own code, its wards joined')
+  assert.equal(matchDantai('13102', by), null)
+})
+
 test("swisstopo's LV95 files come back to longitude and latitude", () => {
   const wkt = 'PROJCS["CH1903+_LV95",GEOGCS["GCS_CH1903+",DATUM["D_CH1903+",SPHEROID["Bessel_1841",6377397.155,299.1528128]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Hotine_Oblique_Mercator_Azimuth_Center"],PARAMETER["False_Easting",2600000.0],PARAMETER["False_Northing",1200000.0],PARAMETER["Scale_Factor",1.0],PARAMETER["Azimuth",90.0],PARAMETER["Longitude_Of_Center",7.439583333333333],PARAMETER["Latitude_Of_Center",46.95240555555556],UNIT["Meter",1.0]]'
   assert.deepEqual(parsePrj(wkt), { kind: 'lv95' })
@@ -173,6 +187,8 @@ test('a Commons file page gives its file, licence and author; only free licences
   const lo = parseFilePage(page('x').replace('<span class="licensetpl&#95;short">x</span>', '<span class="licensetpl&#95;long licensetpl&#95;short" style="display: none">Licence Ouverte</span>'))
   assert.deepEqual(lo.licences, ['Licence Ouverte'])
   assert.deepEqual(licenceOf(lo), { ok: true, licence: 'Licence Ouverte' })
+  // Oman's Open Government Licence (its national flag).
+  assert.deepEqual(licenceOf(parseFilePage(page('OGL-om 1.0'))), { ok: true, licence: 'OGL-om 1.0' })
 })
 
 test('an item with several current flags gives its preferred one', () => {
@@ -206,9 +222,9 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
   assert.ok(entries.length > 0, 'scripts/flagmap/flags.json is empty: run scripts/flagmap/flags.mjs')
   const files = new Set()
   const kindOf = id => /^\d{5}$/.test(id) ? 'county' : /^\d{10}$/.test(id) ? 'town' : /^ca\d{4}$/.test(id) ? 'division' : /^ca\d{7}$/.test(id) ? 'subdivision'
-    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4})$/.test(id) ? 'municipality' : DIVISION_ID.test(id) ? 'region' : null
+    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5})$/.test(id) ? 'municipality' : DIVISION_ID.test(id) ? 'region' : null
   // (A division's flag is its Wikidata item's; in Africa, failing that, the one the app's own lists give it.)
-  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], division: ['SGC'], subdivision: ['SGC'], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS'] }
+  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], division: ['SGC'], subdivision: ['SGC'], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code'] }
   for (const [geoid, m] of entries) {
     assert.ok(kindOf(geoid), geoid)
     assert.equal(m.kind, kindOf(geoid), geoid)
@@ -219,13 +235,15 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
     assert.ok(m.w > 0 && m.h > 0, `${geoid}: size`)
     if (m.file.endsWith('.webp')) assert.deepEqual(imageSize(file), { w: m.w, h: m.h }, `${geoid}: ${m.file}'s size`)
     assert.match(m.commons, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, geoid)
-    assert.match(m.licence, /^(Public domain|CC0|CC BY(-SA)? [\d.]+( [A-Za-z-]+)?|Licence Ouverte)$/, `${geoid}: licence ${m.licence}`)
+    assert.match(m.licence, /^(Public domain|CC0|CC BY(-SA)? [\d.]+( [A-Za-z-]+)?|Licence Ouverte|OGL-[a-z]{2} [\d.]+)$/, `${geoid}: licence ${m.licence}`)
     if (m.via !== 'app' || m.wikidata) assert.match(m.wikidata, /^Q\d+$/, geoid)
     if (m.kind === 'region' && m.via === 'app') assert.ok(AFRICA.some(u => geoid.startsWith(u.id.toUpperCase())), `${geoid}: the app's flag, for Africa only`)
     assert.ok(VIA[m.kind].includes(m.via), `${geoid}: via ${m.via}`)
     if (m.via === 'CBS') assert.match(geoid, /^nl/, geoid)
     if (m.via === 'BFS') assert.match(geoid, /^ch/, geoid)
     if (m.via === 'IBGE') assert.match(geoid, /^br/, geoid)
+    if (m.via === 'dantai code') assert.match(geoid, /^jp/, geoid)
+    if (m.via === 'ISO 3166-2') assert.ok([...AFRICA, ...ASIA].some(u => geoid.startsWith(u.id.toUpperCase())) || UNITS.some(u => u.regions?.names[geoid]), `${geoid}: by ISO code in Africa and Asia, or a region`)
     files.add(path.basename(m.file))
   }
   // Nothing in public/flagmap/f/ that no area uses.
@@ -285,11 +303,11 @@ function checkAreas(rel, list, flagOf) {
 
 const boxOf = a => a.polys.reduce((b, p) => { const r = ringBox(p[0]); return [Math.min(b[0], r[0]), Math.min(b[1], r[1]), Math.max(b[2], r[2]), Math.max(b[3], r[3])] }, [Infinity, Infinity, -Infinity, -Infinity])
 
-test('the first level: every country and territory of the Americas, Europe and Africa, each with its national flag', () => {
+test('the first level: every country and territory of the Americas, Europe, Africa and Asia, each with its national flag', () => {
   const topo = checkLevel('countries.json', { flagOf: p => MANIFEST[p.id]?.file ?? null })
   const areas = areasOf(topo)
   assert.deepEqual([...new Set(areas.map(a => a.p.id))], UNITS.map(u => u.id), 'every unit, in order')
-  assert.deepEqual(UNITS.map(u => u.id), [...AMERICAS, ...EUROPE, ...AFRICA].map(u => u.id), 'the Americas, then Europe, then Africa')
+  assert.deepEqual(UNITS.map(u => u.id), [...AMERICAS, ...EUROPE, ...AFRICA, ...ASIA].map(u => u.id), 'the Americas, then Europe, Africa and Asia')
   assert.equal(new Set(UNITS.map(u => u.id)).size, UNITS.length, 'one unit per id')
   for (const u of UNITS) {
     const a = areas.find(x => x.p.id === u.id)
@@ -330,7 +348,7 @@ test('Europe on the first level: every country and territory, microstates and Cr
   const ids = new Set(areas.map(a => a.p.id))
   for (const id of ['de', 'fr', 'gb', 'it', 'es', 'pt', 'nl', 'be', 'ch', 'at', 'pl', 'ua', 'ru', 'tr', 'cy', 'ge', 'am', 'az', 'is', 'no', 'se', 'fi', 'xk',
     'va', 'mc', 'sm', 'li', 'ad', 'mt', 'fo', 'gi', 'ax', 'im', 'je', 'gg', 'sj']) assert.ok(ids.has(id), id)
-  assert.ok(!ids.has('kz'), 'Kazakhstan waits for Asia')
+  assert.ok(ids.has('kz') && ASIA.some(u => u.id === 'kz') && !EUROPE.some(u => u.id === 'kz'), "Kazakhstan is Asia's")
   // Each with its own flag; Svalbard and Jan Mayen fly Norway's, Akrotiri and Dhekelia the Union Flag.
   const flag = id => areas.find(a => a.p.id === id).p.f
   for (const id of ['va', 'mc', 'sm', 'li', 'ad', 'mt', 'fo', 'gi', 'ax', 'im', 'je', 'gg', 'xk']) assert.ok(flag(id), `${id}: its own flag`)
@@ -369,7 +387,7 @@ test("every country's first-level divisions: flags from flags.json (Wikidata), o
     for (const { p } of areas) {
       assert.match(p.id, DIVISION_ID, `${rel}: ${p.id}`)
       // Brazil's states, the Dutch provinces and the Swiss cantons lead to their municipalities; a region to its divisions.
-      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/[A-Z]{2}-[A-Z0-9]{1,3}$/ : null)
+      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
       if (!deeper) assert.equal(p.k, undefined, `${rel}: ${p.id}: the last level`)
       else if (p.k) assert.match(p.k, deeper, `${rel}: ${p.id}`)
     }
@@ -585,12 +603,121 @@ test("Africa's divisions: today's, from Natural Earth or OCHA, and a tap deeper 
   for (const [id, code] of Object.entries(AFRICA_APP_CODE)) if (code) assert.ok(appCodes.has(code), `${id}: ${code}`)
 })
 
-test("the place card credits OCHA's boundaries, by the country, with the dataset's licence", () => {
+test("the place card credits OCHA's boundaries, by the country, with the dataset's licence, and MLIT's", () => {
   const src = read('src/components/FlagMapScreen.tsx')
-  for (const u of AFRICA.filter(u => u.cod)) {
-    assert.match(src, new RegExp(`${u.id.toUpperCase()}: \\["${u.cod.source.replace(/[()]/g, '\\$&')}", "${u.cod.file.slice(0, 3)}"\\]`), u.id)
+  for (const u of [...AFRICA, ...ASIA].filter(u => u.cod)) {
+    const licence = u.cod.licence ? `, "${u.cod.licence}"` : ''
+    assert.match(src, new RegExp(`${u.id.toUpperCase()}: \\["${u.cod.source.replace(/[()]/g, '\\$&')}", "${u.cod.file.slice(0, 3)}"${licence}\\]`), u.id)
   }
   assert.match(src, /CC BY-IGO/)
+  // Kazakhstan's are UNHCR's from OpenStreetMap: ODbL, OpenStreetMap credited.
+  assert.match(src, /KZ: \["UNHCR and OpenStreetMap contributors", "kaz", "ODbL"\]/)
+  // Japan's: MLIT's National Land Numerical Information, CC BY 4.0.
+  assert.match(src, /\(jp\\d\|JP-\)\/\.test\(card\.id\) \? \["MLIT National Land Numerical Information · CC BY 4\.0"/)
+})
+
+test('Asia on the first level: every country and territory, each in its national flag; disputed places as they are held, plain where claimed', () => {
+  const areas = areasOf(geo('countries.json'))
+  const ids = new Set(areas.map(a => a.p.id))
+  // The UN's Asian members Europe doesn't already have (Turkey, Cyprus, the Caucasus, Russia), Palestine and Taiwan.
+  const COUNTRIES = ['sy', 'lb', 'il', 'ps', 'jo', 'iq', 'kw', 'sa', 'bh', 'qa', 'ae', 'om', 'ye', 'kz', 'uz', 'tm', 'kg', 'tj', 'ir', 'af', 'pk', 'in',
+    'np', 'bt', 'bd', 'lk', 'mv', 'cn', 'mn', 'kp', 'kr', 'jp', 'mm', 'th', 'la', 'kh', 'vn', 'my', 'sg', 'bn', 'id', 'tl', 'ph', 'tw']
+  assert.equal(COUNTRIES.length, 44)
+  const at = id => areas.find(a => a.p.id === id)
+  for (const id of [...COUNTRIES, 'hk', 'mo']) assert.ok(at(id)?.p.f, `${id}: in its flag`)
+  // Hong Kong and Macau in their own flags, not China's; Taiwan in its own.
+  for (const id of ['hk', 'mo', 'tw']) assert.notEqual(at(id).p.f, at('cn').p.f, id)
+  // Disputed and claimed by both sides, held by one: plain land, no flag, no divisions.
+  for (const id of ['xg', 'xj', 'xs']) { assert.ok(ids.has(id), id); assert.equal(at(id).p.f, undefined, id); assert.equal(at(id).p.k, undefined, id) }
+  // Kashmir as it is held: Srinagar and Leh India's, Gilgit and Muzaffarabad Pakistan's, Aksai Chin China's.
+  for (const [id, lon, lat, where] of [['in', 74.8, 34.08, 'Srinagar'], ['in', 77.58, 34.16, 'Leh'], ['pk', 74.3, 35.92, 'Gilgit'], ['pk', 73.47, 34.37, 'Muzaffarabad'],
+    ['cn', 79.5, 35.2, 'Aksai Chin'], ['in', 93.6, 27.1, 'Itanagar'], ['xs', 77.1, 35.4, 'the Siachen Glacier'],
+    ['xg', 35.69, 32.99, 'Katzrin, on the Golan Heights'], ['xj', 35.235, 31.778, "Jerusalem's Old City"], ['ps', 35.2, 31.9, 'Ramallah'], ['ps', 34.45, 31.5, 'Gaza'],
+    ['il', 34.78, 32.08, 'Tel Aviv'], ['iq', 44.01, 36.19, 'Erbil, in the Kurdistan Region'], ['kz', 63.3, 45.6, 'Baikonur'], ['tw', 121.56, 25.04, 'Taipei'],
+    ['hk', 114.17, 22.3, 'Kowloon'], ['ye', 53.8, 12.5, 'Socotra'], ['jp', 139.7, 35.68, 'Tokyo']]) {
+    assert.ok(contains(at(id), lon, lat), `${where}: ${id}`)
+  }
+  for (const [id, lon, lat, where] of [['il', 35.69, 32.99, 'the Golan Heights'], ['il', 35.235, 31.778, 'East Jerusalem'], ['cn', 114.17, 22.3, 'Hong Kong'],
+    ['jp', 145.9, 44.0, 'Kunashir, held by Russia']]) {
+    assert.ok(!contains(at(id), lon, lat), `${where}: not ${id}`)
+  }
+})
+
+test("Asia's divisions: today's, from Natural Earth, OCHA and MLIT, and a tap deeper in Japan, the Philippines, Sri Lanka and the Kurdistan Region", () => {
+  const level = rel => areasOf(checkLevel(rel, { flagOf: p => MANIFEST[p.id]?.file ?? null })).map(a => a.p)
+  const count = (rel, n, what) => { const l = level(rel); assert.equal(l.length, n, `${rel}: ${what}`); return l }
+  const india = count('a1/in.json', 36, "India's 28 states and 8 union territories")
+  for (const id of ['IN-LA', 'IN-JK', 'IN-DH', 'IN-TG']) assert.ok(india.some(p => p.id === id), id)
+  count('a1/id.json', 38, "Indonesia's 38 provinces (four new in Papua since 2022)")
+  count('a1/vn.json', 34, "Vietnam's 34 provinces and cities since 2025")
+  count('a1/pk.json', 7, "Pakistan's provinces and territories (the tribal areas in Khyber Pakhtunkhwa)")
+  count('a1/kz.json', 20, "Kazakhstan's 17 regions and 3 cities since 2022")
+  count('a1/cn.json', 31, "China's 31 provinces, autonomous regions and municipalities (Taiwan, Hong Kong and Macau on their own)")
+  count('a1/ir.json', 31, "Iran's provinces")
+  count('a1/sa.json', 13, "Saudi Arabia's regions")
+  count('a1/th.json', 77, "Thailand's provinces")
+  count('a1/mm.json', 15, "Myanmar's regions, states and Naypyidaw")
+  count('a1/kr.json', 17, "South Korea's provinces and cities")
+  count('a1/bd.json', 8, "Bangladesh's divisions")
+  count('a1/np.json', 7, "Nepal's provinces")
+  count('a1/ye.json', 22, "Yemen's governorates")
+  count('a1/ps.json', 16, "Palestine's governorates")
+  count('a1/bh.json', 4, "Bahrain's governorates")
+  const regions = (rel, n, total, below) => {
+    const list = count(rel, n, 'regions')
+    let kids = 0
+    for (const p of list) {
+      if (!p.k) continue
+      assert.equal(p.k, `a2/${p.id}`)
+      for (const c of level(`${p.k}.json`)) { kids++; assert.match(c.id, below, `${p.k}: ${c.id}`); assert.equal(c.k, undefined) }
+    }
+    assert.equal(kids, total, `${rel}: ${total} below`)
+    return list
+  }
+  regions('a1/ph.json', 18, 88, /^PH-[A-Z]{3}$|^PH\d{5}$/) // 82 provinces, Metro Manila's 4 districts, Isabela City and the Special Geographic Area
+  regions('a1/lk.json', 9, 25, /^LK-\d\d$/)
+  const iq = regions('a1/iq.json', 16, 3, /^IQ-[A-Z]{2}$/)
+  assert.equal(iq.find(p => p.id === 'IQ-KR').n, 'Kurdistan Region')
+  // The disputed places Israel holds are cut out of its districts too.
+  const il = areasOf(geo('a1/il.json'))
+  assert.ok(!il.some(a => contains(a, 35.69, 32.99)), 'the Golan Heights in no Israeli district')
+  // Every OCHA division keeps to its country: the lists in asia.mjs name every one in the file (conform.py checks), once.
+  for (const u of ASIA.filter(u => u.cod)) {
+    for (const id of Object.values(u.cod.divisions).map(d => d[0])) {
+      assert.match(id, DIVISION_ID, `${u.id}: ${id}`)
+      assert.ok(id.startsWith(u.id.toUpperCase()), `${u.id}: ${id}`)
+    }
+    assert.ok(u.cod.url.startsWith('https://data.humdata.org/dataset/') && u.cod.url.endsWith(u.cod.file), `${u.id}: pinned`)
+  }
+  for (const [id, code] of Object.entries(ASIA_APP_CODE)) if (code) assert.ok(read('src/data/challenges.ts').includes(`code: "${code}"`), `${id}: ${code}`)
+})
+
+test("Japan: 47 prefectures (MLIT's, their union), then their 1,741 municipalities, by local government code", () => {
+  const prefs = areasOf(checkLevel('a1/jp.json', { flagOf: p => MANIFEST[p.id]?.file ?? null })).map(a => a.p)
+  assert.equal(prefs.length, 47)
+  let municipalities = 0
+  const all = new Map()
+  for (const p of prefs) {
+    assert.match(p.id, /^JP-\d\d$/)
+    assert.equal(p.k, `jp/m/${p.id.slice(3)}`)
+    for (const a of areasOf(checkLevel(`${p.k}.json`, { flagOf: q => MANIFEST[q.id]?.file ?? null }))) {
+      municipalities++
+      assert.match(a.p.id, new RegExp(`^jp${p.id.slice(3)}\\d{3}$`), a.p.id)
+      assert.equal(a.p.k, undefined, `${a.p.n}: the last level`)
+      all.set(a.p.id, a)
+    }
+  }
+  assert.equal(municipalities, 1741, "the 1,741 municipalities, Tokyo's 23 special wards among them, a designated city's wards in their city")
+  assert.equal(all.get('jp13101').p.n, 'Chiyoda')
+  assert.equal(all.get('jp14100').p.n, 'Yokohama', 'a designated city is one municipality')
+  assert.ok(!all.has('jp14101'), "not its wards")
+  // The southern Kurils, held by Russia, are in no municipality; nor is Takeshima (Liancourt Rocks), held by South Korea.
+  for (const code of ['01695', '01696', '01697', '01698', '01699', '01700']) assert.ok(!all.has('jp' + code), code)
+  assert.ok(!contains(all.get('jp32528'), 131.87, 37.24), 'Takeshima is not in Okinoshima')
+  assert.ok(!contains(all.get('jp01223'), 146.65, 43.5), 'the Habomai islets are not in Nemuro')
+  // Most have their own flag.
+  const flagged = [...all.values()].filter(a => a.p.f).length
+  assert.ok(flagged > 1400, `${flagged} municipalities in their flags`)
 })
 
 test('the states: all 50 and DC, each with the state flag the app already hosts', () => {
@@ -788,8 +915,9 @@ test('flag lookup: Massachusetts flags land on the right areas', () => {
 
 test('the map loads small: the first level alone, each deeper one on demand', () => {
   const kb = rel => fs.statSync(path.join(GEO, rel)).size / 1024
-  assert.ok(kb('countries.json') < 305, `countries.json ${kb('countries.json')} KB`)
-  for (const f of fs.readdirSync(path.join(GEO, 'a1'))) assert.ok(kb(`a1/${f}`) < (['us.json', 'ca.json', 'ru.json'].includes(f) ? 350 : 250), `a1/${f}`)
+  assert.ok(kb('countries.json') < 445, `countries.json ${kb('countries.json')} KB`)
+  for (const f of fs.readdirSync(path.join(GEO, 'a1'))) assert.ok(kb(`a1/${f}`) < (['us.json', 'ca.json', 'ru.json', 'jp.json'].includes(f) ? 350 : 250), `a1/${f}`)
+  for (const f of fs.readdirSync(path.join(GEO, 'jp/m'))) assert.ok(kb(`jp/m/${f}`) < 310, `jp/m/${f}`)
   for (const dir of ['a2', 'nl/m', 'ch/m']) for (const f of fs.readdirSync(path.join(GEO, dir))) assert.ok(kb(`${dir}/${f}`) < 250, `${dir}/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'br/m'))) assert.ok(kb(`br/m/${f}`) < 410, `br/m/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'c'))) assert.ok(kb(`c/${f}`) < 250, `c/${f}`)
@@ -820,7 +948,7 @@ test('Flag Map is a tool on Play, next to Flag Studio', async () => {
   // The tile shows the world so far, each country in its own flag, all of them files the site serves.
   const { FLAG_MAP_PARTS } = await import(path.join(ROOT, 'src/data/flagMapPoster.ts'))
   const flags = new Set(FLAG_MAP_PARTS.map(p => p.flag))
-  for (const id of ['us', 'ca', 'mx', 'br', 'ar', 'gb', 'fr', 'de', 'it', 'es', 'ru', 'ng', 'za', 'eg', 'cd']) assert.ok(flags.has('/' + MANIFEST[id].file), id)
+  for (const id of ['us', 'ca', 'mx', 'br', 'ar', 'gb', 'fr', 'de', 'it', 'es', 'ru', 'ng', 'za', 'eg', 'cd', 'cn', 'in', 'jp', 'id', 'sa', 'kz']) assert.ok(flags.has('/' + MANIFEST[id].file), id)
   for (const f of flags) assert.ok(fs.existsSync(path.join(ROOT, 'public', f)), f)
-  assert.ok(read('src/data/flagMapPoster.ts').length < 17000, 'the tile art stays small (three continents: about 6 KB as sent)')
+  assert.ok(read('src/data/flagMapPoster.ts').length < 21000, 'the tile art stays small (four continents: about 7 KB as sent)')
 })

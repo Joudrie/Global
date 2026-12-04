@@ -16,21 +16,27 @@
 //     its provinces being the union of their municipalities;
 //   - Switzerland: swisstopo's swissBOUNDARIES3D municipalities, its cantons
 //     likewise;
-//   - much of Africa (africa.mjs → `cod`): the first-level divisions of
-//     OCHA's common operational datasets (COD-AB, data.humdata.org, CC BY-IGO),
-//     each from the country's own office, where Natural Earth's are out of
-//     date, clipped to Natural Earth's outline of the country (conform.py);
+//   - Japan: MLIT's National Land Numerical Information administrative areas
+//     (N03, 2026, CC BY 4.0: japan.py), its prefectures being the union of
+//     their municipalities;
+//   - much of Africa and Asia (africa.mjs, asia.mjs → `cod`): the first-level
+//     divisions of OCHA's common operational datasets (COD-AB,
+//     data.humdata.org, CC BY-IGO), each from the country's own office, where
+//     Natural Earth's are out of date, clipped to Natural Earth's outline of the
+//     country (conform.py);
 //   - everywhere else: Natural Earth's 1:10m admin 0 map units (the countries
 //     and territories) and admin 1 states and provinces (public domain,
 //     naciscdn.org), fitted to the Census's, IBGE's, CBS's and swisstopo's
 //     borders where they meet (conform.py, with Python: no slivers along the
 //     Rio Grande or Brazil's or Switzerland's borders), and, where they're
-//     finer than the level that matters, dissolved into regions (europe.mjs).
+//     finer than the level that matters, dissolved into regions (europe.mjs);
+//     the Golan Heights and East Jerusalem are Natural Earth's disputed areas
+//     (asia.mjs).
 //
 // Writes public/flagmap/geo/:
 //   countries.json       the first level: every country and territory so far,
-//                        the Americas, Europe and Africa (world.mjs → UNITS),
-//                        each with its flag
+//                        the Americas, Europe, Africa and Asia (world.mjs →
+//                        UNITS), each with its flag
 //   a1/<cc>.json         a country's first-level divisions ("a1/mx": Mexico's
 //                        states; "a1/us": the 50 states and DC, with the
 //                        app's state flags; "a1/ca": the 13 provinces and
@@ -45,6 +51,7 @@
 //   br/m/<UF>.json       one Brazilian state's municipalities ("br/m/35": São Paulo's)
 //   nl/m/<XX>.json       one Dutch province's municipalities ("nl/m/NH": North Holland's)
 //   ch/m/<XX>.json       one Swiss canton's municipalities ("ch/m/ZH": Zurich's)
+//   jp/m/<NN>.json       one Japanese prefecture's municipalities ("jp/m/13": Tokyo's)
 // Each is TopoJSON, simplified for the zoom it's seen at and quantized. Every
 // area carries its id, its name, its flag (scripts/flagmap/flags.json, from
 // flags.mjs), where the flag is glued (one rectangle in map units per
@@ -55,7 +62,8 @@
 // 3166-2 code: "IT-25"); US
 // Census GEOIDs ("25", "25017", "2501711000"); "ca" + Statistics Canada's code
 // ("ca35", "ca3520005"); "br" + IBGE's municipality code ("br3550308"); "nl" +
-// CBS's ("nl0363"); "ch" + the BFS number ("ch261"). None can meet another.
+// CBS's ("nl0363"); "ch" + the BFS number ("ch261"); "jp" + the local government
+// code ("jp13101"). None can meet another.
 // Layers (match.mjs → flagPatches): an area without a flag shows its flagged
 // descendants through it, so each file also has a second object, `patches`:
 // those descendants' shapes and flags, each with `p`, the id of the area it
@@ -77,8 +85,8 @@ import { topology } from 'topojson-server'
 import { presimplify, simplify, filter, planarRingArea } from 'topojson-simplify'
 import { feature, quantize } from 'topojson-client'
 import polylabel from 'polylabel'
-import { ROOT, CACHE, MANIFEST, GEO_DIR, TOWN_STATES, STATE_FIPS, NE, censusFile, statcanFeatures, naturalEarth, ibgeStates, ibgeMesh, ibgeMunicipalities, cbsLayer, swissTerritories, hdxFile, readShapefile, python, imageSize } from './common.mjs'
-import { flagPlacement, flagPatches, licenceOf, equalEarth } from './match.mjs'
+import { ROOT, CACHE, MANIFEST, GEO_DIR, TOWN_STATES, STATE_FIPS, NE, censusFile, statcanFeatures, naturalEarth, ibgeStates, ibgeMesh, ibgeMunicipalities, cbsLayer, swissTerritories, hdxFile, japanFiles, readShapefile, python, imageSize } from './common.mjs'
+import { flagPlacement, flagPatches, licenceOf, equalEarth, ringBox } from './match.mjs'
 import { UNITS, NATIONAL, worldAdmin1, RENAMED, APP_CODE } from './world.mjs'
 
 const r4 = v => Math.round(v * 1e4) / 1e4
@@ -175,9 +183,28 @@ function build(features, detail = 1, patches = [], floor = false, maxQ = 1e5) {
   // Points of a finer area's arcs weigh more, so the one threshold keeps more of
   // them; and every arc keeps its three most telling points, so no island
   // collapses to nothing before the speck filter has weighed it.
+  // Around a small, compact area (with `floor`: Singapore, Bahrain, a
+  // microstate), every coast within its own width is kept as finely as the
+  // area itself (Malaysia's across the strait from Singapore), so a coarse
+  // coast never crosses it. (Island chains strewn over the sea are left out:
+  // their box is no longer small.)
+  const nearSmall = floor ? features.map((f, i) => {
+    if (!(epsOf[i] < eps)) return null
+    const bx = bboxOf([f]), m = Math.max(bx[2] - bx[0], bx[3] - bx[1])
+    return m < size / 200 ? [bx[0] - m, bx[1] - m, bx[2] + m, bx[3] + m, epsOf[i]] : null
+  }).filter(Boolean) : []
   topo.arcs.forEach((arc, k) => {
     const boost = (eps / arcEps[k]) ** 2
     if (boost > 1) for (const p of arc) p[2] *= boost
+    if (nearSmall.length) {
+      const ab = ringBox(arc)
+      const hits = nearSmall.filter(h => h[0] <= ab[2] && ab[0] <= h[2] && h[1] <= ab[3] && ab[1] <= h[3] && h[4] < arcEps[k])
+      if (hits.length) for (const p of arc) {
+        let e = arcEps[k]
+        for (const h of hits) if (p[0] >= h[0] && p[0] <= h[2] && p[1] >= h[1] && p[1] <= h[3]) e = Math.min(e, h[4])
+        if (e < arcEps[k]) p[2] *= (arcEps[k] / e) ** 2
+      }
+    }
     for (const [, i] of arc.map((p, i) => [p[2], i]).sort((a, b) => b[0] - a[0]).slice(0, 3)) arc[i][2] = Infinity
   })
   topo = simplify(topo, eps * eps)
@@ -243,8 +270,12 @@ function place(topo, obj, flagOf) {
 // times Texas's counties, and their names and flag credits alone come to
 // 170 KB: its budget is bigger, and it may lose more detail (each file is
 // about a third of this size as sent, compressed).
-// The first level holds the world so far: 300 KB (about 100 KB as sent).
-const BUDGET = { 'countries.json': 300, 'a1/us.json': 330, 'a1/ca.json': 330, 'a1/ru.json': 330, a1: 240, a2: 240, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100, 'br/m': 400, 'nl/m': 240, 'ch/m': 240 }
+// The first level holds the world so far: 440 KB (about 150 KB as sent). It is
+// seen whole, zoomed out, so with Asia it gives up detail rather than grow
+// further (fitted() simplifies it until it fits); small countries and islands
+// keep their own, finer detail (`floor`). A Japanese prefecture has up to 179
+// municipalities (Hokkaidō) and many islands.
+const BUDGET = { 'countries.json': 440, 'a1/us.json': 330, 'a1/ca.json': 330, 'a1/ru.json': 330, 'a1/jp.json': 330, a1: 240, a2: 240, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100, 'br/m': 400, 'nl/m': 240, 'ch/m': 240, 'jp/m': 300 }
 /** finish(build(…)) at the most detail that fits the budget, giving up at a
  *  third of the detail (a sixth with `maxTries` 8). `floor`: keep small areas
  *  in proportion to their own size (the first two levels' islands). */
@@ -371,8 +402,10 @@ const swiss = (await swissTerritories()).filter(f => f.geometry && f.properties.
 /** Lakes no municipality takes (Kantonsgebiet named for its lake): water. */
 const swissLake = p => p.OBJEKTART === 'Kantonsgebiet' && /see\b|^lac |^lago /i.test(p.NAME)
 const neRows = async name => (await readShapefile(await naturalEarth(name))).map(f => ({ ...trimmed(f.properties), geometry: f.geometry }))
-// Only the map's units' rows are kept (Natural Earth's world is big).
-const unitRows = (await neRows(NE.units)).filter(r => UNITS.some(u => u.gu.includes(r.GU_A3)))
+// Only the map's units' rows are kept (Natural Earth's world is big). The
+// disputed areas a unit is made of (asia.mjs: the Golan Heights) are found by their own code (BRK_A3).
+const disputedRows = (await neRows(NE.disputed)).map(r => ({ ...r, GU_A3: r.BRK_A3 }))
+const unitRows = [...(await neRows(NE.units)), ...disputedRows].filter(r => UNITS.some(u => u.gu.includes(r.GU_A3)))
 const admin1All = worldAdmin1(await neRows(NE.admin1))
 // A unit that crosses 180° (Russia): its land west of 90°W is carried on east past 180°E.
 // (Natural Earth cuts its land at ±180°, give or take a hair: the two edges are made one line, so the pieces join.)
@@ -409,7 +442,7 @@ fs.writeFileSync(path.join(CONFORM, 'nl.geojson'), fc(cbsMunis.map(f => ({ type:
 fs.writeFileSync(path.join(CONFORM, 'nl-provinces.geojson'), fc(cbsProvinces.map(f => ({ type: 'Feature', properties: { id: f.properties.statcode }, geometry: f.geometry }))))
 const cod = []
 for (const u of UNITS.filter(u => u.cod)) {
-  cod.push({ unit: u.id, file: await hdxFile(u.cod), layer: u.cod.layer, level: u.cod.level,
+  cod.push({ unit: u.id, file: await hdxFile(u.cod), layer: u.cod.layer, inner: u.cod.inner ?? null, simplify: u.cod.simplify ?? null, level: u.cod.level,
     rows: admin1All.filter(r => r.unit === u.id && r.pcodes).map(r => ({ id: r.id, name: r.name, region: r.region, pcodes: r.pcodes })) })
 }
 fs.writeFileSync(path.join(CONFORM, 'cod.json'), JSON.stringify(cod))
@@ -419,6 +452,9 @@ fs.writeFileSync(path.join(CONFORM, 'ch.geojson'), fc(swiss.map(f => ({
 unitRows.length = admin1All.length = admin1Rows.length = 0 // done with Natural Earth's own shapes
 python('conform.py', CONFORM)
 const conformed = name => JSON.parse(fs.readFileSync(path.join(CONFORM, 'out', `${name}.geojson`), 'utf8')).features
+// Japan (MLIT): its municipalities, prefectures and outline, as japan.py writes them.
+const JAPAN = await japanFiles()
+const japan = name => JSON.parse(fs.readFileSync(path.join(JAPAN, `${name}.geojson`), 'utf8')).features
 
 // ── Brazil: municipalities, then states ─────────────────────────────────────
 const muniName = new Map((await ibgeMunicipalities()).map(m => [m.id, m.nome]))
@@ -470,7 +506,19 @@ const chMunicipalitiesOf = new Map() // canton code ("ZH") → municipality node
     chMunicipalitiesOf.get(ct).push(node(g, hosted(id)))
   }
 }
-for (const m of [nlMunicipalitiesOf, chMunicipalitiesOf]) for (const list of m.values()) {
+// Japan: each municipality ("jp13101"), named in English where Wikidata has
+// its name (scripts/flagmap/names-jp.json, from flags.mjs), else in Japanese.
+const JP_NAMES = path.join(ROOT, 'scripts/flagmap/names-jp.json')
+const jpName = fs.existsSync(JP_NAMES) ? JSON.parse(fs.readFileSync(JP_NAMES, 'utf8')) : {}
+const jpMunicipalitiesOf = new Map() // prefecture code ("13") → municipality nodes
+for (const f of japan('municipalities')) {
+  const { code, pref, name } = f.properties
+  const g = project(f)
+  g.properties = { id: 'jp' + code, n: jpName[code] ?? name }
+  if (!jpMunicipalitiesOf.has(pref)) jpMunicipalitiesOf.set(pref, [])
+  jpMunicipalitiesOf.get(pref).push(node(g, hosted(g.properties.id)))
+}
+for (const m of [nlMunicipalitiesOf, chMunicipalitiesOf, jpMunicipalitiesOf]) for (const list of m.values()) {
   list.sort((a, b) => byId(a.feature, b.feature))
   for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
 }
@@ -537,6 +585,18 @@ divisionsByUnit.set('ch', conformed('ch-cantons').map(f => {
   g.properties = { id, ...names(id, name), k: kids.length > 1 ? `ch/m/${ct}` : undefined }
   return node(g, hosted(id), kids.length > 1 ? kids : [])
 }).sort((a, b) => byId(a.feature, b.feature)))
+// Japan: its 47 prefectures (the union of their MLIT municipalities), flagged
+// through Natural Earth's items, found by ISO code, each a tap away from its municipalities.
+divisionsByUnit.set('jp', japan('prefectures').map(f => {
+  const pref = f.properties.pref
+  const id = `JP-${pref}`
+  const row = ownRow(id)
+  if (!row) throw new Error(`no Natural Earth row for ${id}`)
+  const kids = jpMunicipalitiesOf.get(pref) ?? []
+  const g = project(f)
+  g.properties = { id, ...names(id, row.name), k: kids.length > 1 ? `jp/m/${pref}` : undefined }
+  return node(g, hosted(id), kids.length > 1 ? kids : [])
+}).sort((a, b) => byId(a.feature, b.feature)))
 // Everyone else: Natural Earth's divisions, as fitted, and the regions dissolved from them.
 const admin1Out = conformed('admin1')
 const regionsOut = conformed('regions')
@@ -574,9 +634,10 @@ for (const [unit, list] of divisionsByUnit) {
 
 // ── the first level: the countries and territories ──────────────────────────
 // The US in three parts (the lower 48, Alaska, Hawaii), so each part's
-// islands are grouped on their own; it, Canada, Brazil, the Netherlands and
-// Switzerland are the union of their divisions (conform.py); the rest as fitted.
-const nations = conformed('nations')
+// islands are grouped on their own; it, Canada, Brazil, the Netherlands,
+// Switzerland and Japan are the union of their divisions (conform.py,
+// japan.py); the rest as fitted.
+const nations = [...conformed('nations'), ...japan('nation')]
 const nation = (id, part) => {
   const f = nations.find(x => x.properties.id === id && (!part || x.properties.part === part))
   const g = project(f, id === 'us')
@@ -609,12 +670,12 @@ sizes['countries.json'] = write('countries.json', fitted(BUDGET['countries.json'
 // The Play tile's art: the world so far as coarse outlines, each landmass
 // with its own country's flag, as the map draws them. The islands too small
 // to see at that size are left out, and so are Hawaii and the far Aleutians,
-// and Russia east of the Urals (cut along a line of the map), which would
-// only make the tile wider.
+// and Russia's far east beyond Japan (cut along a line of the map), which
+// would only make the tile wider.
 {
   const s = 0.16 // map units → poster units
   const farWest = equalEarth(-170, 52)[0]
-  const farEast = equalEarth(58, 0)[0]
+  const farEast = equalEarth(150, 0)[0]
   /** A ring cut to the map west of x = farEast (Sutherland–Hodgman, one edge). */
   const westOf = r => {
     const out = []
@@ -635,8 +696,8 @@ sizes['countries.json'] = write('countries.json', fitted(BUDGET['countries.json'
   const shown = countryFeatures.filter(f => f === lower48 || f === alaska || f.properties.id !== 'us').map(scaled).filter(f => f.geometry.coordinates.length)
   let t = topology({ a: { type: 'FeatureCollection', features: shown } }, 1e5)
   t = presimplify(t)
-  t = simplify(t, 24)
-  t = filter(t, ring => Math.abs(planarRingArea(feature(t, { type: 'Polygon', arcs: [ring] }).geometry.coordinates[0])) >= 40)
+  t = simplify(t, 36)
+  t = filter(t, ring => Math.abs(planarRingArea(feature(t, { type: 'Polygon', arcs: [ring] }).geometry.coordinates[0])) >= 60)
   const feats = feature(t, t.objects.a).features.filter(f => f.geometry)
   const b = bboxOf(feats)
   const pt = ([x, y]) => `${Math.round(x - b[0])} ${Math.round(y - b[1])}`
@@ -654,9 +715,9 @@ sizes['countries.json'] = write('countries.json', fitted(BUDGET['countries.json'
   }
   const vb = `0 0 ${Math.ceil(b[2] - b[0])} ${Math.ceil(b[3] - b[1])}`
   fs.writeFileSync(path.join(ROOT, 'src/data/flagMapPoster.ts'),
-    `// The world so far (the Americas, Europe and Africa) in outline for Flag Map's tile on Play\n` +
+    `// The world so far (the Americas, Europe, Africa and Asia) in outline for Flag Map's tile on Play\n` +
     `// (components/GamePoster.tsx). Written by scripts/flagmap/geo.mjs from the map's own first level\n` +
-    `// (Natural Earth, the Census Bureau, Statistics Canada, IBGE, CBS and swisstopo), each country in its own flag.\n` +
+    `// (Natural Earth, the Census Bureau, Statistics Canada, IBGE, CBS, swisstopo and MLIT), each country in its own flag.\n` +
     `export const FLAG_MAP_VIEWBOX = "${vb}"\n` +
     `/** Each landmass: its country's flag (a file under public/), its outline and where the flag sits (x, y, width, height). */\n` +
     `export const FLAG_MAP_PARTS: { flag: string; d: string; rect: [number, number, number, number] }[] = [\n` +
@@ -665,11 +726,12 @@ sizes['countries.json'] = write('countries.json', fitted(BUDGET['countries.json'
 
 // ── deeper levels: written ──────────────────────────────────────────────────
 /** Writes one level's file per parent; counts its areas, flags and patches. */
-function writeLevel(name, dir, parents, detail) {
+// (`floor`: keep small areas in proportion to their own size: Tokyo's wards beside the Ogasawara Islands.)
+function writeLevel(name, dir, parents, detail, floor = false) {
   const c = counts[name] = { files: 0, areas: 0, flags: 0, patches: 0 }
   for (const [id, list] of parents) {
     if (list.length < 2 && dir === 'br/m') continue // a state that is one municipality (the Federal District) is the last level
-    const topo = fitted(BUDGET[dir], list.map(n => n.feature), detail, patchesOf(list), p => flagById.get(p.id) ?? null, { maxTries: dir === 'br/m' ? 8 : 5 })
+    const topo = fitted(BUDGET[dir], list.map(n => n.feature), detail, patchesOf(list), p => flagById.get(p.id) ?? null, { maxTries: dir === 'br/m' ? 8 : 5, floor })
     c.files++
     c.areas += list.length
     c.flags += topo.objects.areas.geometries.filter(g => g.properties.f).length
@@ -685,6 +747,7 @@ writeLevel('Brazilian municipalities', 'br/m', municipalitiesOf, 0.7)
 writeLevel('regions\' divisions', 'a2', regionKids, 0.9)
 writeLevel('Dutch municipalities', 'nl/m', nlMunicipalitiesOf, 0.8)
 writeLevel('Swiss municipalities', 'ch/m', new Map([...chMunicipalitiesOf].filter(([, l]) => l.length > 1)), 0.8)
+writeLevel('Japanese municipalities', 'jp/m', jpMunicipalitiesOf, 0.8, true)
 
 const total = Object.values(sizes).reduce((a, b) => a + b, 0)
 const kb = n => `${(n / 1024).toFixed(1)} KB`
@@ -696,7 +759,7 @@ for (const [unit, list] of divisionsByUnit) {
   console.log(`  ${unit}: ${list.length} divisions, ${flags} with a flag`)
 }
 for (const [name, pre] of [['counties', 'c/'], ['towns', 't/'], ['census divisions', 'ca/d/'], ['census subdivisions', 'ca/s/'], ['Brazilian municipalities', 'br/m/'],
-  ['regions\' divisions', 'a2/'], ['Dutch municipalities', 'nl/m/'], ['Swiss municipalities', 'ch/m/']]) {
+  ['regions\' divisions', 'a2/'], ['Dutch municipalities', 'nl/m/'], ['Swiss municipalities', 'ch/m/'], ['Japanese municipalities', 'jp/m/']]) {
   const c = counts[name]
   console.log(`${name}: ${group(pre)}; ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
 }

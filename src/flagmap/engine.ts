@@ -56,7 +56,7 @@ const FIRST = "countries"
  *  and the towns and municipalities (thin). */
 const lineWidth = (key: string) =>
   key === FIRST ? 0.9 : key.startsWith("a1/") || key.startsWith("a2/") ? 1.2
-    : /^(t|ca\/s|br\/m|nl\/m|ch\/m)\//.test(key) ? 0.8 : 1.8
+    : /^(t|ca\/s|br\/m|nl\/m|ch\/m|jp\/m)\//.test(key) ? 0.8 : 1.8
 const REPEAT_TAP_MS = 350 // a second tap this soon on the same spot (a double-tap) doesn't go down again
 /** The deepest close-up: 80 times the scale at which the smallest level today
  *  (Bristol County, Rhode Island's towns, about 2.3 map units of Equal Earth
@@ -449,7 +449,11 @@ export class FlagMapEngine {
     try { ctx.drawImage(t.img, 0, 0, w, h) } catch { t.failed = true; return }
     if (!t.tex) t.tex = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, t.tex)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
+    // An SVG with a picture inside (Saint Martin's, Mae Hong Son's) can leave the
+    // canvas tainted in some browsers: that flag is left out, and the rest still load.
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c) } catch {
+      gl.deleteTexture(t.tex); t.tex = null; t.failed = true; return
+    }
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)

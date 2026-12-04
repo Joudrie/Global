@@ -1,26 +1,27 @@
 // Flag Map: the world so far, continent by continent: the Americas
-// (americas.mjs), Europe (europe.mjs) and Africa (africa.mjs). Shared by
-// flags.mjs and geo.mjs.
+// (americas.mjs), Europe (europe.mjs), Africa (africa.mjs) and Asia
+// (asia.mjs). Shared by flags.mjs and geo.mjs.
 //
 // UNITS is every area on the first screen, in order; the rest of this file
 // finds each unit's first-level divisions (Natural Earth's admin 1 rows, or
-// for a unit with `cod`, OCHA's: africa.mjs) and gives each its id, its unit
+// for a unit with `cod`, OCHA's: africa.mjs, asia.mjs) and gives each its id, its unit
 // and, where a unit dissolves its rows into regions (europe.mjs → `regions`),
 // its region.
 import { AMERICAS, AMERICAS_RENAMED, AMERICAS_APP_CODE } from './americas.mjs'
 import { EUROPE, EUROPE_ADM1_ID, EUROPE_RENAMED, EUROPE_APP_CODE } from './europe.mjs'
 import { AFRICA, AFRICA_ADM1_ID, AFRICA_RENAMED, AFRICA_APP_CODE, AFRICA_WIKIDATA_ITEM } from './africa.mjs'
+import { ASIA, ASIA_ADM1_ID, ASIA_RENAMED, ASIA_APP_CODE, ASIA_WIKIDATA_ITEM } from './asia.mjs'
 
 /** @typedef {import('./africa.mjs').AfricaUnit} Unit */
 
 /** @type {Unit[]} */
-export const UNITS = [...AMERICAS, ...EUROPE, ...AFRICA]
+export const UNITS = [...AMERICAS, ...EUROPE, ...AFRICA, ...ASIA]
 
 /** Natural Earth admin 1 rows whose ISO code is wrong or shared, by their own code: the division's id. */
-const ADM1_ID = { ...EUROPE_ADM1_ID, ...AFRICA_ADM1_ID }
+const ADM1_ID = { ...EUROPE_ADM1_ID, ...AFRICA_ADM1_ID, ...ASIA_ADM1_ID }
 
 /** Units whose outlines come from a national office, not Natural Earth. */
-export const NATIONAL = { us: 'Census Bureau', ca: 'Statistics Canada', br: 'IBGE', nl: 'CBS', ch: 'swisstopo' }
+export const NATIONAL = { us: 'Census Bureau', ca: 'Statistics Canada', br: 'IBGE', nl: 'CBS', ch: 'swisstopo', jp: 'MLIT' }
 
 /** Natural Earth admin 1 rows (states, provinces, departments) of a unit: by
  *  its map unit, else (rows Natural Earth gives no map unit) by its country.
@@ -65,8 +66,9 @@ export function worldAdmin1(rows) {
 
 /** A unit's divisions from OCHA's file (`cod`), one row per id, without
  *  geometry (conform.py reads it from the file): `id`, `name`, `region`, and
- *  `pcodes`, the file's divisions it is made of. An ISO 3166-2 id is also its
- *  `iso_3166_2`, by which its flag is found. */
+ *  `pcodes`, the file's divisions it is made of (a p-code ending in "*": every
+ *  one that starts with the rest). An ISO 3166-2 id is also its `iso_3166_2`,
+ *  by which its flag is found. */
 export function codRows(unit) {
   if (!unit.cod) return []
   const byId = new Map()
@@ -78,11 +80,12 @@ export function codRows(unit) {
 }
 
 /** Natural Earth's names that are wrong or out of date, by division id: the official name now. */
-export const RENAMED = { ...AMERICAS_RENAMED, ...EUROPE_RENAMED, ...AFRICA_RENAMED }
+export const RENAMED = { ...AMERICAS_RENAMED, ...EUROPE_RENAMED, ...AFRICA_RENAMED, ...ASIA_RENAMED }
 /** Division ids whose code in the app's own lists (src/data/challenges.ts) differs. */
-export const APP_CODE = { ...AMERICAS_APP_CODE, ...EUROPE_APP_CODE, ...AFRICA_APP_CODE }
+export const APP_CODE = { ...AMERICAS_APP_CODE, ...EUROPE_APP_CODE, ...AFRICA_APP_CODE, ...ASIA_APP_CODE }
 /** Divisions whose Natural Earth Wikidata item is another place's: the right item. */
 export const WIKIDATA_ITEM = {
   'RU-ALT': 'Q5942', // Altai Krai (Natural Earth gives it the Altai Republic's, Q5971)
   ...AFRICA_WIKIDATA_ITEM,
+  ...ASIA_WIKIDATA_ITEM,
 }

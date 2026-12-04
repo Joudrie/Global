@@ -1,6 +1,6 @@
 // Flag Map build: shared paths, the polite fetcher and the boundary downloads
 // (the US Census Bureau's, Statistics Canada's, Natural Earth's, IBGE's,
-// CBS's, swisstopo's and OCHA's).
+// CBS's, swisstopo's, OCHA's and Japan's MLIT's).
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -188,11 +188,12 @@ export async function download(url, to, opts = { tries: 4 }) {
 
 // ── Natural Earth ───────────────────────────────────────────────────────────
 // Country outlines (admin 0 map units: France's overseas departments and the
-// Caribbean Netherlands on their own) and first-level divisions (admin 1
-// states and provinces) outside the US and Canada, at 1:10 million. Public
+// Caribbean Netherlands on their own), first-level divisions (admin 1
+// states and provinces) outside the US and Canada, and the disputed areas
+// (the Golan Heights, East Jerusalem: asia.mjs), at 1:10 million. Public
 // domain (naturalearthdata.com), from Natural Earth's own CDN.
 const NATURAL_EARTH = 'https://naciscdn.org/naturalearth/10m/cultural/'
-export const NE = { units: 'ne_10m_admin_0_map_units', admin1: 'ne_10m_admin_1_states_provinces' }
+export const NE = { units: 'ne_10m_admin_0_map_units', admin1: 'ne_10m_admin_1_states_provinces', disputed: 'ne_10m_admin_0_disputed_areas' }
 
 /** A Natural Earth 10m layer, downloaded once and unzipped into the cache.
  *  Returns the path without extension. */
@@ -258,18 +259,46 @@ export async function cbsLayer(layer) {
   return fc.features
 }
 
-// ── OCHA (much of Africa) ───────────────────────────────────────────────────
+// ── OCHA (much of Africa and Asia) ──────────────────────────────────────────
 // The common operational datasets of administrative boundaries (COD-AB) that
 // OCHA publishes on the Humanitarian Data Exchange (data.humdata.org), each from
 // the country's own statistics or mapping office, CC BY-IGO. Each file is
-// pinned in africa.mjs (`cod`): a geodatabase or shapefile, zipped, that
-// conform.py reads as it is.
+// pinned in africa.mjs and asia.mjs (`cod`): a geodatabase or shapefile,
+// zipped, that conform.py reads as it is.
 
-/** A unit's COD-AB file (africa.mjs → `cod`), downloaded once into the cache. Returns its path. */
+/** A unit's COD-AB file (africa.mjs, asia.mjs → `cod`), downloaded once into the cache. Returns its path. */
 export async function hdxFile(cod) {
   const file = path.join(CACHE, 'hdx', cod.file)
   await download(cod.url, file)
   return file
+}
+
+// ── MLIT (Japan) ────────────────────────────────────────────────────────────
+// Japan's municipalities from the Ministry of Land, Infrastructure, Transport
+// and Tourism's National Land Numerical Information administrative areas (N03,
+// as of 1 January 2026; nlftp.mlit.go.jp, CC BY 4.0), one file per prefecture.
+export const N03_DATE = '20260101'
+const N03 = `https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-${N03_DATE.slice(0, 4)}/`
+
+/** Japan's municipalities, prefectures and outline, as japan.py writes them
+ *  (municipalities.geojson, prefectures.geojson, nation.geojson and
+ *  municipalities.json: code → [prefecture, Japanese name]) from the 47
+ *  prefectures' N03 files, downloaded once into the cache; built once (again
+ *  when japan.py changes). Returns the folder. */
+export async function japanFiles() {
+  const dir = path.join(CACHE, 'n03')
+  for (let p = 1; p <= 47; p++) {
+    const name = `N03-${N03_DATE}_${String(p).padStart(2, '0')}_GML.zip`
+    await download(N03 + name, path.join(dir, name))
+  }
+  const out = path.join(dir, `out-${N03_DATE}`)
+  const stamp = path.join(out, 'japan.py')
+  const script = fs.readFileSync(path.join(DIR, 'japan.py'), 'utf8')
+  if (!fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8') !== script) {
+    python('japan.py', dir, out)
+    fs.writeFileSync(stamp, script)
+  }
+  return out
 }
 
 // ── swisstopo (Switzerland) ─────────────────────────────────────────────────
