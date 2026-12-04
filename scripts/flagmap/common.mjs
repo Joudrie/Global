@@ -14,6 +14,11 @@ export const GEO_DIR = path.join(PUBLIC, 'geo')            // the map's TopoJSON
 
 // No personal details in requests (the owner's rule for outside services).
 export const UA = 'GlobalioBuild/1.0'
+// Except Wikimedia: its User-Agent policy throttles clients that give no
+// contact, so Wikimedia hosts get the site and its public contact email
+// (the owner approved this on 2026-12-04, for Wikimedia only).
+export const WIKI_UA = 'GlobalioFlagMap/1.0 (https://globalio.app; sjoudrie@gmail.com)'
+const uaFor = url => /(^|\.)(wikimedia|wikidata|wikipedia)\.org$/.test(new URL(url).hostname) ? WIKI_UA : UA
 
 /** States whose county subdivisions are real towns and cities (New England's
  *  towns): these get the fourth level. Elsewhere a county is the last level. */
@@ -28,7 +33,7 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms))
 export async function fetchRetry(url, init = {}) {
   const { tries = 60, ...opts } = init
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch(url, { ...opts, headers: { 'User-Agent': UA, 'Api-User-Agent': UA, ...opts.headers }, signal: AbortSignal.timeout(180_000) })
+    const res = await fetch(url, { ...opts, headers: { 'User-Agent': uaFor(url), 'Api-User-Agent': uaFor(url), ...opts.headers }, signal: AbortSignal.timeout(180_000) })
       .catch(err => ({ ok: false, status: 0, text: async () => String(err), headers: new Headers() }))
     if (res.ok) return res
     if (attempt >= tries || ![0, 429, 500, 502, 503, 504].includes(res.status)) throw new Error(`${res.status} ${url}: ${(await res.text()).slice(0, 200)}`)
