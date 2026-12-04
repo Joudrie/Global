@@ -89,8 +89,9 @@ const SOURCES_2016 = [
   'statcan_statcan/Census_Recensement/census_subdivisions_2016/census_subdivisions_2016_en.gdb.zip',
   'nrcan_rncan/vector/framework_cadre/Atlas_of_Canada_1M/boundary/AC_1M_BoundaryPolygons.shp.zip',
 ]
-// statcan2016.py's and conform.py's libraries, pinned so every machine clips the same way.
-const PY_PACKAGES = ['numpy==2.4.6', 'pyogrio==0.13.0', 'shapely==2.2.0']
+// The Python scripts' libraries (statcan2016.py, conform.py, webp.py), pinned so
+// every machine clips the same way and writes the same flag bytes.
+const PY_REQUIREMENTS = path.join(DIR, 'requirements.txt')
 
 /** A Statistics Canada level ('provinces', 'divisions', 'subdivisions') as
  *  GeoJSON features in longitude and latitude, with the files' fields (and
@@ -158,14 +159,19 @@ async function statcan2016() {
   return dir
 }
 
-/** Runs one of this folder's Python scripts with the pinned libraries, in a
- *  virtual environment in the cache (python3 needed): statcan2016.py, conform.py. */
+/** Runs one of this folder's Python scripts with the libraries pinned in
+ *  requirements.txt, in a virtual environment in the cache (python3 needed):
+ *  statcan2016.py, conform.py, webp.py. The environment keeps a copy of the
+ *  requirements it was set up with, and is brought up to date when they change. */
 export function python(script, ...args) {
   const venv = path.join(CACHE, 'py')
   const py = path.join(venv, 'bin', 'python')
-  if (!fs.existsSync(py)) {
-    execFileSync('python3', ['-m', 'venv', venv], { stdio: 'inherit' })
-    execFileSync(py, ['-m', 'pip', 'install', '-q', '--disable-pip-version-check', ...PY_PACKAGES], { stdio: 'inherit' })
+  const want = fs.readFileSync(PY_REQUIREMENTS, 'utf8')
+  const stamp = path.join(venv, 'requirements.txt')
+  if (!fs.existsSync(py)) execFileSync('python3', ['-m', 'venv', venv], { stdio: 'inherit' })
+  if (!fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8') !== want) {
+    execFileSync(py, ['-m', 'pip', 'install', '-q', '--disable-pip-version-check', '-r', PY_REQUIREMENTS], { stdio: 'inherit' })
+    fs.writeFileSync(stamp, want)
   }
   execFileSync(py, ['-I', path.join(DIR, script), ...args], { stdio: 'inherit' })
 }

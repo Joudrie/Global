@@ -19,7 +19,10 @@
 //    anything that isn't public domain or Creative Commons, and downloads the
 //    rest into public/flagmap/f/ (a very big file as a PNG thumbnail; the
 //    Americas' divisions and Brazil's municipalities as Commons' standard
-//    thumbnails, which it serves freely, and which keep the site small).
+//    thumbnails, which it serves freely, and which keep the site small),
+//    then re-encodes every PNG, JPEG and GIF as WebP at the same size
+//    (webp.py, with the Pillow pinned in requirements.txt: a quarter of the
+//    bytes, for GitHub Pages' 1 GB cap). SVGs stay SVGs.
 //    The pages of the app's own province and national flags are read too, so
 //    commons.json has their licences for geo.mjs's credits.
 // 4. Writes scripts/flagmap/flags.json: per Census GEOID, "ca" + Statistics
@@ -38,7 +41,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import shapefile from 'shapefile'
-import { ROOT, MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, NE, fetchRetry, cached, cachedJson, censusFile, statcanFeatures, naturalEarth, ibgeMunicipalities, imageSize, sleep } from './common.mjs'
+import { ROOT, MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, NE, fetchRetry, cached, cachedJson, censusFile, statcanFeatures, naturalEarth, ibgeMunicipalities, imageSize, sleep, python } from './common.mjs'
 import { canonName } from '../flags/cf/common.mjs'
 import { buildIndex, matchCounty, matchTown, matchStatcan, matchWikidata, matchIbge, qid, parseFilePage, licenceOf, WRONG_FLAG } from './match.mjs'
 import { UNITS, americasAdmin1 } from './americas.mjs'
@@ -178,14 +181,16 @@ for (const f of ['src/data/hostedFlags.ts', 'src/data/localFlags.ts']) {
 }
 
 /** The flag under public/: the app's copy, else ours, downloading the original
- *  (one too heavy to ship becomes a 1280px PNG thumbnail). Once Wikimedia
- *  throttles downloads, the rest wait for the next run. */
+ *  (one too heavy to ship becomes a 1280px PNG thumbnail). Ours is found by
+ *  its name's stem whatever its extension, so a flag already re-encoded as
+ *  WebP isn't downloaded again; a new one comes back as downloaded (PNG, JPEG,
+ *  GIF), for webp.py. Once Wikimedia throttles downloads, the rest wait for the next run. */
 let throttled = !!process.env.NO_DOWNLOADS // NO_DOWNLOADS=1: rebuild flags.json from what is already here
 async function download(file, info, big = BIG) {
   const hosted = appHosted.get(canonName(file)) ?? appHosted.get(canonName(info.title.replace(/^File:/, '')))
   if (hosted) return hosted
   const name0 = createHash('sha1').update(file).digest('hex').slice(0, 16)
-  const have = fs.readdirSync(FLAG_DIR).find(f => f.startsWith(name0 + '.'))
+  const have = fs.readdirSync(FLAG_DIR).find(f => f.startsWith(name0 + '.') && !f.endsWith('.part'))
   if (have) return `flagmap/f/${have}`
   if (throttled) throw new Error('not downloaded yet (Wikimedia is throttling; re-run later)')
   let ext = info.url.split('.').pop().toLowerCase()
@@ -293,6 +298,11 @@ await pool(usable, 1, async w => {
   try { local.set(key, await download(w.file, info.get(w.file), bigFor(w.kind))) } catch (e) { local.set(key, e) }
   if (++done % 200 === 0) process.stderr.write(`  downloaded ${done} of ${usable.length}\n`)
 })
+// Every PNG, JPEG and GIF here (this run's downloads, and any an interrupted
+// run left) becomes a WebP of the same name: webp.py, Pillow pinned.
+const RASTER = /\.(png|jpe?g|gif)$/i
+if (fs.readdirSync(FLAG_DIR).some(f => RASTER.test(f))) python('webp.py', FLAG_DIR)
+for (const [k, v] of local) if (typeof v === 'string' && v.startsWith('flagmap/f/')) local.set(k, v.replace(RASTER, '.webp'))
 for (const w of wanted.sort((a, b) => a.geoid.localeCompare(b.geoid))) {
   const ii = info.get(w.file)
   const lic = licenceOf(ii)

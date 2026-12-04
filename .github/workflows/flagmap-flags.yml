@@ -4,9 +4,10 @@
 # runner, because Wikimedia throttles shared cloud addresses. Python does the
 # geometry work: Canada's 2016 boundaries clipped to the land
 # (scripts/flagmap/statcan2016.py), Natural Earth's outlines fitted to the
-# Census's and IBGE's (conform.py); both install their pinned libraries
-# themselves. Run it by hand ("Run workflow"); it pushes a branch
-# flagmap-flags-<run> to merge.
+# Census's and IBGE's (conform.py), and re-encodes the downloaded flags as
+# WebP (webp.py); they install the libraries pinned in
+# scripts/flagmap/requirements.txt themselves. Run it by hand ("Run
+# workflow"); it pushes a branch flagmap-flags-<run> to merge.
 name: Fetch Flag Map flags
 on:
   workflow_dispatch:

@@ -21,7 +21,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
 const GEO = path.join(ROOT, 'public/flagmap/geo')
 const geo = rel => JSON.parse(fs.readFileSync(path.join(GEO, rel), 'utf8'))
 const MANIFEST = JSON.parse(read('scripts/flagmap/flags.json'))
-const { TOWN_STATES, STATE_FIPS } = await import('./flagmap/common.mjs')
+const { TOWN_STATES, STATE_FIPS, imageSize } = await import('./flagmap/common.mjs')
 const { UNITS } = await import('./flagmap/americas.mjs')
 
 const FP = 'http://commons.wikimedia.org/wiki/Special:FilePath/'
@@ -174,10 +174,12 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
   for (const [geoid, m] of entries) {
     assert.ok(kindOf(geoid), geoid)
     assert.equal(m.kind, kindOf(geoid), geoid)
-    assert.match(m.file, /^(flagmap\/f\/[0-9a-f]{16}|cf\/[0-9a-f]{16}|flags\/[a-z0-9/-]+)\.(svg|png|jpg|gif|webp)$/, geoid)
+    // Ours are SVGs or WebPs (flags.mjs re-encodes every PNG, JPEG and GIF: webp.py).
+    assert.match(m.file, /^(flagmap\/f\/[0-9a-f]{16}\.(svg|webp)|cf\/[0-9a-f]{16}\.(svg|png|jpg|gif|webp)|flags\/[a-z0-9/-]+\.(svg|png|jpg|gif|webp))$/, geoid)
     const file = path.join(ROOT, 'public', m.file)
     assert.ok(fs.existsSync(file) && fs.statSync(file).size > 100, `${geoid}: ${m.file} is missing`)
     assert.ok(m.w > 0 && m.h > 0, `${geoid}: size`)
+    if (m.file.endsWith('.webp')) assert.deepEqual(imageSize(file), { w: m.w, h: m.h }, `${geoid}: ${m.file}'s size`)
     assert.match(m.commons, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, geoid)
     assert.match(m.licence, /^(Public domain|CC0|CC BY(-SA)? [\d.]+( [A-Za-z-]+)?|Licence Ouverte)$/, `${geoid}: licence ${m.licence}`)
     if (m.kind !== 'country' || m.wikidata) assert.match(m.wikidata, /^Q\d+$/, geoid)
@@ -186,6 +188,14 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
   }
   // Nothing in public/flagmap/f/ that no area uses.
   assert.deepEqual(fs.readdirSync(path.join(ROOT, 'public/flagmap/f')).filter(f => !files.has(f)), [])
+})
+
+test('the flags are re-encoded with one pinned Pillow, so every machine writes the same bytes', () => {
+  // webp.py runs in common.mjs's virtual environment, set up from requirements.txt.
+  const pins = read('scripts/flagmap/requirements.txt').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'))
+  assert.ok(pins.length > 0)
+  for (const p of pins) assert.match(p, /^[a-z0-9_-]+==\d+(\.\d+)*$/i, `${p}: pin an exact version`)
+  assert.ok(pins.some(p => /^pillow==/i.test(p)), 'Pillow is pinned')
 })
 
 /** An area's rings from a level's TopoJSON. */
