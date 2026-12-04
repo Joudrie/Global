@@ -8,9 +8,15 @@
 // map position through the flag's fixed rectangle in map units, so zooming
 // can only sharpen it (a bigger texture once the gesture settles), never move it.
 //
-// Levels switch in one frame, with no glide or fade: a tap's level starts
-// loading on pointerdown and the view changes once it's ready (the old view
-// stays until then). Zooming out well past the fit goes up a level (zoom.ts).
+// The camera never moves on its own. A tap (down a level, or across to a
+// neighbour), the breadcrumb, Back and the keyboard change only which level is
+// drawn, in one frame, with no fit, glide or fade: a tap's level starts loading
+// on pointerdown and the layers change once it's ready (the old view stays until
+// then). Only the first view fits the map. Dragging, momentum and the wheel or
+// trackpad move freely over the whole first level (not just the current
+// level), and the zoom limits are the same at every level: out to the whole
+// map, in to the deepest level's close-up. Zooming out well past where a level
+// was entered goes up a level, with the camera kept (zoom.ts).
 //
 // Layers: each level draws its areas with their flags, then its patches (an
 // unflagged area's flagged descendants, in their own shapes, no borders).
@@ -18,7 +24,7 @@
 // towns (and census subdivisions). The levels under the current one are drawn
 // dimmed around it, so a neighbour (Canada from a US state) is a tap away.
 import type { AreaData, Box, LayerData } from "./types"
-import { leavesLevel, wheelFloor, WHEEL_GAP } from "./zoom"
+import { isMouseWheel, leaveBase, leavesLevel, zoomFloor, WHEEL_GAP } from "./zoom"
 
 export type Mode = "fill" | "label"
 
@@ -47,12 +53,28 @@ const FLAG_WAIT = 1500    // how long a level waits for its flags before showing
 const lineWidth = (key: string) =>
   key === "na" ? 0.9 : key === "states" || key === "ca/provinces" ? 1.2 : key.startsWith("t/") || key.startsWith("ca/s/") ? 0.8 : 1.8
 const REPEAT_TAP_MS = 350 // a second tap this soon on the same spot (a double-tap) doesn't go down again
+/** The deepest close-up: 80 times the scale at which the smallest level today
+ *  (Bristol County, Rhode Island's towns, about 2.1 map units across) fits the
+ *  screen. The same at every level. */
+const DEEPEST = 2.1
+const CLOSE_UP = 80
 
 interface Level {
   layer: LayerData
-  region: Box
+  region: Box          // its areas' box: the scale it fits at is part of where zooming out leaves it (zoom.ts)
   parent: AreaData | null
+  /** The camera's scale when this level was entered (by a tap, or by going up to it). */
+  entered: number
 }
+/** One zoom gesture (a pinch, or a run of wheel events): the scale it began at
+ *  (Infinity once it has left a level) and the scale it asks for, which may be
+ *  below the camera's minimum while it pulls towards leaving the level. */
+interface Zoom { from: number; v: number }
+
+type Target =
+  | { kind: "down"; area: AreaData; key: string }
+  | { kind: "side"; area: AreaData; key: string | null; at: number }
+  | { kind: "card"; area: AreaData }
 
 interface Tex { img: HTMLImageElement | null; tex: WebGLTexture | null; w: number; h: number; failed: boolean; ready: Promise<void>; small: HTMLCanvasElement | null; used: number }
 interface GpuLod { fillPos: WebGLBuffer; fillIdx: WebGLBuffer; linePos: WebGLBuffer; lineIdx: WebGLBuffer }
@@ -217,10 +239,11 @@ export class FlagMapEngine {
   private downPos = { x: 0, y: 0 }
   private moved = 0
   private settleTimer = 0
-  private springTimer = 0
   private lastFrame = 0
-  private wheelAt = 0       // the last wheel event, and the scale its gesture began at
-  private wheelFrom = 0
+  private pinch: Zoom | null = null
+  private wheelAt = 0       // the last wheel event
+  private wheelZoom: Zoom | null = null // this wheel gesture's zoom, if it has zoomed
+  private wheelPad = false  // this wheel gesture is a trackpad's two-finger scroll: it pans
 
   constructor(canvas: HTMLCanvasElement, labels: HTMLCanvasElement, base: string, ev: EngineEvents) {
     this.canvas = canvas
@@ -277,41 +300,44 @@ export class FlagMapEngine {
   destroy() {
     this.destroyed = true
     cancelAnimationFrame(this.raf)
-    clearTimeout(this.settleTimer); clearTimeout(this.springTimer)
+    clearTimeout(this.settleTimer)
     this.worker.terminate()
     for (const [type, fn] of this.listeners) this.canvas.removeEventListener(type, fn)
   }
 
+  /** A new size keeps the camera's centre and scale (inside the new limits). */
   resize(w: number, h: number) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const keep = this.stack.length > 0
-    const fitBefore = keep ? this.fitScale(this.top().region) : 1
     this.W = Math.max(1, w); this.H = Math.max(1, h); this.dpr = dpr
     for (const c of [this.canvas, this.labels]) {
       c.width = Math.round(this.W * dpr)
       c.height = Math.round(this.H * dpr)
     }
-    if (keep) this.cam.s *= this.fitScale(this.top().region) / fitBefore
+    if (this.stack.length) {
+      const [lo, hi] = this.zoomLimits()
+      this.cam.s = Math.max(lo, Math.min(hi, this.cam.s))
+      this.clampCam()
+    }
     this.dirty = true
     this.kick()
   }
 
-  /** Opens on the first level: the United States and Canada. */
+  /** Opens on the first level (the United States and Canada), fitted to the
+   *  screen: the only time the camera is placed for you. */
   async start() {
     this.ev.busy(true)
     try {
       const top = await this.load("na")
       await this.loadFlags(top, 1200)
       if (this.destroyed) return
-      const level: Level = { layer: top, region: top.box, parent: null }
-      this.stack = [level]
       this.cam = this.fitCam(top.box)
+      this.stack = [{ layer: top, region: top.box, parent: null, entered: this.cam.s }]
       this.ev.path(0, [])
       this.dirty = true
       this.kick()
       this.settleSoon()
       // The states and the provinces are the only ways down from here: get them ready now, so the first tap shows them at once.
-      for (const key of new Set(top.areas.map(a => a.kids).filter(k => k !== null))) this.prepare(key).catch(() => {})
+      for (const key of new Set(top.areas.map(a => a.kids).filter(k => k !== null))) this.prefetch(key)
     } catch {
       this.ev.failed()
     } finally {
@@ -347,25 +373,28 @@ export class FlagMapEngine {
     const all = [...layer.areas, ...layer.patches].filter(a => a.flag).map(a => this.tex(a.flag!.url).ready)
     return Promise.race([Promise.all(all).then(() => {}), new Promise<void>(r => setTimeout(r, wait))])
   }
-  /** A level ready to show: its areas loaded and its flags decoded (or given up
-   *  on after FLAG_WAIT). Also puts its flags on the GPU a few per frame, at the
-   *  size they'll be seen at, so the switch itself has little left to do. */
+  /** A level ready to show: its areas loaded and its flags decoded (or given up on after FLAG_WAIT). */
   private prepare(key: string): Promise<LayerData> {
     let p = this.ready.get(key)
     if (!p) {
       p = this.load(key).then(async layer => {
         await this.loadFlags(layer, FLAG_WAIT)
-        const s = this.fitScale(layer.box)
-        for (const a of [...layer.areas, ...layer.patches]) {
-          if (a.flag) this.uploads.push({ url: a.flag.url, want: Math.min(1024, Math.max(...a.flag.rects.map(r => r[2])) * s * this.dpr) })
-        }
-        this.pumpUploads()
         return layer
       })
       p.catch(() => this.ready.delete(key))
       this.ready.set(key, p)
     }
     return p
+  }
+  /** Gets a level ready, then puts the flags it would show in the current view
+   *  on the GPU a few per frame, at the size they'd be seen at (the camera
+   *  stays put when it opens), so the switch itself has little left to do. */
+  private prefetch(key: string) {
+    this.prepare(key).then(layer => {
+      if (this.destroyed) return
+      for (const f of this.visibleFlags(this.cam, layer)) this.uploads.push({ url: f.url, want: Math.min(1024, f.want) })
+      this.pumpUploads()
+    }, () => {})
   }
   /** Uploads queued flags, ≤ 6 ms a frame, and not while a finger moves the map. */
   private pumpUploads() {
@@ -470,46 +499,27 @@ export class FlagMapEngine {
 
   // ── camera ────────────────────────────────────────────────────────────────
   private top() { return this.stack[this.stack.length - 1] }
+  /** The whole map: the first level's box. The camera moves over all of it, whatever level is shown. */
+  private world() { return this.stack[0].layer.box }
   private pad() { return Math.min(28, this.W * 0.06) }
   private fitScale(b: Box) {
     const p = this.pad()
     return Math.min((this.W - 2 * p) / Math.max(1e-6, b[2] - b[0]), (this.H - 2 * p) / Math.max(1e-6, b[3] - b[1]))
   }
   private fitCam(b: Box): Cam { return { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, s: this.fitScale(b) } }
+  /** The same at every level: out to the whole map, in to the deepest close-up. */
   private zoomLimits(): [number, number] {
-    const fit = this.fitScale(this.top().region)
-    return [fit, fit * 80]
+    const lo = this.fitScale(this.world())
+    return [lo, Math.max(lo, this.fitScale([0, 0, DEEPEST, DEEPEST]) * CLOSE_UP)]
   }
-  /** Where the centre may be at scale s: the region can't leave the screen. */
-  private panLimits(s: number): [number, number, number, number] {
-    const b = this.top().region
-    const hw = this.W / 2 / s, hh = this.H / 2 / s, m = this.pad() / s
-    const lim = (lo: number, hi: number, half: number): [number, number] => {
-      const a = lo + half - m, z = hi - half + m
-      return a <= z ? [a, z] : [z, a]
-    }
-    const [x0, x1] = lim(b[0], b[2], hw)
-    const [y0, y1] = lim(b[1], b[3], hh)
-    return [x0, x1, y0, y1]
-  }
-  private rubber(v: number, lo: number, hi: number, k = 0.35) {
-    return v < lo ? lo - (lo - v) * k : v > hi ? hi + (v - hi) * k : v
-  }
-  /** A pinch's scale from the fingers' (`raw`): resisting past the deepest
-   *  zoom, and below the fit on the first level. Below the fit on a deeper
-   *  level it follows the fingers, so zooming out can leave the level. */
-  private pinchScale(raw: number) {
-    const [lo, hi] = this.zoomLimits()
-    if (raw > hi) return hi * (raw / hi) ** 0.35
-    if (raw < lo && this.stack.length === 1) return lo * (raw / lo) ** 0.35
-    return raw
-  }
-  /** The fingers' scale that gives `s` (pinchScale's inverse), so a pinch carries on smoothly after a level change. */
-  private unpinch(s: number) {
-    const [lo, hi] = this.zoomLimits()
-    if (s > hi) return hi * (s / hi) ** (1 / 0.35)
-    if (s < lo && this.stack.length === 1) return lo * (s / lo) ** (1 / 0.35)
-    return s
+  /** Keeps the centre over the whole map: any edge can come to the middle of
+   *  the screen, no further. Says which axes it stopped. */
+  private clampCam(): { x: boolean; y: boolean } {
+    const b = this.world()
+    const x = Math.max(b[0], Math.min(b[2], this.cam.x)), y = Math.max(b[1], Math.min(b[3], this.cam.y))
+    const out = { x: x !== this.cam.x, y: y !== this.cam.y }
+    this.cam.x = x; this.cam.y = y
+    return out
   }
   private toMap(px: number, py: number) {
     return { x: this.cam.x + (px - this.W / 2) / this.cam.s, y: this.cam.y + (py - this.H / 2) / this.cam.s }
@@ -518,18 +528,29 @@ export class FlagMapEngine {
     const r = this.canvas.getBoundingClientRect()
     return { x: e.clientX - r.left, y: e.clientY - r.top }
   }
-  /** Zoom by `f` keeping the map point under (px, py) still. */
+  /** Zoom to scale `s` keeping the map point under (px, py) still. */
   private zoomAt(px: number, py: number, s: number) {
     const m = this.toMap(px, py)
     this.cam.s = s
     this.cam.x = m.x - (px - this.W / 2) / s
     this.cam.y = m.y - (py - this.H / 2) / s
   }
-  private outOfBounds(): boolean {
+  /** A zoom gesture asks for scale `raw`: held to the limits and to zoomFloor (zoom.ts). */
+  private zoomStep(z: Zoom, raw: number) {
     const [lo, hi] = this.zoomLimits()
-    if (this.cam.s < lo * 0.999 || this.cam.s > hi * 1.001) return true
-    const [x0, x1, y0, y1] = this.panLimits(this.cam.s)
-    return this.cam.x < x0 - 1e-6 || this.cam.x > x1 + 1e-6 || this.cam.y < y0 - 1e-6 || this.cam.y > y1 + 1e-6
+    const lv = this.top()
+    const base = leaveBase(lv.entered, this.fitScale(lv.region))
+    z.v = Math.max(zoomFloor(this.depth(), z.v, lo, base, z.from), Math.min(hi, raw))
+  }
+  /** Up one level, keeping the camera, once a zoom gesture has crossed the line (zoom.ts). */
+  private leaveIfZoomedOut(z: Zoom): boolean {
+    const lv = this.top()
+    if (!leavesLevel(this.depth(), z.v, this.fitScale(lv.region), lv.entered)) return false
+    this.goTo(this.depth() - 1)
+    // The rest of this gesture can't leave the next level too.
+    z.from = Infinity
+    z.v = this.cam.s
+    return true
   }
 
   // ── gestures ──────────────────────────────────────────────────────────────
@@ -540,7 +561,8 @@ export class FlagMapEngine {
     const cy = pts.reduce((a, p) => a + p.y, 0) / pts.length
     const d = pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0
     const m = this.toMap(cx, cy)
-    this.anchor = { mx: m.x, my: m.y, s0: this.unpinch(this.cam.s), d0: d }
+    if (pts.length > 1 && !this.pinch) this.pinch = { from: this.cam.s, v: this.cam.s }
+    this.anchor = { mx: m.x, my: m.y, s0: this.pinch?.v ?? this.cam.s, d0: d }
     this.samples = [{ t: now(), x: cx, y: cy }]
   }
   private onDown = (e: PointerEvent) => {
@@ -568,25 +590,29 @@ export class FlagMapEngine {
     else this.moved = 99
     // Moving the map cancels a level change still waiting for its data.
     if (this.busyNav && this.moved >= 10) this.cancelNav()
-    if (!this.anchor) return
+    const anchor = this.anchor
+    if (!anchor) return
     const pts = [...this.pointers.values()]
     const cx = pts.reduce((a, q) => a + q.x, 0) / pts.length
     const cy = pts.reduce((a, q) => a + q.y, 0) / pts.length
     if (this.pointers.size === 1 && this.moved < 4) return
     let s = this.cam.s
-    if (pts.length > 1 && this.anchor.d0 > 0) {
+    if (pts.length > 1 && anchor.d0 > 0 && this.pinch) {
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
-      s = this.pinchScale(this.anchor.s0 * (d / this.anchor.d0))
+      const raw = anchor.s0 * (d / anchor.d0)
+      this.zoomStep(this.pinch, raw)
+      // Zoomed out far enough: up a level, right now, mid-pinch, with the camera kept.
+      this.leaveIfZoomedOut(this.pinch)
+      // Held at a limit: the fingers carry on from here, so turning back responds at once.
+      if (this.pinch.v !== raw) anchor.s0 = (this.pinch.v * anchor.d0) / d
+      s = Math.max(this.zoomLimits()[0], this.pinch.v)
     }
-    // Keep the map point that was under the fingers under them; the edges
-    // resist, except while zooming out of a deeper level.
-    const x = this.anchor.mx - (cx - this.W / 2) / s
-    const y = this.anchor.my - (cy - this.H / 2) / s
-    const free = this.stack.length > 1 && s < this.zoomLimits()[0]
-    const [x0, x1, y0, y1] = this.panLimits(s)
-    this.cam = free ? { x, y, s } : { x: this.rubber(x, x0, x1), y: this.rubber(y, y0, y1), s }
-    // Zoomed out far enough: up a level, right now, mid-pinch.
-    if (this.leaveIfZoomedOut()) this.reanchor()
+    // Keep the map point that was under the fingers under them, anywhere over the whole map.
+    this.cam = { x: anchor.mx - (cx - this.W / 2) / s, y: anchor.my - (cy - this.H / 2) / s, s }
+    const held = this.clampCam()
+    // At an edge: the point under the fingers is the new anchor, so dragging back moves the map at once.
+    if (held.x) anchor.mx = this.cam.x + (cx - this.W / 2) / s
+    if (held.y) anchor.my = this.cam.y + (cy - this.H / 2) / s
     const t = now()
     this.samples.push({ t, x: cx, y: cy })
     while (this.samples.length > 2 && t - this.samples[0].t > 100) this.samples.shift()
@@ -599,6 +625,7 @@ export class FlagMapEngine {
     this.pointers.delete(e.pointerId)
     if (this.pointers.size) { this.reanchor(); return }
     this.anchor = null
+    this.pinch = null
     const t = now()
     const p = this.local(e)
     if (!wasPinch && this.moved < 10 && t - this.downAt < 500) {
@@ -612,54 +639,51 @@ export class FlagMapEngine {
     this.kick()
     this.settleSoon()
   }
+  /** A mouse wheel, Ctrl + wheel and a trackpad pinch zoom; a trackpad's
+   *  two-finger scroll pans (zoom.ts → isMouseWheel). */
   private onWheel = (e: WheelEvent) => {
     e.preventDefault()
     if (!this.stack.length) return
     const p = this.local(e)
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1
-    const k = e.ctrlKey ? 0.01 : 0.0022
-    const [lo, hi] = this.zoomLimits()
     const t = now()
-    if (t - this.wheelAt > WHEEL_GAP) this.wheelFrom = this.cam.s // a new gesture
+    if (t - this.wheelAt > WHEEL_GAP) { this.wheelZoom = null; this.wheelPad = false } // a new gesture
     this.wheelAt = t
-    const floor = wheelFloor(this.stack.length - 1, this.cam.s, lo, this.wheelFrom)
-    const s = Math.max(floor, Math.min(hi, this.cam.s * Math.exp(-e.deltaY * unit * k)))
     this.vel = null
     this.anim = null
-    this.zoomAt(p.x, p.y, s)
-    const [x0, x1, y0, y1] = this.panLimits(this.cam.s)
-    this.cam.x = Math.max(x0, Math.min(x1, this.cam.x))
-    this.cam.y = Math.max(y0, Math.min(y1, this.cam.y))
-    // Up a level; the rest of this gesture stops at that level's fit.
-    if (this.leaveIfZoomedOut()) this.wheelFrom = Infinity
+    // Once a gesture looks like a trackpad's, it stays one (its coast can look like a wheel's steps).
+    if (!e.ctrlKey && !isMouseWheel(e)) this.wheelPad = true
+    if (!e.ctrlKey && this.wheelPad) {
+      this.cam.x += (e.deltaX * unit) / this.cam.s
+      this.cam.y += (e.deltaY * unit) / this.cam.s
+      this.clampCam()
+    } else {
+      const z = (this.wheelZoom ??= { from: this.cam.s, v: this.cam.s })
+      this.zoomStep(z, z.v * Math.exp(-e.deltaY * unit * (e.ctrlKey ? 0.01 : 0.0022)))
+      this.zoomAt(p.x, p.y, Math.max(this.zoomLimits()[0], z.v))
+      this.clampCam()
+      this.leaveIfZoomedOut(z)
+    }
     this.dirty = true
     this.kick()
     this.settleSoon()
-    // The edges spring back once the wheel has stopped, never against it.
-    clearTimeout(this.springTimer)
-    this.springTimer = window.setTimeout(() => { this.dirty = true; this.kick() }, WHEEL_GAP + 20)
-  }
-  /** Up one level, keeping the camera, when zoomed out past the level's fit (zoom.ts). */
-  private leaveIfZoomedOut(): boolean {
-    const depth = this.stack.length - 1
-    if (!leavesLevel(depth, this.cam.s, this.fitScale(this.top().region))) return false
-    this.goTo(depth - 1, true)
-    return true
   }
   private onKey = (e: KeyboardEvent) => {
     if (!this.stack.length) return
     const step = 80 / this.cam.s
     const k = e.key
     if (k === "+" || k === "=") this.zoomTo(this.W / 2, this.H / 2, 1.6)
-    else if ((k === "-" || k === "_") && this.stack.length > 1 && this.cam.s <= this.zoomLimits()[0] * 1.01) this.goTo(this.stack.length - 2, true)
-    else if (k === "-" || k === "_") this.zoomTo(this.W / 2, this.H / 2, 1 / 1.6)
-    else if (k.startsWith("Arrow")) {
+    else if (k === "-" || k === "_") {
+      // Up a level, camera kept, where the step would cross the line (or the map can't zoom out further).
+      const lv = this.top()
+      const out = this.cam.s / 1.6
+      if (this.stack.length > 1 && (this.cam.s <= this.zoomLimits()[0] * 1.001 || leavesLevel(this.depth(), out, this.fitScale(lv.region), lv.entered))) this.goTo(this.depth() - 1)
+      else this.zoomTo(this.W / 2, this.H / 2, 1 / 1.6)
+    } else if (k.startsWith("Arrow")) {
       this.vel = null
-      const [x0, x1, y0, y1] = this.panLimits(this.cam.s)
-      const dx = k === "ArrowLeft" ? -step : k === "ArrowRight" ? step : 0
-      const dy = k === "ArrowUp" ? -step : k === "ArrowDown" ? step : 0
-      this.cam.x = Math.max(x0, Math.min(x1, this.cam.x + dx))
-      this.cam.y = Math.max(y0, Math.min(y1, this.cam.y + dy))
+      this.cam.x += k === "ArrowLeft" ? -step : k === "ArrowRight" ? step : 0
+      this.cam.y += k === "ArrowUp" ? -step : k === "ArrowDown" ? step : 0
+      this.clampCam()
       this.dirty = true
       this.kick()
       this.settleSoon()
@@ -677,41 +701,42 @@ export class FlagMapEngine {
     this.lastNav = { t, x, y }
     this.activate(x, y)
   }
-  /** Zooms by `f` around a point, gliding (or at once, with reduced motion). */
+  /** + / −: zooms by `f` around a point, gliding (or at once, with reduced motion). */
   private zoomTo(px: number, py: number, f: number) {
     const [lo, hi] = this.zoomLimits()
     const from = { ...this.cam }
     const s1 = Math.max(lo, Math.min(hi, from.s * f))
     const m = this.toMap(px, py)
-    const [x0, x1, y0, y1] = this.panLimits(s1)
+    const b = this.world()
     const to = {
       s: s1,
-      x: Math.max(x0, Math.min(x1, m.x - (px - this.W / 2) / s1)),
-      y: Math.max(y0, Math.min(y1, m.y - (py - this.H / 2) / s1)),
+      x: Math.max(b[0], Math.min(b[2], m.x - (px - this.W / 2) / s1)),
+      y: Math.max(b[1], Math.min(b[3], m.y - (py - this.H / 2) / s1)),
     }
     this.glide(from, to, this.reduced ? 0 : 260, () => {}, () => this.settleSoon())
   }
 
   // ── navigation ────────────────────────────────────────────────────────────
-  /** What a tap at (x, y) would do. */
-  private targetAt(x: number, y: number): { kind: "down"; area: AreaData; key: string } | { kind: "side"; area: AreaData; key: string | null } | { kind: "card"; area: AreaData } | null {
+  /** What a tap at (x, y) would do: down into an area of the current level, a
+   *  card for one with nothing below, or across to a place on a dimmed level
+   *  around it (Canada from a US state, a county next door), however far the
+   *  map has been moved from the current level. */
+  private targetAt(x: number, y: number): Target | null {
     if (!this.stack.length) return null
     const m = this.toMap(x, y)
-    const depth = this.stack.length - 1
     const top = this.top()
     const a = hitTest(top.layer, this.gpuLayer(top.layer).grid, m.x, m.y)
     if (a) return a.kids ? { kind: "down", area: a, key: a.kids } : { kind: "card", area: a }
-    // A tap on the dimmed level around: across to that neighbour (Canada from a US state, a county next door).
-    if (depth >= 1) {
-      const ctx = this.stack[depth - 1]
-      const b = hitTest(ctx.layer, this.gpuLayer(ctx.layer).grid, m.x, m.y)
-      if (b && b.id !== top.parent?.id) return { kind: "side", area: b, key: b.kids }
+    for (let i = this.stack.length - 2; i >= 0; i--) {
+      const lv = this.stack[i]
+      const b = hitTest(lv.layer, this.gpuLayer(lv.layer).grid, m.x, m.y)
+      if (b && b.id !== this.stack[i + 1].parent?.id) return { kind: "side", area: b, key: b.kids, at: i }
     }
     return null
   }
   private prefetchAt(x: number, y: number) {
     const t = this.targetAt(x, y)
-    if (t && t.kind !== "card" && t.key) this.prepare(t.key).catch(() => {})
+    if (t && t.kind !== "card" && t.key) this.prefetch(t.key)
   }
   private activate(x: number, y: number) {
     if (this.busyNav) return
@@ -720,7 +745,7 @@ export class FlagMapEngine {
     if (t.kind === "card") { this.ev.card(this.cardOf(t.area)); return }
     this.ev.card(null)
     if (t.kind === "down") void this.down(t.area, t.key)
-    else if (t.key) void this.side(t.area, t.key)
+    else if (t.key) void this.side(t.at, t.area, t.key)
     else this.ev.card(this.cardOf(t.area))
   }
   private cardOf(a: AreaData): CardInfo {
@@ -751,12 +776,12 @@ export class FlagMapEngine {
     this.busyNav = false
     this.ev.busy(false)
   }
-  /** Shows the stack's top level fitted to the screen (or with the camera
-   *  kept), in the next frame: no glide, no fade. */
-  private show(cam: Cam | null) {
+  /** Shows the stack's top level in the next frame, with the camera exactly
+   *  where it is: no fit, no glide, no fade. Stops any coasting, so the map is
+   *  still when the level changes. */
+  private show() {
     this.vel = null
     this.anim = null
-    if (cam) this.cam = cam
     this.uploadFor(this.top().layer, this.cam)
     this.ev.path(this.stack.length - 1, this.crumbs())
     this.dirty = true
@@ -767,24 +792,28 @@ export class FlagMapEngine {
   private async down(area: AreaData, key: string) {
     const layer = await this.fetchLevel(key)
     if (!layer) return
-    this.stack.push({ layer, region: layer.box, parent: area })
-    this.show(this.fitCam(layer.box))
+    this.stack.push({ layer, region: layer.box, parent: area, entered: this.cam.s })
+    this.show()
   }
-  /** Across: from the current area to a neighbour at the same level. */
-  private async side(area: AreaData, key: string) {
+  /** Across: to `area`, a place on the dimmed level `at` (below the current
+   *  one), showing `key`'s areas in its place. */
+  private async side(at: number, area: AreaData, key: string) {
     const layer = await this.fetchLevel(key)
-    if (!layer) return
-    this.stack.pop()
-    this.stack.push({ layer, region: layer.box, parent: area })
-    this.show(this.fitCam(layer.box))
+    if (!layer || at >= this.stack.length - 1) return
+    this.stack.splice(at + 1)
+    this.stack.push({ layer, region: layer.box, parent: area, entered: this.cam.s })
+    this.show()
   }
-  /** Up to `depth` (0: the first level), fitted to it; or, zooming out, with the camera kept. */
-  goTo(depth: number, keepCam = false) {
+  /** Up to `depth` (0: the first level), with the camera kept: by the
+   *  breadcrumb, Back, the keyboard or zooming out. */
+  goTo(depth: number) {
     if (!this.stack.length || depth >= this.stack.length - 1) return
     this.ev.card(null)
     if (this.busyNav) this.cancelNav()
     this.stack.splice(depth + 1)
-    this.show(keepCam ? null : this.fitCam(this.top().region))
+    // Arriving counts as entering: leaving it again is measured from here.
+    this.top().entered = this.cam.s
+    this.show()
   }
   depth() { return this.stack.length - 1 }
   /** Where an area (or patch) of the deepest level is on screen (CSS px in the canvas), for tests. */
@@ -797,6 +826,10 @@ export class FlagMapEngine {
   isBusy() { return this.busyNav }
   /** The camera, for tests. */
   camera(): Cam { return { ...this.cam } }
+  /** The zoom limits and the whole map's box, for tests. */
+  limits(): { zoom: [number, number]; world: Box } | null {
+    return this.stack.length ? { zoom: this.zoomLimits(), world: [...this.world()] as Box } : null
+  }
 
   private glide(from: Cam, to: Cam, ms: number, step: (k: number) => void, done: () => void) {
     const t0 = now()
@@ -835,31 +868,16 @@ export class FlagMapEngine {
       if (this.anim(t)) moving = true
       else this.anim = null
       this.dirty = true
-    } else if (this.vel && !this.pointers.size) {
-      // Momentum, slowing like a puck on ice; much faster past the edge.
+    } else if (this.vel && !this.pointers.size && this.stack.length) {
+      // Momentum, slowing like a puck on ice, anywhere over the whole map; it stops dead at the map's edge.
       this.cam.x -= (this.vel.x * dt) / this.cam.s
       this.cam.y -= (this.vel.y * dt) / this.cam.s
-      const out = this.outOfBounds()
-      const decay = Math.exp(-dt / (out ? 50 : 325))
-      this.vel.x *= decay; this.vel.y *= decay
-      if (Math.hypot(this.vel.x, this.vel.y) < 0.02) this.vel = null
+      const held = this.clampCam()
+      const decay = Math.exp(-dt / 325)
+      this.vel.x = held.x ? 0 : this.vel.x * decay
+      this.vel.y = held.y ? 0 : this.vel.y * decay
+      if (Math.hypot(this.vel.x, this.vel.y) < 0.02) { this.vel = null; this.settleSoon() }
       moving = true
-      this.dirty = true
-    } else if (!this.pointers.size && this.stack.length && now() - this.wheelAt > WHEEL_GAP && this.outOfBounds()) {
-      // Spring back inside the edges (once the fingers or the wheel have let go).
-      const [lo, hi] = this.zoomLimits()
-      const k = 1 - Math.exp(-dt / 90)
-      const ts = Math.max(lo, Math.min(hi, this.cam.s))
-      if (ts !== this.cam.s) this.zoomAt(this.W / 2, this.H / 2, this.cam.s * (ts / this.cam.s) ** k)
-      const [x0, x1, y0, y1] = this.panLimits(this.cam.s)
-      const tx = Math.max(x0, Math.min(x1, this.cam.x)), ty = Math.max(y0, Math.min(y1, this.cam.y))
-      this.cam.x += (tx - this.cam.x) * k
-      this.cam.y += (ty - this.cam.y) * k
-      if (Math.abs(tx - this.cam.x) * this.cam.s < 0.3 && Math.abs(ty - this.cam.y) * this.cam.s < 0.3 && Math.abs(ts / this.cam.s - 1) < 0.002) {
-        this.cam.x = tx; this.cam.y = ty
-        if (ts !== this.cam.s) this.zoomAt(this.W / 2, this.H / 2, ts)
-        this.settleSoon()
-      } else moving = true
       this.dirty = true
     }
     if (this.dirty) {

@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-03",
+    title: "Flag Map: move freely",
+    items: [
+      "Drag or scroll anywhere on Flag Map; tapping a place no longer moves the map.",
+    ],
+  },
+  {
+    date: "2026-12-03",
     title: "Flag Map: Canada",
     items: [
       "Flag Map now opens on the United States and Canada together, each in its own flag, with Alaska back in its real place next to the Yukon.",

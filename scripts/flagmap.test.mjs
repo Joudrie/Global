@@ -12,7 +12,7 @@ import {
   gnisKey, fips55Key, sgcKey, commonsFile, usableFile, buildIndex, pickFlag, matchCounty, matchTown, matchStatcan,
   ringBox, landmassGroups, coverRect, flagPlacement, parseFilePage, licenceOf, flagPatches, parsePrj, lccInverse,
 } from './flagmap/match.mjs'
-import { LEAVE_AT, leavesLevel, wheelFloor } from '../src/flagmap/zoom.ts'
+import { LEAVE_AT, leaveBase, leavesLevel, zoomFloor, isMouseWheel } from '../src/flagmap/zoom.ts'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
@@ -328,21 +328,61 @@ test('layers in the data: each state carries the flagged towns of its unflagged 
   }
 })
 
-test('zooming out leaves the level below 60% of the fit, never the first level', () => {
+test('zooming out leaves a level below 60% of where it was entered or fits, never the first level', () => {
   assert.equal(LEAVE_AT, 0.6)
-  assert.equal(leavesLevel(2, 0.61, 1), false, 'a little past the fit stays')
-  assert.equal(leavesLevel(2, 0.59, 1), true)
-  assert.equal(leavesLevel(3, 1.1, 2), true, 'relative to the fit')
-  assert.equal(leavesLevel(3, 1.3, 2), false)
-  assert.equal(leavesLevel(1, 0.3, 1), true, 'the states go up to the nation')
-  assert.equal(leavesLevel(0, 0.1, 1), false, 'the nation has nowhere to go')
-  // Wheel: a gesture that began zoomed in stops at the fit; one that began at
-  // the fit may go below it; a step never zooms in.
-  assert.equal(wheelFloor(2, 3, 1, 3), 1)
-  assert.equal(wheelFloor(2, 1, 1, 1), 0)
-  assert.equal(wheelFloor(2, 0.8, 1, Infinity), 0.8, 'after leaving, the rest of the gesture stays put')
-  assert.equal(wheelFloor(0, 2, 1, 2), 0.98)
-  assert.equal(wheelFloor(0, 0.5, 1, 0.5), 0.5)
+  // Entered zoomed in (at or above the fit): measured from the fit.
+  assert.equal(leavesLevel(2, 0.61, 1, 3), false, 'a little past the fit stays')
+  assert.equal(leavesLevel(2, 0.59, 1, 3), true)
+  assert.equal(leavesLevel(3, 1.1, 2, 2), true, 'relative to the fit')
+  assert.equal(leavesLevel(3, 1.3, 2, 2), false)
+  assert.equal(leavesLevel(1, 0.3, 1, 1), true, 'the states go up to the nation')
+  assert.equal(leavesLevel(0, 0.1, 1, 1), false, 'the nation has nowhere to go')
+  // A tap no longer zooms in, so a level can be entered far below its fit:
+  // measured from where it was entered, so touching the zoom doesn't throw you back up.
+  assert.equal(leaveBase(0.2, 5), 0.2)
+  assert.equal(leaveBase(8, 5), 5)
+  assert.equal(leavesLevel(2, 0.2, 5, 0.2), false, 'entered at 0.2: still in at 0.2, though far below the fit')
+  assert.equal(leavesLevel(2, 0.13, 5, 0.2), false)
+  assert.equal(leavesLevel(2, 0.11, 5, 0.2), true, 'below 60% of where it was entered')
+  // A zoom gesture's floor. On the first level: the camera's minimum (the whole map).
+  assert.equal(zoomFloor(0, 2, 0.5, 1, 2), 0.5)
+  assert.equal(zoomFloor(0, 0.5, 0.5, 1, 0.5), 0.5)
+  // A gesture that began zoomed in stops at the base; one that began there may cross the line.
+  assert.equal(zoomFloor(2, 3, 0.5, 1, 3), 1)
+  assert.equal(zoomFloor(2, 1, 0.5, 1, 1), 0)
+  assert.equal(zoomFloor(2, 1, 0.5, 1, 1.02), 0, 'a hair above the base counts as at it')
+  assert.equal(zoomFloor(2, 0.8, 0.5, 1, Infinity), 0.8, 'after leaving, the rest of the gesture zooms out no further')
+  // Entered at the camera's minimum: a gesture from there may pull below it, to leave.
+  assert.equal(zoomFloor(1, 0.5, 0.5, 0.5, 0.5), 0)
+  assert.equal(zoomFloor(1, 3, 0.5, 0.5, 3), 0.5, 'from zoomed in: stops at the minimum')
+})
+
+test('a mouse wheel zooms; a trackpad\'s two-finger scroll pans', () => {
+  const w = (deltaY, deltaX = 0, deltaMode = 0) => isMouseWheel({ deltaMode, deltaX, deltaY })
+  assert.equal(w(3, 0, 1), true, 'lines (Firefox)')
+  assert.equal(w(1, 0, 2), true, 'pages')
+  assert.equal(w(100), true, 'Chrome and Edge: 100 px a step')
+  assert.equal(w(-120), true)
+  assert.equal(w(53), true, 'Chrome on Linux')
+  assert.equal(w(4), false, 'a trackpad: small')
+  assert.equal(w(12.5), false, 'fractional')
+  assert.equal(w(60.5), false, 'fractional, even when large')
+  assert.equal(w(100, 3), false, 'sideways too')
+  assert.equal(w(0, 30), false, 'sideways only')
+})
+
+test('Flag Map never moves the camera on its own: only the first view is fitted', () => {
+  const src = read('src/flagmap/engine.ts')
+  assert.equal(src.match(/this\.fitCam\(/g)?.length, 1, 'fitCam is called once, by start()')
+  assert.ok(src.indexOf('this.fitCam(') > src.indexOf('async start()') && src.indexOf('this.fitCam(') < src.indexOf('setMode(m: Mode)'), 'in start()')
+  for (const fn of ['private show()', 'private async down(', 'private async side(', 'goTo(depth: number)']) {
+    const at = src.indexOf(fn)
+    assert.ok(at > 0, fn)
+    const body = src.slice(at, src.indexOf('\n  }\n', at))
+    assert.doesNotMatch(body, /this\.cam\s*=|this\.cam\.[xys]\s*[-+*/]?=|glide\(|zoomAt\(/, `${fn} leaves the camera alone`)
+  }
+  // Panning is held to the whole map (the first level's box), not the current level.
+  assert.doesNotMatch(src, /panLimits|rubber\(|outOfBounds/)
 })
 
 test('flag lookup: Massachusetts flags land on the right areas', () => {
