@@ -30,10 +30,14 @@ export function equalEarth(lon, lat) {
 //     (CSDUID "3520005") by its Statistics Canada Geographic code (P3012),
 //     the same code Statistics Canada's boundary files carry. Province codes
 //     ("35") share the property; each level's code has its own length.
-//   - elsewhere in the Americas, a first-level division (a Mexican state, an
-//     Argentine province) by the Wikidata item Natural Earth gives it
-//     (`wikidataid`), and a Brazilian municipality (IBGE code "3550308") by
-//     its IBGE municipality code (P1585).
+//   - elsewhere, a first-level division (a Mexican state, an Argentine
+//     province, an Italian province) by the Wikidata item Natural Earth gives
+//     it (`wikidataid`); a region dissolved from Natural Earth's divisions (an
+//     Italian region, a Spanish autonomous community) by its ISO 3166-2 code
+//     (P300: "IT-25");
+//   - a Brazilian municipality (IBGE code "3550308") by its IBGE municipality
+//     code (P1585), a Dutch one (CBS code "0363") by its CBS municipality code
+//     (P382) and a Swiss one (BFS number 261) by its Swiss municipality code (P771).
 
 /** Digits only. */
 export const digits = s => String(s ?? '').replace(/\D/g, '')
@@ -94,6 +98,24 @@ export function ibgeKey(s) {
   return d.length === 7 ? d : ''
 }
 
+/** A CBS municipality code as 4 digits ("GM0363", "363" → "0363"), or ''. */
+export function cbsKey(s) {
+  const d = digits(s)
+  return d && d.length <= 4 ? d.padStart(4, '0') : ''
+}
+
+/** A Swiss municipality code (BFS number) without leading zeros ("0261" → "261"), or ''. */
+export function bfsKey(s) {
+  const d = digits(s)
+  return d && d.length <= 4 ? String(Number(d)) : ''
+}
+
+/** An ISO 3166-2 code, upper case ("it-25" → "IT-25"), or ''. */
+export function isoKey(s) {
+  const t = String(s ?? '').trim().toUpperCase()
+  return /^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(t) ? t : ''
+}
+
 /** A Wikidata item id ("Q175", or its URL) → "Q175", or ''. */
 export function qid(s) {
   const m = String(s ?? '').match(/(Q\d+)\s*$/)
@@ -101,11 +123,11 @@ export function qid(s) {
 }
 
 /** SPARQL rows → indexes from each identifier to the items' flags.
- *  Rows: { item, id, kind: 'fips' | 'gnis' | 'f55' | 'sgc' | 'wd' | 'ibge', flag, rank }
+ *  Rows: { item, id, kind: 'fips' | 'gnis' | 'f55' | 'sgc' | 'wd' | 'ibge' | 'iso' | 'cbs' | 'bfs', flag, rank }
  *  ('wd': the id is the item itself). */
 export function buildIndex(rows) {
   const items = new Map() // item → { item, flags: Map(file → preferred) }
-  const by = { fips: new Map(), gnis: new Map(), f55: new Map(), sgc: new Map(), wd: new Map(), ibge: new Map() }
+  const by = { fips: new Map(), gnis: new Map(), f55: new Map(), sgc: new Map(), wd: new Map(), ibge: new Map(), iso: new Map(), cbs: new Map(), bfs: new Map() }
   for (const r of rows) {
     const file = commonsFile(r.flag)
     if (!usableFile(file)) continue
@@ -114,7 +136,8 @@ export function buildIndex(rows) {
     const pref = /PreferredRank$/.test(r.rank ?? '')
     it.flags.set(file, (it.flags.get(file) ?? false) || pref)
     const key = r.kind === 'gnis' ? gnisKey(r.id) : r.kind === 'f55' ? fips55Key(r.id) : r.kind === 'sgc' ? sgcKey(r.id)
-      : r.kind === 'wd' ? qid(r.id) : r.kind === 'ibge' ? ibgeKey(r.id) : digits(r.id)
+      : r.kind === 'wd' ? qid(r.id) : r.kind === 'ibge' ? ibgeKey(r.id) : r.kind === 'iso' ? isoKey(r.id)
+      : r.kind === 'cbs' ? cbsKey(r.id) : r.kind === 'bfs' ? bfsKey(r.id) : digits(r.id)
     if (!key) continue
     const m = by[r.kind]
     if (!m.has(key)) m.set(key, new Set())
@@ -181,14 +204,34 @@ export function matchIbge(code, by) {
   return m ? { ...m, via: 'IBGE' } : null
 }
 
-// ── Statistics Canada's projected boundary files ─────────────────────────────
+/** A region dissolved from Natural Earth's divisions, by its ISO 3166-2 code → { item, file, via } or null. */
+export function matchIso(code, by) {
+  const m = agree(by.iso.get(isoKey(code)))
+  return m ? { ...m, via: 'ISO 3166-2' } : null
+}
 
-/** A shapefile's .prj (ESRI WKT) → its Lambert conformal conic parameters, or
+/** A Dutch municipality by its CBS code → { item, file, via } or null. */
+export function matchCbs(code, by) {
+  const m = agree(by.cbs.get(cbsKey(code)))
+  return m ? { ...m, via: 'CBS' } : null
+}
+
+/** A Swiss municipality by its BFS number → { item, file, via } or null. */
+export function matchBfs(code, by) {
+  const m = agree(by.bfs.get(bfsKey(code)))
+  return m ? { ...m, via: 'BFS' } : null
+}
+
+// ── Projected boundary files ─────────────────────────────────────────────────
+
+/** A shapefile's .prj (ESRI WKT) → its Lambert conformal conic parameters,
+ *  { kind: 'lv95' } for Switzerland's LV95 (CH1903+, swisstopo's files), or
  *  null when the file is in longitude and latitude already. Statistics
  *  Canada's files are Lambert conformal conic on the GRS 1980 ellipsoid
  *  (2021: Statistics Canada Lambert, EPSG:3347). */
 export function parsePrj(wkt) {
   if (!/^\s*PROJCS\[/i.test(wkt)) return null
+  if (/CH1903\+/.test(wkt) && /Hotine_Oblique_Mercator/i.test(wkt)) return { kind: 'lv95' }
   if (!/Lambert_Conformal_Conic/i.test(wkt)) throw new Error(`unsupported projection: ${wkt.slice(0, 120)}`)
   const par = name => {
     const m = wkt.match(new RegExp(`PARAMETER\\["${name}",\\s*([-\\d.eE]+)\\]`, 'i'))
@@ -229,6 +272,17 @@ export function lccInverse({ a, rf, lat1, lat2, lat0, lon0, x0, y0 }) {
     }
     return [theta / n / rad + lon0, phi / rad]
   }
+}
+
+/** Switzerland's LV95 (CH1903+, EPSG:2056) metres [E, N] → [longitude,
+ *  latitude] in degrees: swisstopo's approximate formulas ("Approximate
+ *  formulas for the transformation between Swiss projection coordinates and
+ *  WGS84"), good to about a metre, far finer than the map. */
+export function lv95Inverse([e, n]) {
+  const y = (e - 2600000) / 1e6, x = (n - 1200000) / 1e6
+  const lon = 2.6779094 + 4.728982 * y + 0.791484 * y * x + 0.1306 * y * x * x - 0.0436 * y ** 3
+  const lat = 16.9023892 + 3.238272 * x - 0.270978 * y * y - 0.002528 * x * x - 0.0447 * y * y * x - 0.014 * x ** 3
+  return [lon * 100 / 36, lat * 100 / 36]
 }
 
 // ── Layers: which flag each piece of land shows ──────────────────────────────

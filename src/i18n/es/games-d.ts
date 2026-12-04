@@ -1207,7 +1207,8 @@ const part: PackPart = {
   "Give {n} pulls": { one: "Regalar {n} tirada", other: "Regalar {n} tiradas" },
   "Only your profile “sean” can give pulls; the server checks. A player holds up to {n}.": "Solo tu perfil “sean” puede regalar tiradas; el servidor lo comprueba. Un jugador puede tener hasta {n}.",
 
-  // ── Flag Map (FlagMapScreen): the map of the Americas' flags (its first breadcrumb, "The Americas", is in games-b). Divisions without a name in the app's own lists, counties, towns and municipalities keep their official names. ──
+  // ── Flag Map (FlagMapScreen): the map of the world's flags, so far the Americas and Europe ("The World": its first breadcrumb). Divisions without a name in the app's own lists, counties, towns and municipalities keep their official names. ──
+  "The World": "Mundo",
   "Up one level": "Subir un nivel",
   "Southern Patagonian Ice Field": "Campo de Hielo Patagónico Sur",
   "Where you are": "Dónde estás",

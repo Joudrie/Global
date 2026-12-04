@@ -1198,7 +1198,8 @@ const part: PackPart = {
   "Give {n} pulls": { one: "{n} Ziehung verschenken", other: "{n} Ziehungen verschenken" },
   "Only your profile “sean” can give pulls; the server checks. A player holds up to {n}.": "Nur dein Profil „sean“ kann Ziehungen verschenken; der Server prüft das. Ein Spieler kann bis zu {n} haben.",
 
-  // ── Flag Map (FlagMapScreen): the map of the Americas' flags (its first breadcrumb, "The Americas", is in games-b). Divisions without a name in the app's own lists, counties, towns and municipalities keep their official names. ──
+  // ── Flag Map (FlagMapScreen): the map of the world's flags, so far the Americas and Europe ("The World": its first breadcrumb). Divisions without a name in the app's own lists, counties, towns and municipalities keep their official names. ──
+  "The World": "Welt",
   "Up one level": "Eine Ebene höher",
   "Southern Patagonian Ice Field": "Südliches Patagonisches Eisfeld",
   "Where you are": "Wo du bist",

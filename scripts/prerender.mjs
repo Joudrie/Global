@@ -643,7 +643,7 @@ const GAME_DESC = {
   thecrop: 'Start from a tight crop of a flag and zoom out until you can name it.',
   thepeel: 'Scratch away the cover to reveal a flag bit by bit, and guess it as early as you can.',
   composer: 'A flag is hidden under a grid of tiles. Each guess flips a tile, and closer guesses reveal better ones. Solve it and the next level hides the next flag under more, smaller tiles, from 3×3 up to 7×5.',
-  flagmap: 'A map of the Americas where every country, state and province wears its own flag, cut to the shape of its land. Tap a country to see its states or provinces, then Brazil\'s municipalities or US and Canadian counties and towns, and zoom in on any flag.',
+  flagmap: 'A map of the Americas and Europe where every country, state, province and region wears its own flag, cut to the shape of its land. Tap a country for its states, provinces or regions, then Italian, Spanish and French provinces and departments, Dutch, Swiss and Brazilian municipalities or US and Canadian counties and towns, and zoom in on any flag.',
   flagidentifier: 'Saw a flag you can\'t name? Describe its shape, its colours and anything on it, like a star or a sun, and see every flag that fits, best match first: countries, US states and provinces, cities, historical flags, pride flags and more.',
   flagnews: 'A short story every time a flag changes: a new design, a new colour, a new shape, a vote to keep the old one. Each one has its date, the flag before and after, and its sources.',
   explore: 'See the flags other players made in Flag Studio: this week\'s most liked, the most liked of all time, and the newest. Like your favourites, and remix any of them into a flag of your own. Each player can post one flag a week.',

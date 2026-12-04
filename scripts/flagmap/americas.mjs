@@ -1,5 +1,6 @@
 // Flag Map: the countries and territories of the Americas, and where each
-// one's shapes and flag come from. Shared by flags.mjs and geo.mjs.
+// one's shapes and flag come from. Shared by flags.mjs and geo.mjs (through
+// world.mjs, which puts the continents together).
 //
 // Every unit is one area on the first screen, keyed by its ISO 3166-1 code in
 // lower case ("mx", "gf"). Its outline is Natural Earth's admin 0 map unit(s)
@@ -10,13 +11,12 @@
 // licence of), or none (`flag: null`): such a unit is plain land, and its
 // flagged divisions show through it (the layer rule).
 //
-// When the world comes, this list grows; nothing else here is specific to
-// the Americas.
+// Each continent has its own list (europe.mjs); world.mjs joins them.
 
 /** @typedef {{ id: string, name: string, gu: string[], flag: string | null, adm1?: (r: Record<string, string>) => boolean, note?: string }} Unit */
 
 /** @type {Unit[]} */
-export const UNITS = [
+export const AMERICAS = [
   // North America
   { id: 'us', name: 'United States', gu: ['USA'], flag: 'Flag of the United States.svg' },
   { id: 'ca', name: 'Canada', gu: ['CAN'], flag: 'Flag of Canada.svg' },
@@ -90,44 +90,10 @@ export const UNITS = [
 // disputed (Navassa Island, Clipperton Island, Bajo Nuevo and Serranilla Banks),
 // and the Brazilian Island in the Quaraí river (IBGE's map has it in Brazil).
 
-/** Units whose outlines come from a national statistics office, not Natural Earth. */
-export const NATIONAL = { us: 'Census Bureau', ca: 'Statistics Canada', br: 'IBGE' }
-
-/** Natural Earth admin 1 rows (states, provinces, departments) of a unit: by
- *  its map unit, else (rows Natural Earth gives no map unit) by its country. */
-export function admin1Of(unit, row) {
-  if (unit.adm1) return unit.adm1(row)
-  return unit.gu.includes(row.gu_a3) || (!row.gu_a3 && unit.gu.includes(row.adm0_a3))
-}
-
-/** An admin 1 row's id: its ISO 3166-2 code ("MX-JAL") when it has a clean,
- *  unique one, else Natural Earth's own code ("GRL-2742"; "USG" for one
- *  Natural Earth codes "USG+00?"). `isoCount` counts the ISO codes. */
-export function admin1Id(row, isoCount) {
-  const iso = String(row.iso_3166_2 ?? '').trim()
-  if (/^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(iso) && isoCount.get(iso) === 1) return iso
-  const code = String(row.adm1_code).trim()
-  return /^[A-Z]{3}-\d+$/.test(code) ? code : code.replace(/[^A-Z].*$/, '')
-}
-
-/** All admin 1 rows of the Americas' units (the US's and Canada's come from
- *  their own offices; Brazil's from IBGE, matched to these by their codes),
- *  with each row's `id` and `unit`. */
-export function americasAdmin1(rows) {
-  const isoCount = new Map()
-  for (const r of rows) isoCount.set(String(r.iso_3166_2 ?? '').trim(), (isoCount.get(String(r.iso_3166_2 ?? '').trim()) ?? 0) + 1)
-  const out = []
-  for (const unit of UNITS) {
-    if (unit.id === 'us' || unit.id === 'ca') continue
-    for (const r of rows) if (admin1Of(unit, r)) out.push({ ...r, id: admin1Id(r, isoCount), unit: unit.id })
-  }
-  return out
-}
-
 /** Natural Earth's names that are out of date, by division id: the official name now. */
-export const RENAMED = {
+export const AMERICAS_RENAMED = {
   'MX-DIF': 'Ciudad de México', // the Distrito Federal became Mexico City in 2016
   'VE-X': 'La Guaira',          // Vargas state was renamed in 2019
 }
 /** Division ids whose code in the app's own lists (src/data/challenges.ts) differs. */
-export const APP_CODE = { 'MX-DIF': 'mx-cmx' }
+export const AMERICAS_APP_CODE = { 'MX-DIF': 'mx-cmx' }

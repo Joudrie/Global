@@ -50,11 +50,13 @@ const MAX_TEX = 2048
 const FLAG_WAIT = 1500    // how long a level waits for its flags before showing without them
 /** The first level: every country and territory (public/flagmap/geo/countries.json). */
 const FIRST = "countries"
-/** Border width in CSS px by level: the countries, their states and
- *  provinces ("a1/…"), the counties and census divisions (thick: the lines a
- *  state or province view is built on) and the towns and municipalities (thin). */
+/** Border width in CSS px by level: the countries, their states, provinces
+ *  and regions ("a1/…") and the regions' provinces ("a2/…"), the counties and
+ *  census divisions (thick: the lines a state or province view is built on)
+ *  and the towns and municipalities (thin). */
 const lineWidth = (key: string) =>
-  key === FIRST ? 0.9 : key.startsWith("a1/") ? 1.2 : key.startsWith("t/") || key.startsWith("ca/s/") || key.startsWith("br/m/") ? 0.8 : 1.8
+  key === FIRST ? 0.9 : key.startsWith("a1/") || key.startsWith("a2/") ? 1.2
+    : /^(t|ca\/s|br\/m|nl\/m|ch\/m)\//.test(key) ? 0.8 : 1.8
 const REPEAT_TAP_MS = 350 // a second tap this soon on the same spot (a double-tap) doesn't go down again
 /** The deepest close-up: 80 times the scale at which the smallest level today
  *  (Bristol County, Rhode Island's towns, about 2.3 map units of Equal Earth
@@ -325,8 +327,8 @@ export class FlagMapEngine {
     this.kick()
   }
 
-  /** Opens on the first level (the Americas), fitted to the screen: the only
-   *  time the camera is placed for you. */
+  /** Opens on the first level (the world so far), fitted to the screen: the
+   *  only time the camera is placed for you. */
   async start() {
     this.ev.busy(true)
     try {
