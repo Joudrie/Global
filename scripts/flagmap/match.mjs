@@ -99,6 +99,25 @@ export function matchTown(p, by) {
   return viaF55 ? { ...viaF55, via: 'FIPS 55' } : null
 }
 
+// ── Layers: which flag each piece of land shows ──────────────────────────────
+
+/** The map is layers (nation, state, county, town) and every piece of land
+ *  shows the topmost layer that has a flag. An area with a flag shows it and
+ *  hides everything inside. An area without one stays plain, except where a
+ *  descendant has a flag: that one shows through, in its own shape, without
+ *  the borders of its unflagged siblings. Given an area ({ flag, kids }) without
+ *  a flag, this is what shows through it: its topmost flagged descendants.
+ *  The level's file carries them as `patches` (geo.mjs), so the view needs no
+ *  extra download. */
+export function flagPatches(area) {
+  const out = []
+  for (const k of area.kids ?? []) {
+    if (k.flag) out.push(k)
+    else out.push(...flagPatches(k))
+  }
+  return out
+}
+
 // ── Geometry: where a flag is glued ──────────────────────────────────────────
 
 /** [minX, minY, maxX, maxY] of a polygon's outer ring. */

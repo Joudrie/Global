@@ -7,7 +7,16 @@
 // per landmass. Each flag is a texture; its texture coordinates come from the
 // map position through the flag's fixed rectangle in map units, so zooming
 // can only sharpen it (a bigger texture once the gesture settles), never move it.
+//
+// Levels switch in one frame, with no glide or fade: a tap's level starts
+// loading on pointerdown and the view changes once it's ready (the old view
+// stays until then). Zooming out well past the fit goes up a level (zoom.ts).
+//
+// Layers: each level draws its areas with their flags, then its patches (an
+// unflagged area's flagged descendants, in their own shapes, no borders).
+// Borders are thick between counties, thin between towns.
 import type { AreaData, Box, LayerData } from "./types"
+import { leavesLevel, wheelFloor, WHEEL_GAP } from "./zoom"
 
 export type Mode = "fill" | "label"
 
@@ -28,14 +37,17 @@ const BORDER = [0.40, 0.31, 0.19] as const
 const LABEL_INK = "#3d2f1c"
 const LABEL_HALO = "rgba(242, 234, 216, 0.92)"
 const DIM = 0.42          // how much a level's surroundings fade behind it
-const GLIDE_MS = 400
 const MAX_TEX = 2048
+const FLAG_WAIT = 1500    // how long a level waits for its flags before showing without them
+/** Border width in CSS px by level: the nation's coast, the states, the
+ *  counties (thick: the lines a state view is built on) and the towns (thin). */
+const lineWidth = (key: string) => (key === "us" ? 0.9 : key === "states" ? 1.2 : key.startsWith("t/") ? 0.8 : 1.8)
+const REPEAT_TAP_MS = 350 // a second tap this soon on the same spot (a double-tap) doesn't go down again
 
 interface Level {
   layer: LayerData
   region: Box
   parent: AreaData | null
-  alpha: number           // fade in / out
 }
 
 interface Tex { img: HTMLImageElement | null; tex: WebGLTexture | null; w: number; h: number; failed: boolean; ready: Promise<void>; small: HTMLCanvasElement | null; used: number }
@@ -172,11 +184,12 @@ export class FlagMapEngine {
   private dpr = 1
   private cam: Cam = { x: 480, y: 300, s: 0.4 }
   private stack: Level[] = []
-  private leaving: Level | null = null   // the level fading out (up, or across)
-  private leavingDepth = 0
   private mode: Mode = "fill"
 
   private layers = new Map<string, Promise<LayerData>>()
+  private ready = new Map<string, Promise<LayerData>>() // loaded, flags decoded
+  private uploads: { url: string; want: number }[] = []  // flags to put on the GPU between frames
+  private uploading = false
   private gpu = new Map<string, GpuLayer>()
   private texs = new Map<string, Tex>()
   private pending = new Map<number, { ok: (l: LayerData) => void; fail: (e: Error) => void }>()
@@ -186,6 +199,8 @@ export class FlagMapEngine {
   private dirty = true
   private anim: ((t: number) => boolean) | null = null // returns true while running
   private busyNav = false
+  private navSeq = 0
+  private lastNav = { t: 0, x: 0, y: 0 }
   private destroyed = false
   private frameHook: ((t: number) => void) | null = null
 
@@ -197,10 +212,11 @@ export class FlagMapEngine {
   private downAt = 0
   private downPos = { x: 0, y: 0 }
   private moved = 0
-  private lastTap = { t: 0, x: 0, y: 0 }
-  private tapTimer = 0
   private settleTimer = 0
+  private springTimer = 0
   private lastFrame = 0
+  private wheelAt = 0       // the last wheel event, and the scale its gesture began at
+  private wheelFrom = 0
 
   constructor(canvas: HTMLCanvasElement, labels: HTMLCanvasElement, base: string, ev: EngineEvents) {
     this.canvas = canvas
@@ -257,7 +273,7 @@ export class FlagMapEngine {
   destroy() {
     this.destroyed = true
     cancelAnimationFrame(this.raf)
-    clearTimeout(this.tapTimer); clearTimeout(this.settleTimer)
+    clearTimeout(this.settleTimer); clearTimeout(this.springTimer)
     this.worker.terminate()
     for (const [type, fn] of this.listeners) this.canvas.removeEventListener(type, fn)
   }
@@ -283,13 +299,15 @@ export class FlagMapEngine {
       const us = await this.load("us")
       await this.loadFlags(us, 1200)
       if (this.destroyed) return
-      const level: Level = { layer: us, region: us.box, parent: null, alpha: 1 }
+      const level: Level = { layer: us, region: us.box, parent: null }
       this.stack = [level]
       this.cam = this.fitCam(us.box)
       this.ev.path(0, [])
       this.dirty = true
       this.kick()
       this.settleSoon()
+      // The states are the only way down from here: get them ready now, so the first tap shows them at once.
+      this.prepare("states").catch(() => {})
     } catch {
       this.ev.failed()
     } finally {
@@ -323,8 +341,46 @@ export class FlagMapEngine {
   }
   /** Starts every flag of a layer loading; resolves when they're ready or after `wait` ms. */
   private loadFlags(layer: LayerData, wait: number): Promise<void> {
-    const all = layer.areas.filter(a => a.flag).map(a => this.tex(a.flag!.url).ready)
+    const all = [...layer.areas, ...layer.patches].filter(a => a.flag).map(a => this.tex(a.flag!.url).ready)
     return Promise.race([Promise.all(all).then(() => {}), new Promise<void>(r => setTimeout(r, wait))])
+  }
+  /** A level ready to show: its areas loaded and its flags decoded (or given up
+   *  on after FLAG_WAIT). Also puts its flags on the GPU a few per frame, at the
+   *  size they'll be seen at, so the switch itself has little left to do. */
+  private prepare(key: string): Promise<LayerData> {
+    let p = this.ready.get(key)
+    if (!p) {
+      p = this.load(key).then(async layer => {
+        await this.loadFlags(layer, FLAG_WAIT)
+        const s = this.fitScale(layer.box)
+        for (const a of [...layer.areas, ...layer.patches]) {
+          if (a.flag) this.uploads.push({ url: a.flag.url, want: Math.min(1024, Math.max(...a.flag.rects.map(r => r[2])) * s * this.dpr) })
+        }
+        this.pumpUploads()
+        return layer
+      })
+      p.catch(() => this.ready.delete(key))
+      this.ready.set(key, p)
+    }
+    return p
+  }
+  /** Uploads queued flags, ≤ 6 ms a frame, and not while a finger moves the map. */
+  private pumpUploads() {
+    if (this.uploading || !this.uploads.length) return
+    this.uploading = true
+    const run = () => {
+      if (this.destroyed) return
+      if (this.pointers.size && this.moved >= 10) { requestAnimationFrame(run); return }
+      const t0 = now()
+      while (this.uploads.length && now() - t0 < 6) {
+        const j = this.uploads.shift()!
+        const t = this.tex(j.url)
+        if (t.img && !t.failed) this.upload(t, j.want)
+      }
+      if (this.uploads.length) requestAnimationFrame(run)
+      else this.uploading = false
+    }
+    requestAnimationFrame(run)
   }
   private tex(url: string): Tex {
     let t = this.texs.get(url)
@@ -436,9 +492,21 @@ export class FlagMapEngine {
   private rubber(v: number, lo: number, hi: number, k = 0.35) {
     return v < lo ? lo - (lo - v) * k : v > hi ? hi + (v - hi) * k : v
   }
-  private rubberScale(s: number) {
+  /** A pinch's scale from the fingers' (`raw`): resisting past the deepest
+   *  zoom, and below the fit on the first level. Below the fit on a deeper
+   *  level it follows the fingers, so zooming out can leave the level. */
+  private pinchScale(raw: number) {
     const [lo, hi] = this.zoomLimits()
-    return s < lo ? lo * (s / lo) ** 0.35 : s > hi ? hi * (s / hi) ** 0.35 : s
+    if (raw > hi) return hi * (raw / hi) ** 0.35
+    if (raw < lo && this.stack.length === 1) return lo * (raw / lo) ** 0.35
+    return raw
+  }
+  /** The fingers' scale that gives `s` (pinchScale's inverse), so a pinch carries on smoothly after a level change. */
+  private unpinch(s: number) {
+    const [lo, hi] = this.zoomLimits()
+    if (s > hi) return hi * (s / hi) ** (1 / 0.35)
+    if (s < lo && this.stack.length === 1) return lo * (s / lo) ** (1 / 0.35)
+    return s
   }
   private toMap(px: number, py: number) {
     return { x: this.cam.x + (px - this.W / 2) / this.cam.s, y: this.cam.y + (py - this.H / 2) / this.cam.s }
@@ -469,7 +537,7 @@ export class FlagMapEngine {
     const cy = pts.reduce((a, p) => a + p.y, 0) / pts.length
     const d = pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0
     const m = this.toMap(cx, cy)
-    this.anchor = { mx: m.x, my: m.y, s0: this.cam.s, d0: d }
+    this.anchor = { mx: m.x, my: m.y, s0: this.unpinch(this.cam.s), d0: d }
     this.samples = [{ t: now(), x: cx, y: cy }]
   }
   private onDown = (e: PointerEvent) => {
@@ -478,7 +546,7 @@ export class FlagMapEngine {
     try { this.canvas.setPointerCapture(e.pointerId) } catch { /* a synthetic pointer */ }
     this.pointers.set(e.pointerId, this.local(e))
     this.vel = null
-    this.anim = this.busyNav ? this.anim : null
+    this.anim = null
     if (this.pointers.size === 1) {
       this.downAt = now()
       this.downPos = this.local(e)
@@ -495,7 +563,9 @@ export class FlagMapEngine {
     this.pointers.set(e.pointerId, p)
     if (this.pointers.size === 1) this.moved = Math.max(this.moved, Math.hypot(p.x - this.downPos.x, p.y - this.downPos.y))
     else this.moved = 99
-    if (this.busyNav || !this.anchor) return
+    // Moving the map cancels a level change still waiting for its data.
+    if (this.busyNav && this.moved >= 10) this.cancelNav()
+    if (!this.anchor) return
     const pts = [...this.pointers.values()]
     const cx = pts.reduce((a, q) => a + q.x, 0) / pts.length
     const cy = pts.reduce((a, q) => a + q.y, 0) / pts.length
@@ -503,13 +573,17 @@ export class FlagMapEngine {
     let s = this.cam.s
     if (pts.length > 1 && this.anchor.d0 > 0) {
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
-      s = this.rubberScale(this.anchor.s0 * (d / this.anchor.d0))
+      s = this.pinchScale(this.anchor.s0 * (d / this.anchor.d0))
     }
-    // Keep the map point that was under the fingers under them.
+    // Keep the map point that was under the fingers under them; the edges
+    // resist, except while zooming out of a deeper level.
     const x = this.anchor.mx - (cx - this.W / 2) / s
     const y = this.anchor.my - (cy - this.H / 2) / s
+    const free = this.stack.length > 1 && s < this.zoomLimits()[0]
     const [x0, x1, y0, y1] = this.panLimits(s)
-    this.cam = { x: this.rubber(x, x0, x1), y: this.rubber(y, y0, y1), s }
+    this.cam = free ? { x, y, s } : { x: this.rubber(x, x0, x1), y: this.rubber(y, y0, y1), s }
+    // Zoomed out far enough: up a level, right now, mid-pinch.
+    if (this.leaveIfZoomedOut()) this.reanchor()
     const t = now()
     this.samples.push({ t, x: cx, y: cy })
     while (this.samples.length > 2 && t - this.samples[0].t > 100) this.samples.shift()
@@ -525,7 +599,7 @@ export class FlagMapEngine {
     const t = now()
     const p = this.local(e)
     if (!wasPinch && this.moved < 10 && t - this.downAt < 500) {
-      this.tap(p.x, p.y, e.pointerType)
+      this.tap(p.x, p.y)
     } else if (!wasPinch && this.samples.length > 1) {
       const a = this.samples[0], b = this.samples[this.samples.length - 1]
       const dt = Math.max(16, b.t - a.t)
@@ -537,27 +611,44 @@ export class FlagMapEngine {
   }
   private onWheel = (e: WheelEvent) => {
     e.preventDefault()
-    if (this.busyNav || !this.stack.length) return
+    if (!this.stack.length) return
     const p = this.local(e)
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1
     const k = e.ctrlKey ? 0.01 : 0.0022
     const [lo, hi] = this.zoomLimits()
-    const s = Math.max(lo * 0.98, Math.min(hi, this.cam.s * Math.exp(-e.deltaY * unit * k)))
+    const t = now()
+    if (t - this.wheelAt > WHEEL_GAP) this.wheelFrom = this.cam.s // a new gesture
+    this.wheelAt = t
+    const floor = wheelFloor(this.stack.length - 1, this.cam.s, lo, this.wheelFrom)
+    const s = Math.max(floor, Math.min(hi, this.cam.s * Math.exp(-e.deltaY * unit * k)))
     this.vel = null
     this.anim = null
     this.zoomAt(p.x, p.y, s)
     const [x0, x1, y0, y1] = this.panLimits(this.cam.s)
     this.cam.x = Math.max(x0, Math.min(x1, this.cam.x))
     this.cam.y = Math.max(y0, Math.min(y1, this.cam.y))
+    // Up a level; the rest of this gesture stops at that level's fit.
+    if (this.leaveIfZoomedOut()) this.wheelFrom = Infinity
     this.dirty = true
     this.kick()
     this.settleSoon()
+    // The edges spring back once the wheel has stopped, never against it.
+    clearTimeout(this.springTimer)
+    this.springTimer = window.setTimeout(() => { this.dirty = true; this.kick() }, WHEEL_GAP + 20)
+  }
+  /** Up one level, keeping the camera, when zoomed out past the level's fit (zoom.ts). */
+  private leaveIfZoomedOut(): boolean {
+    const depth = this.stack.length - 1
+    if (!leavesLevel(depth, this.cam.s, this.fitScale(this.top().region))) return false
+    this.goTo(depth - 1, true)
+    return true
   }
   private onKey = (e: KeyboardEvent) => {
-    if (this.busyNav || !this.stack.length) return
+    if (!this.stack.length) return
     const step = 80 / this.cam.s
     const k = e.key
     if (k === "+" || k === "=") this.zoomTo(this.W / 2, this.H / 2, 1.6)
+    else if ((k === "-" || k === "_") && this.stack.length > 1 && this.cam.s <= this.zoomLimits()[0] * 1.01) this.goTo(this.stack.length - 2, true)
     else if (k === "-" || k === "_") this.zoomTo(this.W / 2, this.H / 2, 1 / 1.6)
     else if (k.startsWith("Arrow")) {
       this.vel = null
@@ -574,19 +665,14 @@ export class FlagMapEngine {
     e.preventDefault()
   }
 
-  private tap(x: number, y: number, type: string) {
+  /** A tap acts at once (no waiting to tell it from a double-tap: pinch,
+   *  the wheel and + / − zoom). The second tap of a quick double-tap on the
+   *  same spot is ignored, so it doesn't go down two levels. */
+  private tap(x: number, y: number) {
     const t = now()
-    const double = t - this.lastTap.t < 300 && Math.hypot(x - this.lastTap.x, y - this.lastTap.y) < 30
-    clearTimeout(this.tapTimer)
-    if (double) {
-      this.lastTap.t = 0
-      this.zoomTo(x, y, 2.2)
-      return
-    }
-    this.lastTap = { t, x, y }
-    // Wait long enough to tell a tap from a double-tap. (A mouse's double-click
-    // also zooms, so it waits too.)
-    this.tapTimer = window.setTimeout(() => this.activate(x, y), type === "mouse" ? 240 : 260)
+    if (t - this.lastNav.t < REPEAT_TAP_MS && Math.hypot(x - this.lastNav.x, y - this.lastNav.y) < 30) return
+    this.lastNav = { t, x, y }
+    this.activate(x, y)
   }
   /** Zooms by `f` around a point, gliding (or at once, with reduced motion). */
   private zoomTo(px: number, py: number, f: number) {
@@ -625,7 +711,7 @@ export class FlagMapEngine {
   }
   private prefetchAt(x: number, y: number) {
     const t = this.targetAt(x, y)
-    if (t && t.kind !== "card" && t.key) this.load(t.key).then(l => this.loadFlags(l, 0), () => {})
+    if (t && t.kind !== "card" && t.key) this.prepare(t.key).catch(() => {})
   }
   private activate(x: number, y: number) {
     if (this.busyNav) return
@@ -644,75 +730,74 @@ export class FlagMapEngine {
     return this.stack.slice(2).map((l, i) => ({ id: l.parent!.id, name: l.parent!.name, depth: i + 2 }))
   }
 
-  /** Down one level: into `area`, showing `key`'s areas. */
-  private async down(area: AreaData, key: string) {
+  /** Waits for `key`'s level (the current view stays meanwhile), then hands it
+   *  to `show`, which switches in one go. Null if cancelled or failed. */
+  private async fetchLevel(key: string): Promise<LayerData | null> {
+    const seq = ++this.navSeq
     this.busyNav = true
-    const slow = window.setTimeout(() => this.ev.busy(true), 150)
+    const slow = window.setTimeout(() => { if (seq === this.navSeq) this.ev.busy(true) }, 150)
     try {
-      const layer = await this.load(key)
-      await this.loadFlags(layer, 700)
-      const region = this.stack.length === 1 ? layer.box : area.box
-      const level: Level = { layer, region, parent: this.stack.length === 1 ? null : area, alpha: 0 }
-      this.stack.push(level)
-      this.ev.path(this.stack.length - 1, this.crumbs())
-      this.uploadFor(layer, this.fitCam(region))
-      this.glide({ ...this.cam }, this.fitCam(region), this.reduced ? 0 : GLIDE_MS, k => { level.alpha = k }, () => { this.busyNav = false; this.settleSoon() })
+      const layer = await this.prepare(key)
+      return seq === this.navSeq && !this.destroyed ? layer : null
     } catch {
-      this.busyNav = false
+      return null
     } finally {
       clearTimeout(slow)
-      this.ev.busy(false)
+      if (seq === this.navSeq) { this.busyNav = false; this.ev.busy(false) }
     }
+  }
+  private cancelNav() {
+    this.navSeq++
+    this.busyNav = false
+    this.ev.busy(false)
+  }
+  /** Shows the stack's top level fitted to the screen (or with the camera
+   *  kept), in the next frame: no glide, no fade. */
+  private show(cam: Cam | null) {
+    this.vel = null
+    this.anim = null
+    if (cam) this.cam = cam
+    this.uploadFor(this.top().layer, this.cam)
+    this.ev.path(this.stack.length - 1, this.crumbs())
+    this.dirty = true
+    this.kick()
+    this.settleSoon()
+  }
+  /** Down one level: into `area`, showing `key`'s areas. */
+  private async down(area: AreaData, key: string) {
+    const layer = await this.fetchLevel(key)
+    if (!layer) return
+    const region = this.stack.length === 1 ? layer.box : area.box
+    this.stack.push({ layer, region, parent: this.stack.length === 1 ? null : area })
+    this.show(this.fitCam(region))
   }
   /** Across: from the current area to a neighbour at the same level. */
   private async side(area: AreaData, key: string) {
-    this.busyNav = true
-    const slow = window.setTimeout(() => this.ev.busy(true), 150)
-    try {
-      const layer = await this.load(key)
-      await this.loadFlags(layer, 700)
-      const old = this.stack.pop()!
-      this.leaving = old
-      this.leavingDepth = this.stack.length
-      const level: Level = { layer, region: area.box, parent: area, alpha: 0 }
-      this.stack.push(level)
-      this.ev.path(this.stack.length - 1, this.crumbs())
-      this.uploadFor(layer, this.fitCam(area.box))
-      this.glide({ ...this.cam }, this.fitCam(area.box), this.reduced ? 0 : GLIDE_MS, k => { level.alpha = k; old.alpha = 1 - k },
-        () => { this.leaving = null; this.busyNav = false; this.settleSoon() })
-    } catch {
-      this.busyNav = false
-    } finally {
-      clearTimeout(slow)
-      this.ev.busy(false)
-    }
+    const layer = await this.fetchLevel(key)
+    if (!layer) return
+    this.stack.pop()
+    this.stack.push({ layer, region: area.box, parent: area })
+    this.show(this.fitCam(area.box))
   }
-  /** Up to `depth` (0: the nation). */
-  goTo(depth: number) {
+  /** Up to `depth` (0: the nation), fitted to it; or, zooming out, with the camera kept. */
+  goTo(depth: number, keepCam = false) {
     if (!this.stack.length || depth >= this.stack.length - 1) return
     this.ev.card(null)
-    clearTimeout(this.tapTimer)
-    // Finish any glide at once, then glide out.
-    if (this.anim) { this.anim(Infinity); this.anim = null }
-    const removed = this.stack.splice(depth + 1)
-    const old = removed[removed.length - 1]
-    // Levels between are dropped at once; the deepest fades out over the glide.
-    this.leaving = old
-    this.leavingDepth = depth + removed.length
-    this.busyNav = true
-    const toCam = this.fitCam(this.top().region)
-    this.ev.path(this.stack.length - 1, this.crumbs())
-    this.glide({ ...this.cam }, toCam, this.reduced ? 0 : GLIDE_MS, k => { old.alpha = 1 - k },
-      () => { this.leaving = null; this.busyNav = false; this.settleSoon() })
+    if (this.busyNav) this.cancelNav()
+    this.stack.splice(depth + 1)
+    this.show(keepCam ? null : this.fitCam(this.top().region))
   }
   depth() { return this.stack.length - 1 }
-  /** Where an area of the deepest level is on screen (CSS px in the canvas), for tests. */
+  /** Where an area (or patch) of the deepest level is on screen (CSS px in the canvas), for tests. */
   screenOf(id: string): { x: number; y: number } | null {
-    const a = this.stack.length ? this.top().layer.areas.find(x => x.id === id) : null
+    const top = this.stack.length ? this.top().layer : null
+    const a = top ? top.areas.find(x => x.id === id) ?? top.patches.find(x => x.id === id) : null
     const p = a?.label ?? (a ? [(a.box[0] + a.box[2]) / 2, (a.box[1] + a.box[3]) / 2] : null)
     return p ? { x: (p[0] - this.cam.x) * this.cam.s + this.W / 2, y: (p[1] - this.cam.y) * this.cam.s + this.H / 2 } : null
   }
   isBusy() { return this.busyNav }
+  /** The camera, for tests. */
+  camera(): Cam { return { ...this.cam } }
 
   private glide(from: Cam, to: Cam, ms: number, step: (k: number) => void, done: () => void) {
     const t0 = now()
@@ -761,8 +846,8 @@ export class FlagMapEngine {
       if (Math.hypot(this.vel.x, this.vel.y) < 0.02) this.vel = null
       moving = true
       this.dirty = true
-    } else if (!this.pointers.size && this.stack.length && this.outOfBounds()) {
-      // Spring back inside the edges.
+    } else if (!this.pointers.size && this.stack.length && now() - this.wheelAt > WHEEL_GAP && this.outOfBounds()) {
+      // Spring back inside the edges (once the fingers or the wheel have let go).
       const [lo, hi] = this.zoomLimits()
       const k = 1 - Math.exp(-dt / 90)
       const ts = Math.max(lo, Math.min(hi, this.cam.s))
@@ -800,7 +885,7 @@ export class FlagMapEngine {
     const out: { url: string; want: number }[] = []
     const vx0 = cam.x - this.W / 2 / cam.s, vx1 = cam.x + this.W / 2 / cam.s
     const vy0 = cam.y - this.H / 2 / cam.s, vy1 = cam.y + this.H / 2 / cam.s
-    for (const a of layer.areas) {
+    for (const a of layer.areas.concat(layer.patches)) {
       if (!a.flag || a.box[2] < vx0 || a.box[0] > vx1 || a.box[3] < vy0 || a.box[1] > vy1) continue
       const w = Math.max(...a.flag.rects.map(r => r[2]))
       out.push({ url: a.flag.url, want: w * cam.s * this.dpr })
@@ -838,29 +923,18 @@ export class FlagMapEngine {
     gl.viewport(0, 0, this.canvas.width, this.canvas.height)
     gl.clearColor(WATER[0], WATER[1], WATER[2], 1)
     gl.clear(gl.COLOR_BUFFER_BIT)
-    const top = this.top()
-    // Drawn bottom to top; each level from the third on dims what's under it.
-    // Going up, the level being left fades out on top; going across, the
-    // neighbour fades in over the one being left, under one shared dim.
-    const lv: { level: Level; dim: number; focus: boolean }[] = this.stack.map((level, i) => ({ level, dim: i >= 2 ? DIM * level.alpha : 0, focus: level === top }))
-    if (this.leaving) {
-      if (this.leaving.layer.key !== top.layer.key && this.leaving.parent && top.parent && this.stack.length - 1 === this.leavingDepth) {
-        lv.splice(lv.length - 1, 0, { level: this.leaving, dim: DIM, focus: true })
-        lv[lv.length - 1].dim = 0
-      } else lv.push({ level: this.leaving, dim: this.leavingDepth >= 2 ? DIM * this.leaving.alpha : 0, focus: true })
+    // Drawn bottom to top; each level from the third on dims what's under it
+    // (each level is faded towards the water by every dim above it: no extra
+    // full-screen pass). The nation is hidden under the states.
+    const n = this.stack.length
+    for (let i = n > 1 ? 1 : 0; i < n; i++) {
+      const above = Math.max(0, n - Math.max(i + 1, 2))
+      const dim = 1 - (1 - DIM) ** above
+      // The area the next level sits on is hidden under it: skip it.
+      const hidden = this.stack[i + 1]?.parent?.id ?? null
+      this.drawLayer(this.stack[i], i === n - 1, dim, hidden)
     }
-    // The nation is hidden under the states once they're fully in.
-    const from = lv.length > 1 && lv[1].level.alpha >= 1 ? 1 : 0
-    // Each level is faded towards the water by every dim above it (no extra full-screen pass).
-    for (let i = from; i < lv.length; i++) {
-      let keep = 1
-      for (let j = i + 1; j < lv.length; j++) keep *= 1 - lv[j].dim
-      // The area a fully faded-in level sits on is hidden under it: skip it.
-      const over = lv[i + 1]?.level
-      const hidden = over && over.alpha >= 1 && over.parent ? over.parent.id : null
-      this.drawLayer(lv[i].level, lv[i].focus, 1 - keep, hidden)
-    }
-    this.drawLabels(lv.filter(x => x.focus).map(x => x.level))
+    this.drawLabels(this.top())
   }
   private camUniform(layer: LayerData): [number, number, number, number] {
     return [this.cam.x - layer.origin[0], this.cam.y - layer.origin[1], (2 * this.cam.s) / this.W, (-2 * this.cam.s) / this.H]
@@ -868,8 +942,6 @@ export class FlagMapEngine {
   private drawLayer(level: Level, focus: boolean, dim: number, hidden: string | null) {
     const gl = this.gl
     const layer = level.layer
-    const a = level.alpha
-    if (a <= 0.001) return
     const g = this.gpuLayer(layer)
     const li = this.lodFor(layer)
     const lod = layer.lods[li]
@@ -877,6 +949,7 @@ export class FlagMapEngine {
     const cam = this.camUniform(layer)
     const vx0 = this.cam.x - this.W / 2 / this.cam.s, vx1 = this.cam.x + this.W / 2 / this.cam.s
     const vy0 = this.cam.y - this.H / 2 / this.cam.s, vy1 = this.cam.y + this.H / 2 / this.cam.s
+    const off = (ar: AreaData) => ar.box[2] < vx0 || ar.box[0] > vx1 || ar.box[3] < vy0 || ar.box[1] > vy1
     // Fills: one draw per landmass, with its flag's texture and rectangle.
     const f = this.progs.fill
     gl.useProgram(f.p)
@@ -889,31 +962,41 @@ export class FlagMapEngine {
     gl.uniform3f(f.u("u_land"), LAND[0], LAND[1], LAND[2])
     gl.uniform3f(f.u("u_water"), WATER[0], WATER[1], WATER[2])
     gl.uniform1f(f.u("u_dim"), dim)
-    gl.uniform1f(f.u("u_alpha"), a)
+    gl.uniform1f(f.u("u_alpha"), 1)
     gl.uniform1i(f.u("u_tex"), 0)
     gl.activeTexture(gl.TEXTURE0)
     const uRect = f.u("u_rect"), uUse = f.u("u_useTex")
     const fill = this.mode === "fill"
-    layer.areas.forEach((ar, ai) => {
-      if (ar.id === hidden || ar.box[2] < vx0 || ar.box[0] > vx1 || ar.box[3] < vy0 || ar.box[1] > vy1) return
-      let t: Tex | null = null
-      if (fill && ar.flag) {
-        t = this.tex(ar.flag.url)
-        if (!t.tex && t.img) this.upload(t, Math.min(1024, Math.max(...ar.flag.rects.map(r => r[2])) * this.cam.s * this.dpr))
-        if (!t.tex) t = null
-      }
+    const flagTex = (ar: AreaData): Tex | null => {
+      if (!fill || !ar.flag) return null
+      const t = this.tex(ar.flag.url)
+      if (!t.tex && t.img) this.upload(t, Math.min(1024, Math.max(...ar.flag.rects.map(r => r[2])) * this.cam.s * this.dpr))
+      return t.tex ? t : null
+    }
+    const drawArea = (ar: AreaData, di: number, t: Tex | null) => {
       gl.uniform1f(uUse, t ? 1 : 0)
       if (t) { gl.bindTexture(gl.TEXTURE_2D, t.tex); t.used = now() }
-      for (const [gi, start, count] of lod.draws[ai]) {
+      for (const [gi, start, count] of lod.draws[di]) {
         if (t) {
           const r = ar.flag!.rects[gi] ?? ar.flag!.rects[0]
           gl.uniform4f(uRect, r[0] - layer.origin[0], r[1] - layer.origin[1], r[2], r[3])
         }
         gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, start * 4)
       }
+    }
+    layer.areas.forEach((ar, ai) => {
+      if (ar.id !== hidden && !off(ar)) drawArea(ar, ai, flagTex(ar))
+    })
+    // Flags showing through unflagged areas, over them (in Label mode they'd be plain land: skipped).
+    const na = layer.areas.length
+    layer.patches.forEach((pa, pi) => {
+      if (pa.parent === hidden || off(pa)) return
+      const t = flagTex(pa)
+      if (t) drawArea(pa, na + pi, t)
     })
     gl.disableVertexAttribArray(ap)
-    // Borders: thin, a set number of pixels whatever the zoom; only the tiles in view.
+    // Borders: a set number of pixels whatever the zoom, thick between
+    // counties, thin between towns; only the tiles in view.
     const l = this.progs.line
     gl.useProgram(l.p)
     gl.bindBuffer(gl.ARRAY_BUFFER, b.linePos)
@@ -925,11 +1008,12 @@ export class FlagMapEngine {
     }
     gl.uniform4f(l.u("u_cam"), ...cam)
     // Width in CSS px; drawn half a device pixel wider each side, which the shader fades.
-    const halfPx = ((focus ? 0.9 : 0.7) * this.dpr) / 2 + 0.5
+    const width = lineWidth(layer.key) * (focus ? 1 : 0.75)
+    const halfPx = (width * this.dpr) / 2 + 0.5
     gl.uniform1f(l.u("u_half"), halfPx / this.dpr / this.cam.s)
     gl.uniform1f(l.u("u_halfPx"), halfPx)
     // Faded towards the water with the land under it.
-    const ba = a * (focus ? 0.85 : 0.55) * (1 - dim)
+    const ba = (focus ? 0.85 : 0.55) * (1 - dim)
     gl.uniform4f(l.u("u_color"), BORDER[0] * ba, BORDER[1] * ba, BORDER[2] * ba, ba)
     const m = 2 / this.cam.s // a little margin for the line's width
     for (const [first, count, x0, y0, x1, y1] of lod.lineTiles) {
@@ -941,18 +1025,22 @@ export class FlagMapEngine {
   // ── Label mode: names and small flags, drawn over the map each frame ──────
   private textW = new Map<string, number>()
   private labelsShown = true
-  private sorted = new WeakMap<LayerData, AreaData[]>()
+  private sorted = new WeakMap<AreaData[], AreaData[]>()
   /** Biggest first, so a big area's label wins over its small neighbours'. */
-  private bySize(layer: LayerData): AreaData[] {
-    let s = this.sorted.get(layer)
+  private bySize(layer: LayerData, patches: boolean): AreaData[] {
+    const list = patches ? layer.patches : layer.areas
+    let s = this.sorted.get(list)
     if (!s) {
       const size = (a: AreaData) => (a.box[2] - a.box[0]) * (a.box[3] - a.box[1])
-      s = [...layer.areas].sort((a, b) => size(b) - size(a))
-      this.sorted.set(layer, s)
+      s = [...list].sort((a, b) => size(b) - size(a))
+      this.sorted.set(list, s)
     }
     return s
   }
-  private drawLabels(lv: Level[]) {
+  /** Label mode: the level's names, and small flags for what has one. Flags
+   *  showing through (patches: a flagged town in an unflagged county) go
+   *  first, however small, so they aren't crowded out by the bigger names. */
+  private drawLabels(level: Level) {
     const c = this.lctx
     if (this.mode !== "label" && !this.labelsShown) return
     c.setTransform(1, 0, 0, 1, 0, 0)
@@ -961,50 +1049,45 @@ export class FlagMapEngine {
     if (!this.labelsShown) return
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
     const placed: Box[] = []
-    for (const level of lv) {
-      if (level.alpha <= 0.02) continue
-      c.globalAlpha = level.alpha
-      for (const a of this.bySize(level.layer)) {
-        if (!a.label) continue
-        const sw = (a.box[2] - a.box[0]) * this.cam.s
-        if (sw < 28) continue
-        const x = (a.label[0] - this.cam.x) * this.cam.s + this.W / 2
-        const y = (a.label[1] - this.cam.y) * this.cam.s + this.H / 2
-        if (x < -80 || x > this.W + 80 || y < -40 || y > this.H + 40) continue
-        const name = this.labelName(a)
-        const size = sw > 160 ? 13 : 11
-        c.font = `600 ${size}px Inter, system-ui, sans-serif`
-        const key = `${size}|${name}`
-        let tw = this.textW.get(key)
-        if (tw === undefined) { tw = c.measureText(name).width; this.textW.set(key, tw) }
-        if (tw > sw * 1.6) continue
-        const t = a.flag ? this.tex(a.flag.url) : null
-        const small = t ? this.smallFlag(t) : null
-        const fh = small ? Math.round(Math.min(18, Math.max(10, sw / 8))) : 0
-        const fw = small ? Math.round((fh * small.width) / small.height) : 0
-        const hgt = fh + (fh ? 3 : 0) + size
-        const box: Box = [x - Math.max(tw, fw) / 2 - 3, y - hgt / 2 - 2, x + Math.max(tw, fw) / 2 + 3, y + hgt / 2 + 2]
-        if (placed.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3])) continue
-        placed.push(box)
-        let ty = y - hgt / 2
-        if (small) {
-          c.drawImage(small, x - fw / 2, ty, fw, fh)
-          c.strokeStyle = "rgba(61, 47, 28, 0.5)"
-          c.lineWidth = 0.5
-          c.strokeRect(x - fw / 2, ty, fw, fh)
-          ty += fh + 3
-        }
-        c.textAlign = "center"
-        c.textBaseline = "top"
-        c.lineJoin = "round"
-        c.lineWidth = 3
-        c.strokeStyle = LABEL_HALO
-        c.strokeText(name, x, ty)
-        c.fillStyle = LABEL_INK
-        c.fillText(name, x, ty)
+    for (const a of this.bySize(level.layer, true).concat(this.bySize(level.layer, false))) {
+      if (!a.label) continue
+      const sw = (a.box[2] - a.box[0]) * this.cam.s
+      if (sw < 28 && !a.parent) continue
+      const x = (a.label[0] - this.cam.x) * this.cam.s + this.W / 2
+      const y = (a.label[1] - this.cam.y) * this.cam.s + this.H / 2
+      if (x < -80 || x > this.W + 80 || y < -40 || y > this.H + 40) continue
+      const name = this.labelName(a)
+      const size = sw > 160 ? 13 : 11
+      c.font = `600 ${size}px Inter, system-ui, sans-serif`
+      const key = `${size}|${name}`
+      let tw = this.textW.get(key)
+      if (tw === undefined) { tw = c.measureText(name).width; this.textW.set(key, tw) }
+      if (tw > sw * 1.6 && !a.parent) continue
+      const t = a.flag ? this.tex(a.flag.url) : null
+      const small = t ? this.smallFlag(t) : null
+      const fh = small ? Math.round(Math.min(18, Math.max(a.parent ? 12 : 10, sw / 8))) : 0
+      const fw = small ? Math.round((fh * small.width) / small.height) : 0
+      const hgt = fh + (fh ? 3 : 0) + size
+      const box: Box = [x - Math.max(tw, fw) / 2 - 3, y - hgt / 2 - 2, x + Math.max(tw, fw) / 2 + 3, y + hgt / 2 + 2]
+      if (placed.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3])) continue
+      placed.push(box)
+      let ty = y - hgt / 2
+      if (small) {
+        c.drawImage(small, x - fw / 2, ty, fw, fh)
+        c.strokeStyle = "rgba(61, 47, 28, 0.5)"
+        c.lineWidth = 0.5
+        c.strokeRect(x - fw / 2, ty, fw, fh)
+        ty += fh + 3
       }
+      c.textAlign = "center"
+      c.textBaseline = "top"
+      c.lineJoin = "round"
+      c.lineWidth = 3
+      c.strokeStyle = LABEL_HALO
+      c.strokeText(name, x, ty)
+      c.fillStyle = LABEL_INK
+      c.fillText(name, x, ty)
     }
-    c.globalAlpha = 1
   }
   /** Set by the screen: an area's name in the player's language. */
   labelName: (a: { id: string; name: string }) => string = a => a.name

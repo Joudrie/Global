@@ -12,6 +12,14 @@
 // area carries its name, its flag (scripts/flagmap/flags.json, from flags.mjs)
 // and where the flag is glued: one rectangle in map units per landmass
 // (match.mjs → flagPlacement), so the flag never moves when the map zooms.
+// Layers (match.mjs → flagPatches): an area without a flag shows its flagged
+// descendants through it, so each file also has a second object, `patches`:
+// those descendants' shapes and flags, each with `p`, the id of the area it
+// shows through. A state's file thus carries its flagged towns that sit in
+// unflagged counties, and the state view needs nothing else.
+//
+// Everything here is rebuilt from flags.json and the Census files: re-run it
+// after flags.mjs; never edit its output by hand.
 // Also writes src/data/flagMapPoster.ts, the Play tile's outline of the lower 48.
 //
 // Map units: the usual US composite (d3's geoAlbersUsa: Albers equal-area,
@@ -25,7 +33,7 @@ import { presimplify, simplify, filter, filterWeight, planarRingArea } from 'top
 import { feature, merge, quantize } from 'topojson-client'
 import polylabel from 'polylabel'
 import { ROOT, MANIFEST, GEO_DIR, TOWN_STATES, STATE_FIPS, censusFile, imageSize } from './common.mjs'
-import { flagPlacement } from './match.mjs'
+import { flagPlacement, flagPatches } from './match.mjs'
 
 const K = 1070, TX = 480, TY = 250
 const lower48 = geoConicEqualArea().parallels([29.5, 45.5]).rotate([96, 0]).center([-0.6, 38.7]).scale(K).translate([TX, TY])
@@ -61,13 +69,16 @@ function bboxOf(features) {
   return b
 }
 
-/** Features → a simplified, quantized topology with one object, `areas`.
+/** Features → a simplified, quantized topology with the object `areas` and,
+ *  when there are any, `patches` (what shows through unflagged areas).
  *  `detail`: how far in the level is meant to be zoomed (larger keeps more). */
-function build(features, detail = 1) {
+function build(features, detail = 1, patches = []) {
   const b = bboxOf(features)
   const size = Math.max(b[2] - b[0], b[3] - b[1])
   const eps = size / 6400 / detail                // ~½ px at 8× past fitting the screen
-  let topo = topology({ areas: { type: 'FeatureCollection', features } })
+  const objects = { areas: { type: 'FeatureCollection', features } }
+  if (patches.length) objects.patches = { type: 'FeatureCollection', features: patches }
+  let topo = topology(objects)
   topo = presimplify(topo)
   topo = simplify(topo, eps * eps)
   // Drop specks: rings smaller than a few pixels at the level's deepest zoom.
@@ -75,10 +86,19 @@ function build(features, detail = 1) {
   return quantize(topo, Math.min(1e5, Math.max(1e4, Math.ceil(4 * size / eps))))
 }
 
-/** Writes each area's flag placement and label point into the topology. */
+/** Writes each area's (and patch's) flag placement and label point into the topology. */
 function finish(topo, flagOf) {
-  const fc = feature(topo, topo.objects.areas)
-  topo.objects.areas.geometries.forEach((g, i) => {
+  for (const name of ['areas', 'patches']) if (topo.objects[name]) place(topo, topo.objects[name], flagOf)
+  // A patch whose every ring was too small to keep at this level's zoom is dropped.
+  if (topo.objects.patches) {
+    topo.objects.patches.geometries = topo.objects.patches.geometries.filter(g => g.type)
+    if (!topo.objects.patches.geometries.length) delete topo.objects.patches
+  }
+  return topo
+}
+function place(topo, obj, flagOf) {
+  const fc = feature(topo, obj)
+  obj.geometries.forEach((g, i) => {
     const f = fc.features[i]
     const polys = f.geometry ? (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) : []
     const props = g.properties
@@ -102,7 +122,6 @@ function finish(topo, flagOf) {
       if (flag.commons) props.fc = [flag.commons, flag.licence, flag.author ?? ''].filter((v, j) => v || j < 2)
     }
   })
-  return topo
 }
 
 const write = (rel, topo) => {
@@ -133,6 +152,43 @@ for (const s of usSubs) {
 }
 const US_FLAG = appFlag(commonsFlag('Flag_of_the_United_States.svg'), 'Flag of the United States.svg')
 
+// ── counties and towns ──────────────────────────────────────────────────────
+// Read first, then written: a county's file needs its towns (its patches).
+/** A level's area: its feature, flag and the areas one level down. */
+const node = (feature, flag, kids = []) => ({ id: feature.properties.id, feature, flag, kids })
+const counties = await readShp(await censusFile('cb_2023_us_county_500k'))
+const townsOf = new Map() // county GEOID → town nodes
+for (const st of TOWN_STATES) {
+  const subs = (await readShp(await censusFile(`cb_2023_${st}_cousub_500k`))).filter(f => f.properties.COUSUBFP !== '00000')
+  for (const f of subs.sort((a, b) => a.properties.GEOID.localeCompare(b.properties.GEOID))) {
+    const p = f.properties
+    const c = p.STATEFP + p.COUNTYFP
+    const g = project(f, st)
+    g.properties = { id: p.GEOID, n: p.NAME }
+    if (!townsOf.has(c)) townsOf.set(c, [])
+    townsOf.get(c).push(node(g, hosted(p.GEOID)))
+  }
+}
+const countiesOf = new Map() // state FIPS → county nodes
+for (const st of STATE_FIPS) {
+  if (st === '11') continue // DC is its own last level
+  countiesOf.set(st, counties.filter(f => f.properties.STATEFP === st)
+    .sort((a, b) => a.properties.GEOID.localeCompare(b.properties.GEOID))
+    .map(f => {
+      const p = f.properties
+      const g = project(f, st)
+      g.properties = { id: p.GEOID, n: p.NAMELSAD, k: townsOf.has(p.GEOID) ? 1 : undefined }
+      return node(g, hosted(p.GEOID), townsOf.get(p.GEOID) ?? [])
+    }))
+}
+
+/** What shows through a level's unflagged areas: each flagged descendant's
+ *  shape, marked with the area it sits in. */
+const patchesOf = nodes => nodes.filter(n => !n.flag).flatMap(n => flagPatches(n).map(d =>
+  ({ ...d.feature, properties: { id: d.id, n: d.feature.properties.n, p: n.id } })))
+const flagById = new Map()
+for (const list of [...countiesOf.values(), ...townsOf.values()]) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
+
 // ── states and the nation ───────────────────────────────────────────────────
 const sizes = {}
 const states = (await readShp(await censusFile('cb_2023_us_state_500k')))
@@ -145,7 +201,10 @@ const stateFeatures = states.map(f => {
   return g
 })
 for (const s of stateFeatures) if (!stateFlag.has(s.properties.n)) throw new Error(`no state flag: ${s.properties.n}`)
-sizes['states.json'] = write('states.json', finish(build(stateFeatures, 1.5), p => stateFlag.get(p.n)))
+// Every state has a flag, so nothing shows through today; the rule still applies.
+const stateNodes = stateFeatures.map(g => node(g, stateFlag.get(g.properties.n), countiesOf.get(g.properties.id) ?? []))
+sizes['states.json'] = write('states.json', finish(build(stateFeatures, 1.5, patchesOf(stateNodes)),
+  p => (p.id.length === 2 ? stateFlag.get(p.n) : flagById.get(p.id)) ?? null))
 
 // The nation: the lower 48, Alaska and Hawaii, each merged from its states.
 const full = topology({ s: { type: 'FeatureCollection', features: stateFeatures } }, 1e6)
@@ -171,53 +230,29 @@ sizes['us.json'] = write('us.json', finish(build(nation, 0.5), () => US_FLAG))
     `export const FLAG_MAP_VIEWBOX = "${vb}"\nexport const FLAG_MAP_OUTLINE = "${d}"\n`)
 }
 
-// ── counties ────────────────────────────────────────────────────────────────
-const counties = await readShp(await censusFile('cb_2023_us_county_500k'))
-let countyFlags = 0, countyAll = 0
-for (const st of STATE_FIPS) {
-  if (st === '11') continue // DC is its own last level
-  const fs_ = counties.filter(f => f.properties.STATEFP === st)
-    .sort((a, b) => a.properties.GEOID.localeCompare(b.properties.GEOID))
-    .map(f => {
-      const p = f.properties
-      const g = project(f, st)
-      g.properties = { id: p.GEOID, n: p.NAMELSAD, k: TOWN_STATES.includes(st) ? 1 : undefined }
-      return g
-    })
-  countyAll += fs_.length
-  const topo = finish(build(fs_, 0.7), p => hosted(p.id))
+// ── counties and towns: written ─────────────────────────────────────────────
+let countyFlags = 0, countyAll = 0, patchAll = 0
+for (const [st, list] of countiesOf) {
+  countyAll += list.length
+  const patches = patchesOf(list)
+  const topo = finish(build(list.map(n => n.feature), 0.7, patches), p => flagById.get(p.id) ?? null)
   countyFlags += topo.objects.areas.geometries.filter(g => g.properties.f).length
+  patchAll += topo.objects.patches?.geometries.length ?? 0
   sizes[`c/${st}.json`] = write(`c/${st}.json`, topo)
 }
 
-// ── towns ───────────────────────────────────────────────────────────────────
 let townFlags = 0, townAll = 0
-for (const st of TOWN_STATES) {
-  const subs = (await readShp(await censusFile(`cb_2023_${st}_cousub_500k`))).filter(f => f.properties.COUSUBFP !== '00000')
-  const byCounty = new Map()
-  for (const f of subs) {
-    const c = f.properties.STATEFP + f.properties.COUNTYFP
-    if (!byCounty.has(c)) byCounty.set(c, [])
-    byCounty.get(c).push(f)
-  }
-  for (const [c, list] of byCounty) {
-    const fs_ = list.sort((a, b) => a.properties.GEOID.localeCompare(b.properties.GEOID)).map(f => {
-      const p = f.properties
-      const g = project(f, st)
-      g.properties = { id: p.GEOID, n: p.NAME }
-      return g
-    })
-    townAll += fs_.length
-    const topo = finish(build(fs_, 0.8), p => hosted(p.id))
-    townFlags += topo.objects.areas.geometries.filter(g => g.properties.f).length
-    sizes[`t/${c}.json`] = write(`t/${c}.json`, topo)
-  }
+for (const [c, list] of townsOf) {
+  townAll += list.length
+  const topo = finish(build(list.map(n => n.feature), 0.8, patchesOf(list)), p => flagById.get(p.id) ?? null)
+  townFlags += topo.objects.areas.geometries.filter(g => g.properties.f).length
+  sizes[`t/${c}.json`] = write(`t/${c}.json`, topo)
 }
 
 const total = Object.values(sizes).reduce((a, b) => a + b, 0)
 const kb = n => `${(n / 1024).toFixed(1)} KB`
 console.log(`us.json ${kb(sizes['us.json'])}, states.json ${kb(sizes['states.json'])}`)
 const group = pre => { const v = Object.entries(sizes).filter(([k]) => k.startsWith(pre)).map(([, s]) => s); return `${v.length} files, ${kb(v.reduce((a, b) => a + b, 0))} (largest ${kb(Math.max(...v))})` }
-console.log(`counties: ${group('c/')}; ${countyFlags} of ${countyAll} with a flag`)
+console.log(`counties: ${group('c/')}; ${countyFlags} of ${countyAll} with a flag; ${patchAll} flagged towns showing through`)
 console.log(`towns: ${group('t/')}; ${townFlags} of ${townAll} with a flag`)
 console.log(`total ${kb(total)}`)

@@ -10,8 +10,9 @@ import { fileURLToPath } from 'node:url'
 import { feature } from 'topojson-client'
 import {
   gnisKey, fips55Key, commonsFile, usableFile, buildIndex, pickFlag, matchCounty, matchTown,
-  ringBox, landmassGroups, coverRect, flagPlacement, parseFilePage, licenceOf,
+  ringBox, landmassGroups, coverRect, flagPlacement, parseFilePage, licenceOf, flagPatches,
 } from './flagmap/match.mjs'
+import { LEAVE_AT, leavesLevel, wheelFloor } from '../src/flagmap/zoom.ts'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
@@ -127,7 +128,20 @@ function areasOf(topo) {
 function checkLevel(rel, { flagOf }) {
   const topo = geo(rel)
   assert.ok(topo.transform, `${rel}: quantized`)
-  for (const { p, polys } of areasOf(topo)) {
+  checkAreas(rel, areasOf(topo), flagOf)
+  if (topo.objects.patches) checkAreas(rel, patchesOf(topo), p => MANIFEST[p.id]?.file ?? null)
+  return topo
+}
+/** A level's patches: the flagged descendants showing through its unflagged areas. */
+function patchesOf(topo) {
+  if (!topo.objects.patches) return []
+  return feature(topo, topo.objects.patches).features.map(f => ({
+    p: f.properties,
+    polys: f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates,
+  }))
+}
+function checkAreas(rel, list, flagOf) {
+  for (const { p, polys } of list) {
     assert.ok(p.id && p.n, `${rel}: id and name`)
     assert.ok(Array.isArray(p.lp) && p.lp.length === 2, `${rel} ${p.id}: label point`)
     const want = flagOf(p)
@@ -145,7 +159,6 @@ function checkLevel(rel, { flagOf }) {
       assert.ok(Math.abs(w / h - p.fa) < 1e-2 * p.fa, `${rel} ${p.id}: stretched flag`)
     })
   }
-  return topo
 }
 
 test('the nation: the lower 48, Alaska and Hawaii, each with the US flag', () => {
@@ -186,6 +199,68 @@ test('towns: a file for every county of the town states', () => {
       for (const { p } of areasOf(topo)) assert.ok(p.id.startsWith(c.id) && p.id.length === 10, p.id)
     }
   }
+})
+
+test('layers: an area without a flag shows its topmost flagged descendants', () => {
+  const town = (id, flag) => ({ id, flag, kids: [] })
+  const county = (id, flag, kids) => ({ id, flag, kids })
+  const ids = a => flagPatches(a).map(k => k.id)
+  // A county with no flag: its flagged towns show through, the rest don't.
+  assert.deepEqual(ids(county('c1', null, [town('t1', 'f'), town('t2', null), town('t3', 'f')])), ['t1', 't3'])
+  assert.deepEqual(ids(county('c2', null, [town('t4', null)])), [])
+  assert.deepEqual(ids(county('c3', null, [])), [])
+  // Deeper: a state without a flag shows its flagged counties, and through
+  // an unflagged county its flagged towns; a flagged county hides its towns.
+  const state = { id: 's', flag: null, kids: [county('c4', 'f', [town('t5', 'f')]), county('c5', null, [town('t6', 'f'), town('t7', null)])] }
+  assert.deepEqual(ids(state), ['c4', 't6'])
+})
+
+test('layers in the data: each state carries the flagged towns of its unflagged counties, and nothing else', () => {
+  for (const st of STATE_FIPS) {
+    if (st === '11') continue
+    const topo = geo(`c/${st}.json`)
+    const counties = areasOf(topo).map(a => a.p)
+    const want = []
+    for (const c of counties) {
+      if (c.f || !TOWN_STATES.includes(st)) continue
+      for (const { p } of areasOf(geo(`t/${c.id}.json`))) if (p.f) want.push(`${p.id}<${c.id}`)
+    }
+    const got = patchesOf(topo).map(({ p }) => `${p.id}<${p.p}`)
+    assert.deepEqual(got.sort(), want.sort(), `c/${st}.json patches`)
+    for (const { p } of patchesOf(topo)) {
+      assert.equal(p.f, MANIFEST[p.id].file, `${p.n}: its own flag`)
+      assert.ok(p.lp && p.fr?.length, `${p.n}: label and flag placement`)
+      assert.equal(p.k, undefined, `${p.n}: a patch is not a level`)
+    }
+  }
+  // Towns and states have nothing showing through today (towns have no level
+  // below; every state has a flag).
+  assert.equal(geo('states.json').objects.patches, undefined)
+  for (const f of fs.readdirSync(path.join(GEO, 't'))) assert.equal(geo(`t/${f}`).objects.patches, undefined, f)
+  // Massachusetts: Boston, Cambridge, Worcester and Springfield show in their counties.
+  const ma = Object.fromEntries(patchesOf(geo('c/25.json')).map(({ p }) => [p.n, p.p]))
+  for (const [town, county] of [['Boston', '25025'], ['Cambridge', '25017'], ['Worcester', '25027'], ['Springfield', '25013']]) {
+    const id = Object.keys(MANIFEST).find(k => MANIFEST[k].name === `${town}, MA`)
+    if (!id) continue
+    assert.equal(ma[town], county, `${town} shows through ${county}`)
+  }
+})
+
+test('zooming out leaves the level below 60% of the fit, never the first level', () => {
+  assert.equal(LEAVE_AT, 0.6)
+  assert.equal(leavesLevel(2, 0.61, 1), false, 'a little past the fit stays')
+  assert.equal(leavesLevel(2, 0.59, 1), true)
+  assert.equal(leavesLevel(3, 1.1, 2), true, 'relative to the fit')
+  assert.equal(leavesLevel(3, 1.3, 2), false)
+  assert.equal(leavesLevel(1, 0.3, 1), true, 'the states go up to the nation')
+  assert.equal(leavesLevel(0, 0.1, 1), false, 'the nation has nowhere to go')
+  // Wheel: a gesture that began zoomed in stops at the fit; one that began at
+  // the fit may go below it; a step never zooms in.
+  assert.equal(wheelFloor(2, 3, 1, 3), 1)
+  assert.equal(wheelFloor(2, 1, 1, 1), 0)
+  assert.equal(wheelFloor(2, 0.8, 1, Infinity), 0.8, 'after leaving, the rest of the gesture stays put')
+  assert.equal(wheelFloor(0, 2, 1, 2), 0.98)
+  assert.equal(wheelFloor(0, 0.5, 1, 0.5), 0.5)
 })
 
 test('flag lookup: Massachusetts flags land on the right areas', () => {
