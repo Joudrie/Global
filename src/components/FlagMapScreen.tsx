@@ -3,16 +3,17 @@ import { ChevronRight, X } from "lucide-react"
 import { T, FONT, tint, ink } from "../ui/tokens"
 import { BackButton } from "./ui"
 import { t, punct } from "../i18n"
-import { countryName, regionName } from "../i18n/places"
+import { countryName, regionName, cityName } from "../i18n/places"
 import { FlagMapEngine } from "../flagmap/engine"
 import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
 
 /**
- * Flag Map: the United States and Canada, with every area's real flag glued
- * onto its land. Tap to go down: the two countries, then the states (a
- * state's counties, a county's towns) or the provinces and territories (a
- * province's census divisions, a division's municipalities); zoom out well
- * past where you came in (pinch, wheel, −), the breadcrumb or Back to go up.
+ * Flag Map: the Americas, with every area's real flag glued onto its land.
+ * Tap to go down: every country and territory, then a country's states,
+ * provinces or departments (a US state's counties, a county's towns; a
+ * Canadian province's census divisions, a division's municipalities; a
+ * Brazilian state's municipalities); zoom out well past where you came in
+ * (pinch, wheel, −), the breadcrumb or Back to go up.
  * The map is yours to move: drag, scroll or zoom anywhere over the whole map
  * at any level, and a tap, the breadcrumb or Back change only which level is
  * shown, at once, never where the map is (only the first view is fitted).
@@ -29,14 +30,21 @@ function savedMode(): Mode {
   try { return localStorage.getItem(MODE_KEY) === "label" ? "label" : "fill" } catch { return "fill" }
 }
 
-/** An area's name in the player's language: the two countries, the states
- *  and the provinces have translations; counties, towns and Canada's census
- *  divisions and municipalities keep their official names. */
-function areaName(id: string, name: string): string {
-  if (id === "us" || id === "ca") return countryName(id, name)
+/** An area's name in the player's language: the countries and territories
+ *  (the browser's names, corrected by the language's), the states, provinces
+ *  and departments the app has translations for (keyed by the app's English
+ *  name, `en`, where it differs from the official one) and the cities it
+ *  knows; everything else keeps its official name. */
+function areaName(id: string, name: string, en?: string): string {
+  if (id === "xi") return t("Southern Patagonian Ice Field") // claimed by Argentina and Chile: no ISO code of its own
+  if (/^[a-z]{2}$/.test(id)) return countryName(id, name)
   if (/^\d\d$/.test(id)) return regionName(name === "District of Columbia" ? "Washington, D.C." : name)
   if (/^ca\d\d$/.test(id)) return regionName(name)
-  return name
+  if (/^br\d{7}$/.test(id)) return cityName(name)
+  // Only a division in the app's own lists: a bare name could be a capital's ("Guatemala").
+  if (!en) return name
+  const own = regionName(en)
+  return own !== en ? own : name
 }
 
 export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
@@ -71,7 +79,7 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
       busy: setBusy,
       failed: () => setFailed(true),
     })
-    e.labelName = a => areaName(a.id, a.name)
+    e.labelName = a => areaName(a.id, a.name, a.en)
     e.setMode(savedMode())
     engine.current = e
     const ro = new ResizeObserver(([entry]) => e.resize(entry.contentRect.width, entry.contentRect.height))
@@ -149,7 +157,7 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
     try { localStorage.setItem(MODE_KEY, m) } catch { /* ignore */ }
   }
 
-  const trail: { name: string; depth: number }[] = [{ name: t("US and Canada"), depth: 0 }, ...crumbs.map(c => ({ name: areaName(c.id, c.name), depth: c.depth }))]
+  const trail: { name: string; depth: number }[] = [{ name: t("The Americas"), depth: 0 }, ...crumbs.map(c => ({ name: areaName(c.id, c.name, c.en), depth: c.depth }))]
 
   return (
     <div className="flex flex-col" style={{ height: "100dvh", background: T.bg, color: T.text, overflow: "hidden" }}>
@@ -227,12 +235,22 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
 }
 
 function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
-  const name = areaName(card.id, card.name)
+  const name = areaName(card.id, card.name, card.en)
   const subject = `Flag Map: ${card.name} (${card.id})`
-  const code = card.id.startsWith("ca") ? `Statistics Canada code ${card.id.slice(2)}` : `Census GEOID ${card.id}`
+  const code = /^ca\d/.test(card.id) ? `Statistics Canada code ${card.id.slice(2)}`
+    : /^br\d/.test(card.id) ? `IBGE code ${card.id.slice(2)}`
+    : /^\d/.test(card.id) ? `Census GEOID ${card.id}`
+    : /^[a-z]{2}$/.test(card.id) ? `ISO code ${card.id.toUpperCase()}`
+    : `Natural Earth division ${card.id}`
   const body = `${card.name} (${code})\n\n${card.flag ? "This flag is wrong or out of date:" : "This place has a flag:"} \n`
   const [img, setImg] = useState(true)
   const credit = card.credit
+  // Where the place's outline comes from. Statistics Canada's licence asks for
+  // its name and the licence's; IBGE and the Census Bureau ask to be named.
+  const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
+    : /^(br\d|BR-)/.test(card.id) ? ["IBGE", "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html"]
+    : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
+    : ["Natural Earth", "https://www.naturalearthdata.com/"]
   return (
     <section aria-label={name} role="dialog"
       style={{ position: "absolute", left: 12, right: 12, bottom: 12, maxWidth: 420, margin: "0 auto", padding: 16, borderRadius: 16,
@@ -252,6 +270,9 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
             {punct(":")} {credit[1]}{credit[2] ? ` · ${credit[2]}` : ""}
           </p>
         )}
+        <p style={{ color: T.muted, fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>
+          {t("Map data")}{punct(":")} <a href={source[1]} target="_blank" rel="noopener noreferrer" style={{ color: T.muted, textDecoration: "underline" }}>{source[0]}</a>
+        </p>
         <a href={`mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
           style={{ display: "inline-flex", alignItems: "center", minHeight: 36, marginTop: 4, color: ink(A), fontWeight: 700, fontSize: 13, textDecoration: "underline", textUnderlineOffset: 3 }}>
           {t("Report a flag")}

@@ -4,6 +4,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-04",
+    title: "Flag Map: the Americas",
+    items: [
+      "Flag Map now covers North and South America: every country and territory from Greenland to Tierra del Fuego, Bermuda and every Caribbean island included, each in its own flag. Hawaii is now in its true place in the Pacific.",
+      "Tap any country for its states, provinces or departments: 603 of them outside the US and Canada, 309 with their own flag, from Mexico's states to Argentina's provinces.",
+      "Brazil goes one level deeper: tap a state for its municipalities, 3,996 of the 5,570 in their own flag.",
+      "Outside the US, Canada and Brazil the boundaries are Natural Earth's; Brazil's are IBGE's.",
+    ],
+  },
+  {
     date: "2026-12-03",
     title: "Flag Map: move freely",
     items: [

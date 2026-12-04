@@ -40,5 +40,5 @@ scripts/flags/verify*.cjs
 scripts/flags/staging-*.txt
 .netlify/
 
-# Flag Map: Census downloads (scripts/flagmap/common.mjs)
+# Flag Map: the boundary downloads and Wikimedia answers (scripts/flagmap/common.mjs)
 scripts/flagmap/.cache/

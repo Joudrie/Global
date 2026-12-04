@@ -5,21 +5,23 @@ export type Box = [number, number, number, number] // minX, minY, maxX, maxY in 
 
 /** The properties of an area in public/flagmap/geo/*.json. */
 export interface AreaProps {
-  id: string               // GEOID ("25", "25017", "2501711000"), "ca" + Statistics Canada's code ("ca35", "ca3520", "ca3520005"), or "us" / "ca"
-  n: string                // name, English, from the Census or Statistics Canada
-  k?: string               // the deeper level's file, under geo/ without ".json" ("states", "c/25", "ca/s/3520")
+  id: string               // a country's ISO code ("mx"), a division's ISO 3166-2 code ("MX-JAL") or Natural Earth's ("GRL-2742"), a Census GEOID ("25", "25017", "2501711000"), "ca" + Statistics Canada's code ("ca35", "ca3520005") or "br" + IBGE's ("br3550308")
+  n: string                // name: English for the countries, the official name for the rest (Census, Statistics Canada, IBGE, Natural Earth)
+  en?: string              // a division's English name in the app's own lists (src/data/challenges.ts): the key of its translations
+  k?: string               // the deeper level's file, under geo/ without ".json" ("a1/us", "c/25", "ca/s/3520", "br/m/35")
   lp?: [number, number]    // label point
   f?: string               // flag image, relative to the site's base ("flagmap/f/….svg")
   fa?: number              // the flag's width / height
   fr?: [number, number, number, number][] // where the flag is glued, per landmass: x, y, w, h
   fg?: number[]            // each polygon's landmass (absent: all in the first)
-  fc?: string[]            // credit: Commons page, licence, author
+  fc?: string[]            // credit: Commons page (after "https://commons.wikimedia.org/wiki/": "File:Flag_of_Ohio.svg"), licence, author
   p?: string               // a patch's: the id of the area it shows through
 }
 
 export interface AreaData {
   id: string
   name: string
+  en?: string
   /** The level below (its key: "c/25"), or null when this is the last level. */
   kids: string | null
   box: Box

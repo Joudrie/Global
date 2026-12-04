@@ -1,27 +1,35 @@
-// Flag Map: county, town and Canadian municipal flags from Wikidata, hosted
-// from Wikimedia Commons.
+// Flag Map: county, town, Canadian municipal, first-level division and
+// Brazilian municipal flags from Wikidata, hosted from Wikimedia Commons, and
+// the records of the national flags the map uses.
 //
 //   node scripts/flagmap/flags.mjs   (behind a proxy: NODE_USE_ENV_PROXY=1)
 //
 // 1. Asks Wikidata (query.wikidata.org) for every item with a current flag
-//    image (P41) and a FIPS code (P882), GNIS id (P590), FIPS 55 code (P774)
-//    or Statistics Canada Geographic code (P3012).
+//    image (P41) and a FIPS code (P882), GNIS id (P590), FIPS 55 code (P774),
+//    Statistics Canada Geographic code (P3012) or IBGE municipality code
+//    (P1585), and for the flags of the Natural Earth first-level divisions of
+//    the Americas (their `wikidataid`).
 // 2. Matches the Census counties (all states) and county subdivisions (the
-//    states in TOWN_STATES), and Statistics Canada's census divisions and
-//    subdivisions (common.mjs → statcanFeatures), to them by those ids only
-//    (match.mjs).
+//    states in TOWN_STATES), Statistics Canada's census divisions and
+//    subdivisions (common.mjs → statcanFeatures), the other countries'
+//    first-level divisions (americas.mjs) and Brazil's municipalities (IBGE)
+//    to them by those ids only (match.mjs). The countries and territories
+//    themselves take the app's national flags (americas.mjs → UNITS).
 // 3. Reads each file's licence and author from its Commons page, skips
 //    anything that isn't public domain or Creative Commons, and downloads the
-//    rest into public/flagmap/f/ (a very big file as a 1280px PNG thumbnail).
+//    rest into public/flagmap/f/ (a very big file as a PNG thumbnail; the
+//    Americas' divisions and Brazil's municipalities as Commons' standard
+//    thumbnails, which it serves freely, and which keep the site small).
 //    The pages of the app's own province and national flags are read too, so
 //    commons.json has their licences for geo.mjs's credits.
-// 4. Writes scripts/flagmap/flags.json: per Census GEOID (or "ca" + Statistics
-//    Canada code), the hosted file, its size, the Commons page, licence and
-//    author, and the Wikidata item.
+// 4. Writes scripts/flagmap/flags.json: per Census GEOID, "ca" + Statistics
+//    Canada code, country code ("mx"), division id ("MX-JAL") or "br" + IBGE
+//    code, the hosted file, its size, the Commons page, licence and author,
+//    and the Wikidata item.
 // Then run scripts/flagmap/geo.mjs, which reads it.
 //
-// Safe to re-run, and meant to be: Wikimedia throttles shared cloud addresses
-// (429 with Retry-After up to 10 minutes). Each run keeps what earlier ones
+// Safe to re-run, and meant to be: Wikimedia has throttled shared cloud
+// addresses (429 with Retry-After up to 10 minutes). Each run keeps what earlier ones
 // got (files in public/flagmap/f/, flags the app already hosts under /cf/ and
 // /flags/, the file pages' licences in scripts/flagmap/commons.json, answers
 // in the gitignored .cache/), waits out one throttle, then stops downloading
@@ -30,13 +38,27 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import shapefile from 'shapefile'
-import { ROOT, MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, fetchRetry, cached, cachedJson, censusFile, statcanFeatures, imageSize, sleep } from './common.mjs'
+import { ROOT, MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, NE, fetchRetry, cached, cachedJson, censusFile, statcanFeatures, naturalEarth, ibgeMunicipalities, imageSize, sleep } from './common.mjs'
 import { canonName } from '../flags/cf/common.mjs'
-import { buildIndex, matchCounty, matchTown, matchStatcan, parseFilePage, licenceOf } from './match.mjs'
+import { buildIndex, matchCounty, matchTown, matchStatcan, matchWikidata, matchIbge, qid, parseFilePage, licenceOf, WRONG_FLAG } from './match.mjs'
+import { UNITS, americasAdmin1 } from './americas.mjs'
 
 const SPARQL = 'https://query.wikidata.org/sparql'
-const THUMB_W = 1280
-const BIG_SVG = 600_000, BIG_RASTER = 700_000
+// A file bigger than this is downloaded as a PNG (or JPEG) thumbnail this wide.
+const BIG = { svg: 600_000, raster: 700_000, w: 1280 }
+// The Americas' first-level divisions and Brazil's municipalities (thousands,
+// many with detailed coats of arms) come as Commons' own thumbnails (`thumb`),
+// which it serves freely where it rate-limits originals: 960 px wide for a
+// state or province, 500 for a municipality, so each is a few dozen KB.
+// (Commons serves thumbnails at its standard widths only: 250, 500, 960, 1280…)
+const BIG_REGION = { svg: 600_000, raster: 700_000, w: 960, thumb: true }
+const BIG_MUNICIPAL = { svg: 120_000, raster: 120_000, w: 500, thumb: true }
+const bigFor = kind => (kind === 'municipality' ? BIG_MUNICIPAL : kind === 'region' ? BIG_REGION : BIG)
+/** Runs `fn` over `items`, `n` at a time. */
+async function pool(items, n, fn) {
+  let i = 0
+  await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; await fn(items[k], k) } }))
+}
 
 async function sparql(query) {
   const json = await cachedJson(SPARQL, {
@@ -55,14 +77,28 @@ SELECT ?item ?id ?flag ?rank WHERE {
   FILTER NOT EXISTS { ?st pq:P582 ?end }
 }`
 
-async function wikidataRows() {
+/** The current flags of the given items (Wikidata ids), 400 at a time. */
+const itemsQuery = ids => `
+SELECT ?item ?flag ?rank WHERE {
+  VALUES ?item { ${ids.map(q => 'wd:' + q).join(' ')} }
+  ?item p:P41 ?st . ?st ps:P41 ?flag ; wikibase:rank ?rank .
+  FILTER(?rank != wikibase:DeprecatedRank)
+  FILTER NOT EXISTS { ?st pq:P582 ?end }
+}`
+
+async function wikidataRows(items) {
   const rows = []
-  for (const [kind, prop] of [['fips', 'P882'], ['gnis', 'P590'], ['f55', 'P774'], ['sgc', 'P3012']]) {
+  for (const [kind, prop] of [['fips', 'P882'], ['gnis', 'P590'], ['f55', 'P774'], ['sgc', 'P3012'], ['ibge', 'P1585']]) {
     const b = await sparql(flagQuery(prop))
     process.stderr.write(`wikidata ${prop}: ${b.length} rows\n`)
     for (const x of b) rows.push({ kind, item: x.item.value.replace(/^.*\//, ''), id: x.id.value, flag: x.flag.value, rank: x.rank.value })
     await sleep(1500)
   }
+  for (let i = 0; i < items.length; i += 400) {
+    const b = await sparql(itemsQuery(items.slice(i, i + 400)))
+    for (const x of b) { const item = x.item.value.replace(/^.*\//, ''); rows.push({ kind: 'wd', item, id: item, flag: x.flag.value, rank: x.rank.value }) }
+  }
+  process.stderr.write(`wikidata: ${rows.filter(r => r.kind === 'wd').length} rows for ${items.length} divisions\n`)
   return rows
 }
 
@@ -93,20 +129,27 @@ async function commonsInfo(files) {
   const known = fs.existsSync(PAGES) ? JSON.parse(fs.readFileSync(PAGES, 'utf8')) : {}
   const out = new Map()
   let throttled = false
-  for (const f of [...new Set(files)]) {
-    if (known[f]) { out.set(f, known[f]); continue }
+  const todo = [...new Set(files)].filter(f => {
+    if (known[f]) out.set(f, known[f])
+    return !known[f]
+  })
+  process.stderr.write(`commons: ${todo.length} file pages to read\n`)
+  // One at a time: Commons rate-limits bursts (429), briefly; a long block (Retry-After
+  // of minutes) is waited out once, then the rest wait for the next run.
+  await pool(todo, 1, async (f, k) => {
     const page = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent('File:' + f.replace(/ /g, '_')).replace(/%3A/g, ':')
     const t0 = Date.now()
     try {
-      out.set(f, await cached(page, { headers: { Accept: 'text/html' }, tries: 2 }, async r => parseFilePage(await r.text()), 'page:', { offline: throttled }))
+      out.set(f, await cached(page, { headers: { Accept: 'text/html' }, tries: 6 }, async r => parseFilePage(await r.text()), 'page:', { offline: throttled }))
     } catch (e) {
       // Once Commons throttles, read only what's cached: the rest waits for the next run.
       if (/^429\b/.test(e.message)) throttled = true
       process.stderr.write(`  ${f}: ${e.message.slice(0, 100)}\n`)
       out.set(f, null)
     }
-    if (Date.now() - t0 > 30) await sleep(300) // fetched, not cached: be polite
-  }
+    if (k % 200 === 0) process.stderr.write(`  commons ${k} of ${todo.length}\n`)
+    if (Date.now() - t0 > 30) await sleep(250) // fetched, not cached: be polite
+  })
   const keep = Object.fromEntries([...out].filter(([, v]) => v).sort(([a], [b]) => a.localeCompare(b)))
   fs.writeFileSync(PAGES, JSON.stringify(keep, null, 1) + '\n')
   return out
@@ -138,7 +181,7 @@ for (const f of ['src/data/hostedFlags.ts', 'src/data/localFlags.ts']) {
  *  (one too heavy to ship becomes a 1280px PNG thumbnail). Once Wikimedia
  *  throttles downloads, the rest wait for the next run. */
 let throttled = !!process.env.NO_DOWNLOADS // NO_DOWNLOADS=1: rebuild flags.json from what is already here
-async function download(file, info) {
+async function download(file, info, big = BIG) {
   const hosted = appHosted.get(canonName(file)) ?? appHosted.get(canonName(info.title.replace(/^File:/, '')))
   if (hosted) return hosted
   const name0 = createHash('sha1').update(file).digest('hex').slice(0, 16)
@@ -148,18 +191,35 @@ async function download(file, info) {
   let ext = info.url.split('.').pop().toLowerCase()
   if (ext === 'jpeg') ext = 'jpg'
   const get = async url => {
-    try { return Buffer.from(await (await fetchRetry(url, { tries: 2 })).arrayBuffer()) } catch (e) {
+    try { return Buffer.from(await (await fetchRetry(url, { tries: 30 })).arrayBuffer()) } catch (e) {
       if (/^429\b/.test(e.message)) throttled = true
       throw e
     }
   }
-  let buf = await get(info.url)
-  await sleep(1200)
-  if (buf.length > (ext === 'svg' ? BIG_SVG : BIG_RASTER)) {
-    const base = info.url.split('/').pop()
-    buf = await get(info.url.replace('/wikipedia/commons/', '/wikipedia/commons/thumb/') + `/${THUMB_W}px-${base}${ext === 'svg' ? '.png' : ''}`)
-    ext = ext === 'svg' ? 'png' : ext
-    await sleep(1200)
+  const base = info.url.split('/').pop()
+  const thumb = () => get(info.url.replace('/wikipedia/commons/', '/wikipedia/commons/thumb/') + `/${big.w}px-${base}${ext === 'svg' ? '.png' : ''}`)
+  let buf = null
+  if (big.thumb) {
+    // Thumbnail first, from Commons' own thumbnailer (thumb.php): upload.wikimedia.org
+    // rate-limits originals and new thumbnails hard; thumb.php much less. A
+    // picture narrower than the thumbnail has none (an error): then the original.
+    const title = info.title.replace(/^File:/, '')
+    try {
+      const res = await fetchRetry(`https://commons.wikimedia.org/w/thumb.php?f=${encodeURIComponent(title)}&w=${big.w}`, { tries: 30 })
+      const type = res.headers.get('content-type') ?? ''
+      const got = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' }[type.split(';')[0]]
+      if (got) { buf = Buffer.from(await res.arrayBuffer()); ext = got }
+    } catch (e) { if (!/^(400|404|500)\b/.test(e.message)) throw e }
+    await sleep(500)
+  }
+  if (!buf) {
+    buf = await get(info.url)
+    await sleep(300)
+    if (buf.length > (ext === 'svg' ? big.svg : big.raster)) {
+      buf = await thumb()
+      if (ext === 'svg') ext = 'png'
+      await sleep(300)
+    }
   }
   if (ext === 'svg') buf = Buffer.from(sizedSvg(buf.toString('utf8')))
   const name = `${name0}.${ext}`
@@ -168,7 +228,13 @@ async function download(file, info) {
 }
 
 // ── main ────────────────────────────────────────────────────────────────────
-const by = buildIndex(await wikidataRows())
+// The Americas' first-level divisions (Natural Earth), and their countries' own items.
+// (Natural Earth's fields can end in NUL padding.)
+const trimmed = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/^[\s\0]+|[\s\0]+$/g, '') : v]))
+const readAll = async (base, opts) => { const src = await shapefile.openDbf(base + '.dbf', opts); const out = []; for (;;) { const r = await src.read(); if (r.done) return out; out.push(trimmed(r.value)) } }
+const admin1 = americasAdmin1(await readAll(await naturalEarth(NE.admin1), { encoding: 'utf-8' }))
+const unitItem = new Map((await readAll(await naturalEarth(NE.units), { encoding: 'utf-8' })).map(r => [r.GU_A3, qid(r.WIKIDATAID)]))
+const by = buildIndex(await wikidataRows([...new Set(admin1.map(r => qid(r.wikidataid)).filter(Boolean))].sort()))
 
 const wanted = [] // { geoid, name, kind, item, file, via }
 const counties = await readDbf(await censusFile('cb_2023_us_county_500k'))
@@ -191,32 +257,55 @@ for (const [level, kind, code, name] of [['divisions', 'division', 'CDUID', 'CDN
     if (m) wanted.push({ geoid: 'ca' + p[code], name: p[name], kind, ...m })
   }
 }
+// The Americas: the countries and territories (the app's national flags), their
+// first-level divisions (by Natural Earth's Wikidata item) and Brazil's municipalities (by IBGE code).
+for (const u of UNITS) {
+  if (u.flag) wanted.push({ geoid: u.id, name: u.name, kind: 'country', item: unitItem.get(u.gu[0]) || undefined, file: u.flag, via: 'app' })
+}
+for (const r of admin1) {
+  const unit = UNITS.find(u => u.id === r.unit)
+  const m = matchWikidata(r.wikidataid, by, unit.gu.map(g => unitItem.get(g)).filter(Boolean))
+  if (m) wanted.push({ geoid: r.id, name: `${r.name}, ${unit.name}`, kind: 'region', ...m })
+}
+for (const p of await ibgeMunicipalities()) {
+  const m = matchIbge(p.id, by)
+  if (m) wanted.push({ geoid: 'br' + p.id, name: p.nome, kind: 'municipality', ...m })
+}
+for (let i = wanted.length - 1; i >= 0; i--) if (WRONG_FLAG[wanted[i].geoid] === wanted[i].file) wanted.splice(i, 1)
 const count = k => wanted.filter(w => w.kind === k).length
-process.stderr.write(`matched ${count('county')} counties, ${count('town')} towns, ${count('division')} census divisions, ${count('subdivision')} census subdivisions\n`)
+process.stderr.write(`matched ${count('county')} counties, ${count('town')} towns, ${count('division')} census divisions, ${count('subdivision')} census subdivisions, ${count('country')} countries, ${count('region')} divisions, ${count('municipality')} Brazilian municipalities\n`)
 
-// The app's own flags the map uses (provinces, territories, the two countries): their pages only, for the credits.
-const appFiles = ['Flag of the United States.svg', 'Flag of Canada.svg',
-  ...['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador', 'the Northwest Territories', 'Nova Scotia',
-    'Nunavut', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon'].map(n => `Flag of ${n}.svg`)]
+// The app's own flags the map uses (provinces, territories): their pages only, for the credits.
+const appFiles = ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador', 'the Northwest Territories', 'Nova Scotia',
+  'Nunavut', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon'].map(n => `Flag of ${n}.svg`)
 const info = await commonsInfo([...appFiles, ...wanted.map(w => w.file)])
 fs.mkdirSync(FLAG_DIR, { recursive: true })
 const manifest = {}
 const skipped = []
+// Downloads first, a few at a time (each keeps to its own file), then the manifest in order.
+const local = new Map()
+const usable = wanted.filter(w => licenceOf(info.get(w.file)).ok)
+let done = 0
+await pool(usable, 1, async w => {
+  const key = w.file + '|' + bigFor(w.kind).w
+  if (local.has(key)) return
+  local.set(key, null)
+  try { local.set(key, await download(w.file, info.get(w.file), bigFor(w.kind))) } catch (e) { local.set(key, e) }
+  if (++done % 200 === 0) process.stderr.write(`  downloaded ${done} of ${usable.length}\n`)
+})
 for (const w of wanted.sort((a, b) => a.geoid.localeCompare(b.geoid))) {
   const ii = info.get(w.file)
   const lic = licenceOf(ii)
   if (!lic.ok) { skipped.push(`${w.geoid} ${w.name}: ${w.file}: ${lic.why}`); continue }
-  let local
-  try { local = await download(w.file, ii) } catch (e) { skipped.push(`${w.geoid} ${w.name}: ${e.message.slice(0, 120)}`); continue }
-  const { w: iw, h: ih } = imageSize(path.join(ROOT, 'public', local))
+  const got = local.get(w.file + '|' + bigFor(w.kind).w)
+  if (!got || got instanceof Error) { skipped.push(`${w.geoid} ${w.name}: ${String(got?.message ?? 'not downloaded').slice(0, 120)}`); continue }
+  const { w: iw, h: ih } = imageSize(path.join(ROOT, 'public', got))
   manifest[w.geoid] = {
-    name: w.name, kind: w.kind, file: local, w: Math.round(iw), h: Math.round(ih),
+    name: w.name, kind: w.kind, file: got, w: Math.round(iw), h: Math.round(ih),
     commons: 'https://commons.wikimedia.org/wiki/' + encodeURI(ii.title.replace(/ /g, '_')),
     licence: lic.licence, author: authorOf(ii) || undefined,
     wikidata: w.item, via: w.via,
   }
-  // Progress survives an interrupted run (downloads are kept and the answers cached).
-  if (Object.keys(manifest).length % 20 === 0) fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 1) + '\n')
 }
 // Files no longer used by any area.
 const used = new Set(Object.values(manifest).map(m => path.basename(m.file)))
@@ -224,5 +313,5 @@ for (const f of fs.readdirSync(FLAG_DIR)) if (!used.has(f)) fs.rmSync(path.join(
 
 fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 1) + '\n')
 const n = k => Object.values(manifest).filter(m => m.kind === k).length
-console.log(`flags.json: ${n('county')} counties, ${n('town')} towns, ${n('division')} census divisions, ${n('subdivision')} census subdivisions; skipped ${skipped.length}`)
+console.log(`flags.json: ${n('county')} counties, ${n('town')} towns, ${n('division')} census divisions, ${n('subdivision')} census subdivisions, ${n('country')} countries and territories, ${n('region')} first-level divisions, ${n('municipality')} Brazilian municipalities; skipped ${skipped.length}`)
 for (const s of skipped) console.log('  skipped ' + s)
