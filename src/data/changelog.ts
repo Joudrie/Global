@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-03",
+    title: "Flag Map: county and town flags",
+    items: [
+      "Flag Map now shows 252 county flags and 93 New England town flags, each glued to its own patch of land. Tap into a state to see them.",
+    ],
+  },
+  {
+    date: "2026-12-03",
     title: "Flag Map: faster and layered",
     items: [
       "Tapping a place on Flag Map now switches levels instantly, and pinching out takes you back up: from a county's towns to the state, then the whole US.",
