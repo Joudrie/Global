@@ -1235,6 +1235,7 @@ const part: PackPart = {
   "Label": "Nomes",
   "Flag of {place}": "Bandeira de {place}",
   "No flag on record": "Nenhuma bandeira registrada",
+  "Map data": "Dados do mapa",
   "Flag image": "Imagem da bandeira",
   "Report a flag": "Informar uma bandeira",
   },

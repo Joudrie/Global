@@ -245,6 +245,12 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   const body = `${card.name} (${code})\n\n${card.flag ? "This flag is wrong or out of date:" : "This place has a flag:"} \n`
   const [img, setImg] = useState(true)
   const credit = card.credit
+  // Where the place's outline comes from. Statistics Canada's licence asks for
+  // its name and the licence's; IBGE and the Census Bureau ask to be named.
+  const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
+    : /^(br\d|BR-)/.test(card.id) ? ["IBGE", "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html"]
+    : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
+    : ["Natural Earth", "https://www.naturalearthdata.com/"]
   return (
     <section aria-label={name} role="dialog"
       style={{ position: "absolute", left: 12, right: 12, bottom: 12, maxWidth: 420, margin: "0 auto", padding: 16, borderRadius: 16,
@@ -264,6 +270,9 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
             {punct(":")} {credit[1]}{credit[2] ? ` · ${credit[2]}` : ""}
           </p>
         )}
+        <p style={{ color: T.muted, fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>
+          {t("Map data")}{punct(":")} <a href={source[1]} target="_blank" rel="noopener noreferrer" style={{ color: T.muted, textDecoration: "underline" }}>{source[0]}</a>
+        </p>
         <a href={`mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
           style={{ display: "inline-flex", alignItems: "center", minHeight: 36, marginTop: 4, color: ink(A), fontWeight: 700, fontSize: 13, textDecoration: "underline", textUnderlineOffset: 3 }}>
           {t("Report a flag")}

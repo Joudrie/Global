@@ -1258,6 +1258,7 @@ const part: PackPart = {
   "Label": "Noms",
   "Flag of {place}": "Drapeau : {place}",
   "No flag on record": "Aucun drapeau connu",
+  "Map data": "Données cartographiques",
   "Flag image": "Image du drapeau",
   "Report a flag": "Signaler un drapeau",
   },

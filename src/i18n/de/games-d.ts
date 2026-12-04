@@ -1210,6 +1210,7 @@ const part: PackPart = {
   "Label": "Namen",
   "Flag of {place}": "Flagge: {place}",
   "No flag on record": "Keine Flagge bekannt",
+  "Map data": "Kartendaten",
   "Flag image": "Flaggenbild",
   "Report a flag": "Flagge melden",
   },
