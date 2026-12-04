@@ -66,8 +66,12 @@ export async function censusFile(name) {
 }
 
 // ── Statistics Canada ───────────────────────────────────────────────────────
-// The 2021 Census cartographic boundary files (land only, so coasts follow the
-// shore), Statistics Canada, Open Government Licence – Canada
+// Canada's boundaries are Statistics Canada's. Its 2021 Census cartographic
+// boundary files (land only) are tried first, but www12.statcan.gc.ca and its
+// map service refuse cloud machines, GitHub's runners included. So the map is
+// built from the 2016 Census boundary files that Natural Resources Canada
+// mirrors on ftp.maps.canada.ca, clipped to the Atlas of Canada 1:1,000,000
+// landmass (statcan2016.py). All Open Government Licence – Canada
 // (open.canada.ca/en/open-government-licence-canada).
 export const STATCAN = {
   provinces: { file: 'lpr_000b21a_e', layer: 0 },     // 13 provinces and territories (PRUID "35")
@@ -77,49 +81,55 @@ export const STATCAN = {
 const STATCAN_ZIP = 'https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/'
 // The same files as a map service: the fallback when www12 refuses the download.
 const STATCAN_REST = 'https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Cartographic_boundary_files/MapServer/'
+// The 2016 files and the Atlas landmass, on Natural Resources Canada's mirror.
+const NRCAN = 'https://ftp.maps.canada.ca/pub/'
+const SOURCES_2016 = [
+  'statcan_statcan/Census_Recensement/province-territory_province-territoire/province_territory_2016_en.gdb.zip',
+  'statcan_statcan/Census_Recensement/census-division-2016_division-recensement-2016/census_division_2016_en.gdb.zip',
+  'statcan_statcan/Census_Recensement/census_subdivisions_2016/census_subdivisions_2016_en.gdb.zip',
+  'nrcan_rncan/vector/framework_cadre/Atlas_of_Canada_1M/boundary/AC_1M_BoundaryPolygons.shp.zip',
+]
+// statcan2016.py's libraries, pinned so every machine clips the same way.
+const PY_PACKAGES = ['numpy==2.4.6', 'pyogrio==0.13.0', 'shapely==2.2.0']
 
 /** A Statistics Canada level ('provinces', 'divisions', 'subdivisions') as
  *  GeoJSON features in longitude and latitude, with the files' fields (and
  *  CDUID on every subdivision). Read from, in order:
  *    1. STATCAN_DIR=<dir>, when set: <dir>/<level>.shp (any Lambert conformal
- *       conic or longitude/latitude .prj), for a machine that can reach
- *       neither source below. Not for the published map: the runner leaves it unset.
+ *       conic or longitude/latitude .prj);
  *    2. the 2021 shapefile, downloaded once from www12.statcan.gc.ca into the cache;
- *    3. else the same layer from Statistics Canada's map service (geo.statcan.gc.ca),
+ *    3. the same layer from Statistics Canada's map service (geo.statcan.gc.ca),
  *       paged, cached as GeoJSON;
- *    4. else, unless STATCAN_REQUIRE=1 (the runner sets it), the map's own
- *       files (public/flagmap/geo/ca/), turned back into longitude and
- *       latitude by `invert`: so a machine Statistics Canada refuses can still
- *       re-run geo.mjs (after a merge, say) and get the Canada it already had.
+ *    4. the 2016 boundaries clipped to the land (statcan2016), what the map
+ *       is built from today: 2 and 3 get one short try each.
  *  `geometry: false` reads only the fields. */
-export async function statcanFeatures(level, { geometry = true, invert = null } = {}) {
+export async function statcanFeatures(level, { geometry = true } = {}) {
   const { file, layer } = STATCAN[level]
   let features
   if (process.env.STATCAN_DIR) {
-    process.stderr.write(`statcan ${level}: from STATCAN_DIR (${process.env.STATCAN_DIR}), not the 2021 download\n`)
+    process.stderr.write(`statcan ${level}: from STATCAN_DIR (${process.env.STATCAN_DIR})\n`)
     features = await readShapefile(path.join(process.env.STATCAN_DIR, level), geometry)
   } else {
     const base = path.join(CACHE, file, file)
     const json = path.join(CACHE, `${file}.geojson`)
-    if (!fs.existsSync(base + '.shp') && !fs.existsSync(json)) {
+    if (!fs.existsSync(base + '.shp') && !fs.existsSync(json) && !statcan2021Down) {
       try {
-        await download(STATCAN_ZIP + file + '.zip', path.join(CACHE, `${file}.zip`))
+        await download(STATCAN_ZIP + file + '.zip', path.join(CACHE, `${file}.zip`), { tries: 1, timeout: 30_000 })
         fs.mkdirSync(path.dirname(base), { recursive: true })
         execFileSync('unzip', ['-o', '-q', '-j', path.join(CACHE, `${file}.zip`), '-d', path.dirname(base)])
       } catch (e) {
-        process.stderr.write(`statcan ${file}.zip: ${e.message.slice(0, 120)}; trying the map service\n`)
+        process.stderr.write(`statcan ${file}.zip: ${e.message.slice(0, 80)}\n`)
         try {
-          if (statcanDown) throw statcanDown
           fs.writeFileSync(json, JSON.stringify(await restLayer(layer)))
         } catch (e2) {
-          statcanDown = e2
-          if (process.env.STATCAN_REQUIRE || !fs.existsSync(path.join(GEO_DIR, 'ca/provinces.json'))) throw e2
-          process.stderr.write(`statcan map service: ${e2.message.slice(0, 120)}\nstatcan ${level}: Statistics Canada unreachable; reusing the map's own Canada (public/flagmap/geo/ca/)\n`)
-          return committedCanada(level, geometry ? invert : null)
+          process.stderr.write(`statcan map service: ${e2.message.slice(0, 80)}\nstatcan: the 2021 files are out of reach; using the 2016 boundaries\n`)
+          statcan2021Down = true
         }
       }
     }
-    features = fs.existsSync(base + '.shp') ? await readShapefile(base, geometry) : JSON.parse(fs.readFileSync(json, 'utf8')).features
+    features = fs.existsSync(base + '.shp') ? await readShapefile(base, geometry)
+      : fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, 'utf8')).features
+      : await readShapefile(path.join(await statcan2016(), level), geometry)
   }
   for (const f of features) {
     const p = f.properties
@@ -130,41 +140,35 @@ export async function statcanFeatures(level, { geometry = true, invert = null } 
   return features
 }
 
-let statcanDown = null // once both sources have failed, the other levels don't wait for them again
+let statcan2021Down = false // once the 2021 sources have failed, the other levels go straight to 2016
 
-/** A Canadian level as geo.mjs last wrote it, its fields named as in
- *  Statistics Canada's files; with `invert` (map units → [longitude,
- *  latitude]) its shapes too. */
-async function committedCanada(level, invert) {
-  const { feature } = await import('topojson-client')
-  const dir = { provinces: null, divisions: 'ca/d', subdivisions: 'ca/s' }[level]
-  const files = dir ? fs.readdirSync(path.join(GEO_DIR, dir)).sort().map(f => `${dir}/${f}`) : ['ca/provinces.json']
-  const [code, name] = { provinces: ['PRUID', 'PRENAME'], divisions: ['CDUID', 'CDNAME'], subdivisions: ['CSDUID', 'CSDNAME'] }[level]
-  const out = []
-  for (const rel of files) {
-    const topo = JSON.parse(fs.readFileSync(path.join(GEO_DIR, rel), 'utf8'))
-    for (const f of feature(topo, topo.objects.areas).features) {
-      let geometry = null
-      if (invert && f.geometry) {
-        const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates
-        geometry = { type: 'MultiPolygon', coordinates: polys.map(p => p.map(r => r.map(invert))) }
-      }
-      out.push({ type: 'Feature', properties: { [code]: f.properties.id.slice(2), [name]: f.properties.n }, geometry })
-    }
+/** The 2016 boundaries clipped to the land, built once into the cache:
+ *  downloads the files, sets up statcan2016.py's pinned libraries in a
+ *  virtual environment (python3 needed) and runs it. Returns its folder. */
+async function statcan2016() {
+  const dir = path.join(CACHE, 'statcan2016')
+  if (['provinces', 'divisions', 'subdivisions'].every(l => fs.existsSync(path.join(dir, `${l}.shp`)))) return dir
+  const src = path.join(dir, 'src')
+  for (const rel of SOURCES_2016) {
+    const zip = path.join(src, path.basename(rel))
+    await download(NRCAN + rel, zip, { tries: 4 })
+    execFileSync('unzip', ['-o', '-q', zip, '-d', src])
   }
-  for (const f of out) {
-    const p = f.properties
-    if (p.CSDUID) p.CDUID = p.CSDUID.slice(0, 4)
-    if (p.CDUID) p.PRUID = p.CDUID.slice(0, 2)
+  const venv = path.join(CACHE, 'py')
+  const py = path.join(venv, 'bin', 'python')
+  if (!fs.existsSync(py)) {
+    execFileSync('python3', ['-m', 'venv', venv], { stdio: 'inherit' })
+    execFileSync(py, ['-m', 'pip', 'install', '-q', '--disable-pip-version-check', ...PY_PACKAGES], { stdio: 'inherit' })
   }
-  return out
+  execFileSync(py, ['-I', path.join(DIR, 'statcan2016.py'), CACHE], { stdio: 'inherit' })
+  return dir
 }
 
-async function download(url, to) {
+async function download(url, to, opts = { tries: 4 }) {
   if (fs.existsSync(to)) return
   fs.mkdirSync(path.dirname(to), { recursive: true })
   process.stderr.write(`download ${url}\n`)
-  const res = await fetchRetry(url, { tries: 4 })
+  const res = await fetchRetry(url, opts)
   fs.writeFileSync(to + '.part', Buffer.from(await res.arrayBuffer()))
   fs.renameSync(to + '.part', to)
 }
@@ -174,7 +178,7 @@ async function restLayer(layer) {
   const out = []
   for (let offset = 0; ; offset += 200) {
     const q = new URLSearchParams({ where: '1=1', outFields: '*', outSR: '4326', f: 'geojson', orderByFields: 'OBJECTID', resultOffset: String(offset), resultRecordCount: '200', geometryPrecision: '6' })
-    const page = await (await fetchRetry(`${STATCAN_REST}${layer}/query?${q}`, { tries: offset ? 6 : 2, timeout: 90_000 })).json()
+    const page = await (await fetchRetry(`${STATCAN_REST}${layer}/query?${q}`, { tries: offset ? 6 : 1, timeout: 30_000 })).json()
     if (!page.features) throw new Error(`map service: ${JSON.stringify(page).slice(0, 200)}`)
     out.push(...page.features.map(f => ({ type: 'Feature', properties: f.properties, geometry: f.geometry })))
     process.stderr.write(`  map service layer ${layer}: ${out.length}\n`)

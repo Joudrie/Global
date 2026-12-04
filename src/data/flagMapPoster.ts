@@ -1,6 +1,6 @@
 // The United States' and Canada's outlines for Flag Map's tile on Play (components/GamePoster.tsx).
 // Written by scripts/flagmap/geo.mjs from the Census Bureau's state boundaries and
-// Statistics Canada's province and territory boundaries.
+// Statistics Canada's 2016 province and territory boundaries, clipped to the Atlas of Canada's landmass.
 export const FLAG_MAP_VIEWBOX = "0 0 444 421"
 /** Each landmass: its country's flag, its outline and where the flag sits (x, y, width, height). */
 export const FLAG_MAP_PARTS: { flag: "us" | "ca"; d: string; rect: [number, number, number, number] }[] = [

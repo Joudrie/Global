@@ -9,7 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       "Flag Map now opens on the United States and Canada together, each in its own flag, with Alaska back in its real place next to the Yukon.",
       "Tap Canada for its 13 provinces and territories, each in its flag, then a province for its counties, regions and districts, and one of those for its towns and cities.",
-      "Town and county flags for Canada are being added; places without a flag on record stay plain. Canada's boundaries are from Statistics Canada.",
+      "Town and county flags for Canada are being added; places without a flag on record stay plain. Canada's boundaries are Statistics Canada's 2016 census boundaries, with coastlines from the Atlas of Canada.",
     ],
   },
   {

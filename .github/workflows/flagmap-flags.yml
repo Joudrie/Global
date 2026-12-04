@@ -1,8 +1,9 @@
 # Fetches the Flag Map's county, town and Canadian municipal flags
 # (scripts/flagmap/flags.mjs) and rebuilds the map (geo.mjs) on a GitHub
-# runner, because Wikimedia throttles shared cloud addresses and Statistics
-# Canada refuses them (its 2021 boundary files are downloaded here). Run it by
-# hand ("Run workflow"); it pushes a branch flagmap-flags-<run> to merge.
+# runner, because Wikimedia throttles shared cloud addresses. Canada's
+# boundaries are Statistics Canada's 2016 files clipped with Python
+# (scripts/flagmap/statcan2016.py). Run it by hand ("Run workflow"); it pushes
+# a branch flagmap-flags-<run> to merge.
 name: Fetch Flag Map flags
 on:
   workflow_dispatch:
@@ -13,9 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
-      # Canada must come from Statistics Canada's 2021 files here, never from the map's own copy.
-      STATCAN_REQUIRE: "1"
-      # Statistics Canada's full-detail municipalities are big.
+      # Statistics Canada's municipalities are big.
       NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +22,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - run: npm ci --no-audit --no-fund
       - name: Download flags (re-runs until nothing is left)
         run: |
