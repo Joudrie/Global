@@ -1,0 +1,7 @@
+# Flag Map's Python libraries (scripts/flagmap/*.py), pinned so every machine
+# gets the same shapes and the same flag bytes. common.mjs → python() installs
+# them into a virtual environment in .cache/py, and again whenever this changes.
+numpy==2.4.6
+pyogrio==0.13.0
+shapely==2.2.0
+pillow==13.0.0
