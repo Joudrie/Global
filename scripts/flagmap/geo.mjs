@@ -16,6 +16,10 @@
 //     its provinces being the union of their municipalities;
 //   - Switzerland: swisstopo's swissBOUNDARIES3D municipalities, its cantons
 //     likewise;
+//   - much of Africa (africa.mjs → `cod`): the first-level divisions of
+//     OCHA's common operational datasets (COD-AB, data.humdata.org, CC BY-IGO),
+//     each from the country's own office, where Natural Earth's are out of
+//     date, clipped to Natural Earth's outline of the country (conform.py);
 //   - everywhere else: Natural Earth's 1:10m admin 0 map units (the countries
 //     and territories) and admin 1 states and provinces (public domain,
 //     naciscdn.org), fitted to the Census's, IBGE's, CBS's and swisstopo's
@@ -25,14 +29,15 @@
 //
 // Writes public/flagmap/geo/:
 //   countries.json       the first level: every country and territory so far,
-//                        the Americas and Europe (world.mjs → UNITS), each
-//                        with its flag
+//                        the Americas, Europe and Africa (world.mjs → UNITS),
+//                        each with its flag
 //   a1/<cc>.json         a country's first-level divisions ("a1/mx": Mexico's
 //                        states; "a1/us": the 50 states and DC, with the
 //                        app's state flags; "a1/ca": the 13 provinces and
 //                        territories; "a1/it": Italy's 20 regions); only
 //                        countries with more than one
-//   a2/<id>.json         a region's divisions ("a2/IT-25": Lombardy's provinces)
+//   a2/<id>.json         a region's divisions ("a2/IT-25": Lombardy's provinces,
+//                        "a2/MA-01": a Moroccan region's prefectures and provinces)
 //   c/<SS>.json          one US state's counties
 //   t/<SSCCC>.json       one county's towns (county subdivisions; TOWN_STATES only)
 //   ca/d/<PR>.json       one province's census divisions
@@ -46,7 +51,8 @@
 // landmass: match.mjs → flagPlacement, so the flag never moves when the map
 // zooms) and, when there's a level below, its file (`k`). Ids: a country's ISO
 // code in lower case ("mx"); a division's ISO 3166-2 code ("MX-JAL", else
-// Natural Earth's own: "GRL-2742"; a region's ISO 3166-2 code: "IT-25"); US
+// Natural Earth's own: "GRL-2742", or OCHA's p-code: "ET07"; a region's ISO
+// 3166-2 code: "IT-25"); US
 // Census GEOIDs ("25", "25017", "2501711000"); "ca" + Statistics Canada's code
 // ("ca35", "ca3520005"); "br" + IBGE's municipality code ("br3550308"); "nl" +
 // CBS's ("nl0363"); "ch" + the BFS number ("ch261"). None can meet another.
@@ -71,7 +77,7 @@ import { topology } from 'topojson-server'
 import { presimplify, simplify, filter, planarRingArea } from 'topojson-simplify'
 import { feature, quantize } from 'topojson-client'
 import polylabel from 'polylabel'
-import { ROOT, CACHE, MANIFEST, GEO_DIR, TOWN_STATES, STATE_FIPS, NE, censusFile, statcanFeatures, naturalEarth, ibgeStates, ibgeMesh, ibgeMunicipalities, cbsLayer, swissTerritories, readShapefile, python, imageSize } from './common.mjs'
+import { ROOT, CACHE, MANIFEST, GEO_DIR, TOWN_STATES, STATE_FIPS, NE, censusFile, statcanFeatures, naturalEarth, ibgeStates, ibgeMesh, ibgeMunicipalities, cbsLayer, swissTerritories, hdxFile, readShapefile, python, imageSize } from './common.mjs'
 import { flagPlacement, flagPatches, licenceOf, equalEarth } from './match.mjs'
 import { UNITS, NATIONAL, worldAdmin1, RENAMED, APP_CODE } from './world.mjs'
 
@@ -237,8 +243,8 @@ function place(topo, obj, flagOf) {
 // times Texas's counties, and their names and flag credits alone come to
 // 170 KB: its budget is bigger, and it may lose more detail (each file is
 // about a third of this size as sent, compressed).
-// The first level holds the world so far: 250 KB (about 80 KB as sent).
-const BUDGET = { 'countries.json': 250, 'a1/us.json': 330, 'a1/ca.json': 330, 'a1/ru.json': 330, a1: 240, a2: 240, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100, 'br/m': 400, 'nl/m': 240, 'ch/m': 240 }
+// The first level holds the world so far: 300 KB (about 100 KB as sent).
+const BUDGET = { 'countries.json': 300, 'a1/us.json': 330, 'a1/ca.json': 330, 'a1/ru.json': 330, a1: 240, a2: 240, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100, 'br/m': 400, 'nl/m': 240, 'ch/m': 240 }
 /** finish(build(…)) at the most detail that fits the budget, giving up at a
  *  third of the detail (a sixth with `maxTries` 8). `floor`: keep small areas
  *  in proportion to their own size (the first two levels' islands). */
@@ -378,7 +384,8 @@ for (const u of UNITS.filter(u => u.wrap)) {
 }
 /** Units drawn from a national office's divisions, not Natural Earth's. */
 const OWN = Object.keys(NATIONAL)
-const admin1Rows = admin1All.filter(r => !OWN.includes(r.unit))
+// (OCHA's divisions have no shapes here: conform.py reads them from OCHA's files.)
+const admin1Rows = admin1All.filter(r => !OWN.includes(r.unit) && !r.pcodes)
 // Natural Earth's rows of the national offices' units: only their codes and Wikidata items (their flags).
 const ownAdmin1 = admin1All.filter(r => OWN.includes(r.unit)).map(({ geometry, ...r }) => r)
 const brAdmin1 = ownAdmin1.filter(r => r.unit === 'br')
@@ -390,7 +397,7 @@ const merged = geoms => ({ type: 'MultiPolygon', coordinates: geoms.flatMap(poly
 fs.writeFileSync(path.join(CONFORM, 'units.geojson'), fc(UNITS.filter(u => !OWN.includes(u.id)).map(u => {
   const parts = unitRows.filter(r => u.gu.includes(r.GU_A3))
   if (!parts.length) throw new Error(`no Natural Earth unit for ${u.id} (${u.gu})`)
-  return { type: 'Feature', properties: { id: u.id, add: u.add ?? null, cut: u.cut ?? null, fill: !!u.fill }, geometry: merged(parts.map(r => r.geometry)) }
+  return { type: 'Feature', properties: { id: u.id, add: u.add ?? null, cut: u.cut ?? null, fill: !!u.fill || !!u.cod, share: !!u.cod, take: u.take ?? null }, geometry: merged(parts.map(r => r.geometry)) }
 })))
 fs.writeFileSync(path.join(CONFORM, 'admin1.geojson'), fc(admin1Rows.map(r => ({
   type: 'Feature', properties: { id: r.id, unit: r.unit, name: r.name, name_en: r.name_en || null, region: r.region, merge: r.merge }, geometry: r.geometry,
@@ -400,6 +407,12 @@ fs.writeFileSync(path.join(CONFORM, 'ca.geojson'), fc(provinceFiles.map(f => ({ 
 for (const [uf, mesh] of meshes) fs.writeFileSync(path.join(CONFORM, 'br', `${uf}.geojson`), JSON.stringify(mesh))
 fs.writeFileSync(path.join(CONFORM, 'nl.geojson'), fc(cbsMunis.map(f => ({ type: 'Feature', properties: { id: f.properties.statcode }, geometry: f.geometry }))))
 fs.writeFileSync(path.join(CONFORM, 'nl-provinces.geojson'), fc(cbsProvinces.map(f => ({ type: 'Feature', properties: { id: f.properties.statcode }, geometry: f.geometry }))))
+const cod = []
+for (const u of UNITS.filter(u => u.cod)) {
+  cod.push({ unit: u.id, file: await hdxFile(u.cod), layer: u.cod.layer, level: u.cod.level,
+    rows: admin1All.filter(r => r.unit === u.id && r.pcodes).map(r => ({ id: r.id, name: r.name, region: r.region, pcodes: r.pcodes })) })
+}
+fs.writeFileSync(path.join(CONFORM, 'cod.json'), JSON.stringify(cod))
 fs.writeFileSync(path.join(CONFORM, 'ch.geojson'), fc(swiss.map(f => ({
   type: 'Feature', properties: { id: 'ch' + f.properties.BFS_NUMMER, canton: f.properties.KANTONSNUM, water: swissLake(f.properties) }, geometry: f.geometry,
 }))))
@@ -622,8 +635,8 @@ sizes['countries.json'] = write('countries.json', fitted(BUDGET['countries.json'
   const shown = countryFeatures.filter(f => f === lower48 || f === alaska || f.properties.id !== 'us').map(scaled).filter(f => f.geometry.coordinates.length)
   let t = topology({ a: { type: 'FeatureCollection', features: shown } }, 1e5)
   t = presimplify(t)
-  t = simplify(t, 14)
-  t = filter(t, ring => Math.abs(planarRingArea(feature(t, { type: 'Polygon', arcs: [ring] }).geometry.coordinates[0])) >= 25)
+  t = simplify(t, 24)
+  t = filter(t, ring => Math.abs(planarRingArea(feature(t, { type: 'Polygon', arcs: [ring] }).geometry.coordinates[0])) >= 40)
   const feats = feature(t, t.objects.a).features.filter(f => f.geometry)
   const b = bboxOf(feats)
   const pt = ([x, y]) => `${Math.round(x - b[0])} ${Math.round(y - b[1])}`
@@ -641,7 +654,7 @@ sizes['countries.json'] = write('countries.json', fitted(BUDGET['countries.json'
   }
   const vb = `0 0 ${Math.ceil(b[2] - b[0])} ${Math.ceil(b[3] - b[1])}`
   fs.writeFileSync(path.join(ROOT, 'src/data/flagMapPoster.ts'),
-    `// The world so far (the Americas and Europe) in outline for Flag Map's tile on Play\n` +
+    `// The world so far (the Americas, Europe and Africa) in outline for Flag Map's tile on Play\n` +
     `// (components/GamePoster.tsx). Written by scripts/flagmap/geo.mjs from the map's own first level\n` +
     `// (Natural Earth, the Census Bureau, Statistics Canada, IBGE, CBS and swisstopo), each country in its own flag.\n` +
     `export const FLAG_MAP_VIEWBOX = "${vb}"\n` +

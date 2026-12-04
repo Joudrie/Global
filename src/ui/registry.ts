@@ -72,10 +72,10 @@ export const REGISTRY: Entry[] = [
   { id: "thecrop", title: "The Crop", subtitle: "Zoom out to guess", icon: "🔍", tab: "play", group: "One Glance", size: "tile", accent: "challenge", featured: true },
   { id: "thepeel", title: "The Peel", subtitle: "Scratch to reveal", icon: "🖌️", tab: "play", group: "One Glance", size: "tile", accent: "challenge" },
   { id: "composer", title: "Tile Flipper", subtitle: "Reassemble the flag", icon: "🎴", tab: "play", group: "One Glance", size: "tile", accent: "challenge" },
-  // Flag Map: the Americas and Europe with every country's, state's, province's and region's flag
+  // Flag Map: the Americas, Europe and Africa with every country's, state's, province's and region's flag
   // (and many counties', towns' and municipalities') glued onto its land; tap to go down a level
   // (components/FlagMapScreen.tsx). Not a game, so a tool.
-  { id: "flagmap", title: "Flag Map", subtitle: "Every flag of the Americas and Europe", icon: "🗺️", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true },
+  { id: "flagmap", title: "Flag Map", subtitle: "Every flag of the Americas, Europe and Africa", icon: "🗺️", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true },
   { id: "flagstudio", title: "Flag Studio", subtitle: "Make your own flag", icon: "🎨", tab: "play", group: "One Glance", size: "tile", accent: "play", featured: true },
   { id: "flagidentifier", title: "Flag Identifier", subtitle: "Describe a flag, find it", icon: "🔎", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true },
   // Explore: flags players made in Flag Studio and posted, one a week each,

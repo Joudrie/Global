@@ -1,6 +1,6 @@
 // Flag Map build: shared paths, the polite fetcher and the boundary downloads
 // (the US Census Bureau's, Statistics Canada's, Natural Earth's, IBGE's,
-// CBS's and swisstopo's).
+// CBS's, swisstopo's and OCHA's).
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -256,6 +256,20 @@ export async function cbsLayer(layer) {
   const fc = JSON.parse(fs.readFileSync(file, 'utf8'))
   if (fc.numberMatched && fc.numberMatched !== fc.features.length) throw new Error(`cbs ${layer}: ${fc.features.length} of ${fc.numberMatched}`)
   return fc.features
+}
+
+// ── OCHA (much of Africa) ───────────────────────────────────────────────────
+// The common operational datasets of administrative boundaries (COD-AB) that
+// OCHA publishes on the Humanitarian Data Exchange (data.humdata.org), each from
+// the country's own statistics or mapping office, CC BY-IGO. Each file is
+// pinned in africa.mjs (`cod`): a geodatabase or shapefile, zipped, that
+// conform.py reads as it is.
+
+/** A unit's COD-AB file (africa.mjs → `cod`), downloaded once into the cache. Returns its path. */
+export async function hdxFile(cod) {
+  const file = path.join(CACHE, 'hdx', cod.file)
+  await download(cod.url, file)
+  return file
 }
 
 // ── swisstopo (Switzerland) ─────────────────────────────────────────────────

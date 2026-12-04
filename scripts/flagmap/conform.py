@@ -22,10 +22,13 @@
 # Natural Earth division with no name (a few lake-shore and island slivers),
 # or one marked to merge (Hungary's cities with county rights), joins the
 # neighbour it shares the most border with; a unit takes in or gives up the
-# divisions named in its `add` and `cut` (Crimea); land of a unit with `fill`
-# that no division covers joins its neighbouring division (the UN buffer zone
-# on Cyprus); and divisions with a `region` are dissolved into it (Italy's
-# provinces into its regions), after fitting, so the two levels share their borders.
+# divisions named in its `add` and `cut` (Crimea); a unit whose divisions are
+# OCHA's (africa.mjs → `cod`: Ghana's, Kenya's…) has them read from OCHA's file
+# and clipped to its Natural Earth outline; land of a unit with `fill` that no
+# division covers joins its neighbouring division (the UN buffer zone on
+# Cyprus, a coast OCHA draws a little inside Natural Earth's); and divisions
+# with a `region` are dissolved into it (Italy's provinces into its regions),
+# after fitting, so the two levels share their borders.
 #
 # Run by geo.mjs (common.mjs → python) with the pinned shapely:
 #   python conform.py <dir>
@@ -34,7 +37,9 @@
 # Census states, props: id), ca.geojson (Statistics Canada's provinces),
 # br/<uf>.geojson (IBGE's municipalities), nl.geojson and nl-provinces.geojson
 # (CBS's municipalities, props: id, and provinces, props: id) and ch.geojson
-# (swisstopo's municipalities, props: id, canton, water); writes <dir>/out/units.geojson,
+# (swisstopo's municipalities, props: id, canton, water) and cod.json (OCHA's
+# divisions: per unit, its file, layer and level, and its rows: id, name,
+# region and the p-codes each is made of); writes <dir>/out/units.geojson,
 # admin1.geojson, regions.geojson (props: id, unit), br-states.geojson (props:
 # uf), nl-provinces.geojson (props: id), nl-members.json (each municipality's
 # province), ch-cantons.geojson (props: canton) and nations.geojson (props: id,
@@ -44,6 +49,7 @@
 import json
 import os
 import sys
+import pyogrio
 import shapely
 from shapely.geometry import shape, mapping
 
@@ -157,6 +163,49 @@ units = [(p, polys(shapely.difference(shapely.union_all([g] + [by_id[i] for i in
                                       shapely.union_all([by_id[i] for i in p.get('cut') or []] or [shapely.MultiPolygon()]))))
          for p, g in units]
 
+# A unit with `take` takes the land of another unit inside a box: Western
+# Sahara, Morocco's south of 27°40'N (Natural Earth draws the part Morocco
+# holds in Morocco, the rest on its own).
+for i, (p, g) in enumerate(units):
+    t = p.get('take')
+    if not t:
+        continue
+    j = next(k for k, (q, _) in enumerate(units) if q['id'] == t['from'])
+    box = shapely.box(*t['box'])
+    part = polys(shapely.intersection(units[j][1], box))
+    units[i] = (p, polys(shapely.union(g, part)))
+    units[j] = (units[j][0], polys(shapely.difference(units[j][1], box)))
+    print(f'conform: {p["id"]} takes {part.area * 1e4:.2f} (0.0001 sq degrees) of {t["from"]}', flush=True)
+
+# OCHA's divisions (africa.mjs → cod), from its file, clipped to the unit's outline.
+cod = []
+if os.path.exists(f'{base}/cod.json'):
+    with open(f'{base}/cod.json') as f:
+        cod = json.load(f)
+outline = {p['id']: g for p, g in units}
+for spec in cod:
+    meta, _, wkb, fields = pyogrio.raw.read(spec['file'], layer=spec['layer'])
+    names = [n.lower() for n in meta['fields']]
+    key = fields[names.index(f"adm{spec['level']}_pcode")]
+    shapes = {str(key[i]): shapely.from_wkb(wkb[i]) for i in range(len(key))}
+    x0, y0, x1, y1 = shapely.total_bounds(list(shapes.values()))
+    if not (-180 <= x0 and x1 <= 180 and -90 <= y0 and y1 <= 90):
+        sys.exit(f'conform: {spec["file"]} is not in longitude and latitude')
+    wanted = {c for row in spec['rows'] for c in row['pcodes']}
+    if set(shapes) != wanted:
+        sys.exit(f'conform: {spec["unit"]}: p-codes in {spec["file"]} but not africa.mjs: {sorted(set(shapes) - wanted)}; '
+                 f'in africa.mjs but not the file: {sorted(wanted - set(shapes))}')
+    x = outline[spec['unit']]
+    taken = shapely.MultiPolygon()
+    for row in spec['rows']:
+        g = shapely.union_all([shapely.make_valid(shapes[c]) for c in row['pcodes']])
+        mine = polys(shapely.difference(shapely.intersection(polys(g), x), taken))
+        taken = shapely.union(taken, mine)
+        admin1.append(({'id': row['id'], 'unit': spec['unit'], 'name': row['name'], 'name_en': None, 'region': row.get('region'), 'merge': False}, mine))
+    left = polys(shapely.difference(x, taken))
+    print(f'conform: {spec["unit"]}: {len(spec["rows"])} divisions from {spec["file"]}; '
+          f'{left.area * 1e4:.2f} of its land (0.0001 sq degrees) outside them', flush=True)
+
 # Nameless divisions, and those marked to merge, join the neighbour they share the most border with.
 def joins(p):
     return not p.get('name') or p.get('merge')
@@ -198,19 +247,58 @@ for p, x in units:
         taken = shapely.union(taken, mine)
         out_admin1.append((q, mine))
 
+def nearest_shares(piece, cands):
+    """A piece of land shared out among the divisions `cands` (index → geometry)
+    that border it, each taking the part nearer to it than to any other (a lake
+    between three regions, a strip along a border): the Voronoi cells of points
+    along the piece's edge, each point going to its nearest division. A piece
+    that only one division borders, or none (an island: the nearest), is whole."""
+    keys = list(cands)
+    xy = list(dict.fromkeys(map(tuple, shapely.get_coordinates(shapely.segmentize(piece.boundary, 0.02)))))
+    pts = shapely.points(xy)
+    tree = shapely.STRtree([cands[k] for k in keys])
+    src, dst = tree.query_nearest(pts, all_matches=False)
+    label = {int(a): keys[int(b)] for a, b in zip(src, dst)}
+    if len(set(label.values())) < 2:
+        return {next(iter(label.values())): piece}
+    cells = shapely.get_parts(shapely.voronoi_polygons(shapely.multipoints(xy), extend_to=shapely.box(*piece.buffer(1).bounds), ordered=True))
+    if len(cells) != len(xy):
+        sys.exit(f'conform: {len(cells)} Voronoi cells for {len(xy)} points')
+    out = {}
+    for i, cell in enumerate(cells):
+        out.setdefault(label[i], []).append(cell)
+    return {k: polys(shapely.intersection(shapely.union_all(v), piece)) for k, v in out.items()}
+
+
 # Land of a unit with `fill` that none of its divisions covers joins the
-# division it shares the most border with.
+# division beside it; with `share` (OCHA's divisions: a lake, a coast or a
+# border drawn a little inside Natural Earth's), it is shared out among the
+# divisions beside it, each taking the part nearest to it.
 for p, x in out_units:
     if not p.get('fill'):
         continue
     mine = [i for i, (q, _) in enumerate(out_admin1) if q['unit'] == p['id']]
     rest = polys(shapely.difference(x, shapely.union_all([out_admin1[i][1] for i in mine])))
+    joined = {}
     for piece in shapely.get_parts(rest):
         if piece.area < SPECK:
             continue
-        i = max(mine, key=lambda k: (shapely.intersection(out_admin1[k][1].boundary, piece.buffer(1e-4)).length, -out_admin1[k][1].distance(piece)))
-        out_admin1[i] = (out_admin1[i][0], polys(shapely.union(out_admin1[i][1], piece)))
-        print(f'conform: {piece.area * 1e4:.2f} of {p["id"]} with no division joins {out_admin1[i][0]["id"]}', flush=True)
+        near_piece = {k: out_admin1[k][1] for k in mine if near(out_admin1[k][1], piece, 1e-3)} or {k: out_admin1[k][1] for k in mine}
+        if not p.get('share'):
+            # (Cyprus: the buffer zone joins the district it shares the most border with.)
+            edge = piece.buffer(1e-4)
+            i = max(near_piece, key=lambda k: (shapely.intersection(near_piece[k].boundary, edge).length, -near_piece[k].distance(piece)))
+            joined.setdefault(i, []).append(piece)
+            continue
+        for i, share in nearest_shares(piece, near_piece).items():
+            if not share.is_empty:
+                joined.setdefault(i, []).append(share)
+    for i, pieces in joined.items():
+        out_admin1[i] = (out_admin1[i][0], polys(shapely.union_all([out_admin1[i][1]] + pieces)))
+    if joined:
+        big = max((g for pieces in joined.values() for g in pieces), key=lambda g: g.area)
+        print(f'conform: {p["id"]}: {sum(len(v) for v in joined.values())} pieces of land with no division '
+              f'({rest.area * 1e4:.2f}; the largest {big.area * 1e4:.2f}) join the divisions beside them', flush=True)
 
 # Divisions with a region are dissolved into it.
 regions = {}
