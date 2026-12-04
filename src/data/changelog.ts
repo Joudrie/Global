@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-03",
+    title: "Flag Map: faster and layered",
+    items: [
+      "Tapping a place on Flag Map now switches levels instantly, and pinching out takes you back up: from a county's towns to the state, then the whole US.",
+      "In a state, counties get bold borders. Where a county has no flag, the towns inside it that do have one show through, so you can see exactly where the flags are.",
+    ],
+  },
+  {
+    date: "2026-12-03",
     title: "Flag Map",
     items: [
       "New on the Play tab: Flag Map. The United States with its flag on every piece of land, from the mainland to Alaska and Hawaii. Tap in to see all 50 state flags, then a state's counties and a county's towns.",
