@@ -8,18 +8,18 @@ import { FlagMapEngine } from "../flagmap/engine"
 import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
 
 /**
- * Flag Map: the world so far (the Americas, Europe, Africa and Asia), with
- * every area's real flag glued onto its land. Tap to go down: every country
- * and territory, then a country's states, provinces, regions or departments
- * (a US state's counties, a county's towns; a Canadian province's census
- * divisions, a division's municipalities; a Brazilian state's, a Dutch
- * province's, a Swiss canton's or a Japanese prefecture's municipalities; an
- * Italian or French region's provinces or departments, a Spanish community's
- * provinces, a UK nation's counties and council areas; a Moroccan region's
- * provinces, an Ivorian district's regions, a Philippine region's provinces,
- * a Sri Lankan province's districts, the Kurdistan Region's governorates);
- * zoom out well past where you came in (pinch, wheel, −), the breadcrumb or
- * Back to go up.
+ * Flag Map: the whole world (the Americas, Europe, Africa, Asia, Oceania and
+ * Antarctica), with every area's real flag glued onto its land. Tap to go
+ * down: every country and territory, then a country's states, provinces,
+ * regions or departments (a US state's counties, a county's towns; a Canadian
+ * province's census divisions, a division's municipalities; a Brazilian
+ * state's, a Dutch province's, a Swiss canton's or a Japanese prefecture's
+ * municipalities; an Italian or French region's provinces or departments, a
+ * Spanish community's provinces, a UK nation's counties and council areas; a
+ * Moroccan region's provinces, an Ivorian district's regions, a Philippine
+ * region's provinces, a Sri Lankan province's districts, the Kurdistan
+ * Region's governorates, a Marshallese chain's atolls); zoom out well past
+ * where you came in (pinch, wheel, −), the breadcrumb or Back to go up.
  * The map is yours to move: drag, scroll or zoom anywhere over the whole map
  * at any level, and a tap, the breadcrumb or Back change only which level is
  * shown, at once, never where the map is (only the first view is fitted).
@@ -249,7 +249,7 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
   )
 }
 
-/** The countries whose divisions are OCHA's (scripts/flagmap/africa.mjs and asia.mjs → `cod`),
+/** The countries whose divisions are OCHA's (scripts/flagmap/africa.mjs, asia.mjs and oceania.mjs → `cod`),
  *  by ISO code: the office the boundaries come from, the dataset on HDX, and
  *  its licence where it isn't CC BY-IGO (Kazakhstan's, drawn from OpenStreetMap). */
 const OCHA: Record<string, [string, string] | [string, string, string]> = {
@@ -267,6 +267,8 @@ const OCHA: Record<string, [string, string] | [string, string, string]> = {
   MM: ["Myanmar Information Management Unit", "mmr"], NP: ["Survey Department of Nepal", "npl"],
   PH: ["NAMRIA and the Philippine Statistics Authority", "phl"], PS: ["Palestinian Authority Ministry of Planning", "pse"],
   VN: ["General Statistics Office of Vietnam", "vnm"], YE: ["Central Statistical Organization", "yem"],
+  // Oceania
+  KI: ["Pacific Community (SPC)", "kir"], MH: ["Pacific Community (SPC)", "mhl"], PG: ["Papua New Guinea National Statistics Office", "png"],
 }
 
 function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {

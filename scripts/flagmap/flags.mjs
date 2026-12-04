@@ -16,12 +16,13 @@
 // 2. Matches the Census counties (all states) and county subdivisions (the
 //    states in TOWN_STATES), Statistics Canada's census divisions and
 //    subdivisions (common.mjs → statcanFeatures), the other countries'
-//    first-level divisions (world.mjs; in Africa and Asia, failing Natural
-//    Earth's item, by ISO 3166-2 code) and the regions dissolved from them (by
-//    ISO 3166-2 code), and Brazil's (IBGE), the Netherlands' (CBS),
+//    first-level divisions (world.mjs; in Africa, Asia and Oceania, failing
+//    Natural Earth's item, by ISO 3166-2 code) and the regions dissolved from
+//    them (by ISO 3166-2 code), and Brazil's (IBGE), the Netherlands' (CBS),
 //    Switzerland's (swisstopo, by BFS number) and Japan's (MLIT, by local
-//    government code) municipalities to them by those ids only (match.mjs). An African division Wikidata has no flag for takes
-//    the one the app's own lists give it, by its code there (src/data/challenges.ts).
+//    government code) municipalities to them by those ids only (match.mjs). An
+//    African or Oceanian division Wikidata has no flag for takes the one the
+//    app's own lists give it, by its code there (src/data/challenges.ts).
 //    The countries and territories themselves take the app's national flags
 //    (world.mjs → UNITS).
 // 3. Reads each file's licence and author from its Commons page, skips
@@ -59,6 +60,7 @@ import { buildIndex, matchCounty, matchTown, matchStatcan, matchWikidata, matchI
 import { UNITS, worldAdmin1, WIKIDATA_ITEM, APP_CODE } from './world.mjs'
 import { AFRICA } from './africa.mjs'
 import { ASIA } from './asia.mjs'
+import { OCEANIA } from './oceania.mjs'
 
 const SPARQL = 'https://query.wikidata.org/sparql'
 // A file bigger than this is downloaded as a PNG (or JPEG) thumbnail this wide.
@@ -356,15 +358,18 @@ for (const [level, kind, code, name] of [['divisions', 'division', 'CDUID', 'CDN
   }
 }
 // The countries and territories (the app's national flags), their first-level
-// divisions (by Natural Earth's Wikidata item; in Africa, else by ISO 3166-2
-// code, else the app's own flag for it), the regions dissolved from them (by
-// ISO 3166-2 code; in Africa, else the app's), and Brazil's (by IBGE code), the
-// Netherlands' (by CBS code) and Switzerland's (by BFS number) municipalities.
+// divisions (by Natural Earth's Wikidata item; in Africa, Asia and Oceania,
+// else by ISO 3166-2 code; in Africa and Oceania, else the app's own flag for
+// it), the regions dissolved from them (by ISO 3166-2 code; in Africa and
+// Oceania, else the app's), and Brazil's (by IBGE code), the Netherlands' (by
+// CBS code) and Switzerland's (by BFS number) municipalities.
 for (const u of UNITS) {
   if (u.flag) wanted.push({ geoid: u.id, name: u.name, kind: 'country', item: itemsOf(u)[0] || undefined, file: u.flag, via: 'app' })
 }
-const african = new Set(AFRICA.map(u => u.id))
-const byIso = new Set([...AFRICA, ...ASIA].map(u => u.id))
+// (The app's own lists have flags Wikidata lacks for Africa's divisions,
+// Kenya's counties, and Oceania's, Papua New Guinea's and the Solomon Islands' provinces.)
+const african = new Set([...AFRICA, ...OCEANIA].map(u => u.id))
+const byIso = new Set([...AFRICA, ...ASIA, ...OCEANIA].map(u => u.id))
 for (const r of admin1) {
   const unit = UNITS.find(u => u.id === r.unit)
   if ((r.region && unit.sub === false) || r.merge) continue // dissolved or merged, and never shown on their own
