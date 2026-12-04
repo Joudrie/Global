@@ -19,13 +19,14 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Download flags (re-runs until nothing is left)
         run: |
-          for i in 1 2 3 4 5 6; do
+          for i in 1 2 3 4 5 6 7 8 9 10; do
             node scripts/flagmap/flags.mjs | tee run.log
             grep -q "not downloaded yet" run.log || break
             echo "Throttled; waiting 10 minutes"; sleep 600
           done
+          grep -c "not downloaded yet" run.log || true
           rm -f run.log
-      - run: node scripts/flagmap/geo.mjs
+      - run: node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/geo.mjs
       - name: Push a branch with the flags
         run: |
           git config user.name "github-actions[bot]"
