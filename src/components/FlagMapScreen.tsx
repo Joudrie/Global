@@ -8,14 +8,15 @@ import { FlagMapEngine } from "../flagmap/engine"
 import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
 
 /**
- * Flag Map: the world so far (the Americas and Europe), with every area's real
- * flag glued onto its land. Tap to go down: every country and territory,
- * then a country's states, provinces, regions or departments (a US state's
- * counties, a county's towns; a Canadian province's census divisions, a
- * division's municipalities; a Brazilian state's, a Dutch province's or a
+ * Flag Map: the world so far (the Americas, Europe and Africa), with every
+ * area's real flag glued onto its land. Tap to go down: every country and
+ * territory, then a country's states, provinces, regions or departments (a US
+ * state's counties, a county's towns; a Canadian province's census divisions,
+ * a division's municipalities; a Brazilian state's, a Dutch province's or a
  * Swiss canton's municipalities; an Italian or French region's provinces or
  * departments, a Spanish community's provinces, a UK nation's counties and
- * council areas); zoom out well past where you came in (pinch, wheel, −), the
+ * council areas; a Moroccan region's provinces, an Ivorian district's
+ * regions); zoom out well past where you came in (pinch, wheel, −), the
  * breadcrumb or Back to go up.
  * The map is yours to move: drag, scroll or zoom anywhere over the whole map
  * at any level, and a tap, the breadcrumb or Back change only which level is
@@ -41,6 +42,7 @@ function savedMode(): Mode {
 function areaName(id: string, name: string, en?: string): string {
   if (id === "xi") return t("Southern Patagonian Ice Field") // claimed by Argentina and Chile: no ISO code of its own
   if (id === "xd") return placeName("Akrotiri & Dhekelia") // the UK's bases on Cyprus: no ISO code of their own
+  if (id === "xb") return t("Bir Tawil") // claimed by neither Egypt nor Sudan: no ISO code of its own
   if (/^[a-z]{2}$/.test(id)) return countryName(id, name)
   if (/^\d\d$/.test(id)) return regionName(name === "District of Columbia" ? "Washington, D.C." : name)
   if (/^ca\d\d$/.test(id)) return regionName(name)
@@ -238,6 +240,17 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
   )
 }
 
+/** The African countries whose divisions are OCHA's (scripts/flagmap/africa.mjs → `cod`),
+ *  by ISO code: the office the boundaries come from, and the dataset on HDX. */
+const OCHA: Record<string, [string, string]> = {
+  BF: ["Institut Géographique du Burkina", "bfa"], BI: ["Bureau de Centralisation de Géomatique", "bdi"], CD: ["GRID3 and the Ministry of Public Health", "cod"],
+  CF: ["ICASEES", "caf"], CI: ["CNTIG", "civ"], ET: ["Central Statistics Agency and BoFED", "eth"], GH: ["Ghana Statistical Service", "gha"],
+  GM: ["National Disaster Management Agency", "gmb"], GN: ["World Food Programme", "gin"], KE: ["IEBC", "ken"], MA: ["Haut-Commissariat au Plan", "mar"],
+  MG: ["BNGRC", "mdg"], ML: ["Institut Géographique du Mali", "mli"], MR: ["ANSADE", "mrt"], NA: ["Namibia Statistics Agency", "nam"],
+  SD: ["Sudan IMWG", "sdn"], SL: ["Statistics Sierra Leone", "sle"], SO: ["OCHA Somalia", "som"], TD: ["INSEED", "tcd"],
+  TN: ["Institut National de la Statistique", "tun"], TZ: ["National Bureau of Statistics", "tza"], UG: ["Uganda Bureau of Statistics", "uga"],
+}
+
 function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   const name = areaName(card.id, card.name, card.en)
   const subject = `Flag Map: ${card.name} (${card.id})`
@@ -246,17 +259,20 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^nl\d/.test(card.id) ? `CBS code GM${card.id.slice(2)}`
     : /^ch\d/.test(card.id) ? `BFS number ${card.id.slice(2)}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id}`
-    : card.id === "xi" || card.id === "xd" ? `Flag Map area ${card.id}`
+    : card.id === "xi" || card.id === "xd" || card.id === "xb" ? `Flag Map area ${card.id}`
     : /^[a-z]{2}$/.test(card.id) ? `ISO code ${card.id.toUpperCase()}`
     : /^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(card.id) ? `ISO 3166-2 code ${card.id}`
+    : /^[A-Z]{2}\d+$/.test(card.id) ? `OCHA p-code ${card.id}`
     : `Natural Earth division ${card.id}`
   const body = `${card.name} (${code})\n\n${card.flag ? "This flag is wrong or out of date:" : "This place has a flag:"} \n`
   const [img, setImg] = useState(true)
   const credit = card.credit
   // Where the place's outline comes from. Statistics Canada's licence asks for
-  // its name and the licence's, CBS's (CC BY 4.0) likewise; IBGE, swisstopo
-  // and the Census Bureau ask to be named.
+  // its name and the licence's, CBS's (CC BY 4.0) and OCHA's (CC BY-IGO)
+  // likewise; IBGE, swisstopo and the Census Bureau ask to be named.
+  const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
   const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
+    : ocha ? [`${ocha[0]}${ocha[0].startsWith("OCHA") ? "" : " · OCHA"} · CC BY-IGO`, `https://data.humdata.org/dataset/cod-ab-${ocha[1]}`]
     : /^(br\d|BR-)/.test(card.id) ? ["IBGE", "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html"]
     : /^(nl\d|NL-)/.test(card.id) ? ["CBS · CC BY 4.0", "https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/cbs-gebiedsindelingen"]
     : /^(ch\d|CH-)/.test(card.id) ? ["swisstopo", "https://www.swisstopo.admin.ch/en/landscape-model-swissboundaries3d"]
@@ -273,7 +289,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
           : <div style={{ width: 88, aspectRatio: "3 / 2", borderRadius: 4, border: `1px dashed ${T.lineHi}`, background: "#C8A878" }} aria-hidden />}
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <h2 style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 17, margin: 0, lineHeight: 1.2, overflowWrap: "break-word" }}>{name}</h2>
+        <h2 style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 17, margin: 0, lineHeight: 1.2, overflowWrap: "break-word", hyphens: "auto", WebkitHyphens: "auto" }}>{name}</h2>
         {!card.flag && <p style={{ color: T.muted, fontSize: 13, margin: "4px 0 0" }}>{t("No flag on record")}</p>}
         {credit && (
           <p style={{ color: T.muted, fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>

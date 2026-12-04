@@ -2,7 +2,8 @@
 // Brazilian, Dutch and Swiss municipal flags from Wikidata, hosted from
 // Wikimedia Commons, and the records of the national flags the map uses.
 //
-//   node scripts/flagmap/flags.mjs   (behind a proxy: NODE_USE_ENV_PROXY=1)
+//   node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/flags.mjs
+//   (behind a proxy: NODE_USE_ENV_PROXY=1)
 //
 // 1. Asks Wikidata (query.wikidata.org) for every item with a current flag
 //    image (P41) and a FIPS code (P882), GNIS id (P590), FIPS 55 code (P774),
@@ -13,11 +14,14 @@
 // 2. Matches the Census counties (all states) and county subdivisions (the
 //    states in TOWN_STATES), Statistics Canada's census divisions and
 //    subdivisions (common.mjs → statcanFeatures), the other countries'
-//    first-level divisions (world.mjs) and the regions dissolved from them
-//    (by ISO 3166-2 code), and Brazil's (IBGE), the Netherlands' (CBS) and
+//    first-level divisions (world.mjs; in Africa, failing Natural Earth's
+//    item, by ISO 3166-2 code) and the regions dissolved from them (by ISO
+//    3166-2 code), and Brazil's (IBGE), the Netherlands' (CBS) and
 //    Switzerland's (swisstopo, by BFS number) municipalities to them by those
-//    ids only (match.mjs). The countries and territories themselves take the
-//    app's national flags (world.mjs → UNITS).
+//    ids only (match.mjs). An African division Wikidata has no flag for takes
+//    the one the app's own lists give it, by its code there (src/data/challenges.ts).
+//    The countries and territories themselves take the app's national flags
+//    (world.mjs → UNITS).
 // 3. Reads each file's licence and author from its Commons page, skips
 //    anything that isn't public domain or Creative Commons, and downloads the
 //    rest into public/flagmap/f/ (a very big file as a PNG thumbnail; the
@@ -49,7 +53,8 @@ import shapefile from 'shapefile'
 import { ROOT, MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, NE, fetchRetry, cached, cachedJson, censusFile, statcanFeatures, naturalEarth, ibgeMunicipalities, cbsLayer, swissTerritories, imageSize, sleep, python } from './common.mjs'
 import { canonName } from '../flags/cf/common.mjs'
 import { buildIndex, matchCounty, matchTown, matchStatcan, matchWikidata, matchIbge, matchIso, matchCbs, matchBfs, qid, parseFilePage, licenceOf, WRONG_FLAG } from './match.mjs'
-import { UNITS, worldAdmin1, WIKIDATA_ITEM } from './world.mjs'
+import { UNITS, worldAdmin1, WIKIDATA_ITEM, APP_CODE } from './world.mjs'
+import { AFRICA } from './africa.mjs'
 
 const SPARQL = 'https://query.wikidata.org/sparql'
 // A file bigger than this is downloaded as a PNG (or JPEG) thumbnail this wide.
@@ -82,8 +87,12 @@ SELECT ?item ?id ?flag ?rank WHERE {
   ?item wdt:${prop} ?id .
   ?item p:P41 ?st . ?st ps:P41 ?flag ; wikibase:rank ?rank .
   FILTER(?rank != wikibase:DeprecatedRank)
-  FILTER NOT EXISTS { ?st pq:P582 ?end }
+  FILTER NOT EXISTS { ?st pq:P582 ?end }${prop === 'P300' ? `
+  FILTER NOT EXISTS { ?item wdt:P576 ?dissolved }` : ''}
 }`
+// (ISO 3166-2 codes are reused: Morocco's regions of 2015 have the codes of
+// the old ones they replaced, which have flags of their own. A dissolved
+// place's item is never matched by its code.)
 
 /** The current flags of the given items (Wikidata ids), 400 at a time. */
 const itemsQuery = ids => `
@@ -208,6 +217,25 @@ for (const f of ['src/data/hostedFlags.ts', 'src/data/localFlags.ts']) {
   }
 }
 
+// The flags the app's own lists give divisions (src/data/challenges.ts), by
+// their code there: for African divisions Wikidata has none for. Each is a
+// self-hosted copy of a Commons file (hostedFlags.ts, localFlags.ts), whose page
+// gives its licence and author like any other.
+const commonsOfHosted = new Map()
+for (const f of ['src/data/hostedFlags.ts', 'src/data/localFlags.ts']) {
+  for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/^\s*"([^"]+)":\s*"\/((?:cf|flags)\/[^"]+)",?\s*$/gm)) {
+    if (!commonsOfHosted.has(m[2])) commonsOfHosted.set(m[2], m[1].replace(/_/g, ' '))
+  }
+}
+const { CHALLENGE_CONTINENTS } = await import(path.join(ROOT, 'src/data/challenges.ts'))
+const appDivision = new Map(CHALLENGE_CONTINENTS.flatMap(c => c.countries).flatMap(c => c.subRegions ?? []).map(s => [s.code, s]))
+/** The app's flag for a division (its id: "KE-28", the app's "ke-mombasa") → { file, via }, or null. */
+function appDivisionFlag(id) {
+  const url = appDivision.get(APP_CODE[id] ?? id.toLowerCase())?.flagUrl
+  const file = url && commonsOfHosted.get(url.replace(/^\//, ''))
+  return file ? { file, via: 'app' } : null
+}
+
 /** The flag under public/: the app's copy, else ours, downloading the original
  *  (one too heavy to ship becomes a 1280px PNG thumbnail). Ours is found by
  *  its name's stem whatever its extension, so a flag already re-encoded as
@@ -267,8 +295,10 @@ const trimmed = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, ty
 const readAll = async (base, opts) => { const src = await shapefile.openDbf(base + '.dbf', opts); const out = []; for (;;) { const r = await src.read(); if (r.done) return out; out.push(trimmed(r.value)) } }
 const admin1 = worldAdmin1(await readAll(await naturalEarth(NE.admin1), { encoding: 'utf-8' }))
 // A division whose Natural Earth item is another place's takes the right one.
-for (const r of admin1) if (WIKIDATA_ITEM[r.id]) r.wikidataid = WIKIDATA_ITEM[r.id]
+for (const r of admin1) if (r.id in WIKIDATA_ITEM) r.wikidataid = WIKIDATA_ITEM[r.id]
 const unitItem = new Map((await readAll(await naturalEarth(NE.units), { encoding: 'utf-8' })).map(r => [r.GU_A3, qid(r.WIKIDATAID)]))
+/** A unit's Wikidata items: its own (`item`, where Natural Earth's is a part of it), else Natural Earth's. */
+const itemsOf = u => (u.item ? [u.item] : u.gu.map(g => unitItem.get(g)).filter(Boolean))
 const by = buildIndex(await wikidataRows([...new Set(admin1.map(r => qid(r.wikidataid)).filter(Boolean))].sort()))
 
 const wanted = [] // { geoid, name, kind, item, file, via }
@@ -293,22 +323,25 @@ for (const [level, kind, code, name] of [['divisions', 'division', 'CDUID', 'CDN
   }
 }
 // The countries and territories (the app's national flags), their first-level
-// divisions (by Natural Earth's Wikidata item), the regions dissolved from
-// them (by ISO 3166-2 code), and Brazil's (by IBGE code), the Netherlands'
-// (by CBS code) and Switzerland's (by BFS number) municipalities.
+// divisions (by Natural Earth's Wikidata item; in Africa, else by ISO 3166-2
+// code, else the app's own flag for it), the regions dissolved from them (by
+// ISO 3166-2 code; in Africa, else the app's), and Brazil's (by IBGE code), the
+// Netherlands' (by CBS code) and Switzerland's (by BFS number) municipalities.
 for (const u of UNITS) {
-  if (u.flag) wanted.push({ geoid: u.id, name: u.name, kind: 'country', item: unitItem.get(u.gu[0]) || undefined, file: u.flag, via: 'app' })
+  if (u.flag) wanted.push({ geoid: u.id, name: u.name, kind: 'country', item: itemsOf(u)[0] || undefined, file: u.flag, via: 'app' })
 }
+const african = new Set(AFRICA.map(u => u.id))
 for (const r of admin1) {
   const unit = UNITS.find(u => u.id === r.unit)
   if ((r.region && unit.sub === false) || r.merge) continue // dissolved or merged, and never shown on their own
-  const m = matchWikidata(r.wikidataid, by, unit.gu.map(g => unitItem.get(g)).filter(Boolean))
+  const m = matchWikidata(r.wikidataid, by, itemsOf(unit))
+    ?? (african.has(unit.id) ? matchIso(r.id, by) ?? appDivisionFlag(r.id) : null)
   if (m) wanted.push({ geoid: r.id, name: `${r.name}, ${unit.name}`, kind: 'region', ...m })
 }
 for (const u of UNITS) {
   if (!u.regions) continue
   for (const [id, name] of Object.entries(u.regions.names)) {
-    const m = matchIso(id, by)
+    const m = matchIso(id, by) ?? (african.has(u.id) ? appDivisionFlag(id) : null)
     if (m) wanted.push({ geoid: id, name: `${name}, ${u.name}`, kind: 'region', ...m })
   }
 }

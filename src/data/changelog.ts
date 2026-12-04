@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-04",
+    title: "Flag Map: Africa",
+    items: [
+      "Flag Map now covers Africa too: all 54 African countries, each in its own flag, with Saint Helena, Ascension and Tristan da Cunha, Réunion, Mayotte, the British Indian Ocean Territory and the French Southern Lands. Western Sahara, whose status is disputed, is shown on its own, without a flag.",
+      "Tap an African country for its regions, states, provinces or counties: 966 of them, 200 in their own flag, from Nigeria's 36 states and Egypt's governorates to Kenya's 47 counties and Ethiopia's regions.",
+      "Morocco's regions go one level deeper, to their 69 provinces and prefectures (32 in their own flag), and Côte d'Ivoire's districts to their 31 regions.",
+      "Where Natural Earth's divisions are out of date, Africa's are today's, from each country's own statistics or mapping office through the UN's OCHA: Ghana's 16 regions, Kenya's counties, DR Congo's 26 provinces, Ethiopia's new regions and 18 more countries.",
+    ],
+  },
+  {
+    date: "2026-12-04",
     title: "Flag Map: Europe",
     items: [
       "Flag Map now opens on the world so far: the Americas and all of Europe, from Iceland to Russia's Pacific coast, with Turkey, Cyprus and the Caucasus, each country and territory in its own flag. The microstates are there too, from the Vatican to Liechtenstein, and so are the Faroes, Åland, Gibraltar, the Isle of Man, Jersey and Guernsey.",
