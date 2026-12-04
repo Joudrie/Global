@@ -14,7 +14,9 @@
 //
 // Layers: each level draws its areas with their flags, then its patches (an
 // unflagged area's flagged descendants, in their own shapes, no borders).
-// Borders are thick between counties, thin between towns.
+// Borders are thick between counties (and census divisions), thin between
+// towns (and census subdivisions). The levels under the current one are drawn
+// dimmed around it, so a neighbour (Canada from a US state) is a tap away.
 import type { AreaData, Box, LayerData } from "./types"
 import { leavesLevel, wheelFloor, WHEEL_GAP } from "./zoom"
 
@@ -23,7 +25,7 @@ export type Mode = "fill" | "label"
 export interface Crumb { id: string; name: string; depth: number }
 export interface CardInfo { id: string; name: string; flag: string | null; credit: string[] | null; aspect: number }
 export interface EngineEvents {
-  /** The breadcrumb below the United States: [] at the first two levels. */
+  /** The breadcrumb below the first level: one crumb per level down (the country, the state…). */
   path(depth: number, crumbs: Crumb[]): void
   card(c: CardInfo | null): void
   busy(on: boolean): void
@@ -39,9 +41,11 @@ const LABEL_HALO = "rgba(242, 234, 216, 0.92)"
 const DIM = 0.42          // how much a level's surroundings fade behind it
 const MAX_TEX = 2048
 const FLAG_WAIT = 1500    // how long a level waits for its flags before showing without them
-/** Border width in CSS px by level: the nation's coast, the states, the
- *  counties (thick: the lines a state view is built on) and the towns (thin). */
-const lineWidth = (key: string) => (key === "us" ? 0.9 : key === "states" ? 1.2 : key.startsWith("t/") ? 0.8 : 1.8)
+/** Border width in CSS px by level: the countries' coasts, the states and
+ *  provinces, the counties and census divisions (thick: the lines a state or
+ *  province view is built on) and the towns and municipalities (thin). */
+const lineWidth = (key: string) =>
+  key === "na" ? 0.9 : key === "states" || key === "ca/provinces" ? 1.2 : key.startsWith("t/") || key.startsWith("ca/s/") ? 0.8 : 1.8
 const REPEAT_TAP_MS = 350 // a second tap this soon on the same spot (a double-tap) doesn't go down again
 
 interface Level {
@@ -292,22 +296,22 @@ export class FlagMapEngine {
     this.kick()
   }
 
-  /** Opens on the nation. */
+  /** Opens on the first level: the United States and Canada. */
   async start() {
     this.ev.busy(true)
     try {
-      const us = await this.load("us")
-      await this.loadFlags(us, 1200)
+      const top = await this.load("na")
+      await this.loadFlags(top, 1200)
       if (this.destroyed) return
-      const level: Level = { layer: us, region: us.box, parent: null }
+      const level: Level = { layer: top, region: top.box, parent: null }
       this.stack = [level]
-      this.cam = this.fitCam(us.box)
+      this.cam = this.fitCam(top.box)
       this.ev.path(0, [])
       this.dirty = true
       this.kick()
       this.settleSoon()
-      // The states are the only way down from here: get them ready now, so the first tap shows them at once.
-      this.prepare("states").catch(() => {})
+      // The states and the provinces are the only ways down from here: get them ready now, so the first tap shows them at once.
+      for (const key of new Set(top.areas.map(a => a.kids).filter(k => k !== null))) this.prepare(key).catch(() => {})
     } catch {
       this.ev.failed()
     } finally {
@@ -323,8 +327,7 @@ export class FlagMapEngine {
 
   // ── data ──────────────────────────────────────────────────────────────────
   private url(key: string) {
-    const file = key === "us" ? "us.json" : key === "states" ? "states.json" : `${key}.json`
-    return new URL(`${this.base}flagmap/geo/${file}`, window.location.href).href
+    return new URL(`${this.base}flagmap/geo/${key}.json`, window.location.href).href
   }
   private load(key: string): Promise<LayerData> {
     let p = this.layers.get(key)
@@ -697,15 +700,12 @@ export class FlagMapEngine {
     const depth = this.stack.length - 1
     const top = this.top()
     const a = hitTest(top.layer, this.gpuLayer(top.layer).grid, m.x, m.y)
-    if (a) {
-      if (depth === 0) return { kind: "down", area: a, key: "states" }
-      if (a.kids) return { kind: "down", area: a, key: depth === 1 ? `c/${a.id}` : `t/${a.id}` }
-      return { kind: "card", area: a }
-    }
-    if (depth >= 2) {
+    if (a) return a.kids ? { kind: "down", area: a, key: a.kids } : { kind: "card", area: a }
+    // A tap on the dimmed level around: across to that neighbour (Canada from a US state, a county next door).
+    if (depth >= 1) {
       const ctx = this.stack[depth - 1]
       const b = hitTest(ctx.layer, this.gpuLayer(ctx.layer).grid, m.x, m.y)
-      if (b && b.id !== top.parent?.id) return { kind: "side", area: b, key: b.kids ? (depth === 2 ? `c/${b.id}` : `t/${b.id}`) : null }
+      if (b && b.id !== top.parent?.id) return { kind: "side", area: b, key: b.kids }
     }
     return null
   }
@@ -727,7 +727,7 @@ export class FlagMapEngine {
     return { id: a.id, name: a.name, flag: a.flag ? this.base + a.flag.url : null, credit: a.flag?.credit ?? null, aspect: a.flag?.aspect ?? 1.5 }
   }
   private crumbs(): Crumb[] {
-    return this.stack.slice(2).map((l, i) => ({ id: l.parent!.id, name: l.parent!.name, depth: i + 2 }))
+    return this.stack.slice(1).map((l, i) => ({ id: l.parent!.id, name: l.parent!.name, depth: i + 1 }))
   }
 
   /** Waits for `key`'s level (the current view stays meanwhile), then hands it
@@ -767,19 +767,18 @@ export class FlagMapEngine {
   private async down(area: AreaData, key: string) {
     const layer = await this.fetchLevel(key)
     if (!layer) return
-    const region = this.stack.length === 1 ? layer.box : area.box
-    this.stack.push({ layer, region, parent: this.stack.length === 1 ? null : area })
-    this.show(this.fitCam(region))
+    this.stack.push({ layer, region: layer.box, parent: area })
+    this.show(this.fitCam(layer.box))
   }
   /** Across: from the current area to a neighbour at the same level. */
   private async side(area: AreaData, key: string) {
     const layer = await this.fetchLevel(key)
     if (!layer) return
     this.stack.pop()
-    this.stack.push({ layer, region: area.box, parent: area })
-    this.show(this.fitCam(area.box))
+    this.stack.push({ layer, region: layer.box, parent: area })
+    this.show(this.fitCam(layer.box))
   }
-  /** Up to `depth` (0: the nation), fitted to it; or, zooming out, with the camera kept. */
+  /** Up to `depth` (0: the first level), fitted to it; or, zooming out, with the camera kept. */
   goTo(depth: number, keepCam = false) {
     if (!this.stack.length || depth >= this.stack.length - 1) return
     this.ev.card(null)
@@ -923,12 +922,12 @@ export class FlagMapEngine {
     gl.viewport(0, 0, this.canvas.width, this.canvas.height)
     gl.clearColor(WATER[0], WATER[1], WATER[2], 1)
     gl.clear(gl.COLOR_BUFFER_BIT)
-    // Drawn bottom to top; each level from the third on dims what's under it
-    // (each level is faded towards the water by every dim above it: no extra
-    // full-screen pass). The nation is hidden under the states.
+    // Drawn bottom to top; each level dims what's under it (each level is
+    // faded towards the water by every dim above it: no extra full-screen
+    // pass). A country is hidden under its states; its neighbour shows, dimmed.
     const n = this.stack.length
-    for (let i = n > 1 ? 1 : 0; i < n; i++) {
-      const above = Math.max(0, n - Math.max(i + 1, 2))
+    for (let i = 0; i < n; i++) {
+      const above = n - 1 - i
       const dim = 1 - (1 - DIM) ** above
       // The area the next level sits on is hidden under it: skip it.
       const hidden = this.stack[i + 1]?.parent?.id ?? null

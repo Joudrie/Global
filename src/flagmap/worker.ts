@@ -139,7 +139,7 @@ export function buildLayer(topo: Topology): Omit<LayerData, "key"> {
       })
     })
     return {
-      id: p.id, name: p.n, kids: !!p.k, box: abox, label: p.lp ?? null,
+      id: p.id, name: p.n, kids: p.k ?? null, box: abox, label: p.lp ?? null,
       flag: p.f && p.fa && p.fr ? { url: p.f, aspect: p.fa, rects: p.fr, credit: p.fc ?? null } : null,
       polys: hit,
       ...(p.p ? { parent: p.p } : {}),

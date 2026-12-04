@@ -8,10 +8,11 @@ import { FlagMapEngine } from "../flagmap/engine"
 import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
 
 /**
- * Flag Map: the United States, with every area's real flag glued onto its
- * land. Tap to go down: the nation, its states, a state's counties, a county's
- * towns; zoom out past the fit (pinch, wheel, −), the breadcrumb or Back to go
- * up. Levels switch at once, with no animation. Not a game: no score. The map
+ * Flag Map: the United States and Canada, with every area's real flag glued
+ * onto its land. Tap to go down: the two countries, then the states (a
+ * state's counties, a county's towns) or the provinces and territories (a
+ * province's census divisions, a division's municipalities); zoom out past
+ * the fit (pinch, wheel, −), the breadcrumb or Back to go up. Levels switch at once, with no animation. Not a game: no score. The map
  * is drawn by src/flagmap/engine.ts (WebGL); its data is public/flagmap/
  * (scripts/flagmap/).
  */
@@ -25,11 +26,13 @@ function savedMode(): Mode {
   try { return localStorage.getItem(MODE_KEY) === "label" ? "label" : "fill" } catch { return "fill" }
 }
 
-/** An area's name in the player's language: the US and its states have
- *  translations; counties and towns keep the Census's English. */
+/** An area's name in the player's language: the two countries, the states
+ *  and the provinces have translations; counties, towns and Canada's census
+ *  divisions and municipalities keep their official names. */
 function areaName(id: string, name: string): string {
-  if (id === "us") return countryName("us", "United States")
-  if (id.length === 2) return regionName(name === "District of Columbia" ? "Washington, D.C." : name)
+  if (id === "us" || id === "ca") return countryName(id, name)
+  if (/^\d\d$/.test(id)) return regionName(name === "District of Columbia" ? "Washington, D.C." : name)
+  if (/^ca\d\d$/.test(id)) return regionName(name)
   return name
 }
 
@@ -143,8 +146,7 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
     try { localStorage.setItem(MODE_KEY, m) } catch { /* ignore */ }
   }
 
-  const us = areaName("us", "United States")
-  const trail: { name: string; depth: number }[] = [{ name: us, depth: depth >= 1 ? 1 : 0 }, ...crumbs.map(c => ({ name: areaName(c.id, c.name), depth: c.depth }))]
+  const trail: { name: string; depth: number }[] = [{ name: t("US and Canada"), depth: 0 }, ...crumbs.map(c => ({ name: areaName(c.id, c.name), depth: c.depth }))]
 
   return (
     <div className="flex flex-col" style={{ height: "100dvh", background: T.bg, color: T.text, overflow: "hidden" }}>
@@ -224,7 +226,8 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
 function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   const name = areaName(card.id, card.name)
   const subject = `Flag Map: ${card.name} (${card.id})`
-  const body = `${card.name} (Census GEOID ${card.id})\n\n${card.flag ? "This flag is wrong or out of date:" : "This place has a flag:"} \n`
+  const code = card.id.startsWith("ca") ? `Statistics Canada code ${card.id.slice(2)}` : `Census GEOID ${card.id}`
+  const body = `${card.name} (${code})\n\n${card.flag ? "This flag is wrong or out of date:" : "This place has a flag:"} \n`
   const [img, setImg] = useState(true)
   const credit = card.credit
   return (

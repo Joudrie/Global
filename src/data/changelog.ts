@@ -5,6 +5,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-03",
+    title: "Flag Map: Canada",
+    items: [
+      "Flag Map now opens on the United States and Canada together, each in its own flag, with Alaska back in its real place next to the Yukon.",
+      "Tap Canada for its 13 provinces and territories, each in its flag, then a province for its counties, regions and districts, and one of those for its towns and cities.",
+      "Town and county flags for Canada are being added; places without a flag on record stay plain. Canada's boundaries are from Statistics Canada.",
+    ],
+  },
+  {
+    date: "2026-12-03",
     title: "Flag Map: county and town flags",
     items: [
       "Flag Map now shows 252 county flags and 93 New England town flags, each glued to its own patch of land. Tap into a state to see them.",

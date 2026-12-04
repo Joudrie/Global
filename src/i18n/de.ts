@@ -244,7 +244,7 @@ const messages: Dictionary = {
   "Describe a flag, find it": "Beschreiben und finden",
   "Explore flags": "Flaggen entdecken",
   "Flag Map": "Flaggenkarte",
-  "Every US flag on the map": "Jede US-Flagge auf der Karte",
+  "Every US and Canadian flag": "Jede Flagge der USA und Kanadas",
   "Flags made by players": "Von Spielern gemacht",
   "Build the Flag": "Bau die Flagge",
   "Assemble the bands": "Streifen zusammensetzen",

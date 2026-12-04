@@ -1,5 +1,7 @@
-# Fetches the Flag Map's county and town flags (scripts/flagmap/flags.mjs) on a
-# GitHub runner, because Wikimedia throttles shared cloud addresses. Run it by
+# Fetches the Flag Map's county, town and Canadian municipal flags
+# (scripts/flagmap/flags.mjs) and rebuilds the map (geo.mjs) on a GitHub
+# runner, because Wikimedia throttles shared cloud addresses and Statistics
+# Canada refuses them (its 2021 boundary files are downloaded here). Run it by
 # hand ("Run workflow"); it pushes a branch flagmap-flags-<run> to merge.
 name: Fetch Flag Map flags
 on:
@@ -9,7 +11,12 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
+    env:
+      # Canada must come from Statistics Canada's 2021 files here, never from the map's own copy.
+      STATCAN_REQUIRE: "1"
+      # Statistics Canada's full-detail municipalities are big.
+      NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,5 +40,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "flagmap-flags-${GITHUB_RUN_ID}"
           git add -A scripts/flagmap public/flagmap src
-          git commit -m "Flag Map: county and town flags fetched on a GitHub runner" || exit 0
+          git commit -m "Flag Map: flags and boundaries fetched on a GitHub runner" || exit 0
           git push origin "flagmap-flags-${GITHUB_RUN_ID}"

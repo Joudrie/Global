@@ -314,8 +314,8 @@ export const GAME_PAGES = {
     genre: ['News', 'Reference'],
   },
   flagmap: {
-    tagline: 'every US flag, glued to the map',
-    how: "Tap the United States to see each state wearing its own flag, then tap a state for its counties and a county for its towns (New England's for now). Each flag covers its land exactly and stays put as you pinch and zoom, so you can look closely at any part of it. Switch to Label to see the names with small flags instead. A place with no flag on record stays plain, and you can report one.",
+    tagline: 'every US and Canadian flag, glued to the map',
+    how: "Start with the United States and Canada side by side, each wearing its own flag, and tap one to go in: the US to its states, then a state's counties and a county's towns (New England's for now), or Canada to its provinces and territories, then a province's counties, regions and districts and their towns and cities. Each flag covers its land exactly and stays put as you pinch and zoom, so you can look closely at any part of it. Switch to Label to see the names with small flags instead. A place with no flag on record stays plain, and you can report one.",
     genre: ['Reference', 'Geography'],
   },
   flagidentifier: {

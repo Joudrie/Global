@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 import { Pointer, MousePointer2, Search, Speech, Check, X, ArrowUp, ArrowDown, Heart, Swords, Pencil, Bird } from "lucide-react"
 import { POSTER_SHAPES, POSTER_MAP_VIEWBOX, POSTER_SUB_URLS } from "../data/posterShapes"
-import { FLAG_MAP_VIEWBOX, FLAG_MAP_OUTLINE } from "../data/flagMapPoster"
+import { FLAG_MAP_VIEWBOX, FLAG_MAP_PARTS } from "../data/flagMapPoster"
 import { T, tint, GROUP_TONES } from "../ui/tokens"
 import { LineIcon } from "./icons"
 import { LayoutIcon } from "./LayoutIcon"
@@ -39,6 +39,7 @@ const DC_FLAG = "/flags/wm/flag-of-washington-d-c-388ae2.svg" // self-hosted
 const KYRGYZ_1992 = "/cf/fa12ec2eef7e98c7.svg"     // Flag_of_Kyrgyzstan_(1992–2023).svg
 const KYRGYZ_2023 = "/cf/b83119985f678b04.svg"     // Flag_of_Kyrgyzstan.svg
 const US_FLAG = "/cf/85882d260fbabfc3.svg"         // Flag_of_the_United_States.svg (19:10)
+const CA_FLAG = "/cf/f5d4a857364ea888.svg"         // Flag_of_Canada.svg (2:1)
 
 const SLATE = "#1c2e36" // deep slate backdrop for map/landmark scenes
 
@@ -488,16 +489,18 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       ) }
 
     case "flagmap": {
-      // The lower 48 with the Stars and Stripes glued onto the land, cropped
-      // to the coast, as Flag Map draws it (light tan water, thin border).
+      // The United States and Canada, each landmass with its own country's
+      // flag glued onto the land, cropped to the coast, as Flag Map draws them
+      // (light tan water, thin border). Flag rectangles: scripts/flagmap/geo.mjs.
       const [, , w, h] = FLAG_MAP_VIEWBOX.split(" ").map(Number)
-      const fw = Math.max(w, h * 1.9), fh = fw / 1.9
       return { bleed: true, node: (
         <div style={{ ...box, background: "#F2EAD8", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <svg viewBox={`-30 -30 ${w + 60} ${h + 60}`} style={{ width: hero ? "70%" : "84%", height: "auto", display: "block" }} aria-hidden>
-            <defs><clipPath id="flagmap-us"><path d={FLAG_MAP_OUTLINE} /></clipPath></defs>
-            <image href={US_FLAG} x={(w - fw) / 2} y={(h - fh) / 2} width={fw} height={fh} preserveAspectRatio="none" clipPath="url(#flagmap-us)" />
-            <path d={FLAG_MAP_OUTLINE} fill="none" stroke="#66502F" strokeWidth={2.5} strokeLinejoin="round" />
+          <svg viewBox={`-30 -30 ${w + 60} ${h + 60}`} style={{ width: "auto", height: hero ? "80%" : "88%", maxWidth: "92%", display: "block" }} aria-hidden>
+            <defs>{FLAG_MAP_PARTS.map((p, i) => <clipPath key={i} id={`flagmap-${i}`}><path d={p.d} /></clipPath>)}</defs>
+            {FLAG_MAP_PARTS.map((p, i) => (
+              <image key={i} href={p.flag === "ca" ? CA_FLAG : US_FLAG} x={p.rect[0]} y={p.rect[1]} width={p.rect[2]} height={p.rect[3]} preserveAspectRatio="none" clipPath={`url(#flagmap-${i})`} />
+            ))}
+            {FLAG_MAP_PARTS.map((p, i) => <path key={i} d={p.d} fill="none" stroke="#66502F" strokeWidth={2} strokeLinejoin="round" />)}
           </svg>
         </div>
       ) }
