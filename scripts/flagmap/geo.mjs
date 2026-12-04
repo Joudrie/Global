@@ -1,7 +1,9 @@
 // Flag Map: the map's geometry, from the US Census Bureau's cartographic
 // boundary files (2023, 1:500,000, public domain: www2.census.gov/geo/tiger/GENZ2023)
-// and Statistics Canada's 2021 Census cartographic boundary files (Open
-// Government Licence – Canada: www12.statcan.gc.ca, common.mjs → statcanFeatures).
+// and Statistics Canada's 2016 Census boundary files (via Natural Resources
+// Canada's ftp.maps.canada.ca), clipped to the Atlas of Canada 1:1,000,000
+// landmass (Natural Resources Canada), both Open Government Licence – Canada
+// (common.mjs → statcanFeatures, which tries the 2021 files first).
 //
 //   node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/geo.mjs
 //
@@ -230,9 +232,8 @@ for (const st of STATE_FIPS) {
 for (const list of [...countiesOf.values(), ...townsOf.values()]) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
 
 // ── Canada: census divisions and subdivisions ───────────────────────────────
-const invert = xy => northAmerica.invert(xy) // only for reusing the map's own Canada (common.mjs)
 const subdivisionsOf = new Map() // CDUID → subdivision nodes
-for (const f of (await statcanFeatures('subdivisions', { invert })).filter(f => f.geometry)) {
+for (const f of (await statcanFeatures('subdivisions')).filter(f => f.geometry)) {
   const p = f.properties
   const g = project(f, 'ca')
   g.properties = { id: 'ca' + p.CSDUID, n: p.CSDNAME }
@@ -241,7 +242,7 @@ for (const f of (await statcanFeatures('subdivisions', { invert })).filter(f => 
 }
 for (const list of subdivisionsOf.values()) list.sort((a, b) => byId(a.feature, b.feature))
 const divisionsOf = new Map() // PRUID → division nodes
-for (const f of (await statcanFeatures('divisions', { invert })).filter(f => f.geometry)) {
+for (const f of (await statcanFeatures('divisions')).filter(f => f.geometry)) {
   const p = f.properties
   const g = project(f, 'ca')
   g.properties = { id: 'ca' + p.CDUID, n: p.CDNAME, k: subdivisionsOf.has(p.CDUID) ? `ca/s/${p.CDUID}` : undefined }
@@ -251,7 +252,7 @@ for (const f of (await statcanFeatures('divisions', { invert })).filter(f => f.g
 for (const list of divisionsOf.values()) list.sort((a, b) => byId(a.feature, b.feature))
 for (const list of [...divisionsOf.values(), ...subdivisionsOf.values()]) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
 
-const provinceFiles = (await statcanFeatures('provinces', { invert })).filter(f => f.geometry)
+const provinceFiles = (await statcanFeatures('provinces')).filter(f => f.geometry)
 
 // ── states and provinces ────────────────────────────────────────────────────
 // Everything is read; the output starts afresh, so no file outlives its area.
@@ -325,7 +326,7 @@ sizes['na.json'] = write('na.json', fitted(BUDGET['na.json'], nation, 0.5, [], p
   fs.writeFileSync(path.join(ROOT, 'src/data/flagMapPoster.ts'),
     `// The United States' and Canada's outlines for Flag Map's tile on Play (components/GamePoster.tsx).\n` +
     `// Written by scripts/flagmap/geo.mjs from the Census Bureau's state boundaries and\n` +
-    `// Statistics Canada's province and territory boundaries.\n` +
+    `// Statistics Canada's 2016 province and territory boundaries, clipped to the Atlas of Canada's landmass.\n` +
     `export const FLAG_MAP_VIEWBOX = "${vb}"\n` +
     `/** Each landmass: its country's flag, its outline and where the flag sits (x, y, width, height). */\n` +
     `export const FLAG_MAP_PARTS: { flag: "us" | "ca"; d: string; rect: [number, number, number, number] }[] = [\n` +
