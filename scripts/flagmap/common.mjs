@@ -1,11 +1,12 @@
 // Flag Map build: shared paths, the polite fetcher and the boundary downloads
-// (the US Census Bureau's, Statistics Canada's, Natural Earth's and IBGE's).
+// (the US Census Bureau's, Statistics Canada's, Natural Earth's, IBGE's,
+// CBS's and swisstopo's).
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import shapefile from 'shapefile'
-import { parsePrj, lccInverse } from './match.mjs'
+import { parsePrj, lccInverse, lv95Inverse } from './match.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const DIR = path.join(ROOT, 'scripts/flagmap')
@@ -235,6 +236,51 @@ export async function ibgeMesh(uf) {
   return JSON.parse(fs.readFileSync(file, 'utf8'))
 }
 
+// ── CBS (the Netherlands) ───────────────────────────────────────────────────
+// The Netherlands' municipalities and provinces as Statistics Netherlands
+// (CBS) draws them for the year (its "gebiedsindelingen", generalized, land
+// only), from PDOK's map service (service.pdok.nl). CC BY 4.0.
+export const CBS_YEAR = 2026
+const PDOK = `https://service.pdok.nl/cbs/gebiedsindelingen/${CBS_YEAR}/wfs/v1_0`
+
+/** A CBS layer ('gemeente': the municipalities, 'provincie': the provinces) as
+ *  GeoJSON features in longitude and latitude, each with `statcode`
+ *  ("GM0363", "PV27") and `statnaam`. */
+export async function cbsLayer(layer) {
+  const file = path.join(CACHE, 'cbs', `${layer}_${CBS_YEAR}.geojson`)
+  const q = new URLSearchParams({
+    service: 'WFS', version: '2.0.0', request: 'GetFeature', typeNames: `gebiedsindelingen:${layer}_gegeneraliseerd`,
+    outputFormat: 'application/json', srsName: 'EPSG:4326', count: '5000',
+  })
+  await download(`${PDOK}?${q}`, file)
+  const fc = JSON.parse(fs.readFileSync(file, 'utf8'))
+  if (fc.numberMatched && fc.numberMatched !== fc.features.length) throw new Error(`cbs ${layer}: ${fc.features.length} of ${fc.numberMatched}`)
+  return fc.features
+}
+
+// ── swisstopo (Switzerland) ─────────────────────────────────────────────────
+// Switzerland's municipalities from swisstopo's swissBOUNDARIES3D (the edition
+// of January 2026, data.geo.admin.ch; free to use with credit), in LV95,
+// brought back to longitude and latitude (match.mjs → lv95Inverse).
+export const SWISSTOPO = 'swissboundaries3d_2026-01'
+const SWISS_ZIP = `https://data.geo.admin.ch/ch.swisstopo.swissboundaries3d/${SWISSTOPO}/${SWISSTOPO}_2056_5728.shp.zip`
+
+/** swissBOUNDARIES3D's territories (HOHEITSGEBIET: every municipality, the
+ *  shared and cantonal lands, Liechtenstein's municipalities and the
+ *  enclaves Büsingen and Campione), with `BFS_NUMMER`, `KANTONSNUM`, `NAME`,
+ *  `OBJEKTART` and `ICC`. `geometry: false` reads only the fields. */
+export async function swissTerritories({ geometry = true } = {}) {
+  const zip = path.join(CACHE, `${SWISSTOPO}.shp.zip`)
+  const dir = path.join(CACHE, SWISSTOPO)
+  await download(SWISS_ZIP, zip)
+  const base = path.join(dir, 'swissBOUNDARIES3D_1_5_TLM_HOHEITSGEBIET')
+  if (!fs.existsSync(base + '.shp')) {
+    fs.mkdirSync(dir, { recursive: true })
+    execFileSync('unzip', ['-o', '-q', '-j', zip, '-d', dir])
+  }
+  return readShapefile(base, geometry)
+}
+
 /** Every feature of a layer of the 2021 map service, in longitude and latitude. */
 async function restLayer(layer) {
   const out = []
@@ -261,7 +307,7 @@ export async function readShapefile(base, geometry = true) {
   }
   const src = geometry ? await shapefile.open(base + '.shp', base + '.dbf', { encoding }) : await shapefile.openDbf(base + '.dbf', { encoding })
   const prj = geometry && fs.existsSync(base + '.prj') ? parsePrj(fs.readFileSync(base + '.prj', 'utf8')) : null
-  const inv = prj ? lccInverse(prj) : null
+  const inv = !prj ? null : prj.kind === 'lv95' ? lv95Inverse : lccInverse(prj)
   const ring = r => r.map(inv)
   const out = []
   for (;;) {

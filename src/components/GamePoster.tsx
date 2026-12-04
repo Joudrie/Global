@@ -487,7 +487,7 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       ) }
 
     case "flagmap": {
-      // The Americas, each landmass with its own country's flag glued onto
+      // The Americas and Europe, each landmass with its own country's flag glued onto
       // the land, cropped to the coast, as Flag Map draws them (light tan
       // water, thin border). Outlines and flags: scripts/flagmap/geo.mjs.
       const [, , w, h] = FLAG_MAP_VIEWBOX.split(" ").map(Number)

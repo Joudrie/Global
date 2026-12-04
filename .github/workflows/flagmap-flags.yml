@@ -1,11 +1,12 @@
 # Fetches the Flag Map's flags (scripts/flagmap/flags.mjs: counties, towns,
-# Canadian municipalities, the Americas' first-level divisions and Brazil's
-# municipalities) and rebuilds the map (geo.mjs) from its sources on a GitHub
-# runner, because Wikimedia throttles shared cloud addresses. Python does the
-# geometry work: Canada's 2016 boundaries clipped to the land
-# (scripts/flagmap/statcan2016.py), Natural Earth's outlines fitted to the
-# Census's and IBGE's (conform.py), and re-encodes the downloaded flags as
-# WebP (webp.py); they install the libraries pinned in
+# Canadian municipalities, the Americas' and Europe's first-level divisions and
+# regions, and Brazil's, the Netherlands' and Switzerland's municipalities) and
+# rebuilds the map (geo.mjs) from its sources on a GitHub runner, because
+# Wikimedia throttles shared cloud addresses. Python does the geometry work:
+# Canada's 2016 boundaries clipped to the land (scripts/flagmap/statcan2016.py),
+# Natural Earth's outlines fitted to the Census's, IBGE's, CBS's and
+# swisstopo's and dissolved into regions (conform.py), and re-encodes the
+# downloaded flags as WebP (webp.py); they install the libraries pinned in
 # scripts/flagmap/requirements.txt themselves. Run it by hand ("Run
 # workflow"); it pushes a branch flagmap-flags-<run> to merge.
 name: Fetch Flag Map flags
@@ -16,9 +17,9 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 330
     env:
-      # Statistics Canada's and Brazil's municipalities are big.
+      # Statistics Canada's, Brazil's and Switzerland's municipalities are big.
       NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - uses: actions/checkout@v4

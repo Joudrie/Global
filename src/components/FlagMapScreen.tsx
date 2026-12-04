@@ -3,17 +3,20 @@ import { ChevronRight, X } from "lucide-react"
 import { T, FONT, tint, ink } from "../ui/tokens"
 import { BackButton } from "./ui"
 import { t, punct } from "../i18n"
-import { countryName, regionName, cityName } from "../i18n/places"
+import { countryName, regionName, cityName, placeName } from "../i18n/places"
 import { FlagMapEngine } from "../flagmap/engine"
 import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
 
 /**
- * Flag Map: the Americas, with every area's real flag glued onto its land.
- * Tap to go down: every country and territory, then a country's states,
- * provinces or departments (a US state's counties, a county's towns; a
- * Canadian province's census divisions, a division's municipalities; a
- * Brazilian state's municipalities); zoom out well past where you came in
- * (pinch, wheel, −), the breadcrumb or Back to go up.
+ * Flag Map: the world so far (the Americas and Europe), with every area's real
+ * flag glued onto its land. Tap to go down: every country and territory,
+ * then a country's states, provinces, regions or departments (a US state's
+ * counties, a county's towns; a Canadian province's census divisions, a
+ * division's municipalities; a Brazilian state's, a Dutch province's or a
+ * Swiss canton's municipalities; an Italian or French region's provinces or
+ * departments, a Spanish community's provinces, a UK nation's counties and
+ * council areas); zoom out well past where you came in (pinch, wheel, −), the
+ * breadcrumb or Back to go up.
  * The map is yours to move: drag, scroll or zoom anywhere over the whole map
  * at any level, and a tap, the breadcrumb or Back change only which level is
  * shown, at once, never where the map is (only the first view is fitted).
@@ -37,10 +40,11 @@ function savedMode(): Mode {
  *  knows; everything else keeps its official name. */
 function areaName(id: string, name: string, en?: string): string {
   if (id === "xi") return t("Southern Patagonian Ice Field") // claimed by Argentina and Chile: no ISO code of its own
+  if (id === "xd") return placeName("Akrotiri & Dhekelia") // the UK's bases on Cyprus: no ISO code of their own
   if (/^[a-z]{2}$/.test(id)) return countryName(id, name)
   if (/^\d\d$/.test(id)) return regionName(name === "District of Columbia" ? "Washington, D.C." : name)
   if (/^ca\d\d$/.test(id)) return regionName(name)
-  if (/^br\d{7}$/.test(id)) return cityName(name)
+  if (/^(br|nl|ch)\d+$/.test(id)) return cityName(name)
   // Only a division in the app's own lists: a bare name could be a capital's ("Guatemala").
   if (!en) return name
   const own = regionName(en)
@@ -157,7 +161,7 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
     try { localStorage.setItem(MODE_KEY, m) } catch { /* ignore */ }
   }
 
-  const trail: { name: string; depth: number }[] = [{ name: t("The Americas"), depth: 0 }, ...crumbs.map(c => ({ name: areaName(c.id, c.name, c.en), depth: c.depth }))]
+  const trail: { name: string; depth: number }[] = [{ name: t("The World"), depth: 0 }, ...crumbs.map(c => ({ name: areaName(c.id, c.name, c.en), depth: c.depth }))]
 
   return (
     <div className="flex flex-col" style={{ height: "100dvh", background: T.bg, color: T.text, overflow: "hidden" }}>
@@ -239,16 +243,23 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   const subject = `Flag Map: ${card.name} (${card.id})`
   const code = /^ca\d/.test(card.id) ? `Statistics Canada code ${card.id.slice(2)}`
     : /^br\d/.test(card.id) ? `IBGE code ${card.id.slice(2)}`
+    : /^nl\d/.test(card.id) ? `CBS code GM${card.id.slice(2)}`
+    : /^ch\d/.test(card.id) ? `BFS number ${card.id.slice(2)}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id}`
+    : card.id === "xi" || card.id === "xd" ? `Flag Map area ${card.id}`
     : /^[a-z]{2}$/.test(card.id) ? `ISO code ${card.id.toUpperCase()}`
+    : /^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(card.id) ? `ISO 3166-2 code ${card.id}`
     : `Natural Earth division ${card.id}`
   const body = `${card.name} (${code})\n\n${card.flag ? "This flag is wrong or out of date:" : "This place has a flag:"} \n`
   const [img, setImg] = useState(true)
   const credit = card.credit
   // Where the place's outline comes from. Statistics Canada's licence asks for
-  // its name and the licence's; IBGE and the Census Bureau ask to be named.
+  // its name and the licence's, CBS's (CC BY 4.0) likewise; IBGE, swisstopo
+  // and the Census Bureau ask to be named.
   const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
     : /^(br\d|BR-)/.test(card.id) ? ["IBGE", "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html"]
+    : /^(nl\d|NL-)/.test(card.id) ? ["CBS · CC BY 4.0", "https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/cbs-gebiedsindelingen"]
+    : /^(ch\d|CH-)/.test(card.id) ? ["swisstopo", "https://www.swisstopo.admin.ch/en/landscape-model-swissboundaries3d"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
     : ["Natural Earth", "https://www.naturalearthdata.com/"]
   return (

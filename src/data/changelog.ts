@@ -5,6 +5,17 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-04",
+    title: "Flag Map: Europe",
+    items: [
+      "Flag Map now opens on the world so far: the Americas and all of Europe, from Iceland to Russia's Pacific coast, with Turkey, Cyprus and the Caucasus, each country and territory in its own flag. The microstates are there too, from the Vatican to Liechtenstein, and so are the Faroes, Åland, Gibraltar, the Isle of Man, Jersey and Guernsey.",
+      "Tap a European country for its states, regions, provinces or counties: 1,386 of them, 752 in their own flag, from Germany's 16 states and Switzerland's 26 cantons to Russia's 83 federal subjects.",
+      "Italy, Spain, France and the UK open on their regions, communities and nations; tap one for its provinces, departments, counties or council areas: 480 of them, 273 in their own flag.",
+      "The Netherlands and Switzerland go down to their municipalities: all 342 Dutch municipalities in their own flag, and 1,646 of Switzerland's 2,110.",
+      "Europe's boundaries are Natural Earth's, except the Netherlands' (CBS) and Switzerland's (swisstopo).",
+    ],
+  },
+  {
+    date: "2026-12-04",
     title: "Flag Map: the Americas",
     items: [
       "Flag Map now covers North and South America: every country and territory from Greenland to Tierra del Fuego, Bermuda and every Caribbean island included, each in its own flag. Hawaii is now in its true place in the Pacific.",

@@ -314,8 +314,8 @@ export const GAME_PAGES = {
     genre: ['News', 'Reference'],
   },
   flagmap: {
-    tagline: 'every flag of the Americas, glued to the map',
-    how: "Start with every country and territory of the Americas, from Greenland to Tierra del Fuego and every Caribbean island, each wearing its own flag, and tap one for its states, provinces or departments; Brazil goes on to a state's municipalities, the US to a state's counties and a county's towns (New England's for now), and Canada to a province's counties, regions and districts and their towns and cities. Each flag covers its land exactly and stays put as you pinch and zoom, so you can look closely at any part of it. Switch to Label to see the names with small flags instead. A place with no flag on record stays plain, and you can report one.",
+    tagline: 'every flag of the Americas and Europe',
+    how: "Start with every country and territory of the Americas and Europe, from Greenland to Tierra del Fuego and from Iceland to Russia's Pacific coast, every Caribbean island and the microstates included, each wearing its own flag, and tap one for its states, provinces or regions; Italy's and France's regions, Spain's communities and the UK's nations go on to their provinces, departments, counties and council areas, Brazil's states, the Dutch provinces and the Swiss cantons to their municipalities, the US to a state's counties and a county's towns (New England's for now), and Canada to a province's counties, regions and districts and their towns and cities. Each flag covers its land exactly and stays put as you pinch and zoom, so you can look closely at any part of it. Switch to Label to see the names with small flags instead. A place with no flag on record stays plain, and you can report one.",
     genre: ['Reference', 'Geography'],
   },
   flagidentifier: {
