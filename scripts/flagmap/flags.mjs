@@ -1,6 +1,6 @@
 // Flag Map: county, town, Canadian municipal, first-level division, region and
-// Brazilian, Dutch and Swiss municipal flags from Wikidata, hosted from
-// Wikimedia Commons, and the records of the national flags the map uses.
+// Brazilian, Dutch, Swiss and Japanese municipal flags from Wikidata, hosted
+// from Wikimedia Commons, and the records of the national flags the map uses.
 //
 //   node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/flags.mjs
 //   (behind a proxy: NODE_USE_ENV_PROXY=1)
@@ -8,17 +8,19 @@
 // 1. Asks Wikidata (query.wikidata.org) for every item with a current flag
 //    image (P41) and a FIPS code (P882), GNIS id (P590), FIPS 55 code (P774),
 //    Statistics Canada Geographic code (P3012), IBGE municipality code
-//    (P1585), ISO 3166-2 code (P300), CBS municipality code (P382) or Swiss
-//    municipality code (P771), and for the flags of the Natural Earth
-//    first-level divisions of the map's countries (their `wikidataid`).
+//    (P1585), ISO 3166-2 code (P300), CBS municipality code (P382), Swiss
+//    municipality code (P771) or Japanese dantai code (P429), and for the
+//    flags of the Natural Earth first-level divisions of the map's countries
+//    (their `wikidataid`). Also the English names of Japan's municipalities
+//    (by P429), written to scripts/flagmap/names-jp.json for geo.mjs.
 // 2. Matches the Census counties (all states) and county subdivisions (the
 //    states in TOWN_STATES), Statistics Canada's census divisions and
 //    subdivisions (common.mjs → statcanFeatures), the other countries'
-//    first-level divisions (world.mjs; in Africa, failing Natural Earth's
-//    item, by ISO 3166-2 code) and the regions dissolved from them (by ISO
-//    3166-2 code), and Brazil's (IBGE), the Netherlands' (CBS) and
-//    Switzerland's (swisstopo, by BFS number) municipalities to them by those
-//    ids only (match.mjs). An African division Wikidata has no flag for takes
+//    first-level divisions (world.mjs; in Africa and Asia, failing Natural
+//    Earth's item, by ISO 3166-2 code) and the regions dissolved from them (by
+//    ISO 3166-2 code), and Brazil's (IBGE), the Netherlands' (CBS),
+//    Switzerland's (swisstopo, by BFS number) and Japan's (MLIT, by local
+//    government code) municipalities to them by those ids only (match.mjs). An African division Wikidata has no flag for takes
 //    the one the app's own lists give it, by its code there (src/data/challenges.ts).
 //    The countries and territories themselves take the app's national flags
 //    (world.mjs → UNITS).
@@ -34,7 +36,8 @@
 //    commons.json has their licences for geo.mjs's credits.
 // 4. Writes scripts/flagmap/flags.json: per Census GEOID, "ca" + Statistics
 //    Canada code, country code ("mx"), division or region id ("MX-JAL",
-//    "IT-25"), "br" + IBGE code, "nl" + CBS code or "ch" + BFS number, the
+//    "IT-25"), "br" + IBGE code, "nl" + CBS code, "ch" + BFS number or "jp" +
+//    local government code, the
 //    hosted file, its size, the Commons page, licence and author, and the
 //    Wikidata item.
 // Then run scripts/flagmap/geo.mjs, which reads it.
@@ -50,11 +53,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import shapefile from 'shapefile'
-import { ROOT, MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, NE, fetchRetry, cached, cachedJson, censusFile, statcanFeatures, naturalEarth, ibgeMunicipalities, cbsLayer, swissTerritories, imageSize, sleep, python } from './common.mjs'
+import { ROOT, MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, NE, fetchRetry, cached, cachedJson, censusFile, statcanFeatures, naturalEarth, ibgeMunicipalities, cbsLayer, swissTerritories, japanFiles, imageSize, sleep, python } from './common.mjs'
 import { canonName } from '../flags/cf/common.mjs'
-import { buildIndex, matchCounty, matchTown, matchStatcan, matchWikidata, matchIbge, matchIso, matchCbs, matchBfs, qid, parseFilePage, licenceOf, WRONG_FLAG } from './match.mjs'
+import { buildIndex, matchCounty, matchTown, matchStatcan, matchWikidata, matchIbge, matchIso, matchCbs, matchBfs, matchDantai, dantaiKey, qid, parseFilePage, licenceOf, WRONG_FLAG } from './match.mjs'
 import { UNITS, worldAdmin1, WIKIDATA_ITEM, APP_CODE } from './world.mjs'
 import { AFRICA } from './africa.mjs'
+import { ASIA } from './asia.mjs'
 
 const SPARQL = 'https://query.wikidata.org/sparql'
 // A file bigger than this is downloaded as a PNG (or JPEG) thumbnail this wide.
@@ -87,12 +91,13 @@ SELECT ?item ?id ?flag ?rank WHERE {
   ?item wdt:${prop} ?id .
   ?item p:P41 ?st . ?st ps:P41 ?flag ; wikibase:rank ?rank .
   FILTER(?rank != wikibase:DeprecatedRank)
-  FILTER NOT EXISTS { ?st pq:P582 ?end }${prop === 'P300' ? `
+  FILTER NOT EXISTS { ?st pq:P582 ?end }${prop === 'P300' || prop === 'P429' ? `
   FILTER NOT EXISTS { ?item wdt:P576 ?dissolved }` : ''}
 }`
 // (ISO 3166-2 codes are reused: Morocco's regions of 2015 have the codes of
-// the old ones they replaced, which have flags of their own. A dissolved
-// place's item is never matched by its code.)
+// the old ones they replaced, which have flags of their own; and a Japanese
+// town merged away keeps its dantai code on its item. A dissolved place's
+// item is never matched by its code.)
 
 /** The current flags of the given items (Wikidata ids), 400 at a time. */
 const itemsQuery = ids => `
@@ -105,7 +110,7 @@ SELECT ?item ?flag ?rank WHERE {
 
 async function wikidataRows(items) {
   const rows = []
-  for (const [kind, prop] of [['fips', 'P882'], ['gnis', 'P590'], ['f55', 'P774'], ['sgc', 'P3012'], ['ibge', 'P1585'], ['iso', 'P300'], ['cbs', 'P382'], ['bfs', 'P771']]) {
+  for (const [kind, prop] of [['fips', 'P882'], ['gnis', 'P590'], ['f55', 'P774'], ['sgc', 'P3012'], ['ibge', 'P1585'], ['iso', 'P300'], ['cbs', 'P382'], ['bfs', 'P771'], ['jp', 'P429']]) {
     const b = await sparql(flagQuery(prop))
     process.stderr.write(`wikidata ${prop}: ${b.length} rows\n`)
     for (const x of b) rows.push({ kind, item: x.item.value.replace(/^.*\//, ''), id: x.id.value, flag: x.flag.value, rank: x.rank.value })
@@ -288,6 +293,33 @@ async function download(file, info, big = BIG) {
   return `flagmap/f/${name}`
 }
 
+/** Japan's municipalities' English names, by local government code: the
+ *  English label of the item with that dantai code (P429), as it stands
+ *  ("Chūō"; a ", Tokyo" Wikidata adds to tell two apart, and a "-shi" or
+ *  " Town", are dropped). A code
+ *  two current items share with different names gets none: the Japanese stays. */
+async function japaneseNames(codes) {
+  const rows = await sparql(`
+SELECT ?item ?id ?label WHERE {
+  ?item wdt:P429 ?id ; rdfs:label ?label .
+  FILTER(LANG(?label) = "en")
+  FILTER NOT EXISTS { ?item wdt:P576 ?dissolved }
+}`)
+  const seen = new Map()
+  for (const x of rows) {
+    const code = dantaiKey(x.id.value)
+    if (!codes.has(code)) continue
+    // ("Ōta-shi", "Kitaibaraki City", "Ogasawara Village": the kind of municipality is dropped, as for the rest.)
+    const label = x.label.value.replace(/,\s+[^,]+$/, '').replace(/([- ](shi|machi|mura|chō|cho|son|ku)| (City|Town|Village|Ward))$/i, '').trim()
+    if (!seen.has(code)) seen.set(code, new Set())
+    seen.get(code).add(label)
+  }
+  const out = {}
+  for (const code of [...codes].sort()) if (seen.get(code)?.size === 1) out[code] = [...seen.get(code)][0]
+  process.stderr.write(`wikidata: English names for ${Object.keys(out).length} of ${codes.size} Japanese municipalities\n`)
+  return out
+}
+
 // ── main ────────────────────────────────────────────────────────────────────
 // Every country's first-level divisions (Natural Earth), and their countries' own items.
 // (Natural Earth's fields can end in NUL padding.)
@@ -299,7 +331,8 @@ for (const r of admin1) if (r.id in WIKIDATA_ITEM) r.wikidataid = WIKIDATA_ITEM[
 const unitItem = new Map((await readAll(await naturalEarth(NE.units), { encoding: 'utf-8' })).map(r => [r.GU_A3, qid(r.WIKIDATAID)]))
 /** A unit's Wikidata items: its own (`item`, where Natural Earth's is a part of it), else Natural Earth's. */
 const itemsOf = u => (u.item ? [u.item] : u.gu.map(g => unitItem.get(g)).filter(Boolean))
-const by = buildIndex(await wikidataRows([...new Set(admin1.map(r => qid(r.wikidataid)).filter(Boolean))].sort()))
+const regionItems = UNITS.flatMap(u => Object.values(u.regions?.items ?? {}))
+const by = buildIndex(await wikidataRows([...new Set([...admin1.map(r => qid(r.wikidataid)), ...regionItems].filter(Boolean))].sort()))
 
 const wanted = [] // { geoid, name, kind, item, file, via }
 const counties = await readDbf(await censusFile('cb_2023_us_county_500k'))
@@ -331,17 +364,19 @@ for (const u of UNITS) {
   if (u.flag) wanted.push({ geoid: u.id, name: u.name, kind: 'country', item: itemsOf(u)[0] || undefined, file: u.flag, via: 'app' })
 }
 const african = new Set(AFRICA.map(u => u.id))
+const byIso = new Set([...AFRICA, ...ASIA].map(u => u.id))
 for (const r of admin1) {
   const unit = UNITS.find(u => u.id === r.unit)
   if ((r.region && unit.sub === false) || r.merge) continue // dissolved or merged, and never shown on their own
   const m = matchWikidata(r.wikidataid, by, itemsOf(unit))
-    ?? (african.has(unit.id) ? matchIso(r.id, by) ?? appDivisionFlag(r.id) : null)
+    ?? (byIso.has(unit.id) ? matchIso(r.id, by) : null) ?? (african.has(unit.id) ? appDivisionFlag(r.id) : null)
   if (m) wanted.push({ geoid: r.id, name: `${r.name}, ${unit.name}`, kind: 'region', ...m })
 }
 for (const u of UNITS) {
   if (!u.regions) continue
   for (const [id, name] of Object.entries(u.regions.names)) {
-    const m = matchIso(id, by) ?? (african.has(u.id) ? appDivisionFlag(id) : null)
+    // (A region Wikidata gives no ISO code, the Kurdistan Region: by its item, `regions.items`.)
+    const m = matchIso(id, by) ?? matchWikidata(u.regions.items?.[id], by) ?? (african.has(u.id) ? appDivisionFlag(id) : null)
     if (m) wanted.push({ geoid: id, name: `${name}, ${u.name}`, kind: 'region', ...m })
   }
 }
@@ -361,6 +396,15 @@ for (const { properties: p } of await swissTerritories({ geometry: false })) {
 for (const [bfs, name] of swiss) {
   const m = matchBfs(bfs, by)
   if (m) wanted.push({ geoid: 'ch' + bfs, name, kind: 'municipality', ...m })
+}
+// Japan: MLIT's municipalities (japan.py), by local government code, and their
+// English names from the same items' labels (geo.mjs names them with these).
+const jpMunis = JSON.parse(fs.readFileSync(path.join(await japanFiles(), 'municipalities.json'), 'utf8'))
+const jpNames = await japaneseNames(new Set(Object.keys(jpMunis)))
+fs.writeFileSync(path.join(ROOT, 'scripts/flagmap/names-jp.json'), JSON.stringify(jpNames, null, 1) + '\n')
+for (const [code, [, name]] of Object.entries(jpMunis)) {
+  const m = matchDantai(code, by)
+  if (m) wanted.push({ geoid: 'jp' + code, name: jpNames[code] ?? name, kind: 'municipality', ...m })
 }
 for (let i = wanted.length - 1; i >= 0; i--) if (WRONG_FLAG[wanted[i].geoid] === wanted[i].file) wanted.splice(i, 1)
 const count = k => wanted.filter(w => w.kind === k).length

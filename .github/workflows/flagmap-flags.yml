@@ -1,14 +1,15 @@
 # Fetches the Flag Map's flags (scripts/flagmap/flags.mjs: counties, towns,
-# Canadian municipalities, the Americas', Europe's and Africa's first-level
-# divisions and regions, and Brazil's, the Netherlands' and Switzerland's
-# municipalities) and rebuilds the map (geo.mjs) from its sources on a GitHub
-# runner, because Wikimedia throttles shared cloud addresses. Python does the
-# geometry work: Canada's 2016 boundaries clipped to the land
-# (scripts/flagmap/statcan2016.py), Natural Earth's outlines fitted to the
-# Census's, IBGE's, CBS's and swisstopo's, OCHA's African divisions clipped to
-# Natural Earth's countries, and regions dissolved (conform.py), and re-encodes the
-# downloaded flags as WebP (webp.py); they install the libraries pinned in
-# scripts/flagmap/requirements.txt themselves. Run it by hand ("Run
+# Canadian municipalities, the Americas', Europe's, Africa's and Asia's
+# first-level divisions and regions, and Brazil's, the Netherlands',
+# Switzerland's and Japan's municipalities) and rebuilds the map (geo.mjs) from
+# its sources on a GitHub runner, because Wikimedia throttles shared cloud
+# addresses. Python does the geometry work: Canada's 2016 boundaries clipped to
+# the land (scripts/flagmap/statcan2016.py), Japan's municipalities joined and
+# simplified from MLIT's files (japan.py), Natural Earth's outlines fitted to the
+# Census's, IBGE's, CBS's and swisstopo's, OCHA's African and Asian divisions
+# clipped to Natural Earth's countries, and regions dissolved (conform.py), and
+# re-encodes the downloaded flags as WebP (webp.py); they install the libraries
+# pinned in scripts/flagmap/requirements.txt themselves. Run it by hand ("Run
 # workflow"); it pushes a branch flagmap-flags-<run> to merge.
 name: Fetch Flag Map flags
 on:

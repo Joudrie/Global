@@ -23,8 +23,9 @@
 # or one marked to merge (Hungary's cities with county rights), joins the
 # neighbour it shares the most border with; a unit takes in or gives up the
 # divisions named in its `add` and `cut` (Crimea); a unit whose divisions are
-# OCHA's (africa.mjs → `cod`: Ghana's, Kenya's…) has them read from OCHA's file
-# and clipped to its Natural Earth outline; land of a unit with `fill` that no
+# OCHA's (africa.mjs, asia.mjs → `cod`: Ghana's, Kenya's, Vietnam's…) has them read from OCHA's file
+# and clipped to its Natural Earth outline; a unit with `take` takes land of
+# another (Western Sahara's from Morocco, the Golan Heights from Israel); land of a unit with `fill` that no
 # division covers joins its neighbouring division (the UN buffer zone on
 # Cyprus, a coast OCHA draws a little inside Natural Earth's); and divisions
 # with a `region` are dissolved into it (Italy's provinces into its regions),
@@ -32,14 +33,14 @@
 #
 # Run by geo.mjs (common.mjs → python) with the pinned shapely:
 #   python conform.py <dir>
-# Reads <dir>/units.geojson (Natural Earth's units, props: id, add, cut, fill),
+# Reads <dir>/units.geojson (Natural Earth's units, props: id, add, cut, fill, share, take),
 # admin1.geojson (props: id, unit, name, region, merge), us.geojson (the
 # Census states, props: id), ca.geojson (Statistics Canada's provinces),
 # br/<uf>.geojson (IBGE's municipalities), nl.geojson and nl-provinces.geojson
 # (CBS's municipalities, props: id, and provinces, props: id) and ch.geojson
 # (swisstopo's municipalities, props: id, canton, water) and cod.json (OCHA's
-# divisions: per unit, its file, layer and level, and its rows: id, name,
-# region and the p-codes each is made of); writes <dir>/out/units.geojson,
+# divisions: per unit, its file, layer (or `inner` path) and level, and its
+# rows: id, name, region and the p-codes each is made of); writes <dir>/out/units.geojson,
 # admin1.geojson, regions.geojson (props: id, unit), br-states.geojson (props:
 # uf), nl-provinces.geojson (props: id), nl-members.json (each municipality's
 # province), ch-cantons.geojson (props: canton) and nations.geojson (props: id,
@@ -49,6 +50,7 @@
 import json
 import os
 import sys
+import numpy
 import pyogrio
 import shapely
 from shapely.geometry import shape, mapping
@@ -165,40 +167,82 @@ units = [(p, polys(shapely.difference(shapely.union_all([g] + [by_id[i] for i in
 
 # A unit with `take` takes the land of another unit inside a box: Western
 # Sahara, Morocco's south of 27°40'N (Natural Earth draws the part Morocco
-# holds in Morocco, the rest on its own).
+# holds in Morocco, the rest on its own). Without a box, its own shape (from
+# Natural Earth's disputed areas) is cut out of the other unit and that unit's
+# divisions: the Golan Heights and East Jerusalem out of Israel.
+carved = {}
 for i, (p, g) in enumerate(units):
     t = p.get('take')
     if not t:
         continue
     j = next(k for k, (q, _) in enumerate(units) if q['id'] == t['from'])
-    box = shapely.box(*t['box'])
-    part = polys(shapely.intersection(units[j][1], box))
-    units[i] = (p, polys(shapely.union(g, part)))
-    units[j] = (units[j][0], polys(shapely.difference(units[j][1], box)))
+    if t.get('box'):
+        box = shapely.box(*t['box'])
+        part = polys(shapely.intersection(units[j][1], box))
+        units[i] = (p, polys(shapely.union(g, part)))
+        units[j] = (units[j][0], polys(shapely.difference(units[j][1], box)))
+    else:
+        part = polys(shapely.intersection(g, units[j][1]))
+        units[i] = (p, part)
+        units[j] = (units[j][0], polys(shapely.difference(units[j][1], part)))
+        carved[t['from']] = shapely.union(carved.get(t['from'], shapely.MultiPolygon()), part)
     print(f'conform: {p["id"]} takes {part.area * 1e4:.2f} (0.0001 sq degrees) of {t["from"]}', flush=True)
+admin1 = [(q, polys(shapely.difference(h, carved[q['unit']])) if q['unit'] in carved else h) for q, h in admin1]
 
-# OCHA's divisions (africa.mjs → cod), from its file, clipped to the unit's outline.
+# OCHA's divisions (africa.mjs, asia.mjs → cod), from its file, clipped to the unit's outline.
+def web_mercator_inverse(c):
+    """Web Mercator metres (EPSG:3857) → longitude and latitude."""
+    r = 6378137.0
+    return numpy.column_stack([numpy.degrees(c[:, 0] / r), numpy.degrees(2 * numpy.arctan(numpy.exp(c[:, 1] / r)) - numpy.pi / 2)])
+
+
 cod = []
 if os.path.exists(f'{base}/cod.json'):
     with open(f'{base}/cod.json') as f:
         cod = json.load(f)
 outline = {p['id']: g for p, g in units}
 for spec in cod:
-    meta, _, wkb, fields = pyogrio.raw.read(spec['file'], layer=spec['layer'])
+    # (A shapefile in a zipped folder is read in place: `inner`, its path in the zip.)
+    if spec.get('inner'):
+        meta, _, wkb, fields = pyogrio.raw.read(f"/vsizip/{spec['file']}/{spec['inner']}")
+    else:
+        meta, _, wkb, fields = pyogrio.raw.read(spec['file'], layer=spec['layer'])
     names = [n.lower() for n in meta['fields']]
     key = fields[names.index(f"adm{spec['level']}_pcode")]
     shapes = {str(key[i]): shapely.from_wkb(wkb[i]) for i in range(len(key))}
+    if meta.get('crs') == 'EPSG:3857':
+        # Web Mercator (Kazakhstan's): back to longitude and latitude.
+        shapes = {k: shapely.transform(g, web_mercator_inverse) for k, g in shapes.items()}
+    if spec.get('simplify'):
+        # A file drawn much finer than the map (Asia's: the Philippines',
+        # Indonesia's) is simplified first, its divisions together, so
+        # neighbours keep one border.
+        keys = list(shapes)
+        simple = shapely.coverage_simplify([polys(shapely.make_valid(shapes[k])) for k in keys], spec['simplify'])
+        shapes = {k: polys(shapely.make_valid(g)) for k, g in zip(keys, simple)}
     x0, y0, x1, y1 = shapely.total_bounds(list(shapes.values()))
     if not (-180 <= x0 and x1 <= 180 and -90 <= y0 and y1 <= 90):
         sys.exit(f'conform: {spec["file"]} is not in longitude and latitude')
-    wanted = {c for row in spec['rows'] for c in row['pcodes']}
-    if set(shapes) != wanted:
-        sys.exit(f'conform: {spec["unit"]}: p-codes in {spec["file"]} but not africa.mjs: {sorted(set(shapes) - wanted)}; '
-                 f'in africa.mjs but not the file: {sorted(wanted - set(shapes))}')
+    # Each of the file's divisions is named once: by its p-code, or by a prefix
+    # ending in "*" (Indonesia's regencies by their province's code).
+    def claims(c, k):
+        return k.startswith(c[:-1]) if c.endswith('*') else k == c
+    owner = {}
+    for row in spec['rows']:
+        for c in row['pcodes']:
+            hits = [k for k in shapes if claims(c, k)]
+            if not hits:
+                sys.exit(f'conform: {spec["unit"]}: {c} is in the unit\'s list but not in {spec["file"]}')
+            for k in hits:
+                if k in owner:
+                    sys.exit(f'conform: {spec["unit"]}: {k} is named twice ({owner[k]}, {c})')
+                owner[k] = c
+    if set(shapes) != set(owner):
+        sys.exit(f'conform: {spec["unit"]}: p-codes in {spec["file"]} but not in the unit\'s list: {sorted(set(shapes) - set(owner))}')
     x = outline[spec['unit']]
     taken = shapely.MultiPolygon()
     for row in spec['rows']:
-        g = shapely.union_all([shapely.make_valid(shapes[c]) for c in row['pcodes']])
+        g = shapely.union_all([shapely.make_valid(shapes[k]) for k in shapes if owner[k] in row['pcodes']])
         mine = polys(shapely.difference(shapely.intersection(polys(g), x), taken))
         taken = shapely.union(taken, mine)
         admin1.append(({'id': row['id'], 'unit': spec['unit'], 'name': row['name'], 'name_en': None, 'region': row.get('region'), 'merge': False}, mine))

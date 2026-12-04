@@ -5,7 +5,7 @@
 // and Tristan da Cunha, the British Indian Ocean Territory, the French
 // Southern and Antarctic Lands, Réunion and Mayotte. Madeira, the Canaries,
 // Ceuta and Melilla are already Portugal's and Spain's (europe.mjs); Socotra
-// waits with Yemen for Asia. Each unit is one area on the first screen, as in
+// is Yemen's (asia.mjs). Each unit is one area on the first screen, as in
 // americas.mjs and europe.mjs (see there for `id`, `gu`, `flag`, `adm1`,
 // `note`, `regions` and `english`). What Africa adds:
 //   - `cod`: where Natural Earth's first-level divisions are out of date

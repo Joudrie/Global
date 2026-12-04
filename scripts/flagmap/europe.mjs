@@ -2,7 +2,7 @@
 // shapes and flag come from. Shared by flags.mjs and geo.mjs (through world.mjs).
 //
 // Europe is the UN geoscheme's, plus Turkey, Cyprus, Georgia, Armenia and
-// Azerbaijan, and Russia in full (Asian Russia too). Kazakhstan waits for Asia.
+// Azerbaijan, and Russia in full (Asian Russia too). Kazakhstan is Asia's (asia.mjs).
 // Each unit is one area on the first screen, as in americas.mjs (see there for
 // `id`, `gu`, `flag`, `adm1` and `note`). What Europe adds:
 //   - `regions`: Natural Earth's first-level divisions are sometimes finer than
@@ -36,7 +36,7 @@
 // already draws them in Georgia) and Transnistria Moldova's.
 
 /** @typedef {import('./americas.mjs').Unit & { regions?: Regions, sub?: boolean, add?: string[], cut?: string[], wrap?: boolean, english?: boolean, merge?: (r: Record<string, string>) => boolean, fill?: boolean }} EuropeUnit */
-/** @typedef {{ of: (r: Record<string, string>) => string | null, names: Record<string, string> }} Regions */
+/** @typedef {{ of: (r: Record<string, string>) => string | null, names: Record<string, string>, items?: Record<string, string> }} Regions */
 
 const CRIMEA = ['UA-43', 'UA-40'] // the Autonomous Republic of Crimea and Sevastopol
 

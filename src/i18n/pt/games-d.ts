@@ -1223,11 +1223,14 @@ const part: PackPart = {
   "Give {n} pulls": { one: "Dar {n} giro", other: "Dar {n} giros" },
   "Only your profile “sean” can give pulls; the server checks. A player holds up to {n}.": "Só o seu perfil “sean” pode dar giros; o servidor confere. Um jogador pode ter até {n}.",
 
-  // ── Flag Map (FlagMapScreen): the map of the world's flags, so far the Americas, Europe and Africa ("The World": its first breadcrumb). Divisions without a name in the app's own lists, counties, towns and municipalities keep their official names. ──
+  // ── Flag Map (FlagMapScreen): the map of the world's flags, so far the Americas, Europe, Africa and Asia ("The World": its first breadcrumb). Divisions without a name in the app's own lists, counties, towns and municipalities keep their official names. ──
   "The World": "Mundo",
   "Up one level": "Subir um nível",
   "Southern Patagonian Ice Field": "Campo de Gelo Patagônico Sul",
   "Bir Tawil": "Bir Tawil",
+  "Golan Heights": "Colinas de Golã",
+  "East Jerusalem": "Jerusalém Oriental",
+  "Siachen Glacier": "Geleira de Siachen",
   "Where you are": "Onde você está",
   "Map of {place}. Tap an area to go in; pinch or scroll to zoom. Zoom out past it to go up a level.": "Mapa: {place}. Toque em uma área para entrar; faça pinça ou role para dar zoom. Afaste o zoom além dela para subir um nível.",
   "The map couldn’t load": "Não foi possível carregar o mapa",

@@ -37,7 +37,9 @@ export function equalEarth(lon, lat) {
 //     (P300: "IT-25");
 //   - a Brazilian municipality (IBGE code "3550308") by its IBGE municipality
 //     code (P1585), a Dutch one (CBS code "0363") by its CBS municipality code
-//     (P382) and a Swiss one (BFS number 261) by its Swiss municipality code (P771).
+//     (P382), a Swiss one (BFS number 261) by its Swiss municipality code (P771)
+//     and a Japanese one (local government code "13101") by its dantai code
+//     (P429: the same code and a check digit, "131016").
 
 /** Digits only. */
 export const digits = s => String(s ?? '').replace(/\D/g, '')
@@ -90,6 +92,7 @@ export const WRONG_FLAG = {
   br2918100: 'Bandeira de Jarinu.jpg',           // Jeremoabo (Bahia): Jarinu's (São Paulo)
   'PA-EM': 'Flag of Chocó.svg',                  // Panama's Emberá comarca: Colombia's Chocó department
   'PER-591': 'Flag of Lima.svg',                 // Lima Region: the city of Lima's
+  'KG-O': 'Flag of Osh.svg',                     // Osh Region: the city of Osh's
 }
 
 /** An IBGE municipality code as 7 digits ("3550308"), or ''. */
@@ -110,6 +113,13 @@ export function bfsKey(s) {
   return d && d.length <= 4 ? String(Number(d)) : ''
 }
 
+/** A Japanese local government code as 5 digits: Wikidata's dantai code
+ *  (P429, "131016") without its check digit, or MLIT's 5-digit code as it is; or ''. */
+export function dantaiKey(s) {
+  const d = digits(s)
+  return d.length === 6 ? d.slice(0, 5) : d.length === 5 ? d : ''
+}
+
 /** An ISO 3166-2 code, upper case ("it-25" → "IT-25"), or ''. */
 export function isoKey(s) {
   const t = String(s ?? '').trim().toUpperCase()
@@ -123,11 +133,11 @@ export function qid(s) {
 }
 
 /** SPARQL rows → indexes from each identifier to the items' flags.
- *  Rows: { item, id, kind: 'fips' | 'gnis' | 'f55' | 'sgc' | 'wd' | 'ibge' | 'iso' | 'cbs' | 'bfs', flag, rank }
+ *  Rows: { item, id, kind: 'fips' | 'gnis' | 'f55' | 'sgc' | 'wd' | 'ibge' | 'iso' | 'cbs' | 'bfs' | 'jp', flag, rank }
  *  ('wd': the id is the item itself). */
 export function buildIndex(rows) {
   const items = new Map() // item → { item, flags: Map(file → preferred) }
-  const by = { fips: new Map(), gnis: new Map(), f55: new Map(), sgc: new Map(), wd: new Map(), ibge: new Map(), iso: new Map(), cbs: new Map(), bfs: new Map() }
+  const by = { fips: new Map(), gnis: new Map(), f55: new Map(), sgc: new Map(), wd: new Map(), ibge: new Map(), iso: new Map(), cbs: new Map(), bfs: new Map(), jp: new Map() }
   for (const r of rows) {
     const file = commonsFile(r.flag)
     if (!usableFile(file)) continue
@@ -137,7 +147,7 @@ export function buildIndex(rows) {
     it.flags.set(file, (it.flags.get(file) ?? false) || pref)
     const key = r.kind === 'gnis' ? gnisKey(r.id) : r.kind === 'f55' ? fips55Key(r.id) : r.kind === 'sgc' ? sgcKey(r.id)
       : r.kind === 'wd' ? qid(r.id) : r.kind === 'ibge' ? ibgeKey(r.id) : r.kind === 'iso' ? isoKey(r.id)
-      : r.kind === 'cbs' ? cbsKey(r.id) : r.kind === 'bfs' ? bfsKey(r.id) : digits(r.id)
+      : r.kind === 'cbs' ? cbsKey(r.id) : r.kind === 'bfs' ? bfsKey(r.id) : r.kind === 'jp' ? dantaiKey(r.id) : digits(r.id)
     if (!key) continue
     const m = by[r.kind]
     if (!m.has(key)) m.set(key, new Set())
@@ -220,6 +230,12 @@ export function matchCbs(code, by) {
 export function matchBfs(code, by) {
   const m = agree(by.bfs.get(bfsKey(code)))
   return m ? { ...m, via: 'BFS' } : null
+}
+
+/** A Japanese municipality by its local government code → { item, file, via } or null. */
+export function matchDantai(code, by) {
+  const m = agree(by.jp.get(dantaiKey(code)))
+  return m ? { ...m, via: 'dantai code' } : null
 }
 
 // ── Projected boundary files ─────────────────────────────────────────────────
@@ -389,7 +405,7 @@ export function parseFilePage(html) {
   }
 }
 
-/** The first licence that's free to reuse: public domain, CC0, Creative Commons or France's Licence Ouverte. */
+/** The first licence that's free to reuse: public domain, CC0, Creative Commons, France's Licence Ouverte or a government's Open Government Licence. */
 export function licenceOf(info) {
   if (!info) return { ok: false, why: 'not on Wikimedia Commons' }
   if (info.nonFree) return { ok: false, why: 'non-free' }
@@ -398,6 +414,8 @@ export function licenceOf(info) {
     if (/^cc[ -]by/i.test(short)) return { ok: true, licence: short.replace(/^CC-BY/i, 'CC BY') }
     // France's Etalab Open Licence: free reuse with credit, like CC BY.
     if (/^licence ouverte|^open licen[cs]e/i.test(short)) return { ok: true, licence: 'Licence Ouverte' }
+    // A government's Open Government Licence (Oman's national flag: OGL-om): free reuse with credit, like CC BY.
+    if (/^OGL-[a-z]{2} [\d.]+$/i.test(short)) return { ok: true, licence: short.replace(/^ogl/i, 'OGL') }
   }
   return { ok: false, why: `licence "${info.licences.join(', ') || 'unknown'}"` }
 }

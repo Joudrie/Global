@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-04",
+    title: "Flag Map: Asia",
+    items: [
+      "Flag Map now covers Asia too: every country from Syria and Yemen to Japan and Indonesia, each in its own flag, with Taiwan, Hong Kong and Macau in theirs. Kashmir is drawn as it is held; the Golan Heights, East Jerusalem and the Siachen Glacier, whose status is disputed, are shown on their own, without a flag.",
+      "Tap an Asian country for its provinces, states, regions or prefectures: 798 of them, 285 in their own flag, from India's 28 states and 8 union territories and China's provinces to Indonesia's 38 provinces and Vietnam's 34 of 2025.",
+      "Japan goes down to all 1,741 of its cities, towns and villages, 1,655 in their own flag. The Philippines' regions go on to their 88 provinces and districts (77 in their own flag), Sri Lanka's provinces to their districts, and the Kurdistan Region to its governorates.",
+      "Where Natural Earth's divisions are out of date, Asia's are today's, from each country's own statistics or mapping office through the UN's OCHA: Indonesia's, Vietnam's, the Philippines', Kazakhstan's and 10 more. Japan's boundaries are MLIT's.",
+    ],
+  },
+  {
+    date: "2026-12-04",
     title: "Flag Map: Africa",
     items: [
       "Flag Map now covers Africa too: all 54 African countries, each in its own flag, with Saint Helena, Ascension and Tristan da Cunha, Réunion, Mayotte, the British Indian Ocean Territory and the French Southern Lands. Western Sahara, whose status is disputed, is shown on its own, without a flag.",

@@ -72,7 +72,7 @@ export const REGISTRY: Entry[] = [
   { id: "thecrop", title: "The Crop", subtitle: "Zoom out to guess", icon: "🔍", tab: "play", group: "One Glance", size: "tile", accent: "challenge", featured: true },
   { id: "thepeel", title: "The Peel", subtitle: "Scratch to reveal", icon: "🖌️", tab: "play", group: "One Glance", size: "tile", accent: "challenge" },
   { id: "composer", title: "Tile Flipper", subtitle: "Reassemble the flag", icon: "🎴", tab: "play", group: "One Glance", size: "tile", accent: "challenge" },
-  // Flag Map: the Americas, Europe and Africa with every country's, state's, province's and region's flag
+  // Flag Map: the Americas, Europe, Africa and Asia with every country's, state's, province's and region's flag
   // (and many counties', towns' and municipalities') glued onto its land; tap to go down a level
   // (components/FlagMapScreen.tsx). Not a game, so a tool.
   { id: "flagmap", title: "Flag Map", subtitle: "Flags glued to the map", icon: "🗺️", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true },
