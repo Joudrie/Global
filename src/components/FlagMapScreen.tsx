@@ -10,8 +10,10 @@ import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
 /**
  * Flag Map: the United States, with every area's real flag glued onto its
  * land. Tap to go down: the nation, its states, a state's counties, a county's
- * towns. Not a game: no score. The map is drawn by src/flagmap/engine.ts
- * (WebGL); its data is public/flagmap/ (scripts/flagmap/).
+ * towns; zoom out past the fit (pinch, wheel, −), the breadcrumb or Back to go
+ * up. Levels switch at once, with no animation. Not a game: no score. The map
+ * is drawn by src/flagmap/engine.ts (WebGL); its data is public/flagmap/
+ * (scripts/flagmap/).
  */
 
 const MODE_KEY = "globalio_flagmap_mode"
@@ -45,6 +47,7 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
   const [ready, setReady] = useState(false)
   const depthRef = useRef(0)
   const leaving = useRef(false)
+  const syncing = useRef(false) // a history.go() of ours is under way
   const onBackRef = useRef(onBack)
   onBackRef.current = onBack
 
@@ -53,17 +56,10 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
     if (!canvas.current || !labels.current || !wrap.current) return
     const e = new FlagMapEngine(canvas.current, labels.current, import.meta.env.BASE_URL, {
       path: (d, c) => {
-        // A level deeper sits on its own history entry, so the phone's Back goes up one.
-        const st = window.history.state as { globalio?: string; id?: string; depth?: number } | null
-        const at = st?.globalio === HIST ? st.depth ?? 0 : 0
-        if (d > at && d > depthRef.current) {
-          try { window.history.pushState({ globalio: HIST, depth: d, ...(st?.id ? { id: st.id } : {}) }, "") } catch { /* ignore */ }
-        } else if (d === at && st?.globalio === HIST && c.length) {
-          try { window.history.replaceState({ ...st, depth: d }, "") } catch { /* ignore */ }
-        }
         depthRef.current = d
         setDepth(d)
         setCrumbs(c)
+        syncHistory()
       },
       card: setCard,
       busy: setBusy,
@@ -83,13 +79,37 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
     return () => { ro.disconnect(); e.destroy(); engine.current = null }
   }, [])
 
-  // The phone's and browser's Back: up one level (each level has its own
-  // history entry, laid over App's for this screen).
+  /** Each level below the first has its own history entry (laid over App's
+   *  for this screen), so the phone's Back goes up one. The map moves first;
+   *  the history follows: a push per level down, a step back when it went up
+   *  (by zooming out, the breadcrumb or Back). */
+  function syncHistory() {
+    if (syncing.current || leaving.current) return
+    const st = window.history.state as { globalio?: string; id?: string; depth?: number } | null
+    const at = st?.globalio === HIST ? st.depth ?? 0 : 0
+    const d = depthRef.current
+    if (d > at) {
+      try {
+        for (let k = at + 1; k <= d; k++) window.history.pushState({ globalio: HIST, depth: k, ...(st?.id ? { id: st.id } : {}) }, "")
+      } catch { /* ignore */ }
+    } else if (d < at) {
+      syncing.current = true
+      window.history.go(d - at)
+    }
+  }
+
+  // The phone's and browser's Back: up one level.
   useEffect(() => {
     const onPop = (ev: PopStateEvent) => {
       const st = ev.state as { globalio?: string; depth?: number } | null
       if (leaving.current) {
         if (st?.globalio !== HIST) { leaving.current = false; onBackRef.current() }
+        return
+      }
+      if (syncing.current) {
+        // Our own step back has landed; catch up if the map moved meanwhile.
+        syncing.current = false
+        syncHistory()
         return
       }
       const d = st?.globalio === HIST ? st.depth ?? 0 : 0
@@ -100,13 +120,10 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
     return () => window.removeEventListener("popstate", onPop)
   }, [])
 
-  /** Up to `d` by stepping back through the history, so it stays in step. */
+  /** Up to `d`, at once; the history follows. */
   const upTo = (d: number) => {
     setCard(null)
-    const st = window.history.state as { globalio?: string; depth?: number } | null
-    const at = st?.globalio === HIST ? st.depth ?? 0 : 0
-    if (at > d) window.history.go(d - at)
-    else engine.current?.goTo(d)
+    engine.current?.goTo(d)
   }
   const back = () => {
     if (card) { setCard(null); return }
@@ -158,7 +175,7 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
 
       <div ref={wrap} style={{ position: "relative", flex: 1, minHeight: 0, background: "#F2EAD8", borderTop: `1px solid ${T.line}` }}>
         <canvas ref={canvas} tabIndex={0} role="img"
-          aria-label={t("Map of {place}. Tap an area to go in; pinch or scroll to zoom.", { place: trail[trail.length - 1].name })}
+          aria-label={t("Map of {place}. Tap an area to go in; pinch or scroll to zoom. Zoom out past it to go up a level.", { place: trail[trail.length - 1].name })}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", touchAction: "none", outline: "none", cursor: "pointer" }} />
         <canvas ref={labels} aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />
 

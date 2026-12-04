@@ -1201,7 +1201,7 @@ const part: PackPart = {
   // ── Flag Map (FlagMapScreen): the map of US flags. Counties and towns keep their Census names. ──
   "Up one level": "Eine Ebene höher",
   "Where you are": "Wo du bist",
-  "Map of {place}. Tap an area to go in; pinch or scroll to zoom.": "Karte: {place}. Tippe auf ein Gebiet, um hineinzugehen; zoome mit zwei Fingern oder dem Mausrad.",
+  "Map of {place}. Tap an area to go in; pinch or scroll to zoom. Zoom out past it to go up a level.": "Karte: {place}. Tippe auf ein Gebiet, um hineinzugehen; zoome mit zwei Fingern oder dem Mausrad. Zoome weiter heraus, um eine Ebene höher zu gehen.",
   "The map couldn’t load": "Die Karte ließ sich nicht laden",
   "It needs WebGL and a connection. Reloading often fixes it.": "Sie braucht WebGL und eine Verbindung. Neu laden hilft oft.",
   "Show flags": "Flaggen zeigen",

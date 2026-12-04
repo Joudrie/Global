@@ -14,6 +14,7 @@ export interface AreaProps {
   fr?: [number, number, number, number][] // where the flag is glued, per landmass: x, y, w, h
   fg?: number[]            // each polygon's landmass (absent: all in the first)
   fc?: string[]            // credit: Commons page, licence, author
+  p?: string               // a patch's: the id of the area it shows through
 }
 
 export interface AreaData {
@@ -25,6 +26,8 @@ export interface AreaData {
   flag: { url: string; aspect: number; rects: [number, number, number, number][]; credit: string[] | null } | null
   /** Hit-testing: per polygon, its rings as [first vertex, vertex count] in ringPos. */
   polys: [number, number][][]
+  /** A patch's: the id of the level's area it shows through. */
+  parent?: string
 }
 
 /** One level of detail: the same areas, simplified for drawing at a zoom. */
@@ -33,7 +36,7 @@ export interface Lod {
   tol: number               // …i.e. this is the simplification's tolerance, in map units
   fillPos: Float32Array     // x, y
   fillIdx: Uint32Array
-  /** Per area: fill triangles per landmass, [landmass, first index, index count]. */
+  /** Per area, then per patch: fill triangles per landmass, [landmass, first index, index count]. */
   draws: [number, number, number][][]
   linePos: Float32Array     // x, y, normal x, y, tangent x, y, side (a border segment's corner)
   lineIdx: Uint32Array
@@ -46,6 +49,11 @@ export interface LayerData {
   origin: [number, number]  // every position is relative to this (float32 precision)
   box: Box
   areas: AreaData[]
+  /** Flagged descendants that show through areas without a flag: drawn over
+   *  their area in their own shape and flag, with no borders (the layering
+   *  rule, scripts/flagmap/match.mjs → flagPatches). Not hit-tested: a tap on
+   *  one is a tap on its area. */
+  patches: AreaData[]
   lods: Lod[]               // finest first
   ringPos: Float32Array     // x, y of every ring, at full detail, for hit-testing
 }

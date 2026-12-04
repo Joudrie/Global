@@ -30,11 +30,14 @@ const polygons = (topo: Topology, obj: GeometryCollection<AreaProps>): Poly[][] 
     return !g ? [] : g.type === "Polygon" ? [g.coordinates as Poly] : g.type === "MultiPolygon" ? (g.coordinates as Poly[]) : []
   })
 
-/** Triangles and border quads for one simplification of the layer. */
-function cut(topo: Topology, obj: GeometryCollection<AreaProps>, props: AreaProps[], ox: number, oy: number, box: Box, tol: number): Lod {
+/** Triangles and border quads for one simplification of the layer. Fills:
+ *  the areas, then the patches; borders: the areas' only. */
+function cut(topo: Topology, obj: GeometryCollection<AreaProps>, patchObj: GeometryCollection<AreaProps> | null, props: AreaProps[], ox: number, oy: number, box: Box, tol: number): Lod {
   let fillPos = new Float32Array(1 << 14), nPos = 0
   let fillIdx = new Uint32Array(1 << 15), nIdx = 0
-  const draws = polygons(topo, obj).map((polys, ai) => {
+  const shapes = polygons(topo, obj)
+  if (patchObj) shapes.push(...polygons(topo, patchObj))
+  const draws = shapes.map((polys, ai) => {
     const p = props[ai]
     const groups = polys.map((_, i) => p.fg?.[i] ?? 0)
     const order = polys.map((_, i) => i).sort((a, b) => groups[a] - groups[b])
@@ -112,15 +115,18 @@ function cut(topo: Topology, obj: GeometryCollection<AreaProps>, props: AreaProp
 
 export function buildLayer(topo: Topology): Omit<LayerData, "key"> {
   const obj = topo.objects.areas as GeometryCollection<AreaProps>
-  const props = obj.geometries.map(g => g.properties as AreaProps)
+  const patchObj = (topo.objects.patches as GeometryCollection<AreaProps> | undefined) ?? null
+  const nAreas = obj.geometries.length
+  const props = [...obj.geometries, ...(patchObj?.geometries ?? [])].map(g => g.properties as AreaProps)
   const full = polygons(topo, obj)
   let box: Box = [Infinity, Infinity, -Infinity, -Infinity]
   for (const polys of full) for (const p of polys) for (const [x, y] of p[0]) box = [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)]
   const ox = box[0], oy = box[1]
+  if (patchObj) full.push(...polygons(topo, patchObj))
 
-  // Rings for taps, at full detail.
+  // Rings for taps, at full detail (patches too: a patch's box and label come from them).
   let ringPos = new Float32Array(1 << 14), nRing = 0
-  const areas: AreaData[] = full.map((polys, ai) => {
+  const all: AreaData[] = full.map((polys, ai) => {
     const p = props[ai]
     let abox: Box = [Infinity, Infinity, -Infinity, -Infinity]
     const hit = polys.map(poly => {
@@ -136,8 +142,10 @@ export function buildLayer(topo: Topology): Omit<LayerData, "key"> {
       id: p.id, name: p.n, kids: !!p.k, box: abox, label: p.lp ?? null,
       flag: p.f && p.fa && p.fr ? { url: p.f, aspect: p.fa, rects: p.fr, credit: p.fc ?? null } : null,
       polys: hit,
+      ...(p.p ? { parent: p.p } : {}),
     }
   })
+  const areas = all.slice(0, nAreas), patches = all.slice(nAreas)
 
   // Levels of detail: full, then coarser for when the layer is seen from further out.
   // Every arc keeps its few most telling points, so no island vanishes.
@@ -148,9 +156,9 @@ export function buildLayer(topo: Topology): Omit<LayerData, "key"> {
   }
   const size = Math.max(box[2] - box[0], box[3] - box[1])
   const lods = [0, size / 3200, size / 800, size / 200].map(tol =>
-    cut(tol ? (simplify(pre, tol * tol) as unknown as Topology) : topo, obj, props, ox, oy, box, tol))
+    cut(tol ? (simplify(pre, tol * tol) as unknown as Topology) : topo, obj, patchObj, props, ox, oy, box, tol))
 
-  return { origin: [ox, oy], box, areas, lods, ringPos: ringPos.slice(0, nRing) }
+  return { origin: [ox, oy], box, areas, patches, lods, ringPos: ringPos.slice(0, nRing) }
 }
 
 self.onmessage = async (e: MessageEvent<{ id: number; key: string; url: string }>) => {
