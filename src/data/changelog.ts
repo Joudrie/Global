@@ -4,7 +4,7 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    date: "2026-12-03",
+    date: "2026-12-04",
     title: "Flag Map: the Americas",
     items: [
       "Flag Map now covers North and South America: every country and territory from Greenland to Tierra del Fuego, Bermuda and every Caribbean island included, each in its own flag. Hawaii is now in its true place in the Pacific.",
