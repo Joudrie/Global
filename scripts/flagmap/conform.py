@@ -23,8 +23,9 @@
 # or one marked to merge (Hungary's cities with county rights), joins the
 # neighbour it shares the most border with; a unit takes in or gives up the
 # divisions named in its `add` and `cut` (Crimea); a unit whose divisions are
-# OCHA's (africa.mjs, asia.mjs → `cod`: Ghana's, Kenya's, Vietnam's…) has them read from OCHA's file
-# and clipped to its Natural Earth outline; a unit with `take` takes land of
+# OCHA's (africa.mjs, asia.mjs, oceania.mjs → `cod`: Ghana's, Kenya's, Vietnam's…) has them read from OCHA's file
+# and clipped to its Natural Earth outline (carried past 180°E with it, for a
+# unit with `wrap`: Kiribati's Phoenix and Line Islands); a unit with `take` takes land of
 # another (Western Sahara's from Morocco, the Golan Heights from Israel); land of a unit with `fill` that no
 # division covers joins its neighbouring division (the UN buffer zone on
 # Cyprus, a coast OCHA draws a little inside Natural Earth's); and divisions
@@ -39,14 +40,16 @@
 # br/<uf>.geojson (IBGE's municipalities), nl.geojson and nl-provinces.geojson
 # (CBS's municipalities, props: id, and provinces, props: id) and ch.geojson
 # (swisstopo's municipalities, props: id, canton, water) and cod.json (OCHA's
-# divisions: per unit, its file, layer (or `inner` path) and level, and its
-# rows: id, name, region and the p-codes each is made of); writes <dir>/out/units.geojson,
+# divisions: per unit, its file, layer (or `inner` path), level, `simplify` and
+# `wrap` and `outline` (its divisions are not clipped to Natural Earth's
+# outline), and its rows: id, name, region and the p-codes each is made of); writes <dir>/out/units.geojson,
 # admin1.geojson, regions.geojson (props: id, unit), br-states.geojson (props:
 # uf), nl-provinces.geojson (props: id), nl-members.json (each municipality's
 # province), ch-cantons.geojson (props: canton) and nations.geojson (props: id,
 # part). All in longitude and latitude, the western Aleutians given west of
-# 180°W (as −187°), so Alaska is one piece, and Russia's far east east of
-# 180°E (as 190°), so Russia is.
+# 180°W (as −187°), so Alaska is one piece, and Russia's far east, Fiji's
+# Lau Islands, New Zealand's Chatham Islands and Kiribati's Phoenix and Line
+# Islands east of 180°E (as 190°, 181°, 184°, 210°), so each is.
 import json
 import os
 import sys
@@ -189,7 +192,7 @@ for i, (p, g) in enumerate(units):
     print(f'conform: {p["id"]} takes {part.area * 1e4:.2f} (0.0001 sq degrees) of {t["from"]}', flush=True)
 admin1 = [(q, polys(shapely.difference(h, carved[q['unit']])) if q['unit'] in carved else h) for q, h in admin1]
 
-# OCHA's divisions (africa.mjs, asia.mjs → cod), from its file, clipped to the unit's outline.
+# OCHA's divisions (africa.mjs, asia.mjs, oceania.mjs → cod), from its file, clipped to the unit's outline.
 def web_mercator_inverse(c):
     """Web Mercator metres (EPSG:3857) → longitude and latitude."""
     r = 6378137.0
@@ -220,8 +223,12 @@ for spec in cod:
         keys = list(shapes)
         simple = shapely.coverage_simplify([polys(shapely.make_valid(shapes[k])) for k in keys], spec['simplify'])
         shapes = {k: polys(shapely.make_valid(g)) for k, g in zip(keys, simple)}
+    if spec.get('wrap'):
+        # A unit carried past 180°E (geo.mjs → wrapEast: Kiribati): its
+        # divisions are carried the same way, so they fit its outline.
+        shapes = {k: shapely.transform(g, lambda c: c + [[360, 0] if x < -90 else [0, 0] for x in c[:, 0]]) for k, g in shapes.items()}
     x0, y0, x1, y1 = shapely.total_bounds(list(shapes.values()))
-    if not (-180 <= x0 and x1 <= 180 and -90 <= y0 and y1 <= 90):
+    if not (-180 <= x0 and x1 <= (360 if spec.get('wrap') else 180) and -90 <= y0 and y1 <= 90):
         sys.exit(f'conform: {spec["file"]} is not in longitude and latitude')
     # Each of the file's divisions is named once: by its p-code, or by a prefix
     # ending in "*" (Indonesia's regencies by their province's code).
@@ -239,7 +246,11 @@ for spec in cod:
                 owner[k] = c
     if set(shapes) != set(owner):
         sys.exit(f'conform: {spec["unit"]}: p-codes in {spec["file"]} but not in the unit\'s list: {sorted(set(shapes) - set(owner))}')
-    x = outline[spec['unit']]
+    # An atoll nation (`outline`: the Marshall Islands, Kiribati) whose Natural
+    # Earth outline misses many of its atolls: its divisions are OCHA's whole,
+    # not clipped to it (the first screen keeps Natural Earth's, coarse as it
+    # is at that scale).
+    x = polys(shapely.union_all([polys(shapely.make_valid(g)) for g in shapes.values()])) if spec.get('outline') else outline[spec['unit']]
     taken = shapely.MultiPolygon()
     for row in spec['rows']:
         g = shapely.union_all([shapely.make_valid(shapes[k]) for k in shapes if owner[k] in row['pcodes']])

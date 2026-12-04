@@ -27,6 +27,7 @@ const { AMERICAS } = await import('./flagmap/americas.mjs')
 const { EUROPE } = await import('./flagmap/europe.mjs')
 const { AFRICA, AFRICA_APP_CODE } = await import('./flagmap/africa.mjs')
 const { ASIA, ASIA_APP_CODE } = await import('./flagmap/asia.mjs')
+const { OCEANIA, OCEANIA_APP_CODE } = await import('./flagmap/oceania.mjs')
 
 const FP = 'http://commons.wikimedia.org/wiki/Special:FilePath/'
 /** A division's or region's id: its ISO 3166-2 code, Natural Earth's own code, or OCHA's p-code. */
@@ -155,6 +156,9 @@ test('the map is Equal Earth, central meridian 0°: north up, east right, the Al
   // Beyond 180°W the map carries on west: Attu (172°E, given as −188°) lies just west of Adak.
   assert.ok(equalEarth(-188, 52.9)[0] < equalEarth(-176.6, 51.9)[0])
   assert.ok(equalEarth(-188, 52.9)[0] - equalEarth(-176.6, 51.9)[0] > -150, 'beside it, not across the world')
+  // And beyond 180°E it carries on east: Lakeba (in Fiji's Lau Islands, 178.8°W, given as 181.2°) lies just east of Suva.
+  assert.ok(equalEarth(181.2, -18.2)[0] > equalEarth(178.44, -18.14)[0])
+  assert.ok(equalEarth(181.2, -18.2)[0] - equalEarth(178.44, -18.14)[0] < 60, 'beside it, not across the world')
 })
 
 test("Statistics Canada's Lambert files come back to longitude and latitude", () => {
@@ -223,7 +227,7 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
   const files = new Set()
   const kindOf = id => /^\d{5}$/.test(id) ? 'county' : /^\d{10}$/.test(id) ? 'town' : /^ca\d{4}$/.test(id) ? 'division' : /^ca\d{7}$/.test(id) ? 'subdivision'
     : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5})$/.test(id) ? 'municipality' : DIVISION_ID.test(id) ? 'region' : null
-  // (A division's flag is its Wikidata item's; in Africa, failing that, the one the app's own lists give it.)
+  // (A division's flag is its Wikidata item's; in Africa and Oceania, failing that, the one the app's own lists give it.)
   const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], division: ['SGC'], subdivision: ['SGC'], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code'] }
   for (const [geoid, m] of entries) {
     assert.ok(kindOf(geoid), geoid)
@@ -237,13 +241,13 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
     assert.match(m.commons, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, geoid)
     assert.match(m.licence, /^(Public domain|CC0|CC BY(-SA)? [\d.]+( [A-Za-z-]+)?|Licence Ouverte|OGL-[a-z]{2} [\d.]+)$/, `${geoid}: licence ${m.licence}`)
     if (m.via !== 'app' || m.wikidata) assert.match(m.wikidata, /^Q\d+$/, geoid)
-    if (m.kind === 'region' && m.via === 'app') assert.ok(AFRICA.some(u => geoid.startsWith(u.id.toUpperCase())), `${geoid}: the app's flag, for Africa only`)
+    if (m.kind === 'region' && m.via === 'app') assert.ok([...AFRICA, ...OCEANIA].some(u => geoid.startsWith(u.id.toUpperCase())), `${geoid}: the app's flag, for Africa and Oceania only`)
     assert.ok(VIA[m.kind].includes(m.via), `${geoid}: via ${m.via}`)
     if (m.via === 'CBS') assert.match(geoid, /^nl/, geoid)
     if (m.via === 'BFS') assert.match(geoid, /^ch/, geoid)
     if (m.via === 'IBGE') assert.match(geoid, /^br/, geoid)
     if (m.via === 'dantai code') assert.match(geoid, /^jp/, geoid)
-    if (m.via === 'ISO 3166-2') assert.ok([...AFRICA, ...ASIA].some(u => geoid.startsWith(u.id.toUpperCase())) || UNITS.some(u => u.regions?.names[geoid]), `${geoid}: by ISO code in Africa and Asia, or a region`)
+    if (m.via === 'ISO 3166-2') assert.ok([...AFRICA, ...ASIA, ...OCEANIA].some(u => geoid.startsWith(u.id.toUpperCase())) || UNITS.some(u => u.regions?.names[geoid]), `${geoid}: by ISO code in Africa, Asia and Oceania, or a region`)
     files.add(path.basename(m.file))
   }
   // Nothing in public/flagmap/f/ that no area uses.
@@ -303,11 +307,11 @@ function checkAreas(rel, list, flagOf) {
 
 const boxOf = a => a.polys.reduce((b, p) => { const r = ringBox(p[0]); return [Math.min(b[0], r[0]), Math.min(b[1], r[1]), Math.max(b[2], r[2]), Math.max(b[3], r[3])] }, [Infinity, Infinity, -Infinity, -Infinity])
 
-test('the first level: every country and territory of the Americas, Europe, Africa and Asia, each with its national flag', () => {
+test('the first level: every country and territory of the world, each with its national flag', () => {
   const topo = checkLevel('countries.json', { flagOf: p => MANIFEST[p.id]?.file ?? null })
   const areas = areasOf(topo)
   assert.deepEqual([...new Set(areas.map(a => a.p.id))], UNITS.map(u => u.id), 'every unit, in order')
-  assert.deepEqual(UNITS.map(u => u.id), [...AMERICAS, ...EUROPE, ...AFRICA, ...ASIA].map(u => u.id), 'the Americas, then Europe, Africa and Asia')
+  assert.deepEqual(UNITS.map(u => u.id), [...AMERICAS, ...EUROPE, ...AFRICA, ...ASIA, ...OCEANIA].map(u => u.id), 'the Americas, then Europe, Africa, Asia and Oceania')
   assert.equal(new Set(UNITS.map(u => u.id)).size, UNITS.length, 'one unit per id')
   for (const u of UNITS) {
     const a = areas.find(x => x.p.id === u.id)
@@ -509,6 +513,13 @@ test("Switzerland: 26 cantons (swisstopo's), then their municipalities", () => {
   assert.equal(areasOf(geo('ch/m/ZH.json')).find(a => a.p.id === 'ch261').p.n, 'Zürich')
 })
 
+/** Whether a point (longitude, latitude) is inside an area's outline, or within
+ *  `units` (map units, about 6.4 km each) of it: for an atoll's islets. */
+function near(a, lon, lat, units = 2) {
+  if (contains(a, lon, lat)) return true
+  const [x, y] = equalEarth(lon, lat)
+  return a.polys.some(poly => poly[0].some(([px, py]) => Math.hypot(px - x, py - y) < units))
+}
 /** Whether a point (longitude, latitude) is inside an area's outline. */
 function contains(a, lon, lat) {
   const [x, y] = equalEarth(lon, lat)
@@ -605,7 +616,7 @@ test("Africa's divisions: today's, from Natural Earth or OCHA, and a tap deeper 
 
 test("the place card credits OCHA's boundaries, by the country, with the dataset's licence, and MLIT's", () => {
   const src = read('src/components/FlagMapScreen.tsx')
-  for (const u of [...AFRICA, ...ASIA].filter(u => u.cod)) {
+  for (const u of [...AFRICA, ...ASIA, ...OCEANIA].filter(u => u.cod)) {
     const licence = u.cod.licence ? `, "${u.cod.licence}"` : ''
     assert.match(src, new RegExp(`${u.id.toUpperCase()}: \\["${u.cod.source.replace(/[()]/g, '\\$&')}", "${u.cod.file.slice(0, 3)}"${licence}\\]`), u.id)
   }
@@ -718,6 +729,125 @@ test("Japan: 47 prefectures (MLIT's, their union), then their 1,741 municipaliti
   // Most have their own flag.
   const flagged = [...all.values()].filter(a => a.p.f).length
   assert.ok(flagged > 1400, `${flagged} municipalities in their flags`)
+})
+
+test('Oceania on the first level: every country and territory, each in its national flag; Antarctica plain', () => {
+  const areas = areasOf(geo('countries.json'))
+  const at = id => areas.find(a => a.p.id === id)
+  // The UN's 14 Oceanian members, the territories the app's own lists have, and the far south.
+  const COUNTRIES = ['au', 'nz', 'pg', 'fj', 'sb', 'vu', 'ws', 'to', 'ki', 'tv', 'nr', 'mh', 'fm', 'pw']
+  const TERRITORIES = ['nc', 'pf', 'wf', 'ck', 'nu', 'tk', 'nf', 'pn', 'as', 'gu', 'mp', 'cx', 'cc', 'hm', 'bv']
+  for (const id of [...COUNTRIES, ...TERRITORIES]) assert.ok(at(id)?.p.f, `${id}: in its flag`)
+  // Guam, American Samoa and the Northern Marianas in their own flags (the US's states are only the 50 and DC).
+  for (const id of ['gu', 'as', 'mp']) assert.notEqual(at(id).p.f, at('us').p.f, id)
+  // Wallis and Futuna flies France's; the Cocos (Keeling) Islands and Heard Island Australia's; Bouvet Island Norway's.
+  assert.equal(at('wf').p.f, at('fr').p.f)
+  for (const id of ['cc', 'hm']) assert.equal(at(id).p.f, at('au').p.f, id)
+  assert.equal(at('bv').p.f, at('no').p.f)
+  // Antarctica: one plain area, no flag, no divisions (no claim drawn).
+  assert.equal(at('aq').p.f, undefined)
+  assert.equal(at('aq').p.k, undefined)
+  assert.ok(contains(at('aq'), 123.3, -75.1), 'Concordia Station, on the plateau')
+  // Every capital in its country, the Pacific's on either side of 180° where they are.
+  // (An atoll's islets are a few hundred metres across: a capital on one is on, or within a few kilometres of, its outline.)
+  for (const [id, lon, lat, where] of [['au', 149.13, -35.28, 'Canberra'], ['au', 151.21, -33.87, 'Sydney'], ['au', 147.33, -42.88, 'Hobart'],
+    ['nz', 174.78, -41.29, 'Wellington'], ['pg', 147.18, -9.44, 'Port Moresby'], ['pg', 155.49, -6.31, 'Panguna, Bougainville'], ['fj', 178.44, -18.14, 'Suva'],
+    ['sb', 159.95, -9.43, 'Honiara'], ['vu', 168.32, -17.74, 'Port Vila'], ['nc', 166.45, -22.27, 'Nouméa'], ['pw', 134.48, 7.34, 'Koror'],
+    ['fm', 158.21, 6.96, 'Pohnpei'], ['gu', 144.75, 13.47, 'Hagåtña'], ['mp', 145.75, 15.19, 'Saipan'], ['mh', 171.27, 7.09, 'Majuro'],
+    ['nr', 166.93, -0.53, 'Nauru'], ['ki', 172.98, 1.35, 'South Tarawa'], ['tv', 179.2, -8.52, 'Funafuti'], ['ws', -171.76, -13.83, 'Apia'],
+    ['to', -175.2, -21.14, "Nuku'alofa"], ['as', -170.7, -14.28, 'Pago Pago'], ['wf', -176.18, -13.28, 'Mata-Utu'], ['nu', -169.87, -19.06, 'Alofi'],
+    ['ck', -159.78, -21.23, 'Rarotonga'], ['pf', -149.43, -17.65, 'Tahiti'], ['nf', 167.95, -29.04, 'Norfolk Island'], ['cx', 105.63, -10.48, 'Christmas Island'],
+    ['hm', 73.5, -53.1, 'Heard Island'], ['bv', 3.4, -54.42, 'Bouvet Island']]) {
+    assert.ok(near(at(id), lon, lat), `${where}: ${id}`)
+  }
+  // Across 180°: Fiji, New Zealand and Kiribati each in one piece, carried east to the side their capital is
+  // on; nothing of theirs at the map's far west edge.
+  // (The Chatham Islands, under 1,000 km², are too small to keep at this level beside New Zealand: its divisions show them.)
+  for (const [id, lon, lat, where] of [['fj', -178.82, -18.23, 'Lakeba, in the Lau Islands'],
+    ['ki', -171.72, -2.8, 'Kanton, in the Phoenix Islands'], ['ki', -157.4, 1.87, 'Kiritimati, in the Line Islands']]) {
+    assert.ok(near(at(id), lon + 360, lat), `${where}: ${id}, east of 180°`)
+    assert.ok(!near(at(id), lon, lat), `${where}: not at the far west edge`)
+  }
+  for (const id of ['fj', 'nz', 'ki', 'ru']) {
+    const b = boxOf(at(id))
+    assert.ok(b[0] > 0, `${id}: all of it in the east`)
+  }
+  const fj = boxOf(at('fj')), ki = boxOf(at('ki')), nz = boxOf(at('nz'))
+  assert.ok(fj[2] - fj[0] < 100, 'Fiji: one compact group, not split across the map')
+  assert.ok(nz[2] - nz[0] < 400, 'New Zealand with the Chathams beside it')
+  // The US is still the one carried west (the Aleutians), and Russia's Chukotka east: no one meets them.
+  const us = areas.filter(a => a.p.id === 'us').map(boxOf)
+  assert.ok(Math.min(...us.map(b => b[0])) < equalEarth(-180, 52)[0], "Alaska's western Aleutians past 180°W")
+  // Tonga, Samoa, Wallis and Futuna and Tuvalu lie wholly on one side: where they are.
+  for (const id of ['to', 'ws', 'wf', 'as', 'nu', 'tk', 'ck', 'pf', 'pn']) assert.ok(boxOf(at(id))[2] < 0, `${id}: west of 0°, in its true place`)
+  assert.ok(boxOf(at('tv'))[0] > 0)
+  // The whole map is the world: from the Line Islands carried east to Samoa and Tonga in the west, and down to the South Pole.
+  const world = areas.map(boxOf).reduce((b, r) => [Math.min(b[0], r[0]), Math.min(b[1], r[1]), Math.max(b[2], r[2]), Math.max(b[3], r[3])])
+  assert.ok(world[2] >= ki[2] && world[3] > equalEarth(0, -89)[1], 'the world box takes in every island and Antarctica')
+  // Every UN member: all 193, and Palestine, Taiwan, Kosovo and the Vatican.
+  const UN193 = new Set(read('src/data/capitals.ts').match(/code: "[A-Z]{2}"/g).map(m => m.slice(7, 9).toLowerCase()))
+  const missing = [...UN193].filter(c => !areas.some(a => a.p.id === c))
+  assert.deepEqual(missing, [], 'every country in the app has its area')
+})
+
+test("Oceania's divisions: today's, from Natural Earth and OCHA, and a tap deeper in the Marshall Islands", () => {
+  const level = rel => areasOf(checkLevel(rel, { flagOf: p => MANIFEST[p.id]?.file ?? null })).map(a => a.p)
+  const count = (rel, n, what) => { const l = level(rel); assert.equal(l.length, n, `${rel}: ${what}`); return l }
+  const nz = count('a1/nz.json', 23, "New Zealand's 16 regions, the Chatham Islands and the six outlying island groups")
+  for (const id of ['NZ-AUK', 'NZ-CAN', 'NZ-CIT', 'NZ-MWT']) assert.ok(nz.some(p => p.id === id), id)
+  assert.equal(nz.find(p => p.id === 'NZ-MWT').n, 'Manawatū-Whanganui')
+  // The Chatham Islands, across 180°, carried east beside the rest.
+  const chatham = areasOf(geo('a1/nz.json')).find(a => a.p.id === 'NZ-CIT')
+  assert.ok(near(chatham, -176.55 + 360, -43.95) && !near(chatham, -176.55, -43.95), 'the Chatham Islands east of 180°, not at the far west edge')
+  assert.ok(chatham.p.f, 'the Chatham Islands in their flag')
+  const pg = count('a1/pg.json', 22, "Papua New Guinea's 20 provinces, the capital and Bougainville (Hela and Jiwaka since 2012)")
+  for (const id of ['PG-HLA', 'PG-JWK', 'PG-NSB', 'PG-NCD']) assert.ok(pg.some(p => p.id === id), id)
+  count('a1/fj.json', 5, "Fiji's four divisions and Rotuma")
+  count('a1/sb.json', 10, "the Solomon Islands' nine provinces and Honiara")
+  count('a1/vu.json', 6, "Vanuatu's provinces")
+  count('a1/ws.json', 11, "Samoa's districts")
+  count('a1/to.json', 5, "Tonga's divisions")
+  count('a1/nr.json', 14, "Nauru's districts")
+  count('a1/pw.json', 16, "Palau's states")
+  count('a1/ki.json', 3, "Kiribati's island groups")
+  const fm = count('a1/fm.json', 4, "Micronesia's states")
+  for (const p of fm) assert.ok(p.f, `${p.n}: in its flag`)
+  // The Marshall Islands: the Ralik and Ratak chains, then their 24 municipalities (Bikini and Kili one).
+  const mh = count('a1/mh.json', 2, 'the two chains')
+  let atolls = 0
+  for (const p of mh) {
+    assert.equal(p.k, `a2/${p.id}`)
+    for (const c of level(`${p.k}.json`)) { atolls++; assert.match(c.id, /^MH-[A-Z]{3}$/); assert.equal(c.k, undefined) }
+  }
+  assert.equal(atolls, 24)
+  // Kiribati's Line Islands, across 180°, in one piece with the rest.
+  const ki = areasOf(geo('a1/ki.json'))
+  assert.ok(near(ki.find(a => a.p.id === 'KI-L'), -157.4 + 360, 1.87), 'Kiritimati in the Line Islands, carried east')
+  assert.ok(near(ki.find(a => a.p.id === 'KI-G'), 172.98, 1.35), 'Tarawa in the Gilbert Islands')
+  const ratak = areasOf(geo('a2/MH-T.json'))
+  assert.ok(near(ratak.find(a => a.p.id === 'MH-MAJ'), 171.27, 7.09), 'Majuro')
+  // Every OCHA division keeps to its country (conform.py checks the lists name every one in the file, once).
+  for (const u of OCEANIA.filter(u => u.cod)) {
+    for (const id of Object.values(u.cod.divisions).map(d => d[0])) {
+      assert.match(id, DIVISION_ID, `${u.id}: ${id}`)
+      assert.ok(id.startsWith(u.id.toUpperCase()), `${u.id}: ${id}`)
+    }
+    assert.ok(u.cod.url.startsWith('https://data.humdata.org/dataset/') && u.cod.url.endsWith(u.cod.file), `${u.id}: pinned`)
+  }
+  for (const [id, code] of Object.entries(OCEANIA_APP_CODE)) if (code) assert.ok(read('src/data/challenges.ts').includes(`code: "${code}"`), `${id}: ${code}`)
+})
+
+test("Australia: its six states and two territories in their flags, the Jervis Bay Territory, and the islands where they belong", () => {
+  const states = areasOf(checkLevel('a1/au.json', { flagOf: p => MANIFEST[p.id]?.file ?? null }))
+  assert.deepEqual(states.map(a => a.p.id).sort(), ['AU-ACT', 'AU-NSW', 'AU-NT', 'AU-QLD', 'AU-SA', 'AU-TAS', 'AU-VIC', 'AU-WA', 'AUS-1932'])
+  for (const a of states) {
+    if (a.p.id !== 'AUS-1932') assert.ok(a.p.f, `${a.p.n}: in its flag`)
+    assert.equal(a.p.k, undefined, `${a.p.n}: the last level (the LGAs have too few flags)`)
+  }
+  const at = id => states.find(a => a.p.id === id)
+  assert.ok(contains(at('AU-NSW'), 159.08, -31.55), 'Lord Howe Island is New South Wales\'s')
+  assert.ok(contains(at('AU-TAS'), 158.86, -54.62), 'Macquarie Island is Tasmania\'s')
+  assert.ok(contains(at('AU-ACT'), 149.13, -35.28), 'Canberra in the ACT')
 })
 
 test('the states: all 50 and DC, each with the state flag the app already hosts', () => {
@@ -915,7 +1045,7 @@ test('flag lookup: Massachusetts flags land on the right areas', () => {
 
 test('the map loads small: the first level alone, each deeper one on demand', () => {
   const kb = rel => fs.statSync(path.join(GEO, rel)).size / 1024
-  assert.ok(kb('countries.json') < 445, `countries.json ${kb('countries.json')} KB`)
+  assert.ok(kb('countries.json') < 480, `countries.json ${kb('countries.json')} KB`)
   for (const f of fs.readdirSync(path.join(GEO, 'a1'))) assert.ok(kb(`a1/${f}`) < (['us.json', 'ca.json', 'ru.json', 'jp.json'].includes(f) ? 350 : 250), `a1/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'jp/m'))) assert.ok(kb(`jp/m/${f}`) < 310, `jp/m/${f}`)
   for (const dir of ['a2', 'nl/m', 'ch/m']) for (const f of fs.readdirSync(path.join(GEO, dir))) assert.ok(kb(`${dir}/${f}`) < 250, `${dir}/${f}`)

@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-04",
+    title: "Flag Map: the whole world",
+    items: [
+      "Flag Map now covers the whole world. Oceania joins the Americas, Europe, Africa and Asia: Australia, New Zealand, Papua New Guinea, Fiji, Samoa, Tonga, Kiribati, Palau and every other Pacific country in its own flag, and New Caledonia, French Polynesia, Guam, American Samoa, the Cook Islands, Niue, Tokelau, Norfolk Island and Pitcairn in theirs. Antarctica is there too, as one plain area with no flag.",
+      "Fiji, New Zealand and Kiribati each stay in one piece across the 180° line: their islands beyond it sit just past the map's eastern edge, beside the rest of the country.",
+      "Tap an Oceanian country for its states, provinces, regions or districts: 161 of them, 76 in their own flag, from Australia's states and territories and New Zealand's regions to all 22 of Papua New Guinea's provinces (Hela and Jiwaka included) and Palau's 16 states. The Marshall Islands' two chains go on to their 24 atolls.",
+      "Papua New Guinea's provinces, Kiribati's island groups and the Marshall Islands' atolls come from Papua New Guinea's statistics office and the Pacific Community, through the UN's OCHA.",
+    ],
+  },
+  {
+    date: "2026-12-04",
     title: "Flag Map: Asia",
     items: [
       "Flag Map now covers Asia too: every country from Syria and Yemen to Japan and Indonesia, each in its own flag, with Taiwan, Hong Kong and Macau in theirs. Kashmir is drawn as it is held; the Golan Heights, East Jerusalem and the Siachen Glacier, whose status is disputed, are shown on their own, without a flag.",

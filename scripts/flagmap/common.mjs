@@ -259,14 +259,14 @@ export async function cbsLayer(layer) {
   return fc.features
 }
 
-// ── OCHA (much of Africa and Asia) ──────────────────────────────────────────
+// ── OCHA (much of Africa, Asia and Oceania) ─────────────────────────────────
 // The common operational datasets of administrative boundaries (COD-AB) that
 // OCHA publishes on the Humanitarian Data Exchange (data.humdata.org), each from
 // the country's own statistics or mapping office, CC BY-IGO. Each file is
-// pinned in africa.mjs and asia.mjs (`cod`): a geodatabase or shapefile,
-// zipped, that conform.py reads as it is.
+// pinned in africa.mjs, asia.mjs and oceania.mjs (`cod`): a geodatabase or
+// shapefile, zipped, that conform.py reads as it is.
 
-/** A unit's COD-AB file (africa.mjs, asia.mjs → `cod`), downloaded once into the cache. Returns its path. */
+/** A unit's COD-AB file (africa.mjs, asia.mjs, oceania.mjs → `cod`), downloaded once into the cache. Returns its path. */
 export async function hdxFile(cod) {
   const file = path.join(CACHE, 'hdx', cod.file)
   await download(cod.url, file)

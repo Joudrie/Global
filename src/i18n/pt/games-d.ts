@@ -1223,7 +1223,7 @@ const part: PackPart = {
   "Give {n} pulls": { one: "Dar {n} giro", other: "Dar {n} giros" },
   "Only your profile “sean” can give pulls; the server checks. A player holds up to {n}.": "Só o seu perfil “sean” pode dar giros; o servidor confere. Um jogador pode ter até {n}.",
 
-  // ── Flag Map (FlagMapScreen): the map of the world's flags, so far the Americas, Europe, Africa and Asia ("The World": its first breadcrumb). Divisions without a name in the app's own lists, counties, towns and municipalities keep their official names. ──
+  // ── Flag Map (FlagMapScreen): the map of the world's flags, the whole world ("The World": its first breadcrumb). Divisions without a name in the app's own lists, counties, towns and municipalities keep their official names. ──
   "The World": "Mundo",
   "Up one level": "Subir um nível",
   "Southern Patagonian Ice Field": "Campo de Gelo Patagônico Sul",
