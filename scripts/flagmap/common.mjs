@@ -34,9 +34,9 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 /** fetch, retrying politely: Wikimedia throttles shared addresses (429) in bursts. */
 export async function fetchRetry(url, init = {}) {
-  const { tries = 60, ...opts } = init
+  const { tries = 60, timeout = 180_000, ...opts } = init
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch(url, { ...opts, headers: { 'User-Agent': uaFor(url), 'Api-User-Agent': uaFor(url), ...opts.headers }, signal: AbortSignal.timeout(180_000) })
+    const res = await fetch(url, { ...opts, headers: { 'User-Agent': uaFor(url), 'Api-User-Agent': uaFor(url), ...opts.headers }, signal: AbortSignal.timeout(timeout) })
       .catch(err => ({ ok: false, status: 0, text: async () => String(err), headers: new Headers() }))
     if (res.ok) return res
     if (attempt >= tries || ![0, 429, 500, 502, 503, 504].includes(res.status)) throw new Error(`${res.status} ${url}: ${(await res.text()).slice(0, 200)}`)
@@ -86,9 +86,13 @@ const STATCAN_REST = 'https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Cartog
  *       neither source below. Not for the published map: the runner leaves it unset.
  *    2. the 2021 shapefile, downloaded once from www12.statcan.gc.ca into the cache;
  *    3. else the same layer from Statistics Canada's map service (geo.statcan.gc.ca),
- *       paged, cached as GeoJSON.
+ *       paged, cached as GeoJSON;
+ *    4. else, unless STATCAN_REQUIRE=1 (the runner sets it), the map's own
+ *       files (public/flagmap/geo/ca/), turned back into longitude and
+ *       latitude by `invert`: so a machine Statistics Canada refuses can still
+ *       re-run geo.mjs (after a merge, say) and get the Canada it already had.
  *  `geometry: false` reads only the fields. */
-export async function statcanFeatures(level, { geometry = true } = {}) {
+export async function statcanFeatures(level, { geometry = true, invert = null } = {}) {
   const { file, layer } = STATCAN[level]
   let features
   if (process.env.STATCAN_DIR) {
@@ -104,7 +108,15 @@ export async function statcanFeatures(level, { geometry = true } = {}) {
         execFileSync('unzip', ['-o', '-q', '-j', path.join(CACHE, `${file}.zip`), '-d', path.dirname(base)])
       } catch (e) {
         process.stderr.write(`statcan ${file}.zip: ${e.message.slice(0, 120)}; trying the map service\n`)
-        fs.writeFileSync(json, JSON.stringify(await restLayer(layer)))
+        try {
+          if (statcanDown) throw statcanDown
+          fs.writeFileSync(json, JSON.stringify(await restLayer(layer)))
+        } catch (e2) {
+          statcanDown = e2
+          if (process.env.STATCAN_REQUIRE || !fs.existsSync(path.join(GEO_DIR, 'ca/provinces.json'))) throw e2
+          process.stderr.write(`statcan map service: ${e2.message.slice(0, 120)}\nstatcan ${level}: Statistics Canada unreachable; reusing the map's own Canada (public/flagmap/geo/ca/)\n`)
+          return committedCanada(level, geometry ? invert : null)
+        }
       }
     }
     features = fs.existsSync(base + '.shp') ? await readShapefile(base, geometry) : JSON.parse(fs.readFileSync(json, 'utf8')).features
@@ -116,6 +128,36 @@ export async function statcanFeatures(level, { geometry = true } = {}) {
     if (!geometry) delete f.geometry
   }
   return features
+}
+
+let statcanDown = null // once both sources have failed, the other levels don't wait for them again
+
+/** A Canadian level as geo.mjs last wrote it, its fields named as in
+ *  Statistics Canada's files; with `invert` (map units → [longitude,
+ *  latitude]) its shapes too. */
+async function committedCanada(level, invert) {
+  const { feature } = await import('topojson-client')
+  const dir = { provinces: null, divisions: 'ca/d', subdivisions: 'ca/s' }[level]
+  const files = dir ? fs.readdirSync(path.join(GEO_DIR, dir)).sort().map(f => `${dir}/${f}`) : ['ca/provinces.json']
+  const [code, name] = { provinces: ['PRUID', 'PRENAME'], divisions: ['CDUID', 'CDNAME'], subdivisions: ['CSDUID', 'CSDNAME'] }[level]
+  const out = []
+  for (const rel of files) {
+    const topo = JSON.parse(fs.readFileSync(path.join(GEO_DIR, rel), 'utf8'))
+    for (const f of feature(topo, topo.objects.areas).features) {
+      let geometry = null
+      if (invert && f.geometry) {
+        const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates
+        geometry = { type: 'MultiPolygon', coordinates: polys.map(p => p.map(r => r.map(invert))) }
+      }
+      out.push({ type: 'Feature', properties: { [code]: f.properties.id.slice(2), [name]: f.properties.n }, geometry })
+    }
+  }
+  for (const f of out) {
+    const p = f.properties
+    if (p.CSDUID) p.CDUID = p.CSDUID.slice(0, 4)
+    if (p.CDUID) p.PRUID = p.CDUID.slice(0, 2)
+  }
+  return out
 }
 
 async function download(url, to) {
@@ -132,7 +174,7 @@ async function restLayer(layer) {
   const out = []
   for (let offset = 0; ; offset += 200) {
     const q = new URLSearchParams({ where: '1=1', outFields: '*', outSR: '4326', f: 'geojson', orderByFields: 'OBJECTID', resultOffset: String(offset), resultRecordCount: '200', geometryPrecision: '6' })
-    const page = await (await fetchRetry(`${STATCAN_REST}${layer}/query?${q}`, { tries: 6 })).json()
+    const page = await (await fetchRetry(`${STATCAN_REST}${layer}/query?${q}`, { tries: offset ? 6 : 2, timeout: 90_000 })).json()
     if (!page.features) throw new Error(`map service: ${JSON.stringify(page).slice(0, 200)}`)
     out.push(...page.features.map(f => ({ type: 'Feature', properties: f.properties, geometry: f.geometry })))
     process.stderr.write(`  map service layer ${layer}: ${out.length}\n`)

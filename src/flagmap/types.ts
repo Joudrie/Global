@@ -5,9 +5,9 @@ export type Box = [number, number, number, number] // minX, minY, maxX, maxY in 
 
 /** The properties of an area in public/flagmap/geo/*.json. */
 export interface AreaProps {
-  id: string               // GEOID ("25", "25017", "2501711000"), or "us"
-  n: string                // name, English, from the Census
-  k?: 1                    // has a deeper level
+  id: string               // GEOID ("25", "25017", "2501711000"), "ca" + Statistics Canada's code ("ca35", "ca3520", "ca3520005"), or "us" / "ca"
+  n: string                // name, English, from the Census or Statistics Canada
+  k?: string               // the deeper level's file, under geo/ without ".json" ("states", "c/25", "ca/s/3520")
   lp?: [number, number]    // label point
   f?: string               // flag image, relative to the site's base ("flagmap/f/….svg")
   fa?: number              // the flag's width / height
@@ -20,7 +20,8 @@ export interface AreaProps {
 export interface AreaData {
   id: string
   name: string
-  kids: boolean
+  /** The level below (its key: "c/25"), or null when this is the last level. */
+  kids: string | null
   box: Box
   label: [number, number] | null
   flag: { url: string; aspect: number; rects: [number, number, number, number][]; credit: string[] | null } | null

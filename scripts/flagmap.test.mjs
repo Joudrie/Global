@@ -1,5 +1,5 @@
-// Flag Map (components/FlagMapScreen.tsx): matching Census areas to their
-// Wikidata flags (scripts/flagmap/match.mjs), where each flag is glued, and the
+// Flag Map (components/FlagMapScreen.tsx): matching Census and Statistics
+// Canada areas to their Wikidata flags (scripts/flagmap/match.mjs), where each flag is glued, and the
 // data the screen loads (public/flagmap/, written by scripts/flagmap/flags.mjs
 // and geo.mjs).
 import test from 'node:test'
@@ -9,8 +9,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { feature } from 'topojson-client'
 import {
-  gnisKey, fips55Key, commonsFile, usableFile, buildIndex, pickFlag, matchCounty, matchTown,
-  ringBox, landmassGroups, coverRect, flagPlacement, parseFilePage, licenceOf, flagPatches,
+  gnisKey, fips55Key, sgcKey, commonsFile, usableFile, buildIndex, pickFlag, matchCounty, matchTown, matchStatcan,
+  ringBox, landmassGroups, coverRect, flagPlacement, parseFilePage, licenceOf, flagPatches, parsePrj, lccInverse,
 } from './flagmap/match.mjs'
 import { LEAVE_AT, leavesLevel, wheelFloor } from '../src/flagmap/zoom.ts'
 
@@ -54,6 +54,36 @@ test('a county matches by FIPS first, then by GNIS; a town by GNIS, then FIPS 55
   assert.deepEqual(matchTown({ STATEFP: '25', COUSUBFP: '44140', COUSUBNS: '00618325' }, by), { item: 'Q4', file: 'Flag of Needham, Massachusetts.jpg', via: 'FIPS 55' })
   // The same FIPS 55 code in another state is another place.
   assert.equal(matchTown({ STATEFP: '09', COUSUBFP: '44140', COUSUBNS: '00000001' }, by), null)
+})
+
+test('a Canadian division or subdivision matches by its Statistics Canada code', () => {
+  assert.equal(sgcKey('3520005'), '3520005')
+  assert.equal(sgcKey('2021A00053520005'), '3520005', 'a 2021 DGUID')
+  assert.equal(sgcKey('35'), '35')
+  assert.equal(sgcKey('123'), '', 'no level has 3 digits')
+  const by = buildIndex([
+    row('sgc', 'Q172', '3520', 'Flag of Toronto, Canada.svg'),
+    row('sgc', 'Q340', '2466023', 'Flag of Montreal.svg'),
+    row('sgc', 'Q1', '2466', 'Flag A.svg'),
+    row('sgc', 'Q2', '2466', 'Flag B.svg'),
+  ])
+  assert.deepEqual(matchStatcan('3520', by), { item: 'Q172', file: 'Flag of Toronto, Canada.svg', via: 'SGC' })
+  assert.deepEqual(matchStatcan('2466023', by), { item: 'Q340', file: 'Flag of Montreal.svg', via: 'SGC' })
+  assert.equal(matchStatcan('2466', by), null, 'two items that disagree: no flag')
+  assert.equal(matchStatcan('3520005', by), null, 'a division\'s code is not its city\'s')
+})
+
+test("Statistics Canada's Lambert files come back to longitude and latitude", () => {
+  // EPSG:3347 (the 2021 files) and EPSG:3978; expected values from PROJ.
+  const wkt = 'PROJCS["NAD_1983_Statistics_Canada_Lambert",GEOGCS["GCS_North_American_1983",DATUM["D_North_American_1983",SPHEROID["GRS_1980",6378137.0,298.257222101]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Lambert_Conformal_Conic"],PARAMETER["False_Easting",6200000.0],PARAMETER["False_Northing",3000000.0],PARAMETER["Central_Meridian",-91.86666666666666],PARAMETER["Standard_Parallel_1",49.0],PARAMETER["Standard_Parallel_2",77.0],PARAMETER["Latitude_Of_Origin",63.390675],UNIT["Meter",1.0]]'
+  const inv = lccInverse(parsePrj(wkt))
+  const near = ([x, y], [lon, lat]) => assert.ok(Math.abs(x - lon) < 1e-6 && Math.abs(y - lat) < 1e-6, `${x}, ${y} vs ${lon}, ${lat}`)
+  near(inv([7225147.84, 928393.47]), [-79.38, 43.65])       // Toronto
+  near(inv([4018447.831, 2003423.832]), [-123.1, 49.25])    // Vancouver
+  near(inv([6548791.49, 5176822.465]), [-68.5, 82.5])       // Ellesmere Island
+  const atlas = lccInverse({ a: 6378137, rf: 298.257222101, lat1: 49, lat2: 77, lat0: 49, lon0: -95, x0: 0, y0: 0 })
+  near(atlas([2971104.124, 865451.571]), [-52.7, 47.56])    // St. John's
+  assert.equal(parsePrj('GEOGCS["GCS_WGS_1984"]'), null, 'already longitude and latitude')
 })
 
 test('a Commons file page gives its file, licence and author; only free licences pass', () => {
@@ -101,9 +131,10 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
   const entries = Object.entries(MANIFEST)
   assert.ok(entries.length > 0, 'scripts/flagmap/flags.json is empty: run scripts/flagmap/flags.mjs')
   const files = new Set()
+  const KIND = { 5: 'county', 10: 'town', 6: 'division', 9: 'subdivision' }
   for (const [geoid, m] of entries) {
-    assert.match(geoid, /^\d{5}$|^\d{10}$/, geoid)
-    assert.equal(m.kind, geoid.length === 5 ? 'county' : 'town', geoid)
+    assert.match(geoid, /^\d{5}$|^\d{10}$|^ca\d{4}$|^ca\d{7}$/, geoid)
+    assert.equal(m.kind, KIND[geoid.length], geoid)
     assert.match(m.file, /^(flagmap\/f\/[0-9a-f]{16}|cf\/[0-9a-f]{16}|flags\/[a-z0-9/-]+)\.(svg|png|jpg|gif|webp)$/, geoid)
     const file = path.join(ROOT, 'public', m.file)
     assert.ok(fs.existsSync(file) && fs.statSync(file).size > 100, `${geoid}: ${m.file} is missing`)
@@ -111,7 +142,7 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
     assert.match(m.commons, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, geoid)
     assert.match(m.licence, /^(Public domain|CC0|CC BY(-SA)? [\d.]+( [A-Za-z-]+)?)$/, `${geoid}: licence ${m.licence}`)
     assert.match(m.wikidata, /^Q\d+$/, geoid)
-    assert.ok(['FIPS', 'GNIS', 'FIPS 55'].includes(m.via), geoid)
+    assert.ok((geoid.startsWith('ca') ? ['SGC'] : ['FIPS', 'GNIS', 'FIPS 55']).includes(m.via), geoid)
     files.add(path.basename(m.file))
   }
   // Nothing in public/flagmap/f/ that no area uses.
@@ -161,13 +192,19 @@ function checkAreas(rel, list, flagOf) {
   }
 }
 
-test('the nation: the lower 48, Alaska and Hawaii, each with the US flag', () => {
-  const topo = checkLevel('us.json', { flagOf: () => 'cf/85882d260fbabfc3.svg' })
+test('the first level: the United States (the lower 48, Alaska, Hawaii) and Canada, each with its flag', () => {
+  const topo = checkLevel('na.json', { flagOf: p => (p.id === 'ca' ? 'cf/f5d4a857364ea888.svg' : 'cf/85882d260fbabfc3.svg') })
   const areas = areasOf(topo)
-  assert.equal(areas.length, 3)
-  assert.ok(areas.every(a => a.p.id === 'us' && a.p.k === 1))
+  assert.deepEqual(areas.map(a => [a.p.id, a.p.k]), [['us', 'states'], ['us', 'states'], ['us', 'states'], ['ca', 'ca/provinces']])
   // Hawaii's islands each carry their own flag.
   assert.ok(areas[2].p.fr.length >= 4, `Hawaii: ${areas[2].p.fr.length} flags`)
+  // Alaska is where it is, next to the Yukon: west of Canada and north of the lower 48, touching Canada.
+  const box = a => a.polys.reduce((b, p) => { const r = ringBox(p[0]); return [Math.min(b[0], r[0]), Math.min(b[1], r[1]), Math.max(b[2], r[2]), Math.max(b[3], r[3])] }, [Infinity, Infinity, -Infinity, -Infinity])
+  const [l48, ak, , ca] = areas.map(box)
+  assert.ok(ak[3] < l48[1] + (l48[3] - l48[1]) * 0.2, 'Alaska is north of the lower 48')
+  assert.ok(ak[2] > ca[0] && ak[0] < ca[0], "Alaska's east reaches Canada's west")
+  assert.ok(ca[3] > l48[1] && ca[1] < l48[1], 'Canada is north of the lower 48')
+  assert.equal(fs.existsSync(path.join(GEO, 'us.json')), false, 'the old first level is gone')
 })
 
 test('the states: all 50 and DC, each with the state flag the app already hosts', () => {
@@ -176,7 +213,7 @@ test('the states: all 50 and DC, each with the state flag the app already hosts'
   assert.deepEqual(areas.map(a => a.p.id).sort(), [...STATE_FIPS].sort())
   for (const { p } of areas) {
     assert.match(p.f, /^(flags\/wm|cf)\//, `${p.n}: reuses the app's state flag`)
-    assert.equal(p.k, p.id === '11' ? undefined : 1, `${p.n}: has counties`)
+    assert.equal(p.k, p.id === '11' ? undefined : `c/${p.id}`, `${p.n}: has counties`)
   }
   assert.equal(areas.find(a => a.p.id === '48').p.f, 'flags/wm/flag-of-texas.svg')
 })
@@ -187,7 +224,7 @@ test('counties: one file per state, flags from flags.json and nothing else', () 
     const topo = checkLevel(`c/${st}.json`, { flagOf: p => MANIFEST[p.id]?.file ?? null })
     for (const { p } of areasOf(topo)) {
       assert.ok(p.id.startsWith(st) && p.id.length === 5, p.id)
-      assert.equal(p.k, TOWN_STATES.includes(st) ? 1 : undefined, `${p.id}: towns`)
+      assert.equal(p.k, TOWN_STATES.includes(st) ? `t/${p.id}` : undefined, `${p.id}: towns`)
     }
   }
 })
@@ -199,6 +236,35 @@ test('towns: a file for every county of the town states', () => {
       for (const { p } of areasOf(topo)) assert.ok(p.id.startsWith(c.id) && p.id.length === 10, p.id)
     }
   }
+})
+
+test("Canada: 13 provinces and territories with their flags, then census divisions, then subdivisions", () => {
+  const PR = ['10', '11', '12', '13', '24', '35', '46', '47', '48', '59', '60', '61', '62']
+  const topo = checkLevel('ca/provinces.json', { flagOf: p => p.f })
+  const provinces = areasOf(topo).map(a => a.p)
+  assert.deepEqual(provinces.map(p => p.id), PR.map(c => 'ca' + c))
+  for (const p of provinces) {
+    assert.match(p.f, /^flags\/wm\/flag-of-/, `${p.n}: reuses the app's province flag`)
+    assert.match(p.fc[0], /^https:\/\/commons\.wikimedia\.org\/wiki\/File:Flag_of_(the_)?[A-Z]/, `${p.n}: credit`)
+    assert.match(p.fc[1], /^(Public domain|CC0|CC BY)/, `${p.n}: licence`)
+    assert.equal(p.k, `ca/d/${p.id.slice(2)}`)
+  }
+  assert.equal(provinces.find(p => p.id === 'ca24').n, 'Quebec')
+  let divisions = 0, subdivisions = 0
+  for (const pr of PR) {
+    for (const { p: d } of areasOf(checkLevel(`ca/d/${pr}.json`, { flagOf: p => MANIFEST[p.id]?.file ?? null }))) {
+      divisions++
+      assert.match(d.id, new RegExp(`^ca${pr}\\d{2}$`), d.id)
+      assert.equal(d.k, `ca/s/${d.id.slice(2)}`, `${d.n}: its municipalities`)
+      for (const { p } of areasOf(checkLevel(`${d.k}.json`, { flagOf: p => MANIFEST[p.id]?.file ?? null }))) {
+        subdivisions++
+        assert.ok(p.id.startsWith(d.id) && p.id.length === 9, p.id)
+        assert.equal(p.k, undefined, `${p.n}: the last level`)
+      }
+    }
+  }
+  assert.ok(divisions >= 290 && divisions <= 300, `${divisions} census divisions`)
+  assert.ok(subdivisions >= 5000 && subdivisions <= 5300, `${subdivisions} census subdivisions`)
 })
 
 test('layers: an area without a flag shows its topmost flagged descendants', () => {
@@ -233,9 +299,22 @@ test('layers in the data: each state carries the flagged towns of its unflagged 
       assert.equal(p.k, undefined, `${p.n}: a patch is not a level`)
     }
   }
-  // Towns and states have nothing showing through today (towns have no level
-  // below; every state has a flag).
+  // Canada's census divisions likewise carry the flagged municipalities of their unflagged divisions.
+  for (const f of fs.readdirSync(path.join(GEO, 'ca/d'))) {
+    const topo = geo(`ca/d/${f}`)
+    const want = []
+    for (const { p: d } of areasOf(topo)) {
+      if (d.f) continue
+      for (const { p } of areasOf(geo(`${d.k}.json`))) if (p.f) want.push(`${p.id}<${d.id}`)
+    }
+    assert.deepEqual(patchesOf(topo).map(({ p }) => `${p.id}<${p.p}`).sort(), want.sort(), `ca/d/${f} patches`)
+  }
+  // Towns, municipalities, states and provinces have nothing showing through
+  // today (towns and municipalities have no level below; every state and
+  // province has a flag).
   assert.equal(geo('states.json').objects.patches, undefined)
+  assert.equal(geo('ca/provinces.json').objects.patches, undefined)
+  for (const f of fs.readdirSync(path.join(GEO, 'ca/s'))) assert.equal(geo(`ca/s/${f}`).objects.patches, undefined, f)
   for (const f of fs.readdirSync(path.join(GEO, 't'))) assert.equal(geo(`t/${f}`).objects.patches, undefined, f)
   // Massachusetts: Boston, Cambridge, Worcester and Springfield show in their counties.
   const ma = Object.fromEntries(patchesOf(geo('c/25.json')).map(({ p }) => [p.n, p.p]))
@@ -280,10 +359,13 @@ test('flag lookup: Massachusetts flags land on the right areas', () => {
 
 test('the map loads small: the first level alone, each deeper one on demand', () => {
   const kb = rel => fs.statSync(path.join(GEO, rel)).size / 1024
-  assert.ok(kb('us.json') < 80, `us.json ${kb('us.json')} KB`)
+  assert.ok(kb('na.json') < 105, `na.json ${kb('na.json')} KB`)
   assert.ok(kb('states.json') < 350, `states.json ${kb('states.json')} KB`)
+  assert.ok(kb('ca/provinces.json') < 350, `ca/provinces.json ${kb('ca/provinces.json')} KB`)
   for (const f of fs.readdirSync(path.join(GEO, 'c'))) assert.ok(kb(`c/${f}`) < 250, `c/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 't'))) assert.ok(kb(`t/${f}`) < 60, `t/${f}`)
+  for (const f of fs.readdirSync(path.join(GEO, 'ca/d'))) assert.ok(kb(`ca/d/${f}`) < 250, `ca/d/${f}`)
+  for (const f of fs.readdirSync(path.join(GEO, 'ca/s'))) assert.ok(kb(`ca/s/${f}`) < 105, `ca/s/${f}`)
   // The screen is its own chunk: nothing else imports it or the engine.
   assert.match(read('src/App.tsx'), /const FlagMapScreen = lazy\(\(\) => import\("\.\/components\/FlagMapScreen"\)\)/)
   for (const dir of ['src/components', 'src/ui', 'src/utils', 'src/data']) {
@@ -305,4 +387,8 @@ test('Flag Map is a tool on Play, next to Flag Studio', async () => {
   assert.match(read('src/App.tsx'), /screen === "flagmap"/)
   assert.match(read('src/components/icons.tsx'), /flagmap: \w+/)
   assert.match(read('src/components/GamePoster.tsx'), /case "flagmap":/)
+  // The tile shows both countries, each in its own flag.
+  const { FLAG_MAP_PARTS } = await import(path.join(ROOT, 'src/data/flagMapPoster.ts'))
+  assert.deepEqual([...new Set(FLAG_MAP_PARTS.map(p => p.flag))].sort(), ['ca', 'us'])
+  assert.ok(read('src/data/flagMapPoster.ts').length < 8000, 'the tile art stays small')
 })

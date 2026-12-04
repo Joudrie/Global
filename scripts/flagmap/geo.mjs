@@ -137,6 +137,19 @@ function place(topo, obj, flagOf) {
   })
 }
 
+/** Size budgets in KB, so every file loads quickly on a phone: a level whose
+ *  build comes out bigger is rebuilt with less detail until it fits.
+ *  (Coastlines like British Columbia's or the Arctic islands would otherwise
+ *  outweigh a whole state.) */
+const BUDGET = { 'na.json': 100, 'states.json': 330, 'ca/provinces.json': 330, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100 }
+/** finish(build(…)) at the most detail that fits the budget, giving up at a third of the detail. */
+function fitted(budget, features, detail, patches, flagOf) {
+  for (let d = detail, tries = 0; ; d *= 0.8, tries++) {
+    const topo = finish(build(features, d, patches), flagOf)
+    if (JSON.stringify(topo).length <= budget * 1024 || tries >= 5) return topo
+  }
+}
+
 const write = (rel, topo) => {
   const file = path.join(GEO_DIR, rel)
   fs.mkdirSync(path.dirname(file), { recursive: true })
@@ -217,8 +230,9 @@ for (const st of STATE_FIPS) {
 for (const list of [...countiesOf.values(), ...townsOf.values()]) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
 
 // ── Canada: census divisions and subdivisions ───────────────────────────────
+const invert = xy => northAmerica.invert(xy) // only for reusing the map's own Canada (common.mjs)
 const subdivisionsOf = new Map() // CDUID → subdivision nodes
-for (const f of (await statcanFeatures('subdivisions')).filter(f => f.geometry)) {
+for (const f of (await statcanFeatures('subdivisions', { invert })).filter(f => f.geometry)) {
   const p = f.properties
   const g = project(f, 'ca')
   g.properties = { id: 'ca' + p.CSDUID, n: p.CSDNAME }
@@ -227,7 +241,7 @@ for (const f of (await statcanFeatures('subdivisions')).filter(f => f.geometry))
 }
 for (const list of subdivisionsOf.values()) list.sort((a, b) => byId(a.feature, b.feature))
 const divisionsOf = new Map() // PRUID → division nodes
-for (const f of (await statcanFeatures('divisions')).filter(f => f.geometry)) {
+for (const f of (await statcanFeatures('divisions', { invert })).filter(f => f.geometry)) {
   const p = f.properties
   const g = project(f, 'ca')
   g.properties = { id: 'ca' + p.CDUID, n: p.CDNAME, k: subdivisionsOf.has(p.CDUID) ? `ca/s/${p.CDUID}` : undefined }
@@ -236,6 +250,8 @@ for (const f of (await statcanFeatures('divisions')).filter(f => f.geometry)) {
 }
 for (const list of divisionsOf.values()) list.sort((a, b) => byId(a.feature, b.feature))
 for (const list of [...divisionsOf.values(), ...subdivisionsOf.values()]) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
+
+const provinceFiles = (await statcanFeatures('provinces', { invert })).filter(f => f.geometry)
 
 // ── states and provinces ────────────────────────────────────────────────────
 // Everything is read; the output starts afresh, so no file outlives its area.
@@ -252,10 +268,10 @@ const stateFeatures = states.map(f => {
 for (const s of stateFeatures) if (!stateFlag.has(s.properties.n)) throw new Error(`no state flag: ${s.properties.n}`)
 // Every state has a flag, so nothing shows through today; the rule still applies.
 const stateNodes = stateFeatures.map(g => node(g, stateFlag.get(g.properties.n), countiesOf.get(g.properties.id) ?? []))
-sizes['states.json'] = write('states.json', finish(build(stateFeatures, 1.5, patchesOf(stateNodes)),
+sizes['states.json'] = write('states.json', fitted(BUDGET['states.json'], stateFeatures, 1.5, patchesOf(stateNodes),
   p => (p.id.length === 2 ? stateFlag.get(p.n) : flagById.get(p.id)) ?? null))
 
-const provinceFeatures = (await statcanFeatures('provinces')).filter(f => f.geometry).map(f => {
+const provinceFeatures = provinceFiles.map(f => {
   const p = f.properties
   const g = project(f, 'ca')
   g.properties = { id: 'ca' + p.PRUID, n: p.PRENAME, k: divisionsOf.has(p.PRUID) ? `ca/d/${p.PRUID}` : undefined }
@@ -265,7 +281,7 @@ if (provinceFeatures.length !== 13) throw new Error(`${provinceFeatures.length} 
 for (const s of provinceFeatures) if (!provinceFlag.has(s.properties.n)) throw new Error(`no province flag: ${s.properties.n}`)
 // Every province and territory has a flag, so nothing shows through; the rule still applies.
 const provinceNodes = provinceFeatures.map(g => node(g, provinceFlag.get(g.properties.n), divisionsOf.get(g.properties.id.slice(2)) ?? []))
-sizes['ca/provinces.json'] = write('ca/provinces.json', finish(build(provinceFeatures, 1.5, patchesOf(provinceNodes)),
+sizes['ca/provinces.json'] = write('ca/provinces.json', fitted(BUDGET['ca/provinces.json'], provinceFeatures, 1.5, patchesOf(provinceNodes),
   p => (p.id.length === 4 ? provinceFlag.get(p.n) : flagById.get(p.id)) ?? null))
 
 // ── the first level: the United States and Canada ───────────────────────────
@@ -279,7 +295,7 @@ const caTopo = topology({ p: { type: 'FeatureCollection', features: provinceFeat
 const canada = { type: 'Feature', properties: { id: 'ca', n: 'Canada', k: 'ca/provinces' }, geometry: merge(caTopo, caTopo.objects.p.geometries) }
 const lower48 = usPart(id => id !== '02' && id !== '15'), alaska = usPart(id => id === '02')
 const nation = [lower48, alaska, usPart(id => id === '15'), canada]
-sizes['na.json'] = write('na.json', finish(build(nation, 0.5), p => (p.id === 'ca' ? CA_FLAG : US_FLAG)))
+sizes['na.json'] = write('na.json', fitted(BUDGET['na.json'], nation, 0.5, [], p => (p.id === 'ca' ? CA_FLAG : US_FLAG)))
 
 // The Play tile's art: both countries (the lower 48, Alaska and Canada) as
 // coarse outlines, each landmass with its own country's flag, as the map draws them.
@@ -288,8 +304,8 @@ sizes['na.json'] = write('na.json', finish(build(nation, 0.5), p => (p.id === 'c
   const scaled = f => ({ ...f, geometry: { type: 'MultiPolygon', coordinates: (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map(poly => poly.map(r => r.map(([x, y]) => [x * s, y * s]))) } })
   let t = topology({ a: { type: 'FeatureCollection', features: [lower48, alaska, canada].map(scaled) } }, 1e5)
   t = presimplify(t)
-  t = simplify(t, 4)
-  t = filter(t, filterWeight(t, 30, planarRingArea))
+  t = simplify(t, 24)
+  t = filter(t, filterWeight(t, 250, planarRingArea))
   const feats = feature(t, t.objects.a).features
   const all = feats.flatMap(f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates))
   const b = bboxOf([{ geometry: { coordinates: all } }])
@@ -300,7 +316,8 @@ sizes['na.json'] = write('na.json', finish(build(nation, 0.5), p => (p.id === 'c
     const flag = i === 2 ? CA_FLAG : US_FLAG
     const { groups, rects } = flagPlacement(polys.map(p => p[0]), flag.w / flag.h, 0.03)
     rects.forEach((r, gi) => {
-      const d = polys.filter((_, j) => groups[j] === gi).map(p => p.map(r => 'M' + r.map(pt).join('L') + 'Z').join('')).join('')
+      const ring = r => 'M' + r.map(pt).filter((v, k, a) => v !== a[k - 1]).join('L') + 'Z'
+      const d = polys.filter((_, j) => groups[j] === gi).map(p => p.map(ring).join('')).join('')
       parts.push({ flag: i === 2 ? 'ca' : 'us', d, rect: [r[0] - b[0], r[1] - b[1], r[2], r[3]].map(v => Math.round(v * 10) / 10) })
     })
   })
@@ -320,7 +337,7 @@ sizes['na.json'] = write('na.json', finish(build(nation, 0.5), p => (p.id === 'c
 function writeLevel(name, dir, parents, detail) {
   const c = counts[name] = { files: 0, areas: 0, flags: 0, patches: 0 }
   for (const [id, list] of parents) {
-    const topo = finish(build(list.map(n => n.feature), detail, patchesOf(list)), p => flagById.get(p.id) ?? null)
+    const topo = fitted(BUDGET[dir], list.map(n => n.feature), detail, patchesOf(list), p => flagById.get(p.id) ?? null)
     c.files++
     c.areas += list.length
     c.flags += topo.objects.areas.geometries.filter(g => g.properties.f).length

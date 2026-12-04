@@ -1,16 +1,23 @@
-// Flag Map: county and town flags from Wikidata, hosted from Wikimedia Commons.
+// Flag Map: county, town and Canadian municipal flags from Wikidata, hosted
+// from Wikimedia Commons.
 //
 //   node scripts/flagmap/flags.mjs   (behind a proxy: NODE_USE_ENV_PROXY=1)
 //
 // 1. Asks Wikidata (query.wikidata.org) for every item with a current flag
-//    image (P41) and a FIPS code (P882), GNIS id (P590) or FIPS 55 code (P774).
+//    image (P41) and a FIPS code (P882), GNIS id (P590), FIPS 55 code (P774)
+//    or Statistics Canada Geographic code (P3012).
 // 2. Matches the Census counties (all states) and county subdivisions (the
-//    states in TOWN_STATES) to them by those ids only (match.mjs).
+//    states in TOWN_STATES), and Statistics Canada's census divisions and
+//    subdivisions (common.mjs → statcanFeatures), to them by those ids only
+//    (match.mjs).
 // 3. Reads each file's licence and author from its Commons page, skips
 //    anything that isn't public domain or Creative Commons, and downloads the
 //    rest into public/flagmap/f/ (a very big file as a 1280px PNG thumbnail).
-// 4. Writes scripts/flagmap/flags.json: per Census GEOID, the hosted file, its
-//    size, the Commons page, licence and author, and the Wikidata item.
+//    The pages of the app's own province and national flags are read too, so
+//    commons.json has their licences for geo.mjs's credits.
+// 4. Writes scripts/flagmap/flags.json: per Census GEOID (or "ca" + Statistics
+//    Canada code), the hosted file, its size, the Commons page, licence and
+//    author, and the Wikidata item.
 // Then run scripts/flagmap/geo.mjs, which reads it.
 //
 // Safe to re-run, and meant to be: Wikimedia throttles shared cloud addresses
@@ -23,9 +30,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import shapefile from 'shapefile'
-import { ROOT, MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, fetchRetry, cached, cachedJson, censusFile, imageSize, sleep } from './common.mjs'
+import { ROOT, MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, fetchRetry, cached, cachedJson, censusFile, statcanFeatures, imageSize, sleep } from './common.mjs'
 import { canonName } from '../flags/cf/common.mjs'
-import { buildIndex, matchCounty, matchTown, parseFilePage, licenceOf } from './match.mjs'
+import { buildIndex, matchCounty, matchTown, matchStatcan, parseFilePage, licenceOf } from './match.mjs'
 
 const SPARQL = 'https://query.wikidata.org/sparql'
 const THUMB_W = 1280
@@ -50,7 +57,7 @@ SELECT ?item ?id ?flag ?rank WHERE {
 
 async function wikidataRows() {
   const rows = []
-  for (const [kind, prop] of [['fips', 'P882'], ['gnis', 'P590'], ['f55', 'P774']]) {
+  for (const [kind, prop] of [['fips', 'P882'], ['gnis', 'P590'], ['f55', 'P774'], ['sgc', 'P3012']]) {
     const b = await sparql(flagQuery(prop))
     process.stderr.write(`wikidata ${prop}: ${b.length} rows\n`)
     for (const x of b) rows.push({ kind, item: x.item.value.replace(/^.*\//, ''), id: x.id.value, flag: x.flag.value, rank: x.rank.value })
@@ -177,9 +184,21 @@ for (const st of TOWN_STATES) {
     if (m) wanted.push({ geoid: p.GEOID, name: `${p.NAME}, ${p.STUSPS}`, kind: 'town', ...m })
   }
 }
-process.stderr.write(`matched ${wanted.filter(w => w.kind === 'county').length} counties, ${wanted.filter(w => w.kind === 'town').length} towns\n`)
+// Canada: census divisions ("ca3520") and subdivisions ("ca3520005").
+for (const [level, kind, code, name] of [['divisions', 'division', 'CDUID', 'CDNAME'], ['subdivisions', 'subdivision', 'CSDUID', 'CSDNAME']]) {
+  for (const { properties: p } of await statcanFeatures(level, { geometry: false })) {
+    const m = matchStatcan(p[code], by)
+    if (m) wanted.push({ geoid: 'ca' + p[code], name: p[name], kind, ...m })
+  }
+}
+const count = k => wanted.filter(w => w.kind === k).length
+process.stderr.write(`matched ${count('county')} counties, ${count('town')} towns, ${count('division')} census divisions, ${count('subdivision')} census subdivisions\n`)
 
-const info = await commonsInfo(wanted.map(w => w.file))
+// The app's own flags the map uses (provinces, territories, the two countries): their pages only, for the credits.
+const appFiles = ['Flag of the United States.svg', 'Flag of Canada.svg',
+  ...['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador', 'the Northwest Territories', 'Nova Scotia',
+    'Nunavut', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon'].map(n => `Flag of ${n}.svg`)]
+const info = await commonsInfo([...appFiles, ...wanted.map(w => w.file)])
 fs.mkdirSync(FLAG_DIR, { recursive: true })
 const manifest = {}
 const skipped = []
@@ -205,5 +224,5 @@ for (const f of fs.readdirSync(FLAG_DIR)) if (!used.has(f)) fs.rmSync(path.join(
 
 fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 1) + '\n')
 const n = k => Object.values(manifest).filter(m => m.kind === k).length
-console.log(`flags.json: ${n('county')} counties, ${n('town')} towns; skipped ${skipped.length}`)
+console.log(`flags.json: ${n('county')} counties, ${n('town')} towns, ${n('division')} census divisions, ${n('subdivision')} census subdivisions; skipped ${skipped.length}`)
 for (const s of skipped) console.log('  skipped ' + s)
