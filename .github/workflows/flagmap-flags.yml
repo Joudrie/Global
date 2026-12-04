@@ -1,0 +1,36 @@
+# Fetches the Flag Map's county and town flags (scripts/flagmap/flags.mjs) on a
+# GitHub runner, because Wikimedia throttles shared cloud addresses. Run it by
+# hand ("Run workflow"); it pushes a branch flagmap-flags-<run> to merge.
+name: Fetch Flag Map flags
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Download flags (re-runs until nothing is left)
+        run: |
+          for i in 1 2 3 4 5 6; do
+            node scripts/flagmap/flags.mjs | tee run.log
+            grep -q "not downloaded yet" run.log || break
+            echo "Throttled; waiting 10 minutes"; sleep 600
+          done
+          rm -f run.log
+      - run: node scripts/flagmap/geo.mjs
+      - name: Push a branch with the flags
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "flagmap-flags-${GITHUB_RUN_ID}"
+          git add -A scripts/flagmap public/flagmap src
+          git commit -m "Flag Map: county and town flags fetched on a GitHub runner" || exit 0
+          git push origin "flagmap-flags-${GITHUB_RUN_ID}"
