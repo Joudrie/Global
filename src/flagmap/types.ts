@@ -12,8 +12,8 @@ export interface AreaProps {
   lp?: [number, number]    // label point
   f?: string               // flag image, relative to the site's base ("flagmap/f/….svg")
   fa?: number              // the flag's width / height
-  fr?: [number, number, number, number][] // where the flag is glued, per landmass: x, y, w, h
-  fg?: number[]            // each polygon's landmass (absent: all in the first)
+  fg?: number[]            // each polygon's landmass (absent: all in the first); the worker glues a flag to each (fit.ts)
+  // (Files built before December 2026 also carry `fr`, the flags' old rectangles: unused.)
   fc?: string[]            // credit: Commons page (after "https://commons.wikimedia.org/wiki/": "File:Flag_of_Ohio.svg"), licence, author
   p?: string               // a patch's: the id of the area it shows through
 }

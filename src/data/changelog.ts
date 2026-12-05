@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-04",
+    title: "Flag Map: thinner borders and whole flags",
+    items: [
+      "Borders on Flag Map are now faint and thin out as you zoom out, so small countries like the Netherlands, Switzerland, Costa Rica and the Caribbean islands show their flags instead of a dark outline. Zoom in and the borders between states, counties and towns come back.",
+      "Each flag now stretches to fit its land, within limits, so you see the whole flag: Russia shows its white, blue and red stripes, and Canada its maple leaf. Far-off islands no longer pull a country's flag off its mainland.",
+    ],
+  },
+  {
+    date: "2026-12-04",
     title: "Flag Map: the whole world",
     items: [
       "Flag Map now covers the whole world. Oceania joins the Americas, Europe, Africa and Asia: Australia, New Zealand, Papua New Guinea, Fiji, Samoa, Tonga, Kiribati, Palau and every other Pacific country in its own flag, and New Caledonia, French Polynesia, Guam, American Samoa, the Cook Islands, Niue, Tokelau, Norfolk Island and Pitcairn in theirs. Antarctica is there too, as one plain area with no flag.",

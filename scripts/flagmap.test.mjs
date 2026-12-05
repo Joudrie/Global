@@ -11,10 +11,11 @@ import { fileURLToPath } from 'node:url'
 import { feature } from 'topojson-client'
 import {
   gnisKey, fips55Key, sgcKey, ibgeKey, cbsKey, bfsKey, isoKey, qid, commonsFile, usableFile, buildIndex, pickFlag, matchCounty, matchTown, matchStatcan,
-  matchWikidata, matchIbge, matchIso, matchCbs, matchBfs, matchDantai, dantaiKey, ringBox, landmassGroups, coverRect, flagPlacement, parseFilePage, licenceOf, flagPatches,
+  matchWikidata, matchIbge, matchIso, matchCbs, matchBfs, matchDantai, dantaiKey, ringBox, landmassGroups, flagPlacement, parseFilePage, licenceOf, flagPatches,
   parsePrj, lccInverse, lv95Inverse, equalEarth,
 } from './flagmap/match.mjs'
 import { LEAVE_AT, leaveBase, leavesLevel, zoomFloor, isMouseWheel } from '../src/flagmap/zoom.ts'
+import { fitRect, flagRects, mainBox, WIDEN, NARROW } from '../src/flagmap/fit.ts'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
@@ -203,22 +204,71 @@ test('an item with several current flags gives its preferred one', () => {
   assert.equal(pickFlag([...by.fips.get('06059')][0]), 'Flag of Orange County, California.svg')
 })
 
-test('a flag is glued to each landmass: covering it, at its own proportions', () => {
+test('a flag is glued to each landmass: stretched to fit it, within limits, then covering it', () => {
   const box = [10, 20, 110, 70] // 100 × 50
-  for (const aspect of [1.5, 2, 3]) {
-    const [x, y, w, h] = coverRect(box, aspect)
-    assert.ok(Math.abs(w / h - aspect) < 1e-9, 'proportions kept')
-    assert.ok(x <= 10 && y <= 20 && x + w >= 110 - 1e-9 && y + h >= 70 - 1e-9, 'covers the land')
-    assert.ok(Math.abs(w - 100) < 1e-9 || Math.abs(h - 50) < 1e-9, 'no bigger than it needs to be')
+  const near = (a, b) => Math.abs(a - b) < 1e-9
+  // Within the limits, the flag fits the box exactly, whatever its proportions.
+  for (const aspect of [1.5, 2, 3]) assert.deepEqual(fitRect(box, aspect).map(v => Math.round(v * 1e9) / 1e9), [10, 20, 100, 50], `${aspect}`)
+  // Past them, it's stretched as far as allowed and covers the box, centred.
+  for (const [b, aspect, shown] of [[[0, 0, 400, 50], 1.5, 1.5 * WIDEN], [[0, 0, 10, 100], 1.5, 1.5 / NARROW]]) {
+    const [x, y, w, h] = fitRect(b, aspect)
+    assert.ok(near(w / h, shown), `${aspect} → ${w / h}`)
+    assert.ok(x <= b[0] && y <= b[1] && x + w >= b[2] - 1e-9 && y + h >= b[3] - 1e-9, 'covers the land')
+    assert.ok(near(w, b[2] - b[0]) || near(h, b[3] - b[1]), 'no bigger than it needs to be')
+    assert.ok(near(x + w / 2, (b[0] + b[2]) / 2) && near(y + h / 2, (b[1] + b[3]) / 2), 'centred')
   }
+  // The box is the main body: a far-flung islet doesn't pull it away.
+  const sq = (x, y, s) => [[[x, y], [x + s, y], [x + s, y + s], [x, y + s], [x, y]]]
+  assert.deepEqual(mainBox([sq(0, 0, 100)], 0), [0, 0, 100, 100])
+  const [, y0] = mainBox([sq(0, 0, 100), sq(40, -30, 2)])
+  assert.ok(y0 > -1, `islet left out: ${y0}`)
   // Two islands far apart get a flag each; a chain of near ones shares one.
   assert.deepEqual(landmassGroups([[0, 0, 10, 10], [100, 0, 110, 10]], 0.03), [0, 1])
   assert.deepEqual(landmassGroups([[0, 0, 10, 10], [10.5, 0, 20, 10], [20.5, 0, 30, 10]], 0.03), [0, 0, 0])
-  const ring = (x, y) => [[x, y], [x + 10, y], [x + 10, y + 10], [x, y + 10], [x, y]]
-  assert.deepEqual(ringBox(ring(5, 5)), [5, 5, 15, 15])
-  const { groups, rects } = flagPlacement([ring(0, 0), ring(200, 0)], 1.5, 0.03)
+  assert.deepEqual(ringBox(sq(5, 5, 10)[0]), [5, 5, 15, 15])
+  const { groups, rects } = flagPlacement([sq(0, 0, 10), sq(200, 0, 10)], 1.5, 0.03)
   assert.deepEqual(groups, [0, 1])
   assert.equal(rects.length, 2)
+  assert.deepEqual(flagRects([sq(0, 0, 10), sq(200, 0, 10)], groups, 1.5), rects)
+})
+
+/** The share of land in each ninth of a flag's rectangle (rows top to bottom), sampled. */
+function ninths(polys, [x, y, w, h]) {
+  const inRing = (r, px, py) => { let o = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > py) !== (r[j][1] > py) && px < (r[j][0] - r[i][0]) * (py - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) o = !o; return o }
+  const land = (px, py) => polys.some(p => inRing(p[0], px, py) && !p.slice(1).some(r => inRing(r, px, py)))
+  return [0, 1, 2].map(cy => [0, 1, 2].map(cx => {
+    let n = 0
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if (land(x + w * (cx + (i + 0.5) / 8) / 3, y + h * (cy + (j + 0.5) / 8) / 3)) n++
+    return n / 64
+  }))
+}
+
+test('whole flags: wide and tall countries show their stripes and emblems on their land', () => {
+  const areas = areasOf(geo('countries.json'))
+  const main = id => {
+    const a = areas.filter(x => x.p.id === id).sort((p, q) => q.polys.length - p.polys.length)[0]
+    const groups = a.polys.map((_, i) => a.p.fg?.[i] ?? 0)
+    const big = a.polys.reduce((b, p, i) => (ringBox(p[0])[2] - ringBox(p[0])[0]) > (ringBox(a.polys[b][0])[2] - ringBox(a.polys[b][0])[0]) ? i : b, 0)
+    const g = groups[big]
+    return { polys: a.polys.filter((_, i) => groups[i] === g), rect: flagRects(a.polys, groups, a.p.fa)[g], fa: a.p.fa }
+  }
+  const row = (m, r) => m[r].reduce((s, v) => s + v, 0) / 3
+  // Russia: white, blue and red, each on a good share of its land (it used to show only blue).
+  const ru = main('ru'), ruN = ninths(ru.polys, ru.rect)
+  for (const r of [0, 1, 2]) assert.ok(row(ruN, r) > 0.2, `Russia's stripe ${r}: ${row(ruN, r).toFixed(2)}`)
+  // Its Arctic islands (y grows southwards) don't stretch its flag north: they're left out of its box.
+  assert.ok(mainBox(ru.polys)[1] > Math.min(...ru.polys.map(p => ringBox(p[0])[1])) + 0.05 * (ru.rect[3]), 'its box starts well south of the northernmost island')
+  // Canada's leaf (the middle ninth) and both red bars; Argentina's three stripes; Brazil's globe.
+  const ca = ninths(main('ca').polys, main('ca').rect)
+  assert.ok(ca[1][1] > 0.6 && ca[1][0] > 0.4 && ca[1][2] > 0.4, `Canada: ${JSON.stringify(ca)}`)
+  const ar = ninths(main('ar').polys, main('ar').rect)
+  for (const r of [0, 1, 2]) assert.ok(ar[r][1] > 0.4, `Argentina's stripe ${r}`)
+  assert.ok(ninths(main('br').polys, main('br').rect)[1][1] > 0.8, "Brazil's globe")
+  // Never stretched past the limits.
+  for (const id of ['ru', 'ca', 'us', 'cl', 'no', 'br', 'id', 'jp', 'ar', 'vn']) {
+    const { rect: [, , w, h], fa } = main(id)
+    assert.ok(w / h <= fa * WIDEN + 1e-9 && w / h >= fa / NARROW - 1e-9, `${id}: ${(w / h).toFixed(2)} for ${fa}`)
+  }
 })
 
 test('every hosted flag is downloaded, credited and free to reuse', () => {
@@ -293,15 +343,10 @@ function checkAreas(rel, list, flagOf) {
     if (!p.f) continue
     assert.ok(fs.existsSync(path.join(ROOT, 'public', p.f)), `${rel} ${p.id}: ${p.f}`)
     assert.ok(p.fa > 0.2 && p.fa < 4, `${rel} ${p.id}: proportions: from a hanging banner to a wide flag, never a pennant`)
+    // Landmasses numbered 0, 1, … with none empty: the app glues a flag to each (src/flagmap/fit.ts).
     const groups = polys.map((_, i) => p.fg?.[i] ?? 0)
-    assert.equal(Math.max(...groups) + 1, p.fr.length, `${rel} ${p.id}: one rectangle per landmass`)
-    // The flag covers every inch of its land: each polygon sits inside its landmass's rectangle.
-    polys.forEach((poly, i) => {
-      const [x, y, w, h] = p.fr[groups[i]]
-      const e = 1e-3 * Math.max(w, h)
-      for (const [px, py] of poly[0]) assert.ok(px >= x - e && px <= x + w + e && py >= y - e && py <= y + h + e, `${rel} ${p.id}: land outside its flag`)
-      assert.ok(Math.abs(w / h - p.fa) < 1e-2 * p.fa, `${rel} ${p.id}: stretched flag`)
-    })
+    assert.equal(new Set(groups).size, Math.max(...groups) + 1, `${rel} ${p.id}: landmasses`)
+    assert.ok(!p.fg || p.fg.length === polys.length, `${rel} ${p.id}: a landmass for each polygon`)
   }
 }
 
@@ -329,7 +374,7 @@ test('the first level: every country and territory of the world, each with its n
   // The US in three parts; Hawaii's islands each carry their own flag.
   const us = areas.filter(a => a.p.id === 'us')
   assert.equal(us.length, 3)
-  assert.ok(us[2].p.fr.length >= 4, `Hawaii: ${us[2].p.fr.length} flags`)
+  assert.ok(Math.max(...us[2].p.fg) + 1 >= 4, `Hawaii: ${Math.max(...us[2].p.fg) + 1} flags`)
   for (const a of us) assert.equal(a.p.k, 'a1/us')
   // Alaska next to the Yukon; Hawaii in its true place, out in the Pacific southwest of California.
   const [l48, ak, hi] = us.map(boxOf), ca = boxOf(areas.find(a => a.p.id === 'ca'))
@@ -938,7 +983,7 @@ test('layers in the data: each state carries the flagged towns of its unflagged 
     assert.deepEqual(got.sort(), want.sort(), `c/${st}.json patches`)
     for (const { p } of patchesOf(topo)) {
       assert.equal(p.f, MANIFEST[p.id].file, `${p.n}: its own flag`)
-      assert.ok(p.lp && p.fr?.length, `${p.n}: label and flag placement`)
+      assert.ok(p.lp && p.fa, `${p.n}: label and flag`)
       assert.equal(p.k, undefined, `${p.n}: a patch is not a level`)
     }
   }
