@@ -684,7 +684,9 @@ sizes['countries.json'] = write('countries.json', fitted(BUDGET['countries.json'
   { floor: true, maxQ: 1e6, step: 0.96, maxTries: 27, log: 'countries.json', span: WORLD_SPAN, specks: 0.32 }))
 
 // The Play tile's art: the world as coarse outlines, each landmass with its
-// own country's flag, as the map draws them. The islands too small to see at
+// own country's flag, as the map draws them (only a flag of stripes stretched;
+// the tile fills the rest of the land with the flag's edges, as the map's
+// clamped texture does). The islands too small to see at
 // that size are left out, and so are Hawaii and the far Aleutians and
 // anything east of where 180°E meets the equator (cut along that line of the
 // map), which would only make the tile wider, and Antarctica, which has no
@@ -723,7 +725,7 @@ sizes['countries.json'] = write('countries.json', fitted(BUDGET['countries.json'
     const flag = countryFlag(f.properties.id)
     if (!flag) continue
     const polys = polysOf(f.geometry)
-    const { groups, rects } = flagPlacement(polys, flag.w / flag.h, 0.03)
+    const { groups, rects } = flagPlacement(polys, flag.file, flag.w / flag.h, 0.03)
     rects.forEach((r, gi) => {
       const ring = r => 'M' + r.map(pt).filter((v, k, a) => v !== a[k - 1]).join('L') + 'Z'
       const d = polys.filter((_, j) => groups[j] === gi).map(p => p.map(ring).join('')).join('')
@@ -736,7 +738,7 @@ sizes['countries.json'] = write('countries.json', fitted(BUDGET['countries.json'
     `// (components/GamePoster.tsx). Written by scripts/flagmap/geo.mjs from the map's own first level\n` +
     `// (Natural Earth, the Census Bureau, Statistics Canada, IBGE, CBS, swisstopo and MLIT), each country in its own flag.\n` +
     `export const FLAG_MAP_VIEWBOX = "${vb}"\n` +
-    `/** Each landmass: its country's flag (a file under public/), its outline and where the flag sits (x, y, width, height). */\n` +
+    `/** Each landmass: its country's flag (a file under public/), its outline and where the flag sits (x, y, width, height; its edges fill the rest of the outline). */\n` +
     `export const FLAG_MAP_PARTS: { flag: string; d: string; rect: [number, number, number, number] }[] = [\n` +
     parts.map(p => `  { flag: "${p.flag}", rect: [${p.rect.join(', ')}], d: "${p.d}" },\n`).join('') + `]\n`)
 }

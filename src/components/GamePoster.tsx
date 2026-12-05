@@ -332,6 +332,43 @@ function AbroadStamps({ id }: { id: string }) {
 // id → scene. `bleed` scenes get the framed inset stage in the hero variant so
 // the flag's edges always show; composed scenes already frame themselves.
 // sq: the All page's square tile, which crops wide art at the sides.
+/** Flag Map's tile: a landmass's flag where Flag Map glues it (FLAG_MAP_PARTS), and the
+ *  flag's edges over the rest of its outline, as the map's clamped texture does (green above
+ *  and below Brazil's): each cell around the flag's rectangle shows a sliver of its nearest
+ *  edge or corner, stretched. Drawn under the flag, a little under its rim, so no seam shows. */
+function FlagMapPart({ part, i }: { part: (typeof FLAG_MAP_PARTS)[number]; i: number }) {
+  const v = part.d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? []
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+  for (let k = 0; k + 1 < v.length; k += 2) {
+    x0 = Math.min(x0, v[k]); x1 = Math.max(x1, v[k]); y0 = Math.min(y0, v[k + 1]); y1 = Math.max(y1, v[k + 1])
+  }
+  const [rx, ry, rw, rh] = part.rect
+  const RIM = 0.5     // poster units the edges reach under the flag
+  const SLIVER = 0.004 // the share of the flag an edge shows, just inside its very edge
+  const GAP = 1        // a strip of land narrower than this (poster units, about half a pixel) needs no edge
+  // [from, to, the flag's share shown: start, size] across, then down: before, the flag, after.
+  const spans = (lo: number, hi: number, at: number, size: number) => [
+    lo < at - GAP ? [lo, at + RIM, SLIVER, SLIVER] : null,
+    [at, at + size, 0, 1],
+    hi > at + size + GAP ? [at + size - RIM, hi, 1 - 2 * SLIVER, SLIVER] : null,
+  ]
+  const cols = spans(x0, x1, rx, rw), rows = spans(y0, y1, ry, rh)
+  const cells: ReactNode[] = []
+  rows.forEach((r, ri) => cols.forEach((c, ci) => {
+    if (!r || !c || (ri === 1 && ci === 1)) return
+    cells.push(
+      <svg key={`${ri}${ci}`} x={c[0]} y={r[0]} width={c[1] - c[0]} height={r[1] - r[0]} viewBox={`${c[2]} ${r[2]} ${c[3]} ${r[3]}`} preserveAspectRatio="none">
+        <image href={part.flag} width={1} height={1} preserveAspectRatio="none" />
+      </svg>)
+  }))
+  return (
+    <g clipPath={`url(#flagmap-${i})`}>
+      {cells}
+      <image href={part.flag} x={rx} y={ry} width={rw} height={rh} preserveAspectRatio="none" />
+    </g>
+  )
+}
+
 function buildArt(id: string, accent: string, hero: boolean, sq = false): { node: ReactNode; bleed: boolean } {
   const wash = `radial-gradient(120% 120% at 50% 22%, ${tint(accent, 0.22)}, ${tint(accent, 0.07)})`
   const box: CSSProperties = { position: "absolute", inset: 0 }
@@ -488,16 +525,15 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
 
     case "flagmap": {
       // The world (Antarctica aside), each landmass with its own country's flag glued onto
-      // the land, cropped to the coast, as Flag Map draws them (light tan
+      // the land (only a flag of stripes stretched, the rest whole, their edges filling
+      // the land around them), cropped to the coast, as Flag Map draws them (light tan
       // water, thin border). Outlines and flags: scripts/flagmap/geo.mjs.
       const [, , w, h] = FLAG_MAP_VIEWBOX.split(" ").map(Number)
       return { bleed: true, node: (
         <div style={{ ...box, background: "#F2EAD8", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <svg viewBox={`-30 -30 ${w + 60} ${h + 60}`} style={{ width: "auto", height: hero ? "80%" : "88%", maxWidth: "92%", display: "block" }} aria-hidden>
             <defs>{FLAG_MAP_PARTS.map((p, i) => <clipPath key={i} id={`flagmap-${i}`}><path d={p.d} /></clipPath>)}</defs>
-            {FLAG_MAP_PARTS.map((p, i) => (
-              <image key={i} href={p.flag} x={p.rect[0]} y={p.rect[1]} width={p.rect[2]} height={p.rect[3]} preserveAspectRatio="none" clipPath={`url(#flagmap-${i})`} />
-            ))}
+            {FLAG_MAP_PARTS.map((p, i) => <FlagMapPart key={i} part={p} i={i} />)}
             {FLAG_MAP_PARTS.map((p, i) => <path key={i} d={p.d} fill="none" stroke="#66502F" strokeWidth={2} strokeLinejoin="round" />)}
           </svg>
         </div>

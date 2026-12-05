@@ -58,6 +58,7 @@ import { ROOT, MANIFEST, FLAG_DIR, TOWN_STATES, STATE_FIPS, NE, fetchRetry, cach
 import { canonName } from '../flags/cf/common.mjs'
 import { buildIndex, matchCounty, matchTown, matchStatcan, matchWikidata, matchIbge, matchIso, matchCbs, matchBfs, matchDantai, dantaiKey, qid, parseFilePage, licenceOf, WRONG_FLAG } from './match.mjs'
 import { UNITS, worldAdmin1, WIKIDATA_ITEM, APP_CODE } from './world.mjs'
+import { writeBands } from './bands.mjs'
 import { AFRICA } from './africa.mjs'
 import { ASIA } from './asia.mjs'
 import { OCEANIA } from './oceania.mjs'
@@ -469,3 +470,5 @@ fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 1) + '\n')
 const n = k => Object.values(manifest).filter(m => m.kind === k).length
 console.log(`flags.json: ${n('county')} counties, ${n('town')} towns, ${n('division')} census divisions, ${n('subdivision')} census subdivisions, ${n('country')} countries and territories, ${n('region')} divisions and regions, ${n('municipality')} municipalities; skipped ${skipped.length}`)
 for (const s of skipped) console.log('  skipped ' + s)
+// Which of them are only stripes, and may stretch to fill their land (bands.py).
+writeBands()
