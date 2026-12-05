@@ -1,0 +1,1 @@
+var e={mega:5405,peoples:1145,identity:[[`Pride & LGBTQ+`,44],[`Separatist & Autonomous`,142],[`Civic & Ideological`,42]],micronations:58,extinct:564,cities:992,orgs:67,signal:27,arms:197,formerStates:41};export{e as t};
