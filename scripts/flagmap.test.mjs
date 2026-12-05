@@ -17,6 +17,10 @@ import {
 import { LEAVE_AT, leaveBase, leavesLevel, zoomFloor, isMouseWheel } from '../src/flagmap/zoom.ts'
 import { fitRect, flagRects, mainBox } from '../src/flagmap/fit.ts'
 import { bandOf } from '../src/flagmap/bands.ts'
+import { eeForward, eeInverse, toSphere, mapToSphere, pick, turnTo, wrap, rotation, rotate, onCut, globeWanted, MAX_EDGE, MAX_CHORD, MAP_SCALE } from '../src/flagmap/globe.ts'
+import { buildLayer } from '../src/flagmap/build.ts'
+import { makeGrid, hitGlobe } from '../src/flagmap/hit.ts'
+import earcut from 'earcut'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
@@ -161,6 +165,126 @@ test('the map is Equal Earth, central meridian 0°: north up, east right, the Al
   // And beyond 180°E it carries on east: Lakeba (in Fiji's Lau Islands, 178.8°W, given as 181.2°) lies just east of Suva.
   assert.ok(equalEarth(181.2, -18.2)[0] > equalEarth(178.44, -18.14)[0])
   assert.ok(equalEarth(181.2, -18.2)[0] - equalEarth(178.44, -18.14)[0] < 60, 'beside it, not across the world')
+})
+
+test("the globe: Equal Earth inverted back to longitude and latitude, past ±180° too", () => {
+  const D = Math.PI / 180
+  assert.equal(MAP_SCALE, 1000)
+  for (let lat = -89.9; lat <= 89.9; lat += 7.7) {
+    for (const lon of [-187, -180, -123.4, -45, 0, 12.5, 90, 178.44, 180, 181.2, 190]) {
+      // The same projection as the build's (d3-geo's, scripts/flagmap/match.mjs).
+      const [x, y] = eeForward(lon * D, lat * D), [ex, ey] = equalEarth(lon, lat)
+      assert.ok(Math.abs(x - ex) < 1e-9 && Math.abs(y - ey) < 1e-9, `forward ${lon}, ${lat}`)
+      const [l2, a2] = eeInverse(x, y)
+      assert.ok(Math.abs(l2 / D - lon) < 1e-7 && Math.abs(a2 / D - lat) < 1e-7, `round trip ${lon}, ${lat}: ${l2 / D}, ${a2 / D}`)
+    }
+  }
+  // The poles are lines on the map: every point of one is the pole.
+  for (const x of [-1000, 0, 700]) assert.ok(Math.abs(eeInverse(x, eeForward(0, Math.PI / 2)[1])[1] - Math.PI / 2) < 1e-9)
+  // A piece carried past 180° lands where it belongs on the sphere: Lakeba at 181.2° is at 178.8°W.
+  const a = mapToSphere(...equalEarth(181.2, -18.2)), b = toSphere(-178.8 * D, -18.2 * D)
+  assert.ok(a.every((v, i) => Math.abs(v - b[i]) < 1e-9))
+})
+
+test('the globe turns with the finger: the point grabbed stays under it, north up', () => {
+  const D = Math.PI / 180
+  let v = { lon: 10 * D, lat: 20 * D, r: 200 }
+  for (const [lon, lat, u, w] of [[-50, -10, 0, 0], [-50, -10, 0.3, -0.2], [140, 60, -0.1, 0.4], [178, -17, 0.5, 0.5]]) {
+    const t = turnTo(v, lon * D, lat * D, u, w)
+    assert.ok(t.exact, `${lon}, ${lat} can reach (${u}, ${w})`)
+    v = { ...v, lon: t.lon, lat: t.lat }
+    const [l2, a2] = pick(v, u, w)
+    assert.ok(Math.abs(wrap(l2 - lon * D)) < 1e-9 && Math.abs(a2 - lat * D) < 1e-9, `${lon}, ${lat} under the finger`)
+    // North stays up: the north pole is straight above the middle (or behind it).
+    const n = rotate(rotation(v), [0, 1, 0])
+    assert.ok(Math.abs(n[0]) < 1e-12 && n[1] >= 0)
+  }
+  // Out of reach (a point near the rim pulled further than it can go): as close as it gets.
+  assert.equal(turnTo(v, 0, 80 * D, 0.9, 0).exact, false)
+  assert.equal(pick(v, 0.8, 0.7), null, 'off the globe')
+})
+
+test('the globe is only on the test site and in development for now; ?globe= forces it', () => {
+  assert.equal(globeWanted('/', '', false), false, 'globalio.app: the flat world')
+  assert.equal(globeWanted('/Global/', '', false), true, 'the test site')
+  assert.equal(globeWanted('/', '', true), true, 'development')
+  assert.equal(globeWanted('/', '?globe=1', false), true)
+  assert.equal(globeWanted('/Global/', '?play=flagmap&globe=0', false), false)
+  // The app keeps the switch when it tidies a ?play= link away.
+  assert.match(read('src/App.tsx'), /for \(const k of \["globe", "fmprobe"\]\)/)
+  assert.match(read('src/components/FlagMapScreen.tsx'), /globe: globeWanted\(import\.meta\.env\.BASE_URL, window\.location\.search, import\.meta\.env\.DEV\)/)
+})
+
+test("the globe's mesh and taps: Brazil, Fiji and Chukotka across 180°, nothing round the back", () => {
+  const D = Math.PI / 180
+  const topo = geo('countries.json')
+  const layer = { key: 'countries', ...buildLayer(topo, true) }
+  const grid = makeGrid(layer)
+  const [ox, oy] = layer.origin
+  // The mesh: per level of detail, every vertex on the unit sphere, no edge longer than MAX_EDGE on the map,
+  // and the same draws as the flat map's (each area's and patch's landmasses).
+  assert.equal(layer.globe.length, layer.lods.length)
+  assert.equal(layer.caps.length, (layer.areas.length + layer.patches.length) * 4)
+  for (const [i, g] of layer.globe.entries()) {
+    for (let k = 0; k < g.pos.length; k += 5) assert.ok(Math.abs(Math.hypot(g.pos[k + 2], g.pos[k + 3], g.pos[k + 4]) - 1) < 1e-5)
+    for (let k = 0; k < g.idx.length; k += 3) {
+      for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) {
+        const p = g.idx[k + a] * 5, q = g.idx[k + b] * 5
+        assert.ok(Math.hypot(g.pos[p] - g.pos[q], g.pos[p + 1] - g.pos[q + 1]) <= MAX_EDGE + 1e-3, 'short on the map')
+        assert.ok(Math.hypot(g.pos[p + 2] - g.pos[q + 2], g.pos[p + 3] - g.pos[q + 3], g.pos[p + 4] - g.pos[q + 4]) <= MAX_CHORD * 1.001, 'and on the sphere')
+      }
+    }
+    assert.deepEqual(g.draws.map(d => d.map(x => x[0])), layer.lods[i].draws.map(d => d.map(x => x[0])), 'the same landmasses')
+    for (let k = 0; k < g.line.length; k += 8) assert.ok(Math.hypot(g.line[k] - g.line[k + 3], g.line[k + 1] - g.line[k + 4], g.line[k + 2] - g.line[k + 5]) <= MAX_CHORD * 1.01, 'short border pieces')
+  }
+  // Antarctica's cut along 180° is the flat map's edge, not a border: none on the globe.
+  for (const g of layer.globe) for (let k = 0; k < g.line.length; k += 32) {
+    const lon = p => Math.atan2(g.line[k + p], g.line[k + p + 2])
+    assert.ok(!(Math.abs(Math.abs(lon(0)) - Math.PI) < 1e-4 && Math.abs(Math.abs(lon(3)) - Math.PI) < 1e-4 && Math.abs(g.line[k + 1]) < 0.9999), 'no border on the cut')
+  }
+  assert.ok(onCut(...equalEarth(180, -80)) && onCut(...equalEarth(-180, -70)) && !onCut(...equalEarth(179, -80)))
+
+  const tap = (lon, lat, u = 0, w = 0) => hitGlobe(layer, grid, { lon: wrap(lon), lat, r: 200 }, u, w)
+  // A point in Brazil, in the middle of the globe, hits Brazil.
+  assert.equal(tap(-52 * D, -10 * D)?.area.id, 'br')
+  assert.equal(tap(2.35 * D, 46.5 * D)?.area.id, 'fr')
+  // A point inside one of a country's pieces carried past 180° on the map hits the country, at its place on the map.
+  const inside = (id, test) => {
+    const a = layer.areas.find(x => x.id === id)
+    for (const rings of a.polys) {
+      const [start, n] = rings[0]
+      const flat = Array.from(layer.ringPos.subarray(start * 2, (start + n) * 2))
+      const pts = flat.map((v, i) => v + (i % 2 ? oy : ox))
+      if (!pts.every((v, i) => i % 2 || test(v, pts[i + 1]))) continue
+      const t = earcut(flat)
+      let best = null, area = 0
+      for (let k = 0; k < t.length; k += 3) {
+        const [p, q, r] = [t[k], t[k + 1], t[k + 2]].map(j => [pts[j * 2], pts[j * 2 + 1]])
+        const s = Math.abs((q[0] - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (q[1] - p[1]))
+        if (s > area) { area = s; best = [(p[0] + q[0] + r[0]) / 3, (p[1] + q[1] + r[1]) / 3] }
+      }
+      return best
+    }
+    return null
+  }
+  const past = (x, y) => x > eeForward(Math.PI, eeInverse(x, y)[1])[0] + 1e-6
+  // Fiji: an island of the Lau group, wholly past 180° on the map.
+  const pt = inside('fj', past)
+  assert.ok(pt, 'Fiji has islands carried past 180°')
+  const [lon, lat] = eeInverse(...pt)
+  assert.ok(lon > Math.PI, 'past 180° on the map')
+  const h = tap(lon, lat)
+  assert.equal(h?.area.id, 'fj', 'Fiji across 180°')
+  assert.ok(Math.abs(h.at[0] - pt[0]) < 1e-6 && Math.abs(h.at[1] - pt[1]) < 1e-6, 'found where it is on the map')
+  // Russia: Chukotka east of 180° (173°W), carried on east on the map, joined to the rest.
+  const ch = tap(-173 * D, 66.5 * D)
+  assert.equal(ch?.area.id, 'ru', 'Chukotka')
+  assert.ok(ch.at[0] > eeForward(Math.PI, 66.5 * D)[0], 'on the piece past 180°')
+  // Round the back: only the near side can be touched. Facing Brazil's antipode, nowhere on the globe is Brazil.
+  assert.equal(tap(-52 * D, -10 * D, 1.01, 0), null, 'off the globe')
+  for (let u = -0.99; u <= 0.99; u += 0.06) for (let w = -0.99; w <= 0.99; w += 0.06) {
+    assert.notEqual(tap(128 * D, 10 * D, u, w)?.area.id, 'br')
+  }
 })
 
 test("Statistics Canada's Lambert files come back to longitude and latitude", () => {
@@ -1125,6 +1249,9 @@ test('a mouse wheel zooms; a trackpad\'s two-finger scroll pans', () => {
 test('Flag Map never moves the camera on its own: only the first view is fitted', () => {
   const src = read('src/flagmap/engine.ts')
   assert.equal(src.match(/this\.fitCam\(/g)?.length, 1, 'fitCam is called once, by start()')
+  // The one other placing of the flat camera: leaving the globe, it opens under the finger.
+  assert.equal(src.match(/this\.placeUnder\(/g)?.length, 1, 'placeUnder is called once…')
+  assert.match(src, /if \(from && this\.isGlobe\(\)\) this\.placeUnder\(from\)/, '…by down(), only from the globe')
   assert.ok(src.indexOf('this.fitCam(') > src.indexOf('async start()') && src.indexOf('this.fitCam(') < src.indexOf('setMode(m: Mode)'), 'in start()')
   for (const fn of ['private show()', 'private async down(', 'private async side(', 'goTo(depth: number)']) {
     const at = src.indexOf(fn)

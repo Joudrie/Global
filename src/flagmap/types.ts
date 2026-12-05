@@ -1,5 +1,6 @@
 // Flag Map: the shapes the worker hands the screen (src/flagmap/worker.ts) and
 // the properties scripts/flagmap/geo.mjs writes on every area.
+import type { GlobeLod } from "./globe"
 
 export type Box = [number, number, number, number] // minX, minY, maxX, maxY in map units
 
@@ -59,4 +60,8 @@ export interface LayerData {
   patches: AreaData[]
   lods: Lod[]               // finest first
   ringPos: Float32Array     // x, y of every ring, at full detail, for hit-testing
+  /** The first level on a globe (globe.ts): its mesh per level of detail, as `lods`… */
+  globe?: GlobeLod[]
+  /** …and each area's, then patch's, cap of the sphere: x, y, z, half-angle. */
+  caps?: Float32Array
 }

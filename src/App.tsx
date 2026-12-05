@@ -479,7 +479,12 @@ export default function App() {
   const finishSplash = useCallback(() => {
     const link = readDeepLink()
     // Drop the param so a later refresh lands on the dashboard, not the game again.
-    if (link || LINKED_PLAYER) try { window.history.replaceState(null, "", window.location.pathname) } catch { /* ignore */ }
+    // (Flag Map's testing switches stay: ?globe=1 / ?globe=0, flagmap/globe.ts → globeWanted, and ?fmprobe.)
+    if (link || LINKED_PLAYER) try {
+      const q = new URLSearchParams(window.location.search), kept = new URLSearchParams()
+      for (const k of ["globe", "fmprobe"]) { const v = q.get(k); if (v !== null) kept.set(k, v) }
+      window.history.replaceState(null, "", window.location.pathname + (kept.size ? `?${kept}` : ""))
+    } catch { /* ignore */ }
     if (LINKED_PLAYER && !link) { setTab("you"); setScreen("player"); return }
     if (link === "daily") startDaily()
     else if (link === "quickplay") startQuickPlay()
