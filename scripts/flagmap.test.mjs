@@ -205,19 +205,22 @@ test('an item with several current flags gives its preferred one', () => {
   assert.equal(pickFlag([...by.fips.get('06059')][0]), 'Flag of Orange County, California.svg')
 })
 
-test('a flag is glued to each landmass: a flag of stripes fills its box, any other keeps its proportions inside it', () => {
+test('a flag is glued to each landmass: a flag of stripes fills its box, any other keeps its proportions and covers it', () => {
   const box = [10, 20, 110, 70] // 100 × 50
   const near = (a, b) => Math.abs(a - b) < 1e-9
   // Stripes have nothing to distort: they fill the box exactly, whatever the flag's proportions.
   for (const band of ['h', 'v']) for (const aspect of [1, 1.5, 2, 3]) assert.deepEqual(fitRect(box, aspect, band).map(v => Math.round(v * 1e9) / 1e9), [10, 20, 100, 50], `${band} ${aspect}`)
-  // Anything else: its own proportions, as big as fits inside the box, centred.
+  // Anything else: its exact proportions, covering the box (as small as it can be), centred.
   for (const [b, aspect] of [[box, 1.5], [box, 2], [box, 3], [[0, 0, 400, 50], 1.5], [[0, 0, 10, 100], 1.5], [[0, 0, 10, 100], 0.5]]) {
     const [x, y, w, h] = fitRect(b, aspect)
     assert.ok(near(w / h, aspect), `${aspect} → ${w / h}`)
-    assert.ok(x >= b[0] - 1e-9 && y >= b[1] - 1e-9 && x + w <= b[2] + 1e-9 && y + h <= b[3] + 1e-9, 'inside the box: the whole flag on the land')
-    assert.ok(near(w, b[2] - b[0]) || near(h, b[3] - b[1]), 'as big as fits')
+    assert.ok(x <= b[0] + 1e-9 && y <= b[1] + 1e-9 && x + w >= b[2] - 1e-9 && y + h >= b[3] - 1e-9, 'covers the box: the land shows the flag')
+    assert.ok(near(w, b[2] - b[0]) || near(h, b[3] - b[1]), 'no bigger than it needs to be')
     assert.ok(near(x + w / 2, (b[0] + b[2]) / 2) && near(y + h / 2, (b[1] + b[3]) / 2), 'centred')
   }
+  // A tall box (Argentina, Chile) shows the flag's middle column; a wide one its middle band.
+  assert.deepEqual(fitRect([0, 0, 10, 100], 1.5), [-70, 0, 150, 100])
+  assert.deepEqual(fitRect([0, 0, 400, 50], 2), [0, -75, 400, 200])
   // The box is the main body: a far-flung islet doesn't pull it away.
   const sq = (x, y, s) => [[[x, y], [x + s, y], [x + s, y + s], [x, y + s], [x, y]]]
   assert.deepEqual(mainBox([sq(0, 0, 100)], 0), [0, 0, 100, 100])
@@ -256,18 +259,19 @@ test('only flags made of nothing but stripes may stretch: found from the images 
   assert.match(read('scripts/flagmap/flags.mjs'), /writeBands\(\)/, 'flags.mjs brings it up to date')
 })
 
-/** The share of land in each ninth of a flag's rectangle (rows top to bottom), sampled. */
-function ninths(polys, [x, y, w, h]) {
+/** The land's share of a part of a flag's rectangle, [u0, v0] to [u1, v1] in the flag's own
+ *  0–1 coordinates (v down), sampled. */
+function landIn(polys, [x, y, w, h], [u0, v0, u1, v1], n = 16) {
   const inRing = (r, px, py) => { let o = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > py) !== (r[j][1] > py) && px < (r[j][0] - r[i][0]) * (py - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) o = !o; return o }
   const land = (px, py) => polys.some(p => inRing(p[0], px, py) && !p.slice(1).some(r => inRing(r, px, py)))
-  return [0, 1, 2].map(cy => [0, 1, 2].map(cx => {
-    let n = 0
-    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if (land(x + w * (cx + (i + 0.5) / 8) / 3, y + h * (cy + (j + 0.5) / 8) / 3)) n++
-    return n / 64
-  }))
+  let k = 0
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (land(x + w * (u0 + ((u1 - u0) * (i + 0.5)) / n), y + h * (v0 + ((v1 - v0) * (j + 0.5)) / n))) k++
+  return k / n / n
 }
+/** The share of land in each ninth of a flag's rectangle (rows top to bottom), sampled. */
+const ninths = (polys, rect) => [0, 1, 2].map(cy => [0, 1, 2].map(cx => landIn(polys, rect, [cx / 3, cy / 3, (cx + 1) / 3, (cy + 1) / 3], 8)))
 
-test('whole flags: stripes stretched across wide and tall countries, every other flag whole and in its own proportions', () => {
+test('the classic flag map: stripes stretched across their land, every other flag in its own proportions covering it', () => {
   const areas = areasOf(geo('countries.json'))
   const main = id => {
     const a = areas.filter(x => x.p.id === id).sort((p, q) => q.polys.length - p.polys.length)[0]
@@ -277,6 +281,7 @@ test('whole flags: stripes stretched across wide and tall countries, every other
     const polys = a.polys.filter((_, i) => groups[i] === g)
     return { polys, box: mainBox(polys), rect: flagRects(a.polys, groups, a.p.fa, bandOf(a.p.f))[g], fa: a.p.fa }
   }
+  const at = (m, part) => landIn(m.polys, m.rect, part)
   const row = (m, r) => m[r].reduce((s, v) => s + v, 0) / 3
   // Russia: white, blue and red, each on a good share of its land (it used to show only blue),
   // the flag stretched to its main body.
@@ -288,16 +293,30 @@ test('whole flags: stripes stretched across wide and tall countries, every other
   assert.ok(ru.box[1] > Math.min(...ru.polys.map(p => ringBox(p[0])[1])) + 0.05 * (ru.rect[3]), 'its box starts well south of the northernmost island')
   // France and Colombia fill their main bodies too.
   for (const id of ['fr', 'co', 'de']) { const m = main(id); assert.deepEqual(m.rect, [m.box[0], m.box[1], m.box[2] - m.box[0], m.box[3] - m.box[1]], id) }
-  // Every other flag: its exact proportions, whole inside its main body, centred, as big as fits.
+  // Every other flag: its exact proportions, covering its main body, centred, as small as it can be.
+  const near = (a, b) => Math.abs(a - b) < 1e-9
   for (const id of ['br', 'ca', 'jp', 'us', 'cl', 'ar', 'no', 'vn', 'mx', 'in', 'es', 'pt', 'gb', 'au', 'cn', 'mw']) {
     const { rect: [x, y, w, h], box: b, fa } = main(id)
     assert.ok(Math.abs(w / h - fa) < 1e-9, `${id}: ${(w / h).toFixed(3)} for ${fa}`)
-    assert.ok(x >= b[0] - 1e-9 && y >= b[1] - 1e-9 && x + w <= b[2] + 1e-9 && y + h <= b[3] + 1e-9, `${id}: inside its main body`)
-    assert.ok(Math.abs(w - (b[2] - b[0])) < 1e-9 || Math.abs(h - (b[3] - b[1])) < 1e-9, `${id}: as big as fits`)
+    assert.ok(x <= b[0] + 1e-9 && y <= b[1] + 1e-9 && x + w >= b[2] - 1e-9 && y + h >= b[3] - 1e-9, `${id}: covers its main body`)
+    assert.ok(near(w, b[2] - b[0]) || near(h, b[3] - b[1]), `${id}: no bigger than it needs to be`)
+    assert.ok(near(x + w / 2, (b[0] + b[2]) / 2) && near(y + h / 2, (b[1] + b[3]) / 2), `${id}: centred`)
   }
-  // Canada's leaf and Brazil's globe in the middle of their land.
-  assert.ok(ninths(main('ca').polys, main('ca').rect)[1][1] > 0.6, "Canada's leaf")
-  assert.ok(ninths(main('br').polys, main('br').rect)[1][1] > 0.8, "Brazil's globe")
+  // Argentina, tall and narrow, shows the flag's middle top to bottom: light blue, white with
+  // the sun, light blue (the land under the middle tenth of each band, and under the sun).
+  const ar = main('ar')
+  for (const r of [0, 1, 2]) assert.ok(at(ar, [0.45, r / 3, 0.55, (r + 1) / 3]) > 0.8, `Argentina's band ${r}: ${at(ar, [0.45, r / 3, 0.55, (r + 1) / 3])}`)
+  assert.ok(at(ar, [0.45, 0.4, 0.55, 0.6]) > 0.9, "Argentina's sun")
+  // Chile, a thin strip, shows its flag's middle column: white over red, and no blue canton.
+  const cl = main('cl')
+  assert.ok(at(cl, [1 / 3, 0, 2 / 3, 0.5]) > 0.03 && at(cl, [1 / 3, 0.5, 2 / 3, 1]) > 0.03, 'Chile: white and red')
+  assert.equal(at(cl, [0, 0, 1 / 3, 1]) + at(cl, [2 / 3, 0, 1, 1]), 0, "Chile: only its flag's middle column")
+  // Brazil's globe, Canada's leaf and the USA's stars and stripes on their land.
+  assert.ok(at(main('br'), [0.4, 0.4, 0.6, 0.6]) > 0.9, "Brazil's globe")
+  assert.ok(at(main('ca'), [0.35, 0.2, 0.65, 0.8]) > 0.7, "Canada's leaf")
+  const us = main('us')
+  assert.ok(at(us, [0, 0, 0.4, 0.54]) > 0.2, `the USA's stars: ${at(us, [0, 0, 0.4, 0.54])}`)
+  assert.ok(at(us, [0.4, 0, 1, 0.54]) > 0.5 && at(us, [0, 0.54, 1, 1]) > 0.3, "the USA's stripes")
   // The Play tile's poster: the same rule.
   return import(path.join(ROOT, 'src/data/flagMapPoster.ts')).then(({ FLAG_MAP_PARTS }) => {
     const aspect = f => { const m = Object.values(MANIFEST).find(x => '/' + x.file === f); return m.w / m.h }
@@ -306,6 +325,10 @@ test('whole flags: stripes stretched across wide and tall countries, every other
       assert.ok(parts.length, id)
       for (const p of parts) assert.ok(Math.abs(p.rect[2] / p.rect[3] - aspect(p.flag)) < 0.05 * aspect(p.flag), `${id} on the poster: ${p.rect}`)
     }
+    // Argentina's flag covers its outline's main body, so it's far wider than the land.
+    const arPart = FLAG_MAP_PARTS.filter(p => p.flag === '/' + MANIFEST.ar.file).sort((p, q) => q.rect[3] - p.rect[3])[0]
+    const ys = arPart.d.match(/-?\d+(?:\.\d+)?/g).map(Number).filter((_, k) => k % 2)
+    assert.ok(arPart.rect[3] > 0.85 * (Math.max(...ys) - Math.min(...ys)), `Argentina on the poster, top to bottom: ${arPart.rect}`)
     const ruPart = FLAG_MAP_PARTS.filter(p => p.flag === '/' + MANIFEST.ru.file).sort((p, q) => q.rect[2] - p.rect[2])[0]
     assert.ok(ruPart.rect[2] / ruPart.rect[3] > aspect(ruPart.flag) * 1.5, 'Russia stretched on the poster')
   })

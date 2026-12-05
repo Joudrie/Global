@@ -470,9 +470,9 @@ export class FlagMapEngine {
     c.width = w; c.height = h
     const ctx = c.getContext("2d")!
     try { ctx.drawImage(t.img, 0, 0, w, h) } catch { t.failed = true; return }
-    // The texture is clamped, so its outermost texels fill the land around a
-    // flag kept in its own proportions (fit.ts: green above and below
-    // Brazil's). A flag's rim is often drawn faint (antialiased, or a raster's
+    // The texture is clamped, so its outermost texels fill any land past a
+    // flag's rectangle (fit.ts: islands and spurs left out of a landmass's
+    // main body, under a flag of stripes). A flag's rim is often drawn faint (antialiased, or a raster's
     // half-transparent last pixel, a texel or more once scaled up), which
     // would tint all that land: the rim takes the texels just inside it.
     const nw = t.img.naturalWidth || w, nh = t.img.naturalHeight || h
