@@ -2,6 +2,7 @@
 // the tests (scripts/flagmap.test.mjs). No network, no files.
 import { geoEqualEarthRaw } from 'd3-geo'
 import { flagRects } from '../../src/flagmap/fit.ts'
+import { bandOf } from '../../src/flagmap/bands.ts'
 
 // ── The map's projection ─────────────────────────────────────────────────────
 
@@ -362,12 +363,14 @@ export function landmassGroups(boxes, gap = 0.04) {
 }
 
 /** Each polygon's landmass and each landmass's flag rectangle, for an area
- *  whose polygons (outer ring, then holes) are `polys`. The rectangles follow
- *  the app's own rule (src/flagmap/fit.ts: the worker works them out again
- *  from the shapes it draws, so the map files carry only the landmasses). */
-export function flagPlacement(polys, aspect, gap) {
+ *  whose polygons (outer ring, then holes) are `polys` and whose flag is
+ *  `file` ("cf/….svg", relative to public/), `aspect` wide for its height.
+ *  The rectangles follow the app's own rule (src/flagmap/fit.ts: only a flag
+ *  of stripes, src/flagmap/bands.ts, stretches; the worker works them out
+ *  again from the shapes it draws, so the map files carry only the landmasses). */
+export function flagPlacement(polys, file, aspect, gap) {
   const groups = landmassGroups(polys.map(p => ringBox(p[0])), gap)
-  return { groups, rects: flagRects(polys, groups, aspect) }
+  return { groups, rects: flagRects(polys, groups, aspect, bandOf(file)) }
 }
 
 // ── Commons file pages ───────────────────────────────────────────────────────

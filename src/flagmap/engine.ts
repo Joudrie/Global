@@ -188,8 +188,8 @@ export function hitTest(layer: LayerData, grid: Grid, x: number, y: number): Are
 }
 
 /** How wide (map units) a texture of an area's flag must be to stay sharp on
- *  its biggest landmass: a flag stretched taller than its own proportions
- *  (fit.ts) needs it wider too. */
+ *  its biggest landmass: a flag of stripes stretched taller than its own
+ *  proportions (fit.ts) needs it wider too. */
 const flagSpan = (a: AreaData) => Math.max(...a.flag!.rects.map(r => Math.max(r[2], r[3] * a.flag!.aspect)))
 /** A level's typical area size in map units: the median of its areas' sizes
  *  (the square root of each one's box). */
@@ -470,6 +470,20 @@ export class FlagMapEngine {
     c.width = w; c.height = h
     const ctx = c.getContext("2d")!
     try { ctx.drawImage(t.img, 0, 0, w, h) } catch { t.failed = true; return }
+    // The texture is clamped, so its outermost texels fill the land around a
+    // flag kept in its own proportions (fit.ts: green above and below
+    // Brazil's). A flag's rim is often drawn faint (antialiased, or a raster's
+    // half-transparent last pixel, a texel or more once scaled up), which
+    // would tint all that land: the rim takes the texels just inside it.
+    const nw = t.img.naturalWidth || w, nh = t.img.naturalHeight || h
+    const k = Math.min(4, Math.max(1, Math.ceil(Math.max(w / nw, h / nh))))
+    ctx.imageSmoothingEnabled = false
+    try {
+      ctx.drawImage(c, 0, k, w, 1, 0, 0, w, k)
+      ctx.drawImage(c, 0, h - 1 - k, w, 1, 0, h - k, w, k)
+      ctx.drawImage(c, k, 0, 1, h, 0, 0, k, h)
+      ctx.drawImage(c, w - 1 - k, 0, 1, h, w - k, 0, k, h)
+    } catch { /* a tainted canvas: as drawn */ }
     if (!t.tex) t.tex = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, t.tex)
     // An SVG with a picture inside (Saint Martin's, Mae Hong Son's) can leave the

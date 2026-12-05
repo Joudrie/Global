@@ -4,11 +4,11 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    date: "2026-12-04",
+    date: "2026-12-05",
     title: "Flag Map: thinner borders and whole flags",
     items: [
       "Borders on Flag Map are now faint and thin out as you zoom out, so small countries like the Netherlands, Switzerland, Costa Rica and the Caribbean islands show their flags instead of a dark outline. Zoom in and the borders between states, counties and towns come back.",
-      "Each flag now stretches to fit its land, within limits, so you see the whole flag: Russia shows its white, blue and red stripes, and Canada its maple leaf. Far-off islands no longer pull a country's flag off its mainland.",
+      "Flags are never stretched out of shape any more. A flag made only of stripes, like Russia's, Germany's or France's, stretches to fill its land, so Russia shows its white, blue and red. Every other flag keeps its own proportions and sits whole in the middle of its land, with its edge colours filling the rest: Brazil's whole flag with green above and below, Japan's round red disc on Honshu, Canada's maple leaf between its red bars. Far-off islands no longer pull a country's flag off its mainland.",
     ],
   },
   {

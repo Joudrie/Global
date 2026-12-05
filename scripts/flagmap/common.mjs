@@ -162,7 +162,7 @@ async function statcan2016() {
 
 /** Runs one of this folder's Python scripts with the libraries pinned in
  *  requirements.txt, in a virtual environment in the cache (python3 needed):
- *  statcan2016.py, conform.py, webp.py. The environment keeps a copy of the
+ *  statcan2016.py, conform.py, webp.py, bands.py. The environment keeps a copy of the
  *  requirements it was set up with, and is brought up to date when they change. */
 export function python(script, ...args) {
   const venv = path.join(CACHE, 'py')
