@@ -332,10 +332,11 @@ function AbroadStamps({ id }: { id: string }) {
 // id → scene. `bleed` scenes get the framed inset stage in the hero variant so
 // the flag's edges always show; composed scenes already frame themselves.
 // sq: the All page's square tile, which crops wide art at the sides.
-/** Flag Map's tile: a landmass's flag where Flag Map glues it (FLAG_MAP_PARTS), and the
- *  flag's edges over the rest of its outline, as the map's clamped texture does (green above
- *  and below Brazil's): each cell around the flag's rectangle shows a sliver of its nearest
- *  edge or corner, stretched. Drawn under the flag, a little under its rim, so no seam shows. */
+/** Flag Map's tile: a landmass's flag where Flag Map glues it (FLAG_MAP_PARTS: covering its
+ *  main body), and the flag's edges over any land past it (the islands and spurs left out of the
+ *  main body, about a twelfth of the tile's land), as the map's clamped texture does: each cell
+ *  around the flag's rectangle that has land shows a sliver of its nearest edge or corner,
+ *  stretched. Drawn under the flag, a little under its rim, so no seam shows. */
 function FlagMapPart({ part, i }: { part: (typeof FLAG_MAP_PARTS)[number]; i: number }) {
   const v = part.d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? []
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
@@ -525,8 +526,8 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
 
     case "flagmap": {
       // The world (Antarctica aside), each landmass with its own country's flag glued onto
-      // the land (only a flag of stripes stretched, the rest whole, their edges filling
-      // the land around them), cropped to the coast, as Flag Map draws them (light tan
+      // the land (a flag of stripes stretched to fill it, any other in its own proportions
+      // covering it, centred), cropped to the coast, as Flag Map draws them (light tan
       // water, thin border). Outlines and flags: scripts/flagmap/geo.mjs.
       const [, , w, h] = FLAG_MAP_VIEWBOX.split(" ").map(Number)
       return { bleed: true, node: (

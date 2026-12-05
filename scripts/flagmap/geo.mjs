@@ -684,9 +684,9 @@ sizes['countries.json'] = write('countries.json', fitted(BUDGET['countries.json'
   { floor: true, maxQ: 1e6, step: 0.96, maxTries: 27, log: 'countries.json', span: WORLD_SPAN, specks: 0.32 }))
 
 // The Play tile's art: the world as coarse outlines, each landmass with its
-// own country's flag, as the map draws them (only a flag of stripes stretched;
-// the tile fills the rest of the land with the flag's edges, as the map's
-// clamped texture does). The islands too small to see at
+// own country's flag, as the map draws them (a flag of stripes stretched to fill
+// the main body, any other covering it in its own proportions; the tile fills
+// land past the flag with its edges, as the map's clamped texture does). The islands too small to see at
 // that size are left out, and so are Hawaii and the far Aleutians and
 // anything east of where 180°E meets the equator (cut along that line of the
 // map), which would only make the tile wider, and Antarctica, which has no
@@ -738,7 +738,7 @@ sizes['countries.json'] = write('countries.json', fitted(BUDGET['countries.json'
     `// (components/GamePoster.tsx). Written by scripts/flagmap/geo.mjs from the map's own first level\n` +
     `// (Natural Earth, the Census Bureau, Statistics Canada, IBGE, CBS, swisstopo and MLIT), each country in its own flag.\n` +
     `export const FLAG_MAP_VIEWBOX = "${vb}"\n` +
-    `/** Each landmass: its country's flag (a file under public/), its outline and where the flag sits (x, y, width, height; its edges fill the rest of the outline). */\n` +
+    `/** Each landmass: its country's flag (a file under public/), its outline and where the flag sits (x, y, width, height; its edges fill any land past it). */\n` +
     `export const FLAG_MAP_PARTS: { flag: string; d: string; rect: [number, number, number, number] }[] = [\n` +
     parts.map(p => `  { flag: "${p.flag}", rect: [${p.rect.join(', ')}], d: "${p.d}" },\n`).join('') + `]\n`)
 }
