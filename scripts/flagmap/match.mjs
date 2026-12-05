@@ -1,6 +1,7 @@
 // Flag Map: pure helpers shared by the build scripts (flags.mjs, geo.mjs) and
 // the tests (scripts/flagmap.test.mjs). No network, no files.
 import { geoEqualEarthRaw } from 'd3-geo'
+import { flagRects } from '../../src/flagmap/fit.ts'
 
 // ── The map's projection ─────────────────────────────────────────────────────
 
@@ -360,26 +361,13 @@ export function landmassGroups(boxes, gap = 0.04) {
   })
 }
 
-/** The flag's rectangle [x, y, w, h] for a landmass box: the flag at its own
- *  proportions (`aspect` = width / height), as small as it can be while still
- *  covering the whole box, centred on it. Fixed in map units, so zooming never
- *  moves it. */
-export function coverRect(box, aspect) {
-  const w = box[2] - box[0], h = box[3] - box[1]
-  const fw = Math.max(w, h * aspect)
-  const fh = fw / aspect
-  return [box[0] + (w - fw) / 2, box[1] + (h - fh) / 2, fw, fh]
-}
-
-/** Each polygon's group and each group's flag rectangle, for an area whose
- *  polygons' outer rings are `rings`. */
-export function flagPlacement(rings, aspect, gap) {
-  const boxes = rings.map(ringBox)
-  const groups = landmassGroups(boxes, gap)
-  const n = Math.max(-1, ...groups) + 1
-  const gb = Array.from({ length: n }, () => [Infinity, Infinity, -Infinity, -Infinity])
-  groups.forEach((gi, i) => { gb[gi] = unionBox(gb[gi], boxes[i]) })
-  return { groups, rects: gb.map(b => coverRect(b, aspect)) }
+/** Each polygon's landmass and each landmass's flag rectangle, for an area
+ *  whose polygons (outer ring, then holes) are `polys`. The rectangles follow
+ *  the app's own rule (src/flagmap/fit.ts: the worker works them out again
+ *  from the shapes it draws, so the map files carry only the landmasses). */
+export function flagPlacement(polys, aspect, gap) {
+  const groups = landmassGroups(polys.map(p => ringBox(p[0])), gap)
+  return { groups, rects: flagRects(polys, groups, aspect) }
 }
 
 // ── Commons file pages ───────────────────────────────────────────────────────

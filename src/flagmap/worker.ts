@@ -7,6 +7,7 @@ import { feature, mesh } from "topojson-client"
 import { presimplify, simplify } from "topojson-simplify"
 import type { Topology, GeometryCollection } from "topojson-specification"
 import type { AreaData, AreaProps, Box, LayerData, Lod } from "./types"
+import { flagRects } from "./fit"
 
 /** A credit's Commons page, which the data gives without this (scripts/flagmap/geo.mjs). */
 const COMMONS_PAGE = "https://commons.wikimedia.org/wiki/"
@@ -143,7 +144,8 @@ export function buildLayer(topo: Topology): Omit<LayerData, "key"> {
     })
     return {
       id: p.id, name: p.n, ...(p.en ? { en: p.en } : {}), kids: p.k ?? null, box: abox, label: p.lp ?? null,
-      flag: p.f && p.fa && p.fr ? { url: p.f, aspect: p.fa, rects: p.fr, credit: p.fc ? [COMMONS_PAGE + p.fc[0], ...p.fc.slice(1)] : null } : null,
+      // Where the flag is glued: worked out here from the shapes drawn (fit.ts), one rectangle per landmass.
+      flag: p.f && p.fa ? { url: p.f, aspect: p.fa, rects: flagRects(polys, polys.map((_, i) => p.fg?.[i] ?? 0), p.fa), credit: p.fc ? [COMMONS_PAGE + p.fc[0], ...p.fc.slice(1)] : null } : null,
       polys: hit,
       ...(p.p ? { parent: p.p } : {}),
     }

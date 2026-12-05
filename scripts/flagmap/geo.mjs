@@ -55,9 +55,9 @@
 //   jp/m/<NN>.json       one Japanese prefecture's municipalities ("jp/m/13": Tokyo's)
 // Each is TopoJSON, simplified for the zoom it's seen at and quantized. Every
 // area carries its id, its name, its flag (scripts/flagmap/flags.json, from
-// flags.mjs), where the flag is glued (one rectangle in map units per
-// landmass: match.mjs → flagPlacement, so the flag never moves when the map
-// zooms) and, when there's a level below, its file (`k`). Ids: a country's ISO
+// flags.mjs), which landmass each of its polygons belongs to (`fg`: match.mjs
+// → landmassGroups; the app glues one flag to each, src/flagmap/fit.ts) and,
+// when there's a level below, its file (`k`). Ids: a country's ISO
 // code in lower case ("mx"); a division's ISO 3166-2 code ("MX-JAL", else
 // Natural Earth's own: "GRL-2742", or OCHA's p-code: "ET07"; a region's ISO
 // 3166-2 code: "IT-25"); US
@@ -90,17 +90,10 @@ import { presimplify, simplify, filter, planarRingArea } from 'topojson-simplify
 import { feature, quantize } from 'topojson-client'
 import polylabel from 'polylabel'
 import { ROOT, CACHE, MANIFEST, GEO_DIR, TOWN_STATES, STATE_FIPS, NE, censusFile, statcanFeatures, naturalEarth, ibgeStates, ibgeMesh, ibgeMunicipalities, cbsLayer, swissTerritories, hdxFile, japanFiles, readShapefile, python, imageSize } from './common.mjs'
-import { flagPlacement, flagPatches, licenceOf, equalEarth, ringBox } from './match.mjs'
+import { flagPlacement, flagPatches, landmassGroups, licenceOf, equalEarth, ringBox } from './match.mjs'
 import { UNITS, NATIONAL, worldAdmin1, RENAMED, APP_CODE } from './world.mjs'
 
 const r4 = v => Math.round(v * 1e4) / 1e4
-/** A flag's rectangle [x, y, w, h] to 4 decimals, rounded outward: still covering
- *  its land (an islet's flag is a few hundredths of a unit across). */
-const outward = ([x, y, w, h]) => {
-  const x0 = Math.floor(x * 1e4) / 1e4, y0 = Math.floor(y * 1e4) / 1e4
-  return [x0, y0, Math.ceil((x + w - x0) * 1e4) / 1e4, Math.ceil((y + h - y0) * 1e4) / 1e4]
-}
-
 async function readShp(base) {
   const src = await shapefile.open(base + '.shp', base + '.dbf')
   const out = []
@@ -259,11 +252,10 @@ function place(topo, obj, flagOf) {
     }
     const flag = flagOf(props)
     if (flag && polys.length) {
-      const { groups, rects } = flagPlacement(polys.map(p => p[0]), flag.w / flag.h, 0.03)
+      const groups = landmassGroups(polys.map(p => ringBox(p[0])), 0.03)
       props.f = flag.file
       props.fa = r4(flag.w / flag.h)
-      props.fr = rects.map(outward)
-      if (rects.length > 1) props.fg = groups
+      if (Math.max(...groups) > 0) props.fg = groups
       // The credit: the Commons page (its name after COMMONS_PAGE, which the worker puts back), licence and author.
       if (flag.commons) props.fc = [flag.commons.replace(COMMONS_PAGE, ''), flag.licence, flag.author ?? ''].filter((v, j) => v || j < 2)
     }
@@ -731,7 +723,7 @@ sizes['countries.json'] = write('countries.json', fitted(BUDGET['countries.json'
     const flag = countryFlag(f.properties.id)
     if (!flag) continue
     const polys = polysOf(f.geometry)
-    const { groups, rects } = flagPlacement(polys.map(p => p[0]), flag.w / flag.h, 0.03)
+    const { groups, rects } = flagPlacement(polys, flag.w / flag.h, 0.03)
     rects.forEach((r, gi) => {
       const ring = r => 'M' + r.map(pt).filter((v, k, a) => v !== a[k - 1]).join('L') + 'Z'
       const d = polys.filter((_, j) => groups[j] === gi).map(p => p.map(ring).join('')).join('')

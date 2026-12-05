@@ -20,9 +20,10 @@
 //
 // Layers: each level draws its areas with their flags, then its patches (an
 // unflagged area's flagged descendants, in their own shapes, no borders).
-// Borders are thick between counties (and census divisions), thin between
-// towns (and census subdivisions, and Brazil's municipalities). The levels
-// under the current one are drawn dimmed around it, so a neighbour (Mexico
+// Borders are faint, and thinner the further out the map is (a share of a
+// typical area's size on screen, up to a cap per level: heaviest between
+// counties and census divisions, lightest between towns and municipalities).
+// The levels under the current one are drawn dimmed around it, so a neighbour (Mexico
 // from a US state) is a tap away.
 import type { AreaData, Box, LayerData } from "./types"
 import { isMouseWheel, leaveBase, leavesLevel, zoomFloor, WHEEL_GAP } from "./zoom"
@@ -39,10 +40,11 @@ export interface EngineEvents {
   failed(): void
 }
 
-// Scene colours (art, not chrome): light tan water, dark tan land, thin borders.
+// Scene colours (art, not chrome): light tan water, dark tan land, faint borders.
 const WATER = [0.949, 0.918, 0.847] as const
 const LAND = [0.784, 0.659, 0.471] as const
-const BORDER = [0.40, 0.31, 0.19] as const
+const BORDER = [0.42, 0.33, 0.21] as const
+const BORDER_ALPHA = 0.6  // the level in view; those under it, dimmed, get two thirds of it
 const LABEL_INK = "#3d2f1c"
 const LABEL_HALO = "rgba(242, 234, 216, 0.92)"
 const DIM = 0.42          // how much a level's surroundings fade behind it
@@ -50,13 +52,18 @@ const MAX_TEX = 2048
 const FLAG_WAIT = 1500    // how long a level waits for its flags before showing without them
 /** The first level: every country and territory (public/flagmap/geo/countries.json). */
 const FIRST = "countries"
-/** Border width in CSS px by level: the countries, their states, provinces
- *  and regions ("a1/…") and the regions' provinces ("a2/…"), the counties and
- *  census divisions (thick: the lines a state or province view is built on)
- *  and the towns and municipalities (thin). */
-const lineWidth = (key: string) =>
-  key === FIRST ? 0.9 : key.startsWith("a1/") || key.startsWith("a2/") ? 1.2
-    : /^(t|ca\/s|br\/m|nl\/m|ch\/m|jp\/m)\//.test(key) ? 0.8 : 1.8
+/** The widest a border gets, in CSS px, by level: the countries, their
+ *  states, provinces and regions ("a1/…") and the regions' provinces ("a2/…"),
+ *  the counties and census divisions (the heaviest: the lines a state or
+ *  province view is built on) and the towns and municipalities (the lightest). */
+const lineCap = (key: string) =>
+  key === FIRST ? 0.8 : key.startsWith("a1/") || key.startsWith("a2/") ? 1
+    : /^(t|ca\/s|br\/m|nl\/m|ch\/m|jp\/m)\//.test(key) ? 0.7 : 1.3
+/** Below its cap, a border is this share of a typical area's size on screen
+ *  (the median of the level's areas), so the lines thin out as the map zooms
+ *  out and small countries keep their flags: at the world's first view on a
+ *  phone, about a sixth of a CSS pixel (drawn a device pixel wide, fainter). */
+const LINE_SHARE = 1 / 32
 const REPEAT_TAP_MS = 350 // a second tap this soon on the same spot (a double-tap) doesn't go down again
 /** The deepest close-up: 80 times the scale at which the smallest level today
  *  (Bristol County, Rhode Island's towns, about 2.3 map units of Equal Earth
@@ -180,6 +187,22 @@ export function hitTest(layer: LayerData, grid: Grid, x: number, y: number): Are
   return null
 }
 
+/** How wide (map units) a texture of an area's flag must be to stay sharp on
+ *  its biggest landmass: a flag stretched taller than its own proportions
+ *  (fit.ts) needs it wider too. */
+const flagSpan = (a: AreaData) => Math.max(...a.flag!.rects.map(r => Math.max(r[2], r[3] * a.flag!.aspect)))
+/** A level's typical area size in map units: the median of its areas' sizes
+ *  (the square root of each one's box). */
+const typical = new WeakMap<LayerData, number>()
+function typicalSize(layer: LayerData): number {
+  let t = typical.get(layer)
+  if (t === undefined) {
+    const sizes = layer.areas.map(a => Math.sqrt(Math.max(0, a.box[2] - a.box[0]) * Math.max(0, a.box[3] - a.box[1]))).sort((a, b) => a - b)
+    t = sizes[Math.floor(sizes.length / 2)] ?? 0
+    typical.set(layer, t)
+  }
+  return t
+}
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 const pow2 = (n: number) => 2 ** Math.ceil(Math.log2(Math.max(1, n)))
 const now = () => performance.now()
@@ -912,8 +935,7 @@ export class FlagMapEngine {
     const vy0 = cam.y - this.H / 2 / cam.s, vy1 = cam.y + this.H / 2 / cam.s
     for (const a of layer.areas.concat(layer.patches)) {
       if (!a.flag || a.box[2] < vx0 || a.box[0] > vx1 || a.box[3] < vy0 || a.box[1] > vy1) continue
-      const w = Math.max(...a.flag.rects.map(r => r[2]))
-      out.push({ url: a.flag.url, want: w * cam.s * this.dpr })
+      out.push({ url: a.flag.url, want: flagSpan(a) * cam.s * this.dpr })
     }
     return out
   }
@@ -995,7 +1017,7 @@ export class FlagMapEngine {
     const flagTex = (ar: AreaData): Tex | null => {
       if (!fill || !ar.flag) return null
       const t = this.tex(ar.flag.url)
-      if (!t.tex && t.img) this.upload(t, Math.min(1024, Math.max(...ar.flag.rects.map(r => r[2])) * this.cam.s * this.dpr))
+      if (!t.tex && t.img) this.upload(t, Math.min(1024, flagSpan(ar) * this.cam.s * this.dpr))
       return t.tex ? t : null
     }
     const drawArea = (ar: AreaData, di: number, t: Tex | null) => {
@@ -1020,8 +1042,7 @@ export class FlagMapEngine {
       if (t) drawArea(pa, na + pi, t)
     })
     gl.disableVertexAttribArray(ap)
-    // Borders: a set number of pixels whatever the zoom, thick between
-    // counties, thin between towns; only the tiles in view.
+    // Borders: thinner the further out (see lineCap); only the tiles in view.
     const l = this.progs.line
     gl.useProgram(l.p)
     gl.bindBuffer(gl.ARRAY_BUFFER, b.linePos)
@@ -1032,13 +1053,16 @@ export class FlagMapEngine {
       gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 28, off)
     }
     gl.uniform4f(l.u("u_cam"), ...cam)
-    // Width in CSS px; drawn half a device pixel wider each side, which the shader fades.
-    const width = lineWidth(layer.key) * (focus ? 1 : 0.75)
-    const halfPx = (width * this.dpr) / 2 + 0.5
+    // Width: a share of a typical area's size on screen, up to the level's cap.
+    // Thinner than a device pixel, it's drawn a pixel wide and fainter instead.
+    // Drawn half a device pixel wider each side, which the shader fades.
+    const px = Math.min(lineCap(layer.key), typicalSize(layer) * this.cam.s * LINE_SHARE) * (focus ? 1 : 0.75) * this.dpr
+    const halfPx = Math.max(1, px) / 2 + 0.5
     gl.uniform1f(l.u("u_half"), halfPx / this.dpr / this.cam.s)
     gl.uniform1f(l.u("u_halfPx"), halfPx)
     // Faded towards the water with the land under it.
-    const ba = (focus ? 0.85 : 0.55) * (1 - dim)
+    const ba = BORDER_ALPHA * (focus ? 1 : 2 / 3) * (1 - dim) * Math.min(1, px)
+    if (ba < 0.01) { for (const loc of [lp, ln, lt, ls]) gl.disableVertexAttribArray(loc); return }
     gl.uniform4f(l.u("u_color"), BORDER[0] * ba, BORDER[1] * ba, BORDER[2] * ba, ba)
     const m = 2 / this.cam.s // a little margin for the line's width
     for (const [first, count, x0, y0, x1, y1] of lod.lineTiles) {
