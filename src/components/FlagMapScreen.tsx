@@ -5,6 +5,7 @@ import { BackButton } from "./ui"
 import { t, punct } from "../i18n"
 import { countryName, regionName, cityName, placeName } from "../i18n/places"
 import { FlagMapEngine } from "../flagmap/engine"
+import { globeWanted } from "../flagmap/globe"
 import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
 
 /**
@@ -93,7 +94,7 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
       card: setCard,
       busy: setBusy,
       failed: () => setFailed(true),
-    })
+    }, { globe: globeWanted(import.meta.env.BASE_URL, window.location.search, import.meta.env.DEV) })
     e.labelName = a => areaName(a.id, a.name, a.en)
     e.setMode(savedMode())
     engine.current = e
