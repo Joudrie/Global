@@ -12,7 +12,7 @@ import { FLAGS } from "../data/flags"
 import type { Snapshot } from "../utils/mergeProgress"
 import { DEFAULT_BANNER, bannerOf } from "./banners"
 import { BIO_MAX, cleanBio } from "./text"
-import { achievementById } from "../data/achievements"
+import { isAchievementId } from "../data/achievements"
 import { mainOf } from "./save"
 
 export const PROFILE_KEY = "globalio_profile"
@@ -58,7 +58,8 @@ export function profileOf(snap: Snapshot): LocalProfile {
     picture: pictureOf(raw.picture),
     banner: bannerOf(raw.banner),
     bio: Array.from(bio).slice(0, BIO_MAX).join(""),
-    pinned: ids(raw.pinned, MAX_PINNED, id => !!achievementById(id)),
+    // A pinned achievement of a switched-off game (src/features.ts) stays pinned in the save, unshown.
+    pinned: ids(raw.pinned, MAX_PINNED, isAchievementId),
     designs: ids(raw.designs, MAX_DESIGNS, id => /^[A-Za-z0-9_-]{1,40}$/.test(id)),
     date: typeof raw.date === "string" ? raw.date : "",
   }

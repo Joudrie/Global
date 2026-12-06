@@ -192,7 +192,12 @@ test("Play: Carousel, Favourites, Creator's Picks, View all, then the categories
   const groups = reg.groupsFor('play').map(g => g.group)
   assert.ok(!groups.includes('Daily Rituals'), 'Daily Rituals is split up')
   const where = id => reg.REGISTRY.find(e => e.id === id).group
-  assert.equal(where('connections'), 'Beta Sandbox'); assert.equal(where('funfact'), 'Learn the World')
+  // Connections sits in the Beta Sandbox while switched on; off (src/features.ts), it's on no shelf at all.
+  assert.equal(reg.CONNECTIONS_ENTRY.group, 'Beta Sandbox')
+  assert.equal(reg.REGISTRY.includes(reg.CONNECTIONS_ENTRY), !reg.SWITCHED_OFF.includes(reg.CONNECTIONS_ENTRY))
+  assert.ok(reg.SWITCHED_OFF.every(e => !reg.groupsFor('play').some(g => g.entries.includes(e))), 'a switched-off game is on no Play shelf, Beta Sandbox included')
+  assert.ok(reg.SWITCHED_OFF.every(e => !reg.allGamesAZ().includes(e) && !reg.trendingGames(1, 99).includes(e)), 'nor in View all or Trending')
+ assert.equal(where('funfact'), 'Learn the World')
   assert.equal(where('worldcup'), 'Learn the World'); assert.equal(where('flagbracket'), 'One Glance'); assert.equal(where('tierlist'), 'One Glance')
 })
 

@@ -2,6 +2,7 @@ import type { AppState } from "../utils/storage"
 import { FLAGS } from "../data/flags"
 import { shuffleWithSeed } from "../utils/prng"
 import type { AccentKey } from "./tokens"
+import { CONNECTIONS_ENABLED, FLAGLE_ENABLED } from "../features"
 
 export type TabKey = "today" | "play" | "codex" | "you"
 export type Size = "module" | "tile"
@@ -35,6 +36,19 @@ const flagProgress = (s: AppState) => ({ done: s.learnedFlags.length, total: FLA
 // show a progress total; scripts/bundle.test.mjs fails if it drifts.
 export const SUB_FLAG_COUNT = 1580
 const subProgress = (s: AppState) => ({ done: s.learnedSubs.length, total: SUB_FLAG_COUNT })
+
+// Connections and Flagle aren't finished: switched off for now (src/features.ts).
+// While a switch is off its game isn't in REGISTRY, so it's on no shelf (Beta
+// Sandbox included), in no search, View all, favourites or recommendations,
+// ?play= opens Today, and the content site builds no /play/ page for it.
+export const CONNECTIONS_ENTRY: Entry = { id: "connections", title: "Connections", subtitle: "Beta · four groups of four countries", icon: "🧩", tab: "play", group: "Beta Sandbox", size: "tile", accent: "today", sandbox: true }
+export const FLAGLE_ENTRY: Entry = { id: "flagle", title: "Flagle", subtitle: "Daily flag Wordle · 6 guesses", icon: "🟩", tab: "play", group: "Beta Sandbox", size: "tile", accent: "play", sandbox: true }
+/** Games switched off in src/features.ts: kept (page words, guide, card,
+ *  achievements, saved progress), but not shown. */
+export const SWITCHED_OFF: Entry[] = [
+  ...(CONNECTIONS_ENABLED ? [] : [CONNECTIONS_ENTRY]),
+  ...(FLAGLE_ENABLED ? [] : [FLAGLE_ENTRY]),
+]
 
 // Single source of truth. Adding a destination (or a whole new regional set)
 // is one entry here — tabs, sections, accents and progress all derive from it.
@@ -146,9 +160,10 @@ export const REGISTRY: Entry[] = [
   { id: "oddborder", title: "Odd Border Out", subtitle: "Spot the non-neighbour", icon: "🧭", tab: "play", group: "Beta Sandbox", size: "tile", accent: "learn", sandbox: true },
   { id: "describeit", title: "Describe-It", subtitle: "Guess from the clues", icon: "📝", tab: "play", group: "Beta Sandbox", size: "tile", accent: "codex", sandbox: true },
   { id: "atlas", title: "Atlas", subtitle: "Guess the year a world map was made", icon: "🗺️", tab: "play", group: "Beta Sandbox", size: "tile", accent: "codex", sandbox: true },
-  // Connections and Flagle aren't finished: last here, not on any shelf, deck or Today.
-  { id: "connections", title: "Connections", subtitle: "Beta · four groups of four countries", icon: "🧩", tab: "play", group: "Beta Sandbox", size: "tile", accent: "today", sandbox: true },
-  { id: "flagle", title: "Flagle", subtitle: "Daily flag Wordle · 6 guesses", icon: "🟩", tab: "play", group: "Beta Sandbox", size: "tile", accent: "play", sandbox: true },
+  // Connections and Flagle aren't finished: last here (not on any shelf, deck
+  // or Today), and only while switched on (src/features.ts; see their entries above).
+  ...(CONNECTIONS_ENABLED ? [CONNECTIONS_ENTRY] : []),
+  ...(FLAGLE_ENABLED ? [FLAGLE_ENTRY] : []),
 
   // ── CODEX → the bottom tab now opens the Codex itself (no launcher page).
   // Its companion reference tools live on the YOU tab as the Collection.

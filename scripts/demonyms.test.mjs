@@ -13,7 +13,7 @@ const src = f => import(path.join(ROOT, 'src', f))
 const { DEMONYMS } = await src('data/demonyms.ts')
 const D = await src('utils/demonyms.ts')
 const { TIERS, MAX_ROUNDS, roundPoints, gameState } = await src('utils/abroad.ts')
-const { REGISTRY, GAME_COUNT } = await src('ui/registry.ts')
+const { REGISTRY, GAME_COUNT, SWITCHED_OFF } = await src('ui/registry.ts')
 const { PLACES } = await import(path.join(ROOT, 'scripts/demonyms/places.mjs'))
 
 const by = place => DEMONYMS.find(d => d.place === place) ?? assert.fail(`no ${place}`)
@@ -224,7 +224,7 @@ test('Demonyms sits after the Abroad games on Sharp Recall, and every count says
   assert.equal(e.group, 'Sharp Recall')
   assert.equal(e.tab, 'play')
   assert.ok(!e.sandbox && !e.tool)
-  assert.equal(GAME_COUNT, 59)
+  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 59) // 59 built; a game switched off (src/features.ts) isn't counted
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
   assert.match(read('src/App.tsx'), /screen === "demonyms"/)
   assert.match(read('src/components/icons.tsx'), /demonyms: \w+/)

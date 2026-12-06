@@ -320,7 +320,7 @@ test('Whose Arms?: the alt text names the kind of emblem, never its country', ()
 })
 
 test('Whose Arms? sits after Spoken Here on Loremaster, with its screen, link, poster, page and saved bests', async () => {
-  const { REGISTRY, GAME_COUNT, currentId } = await src('ui/registry.ts')
+  const { REGISTRY, GAME_COUNT, currentId, SWITCHED_OFF } = await src('ui/registry.ts')
   const { ruleFor } = await src('utils/mergeProgress.ts')
   const ids = REGISTRY.map(e => e.id)
   assert.equal(ids[ids.indexOf('spoken') + 1], 'whosearms')
@@ -331,7 +331,7 @@ test('Whose Arms? sits after Spoken Here on Loremaster, with its screen, link, p
   assert.equal(e.tab, 'play')
   assert.ok(e.subtitle.length <= 22, 'fits a 140px tile')
   assert.ok(!e.sandbox && !e.tool)
-  assert.equal(GAME_COUNT, 59)
+  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 59) // 59 built; a game switched off (src/features.ts) isn't counted
   assert.equal(currentId('whosearms'), 'whosearms', '?play=whosearms opens it')
   assert.match(read('src/App.tsx'), /screen === "whosearms" && <WhoseArmsScreen /)
   assert.match(read('src/components/icons.tsx'), /whosearms: \w+/)

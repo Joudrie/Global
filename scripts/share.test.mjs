@@ -16,7 +16,7 @@ const { shareResultText, quizShareText, gameLink, roundRows, shareDate, SHARE_MA
 const { shareOrCopy } = await src('utils/share.ts')
 const C = await src('utils/connections.ts')
 const { FLAGS } = await src('data/flags.ts')
-const { GAMES, REGISTRY, RENAMED, currentId } = await src('ui/registry.ts')
+const { GAMES, REGISTRY, RENAMED, SWITCHED_OFF, currentId } = await src('ui/registry.ts')
 
 // A game's own page, or ?play= for the daily, Quick Play and old ids.
 const LINK = /https:\/\/globalio\.app\/(?:play\/([a-z]+)\/|\?play=([a-z]+))$/
@@ -78,9 +78,9 @@ test('in every language: its words, its numbers and its day; the link and the sq
   for (const l of LANGUAGES.filter(x => x.load)) {
     I.usePack(l.code, await fullPack(l.code))
     try {
-      const t = shareResultText({ id: 'flagle', title: 'Daily Game', score: 3, total: 6, points: 1240, date: '2026-11-30', rounds: [true, false, true] })
+      const t = shareResultText({ id: 'flaggrid', title: 'Daily Game', score: 3, total: 6, points: 1240, date: '2026-11-30', rounds: [true, false, true] })
       const lines = t.split('\n')
-      assert.equal(lines.at(-1), 'https://globalio.app/play/flagle/', `${l.code}: the link never changes`)
+      assert.equal(lines.at(-1), 'https://globalio.app/play/flaggrid/', `${l.code}: the link never changes`)
       assert.equal(lines[2], `${RIGHT}${WRONG}${RIGHT}`, l.code)
       assert.equal(lines[0], `\u{1F30D} Globalio · ${I.t('Daily Game')} · ${shareDate('2026-11-30')}`, l.code)
       assert.notEqual(I.t('Daily Game'), 'Daily Game', `${l.code}: the title in the language`)
@@ -99,7 +99,9 @@ test('every game links to its page (or ?play=<id>) on globalio.app, and the app 
     assert.ok(m, `${g.id}: ${lastLine(t)}`)
     assert.ok(['daily', 'quickplay'].includes(linkId(m)) || currentId(linkId(m)), `${g.id}: the app has no game for ${linkId(m)}`)
   }
-  assert.equal(gameLink('flagle'), 'https://globalio.app/play/flagle/')
+  assert.equal(gameLink('flaggrid'), 'https://globalio.app/play/flaggrid/')
+  // A game switched off (src/features.ts) has no page while it's off: its link is the app's.
+  for (const e of SWITCHED_OFF) assert.equal(gameLink(e.id), `https://globalio.app/?play=${e.id}`)
 })
 
 test('the test site leaves share links on globalio.app', () => {
@@ -155,7 +157,8 @@ test('Daily Game: date, streak, squares and ?play=daily, and no flag names', () 
 test('Flagle: clue grid and guesses, never the answer', () => {
   const grid = ['\u{1F7E9}\u{2B1B}\u{1F7E9}\u{1F7E9}\u{2B1B}\u{1F7E9}\u{1F7E9}\u{1F7E8}', '\u{1F7E9}'.repeat(8)]
   const t = shareResultText({ id: 'flagle', title: 'Flagle', date: '2026-11-30', score: 2, total: 6, grid })
-  assert.deepEqual(t.split('\n'), ['\u{1F30D} Globalio · Flagle · Nov 30, 2026', '2/6', ...grid, 'https://globalio.app/play/flagle/'])
+  // The link is the game's page while Flagle is switched on, the app's ?play=flagle while off (src/features.ts).
+  assert.deepEqual(t.split('\n'), ['\u{1F30D} Globalio · Flagle · Nov 30, 2026', '2/6', ...grid, gameLink('flagle')])
   const six = shareResultText({ id: 'flagle', title: 'Flagle', date: '2026-11-30', score: 'X', total: 6, grid: Array(6).fill('\u{2B1B}'.repeat(8)) })
   assert.ok(six.length <= SHARE_MAX, `${six.length}`)
   assert.equal(six.split('\n')[1], 'X/6')
@@ -171,7 +174,8 @@ test('Connections: its own grid, the puzzle number and the link, within the cap,
   const t = C.shareText(P, [...wrong, ...g], '\u{1F30D} Globalio Connections #61', gameLink('connections'), 3)
   assert.equal(t.split('\n').length, 1 + 1 + 10 + 1)
   assert.ok(t.length <= SHARE_MAX, `${t.length}`)
-  assert.equal(lastLine(t), 'https://globalio.app/play/connections/')
+  assert.equal(lastLine(t), gameLink('connections'))
+  assert.match(lastLine(t), /^https:\/\/globalio\.app\/(play\/connections\/|\?play=connections)$/)
   assert.deepEqual(named(t), [])
 })
 

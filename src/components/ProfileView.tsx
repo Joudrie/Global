@@ -79,7 +79,7 @@ export function playerData(p: PlayerProfile, opts: { name?: string; unlocks?: Re
     bio: p.bio,
     banner: p.banner,
     picture: p.picture,
-    pinned: p.pinned,
+    pinned: p.pinned.filter(id => achievementById(id)), // shown ones only (src/features.ts)
     stats: p.stats,
     streak: shownStreak(p.stats, todayString()),
     designs: p.designs,

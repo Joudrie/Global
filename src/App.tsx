@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import Onboarding, { hasOnboarded, markOnboarded } from "./components/Onboarding"
 import MainTabs from "./components/MainTabs"
 import { REGISTRY, ABROAD_LINK_KINDS, currentId } from "./ui/registry"
+import { CONNECTIONS_ENABLED, DESIGN_BRIEF_ENABLED, FLAGLE_ENABLED } from "./features"
 import type { AbroadKind, TabKey } from "./ui/registry"
 import { T } from "./ui/tokens"
 import { GameContext } from "./ui/gameContext"
@@ -105,6 +106,7 @@ import { noteFirstSeen, requestProfileEdit } from "./profile/local"
 import { checkAchievements } from "./profile/achievements"
 import { demoOn, profileLinkUser } from "./profile/link"
 import { REMIX_EVENT } from "./utils/codexRemix"
+import { BRIEF_EVENT } from "./utils/briefEvent"
 import type { RemixStart } from "./utils/codexRemix"
 import { FLAGS } from "./data/flags"
 import type { FlagRecord } from "./data/flags"
@@ -189,6 +191,13 @@ const SHARED_DESIGN = (() => {
   try { return new URLSearchParams(window.location.search).get("design") } catch { return null }
 })()
 
+// ?play=flagstudio&brief=1 opens Flag Studio on today's design brief (the
+// link a finished brief is shared with). Read before the address is tidied.
+// While the brief is switched off (src/features.ts) the link just opens Flag Studio.
+const BRIEF_LINK = DESIGN_BRIEF_ENABLED && (() => {
+  try { const q = new URLSearchParams(window.location.search); return q.get("brief") === "1" && q.get("play")?.toLowerCase() === "flagstudio" } catch { return false }
+})()
+
 // A profile link: globalio.app/?u=username opens that player's profile (only
 // while profiles are shown, see src/accounts.ts). Read before the address is tidied.
 const LINKED_PLAYER = (() => {
@@ -256,6 +265,8 @@ export default function App() {
   // "Redesign this flag" in the Codex: the studio opens on that flag, once.
   // Back returns to the Codex it came from (the tab, or the full-screen one).
   const studioStart = useRef<RemixStart | null>(null)
+  // Today's design brief: the studio opens with it unfolded, once (Today's card, or a ?brief=1 link).
+  const studioBrief = useRef(BRIEF_LINK)
   const screenNow = useRef<Screen>("splash")
   // The player whose profile is open (Find a player, or a ?u= link).
   const [player, setPlayer] = useState<string | null>(LINKED_PLAYER)
@@ -274,15 +285,27 @@ export default function App() {
       if (!start?.base) return
       sharedDesign.current = null
       studioStart.current = start
+      studioBrief.current = false
       setStudioBack(screenNow.current === "codex" ? "codex" : "home")
       setScreen("flagstudio")
     }
     window.addEventListener(REMIX_EVENT, open)
-    return () => window.removeEventListener(REMIX_EVENT, open)
+    // Today's "Today's flag brief" card: the studio, on the brief (only while
+    // the brief is switched on, src/features.ts; off, Today has no card).
+    const brief = () => {
+      if (!DESIGN_BRIEF_ENABLED) return
+      sharedDesign.current = null
+      studioStart.current = null
+      studioBrief.current = true
+      setStudioBack("home")
+      setScreen("flagstudio")
+    }
+    window.addEventListener(BRIEF_EVENT, brief)
+    return () => { window.removeEventListener(REMIX_EVENT, open); window.removeEventListener(BRIEF_EVENT, brief) }
   }, [])
   useEffect(() => {
     if (screen !== "home") return
-    setExploreBack("home"); setStudioBack("home"); setPlayerBack("home"); setExploreFocus(null)
+    setExploreBack("home"); setStudioBack("home"); setPlayerBack("home"); setExploreFocus(null); studioBrief.current = false
   }, [screen])
   const pickUsername = useCallback(() => { requestProfileEdit(); setTab("you"); setScreen("home") }, [])
 
@@ -586,19 +609,20 @@ export default function App() {
       {screen === "settings"   && <SettingsScreen onBack={() => setScreen("home")} onFlagCheck={() => setScreen("flagdiag")} onPatchNotes={() => { setDeckBack("settings"); setScreen("patchnotes") }} />}
       {screen === "patchnotes" && <PatchNotesScreen onBack={() => setScreen(deckBack)} onPlay={id => { setDeckBack("home"); setScreen(id as Screen) }} />}
       {screen === "oddoneout"  && <OddOneOutScreen  onBack={() => setScreen("home")} />}
-      {screen === "connections" && <ConnectionsScreen onBack={() => setScreen("home")} onFinish={() => setAppState(s => recordGamePlayed(s))} />}
+      {/* Connections and Flagle open only while switched on (src/features.ts). */}
+      {CONNECTIONS_ENABLED && screen === "connections" && <ConnectionsScreen onBack={() => setScreen("home")} onFinish={() => setAppState(s => recordGamePlayed(s))} />}
       {screen === "thecrop"    && <TheCropScreen    onBack={() => setScreen("home")} />}
       {screen === "flagdna"    && <FlagDNAScreen     onBack={() => setScreen("home")} />}
       {screen === "buildflag"    && <BuildFlagScreen    onBack={() => setScreen("home")} />}
-      {screen === "flagstudio"   && <FlagStudioScreen   onBack={() => { sharedDesign.current = null; studioStart.current = null; setScreen(studioBack) }} initialDesign={sharedDesign.current}
-        startFrom={studioStart.current}
+      {screen === "flagstudio"   && <FlagStudioScreen   onBack={() => { sharedDesign.current = null; studioStart.current = null; studioBrief.current = false; setScreen(studioBack) }} initialDesign={sharedDesign.current}
+        startFrom={studioStart.current} openBrief={studioBrief.current}
         onExplore={id => {
           // Back to the Explore this studio was opened from, or on to a new one.
-          sharedDesign.current = null; studioStart.current = null
+          sharedDesign.current = null; studioStart.current = null; studioBrief.current = false
           if (studioBack !== "explore") setExploreBack("flagstudio")
           setExploreFocus(id ?? null); setScreen("explore")
         }}
-        onPickUsername={() => { sharedDesign.current = null; studioStart.current = null; pickUsername() }} />}
+        onPickUsername={() => { sharedDesign.current = null; studioStart.current = null; studioBrief.current = false; pickUsername() }} />}
       {screen === "explore" && (
         <ExploreScreen focus={exploreFocus} onBack={() => setScreen(exploreBack)}
           onRemix={code => { sharedDesign.current = code; studioStart.current = null; setExploreFocus(null); if (exploreBack !== "flagstudio") setStudioBack("explore"); setScreen("flagstudio") }}
@@ -637,7 +661,7 @@ export default function App() {
       {screen === "substats" && <SubdivisionStatsScreen state={appState} onBack={() => setScreen("home")} />}
       {screen === "megacodex" && <MegaCodexScreen onBack={() => setScreen("home")} />}
       {screen === "flagdiag"  && <FlagDiagnosticsScreen onBack={() => setScreen("settings")} />}
-      {screen === "flagle"       && <FlagleScreen       onBack={() => setScreen("home")} />}
+      {FLAGLE_ENABLED && screen === "flagle" && <FlagleScreen       onBack={() => setScreen("home")} />}
       {screen === "higherlower"  && <HigherLowerScreen  onBack={() => setScreen("home")} />}
       {screen === "deadoralive"  && <DeadOrAliveScreen  onBack={() => setScreen("home")} />}
       {screen === "frankenflag"  && <FrankenflagScreen  onBack={() => setScreen("home")} />}

@@ -174,6 +174,7 @@ dictionary.
 | username | nombre de usuario | |
 | profile card | tarjeta de perfil | |
 | design (Flag Studio) | diseño | |
+| Daily Design Brief / brief | reto de diseño | "Today's flag brief" → “Reto de diseño de hoy” |
 | publish | publicar | |
 | Report a translation | Avisar de un error de traducción | |
 | Report a flag mistake | Avisar de un error en una bandera | |

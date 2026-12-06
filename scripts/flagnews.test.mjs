@@ -13,7 +13,7 @@ const { FLAGS } = await src('data/flags.ts')
 const N = await src('data/flagNews.ts')
 const { FLAG_NEWS, FLAG_NEWS_KINDS } = N
 const { FLAG_NEWS_LATEST } = await src('data/flagNewsLatest.ts')
-const { REGISTRY, GAMES, TOOLS, GAME_COUNT } = await src('ui/registry.ts')
+const { REGISTRY, GAMES, TOOLS, GAME_COUNT, SWITCHED_OFF } = await src('ui/registry.ts')
 
 const KINDS = new Set(['changed', 'new', 'proposed', 'vote', 'restored'])
 const CODES = new Set(FLAGS.map(f => f.code))
@@ -145,7 +145,7 @@ test('Flag News is a tool on Play (not a game), so the game count stays 59', () 
   assert.equal(e.title, 'Flag News')
   assert.ok(e.tool && e.tab === 'play' && !e.sandbox && !e.featured)
   assert.ok(!GAMES.includes(e) && TOOLS.includes(e))
-  assert.equal(GAME_COUNT, 59)
+  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 59) // 59 built; a game switched off (src/features.ts) isn't counted
   const app = read('src/App.tsx')
   assert.match(app, /screen === "flagnews"/)
   assert.match(app, /lazy\(\(\) => import\("\.\/components\/FlagNewsScreen"\)\)/, 'its own chunk')

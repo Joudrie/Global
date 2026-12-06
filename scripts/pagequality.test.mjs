@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const Q = await import(path.join(ROOT, 'scripts/page-quality.mjs'))
 const { formatDate } = await import(path.join(ROOT, 'src/data/changelog.ts'))
+const { SWITCHED_OFF } = await import(path.join(ROOT, 'src/ui/registry.ts'))
 const ORIGIN = 'https://globalio.app'
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'globalio-quality-'))
@@ -95,7 +96,7 @@ test('what is held back today: short /play/ pages, galleries, link hubs; never a
   assert.ok(!held(PAGES.get('/flag-maker/')) && Q.proseWords(PAGES.get('/flag-maker/')) >= 450, '/flag-maker/: indexed, 450+ words')
   // Every game guide and country page clears the floor with room to spare.
   const guides = [...PAGES].filter(([p]) => /^\/play\//.test(p) && !['/play/flagstudio/', '/play/flagnews/', '/play/flagidentifier/'].includes(p))
-  assert.ok(guides.length >= 60, `${guides.length} game guides`)
+  assert.ok(guides.length + SWITCHED_OFF.length >= 60, `${guides.length} game guides`) // a switched-off game has none (src/features.ts)
   for (const [p, html] of [...guides, ...[...PAGES].filter(([p]) => /^\/flags\/[a-z]{2}\/$/.test(p))])
     assert.ok(Q.assess(html).index && Q.proseWords(html) >= Q.MIN_WORDS + 25, `${p}: ${Q.proseWords(html)} words`)
   for (const [p, html] of PAGES)

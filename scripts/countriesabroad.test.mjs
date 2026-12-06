@@ -18,7 +18,7 @@ const {
   COUNTRIES, COUNTRY_ALIASES, acceptedAnswers, judgeCountry, isCountry, looksLikeCountry, pickCountryRounds, countryChoices,
   countryHint, countryRounds, GUESS_FIELD, COUNTRIES_ABROAD_SAMPLES,
 } = await src('utils/countryNames.ts')
-const { REGISTRY, GAME_COUNT } = await src('ui/registry.ts')
+const { REGISTRY, GAME_COUNT, SWITCHED_OFF } = await src('ui/registry.ts')
 const R = await import(path.join(ROOT, 'scripts/cities-abroad/romanise.mjs'))
 
 const LIST = Object.values(COUNTRIES)
@@ -352,7 +352,7 @@ test('Abroad (Countries and Cities) sits before Native Names on the Sharp Recall
   }
   assert.equal(REGISTRY.find(x => x.id === 'abroad').title, 'Abroad')
   // One game since Cities Abroad and Countries Abroad became Abroad; 57 with Spoken Here, 58 with Whose Arms?, 59 with Flag Grid.
-  assert.equal(GAME_COUNT, 59)
+  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 59) // 59 built; a game switched off (src/features.ts) isn't counted
   const prerender = fs.readFileSync(path.join(ROOT, 'scripts/prerender.mjs'), 'utf8')
   assert.match(prerender, /abroad: '/)
   assert.match(prerender, /nativenames: '/)

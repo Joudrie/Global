@@ -235,6 +235,7 @@ decision is visible in the dictionary.
 | picture (a profile's) | image | it is a flag or a design, rarely a photo |
 | banner | bannière | |
 | design (Flag Studio) | création | "Choose from your designs" → « Choisir parmi tes créations » |
+| Daily Design Brief / brief | défi de création | "Today's flag brief" → « Défi de création du jour » |
 | publish | publier | |
 | Add friend (the button) | Ajouter en ami | the shell refers to it by this name |
 | Report a translation | Signaler une erreur de traduction | |

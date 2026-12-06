@@ -30,6 +30,7 @@ import { gameSnapshot } from "../utils/snapshot"
 import { nearestSet, readGacha, SIGNUP_BONUS_PULLS } from "../utils/gacha"
 import { accountsConfigured, accountsVisible, hasStoredSession } from "../accounts"
 import { useAccount } from "../account/useAccount"
+import { DESIGN_BRIEF_ENABLED } from "../features"
 
 // The Codex tab renders the real Codex directly (no launcher page between).
 // Lazy so the dashboard bundle stays lean — same chunk App.tsx already splits.
@@ -48,6 +49,10 @@ const loadMakerSlides = () => import("./MakerSlides")
 const noSlide = { default: () => <></> }
 const WordUpSlide = lazy(() => loadMakerSlides().then(m => ({ default: m.WordUpSlide }), () => noSlide))
 const ReignSlide = lazy(() => loadMakerSlides().then(m => ({ default: m.ReignSlide }), () => noSlide))
+// Today's flag brief (Flag Studio's design challenge of the day): its themes load as Today scrolls
+// near it (WhenNear below), not with the app. If its chunk can't load, Today goes on without it.
+// Switched off for now (DESIGN_BRIEF_ENABLED, src/features.ts): Today shows no card.
+const FlagBriefCard = lazy(() => import("./FlagBriefCard").catch(() => ({ default: () => <></> })))
 // The save-progress slide's sign-in: the account card Settings and the You tab
 // use, in Explore's sheet (./ExploreParts.tsx, the same pair Explore shows
 // when liking a flag needs an account). It loads when the slide is tapped; if
@@ -230,8 +235,8 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
 /* ── TODAY — the launchpad. The streak lives small in the shared header; the
    page opens with the week's changes and the hero deck (the comment on it
    gives the order), then the Daily Expedition with its streak, Flag Grid, the
-   two daily rituals as poster tiles (Flag Gacha and the Vault), Flag News, and
-   About Globalio last, with the privacy, terms and contact links.
+   two daily rituals as poster tiles (Flag Gacha and the Vault), Flag News, the flag brief (while it's switched
+   on: src/features.ts), and About Globalio last, with the privacy, terms and contact links.
    Every road leads to Play — or the Codex. ───────────────────────────────── */
 function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCodex, onGoPlay, onStartDaily, intro }: {
   state: AppState; today: string; dailyDone: boolean; streak: number; launch: (e: Entry) => void
@@ -452,6 +457,15 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
       {/* Flag News: the latest flag change, one compact row (components/FlagNewsCard.tsx) */}
       <FlagNewsCard onOpen={() => onNavigate("flagnews")} />
 
+      {/* Flag Studio's design brief of the day (components/FlagBriefCard.tsx),
+          fetched as it scrolls near: below the first screen, it never holds up
+          Today's first paint. Only while switched on (src/features.ts). */}
+      {DESIGN_BRIEF_ENABLED && (
+        <WhenNear minHeight={132}>
+          <Suspense fallback={<div aria-hidden style={{ minHeight: 132 }} />}><FlagBriefCard /></Suspense>
+        </WhenNear>
+      )}
+
       {/* Scroll-to-see ad at the very bottom of Today (never on first view) */}
       <AdBox slot={AD_SLOTS.todayFooter} />
 
@@ -459,6 +473,25 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
       <AboutGlobalio onGoCodex={() => onGoCodex()} />
     </div>
   )
+}
+
+/* ── Below the first screen: renders its children once they scroll within
+   200px of the scrolling <main>'s visible part (at once where the browser has
+   no IntersectionObserver), and holds their place with an empty block until
+   then. Once shown, they stay. ─────────────────────────────────────────── */
+function WhenNear({ minHeight, children }: { minHeight: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined")
+  useEffect(() => {
+    const el = ref.current
+    if (near || !el) return
+    const io = new IntersectionObserver(seen => { if (seen.some(e => e.isIntersecting)) setNear(true) },
+      { root: el.closest("main"), rootMargin: "200px 0px" })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [near])
+  if (near) return <>{children}</>
+  return <div ref={ref} aria-hidden style={{ minHeight }} />
 }
 
 /* ── About Globalio: the last thing on Today. Two sentences on what the site
