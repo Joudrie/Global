@@ -86,8 +86,10 @@ const messages: Dictionary = {
   "Find inspiration": "Busque ideias",
   "About Globalio": "Sobre o Globalio",
   "free flag games and a hand-researched flag archive": "jogos de bandeiras grátis e um arquivo de bandeiras pesquisado à mão",
-  "Globalio is a free flag and geography game made by one person who loves flags. Learn the flags of all 197 countries through quick daily games: quizzes, a Connections puzzle, drawing and colouring games, lookalike spotting, map and border puzzles, and Real or Bot, where you tell real flags from computer-made ones.":
-    "O Globalio é um jogo grátis de bandeiras e geografia, feito por uma pessoa apaixonada por bandeiras. Aprenda as bandeiras dos 197 países com jogos diários e rápidos: quizzes, um desafio de Connections, jogos de desenhar e colorir, bandeiras parecidas, desafios de mapas e fronteiras e o “Real ou bot?”, em que você separa as bandeiras reais das feitas por computador.",
+  "Globalio is a free flag and geography game made by one independent developer who loves flags. Its games teach the flags of all 197 countries and more than 1,500 state, province and regional flags, from quick daily puzzles and quizzes to drawing, colouring and map games.":
+    "O Globalio é um jogo grátis de bandeiras e geografia, feito por um desenvolvedor independente apaixonado por bandeiras. Os jogos ensinam as bandeiras dos 197 países e mais de 1.500 bandeiras de estados, províncias e regiões, de desafios diários rápidos e quizzes a jogos de desenhar, colorir e de mapas.",
+  "A few places to start:": "Algumas páginas para começar:",
+  "Flags of the world": "Bandeiras do mundo",
   "Behind the games is a hand-researched flag archive. Every {country} tells the story of its flag through history, the {historical} covers hundreds of vanished states and empires, and the {identity} covers pride, indigenous, regional and micronation flags.":
     "Por trás dos jogos há um arquivo de bandeiras pesquisado à mão. Cada {country} conta a história da bandeira daquele país, o {historical} reúne centenas de estados e impérios desaparecidos e o {identity}, bandeiras do Orgulho, indígenas, regionais e de micronações. Por enquanto, as páginas do arquivo estão só em inglês.",
   "country page": "página de país",

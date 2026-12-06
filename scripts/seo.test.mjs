@@ -17,6 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
 const { GAMES, TOOLS } = await import(path.join(ROOT, 'src/ui/registry.ts'))
 const { GAME_PAGES } = await import(path.join(ROOT, 'scripts/game-pages.mjs'))
+const { GAME_GUIDES } = await import(path.join(ROOT, 'scripts/game-guides.mjs'))
 const { gameLink, PLAY_PAGES_LIVE, shareResultText } = await import(path.join(ROOT, 'src/utils/resultShare.ts'))
 const ALL = [...GAMES, ...TOOLS]
 const ORIGIN = 'https://globalio.app'
@@ -80,20 +81,21 @@ test('every game and tool has a 1200×630 share card under 120 KB', () => {
   assert.deepEqual(extra, [], 'no cards for games that are gone')
 })
 
-test('every game has a /play/ page in the sitemap; the three with a landing page point to it instead', () => {
+test('every game has a /play/ page, in the sitemap once it is long enough; the three with a landing page point to it instead', () => {
+  const held = html => html.includes('<meta name="robots" content="noindex, follow" />')
   for (const e of ALL) {
     const html = built(`play/${e.id}`)
     const canonical = canonicalOf(html)
     if (LANDING[e.id]) {
       assert.equal(canonical, `${ORIGIN}${LANDING[e.id]}`, e.id)
       assert.ok(!inSitemap(`/play/${e.id}/`), `${e.id}: its landing page is the one in the sitemap`)
-      assert.ok(inSitemap(LANDING[e.id]), LANDING[e.id])
+      if (!held(built(LANDING[e.id].slice(1, -1)))) assert.ok(inSitemap(LANDING[e.id]), LANDING[e.id])
     } else {
       assert.equal(canonical, `${ORIGIN}/play/${e.id}/`, e.id)
-      assert.ok(inSitemap(`/play/${e.id}/`), `${e.id} in the sitemap`)
+      // A page too short to index (scripts/page-quality.mjs) waits outside the sitemap.
+      assert.equal(inSitemap(`/play/${e.id}/`), !held(html), `${e.id}: in the sitemap exactly when indexable`)
     }
   }
-  assert.equal(GAMES.filter(e => inSitemap(`/play/${e.id}/`)).length, GAMES.length - 1, 'every game but Flag Studio (/flag-maker/)')
 })
 
 test('each /play/ page: title, description, share tags, structured data, Play now link, related games', () => {
@@ -133,6 +135,53 @@ test('each /play/ page: title, description, share tags, structured data, Play no
     assert.ok(!related.includes(`/play/${e.id}/`), `${e.id} doesn't list itself`)
     for (const href of related) assert.ok(/^\/play\/[a-z]+\/$/.test(href) || Object.values(LANDING).includes(href), href)
     assert.ok(fs.existsSync(path.join(DIST, related[0], 'index.html')), `${related[0]} exists`)
+  }
+})
+
+// The words in a page's <main>, leaving out link text (a page of links reads
+// as thin to a reviewer, however long it is).
+const proseWords = html => (html.match(/<main>([\s\S]*)<\/main>/)?.[1] ?? '')
+  .replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(/&(amp|lt|gt|quot|#39);/g, ' ').split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length
+
+test('every game page in the sitemap carries a full guide: sections, steps or tips, and at least 450 words of prose', () => {
+  const guided = ALL.filter(e => !LANDING[e.id])
+  assert.deepEqual(Object.keys(GAME_GUIDES).sort(), guided.map(e => e.id).sort(), 'a guide for every /play/ page in the sitemap, and none for a game that is gone')
+  for (const e of guided) {
+    const g = GAME_GUIDES[e.id]
+    assert.ok(Array.isArray(g) && g.length >= 3, `${e.id}: at least three sections`)
+    for (const [h, ...blocks] of g) {
+      assert.ok(typeof h === 'string' && h.length > 3 && !/[.]$/.test(h), `${e.id}: heading "${h}"`)
+      assert.ok(!/^More\b/.test(h), `${e.id}: "${h}" would read as the related games heading`)
+      assert.ok(blocks.length, `${e.id}: "${h}" has a body`)
+      for (const b of blocks) {
+        const ok = typeof b === 'string' ? b.length >= 15
+          : Array.isArray(b) ? b.length >= 2 && b.every(x => typeof x === 'string' && x.length > 5)
+          : b.steps ? b.steps.length >= 2 && b.steps.every(x => typeof x === 'string')
+          : b.faq ? b.faq.length >= 1 && b.faq.every(([q, a]) => /\?$/.test(q) && a.length > 20) : false
+        assert.ok(ok, `${e.id}: a block under "${h}"`)
+      }
+    }
+    // How to play, then something to get better with.
+    assert.ok(g.some(([, ...b]) => b.some(x => x.steps)) || /how|play|works/i.test(g.map(s => s[0]).join(' ')), `${e.id}: says how to play`)
+    const words = proseWords(built(`play/${e.id}`))
+    assert.ok(words >= 450, `${e.id}: ${words} words of prose on its page`)
+  }
+})
+
+test('guides name only games that exist', () => {
+  const titles = [...GAMES, ...TOOLS].map(e => e.title)
+  const text = JSON.stringify(GAME_GUIDES)
+  // Every "Flag Something" is a game or tool by that name.
+  for (const [m] of text.matchAll(/\bFlag(?: [A-Z][A-Za-z]*)+/g))
+    assert.ok(titles.some(t => m === t || m.startsWith(`${t} `)), `"${m}" is not a game`)
+  // Games that were renamed or merged (RENAMED in src/ui/registry.ts) go by their new names.
+  for (const old of ['Cities Abroad', 'Countries Abroad', 'Capitals Abroad', 'Atlas, When', 'Reverse Quiz'])
+    assert.ok(!text.includes(old), `"${old}" is now part of another game`)
+  // A game a guide sends players to by name ("try Capital Match") exists.
+  for (const [, name] of text.matchAll(/\b(?:[Tt]ry|[Pp]lay|[Pp]air it with) ((?:[A-Z][\w'-]*)(?: (?:the|[A-Z][\w'-]*))*)/g)) {
+    if (/^(World|Oceania|Europe|Africa|Asia|Easy|Next|US)\b/.test(name)) continue
+    assert.ok(titles.some(t => name.startsWith(t)), `"${name}" is not a game`)
   }
 })
 

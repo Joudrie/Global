@@ -490,20 +490,22 @@ function WhenNear({ minHeight, children }: { minHeight: number; children: ReactN
   return <div ref={ref} aria-hidden style={{ minHeight }} />
 }
 
-/* ── About Globalio: a short written introduction at the bottom of Today, so
-   first-time visitors (and reviewers) read what the site is and where the
-   flag archive lives, not only game tiles. ─────────────────────────────── */
+/* ── About Globalio: a short written introduction at the bottom of Today, below
+   the game tiles, so first-time visitors (and reviewers) read what the site is
+   and where the flag archive lives, not only game tiles. Always open, with
+   real links into the archive pages. ───────────────────────────────────── */
+const START_PAGES: [string, string][] = [["/flags/fr/", "FR"], ["/flags/jp/", "JP"], ["/flags/br/", "BR"], ["/flags/np/", "NP"], ["/flags/za/", "ZA"]]
 function AboutGlobalio() {
   const link = { color: ACCENT.today, fontWeight: 600, textDecoration: "underline" } as const
-  const p = { color: T.muted, fontSize: 12.5, lineHeight: 1.6, margin: "8px 0 0" } as const
+  const p = { color: T.muted, fontSize: 13, lineHeight: 1.6, margin: "8px 0 0" } as const
+  const country = (code: string) => { const f = FLAGS.find(x => x.code === code); return f ? nameOf(f) : code }
+  const starts: [string, string][] = [["/flags/", t("Flags of the world")], ...START_PAGES.map(([href, code]): [string, string] => [href, country(code)]),
+    ["/games/", t("All games")], ["/about/", t("About")]]
   return (
-    <details style={{ marginTop: 24, paddingTop: 14, borderTop: `1px solid ${T.line}` }}>
-      <summary style={{ cursor: "pointer", listStyle: "revert", color: T.dim, fontSize: 11.5, fontWeight: 600 }}>
-        <h2 style={{ display: "inline", fontSize: 11.5, fontWeight: 600, margin: 0, color: T.dim }}>{t("About Globalio")}</h2>
-        <span style={{ fontWeight: 400, color: T.dim }}> · {t("free flag games and a hand-researched flag archive")}</span>
-      </summary>
+    <section aria-labelledby="about-globalio" style={{ marginTop: 24, paddingTop: 16, borderTop: `1px solid ${T.line}` }}>
+      <h2 id="about-globalio" className="geo-display" style={{ fontSize: 16, fontWeight: 800, margin: 0, color: T.text, letterSpacing: "-0.01em" }}>{t("About Globalio")}</h2>
       <p style={p}>
-        {t("Globalio is a free flag and geography game made by one person who loves flags. Learn the flags of all 197 countries through quick daily games: quizzes, a Connections puzzle, drawing and colouring games, lookalike spotting, map and border puzzles, and Real or Bot, where you tell real flags from computer-made ones.")}
+        {t("Globalio is a free flag and geography game made by one independent developer who loves flags. Its games teach the flags of all 197 countries and more than 1,500 state, province and regional flags, from quick daily puzzles and quizzes to drawing, colouring and map games.")}
       </p>
       <p style={p}>
         {tr("Behind the games is a hand-researched flag archive. Every {country} tells the story of its flag through history, the {historical} covers hundreds of vanished states and empires, and the {identity} covers pride, indigenous, regional and micronation flags.", {
@@ -513,10 +515,18 @@ function AboutGlobalio() {
         })}{" "}
         {tr("The {codex} gathers more than 5,000 flags, from peoples and cities to organisations and states that no longer exist.", {
           codex: <a href="/codex/" style={link}>{t("Codex")}</a>,
-        })}{" "}
+        })}
+      </p>
+      <p style={p}>
         {t("No sign-up needed: your progress stays on your device, and a free, optional account keeps it the same on every device.")}
       </p>
-    </details>
+      <p style={p}>
+        {t("A few places to start:")}{" "}
+        {starts.map(([href, label], i) => (
+          <span key={href}>{i > 0 && <span aria-hidden style={{ color: T.dim }}> · </span>}<a href={href} style={link}>{label}</a></span>
+        ))}
+      </p>
+    </section>
   )
 }
 
