@@ -226,7 +226,7 @@ test('reduced motion stops every transition and animation, inline ones too', () 
 })
 
 test('content pages: footer links never break inside a name', () => {
-  assert.match(read('scripts/prerender.mjs'), /footer a\{margin-right:14px;color:#5F726D;display:inline-block;white-space:nowrap;padding:4px 0\}/)
+  assert.match(read('scripts/prerender.mjs'), /\.foot a\{display:block;padding:4px 0;white-space:nowrap;text-decoration:none\}/)
 })
 
 test("Flag Forgery's verdict speaks of the card just judged, in the past tense", () => {

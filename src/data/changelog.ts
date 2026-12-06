@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-06",
+    title: "Cleaner, easier-to-read flag pages",
+    items: [
+      "The flag, guide and game pages are calmer on a phone: smaller, easier text, a one-line menu with More for everything else, and the flag shown first on every country page, followed by a facts box and links to jump to each section.",
+    ],
+  },
+  {
+    date: "2026-12-06",
     title: "Flag guides: six in-depth articles",
     items: [
       "A new Flag guides section has six long reads about the world's flags: how to tell apart flags that look alike, why so many flags are red, white and blue and where the other colour families came from, the principles of good flag design, how and why national flags change, what the symbols on flags stand for, and a study plan for learning every flag.",

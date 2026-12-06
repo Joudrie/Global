@@ -173,6 +173,31 @@ const NAV = [
   ['/guides/', 'Flag guides'],
   ['/about/', 'About'],
 ]
+// The header's one row of links, short labels, most-used first: on a phone it
+// scrolls sideways and More lists every destination (NAV) in full; from 960px
+// the whole row fits and More is hidden. The footer links them all too.
+const NAV_ROW = [
+  ['/flags/', 'Flags'],
+  ['/games/', 'Games'],
+  ['/guides/', 'Guides'],
+  ['/codex/', 'Codex'],
+  ['/historical/', 'Historical'],
+  ['/identity/', 'Identity'],
+  ['/flag-maker/', 'Flag maker'],
+  ['/flag-identifier/', 'Identifier'],
+  ['/flag-news/', 'News'],
+  ['/about/', 'About'],
+]
+// The header link for the section a page belongs to (marked aria-current).
+const sectionOf = canonical => {
+  const p = canonical ? new URL(canonical).pathname : ''
+  if (p.startsWith('/play/')) return '/games/'
+  return NAV_ROW.map(([href]) => href).find(href => p.startsWith(href)) ?? null
+}
+// A jump list of a long page's sections, as chips: [[id, label], …]. Class
+// "toc" keeps it out of the page's text hash (page-quality.mjs → textHash):
+// it only repeats the page's own headings.
+const jumpList = (items, label = 'On this page') => `<nav class="toc" aria-label="${esc(label)}"><span class="toc-label">${esc(label)}</span>${items.map(([id, text]) => `<a href="#${id}">${esc(text)}</a>`).join('')}</nav>`
 
 // Flags that are hate symbols today, or the flags of regimes built on racial
 // rule or genocide. Pages that show them stay educational and indexed, but
@@ -232,6 +257,7 @@ function page({ title, description, canonical, body, noindex = false, ads = true
   body += creditLine(body)
   if (index !== 'always' && !assess(body).index) noindex = true
   const adScript = ads && !noindex && !showsHateSymbol(body)
+  const section = sectionOf(canonical)
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -268,127 +294,217 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
 <link rel="preload" as="style" href="${FONTS}" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link rel="stylesheet" href="${FONTS}" /></noscript>
 <style>
+  :root{--ink:#1F3A3C;--muted:#5F726D;--accent:#A85440;--accent-hover:#C2735A;--gold:#8F6320;--line:#DDCEAF;--line-strong:#C8B58C;
+        --paper:#FBF4E4;--card:#FFFCF4;--tint:#F6EDD8;--r-sm:6px;--r:10px;--r-pill:999px;
+        --lift:0 1px 2px rgba(31,58,60,0.05),0 8px 20px -14px rgba(31,58,60,0.3);
+        --serif:'Playfair Display',Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif}
   *{box-sizing:border-box}
-  body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;color:#1F3A3C;line-height:1.65;
-       background-color:#FBF4E4;
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{margin:0;font-family:var(--sans);font-size:15px;line-height:1.6;color:var(--ink);
+       background-color:var(--paper);
        background-image:radial-gradient(circle at 1px 1px,rgba(31,58,60,0.05) 1px,transparent 0);
-       background-size:26px 26px;min-height:100vh}
-  a{color:#A85440}
-  a:hover{color:#C2735A}
-  .wrap{max-width:800px;margin:0 auto;padding:0 20px 64px}
-  .top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:18px 0;border-bottom:1px solid #DDCEAF;margin-bottom:22px}
-  .brand{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:22px;color:#1F3A3C;text-decoration:none;margin-right:auto}
-  .top nav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
-  .top nav a{color:#5F726D;text-decoration:none;font-weight:500}
-  .top nav a:hover{color:#A85440}
-  .crumbs{font-size:13px;color:#5F726D;margin-bottom:8px}
-  .crumbs a{color:#5F726D}
-  h1,h2,h3{font-family:'Playfair Display',Georgia,serif;color:#1F3A3C;line-height:1.25}
-  h1{font-size:34px;font-weight:800;margin:0 0 8px}
-  h2{font-size:23px;font-weight:700;margin:38px 0 12px;padding-top:6px;border-top:1px solid #DDCEAF}
-  h3{font-size:18px;font-weight:700;margin:0 0 4px}
-  p{margin:0 0 14px}
-  .muted{color:#5F726D}
+       background-size:24px 24px;min-height:100vh}
+  img{max-width:100%}
+  a{color:var(--accent);text-underline-offset:2px}
+  a:hover{color:var(--accent-hover)}
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px 48px}
+  /* header: wordmark, one row of section links (scrolls sideways on phones), and More */
+  .top{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line);margin-bottom:20px}
+  .brand{font-family:var(--serif);font-weight:800;font-size:20px;line-height:1;color:var(--ink);text-decoration:none;flex-shrink:0}
+  .brand:hover{color:var(--ink)}
+  @media (min-width:640px){.brand{font-size:22px}}
+  .top nav{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+  .navrow{display:flex;gap:16px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:14px;font-weight:500;
+          -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);padding-right:20px}
+  .navrow::-webkit-scrollbar{display:none}
+  .navrow a{color:var(--muted);text-decoration:none;padding:12px 0}
+  .navrow a:hover{color:var(--accent)}
+  .navrow a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:8px}
+  .more{flex-shrink:0}
+  .more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);
+                padding:4px 12px;min-height:32px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card)}
+  .more summary::-webkit-details-marker{display:none}
+  .more summary::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+  .more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+  .more summary:hover{border-color:var(--line-strong)}
+  .menu{position:absolute;right:0;top:calc(100% + 4px);z-index:10;width:240px;max-width:100%;display:grid;padding:8px;
+        background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--lift)}
+  .menu a{padding:8px 12px;border-radius:var(--r-sm);color:var(--ink);text-decoration:none;font-size:15px}
+  .menu a:hover{background:var(--tint);color:var(--ink)}
+  .crumbs{font-size:12px;color:var(--muted);margin:0 0 8px}
+  .crumbs a{color:var(--muted)}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);margin:0 0 4px}
+  /* type ramp: 15/16 body, 16/18 lead, 20/24 section heads, 28→38 page title */
+  h1,h2,h3{font-family:var(--serif);color:var(--ink);line-height:1.2;text-wrap:balance}
+  h1{font-size:clamp(28px,1.6vw + 22px,38px);font-weight:800;margin:0 0 12px}
+  h2{font-size:20px;font-weight:700;margin:32px 0 12px;padding-top:16px;border-top:1px solid var(--line);scroll-margin-top:16px}
+  h3{font-size:16px;font-weight:700;margin:20px 0 4px}
+  h3.sub{margin-top:28px}
+  p{margin:0 0 12px}
+  main p,.prose li{max-width:68ch}
+  .lead{font-size:16px;line-height:1.55}
+  .muted{color:var(--muted)}
   .small{font-size:13px}
-  .index{list-style:none;margin:0 0 14px;padding:0;font-size:15px;line-height:1.45;column-gap:32px}
-  .index li{position:relative;break-inside:avoid;padding:5px 0 5px 16px}
-  .index li::before{content:'';position:absolute;left:2px;top:calc(5px + 0.62em);width:5px;height:5px;border-radius:50%;background:#C8B58C}
-  @media (min-width:640px){.index{columns:2}}
-  @media (min-width:960px){.index{columns:3}}
-  .eyebrow{font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#8F6320;margin-bottom:6px}
-  .lead{font-size:17px}
-  .hero{width:100%;max-width:320px;height:auto;border-radius:10px;border:1px solid #DDCEAF;background:#fff;display:block;margin:18px 0}
-  .facts{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-  .facts li{background:#FFFCF4;border:1px solid #DDCEAF;border-radius:10px;padding:9px 13px;font-size:14px}
-  .facts b{display:block;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#5F726D;font-weight:600}
-  .entry > div{min-width:0}
-  .entry h2.entry-title{font-size:18px;margin:0 0 4px;padding:0;border:0}
-  .entry .entry{margin-left:0}
-  .entry{display:flex;gap:16px;align-items:flex-start;background:#FFFCF4;border:1px solid #DDCEAF;border-radius:12px;padding:14px;margin:0 0 12px;
-         box-shadow:0 1px 2px rgba(31,58,60,0.05),0 8px 20px -14px rgba(31,58,60,0.25)}
-  .entry .thumb{width:96px;flex-shrink:0}
-  .entry p{margin:4px 0 0;font-size:15px}
-  .entry .when{font-size:13px;color:#8F6320;font-weight:600}
-  .thumb{width:40px;height:auto;border-radius:4px;border:1px solid #DDCEAF;background:#fff;display:block}
+  .count{font-family:var(--sans);font-size:14px;font-weight:400}
+  .sep{margin-top:20px}
+  .note{font-size:14px;color:var(--muted)}
+  .index{list-style:none;margin:0 0 12px;padding:0;font-size:14px;line-height:1.45;column-gap:32px}
+  .index li{position:relative;break-inside:avoid;padding:4px 0 4px 16px}
+  .index li::before{content:'';position:absolute;left:2px;top:calc(4px + 0.62em);width:5px;height:5px;border-radius:50%;background:var(--line-strong)}
+  /* country page: flag first, then the lead, a facts box and a jump list */
+  .intro{display:grid;gap:16px;margin:16px 0 20px}
+  .intro p:last-child{margin-bottom:0}
+  .hero{width:100%;max-width:240px;height:auto;border-radius:var(--r-sm);border:1px solid var(--line);background:#fff;display:block;margin:0}
+  .facts{list-style:none;margin:0 0 8px;padding:12px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;
+         background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+  .facts li{font-size:14px;line-height:1.35;min-width:0}
+  .facts b{display:block;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
+  .toc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0;font-size:13px}
+  .toc-label{width:100%;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold)}
+  .toc > a{display:inline-block;padding:4px 12px;line-height:1.4;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--ink);text-decoration:none}
+  .toc > a:hover{border-color:var(--line-strong);color:var(--accent)}
+  .toc details{width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+  .toc summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;
+               font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold)}
+  .toc summary::-webkit-details-marker{display:none}
+  .toc summary::after{content:'+';font-size:18px;line-height:1;color:var(--accent);letter-spacing:0}
+  .toc details[open] summary::after{content:'–'}
+  .toc ol{margin:0;padding:0 16px 12px 36px;font-size:14px;line-height:1.4}
+  .toc ol li{padding:4px 0}
+  .toc ol a{color:var(--ink);text-decoration:none}
+  .toc ol a:hover{color:var(--accent);text-decoration:underline}
+  /* entries: flag histories, historical states, identity and Codex galleries */
+  .entry{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  :not(.entry) + .entry{border-top:0}
+  .entry > div{min-width:0;flex:1}
+  .entry .thumb{width:64px;flex-shrink:0}
+  .entry h3,.entry h2.entry-title{font-size:16px;margin:0 0 2px;padding:0;border:0}
+  .entry p{margin:4px 0 0;font-size:14px;line-height:1.55}
+  .entry .when{font-size:12px;color:var(--gold);font-weight:600;line-height:1.4}
+  .entry .entry{padding:8px 0 0;border:0}
+  .entry .entry .thumb{width:48px}
+  .thumb{width:40px;height:auto;border-radius:4px;border:1px solid var(--line);background:#fff;display:block}
   .noflag{display:flex;align-items:center;justify-content:center;aspect-ratio:3/2;font-size:11px;color:#7A6C56;background:#FCF6E7}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:10px 0 4px}
-  .card{display:flex;align-items:center;gap:9px;background:#FFFCF4;border:1px solid #DDCEAF;border-radius:10px;padding:8px 10px;font-size:14px;color:#1F3A3C;text-decoration:none}
-  a.card:hover{border-color:#C8B58C;color:#1F3A3C}
-  .card .thumb{width:32px;flex-shrink:0}
-  .games{display:grid;gap:10px}
-  .game{background:#FFFCF4;border:1px solid #DDCEAF;border-radius:12px;padding:12px 14px}
-  .game h3 a{color:#1F3A3C;text-decoration:none}
-  .game p{margin:2px 0 0;font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+  .card{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;background:var(--card);border:1px solid var(--line);border-radius:8px;
+        padding:4px 8px;font-size:13px;line-height:1.3;color:var(--ink);text-decoration:none}
+  a.card:hover{border-color:var(--line-strong);color:var(--accent)}
+  .card .thumb{width:28px;flex-shrink:0}
+  .games{display:grid;gap:8px}
+  .game{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+  .game h3{margin:0}
+  .game h3 a{color:var(--ink);text-decoration:none}
+  .game h3 a:hover{color:var(--accent)}
+  .game p{margin:4px 0 0;font-size:14px;line-height:1.5}
   .game-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-  .game .play{flex-shrink:0;font-size:14px;font-weight:600;color:#A85440;text-decoration:none;padding:8px 0 8px 12px;margin:-8px 0}
-  .game .play:hover{color:#C2735A;text-decoration:underline}
+  .game .play{flex-shrink:0;font-size:14px;font-weight:600;color:var(--accent);text-decoration:none;padding:8px 0 8px 12px;margin:-8px 0}
+  .game .play:hover{color:var(--accent-hover);text-decoration:underline}
   .games + p{margin-top:16px}
-  .shot.art{max-width:560px}
-  .cta{display:inline-block;margin:24px 0 4px;background:#A85440;color:#FFFCF4;font-weight:700;padding:13px 22px;border-radius:12px;text-decoration:none}
-  .cta:hover{color:#FFFCF4;filter:brightness(1.06)}
+  .cta{display:inline-block;margin:24px 0 4px;background:var(--accent);color:var(--card);font-weight:700;font-size:15px;padding:12px 20px;border-radius:var(--r);text-decoration:none}
+  .cta:hover{color:var(--card);background:#964A37}
   .open-app{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:4px 0 0}
   .open-app .cta{margin:0}
-  .shot{width:100%;height:auto;border-radius:12px;border:1px solid #DDCEAF;display:block;margin:18px 0 6px;box-shadow:0 12px 30px -18px rgba(31,58,60,0.45)}
+  .shot{width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line);display:block;margin:16px 0 4px;box-shadow:var(--lift)}
+  .shot.art{max-width:560px}
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0 8px}
-  .cards img{width:100%;height:auto;border-radius:10px;border:1px solid #DDCEAF;display:block}
-  .how,.rules,.tiles{display:grid;gap:10px;margin:0 0 12px}
+  .cards img{width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line);display:block}
+  .how,.rules,.tiles{display:grid;gap:8px;margin:0 0 12px}
   .how{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
-  .how div,.rules div,.tile{background:#FFFCF4;border:1px solid #DDCEAF;border-radius:12px;padding:12px 14px;display:grid;gap:2px}
-  .how b{font-family:'Playfair Display',Georgia,serif;font-size:18px;color:#A85440}
-  .how span,.rules span,.tile span{font-size:14px;color:#5F726D;line-height:1.4}
-  .tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-  .tile b{font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:800;line-height:1.1;color:#1F3A3C;font-variant-numeric:tabular-nums}
+  .how div,.rules div,.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:grid;gap:4px}
+  .how b{font-family:var(--serif);font-size:17px;color:var(--accent)}
+  .how span,.rules span,.tile span{font-size:14px;color:var(--muted);line-height:1.4}
+  .tiles{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+  .tile b{font-family:var(--serif);font-size:26px;font-weight:800;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
   .rules{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
   .rules b{font-size:15px}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chips span{background:#FFFCF4;border:1px solid #DDCEAF;border-radius:999px;padding:6px 13px;font-size:14px}
-  .faq details{border-bottom:1px solid #DDCEAF;padding:12px 0}
+  .chips span{background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 12px;font-size:13px}
+  .faq details{border-bottom:1px solid var(--line);padding:12px 0}
   .faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
   .faq summary::-webkit-details-marker{display:none}
-  .faq summary::after{content:'+';color:#A85440;font-weight:700;font-size:18px;line-height:1}
+  .faq summary::after{content:'+';color:var(--accent);font-weight:700;font-size:18px;line-height:1}
   .faq details[open] summary::after{content:'–'}
-  .faq details p{margin:8px 0 0;color:#5F726D;font-size:15px}
-  .byline{font-size:14px;color:#5F726D;margin:0 0 16px}
-  .byline a{color:#5F726D}
-  .flagrow{margin:18px 0 16px}
-  .flagset{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 14px}
+  .faq details p{margin:8px 0 0;color:var(--muted);font-size:14px}
+  .byline{font-size:13px;color:var(--muted);margin:0 0 16px}
+  .byline a{color:var(--muted)}
+  .flagrow{margin:16px 0}
+  .flagset{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px}
   .flagset div{display:grid;gap:4px;justify-items:start;max-width:100%}
-  .flagset img{height:64px;width:auto;max-width:100%;border-radius:4px;border:1px solid #DDCEAF;background:#fff;display:block}
-  .flagset span{font-size:13px;color:#5F726D;line-height:1.3}
-  .flagrow figcaption{font-size:14px;color:#5F726D;margin-top:8px;line-height:1.5}
-  .prose ol,.prose ul{padding-left:22px;margin:0 0 14px}
+  .flagset img{height:56px;width:auto;max-width:100%;border-radius:4px;border:1px solid var(--line);background:#fff;display:block}
+  .flagset span{font-size:12px;color:var(--muted);line-height:1.3}
+  .flagrow figcaption{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5;max-width:68ch}
+  .prose ol,.prose ul{padding-left:20px;margin:0 0 12px}
   .prose li{margin:0 0 8px}
   .guides{display:grid;gap:12px;margin:12px 0 8px}
-  .guides article{background:#FFFCF4;border:1px solid #DDCEAF;border-radius:12px;padding:14px 16px}
-  .guides h2{font-size:19px;margin:0 0 6px;padding:0;border:0}
-  .guides h2 a{color:#1F3A3C;text-decoration:none}
-  .guides h2 a:hover{color:#A85440}
-  .guides p{margin:0 0 6px;font-size:15px}
-  footer{margin-top:48px;padding-top:18px;border-top:1px solid #DDCEAF;font-size:13px;color:#5F726D}
-  footer a{margin-right:14px;color:#5F726D;display:inline-block;white-space:nowrap;padding:4px 0}
-  footer .credit a{margin-right:0;display:inline;padding:0}
-  footer .langs{margin:0 0 14px}
-  footer .langs a{margin-right:0}
-  @media (max-width:520px){h1{font-size:28px}.entry .thumb{width:72px}.entry .entry{flex-direction:column;gap:8px}}
+  .guides article{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .guides h2{font-size:18px;margin:0 0 4px;padding:0;border:0}
+  .guides h2 a{color:var(--ink);text-decoration:none}
+  .guides h2 a:hover{color:var(--accent)}
+  .guides p{margin:0 0 4px;font-size:14px}
+  .news-flags{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:12px 0}
+  .news-flags figure{margin:0}
+  .news-flags img{display:block;height:56px;width:auto;max-width:100%;border-radius:4px;border:1px solid var(--line);background:#fff}
+  .news-flags .arrow{line-height:56px;color:#7A6C56}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  footer p{margin:0 0 8px}
+  footer a{color:var(--muted)}
+  .foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px;margin:0 0 16px}
+  .foot ul{list-style:none;margin:0;padding:0}
+  .foot a{display:block;padding:4px 0;white-space:nowrap;text-decoration:none}
+  .foot a:hover{color:var(--accent);text-decoration:underline}
+  footer .langs{margin:0 0 12px;line-height:2}
+  @media (max-width:374px){.foot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (min-width:640px){
+    body{font-size:16px;line-height:1.65}
+    .wrap{padding:0 24px 64px}
+    .crumbs{font-size:13px}
+    .lead{font-size:18px}
+    h2{font-size:24px;margin-top:48px;padding-top:24px}
+    h3{font-size:17px}
+    .intro{grid-template-columns:280px minmax(0,1fr);align-items:start;gap:24px}
+    .hero{max-width:none}
+    .facts{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .card{font-size:14px}
+    .entry{gap:16px}
+    .entry .thumb{width:88px}
+    .entry p,.game p,.guides p{font-size:15px}
+    .flagset img,.news-flags img{height:64px}
+    .news-flags .arrow{line-height:64px}
+  }
+  @media (min-width:640px){.index{columns:2}}
+  @media (min-width:880px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media (min-width:960px){.index{columns:3}}
+  @media (min-width:960px){
+    .more{display:none}
+    .navrow{justify-content:flex-end;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
   <a class="brand" href="/">Globalio</a>
-  <nav aria-label="Site">${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav>
+  <nav aria-label="Site">
+    <div class="navrow">${NAV_ROW.map(([href, label]) => `<a href="${href}"${href === section ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</div>
+    <details class="more"><summary>More</summary><div class="menu">${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</div></details>
+  </nav>
 </header>
 <main>
 ${body}
 </main>
 <footer>
-  <p><a href="/">Play Globalio</a><a href="/flags/">Country flags</a><a href="/historical/">Historical flags</a><a href="/identity/">Identity flags</a><a href="/codex/">Codex</a><a href="/games/">Games</a><a href="/flag-maker/">Flag maker</a><a href="/flag-identifier/">Flag identifier</a><a href="/guides/">Flag guides</a></p>
-  <p><a href="/whats-new/">What's new</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
+  <nav class="foot" aria-label="Footer">
+    <ul><li><a href="/">Play Globalio</a></li><li><a href="/games/">Games</a></li><li><a href="/flag-maker/">Flag maker</a></li><li><a href="/flag-identifier/">Flag identifier</a></li><li><a href="/flag-news/">Flag news</a></li></ul>
+    <ul><li><a href="/flags/">Country flags</a></li><li><a href="/historical/">Historical flags</a></li><li><a href="/identity/">Identity flags</a></li><li><a href="/codex/">Codex</a></li><li><a href="/guides/">Flag guides</a></li></ul>
+    <ul><li><a href="/whats-new/">What's new</a></li><li><a href="/about/">About</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="/terms.html">Terms</a></li></ul>
+  </nav>
   <nav class="langs" aria-label="Language">${languageLine()}</nav>
   <p class="credit">© Globalio. Flags, names and dates are researched from Wikipedia, Wikimedia Commons and official sources. Spot a mistake? <a href="/contact/">Tell us</a>.</p>
   <p class="muted">Last updated ${DATE_SLOT}. New games every month.</p>
 </footer>
 </div>
+<script>document.addEventListener('click',function(e){var d=document.querySelector('.more[open]');if(d&&!d.contains(e.target))d.open=false});document.addEventListener('keydown',function(e){var d=document.querySelector('.more[open]');if(d&&e.key==='Escape')d.open=false})</script>
 </body>
 </html>
 `
@@ -445,14 +561,21 @@ function countryPage(flag) {
   const description = clip(`The flag of ${name}: what it means and its history. ${FLAG_MEANINGS[flag.code]}`)
   const more = FLAG_PAGES[flag.code]
   const paras = s => (s ?? '').split(/\n\n+/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('\n')
+  // Each section's heading, recorded for the jump list under the facts.
+  const toc = []
+  const h2 = (id, short, heading) => (toc.push([id, short]), `<h2 id="${id}">${heading}</h2>`)
 
-  const body = `
+  let body = `
 <div class="crumbs"><a href="/">Home</a> › <a href="/flags/">Country flags</a> › ${esc(flag.name)}</div>
 <div class="eyebrow">${esc(flag.region)}</div>
 <h1>Flag of ${esc(name)}</h1>
+<div class="intro">
+<img class="hero" src="${esc(flag.flagUrl)}" width="320" height="240" alt="Flag of ${esc(name)}" fetchpriority="high" />
+<div>
 ${more ? `<p class="lead">${esc(more.lead)}</p>` : ''}
 ${more?.place ? `<p>${esc(more.place)}</p>` : ''}
-<img class="hero" src="${esc(flag.flagUrl)}" width="320" height="240" alt="Flag of ${esc(name)}" fetchpriority="high" />
+</div>
+</div>
 <ul class="facts">
   ${capital ? `<li><b>Capital</b>${esc(capital)}</li>` : ''}
   <li><b>Region</b>${esc(flag.region)}</li>
@@ -463,52 +586,53 @@ ${more?.place ? `<p>${esc(more.place)}</p>` : ''}
   ${history.length ? `<li><b>Flags in history</b>${history.length}</li>` : ''}
 </ul>
 ${stat ? '<p class="muted small">Population and area are rounded.</p>' : ''}
-<h2>What the flag of ${esc(name)} means</h2>
+<!--toc-->
+${h2('meaning', 'Meaning', `What the flag of ${esc(name)} means`)}
 ${more ? paras(more.meaning) : `<p>${esc(FLAG_MEANINGS[flag.code])}</p>`}
-${more ? `<h2>The story of the flag</h2>
+${more ? `${h2('story', 'Story', 'The story of the flag')}
 ${paras(more.story)}
-<h2>Design details</h2>
+${h2('design', 'Design', 'Design details')}
 ${paras(more.design)}` : ''}
-${FLAG_DETAILS[flag.code] ? `<h2>More about the flag</h2>
+${FLAG_DETAILS[flag.code] ? `${h2('more', 'More', 'More about the flag')}
 <p>${esc(FLAG_DETAILS[flag.code])}</p>` : ''}
-<h2>How to recognise it</h2>
+${h2('recognise', 'Recognise it', 'How to recognise it')}
 ${more ? paras(more.recognise) : `<p>${esc(flag.distinguishingTip)}</p>`}
-<h2>Did you know?</h2>
+${h2('fact', 'Did you know?', 'Did you know?')}
 <p>${esc(more?.fact ?? flag.funFact)}</p>
-${confusable.length ? `<h2>Easily confused with</h2>
+${confusable.length ? `${h2('lookalikes', 'Look-alikes', 'Easily confused with')}
 <p class="muted">${esc(poss(The(flag)))} flag is often mixed up with these. Learn to tell them apart:</p>
 <div class="grid">
 ${confusable.map(c => `<a class="card" href="/flags/${slug(c.code)}/">${img(c.flagUrl, `Flag of ${c.name}`)} ${esc(c.name)}</a>`).join('\n')}
 </div>` : ''}
-${history.length ? `<h2>Flag history of ${esc(name)}</h2>
+${history.length ? `${h2('history', 'Flag history', `Flag history of ${esc(name)}`)}
 <p class="muted">Every flag that has flown over ${esc(name)}, from today back through time.</p>
 ${historyList(history)}` : ''}
-${flag.code === 'GB' ? UK_NATIONS.map(n => `<h2>${esc(n.name)}</h2>${historyList(n.flagHistory ?? [])}`).join('') : ''}
-${related.length ? `<h2>Related historical states</h2>
+${flag.code === 'GB' ? UK_NATIONS.map((n, i) => `${i ? `<h2 id="${slug(n.name)}">${esc(n.name)}</h2>` : h2(slug(n.name), 'UK nations', esc(n.name))}${historyList(n.flagHistory ?? [])}`).join('') : ''}
+${related.length ? `${h2('historical-states', 'Historical states', 'Related historical states')}
 <p class="muted">Empires, kingdoms and republics that once covered part of ${esc(name)}.</p>
 ${related.map(h => `
 <div class="entry">
   ${img(h.flagUrl, `Flag of ${h.name}`)}
   <div><div class="when">${esc(h.era)}</div><h3>${esc(h.name)}</h3><p>${esc(h.note)}</p></div>
 </div>`).join('')}` : ''}
-${territories.length ? `<h2>Territories &amp; dependencies</h2>
+${territories.length ? `${h2('territories', 'Territories', 'Territories &amp; dependencies')}
 ${territories.map(t => `
 <div class="entry">
   ${img(t.noFlag ? flag.flagUrl : t.flagUrl, t.noFlag ? `Flag of ${name}, flown in ${t.name}` : `Flag of ${t.name}`)}
   <div><div class="when">${esc(t.status)}</div><h3>${esc(t.name)}</h3><p>${esc(t.note)}</p></div>
 </div>`).join('')}` : ''}
-${subs.length ? `<h2>Regional flags of ${esc(name)}</h2>
+${subs.length ? `${h2('regional-flags', 'Regional flags', `Regional flags of ${esc(name)}`)}
 <p class="muted">The ${subs.length} states, provinces and regions of ${esc(name)} with their own flags.</p>
 <div class="grid">
 ${subs.map(s => `<div class="card">${img(s.flagUrl, `Flag of ${s.name}`)} ${esc(s.name)}</div>`).join('\n')}
 </div>` : ''}
-${neighbours.length ? `<h2>Neighbouring countries</h2>
+${neighbours.length ? `${h2('neighbours', 'Neighbours', 'Neighbouring countries')}
 <p class="muted">${esc(The(flag))} shares a land border with ${neighbours.length === 1 ? 'one country' : `${neighbours.length} countries`}: ${esc(list(neighbours.map(the)))}.${far ? ` It also meets ${esc(far)}.` : ''}</p>
 <div class="grid">
 ${neighbours.map(c => `<a class="card" href="/flags/${slug(c.code)}/">${img(c.flagUrl, `Flag of ${c.name}`)} ${esc(c.name)}</a>`).join('\n')}
-</div>` : far ? `<h2>Neighbouring countries</h2>
+</div>` : far ? `${h2('neighbours', 'Neighbours', 'Neighbouring countries')}
 <p class="muted">${esc(The(flag))} meets ${esc(far)}.</p>` : ''}
-${sameColours.length ? `<h2>Other flags in ${esc(list(colours))}</h2>
+${sameColours.length ? `${h2('same-colours', 'Same colours', `Other flags in ${esc(list(colours))}`)}
 <p class="muted">${sameColours.length === 1 ? 'One other national flag uses' : `${sameColours.length} other national flags use`} the same main colours as ${esc(poss(name))}.</p>
 <div class="grid">
 ${sameColours.map(c => `<a class="card" href="/flags/${slug(c.code)}/">${img(c.flagUrl, `Flag of ${c.name}`)} ${esc(c.name)}</a>`).join('\n')}
@@ -516,6 +640,7 @@ ${sameColours.map(c => `<a class="card" href="/flags/${slug(c.code)}/">${img(c.f
 ${guidesFor(flag.code).length ? `<p class="muted">Read more in the flag guides: ${guidesFor(flag.code).map(g => `<a href="/guides/${g.slug}/">${esc(g.title)}</a>`).join('; ')}.</p>` : ''}
 <a class="cta" href="/">Play Globalio and learn ${esc(poss(name))} flag</a>
 `
+  body = body.replace('<!--toc-->', toc.length >= 5 ? jumpList(toc) : '')
   return page({
     title, description, canonical: `${ORIGIN}/flags/${slug(flag.code)}/`, body, ogImage: flagCard(flag.code),
     jsonLd: crumbs([['Home', '/'], ['Country flags', '/flags/'], [flag.name, `/flags/${slug(flag.code)}/`]]),
@@ -534,12 +659,13 @@ function flagsHub() {
 <p class="lead">Browse the flags of all ${FLAGS.length} countries, grouped by region. Each page covers the
 country's current flag, how to recognise it, and every flag that has flown there
 through history, plus its territories and regional flags.</p>
-<p>Looking for flags that aren't national? See <a href="/historical/">historical flags</a> of vanished
+${jumpList(byRegion.map(({ region }) => [slug(region), region]), 'Jump to a region')}
+<p class="note">Looking for flags that aren't national? See <a href="/historical/">historical flags</a> of vanished
 states and empires, or <a href="/identity/">identity flags</a> for pride, indigenous, separatist and
 micronation flags. When you're ready, test yourself in <a href="/games/">${GAME_COUNT} flag games</a>.</p>
-<p>Saw a flag and can't name it? The <a href="/flag-identifier/">flag identifier</a> finds it from its shape, colours and symbols.</p>
+<p class="note">Saw a flag and can't name it? The <a href="/flag-identifier/">flag identifier</a> finds it from its shape, colours and symbols.</p>
 ${byRegion.map(({ region, flags }) => `
-<h2>${esc(region)} <span class="muted" style="font-size:15px;font-weight:400">(${flags.length})</span></h2>
+<h2 id="${slug(region)}">${esc(region)} <span class="muted count">(${flags.length})</span></h2>
 <div class="grid">
 ${flags.map(f => `<a class="card" href="/flags/${slug(f.code)}/">${img(f.flagUrl, `Flag of ${f.name}`)} ${esc(f.name)}</a>`).join('\n')}
 </div>`).join('\n')}
@@ -577,7 +703,7 @@ ${items.map(h => {
     <div class="when">${esc(h.era)}</div>
     <h2 class="entry-title">${esc(h.name)}</h2>
     <p>${esc(h.note)}</p>
-    ${links.length ? `<p class="muted" style="font-size:13px">Today part of: ${links.map(c => `<a href="/flags/${slug(c.code)}/">${esc(c.name)}</a>`).join(', ')}</p>` : ''}
+    ${links.length ? `<p class="muted small">Today part of: ${links.map(c => `<a href="/flags/${slug(c.code)}/">${esc(c.name)}</a>`).join(', ')}</p>` : ''}
   </div>
 </div>`
   }).join('')}
@@ -608,7 +734,7 @@ and their notes say so plainly. Pages that show flags now used as hate symbols, 
 flag and the Confederate battle flag, carry no advertising.</p>
 ${HIST_REGIONS.map(r => {
     const items = HISTORICAL_FLAGS.filter(h => h.region === r)
-    return `<h2><a href="/historical/${slug(r)}/">${esc(r)}</a> <span class="muted" style="font-size:15px;font-weight:400">(${items.length})</span></h2>
+    return `<h2><a href="/historical/${slug(r)}/">${esc(r)}</a> <span class="muted count">(${items.length})</span></h2>
 ${linkList(items.map(h => `<a href="/historical/${slug(r)}/#${esc(h.id)}">${esc(h.name)}</a>`))}`
   }).join('\n')}
 <a class="cta" href="/?play=historical">Play the historical flags quiz</a>
@@ -669,7 +795,7 @@ a flag here describes it; it does not endorse the cause behind it. Separatist an
 listed whether or not any government recognises them.</p>
 ${ID_CATS.map(c => {
     const items = IDENTITY_FLAGS.filter(f => f.category === c).sort(byTier)
-    return `<h2><a href="/identity/${slug(c)}/">${esc(c)}</a> <span class="muted" style="font-size:15px;font-weight:400">(${items.length})</span></h2>
+    return `<h2><a href="/identity/${slug(c)}/">${esc(c)}</a> <span class="muted count">(${items.length})</span></h2>
 <p>${esc(ID_INTRO[c] ?? '')}</p>
 ${linkList(items.map(f => `<a href="/identity/${slug(c)}/#${esc(f.id)}">${esc(f.name)}</a>`))}`
   }).join('\n')}
@@ -1135,7 +1261,7 @@ a list of close matches instead. You can open the list after any question and ch
 <p class="muted">Every country flag with each layout. Tap a flag for its meaning and history.</p>
 ${layoutLists.map(([id, title, note]) => {
   const codes = withLayout(id)
-  return `<h3 style="margin-top:26px">${esc(title)} <span class="muted" style="font-size:14px;font-weight:400">(${codes.length})</span></h3>
+  return `<h3 class="sub">${esc(title)} <span class="muted count">(${codes.length})</span></h3>
 <p class="small muted">${esc(note)}</p>
 ${cards(codes)}`
 }).join('\n')}
@@ -1145,13 +1271,13 @@ ${cards(codes)}`
 <p class="muted">Symbols you can see on the flag itself, not only inside a coat of arms.</p>
 ${detailLists.map(([id, title]) => {
   const codes = withDetail(id)
-  return codes.length ? `<h3 style="margin-top:26px">${esc(title)} <span class="muted" style="font-size:14px;font-weight:400">(${codes.length})</span></h3>
+  return codes.length ? `<h3 class="sub">${esc(title)} <span class="muted count">(${codes.length})</span></h3>
 ${cards(codes)}` : ''
 }).join('\n')}
 
 <h2>Flags by colour</h2>
 <p class="muted">Flags whose main colours are exactly these, as you'd name them (a small emblem's colours don't count).</p>
-${colourLists.map(([title, codes]) => `<h3 style="margin-top:26px">${esc(title)} <span class="muted" style="font-size:14px;font-weight:400">(${codes.length})</span></h3>
+${colourLists.map(([title, codes]) => `<h3 class="sub">${esc(title)} <span class="muted count">(${codes.length})</span></h3>
 ${cards(codes)}`).join('\n')}
 
 <h2>Questions</h2>
@@ -1308,19 +1434,19 @@ ${CHANGELOG.map(e => `
 // Every story in src/data/flagNews.ts, newest first, with its flags and
 // sources. The same list opens in the app at /?play=flagnews.
 function flagNewsPage() {
-  const flagFig = (src, alt, label) => `<figure style="margin:0">
-    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" style="display:block;height:64px;width:auto;max-width:100%;border-radius:4px;border:1px solid #DDCEAF;background:#fff" />
+  const flagFig = (src, alt, label) => `<figure>
+    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" />
     <figcaption class="small muted">${esc(label)}</figcaption>
   </figure>`
   const flags = n => {
-    if (n.oldFlag && n.newFlag) return `<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:12px 0">
+    if (n.oldFlag && n.newFlag) return `<div class="news-flags">
   ${flagFig(n.oldFlag, NEWS.oldAltOf(n), NEWS.oldLabelOf(n))}
-  ${NEWS.isChange(n) ? '<span aria-hidden="true" style="line-height:64px;color:#7A6C56">→</span>' : ''}
+  ${NEWS.isChange(n) ? '<span class="arrow" aria-hidden="true">→</span>' : ''}
   ${flagFig(n.newFlag, NEWS.newAltOf(n), NEWS.newLabelOf(n))}
 </div>`
     const one = n.newFlag ?? n.oldFlag
     if (!one) return ''
-    return `<div style="margin:12px 0">${n.newFlag ? flagFig(one, NEWS.newAltOf(n), NEWS.newLabelOf(n)) : flagFig(one, NEWS.oldAltOf(n), NEWS.oldLabelOf(n))}</div>`
+    return `<div class="news-flags">${n.newFlag ? flagFig(one, NEWS.newAltOf(n), NEWS.newLabelOf(n)) : flagFig(one, NEWS.oldAltOf(n), NEWS.oldLabelOf(n))}</div>`
   }
   const body = `
 <div class="crumbs"><a href="/">Home</a> › Flag news</div>
@@ -1439,7 +1565,7 @@ const gallery = items => {
   items = items.map(i => i.note && seen.has(i.note) ? { ...i, note: '' } : (seen.add(i.note), i))
   const withNote = items.filter(i => i.note), bare = items.filter(i => !i.note)
   return withNote.map(i => noteEntry(i.id, i.url, i.name, i.note, i.when, i.credit)).join('')
-    + (bare.length ? `${withNote.length ? '<p class="muted small" style="margin-top:14px">Also in this group:</p>' : ''}${cardGrid(bare.map(i => [i.url, i.name]))}` : '')
+    + (bare.length ? `${withNote.length ? '<p class="muted small">Also in this group:</p>' : ''}${cardGrid(bare.map(i => [i.url, i.name]))}` : '')
 }
 const codexCta = (label = 'Open the Codex in Globalio', href = '/') => `<div class="open-app"><a class="cta" href="${href}">${label}</a><a href="/?play=flashcards">Study them as flashcards</a></div>`
 const codexCrumbs = (trail) => `<div class="crumbs"><a href="/">Home</a> › ${trail.map(([n, p], i) => i === trail.length - 1 ? esc(n) : `<a href="${p}">${esc(n)}</a>`).join(' › ')}</div>`
@@ -1492,7 +1618,7 @@ ${codexCrumbs([['Codex', '/codex/'], ['Peoples', '/codex/peoples/'], [name, '']]
 <h1>${esc(head)}</h1>
 <p class="lead">${esc(PEOPLE_INTRO[r.region] ?? '')} ${plural(count, 'flag')} in ${plural(r.groups.length, 'group')}.</p>
 ${r.groups.map(g => `${groupLabel(g) ? `<h2 id="${esc(slug(g.label))}">${esc(groupLabel(g))}</h2>\n` : ''}${groupNote(g) ? `<p>${esc(groupNote(g))}</p>` : ''}${gallery(peopleItems(g))}`).join('\n')}
-<p class="muted small" style="margin-top:20px">A flag listed here is the one a people's own organisations use most; for many peoples there are rival designs. Including a flag describes it; it does not endorse any political claim.</p>
+<p class="muted small sep">A flag listed here is the one a people's own organisations use most; for many peoples there are rival designs. Including a flag describes it; it does not endorse any political claim.</p>
 ${codexCta()}`
   return page({
     title: fitTitle(`${head}: ${count} flags | Globalio`, `${head} | Globalio`),
@@ -1512,10 +1638,10 @@ ${codexCrumbs([['Codex', '/codex/'], ['Peoples', '']])}
 <p>These flags are flown at festivals, on community buildings and at protests. Some are official in the regions where a people lives; others are banned there. Each flag is the one most widely used by the people's own organisations, and including it takes no side in any political dispute.</p>
 ${ETHNIC_FLAGS.map(r => {
     const n = r.groups.reduce((a, g) => a + g.items.length, 0)
-    if (!hasPage(r)) return `<h2 id="${slug(peopleName(r.region))}">${esc(peopleName(r.region))} <span class="muted" style="font-size:15px;font-weight:400">(${n})</span></h2>
+    if (!hasPage(r)) return `<h2 id="${slug(peopleName(r.region))}">${esc(peopleName(r.region))} <span class="muted count">(${n})</span></h2>
 <p>${esc(PEOPLE_INTRO[r.region] ?? '')}</p>
 ${r.groups.map(g => gallery(peopleItems(g))).join('')}`
-    return `<h2><a href="/codex/peoples/${slug(peopleName(r.region))}/">${esc(peopleName(r.region))}</a> <span class="muted" style="font-size:15px;font-weight:400">(${n})</span></h2>
+    return `<h2><a href="/codex/peoples/${slug(peopleName(r.region))}/">${esc(peopleName(r.region))}</a> <span class="muted count">(${n})</span></h2>
 <p>${esc(PEOPLE_INTRO[r.region] ?? '')}</p>
 ${!r.groups.some(groupLabel) ? '' : linkList(r.groups.filter(groupLabel).map(g => `<a href="/codex/peoples/${slug(peopleName(r.region))}/#${esc(slug(g.label))}">${esc(groupLabel(g))}</a> <span class="muted">(${g.items.length})</span>`))}`
   }).join('\n')}
@@ -1573,7 +1699,7 @@ ${codexCrumbs([['Codex', '/codex/'], ['Vanished states', '']])}
 <p>Some lasted a thousand years, like the Republic of Venice; others a few weeks. Their flags often live on in the regions that replaced them.</p>
 ${EXTINCT_STATES.map(r => {
     const place = vanishedTitle(r.region)
-    return `<h2><a href="/codex/vanished-states/${slug(place)}/">${esc(place)}</a> <span class="muted" style="font-size:15px;font-weight:400">(${r.items.length})</span></h2>
+    return `<h2><a href="/codex/vanished-states/${slug(place)}/">${esc(place)}</a> <span class="muted count">(${r.items.length})</span></h2>
 <p>${esc(VANISHED_INTRO[r.region] ?? '')}</p>
 ${linkList(vanishedItems(r).map(i => `<a href="/codex/vanished-states/${slug(place)}/#${esc(i.id)}">${esc(i.name)}</a>`))}`
   }).join('\n')}
@@ -1597,7 +1723,7 @@ ${codexCrumbs([['Codex', '/codex/'], ['Organisations', '']])}
 <p class="lead">${total} flags of alliances, unions and sports federations, from the United Nations and the European Union to FIFA and the Olympic movement.</p>
 <p>Most international flags avoid any one country's colours. Many use light blue, the colour the United Nations chose as neutral, and symbols of the whole world: a globe, a map, a ring of stars or olive branches.</p>
 ${ORG_FLAGS.map(r => `<h2>${esc(r.region)}</h2>
-${r.groups.map(g => `${g.label ? `<h3 style="margin-top:18px">${esc(g.label)}</h3>` : ''}${gallery(g.items.map(it => { const name = stripFlagOf(it.name); return { id: slug(name), url: fp(it.file), name, note: noteFor(name) } }))}`).join('\n')}`).join('\n')}
+${r.groups.map(g => `${g.label ? `<h3 class="sub">${esc(g.label)}</h3>` : ''}${gallery(g.items.map(it => { const name = stripFlagOf(it.name); return { id: slug(name), url: fp(it.file), name, note: noteFor(name) } }))}`).join('\n')}`).join('\n')}
 ${codexCta()}`
   return page({
     title: 'Flags of international organisations | Globalio',
@@ -1628,9 +1754,9 @@ ${codexCrumbs([['Codex', '/codex/'], ['City flags', '/codex/city-flags/'], [cont
 <div class="eyebrow">The Codex · City flags</div>
 <h1>City flags of ${esc(cont)}</h1>
 <p class="lead">${esc(CITY_INTRO[cont] ?? '')} ${plural(cities.length, 'city', 'cities')} in ${plural(byCountry.length, 'country', 'countries')}, the largest of each.</p>
-${byCountry.map(([f, list]) => `<h2 id="${f.code.toLowerCase()}"><a href="/flags/${f.code.toLowerCase()}/">${esc(f.name)}</a> <span class="muted" style="font-size:15px;font-weight:400">(${list.length})</span></h2>
+${byCountry.map(([f, list]) => `<h2 id="${f.code.toLowerCase()}"><a href="/flags/${f.code.toLowerCase()}/">${esc(f.name)}</a> <span class="muted count">(${list.length})</span></h2>
 ${list.map(c => noteEntry(c.id, c.flagUrl, c.name, c.description ?? '', `${c.capital ? 'Capital · ' : ''}Population ${formatPopulation(c.population)} (${c.year})`, cityCredit(c))).join('')}`).join('\n')}
-<p class="muted small" style="margin-top:20px">Populations are the latest official figures, with their year. Flag images come from Wikimedia Commons; each credit names the author and licence.</p>
+<p class="muted small sep">Populations are the latest official figures, with their year. Flag images come from Wikimedia Commons; each credit names the author and licence.</p>
 ${codexCta()}`
   return page({
     title: fitTitle(`City flags of ${cont}: ${cities.length} cities | Globalio`, `City flags of ${cont} | Globalio`),
@@ -1811,15 +1937,32 @@ const byline = g => `<p class="byline np">By <a href="/about/">${esc(GUIDE_AUTHO
 /** Guides that link to a country from its page (each guide's `related`). */
 const guidesFor = code => GUIDES.filter(g => g.related.includes(code))
 
+// A guide's sections get ids, and a folded "On this page" list links them
+// (class "toc" keeps it out of the text hash: it only repeats the headings).
+function guideSections(html) {
+  const items = []
+  const out = html.replace(/<h2>([^<]+)<\/h2>/g, (_, text) => {
+    const base = slug(text.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, ''))
+    let id = base
+    for (let n = 2; items.some(([x]) => x === id); n++) id = `${base}-${n}`
+    items.push([id, text])
+    return `<h2 id="${id}">${text}</h2>`
+  })
+  const toc = items.length >= 4 ? `<nav class="toc" aria-label="On this page"><details><summary>On this page</summary><ol>${items.map(([id, text]) => `<li><a href="#${id}">${text}</a></li>`).join('')}</ol></details></nav>` : ''
+  return { html: out, toc }
+}
+
 function guidePage(g) {
   const others = GUIDES.filter(x => x !== g)
+  const sections = guideSections(GUIDE_BODY.get(g.slug))
   const body = `
 <div class="crumbs"><a href="/">Home</a> › <a href="/guides/">Flag guides</a> › ${esc(g.crumb)}</div>
 <div class="eyebrow">Flag guide</div>
 <h1>${esc(g.title)}</h1>
 ${byline(g)}
+${sections.toc}
 <div class="prose">
-${GUIDE_BODY.get(g.slug)}
+${sections.html}
 </div>
 <h2>More flag guides</h2>
 <ul class="index related">${others.map(x => `<li><a href="/guides/${x.slug}/">${esc(x.title)}</a></li>`).join('')}</ul>
