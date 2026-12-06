@@ -230,7 +230,8 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
 /* ── TODAY — the launchpad. The streak lives small in the shared header; the
    page opens with the week's changes and the hero deck (the comment on it
    gives the order), then the Daily Expedition with its streak, Flag Grid, the
-   two daily rituals as poster tiles (Flag Gacha and the Vault), Flag News, and
+   daily rituals as poster tiles (Flag Gacha, and the Vault when it's switched
+   on: src/features.ts), Flag News, and
    About Globalio last, with the privacy, terms and contact links.
    Every road leads to Play — or the Codex. ───────────────────────────────── */
 function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCodex, onGoPlay, onStartDaily, intro }: {
@@ -242,6 +243,9 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
   const fotd = FLAGS[dayIdx % FLAGS.length]
   const gameCount = GAME_COUNT
   const todayResult = state.dailyHistory[today]
+  // The Vault's card shows only while Explore is in the registry, i.e. while
+  // it's switched on (VAULT_ENABLED, src/features.ts); off, Flag Gacha's card
+  // takes the whole row.
   const dailyRituals = ["gacha", "explore"].map(id => REGISTRY.find(r => r.id === id)).filter((e): e is Entry => !!e)
   // The save-progress slide shows only while the player isn't signed in (and
   // sign-in is on). Until the account loads, a stored session counts as signed
@@ -409,11 +413,12 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
       {flagGrid && <FlagGridCard onOpen={() => launch(flagGrid)} />}
 
       {/* Daily rituals — Flag Gacha and the Vault (Explore: the flags players
-          make in Flag Studio, for ideas), each given a bespoke, eye-catching
-          card with its own accent, a faded watermark glyph and a clear CTA. */}
+          make in Flag Studio, for ideas; hidden for now, src/features.ts),
+          each given a bespoke, eye-catching card with its own accent, a faded
+          watermark glyph and a clear CTA. */}
       <div>
         <SectionHeader title={t("Daily rituals")} accent={ACCENT.today} />
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+        <div style={{ display: "grid", gridTemplateColumns: dailyRituals.length > 1 ? "1fr 1fr" : "1fr", gap: 10 }}>
           {dailyRituals.map(e => {
             const isGacha = e.id === "gacha"
             const accent = isGacha ? ACCENT.codex : ACCENT.play

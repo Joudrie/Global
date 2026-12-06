@@ -43,6 +43,7 @@ import type { FactField, FlagSigns } from "../utils/nationRoll"
 import { lazy, Suspense } from "react"
 import { Flag as FlagIcon, Compass } from "lucide-react"
 import { profilesVisible } from "../accounts"
+import { VAULT_ENABLED } from "../features"
 import { MAX_DESIGNS, PROFILE_EVENT, readProfile, saveProfile } from "../profile/local"
 import { hasUpload } from "../profile/public"
 import { FLAG_FORMATS, renderFormat } from "../utils/flagFormats"
@@ -2185,8 +2186,9 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     } catch { setNotice(t("The nation card didn't download. Try again.")) }
   }
   const [waving, setWaving] = useState(false)
-  // Post to Explore: shown where public profiles are (src/accounts.ts).
-  const exploreOn = !!onExplore && profilesVisible()
+  // Post to Explore: shown where public profiles are (src/accounts.ts), while
+  // the Vault is switched on (src/features.ts; App.tsx then passes onExplore).
+  const exploreOn = VAULT_ENABLED && !!onExplore && profilesVisible()
   const [posting, setPosting] = useState(false)
 
   // ── Render pieces ────────────────────────────────────────────────────────
@@ -3207,7 +3209,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     mine: <MinePanel saved={saved} current={design} state={saveState} onSave={() => saveFlag()}
       onOpen={d => (d.id === design.id ? setTab("edit") : switchTo(d))}
       onDelete={id => setSaved(saved.filter(d => d.id !== id))} onDuplicate={duplicateSaved}
-      onExplore={onExplore ? () => leaveTo(() => onExplore()) : undefined} />,
+      onExplore={VAULT_ENABLED && onExplore ? () => leaveTo(() => onExplore()) : undefined} />,
   }
 
   const leftTabs: [Tab, string][] = [["templates", t("Templates")], ["symbols", t("Symbols")], ["emblems", t("Emblems")], ["layers", t("Layers")], ["mine", t("My flags")]]

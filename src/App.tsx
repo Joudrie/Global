@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import Onboarding, { hasOnboarded, markOnboarded } from "./components/Onboarding"
 import MainTabs from "./components/MainTabs"
 import { REGISTRY, ABROAD_LINK_KINDS, currentId } from "./ui/registry"
+import { VAULT_ENABLED } from "./features"
 import type { AbroadKind, TabKey } from "./ui/registry"
 import { T } from "./ui/tokens"
 import { GameContext } from "./ui/gameContext"
@@ -592,14 +593,15 @@ export default function App() {
       {screen === "buildflag"    && <BuildFlagScreen    onBack={() => setScreen("home")} />}
       {screen === "flagstudio"   && <FlagStudioScreen   onBack={() => { sharedDesign.current = null; studioStart.current = null; setScreen(studioBack) }} initialDesign={sharedDesign.current}
         startFrom={studioStart.current}
-        onExplore={id => {
+        /* No Explore links in the studio while the Vault is hidden (src/features.ts). */
+        onExplore={VAULT_ENABLED ? id => {
           // Back to the Explore this studio was opened from, or on to a new one.
           sharedDesign.current = null; studioStart.current = null
           if (studioBack !== "explore") setExploreBack("flagstudio")
           setExploreFocus(id ?? null); setScreen("explore")
-        }}
+        } : undefined}
         onPickUsername={() => { sharedDesign.current = null; studioStart.current = null; pickUsername() }} />}
-      {screen === "explore" && (
+      {VAULT_ENABLED && screen === "explore" && (
         <ExploreScreen focus={exploreFocus} onBack={() => setScreen(exploreBack)}
           onRemix={code => { sharedDesign.current = code; studioStart.current = null; setExploreFocus(null); if (exploreBack !== "flagstudio") setStudioBack("explore"); setScreen("flagstudio") }}
           onMakeFlag={() => { studioStart.current = null; setExploreFocus(null); if (exploreBack !== "flagstudio") setStudioBack("explore"); setScreen("flagstudio") }}

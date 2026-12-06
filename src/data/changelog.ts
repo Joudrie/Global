@@ -363,6 +363,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
     title: "Friends and Explore are open",
+    quiet: true, // Explore (the Vault) is hidden for now: src/features.ts
     items: [
       "Add friends by username on the You tab, accept their requests, and see each other's stats, even on private profiles.",
       "Explore flags: post one Flag Studio design a week, browse this week's best, all-time favourites and the newest, and like the ones you love.",

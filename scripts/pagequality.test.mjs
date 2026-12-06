@@ -95,7 +95,7 @@ test('what is held back today: short /play/ pages, galleries, link hubs; never a
   assert.ok(!held(PAGES.get('/flag-maker/')) && Q.proseWords(PAGES.get('/flag-maker/')) >= 450, '/flag-maker/: indexed, 450+ words')
   // Every game guide and country page clears the floor with room to spare.
   const guides = [...PAGES].filter(([p]) => /^\/play\//.test(p) && !['/play/flagstudio/', '/play/flagnews/', '/play/flagidentifier/'].includes(p))
-  assert.ok(guides.length >= 60, `${guides.length} game guides`)
+  assert.ok(guides.length >= 59, `${guides.length} game guides`) // Explore's is off with the Vault (src/features.ts)
   for (const [p, html] of [...guides, ...[...PAGES].filter(([p]) => /^\/flags\/[a-z]{2}\/$/.test(p))])
     assert.ok(Q.assess(html).index && Q.proseWords(html) >= Q.MIN_WORDS + 25, `${p}: ${Q.proseWords(html)} words`)
   for (const [p, html] of PAGES)
