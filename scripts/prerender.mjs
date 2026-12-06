@@ -67,6 +67,8 @@ const NOTE_PACKS = await Promise.all(OFFERED.filter(l => l.load).map(async l => 
 const TOOL_PAGE = { flagidentifier: '/flag-identifier/', flagnews: '/flag-news/' }
 // Each game's tagline, how to play and genre for its /play/<id>/ page.
 const { GAME_PAGES } = await import(path.join(ROOT, 'scripts/game-pages.mjs'))
+// Each game's full guide (rules, scoring, tips, what it covers) under How to play.
+const { GAME_GUIDES } = await import(path.join(ROOT, 'scripts/game-guides.mjs'))
 const { FLAG_MEANINGS } = await data('flagMeanings.ts')
 const NEWS = await data('flagNews.ts')
 const { FLAG_DETAILS } = await data('flagDetails.ts')
@@ -770,6 +772,15 @@ function relatedTo(e) {
   return picks
 }
 
+// A game's guide (scripts/game-guides.mjs): each section is a heading, then
+// paragraphs (strings), bulleted lists (arrays), numbered steps ({ steps }) and
+// questions and answers ({ faq }).
+const guideBlock = b => typeof b === 'string' ? `<p>${esc(b)}</p>`
+  : Array.isArray(b) ? `<ul>${b.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+  : b.steps ? `<ol>${b.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`
+  : b.faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')
+const guideHtml = g => (g ?? []).map(([h, ...blocks]) => `<h2>${esc(h)}</h2>\n${blocks.map(guideBlock).join('\n')}`).join('\n')
+
 function gamePage(e) {
   const p = GAME_PAGES[e.id]
   const url = `/play/${e.id}/`
@@ -788,6 +799,7 @@ function gamePage(e) {
 ${card ? `<img class="shot art" src="/og/games/${esc(e.id)}.jpg" alt="${esc(`${e.title}: ${cap(p.tagline)}`)}" width="1200" height="630" fetchpriority="high" />` : ''}
 <h2>${app ? 'How it works' : 'How to play'}</h2>
 <p>${esc(p.how)}</p>
+${guideHtml(GAME_GUIDES[e.id])}
 ${landing ? `<p>More on the <a href="${landing}">${LANDING_MORE[e.id][0]}</a>${LANDING_MORE[e.id][1]}.</p>` : ''}
 <h2>${e.tool ? 'More to try' : `More games like ${esc(e.title)}`}</h2>
 <div class="games">
