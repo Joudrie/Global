@@ -6,6 +6,7 @@ export default {
   description: 'What the stars, crescents, suns, crosses, eagles, lions, weapons, plants and maps on national flags stand for, and which meanings are official.',
   summary: 'Stars, crescents, suns, crosses, eagles, dragons, rifles, cedars and even maps: what the symbols on national flags stand for, flag by flag, with a clear line between the meanings set down in law and the popular readings that grow up around them.',
   published: '2026-12-06',
+  practise: 'symbolhunt',
   related: ['BR', 'CN', 'TR', 'PK', 'AR', 'PH', 'GR', 'MX', 'AL', 'BT', 'LK', 'MZ', 'LB', 'CY', 'XK', 'KH'],
   body: ({ c, g, gd, flags }) => `
 <p class="lead">By the count Globalio uses on its country pages, 104 of the 197 national flags carry a star, a crescent

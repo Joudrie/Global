@@ -6,6 +6,7 @@ export default {
   description: 'Independence, revolution, reconciliation, unification: how national flags change, told through Libya, Rwanda, South Africa, Myanmar, Syria and other cases.',
   summary: 'National flags change rarely, and almost always at a turning point. This guide sorts the changes of the last century into their causes, from independence and revolution to reconciliation, new constitutions, unions and break-ups, with the stories of Libya, South Africa, Rwanda, Myanmar, Afghanistan, Syria and others.',
   published: '2026-12-06',
+  practise: 'timeline',
   related: ['LY', 'ZA', 'RW', 'MM', 'AF', 'SY', 'IQ', 'DE', 'YE', 'CZ', 'KG', 'GH'],
   body: ({ c, g, gd, hist, news, flags }) => `
 <p class="lead">Most national flags outlive the people who designed them. When one does change, it is rarely a

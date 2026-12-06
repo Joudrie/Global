@@ -6,6 +6,7 @@ export default {
   description: 'How the Dutch, British, American and French flags spread red, white and blue, and where the Pan-African, Pan-Arab, Pan-Slavic and Nordic families came from.',
   summary: 'Red, white and blue is the commonest colour scheme among national flags, and it did not get there by chance. This guide traces it back to four old flags, then follows the other great families, Pan-African, Pan-Arab, Pan-Slavic and Nordic, and the colours Gran Colombia and the Central American federation left behind.',
   published: '2026-12-06',
+  practise: 'flagfamilies',
   related: ['FR', 'NL', 'US', 'GB', 'ET', 'GH', 'JO', 'EG', 'DK', 'SE', 'RS', 'VE', 'HN'],
   body: ({ c, g, gd, hist, news, flags }) => `
 <p class="lead">Count the colours on the world's national flags and a pattern jumps out. By the count Globalio uses

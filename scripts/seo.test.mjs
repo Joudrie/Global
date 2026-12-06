@@ -81,6 +81,17 @@ test('every game and tool has a 1200×630 share card under 120 KB', () => {
   assert.deepEqual(extra, [], 'no cards for games that are gone')
 })
 
+test('every game and tool has a small thumbnail of its card on /games/', () => {
+  for (const e of ALL) {
+    const file = path.join(ROOT, 'public/og/game-thumbs', `${e.id}.webp`)
+    assert.ok(fs.existsSync(file), `public/og/game-thumbs/${e.id}.webp (run scripts/og/game-thumbs.mjs)`)
+    assert.ok(fs.statSync(file).size < 8 * 1024, `${e.id}.webp is under 8 KB`)
+    assert.ok(built('games').includes(`src="/og/game-thumbs/${e.id}.webp"`), `${e.id}: thumbnail on /games/`)
+  }
+  const extra = fs.readdirSync(path.join(ROOT, 'public/og/game-thumbs')).filter(f => !ALL.some(e => `${e.id}.webp` === f))
+  assert.deepEqual(extra, [], 'no thumbnails for games that are gone')
+})
+
 test('every game has a /play/ page, in the sitemap once it is long enough; the three with a landing page point to it instead', () => {
   const held = html => html.includes('<meta name="robots" content="noindex, follow" />')
   for (const e of ALL) {
