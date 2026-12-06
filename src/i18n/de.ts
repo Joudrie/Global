@@ -82,8 +82,10 @@ const messages: Dictionary = {
   "Find inspiration": "Ideen finden",
   "About Globalio": "Über Globalio",
   "free flag games and a hand-researched flag archive": "kostenlose Flaggenspiele und ein sorgfältig recherchiertes Flaggenarchiv",
-  "Globalio is a free flag and geography game made by one person who loves flags. Learn the flags of all 197 countries through quick daily games: quizzes, a Connections puzzle, drawing and colouring games, lookalike spotting, map and border puzzles, and Real or Bot, where you tell real flags from computer-made ones.":
-    "Globalio ist ein kostenloses Flaggen- und Geografiespiel, gemacht von einer Person, die Flaggen liebt. Lerne die Flaggen aller 197 Länder mit kurzen täglichen Spielen: Quizze, ein Connections-Rätsel, Zeichen- und Malspiele, Doppelgänger finden, Karten- und Grenzrätsel und Real or Bot, wo du echte Flaggen von computergemachten unterscheidest.",
+  "Globalio is a free flag and geography game made by one independent developer who loves flags. Its games teach the flags of all 197 countries and more than 1,500 state, province and regional flags, from quick daily puzzles and quizzes to drawing, colouring and map games.":
+    "Globalio ist ein kostenloses Flaggen- und Geografiespiel, gemacht von einem unabhängigen Entwickler, der Flaggen liebt. Mit seinen Spielen lernst du die Flaggen aller 197 Länder und mehr als 1.500 Flaggen von Bundesstaaten, Provinzen und Regionen kennen, von kurzen täglichen Rätseln und Quizzen bis zu Zeichen-, Mal- und Kartenspielen.",
+  "A few places to start:": "Ein paar Seiten zum Einstieg:",
+  "Flags of the world": "Flaggen der Welt",
   "Behind the games is a hand-researched flag archive. Every {country} tells the story of its flag through history, the {historical} covers hundreds of vanished states and empires, and the {identity} covers pride, indigenous, regional and micronation flags.":
     "Hinter den Spielen steht ein sorgfältig recherchiertes Flaggenarchiv. Jede {country} erzählt die Geschichte ihrer Flagge, das {historical} umfasst Hunderte verschwundener Staaten und Reiche, und das {identity} Pride-, indigene, regionale und Mikronationen-Flaggen. Die Archivseiten gibt es bisher nur auf Englisch.",
   "country page": "Länderseite",

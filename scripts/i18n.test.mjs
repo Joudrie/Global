@@ -1593,17 +1593,15 @@ test('the translation note: in Settings under the picker, with a prefilled repor
   }
   assert.match(DE.messages['This translation is new.'], /^Globalio auf Deutsch ist neu\./)
   assert.match(PACKS.es.messages['This translation is new.'], /^Globalio en español es nuevo\./)
-  // The About page carries the same note for each offered language, in that
-  // language (from its dictionary), before "Free to play"; a hidden one's
-  // waits until it's offered.
+  // The About page (in English, like every content page) names the offered
+  // translations in one English paragraph and points to this note in the app,
+  // rather than repeating it in every language.
   const about = read('scripts/prerender.mjs')
-  assert.match(about, /\$\{languageNotes\(\)\}\n<h2>Free to play<\/h2>/)
-  assert.match(about, /<section lang="\$\{l\.code\}" id="\$\{noteId\(l\)\}">/)
-  assert.match(about, /OFFERED\.filter\(l => l\.load\)/)
-  const keys = [...about.matchAll(/say\((['"])(.+?)\1\)/g)].map(m => m[2].replace(/\\'/g, "'"))
-  assert.ok(keys.length >= 9, keys.join(' | '))
-  for (const l of TRANSLATED) for (const k of keys)
-    assert.equal(typeof PACKS[l.code].messages[k], 'string', `About page: no ${l.name} for "${k}"`)
+  const aboutPage = about.slice(about.indexOf('function aboutPage()'), about.indexOf('function contactPage()'))
+  assert.match(aboutPage, /<h2>Languages<\/h2>/)
+  assert.match(aboutPage, /OFFERED\.filter\(l => l\.code !== 'en'\)/)
+  assert.match(aboutPage, /Settings → Language/)
+  assert.doesNotMatch(aboutPage, /<section lang=/)
 })
 
 // ── Data text shown in play (src/i18n/de/content.ts) ───────────────────────
