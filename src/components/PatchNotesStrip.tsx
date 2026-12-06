@@ -24,9 +24,8 @@ export default function PatchNotesStrip({ onOpen }: { onOpen: () => void }) {
     return () => window.removeEventListener("storage", reread)
   }, [])
 
-  // Two names when they fit on the line, else one ("Demonyms and 18 more"),
-  // else just the count ("53 updates") rather than a name cut off mid-word.
-  // Measured before paint, so no flicker.
+  // Two names when they fit on the line, else one, else just "New this week"
+  // rather than a name cut off mid-word. Measured before paint, so no flicker.
   const [fit, setFit] = useState(2)
   const [measure, remeasure] = useReducer((n: number) => n + 1, 0)
   const namesRef = useRef<HTMLSpanElement>(null)
@@ -42,10 +41,10 @@ export default function PatchNotesStrip({ onOpen }: { onOpen: () => void }) {
   }, [])
 
   if (!CHANGELOG_WEEK.length) return null
-  const { label, names, more } = headline(CHANGELOG_WEEK, todayString(), NAMES, fit)
+  const { label, names } = headline(CHANGELOG_WEEK, todayString(), NAMES, fit)
   return (
     <button onClick={onOpen} className="geo-row geo-note"
-      aria-label={`${t("Patch notes")}. ${label}${punct(":")} ${names}${more}.${unseen ? ` ${t("{n} you haven't read.", { n: unseen })}` : ""}`}
+      aria-label={`${t("Patch notes")}. ${label}${names ? `${punct(":")} ${names}` : ""}.${unseen ? ` ${t("{n} you haven't read.", { n: unseen })}` : ""}`}
       style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minHeight: 44, padding: "0 12px",
         borderRadius: 12, textAlign: "left", cursor: "pointer" }}>
       <span aria-hidden style={{ position: "relative", display: "flex", flexShrink: 0 }}>
@@ -54,9 +53,8 @@ export default function PatchNotesStrip({ onOpen }: { onOpen: () => void }) {
           background: T.warm, border: `1.5px solid ${T.surface}`, opacity: unseen ? 1 : 0 }} />
       </span>
       <span aria-hidden style={{ flex: 1, minWidth: 0, display: "flex", fontSize: 12.5, lineHeight: 1.3, whiteSpace: "nowrap" }}>
-        <span style={{ flexShrink: 0, fontWeight: 600, color: T.text }}>{label}{punct(":")}&nbsp;</span>
+        <span style={{ flexShrink: 0, fontWeight: 600, color: T.text }}>{label}{names && <>{punct(":")}&nbsp;</>}</span>
         <span ref={namesRef} style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", color: T.muted }}>{names}</span>
-        {more && <span style={{ flexShrink: 0, color: T.muted, whiteSpace: "pre" }}>{more}</span>}
       </span>
       <LineIcon name="chevronright" size={16} color={T.dim} />
     </button>

@@ -92,7 +92,7 @@ test('merging two devices keeps the one that has read further', () => {
   assert.equal(merge({ [key]: both(a, b)[0] }, { [key]: a })[key], b)
 })
 
-test('the Today line names new games first and counts the rest', () => {
+test('the Today line names new games first and never counts the rest', () => {
   const log = [
     e('2026-11-27', 'Coats of arms in the Codex (beta)'),
     e('2026-11-27', 'Flag Bracket: mix any continents'),
@@ -101,23 +101,21 @@ test('the Today line names new games first and counts the rest', () => {
     e('2026-11-01', 'Old news'),
   ]
   const names = REGISTRY.map(r => r.title)
-  assert.deepEqual(P.headline(log, '2026-11-27', names), { label: 'New this week', names: 'Demonyms, coats of arms in the Codex', more: ' and 2 more' })
+  assert.deepEqual(P.headline(log, '2026-11-27', names), { label: 'New this week', names: 'Demonyms and coats of arms in the Codex' })
   assert.equal(P.headline(log, '2026-12-20', names).label, 'Latest updates', 'over a week since the last change')
-  assert.deepEqual(P.headline(log, '2026-11-27', names, 1), { label: 'New this week', names: 'Demonyms', more: ' and 3 more' }, 'one name when two do not fit')
-  assert.deepEqual(P.headline(log, '2026-11-27', names, 0), { label: 'New this week', names: '4 updates', more: '' }, 'just the count when no name fits (320px)')
-  assert.equal(P.headline(log.slice(2, 3), '2026-11-27', names, 0).names, '1 update')
-  assert.deepEqual(P.headline(log.slice(0, 2), '2026-11-27', names), { label: 'New this week', names: 'coats of arms in the Codex and Flag Bracket', more: '' })
-  assert.deepEqual(P.headline(log.slice(2, 3), '2026-11-27', names), { label: 'New this week', names: 'Demonyms', more: '' })
+  assert.deepEqual(P.headline(log, '2026-11-27', names, 1), { label: 'New this week', names: 'Demonyms' }, 'one name when two do not fit')
+  assert.deepEqual(P.headline(log, '2026-11-27', names, 0), { label: 'New this week', names: '' }, 'just the label when no name fits (320px)')
+  assert.deepEqual(P.headline(log.slice(0, 2), '2026-11-27', names), { label: 'New this week', names: 'coats of arms in the Codex and Flag Bracket' })
+  assert.deepEqual(P.headline(log.slice(2, 3), '2026-11-27', names), { label: 'New this week', names: 'Demonyms' })
   // Names keep their capitals; sentence-case phrases read inside the sentence.
   assert.equal(P.shortName('Two new games: Countries Abroad and Native Names', names), 'Countries Abroad and Native Names')
   assert.equal(P.shortName('Gauntlet progress, faster Dead or Alive', names), 'Gauntlet progress')
   assert.equal(P.shortName('A paint bucket for Sketch the Flag, and levels in Tile Flipper', names), 'a paint bucket for Sketch the Flag')
   assert.equal(P.shortName('“Did you mean…?”, a fairer Build the Flag', names), '“Did you mean…?”')
-  // The real changelog makes a line, and the line counts the newest week.
+  // The real changelog makes a line with no count in it, however busy the week.
   const h = P.headline(CHANGELOG, CHANGELOG[0].date, names)
   assert.ok(h.names.length > 0)
-  const week = CHANGELOG.filter(x => x.date >= P.weekStart(CHANGELOG)).length
-  assert.equal(h.more, week > 2 ? ` and ${week - 2} more` : '')
+  assert.doesNotMatch(h.names, /\d+ more|\d+ updates?/)
 })
 
 test('an entry links to a game only when its title names exactly one', () => {

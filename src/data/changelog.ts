@@ -4,6 +4,15 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-06",
+    title: "Links to the flag archive at the top of Today",
+    items: [
+      "A row of links under the welcome card goes straight to the country, historical and identity flag pages, the Codex, every game and About, and About Globalio now sits right after the daily tiles.",
+      "The flag maker page has a full guide to designing a flag in Flag Studio: layouts, symbols, colours, the five principles of good flag design, and saving and sharing.",
+      "Fixed France's 1790–1794 flag note: that first tricolour had red at the hoist, the reverse of today's.",
+    ],
+  },
+  {
     date: "2026-12-05",
     title: "Deeper pages for every country flag",
     items: [

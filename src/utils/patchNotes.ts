@@ -143,24 +143,21 @@ export function shortName(title: string, names: string[] = []): string {
 
 /**
  * The Today line: "New this week" (or "Latest updates" once the newest change
- * is over a week old), up to `max` names (new games first, then the newest
- * changes) and how many more there are.
+ * is over a week old) and up to `max` names, new games first, then the newest
+ * changes. It names what's new rather than counting it: a busy week is not
+ * "Flag Grid and 71 more". With no room for a name (a 320px phone), just the
+ * label, never a name cut off mid-word.
  */
-export function headline(entries: Pick<ChangelogEntry, "date" | "title">[], today: string, names: string[] = [], max = 2): { label: string; names: string; more: string } {
+export function headline(entries: Pick<ChangelogEntry, "date" | "title">[], today: string, names: string[] = [], max = 2): { label: string; names: string } {
   const from = weekStart(entries)
   const week = entries.filter(e => e.date >= from)
   const recent = today <= addDays(newestDate(entries), 6)
-  // No room for even one name (a 320px phone): just the count, never "Flag …".
-  if (max < 1) return { label: recent ? t("New this week") : t("Latest updates"), names: t(["{n} update", "{n} updates"], { n: week.length }), more: "" }
+  const label = recent ? t("New this week") : t("Latest updates")
+  if (max < 1) return { label, names: "" }
   const picks = [...week.filter(e => isNewGame(e.title)), ...week.filter(e => !isNewGame(e.title))].slice(0, max)
   // A game's own name is shown in the language in use (the rest of an entry's title stays as written).
   const list = picks.map(e => shortName(e.title, names)).map(n => (names.includes(n) ? t(n) : n))
-  const rest = week.length - picks.length
-  return {
-    label: recent ? t("New this week") : t("Latest updates"),
-    names: rest > 0 ? list.join(", ") : list.join(t(" and ")),
-    more: rest > 0 ? t(" and {n} more", { n: rest }) : "",
-  }
+  return { label, names: list.join(t(" and ")) }
 }
 
 /** `phrase` appears in `text` as whole words, capitals and all. */
