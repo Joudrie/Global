@@ -231,9 +231,10 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
 }
 
 /* ── TODAY — the launchpad. The streak lives small in the shared header; the
-   page opens straight onto the hero deck (the comment on it gives the order),
-   then the Daily Expedition with its streak, Flag Grid, the two daily rituals
-   as poster tiles (Flag Gacha and the Vault), the flag brief and Flag News.
+   page opens with a row of links to the flag archive, the week's changes and
+   the hero deck (the comment on it gives the order), then the Daily Expedition
+   with its streak, Flag Grid, the two daily rituals as poster tiles (Flag
+   Gacha and the Vault), About Globalio, the flag brief and Flag News.
    Every road leads to Play — or the Codex. ───────────────────────────────── */
 function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCodex, onGoPlay, onStartDaily, intro }: {
   state: AppState; today: string; dailyDone: boolean; streak: number; launch: (e: Entry) => void
@@ -287,6 +288,8 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
       <AutoLanguageNote />
       <LanguageOffer />
       {intro}
+
+      <ArchiveLinks />
 
       <PatchNotesStrip onOpen={() => onNavigate("patchnotes")} />
 
@@ -451,6 +454,8 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
         </div>
       </div>
 
+      <AboutGlobalio />
+
       {/* Flag Studio's design brief of the day (components/FlagBriefCard.tsx),
           fetched as it scrolls near: below the first screen, it never holds up
           Today's first paint. */}
@@ -460,8 +465,6 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
 
       {/* Flag News: the latest flag change, one compact row (components/FlagNewsCard.tsx) */}
       <FlagNewsCard onOpen={() => onNavigate("flagnews")} />
-
-      <AboutGlobalio />
 
       {/* Scroll-to-see ad at the very bottom of Today (never on first view) */}
       <AdBox slot={AD_SLOTS.todayFooter} />
@@ -490,8 +493,31 @@ function WhenNear({ minHeight, children }: { minHeight: number; children: ReactN
   return <div ref={ref} aria-hidden style={{ minHeight }} />
 }
 
-/* ── About Globalio: a short written introduction at the bottom of Today, below
-   the game tiles, so first-time visitors (and reviewers) read what the site is
+/* ── Archive links: one quiet row of plain text links near the top of Today,
+   under the welcome card, so a first-time visitor (or a reviewer) sees at once
+   that the flag archive and the site's pages are there, not only an app.
+   These pages are written in English only for now, so they link the English
+   ones. ─────────────────────────────────────────────────────────────────── */
+const ARCHIVE_LINKS: [string, string][] = [
+  ["/flags/", msg("Country flags")], ["/historical/", msg("Historical flags")], ["/identity/", msg("Identity flags")],
+  ["/codex/", msg("The Codex")], ["/games/", msg("All games")], ["/about/", msg("About")],
+]
+function ArchiveLinks() {
+  return (
+    // Underlined and spaced apart, with no separators: a wrapped line never
+    // starts or ends on a stray dot.
+    <nav aria-label={t("Flag archive")} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "0 8px",
+      margin: "-6px 0", fontSize: 12.5, lineHeight: 1.3 }}>
+      {ARCHIVE_LINKS.map(([href, label]) => (
+        <a key={href} href={href} style={{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 4px", color: T.muted, textDecoration: "underline",
+          textDecorationColor: T.lineHi, textUnderlineOffset: 3 }}>{t(label)}</a>
+      ))}
+    </nav>
+  )
+}
+
+/* ── About Globalio: a short written introduction on Today, right after the
+   daily tiles, so first-time visitors (and reviewers) read what the site is
    and where the flag archive lives, not only game tiles. Always open, with
    real links into the archive pages. ───────────────────────────────────── */
 const START_PAGES: [string, string][] = [["/flags/fr/", "FR"], ["/flags/jp/", "JP"], ["/flags/br/", "BR"], ["/flags/np/", "NP"], ["/flags/za/", "ZA"]]

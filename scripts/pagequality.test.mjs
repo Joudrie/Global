@@ -48,11 +48,16 @@ test('prose words: text outside links, breadcrumbs, grey print, card grids and r
 test('a page is held back under the word floor, or as a gallery of pictures with few words each', () => {
   const words = n => `<p>${Array.from({ length: n }, (_, i) => `w${i}`).join(' ')}</p>`
   const imgs = n => '<img src="/f.svg" alt="" />'.repeat(n)
-  assert.deepEqual(Q.assess(words(Q.MIN_WORDS - 1)), { words: Q.MIN_WORDS - 1, images: 0, thin: true, gallery: false, index: false })
+  assert.deepEqual(Q.assess(words(Q.MIN_WORDS - 1)), { words: Q.MIN_WORDS - 1, images: 0, longest: Q.MIN_WORDS - 1, thin: true, gallery: false, index: false })
   assert.equal(Q.assess(words(Q.MIN_WORDS)).index, true)
   assert.equal(Q.assess(words(900) + imgs(400)).gallery, true, '900 words for 400 flags is a gallery')
   assert.equal(Q.assess(words(900) + imgs(100)).index, true)
-  assert.equal(Q.assess(words(400) + imgs(Q.GALLERY_MIN_IMAGES - 1)).index, true, 'a few pictures never make a gallery')
+  assert.equal(Q.assess(words(500) + imgs(Q.GALLERY_MIN_IMAGES - 1)).index, true, 'a few pictures never make a gallery')
+  // Plenty of words, but every one of them in a short caption: a gallery.
+  const captions = n => Array.from({ length: n }, () => words(Q.MIN_PARAGRAPH - 1)).join('')
+  assert.equal(Q.assess(captions(30) + imgs(30)).gallery, true, 'thirty one-line captions are a gallery')
+  assert.equal(Q.assess(captions(30) + words(Q.MIN_PARAGRAPH) + imgs(30)).index, true, 'one real paragraph lifts it')
+  assert.equal(Q.prose('<p>one two <b>three</b></p><p>four<p>five six seven eight</p>').longest, 4, 'longest paragraph, unclosed <p> included')
 })
 
 test('held-back pages: noindex but follow, no ad script, not in the sitemap; indexed pages are all in it', () => {
@@ -81,8 +86,18 @@ test('held-back pages: noindex but follow, no ad script, not in the sitemap; ind
 
 test('what is held back today: short /play/ pages, galleries, link hubs; never a country page', () => {
   for (const [p, html] of PAGES) if (/^\/flags\/[a-z]{2}\/$/.test(p)) assert.ok(!held(html), `${p} is indexed`)
-  for (const p of ['/flag-identifier/', '/codex/city-flags/europe/', '/codex/city-flags/asia/', '/codex/city-flags/africa/'])
-    assert.ok(held(PAGES.get(p)), `${p}: a gallery`)
+  for (const p of ['/flag-identifier/', '/codex/city-flags/europe/', '/codex/city-flags/asia/', '/codex/city-flags/africa/',
+    '/codex/peoples/', '/codex/peoples/peoples-of-europe/', '/codex/peoples/peoples-of-eurasia/', '/codex/peoples/peoples-of-africa/',
+    '/codex/peoples/peoples-of-the-middle-east/', '/codex/peoples/indigenous-peoples-of-the-americas/', '/codex/organisations/',
+    '/codex/vanished-states/asia/', '/identity/maritime-and-signal/', '/identity/pan-national-and-ethnic/'])
+    assert.ok(held(PAGES.get(p)), `${p}: a gallery or thin`)
+  // Flag Studio's landing page is a top search page: it carries a real guide.
+  assert.ok(!held(PAGES.get('/flag-maker/')) && Q.proseWords(PAGES.get('/flag-maker/')) >= 450, '/flag-maker/: indexed, 450+ words')
+  // Every game guide and country page clears the floor with room to spare.
+  const guides = [...PAGES].filter(([p]) => /^\/play\//.test(p) && !['/play/flagstudio/', '/play/flagnews/', '/play/flagidentifier/'].includes(p))
+  assert.ok(guides.length >= 60, `${guides.length} game guides`)
+  for (const [p, html] of [...guides, ...[...PAGES].filter(([p]) => /^\/flags\/[a-z]{2}\/$/.test(p))])
+    assert.ok(Q.assess(html).index && Q.proseWords(html) >= Q.MIN_WORDS + 25, `${p}: ${Q.proseWords(html)} words`)
   for (const [p, html] of PAGES)
     if (p.startsWith('/play/') && Q.proseWords(html) < Q.MIN_WORDS) assert.ok(held(html), `${p} is thin`)
   assert.ok(!held(PAGES.get('/contact/')) && !adScript(PAGES.get('/contact/')), '/contact/: indexed, no ads')
