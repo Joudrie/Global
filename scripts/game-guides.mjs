@@ -116,7 +116,7 @@ export const GAME_GUIDES = {
 
   identity: [
     ['Flags beyond countries',
-      'Identity Flags is a quiz on the flags people fly for who they are or what they believe, rather than for a country. It suits anyone curious about the stories behind pride flags, ethnic and indigenous flags, separatist banners and micronations, and every answer comes with a short note on the flag\'s origin.',
+      'Identity Flags is a quiz on the flags people fly for who they are or what they believe, rather than for a country. It suits anyone who wants to know why a flag looks the way it does, and every answer comes with a short note on the flag\'s origin.',
     ],
     ['How to play',
       'Choose one of seven decks, each matching a section of the Codex:',
@@ -190,7 +190,7 @@ export const GAME_GUIDES = {
     ],
     ['How to play',
       'In Whose is it?, press Play ten flags. Each flag comes from anywhere in the world, and you pick its country from four, with the wrong countries chosen from the same continent. Flags that spell out their country\'s name never appear.',
-      'In Name it, first pick a country, or a whole continent where it mixes two or more countries. Each flag then comes with four region names, and all four belong to the same country: Oregon sits next to Florida, Texas and Massachusetts, never next to Bavaria. A country with fewer than ten flags gives a shorter game, one round per flag.',
+      'In Name it, first pick a country, or a whole continent where it mixes two or more countries. Each flag then comes with four region names, and all four belong to that one country, so you cannot rule any out by language or spelling. A country with fewer than ten flags gives a shorter game, one round per flag.',
       'After each answer the right one is marked; press Next to go on. The results screen lists every flag with a tick or a cross.',
     ],
     ['Scores and what is saved',
@@ -243,7 +243,7 @@ export const GAME_GUIDES = {
         'Switch sets when one starts to feel familiar. The city and signal sets are short enough to read through in one sitting.',
       ],
       { faq: [
-        ['Is there a new fact every day?', 'Fun Fact is not a daily puzzle: every card in a set is there whenever you open it, in a new shuffled order.'],
+        ['Is there a new fact every day?', 'No. It is not a daily puzzle: every card in a set is there whenever you open it.'],
       ] },
     ],
   ],
@@ -330,7 +330,7 @@ export const GAME_GUIDES = {
       'Each part you name is worth 100 points. Name all three and every wrong guess you have left adds 20 more, so a flawless flag scores 400 and a perfect game 2,000. Your best score for each difficulty is saved on this device and shown when you choose one.',
     ],
     ['Fair answers',
-      'Several countries can share a layout or a set of colours. When they do, every one of them counts: a plain horizontal tricolour layout might accept many countries, and the end of each flag lists the others that were also right. An emblem only counts for its own country. The three parts always come from three different countries, and no country is right for two parts, so one answer never gives another away.',
+      'A plain horizontal tricolour layout might accept many countries, and the end of each flag lists the others that were also right. An emblem only counts for its own country. The three parts always come from three different countries, and no country is right for two parts, so one answer never gives another away.',
     ],
     ['Tips',
       [
@@ -475,7 +475,7 @@ export const GAME_GUIDES = {
       { steps: [
         'Read the country\'s name and look at the empty layout: three vertical bands, three horizontal stripes, two halves, a disc on a field, a star on a field or four stripes.',
         'Drag a colour from the palette onto a part of the flag. Or tap a colour, then tap each part you want in that colour; tap the colour again to put it down.',
-        'Any colour can go in as many places as you need, so the palette never gives the answer away by running out. Some colours in it are decoys.',
+        'Some colours in the palette are decoys that belong nowhere on the flag.',
         'Use Clear to empty a part you painted by mistake.',
         'When every part is filled, press Confirm. You see how many parts you got right and the correct order, then New flag deals the next one.',
       ] },
@@ -598,7 +598,7 @@ export const GAME_GUIDES = {
         'Three flags, a third each, either top, middle and bottom or left, middle and right.',
         'Four flags, a quarter each.',
       ] },
-      'Each piece has its own box. Type a country into every box, then press Check. A piece is right if you named its country, or a country whose flag looks the same in that piece. After checking, each box shows a tick or a cross with the real answer, and Next takes you to the next round.',
+      'Each piece has its own box. Type a country into every box, then press Check; as you type, a box suggests up to five countries with their flags, and a name it cannot match brings up a short did-you-mean list. A piece is right if you named its country, or a country whose flag looks the same in that piece. After checking, each box shows a tick or a cross with the real answer, and Next takes you to the next round.',
       'No flag appears twice in a game, and the game picks flags whose piece shows more than one plain colour, since a piece that is only red would fit dozens of flags.',
     ],
     ['Scoring',
@@ -611,6 +611,14 @@ export const GAME_GUIDES = {
         'Diagonal cuts are the hardest: each triangle shows a corner of the flag and a slice across its middle. Look for the colour of the corners.',
         'For quarters, think about which corner you are seeing. The top hoist quarter of the US, Australia or Malaysia is all canton; the bottom fly quarter is stripes or plain field.',
         'Lookalikes are accepted, so if a piece could be Chad or Romania, either answer is marked right.',
+      ],
+    ],
+    ['Pieces that give a flag away',
+      'Some pieces are harder than they look and some easier. Three worked examples:',
+      [
+        'A hoist half with a red triangle and a white star is Cuba if the stripes beside it are blue and white, and Jordan if they are black, white and green.',
+        'Any quarter of Japan, Bangladesh or Palau shows part of the disc, and the field around it decides the answer: white for Japan, dark green for Bangladesh, light blue for Palau.',
+        'The hoist half of the United States holds the whole blue canton of fifty stars beside red and white stripes. Liberia\'s hoist half has the same stripes but a single large star in its canton.',
       ],
     ],
   ],
@@ -763,7 +771,7 @@ export const GAME_GUIDES = {
 
   flaggrid: [
     ['A daily puzzle for flag and geography fans',
-      'Flag Grid is a 3×3 grid where every row and every column has a rule, such as "Has a star", "Africa" or "Landlocked". Each square needs a country that fits both its row and its column. Everyone in the world gets the same grid on the same day, and the challenge is not only to fill the grid but to fill it with countries nobody else will think of.',
+      'Flag Grid is a 3×3 grid where every row and every column has a rule, such as "Has a star", "Africa" or "Landlocked". Everyone in the world gets the same grid on the same day, and the challenge is not only to fill the grid but to fill it with countries nobody else will think of.',
     ],
     ['How to play',
       { steps: [
@@ -825,7 +833,7 @@ export const GAME_GUIDES = {
 
   flagfamilies: [
     ['Sorting flags into hidden groups',
-      'Flag Families is a sorting puzzle. Each round deals a handful of flags from two families, such as Nordic crosses and the Pan-African colours, and you split them into two groups. The families are not named until you check, so part of the puzzle is working out what the two groups are. It teaches the big design traditions that link flags across the world.',
+      'Flag Families is a sorting puzzle. Each round deals a handful of flags from two families, and you split them into two groups. The families are not named until you check, so part of the puzzle is working out what the two groups are. It teaches the big design traditions that link flags across the world.',
     ],
     ['How to play',
       { steps: [
@@ -1229,7 +1237,7 @@ export const GAME_GUIDES = {
       'The game asks for the English word in every language Globalio speaks, because only the English words are sourced as carefully as these.',
     ],
     ['Scoring',
-      'Each place is worth 10, 20 or 30 points by how unexpected its word is; typing doubles them and a hint halves them. Your best score is saved for each difficulty and answer mode. Every answer is checked against Wikidata, Wikipedia and Wiktionary.',
+      'Each place is worth 10, 20 or 30 points by how unexpected its word is; typing doubles them and a hint halves them. Your best score is saved for each difficulty and answer mode.',
     ],
     ['Words with stories',
       [
@@ -1273,7 +1281,7 @@ export const GAME_GUIDES = {
     ],
     ['Questions',
       { faq: [
-        ['Does area include lakes and rivers?', 'Yes. Area is total area, land plus inland water, and density is people per square kilometre of that total.'],
+        ['Does area include lakes and rivers?', 'Yes, it includes them, and density is people per square kilometre of that total.'],
         ['How old are the figures?', 'Population is for 2025. The game rounds it to whole millions above 11 million, one decimal from 1 to 11 million, and two significant figures below that.'],
       ] },
     ],
@@ -1297,6 +1305,11 @@ export const GAME_GUIDES = {
         'Aromantic: dark and light green, white, grey and black.',
         'Lesbian (sunset): a range of oranges and pinks through white, from Emily Gwen\'s design of 2018.',
         'Progress Pride: the six-stripe rainbow with a chevron of black, brown, light blue, pink and white.',
+        'Intersex-Inclusive Progress: the same chevron with a yellow triangle and a purple circle added, Valentino Vecchietti\'s update of 2021.',
+        'Genderqueer: lavender, white and chartreuse green, Marilyn Roxie\'s design of 2011.',
+        'Genderfluid: pink, white, purple, black and blue stripes, from 2012.',
+        'Agender: seven symmetrical stripes of black, grey, white and green, from 2014.',
+        'Demisexual and demiromantic share a layout, a black triangle at the hoist on white and grey halves; the central stripe is purple on the demisexual flag and green on the demiromantic one.',
       ],
     ],
     ['Tips',
@@ -1402,13 +1415,13 @@ export const GAME_GUIDES = {
 
   whosearms: [
     ['Coats of arms, emblems and seals',
-      'Whose Arms? shows the coat of arms, emblem or seal a country uses today and asks you to name the country. Some are famous, such as Mexico\'s eagle on a cactus devouring a snake or the Great Seal of the United States. Many are less so, and they are full of symbols that explain a country\'s history. It suits anyone who has enjoyed the flag games and wants to go a level deeper.',
+      'Some coats of arms are famous, such as Mexico\'s eagle on a cactus devouring a snake or the Great Seal of the United States. Many are less so, and they are full of symbols that explain a country\'s history. It suits anyone who has enjoyed the flag games and wants to go a level deeper.',
     ],
     ['How to play',
       { steps: [
         'Choose a difficulty. On easy you pick from four well-known countries. On medium you pick from four countries in the same region, so the wrong ones are close neighbours. On hard you type the country, with suggestions as you go.',
         'Look at the arms and answer.',
-        'After each answer you see the country\'s flag beside its arms, what the arms are called, the year they were adopted where it is known, and a button to read their full history in the Codex.',
+        'The answer screen also gives the year the arms were adopted, where it is known.',
         'Ten rounds make a game.',
       ] },
     ],
@@ -1680,6 +1693,17 @@ export const GAME_GUIDES = {
         'If you want to be tested without the flags, try Capital Cities, which also slips the country\'s other big cities in among the choices.',
       ],
     ],
+    ['Names that are easy to mix up',
+      'Because every flag is labelled, the hard part is the capital, and the trickiest boards are the ones where similar country names land together:',
+      [
+        'Slovakia and Slovenia: Bratislava and Ljubljana. Both flags are white, blue and red with a shield near the hoist, so the labels are your only help.',
+        'Niger and Nigeria: Niamey and Abuja, which replaced Lagos as Nigeria\'s capital in 1991.',
+        'The Republic of the Congo and DR Congo: Brazzaville and Kinshasa, which face each other across the Congo River.',
+        'Sudan and South Sudan: Khartoum and Juba.',
+        'Dominica and the Dominican Republic: Roseau and Santo Domingo.',
+        'Guinea, Guinea-Bissau and Equatorial Guinea: Conakry, Bissau and Ciudad de la Paz, which replaced Malabo as the capital of Equatorial Guinea in 2026.',
+      ],
+    ],
     ['What you learn',
       'The capitals come from the same list as every Globalio game, covering all 197 countries. Where a country has more than one capital, the game uses its official or constitutional one: Sucre for Bolivia, Pretoria for South Africa, Yamoussoukro for Côte d\'Ivoire.',
     ],
@@ -1785,7 +1809,7 @@ export const GAME_GUIDES = {
 
   atlas: [
     ['Date a real old map',
-      'Atlas shows you a real world map, printed at some point between 1784 and 2015, with its printed date masked. You explore it, read its borders, colonies and place names, and guess the year it was made. It is a history game for map lovers: every empire, renamed country and redrawn border is a clue. The scans come from the Library of Congress and the David Rumsey Map Collection at Stanford University Libraries.',
+      'Atlas shows you a real world map, printed at some point between 1784 and 2015, with its printed date masked. It is a history game for map lovers: every empire, renamed country and redrawn border is a clue. The scans come from the Library of Congress and the David Rumsey Map Collection at Stanford University Libraries.',
     ],
     ['How to play',
       { steps: [
@@ -1820,7 +1844,7 @@ export const GAME_GUIDES = {
 
   flagmap: [
     ['The world, painted in its own flags',
-      'Flag Map is a map of the whole world where every country wears its own flag, cut to the shape of its land. It is not a quiz: it is a place to explore, zoom and look closely, and to see the regional flags most maps never show. Tap a country to go down a level to its states, provinces, regions or counties, each in its own flag, and in some countries further still, to municipalities and towns.',
+      'Flag Map is not a quiz: it is a place to explore, zoom and look closely, and to see the regional flags most maps never show. Below each country you see how it divides itself, into states, cantons, prefectures or counties, and how many of those divisions fly flags of their own.',
     ],
     ['How to use it',
       { steps: [

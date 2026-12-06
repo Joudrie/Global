@@ -1,7 +1,7 @@
 // Country pages (/flags/<code>/, scripts/prerender.mjs) carry a full write-up
-// from src/data/flagPages.ts: a lead about the flag, more on its meaning, its
-// story, design details and how to recognise it. Every country has one, and
-// every page has real reading on it, not a thin template.
+// from src/data/flagPages.ts: a lead about the flag, the country behind it, the
+// meaning, its story, design details and how to recognise it. Every country has
+// one, and every page has real reading on it, not a thin template.
 //
 // The pages are built here, into a temporary folder, and read back.
 import test, { after } from 'node:test'
@@ -17,9 +17,9 @@ const { FLAGS } = await import(path.join(ROOT, 'src/data/flags.ts'))
 const { FLAG_PAGES } = await import(path.join(ROOT, 'src/data/flagPages.ts'))
 const { FLAG_MEANINGS } = await import(path.join(ROOT, 'src/data/flagMeanings.ts'))
 
-const FIELDS = ['lead', 'meaning', 'story', 'design', 'recognise']
+const FIELDS = ['lead', 'place', 'meaning', 'story', 'design', 'recognise']
 // Fewest words per part, so no country gets a token paragraph.
-const MIN_WORDS = { lead: 40, meaning: 70, story: 100, design: 25, recognise: 30 }
+const MIN_WORDS = { lead: 40, place: 25, meaning: 70, story: 100, design: 25, recognise: 30 }
 // Fewest words a country page shows outside links, in <main>.
 const MIN_PAGE_WORDS = 700
 const words = s => s.match(/[\p{L}\p{N}’'-]+/gu)?.length ?? 0
@@ -35,8 +35,10 @@ test('every country has a flag page write-up with all its parts', () => {
       assert.ok(words(p[k]) >= MIN_WORDS[k], `${f.code}.${k}: ${words(p[k])} words, want at least ${MIN_WORDS[k]}`)
       assert.doesNotMatch(p[k], /\s{3,}|\|/, `${f.code}.${k}: stray spacing or a paragraph marker`)
     }
-    // The extra meaning adds to flagMeanings.ts rather than repeating it.
-    assert.ok(!p.meaning.includes(FLAG_MEANINGS[f.code].slice(0, 60)), `${f.code}.meaning repeats flagMeanings.ts`)
+    // flagMeanings.ts is the short version, for the page's description.
+    assert.ok(FLAG_MEANINGS[f.code], `${f.code}: no summary in src/data/flagMeanings.ts`)
+    if (p.fact !== undefined) assert.ok(typeof p.fact === 'string' && words(p.fact) >= 8, `${f.code}.fact`)
+    assert.deepEqual(Object.keys(p).filter(k => !FIELDS.includes(k) && k !== 'fact'), [], `${f.code}: unknown parts`)
   }
 })
 

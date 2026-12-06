@@ -430,7 +430,7 @@ function countryPage(flag) {
 <div class="eyebrow">${esc(flag.region)}</div>
 <h1>Flag of ${esc(name)}</h1>
 ${more ? `<p class="lead">${esc(more.lead)}</p>` : ''}
-${codex?.summary ? `<p${more ? '' : ' class="lead"'}>${esc(codex.summary)}</p>` : ''}
+${more?.place ? `<p>${esc(more.place)}</p>` : ''}
 <img class="hero" src="${esc(flag.flagUrl)}" width="320" height="240" alt="Flag of ${esc(name)}" fetchpriority="high" />
 <ul class="facts">
   ${capital ? `<li><b>Capital</b>${esc(capital)}</li>` : ''}
@@ -443,8 +443,7 @@ ${codex?.summary ? `<p${more ? '' : ' class="lead"'}>${esc(codex.summary)}</p>` 
 </ul>
 ${stat ? '<p class="muted small">Population and area are rounded.</p>' : ''}
 <h2>What the flag of ${esc(name)} means</h2>
-<p>${esc(FLAG_MEANINGS[flag.code])}</p>
-${paras(more?.meaning)}
+${more ? paras(more.meaning) : `<p>${esc(FLAG_MEANINGS[flag.code])}</p>`}
 ${more ? `<h2>The story of the flag</h2>
 ${paras(more.story)}
 <h2>Design details</h2>
@@ -452,10 +451,9 @@ ${paras(more.design)}` : ''}
 ${FLAG_DETAILS[flag.code] ? `<h2>More about the flag</h2>
 <p>${esc(FLAG_DETAILS[flag.code])}</p>` : ''}
 <h2>How to recognise it</h2>
-<p>${esc(flag.distinguishingTip)}</p>
-${paras(more?.recognise)}
+${more ? paras(more.recognise) : `<p>${esc(flag.distinguishingTip)}</p>`}
 <h2>Did you know?</h2>
-<p>${esc(flag.funFact)}</p>
+<p>${esc(more?.fact ?? flag.funFact)}</p>
 ${confusable.length ? `<h2>Easily confused with</h2>
 <p class="muted">${esc(poss(The(flag)))} flag is often mixed up with these. Learn to tell them apart:</p>
 <div class="grid">
@@ -827,13 +825,11 @@ const guideBlock = b => typeof b === 'string' ? `<p>${esc(b)}</p>`
   : Array.isArray(b) ? `<ul>${b.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
   : b.steps ? `<ol>${b.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`
   : b.faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')
-// The page's own "How to play" (its one-paragraph summary, `how`) opens the
-// guide's section of the same name, or comes first when the guide has none.
-const guideHtml = (g, howTitle, how) => {
-  const sections = (g ?? []).map(([h, ...blocks]) =>
-    `<h2>${esc(h)}</h2>\n${h === howTitle ? `<p>${esc(how)}</p>\n` : ''}${blocks.map(guideBlock).join('\n')}`)
-  return [...((g ?? []).some(([h]) => h === howTitle) ? [] : [`<h2>${howTitle}</h2>\n<p>${esc(how)}</p>`]), ...sections].join('\n')
-}
+// The guide's own sections. GAME_PAGES[id].how, the short version, goes into
+// the page description; the guide says it in full, so the page doesn't repeat
+// it. The three games with a landing page of their own have no guide here and
+// show the short version instead.
+const guideHtml = g => g.map(([h, ...blocks]) => `<h2>${esc(h)}</h2>\n${blocks.map(guideBlock).join('\n')}`).join('\n')
 
 function gamePage(e) {
   const p = GAME_PAGES[e.id]
@@ -851,7 +847,7 @@ function gamePage(e) {
 <p class="lead">${esc(desc)}</p>
 <p class="open-app"><a class="cta" href="/?play=${esc(e.id)}">${open} now</a><span class="muted small">Free in your browser, with no sign-up.</span></p>
 ${card ? `<img class="shot art" src="/og/games/${esc(e.id)}.jpg" alt="${esc(`${e.title}: ${cap(p.tagline)}`)}" width="1200" height="630" fetchpriority="high" />` : ''}
-${guideHtml(GAME_GUIDES[e.id], app ? 'How it works' : 'How to play', p.how)}
+${GAME_GUIDES[e.id] ? guideHtml(GAME_GUIDES[e.id]) : `<h2>${app ? 'How it works' : 'How to play'}</h2>\n<p>${esc(p.how)}</p>`}
 ${landing ? `<p>More on the <a href="${landing}">${LANDING_MORE[e.id][0]}</a>${LANDING_MORE[e.id][1]}.</p>` : ''}
 <h2>${e.tool ? 'More to try' : `More games like ${esc(e.title)}`}</h2>
 <div class="games related">

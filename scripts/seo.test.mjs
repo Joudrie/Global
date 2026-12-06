@@ -128,7 +128,10 @@ test('each /play/ page: title, description, share tags, structured data, Play no
     // A real page: a Play now link into the app, never a redirect.
     assert.match(html, new RegExp(`<a class="cta" href="/\\?play=${e.id}">(Play|Open) now</a>`), e.id)
     assert.doesNotMatch(html, /http-equiv="refresh"|location\.(href|replace|assign)|window\.location/i, `${e.id}: no redirect`)
-    assert.match(html, /<h2>How (to play|it works)<\/h2>\n<p>[^<]{80,}<\/p>/, e.id)
+    // How to play: the guide's own section, steps or a paragraph (the short
+    // version in game-pages.mjs goes into the description); the three games
+    // with a landing page of their own show the short version here instead.
+    assert.match(html, LANDING[e.id] ? /<h2>How (to play|it works)<\/h2>\n<p>[^<]{80,}<\/p>/ : /<h2>How [^<]+<\/h2>\n<(p|ol)>/, e.id)
     assert.match(html, /href="\/games\/"/, `${e.id}: links to /games/`)
     const related = [...html.slice(html.indexOf('<h2>More')).matchAll(/<h3><a href="([^"]+)">/g)].map(m => m[1])
     assert.ok(related.length >= 3 && related.length <= 4, `${e.id}: ${related.length} related`)

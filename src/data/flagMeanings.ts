@@ -1,6 +1,7 @@
 // What each country's flag means: where its colours and symbols come from, who
 // designed it and when it was adopted. One short, hand-written paragraph per
-// country, shown on the /flags/<code>/ pages (scripts/prerender.mjs). Meanings
+// country: the meta description of the /flags/<code>/ pages (scripts/prerender.mjs),
+// whose own meaning section is the fuller one in flagPages.ts. Meanings
 // follow the official or most widely cited explanation; where a reading is only
 // popular or traditional, the text says so.
 //
