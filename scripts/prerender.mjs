@@ -19,6 +19,7 @@
 //                      share card of its own (public/og/games)
 //   /flag-identifier/  the Flag Identifier tool, with flags listed by design
 //   /flag-news/        Flag News: every recent flag change, with its sources
+//   /guides/…          Flag guides: hand-written articles (scripts/flag-guides.mjs)
 //   /about/, /contact/, 404.html, sitemap.xml
 //
 // Data is imported straight from the TypeScript sources via Node's native type
@@ -68,6 +69,8 @@ const { GAME_PAGES } = await import(path.join(ROOT, 'scripts/game-pages.mjs'))
 // Each game's full guide (rules, scoring, tips, what it covers) under How to play.
 const { GAME_GUIDES } = await import(path.join(ROOT, 'scripts/game-guides.mjs'))
 const { FLAG_MEANINGS } = await data('flagMeanings.ts')
+// The flag guides: long-form articles, one module each in scripts/guides/.
+const { GUIDES, GUIDE_AUTHOR } = await import(path.join(ROOT, 'scripts/flag-guides.mjs'))
 const NEWS = await data('flagNews.ts')
 const { FLAG_DETAILS } = await data('flagDetails.ts')
 // The longer write-up on each country page: a flag lead, more on the meaning,
@@ -167,6 +170,7 @@ const NAV = [
   ['/flag-maker/', 'Flag maker'],
   ['/flag-identifier/', 'Flag identifier'],
   ['/flag-news/', 'Flag news'],
+  ['/guides/', 'Flag guides'],
   ['/about/', 'About'],
 ]
 
@@ -221,7 +225,7 @@ function creditLine(body) {
 // once the page's address and text are known.
 const DATE_SLOT = '<!--last-updated-->'
 const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap'
-function page({ title, description, canonical, body, noindex = false, ads = true, index = 'auto', ogImage, jsonLd = null }) {
+function page({ title, description, canonical, body, noindex = false, ads = true, index = 'auto', ogImage, jsonLd = null, article = null }) {
   // Every share image on the site is 1200×630 (og-globalio.jpg and the cards
   // in public/og and public/flag-maker), so the size tags below hold for all.
   ogImage ??= `${ORIGIN}/og-globalio.jpg`
@@ -243,7 +247,8 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />' : ''}
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/manifest.webmanifest" />
-<meta property="og:type" content="website" />
+<meta property="og:type" content="${article ? 'article' : 'website'}" />
+${article ? `<meta property="article:published_time" content="${article.published}" />\n<meta property="article:author" content="${esc(article.author)}" />` : ''}
 <meta property="og:site_name" content="Globalio" />
 ${canonical ? `<meta property="og:url" content="${canonical}" />` : ''}
 <meta property="og:title" content="${esc(title)}" />
@@ -343,6 +348,22 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .faq summary::after{content:'+';color:#A85440;font-weight:700;font-size:18px;line-height:1}
   .faq details[open] summary::after{content:'–'}
   .faq details p{margin:8px 0 0;color:#5F726D;font-size:15px}
+  .byline{font-size:14px;color:#5F726D;margin:0 0 16px}
+  .byline a{color:#5F726D}
+  .flagrow{margin:18px 0 16px}
+  .flagset{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 14px}
+  .flagset div{display:grid;gap:4px;justify-items:start;max-width:100%}
+  .flagset img{height:64px;width:auto;max-width:100%;border-radius:4px;border:1px solid #DDCEAF;background:#fff;display:block}
+  .flagset span{font-size:13px;color:#5F726D;line-height:1.3}
+  .flagrow figcaption{font-size:14px;color:#5F726D;margin-top:8px;line-height:1.5}
+  .prose ol,.prose ul{padding-left:22px;margin:0 0 14px}
+  .prose li{margin:0 0 8px}
+  .guides{display:grid;gap:12px;margin:12px 0 8px}
+  .guides article{background:#FFFCF4;border:1px solid #DDCEAF;border-radius:12px;padding:14px 16px}
+  .guides h2{font-size:19px;margin:0 0 6px;padding:0;border:0}
+  .guides h2 a{color:#1F3A3C;text-decoration:none}
+  .guides h2 a:hover{color:#A85440}
+  .guides p{margin:0 0 6px;font-size:15px}
   footer{margin-top:48px;padding-top:18px;border-top:1px solid #DDCEAF;font-size:13px;color:#5F726D}
   footer a{margin-right:14px;color:#5F726D;display:inline-block;white-space:nowrap;padding:4px 0}
   footer .credit a{margin-right:0;display:inline;padding:0}
@@ -361,7 +382,7 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
 ${body}
 </main>
 <footer>
-  <p><a href="/">Play Globalio</a><a href="/flags/">Country flags</a><a href="/historical/">Historical flags</a><a href="/identity/">Identity flags</a><a href="/codex/">Codex</a><a href="/games/">Games</a><a href="/flag-maker/">Flag maker</a><a href="/flag-identifier/">Flag identifier</a></p>
+  <p><a href="/">Play Globalio</a><a href="/flags/">Country flags</a><a href="/historical/">Historical flags</a><a href="/identity/">Identity flags</a><a href="/codex/">Codex</a><a href="/games/">Games</a><a href="/flag-maker/">Flag maker</a><a href="/flag-identifier/">Flag identifier</a><a href="/guides/">Flag guides</a></p>
   <p><a href="/whats-new/">What's new</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
   <nav class="langs" aria-label="Language">${languageLine()}</nav>
   <p class="credit">© Globalio. Flags, names and dates are researched from Wikipedia, Wikimedia Commons and official sources. Spot a mistake? <a href="/contact/">Tell us</a>.</p>
@@ -492,6 +513,7 @@ ${sameColours.length ? `<h2>Other flags in ${esc(list(colours))}</h2>
 <div class="grid">
 ${sameColours.map(c => `<a class="card" href="/flags/${slug(c.code)}/">${img(c.flagUrl, `Flag of ${c.name}`)} ${esc(c.name)}</a>`).join('\n')}
 </div>` : ''}
+${guidesFor(flag.code).length ? `<p class="muted">Read more in the flag guides: ${guidesFor(flag.code).map(g => `<a href="/guides/${g.slug}/">${esc(g.title)}</a>`).join('; ')}.</p>` : ''}
 <a class="cta" href="/">Play Globalio and learn ${esc(poss(name))} flag</a>
 `
   return page({
@@ -1725,6 +1747,145 @@ ${codexCta()}`
   })
 }
 
+// ── flag guides: /guides/ and /guides/<slug>/ ────────────────────────────────
+// Hand-written articles (scripts/flag-guides.mjs, one module per guide in
+// scripts/guides/). Each is dated and bylined, carries Article structured
+// data, and is indexed like any page with enough writing of its own.
+const HIST_BY_ID = new Map(HISTORICAL_FLAGS.map(h => [h.id, h]))
+const NEWS_BY_ID = new Map(NEWS.FLAG_NEWS.map(n => [n.id, n]))
+const GUIDE_BY_SLUG = new Map(GUIDES.map(g => [g.slug, g]))
+const ENTRY_BY_ID = new Map(REGISTRY.map(e => [e.id, e]))
+// The "Last updated" date of a guide goes into its byline and structured data
+// once the page dates are known (dated(), under "page dates").
+const MODIFIED_SLOT = 'DATE_MODIFIED_SLOT'
+const UPDATED_SLOT = '<!--updated-->'
+function guideFail(guide, what) { throw new Error(`[prerender] guide ${guide}: ${what}`) }
+function guideHelpers(guide) {
+  const country = code => BY_CODE.get(code) ?? guideFail(guide, `no country ${code}`)
+  const c = (code, text) => `<a href="/flags/${slug(code)}/">${esc(text ?? country(code).name)}</a>`
+  const g = (id, text) => {
+    const e = ENTRY_BY_ID.get(id) ?? guideFail(guide, `no game ${id}`)
+    return `<a href="${pageOf(id)}">${esc(text ?? e.title)}</a>`
+  }
+  const gd = (s, text) => {
+    if (!GUIDE_BY_SLUG.has(s)) guideFail(guide, `no guide ${s}`)
+    return `<a href="/guides/${s}/">${esc(text)}</a>`
+  }
+  const histEntry = id => HIST_BY_ID.get(id) ?? guideFail(guide, `no historical flag ${id}`)
+  const hist = (id, text) => { const h = histEntry(id); return `<a href="/historical/${slug(h.region)}/#${esc(id)}">${esc(text ?? h.name)}</a>` }
+  const newsEntry = id => NEWS_BY_ID.get(id) ?? guideFail(guide, `no Flag News story ${id}`)
+  const news = (id, text) => { newsEntry(id); return `<a href="/flag-news/#${esc(id)}">${esc(text)}</a>` }
+  // One flag in a row: [src, alt, label].
+  const item = x => {
+    if (typeof x === 'string') { const f = country(x); return [f.flagUrl, `Flag of ${the(f)}`, f.name] }
+    let src, alt, label
+    if (x.src) [src, alt, label] = [x.src, x.alt, x.label]
+    else if (x.hist) { const h = histEntry(x.hist); [src, alt, label] = [h.flagUrl, `Flag of ${h.name}`, `${h.name}, ${h.era}`] }
+    else if (x.news) {
+      const n = newsEntry(x.news)
+      src = x.which === 'old' ? n.oldFlag : n.newFlag
+      ;[alt, label] = x.which === 'old' ? [NEWS.oldAltOf(n), NEWS.oldLabelOf(n)] : [NEWS.newAltOf(n), NEWS.newLabelOf(n)]
+    } else {
+      const f = country(x.code)
+      const h = (CODEX[x.code]?.flagHistory ?? []).find(e => e.fromYear === x.year) ?? guideFail(guide, `no ${x.code} flag from ${x.year}`)
+      src = h.flagUrl
+      alt = `Flag of ${the(f)}, ${years(h.fromYear, h.toYear)}`
+      label = `${f.name}, ${years(h.fromYear, h.toYear)}`
+    }
+    alt = x.alt ?? alt
+    label = x.label ?? label
+    if (!src) guideFail(guide, `no picture for ${JSON.stringify(x)}`)
+    return [src, alt, label]
+  }
+  const flags = (items, caption) => `<figure class="flagrow">
+<div class="flagset np">
+${items.map(item).map(([src, alt, label]) => `<div><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" /><span>${esc(label)}</span></div>`).join('\n')}
+</div>
+${caption ? `<figcaption>${caption}</figcaption>` : ''}
+</figure>`
+  return { c, g, gd, hist, news, flags }
+}
+const GUIDE_BODY = new Map(GUIDES.map(g => [g.slug, g.body(guideHelpers(g.slug))]))
+const readMinutes = html => Math.max(1, Math.round(assess(html).words / 220))
+const byline = g => `<p class="byline np">By <a href="/about/">${esc(GUIDE_AUTHOR)}</a> · <time datetime="${g.published}">${formatDate(g.published)}</time>${UPDATED_SLOT} · ${readMinutes(GUIDE_BODY.get(g.slug))} min read</p>`
+/** Guides that link to a country from its page (each guide's `related`). */
+const guidesFor = code => GUIDES.filter(g => g.related.includes(code))
+
+function guidePage(g) {
+  const others = GUIDES.filter(x => x !== g)
+  const body = `
+<div class="crumbs"><a href="/">Home</a> › <a href="/guides/">Flag guides</a> › ${esc(g.crumb)}</div>
+<div class="eyebrow">Flag guide</div>
+<h1>${esc(g.title)}</h1>
+${byline(g)}
+<div class="prose">
+${GUIDE_BODY.get(g.slug)}
+</div>
+<h2>More flag guides</h2>
+<ul class="index related">${others.map(x => `<li><a href="/guides/${x.slug}/">${esc(x.title)}</a></li>`).join('')}</ul>
+<a class="cta" href="/">Play Globalio</a>
+`
+  const url = `${ORIGIN}/guides/${g.slug}/`
+  return page({
+    title: `${g.title} | Globalio`,
+    description: g.description,
+    canonical: url,
+    body,
+    article: { published: g.published, author: GUIDE_AUTHOR },
+    jsonLd: [
+      crumbs([['Home', '/'], ['Flag guides', '/guides/'], [g.crumb, `/guides/${g.slug}/`]]),
+      {
+        '@context': 'https://schema.org', '@type': 'Article',
+        headline: g.title, description: g.description, url, mainEntityOfPage: url, inLanguage: 'en',
+        image: `${ORIGIN}/og-globalio.jpg`,
+        datePublished: g.published, dateModified: MODIFIED_SLOT,
+        wordCount: assess(body).words,
+        author: { '@type': 'Person', name: GUIDE_AUTHOR, url: `${ORIGIN}/about/` },
+        publisher: { '@type': 'Organization', name: 'Globalio', url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: `${ORIGIN}/logo.png` } },
+      },
+    ],
+  })
+}
+
+function guidesHub() {
+  const body = `
+<div class="crumbs"><a href="/">Home</a> › Flag guides</div>
+<h1>Flag guides</h1>
+<p class="lead">Longer reads about the world's flags: how to tell the confusing ones apart, why their colours
+cluster into families, what makes a design work, why flags change, what their symbols mean, and how to learn
+all of them.</p>
+<p>The rest of Globalio's archive is organised flag by flag. Every country has its own page, with what its flag
+means, how it was adopted and the flags that flew before it, and the historical and identity archives do the
+same for vanished states and for flags beyond countries. Those pages answer the question "what is this flag?"
+These guides take a step back and look across many flags at once, to answer the questions that only make sense
+in comparison. Why do Chad and Romania look the same? Why are so many flags red, white and blue, and why do so
+many African flags share red, gold and green? Why did Canada, Mississippi, Utah and Minnesota redesign their
+flags, and why did New Zealand vote to keep its own?</p>
+<p>Each guide is written by Sean Joudrie, who makes Globalio, and checked against the same sources as the
+country pages: national laws and constitutions where they describe a flag, government and parliamentary
+sources, and well-documented reference works. Where a meaning is official, the guides say so; where it is only
+a popular reading, they say that too, because the two are often confused. The guides link to the country pages
+for the full story of every flag they mention, and to the games that practise each skill, so you can read about
+lookalikes and then test yourself on them straight away.</p>
+<p>Found a mistake, or a question you would like a guide to answer? <a href="/contact/">Get in touch</a>.</p>
+<div class="guides">
+${GUIDES.map(x => `<article>
+  <h2><a href="/guides/${x.slug}/">${esc(x.title)}</a></h2>
+  <p>${esc(x.summary)}</p>
+  <p class="muted small">${readMinutes(GUIDE_BODY.get(x.slug))} min read · <time datetime="${x.published}">${formatDate(x.published)}</time></p>
+</article>`).join('\n')}
+</div>
+<a class="cta" href="/">Play Globalio</a>
+`
+  return page({
+    title: 'Flag guides: longer reads about the world\'s flags | Globalio',
+    description: 'In-depth guides to the world\'s flags: lookalikes, colour families, flag design, why flags change, what their symbols mean, and how to learn every flag.',
+    canonical: `${ORIGIN}/guides/`,
+    jsonLd: crumbs([['Home', '/'], ['Flag guides', '/guides/']]),
+    body,
+  })
+}
+
 // ── build ────────────────────────────────────────────────────────────────────
 emit('/flags/', flagsHub())
 for (const flag of FLAGS) emit(`/flags/${slug(flag.code)}/`, countryPage(flag))
@@ -1751,6 +1912,8 @@ emit('/about/', aboutPage())
 emit('/contact/', contactPage())
 emit('/whats-new/', whatsNewPage())
 emit('/flag-news/', flagNewsPage())
+emit('/guides/', guidesHub())
+for (const g of GUIDES) emit(`/guides/${g.slug}/`, guidePage(g))
 
 // ── page dates ───────────────────────────────────────────────────────────────
 // Each page's "Last updated" line and <lastmod> give the date its text last
@@ -1775,7 +1938,11 @@ const dateOf = new Map() // urlPath → YYYY-MM-DD
 const dated = (urlPath, html) => {
   const date = pageDate(DATES, urlPath, textHash(html), CHANGED, RECORD)
   dateOf.set(urlPath, date)
-  return html.replace(DATE_SLOT, formatDate(date))
+  // A guide's byline names the date it was last changed, once it differs
+  // from the date it went up; its structured data always carries it.
+  const published = html.match(/<meta property="article:published_time" content="([^"]+)"/)?.[1]
+  return html.replace(DATE_SLOT, formatDate(date)).replaceAll(MODIFIED_SLOT, date)
+    .replace(UPDATED_SLOT, published && date > published ? ` · updated <time datetime="${date}">${formatDate(date)}</time>` : '')
 }
 for (const entry of out) entry[1] = dated(entry[0], entry[1])
 // The 404 page isn't about anything that changes: its line gives the site's

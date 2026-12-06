@@ -1,6 +1,6 @@
 // Finds sentences that say the same thing twice on one page: near-duplicate
-// sentence pairs inside each built country page (/flags/<code>/) and game guide
-// (/play/<id>/). A reader, or a reviewer, sees a page that restates itself as
+// sentence pairs inside each built country page (/flags/<code>/), game guide
+// (/play/<id>/) and flag guide (/guides/<slug>/, held to none by guides.test.mjs). A reader, or a reviewer, sees a page that restates itself as
 // padding, so each page should say each thing once.
 //
 // Two sentences count as a pair when they share most of their content words
@@ -100,10 +100,10 @@ export function repeats(list, { loose = false } = {}) {
   return pairs
 }
 
-/** Every country page and game guide in a built dist/: { page: pairs }. */
+/** Every country page, game guide and flag guide in a built dist/: { page: pairs }. */
 export function scan(dist) {
   const out = {}
-  for (const dir of ['flags', 'play']) {
+  for (const dir of ['flags', 'play', 'guides']) {
     const root = path.join(dist, dir)
     if (!fs.existsSync(root)) continue
     for (const d of fs.readdirSync(root)) {
@@ -121,7 +121,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const res = scan(dist)
   if (args.includes('--json')) { console.log(JSON.stringify(res, null, 1)); process.exit(0) }
   const n = Object.entries(res).filter(([p]) => !only || p === only)
-  for (const kind of ['flags', 'play']) {
+  for (const kind of ['flags', 'play', 'guides']) {
     const counts = n.filter(([p]) => p.startsWith(kind)).map(([, v]) => v.length).sort((a, b) => a - b)
     if (!counts.length) continue
     console.log(`${kind}: ${counts.length} pages, pairs total ${counts.reduce((a, b) => a + b, 0)}, median ${counts[counts.length >> 1]}, max ${counts.at(-1)}, pages with >1: ${counts.filter(c => c > 1).length}`)

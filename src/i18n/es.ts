@@ -101,6 +101,7 @@ const messages: Dictionary = {
   "Country flags": "Banderas de países",
   "Historical flags": "Banderas históricas",
   "Identity flags": "Banderas de identidad",
+  "Flag guides": "Guías de banderas",
   "All games": "Todos los juegos",
   "What's new": "Novedades",
   "About": "Sobre Globalio",

@@ -5,6 +5,14 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-06",
+    title: "Flag guides: six in-depth articles",
+    items: [
+      "A new Flag guides section has six long reads about the world's flags: how to tell apart flags that look alike, why so many flags are red, white and blue and where the other colour families came from, the principles of good flag design, how and why national flags change, what the symbols on flags stand for, and a study plan for learning every flag.",
+      "Each guide links to the country pages for every flag it mentions and to the games that practise each skill. Find them from the menu on every archive page, the links at the top of Today, and the country pages they cover.",
+    ],
+  },
+  {
+    date: "2026-12-06",
     title: "Links to the flag archive at the top of Today",
     items: [
       "A row of links under the welcome card goes straight to the country, historical and identity flag pages, the Codex, every game and About, and About Globalio now sits right after the daily tiles.",

@@ -500,7 +500,7 @@ function WhenNear({ minHeight, children }: { minHeight: number; children: ReactN
    ones. ─────────────────────────────────────────────────────────────────── */
 const ARCHIVE_LINKS: [string, string][] = [
   ["/flags/", msg("Country flags")], ["/historical/", msg("Historical flags")], ["/identity/", msg("Identity flags")],
-  ["/codex/", msg("The Codex")], ["/games/", msg("All games")], ["/about/", msg("About")],
+  ["/codex/", msg("The Codex")], ["/guides/", msg("Flag guides")], ["/games/", msg("All games")], ["/about/", msg("About")],
 ]
 function ArchiveLinks() {
   return (
