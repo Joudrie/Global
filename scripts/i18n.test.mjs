@@ -32,7 +32,6 @@ const { fullPack } = await src('i18n/packs.ts')
 const { FLAGS } = await src('data/flags.ts')
 const { REGISTRY } = await src('ui/registry.ts')
 const PICK = await src('utils/pickOnEnter.ts')
-const BRIEFS = await src('data/designBriefs.ts')
 const { FLAG_FORMATS } = await src('utils/flagFormats.ts')
 const { STAR_SHAPES, PATTERNS } = await src('utils/starPatterns.ts')
 const { SYMBOLS, LAYOUTS } = await src('utils/flagStudio.ts')
@@ -89,7 +88,6 @@ export const CONVERTED = [
   'src/components/PatchNotesStrip.tsx',
   'src/components/FlagGridCard.tsx',
   'src/components/FlagNewsCard.tsx',
-  'src/components/FlagBriefCard.tsx',
   'src/components/MakerSlides.tsx',
   'src/utils/flagGridDay.ts',
   'src/utils/patchNotes.ts',
@@ -195,7 +193,6 @@ const BATCH_C = [
 // Batch D (src/i18n/de/games-d.ts)
 const BATCH_D = [
   'src/components/FlagStudioScreen.tsx',
-  'src/components/FlagStudioBrief.tsx',
   'src/components/FlagStudioTwins.tsx',
   'src/components/FlagStudioVariations.tsx',
   'src/components/RemixButton.tsx',
@@ -211,8 +208,6 @@ const BATCH_D = [
   'src/flagmap/engine.ts',                   // nothing shown: the screen names the areas
   'src/utils/flagStudio.ts',
   'src/utils/flagVariations.ts',
-  'src/utils/designBrief.ts',
-  'src/utils/designBriefCheck.ts',
   'src/utils/designCheck.ts',
   'src/utils/codexRemix.ts',
   'src/account/explore.ts',
@@ -292,12 +287,6 @@ const DATA_KEYS = [
   'Globalio — Learn Every Flag in the World',
   // Explorer ranks (ProfileView.tsx → RANKS)
   ...[...read('src/components/ProfileView.tsx').matchAll(/\{ min: \d+, title: "([^"]+)" \}/g)].map(m => m[1]),
-  // Flag Studio's Daily Design Brief (data/designBriefs.ts): the themes, their
-  // flags' names and the rules (utils/designBrief.ts → ruleText)
-  ...BRIEFS.BRIEF_THEMES.flatMap(b => [b.title, b.name]),
-  ...Object.values(BRIEFS.SYMBOL_RULES).flatMap(r => [r.text, r.where]),
-  ...Object.values(BRIEFS.COLOUR_RULES),
-  ...Object.values(BRIEFS.LAYOUT_INFO).map(l => l.text).filter(Boolean),
   // Flag Studio's other sizes (utils/flagFormats.ts), stars, star patterns,
   // symbols and blank layouts
   ...FLAG_FORMATS.flatMap(f => [f.name, f.note]),
@@ -803,7 +792,7 @@ test('?lang= picks a language we speak, drops the parameter and keeps the rest o
   assert.deepEqual(q('?lang=DE'), { code: 'de', search: '' }, 'any case')
   assert.deepEqual(q('?lang=de-AT'), { code: 'de', search: '' }, 'a regional tag counts as its language')
   assert.deepEqual(q('?play=flagle&lang=de'), { code: 'de', search: '?play=flagle' })
-  assert.deepEqual(q('?lang=de&play=flagstudio&brief=1'), { code: 'de', search: '?play=flagstudio&brief=1' })
+  assert.deepEqual(q('?lang=de&play=flagstudio&design=abc'), { code: 'de', search: '?play=flagstudio&design=abc' })
   assert.deepEqual(q('?design=a%2Cb~c&lang=de&u=x'), { code: 'de', search: '?design=a%2Cb~c&u=x' }, 'the others stay exactly as written')
   assert.deepEqual(q('?lang=xx'), { code: null, search: '' }, 'an unknown code is ignored, and dropped')
   assert.deepEqual(q('?lang=&play=flagle'), { code: null, search: '?play=flagle' })

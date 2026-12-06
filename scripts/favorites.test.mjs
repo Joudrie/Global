@@ -192,7 +192,7 @@ test("Play: Carousel, Favourites, Creator's Picks, View all, then the categories
   const groups = reg.groupsFor('play').map(g => g.group)
   assert.ok(!groups.includes('Daily Rituals'), 'Daily Rituals is split up')
   const where = id => reg.REGISTRY.find(e => e.id === id).group
-  assert.equal(where('connections'), 'Spot It'); assert.equal(where('funfact'), 'Learn the World')
+  assert.equal(where('connections'), 'Beta Sandbox'); assert.equal(where('funfact'), 'Learn the World')
   assert.equal(where('worldcup'), 'Learn the World'); assert.equal(where('flagbracket'), 'One Glance'); assert.equal(where('tierlist'), 'One Glance')
 })
 

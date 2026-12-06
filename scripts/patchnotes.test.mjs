@@ -107,6 +107,8 @@ test('the Today line names new games first and never counts the rest', () => {
   assert.deepEqual(P.headline(log, '2026-11-27', names, 0), { label: 'New this week', names: '' }, 'just the label when no name fits (320px)')
   assert.deepEqual(P.headline(log.slice(0, 2), '2026-11-27', names), { label: 'New this week', names: 'coats of arms in the Codex and Flag Bracket' })
   assert.deepEqual(P.headline(log.slice(2, 3), '2026-11-27', names), { label: 'New this week', names: 'Demonyms' })
+  // An entry marked quiet (a feature since taken out) never makes the line.
+  assert.deepEqual(P.headline([{ ...e('2026-11-27', 'New: a daily flag brief'), quiet: true }, ...log], '2026-11-27', names), { label: 'New this week', names: 'Demonyms and coats of arms in the Codex' })
   // Names keep their capitals; sentence-case phrases read inside the sentence.
   assert.equal(P.shortName('Two new games: Countries Abroad and Native Names', names), 'Countries Abroad and Native Names')
   assert.equal(P.shortName('Gauntlet progress, faster Dead or Alive', names), 'Gauntlet progress')
@@ -151,13 +153,9 @@ test('patch notes open from Today, Settings and ?play=patchnotes, and are not a 
 })
 
 test("every 'What's new' link: the app's opens the patch notes, the content pages' the /whats-new/ page", () => {
-  // Today's footer keeps /whats-new/ for crawlers, but a tap opens the screen.
-  const tabs = read('src/components/MainTabs.tsx')
-  assert.match(tabs, /<SiteLinks onPatchNotes=\{\(\) => onNavigate\("patchnotes"\)\} \/>/)
-  assert.match(tabs, /const WHATS_NEW = "\/whats-new\/"/)
-  assert.match(tabs, /\[WHATS_NEW, msg\("What's new"\)\]/)
-  assert.match(tabs, /onClick=\{href === WHATS_NEW \? openPatchNotes : undefined\}/)
-  assert.match(tabs, /e\.preventDefault\(\)\n\s*onPatchNotes\(\)/)
+  // In the app, What's new is the line at the top of Today (and Settings): it
+  // opens the patch notes screen, never the page. Today's footer has no link to it.
+  assert.doesNotMatch(read('src/components/MainTabs.tsx'), /whats-new/)
   // Content pages (scripts/prerender.mjs) link their footer to the /whats-new/
   // page (a real page, not a link into the app), with the app's patch notes
   // one tap away at its top.

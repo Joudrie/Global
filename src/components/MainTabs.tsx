@@ -48,9 +48,6 @@ const loadMakerSlides = () => import("./MakerSlides")
 const noSlide = { default: () => <></> }
 const WordUpSlide = lazy(() => loadMakerSlides().then(m => ({ default: m.WordUpSlide }), () => noSlide))
 const ReignSlide = lazy(() => loadMakerSlides().then(m => ({ default: m.ReignSlide }), () => noSlide))
-// Today's flag brief (Flag Studio's design challenge of the day): its themes load as Today scrolls
-// near it (WhenNear below), not with the app. If its chunk can't load, Today goes on without it.
-const FlagBriefCard = lazy(() => import("./FlagBriefCard").catch(() => ({ default: () => <></> })))
 // The save-progress slide's sign-in: the account card Settings and the You tab
 // use, in Explore's sheet (./ExploreParts.tsx, the same pair Explore shows
 // when liking a flag needs an account). It loads when the slide is tapped; if
@@ -231,10 +228,10 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
 }
 
 /* ── TODAY — the launchpad. The streak lives small in the shared header; the
-   page opens with a row of links to the flag archive, the week's changes and
-   the hero deck (the comment on it gives the order), then the Daily Expedition
-   with its streak, Flag Grid, the two daily rituals as poster tiles (Flag
-   Gacha and the Vault), About Globalio, the flag brief and Flag News.
+   page opens with the week's changes and the hero deck (the comment on it
+   gives the order), then the Daily Expedition with its streak, Flag Grid, the
+   two daily rituals as poster tiles (Flag Gacha and the Vault), Flag News, and
+   About Globalio last, with the privacy, terms and contact links.
    Every road leads to Play — or the Codex. ───────────────────────────────── */
 function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCodex, onGoPlay, onStartDaily, intro }: {
   state: AppState; today: string; dailyDone: boolean; streak: number; launch: (e: Entry) => void
@@ -288,8 +285,6 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
       <AutoLanguageNote />
       <LanguageOffer />
       {intro}
-
-      <ArchiveLinks />
 
       <PatchNotesStrip onOpen={() => onNavigate("patchnotes")} />
 
@@ -454,137 +449,48 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
         </div>
       </div>
 
-      <AboutGlobalio />
-
-      {/* Flag Studio's design brief of the day (components/FlagBriefCard.tsx),
-          fetched as it scrolls near: below the first screen, it never holds up
-          Today's first paint. */}
-      <WhenNear minHeight={132}>
-        <Suspense fallback={<div aria-hidden style={{ minHeight: 132 }} />}><FlagBriefCard /></Suspense>
-      </WhenNear>
-
       {/* Flag News: the latest flag change, one compact row (components/FlagNewsCard.tsx) */}
       <FlagNewsCard onOpen={() => onNavigate("flagnews")} />
 
       {/* Scroll-to-see ad at the very bottom of Today (never on first view) */}
       <AdBox slot={AD_SLOTS.todayFooter} />
 
-      <SiteLinks onPatchNotes={() => onNavigate("patchnotes")} />
+      {/* Last on the page, by request: what Globalio is, then the footer line. */}
+      <AboutGlobalio onGoCodex={() => onGoCodex()} />
     </div>
   )
 }
 
-/* ── Below the first screen: renders its children once they scroll within
-   200px of the scrolling <main>'s visible part (at once where the browser has
-   no IntersectionObserver), and holds their place with an empty block until
-   then. Once shown, they stay. ─────────────────────────────────────────── */
-function WhenNear({ minHeight, children }: { minHeight: number; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined")
-  useEffect(() => {
-    const el = ref.current
-    if (near || !el) return
-    const io = new IntersectionObserver(seen => { if (seen.some(e => e.isIntersecting)) setNear(true) },
-      { root: el.closest("main"), rootMargin: "200px 0px" })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [near])
-  if (near) return <>{children}</>
-  return <div ref={ref} aria-hidden style={{ minHeight }} />
-}
-
-/* ── Archive links: one quiet row of plain text links near the top of Today,
-   under the welcome card, so a first-time visitor (or a reviewer) sees at once
-   that the flag archive and the site's pages are there, not only an app.
-   These pages are written in English only for now, so they link the English
-   ones. ─────────────────────────────────────────────────────────────────── */
-const ARCHIVE_LINKS: [string, string][] = [
-  ["/flags/", msg("Country flags")], ["/historical/", msg("Historical flags")], ["/identity/", msg("Identity flags")],
-  ["/codex/", msg("The Codex")], ["/guides/", msg("Flag guides")], ["/games/", msg("All games")], ["/about/", msg("About")],
-]
-function ArchiveLinks() {
-  return (
-    // Underlined and spaced apart, with no separators: a wrapped line never
-    // starts or ends on a stray dot.
-    <nav aria-label={t("Flag archive")} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "0 8px",
-      margin: "-6px 0", fontSize: 12.5, lineHeight: 1.3 }}>
-      {ARCHIVE_LINKS.map(([href, label]) => (
-        <a key={href} href={href} style={{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 4px", color: T.muted, textDecoration: "underline",
-          textDecorationColor: T.lineHi, textUnderlineOffset: 3 }}>{t(label)}</a>
-      ))}
-    </nav>
-  )
-}
-
-/* ── About Globalio: a short written introduction on Today, right after the
-   daily tiles, so first-time visitors (and reviewers) read what the site is
-   and where the flag archive lives, not only game tiles. Always open, with
-   real links into the archive pages. ───────────────────────────────────── */
-const START_PAGES: [string, string][] = [["/flags/fr/", "FR"], ["/flags/jp/", "JP"], ["/flags/br/", "BR"], ["/flags/np/", "NP"], ["/flags/za/", "ZA"]]
-function AboutGlobalio() {
-  const link = { color: ACCENT.today, fontWeight: 600, textDecoration: "underline" } as const
-  const p = { color: T.muted, fontSize: 13, lineHeight: 1.6, margin: "8px 0 0" } as const
-  const country = (code: string) => { const f = FLAGS.find(x => x.code === code); return f ? nameOf(f) : code }
-  const starts: [string, string][] = [["/flags/", t("Flags of the world")], ...START_PAGES.map(([href, code]): [string, string] => [href, country(code)]),
-    ["/games/", t("All games")], ["/about/", t("About")]]
+/* ── About Globalio: the last thing on Today. Two sentences on what the site
+   is, then one small line of the links every page needs (privacy, terms,
+   contact) and when it was last updated. The Codex link opens the Codex tab;
+   a new tab or window still gets the /codex/ page. ───────────────────────── */
+const FOOTER_LINKS: [string, string][] = [["/privacy.html", msg("Privacy")], ["/terms.html", msg("Terms")], ["/contact/", msg("Contact")]]
+function AboutGlobalio({ onGoCodex }: { onGoCodex: () => void }) {
+  const openCodex = (e: MouseEvent) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    onGoCodex()
+  }
   return (
     <section aria-labelledby="about-globalio" style={{ marginTop: 24, paddingTop: 16, borderTop: `1px solid ${T.line}` }}>
       <h2 id="about-globalio" className="geo-display" style={{ fontSize: 16, fontWeight: 800, margin: 0, color: T.text, letterSpacing: "-0.01em" }}>{t("About Globalio")}</h2>
-      <p style={p}>
-        {t("Globalio is a free flag and geography game made by one independent developer who loves flags. Its games teach the flags of all 197 countries and more than 1,500 state, province and regional flags, from quick daily puzzles and quizzes to drawing, colouring and map games.")}
-      </p>
-      <p style={p}>
-        {tr("Behind the games is a hand-researched flag archive. Every {country} tells the story of its flag through history, the {historical} covers hundreds of vanished states and empires, and the {identity} covers pride, indigenous, regional and micronation flags.", {
-          country: <a href="/flags/" style={link}>{t("country page")}</a>,
-          historical: <a href="/historical/" style={link}>{t("historical archive")}</a>,
-          identity: <a href="/identity/" style={link}>{t("identity archive")}</a>,
-        })}{" "}
+      <p style={{ color: T.muted, fontSize: 13, lineHeight: 1.6, margin: "8px 0 0" }}>
+        {t("Globalio is a free flag and geography game made by one independent developer who loves flags.")}{" "}
         {tr("The {codex} gathers more than 5,000 flags, from peoples and cities to organisations and states that no longer exist.", {
-          codex: <a href="/codex/" style={link}>{t("Codex")}</a>,
+          codex: <a href="/codex/" onClick={openCodex} style={{ color: ACCENT.today, fontWeight: 600, textDecoration: "underline" }}>{t("Codex")}</a>,
         })}
       </p>
-      <p style={p}>
-        {t("No sign-up needed: your progress stays on your device, and a free, optional account keeps it the same on every device.")}
-      </p>
-      <p style={p}>
-        {t("A few places to start:")}{" "}
-        {starts.map(([href, label], i) => (
-          <span key={href}>{i > 0 && <span aria-hidden style={{ color: T.dim }}> · </span>}<a href={href} style={link}>{label}</a></span>
-        ))}
-      </p>
-    </section>
-  )
-}
-
-/* ── Site links: plain links to the static flag archive and site pages, so
-   visitors (and search engines rendering the app) can reach them. What's new
-   keeps its /whats-new/ address for crawlers, but a tap opens the in-app
-   patch notes instead (a new tab or window still gets the page). ─────────── */
-const WHATS_NEW = "/whats-new/"
-const SITE_LINKS: [string, string][] = [
-  ["/flags/", msg("Country flags")], ["/historical/", msg("Historical flags")], ["/identity/", msg("Identity flags")],
-  ["/codex/", msg("Codex")], ["/games/", msg("All games")], [WHATS_NEW, msg("What's new")], ["/about/", msg("About")], ["/contact/", msg("Contact")],
-  ["/privacy.html", msg("Privacy")], ["/terms.html", msg("Terms")],
-]
-function SiteLinks({ onPatchNotes }: { onPatchNotes: () => void }) {
-  const openPatchNotes = (e: MouseEvent) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-    e.preventDefault()
-    onPatchNotes()
-  }
-  return (
-    <>
-      <nav aria-label={t("Site")} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 4px", padding: "6px 0 0", fontSize: 11.5 }}>
-        {/* Each link is a 32px-tall target (they were 17px, packed 2px apart). */}
-        {SITE_LINKS.map(([href, label]) => (
-          <a key={href} href={href} onClick={href === WHATS_NEW ? openPatchNotes : undefined}
-            style={{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 4px", color: T.dim, textDecoration: "none" }}>{t(label)}</a>
+      <nav aria-label={t("Site")} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", marginTop: 16, fontSize: 11.5 }}>
+        {/* Spaced apart, with no separators: a wrapped line never starts on a stray dot. */}
+        {FOOTER_LINKS.map(([href, label]) => (
+          <a key={href} href={href} style={{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 8px", color: T.dim, textDecoration: "none" }}>{t(label)}</a>
         ))}
       </nav>
-      <p style={{ textAlign: "center", fontSize: 10.5, color: T.dim, margin: "2px 0 8px" }}>
+      <p style={{ textAlign: "center", fontSize: 10.5, color: T.dim, margin: "0 0 8px" }}>
         {t("Last updated {date} · New games every month", { date: localDate(LAST_UPDATED) })}
       </p>
-    </>
+    </section>
   )
 }
 

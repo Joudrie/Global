@@ -142,7 +142,7 @@ heraldry explains them. Is it a local species, place or building? Then it probab
 weapon or a tool? Then it most likely refers to the struggle for independence or to the people's work.</p>
 <p>Every country page on Globalio explains its flag's symbols and says which meanings are official and which are
 popular. To practise, ${g('symbolhunt')} names a symbol, such as a sun, a bird or a crescent, and asks you to find every
-flag in a grid that carries it, and ${g('flagdna')} and ${g('flagle')} both check your guesses against traits like stars,
+flag in a grid that carries it, and ${g('flagdna')} checks your guesses against traits like stars,
 crescents and emblems. If you are designing a flag of your own, the ${gd('flag-design-principles', 'guide to flag design')}
 explains why one strong symbol usually works better than several.</p>
 `,

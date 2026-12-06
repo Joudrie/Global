@@ -988,7 +988,7 @@ const SHELF_NAME = {
   'Challenge': 'Long challenges',
 }
 const SHELF_OF = {
-  flagle: 'Daily puzzles', flaggrid: 'Daily puzzles', gacha: 'Daily puzzles',
+  flaggrid: 'Daily puzzles', gacha: 'Daily puzzles',
   buildflag: 'Draw & build', geopaint: 'Draw & build', sketchflag: 'Draw & build',
   flagstudio: 'Make & rank', tierlist: 'Make & rank', flagbracket: 'Make & rank',
   worldcup: 'More games',

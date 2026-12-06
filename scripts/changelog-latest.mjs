@@ -7,7 +7,8 @@
 // two lines put all of it in the main bundle. This module holds just:
 //   LAST_UPDATED     the newest entry's date
 //   CHANGELOG_DATES  every entry's date, newest first (the unread count)
-//   CHANGELOG_WEEK   the newest week's entries, date and title (the Today line)
+//   CHANGELOG_WEEK   the newest week's entries, date and title (the Today line),
+//                    less any marked quiet
 // Node (tests, prerender) can't load a virtual module; scripts/patchnotes.test.mjs
 // checks these give the same line and count as the whole changelog.
 import { CHANGELOG } from '../src/data/changelog.ts'
@@ -21,7 +22,7 @@ export function changelogLatest(entries = CHANGELOG) {
   return {
     LAST_UPDATED: entries[0]?.date ?? '',
     CHANGELOG_DATES: entries.map(e => e.date),
-    CHANGELOG_WEEK: entries.filter(e => e.date >= from).map(e => ({ date: e.date, title: e.title })),
+    CHANGELOG_WEEK: entries.filter(e => e.date >= from && !e.quiet).map(e => ({ date: e.date, title: e.title })),
   }
 }
 
