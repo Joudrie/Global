@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-05",
+    title: "Every game now has a full how-to-play guide",
+    items: [
+      "Each game's own page, from Flagle to Border Path, now has a full guide: how a game goes step by step, how scoring and saving work, tips from the game's own flags and maps, and what it covers, with worked examples.",
+    ],
+  },
+  {
+    date: "2026-12-05",
     title: "About Globalio on the home screen",
     items: [
       "The bottom of Today now has a short, always-open About Globalio section: what the games teach, the flag archive behind them, and links to start reading, from the flags of the world to France, Japan, Brazil, Nepal and South Africa.",
