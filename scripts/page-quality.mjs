@@ -3,7 +3,8 @@
 //
 // Thin pages: a page whose own writing is short (a /play/ page with a
 // two-sentence how-to, a hub that is mostly a list of links) or that is mostly
-// pictures (a gallery of city flags, the identifier's lists of flags by design)
+// pictures (a gallery of city flags, the identifier's lists of flags by design,
+// or a long list of captioned flags where no entry runs to a real paragraph)
 // is built and linked as usual but kept out of search and out of ads:
 // <meta name="robots" content="noindex, follow">, no AdSense script and no
 // sitemap entry. The test is automatic, so a page that gets longer later
@@ -16,11 +17,16 @@
 
 import { createHash } from 'node:crypto'
 
-/** Fewer prose words than this and a page is held back from search and ads. */
-export const MIN_WORDS = 300
-/** A page with at least GALLERY_MIN_IMAGES pictures and fewer than this many
- *  prose words per picture is a gallery: held back however long it is. */
-export const MIN_WORDS_PER_IMAGE = 3
+/** Fewer prose words than this and a page is held back from search and ads.
+ *  The shortest game guide and country page clear it comfortably (the build
+ *  log and scripts/pagequality.test.mjs say by how much). */
+export const MIN_WORDS = 400
+/** A page with at least GALLERY_MIN_IMAGES pictures is a gallery, held back
+ *  however long it is, when it has fewer than MIN_WORDS_PER_IMAGE prose words
+ *  per picture, or when none of its paragraphs reaches MIN_PARAGRAPH words
+ *  (a list of one-line captions, however many there are). */
+export const MIN_WORDS_PER_IMAGE = 6
+export const MIN_PARAGRAPH = 40
 export const GALLERY_MIN_IMAGES = 20
 
 // Parts of a page that aren't its own writing: breadcrumbs, the eyebrow label,
@@ -46,17 +52,26 @@ export function mainOf(html) {
   return html.slice(start, end < 0 ? undefined : end)
 }
 
-/** The prose words of a page (or of its main content): text outside links and
- *  outside the parts listed in SKIP_CLASS / SKIP_TAG. */
-export function proseWords(html) {
+/** A page's prose: { words, longest }. Words are text outside links and
+ *  outside the parts listed in SKIP_CLASS / SKIP_TAG; longest is the most of
+ *  them in any one paragraph (<p>). */
+export function prose(html) {
   const s = mainOf(html).replace(/<!--[\s\S]*?-->/g, '')
   const stack = [] // [tag, skipping]
-  let words = 0
+  let words = 0, para = 0, longest = 0
   let last = 0
   const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)([^>]*)>/g
   const skipping = () => stack.length > 0 && stack[stack.length - 1][1]
+  const inPara = () => stack.some(x => x[0] === 'p')
+  const endPara = () => { longest = Math.max(longest, para); para = 0 }
+  const add = text => {
+    if (skipping()) return
+    const n = countWords(text)
+    words += n
+    if (inPara()) para += n
+  }
   for (let m; (m = tagRe.exec(s));) {
-    if (!skipping()) words += countWords(s.slice(last, m.index))
+    add(s.slice(last, m.index))
     last = tagRe.lastIndex
     const [, close, rawTag, attrs] = m
     const tag = rawTag.toLowerCase()
@@ -64,26 +79,33 @@ export function proseWords(html) {
       // Pop to the matching open tag (tolerates an unclosed <p> or <li>).
       const i = stack.map(x => x[0]).lastIndexOf(tag)
       if (i >= 0) stack.length = i
+      if (!inPara()) endPara()
       continue
     }
     if (VOID.has(tag) || attrs.trimEnd().endsWith('/')) continue
+    if (tag === 'p') endPara() // a new paragraph closes an unclosed one
     const cls = attrs.match(/\bclass="([^"]*)"/)?.[1] ?? ''
     stack.push([tag, skipping() || SKIP_TAG.has(tag) || SKIP_CLASS.test(cls)])
   }
-  if (!skipping()) words += countWords(s.slice(last))
-  return words
+  add(s.slice(last))
+  endPara()
+  return { words, longest }
 }
+
+/** The prose words of a page (or of its main content); see prose(). */
+export const proseWords = html => prose(html).words
 
 /** Pictures in a page's main content. */
 export const imageCount = html => (mainOf(html).match(/<img\b/g) ?? []).length
 
-/** Whether a page earns a place in search: { words, images, thin, gallery, index }. */
+/** Whether a page earns a place in search:
+ *  { words, images, longest, thin, gallery, index }. */
 export function assess(html) {
-  const words = proseWords(html)
+  const { words, longest } = prose(html)
   const images = imageCount(html)
   const thin = words < MIN_WORDS
-  const gallery = images >= GALLERY_MIN_IMAGES && words / images < MIN_WORDS_PER_IMAGE
-  return { words, images, thin, gallery, index: !thin && !gallery }
+  const gallery = images >= GALLERY_MIN_IMAGES && (words / images < MIN_WORDS_PER_IMAGE || longest < MIN_PARAGRAPH)
+  return { words, images, longest, thin, gallery, index: !thin && !gallery }
 }
 
 /** A fingerprint of everything a reader sees in the page's main content (text,

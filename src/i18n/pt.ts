@@ -95,6 +95,7 @@ const messages: Dictionary = {
   "country page": "página de país",
   "historical archive": "arquivo histórico",
   "identity archive": "arquivo de identidade",
+  "Flag archive": "Arquivo de bandeiras",
   "No sign-up needed: your progress stays on your device, and a free, optional account keeps it the same on every device.": "Não precisa se cadastrar: seu progresso fica no seu dispositivo, e uma conta gratuita e opcional o mantém igual em todos.",
   "The {codex} gathers more than 5,000 flags, from peoples and cities to organisations and states that no longer exist.": "O {codex} reúne mais de 5.000 bandeiras, de povos e cidades a organizações e Estados que já não existem.",
   "Site": "Site",

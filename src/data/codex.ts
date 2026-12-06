@@ -443,7 +443,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       toYear: 1794,
       flagUrl: fp('Flag_of_France_(1790–1794).svg'),
       label: 'Revolution (early tricolore)',
-      note: 'The first revolutionary flag placed blue at the hoist and red at the fly — the reverse of the modern order — before the bands were swapped to their familiar arrangement in 1794.',
+      note: 'The first revolutionary flag placed red at the hoist and blue at the fly — the reverse of the modern order — before the bands were swapped to their familiar arrangement in 1794.',
     },
     {
       fromYear: 1589,

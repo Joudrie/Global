@@ -29,7 +29,7 @@ import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
-import { assess, textHash, pageDate, formatDates, bostonToday, MIN_WORDS, MIN_WORDS_PER_IMAGE } from './page-quality.mjs'
+import { assess, textHash, pageDate, formatDates, bostonToday, MIN_WORDS, MIN_WORDS_PER_IMAGE, MIN_PARAGRAPH, GALLERY_MIN_IMAGES } from './page-quality.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // PRERENDER_DIST writes the pages somewhere else (scripts/seo.test.mjs builds
@@ -759,8 +759,8 @@ function gamesPage() {
   const body = `
 <div class="crumbs"><a href="/">Home</a> › Games</div>
 <h1>Every Globalio game</h1>
-<p class="lead">Globalio has ${games.length} ways to learn flags and geography. All of them are free
-and none of them need an account. Tap a game to see how it plays, or Play to jump straight in.</p>
+<p class="lead">Globalio has ${games.length} games for learning flags and geography, plus ${TOOLS.length} tools. All of
+them are free and none of them need an account. Tap a game to see how it plays, or Play to jump straight in.</p>
 ${groups.map(g => `
 <h2>${esc(g)}</h2>
 <p class="muted">${esc(GROUP_INTRO[g] ?? '')}</p>
@@ -924,7 +924,36 @@ function flagMakerPage() {
   <div><b>4 · Save</b><span>PNG, SVG, a link or a nation card</span></div>
 </div>
 
+<h2>Start with a layout</h2>
+<p>Most of the world's flags are built on a handful of layouts, and Flag Studio starts you on one of them:
+a plain field, two halves, a horizontal or vertical tricolour like Germany's or Italy's, a Nordic cross
+like Sweden's, a centred cross like Switzerland's, a diagonal saltire like Scotland's, a box in the
+upper corner by the pole (the canton), a triangle at the hoist, a diagonal band, four quarters, a disc in
+the middle like Japan's, a border, or two to nine stripes. Drag the grips on the flag's edge to make a
+stripe wider or narrower, and slide a cross's bars thicker or thinner. You can also set the shape of the
+whole flag, from Switzerland's square to the long 10:19 of the United States, or start from any real
+country's flag and change it.</p>
+
+<h2>Add symbols and emblems</h2>
+<p>The symbol on a flag is called a charge. Add stars, suns, moons, crosses, leaves and laurel wreaths,
+whole star patterns such as the Southern Cross or a ring of stars like the European flag, a national
+emblem, a coat of arms, or another flag in the upper corner the way Australia carries the Union Jack.
+Drag a symbol to move it, pinch or pull its handles to resize and turn it, and use Mirror to put a
+flipped copy on the other side. You can also upload a logo or a crest you drew yourself; pictures stay
+on your device.</p>
+
+<h2>Pick the colours</h2>
+<p>Tap any part of the flag to recolour it, or pick a colour that changes every part painted in it at
+once. Shuffle tries new combinations of the colours you haven't locked, so you can keep a red you like
+and let the rest change. Real flags mostly use a few strong, contrasting colours: reroll a part and it
+gets a new colour that stands out against what it touches, and the design check tells you when a flag
+has too much detail to read from a distance.</p>
+
 <h2>Made in Flag Studio</h2>
+<p>Three nations made in the studio, and what each one does well. Aldmere keeps its field to blue and
+gold stripes, so a laurel wreath and a single red star carry the eye. Norhaven borrows the Nordic cross, so it reads as a northern country at a glance, and
+adds a gold crescent and star. Solenna sets a red triangle against black and gold at the hoist, where
+Jordan and the Czech Republic put theirs, and gives it a gold sun.</p>
 <div class="cards">
   <img src="/flag-maker/aldmere.jpg" alt="Nation card for the Kingdom of Aldmere: blue and gold stripes with a laurel wreath and a red star" width="1200" height="630" loading="lazy" />
   <img src="/flag-maker/norhaven.jpg" alt="Nation card for the Free State of Norhaven: a green flag with a white Nordic cross and a gold crescent and star" width="1200" height="630" loading="lazy" />
@@ -949,7 +978,22 @@ function flagMakerPage() {
   <div><b>No lettering or seals</b><span>Both blur on a flag in the wind.</span></div>
   <div><b>Be distinctive</b><span>Chad and Romania show how easily flags clash.</span></div>
 </div>
+<p>These five principles are the ones vexillologists, the people who study flags, keep coming back to.
+A flag is seen from far away, moving, often only for a moment, so it has to work as a simple shape. A
+good test is to draw it at the size of a postage stamp: if it still makes sense, it will work on a pole.
+Meaning matters because people fly a flag that says something about them, but the meaning can sit in
+the colours and one symbol rather than in a crowded scene. Lettering and seals are the most common
+mistake on American state flags, where a seal on a blue field makes many of them hard to tell apart.
+And a new flag should not be mistaken for an old one: check what already exists before you settle on
+three stripes.</p>
 <p class="small muted">Flag Studio's design check tests your flag against these and finds the real flag it looks most like. See how real countries did it on the <a href="/flags/">country flag pages</a>.</p>
+
+<h2>Save, download and share</h2>
+<p>Every flag you save goes to My flags, on your device and in your account if you have one. Download a
+PNG from 600 pixels wide up to 4K, or an SVG that stays sharp at any size for printing. A nation card
+puts your flag beside its name and motto, ready to post. Share makes a link that holds the whole design,
+so whoever opens it sees your flag and can remix it. Wave it to see it fly on a flagpole or in a line-up
+of real flags, and post one flag a week to Explore, where other players can see it and like it.</p>
 
 <h2>Ideas</h2>
 <p class="chips"><span>A fantasy kingdom</span><span>Your state or city, redesigned</span><span>A sports team or club</span><span>A school project</span><span>Your family</span><span>A tabletop campaign</span></p>
@@ -1407,6 +1451,15 @@ const PEOPLE_NAME = {
   'Peoples of multiethnic/multicultural states and regions': 'Multiethnic states and regions',
 }
 const peopleName = r => PEOPLE_NAME[r] ?? r
+// Groups the source gallery leaves without a word of text, only flag cards
+// under a heading: a line of context so the heading isn't left bare.
+const PEOPLE_GROUP_NOTE = {
+  'Hamitic peoples · Chadic peoples': 'The Chadic languages, a branch of the Afroasiatic family, are spoken around Lake Chad. Hausa is by far the largest of them, the first language of tens of millions of people in northern Nigeria and Niger and a language of trade across West Africa.',
+}
+const groupNote = g => g.note ?? PEOPLE_GROUP_NOTE[g.label]
+// A group's heading: the last part of its label. Some groups (a region's
+// pan-ethnic flag, a page that is one group) have no label and get none.
+const groupLabel = g => g.label.split(' · ').pop().trim()
 const peopleItems = g => g.items.map(it => ({ id: slug(it.name), url: fp(it.file), name: it.name, note: it.note ?? noteFor(it.name) }))
 // A region with few notes gets no page of its own (it would be thin): the hub
 // shows its flags instead.
@@ -1420,8 +1473,7 @@ ${codexCrumbs([['Codex', '/codex/'], ['Peoples', '/codex/peoples/'], [name, '']]
 <div class="eyebrow">The Codex · Peoples</div>
 <h1>${esc(head)}</h1>
 <p class="lead">${esc(PEOPLE_INTRO[r.region] ?? '')} ${plural(count, 'flag')} in ${plural(r.groups.length, 'group')}.</p>
-${r.groups.map(g => `<h2 id="${esc(slug(g.label))}">${esc(g.label.split(' · ').pop())}</h2>
-${g.note ? `<p>${esc(g.note)}</p>` : ''}${gallery(peopleItems(g))}`).join('\n')}
+${r.groups.map(g => `${groupLabel(g) ? `<h2 id="${esc(slug(g.label))}">${esc(groupLabel(g))}</h2>\n` : ''}${groupNote(g) ? `<p>${esc(groupNote(g))}</p>` : ''}${gallery(peopleItems(g))}`).join('\n')}
 <p class="muted small" style="margin-top:20px">A flag listed here is the one a people's own organisations use most; for many peoples there are rival designs. Including a flag describes it; it does not endorse any political claim.</p>
 ${codexCta()}`
   return page({
@@ -1447,7 +1499,7 @@ ${ETHNIC_FLAGS.map(r => {
 ${r.groups.map(g => gallery(peopleItems(g))).join('')}`
     return `<h2><a href="/codex/peoples/${slug(peopleName(r.region))}/">${esc(peopleName(r.region))}</a> <span class="muted" style="font-size:15px;font-weight:400">(${n})</span></h2>
 <p>${esc(PEOPLE_INTRO[r.region] ?? '')}</p>
-${linkList(r.groups.map(g => `<a href="/codex/peoples/${slug(peopleName(r.region))}/#${esc(slug(g.label))}">${esc(g.label.split(' · ').pop())}</a> <span class="muted">(${g.items.length})</span>`))}`
+${!r.groups.some(groupLabel) ? '' : linkList(r.groups.filter(groupLabel).map(g => `<a href="/codex/peoples/${slug(peopleName(r.region))}/#${esc(slug(g.label))}">${esc(groupLabel(g))}</a> <span class="muted">(${g.items.length})</span>`))}`
   }).join('\n')}
 ${codexCta()}`
   return page({
@@ -1730,7 +1782,9 @@ const dated = (urlPath, html) => {
   return html.replace(DATE_SLOT, formatDate(date))
 }
 for (const entry of out) entry[1] = dated(entry[0], entry[1])
-const notFound = dated('/404.html', notFoundPage())
+// The 404 page isn't about anything that changes: its line gives the site's
+// own last update, the newest changelog entry's date, as Today does.
+const notFound = notFoundPage().replace(DATE_SLOT, formatDate(LAST_UPDATED))
 for (const f of ['privacy.html', 'terms.html']) dated(`/${f}`, fs.readFileSync(path.join(ROOT, 'public', f), 'utf8'))
 if (RECORD) {
   for (const k of Object.keys(DATES)) if (!dateOf.has(k)) delete DATES[k]
@@ -1787,5 +1841,11 @@ for (const [p, html] of held) {
   const why = q.thin ? `${q.words} words` : `${q.words} words / ${q.images} images`
   bySection.set(section(p), [...(bySection.get(section(p)) ?? []), `${p} (${why})`])
 }
-console.log(`[prerender] ${out.length - held.length} pages indexed; ${held.length} held back (noindex, no ads, not in the sitemap): under ${MIN_WORDS} prose words, or under ${MIN_WORDS_PER_IMAGE} per image.`)
+console.log(`[prerender] ${out.length - held.length} pages indexed; ${held.length} held back (noindex, no ads, not in the sitemap): under ${MIN_WORDS} prose words, or ${GALLERY_MIN_IMAGES}+ images with under ${MIN_WORDS_PER_IMAGE} words each or no paragraph of ${MIN_PARAGRAPH}+ words.`)
 for (const [sec, pages] of bySection) console.log(`  /${sec.replace(/^\/$/, '')}${sec === '/' ? '' : '/'} ${pages.length}: ${pages.join(', ')}`)
+// How far the shortest game guide and country page are from the word floor.
+const shortest = re => out.filter(([p, html]) => re.test(p) && !heldBack(html)).map(([p, html]) => [p, assess(html).words]).sort((a, b) => a[1] - b[1])[0]
+for (const [what, re] of [['game guide', /^\/play\//], ['country page', /^\/flags\/[a-z]{2}\/$/]]) {
+  const s = shortest(re)
+  if (s) console.log(`  shortest ${what}: ${s[0]} (${s[1]} words, ${s[1] - MIN_WORDS} over the floor)`)
+}
