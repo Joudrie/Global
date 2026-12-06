@@ -81,20 +81,21 @@ test('every game and tool has a 1200×630 share card under 120 KB', () => {
   assert.deepEqual(extra, [], 'no cards for games that are gone')
 })
 
-test('every game has a /play/ page in the sitemap; the three with a landing page point to it instead', () => {
+test('every game has a /play/ page, in the sitemap once it is long enough; the three with a landing page point to it instead', () => {
+  const held = html => html.includes('<meta name="robots" content="noindex, follow" />')
   for (const e of ALL) {
     const html = built(`play/${e.id}`)
     const canonical = canonicalOf(html)
     if (LANDING[e.id]) {
       assert.equal(canonical, `${ORIGIN}${LANDING[e.id]}`, e.id)
       assert.ok(!inSitemap(`/play/${e.id}/`), `${e.id}: its landing page is the one in the sitemap`)
-      assert.ok(inSitemap(LANDING[e.id]), LANDING[e.id])
+      if (!held(built(LANDING[e.id].slice(1, -1)))) assert.ok(inSitemap(LANDING[e.id]), LANDING[e.id])
     } else {
       assert.equal(canonical, `${ORIGIN}/play/${e.id}/`, e.id)
-      assert.ok(inSitemap(`/play/${e.id}/`), `${e.id} in the sitemap`)
+      // A page too short to index (scripts/page-quality.mjs) waits outside the sitemap.
+      assert.equal(inSitemap(`/play/${e.id}/`), !held(html), `${e.id}: in the sitemap exactly when indexable`)
     }
   }
-  assert.equal(GAMES.filter(e => inSitemap(`/play/${e.id}/`)).length, GAMES.length - 1, 'every game but Flag Studio (/flag-maker/)')
 })
 
 test('each /play/ page: title, description, share tags, structured data, Play now link, related games', () => {

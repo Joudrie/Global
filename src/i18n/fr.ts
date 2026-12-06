@@ -93,8 +93,10 @@ const messages: Dictionary = {
   "Find inspiration": "Trouver l’inspiration",
   "About Globalio": "À propos de Globalio",
   "free flag games and a hand-researched flag archive": "des jeux de drapeaux gratuits et des archives de drapeaux documentées à la main",
-  "Globalio is a free flag and geography game made by one person who loves flags. Learn the flags of all 197 countries through quick daily games: quizzes, a Connections puzzle, drawing and colouring games, lookalike spotting, map and border puzzles, and Real or Bot, where you tell real flags from computer-made ones.":
-    "Globalio est un jeu gratuit de drapeaux et de géographie, créé par une personne passionnée de drapeaux. Apprends les drapeaux des 197 pays avec de petits jeux quotidiens : des quiz, une énigme Connections, des jeux de dessin et de coloriage, des sosies à démasquer, des énigmes de cartes et de frontières, et « Vrai ou bot ? », où tu distingues les vrais drapeaux de ceux fabriqués par ordinateur.",
+  "Globalio is a free flag and geography game made by one independent developer who loves flags. Its games teach the flags of all 197 countries and more than 1,500 state, province and regional flags, from quick daily puzzles and quizzes to drawing, colouring and map games.":
+    "Globalio est un jeu gratuit de drapeaux et de géographie, créé par un développeur indépendant passionné de drapeaux. Ses jeux t’apprennent les drapeaux des 197 pays et plus de 1 500 drapeaux d’États, de provinces et de régions, des petites énigmes quotidiennes et des quiz aux jeux de dessin, de coloriage et de cartes.",
+  "A few places to start:": "Quelques pages pour commencer :",
+  "Flags of the world": "Drapeaux du monde",
   "Behind the games is a hand-researched flag archive. Every {country} tells the story of its flag through history, the {historical} covers hundreds of vanished states and empires, and the {identity} covers pride, indigenous, regional and micronation flags.":
     "Derrière les jeux, il y a des archives de drapeaux documentées à la main. Chaque {country} raconte l’histoire de son drapeau, les {historical} couvrent des centaines d’États et d’empires disparus, et les {identity} rassemblent des drapeaux des fiertés, autochtones, régionaux et de micronations. Pour l’instant, les pages des archives sont en anglais.",
   "country page": "page de pays",

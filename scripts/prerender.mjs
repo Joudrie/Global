@@ -28,6 +28,8 @@
 import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
+import { assess, textHash, pageDate, formatDates, bostonToday, MIN_WORDS, MIN_WORDS_PER_IMAGE } from './page-quality.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // PRERENDER_DIST writes the pages somewhere else (scripts/seo.test.mjs builds
@@ -59,10 +61,6 @@ const OFFERED = LANGUAGES.filter(l => !l.hidden)
 function languageLine() {
   return OFFERED.map(l => `<a href="/?lang=${l.code}" lang="${l.code}" hreflang="${l.code}">${esc(l.name)}</a>`).join('<span aria-hidden="true"> · </span>')
 }
-// The note on each translation, for the About page, in that language (the
-// same words as Settings → Language in the app: src/components/LanguagePicker.tsx).
-// Its keys are the shell's, so each language's core dictionary has them.
-const NOTE_PACKS = await Promise.all(OFFERED.filter(l => l.load).map(async l => [l, (await l.load()).default]))
 // Tools with their own landing page link there from /games/.
 const TOOL_PAGE = { flagidentifier: '/flag-identifier/', flagnews: '/flag-news/' }
 // Each game's tagline, how to play and genre for its /play/<id>/ page.
@@ -169,8 +167,9 @@ const NAV = [
   ['/about/', 'About'],
 ]
 
-// Flags that are hate symbols today. Pages that show them stay educational and
-// indexed, but carry no ads: AdSense restricts ads next to hateful imagery.
+// Flags that are hate symbols today, or the flags of regimes built on racial
+// rule or genocide. Pages that show them stay educational and indexed, but
+// carry no ads: AdSense restricts ads next to hateful imagery.
 const NO_AD_FLAGS = [
   'Flag_of_the_German_Reich_(1935–1945).svg',
   'Flag_of_the_Confederate_States_(1863–1865).svg',
@@ -178,18 +177,53 @@ const NO_AD_FLAGS = [
   'Battle_flag_of_the_Confederate_States_of_America_(1-1).svg',
   'Flag_of_Croatia_(1941–1945).svg',            // Ustaše
   'War_flag_of_the_Italian_Social_Republic.svg',
+  // Rhodesia's two flags under white-minority rule, both flown by white
+  // supremacists today (not Zimbabwe Rhodesia's of 1979, nor the Federation's).
+  'Flag_of_Rhodesia_(1964–1968).svg',
+  'Flag of Rhodesia (1964–1968).svg',
+  'Flag_of_Rhodesia_(1968–1979).svg',
+  'Flag of Rhodesia (1968–1979).svg',
+  // South Africa's flag under apartheid (1928–1994), likewise.
+  'Flag_of_South_Africa_(1928–1994).svg',
+  'Flag of South Africa (1928-1994).svg',
+  // The Khmer Rouge's Democratic Kampuchea (1975–79).
+  'Flag_of_Democratic_Kampuchea.svg',
+  // Imperial Japan's Rising Sun war flag and naval ensign (to 1945), seen as
+  // symbols of its wartime aggression in Korea and China.
+  'War_flag_of_the_Imperial_Japanese_Army.svg',
+  'Naval_ensign_of_Japan_(1889–1945).svg',
 ].map(fp)
 const showsHateSymbol = html => NO_AD_FLAGS.some(u => html.includes(u))
+
+// Wikimedia images whose licence asks for a credit: any page that shows one
+// ends with an "Image credits" line naming the author and licence.
+const CREDITS = [
+  ['Flag_of_Nineveh_Governorate.svg', 'Flag of Nineveh Governorate', 'GaelVector', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
+  ['PACE-flag.svg', 'Peace flag', 'Fibonacci', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
+].map(([file, name, author, licence, url]) => ({ src: fp(file), file, name, author, licence, url }))
+function creditLine(body) {
+  const used = CREDITS.filter(c => body.includes(`src="${c.src}"`))
+  if (!used.length) return ''
+  return `<p class="small muted credit">Image credits: ${used.map(c => `${esc(c.name)} by ${esc(c.author)}, <a href="${c.url}" rel="license nofollow">${esc(c.licence)}</a>, via <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c.file)}" rel="nofollow">Wikimedia Commons</a>`).join('; ')}.</p>`
+}
 
 // Shared <head> + chrome so every generated page is self-contained and styled
 // in the app's "Modern Cartographer" look (parchment, ink-teal, terracotta).
 // `ads: false` for utility pages (contact, 404) where an ad would sit on a page
 // with little content of its own; hate-symbol pages never get the script.
+// Thin pages and galleries (scripts/page-quality.mjs) are held back: noindex,
+// follow, no ad script and no sitemap entry, unless `index: 'always'` (the
+// contact page: a trust page people and reviewers look for, with no ads).
+// The footer's date is filled in at the end (dated(), under "page dates"),
+// once the page's address and text are known.
+const DATE_SLOT = '<!--last-updated-->'
 const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap'
-function page({ title, description, canonical, body, noindex = false, ads = true, ogImage, jsonLd = null }) {
+function page({ title, description, canonical, body, noindex = false, ads = true, index = 'auto', ogImage, jsonLd = null }) {
   // Every share image on the site is 1200×630 (og-globalio.jpg and the cards
   // in public/og and public/flag-maker), so the size tags below hold for all.
   ogImage ??= `${ORIGIN}/og-globalio.jpg`
+  body += creditLine(body)
+  if (index !== 'always' && !assess(body).index) noindex = true
   const adScript = ads && !noindex && !showsHateSymbol(body)
   return `<!doctype html>
 <html lang="en">
@@ -199,7 +233,7 @@ function page({ title, description, canonical, body, noindex = false, ads = true
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}" />
 ${canonical ? `<link rel="canonical" href="${canonical}" />` : ''}
-${noindex ? '<meta name="robots" content="noindex" />' : ''}
+${noindex ? '<meta name="robots" content="noindex, follow" />' : ''}
 <meta name="theme-color" content="#FBF4E4" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -325,10 +359,10 @@ ${body}
 </main>
 <footer>
   <p><a href="/">Play Globalio</a><a href="/flags/">Country flags</a><a href="/historical/">Historical flags</a><a href="/identity/">Identity flags</a><a href="/codex/">Codex</a><a href="/games/">Games</a><a href="/flag-maker/">Flag maker</a><a href="/flag-identifier/">Flag identifier</a></p>
-  <p><a href="/?play=patchnotes">What's new</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
+  <p><a href="/whats-new/">What's new</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
   <nav class="langs" aria-label="Language">${languageLine()}</nav>
   <p class="credit">© Globalio. Flags, names and dates are researched from Wikipedia, Wikimedia Commons and official sources. Spot a mistake? <a href="/contact/">Tell us</a>.</p>
-  <p class="muted">Last updated ${formatDate(LAST_UPDATED)}. New games every month.</p>
+  <p class="muted">Last updated ${DATE_SLOT}. New games every month.</p>
 </footer>
 </div>
 </body>
@@ -337,7 +371,9 @@ ${body}
 }
 
 const out = []  // [urlPath, html, inSitemap] — written at the end
-const emit = (urlPath, html, { sitemap = true } = {}) => out.push([urlPath, html, sitemap])
+// A page held back as thin (see page()) never goes in the sitemap.
+const heldBack = html => html.includes('<meta name="robots" content="noindex')
+const emit = (urlPath, html, { sitemap = true } = {}) => out.push([urlPath, html, sitemap && !heldBack(html)])
 
 // ── per-country pages: /flags/<code>/ ────────────────────────────────────────
 function historyList(entries) {
@@ -806,7 +842,7 @@ ${card ? `<img class="shot art" src="/og/games/${esc(e.id)}.jpg" alt="${esc(`${e
 ${guideHtml(GAME_GUIDES[e.id], app ? 'How it works' : 'How to play', p.how)}
 ${landing ? `<p>More on the <a href="${landing}">${LANDING_MORE[e.id][0]}</a>${LANDING_MORE[e.id][1]}.</p>` : ''}
 <h2>${e.tool ? 'More to try' : `More games like ${esc(e.title)}`}</h2>
-<div class="games">
+<div class="games related">
 ${related.map(x => gameItem(x, `${cap(GAME_PAGES[x.id].tagline)}${/[?!]$/.test(GAME_PAGES[x.id].tagline) ? '' : '.'}`)).join('\n')}
 </div>
 <p>Or browse <a href="/games/">all ${GAME_COUNT} games</a>.</p>
@@ -1112,10 +1148,19 @@ advertising. Identity and separatist flags are described, not endorsed.</p>
 <h2>Accuracy</h2>
 <p>We do our best to get every flag, name and date right, but we're not an official reference and
 mistakes can slip through. If you spot one, please <a href="/contact/">let us know</a> and we'll fix it.</p>
-${languageNotes()}
+<h2>Languages</h2>
+<p>The app can also be played in ${esc(list(OFFERED.filter(l => l.code !== 'en').map(l => LANGUAGE_IN_ENGLISH[l.code] ?? l.name)))}.
+The translations were made with care, with help from AI, and are still being checked; some facts and games
+are in English while they are translated. The archive pages, like this one, are in English. Change the language
+in the app under Settings → Language, where each translation has a note in its own language and a link to report
+a mistake.</p>
 <h2>Free to play</h2>
-<p>Globalio is free, with no account or sign-up, and your progress is saved only on your own device.
-Ads from Google help cover its running costs. See the <a href="/privacy.html">privacy policy</a> for details.</p>
+<p>Every game is free and needs no account: open Globalio and play. Without an account, your progress is saved
+only in your own browser. If you like, you can make a free account (with your email or Continue with Google) to
+keep your progress the same on every device, claim a username with a public profile, add friends and post flags
+you make in Flag Studio to Explore. You can delete the account at any time under Settings → Your progress.</p>
+<p>Ads from Google help cover Globalio's running costs. The <a href="/privacy.html">privacy policy</a> explains what an account stores, what the ads and analytics
+use, and how to delete your data.</p>
 <a class="cta" href="/">Play Globalio</a>
 `
   return page({
@@ -1127,32 +1172,10 @@ Ads from Google help cover its running costs. See the <a href="/privacy.html">pr
   })
 }
 
-// "Globalio auf Deutsch", "Globalio en español": the note to each language's
-// players, in their language, with a prefilled "Report a translation" email
-// (as in the app's Settings). One section per offered translation.
-function languageNotes() {
-  return NOTE_PACKS.map(([l, pack]) => languageNote(l, pack)).join('\n')
-}
-/** The section's id: the language's own name, folded ("deutsch", "espanol"). */
-const noteId = l => l.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
-function languageNote(l, pack) {
-  const say = k => {
-    const v = pack.messages[k]
-    if (typeof v !== 'string') throw new Error(`prerender: no ${l.name} for "${k}"`)
-    return v
-  }
-  const email = 'sjoudrie@gmail.com'
-  const report = `mailto:${email}?subject=${encodeURIComponent(`Globalio translation (${l.name})`)}&body=${encodeURIComponent(`Language: ${l.name} (${l.code})\nScreen: About page\n\n${say('What reads oddly or looks wrong? Copy the words if you can:')}\n\n`)}`
-  return `<section lang="${l.code}" id="${noteId(l)}">
-<h2>${esc(say('Globalio in your language'))}</h2>
-<p>${esc(say('This translation is new.'))} ${esc(say('We translated it with care, with help from AI, and we keep checking it.'))}
-${esc(say("Some things don't carry over neatly between languages and cultures."))}
-${esc(say("If anything reads oddly or looks wrong, in this language or in English, email us at {email} and we'll fix it.")).replace('{email}', `<a href="mailto:${email}">${email}</a>`)}
-${esc(say('We want every flag and fact to be right.'))}</p>
-<p>${esc(say('Some facts and games are still in English while we translate them.'))} ${esc(say('Switch the language in the app under Settings → Language.'))}</p>
-<p><a href="${esc(report)}">${esc(say('Report a translation'))}</a></p>
-</section>`
-}
+// The offered languages as the About page names them, in English. Each
+// translation's own note (in that language, with a prefilled "Report a
+// translation" email) lives in the app, under Settings → Language.
+const LANGUAGE_IN_ENGLISH = { de: 'German', es: 'Spanish', pt: 'Brazilian Portuguese', fr: 'French' }
 
 function contactPage() {
   const body = `
@@ -1168,10 +1191,12 @@ usually fixed within a few days and listed on the <a href="/whats-new/">what's n
 <h2>Bugs and game ideas</h2>
 <p>If a game misbehaves, say which game it was, what you tapped, and which phone or browser you were
 using; a screenshot helps. Ideas for new games, flags or archive pages are always welcome.</p>
-<h2>Privacy requests</h2>
-<p>Globalio has no accounts, so there is no profile to look up: your game progress lives only in your own
-browser. For anything about cookies, ads or analytics, see the <a href="/privacy.html">privacy policy</a>
-or email the address above.</p>
+<h2>Accounts and privacy requests</h2>
+<p>You don't need an account to play: without one, your game progress lives only in your own browser and
+we have nothing to look up. If you made the optional free account, you can delete it, with your profile,
+friends and Explore flags, in the app under Settings → Your progress, or email the address above from the
+account's email address and we'll delete it for you. For anything about accounts, cookies, ads or analytics,
+see the <a href="/privacy.html">privacy policy</a>.</p>
 `
   return page({
     title: 'Contact Globalio',
@@ -1180,6 +1205,7 @@ or email the address above.</p>
     jsonLd: crumbs([['Home', '/'], ['Contact', '/contact/']]),
     body,
     ads: false,
+    index: 'always',
   })
 }
 
@@ -1666,20 +1692,59 @@ emit('/contact/', contactPage())
 emit('/whats-new/', whatsNewPage())
 emit('/flag-news/', flagNewsPage())
 
+// ── page dates ───────────────────────────────────────────────────────────────
+// Each page's "Last updated" line and <lastmod> give the date its text last
+// changed, not the build date. scripts/page-dates.json keeps a hash of every
+// page's main text with the date it was first built that way. A local build
+// (`npm run build`) records today's Boston date for any page whose text
+// changed, so the file is committed along with the change. CI builds (the test
+// site, the globalio.app publish) only read it: their checkouts have one
+// commit of history, so for a page the file doesn't know yet they use that
+// commit's date, the day the change reached main. scripts/pagequality.test.mjs
+// fails while the file is out of date.
+const DATES_FILE = path.join(ROOT, 'scripts/page-dates.json')
+const DATES = fs.existsSync(DATES_FILE) ? JSON.parse(fs.readFileSync(DATES_FILE, 'utf8')) : {}
+const RECORD = !process.env.CI && !process.env.PRERENDER_DIST
+function commitDate() {
+  try {
+    return execFileSync('git', ['log', '-1', '--format=%cs'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null
+  } catch { return null }
+}
+const CHANGED = RECORD ? bostonToday() : commitDate() ?? LAST_UPDATED
+const dateOf = new Map() // urlPath → YYYY-MM-DD
+const dated = (urlPath, html) => {
+  const date = pageDate(DATES, urlPath, textHash(html), CHANGED, RECORD)
+  dateOf.set(urlPath, date)
+  return html.replace(DATE_SLOT, formatDate(date))
+}
+for (const entry of out) entry[1] = dated(entry[0], entry[1])
+const notFound = dated('/404.html', notFoundPage())
+for (const f of ['privacy.html', 'terms.html']) dated(`/${f}`, fs.readFileSync(path.join(ROOT, 'public', f), 'utf8'))
+if (RECORD) {
+  for (const k of Object.keys(DATES)) if (!dateOf.has(k)) delete DATES[k]
+  const text = formatDates(DATES)
+  if (!fs.existsSync(DATES_FILE) || fs.readFileSync(DATES_FILE, 'utf8') !== text) {
+    fs.writeFileSync(DATES_FILE, text)
+    console.log('[prerender] updated scripts/page-dates.json (commit it with your change)')
+  }
+}
+
 function sitemap() {
   const urls = [
-    { loc: `${ORIGIN}/`, priority: '1.0', freq: 'daily' },
+    // The app itself: it changes with every entry in the changelog.
+    { loc: `${ORIGIN}/`, priority: '1.0', freq: 'daily', date: LAST_UPDATED },
     ...out.filter(([, , inSitemap]) => inSitemap).map(([p]) => ({
       loc: ORIGIN + p,
       priority: p.split('/').filter(Boolean).length === 1 ? '0.8' : '0.6',
       freq: 'monthly',
+      date: dateOf.get(p),
     })),
-    { loc: `${ORIGIN}/privacy.html`, priority: '0.3', freq: 'yearly' },
-    { loc: `${ORIGIN}/terms.html`, priority: '0.3', freq: 'yearly' },
+    { loc: `${ORIGIN}/privacy.html`, priority: '0.3', freq: 'yearly', date: dateOf.get('/privacy.html') },
+    { loc: `${ORIGIN}/terms.html`, priority: '0.3', freq: 'yearly', date: dateOf.get('/terms.html') },
   ]
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${LAST_UPDATED}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n')}
+${urls.map(u => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.date}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n')}
 </urlset>
 `
 }
@@ -1696,7 +1761,19 @@ for (const [urlPath, html] of out) {
   fs.writeFileSync(path.join(dir, 'index.html'), html)
   totalWords += words(html.slice(html.indexOf('<body>')))
 }
-fs.writeFileSync(path.join(DIST, '404.html'), notFoundPage())
+fs.writeFileSync(path.join(DIST, '404.html'), notFound)
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap())
 
 console.log(`[prerender] wrote ${out.length} content pages (~${totalWords.toLocaleString('en')} words) + 404 + sitemap.`)
+
+// Which pages were held back from search and ads, by section, and why.
+const held = out.filter(([, html]) => heldBack(html))
+const section = p => p.split('/').filter(Boolean).slice(0, p.startsWith('/codex/') ? 2 : 1).join('/') || '/'
+const bySection = new Map()
+for (const [p, html] of held) {
+  const q = assess(html)
+  const why = q.thin ? `${q.words} words` : `${q.words} words / ${q.images} images`
+  bySection.set(section(p), [...(bySection.get(section(p)) ?? []), `${p} (${why})`])
+}
+console.log(`[prerender] ${out.length - held.length} pages indexed; ${held.length} held back (noindex, no ads, not in the sitemap): under ${MIN_WORDS} prose words, or under ${MIN_WORDS_PER_IMAGE} per image.`)
+for (const [sec, pages] of bySection) console.log(`  /${sec.replace(/^\/$/, '')}${sec === '/' ? '' : '/'} ${pages.length}: ${pages.join(', ')}`)

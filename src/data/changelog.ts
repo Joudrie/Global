@@ -12,6 +12,13 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-12-05",
+    title: "About Globalio on the home screen",
+    items: [
+      "The bottom of Today now has a short, always-open About Globalio section: what the games teach, the flag archive behind them, and links to start reading, from the flags of the world to France, Japan, Brazil, Nepal and South Africa.",
+    ],
+  },
+  {
+    date: "2026-12-05",
     title: "Flag Map: thinner borders and a classic flag map look",
     items: [
       "Borders on Flag Map are now faint and thin out as you zoom out, so small countries like the Netherlands, Switzerland, Costa Rica and the Caribbean islands show their flags instead of a dark outline. Zoom in and the borders between states, counties and towns come back.",
