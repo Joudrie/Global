@@ -754,7 +754,11 @@ ${guidesFor(flag.code).length ? `<p class="muted">Read more in the flag guides: 
 // card is one link, with the flag at 44px on phones and 56px from 640px, and
 // a second line (years) where there is one. `stack` puts the flag above the
 // name from 880px.
-const fcard = (href, src, name, alt, small = '') => `<a class="fcard" href="${href}">${src
+// Hate-symbol flags (NO_AD_FLAGS) aren't shown as thumbnails on list pages:
+// the entry's own page shows the flag with its historical note.
+const fcard = (href, src, name, alt, small = '') => `<a class="fcard" href="${href}">${src && NO_AD_FLAGS.includes(src)
+  ? '<span class="noflag">See page</span>'
+  : src
   ? `<img src="${esc(src)}" alt="${esc(alt)}" width="44" height="30" loading="lazy" decoding="async" />`
   : '<span class="noflag">No flag</span>'}<span>${esc(name)}${small ? ` <small>${esc(small)}</small>` : ''}</span></a>`
 const fcards = (cards, cls = '') => `<div class="fcards${cls ? ` ${cls}` : ''}">${cards.join('')}</div>`
