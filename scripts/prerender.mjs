@@ -53,11 +53,6 @@ const { UK_NATIONS } = await data('ukNations.ts')
 const { CHALLENGE_CONTINENTS } = await data('challenges.ts')
 const { CHANGELOG, LAST_UPDATED, formatDate } = await data('changelog.ts')
 const { GAMES, GAME_COUNT, TOOLS, REGISTRY } = await import(path.join(ROOT, 'src/ui/registry.ts'))
-// The Vault (Explore) is hidden while VAULT_ENABLED is off (src/features.ts):
-// it isn't in REGISTRY then, so it has no /play/explore/ page, isn't in the
-// sitemap, /games/ or any "more like this" list, and the pages below don't
-// mention it.
-const { VAULT_ENABLED } = await import(path.join(ROOT, 'src/features.ts'))
 // Every language the app offers, for the footer's language line: each opens
 // the app in that language (?lang=, read by initI18n in src/i18n/index.ts).
 // A hidden language (still being translated: languages.ts → hidden) is left
@@ -1120,7 +1115,7 @@ ${shelves.map(s => `
 ${games.filter(e => shelfOf(e) === s).sort(byShelfOrder).map(e => gameItem(e, desc(e), { thumb: true })).join('\n')}
 </div>`).join('\n')}
 <h2 id="tools">Tools</h2>
-<p class="muted">Not games: name a flag you meet in the wild, ${VAULT_ENABLED ? 'see the flags other players made' : 'see every region\'s flag on the map'}, or read about the latest flag changes.</p>
+<p class="muted">Not games: name a flag you meet in the wild, see the flags other players made, or read about the latest flag changes.</p>
 <div class="games">
 ${TOOLS.map(e => gameItem(e, desc(e), { thumb: true })).join('\n')}
 </div>
@@ -1343,7 +1338,7 @@ three stripes.</p>
 PNG from 600 pixels wide up to 4K, or an SVG that stays sharp at any size for printing. A nation card
 puts your flag beside its name and motto, ready to post. Share makes a link that holds the whole design,
 so whoever opens it sees your flag and can remix it. Wave it to see it fly on a flagpole or in a line-up
-of real flags${VAULT_ENABLED ? ', and post one flag a week to Explore, where other players can see it and like it' : ''}.</p>
+of real flags, and post one flag a week to Explore, where other players can see it and like it.</p>
 
 <h2>Ideas</h2>
 <p class="chips"><span>A fantasy kingdom</span><span>Your state or city, redesigned</span><span>A sports team or club</span><span>A school project</span><span>Your family</span><span>A tabletop campaign</span></p>
@@ -1569,9 +1564,8 @@ a mistake.</p>
 <h2>Free to play</h2>
 <p>Every game is free and needs no account: open Globalio and play. Without an account, your progress is saved
 only in your own browser. If you like, you can make a free account (with your email or Continue with Google) to
-keep your progress the same on every device, claim a username with a public profile, ${VAULT_ENABLED ? `add friends and post flags
-you make in Flag Studio to Explore` : `add friends and show the flags
-you make in Flag Studio on your profile`}. You can delete the account at any time under Settings → Your progress.</p>
+keep your progress the same on every device, claim a username with a public profile, add friends and post flags
+you make in Flag Studio to Explore. You can delete the account at any time under Settings → Your progress.</p>
 <p>Ads from Google help cover Globalio's running costs. The <a href="/privacy.html">privacy policy</a> explains what an account stores, what the ads and analytics
 use, and how to delete your data.</p>
 <div class="mistake"><p><b>Spot a mistake?</b> We do our best to get every flag, name and date right, but we're not an

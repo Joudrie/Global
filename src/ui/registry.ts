@@ -2,7 +2,6 @@ import type { AppState } from "../utils/storage"
 import { FLAGS } from "../data/flags"
 import { shuffleWithSeed } from "../utils/prng"
 import type { AccentKey } from "./tokens"
-import { VAULT_ENABLED } from "../features"
 
 export type TabKey = "today" | "play" | "codex" | "you"
 export type Size = "module" | "tile"
@@ -36,13 +35,6 @@ const flagProgress = (s: AppState) => ({ done: s.learnedFlags.length, total: FLA
 // show a progress total; scripts/bundle.test.mjs fails if it drifts.
 export const SUB_FLAG_COUNT = 1580
 const subProgress = (s: AppState) => ({ done: s.learnedSubs.length, total: SUB_FLAG_COUNT })
-
-// Explore: flags players made in Flag Studio and posted, one a week each,
-// with likes (components/ExploreScreen.tsx). Not a game, so a tool. It's in
-// REGISTRY (after Flag Identifier) only while the Vault is switched on
-// (src/features.ts): off, it's on no shelf, in no search, and ?play=explore
-// opens Today.
-export const EXPLORE_ENTRY: Entry = { id: "explore", title: "Explore flags", subtitle: "Flags made by players", icon: "🧭", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true }
 
 // Single source of truth. Adding a destination (or a whole new regional set)
 // is one entry here — tabs, sections, accents and progress all derive from it.
@@ -86,8 +78,9 @@ export const REGISTRY: Entry[] = [
   { id: "flagmap", title: "Flag Map", subtitle: "Flags glued to the map", icon: "🗺️", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true },
   { id: "flagstudio", title: "Flag Studio", subtitle: "Make your own flag", icon: "🎨", tab: "play", group: "One Glance", size: "tile", accent: "play", featured: true },
   { id: "flagidentifier", title: "Flag Identifier", subtitle: "Describe a flag, find it", icon: "🔎", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true },
-  // Explore (the Vault), hidden while VAULT_ENABLED is off: see EXPLORE_ENTRY above.
-  ...(VAULT_ENABLED ? [EXPLORE_ENTRY] : []),
+  // Explore: flags players made in Flag Studio and posted, one a week each,
+  // with likes (components/ExploreScreen.tsx). Not a game, so a tool.
+  { id: "explore", title: "Explore flags", subtitle: "Flags made by players", icon: "🧭", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true },
   { id: "buildflag", title: "Build the Flag", subtitle: "Assemble the bands", icon: "🧩", tab: "play", group: "One Glance", size: "tile", accent: "challenge" },
   { id: "geopaint", title: "GeoPaint", subtitle: "Colour-match the flag", icon: "🎨", tab: "play", group: "One Glance", size: "tile", accent: "challenge", featured: true },
   { id: "sketchflag", title: "Sketch the Flag", subtitle: "Draw it from memory", icon: "✏️", tab: "play", group: "One Glance", size: "tile", accent: "play", featured: true },
