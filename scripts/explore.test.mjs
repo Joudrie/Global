@@ -23,7 +23,7 @@ const X = await src('account/explore.ts')
 const S = await src('utils/flagStudio.ts')
 const { encodeDesign, decodeDesign, newDesign, countryBase, stripesDesign } = S
 const C = await import(path.join(ROOT, 'scripts/explore-corpus.mjs'))
-const { REGISTRY, GAMES, GAME_COUNT, TOOLS } = await src('ui/registry.ts')
+const { REGISTRY, GAMES, GAME_COUNT, TOOLS, SWITCHED_OFF } = await src('ui/registry.ts')
 
 const json = code => JSON.parse(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'))
 const nordic = (over = {}) => ({ ...newDesign('layout:nordic', 'My flag'), parts: { 0: { f: '#1f6f6b' }, 1: { f: '#e3b23c' } }, ...over })
@@ -513,7 +513,7 @@ test('Explore is a tool next to Flag Studio (not a game), so the game count stay
   assert.equal(e.group, REGISTRY.find(x => x.id === 'flagstudio').group)
   assert.ok(e.tool && e.tab === 'play' && !e.sandbox && !e.featured)
   assert.ok(!GAMES.includes(e) && TOOLS.includes(e))
-  assert.equal(GAME_COUNT, 59)
+  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 59) // 59 built; a game switched off (src/features.ts) isn't counted
   const app = read('src/App.tsx')
   assert.match(app, /screen === "explore"/)
   assert.match(app, /lazy\(\(\) => import\("\.\/components\/ExploreScreen"\)\)/, 'its own chunk')

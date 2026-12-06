@@ -411,6 +411,43 @@ test('Flagle says each clue in words, not only in colour', () => {
   assert.doesNotMatch(s, /title=\{c\.label\} aria-label=/)
 })
 
+test('vaulted features (src/features.ts): switched off, players can neither see nor reach them; their code stays', async () => {
+  const F = await import(path.join(ROOT, 'src/features.ts'))
+  const R = await import(path.join(ROOT, 'src/ui/registry.ts'))
+  for (const [id, entry, on] of [['flagle', R.FLAGLE_ENTRY, F.FLAGLE_ENABLED], ['connections', R.CONNECTIONS_ENTRY, F.CONNECTIONS_ENABLED]]) {
+    assert.equal(entry.id, id)
+    assert.ok(entry.sandbox && entry.group === 'Beta Sandbox', `${id}: last in the Beta Sandbox when it's on`)
+    // On: in the registry (Play, search, View all, favourites, patch notes, ?play=). Off: nowhere.
+    assert.equal(R.REGISTRY.includes(entry), on, id)
+    assert.equal(R.GAMES.includes(entry), on, id)
+    assert.equal(R.SWITCHED_OFF.includes(entry), !on, id)
+    assert.equal(F.SWITCHED_OFF_GAMES.includes(id), !on, id)
+    assert.equal(R.currentId(id), on ? id : null, `?play=${id} opens ${on ? 'it' : 'Today'}`)
+    assert.ok(!R.allGamesAZ().includes(entry) || on, `${id}: View all`)
+  }
+  for (const k of ['FLAGLE_ENABLED', 'CONNECTIONS_ENABLED', 'DESIGN_BRIEF_ENABLED'])
+    assert.match(read('src/features.ts'), new RegExp(`export const ${k} = (true|false)\\n`), `${k} is one plain switch`)
+  // The screens still exist and still load lazily, each behind its switch.
+  const app = read('src/App.tsx')
+  assert.match(app, /const FlagleScreen = lazy\(\(\) => import\("\.\/components\/FlagleScreen"\)\)/)
+  assert.match(app, /const ConnectionsScreen = lazy\(\(\) => import\("\.\/components\/ConnectionsScreen"\)\)/)
+  assert.match(app, /\{FLAGLE_ENABLED && screen === "flagle" && <FlagleScreen/)
+  assert.match(app, /\{CONNECTIONS_ENABLED && screen === "connections" && <ConnectionsScreen/)
+  // The daily design brief: Today's card, the Edit tab's brief and ?brief=1, each behind DESIGN_BRIEF_ENABLED.
+  assert.match(app, /const BRIEF_LINK = DESIGN_BRIEF_ENABLED && \(\(\) => \{/)
+  assert.match(app, /if \(!DESIGN_BRIEF_ENABLED\) return\n\s+sharedDesign\.current = null/)
+  assert.match(app, /startFrom=\{studioStart\.current\} openBrief=\{studioBrief\.current\}/)
+  const tabs = read('src/components/MainTabs.tsx')
+  assert.match(tabs, /const FlagBriefCard = lazy\(\(\) => import\("\.\/FlagBriefCard"\)/)
+  assert.match(tabs, /\{DESIGN_BRIEF_ENABLED && \(\n\s+<WhenNear minHeight=\{132\}>/)
+  const studio = read('src/components/FlagStudioScreen.tsx')
+  assert.match(studio, /\{DESIGN_BRIEF_ENABLED && <FlagStudioBrief brief=\{brief\}/)
+  assert.match(studio, /\(\(DESIGN_BRIEF_ENABLED && openBrief\) \|\| opened \|\| store\.current \? "edit" : "templates"\)/)
+  assert.match(studio, /const briefMeets = DESIGN_BRIEF_ENABLED && /, 'off, no day is marked done')
+  for (const f of ['FlagleScreen.tsx', 'ConnectionsScreen.tsx', 'FlagBriefCard.tsx', 'FlagStudioBrief.tsx'])
+    assert.ok(fs.existsSync(path.join(ROOT, 'src/components', f)), `${f} is kept`)
+})
+
 test('Codex rows: a flag beside its own name is decorative, and every toggle says if it is open', () => {
   const s = read('src/components/CodexScreen.tsx')
   const lists = s.slice(0, s.indexOf('function MegaCodexWall'))

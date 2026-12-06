@@ -6,6 +6,9 @@ import { keepTabInside } from "../utils/focusTrap"
 import { BackButton } from "./ui"
 import FlagImage from "./FlagImage"
 import { useFlagTwins, TwinCard, distinctiveCheck } from "./FlagStudioTwins"
+import FlagStudioBrief from "./FlagStudioBrief"
+import { briefDate, briefFor, briefShareText, briefStreak, markBriefDone, readBriefsDone } from "../utils/designBrief"
+import { checkBrief, briefStartDesign, startName } from "../utils/designBriefCheck"
 import { meaningCheck, newName, templateTitle, isTemplateName, isLayoutName } from "../utils/designCheck"
 import { FLAGS } from "../data/flags"
 import type { FlagRecord } from "../data/flags"
@@ -43,6 +46,7 @@ import type { FactField, FlagSigns } from "../utils/nationRoll"
 import { lazy, Suspense } from "react"
 import { Flag as FlagIcon, Compass } from "lucide-react"
 import { profilesVisible } from "../accounts"
+import { DESIGN_BRIEF_ENABLED } from "../features"
 import { MAX_DESIGNS, PROFILE_EVENT, readProfile, saveProfile } from "../profile/local"
 import { hasUpload } from "../profile/public"
 import { FLAG_FORMATS, renderFormat } from "../utils/flagFormats"
@@ -338,9 +342,12 @@ interface Props {
   onExplore?: (postId?: number) => void
   /** Go and claim a username (for posting to Explore). */
   onPickUsername?: () => void
+  /** Open on today's design brief, unfolded (Today's card, or a ?play=flagstudio&brief=1 link).
+   *  Ignored while the brief is switched off (src/features.ts). */
+  openBrief?: boolean
 }
 
-export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onExplore, onPickUsername }: Props) {
+export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onExplore, onPickUsername, openBrief }: Props) {
   const wide = useWide()
   const store = useMemo(loadStore, [])
   // A Codex flag to redesign: a fresh, untouched template of it.
@@ -358,7 +365,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   const [fetched, setFetched] = useState<{ base: string; text: string } | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [sel, setSel] = useState<Sel>(null)
-  const [tab, setTab] = useState<Tab>(() => (opened || store.current ? "edit" : "templates"))
+  const [tab, setTab] = useState<Tab>(() => ((DESIGN_BRIEF_ENABLED && openBrief) || opened || store.current ? "edit" : "templates"))
   const [strip, setStrip] = useState<{ hex: string; count: number }[]>([])
   // Colours padlocked on the strip: Shuffle leaves them as they are. For this
   // visit only; a lock goes once its colour is gone from the flag.
@@ -2129,6 +2136,40 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     }
   }
 
+  // ── Today's design brief (src/utils/designBrief.ts) ──
+  // Switched off for now (DESIGN_BRIEF_ENABLED, src/features.ts): the Edit tab
+  // shows no brief and nothing below marks a day done.
+  // The day's brief as the studio opened, so one left open past midnight
+  // stays the one being worked on. Its checklist reads the flag as the Design
+  // check does: the colour strip's colours, and every layer Layers lists.
+  const brief = useMemo(() => briefFor(briefDate()), [])
+  const [briefOpen, setBriefOpen] = useState(DESIGN_BRIEF_ENABLED && !!openBrief)
+  const [briefsDone, setBriefsDone] = useState(readBriefsDone)
+  // The blank layout "Start this brief" laid down, until it's changed.
+  const briefStart = useRef<Design | null>(null)
+  const briefMet = !DESIGN_BRIEF_ENABLED ? [] : checkBrief(brief, design, { colours: strip.map(s => s.hex), height: flagH, layers: eff.current.f.length + design.overlays.length })
+  const briefMeets = DESIGN_BRIEF_ENABLED && !!composed && briefMet.every(Boolean)
+  const briefDone = briefsDone.includes(brief.date)
+  // It counts once a change made here meets every rule: not a draft that
+  // happened to meet it already, nor the blank start as it was laid down.
+  const briefCounts = briefMeets && past.length > 0 && design !== briefStart.current
+  useEffect(() => {
+    if (!briefCounts || briefDone) return
+    // A moment's wait: the colour strip is measured just after the flag is drawn.
+    const t = window.setTimeout(() => setBriefsDone(markBriefDone(brief.date)), 600)
+    return () => window.clearTimeout(t)
+  }, [briefCounts, briefDone, brief.date])
+  const briefComplete = briefMeets && (briefDone || briefCounts)
+  const briefShare = useMemo(() => (briefComplete ? briefShareText(brief, designLink()) : ""), [briefComplete, design]) // eslint-disable-line react-hooks/exhaustive-deps
+  // One undo step, like a template: nothing asks first.
+  const startBrief = () => {
+    const d = briefStartDesign(brief)
+    briefStart.current = d
+    switchTo(d)
+    const what = startName(brief)
+    setNotice(t("{what} is on the flag. Undo brings your last one back.", { what: `${what.charAt(0).toUpperCase()}${what.slice(1)}` }))
+  }
+
   // Nation card: a live preview (debounced) and a full-size download.
   const [cardPreview, setCardPreview] = useState<string | null>(null)
   const exportVisible = wide || tab === "export"
@@ -2706,6 +2747,9 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
 
   const editPanel = (
     <div className="fs-panel">
+      {DESIGN_BRIEF_ENABLED && <FlagStudioBrief brief={brief} met={briefMet} open={briefOpen} onToggle={() => setBriefOpen(o => !o)} doneToday={briefDone}
+        complete={briefComplete} streak={briefStreak(briefsDone, brief.date)} onStart={startBrief} started={design.id === briefStart.current?.id} startName={startName(brief)}
+        saveState={saveState} onSave={() => saveFlag()} shareText={briefShare} />}
       {/* A picture has no colours of its own to show: its note says so instead. */}
       {!wide && !picture && stripEl}
       {picture && (

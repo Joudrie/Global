@@ -611,7 +611,7 @@ const messages: Dictionary = {
   "Play again": "Noch mal spielen",
   "Shares the card image — or screenshot it": "Teilt das Kartenbild – oder mach einen Screenshot",
 
-  // ── Today's cards: patch notes, Flag Grid, Flag News, maker slides ──
+  // ── Today's cards: patch notes, Flag Grid, Flag News, the brief (switched off: src/features.ts), maker slides ──
   "New this week": "Neu diese Woche",
   "Latest updates": "Letzte Neuerungen",
   " and ": " und ",
@@ -627,6 +627,11 @@ const messages: Dictionary = {
   "A new 3×3 flag puzzle · {n} guesses": "Neues 3×3-Rätsel · {n} Versuche",
   "Flag Grid: today's 3×3 flag puzzle, {n} guesses. Go": "Flaggenraster: das heutige 3×3-Flaggenrätsel, {n} Versuche. Los",
   "Flag Grid: {squares} filled, {guesses}. Continue": "Flaggenraster: {squares} gefüllt. {guesses}. Weiter",
+  "Done · {n} days in a row": "Fertig · {n} Tage in Folge",
+  "Done today": "Heute erledigt",
+  "{n} days in a row so far": "Bisher {n} Tage in Folge",
+  "Today's flag brief": "Heutige Flaggenaufgabe",
+  "Design it": "Entwerfen",
   "Also by the maker of Globalio": "Auch vom Macher von Globalio",
   "Type any word. See where it came from.": "Gib ein englisches Wort ein und sieh, woher es kommt.",
   "Greek for “ship”": "Griechisch für „Schiff“",

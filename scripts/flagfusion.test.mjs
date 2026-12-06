@@ -14,7 +14,7 @@ const { FUSION_STRUCTURES } = await src('data/flagFusionStructures.ts')
 const { FLAGS } = await src('data/flags.ts')
 const { matchNames, pickOnEnter } = await src('utils/pickOnEnter.ts')
 const { seededRandom } = await src('utils/prng.ts')
-const { REGISTRY, GAME_COUNT, FRONT_GAME, featuredGames, topGames } = await src('ui/registry.ts')
+const { REGISTRY, GAME_COUNT, FRONT_GAME, featuredGames, topGames, SWITCHED_OFF } = await src('ui/registry.ts')
 const { CHANGELOG } = await src('data/changelog.ts')
 
 const CODES = new Set(FLAGS.map(f => f.code))
@@ -276,7 +276,7 @@ test('Flag Fusion leads the One Glance shelf, Popular and Top games, and every c
   assert.equal(e.group, 'One Glance')
   assert.equal(e.tab, 'play')
   assert.ok(!e.sandbox && e.featured)
-  assert.equal(GAME_COUNT, 59)
+  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 59) // 59 built; a game switched off (src/features.ts) isn't counted
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
   assert.match(read('scripts/prerender.mjs'), /flagfusion: '/)
   assert.match(read('src/App.tsx'), /screen === "flagfusion"/)

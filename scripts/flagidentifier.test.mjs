@@ -12,7 +12,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
 const { FLAGS } = await src('data/flags.ts')
 const { IDENTIFY_FLAGS } = await src('data/flagIdentify.ts')
 const U = await src('utils/flagIdentify.ts')
-const { REGISTRY, GAMES, GAME_COUNT } = await src('ui/registry.ts')
+const { REGISTRY, GAMES, GAME_COUNT, SWITCHED_OFF } = await src('ui/registry.ts')
 const { CHANGELOG } = await src('data/changelog.ts')
 const build = await import(path.join(ROOT, 'scripts/flag-identifier/build.mjs'))
 
@@ -178,7 +178,7 @@ test('Flag Identifier is a tool next to Flag Studio, and the game count stays 59
   assert.equal(e.tab, 'play')
   assert.ok(e.tool && !e.sandbox && !e.featured)
   assert.ok(!GAMES.includes(e))
-  assert.equal(GAME_COUNT, 59)
+  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 59) // 59 built; a game switched off (src/features.ts) isn't counted
   assert.match(read('src/App.tsx'), /screen === "flagidentifier"/)
   assert.match(read('src/components/icons.tsx'), /flagidentifier: \w+/)
   assert.match(read('src/components/GamePoster.tsx'), /case "flagidentifier":/)

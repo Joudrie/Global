@@ -10,7 +10,7 @@
 // "globalio:achievements" event (the toast listens for it).
 //
 // The quest log (questLog below) reads the same facts for each one's meter.
-import { ACHIEVEMENTS, SET_CROWNS, achievementById } from "../data/achievements"
+import { ACHIEVEMENTS, SET_CROWNS, achievementById, isAchievementId } from "../data/achievements"
 import type { Achievement, AchievementFacts, Part, Progress } from "../data/achievements"
 import { FLAGS, REGIONS } from "../data/flags"
 import type { Snapshot } from "../utils/mergeProgress"
@@ -25,14 +25,16 @@ export const ACHIEVEMENTS_KEY = "globalio_achievements"
 export const ACHIEVEMENTS_EVENT = "globalio:achievements"
 export type Unlocks = Record<string, number>
 
-/** The unlock times in a save: known ids with a sensible time only. */
+/** The unlock times in a save: known ids with a sensible time only. A
+ *  switched-off game's unlocks (src/features.ts) are kept, so writing the save
+ *  back never loses them; what's shown goes through ACHIEVEMENTS. */
 export function unlocksOf(snap: Snapshot): Unlocks {
   const out: Unlocks = {}
   try {
     const raw = JSON.parse(snap?.[ACHIEVEMENTS_KEY] ?? "null")
     if (raw && typeof raw === "object" && !Array.isArray(raw)) {
       for (const [id, t] of Object.entries(raw)) {
-        if (achievementById(id) && typeof t === "number" && Number.isFinite(t) && t > 0) out[id] = t
+        if (isAchievementId(id) && typeof t === "number" && Number.isFinite(t) && t > 0) out[id] = t
       }
     }
   } catch { /* nothing unlocked */ }

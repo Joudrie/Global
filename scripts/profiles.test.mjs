@@ -15,7 +15,9 @@ const TX = await src('profile/text.ts')
 const W = await src('profile/words.ts')
 const ST = await src('profile/stats.ts')
 const ACH = await src('profile/achievements.ts')
-const { ACHIEVEMENTS } = await src('data/achievements.ts')
+const DATA_ACH = await src('data/achievements.ts')
+const { ACHIEVEMENTS } = DATA_ACH
+const FEATURES = await src('features.ts')
 const L = await src('profile/local.ts')
 const LINK = await src('profile/link.ts')
 const CARD = await src('profile/card.ts')
@@ -329,7 +331,7 @@ test('quest log: an unlocked achievement is done, its meter full; a full meter u
   for (const snap of questSaves()) {
     const f = ACH.factsOf(snap, QDAY)
     // What the save has earned, as the app would have recorded it, plus moments only games report.
-    const unlocks = { ...ACH.unlocksOf(snap), 'flagle-win': 5 }
+    const unlocks = { ...ACH.unlocksOf(snap), 'citiesabroad-win': 5 }
     for (const id of ACH.earned(snap, unlocks)) unlocks[id] = 10
     const log = ACH.questLog(f, unlocks)
     assert.equal(allQuests(log).length, ACHIEVEMENTS.length, 'every achievement once')
@@ -382,8 +384,37 @@ test('quest log: nearest to done first, then not started; done newest first', ()
   assert.deepEqual([q('learn-100', 50, 100), q('daily-10', 5, 10), q('games-50', 25, 50)].sort(ACH.byNearest).map(x => x.a.id), ['daily-10', 'games-50', 'learn-100'])
   assert.deepEqual([q('games-50', 5, 10), q('daily-10', 5, 10)].sort(ACH.byNearest).map(x => x.a.id), ['daily-10', 'games-50'])
   // Done: newest first.
-  const done = ACH.questsOf(sample(), { 'learn-50': 300, 'daily-first': 100, 'flagle-win': 200 }, QDAY).done
-  assert.deepEqual(done.filter(d => d.at).map(d => d.a.id), ['learn-50', 'flagle-win', 'daily-first'])
+  const done = ACH.questsOf(sample(), { 'learn-50': 300, 'daily-first': 100, 'citiesabroad-win': 200 }, QDAY).done
+  assert.deepEqual(done.filter(d => d.at).map(d => d.a.id), ['learn-50', 'citiesabroad-win', 'daily-first'])
+})
+
+test('a switched-off game\'s achievements (src/features.ts) are hidden, but their unlocks and pins stay in the save', () => {
+  const { ALL_ACHIEVEMENTS, achievementById, isAchievementId } = DATA_ACH
+  for (const [id, on] of [['flagle', FEATURES.FLAGLE_ENABLED], ['connections', FEATURES.CONNECTIONS_ENABLED]]) {
+    const mine = ALL_ACHIEVEMENTS.filter(a => a.game === id)
+    assert.ok(mine.length >= 2, `${id} keeps its achievements in the code`)
+    for (const a of mine) {
+      assert.equal(ACHIEVEMENTS.includes(a), on, `${a.id}: shown only while ${id} is switched on`)
+      assert.equal(!!achievementById(a.id), on, a.id)
+      assert.ok(isAchievementId(a.id), `${a.id}: still a real id`)
+    }
+  }
+  assert.equal(ACHIEVEMENTS.length, ALL_ACHIEVEMENTS.filter(a => !a.game || !FEATURES.SWITCHED_OFF_GAMES.includes(a.game)).length)
+  // Saved unlocks are read back (so writing the save never drops them), but
+  // the quest log, the counts and the public stats show only what's shown.
+  const raw = { 'daily-first': 100, 'flagle-win': 200, 'connections-perfect': 300 }
+  const unlocks = ACH.unlocksOf({ globalio_achievements: JSON.stringify(raw) })
+  assert.deepEqual(unlocks, raw)
+  const log = ACH.questLog(ACH.factsOf({}, QDAY), unlocks)
+  const listed = allQuests(log).map(q => q.a.id)
+  if (!FEATURES.FLAGLE_ENABLED) assert.ok(!listed.includes('flagle-win'))
+  if (!FEATURES.CONNECTIONS_ENABLED) assert.ok(!listed.includes('connections-perfect'))
+  const stats = ST.statsOf({ globalio_achievements: JSON.stringify(raw) })
+  assert.equal(stats.achievements, Object.keys(raw).filter(id => achievementById(id)).length)
+  assert.ok(stats.activity.every(([id]) => achievementById(id)))
+  // A pinned achievement of a switched-off game stays pinned in the save.
+  const pinned = L.profileOf({ globalio_profile: JSON.stringify({ pinned: ['flagle-3', 'daily-first'] }) }).pinned
+  assert.deepEqual(pinned, ['flagle-3', 'daily-first'])
 })
 
 test('quest log: the streak meter counts only a streak still running', () => {
@@ -1086,12 +1117,12 @@ test('friends: the list line and You vs them', () => {
   assert.equal(FR.friendNews(withNews, now)?.title, ACHIEVEMENTS.find(a => a.id === 'daily-first').title)
   assert.equal(FR.friendNews(ST.readStats({ activity: [['daily-first', now - 9 * 86400000]] }), now), null, 'only this week')
 
-  const mine = ST.readStats({ flags: 98, bestStreak: 20, achievements: 23, bests: { higherlower: 12, frankenflag: 8, flagle: 3 } })
+  const mine = ST.readStats({ flags: 98, bestStreak: 20, achievements: 23, bests: { higherlower: 12, frankenflag: 8, atlas: 3 } })
   const vs = FR.versus(mine, s)
   assert.deepEqual(vs.overall.map(r => [r.id, r.result]), [['flags', 'behind'], ['bestStreak', 'ahead'], ['achievements', 'tied'], ['dailies', 'tied']])
   // Where you're behind first, then the rest; each in the order games are listed.
   assert.deepEqual(vs.games.map(r => [r.id, r.result, r.beat]),
-    [['silhouette', 'behind', 30], ['higherlower', 'behind', 14], ['frankenflag', 'ahead', null], ['flagle', 'ahead', null]])
+    [['silhouette', 'behind', 30], ['higherlower', 'behind', 14], ['frankenflag', 'ahead', null], ['atlas', 'ahead', null]])
   assert.equal(vs.games.find(r => r.id === 'higherlower').beat, 14, '"Beat 14"')
   assert.equal(vs.games.find(r => r.id === 'silhouette').mine, 0, 'a game only they played')
   assert.ok(!vs.games.some(r => r.id === 'nosuchgame'))

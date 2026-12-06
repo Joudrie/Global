@@ -32,6 +32,7 @@ const { fullPack } = await src('i18n/packs.ts')
 const { FLAGS } = await src('data/flags.ts')
 const { REGISTRY } = await src('ui/registry.ts')
 const PICK = await src('utils/pickOnEnter.ts')
+const BRIEFS = await src('data/designBriefs.ts')
 const { FLAG_FORMATS } = await src('utils/flagFormats.ts')
 const { STAR_SHAPES, PATTERNS } = await src('utils/starPatterns.ts')
 const { SYMBOLS, LAYOUTS } = await src('utils/flagStudio.ts')
@@ -88,6 +89,7 @@ export const CONVERTED = [
   'src/components/PatchNotesStrip.tsx',
   'src/components/FlagGridCard.tsx',
   'src/components/FlagNewsCard.tsx',
+  'src/components/FlagBriefCard.tsx',
   'src/components/MakerSlides.tsx',
   'src/utils/flagGridDay.ts',
   'src/utils/patchNotes.ts',
@@ -193,6 +195,7 @@ const BATCH_C = [
 // Batch D (src/i18n/de/games-d.ts)
 const BATCH_D = [
   'src/components/FlagStudioScreen.tsx',
+  'src/components/FlagStudioBrief.tsx',
   'src/components/FlagStudioTwins.tsx',
   'src/components/FlagStudioVariations.tsx',
   'src/components/RemixButton.tsx',
@@ -208,6 +211,8 @@ const BATCH_D = [
   'src/flagmap/engine.ts',                   // nothing shown: the screen names the areas
   'src/utils/flagStudio.ts',
   'src/utils/flagVariations.ts',
+  'src/utils/designBrief.ts',
+  'src/utils/designBriefCheck.ts',
   'src/utils/designCheck.ts',
   'src/utils/codexRemix.ts',
   'src/account/explore.ts',
@@ -287,6 +292,13 @@ const DATA_KEYS = [
   'Globalio — Learn Every Flag in the World',
   // Explorer ranks (ProfileView.tsx → RANKS)
   ...[...read('src/components/ProfileView.tsx').matchAll(/\{ min: \d+, title: "([^"]+)" \}/g)].map(m => m[1]),
+  // Flag Studio's Daily Design Brief (data/designBriefs.ts; switched off,
+  // src/features.ts): the themes, their flags' names and the rules
+  // (utils/designBrief.ts → ruleText)
+  ...BRIEFS.BRIEF_THEMES.flatMap(b => [b.title, b.name]),
+  ...Object.values(BRIEFS.SYMBOL_RULES).flatMap(r => [r.text, r.where]),
+  ...Object.values(BRIEFS.COLOUR_RULES),
+  ...Object.values(BRIEFS.LAYOUT_INFO).map(l => l.text).filter(Boolean),
   // Flag Studio's other sizes (utils/flagFormats.ts), stars, star patterns,
   // symbols and blank layouts
   ...FLAG_FORMATS.flatMap(f => [f.name, f.note]),

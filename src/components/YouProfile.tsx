@@ -13,6 +13,7 @@ import { todayString } from "../utils/prng"
 import { hasStoredSession, profilesVisible } from "../accounts"
 import { useAccount } from "../account/useAccount"
 import { ACHIEVEMENTS_EVENT, shownUnlocks, unlocksOf } from "../profile/achievements"
+import { achievementById } from "../data/achievements"
 import { PROFILE_EVENT, PROFILE_KEY, monthName, profileOf, saveProfile, takeProfileEdit } from "../profile/local"
 import { shownStreak, statsOf } from "../profile/stats"
 import { hasUpload, offeredDesigns } from "../profile/public"
@@ -207,7 +208,8 @@ export default function YouProfile({ state, snap, onSetName, onNavigate, onSignI
     bio: profile.bio,
     banner: profile.banner,
     picture: avatarFor(profile.picture, snap),
-    pinned: profile.pinned.filter(id => unlocks[id]),
+    // Shown ones only: a switched-off game's pin (src/features.ts) stays in the save, unshown.
+    pinned: profile.pinned.filter(id => unlocks[id] && achievementById(id)),
     stats,
     streak: shownStreak(stats, todayString()),
     designs,

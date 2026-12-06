@@ -20,6 +20,11 @@ const { GAME_PAGES } = await import(path.join(ROOT, 'scripts/game-pages.mjs'))
 const { GAME_GUIDES } = await import(path.join(ROOT, 'scripts/game-guides.mjs'))
 const { gameLink, PLAY_PAGES_LIVE, shareResultText } = await import(path.join(ROOT, 'src/utils/resultShare.ts'))
 const ALL = [...GAMES, ...TOOLS]
+// Switched off but kept (src/features.ts): Flagle and Connections, while
+// their switches are off, have no /play/ page, but keep their page words,
+// guide, card and thumbnail for when they're switched back on.
+const { SWITCHED_OFF: PARKED } = await import(path.join(ROOT, 'src/ui/registry.ts'))
+const KEPT = [...ALL, ...PARKED]
 const ORIGIN = 'https://globalio.app'
 // Games and tools with a fuller landing page of their own.
 const LANDING = { flagstudio: '/flag-maker/', flagidentifier: '/flag-identifier/', flagnews: '/flag-news/' }
@@ -58,8 +63,8 @@ function jpegSize(buf) {
 }
 
 test('every game and tool has page words: a tagline, how to play in two to four sentences, and a genre', () => {
-  assert.deepEqual(Object.keys(GAME_PAGES).sort(), ALL.map(e => e.id).sort())
-  for (const e of ALL) {
+  assert.deepEqual(Object.keys(GAME_PAGES).sort(), KEPT.map(e => e.id).sort())
+  for (const e of KEPT) {
     const p = GAME_PAGES[e.id]
     assert.ok(p.tagline && p.tagline.length <= 45, `${e.id}: tagline "${p.tagline}"`)
     assert.ok(!/[.]$/.test(p.tagline), `${e.id}: a tagline has no full stop`)
@@ -77,7 +82,7 @@ test('every game and tool has a 1200×630 share card under 120 KB', () => {
     assert.ok(buf.length < 120 * 1024, `${e.id}.jpg is ${(buf.length / 1024).toFixed(0)} KB`)
     assert.deepEqual(jpegSize(buf), { width: 1200, height: 630 }, e.id)
   }
-  const extra = fs.readdirSync(path.join(ROOT, 'public/og/games')).filter(f => !ALL.some(e => `${e.id}.jpg` === f))
+  const extra = fs.readdirSync(path.join(ROOT, 'public/og/games')).filter(f => !KEPT.some(e => `${e.id}.jpg` === f))
   assert.deepEqual(extra, [], 'no cards for games that are gone')
 })
 
@@ -88,8 +93,21 @@ test('every game and tool has a small thumbnail of its card on /games/', () => {
     assert.ok(fs.statSync(file).size < 8 * 1024, `${e.id}.webp is under 8 KB`)
     assert.ok(built('games').includes(`src="/og/game-thumbs/${e.id}.webp"`), `${e.id}: thumbnail on /games/`)
   }
-  const extra = fs.readdirSync(path.join(ROOT, 'public/og/game-thumbs')).filter(f => !ALL.some(e => `${e.id}.webp` === f))
+  const extra = fs.readdirSync(path.join(ROOT, 'public/og/game-thumbs')).filter(f => !KEPT.some(e => `${e.id}.webp` === f))
   assert.deepEqual(extra, [], 'no thumbnails for games that are gone')
+})
+
+test('a switched-off game (src/features.ts) has no /play/ page, is not in the sitemap, /games/ or any "more games" list', () => {
+  const FEATURES = { flagle: 'FLAGLE_ENABLED', connections: 'CONNECTIONS_ENABLED' }
+  for (const e of PARKED) {
+    assert.ok(FEATURES[e.id], `${e.id} has a switch`)
+    assert.ok(!fs.existsSync(path.join(DIST, 'play', e.id, 'index.html')), `/play/${e.id}/ is not built`)
+    assert.ok(!inSitemap(`/play/${e.id}/`), `/play/${e.id}/ is not in the sitemap`)
+    assert.ok(!built('games').includes(`/play/${e.id}/`) && !built('games').includes(`?play=${e.id}"`), `/games/ does not list ${e.id}`)
+    for (const g of ALL) assert.ok(!built(`play/${g.id}`).includes(`/play/${e.id}/`), `/play/${g.id}/ does not link to ${e.id}`)
+    for (const p of ['games', 'about', 'flag-maker', 'guides', 'guides/learn-every-flag', 'guides/symbols-on-flags'])
+      assert.doesNotMatch(built(p), new RegExp(`\\b${e.title}\\b`), `/${p}/ doesn't mention ${e.title}`)
+  }
 })
 
 test('every game has a /play/ page, in the sitemap once it is long enough; the three with a landing page point to it instead', () => {
@@ -160,7 +178,7 @@ const proseWords = html => (html.match(/<main>([\s\S]*)<\/main>/)?.[1] ?? '')
 
 test('every game page in the sitemap carries a full guide: sections, steps or tips, and at least 450 words of prose', () => {
   const guided = ALL.filter(e => !LANDING[e.id])
-  assert.deepEqual(Object.keys(GAME_GUIDES).sort(), guided.map(e => e.id).sort(), 'a guide for every /play/ page in the sitemap, and none for a game that is gone')
+  assert.deepEqual(Object.keys(GAME_GUIDES).sort(), [...guided, ...PARKED].map(e => e.id).sort(), 'a guide for every /play/ page in the sitemap (and a switched-off game), and none for a game that is gone')
   for (const e of guided) {
     const g = GAME_GUIDES[e.id]
     assert.ok(Array.isArray(g) && g.length >= 3, `${e.id}: at least three sections`)
@@ -239,35 +257,35 @@ test('content pages: breadcrumbs on every hub, a share card on each country, Fla
 test('share links: the game page while PLAY_PAGES_LIVE is on, ?play= when it is off', () => {
   assert.equal(PLAY_PAGES_LIVE, true, 'globalio.app serves the /play/ pages')
   assert.match(read('src/utils/resultShare.ts'), /export const PLAY_PAGES_LIVE = true\n/)
-  assert.equal(gameLink('flagle'), `${ORIGIN}/play/flagle/`)
-  assert.equal(gameLink('flagle', false), `${ORIGIN}/?play=flagle`)
-  assert.equal(gameLink('flagle', true), `${ORIGIN}/play/flagle/`)
+  assert.equal(gameLink('flaggrid'), `${ORIGIN}/play/flaggrid/`)
+  assert.equal(gameLink('flaggrid', false), `${ORIGIN}/?play=flaggrid`)
+  assert.equal(gameLink('flaggrid', true), `${ORIGIN}/play/flaggrid/`)
   for (const e of ALL) {
     const link = gameLink(e.id, true)
     assert.equal(link, `${ORIGIN}/play/${e.id}/`)
     assert.ok(fs.existsSync(path.join(DIST, 'play', e.id, 'index.html')), `${link} is built`)
   }
-  // No page for these: they keep the link the app opens.
-  for (const id of ['daily', 'quickplay', 'citiesabroad', 'atlaswhen']) assert.equal(gameLink(id, true), `${ORIGIN}/?play=${id}`)
+  // No page for these (a switched-off game included): they keep the link the app opens.
+  for (const id of ['daily', 'quickplay', 'citiesabroad', 'atlaswhen', ...PARKED.map(e => e.id)]) assert.equal(gameLink(id, true), `${ORIGIN}/?play=${id}`)
   assert.match(shareResultText({ id: 'silhouette', title: 'Silhouette', score: 3, total: 5 }), /\nhttps:\/\/globalio\.app\/play\/silhouette\/$/)
 })
 
 test('the test site rebases /play/ pages, their links and their share cards onto /Global/', () => {
-  const html = built('play/flagle', TEST)
-  assert.match(html, /<a class="cta" href="\/Global\/\?play=flagle">Play now<\/a>/)
+  const html = built('play/flaggrid', TEST)
+  assert.match(html, /<a class="cta" href="\/Global\/\?play=flaggrid">Play now<\/a>/)
   assert.match(html, /<a href="\/Global\/games\/">Games<\/a>/)
-  assert.match(html, /<img class="shot art" src="\/Global\/og\/games\/flagle\.jpg"/)
+  assert.match(html, /<img class="shot art" src="\/Global\/og\/games\/flaggrid\.jpg"/)
   assert.match(html, /<h3><a href="\/Global\/play\/[a-z]+\/">/)
-  assert.equal(meta(html, 'property', 'og:image'), 'https://joudrie.github.io/Global/og/games/flagle.jpg')
-  assert.equal(meta(html, 'property', 'og:url'), 'https://joudrie.github.io/Global/play/flagle/')
+  assert.equal(meta(html, 'property', 'og:image'), 'https://joudrie.github.io/Global/og/games/flaggrid.jpg')
+  assert.equal(meta(html, 'property', 'og:url'), 'https://joudrie.github.io/Global/play/flaggrid/')
   assert.match(html, /<meta name="robots" content="noindex, nofollow" \/>/)
-  assert.match(html, /<title>\[Test\] Flagle/)
+  assert.match(html, /<title>\[Test\] Flag Grid/)
   assert.doesNotMatch(html, /(href|src)="\/(?!Global\/)/, 'every root path rebased')
   assert.doesNotMatch(html, /adsbygoogle|analytics\.js/)
   // /games/ links each game's page under the base, and the app's ?play= links too.
   const games = built('games', TEST)
-  assert.ok(games.includes('<h3><a href="/Global/play/flagle/">Flagle</a></h3>'))
-  assert.ok(games.includes('<a class="play" href="/Global/?play=flagle"'))
+  assert.ok(games.includes('<h3><a href="/Global/play/flaggrid/">Flag Grid</a></h3>'))
+  assert.ok(games.includes('<a class="play" href="/Global/?play=flaggrid"'))
   assert.match(read('scripts/test-site.mjs'), /\|og\/\|play\/\|/)
 })
 
@@ -279,7 +297,7 @@ test('every content page and the 404 end with a language line: each offered lang
   assert.ok(want.includes('>English</a>') && want.includes('>Deutsch</a>'))
   for (const l of LANGUAGES.filter(x => x.hidden)) assert.ok(!want.includes(`?lang=${l.code}"`), `${l.code} is hidden`)
   const notFound = fs.readFileSync(path.join(DIST, '404.html'), 'utf8')
-  for (const [p, html] of [...['flags', 'flags/fr', 'historical', 'games', 'play/flagle', 'flag-maker', 'about', 'contact', 'whats-new'].map(p => [p, built(p)]), ['404', notFound]]) {
+  for (const [p, html] of [...['flags', 'flags/fr', 'historical', 'games', 'play/flaggrid', 'flag-maker', 'about', 'contact', 'whats-new'].map(p => [p, built(p)]), ['404', notFound]]) {
     const footer = html.slice(html.indexOf('<footer>'), html.indexOf('</footer>'))
     assert.ok(footer.includes(want), `/${p}: the language line in the footer`)
   }

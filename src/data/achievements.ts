@@ -84,6 +84,7 @@ export interface Achievement {
 }
 
 import { msg } from "../i18n"
+import { SWITCHED_OFF_GAMES } from "../features"
 
 export const SET_CROWNS = ["world", "europe", "africa", "asia", "americas", "oceania", "middle-east"]
 
@@ -117,7 +118,10 @@ function gachaSet(set: string, title: string, how: string, icon: string): Achiev
   return { id: `gacha-set-${set}`, title, how, icon, game: "gacha", group: msg("Flag Gacha"), check: f => f.gachaSets.includes(set), progress: f => f.gachaSet(set) }
 }
 
-export const ACHIEVEMENTS: Achievement[] = [
+/** Every achievement, including those of games switched off for now
+ *  (src/features.ts: Flagle, Connections). Their unlocks stay in the save
+ *  (isAchievementId) but aren't shown: use ACHIEVEMENTS for anything a player sees. */
+export const ALL_ACHIEVEMENTS: Achievement[] = [
   // The Daily Game and streaks
   { id: "daily-first", title: msg("First expedition"), how: msg("Finish a Daily Game."), icon: "compass", game: null, group: msg("Daily Game"), check: f => f.dailies >= 1 },
   { id: "daily-perfect", title: msg("Flawless day"), how: msg("Get every flag right in a Daily Game."), icon: "target", game: null, group: msg("Daily Game"), check: f => f.perfectDaily, progress: f => f.bestDaily && best(f.bestDaily.score, f.bestDaily.total) },
@@ -185,4 +189,12 @@ export const ACHIEVEMENTS: Achievement[] = [
   gachaSet("au-states", msg("Down Under"), msg("Collect all 8 flags of Australia's states and territories in Flag Gacha."), "flag"),
 ]
 
+/** The achievements players see: all but those of a switched-off game. */
+export const ACHIEVEMENTS: Achievement[] = ALL_ACHIEVEMENTS.filter(a => !a.game || !SWITCHED_OFF_GAMES.includes(a.game))
+
+/** A shown achievement by id (undefined for an unknown or switched-off one). */
 export const achievementById = (id: string) => ACHIEVEMENTS.find(a => a.id === id)
+
+/** Any real achievement id, shown or switched off: what a save keeps. A
+ *  switched-off game's unlocks (and pins) are never dropped from the save. */
+export const isAchievementId = (id: string) => ALL_ACHIEVEMENTS.some(a => a.id === id)

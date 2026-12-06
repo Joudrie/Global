@@ -59,7 +59,8 @@ export function statsOf(snap: Snapshot): ProfileStats {
   for (const e of bestEntries(snap)) {
     if (GAME_IDS.has(e.game)) bests[e.game] = Math.max(bests[e.game] ?? 0, Math.round(e.value))
   }
-  const unlocks = unlocksOf(snap)
+  // Shown achievements only: a switched-off game's (src/features.ts) stay in the save, unshown.
+  const unlocks = Object.fromEntries(Object.entries(unlocksOf(snap)).filter(([id]) => achievementById(id)))
   const days = Object.keys(m.dailyHistory)
   return {
     v: 1,

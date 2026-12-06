@@ -198,6 +198,7 @@ in the dictionary.
 | username | nome de usuário | |
 | profile card | cartão de perfil | |
 | design (Flag Studio) | design (o design, os designs) | "Choose from your designs" → “Escolher entre seus designs” |
+| Daily Design Brief / brief | desafio de design | "Today's flag brief" → “Desafio de design de hoje” |
 | publish | publicar | |
 | Add friend (the button) | Adicionar amigo | the shell refers to it by this name |
 | Report a translation | Relatar erro de tradução | |

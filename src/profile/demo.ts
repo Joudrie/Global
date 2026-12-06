@@ -30,10 +30,11 @@ export const DEMO_DESIGNS = [
 ]
 
 const DAY = 86_400_000
-// Achievement, and how many days ago it unlocked (newest first).
+// Achievement, and how many days ago it unlocked (newest first). Only shown
+// ones: no achievement of a game switched off in src/features.ts (Flagle, Connections).
 const UNLOCKED: [string, number][] = [
-  ["streak-30", 2], ["learn-100", 6], ["flagle-3", 9], ["realorbot-10", 15], ["crown-first", 21], ["studio-first", 30],
-  ["daily-perfect", 38], ["learn-50", 52], ["flagle-win", 60], ["daily-10", 74], ["streak-7", 96], ["daily-first", 160],
+  ["streak-30", 2], ["learn-100", 6], ["flagfusion-first", 9], ["realorbot-10", 15], ["crown-first", 21], ["studio-first", 30],
+  ["daily-perfect", 38], ["learn-50", 52], ["citiesabroad-win", 60], ["daily-10", 74], ["streak-7", 96], ["daily-first", 160],
 ]
 
 const localDay = (t: number) => {
@@ -62,7 +63,7 @@ export function demoProfile(now = Date.now()): DemoProfile {
       badge: null,
       banner: "waves",
       bio: "Weekend cartographer. Learning every flag in Africa this year, one Daily Game at a time.",
-      pinned: ["streak-30", "crown-first", "flagle-3"],
+      pinned: ["streak-30", "crown-first", "realorbot-10"],
       designs: [...DEMO_DESIGNS],
       stats,
       createdAt: null,
