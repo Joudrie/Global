@@ -2551,7 +2551,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1974, toYear: null,
       flagUrl: '/flags/gd.svg',
       label: 'Grenada (independence)',
-      note: 'Grenada\'s flag — red border surrounding four gold stars at top and bottom, with green and yellow triangles and a red circle bearing one gold star at centre, plus a nutmeg on the green triangle — was adopted at independence from Britain in 1974. The nutmeg reflects Grenada\'s status as one of the world\'s largest nutmeg producers. In 1983 the United States invaded Grenada ("Operation Urgent Fury"), temporarily replacing the government; the flag was maintained throughout.',
+      note: 'Grenada\'s flag — red border surrounding three gold stars at top and three at bottom, with green and yellow triangles and a red circle bearing one gold star at centre, plus a nutmeg on the green triangle — was adopted at independence from Britain in 1974. The nutmeg reflects Grenada\'s status as one of the world\'s largest nutmeg producers. In 1983 the United States invaded Grenada ("Operation Urgent Fury"), temporarily replacing the government; the flag was maintained throughout.',
     },
     {
       fromYear: 1958, toYear: 1962,

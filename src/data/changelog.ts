@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-05",
+    title: "Deeper pages for every country flag",
+    items: [
+      "Every country's flag page now tells the full story of its flag: what it looks like and why it matters, more on what its colours and emblems mean (and which meanings are official and which are popular readings), how and when it was adopted and what it replaced, its design details and proportions, and how to tell it from the flags it is most often confused with.",
+    ],
+  },
+  {
+    date: "2026-12-05",
     title: "Flag Map: thinner borders and a classic flag map look",
     items: [
       "Borders on Flag Map are now faint and thin out as you zoom out, so small countries like the Netherlands, Switzerland, Costa Rica and the Caribbean islands show their flags instead of a dark outline. Zoom in and the borders between states, counties and towns come back.",
