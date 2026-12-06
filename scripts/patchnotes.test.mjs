@@ -152,7 +152,7 @@ test('patch notes open from Today, Settings and ?play=patchnotes, and are not a 
   assert.match(read('src/components/PatchNotesScreen.tsx'), /href="\/whats-new\/"/)
 })
 
-test("every 'What's new' link in the app and on the content pages opens the patch notes", () => {
+test("every 'What's new' link: the app's opens the patch notes, the content pages' the /whats-new/ page", () => {
   // Today's footer keeps /whats-new/ for crawlers, but a tap opens the screen.
   const tabs = read('src/components/MainTabs.tsx')
   assert.match(tabs, /<SiteLinks onPatchNotes=\{\(\) => onNavigate\("patchnotes"\)\} \/>/)
@@ -160,11 +160,12 @@ test("every 'What's new' link in the app and on the content pages opens the patc
   assert.match(tabs, /\[WHATS_NEW, msg\("What's new"\)\]/)
   assert.match(tabs, /onClick=\{href === WHATS_NEW \? openPatchNotes : undefined\}/)
   assert.match(tabs, /e\.preventDefault\(\)\n\s*onPatchNotes\(\)/)
-  // Content pages (scripts/prerender.mjs) link to the app's patch notes; the
-  // /whats-new/ page stays, with the patch notes one tap away at its top.
+  // Content pages (scripts/prerender.mjs) link their footer to the /whats-new/
+  // page (a real page, not a link into the app), with the app's patch notes
+  // one tap away at its top.
   const pages = read('scripts/prerender.mjs')
-  assert.match(pages, /<a href="\/\?play=patchnotes">What's new<\/a>/)
-  assert.doesNotMatch(pages, /<footer>[\s\S]*href="\/whats-new\/"[\s\S]*<\/footer>/)
+  assert.match(pages, /<footer>[\s\S]*<a href="\/whats-new\/">What's new<\/a>[\s\S]*<\/footer>/)
+  assert.doesNotMatch(pages, /<footer>[\s\S]*\?play=patchnotes[\s\S]*<\/footer>/)
   const whatsNew = pages.slice(pages.indexOf('function whatsNewPage'), pages.indexOf('function notFoundPage'))
   assert.ok(whatsNew.indexOf('href="/?play=patchnotes">Open the patch notes</a>') > 0)
   assert.ok(whatsNew.indexOf('Open the patch notes') < whatsNew.indexOf('${CHANGELOG.map('), 'above the updates')
