@@ -185,7 +185,7 @@ test('Today\'s first load leaves out the Play tab, the posters, the merge rules 
   // …and none of what loads later (each is behind an import() or used by one).
   const later = [
     'components/PlayTab.tsx', 'components/FlagTile.tsx', 'components/GamePoster.tsx', 'data/posterShapes.ts', 'components/LayoutIcon.tsx',
-    'components/MakerSlides.tsx', 'components/FlagBriefCard.tsx', 'utils/designBrief.ts', 'data/designBriefs.ts',
+    'components/MakerSlides.tsx',
     'utils/flagGrid.ts', 'data/flagAttribs.ts', 'data/countryFacts.ts', 'data/countryStats.ts', 'components/FlagGridScreen.tsx',
     'utils/mergeProgress.ts', 'utils/backup.ts', 'data/codex.ts', 'data/changelog.ts', 'components/YouTab.tsx', 'components/CodexScreen.tsx',
   ]

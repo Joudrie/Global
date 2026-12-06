@@ -363,18 +363,6 @@ test('Flag Studio: every design, newer edit wins, the open one stays', () => {
   assert.equal(P(merge({ [key]: many(50) }, { [key]: S({ current: null, saved: Array.from({ length: 30 }, (_, i) => design(`y${i}`, `Y${i}`, 100 + i)) }) })[key]).saved.length, 60)
 })
 
-test('Flag Studio briefs: every day done on either device, either way round', () => {
-  const key = 'globalio_flag_briefs'
-  assert.equal(ruleFor(key).rule, 'union')
-  const phone = S(['2026-11-29', '2026-11-30']), laptop = S(['2026-11-28', '2026-11-30'])
-  const [ab, ba] = both(key, phone, laptop)
-  assert.equal(ab, ba)
-  assert.deepEqual(P(ab), ['2026-11-28', '2026-11-29', '2026-11-30'])
-  assert.equal(merge({}, { [key]: laptop })[key], laptop, 'a new device takes them all')
-  assertSymmetric({ [key]: phone }, { [key]: laptop })
-  assertIdempotent({ [key]: phone }, { [key]: laptop })
-})
-
 test('tier lists and Atlas guesses: everything placed, this device\'s on a clash', () => {
   assert.deepEqual(P(merge({ globalio_tierlist_World: S({ FR: 'S' }) }, { globalio_tierlist_World: S({ FR: 'C', DE: 'B' }) }).globalio_tierlist_World), { DE: 'B', FR: 'S' })
   assert.deepEqual(P(merge({ 'globalio_tierlist_North America': S({}) }, { 'globalio_tierlist_North America': S({ US: 'A' }) })['globalio_tierlist_North America']), { US: 'A' })

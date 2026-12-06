@@ -45,7 +45,7 @@ const SLIDES: Slide[] = [
   {
     center: <Compass size={44} strokeWidth={1.5} color={ACCENT.codex} absoluteStrokeWidth />,
     title: msg("A new challenge daily"),
-    body: msg("Daily quizzes and Flagle-style puzzles. Build a streak, beat your best, and share your score with one tap."),
+    body: msg("Daily quizzes and puzzles. Build a streak, beat your best, and share your score with one tap."),
   },
   {
     center: <BookOpen size={42} strokeWidth={1.5} color={ACCENT.codex} absoluteStrokeWidth />,

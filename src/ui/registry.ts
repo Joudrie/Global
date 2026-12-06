@@ -100,7 +100,6 @@ export const REGISTRY: Entry[] = [
   { id: "flagfamilies", title: "Flag Families", subtitle: "Sort into families", icon: "👪", tab: "play", group: "Spot It", size: "tile", accent: "play" },
   { id: "spoterror", title: "Spot the Error", subtitle: "Tap where the flag is wrong", icon: "🔺", tab: "play", group: "Spot It", size: "tile", accent: "play", featured: true },
   { id: "forgery", title: "Flag Forgery", subtitle: "Swipe: correct or doctored?", icon: "🔍", tab: "play", group: "Spot It", size: "tile", accent: "play", featured: true },
-  { id: "connections", title: "Connections", subtitle: "Beta · four groups of four countries", icon: "🧩", tab: "play", group: "Spot It", size: "tile", accent: "today" },
 
   // Cartographer — maps, borders & shapes
   { id: "geo", title: "Geography", subtitle: "Identify countries by shape", icon: "🗺️", tab: "play", group: "Cartographer", size: "tile", accent: "learn" },
@@ -142,12 +141,14 @@ export const REGISTRY: Entry[] = [
 
   // Beta Sandbox — rough/redundant games wait here until they're ready.
   // Reachable any time via the drawer + search; nothing is deleted.
-  { id: "flagle", title: "Flagle", subtitle: "Daily flag Wordle · 6 guesses", icon: "🟩", tab: "play", group: "Beta Sandbox", size: "tile", accent: "play", sandbox: true },
   { id: "capitalmatch", title: "Capital Match", subtitle: "Match flags to capitals", icon: "🏛️", tab: "play", group: "Beta Sandbox", size: "tile", accent: "drill", sandbox: true },
   { id: "higherlower", title: "Higher / Lower", subtitle: "More red or blue?", icon: "📊", tab: "play", group: "Beta Sandbox", size: "tile", accent: "drill", sandbox: true },
   { id: "oddborder", title: "Odd Border Out", subtitle: "Spot the non-neighbour", icon: "🧭", tab: "play", group: "Beta Sandbox", size: "tile", accent: "learn", sandbox: true },
   { id: "describeit", title: "Describe-It", subtitle: "Guess from the clues", icon: "📝", tab: "play", group: "Beta Sandbox", size: "tile", accent: "codex", sandbox: true },
   { id: "atlas", title: "Atlas", subtitle: "Guess the year a world map was made", icon: "🗺️", tab: "play", group: "Beta Sandbox", size: "tile", accent: "codex", sandbox: true },
+  // Connections and Flagle aren't finished: last here, not on any shelf, deck or Today.
+  { id: "connections", title: "Connections", subtitle: "Beta · four groups of four countries", icon: "🧩", tab: "play", group: "Beta Sandbox", size: "tile", accent: "today", sandbox: true },
+  { id: "flagle", title: "Flagle", subtitle: "Daily flag Wordle · 6 guesses", icon: "🟩", tab: "play", group: "Beta Sandbox", size: "tile", accent: "play", sandbox: true },
 
   // ── CODEX → the bottom tab now opens the Codex itself (no launcher page).
   // Its companion reference tools live on the YOU tab as the Collection.

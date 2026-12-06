@@ -193,7 +193,7 @@ test('Today at 320px: hero art and the expedition fan make room, the CTA never w
   // The finished expedition is not a live button that does nothing.
   assert.match(s, /onClick=\{dailyDone \? undefined : onStartDaily\} disabled=\{dailyDone\}/)
   // The footer links were 17px tall, 2px apart.
-  assert.match(s, /style=\{\{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 4px", color: T\.dim/)
+  assert.match(s, /style=\{\{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 8px", color: T\.dim/)
 })
 
 test('The Peel: brush sizes are drawn dots, not text glyphs', () => {

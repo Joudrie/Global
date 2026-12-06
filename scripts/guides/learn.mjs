@@ -95,7 +95,7 @@ you fail, note the flag that stopped you, go back to it in Flashcards or Lookali
 first pass of the Oceania or Middle East Gauntlet is a good milestone; the world run is long, and a calm pace serves
 better than a fast one.</p>
 <p>For speed, ${g('continentsort')} gives you sixty seconds to place as many flags as you can in their regions. For
-deduction, ${g('flagle')} and ${g('flagdna')} hide a mystery flag and check each guess against its traits, such as
+deduction, ${g('flagdna')} hides a mystery flag and checks each guess against its traits, such as
 colours, stripes and symbols, which trains you to think about flags as combinations of features.</p>
 
 <h2>Spacing your reviews</h2>

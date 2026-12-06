@@ -144,13 +144,13 @@ export function shortName(title: string, names: string[] = []): string {
 /**
  * The Today line: "New this week" (or "Latest updates" once the newest change
  * is over a week old) and up to `max` names, new games first, then the newest
- * changes. It names what's new rather than counting it: a busy week is not
- * "Flag Grid and 71 more". With no room for a name (a 320px phone), just the
- * label, never a name cut off mid-word.
+ * changes, leaving out entries marked `quiet`. It names what's new rather
+ * than counting it: a busy week is not "Flag Grid and 71 more". With no room
+ * for a name (a 320px phone), just the label, never a name cut off mid-word.
  */
-export function headline(entries: Pick<ChangelogEntry, "date" | "title">[], today: string, names: string[] = [], max = 2): { label: string; names: string } {
+export function headline(entries: Pick<ChangelogEntry, "date" | "title" | "quiet">[], today: string, names: string[] = [], max = 2): { label: string; names: string } {
   const from = weekStart(entries)
-  const week = entries.filter(e => e.date >= from)
+  const week = entries.filter(e => e.date >= from && !e.quiet)
   const recent = today <= addDays(newestDate(entries), 6)
   const label = recent ? t("New this week") : t("Latest updates")
   if (max < 1) return { label, names: "" }

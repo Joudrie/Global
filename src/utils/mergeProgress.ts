@@ -78,8 +78,6 @@ export const RULES: Rule[] = [
     note: "Gacha: every flag collected in every album, the higher XP, spare and bonus-pull counts, the later daily pull (same day: a pull spent on either device stays spent); the album pulls come from stays this device's choice." },
   { key: "globalio_flagstudio_v1", rule: "flagStudio", symmetric: false,
     note: "Flag Studio: every saved design (newer edit wins, newest first, 60 max); the open design stays this device's." },
-  { key: "globalio_flag_briefs", rule: "union", symmetric: true,
-    note: "Flag Studio's daily design briefs done ([\"2026-11-30\", …], utils/designBrief.ts): every day done on either device." },
 
   // The profile (src/profile/): unlocks keep the earliest time; the profile's
   // look is one choice, so the later change wins as a whole.

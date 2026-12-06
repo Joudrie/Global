@@ -1,8 +1,19 @@
 // What's new on Globalio, newest first. Shown on /whats-new/ and in the app's
 // "Last updated" line. Add an entry whenever a change ships to players.
-export interface ChangelogEntry { date: string; title: string; items: string[] }
+export interface ChangelogEntry {
+  date: string; title: string; items: string[]
+  /** Kept out of Today's "New this week" line (a feature since taken out); still listed in the notes. */
+  quiet?: true
+}
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    date: "2026-12-06",
+    title: "A simpler Today screen",
+    items: [
+      "Today is shorter: the rows of links at the top and bottom are gone, and About Globalio is now two sentences at the very end, with the privacy, terms and contact links under it.",
+    ],
+  },
   {
     date: "2026-12-06",
     title: "Flag pages: flags on every list, clearer games page",
@@ -492,6 +503,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-30",
     title: "New: a daily flag brief",
+    quiet: true,
     items: [
       "Every day there's a new design challenge in Flag Studio, the same for everyone: a theme like \"A flag for a rainy city\" with two or three rules, such as using three vertical stripes or adding a tower. The checklist ticks as you design.",
       "Finish it to keep your streak going, save your flag and share it. Find today's brief on Today or at the top of Flag Studio's Edit tab.",

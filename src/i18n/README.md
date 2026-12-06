@@ -292,7 +292,7 @@ Spanish, Portuguese and French fill these parts:
   Bot, Two Truths, Dead or Alive, Lineage, Flag Timeline, Higher / Lower,
   Describe-It, Flag Gacha, Flag Identifier, Flag News; Progress Map and
   Subdivision Stats.
-- **D** (`games-d.ts`): Flag Studio (all its files and its design briefs),
+- **D** (`games-d.ts`): Flag Studio (all its files),
   Explore and posting to it, Edit profile, another player's profile and the
   friend buttons, and the account service's messages.
 - **E** (`games-e.ts`): Flagle, Connections, Flag Forgery; Abroad, Native

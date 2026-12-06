@@ -121,7 +121,6 @@ test('the hub lists every guide, and the site links to it: nav, footer and the c
   assert.match(about.slice(about.indexOf('<footer>')), /<a href="\/guides\/">Flag guides<\/a>/, 'footer')
   for (const g of GUIDES) for (const code of g.related)
     assert.ok(built(`flags/${code.toLowerCase()}`).includes(`<a href="/guides/${g.slug}/">`), `/flags/${code.toLowerCase()}/ links ${g.slug}`)
-  // The app's archive links on Today, and the test site's rebasing.
-  assert.match(fs.readFileSync(path.join(ROOT, 'src/components/MainTabs.tsx'), 'utf8'), /\["\/guides\/", msg\("Flag guides"\)\]/)
+  // The test site's rebasing.
   assert.match(fs.readFileSync(path.join(ROOT, 'scripts/test-site.mjs'), 'utf8'), /\|guides\|/)
 })
