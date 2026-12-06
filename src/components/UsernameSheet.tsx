@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react"
 import { T, tint } from "../ui/tokens"
 import { CheckIcon } from "./icons"
 import { Sheet } from "./ExploreParts"
-import { VAULT_ENABLED } from "../features"
 import ClaimUsernameForm from "./ClaimUsernameForm"
 import { USERNAME_MAX } from "../profile/text"
 import { t } from "../i18n"
@@ -57,8 +56,7 @@ export default function UsernameSheet({ svc, done, onNotNow, onClaimed, onClose 
       )}
       {!done && (
         <>
-          <p className="ex-p">{VAULT_ENABLED ? t("Friends can find you by it, and you show up in Explore and on friends’ lists.")
-            : t("Friends can find you by it, and you show up on friends’ lists.")}</p>
+          <p className="ex-p">{t("Friends can find you by it, and you show up in Explore and on friends’ lists.")}</p>
           <ClaimUsernameForm svc={svc} id="ask-username" inputRef={input} noteLast
             hint={t("Username: 3–{max} letters, numbers or _.", { max: USERNAME_MAX })}
             cancel={{ label: "Not now", onClick: onNotNow }} onDone={onClaimed} />

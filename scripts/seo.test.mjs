@@ -20,13 +20,6 @@ const { GAME_PAGES } = await import(path.join(ROOT, 'scripts/game-pages.mjs'))
 const { GAME_GUIDES } = await import(path.join(ROOT, 'scripts/game-guides.mjs'))
 const { gameLink, PLAY_PAGES_LIVE, shareResultText } = await import(path.join(ROOT, 'src/utils/resultShare.ts'))
 const ALL = [...GAMES, ...TOOLS]
-// Switched off but kept (src/features.ts): Explore, while the Vault is hidden,
-// has no /play/ page, but keeps its page words, guide, card and thumbnail for
-// when it's switched back on.
-const { EXPLORE_ENTRY } = await import(path.join(ROOT, 'src/ui/registry.ts'))
-const { VAULT_ENABLED } = await import(path.join(ROOT, 'src/features.ts'))
-const PARKED = VAULT_ENABLED ? [] : [EXPLORE_ENTRY]
-const KEPT = [...ALL, ...PARKED]
 const ORIGIN = 'https://globalio.app'
 // Games and tools with a fuller landing page of their own.
 const LANDING = { flagstudio: '/flag-maker/', flagidentifier: '/flag-identifier/', flagnews: '/flag-news/' }
@@ -65,8 +58,8 @@ function jpegSize(buf) {
 }
 
 test('every game and tool has page words: a tagline, how to play in two to four sentences, and a genre', () => {
-  assert.deepEqual(Object.keys(GAME_PAGES).sort(), KEPT.map(e => e.id).sort())
-  for (const e of KEPT) {
+  assert.deepEqual(Object.keys(GAME_PAGES).sort(), ALL.map(e => e.id).sort())
+  for (const e of ALL) {
     const p = GAME_PAGES[e.id]
     assert.ok(p.tagline && p.tagline.length <= 45, `${e.id}: tagline "${p.tagline}"`)
     assert.ok(!/[.]$/.test(p.tagline), `${e.id}: a tagline has no full stop`)
@@ -84,7 +77,7 @@ test('every game and tool has a 1200×630 share card under 120 KB', () => {
     assert.ok(buf.length < 120 * 1024, `${e.id}.jpg is ${(buf.length / 1024).toFixed(0)} KB`)
     assert.deepEqual(jpegSize(buf), { width: 1200, height: 630 }, e.id)
   }
-  const extra = fs.readdirSync(path.join(ROOT, 'public/og/games')).filter(f => !KEPT.some(e => `${e.id}.jpg` === f))
+  const extra = fs.readdirSync(path.join(ROOT, 'public/og/games')).filter(f => !ALL.some(e => `${e.id}.jpg` === f))
   assert.deepEqual(extra, [], 'no cards for games that are gone')
 })
 
@@ -95,18 +88,8 @@ test('every game and tool has a small thumbnail of its card on /games/', () => {
     assert.ok(fs.statSync(file).size < 8 * 1024, `${e.id}.webp is under 8 KB`)
     assert.ok(built('games').includes(`src="/og/game-thumbs/${e.id}.webp"`), `${e.id}: thumbnail on /games/`)
   }
-  const extra = fs.readdirSync(path.join(ROOT, 'public/og/game-thumbs')).filter(f => !KEPT.some(e => `${e.id}.webp` === f))
+  const extra = fs.readdirSync(path.join(ROOT, 'public/og/game-thumbs')).filter(f => !ALL.some(e => `${e.id}.webp` === f))
   assert.deepEqual(extra, [], 'no thumbnails for games that are gone')
-})
-
-test('a switched-off feature (the Vault) has no /play/ page, is not in the sitemap and is not on /games/', () => {
-  for (const e of PARKED) {
-    assert.ok(!fs.existsSync(path.join(DIST, 'play', e.id, 'index.html')), `/play/${e.id}/ is not built`)
-    assert.ok(!inSitemap(`/play/${e.id}/`), `/play/${e.id}/ is not in the sitemap`)
-    assert.ok(!built('games').includes(`/play/${e.id}/`), `/games/ does not list ${e.id}`)
-    assert.ok(!built('play/flagstudio').includes(`/play/${e.id}/`), `Flag Studio's page does not link to ${e.id}`)
-  }
-  if (!VAULT_ENABLED) for (const p of ['flag-maker', 'about', 'games']) assert.doesNotMatch(built(p), /to Explore\b|Explore flags|other players made|the Vault/, `/${p}/ doesn't send anyone to Explore`)
 })
 
 test('every game has a /play/ page, in the sitemap once it is long enough; the three with a landing page point to it instead', () => {
@@ -177,7 +160,7 @@ const proseWords = html => (html.match(/<main>([\s\S]*)<\/main>/)?.[1] ?? '')
 
 test('every game page in the sitemap carries a full guide: sections, steps or tips, and at least 450 words of prose', () => {
   const guided = ALL.filter(e => !LANDING[e.id])
-  assert.deepEqual(Object.keys(GAME_GUIDES).sort(), [...guided, ...PARKED].map(e => e.id).sort(), 'a guide for every /play/ page in the sitemap (and a switched-off one), and none for a game that is gone')
+  assert.deepEqual(Object.keys(GAME_GUIDES).sort(), guided.map(e => e.id).sort(), 'a guide for every /play/ page in the sitemap, and none for a game that is gone')
   for (const e of guided) {
     const g = GAME_GUIDES[e.id]
     assert.ok(Array.isArray(g) && g.length >= 3, `${e.id}: at least three sections`)
