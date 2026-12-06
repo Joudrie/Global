@@ -11,6 +11,7 @@
 //   summary           two or three sentences for the hub
 //   published         the date it first went up (Boston time, YYYY-MM-DD)
 //   related           country codes whose pages link back to it
+//   practise          the game the guide ends with a "Practise this" button for
 //   body(h)           the article's HTML, given the helpers below
 //
 // Helpers (from prerender.mjs), so every link and picture points at a page or

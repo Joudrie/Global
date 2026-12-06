@@ -8,6 +8,7 @@ export default {
   description: 'A practical plan for learning all 197 national flags: start small, learn families and lookalike pairs, practise recall, space your reviews, and test yourself.',
   summary: 'Learning all 197 national flags is less daunting than it looks. This plan breaks it into stages, from a first small region to colour families, lookalike pairs, drawing flags from memory and a final one-life test, with short daily sessions spaced so the flags stay learned, and the Globalio games that train each step.',
   published: '2026-12-06',
+  practise: 'flashcards',
   related: [],
   body: ({ c, g, gd, flags }) => `
 <p class="lead">Two hundred flags sounds like a lot to memorise. In practice it is less than it looks. Most flags

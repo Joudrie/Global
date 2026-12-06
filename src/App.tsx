@@ -205,6 +205,17 @@ const LINKED_PLAYER = (() => {
 // ?demo=1 opens the You tab on the sample profile (src/profile/demo.ts).
 const DEMO_AT_START = demoOn()
 
+// A Play link on one of the site's own content pages (/play/flagle/,
+// /games/, a guide …): Back from that game should return to the page, so the
+// game doesn't push its usual extra history entry (see backEntry below).
+const FROM_CONTENT_PAGE = (() => {
+  try {
+    if (!document.referrer) return false
+    const from = new URL(document.referrer)
+    return from.origin === window.location.origin && from.pathname !== window.location.pathname
+  } catch { return false }
+})()
+
 const linkedId = (): string | null => {
   try { return new URLSearchParams(window.location.search).get("play")?.toLowerCase() || null } catch { return null }
 }
@@ -317,11 +328,15 @@ export default function App() {
   // A view inside a screen can sit on its own entry over that one (Flag
   // Studio's "Wave it"): Back from it lands on the screen's entry again, which
   // its id tells apart from an older one (left by a reload), so the screen stays.
+  // A game opened from a content page's Play link (FROM_CONTENT_PAGE) has no
+  // entry of its own: Back leaves for that page, until the player comes home.
   const backEntry = useRef(false)
   const backId = useRef("")
+  const leaveOnBack = useRef(false)
   useEffect(() => {
     const away = screen !== "home" && screen !== "splash"
-    if (away && !backEntry.current) {
+    if (screen === "home") leaveOnBack.current = false
+    if (away && !backEntry.current && !leaveOnBack.current) {
       backId.current = Math.random().toString(36).slice(2)
       try { window.history.pushState({ globalio: "screen", id: backId.current }, ""); backEntry.current = true } catch { /* ignore */ }
     } else if (!away && backEntry.current) {
@@ -478,6 +493,7 @@ export default function App() {
 
   const finishSplash = useCallback(() => {
     const link = readDeepLink()
+    if (link && FROM_CONTENT_PAGE) leaveOnBack.current = true
     // Drop the param so a later refresh lands on the dashboard, not the game again.
     // (Flag Map's testing switches stay: ?globe=1 / ?globe=0, flagmap/globe.ts → globeWanted, and ?fmprobe.)
     if (link || LINKED_PLAYER) try {

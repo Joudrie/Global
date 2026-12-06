@@ -129,7 +129,8 @@ test('content pages list long runs of links as bulleted lists, in columns on wid
   const s = read('scripts/prerender.mjs')
   assert.doesNotMatch(s, /\.join\(' · '\)/, 'no inline "A · B · C" link runs')
   assert.match(s, /const linkList = links => `<ul class="index">\$\{links\.map\(a => `<li>\$\{a\}<\/li>`\)\.join\(''\)\}<\/ul>`/)
-  assert.equal(s.match(/\$\{linkList\(items\.map\(/g)?.length, 2, 'the historical and identity hubs')
+  // The historical and identity hubs show every entry as a flag card instead.
+  assert.equal(s.match(/\$\{fcards\(items\.map\(/g)?.length, 2, 'the historical and identity hubs')
   assert.match(s, /@media \(min-width:640px\)\{\.index\{columns:2\}\}/)
   assert.match(s, /@media \(min-width:960px\)\{\.index\{columns:3\}\}/)
 })
@@ -225,8 +226,8 @@ test('reduced motion stops every transition and animation, inline ones too', () 
     'transition-duration: 0.01ms !important', 'transition-delay: 0s !important']) assert.ok(rule.includes(d), d)
 })
 
-test('content pages: footer links never break inside a name', () => {
-  assert.match(read('scripts/prerender.mjs'), /\.foot a\{display:block;padding:4px 0;white-space:nowrap;text-decoration:none\}/)
+test('content pages: footer links never break inside a name, and are 44px tap targets', () => {
+  assert.match(read('scripts/prerender.mjs'), /\.foot a\{display:block;padding:12px 0;line-height:1\.5;white-space:nowrap;text-decoration:none\}/)
 })
 
 test("Flag Forgery's verdict speaks of the card just judged, in the past tense", () => {
@@ -531,4 +532,13 @@ test('Flag Check: the picks pop-up is a modal dialog with a labelled text box', 
   assert.match(dlg, /useBackToClose\(onClose\)/)
   assert.match(dlg, /<textarea readOnly value=\{text\} aria-labelledby="flag-picks-title"/)
   assert.match(s, /<div role="region" aria-label="Flag list" tabIndex=\{0\}/, 'the scrolling list can be scrolled from the keyboard')
+})
+
+test("a game opened from a content page's Play link: one Back returns to that page", () => {
+  // The game used to push its extra history entry here too, so Back first
+  // landed on the app's home and only a second Back left for the page.
+  const s = read('src/App.tsx')
+  assert.match(s, /return from\.origin === window\.location\.origin && from\.pathname !== window\.location\.pathname/)
+  assert.match(s, /if \(link && FROM_CONTENT_PAGE\) leaveOnBack\.current = true/)
+  assert.match(s, /if \(screen === "home"\) leaveOnBack\.current = false\n    if \(away && !backEntry\.current && !leaveOnBack\.current\) \{/)
 })

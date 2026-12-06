@@ -5,6 +5,16 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-06",
+    title: "Flag pages: flags on every list, clearer games page",
+    items: [
+      "The historical and identity flag pages show every entry with its flag and dates, starting with three states that barely lasted a year, and every list of flags has links to jump straight to a region or category.",
+      "The country flags page has bigger flags, a box to find a country as you type, and the flags people mix up most. The Codex shows four flags from each of its sections.",
+      "The games page starts with the daily puzzles, sorts the rest under plain headings like Maps & borders and History, language & trivia, and shows a picture of every game. A Play button on any page opens the game, and Back takes you straight back to the page.",
+      "Each flag guide ends with a button into the game that practises it, and links, buttons and menu items are easier to tap on a phone.",
+    ],
+  },
+  {
+    date: "2026-12-06",
     title: "Cleaner, easier-to-read flag pages",
     items: [
       "The flag, guide and game pages are calmer on a phone: smaller, easier text, a one-line menu with More for everything else, and the flag shown first on every country page, followed by a facts box and links to jump to each section.",

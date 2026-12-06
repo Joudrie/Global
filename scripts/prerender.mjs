@@ -310,29 +310,32 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .wrap{max-width:880px;margin:0 auto;padding:0 16px 48px}
   /* header: wordmark, one row of section links (scrolls sideways on phones), and More */
   .top{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line);margin-bottom:20px}
-  .brand{font-family:var(--serif);font-weight:800;font-size:20px;line-height:1;color:var(--ink);text-decoration:none;flex-shrink:0}
+  .brand{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-family:var(--serif);font-weight:800;font-size:20px;line-height:1;color:var(--ink);text-decoration:none;flex-shrink:0}
+  .brand img{width:28px;height:28px;object-fit:contain;display:block}
   .brand:hover{color:var(--ink)}
   @media (min-width:640px){.brand{font-size:22px}}
   .top nav{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
   .navrow{display:flex;gap:16px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:14px;font-weight:500;
-          -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);padding-right:20px}
+          -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent calc(100% - 16px));mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent calc(100% - 16px));padding-right:56px}
   .navrow::-webkit-scrollbar{display:none}
+  .navrow.scrolled{-webkit-mask-image:linear-gradient(90deg,transparent 4px,#000 28px,#000 calc(100% - 56px),transparent calc(100% - 16px));mask-image:linear-gradient(90deg,transparent 4px,#000 28px,#000 calc(100% - 56px),transparent calc(100% - 16px))}
   .navrow a{color:var(--muted);text-decoration:none;padding:12px 0}
   .navrow a:hover{color:var(--accent)}
   .navrow a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:8px}
   .more{flex-shrink:0}
   .more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);
-                padding:4px 12px;min-height:32px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card)}
+                padding:4px 16px;min-height:44px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card)}
   .more summary::-webkit-details-marker{display:none}
   .more summary::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
   .more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
   .more summary:hover{border-color:var(--line-strong)}
   .menu{position:absolute;right:0;top:calc(100% + 4px);z-index:10;width:240px;max-width:100%;display:grid;padding:8px;
         background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--lift)}
-  .menu a{padding:8px 12px;border-radius:var(--r-sm);color:var(--ink);text-decoration:none;font-size:15px}
+  .menu a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:var(--r-sm);color:var(--ink);text-decoration:none;font-size:15px}
   .menu a:hover{background:var(--tint);color:var(--ink)}
-  .crumbs{font-size:12px;color:var(--muted);margin:0 0 8px}
-  .crumbs a{color:var(--muted)}
+  .menu a[aria-current]{background:var(--tint);font-weight:600;color:var(--accent)}
+  .crumbs{font-size:12px;color:var(--muted);margin:-12px 0 -4px;line-height:1.4}
+  .crumbs a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted)}
   .eyebrow{font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);margin:0 0 4px}
   /* type ramp: 15/16 body, 16/18 lead, 20/24 section heads, 28→38 page title */
   h1,h2,h3{font-family:var(--serif);color:var(--ink);line-height:1.2;text-wrap:balance}
@@ -349,8 +352,9 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .sep{margin-top:20px}
   .note{font-size:14px;color:var(--muted)}
   .index{list-style:none;margin:0 0 12px;padding:0;font-size:14px;line-height:1.45;column-gap:32px}
-  .index li{position:relative;break-inside:avoid;padding:4px 0 4px 16px}
-  .index li::before{content:'';position:absolute;left:2px;top:calc(4px + 0.62em);width:5px;height:5px;border-radius:50%;background:var(--line-strong)}
+  .index li{position:relative;break-inside:avoid;padding:0 0 0 16px}
+  .index li > a:first-child{display:inline-block;padding:12px 0}
+  .index li::before{content:'';position:absolute;left:2px;top:calc(12px + 0.62em);width:5px;height:5px;border-radius:50%;background:var(--line-strong)}
   /* country page: flag first, then the lead, a facts box and a jump list */
   .intro{display:grid;gap:16px;margin:16px 0 20px}
   .intro p:last-child{margin-bottom:0}
@@ -361,16 +365,17 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .facts b{display:block;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
   .toc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0;font-size:13px}
   .toc-label{width:100%;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold)}
-  .toc > a{display:inline-block;padding:4px 12px;line-height:1.4;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--ink);text-decoration:none}
+  .toc > a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;line-height:1.3;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--ink);text-decoration:none}
   .toc > a:hover{border-color:var(--line-strong);color:var(--accent)}
   .toc details{width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
-  .toc summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;
+  .toc summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:0 16px;
                font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold)}
   .toc summary::-webkit-details-marker{display:none}
   .toc summary::after{content:'+';font-size:18px;line-height:1;color:var(--accent);letter-spacing:0}
   .toc details[open] summary::after{content:'–'}
   .toc ol{margin:0;padding:0 16px 12px 36px;font-size:14px;line-height:1.4}
-  .toc ol li{padding:4px 0}
+  .toc ol li{padding:0}
+  .toc ol a{display:inline-block;padding:12px 0}
   .toc ol a{color:var(--ink);text-decoration:none}
   .toc ol a:hover{color:var(--accent);text-decoration:underline}
   /* entries: flag histories, historical states, identity and Codex galleries */
@@ -386,19 +391,26 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .thumb{width:40px;height:auto;border-radius:4px;border:1px solid var(--line);background:#fff;display:block}
   .noflag{display:flex;align-items:center;justify-content:center;aspect-ratio:3/2;font-size:11px;color:#7A6C56;background:#FCF6E7}
   .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 4px}
-  .card{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;background:var(--card);border:1px solid var(--line);border-radius:8px;
+  .card{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:8px;
         padding:4px 8px;font-size:13px;line-height:1.3;color:var(--ink);text-decoration:none}
   a.card:hover{border-color:var(--line-strong);color:var(--accent)}
   .card .thumb{width:28px;flex-shrink:0}
+  /* game cards: the title's link covers the whole card; the Play pill sits on top */
   .games{display:grid;gap:8px}
-  .game{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
-  .game h3{margin:0}
+  .game{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title play" "desc desc";align-items:center;gap:4px 12px;
+        background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+  .game.has-thumb{grid-template-columns:88px minmax(0,1fr) auto;grid-template-areas:"thumb title play" "desc desc desc"}
+  .game:hover{border-color:var(--line-strong)}
+  .gthumb{grid-area:thumb;width:88px;height:auto;aspect-ratio:240/141;border-radius:4px;border:1px solid var(--line);background:var(--tint);display:block}
+  .game h3{grid-area:title;margin:0;font-size:16px;align-self:center}
   .game h3 a{color:var(--ink);text-decoration:none}
-  .game h3 a:hover{color:var(--accent)}
-  .game p{margin:4px 0 0;font-size:14px;line-height:1.5}
-  .game-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-  .game .play{flex-shrink:0;font-size:14px;font-weight:600;color:var(--accent);text-decoration:none;padding:8px 0 8px 12px;margin:-8px 0}
-  .game .play:hover{color:var(--accent-hover);text-decoration:underline}
+  .game h3 a::after{content:'';position:absolute;inset:0;border-radius:var(--r)}
+  .game:hover h3 a{color:var(--accent)}
+  .game p{grid-area:desc;margin:4px 0 0;font-size:14px;line-height:1.5}
+  .game .play{grid-area:play;position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:64px;padding:0 16px;
+              border:1px solid var(--accent);border-radius:var(--r-pill);background:var(--card);color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
+  .game .play:hover{background:var(--accent);color:var(--card)}
+  .shelf-note a{font-weight:600}
   .games + p{margin-top:16px}
   .cta{display:inline-block;margin:24px 0 4px;background:var(--accent);color:var(--card);font-weight:700;font-size:15px;padding:12px 20px;border-radius:var(--r);text-decoration:none}
   .cta:hover{color:var(--card);background:#964A37}
@@ -435,11 +447,78 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .flagrow figcaption{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5;max-width:68ch}
   .prose ol,.prose ul{padding-left:20px;margin:0 0 12px}
   .prose li{margin:0 0 8px}
-  .guides{display:grid;gap:12px;margin:12px 0 8px}
-  .guides article{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .guides{display:grid;gap:12px;margin:16px 0 8px}
+  .guides article{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .guides article:hover{border-color:var(--line-strong)}
   .guides h2{font-size:18px;margin:0 0 4px;padding:0;border:0}
   .guides h2 a{color:var(--ink);text-decoration:none}
-  .guides h2 a:hover{color:var(--accent)}
+  .guides h2 a::after{content:'';position:absolute;inset:0;border-radius:var(--r)}
+  .guides article:hover h2 a{color:var(--accent)}
+  .gflags{display:flex;gap:4px;margin:0 0 12px}
+  .gflags img{height:26px;width:auto;border:1px solid var(--line);border-radius:2px;background:#fff;display:block}
+  /* secondary button, beside or after a .cta */
+  .btn2{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--card);
+        color:var(--ink);font-weight:600;font-size:15px;line-height:1.3;text-decoration:none}
+  .btn2:hover{border-color:var(--accent);color:var(--accent)}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+  .btnrow .cta,.open-app .cta{min-height:44px;display:inline-flex;align-items:center}
+  .btnrow .cta{margin:0}
+  .see{margin:0 0 4px;font-size:14px}
+  .see a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+  .see a:hover{text-decoration:underline}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  /* flag cards on the hubs: the whole card is one link */
+  .fcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+  .fcard{display:flex;align-items:center;gap:8px;min-width:0;min-height:56px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);
+         color:var(--ink);text-decoration:none;font-size:14px;line-height:1.3}
+  .fcard:hover{border-color:var(--line-strong);color:var(--accent)}
+  .fcard img,.fcard .noflag{width:44px;height:auto;flex-shrink:0;border-radius:2px;border:1px solid var(--line);background:#fff;display:block}
+  .fcard .noflag{font-size:9px;line-height:1.1;text-align:center}
+  .fcard > span{min-width:0;overflow-wrap:break-word}
+  .fcard small{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--gold)}
+  .fcard[hidden]{display:none}
+  /* three picks at the top of a hub, with a bigger flag and their note */
+  .featured{display:grid;gap:8px;margin:8px 0 16px}
+  .feat{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 12px;align-items:start;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+  .feat:hover{border-color:var(--line-strong)}
+  .feat img{grid-row:span 2;width:96px;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff;display:block}
+  .feat h3{margin:0;font-size:16px}
+  .feat h3 a{color:var(--ink);text-decoration:none}
+  .feat h3 a::after{content:'';position:absolute;inset:0;border-radius:var(--r)}
+  .feat:hover h3 a{color:var(--accent)}
+  .feat .when{font-size:12px;color:var(--gold);font-weight:600}
+  .feat p{grid-column:1/-1;margin:4px 0 0;font-size:14px;line-height:1.5}
+  /* the country flag hub: a filter (shown by its script) and flags people mix up */
+  .filter{margin:16px 0 8px}
+  .filter input{width:100%;max-width:360px;min-height:44px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line-strong);border-radius:var(--r)}
+  .filter input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .mixups{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+  .mixups-label{width:100%;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold)}
+  .mixups a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px}
+  .mixups a:hover{border-color:var(--line-strong);color:var(--accent)}
+  .mixups img{height:16px;width:auto;border:1px solid var(--line);border-radius:2px;background:#fff;display:block}
+  /* Codex sections: a strip of four flags from each */
+  .ccards{display:grid;gap:8px;margin:8px 0 16px}
+  .ccard{position:relative;display:grid;gap:4px;align-content:start;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+  .ccard:hover{border-color:var(--line-strong)}
+  .strip{display:flex;gap:4px;margin:0 0 4px}
+  .strip img{height:24px;width:auto;max-width:48px;object-fit:cover;border:1px solid var(--line);border-radius:2px;background:#fff;display:block}
+  .chead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .ccard h3{margin:0;font-size:16px}
+  .ccard h3 a{color:var(--ink);text-decoration:none}
+  .ccard h3 a::after{content:'';position:absolute;inset:0;border-radius:var(--r)}
+  .ccard:hover h3 a{color:var(--accent)}
+  .ccard p{margin:0;font-size:14px;line-height:1.5}
+  /* About: the mascot by the title, the numbers, and the corrections box */
+  .about-head{display:flex;align-items:center;gap:16px;margin:0 0 12px}
+  .about-head img{width:96px;height:auto;flex-shrink:0;display:block}
+  .about-head h1{margin:0 0 4px}
+  .about-head p{margin:0;font-size:14px}
+  .stats{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .stats li{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;font-size:13px;line-height:1.3;color:var(--muted)}
+  .stats b{display:block;font-family:var(--serif);font-size:22px;font-weight:800;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+  .mistake{margin:32px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+  .mistake p{margin:0}
   .guides p{margin:0 0 4px;font-size:14px}
   .news-flags{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:12px 0}
   .news-flags figure{margin:0}
@@ -450,10 +529,19 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   footer a{color:var(--muted)}
   .foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px;margin:0 0 16px}
   .foot ul{list-style:none;margin:0;padding:0}
-  .foot a{display:block;padding:4px 0;white-space:nowrap;text-decoration:none}
+  .foot a{display:block;padding:12px 0;line-height:1.5;white-space:nowrap;text-decoration:none}
   .foot a:hover{color:var(--accent);text-decoration:underline}
-  footer .langs{margin:0 0 12px;line-height:2}
-  @media (max-width:374px){.foot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .langrow{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;margin:0 0 12px}
+  .langrow > span{font-weight:600;color:var(--ink)}
+  footer .langs a{display:inline-flex;align-items:center;min-height:44px}
+  @media (max-width:374px){
+    .foot{grid-template-columns:repeat(2,minmax(0,1fr))}
+    /* below 375px the header keeps its room for the links: no mascot, a shorter fade */
+    .brand img{display:none}
+    .more summary{padding:4px 12px}
+    .navrow{padding-right:32px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent calc(100% - 8px));mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent calc(100% - 8px))}
+    .navrow.scrolled{-webkit-mask-image:linear-gradient(90deg,transparent 4px,#000 20px,#000 calc(100% - 36px),transparent calc(100% - 8px));mask-image:linear-gradient(90deg,transparent 4px,#000 20px,#000 calc(100% - 36px),transparent calc(100% - 8px))}
+  }
   @media (min-width:640px){
     body{font-size:16px;line-height:1.65}
     .wrap{padding:0 24px 64px}
@@ -469,25 +557,39 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
     .entry{gap:16px}
     .entry .thumb{width:88px}
     .entry p,.game p,.guides p{font-size:15px}
+    .game.has-thumb{grid-template-columns:120px minmax(0,1fr) auto;grid-template-areas:"thumb title play" "thumb desc desc";align-items:start}
+    .gthumb{width:120px}
+    .guides{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fcards{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .fcard img,.fcard .noflag{width:56px}
+    .featured{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .feat{grid-template-columns:minmax(0,1fr)}
+    .feat img{grid-row:auto}
+    .ccards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stats{grid-template-columns:repeat(5,minmax(0,1fr))}
     .flagset img,.news-flags img{height:64px}
     .news-flags .arrow{line-height:64px}
   }
   @media (min-width:640px){.index{columns:2}}
-  @media (min-width:880px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media (min-width:880px){
+    .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .fcards.stack{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .fcards.stack .fcard{flex-direction:column;align-items:flex-start;padding:12px}
+  }
   @media (min-width:960px){.index{columns:3}}
   @media (min-width:960px){
     .more{display:none}
-    .navrow{justify-content:flex-end;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}
+    .navrow,.navrow.scrolled{justify-content:flex-end;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}
   }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
-  <a class="brand" href="/">Globalio</a>
+  <a class="brand" href="/"><img src="/logo.png" alt="" width="28" height="28" />Globalio</a>
   <nav aria-label="Site">
     <div class="navrow">${NAV_ROW.map(([href, label]) => `<a href="${href}"${href === section ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</div>
-    <details class="more"><summary>More</summary><div class="menu">${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</div></details>
+    <details class="more"><summary>More</summary><div class="menu">${NAV.map(([href, label]) => `<a href="${href}"${href === section ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</div></details>
   </nav>
 </header>
 <main>
@@ -499,12 +601,13 @@ ${body}
     <ul><li><a href="/flags/">Country flags</a></li><li><a href="/historical/">Historical flags</a></li><li><a href="/identity/">Identity flags</a></li><li><a href="/codex/">Codex</a></li><li><a href="/guides/">Flag guides</a></li></ul>
     <ul><li><a href="/whats-new/">What's new</a></li><li><a href="/about/">About</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="/terms.html">Terms</a></li></ul>
   </nav>
-  <nav class="langs" aria-label="Language">${languageLine()}</nav>
-  <p class="credit">© Globalio. Flags, names and dates are researched from Wikipedia, Wikimedia Commons and official sources. Spot a mistake? <a href="/contact/">Tell us</a>.</p>
+  <div class="langrow"><span>Play Globalio in</span><nav class="langs" aria-label="Language">${languageLine()}</nav></div>
+  <p class="credit">© Globalio. <a href="/about/#accuracy">How the flags are researched</a>. Spot a mistake? <a href="/contact/">Tell us</a>.</p>
   <p class="muted">Last updated ${DATE_SLOT}. New games every month.</p>
 </footer>
 </div>
-<script>document.addEventListener('click',function(e){var d=document.querySelector('.more[open]');if(d&&!d.contains(e.target))d.open=false});document.addEventListener('keydown',function(e){var d=document.querySelector('.more[open]');if(d&&e.key==='Escape')d.open=false})</script>
+<script>(function(){var r=document.querySelector('.navrow');if(!r||r.scrollWidth<=r.clientWidth)return;var a=r.querySelector('[aria-current]'),f=function(){r.classList.toggle('scrolled',r.scrollLeft>4)};
+if(a){var x=a.offsetLeft-r.offsetLeft;if(x+a.offsetWidth>r.clientWidth-40)r.scrollLeft=x-20}f();r.addEventListener('scroll',f,{passive:true})})();document.addEventListener('click',function(e){var d=document.querySelector('.more[open]');if(d&&!d.contains(e.target))d.open=false});document.addEventListener('keydown',function(e){var d=document.querySelector('.more[open]');if(d&&e.key==='Escape')d.open=false})</script>
 </body>
 </html>
 `
@@ -647,29 +750,63 @@ ${guidesFor(flag.code).length ? `<p class="muted">Read more in the flag guides: 
   })
 }
 
+// A flag card on the hubs (country, historical and identity flags): the whole
+// card is one link, with the flag at 44px on phones and 56px from 640px, and
+// a second line (years) where there is one. `stack` puts the flag above the
+// name from 880px.
+// Hate-symbol flags (NO_AD_FLAGS) aren't shown as thumbnails on list pages:
+// the entry's own page shows the flag with its historical note.
+const fcard = (href, src, name, alt, small = '') => `<a class="fcard" href="${href}">${src && NO_AD_FLAGS.includes(src)
+  ? '<span class="noflag">See page</span>'
+  : src
+  ? `<img src="${esc(src)}" alt="${esc(alt)}" width="44" height="30" loading="lazy" decoding="async" />`
+  : '<span class="noflag">No flag</span>'}<span>${esc(name)}${small ? ` <small>${esc(small)}</small>` : ''}</span></a>`
+const fcards = (cards, cls = '') => `<div class="fcards${cls ? ` ${cls}` : ''}">${cards.join('')}</div>`
+// "See all 191 →": the link from a hub section to its own page.
+const seeAll = (href, n, what = '') => `<p class="see"><a href="${href}">See all ${n.toLocaleString('en')}${what} →</a></p>`
+
 // ── hub page: /flags/ ────────────────────────────────────────────────────────
+// The filter box is hidden until its script runs, so without JavaScript the
+// page is the full list and nothing that doesn't work.
+const FLAG_FILTER = `<script>(function(){
+var box=document.getElementById('flag-filter'),q=document.getElementById('flag-q');if(!box||!q)return;box.hidden=false;
+var norm=function(s){return s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()};
+var cards=[].slice.call(document.querySelectorAll('.region .fcard'));cards.forEach(function(c){c.dataset.n=norm(c.textContent)});
+var none=document.createElement('p');none.className='note';none.hidden=true;none.textContent='No country matches that name.';box.appendChild(none);
+q.addEventListener('input',function(){var v=norm(q.value.trim()),any=false;
+cards.forEach(function(c){var on=!v||c.dataset.n.indexOf(v)>=0;c.hidden=!on;any=any||on});
+[].forEach.call(document.querySelectorAll('.region'),function(s){s.hidden=!s.querySelector('.fcard:not([hidden])')});
+none.hidden=any})})()</script>`
 function flagsHub() {
   const byRegion = REGIONS.map(region => ({
     region,
     flags: FLAGS.filter(f => f.region === region).sort((a, b) => a.name.localeCompare(b.name)),
   }))
+  // Two pairs from the lookalikes guide, each linking to it.
+  const pair = (a, b) => {
+    const [x, y] = [BY_CODE.get(a), BY_CODE.get(b)]
+    return `<a href="/guides/flags-that-look-alike/">${[x, y].map(f => `<img src="${esc(f.flagUrl)}" alt="Flag of ${esc(the(f))}" width="24" height="16" loading="lazy" decoding="async" />`).join('')}${esc(x.name)} / ${esc(y.name)}</a>`
+  }
   const body = `
 <div class="crumbs"><a href="/">Home</a> › Country flags</div>
 <h1>Flags of the World</h1>
 <p class="lead">Browse the flags of all ${FLAGS.length} countries, grouped by region. Each page covers the
 country's current flag, how to recognise it, and every flag that has flown there
 through history, plus its territories and regional flags.</p>
-${jumpList(byRegion.map(({ region }) => [slug(region), region]), 'Jump to a region')}
+<p class="btnrow np"><a class="btn2" href="/?play=quickplay">Test yourself: 10 random flags →</a></p>
+<div class="filter" id="flag-filter" hidden><label class="sr-only" for="flag-q">Find a country</label><input id="flag-q" type="search" placeholder="Type a country…" autocomplete="off" spellcheck="false" /></div>
+${jumpList(byRegion.map(({ region, flags }) => [slug(region), `${region} · ${flags.length}`]), 'Jump to a region')}
+<div class="mixups np"><span class="mixups-label">Flags people mix up</span>${pair('TD', 'RO')}${pair('ID', 'MC')}</div>
+${byRegion.map(({ region, flags }) => `<section class="region">
+<h2 id="${slug(region)}">${esc(region)} <span class="muted count">(${flags.length})</span></h2>
+${fcards(flags.map(f => fcard(`/flags/${slug(f.code)}/`, f.flagUrl, f.name, `Flag of ${f.name}`)), 'stack')}
+</section>`).join('\n')}
 <p class="note">Looking for flags that aren't national? See <a href="/historical/">historical flags</a> of vanished
 states and empires, or <a href="/identity/">identity flags</a> for pride, indigenous, separatist and
 micronation flags. When you're ready, test yourself in <a href="/games/">${GAME_COUNT} flag games</a>.</p>
 <p class="note">Saw a flag and can't name it? The <a href="/flag-identifier/">flag identifier</a> finds it from its shape, colours and symbols.</p>
-${byRegion.map(({ region, flags }) => `
-<h2 id="${slug(region)}">${esc(region)} <span class="muted count">(${flags.length})</span></h2>
-<div class="grid">
-${flags.map(f => `<a class="card" href="/flags/${slug(f.code)}/">${img(f.flagUrl, `Flag of ${f.name}`)} ${esc(f.name)}</a>`).join('\n')}
-</div>`).join('\n')}
 <a class="cta" href="/">Play Globalio</a>
+${FLAG_FILTER}
 `
   return page({
     title: `Flags of the World: all ${FLAGS.length} country flags | Globalio`,
@@ -718,24 +855,42 @@ ${items.map(h => {
   })
 }
 
+// Three entries that open the hub, picked for their story: states that
+// barely lasted a year (Napoleon's Elba, D'Annunzio's Fiume, Yuan Shikai's
+// 83-day empire).
+const HIST_FEATURED = ['elba', 'regency-carnaro', 'empire-china-1915']
+const histHref = h => `/historical/${slug(h.region)}/#${esc(h.id)}`
+
 function historicalHub() {
+  const featured = HIST_FEATURED.map(id => HISTORICAL_FLAGS.find(h => h.id === id) ?? (() => { throw new Error(`[prerender] no historical flag ${id}`) })())
   const body = `
 <div class="crumbs"><a href="/">Home</a> › Historical flags</div>
 <h1>Historical flags</h1>
 <p class="lead">Countries come and go, and so do their flags. This archive covers ${HISTORICAL_FLAGS.length}
 states that no longer exist, from medieval kingdoms and colonial empires to Cold War republics
 that lasted only a few years.</p>
+${jumpList(HIST_REGIONS.map(r => [slug(r), `${r} · ${HISTORICAL_FLAGS.filter(h => h.region === r).length}`]), 'Jump to a region')}
+<div class="eyebrow">Three that barely lasted</div>
+<div class="featured">
+${featured.map(h => `<div class="feat">
+  <img src="${esc(h.flagUrl)}" alt="Flag of ${esc(h.name)}" width="96" height="64" decoding="async" />
+  <h3><a href="${histHref(h)}">${esc(h.name)}</a></h3>
+  <div class="when">${esc(h.era)} · ${esc(h.region)}</div>
+  <p>${esc(h.note)}</p>
+</div>`).join('\n')}
+</div>
 <p>For the flags each modern country has flown over time, open that country's page in the
 <a href="/flags/">country flag index</a>.</p>
-<p>Each entry gives the years the state existed, the flag it flew and a short note on what happened to it,
+<p id="difficult-flags">Each entry gives the years the state existed, the flag it flew and a short note on what happened to it,
 with links to the modern countries that cover its territory today. Some of these flags belonged to
 regimes responsible for war, slavery or genocide. They are included because they are part of history,
 and their notes say so plainly. Pages that show flags now used as hate symbols, such as the Nazi swastika
 flag and the Confederate battle flag, carry no advertising.</p>
 ${HIST_REGIONS.map(r => {
     const items = HISTORICAL_FLAGS.filter(h => h.region === r)
-    return `<h2><a href="/historical/${slug(r)}/">${esc(r)}</a> <span class="muted count">(${items.length})</span></h2>
-${linkList(items.map(h => `<a href="/historical/${slug(r)}/#${esc(h.id)}">${esc(h.name)}</a>`))}`
+    return `<h2 id="${slug(r)}">${esc(r)} <span class="muted count">(${items.length})</span></h2>
+${seeAll(`/historical/${slug(r)}/`, items.length, ' with their stories')}
+${fcards(items.map(h => fcard(histHref(h), h.flagUrl, h.name, `Flag of ${h.name}`, h.era)))}`
   }).join('\n')}
 <a class="cta" href="/?play=historical">Play the historical flags quiz</a>
 `
@@ -784,20 +939,27 @@ ${items.map(f => `
   })
 }
 
+// The hub's order: the flags most people come for first.
+const ID_HUB_ORDER = ['Pride & LGBTQ+', 'Indigenous Peoples', 'Pan-National & Ethnic', 'Micronations', 'Civic & Ideological', 'Maritime & Signal', 'Separatist & Autonomous']
+const ID_HUB_CATS = [...ID_HUB_ORDER.filter(c => ID_CATS.includes(c)), ...ID_CATS.filter(c => !ID_HUB_ORDER.includes(c))]
+
 function identityHub() {
+  const itemsOf = c => IDENTITY_FLAGS.filter(f => f.category === c).sort(byTier)
   const body = `
 <div class="crumbs"><a href="/">Home</a> › Identity flags</div>
 <h1>Identity flags</h1>
 <p class="lead">Not every flag belongs to a country. These ${IDENTITY_FLAGS.length} flags represent communities,
 peoples, movements and would-be nations.</p>
+${jumpList(ID_HUB_CATS.map(c => [slug(c), `${c} · ${itemsOf(c).length}`]), 'Jump to a category')}
 <p>Each flag comes with a short note on who flies it and what its colours and symbols stand for. Including
 a flag here describes it; it does not endorse the cause behind it. Separatist and micronation flags are
 listed whether or not any government recognises them.</p>
-${ID_CATS.map(c => {
-    const items = IDENTITY_FLAGS.filter(f => f.category === c).sort(byTier)
-    return `<h2><a href="/identity/${slug(c)}/">${esc(c)}</a> <span class="muted count">(${items.length})</span></h2>
+${ID_HUB_CATS.map(c => {
+    const items = itemsOf(c)
+    return `<h2 id="${slug(c)}">${esc(c)} <span class="muted count">(${items.length})</span></h2>
 <p>${esc(ID_INTRO[c] ?? '')}</p>
-${linkList(items.map(f => `<a href="/identity/${slug(c)}/#${esc(f.id)}">${esc(f.name)}</a>`))}`
+${seeAll(`/identity/${slug(c)}/`, items.length, ' with their stories')}
+${fcards(items.map(f => fcard(`/identity/${slug(c)}/#${esc(f.id)}`, f.noFlag ? '' : f.flagUrl, f.name, f.name)))}`
   }).join('\n')}
 <a class="cta" href="/?play=identity">Play the identity flags quiz</a>
 `
@@ -811,16 +973,47 @@ ${linkList(items.map(f => `<a href="/identity/${slug(c)}/#${esc(f.id)}">${esc(f.
 }
 
 // ── games: /games/ ───────────────────────────────────────────────────────────
-const GROUP_INTRO = {
-  'Learn the World': 'Study mode. Work through every country, historical and identity flag at your own pace, then drill down into states, provinces and regions.',
-  'Daily Rituals': 'Something new every day, worth coming back for.',
-  'One Glance': 'Quick, visual games where you recognise, rebuild or draw a flag.',
-  'Spot It': 'Eagle-eye games about the small details that separate similar flags.',
-  'Cartographer': 'Geography beyond flags: country shapes, borders and continents.',
-  'Sharp Recall': 'Fast-paced quizzes that test what you remember.',
-  'Loremaster': 'History, language and trivia for people who want to go deeper.',
-  'Challenge': 'Long-form tests for when you think you know them all.',
-  'More games': 'Quick extra games, from the daily Flagle puzzle to dating old world maps in Atlas.',
+// The shelves of /games/ (and the eyebrow on each game's page), in plain
+// words. The app's own shelves (registry `group`, translated) are unchanged:
+// these only regroup and rename them for the archive pages, daily puzzles
+// first. A game listed in SHELF_OF moves to that shelf.
+const SHELF_NAME = {
+  'Learn the World': 'Learn & study',
+  'Daily Rituals': 'Daily puzzles',
+  'One Glance': 'Guess the flag',
+  'Spot It': 'Details & lookalikes',
+  'Cartographer': 'Maps & borders',
+  'Sharp Recall': 'Quick-fire quizzes',
+  'Loremaster': 'History, language & trivia',
+  'Challenge': 'Long challenges',
+}
+const SHELF_OF = {
+  flagle: 'Daily puzzles', flaggrid: 'Daily puzzles', gacha: 'Daily puzzles',
+  buildflag: 'Draw & build', geopaint: 'Draw & build', sketchflag: 'Draw & build',
+  flagstudio: 'Make & rank', tierlist: 'Make & rank', flagbracket: 'Make & rank',
+  worldcup: 'More games',
+}
+const SHELVES = ['Daily puzzles', 'Learn & study', 'Guess the flag', 'Draw & build', 'Details & lookalikes', 'Maps & borders',
+  'Quick-fire quizzes', 'History, language & trivia', 'Make & rank', 'Long challenges', 'More games']
+// Inside a shelf, games listed in SHELF_OF come in that order, first.
+const SHELF_RANK = Object.keys(SHELF_OF)
+const byShelfOrder = (a, b) => (SHELF_RANK.includes(a.id) ? SHELF_RANK.indexOf(a.id) : 99) - (SHELF_RANK.includes(b.id) ? SHELF_RANK.indexOf(b.id) : 99)
+const shelfOf = e => SHELF_OF[e.id] ?? (e.sandbox ? 'More games' : SHELF_NAME[e.group] ?? e.group)
+// Names that read better on the page than the app's short tile title.
+const PAGE_TITLE = { worldcup: 'World Cup 2026 nations' }
+// Each shelf's line under its heading (HTML).
+const SHELF_INTRO = {
+  'Daily puzzles': 'A new puzzle every day, the same for every player. The Daily Expedition, ten flags a day on the home screen, keeps your streak: <a href="/?play=daily">play today\'s ten</a>.',
+  'Learn & study': 'Study mode. Work through every country, historical and identity flag at your own pace, then drill down into states, provinces and regions.',
+  'Guess the flag': 'Quick, visual games: name a flag from its shadow, a crop, its outline or a few of its pieces.',
+  'Draw & build': 'Put a flag back together from memory: stack its stripes, mix its colours or draw it freehand.',
+  'Details & lookalikes': 'Eagle-eye games about the small details that separate similar flags.',
+  'Maps & borders': 'Geography beyond flags: country shapes, borders and continents.',
+  'Quick-fire quizzes': 'Fast-paced quizzes that test what you remember.',
+  'History, language & trivia': 'History, language and trivia for people who want to go deeper.',
+  'Make & rank': 'Design a flag of your own, or rank and vote on the real ones.',
+  'Long challenges': 'Long-form tests for when you think you know them all.',
+  'More games': 'Quick extra games, from matching capitals to dating old world maps in Atlas, and the flags of the 2026 World Cup.',
 }
 const GAME_DESC = {
   flags: 'Browse and study flag sets for every country, plus historical states and identity flags, and track which ones you have mastered.',
@@ -890,33 +1083,41 @@ const GAME_DESC = {
   substats: 'See your mastery of regional flags continent by continent.',
 }
 
-// A game on /games/ (and under "More games like this" on a game's page): its
-// name links to its page, with a Play link straight into the app beside it.
-const gameItem = (e, text) => `<div class="game">
-  <div class="game-head"><h3><a href="${pageOf(e.id)}">${esc(e.title)}</a></h3><a class="play" href="/?play=${esc(e.id)}" aria-label="${verb(e)} ${esc(e.title)}">${verb(e)}</a></div>
+// A game on /games/ (and under "More games like this" on a game's page): the
+// card links to its page (the title's link covers the card), with a Play
+// pill straight into the app on top. On /games/ it shows a small copy of the
+// game's share card (public/og/game-thumbs, from scripts/og/game-thumbs.mjs).
+const gameItem = (e, text, { thumb = false } = {}) => {
+  const title = (thumb && PAGE_TITLE[e.id]) || e.title
+  return `<div class="game${thumb ? ' has-thumb' : ''}">
+  ${thumb ? `<img class="gthumb" src="/og/game-thumbs/${esc(e.id)}.webp" alt="" width="240" height="141" loading="lazy" decoding="async" />` : ''}
+  <h3><a href="${pageOf(e.id)}">${esc(title)}</a></h3><a class="play" href="/?play=${esc(e.id)}" aria-label="${verb(e)} ${esc(title)}">${verb(e)}</a>
   <p>${esc(text)}</p>
 </div>`
+}
 const groupOf = e => e.sandbox ? 'More games' : e.group
 const verb = e => APP_CATEGORY[e.id] ? 'Open' : 'Play'
 
 function gamesPage() {
   const games = GAMES
-  const groups = [...new Set(games.map(groupOf))]
+  const shelves = [...SHELVES.filter(s => games.some(e => shelfOf(e) === s)), ...new Set(games.map(shelfOf).filter(s => !SHELVES.includes(s)))]
+  const desc = e => GAME_DESC[e.id] ?? e.subtitle
   const body = `
 <div class="crumbs"><a href="/">Home</a> › Games</div>
 <h1>Every Globalio game</h1>
 <p class="lead">Globalio has ${games.length} games for learning flags and geography, plus ${TOOLS.length} tools. All of
 them are free and none of them need an account. Tap a game to see how it plays, or Play to jump straight in.</p>
-${groups.map(g => `
-<h2>${esc(g)}</h2>
-<p class="muted">${esc(GROUP_INTRO[g] ?? '')}</p>
+${jumpList([...shelves.map(s => [slug(s), `${s} · ${games.filter(e => shelfOf(e) === s).length}`]), ['tools', `Tools · ${TOOLS.length}`]], 'Jump to')}
+${shelves.map(s => `
+<h2 id="${slug(s)}">${esc(s)}</h2>
+<p class="muted shelf-note">${SHELF_INTRO[s] ?? ''}</p>
 <div class="games">
-${games.filter(e => groupOf(e) === g).map(e => gameItem(e, GAME_DESC[e.id] ?? e.subtitle)).join('\n')}
+${games.filter(e => shelfOf(e) === s).sort(byShelfOrder).map(e => gameItem(e, desc(e), { thumb: true })).join('\n')}
 </div>`).join('\n')}
-<h2>Tools</h2>
+<h2 id="tools">Tools</h2>
 <p class="muted">Not games: name a flag you meet in the wild, see the flags other players made, or read about the latest flag changes.</p>
 <div class="games">
-${TOOLS.map(e => gameItem(e, GAME_DESC[e.id] ?? e.subtitle)).join('\n')}
+${TOOLS.map(e => gameItem(e, desc(e), { thumb: true })).join('\n')}
 </div>
 <a class="cta" href="/">Open Globalio</a>
 `
@@ -990,7 +1191,7 @@ function gamePage(e) {
   const app = APP_CATEGORY[e.id]
   const body = `
 <div class="crumbs"><a href="/">Home</a> › <a href="/games/">Games</a> › ${esc(e.title)}</div>
-<div class="eyebrow">${esc(e.tool ? 'Free tool' : e.sandbox ? 'Free game' : `${e.group} · free game`)}</div>
+<div class="eyebrow">${esc(e.tool ? 'Free tool' : shelfOf(e) === 'More games' ? 'Free game' : `${shelfOf(e)} · free game`)}</div>
 <h1>${esc(headline(e))}</h1>
 <p class="lead">${esc(desc)}</p>
 <p class="open-app"><a class="cta" href="/?play=${esc(e.id)}">${open} now</a><span class="muted small">Free in your browser, with no sign-up.</span></p>
@@ -1315,13 +1516,23 @@ const totalSubs = [...SUBREGIONS.values()].flat().filter(s => s.flagUrl && !s.no
 function aboutPage() {
   const body = `
 <div class="crumbs"><a href="/">Home</a> › About</div>
-<h1>About Globalio</h1>
+<div class="about-head">
+<img src="/logo.png" alt="The Globalio globe" width="96" height="96" />
+<div><h1>About Globalio</h1><p class="byline np">Started in 2026 · updated every week, see <a href="/whats-new/">What's new</a></p></div>
+</div>
 <p class="lead">Globalio is a free flag and geography game made by Sean Joudrie, an independent developer
 in the United States who loves flags.</p>
 <p>It started as a way to learn every country's flag and grew into something much bigger. Today
 Globalio covers the flags of all ${FLAGS.length} countries, ${totalSubs.toLocaleString('en')} state, province and regional
 flags, ${HISTORICAL_FLAGS.length} historical states and empires, and ${IDENTITY_FLAGS.length} identity flags, including pride
 flags, indigenous and ethnic flags, separatist movements and micronations.</p>
+<ul class="stats np">
+  <li><b>${FLAGS.length}</b>countries</li>
+  <li><b>${totalSubs.toLocaleString('en')}</b>regional flags</li>
+  <li><b>${HISTORICAL_FLAGS.length}</b>historical states</li>
+  <li><b>${IDENTITY_FLAGS.length}</b>identity flags</li>
+  <li><b>${GAME_COUNT}</b>games</li>
+</ul>
 <p>Every entry was researched by hand, cross-checking Wikipedia, Wikimedia Commons, official
 government websites and the flag community to find the correct, current version of each flag,
 and to write a short description of what it means and where it came from.</p>
@@ -1332,7 +1543,8 @@ something different.</p>
 <p><b>Read the archive.</b> Every <a href="/flags/">country page</a> tells the story of that country's flags
 through history. The <a href="/historical/">historical</a> and <a href="/identity/">identity</a> archives cover
 flags you won't find on a list of countries.</p>
-<h2>How the archive is made</h2>
+<p class="btnrow np"><a class="cta" href="/">Play</a><a class="btn2" href="/flags/">Browse flags</a><a class="btn2" href="/whats-new/">What's new</a></p>
+<h2 id="accuracy">How the archive is made</h2>
 <p>Each country page brings together the current flag, a note on what its colours and symbols mean, the
 flags that flew there before it, the historical states that once covered its land, its territories and
 its regional flags. The descriptions are written for Globalio, and facts are checked against Wikipedia,
@@ -1341,13 +1553,8 @@ Wikimedia Commons and official government sources. Where a meaning is only tradi
 quickly and don't break when a file is renamed upstream. The archive grows every month; the
 <a href="/whats-new/">what's new</a> page lists each change.</p>
 <h2>Difficult flags</h2>
-<p>Some historical flags belonged to regimes responsible for war, slavery or genocide, and a few, such as
-the Nazi swastika flag and the Confederate battle flag, are used as hate symbols today. They appear only
-in their historical context, with notes that say what they stood for, and pages that show them carry no
-advertising. Identity and separatist flags are described, not endorsed.</p>
-<h2>Accuracy</h2>
-<p>We do our best to get every flag, name and date right, but we're not an official reference and
-mistakes can slip through. If you spot one, please <a href="/contact/">let us know</a> and we'll fix it.</p>
+<p>A few historical flags are hate symbols today. They appear only in their historical context, as the
+<a href="/historical/#difficult-flags">historical flags page explains</a>. Identity and separatist flags are described, not endorsed.</p>
 <h2>Languages</h2>
 <p>The app can also be played in ${esc(list(OFFERED.filter(l => l.code !== 'en').map(l => LANGUAGE_IN_ENGLISH[l.code] ?? l.name)))}.
 The translations were made with care, with help from AI, and are still being checked; some facts and games
@@ -1361,7 +1568,8 @@ keep your progress the same on every device, claim a username with a public prof
 you make in Flag Studio to Explore. You can delete the account at any time under Settings → Your progress.</p>
 <p>Ads from Google help cover Globalio's running costs. The <a href="/privacy.html">privacy policy</a> explains what an account stores, what the ads and analytics
 use, and how to delete your data.</p>
-<a class="cta" href="/">Play Globalio</a>
+<div class="mistake"><p><b>Spot a mistake?</b> We do our best to get every flag, name and date right, but we're not an
+official reference and mistakes can slip through. Email <a href="mailto:${CONTACT_EMAIL}?subject=Globalio%20correction">${CONTACT_EMAIL}</a> and we'll fix it.</p></div>
 `
   return page({
     title: 'About Globalio: who makes it and how',
@@ -1567,7 +1775,7 @@ const gallery = items => {
   return withNote.map(i => noteEntry(i.id, i.url, i.name, i.note, i.when, i.credit)).join('')
     + (bare.length ? `${withNote.length ? '<p class="muted small">Also in this group:</p>' : ''}${cardGrid(bare.map(i => [i.url, i.name]))}` : '')
 }
-const codexCta = (label = 'Open the Codex in Globalio', href = '/') => `<div class="open-app"><a class="cta" href="${href}">${label}</a><a href="/?play=flashcards">Study them as flashcards</a></div>`
+const codexCta = (label = 'Open the Codex in Globalio', href = '/') => `<div class="open-app"><a class="cta" href="${href}">${label}</a><a class="btn2" href="/?play=flashcards">Study them as flashcards</a></div>`
 const codexCrumbs = (trail) => `<div class="crumbs"><a href="/">Home</a> › ${trail.map(([n, p], i) => i === trail.length - 1 ? esc(n) : `<a href="${p}">${esc(n)}</a>`).join(' › ')}</div>`
 const codexJsonLd = trail => crumbs([['Home', '/'], ...trail])
 const fitTitle = (...ts) => ts.find(t => t.length <= 65) ?? ts[ts.length - 1]
@@ -1844,25 +2052,50 @@ function codexHub() {
   const vanished = EXTINCT_STATES.reduce((a, r) => a + r.items.length, 0)
   const orgs = ORG_FLAGS.reduce((a, r) => a + r.groups.reduce((b, g) => b + g.items.length, 0), 0)
   const cities = WORLD_CITY_FLAGS.length + US_CITY_FLAGS.length
+  // Four flags from each section for its card: named picks where the data has
+  // them, else the first ones, never a flag that is a hate symbol today.
+  const safe = url => url && !NO_AD_FLAGS.includes(url)
+  const four = (list, wanted = []) => {
+    const named = wanted.map(re => list.find(x => re.test(x.name) && safe(x.url))).filter(Boolean)
+    const seen = new Set()
+    return [...named, ...list.filter(x => safe(x.url))].filter(x => !seen.has(x.name) && seen.add(x.name)).slice(0, 4)
+  }
+  const subs = [...SUBREGIONS.values()].flat().filter(s => s.flagUrl && !s.noFlag && !s.groupHeader).map(s => ({ name: s.name, url: s.flagUrl }))
+  const strips = {
+    flags: four(['JP', 'BR', 'KE', 'NP'].map(c => BY_CODE.get(c)).map(f => ({ name: f.name, url: f.flagUrl }))),
+    historical: four(HIST_FEATURED.map(id => HISTORICAL_FLAGS.find(h => h.id === id)).concat(HISTORICAL_FLAGS).map(h => ({ name: h.name, url: h.flagUrl }))),
+    identity: four([IDENTITY_FLAGS.find(f => f.name === 'Rainbow Pride Flag'), ...ID_HUB_CATS.slice(1, 4).map(c => IDENTITY_FLAGS.filter(f => f.category === c && !f.noFlag).sort(byTier)[0])]
+      .filter(Boolean).map(f => ({ name: f.name, url: f.flagUrl }))),
+    regional: four(subs, [/^Texas$/, /^Quebec$|^Québec$/, /^Bavaria$/, /^Tokyo$/]),
+    peoples: four(ETHNIC_FLAGS.flatMap(r => r.groups.flatMap(g => g.items)).map(it => ({ name: it.name, url: fp(it.file) })), [/Basque/, /Kurd/, /Sami|Sámi/, /Aboriginal/]),
+    vanished: four(EXTINCT_STATES.flatMap(r => r.items).map(it => ({ name: it.name, url: fp(it.file) })), [/Venice/, /Holy Roman/, /Biafra/, /Texas/]),
+    cities: four(WORLD_CITY_FLAGS.map(c => ({ name: c.name, url: c.flagUrl })), [/^Amsterdam$/, /^Berlin$/, /^Kyiv$/, /^Paris$/]),
+    orgs: four(ORG_FLAGS.flatMap(r => r.groups.flatMap(g => g.items)).map(it => ({ name: it.name, url: fp(it.file) })), [/United Nations$/, /European Union/, /Olympic Committee/, /League of Nations/]),
+    states: four(FORMER_STATE_FLAGS.map(x => ({ name: x.state, url: x.flagUrl }))),
+  }
   const sections = [
-    ['/flags/', 'Country flags', `All ${FLAGS.length} countries, each with its flag's meaning, its full flag history and its regional flags.`, FLAGS.length],
-    ['/historical/', 'Historical flags', 'Empires, kingdoms and republics, region by region.', HISTORICAL_FLAGS.length],
-    ['/identity/', 'Identity flags', 'Pride, ethnic, indigenous, separatist and micronation flags, with the story behind each.', IDENTITY_FLAGS.length],
-    ['/codex/peoples/', 'Peoples', 'Flags of the world\'s peoples and ethnic groups, by region and language family.', peoples],
-    ['/codex/vanished-states/', 'Vanished states', 'Kingdoms, republics and breakaway states that no longer exist.', vanished],
-    ['/codex/city-flags/', 'City flags', 'The largest cities of the world and of the United States.', cities],
-    ['/codex/organisations/', 'Organisations', 'Alliances, unions and sports federations.', orgs],
-    ['/codex/former-us-state-flags/', 'Former US state flags', 'What US states flew before their current flag, and why it changed.', FORMER_STATE_FLAGS.length],
+    ['/flags/', 'Country flags', `All ${FLAGS.length} countries, each with its flag's meaning, its full flag history and its regional flags.`, FLAGS.length, 'flags'],
+    ['/historical/', 'Historical flags', 'Empires, kingdoms and republics, region by region, each with a note on what became of it.', HISTORICAL_FLAGS.length, 'historical'],
+    ['/identity/', 'Identity flags', 'Pride, ethnic, indigenous, separatist and micronation flags, with the story behind each.', IDENTITY_FLAGS.length, 'identity'],
+    ['/flags/', 'State & regional flags', 'States, provinces and regions, listed on each country\'s page under Regional flags.', totalSubs, 'regional'],
+    ['/codex/peoples/', 'Peoples', 'Flags of the world\'s peoples and ethnic groups, by region and language family.', peoples, 'peoples'],
+    ['/codex/vanished-states/', 'Vanished states gallery', 'A wider gallery of former states with the years each one existed. The written histories are under Historical flags.', vanished, 'vanished'],
+    ['/codex/city-flags/', 'City flags', 'The largest cities of the world and of the United States.', cities, 'cities'],
+    ['/codex/organisations/', 'Organisations', 'Alliances, unions and sports federations.', orgs, 'orgs'],
+    ['/codex/former-us-state-flags/', 'Former US state flags', 'What US states flew before their current flag, and why it changed.', FORMER_STATE_FLAGS.length, 'states'],
   ]
   const body = `
 ${codexCrumbs([['Codex', '']])}
 <h1>The Globalio Codex</h1>
 <p class="lead">The Codex is Globalio's flag encyclopedia: more than 5,000 flags of countries, regions, cities, peoples, organisations and states that no longer exist, each with its name and, for most, a note on what it shows or where it comes from.</p>
-<p>In the app you can search it, browse it section by section and open any flag. These pages list the same collections so you can read them without opening the game. Every flag is checked against Wikipedia, Wikimedia Commons and official sources; if you spot a mistake, <a href="/contact/">tell us</a>.</p>
-<div class="games">${sections.map(([href, name, text, n]) => `<div class="game"><div class="game-head"><h3><a href="${href}">${esc(name)}</a></h3><span class="muted small">${n.toLocaleString('en')} flags</span></div><p>${esc(text)}</p></div>`).join('')}</div>
-<h2>How the Codex is put together</h2>
-<p>Flags come from Wikimedia Commons, where most are public domain because they are official symbols; the others are credited to their authors. Images are stored on Globalio itself so they load quickly. Names, dates and notes are written for Globalio and checked by hand; where a flag is disputed or has rival versions, the Codex shows the one in widest use and says so.</p>
-<p>Flags that are hate symbols today, like those of Nazi Germany or the Confederacy, are included because they are part of history, with a note on what they stood for, and the pages that show them carry no advertising.</p>
+<p>In the app you can search it, browse it section by section and open any flag. These pages list the same collections so you can read them without opening the game.</p>
+<h2>Browse the Codex</h2>
+<div class="ccards">${sections.map(([href, name, text, n, key]) => `<div class="ccard">
+  <div class="strip">${strips[key].map(x => `<img src="${esc(x.url)}" alt="" width="36" height="24" loading="lazy" decoding="async" />`).join('')}</div>
+  <div class="chead"><h3><a href="${href}">${esc(name)}</a></h3><span class="muted small">${n.toLocaleString('en')} flags</span></div>
+  <p>${esc(text)}</p>
+</div>`).join('\n')}</div>
+<p>Where a flag has rival versions, the Codex shows the one in widest use. See <a href="/about/#accuracy">how the flags are researched</a>, and <a href="/historical/#difficult-flags">how flags that are hate symbols today are shown</a>.</p>
 ${codexCta()}`
   return page({
     title: 'The Globalio Codex: 5,000+ flags of the world | Globalio',
@@ -1954,6 +2187,8 @@ function guideSections(html) {
 
 function guidePage(g) {
   const others = GUIDES.filter(x => x !== g)
+  // Each guide ends with a button into the game that practises it.
+  const practise = ENTRY_BY_ID.get(g.practise) ?? guideFail(g.slug, `no game ${g.practise} to practise`)
   const sections = guideSections(GUIDE_BODY.get(g.slug))
   const body = `
 <div class="crumbs"><a href="/">Home</a> › <a href="/guides/">Flag guides</a> › ${esc(g.crumb)}</div>
@@ -1964,6 +2199,7 @@ ${sections.toc}
 <div class="prose">
 ${sections.html}
 </div>
+<p class="btnrow np"><a class="btn2" href="/?play=${esc(practise.id)}">Practise this: ${esc(practise.title)} →</a></p>
 <h2>More flag guides</h2>
 <ul class="index related">${others.map(x => `<li><a href="/guides/${x.slug}/">${esc(x.title)}</a></li>`).join('')}</ul>
 <a class="cta" href="/">Play Globalio</a>
@@ -1990,6 +2226,12 @@ ${sections.html}
   })
 }
 
+// A guide's card on the hub shows the first row of flags in the guide itself.
+const leadFlags = g => {
+  const row = GUIDE_BODY.get(g.slug).match(/<figure class="flagrow">[\s\S]*?<\/figure>/)?.[0] ?? ''
+  return [...row.matchAll(/<img src="([^"]+)" alt="([^"]+)"/g)].slice(0, 3)
+}
+
 function guidesHub() {
   const body = `
 <div class="crumbs"><a href="/">Home</a> › Flag guides</div>
@@ -1997,6 +2239,15 @@ function guidesHub() {
 <p class="lead">Longer reads about the world's flags: how to tell the confusing ones apart, why their colours
 cluster into families, what makes a design work, why flags change, what their symbols mean, and how to learn
 all of them.</p>
+<div class="guides">
+${GUIDES.map(x => `<article>
+  <div class="gflags">${leadFlags(x).map(([, src, alt]) => `<img src="${src}" alt="${alt}" height="26" loading="lazy" decoding="async" />`).join('')}</div>
+  <h2><a href="/guides/${x.slug}/">${esc(x.title)}</a></h2>
+  <p>${esc(x.summary)}</p>
+  <p class="muted small">${readMinutes(GUIDE_BODY.get(x.slug))} min read</p>
+</article>`).join('\n')}
+</div>
+<h2 id="about-these-guides">About these guides</h2>
 <p>The rest of Globalio's archive is organised flag by flag. Every country has its own page, with what its flag
 means, how it was adopted and the flags that flew before it, and the historical and identity archives do the
 same for vanished states and for flags beyond countries. Those pages answer the question "what is this flag?"
@@ -2011,13 +2262,6 @@ a popular reading, they say that too, because the two are often confused. The gu
 for the full story of every flag they mention, and to the games that practise each skill, so you can read about
 lookalikes and then test yourself on them straight away.</p>
 <p>Found a mistake, or a question you would like a guide to answer? <a href="/contact/">Get in touch</a>.</p>
-<div class="guides">
-${GUIDES.map(x => `<article>
-  <h2><a href="/guides/${x.slug}/">${esc(x.title)}</a></h2>
-  <p>${esc(x.summary)}</p>
-  <p class="muted small">${readMinutes(GUIDE_BODY.get(x.slug))} min read · <time datetime="${x.published}">${formatDate(x.published)}</time></p>
-</article>`).join('\n')}
-</div>
 <a class="cta" href="/">Play Globalio</a>
 `
   return page({

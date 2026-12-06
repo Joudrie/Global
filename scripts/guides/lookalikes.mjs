@@ -6,6 +6,7 @@ export default {
   description: 'Chad or Romania? Indonesia or Monaco? The details that separate the world\'s most confusing flags: band order, emblems, proportions and shades.',
   summary: 'Chad and Romania, Indonesia and Monaco, Australia and New Zealand, Qatar and Bahrain: the families of flags that trip people up most, and the one or two details that settle each case, from the colour next to the pole to the number of points on a serrated edge.',
   published: '2026-12-06',
+  practise: 'lookalikes',
   related: ['TD', 'RO', 'AD', 'MD', 'ID', 'MC', 'PL', 'IE', 'CI', 'IT', 'NL', 'LU', 'RU', 'PY', 'HR', 'AU', 'NZ', 'SN', 'ML', 'GN', 'CM',
     'NO', 'IS', 'SK', 'SI', 'VE', 'CO', 'EC', 'QA', 'BH', 'HN', 'NI', 'SV', 'GT', 'CR'],
   body: ({ c, g, gd, news, flags }) => `

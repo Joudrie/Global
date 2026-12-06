@@ -6,6 +6,7 @@ export default {
   description: 'The five principles of good flag design, shown with real national and state flags, and what the redesigns of Canada, Mississippi, Utah and Minnesota teach.',
   summary: 'Simplicity, meaningful symbols, few colours, no lettering or seals, and distinctiveness: the five principles flag designers return to, each illustrated with real flags that follow them or break them, and five redesigns, from Canada in 1965 to Minnesota in 2024, that put them to the test.',
   published: '2026-12-06',
+  practise: 'flagstudio',
   related: ['JP', 'CA', 'NZ', 'CY', 'XK', 'NP', 'ZA', 'BR'],
   body: ({ c, g, gd, news, flags }) => `
 <p class="lead">A flag has an odd job for a piece of design. It is usually seen from far away, often moving,
