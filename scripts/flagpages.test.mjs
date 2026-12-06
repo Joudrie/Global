@@ -64,7 +64,7 @@ test(`every country page has at least ${MIN_PAGE_WORDS} words of reading outside
   for (const f of FLAGS) {
     const html = fs.readFileSync(path.join(TMP, 'flags', f.code.toLowerCase(), 'index.html'), 'utf8')
     for (const h of ['The story of the flag', 'Design details', 'How to recognise it'])
-      assert.ok(html.includes(`<h2>${h}</h2>`), `${f.code}: no "${h}" section`)
+      assert.ok(new RegExp(`<h2( id="[a-z-]+")?>${h}</h2>`).test(html), `${f.code}: no "${h}" section`)
     assert.ok(html.includes(`<p class="lead">`), `${f.code}: no lead`)
     const n = readingWords(html)
     if (n < MIN_PAGE_WORDS) thin.push(`${f.code}: ${n}`)

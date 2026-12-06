@@ -70,6 +70,8 @@ test('every link and picture on the guides points at a page or file that exists'
       if (/^(https?:|mailto:)/.test(href)) continue
       const [pathPart, hash] = href.split('#')
       const [route, query] = pathPart.split('?')
+      // A jump link to a section of the same page.
+      if (route === '') { if (!html.includes(`id="${hash}"`)) missing.push(`${p}: ${href} (no #${hash})`); continue }
       if (route === '/') {
         const id = query?.match(/^play=([a-z]+)$/)?.[1]
         if (query && !(id && games.has(id))) missing.push(`${p}: ${href}`)
