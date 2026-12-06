@@ -78,7 +78,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       toYear: null,
       flagUrl: '/flags/us.svg',
       label: '50-Star Flag',
-      note: 'Adopted July 4, 1960, the day after Hawaii became the 50th state. Designed by 17-year-old Robert Heft as a school project — his teacher gave him a B minus but later raised the grade when the design was officially selected.',
+      note: 'Ordered after Hawaii became the 50th state in August 1959, the 50-star flag became official on July 4, 1960. A popular story credits the design to Ohio high-school student Robert Heft, who said his teacher gave his school project a B minus and raised the grade once the design was chosen; no official record confirms that his design was the one adopted, and later research has cast doubt on the story.',
     },
     {
       fromYear: 1912,
@@ -1579,7 +1579,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1831, toYear: null,
       flagUrl: '/flags/be.svg',
       label: 'Kingdom of Belgium',
-      note: 'Belgium\'s vertical black-yellow-red tricolor was adopted at independence in 1831. The colours derive from the ducal arms of Brabant — a golden lion on black — combined with red from the arms of Hainaut. It\'s unusually tall and narrow compared to most flags (13:15 ratio), and the black stripe is on the hoist side — the only national flag with black in that position.',
+      note: 'Belgium\'s vertical black-yellow-red tricolor was adopted at independence in 1831. The colours derive from the ducal arms of Brabant — a golden lion on black — combined with red from the arms of Hainaut. Its official 13:15 proportions make it unusually close to square, though most Belgian flags are made at 2:3, and the black stripe is on the hoist side, nearest the flagpole.',
     },
     {
       fromYear: 1815, toYear: 1830,
@@ -2020,7 +2020,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1961, toYear: null,
       flagUrl: '/flags/kw.svg',
       label: 'State of Kuwait (independence)',
-      note: 'Kuwait adopted its current flag on independence from Britain on June 19, 1961 — the same day independence was declared. The horizontal green-white-red stripes with a black trapezoid at the hoist are pan-Arab colours. The flag was designed to look clearly different from the simple red flags of other Gulf states. Green symbolises the fertile lands; white for peace; red for blood on enemy swords; black for the defeat of enemies — a martial reading that suits Kuwait\'s turbulent history, including the 1990 Iraqi invasion.',
+      note: 'Kuwait became independent from Britain on June 19, 1961; its current flag was adopted on September 7, 1961 and first officially raised on November 24, 1961. The horizontal green-white-red stripes with a black trapezoid at the hoist are pan-Arab colours. The flag was designed to look clearly different from the simple red flags of other Gulf states. Green symbolises the fertile lands; white for the deeds of the people; red for blood on enemy swords; black for the defeat of enemies — a martial reading that suits Kuwait\'s turbulent history, including the 1990 Iraqi invasion.',
     },
     {
       fromYear: 1899, toYear: 1961,
@@ -2035,7 +2035,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1971, toYear: null,
       flagUrl: '/flags/qa.svg',
       label: 'State of Qatar (independence)',
-      note: 'Qatar\'s distinctive maroon-and-white flag — with a serrated border like Bahrain\'s — was adopted on independence from Britain on September 3, 1971. The original flag was red-and-white like Bahrain\'s, but the red faded to maroon in the intense Gulf sun, and Qatar eventually standardised the darker maroon as the official colour. Qatar\'s flag has nine serrated points, the most of any Gulf state flag, though the exact significance of that number is debated. Qatar is the only country whose flag has a width-to-length ratio greater than 1:2.',
+      note: 'Qatar\'s distinctive maroon-and-white flag — with a serrated border like Bahrain\'s — was adopted on July 9, 1971, shortly before independence from Britain on September 3, 1971. Earlier flags were red-and-white like Bahrain\'s; a popular story says the red darkened to maroon in the Gulf sun, and Qatar eventually standardised the darker maroon as the official colour. Qatar\'s flag has nine serrated points, the most of any Gulf state flag, though the exact significance of that number is debated. Qatar is the only country whose flag has a width-to-length ratio greater than 1:2.',
     },
     {
       fromYear: 1860, toYear: 1971,
@@ -2437,7 +2437,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       fromYear: 1962, toYear: null,
       flagUrl: '/flags/jm.svg',
       label: 'Jamaica (independence)',
-      note: 'Jamaica\'s flag is the only national flag in the world with neither red, white, nor blue. The gold diagonal cross (saltire) divides the flag into four triangles: green above and below, black left and right. Black represents the strength and creativity of the people; gold represents the natural wealth and the beauty of sunlight; green represents hope and the lush vegetation. The design won a national competition ahead of independence from Britain on August 6, 1962.',
+      note: 'Jamaica\'s flag is the only national flag in the world with neither red, white, nor blue. The gold diagonal cross (saltire) divides the flag into four triangles: green above and below, black left and right. Black represents the strength and creativity of the people; gold represents the natural wealth and the beauty of sunlight; green represents hope and the lush vegetation. A national design competition in 1961 produced no winner, so a bipartisan committee of the House of Representatives designed the flag in early 1962, ahead of independence from Britain on August 6, 1962.',
     },
     {
       fromYear: 1655, toYear: 1962,
@@ -3299,7 +3299,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       toYear: null,
       flagUrl: '/flags/lu.svg',
       label: 'Red-white-blue tricolor',
-      note: 'Fixed in 1845 and only legally formalized in 1993, Luxembourg\'s tricolor has been essentially unchanged for over 175 years. It is nearly identical to the Netherlands\' flag but is longer and uses a lighter blue.',
+      note: 'Luxembourg\'s horizontal tricolor was fixed in 1845, made the official national flag by a law of 1972, and given its exact shades by a regulation of 1993; the design has been essentially unchanged for over 175 years. It is nearly identical to the Netherlands\' flag but is longer and uses a lighter blue.',
     },
     {
       fromYear: 1100,
