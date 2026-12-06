@@ -70,6 +70,9 @@ const { GAME_GUIDES } = await import(path.join(ROOT, 'scripts/game-guides.mjs'))
 const { FLAG_MEANINGS } = await data('flagMeanings.ts')
 const NEWS = await data('flagNews.ts')
 const { FLAG_DETAILS } = await data('flagDetails.ts')
+// The longer write-up on each country page: a flag lead, more on the meaning,
+// the flag's story, design details and how to recognise it (English only).
+const { FLAG_PAGES } = await data('flagPages.ts')
 const { neighborsOf, EXTRA_BORDERS } = await data('borders.ts')
 const { STATS } = await data('countryStats.ts')
 const { FLAG_ATTRIBS } = await data('flagAttribs.ts')
@@ -419,12 +422,15 @@ function countryPage(flag) {
   const title = [`Flag of ${name}: history, meaning & facts | Globalio`, `Flag of ${name}: meaning & history | Globalio`, `Flag of ${name} | Globalio`]
     .find(t => t.length <= 65) ?? `Flag of ${name} | Globalio`
   const description = clip(`The flag of ${name}: what it means and its history. ${FLAG_MEANINGS[flag.code]}`)
+  const more = FLAG_PAGES[flag.code]
+  const paras = s => (s ?? '').split(/\n\n+/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('\n')
 
   const body = `
 <div class="crumbs"><a href="/">Home</a> › <a href="/flags/">Country flags</a> › ${esc(flag.name)}</div>
 <div class="eyebrow">${esc(flag.region)}</div>
 <h1>Flag of ${esc(name)}</h1>
-${codex?.summary ? `<p class="lead">${esc(codex.summary)}</p>` : ''}
+${more ? `<p class="lead">${esc(more.lead)}</p>` : ''}
+${codex?.summary ? `<p${more ? '' : ' class="lead"'}>${esc(codex.summary)}</p>` : ''}
 <img class="hero" src="${esc(flag.flagUrl)}" width="320" height="240" alt="Flag of ${esc(name)}" fetchpriority="high" />
 <ul class="facts">
   ${capital ? `<li><b>Capital</b>${esc(capital)}</li>` : ''}
@@ -438,10 +444,16 @@ ${codex?.summary ? `<p class="lead">${esc(codex.summary)}</p>` : ''}
 ${stat ? '<p class="muted small">Population and area are rounded.</p>' : ''}
 <h2>What the flag of ${esc(name)} means</h2>
 <p>${esc(FLAG_MEANINGS[flag.code])}</p>
+${paras(more?.meaning)}
+${more ? `<h2>The story of the flag</h2>
+${paras(more.story)}
+<h2>Design details</h2>
+${paras(more.design)}` : ''}
 ${FLAG_DETAILS[flag.code] ? `<h2>More about the flag</h2>
 <p>${esc(FLAG_DETAILS[flag.code])}</p>` : ''}
 <h2>How to recognise it</h2>
 <p>${esc(flag.distinguishingTip)}</p>
+${paras(more?.recognise)}
 <h2>Did you know?</h2>
 <p>${esc(flag.funFact)}</p>
 ${confusable.length ? `<h2>Easily confused with</h2>

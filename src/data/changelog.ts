@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-05",
+    title: "Deeper pages for every country flag",
+    items: [
+      "Every country's flag page now tells the full story of its flag: what it looks like and why it matters, more on what its colours and emblems mean (and which meanings are official and which are popular readings), how and when it was adopted and what it replaced, its design details and proportions, and how to tell it from the flags it is most often confused with.",
+    ],
+  },
+  {
+    date: "2026-12-05",
     title: "Every game now has a full how-to-play guide",
     items: [
       "Each game's own page, from Flagle to Border Path, now has a full guide: how a game goes step by step, how scoring and saving work, tips from the game's own flags and maps, and what it covers, with worked examples.",
