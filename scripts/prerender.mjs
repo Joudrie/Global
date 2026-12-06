@@ -779,7 +779,13 @@ const guideBlock = b => typeof b === 'string' ? `<p>${esc(b)}</p>`
   : Array.isArray(b) ? `<ul>${b.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
   : b.steps ? `<ol>${b.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`
   : b.faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')
-const guideHtml = g => (g ?? []).map(([h, ...blocks]) => `<h2>${esc(h)}</h2>\n${blocks.map(guideBlock).join('\n')}`).join('\n')
+// The page's own "How to play" (its one-paragraph summary, `how`) opens the
+// guide's section of the same name, or comes first when the guide has none.
+const guideHtml = (g, howTitle, how) => {
+  const sections = (g ?? []).map(([h, ...blocks]) =>
+    `<h2>${esc(h)}</h2>\n${h === howTitle ? `<p>${esc(how)}</p>\n` : ''}${blocks.map(guideBlock).join('\n')}`)
+  return [...((g ?? []).some(([h]) => h === howTitle) ? [] : [`<h2>${howTitle}</h2>\n<p>${esc(how)}</p>`]), ...sections].join('\n')
+}
 
 function gamePage(e) {
   const p = GAME_PAGES[e.id]
@@ -797,9 +803,7 @@ function gamePage(e) {
 <p class="lead">${esc(desc)}</p>
 <p class="open-app"><a class="cta" href="/?play=${esc(e.id)}">${open} now</a><span class="muted small">Free in your browser, with no sign-up.</span></p>
 ${card ? `<img class="shot art" src="/og/games/${esc(e.id)}.jpg" alt="${esc(`${e.title}: ${cap(p.tagline)}`)}" width="1200" height="630" fetchpriority="high" />` : ''}
-<h2>${app ? 'How it works' : 'How to play'}</h2>
-<p>${esc(p.how)}</p>
-${guideHtml(GAME_GUIDES[e.id])}
+${guideHtml(GAME_GUIDES[e.id], app ? 'How it works' : 'How to play', p.how)}
 ${landing ? `<p>More on the <a href="${landing}">${LANDING_MORE[e.id][0]}</a>${LANDING_MORE[e.id][1]}.</p>` : ''}
 <h2>${e.tool ? 'More to try' : `More games like ${esc(e.title)}`}</h2>
 <div class="games">

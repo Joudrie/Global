@@ -5,6 +5,13 @@ export interface ChangelogEntry { date: string; title: string; items: string[] }
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-05",
+    title: "Every game now has a full how-to-play guide",
+    items: [
+      "Each game's own page, from Flagle to Border Path, now has a full guide: how a game goes step by step, how scoring and saving work, tips from the game's own flags and maps, and what it covers, with worked examples.",
+    ],
+  },
+  {
+    date: "2026-12-05",
     title: "Flag Map: thinner borders and a classic flag map look",
     items: [
       "Borders on Flag Map are now faint and thin out as you zoom out, so small countries like the Netherlands, Switzerland, Costa Rica and the Caribbean islands show their flags instead of a dark outline. Zoom in and the borders between states, counties and towns come back.",
