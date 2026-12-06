@@ -23,7 +23,8 @@ const X = await src('account/explore.ts')
 const S = await src('utils/flagStudio.ts')
 const { encodeDesign, decodeDesign, newDesign, countryBase, stripesDesign } = S
 const C = await import(path.join(ROOT, 'scripts/explore-corpus.mjs'))
-const { REGISTRY, GAMES, GAME_COUNT, TOOLS } = await src('ui/registry.ts')
+const { REGISTRY, GAMES, GAME_COUNT, TOOLS, EXPLORE_ENTRY, currentId } = await src('ui/registry.ts')
+const { VAULT_ENABLED } = await src('features.ts')
 
 const json = code => JSON.parse(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'))
 const nordic = (over = {}) => ({ ...newDesign('layout:nordic', 'My flag'), parts: { 0: { f: '#1f6f6b' }, 1: { f: '#e3b23c' } }, ...over })
@@ -504,18 +505,28 @@ test('the example flags are real share codes, clearly labelled, and could be pos
 
 // ── Where Explore sits in the app ───────────────────────────────────────────
 
-test('Explore is a tool next to Flag Studio (not a game), so the game count stays 59', () => {
+test('Explore is a tool next to Flag Studio (not a game), so the game count stays 59; hidden while the Vault is off', () => {
   const ids = REGISTRY.map(e => e.id)
-  assert.equal(ids[ids.indexOf('flagidentifier') + 1], 'explore')
-  const e = REGISTRY.find(x => x.id === 'explore')
+  const e = EXPLORE_ENTRY
+  assert.equal(e.id, 'explore')
   assert.equal(e.title, 'Explore flags')
   assert.equal(e.subtitle, 'Flags made by players')
   assert.equal(e.group, REGISTRY.find(x => x.id === 'flagstudio').group)
   assert.ok(e.tool && e.tab === 'play' && !e.sandbox && !e.featured)
-  assert.ok(!GAMES.includes(e) && TOOLS.includes(e))
+  assert.ok(!GAMES.includes(e))
   assert.equal(GAME_COUNT, 59)
+  if (VAULT_ENABLED) {
+    assert.equal(ids[ids.indexOf('flagidentifier') + 1], 'explore')
+    assert.ok(REGISTRY.includes(e) && TOOLS.includes(e))
+  } else {
+    // Hidden (src/features.ts): on no shelf, in no search, no ?play=explore, no /play/explore/ page.
+    assert.ok(!ids.includes('explore') && !TOOLS.includes(e))
+    assert.equal(currentId('explore'), null, '?play=explore opens Today')
+  }
+  assert.match(read('src/ui/registry.ts'), /\.\.\.\(VAULT_ENABLED \? \[EXPLORE_ENTRY\] : \[\]\)/)
   const app = read('src/App.tsx')
-  assert.match(app, /screen === "explore"/)
+  assert.match(app, /\{VAULT_ENABLED && screen === "explore"/)
+  assert.match(app, /onExplore=\{VAULT_ENABLED \? id =>/)
   assert.match(app, /lazy\(\(\) => import\("\.\/components\/ExploreScreen"\)\)/, 'its own chunk')
   assert.match(read('src/components/icons.tsx'), /explore: Compass/)
   assert.match(read('src/components/GamePoster.tsx'), /case "explore":/)

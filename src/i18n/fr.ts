@@ -596,6 +596,7 @@ const messages: Dictionary = {
   "You’re @{name}": "Tu es @{name}",
   "Friends can find you now. You can change it in Edit profile.": "Tes amis peuvent maintenant te trouver. Tu peux le changer dans « Modifier le profil ».",
   "Friends can find you by it, and you show up in Explore and on friends’ lists.": "Tes amis te trouvent grâce à lui, et tu apparais dans « Explorer les drapeaux » et dans les listes d’amis.",
+  "Friends can find you by it, and you show up on friends’ lists.": "Tes amis te trouvent grâce à lui, et tu apparais dans les listes d’amis.",
   "Username: 3–{max} letters, numbers or _.": "Pseudo : de 3 à {max} lettres, chiffres ou _.",
 
   // ── Shared game parts: results, sharing, buttons (gameUi, ResultScreen, ShareCard) ──
