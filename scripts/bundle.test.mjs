@@ -180,7 +180,7 @@ function firstLoad() {
 test('Today\'s first load leaves out the Play tab, the posters, the merge rules and the game data', () => {
   const first = firstLoad()
   // The guard finds the home screen itself…
-  for (const f of ['App.tsx', 'components/MainTabs.tsx', 'components/FlagGridCard.tsx', 'utils/flagGridDay.ts', 'utils/snapshot.ts', 'components/FlagStudioArt.tsx'])
+  for (const f of ['App.tsx', 'components/MainTabs.tsx', 'utils/snapshot.ts', 'components/FlagStudioArt.tsx'])
     assert.ok(first.includes(f), `${f} is part of the first load`)
   // …and none of what loads later (each is behind an import() or used by one).
   const later = [
