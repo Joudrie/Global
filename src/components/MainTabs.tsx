@@ -21,7 +21,6 @@ import { FlagStudioArt } from "./FlagStudioArt"
 import AdBox from "./AdBox"
 import PatchNotesStrip from "./PatchNotesStrip"
 import FlagNewsCard from "./FlagNewsCard"
-import FlagGridCard from "./FlagGridCard"
 import { AD_SLOTS } from "../ads"
 import Avatar, { avatarFor } from "./Avatar"
 import { PROFILE_EVENT, readProfile } from "../profile/local"
@@ -234,7 +233,7 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
 
 /* ── TODAY — the launchpad. The streak lives small in the shared header; the
    page opens with the week's changes and the hero deck (the comment on it
-   gives the order), then the Daily Expedition with its streak, Flag Grid, the
+   gives the order), then the Daily Expedition with its streak, the
    two daily rituals as poster tiles (Flag Gacha and the Vault), Flag News, the flag brief (while it's switched
    on: src/features.ts), and About Globalio last, with the privacy, terms and contact links.
    Every road leads to Play — or the Codex. ───────────────────────────────── */
@@ -268,7 +267,6 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
       return next ? t("{n} to go for {set}", { n: next.left, set: t(next.set.name) }) : null
     } catch { return null }
   })
-  const flagGrid = REGISTRY.find(r => r.id === "flaggrid")
 
   // A small fan of flags — the arcade slide's poster art. The back flag only
   // peeks out at its top-left corner, so it's one whose canton shows there
@@ -409,9 +407,6 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
         </span>
       </button>
 
-      {/* Flag Grid, the daily 3×3: today's squares and Go, Continue or Done
-          (components/FlagGridCard.tsx reads the saves, not the grid). */}
-      {flagGrid && <FlagGridCard onOpen={() => launch(flagGrid)} />}
 
       {/* Daily rituals — Flag Gacha and the Vault (Explore: the flags players
           make in Flag Studio, for ideas), each given a bespoke, eye-catching
@@ -438,7 +433,6 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
                     <LineIcon name={e.id} size={18} color={accent} />
                   </span>
                 ) : <VaultArt />}
-                {!isGacha && <div className="geo-micro" style={{ fontSize: 9, color: words, marginBottom: 3 }}>{t("The Vault")}</div>}
                 <div className="geo-display" style={{ fontWeight: 800, fontSize: 15, color: T.text, letterSpacing: "-0.01em", lineHeight: 1.2 }}>
                   {isGacha ? t(e.title) : t("Explore community flags!")}
                 </div>

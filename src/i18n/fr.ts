@@ -86,7 +86,6 @@ const messages: Dictionary = {
   "Done": "Terminé",
   "Go": "Jouer",
   "Daily rituals": "Rituels du jour",
-  "The Vault": "Le coffre",
   "Explore community flags!": "Explore les drapeaux de la communauté !",
   "Flags players made in Flag Studio": "Des drapeaux créés par les joueurs dans l’Atelier de drapeaux",
   "Pull now": "Tirer maintenant",

@@ -399,12 +399,9 @@ test("Today's card reads the saves as the screen does, without the grid", async 
   for (const k of ['SIZE', 'CELLS', 'GUESSES', 'FLAG_GRID_KEY', 'FLAG_GRID_DAYS_KEY', 'GRID_TIME_ZONE', 'gridDate', 'prevDate']) assert.equal(G[k], D[k], k)
 })
 
-test("Today's card: after the Daily Expedition, before the rituals, light, labelled and still on hover", () => {
+test("Flag Grid isn't on Today (Sean, Dec 2026); its card component is kept for later", () => {
   const tabs = read('src/components/MainTabs.tsx')
-  const expedition = tabs.indexOf('>{t("Daily Expedition")}</div>')
-  const card = tabs.indexOf('<FlagGridCard onOpen={() => launch(flagGrid)} />')
-  assert.ok(expedition > 0 && card > expedition && card < tabs.indexOf('title={t("Daily rituals")}'), 'after the Daily Expedition, above Daily rituals')
-  assert.match(tabs, /const flagGrid = REGISTRY\.find\(r => r\.id === "flaggrid"\)/, 'opens through launch(), like every Today tile')
+  assert.ok(!tabs.includes('FlagGridCard'), 'no Flag Grid card on Today')
   const cardSrc = read('src/components/FlagGridCard.tsx')
   assert.doesNotMatch(cardSrc, /utils\/flagGrid"/, 'reads the saves (flagGridDay.ts), never the rules and their flag tables')
   assert.doesNotMatch(read('src/utils/flagGridDay.ts'), /^import /m, 'flagGridDay.ts imports nothing')
