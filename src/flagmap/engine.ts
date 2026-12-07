@@ -1363,6 +1363,51 @@ export class FlagMapEngine {
     this.top().entered = this.scale()
     this.show()
   }
+  /** Opens on a place (a deep link: the Codex's "Show on Flag Map",
+   *  ?play=flagmap&at=us/33/33001/3300128740): down through each id in turn
+   *  from the first level, as taps there would go, and the last one's card when
+   *  it has nothing below. A deep link is a first view, so the camera is placed
+   *  once more: on the flat map fitted round the place, on the globe gliding in
+   *  to it, as going down does. Resolves false (the map where the last id found
+   *  left it) when an id isn't on its level. */
+  async openPath(ids: string[]): Promise<boolean> {
+    if (!this.stack.length || !ids.length) return false
+    let place: AreaData | null = null
+    let found = true
+    for (const id of ids) {
+      const a = this.top().layer.areas.find(x => x.id === id)
+      if (!a) { found = false; break }
+      if (!a.kids) { place = a; break }
+      const layer = await this.fetchLevel(a.kids)
+      if (!layer || this.destroyed) return false
+      this.stack.push({ layer, region: layer.box, parent: a, entered: this.scale() })
+    }
+    if (this.stack.length === 1 && !place) return false
+    const lv = this.top()
+    // The place with room round it (its neighbours show), or the level it opened.
+    const b = place?.box ?? lv.region
+    const m = place ? Math.max(b[2] - b[0], b[3] - b[1]) * 0.75 : 0
+    const cam = this.fitCam([b[0] - m, b[1] - m, b[2] + m, b[3] + m])
+    const [lo, hi] = this.zoomLimits()
+    cam.s = Math.max(lo, Math.min(hi, cam.s))
+    this.stopMoving()
+    if (this.isGlobe()) {
+      const [lon, lat] = eeInverse(cam.x, cam.y)
+      const [glo, ghi] = this.globeLimits()
+      const to = { lon: wrap(lon), lat: Math.max(-LAT_MAX, Math.min(LAT_MAX, lat)), r: Math.max(glo, Math.min(ghi, cam.s * eeScale(lon, lat))) }
+      this.show()
+      lv.entered = to.r
+      this.flying = lv
+      this.flyGlobe(to, this.reduced ? 0 : FLY_MS * 1.6, () => { this.flying = null })
+    } else {
+      this.cam = cam
+      this.clampCam()
+      lv.entered = this.cam.s
+      this.show()
+    }
+    if (place) this.ev.card(this.cardOf(place))
+    return found
+  }
   depth() { return this.stack.length - 1 }
   /** Where an area (or patch) of the deepest level is on screen (CSS px in the canvas), for tests. */
   screenOf(id: string): { x: number; y: number } | null {

@@ -79,6 +79,8 @@ interface Props {
   /** Rendered inside the dashboard's Codex tab: no back button on the list
    *  view (the bottom tab bar is the navigation). */
   embedded?: boolean
+  /** Opens Flag Map (local flags' "Show on Flag Map", test site only: src/features.ts). */
+  onOpenFlagMap?: () => void
 }
 
 const CAPITAL_BY_CODE = new Map(CAPITALS.map(c => [c.code, c.capital]))
@@ -108,7 +110,7 @@ function scrollParent(el: HTMLElement | null): HTMLElement | null {
 }
 const rowId = (code: string) => `codex-${code}`
 
-export default function CodexScreen({ onBack, initialCode, embedded = false }: Props) {
+export default function CodexScreen({ onBack, initialCode, embedded = false, onOpenFlagMap }: Props) {
   // A deep link (Flag of the Day → its entry) opens on that country; otherwise
   // the embedded Codex restores the reader's last view.
   const [saved] = useState(() => (embedded && initialCode == null ? loadView() : null))
@@ -291,7 +293,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false }: P
                             <ChevronDown size={17} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
                               style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                           </button>
-                          {open && <Suspense fallback={null}><CountryDetail flag={f} /></Suspense>}
+                          {open && <Suspense fallback={null}><CountryDetail flag={f} onOpenFlagMap={onOpenFlagMap} /></Suspense>}
                         </div>
                       )
                     })}
