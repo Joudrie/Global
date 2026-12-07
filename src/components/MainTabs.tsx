@@ -268,6 +268,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
     } catch { return null }
   })
 
+  const flagMap = REGISTRY.find(e => e.id === "flagmap")
   // A small fan of flags — the arcade slide's poster art. The back flag only
   // peeks out at its top-left corner, so it's one whose canton shows there
   // (Malaysia); Japan's disc was hidden and it read as a blank white flag.
@@ -293,7 +294,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
 
       {/* Hero deck opens the page (the streak chip lives in the header above),
           in this order: Flag Studio first (one of the best features, so it
-          isn't hidden), the Arcade, the Codex, WordUp, the "Your ad here"
+          isn't hidden), the Arcade, the Codex, Flag Map, WordUp, the "Your ad here"
           slide for advertisers, Flag of the Day, Crown & Succession, the
           save-progress slide (signed-out players only) and World Cup last.
           Swipe; it loops. */}
@@ -322,6 +323,10 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
               ))}
             </div>
           ) },
+        // Flag Map, with its world on a slowly turning globe on the left (FlagGlobe below).
+        ...(flagMap ? [{ accent: ACCENT[flagMap.accent], eyebrow: t("Flag Map"), title: t("The world in flags"),
+          body: t("Every country, state and province in its own flag. Tap one to go in."),
+          cta: t("Open Flag Map"), onClick: () => launch(flagMap), art: <FlagGlobe />, artLeft: true }] : []),
         { accent: "#6c3ce1", eyebrow: "WordUp", title: "WordUp", body: "", cta: "", custom: <WordUpSlide /> },
         // Our own slide inviting advertisers (not an AdSense unit, so not labelled "Advertisement").
         { accent: T.green, eyebrow: t("Advertise on Globalio"), title: t("Your ad here"),
@@ -530,6 +535,8 @@ interface SlideData {
   onClick?: () => void; art?: ReactNode; watermark?: string
   /** Makes the CTA a real link (e.g. a mailto:) instead of a button. */
   href?: string
+  /** Puts the art on the left of the text, and keeps it (smaller) on narrow phones. */
+  artLeft?: boolean
   /** A fully custom slide (used for the maker's other projects, in their own style). */
   custom?: ReactNode
   /** A flag code — renders the slide as a full-bleed flag poster instead of the
@@ -593,6 +600,29 @@ function SaveProgressArt() {
         <LineIcon name="gacha" size={12} color={ACCENT.codex} /> +{SIGNUP_BONUS_PULLS}
       </span>
     </div>
+  )
+}
+
+/* The Flag Map slide's art: the world in flags (Flag Map's own first level) on a globe that
+   turns slowly, west to east. The picture is one turn of the world, longitude straight across
+   and latitude by its sine, as a globe seen side-on shows it (public/flagmap/globe-strip.webp,
+   made by scripts/flagmap/globe-strip.mjs); it scrolls inside the circle, twice over so it
+   loops, under a soft shade that rounds it. Only the slide on show is drawn, so it turns only
+   while it's in view, and stops while Today is scrolled past it. Under reduced motion it
+   stands still, facing the Atlantic, Europe and Africa (index.css → .flag-globe). */
+function FlagGlobe() {
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === "undefined") return
+    const io = new IntersectionObserver(([e]) => el.classList.toggle("flag-globe-paused", !e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return (
+    <span ref={ref} aria-hidden className="flag-globe" style={{ border: `1.5px solid ${T.text}` }}>
+      <span className="flag-globe-strip" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}flagmap/globe-strip.webp)` }} />
+    </span>
   )
 }
 
@@ -677,7 +707,7 @@ function HeroDeck({ slides }: { slides: SlideData[] }) {
 /* One deck slide — fills the deck's fixed height, text on the left, optional
    poster art on the right (or a big etched watermark behind). The whole card is
    tappable (handled by HeroDeck); the CTA stays a real button for keyboard. */
-function DeckSlide({ accent, eyebrow, title, body, cta, onClick, href, art, watermark, cover, custom }: SlideData) {
+function DeckSlide({ accent, eyebrow, title, body, cta, onClick, href, art, artLeft, watermark, cover, custom }: SlideData) {
   // A custom slide's code loads late (see WordUpSlide): an empty card holds its place.
   if (custom) return (
     <Suspense fallback={<div aria-hidden style={{ height: "100%", borderRadius: 16, background: T.surface, border: `1px solid ${tint(accent, 0.36)}` }} />}>
@@ -685,6 +715,9 @@ function DeckSlide({ accent, eyebrow, title, body, cta, onClick, href, art, wate
     </Suspense>
   )
   const disabled = !onClick
+  // Art on the left (Flag Map's globe) stays on narrow phones, smaller; art on the right gives way there.
+  const leftArt = artLeft ? art : undefined
+  if (artLeft) art = undefined
   if (cover) {
     // Flag-poster format: the flag fills the TOP of the card, fully visible with
     // nothing over it, and the text lives in a solid caption panel below.
@@ -730,6 +763,7 @@ function DeckSlide({ accent, eyebrow, title, body, cta, onClick, href, art, wate
         </div>
       )}
       <div style={{ position: "relative", height: "100%", display: "flex", alignItems: "center", gap: 14 }}>
+        {leftArt && <div style={{ display: "flex", flexShrink: 0 }}>{leftArt}</div>}
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center" }}>
           <div className="geo-micro" style={{ flexShrink: 0, fontSize: 9, color: accent, marginBottom: 7 }}>◦ {eyebrow}</div>
           <div className="geo-display" style={{ flexShrink: 0, fontWeight: 800, fontSize: 25, lineHeight: 1.06, letterSpacing: "-0.02em", color: T.text, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>

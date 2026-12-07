@@ -300,11 +300,38 @@ body {
 @media (prefers-reduced-motion: no-preference) { .pf-sheet { animation: pfSheetIn 0.16s ease-out both; } }
 @media (prefers-reduced-motion: reduce) { .pf-face, .pf-row { transition: none; } }
 
+/* Today's Flag Map slide: the globe (MainTabs.tsx → FlagGlobe). A circle that shows 150° of
+   one turn of the world (the strip is 2.4 globes wide), the strip drawn twice so it loops;
+   it turns west to east once every 40s. A light from the upper left and a darker rim round it.
+   Under reduced motion it doesn't turn at all. */
+.flag-globe {
+  --globe: 104px;
+  position: relative; display: block; flex-shrink: 0; width: var(--globe); height: var(--globe);
+  border-radius: 50%; overflow: hidden; background: #B4C5C9;
+}
+.flag-globe-strip {
+  position: absolute; top: 0; left: 0; height: 100%; width: calc(var(--globe) * 4.8);
+  background-repeat: repeat-x; background-size: calc(var(--globe) * 2.4) 100%;
+  transform: translateX(-50%);
+}
+.flag-globe::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 252, 244, 0.34), rgba(255, 252, 244, 0) 44%),
+    radial-gradient(circle at 50% 50%, rgba(31, 58, 60, 0) 56%, rgba(31, 58, 60, 0.16) 80%, rgba(31, 58, 60, 0.42) 100%);
+}
+@keyframes flagGlobeTurn { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .flag-globe-strip { animation: flagGlobeTurn 40s linear infinite; }
+  .flag-globe-paused .flag-globe-strip { animation-play-state: paused; }
+}
+
 /* Narrow phones (320–359px): Today's hero slides drop their art so the CTA
    stays on one line, and the Daily Expedition card drops its flag fan so its
    title fits on one line. */
 @media (max-width: 359px) {
   .hero-art, .dx-fan { display: none !important; }
+  .flag-globe { --globe: 72px; }
   .maker-blurb { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .mega-shuffle-label { display: none; }
 }

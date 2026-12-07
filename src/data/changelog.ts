@@ -8,6 +8,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-07",
+    title: "Flag Map on Today",
+    items: [
+      "Today's slides have a new one for Flag Map: a little globe of the world in flags turns slowly beside it, every country in its own. Tap it to open Flag Map.",
+    ],
+  },
+  {
     date: "2026-12-06",
     title: "A simpler Today screen",
     items: [
