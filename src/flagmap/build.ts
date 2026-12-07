@@ -2,7 +2,8 @@
 // (triangles per landmass, border quads, at a few levels of detail) and what
 // taps are tested against (rings). Run by the worker (worker.ts), off the main
 // thread; pure, so scripts/flagmap.test.mjs can build a level too. With
-// `globe`, the first level also gets its globe's mesh (globe.ts).
+// `globe`, a level also gets its globe's mesh (globe.ts): built only while the
+// globe is shown, for the levels it shows.
 import earcut from "earcut"
 import { feature, mesh } from "topojson-client"
 import { presimplify, simplify } from "topojson-simplify"
@@ -10,7 +11,7 @@ import type { Topology, GeometryCollection } from "topojson-specification"
 import type { AreaData, AreaProps, Box, LayerData, Lod } from "./types"
 import { flagRects } from "./fit"
 import { bandOf } from "./bands"
-import { capOf, globeLod, mapToSphere } from "./globe"
+import { capOf, globeFlagRects, globeLod, layerFrame, mapToSphere } from "./globe"
 
 /** A credit's Commons page, which the data gives without this (scripts/flagmap/geo.mjs). */
 const COMMONS_PAGE = "https://commons.wikimedia.org/wiki/"
@@ -134,7 +135,7 @@ export function buildLayer(topo: Topology, globe = false): Omit<LayerData, "key"
   // Rings for taps, at full detail (patches too: a patch's box and label come from them).
   let ringPos = new Float32Array(1 << 14), nRing = 0
   // On a globe, each area's cap of the sphere, so only what can be seen is drawn.
-  const caps = globe ? new Float32Array(full.length * 4) : null
+  const caps = globe ? new Float64Array(full.length * 4) : null
   const all: AreaData[] = full.map((polys, ai) => {
     const p = props[ai]
     let abox: Box = [Infinity, Infinity, -Infinity, -Infinity]
@@ -151,11 +152,16 @@ export function buildLayer(topo: Topology, globe = false): Omit<LayerData, "key"
         return at
       })
     })
+    const groups = polys.map((_, i) => p.fg?.[i] ?? 0)
     return {
       id: p.id, name: p.n, ...(p.en ? { en: p.en } : {}), kids: p.k ?? null, box: abox, label: p.lp ?? null,
       // Where the flag is glued: worked out here from the shapes drawn (fit.ts), one rectangle per
-      // landmass; only a flag of stripes (bands.ts) is stretched to fill it.
-      flag: p.f && p.fa ? { url: p.f, aspect: p.fa, rects: flagRects(polys, polys.map((_, i) => p.fg?.[i] ?? 0), p.fa, bandOf(p.f)), credit: p.fc ? [COMMONS_PAGE + p.fc[0], ...p.fc.slice(1)] : null } : null,
+      // landmass; only a flag of stripes (bands.ts) is stretched to fill it. On a globe, each
+      // landmass's flag is placed likewise in its own plane (globe.ts → globeFlagRects).
+      flag: p.f && p.fa ? {
+        url: p.f, aspect: p.fa, rects: flagRects(polys, groups, p.fa, bandOf(p.f)), credit: p.fc ? [COMMONS_PAGE + p.fc[0], ...p.fc.slice(1)] : null,
+        ...(globe ? { globe: globeFlagRects(polys, groups, p.fa, bandOf(p.f)) } : {}),
+      } : null,
       polys: hit,
       ...(p.p ? { parent: p.p } : {}),
     }
@@ -176,6 +182,9 @@ export function buildLayer(topo: Topology, globe = false): Omit<LayerData, "key"
 
   return {
     origin: [ox, oy], box, areas, patches, lods, ringPos: ringPos.slice(0, nRing),
-    ...(caps ? { globe: cuts.map(c => globeLod(c.lod, c.segs, ox, oy)), caps } : {}),
+    ...(caps ? {
+      globe: cuts.map(c => globeLod(c.lod, c.segs, ox, oy, box, all.map(a => a.flag?.globe ?? null))),
+      caps, frame: layerFrame(full.slice(0, nAreas).flat()),
+    } : {}),
   }
 }

@@ -1,6 +1,6 @@
 // Flag Map: the shapes the worker hands the screen (src/flagmap/worker.ts) and
 // the properties scripts/flagmap/geo.mjs writes on every area.
-import type { GlobeLod } from "./globe"
+import type { GlobeLod, GlobeRect } from "./globe"
 
 export type Box = [number, number, number, number] // minX, minY, maxX, maxY in map units
 
@@ -27,7 +27,11 @@ export interface AreaData {
   kids: string | null
   box: Box
   label: [number, number] | null
-  flag: { url: string; aspect: number; rects: [number, number, number, number][]; credit: string[] | null } | null
+  flag: {
+    url: string; aspect: number; rects: [number, number, number, number][]; credit: string[] | null
+    /** On a globe: per landmass, its own plane and the flag's rectangle there (globe.ts → globeFlagRects). */
+    globe?: GlobeRect[]
+  } | null
   /** Hit-testing: per polygon, its rings as [first vertex, vertex count] in ringPos. */
   polys: [number, number][][]
   /** A patch's: the id of the level's area it shows through. */
@@ -60,8 +64,10 @@ export interface LayerData {
   patches: AreaData[]
   lods: Lod[]               // finest first
   ringPos: Float32Array     // x, y of every ring, at full detail, for hit-testing
-  /** The first level on a globe (globe.ts): its mesh per level of detail, as `lods`… */
+  /** On a globe (globe.ts): the level's mesh per level of detail, as `lods`… */
   globe?: GlobeLod[]
-  /** …and each area's, then patch's, cap of the sphere: x, y, z, half-angle. */
-  caps?: Float32Array
+  /** …each area's, then patch's, cap of the sphere: x, y, z, half-angle… */
+  caps?: Float64Array
+  /** …and where the globe looks to show the level whole (globe.ts → layerFrame): lon, lat, half width, half height (radii). */
+  frame?: [number, number, number, number]
 }

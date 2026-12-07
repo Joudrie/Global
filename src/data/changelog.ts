@@ -9,6 +9,16 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-07",
+    title: "Flag Map: every level on the globe",
+    items: [
+      "Tap a country on the Flag Map globe and it now zooms in on the globe itself, with its states, provinces and regions drawn on it in their flags, and deeper still to counties, towns and municipalities. Back or the path at the top zooms back out.",
+      "Flags sit upright and centred on their land on the globe, even near the poles: Russia, Canada and Greenland no longer look skewed.",
+      "A new Map / Globe switch next to Fill / Label puts the flat map back at any level, on the same place. Your phone remembers which you picked.",
+      "Smoother zooming: pinch zooms around your fingers, a mouse wheel glides, and a flick no longer coasts on after you've stopped.",
+    ],
+  },
+  {
+    date: "2026-12-07",
     title: "Flag Map: the world on a globe",
     items: [
       "Flag Map's first screen is now a globe of flags. It turns slowly until you touch it; drag to spin it, pinch to zoom, and tap a country to go into its states, provinces and towns.",

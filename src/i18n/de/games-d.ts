@@ -1213,6 +1213,8 @@ const part: PackPart = {
   "Show flags": "Flaggen zeigen",
   "Fill": "Füllen",
   "Label": "Namen",
+  "Map or globe": "Karte oder Globus",
+  "Globe": "Globus",
   "Flag of {place}": "Flagge: {place}",
   "No flag on record": "Keine Flagge bekannt",
   "Map data": "Kartendaten",

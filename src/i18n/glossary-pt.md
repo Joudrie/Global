@@ -141,7 +141,7 @@ in the dictionary.
 | The Peel | Raspadinha | a scratch card; scratching = raspar |
 | Tile Flipper | Mosaico | a tile = peça |
 | Flag Identifier | Identificador de bandeiras | |
-| Flag Map | Mapa de bandeiras | Modes: Fill = “Preencher”, Label = “Nomes”; county and town names stay as the Census writes them |
+| Flag Map | Mapa de bandeiras | Modes: Fill = “Preencher”, Label = “Nomes”; views: Map = “Mapa”, Globe = “Globo”; county and town names stay as the Census writes them |
 | Explore flags (Explore) | Explorar bandeiras | refer to it as “Explorar bandeiras” |
 | Build the Flag | Monte a bandeira | |
 | Sketch the Flag | Desenhe a bandeira | |
