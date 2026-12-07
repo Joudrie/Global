@@ -394,6 +394,20 @@ const part: PackPart = {
     // {n} is already written out ("8,3"): RAE's abbreviation, right for 1 too
     "{n} million": "{n}\u00a0mill.",
 
+    // Local flags (CodexLocalFlags, test site only): the US entry's "Regional flags" drill-down.
+    // County and town names stay as the Census writes them.
+    "Regional flags": "Banderas regionales",
+    "{states} · {place}: {counties}, {towns}": "{states} · {place}: {counties}, {towns}",
+    "{n} states and D.C.": { one: "{n} estado y D.C.", other: "{n} estados y D.C." },
+    "{n} counties": { one: "{n} condado", other: "{n} condados" },
+    "{n} towns": { one: "{n} municipio", other: "{n} municipios" },
+    "These flags couldn’t load. Check your connection.": "No se pudieron cargar estas banderas. Revisa tu conexión.",
+    "Filter by name…": "Filtrar por nombre…",
+    "Filter by name": "Filtrar por nombre",
+    "{n} town flags": { one: "{n} bandera municipal", other: "{n} banderas municipales" },
+    "+ {n} without a flag on record": "+ {n} sin bandera conocida",
+    "Show on Flag Map": "Ver en el Mapa de banderas",
+
     // ── Quest log, the achievement toast and the achievements (data/achievements.ts) ──
     "{n} of {total} achievements done": "{n} de {total} logros conseguidos",
     "Every achievement and how close you are. They fill in as you play; none of them is required.":

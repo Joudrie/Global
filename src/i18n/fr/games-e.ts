@@ -452,6 +452,20 @@ const part: PackPart = {
     // « millions »: M, as French infographics write it ("2,1 M").
     "{n} million": "{n} M",
 
+    // Local flags (CodexLocalFlags, test site only): the US entry's "Regional flags" drill-down.
+    // County and town names stay as the Census writes them.
+    "Regional flags": "Drapeaux régionaux",
+    "{states} · {place}: {counties}, {towns}": "{states} · {place}\u00a0: {counties}, {towns}",
+    "{n} states and D.C.": { one: "{n}\u00a0État et D.C.", other: "{n}\u00a0États et D.C." },
+    "{n} counties": { one: "{n}\u00a0comté", other: "{n}\u00a0comtés" },
+    "{n} towns": { one: "{n}\u00a0commune", other: "{n}\u00a0communes" },
+    "These flags couldn’t load. Check your connection.": "Impossible de charger ces drapeaux. Vérifie ta connexion.",
+    "Filter by name…": "Filtrer par nom…",
+    "Filter by name": "Filtrer par nom",
+    "{n} town flags": { one: "{n}\u00a0drapeau communal", other: "{n}\u00a0drapeaux communaux" },
+    "+ {n} without a flag on record": "+\u00a0{n} sans drapeau connu",
+    "Show on Flag Map": "Voir sur la Carte des drapeaux",
+
     // ── Quest log, the achievement toast and the achievements (data/achievements.ts) ──
     "{n} of {total} achievements done": "{n} succès débloqués sur {total}",
     "Every achievement and how close you are. They fill in as you play; none of them is required.":

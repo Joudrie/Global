@@ -1400,8 +1400,12 @@ test('a mouse wheel zooms; a trackpad\'s two-finger scroll pans', () => {
 
 test('Flag Map never moves the camera on its own: only the first view is fitted, and a tap moves it only to glide the globe in', () => {
   const src = read('src/flagmap/engine.ts')
-  assert.equal(src.match(/this\.fitCam\(/g)?.length, 1, 'fitCam is called once, by start()')
+  // The first view is fitted: the world's, and a deep link's (openPath: a place asked for, local flags on the test site).
+  assert.equal(src.match(/this\.fitCam\(/g)?.length, 2, 'fitCam is called twice: by start() and by openPath()')
   assert.ok(src.indexOf('this.fitCam(') > src.indexOf('async start()') && src.indexOf('this.fitCam(') < src.indexOf('setMode(m: Mode)'), 'in start()')
+  const second = src.indexOf('this.fitCam(', src.indexOf('this.fitCam(') + 1)
+  assert.ok(second > src.indexOf('async openPath(') && second < src.indexOf('depth() {'), 'in openPath()')
+  assert.equal(read('src/components/FlagMapScreen.tsx').match(/\.openPath\(/g)?.length, 1, 'openPath is called once, as the map opens')
   // The one camera move a tap makes: going down on the globe, it glides in to show the new level…
   assert.equal(src.match(/this\.flyInto\(/g)?.length, 1, 'flyInto is called once…')
   assert.match(src, /if \(this\.isGlobe\(\)\) this\.flyInto\(this\.top\(\)\)/, '…by down(), only on the globe')
@@ -1480,4 +1484,18 @@ test('Flag Map is a tool on Play, next to Flag Studio', async () => {
   for (const id of ['us', 'ca', 'mx', 'br', 'ar', 'gb', 'fr', 'de', 'it', 'es', 'ru', 'ng', 'za', 'eg', 'cd', 'cn', 'in', 'jp', 'id', 'sa', 'kz']) assert.ok(flags.has('/' + MANIFEST[id].file), id)
   for (const f of flags) assert.ok(fs.existsSync(path.join(ROOT, 'public', f)), f)
   assert.ok(read('src/data/flagMapPoster.ts').length < 21000, 'the tile art stays small (four continents: about 7 KB as sent)')
+})
+
+test('a deep link opens Flag Map on a place: a path of plain area ids, taken once; read only where local flags are on', async () => {
+  const { parseAt, setFlagMapAt, takeFlagMapAt } = await import(path.join(ROOT, 'src/flagmap/deepLink.ts'))
+  assert.deepEqual(parseAt('us/33/33001/3300128740'), ['us', '33', '33001', '3300128740'])
+  assert.deepEqual(parseAt('MX-JAL'), ['MX-JAL'])
+  for (const bad of [null, '', 'us//33', 'us/<b>', 'a/b/c/d/e/f/g/h/i', 'x'.repeat(130)]) assert.equal(parseAt(bad), null, String(bad))
+  setFlagMapAt('us/33')
+  assert.deepEqual(takeFlagMapAt(), ['us', '33'])
+  assert.equal(takeFlagMapAt(), null, 'once')
+  const { LOCAL_FLAGS_TEST } = await import(path.join(ROOT, 'src/features.ts'))
+  assert.equal(LOCAL_FLAGS_TEST(), false, 'off without the test site or dev')
+  assert.match(read('src/App.tsx'), /const FLAGMAP_AT = LOCAL_FLAGS_TEST\(\) \?/, 'App reads ?at= only where local flags are on')
+  assert.match(read('src/components/CodexCountry.tsx'), /flag\.code === 'US' && LOCAL_FLAGS_TEST\(\)/, 'the Codex line shows only where local flags are on')
 })

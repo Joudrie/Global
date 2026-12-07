@@ -247,6 +247,7 @@ const BATCH_E = [
   'src/components/CodexHistory.tsx',
   'src/components/CodexCities.tsx',
   'src/components/CodexArms.tsx',
+  'src/components/CodexLocalFlags.tsx',         // test site only (src/features.ts); county and town names stay as the Census writes them
   'src/components/MegaCodexScreen.tsx',
   'src/components/AchievementsScreen.tsx',
   'src/components/AchievementToast.tsx',

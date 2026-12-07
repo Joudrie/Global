@@ -379,6 +379,20 @@ const part: PackPart = {
     "Population {n}": "Einwohner: {n}",
     "{n} million": "{n} Mio.",
 
+    // Local flags (CodexLocalFlags, test site only): the US entry's "Regional flags" drill-down.
+    // County and town names stay as the Census writes them.
+    "Regional flags": "Regionalflaggen",
+    "{states} · {place}: {counties}, {towns}": "{states} · {place}: {counties}, {towns}",
+    "{n} states and D.C.": { one: "{n} Bundesstaat und D.C.", other: "{n} Bundesstaaten und D.C." },
+    "{n} counties": { one: "{n} County", other: "{n} Countys" },
+    "{n} towns": { one: "{n} Gemeinde", other: "{n} Gemeinden" },
+    "These flags couldn’t load. Check your connection.": "Die Flaggen ließen sich nicht laden. Prüf deine Verbindung.",
+    "Filter by name…": "Nach Namen filtern …",
+    "Filter by name": "Nach Namen filtern",
+    "{n} town flags": { one: "{n} Gemeindeflagge", other: "{n} Gemeindeflaggen" },
+    "+ {n} without a flag on record": "+ {n} ohne bekannte Flagge",
+    "Show on Flag Map": "Auf der Flaggenkarte zeigen",
+
     // ── Quest log, the achievement toast and the achievements (data/achievements.ts) ──
     "{n} of {total} achievements done": "{n} von {total} Erfolgen erreicht",
     "Every achievement and how close you are. They fill in as you play; none of them is required.":

@@ -7,6 +7,7 @@ import { countryName, regionName, cityName, placeName } from "../i18n/places"
 import { FlagMapEngine } from "../flagmap/engine"
 import { projectionFor, PROJECTION_KEY, type Projection } from "../flagmap/globe"
 import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
+import { takeFlagMapAt } from "../flagmap/deepLink"
 
 /**
  * Flag Map: the whole world (the Americas, Europe, Africa, Asia, Oceania and
@@ -113,7 +114,14 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
     ro.observe(wrap.current)
     const r = wrap.current.getBoundingClientRect()
     e.resize(r.width, r.height)
-    void e.start().then(() => setReady(true))
+    void e.start().then(() => {
+      setReady(true)
+      // Asked for a place (the Codex's "Show on Flag Map", a ?play=flagmap&at= link: flagmap/deepLink.ts)?
+      // Taken by the engine in use only (React's StrictMode makes one and drops it first).
+      if (engine.current !== e) return
+      const at = takeFlagMapAt()
+      if (at) void e.openPath(at)
+    })
     if (import.meta.env.DEV || new URLSearchParams(window.location.search).has("fmprobe")) {
       (window as unknown as { __flagMap?: FlagMapEngine }).__flagMap = e
     }

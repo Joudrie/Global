@@ -3,7 +3,8 @@ import type { ReactNode } from "react"
 import Onboarding, { hasOnboarded, markOnboarded } from "./components/Onboarding"
 import MainTabs from "./components/MainTabs"
 import { REGISTRY, ABROAD_LINK_KINDS, currentId } from "./ui/registry"
-import { CONNECTIONS_ENABLED, DESIGN_BRIEF_ENABLED, FLAGLE_ENABLED } from "./features"
+import { CONNECTIONS_ENABLED, DESIGN_BRIEF_ENABLED, FLAGLE_ENABLED, LOCAL_FLAGS_TEST } from "./features"
+import { setFlagMapAt } from "./flagmap/deepLink"
 import type { AbroadKind, TabKey } from "./ui/registry"
 import { T } from "./ui/tokens"
 import { GameContext } from "./ui/gameContext"
@@ -197,6 +198,13 @@ const SHARED_DESIGN = (() => {
 const BRIEF_LINK = DESIGN_BRIEF_ENABLED && (() => {
   try { const q = new URLSearchParams(window.location.search); return q.get("brief") === "1" && q.get("play")?.toLowerCase() === "flagstudio" } catch { return false }
 })()
+
+// ?play=flagmap&at=us/33/33001/3300128740 opens Flag Map on that place (local
+// flags, test site only: src/features.ts → LOCAL_FLAGS_TEST). Read before the
+// address is tidied.
+const FLAGMAP_AT = LOCAL_FLAGS_TEST() ? (() => {
+  try { return new URLSearchParams(window.location.search).get("at") } catch { return null }
+})() : null
 
 // A profile link: globalio.app/?u=username opens that player's profile (only
 // while profiles are shown, see src/accounts.ts). Read before the address is tidied.
@@ -509,7 +517,10 @@ export default function App() {
     if (link === "daily") startDaily()
     else if (link === "quickplay") startQuickPlay()
     else if (link === "reversequiz") startReverseQuiz()
-    else setScreen(link ? link as Screen : "home")
+    else {
+      if (link === "flagmap" && FLAGMAP_AT) setFlagMapAt(FLAGMAP_AT)
+      setScreen(link ? link as Screen : "home")
+    }
   }, [startDaily, startQuickPlay, startReverseQuiz])
 
   // Open straight onto the dashboard (or a ?play= deep link) before the first

@@ -220,7 +220,7 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
         )}
         {tab === "codex" && (
           <Suspense fallback={<div style={{ padding: 48, textAlign: "center", color: T.dim, fontSize: 13 }}>{t("Opening the Codex…")}</div>}>
-            <CodexScreenLazy embedded initialCode={codexCode} />
+            <CodexScreenLazy embedded initialCode={codexCode} onOpenFlagMap={() => onNavigate("flagmap")} />
           </Suspense>
         )}
         {tab === "you" && <YouTab state={state} onNavigate={onNavigate} onSetUsername={onSetUsername} onOpenPlayer={onOpenPlayer} />}

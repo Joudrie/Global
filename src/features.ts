@@ -34,3 +34,20 @@ export const SWITCHED_OFF_GAMES: readonly string[] = [
   ...(FLAGLE_ENABLED ? [] : ["flagle"]),
   ...(CONNECTIONS_ENABLED ? [] : ["connections"]),
 ]
+
+/** Local flags, a test-site prototype: in the Codex, the United States entry
+ *  gets a "Regional flags" line that opens a drill-down of flag grids (the
+ *  states, then New Hampshire's counties, then a county's towns, then a town's
+ *  card with "Show on Flag Map"), read from Flag Map's own data
+ *  (components/CodexLocalFlags.tsx), and Flag Map takes ?play=flagmap&at=…
+ *  links (flagmap/deepLink.ts). On only in the test-site build (served under
+ *  /Global/) and in dev; ?localflags=1 / ?localflags=0 force it either way.
+ *  Off, globalio.app shows no change at all. Read once, as the page opens. */
+const LOCAL_FLAGS = (() => {
+  try {
+    const q = new URLSearchParams(window.location.search).get("localflags")
+    if (q === "1" || q === "0") return q === "1"
+    return import.meta.env.DEV || import.meta.env.BASE_URL === "/Global/"
+  } catch { return false } // no window or no Vite (the tests)
+})()
+export function LOCAL_FLAGS_TEST(): boolean { return LOCAL_FLAGS }
