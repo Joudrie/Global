@@ -1,32 +1,46 @@
-// Flag Map's globe: the first level ("The World") drawn on a sphere. Pure, so
-// scripts/flagmap.test.mjs can check it; the worker (build.ts) cuts the sphere's
-// mesh with it and the engine (engine.ts) turns, zooms and taps it.
+// Flag Map's globe: every level drawn on a sphere. Pure, so
+// scripts/flagmap.test.mjs can check it; the worker (build.ts) cuts each
+// level's sphere mesh with it and the engine (engine.ts) turns, zooms and taps it.
 //
 // The map's data is projected to Equal Earth (scripts/flagmap/match.mjs →
 // equalEarth: MAP_SCALE map units per radian, y down). The globe inverts it
 // (Newton's method, as d3-geo's geoEqualEarthRaw.invert does) to longitude and
 // latitude, then to the unit sphere. A piece carried past ±180° (Chukotka, the
 // Aleutians, Fiji's Lau Islands) just carries on round: a globe has no seam.
+// Long edges are cut (MAX_EDGE on the map, MAX_CHORD on the sphere), so big
+// shapes (Russia, Canada, Antarctica) hug the sphere.
 //
-// Every vertex keeps its Equal Earth position too, as the flag's texture
-// coordinate, so a flag drapes over its country exactly as it does on the flat
-// map (fit.ts's rectangles are in the same map units). Long edges are cut in
-// the projected plane (MAX_EDGE), so big shapes (Russia, Canada, Antarctica)
-// hug the sphere and their texture stays as on the flat map.
+// Flags: on the flat map a flag is glued through its Equal Earth position
+// (fit.ts), which on a sphere leans and stretches it near the poles. On the
+// globe each landmass has a plane of its own instead (localOf): the sphere seen
+// from straight above the middle of its main body, north up, which is what the
+// globe shows when that landmass faces you. fit.ts's rules place the flag there
+// (stripes stretched to the main body's box, any other flag covering it at its
+// own proportions, centred), and each vertex gets its texture coordinate from
+// that plane, so a flag stands upright and centred on its land.
+//
+// Precision: a town can fill the screen on a globe millions of pixels across,
+// finer than float32 can place a point of the unit sphere. So the mesh is cut
+// into chunks, each with its own origin (the middle of its cap); a vertex keeps
+// only its offset from that origin, and the engine turns each origin (in
+// doubles) before adding the turned offset on the GPU. Each chunk's cap also
+// lets the engine skip what is round the back or off the screen.
 //
 // The view: the point facing you (lon, lat: north always up) and the globe's
 // radius in CSS px; drawn orthographically, the back hemisphere hidden.
 import type { Lod } from "./types"
+import { flagRects, mainBox, type Band } from "./fit"
 
-/** The world on a globe (engine.ts), everywhere (globalio.app, the test site,
- *  development). `?globe=0` shows the flat world, `?globe=1` the globe, for
- *  testing. `base` and `dev` are kept for the call site. */
-export function globeWanted(base: string, search: string, dev: boolean): boolean {
+/** Flat map or globe: the player's choice on this device, remembered under
+ *  PROJECTION_KEY; the globe until they pick. `?globe=1` / `?globe=0` force it
+ *  (for testing; the app keeps them when it tidies a ?play= link). */
+export type Projection = "globe" | "map"
+export const PROJECTION_KEY = "globalio_flagmap_view"
+export function projectionFor(search: string, saved: string | null): Projection {
   const q = new URLSearchParams(search).get("globe")
-  if (q === "1") return true
-  if (q === "0") return false
-  void base; void dev
-  return true
+  if (q === "1") return "globe"
+  if (q === "0") return "map"
+  return saved === "map" ? "map" : "globe"
 }
 
 /** Map units per radian (scripts/flagmap/match.mjs → MAP_SCALE). */
@@ -78,7 +92,7 @@ export const mapToSphere = (mx: number, my: number) => { const [lon, lat] = eeIn
 export interface View { lon: number; lat: number; r: number } // the point facing you (radians); radius, CSS px
 
 /** The rotation that brings the view's point to face you, as rows: p' = R p. */
-export function rotation(v: View): number[] {
+export function rotation(v: { lon: number; lat: number }): number[] {
   const so = Math.sin(v.lon), co = Math.cos(v.lon), sa = Math.sin(v.lat), ca = Math.cos(v.lat)
   return [co, 0, -so, -sa * so, ca, -sa * co, ca * so, sa, ca * co]
 }
@@ -140,26 +154,163 @@ export function viewCap(v: View, w: number, h: number): [number, number, number,
   const [x, y, z] = toSphere(v.lon, v.lat)
   return [x, y, z, half >= v.r ? Math.PI / 2 : Math.asin(half / v.r)]
 }
-/** Whether a cap ([x, y, z, half-angle]) can be seen in a view's cap. */
+/** Whether a cap ([x, y, z, half-angle], at `ai` in `a`) can be seen in a view's cap.
+ *  Measured as an angle (atan2 of the cross and dot products), which stays exact
+ *  for the tiny caps of a town seen from close up. */
 export function capsMeet(a: ArrayLike<number>, ai: number, b: ArrayLike<number>): boolean {
-  const d = a[ai] * b[0] + a[ai + 1] * b[1] + a[ai + 2] * b[2]
   const lim = a[ai + 3] + b[3]
-  return lim >= Math.PI || d >= Math.cos(lim)
+  if (lim >= Math.PI) return true
+  const ax = a[ai], ay = a[ai + 1], az = a[ai + 2]
+  const d = ax * b[0] + ay * b[1] + az * b[2]
+  const cx = ay * b[2] - az * b[1], cy = az * b[0] - ax * b[2], cz = ax * b[1] - ay * b[0]
+  return Math.atan2(Math.hypot(cx, cy, cz), d) <= lim
+}
+
+/** Map units per radian of the sphere at (lon, lat) on the flat map: the
+ *  geometric mean of Equal Earth's scale east and north there, so a flat
+ *  camera's scale (CSS px per map unit) times this is the globe's radius
+ *  (CSS px) that shows the place at the same size. */
+export function eeScale(lon: number, lat: number): number {
+  const h = 1e-5, c = Math.max(1e-6, Math.cos(lat))
+  const la = Math.max(-Math.PI / 2 + 2 * h, Math.min(Math.PI / 2 - 2 * h, lat))
+  const [x0, y0] = eeForward(lon, la)
+  const [xe, ye] = eeForward(lon + h / c, la)
+  const [xn, yn] = eeForward(lon, la + h)
+  return Math.sqrt((Math.hypot(xe - x0, ye - y0) / h) * (Math.hypot(xn - x0, yn - y0) / h))
+}
+
+// ── a landmass's own plane, for its flag ────────────────────────────────────
+/** A point of the unit sphere in the plane of a view (`R`, rotation()):
+ *  orthographic, as the globe shows it, in map units (MAP_SCALE a radius), y
+ *  down. Round the back (more than 90° from the middle) it carries on outward
+ *  (2 − sin c from the middle, for c from it) rather than folding back. */
+export function localOf(R: number[], p: ArrayLike<number>): [number, number] {
+  const [x, y, z] = rotate(R, p)
+  if (z >= 0) return [MAP_SCALE * x, -MAP_SCALE * y]
+  const ro = Math.hypot(x, y)
+  if (ro < 1e-12) return [0, -2 * MAP_SCALE]
+  const k = (2 - ro) / ro
+  return [MAP_SCALE * x * k, -MAP_SCALE * y * k]
+}
+/** Longitude and latitude → the plane seen from straight above (lon0, lat0), north up (localOf). */
+export function localForward(lon0: number, lat0: number, lon: number, lat: number): [number, number] {
+  return localOf(rotation({ lon: lon0, lat: lat0 }), toSphere(lon, lat))
+}
+/** The plane seen from above (lon0, lat0) → longitude and latitude: localForward's inverse. */
+export function localInverse(lon0: number, lat0: number, X: number, Y: number): [number, number] {
+  const x = X / MAP_SCALE, y = -Y / MAP_SCALE
+  const rho = Math.hypot(x, y)
+  let q: [number, number, number]
+  if (rho <= 1) q = [x, y, Math.sqrt(Math.max(0, 1 - rho * rho))]
+  else {
+    const ro = Math.max(0, 2 - rho), k = ro / rho
+    q = [x * k, y * k, -Math.sqrt(Math.max(0, 1 - ro * ro))]
+  }
+  const R = rotation({ lon: lon0, lat: lat0 })
+  // The inverse of a rotation is its transpose.
+  const px = R[0] * q[0] + R[3] * q[1] + R[6] * q[2], py = R[1] * q[0] + R[4] * q[1] + R[7] * q[2], pz = R[2] * q[0] + R[5] * q[1] + R[8] * q[2]
+  return [Math.atan2(px, pz), Math.asin(Math.max(-1, Math.min(1, py)))]
+}
+
+type Pt = ArrayLike<number>
+type Poly = Pt[][]
+/** A landmass's flag on the globe: the middle of its plane (longitude,
+ *  latitude: the middle of its main body on the flat map, fit.ts → mainBox)
+ *  and the flag's rectangle there (x, y, w, h in that plane's map units). */
+export type GlobeRect = [number, number, number, number, number, number]
+
+/** Each landmass's flag on the globe, for an area whose polygons (in map
+ *  units) are `polys`, in landmasses `groups`: its plane is the sphere seen from
+ *  above the middle of its main body, north up (localOf), and its rectangle is
+ *  placed there by fit.ts's rules, as on the flat map. */
+export function globeFlagRects(polys: Poly[], groups: number[], aspect: number, band: Band | null = null): GlobeRect[] {
+  const n = Math.max(0, ...groups.map(g => g + 1))
+  const out: GlobeRect[] = []
+  for (let g = 0; g < n; g++) {
+    const mine = polys.filter((_, i) => (groups[i] ?? 0) === g)
+    const box = mainBox(mine)
+    if (!(box[0] <= box[2] && box[1] <= box[3])) { out.push([0, 0, 0, 0, 0, 0]); continue }
+    const [lon0, lat0] = eeInverse((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+    const R = rotation({ lon: lon0, lat: lat0 })
+    const flat = mine.map(poly => poly.map(ring => Array.from(ring, p => localOf(R, mapToSphere(p[0], p[1])))))
+    const r = flagRects(flat, flat.map(() => 0), aspect, band)[0]
+    out.push([lon0, lat0, r[0], r[1], r[2], r[3]])
+  }
+  return out
+}
+
+/** The land a view of a whole level is framed on: its biggest piece and every
+ *  piece near it, gathered outward (a piece joins once its box is within
+ *  `reach` of the gathered land's size from the gathered land's box). So
+ *  Alaska stays with the lower 48 but Hawaii doesn't, and Tokyo's
+ *  municipalities are framed without the Izu and Ogasawara Islands far to the south. */
+export function mainLand<P extends Poly>(polys: P[], reach = 0.35): P[] {
+  const boxes = polys.map(p => {
+    let b = [Infinity, Infinity, -Infinity, -Infinity], a = 0
+    const r = p[0] ?? []
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      b = [Math.min(b[0], r[i][0]), Math.min(b[1], r[i][1]), Math.max(b[2], r[i][0]), Math.max(b[3], r[i][1])]
+      a += (r[j][0] - r[i][0]) * (r[j][1] + r[i][1])
+    }
+    return { b, a: Math.abs(a) / 2 }
+  })
+  if (!boxes.length) return []
+  let seed = 0
+  boxes.forEach((x, i) => { if (x.a > boxes[seed].a) seed = i })
+  const inside = new Set([seed])
+  let box = boxes[seed].b.slice()
+  for (let grew = true; grew;) {
+    grew = false
+    const d = reach * Math.max(box[2] - box[0], box[3] - box[1])
+    boxes.forEach((x, i) => {
+      if (inside.has(i) || x.b[0] > box[2] + d || x.b[2] < box[0] - d || x.b[1] > box[3] + d || x.b[3] < box[1] - d) return
+      inside.add(i)
+      box = [Math.min(box[0], x.b[0]), Math.min(box[1], x.b[1]), Math.max(box[2], x.b[2]), Math.max(box[3], x.b[3])]
+      grew = true
+    })
+  }
+  return polys.filter((_, i) => inside.has(i))
+}
+
+/** Where the globe looks to show a whole level (going down into it): the
+ *  middle of its main land (mainLand, less `trim` of its area at each side,
+ *  fit.ts → mainBox) seen from straight above, and how far it reaches from
+ *  there, right or left and up or down, in radii: [lon, lat, half width, half height]. */
+export function layerFrame(polys: Poly[], trim = 0.02): [number, number, number, number] {
+  const outer = mainLand(polys.map(p => [p[0] ?? []]))
+  const sph = outer.map(p => Array.from(p[0], q => mapToSphere(q[0], q[1])))
+  const box = mainBox(outer, trim)
+  if (!(box[0] <= box[2] && box[1] <= box[3])) return [0, 0, 1, 1]
+  let [lon, lat] = eeInverse((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+  for (let pass = 0; ; pass++) {
+    const R = rotation({ lon, lat })
+    const b = mainBox(sph.map(ring => [ring.map(p => localOf(R, p))]), trim)
+    if (pass === 1) return [lon, lat, Math.max(-b[0], b[2], 0) / MAP_SCALE, Math.max(-b[1], b[3], 0) / MAP_SCALE]
+    ;[lon, lat] = localInverse(lon, lat, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+  }
 }
 
 /** The globe's mesh at one level of detail. */
 export interface GlobeLod {
-  /** Per vertex: x, y in map units (relative to the layer's origin: the flag's texture), then x, y, z on the unit sphere. */
+  /** Per vertex: the flag's texture coordinates (u, v: 0 to 1 across its rectangle, GlobeRect),
+   *  then x, y, z on the unit sphere, less its chunk's origin (the draw's). */
   pos: Float32Array
   idx: Uint32Array
-  /** As Lod.draws: per area, then per patch, [landmass, first index, index count]. */
-  draws: [number, number, number][][]
-  /** Per border segment's corner: one end, the other end (on the sphere), side (±1), which end (0, 1). */
+  /** Per area, then per patch, its chunks: [landmass, first index, index count, origin x, y, z
+   *  (on the unit sphere: the middle of the chunk's cap), the cap's half-angle]. */
+  draws: number[][][]
+  /** Per border piece's corner: one end, the other end (less the tile's origin), side (±1), which end (0, 1). */
   line: Float32Array
   lineIdx: Uint32Array
-  /** Borders in patches of the sphere, so only those that can be seen are drawn: [first index, count, cap x, y, z, half-angle]. */
+  /** Borders in tiles: [first index, count, origin x, y, z (the middle of its cap), the cap's half-angle]. */
   lineTiles: [number, number, number, number, number, number][]
 }
+
+/** A chunk of the mesh no wider than this (half-angle, radians) needs no cutting:
+ *  from its origin, float32 places its points to a fifth of a pixel at the deepest close-up. */
+export const CHUNK = 0.3
+/** Bigger landmasses (Russia, Canada, Antarctica) are cut into cells this many map units across. */
+export const CELL = 400
 
 function growF(a: Float32Array<ArrayBuffer>, n: number): Float32Array<ArrayBuffer> {
   if (n <= a.length) return a
@@ -193,18 +344,27 @@ export function capOf(pts: ArrayLike<number>, n: number, stride = 3, at = 0): [n
 }
 
 /** The globe's mesh for one level of detail of the flat map: its fill
- *  triangles cut until no edge is longer than `maxEdge` map units, every
- *  vertex put on the sphere, and its borders (`segs`: ax, ay, bx, by in map
- *  units) cut likewise into segments a vertex shader widens on screen. */
-export function globeLod(lod: Lod, segs: ArrayLike<number>, ox: number, oy: number, maxEdge = MAX_EDGE): GlobeLod {
+ *  triangles cut until no edge is longer than `maxEdge` map units (or
+ *  MAX_CHORD on the sphere), every vertex put on the sphere with its flag's
+ *  texture coordinates from its landmass's own plane (`flags`: per area, then
+ *  patch, a GlobeRect per landmass, or null), in chunks with their own origins;
+ *  and its borders (`segs`: ax, ay, bx, by in map units) cut likewise into
+ *  segments a vertex shader widens on screen, in tiles over the level's `box`. */
+export function globeLod(lod: Lod, segs: ArrayLike<number>, ox: number, oy: number, box: ArrayLike<number>, flags: (GlobeRect[] | null)[] = [], maxEdge = MAX_EDGE): GlobeLod {
   const max2 = maxEdge * maxEdge
-  let pos = new Float32Array(Math.max(1024, lod.fillPos.length * 4)), nv = 0
-  let idx = new Uint32Array(Math.max(1024, lod.fillIdx.length * 2)), ni = 0
+  // Every vertex, in doubles: x, y in map units (relative to the origin), x, y, z on the sphere, u, v.
+  let tv = new Float64Array(Math.max(1024, lod.fillPos.length * 8)), nv = 0
+  let frame: { R: number[]; r: GlobeRect } | null = null
   const vertex = (x: number, y: number) => {
-    pos = growF(pos, (nv + 1) * 5)
-    const [sx, sy, sz] = mapToSphere(x + ox, y + oy)
-    const o = nv * 5
-    pos[o] = x; pos[o + 1] = y; pos[o + 2] = sx; pos[o + 3] = sy; pos[o + 4] = sz
+    if ((nv + 1) * 7 > tv.length) { const b = new Float64Array(tv.length * 2); b.set(tv); tv = b }
+    const s = mapToSphere(x + ox, y + oy)
+    const o = nv * 7
+    tv[o] = x; tv[o + 1] = y; tv[o + 2] = s[0]; tv[o + 3] = s[1]; tv[o + 4] = s[2]
+    if (frame) {
+      const [lx, ly] = localOf(frame.R, s), r = frame.r
+      tv[o + 5] = r[4] ? (lx - r[2]) / r[4] : 0
+      tv[o + 6] = r[5] ? (ly - r[3]) / r[5] : 0
+    } else { tv[o + 5] = 0; tv[o + 6] = 0 }
     return nv++
   }
   const nFlat = lod.fillPos.length / 2
@@ -215,7 +375,7 @@ export function globeLod(lod: Lod, segs: ArrayLike<number>, ox: number, oy: numb
     const key = a < b ? a * 4194304 + b : b * 4194304 + a
     let m = mids.get(key)
     if (m === undefined) {
-      m = vertex((pos[a * 5] + pos[b * 5]) / 2, (pos[a * 5 + 1] + pos[b * 5 + 1]) / 2)
+      m = vertex((tv[a * 7] + tv[b * 7]) / 2, (tv[a * 7 + 1] + tv[b * 7 + 1]) / 2)
       mids.set(key, m)
     }
     return m
@@ -223,35 +383,83 @@ export function globeLod(lod: Lod, segs: ArrayLike<number>, ox: number, oy: numb
   // How long an edge is: on the map, or on the sphere scaled to the map's limit, whichever is longer.
   const k2 = max2 / (MAX_CHORD * MAX_CHORD)
   const d2 = (a: number, b: number) => {
-    const p = a * 5, q = b * 5
-    const dx = pos[p] - pos[q], dy = pos[p + 1] - pos[q + 1]
-    const sx = pos[p + 2] - pos[q + 2], sy = pos[p + 3] - pos[q + 3], sz = pos[p + 4] - pos[q + 4]
+    const p = a * 7, q = b * 7
+    const dx = tv[p] - tv[q], dy = tv[p + 1] - tv[q + 1]
+    const sx = tv[p + 2] - tv[q + 2], sy = tv[p + 3] - tv[q + 3], sz = tv[p + 4] - tv[q + 4]
     return Math.max(dx * dx + dy * dy, (sx * sx + sy * sy + sz * sz) * k2)
   }
   // Cut the longest edge in two until every edge is short (T-junctions are left:
   // the gap between a chord and its arc at this length is a hundredth of a pixel).
+  let tris: number[] = []
   const tri = (a: number, b: number, c: number, depth: number) => {
     const ab = d2(a, b), bc = d2(b, c), ca = d2(c, a)
     const m = Math.max(ab, bc, ca)
-    if (m <= max2 || depth > 40) {
-      idx = growU(idx, ni + 3)
-      idx[ni++] = a; idx[ni++] = b; idx[ni++] = c
-      return
-    }
+    if (m <= max2 || depth > 40) { tris.push(a, b, c); return }
     if (m === ab) { const p = mid(a, b); tri(a, p, c, depth + 1); tri(p, b, c, depth + 1) }
     else if (m === bc) { const p = mid(b, c); tri(a, b, p, depth + 1); tri(a, p, c, depth + 1) }
     else { const p = mid(c, a); tri(a, b, p, depth + 1); tri(p, b, c, depth + 1) }
   }
-  const draws = lod.draws.map(list => list.map(([g, start, count]): [number, number, number] => {
-    const first = ni
-    for (let i = start; i < start + count; i += 3) tri(own(lod.fillIdx[i]), own(lod.fillIdx[i + 1]), own(lod.fillIdx[i + 2]), 0)
-    return [g, first, ni - first]
-  }))
 
-  // Borders: each segment cut likewise, filed by where it is on the sphere (a
-  // grid of longitude and latitude), each tile with the cap round it.
-  const GX = 12, GY = 6
-  const tiles: number[][] = Array.from({ length: GX * GY }, () => [])
+  // The output: vertices relative to their chunk's origin.
+  let pos = new Float32Array(Math.max(1024, lod.fillPos.length * 4)), np = 0
+  let idx = new Uint32Array(Math.max(1024, lod.fillIdx.length * 2)), ni = 0
+  let seen = new Int32Array(1024), stamp = new Int32Array(1024), round = 0
+  const capOfTris = (list: number[]): [number, number, number, number] => {
+    const pts = new Float64Array(list.length * 3)
+    list.forEach((v, i) => { pts[i * 3] = tv[v * 7 + 2]; pts[i * 3 + 1] = tv[v * 7 + 3]; pts[i * 3 + 2] = tv[v * 7 + 4] })
+    return capOf(pts, list.length)
+  }
+  /** One chunk: its triangles (temporary vertex indices), written out relative to its cap's middle. */
+  const chunk = (g: number, list: number[], out: number[][]) => {
+    const cap = capOfTris(list)
+    if (seen.length < nv) { seen = new Int32Array(nv * 2); stamp = new Int32Array(nv * 2) }
+    round++
+    const first = ni
+    idx = growU(idx, ni + list.length)
+    for (const v of list) {
+      if (stamp[v] !== round) {
+        stamp[v] = round
+        pos = growF(pos, np + 5)
+        const o = v * 7
+        pos[np] = tv[o + 5]; pos[np + 1] = tv[o + 6]
+        pos[np + 2] = tv[o + 2] - cap[0]; pos[np + 3] = tv[o + 3] - cap[1]; pos[np + 4] = tv[o + 4] - cap[2]
+        seen[v] = np / 5
+        np += 5
+      }
+      idx[ni++] = seen[v]
+    }
+    out.push([g, first, ni - first, cap[0], cap[1], cap[2], cap[3]])
+  }
+  const draws = lod.draws.map((list, di) => {
+    const out: number[][] = []
+    for (const [g, start, count] of list) {
+      const r = flags[di]?.[g] ?? flags[di]?.[0]
+      frame = r ? { R: rotation({ lon: r[0], lat: r[1] }), r } : null
+      tris = []
+      for (let i = start; i < start + count; i += 3) tri(own(lod.fillIdx[i]), own(lod.fillIdx[i + 1]), own(lod.fillIdx[i + 2]), 0)
+      if (!tris.length) continue
+      if (capOfTris(tris)[3] <= CHUNK) { chunk(g, tris, out); continue }
+      // A big landmass: cut into cells of the map, each its own chunk.
+      const cells = new Map<number, number[]>()
+      for (let t = 0; t < tris.length; t += 3) {
+        const a = tris[t] * 7, b = tris[t + 1] * 7, c = tris[t + 2] * 7
+        const cx = Math.floor((tv[a] + tv[b] + tv[c]) / 3 / CELL), cy = Math.floor((tv[a + 1] + tv[b + 1] + tv[c + 1]) / 3 / CELL)
+        const key = (cx + 1000) * 4096 + (cy + 1000)
+        let l = cells.get(key)
+        if (!l) cells.set(key, (l = []))
+        l.push(tris[t], tris[t + 1], tris[t + 2])
+      }
+      for (const l of cells.values()) chunk(g, l, out)
+    }
+    return out
+  })
+
+  // Borders: each segment cut likewise, filed by where it is on the map (a grid
+  // over the level), each tile with the cap round it, which is its origin too.
+  const bw = box[2] - box[0], bh = box[3] - box[1]
+  const G = Math.max(4, Math.min(16, Math.ceil(Math.max(bw, bh) / 300)))
+  const tw = bw / G || 1, th = bh / G || 1
+  const tiles: number[][] = Array.from({ length: G * G }, () => [])
   const pieces: number[] = [] // ax, ay, az, bx, by, bz
   // Cut in two on the map until each piece is short on the map and on the sphere.
   const piece = (x0: number, y0: number, a: number[], x1: number, y1: number, b: number[], depth: number) => {
@@ -261,11 +469,9 @@ export function globeLod(lod: Lod, segs: ArrayLike<number>, ox: number, oy: numb
       piece(xm, ym, m, x1, y1, b, depth + 1)
       return
     }
-    const mx = a[0] + b[0], my = a[1] + b[1], mz = a[2] + b[2]
-    const lon = Math.atan2(mx, mz), lat = Math.atan2(my, Math.hypot(mx, mz))
-    const tx = Math.min(GX - 1, Math.max(0, Math.floor(((lon + Math.PI) / (2 * Math.PI)) * GX)))
-    const ty = Math.min(GY - 1, Math.max(0, Math.floor(((lat + Math.PI / 2) / Math.PI) * GY)))
-    tiles[ty * GX + tx].push(pieces.length / 6)
+    const tx = Math.min(G - 1, Math.max(0, Math.floor(((x0 + x1) / 2 - box[0]) / tw)))
+    const ty = Math.min(G - 1, Math.max(0, Math.floor(((y0 + y1) / 2 - box[1]) / th)))
+    tiles[ty * G + tx].push(pieces.length / 6)
     pieces.push(a[0], a[1], a[2], b[0], b[1], b[2])
   }
   const nSeg = segs.length / 4
@@ -283,12 +489,12 @@ export function globeLod(lod: Lod, segs: ArrayLike<number>, ox: number, oy: numb
   for (const list of tiles) {
     if (!list.length) continue
     const first = k
-    const ends = new Float32Array(list.length * 6)
+    const ends = new Float64Array(list.length * 6)
     list.forEach((pi, j) => { for (let e = 0; e < 6; e++) ends[j * 6 + e] = pieces[pi * 6 + e] })
     const cap = capOf(ends, list.length * 2)
     for (const pi of list) {
       for (const [side, end] of [[1, 0], [-1, 0], [1, 1], [-1, 1]]) {
-        for (let e = 0; e < 6; e++) line[v++] = pieces[pi * 6 + e]
+        for (let e = 0; e < 6; e++) line[v++] = pieces[pi * 6 + e] - cap[e % 3]
         line[v++] = side; line[v++] = end
       }
       lineIdx[k++] = q; lineIdx[k++] = q + 1; lineIdx[k++] = q + 2
@@ -297,5 +503,5 @@ export function globeLod(lod: Lod, segs: ArrayLike<number>, ox: number, oy: numb
     }
     lineTiles.push([first, k - first, cap[0], cap[1], cap[2], cap[3]])
   }
-  return { pos: pos.slice(0, nv * 5), idx: idx.slice(0, ni), draws, line, lineIdx, lineTiles }
+  return { pos: pos.slice(0, np), idx: idx.slice(0, ni), draws, line, lineIdx, lineTiles }
 }

@@ -1261,6 +1261,8 @@ const part: PackPart = {
   "Show flags": "Afficher les drapeaux",
   "Fill": "Remplir",
   "Label": "Noms",
+  "Map or globe": "Carte ou globe",
+  "Globe": "Globe",
   "Flag of {place}": "Drapeau : {place}",
   "No flag on record": "Aucun drapeau connu",
   "Map data": "Données cartographiques",

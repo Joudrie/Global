@@ -5,7 +5,7 @@ import { BackButton } from "./ui"
 import { t, punct } from "../i18n"
 import { countryName, regionName, cityName, placeName } from "../i18n/places"
 import { FlagMapEngine } from "../flagmap/engine"
-import { globeWanted } from "../flagmap/globe"
+import { projectionFor, PROJECTION_KEY, type Projection } from "../flagmap/globe"
 import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
 
 /**
@@ -22,8 +22,12 @@ import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
  * Region's governorates, a Marshallese chain's atolls); zoom out well past
  * where you came in (pinch, wheel, −), the breadcrumb or Back to go up.
  * The map is yours to move: drag, scroll or zoom anywhere over the whole map
- * at any level, and a tap, the breadcrumb or Back change only which level is
- * shown, at once, never where the map is (only the first view is fitted).
+ * at any level. The world is a globe until the player picks the flat map
+ * (Map / Globe, beside Fill / Label, remembered on this device); every level
+ * is shown on either. On the flat map a tap, the breadcrumb or Back change
+ * only which level is shown, at once, never where the map is (only the first
+ * view is fitted); on the globe, going down glides in to show the new level
+ * and going up by the breadcrumb or Back glides back out.
  * Not a game: no score. The map is drawn by src/flagmap/engine.ts (WebGL);
  * its data is public/flagmap/ (scripts/flagmap/).
  */
@@ -35,6 +39,12 @@ const A = T.cyan
 
 function savedMode(): Mode {
   try { return localStorage.getItem(MODE_KEY) === "label" ? "label" : "fill" } catch { return "fill" }
+}
+/** The globe or the flat map: `?globe=` (testing), else the choice saved on this device, else the globe. */
+function savedProjection(): Projection {
+  let saved: string | null = null
+  try { saved = localStorage.getItem(PROJECTION_KEY) } catch { /* ignore */ }
+  return projectionFor(window.location.search, saved)
 }
 
 /** An area's name in the player's language: the countries and territories
@@ -69,6 +79,7 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
   const labels = useRef<HTMLCanvasElement>(null)
   const engine = useRef<FlagMapEngine | null>(null)
   const [mode, setMode] = useState<Mode>(savedMode)
+  const [projection, setProjection] = useState<Projection>(savedProjection)
   const [depth, setDepth] = useState(0)
   const [crumbs, setCrumbs] = useState<Crumb[]>([])
   const [card, setCard] = useState<CardInfo | null>(null)
@@ -94,7 +105,7 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
       card: setCard,
       busy: setBusy,
       failed: () => setFailed(true),
-    }, { globe: globeWanted(import.meta.env.BASE_URL, window.location.search, import.meta.env.DEV) })
+    }, { globe: savedProjection() === "globe" })
     e.labelName = a => areaName(a.id, a.name, a.en)
     e.setMode(savedMode())
     engine.current = e
@@ -172,6 +183,12 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
     engine.current?.setMode(m)
     try { localStorage.setItem(MODE_KEY, m) } catch { /* ignore */ }
   }
+  const pickProjection = (p: Projection) => {
+    setProjection(p)
+    setCard(null)
+    void engine.current?.setGlobe(p === "globe")
+    try { localStorage.setItem(PROJECTION_KEY, p) } catch { /* ignore */ }
+  }
 
   const trail: { name: string; depth: number }[] = [{ name: t("The World"), depth: 0 }, ...crumbs.map(c => ({ name: areaName(c.id, c.name, c.en), depth: c.depth }))]
 
@@ -229,23 +246,36 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
           </div>
         )}
 
-        {/* Fill or Label, remembered on this device. */}
-        <div role="group" aria-label={t("Show flags")}
-          style={{ position: "absolute", right: 12, bottom: card ? undefined : 12, top: card ? 12 : undefined, display: "flex", padding: 4, gap: 4, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, boxShadow: `0 2px 8px -4px ${tint(T.text, 0.4)}` }}>
-          {(["fill", "label"] as const).map(m => {
-            const on = mode === m
-            return (
-              <button key={m} onClick={() => pickMode(m)} aria-pressed={on}
-                style={{ minHeight: 36, minWidth: 56, padding: "4px 12px", borderRadius: 999, border: 0, cursor: "pointer", fontSize: 13, fontWeight: 700,
-                  background: on ? ink(A, T.onAccent) : "transparent", color: on ? T.onAccent : T.muted }}>
-                {m === "fill" ? t("Fill") : t("Label")}
-              </button>
-            )
-          })}
+        {/* The globe or the flat map, and Fill or Label: each remembered on this device.
+            Side by side where they fit; on a narrow phone, one above the other. */}
+        <div style={{ position: "absolute", right: 12, left: 12, bottom: card ? undefined : 12, top: card ? 12 : undefined, display: "flex", flexWrap: card ? "wrap" : "wrap-reverse", justifyContent: "flex-end", gap: 8, pointerEvents: "none" }}>
+          <Toggle label={t("Show flags")} value={mode} onPick={pickMode}
+            options={[["fill", t("Fill")], ["label", t("Label")]]} />
+          <Toggle label={t("Map or globe")} value={projection} onPick={pickProjection}
+            options={[["map", t("Map")], ["globe", t("Globe")]]} />
         </div>
 
         {card && <AreaCard card={card} onClose={() => setCard(null)} />}
       </div>
+    </div>
+  )
+}
+
+/** A small two-way switch (Fill / Label, Map / Globe): pill buttons, the one in use filled. */
+function Toggle<V extends string>({ label, value, options, onPick }: { label: string; value: V; options: [V, string][]; onPick: (v: V) => void }) {
+  return (
+    <div role="group" aria-label={label}
+      style={{ display: "flex", padding: 4, gap: 4, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, boxShadow: `0 2px 8px -4px ${tint(T.text, 0.4)}`, pointerEvents: "auto" }}>
+      {options.map(([v, text]) => {
+        const on = value === v
+        return (
+          <button key={v} onClick={() => onPick(v)} aria-pressed={on}
+            style={{ minHeight: 36, minWidth: 56, padding: "4px 12px", borderRadius: 999, border: 0, cursor: "pointer", fontSize: 13, fontWeight: 700,
+              background: on ? ink(A, T.onAccent) : "transparent", color: on ? T.onAccent : T.muted }}>
+            {text}
+          </button>
+        )
+      })}
     </div>
   )
 }

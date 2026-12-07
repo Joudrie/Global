@@ -1,6 +1,7 @@
 // Flag Map's worker: fetches one level's TopoJSON and cuts it into what the
 // GPU draws and what taps are tested against (build.ts), off the main thread
-// so a pinch never stutters.
+// so a pinch never stutters. With `globe`, the level's globe mesh too (only
+// while the globe is shown).
 import type { Topology } from "topojson-specification"
 import type { LayerData } from "./types"
 import { buildLayer } from "./build"

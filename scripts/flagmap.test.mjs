@@ -17,7 +17,7 @@ import {
 import { LEAVE_AT, leaveBase, leavesLevel, zoomFloor, isMouseWheel } from '../src/flagmap/zoom.ts'
 import { fitRect, flagRects, mainBox } from '../src/flagmap/fit.ts'
 import { bandOf } from '../src/flagmap/bands.ts'
-import { eeForward, eeInverse, toSphere, mapToSphere, pick, turnTo, wrap, rotation, rotate, onCut, globeWanted, MAX_EDGE, MAX_CHORD, MAP_SCALE } from '../src/flagmap/globe.ts'
+import { eeForward, eeInverse, toSphere, mapToSphere, pick, turnTo, wrap, rotation, rotate, onCut, projectionFor, PROJECTION_KEY, localForward, localInverse, localOf, globeFlagRects, layerFrame, eeScale, capsMeet, MAX_EDGE, MAX_CHORD, MAP_SCALE } from '../src/flagmap/globe.ts'
 import { buildLayer } from '../src/flagmap/build.ts'
 import { makeGrid, hitGlobe } from '../src/flagmap/hit.ts'
 import earcut from 'earcut'
@@ -204,15 +204,160 @@ test('the globe turns with the finger: the point grabbed stays under it, north u
   assert.equal(pick(v, 0.8, 0.7), null, 'off the globe')
 })
 
-test('the globe is only on the test site and in development for now; ?globe= forces it', () => {
-  assert.equal(globeWanted('/', '', false), true, 'globalio.app: the globe')
-  assert.equal(globeWanted('/Global/', '', false), true, 'the test site')
-  assert.equal(globeWanted('/', '', true), true, 'development')
-  assert.equal(globeWanted('/', '?globe=1', false), true)
-  assert.equal(globeWanted('/Global/', '?play=flagmap&globe=0', false), false)
+test('Map or Globe: the globe by default, the choice remembered on the device; ?globe= forces it', () => {
+  assert.equal(projectionFor('', null), 'globe', 'nothing saved: the globe')
+  assert.equal(projectionFor('?play=flagmap', 'globe'), 'globe')
+  assert.equal(projectionFor('', 'map'), 'map', 'the flat map, once picked')
+  assert.equal(projectionFor('', 'something else'), 'globe')
+  assert.equal(projectionFor('?globe=1', 'map'), 'globe', '?globe=1 wins over the saved choice')
+  assert.equal(projectionFor('?play=flagmap&globe=0', null), 'map')
+  assert.equal(PROJECTION_KEY, 'globalio_flagmap_view')
   // The app keeps the switch when it tidies a ?play= link away.
   assert.match(read('src/App.tsx'), /for \(const k of \["globe", "fmprobe"\]\)/)
-  assert.match(read('src/components/FlagMapScreen.tsx'), /globe: globeWanted\(import\.meta\.env\.BASE_URL, window\.location\.search, import\.meta\.env\.DEV\)/)
+  // The screen: read from the URL and the device, saved when picked, the switch beside Fill / Label, translated.
+  const screen = read('src/components/FlagMapScreen.tsx')
+  assert.match(screen, /projectionFor\(window\.location\.search, saved\)/)
+  assert.match(screen, /localStorage\.getItem\(PROJECTION_KEY\)/)
+  assert.match(screen, /localStorage\.setItem\(PROJECTION_KEY, p\)/)
+  assert.match(screen, /\{ globe: savedProjection\(\) === "globe" \}/)
+  assert.match(screen, /engine\.current\?\.setGlobe\(p === "globe"\)/)
+  assert.match(screen, /options=\{\[\["map", t\("Map"\)\], \["globe", t\("Globe"\)\]\]\}/)
+  assert.match(screen, /options=\{\[\["fill", t\("Fill"\)\], \["label", t\("Label"\)\]\]\}/)
+})
+
+test("a landmass's own plane on the globe: seen from above its middle, north up, there and back", () => {
+  const D = Math.PI / 180
+  for (const [lon0, lat0] of [[0, 0], [95, 62], [-42, 72], [-100, 60], [140, -30], [179, 85], [-170, -89]]) {
+    // Its middle is the plane's origin, and north is straight up (y down, as on the map).
+    const [x0, y0] = localForward(lon0 * D, lat0 * D, lon0 * D, lat0 * D)
+    assert.ok(Math.abs(x0) < 1e-9 && Math.abs(y0) < 1e-9)
+    if (Math.abs(lat0) < 80) {
+      const [xn, yn] = localForward(lon0 * D, lat0 * D, lon0 * D, (lat0 + 1) * D)
+      assert.ok(Math.abs(xn) < 1e-9 && yn < 0, `north is up at ${lon0}, ${lat0}`)
+      const [xe] = localForward(lon0 * D, lat0 * D, (lon0 + 1) * D, lat0 * D)
+      assert.ok(xe > 0, 'east is right')
+    }
+    // There and back, near and far (past 90° from the middle too, where it carries on outward).
+    for (const [dl, da] of [[3, 2], [-20, 10], [40, -35], [80, 5], [120, -40], [-150, 20]]) {
+      const lon = (lon0 + dl) * D, lat = Math.max(-89.5, Math.min(89.5, lat0 + da)) * D
+      const [x, y] = localForward(lon0 * D, lat0 * D, lon, lat)
+      const [l2, a2] = localInverse(lon0 * D, lat0 * D, x, y)
+      assert.ok(Math.abs(wrap(l2 - lon)) * Math.cos(lat) < 1e-9 && Math.abs(a2 - lat) < 1e-9, `round trip about ${lon0}, ${lat0}: ${dl}, ${da}`)
+    }
+  }
+  // It is what the globe shows with that point facing you: orthographic, a radius MAP_SCALE across.
+  const v = { lon: 95 * D, lat: 62 * D, r: 1 }
+  const p = toSphere(120 * D, 55 * D), q = rotate(rotation(v), p), [x, y] = localOf(rotation(v), p)
+  assert.ok(Math.abs(x - q[0] * MAP_SCALE) < 1e-9 && Math.abs(y + q[1] * MAP_SCALE) < 1e-9)
+  // Equal Earth's scale: a flat camera's scale times this is the globe radius that shows a place at the same size.
+  const sx = eeForward(1e-7, 0)[0] / 1e-7, sy = -eeForward(0, 1e-7)[1] / 1e-7
+  assert.ok(Math.abs(eeScale(0, 0) - Math.sqrt(sx * sy)) < 1e-3 * sx)
+})
+
+test('flags on the globe: upright and centred on their main body in its own plane, by the flat map\'s rules', () => {
+  const topo = geo('countries.json')
+  const layer = { key: 'countries', ...buildLayer(topo, true) }
+  const area = id => layer.areas.find(a => a.id === id)
+  const polysOf = a => a.polys.map(rings => rings.map(([start, n]) => Array.from({ length: n }, (_, i) => [layer.ringPos[(start + i) * 2] + layer.origin[0], layer.ringPos[(start + i) * 2 + 1] + layer.origin[1]])))
+  for (const id of ['ru', 'ca', 'gl', 'us', 'br', 'aq', 'no', 'fr']) {
+    const a = area(id)
+    if (!a?.flag) continue
+    assert.equal(a.flag.globe.length, a.flag.rects.length, `${id}: a rectangle per landmass`)
+    for (const [g, [lon0, lat0, x, y, w, h]] of a.flag.globe.entries()) {
+      if (!w) continue
+      const band = bandOf(a.flag.url)
+      // A flag of stripes fills its box; any other keeps its proportions.
+      if (!band) assert.ok(Math.abs(w / h - a.flag.aspect) < 1e-6, `${id} ${g}: the flag's own proportions`)
+      // The plane's middle is near the rectangle's middle: the flag stands on the landmass's middle, upright.
+      assert.ok(Math.hypot(x + w / 2, y + h / 2) < 0.25 * Math.max(w, h), `${id} ${g}: centred (${x + w / 2}, ${y + h / 2} for ${w} × ${h})`)
+      assert.ok(Math.abs(lon0) <= 2 * Math.PI && Math.abs(lat0) <= Math.PI / 2)
+    }
+  }
+  // Russia's tricolour, stretched to its main body: white at the top (north), red at the bottom, the
+  // stripes level as the globe shows Russia when it faces you.
+  const ru = area('ru').flag.globe[0]
+  const D = Math.PI / 180
+  const uv = (lon, lat) => { const [x, y] = localForward(ru[0], ru[1], lon * D, lat * D); return [(x - ru[2]) / ru[4], (y - ru[3]) / ru[5]] }
+  assert.ok(uv(ru[0] / D, 76)[1] < 1 / 3 && uv(ru[0] / D, 52)[1] > 2 / 3, 'white in the north, red in the south')
+  assert.ok(uv(40, 56)[0] < 0.25 && uv(160, 62)[0] > 0.75, 'Moscow on the left, Kamchatka on the right')
+  // Canada's leaf (the middle third) is over its main body's middle, not off towards the pole.
+  const ca = area('ca').flag.globe[0]
+  const [cx, cy] = localForward(ca[0], ca[1], -100 * D, 58 * D)
+  assert.ok((cx - ca[2]) / ca[4] > 0.3 && (cx - ca[2]) / ca[4] < 0.7 && (cy - ca[3]) / ca[5] > 0.25 && (cy - ca[3]) / ca[5] < 0.75, "Canada's leaf on its middle")
+  // The same function, called on the shapes alone, gives the same rectangles.
+  const again = globeFlagRects(polysOf(area('gl')), area('gl').polys.map(() => 0), area('gl').flag.aspect, bandOf(area('gl').flag.url))
+  assert.ok(again[0].every((v, i) => Math.abs(v - area('gl').flag.globe[0][i]) < 1e-6 * Math.max(1, Math.abs(v))))
+})
+
+test('a level on the globe is framed on its main land: Russia whole, the US with Alaska and not Hawaii, Tokyo without its far islands', () => {
+  const D = Math.PI / 180
+  const frame = rel => buildLayer(geo(rel), true).frame
+  const [rl, ra, rw, rh] = frame('a1/ru.json')
+  assert.ok(rl / D > 80 && rl / D < 110 && ra / D > 55 && ra / D < 72, `Russia: ${rl / D}, ${ra / D}`)
+  assert.ok(rw > 0.4 && rw < 0.7 && rh > 0.2 && rh < 0.45)
+  const [ul, ua, uw] = frame('a1/us.json')
+  assert.ok(ul / D < -95 && ul / D > -125 && ua / D > 40, `the US with Alaska: ${ul / D}, ${ua / D}`)
+  assert.ok(uw < 0.5, 'and not Hawaii')
+  const [tl, ta, tw, th] = frame('jp/m/13.json')
+  assert.ok(Math.abs(tl / D - 139.4) < 0.6 && Math.abs(ta / D - 35.7) < 0.3 && tw < 0.01 && th < 0.01, `Tokyo's municipalities: ${tl / D}, ${ta / D}`)
+})
+
+test("deep levels on the globe: every vertex on the sphere, in chunks, steady to a fraction of a pixel at the deepest close-up", () => {
+  const f = Math.fround
+  for (const rel of ['t/25017.json', 'jp/m/13.json', 'a1/ru.json']) {
+    const layer = buildLayer(geo(rel), true)
+    assert.equal(layer.globe.length, layer.lods.length)
+    assert.equal(layer.caps.length, (layer.areas.length + layer.patches.length) * 4)
+    for (const g of layer.globe) {
+      let n = 0
+      for (const list of g.draws) for (const d of list) {
+        for (let k = d[1]; k < d[1] + d[2]; k++) {
+          const o = g.idx[k] * 5
+          const p = [d[3] + g.pos[o + 2], d[4] + g.pos[o + 3], d[5] + g.pos[o + 4]]
+          assert.ok(Math.abs(Math.hypot(...p) - 1) < 1e-6, `${rel}: on the sphere`)
+          // The offset from its chunk's origin is within the chunk's cap.
+          assert.ok(Math.hypot(g.pos[o + 2], g.pos[o + 3], g.pos[o + 4]) <= 2 * Math.sin(d[6] / 2) + 1e-6)
+          n++
+        }
+      }
+      assert.ok(n > 0)
+      for (const t of g.lineTiles) assert.ok(Math.abs(Math.hypot(t[2], t[3], t[4]) - 1) < 1e-9, 'a tile origin on the sphere')
+    }
+  }
+  // The deepest close-up: a town (Cambridge, Massachusetts) on a globe ~12 million px across.
+  const layer = buildLayer(geo('t/25017.json'), true)
+  const g = layer.globe[0]
+  const R0 = 11.9e6
+  const cam = layer.areas.find(a => a.id === '2501711000')
+  const [lon, lat] = eeInverse(cam.label[0] + 0.0123, cam.label[1] - 0.0071)
+  const R = rotation({ lon, lat })
+  let worst = 0, worstFlat = 0
+  for (const d of g.draws.flat()) {
+    const o3 = rotate(R, [d[3], d[4], d[5]]).map(f) // turned on the CPU in doubles, sent as float32
+    const Rf = R.map(f)
+    for (let k = d[1]; k < d[1] + d[2]; k++) {
+      const o = g.idx[k] * 5
+      const a = [g.pos[o + 2], g.pos[o + 3], g.pos[o + 4]]
+      // The GPU, in float32: u_o + u_rot * a_d.
+      const gx = f(o3[0] + f(f(f(Rf[0] * a[0]) + f(Rf[1] * a[1])) + f(Rf[2] * a[2])))
+      const gy = f(o3[1] + f(f(f(Rf[3] * a[0]) + f(Rf[4] * a[1])) + f(Rf[5] * a[2])))
+      const exact = rotate(R, [d[3] + a[0], d[4] + a[1], d[5] + a[2]])
+      if (exact[2] < 0.99999) continue
+      worst = Math.max(worst, Math.hypot(gx - exact[0], gy - exact[1]) * R0)
+      // Whole positions in float32, as before the chunks: off by pixels.
+      const p = [f(d[3] + a[0]), f(d[4] + a[1]), f(d[5] + a[2])]
+      const fx = f(f(f(Rf[0] * p[0]) + f(Rf[1] * p[1])) + f(Rf[2] * p[2])), fy = f(f(f(Rf[3] * p[0]) + f(Rf[4] * p[1])) + f(Rf[5] * p[2]))
+      worstFlat = Math.max(worstFlat, Math.hypot(fx - exact[0], fy - exact[1]) * R0)
+    }
+  }
+  assert.ok(worst < 0.25, `a town on the globe is placed to ${worst.toFixed(3)} px`)
+  assert.ok(worstFlat > 4 * worst, `(positions without chunks: off by ${worstFlat.toFixed(2)} px)`)
+  // Culling: a cap can tell a town round the back, or a few pixels off the screen, from one in view.
+  const view = [...toSphere(lon, lat), 1e-5]
+  const capOfArea = i => layer.caps.subarray(i * 4, i * 4 + 4)
+  const i = layer.areas.indexOf(cam)
+  assert.ok(capsMeet(capOfArea(i), 0, view), 'the town in view is drawn')
+  assert.ok(!capsMeet(capOfArea(i), 0, [-view[0], -view[1], -view[2], Math.PI / 2]), 'round the back it is not')
 })
 
 test("the globe's mesh and taps: Brazil, Fiji and Chukotka across 180°, nothing round the back", () => {
@@ -221,26 +366,33 @@ test("the globe's mesh and taps: Brazil, Fiji and Chukotka across 180°, nothing
   const layer = { key: 'countries', ...buildLayer(topo, true) }
   const grid = makeGrid(layer)
   const [ox, oy] = layer.origin
-  // The mesh: per level of detail, every vertex on the unit sphere, no edge longer than MAX_EDGE on the map,
-  // and the same draws as the flat map's (each area's and patch's landmasses).
+  // The mesh: per level of detail, every vertex on the unit sphere (its chunk's origin plus its offset),
+  // no edge longer than MAX_CHORD on the sphere, and the same landmasses as the flat map's draws.
   assert.equal(layer.globe.length, layer.lods.length)
   assert.equal(layer.caps.length, (layer.areas.length + layer.patches.length) * 4)
   for (const [i, g] of layer.globe.entries()) {
-    for (let k = 0; k < g.pos.length; k += 5) assert.ok(Math.abs(Math.hypot(g.pos[k + 2], g.pos[k + 3], g.pos[k + 4]) - 1) < 1e-5)
-    for (let k = 0; k < g.idx.length; k += 3) {
-      for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) {
-        const p = g.idx[k + a] * 5, q = g.idx[k + b] * 5
-        assert.ok(Math.hypot(g.pos[p] - g.pos[q], g.pos[p + 1] - g.pos[q + 1]) <= MAX_EDGE + 1e-3, 'short on the map')
-        assert.ok(Math.hypot(g.pos[p + 2] - g.pos[q + 2], g.pos[p + 3] - g.pos[q + 3], g.pos[p + 4] - g.pos[q + 4]) <= MAX_CHORD * 1.001, 'and on the sphere')
+    for (const list of g.draws) for (const d of list) {
+      const at = v => { const o = g.idx[v] * 5; return [d[3] + g.pos[o + 2], d[4] + g.pos[o + 3], d[5] + g.pos[o + 4]] }
+      for (let k = d[1]; k < d[1] + d[2]; k += 3) {
+        const t = [at(k), at(k + 1), at(k + 2)]
+        for (const p of t) assert.ok(Math.abs(Math.hypot(...p) - 1) < 1e-5)
+        for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) assert.ok(Math.hypot(t[a][0] - t[b][0], t[a][1] - t[b][1], t[a][2] - t[b][2]) <= MAX_CHORD * 1.001, 'short on the sphere')
       }
     }
-    assert.deepEqual(g.draws.map(d => d.map(x => x[0])), layer.lods[i].draws.map(d => d.map(x => x[0])), 'the same landmasses')
-    for (let k = 0; k < g.line.length; k += 8) assert.ok(Math.hypot(g.line[k] - g.line[k + 3], g.line[k + 1] - g.line[k + 4], g.line[k + 2] - g.line[k + 5]) <= MAX_CHORD * 1.01, 'short border pieces')
+    assert.deepEqual(g.draws.map(d => [...new Set(d.map(x => x[0]))]), layer.lods[i].draws.map(d => [...new Set(d.map(x => x[0]))]), 'the same landmasses')
+    for (const t of g.lineTiles) for (let k = t[0]; k < t[0] + t[1]; k++) {
+      const o = g.lineIdx[k] * 8
+      assert.ok(Math.hypot(g.line[o] - g.line[o + 3], g.line[o + 1] - g.line[o + 4], g.line[o + 2] - g.line[o + 5]) <= MAX_CHORD * 1.01, 'short border pieces')
+    }
   }
+  void MAX_EDGE
   // Antarctica's cut along 180° is the flat map's edge, not a border: none on the globe.
-  for (const g of layer.globe) for (let k = 0; k < g.line.length; k += 32) {
-    const lon = p => Math.atan2(g.line[k + p], g.line[k + p + 2])
-    assert.ok(!(Math.abs(Math.abs(lon(0)) - Math.PI) < 1e-4 && Math.abs(Math.abs(lon(3)) - Math.PI) < 1e-4 && Math.abs(g.line[k + 1]) < 0.9999), 'no border on the cut')
+  for (const g of layer.globe) for (const t of g.lineTiles) for (let k = t[0]; k < t[0] + t[1]; k += 6) {
+    const o = g.lineIdx[k] * 8
+    const end = e => [t[2] + g.line[o + e], t[3] + g.line[o + e + 1], t[4] + g.line[o + e + 2]]
+    const lon = p => Math.atan2(p[0], p[2])
+    const a = end(0), b = end(3)
+    assert.ok(!(Math.abs(Math.abs(lon(a)) - Math.PI) < 1e-4 && Math.abs(Math.abs(lon(b)) - Math.PI) < 1e-4 && Math.abs(a[1]) < 0.9999), 'no border on the cut')
   }
   assert.ok(onCut(...equalEarth(180, -80)) && onCut(...equalEarth(-180, -70)) && !onCut(...equalEarth(179, -80)))
 
@@ -1246,19 +1398,31 @@ test('a mouse wheel zooms; a trackpad\'s two-finger scroll pans', () => {
   assert.equal(w(0, 30), false, 'sideways only')
 })
 
-test('Flag Map never moves the camera on its own: only the first view is fitted', () => {
+test('Flag Map never moves the camera on its own: only the first view is fitted, and a tap moves it only to glide the globe in', () => {
   const src = read('src/flagmap/engine.ts')
   assert.equal(src.match(/this\.fitCam\(/g)?.length, 1, 'fitCam is called once, by start()')
-  // The one other placing of the flat camera: leaving the globe, it opens under the finger.
-  assert.equal(src.match(/this\.placeUnder\(/g)?.length, 1, 'placeUnder is called once…')
-  assert.match(src, /if \(from && this\.isGlobe\(\)\) this\.placeUnder\(from\)/, '…by down(), only from the globe')
   assert.ok(src.indexOf('this.fitCam(') > src.indexOf('async start()') && src.indexOf('this.fitCam(') < src.indexOf('setMode(m: Mode)'), 'in start()')
-  for (const fn of ['private show()', 'private async down(', 'private async side(', 'goTo(depth: number)']) {
+  // The one camera move a tap makes: going down on the globe, it glides in to show the new level…
+  assert.equal(src.match(/this\.flyInto\(/g)?.length, 1, 'flyInto is called once…')
+  assert.match(src, /if \(this\.isGlobe\(\)\) this\.flyInto\(this\.top\(\)\)/, '…by down(), only on the globe')
+  // …and going back up by the breadcrumb or Back, it glides back out (zooming out past a level keeps the camera).
+  assert.equal(src.match(/this\.flyOut\(/g)?.length, 1, 'flyOut is called once…')
+  assert.match(src, /if \(this\.isGlobe\(\)\) this\.flyOut\(this\.top\(\)\)/, '…by goTo(), only on the globe')
+  assert.doesNotMatch(src, /placeUnder|entryCam/, 'the flat map no longer opens under the finger: the globe stays')
+  const body = fn => {
     const at = src.indexOf(fn)
     assert.ok(at > 0, fn)
-    const body = src.slice(at, src.indexOf('\n  }\n', at))
-    assert.doesNotMatch(body, /this\.cam\s*=|this\.cam\.[xys]\s*[-+*/]?=|glide\(|zoomAt\(/, `${fn} leaves the camera alone`)
+    return src.slice(at, src.indexOf('\n  }\n', at))
   }
+  const moves = /this\.cam\s*=|this\.cam\.[xys]\s*[-+*/]?=|this\.view\s*=|this\.view\.(lon|lat|r)\s*[-+*/]?=|v\.(lon|lat|r)\s*=|glide\(|zoomAt\(|zoomAround\(|turnGlobe\(|flyGlobe\(|globeZoom\(/
+  for (const fn of ['private show()', 'private async side(', 'private up(depth: number)', 'private tap(', 'private activate(', 'private targetAt(', 'private prefetchAt(', 'private stopMoving()']) {
+    assert.doesNotMatch(body(fn), moves, `${fn} leaves the camera alone`)
+  }
+  // down() and goTo() move nothing themselves: only through flyInto / flyOut.
+  for (const fn of ['private async down(', 'goTo(depth: number)']) assert.doesNotMatch(body(fn), moves, fn)
+  // flyInto only ever zooms in, flyOut only ever out.
+  assert.match(body('private flyInto('), /if \(!f \|\| r1 <= this\.view\.r \* 1\.05\) return/)
+  assert.match(body('private flyOut('), /if \(r1 >= this\.view\.r \* 0\.95\) return/)
   // Panning is held to the whole map (the first level's box), not the current level.
   assert.doesNotMatch(src, /panLimits|rubber\(|outOfBounds/)
 })

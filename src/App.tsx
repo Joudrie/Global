@@ -499,7 +499,7 @@ export default function App() {
     const link = readDeepLink()
     if (link && FROM_CONTENT_PAGE) leaveOnBack.current = true
     // Drop the param so a later refresh lands on the dashboard, not the game again.
-    // (Flag Map's testing switches stay: ?globe=1 / ?globe=0, flagmap/globe.ts → globeWanted, and ?fmprobe.)
+    // (Flag Map's testing switches stay: ?globe=1 / ?globe=0, flagmap/globe.ts → projectionFor, and ?fmprobe.)
     if (link || LINKED_PLAYER) try {
       const q = new URLSearchParams(window.location.search), kept = new URLSearchParams()
       for (const k of ["globe", "fmprobe"]) { const v = q.get(k); if (v !== null) kept.set(k, v) }

@@ -121,6 +121,7 @@ export const RULES: Rule[] = [
   { key: "globalio_onboarded", rule: "device", symmetric: false, note: "Intro seen." },
   { key: "globalio_fs_shuffle_hint", rule: "device", symmetric: false, note: "Flag Studio hint seen." },
   { key: "globalio_flagmap_mode", rule: "device", symmetric: false, note: "Flag Map: Fill or Label, remembered on this device." },
+  { key: "globalio_flagmap_view", rule: "device", symmetric: false, note: "Flag Map: the globe or the flat map, remembered on this device." },
   { key: "globalio_creator", rule: "device", symmetric: false, note: "Creator tools shown." },
   { key: "globalio_preview_all", rule: "device", symmetric: false, note: "Creator preview: every achievement shown unlocked." },
   { key: "globalio_language", rule: "device", symmetric: false,

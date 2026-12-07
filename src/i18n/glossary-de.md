@@ -66,7 +66,7 @@ names and names of puzzle formats are kept. Brand names still get an entry
 | The Peel | Rubbelflagge | a scratch card ("Rubbellos") |
 | Tile Flipper | Kachelpuzzle | |
 | Flag Identifier | Flaggenfinder | |
-| Flag Map | Flaggenkarte | Modes: Fill = „Füllen“, Label = „Namen“; county and town names stay as the Census writes them |
+| Flag Map | Flaggenkarte | Modes: Fill = „Füllen“, Label = „Namen“; views: Map = „Landkarte“ (the app's word for a map), Globe = „Globus“; county and town names stay as the Census writes them |
 | Explore flags (Explore) | Flaggen entdecken | refer to it as „Flaggen entdecken“ |
 | Build the Flag | Bau die Flagge | |
 | Sketch the Flag | Zeichne die Flagge | |

@@ -26,19 +26,28 @@
 // The levels under the current one are drawn dimmed around it, so a neighbour (Mexico
 // from a US state) is a tap away.
 //
-// The globe (only where the screen asks for it: the test site for now): the
-// first level is drawn on a sphere (globe.ts), turning slowly when it opens.
-// The first touch, click, wheel or key stops it for good; then a drag turns
-// it, with the point under the finger kept under it and the same momentum as
-// the flat map, and pinch or wheel zoom it, from the whole globe to about a
-// continent. A tap goes down into the flat map, which opens under the finger at
-// about the globe's scale there (the one time the flat camera is placed after
-// the first view); going back up to the world shows the globe as it was left.
-// A tap never turns or zooms the globe.
+// The globe (the default; the screen's Map / Globe switch picks): every level
+// drawn on a sphere (globe.ts), the world turning slowly when it opens. The
+// first touch, click, wheel or key stops it for good; then a drag turns it,
+// with the point under the finger kept under it, and a pinch, the wheel or + / −
+// zoom it, from the whole globe to the same close-up of a town as the flat map.
+// The levels, dimming, taps and zooming out to go up work as on the flat map,
+// with one difference: going down (a tap on a country, a state…) glides the
+// globe in to show the new level whole, and going back up by the breadcrumb,
+// Back or the keyboard glides it back out (flyInto, flyOut; never from
+// further out, or closer in, than it is). A tap never otherwise turns or
+// zooms the globe. Switching between the map and the globe keeps the level and
+// the place in the middle, at the same size.
+//
+// Zooming: a pinch keeps the point between the fingers still; a mouse wheel
+// glides to each step (a trackpad's pinch follows the fingers as they go);
+// past the deepest close-up, or out past the whole world, the map gives a
+// little and springs back. A flick coasts on, from how fast the finger moved
+// as it lifted (a pause before lifting stops it).
 import type { AreaData, Box, LayerData } from "./types"
 import { isMouseWheel, leaveBase, leavesLevel, zoomFloor, WHEEL_GAP } from "./zoom"
-import { hitGlobe, hitTest, makeGrid, type Grid } from "./hit"
-import { MAP_SCALE, LAT_MAX, capsMeet, mapToSphere, rotate, rotation, pick, turnTo, viewCap, wrap, type View } from "./globe"
+import { hitTest, makeGrid, type Grid } from "./hit"
+import { MAP_SCALE, LAT_MAX, capsMeet, eeInverse, eeScale, mapPoints, mapToSphere, rotate, rotation, pick, turnTo, viewCap, wrap, type View } from "./globe"
 
 export type Mode = "fill" | "label"
 
@@ -91,6 +100,18 @@ const REPEAT_TAP_MS = 350 // a second tap this soon on the same spot (a double-t
  *  across) fits the screen. The same at every level. */
 const DEEPEST = 2.3
 const CLOSE_UP = 80
+/** Past a zoom limit a pinch still gives a little (the scale goes as this power of the
+ *  fingers' spread beyond it) and springs back when the fingers lift. */
+const RUBBER = 0.3
+/** A mouse wheel's step glides in over about this many ms (the time constant). */
+const WHEEL_GLIDE = 60
+/** Momentum: how fast it fades (a time constant, ms), and the fastest a flick may send the map (CSS px per ms). */
+const COAST = 325
+const MAX_FLING = 4
+/** How long the globe takes to glide in to a level (down) or back out (up). */
+const FLY_MS = 650
+/** Levels whose buffers are kept on the GPU once they're no longer shown. */
+const GPU_KEEP = 10
 
 interface Level {
   layer: LayerData
@@ -104,17 +125,15 @@ interface Level {
  *  below the camera's minimum while it pulls towards leaving the level. */
 interface Zoom { from: number; v: number }
 
-/** A tap on the globe: where it was on screen, and the map point it found its area at. */
-interface GlobeTap { px: number; py: number; mx: number; my: number }
 type Target =
-  | { kind: "down"; area: AreaData; key: string; from?: GlobeTap }
+  | { kind: "down"; area: AreaData; key: string }
   | { kind: "side"; area: AreaData; key: string | null; at: number }
   | { kind: "card"; area: AreaData }
 
 interface Tex { img: HTMLImageElement | null; tex: WebGLTexture | null; w: number; h: number; failed: boolean; ready: Promise<void>; small: HTMLCanvasElement | null; used: number }
 interface GpuLod { fillPos: WebGLBuffer; fillIdx: WebGLBuffer; linePos: WebGLBuffer; lineIdx: WebGLBuffer }
 interface GpuGlobe { pos: WebGLBuffer; idx: WebGLBuffer; line: WebGLBuffer; lineIdx: WebGLBuffer }
-interface GpuLayer { lods: (GpuLod | null)[]; globe: (GpuGlobe | null)[]; grid: Grid }
+interface GpuLayer { lods: (GpuLod | null)[]; globe: (GpuGlobe | undefined)[]; grid: Grid; used: number }
 interface Cam { x: number; y: number; s: number } // centre in map units, CSS px per map unit
 
 // ── shaders ─────────────────────────────────────────────────────────────────
@@ -196,17 +215,20 @@ void main() {
   float k = 1.0 - sqrt(max(0.0, 1.0 - d * d));
   gl_FragColor = vec4(u_water * (1.0 - ${LIMB.toFixed(3)} * k * k) * cover, cover);
 }`
+// Each chunk of the globe's mesh (and tile of its borders) has its own origin:
+// the engine turns it in doubles (u_o), the GPU adds the turned offset, so a
+// town stays put on a globe millions of pixels across (globe.ts).
 const GLOBE_FILL_VS = `
-attribute vec2 a_pos;  // map units: the flag's texture, as on the flat map
-attribute vec3 a_sph;  // on the unit sphere
+attribute vec2 a_uv;   // the flag's texture: from the landmass's own plane (globe.ts → globeFlagRects)
+attribute vec3 a_d;    // on the unit sphere, less the chunk's origin
 uniform mat3 u_rot;
+uniform vec3 u_o;      // the chunk's origin, turned
 uniform vec2 u_scale;
-uniform vec4 u_rect;
 varying vec2 v_uv;
 varying float v_z;
 void main() {
-  vec3 p = u_rot * a_sph;
-  v_uv = (a_pos - u_rect.xy) / u_rect.zw;
+  vec3 p = u_o + u_rot * a_d;
+  v_uv = a_uv;
   v_z = p.z;
   gl_Position = vec4(p.xy * u_scale, 0.0, 1.0);
 }`
@@ -217,6 +239,8 @@ varying float v_z;
 uniform sampler2D u_tex;
 uniform float u_useTex;
 uniform vec3 u_land;
+uniform vec3 u_water;
+uniform float u_dim;
 void main() {
   if (v_z < 0.0) discard;
   vec3 c = u_land;
@@ -224,6 +248,7 @@ void main() {
     vec4 t = texture2D(u_tex, clamp(v_uv, 0.0, 1.0));
     c = mix(u_land, t.rgb, t.a);
   }
+  c = mix(c, u_water, u_dim);
   float k = 1.0 - v_z;
   gl_FragColor = vec4(c * (1.0 - ${LIMB.toFixed(3)} * k * k), 1.0);
 }`
@@ -232,14 +257,15 @@ attribute vec3 a_a;
 attribute vec3 a_b;
 attribute vec2 a_corner; // side (±1), which end (0: a, 1: b)
 uniform mat3 u_rot;
+uniform vec3 u_o;       // the tile's origin, turned
 uniform float u_r;      // the globe's radius, CSS px
 uniform vec2 u_clip;    // CSS px → clip space
 uniform float u_half;   // the quad's half-width, CSS px
 varying float v_side;
 varying float v_z;
 void main() {
-  vec3 a = u_rot * a_a;
-  vec3 b = u_rot * a_b;
+  vec3 a = u_o + u_rot * a_a;
+  vec3 b = u_o + u_rot * a_b;
   vec2 pa = a.xy * u_r;
   vec2 pb = b.xy * u_r;
   vec2 d = pb - pa;
@@ -267,6 +293,8 @@ void main() {
  *  its biggest landmass: a flag of stripes stretched taller than its own
  *  proportions (fit.ts) needs it wider too. */
 const flagSpan = (a: AreaData) => Math.max(...a.flag!.rects.map(r => Math.max(r[2], r[3] * a.flag!.aspect)))
+/** The same on the globe, in its landmasses' own planes (map units: MAP_SCALE a radius). */
+const globeFlagSpan = (a: AreaData) => a.flag!.globe ? Math.max(...a.flag!.globe.map(r => Math.max(r[4], r[5] * a.flag!.aspect))) : flagSpan(a)
 /** A level's typical area size in map units: the median of its areas' sizes
  *  (the square root of each one's box). */
 const typical = new WeakMap<LayerData, number>()
@@ -349,6 +377,12 @@ export class FlagMapEngine {
   private wheelAt = 0       // the last wheel event
   private wheelZoom: Zoom | null = null // this wheel gesture's zoom, if it has zoomed
   private wheelPad = false  // this wheel gesture is a trackpad's two-finger scroll: it pans
+  /** A mouse wheel's zoom, gliding to `goal` round the screen point (px, py). */
+  private smooth: { goal: number; px: number; py: number } | null = null
+  /** The fingers' centre during a pinch, where a zoom past the limits springs back round. */
+  private pinchAt = { x: 0, y: 0 }
+  /** This touch gesture has had two fingers down (the fingers rarely lift at the same moment). */
+  private pinched = false
 
   // the globe
   private globeOn: boolean
@@ -358,6 +392,10 @@ export class FlagMapEngine {
   private gAnchor: { lon: number; lat: number; r0: number; d0: number } | null = null
   private gSamples: { t: number; lon: number; lat: number }[] = []
   private gVel: { lon: number; lat: number } | null = null // radians per ms
+  /** The level the globe is gliding in to (flyInto): a gesture that stops the glide makes where it stopped the level's entry. */
+  private flying: Level | null = null
+  private globeBuilds = new Map<string, Promise<void>>()
+  private globeSeq = 0
 
   constructor(canvas: HTMLCanvasElement, labels: HTMLCanvasElement, base: string, ev: EngineEvents, opts: { globe?: boolean } = {}) {
     this.globeOn = !!opts.globe
@@ -451,12 +489,15 @@ export class FlagMapEngine {
     this.ev.busy(true)
     try {
       const top = await this.load(FIRST)
+      if (this.globeOn) await this.ensureGlobe(top)
       await this.loadFlags(top, 1200)
       if (this.destroyed) return
       this.cam = this.fitCam(top.box)
       this.stack = [{ layer: top, region: top.box, parent: null, entered: this.cam.s }]
+      this.view.r = this.globeLimits()[0]
+      if (this.isGlobe()) this.stack[0].entered = this.view.r
       // The globe opens whole, turning slowly (not with reduced motion).
-      if (this.isGlobe()) { this.view.r = this.globeLimits()[0]; this.spinning = !this.reduced }
+      if (this.isGlobe()) this.spinning = !this.reduced
       this.ev.path(0, [])
       this.dirty = true
       this.kick()
@@ -475,6 +516,49 @@ export class FlagMapEngine {
     this.kick()
   }
 
+  /** The globe (true) or the flat map, at the same level, with the same place
+   *  in the middle at the same size. The globe's meshes are built first for the
+   *  levels shown (the flat map's are always there). */
+  async setGlobe(on: boolean) {
+    if (on === this.globeOn) return
+    const seq = ++this.globeSeq
+    if (this.busyNav) this.cancelNav()
+    this.stopMoving()
+    if (!this.stack.length) { this.globeOn = on; return }
+    if (on) {
+      this.ev.busy(true)
+      try { await Promise.all(this.stack.map(l => this.ensureGlobe(l.layer))) } catch { return } finally { this.ev.busy(false) }
+      if (this.destroyed || seq !== this.globeSeq) return
+      this.stopMoving()
+      const [lon, lat] = eeInverse(this.cam.x, this.cam.y)
+      const k = eeScale(lon, lat)
+      const [lo, hi] = this.globeLimits()
+      this.view = { lon: wrap(lon), lat: Math.max(-LAT_MAX, Math.min(LAT_MAX, lat)), r: Math.max(lo, Math.min(hi, this.cam.s * k)) }
+      for (const lv of this.stack) lv.entered *= this.view.r / this.cam.s
+      this.globeOn = true
+    } else {
+      // The map point of the place in the middle: of its copies a turn east and west, the one on the map.
+      const w = this.world()
+      const pts = mapPoints(this.view.lon, this.view.lat)
+      const at = pts.find(p => p[0] >= w[0] && p[0] <= w[2]) ?? pts[0]
+      const k = eeScale(this.view.lon, this.view.lat)
+      const [lo, hi] = this.zoomLimits()
+      const s = Math.max(lo, Math.min(hi, this.view.r / k))
+      for (const lv of this.stack) lv.entered *= s / this.view.r
+      this.cam = { x: at[0], y: at[1], s }
+      this.clampCam()
+      this.globeOn = false
+    }
+    this.spinning = false
+    this.ev.card(null)
+    this.uploadFor(this.top().layer, this.cam)
+    this.dirty = true
+    this.kick()
+    this.settleSoon()
+  }
+  /** Whether the globe is shown (or being made ready). */
+  globeShown() { return this.globeOn }
+
   // ── data ──────────────────────────────────────────────────────────────────
   private url(key: string) {
     return new URL(`${this.base}flagmap/geo/${key}.json`, window.location.href).href
@@ -485,10 +569,33 @@ export class FlagMapEngine {
       p = new Promise<LayerData>((ok, fail) => {
         const id = this.nextId++
         this.pending.set(id, { ok, fail })
-        this.worker.postMessage({ id, key, url: this.url(key), globe: this.globeOn && key === FIRST })
+        this.worker.postMessage({ id, key, url: this.url(key), globe: this.globeOn })
       })
       p.catch(() => this.layers.delete(key))
       this.layers.set(key, p)
+    }
+    return p
+  }
+  /** A level loaded for the flat map gets its globe meshes (switching to the globe):
+   *  the worker builds the level again, and the globe's parts join the level. */
+  private ensureGlobe(layer: LayerData): Promise<void> {
+    if (layer.globe) return Promise.resolve()
+    let p = this.globeBuilds.get(layer.key)
+    if (!p) {
+      p = new Promise<LayerData>((ok, fail) => {
+        const id = this.nextId++
+        this.pending.set(id, { ok, fail })
+        this.worker.postMessage({ id, key: layer.key, url: this.url(layer.key), globe: true })
+      }).then(full => {
+        layer.caps = full.caps
+        layer.frame = full.frame
+        const flags = (list: AreaData[], from: AreaData[]) => list.forEach((a, i) => { if (a.flag && from[i]?.flag) a.flag.globe = from[i].flag!.globe })
+        flags(layer.areas, full.areas)
+        flags(layer.patches, full.patches)
+        layer.globe = full.globe
+      })
+      p.catch(() => this.globeBuilds.delete(layer.key))
+      this.globeBuilds.set(layer.key, p)
     }
     return p
   }
@@ -558,7 +665,8 @@ export class FlagMapEngine {
   /** Rasterizes the flag into a power-of-two texture about `want` device px wide. */
   private upload(t: Tex, want: number) {
     const gl = this.gl
-    if (!t.img || gl.isContextLost()) return
+    // (A flag that failed to upload, a tainted canvas, isn't tried again every frame.)
+    if (!t.img || t.failed || gl.isContextLost()) return
     const aspect = (t.img.naturalWidth || 3) / (t.img.naturalHeight || 2)
     const w = Math.min(MAX_TEX, Math.max(64, pow2(want)))
     const h = Math.min(MAX_TEX, Math.max(32, pow2(w / aspect)))
@@ -607,10 +715,23 @@ export class FlagMapEngine {
   private gpuLayer(layer: LayerData): GpuLayer {
     let g = this.gpu.get(layer.key)
     if (!g) {
-      g = { lods: layer.lods.map(() => null), globe: (layer.globe ?? []).map(() => null), grid: makeGrid(layer) }
+      g = { lods: layer.lods.map(() => null), globe: [], grid: makeGrid(layer), used: 0 }
       this.gpu.set(layer.key, g)
     }
+    g.used = now()
     return g
+  }
+  /** Frees the buffers of levels not shown for a while, beyond the GPU_KEEP most recent. */
+  private evictGpu() {
+    if (this.gpu.size <= GPU_KEEP + this.stack.length) return
+    const shown = new Set(this.stack.map(l => l.layer.key))
+    const old = [...this.gpu.entries()].filter(([k]) => !shown.has(k)).sort((a, b) => a[1].used - b[1].used)
+    const gl = this.gl
+    for (const [k, g] of old.slice(0, Math.max(0, old.length - GPU_KEEP))) {
+      for (const b of g.lods) if (b) for (const x of [b.fillPos, b.fillIdx, b.linePos, b.lineIdx]) gl.deleteBuffer(x)
+      for (const b of g.globe) if (b) for (const x of [b.pos, b.idx, b.line, b.lineIdx]) gl.deleteBuffer(x)
+      this.gpu.delete(k)
+    }
   }
   /** A level of detail's buffers, uploaded the first time it's drawn. */
   private gpuLod(layer: LayerData, g: GpuLayer, i: number): GpuLod {
@@ -694,31 +815,97 @@ export class FlagMapEngine {
     this.cam.x = m.x - (px - this.W / 2) / s
     this.cam.y = m.y - (py - this.H / 2) / s
   }
+
+  // The zoom, on the map or the globe alike: the flat camera's scale (CSS px
+  // per map unit) or the globe's radius (CSS px), its limits, and the scale at
+  // which a level fits the screen.
+  private scale() { return this.isGlobe() ? this.view.r : this.cam.s }
+  private limitsNow(): [number, number] { return this.isGlobe() ? this.globeLimits() : this.zoomLimits() }
+  private fitOf(lv: Level) { return this.isGlobe() ? this.globeFit(lv.layer) : this.fitScale(lv.region) }
+  /** Zooms to `s` keeping the place under the screen point (px, py) still. */
+  private zoomAround(px: number, py: number, s: number) {
+    if (!this.isGlobe()) { this.zoomAt(px, py, s); this.clampCam(); return }
+    const ll = this.globeAt(px, py)
+    this.view.r = s
+    if (ll) this.turnGlobe(ll[0], ll[1], px, py)
+  }
   /** A zoom gesture asks for scale `raw`: held to the limits and to zoomFloor (zoom.ts). */
   private zoomStep(z: Zoom, raw: number) {
-    const [lo, hi] = this.zoomLimits()
+    const [lo, hi] = this.limitsNow()
     const lv = this.top()
-    const base = leaveBase(lv.entered, this.fitScale(lv.region))
+    const base = leaveBase(lv.entered, this.fitOf(lv))
     z.v = Math.max(zoomFloor(this.depth(), z.v, lo, base, z.from), Math.min(hi, raw))
   }
   /** Up one level, keeping the camera, once a zoom gesture has crossed the line (zoom.ts). */
   private leaveIfZoomedOut(z: Zoom): boolean {
     const lv = this.top()
-    if (!leavesLevel(this.depth(), z.v, this.fitScale(lv.region), lv.entered)) return false
-    this.goTo(this.depth() - 1)
+    if (!leavesLevel(this.depth(), z.v, this.fitOf(lv), lv.entered)) return false
+    this.up(this.depth() - 1)
     // The rest of this gesture can't leave the next level too.
     z.from = Infinity
-    z.v = this.cam.s
+    z.v = this.scale()
     return true
+  }
+  /** A pinch: the scale the fingers ask for (spread `d`, from `a.d0` at scale `a.s0`),
+   *  held to the limits, and the scale to show. Past the deepest close-up, or out
+   *  past the whole world on the first level, it gives a little (RUBBER) and
+   *  springs back when the fingers lift; elsewhere, held at a limit, the fingers
+   *  carry on from there, so turning back responds at once. */
+  private pinchScale(d: number, a: { s0: number; d0: number }): number {
+    const z = this.pinch!
+    const raw = (a.s0 * d) / a.d0
+    this.zoomStep(z, raw)
+    this.leaveIfZoomedOut(z)
+    const [lo, hi] = this.limitsNow()
+    if (raw > hi && z.v >= hi) return hi * (raw / hi) ** RUBBER
+    if (this.depth() === 0 && raw < lo) return lo * (raw / lo) ** RUBBER
+    if (z.v !== raw) a.s0 = (z.v * a.d0) / d
+    return Math.max(lo, z.v)
+  }
+  /** After a pinch past a limit: back inside it, round the fingers' last centre. */
+  private springBack() {
+    const [lo, hi] = this.limitsNow()
+    const s0 = this.scale(), s1 = Math.max(lo, Math.min(hi, s0))
+    if (s1 === s0) return
+    const { x, y } = this.pinchAt
+    const t0 = now(), ms = this.reduced ? 0 : 220
+    this.anim = (t: number) => {
+      const k = ms <= 0 ? 1 : Math.min(1, (t - t0) / ms)
+      this.zoomAround(x, y, s0 * (s1 / s0) ** ease(k))
+      if (k >= 1) { this.settleSoon(); return false }
+      return true
+    }
+    this.dirty = true
+    this.kick()
+  }
+  /** Stops every movement under way: momentum, a glide, a wheel's zoom, the globe's turn. */
+  private stopMoving() {
+    this.vel = null
+    this.gVel = null
+    this.anim = null
+    this.smooth = null
+    this.spinning = false
+    // A glide in to a level stopped halfway: where it stopped counts as where the level was entered.
+    if (this.flying) { this.flying.entered = Math.min(this.flying.entered, this.scale()); this.flying = null }
   }
 
   // ── the globe's view ──────────────────────────────────────────────────────
-  /** Whether the globe is shown: the first level, where the screen asked for it. */
-  private isGlobe() { return this.globeOn && this.stack.length === 1 && !!this.stack[0].layer.globe }
-  /** Its radius: out to the whole globe with a margin, in to about a continent filling the screen. */
+  /** Whether the globe is shown: where the player picked it (the default), once every level shown has its mesh. */
+  private isGlobe() { return this.globeOn && this.stack.length > 0 && this.stack.every(l => !!l.layer.globe) }
+  /** Its radius: out to the whole globe with a margin, in to the flat map's
+   *  deepest close-up (a town filling the screen). */
   private globeLimits(): [number, number] {
     const fit = Math.max(40, Math.min(this.W, this.H) / 2 - this.pad())
-    return [fit, Math.max(fit * 2, 1.6 * Math.max(this.W, this.H))]
+    return [fit, Math.max(fit * 2, this.zoomLimits()[1] * MAP_SCALE)]
+  }
+  /** The radius at which a level's land fits the screen (layer.frame), seen from above its middle. */
+  private globeFit(layer: LayerData): number {
+    const [lo, hi] = this.globeLimits()
+    const f = layer.frame
+    if (!f || f[2] >= 0.95 || f[3] >= 0.95) return lo
+    const p = this.pad()
+    const r = Math.min((this.W - 2 * p) / 2 / Math.max(1e-9, f[2]), (this.H - 2 * p) / 2 / Math.max(1e-9, f[3]))
+    return Math.max(lo, Math.min(hi, r))
   }
   /** The longitude and latitude under a screen point; off the globe, null, or
    *  with `rim`, the nearest point on its rim. */
@@ -745,10 +932,11 @@ export class FlagMapEngine {
     const cy = pts.reduce((a, p) => a + p.y, 0) / pts.length
     const d = pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0
     const ll = this.globeAt(cx, cy, true)!
-    this.gAnchor = { lon: ll[0], lat: ll[1], r0: this.view.r, d0: d }
+    if (pts.length > 1 && !this.pinch) this.pinch = { from: this.view.r, v: this.view.r }
+    this.gAnchor = { lon: ll[0], lat: ll[1], r0: this.pinch?.v ?? this.view.r, d0: d }
     this.gSamples = [{ t: now(), lon: this.view.lon, lat: this.view.lat }]
   }
-  /** A drag turns the globe, keeping the point under the finger under it; a pinch zooms it too. */
+  /** A drag turns the globe, keeping the point under the finger under it; a pinch zooms it too, round the fingers. */
   private globeMove() {
     if (!this.gAnchor) { this.globeReanchor(); return }
     const anchor = this.gAnchor
@@ -756,13 +944,13 @@ export class FlagMapEngine {
     const cx = pts.reduce((a, q) => a + q.x, 0) / pts.length
     const cy = pts.reduce((a, q) => a + q.y, 0) / pts.length
     if (this.pointers.size === 1 && this.moved < 4) return
-    if (pts.length > 1 && anchor.d0 > 0) {
+    if (pts.length > 1 && anchor.d0 > 0 && this.pinch) {
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
-      const raw = (anchor.r0 * d) / anchor.d0
-      const [lo, hi] = this.globeLimits()
-      this.view.r = Math.max(lo, Math.min(hi, raw))
-      // Held at a limit: the fingers carry on from here.
-      if (this.view.r !== raw) anchor.r0 = (this.view.r * anchor.d0) / d
+      const a = { s0: anchor.r0, d0: anchor.d0 }
+      const r = this.pinchScale(d, a)
+      anchor.r0 = a.s0
+      this.pinchAt = { x: cx, y: cy }
+      this.view.r = r
     }
     // Where the point can't follow (off the rim, or past a pole), the point now under the finger takes over.
     if (!this.turnGlobe(anchor.lon, anchor.lat, cx, cy)) {
@@ -774,28 +962,6 @@ export class FlagMapEngine {
     while (this.gSamples.length > 2 && t - this.gSamples[0].t > 100) this.gSamples.shift()
     this.dirty = true
     this.kick()
-  }
-  /** The wheel zooms the globe round the point under the pointer; a trackpad's two-finger scroll turns it. */
-  private globeWheel(e: WheelEvent) {
-    const p = this.local(e)
-    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1
-    const t = now()
-    if (t - this.wheelAt > WHEEL_GAP) { this.wheelZoom = null; this.wheelPad = false }
-    this.wheelAt = t
-    if (!e.ctrlKey && !isMouseWheel(e)) this.wheelPad = true
-    const v = this.view
-    if (!e.ctrlKey && this.wheelPad) {
-      v.lon = wrap(v.lon + (e.deltaX * unit) / v.r)
-      v.lat = Math.max(-LAT_MAX, Math.min(LAT_MAX, v.lat - (e.deltaY * unit) / v.r))
-    } else {
-      const [lo, hi] = this.globeLimits()
-      const ll = this.globeAt(p.x, p.y)
-      v.r = Math.max(lo, Math.min(hi, v.r * Math.exp(-e.deltaY * unit * (e.ctrlKey ? 0.01 : 0.0022))))
-      if (ll) this.turnGlobe(ll[0], ll[1], p.x, p.y)
-    }
-    this.dirty = true
-    this.kick()
-    this.settleSoon()
   }
   /** + / −: zooms the globe by `f`, gliding (or at once, with reduced motion). */
   private globeZoom(f: number) {
@@ -816,10 +982,14 @@ export class FlagMapEngine {
     const v = this.view
     const step = 80 / v.r
     if (k === "+" || k === "=") this.globeZoom(1.6)
-    else if (k === "-" || k === "_") this.globeZoom(1 / 1.6)
-    else if (k.startsWith("Arrow")) {
+    else if (k === "-" || k === "_") {
+      // Up a level, view kept, where the step would cross the line (or the globe can't zoom out further).
+      const lv = this.top()
+      if (this.stack.length > 1 && (v.r <= this.globeLimits()[0] * 1.001 || leavesLevel(this.depth(), v.r / 1.6, this.fitOf(lv), lv.entered))) this.up(this.depth() - 1)
+      else this.globeZoom(1 / 1.6)
+    } else if (k.startsWith("Arrow")) {
       this.gVel = null
-      v.lon = wrap(v.lon + (k === "ArrowLeft" ? -step : k === "ArrowRight" ? step : 0))
+      v.lon = wrap(v.lon + (k === "ArrowLeft" ? -step : k === "ArrowRight" ? step : 0) / Math.max(0.05, Math.cos(v.lat)))
       v.lat = Math.max(-LAT_MAX, Math.min(LAT_MAX, v.lat + (k === "ArrowUp" ? step : k === "ArrowDown" ? -step : 0)))
       this.dirty = true
       this.kick()
@@ -828,20 +998,48 @@ export class FlagMapEngine {
     else return false
     return true
   }
-  /** Where the flat map opens when a tap on the globe goes down: at about the
-   *  globe's scale there, with the tapped point under the finger. */
-  private entryCam(from: GlobeTap): Cam {
-    const [lo, hi] = this.zoomLimits()
-    const s = Math.max(lo, Math.min(hi, this.view.r / MAP_SCALE))
-    const b = this.world()
-    return {
-      s,
-      x: Math.max(b[0], Math.min(b[2], from.mx - (from.px - this.W / 2) / s)),
-      y: Math.max(b[1], Math.min(b[3], from.my - (from.py - this.H / 2) / s)),
+  /** Glides the view to `to` (radius on a log scale, the turn along the shorter way). */
+  private flyGlobe(to: View, ms: number, done: () => void) {
+    const from = { ...this.view }
+    const dl = wrap(to.lon - from.lon), lr = Math.log(to.r / from.r)
+    const t0 = now()
+    this.anim = (t: number) => {
+      const k = ms <= 0 ? 1 : Math.min(1, (t - t0) / ms)
+      const e = ease(k)
+      this.view.lon = wrap(from.lon + dl * e)
+      this.view.lat = from.lat + (to.lat - from.lat) * e
+      this.view.r = from.r * Math.exp(lr * e)
+      if (k >= 1) { done(); this.settleSoon(); return false }
+      return true
     }
+    this.gVel = null
+    this.dirty = true
+    this.kick()
   }
-  /** Leaving the globe: the flat map, placed under the finger (entryCam). */
-  private placeUnder(from: GlobeTap) { this.cam = this.entryCam(from) }
+  /** Going down on the globe: it glides in to show the new level whole, above
+   *  its middle (layer.frame). The one time a tap moves the camera; never out,
+   *  so a level entered from closer in than that stays as it is. */
+  private flyInto(lv: Level) {
+    const f = lv.layer.frame
+    const r1 = this.globeFit(lv.layer)
+    lv.entered = this.view.r
+    if (!f || r1 <= this.view.r * 1.05) return
+    lv.entered = r1
+    this.flying = lv
+    const to = { lon: wrap(f[0]), lat: Math.max(-LAT_MAX, Math.min(LAT_MAX, f[1])), r: r1 }
+    this.flyGlobe(to, this.reduced ? 0 : FLY_MS, () => { this.flying = null })
+  }
+  /** Going up on the globe (the breadcrumb, Back): it glides back out to show
+   *  the level whole, or on the first level the whole globe, with the place in
+   *  the middle kept. Never in. */
+  private flyOut(lv: Level) {
+    const r1 = this.globeFit(lv.layer)
+    lv.entered = Math.min(this.view.r, r1)
+    if (r1 >= this.view.r * 0.95) return
+    const f = lv.layer.frame
+    const to = this.stack.length > 1 && f ? { lon: wrap(f[0]), lat: Math.max(-LAT_MAX, Math.min(LAT_MAX, f[1])), r: r1 } : { lon: this.view.lon, lat: this.view.lat, r: r1 }
+    this.flyGlobe(to, this.reduced ? 0 : FLY_MS, () => {})
+  }
 
   // ── gestures ──────────────────────────────────────────────────────────────
   private reanchor() {
@@ -861,12 +1059,10 @@ export class FlagMapEngine {
     this.canvas.focus({ preventScroll: true })
     try { this.canvas.setPointerCapture(e.pointerId) } catch { /* a synthetic pointer */ }
     this.pointers.set(e.pointerId, this.local(e))
-    this.vel = null
-    this.anim = null
-    // The first touch stops the globe's turn, for good.
-    this.spinning = false
-    this.gVel = null
+    // The first touch stops whatever is moving (the globe's turn for good).
+    this.stopMoving()
     if (this.pointers.size === 1) {
+      this.pinched = false
       this.downAt = now()
       this.downPos = this.local(e)
       this.moved = 0
@@ -894,13 +1090,9 @@ export class FlagMapEngine {
     let s = this.cam.s
     if (pts.length > 1 && anchor.d0 > 0 && this.pinch) {
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
-      const raw = anchor.s0 * (d / anchor.d0)
-      this.zoomStep(this.pinch, raw)
       // Zoomed out far enough: up a level, right now, mid-pinch, with the camera kept.
-      this.leaveIfZoomedOut(this.pinch)
-      // Held at a limit: the fingers carry on from here, so turning back responds at once.
-      if (this.pinch.v !== raw) anchor.s0 = (this.pinch.v * anchor.d0) / d
-      s = Math.max(this.zoomLimits()[0], this.pinch.v)
+      s = this.pinchScale(d, anchor)
+      this.pinchAt = { x: cx, y: cy }
     }
     // Keep the map point that was under the fingers under them, anywhere over the whole map.
     this.cam = { x: anchor.mx - (cx - this.W / 2) / s, y: anchor.my - (cy - this.H / 2) / s, s }
@@ -916,7 +1108,8 @@ export class FlagMapEngine {
   }
   private onUp = (e: PointerEvent) => {
     if (!this.pointers.has(e.pointerId)) return
-    const wasPinch = this.pointers.size > 1
+    if (this.pointers.size > 1) this.pinched = true
+    const wasPinch = this.pinched
     this.pointers.delete(e.pointerId)
     if (this.pointers.size) { this.reanchor(); return }
     this.anchor = null
@@ -926,17 +1119,29 @@ export class FlagMapEngine {
     const p = this.local(e)
     if (!wasPinch && this.moved < 10 && t - this.downAt < 500) {
       this.tap(p.x, p.y)
+    } else if (wasPinch) {
+      this.springBack()
     } else if (this.isGlobe()) {
+      // Coasting: how far the globe turned over the last moments, up to the lift (a pause
+      // before lifting means it was stopped), no faster than a flick can send it.
       const s = this.gSamples
-      if (!wasPinch && s.length > 1) {
-        const a = s[0], b = s[s.length - 1]
-        const dt = Math.max(16, b.t - a.t)
-        if (t - b.t < 80) this.gVel = { lon: wrap(b.lon - a.lon) / dt, lat: (b.lat - a.lat) / dt }
+      const a = s[0], b = s[s.length - 1]
+      if (s.length > 1 && t - b.t < 50) {
+        const dt = Math.max(16, t - a.t)
+        const v = { lon: wrap(b.lon - a.lon) / dt, lat: (b.lat - a.lat) / dt }
+        const px = Math.hypot(v.lon * Math.cos(this.view.lat), v.lat) * this.view.r
+        if (px > MAX_FLING) { v.lon *= MAX_FLING / px; v.lat *= MAX_FLING / px }
+        this.gVel = v
       }
-    } else if (!wasPinch && this.samples.length > 1) {
+    } else if (this.samples.length > 1) {
       const a = this.samples[0], b = this.samples[this.samples.length - 1]
-      const dt = Math.max(16, b.t - a.t)
-      if (t - b.t < 80) this.vel = { x: (b.x - a.x) / dt, y: (b.y - a.y) / dt }
+      if (t - b.t < 50) {
+        const dt = Math.max(16, t - a.t)
+        const v = { x: (b.x - a.x) / dt, y: (b.y - a.y) / dt }
+        const sp = Math.hypot(v.x, v.y)
+        if (sp > MAX_FLING) { v.x *= MAX_FLING / sp; v.y *= MAX_FLING / sp }
+        this.vel = v
+      }
     }
     this.samples = []
     this.gSamples = []
@@ -944,32 +1149,42 @@ export class FlagMapEngine {
     this.settleSoon()
   }
   /** A mouse wheel, Ctrl + wheel and a trackpad pinch zoom; a trackpad's
-   *  two-finger scroll pans (zoom.ts → isMouseWheel). */
+   *  two-finger scroll pans, or turns the globe (zoom.ts → isMouseWheel). A
+   *  mouse wheel's steps glide; a trackpad's pinch follows at once. */
   private onWheel = (e: WheelEvent) => {
     e.preventDefault()
     if (!this.stack.length) return
-    this.spinning = false
-    this.gVel = null
-    if (this.isGlobe()) { this.anim = null; this.globeWheel(e); return }
     const p = this.local(e)
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1
     const t = now()
     if (t - this.wheelAt > WHEEL_GAP) { this.wheelZoom = null; this.wheelPad = false } // a new gesture
     this.wheelAt = t
     this.vel = null
+    this.gVel = null
     this.anim = null
+    this.spinning = false
+    if (this.flying) { this.flying.entered = Math.min(this.flying.entered, this.scale()); this.flying = null }
     // Once a gesture looks like a trackpad's, it stays one (its coast can look like a wheel's steps).
     if (!e.ctrlKey && !isMouseWheel(e)) this.wheelPad = true
     if (!e.ctrlKey && this.wheelPad) {
-      this.cam.x += (e.deltaX * unit) / this.cam.s
-      this.cam.y += (e.deltaY * unit) / this.cam.s
-      this.clampCam()
+      this.smooth = null
+      if (this.isGlobe()) {
+        const v = this.view
+        v.lon = wrap(v.lon + (e.deltaX * unit) / v.r / Math.max(0.05, Math.cos(v.lat)))
+        v.lat = Math.max(-LAT_MAX, Math.min(LAT_MAX, v.lat - (e.deltaY * unit) / v.r))
+      } else {
+        this.cam.x += (e.deltaX * unit) / this.cam.s
+        this.cam.y += (e.deltaY * unit) / this.cam.s
+        this.clampCam()
+      }
     } else {
-      const z = (this.wheelZoom ??= { from: this.cam.s, v: this.cam.s })
+      const z = (this.wheelZoom ??= { from: this.scale(), v: this.scale() })
+      // Steps add up from where the last one was headed.
       this.zoomStep(z, z.v * Math.exp(-e.deltaY * unit * (e.ctrlKey ? 0.01 : 0.0022)))
-      this.zoomAt(p.x, p.y, Math.max(this.zoomLimits()[0], z.v))
-      this.clampCam()
-      this.leaveIfZoomedOut(z)
+      const left = this.leaveIfZoomedOut(z)
+      const goal = Math.max(this.limitsNow()[0], z.v)
+      if (e.ctrlKey || this.reduced || left) { this.smooth = null; this.zoomAround(p.x, p.y, goal) }
+      else this.smooth = { goal, px: p.x, py: p.y }
     }
     this.dirty = true
     this.kick()
@@ -977,7 +1192,7 @@ export class FlagMapEngine {
   }
   private onKey = (e: KeyboardEvent) => {
     if (!this.stack.length) return
-    this.spinning = false
+    this.stopMoving()
     if (this.isGlobe()) { if (this.globeKey(e.key)) e.preventDefault(); return }
     const step = 80 / this.cam.s
     const k = e.key
@@ -986,7 +1201,7 @@ export class FlagMapEngine {
       // Up a level, camera kept, where the step would cross the line (or the map can't zoom out further).
       const lv = this.top()
       const out = this.cam.s / 1.6
-      if (this.stack.length > 1 && (this.cam.s <= this.zoomLimits()[0] * 1.001 || leavesLevel(this.depth(), out, this.fitScale(lv.region), lv.entered))) this.goTo(this.depth() - 1)
+      if (this.stack.length > 1 && (this.cam.s <= this.zoomLimits()[0] * 1.001 || leavesLevel(this.depth(), out, this.fitScale(lv.region), lv.entered))) this.up(this.depth() - 1)
       else this.zoomTo(this.W / 2, this.H / 2, 1 / 1.6)
     } else if (k.startsWith("Arrow")) {
       this.vel = null
@@ -1029,29 +1244,37 @@ export class FlagMapEngine {
   /** What a tap at (x, y) would do: down into an area of the current level, a
    *  card for one with nothing below, or across to a place on a dimmed level
    *  around it (Canada from a US state, a county next door), however far the
-   *  map has been moved from the current level. */
+   *  map has been moved from the current level. On the globe, the point under
+   *  the finger is tried where it is on the map and a turn east and west, where
+   *  a place carried past 180° (Chukotka, Fiji's Lau Islands) has its land. */
   private targetAt(x: number, y: number): Target | null {
     if (!this.stack.length) return null
+    let pts: [number, number][]
     if (this.isGlobe()) {
-      const layer = this.stack[0].layer
-      const h = hitGlobe(layer, this.gpuLayer(layer).grid, this.view, (x - this.W / 2) / this.view.r, -(y - this.H / 2) / this.view.r)
-      if (!h) return null
-      return h.area.kids ? { kind: "down", area: h.area, key: h.area.kids, from: { px: x, py: y, mx: h.at[0], my: h.at[1] } } : { kind: "card", area: h.area }
+      const ll = this.globeAt(x, y)
+      if (!ll) return null
+      pts = mapPoints(ll[0], ll[1])
+    } else {
+      const m = this.toMap(x, y)
+      pts = [[m.x, m.y]]
     }
-    const m = this.toMap(x, y)
     const top = this.top()
-    const a = hitTest(top.layer, this.gpuLayer(top.layer).grid, m.x, m.y)
-    if (a) return a.kids ? { kind: "down", area: a, key: a.kids } : { kind: "card", area: a }
+    for (const [mx, my] of pts) {
+      const a = hitTest(top.layer, this.gpuLayer(top.layer).grid, mx, my)
+      if (a) return a.kids ? { kind: "down", area: a, key: a.kids } : { kind: "card", area: a }
+    }
     for (let i = this.stack.length - 2; i >= 0; i--) {
       const lv = this.stack[i]
-      const b = hitTest(lv.layer, this.gpuLayer(lv.layer).grid, m.x, m.y)
-      if (b && b.id !== this.stack[i + 1].parent?.id) return { kind: "side", area: b, key: b.kids, at: i }
+      for (const [mx, my] of pts) {
+        const b = hitTest(lv.layer, this.gpuLayer(lv.layer).grid, mx, my)
+        if (b && b.id !== this.stack[i + 1].parent?.id) return { kind: "side", area: b, key: b.kids, at: i }
+      }
     }
     return null
   }
   private prefetchAt(x: number, y: number) {
     const t = this.targetAt(x, y)
-    if (t && t.kind !== "card" && t.key) this.prefetch(t.key, t.kind === "down" && t.from ? this.entryCam(t.from) : undefined)
+    if (t && t.kind !== "card" && t.key) this.prefetch(t.key)
   }
   private activate(x: number, y: number) {
     if (this.busyNav) return
@@ -1059,7 +1282,7 @@ export class FlagMapEngine {
     if (!t) { this.ev.card(null); return }
     if (t.kind === "card") { this.ev.card(this.cardOf(t.area)); return }
     this.ev.card(null)
-    if (t.kind === "down") void this.down(t.area, t.key, t.from)
+    if (t.kind === "down") void this.down(t.area, t.key)
     else if (t.key) void this.side(t.at, t.area, t.key)
     else this.ev.card(this.cardOf(t.area))
   }
@@ -1071,13 +1294,15 @@ export class FlagMapEngine {
   }
 
   /** Waits for `key`'s level (the current view stays meanwhile), then hands it
-   *  to `show`, which switches in one go. Null if cancelled or failed. */
+   *  to `show`, which switches in one go. Null if cancelled or failed. On the
+   *  globe, with its globe mesh. */
   private async fetchLevel(key: string): Promise<LayerData | null> {
     const seq = ++this.navSeq
     this.busyNav = true
     const slow = window.setTimeout(() => { if (seq === this.navSeq) this.ev.busy(true) }, 150)
     try {
       const layer = await this.prepare(key)
+      if (this.globeOn && !layer.globe) await this.ensureGlobe(layer)
       return seq === this.navSeq && !this.destroyed ? layer : null
     } catch {
       return null
@@ -1095,22 +1320,21 @@ export class FlagMapEngine {
    *  where it is: no fit, no glide, no fade. Stops any coasting, so the map is
    *  still when the level changes. */
   private show() {
-    this.vel = null
-    this.gVel = null
-    this.anim = null
+    this.stopMoving()
     this.uploadFor(this.top().layer, this.cam)
     this.ev.path(this.stack.length - 1, this.crumbs())
+    this.evictGpu()
     this.dirty = true
     this.kick()
     this.settleSoon()
   }
   /** Down one level: into `area`, showing `key`'s areas. */
-  private async down(area: AreaData, key: string, from?: GlobeTap) {
+  private async down(area: AreaData, key: string) {
     const layer = await this.fetchLevel(key)
     if (!layer) return
-    if (from && this.isGlobe()) this.placeUnder(from)
-    this.stack.push({ layer, region: layer.box, parent: area, entered: this.cam.s })
+    this.stack.push({ layer, region: layer.box, parent: area, entered: this.scale() })
     this.show()
+    if (this.isGlobe()) this.flyInto(this.top())
   }
   /** Across: to `area`, a place on the dimmed level `at` (below the current
    *  one), showing `key`'s areas in its place. */
@@ -1118,18 +1342,25 @@ export class FlagMapEngine {
     const layer = await this.fetchLevel(key)
     if (!layer || at >= this.stack.length - 1) return
     this.stack.splice(at + 1)
-    this.stack.push({ layer, region: layer.box, parent: area, entered: this.cam.s })
+    this.stack.push({ layer, region: layer.box, parent: area, entered: this.scale() })
     this.show()
   }
-  /** Up to `depth` (0: the first level), with the camera kept: by the
-   *  breadcrumb, Back, the keyboard or zooming out. */
+  /** Up to `depth` (0: the first level) by the breadcrumb, Back or the
+   *  keyboard: on the flat map with the camera kept; on the globe, gliding back
+   *  out to show that level (flyOut). */
   goTo(depth: number) {
+    if (!this.stack.length || depth >= this.stack.length - 1) return
+    this.up(depth)
+    if (this.isGlobe()) this.flyOut(this.top())
+  }
+  /** Up to `depth`, with the camera kept (and zooming out past a level). */
+  private up(depth: number) {
     if (!this.stack.length || depth >= this.stack.length - 1) return
     this.ev.card(null)
     if (this.busyNav) this.cancelNav()
     this.stack.splice(depth + 1)
     // Arriving counts as entering: leaving it again is measured from here.
-    this.top().entered = this.cam.s
+    this.top().entered = this.scale()
     this.show()
   }
   depth() { return this.stack.length - 1 }
@@ -1145,6 +1376,8 @@ export class FlagMapEngine {
     return p ? { x: (p[0] - this.cam.x) * this.cam.s + this.W / 2, y: (p[1] - this.cam.y) * this.cam.s + this.H / 2 } : null
   }
   isBusy() { return this.busyNav }
+  /** Whether anything is moving (a glide, momentum, a wheel's zoom, the turn), for tests. */
+  isMoving() { return !!(this.anim || this.vel || this.gVel || this.smooth || this.spinning) }
   /** The camera, for tests. */
   camera(): Cam { return { ...this.cam } }
   /** The globe's view, while it's shown, for tests. */
@@ -1193,13 +1426,21 @@ export class FlagMapEngine {
       if (this.anim(t)) moving = true
       else this.anim = null
       this.dirty = true
+    } else if (this.smooth && !this.pointers.size && this.stack.length) {
+      // A mouse wheel's step, gliding in: a share of the way each frame, round the pointer.
+      const z = this.smooth, cur = this.scale()
+      let next = cur * (z.goal / cur) ** (1 - Math.exp(-dt / WHEEL_GLIDE))
+      if (Math.abs(Math.log(z.goal / next)) < 0.002) { next = z.goal; this.smooth = null; this.settleSoon() }
+      this.zoomAround(z.px, z.py, next)
+      moving = true
+      this.dirty = true
     } else if (this.isGlobe() && this.gVel && !this.pointers.size) {
       // The globe's momentum, slowing as the flat map's does; it stops at a pole.
       const v = this.view, g = this.gVel
       v.lon = wrap(v.lon + g.lon * dt)
       const lat = v.lat + g.lat * dt
       v.lat = Math.max(-LAT_MAX, Math.min(LAT_MAX, lat))
-      const decay = Math.exp(-dt / 325)
+      const decay = Math.exp(-dt / COAST)
       g.lon *= decay
       g.lat = v.lat !== lat ? 0 : g.lat * decay
       if (Math.hypot(g.lon * Math.cos(v.lat), g.lat) * v.r < 0.02) { this.gVel = null; this.settleSoon() }
@@ -1210,12 +1451,12 @@ export class FlagMapEngine {
       this.view.lon = wrap(this.view.lon - SPIN * dt)
       moving = true
       this.dirty = true
-    } else if (this.vel && !this.pointers.size && this.stack.length) {
+    } else if (this.vel && !this.pointers.size && this.stack.length && !this.isGlobe()) {
       // Momentum, slowing like a puck on ice, anywhere over the whole map; it stops dead at the map's edge.
       this.cam.x -= (this.vel.x * dt) / this.cam.s
       this.cam.y -= (this.vel.y * dt) / this.cam.s
       const held = this.clampCam()
-      const decay = Math.exp(-dt / 325)
+      const decay = Math.exp(-dt / COAST)
       this.vel.x = held.x ? 0 : this.vel.x * decay
       this.vel.y = held.y ? 0 : this.vel.y * decay
       if (Math.hypot(this.vel.x, this.vel.y) < 0.02) { this.vel = null; this.settleSoon() }
@@ -1236,17 +1477,17 @@ export class FlagMapEngine {
   private settleSoon() {
     clearTimeout(this.settleTimer)
     this.settleTimer = window.setTimeout(() => {
-      if (this.pointers.size || this.vel || this.anim) { this.settleSoon(); return }
+      if (this.pointers.size || this.vel || this.gVel || this.anim || this.smooth) { this.settleSoon(); return }
       this.sharpen()
     }, 120)
   }
   private visibleFlags(cam: Cam, layer: LayerData): { url: string; want: number }[] {
     const out: { url: string; want: number }[] = []
-    if (this.isGlobe() && layer === this.stack[0].layer && layer.caps) {
+    if (this.globeOn && layer.caps) {
       // On the globe: what the view's cap meets, at the globe's scale in its middle.
       const cap = viewCap(this.view, this.W, this.H), k = this.view.r / MAP_SCALE, caps = layer.caps
       layer.areas.concat(layer.patches).forEach((a, i) => {
-        if (a.flag && capsMeet(caps, i * 4, cap)) out.push({ url: a.flag.url, want: flagSpan(a) * k * this.dpr })
+        if (a.flag && capsMeet(caps, i * 4, cap)) out.push({ url: a.flag.url, want: globeFlagSpan(a) * k * this.dpr })
       })
       return out
     }
@@ -1395,16 +1636,20 @@ export class FlagMapEngine {
     }
     for (const loc of [lp, ln, lt, ls]) gl.disableVertexAttribArray(loc)
   }
-  /** The globe: the sea, each landmass with its flag, the borders, the rim. */
+  /** The globe: the sea; each level, bottom to top, as on the flat map (its
+   *  landmasses with their flags, its borders; the levels under the current one
+   *  dimmed, the area the next sits on left out); the rim. Only the chunks and
+   *  border tiles the view can see are drawn. */
   private drawGlobe() {
     const gl = this.gl
     const v = this.view
-    const layer = this.stack[0].layer
-    gl.clearColor(WATER[0], WATER[1], WATER[2], 1)
-    gl.clear(gl.COLOR_BUFFER_BIT)
     const R = rotation(v)
-    const rot = new Float32Array([R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]]) // column by column
     const sx = (2 * v.r) / this.W, sy = (2 * v.r) / this.H
+    // Close up the rim is far off the screen: the sea is one colour (the middle's).
+    const whole = v.r < 2 * Math.hypot(this.W, this.H)
+    const sea = whole ? WATER : GLOBE_WATER
+    gl.clearColor(sea[0], sea[1], sea[2], 1)
+    gl.clear(gl.COLOR_BUFFER_BIT)
     const disc = (rimOnly: boolean) => {
       const d = this.progs.disc
       gl.useProgram(d.p)
@@ -1420,83 +1665,102 @@ export class FlagMapEngine {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       gl.disableVertexAttribArray(aq)
     }
-    disc(false)
-
+    if (whole) disc(false)
+    const n = this.stack.length
+    for (let i = 0; i < n; i++) {
+      const dim = 1 - (1 - DIM) ** (n - 1 - i)
+      this.drawGlobeLevel(this.stack[i], i === n - 1, dim, this.stack[i + 1]?.parent?.id ?? null, R, sx, sy)
+    }
+    if (whole) disc(true)
+  }
+  private drawGlobeLevel(level: Level, focus: boolean, dim: number, hidden: string | null, R: number[], sx: number, sy: number) {
+    const gl = this.gl
+    const v = this.view
+    const layer = level.layer
     const g = this.gpuLayer(layer)
     const li = this.lodFor(layer, true)
     const mesh = layer.globe![li]
     const b = this.gpuGlobe(layer, g, li)
+    const rot = new Float32Array([R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]]) // column by column
     const cap = viewCap(v, this.W, this.H)
     const caps = layer.caps!
     const k = v.r / MAP_SCALE
-    // Fills: one draw per landmass, with its flag's texture and rectangle, as on the flat map.
+    // An origin turned in doubles, for the GPU to add its offsets to.
+    const origin = (loc: WebGLUniformLocation | null, o: ArrayLike<number>, at: number) => {
+      gl.uniform3f(loc, R[0] * o[at] + R[1] * o[at + 1] + R[2] * o[at + 2], R[3] * o[at] + R[4] * o[at + 1] + R[5] * o[at + 2], R[6] * o[at] + R[7] * o[at + 1] + R[8] * o[at + 2])
+    }
+    // Fills: one draw per chunk of a landmass, with its flag's texture.
     const f = this.progs.gfill
     gl.useProgram(f.p)
     gl.bindBuffer(gl.ARRAY_BUFFER, b.pos)
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.idx)
-    const ap = f.a("a_pos"), as = f.a("a_sph")
-    gl.enableVertexAttribArray(ap)
-    gl.enableVertexAttribArray(as)
-    gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 20, 0)
-    gl.vertexAttribPointer(as, 3, gl.FLOAT, false, 20, 8)
+    const au = f.a("a_uv"), ad = f.a("a_d")
+    gl.enableVertexAttribArray(au)
+    gl.enableVertexAttribArray(ad)
+    gl.vertexAttribPointer(au, 2, gl.FLOAT, false, 20, 0)
+    gl.vertexAttribPointer(ad, 3, gl.FLOAT, false, 20, 8)
     gl.uniformMatrix3fv(f.u("u_rot"), false, rot)
     gl.uniform2f(f.u("u_scale"), sx, sy)
     gl.uniform3f(f.u("u_land"), LAND[0], LAND[1], LAND[2])
+    gl.uniform3f(f.u("u_water"), GLOBE_WATER[0], GLOBE_WATER[1], GLOBE_WATER[2])
+    gl.uniform1f(f.u("u_dim"), dim)
     gl.uniform1i(f.u("u_tex"), 0)
     gl.activeTexture(gl.TEXTURE0)
-    const uRect = f.u("u_rect"), uUse = f.u("u_useTex")
+    const uO = f.u("u_o"), uUse = f.u("u_useTex")
     const fill = this.mode === "fill"
     const all = layer.areas.concat(layer.patches)
     const na = layer.areas.length
     all.forEach((ar, ai) => {
+      if (ai < na ? ar.id === hidden : ar.parent === hidden) return
       if (!capsMeet(caps, ai * 4, cap)) return
       let t: Tex | null = null
       if (fill && ar.flag) {
         t = this.tex(ar.flag.url)
-        if (!t.tex && t.img) this.upload(t, Math.min(1024, flagSpan(ar) * k * this.dpr))
+        if (!t.tex && t.img) this.upload(t, Math.min(1024, globeFlagSpan(ar) * k * this.dpr))
         if (!t.tex) t = null
       }
       // A patch is only its flag: plain land in Label mode, so skipped.
       if (ai >= na && !t) return
       gl.uniform1f(uUse, t ? 1 : 0)
       if (t) { gl.bindTexture(gl.TEXTURE_2D, t.tex); t.used = now() }
-      for (const [gi, start, count] of mesh.draws[ai]) {
-        if (t) {
-          const r = ar.flag!.rects[gi] ?? ar.flag!.rects[0]
-          gl.uniform4f(uRect, r[0] - layer.origin[0], r[1] - layer.origin[1], r[2], r[3])
-        }
-        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, start * 4)
+      for (const d of mesh.draws[ai]) {
+        if (!capsMeet(d, 3, cap)) continue
+        origin(uO, d, 3)
+        gl.drawElements(gl.TRIANGLES, d[2], gl.UNSIGNED_INT, d[1] * 4)
       }
     })
-    gl.disableVertexAttribArray(ap)
-    gl.disableVertexAttribArray(as)
+    gl.disableVertexAttribArray(au)
+    gl.disableVertexAttribArray(ad)
 
-    // Borders: as thin as the flat map's at the same scale; only the patches of the sphere in view.
-    const px = Math.min(lineCap(layer.key), typicalSize(layer) * k * LINE_SHARE) * this.dpr
-    const ba = BORDER_ALPHA * Math.min(1, px)
-    if (ba >= 0.01) {
-      const l = this.progs.gline
-      gl.useProgram(l.p)
-      gl.bindBuffer(gl.ARRAY_BUFFER, b.line)
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.lineIdx)
-      const la = l.a("a_a"), lb = l.a("a_b"), lc = l.a("a_corner")
-      for (const [loc, off, n] of [[la, 0, 3], [lb, 12, 3], [lc, 24, 2]] as const) {
-        gl.enableVertexAttribArray(loc)
-        gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 32, off)
-      }
-      const halfPx = Math.max(1, px) / 2 + 0.5
-      gl.uniformMatrix3fv(l.u("u_rot"), false, rot)
-      gl.uniform1f(l.u("u_r"), v.r)
-      gl.uniform2f(l.u("u_clip"), 2 / this.W, 2 / this.H)
-      gl.uniform1f(l.u("u_half"), halfPx / this.dpr)
-      gl.uniform1f(l.u("u_halfPx"), halfPx)
-      gl.uniform4f(l.u("u_color"), BORDER[0] * ba, BORDER[1] * ba, BORDER[2] * ba, ba)
-      for (const tile of mesh.lineTiles) {
-        if (capsMeet(tile, 2, cap)) gl.drawElements(gl.TRIANGLES, tile[1], gl.UNSIGNED_INT, tile[0] * 4)
-      }
-      for (const loc of [la, lb, lc]) gl.disableVertexAttribArray(loc)
+    // Borders: as thin as the flat map's at the same scale; only the tiles in view.
+    const px = Math.min(lineCap(layer.key), typicalSize(layer) * k * LINE_SHARE) * (focus ? 1 : 0.75) * this.dpr
+    const ba = BORDER_ALPHA * (focus ? 1 : 2 / 3) * (1 - dim) * Math.min(1, px)
+    if (ba < 0.01) return
+    const l = this.progs.gline
+    gl.useProgram(l.p)
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.line)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.lineIdx)
+    const la = l.a("a_a"), lb = l.a("a_b"), lc = l.a("a_corner")
+    for (const [loc, off, n] of [[la, 0, 3], [lb, 12, 3], [lc, 24, 2]] as const) {
+      gl.enableVertexAttribArray(loc)
+      gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 32, off)
     }
-    disc(true)
+    const halfPx = Math.max(1, px) / 2 + 0.5
+    gl.uniformMatrix3fv(l.u("u_rot"), false, rot)
+    gl.uniform1f(l.u("u_r"), v.r)
+    gl.uniform2f(l.u("u_clip"), 2 / this.W, 2 / this.H)
+    gl.uniform1f(l.u("u_half"), halfPx / this.dpr)
+    gl.uniform1f(l.u("u_halfPx"), halfPx)
+    gl.uniform4f(l.u("u_color"), BORDER[0] * ba, BORDER[1] * ba, BORDER[2] * ba, ba)
+    const lo = l.u("u_o")
+    // (A little margin for the lines' width.)
+    const lineCapView = [cap[0], cap[1], cap[2], cap[3] + 4 / v.r]
+    for (const tile of mesh.lineTiles) {
+      if (!capsMeet(tile, 2, lineCapView)) continue
+      origin(lo, tile, 2)
+      gl.drawElements(gl.TRIANGLES, tile[1], gl.UNSIGNED_INT, tile[0] * 4)
+    }
+    for (const loc of [la, lb, lc]) gl.disableVertexAttribArray(loc)
   }
 
   // ── Label mode: names and small flags, drawn over the map each frame ──────
@@ -1565,8 +1829,13 @@ export class FlagMapEngine {
       const fw = small ? Math.round((fh * small.width) / small.height) : 0
       const hgt = fh + (fh ? 3 : 0) + size
       const box: Box = [x - Math.max(tw, fw) / 2 - 3, y - hgt / 2 - 2, x + Math.max(tw, fw) / 2 + 3, y + hgt / 2 + 2]
-      // (On the globe, a label is shown whole or not at all: one at the rim would run off the screen.)
+      // (On the globe, a label is shown whole or not at all, and on the globe: one at the rim
+      // would hang off it into the sky, or off the screen.)
       if (R && (box[0] < 0 || box[2] > this.W)) continue
+      if (R) {
+        const cx = this.W / 2, cy = this.H / 2, r2 = this.view.r * this.view.r
+        if ([[box[0], box[1]], [box[2], box[1]], [box[0], box[3]], [box[2], box[3]]].some(([bx, by]) => (bx - cx) ** 2 + (by - cy) ** 2 > r2)) continue
+      }
       if (placed.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3])) continue
       placed.push(box)
       let ty = y - hgt / 2
