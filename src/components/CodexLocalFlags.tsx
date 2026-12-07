@@ -22,7 +22,7 @@ import { setFlagMapAt } from '../flagmap/deepLink'
 
 /** The country's first level and the states whose levels below are wired for this test. */
 const COUNTRY = { id: 'us', key: 'a1/us' }
-const OPEN_STATES = new Set(['33']) // New Hampshire
+const OPEN_STATES = new Set(['33', '25']) // New Hampshire, Massachusetts
 const DC = '11'
 const COMMONS_PAGE = 'https://commons.wikimedia.org/wiki/'
 const HIST = 'localflags'
