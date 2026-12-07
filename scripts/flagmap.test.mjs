@@ -205,7 +205,7 @@ test('the globe turns with the finger: the point grabbed stays under it, north u
 })
 
 test('the globe is only on the test site and in development for now; ?globe= forces it', () => {
-  assert.equal(globeWanted('/', '', false), false, 'globalio.app: the flat world')
+  assert.equal(globeWanted('/', '', false), true, 'globalio.app: the globe')
   assert.equal(globeWanted('/Global/', '', false), true, 'the test site')
   assert.equal(globeWanted('/', '', true), true, 'development')
   assert.equal(globeWanted('/', '?globe=1', false), true)

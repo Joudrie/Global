@@ -18,14 +18,15 @@
 // radius in CSS px; drawn orthographically, the back hemisphere hidden.
 import type { Lod } from "./types"
 
-/** The world on a globe (engine.ts): on the test site (built under /Global/)
- *  and in development for now; the flat world on globalio.app. `?globe=1` or
- *  `?globe=0` forces it either way, for testing. */
+/** The world on a globe (engine.ts), everywhere (globalio.app, the test site,
+ *  development). `?globe=0` shows the flat world, `?globe=1` the globe, for
+ *  testing. `base` and `dev` are kept for the call site. */
 export function globeWanted(base: string, search: string, dev: boolean): boolean {
   const q = new URLSearchParams(search).get("globe")
   if (q === "1") return true
   if (q === "0") return false
-  return dev || base === "/Global/"
+  void base; void dev
+  return true
 }
 
 /** Map units per radian (scripts/flagmap/match.mjs → MAP_SCALE). */
