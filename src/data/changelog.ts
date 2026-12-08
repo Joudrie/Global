@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Colombia's municipalities",
+    items: [
+      "Every Colombian department on Flag Map now opens to its towns: 1,103 municipalities with their official names, from IGAC's maps, and the 18 áreas no municipalizadas of Amazonas, Guainía and Vaupés. Bogotá is a district of its own.",
+      "Colombian towns love their flags: 1,054 municipalities fly theirs, from Medellín, Cali, Barranquilla, Cartagena and Bucaramanga to the smallest villages of Boyacá and Cundinamarca.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Austria's districts and towns",
     items: [
       "Every Austrian state on Flag Map now opens to its districts, and each district to its towns and villages: 116 districts and 2,077 municipalities, with their official names, from Statistik Austria's maps. Vienna opens to its 23 Bezirke.",
