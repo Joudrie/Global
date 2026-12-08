@@ -1,0 +1,13 @@
+{
+  "country": "gm",
+  "card": [
+    {
+      "ids": "^gm\\d{4}$",
+      "code": "geoBoundaries GMB ADM2 area {code}",
+      "source": [
+        "geoBoundaries GMB ADM2 – geoBoundaries, Knippenberg, Erwin, & Moritz, Meyer. “The Hidden Potential of Mobile Phone Data: Insights on COVID-19 in the Gambia.” The World Bank Data Catalog (adapted) · Creative Commons Attribution 4.0 (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

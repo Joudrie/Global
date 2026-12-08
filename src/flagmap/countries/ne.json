@@ -1,0 +1,13 @@
+{
+  "country": "ne",
+  "card": [
+    {
+      "ids": "^ne\\d{4}$",
+      "code": "geoBoundaries NER ADM2 area {code}",
+      "source": [
+        "geoBoundaries NER ADM2 – geoBoundaries, City Population (adapted) · Creative Commons Attribution 3.0 License",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

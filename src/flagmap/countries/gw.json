@@ -1,0 +1,13 @@
+{
+  "country": "gw",
+  "card": [
+    {
+      "ids": "^gw\\d{4}$",
+      "code": "geoBoundaries GNB ADM2 area {code}",
+      "source": [
+        "geoBoundaries GNB ADM2 – OpenStreetMap, Wambacher (adapted) · Open Data Commons Open Database License 1.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

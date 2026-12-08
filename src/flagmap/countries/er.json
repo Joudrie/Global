@@ -1,0 +1,13 @@
+{
+  "country": "er",
+  "card": [
+    {
+      "ids": "^er\\d{4}$",
+      "code": "geoBoundaries ERI ADM2 area {code}",
+      "source": [
+        "geoBoundaries ERI ADM2 – OCHA ROSEA, OCHA ROSEA (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

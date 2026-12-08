@@ -1,0 +1,13 @@
+{
+  "country": "bj",
+  "card": [
+    {
+      "ids": "^bj\\d{4}$",
+      "code": "geoBoundaries BEN ADM2 area {code}",
+      "source": [
+        "geoBoundaries BEN ADM2 – Map Maker Ltd., Stanford earthworks (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "sn",
+  "card": [
+    {
+      "ids": "^sn\\d{4}$",
+      "code": "geoBoundaries SEN ADM2 area {code}",
+      "source": [
+        "geoBoundaries SEN ADM2 – Government of Senegal, OCHA ROWCA (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

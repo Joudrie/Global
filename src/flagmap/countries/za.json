@@ -1,0 +1,13 @@
+{
+  "country": "za",
+  "card": [
+    {
+      "ids": "^za\\d{4}$",
+      "code": "geoBoundaries ZAF ADM2 area {code}",
+      "source": [
+        "geoBoundaries ZAF ADM2 – OCHA ROSEA, South African Municipal Demarcation Board (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

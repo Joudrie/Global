@@ -1,0 +1,13 @@
+{
+  "country": "ss",
+  "card": [
+    {
+      "ids": "^ss\\d{4}$",
+      "code": "geoBoundaries SSD ADM2 area {code}",
+      "source": [
+        "geoBoundaries SSD ADM2 – South Sudan Information Management Working Group (IMWG), National Bureau of Statistics (NBS), and OCHA, OCHA South Sudan (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

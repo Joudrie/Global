@@ -1,0 +1,13 @@
+{
+  "country": "mg",
+  "card": [
+    {
+      "ids": "^mg\\d{4}$",
+      "code": "geoBoundaries MDG ADM2 area {code}",
+      "source": [
+        "geoBoundaries MDG ADM2 – Madagascar National Disaster Management Office (BNGRC), OCHA ROSA (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

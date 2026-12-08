@@ -1,0 +1,13 @@
+{
+  "country": "gh",
+  "card": [
+    {
+      "ids": "^gh\\d{4}$",
+      "code": "geoBoundaries GHA ADM2 area {code}",
+      "source": [
+        "geoBoundaries GHA ADM2 – USAID Ghana HPNO, Ghana Statistical Service (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

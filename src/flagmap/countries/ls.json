@@ -1,0 +1,13 @@
+{
+  "country": "ls",
+  "card": [
+    {
+      "ids": "^ls\\d{4}$",
+      "code": "geoBoundaries LSO ADM2 area {code}",
+      "source": [
+        "geoBoundaries LSO ADM2 – Brian Engelsma (adapted) · Other - Direct Permission",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

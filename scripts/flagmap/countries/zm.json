@@ -1,0 +1,50 @@
+{
+  "country": "zm",
+  "status": "live",
+  "about": "ZM's 116 ADM2 areas below its first level, from geoBoundaries ZMB-ADM2-96606910 (GRID3, Office of the Surveyor General; Creative Commons Attribution 4.0 (CC BY 4.0); 2020), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "zm ADM2",
+    "kind": "municipality",
+    "key": "zm/d/{parent}",
+    "id": "zm{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "ZMB",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^ZM-?"
+    },
+    "expect": 116
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q953",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^zm\\d{4}$",
+      "code": "geoBoundaries ZMB ADM2 area {code}",
+      "source": [
+        "geoBoundaries ZMB ADM2 – GRID3, Office of the Surveyor General (adapted) · Creative Commons Attribution 4.0 (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

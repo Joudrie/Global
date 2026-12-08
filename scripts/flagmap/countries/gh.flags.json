@@ -1,0 +1,27 @@
+{
+ "flags": {
+  "gh0149": {
+   "name": "Kumasi Metropolitan",
+   "kind": "municipality",
+   "file": "flagmap/f/262ee61009f619f2.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kumasi.png",
+   "licence": "Public domain",
+   "author": "CutG",
+   "wikidata": "Q740294",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Flag of Kumasi.png": {
+   "title": "File:Flag of Kumasi.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Flag_of_Kumasi.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "CutG"
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "country": "cf",
+  "card": [
+    {
+      "ids": "^cf\\d{4}$",
+      "code": "geoBoundaries CAF ADM2 area {code}",
+      "source": [
+        "geoBoundaries CAF ADM2 – geoBoundaries, UNHCR (adapted) · Creative Commons Attribution 3.0 License",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

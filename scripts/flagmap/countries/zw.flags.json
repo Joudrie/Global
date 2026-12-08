@@ -1,0 +1,27 @@
+{
+ "flags": {
+  "zw0035": {
+   "name": "Harare",
+   "kind": "municipality",
+   "file": "flagmap/f/454537e3f2be40bb.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Harare.svg",
+   "licence": "Public domain",
+   "author": "Fvasconcellos ( talk · contribs )",
+   "wikidata": "Q3921",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Flag of Harare.svg": {
+   "title": "File:Flag of Harare.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Flag_of_Harare.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fvasconcellos ( talk · contribs )"
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "country": "zm",
+  "card": [
+    {
+      "ids": "^zm\\d{4}$",
+      "code": "geoBoundaries ZMB ADM2 area {code}",
+      "source": [
+        "geoBoundaries ZMB ADM2 – GRID3, Office of the Surveyor General (adapted) · Creative Commons Attribution 4.0 (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

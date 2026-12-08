@@ -49,8 +49,10 @@ const { czOwns, czKey, czOkresName, czObecName, pickCzechFlag, czKrajKey } = awa
 // Where they aren't here (CI, a fresh checkout), the tests that read them are
 // skipped; publish-regions.mjs --pull brings them from the region checkouts.
 const { haveWorkData } = await import('./flagmap/regions.mjs')
-const { configFlagFiles } = await import('./flagmap/country.mjs')
-const BUILT_FROM_CONFIG = (await import('./flagmap/country.mjs')).configCountries() // (scripts/flagmap-country.test.mjs tests them)
+const { configFlagFiles, configCountries, readManifest } = await import('./flagmap/country.mjs')
+const BUILT_FROM_CONFIG = configCountries() // (scripts/flagmap-country.test.mjs tests them)
+/** The flags of the countries built from a config, by area id (each country's own countries/<cc>.flags.json). */
+const CONFIG_FLAGS = Object.fromEntries(BUILT_FROM_CONFIG.flatMap(cc => Object.entries(readManifest(cc).flags)))
 const NO_DATA = !haveWorkData() && 'no Flag Map data below the first level here (node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/publish-regions.mjs --pull)'
 const dataTest = (name, fn) => test(name, { skip: NO_DATA }, fn)
 
@@ -824,7 +826,7 @@ function checkLevel(rel, { flagOf }) {
   const topo = geo(rel)
   assert.ok(topo.transform, `${rel}: quantized`)
   checkAreas(rel, areasOf(topo), flagOf)
-  if (topo.objects.patches) checkAreas(rel, patchesOf(topo), p => MANIFEST[p.id]?.file ?? null)
+  if (topo.objects.patches) checkAreas(rel, patchesOf(topo), p => MANIFEST[p.id]?.file ?? CONFIG_FLAGS[p.id]?.file ?? null)
   return topo
 }
 /** A level's patches: the flagged descendants showing through its unflagged areas. */
@@ -2267,8 +2269,8 @@ dataTest('Africa on the first level: all 54 UN members and the territories, each
   for (const id of ['cv', 'st', 'km', 'sc', 'mu']) assert.ok(at(id).polys.length > 1, `${id}: its islands`)
 })
 
-dataTest("Africa's divisions: today's, from Natural Earth or OCHA, and a tap deeper in Morocco and Côte d'Ivoire", () => {
-  const level = rel => areasOf(checkLevel(rel, { flagOf: p => MANIFEST[p.id]?.file ?? null })).map(a => a.p)
+dataTest("Africa's divisions: today's, from Natural Earth or OCHA, a tap deeper in Morocco and Côte d'Ivoire, and geoBoundaries' ADM2 below most others", () => {
+  const level = rel => areasOf(checkLevel(rel, { flagOf: p => MANIFEST[p.id]?.file ?? CONFIG_FLAGS[p.id]?.file ?? null })).map(a => a.p)
   const count = (rel, n, what) => { const l = level(rel); assert.equal(l.length, n, `${rel}: ${what}`); return l }
   count('a1/ng.json', 37, "Nigeria's 36 states and the Federal Capital Territory")
   count('a1/za.json', 9, "South Africa's provinces")
@@ -2304,6 +2306,12 @@ dataTest("Africa's divisions: today's, from Natural Earth or OCHA, and a tap dee
   assert.equal(ma.find(p => p.id === 'MA-07').n, 'Marrakech-Safi')
   const ci = regions('a1/ci.json', 14, 31, /^CI\d\d$/)
   for (const id of ['CI-AB', 'CI-YM']) assert.equal(ci.find(p => p.id === id).k, undefined, `${id}: one autonomous district`)
+  // geoBoundaries' ADM2 a tap below most others (country.mjs --batch): Nigeria's 774 local government areas, Kenya's 290
+  // constituencies; never where the source didn't fit the map (Egypt's, Ethiopia's, Tunisia's, Namibia's, Congo's).
+  const below = cc => level(`a1/${cc}.json`).filter(p => p.k).map(p => { assert.match(p.k, new RegExp(`^${cc}/d/`)); return level(`${p.k}.json`).length })
+  assert.equal(below('ng').reduce((a, b) => a + b, 0), 774)
+  assert.equal(below('ke').reduce((a, b) => a + b, 0), 290)
+  for (const cc of ['eg', 'et', 'tn', 'na', 'cg', 'dz', 'ug']) assert.ok(!BUILT_FROM_CONFIG.includes(cc) && !level(`a1/${cc}.json`).some(p => p.k), `${cc}: its first level only`)
   // Every OCHA division keeps to its country: OCHA's lists in africa.mjs name every one in the file (conform.py checks), once.
   for (const u of AFRICA.filter(u => u.cod)) {
     const ids = Object.values(u.cod.divisions).map(d => d[0])
@@ -2994,7 +3002,10 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   assert.ok(ids.includes('ar'), 'Argentina, below its provinces')
   assert.ok(ids.includes('be'), 'Belgium, below its provinces')
   assert.ok(ids.includes('cz'), 'Czechia, below its kraje')
-  assert.equal(built.index.countries.length, 25, 'with Lithuania (a live config, countries/lt.json) and Czechia')
+  // (And 17 of the 36 African countries given geoBoundaries' ADM2 (country.mjs --batch): those with a flag anywhere below them.)
+  for (const id of ['ng', 'ke', 'za', 'gh', 'st']) assert.ok(ids.includes(id), id)
+  assert.ok(!ids.includes('bf'), 'Burkina Faso: no flags below the country')
+  assert.equal(built.index.countries.length, 42, 'with Lithuania (a live config, countries/lt.json), Czechia and 17 African countries')
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {

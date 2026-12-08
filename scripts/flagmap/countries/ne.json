@@ -1,0 +1,50 @@
+{
+  "country": "ne",
+  "status": "live",
+  "about": "NE's 67 ADM2 areas below its first level, from geoBoundaries NER-ADM2-23599985 (geoBoundaries, City Population; Creative Commons Attribution 3.0 License; 2018), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "ne ADM2",
+    "kind": "municipality",
+    "key": "ne/d/{parent}",
+    "id": "ne{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "NER",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^NE-?"
+    },
+    "expect": 66
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q1032",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^ne\\d{4}$",
+      "code": "geoBoundaries NER ADM2 area {code}",
+      "source": [
+        "geoBoundaries NER ADM2 – geoBoundaries, City Population (adapted) · Creative Commons Attribution 3.0 License",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "ga",
+  "card": [
+    {
+      "ids": "^ga\\d{4}$",
+      "code": "geoBoundaries GAB ADM2 area {code}",
+      "source": [
+        "geoBoundaries GAB ADM2 – geoBoundaries, Wikimedia (adapted) · Creative Commons Attribution 3.0 License",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

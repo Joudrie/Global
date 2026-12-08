@@ -1,0 +1,50 @@
+{
+  "country": "ml",
+  "status": "live",
+  "about": "ML's 50 ADM2 areas below its first level, from geoBoundaries MLI-ADM2-8926073 (DNCT - Direction Nationale des Colelctivités Territorielles, DNP - Direction Nationale de la Population, United Nations Office for the Coordination of Humanitarian Affairs, Mali; Creative Commons Attribution 4.0 International (CC BY 4.0); 2017), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "ml ADM2",
+    "kind": "municipality",
+    "key": "ml/d/{parent}",
+    "id": "ml{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "MLI",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^ML-?"
+    },
+    "expect": 43
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q912",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^ml\\d{4}$",
+      "code": "geoBoundaries MLI ADM2 area {code}",
+      "source": [
+        "geoBoundaries MLI ADM2 – DNCT - Direction Nationale des Colelctivités Territorielles, DNP - Direction Nationale de la Population, United Nations Office for the Coordination of Humanitarian Affairs, Mali (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}
