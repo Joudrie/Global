@@ -2640,7 +2640,7 @@ test('a deep link opens Flag Map on a place: a path of plain area ids, taken onc
   assert.deepEqual(takeFlagMapAt(), ['us', '33'])
   assert.equal(takeFlagMapAt(), null, 'once')
   const { LOCAL_FLAGS_TEST } = await import(path.join(ROOT, 'src/features.ts'))
-  assert.equal(LOCAL_FLAGS_TEST(), false, 'off without the test site or dev')
+  assert.equal(LOCAL_FLAGS_TEST(), true, 'on everywhere, globalio.app included')
   assert.match(read('src/App.tsx'), /const FLAGMAP_AT = LOCAL_FLAGS_TEST\(\) \?/, 'App reads ?at= only where local flags are on')
   assert.match(read('src/components/CodexScreen.tsx'), /const LOCAL = LOCAL_FLAGS_TEST\(\)/, 'the Codex reads the switch once')
 })
