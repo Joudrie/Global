@@ -110,6 +110,27 @@ export const WRONG_FLAG = {
   mx29033: 'Flag of Tlaxcala.svg',               // Tlaxcala municipality: the state's
   // Austrian municipalities whose item gives Burgenland's flag, the state's, not their own (checked by eye):
   ...Object.fromEntries(['10504', '10705', '10706', '10713', '10724', '10725', '10726'].map(g => ['at' + g, 'Flag of Burgenland (state).svg'])),
+  // Colombian municipalities whose item gives another municipality's flag, a logo, or no plain flag (checked by eye):
+  co17524: 'Flag of La Merced Caldas.svg',       // Palestina (Caldas): La Merced's
+  co17662: 'Flag of La Merced Caldas.svg',       // Samaná: La Merced's
+  co17541: 'Flag of Manzanares Caldas.svg',      // Pensilvania: Manzanares's
+  co54174: 'Bandera chitaga.png',                // Chitagá: a logo on white
+  co15839: 'Flag of tutaza.png',                 // Tutazá: a drawing of a flag waving, not the flag
+  co23815: 'Banderatuchin.jpg',                  // Tuchín: a scan inside a stamp's border
+  co76823: 'Flag of Toro (Valle del Cauca).svg', // Toro: drawn inside a grey frame
+  co25086: 'Flag of Beltrán (Cundinamarca).svg', // Beltrán: draws blank, all white
+  // Argentine departments and partidos whose item gives arms or a logo on white, a photo, or another place's flag (checked by eye):
+  ar06266: 'Bandera de Exaltación de la Cruz.gif',  // Exaltación de la Cruz: the arms and the name on white
+  ar06655: 'Bandera Partido de Punta Indio.gif',    // Punta Indio: a logo and the name on white
+  ar06638: 'Bandera del Partido del Pilar.svg',    // Pilar: the arms on white, inside a border
+  ar06700: 'Bandera Partido de Saavedra.JPG',       // Saavedra: the arms and the name on white
+  ar06728: 'Bandera de San Andrés de Giles.png',    // San Andrés de Giles: the arms on white
+  ar06805: 'Flag of Tigre District.gif',            // Tigre: the municipality's logo
+  ar06819: 'TornquistFlag.png',                     // Tornquist: a logo, the name on white
+  ar06861: 'Flag of Vicente López.svg',             // Vicente López: the emblem on white
+  ar46014: 'Bandera Departamento Capital La Rioja Arg ar-f-ca.png', // La Rioja's Capital: the seal on white
+  ar70007: 'Bandera de Albardon.JPG',               // Albardón: a photo of a flag flying
+  ar70035: 'Bandera de la Provincia de San Juan (1997-2018).svg', // Caucete (its town's item): San Juan Province's old flag
   // French communes whose item gives another commune's flag, a region's or a county's of old (checked by eye):
   fr06157: 'Flag of Annemasse.svg',              // Vence: Annemasse's
   fr13098: 'Flag of Annemasse.svg',              // Saint-Mitre-les-Remparts: Annemasse's
@@ -224,6 +245,49 @@ export const WRONG_FLAG = {
   // (Reviewed: the arms on a white sheet, the arms standing in for a flag.)
   mx07101: 'Bandera de Tuxtla Gutiérrez, Chiapas.svg',
   mx30193: 'Flag of Veracruz City.svg',
+  // Polish powiaty and gminy (poland.mjs): another gmina's flag; the arms on a white sheet, logos (each checked by eye on the review sheet):
+  pl0219072: 'POL gmina Siekierczyn flag.svg',  // Świdnica (gmina wiejska): Siekierczyn's
+  pl0407073: 'POL Pakość flag.svg',  // Pakość: the arms on white, framed
+  pl0413043: 'POL Więcbork flag.svg',  // Więcbork: the arms with its name, a logo
+  pl0419013: 'POL Barcin flag.svg',  // Barcin: the arms on white
+  pl0618: 'Flag of Tomaszów County, Lublin Voivodeship.svg',  // Powiat tomaszowski (Lublin): the arms on white
+  pl0801042: 'POL gmina Kłodawa (powiat gorzowski) flag.svg',  // Kłodawa: the arms on white
+  pl0803042: 'POL gmina Pszczew flag.svg',  // Pszczew: the arms on white
+  pl0807043: 'POL Sulęcin flag.svg',  // Sulęcin: the arms on white
+  pl0808022: 'POL gmina Łagów flag.svg',  // Łagów: the arms on white
+  pl1008011: 'POL Konstantynów Łódzki flag.svg',  // Konstantynów Łódzki: the arms on white
+  pl1203053: 'POL Trzebinia flag.svg',  // Trzebinia: the arms with its name, a logo
+  pl1210133: 'POL Piwniczna-Zdrój flag.svg',  // Piwniczna-Zdrój: the arms on white
+  pl1211123: 'POL Rabka-Zdrój flag.svg',  // Rabka-Zdrój: a logo with its slogan
+  pl1212073: 'POL Wolbrom flag.svg',  // Wolbrom: the arms with its name, a logo
+  pl1403011: 'POL Garwolin flag.svg',  // Garwolin: the arms on white
+  pl1417021: 'POL Otwock flag.svg',  // Otwock: the arms on white
+  pl1421033: 'POL Brwinów flag.svg',  // Brwinów: the arms with its name on white
+  pl1808011: 'POL Leżajsk flag.png',  // Leżajsk: the arms with its name, a logo
+  pl2205032: 'POL gmina Przodkowo flag.svg',  // Przodkowo: the arms with its name, a logo
+  pl2207062: 'POL gmina Sadlinki flag.svg',  // Sadlinki: the arms on white
+  pl2208011: 'POL Lębork flag.svg',  // Lębork: the arms with its name, a logo
+  pl2209073: 'POL Nowy Staw flag.svg',  // Nowy Staw: the arms with its name, a logo
+  pl2214011: 'POL Tczew flag.svg',  // Tczew: the arms on white
+  pl2263: 'POL Słupsk flag.svg',  // Słupsk: the arms on white, framed
+  pl2807021: 'POL Lubawa flag.svg',  // Lubawa: the arms with its name on white
+  pl2814023: 'POL Biskupiec flag.svg',  // Biskupiec: the arms on white
+  pl3001011: 'POL Chodzież flag.svg',  // Chodzież: the arms with its name, a logo
+  pl3003011: 'POL Gniezno flag.svg',  // Gniezno: the arms on white
+  pl3003103: 'POL Witkowo flag.svg',  // Witkowo: its emblem with its name, a logo
+  pl3006013: 'POL Jaraczewo flag.svg',  // Jaraczewo: the arms on white
+  pl3010013: 'POL Golina flag.svg',  // Golina: the arms with its name, a logo
+  pl3010052: 'POL gmina Kramsk flag.svg',  // Kramsk: the arms on white
+  pl3010073: 'POL Rychwał flag.png',  // Rychwał: the arms on white
+  pl3024063: 'POL Pniewy flag.svg',  // Pniewy: the arms on white
+  pl3027011: 'POL Turek flag.svg',  // Turek: the arms on white
+  pl3062: 'POL Konin flag.svg',  // Konin: the arms on white
+  pl3064: 'POL Poznań flag.svg',  // Poznań: the arms on white
+  pl3206053: 'POL Mieszkowice flag.svg',  // Mieszkowice: the arms with its name, a logo
+  // Portuguese parishes whose item gives no flag of theirs (each checked by eye on the review sheet):
+  pt040252: 'Pt-bgcic1.gif',                     // Izeda, Calvelhe e Paradinha Nova: the three old parishes' arms on white
+  pt110508: 'Flag of Portugal.svg',              // Cascais e Estoril: the national flag
+  pt310106: 'Paul do Mar Flag.gif',              // Paul do Mar: a photograph of the flag
 }
 
 /** An IBGE municipality code as 7 digits ("3550308"), or ''. */

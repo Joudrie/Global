@@ -76,6 +76,14 @@
 // IGN's ADMIN EXPRESS COG CARTO).
 // FLAGMAP_ONLY=at likewise for Austria's districts and municipalities
 // (austria.mjs: Wikidata's Gemeindekennziffer, P964, and Statistik Austria's).
+// FLAGMAP_ONLY=pl likewise for Poland's powiaty and gminy (poland.mjs:
+// Wikidata's TERYT codes, P1653, and GUGiK's PRG).
+// FLAGMAP_ONLY=co likewise for Colombia's municipalities (colombia.mjs:
+// Wikidata's DANE codes, P7325, and DANE's DIVIPOLA).
+// FLAGMAP_ONLY=pt likewise for Portugal's municipalities and parishes and its
+// two autonomous regions (portugal.mjs: Wikidata's INE codes, P6324, and DGT's CAOP).
+// FLAGMAP_ONLY=ar likewise for Argentina's departments, partidos and comunas
+// (argentina.mjs: Wikidata's items by province and name, and IGN's departments).
 // FLAGMAP_ONLY=cz likewise for Czechia's okresy and obce, and Prague's
 // městské části (czechia.mjs: Wikidata's Czech municipality and city district
 // IDs, P7606 and P7577, and ČÚZK's RÚIAN).
@@ -106,8 +114,16 @@ import { germanDistrictName } from './germany.mjs'
 import { mexicanName } from './mexico.mjs'
 import { frDept, frenchNames } from './france.mjs'
 import { atWanted, atOwns } from './austria.mjs'
+import { plWanted, plOwns } from './poland.mjs'
+import { coWanted, coOwns } from './colombia.mjs'
+import { ptWanted, ptOwns, ptCrop } from './portugal.mjs'
+import { arWanted, arOwns } from './argentina.mjs'
 import { czWanted, czOwns } from './czechia.mjs'
 import { ensureWorkData } from './regions.mjs'
+import { commonsInfo, pause, download, authorOf, unread, resetThrottle } from './wikimedia.mjs'
+import { isConfigOnly, buildCountry, configFlagFiles } from './country.mjs'
+// FLAGMAP_ONLY=<cc>[,<cc>…] for countries built from a config (scripts/flagmap/countries/): country.mjs does it, flags and levels.
+if (isConfigOnly(process.env.FLAGMAP_ONLY)) { for (const cc of process.env.FLAGMAP_ONLY.split(',')) await buildCountry(cc.trim()); process.exit(0) }
 
 // A fresh checkout has only the first level here: the rest comes from the region checkouts (regions.mjs).
 ensureWorkData()
@@ -125,7 +141,7 @@ const BIG_REGION = { svg: 600_000, raster: 700_000, w: 960, thumb: true }
 const BIG_MUNICIPAL = { svg: 120_000, raster: 120_000, w: 500, thumb: true }
 // (US towns and cities, thousands of them, likewise: New England's first 93
 // towns' flags, fetched whole before, are kept as they are.)
-const bigFor = kind => (['municipality', 'district', 'division', 'subdivision', 'town', 'place', 'gb-county', 'gb-district'].includes(kind) ? BIG_MUNICIPAL : kind === 'region' ? BIG_REGION : BIG)
+const bigFor = kind => (['municipality', 'district', 'division', 'subdivision', 'town', 'place', 'gb-county', 'gb-district', 'parish'].includes(kind) ? BIG_MUNICIPAL : kind === 'region' ? BIG_REGION : BIG)
 const ONLY_US = process.env.FLAGMAP_ONLY === 'us'
 const ONLY_GB = process.env.FLAGMAP_ONLY === 'gb'
 const ONLY_DE = process.env.FLAGMAP_ONLY === 'de'
@@ -133,8 +149,12 @@ const ONLY_MX = process.env.FLAGMAP_ONLY === 'mx'
 const ONLY_ES = process.env.FLAGMAP_ONLY === 'es'
 const ONLY_FR = process.env.FLAGMAP_ONLY === 'fr'
 const ONLY_AT = process.env.FLAGMAP_ONLY === 'at'
+const ONLY_PL = process.env.FLAGMAP_ONLY === 'pl'
+const ONLY_CO = process.env.FLAGMAP_ONLY === 'co'
+const ONLY_PT = process.env.FLAGMAP_ONLY === 'pt'
+const ONLY_AR = process.env.FLAGMAP_ONLY === 'ar'
 const ONLY_CZ = process.env.FLAGMAP_ONLY === 'cz'
-const ONLY = ONLY_US || ONLY_GB || ONLY_DE || ONLY_MX || ONLY_ES || ONLY_FR || ONLY_AT || ONLY_CZ
+const ONLY = ONLY_US || ONLY_GB || ONLY_DE || ONLY_MX || ONLY_ES || ONLY_FR || ONLY_AT || ONLY_PL || ONLY_CO || ONLY_PT || ONLY_AR || ONLY_CZ
 /** The kinds of flags.json's entries that are the United States' below its states. */
 const US_KINDS = ['county', 'town', 'place']
 /** flags.json's entries for Germany's districts ("de09162") and municipalities ("de09162000"). */
@@ -144,7 +164,7 @@ const isMexican = id => /^mx\d/.test(id)
 /** flags.json's entries for France's communes ("fr29019", "fr2A004"). */
 const isFrench = id => /^fr(\d|2[AB])/.test(id)
 /** What FLAGMAP_ONLY rebuilds: the entries it may drop and write again. */
-const rebuilt = (id, m) => (ONLY_US ? US_KINDS.includes(m.kind) : ONLY_GB ? ukOwns(id, m) : ONLY_DE ? isGerman(id) : ONLY_MX ? isMexican(id) : ONLY_ES ? esOwns(id) : ONLY_FR ? isFrench(id) : ONLY_AT ? atOwns(id) : ONLY_CZ ? czOwns(id) : true)
+const rebuilt = (id, m) => (ONLY_US ? US_KINDS.includes(m.kind) : ONLY_GB ? ukOwns(id, m) : ONLY_DE ? isGerman(id) : ONLY_MX ? isMexican(id) : ONLY_ES ? esOwns(id) : ONLY_FR ? isFrench(id) : ONLY_AT ? atOwns(id) : ONLY_PL ? plOwns(id) : ONLY_CO ? coOwns(id) : ONLY_PT ? ptOwns(id) : ONLY_AR ? arOwns(id) : ONLY_CZ ? czOwns(id) : true)
 /** Runs `fn` over `items`, `n` at a time. */
 async function pool(items, n, fn) {
   let i = 0
@@ -211,95 +231,7 @@ async function readDbf(base) {
   }
 }
 
-// ── Commons: licence, author, download ──────────────────────────────────────
-// Read from each file's own page on Commons (its licence box carries
-// machine-readable licence fields), since Commons' API throttles shared
-// cloud addresses hard; the file itself comes from upload.wikimedia.org.
-function authorOf(info) {
-  let a = (info?.author ?? '').replace(/^(Original|Author|Image)\s*:\s*/i, '').replace(/\s+/g, ' ').trim()
-    .replace(/(unknown author ?){2,}/gi, 'Unknown author ').trim() // Commons' template says it twice
-  if (!a || /see file history|^unknown( author)?$|^own work$|no machine-readable author/i.test(a)) return ''
-  return a.length > 60 ? a.slice(0, 58).replace(/[\s,;:(]+\S*$/, '') + '…' : a
-}
-
-/** Files whose page a throttled run couldn't read: they wait for the next run. */
-const unread = new Set()
-
-// What each Commons file page said (licence, author, original's URL), kept in
-// the repo so a re-run on another machine skips straight to the downloads.
-const PAGES = path.join(ROOT, 'scripts/flagmap/commons.json')
-async function commonsInfo(files) {
-  const known = fs.existsSync(PAGES) ? JSON.parse(fs.readFileSync(PAGES, 'utf8')) : {}
-  const out = new Map()
-  // (NO_DOWNLOADS=1: only the pages already read; the rest wait for the next run.)
-  let throttled = !!process.env.NO_DOWNLOADS
-  const todo = [...new Set(files)].filter(f => {
-    if (known[f]) out.set(f, known[f])
-    return !known[f]
-  })
-  process.stderr.write(`commons: ${todo.length} file pages to read\n`)
-  // One at a time, a second apart: Commons rate-limits bursts (429), briefly;
-  // a block that outlasts the retries is waited out (pause()), then the rest
-  // wait for the next run.
-  await pool(todo, 1, async (f, k) => {
-    const page = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent('File:' + f.replace(/ /g, '_')).replace(/%3A/g, ':')
-    const t0 = Date.now()
-    for (;;) {
-      try {
-        out.set(f, await cached(page, { headers: { Accept: 'text/html' }, tries: 6 }, async r => parseFilePage(await r.text()), 'page:', { offline: throttled }))
-      } catch (e) {
-        if (/^429\b/.test(e.message) && await pause()) continue
-        // Once Commons throttles for good, read only what's cached: the rest waits for the next run.
-        if (/^429\b/.test(e.message)) throttled = true
-        if (throttled) unread.add(f)
-        process.stderr.write(`  ${f}: ${e.message.slice(0, 100)}\n`)
-        out.set(f, null)
-      }
-      break
-    }
-    if (k % 200 === 0) process.stderr.write(`  commons ${k} of ${todo.length}\n`)
-    if (Date.now() - t0 > 30) await sleep(1000) // fetched, not cached: be polite
-  })
-  // (FLAGMAP_ONLY=us: the other countries' pages are kept, though not asked for.)
-  const keep = Object.fromEntries([...(ONLY ? Object.entries(known) : []), ...out].filter(([, v]) => v).sort(([a], [b]) => a.localeCompare(b)))
-  fs.writeFileSync(PAGES, JSON.stringify(keep, null, 1) + '\n')
-  return out
-}
-
-// When Wikimedia keeps refusing (429) past fetchRetry's retries, the run
-// pauses two minutes and tries again, up to PAUSES times in all; after that,
-// what's left waits for the next run.
-const PAUSES = 8
-let paused = 0
-async function pause() {
-  if (paused >= PAUSES) return false
-  paused++
-  process.stderr.write(`  Wikimedia is throttling: pausing 2 minutes (${paused} of ${PAUSES})\n`)
-  await sleep(120_000)
-  return true
-}
-
-/** Makes an SVG drawable at any size: browsers (Firefox) won't draw an SVG
- *  with no width and height into a canvas, so give it its viewBox's. */
-function sizedSvg(text) {
-  const tag = text.match(/<svg\b[^>]*>/i)?.[0]
-  if (!tag) return text
-  const has = a => new RegExp(`\\s${a}\\s*=\\s*["']\\s*[\\d.]+\\s*(px)?\\s*["']`).test(tag)
-  if (has('width') && has('height')) return text
-  const vb = tag.match(/viewBox\s*=\s*["']\s*[-\d.e]+[\s,]+[-\d.e]+[\s,]+([\d.e]+)[\s,]+([\d.e]+)/i)
-  if (!vb) return text
-  const fixed = tag.replace(/\s(width|height)\s*=\s*["'][^"']*["']/g, '').replace(/^<svg\b/i, `<svg width="${vb[1]}" height="${vb[2]}"`)
-  return text.replace(tag, fixed)
-}
-
-// Flags the app already hosts (scripts/flags/cf → /cf/, and the /flags/ copies
-// in LOCAL_FLAGS) are reused, not downloaded twice.
-const appHosted = new Map()
-for (const f of ['src/data/hostedFlags.ts', 'src/data/localFlags.ts']) {
-  for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/^\s*"([^"]+)":\s*"\/((?:cf|flags)\/[^"]+)",?\s*$/gm)) {
-    if (fs.existsSync(path.join(ROOT, 'public', m[2]))) appHosted.set(canonName(m[1]), m[2])
-  }
-}
+// Commons: licence, author and download (commonsInfo, pause, download): wikimedia.mjs, shared with country.mjs.
 
 // The flags the app's own lists give divisions (src/data/challenges.ts), by
 // their code there: for African divisions Wikidata has none for. Each is a
@@ -318,58 +250,6 @@ function appDivisionFlag(id) {
   const url = appDivision.get(APP_CODE[id] ?? id.toLowerCase())?.flagUrl
   const file = url && commonsOfHosted.get(url.replace(/^\//, ''))
   return file ? { file, via: 'app' } : null
-}
-
-/** The flag under public/: the app's copy, else ours, downloading the original
- *  (one too heavy to ship becomes a 1280px PNG thumbnail). Ours is found by
- *  its name's stem whatever its extension, so a flag already re-encoded as
- *  WebP isn't downloaded again; a new one comes back as downloaded (PNG, JPEG,
- *  GIF), for webp.py. Once Wikimedia throttles downloads, the rest wait for the next run. */
-let throttled = !!process.env.NO_DOWNLOADS // NO_DOWNLOADS=1: rebuild flags.json from what is already here
-async function download(file, info, big = BIG) {
-  const hosted = appHosted.get(canonName(file)) ?? appHosted.get(canonName(info.title.replace(/^File:/, '')))
-  if (hosted) return hosted
-  const name0 = createHash('sha1').update(file).digest('hex').slice(0, 16)
-  const have = fs.readdirSync(FLAG_DIR).find(f => f.startsWith(name0 + '.') && !f.endsWith('.part'))
-  if (have) return `flagmap/f/${have}`
-  if (throttled) throw new Error('not downloaded yet (Wikimedia is throttling; re-run later)')
-  let ext = info.url.split('.').pop().toLowerCase()
-  if (ext === 'jpeg') ext = 'jpg'
-  const get = async url => {
-    try { return Buffer.from(await (await fetchRetry(url, { tries: 30 })).arrayBuffer()) } catch (e) {
-      if (/^429\b/.test(e.message)) throttled = true
-      throw e
-    }
-  }
-  const base = info.url.split('/').pop()
-  const thumb = () => get(info.url.replace('/wikipedia/commons/', '/wikipedia/commons/thumb/') + `/${big.w}px-${base}${ext === 'svg' ? '.png' : ''}`)
-  let buf = null
-  if (big.thumb) {
-    // Thumbnail first, from Commons' own thumbnailer (thumb.php): upload.wikimedia.org
-    // rate-limits originals and new thumbnails hard; thumb.php much less. A
-    // picture narrower than the thumbnail has none (an error): then the original.
-    const title = info.title.replace(/^File:/, '')
-    try {
-      const res = await fetchRetry(`https://commons.wikimedia.org/w/thumb.php?f=${encodeURIComponent(title)}&w=${big.w}`, { tries: 30 })
-      const type = res.headers.get('content-type') ?? ''
-      const got = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' }[type.split(';')[0]]
-      if (got) { buf = Buffer.from(await res.arrayBuffer()); ext = got }
-    } catch (e) { if (!/^(400|404|500)\b/.test(e.message)) throw e }
-    await sleep(500)
-  }
-  if (!buf) {
-    buf = await get(info.url)
-    await sleep(300)
-    if (buf.length > (ext === 'svg' ? big.svg : big.raster)) {
-      buf = await thumb()
-      if (ext === 'svg') ext = 'png'
-      await sleep(300)
-    }
-  }
-  if (ext === 'svg') buf = Buffer.from(sizedSvg(buf.toString('utf8')))
-  const name = `${name0}.${ext}`
-  fs.writeFileSync(path.join(FLAG_DIR, name), buf)
-  return `flagmap/f/${name}`
 }
 
 /** Japan's municipalities' English names, by local government code: the
@@ -404,20 +284,21 @@ SELECT ?item ?id ?label WHERE {
 // (Natural Earth's fields can end in NUL padding.)
 const trimmed = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/^[\s\0]+|[\s\0]+$/g, '') : v]))
 const readAll = async (base, opts) => { const src = await shapefile.openDbf(base + '.dbf', opts); const out = []; for (;;) { const r = await src.read(); if (r.done) return out; out.push(trimmed(r.value)) } }
-const admin1 = ONLY_US || ONLY_DE || ONLY_MX || ONLY_ES || ONLY_FR || ONLY_AT || ONLY_CZ ? [] : worldAdmin1(await readAll(await naturalEarth(NE.admin1), { encoding: 'utf-8' }))
+const admin1 = ONLY_US || ONLY_DE || ONLY_MX || ONLY_ES || ONLY_FR || ONLY_AT || ONLY_PL || ONLY_CO || ONLY_PT || ONLY_AR || ONLY_CZ ? [] : worldAdmin1(await readAll(await naturalEarth(NE.admin1), { encoding: 'utf-8' }))
 // A division whose Natural Earth item is another place's takes the right one.
 for (const r of admin1) if (r.id in WIKIDATA_ITEM) r.wikidataid = WIKIDATA_ITEM[r.id]
-const unitItem = new Map(ONLY_US || ONLY_DE || ONLY_MX || ONLY_ES || ONLY_FR || ONLY_AT || ONLY_CZ ? [] : (await readAll(await naturalEarth(NE.units), { encoding: 'utf-8' })).map(r => [r.GU_A3, qid(r.WIKIDATAID)]))
+const unitItem = new Map(ONLY_US || ONLY_DE || ONLY_MX || ONLY_ES || ONLY_FR || ONLY_AT || ONLY_PL || ONLY_CO || ONLY_PT || ONLY_AR || ONLY_CZ ? [] : (await readAll(await naturalEarth(NE.units), { encoding: 'utf-8' })).map(r => [r.GU_A3, qid(r.WIKIDATAID)]))
 /** A unit's Wikidata items: its own (`item`, where Natural Earth's is a part of it), else Natural Earth's. */
 const itemsOf = u => (u.item ? [u.item] : u.gu.map(g => unitItem.get(g)).filter(Boolean))
 const regionItems = UNITS.flatMap(u => Object.values(u.regions?.items ?? {}))
-const by = buildIndex(ONLY_GB || ONLY_ES || ONLY_AT || ONLY_CZ ? [] : await wikidataRows(ONLY ? [] : [...new Set([...admin1.map(r => qid(r.wikidataid)), ...regionItems].filter(Boolean))].sort()))
+const by = buildIndex(ONLY_GB || ONLY_ES || ONLY_AT || ONLY_PL || ONLY_CO || ONLY_PT || ONLY_AR || ONLY_CZ ? [] : await wikidataRows(ONLY ? [] : [...new Set([...admin1.map(r => qid(r.wikidataid)), ...regionItems].filter(Boolean))].sort()))
 
 const wanted = [] // { geoid, name, kind, item, file, via }
-if (!ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_CZ) {
+if (!ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_PT && !ONLY_AR && !ONLY_CZ) {
 const counties = ONLY_GB ? [] : await readDbf(await censusFile('cb_2023_us_county_500k'))
 for (const p of counties) {
-  if (!STATE_FIPS.includes(p.STATEFP)) continue
+  // (DC is its own last level: the state's flag, the app's; its one county is never shown.)
+  if (!STATE_FIPS.includes(p.STATEFP) || p.STATEFP === '11') continue
   const m = matchCounty(p, by)
   if (m) wanted.push({ geoid: p.GEOID, name: p.NAMELSAD, kind: 'county', ...m })
 }
@@ -441,12 +322,12 @@ for (const st of STATE_FIPS.filter(st => counties.some(c => c.STATEFP === st && 
     if (m) wanted.push({ geoid: p.GEOID, name: `${p.NAME}, ${p.STUSPS}`, kind: 'town', ...m })
   }
 }
-} // !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_CZ
+} // !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_PT && !ONLY_AR && !ONLY_CZ
 // Germany: VG250's districts ("de09162", by Kreisschlüssel; a kreisfreie Stadt,
 // failing that, by its city's Gemeindeschlüssel) and municipalities
 // ("de09184119", by Amtlicher Gemeindeschlüssel). A kreisfreie Stadt is its own
 // only municipality: geo.mjs shows it as a district, with no level below.
-if (!ONLY_US && !ONLY_GB && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_CZ) {
+if (!ONLY_US && !ONLY_GB && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_PT && !ONLY_AR && !ONLY_CZ) {
   const vg = await vg250Dir()
   const krs = (await readAll(path.join(vg, 'VG250_KRS'), { encoding: 'utf-8' })).filter(p => p.GF === 4)
   const gem = (await readAll(path.join(vg, 'VG250_GEM'), { encoding: 'utf-8' })).filter(p => p.GF === 4)
@@ -474,7 +355,7 @@ if (!ONLY_US && !ONLY_GB && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONL
 // Mexico: the Marco Geoestadístico's municipalities ("mx14039", by INEGI's
 // CVEGEO: their own item's flag, else their seat's). Never the arms: most have
 // only arms, and no flag.
-if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_CZ) {
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_PT && !ONLY_AR && !ONLY_CZ) {
   for (const { properties: p } of await readShapefile(await mgMunicipalities(), false)) {
     const m = matchInegi(p.CVEGEO, by)
     if (m) wanted.push({ geoid: 'mx' + p.CVEGEO, name: mexicanName(p.CVEGEO, p.NOMGEO), kind: 'municipality', ...m })
@@ -483,7 +364,7 @@ if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONL
 // France: ADMIN EXPRESS COG CARTO's metropolitan communes ("fr29019", by INSEE
 // code: their own item's flag). Never the arms: most communes have only arms,
 // and no flag. (Paris is its département's only commune: the département has the flag.)
-if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_AT && !ONLY_CZ) {
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_PT && !ONLY_AR && !ONLY_CZ) {
   const list = path.join(CACHE, 'france-communes.json')
   python('france.py', '--list', await aeCommunes(), list)
   const communes = Object.entries(JSON.parse(fs.readFileSync(list, 'utf8'))).map(([insee, name]) => ({ insee, name }))
@@ -498,7 +379,7 @@ if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_AT && !ONL
     }
   }
 }
-// (FLAGMAP_ONLY=us, gb, de, mx, es, fr, at or cz: the rest of the world is left as flags.json has it.)
+// (FLAGMAP_ONLY=us, gb, de, mx, es, fr, at, pl, co, pt, ar or cz: the rest of the world is left as flags.json has it.)
 if (!ONLY) {
 // Canada: census divisions ("ca3520") and subdivisions ("ca3520005"), by their
 // Statistics Canada code: Wikidata's flag, else the one their own item's
@@ -526,6 +407,8 @@ const byIso = new Set([...AFRICA, ...ASIA, ...OCEANIA].map(u => u.id))
 for (const r of admin1) {
   const unit = UNITS.find(u => u.id === r.unit)
   if ((r.region && unit.sub === false) || r.merge) continue // dissolved or merged, and never shown on their own
+  // (A region that is one division, the Aosta Valley, is the last level: the region has the flag.)
+  if (r.region && admin1.filter(x => x.region === r.region).length === 1) continue
   if (unit.id === 'gb') continue // the UK below its nations: uk.mjs
   const m = matchWikidata(r.wikidataid, by, itemsOf(unit))
     ?? (byIso.has(unit.id) ? matchIso(r.id, by) : null) ?? (african.has(unit.id) ? appDivisionFlag(r.id) : null)
@@ -567,13 +450,21 @@ for (const [code, [, name]] of Object.entries(jpMunis)) {
 }
 } // !ONLY
 // The United Kingdom's ceremonial counties, council areas and districts (uk.mjs).
-if (!ONLY_US && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_CZ) wanted.push(...await ukWanted({ sparql, neRows: admin1.filter(r => r.unit === 'gb'), appFlag: url => commonsOfHosted.get(url.replace(/^\//, '')) ?? null }))
+if (!ONLY_US && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_PT && !ONLY_AR && !ONLY_CZ) wanted.push(...await ukWanted({ sparql, neRows: admin1.filter(r => r.unit === 'gb'), appFlag: url => commonsOfHosted.get(url.replace(/^\//, '')) ?? null }))
 // Spain's municipalities, by their INE codes (spain.mjs).
-if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_FR && !ONLY_AT && !ONLY_CZ) wanted.push(...await esWanted({ sparql }))
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_PT && !ONLY_AR && !ONLY_CZ) wanted.push(...await esWanted({ sparql }))
 // Austria's districts and municipalities, by their Gemeindekennziffer (austria.mjs).
-if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_CZ) wanted.push(...await atWanted({ sparql }))
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_PL && !ONLY_CO && !ONLY_PT && !ONLY_AR && !ONLY_CZ) wanted.push(...await atWanted({ sparql }))
+// Poland's powiaty and gminy, by their TERYT codes (poland.mjs).
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_CO && !ONLY_PT && !ONLY_AR && !ONLY_CZ) wanted.push(...await plWanted({ sparql }))
+// Colombia's municipalities, by their DANE codes (colombia.mjs).
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_PT && !ONLY_AR && !ONLY_CZ) wanted.push(...await coWanted({ sparql }))
+// Portugal's municipalities and parishes, by their INE codes, and its two autonomous regions (portugal.mjs).
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_AR && !ONLY_CZ) wanted.push(...await ptWanted({ sparql }))
+// Argentina's departments, partidos and comunas, by province and name (argentina.mjs).
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_PT && !ONLY_CZ) wanted.push(...await arWanted({ sparql }))
 // Czechia's okresy, obce and Prague's městské části, by their RÚIAN codes (czechia.mjs).
-if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT) wanted.push(...await czWanted({ sparql }))
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_PT && !ONLY_AR) wanted.push(...await czWanted({ sparql }))
 for (let i = wanted.length - 1; i >= 0; i--) if (WRONG_FLAG[wanted[i].geoid] === wanted[i].file) wanted.splice(i, 1)
 const count = k => wanted.filter(w => w.kind === k).length
 process.stderr.write(`matched ${count('county')} counties, ${count('town')} towns, ${count('place')} cities and other places, ${count('division')} census divisions, ${count('subdivision')} census subdivisions, ${count('country')} countries, ${count('region')} divisions and regions, ${count('district')} German districts, ${count('municipality')} municipalities\n`)
@@ -581,7 +472,7 @@ process.stderr.write(`matched ${count('county')} counties, ${count('town')} town
 // The app's own flags the map uses (provinces, territories): their pages only, for the credits.
 const appFiles = ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador', 'the Northwest Territories', 'Nova Scotia',
   'Nunavut', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon'].map(n => `Flag of ${n}.svg`)
-const info = await commonsInfo([...appFiles, ...wanted.flatMap(w => [w.file, ...(w.alts ?? []).map(a => a.file)])])
+const info = await commonsInfo([...appFiles, ...wanted.flatMap(w => [w.file, ...(w.alts ?? []).map(a => a.file)])], { keep: ONLY })
 // (A Canadian place whose English and French articles show different files takes the one that's free, if only one is.)
 wanted.splice(0, wanted.length, ...resolveAlts(wanted, f => licenceOf(info.get(f)).ok))
 fs.mkdirSync(FLAG_DIR, { recursive: true })
@@ -598,7 +489,7 @@ await pool(usable, 1, async w => {
   local.set(key, null)
   for (;;) {
     try { local.set(key, await download(w.file, info.get(w.file), bigFor(w.kind))) } catch (e) {
-      if (/^429\b/.test(e.message) && await pause()) { throttled = !!process.env.NO_DOWNLOADS; continue }
+      if (/^429\b/.test(e.message) && await pause()) { resetThrottle(); continue }
       local.set(key, e)
     }
     break
@@ -628,8 +519,10 @@ for (const w of wanted.sort((a, b) => a.geoid.localeCompare(b.geoid))) {
     wikidata: w.item, via: w.via,
   }
 }
+// Portugal's flags drawn on their staffs, cut to their cloth (portugal.mjs).
+if (!ONLY || ONLY_PT) ptCrop(manifest)
 // Files no longer used by any area.
-const used = new Set(Object.values(manifest).map(m => path.basename(m.file)))
+const used = new Set([...Object.values(manifest).map(m => path.basename(m.file)), ...configFlagFiles()]) // (and those of the countries built from a config: their own flags.json, country.mjs)
 for (const f of fs.readdirSync(FLAG_DIR)) if (!used.has(f)) fs.rmSync(path.join(FLAG_DIR, f))
 
 fs.writeFileSync(MANIFEST, JSON.stringify(Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b))), null, 1) + '\n')

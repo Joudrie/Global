@@ -8,6 +8,7 @@ import { projectionFor, PROJECTION_KEY, type Projection } from "../flagmap/globe
 import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
 import { takeFlagMapAt } from "../flagmap/deepLink"
 import { areaName } from "../flagmap/names"
+import { countryCard } from "../flagmap/countries"
 
 /**
  * Flag Map: the whole world (the Americas, Europe, Africa, Asia, Oceania and
@@ -289,7 +290,9 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // The rest of a US county outside its towns and cities ("48453r": scripts/flagmap/us_towns.py): no place of its own, no flag to report.
   const rest = /^\d{5}r$/.test(card.id)
   const subject = `Flag Map: ${card.name} (${card.id})`
-  const code = /^ca\d/.test(card.id) ? `Statistics Canada code ${card.id.slice(2)}`
+  // A country built from a config (scripts/flagmap/country.mjs) brings its own lines.
+  const listed = countryCard(card.id)
+  const code = listed?.code ? listed.code : /^ca\d/.test(card.id) ? `Statistics Canada code ${card.id.slice(2)}`
     : /^br\d/.test(card.id) ? `IBGE code ${card.id.slice(2)}`
     : /^nl\d/.test(card.id) ? `CBS code GM${card.id.slice(2)}`
     : /^ch\d/.test(card.id) ? `BFS number ${card.id.slice(2)}`
@@ -298,11 +301,15 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^de\d{8}$/.test(card.id) ? `Amtlicher Gemeindeschlüssel ${card.id.slice(2)}`
     : /^mx\d/.test(card.id) ? `INEGI code ${card.id.slice(2)}`
     : /^fr(\d|2[AB])/.test(card.id) ? `INSEE code ${card.id.slice(2)}`
+    : /^pl\d/.test(card.id) ? `TERYT code ${card.id.slice(2)}`
     : /^gb[ENSW]\d/.test(card.id) ? `GSS code ${card.id.slice(2)}`
     : /^gb-/.test(card.id) ? `ceremonial county ${card.name}`
     : /^es\d{5}$/.test(card.id) ? `INE code ${card.id.slice(2)}`
     : /^at\d{3}$/.test(card.id) ? `Bezirkskennziffer ${card.id.slice(2)}`
     : /^at\d{5}$/.test(card.id) ? `Gemeindekennziffer ${card.id.slice(2)}`
+    : /^co\d{5}$/.test(card.id) ? `DANE code ${card.id.slice(2)}`
+    : /^pt\d{4}([0-9A-Z]{2})?$/.test(card.id) ? `INE code ${card.id.slice(2)}`
+    : /^ar\d{5}$/.test(card.id) ? `INDEC code ${card.id.slice(2)}`
     : /^cz\d{4}$/.test(card.id) ? `RÚIAN okres code ${card.id.slice(2)}`
     : /^cz\d{6}$/.test(card.id) ? `RÚIAN code ${card.id.slice(2)}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
@@ -327,12 +334,20 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // The IGN's (CC BY 4.0, Spain's municipalities) ask for "© Instituto Geográfico Nacional" (scripts/flagmap/spain.mjs).
   // IGN France's (Licence Ouverte 2.0, for France's communes) the source and the
   // date of the edition (scripts/flagmap/common.mjs → AE_EDITION).
+  // DGT's CAOP (CC BY 4.0, Portugal's municipalities and parishes) the source and its edition (scripts/flagmap/portugal.mjs).
   // Statistik Austria's (CC BY 4.0, Austria's districts and municipalities) the
   // source, as its terms word it (scripts/flagmap/austria.mjs → AT_STAND).
+  // GUGiK's PRG (open data, for Poland's powiaty and gminy) is credited by its
+  // name and edition's year (scripts/flagmap/poland.mjs).
+  // IGAC's (CC BY 4.0, Colombia's municipalities) asks for IGAC's name and
+  // that changes be marked; the 18 áreas no municipalizadas are DANE's, by way
+  // of geoBoundaries (CC BY 4.0: scripts/flagmap/colombia.mjs → CO_ANM).
+  // IGN Argentina's departments (free use, IGN credited: its metadata's
+  // "cumpliendo con la cita adecuada"; scripts/flagmap/argentina.mjs).
   // ČÚZK's (CC BY 4.0, Czechia's okresy, obce and Prague's městské části) the
   // source (scripts/flagmap/czechia.mjs → CZ_STAND).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
-  const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
+  const source: [string, string] = listed?.source ? listed.source : /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
     : ocha ? [`${ocha[0]}${ocha[0].startsWith("OCHA") ? "" : " · OCHA"} · ${ocha[2] ?? "CC BY-IGO"}`, `https://data.humdata.org/dataset/cod-ab-${ocha[1]}`]
     : /^(jp\d|JP-)/.test(card.id) ? ["MLIT National Land Numerical Information · CC BY 4.0", "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html"]
     : /^(gbN\d|GB-NIR$)/.test(card.id) ? ["ONS · Contains OS data and LPS Intellectual Property © Crown copyright and database right 2025 · OGL v3", "https://www.ons.gov.uk/methodology/geography/licences"]
@@ -345,6 +360,11 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^mx\d/.test(card.id) ? ["INEGI, Marco Geoestadístico 2024", "https://www.inegi.org.mx/temas/mg/"]
     : /^fr(\d|2[AB])/.test(card.id) ? ["IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2.0", "https://geoservices.ign.fr/adminexpress"]
     : /^at\d/.test(card.id) ? ["Statistik Austria – data.statistik.gv.at (2026) · CC BY 4.0", "https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_GEM_1"]
+    : /^pl\d/.test(card.id) ? ["GUGiK – Państwowy Rejestr Granic (PRG) 2026", "https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/"]
+    : /^co(91(263|405|407|430|460|530|536|669|798)|9488[3-8]|97(511|777|889))$/.test(card.id) ? ["DANE – Marco Geoestadístico Nacional, via geoBoundaries (adapted) · CC BY 4.0", "https://www.geoboundaries.org/countryDownloads.html"]
+    : /^ar\d/.test(card.id) ? ["IGN Argentina – Departamentos de la República Argentina (adapted)", "https://www.ign.gob.ar/NuestrasActividades/InformacionGeoespacial/CapasSIG"]
+    : /^co\d/.test(card.id) ? ["IGAC – Límites de entidades territoriales (adapted) · CC BY 4.0", "https://mapas2.igac.gov.co/server/rest/services/limites/limites/MapServer"]
+    : /^pt\d/.test(card.id) ? ["© DGT – CAOP2025 · CC BY 4.0", "https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop"]
     : /^cz\d/.test(card.id) ? ["ČÚZK – RÚIAN (2026) · CC BY 4.0", "https://cuzk.gov.cz/ruian/RUIAN.aspx"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
     : ["Natural Earth", "https://www.naturalearthdata.com/"]

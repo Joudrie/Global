@@ -61,12 +61,33 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
 - Clone the region repos next to this one (`../globalio-map-<region>`, or set `FLAGMAP_REGIONS_DIR`).
   Then `flags.mjs`/`geo.mjs` fill a fresh working copy from them, `npm run dev` serves them locally,
   and the data tests run (in CI, without them, those tests skip).
-- After changing the data (flags.mjs, geo.mjs, codex.mjs): run
-  `node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/publish-regions.mjs --push`.
-  It splits the working copy into the region checkouts and publishes each as one parentless commit,
-  force-pushed (so old files never pile up), and keeps git here tracking only the first level's files.
-  `--check` only reports, no option syncs without pushing, `--pull` refills the working copy. Push the
-  regions before merging the app change that needs them.
+- **Adding a country** (a level below its first): write `scripts/flagmap/countries/<cc>.json` (copy
+  `lt.json`: by code, or `ar.json`: by name within a parent; the header of `scripts/flagmap/country.mjs`
+  says what each field does), then
+  `node scripts/flagmap/country.mjs <cc>`: it downloads the boundaries (or geoBoundaries ADM2), fits
+  them to the parents as the map draws them, finds the Wikidata flags (licences, 500px WebP, no arms or
+  logos, never the parent's flag), writes the level, the parents' keys, the place card's credit and
+  report code (`src/flagmap/countries/<cc>.json`, which FlagMapScreen reads) and the country's own
+  `countries/<cc>.flags.json`, and a numbered review sheet (`scripts/flagmap/.cache/country/<cc>/review.png`).
+  Look through the sheet, put wrong flags in the config's `wrong`, re-run. Then a line in
+  `src/data/changelog.ts`, `node scripts/flagmap/codex.mjs` (and `LOCAL_COUNTS`), `npm test`. No edits
+  to geo.mjs, flags.mjs, dataUrl.ts or FlagMapScreen.tsx. A country with no better source than
+  geoBoundaries and towns without flags: `country.mjs --batch <cc>,<cc>… [--dry-run]` writes the
+  configs and builds them in one go.
+- **Publishing (country branches): `publish-regions.mjs --push-country <cc>[,<cc>…]`** (run it with
+  `node --experimental-strip-types --import ./scripts/ts-resolve.mjs`). It puts only those countries'
+  files (their levels, `a1/<cc>.json`, `<cc>/…`, `a2/<CC>…`, and the flags they show) on top of the
+  region's newest commit and pushes normally, so branches can publish side by side; when someone
+  pushed first it fetches and redoes its commit. A flag is deleted only when no level in the region
+  shows it any more. `--dry-run` says what it would change; `--from <dir>` publishes from
+  `country.mjs --out <dir>`. It squashes a region's history itself once it has 30 commits.
+- The full `publish-regions.mjs --push` (after changing the data with flags.mjs, geo.mjs, codex.mjs
+  across countries) splits the working copy into the region checkouts and publishes each as one
+  parentless commit (so old files never pile up), and keeps git here tracking only the first level's
+  files. It refuses when a region has `--push-country` commits since its last full publish that it
+  would undo (it names the countries): `--pull --overwrite` first, or `--force`. `--check` only
+  reports, no option syncs without pushing, `--pull` brings clean region checkouts up to date and
+  refills the working copy. Push the regions before merging the app change that needs them.
 - Size: each region refuses above 950 MB (warns above 800 MB), as `scripts/check-dist-size.mjs` does
   for dist/. When a region nears that, split it (another repo, and a region in dataUrl.ts).
 - `npm run build` (check-dist-size.mjs) and the tests fail when Flag Map files other than the first
@@ -80,7 +101,7 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
      branch's own data wins. Re-run `node scripts/flagmap/codex.mjs` (and update `LOCAL_COUNTS`
      if the test asks).
   3. `publish-regions.mjs --check` (every level placed, sizes), then `npm test`.
-  4. `publish-regions.mjs --push`: publishes the regions and untracks the data here
+  4. `publish-regions.mjs --push-country <its countries>` (or `--push`): publishes the regions and untracks the data here
      (`git status` shows the deletions); commit. Wait for each repo's "pages build and deployment"
      run (`gh api repos/Joudrie/globalio-map-<region>/actions/runs`) before merging the branch.
   5. Check that `git ls-files public/flagmap/geo public/flagmap/f` lists only `countries.json` and

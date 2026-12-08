@@ -9,6 +9,55 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Codex: Counties & Towns",
+    items: [
+      "The Codex has a new section, Counties & Towns, between Extinct & Former States and City Flags: every country where Flag Map goes below its states and provinces, by continent, down to its counties, districts, municipalities and towns, in the Codex's usual rows with each place's flag first.",
+      "That is 18,351 local flags from 16 countries so far, from the US, Canada and Mexico to Germany, Spain, Portugal and Poland. The Codex's search finds those places too, \"Show on Flag Map\" takes you straight to one, and the Mega Codex now shows their flags as well.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: Argentina's departments and partidos",
+    items: [
+      "Every Argentine province on Flag Map now opens to the level below, 527 places in all with their official names, from the maps of Argentina's Instituto Geográfico Nacional: 377 departments, Buenos Aires Province's 135 partidos and the 15 comunas of the city of Buenos Aires.",
+      "35 of them fly their own flag, among them La Matanza, La Plata, Quilmes, Bahía Blanca and Olavarría, Mendoza's San Rafael and General Alvear, and Santa Fe's General López.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    quiet: true,
+    title: "Flag Map guide: the globe and every town level",
+    items: [
+      "The Flag Map page now explains the 3D globe and the Map / Globe switch, how each flag is fitted to its land, and how deep every country goes, with the real counts: from the 33,541 US towns and cities to Portugal's 3,259 parishes.",
+      "It has screenshots of the globe and of a German district's town flags, and says where the maps and flags come from and how to report a wrong one.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: Portugal's municipalities and parishes",
+    items: [
+      "Every Portuguese district, the Azores and Madeira on Flag Map now open to their municipalities, all 308 of them, each in its own flag, and each municipality to its parishes: 3,259 in all, the ones restored in 2025 among them, from the official administrative map of Portugal (DGT's CAOP).",
+      "151 parishes fly their own flag too, among them many around Braga, Guimarães and Paços de Ferreira, and the Azores and Madeira now show their regional flags.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: Colombia's municipalities",
+    items: [
+      "Every Colombian department on Flag Map now opens to its towns: 1,103 municipalities with their official names, from IGAC's maps, and the 18 áreas no municipalizadas of Amazonas, Guainía and Vaupés. Bogotá is a district of its own.",
+      "Colombian towns love their flags: 1,054 municipalities fly theirs, from Medellín, Cali, Barranquilla, Cartagena and Bucaramanga to the smallest villages of Boyacá and Cundinamarca.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: Poland's counties and communes",
+    items: [
+      "Every Polish voivodeship on Flag Map now opens to its 380 counties (powiaty), and each county to its communes (gminy), 2,479 in all, with their official Polish names, from the State Register of Borders kept by Poland's Head Office of Geodesy and Cartography. The 66 cities that are counties of their own, like Warsaw, Kraków and Łódź, are one commune each, so they open no further.",
+      "343 of the counties and 1,002 communes fly their own flags: Warsaw, Kraków, Łódź, Wrocław, Gdańsk, Szczecin, Katowice, the Hel peninsula's towns and many more.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Austria's districts and towns",
     items: [
       "Every Austrian state on Flag Map now opens to its districts, and each district to its towns and villages: 116 districts and 2,077 municipalities, with their official names, from Statistik Austria's maps. Vienna opens to its 23 Bezirke.",
