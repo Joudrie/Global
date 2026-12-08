@@ -1,0 +1,59 @@
+{
+  "country": "lu",
+  "status": "live",
+  "about": "Luxembourg's 100 communes, its first level (the map drew it as one area; Natural Earth's three districts were abolished in 2015): the Administration du cadastre et de la topographie's communes (data.public.lu, CC0), fitted to Luxembourg as the first level draws it (Natural Earth's); flags from the Wikidata items with their LAU codes (P782).",
+  "parents": "countries",
+  "level": {
+    "name": "Luxembourg's communes",
+    "kind": "municipality",
+    "key": "a1/lu",
+    "id": "lu{code}",
+    "expect": 100,
+    "detail": 1.5,
+    "floor": true,
+    "source": {
+      "type": "geojson",
+      "url": "https://download.data.public.lu/resources/limites-administratives-du-grand-duche-de-luxembourg/20231123-101528/communes4326.geojson",
+      "fields": {
+        "code": "LAU2",
+        "name": "COMMUNE"
+      },
+      "min": 100
+    },
+    "code": {
+      "only": "^\\d{4}$"
+    },
+    "parent": {
+      "ids": {
+        "LU": "lu"
+      }
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P782",
+      "normalize": {
+        "only": "^LU\\d{4}$",
+        "strip": "^LU"
+      },
+      "via": "LAU code"
+    },
+    "wrong": {
+      "lu0304": "Befändelt Märei-102.jpg"
+    },
+    "wrongWhy": {
+      "lu0304": "a photograph of flags at a window, not the flag"
+    }
+  },
+  "card": [
+    {
+      "ids": "^lu\\d{4}$",
+      "code": "LAU code LU{code}",
+      "source": [
+        "ACT – Limites administratives du Grand-Duché de Luxembourg · CC0",
+        "https://data.public.lu/fr/datasets/limites-administratives-du-grand-duche-de-luxembourg/"
+      ]
+    }
+  ]
+}

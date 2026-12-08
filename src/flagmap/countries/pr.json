@@ -1,0 +1,13 @@
+{
+  "country": "pr",
+  "card": [
+    {
+      "ids": "^pr72\\d{3}$",
+      "code": "Census GEOID {code}",
+      "source": [
+        "US Census Bureau – cartographic boundaries 2025",
+        "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"
+      ]
+    }
+  ]
+}

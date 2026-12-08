@@ -69,8 +69,11 @@ export function byFlagThenName<P>(list: P[], of: (p: P) => { name: string; flag:
 }
 
 export interface TownIndex {
-  /** Countries whose data goes deeper than the first level: id ("us"), English name, first level's key ("a1/us"). */
-  countries: { id: string; n: string; k: string }[]
+  /** Countries whose data goes deeper than the first level: id ("us"), English name, first level's key ("a1/us");
+   *  `t`: the first level is its towns (Puerto Rico's municipios: a country the map drew as one area,
+   *  given its first level by scripts/flagmap/country.mjs), searched and counted as the others' deeper levels;
+   *  `r` and `f`: a territory's Codex continent and its flag on the map, where data/flags.ts hasn't it. */
+  countries: { id: string; n: string; k: string; t?: 1; r?: string; f?: string }[]
   /** Per level key: the places in it and below it, and how many have a flag. */
   counts: Record<string, [number, number]>
 }
@@ -127,8 +130,10 @@ export function townTree(rows: LevelRow[], index: TownIndex): TownTree {
     }
     return u
   }
-  // Only the levels below the first: the first levels are the countries' own entries.
-  const deep = rows.map((_, li) => li).filter(li => rows[li][1] >= 0)
+  // Only the levels below the first: the first levels are the countries' own entries
+  // (states, provinces), but for a country whose first level is its towns (`t`).
+  const towns = new Set(index.countries.filter(c => c.t).map(c => c.id))
+  const deep = rows.map((_, li) => li).filter(li => rows[li][1] >= 0 || towns.has(rows[li][2]))
   return { rows, places, deep, above }
 }
 const trees = new Map<string, Promise<TownTree>>()

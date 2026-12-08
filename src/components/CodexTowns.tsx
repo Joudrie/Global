@@ -6,6 +6,7 @@ import { t, num, punct } from '../i18n'
 import { areaName } from '../flagmap/names'
 import { setFlagMapAt } from '../flagmap/deepLink'
 import { loadIndex, loadLevel, byFlagThenName } from '../flagmap/codexIndex'
+import { flagUrl } from '../flagmap/dataUrl'
 import type { Place, TownIndex, Hit } from '../flagmap/codexIndex'
 import RemixButton from './RemixButton'
 import { REGION_ORDER, REGION_ICONS, RegionHeader, OpenAllPill, FlagThumb, NoFlagThumb } from './CodexParts'
@@ -56,11 +57,12 @@ export default function TownsBrowser({ color, onOpenFlagMap }: { color: string; 
     return () => { live = false }
   }, [tries])
   // The countries as the Codex names them (and Flag Map: flagmap/names.ts), each
-  // in its flag, under its continent as the Codex's own list places it (data/flags.ts).
+  // in its flag, under its continent as the Codex's own list places it (data/flags.ts); a territory
+  // that list hasn't (Puerto Rico), in its flag on the map, under the continent its index entry gives.
   const regions = useMemo(() => {
     const countries = (index?.countries ?? []).map(c => {
       const f = FLAG_BY_ID.get(c.id)
-      return { ...c, name: areaName(c.id, c.n), flag: f?.flagUrl ?? null, region: f?.region }
+      return { ...c, name: areaName(c.id, c.n), flag: f?.flagUrl ?? (c.f ? flagUrl(c.f, 'countries') : null), region: f?.region ?? c.r }
     })
     return REGION_ORDER.map(region => ({ region, rows: byFlagThenName(countries.filter(c => c.region === region), r => r) }))
       .filter(g => g.rows.length)

@@ -1,0 +1,57 @@
+{
+  "country": "gu",
+  "status": "live",
+  "about": "Guam's 19 villages (municipalities), its first level (the map drew it as one area): the Census Bureau's generalised (1:500,000) county subdivisions, January 2025 (TIGERweb, public domain), fitted to Guam as the first level draws it (Natural Earth's); flags from the Wikidata items with their FIPS 55 codes (P774), none yet.",
+  "parents": "countries",
+  "continent": "Oceania",
+  "level": {
+    "name": "Guam's villages",
+    "kind": "municipality",
+    "key": "a1/gu",
+    "id": "gu{code}",
+    "expect": 19,
+    "detail": 1.5,
+    "floor": true,
+    "source": {
+      "type": "arcgis",
+      "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/Generalized_ACS2025/Places_CouSub_ConCity_SubMCD/MapServer/7",
+      "where": "STATE='66'",
+      "fields": {
+        "code": "GEOID",
+        "name": "BASENAME"
+      },
+      "min": 19
+    },
+    "code": {
+      "only": "^66010\\d{5}$",
+      "strip": "^66010"
+    },
+    "parent": {
+      "ids": {
+        "GU": "gu"
+      }
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P774",
+      "normalize": {
+        "only": "^66-\\d{5}$",
+        "strip": "^66-"
+      },
+      "via": "FIPS 55 code"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^gu\\d{5}$",
+      "code": "Census GEOID 66010{code}",
+      "source": [
+        "US Census Bureau – cartographic boundaries 2025",
+        "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"
+      ]
+    }
+  ]
+}

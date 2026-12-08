@@ -1844,7 +1844,7 @@ export const GAME_GUIDES = {
 
   flagmap: [
     ['The world, painted in its own flags',
-      'Flag Map is a reference tool, not a quiz: no score, no timer. It shows how the world divides itself, from countries down to counties and towns, each piece covered by the flag it flies. The globe holds 255 countries, territories and other areas, Antarctica and Bir Tawil among them. 211 of them open into states, provinces or regions, and 21 countries go further, to the municipal and town flags that ordinary maps leave out.',
+      'Flag Map is a reference tool, not a quiz: no score, no timer. It shows how the world divides itself, from countries down to counties and towns, each piece covered by the flag it flies. The globe holds 255 countries, territories and other areas, Antarctica and Bir Tawil among them. 219 of them open into states, provinces, regions or municipalities, and 21 countries go further, to the municipal and town flags that ordinary maps leave out.',
     ],
     ['How to use it',
       { steps: [
@@ -1912,6 +1912,8 @@ export const GAME_GUIDES = {
         'Ukraine: 24 oblasts, Kyiv, Sevastopol and Crimea, then 1,466 hromadas (the communities of the 2020 reform) and Crimea\'s 297 village and town councils; 82 hromada flags.',
         'Belarus: 6 regions and Minsk, then 118 districts, 108 of them flagged.',
         'Bosnia and Herzegovina: 10 cantons, Republika Srpska and Brčko District, then 142 municipalities and cities, 10 with a flag.',
+        'Puerto Rico: its 78 municipios, 73 with a flag of their own, from Bayamón\'s blue cross on white to Vieques and Culebra; Cayey\'s, Cidra\'s and Ponce\'s carry their names and San Juan\'s and Trujillo Alto\'s are the arms on white, so those five stay plain.',
+        'Luxembourg: all 100 communes, the 2023 mergers included, Diekirch\'s yellow and blue the one flag on record. Guam\'s 19 villages, and the communes of Guadeloupe (32), Martinique (34), French Guiana (22), Réunion (24) and Mayotte (17), are on the map too, with no flags on record yet.',
         'Greece (330 municipalities, Thessaloniki\'s the one flag), Cyprus (610 municipalities and communities, the north\'s included), Ireland (101 municipal districts) and Iceland (62 municipalities) open one level below their regions and counties.',
         'Africa: 36 countries open from their regions, provinces and states to 3,898 districts, from Nigeria\'s 774 local government areas and Kenya\'s 290 constituencies to São Tomé\'s six districts; only 9 fly a flag, among them Kumasi, Harare and Lubumbashi.',
         'The Philippines: 18 regions, then its 82 provinces with Metro Manila\'s four districts, then 1,639 cities and municipalities; 324 fly a flag drawn as one, most of them the town\'s seal on a field of its colour.',
@@ -1932,7 +1934,7 @@ export const GAME_GUIDES = {
       ],
     ],
     ['Where the maps and flags come from',
-      'The world level and most first-level divisions come from Natural Earth, a public-domain dataset, and many in Africa and Asia from national offices\' boundary files published through the UN\'s OCHA. Deeper levels come from each country\'s official source, from the US Census Bureau and Statistics Canada to Germany\'s BKG, France\'s IGN, Portugal\'s DGT and Japan\'s MLIT; Hungary\'s, Romania\'s and Bulgaria\'s come from OpenStreetMap, through Overture Maps. The card names the source and its licence.',
+      'The world level and most first-level divisions come from Natural Earth, a public-domain dataset, and many in Africa and Asia from national offices\' boundary files published through the UN\'s OCHA. Deeper levels come from each country\'s official source, from the US Census Bureau (Puerto Rico\'s and Guam\'s too) and Statistics Canada to Germany\'s BKG, France\'s IGN, Portugal\'s DGT and Japan\'s MLIT; Hungary\'s, Romania\'s and Bulgaria\'s come from OpenStreetMap, through Overture Maps. The card names the source and its licence.',
       'Flags come from Wikidata, which links each place, by its official code rather than its name (in Argentina, much of South America, Croatia, Romania and Serbia, which have no such code there, by the province, department or county and the name), to an image on Wikimedia Commons. Only public-domain and Creative Commons images are used, credited on the card, and a flag is never replaced by a coat of arms.',
       'Spotted a flag that has been replaced, or a town whose flag is missing? Tap the place and use Report a flag: it opens an email with the name and official code filled in, such as the INSEE code in France, so the right place gets fixed.',
     ],

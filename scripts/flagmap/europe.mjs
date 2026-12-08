@@ -207,6 +207,11 @@ export const EUROPE_RENAMED = {
   'IT-KR': 'Crotone', 'IT-OR': 'Oristano', 'IT-AO': 'Aosta', 'IT-BZ': 'Bolzano',
   'ES-GI': 'Girona', 'ES-L': 'Lleida', 'ES-C': 'A Coruña', 'ES-OR': 'Ourense', 'ES-PM': 'Illes Balears',
   'MD-GA': 'Găgăuzia',
+  // Belarus's two Minsks (english: the app's names, src/data/challenges.ts): the
+  // region, "Minsk Oblast" there, and the city, "Minsk City" there, each its own
+  // name in English; the app's names stay the key of their translations
+  // (EUROPE_APP_CODE).
+  'BY-MI': 'Minsk Region', 'BY-HM': 'Minsk',
 }
 
 /** Division ids whose code in the app's own lists (src/data/challenges.ts) differs. */
@@ -215,4 +220,6 @@ export const EUROPE_APP_CODE = {
   'RU-SPE': 'ru-spb', 'RU-KGD': 'ru-kal', 'RU-NGR': 'ru-nov', 'RU-NVS': 'ru-nsk', 'RU-ULY': 'ru-uln', 'RU-KHM': 'ru-khn',
   'BA-01': 'ba-f01', 'BA-02': 'ba-f02', 'BA-03': 'ba-f03', 'BA-04': 'ba-f04', 'BA-05': 'ba-f05',
   'BA-06': 'ba-f06', 'BA-07': 'ba-f07', 'BA-08': 'ba-f08', 'BA-09': 'ba-f09', 'BA-10': 'ba-f10',
+  // The app's "by-mi" is Minsk City (ISO's BY-HM), its region "by-mo" (ISO's BY-MI).
+  'BY-MI': 'by-mo', 'BY-HM': 'by-mi',
 }

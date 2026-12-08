@@ -1,0 +1,58 @@
+{
+  "country": "yt",
+  "status": "live",
+  "about": "Mayotte's 17 communes, its first level (the map drew it as one area): IGN's ADMIN EXPRESS COG CARTO (1 January 2026, Licence Ouverte 2.0), the edition France's communes come from (common.mjs → aeCommunes), fitted to Mayotte as the first level draws it (Natural Earth's); flags from the Wikidata items with their INSEE codes (P374).",
+  "parents": "countries",
+  "continent": "Africa",
+  "level": {
+    "name": "Mayotte's communes",
+    "kind": "municipality",
+    "key": "a1/yt",
+    "id": "yt{code}",
+    "expect": 17,
+    "detail": 1.5,
+    "floor": true,
+    "source": {
+      "type": "adminexpress",
+      "where": "code_insee LIKE '976%'",
+      "fields": {
+        "code": "code_insee",
+        "name": "nom_officiel"
+      },
+      "min": 17
+    },
+    "code": {
+      "only": "^976\\d{2}$"
+    },
+    "parent": {
+      "slice": [
+        0,
+        3
+      ],
+      "ids": {
+        "976": "yt"
+      }
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P374",
+      "normalize": {
+        "only": "^976\\d{2}$"
+      },
+      "via": "INSEE code"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^yt976\\d{2}$",
+      "code": "INSEE code {code}",
+      "source": [
+        "IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2.0",
+        "https://geoservices.ign.fr/adminexpress"
+      ]
+    }
+  ]
+}

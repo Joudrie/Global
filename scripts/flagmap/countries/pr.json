@@ -1,0 +1,72 @@
+{
+  "country": "pr",
+  "status": "live",
+  "about": "Puerto Rico's 78 municipios, its first level (the map drew it as one area): the Census Bureau's generalised (1:500,000) county equivalents, January 2025 (TIGERweb, public domain), fitted to Puerto Rico as the first level draws it (Natural Earth's); flags from the Wikidata items with their FIPS codes (P882).",
+  "parents": "countries",
+  "continent": "Americas",
+  "level": {
+    "name": "Puerto Rico's municipios",
+    "kind": "municipality",
+    "key": "a1/pr",
+    "id": "pr{code}",
+    "expect": 78,
+    "detail": 1.5,
+    "floor": true,
+    "source": {
+      "type": "arcgis",
+      "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/Generalized_ACS2025/State_County/MapServer/11",
+      "where": "STATE='72'",
+      "fields": {
+        "code": "GEOID",
+        "name": "BASENAME"
+      },
+      "min": 78
+    },
+    "code": {
+      "only": "^72\\d{3}$"
+    },
+    "parent": {
+      "slice": [
+        0,
+        2
+      ],
+      "ids": {
+        "72": "pr"
+      }
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P882",
+      "normalize": {
+        "only": "^72\\d{3}$"
+      },
+      "via": "FIPS code"
+    },
+    "wrong": {
+      "pr72035": "Bandera de Cayey, Puerto Rico.svg",
+      "pr72041": "Bandera de Cidra, Puerto Rico.svg",
+      "pr72113": "Bandera de Ponce, Puerto Rico.svg",
+      "pr72127": "Flag of San Juan, Puerto Rico.svg",
+      "pr72139": "Bandera de Trujillo Alto, Puerto Rico.svg"
+    },
+    "wrongWhy": {
+      "pr72035": "lettered with its name (its seal: CAYEY PUERTO RICO)",
+      "pr72041": "lettered with its name (its seal: CIDRA PUERTO RICO)",
+      "pr72113": "lettered with its name (PONCE 1692)",
+      "pr72127": "its arms on white, not a flag",
+      "pr72139": "its arms on white, not a flag"
+    }
+  },
+  "card": [
+    {
+      "ids": "^pr72\\d{3}$",
+      "code": "Census GEOID {code}",
+      "source": [
+        "US Census Bureau – cartographic boundaries 2025",
+        "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"
+      ]
+    }
+  ]
+}

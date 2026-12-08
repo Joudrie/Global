@@ -1,5 +1,7 @@
 // Flag Map: a country's level below its first, built from a small config
-// (scripts/flagmap/countries/<cc>.json) instead of a script of its own.
+// (scripts/flagmap/countries/<cc>.json) instead of a script of its own; or the
+// first level itself of a country the map draws as one area (`parents`
+// "countries": Puerto Rico's municipios, Luxembourg's communes).
 //
 //   node scripts/flagmap/country.mjs <cc> [--out <dir>] [--no-flags] [--offline]
 //   node scripts/flagmap/country.mjs --batch <cc>,<cc>… [--dry-run]
@@ -33,18 +35,30 @@
 // The config (countries/lt.json, co.json, ar.json are examples):
 //   country, status ("live" | "standby"), about (what it is, in a sentence),
 //   parents: the parent level's key (default a1/<cc>), or a list of them (the
-//     Philippines' provinces, a file per region), parentBudget (KB)
+//     Philippines' provinces, a file per region), parentBudget (KB); or
+//     "countries", the map's first level, for a country it draws as one area
+//     (geo.mjs gives it no divisions: world.mjs): its areas are the country's
+//     first level, `key` "a1/<cc>", and parent.ids { <code>: "<cc>" } names the
+//     country; only its `k` changes in countries.json (geo.mjs's full run
+//     writes countries.json before it builds the configs); continent: the
+//     Codex's continent ("Americas") for a territory src/data/flags.ts hasn't
+//     (codex.mjs lists it under that one in Counties & Towns)
 //   level: name; kind ("municipality": 500px flags); key ("lt/m/{parent}": one
 //     file per parent, by its code); id ("lt{code}"); budget (KB, 240),
-//     detail (0.8), maxKB (warn past it, 300); expect (areas drawn);
-//     source: { type: arcgis | wfs | geojson | geoboundaries | cod | overture, url, typeName,
+//     detail (0.8), maxKB (warn past it, 300); expect (areas drawn); floor:
+//     true keeps small areas in proportion to their own size (a first level's
+//     islands, as geo.mjs draws a1/<cc>);
+//     source: { type: arcgis | wfs | geojson | geoboundaries | cod | overture | adminexpress, url, typeName,
 //       geometry, iso3, adm, layer, simplify, fields: { code, name }, filter:
 //       { field: pattern } (only the features whose field matches), min } (default:
 //       geoBoundaries ADM2 of `iso3`; "cod": one `layer` of an HDX COD-AB
 //       geodatabase, zipped, simplified to `simplify` degrees, 0.0005;
 //       "overture": { release, country, subtypes, classes, bbox, lang, more },
 //       OpenStreetMap's boundaries from Overture Maps' divisions, overture.py,
-//       code the Wikidata item); code: { only, strip, digits } (a code as
+//       code the Wikidata item; "adminexpress": IGN's ADMIN EXPRESS COG CARTO
+//       communes, the edition France's communes come from (common.mjs →
+//       aeCommunes), `where` an OGR filter on it: "code_insee LIKE '971%'");
+//       code: { only, strip, digits } (a code as
 //       the map writes it; `strip` may be a list, taken off in turn), { sequence: 4, byName } (numbered by name; byName:
 //       pieces of one name are one area) or { wikidata: { property, normalize } }
 //       (the item's official code; areas whose item has none are left out); merge: { code: code } (parts drawn
@@ -103,7 +117,7 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { geoEqualEarthRaw } from 'd3-geo'
 import { feature } from 'topojson-client'
-import { ROOT, CACHE, DIR, FLAG_DIR, GEO_DIR, download as fetchFile, fetchRetry, cachedJson, python, imageSize, sleep } from './common.mjs'
+import { ROOT, CACHE, DIR, FLAG_DIR, GEO_DIR, download as fetchFile, fetchRetry, cachedJson, python, imageSize, sleep, aeCommunes } from './common.mjs'
 import { buildIndex, pickMexicanFlag, qid, licenceOf, WRONG_FLAG, MAP_SCALE } from './match.mjs'
 import { commonsInfo, download, hostedByApp, authorOf, pause, resetThrottle, unread } from './wikimedia.mjs'
 import { project, fitted, node, patchesOf, flagOfProps, polysOf } from './topo.mjs'
@@ -251,6 +265,14 @@ export async function sourceFile(cc, src, tag) {
     await fetchFile(src.url, zip, { tries: 4, timeout: 900_000 })
     python('country.py', 'layer', zip, src.layer, code, name, String(src.simplify ?? 0.0005), conv)
     fs.rmSync(zip)
+    features = JSON.parse(fs.readFileSync(conv, 'utf8')).features.map(f => ({ ...f, properties: { [code]: f.properties.code, [name]: f.properties.name } }))
+    fs.rmSync(conv)
+  } else if (src.type === 'adminexpress') {
+    // (IGN's ADMIN EXPRESS COG CARTO communes (commune.fgb, longitude and latitude), as geo.mjs reads
+    // metropolitan France's: only those `where` picks, e.g. one overseas département's. The download
+    // stays in the cache, where geo.mjs's full run finds it; delete it when done.)
+    const conv = file + '.ae'
+    python('country.py', 'layer', await aeCommunes(), 'commune', code, name, String(src.simplify ?? 0), conv, src.where ?? '')
     features = JSON.parse(fs.readFileSync(conv, 'utf8')).features.map(f => ({ ...f, properties: { [code]: f.properties.code, [name]: f.properties.name } }))
     fs.rmSync(conv)
   } else throw new Error(`country.mjs: no source type ${src.type}`)
@@ -601,6 +623,11 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   // The parents, as the map draws them: one level's file, or several (`parents`
   // a list: the Philippines' provinces, one file per region).
   const parentKeys = [].concat(cfg.parents ?? `a1/${cc}`)
+  // (`parents` "countries": the first level of a country the map draws as one area.)
+  const first = parentKeys.includes('countries')
+  if (first && (parentKeys.length !== 1 || level.key !== `a1/${cc}` || Object.values(level.parent?.ids ?? {}).join() !== cc)) {
+    throw new Error(`country.mjs: a first level ("parents": "countries") is key "a1/${cc}", with parent.ids { <code>: "${cc}" }`)
+  }
   const parentLevels = parentKeys.map(key => [key, readLevel(key, out)])
   const codeOfParent = id => {
     if (level.parent?.ids) return Object.keys(level.parent.ids).find(k => level.parent.ids[k] === id) ?? null
@@ -707,7 +734,7 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
     list.sort((a, b) => a.id.localeCompare(b.id))
     for (const [i, d] of distinctNames(list).entries()) list[i].feature.properties.n = d.name
     const key = fill(level.key, { parent })
-    const topo = fitted(level.budget ?? 240, list.map(n => n.feature), level.detail ?? 0.8, patchesOf(list), p => flagById(p.id), { maxTries: level.maxTries ?? 5 })
+    const topo = fitted(level.budget ?? 240, list.map(n => n.feature), level.detail ?? 0.8, patchesOf(list), p => flagById(p.id), { maxTries: level.maxTries ?? 5, floor: level.floor === true })
     const file = path.join(geoOut, key + '.json')
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(file, JSON.stringify(topo))
@@ -719,6 +746,8 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   for (const [parentKey, a1] of parentLevels) {
     const geoms = a1.objects.areas.geometries
     const needPatches = geoms.some(g => !g.properties.f && byParent.get(codeOfParent(g.properties.id))?.some(n => n.flag))
+    // (The first level is geo.mjs's to fit: a country without a flag of its own, its areas showing through, is a case for world.mjs.)
+    if (needPatches && first) throw new Error(`country.mjs: ${cc} has no flag on the first level: its areas would show through countries.json, which only geo.mjs fits`)
     if (needPatches) {
       const nodes = feature(a1, a1.objects.areas).features.map(f => {
         // (A parent the config doesn't name (`parent.ids`) keeps the key it has: Iraqi Kurdistan's, to its governorates.)
@@ -761,7 +790,8 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   const sizes = Object.entries(written).filter(([k]) => !parentKeys.includes(k)).map(([, b]) => b)
   log(`${level.name ?? cc}: ${sizes.length} files, ${(sizes.reduce((a, b) => a + b, 0) / 1024).toFixed(1)} KB (largest ${(Math.max(...sizes) / 1024).toFixed(1)} KB); ` +
     `${memberList.filter(a => flagById(fill(level.id, { code: a.code }))).length} of ${memberList.length} with a flag; ${parentKeys.map(k => `${k}.json ${(written[k] / 1024).toFixed(1)} KB`).join(', ')}`)
-  const tooBig = Object.entries(written).filter(([, b]) => b > (level.maxKB ?? 300) * 1024)
+  // (Not countries.json: the first level has its own budget, geo.mjs's.)
+  const tooBig = Object.entries(written).filter(([k, b]) => k !== 'countries' && b > (level.maxKB ?? 300) * 1024)
   if (tooBig.length) log(`warning: over ${level.maxKB ?? 300} KB: ${tooBig.map(([k, b]) => `${k} ${(b / 1024).toFixed(0)} KB`).join(', ')}`)
   fs.rmSync(work, { recursive: true, force: true })
   return { members: memberList, written, flags: manifest.flags, skipped, sheet: rows.length ? sheet : null }

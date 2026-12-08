@@ -5,7 +5,7 @@
 # Run by country.mjs through common.mjs's python(), with the pinned shapely and Pillow:
 #   python country.py fit <members.geojson> <parents.geojson> <options.json> <out.geojson>
 #   python country.py sheet <flags.json> <out.png>
-#   python country.py layer <file> <layer> <code field> <name field> <simplify> <out.geojson>
+#   python country.py layer <file> <layer> <code field> <name field> <simplify> <out.geojson> [<where>]
 #
 # fit: <members.geojson>: the source's areas (props: code; parent, the parent's
 # code, or null to place it by where its land lies). <parents.geojson>: the
@@ -236,13 +236,14 @@ def fit_level(members_file, parents_file, options_file, out_file):
         raise SystemExit(f'country: {len(areas) - len(feats)} areas lost')
 
 
-def layer(file, name, code_field, name_field, simplify, out_file):
+def layer(file, name, code_field, name_field, simplify, out_file, where=''):
     """One layer of a file GDAL reads (an HDX COD-AB geodatabase, zipped: its
-    admin2, admin3), as GeoJSON in longitude and latitude, props: code, name;
+    admin2, admin3; ADMIN EXPRESS's communes), as GeoJSON in longitude and latitude, props: code, name;
+    only the features `where` (an OGR SQL filter) picks, where given;
     simplified to `simplify` degrees first where that's above 0 (the COD-ABs
     are drawn far finer than the map, as conform.py simplifies Asia's first levels)."""
     import pyogrio
-    meta, _, wkb, fields = pyogrio.raw.read(file, layer=name, columns=[code_field, name_field])
+    meta, _, wkb, fields = pyogrio.raw.read(file, layer=name, columns=[code_field, name_field], where=where or None)
     cols = list(meta['fields'])
     codes, names = fields[cols.index(code_field)], fields[cols.index(name_field)]
     tol = float(simplify)
@@ -313,6 +314,6 @@ if __name__ == '__main__':
     elif sys.argv[1] == 'sheet':
         sheet(*sys.argv[2:4])
     elif sys.argv[1] == 'layer':
-        layer(*sys.argv[2:8])
+        layer(*sys.argv[2:9])
     else:
         raise SystemExit(f'country.py: no command {sys.argv[1]}')

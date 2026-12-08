@@ -1,0 +1,58 @@
+{
+  "country": "re",
+  "status": "live",
+  "about": "Réunion's 24 communes, its first level (the map drew it as one area): IGN's ADMIN EXPRESS COG CARTO (1 January 2026, Licence Ouverte 2.0), the edition France's communes come from (common.mjs → aeCommunes), fitted to Réunion as the first level draws it (Natural Earth's); flags from the Wikidata items with their INSEE codes (P374).",
+  "parents": "countries",
+  "continent": "Africa",
+  "level": {
+    "name": "Réunion's communes",
+    "kind": "municipality",
+    "key": "a1/re",
+    "id": "re{code}",
+    "expect": 24,
+    "detail": 1.5,
+    "floor": true,
+    "source": {
+      "type": "adminexpress",
+      "where": "code_insee LIKE '974%'",
+      "fields": {
+        "code": "code_insee",
+        "name": "nom_officiel"
+      },
+      "min": 24
+    },
+    "code": {
+      "only": "^974\\d{2}$"
+    },
+    "parent": {
+      "slice": [
+        0,
+        3
+      ],
+      "ids": {
+        "974": "re"
+      }
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P374",
+      "normalize": {
+        "only": "^974\\d{2}$"
+      },
+      "via": "INSEE code"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^re974\\d{2}$",
+      "code": "INSEE code {code}",
+      "source": [
+        "IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2.0",
+        "https://geoservices.ign.fr/adminexpress"
+      ]
+    }
+  ]
+}

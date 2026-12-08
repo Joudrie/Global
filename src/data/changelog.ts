@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Puerto Rico, Luxembourg and the French Caribbean open up",
+    items: [
+      "Places Flag Map drew as one piece now open when you tap them: Puerto Rico to its 78 municipios, Luxembourg to its 100 communes, Guam to its 19 villages, and Guadeloupe, Martinique, French Guiana, Réunion and Mayotte to their communes.",
+      "73 of Puerto Rico's municipios fly their own flag, from Mayagüez and Bayamón to Vieques and Culebra, and they're in the Codex's Counties & Towns too. Flags that carry the town's name, or are only its arms on white, are left out.",
+      "Belarus's Minsk Region and the city of Minsk now carry the right names on Flag Map: the region had been labelled as the city.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Hungary, Slovakia, Croatia, Romania, Bulgaria and Serbia go local",
     items: [
       "Six more countries on Flag Map now open to the level below their counties and regions: Hungary's 3,155 towns and villages with Budapest's 23 districts, Slovakia's 2,890 municipalities with the boroughs of Bratislava and Košice, Croatia's 556 towns and municipalities, Romania's 3,179 communes, towns and municipalities with Bucharest's six sectors, Bulgaria's 265 municipalities and Serbia's 168 municipalities and cities.",

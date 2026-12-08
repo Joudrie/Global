@@ -1,0 +1,13 @@
+{
+  "country": "gu",
+  "card": [
+    {
+      "ids": "^gu\\d{5}$",
+      "code": "Census GEOID 66010{code}",
+      "source": [
+        "US Census Bureau – cartographic boundaries 2025",
+        "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"
+      ]
+    }
+  ]
+}
