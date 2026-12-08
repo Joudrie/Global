@@ -418,6 +418,9 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .open-app .cta{margin:0}
   .shot{width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line);display:block;margin:16px 0 4px;box-shadow:var(--lift)}
   .shot.art{max-width:560px}
+  .shots{display:grid;gap:16px;margin:16px 0 4px}
+  .shots figure{margin:0}
+  .shots .shot{margin:0 0 8px}
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0 8px}
   .cards img{width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line);display:block}
   .how,.rules,.tiles{display:grid;gap:8px;margin:0 0 12px}
@@ -550,6 +553,7 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
     h2{font-size:24px;margin-top:48px;padding-top:24px}
     h3{font-size:17px}
     .intro{grid-template-columns:280px minmax(0,1fr);align-items:start;gap:24px}
+    .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
     .hero{max-width:none}
     .facts{grid-template-columns:repeat(4,minmax(0,1fr))}
     .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1032,7 +1036,7 @@ const GAME_DESC = {
   thecrop: 'Start from a tight crop of a flag and zoom out until you can name it.',
   thepeel: 'Scratch away the cover to reveal a flag bit by bit, and guess it as early as you can.',
   composer: 'A flag is hidden under a grid of tiles. Each guess flips a tile, and closer guesses reveal better ones. Solve it and the next level hides the next flag under more, smaller tiles, from 3×3 up to 7×5.',
-  flagmap: 'A map of the whole world where every country, state, province and region wears its own flag, cut to the shape of its land. Tap a country for its states, provinces, regions or counties, then Japanese, Dutch, Swiss and Brazilian municipalities, Italian, Spanish, French, Moroccan and Philippine provinces and departments or US and Canadian counties and towns, and zoom in on any flag.',
+  flagmap: 'A 3D globe of the whole world where every country, state, province and region wears its own flag, cut to the shape of its land. Spin it, tap a country to glide in, and keep tapping: in 21 countries the map goes down to counties, districts and towns, more than 119,000 places, about 18,600 of them in their own flags.',
   flagidentifier: 'Saw a flag you can\'t name? Describe its shape, its colours and anything on it, like a star or a sun, and see every flag that fits, best match first: countries, US states and provinces, cities, historical flags, pride flags and more.',
   flagnews: 'A short story every time a flag changes: a new design, a new colour, a new shape, a vote to keep the old one. Each one has its date, the flag before and after, and its sources.',
   explore: 'See the flags other players made in Flag Studio: this week\'s most liked, the most liked of all time, and the newest. Like your favourites, and remix any of them into a flag of your own. Each player can post one flag a week.',
@@ -1180,6 +1184,18 @@ const guideBlock = b => typeof b === 'string' ? `<p>${esc(b)}</p>`
 // show the short version instead.
 const guideHtml = g => g.map(([h, ...blocks]) => `<h2>${esc(h)}</h2>\n${blocks.map(guideBlock).join('\n')}`).join('\n')
 
+// Real screenshots of a game or tool, shown on its page in place of the share
+// card (which stays its og:image): files in public/play/<id>/, as
+// [file, alt, width, height, caption]. Taken from a production build at desktop size.
+const GAME_SHOTS = {
+  flagmap: [
+    ['globe.webp', 'Flag Map\'s globe at the world level, facing Europe, Africa and western Asia: every country covered by its own flag, Russia\'s white, blue and red stripes stretched across it, with the Fill / Label and Map / Globe switches below', 900, 1000,
+      'The world level on the globe, the view Flag Map opens on.'],
+    ['rhein-sieg-kreis.webp', 'Flag Map zoomed into Germany, North Rhine-Westphalia and the Rhein-Sieg-Kreis: each of the district\'s towns and municipalities shown in its own flag, with Cologne\'s flag among the neighbouring districts around it', 900, 1000,
+      'Germany › Nordrhein-Westfalen › Rhein-Sieg-Kreis, three taps in: the district\'s towns in their own flags.'],
+  ],
+}
+
 function gamePage(e) {
   const p = GAME_PAGES[e.id]
   const url = `/play/${e.id}/`
@@ -1187,6 +1203,7 @@ function gamePage(e) {
   const open = verb(e)
   const card = gameCard(e.id)
   const desc = GAME_DESC[e.id] ?? e.subtitle
+  const shots = GAME_SHOTS[e.id]
   const related = relatedTo(e)
   const app = APP_CATEGORY[e.id]
   const body = `
@@ -1195,7 +1212,8 @@ function gamePage(e) {
 <h1>${esc(headline(e))}</h1>
 <p class="lead">${esc(desc)}</p>
 <p class="open-app"><a class="cta" href="/?play=${esc(e.id)}">${open} now</a><span class="muted small">Free in your browser, with no sign-up.</span></p>
-${card ? `<img class="shot art" src="/og/games/${esc(e.id)}.jpg" alt="${esc(`${e.title}: ${cap(p.tagline)}`)}" width="1200" height="630" fetchpriority="high" />` : ''}
+${shots ? `<div class="shots">\n${shots.map(([file, alt, w, h, caption], i) => `<figure><img class="shot" src="${url}${file}" alt="${esc(alt)}" width="${w}" height="${h}"${i ? ' loading="lazy"' : ' fetchpriority="high"'} /><figcaption class="small muted">${esc(caption)}</figcaption></figure>`).join('\n')}\n</div>`
+  : card ? `<img class="shot art" src="/og/games/${esc(e.id)}.jpg" alt="${esc(`${e.title}: ${cap(p.tagline)}`)}" width="1200" height="630" fetchpriority="high" />` : ''}
 ${GAME_GUIDES[e.id] ? guideHtml(GAME_GUIDES[e.id]) : `<h2>${app ? 'How it works' : 'How to play'}</h2>\n<p>${esc(p.how)}</p>`}
 ${landing ? `<p>More on the <a href="${landing}">${LANDING_MORE[e.id][0]}</a>${LANDING_MORE[e.id][1]}.</p>` : ''}
 <h2>${e.tool ? 'More to try' : `More games like ${esc(e.title)}`}</h2>
@@ -1222,6 +1240,7 @@ ${related.map(x => gameItem(x, `${cap(GAME_PAGES[x.id].tagline)}${/[?!]$/.test(G
         description: desc,
         url: `${ORIGIN}${url}`,
         ...(card ? { image: card } : {}),
+        ...(shots ? { screenshot: shots.map(([file]) => `${ORIGIN}${url}${file}`) } : {}),
         genre: p.genre,
         inLanguage: 'en',
         isAccessibleForFree: true,

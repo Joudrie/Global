@@ -305,6 +305,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^at\d{3}$/.test(card.id) ? `Bezirkskennziffer ${card.id.slice(2)}`
     : /^at\d{5}$/.test(card.id) ? `Gemeindekennziffer ${card.id.slice(2)}`
     : /^co\d{5}$/.test(card.id) ? `DANE code ${card.id.slice(2)}`
+    : /^pt\d{4}([0-9A-Z]{2})?$/.test(card.id) ? `INE code ${card.id.slice(2)}`
+    : /^ar\d{5}$/.test(card.id) ? `INDEC code ${card.id.slice(2)}`
     : /^it\d{6}$/.test(card.id) ? `ISTAT code ${card.id.slice(2)}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
     : ["xi", "xd", "xb", "xg", "xj", "xs"].includes(card.id) ? `Flag Map area ${card.id}`
@@ -328,6 +330,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // The IGN's (CC BY 4.0, Spain's municipalities) ask for "© Instituto Geográfico Nacional" (scripts/flagmap/spain.mjs).
   // IGN France's (Licence Ouverte 2.0, for France's communes) the source and the
   // date of the edition (scripts/flagmap/common.mjs → AE_EDITION).
+  // DGT's CAOP (CC BY 4.0, Portugal's municipalities and parishes) the source and its edition (scripts/flagmap/portugal.mjs).
   // Statistik Austria's (CC BY 4.0, Austria's districts and municipalities) the
   // source, as its terms word it (scripts/flagmap/austria.mjs → AT_STAND).
   // GUGiK's PRG (open data, for Poland's powiaty and gminy) is credited by its
@@ -337,6 +340,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // of geoBoundaries (CC BY 4.0: scripts/flagmap/colombia.mjs → CO_ANM).
   // ISTAT's (CC BY 4.0, Italy's comuni) is credited by its name and edition's
   // year, the shapes marked as adapted (scripts/flagmap/italy.mjs → IT_YEAR).
+  // IGN Argentina's departments (free use, IGN credited: its metadata's
+  // "cumpliendo con la cita adecuada"; scripts/flagmap/argentina.mjs).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
   const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
     : ocha ? [`${ocha[0]}${ocha[0].startsWith("OCHA") ? "" : " · OCHA"} · ${ocha[2] ?? "CC BY-IGO"}`, `https://data.humdata.org/dataset/cod-ab-${ocha[1]}`]
@@ -353,8 +358,10 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^at\d/.test(card.id) ? ["Statistik Austria – data.statistik.gv.at (2026) · CC BY 4.0", "https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_GEM_1"]
     : /^pl\d/.test(card.id) ? ["GUGiK – Państwowy Rejestr Granic (PRG) 2026", "https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/"]
     : /^co(91(263|405|407|430|460|530|536|669|798)|9488[3-8]|97(511|777|889))$/.test(card.id) ? ["DANE – Marco Geoestadístico Nacional, via geoBoundaries (adapted) · CC BY 4.0", "https://www.geoboundaries.org/countryDownloads.html"]
-    : /^it\d{6}$/.test(card.id) ? ["ISTAT – Limiti amministrativi 2026 (adapted) · CC BY 4.0", "https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/"]
+    : /^ar\d/.test(card.id) ? ["IGN Argentina – Departamentos de la República Argentina (adapted)", "https://www.ign.gob.ar/NuestrasActividades/InformacionGeoespacial/CapasSIG"]
     : /^co\d/.test(card.id) ? ["IGAC – Límites de entidades territoriales (adapted) · CC BY 4.0", "https://mapas2.igac.gov.co/server/rest/services/limites/limites/MapServer"]
+    : /^pt\d/.test(card.id) ? ["© DGT – CAOP2025 · CC BY 4.0", "https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop"]
+    : /^it\d{6}$/.test(card.id) ? ["ISTAT – Limiti amministrativi 2026 (adapted) · CC BY 4.0", "https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
     : ["Natural Earth", "https://www.naturalearthdata.com/"]
   return (

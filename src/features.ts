@@ -35,7 +35,7 @@ export const SWITCHED_OFF_GAMES: readonly string[] = [
   ...(CONNECTIONS_ENABLED ? [] : ["connections"]),
 ]
 
-/** Local flags, a test-site prototype: the Codex's "Counties & Towns"
+/** Local flags: the Codex's "Counties & Towns"
  *  section (between Extinct & Former States and City Flags): every country
  *  where Flag Map goes deeper than the first level, then its states or
  *  provinces, then its counties or municipalities, then towns, as the Codex's
@@ -43,14 +43,13 @@ export const SWITCHED_OFF_GAMES: readonly string[] = [
  *  (components/CodexTowns.tsx, flagmap/codexIndex.ts); the Codex's search
  *  finds those places too; the Mega Codex shows their flags as well
  *  (flagmap/codexIndex.ts → withTownFlags); and Flag Map takes ?play=flagmap&at=… links
- *  (flagmap/deepLink.ts). On only in the test-site build (served under
- *  /Global/) and in dev; ?localflags=1 / ?localflags=0 force it either way.
- *  Off, globalio.app shows no change at all. Read once, as the page opens. */
+ *  (flagmap/deepLink.ts). On everywhere (globalio.app since 2026-12-08);
+ *  ?localflags=0 turns it off, ?localflags=1 on. Read once, as the page opens. */
 const LOCAL_FLAGS = (() => {
   try {
     const q = new URLSearchParams(window.location.search).get("localflags")
     if (q === "1" || q === "0") return q === "1"
-    return import.meta.env.DEV || import.meta.env.BASE_URL === "/Global/"
-  } catch { return false } // no window or no Vite (the tests)
+    return true
+  } catch { return true } // no window (the tests)
 })()
 export function LOCAL_FLAGS_TEST(): boolean { return LOCAL_FLAGS }
