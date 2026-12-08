@@ -362,6 +362,66 @@ export async function vg250Dir() {
   return base
 }
 
+// ── INEGI (Mexico) ──────────────────────────────────────────────────────────
+// Mexico's municipalities (áreas geoestadísticas municipales) from INEGI's
+// Marco Geoestadístico 2024 (December 2024, the newest edition published;
+// inegi.org.mx/temas/mg, Términos de Libre Uso de la Información del INEGI:
+// free to use with credit, "INEGI, Marco Geoestadístico 2024"), in INEGI's
+// Lambert conformal conic (ITRF2008), which readShapefile brings back to
+// longitude and latitude. The edition is one 3.3 GB zip of 33 zips, one per
+// state and one national ("mg_2024_integrado.zip", 284 MB, stored): only that
+// one is fetched, by its byte range, and only 00mun (the municipalities) unzipped.
+export const MG_YEAR = 2024
+const MG_ZIP = 'https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/794551132173_s.zip'
+
+/** The bytes [from, to] of a remote file. */
+async function range(url, from, to) {
+  const res = await fetchRetry(url, { headers: { Range: `bytes=${from}-${to}` }, tries: 4, timeout: 900_000 })
+  if (res.status !== 206) throw new Error(`${url}: no byte ranges (${res.status})`)
+  return Buffer.from(await res.arrayBuffer())
+}
+
+/** One stored member of a remote zip, downloaded to `to` by its byte range. */
+async function zipMember(url, name, to) {
+  const size = Number((await fetchRetry(url, { headers: { Range: 'bytes=0-0' }, tries: 4 })).headers.get('content-range')?.split('/')[1])
+  const tail = await range(url, Math.max(0, size - 65_536), size - 1)
+  const eocd = tail.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]))
+  if (eocd < 0) throw new Error(`${url}: no zip directory`)
+  const cdSize = tail.readUInt32LE(eocd + 12), cdAt = tail.readUInt32LE(eocd + 16)
+  const cd = await range(url, cdAt, cdAt + cdSize - 1)
+  for (let p = 0; p < cd.length;) {
+    const method = cd.readUInt16LE(p + 10), csize = cd.readUInt32LE(p + 20)
+    const n = cd.readUInt16LE(p + 28), e = cd.readUInt16LE(p + 30), c = cd.readUInt16LE(p + 32)
+    const at = cd.readUInt32LE(p + 42), file = cd.subarray(p + 46, p + 46 + n).toString('latin1')
+    p += 46 + n + e + c
+    if (file !== name) continue
+    if (method !== 0) throw new Error(`${name} is compressed in ${url}`)
+    const local = await range(url, at, at + 29)
+    const start = at + 30 + local.readUInt16LE(26) + local.readUInt16LE(28)
+    process.stderr.write(`download ${url} → ${name} (${(csize / 1e6).toFixed(0)} MB)\n`)
+    fs.mkdirSync(path.dirname(to), { recursive: true })
+    fs.writeFileSync(to + '.part', await range(url, start, start + csize - 1))
+    fs.renameSync(to + '.part', to)
+    return
+  }
+  throw new Error(`no ${name} in ${url}`)
+}
+
+/** The Marco Geoestadístico's municipalities (00mun: CVEGEO, CVE_ENT, CVE_MUN,
+ *  NOMGEO), downloaded once into the cache and unzipped. Returns the path
+ *  without extension. */
+export async function mgMunicipalities() {
+  const zip = path.join(CACHE, `mg_${MG_YEAR}_integrado.zip`)
+  const dir = path.join(CACHE, `mg_${MG_YEAR}`)
+  const base = path.join(dir, 'conjunto_de_datos', '00mun')
+  if (!fs.existsSync(zip)) await zipMember(MG_ZIP, `mg_${MG_YEAR}_integrado.zip`, zip)
+  if (!fs.existsSync(base + '.shp')) {
+    fs.mkdirSync(dir, { recursive: true })
+    execFileSync('unzip', ['-o', '-q', zip, 'conjunto_de_datos/00mun.*', '-d', dir])
+  }
+  return base
+}
+
 // ── swisstopo (Switzerland) ─────────────────────────────────────────────────
 // Switzerland's municipalities from swisstopo's swissBOUNDARIES3D (the edition
 // of January 2026, data.geo.admin.ch; free to use with credit), in LV95,
