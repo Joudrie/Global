@@ -5,7 +5,8 @@
 // Sources (all downloaded into the gitignored .cache/ by common.mjs):
 //   - the United States: the Census Bureau's cartographic boundary files (2023,
 //     1:500,000, public domain: www2.census.gov/geo/tiger/GENZ2023): states,
-//     counties and New England's towns;
+//     counties, and each county's towns and cities (us_towns.py: its county
+//     subdivisions where they're towns and townships, else its incorporated places);
 //   - Canada: Statistics Canada's 2016 Census boundary files (via Natural
 //     Resources Canada's ftp.maps.canada.ca), clipped to the Atlas of Canada
 //     1:1,000,000 landmass, both Open Government Licence – Canada
@@ -46,7 +47,12 @@
 //   a2/<id>.json         a region's divisions ("a2/IT-25": Lombardy's provinces,
 //                        "a2/MA-01": a Moroccan region's prefectures and provinces)
 //   c/<SS>.json          one US state's counties
-//   t/<SSCCC>.json       one county's towns (county subdivisions; TOWN_STATES only)
+//   t/<SSCCC>.json       one county's towns and cities (us_towns.py): its county
+//                        subdivisions (New England, New York, Pennsylvania, the
+//                        Midwest: common.mjs → usTownCounties), with any flagged
+//                        city inside them on its own; elsewhere its incorporated
+//                        places, and the rest of the county, unincorporated, as
+//                        one area with no flag (`r`, id "<SSCCC>r")
 //   ca/d/<PR>.json       one province's census divisions
 //   ca/s/<CDUID>.json    one census division's census subdivisions (municipalities)
 //   br/m/<UF>.json       one Brazilian state's municipalities ("br/m/35": São Paulo's)
@@ -61,7 +67,8 @@
 // code in lower case ("mx"); a division's ISO 3166-2 code ("MX-JAL", else
 // Natural Earth's own: "GRL-2742", or OCHA's p-code: "ET07"; a region's ISO
 // 3166-2 code: "IT-25"); US
-// Census GEOIDs ("25", "25017", "2501711000"); "ca" + Statistics Canada's code
+// Census GEOIDs ("25", "25017", a county subdivision "2501711000", an
+// incorporated place "4805000"); "ca" + Statistics Canada's code
 // ("ca35", "ca3520005"); "br" + IBGE's municipality code ("br3550308"); "nl" +
 // CBS's ("nl0363"); "ch" + the BFS number ("ch261"); "jp" + the local government
 // code ("jp13101"). None can meet another.
@@ -89,13 +96,14 @@ import { topology } from 'topojson-server'
 import { presimplify, simplify, filter, planarRingArea } from 'topojson-simplify'
 import { feature, quantize } from 'topojson-client'
 import polylabel from 'polylabel'
-import { ROOT, CACHE, MANIFEST, GEO_DIR, TOWN_STATES, STATE_FIPS, NE, censusFile, statcanFeatures, naturalEarth, ibgeStates, ibgeMesh, ibgeMunicipalities, cbsLayer, swissTerritories, hdxFile, japanFiles, readShapefile, python, imageSize } from './common.mjs'
-import { flagPlacement, flagPatches, landmassGroups, licenceOf, equalEarth, ringBox } from './match.mjs'
+import { ROOT, CACHE, MANIFEST, GEO_DIR, TOWN_STATES, STATE_FIPS, NE, usTownCounties, censusFile, statcanFeatures, naturalEarth, ibgeStates, ibgeMesh, ibgeMunicipalities, cbsLayer, swissTerritories, hdxFile, japanFiles, readShapefile, python, imageSize } from './common.mjs'
+import { flagPlacement, flagPatches, landmassGroups, licenceOf, equalEarth, ringBox, placeName } from './match.mjs'
 import { UNITS, NATIONAL, worldAdmin1, RENAMED, APP_CODE } from './world.mjs'
 
 const r4 = v => Math.round(v * 1e4) / 1e4
 async function readShp(base) {
-  const src = await shapefile.open(base + '.shp', base + '.dbf')
+  // (The Census's files are UTF-8, as their .cpg says: "Doña Ana County".)
+  const src = await shapefile.open(base + '.shp', base + '.dbf', { encoding: 'utf-8' })
   const out = []
   for (;;) {
     const r = await src.read()
@@ -245,7 +253,8 @@ function place(topo, obj, flagOf) {
       const a = Math.abs(planarRingArea(poly[0]))
       if (a > bestA) { bestA = a; best = poly }
     }
-    if (best) {
+    // (The rest of a county, outside its towns, `r`, is never labelled: it's no place's name.)
+    if (best && !props.r) {
       // (A sliver too thin to have an inside: its first point. polylabel would never finish.)
       const p = bestA > 1e-10 ? polylabel(best, Math.sqrt(bestA) / 50) : best[0][0]
       props.lp = [r4(p[0]), r4(p[1])]
@@ -266,6 +275,8 @@ function place(topo, obj, flagOf) {
  *  build comes out bigger is rebuilt with less detail until it fits.
  *  (Coastlines like British Columbia's or the Arctic islands would otherwise
  *  outweigh a whole state.) */
+// A US county's towns and cities: a city's limits can be intricate (Birmingham's,
+// Houston's), so a county with many may lose more detail (as Brazil's states).
 // A Brazilian state has up to 853 municipalities (Minas Gerais), more than three
 // times Texas's counties, and their names and flag credits alone come to
 // 170 KB: its budget is bigger, and it may lose more detail (each file is
@@ -339,19 +350,45 @@ const sizes = {}
 const counts = {}
 const byId = (a, b) => a.properties.id.localeCompare(b.properties.id)
 
-// ── the United States: counties and towns ───────────────────────────────────
+// ── the United States: counties, and their towns and cities ─────────────────
 // Read first, then written: a county's file needs its towns (its patches).
 const counties = await readShp(await censusFile('cb_2023_us_county_500k'))
-const townsOf = new Map() // county GEOID → town nodes
-for (const st of TOWN_STATES) {
-  const subs = (await readShp(await censusFile(`cb_2023_${st}_cousub_500k`))).filter(f => f.properties.COUSUBFP !== '00000')
-  for (const f of subs.sort((a, b) => a.properties.GEOID.localeCompare(b.properties.GEOID))) {
-    const p = f.properties
-    const c = p.STATEFP + p.COUNTYFP
-    const g = project(f, true)
-    g.properties = { id: p.GEOID, n: p.NAME }
-    if (!townsOf.has(c)) townsOf.set(c, [])
-    townsOf.get(c).push(node(g, hosted(p.GEOID)))
+const townsOf = new Map() // county GEOID → town and city nodes
+{
+  // us_towns.py cuts each county's level from the Census's county
+  // subdivisions and incorporated places; a city inside a township is cut out
+  // of it only when it has a flag (flags.json), so flags.mjs runs first.
+  const isTownCounty = await usTownCounties()
+  const states = STATE_FIPS.filter(st => st !== '11') // DC is its own last level
+  const townCounties = counties.map(f => f.properties.GEOID).filter(id => states.includes(id.slice(0, 2)) && isTownCounty(id)).sort()
+  const cousubs = states.filter(st => townCounties.some(id => id.startsWith(st)))
+  for (const st of states) {
+    await censusFile(`cb_2023_${st}_place_500k`)
+    if (cousubs.includes(st)) await censusFile(`cb_2023_${st}_cousub_500k`)
+  }
+  const work = path.join(CACHE, 'us-towns')
+  fs.rmSync(work, { recursive: true, force: true })
+  fs.mkdirSync(work, { recursive: true })
+  const flagged = Object.keys(manifest).filter(id => ['town', 'place'].includes(manifest[id].kind)).sort()
+  fs.writeFileSync(path.join(work, 'in.json'), JSON.stringify({ cache: CACHE, states, mcd: townCounties, flagged, cousubs }))
+  python('us_towns.py', work)
+  for (const st of states) {
+    const byCounty = JSON.parse(fs.readFileSync(path.join(work, 'out', `${st}.json`), 'utf8'))
+    for (const [cid, areas] of Object.entries(byCounty)) {
+      // Two areas of one name (Wisconsin's "Madison" city and town): the Census's full names.
+      const seen = new Map()
+      for (const a of areas) if (a.kind !== 'rest') { const n = a.kind === 'place' ? placeName(a.n) : a.n; seen.set(n, (seen.get(n) ?? 0) + 1) }
+      const list = areas.map(a => {
+        const g = project({ type: 'Feature', properties: {}, geometry: a.geometry }, true)
+        const n = a.kind === 'place' ? placeName(a.n) : a.n
+        g.properties = a.kind === 'rest' ? { id: a.id, n: a.n, r: 1 } : { id: a.id, n: seen.get(n) > 1 ? a.lsad : n }
+        return node(g, a.kind === 'rest' ? null : hosted(a.id))
+      }).sort((a, b) => byId(a.feature, b.feature))
+      // A county that is one city (Philadelphia, San Francisco) goes down to it only for its flag
+      // (New England's every county goes down to its towns, Nantucket's one too, as it always has).
+      const towns = list.filter(n => !n.feature.properties.r)
+      if (list.length > 1 || towns[0]?.flag || TOWN_STATES.includes(st)) townsOf.set(cid, list)
+    }
   }
 }
 const countiesOf = new Map() // state FIPS → county nodes
@@ -367,6 +404,21 @@ for (const st of STATE_FIPS) {
     }))
 }
 for (const list of [...countiesOf.values(), ...townsOf.values()]) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
+
+// FLAGMAP_ONLY=us: only the US's counties and towns are written again (c/, t/);
+// every other file stays as it is, so none of the other countries' sources is
+// downloaded. (The states' file has no patches: every state has a flag.)
+if (process.env.FLAGMAP_ONLY === 'us') {
+  for (const dir of ['c', 't']) fs.rmSync(path.join(GEO_DIR, dir), { recursive: true, force: true })
+  writeLevel('counties', 'c', countiesOf, 0.7)
+  writeLevel('towns', 't', townsOf, 0.8)
+  for (const [name, pre] of [['counties', 'c/'], ['towns', 't/']]) {
+    const v = Object.entries(sizes).filter(([k]) => k.startsWith(pre)).map(([, b]) => b)
+    const c = counts[name]
+    console.log(`${name}: ${v.length} files, ${(v.reduce((a, b) => a + b, 0) / 1024).toFixed(1)} KB (largest ${(Math.max(...v) / 1024).toFixed(1)} KB); ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
+  }
+  process.exit(0)
+}
 
 // ── Canada: census divisions and subdivisions ───────────────────────────────
 const subdivisionsOf = new Map() // CDUID → subdivision nodes
@@ -750,7 +802,7 @@ function writeLevel(name, dir, parents, detail, floor = false) {
   const c = counts[name] = { files: 0, areas: 0, flags: 0, patches: 0 }
   for (const [id, list] of parents) {
     if (list.length < 2 && dir === 'br/m') continue // a state that is one municipality (the Federal District) is the last level
-    const topo = fitted(BUDGET[dir], list.map(n => n.feature), detail, patchesOf(list), p => flagById.get(p.id) ?? null, { maxTries: dir === 'br/m' ? 8 : 5, floor })
+    const topo = fitted(BUDGET[dir], list.map(n => n.feature), detail, patchesOf(list), p => flagById.get(p.id) ?? null, { maxTries: dir === 'br/m' || dir === 't' ? 8 : 5, floor })
     c.files++
     c.areas += list.length
     c.flags += topo.objects.areas.geometries.filter(g => g.properties.f).length

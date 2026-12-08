@@ -49,9 +49,9 @@ const getJson = <V>(file: string): Promise<V> =>
 
 interface Topo { objects: { areas: { geometries: { properties: AreaProps }[] } } }
 const levels = new Map<string, Promise<Place[]>>()
-/** One level of Flag Map's data, in its file's order. */
+/** One level of Flag Map's data, in its file's order (a US county's unincorporated rest, `r`, is no place: left out). */
 export function loadLevel(key: string): Promise<Place[]> {
-  return once(levels, key, () => getJson<Topo>(`geo/${key}.json`).then(t => t.objects.areas.geometries.map(g => placeOf(g.properties))))
+  return once(levels, key, () => getJson<Topo>(`geo/${key}.json`).then(t => t.objects.areas.geometries.filter(g => !g.properties.r).map(g => placeOf(g.properties))))
 }
 
 /** Every list in the Codex: places with a flag first, A–Z by the name shown; then those without, A–Z. */

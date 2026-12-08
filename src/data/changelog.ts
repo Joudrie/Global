@@ -8,6 +8,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-08",
+    title: "Flag Map: towns and cities in every U.S. state",
+    items: [
+      "Every U.S. county on Flag Map now opens to its towns and cities, across the country and not just New England: about 33,000 places, more than 800 of them in their own flags (Austin, Chicago, Philadelphia, Cleveland and many more).",
+      "Where towns and townships are local governments (New York, Pennsylvania, New Jersey and the Midwest), a county shows them, with any city that has its own flag on top. Elsewhere it shows its cities, towns and villages, and the land between them is marked as unincorporated.",
+    ],
+  },
+  {
     date: "2026-12-07",
     title: "Flag Map: every level on the globe",
     items: [

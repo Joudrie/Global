@@ -27,7 +27,11 @@ export function equalEarth(lon, lat) {
 //     else by its GNIS id (P590);
 //   - a county subdivision, our "town" (GEOID "2501711000", COUSUBNS
 //     "00619396"), by its GNIS id (P590), else by its FIPS 55 code (P774,
-//     state + place: "25-11000" or "2511000");
+//     state + place: "25-11000" or "2511000"), else (a city that is its own
+//     subdivision) by its city's GNIS id;
+//   - an incorporated place, a city, town, village or borough (GEOID
+//     "4805000", PLACENS "02409761"), likewise, by GNIS id, else FIPS 55
+//     code; a seal or logo listed as a US town's flag is never taken;
 //   - in Canada, a census division (CDUID "3520") or census subdivision
 //     (CSDUID "3520005") by its Statistics Canada Geographic code (P3012),
 //     the same code Statistics Canada's boundary files carry. Province codes
@@ -158,10 +162,15 @@ export function buildIndex(rows) {
   return by
 }
 
+/** A file named as a seal, logo, emblem or coat of arms: Wikidata's P41
+ *  (flag image) sometimes lists one beside the flag, or in its place. */
+export const SEALISH = /(seal|logo|emblem|coat[ _]of[ _]arms)(?![a-z])/i // ("AmarilloTexasSeal.gif", not Sealy, Texas)
 /** An item's one flag: the preferred one, else the only one, else the first
- *  by name (stable across runs). */
+ *  by name (stable across runs); a flag before a seal or logo listed with it. */
 export function pickFlag(item) {
-  const files = [...item.flags.keys()].sort()
+  const all = [...item.flags.keys()].sort()
+  const flags = all.filter(f => !SEALISH.test(f))
+  const files = flags.length ? flags : all
   return files.find(f => item.flags.get(f)) ?? files[0] ?? null
 }
 
@@ -185,12 +194,42 @@ export function matchCounty(p, by) {
   return viaGnis ? { ...viaGnis, via: 'GNIS' } : null
 }
 
-/** A county subdivision (Census properties) → { item, file, via } or null. */
-export function matchTown(p, by) {
-  const viaGnis = agree(by.gnis.get(gnisKey(p.COUSUBNS)))
+/** A US town's or city's flag, not a seal or logo in its place (the Census
+ *  areas below a county: a file named only as a seal is never a flag). */
+const usFlag = m => (m && SEALISH.test(m.file) && !/\bflag\b/i.test(m.file) ? null : m)
+
+/** A county subdivision (Census properties) → { item, file, via } or null.
+ *  `placeNs`: each incorporated place's GNIS id by its GEOID (state + place
+ *  code), for a city that is its own county subdivision (Cleveland, Ohio),
+ *  whose item may carry the place's GNIS id rather than the subdivision's. */
+export function matchTown(p, by, placeNs = null) {
+  const viaGnis = usFlag(agree(by.gnis.get(gnisKey(p.COUSUBNS))))
   if (viaGnis) return { ...viaGnis, via: 'GNIS' }
-  const viaF55 = agree(by.f55.get(p.STATEFP + p.COUSUBFP))
+  const viaF55 = usFlag(agree(by.f55.get(p.STATEFP + p.COUSUBFP)))
+  if (viaF55) return { ...viaF55, via: 'FIPS 55' }
+  const ns = placeNs?.get(p.STATEFP + p.COUSUBFP)
+  const viaPlace = ns ? usFlag(agree(by.gnis.get(gnisKey(ns)))) : null
+  return viaPlace ? { ...viaPlace, via: 'GNIS' } : null
+}
+
+/** An incorporated place, a city, town, village or borough (Census
+ *  properties: GEOID "4805000", PLACENS "02409761") → { item, file, via } or
+ *  null: by its GNIS id (P590), else its FIPS 55 code (P774, state + place). */
+export function matchPlace(p, by) {
+  const viaGnis = usFlag(agree(by.gnis.get(gnisKey(p.PLACENS))))
+  if (viaGnis) return { ...viaGnis, via: 'GNIS' }
+  const viaF55 = usFlag(agree(by.f55.get(fips55Key(p.GEOID))))
   return viaF55 ? { ...viaF55, via: 'FIPS 55' } : null
+}
+
+/** An incorporated place's name as Flag Map shows it: the Census's name
+ *  without its kind ("Indianapolis city (balance)" → "Indianapolis",
+ *  "Athens-Clarke County unified government (balance)" → "Athens-Clarke
+ *  County"), as for every other town (the Census's NAME already leaves
+ *  "city", "town", "village" and "borough" off the rest). */
+export function placeName(name) {
+  return String(name).replace(/ \(balance\)$/, '')
+    .replace(/ (city|consolidated government|unified government|metro government|metropolitan government)$/, '')
 }
 
 /** A Canadian census division or subdivision (its code: CDUID or CSDUID) →

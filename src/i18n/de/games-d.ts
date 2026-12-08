@@ -1220,6 +1220,7 @@ const part: PackPart = {
   "Map data": "Kartendaten",
   "Flag image": "Flaggenbild",
   "Report a flag": "Flagge melden",
+  "Unincorporated area": "Gemeindefreies Gebiet",
   },
   screens: ["flagstudio", "explore", "flagmap"],
 }
