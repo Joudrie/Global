@@ -310,6 +310,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^co\d{5}$/.test(card.id) ? `DANE code ${card.id.slice(2)}`
     : /^pt\d{4}([0-9A-Z]{2})?$/.test(card.id) ? `INE code ${card.id.slice(2)}`
     : /^ar\d{5}$/.test(card.id) ? `INDEC code ${card.id.slice(2)}`
+    : /^be\d{5}$/.test(card.id) ? `NIS code ${card.id.slice(2)}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
     : ["xi", "xd", "xb", "xg", "xj", "xs"].includes(card.id) ? `Flag Map area ${card.id}`
     : /^[a-z]{2}$/.test(card.id) ? `ISO code ${card.id.toUpperCase()}`
@@ -342,6 +343,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // of geoBoundaries (CC BY 4.0: scripts/flagmap/colombia.mjs → CO_ANM).
   // IGN Argentina's departments (free use, IGN credited: its metadata's
   // "cumpliendo con la cita adecuada"; scripts/flagmap/argentina.mjs).
+  // Statbel's statistical sectors (CC BY 4.0, Belgium's provinces, arrondissements
+  // and municipalities) the source and its edition (scripts/flagmap/belgium.mjs).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
   const source: [string, string] = listed?.source ? listed.source : /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
     : ocha ? [`${ocha[0]}${ocha[0].startsWith("OCHA") ? "" : " · OCHA"} · ${ocha[2] ?? "CC BY-IGO"}`, `https://data.humdata.org/dataset/cod-ab-${ocha[1]}`]
@@ -358,6 +361,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^at\d/.test(card.id) ? ["Statistik Austria – data.statistik.gv.at (2026) · CC BY 4.0", "https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_GEM_1"]
     : /^pl\d/.test(card.id) ? ["GUGiK – Państwowy Rejestr Granic (PRG) 2026", "https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/"]
     : /^co(91(263|405|407|430|460|530|536|669|798)|9488[3-8]|97(511|777|889))$/.test(card.id) ? ["DANE – Marco Geoestadístico Nacional, via geoBoundaries (adapted) · CC BY 4.0", "https://www.geoboundaries.org/countryDownloads.html"]
+    : /^(be\d|BE-)/.test(card.id) ? ["© Statbel – statistical sectors 2026 · CC BY 4.0", "https://statbel.fgov.be/en/open-data/statistical-sectors-2026"]
     : /^ar\d/.test(card.id) ? ["IGN Argentina – Departamentos de la República Argentina (adapted)", "https://www.ign.gob.ar/NuestrasActividades/InformacionGeoespacial/CapasSIG"]
     : /^co\d/.test(card.id) ? ["IGAC – Límites de entidades territoriales (adapted) · CC BY 4.0", "https://mapas2.igac.gov.co/server/rest/services/limites/limites/MapServer"]
     : /^pt\d/.test(card.id) ? ["© DGT – CAOP2025 · CC BY 4.0", "https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop"]

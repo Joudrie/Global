@@ -1884,6 +1884,7 @@ export const GAME_GUIDES = {
         'Mexico: 32 states and 2,478 municipalities, with just 9 municipal flags on record.',
         'Colombia: 32 departments and Bogotá, then 1,103 municipalities and 18 non-municipal Amazon areas, 1,054 of them flagged.',
         'Argentina: 23 provinces and the city of Buenos Aires, then 527 departments, Buenos Aires Province\'s 135 partidos and the city\'s 15 comunas among them; 35 flagged, most of them partidos.',
+        'Belgium: 10 provinces and the Brussels-Capital Region, 43 arrondissements and all 565 municipalities as the 2025 mergers left them; 505 fly their own flag, most of them in Flanders.',
         'Two levels: Japan (1,741 municipalities, 1,655 flags), Brazil (5,569, 3,997 flags), Switzerland (2,113 communes), the Netherlands (342, all flagged), Italy\'s and the Philippines\' provinces, Morocco, Sri Lanka, Iraqi Kurdistan and the Marshall Islands\' atolls.',
       ],
     ],
