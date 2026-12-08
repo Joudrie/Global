@@ -108,6 +108,114 @@ export const WRONG_FLAG = {
   'PER-591': 'Flag of Lima.svg',                 // Lima Region: the city of Lima's
   'KG-O': 'Flag of Osh.svg',                     // Osh Region: the city of Osh's
   mx29033: 'Flag of Tlaxcala.svg',               // Tlaxcala municipality: the state's
+  // French communes whose item gives another commune's flag, a region's or a county's of old (checked by eye):
+  fr06157: 'Flag of Annemasse.svg',              // Vence: Annemasse's
+  fr13098: 'Flag of Annemasse.svg',              // Saint-Mitre-les-Remparts: Annemasse's
+  fr39478: 'Flag of Annemasse.svg',              // Saint-Claude: Annemasse's
+  fr05061: 'Flag of Beaugency.gif',              // Gap: Beaugency's
+  fr30133: 'Flag of Beaugency.gif',              // Le Grau-du-Roi: Beaugency's
+  fr69044: 'Flag of Grenoble.svg',               // Charbonnières-les-Bains: Grenoble's
+  fr74191: 'Flag of Grenoble.svg',               // Morzine: Grenoble's
+  fr74281: 'Flag of Le Puy-en-Velay.svg',        // Thonon-les-Bains: Le Puy-en-Velay's
+  fr31555: 'Flag of Midi-Pyrénées.svg',          // Toulouse: the former region's
+  fr81206: 'Flag of Midi-Pyrénées.svg',          // Penne: the former region's
+  fr09122: 'Flag of the County of Foix.svg',     // Foix: the old county's
+  fr15258: 'Vicomtes de Carlat.svg',             // Vic-sur-Cère: the viscounts' arms
+  fr57672: 'Colours of Roscommon.svg',           // Thionville: an Irish county's colours
+  // Not flags: French communes' arms on a white sheet, logos and signs (each checked by eye on the review sheet):
+  fr06011: 'FRA Beaulieu-sur-Mer Flag.svg',                  // Beaulieu-sur-Mer: the arms on white
+  fr06088: 'Drapèu de la Contèa de Niça.svg',                // Nice: the arms on white (the County of Nice's)
+  fr08185: 'Flag of Fumay.gif',                              // Fumay: the arms on white
+  fr11285: 'Couleur-peyriac.JPG',                            // Peyriac-de-Mer: a sign with its name
+  fr14258: 'Nordic cross flag of Normandy (with two leopards).svg', // Falaise: Normandy's cross, not the town's
+  fr15182: 'SAINT-ETIENNE-CANTALES.png',                     // Saint-Étienne-Cantalès: a logo
+  fr18172: 'Flag of Orval.gif',                              // Orval: the arms on white
+  fr18197: 'Flag of Saint-Amand-Montrond.gif',               // Saint-Amand-Montrond: the arms on white
+  fr21183: 'Flag of Collonges-et-Premières.gif',             // Collonges-et-Premières: the arms on white
+  fr22016: 'Flag of Bréhat.gif',                             // Île-de-Bréhat: the arms on white
+  fr17299: 'Drapeau Arsenal Rochefort.svg',                  // Rochefort: the naval arsenal's, not the town's
+  fr22054: 'Flag of Erquy.gif',                              // Erquy: the arms on white
+  fr22136: 'Flag of Loudéac.gif',                            // Loudéac: the arms on white
+  fr22168: 'Flag of Perros-Guirec.gif',                      // Perros-Guirec: the arms on white
+  fr22180: 'Flag of Plélan-le-Petit.gif',                    // Plélan-le-Petit: the arms on white
+  fr29003: 'Flag of Audierne.gif',                           // Audierne: the arms on white
+  fr29024: 'Flag of Carhaix-Plouguer.gif',                   // Carhaix-Plouguer: the arms on white
+  fr29040: 'Flag of Le Conquet.gif',                         // Le Conquet: the arms on white
+  fr29042: 'Flag of Crozon.gif',                             // Crozon: the arms on white
+  fr29091: 'Flag of Kerlouan.gif',                           // Kerlouan: the arms on white
+  fr29209: 'Flag of Plouvien.gif',                           // Plouvien: the arms on white
+  fr29274: 'Flag of Scaër.gif',                              // Scaër: the arms on white
+  fr2B033: 'Flag of Bastia.svg',                             // Bastia: a logo
+  fr33058: 'Flag of Blaye, France.svg',                      // Blaye: a logo
+  fr34172: 'Flag of Montpellier.svg',                        // Montpellier: the arms on white
+  fr35019: 'Flag of Bazouges-la-Pérouse.gif',                // Bazouges-la-Pérouse: the arms on white
+  fr35022: 'Flag of Bécherel.gif',                           // Bécherel: the arms on white
+  fr35051: 'Drapeau de Cesson-Sévigné.svg',                  // Cesson-Sévigné: the arms on white
+  fr35132: 'Flag of Hirel.gif',                              // Hirel: the arms on white
+  fr35173: 'Flag of Melesse.gif',                            // Melesse: the arms on white
+  fr35177: 'Flag of La Mézière.gif',                         // La Mézière: the arms on white
+  fr35255: 'Flag of Saint-Benoît-des-Ondes.gif',             // Saint-Benoît-des-Ondes: the arms on white
+  fr35263: 'Flag of Saint-Coulomb.gif',                      // Saint-Coulomb: the arms on white
+  fr35299: 'Flag of Saint-Méloir-des-Ondes.gif',             // Saint-Méloir-des-Ondes: the arms on white
+  fr35360: 'Flag of Vitré.gif',                              // Vitré: the arms on white
+  fr36192: 'Flag of Saint-Gaultier.gif',                     // Saint-Gaultier: the arms on white
+  fr38253: 'Les Deux Alpes Commune.jpg',                     // Les Deux Alpes: a logo
+  fr42207: 'Flag of Saint-Chamond.gif',                      // Saint-Chamond: the arms on white
+  fr42218: 'Drapeau Saint-Étienne (Loire).svg',              // Saint-Étienne: the arms on white
+  fr45270: 'Flag of Saint-Benoît-sur-Loire.gif',             // Saint-Benoît-sur-Loire: the arms on white
+  fr45286: 'Flag of Saint-Jean-le-Blanc.gif',                // Saint-Jean-le-Blanc: the arms on white
+  fr45315: 'Flag of Sully-sur-Loire.gif',                    // Sully-sur-Loire: the arms on white
+  fr49333: 'Seiches sur le Loir3.jpg',                       // Seiches-sur-le-Loir: a logo
+  fr49353: 'Villedetrélazé.gif',                             // Trélazé: a logo
+  fr51548: 'Flag of Somme-Vesle.gif',                        // Somme-Vesle: the arms on white
+  fr56091: 'Flag of Josselin.gif',                           // Josselin: the arms on white
+  fr56124: 'Flag of Malestroit.gif',                         // Malestroit: the arms on white
+  fr56248: 'Flag of Surzur.gif',                             // Surzur: the arms on white
+  fr57032: 'Flag of Ars-sur-Moselle.gif',                    // Ars-sur-Moselle: the arms on white
+  fr57102: 'Flag of Bousse.gif',                             // Bousse: the arms on white
+  fr57160: 'Flag of Creutzwald.gif',                         // Creutzwald: the arms on white
+  fr57162: 'Flag of Cuvry.gif',                              // Cuvry: the arms on white
+  fr57176: 'Flag of Diebling.gif',                           // Diebling: the arms on white
+  fr57227: 'Flag of Forbach.gif',                            // Forbach: the arms on white
+  fr57242: 'Flag of Gandrange.gif',                          // Gandrange: the arms on white
+  fr57289: 'Flag of Hambach.gif',                            // Hambach: the arms on white
+  fr59159: 'Flag of Craywick.gif',                           // Craywick: the arms on white
+  fr59170: 'Flag of Dechy.gif',                              // Dechy: the arms on white
+  fr59278: 'Flag of Hallennes-lez-Haubourdin.gif',           // Hallennes-lez-Haubourdin: the arms on white
+  fr59350: 'Flag of Lille, France.svg',                      // Lille: a logo
+  fr59360: 'Loos 2015.svg',                                  // Loos: a logo
+  fr59462: 'Log-phalempin-RVB.jpg',                          // Phalempin: a logo
+  fr59648: 'Flag of Wattignies.gif',                         // Wattignies: the arms on white
+  fr62548: 'Flag of Marck.gif',                              // Marck: the arms on white
+  fr67075: 'Flag of Climbach.gif',                           // Climbach: the arms on white
+  fr67128: 'Flag of Ernolsheim-Bruche.gif',                  // Ernolsheim-Bruche: the arms on white
+  fr67154: 'Flag of Gerstheim.gif',                          // Gerstheim: the arms on white
+  fr67194: 'Flag of Herrlisheim.gif',                        // Herrlisheim: the arms on white
+  fr67350: 'Flag of Oberschaeffolsheim.gif',                 // Oberschaeffolsheim: the arms on white
+  fr67365: 'Flag of Ostwald.gif',                            // Ostwald: the arms on white
+  fr67429: 'Flag of Saint-Pierre (67).gif',                  // Saint-Pierre: the arms on white
+  fr67462: 'Flag of Sélestat.gif',                           // Sélestat: the arms on white
+  fr67463: 'Flag of Seltz.gif',                              // Seltz: the arms on white
+  fr67506: 'Flag of Vendenheim.gif',                         // Vendenheim: the arms on white
+  fr68069: 'Flag of Dessenheim.gif',                         // Dessenheim: the arms on white
+  fr68144: 'Flag of Hombourg.gif',                           // Hombourg: the arms on white
+  fr68153: 'Flag of Illhauesern.gif',                        // Illhaeusern: the arms on white
+  fr68154: 'Flag of Illzach.gif',                            // Illzach: the arms on white
+  fr68189: 'Flag of Logelheim.gif',                          // Logelheim: the arms on white
+  fr68295: 'Flag of Sainte-Croix-en-Plaine.gif',             // Sainte-Croix-en-Plaine: the arms on white
+  fr68300: 'Flag of Sausheim.gif',                           // Sausheim: the arms on white
+  fr68315: 'Flag of Soultz-Haut-Rhin.gif',                   // Soultz-Haut-Rhin: the arms on white
+  fr68317: 'Flag of Soultzeren.gif',                         // Soultzeren: the arms on white
+  fr68318: 'Flag of Soultzmatt.gif',                         // Soultzmatt: the arms on white
+  fr68377: 'Flag of Wittersdorf.gif',                        // Wittersdorf: the arms on white
+  fr68384: 'Flag of Zillisheim.gif',                         // Zillisheim: the arms on white
+  fr76351: 'Flag of Le Havre, France.gif',                   // Le Havre: the arms on white
+  fr76540: 'Flag of Rouen.gif',                              // Rouen: a wordmark
+  fr85051: 'Chantonnay.png',                                 // Chantonnay: a logo
+  fr91477: 'Ville de Palaiseau.svg',                         // Palaiseau: a logo
+  fr92033: 'Flag of Garches.gif',                            // Garches: the arms on white
+  fr93077: 'ArmesRougeGrisOr.png',                           // Villemomble: the arms on white
+  fr94019: 'Chennevieres-sur-Marne.jpg',                     // Chennevières-sur-Marne: a logo
   mx29056: 'Flag of Tlaxcala.svg',               // Santa Ana Nopalucan (Tlaxcala): the state's
   mx32056: 'Flag of Zacatecas.svg',              // Zacatecas municipality: the state's
   mx27003: 'Bandera de Frontera (Tabasco).PNG',  // Centla: its seat Frontera's, not the municipality's
@@ -166,6 +274,13 @@ export function inegiLocalityKey(s) {
   return d.length === 9 ? d : ''
 }
 
+/** A French commune's INSEE code (P374): five characters, digits but for
+ *  Corsica's "2A" and "2B" ("29019", "2A004"), or ''. */
+export function inseeKey(s) {
+  const k = String(s ?? '').trim().toUpperCase()
+  return /^(\d{2}|2[AB])\d{3}$/.test(k) ? k : ''
+}
+
 /** An ISO 3166-2 code, upper case ("it-25" → "IT-25"), or ''. */
 export function isoKey(s) {
   const t = String(s ?? '').trim().toUpperCase()
@@ -179,11 +294,11 @@ export function qid(s) {
 }
 
 /** SPARQL rows → indexes from each identifier to the items' flags.
- *  Rows: { item, id, kind: 'fips' | 'gnis' | 'f55' | 'sgc' | 'wd' | 'ibge' | 'iso' | 'cbs' | 'bfs' | 'jp' | 'ags' | 'krs' | 'inegi' | 'inegiloc', flag, rank }
+ *  Rows: { item, id, kind: 'fips' | 'gnis' | 'f55' | 'sgc' | 'wd' | 'ibge' | 'iso' | 'cbs' | 'bfs' | 'jp' | 'ags' | 'krs' | 'inegi' | 'inegiloc' | 'insee', flag, rank }
  *  ('wd': the id is the item itself). */
 export function buildIndex(rows) {
   const items = new Map() // item → { item, flags: Map(file → preferred) }
-  const by = { fips: new Map(), gnis: new Map(), f55: new Map(), sgc: new Map(), wd: new Map(), ibge: new Map(), iso: new Map(), cbs: new Map(), bfs: new Map(), jp: new Map(), ags: new Map(), krs: new Map(), inegi: new Map(), inegiloc: new Map() }
+  const by = { fips: new Map(), gnis: new Map(), f55: new Map(), sgc: new Map(), wd: new Map(), ibge: new Map(), iso: new Map(), cbs: new Map(), bfs: new Map(), jp: new Map(), ags: new Map(), krs: new Map(), inegi: new Map(), inegiloc: new Map(), insee: new Map() }
   for (const r of rows) {
     const file = commonsFile(r.flag)
     if (!usableFile(file)) continue
@@ -195,7 +310,8 @@ export function buildIndex(rows) {
       : r.kind === 'wd' ? qid(r.id) : r.kind === 'ibge' ? ibgeKey(r.id) : r.kind === 'iso' ? isoKey(r.id)
       : r.kind === 'cbs' ? cbsKey(r.id) : r.kind === 'bfs' ? bfsKey(r.id) : r.kind === 'jp' ? dantaiKey(r.id)
       : r.kind === 'ags' ? agsKey(r.id) : r.kind === 'krs' ? krsKey(r.id)
-      : r.kind === 'inegi' ? inegiKey(r.id) : r.kind === 'inegiloc' ? inegiLocalityKey(r.id) : digits(r.id)
+      : r.kind === 'inegi' ? inegiKey(r.id) : r.kind === 'inegiloc' ? inegiLocalityKey(r.id)
+      : r.kind === 'insee' ? inseeKey(r.id) : digits(r.id)
     if (!key) continue
     const m = by[r.kind]
     if (!m.has(key)) m.set(key, new Set())
@@ -547,6 +663,25 @@ export function matchInegi(code, by) {
   if (m) return { ...m, via: 'INEGI municipality' }
   const s = agree(by.inegiloc.get(inegiKey(code) + '0001'), pickMexicanFlag)
   return s ? { ...s, via: 'INEGI locality (seat)' } : null
+}
+
+/** A French flag, not a coat of arms in its place: most French communes have
+ *  only arms (a "blason"), and a file named as arms, seal or logo is never
+ *  taken unless it also says it's a flag ("drapeau", "flag", "bannière",
+ *  "banner": a banner of arms is a flag where Wikidata gives it as one). */
+const FRENCH_NOT_FLAG = /blason|armoirie|\barmes?\b|\bcoa\b|coat[ _]of[ _]arms|\barms\b|[ée]cusson|\bsceau\b|\bseal\b|\blogo|embl[eè]me?|ecu[ _]/i
+const FRENCH_FLAG_WORD = /flag|drapeau|banni[eè]re|banner|pavillon/i
+/** A French commune's one flag: never a file named as arms (unless it says
+ *  it's a flag too); Wikidata's preferred one first; else the first by name. */
+export function pickFrenchFlag(item) {
+  const files = [...item.flags.keys()].filter(f => !FRENCH_NOT_FLAG.test(f) || FRENCH_FLAG_WORD.test(f))
+  return files.sort((a, b) => (item.flags.get(a) ? 0 : 1) - (item.flags.get(b) ? 0 : 1) || a.localeCompare(b))[0] ?? null
+}
+
+/** A French commune by its INSEE code ("29019") → { item, file, via } or null. */
+export function matchInsee(code, by) {
+  const m = agree(by.insee.get(inseeKey(code)), pickFrenchFlag)
+  return m ? { ...m, via: 'INSEE' } : null
 }
 
 // ── Projected boundary files ─────────────────────────────────────────────────

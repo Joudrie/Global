@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: France's communes",
+    items: [
+      "Every département of mainland France and Corsica on Flag Map now opens to its communes: all 34,746 of them, with their official names, from IGN's maps. Paris, Lyon and Marseille are one commune each, as the law has them.",
+      "Most French communes use a coat of arms rather than a flag, so only those with a real flag show one: 242 of them, among them Marseille, Strasbourg, Nantes, Rennes, Brest, Dijon, Metz, Toulon and Ajaccio.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Spain's municipalities",
     items: [
       "Every Spanish province on Flag Map now opens to its municipalities, all 8,132 of them, with thousands in their own flags: Madrid, Barcelona, Valencia, Seville, Zaragoza, Málaga, Bilbao, Palma and villages across the country.",

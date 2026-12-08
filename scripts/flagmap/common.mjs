@@ -422,6 +422,24 @@ export async function mgMunicipalities() {
   return base
 }
 
+// ── IGN (France) ────────────────────────────────────────────────────────────
+// France's communes from IGN's ADMIN EXPRESS COG CARTO (the edition of
+// 1 January 2026, its communes as the Code officiel géographique has them that
+// day; data.geopf.fr, Licence Ouverte / Etalab 2.0, credited "IGN – ADMIN
+// EXPRESS COG CARTO 2026, Licence Ouverte 2.0"), in longitude and latitude
+// (WGS84G). The edition's FlatGeobuf files are served one by one: only the
+// communes' (commune.fgb, 129 MB) is fetched. France.py reads it with pyogrio.
+export const AE_EDITION = 'ADMIN-EXPRESS-COG-CARTO_4-0__FLATGEOBUF_WGS84G_FRA_2026-01-01'
+const AE_COMMUNES = `https://data.geopf.fr/telechargement/download/ADMIN-EXPRESS-COG-CARTO/${AE_EDITION}/commune.fgb`
+
+/** ADMIN EXPRESS COG CARTO's communes (commune.fgb: code_insee, nom_officiel,
+ *  …), downloaded once into the cache. Returns its path. */
+export async function aeCommunes() {
+  const to = path.join(CACHE, `${AE_EDITION}.commune.fgb`)
+  await download(AE_COMMUNES, to, { tries: 4, timeout: 900_000 })
+  return to
+}
+
 // ── swisstopo (Switzerland) ─────────────────────────────────────────────────
 // Switzerland's municipalities from swisstopo's swissBOUNDARIES3D (the edition
 // of January 2026, data.geo.admin.ch; free to use with credit), in LV95,
