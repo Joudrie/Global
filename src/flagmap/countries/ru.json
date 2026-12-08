@@ -1,0 +1,13 @@
+{
+  "country": "ru",
+  "card": [
+    {
+      "ids": "^ru\\d{4}$",
+      "code": "geoBoundaries RUS ADM2 area {code}",
+      "source": [
+        "geoBoundaries RUS ADM2 – © OpenStreetMap contributors, Wambacher (adapted) · ODbL",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "country": "ie",
+  "status": "live",
+  "about": "Ireland's municipal districts (and the city councils' areas) below its counties: geoBoundaries IRL ADM2 (Ordnance Survey Ireland, 2024; CC BY 4.0), numbered by name, each in the county most of its land lies in as the map draws them (the map's counties are the older ones: North and South Tipperary, the cities apart); flags by name in the country.",
+  "level": {
+    "name": "Irish municipal districts",
+    "kind": "municipality",
+    "key": "ie/d/{parent}",
+    "id": "ie{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "IRL",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^IE-"
+    },
+    "expect": 101
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q27",
+      "langs": [
+        "en",
+        "ga"
+      ],
+      "strip": "\\s+(municipality|district|community|county|town|village)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^ie\\d{4}$",
+      "code": "geoBoundaries IRL ADM2 area {code}",
+      "source": [
+        "geoBoundaries IRL ADM2 – Ordnance Survey Ireland (adapted) · CC BY 4.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "cy",
+  "card": [
+    {
+      "ids": "^cy\\d{4}$",
+      "code": "geoBoundaries CYP ADM2 area {code}",
+      "source": [
+        "geoBoundaries CYP ADM2 – Wikipedia, Cyprus Department of Lands and Surveys (adapted) · CC BY-SA 3.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "ie",
+  "card": [
+    {
+      "ids": "^ie\\d{4}$",
+      "code": "geoBoundaries IRL ADM2 area {code}",
+      "source": [
+        "geoBoundaries IRL ADM2 – Ordnance Survey Ireland (adapted) · CC BY 4.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

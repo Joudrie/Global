@@ -3016,8 +3016,11 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   // (And 16 more in Asia (configs and --batch): Georgia, Indonesia, Malaysia, the Philippines' towns, Korea, Kazakhstan…; not Vietnam, with none.)
   for (const id of ['ge', 'id', 'my', 'kr', 'kg']) assert.ok(ids.includes(id), id)
   assert.ok(!ids.includes('vn'), 'Vietnam: no flags below the country')
-  // (95 with what the region sites hold today: south-eastern Europe's, published from its branch, too.)
-  assert.equal(built.index.countries.length, 95, 'with Lithuania (a live config, countries/lt.json), Czechia, 17 African countries, the Nordic and Baltic countries, 15 in the Americas and Oceania, 6 in South America, 16 more in Asia, and those the regions published since')
+  // (And eastern Europe's from configs: Russia, Ukraine, Belarus, Bosnia and Herzegovina, Greece; not Cyprus or Ireland, with none.)
+  for (const id of ['ru', 'ua', 'by', 'ba', 'gr']) assert.ok(ids.includes(id), id)
+  assert.ok(!ids.includes('cy') && !ids.includes('ie'), 'Cyprus and Ireland: no flags below their first levels')
+  // (96 with what the region sites hold today: south-eastern Europe's, published from its branch, too.)
+  assert.equal(built.index.countries.length, 96, 'with Lithuania (a live config, countries/lt.json), Czechia, 17 African countries, the Nordic and Baltic countries, 15 in the Americas and Oceania, 6 in South America, 16 more in Asia, Russia, Ukraine, Belarus, Bosnia and Greece, and those the regions published since')
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {

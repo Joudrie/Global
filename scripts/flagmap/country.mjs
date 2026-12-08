@@ -41,19 +41,24 @@
 //       geometry, iso3, adm, layer, simplify, fields: { code, name }, min } (default:
 //       geoBoundaries ADM2 of `iso3`; "cod": one `layer` of an HDX COD-AB
 //       geodatabase, zipped, simplified to `simplify` degrees, 0.0005); code: { only, strip, digits } (a code as
-//       the map writes it) or { sequence: 4, byName } (numbered by name; byName:
+//       the map writes it; `strip` may be a list, taken off in turn) or { sequence: 4, byName } (numbered by name; byName:
 //       pieces of one name are one area); merge: { code: code } (parts drawn
 //       apart, one area: a city's gu); case: { lang, small } (names in capitals,
 //       as nameCase writes them); tidy: a pattern taken out of the names;
 //       rename: { code: name } (where the source's is in another script); skip: codes
 //       left out; extra: { source, areas: { code: name } } (areas the source
 //       doesn't draw, cut from a second one); names: { url, code, name, min,
-//       case: { lang, small } } or { wikidata: { property, lang, normalize } };
+//       case: { lang, small } } or { wikidata: { property, lang, normalize } } or
+//       { aliases: { lang, strip } } (the labels of flags.match.aliases' items;
+//       `lang` and `strip` may be lists); fallback: true takes the source's
+//       name where these have none;
 //       accents: { strip } (a source that writes its names without accents,
 //       "Giron": each as the label of the item flags.match finds by name
 //       writes it, "Girón", less `strip`, where only accents and case differ;
 //       `names`: { code: name } where the item's spelling differs);
 //       source.member: the file inside a zip archive (HDX's COD-AB);
+//       source.wrap: longitudes west of 90°W carried past 180°, as the map
+//       draws Russia;
 //     parent: { slice: [0, 2], ids: { code: parent id } } (by the code), or
 //       { strip: "^LT-" } (by where the land lies; the parent's code is its id
 //       less `strip`); overrides: { code: parent code } (by hand); lenient: true
@@ -130,7 +135,7 @@ export const configFlagFiles = () => new Set(configCountries().flatMap(cc => Obj
 /** "co{code}" with code "05001" → "co05001"; "{parent}" likewise. */
 const fill = (pattern, vals) => pattern.replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? '')
 
-/** A code as the config writes it: `only` (a pattern it must match: "^LT-\\d{2}$"), `replace` ([[pattern, with], …]), `strip` (a pattern taken off), `digits`
+/** A code as the config writes it: `only` (a pattern it must match: "^LT-\\d{2}$"), `replace` ([[pattern, with], …]), `strip` (a pattern taken off, or a list of them), `digits`
  *  (only digits, one leading zero put back where a source dropped it:
  *  "5001" → "05001"), or '' when it can't be one. */
 export function codeKey(value, { only, replace, strip, digits } = {}) {
@@ -138,7 +143,7 @@ export function codeKey(value, { only, replace, strip, digits } = {}) {
   if (only && !new RegExp(only).test(v)) return ''
   // (`replace`: [[pattern, with], …] first: two prefixes told apart, "XJK." → "9" and "PAK." → "0" in Pakistan's.)
   for (const [a, b] of replace ?? []) v = v.replace(new RegExp(a), b)
-  if (strip) v = v.replace(new RegExp(strip), '')
+  for (const s of [strip ?? []].flat()) v = v.replace(new RegExp(s), '')
   if (digits) {
     v = v.replace(/\D/g, '')
     if (v.length === digits - 1) v = '0' + v
@@ -247,7 +252,17 @@ export async function geoBoundariesMeta(iso3, adm) {
  *  From a JSON list ({ url, code, name, case }: DIVIPOLA's), or Wikidata's
  *  labels ({ wikidata: { property, lang, normalize } }: the item with the
  *  area's code, its label in the country's language). */
-async function namesOf(cc, names) {
+async function namesOf(cc, names, cfg) {
+  // (`aliases`: the label of the item flags.match.aliases gives each area, less `strip`: a source with no code Wikidata knows.)
+  if (names.aliases) {
+    const al = cfg.flags?.match?.aliases ?? {}
+    // (`lang` may be a list, the first that has a label wins; `strip` too, taken off in turn.)
+    const langs = [names.aliases.lang].flat(), strip = [names.aliases.strip ?? []].flat()
+    const rows = await sparql(`SELECT ?item ?label WHERE { VALUES ?item { ${[...new Set(Object.values(al))].map(q => 'wd:' + q).join(' ')} } ?item rdfs:label ?label . FILTER(${langs.map(l => `lang(?label) = "${l}"`).join(' || ')}) }`)
+    const label = new Map()
+    for (const x of rows.sort((a, b) => langs.indexOf(b.label['xml:lang']) - langs.indexOf(a.label['xml:lang']))) label.set(qid(x.item.value), strip.reduce((v, r) => v.replace(new RegExp(r), ''), x.label.value).trim())
+    return new Map(Object.entries(al).filter(([, q]) => label.has(q)).map(([code, q]) => [code, label.get(q)]))
+  }
   if (names.wikidata) {
     const { property, lang, normalize } = names.wikidata
     const rows = await sparql(`SELECT ?id ?label WHERE { ?item wdt:${property} ?id ; rdfs:label ?label . FILTER(lang(?label) = "${lang}")${onlyFilter(normalize)} FILTER NOT EXISTS { ?item wdt:P576 ?gone } }`)
@@ -581,10 +596,12 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   // (`code.merge`: { code: code }: areas the source draws in parts, one area: a South Korean city's gu.)
   const codeOf = f => { const c = codeKey(f.properties.code, level.code?.sequence ? {} : level.code); return level.code?.merge?.[c] ?? c }
   const stated = level.parent?.wikidata ? await parentsOnWikidata(level.parent) : new Map()
-  const members = src.filter(f => !skip.has(codeOf(f))).map(f => ({ type: 'Feature', properties: { code: codeOf(f), parent: level.parent?.overrides?.[codeOf(f)] ?? parentCodeOf(level, codeOf(f)) ?? stated.get(codeOf(f)) ?? null }, geometry: f.geometry }))
+  // (`source.wrap`: longitudes west of 90°W carried east past 180°, as europe.mjs's `wrap` draws Russia's Chukotka.)
+  const wrapped = g => (level.source?.wrap ? { ...g, coordinates: JSON.parse(JSON.stringify(g.coordinates), (k, v) => (Array.isArray(v) && typeof v[0] === 'number' && v[0] < -90 ? [v[0] + 360, ...v.slice(1)] : v)) } : g)
+  const members = src.filter(f => !skip.has(codeOf(f))).map(f => ({ type: 'Feature', properties: { code: codeOf(f), parent: level.parent?.overrides?.[codeOf(f)] ?? parentCodeOf(level, codeOf(f)) ?? stated.get(codeOf(f)) ?? null }, geometry: wrapped(f.geometry) }))
   if (members.some(f => !f.properties.code)) throw new Error(`country.mjs: ${members.filter(f => !f.properties.code).length} areas without a code in the source`)
   fs.writeFileSync(path.join(work, 'members.geojson'), JSON.stringify({ ...RAW, features: members }))
-  const officialName = level.names ? await namesOf(cc, level.names) : null
+  const officialName = level.names ? await namesOf(cc, level.names, cfg) : null
   // (`case`: a source that writes its names in capitals ("BELET WEYNE"), as the language writes them: nameCase.)
   // (`tidy`: a pattern taken out of the source's names: " (Capital)" after a provincial capital's.)
   const tidy = n => (level.tidy ? n.replace(new RegExp(level.tidy, 'g'), '').replace(/\s+/g, ' ').trim() : n)
@@ -606,7 +623,7 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   python('country.py', 'fit', path.join(work, 'members.geojson'), path.join(work, 'parents.geojson'), path.join(work, 'options.json'), path.join(work, 'fitted.geojson'))
   const fittedAreas = JSON.parse(fs.readFileSync(path.join(work, 'fitted.geojson'), 'utf8')).features
   const nameOf = code => {
-    const n = level.rename?.[code] ?? (officialName ? officialName.get(code) : level.extra?.areas?.[code] ?? sourceName.get(code))
+    const n = level.rename?.[code] ?? (officialName ? officialName.get(code) ?? (level.names.fallback ? sourceName.get(code) : undefined) : level.extra?.areas?.[code] ?? sourceName.get(code))
     if (!n) throw new Error(`country.mjs: no name for ${code}${officialName ? ` in ${level.names.url}` : ''}`)
     return n
   }

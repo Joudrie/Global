@@ -1,0 +1,113 @@
+{
+  "country": "ua",
+  "status": "live",
+  "about": "Ukraine's hromadas (territorial communities, the 2020 reform's) below its oblasts, and Crimea's local councils (no hromadas were formed there): OCHA's COD-AB for Ukraine (State Scientific Production Enterprise \"Kartographia\", 2025; CC BY-IGO), placed in their oblast by the first two digits of their KATOTTH code (four hromadas on Kyiv's edge, Borshchahivska, Vyshneva, Kotsiubynska and Chabanivska, are left out: the map's outline of Kyiv covers them; Slavutych, Kyiv Oblast's exclave, is drawn in Chernihiv Oblast, where its land lies on the map); flags from the Wikidata items with the hromada's KATOTTH code (P9435).",
+  "level": {
+    "name": "Ukrainian hromadas",
+    "kind": "municipality",
+    "key": "ua/h/{parent}",
+    "id": "ua{code}",
+    "source": {
+      "type": "geojson",
+      "url": "https://data.humdata.org/dataset/d23f529f-31e4-4021-a65b-13987e5cfb42/resource/e65466f4-bdc6-4b11-b62f-23458aacf3c3/download/ukr_admin_boundaries.geojson.zip",
+      "fields": {
+        "code": "adm3_srcid",
+        "name": "adm3_name"
+      },
+      "min": 1700,
+      "member": "ukr_admin3.geojson"
+    },
+    "code": {
+      "only": "^UA\\d{7}$",
+      "strip": "^UA"
+    },
+    "parent": {
+      "slice": [
+        0,
+        2
+      ],
+      "ids": {
+        "01": "UA-43",
+        "05": "UA-05",
+        "07": "UA-07",
+        "12": "UA-12",
+        "14": "UA-14",
+        "18": "UA-18",
+        "21": "UA-21",
+        "23": "UA-23",
+        "26": "UA-26",
+        "32": "UA-32",
+        "35": "UA-35",
+        "44": "UA-09",
+        "46": "UA-46",
+        "48": "UA-48",
+        "51": "UA-51",
+        "53": "UA-53",
+        "56": "UA-56",
+        "59": "UA-59",
+        "61": "UA-61",
+        "63": "UA-63",
+        "65": "UA-65",
+        "68": "UA-68",
+        "71": "UA-71",
+        "73": "UA-77",
+        "74": "UA-74",
+        "80": "UA-30",
+        "85": "UA-40"
+      },
+      "overrides": {
+        "3210013": "74"
+      }
+    },
+    "skip": [
+      "3208005",
+      "3208009",
+      "3208017",
+      "3214017"
+    ],
+    "expect": 1763
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P9435",
+      "normalize": {
+        "only": "^UA\\d{7}000\\d{7}$",
+        "strip": [
+          "^UA",
+          "000\\d{7}$"
+        ]
+      },
+      "via": "KATOTTH code"
+    },
+    "wrong": {
+      "ua0114053": "Flag of Chernyshyovskoe.png",
+      "ua0118057": "Flag of Sinitcynskoe rural settlement.svg",
+      "ua3200000": "Flag of Kyiv Oblast.svg",
+      "ua2110017": "Stavnenska OTG prapor.png",
+      "ua5104025": "Tatarbunary prapor.png",
+      "ua7410021": "Flag of Kulykivskiy Raion in Chernihiv Oblast.gif"
+    },
+    "wrongWhy": {
+      "ua0114053": "the flag of a municipality Russia set up in occupied Crimea, not of the Ukrainian council",
+      "ua0118057": "the flag of a municipality Russia set up in occupied Crimea, not of the Ukrainian council",
+      "ua3200000": "Kyiv Oblast's flag (the Chornobyl zone's code matches the oblast's own)",
+      "ua2110017": "a painting of the flag, not a drawing of it",
+      "ua5104025": "a portrait banner",
+      "ua7410021": "the flag of the former Kulykivka Raion, not of the hromada"
+    },
+    "crop": {
+      "ids": "^ua\\d{7}$"
+    }
+  },
+  "card": [
+    {
+      "ids": "^ua\\d{7}$",
+      "code": "COD-AB code UA{code}",
+      "source": [
+        "OCHA COD-AB Ukraine – State Scientific Production Enterprise \"Kartographia\" (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-ukr"
+      ]
+    }
+  ]
+}

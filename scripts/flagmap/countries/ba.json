@@ -1,0 +1,104 @@
+{
+  "country": "ba",
+  "status": "live",
+  "about": "Bosnia and Herzegovina's 143 municipalities and cities below its cantons, Republika Srpska and Brčko District: OCHA's COD-AB for Bosnia and Herzegovina (Federal Administration for Geodetic and Real Property Affairs, 2018; CC BY-IGO), each in the division most of its land lies in as the map draws them; flags (P41) from the Wikidata items of the municipalities that have one, matched by where the item's coordinates lie or by name (in `aliases`). Brčko District is its own division: its municipality is drawn as the district itself.",
+  "level": {
+    "name": "Bosnian municipalities",
+    "kind": "municipality",
+    "key": "ba/m/{parent}",
+    "id": "ba{code}",
+    "source": {
+      "type": "geojson",
+      "url": "https://data.humdata.org/dataset/b22f8f8b-dc85-44be-8106-bf7240f8344f/resource/56b5fc6e-f064-45ab-9df9-58f317a66356/download/bih_admin_boundaries.geojson.zip",
+      "fields": {
+        "code": "adm3_srcid",
+        "name": "adm3_name"
+      },
+      "min": 143,
+      "member": "bih_admin3.geojson"
+    },
+    "code": {
+      "only": "^BA\\d{7}$",
+      "strip": "^BA"
+    },
+    "parent": {
+      "strip": "^BA-",
+      "overrides": {
+        "3010163": "BRC"
+      }
+    },
+    "expect": 142
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q17268368",
+        "Q57315116",
+        "Q102104752",
+        "Q2706302"
+      ],
+      "in": "P131",
+      "lang": "en",
+      "parentItems": {},
+      "aliases": {
+        "1011118": "Q994287",
+        "1011541": "Q12756667",
+        "1041207": "Q12756617",
+        "1060774": "Q12756651",
+        "1070260": "Q12756704",
+        "1071410": "Q15508167",
+        "1080405": "Q15733357",
+        "1090839": "Q1270190",
+        "2000010": "Q131127",
+        "2000036": "Q207801",
+        "2000044": "Q11238433",
+        "2000150": "Q2231568",
+        "2000214": "Q2276516",
+        "2000311": "Q635944",
+        "2000397": "Q194948",
+        "2000486": "Q12291415",
+        "2000494": "Q3625754",
+        "2000567": "Q18361499",
+        "2000605": "Q6956449",
+        "2000648": "Q3625722"
+      },
+      "unmatched": 143,
+      "via": "Wikidata (the municipality's item)"
+    },
+    "wrong": {
+      "ba1011541": "Zastava Sanskog Mosta.png",
+      "ba2000010": "Banja Luka (zastava).svg",
+      "ba2000044": "Flag from the Kosaca COA crest.svg",
+      "ba2000150": "Donji-Zabar-Flag.png",
+      "ba2000214": "Источно Ново Сарајево (застава).svg",
+      "ba2000397": "Застава Новог Града.png",
+      "ba2000494": "Застава Прњавора.png",
+      "ba2000567": "Flag of Srebrenica, Bosnia and Herzegovina.svg",
+      "ba2000648": "Banner of Čelinac.svg",
+      "ba1060774": "Novi Travnik Flag.svg"
+    },
+    "wrongWhy": {
+      "ba1011541": "the arms on white",
+      "ba2000010": "a portrait banner",
+      "ba2000044": "the Kosača family's banner, not the municipality's flag",
+      "ba2000150": "the arms on white",
+      "ba2000214": "a portrait banner",
+      "ba2000397": "the arms on white",
+      "ba2000494": "a portrait banner",
+      "ba2000567": "a logo on white",
+      "ba2000648": "a portrait banner",
+      "ba1060774": "lettered (NOVI TRAVNIK)"
+    }
+  },
+  "card": [
+    {
+      "ids": "^ba\\d{7}$",
+      "code": "COD-AB code BA{code}",
+      "source": [
+        "OCHA COD-AB Bosnia and Herzegovina – Federal Administration for Geodetic and Real Property Affairs (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-bih"
+      ]
+    }
+  ]
+}
