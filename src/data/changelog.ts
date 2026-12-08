@@ -17,6 +17,14 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-12-08",
+    title: "Flag Map: Austria's districts and towns",
+    items: [
+      "Every Austrian state on Flag Map now opens to its districts, and each district to its towns and villages: 116 districts and 2,077 municipalities, with their official names, from Statistik Austria's maps. Vienna opens to its 23 Bezirke.",
+      "Cities with their own statute, like Graz, Linz, Salzburg and Innsbruck, are districts of their own. Towns with a flag or hanging banner fly it: Graz, Innsbruck, Salzburg, Eisenstadt, Wiener Neustadt, Kitzbühel, Kapfenberg and more.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: France's communes",
     items: [
       "Every département of mainland France and Corsica on Flag Map now opens to its communes: all 34,746 of them, with their official names, from IGN's maps. Paris, Lyon and Marseille are one commune each, as the law has them.",

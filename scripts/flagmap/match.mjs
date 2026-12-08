@@ -108,6 +108,8 @@ export const WRONG_FLAG = {
   'PER-591': 'Flag of Lima.svg',                 // Lima Region: the city of Lima's
   'KG-O': 'Flag of Osh.svg',                     // Osh Region: the city of Osh's
   mx29033: 'Flag of Tlaxcala.svg',               // Tlaxcala municipality: the state's
+  // Austrian municipalities whose item gives Burgenland's flag, the state's, not their own (checked by eye):
+  ...Object.fromEntries(['10504', '10705', '10706', '10713', '10724', '10725', '10726'].map(g => ['at' + g, 'Flag of Burgenland (state).svg'])),
   // French communes whose item gives another commune's flag, a region's or a county's of old (checked by eye):
   fr06157: 'Flag of Annemasse.svg',              // Vence: Annemasse's
   fr13098: 'Flag of Annemasse.svg',              // Saint-Mitre-les-Remparts: Annemasse's
