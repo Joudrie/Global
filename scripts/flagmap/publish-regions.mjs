@@ -20,8 +20,9 @@
 //                main, so old files never pile up in its history (GitHub
 //                Pages then republishes it in a minute or two)
 //   --pull       the other way: copies the region checkouts' files into
-//                public/flagmap/ (a fresh checkout's working copy; flags.mjs
-//                and geo.mjs do it themselves when it's missing)
+//                public/flagmap/ where they're missing (a fresh checkout's
+//                working copy; flags.mjs and geo.mjs do it themselves when it's
+//                missing); with --overwrite it replaces files that differ too
 //
 // Refuses when a region would pass 950 MB (GitHub Pages' cap is 1 GB a site),
 // warns above 800 MB; refuses too when a level has no region, a flag file is
@@ -161,7 +162,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1)
   }
   if (mode === 'pull') {
-    console.log(`copied ${pullRegions()} files into public/flagmap/`)
+    console.log(`copied ${pullRegions({ overwrite: args.includes('--overwrite') })} files into public/flagmap/`)
     process.exit(0)
   }
   if (!haveWorkData()) {

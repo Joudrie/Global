@@ -131,8 +131,9 @@ export function filesUnder(dir) {
 }
 
 /** A fresh checkout's working copy: the region checkouts' files copied into
- *  public/flagmap/ (what publish-regions.mjs --pull does). Returns how many were copied. */
-export function pullRegions({ log = console.log } = {}) {
+ *  public/flagmap/ (what publish-regions.mjs --pull does). A file already here
+ *  is kept (it may be newer work), unless `overwrite`. Returns how many were copied. */
+export function pullRegions({ log = console.log, overwrite = false } = {}) {
   let copied = 0
   const missing = REGIONS.filter(r => !regionDir(r))
   if (missing.length) throw new Error(`no checkout of ${missing.map(repoOf).join(', ')}: clone them next to this repo (see CLAUDE.md, "Flag Map data")`)
@@ -140,7 +141,7 @@ export function pullRegions({ log = console.log } = {}) {
     const from = path.join(regionDir(r), 'flagmap')
     for (const rel of filesUnder(from)) {
       const src = path.join(from, rel), dst = path.join(WORK, rel)
-      if (sameFile(src, dst)) continue
+      if (overwrite ? sameFile(src, dst) : fs.existsSync(dst)) continue
       fs.mkdirSync(path.dirname(dst), { recursive: true })
       fs.copyFileSync(src, dst)
       copied++

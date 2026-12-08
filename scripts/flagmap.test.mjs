@@ -1014,7 +1014,7 @@ dataTest("Europe's divisions: the level that matters, and a tap deeper where the
   for (const id of ['IT-25', 'ES-CT', 'FR-BRE', 'GB-SCT', 'GB-WLS', 'GB-ENG']) if (MANIFEST[id]) assert.equal(MANIFEST[id].via, 'ISO 3166-2', id)
 })
 
-test("the UK: four nations, then England's 48 ceremonial counties, Scotland's 32 council areas, Wales's 22 principal areas and Northern Ireland's 11 districts, then England's districts (the ONS's)", async () => {
+dataTest("the UK: four nations, then England's 48 ceremonial counties, Scotland's 32 council areas, Wales's 22 principal areas and Northern Ireland's 11 districts, then England's districts (the ONS's)", async () => {
   const { CEREMONIAL } = await import('./flagmap/uk.mjs')
   const level = rel => areasOf(checkLevel(rel, { flagOf: p => MANIFEST[p.id]?.file ?? null })).map(a => a.p)
   const nations = level('a1/gb.json')
@@ -1057,7 +1057,7 @@ test("the UK: four nations, then England's 48 ceremonial counties, Scotland's 32
   assert.ok(!fs.readdirSync(path.join(GEO, 'a2')).some(f => /^GB-/.test(f)), 'no Natural Earth level of the UK left')
 })
 
-test("the UK's flags: each county's and district's own, checked by eye", () => {
+dataTest("the UK's flags: each county's and district's own, checked by eye", () => {
   const gb = Object.entries(MANIFEST).filter(([, m]) => m.kind === 'gb-county' || m.kind === 'gb-district')
   assert.ok(gb.length >= 88, `${gb.length} UK places with a flag`)
   assert.ok(gb.filter(([, m]) => m.kind === 'gb-county').length >= 43, 'ceremonial counties with a flag')
@@ -1081,7 +1081,7 @@ test("the UK's flags: each county's and district's own, checked by eye", () => {
   for (const [id, m] of gb) assert.equal(where.get(id)?.f, m.file, `${id} on the map`)
 })
 
-test("Spain: communities, provinces, then their 8,132 municipalities (the IGN's), by INE code", async () => {
+dataTest("Spain: communities, provinces, then their 8,132 municipalities (the IGN's), by INE code", async () => {
   const { PROVINCE } = await import('./flagmap/spain.mjs')
   const level = rel => areasOf(checkLevel(rel, { flagOf: p => MANIFEST[p.id]?.file ?? null })).map(a => a.p)
   // Each province's municipalities, as the INE counts them (2025).
@@ -1184,7 +1184,7 @@ dataTest("Switzerland: 26 cantons (swisstopo's), then their municipalities", () 
   assert.equal(areasOf(geo('ch/m/ZH.json')).find(a => a.p.id === 'ch261').p.n, 'Zürich')
 })
 
-test("Germany: its 16 states, then 399 districts and 10,832 municipalities (BKG's VG250), each in the file its key names", () => {
+dataTest("Germany: its 16 states, then 399 districts and 10,832 municipalities (BKG's VG250), each in the file its key names", () => {
   const states = areasOf(geo('a1/de.json')).map(a => a.p)
   assert.equal(states.length, 16)
   // Each state's districts (Landkreise, Kreise and kreisfreie Städte) and each Landkreis's municipalities.
@@ -1306,7 +1306,7 @@ const FR_FLAGS = [
   ['21', 'fr21231', 'Dijon', 'Flag of Dijon.svg'],
   ['83', 'fr83137', 'Toulon', 'Flag of Toulon.svg'],
 ]
-test("France: its 96 metropolitan départements, then 34,746 communes (IGN's ADMIN EXPRESS COG CARTO 2026), each in the file its département's key names", () => {
+dataTest("France: its 96 metropolitan départements, then 34,746 communes (IGN's ADMIN EXPRESS COG CARTO 2026), each in the file its département's key names", () => {
   const flagOf = p => MANIFEST[p.id]?.file ?? null
   const depts = []
   for (const r of areasOf(geo('a1/fr.json')).map(a => a.p)) {
@@ -1373,7 +1373,7 @@ test("France: its 96 metropolitan départements, then 34,746 communes (IGN's ADM
   assert.match(read('src/components/FlagMapScreen.tsx'), /\/\^fr\(\\d\|2\[AB\]\)\/\.test\(card\.id\) \? \["IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2\.0"/)
 })
 
-test("Mexico: its 32 states, then 2,478 municipalities (INEGI's Marco Geoestadístico 2024), each in the file its state's key names", () => {
+dataTest("Mexico: its 32 states, then 2,478 municipalities (INEGI's Marco Geoestadístico 2024), each in the file its state's key names", () => {
   const states = checkLevel('a1/mx.json', { flagOf: p => p.f ?? null })
   const list = areasOf(states).map(a => a.p)
   assert.equal(list.length, 32)
@@ -1800,7 +1800,7 @@ const usTowns = (() => {
   return () => all ??= fs.readdirSync(path.join(GEO, 't')).map(f => ({ county: f.slice(0, 5), areas: areasOf(geo(`t/${f}`)) }))
 })()
 
-test('towns and cities: below every county, county subdivisions or incorporated places, and the rest of the county', () => {
+dataTest('towns and cities: below every county, county subdivisions or incorporated places, and the rest of the county', () => {
   const files = usTowns()
   assert.ok(files.length > 2900, `${files.length} counties go down to their towns`)
   for (const { county, areas } of files) {
@@ -1830,7 +1830,7 @@ test('towns and cities: below every county, county subdivisions or incorporated 
   for (const cdp of ['4872656', '3254600', '5103000', '2419125', '1571550', '2250115', '3268585']) assert.ok(!ids.has(cdp), `${cdp}: a census-designated place`)
 })
 
-test('towns and cities: every state, in numbers', () => {
+dataTest('towns and cities: every state, in numbers', () => {
   const per = {}
   for (const { county, areas } of usTowns()) {
     const c = per[county.slice(0, 2)] ??= { towns: 0, flags: 0, ids: new Set() }
@@ -1853,7 +1853,7 @@ test('towns and cities: every state, in numbers', () => {
   assert.ok(flags > 780, `${flags} of them with a flag`)
 })
 
-test('towns and cities: the ones everyone knows, each in its county with its flag', () => {
+dataTest('towns and cities: the ones everyone knows, each in its county with its flag', () => {
   const area = (county, id) => areasOf(geo(`t/${county}.json`)).find(a => a.p.id === id)?.p
   for (const [county, id, name, flag] of [
     ['48453', '4805000', 'Austin', 'Flag of Austin, Texas.svg'],             // Texas: incorporated places
@@ -1940,7 +1940,7 @@ dataTest("Canada: 13 provinces and territories with their flags, then census div
   assert.ok(subdivisions >= 5000 && subdivisions <= 5300, `${subdivisions} census subdivisions`)
 })
 
-test("Canada's flags: 173 census divisions and subdivisions (110 before the Wikipedia and Commons fallbacks), each the place's own", () => {
+dataTest("Canada's flags: 173 census divisions and subdivisions (110 before the Wikipedia and Commons fallbacks), each the place's own", () => {
   const ca = Object.entries(MANIFEST).filter(([id]) => /^ca\d{4}(\d{3})?$/.test(id))
   const byProvince = {}
   for (const [id] of ca) byProvince[id.slice(2, 4)] = (byProvince[id.slice(2, 4)] ?? 0) + 1
@@ -2336,6 +2336,22 @@ test("only the first level ships with the app: git tracks no other Flag Map file
   let tracked = null
   try { tracked = execFileSync('git', ['-C', ROOT, 'ls-files', '--', 'public/flagmap/geo', 'public/flagmap/f'], { encoding: 'utf8' }).split('\n').filter(Boolean) } catch { /* no git here */ }
   if (tracked) assert.deepEqual(tracked.sort(), [...main].map(f => `public/${f}`).sort(), 'run publish-regions.mjs: it keeps git tracking just these')
+  // The build fails on Flag Map data committed here (a branch that wrote it the old way): check-dist-size.mjs.
+  const { strayMapFiles } = await import('./check-dist-size.mjs')
+  assert.deepEqual(strayMapFiles(ROOT), [])
+  {
+    const repo = fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'flagmap-git-'))
+    const put = (rel, text) => { fs.mkdirSync(path.dirname(path.join(repo, rel)), { recursive: true }); fs.writeFileSync(path.join(repo, rel), text) }
+    put('public/flagmap/geo/countries.json', JSON.stringify({ objects: { areas: { geometries: [{ properties: { id: 'fr', f: 'flagmap/f/a.svg', k: 'a1/fr' } }] } } }))
+    put('public/flagmap/f/a.svg', '<svg/>')
+    put('public/flagmap/geo/a1/fr.json', '{}')
+    put('public/flagmap/f/b.webp', '')
+    let gitOk = true
+    try { execFileSync('git', ['-C', repo, 'init', '-q']); execFileSync('git', ['-C', repo, 'add', '-A']) } catch { gitOk = false }
+    if (gitOk) assert.deepEqual(strayMapFiles(repo).sort(), ['public/flagmap/f/b.webp', 'public/flagmap/geo/a1/fr.json'])
+    fs.rmSync(repo, { recursive: true, force: true })
+  }
+  assert.match(read('scripts/check-dist-size.mjs'), /if \(v === 'fail' \|\| stray\.length\) process\.exit\(1\)/)
   // The build's copy of public/ loses everything else.
   const tmp = fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'flagmap-dist-'))
   const put = (rel, text = '') => { fs.mkdirSync(path.dirname(path.join(tmp, 'dist', rel)), { recursive: true }); fs.writeFileSync(path.join(tmp, 'dist', rel), text) }

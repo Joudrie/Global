@@ -69,6 +69,22 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
   regions before merging the app change that needs them.
 - Size: each region refuses above 950 MB (warns above 800 MB), as `scripts/check-dist-size.mjs` does
   for dist/. When a region nears that, split it (another repo, and a region in dataUrl.ts).
+- `npm run build` (check-dist-size.mjs) and the tests fail when Flag Map files other than the first
+  level's are tracked here.
+- Landing a branch that still committed its data into `public/flagmap/` the old way:
+  1. In its worktree: `git fetch origin main && git merge origin/main`. Conflicts on files under
+     `public/flagmap/geo/` or `f/` ("deleted in origin/main") are expected: leave them, the next step
+     settles them. Merge code conflicts as usual.
+  2. Clone the region repos next to the checkout if they're missing, then
+     `publish-regions.mjs --pull`: it fills in only the files the branch doesn't have, so the
+     branch's own data wins. Re-run `node scripts/flagmap/codex.mjs` (and update `LOCAL_COUNTS`
+     if the test asks).
+  3. `publish-regions.mjs --check` (every level placed, sizes), then `npm test`.
+  4. `publish-regions.mjs --push`: publishes the regions and untracks the data here
+     (`git status` shows the deletions); commit. Wait for each repo's "pages build and deployment"
+     run (`gh api repos/Joudrie/globalio-map-<region>/actions/runs`) before merging the branch.
+  5. Check that `git ls-files public/flagmap/geo public/flagmap/f` lists only `countries.json` and
+     its flags, and that `npm run build` passes; then merge.
 
 ## What's new
 
