@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Argentina's departments and partidos",
+    items: [
+      "Every Argentine province on Flag Map now opens to the level below, 527 places in all with their official names, from the maps of Argentina's Instituto Geográfico Nacional: 377 departments, Buenos Aires Province's 135 partidos and the 15 comunas of the city of Buenos Aires.",
+      "35 of them fly their own flag, among them La Matanza, La Plata, Quilmes, Bahía Blanca and Olavarría, Mendoza's San Rafael and General Alvear, and Santa Fe's General López.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     quiet: true,
     title: "Flag Map guide: the globe and every town level",
     items: [
