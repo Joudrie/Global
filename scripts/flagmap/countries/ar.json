@@ -1,0 +1,164 @@
+{
+  "country": "ar",
+  "status": "standby",
+  "replaces": "argentina.mjs",
+  "about": "Argentina's departments, partidos and comunas below its provinces: IGN's (free use, IGN credited); flags by province and name on Wikidata. argentina.mjs still builds it: this config is checked against it (country.mjs ar --out <dir>).",
+  "level": {
+    "name": "Argentine departments",
+    "kind": "municipality",
+    "key": "ar/d/{parent}",
+    "id": "ar{code}",
+    "budget": 240,
+    "detail": 0.8,
+    "expect": 527,
+    "source": {
+      "type": "wfs",
+      "url": "https://wms.ign.gob.ar/geoserver/ows",
+      "typeName": "ign:departamento",
+      "geometry": "geom",
+      "fields": {
+        "code": "in1",
+        "name": "nam"
+      },
+      "min": 529
+    },
+    "skip": [
+      "94021",
+      "94028"
+    ],
+    "parent": {
+      "slice": [
+        0,
+        2
+      ],
+      "ids": {
+        "10": "AR-K",
+        "14": "AR-X",
+        "18": "AR-W",
+        "22": "AR-H",
+        "26": "AR-U",
+        "30": "AR-E",
+        "34": "AR-P",
+        "38": "AR-Y",
+        "42": "AR-L",
+        "46": "AR-F",
+        "50": "AR-M",
+        "54": "AR-N",
+        "58": "AR-Q",
+        "62": "AR-R",
+        "66": "AR-A",
+        "70": "AR-J",
+        "74": "AR-D",
+        "78": "AR-Z",
+        "82": "AR-S",
+        "86": "AR-G",
+        "90": "AR-T",
+        "94": "AR-V",
+        "02": "AR-C",
+        "06": "AR-B"
+      }
+    },
+    "islands": {
+      "minArea": 0.0002,
+      "neighbours": [
+        "cl",
+        "bo",
+        "py",
+        "br",
+        "uy",
+        "fk",
+        "gs"
+      ]
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q952274",
+        "Q13997861",
+        "Q5780448"
+      ],
+      "in": "P131",
+      "lang": "es",
+      "strip": "^(partido|departamento)\\s+(de\\s+|del\\s+)?",
+      "parentItems": {
+        "10": "Q44756",
+        "14": "Q44759",
+        "18": "Q44758",
+        "22": "Q44757",
+        "26": "Q45007",
+        "30": "Q44762",
+        "34": "Q44761",
+        "38": "Q44764",
+        "42": "Q44795",
+        "46": "Q44796",
+        "50": "Q44797",
+        "54": "Q44798",
+        "58": "Q44800",
+        "62": "Q44802",
+        "66": "Q44803",
+        "70": "Q44805",
+        "74": "Q44818",
+        "78": "Q44821",
+        "82": "Q44823",
+        "86": "Q44827",
+        "90": "Q44829",
+        "94": "Q44832",
+        "02": "Q1486",
+        "06": "Q44754"
+      },
+      "aliases": {
+        "22036": "Q389021",
+        "22039": "Q909282",
+        "22098": "Q586608",
+        "22105": "Q942143",
+        "22126": "Q1063333",
+        "22168": "Q537561",
+        "38021": "Q907577",
+        "46028": "Q535484",
+        "46056": "Q1190571",
+        "54119": "Q1190177",
+        "62049": "Q1121540",
+        "62091": "Q1191263",
+        "66028": "Q1190331",
+        "70063": "Q1190873",
+        "70126": "Q373588",
+        "82077": "Q1190875",
+        "06182": "Q653605",
+        "06315": "Q1009146",
+        "06371": "Q2157253",
+        "06854": "Q2438138"
+      },
+      "unmatched": 5,
+      "via": "Wikidata (province and name)",
+      "fallback": {
+        "classes": [
+          "Q15284",
+          "Q3243765",
+          "Q5770918",
+          "Q515",
+          "Q486972"
+        ],
+        "country": "Q414",
+        "parents": [
+          "06",
+          "46",
+          "50",
+          "70"
+        ],
+        "via": "Wikidata, its municipality"
+      }
+    }
+  },
+  "card": [
+    {
+      "ids": "^ar\\d{5}$",
+      "code": "INDEC code {code}",
+      "source": [
+        "IGN Argentina – Departamentos de la República Argentina (adapted)",
+        "https://www.ign.gob.ar/NuestrasActividades/InformacionGeoespacial/CapasSIG"
+      ]
+    }
+  ]
+}
