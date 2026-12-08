@@ -19,6 +19,7 @@ import { LineIcon, ChevronLeftIcon } from './icons'
 import { useBackToClose } from '../utils/backClose'
 import { keepTabInside } from '../utils/focusTrap'
 import RemixButton from './RemixButton'
+import { REGION_ORDER, REGION_ICONS, RegionHeader, OpenAllPill, FlagThumb, NoFlagThumb } from './CodexParts'
 import { t, num, lang } from '../i18n'
 import { tr } from '../i18n/react'
 import { armsKind } from '../utils/whoseArms'
@@ -70,12 +71,14 @@ const TownsBrowser = lazy(() => import('./CodexTowns'))
 const TownsResults = lazy(() => import('./CodexTowns').then(m => ({ default: m.TownsResults })))
 const TOWN_SEARCH = lazyData(() => import('../flagmap/codexIndex').then(m => m.loadSearch()))
 const TOWNS_COLOR = T.green
-
-// Etched line icon per continent — cartographer style, never emoji.
-const REGION_ICONS: Record<string, typeof Castle> = {
-  Europe: Castle, Africa: Sun, Asia: Mountain, Americas: Landmark,
-  'Middle East': MoonStar, Oceania: Sailboat,
-}
+// The Mega Codex wall: every flag in the app; on the test site, Counties &
+// Towns' flags too (flagmap/codexIndex.ts → withTownFlags), read from the
+// section's own names file when the wall opens. Search keeps to ALL_FLAGS:
+// it lists the towns under their own divider.
+const MEGA_WALL = LOCAL
+  ? lazyData(() => Promise.all([ALL_FLAGS.load(), import('../flagmap/codexIndex')])
+      .then(([all, m]) => m.loadMegaWithTowns(all).catch(() => all)))
+  : ALL_FLAGS
 
 // Same etched treatment for the identity collections.
 const CAT_ICONS: Record<string, typeof Castle> = {
@@ -94,8 +97,6 @@ interface Props {
 }
 
 const CAPITAL_BY_CODE = new Map(CAPITALS.map(c => [c.code, c.capital]))
-
-const REGION_ORDER = ['Europe', 'Africa', 'Asia', 'Americas', 'Middle East', 'Oceania'] as const
 
 // The Codex tab remembers where the reader was for this browser session
 // (search, open regions, open country, scroll), so leaving the tab or opening
@@ -482,15 +483,7 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
                 className="geo-tap w-full px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
                 style={{ background: showNote ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
                 <div className="flex items-center gap-3">
-                  {f.noFlag ? (
-                    <div style={{ width: 46, height: 30, borderRadius: 5, border: `1px dashed ${T.line}`, flexShrink: 0, background: T.surfaceHi, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <span style={{ fontSize: 7.5, fontWeight: 700, color: T.dim, textAlign: 'center', lineHeight: 1.1, textTransform: 'uppercase', letterSpacing: '0.03em' }}>{t('No flag')}</span>
-                    </div>
-                  ) : (
-                    <img src={f.flagUrl} alt=""
-                      style={{ width: 46, height: 30, objectFit: 'contain', borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0, background: T.surfaceHi }}
-                      onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
-                  )}
+                  {f.noFlag ? <NoFlagThumb /> : <FlagThumb src={f.flagUrl} />}
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{f.name}</div>
                   </div>
@@ -550,13 +543,13 @@ function CityFlagsCodexSection() {
   )
 }
 
-// ── Counties & Towns (test site only): country → its first level → the next → towns ──
+// ── Counties & Towns (test site only): continent → country → its first level → the next → towns ──
 function TownsCodexSection({ onOpenFlagMap }: { onOpenFlagMap?: () => void }) {
   const [open, setOpen] = useState(false)
   return (
     <div className="mt-5" id="codex-towns">
       <SectionToggle title={t('Counties & Towns')} icon={Signpost} color={TOWNS_COLOR}
-        blurb={t('{n} flags of counties, municipalities and towns · by country', { n: num(LOCAL_COUNTS.flags) })} open={open} onToggle={() => setOpen(o => !o)} />
+        blurb={t('{n} flags of counties, municipalities and towns · by continent', { n: num(LOCAL_COUNTS.flags) })} open={open} onToggle={() => setOpen(o => !o)} />
       {open && (
         <Suspense fallback={<p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading…')}</p>}>
           <TownsBrowser color={TOWNS_COLOR} onOpenFlagMap={onOpenFlagMap} />
@@ -585,9 +578,7 @@ function SignalCodexSection() {
                 className="geo-tap w-full px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
                 style={{ background: showNote ? tint(T.cyan, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
                 <div className="flex items-center gap-3">
-                  <img src={f.flagUrl} alt=""
-                    style={{ width: 46, height: 30, objectFit: 'contain', borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0, background: T.surfaceHi }}
-                    onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
+                  <FlagThumb src={f.flagUrl} />
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{f.name}</div>
                   </div>
@@ -672,28 +663,6 @@ function GalleryRow({ row, color, open, onToggle }: { row: GRow; color: string; 
   )
 }
 
-// A region's header inside a themed section: icon, name, count, chevron. A
-// heading one level under its section's, wrapping the toggle (44px tall).
-function RegionHeader({ label, count, icon: Icon, color, open, onToggle }: {
-  label: string; count: number; icon?: IconType; color: string; open: boolean; onToggle: () => void
-}) {
-  return (
-    <h4 style={{ margin: 0 }}>
-      <button onClick={onToggle} aria-expanded={open}
-        className="geo-tap w-full flex items-center justify-between px-1 py-2.5 transition-all active:scale-[0.99]"
-        style={{ minHeight: 44, background: 'transparent', borderBottom: `1px solid ${tint(T.line, 0.6)}` }}>
-        <span className="flex items-center gap-2 min-w-0">
-          {Icon && <Icon size={13} color={color} strokeWidth={1.6} absoluteStrokeWidth style={{ flexShrink: 0 }} />}
-          <span className="text-xs font-bold uppercase tracking-wider truncate" style={{ color: ink(color) }}>{t(label)}</span>
-          <span className="text-xs" style={{ color: T.dim, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{count}</span>
-        </span>
-        <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-      </button>
-    </h4>
-  )
-}
-
 // A region sub-section — controlled open state so a section's "All" can drive it.
 function GalleryRegionBlock({ region, icon: Icon, color, open, onToggle, keyPrefix, openRow, setOpenRow }: {
   region: GRegion; icon?: IconType; color: string; open: boolean; onToggle: () => void
@@ -748,19 +717,6 @@ function GallerySection({ title, icon: Icon, color, blurb, data, iconOf }: {
         </div>
       )}
     </div>
-  )
-}
-
-// "Open all" / "Collapse all": a small pill in a 44px-tall target (the
-// negative margins keep the row its old height).
-function OpenAllPill({ color, allOpen, onClick }: { color: string; allOpen: boolean; onClick: () => void }) {
-  return (
-    <button onClick={onClick} className="geo-tap active:scale-95"
-      style={{ minHeight: 44, margin: '-9px 0', padding: 0, display: 'inline-flex', alignItems: 'center', background: 'transparent', border: 'none', cursor: 'pointer' }}>
-      <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: ink(color, over(color, 0.1)), background: tint(color, 0.1), border: `1px solid ${tint(color, 0.4)}`, borderRadius: 999, padding: '4px 12px' }}>
-        {allOpen ? t('Collapse all') : t('Open all')}
-      </span>
-    </button>
   )
 }
 
@@ -1157,7 +1113,7 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
 // Shuffle), always reachable above the flag grid; tap a flag to read it.
 function MegaCodexButton() {
   const [open, setOpen] = useState(false)
-  const all = useData(ALL_FLAGS, open)
+  const all = useData(MEGA_WALL, open)
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className="geo-tap"
@@ -1166,6 +1122,8 @@ function MegaCodexButton() {
           background: T.surface, border: `1px solid ${T.line}`, color: T.text }}>
         <LineIcon name="codex" size={14} color={T.muted} /> {t('Mega Codex')}
       </button>
+      {/* The test site's wall waits for Counties & Towns' names file too. */}
+      {LOCAL && open && !all && <p className="text-xs px-1 pt-2" role="status" style={{ color: T.dim }}>{t('Loading…')}</p>}
       {open && all && <MegaCodexWall all={all} onClose={() => setOpen(false)} />}
     </>
   )

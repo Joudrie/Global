@@ -8,6 +8,7 @@ import { ALL_FLAGS_AZ } from "../data/megaCodex"
 import { T, tint } from "../ui/tokens"
 import { ChevronLeftIcon } from "./icons"
 import { t } from "../i18n"
+import { LOCAL_FLAGS_TEST } from "../features"
 
 interface Props { onBack: () => void }
 
@@ -47,7 +48,20 @@ const MAX_W = 720
 const colWidth = () => Math.min(window.innerWidth, MAX_W)
 
 export default function MegaCodexScreen({ onBack }: Props) {
-  const [urls] = useState(gatherFlagUrls)
+  const [urls, setUrls] = useState(gatherFlagUrls)
+  // On the test site (src/features.ts), Counties & Towns' flags join the wall
+  // once the section's names file has loaded (flagmap/codexIndex.ts).
+  useEffect(() => {
+    if (!LOCAL_FLAGS_TEST()) return
+    let live = true
+    import("../flagmap/codexIndex").then(m => m.loadMegaWithTowns(ALL_FLAGS_AZ)).then(all => {
+      if (!live) return
+      const known = new Set(ALL_FLAGS_AZ.map(f => f.url))
+      const towns = all.filter(f => !known.has(f.url)).map(f => f.url)
+      setUrls(u => [...u, ...towns].sort(() => Math.random() - 0.5))
+    }, () => {})
+    return () => { live = false }
+  }, [])
   const scrollRef = useRef<HTMLDivElement>(null)
   const rafRef = useRef<number | null>(null)
   // The wall sits in a column capped at MAX_W, so size the grid to that column,
