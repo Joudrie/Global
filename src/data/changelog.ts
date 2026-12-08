@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Germany's districts and towns",
+    items: [
+      "Every German state on Flag Map now opens to its districts, the Landkreise and the cities that are districts of their own, and each Landkreis to its towns and villages: 399 districts and more than 10,800 municipalities, from the Federal Agency for Cartography and Geodesy's maps.",
+      "396 of the districts and about 1,500 towns fly their own flags, hanging banners included: Munich, Cologne, Frankfurt am Main, Stuttgart, Düsseldorf, Leipzig, Dresden, Hanover, Nuremberg and many more. Berlin and Hamburg are cities and states at once, so they stay one place.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: the UK's counties and districts",
     items: [
       "Tap England on the Flag Map and you now get its 48 counties as people know them, 43 of them in their own flags: Cornwall's St Piran's cross, Kent's white horse, Devon, Lancashire, the Sussexes and more. Tap a county for its districts and boroughs, like Birmingham, Lincoln and St Albans.",

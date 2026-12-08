@@ -294,6 +294,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^nl\d/.test(card.id) ? `CBS code GM${card.id.slice(2)}`
     : /^ch\d/.test(card.id) ? `BFS number ${card.id.slice(2)}`
     : /^jp\d/.test(card.id) ? `local government code ${card.id.slice(2)}`
+    : /^de\d{5}$/.test(card.id) ? `Kreisschlüssel ${card.id.slice(2)}`
+    : /^de\d{8}$/.test(card.id) ? `Amtlicher Gemeindeschlüssel ${card.id.slice(2)}`
     : /^gb[ENSW]\d/.test(card.id) ? `GSS code ${card.id.slice(2)}`
     : /^gb-/.test(card.id) ? `ceremonial county ${card.name}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
@@ -310,7 +312,9 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // OpenStreetMap's ODbL for Kazakhstan's) and MLIT's (CC BY 4.0) likewise;
   // IBGE, swisstopo and the Census Bureau ask to be named. The ONS's
   // boundaries (Open Government Licence v3) ask for the OS's attribution, and
-  // in Northern Ireland the LPS's (scripts/flagmap/uk.mjs).
+  // in Northern Ireland the LPS's (scripts/flagmap/uk.mjs). BKG's (Datenlizenz
+  // Deutschland – Namensnennung 2.0, for Germany's districts and municipalities)
+  // its own words, "© GeoBasis-DE / BKG" and the year (scripts/flagmap/common.mjs → VG250_YEAR).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
   const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
     : ocha ? [`${ocha[0]}${ocha[0].startsWith("OCHA") ? "" : " · OCHA"} · ${ocha[2] ?? "CC BY-IGO"}`, `https://data.humdata.org/dataset/cod-ab-${ocha[1]}`]
@@ -320,6 +324,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^(br\d|BR-)/.test(card.id) ? ["IBGE", "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html"]
     : /^(nl\d|NL-)/.test(card.id) ? ["CBS · CC BY 4.0", "https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/cbs-gebiedsindelingen"]
     : /^(ch\d|CH-)/.test(card.id) ? ["swisstopo", "https://www.swisstopo.admin.ch/en/landscape-model-swissboundaries3d"]
+    : /^de\d/.test(card.id) ? ["© GeoBasis-DE / BKG (2026) · dl-de/by-2-0", "https://gdz.bkg.bund.de/index.php/default/verwaltungsgebiete-1-250-000-ebenen-stand-01-01-vg250-ebenen-01-01.html"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
     : ["Natural Earth", "https://www.naturalearthdata.com/"]
   return (
