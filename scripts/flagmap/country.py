@@ -102,9 +102,13 @@ def fit_level(members_file, parents_file, options_file, out_file):
             parent_of[code] = parent
         print(f'country: {len(opts["extra"]["areas"])} areas from the extra source', flush=True)
 
-    # Each area lies (mostly) in the parent its code names.
+    # Each area lies (mostly) in the parent its code names, measured on the land
+    # the map draws of it (a source that counts its sea, as Sweden's RegSO does,
+    # would fail a coastal area otherwise); an area the map draws no land of (an
+    # island its outline leaves out: Öckerö) is taken at its code's word.
     for code, g in areas.items():
-        if shapely.intersection(g, parents[parent_of[code]]).area < 0.2 * g.area:
+        land = shapely.intersection(g, outline).area
+        if land > 0 and shapely.intersection(g, parents[parent_of[code]]).area < 0.2 * land:
             best = max(parents, key=lambda d: shapely.intersection(g, parents[d]).area)
             raise SystemExit(f'country: {code} lies in {ids[best]}, not {ids[parent_of[code]]}')
 

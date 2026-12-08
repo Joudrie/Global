@@ -1,0 +1,6422 @@
+{
+ "flags": {
+  "no0301": {
+   "name": "Oslo",
+   "kind": "municipality",
+   "file": "flags/wm/flag-of-oslo.svg",
+   "w": 1100,
+   "h": 800,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Oslo.svg",
+   "licence": "Public domain",
+   "author": "Connormah",
+   "wikidata": "Q5245991",
+   "via": "Norwegian municipality number"
+  },
+  "no1101": {
+   "name": "Eigersund",
+   "kind": "municipality",
+   "file": "flagmap/f/1103c95d074ff4d8.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Eigersund.svg",
+   "licence": "Public domain",
+   "author": "Original drawing by Hallvard Trætteberg, based on…",
+   "wikidata": "Q483877",
+   "via": "Norwegian municipality number"
+  },
+  "no1103": {
+   "name": "Stavanger",
+   "kind": "municipality",
+   "file": "flagmap/f/9cc44b05c5ad10f4.webp",
+   "w": 500,
+   "h": 308,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stavanger.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q25416",
+   "via": "Norwegian municipality number"
+  },
+  "no1106": {
+   "name": "Haugesund",
+   "kind": "municipality",
+   "file": "flagmap/f/f78855a05bb5f21e.webp",
+   "w": 500,
+   "h": 310,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Haugesund.svg",
+   "licence": "Public domain",
+   "author": "Hallvard Trætteberg, vectorization by VulpesVulpes42…",
+   "wikidata": "Q109036",
+   "via": "Norwegian municipality number"
+  },
+  "no1108": {
+   "name": "Sandnes",
+   "kind": "municipality",
+   "file": "flagmap/f/a4f1e702e9efa489.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sandnes.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q27587",
+   "via": "Norwegian municipality number"
+  },
+  "no1111": {
+   "name": "Sokndal",
+   "kind": "municipality",
+   "file": "flagmap/f/581572cd0d244518.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sokndal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48858",
+   "via": "Norwegian municipality number"
+  },
+  "no1112": {
+   "name": "Lund",
+   "kind": "municipality",
+   "file": "flagmap/f/d850a2e3c0981d95.webp",
+   "w": 500,
+   "h": 358,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lund_(Rogaland).gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q515536",
+   "via": "Norwegian municipality number"
+  },
+  "no1114": {
+   "name": "Bjerkreim",
+   "kind": "municipality",
+   "file": "flagmap/f/20b5af3f40b0ef4f.webp",
+   "w": 500,
+   "h": 662,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bjerkreim.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493308",
+   "via": "Norwegian municipality number"
+  },
+  "no1119": {
+   "name": "Hå",
+   "kind": "municipality",
+   "file": "flagmap/f/95d29a1d8ab762c6.webp",
+   "w": 500,
+   "h": 411,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_H%C3%A5.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q485608",
+   "via": "Norwegian municipality number"
+  },
+  "no1120": {
+   "name": "Klepp",
+   "kind": "municipality",
+   "file": "flagmap/f/c1617fb1edc67dbf.webp",
+   "w": 500,
+   "h": 369,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Klepp.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "TheSecretPower",
+   "wikidata": "Q500223",
+   "via": "Norwegian municipality number"
+  },
+  "no1121": {
+   "name": "Time",
+   "kind": "municipality",
+   "file": "flagmap/f/e365208c2caae69b.webp",
+   "w": 500,
+   "h": 359,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Time.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493981",
+   "via": "Norwegian municipality number"
+  },
+  "no1122": {
+   "name": "Gjesdal",
+   "kind": "municipality",
+   "file": "flagmap/f/28a45bf7b8bfe726.webp",
+   "w": 500,
+   "h": 358,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gjesdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q255148",
+   "via": "Norwegian municipality number"
+  },
+  "no1124": {
+   "name": "Sola",
+   "kind": "municipality",
+   "file": "flagmap/f/0776eff6bfcd7693.webp",
+   "w": 500,
+   "h": 384,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sola.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488948",
+   "via": "Norwegian municipality number"
+  },
+  "no1127": {
+   "name": "Randaberg",
+   "kind": "municipality",
+   "file": "flagmap/f/1beb01721de17ee9.webp",
+   "w": 500,
+   "h": 408,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Randaberg.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q492115",
+   "via": "Norwegian municipality number"
+  },
+  "no1130": {
+   "name": "Strand",
+   "kind": "municipality",
+   "file": "flagmap/f/e6b8ae5f7a09dd75.webp",
+   "w": 500,
+   "h": 406,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Strand.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48591",
+   "via": "Norwegian municipality number"
+  },
+  "no1133": {
+   "name": "Hjelmeland",
+   "kind": "municipality",
+   "file": "flagmap/f/1d700fb0c4313a4c.webp",
+   "w": 500,
+   "h": 415,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hjelmeland.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q250055",
+   "via": "Norwegian municipality number"
+  },
+  "no1134": {
+   "name": "Suldal",
+   "kind": "municipality",
+   "file": "flagmap/f/b7c47550fac88123.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Suldal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48577",
+   "via": "Norwegian municipality number"
+  },
+  "no1135": {
+   "name": "Sauda",
+   "kind": "municipality",
+   "file": "flagmap/f/e0c897986460c5f0.webp",
+   "w": 500,
+   "h": 396,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sauda.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q485297",
+   "via": "Norwegian municipality number"
+  },
+  "no1144": {
+   "name": "Kvitsøy",
+   "kind": "municipality",
+   "file": "flagmap/f/a2f574a8277cd855.webp",
+   "w": 500,
+   "h": 358,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kvits%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q494024",
+   "via": "Norwegian municipality number"
+  },
+  "no1145": {
+   "name": "Bokn",
+   "kind": "municipality",
+   "file": "flagmap/f/56ac5b907bcb9a10.webp",
+   "w": 500,
+   "h": 355,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bokn.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q489351",
+   "via": "Norwegian municipality number"
+  },
+  "no1146": {
+   "name": "Tysvær",
+   "kind": "municipality",
+   "file": "flagmap/f/7a46cc4c1da2bbb6.webp",
+   "w": 500,
+   "h": 664,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tysv%C3%A6r.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493977",
+   "via": "Norwegian municipality number"
+  },
+  "no1149": {
+   "name": "Karmøy",
+   "kind": "municipality",
+   "file": "flagmap/f/6966c0a4486c61ee.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Karm%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q483902",
+   "via": "Norwegian municipality number"
+  },
+  "no1151": {
+   "name": "Utsira",
+   "kind": "municipality",
+   "file": "flagmap/f/769be50307423068.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Utsira.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q499485",
+   "via": "Norwegian municipality number"
+  },
+  "no1160": {
+   "name": "Vindafjord",
+   "kind": "municipality",
+   "file": "flagmap/f/7973ccfad2170ade.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vindafjord.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q502197",
+   "via": "Norwegian municipality number"
+  },
+  "no1511": {
+   "name": "Vanylven",
+   "kind": "municipality",
+   "file": "flagmap/f/bc768e2ebd8c0de2.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vanylven.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493992",
+   "via": "Norwegian municipality number"
+  },
+  "no1514": {
+   "name": "Sande",
+   "kind": "municipality",
+   "file": "flagmap/f/6bfabf870999dc78.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sande_(M%C3%B8re_og_Romsdal).gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q501510",
+   "via": "Norwegian municipality number"
+  },
+  "no1515": {
+   "name": "Herøy",
+   "kind": "municipality",
+   "file": "flagmap/f/1869b4d2bc63e5d5.webp",
+   "w": 500,
+   "h": 574,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Her%C3%B8y_(M%C3%B8re_og_Romsdal).gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493762",
+   "via": "Norwegian municipality number"
+  },
+  "no1516": {
+   "name": "Ulstein",
+   "kind": "municipality",
+   "file": "flagmap/f/f981e422a64e53ec.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ulstein.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493961",
+   "via": "Norwegian municipality number"
+  },
+  "no1517": {
+   "name": "Hareid",
+   "kind": "municipality",
+   "file": "flagmap/f/a93b0e80bddeb269.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hareid.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q494029",
+   "via": "Norwegian municipality number"
+  },
+  "no1520": {
+   "name": "Ørsta",
+   "kind": "municipality",
+   "file": "flagmap/f/12b43b4fb4b6bd0e.webp",
+   "w": 500,
+   "h": 286,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%98rsta.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q156453",
+   "via": "Norwegian municipality number"
+  },
+  "no1525": {
+   "name": "Stranda",
+   "kind": "municipality",
+   "file": "flagmap/f/9413717234b79caf.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stranda.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48501",
+   "via": "Norwegian municipality number"
+  },
+  "no1528": {
+   "name": "Sykkylven",
+   "kind": "municipality",
+   "file": "flagmap/f/462c647a2d415783.webp",
+   "w": 500,
+   "h": 406,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sykkylven.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48508",
+   "via": "Norwegian municipality number"
+  },
+  "no1531": {
+   "name": "Sula",
+   "kind": "municipality",
+   "file": "flagmap/f/e2345a0628bf1907.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sula.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q507524",
+   "via": "Norwegian municipality number"
+  },
+  "no1532": {
+   "name": "Giske",
+   "kind": "municipality",
+   "file": "flagmap/f/15d53316b2dfb495.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Giske.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q494670",
+   "via": "Norwegian municipality number"
+  },
+  "no1535": {
+   "name": "Vestnes",
+   "kind": "municipality",
+   "file": "flagmap/f/8ce71eb9965a8b88.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vestnes.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488060",
+   "via": "Norwegian municipality number"
+  },
+  "no1539": {
+   "name": "Rauma",
+   "kind": "municipality",
+   "file": "flagmap/f/2ad4a3372ec6cb1a.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rauma.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q500205",
+   "via": "Norwegian municipality number"
+  },
+  "no1547": {
+   "name": "Aukra",
+   "kind": "municipality",
+   "file": "flagmap/f/89653089373c05bb.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Aukra.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q489342",
+   "via": "Norwegian municipality number"
+  },
+  "no1554": {
+   "name": "Averøy",
+   "kind": "municipality",
+   "file": "flagmap/f/acdb4661f99ce811.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Aver%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484111",
+   "via": "Norwegian municipality number"
+  },
+  "no1557": {
+   "name": "Gjemnes",
+   "kind": "municipality",
+   "file": "flagmap/f/0e94d1bd3838c188.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gjemnes.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493283",
+   "via": "Norwegian municipality number"
+  },
+  "no1560": {
+   "name": "Tingvoll",
+   "kind": "municipality",
+   "file": "flagmap/f/4ffc61bd90590e6a.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tingvoll.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488252",
+   "via": "Norwegian municipality number"
+  },
+  "no1563": {
+   "name": "Sunndal",
+   "kind": "municipality",
+   "file": "flagmap/f/1d9707f34c76cd59.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sunndal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48521",
+   "via": "Norwegian municipality number"
+  },
+  "no1566": {
+   "name": "Surnadal",
+   "kind": "municipality",
+   "file": "flagmap/f/f26ea19471707444.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Surnadal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48545",
+   "via": "Norwegian municipality number"
+  },
+  "no1573": {
+   "name": "Smøla",
+   "kind": "municipality",
+   "file": "flagmap/f/4ca7f60ad988473d.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sm%C3%B8la.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q483899",
+   "via": "Norwegian municipality number"
+  },
+  "no1576": {
+   "name": "Aure",
+   "kind": "municipality",
+   "file": "flagmap/f/7f7d097ed57ef66d.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Aure.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q499429",
+   "via": "Norwegian municipality number"
+  },
+  "no1580": {
+   "name": "Haram",
+   "kind": "municipality",
+   "file": "flagmap/f/b283e97531d4c0df.webp",
+   "w": 500,
+   "h": 466,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Haram.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q499575",
+   "via": "Norwegian municipality number"
+  },
+  "no1804": {
+   "name": "Bodø",
+   "kind": "municipality",
+   "file": "flagmap/f/211a6aa211c9b0d5.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bod%C3%B8.svg",
+   "licence": "Public domain",
+   "author": "Hallvard Trætteberg, vectorization by VulpesVulpes42",
+   "wikidata": "Q221119",
+   "via": "Norwegian municipality number"
+  },
+  "no1811": {
+   "name": "Bindal",
+   "kind": "municipality",
+   "file": "flagmap/f/eaefe558778868e8.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bindal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q489362",
+   "via": "Norwegian municipality number"
+  },
+  "no1812": {
+   "name": "Sømna",
+   "kind": "municipality",
+   "file": "flagmap/f/f88db3eafdf97731.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_S%C3%B8mna.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48610",
+   "via": "Norwegian municipality number"
+  },
+  "no1813": {
+   "name": "Brønnøy",
+   "kind": "municipality",
+   "file": "flagmap/f/6ed6f8d6930cc7bb.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Br%C3%B8nn%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q112855",
+   "via": "Norwegian municipality number"
+  },
+  "no1815": {
+   "name": "Vega",
+   "kind": "municipality",
+   "file": "flagmap/f/0380df64dd9dd201.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vega.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488375",
+   "via": "Norwegian municipality number"
+  },
+  "no1816": {
+   "name": "Vevelstad",
+   "kind": "municipality",
+   "file": "flagmap/f/5fe98237075efb1c.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vevelstad.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q494068",
+   "via": "Norwegian municipality number"
+  },
+  "no1818": {
+   "name": "Herøy",
+   "kind": "municipality",
+   "file": "flagmap/f/60018c2790e77c51.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Her%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493932",
+   "via": "Norwegian municipality number"
+  },
+  "no1820": {
+   "name": "Alstahaug",
+   "kind": "municipality",
+   "file": "flagmap/f/ff9718134928620e.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Alstahaug.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q217808",
+   "via": "Norwegian municipality number"
+  },
+  "no1822": {
+   "name": "Leirfjord",
+   "kind": "municipality",
+   "file": "flagmap/f/d31ee53f1d1dec33.webp",
+   "w": 500,
+   "h": 417,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Leirfjord.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48870",
+   "via": "Norwegian municipality number"
+  },
+  "no1824": {
+   "name": "Vefsn",
+   "kind": "municipality",
+   "file": "flagmap/f/3d3980df4bb68a07.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vefsn.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q503654",
+   "via": "Norwegian municipality number"
+  },
+  "no1825": {
+   "name": "Grane",
+   "kind": "municipality",
+   "file": "flagmap/f/db5dddb0839ad692.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Grane.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493758",
+   "via": "Norwegian municipality number"
+  },
+  "no1826": {
+   "name": "Aarborte - Hattfjelldal",
+   "kind": "municipality",
+   "file": "flagmap/f/1fe7939771e5f8bd.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hattfjelldal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488384",
+   "via": "Norwegian municipality number"
+  },
+  "no1827": {
+   "name": "Dønna",
+   "kind": "municipality",
+   "file": "flagmap/f/531fca3bb9dc8073.webp",
+   "w": 500,
+   "h": 406,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_D%C3%B8nna.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q489347",
+   "via": "Norwegian municipality number"
+  },
+  "no1828": {
+   "name": "Nesna",
+   "kind": "municipality",
+   "file": "flagmap/f/4a026ba5838e6ea2.webp",
+   "w": 500,
+   "h": 458,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nesna.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q494062",
+   "via": "Norwegian municipality number"
+  },
+  "no1832": {
+   "name": "Hemnes",
+   "kind": "municipality",
+   "file": "flagmap/f/28d021708757ac9c.webp",
+   "w": 500,
+   "h": 346,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hemnes.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488776",
+   "via": "Norwegian municipality number"
+  },
+  "no1833": {
+   "name": "Rana",
+   "kind": "municipality",
+   "file": "flagmap/f/e0037c22138ad44d.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rana.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484322",
+   "via": "Norwegian municipality number"
+  },
+  "no1834": {
+   "name": "Lurøy",
+   "kind": "municipality",
+   "file": "flagmap/f/eb034705d4a1ece2.webp",
+   "w": 500,
+   "h": 443,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lur%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48341",
+   "via": "Norwegian municipality number"
+  },
+  "no1835": {
+   "name": "Træna",
+   "kind": "municipality",
+   "file": "flagmap/f/86279c902d8db7e5.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tr%C3%A6na.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48620",
+   "via": "Norwegian municipality number"
+  },
+  "no1836": {
+   "name": "Rødøy",
+   "kind": "municipality",
+   "file": "flagmap/f/a4207e5c5ee3c1e1.webp",
+   "w": 500,
+   "h": 354,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_R%C3%B8d%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488046",
+   "via": "Norwegian municipality number"
+  },
+  "no1837": {
+   "name": "Meløy",
+   "kind": "municipality",
+   "file": "flagmap/f/7b38555a04182a02.webp",
+   "w": 500,
+   "h": 358,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mel%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48323",
+   "via": "Norwegian municipality number"
+  },
+  "no1838": {
+   "name": "Gildeskål",
+   "kind": "municipality",
+   "file": "flagmap/f/487adc70a533d9ce.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gildesk%C3%A5l.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484208",
+   "via": "Norwegian municipality number"
+  },
+  "no1840": {
+   "name": "Saltdal",
+   "kind": "municipality",
+   "file": "flagmap/f/0a9a946b23d60dd0.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Saltdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48880",
+   "via": "Norwegian municipality number"
+  },
+  "no1841": {
+   "name": "Fauske - Fuossko",
+   "kind": "municipality",
+   "file": "flagmap/f/c20aca2f0d348d33.webp",
+   "w": 500,
+   "h": 403,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Fauske.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48696",
+   "via": "Norwegian municipality number"
+  },
+  "no1845": {
+   "name": "Sørfold",
+   "kind": "municipality",
+   "file": "flagmap/f/ed10338b5f1bd57a.webp",
+   "w": 500,
+   "h": 356,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_S%C3%B8rfold.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484097",
+   "via": "Norwegian municipality number"
+  },
+  "no1848": {
+   "name": "Steigen",
+   "kind": "municipality",
+   "file": "flagmap/f/fe57aebb3c892f33.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Steigen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q494005",
+   "via": "Norwegian municipality number"
+  },
+  "no1851": {
+   "name": "Lødingen",
+   "kind": "municipality",
+   "file": "flagmap/f/fbcbba0ecd202180.webp",
+   "w": 500,
+   "h": 400,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_L%C3%B8dingen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484252",
+   "via": "Norwegian municipality number"
+  },
+  "no1853": {
+   "name": "Evenes - Evenášši",
+   "kind": "municipality",
+   "file": "flagmap/f/2f99908d4a104478.webp",
+   "w": 500,
+   "h": 358,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Evenes.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48897",
+   "via": "Norwegian municipality number"
+  },
+  "no1856": {
+   "name": "Røst",
+   "kind": "municipality",
+   "file": "flagmap/f/a0c6276ce5c367a3.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_R%C3%B8st.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q130048",
+   "via": "Norwegian municipality number"
+  },
+  "no1857": {
+   "name": "Værøy",
+   "kind": "municipality",
+   "file": "flagmap/f/229cfc11ec9e1f60.webp",
+   "w": 500,
+   "h": 750,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_V%C3%A6r%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48629",
+   "via": "Norwegian municipality number"
+  },
+  "no1859": {
+   "name": "Flakstad",
+   "kind": "municipality",
+   "file": "flagmap/f/f045905445dd48e8.webp",
+   "w": 500,
+   "h": 446,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Flakstad.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q494680",
+   "via": "Norwegian municipality number"
+  },
+  "no1860": {
+   "name": "Vestvågøy",
+   "kind": "municipality",
+   "file": "flagmap/f/e34e3a80988e5cf3.webp",
+   "w": 500,
+   "h": 574,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vestv%C3%A5g%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q507201",
+   "via": "Norwegian municipality number"
+  },
+  "no1865": {
+   "name": "Vågan",
+   "kind": "municipality",
+   "file": "flagmap/f/de586b2b90146d3c.webp",
+   "w": 500,
+   "h": 384,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_V%C3%A5gan.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q490246",
+   "via": "Norwegian municipality number"
+  },
+  "no1866": {
+   "name": "Hadsel",
+   "kind": "municipality",
+   "file": "flagmap/f/d6d7ba99d922451a.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hadsel.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "TheSecretPower",
+   "wikidata": "Q484043",
+   "via": "Norwegian municipality number"
+  },
+  "no1867": {
+   "name": "Bø",
+   "kind": "municipality",
+   "file": "flagmap/f/3c56958062d77a9b.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_B%C3%B8.svg",
+   "licence": "Public domain",
+   "author": "Burjkh",
+   "wikidata": "Q484012",
+   "via": "Norwegian municipality number"
+  },
+  "no1868": {
+   "name": "Øksnes",
+   "kind": "municipality",
+   "file": "flagmap/f/7ff85d620c95c876.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%98ksnes.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q308134",
+   "via": "Norwegian municipality number"
+  },
+  "no1870": {
+   "name": "Sortland - Suortá",
+   "kind": "municipality",
+   "file": "flagmap/f/f848eb5b3bce1d5d.webp",
+   "w": 500,
+   "h": 350,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sortland.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "TheSecretPower",
+   "wikidata": "Q48844",
+   "via": "Norwegian municipality number"
+  },
+  "no1871": {
+   "name": "Andøy",
+   "kind": "municipality",
+   "file": "flagmap/f/781c8b7247b36080.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_And%C3%B8y.svg",
+   "licence": "Public domain",
+   "author": "Original drawing by Hallvard Trætteberg, based on a…",
+   "wikidata": "Q113710",
+   "via": "Norwegian municipality number"
+  },
+  "no1874": {
+   "name": "Moskenes",
+   "kind": "municipality",
+   "file": "flagmap/f/3147b975ac814e9e.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Moskenes.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q487636",
+   "via": "Norwegian municipality number"
+  },
+  "no3101": {
+   "name": "Halden",
+   "kind": "municipality",
+   "file": "flagmap/f/9460fc47679c90b0.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Halden.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q109042",
+   "via": "Norwegian municipality number"
+  },
+  "no3103": {
+   "name": "Moss",
+   "kind": "municipality",
+   "file": "flagmap/f/f48d71c2977c7ed6.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rygge.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q109021",
+   "via": "Norwegian municipality number"
+  },
+  "no3105": {
+   "name": "Sarpsborg",
+   "kind": "municipality",
+   "file": "flagmap/f/8b0fbc4a08d1e0ba.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sarpsborg.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q108025",
+   "via": "Norwegian municipality number"
+  },
+  "no3107": {
+   "name": "Fredrikstad",
+   "kind": "municipality",
+   "file": "flagmap/f/a5b99096655f1455.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Fredrikstad.svg",
+   "licence": "Public domain",
+   "author": "Original design by Hallvard Trætteberg, vectorization of…",
+   "wikidata": "Q107135",
+   "via": "Norwegian municipality number"
+  },
+  "no3110": {
+   "name": "Hvaler",
+   "kind": "municipality",
+   "file": "flagmap/f/9592af3bce2c8e76.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hvaler.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488435",
+   "via": "Norwegian municipality number"
+  },
+  "no3112": {
+   "name": "Råde",
+   "kind": "municipality",
+   "file": "flagmap/f/743924a7fb6ec0da.webp",
+   "w": 500,
+   "h": 353,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_R%C3%A5de.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q483906",
+   "via": "Norwegian municipality number"
+  },
+  "no3114": {
+   "name": "Våler",
+   "kind": "municipality",
+   "file": "flagmap/f/b3de24a1b5feed33.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_V%C3%A5ler.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q499446",
+   "via": "Norwegian municipality number"
+  },
+  "no3116": {
+   "name": "Skiptvet",
+   "kind": "municipality",
+   "file": "flagmap/f/fe82faaddb35fcc7.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Skiptvet.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q156420",
+   "via": "Norwegian municipality number"
+  },
+  "no3120": {
+   "name": "Rakkestad",
+   "kind": "municipality",
+   "file": "flagmap/f/2fb9a846be701e4b.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rakkestad.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q483969",
+   "via": "Norwegian municipality number"
+  },
+  "no3122": {
+   "name": "Marker",
+   "kind": "municipality",
+   "file": "flagmap/f/6adc7e83d70cd6cd.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Marker.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q486736",
+   "via": "Norwegian municipality number"
+  },
+  "no3124": {
+   "name": "Aremark",
+   "kind": "municipality",
+   "file": "flagmap/f/aa3dd95c93b6135b.webp",
+   "w": 500,
+   "h": 460,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Aremark.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48393",
+   "via": "Norwegian municipality number"
+  },
+  "no3201": {
+   "name": "Bærum",
+   "kind": "municipality",
+   "file": "flagmap/f/76dda4327362265a.webp",
+   "w": 500,
+   "h": 595,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_B%C3%A6rum.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q57076",
+   "via": "Norwegian municipality number"
+  },
+  "no3212": {
+   "name": "Nesodden",
+   "kind": "municipality",
+   "file": "flagmap/f/d81cb306cdd91792.webp",
+   "w": 500,
+   "h": 400,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nesodden.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q57864",
+   "via": "Norwegian municipality number"
+  },
+  "no3214": {
+   "name": "Frogn",
+   "kind": "municipality",
+   "file": "flagmap/f/70424abd4c9be4cd.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Frogn.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q57083",
+   "via": "Norwegian municipality number"
+  },
+  "no3216": {
+   "name": "Vestby",
+   "kind": "municipality",
+   "file": "flagmap/f/0db24b24a4dfa29a.webp",
+   "w": 500,
+   "h": 358,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vestby.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q57918",
+   "via": "Norwegian municipality number"
+  },
+  "no3218": {
+   "name": "Ås",
+   "kind": "municipality",
+   "file": "flagmap/f/cf9bc0b0ad3df083.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_As.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q54062",
+   "via": "Norwegian municipality number"
+  },
+  "no3220": {
+   "name": "Enebakk",
+   "kind": "municipality",
+   "file": "flagmap/f/f049aa2fa9c0cb2f.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Enebakk.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q57081",
+   "via": "Norwegian municipality number"
+  },
+  "no3222": {
+   "name": "Lørenskog",
+   "kind": "municipality",
+   "file": "flagmap/f/ad96377497c0fada.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_L%C3%B8renskog.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q57860",
+   "via": "Norwegian municipality number"
+  },
+  "no3224": {
+   "name": "Rælingen",
+   "kind": "municipality",
+   "file": "flagmap/f/744baefe18d91ccd.webp",
+   "w": 500,
+   "h": 420,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_R%C3%A6lingen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q57870",
+   "via": "Norwegian municipality number"
+  },
+  "no3226": {
+   "name": "Aurskog-Høland",
+   "kind": "municipality",
+   "file": "flagmap/f/7af7e39e0703d038.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_R%C3%B8mskog.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q56915",
+   "via": "Norwegian municipality number"
+  },
+  "no3228": {
+   "name": "Nes",
+   "kind": "municipality",
+   "file": "flagmap/f/6e135b594948b853.webp",
+   "w": 500,
+   "h": 397,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nes.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488026",
+   "via": "Norwegian municipality number"
+  },
+  "no3230": {
+   "name": "Gjerdrum",
+   "kind": "municipality",
+   "file": "flagmap/f/c4ddeff2c7fda32c.webp",
+   "w": 500,
+   "h": 335,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gjerdrum.gif",
+   "licence": "Public domain",
+   "wikidata": "Q57084",
+   "via": "Norwegian municipality number"
+  },
+  "no3232": {
+   "name": "Nittedal",
+   "kind": "municipality",
+   "file": "flagmap/f/c5ea7e0260e7fc5a.webp",
+   "w": 500,
+   "h": 353,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nittedal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q57865",
+   "via": "Norwegian municipality number"
+  },
+  "no3234": {
+   "name": "Lunner",
+   "kind": "municipality",
+   "file": "flagmap/f/d811428de1b21768.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lunner.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488398",
+   "via": "Norwegian municipality number"
+  },
+  "no3236": {
+   "name": "Jevnaker",
+   "kind": "municipality",
+   "file": "flagmap/f/758e24b62724832d.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Jevnaker.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q486704",
+   "via": "Norwegian municipality number"
+  },
+  "no3238": {
+   "name": "Nannestad",
+   "kind": "municipality",
+   "file": "flagmap/f/96e7c44a5ce00d4b.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nannestad.gif",
+   "licence": "Public domain",
+   "wikidata": "Q57862",
+   "via": "Norwegian municipality number"
+  },
+  "no3240": {
+   "name": "Eidsvoll",
+   "kind": "municipality",
+   "file": "flagmap/f/0269beaf253ca3b4.webp",
+   "w": 500,
+   "h": 409,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Eidsvoll.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q57080",
+   "via": "Norwegian municipality number"
+  },
+  "no3242": {
+   "name": "Hurdal",
+   "kind": "municipality",
+   "file": "flagmap/f/2d255894aa1be7a2.webp",
+   "w": 500,
+   "h": 565,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hurdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q57858",
+   "via": "Norwegian municipality number"
+  },
+  "no3301": {
+   "name": "Drammen",
+   "kind": "municipality",
+   "file": "flagmap/f/7fac9c22f39d3511.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Drammen.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "TheSecretPower",
+   "wikidata": "Q26525",
+   "via": "Norwegian municipality number"
+  },
+  "no3303": {
+   "name": "Kongsberg",
+   "kind": "municipality",
+   "file": "flagmap/f/a6548e261aa57cf4.webp",
+   "w": 500,
+   "h": 383,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kongsberg.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q108988",
+   "via": "Norwegian municipality number"
+  },
+  "no3305": {
+   "name": "Ringerike",
+   "kind": "municipality",
+   "file": "flagmap/f/62619715610dfb5f.webp",
+   "w": 500,
+   "h": 441,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ringerike.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q110848",
+   "via": "Norwegian municipality number"
+  },
+  "no3310": {
+   "name": "Hole",
+   "kind": "municipality",
+   "file": "flagmap/f/8312ff5df55d21f5.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hole.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488622",
+   "via": "Norwegian municipality number"
+  },
+  "no3312": {
+   "name": "Lier",
+   "kind": "municipality",
+   "file": "flagmap/f/c83d9aa848eacd5b.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lier.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488607",
+   "via": "Norwegian municipality number"
+  },
+  "no3314": {
+   "name": "Øvre Eiker",
+   "kind": "municipality",
+   "file": "flagmap/f/7f664847fc4e8a57.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%98vre_Eiker.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q110311",
+   "via": "Norwegian municipality number"
+  },
+  "no3316": {
+   "name": "Modum",
+   "kind": "municipality",
+   "file": "flagmap/f/f1397be675b50f89.webp",
+   "w": 500,
+   "h": 532,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Modum.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484001",
+   "via": "Norwegian municipality number"
+  },
+  "no3318": {
+   "name": "Krødsherad",
+   "kind": "municipality",
+   "file": "flagmap/f/4b8eb0ad7caba3fb.webp",
+   "w": 500,
+   "h": 450,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kr%C3%B8dsherad.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48886",
+   "via": "Norwegian municipality number"
+  },
+  "no3320": {
+   "name": "Flå",
+   "kind": "municipality",
+   "file": "flagmap/f/314edec5cf44d852.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Fl%C3%A5.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q93703",
+   "via": "Norwegian municipality number"
+  },
+  "no3324": {
+   "name": "Gol",
+   "kind": "municipality",
+   "file": "flagmap/f/85ed0d40083d6578.webp",
+   "w": 500,
+   "h": 602,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gol.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493301",
+   "via": "Norwegian municipality number"
+  },
+  "no3326": {
+   "name": "Hemsedal",
+   "kind": "municipality",
+   "file": "flagmap/f/05c18ad59127aaf1.webp",
+   "w": 500,
+   "h": 446,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hemsedal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q497248",
+   "via": "Norwegian municipality number"
+  },
+  "no3328": {
+   "name": "Ål",
+   "kind": "municipality",
+   "file": "flagmap/f/0e6311ebb8d19ccf.webp",
+   "w": 500,
+   "h": 699,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%85l.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q113538",
+   "via": "Norwegian municipality number"
+  },
+  "no3330": {
+   "name": "Hol",
+   "kind": "municipality",
+   "file": "flagmap/f/50aecee9d1d657d5.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hol.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484057",
+   "via": "Norwegian municipality number"
+  },
+  "no3332": {
+   "name": "Sigdal",
+   "kind": "municipality",
+   "file": "flagmap/f/bea4fcdf7a116a1b.webp",
+   "w": 500,
+   "h": 321,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sigdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q486726",
+   "via": "Norwegian municipality number"
+  },
+  "no3334": {
+   "name": "Flesberg",
+   "kind": "municipality",
+   "file": "flagmap/f/2f96e6d738f56e30.webp",
+   "w": 500,
+   "h": 434,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Flesberg.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q93633",
+   "via": "Norwegian municipality number"
+  },
+  "no3336": {
+   "name": "Rollag",
+   "kind": "municipality",
+   "file": "flagmap/f/89d4604bb97a749d.webp",
+   "w": 500,
+   "h": 351,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rollag.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q483911",
+   "via": "Norwegian municipality number"
+  },
+  "no3403": {
+   "name": "Hamar",
+   "kind": "municipality",
+   "file": "flagmap/f/03e28281eeb126e8.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hamar.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "TheSecretPower",
+   "wikidata": "Q104400",
+   "via": "Norwegian municipality number"
+  },
+  "no3407": {
+   "name": "Gjøvik",
+   "kind": "municipality",
+   "file": "flagmap/f/804dfa42094e9e16.webp",
+   "w": 500,
+   "h": 556,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gj%C3%B8vik.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q108031",
+   "via": "Norwegian municipality number"
+  },
+  "no3411": {
+   "name": "Ringsaker",
+   "kind": "municipality",
+   "file": "flagmap/f/df2f6f9fc788eea9.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ringsaker.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q113466",
+   "via": "Norwegian municipality number"
+  },
+  "no3412": {
+   "name": "Løten",
+   "kind": "municipality",
+   "file": "flagmap/f/eeff102d3ca02944.webp",
+   "w": 500,
+   "h": 344,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_L%C3%B8ten.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488951",
+   "via": "Norwegian municipality number"
+  },
+  "no3413": {
+   "name": "Stange",
+   "kind": "municipality",
+   "file": "flagmap/f/11e3e69cb87ec182.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stange.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48542",
+   "via": "Norwegian municipality number"
+  },
+  "no3414": {
+   "name": "Nord-Odal",
+   "kind": "municipality",
+   "file": "flagmap/f/5d9334f3f7adfe89.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nord-Odal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484218",
+   "via": "Norwegian municipality number"
+  },
+  "no3415": {
+   "name": "Sør-Odal",
+   "kind": "municipality",
+   "file": "flagmap/f/bd483c4ace52b424.webp",
+   "w": 500,
+   "h": 400,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_S%C3%B8r-Odal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48615",
+   "via": "Norwegian municipality number"
+  },
+  "no3416": {
+   "name": "Eidskog",
+   "kind": "municipality",
+   "file": "flagmap/f/b7ebe24eabba09d8.webp",
+   "w": 500,
+   "h": 616,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Eidskog.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48913",
+   "via": "Norwegian municipality number"
+  },
+  "no3417": {
+   "name": "Grue",
+   "kind": "municipality",
+   "file": "flagmap/f/c0ff4f451db7c8b4.webp",
+   "w": 500,
+   "h": 450,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Grue.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488783",
+   "via": "Norwegian municipality number"
+  },
+  "no3418": {
+   "name": "Åsnes",
+   "kind": "municipality",
+   "file": "flagmap/f/25a1f41a5b60decd.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%85snes.gif",
+   "licence": "Public domain",
+   "author": "Jan Oskar Engene",
+   "wikidata": "Q48769",
+   "via": "Norwegian municipality number"
+  },
+  "no3419": {
+   "name": "Våler",
+   "kind": "municipality",
+   "file": "flagmap/f/2b2a5b2d829207db.webp",
+   "w": 500,
+   "h": 382,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_V%C3%A5ler_(Innlandet).gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q501413",
+   "via": "Norwegian municipality number"
+  },
+  "no3420": {
+   "name": "Elverum",
+   "kind": "municipality",
+   "file": "flagmap/f/01f68c5334fd080c.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Elverum.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q109140",
+   "via": "Norwegian municipality number"
+  },
+  "no3421": {
+   "name": "Trysil",
+   "kind": "municipality",
+   "file": "flagmap/f/0a3b3c1f7db3110e.webp",
+   "w": 500,
+   "h": 328,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Trysil.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48529",
+   "via": "Norwegian municipality number"
+  },
+  "no3422": {
+   "name": "Åmot",
+   "kind": "municipality",
+   "file": "flagmap/f/b22b2ced63a8a9d3.webp",
+   "w": 500,
+   "h": 676,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%85mot.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q271063",
+   "via": "Norwegian municipality number"
+  },
+  "no3423": {
+   "name": "Stor-Elvdal",
+   "kind": "municipality",
+   "file": "flagmap/f/1702a57937bb1a80.webp",
+   "w": 500,
+   "h": 352,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stor-Elvdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48526",
+   "via": "Norwegian municipality number"
+  },
+  "no3424": {
+   "name": "Rendalen",
+   "kind": "municipality",
+   "file": "flagmap/f/ff75a7031d1299e2.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rendalen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488229",
+   "via": "Norwegian municipality number"
+  },
+  "no3425": {
+   "name": "Engerdal",
+   "kind": "municipality",
+   "file": "flagmap/f/d4fc2132248696f5.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Engerdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48909",
+   "via": "Norwegian municipality number"
+  },
+  "no3426": {
+   "name": "Tolga",
+   "kind": "municipality",
+   "file": "flagmap/f/62c98f926e6646d6.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tolga.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q507549",
+   "via": "Norwegian municipality number"
+  },
+  "no3427": {
+   "name": "Tynset",
+   "kind": "municipality",
+   "file": "flagmap/f/a2213999b1138274.webp",
+   "w": 500,
+   "h": 348,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tynset.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488779",
+   "via": "Norwegian municipality number"
+  },
+  "no3428": {
+   "name": "Alvdal",
+   "kind": "municipality",
+   "file": "flagmap/f/15fdd09a51907069.webp",
+   "w": 500,
+   "h": 393,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Alvdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48723",
+   "via": "Norwegian municipality number"
+  },
+  "no3429": {
+   "name": "Folldal",
+   "kind": "municipality",
+   "file": "flagmap/f/612bf3fb954b804b.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Folldal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484064",
+   "via": "Norwegian municipality number"
+  },
+  "no3430": {
+   "name": "Os",
+   "kind": "municipality",
+   "file": "flagmap/f/177a3f08a8512feb.webp",
+   "w": 500,
+   "h": 415,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Os.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q507562",
+   "via": "Norwegian municipality number"
+  },
+  "no3431": {
+   "name": "Dovre",
+   "kind": "municipality",
+   "file": "flagmap/f/d04010b72c01a9ae.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dovre.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q486677",
+   "via": "Norwegian municipality number"
+  },
+  "no3432": {
+   "name": "Lesja",
+   "kind": "municipality",
+   "file": "flagmap/f/a02c7fd4ba40ae75.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lesja.svg",
+   "licence": "CC0",
+   "author": "HapHaxion",
+   "wikidata": "Q488405",
+   "via": "Norwegian municipality number"
+  },
+  "no3433": {
+   "name": "Skjåk",
+   "kind": "municipality",
+   "file": "flagmap/f/aa24fe32f84c43f3.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Skj%C3%A5k.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484116",
+   "via": "Norwegian municipality number"
+  },
+  "no3434": {
+   "name": "Lom",
+   "kind": "municipality",
+   "file": "flagmap/f/1c9c3dc70180b914.webp",
+   "w": 500,
+   "h": 358,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lom.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488395",
+   "via": "Norwegian municipality number"
+  },
+  "no3435": {
+   "name": "Vågå",
+   "kind": "municipality",
+   "file": "flagmap/f/6c948bd641474261.webp",
+   "w": 500,
+   "h": 346,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_V%C3%A5g%C3%A5.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q113438",
+   "via": "Norwegian municipality number"
+  },
+  "no3436": {
+   "name": "Nord-Fron",
+   "kind": "municipality",
+   "file": "flagmap/f/26da02b0834068de.webp",
+   "w": 500,
+   "h": 379,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nord-Fron.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488401",
+   "via": "Norwegian municipality number"
+  },
+  "no3438": {
+   "name": "Sør-Fron",
+   "kind": "municipality",
+   "file": "flagmap/f/60d6228693188a58.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_S%C3%B8r-Fron.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488054",
+   "via": "Norwegian municipality number"
+  },
+  "no3439": {
+   "name": "Ringebu",
+   "kind": "municipality",
+   "file": "flagmap/f/b43498c04e960b3f.webp",
+   "w": 500,
+   "h": 715,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ringebu.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48637",
+   "via": "Norwegian municipality number"
+  },
+  "no3440": {
+   "name": "Øyer",
+   "kind": "municipality",
+   "file": "flagmap/f/fc6132cc1140f581.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%98yer.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q316779",
+   "via": "Norwegian municipality number"
+  },
+  "no3441": {
+   "name": "Gausdal",
+   "kind": "municipality",
+   "file": "flagmap/f/6dfd5ac0369fbd41.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gausdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q486713",
+   "via": "Norwegian municipality number"
+  },
+  "no3442": {
+   "name": "Østre Toten",
+   "kind": "municipality",
+   "file": "flagmap/f/0f043a7604d82388.webp",
+   "w": 500,
+   "h": 424,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%98stre_Toten.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q308420",
+   "via": "Norwegian municipality number"
+  },
+  "no3443": {
+   "name": "Vestre Toten",
+   "kind": "municipality",
+   "file": "flagmap/f/1f292ac32b78f7f3.webp",
+   "w": 500,
+   "h": 630,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vestre_Toten.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48717",
+   "via": "Norwegian municipality number"
+  },
+  "no3446": {
+   "name": "Gran",
+   "kind": "municipality",
+   "file": "flagmap/f/62b87ce09b3dcab1.webp",
+   "w": 500,
+   "h": 406,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gran.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q501518",
+   "via": "Norwegian municipality number"
+  },
+  "no3447": {
+   "name": "Søndre Land",
+   "kind": "municipality",
+   "file": "flagmap/f/3638950ddf2cbd65.webp",
+   "w": 500,
+   "h": 351,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_S%C3%B8ndre_Land.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484093",
+   "via": "Norwegian municipality number"
+  },
+  "no3448": {
+   "name": "Nordre Land",
+   "kind": "municipality",
+   "file": "flagmap/f/f40692e9424adf09.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nordre_Land.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q486741",
+   "via": "Norwegian municipality number"
+  },
+  "no3449": {
+   "name": "Sør-Aurdal",
+   "kind": "municipality",
+   "file": "flagmap/f/f31965b73d143575.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_S%C3%B8r-Aurdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48414",
+   "via": "Norwegian municipality number"
+  },
+  "no3450": {
+   "name": "Etnedal",
+   "kind": "municipality",
+   "file": "flagmap/f/75c1f7b57704899f.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Etnedal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488049",
+   "via": "Norwegian municipality number"
+  },
+  "no3451": {
+   "name": "Nord-Aurdal",
+   "kind": "municipality",
+   "file": "flagmap/f/ce3249bfd433fb2f.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nord-Aurdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484074",
+   "via": "Norwegian municipality number"
+  },
+  "no3452": {
+   "name": "Vestre Slidre",
+   "kind": "municipality",
+   "file": "flagmap/f/1686c549db8623f0.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vestre_Slidre.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488439",
+   "via": "Norwegian municipality number"
+  },
+  "no3453": {
+   "name": "Øystre Slidre",
+   "kind": "municipality",
+   "file": "flagmap/f/d3abf1faccd247b7.webp",
+   "w": 500,
+   "h": 371,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%98ystre_Slidre.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q329894",
+   "via": "Norwegian municipality number"
+  },
+  "no3454": {
+   "name": "Vang",
+   "kind": "municipality",
+   "file": "flagmap/f/f11dbb7bb7bdf31c.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vang.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q503637",
+   "via": "Norwegian municipality number"
+  },
+  "no3907": {
+   "name": "Sandefjord",
+   "kind": "municipality",
+   "file": "flagmap/f/2884838186b34bb5.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sandefjord.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "TheSecretPower",
+   "wikidata": "Q109005",
+   "via": "Norwegian municipality number"
+  },
+  "no3909": {
+   "name": "Larvik",
+   "kind": "municipality",
+   "file": "flagmap/f/f8569773836f0d88.webp",
+   "w": 500,
+   "h": 353,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Larvik.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q156125",
+   "via": "Norwegian municipality number"
+  },
+  "no4005": {
+   "name": "Notodden",
+   "kind": "municipality",
+   "file": "flagmap/f/5d05fc5b987420fd.webp",
+   "w": 500,
+   "h": 450,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Notodden.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2326",
+   "via": "Norwegian municipality number"
+  },
+  "no4010": {
+   "name": "Siljan",
+   "kind": "municipality",
+   "file": "flagmap/f/1807a89bcfbde1a0.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Siljan.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2308",
+   "via": "Norwegian municipality number"
+  },
+  "no4012": {
+   "name": "Bamble",
+   "kind": "municipality",
+   "file": "flagmap/f/b514090ad877ef0b.webp",
+   "w": 500,
+   "h": 351,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bamble.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484052",
+   "via": "Norwegian municipality number"
+  },
+  "no4014": {
+   "name": "Kragerø",
+   "kind": "municipality",
+   "file": "flagmap/f/5dfced8e88b6c2f3.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Krager%C3%B8.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2372",
+   "via": "Norwegian municipality number"
+  },
+  "no4016": {
+   "name": "Drangedal",
+   "kind": "municipality",
+   "file": "flagmap/f/9f00a81aa2b222b3.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Drangedal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2367",
+   "via": "Norwegian municipality number"
+  },
+  "no4018": {
+   "name": "Nome",
+   "kind": "municipality",
+   "file": "flagmap/f/fe9dab3dbfedf010.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nome.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2375",
+   "via": "Norwegian municipality number"
+  },
+  "no4022": {
+   "name": "Seljord",
+   "kind": "municipality",
+   "file": "flagmap/f/fd0094ce05791689.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Seljord.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2236",
+   "via": "Norwegian municipality number"
+  },
+  "no4024": {
+   "name": "Hjartdal",
+   "kind": "municipality",
+   "file": "flagmap/f/27f1e342021160f7.webp",
+   "w": 500,
+   "h": 462,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hjartdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2354",
+   "via": "Norwegian municipality number"
+  },
+  "no4026": {
+   "name": "Tinn",
+   "kind": "municipality",
+   "file": "flagmap/f/2c57572fd0fd395b.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tinn.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2365",
+   "via": "Norwegian municipality number"
+  },
+  "no4028": {
+   "name": "Kviteseid",
+   "kind": "municipality",
+   "file": "flagmap/f/aeeb9f65cfcbec39.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kviteseid.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2232",
+   "via": "Norwegian municipality number"
+  },
+  "no4030": {
+   "name": "Nissedal",
+   "kind": "municipality",
+   "file": "flagmap/f/0d3e0371e86510b6.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nissedal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2229",
+   "via": "Norwegian municipality number"
+  },
+  "no4032": {
+   "name": "Fyresdal",
+   "kind": "municipality",
+   "file": "flagmap/f/8c8e58c2f2a1683e.webp",
+   "w": 500,
+   "h": 556,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Fyresdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q1881",
+   "via": "Norwegian municipality number"
+  },
+  "no4034": {
+   "name": "Tokke",
+   "kind": "municipality",
+   "file": "flagmap/f/c9b513e892fffb59.webp",
+   "w": 500,
+   "h": 399,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tokke.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2241",
+   "via": "Norwegian municipality number"
+  },
+  "no4036": {
+   "name": "Vinje",
+   "kind": "municipality",
+   "file": "flagmap/f/30d67b19d740fe82.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vinje.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2245",
+   "via": "Norwegian municipality number"
+  },
+  "no4201": {
+   "name": "Risør",
+   "kind": "municipality",
+   "file": "flagmap/f/7a67403c45c6f540.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ris%C3%B8r.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "TheSecretPower",
+   "wikidata": "Q90595",
+   "via": "Norwegian municipality number"
+  },
+  "no4204": {
+   "name": "Kristiansand",
+   "kind": "municipality",
+   "file": "flagmap/f/689ceba0f10b9e82.webp",
+   "w": 500,
+   "h": 378,
+   "commons": "https://commons.wikimedia.org/wiki/File:Former_flag_of_Kristiansand.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "TheSecretPower",
+   "wikidata": "Q2415",
+   "via": "Norwegian municipality number"
+  },
+  "no4205": {
+   "name": "Lindesnes",
+   "kind": "municipality",
+   "file": "flagmap/f/91dab3297501e0d6.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lindesnes.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q80571266",
+   "via": "Norwegian municipality number"
+  },
+  "no4211": {
+   "name": "Gjerstad",
+   "kind": "municipality",
+   "file": "flagmap/f/4beeebc1083fef12.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gjerstad.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q88813",
+   "via": "Norwegian municipality number"
+  },
+  "no4212": {
+   "name": "Vegårshei",
+   "kind": "municipality",
+   "file": "flagmap/f/a11d70b4106c9925.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Veg%C3%A5rshei.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q90600",
+   "via": "Norwegian municipality number"
+  },
+  "no4213": {
+   "name": "Tvedestrand",
+   "kind": "municipality",
+   "file": "flagmap/f/ef5024e7fc984178.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tvedestrand.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q90597",
+   "via": "Norwegian municipality number"
+  },
+  "no4214": {
+   "name": "Froland",
+   "kind": "municipality",
+   "file": "flagmap/f/7d3e9f6e97a02e0b.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Froland.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q88810",
+   "via": "Norwegian municipality number"
+  },
+  "no4215": {
+   "name": "Lillesand",
+   "kind": "municipality",
+   "file": "flagmap/f/ff8cbfdb3527210c.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lillesand.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q90593",
+   "via": "Norwegian municipality number"
+  },
+  "no4216": {
+   "name": "Birkenes",
+   "kind": "municipality",
+   "file": "flagmap/f/9f32661894b7790e.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Birkenes.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q88802",
+   "via": "Norwegian municipality number"
+  },
+  "no4217": {
+   "name": "Åmli",
+   "kind": "municipality",
+   "file": "flagmap/f/aed374b0fc6e68c7.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%85mli.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q90601",
+   "via": "Norwegian municipality number"
+  },
+  "no4218": {
+   "name": "Iveland",
+   "kind": "municipality",
+   "file": "flagmap/f/8f472f903ec87298.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Iveland.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q90592",
+   "via": "Norwegian municipality number"
+  },
+  "no4219": {
+   "name": "Evje og Hornnes",
+   "kind": "municipality",
+   "file": "flagmap/f/fb0d2eaf23b638f1.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Evje_og_Hornnes.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q88808",
+   "via": "Norwegian municipality number"
+  },
+  "no4220": {
+   "name": "Bygland",
+   "kind": "municipality",
+   "file": "flagmap/f/1774f6ffae8bcdf8.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bygland.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q88804",
+   "via": "Norwegian municipality number"
+  },
+  "no4221": {
+   "name": "Valle",
+   "kind": "municipality",
+   "file": "flagmap/f/9fa324c65fc8a122.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Valle.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q90598",
+   "via": "Norwegian municipality number"
+  },
+  "no4222": {
+   "name": "Bykle",
+   "kind": "municipality",
+   "file": "flagmap/f/7a67a979e6edd8fa.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bykle.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q88806",
+   "via": "Norwegian municipality number"
+  },
+  "no4224": {
+   "name": "Åseral",
+   "kind": "municipality",
+   "file": "flagmap/f/804d281de7467b5f.webp",
+   "w": 500,
+   "h": 437,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%85seral.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q271275",
+   "via": "Norwegian municipality number"
+  },
+  "no4226": {
+   "name": "Hægebostad",
+   "kind": "municipality",
+   "file": "flagmap/f/0fd37982c908a2af.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_H%C3%A6gebostad.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488962",
+   "via": "Norwegian municipality number"
+  },
+  "no4227": {
+   "name": "Kvinesdal",
+   "kind": "municipality",
+   "file": "flagmap/f/9af9466d18ef5df3.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kvinesdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488747",
+   "via": "Norwegian municipality number"
+  },
+  "no4228": {
+   "name": "Sirdal",
+   "kind": "municipality",
+   "file": "flagmap/f/a2adbf25357ad418.webp",
+   "w": 500,
+   "h": 393,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sirdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q281835",
+   "via": "Norwegian municipality number"
+  },
+  "no4601": {
+   "name": "Bergen",
+   "kind": "municipality",
+   "file": "flagmap/f/e7786fcd6fa44487.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bergen,_Norway.svg",
+   "licence": "Public domain",
+   "author": "Finn Berner / Christian Koren Wiberg",
+   "wikidata": "Q10428388",
+   "via": "Norwegian municipality number"
+  },
+  "no4611": {
+   "name": "Etne",
+   "kind": "municipality",
+   "file": "flagmap/f/5eb7ed13b9a03717.webp",
+   "w": 500,
+   "h": 409,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Etne.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48782",
+   "via": "Norwegian municipality number"
+  },
+  "no4612": {
+   "name": "Sveio",
+   "kind": "municipality",
+   "file": "flagmap/f/67703ce364cd0027.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sveio.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48518",
+   "via": "Norwegian municipality number"
+  },
+  "no4613": {
+   "name": "Bømlo",
+   "kind": "municipality",
+   "file": "flagmap/f/a694b1f5619c336b.webp",
+   "w": 500,
+   "h": 409,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_B%C3%B8mlo.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q113552",
+   "via": "Norwegian municipality number"
+  },
+  "no4614": {
+   "name": "Stord",
+   "kind": "municipality",
+   "file": "flagmap/f/b27adfad33b11285.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stord.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Adriannicolai07",
+   "wikidata": "Q485253",
+   "via": "Norwegian municipality number"
+  },
+  "no4617": {
+   "name": "Kvinnherad",
+   "kind": "municipality",
+   "file": "flagmap/f/2c82eef669eba4f5.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kvinnherad.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484070",
+   "via": "Norwegian municipality number"
+  },
+  "no4619": {
+   "name": "Eidfjord",
+   "kind": "municipality",
+   "file": "flagmap/f/3767193276740b26.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Eidfjord.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q483977",
+   "via": "Norwegian municipality number"
+  },
+  "no4620": {
+   "name": "Ulvik",
+   "kind": "municipality",
+   "file": "flagmap/f/364251116ff907e1.webp",
+   "w": 500,
+   "h": 386,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ulvik.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q487711",
+   "via": "Norwegian municipality number"
+  },
+  "no4622": {
+   "name": "Kvam",
+   "kind": "municipality",
+   "file": "flagmap/f/66619dca46d731d6.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kvam.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q487529",
+   "via": "Norwegian municipality number"
+  },
+  "no4623": {
+   "name": "Samnanger",
+   "kind": "municipality",
+   "file": "flagmap/f/3c423c499f9fc25e.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Samnanger.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488234",
+   "via": "Norwegian municipality number"
+  },
+  "no4625": {
+   "name": "Austevoll",
+   "kind": "municipality",
+   "file": "flagmap/f/7374707cd4a82969.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Austevoll.gif",
+   "licence": "Public domain",
+   "author": "The original uploader was Oro2 at English Wikipedia .",
+   "wikidata": "Q484008",
+   "via": "Norwegian municipality number"
+  },
+  "no4626": {
+   "name": "Øygarden",
+   "kind": "municipality",
+   "file": "flagmap/f/baf92d6f72b38437.webp",
+   "w": 500,
+   "h": 339,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sund.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q63644915",
+   "via": "Norwegian municipality number"
+  },
+  "no4628": {
+   "name": "Vaksdal",
+   "kind": "municipality",
+   "file": "flagmap/f/8d524bcee11c862e.webp",
+   "w": 500,
+   "h": 674,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vaksdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48928",
+   "via": "Norwegian municipality number"
+  },
+  "no4629": {
+   "name": "Modalen",
+   "kind": "municipality",
+   "file": "flagmap/f/441318ef5d540016.webp",
+   "w": 500,
+   "h": 374,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Modalen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q202605",
+   "via": "Norwegian municipality number"
+  },
+  "no4630": {
+   "name": "Osterøy",
+   "kind": "municipality",
+   "file": "flagmap/f/e4ed7beba9097feb.webp",
+   "w": 500,
+   "h": 343,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Oster%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488067",
+   "via": "Norwegian municipality number"
+  },
+  "no4632": {
+   "name": "Austrheim",
+   "kind": "municipality",
+   "file": "flagmap/f/35c13f98002e96df.webp",
+   "w": 500,
+   "h": 657,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Austrheim.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484080",
+   "via": "Norwegian municipality number"
+  },
+  "no4633": {
+   "name": "Fedje",
+   "kind": "municipality",
+   "file": "flagmap/f/2cff39692034ecef.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Fedje.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484213",
+   "via": "Norwegian municipality number"
+  },
+  "no4634": {
+   "name": "Masfjorden",
+   "kind": "municipality",
+   "file": "flagmap/f/200a08a594df9290.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Masfjorden.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48299",
+   "via": "Norwegian municipality number"
+  },
+  "no4635": {
+   "name": "Gulen",
+   "kind": "municipality",
+   "file": "flagmap/f/74853ff0896f9af4.webp",
+   "w": 500,
+   "h": 344,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gulen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q217793",
+   "via": "Norwegian municipality number"
+  },
+  "no4636": {
+   "name": "Solund",
+   "kind": "municipality",
+   "file": "flagmap/f/6fef781577fda38b.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Solund.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48647",
+   "via": "Norwegian municipality number"
+  },
+  "no4637": {
+   "name": "Hyllestad",
+   "kind": "municipality",
+   "file": "flagmap/f/f30071c761f56a2b.webp",
+   "w": 500,
+   "h": 637,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hyllestad.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q494037",
+   "via": "Norwegian municipality number"
+  },
+  "no4638": {
+   "name": "Høyanger",
+   "kind": "municipality",
+   "file": "flagmap/f/7b4e94dc357b1579.webp",
+   "w": 500,
+   "h": 657,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_H%C3%B8yanger.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q113720",
+   "via": "Norwegian municipality number"
+  },
+  "no4639": {
+   "name": "Vik",
+   "kind": "municipality",
+   "file": "flagmap/f/e86400c02ff481d0.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vik.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q303521",
+   "via": "Norwegian municipality number"
+  },
+  "no4641": {
+   "name": "Aurland",
+   "kind": "municipality",
+   "file": "flagmap/f/0a738d84869fbfe5.webp",
+   "w": 500,
+   "h": 653,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Aurland.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q486700",
+   "via": "Norwegian municipality number"
+  },
+  "no4642": {
+   "name": "Lærdal",
+   "kind": "municipality",
+   "file": "flagmap/f/5462bc6a553d2f00.webp",
+   "w": 500,
+   "h": 625,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_L%C3%A6rdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488975",
+   "via": "Norwegian municipality number"
+  },
+  "no4643": {
+   "name": "Årdal",
+   "kind": "municipality",
+   "file": "flagmap/f/45aa6202829521e3.webp",
+   "w": 500,
+   "h": 408,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%85rdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q271140",
+   "via": "Norwegian municipality number"
+  },
+  "no4644": {
+   "name": "Luster",
+   "kind": "municipality",
+   "file": "flagmap/f/d60a8102e1f23aab.webp",
+   "w": 500,
+   "h": 681,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Luster.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q503612",
+   "via": "Norwegian municipality number"
+  },
+  "no4645": {
+   "name": "Askvoll",
+   "kind": "municipality",
+   "file": "flagmap/f/fc70fe74c3b0ae83.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Askvoll.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q504817",
+   "via": "Norwegian municipality number"
+  },
+  "no4646": {
+   "name": "Fjaler",
+   "kind": "municipality",
+   "file": "flagmap/f/0388487097e4b0cd.webp",
+   "w": 500,
+   "h": 632,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Fjaler.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q499397",
+   "via": "Norwegian municipality number"
+  },
+  "no4648": {
+   "name": "Bremanger",
+   "kind": "municipality",
+   "file": "flagmap/f/7dc13b6f6b51e58e.webp",
+   "w": 500,
+   "h": 611,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bremanger.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q499455",
+   "via": "Norwegian municipality number"
+  },
+  "no4650": {
+   "name": "Gloppen",
+   "kind": "municipality",
+   "file": "flagmap/f/cd8f9965b8e70859.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gloppen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q383492",
+   "via": "Norwegian municipality number"
+  },
+  "no4651": {
+   "name": "Stryn",
+   "kind": "municipality",
+   "file": "flagmap/f/633a33a9b9c66ce6.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stryn.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q5223",
+   "via": "Norwegian municipality number"
+  },
+  "no5001": {
+   "name": "Trondheim - Tråante",
+   "kind": "municipality",
+   "file": "flagmap/f/fb673f0f4c4e1e2b.webp",
+   "w": 500,
+   "h": 356,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Trondheim.svg",
+   "licence": "Public domain",
+   "author": "Original drawing by Arne E. Holm . Digital vector file by…",
+   "wikidata": "Q1324436",
+   "via": "Norwegian municipality number"
+  },
+  "no5014": {
+   "name": "Frøya",
+   "kind": "municipality",
+   "file": "flagmap/f/51eb620c542a4e11.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Fr%C3%B8ya.svg",
+   "licence": "Public domain",
+   "author": "Inge Vector: Lirion",
+   "wikidata": "Q484119",
+   "via": "Norwegian municipality number"
+  },
+  "no5020": {
+   "name": "Osen",
+   "kind": "municipality",
+   "file": "flagmap/f/1ef33d105d998662.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Osen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484257",
+   "via": "Norwegian municipality number"
+  },
+  "no5021": {
+   "name": "Oppdal",
+   "kind": "municipality",
+   "file": "flagmap/f/bc6423e55f6c8ad2.webp",
+   "w": 500,
+   "h": 380,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Oppdal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q113595",
+   "via": "Norwegian municipality number"
+  },
+  "no5022": {
+   "name": "Rennebu",
+   "kind": "municipality",
+   "file": "flagmap/f/d715e477a994b2fc.webp",
+   "w": 500,
+   "h": 414,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rennebu.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488124",
+   "via": "Norwegian municipality number"
+  },
+  "no5026": {
+   "name": "Holtålen",
+   "kind": "municipality",
+   "file": "flagmap/f/3b1cbe7045c9109b.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Holt%C3%A5len.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484084",
+   "via": "Norwegian municipality number"
+  },
+  "no5027": {
+   "name": "Midtre Gauldal",
+   "kind": "municipality",
+   "file": "flagmap/f/198a45187cba0a16.webp",
+   "w": 500,
+   "h": 415,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Midtre_Gauldal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q492244",
+   "via": "Norwegian municipality number"
+  },
+  "no5028": {
+   "name": "Melhus",
+   "kind": "municipality",
+   "file": "flagmap/f/58426a97bb20460d.webp",
+   "w": 500,
+   "h": 316,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Melhus.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488762",
+   "via": "Norwegian municipality number"
+  },
+  "no5029": {
+   "name": "Skaun",
+   "kind": "municipality",
+   "file": "flagmap/f/e2a3112550f7171b.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Skaun.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q500186",
+   "via": "Norwegian municipality number"
+  },
+  "no5031": {
+   "name": "Malvik",
+   "kind": "municipality",
+   "file": "flagmap/f/8832d5535c162086.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Malvik.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493988",
+   "via": "Norwegian municipality number"
+  },
+  "no5032": {
+   "name": "Selbu",
+   "kind": "municipality",
+   "file": "flagmap/f/509b34238ee5021a.webp",
+   "w": 500,
+   "h": 417,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Selbu.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q492209",
+   "via": "Norwegian municipality number"
+  },
+  "no5033": {
+   "name": "Tydal",
+   "kind": "municipality",
+   "file": "flagmap/f/f2bd2b6c4573fbc6.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tydal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q494053",
+   "via": "Norwegian municipality number"
+  },
+  "no5034": {
+   "name": "Meråker",
+   "kind": "municipality",
+   "file": "flagmap/f/805900c479b14e3e.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mer%C3%A5ker.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48732",
+   "via": "Norwegian municipality number"
+  },
+  "no5035": {
+   "name": "Stjørdal",
+   "kind": "municipality",
+   "file": "flagmap/f/844f4f83f887a7e3.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stj%C3%B8rdal.png",
+   "licence": "Public domain",
+   "author": "Lwarrenwiki",
+   "wikidata": "Q217802",
+   "via": "Norwegian municipality number"
+  },
+  "no5036": {
+   "name": "Frosta",
+   "kind": "municipality",
+   "file": "flagmap/f/c7a950fb8fcc72fb.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Frosta.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q489374",
+   "via": "Norwegian municipality number"
+  },
+  "no5038": {
+   "name": "Verdal",
+   "kind": "municipality",
+   "file": "flagmap/f/fb7a328369c1796b.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Verdal.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "TheSecretPower",
+   "wikidata": "Q503660",
+   "via": "Norwegian municipality number"
+  },
+  "no5041": {
+   "name": "Snåase - Snåsa",
+   "kind": "municipality",
+   "file": "flagmap/f/4b38a260dc613c25.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sn%C3%A5sa.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493846",
+   "via": "Norwegian municipality number"
+  },
+  "no5042": {
+   "name": "Lierne",
+   "kind": "municipality",
+   "file": "flagmap/f/ec721818d7285aac.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lierne.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493999",
+   "via": "Norwegian municipality number"
+  },
+  "no5043": {
+   "name": "Raarvihke - Røyrvik",
+   "kind": "municipality",
+   "file": "flagmap/f/07185b4543b45952.webp",
+   "w": 500,
+   "h": 344,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_R%C3%B8yrvik.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q484088",
+   "via": "Norwegian municipality number"
+  },
+  "no5044": {
+   "name": "Namsskogan",
+   "kind": "municipality",
+   "file": "flagmap/f/a319820621d47407.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Namsskogan.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493996",
+   "via": "Norwegian municipality number"
+  },
+  "no5045": {
+   "name": "Grong",
+   "kind": "municipality",
+   "file": "flagmap/f/bb02aad6a4c57ea2.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Grong.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q258084",
+   "via": "Norwegian municipality number"
+  },
+  "no5046": {
+   "name": "Høylandet",
+   "kind": "municipality",
+   "file": "flagmap/f/b452b5e17f120c5f.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_H%C3%B8ylandet.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q162144",
+   "via": "Norwegian municipality number"
+  },
+  "no5047": {
+   "name": "Overhalla",
+   "kind": "municipality",
+   "file": "flagmap/f/f12d3385cbebd49c.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Overhalla.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q499761",
+   "via": "Norwegian municipality number"
+  },
+  "no5049": {
+   "name": "Flatanger",
+   "kind": "municipality",
+   "file": "flagmap/f/97f573383709d39b.webp",
+   "w": 500,
+   "h": 387,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Flatanger.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48276",
+   "via": "Norwegian municipality number"
+  },
+  "no5052": {
+   "name": "Leka",
+   "kind": "municipality",
+   "file": "flagmap/f/ee8b46b3c1688c33.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Leka.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q503591",
+   "via": "Norwegian municipality number"
+  },
+  "no5053": {
+   "name": "Inderøy",
+   "kind": "municipality",
+   "file": "flagmap/f/fb015f13316cf29f.webp",
+   "w": 500,
+   "h": 354,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Inder%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488970",
+   "via": "Norwegian municipality number"
+  },
+  "no5054": {
+   "name": "Indre Fosen",
+   "kind": "municipality",
+   "file": "flagmap/f/63cdffd0ac9aaa5c.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Leksvik.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q25428806",
+   "via": "Norwegian municipality number"
+  },
+  "no5056": {
+   "name": "Hitra",
+   "kind": "municipality",
+   "file": "flagmap/f/0a190ffd5e4dca75.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hitra.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Hitra_crest_flag.png : Dace96 derivative work: Mono ( talk )",
+   "wikidata": "Q109025",
+   "via": "Norwegian municipality number"
+  },
+  "no5057": {
+   "name": "Ørland",
+   "kind": "municipality",
+   "file": "flagmap/f/3ea86ece38b564f9.webp",
+   "w": 500,
+   "h": 371,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%98rland.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q308245",
+   "via": "Norwegian municipality number"
+  },
+  "no5058": {
+   "name": "Åfjord",
+   "kind": "municipality",
+   "file": "flagmap/f/af23385f3a135ffe.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C3%85fjord.svg",
+   "licence": "CC0",
+   "author": "Jay1279",
+   "wikidata": "Q270835",
+   "via": "Norwegian municipality number"
+  },
+  "no5061": {
+   "name": "Rindal",
+   "kind": "municipality",
+   "file": "flagmap/f/9a214f429f275173.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rindal.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488242",
+   "via": "Norwegian municipality number"
+  },
+  "no5501": {
+   "name": "Tromsø",
+   "kind": "municipality",
+   "file": "flagmap/f/b6f78bec575f229e.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Troms%C3%B8.svg",
+   "licence": "Public domain",
+   "author": "Reindeer traced by Fleinn , formatted as a flag by FatalFit",
+   "wikidata": "Q26087",
+   "via": "Norwegian municipality number"
+  },
+  "no5503": {
+   "name": "Harstad - Hárstták",
+   "kind": "municipality",
+   "file": "flagmap/f/285e540e0ded1eed.webp",
+   "w": 500,
+   "h": 463,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Harstad.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "TheSecretPower",
+   "wikidata": "Q62140",
+   "via": "Norwegian municipality number"
+  },
+  "no5510": {
+   "name": "Kvæfjord",
+   "kind": "municipality",
+   "file": "flagmap/f/88de7851aaf08d88.webp",
+   "w": 500,
+   "h": 360,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kv%C3%A6fjord.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q649541",
+   "via": "Norwegian municipality number"
+  },
+  "no5512": {
+   "name": "Dielddanuorri - Tjeldsund",
+   "kind": "municipality",
+   "file": "flagmap/f/86799dbca96c7789.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tjeldsund.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48801",
+   "via": "Norwegian municipality number"
+  },
+  "no5514": {
+   "name": "Ibestad",
+   "kind": "municipality",
+   "file": "flagmap/f/b7632c5254531582.webp",
+   "w": 500,
+   "h": 434,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ibestad.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488258",
+   "via": "Norwegian municipality number"
+  },
+  "no5516": {
+   "name": "Gratangen",
+   "kind": "municipality",
+   "file": "flagmap/f/201390b2c590c6a9.webp",
+   "w": 500,
+   "h": 391,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gratangen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q175704",
+   "via": "Norwegian municipality number"
+  },
+  "no5518": {
+   "name": "Loabák - Lavangen",
+   "kind": "municipality",
+   "file": "flagmap/f/2d98f27a19dd33d8.webp",
+   "w": 500,
+   "h": 358,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lavangen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q502217",
+   "via": "Norwegian municipality number"
+  },
+  "no5520": {
+   "name": "Bardu",
+   "kind": "municipality",
+   "file": "flagmap/f/28dd32b3b76320c8.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bardu.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493315",
+   "via": "Norwegian municipality number"
+  },
+  "no5522": {
+   "name": "Salangen",
+   "kind": "municipality",
+   "file": "flagmap/f/eb1477a1a06dd97e.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Salangen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q500194",
+   "via": "Norwegian municipality number"
+  },
+  "no5524": {
+   "name": "Målselv",
+   "kind": "municipality",
+   "file": "flagmap/f/dddd8b39d401c1b2.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_M%C3%A5lselv.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488955",
+   "via": "Norwegian municipality number"
+  },
+  "no5526": {
+   "name": "Sørreisa",
+   "kind": "municipality",
+   "file": "flagmap/f/4b25ea611e458cec.webp",
+   "w": 500,
+   "h": 356,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_S%C3%B8rreisa.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48325",
+   "via": "Norwegian municipality number"
+  },
+  "no5528": {
+   "name": "Dyrøy",
+   "kind": "municipality",
+   "file": "flagmap/f/133bf3a9813f97fe.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dyr%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q252381",
+   "via": "Norwegian municipality number"
+  },
+  "no5532": {
+   "name": "Balsfjord",
+   "kind": "municipality",
+   "file": "flagmap/f/1ccadede7fc4cc28.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Balsfjord.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q486717",
+   "via": "Norwegian municipality number"
+  },
+  "no5534": {
+   "name": "Karlsøy",
+   "kind": "municipality",
+   "file": "flagmap/f/6e226c7632000af2.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Karls%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48728",
+   "via": "Norwegian municipality number"
+  },
+  "no5536": {
+   "name": "Lyngen",
+   "kind": "municipality",
+   "file": "flagmap/f/64d42124caeb51f7.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lyngen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q494018",
+   "via": "Norwegian municipality number"
+  },
+  "no5538": {
+   "name": "Storfjord - Omasvuotna - Omasvuono",
+   "kind": "municipality",
+   "file": "flagmap/f/6287dca41f4353af.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Storfjord.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q48657",
+   "via": "Norwegian municipality number"
+  },
+  "no5540": {
+   "name": "Gáivuotna - Kåfjord - Kaivuono",
+   "kind": "municipality",
+   "file": "flagmap/f/ee8662dda5719f8b.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_K%C3%A5fjord.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q493942",
+   "via": "Norwegian municipality number"
+  },
+  "no5542": {
+   "name": "Skjervøy",
+   "kind": "municipality",
+   "file": "flagmap/f/13be700c530cd707.webp",
+   "w": 500,
+   "h": 637,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Skjerv%C3%B8y.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q128762",
+   "via": "Norwegian municipality number"
+  },
+  "no5544": {
+   "name": "Nordreisa - Ráisa - Raisi",
+   "kind": "municipality",
+   "file": "flagmap/f/6b15590f176e03d0.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nordreisa.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q494059",
+   "via": "Norwegian municipality number"
+  },
+  "no5546": {
+   "name": "Kvænangen",
+   "kind": "municipality",
+   "file": "flagmap/f/e9547926b0fa64d8.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kv%C3%A6nangen.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q488959",
+   "via": "Norwegian municipality number"
+  },
+  "no5601": {
+   "name": "Alta",
+   "kind": "municipality",
+   "file": "flagmap/f/339ab8ad62628074.webp",
+   "w": 500,
+   "h": 365,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Alta.png",
+   "licence": "Public domain",
+   "wikidata": "Q6535",
+   "via": "Norwegian municipality number"
+  },
+  "no5603": {
+   "name": "Hammerfest - Hámmerfeasta",
+   "kind": "municipality",
+   "file": "flagmap/f/5b2bec7b64f5747e.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hammerfest.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "The municipality of Hammerfest in Norway",
+   "wikidata": "Q107351",
+   "via": "Norwegian municipality number"
+  },
+  "no5605": {
+   "name": "Sør-Varanger",
+   "kind": "municipality",
+   "file": "flagmap/f/530afac9d1b3b986.webp",
+   "w": 500,
+   "h": 509,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_S%C3%B8r-Varanger.png",
+   "licence": "Public domain",
+   "author": "Regasterios",
+   "wikidata": "Q48827",
+   "via": "Norwegian municipality number"
+  },
+  "no5607": {
+   "name": "Vadsø",
+   "kind": "municipality",
+   "file": "flagmap/f/33a1d5f55833eb62.webp",
+   "w": 500,
+   "h": 365,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vads%C3%B8.png",
+   "licence": "Public domain",
+   "wikidata": "Q104379",
+   "via": "Norwegian municipality number"
+  },
+  "no5610": {
+   "name": "Kárášjohka - Karasjok",
+   "kind": "municipality",
+   "file": "flagmap/f/490d3376d5b803eb.webp",
+   "w": 500,
+   "h": 365,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Karasjok.png",
+   "licence": "Public domain",
+   "author": "Regasterios",
+   "wikidata": "Q1825",
+   "via": "Norwegian municipality number"
+  },
+  "no5612": {
+   "name": "Guovdageaidnu - Kautokeino",
+   "kind": "municipality",
+   "file": "flagmap/f/d011488b21928086.webp",
+   "w": 500,
+   "h": 347,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kautokeino.png",
+   "licence": "Public domain",
+   "author": "Regasterios",
+   "wikidata": "Q6459",
+   "via": "Norwegian municipality number"
+  },
+  "no5614": {
+   "name": "Loppa",
+   "kind": "municipality",
+   "file": "flagmap/f/6b088a84abcdcb7f.webp",
+   "w": 500,
+   "h": 355,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Loppa.png",
+   "licence": "Public domain",
+   "author": "Regasterios",
+   "wikidata": "Q48848",
+   "via": "Norwegian municipality number"
+  },
+  "no5616": {
+   "name": "Hasvik",
+   "kind": "municipality",
+   "file": "flagmap/f/93131342f3835c8e.webp",
+   "w": 500,
+   "h": 356,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hasvik.svg",
+   "licence": "CC0",
+   "author": "Regasterios",
+   "wikidata": "Q109841",
+   "via": "Norwegian municipality number"
+  },
+  "no5618": {
+   "name": "Måsøy",
+   "kind": "municipality",
+   "file": "flagmap/f/c2dce88580ac16df.webp",
+   "w": 500,
+   "h": 361,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_M%C3%A5s%C3%B8y.png",
+   "licence": "Public domain",
+   "author": "Regasterios",
+   "wikidata": "Q113697",
+   "via": "Norwegian municipality number"
+  },
+  "no5620": {
+   "name": "Nordkapp",
+   "kind": "municipality",
+   "file": "flagmap/f/5ed6394241e41e5a.webp",
+   "w": 500,
+   "h": 369,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nordkapp.svg",
+   "licence": "CC0",
+   "author": "Regasterios",
+   "wikidata": "Q62641",
+   "via": "Norwegian municipality number"
+  },
+  "no5622": {
+   "name": "Porsanger - Porsáŋgu - Porsanki",
+   "kind": "municipality",
+   "file": "flagmap/f/e138f7110a6e59b1.webp",
+   "w": 500,
+   "h": 365,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Porsanger.png",
+   "licence": "Public domain",
+   "author": "Regasterios",
+   "wikidata": "Q483885",
+   "via": "Norwegian municipality number"
+  },
+  "no5624": {
+   "name": "Lebesby",
+   "kind": "municipality",
+   "file": "flagmap/f/2eba994cc3bcc06f.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lebesby.png",
+   "licence": "Public domain",
+   "author": "Regasterios",
+   "wikidata": "Q48760",
+   "via": "Norwegian municipality number"
+  },
+  "no5626": {
+   "name": "Gamvik",
+   "kind": "municipality",
+   "file": "flagmap/f/47e77e33a4ae1837.webp",
+   "w": 500,
+   "h": 365,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gamvik.png",
+   "licence": "Public domain",
+   "author": "Regasterios",
+   "wikidata": "Q113729",
+   "via": "Norwegian municipality number"
+  },
+  "no5628": {
+   "name": "Deatnu - Tana",
+   "kind": "municipality",
+   "file": "flagmap/f/2074fec8d45d8ca1.webp",
+   "w": 500,
+   "h": 347,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tana.png",
+   "licence": "Public domain",
+   "author": "Regasterios",
+   "wikidata": "Q483964",
+   "via": "Norwegian municipality number"
+  },
+  "no5630": {
+   "name": "Berlevåg",
+   "kind": "municipality",
+   "file": "flagmap/f/f615a71530a95c87.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Berlev%C3%A5g.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q109489",
+   "via": "Norwegian municipality number"
+  },
+  "no5632": {
+   "name": "Båtsfjord",
+   "kind": "municipality",
+   "file": "flagmap/f/65268b6df4bfc47c.webp",
+   "w": 500,
+   "h": 338,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_B%C3%A5tsfjord.png",
+   "licence": "Public domain",
+   "author": "Regasterios",
+   "wikidata": "Q48813",
+   "via": "Norwegian municipality number"
+  },
+  "no5636": {
+   "name": "Unjárga - Nesseby",
+   "kind": "municipality",
+   "file": "flagmap/f/aa16876ab1f42812.webp",
+   "w": 500,
+   "h": 365,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nesseby.png",
+   "licence": "Public domain",
+   "author": "Regasterios",
+   "wikidata": "Q113662",
+   "via": "Norwegian municipality number"
+  }
+ },
+ "pages": {
+  "Flag of Åfjord.svg": {
+   "title": "File:Flag of Åfjord.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Flag_of_%C3%85fjord.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Jay1279"
+  },
+  "Flag of Ål.gif": {
+   "title": "File:Flag of Ål.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Flag_of_%C3%85l.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Alstahaug.gif": {
+   "title": "File:Flag of Alstahaug.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Flag_of_Alstahaug.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Alta.png": {
+   "title": "File:Flag of Alta.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Flag_of_Alta.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Own work"
+  },
+  "Flag of Alvdal.gif": {
+   "title": "File:Flag of Alvdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/Flag_of_Alvdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Åmli.gif": {
+   "title": "File:Flag of Åmli.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Flag_of_%C3%85mli.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Åmot.gif": {
+   "title": "File:Flag of Åmot.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Flag_of_%C3%85mot.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Andøy.svg": {
+   "title": "File:Flag of Andøy.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Flag_of_And%C3%B8y.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original drawing by Hallvard Trætteberg, based on a proposal by Henry Oddlo Erichsen Vectorization by VulpesVulpes42"
+  },
+  "Flag of Årdal.gif": {
+   "title": "File:Flag of Årdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Flag_of_%C3%85rdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Aremark.gif": {
+   "title": "File:Flag of Aremark.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Flag_of_Aremark.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of As.gif": {
+   "title": "File:Flag of As.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Flag_of_As.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Åseral.gif": {
+   "title": "File:Flag of Åseral.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Flag_of_%C3%85seral.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Askvoll.gif": {
+   "title": "File:Flag of Askvoll.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Flag_of_Askvoll.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Åsnes.gif": {
+   "title": "File:Flag of Åsnes.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Flag_of_%C3%85snes.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Jan Oskar Engene"
+  },
+  "Flag of Aukra.gif": {
+   "title": "File:Flag of Aukra.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Flag_of_Aukra.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Aure.gif": {
+   "title": "File:Flag of Aure.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Flag_of_Aure.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Aurland.gif": {
+   "title": "File:Flag of Aurland.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Flag_of_Aurland.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Austevoll.gif": {
+   "title": "File:Flag of Austevoll.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Flag_of_Austevoll.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "The original uploader was Oro2 at English Wikipedia ."
+  },
+  "Flag of Austrheim.gif": {
+   "title": "File:Flag of Austrheim.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/Flag_of_Austrheim.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Averøy.gif": {
+   "title": "File:Flag of Averøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Flag_of_Aver%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Bærum.gif": {
+   "title": "File:Flag of Bærum.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Flag_of_B%C3%A6rum.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Balsfjord.gif": {
+   "title": "File:Flag of Balsfjord.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Flag_of_Balsfjord.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Bamble.gif": {
+   "title": "File:Flag of Bamble.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Flag_of_Bamble.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Bardu.gif": {
+   "title": "File:Flag of Bardu.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Flag_of_Bardu.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Båtsfjord.png": {
+   "title": "File:Flag of Båtsfjord.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Flag_of_B%C3%A5tsfjord.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Bergen, Norway.svg": {
+   "title": "File:Flag of Bergen, Norway.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Bergen%2C_Norway.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Finn Berner / Christian Koren Wiberg"
+  },
+  "Flag of Berlevåg.gif": {
+   "title": "File:Flag of Berlevåg.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Flag_of_Berlev%C3%A5g.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Bindal.gif": {
+   "title": "File:Flag of Bindal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Flag_of_Bindal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Birkenes.gif": {
+   "title": "File:Flag of Birkenes.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Flag_of_Birkenes.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Bjerkreim.gif": {
+   "title": "File:Flag of Bjerkreim.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Flag_of_Bjerkreim.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Bø.svg": {
+   "title": "File:Flag of Bø.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Flag_of_B%C3%B8.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Burjkh"
+  },
+  "Flag of Bodø.svg": {
+   "title": "File:Flag of Bodø.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Flag_of_Bod%C3%B8.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Hallvard Trætteberg, vectorization by VulpesVulpes42"
+  },
+  "Flag of Bokn.gif": {
+   "title": "File:Flag of Bokn.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Flag_of_Bokn.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Bømlo.gif": {
+   "title": "File:Flag of Bømlo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Flag_of_B%C3%B8mlo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Bremanger.gif": {
+   "title": "File:Flag of Bremanger.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Flag_of_Bremanger.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Brønnøy.gif": {
+   "title": "File:Flag of Brønnøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Flag_of_Br%C3%B8nn%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Bygland.gif": {
+   "title": "File:Flag of Bygland.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Flag_of_Bygland.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Bykle.gif": {
+   "title": "File:Flag of Bykle.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Flag_of_Bykle.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Dønna.gif": {
+   "title": "File:Flag of Dønna.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Flag_of_D%C3%B8nna.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Dovre.gif": {
+   "title": "File:Flag of Dovre.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Flag_of_Dovre.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Drammen.png": {
+   "title": "File:Flag of Drammen.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Flag_of_Drammen.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "TheSecretPower"
+  },
+  "Flag of Drangedal.gif": {
+   "title": "File:Flag of Drangedal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Flag_of_Drangedal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Dyrøy.gif": {
+   "title": "File:Flag of Dyrøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Flag_of_Dyr%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Eidfjord.gif": {
+   "title": "File:Flag of Eidfjord.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Flag_of_Eidfjord.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Eidskog.gif": {
+   "title": "File:Flag of Eidskog.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Flag_of_Eidskog.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Eidsvoll.gif": {
+   "title": "File:Flag of Eidsvoll.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Flag_of_Eidsvoll.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Eigersund.svg": {
+   "title": "File:Flag of Eigersund.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Flag_of_Eigersund.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original drawing by Hallvard Trætteberg, based on original idea by Torunn Edvardsen and Torleif Tendeland, vectorization of oak leaf by User:Bjarkan"
+  },
+  "Flag of Elverum.gif": {
+   "title": "File:Flag of Elverum.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Flag_of_Elverum.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Enebakk.gif": {
+   "title": "File:Flag of Enebakk.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Flag_of_Enebakk.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Engerdal.gif": {
+   "title": "File:Flag of Engerdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Flag_of_Engerdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Etne.gif": {
+   "title": "File:Flag of Etne.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Flag_of_Etne.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Etnedal.gif": {
+   "title": "File:Flag of Etnedal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Flag_of_Etnedal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Evenes.gif": {
+   "title": "File:Flag of Evenes.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Flag_of_Evenes.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Evje og Hornnes.gif": {
+   "title": "File:Flag of Evje og Hornnes.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Flag_of_Evje_og_Hornnes.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Fauske.gif": {
+   "title": "File:Flag of Fauske.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Flag_of_Fauske.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Fedje.gif": {
+   "title": "File:Flag of Fedje.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Flag_of_Fedje.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Fjaler.gif": {
+   "title": "File:Flag of Fjaler.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Flag_of_Fjaler.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Flå.gif": {
+   "title": "File:Flag of Flå.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Flag_of_Fl%C3%A5.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Flakstad.gif": {
+   "title": "File:Flag of Flakstad.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Flag_of_Flakstad.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Flatanger.gif": {
+   "title": "File:Flag of Flatanger.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Flag_of_Flatanger.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Flesberg.gif": {
+   "title": "File:Flag of Flesberg.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Flag_of_Flesberg.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Folldal.gif": {
+   "title": "File:Flag of Folldal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Flag_of_Folldal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Fredrikstad.svg": {
+   "title": "File:Flag of Fredrikstad.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/Flag_of_Fredrikstad.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original design by Hallvard Trætteberg, vectorization of charges by User:Bjarkan"
+  },
+  "Flag of Frogn.gif": {
+   "title": "File:Flag of Frogn.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Flag_of_Frogn.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Froland.gif": {
+   "title": "File:Flag of Froland.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Flag_of_Froland.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Frosta.gif": {
+   "title": "File:Flag of Frosta.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Flag_of_Frosta.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Frøya.svg": {
+   "title": "File:Flag of Frøya.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Flag_of_Fr%C3%B8ya.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original: Inge Vector: Lirion"
+  },
+  "Flag of Fyresdal.gif": {
+   "title": "File:Flag of Fyresdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Flag_of_Fyresdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Gamvik.png": {
+   "title": "File:Flag of Gamvik.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Gamvik.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Gausdal.gif": {
+   "title": "File:Flag of Gausdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Flag_of_Gausdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Gildeskål.gif": {
+   "title": "File:Flag of Gildeskål.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Flag_of_Gildesk%C3%A5l.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Giske.gif": {
+   "title": "File:Flag of Giske.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Flag_of_Giske.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Gjemnes.gif": {
+   "title": "File:Flag of Gjemnes.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Flag_of_Gjemnes.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Gjerdrum.gif": {
+   "title": "File:Flag of Gjerdrum.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Flag_of_Gjerdrum.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of Gjerstad.gif": {
+   "title": "File:Flag of Gjerstad.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Flag_of_Gjerstad.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Gjesdal.gif": {
+   "title": "File:Flag of Gjesdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Flag_of_Gjesdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Gjøvik.gif": {
+   "title": "File:Flag of Gjøvik.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Flag_of_Gj%C3%B8vik.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Gloppen.gif": {
+   "title": "File:Flag of Gloppen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Flag_of_Gloppen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Gol.gif": {
+   "title": "File:Flag of Gol.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Flag_of_Gol.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Gran.gif": {
+   "title": "File:Flag of Gran.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Flag_of_Gran.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Grane.gif": {
+   "title": "File:Flag of Grane.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Flag_of_Grane.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Gratangen.gif": {
+   "title": "File:Flag of Gratangen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Flag_of_Gratangen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Grong.gif": {
+   "title": "File:Flag of Grong.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Flag_of_Grong.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Grue.gif": {
+   "title": "File:Flag of Grue.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Flag_of_Grue.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Gulen.gif": {
+   "title": "File:Flag of Gulen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Flag_of_Gulen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Hå.gif": {
+   "title": "File:Flag of Hå.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Flag_of_H%C3%A5.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Hadsel.png": {
+   "title": "File:Flag of Hadsel.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Flag_of_Hadsel.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "TheSecretPower"
+  },
+  "Flag of Hægebostad.gif": {
+   "title": "File:Flag of Hægebostad.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Flag_of_H%C3%A6gebostad.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Halden.gif": {
+   "title": "File:Flag of Halden.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Flag_of_Halden.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Hamar.png": {
+   "title": "File:Flag of Hamar.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Flag_of_Hamar.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "TheSecretPower"
+  },
+  "Flag of Hammerfest.svg": {
+   "title": "File:Flag of Hammerfest.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Flag_of_Hammerfest.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "The municipality of Hammerfest in Norway"
+  },
+  "Flag of Haram.gif": {
+   "title": "File:Flag of Haram.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Flag_of_Haram.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Hareid.gif": {
+   "title": "File:Flag of Hareid.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Flag_of_Hareid.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Harstad.png": {
+   "title": "File:Flag of Harstad.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Flag_of_Harstad.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "TheSecretPower"
+  },
+  "Flag of Hasvik.svg": {
+   "title": "File:Flag of Hasvik.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Flag_of_Hasvik.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Hattfjelldal.gif": {
+   "title": "File:Flag of Hattfjelldal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Flag_of_Hattfjelldal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Haugesund.svg": {
+   "title": "File:Flag of Haugesund.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Flag_of_Haugesund.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Hallvard Trætteberg, vectorization by VulpesVulpes42 Older file versions included gulls vectorized by User:Bjarkan, taken from File:Haugesund komm.svg"
+  },
+  "Flag of Hemnes.gif": {
+   "title": "File:Flag of Hemnes.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Flag_of_Hemnes.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Hemsedal.gif": {
+   "title": "File:Flag of Hemsedal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Flag_of_Hemsedal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Herøy (Møre og Romsdal).gif": {
+   "title": "File:Flag of Herøy (Møre og Romsdal).gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Flag_of_Her%C3%B8y_%28M%C3%B8re_og_Romsdal%29.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Herøy.gif": {
+   "title": "File:Flag of Herøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Flag_of_Her%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Hitra.svg": {
+   "title": "File:Flag of Hitra.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Flag_of_Hitra.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Hitra_crest_flag.png : Dace96 derivative work: Mono ( talk )"
+  },
+  "Flag of Hjartdal.gif": {
+   "title": "File:Flag of Hjartdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Flag_of_Hjartdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Hjelmeland.gif": {
+   "title": "File:Flag of Hjelmeland.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Flag_of_Hjelmeland.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Hol.gif": {
+   "title": "File:Flag of Hol.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Flag_of_Hol.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Hole.gif": {
+   "title": "File:Flag of Hole.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Flag_of_Hole.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Holtålen.gif": {
+   "title": "File:Flag of Holtålen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Flag_of_Holt%C3%A5len.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Høyanger.gif": {
+   "title": "File:Flag of Høyanger.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Flag_of_H%C3%B8yanger.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Høylandet.gif": {
+   "title": "File:Flag of Høylandet.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Flag_of_H%C3%B8ylandet.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Hurdal.gif": {
+   "title": "File:Flag of Hurdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Flag_of_Hurdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Hvaler.gif": {
+   "title": "File:Flag of Hvaler.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Flag_of_Hvaler.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Hyllestad.gif": {
+   "title": "File:Flag of Hyllestad.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Flag_of_Hyllestad.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Ibestad.gif": {
+   "title": "File:Flag of Ibestad.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Flag_of_Ibestad.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Inderøy.gif": {
+   "title": "File:Flag of Inderøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Flag_of_Inder%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Iveland.gif": {
+   "title": "File:Flag of Iveland.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Flag_of_Iveland.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Jevnaker.gif": {
+   "title": "File:Flag of Jevnaker.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Flag_of_Jevnaker.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Kåfjord.gif": {
+   "title": "File:Flag of Kåfjord.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Flag_of_K%C3%A5fjord.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Karasjok.png": {
+   "title": "File:Flag of Karasjok.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Flag_of_Karasjok.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Karlsøy.gif": {
+   "title": "File:Flag of Karlsøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Flag_of_Karls%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Karmøy.gif": {
+   "title": "File:Flag of Karmøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Flag_of_Karm%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Kautokeino.png": {
+   "title": "File:Flag of Kautokeino.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Flag_of_Kautokeino.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Klepp.png": {
+   "title": "File:Flag of Klepp.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Flag_of_Klepp.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "TheSecretPower"
+  },
+  "Flag of Kongsberg.gif": {
+   "title": "File:Flag of Kongsberg.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Flag_of_Kongsberg.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Kragerø.gif": {
+   "title": "File:Flag of Kragerø.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Flag_of_Krager%C3%B8.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Krødsherad.gif": {
+   "title": "File:Flag of Krødsherad.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Flag_of_Kr%C3%B8dsherad.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Kvæfjord.gif": {
+   "title": "File:Flag of Kvæfjord.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Flag_of_Kv%C3%A6fjord.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Kvænangen.gif": {
+   "title": "File:Flag of Kvænangen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Flag_of_Kv%C3%A6nangen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Kvam.gif": {
+   "title": "File:Flag of Kvam.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Flag_of_Kvam.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Kvinesdal.gif": {
+   "title": "File:Flag of Kvinesdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Flag_of_Kvinesdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Kvinnherad.gif": {
+   "title": "File:Flag of Kvinnherad.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Flag_of_Kvinnherad.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Kviteseid.gif": {
+   "title": "File:Flag of Kviteseid.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Flag_of_Kviteseid.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Kvitsøy.gif": {
+   "title": "File:Flag of Kvitsøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Flag_of_Kvits%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lærdal.gif": {
+   "title": "File:Flag of Lærdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Flag_of_L%C3%A6rdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Larvik.gif": {
+   "title": "File:Flag of Larvik.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Flag_of_Larvik.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lavangen.gif": {
+   "title": "File:Flag of Lavangen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Flag_of_Lavangen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lebesby.png": {
+   "title": "File:Flag of Lebesby.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Flag_of_Lebesby.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Leirfjord.gif": {
+   "title": "File:Flag of Leirfjord.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Flag_of_Leirfjord.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Leka.gif": {
+   "title": "File:Flag of Leka.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Flag_of_Leka.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Leksvik.gif": {
+   "title": "File:Flag of Leksvik.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Flag_of_Leksvik.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lesja.svg": {
+   "title": "File:Flag of Lesja.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Flag_of_Lesja.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "HapHaxion"
+  },
+  "Flag of Lier.gif": {
+   "title": "File:Flag of Lier.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Flag_of_Lier.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lierne.gif": {
+   "title": "File:Flag of Lierne.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Flag_of_Lierne.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lillesand.gif": {
+   "title": "File:Flag of Lillesand.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Flag_of_Lillesand.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lindesnes.gif": {
+   "title": "File:Flag of Lindesnes.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Flag_of_Lindesnes.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lødingen.gif": {
+   "title": "File:Flag of Lødingen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Flag_of_L%C3%B8dingen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lom.gif": {
+   "title": "File:Flag of Lom.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Flag_of_Lom.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Loppa.png": {
+   "title": "File:Flag of Loppa.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Flag_of_Loppa.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Lørenskog.gif": {
+   "title": "File:Flag of Lørenskog.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Flag_of_L%C3%B8renskog.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Løten.gif": {
+   "title": "File:Flag of Løten.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/78/Flag_of_L%C3%B8ten.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lund (Rogaland).gif": {
+   "title": "File:Flag of Lund (Rogaland).gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Flag_of_Lund_%28Rogaland%29.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lunner.gif": {
+   "title": "File:Flag of Lunner.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Flag_of_Lunner.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lurøy.gif": {
+   "title": "File:Flag of Lurøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Flag_of_Lur%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Luster.gif": {
+   "title": "File:Flag of Luster.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Flag_of_Luster.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Lyngen.gif": {
+   "title": "File:Flag of Lyngen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Flag_of_Lyngen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Målselv.gif": {
+   "title": "File:Flag of Målselv.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Flag_of_M%C3%A5lselv.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Malvik.gif": {
+   "title": "File:Flag of Malvik.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Flag_of_Malvik.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Marker.gif": {
+   "title": "File:Flag of Marker.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Flag_of_Marker.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Masfjorden.gif": {
+   "title": "File:Flag of Masfjorden.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Flag_of_Masfjorden.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Måsøy.png": {
+   "title": "File:Flag of Måsøy.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Flag_of_M%C3%A5s%C3%B8y.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Melhus.gif": {
+   "title": "File:Flag of Melhus.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Flag_of_Melhus.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Meløy.gif": {
+   "title": "File:Flag of Meløy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Flag_of_Mel%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Meråker.gif": {
+   "title": "File:Flag of Meråker.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Flag_of_Mer%C3%A5ker.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Midtre Gauldal.gif": {
+   "title": "File:Flag of Midtre Gauldal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Flag_of_Midtre_Gauldal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Modalen.gif": {
+   "title": "File:Flag of Modalen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Flag_of_Modalen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Modum.gif": {
+   "title": "File:Flag of Modum.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Flag_of_Modum.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Moskenes.gif": {
+   "title": "File:Flag of Moskenes.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Flag_of_Moskenes.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Namsskogan.gif": {
+   "title": "File:Flag of Namsskogan.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Flag_of_Namsskogan.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Nannestad.gif": {
+   "title": "File:Flag of Nannestad.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Flag_of_Nannestad.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of Nes.gif": {
+   "title": "File:Flag of Nes.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Flag_of_Nes.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Nesna.gif": {
+   "title": "File:Flag of Nesna.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Flag_of_Nesna.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Nesodden.gif": {
+   "title": "File:Flag of Nesodden.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Flag_of_Nesodden.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Nesseby.png": {
+   "title": "File:Flag of Nesseby.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Flag_of_Nesseby.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Nissedal.gif": {
+   "title": "File:Flag of Nissedal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Flag_of_Nissedal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Nittedal.gif": {
+   "title": "File:Flag of Nittedal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Flag_of_Nittedal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Nome.gif": {
+   "title": "File:Flag of Nome.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Flag_of_Nome.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Nord-Aurdal.gif": {
+   "title": "File:Flag of Nord-Aurdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Flag_of_Nord-Aurdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Nord-Fron.gif": {
+   "title": "File:Flag of Nord-Fron.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Flag_of_Nord-Fron.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Nord-Odal.gif": {
+   "title": "File:Flag of Nord-Odal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Flag_of_Nord-Odal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Nordkapp.svg": {
+   "title": "File:Flag of Nordkapp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Flag_of_Nordkapp.svg",
+   "licences": [
+    "CC0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Nordre Land.gif": {
+   "title": "File:Flag of Nordre Land.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Flag_of_Nordre_Land.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Nordreisa.gif": {
+   "title": "File:Flag of Nordreisa.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Flag_of_Nordreisa.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Notodden.gif": {
+   "title": "File:Flag of Notodden.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Flag_of_Notodden.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Øksnes.gif": {
+   "title": "File:Flag of Øksnes.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Flag_of_%C3%98ksnes.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Oppdal.gif": {
+   "title": "File:Flag of Oppdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Flag_of_Oppdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Ørland.gif": {
+   "title": "File:Flag of Ørland.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Flag_of_%C3%98rland.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Ørsta.gif": {
+   "title": "File:Flag of Ørsta.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Flag_of_%C3%98rsta.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Os.gif": {
+   "title": "File:Flag of Os.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Flag_of_Os.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Osen.gif": {
+   "title": "File:Flag of Osen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Flag_of_Osen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Oslo.svg": {
+   "title": "File:Flag of Oslo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Flag_of_Oslo.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Connormah"
+  },
+  "Flag of Osterøy.gif": {
+   "title": "File:Flag of Osterøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Flag_of_Oster%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Østre Toten.gif": {
+   "title": "File:Flag of Østre Toten.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Flag_of_%C3%98stre_Toten.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Overhalla.gif": {
+   "title": "File:Flag of Overhalla.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Flag_of_Overhalla.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Øvre Eiker.gif": {
+   "title": "File:Flag of Øvre Eiker.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Flag_of_%C3%98vre_Eiker.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Øyer.gif": {
+   "title": "File:Flag of Øyer.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Flag_of_%C3%98yer.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Øystre Slidre.gif": {
+   "title": "File:Flag of Øystre Slidre.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Flag_of_%C3%98ystre_Slidre.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Porsanger.png": {
+   "title": "File:Flag of Porsanger.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Flag_of_Porsanger.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Råde.gif": {
+   "title": "File:Flag of Råde.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Flag_of_R%C3%A5de.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Rælingen.gif": {
+   "title": "File:Flag of Rælingen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Flag_of_R%C3%A6lingen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Rakkestad.gif": {
+   "title": "File:Flag of Rakkestad.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Flag_of_Rakkestad.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Rana.gif": {
+   "title": "File:Flag of Rana.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Flag_of_Rana.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Randaberg.gif": {
+   "title": "File:Flag of Randaberg.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Flag_of_Randaberg.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Rauma.gif": {
+   "title": "File:Flag of Rauma.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Flag_of_Rauma.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Rendalen.gif": {
+   "title": "File:Flag of Rendalen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Flag_of_Rendalen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Rennebu.gif": {
+   "title": "File:Flag of Rennebu.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Flag_of_Rennebu.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Rindal.gif": {
+   "title": "File:Flag of Rindal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Flag_of_Rindal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Ringebu.gif": {
+   "title": "File:Flag of Ringebu.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Flag_of_Ringebu.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Ringerike.gif": {
+   "title": "File:Flag of Ringerike.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Flag_of_Ringerike.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Ringsaker.gif": {
+   "title": "File:Flag of Ringsaker.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Flag_of_Ringsaker.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Risør.png": {
+   "title": "File:Flag of Risør.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Flag_of_Ris%C3%B8r.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "TheSecretPower"
+  },
+  "Flag of Rødøy.gif": {
+   "title": "File:Flag of Rødøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Flag_of_R%C3%B8d%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Rollag.gif": {
+   "title": "File:Flag of Rollag.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Flag_of_Rollag.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Rømskog.gif": {
+   "title": "File:Flag of Rømskog.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Flag_of_R%C3%B8mskog.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Røst.gif": {
+   "title": "File:Flag of Røst.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Flag_of_R%C3%B8st.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Røyrvik.gif": {
+   "title": "File:Flag of Røyrvik.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Flag_of_R%C3%B8yrvik.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Rygge.gif": {
+   "title": "File:Flag of Rygge.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Flag_of_Rygge.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Salangen.gif": {
+   "title": "File:Flag of Salangen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Flag_of_Salangen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Saltdal.gif": {
+   "title": "File:Flag of Saltdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Flag_of_Saltdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Samnanger.gif": {
+   "title": "File:Flag of Samnanger.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Flag_of_Samnanger.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sande (Møre og Romsdal).gif": {
+   "title": "File:Flag of Sande (Møre og Romsdal).gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Flag_of_Sande_%28M%C3%B8re_og_Romsdal%29.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sandefjord.png": {
+   "title": "File:Flag of Sandefjord.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Flag_of_Sandefjord.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "TheSecretPower"
+  },
+  "Flag of Sandnes.gif": {
+   "title": "File:Flag of Sandnes.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Flag_of_Sandnes.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sarpsborg.gif": {
+   "title": "File:Flag of Sarpsborg.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Flag_of_Sarpsborg.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sauda.gif": {
+   "title": "File:Flag of Sauda.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Flag_of_Sauda.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Selbu.gif": {
+   "title": "File:Flag of Selbu.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Flag_of_Selbu.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Seljord.gif": {
+   "title": "File:Flag of Seljord.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Flag_of_Seljord.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sigdal.gif": {
+   "title": "File:Flag of Sigdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Flag_of_Sigdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Siljan.gif": {
+   "title": "File:Flag of Siljan.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Siljan.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sirdal.gif": {
+   "title": "File:Flag of Sirdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Flag_of_Sirdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Skaun.gif": {
+   "title": "File:Flag of Skaun.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Flag_of_Skaun.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Skiptvet.gif": {
+   "title": "File:Flag of Skiptvet.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Flag_of_Skiptvet.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Skjåk.gif": {
+   "title": "File:Flag of Skjåk.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Flag_of_Skj%C3%A5k.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Skjervøy.gif": {
+   "title": "File:Flag of Skjervøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Flag_of_Skjerv%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Smøla.gif": {
+   "title": "File:Flag of Smøla.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Flag_of_Sm%C3%B8la.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Snåsa.gif": {
+   "title": "File:Flag of Snåsa.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Flag_of_Sn%C3%A5sa.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sokndal.gif": {
+   "title": "File:Flag of Sokndal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Flag_of_Sokndal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sola.gif": {
+   "title": "File:Flag of Sola.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Flag_of_Sola.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Solund.gif": {
+   "title": "File:Flag of Solund.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Flag_of_Solund.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sømna.gif": {
+   "title": "File:Flag of Sømna.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Flag_of_S%C3%B8mna.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Søndre Land.gif": {
+   "title": "File:Flag of Søndre Land.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Flag_of_S%C3%B8ndre_Land.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sør-Aurdal.gif": {
+   "title": "File:Flag of Sør-Aurdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/78/Flag_of_S%C3%B8r-Aurdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sør-Fron.gif": {
+   "title": "File:Flag of Sør-Fron.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Flag_of_S%C3%B8r-Fron.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sør-Odal.gif": {
+   "title": "File:Flag of Sør-Odal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Flag_of_S%C3%B8r-Odal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sør-Varanger.png": {
+   "title": "File:Flag of Sør-Varanger.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Flag_of_S%C3%B8r-Varanger.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Sørfold.gif": {
+   "title": "File:Flag of Sørfold.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Flag_of_S%C3%B8rfold.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sørreisa.gif": {
+   "title": "File:Flag of Sørreisa.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Flag_of_S%C3%B8rreisa.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sortland.png": {
+   "title": "File:Flag of Sortland.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Flag_of_Sortland.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "TheSecretPower"
+  },
+  "Flag of Stange.gif": {
+   "title": "File:Flag of Stange.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Flag_of_Stange.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Stavanger.gif": {
+   "title": "File:Flag of Stavanger.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Flag_of_Stavanger.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Steigen.gif": {
+   "title": "File:Flag of Steigen.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Flag_of_Steigen.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Stjørdal.png": {
+   "title": "File:Flag of Stjørdal.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Flag_of_Stj%C3%B8rdal.png",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Lwarrenwiki"
+  },
+  "Flag of Stor-Elvdal.gif": {
+   "title": "File:Flag of Stor-Elvdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Flag_of_Stor-Elvdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Stord.png": {
+   "title": "File:Flag of Stord.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Flag_of_Stord.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Adriannicolai07"
+  },
+  "Flag of Storfjord.gif": {
+   "title": "File:Flag of Storfjord.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Flag_of_Storfjord.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Strand.gif": {
+   "title": "File:Flag of Strand.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Flag_of_Strand.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Stranda.gif": {
+   "title": "File:Flag of Stranda.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Flag_of_Stranda.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Stryn.gif": {
+   "title": "File:Flag of Stryn.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Flag_of_Stryn.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sula.gif": {
+   "title": "File:Flag of Sula.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Flag_of_Sula.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Suldal.gif": {
+   "title": "File:Flag of Suldal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Flag_of_Suldal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sund.gif": {
+   "title": "File:Flag of Sund.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/Flag_of_Sund.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sunndal.gif": {
+   "title": "File:Flag of Sunndal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Flag_of_Sunndal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Surnadal.gif": {
+   "title": "File:Flag of Surnadal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Flag_of_Surnadal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sveio.gif": {
+   "title": "File:Flag of Sveio.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Flag_of_Sveio.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sykkylven.gif": {
+   "title": "File:Flag of Sykkylven.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flag_of_Sykkylven.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Tana.png": {
+   "title": "File:Flag of Tana.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Flag_of_Tana.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Regasterios"
+  },
+  "Flag of Time.gif": {
+   "title": "File:Flag of Time.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Flag_of_Time.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Tingvoll.gif": {
+   "title": "File:Flag of Tingvoll.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Flag_of_Tingvoll.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Tinn.gif": {
+   "title": "File:Flag of Tinn.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Flag_of_Tinn.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Tjeldsund.gif": {
+   "title": "File:Flag of Tjeldsund.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Flag_of_Tjeldsund.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Tokke.gif": {
+   "title": "File:Flag of Tokke.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Flag_of_Tokke.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Tolga.gif": {
+   "title": "File:Flag of Tolga.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Flag_of_Tolga.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Træna.gif": {
+   "title": "File:Flag of Træna.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Flag_of_Tr%C3%A6na.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Tromsø.svg": {
+   "title": "File:Flag of Tromsø.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Flag_of_Troms%C3%B8.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Reindeer traced by Fleinn , formatted as a flag by FatalFit"
+  },
+  "Flag of Trondheim.svg": {
+   "title": "File:Flag of Trondheim.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Flag_of_Trondheim.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original drawing by Arne E. Holm . Digital vector file by Gutten på Hemsen"
+  },
+  "Flag of Trysil.gif": {
+   "title": "File:Flag of Trysil.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Flag_of_Trysil.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Tvedestrand.gif": {
+   "title": "File:Flag of Tvedestrand.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Flag_of_Tvedestrand.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Tydal.gif": {
+   "title": "File:Flag of Tydal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Flag_of_Tydal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Tynset.gif": {
+   "title": "File:Flag of Tynset.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Flag_of_Tynset.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Tysvær.gif": {
+   "title": "File:Flag of Tysvær.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Flag_of_Tysv%C3%A6r.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Ulstein.gif": {
+   "title": "File:Flag of Ulstein.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Ulstein.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Ulvik.gif": {
+   "title": "File:Flag of Ulvik.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Flag_of_Ulvik.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Utsira.gif": {
+   "title": "File:Flag of Utsira.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Flag_of_Utsira.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vadsø.png": {
+   "title": "File:Flag of Vadsø.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Flag_of_Vads%C3%B8.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Own work"
+  },
+  "Flag of Værøy.gif": {
+   "title": "File:Flag of Værøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Flag_of_V%C3%A6r%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vågå.gif": {
+   "title": "File:Flag of Vågå.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Flag_of_V%C3%A5g%C3%A5.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vågan.gif": {
+   "title": "File:Flag of Vågan.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Flag_of_V%C3%A5gan.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vaksdal.gif": {
+   "title": "File:Flag of Vaksdal.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Flag_of_Vaksdal.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Våler (Innlandet).gif": {
+   "title": "File:Flag of Våler (Innlandet).gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Flag_of_V%C3%A5ler_%28Innlandet%29.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Våler.gif": {
+   "title": "File:Flag of Våler.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Flag_of_V%C3%A5ler.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Valle.gif": {
+   "title": "File:Flag of Valle.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Flag_of_Valle.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vang.gif": {
+   "title": "File:Flag of Vang.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Flag_of_Vang.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vanylven.gif": {
+   "title": "File:Flag of Vanylven.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Vanylven.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vefsn.gif": {
+   "title": "File:Flag of Vefsn.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Flag_of_Vefsn.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vega.gif": {
+   "title": "File:Flag of Vega.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Flag_of_Vega.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vegårshei.gif": {
+   "title": "File:Flag of Vegårshei.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Flag_of_Veg%C3%A5rshei.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Verdal.png": {
+   "title": "File:Flag of Verdal.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Flag_of_Verdal.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "TheSecretPower"
+  },
+  "Flag of Vestby.gif": {
+   "title": "File:Flag of Vestby.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Flag_of_Vestby.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vestnes.gif": {
+   "title": "File:Flag of Vestnes.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Flag_of_Vestnes.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vestre Slidre.gif": {
+   "title": "File:Flag of Vestre Slidre.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Flag_of_Vestre_Slidre.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vestre Toten.gif": {
+   "title": "File:Flag of Vestre Toten.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Flag_of_Vestre_Toten.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vestvågøy.gif": {
+   "title": "File:Flag of Vestvågøy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Flag_of_Vestv%C3%A5g%C3%B8y.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vevelstad.gif": {
+   "title": "File:Flag of Vevelstad.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Flag_of_Vevelstad.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vik.gif": {
+   "title": "File:Flag of Vik.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Flag_of_Vik.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vindafjord.gif": {
+   "title": "File:Flag of Vindafjord.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Flag_of_Vindafjord.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Vinje.gif": {
+   "title": "File:Flag of Vinje.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Flag_of_Vinje.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Former flag of Kristiansand.png": {
+   "title": "File:Former flag of Kristiansand.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Former_flag_of_Kristiansand.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "TheSecretPower"
+  }
+ }
+}
