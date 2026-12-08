@@ -1875,6 +1875,8 @@ dataTest("Argentina: its 23 provinces and the city, then 527 departments, partid
   }
   assert.equal(MANIFEST.ar82084, undefined, "Rosario (the department): not the city's flag")
   assert.equal(MANIFEST.ar06805, undefined, "Tigre: the municipality's logo")
+  assert.equal(MANIFEST.ar06638, undefined, 'Pilar: the arms on white, even inside a border')
+  assert.equal(Object.keys(MANIFEST).filter(arOwns).length, 35)
   assert.equal(MANIFEST.ar70035, undefined, "Caucete: its town's item gives San Juan Province's old flag")
   // The place card credits IGN Argentina.
   assert.match(read('src/components/FlagMapScreen.tsx'), /\/\^ar\\d\/\.test\(card\.id\) \? \["IGN Argentina – Departamentos de la República Argentina \(adapted\)"/)

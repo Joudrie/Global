@@ -122,6 +122,7 @@ export const WRONG_FLAG = {
   // Argentine departments and partidos whose item gives arms or a logo on white, a photo, or another place's flag (checked by eye):
   ar06266: 'Bandera de Exaltación de la Cruz.gif',  // Exaltación de la Cruz: the arms and the name on white
   ar06655: 'Bandera Partido de Punta Indio.gif',    // Punta Indio: a logo and the name on white
+  ar06638: 'Bandera del Partido del Pilar.svg',    // Pilar: the arms on white, inside a border
   ar06700: 'Bandera Partido de Saavedra.JPG',       // Saavedra: the arms and the name on white
   ar06728: 'Bandera de San Andrés de Giles.png',    // San Andrés de Giles: the arms on white
   ar06805: 'Flag of Tigre District.gif',            // Tigre: the municipality's logo
