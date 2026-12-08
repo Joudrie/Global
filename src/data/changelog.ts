@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Spain's municipalities",
+    items: [
+      "Every Spanish province on Flag Map now opens to its municipalities, all 8,132 of them, with thousands in their own flags: Madrid, Barcelona, Valencia, Seville, Zaragoza, Málaga, Bilbao, Palma and villages across the country.",
+      "Communities that are one province, like Madrid, Navarre or the Balearic Islands, go straight to their municipalities. The boundaries come from Spain's Instituto Geográfico Nacional.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: the UK's counties and districts",
     items: [
       "Tap England on the Flag Map and you now get its 48 counties as people know them, 43 of them in their own flags: Cornwall's St Piran's cross, Kent's white horse, Devon, Lancashire, the Sussexes and more. Tap a county for its districts and boroughs, like Birmingham, Lincoln and St Albans.",

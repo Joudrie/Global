@@ -20,6 +20,9 @@
 //   - Japan: MLIT's National Land Numerical Information administrative areas
 //     (N03, 2026, CC BY 4.0: japan.py), its prefectures being the union of
 //     their municipalities;
+//   - Spain's municipalities: the IGN's administrative units (INSPIRE WFS,
+//     CC BY 4.0, © Instituto Geográfico Nacional), fitted to the provinces
+//     (spain.mjs, spain.py);
 //   - much of Africa, Asia and Oceania (africa.mjs, asia.mjs, oceania.mjs → `cod`): the first-level
 //     divisions of OCHA's common operational datasets (COD-AB,
 //     data.humdata.org, CC BY-IGO), each from the country's own office, where
@@ -59,6 +62,8 @@
 //   nl/m/<XX>.json       one Dutch province's municipalities ("nl/m/NH": North Holland's)
 //   ch/m/<XX>.json       one Swiss canton's municipalities ("ch/m/ZH": Zurich's)
 //   jp/m/<NN>.json       one Japanese prefecture's municipalities ("jp/m/13": Tokyo's)
+//   es/m/<NN>.json       one Spanish province's municipalities, by the INE's province
+//                        code ("es/m/08": Barcelona's: spain.mjs)
 // Each is TopoJSON, simplified for the zoom it's seen at and quantized. Every
 // area carries its id, its name, its flag (scripts/flagmap/flags.json, from
 // flags.mjs), which landmass each of its polygons belongs to (`fg`: match.mjs
@@ -71,7 +76,7 @@
 // incorporated place "4805000"); "ca" + Statistics Canada's code
 // ("ca35", "ca3520005"); "br" + IBGE's municipality code ("br3550308"); "nl" +
 // CBS's ("nl0363"); "ch" + the BFS number ("ch261"); "jp" + the local government
-// code ("jp13101"). None can meet another.
+// code ("jp13101"); "es" + the INE's municipality code ("es08019"). None can meet another.
 // Layers (match.mjs → flagPatches): an area without a flag shows its flagged
 // descendants through it, so each file also has a second object, `patches`:
 // those descendants' shapes and flags, each with `p`, the id of the area it
@@ -100,6 +105,7 @@ import { ROOT, CACHE, MANIFEST, GEO_DIR, TOWN_STATES, STATE_FIPS, NE, usTownCoun
 import { flagPlacement, flagPatches, landmassGroups, licenceOf, equalEarth, ringBox, placeName } from './match.mjs'
 import { UNITS, NATIONAL, worldAdmin1, RENAMED, APP_CODE } from './world.mjs'
 import { ukLevels } from './uk.mjs'
+import { esLevels, esAttach, esNaturalEarthRows } from './spain.mjs'
 
 const r4 = v => Math.round(v * 1e4) / 1e4
 async function readShp(base) {
@@ -288,7 +294,7 @@ function place(topo, obj, flagOf) {
 // as fits); small countries and islands keep their own, finer detail
 // (`floor`), the Pacific's too. A Japanese prefecture has up to 179
 // municipalities (Hokkaidō) and many islands.
-const BUDGET = { 'countries.json': 478, 'a1/us.json': 330, 'a1/ca.json': 330, 'a1/ru.json': 330, 'a1/jp.json': 330, a1: 240, a2: 240, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100, 'br/m': 400, 'nl/m': 240, 'ch/m': 240, 'jp/m': 300, 'gb/c': 240, 'gb/d': 240 }
+const BUDGET = { 'countries.json': 478, 'a1/us.json': 330, 'a1/ca.json': 330, 'a1/ru.json': 330, 'a1/jp.json': 330, a1: 240, a2: 240, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100, 'br/m': 400, 'nl/m': 240, 'ch/m': 240, 'jp/m': 300, 'gb/c': 240, 'gb/d': 240, 'es/m': 300 }
 /** finish(build(…)) at the most detail that fits the budget, giving up at a
  *  third of the detail (a sixth with `maxTries` 8), `step` less each try.
  *  `floor`: keep small areas in proportion to their own size (the first two
@@ -350,6 +356,47 @@ const flagById = new Map()
 const sizes = {}
 const counts = {}
 const byId = (a, b) => a.properties.id.localeCompare(b.properties.id)
+
+// ── Spain alone (FLAGMAP_ONLY=es): its communities, provinces and municipalities (spain.mjs) ──
+// Only Spain's levels are written again (a1/es, a2/ES-*, es/); every other
+// file stays as it is. Its provinces are Natural Earth's, as conform.py would
+// pass them on (Spain borders only Natural Earth's countries: nothing is
+// fitted), its communities their union.
+if (process.env.FLAGMAP_ONLY === 'es') {
+  const u = UNITS.find(x => x.id === 'es')
+  const neRow = new Map((await esNaturalEarthRows()).map(r => [r.id, r]))
+  const es = await esLevels({ project, node, hosted, regions: true,
+    provinces: [...neRow.values()].map(r => ({ type: 'Feature', properties: { id: r.id, region: r.region }, geometry: r.geometry })) })
+  const rowNode = f => {
+    const r = neRow.get(f.properties.id)
+    const g = project(f)
+    g.properties = { id: r.id, ...names(r.id, r.name, u, r.name_en) }
+    return node(g, hosted(r.id))
+  }
+  const regionKids = new Map()
+  const list = es.regions.map(f => {
+    const id = f.properties.id
+    const kids = es.provinces.filter(p => p.properties.region === id).map(rowNode).sort((a, b) => byId(a.feature, b.feature))
+    const g = project(f)
+    g.properties = { id, ...names(id, u.regions.names[id], u), k: kids.length > 1 ? `a2/${id}` : undefined }
+    if (kids.length > 1) regionKids.set(id, kids)
+    return node(g, hosted(id), kids.length > 1 ? kids : [])
+  }).sort((a, b) => byId(a.feature, b.feature))
+  esAttach(es, list, regionKids, new Map(es.provinces.map(p => [p.properties.region, p.properties.id])))
+  for (const n of [...list, ...[...regionKids.values()].flat(), ...[...es.municipalitiesOf.values()].flat()]) if (n.flag) flagById.set(n.id, n.flag)
+  fs.rmSync(path.join(GEO_DIR, 'es'), { recursive: true, force: true })
+  for (const f of fs.readdirSync(path.join(GEO_DIR, 'a2'))) if (/^ES-/.test(f)) fs.rmSync(path.join(GEO_DIR, 'a2', f))
+  sizes['a1/es.json'] = write('a1/es.json', fitted(BUDGET.a1, list.map(n => n.feature), 1.5, patchesOf(list), p => flagById.get(p.id) ?? null, { floor: true }))
+  writeLevel('Spanish provinces', 'a2', regionKids, 0.9)
+  writeLevel('Spanish municipalities', 'es/m', es.municipalitiesOf, 0.8)
+  console.log(`a1/es.json ${(sizes['a1/es.json'] / 1024).toFixed(1)} KB`)
+  for (const [name, pre] of [['Spanish provinces', 'a2/'], ['Spanish municipalities', 'es/m/']]) {
+    const v = Object.entries(sizes).filter(([k]) => k.startsWith(pre)).map(([, b]) => b)
+    const c = counts[name]
+    console.log(`${name}: ${v.length} files, ${(v.reduce((a, b) => a + b, 0) / 1024).toFixed(1)} KB (largest ${(Math.max(...v) / 1024).toFixed(1)} KB); ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
+  }
+  process.exit(0)
+}
 
 // ── the United Kingdom: its nations, counties and districts (uk.mjs) ─────────
 const uk = await ukLevels({ project, node, hosted })
@@ -703,6 +750,11 @@ for (const u of UNITS) {
   list.sort((a, b) => byId(a.feature, b.feature))
   if (list.length > 1) divisionsByUnit.set(u.id, list)
 }
+// Spain: each province a tap away from its municipalities (spain.mjs), the
+// IGN's, fitted to the provinces as conform.py drew them.
+const es = await esLevels({ project, node, hosted, provinces: admin1Out.filter(f => f.properties.unit === 'es') })
+esAttach(es, divisionsByUnit.get('es'), regionKids, new Map(admin1Out.filter(f => f.properties.unit === 'es').map(f => [f.properties.region, f.properties.id])))
+for (const list of es.municipalitiesOf.values()) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
 for (const [unit, list] of divisionsByUnit) if (unit !== 'us' && unit !== 'ca') for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
 for (const list of regionKids.values()) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
 
@@ -845,6 +897,7 @@ writeLevel('Swiss municipalities', 'ch/m', new Map([...chMunicipalitiesOf].filte
 writeLevel('Japanese municipalities', 'jp/m', jpMunicipalitiesOf, 0.8, true)
 writeLevel('UK counties and council areas', 'gb/c', uk.counties, 0.8)
 writeLevel('English districts', 'gb/d', uk.districts, 0.8)
+writeLevel('Spanish municipalities', 'es/m', es.municipalitiesOf, 0.8)
 
 const total = Object.values(sizes).reduce((a, b) => a + b, 0)
 const kb = n => `${(n / 1024).toFixed(1)} KB`
@@ -857,7 +910,7 @@ for (const [unit, list] of divisionsByUnit) {
 }
 for (const [name, pre] of [['counties', 'c/'], ['towns', 't/'], ['census divisions', 'ca/d/'], ['census subdivisions', 'ca/s/'], ['Brazilian municipalities', 'br/m/'],
   ['regions\' divisions', 'a2/'], ['Dutch municipalities', 'nl/m/'], ['Swiss municipalities', 'ch/m/'], ['Japanese municipalities', 'jp/m/'],
-  ['UK counties and council areas', 'gb/c/'], ['English districts', 'gb/d/']]) {
+  ['UK counties and council areas', 'gb/c/'], ['English districts', 'gb/d/'], ['Spanish municipalities', 'es/m/']]) {
   const c = counts[name]
   console.log(`${name}: ${group(pre)}; ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
 }
