@@ -382,14 +382,13 @@ const part: PackPart = {
     // Counties & Towns (CodexTowns, test site only): Flag Map's places below the countries, in the Codex.
     // The places keep the names Flag Map gives them (src/flagmap/names.ts).
     "Counties & Towns": "Kreise & Gemeinden",
-    "{n} flags of counties, municipalities and towns · by country": "{n} Flaggen von Kreisen, Gemeinden und Städten · nach Land",
+    "{n} flags of counties, municipalities and towns · by continent": "{n} Flaggen von Kreisen, Gemeinden und Städten · nach Kontinent",
     "{n} places": { one: "{n} Ort", other: "{n} Orte" },
-    "From Flag Map: every place it goes down to. Places with a flag come first; those without one follow.":
-      "Aus der Flaggenkarte: jeder Ort, bis zu dem sie reicht. Orte mit Flagge stehen vorn, die ohne folgen danach.",
     "Counties & towns · {n}": "Kreise & Gemeinden · {n}",
     "Type more of the name to see the other {n}.": "Tippe mehr vom Namen, um die anderen {n} zu sehen.",
     "These flags couldn’t load. Check your connection.": "Die Flaggen ließen sich nicht laden. Prüf deine Verbindung.",
     "Show on Flag Map": "Auf der Flaggenkarte zeigen",
+    "A local flag from {place}.": "Eine lokale Flagge: {place}.",
 
     // ── Quest log, the achievement toast and the achievements (data/achievements.ts) ──
     "{n} of {total} achievements done": "{n} von {total} Erfolgen erreicht",

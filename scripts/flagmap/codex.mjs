@@ -11,13 +11,15 @@
 //
 // Writes public/flagmap/codex/:
 //   index.json   what the section needs before a level loads: the countries
-//                whose data goes deeper than their first level (id, English
-//                name, first level's key), and per level key the places in it and below
+//                whose data goes deeper than their first level and that have
+//                at least one flag somewhere below them (id, English name,
+//                first level's key; a country with none, Côte d'Ivoire's 45
+//                places, is left out), and per level key the places in it and below
 //                it, and how many of those have a flag: { "a1/us": [4797, 396] }
 //   search.json  every place below a country's first level, for the Codex's
 //                search, in levels: [key, parent level (its index here, or -1
 //                for a country's first level), parent's id, [[id, name, flag,
-//                en?], …]]. A flag under flagmap/f/ is written without that
+//                en?], …]] (the listed countries' places only). A flag under flagmap/f/ is written without that
 //                folder; no flag is "". `en` only where the area has one (the
 //                key of its name's translations, as Flag Map names it). The
 //                first levels are there too (search skips them), so a place's
@@ -59,7 +61,13 @@ export function buildCodexIndex() {
     if (!c.k || seen.has(c.id)) continue
     seen.add(c.id)
     if (!props(c.k).some(a => a.k)) continue // only its first level: nothing deeper to list
-    walk(c.k, -1, c.id)
+    // Not a single flag below it: the country isn't listed, nor are its places searched.
+    const at = levels.length, had = new Set(Object.keys(counts))
+    if (!walk(c.k, -1, c.id)[1]) {
+      levels.length = at
+      for (const key of Object.keys(counts)) if (!had.has(key)) delete counts[key]
+      continue
+    }
     countries.push({ id: c.id, n: c.n, k: c.k })
   }
   return { index: { countries, counts }, search: { levels } }
