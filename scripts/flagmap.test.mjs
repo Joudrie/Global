@@ -1497,5 +1497,43 @@ test('a deep link opens Flag Map on a place: a path of plain area ids, taken onc
   const { LOCAL_FLAGS_TEST } = await import(path.join(ROOT, 'src/features.ts'))
   assert.equal(LOCAL_FLAGS_TEST(), false, 'off without the test site or dev')
   assert.match(read('src/App.tsx'), /const FLAGMAP_AT = LOCAL_FLAGS_TEST\(\) \?/, 'App reads ?at= only where local flags are on')
-  assert.match(read('src/components/CodexCountry.tsx'), /flag\.code === 'US' && LOCAL_FLAGS_TEST\(\)/, 'the Codex line shows only where local flags are on')
+  assert.match(read('src/components/CodexScreen.tsx'), /const LOCAL = LOCAL_FLAGS_TEST\(\)/, 'the Codex reads the switch once')
+})
+
+test('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s rows, between Extinct & Former States and City Flags, test site only', async () => {
+  // The index and the search names are rebuilt from the geo data: stale, they fail.
+  const { buildCodexIndex, deeperCounts, files, OUT } = await import(path.join(ROOT, 'scripts/flagmap/codex.mjs'))
+  const built = buildCodexIndex()
+  for (const [name, text] of Object.entries(files(built)))
+    assert.ok(fs.readFileSync(path.join(OUT, name), 'utf8') === text, `public/flagmap/codex/${name} is stale: run node scripts/flagmap/codex.mjs`)
+  const { LOCAL_COUNTS } = await import(path.join(ROOT, 'src/data/codexCounts.ts'))
+  assert.deepEqual(LOCAL_COUNTS, deeperCounts(built), 'update LOCAL_COUNTS in src/data/codexCounts.ts')
+  // Every country where Flag Map goes below the first level, once (the United States is three areas on the map).
+  const ids = built.index.countries.map(c => c.id)
+  assert.equal(new Set(ids).size, ids.length)
+  for (const id of ['us', 'ca', 'br', 'jp', 'ch', 'nl', 'gb', 'fr', 'it', 'es', 'ma', 'ci', 'mh']) assert.ok(ids.includes(id), id)
+  // The tree is the map's: each level's parent is an area whose `k` is that level.
+  const levels = built.search.levels
+  for (const [key, parent, parentId] of levels) {
+    if (parent < 0) { assert.equal(built.index.countries.find(c => c.id === parentId)?.k, key); continue }
+    const up = areasOf(geo(levels[parent][0] + '.json')).find(a => a.p.id === parentId)
+    assert.equal(up?.p.k, key, key)
+  }
+  assert.ok(levels.some(l => l[0] === 't/25017'), "Middlesex County's towns")
+  assert.equal(levels.find(l => l[0] === 'jp/m/01')[3].length, 179, "Hokkaido's municipalities")
+  // In the Codex: the section between Extinct & Former States and City Flags, only where local flags are on; the levels fetched, not bundled.
+  const codex = read('src/components/CodexScreen.tsx')
+  const at = s => codex.indexOf(s)
+  assert.ok(at('<ExtinctStatesCodexSection />}') < at('<TownsCodexSection') && at('<TownsCodexSection') < at('<CityFlagsCodexSection />}'))
+  assert.match(codex, /\{!isSearching && LOCAL && <TownsCodexSection/)
+  assert.match(codex, /lazy\(\(\) => import\('\.\/CodexTowns'\)\)/)
+  assert.match(codex, /useData\(TOWN_SEARCH, LOCAL && /)
+  const towns = read('src/components/CodexTowns.tsx')
+  assert.doesNotMatch(towns, /gridTemplateColumns|display: 'grid'/, 'the Codex\'s rows, never a grid')
+  for (const f of ['src/flagmap/codexIndex.ts', 'src/components/CodexTowns.tsx', 'src/components/CodexScreen.tsx'])
+    assert.doesNotMatch(read(f), /import[^\n]*\.json['"]|import\(['"][^'"]*\.json/, `${f}: the levels and the index are fetched, not bundled`)
+  // Flags first, A–Z; then the places without one, A–Z.
+  const { byFlagThenName } = await import(path.join(ROOT, 'src/flagmap/codexIndex.ts'))
+  const sorted = byFlagThenName([{ name: 'Zug', flag: null }, { name: 'Bern', flag: 'b' }, { name: 'Aarau', flag: null }, { name: 'Zürich', flag: 'z' }, { name: 'Ägerten', flag: 'a' }], p => p)
+  assert.deepEqual(sorted.map(p => p.name), ['Ägerten', 'Bern', 'Zürich', 'Aarau', 'Zug'])
 })

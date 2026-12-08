@@ -396,18 +396,16 @@ const part: PackPart = {
     // is right for 1,5 (milhão) and 8,3 (milhões) alike.
     "{n} million": "{n}\u00a0mi",
 
-    // Local flags (CodexLocalFlags, test site only): the US entry's "Regional flags" drill-down.
-    // County and town names stay as the Census writes them.
-    "Regional flags": "Bandeiras regionais",
-    "{states} · {place}: {counties}, {towns}": "{states} · {place}: {counties}, {towns}",
-    "{n} states and D.C.": { one: "{n} estado e D.C.", other: "{n} estados e D.C." },
-    "{n} counties": { one: "{n} condado", other: "{n} condados" },
-    "{n} towns": { one: "{n} município", other: "{n} municípios" },
+    // Counties & Towns (CodexTowns, test site only): Flag Map's places below the countries, in the Codex.
+    // The places keep the names Flag Map gives them (src/flagmap/names.ts).
+    "Counties & Towns": "Condados e municípios",
+    "{n} flags of counties, municipalities and towns · by country": "{n} bandeiras de condados, municípios e cidades · por país",
+    "{n} places": { one: "{n} lugar", other: "{n} lugares" },
+    "From Flag Map: every place it goes down to. Places with a flag come first; those without one follow.":
+      "Do Mapa de bandeiras: todos os lugares até onde ele chega. Primeiro os que têm bandeira; depois, os que não têm.",
+    "Counties & towns · {n}": "Condados e municípios · {n}",
+    "Type more of the name to see the other {n}.": "Digite mais do nome para ver os outros {n}.",
     "These flags couldn’t load. Check your connection.": "Não foi possível carregar estas bandeiras. Verifique sua conexão.",
-    "Filter by name…": "Filtrar por nome…",
-    "Filter by name": "Filtrar por nome",
-    "{n} town flags": { one: "{n} bandeira municipal", other: "{n} bandeiras municipais" },
-    "+ {n} without a flag on record": "+ {n} sem bandeira conhecida",
     "Show on Flag Map": "Ver no Mapa de bandeiras",
 
     // ── Quest log, the achievement toast and the achievements (data/achievements.ts) ──

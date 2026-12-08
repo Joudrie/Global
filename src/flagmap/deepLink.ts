@@ -2,7 +2,7 @@
 // world (local flags, a test-site prototype: src/features.ts → LOCAL_FLAGS_TEST).
 // A path of area ids, one per level from the first: "us/33/33001/3300128740"
 // is the United States, New Hampshire, Belknap County, Gilford. Set by the
-// Codex's "Show on Flag Map" or a ?play=flagmap&at=… link (App.tsx), taken by
+// Codex's "Show on Flag Map" (Counties & Towns) or a ?play=flagmap&at=… link (App.tsx), taken by
 // FlagMapScreen once its map is ready (FlagMapEngine → openPath).
 
 let pending: string[] | null = null

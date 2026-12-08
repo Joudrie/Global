@@ -13,6 +13,17 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
   (squash). Don't leave PRs waiting on him.
 - After merging, start the globalio.app publish (see Deploys) and check the live site.
 
+## Codex: one format, always (mandatory)
+
+- Everything listed in the app's Codex uses the Codex's one row format: a list where each row's
+  bullet is the flag, then the name, and the row expands (collapsible). Countries, provinces,
+  identity flags, micronations, separatist and former states, coats of arms, cities, counties,
+  towns: the same rows. Never a grid, cards, tiles or any new layout inside the Codex.
+- New sets of flags go into the Codex in that format. The only open question is where they sit
+  in the Codex, never what they look like.
+- Order inside any list: entries with a flag first, alphabetical; then entries without a flag,
+  alphabetical.
+
 ## Test site
 
 - Every push to `main` publishes https://joudrie.github.io/Global/ (`.github/workflows/test-site.yml`):

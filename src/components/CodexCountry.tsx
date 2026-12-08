@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import type { FlagRecord } from '../data/flags'
 import { CODEX } from '../data/codex'
@@ -18,10 +18,6 @@ import { FlagImg, FlagHistoryCard, HistoryBrowser } from './CodexHistory'
 import RemixButton from './RemixButton'
 import { nameOf, placeName, regionName } from '../i18n/places'
 import { t } from '../i18n'
-import { LOCAL_FLAGS_TEST } from '../features'
-
-// Local flags (test site only, src/features.ts): its own chunk, fetched only where it's on.
-const LocalFlagsLine = lazy(() => import('./CodexLocalFlags'))
 
 // One country's Codex entry, opened beneath its row in the Codex list. Its own
 // chunk: the codex, history and subdivision data load when a country opens
@@ -65,7 +61,7 @@ function PartToggle({ title, color, count, open, onToggle, border = T.line }: {
 // ── Inline country overview — expands beneath the row so browsing never
 // leaves the page. Quick-jot sized: short clamped overview up top, the deep
 // dives (history · subdivisions · predecessors) as collapsibles, trivia last.
-export default function CountryDetail({ flag, onOpenFlagMap }: { flag: FlagRecord; onOpenFlagMap?: () => void }) {
+export default function CountryDetail({ flag }: { flag: FlagRecord }) {
   const entry = CODEX[flag.code]
   const [sumExpanded, setSumExpanded] = useState(false)
   const [triviaExpanded, setTriviaExpanded] = useState(false)
@@ -220,11 +216,6 @@ export default function CountryDetail({ flag, onOpenFlagMap }: { flag: FlagRecor
             </div>
           )}
         </div>
-      )}
-
-      {/* Local flags (test site only): the states, then New Hampshire's counties and towns, from Flag Map's data */}
-      {flag.code === 'US' && LOCAL_FLAGS_TEST() && (
-        <Suspense fallback={null}><LocalFlagsLine country={nameOf(flag)} onOpenFlagMap={onOpenFlagMap} /></Suspense>
       )}
     </div>
   )

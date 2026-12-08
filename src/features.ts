@@ -35,12 +35,14 @@ export const SWITCHED_OFF_GAMES: readonly string[] = [
   ...(CONNECTIONS_ENABLED ? [] : ["connections"]),
 ]
 
-/** Local flags, a test-site prototype: in the Codex, the United States entry
- *  gets a "Regional flags" line that opens a drill-down of flag grids (the
- *  states, then New Hampshire's counties, then a county's towns, then a town's
- *  card with "Show on Flag Map"), read from Flag Map's own data
- *  (components/CodexLocalFlags.tsx), and Flag Map takes ?play=flagmap&at=…
- *  links (flagmap/deepLink.ts). On only in the test-site build (served under
+/** Local flags, a test-site prototype: the Codex's "Counties & Towns"
+ *  section (between Extinct & Former States and City Flags): every country
+ *  where Flag Map goes deeper than the first level, then its states or
+ *  provinces, then its counties or municipalities, then towns, as the Codex's
+ *  rows, each with "Show on Flag Map", read from Flag Map's own data
+ *  (components/CodexTowns.tsx, flagmap/codexIndex.ts); the Codex's search
+ *  finds those places too; and Flag Map takes ?play=flagmap&at=… links
+ *  (flagmap/deepLink.ts). On only in the test-site build (served under
  *  /Global/) and in dev; ?localflags=1 / ?localflags=0 force it either way.
  *  Off, globalio.app shows no change at all. Read once, as the page opens. */
 const LOCAL_FLAGS = (() => {
