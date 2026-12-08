@@ -101,7 +101,7 @@ import { OCEANIA } from './oceania.mjs'
 import { wikipediaRows, commonsCategoryFiles } from './canada.mjs'
 import { ukWanted, ukOwns } from './uk.mjs'
 import { esWanted, esOwns } from './spain.mjs'
-import { ptWanted, ptOwns } from './portugal.mjs'
+import { ptWanted, ptOwns, ptCrop } from './portugal.mjs'
 import { germanDistrictName } from './germany.mjs'
 import { mexicanName } from './mexico.mjs'
 import { frDept, frenchNames } from './france.mjs'
@@ -416,7 +416,8 @@ const wanted = [] // { geoid, name, kind, item, file, via }
 if (!ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PT) {
 const counties = ONLY_GB ? [] : await readDbf(await censusFile('cb_2023_us_county_500k'))
 for (const p of counties) {
-  if (!STATE_FIPS.includes(p.STATEFP)) continue
+  // (DC is its own last level: the state's flag, the app's; its one county is never shown.)
+  if (!STATE_FIPS.includes(p.STATEFP) || p.STATEFP === '11') continue
   const m = matchCounty(p, by)
   if (m) wanted.push({ geoid: p.GEOID, name: p.NAMELSAD, kind: 'county', ...m })
 }
@@ -525,6 +526,8 @@ const byIso = new Set([...AFRICA, ...ASIA, ...OCEANIA].map(u => u.id))
 for (const r of admin1) {
   const unit = UNITS.find(u => u.id === r.unit)
   if ((r.region && unit.sub === false) || r.merge) continue // dissolved or merged, and never shown on their own
+  // (A region that is one division, the Aosta Valley, is the last level: the region has the flag.)
+  if (r.region && admin1.filter(x => x.region === r.region).length === 1) continue
   if (unit.id === 'gb') continue // the UK below its nations: uk.mjs
   const m = matchWikidata(r.wikidataid, by, itemsOf(unit))
     ?? (byIso.has(unit.id) ? matchIso(r.id, by) : null) ?? (african.has(unit.id) ? appDivisionFlag(r.id) : null)
@@ -627,6 +630,8 @@ for (const w of wanted.sort((a, b) => a.geoid.localeCompare(b.geoid))) {
     wikidata: w.item, via: w.via,
   }
 }
+// Portugal's flags drawn on their staffs, cut to their cloth (portugal.mjs).
+if (!ONLY || ONLY_PT) ptCrop(manifest)
 // Files no longer used by any area.
 const used = new Set(Object.values(manifest).map(m => path.basename(m.file)))
 for (const f of fs.readdirSync(FLAG_DIR)) if (!used.has(f)) fs.rmSync(path.join(FLAG_DIR, f))

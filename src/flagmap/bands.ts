@@ -607,7 +607,6 @@ const V = [
   "flagmap/f/aeb7f1002780bd90.webp",
   "flagmap/f/b079a3a490ccf338.webp",
   "flagmap/f/b0f7327d66676f83.webp",
-  "flagmap/f/b20b30a8920e44d0.webp",
   "flagmap/f/b27aa19806902b2a.webp",
   "flagmap/f/b4a943172ba445b4.webp",
   "flagmap/f/b5827c361552eacd.webp",

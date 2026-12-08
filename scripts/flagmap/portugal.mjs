@@ -193,6 +193,22 @@ export async function ptWanted({ sparql }) {
 /** flags.json entries FLAGMAP_ONLY=pt replaces: Portugal's municipalities, parishes and its two regions. */
 export const ptOwns = id => PT_ID.test(id) || id in REGION_ITEM
 
+/** Cuts the municipalities' and parishes' flags drawn on their staffs, with
+ *  cords and tassels, down to their cloth (portugal_crop.py, by the boxes in
+ *  scripts/flagmap/pt-crops.json), and says so in their credits. `manifest`:
+ *  flags.json as flags.mjs is writing it, changed in place. */
+export function ptCrop(manifest) {
+  const work = path.join(CACHE, 'pt-crop')
+  fs.mkdirSync(work, { recursive: true })
+  const todo = Object.entries(manifest).filter(([id]) => PT_ID.test(id)).map(([id, m]) => ({ id, file: m.file }))
+  fs.writeFileSync(path.join(work, 'in.json'), JSON.stringify(todo))
+  python('portugal_crop.py', path.join(work, 'in.json'), path.join(path.dirname(CACHE), 'pt-crops.json'), path.join(work, 'out.json'))
+  for (const [id, c] of Object.entries(JSON.parse(fs.readFileSync(path.join(work, 'out.json'), 'utf8')))) {
+    const m = manifest[id]
+    manifest[id] = { ...m, file: c.file, w: c.w, h: c.h, author: m.author ? `${m.author} (cropped)` : 'cropped' }
+  }
+}
+
 // ── geometry (geo.mjs) ──────────────────────────────────────────────────────
 /** Portugal's municipalities and parishes as Flag Map nodes, fitted to the
  *  districts and regions as a1/pt.json draws them (portugal.py), kept out of

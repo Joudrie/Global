@@ -788,6 +788,9 @@ dataTest('every hosted flag is downloaded, credited and free to reuse', () => {
     if (m.via === 'ISO 3166-2') assert.ok([...AFRICA, ...ASIA, ...OCEANIA].some(u => geoid.startsWith(u.id.toUpperCase())) || UNITS.some(u => u.regions?.names[geoid]), `${geoid}: by ISO code in Africa, Asia and Oceania, or a region`)
     files.add(path.basename(m.file))
   }
+  // Never a flag no level shows: DC is its own last level (its one county never shown), and a
+  // region that is one division (the Aosta Valley) the last level, with the region's flag.
+  for (const id of ['11001', 'IT-AO']) assert.equal(MANIFEST[id], undefined, id)
   // Nothing in public/flagmap/f/ that no area uses.
   assert.deepEqual(fs.readdirSync(path.join(ROOT, 'public/flagmap/f')).filter(f => !files.has(f)), [])
 })
@@ -1457,6 +1460,22 @@ test("Portugal's flags: each place's own, by its INE code, checked by eye; never
   for (const id of ['pt040252', 'pt110508', 'pt310106']) assert.equal(MANIFEST[id], undefined, id)
   // A municipality that is one parish: its parish is never listed.
   for (const id of ['pt011601', 'pt020401']) assert.equal(MANIFEST[id], undefined, id)
+  // Drawn on their staffs with cords and tassels (the "Pt-xxx1.png" series and more): cut to the
+  // cloth, square, by the boxes kept in pt-crops.json (portugal_crop.py), and credited as cropped.
+  const crops = JSON.parse(read('scripts/flagmap/pt-crops.json'))
+  const cut = pt.filter(([, m]) => / \(cropped\)$|^cropped$/.test(m.author ?? ''))
+  assert.ok(cut.length >= 430, `${cut.length} cut to their cloth`)
+  for (const [id, m] of cut) {
+    assert.match(m.file, /^flagmap\/f\/[0-9a-f]{16}\.webp$/, id)
+    assert.ok(Object.values(crops).some(c => c.box[2] - c.box[0] === m.w && c.box[3] - c.box[1] === m.h), `${id}: its box`)
+  }
+  for (const id of ['pt0101', 'pt0303', 'pt1309', 'pt0308', 'pt3101', 'pt4203', 'pt030836']) {
+    const m = MANIFEST[id]
+    assert.ok(/cropped/.test(m.author), `${id}: cut`)
+    assert.ok(m.w / m.h > 0.9 && m.w / m.h < 1.12, `${id}: a square cloth (${m.w} × ${m.h})`)
+  }
+  // Flags already flat are left as they are.
+  for (const id of ['pt1106', 'pt1312', 'PT-20', 'PT-30']) assert.doesNotMatch(MANIFEST[id].author ?? '', /cropped/, id)
 })
 
 dataTest("Mexico: its 32 states, then 2,478 municipalities (INEGI's Marco Geoestadístico 2024), each in the file its state's key names", () => {
