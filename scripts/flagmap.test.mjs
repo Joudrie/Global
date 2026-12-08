@@ -49,6 +49,7 @@ const { czOwns, czKey, czOkresName, czObecName, pickCzechFlag, czKrajKey } = awa
 // Where they aren't here (CI, a fresh checkout), the tests that read them are
 // skipped; publish-regions.mjs --pull brings them from the region checkouts.
 const { haveWorkData } = await import('./flagmap/regions.mjs')
+const { configFlagFiles } = await import('./flagmap/country.mjs')
 const BUILT_FROM_CONFIG = (await import('./flagmap/country.mjs')).configCountries() // (scripts/flagmap-country.test.mjs tests them)
 const NO_DATA = !haveWorkData() && 'no Flag Map data below the first level here (node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/publish-regions.mjs --pull)'
 const dataTest = (name, fn) => test(name, { skip: NO_DATA }, fn)
@@ -799,7 +800,9 @@ dataTest('every hosted flag is downloaded, credited and free to reuse', () => {
   // region that is one division (the Aosta Valley) the last level, with the region's flag.
   for (const id of ['11001', 'IT-AO']) assert.equal(MANIFEST[id], undefined, id)
   // Nothing in public/flagmap/f/ that no area uses.
-  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'public/flagmap/f')).filter(f => !files.has(f)), [])
+  // (Nor any a live config's country shows: its own countries/<cc>.flags.json has them, country.mjs.)
+  const configFiles = configFlagFiles()
+  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'public/flagmap/f')).filter(f => !files.has(f) && !configFiles.has(f)), [])
 })
 
 test('the flags are re-encoded with one pinned Pillow, so every machine writes the same bytes', () => {
@@ -2991,7 +2994,7 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   assert.ok(ids.includes('ar'), 'Argentina, below its provinces')
   assert.ok(ids.includes('be'), 'Belgium, below its provinces')
   assert.ok(ids.includes('cz'), 'Czechia, below its kraje')
-  assert.equal(built.index.countries.length, 24)
+  assert.equal(built.index.countries.length, 25, 'with Lithuania (a live config, countries/lt.json) and Czechia')
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {
