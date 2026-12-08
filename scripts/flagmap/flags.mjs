@@ -54,6 +54,7 @@
 // matched and fetched again (Wikidata's GNIS, FIPS and FIPS 55 codes, the
 // Census files); every other entry in flags.json is kept as it is, so none of
 // the other countries' sources is downloaded (then geo.mjs with FLAGMAP_ONLY=us).
+// FLAGMAP_ONLY=gb: likewise the United Kingdom's counties and districts (uk.mjs).
 //
 // Safe to re-run, and meant to be: Wikimedia has throttled shared cloud
 // addresses (429 with Retry-After up to 10 minutes). Each run keeps what earlier ones
@@ -75,6 +76,7 @@ import { AFRICA } from './africa.mjs'
 import { ASIA } from './asia.mjs'
 import { OCEANIA } from './oceania.mjs'
 import { wikipediaRows, commonsCategoryFiles } from './canada.mjs'
+import { ukWanted, ukOwns } from './uk.mjs'
 
 const SPARQL = 'https://query.wikidata.org/sparql'
 // A file bigger than this is downloaded as a PNG (or JPEG) thumbnail this wide.
@@ -89,8 +91,10 @@ const BIG_REGION = { svg: 600_000, raster: 700_000, w: 960, thumb: true }
 const BIG_MUNICIPAL = { svg: 120_000, raster: 120_000, w: 500, thumb: true }
 // (US towns and cities, thousands of them, likewise: New England's first 93
 // towns' flags, fetched whole before, are kept as they are.)
-const bigFor = kind => (['municipality', 'division', 'subdivision', 'town', 'place'].includes(kind) ? BIG_MUNICIPAL : kind === 'region' ? BIG_REGION : BIG)
+const bigFor = kind => (['municipality', 'division', 'subdivision', 'town', 'place', 'gb-county', 'gb-district'].includes(kind) ? BIG_MUNICIPAL : kind === 'region' ? BIG_REGION : BIG)
 const ONLY_US = process.env.FLAGMAP_ONLY === 'us'
+const ONLY_GB = process.env.FLAGMAP_ONLY === 'gb'
+const ONLY = ONLY_US || ONLY_GB
 /** The kinds of flags.json's entries that are the United States' below its states. */
 const US_KINDS = ['county', 'town', 'place']
 /** Runs `fn` over `items`, `n` at a time. */
@@ -207,7 +211,7 @@ async function commonsInfo(files) {
     if (Date.now() - t0 > 30) await sleep(1000) // fetched, not cached: be polite
   })
   // (FLAGMAP_ONLY=us: the other countries' pages are kept, though not asked for.)
-  const keep = Object.fromEntries([...(ONLY_US ? Object.entries(known) : []), ...out].filter(([, v]) => v).sort(([a], [b]) => a.localeCompare(b)))
+  const keep = Object.fromEntries([...(ONLY ? Object.entries(known) : []), ...out].filter(([, v]) => v).sort(([a], [b]) => a.localeCompare(b)))
   fs.writeFileSync(PAGES, JSON.stringify(keep, null, 1) + '\n')
   return out
 }
@@ -357,10 +361,10 @@ const unitItem = new Map(ONLY_US ? [] : (await readAll(await naturalEarth(NE.uni
 /** A unit's Wikidata items: its own (`item`, where Natural Earth's is a part of it), else Natural Earth's. */
 const itemsOf = u => (u.item ? [u.item] : u.gu.map(g => unitItem.get(g)).filter(Boolean))
 const regionItems = UNITS.flatMap(u => Object.values(u.regions?.items ?? {}))
-const by = buildIndex(await wikidataRows(ONLY_US ? [] : [...new Set([...admin1.map(r => qid(r.wikidataid)), ...regionItems].filter(Boolean))].sort()))
+const by = buildIndex(ONLY_GB ? [] : await wikidataRows(ONLY_US ? [] : [...new Set([...admin1.map(r => qid(r.wikidataid)), ...regionItems].filter(Boolean))].sort()))
 
 const wanted = [] // { geoid, name, kind, item, file, via }
-const counties = await readDbf(await censusFile('cb_2023_us_county_500k'))
+const counties = ONLY_GB ? [] : await readDbf(await censusFile('cb_2023_us_county_500k'))
 for (const p of counties) {
   if (!STATE_FIPS.includes(p.STATEFP)) continue
   const m = matchCounty(p, by)
@@ -368,9 +372,9 @@ for (const p of counties) {
 }
 // Incorporated places (every state but DC, which is its own last level), then
 // the county subdivisions of the counties where they're towns and townships.
-const isTownCounty = await usTownCounties()
+const isTownCounty = ONLY_GB ? () => false : await usTownCounties()
 const placeNs = new Map() // place GEOID → its GNIS id
-for (const st of STATE_FIPS) {
+for (const st of ONLY_GB ? [] : STATE_FIPS) {
   if (st === '11') continue
   for (const p of await readDbf(await censusFile(`cb_2023_${st}_place_500k`))) {
     if (p.LSAD === '57') continue // a census-designated place: not a town
@@ -386,8 +390,8 @@ for (const st of STATE_FIPS.filter(st => counties.some(c => c.STATEFP === st && 
     if (m) wanted.push({ geoid: p.GEOID, name: `${p.NAME}, ${p.STUSPS}`, kind: 'town', ...m })
   }
 }
-// (FLAGMAP_ONLY=us: the rest of the world is left as flags.json has it.)
-if (!ONLY_US) {
+// (FLAGMAP_ONLY=us or gb: the rest of the world is left as flags.json has it.)
+if (!ONLY) {
 // Canada: census divisions ("ca3520") and subdivisions ("ca3520005"), by their
 // Statistics Canada code: Wikidata's flag, else the one their own item's
 // Wikipedia article shows, else (a subdivision) a file in Commons' categories of
@@ -414,6 +418,7 @@ const byIso = new Set([...AFRICA, ...ASIA, ...OCEANIA].map(u => u.id))
 for (const r of admin1) {
   const unit = UNITS.find(u => u.id === r.unit)
   if ((r.region && unit.sub === false) || r.merge) continue // dissolved or merged, and never shown on their own
+  if (unit.id === 'gb') continue // the UK below its nations: uk.mjs
   const m = matchWikidata(r.wikidataid, by, itemsOf(unit))
     ?? (byIso.has(unit.id) ? matchIso(r.id, by) : null) ?? (african.has(unit.id) ? appDivisionFlag(r.id) : null)
   if (m) wanted.push({ geoid: r.id, name: `${r.name}, ${unit.name}`, kind: 'region', ...m })
@@ -452,7 +457,9 @@ for (const [code, [, name]] of Object.entries(jpMunis)) {
   const m = matchDantai(code, by)
   if (m) wanted.push({ geoid: 'jp' + code, name: jpNames[code] ?? name, kind: 'municipality', ...m })
 }
-} // ONLY_US
+} // ONLY
+// The United Kingdom's ceremonial counties, council areas and districts (uk.mjs).
+if (!ONLY_US) wanted.push(...await ukWanted({ sparql, neRows: admin1.filter(r => r.unit === 'gb'), appFlag: url => commonsOfHosted.get(url.replace(/^\//, '')) ?? null }))
 for (let i = wanted.length - 1; i >= 0; i--) if (WRONG_FLAG[wanted[i].geoid] === wanted[i].file) wanted.splice(i, 1)
 const count = k => wanted.filter(w => w.kind === k).length
 process.stderr.write(`matched ${count('county')} counties, ${count('town')} towns, ${count('place')} cities and other places, ${count('division')} census divisions, ${count('subdivision')} census subdivisions, ${count('country')} countries, ${count('region')} divisions and regions, ${count('municipality')} municipalities\n`)
@@ -465,7 +472,7 @@ const info = await commonsInfo([...appFiles, ...wanted.flatMap(w => [w.file, ...
 wanted.splice(0, wanted.length, ...resolveAlts(wanted, f => licenceOf(info.get(f)).ok))
 fs.mkdirSync(FLAG_DIR, { recursive: true })
 // (FLAGMAP_ONLY=us: everything but the US's counties, towns and cities as it was.)
-const manifest = ONLY_US ? Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(MANIFEST, 'utf8'))).filter(([, m]) => !US_KINDS.includes(m.kind))) : {}
+const manifest = ONLY ? Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(MANIFEST, 'utf8'))).filter(([id, m]) => ONLY_US ? !US_KINDS.includes(m.kind) : !ukOwns(id, m))) : {}
 const skipped = []
 // Downloads first, a few at a time (each keeps to its own file), then the manifest in order.
 const local = new Map()

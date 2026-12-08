@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: the UK's counties and districts",
+    items: [
+      "Tap England on the Flag Map and you now get its 48 counties as people know them, 43 of them in their own flags: Cornwall's St Piran's cross, Kent's white horse, Devon, Lancashire, the Sussexes and more. Tap a county for its districts and boroughs, like Birmingham, Lincoln and St Albans.",
+      "Scotland shows its 32 council areas, Wales its 22 counties and county boroughs, and Northern Ireland its 11 districts, with Belfast in its flag. Today's boundaries come from the Office for National Statistics.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: towns and cities in every U.S. state",
     items: [
       "Every U.S. county on Flag Map now opens to its towns and cities, across the country and not just New England: about 33,000 places, more than 800 of them in their own flags (Austin, Chicago, Philadelphia, Cleveland and many more).",
