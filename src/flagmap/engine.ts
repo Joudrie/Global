@@ -1845,13 +1845,14 @@ export class FlagMapEngine {
   /** Label mode: the level's names, and small flags for what has one. Flags
    *  showing through (patches: a flagged town in an unflagged county) go
    *  first, however small, so they aren't crowded out by the bigger names. */
-  private drawLabels(level: Level) {
+  private drawLabels(level: Level | undefined) {
     const c = this.lctx
     if (this.mode !== "label" && !this.labelsShown) return
     c.setTransform(1, 0, 0, 1, 0, 0)
     c.clearRect(0, 0, this.labels.width, this.labels.height)
     this.labelsShown = this.mode === "label"
-    if (!this.labelsShown) return
+    // Nothing to name before the first level has loaded (Label chosen while the map opens).
+    if (!this.labelsShown || !level) return
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
     const placed: Box[] = []
     // On the globe: only the near side's, foreshortened towards the rim.
