@@ -296,6 +296,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^jp\d/.test(card.id) ? `local government code ${card.id.slice(2)}`
     : /^de\d{5}$/.test(card.id) ? `Kreisschlüssel ${card.id.slice(2)}`
     : /^de\d{8}$/.test(card.id) ? `Amtlicher Gemeindeschlüssel ${card.id.slice(2)}`
+    : /^gb[ENSW]\d/.test(card.id) ? `GSS code ${card.id.slice(2)}`
+    : /^gb-/.test(card.id) ? `ceremonial county ${card.name}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
     : ["xi", "xd", "xb", "xg", "xj", "xs"].includes(card.id) ? `Flag Map area ${card.id}`
     : /^[a-z]{2}$/.test(card.id) ? `ISO code ${card.id.toUpperCase()}`
@@ -308,13 +310,17 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // Where the place's outline comes from. Statistics Canada's licence asks for
   // its name and the licence's, CBS's (CC BY 4.0), OCHA's (CC BY-IGO;
   // OpenStreetMap's ODbL for Kazakhstan's) and MLIT's (CC BY 4.0) likewise;
-  // IBGE, swisstopo and the Census Bureau ask to be named; BKG's (Datenlizenz
+  // IBGE, swisstopo and the Census Bureau ask to be named. The ONS's
+  // boundaries (Open Government Licence v3) ask for the OS's attribution, and
+  // in Northern Ireland the LPS's (scripts/flagmap/uk.mjs). BKG's (Datenlizenz
   // Deutschland – Namensnennung 2.0, for Germany's districts and municipalities)
   // its own words, "© GeoBasis-DE / BKG" and the year (scripts/flagmap/common.mjs → VG250_YEAR).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
   const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
     : ocha ? [`${ocha[0]}${ocha[0].startsWith("OCHA") ? "" : " · OCHA"} · ${ocha[2] ?? "CC BY-IGO"}`, `https://data.humdata.org/dataset/cod-ab-${ocha[1]}`]
     : /^(jp\d|JP-)/.test(card.id) ? ["MLIT National Land Numerical Information · CC BY 4.0", "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html"]
+    : /^(gbN\d|GB-NIR$)/.test(card.id) ? ["ONS · Contains OS data and LPS Intellectual Property © Crown copyright and database right 2025 · OGL v3", "https://www.ons.gov.uk/methodology/geography/licences"]
+    : /^(gb[ENSW-]|GB-(ENG|SCT|WLS)$)/.test(card.id) ? ["ONS · Contains OS data © Crown copyright and database right 2025 · OGL v3", "https://www.ons.gov.uk/methodology/geography/licences"]
     : /^(br\d|BR-)/.test(card.id) ? ["IBGE", "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html"]
     : /^(nl\d|NL-)/.test(card.id) ? ["CBS · CC BY 4.0", "https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/cbs-gebiedsindelingen"]
     : /^(ch\d|CH-)/.test(card.id) ? ["swisstopo", "https://www.swisstopo.admin.ch/en/landscape-model-swissboundaries3d"]

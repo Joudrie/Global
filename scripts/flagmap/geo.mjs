@@ -111,6 +111,7 @@ import { ROOT, CACHE, MANIFEST, GEO_DIR, TOWN_STATES, STATE_FIPS, NE, usTownCoun
 import { flagPlacement, flagPatches, landmassGroups, licenceOf, equalEarth, ringBox, placeName, MAP_SCALE } from './match.mjs'
 import { DE_STATES, germanDistrictName } from './germany.mjs'
 import { UNITS, NATIONAL, worldAdmin1, RENAMED, APP_CODE } from './world.mjs'
+import { ukLevels } from './uk.mjs'
 
 const r4 = v => Math.round(v * 1e4) / 1e4
 async function readShp(base) {
@@ -301,7 +302,7 @@ function place(topo, obj, flagOf) {
 // municipalities (Hokkaidō) and many islands.
 // A German Landkreis has up to 235 municipalities (the Eifelkreis Bitburg-Prüm), most of
 // them villages a few kilometres across: its file may lose more detail, as Brazil's states.
-const BUDGET = { 'countries.json': 478, 'a1/us.json': 330, 'a1/ca.json': 330, 'a1/ru.json': 330, 'a1/jp.json': 330, a1: 240, a2: 240, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100, 'br/m': 400, 'nl/m': 240, 'ch/m': 240, 'jp/m': 300, 'de/k': 240, 'de/g': 200 }
+const BUDGET = { 'countries.json': 478, 'a1/us.json': 330, 'a1/ca.json': 330, 'a1/ru.json': 330, 'a1/jp.json': 330, a1: 240, a2: 240, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100, 'br/m': 400, 'nl/m': 240, 'ch/m': 240, 'jp/m': 300, 'gb/c': 240, 'gb/d': 240, 'de/k': 240, 'de/g': 200 }
 /** finish(build(…)) at the most detail that fits the budget, giving up at a
  *  third of the detail (a sixth with `maxTries` 8), `step` less each try.
  *  `floor`: keep small areas in proportion to their own size (the first two
@@ -367,9 +368,9 @@ const byId = (a, b) => a.properties.id.localeCompare(b.properties.id)
 // ── Germany: districts and municipalities (BKG's VG250) ─────────────────────
 // Which states go down to districts: all but Berlin and Hamburg, each one
 // district (and one municipality), the last level (VG250 has no boroughs).
-const DE_DIR = path.join(await vg250Dir(), '..')
+// (FLAGMAP_ONLY=us or gb: not read; Germany's files stay as they are.)
 const deDistrictCount = new Map() // ISO suffix ("BY") → its districts
-for (const { properties: p } of await readShapefile(path.join(DE_DIR, 'vg250_ebenen_0101', 'VG250_KRS'), false)) {
+for (const { properties: p } of ['us', 'gb'].includes(process.env.FLAGMAP_ONLY) ? [] : await readShapefile(path.join(await vg250Dir(), 'VG250_KRS'), false)) {
   if (p.GF !== 4) continue
   const st = DE_STATES[p.SN_L]
   if (!deDistrictCount.has(st)) deDistrictCount.set(st, new Set())
@@ -454,6 +455,28 @@ if (process.env.FLAGMAP_ONLY === 'de') {
   fs.rmSync(path.join(GEO_DIR, 'de'), { recursive: true, force: true })
   writeGermany(await germanyLevels())
   for (const [name, pre] of [['German districts', 'de/k/'], ['German municipalities', 'de/g/']]) {
+    const v = Object.entries(sizes).filter(([k]) => k.startsWith(pre)).map(([, b]) => b)
+    const c = counts[name]
+    console.log(`${name}: ${v.length} files, ${(v.reduce((a, b) => a + b, 0) / 1024).toFixed(1)} KB (largest ${(Math.max(...v) / 1024).toFixed(1)} KB); ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
+  }
+  process.exit(0)
+}
+
+// ── the United Kingdom: its nations, counties and districts (uk.mjs) ─────────
+const uk = await ukLevels({ project, node, hosted })
+for (const list of [...uk.counties.values(), ...uk.districts.values()]) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
+for (const n of uk.nations) if (n.flag) flagById.set(n.id, n.flag)
+// FLAGMAP_ONLY=gb: only the UK's levels are written again (a1/gb, gb/); every
+// other file stays as it is (the UK's outline on the first level is Natural
+// Earth's, which uk.py fits its levels to).
+if (process.env.FLAGMAP_ONLY === 'gb') {
+  fs.rmSync(path.join(GEO_DIR, 'gb'), { recursive: true, force: true })
+  for (const f of fs.existsSync(path.join(GEO_DIR, 'a2')) ? fs.readdirSync(path.join(GEO_DIR, 'a2')) : []) if (/^GB-/.test(f)) fs.rmSync(path.join(GEO_DIR, 'a2', f))
+  sizes['a1/gb.json'] = write('a1/gb.json', fitted(BUDGET.a1, uk.nations.map(n => n.feature), 1.5, patchesOf(uk.nations), p => flagById.get(p.id) ?? null, { floor: true }))
+  writeLevel('UK counties and council areas', 'gb/c', uk.counties, 0.8)
+  writeLevel('English districts', 'gb/d', uk.districts, 0.8)
+  console.log(`a1/gb.json ${(sizes['a1/gb.json'] / 1024).toFixed(1)} KB`)
+  for (const [name, pre] of [['UK counties and council areas', 'gb/c/'], ['English districts', 'gb/d/']]) {
     const v = Object.entries(sizes).filter(([k]) => k.startsWith(pre)).map(([, b]) => b)
     const c = counts[name]
     console.log(`${name}: ${v.length} files, ${(v.reduce((a, b) => a + b, 0) / 1024).toFixed(1)} KB (largest ${(Math.max(...v) / 1024).toFixed(1)} KB); ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
@@ -756,6 +779,7 @@ divisionsByUnit.set('ch', conformed('ch-cantons').map(f => {
 }).sort((a, b) => byId(a.feature, b.feature)))
 // Japan: its 47 prefectures (the union of their MLIT municipalities), flagged
 // through Natural Earth's items, found by ISO code, each a tap away from its municipalities.
+divisionsByUnit.set('gb', uk.nations) // (uk.mjs: its nations, from the ONS's districts)
 divisionsByUnit.set('jp', japan('prefectures').map(f => {
   const pref = f.properties.pref
   const id = `JP-${pref}`
@@ -932,6 +956,8 @@ writeLevel('regions\' divisions', 'a2', regionKids, 0.9)
 writeLevel('Dutch municipalities', 'nl/m', nlMunicipalitiesOf, 0.8)
 writeLevel('Swiss municipalities', 'ch/m', new Map([...chMunicipalitiesOf].filter(([, l]) => l.length > 1)), 0.8)
 writeLevel('Japanese municipalities', 'jp/m', jpMunicipalitiesOf, 0.8, true)
+writeLevel('UK counties and council areas', 'gb/c', uk.counties, 0.8)
+writeLevel('English districts', 'gb/d', uk.districts, 0.8)
 writeGermany(await germanyLevels())
 
 const total = Object.values(sizes).reduce((a, b) => a + b, 0)
@@ -945,6 +971,7 @@ for (const [unit, list] of divisionsByUnit) {
 }
 for (const [name, pre] of [['counties', 'c/'], ['towns', 't/'], ['census divisions', 'ca/d/'], ['census subdivisions', 'ca/s/'], ['Brazilian municipalities', 'br/m/'],
   ['regions\' divisions', 'a2/'], ['Dutch municipalities', 'nl/m/'], ['Swiss municipalities', 'ch/m/'], ['Japanese municipalities', 'jp/m/'],
+  ['UK counties and council areas', 'gb/c/'], ['English districts', 'gb/d/'],
   ['German districts', 'de/k/'], ['German municipalities', 'de/g/']]) {
   const c = counts[name]
   console.log(`${name}: ${group(pre)}; ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)

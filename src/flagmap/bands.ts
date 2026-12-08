@@ -289,6 +289,7 @@ const V = [
   "cf/352243fe8a7d7049.svg",
   "cf/3f9f69916659f451.svg",
   "cf/400065aeb7dd5898.svg",
+  "cf/48a97f6a11c596ed.svg",
   "cf/48acbb9f0d3df031.svg",
   "cf/506a790117cd5910.svg",
   "cf/51eb6155caf485b3.svg",
