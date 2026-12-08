@@ -174,6 +174,9 @@ import { ptLevels, ptRegionKey } from './portugal.mjs'
 import { arLevels, arProvKey } from './argentina.mjs'
 import { ensureWorkData } from './regions.mjs'
 import { polysOf, project, bboxOf, build, finish, COMMONS_PAGE } from './topo.mjs'
+import { isConfigOnly, buildCountry, configCountries } from './country.mjs'
+// FLAGMAP_ONLY=<cc>[,<cc>…] for countries built from a config (scripts/flagmap/countries/): country.mjs writes their levels again, with the flags they have.
+if (isConfigOnly(process.env.FLAGMAP_ONLY)) { for (const cc of process.env.FLAGMAP_ONLY.split(',')) await buildCountry(cc.trim(), { flags: false }); process.exit(0) }
 
 // A fresh checkout has only the first level here: the rest comes from the region checkouts (regions.mjs).
 ensureWorkData()
@@ -1217,6 +1220,8 @@ function writeLevel(name, dir, parents, detail, floor = false) {
     sizes[`${dir}/${id}.json`] = write(`${dir}/${id}.json`, topo)
   }
 }
+// The countries built from a config (country.mjs), on their first levels as written above.
+for (const cc of configCountries()) await buildCountry(cc, { flags: false })
 writeLevel('counties', 'c', countiesOf, 0.7)
 writeLevel('towns', 't', townsOf, 0.8)
 writeLevel('census divisions', 'ca/d', divisionsOf, 0.7)

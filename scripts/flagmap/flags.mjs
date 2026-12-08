@@ -117,6 +117,9 @@ import { ptWanted, ptOwns, ptCrop } from './portugal.mjs'
 import { arWanted, arOwns } from './argentina.mjs'
 import { ensureWorkData } from './regions.mjs'
 import { commonsInfo, pause, download, authorOf, unread, resetThrottle } from './wikimedia.mjs'
+import { isConfigOnly, buildCountry, configFlagFiles } from './country.mjs'
+// FLAGMAP_ONLY=<cc>[,<cc>…] for countries built from a config (scripts/flagmap/countries/): country.mjs does it, flags and levels.
+if (isConfigOnly(process.env.FLAGMAP_ONLY)) { for (const cc of process.env.FLAGMAP_ONLY.split(',')) await buildCountry(cc.trim()); process.exit(0) }
 
 // A fresh checkout has only the first level here: the rest comes from the region checkouts (regions.mjs).
 ensureWorkData()
@@ -512,7 +515,7 @@ for (const w of wanted.sort((a, b) => a.geoid.localeCompare(b.geoid))) {
 // Portugal's flags drawn on their staffs, cut to their cloth (portugal.mjs).
 if (!ONLY || ONLY_PT) ptCrop(manifest)
 // Files no longer used by any area.
-const used = new Set(Object.values(manifest).map(m => path.basename(m.file)))
+const used = new Set([...Object.values(manifest).map(m => path.basename(m.file)), ...configFlagFiles()]) // (and those of the countries built from a config: their own flags.json, country.mjs)
 for (const f of fs.readdirSync(FLAG_DIR)) if (!used.has(f)) fs.rmSync(path.join(FLAG_DIR, f))
 
 fs.writeFileSync(MANIFEST, JSON.stringify(Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b))), null, 1) + '\n')

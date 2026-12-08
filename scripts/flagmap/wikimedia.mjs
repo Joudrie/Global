@@ -117,8 +117,10 @@ let throttled = !!process.env.NO_DOWNLOADS // NO_DOWNLOADS=1: rebuild flags.json
 /** After a pause: downloads may go on. */
 export const resetThrottle = () => { throttled = !!process.env.NO_DOWNLOADS }
 /** `big`: the size past which a file comes as a thumbnail ({ svg, raster, w, thumb }); `dir`: where flags go. */
+/** The app's own copy of a Commons file (under public/: "cf/….svg"), or null. */
+export const hostedByApp = (file, info) => appHosted.get(canonName(file)) ?? appHosted.get(canonName(info.title.replace(/^File:/, ''))) ?? null
 export async function download(file, info, big, dir = FLAG_DIR) {
-  const hosted = appHosted.get(canonName(file)) ?? appHosted.get(canonName(info.title.replace(/^File:/, '')))
+  const hosted = hostedByApp(file, info)
   if (hosted) return hosted
   const name0 = createHash('sha1').update(file).digest('hex').slice(0, 16)
   const have = fs.readdirSync(dir).find(f => f.startsWith(name0 + '.') && !f.endsWith('.part'))

@@ -1,7 +1,7 @@
 // Flag Map's data → the four region sites (scripts/flagmap/regions.mjs, src/flagmap/dataUrl.ts).
 //
 //   node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/publish-regions.mjs
-//     [--check | --push [-m "message"] [--force] | --push-country <cc>[,<cc>…] [-m "message"] | --pull [--overwrite]]
+//     [--check | --push [-m "message"] [--force] | --push-country <cc>[,<cc>…] [-m "message"] [--from <dir>] [--dry-run] | --pull [--overwrite]]
 //
 // Splits the working copy (public/flagmap/geo/ and f/, as flags.mjs and
 // geo.mjs write it) by region: each level goes to its country's region
@@ -37,6 +37,9 @@
 //                is squashed into one commit again (with --force-with-lease, so
 //                a push someone made meanwhile is never lost: then it waits for
 //                the next time), so the repos don't grow without bound.
+//                --dry-run: fetches and says what it would change, nothing more;
+//                --from <dir>: the countries' files from <dir>/geo and <dir>/f
+//                (country.mjs --out <dir>) instead of the working copy.
 //   --push       syncs, then publishes each region that changed: its whole
 //                content as ONE new commit with no parent, pushed over main
 //                (with --force-with-lease), so old files never pile up in its
@@ -368,20 +371,23 @@ const sleepSync = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0
 
 /** --push-country: publishes `codes` (one region's countries) on top of the
  *  region as published, retrying on a fresh fetch when someone pushed first. */
-export function pushCountry(r, codes, message, { tries = 6, log = console.log, dir = regionDir(r), work = WORK, squashAfter = SQUASH_AFTER, onBuilt } = {}) {
+export function pushCountry(r, codes, message, { tries = 6, log = console.log, dir = regionDir(r), work = WORK, squashAfter = SQUASH_AFTER, onBuilt, dryRun = false } = {}) {
   const local = localLevels(codes, work)
-  const missing = codes.filter(c => !local.has(`a1/${c}`))
-  if (missing.length) throw new Error(`no a1/${missing[0]}.json in public/flagmap/geo/: nothing of ${missing.join(', ')}'s to publish (build it, or --pull)`)
+  const absent = codes.filter(c => !local.has(`a1/${c}`))
+  if (absent.length) throw new Error(`no a1/${absent[0]}.json in ${path.join(work, 'geo')}: nothing of ${absent.join(', ')}'s to publish (build it, or --pull)`)
+  // (A flag not in the working copy that the region already has is taken as it is there: flags are named by their Commons file.)
   const flags = [...new Set([...local.values()].flatMap(t => [...flagsOf(t)]))].sort()
-  const gone = flags.filter(f => !fs.existsSync(path.join(work, f.slice('flagmap/'.length))))
-  if (gone.length) throw new Error(`${gone.length} flags the levels show aren't in public/flagmap/f/: ${gone.slice(0, 5).join(', ')}`)
+  const missing = flags.filter(f => !fs.existsSync(path.join(work, f.slice('flagmap/'.length))))
   // The countries' files into the checkout's object store, once: their ids don't change between tries.
-  const files = [...[...local.keys()].map(k => `flagmap/geo/${k}.json`), ...flags]
+  const files = [...[...local.keys()].map(k => `flagmap/geo/${k}.json`), ...flags.filter(f => !missing.includes(f))]
   const hashed = hashFiles(dir, files.map(f => path.join(work, f.slice('flagmap/'.length))))
   const ids = new Map(files.map((p, i) => [p, hashed[i]]))
   for (let attempt = 1; ; attempt++) {
     const head = fetchRegion(dir)
     const remote = treeFiles(dir, head)
+    const gone = missing.filter(f => !remote.has(f))
+    if (gone.length) throw new Error(`${gone.length} flags the levels show are neither in ${path.join(work, 'f')} nor published: ${gone.slice(0, 5).join(', ')}`)
+    for (const f of missing) ids.set(f, remote.get(f))
     const dangling = danglingKeys(local, remote)
     if (dangling.length) throw new Error(`not published:\n  ${dangling.slice(0, 20).join('\n  ')}`)
     const plan = planCountry(codes, {
@@ -390,6 +396,14 @@ export function pushCountry(r, codes, message, { tries = 6, log = console.log, d
       shownElsewhere: list => shownByOthers(dir, head, codes, list),
     })
     if (!plan.put.size && !plan.remove.length) { log(`${repoOf(r)}: ${codes.join(', ')} already published as they are`); return { head, commit: head } }
+    if (dryRun) {
+      const n = (list, pre) => list.filter(p => p.startsWith(pre)).length
+      log(`${repoOf(r)} (dry run, on ${head?.slice(0, 7) ?? 'an empty repo'}): would add or change ${n([...plan.put.keys()], 'flagmap/geo/')} levels and ${n([...plan.put.keys()], 'flagmap/f/')} flags, ` +
+        `remove ${n(plan.remove, 'flagmap/geo/')} levels and ${n(plan.remove, 'flagmap/f/')} flags${plan.kept.length ? `, keep ${plan.kept.length} flags other countries show` : ''}`)
+      for (const p of [...plan.put.keys()].filter(p => p.startsWith('flagmap/geo/'))) log(`  ${remote.has(p) ? 'change' : 'add'} ${p}`)
+      for (const p of plan.remove) log(`  remove ${p}`)
+      return { head, commit: null, plan }
+    }
     let tree = writeTree(dir, head, plan.put, plan.remove)
     const stats = treeStats(dir, tree)
     if (stats.bytes > FAIL_MB * MB) throw new Error(`${repoOf(r)} would be ${mb(stats.bytes)}, over ${FAIL_MB} MB: split it before publishing`)
@@ -491,9 +505,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!codes.length || unknown.length) { console.error(`--push-country <cc>[,<cc>…]: ${codes.length ? `no region for ${unknown.join(', ')} (src/flagmap/dataUrl.ts)` : 'which countries?'}`); process.exit(1) }
     const byRegion = new Map()
     for (const c of codes) byRegion.set(regionOfCountry(c), [...(byRegion.get(regionOfCountry(c)) ?? []), c])
-    trackMain(mainFiles(fs.readFileSync(path.join(WORK, 'geo/countries.json'), 'utf8')))
+    const dryRun = args.includes('--dry-run'), from = args.includes('--from') ? path.resolve(args[args.indexOf('--from') + 1]) : WORK
+    if (!dryRun) trackMain(mainFiles(fs.readFileSync(path.join(WORK, 'geo/countries.json'), 'utf8')))
     try {
-      for (const [r, list] of byRegion) pushCountry(r, list, message ?? `Flag Map data for ${LABEL[r]}: ${list.join(', ')}, from Joudrie/Global@${sha}`)
+      for (const [r, list] of byRegion) pushCountry(r, list, message ?? `Flag Map data for ${LABEL[r]}: ${list.join(', ')}, from Joudrie/Global@${sha}`, { dryRun, work: from })
     } catch (e) { console.error(e.message); process.exit(1) }
     process.exit(0)
   }

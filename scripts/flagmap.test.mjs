@@ -46,6 +46,7 @@ const { AR_PROVS, AR_ITEM, AR_LEFT_OUT, arKey, arProvKey, arOwns } = await impor
 // Where they aren't here (CI, a fresh checkout), the tests that read them are
 // skipped; publish-regions.mjs --pull brings them from the region checkouts.
 const { haveWorkData } = await import('./flagmap/regions.mjs')
+const BUILT_FROM_CONFIG = (await import('./flagmap/country.mjs')).configCountries() // (scripts/flagmap-country.test.mjs tests them)
 const NO_DATA = !haveWorkData() && 'no Flag Map data below the first level here (node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/publish-regions.mjs --pull)'
 const dataTest = (name, fn) => test(name, { skip: NO_DATA }, fn)
 
@@ -925,7 +926,7 @@ dataTest("every country's first-level divisions: flags from flags.json (Wikidata
   let files = 0
   for (const u of UNITS) {
     const rel = `a1/${u.id}.json`
-    if (!fs.existsSync(path.join(GEO, rel)) || u.id === 'us' || u.id === 'ca' || u.id === 'gb') continue // (the UK: its own test)
+    if (!fs.existsSync(path.join(GEO, rel)) || u.id === 'us' || u.id === 'ca' || u.id === 'gb' || BUILT_FROM_CONFIG.includes(u.id)) continue // (the UK, and the countries built from a config: their own tests)
     files++
     const areas = areasOf(checkLevel(rel, { flagOf: p => MANIFEST[p.id]?.file ?? null }))
     assert.ok(areas.length > 1, rel)

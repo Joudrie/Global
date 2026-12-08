@@ -1,0 +1,710 @@
+{
+ "flags": {
+  "lt04": {
+   "name": "Anykščių rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/aaebb7f9b7fa0901.webp",
+   "w": 500,
+   "h": 253,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Anyk%C5%A1%C4%8Diai_District_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Vytautas Kalinauskas and Laima Ramonienė, Plaga med (vector)",
+   "wikidata": "Q2089772",
+   "via": "ISO 3166-2 code"
+  },
+  "lt07": {
+   "name": "Druskininkų savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/33c9c8b6772990fa.webp",
+   "w": 500,
+   "h": 302,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Druskininkai.png",
+   "licence": "Public domain",
+   "author": "Bearas",
+   "wikidata": "Q669649",
+   "via": "ISO 3166-2 code"
+  },
+  "lt08": {
+   "name": "Elektrėnų savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/1bddff059831530e.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Elektr%C4%97nai.svg",
+   "licence": "Public domain",
+   "author": "unknown, Digital version: Bearas , Vector: Plaga med",
+   "wikidata": "Q2089777",
+   "via": "ISO 3166-2 code"
+  },
+  "lt09": {
+   "name": "Ignalinos rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/d73503500dd3fd0d.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Ignalinos_v%C4%97liava.svg",
+   "licence": "Public domain",
+   "author": "SVG version by Blowwhite",
+   "wikidata": "Q2069330",
+   "via": "ISO 3166-2 code"
+  },
+  "lt10": {
+   "name": "Jonavos rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/93bb9bb909503958.webp",
+   "w": 500,
+   "h": 264,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Jonava_(Lithuania).svg",
+   "licence": "Public domain",
+   "author": "Unknown Vector: Matasg",
+   "wikidata": "Q1351768",
+   "via": "ISO 3166-2 code"
+  },
+  "lt11": {
+   "name": "Joniškio rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/4df1ab474745ad19.webp",
+   "w": 500,
+   "h": 263,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Joniskis.gif",
+   "licence": "Public domain",
+   "author": "В. Мисюнас",
+   "wikidata": "Q610133",
+   "via": "ISO 3166-2 code"
+  },
+  "lt12": {
+   "name": "Jurbarko rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/5ca2e1e9ee3737c5.webp",
+   "w": 500,
+   "h": 282,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Jurbarkas.png",
+   "licence": "Public domain",
+   "author": "Bearas",
+   "wikidata": "Q2089815",
+   "via": "ISO 3166-2 code"
+  },
+  "lt16": {
+   "name": "Kauno rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/dd1cb64ea8f77571.webp",
+   "w": 500,
+   "h": 378,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kauno_r._v%C4%97liava.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Skuodas101",
+   "wikidata": "Q1351722",
+   "via": "ISO 3166-2 code"
+  },
+  "lt19": {
+   "name": "Kelmės rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/ed2dbc57d322f294.webp",
+   "w": 500,
+   "h": 449,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kelme.gif",
+   "licence": "Public domain",
+   "author": "Эдмундас Жиауберис, Юозас Галкус, В. Мисюнас",
+   "wikidata": "Q1387044",
+   "via": "ISO 3166-2 code"
+  },
+  "lt22": {
+   "name": "Kretingos rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/5fc547b929b2cb56.webp",
+   "w": 500,
+   "h": 294,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kretingos_V%C4%97liava.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Skuodas101",
+   "wikidata": "Q156560",
+   "via": "ISO 3166-2 code"
+  },
+  "lt23": {
+   "name": "Kupiškio rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/5873ef9bcc50236c.webp",
+   "w": 500,
+   "h": 264,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kupi%C5%A1kis.png",
+   "licence": "Public domain",
+   "author": "Bearas",
+   "wikidata": "Q2089791",
+   "via": "ISO 3166-2 code"
+  },
+  "lt26": {
+   "name": "Mažeikių rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/3c98eac3e25d942c.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Ma%C5%BEeikiai_flag.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Skuodas101",
+   "wikidata": "Q313132",
+   "via": "ISO 3166-2 code"
+  },
+  "lt27": {
+   "name": "Molėtų rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/0c9a1a0f3d777efa.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mol%C4%97tai.png",
+   "licence": "Public domain",
+   "author": "Bearas",
+   "wikidata": "Q2089785",
+   "via": "ISO 3166-2 code"
+  },
+  "lt29": {
+   "name": "Pagėgių savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/b045e5a8d692d775.webp",
+   "w": 500,
+   "h": 253,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pagegiai.svg",
+   "licence": "Public domain",
+   "author": "Bearas",
+   "wikidata": "Q2283574",
+   "via": "ISO 3166-2 code"
+  },
+  "lt30": {
+   "name": "Pakruojo rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/1408bee43c075a14.webp",
+   "w": 500,
+   "h": 419,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pakruojis.gif",
+   "licence": "Public domain",
+   "author": "автор герба на основе которого создан флаг: Юозас Галкус…",
+   "wikidata": "Q1657116",
+   "via": "ISO 3166-2 code"
+  },
+  "lt32": {
+   "name": "Panevėžio miesto savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/9b4e4969790f20f9.webp",
+   "w": 500,
+   "h": 459,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Panevezys.svg",
+   "licence": "Public domain",
+   "author": "Bearas",
+   "wikidata": "Q3685412",
+   "via": "ISO 3166-2 code"
+  },
+  "lt35": {
+   "name": "Plungės rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/d75d96f943cebd6c.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Plung%C4%97s_v%C4%97liava.svg",
+   "licence": "Public domain",
+   "author": "Blowwhite",
+   "wikidata": "Q404943",
+   "via": "ISO 3166-2 code"
+  },
+  "lt37": {
+   "name": "Radviliškio rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/d94d5abbe3714000.webp",
+   "w": 500,
+   "h": 240,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Radvili%C5%A1kis.png",
+   "licence": "Public domain",
+   "wikidata": "Q1755961",
+   "via": "ISO 3166-2 code"
+  },
+  "lt39": {
+   "name": "Rietavo savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/d868d07f4d94fa4c.webp",
+   "w": 500,
+   "h": 408,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rietavas.gif",
+   "licence": "Public domain",
+   "author": "В. Мисюнас",
+   "wikidata": "Q712011",
+   "via": "ISO 3166-2 code"
+  },
+  "lt43": {
+   "name": "Šiaulių miesto savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/9d3791a8656f7164.webp",
+   "w": 500,
+   "h": 400,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C5%A0iauliai.svg",
+   "licence": "Public domain",
+   "author": "Reference image: Bearas Vector elements: Fenn-O-maniC…",
+   "wikidata": "Q4993831",
+   "via": "ISO 3166-2 code"
+  },
+  "lt44": {
+   "name": "Šiaulių rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/65b1ef8cc5c75db6.webp",
+   "w": 500,
+   "h": 434,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C5%A0iauliai_district.gif",
+   "licence": "Public domain",
+   "author": "В. Мисюнас",
+   "wikidata": "Q1417346",
+   "via": "ISO 3166-2 code"
+  },
+  "lt45": {
+   "name": "Šilalės rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/727ab0c01bdf7233.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:%C5%A0ilal%C4%97s_v%C4%97liava.svg",
+   "licence": "Public domain",
+   "author": "File:Šilalės vėliava.png : Skuodas101 derivative work…",
+   "wikidata": "Q677400",
+   "via": "ISO 3166-2 code"
+  },
+  "lt46": {
+   "name": "Šilutės rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/9c2a29565a725d4a.webp",
+   "w": 500,
+   "h": 252,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Silute.svg",
+   "licence": "Public domain",
+   "author": "Bearas",
+   "wikidata": "Q282098",
+   "via": "ISO 3166-2 code"
+  },
+  "lt48": {
+   "name": "Skuodo rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/ca794c05b5860f4a.webp",
+   "w": 500,
+   "h": 263,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Skuodas.gif",
+   "licence": "Public domain",
+   "author": "Валерийонас Юцис (Valerijonas Jucys)",
+   "wikidata": "Q219115",
+   "via": "ISO 3166-2 code"
+  },
+  "lt50": {
+   "name": "Tauragės rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/b59050fe838ae8bd.webp",
+   "w": 500,
+   "h": 322,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Taurage.svg",
+   "licence": "Public domain",
+   "author": "Bearas",
+   "wikidata": "Q2071640",
+   "via": "ISO 3166-2 code"
+  },
+  "lt51": {
+   "name": "Telšių rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/ed52a5312ecadb10.webp",
+   "w": 500,
+   "h": 426,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Telsiai.gif",
+   "licence": "Public domain",
+   "author": "В. Мисюнас",
+   "wikidata": "Q588916",
+   "via": "ISO 3166-2 code"
+  },
+  "lt52": {
+   "name": "Trakų rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/d77baf1992a83316.webp",
+   "w": 500,
+   "h": 417,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Trakai_district.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Лобачев Владимир . Base: File:Flag of Trakai district.gif…",
+   "wikidata": "Q1987743",
+   "via": "ISO 3166-2 code"
+  },
+  "lt53": {
+   "name": "Ukmergės rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/b114d40d01c133b4.webp",
+   "w": 500,
+   "h": 339,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ukmerg%C4%97.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xraig",
+   "wikidata": "Q68929",
+   "via": "ISO 3166-2 code"
+  },
+  "lt56": {
+   "name": "Vilkaviškio rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/74d53b45dce53ee0.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vilkavi%C5%A1kis_v%C4%97liava.svg",
+   "licence": "Public domain",
+   "author": "Blowwhite1",
+   "wikidata": "Q2021318",
+   "via": "ISO 3166-2 code"
+  },
+  "lt57": {
+   "name": "Vilniaus miesto savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/e46470edf4506d97.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vilnius.svg",
+   "licence": "Public domain",
+   "author": "arz",
+   "wikidata": "Q923117",
+   "via": "ISO 3166-2 code"
+  },
+  "lt58": {
+   "name": "Vilniaus rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/2be79e3d514ecf9c.webp",
+   "w": 500,
+   "h": 418,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vilnius_district.svg",
+   "licence": "Public domain",
+   "author": "File:Flag of Vilnius district.gif : Unknown author…",
+   "wikidata": "Q118903",
+   "via": "ISO 3166-2 code"
+  },
+  "lt59": {
+   "name": "Visagino savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/03e7f68708c303b9.webp",
+   "w": 500,
+   "h": 283,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Visaginas.svg",
+   "licence": "Public domain",
+   "author": "Bearas (original) & User:Pitke (redraw)",
+   "wikidata": "Q2558824",
+   "via": "ISO 3166-2 code"
+  },
+  "lt60": {
+   "name": "Zarasų rajono savivaldybė",
+   "kind": "municipality",
+   "file": "flagmap/f/ade5c26afbb10e70.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Zarasai.gif",
+   "licence": "Public domain",
+   "wikidata": "Q664415",
+   "via": "ISO 3166-2 code"
+  }
+ },
+ "pages": {
+  "Flag of Druskininkai.png": {
+   "title": "File:Flag of Druskininkai.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Flag_of_Druskininkai.png",
+   "licences": [
+    "Public domain",
+    "CC BY 3.0"
+   ],
+   "nonFree": false,
+   "author": "Bearas"
+  },
+  "Flag of Elektrėnai.svg": {
+   "title": "File:Flag of Elektrėnai.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Flag_of_Elektr%C4%97nai.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "unknown, Digital version: Bearas , Vector: Plaga med"
+  },
+  "Flag of Jonava (Lithuania).svg": {
+   "title": "File:Flag of Jonava (Lithuania).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Flag_of_Jonava_%28Lithuania%29.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original: Unknown Vector: Matasg"
+  },
+  "Flag of Joniskis.gif": {
+   "title": "File:Flag of Joniskis.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Flag_of_Joniskis.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "В. Мисюнас"
+  },
+  "Flag of Jurbarkas.png": {
+   "title": "File:Flag of Jurbarkas.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Flag_of_Jurbarkas.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Bearas"
+  },
+  "Flag of Kelme.gif": {
+   "title": "File:Flag of Kelme.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Flag_of_Kelme.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Эдмундас Жиауберис, Юозас Галкус, В. Мисюнас"
+  },
+  "Flag of Kupiškis.png": {
+   "title": "File:Flag of Kupiškis.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Flag_of_Kupi%C5%A1kis.png",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Bearas"
+  },
+  "Flag of Molėtai.png": {
+   "title": "File:Flag of Molėtai.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Flag_of_Mol%C4%97tai.png",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Bearas"
+  },
+  "Flag of Pagegiai.svg": {
+   "title": "File:Flag of Pagegiai.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Flag_of_Pagegiai.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Bearas"
+  },
+  "Flag of Pakruojis.gif": {
+   "title": "File:Flag of Pakruojis.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Flag_of_Pakruojis.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "автор герба на основе которого создан флаг: Юозас Галкус (Juozas Galkus), автор данного рисунка флага: В. Мисюнас"
+  },
+  "Flag of Panevezys.svg": {
+   "title": "File:Flag of Panevezys.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Flag_of_Panevezys.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Bearas"
+  },
+  "Flag of Radviliškis.png": {
+   "title": "File:Flag of Radviliškis.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Flag_of_Radvili%C5%A1kis.png",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of Rietavas.gif": {
+   "title": "File:Flag of Rietavas.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Flag_of_Rietavas.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "В. Мисюнас"
+  },
+  "Flag of Šiauliai district.gif": {
+   "title": "File:Flag of Šiauliai district.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Flag_of_%C5%A0iauliai_district.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "В. Мисюнас"
+  },
+  "Flag of Šiauliai.svg": {
+   "title": "File:Flag of Šiauliai.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Flag_of_%C5%A0iauliai.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Reference image: Bearas Vector elements: Fenn-O-maniC SVG: Auguel"
+  },
+  "Flag of Silute.svg": {
+   "title": "File:Flag of Silute.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Flag_of_Silute.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Bearas"
+  },
+  "Flag of Skuodas.gif": {
+   "title": "File:Flag of Skuodas.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Flag_of_Skuodas.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Валерийонас Юцис (Valerijonas Jucys)"
+  },
+  "Flag of Taurage.svg": {
+   "title": "File:Flag of Taurage.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Taurage.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Bearas"
+  },
+  "Flag of Telsiai.gif": {
+   "title": "File:Flag of Telsiai.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Flag_of_Telsiai.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "В. Мисюнас"
+  },
+  "Flag of the Anykščiai District Municipality.svg": {
+   "title": "File:Flag of the Anykščiai District Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Flag_of_the_Anyk%C5%A1%C4%8Diai_District_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Vytautas Kalinauskas and Laima Ramonienė, Plaga med (vector)"
+  },
+  "Flag of Trakai district.svg": {
+   "title": "File:Flag of Trakai district.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Flag_of_Trakai_district.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Лобачев Владимир . Base: File:Flag of Trakai district.gif . This file was derived from: Trakai district COA.svg :"
+  },
+  "Flag of Ukmergė.jpg": {
+   "title": "File:Flag of Ukmergė.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Flag_of_Ukmerg%C4%97.jpg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Xraig"
+  },
+  "Flag of Vilnius district.svg": {
+   "title": "File:Flag of Vilnius district.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Flag_of_Vilnius_district.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "File:Flag of Vilnius district.gif : Unknown author Unknown author File:Vilnius district COA.svg : Fenn-O-maniC derivative work: Plaga med"
+  },
+  "Flag of Vilnius.svg": {
+   "title": "File:Flag of Vilnius.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Flag_of_Vilnius.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "arz"
+  },
+  "Flag of Visaginas.svg": {
+   "title": "File:Flag of Visaginas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Flag_of_Visaginas.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Bearas (original) & User:Pitke (redraw)"
+  },
+  "Flag of Zarasai.gif": {
+   "title": "File:Flag of Zarasai.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Flag_of_Zarasai.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Ignalinos vėliava.svg": {
+   "title": "File:Ignalinos vėliava.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Ignalinos_v%C4%97liava.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "SVG version by Blowwhite"
+  },
+  "Kauno r. vėliava.png": {
+   "title": "File:Kauno r. vėliava.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Kauno_r._v%C4%97liava.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Skuodas101"
+  },
+  "Kretingos Vėliava.png": {
+   "title": "File:Kretingos Vėliava.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Kretingos_V%C4%97liava.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Skuodas101"
+  },
+  "Mažeikiai flag.png": {
+   "title": "File:Mažeikiai flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Ma%C5%BEeikiai_flag.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Skuodas101"
+  },
+  "Plungės vėliava.svg": {
+   "title": "File:Plungės vėliava.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Plung%C4%97s_v%C4%97liava.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Blowwhite"
+  },
+  "Šilalės vėliava.svg": {
+   "title": "File:Šilalės vėliava.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/%C5%A0ilal%C4%97s_v%C4%97liava.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "File:Šilalės vėliava.png : Skuodas101 derivative work: Plaga med"
+  },
+  "Vilkaviškis vėliava.svg": {
+   "title": "File:Vilkaviškis vėliava.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Vilkavi%C5%A1kis_v%C4%97liava.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Blowwhite1"
+  }
+ }
+}
