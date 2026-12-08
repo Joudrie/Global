@@ -203,11 +203,11 @@ export async function arWanted({ sparql }) {
     matched++
     const item = [...items][0]
     const own = flagOf(item, by)
-    if (own) { wanted.push({ geoid: 'ar' + code, name, kind: 'municipality', item, file: own, via: 'Wikidata item (province and name)' }); continue }
+    if (own) { wanted.push({ geoid: 'ar' + code, name, kind: 'municipality', item, file: own, via: 'Wikidata (province and name)' }); continue }
     if (!MUNICIPAL.has(pp)) continue
     const m = [...(muniOf.get(item + ' ' + arKey(name)) ?? [])]
     const files = new Set(m.map(q => flagOf(q, byMuni)).filter(Boolean))
-    if (files.size === 1) wanted.push({ geoid: 'ar' + code, name, kind: 'municipality', item: m.sort()[0], file: [...files][0], via: 'its municipality' })
+    if (files.size === 1) wanted.push({ geoid: 'ar' + code, name, kind: 'municipality', item: m.sort()[0], file: [...files][0], via: 'Wikidata, its municipality' })
   }
   process.stderr.write(`ar: ${matched} of ${depts.length} departments matched to Wikidata, ${wanted.length} with a flag${unmatched.length ? `; not matched: ${unmatched.join(', ')}` : ''}\n`)
   if (matched < depts.length - 5) throw new Error(`argentina.mjs: only ${matched} of ${depts.length} departments matched to Wikidata`)
