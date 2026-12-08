@@ -1,0 +1,13 @@
+{
+  "country": "ec",
+  "card": [
+    {
+      "ids": "^ec\\d{4}$",
+      "code": "INEC code {code}",
+      "source": [
+        "INEC Ecuador, via OCHA COD-AB (adapted) · CC BY 3.0 IGO",
+        "https://data.humdata.org/dataset/cod-ab-ecu"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,493 @@
+{
+ "flags": {
+  "py0201": {
+   "name": "San Pedro del Ycuamandyyú",
+   "kind": "municipality",
+   "file": "flagmap/f/c21fda2ef9fb1993.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_San_Pedro_del_Ycuamandiy%C3%BA.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Aacc89",
+   "wikidata": "Q135993",
+   "via": "Wikidata (department and name)"
+  },
+  "py0206": {
+   "name": "Lima",
+   "kind": "municipality",
+   "file": "flagmap/f/d638fa40dea3dc17.webp",
+   "w": 500,
+   "h": 280,
+   "commons": "https://commons.wikimedia.org/wiki/File:Lima_Paraguay_Bandera.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Arma&S",
+   "wikidata": "Q590046",
+   "via": "Wikidata (department and name)"
+  },
+  "py0301": {
+   "name": "Caacupé",
+   "kind": "municipality",
+   "file": "flagmap/f/2042c634c6b1abc6.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Banderakaqp.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Javimart",
+   "wikidata": "Q135959",
+   "via": "Wikidata (department and name)"
+  },
+  "py0501": {
+   "name": "Coronel Oviedo",
+   "kind": "municipality",
+   "file": "flagmap/f/26c0c6a729f1849b.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Coronel_Oviedo.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Iamlatin",
+   "wikidata": "Q935504",
+   "via": "Wikidata (department and name)"
+  },
+  "py0502": {
+   "name": "Caaguazú",
+   "kind": "municipality",
+   "file": "flagmap/f/03fb517435a09314.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Caaguazu,_Caaguazu.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Marcetw",
+   "wikidata": "Q858120",
+   "via": "Wikidata (department and name)"
+  },
+  "py0601": {
+   "name": "Caazapá",
+   "kind": "municipality",
+   "file": "flagmap/f/f54ff3a4485650c1.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Caazap%C3%A1.png",
+   "licence": "CC0",
+   "author": "Redwinedinner",
+   "wikidata": "Q135939",
+   "via": "Wikidata (department and name)"
+  },
+  "py0707": {
+   "name": "Carmen del Paraná",
+   "kind": "municipality",
+   "file": "flagmap/f/a93cd7de5a6733a7.webp",
+   "w": 500,
+   "h": 281,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Carmen_del_Paran%C3%A1.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Jorge Plevachuk",
+   "wikidata": "Q1043738",
+   "via": "Wikidata (department and name)"
+  },
+  "py0714": {
+   "name": "Hohenau",
+   "kind": "municipality",
+   "file": "flagmap/f/37ee8e1cd15578ce.webp",
+   "w": 500,
+   "h": 323,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Hohenau.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Mera023",
+   "wikidata": "Q1984240",
+   "via": "Wikidata (department and name)"
+  },
+  "py0801": {
+   "name": "San Juan Bautista de las Misiones",
+   "kind": "municipality",
+   "file": "flagmap/f/5ff9f5c31e49fd94.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Juan_Bautista_Misiones.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Iamlatin",
+   "wikidata": "Q530895",
+   "via": "Wikidata (department and name)"
+  },
+  "py0803": {
+   "name": "San Ignacio",
+   "kind": "municipality",
+   "file": "flagmap/f/842133087fc5296a.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Ignacio_Guasu,_Misiones.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Marcetw",
+   "wikidata": "Q2571376",
+   "via": "Wikidata (department and name)"
+  },
+  "py0806": {
+   "name": "Santa María",
+   "kind": "municipality",
+   "file": "flagmap/f/0961b4d400ecb026.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Santa_Maria,_Misiones.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Iamlatin",
+   "wikidata": "Q1749350",
+   "via": "Wikidata (department and name)"
+  },
+  "py0807": {
+   "name": "Santa Rosa",
+   "kind": "municipality",
+   "file": "flagmap/f/8138dd65bfde49a1.webp",
+   "w": 500,
+   "h": 312,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Santa_Rosa,_Misiones.png",
+   "licence": "Public domain",
+   "author": "Iamlatin",
+   "wikidata": "Q2411012",
+   "via": "Wikidata (department and name)"
+  },
+  "py1004": {
+   "name": "Dr. Juan León Mallorquín",
+   "kind": "municipality",
+   "file": "flagmap/f/bc2c51983487473d.webp",
+   "w": 500,
+   "h": 336,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_JL_Mallorqu%C3%ADn.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Indrus",
+   "wikidata": "Q2445886",
+   "via": "Wikidata (department and name)"
+  },
+  "py1005": {
+   "name": "Hernandarias",
+   "kind": "municipality",
+   "file": "flagmap/f/696fc78f1d24bbbd.webp",
+   "w": 500,
+   "h": 356,
+   "commons": "https://commons.wikimedia.org/wiki/File:Baandera_de_Hrias.png",
+   "licence": "CC0",
+   "author": "Alvnarvaja",
+   "wikidata": "Q2271787",
+   "via": "Wikidata (department and name)"
+  },
+  "py1011": {
+   "name": "Minga Guazú",
+   "kind": "municipality",
+   "file": "flagmap/f/b478c6c80825c3b6.webp",
+   "w": 500,
+   "h": 309,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Minga_Guaz%C3%BA.png",
+   "licence": "CC0",
+   "author": "CreBot",
+   "wikidata": "Q650191",
+   "via": "Wikidata (department and name)"
+  },
+  "py1101": {
+   "name": "Areguá",
+   "kind": "municipality",
+   "file": "flagmap/f/743c0aa4fc447ee8.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipalidad_de_Aregu%C3%A1.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Aacc89",
+   "wikidata": "Q135975",
+   "via": "Wikidata (department and name)"
+  },
+  "py1103": {
+   "name": "Fernando de la Mora",
+   "kind": "municipality",
+   "file": "flagmap/f/51a5a3368369cc3e.webp",
+   "w": 500,
+   "h": 310,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Fernando_de_la_Mora,_Central.JPG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Iamlatin",
+   "wikidata": "Q47062",
+   "via": "Wikidata (department and name)"
+  },
+  "py1105": {
+   "name": "Itá",
+   "kind": "municipality",
+   "file": "flagmap/f/379c0919f7299f18.webp",
+   "w": 500,
+   "h": 281,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_ita_paraguay.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Iamlatin",
+   "wikidata": "Q1093448",
+   "via": "Wikidata (department and name)"
+  },
+  "py1109": {
+   "name": "Luque",
+   "kind": "municipality",
+   "file": "flagmap/f/3988357dfff9d89f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Luque.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "The original uploader was Alex07 at Wikimedia Commons .",
+   "wikidata": "Q946497",
+   "via": "Wikidata (department and name)"
+  },
+  "py1112": {
+   "name": "Ñemby",
+   "kind": "municipality",
+   "file": "flagmap/f/83d428c359493c05.webp",
+   "w": 500,
+   "h": 291,
+   "commons": "https://commons.wikimedia.org/wiki/File:%C3%91emby-Flag-1-PY.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "GiovaniRol98",
+   "wikidata": "Q123643626",
+   "via": "Wikidata (department and name)"
+  },
+  "py1301": {
+   "name": "Pedro Juan Caballero",
+   "kind": "municipality",
+   "file": "flagmap/f/84f3b0a2b0e358b5.webp",
+   "w": 500,
+   "h": 292,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Pedro_Juan_Caballero.jpg",
+   "licence": "Public domain",
+   "author": "Pedro H. Paredes P.",
+   "wikidata": "Q849292",
+   "via": "Wikidata (department and name)"
+  },
+  "py1401": {
+   "name": "Salto del Guairá",
+   "kind": "municipality",
+   "file": "flagmap/f/9e3fcf5fc51b9a35.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Salto_del_Guair%C3%A1.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Aacc89",
+   "wikidata": "Q135983",
+   "via": "Wikidata (department and name)"
+  },
+  "py1602": {
+   "name": "Mariscal José Félix Estigarribia",
+   "kind": "municipality",
+   "file": "flagmap/f/98825ba30bc15af9.webp",
+   "w": 500,
+   "h": 303,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Mariscal_Estigarribia.png",
+   "licence": "CC0",
+   "author": "Россияосе",
+   "wikidata": "Q1093167",
+   "via": "Wikidata (department and name)"
+  }
+ },
+ "pages": {
+  "Baandera de Hrias.png": {
+   "title": "File:Baandera de Hrias.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Baandera_de_Hrias.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Alvnarvaja"
+  },
+  "Bandera Carmen del Paraná.png": {
+   "title": "File:Bandera Carmen del Paraná.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Bandera_Carmen_del_Paran%C3%A1.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Jorge Plevachuk"
+  },
+  "Bandera de Caazapá.png": {
+   "title": "File:Bandera de Caazapá.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Bandera_de_Caazap%C3%A1.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Redwinedinner"
+  },
+  "Bandera de Coronel Oviedo.png": {
+   "title": "File:Bandera de Coronel Oviedo.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Bandera_de_Coronel_Oviedo.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Iamlatin"
+  },
+  "Bandera de Fernando de la Mora, Central.JPG": {
+   "title": "File:Bandera de Fernando de la Mora, Central.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Bandera_de_Fernando_de_la_Mora%2C_Central.JPG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Iamlatin"
+  },
+  "Bandera de ita paraguay.png": {
+   "title": "File:Bandera de ita paraguay.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Bandera_de_ita_paraguay.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Iamlatin"
+  },
+  "Bandera de JL Mallorquín.png": {
+   "title": "File:Bandera de JL Mallorquín.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Bandera_de_JL_Mallorqu%C3%ADn.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Indrus"
+  },
+  "Bandera de Mariscal Estigarribia.png": {
+   "title": "File:Bandera de Mariscal Estigarribia.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Bandera_de_Mariscal_Estigarribia.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Россияосе"
+  },
+  "Bandera de Minga Guazú.png": {
+   "title": "File:Bandera de Minga Guazú.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Bandera_de_Minga_Guaz%C3%BA.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "CreBot"
+  },
+  "Bandera de Pedro Juan Caballero.jpg": {
+   "title": "File:Bandera de Pedro Juan Caballero.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Bandera_de_Pedro_Juan_Caballero.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Pedro H. Paredes P."
+  },
+  "Bandera de Salto del Guairá.PNG": {
+   "title": "File:Bandera de Salto del Guairá.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Bandera_de_Salto_del_Guair%C3%A1.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Aacc89"
+  },
+  "Bandera de Santa Maria, Misiones.png": {
+   "title": "File:Bandera de Santa Maria, Misiones.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Bandera_de_Santa_Maria%2C_Misiones.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Iamlatin"
+  },
+  "Bandera de Santa Rosa, Misiones.png": {
+   "title": "File:Bandera de Santa Rosa, Misiones.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Bandera_de_Santa_Rosa%2C_Misiones.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Iamlatin"
+  },
+  "Bandera Hohenau.png": {
+   "title": "File:Bandera Hohenau.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Bandera_Hohenau.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Mera023"
+  },
+  "Bandera Municipalidad de Areguá.PNG": {
+   "title": "File:Bandera Municipalidad de Areguá.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Bandera_Municipalidad_de_Aregu%C3%A1.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Aacc89"
+  },
+  "Bandera San Pedro del Ycuamandiyú.png": {
+   "title": "File:Bandera San Pedro del Ycuamandiyú.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Bandera_San_Pedro_del_Ycuamandiy%C3%BA.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Aacc89"
+  },
+  "Banderakaqp.jpg": {
+   "title": "File:Banderakaqp.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Banderakaqp.jpg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Javimart"
+  },
+  "Flag of Caaguazu, Caaguazu.png": {
+   "title": "File:Flag of Caaguazu, Caaguazu.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Flag_of_Caaguazu%2C_Caaguazu.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Marcetw"
+  },
+  "Flag of Luque.svg": {
+   "title": "File:Flag of Luque.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Flag_of_Luque.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "The original uploader was Alex07 at Wikimedia Commons ."
+  },
+  "Flag of San Ignacio Guasu, Misiones.png": {
+   "title": "File:Flag of San Ignacio Guasu, Misiones.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Flag_of_San_Ignacio_Guasu%2C_Misiones.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Marcetw"
+  },
+  "Flag of San Juan Bautista Misiones.png": {
+   "title": "File:Flag of San Juan Bautista Misiones.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Flag_of_San_Juan_Bautista_Misiones.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Iamlatin"
+  },
+  "Lima Paraguay Bandera.png": {
+   "title": "File:Lima Paraguay Bandera.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Lima_Paraguay_Bandera.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Arma&S"
+  },
+  "Ñemby-Flag-1-PY.png": {
+   "title": "File:Ñemby-Flag-1-PY.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/%C3%91emby-Flag-1-PY.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "GiovaniRol98"
+  }
+ }
+}

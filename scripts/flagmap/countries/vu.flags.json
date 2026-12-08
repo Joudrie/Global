@@ -1,0 +1,27 @@
+{
+ "flags": {
+  "vu0040": {
+   "name": "Port Vila",
+   "kind": "municipality",
+   "file": "flagmap/f/32dc5a9b9d167e88.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Port_Vila.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Demon201x",
+   "wikidata": "Q37806",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Flag of Port Vila.svg": {
+   "title": "File:Flag of Port Vila.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Flag_of_Port_Vila.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Demon201x"
+  }
+ }
+}

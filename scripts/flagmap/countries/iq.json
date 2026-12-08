@@ -1,0 +1,84 @@
+{
+  "country": "iq",
+  "status": "live",
+  "about": "Iraq's 101 districts (qadha) below its governorates, the Kurdistan Region's three among them: the Central Statistics Office's (2019), through OCHA's COD-AB on HDX (CC BY-IGO), each in the governorate most of its land lies in as the map draws them; flags by name in the country.",
+  "parents": [
+    "a1/iq",
+    "a2/IQ-KR"
+  ],
+  "level": {
+    "name": "Iraqi districts",
+    "kind": "municipality",
+    "key": "iq/d/{parent}",
+    "id": "iq{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/488bb3cd-3ce9-49d3-862a-3ce7975c63e1/resource/8870b64d-4313-4159-bb62-2bca5c95a15b/download/irq_admin_boundaries.gdb.zip",
+      "layer": "irq_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 100
+    },
+    "code": {
+      "only": "^IQG\\d{2}Q\\d{2}$",
+      "digits": 4
+    },
+    "skip": [
+      ""
+    ],
+    "parent": {
+      "ids": {
+        "AN": "IQ-AN",
+        "BA": "IQ-BA",
+        "BB": "IQ-BB",
+        "BG": "IQ-BG",
+        "DI": "IQ-DI",
+        "DQ": "IQ-DQ",
+        "KA": "IQ-KA",
+        "MA": "IQ-MA",
+        "MU": "IQ-MU",
+        "NA": "IQ-NA",
+        "NI": "IQ-NI",
+        "QA": "IQ-QA",
+        "SD": "IQ-SD",
+        "TS": "IQ-TS",
+        "WA": "IQ-WA",
+        "AR": "IQ-AR",
+        "DA": "IQ-DA",
+        "SU": "IQ-SU"
+      },
+      "overrides": {
+        "0801": "BG",
+        "0802": "BG",
+        "0804": "BG",
+        "0805": "BG"
+      },
+      "lenient": true
+    },
+    "expect": 101
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q796",
+      "langs": [
+        "en"
+      ],
+      "strip": "[- ](district|qadha|qada)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^iq\\d{4}$",
+      "code": "COD-AB code IQG{code}",
+      "source": [
+        "Iraq Central Statistics Office, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-irq"
+      ]
+    }
+  ]
+}

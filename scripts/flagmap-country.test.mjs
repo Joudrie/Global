@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { feature } from 'topojson-client'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const { CONFIG_DIR, UI_DIR, loadConfig, configCountries, isConfigOnly, codeKey, nameKey, nameCase, distinctNames, wantedFlags, cardInfo, readManifest } = await import('./flagmap/country.mjs')
+const { CONFIG_DIR, UI_DIR, loadConfig, configCountries, isConfigOnly, codeKey, nameKey, nameCase, distinctNames, wantedFlags, cardInfo, readManifest, batchConfig } = await import('./flagmap/country.mjs')
 const { countryOfLevel, regionOfCountry } = await import('../src/flagmap/dataUrl.ts')
 const { cardLine } = await import('../src/flagmap/countryCard.ts')
 const { haveWorkData } = await import('./flagmap/regions.mjs')
@@ -31,6 +31,16 @@ test('codes, names and keys as the configs write them', () => {
   for (const [upper, want] of [['SAN JOSÉ DE CÚCUTA', 'San José de Cúcuta'], ['EL CARMEN DE VIBORAL', 'El Carmen de Viboral'], ['VALLE DEL GUAMUEZ', 'Valle del Guamuez'],
     ['MIRITÍ - PARANÁ', 'Mirití - Paraná'], ['BOGOTÁ, D.C.', 'Bogotá, D.C.']]) assert.equal(nameCase(upper, es), want)
   assert.deepEqual(distinctNames([{ code: '1', name: 'A' }, { code: '2', name: 'B' }, { code: '3', name: 'A' }]).map(a => a.name), ['A (1)', 'B', 'A (3)'])
+  assert.equal(nameCase('BELET WEYNE', { lang: 'en' }), 'Belet Weyne', "a geoBoundaries source in capitals (Somalia's)")
+})
+
+test("--batch: a config from geoBoundaries' ADM2, its count of areas set by the first build, names in capitals written as names", () => {
+  const r = { cc: 'zz', iso3: 'ZZZ', country: 'Q1', units: 12, source: 'geoBoundaries ZZZ-ADM2-1 (X; CC BY 4.0; 2020)', sourceName: 'X', licence: 'CC BY 4.0' }
+  const cfg = batchConfig(r)
+  assert.equal(cfg.level.expect, undefined, "a parent with one area isn't drawn again, so the source's count isn't the map's")
+  assert.equal(cfg.level.case, undefined)
+  assert.equal(cfg.level.key, 'zz/d/{parent}')
+  assert.deepEqual(batchConfig({ ...r, caps: true }).level.case.lang, 'en')
 })
 
 test('every config: a country with a region, its level its own, its credit and report code; the old scripts\' tables kept in step', async () => {
@@ -110,14 +120,16 @@ const dataTest = (name, fn) => test(name, { skip: !haveWorkData() && 'no Flag Ma
 dataTest('the countries built from a config: each parent a tap from its level, every area drawn, every flag found on the map', () => {
   for (const cc of configCountries()) {
     const c = loadConfig(cc)
-    const a1file = path.join(GEO, `a1/${cc}.json`)
-    if (!fs.existsSync(a1file)) continue
-    const a1 = JSON.parse(fs.readFileSync(a1file, 'utf8'))
-    const parents = a1.objects.areas.geometries.map(g => g.properties)
-    if (!parents.some(p => p.k)) continue // (not built in this working copy yet)
+    // (Its parents' files: a1/<cc>, or the config's `parents` (the Philippines' provinces, a file per
+    // region); only the keys to its own level (Iraq's Kurdistan Region keeps its key to its governorates).)
+    const files = [].concat(c.parents ?? `a1/${cc}`).map(k => path.join(GEO, `${k}.json`))
+    if (!files.every(f => fs.existsSync(f))) continue
+    const own = new RegExp('^' + c.level.key.replace('{parent}', '[^/]+') + '$')
+    const parents = files.flatMap(f => JSON.parse(fs.readFileSync(f, 'utf8')).objects.areas.geometries.map(g => g.properties)).filter(p => p.k && own.test(p.k))
+    if (!parents.length) continue // (not built in this working copy yet)
     const { flags } = readManifest(cc)
     let n = 0, f = 0
-    for (const p of parents.filter(p => p.k)) {
+    for (const p of parents) {
       const topo = JSON.parse(fs.readFileSync(path.join(GEO, `${p.k}.json`), 'utf8'))
       const areas = feature(topo, topo.objects.areas).features.map(x => x.properties)
       assert.ok(areas.length > 1, `${p.k}: more than one area`)

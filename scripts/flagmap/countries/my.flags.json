@@ -1,0 +1,510 @@
+{
+ "flags": {
+  "my0101": {
+   "name": "Batu Pahat",
+   "kind": "municipality",
+   "file": "flagmap/f/b404418951975626.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Batu_Pahat,_Johor.svg",
+   "licence": "Public domain",
+   "author": "Wakanebe Wizard",
+   "wikidata": "Q2306850",
+   "via": "Wikidata (country and name)"
+  },
+  "my0103": {
+   "name": "Kluang",
+   "kind": "municipality",
+   "file": "flagmap/f/7dcd62b7ae13e525.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kluang,_Johor.svg",
+   "licence": "Public domain",
+   "author": "Wakanebe Wizard",
+   "wikidata": "Q12683379",
+   "via": "Wikidata (country and name)"
+  },
+  "my0104": {
+   "name": "Kota Tinggi",
+   "kind": "municipality",
+   "file": "flagmap/f/e3d70a028363c474.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kota_Tinggi,_Johor.svg",
+   "licence": "Public domain",
+   "author": "Wakanebe Wizard",
+   "wikidata": "Q6433828",
+   "via": "Wikidata (country and name)"
+  },
+  "my0107": {
+   "name": "Mersing",
+   "kind": "municipality",
+   "file": "flagmap/f/b93b858144aa3a0d.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mersing,_Johor.svg",
+   "licence": "Public domain",
+   "author": "Wakanebe Wizard",
+   "wikidata": "Q2206319",
+   "via": "Wikidata (country and name)"
+  },
+  "my0108": {
+   "name": "Muar",
+   "kind": "municipality",
+   "file": "flagmap/f/4babe5c1470838e0.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Muar,_Johor.svg",
+   "licence": "Public domain",
+   "author": "Wakanebe Wizard",
+   "wikidata": "Q1941846",
+   "via": "Wikidata (country and name)"
+  },
+  "my0109": {
+   "name": "Pontian",
+   "kind": "municipality",
+   "file": "flagmap/f/5e5871e4649ca1ba.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pontian,_Johor.svg",
+   "licence": "Public domain",
+   "author": "Wakanebe Wizard",
+   "wikidata": "Q2452012",
+   "via": "Wikidata (country and name)"
+  },
+  "my0110": {
+   "name": "Segamat",
+   "kind": "municipality",
+   "file": "flagmap/f/d750c7151d3e4f0f.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Segamat,_Johor.svg",
+   "licence": "Public domain",
+   "author": "Wakanebe Wizard",
+   "wikidata": "Q1858171",
+   "via": "Wikidata (country and name)"
+  },
+  "my0301": {
+   "name": "Bachok",
+   "kind": "municipality",
+   "file": "flagmap/f/22550144dd4e530c.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bachok,_Kelantan.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Derkommander0916",
+   "wikidata": "Q1836486",
+   "via": "Wikidata (country and name)"
+  },
+  "my0302": {
+   "name": "Gua Musang",
+   "kind": "municipality",
+   "file": "flagmap/f/fd9ee36cbc494bb2.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gua_Musang,_Kelantan.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Derkommander0916",
+   "wikidata": "Q3096534",
+   "via": "Wikidata (country and name)"
+  },
+  "my0303": {
+   "name": "Jeli",
+   "kind": "municipality",
+   "file": "flagmap/f/08241702694b9093.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Jeli,_Kelantan.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Derkommander0916",
+   "wikidata": "Q1884709",
+   "via": "Wikidata (country and name)"
+  },
+  "my0304": {
+   "name": "Kota Bharu",
+   "kind": "municipality",
+   "file": "flagmap/f/b3a093997b703989.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kota_Bharu,_Kelantan.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Derkommander0916",
+   "wikidata": "Q12688353",
+   "via": "Wikidata (country and name)"
+  },
+  "my0305": {
+   "name": "Kuala Krai",
+   "kind": "municipality",
+   "file": "flagmap/f/43f4fbb919a92797.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kuala_Krai,_Kelantan.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Derkommander0916",
+   "wikidata": "Q2166617",
+   "via": "Wikidata (country and name)"
+  },
+  "my0308": {
+   "name": "Pasir Puteh",
+   "kind": "municipality",
+   "file": "flagmap/f/e144a6bd46cd3857.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pasir_Puteh,_Kelantan.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Derkommander0916",
+   "wikidata": "Q2368626",
+   "via": "Wikidata (country and name)"
+  },
+  "my0309": {
+   "name": "Tanah Merah",
+   "kind": "municipality",
+   "file": "flagmap/f/bad546ac436ede9c.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tanah_Merah,_Kelantan.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Derkommander0916",
+   "wikidata": "Q1991996",
+   "via": "Wikidata (country and name)"
+  },
+  "my0310": {
+   "name": "Tumpat",
+   "kind": "municipality",
+   "file": "flagmap/f/3d38b17bf1c999aa.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tumpat,_Kelantan.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Derkommander0916",
+   "wikidata": "Q14509084",
+   "via": "Wikidata (country and name)"
+  },
+  "my0705": {
+   "name": "Rembau",
+   "kind": "municipality",
+   "file": "flagmap/f/8c7d9cb8bba29d64.webp",
+   "w": 500,
+   "h": 305,
+   "commons": "https://commons.wikimedia.org/wiki/File:My_rembau.gif",
+   "licence": "CC BY-SA 4.0",
+   "author": "Iman aziz",
+   "wikidata": "Q118593754",
+   "via": "Wikidata (country and name)"
+  },
+  "my0706": {
+   "name": "Seremban",
+   "kind": "municipality",
+   "file": "flagmap/f/339adf4ae30af369.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sungei_Ujong.svg",
+   "licence": "Public domain",
+   "author": "Derkommander0916",
+   "wikidata": "Q847610",
+   "via": "Wikidata (country and name)"
+  },
+  "my1202": {
+   "name": "Beluran",
+   "kind": "municipality",
+   "file": "flagmap/f/d43c3752d9309edf.webp",
+   "w": 500,
+   "h": 281,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Beluran_District_Council.PNG",
+   "licence": "Public domain",
+   "author": "Ranking Update",
+   "wikidata": "Q1229743",
+   "via": "Wikidata (country and name)"
+  },
+  "my1206": {
+   "name": "Kota Kinabalu",
+   "kind": "municipality",
+   "file": "flagmap/f/82bda0055168217d.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kota_Kinabalu.svg",
+   "licence": "Public domain",
+   "author": "Ch1902",
+   "wikidata": "Q137271",
+   "via": "Wikidata (country and name)"
+  },
+  "my1501": {
+   "name": "Besut",
+   "kind": "municipality",
+   "file": "flagmap/f/4d8c15cab325bda1.webp",
+   "w": 500,
+   "h": 262,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Besut,_Terengganu.svg",
+   "licence": "Public domain",
+   "author": "Wakanebe Wizard",
+   "wikidata": "Q1884571",
+   "via": "Wikidata (country and name)"
+  },
+  "my1502": {
+   "name": "Dungun",
+   "kind": "municipality",
+   "file": "flagmap/f/f15a6743fcc9e3f6.webp",
+   "w": 500,
+   "h": 262,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dungun,_Terengganu.svg",
+   "licence": "Public domain",
+   "author": "Wakanebe Wizard",
+   "wikidata": "Q2328824",
+   "via": "Wikidata (country and name)"
+  },
+  "my1503": {
+   "name": "Hulu Terengganu",
+   "kind": "municipality",
+   "file": "flagmap/f/cfbdaf0446999212.webp",
+   "w": 500,
+   "h": 262,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hulu_Terengganu,_Terengganu.svg",
+   "licence": "Public domain",
+   "author": "Wakanebe Wizard",
+   "wikidata": "Q2219170",
+   "via": "Wikidata (country and name)"
+  },
+  "my1505": {
+   "name": "Kuala Terengganu",
+   "kind": "municipality",
+   "file": "flagmap/f/ef1fd9edd8b5d68f.webp",
+   "w": 500,
+   "h": 262,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kuala_Terengganu,_Terengganu.svg",
+   "licence": "Public domain",
+   "author": "Wakanebe Wizard",
+   "wikidata": "Q846502",
+   "via": "Wikidata (country and name)"
+  },
+  "my1507": {
+   "name": "Setiu",
+   "kind": "municipality",
+   "file": "flagmap/f/6bb2b51fa6cde263.webp",
+   "w": 500,
+   "h": 262,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Setiu,_Terengganu.svg",
+   "licence": "Public domain",
+   "author": "Wakanebe Wizard",
+   "wikidata": "Q943317",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Flag of Bachok, Kelantan.svg": {
+   "title": "File:Flag of Bachok, Kelantan.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Flag_of_Bachok%2C_Kelantan.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Derkommander0916"
+  },
+  "Flag of Batu Pahat, Johor.svg": {
+   "title": "File:Flag of Batu Pahat, Johor.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Flag_of_Batu_Pahat%2C_Johor.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wakanebe Wizard"
+  },
+  "Flag of Beluran District Council.PNG": {
+   "title": "File:Flag of Beluran District Council.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Flag_of_Beluran_District_Council.PNG",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ranking Update"
+  },
+  "Flag of Besut, Terengganu.svg": {
+   "title": "File:Flag of Besut, Terengganu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Flag_of_Besut%2C_Terengganu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wakanebe Wizard"
+  },
+  "Flag of Dungun, Terengganu.svg": {
+   "title": "File:Flag of Dungun, Terengganu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Flag_of_Dungun%2C_Terengganu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wakanebe Wizard"
+  },
+  "Flag of Gua Musang, Kelantan.svg": {
+   "title": "File:Flag of Gua Musang, Kelantan.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Flag_of_Gua_Musang%2C_Kelantan.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Derkommander0916"
+  },
+  "Flag of Hulu Terengganu, Terengganu.svg": {
+   "title": "File:Flag of Hulu Terengganu, Terengganu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Flag_of_Hulu_Terengganu%2C_Terengganu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wakanebe Wizard"
+  },
+  "Flag of Jeli, Kelantan.svg": {
+   "title": "File:Flag of Jeli, Kelantan.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Flag_of_Jeli%2C_Kelantan.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Derkommander0916"
+  },
+  "Flag of Kluang, Johor.svg": {
+   "title": "File:Flag of Kluang, Johor.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Flag_of_Kluang%2C_Johor.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wakanebe Wizard"
+  },
+  "Flag of Kota Bharu, Kelantan.svg": {
+   "title": "File:Flag of Kota Bharu, Kelantan.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Flag_of_Kota_Bharu%2C_Kelantan.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Derkommander0916"
+  },
+  "Flag of Kota Kinabalu.svg": {
+   "title": "File:Flag of Kota Kinabalu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Flag_of_Kota_Kinabalu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ch1902"
+  },
+  "Flag of Kota Tinggi, Johor.svg": {
+   "title": "File:Flag of Kota Tinggi, Johor.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Flag_of_Kota_Tinggi%2C_Johor.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wakanebe Wizard"
+  },
+  "Flag of Kuala Krai, Kelantan.svg": {
+   "title": "File:Flag of Kuala Krai, Kelantan.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Flag_of_Kuala_Krai%2C_Kelantan.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Derkommander0916"
+  },
+  "Flag of Kuala Terengganu, Terengganu.svg": {
+   "title": "File:Flag of Kuala Terengganu, Terengganu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Flag_of_Kuala_Terengganu%2C_Terengganu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wakanebe Wizard"
+  },
+  "Flag of Mersing, Johor.svg": {
+   "title": "File:Flag of Mersing, Johor.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Flag_of_Mersing%2C_Johor.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wakanebe Wizard"
+  },
+  "Flag of Muar, Johor.svg": {
+   "title": "File:Flag of Muar, Johor.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Flag_of_Muar%2C_Johor.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wakanebe Wizard"
+  },
+  "Flag of Pasir Puteh, Kelantan.svg": {
+   "title": "File:Flag of Pasir Puteh, Kelantan.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Flag_of_Pasir_Puteh%2C_Kelantan.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Derkommander0916"
+  },
+  "Flag of Pontian, Johor.svg": {
+   "title": "File:Flag of Pontian, Johor.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Flag_of_Pontian%2C_Johor.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wakanebe Wizard"
+  },
+  "Flag of Segamat, Johor.svg": {
+   "title": "File:Flag of Segamat, Johor.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Flag_of_Segamat%2C_Johor.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wakanebe Wizard"
+  },
+  "Flag of Setiu, Terengganu.svg": {
+   "title": "File:Flag of Setiu, Terengganu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Flag_of_Setiu%2C_Terengganu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wakanebe Wizard"
+  },
+  "Flag of Sungei Ujong.svg": {
+   "title": "File:Flag of Sungei Ujong.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Flag_of_Sungei_Ujong.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Derkommander0916"
+  },
+  "Flag of Tanah Merah, Kelantan.svg": {
+   "title": "File:Flag of Tanah Merah, Kelantan.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Flag_of_Tanah_Merah%2C_Kelantan.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Derkommander0916"
+  },
+  "Flag of Tumpat, Kelantan.svg": {
+   "title": "File:Flag of Tumpat, Kelantan.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Flag_of_Tumpat%2C_Kelantan.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Derkommander0916"
+  },
+  "My rembau.gif": {
+   "title": "File:My rembau.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/My_rembau.gif",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Iman aziz"
+  }
+ }
+}

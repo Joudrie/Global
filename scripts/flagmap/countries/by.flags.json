@@ -1,0 +1,2386 @@
+{
+ "flags": {
+  "by001002": {
+   "name": "Biaroza",
+   "kind": "municipality",
+   "file": "flagmap/f/9de57ade2d9c2c41.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Biaroza-Kartuskaja.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q545069",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by001004": {
+   "name": "Drahičyn",
+   "kind": "municipality",
+   "file": "flagmap/f/b90f24a451fee8e5.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Drahi%C4%8Dyn.svg",
+   "licence": "Public domain",
+   "wikidata": "Q1888829",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by001005": {
+   "name": "Hantsavichy",
+   "kind": "municipality",
+   "file": "flagmap/f/194576bdc9900a86.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hantsavichy_District.svg",
+   "licence": "Public domain",
+   "author": "Андрей Перцев",
+   "wikidata": "Q1566438",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by001006": {
+   "name": "Ivacevičy",
+   "kind": "municipality",
+   "file": "flagmap/f/6e05fbd260a7784b.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ivacevi%C4%8Dy.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1885601",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by001007": {
+   "name": "Ivanava",
+   "kind": "municipality",
+   "file": "flagmap/f/cae56e968349b4b8.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Jana%C5%AD.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1885588",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by001008": {
+   "name": "Kamieniec",
+   "kind": "municipality",
+   "file": "flagmap/f/e2686811479c87c1.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_of_Kamieniec_District.svg",
+   "licence": "Public domain",
+   "wikidata": "Q1103893",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by001009": {
+   "name": "Kobryn",
+   "kind": "municipality",
+   "file": "flagmap/f/999832df8ea16f98.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kobryn.svg",
+   "licence": "Public domain",
+   "wikidata": "Q944303",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by001011": {
+   "name": "Luniniec",
+   "kind": "municipality",
+   "file": "flagmap/f/81177a5bbf505a53.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C5%81uniniec.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1885628",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by001013": {
+   "name": "Pinsk",
+   "kind": "municipality",
+   "file": "flagmap/f/0d325ed6b6a688b4.webp",
+   "w": 500,
+   "h": 276,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pinsk_District.svg",
+   "licence": "Public domain",
+   "author": "Pinsk district council",
+   "wikidata": "Q1885558",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by001014": {
+   "name": "Pružany",
+   "kind": "municipality",
+   "file": "flagmap/f/eff0561fdf01e555.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pru%C5%BEany.svg",
+   "licence": "Public domain",
+   "author": "Пружанскі раённы выканаўчы камітэт",
+   "wikidata": "Q1885543",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by001016": {
+   "name": "Žabinka",
+   "kind": "municipality",
+   "file": "flagmap/f/30f5c0ddb9fcf6be.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C5%BDabinka.svg",
+   "licence": "Public domain",
+   "wikidata": "Q1630126",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002001": {
+   "name": "Brahin",
+   "kind": "municipality",
+   "file": "flagmap/f/558319be90a1c4c6.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bragin.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Лобачев Владимир",
+   "wikidata": "Q1808720",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002002": {
+   "name": "Buda-Kašaliova",
+   "kind": "municipality",
+   "file": "flagmap/f/0fef1de9b18c611e.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Buda-Ka%C5%A1alova.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1638285",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002003": {
+   "name": "Čačersk",
+   "kind": "municipality",
+   "file": "flagmap/f/db3c3b219b0abe49.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C4%8Ca%C4%8Dersk,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q671126",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002004": {
+   "name": "Dobruš",
+   "kind": "municipality",
+   "file": "flagmap/f/408acdde965fc037.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dobru%C5%A1,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "M.M. Jelinskaja, Plaga_med (vector)",
+   "wikidata": "Q1702264",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002005": {
+   "name": "Jeĺsk",
+   "kind": "municipality",
+   "file": "flagmap/f/5af5e8a98fb3666e.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Jelsk.png",
+   "licence": "Public domain",
+   "wikidata": "Q1808741",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002006": {
+   "name": "Homiel",
+   "kind": "municipality",
+   "file": "flagmap/f/06694da5d541dafc.webp",
+   "w": 500,
+   "h": 248,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Homiel_District,_Belarus.png",
+   "licence": "Public domain",
+   "author": "Флаг Гомельского района представляет собой прямоугольное…",
+   "wikidata": "Q966473",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002007": {
+   "name": "Chojniki",
+   "kind": "municipality",
+   "file": "flagmap/f/8b43b73e007e1eac.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Chojniki.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1808704",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002008": {
+   "name": "Kalinkavichy",
+   "kind": "municipality",
+   "file": "flagmap/f/5891837a24b37eb0.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kalinkavi%C4%8Dy.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1786486",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002009": {
+   "name": "Karma",
+   "kind": "municipality",
+   "file": "flagmap/f/aa72c2940bd01adc.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Karma.svg",
+   "licence": "Public domain",
+   "author": "V. M. Mieĺnikava, Plaga med (vector)",
+   "wikidata": "Q1952857",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002010": {
+   "name": "Lelchytsy",
+   "kind": "municipality",
+   "file": "flagmap/f/acb213df0d1aa14a.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lel%C4%8Dycy.png",
+   "licence": "Public domain",
+   "wikidata": "Q944464",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002011": {
+   "name": "Lojeŭ",
+   "kind": "municipality",
+   "file": "flagmap/f/8c6fd6e192d24aa9.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C5%81oje%C5%AD.png",
+   "licence": "Public domain",
+   "wikidata": "Q1952845",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002012": {
+   "name": "Mazyr",
+   "kind": "municipality",
+   "file": "flagmap/f/7a0fe430938ddd76.webp",
+   "w": 500,
+   "h": 257,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mazyr.svg",
+   "licence": "Public domain",
+   "author": "XII сэсія гарадскога Савета дэпутатаў г. Мазыр, Plaga med…",
+   "wikidata": "Q1952838",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002013": {
+   "name": "Naroŭlia",
+   "kind": "municipality",
+   "file": "flagmap/f/3323e811ceddbb9c.webp",
+   "w": 500,
+   "h": 252,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Naro%C5%ADla.jpg",
+   "licence": "Public domain",
+   "author": "Флаг города Наровли и Наровлянского района представляет…",
+   "wikidata": "Q787181",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002014": {
+   "name": "Akciabrski",
+   "kind": "municipality",
+   "file": "flagmap/f/cf2f4cc5af1ddd07.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Akciabrski.svg",
+   "licence": "Public domain",
+   "author": ".mw-parser-output…",
+   "wikidata": "Q1649029",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002015": {
+   "name": "Pietrykaŭ",
+   "kind": "municipality",
+   "file": "flagmap/f/f51e2cbe5978b8a1.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pietryka%C5%AD.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q571994",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002016": {
+   "name": "Rečyca",
+   "kind": "municipality",
+   "file": "flagmap/f/afb35701308f592b.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Re%C4%8Dyca,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1586359",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002017": {
+   "name": "Rahachow",
+   "kind": "municipality",
+   "file": "flagmap/f/c90f7a96345b9a64.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Raha%C4%8Do%C5%AD.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1953403",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002018": {
+   "name": "Svietlahorsk",
+   "kind": "municipality",
+   "file": "flagmap/f/1ee3d6ba16db9dab.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Svietlahorsk.svg",
+   "licence": "Public domain",
+   "author": ".mw-parser-output…",
+   "wikidata": "Q1952866",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002019": {
+   "name": "Vietka",
+   "kind": "municipality",
+   "file": "flagmap/f/fdcf5083d1df1f47.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vietka,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2 Vectorization: Andrew Pertsev",
+   "wikidata": "Q385458",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002020": {
+   "name": "Žytkavičy",
+   "kind": "municipality",
+   "file": "flagmap/f/d4513e3258099b2b.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C5%BDytkavi%C4%8Dy.svg",
+   "licence": "Public domain",
+   "author": ".mw-parser-output…",
+   "wikidata": "Q367015",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by002021": {
+   "name": "Žlobin",
+   "kind": "municipality",
+   "file": "flagmap/f/3946e3668272b396.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Zhlobin.jpg",
+   "licence": "Public domain",
+   "wikidata": "Q1808712",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003001": {
+   "name": "Bierastavica",
+   "kind": "municipality",
+   "file": "flagmap/f/21e82f0bf13a9abe.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:BIA_Brzostowica_Wielka_flag.gif",
+   "licence": "Public domain",
+   "author": "NN",
+   "wikidata": "Q1952942",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003002": {
+   "name": "Dziatlava",
+   "kind": "municipality",
+   "file": "flagmap/f/b1f9bfa89514487a.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dziat%C5%82ava,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "EugeneZelenko",
+   "wikidata": "Q1754468",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003003": {
+   "name": "Grodno",
+   "kind": "municipality",
+   "file": "flagmap/f/fba98481bf80bbd9.webp",
+   "w": 500,
+   "h": 248,
+   "commons": "https://commons.wikimedia.org/wiki/File:%D0%A1%D1%86%D1%8F%D0%B3_%D0%93%D1%80%D0%BE%D0%B4%D0%B7%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D0%B3%D0%B0_%D1%80%D0%B0%D1%91%D0%BD%D0%B0.jpg",
+   "licence": "Public domain",
+   "author": "невядомы",
+   "wikidata": "Q1965697",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003004": {
+   "name": "Iŭje",
+   "kind": "municipality",
+   "file": "flagmap/f/f7f08c69ab82e190.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_I%C5%ADje.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q508510",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003005": {
+   "name": "Kareličy",
+   "kind": "municipality",
+   "file": "flagmap/f/4e54bb0732fb0cbe.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kareli%C4%8Dy_official.svg",
+   "licence": "Public domain",
+   "author": "M.M. Jelinskaja, artist A.U.Lieŭčyk, vector Plaga med",
+   "wikidata": "Q1953342",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003006": {
+   "name": "Lida",
+   "kind": "municipality",
+   "file": "flagmap/f/9dec5be535af5ba5.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lida.svg",
+   "licence": "Public domain",
+   "author": "File:Herb Lidy.svg : Cassubia1238 derivative work: Leonid 2",
+   "wikidata": "Q1953388",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003007": {
+   "name": "Masty",
+   "kind": "municipality",
+   "file": "flagmap/f/b859af57dafce69f.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:BIA_Mosty_flag.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q959364",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003008": {
+   "name": "Navahrudak",
+   "kind": "municipality",
+   "file": "flagmap/f/59d621f6924a4959.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Navahradak.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1952755",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003009": {
+   "name": "Ašmiany",
+   "kind": "municipality",
+   "file": "flagmap/f/754806d18a344f24.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_A%C5%A1miany.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1817340",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003010": {
+   "name": "Astraviec",
+   "kind": "municipality",
+   "file": "flagmap/f/1f6ada29b3eddd14.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Astraviec.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1953368",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003011": {
+   "name": "Shchuchyn",
+   "kind": "municipality",
+   "file": "flagmap/f/2a97873712890430.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C5%A0%C4%8Du%C4%8Dyn.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1953351",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003012": {
+   "name": "Slonim",
+   "kind": "municipality",
+   "file": "flagmap/f/1b93a2fbc28a048a.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Slonim,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Слонімскі гарадскі выканаўчы камітэт, Plaga med (vector)",
+   "wikidata": "Q1953359",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003013": {
+   "name": "Smarhoń",
+   "kind": "municipality",
+   "file": "flagmap/f/cf172f214612e130.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Smarho%C5%84,_Belarus.svg",
+   "licence": "Public domain",
+   "wikidata": "Q954534",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003014": {
+   "name": "Svislač",
+   "kind": "municipality",
+   "file": "flagmap/f/f474b2fcff3639d3.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C5%9Avis%C5%82a%C4%8D.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1953413",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003015": {
+   "name": "Vaŭkavysk",
+   "kind": "municipality",
+   "file": "flagmap/f/f52945cf1914ff23.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:BIA_Wo%C5%82kowysk_flag.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1953376",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003016": {
+   "name": "Voranava",
+   "kind": "municipality",
+   "file": "flagmap/f/44a802f8ddf15280.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:BIA_Woron%C3%B3w_flag.jpg",
+   "licence": "Public domain",
+   "author": "M.M. Jelinskaja, artist A.U.Lieŭčyk",
+   "wikidata": "Q385156",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by003017": {
+   "name": "Zeĺva",
+   "kind": "municipality",
+   "file": "flagmap/f/f49d7c84c3e82f65.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zelva_flag.svg",
+   "licence": "Public domain",
+   "author": "Flag_of_Zelva.jpg : Kazimier Lachnovič derivative work…",
+   "wikidata": "Q934137",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004001": {
+   "name": "Bierazino",
+   "kind": "municipality",
+   "file": "flagmap/f/81267d12fd12049c.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bierazino.svg",
+   "licence": "Public domain",
+   "wikidata": "Q2091552",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004002": {
+   "name": "Barysaŭ",
+   "kind": "municipality",
+   "file": "flagmap/f/f525ec6c9c2b74e1.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Barysa%C5%AD.svg",
+   "licence": "Public domain",
+   "author": "Барысаўскі гарадскі Савет дэпутатаў, Vector: Plaga med",
+   "wikidata": "Q2092836",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004003": {
+   "name": "Červień",
+   "kind": "municipality",
+   "file": "flagmap/f/5e4292f0a1d717a4.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%BB%D0%B0%D0%B3_%D0%A7%D0%B5%D1%80%D0%B2%D0%B5%D0%BD%D1%8F.svg",
+   "licence": "Public domain",
+   "author": ".mw-parser-output…",
+   "wikidata": "Q2091744",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004004": {
+   "name": "Dziaržynsk",
+   "kind": "municipality",
+   "file": "flagmap/f/fe990c88952d3466.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dziar%C5%BEynsk,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q595480",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004005": {
+   "name": "Klieck",
+   "kind": "municipality",
+   "file": "flagmap/f/9893474a1513a806.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kleck,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2091557",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004006": {
+   "name": "Kapyĺ",
+   "kind": "municipality",
+   "file": "flagmap/f/421df75c841b18f3.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kapyl.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q518815",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004007": {
+   "name": "Krupki",
+   "kind": "municipality",
+   "file": "flagmap/f/65ddf08689edcc25.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%BB%D0%B0%D0%B3_%D0%9A%D1%80%D1%83%D0%BF%D0%BE%D0%BA.svg",
+   "licence": "Public domain",
+   "wikidata": "Q2092848",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004009": {
+   "name": "Lyuban",
+   "kind": "municipality",
+   "file": "flagmap/f/4d0b4a25f73de3ab.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Luba%C5%84,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2091734",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004010": {
+   "name": "Minsk",
+   "kind": "municipality",
+   "file": "flagmap/f/f09d39701e538d94.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Minsk_district.svg",
+   "licence": "Public domain",
+   "author": "Kitikov",
+   "wikidata": "Q1636191",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004011": {
+   "name": "Miadziel",
+   "kind": "municipality",
+   "file": "flagmap/f/0b5e8a4bcf512ce6.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Miadzie%C5%82_and_Miadzie%C5%82_district,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1637855",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004012": {
+   "name": "Maladziečna",
+   "kind": "municipality",
+   "file": "flagmap/f/adc24861ae35f278.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Maladzechna,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2061340",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004013": {
+   "name": "Niasviž",
+   "kind": "municipality",
+   "file": "flagmap/f/8580c0e4ef05e76f.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Niasvi%C5%BE.svg",
+   "licence": "Public domain",
+   "author": ".mw-parser-output…",
+   "wikidata": "Q2091651",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004014": {
+   "name": "Puchavičy",
+   "kind": "municipality",
+   "file": "flagmap/f/a4a93b39afc355bd.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Marjina_Horka.svg",
+   "licence": "CC0",
+   "author": "Minor Grim",
+   "wikidata": "Q2091726",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004015": {
+   "name": "Sluck",
+   "kind": "municipality",
+   "file": "flagmap/f/826226bb8965db46.webp",
+   "w": 500,
+   "h": 263,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_S%C5%82ucak.svg",
+   "licence": "Public domain",
+   "author": "User:Wizardist",
+   "wikidata": "Q2091666",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004016": {
+   "name": "Smalavičy",
+   "kind": "municipality",
+   "file": "flagmap/f/cfaa946eb0f5ae0d.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Smalavi%C4%8Dy.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q675294",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004017": {
+   "name": "Salihorsk",
+   "kind": "municipality",
+   "file": "flagmap/f/2779d7757cae1e50.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Salihorsk.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2091658",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004018": {
+   "name": "Staryja Darohi",
+   "kind": "municipality",
+   "file": "flagmap/f/dec44c7160f27b9f.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Staryja_Darohi.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q977019",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004019": {
+   "name": "Stoŭbcy",
+   "kind": "municipality",
+   "file": "flagmap/f/a1c8630cba5de197.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sto%C7%94bcy.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2 Vectorization: Andrew Pertsev",
+   "wikidata": "Q2061349",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004020": {
+   "name": "Uzda",
+   "kind": "municipality",
+   "file": "flagmap/f/9d33c1dc74f95ce6.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Uzda_(2011_version).svg",
+   "licence": "Public domain",
+   "author": ".mw-parser-output…",
+   "wikidata": "Q2092398",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004021": {
+   "name": "Vileyka",
+   "kind": "municipality",
+   "file": "flagmap/f/97283299baaff738.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vialejka.svg",
+   "licence": "Public domain",
+   "wikidata": "Q2061377",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by004022": {
+   "name": "Valožyn",
+   "kind": "municipality",
+   "file": "flagmap/f/78c7eebf64ad343e.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Va%C5%82o%C5%BEyn,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1817324",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006001": {
+   "name": "Bialyničy",
+   "kind": "municipality",
+   "file": "flagmap/f/9e624bdc7701020f.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bia%C5%82yni%C4%8Dy.svg",
+   "licence": "Public domain",
+   "author": "Flag_of_Białyničy.png : unknown derivative work: Ladislav…",
+   "wikidata": "Q1997119",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006003": {
+   "name": "Bychaŭ",
+   "kind": "municipality",
+   "file": "flagmap/f/1b66159da2181587.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bycha%C5%AD,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q537700",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006005": {
+   "name": "Čerykaŭ",
+   "kind": "municipality",
+   "file": "flagmap/f/4835ef0843b1cfeb.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Cherikov_flag.svg",
+   "licence": "CC0",
+   "author": "Minor Grim",
+   "wikidata": "Q2024293",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006006": {
+   "name": "Drybin",
+   "kind": "municipality",
+   "file": "flagmap/f/a7e1253a7028c8e4.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Drybin,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "A. U. Lieŭčyk Vector: Plaga med",
+   "wikidata": "Q675279",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006007": {
+   "name": "Hlusk",
+   "kind": "municipality",
+   "file": "flagmap/f/005beae2c1d8c5e7.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_H%C5%82usk.png",
+   "licence": "Public domain",
+   "wikidata": "Q2024375",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006008": {
+   "name": "Horki",
+   "kind": "municipality",
+   "file": "flagmap/f/c10f18572f8dbb69.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Horki,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2024126",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006009": {
+   "name": "Chocimsk",
+   "kind": "municipality",
+   "file": "flagmap/f/8baa842a18b6f95e.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Chocimsk,_Belarus.svg",
+   "licence": "Public domain",
+   "author": ".mw-parser-output…",
+   "wikidata": "Q1574966",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006011": {
+   "name": "Kličaŭ",
+   "kind": "municipality",
+   "file": "flagmap/f/c97232cd7f59e446.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kli%C4%8Da%C5%AD.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q586238",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006012": {
+   "name": "Klimavichy",
+   "kind": "municipality",
+   "file": "flagmap/f/19343e86a58ccf4c.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Klimavi%C4%8Dy.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1997073",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006013": {
+   "name": "Kasciukovičy",
+   "kind": "municipality",
+   "file": "flagmap/f/da4b34468b560863.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ka%C5%9Bciukovi%C4%8Dy.png",
+   "licence": "Public domain",
+   "wikidata": "Q1318696",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006014": {
+   "name": "Krasnapollie",
+   "kind": "municipality",
+   "file": "flagmap/f/f9f26c6d0fd93fbf.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Krasnapolle,_Belarus.jpg",
+   "licence": "Public domain",
+   "author": "NN",
+   "wikidata": "Q745264",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006015": {
+   "name": "Kryčaŭ",
+   "kind": "municipality",
+   "file": "flagmap/f/97b030e9f2eb7a43.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kry%C4%8Da%C5%AD.svg",
+   "licence": "Public domain",
+   "author": "Крычаўскі раённы выканаўчы камітэт Vector: Plaga med",
+   "wikidata": "Q1997107",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006016": {
+   "name": "Kruhlaje",
+   "kind": "municipality",
+   "file": "flagmap/f/a98a3d4a84878fef.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kruhlaje.svg",
+   "licence": "Public domain",
+   "author": "A.U. Lieŭčyk, Plaga med (vector)",
+   "wikidata": "Q1997096",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006017": {
+   "name": "Mahilioŭ",
+   "kind": "municipality",
+   "file": "flagmap/f/9274c231be9071d1.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:%D0%A1%D1%86%D1%8F%D0%B3_%D0%9C%D0%B0%D0%B3%D1%96%D0%BB%D1%91%D1%9E%D1%81%D0%BA%D0%B0%D0%B3%D0%B0_%D1%80%D0%B0%D1%91%D0%BD%D0%B0.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "невядомы",
+   "wikidata": "Q2024261",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006018": {
+   "name": "Mstsislaw",
+   "kind": "municipality",
+   "file": "flagmap/f/b6a344a5636d9322.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mscisla%C5%AD.png",
+   "licence": "Public domain",
+   "author": ".mw-parser-output…",
+   "wikidata": "Q1644438",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006019": {
+   "name": "Asipovičy",
+   "kind": "municipality",
+   "file": "flagmap/f/4a9e0a6c9d43ce73.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Osipovichi,_Belarus.svg",
+   "licence": "Public domain",
+   "wikidata": "Q2025083",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006020": {
+   "name": "Škloŭ",
+   "kind": "municipality",
+   "file": "flagmap/f/c2d7efba4de6596e.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Shklo%C5%AD.png",
+   "licence": "Public domain",
+   "wikidata": "Q1253060",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by006021": {
+   "name": "Slaŭharad",
+   "kind": "municipality",
+   "file": "flagmap/f/47cb472b1f839451.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_S%C5%82a%C5%ADharad,_Belarus.svg",
+   "licence": "Public domain",
+   "wikidata": "Q2024248",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007001": {
+   "name": "Biešankovičy",
+   "kind": "municipality",
+   "file": "flagmap/f/fb555fb2348d506b.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bie%C5%A1ankovi%C4%8Dy.svg",
+   "licence": "Public domain",
+   "wikidata": "Q1378251",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007002": {
+   "name": "Braslaŭ",
+   "kind": "municipality",
+   "file": "flagmap/f/89fb6cf7a1efa2b4.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bras%C5%82a%C5%AD.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1517382",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007003": {
+   "name": "Čašniki",
+   "kind": "municipality",
+   "file": "flagmap/f/c9660ab02f4a76c3.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C4%8Ca%C5%A1niki.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2023954",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007004": {
+   "name": "Dokšycy",
+   "kind": "municipality",
+   "file": "flagmap/f/19b7289793a3676d.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dok%C5%A1ycy_and_Dok%C5%A1ycy_Rajon.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2023929",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007005": {
+   "name": "Dubroŭna",
+   "kind": "municipality",
+   "file": "flagmap/f/e9168d74a378eaef.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dubro%C5%ADna,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2024268",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007006": {
+   "name": "Hlybokaje",
+   "kind": "municipality",
+   "file": "flagmap/f/74ead4010d60386a.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_H%C5%82ybokaje.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2092119",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007007": {
+   "name": "Haradok",
+   "kind": "municipality",
+   "file": "flagmap/f/75f376ca24cd38fc.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Haradok_and_Haradok_Rajon.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2005718",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007008": {
+   "name": "Liepieĺ",
+   "kind": "municipality",
+   "file": "flagmap/f/c7890d31f5ee8c00.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lepiel,_Belarus.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q268331",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007009": {
+   "name": "Liozna",
+   "kind": "municipality",
+   "file": "flagmap/f/56f7cca5e650a671.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Liozna_District.svg",
+   "licence": "Public domain",
+   "author": "Tohaomg",
+   "wikidata": "Q1388657",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007010": {
+   "name": "Miory",
+   "kind": "municipality",
+   "file": "flagmap/f/c2cf7afc270093e3.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Miory.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2024225",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007011": {
+   "name": "Orsha",
+   "kind": "municipality",
+   "file": "flagmap/f/f12c5e07e6733b0f.webp",
+   "w": 500,
+   "h": 305,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vorsza,_Belarus.svg",
+   "licence": "Public domain",
+   "wikidata": "Q1245303",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007013": {
+   "name": "Pastavy",
+   "kind": "municipality",
+   "file": "flagmap/f/3d45d0e517a38930.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pastavy.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2023948",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007014": {
+   "name": "Rasony",
+   "kind": "municipality",
+   "file": "flagmap/f/774eba6738bf7bc3.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rasony.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q2024283",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007015": {
+   "name": "Syanno",
+   "kind": "municipality",
+   "file": "flagmap/f/2cc6fd89f658fc9c.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sianno.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2 , Vectorization: Andrew Pertsev",
+   "wikidata": "Q1353622",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007016": {
+   "name": "Šarkaŭščyna",
+   "kind": "municipality",
+   "file": "flagmap/f/fb943fc3b2e2df00.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C5%A0arka%C5%AD%C5%A1%C4%8Dyna.svg",
+   "licence": "Public domain",
+   "author": "File:Flag of Šarkaŭščyna.png : Unknown author .…",
+   "wikidata": "Q1997084",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007017": {
+   "name": "Šumilina",
+   "kind": "municipality",
+   "file": "flagmap/f/11c56c6bd319ab83.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_%C5%A0umilina.svg",
+   "licence": "Public domain",
+   "wikidata": "Q2025054",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007018": {
+   "name": "Talačyn",
+   "kind": "municipality",
+   "file": "flagmap/f/2ee61b8bcb3851b5.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tala%C4%8Dyn_and_Tala%C4%8Dyn_Rajon.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1235840",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007019": {
+   "name": "Ušačy",
+   "kind": "municipality",
+   "file": "flagmap/f/ef3b8197fa76b43f.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_U%C5%A1a%C4%8Dy.svg",
+   "licence": "Public domain",
+   "wikidata": "Q2025099",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007020": {
+   "name": "Vierchniadzvinsk",
+   "kind": "municipality",
+   "file": "flagmap/f/f38e3bd41c48f22d.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Drysa_and_Drysa_rajon.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q474626",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  },
+  "by007021": {
+   "name": "Vitebsk",
+   "kind": "municipality",
+   "file": "flagmap/f/357d4cf502ddd1cd.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Viciebsk_Rajon.svg",
+   "licence": "Public domain",
+   "author": "Leonid 2",
+   "wikidata": "Q1587133",
+   "via": "Wikidata (the district's item, by its coordinates)"
+  }
+ },
+ "pages": {
+  "BIA Brzostowica Wielka flag.gif": {
+   "title": "File:BIA Brzostowica Wielka flag.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/BIA_Brzostowica_Wielka_flag.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "NN"
+  },
+  "BIA Mosty flag.svg": {
+   "title": "File:BIA Mosty flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/BIA_Mosty_flag.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "BIA Wołkowysk flag.svg": {
+   "title": "File:BIA Wołkowysk flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/BIA_Wo%C5%82kowysk_flag.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "BIA Woronów flag.jpg": {
+   "title": "File:BIA Woronów flag.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/BIA_Woron%C3%B3w_flag.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M.M. Jelinskaja, artist A.U.Lieŭčyk"
+  },
+  "Cherikov flag.svg": {
+   "title": "File:Cherikov flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Cherikov_flag.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Minor Grim"
+  },
+  "Flag of Akciabrski.svg": {
+   "title": "File:Flag of Akciabrski.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Flag_of_Akciabrski.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Andrej Špunt (1969–) Alternative names Andrej Špunt, A. A. Špunt Беларуская: Андрэй Аркадзевіч Шпунт"
+  },
+  "Flag of Ašmiany.svg": {
+   "title": "File:Flag of Ašmiany.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Flag_of_A%C5%A1miany.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Astraviec.svg": {
+   "title": "File:Flag of Astraviec.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Flag_of_Astraviec.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Barysaŭ.svg": {
+   "title": "File:Flag of Barysaŭ.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Flag_of_Barysa%C5%AD.svg",
+   "licences": [
+    "Public domain",
+    "CC BY 4.0"
+   ],
+   "nonFree": false,
+   "author": "Барысаўскі гарадскі Савет дэпутатаў, Vector: Plaga med"
+  },
+  "Flag of Białyničy.svg": {
+   "title": "File:Flag of Białyničy.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Flag_of_Bia%C5%82yni%C4%8Dy.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Flag_of_Białyničy.png : unknown derivative work: Ladislav Faigl ( talk )"
+  },
+  "Flag of Biaroza-Kartuskaja.svg": {
+   "title": "File:Flag of Biaroza-Kartuskaja.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Flag_of_Biaroza-Kartuskaja.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Bierazino.svg": {
+   "title": "File:Flag of Bierazino.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Flag_of_Bierazino.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Biešankovičy.svg": {
+   "title": "File:Flag of Biešankovičy.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Flag_of_Bie%C5%A1ankovi%C4%8Dy.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Bragin.svg": {
+   "title": "File:Flag of Bragin.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Flag_of_Bragin.svg",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Лобачев Владимир"
+  },
+  "Flag of Brasłaŭ.svg": {
+   "title": "File:Flag of Brasłaŭ.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Flag_of_Bras%C5%82a%C5%AD.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Buda-Kašalova.svg": {
+   "title": "File:Flag of Buda-Kašalova.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Flag_of_Buda-Ka%C5%A1alova.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Bychaŭ, Belarus.svg": {
+   "title": "File:Flag of Bychaŭ, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Flag_of_Bycha%C5%AD%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Čačersk, Belarus.svg": {
+   "title": "File:Flag of Čačersk, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Flag_of_%C4%8Ca%C4%8Dersk%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Čašniki.svg": {
+   "title": "File:Flag of Čašniki.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Flag_of_%C4%8Ca%C5%A1niki.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Chausy.jpg": {
+   "title": "File:Flag of Chausy.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Flag_of_Chausy.jpg",
+   "licences": [
+    "FAL"
+   ],
+   "nonFree": false,
+   "author": "Template:LVI"
+  },
+  "Flag of Chocimsk, Belarus.svg": {
+   "title": "File:Flag of Chocimsk, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Flag_of_Chocimsk%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Siarhiej Rassadzin (1958–2017) Alternative names Siarhiej Rassadzin, S. J. Rassadzin Беларуская: Сяргей Яўгенавіч Рассадзін"
+  },
+  "Flag of Chojniki.svg": {
+   "title": "File:Flag of Chojniki.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Chojniki.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Dobruš, Belarus.svg": {
+   "title": "File:Flag of Dobruš, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Flag_of_Dobru%C5%A1%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M.M. Jelinskaja, Plaga_med (vector)"
+  },
+  "Flag of Dokšycy and Dokšycy Rajon.svg": {
+   "title": "File:Flag of Dokšycy and Dokšycy Rajon.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Flag_of_Dok%C5%A1ycy_and_Dok%C5%A1ycy_Rajon.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Drahičyn.svg": {
+   "title": "File:Flag of Drahičyn.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Flag_of_Drahi%C4%8Dyn.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Drybin, Belarus.svg": {
+   "title": "File:Flag of Drybin, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Flag_of_Drybin%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "A. U. Lieŭčyk Vector: Plaga med"
+  },
+  "Flag of Drysa and Drysa rajon.svg": {
+   "title": "File:Flag of Drysa and Drysa rajon.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Flag_of_Drysa_and_Drysa_rajon.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Dubroŭna, Belarus.svg": {
+   "title": "File:Flag of Dubroŭna, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Flag_of_Dubro%C5%ADna%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Dziaržynsk, Belarus.svg": {
+   "title": "File:Flag of Dziaržynsk, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Flag_of_Dziar%C5%BEynsk%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Dziatłava, Belarus.svg": {
+   "title": "File:Flag of Dziatłava, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Flag_of_Dziat%C5%82ava%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "EugeneZelenko"
+  },
+  "Flag of Hantsavichy District.svg": {
+   "title": "File:Flag of Hantsavichy District.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Flag_of_Hantsavichy_District.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Андрей Перцев"
+  },
+  "Flag of Haradok and Haradok Rajon.svg": {
+   "title": "File:Flag of Haradok and Haradok Rajon.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Flag_of_Haradok_and_Haradok_Rajon.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Hłusk.png": {
+   "title": "File:Flag of Hłusk.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Flag_of_H%C5%82usk.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Hłybokaje.svg": {
+   "title": "File:Flag of Hłybokaje.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Flag_of_H%C5%82ybokaje.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Homiel District, Belarus.png": {
+   "title": "File:Flag of Homiel District, Belarus.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Flag_of_Homiel_District%2C_Belarus.png",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Флаг Гомельского района представляет собой прямоугольное полотнище зеленого цвета с соотношением сторон 1:2, в центре лицевой стороны которого изображен обрамленный белой каймой герб Гомельского района"
+  },
+  "Flag of Horki, Belarus.svg": {
+   "title": "File:Flag of Horki, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Flag_of_Horki%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Iŭje.svg": {
+   "title": "File:Flag of Iŭje.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Flag_of_I%C5%ADje.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Ivacevičy.svg": {
+   "title": "File:Flag of Ivacevičy.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Flag_of_Ivacevi%C4%8Dy.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Janaŭ.svg": {
+   "title": "File:Flag of Janaŭ.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Flag_of_Jana%C5%AD.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Jelsk.png": {
+   "title": "File:Flag of Jelsk.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Flag_of_Jelsk.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Kalinkavičy.svg": {
+   "title": "File:Flag of Kalinkavičy.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Flag_of_Kalinkavi%C4%8Dy.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Kapyl.svg": {
+   "title": "File:Flag of Kapyl.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Flag_of_Kapyl.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Kareličy official.svg": {
+   "title": "File:Flag of Kareličy official.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Flag_of_Kareli%C4%8Dy_official.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M.M. Jelinskaja, artist A.U.Lieŭčyk, vector Plaga med"
+  },
+  "Flag of Karma.svg": {
+   "title": "File:Flag of Karma.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Flag_of_Karma.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "V. M. Mieĺnikava, Plaga med (vector)"
+  },
+  "Flag of Kaściukovičy.png": {
+   "title": "File:Flag of Kaściukovičy.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Flag_of_Ka%C5%9Bciukovi%C4%8Dy.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Kleck, Belarus.svg": {
+   "title": "File:Flag of Kleck, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Flag_of_Kleck%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Kličaŭ.svg": {
+   "title": "File:Flag of Kličaŭ.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Flag_of_Kli%C4%8Da%C5%AD.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Klimavičy.svg": {
+   "title": "File:Flag of Klimavičy.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Flag_of_Klimavi%C4%8Dy.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Kobryn.svg": {
+   "title": "File:Flag of Kobryn.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Flag_of_Kobryn.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Krasnapolle, Belarus.jpg": {
+   "title": "File:Flag of Krasnapolle, Belarus.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Flag_of_Krasnapolle%2C_Belarus.jpg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "NN"
+  },
+  "Flag of Kruhlaje.svg": {
+   "title": "File:Flag of Kruhlaje.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Flag_of_Kruhlaje.svg",
+   "licences": [
+    "Public domain",
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "A.U. Lieŭčyk, Plaga med (vector)"
+  },
+  "Flag of Kryčaŭ.svg": {
+   "title": "File:Flag of Kryčaŭ.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Flag_of_Kry%C4%8Da%C5%AD.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Крычаўскі раённы выканаўчы камітэт Vector: Plaga med"
+  },
+  "Flag of Lelčycy.png": {
+   "title": "File:Flag of Lelčycy.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Flag_of_Lel%C4%8Dycy.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Lepiel, Belarus.svg": {
+   "title": "File:Flag of Lepiel, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Flag_of_Lepiel%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Lida.svg": {
+   "title": "File:Flag of Lida.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Flag_of_Lida.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "File:Herb Lidy.svg : Cassubia1238 derivative work: Leonid 2"
+  },
+  "Flag of Liozna District.svg": {
+   "title": "File:Flag of Liozna District.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Flag_of_Liozna_District.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Tohaomg"
+  },
+  "Flag of Łojeŭ.png": {
+   "title": "File:Flag of Łojeŭ.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Flag_of_%C5%81oje%C5%AD.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Lubań, Belarus.svg": {
+   "title": "File:Flag of Lubań, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Flag_of_Luba%C5%84%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Łuniniec.svg": {
+   "title": "File:Flag of Łuniniec.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Flag_of_%C5%81uniniec.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Maladzechna, Belarus.svg": {
+   "title": "File:Flag of Maladzechna, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/Flag_of_Maladzechna%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Marjina Horka.svg": {
+   "title": "File:Flag of Marjina Horka.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Marjina_Horka.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Minor Grim"
+  },
+  "Flag of Mazyr.svg": {
+   "title": "File:Flag of Mazyr.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Flag_of_Mazyr.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "XII сэсія гарадскога Савета дэпутатаў г. Мазыр, Plaga med (vector)"
+  },
+  "Flag of Miadzieł and Miadzieł district, Belarus.svg": {
+   "title": "File:Flag of Miadzieł and Miadzieł district, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Flag_of_Miadzie%C5%82_and_Miadzie%C5%82_district%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Minsk district.svg": {
+   "title": "File:Flag of Minsk district.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Flag_of_Minsk_district.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kitikov"
+  },
+  "Flag of Miory.svg": {
+   "title": "File:Flag of Miory.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Flag_of_Miory.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Mscislaŭ.png": {
+   "title": "File:Flag of Mscislaŭ.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/78/Flag_of_Mscisla%C5%AD.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Viktar Liachar (1965–) Alternative names Viktar Liachar, V. A. Liachar Беларуская: Віктар Аляксандравіч Ляхар"
+  },
+  "Flag of Naroŭla.jpg": {
+   "title": "File:Flag of Naroŭla.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Flag_of_Naro%C5%ADla.jpg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Флаг города Наровли и Наровлянского района представляет собой прямоугольное полотнище голубого цвета с соотношением сторон 1:2, в центре его лицевой стороны размещена серебряная подкова ветвями вниз, которую венчает золотой крест"
+  },
+  "Flag of Navahradak.svg": {
+   "title": "File:Flag of Navahradak.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Flag_of_Navahradak.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Niasviž.svg": {
+   "title": "File:Flag of Niasviž.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Flag_of_Niasvi%C5%BE.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Andrej Špunt (1969–) Alternative names Andrej Špunt, A. A. Špunt Беларуская: Андрэй Аркадзевіч Шпунт"
+  },
+  "Flag of of Kamieniec District.svg": {
+   "title": "File:Flag of of Kamieniec District.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Flag_of_of_Kamieniec_District.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Osipovichi, Belarus.svg": {
+   "title": "File:Flag of Osipovichi, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Flag_of_Osipovichi%2C_Belarus.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of Pastavy.svg": {
+   "title": "File:Flag of Pastavy.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Flag_of_Pastavy.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Pietrykaŭ.svg": {
+   "title": "File:Flag of Pietrykaŭ.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Flag_of_Pietryka%C5%AD.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Pinsk District.svg": {
+   "title": "File:Flag of Pinsk District.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Flag_of_Pinsk_District.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Pinsk district council"
+  },
+  "Flag of Pružany.svg": {
+   "title": "File:Flag of Pružany.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Flag_of_Pru%C5%BEany.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 2.5"
+   ],
+   "nonFree": false,
+   "author": "Пружанскі раённы выканаўчы камітэт"
+  },
+  "Flag of Rahačoŭ.svg": {
+   "title": "File:Flag of Rahačoŭ.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Raha%C4%8Do%C5%AD.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Rasony.svg": {
+   "title": "File:Flag of Rasony.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Flag_of_Rasony.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Rečyca, Belarus.svg": {
+   "title": "File:Flag of Rečyca, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Flag_of_Re%C4%8Dyca%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Salihorsk.svg": {
+   "title": "File:Flag of Salihorsk.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Flag_of_Salihorsk.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Šarkaŭščyna.svg": {
+   "title": "File:Flag of Šarkaŭščyna.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Flag_of_%C5%A0arka%C5%AD%C5%A1%C4%8Dyna.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "File:Flag of Šarkaŭščyna.png : Unknown author Unknown author . Vectorization: Andrew Pertsev Derivative work: Plaga med"
+  },
+  "Flag of Ščučyn.svg": {
+   "title": "File:Flag of Ščučyn.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Flag_of_%C5%A0%C4%8Du%C4%8Dyn.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Shkloŭ.png": {
+   "title": "File:Flag of Shkloŭ.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Flag_of_Shklo%C5%AD.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Sianno.svg": {
+   "title": "File:Flag of Sianno.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Flag_of_Sianno.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2 , Vectorization: Andrew Pertsev"
+  },
+  "Flag of Słaŭharad, Belarus.svg": {
+   "title": "File:Flag of Słaŭharad, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Flag_of_S%C5%82a%C5%ADharad%2C_Belarus.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of Slonim, Belarus.svg": {
+   "title": "File:Flag of Slonim, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Flag_of_Slonim%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Слонімскі гарадскі выканаўчы камітэт, Plaga med (vector)"
+  },
+  "Flag of Słucak.svg": {
+   "title": "File:Flag of Słucak.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Flag_of_S%C5%82ucak.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "User:Wizardist"
+  },
+  "Flag of Smalavičy.svg": {
+   "title": "File:Flag of Smalavičy.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Flag_of_Smalavi%C4%8Dy.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Smarhoń, Belarus.svg": {
+   "title": "File:Flag of Smarhoń, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Flag_of_Smarho%C5%84%2C_Belarus.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of Staryja Darohi.svg": {
+   "title": "File:Flag of Staryja Darohi.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Flag_of_Staryja_Darohi.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Stoǔbcy.svg": {
+   "title": "File:Flag of Stoǔbcy.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Flag_of_Sto%C7%94bcy.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2 Vectorization: Andrew Pertsev"
+  },
+  "Flag of Šumilina.svg": {
+   "title": "File:Flag of Šumilina.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Flag_of_%C5%A0umilina.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Svietlahorsk.svg": {
+   "title": "File:Flag of Svietlahorsk.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Flag_of_Svietlahorsk.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Siarhiej Rassadzin (1958–2017) Alternative names Siarhiej Rassadzin, S. J. Rassadzin Беларуская: Сяргей Яўгенавіч Рассадзін"
+  },
+  "Flag of Śvisłač.svg": {
+   "title": "File:Flag of Śvisłač.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Flag_of_%C5%9Avis%C5%82a%C4%8D.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Talačyn and Talačyn Rajon.svg": {
+   "title": "File:Flag of Talačyn and Talačyn Rajon.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Flag_of_Tala%C4%8Dyn_and_Tala%C4%8Dyn_Rajon.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Ušačy.svg": {
+   "title": "File:Flag of Ušačy.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Flag_of_U%C5%A1a%C4%8Dy.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Uzda (2011 version).svg": {
+   "title": "File:Flag of Uzda (2011 version).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Flag_of_Uzda_%282011_version%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Maryna Jelinskaja (1957–) Description historian, archivist and heraldist"
+  },
+  "Flag of Vałožyn, Belarus.svg": {
+   "title": "File:Flag of Vałožyn, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Flag_of_Va%C5%82o%C5%BEyn%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Vialejka.svg": {
+   "title": "File:Flag of Vialejka.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Flag_of_Vialejka.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Viciebsk Rajon.svg": {
+   "title": "File:Flag of Viciebsk Rajon.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Flag_of_Viciebsk_Rajon.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2"
+  },
+  "Flag of Vietka, Belarus.svg": {
+   "title": "File:Flag of Vietka, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Flag_of_Vietka%2C_Belarus.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid 2 Vectorization: Andrew Pertsev"
+  },
+  "Flag of Vorsza, Belarus.svg": {
+   "title": "File:Flag of Vorsza, Belarus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Flag_of_Vorsza%2C_Belarus.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "No machine-readable author provided. AntonBryl assumed (based on copyright claims)."
+  },
+  "Flag of Žabinka.svg": {
+   "title": "File:Flag of Žabinka.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Flag_of_%C5%BDabinka.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Zhlobin.jpg": {
+   "title": "File:Flag of Zhlobin.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Flag_of_Zhlobin.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of Žytkavičy.svg": {
+   "title": "File:Flag of Žytkavičy.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Flag_of_%C5%BDytkavi%C4%8Dy.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Viktar Liachar (1965–) Alternative names Viktar Liachar, V. A. Liachar Беларуская: Віктар Аляксандравіч Ляхар"
+  },
+  "Zelva flag.svg": {
+   "title": "File:Zelva flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Zelva_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Flag_of_Zelva.jpg : Kazimier Lachnovič derivative work: Dmitry89 ( talk )"
+  },
+  "Сцяг Гродзенскага раёна.jpg": {
+   "title": "File:Сцяг Гродзенскага раёна.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/%D0%A1%D1%86%D1%8F%D0%B3_%D0%93%D1%80%D0%BE%D0%B4%D0%B7%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D0%B3%D0%B0_%D1%80%D0%B0%D1%91%D0%BD%D0%B0.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "невядомы"
+  },
+  "Сцяг Магілёўскага раёна.jpg": {
+   "title": "File:Сцяг Магілёўскага раёна.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/%D0%A1%D1%86%D1%8F%D0%B3_%D0%9C%D0%B0%D0%B3%D1%96%D0%BB%D1%91%D1%9E%D1%81%D0%BA%D0%B0%D0%B3%D0%B0_%D1%80%D0%B0%D1%91%D0%BD%D0%B0.jpg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "невядомы"
+  },
+  "Флаг Крупок.svg": {
+   "title": "File:Флаг Крупок.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/%D0%A4%D0%BB%D0%B0%D0%B3_%D0%9A%D1%80%D1%83%D0%BF%D0%BE%D0%BA.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Флаг Червеня.svg": {
+   "title": "File:Флаг Червеня.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/%D0%A4%D0%BB%D0%B0%D0%B3_%D0%A7%D0%B5%D1%80%D0%B2%D0%B5%D0%BD%D1%8F.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Maryna Jelinskaja (1957–) Description historian, archivist and heraldist"
+  }
+ }
+}

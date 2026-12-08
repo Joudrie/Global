@@ -1,0 +1,530 @@
+{
+ "flags": {
+  "fi075": {
+   "name": "Hamina",
+   "kind": "municipality",
+   "file": "flagmap/f/7d77a455b47dde3d.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Hamina.lippu.svg",
+   "licence": "Public domain",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q367780",
+   "via": "Finnish municipality number"
+  },
+  "fi091": {
+   "name": "Helsinki",
+   "kind": "municipality",
+   "file": "flagmap/f/e99cd5b2dbdb88c1.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Helsinki_(long).svg",
+   "licence": "Public domain",
+   "wikidata": "Q1757",
+   "via": "Finnish municipality number"
+  },
+  "fi092": {
+   "name": "Vantaa",
+   "kind": "municipality",
+   "file": "flagmap/f/a36538a7010b701c.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vantaa.lippu.svg",
+   "licence": "Public domain",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q127623",
+   "via": "Finnish municipality number"
+  },
+  "fi106": {
+   "name": "Hyvinkää",
+   "kind": "municipality",
+   "file": "flagmap/f/29badbd64f3f743a.webp",
+   "w": 500,
+   "h": 306,
+   "commons": "https://commons.wikimedia.org/wiki/File:Hyvink%C3%A4%C3%A4.lippu.svg",
+   "licence": "Public domain",
+   "author": "Heraldic design by Olof Eriksson, vectorization by…",
+   "wikidata": "Q207753",
+   "via": "Finnish municipality number"
+  },
+  "fi111": {
+   "name": "Heinola",
+   "kind": "municipality",
+   "file": "flagmap/f/871ba59b7c746410.webp",
+   "w": 500,
+   "h": 400,
+   "commons": "https://commons.wikimedia.org/wiki/File:Heinola.lippu.svg",
+   "licence": "Public domain",
+   "author": "Heraldic design by Gustaf von Numers, vectorization by…",
+   "wikidata": "Q849934",
+   "via": "Finnish municipality number"
+  },
+  "fi140": {
+   "name": "Iisalmi",
+   "kind": "municipality",
+   "file": "flagmap/f/73a6d82af81480c9.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Iisalmi.lippu.svg",
+   "licence": "Public domain",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q748533",
+   "via": "Finnish municipality number"
+  },
+  "fi167": {
+   "name": "Joensuu",
+   "kind": "municipality",
+   "file": "flagmap/f/3f4dcaaeb94dcce5.webp",
+   "w": 500,
+   "h": 312,
+   "commons": "https://commons.wikimedia.org/wiki/File:Joensuu.lippu.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q186237",
+   "via": "Finnish municipality number"
+  },
+  "fi233": {
+   "name": "Kauhava",
+   "kind": "municipality",
+   "file": "flagmap/f/9973e3b4d612b802.webp",
+   "w": 500,
+   "h": 282,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kauhava.svg",
+   "licence": "Public domain",
+   "author": "Burjkh",
+   "wikidata": "Q6009",
+   "via": "Finnish municipality number"
+  },
+  "fi272": {
+   "name": "Kokkola",
+   "kind": "municipality",
+   "file": "flagmap/f/818cada08b2422a5.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kokkola.flag.svg",
+   "licence": "Public domain",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q207891",
+   "via": "Finnish municipality number"
+  },
+  "fi322": {
+   "name": "Kemiönsaari",
+   "kind": "municipality",
+   "file": "flagmap/f/e3c67d67bded3e16.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kimito%C3%B6n_flag.svg",
+   "licence": "Public domain",
+   "author": "Olof Eriksson",
+   "wikidata": "Q596607",
+   "via": "Finnish municipality number"
+  },
+  "fi422": {
+   "name": "Lieksa",
+   "kind": "municipality",
+   "file": "flagmap/f/6eb4833eac3406fa.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Lieksa_lippu.svg",
+   "licence": "Public domain",
+   "author": "Original arms designed by Olof Eriksson, vectorised by…",
+   "wikidata": "Q608752",
+   "via": "Finnish municipality number"
+  },
+  "fi564": {
+   "name": "Oulu",
+   "kind": "municipality",
+   "file": "flagmap/f/6f7980d93c70b7c5.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Oulu.lippu.svg",
+   "licence": "Public domain",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q47048",
+   "via": "Finnish municipality number"
+  },
+  "fi598": {
+   "name": "Pietarsaari",
+   "kind": "municipality",
+   "file": "flagmap/f/24cb1cf8bc5dca0f.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Pietarsaari.lippu.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q1679567",
+   "via": "Finnish municipality number"
+  },
+  "fi609": {
+   "name": "Pori",
+   "kind": "municipality",
+   "file": "flagmap/f/6da3893498bbe83b.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Pori.lippu.svg",
+   "licence": "Public domain",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q180233",
+   "via": "Finnish municipality number"
+  },
+  "fi625": {
+   "name": "Pyhäjoki",
+   "kind": "municipality",
+   "file": "flagmap/f/ec69df855abdabec.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Pyh%C3%A4joki.lippu.svg",
+   "licence": "Public domain",
+   "author": "Heraldic design by Olof Eriksson, vectorization by…",
+   "wikidata": "Q672478",
+   "via": "Finnish municipality number"
+  },
+  "fi631": {
+   "name": "Pyhäranta",
+   "kind": "municipality",
+   "file": "flagmap/f/bb52ecae50d7d1eb.webp",
+   "w": 500,
+   "h": 430,
+   "commons": "https://commons.wikimedia.org/wiki/File:Pyh%C3%A4ranta_lippu.svg",
+   "licence": "Public domain",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q807902",
+   "via": "Finnish municipality number"
+  },
+  "fi680": {
+   "name": "Raisio",
+   "kind": "municipality",
+   "file": "flagmap/f/8b822b8bc7a372bc.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Raisio.lippu.svg",
+   "licence": "Public domain",
+   "author": "Heraldic design by Olof Eriksson, vectorization by…",
+   "wikidata": "Q372075",
+   "via": "Finnish municipality number"
+  },
+  "fi684": {
+   "name": "Rauma",
+   "kind": "municipality",
+   "file": "flagmap/f/ed06288ca10a000f.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Rauma.lippu.svg",
+   "licence": "Public domain",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q37013",
+   "via": "Finnish municipality number"
+  },
+  "fi698": {
+   "name": "Rovaniemi",
+   "kind": "municipality",
+   "file": "flagmap/f/78544c09e94974b0.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Rovaniemi.lippu.svg",
+   "licence": "Public domain",
+   "author": "Heraldic design by Toivo Vuorela, vectorization by…",
+   "wikidata": "Q103717",
+   "via": "Finnish municipality number"
+  },
+  "fi704": {
+   "name": "Rusko",
+   "kind": "municipality",
+   "file": "flagmap/f/dedadfc512ca88ab.webp",
+   "w": 500,
+   "h": 350,
+   "commons": "https://commons.wikimedia.org/wiki/File:Rusko.lippu.svg",
+   "licence": "Public domain",
+   "author": "Heraldic design by Olof Eriksson, vectorization by…",
+   "wikidata": "Q1017131",
+   "via": "Finnish municipality number"
+  },
+  "fi710": {
+   "name": "Raasepori",
+   "kind": "municipality",
+   "file": "flagmap/f/c1bc2917855bdf03.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Raasepori.lippu.svg",
+   "licence": "Public domain",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q633371",
+   "via": "Finnish municipality number"
+  },
+  "fi729": {
+   "name": "Saarijärvi",
+   "kind": "municipality",
+   "file": "flagmap/f/cbd61f87d278248f.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Saarij%C3%A4rvi.lippu.svg",
+   "licence": "Public domain",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q984858",
+   "via": "Finnish municipality number"
+  },
+  "fi837": {
+   "name": "Tampere",
+   "kind": "municipality",
+   "file": "flagmap/f/3c74c2ca335ea881.webp",
+   "w": 500,
+   "h": 364,
+   "commons": "https://commons.wikimedia.org/wiki/File:Tampere.lippu.svg",
+   "licence": "Public domain",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q40840",
+   "via": "Finnish municipality number"
+  },
+  "fi853": {
+   "name": "Turku",
+   "kind": "municipality",
+   "file": "flagmap/f/e13747e7e1171bb6.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Turku.lippu.svg",
+   "licence": "Public domain",
+   "author": "Connormah",
+   "wikidata": "Q38511",
+   "via": "Finnish municipality number"
+  },
+  "fi905": {
+   "name": "Vaasa",
+   "kind": "municipality",
+   "file": "flagmap/f/0d71874cd853428e.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vaasa.lippu.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Fenn-O-maniC",
+   "wikidata": "Q125080",
+   "via": "Finnish municipality number"
+  }
+ },
+ "pages": {
+  "Flag of Helsinki (long).svg": {
+   "title": "File:Flag of Helsinki (long).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Flag_of_Helsinki_%28long%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Kauhava.svg": {
+   "title": "File:Flag of Kauhava.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Flag_of_Kauhava.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Burjkh"
+  },
+  "Hamina.lippu.svg": {
+   "title": "File:Hamina.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Hamina.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Heinola.lippu.svg": {
+   "title": "File:Heinola.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Heinola.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Heraldic design by Gustaf von Numers, vectorization by Fenn-O-maniC This vector image includes elements that have been taken or adapted from this file: Heinola.vaakuna.svg ."
+  },
+  "Hyvinkää.lippu.svg": {
+   "title": "File:Hyvinkää.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Hyvink%C3%A4%C3%A4.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Heraldic design by Olof Eriksson, vectorization by Fenn-O-maniC"
+  },
+  "Iisalmi.lippu.svg": {
+   "title": "File:Iisalmi.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Iisalmi.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Joensuu.lippu.svg": {
+   "title": "File:Joensuu.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Joensuu.lippu.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Kimitoön flag.svg": {
+   "title": "File:Kimitoön flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Kimito%C3%B6n_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Olof Eriksson"
+  },
+  "Kokkola.flag.svg": {
+   "title": "File:Kokkola.flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Kokkola.flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Lieksa lippu.svg": {
+   "title": "File:Lieksa lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Lieksa_lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original arms designed by Olof Eriksson, vectorised by user:Fenn-O-maniC"
+  },
+  "Oulu.lippu.svg": {
+   "title": "File:Oulu.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Oulu.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Pietarsaari.lippu.svg": {
+   "title": "File:Pietarsaari.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Pietarsaari.lippu.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Pori.lippu.svg": {
+   "title": "File:Pori.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Pori.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Pyhäjoki.lippu.svg": {
+   "title": "File:Pyhäjoki.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Pyh%C3%A4joki.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Heraldic design by Olof Eriksson, vectorization by Fenn-O-maniC"
+  },
+  "Pyhäranta lippu.svg": {
+   "title": "File:Pyhäranta lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Pyh%C3%A4ranta_lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Raasepori.lippu.svg": {
+   "title": "File:Raasepori.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Raasepori.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Raisio.lippu.svg": {
+   "title": "File:Raisio.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Raisio.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Heraldic design by Olof Eriksson, vectorization by Fenn-O-maniC"
+  },
+  "Rauma.lippu.svg": {
+   "title": "File:Rauma.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Rauma.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Rovaniemi.lippu.svg": {
+   "title": "File:Rovaniemi.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Rovaniemi.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Heraldic design by Toivo Vuorela, vectorization by Fenn-O-maniC"
+  },
+  "Rusko.lippu.svg": {
+   "title": "File:Rusko.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Rusko.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Heraldic design by Olof Eriksson, vectorization by Fenn-O-maniC"
+  },
+  "Saarijärvi.lippu.svg": {
+   "title": "File:Saarijärvi.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Saarij%C3%A4rvi.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Tampere.lippu.svg": {
+   "title": "File:Tampere.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Tampere.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Turku.lippu.svg": {
+   "title": "File:Turku.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Turku.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Connormah"
+  },
+  "Vaasa.lippu.svg": {
+   "title": "File:Vaasa.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Vaasa.lippu.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  },
+  "Vantaa.lippu.svg": {
+   "title": "File:Vantaa.lippu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Vantaa.lippu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fenn-O-maniC"
+  }
+ }
+}

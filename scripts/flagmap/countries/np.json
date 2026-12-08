@@ -1,0 +1,59 @@
+{
+  "country": "np",
+  "status": "live",
+  "about": "Nepal's 77 districts below its seven provinces: the Survey Department's (2024), through OCHA's COD-AB on HDX (CC BY-IGO), the same file the map's provinces come from, each in the province most of its land lies in; flags by name in the country. (geoBoundaries' NPL ADM2 is of 2006: 75 districts, before Nawalparasi and Rukum were split.)",
+  "level": {
+    "name": "Nepali districts",
+    "kind": "municipality",
+    "key": "np/d/{parent}",
+    "id": "np{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/07db728a-4f0f-4e98-8eb0-8fa9df61f01c/resource/37775d96-2b6a-47b4-8465-2b3238368567/download/npl_admin_boundaries.gdb.zip",
+      "layer": "npl_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 77
+    },
+    "code": {
+      "only": "^NP\\d{4}$",
+      "strip": "^NP"
+    },
+    "skip": [
+      ""
+    ],
+    "parent": {
+      "strip": "^NP-"
+    },
+    "expect": 77
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q837",
+      "langs": [
+        "en"
+      ],
+      "strip": "[- ](district|wilayat|province|khan|srok|municipality)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {
+      "np0327": "Flag of Kathmandu, Nepal.svg"
+    },
+    "wrongWhy": {
+      "np0327": "the flag of Kathmandu, the city, not of the district"
+    }
+  },
+  "card": [
+    {
+      "ids": "^np\\d{4}$",
+      "code": "COD-AB code NP{code}",
+      "source": [
+        "Survey Department of Nepal, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-npl"
+      ]
+    }
+  ]
+}

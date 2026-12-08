@@ -1,0 +1,1719 @@
+{
+ "flags": {
+  "ua0502009": {
+   "name": "Illinetska",
+   "kind": "municipality",
+   "file": "flagmap/f/02330bd706e90c77.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Illintsi_Hromada.svg",
+   "licence": "Public domain",
+   "author": "Ольга Григорівна Рудник, Сергій Юрійович Дудюк, Андрій…",
+   "wikidata": "Q27929637",
+   "via": "KATOTTH code"
+  },
+  "ua0502023": {
+   "name": "Stryzhavska",
+   "kind": "municipality",
+   "file": "flagmap/f/5529586a076b73f7.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stryzhavka_Hromada.svg",
+   "licence": "Public domain",
+   "author": ".mw-parser-output…",
+   "wikidata": "Q107251850",
+   "via": "KATOTTH code"
+  },
+  "ua0502031": {
+   "name": "Yakushynetska",
+   "kind": "municipality",
+   "file": "flagmap/f/b51c3626cd2bbedc.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Yakushynci_OTG_prapor.png",
+   "licence": "Public domain",
+   "wikidata": "Q50328568",
+   "via": "KATOTTH code"
+  },
+  "ua0506011": {
+   "name": "Severynivska",
+   "kind": "municipality",
+   "file": "flagmap/f/a5b28f5d2e2e1699.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Severynivska_OTG_prapor.png",
+   "licence": "Public domain",
+   "wikidata": "Q50233626",
+   "via": "KATOTTH code"
+  },
+  "ua0512015": {
+   "name": "Ulanivska",
+   "kind": "municipality",
+   "file": "flagmap/f/ba6e6f1e5e2e3548.webp",
+   "w": 431,
+   "h": 421,
+   "commons": "https://commons.wikimedia.org/wiki/File:Ulanivska_OTG_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q107254682",
+   "via": "KATOTTH code"
+  },
+  "ua0702013": {
+   "name": "Novovolynska",
+   "kind": "municipality",
+   "file": "flagmap/f/9fad8fddb1d119a8.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Novovolynsk.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Tohaomg",
+   "wikidata": "Q102310277",
+   "via": "KATOTTH code"
+  },
+  "ua0704005": {
+   "name": "Manevytska",
+   "kind": "municipality",
+   "file": "flagmap/f/aef7f23de3194e3b.webp",
+   "w": 500,
+   "h": 339,
+   "commons": "https://commons.wikimedia.org/wiki/File:Manyvetska_gromada_prapor.png",
+   "licence": "Public domain",
+   "wikidata": "Q107255326",
+   "via": "KATOTTH code"
+  },
+  "ua1402001": {
+   "name": "Bakhmutska",
+   "kind": "municipality",
+   "file": "flagmap/f/6c0111b492fbac12.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bakhmut_(Donetsk_Oblast).svg",
+   "licence": "Public domain",
+   "author": "Alexander the Drake",
+   "wikidata": "Q85988609",
+   "via": "KATOTTH code"
+  },
+  "ua1402009": {
+   "name": "Soledarska",
+   "kind": "municipality",
+   "file": "flagmap/f/a00305b0026c52bf.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Soledar_flag.svg",
+   "licence": "Public domain",
+   "author": "Соледарська міська військова адміністрація",
+   "wikidata": "Q33026798",
+   "via": "KATOTTH code"
+  },
+  "ua1402013": {
+   "name": "Chasovoiarska",
+   "kind": "municipality",
+   "file": "flagmap/f/fad135b3fe4e171e.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Chasiv_Yar.svg",
+   "licence": "Public domain",
+   "author": "https…",
+   "wikidata": "Q106727110",
+   "via": "KATOTTH code"
+  },
+  "ua1404003": {
+   "name": "Volnovaska",
+   "kind": "municipality",
+   "file": "flagmap/f/91d0ee1671d40620.webp",
+   "w": 500,
+   "h": 335,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Volnovakha.png",
+   "licence": "Public domain",
+   "author": "Русский: Е. Малаха, Н. Стародубцев",
+   "wikidata": "Q106853363",
+   "via": "KATOTTH code"
+  },
+  "ua1404005": {
+   "name": "Vuhledarska",
+   "kind": "municipality",
+   "file": "flagmap/f/7be1584a050c36a8.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vuhledar.svg",
+   "licence": "Public domain",
+   "author": "Tohaomg",
+   "wikidata": "Q83988888",
+   "via": "KATOTTH code"
+  },
+  "ua1412001": {
+   "name": "Andriivska",
+   "kind": "municipality",
+   "file": "flagmap/f/2c5420b5d0a3b1b9.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Andriivka_sils_gromada_slav_prapor.png",
+   "licence": "Public domain",
+   "wikidata": "Q50379788",
+   "via": "KATOTTH code"
+  },
+  "ua1412007": {
+   "name": "Kostiantynivska",
+   "kind": "municipality",
+   "file": "flagmap/f/d78fcb0b3169b6ed.webp",
+   "w": 500,
+   "h": 336,
+   "commons": "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%BB%D0%B0%D0%B3_%D0%9A%D0%BE%D0%BD%D1%81%D1%82%D0%B0%D0%BD%D1%82%D0%B8%D0%BD%D0%BE%D0%B2%D0%BA%D0%B8.png",
+   "licence": "Public domain",
+   "wikidata": "Q107295497",
+   "via": "KATOTTH code"
+  },
+  "ua1412009": {
+   "name": "Kramatorska",
+   "kind": "municipality",
+   "file": "flagmap/f/e9bd29a1aa52d9cd.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kramatorsk.svg",
+   "licence": "Public domain",
+   "author": ".mw-parser-output…",
+   "wikidata": "Q107295402",
+   "via": "KATOTTH code"
+  },
+  "ua1412011": {
+   "name": "Lymanska",
+   "kind": "municipality",
+   "file": "flagmap/f/d0202814795d97ee.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Lyman.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Лиманська ОТГ",
+   "wikidata": "Q16691294",
+   "via": "KATOTTH code"
+  },
+  "ua1412013": {
+   "name": "Mykolaivska",
+   "kind": "municipality",
+   "file": "flagmap/f/e7b296fccb5253e3.webp",
+   "w": 442,
+   "h": 429,
+   "commons": "https://commons.wikimedia.org/wiki/File:Nikolaevka_city_fl.png",
+   "licence": "Public domain",
+   "author": ".mw-parser-output… (cropped)",
+   "wikidata": "Q32824157",
+   "via": "KATOTTH code"
+  },
+  "ua1412021": {
+   "name": "Slovianska",
+   "kind": "municipality",
+   "file": "flagmap/f/ca7d03048513eb90.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sloviansk.svg",
+   "licence": "Public domain",
+   "author": "Mysid",
+   "wikidata": "Q110492523",
+   "via": "KATOTTH code"
+  },
+  "ua1414005": {
+   "name": "Mariupolska",
+   "kind": "municipality",
+   "file": "flagmap/f/400f5b2dd358186e.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mariupol.svg",
+   "licence": "Public domain",
+   "author": "Polybodko",
+   "wikidata": "Q107295404",
+   "via": "KATOTTH code"
+  },
+  "ua1416001": {
+   "name": "Avdiivska",
+   "kind": "municipality",
+   "file": "flagmap/f/be22ceb8f7c5b81f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%BB%D0%B0%D0%B3_%D0%90%D0%B2%D0%B4%D0%B5%D0%B5%D0%B2%D0%BA%D0%B8.svg",
+   "licence": "Public domain",
+   "author": "English: Malakha Evgeny Alexandrovich, Chesnokov Pavel…",
+   "wikidata": "Q108419054",
+   "via": "KATOTTH code"
+  },
+  "ua1416011": {
+   "name": "Kurakhivska",
+   "kind": "municipality",
+   "file": "flagmap/f/904c83696b92d53c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kurakhove_flag.svg",
+   "licence": "Public domain",
+   "author": "Kurakhove City Council",
+   "wikidata": "Q108434776",
+   "via": "KATOTTH code"
+  },
+  "ua1416023": {
+   "name": "Selydivska",
+   "kind": "municipality",
+   "file": "flagmap/f/1f6d2238c3adacee.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%BB%D0%B0%D0%B3_%D0%A1%D0%B5%D0%BB%D0%B8%D0%B4%D0%BE%D0%B2%D0%BE.svg",
+   "licence": "Public domain",
+   "author": "Русский: Придумал флаг ?. Нарисовал в векторном…",
+   "wikidata": "Q108475970",
+   "via": "KATOTTH code"
+  },
+  "ua1804013": {
+   "name": "Volytska",
+   "kind": "municipality",
+   "file": "flagmap/f/e73c0a2e06afe6b7.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Volytsia_Rural_Hromada_flag.svg",
+   "licence": "Public domain",
+   "author": "Volytsia Hromada Vector: VileGecko",
+   "wikidata": "Q98080394",
+   "via": "KATOTTH code"
+  },
+  "ua2108011": {
+   "name": "Solotvynska",
+   "kind": "municipality",
+   "file": "flagmap/f/e13e2ccba4ffab6a.webp",
+   "w": 425,
+   "h": 431,
+   "commons": "https://commons.wikimedia.org/wiki/File:Solotvyno_gromada_prapor.png",
+   "licence": "Public domain",
+   "author": "Public domain Public domain false false (cropped)",
+   "wikidata": "Q106483472",
+   "via": "KATOTTH code"
+  },
+  "ua2110005": {
+   "name": "Velykodobronska",
+   "kind": "municipality",
+   "file": "flagmap/f/9d5a1f67114bde02.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Velykodobronska_OTG_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q104869658",
+   "via": "KATOTTH code"
+  },
+  "ua2606007": {
+   "name": "Vyhodska",
+   "kind": "municipality",
+   "file": "flagmap/f/8f1781f84c1e2667.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vyhoda_settlement_hromada.svg",
+   "licence": "Public domain",
+   "author": "Vyhoda settlement hromada Vectorization: Marcus365",
+   "wikidata": "Q60697427",
+   "via": "KATOTTH code"
+  },
+  "ua3202009": {
+   "name": "Malovilshanska",
+   "kind": "municipality",
+   "file": "flagmap/f/573cef2b905b4ea3.webp",
+   "w": 440,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Malovilshanska_hromada_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q104802353",
+   "via": "KATOTTH code"
+  },
+  "ua3202011": {
+   "name": "Medvynska",
+   "kind": "municipality",
+   "file": "flagmap/f/fb2a734e4b1fb8db.webp",
+   "w": 500,
+   "h": 252,
+   "commons": "https://commons.wikimedia.org/wiki/File:Medvyn_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q57631341",
+   "via": "KATOTTH code"
+  },
+  "ua3506017": {
+   "name": "Pishchanobridska",
+   "kind": "municipality",
+   "file": "flagmap/f/96c01c2894b21661.webp",
+   "w": 500,
+   "h": 331,
+   "commons": "https://commons.wikimedia.org/wiki/File:Pischaniyy_Briyyd_prapor_bez_drevka2.png",
+   "licence": "Public domain",
+   "author": "Anjei72",
+   "wikidata": "Q105178915",
+   "via": "KATOTTH code"
+  },
+  "ua3508001": {
+   "name": "Velykoandrusivska",
+   "kind": "municipality",
+   "file": "flagmap/f/ef32f86e3f239421.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vel_andrusivska_OTG_prapor.png",
+   "licence": "Public domain",
+   "author": "Сергій Гомілко (cropped)",
+   "wikidata": "Q28147091",
+   "via": "KATOTTH code"
+  },
+  "ua4414003": {
+   "name": "Bilolutska",
+   "kind": "municipality",
+   "file": "flagmap/f/385c3857d723f248.webp",
+   "w": 443,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bilolucka_OTG_prapor.png",
+   "licence": "Public domain",
+   "author": ".mw-parser-output… (cropped)",
+   "wikidata": "Q99437977",
+   "via": "KATOTTH code"
+  },
+  "ua5102003": {
+   "name": "Berezivska",
+   "kind": "municipality",
+   "file": "flagmap/f/a69c811786b8de54.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Berezivka_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q29625729",
+   "via": "KATOTTH code"
+  },
+  "ua5102013": {
+   "name": "Kurisovska",
+   "kind": "municipality",
+   "file": "flagmap/f/21864671d9b55089.webp",
+   "w": 440,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kurisove_Flag.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q102685118",
+   "via": "KATOTTH code"
+  },
+  "ua5104005": {
+   "name": "Karolino-Buhazka",
+   "kind": "municipality",
+   "file": "flagmap/f/8732cbd476cf61e0.webp",
+   "w": 443,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Karolino_bugaz_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q100524932",
+   "via": "KATOTTH code"
+  },
+  "ua5104009": {
+   "name": "Lymanska",
+   "kind": "municipality",
+   "file": "flagmap/f/c44defe64196549b.webp",
+   "w": 443,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Lyman_tatarb_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q47483800",
+   "via": "KATOTTH code"
+  },
+  "ua5104021": {
+   "name": "Serhiivska",
+   "kind": "municipality",
+   "file": "flagmap/f/13789813f9c80ca5.webp",
+   "w": 440,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Sergiyivka_beldn_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q104542213",
+   "via": "KATOTTH code"
+  },
+  "ua5104023": {
+   "name": "Starokozatska",
+   "kind": "municipality",
+   "file": "flagmap/f/eaa94d9c6740c2ea.webp",
+   "w": 417,
+   "h": 208,
+   "commons": "https://commons.wikimedia.org/wiki/File:Starokozache_Flag.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q50411004",
+   "via": "KATOTTH code"
+  },
+  "ua5106001": {
+   "name": "Artsyzka",
+   "kind": "municipality",
+   "file": "flagmap/f/888b37b14c793fea.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Artsyz_prapor.png",
+   "licence": "Public domain",
+   "wikidata": "Q104601458",
+   "via": "KATOTTH code"
+  },
+  "ua5106003": {
+   "name": "Bolhradska",
+   "kind": "municipality",
+   "file": "flagmap/f/0d6bdab9a533aed7.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bolhrad_flag.png",
+   "licence": "Public domain",
+   "author": "БОЛГРАДСЬКА МІСЬКА РАДА",
+   "wikidata": "Q104601739",
+   "via": "KATOTTH code"
+  },
+  "ua5106007": {
+   "name": "Vasylivska",
+   "kind": "municipality",
+   "file": "flagmap/f/d18488cfb0da397c.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vasylivka_bolgr_prapor.png",
+   "licence": "Public domain",
+   "wikidata": "Q104602007",
+   "via": "KATOTTH code"
+  },
+  "ua5106009": {
+   "name": "Horodnenska",
+   "kind": "municipality",
+   "file": "flagmap/f/151a0fdfee6975d5.webp",
+   "w": 440,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Horodnie_Flag.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q104602178",
+   "via": "KATOTTH code"
+  },
+  "ua5106011": {
+   "name": "Krynychnenska",
+   "kind": "municipality",
+   "file": "flagmap/f/5246871cd47815cc.webp",
+   "w": 443,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Krinichne_bl_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q100701521",
+   "via": "KATOTTH code"
+  },
+  "ua5106013": {
+   "name": "Kubeiska",
+   "kind": "municipality",
+   "file": "flagmap/f/b175063ef15cae24.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kubey_prapor.png",
+   "licence": "Public domain",
+   "author": "Бальжик Пантелей Опанасович, Киса Ілля Васильович…",
+   "wikidata": "Q104611611",
+   "via": "KATOTTH code"
+  },
+  "ua5106015": {
+   "name": "Pavlivska",
+   "kind": "municipality",
+   "file": "flagmap/f/f29db21b84f377ee.webp",
+   "w": 439,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Pavlivka_arc_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q103841554",
+   "via": "KATOTTH code"
+  },
+  "ua5106019": {
+   "name": "Teplytska",
+   "kind": "municipality",
+   "file": "flagmap/f/df3d0fa42dfa7a4d.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Teplytsia_Flag.png",
+   "licence": "Public domain",
+   "wikidata": "Q103841672",
+   "via": "KATOTTH code"
+  },
+  "ua5108003": {
+   "name": "Izmailska",
+   "kind": "municipality",
+   "file": "flagmap/f/95ae394a30cf9ed3.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Izmail_flag.svg",
+   "licence": "Public domain",
+   "author": "Izmail City Council",
+   "wikidata": "Q105956307",
+   "via": "KATOTTH code"
+  },
+  "ua5108007": {
+   "name": "Reniiska",
+   "kind": "municipality",
+   "file": "flagmap/f/c3a96126c950f40f.webp",
+   "w": 434,
+   "h": 423,
+   "commons": "https://commons.wikimedia.org/wiki/File:Reni_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q100588106",
+   "via": "KATOTTH code"
+  },
+  "ua5108011": {
+   "name": "Katlabuzka",
+   "kind": "municipality",
+   "file": "flagmap/f/a76eb14ae0111fb9.webp",
+   "w": 435,
+   "h": 423,
+   "commons": "https://commons.wikimedia.org/wiki/File:Katlabuh_Hromada_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q101244987",
+   "via": "KATOTTH code"
+  },
+  "ua5110001": {
+   "name": "Avanhardivska",
+   "kind": "municipality",
+   "file": "flagmap/f/72ec6da6096304b1.webp",
+   "w": 440,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Avangard_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q47483554",
+   "via": "KATOTTH code"
+  },
+  "ua5110003": {
+   "name": "Biliaivska",
+   "kind": "municipality",
+   "file": "flagmap/f/c3df8656ceece45b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bilyayivka_Flag.svg",
+   "licence": "Public domain",
+   "wikidata": "Q20819274",
+   "via": "KATOTTH code"
+  },
+  "ua5110007": {
+   "name": "Velykodolynska",
+   "kind": "municipality",
+   "file": "flagmap/f/3d11964d67ff79ff.webp",
+   "w": 440,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Velykodolynske_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q104629037",
+   "via": "KATOTTH code"
+  },
+  "ua5110011": {
+   "name": "Vyzyrska",
+   "kind": "municipality",
+   "file": "flagmap/f/35c11e044a3ef580.webp",
+   "w": 500,
+   "h": 501,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vyzyrka_prapor.png",
+   "licence": "Public domain",
+   "wikidata": "Q66314437",
+   "via": "KATOTTH code"
+  },
+  "ua5110013": {
+   "name": "Dalnytska",
+   "kind": "municipality",
+   "file": "flagmap/f/9e6ca7b5fa10d9fc.webp",
+   "w": 449,
+   "h": 445,
+   "commons": "https://commons.wikimedia.org/wiki/File:Dalnyk_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q48422642",
+   "via": "KATOTTH code"
+  },
+  "ua5110017": {
+   "name": "Dobroslavska",
+   "kind": "municipality",
+   "file": "flagmap/f/7e160a1af182fa65.webp",
+   "w": 441,
+   "h": 430,
+   "commons": "https://commons.wikimedia.org/wiki/File:Dobroslav_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q102744673",
+   "via": "KATOTTH code"
+  },
+  "ua5110019": {
+   "name": "Krasnosilska",
+   "kind": "municipality",
+   "file": "flagmap/f/806525c363fb178d.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Krasnosilka_Flag.png",
+   "licence": "Public domain",
+   "wikidata": "Q21682118",
+   "via": "KATOTTH code"
+  },
+  "ua5110033": {
+   "name": "Usativska",
+   "kind": "municipality",
+   "file": "flagmap/f/d2c57166f1748e60.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:%D0%9F%D1%80%D0%B0%D0%BF%D0%BE%D1%80_%D0%A3%D1%81%D0%B0%D1%82%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE.png",
+   "licence": "Public domain",
+   "wikidata": "Q102307761",
+   "via": "KATOTTH code"
+  },
+  "ua5110035": {
+   "name": "Fontanska",
+   "kind": "municipality",
+   "file": "flagmap/f/cd2c48d6a3831f40.webp",
+   "w": 443,
+   "h": 439,
+   "commons": "https://commons.wikimedia.org/wiki/File:Fontanka_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q103501422",
+   "via": "KATOTTH code"
+  },
+  "ua5110037": {
+   "name": "Chornomorska",
+   "kind": "municipality",
+   "file": "flagmap/f/eb35da993823f3f6.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Chornomorsk_prapor.png",
+   "licence": "Public domain",
+   "author": "Бузько Юрій Іванович",
+   "wikidata": "Q104631966",
+   "via": "KATOTTH code"
+  },
+  "ua5110039": {
+   "name": "Chornomorska",
+   "kind": "municipality",
+   "file": "flagmap/f/5b25a23a19aedd85.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Chornomorske_lym_prapor.png",
+   "licence": "Public domain",
+   "wikidata": "Q104632082",
+   "via": "KATOTTH code"
+  },
+  "ua5110041": {
+   "name": "Pivdennivska",
+   "kind": "municipality",
+   "file": "flagmap/f/4ed52a722f51fd87.webp",
+   "w": 500,
+   "h": 323,
+   "commons": "https://commons.wikimedia.org/wiki/File:Yuzhne_prapor.png",
+   "licence": "Public domain",
+   "wikidata": "Q102683089",
+   "via": "KATOTTH code"
+  },
+  "ua5110043": {
+   "name": "Yaskivska",
+   "kind": "municipality",
+   "file": "flagmap/f/cf03d2dad21eb7d5.webp",
+   "w": 437,
+   "h": 425,
+   "commons": "https://commons.wikimedia.org/wiki/File:Yasky_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q21682442",
+   "via": "KATOTTH code"
+  },
+  "ua5112001": {
+   "name": "Ananivska",
+   "kind": "municipality",
+   "file": "flagmap/f/c9c27282ab27504e.webp",
+   "w": 433,
+   "h": 424,
+   "commons": "https://commons.wikimedia.org/wiki/File:Ananyiv_prapor.png",
+   "licence": "Public domain",
+   "author": "О.І.Маскевич (cropped)",
+   "wikidata": "Q104386996",
+   "via": "KATOTTH code"
+  },
+  "ua5112003": {
+   "name": "Baltska",
+   "kind": "municipality",
+   "file": "flagmap/f/8ab42c6c00f0e322.webp",
+   "w": 440,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Balta_(Ukraine).png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q22666690",
+   "via": "KATOTTH code"
+  },
+  "ua5112009": {
+   "name": "Kodymska",
+   "kind": "municipality",
+   "file": "flagmap/f/157d93817de046f5.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kodyma_prapor.png",
+   "licence": "Public domain",
+   "wikidata": "Q104388073",
+   "via": "KATOTTH code"
+  },
+  "ua5112013": {
+   "name": "Liubashivska",
+   "kind": "municipality",
+   "file": "flagmap/f/53c92ad14f6fa559.webp",
+   "w": 500,
+   "h": 549,
+   "commons": "https://commons.wikimedia.org/wiki/File:Liubashivka_prapor.png",
+   "licence": "Public domain",
+   "author": "В.М.Джунь, О.Маскевич.",
+   "wikidata": "Q60614860",
+   "via": "KATOTTH code"
+  },
+  "ua5112015": {
+   "name": "Oknianska",
+   "kind": "municipality",
+   "file": "flagmap/f/b7c3c0bf6f25e5af.webp",
+   "w": 443,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Okny_OTG_prapor.png",
+   "licence": "Public domain",
+   "author": "Вербанська Маргарита Сергіївна, Гончарук Дмитро… (cropped)",
+   "wikidata": "Q58665157",
+   "via": "KATOTTH code"
+  },
+  "ua5112019": {
+   "name": "Podilska",
+   "kind": "municipality",
+   "file": "flagmap/f/8cb80ca9399be7fd.webp",
+   "w": 500,
+   "h": 323,
+   "commons": "https://commons.wikimedia.org/wiki/File:Podilsk_Flag.png",
+   "licence": "Public domain",
+   "author": "Шалашний О.В.",
+   "wikidata": "Q104383425",
+   "via": "KATOTTH code"
+  },
+  "ua6104001": {
+   "name": "Baikovetska",
+   "kind": "municipality",
+   "file": "flagmap/f/076ec2077512b1d1.webp",
+   "w": 439,
+   "h": 439,
+   "commons": "https://commons.wikimedia.org/wiki/File:Baikovetska_otg_prapor.png",
+   "licence": "Public domain",
+   "author": "В.М.Напиткін, К.М.Богатов. (cropped)",
+   "wikidata": "Q25433309",
+   "via": "KATOTTH code"
+  },
+  "ua6304001": {
+   "name": "Balakliiska",
+   "kind": "municipality",
+   "file": "flagmap/f/8897022566547fdf.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Balaklia.svg",
+   "licence": "Public domain",
+   "author": "Олександр Лісниченко",
+   "wikidata": "Q101031542",
+   "via": "KATOTTH code"
+  },
+  "ua6310005": {
+   "name": "Lozivska",
+   "kind": "municipality",
+   "file": "flagmap/f/3ad27d52da3dc20c.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Lozivska_hromada_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q65204382",
+   "via": "KATOTTH code"
+  },
+  "ua6312025": {
+   "name": "Solonytsivska",
+   "kind": "municipality",
+   "file": "flagmap/f/045f94c85eb1d954.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Solonycivska_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q104425802",
+   "via": "KATOTTH code"
+  },
+  "ua6502015": {
+   "name": "Novovorontsovska",
+   "kind": "municipality",
+   "file": "flagmap/f/8f38102d4ad2bf50.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Novovoroncovska_OTG_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q108377470",
+   "via": "KATOTTH code"
+  },
+  "ua6504007": {
+   "name": "Novotroitska",
+   "kind": "municipality",
+   "file": "flagmap/f/51f49a332827b131.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Novotroitska_OTG_prapor.png",
+   "licence": "Public domain",
+   "author": "І.Кривоногов",
+   "wikidata": "Q107362510",
+   "via": "KATOTTH code"
+  },
+  "ua6802001": {
+   "name": "Hukivska",
+   "kind": "municipality",
+   "file": "flagmap/f/307a3c6f5154af68.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Hukivska_OTG_prapor.png",
+   "licence": "Public domain",
+   "wikidata": "Q28547033",
+   "via": "KATOTTH code"
+  },
+  "ua6802027": {
+   "name": "Staroushytska",
+   "kind": "municipality",
+   "file": "flagmap/f/524d13cfdf335281.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stara_Ushytsia_Hromada.svg",
+   "licence": "Public domain",
+   "author": "Староушицька селищна громада (Vector graphics image by…",
+   "wikidata": "Q43766145",
+   "via": "KATOTTH code"
+  },
+  "ua6806013": {
+   "name": "Lenkovetska",
+   "kind": "municipality",
+   "file": "flagmap/f/dfeadd5108fdb860.webp",
+   "w": 500,
+   "h": 354,
+   "commons": "https://commons.wikimedia.org/wiki/File:Lenkivtsi_Rural_AH_flag.jpg",
+   "licence": "Public domain",
+   "author": "Lenkivtsi Rural Amalgamated Hromada",
+   "wikidata": "Q28547045",
+   "via": "KATOTTH code"
+  },
+  "ua7102033": {
+   "name": "Shpolianska",
+   "kind": "municipality",
+   "file": "flagmap/f/855d812e6a91a53c.webp",
+   "w": 424,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Spolyanska_gromada_flag.png",
+   "licence": "CC0",
+   "author": "Gibraltarchik2 (cropped)",
+   "wikidata": "Q47469045",
+   "via": "KATOTTH code"
+  },
+  "ua7304011": {
+   "name": "Nedoboivska",
+   "kind": "municipality",
+   "file": "flagmap/f/3aa58ecc20eb5b11.webp",
+   "w": 444,
+   "h": 442,
+   "commons": "https://commons.wikimedia.org/wiki/File:Nedoboivska_gr_prapor.png",
+   "licence": "Public domain",
+   "author": "В.М.Напиткін, К.М.Богатов. (cropped)",
+   "wikidata": "Q25434345",
+   "via": "KATOTTH code"
+  },
+  "ua7304017": {
+   "name": "Sokyrianska",
+   "kind": "municipality",
+   "file": "flagmap/f/d37f8d73cb9970e2.webp",
+   "w": 443,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Sokiryany_hromada_prapor.png",
+   "licence": "Public domain",
+   "author": ".mw-parser-output… (cropped)",
+   "wikidata": "Q25434605",
+   "via": "KATOTTH code"
+  },
+  "ua7306021": {
+   "name": "Kadubovetska",
+   "kind": "municipality",
+   "file": "flagmap/f/b51de79e34c3d851.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kadubivtsi_hromada_prapor.png",
+   "licence": "Public domain",
+   "author": "В.В.Мигаленюк.",
+   "wikidata": "Q97187172",
+   "via": "KATOTTH code"
+  },
+  "ua7408005": {
+   "name": "Ladanska",
+   "kind": "municipality",
+   "file": "flagmap/f/c84a6a0d07e6ca0e.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Ladanska_OTG_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q107370255",
+   "via": "KATOTTH code"
+  },
+  "ua7410011": {
+   "name": "Ivanivska",
+   "kind": "municipality",
+   "file": "flagmap/f/46a22f86ca3609ec.webp",
+   "w": 443,
+   "h": 428,
+   "commons": "https://commons.wikimedia.org/wiki/File:Ivanivka_cher_gromada_prapor.png",
+   "licence": "Public domain",
+   "author": "cropped",
+   "wikidata": "Q20073397",
+   "via": "KATOTTH code"
+  }
+ },
+ "pages": {
+  "Ananyiv prapor.png": {
+   "title": "File:Ananyiv prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Ananyiv_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "О.І.Маскевич"
+  },
+  "Andriivka sils gromada slav prapor.png": {
+   "title": "File:Andriivka sils gromada slav prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Andriivka_sils_gromada_slav_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Artsyz prapor.png": {
+   "title": "File:Artsyz prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Artsyz_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Avangard prapor.png": {
+   "title": "File:Avangard prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Avangard_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Baikovetska otg prapor.png": {
+   "title": "File:Baikovetska otg prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Baikovetska_otg_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "В.М.Напиткін, К.М.Богатов."
+  },
+  "Berezivka prapor.png": {
+   "title": "File:Berezivka prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Berezivka_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Bilolucka OTG prapor.png": {
+   "title": "File:Bilolucka OTG prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Bilolucka_OTG_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Andriy Grechylo (1963–)"
+  },
+  "Bilyayivka Flag.svg": {
+   "title": "File:Bilyayivka Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Bilyayivka_Flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Bolhrad flag.png": {
+   "title": "File:Bolhrad flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Bolhrad_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "БОЛГРАДСЬКА МІСЬКА РАДА"
+  },
+  "Chornomorsk prapor.png": {
+   "title": "File:Chornomorsk prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Chornomorsk_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Бузько Юрій Іванович"
+  },
+  "Chornomorske lym prapor.png": {
+   "title": "File:Chornomorske lym prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Chornomorske_lym_prapor.png",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Dalnyk prapor.png": {
+   "title": "File:Dalnyk prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Dalnyk_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Dobroslav prapor.png": {
+   "title": "File:Dobroslav prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Dobroslav_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Bakhmut (Donetsk Oblast).svg": {
+   "title": "File:Flag of Bakhmut (Donetsk Oblast).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Flag_of_Bakhmut_%28Donetsk_Oblast%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Alexander the Drake"
+  },
+  "Flag of Balaklia.svg": {
+   "title": "File:Flag of Balaklia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Flag_of_Balaklia.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Олександр Лісниченко"
+  },
+  "Flag of Balta (Ukraine).png": {
+   "title": "File:Flag of Balta (Ukraine).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Flag_of_Balta_%28Ukraine%29.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Chasiv Yar.svg": {
+   "title": "File:Flag of Chasiv Yar.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Flag_of_Chasiv_Yar.svg",
+   "licences": [
+    "Public domain",
+    "CC BY 4.0"
+   ],
+   "nonFree": false,
+   "author": "https://chasovoyarska-gromada.gov.ua/simvolika-mista-15-36-53-03-08-2021/"
+  },
+  "Flag of Illintsi Hromada.svg": {
+   "title": "File:Flag of Illintsi Hromada.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Flag_of_Illintsi_Hromada.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original: Ольга Григорівна Рудник, Сергій Юрійович Дудюк, Андрій Володимирович Орел Vector: Popadius"
+  },
+  "Flag of Kramatorsk.svg": {
+   "title": "File:Flag of Kramatorsk.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Flag_of_Kramatorsk.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Andriy Grechylo (1963–)"
+  },
+  "Flag of Mariupol.svg": {
+   "title": "File:Flag of Mariupol.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Flag_of_Mariupol.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Polybodko"
+  },
+  "Flag of Novovolynsk.svg": {
+   "title": "File:Flag of Novovolynsk.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Flag_of_Novovolynsk.svg",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tohaomg"
+  },
+  "Flag of Sloviansk.svg": {
+   "title": "File:Flag of Sloviansk.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Flag_of_Sloviansk.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mysid"
+  },
+  "Flag of Stara Ushytsia Hromada.svg": {
+   "title": "File:Flag of Stara Ushytsia Hromada.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Flag_of_Stara_Ushytsia_Hromada.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Староушицька селищна громада (Vector graphics image by Marcus365 )"
+  },
+  "Flag of Stryzhavka Hromada.svg": {
+   "title": "File:Flag of Stryzhavka Hromada.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Flag_of_Stryzhavka_Hromada.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original: .mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Andriy Grechylo (1963–)"
+  },
+  "Flag of Volnovakha.png": {
+   "title": "File:Flag of Volnovakha.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Flag_of_Volnovakha.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Русский: Е. Малаха, Н. Стародубцев"
+  },
+  "Flag of Vuhledar.svg": {
+   "title": "File:Flag of Vuhledar.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Flag_of_Vuhledar.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tohaomg"
+  },
+  "Flag of Vyhoda settlement hromada.svg": {
+   "title": "File:Flag of Vyhoda settlement hromada.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Flag_of_Vyhoda_settlement_hromada.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Vyhoda settlement hromada Vectorization: Marcus365"
+  },
+  "Fontanka prapor.png": {
+   "title": "File:Fontanka prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Fontanka_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Horodnie Flag.png": {
+   "title": "File:Horodnie Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Horodnie_Flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Hukivska OTG prapor.png": {
+   "title": "File:Hukivska OTG prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Hukivska_OTG_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Ivanivka cher gromada prapor.png": {
+   "title": "File:Ivanivka cher gromada prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Ivanivka_cher_gromada_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Izmail flag.svg": {
+   "title": "File:Izmail flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Izmail_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Izmail City Council"
+  },
+  "Kadubivtsi hromada prapor.png": {
+   "title": "File:Kadubivtsi hromada prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Kadubivtsi_hromada_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "В.В.Мигаленюк."
+  },
+  "Karolino bugaz prapor.png": {
+   "title": "File:Karolino bugaz prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Karolino_bugaz_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Katlabuh Hromada prapor.png": {
+   "title": "File:Katlabuh Hromada prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Katlabuh_Hromada_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Kodyma prapor.png": {
+   "title": "File:Kodyma prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Kodyma_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Krasnosilka Flag.png": {
+   "title": "File:Krasnosilka Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Krasnosilka_Flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Krinichne bl prapor.png": {
+   "title": "File:Krinichne bl prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Krinichne_bl_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Kubey prapor.png": {
+   "title": "File:Kubey prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Kubey_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Бальжик Пантелей Опанасович, Киса Ілля Васильович, Чеглатонєв Михайло Борисович, Русєв Петро Васильович"
+  },
+  "Kurakhove flag.svg": {
+   "title": "File:Kurakhove flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Kurakhove_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kurakhove City Council"
+  },
+  "Kurisove Flag.png": {
+   "title": "File:Kurisove Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Kurisove_Flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Ladanska OTG prapor.png": {
+   "title": "File:Ladanska OTG prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Ladanska_OTG_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Lenkivtsi Rural AH flag.jpg": {
+   "title": "File:Lenkivtsi Rural AH flag.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Lenkivtsi_Rural_AH_flag.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Lenkivtsi Rural Amalgamated Hromada"
+  },
+  "Liubashivka prapor.png": {
+   "title": "File:Liubashivka prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Liubashivka_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "В.М.Джунь, О.Маскевич."
+  },
+  "Lozivska hromada prapor.png": {
+   "title": "File:Lozivska hromada prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Lozivska_hromada_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Lyman tatarb prapor.png": {
+   "title": "File:Lyman tatarb prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Lyman_tatarb_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Lyman.png": {
+   "title": "File:Lyman.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Lyman.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Лиманська ОТГ"
+  },
+  "Malovilshanska hromada prapor.png": {
+   "title": "File:Malovilshanska hromada prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Malovilshanska_hromada_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Manyvetska gromada prapor.png": {
+   "title": "File:Manyvetska gromada prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Manyvetska_gromada_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Medvyn prapor.png": {
+   "title": "File:Medvyn prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Medvyn_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Nedoboivska gr prapor.png": {
+   "title": "File:Nedoboivska gr prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Nedoboivska_gr_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "В.М.Напиткін, К.М.Богатов."
+  },
+  "Nikolaevka city fl.png": {
+   "title": "File:Nikolaevka city fl.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Nikolaevka_city_fl.png",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Andriy Grechylo (1963–)"
+  },
+  "Novotroitska OTG prapor.png": {
+   "title": "File:Novotroitska OTG prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Novotroitska_OTG_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "І.Кривоногов"
+  },
+  "Novovoroncovska OTG prapor.png": {
+   "title": "File:Novovoroncovska OTG prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Novovoroncovska_OTG_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Okny OTG prapor.png": {
+   "title": "File:Okny OTG prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Okny_OTG_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Вербанська Маргарита Сергіївна, Гончарук Дмитро Вікторович, .mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Andriy Grechylo (1963–)"
+  },
+  "Pavlivka arc prapor.png": {
+   "title": "File:Pavlivka arc prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Pavlivka_arc_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Pischaniyy Briyyd prapor bez drevka2.png": {
+   "title": "File:Pischaniyy Briyyd prapor bez drevka2.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Pischaniyy_Briyyd_prapor_bez_drevka2.png",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Anjei72"
+  },
+  "Podilsk Flag.png": {
+   "title": "File:Podilsk Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Podilsk_Flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Шалашний О.В."
+  },
+  "Reni prapor.png": {
+   "title": "File:Reni prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Reni_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Sergiyivka beldn prapor.png": {
+   "title": "File:Sergiyivka beldn prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Sergiyivka_beldn_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Severynivska OTG prapor.png": {
+   "title": "File:Severynivska OTG prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Severynivska_OTG_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Sokiryany hromada prapor.png": {
+   "title": "File:Sokiryany hromada prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Sokiryany_hromada_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ".mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;color:inherit}.mw-parser-output .commons-creator-table>tbody>tr{vertical-align:top}.mw-parser-output .commons-creator-table>tbody>tr>th{background-color:var(--background-color-neutral,#e0e0ee);font-weight:bold;text-align:start;color:inherit}.mw-parser-output .mw-collapsible-toggle-expanded.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-expanded .mw-collapsible-arrowtoggle{padding-left:20px!important;background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/10/MediaWiki_Vector_skin_action_arrow.png\");background-repeat:no-repeat;background-position:left center}.mw-parser-output .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{padding-left:20px!important;background-repeat:no-repeat}.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"ltr\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/4/41/MediaWiki_Vector_skin_right_arrow.png\");background-position:left center}.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed.mw-collapsible-arrowtoggle,.mw-parser-output .commons-creator-table[dir=\"rtl\"] .mw-collapsible-toggle-collapsed .mw-collapsible-arrowtoggle{background-image:url(\"https://upload.wikimedia.org/wikipedia/commons/1/1e/MediaWiki_Vector_skin_left_arrow.png\");background-position:right center}@media(max-width:719px){.mw-parser-output .commons-creator-table,.mw-parser-output .commons-creator-table>tbody{box-sizing:border-box;display:block;width:100%}.mw-parser-output .commons-creator-table>tbody{border-right:1px solid var(--border-color-base,#aaa);border-bottom:1px solid var(--border-color-base,#aaa)}.mw-parser-output .commons-creator-table>tbody>tr{border-top:1px solid var(--border-color-base,#aaa);display:flex;flex-wrap:wrap}.mw-parser-output .commons-creator-table>tbody>tr>th{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1 100%}.mw-parser-output .commons-creator-table>tbody>tr>td{border-left:1px solid var(--border-color-base,#aaa);padding:2px;flex:1 1}}@media(min-width:720px){.mw-parser-output .commons-creator-table{border:1px solid var(--border-color-base,#aaa);border-collapse:collapse;border-spacing:0;padding:5px}.mw-parser-output .commons-creator-table>tbody>tr>th,.mw-parser-output .commons-creator-table>tbody>tr>td{border:1px solid var(--border-color-base,#aaa);padding:2px}.mw-parser-output .commons-creator-table>tbody>tr>.halfwidth{max-width:10em}.mw-parser-output .commons-creator-table>tbody>tr>.fullwidth{max-width:20em}}@media screen{html.skin-theme-clientpref-night .mw-parser-output .commons-creator-table{background-color:#0c0b19}}@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .commons-creator-table{background-color:#0c0b19}} Andriy Grechylo (1963–)"
+  },
+  "Soledar flag.svg": {
+   "title": "File:Soledar flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Soledar_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Соледарська міська військова адміністрація"
+  },
+  "Solonycivska prapor.png": {
+   "title": "File:Solonycivska prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Solonycivska_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Solotvyno gromada prapor.png": {
+   "title": "File:Solotvyno gromada prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Solotvyno_gromada_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Public domain Public domain false false"
+  },
+  "Spolyanska gromada flag.png": {
+   "title": "File:Spolyanska gromada flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Spolyanska_gromada_flag.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Gibraltarchik2"
+  },
+  "Starokozache Flag.png": {
+   "title": "File:Starokozache Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Starokozache_Flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Teplytsia Flag.png": {
+   "title": "File:Teplytsia Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Teplytsia_Flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Ulanivska OTG prapor.png": {
+   "title": "File:Ulanivska OTG prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Ulanivska_OTG_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Vasylivka bolgr prapor.png": {
+   "title": "File:Vasylivka bolgr prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Vasylivka_bolgr_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Vel andrusivska OTG prapor.png": {
+   "title": "File:Vel andrusivska OTG prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Vel_andrusivska_OTG_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Сергій Гомілко"
+  },
+  "Velykodobronska OTG prapor.png": {
+   "title": "File:Velykodobronska OTG prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Velykodobronska_OTG_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Velykodolynske prapor.png": {
+   "title": "File:Velykodolynske prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Velykodolynske_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Volytsia Rural Hromada flag.svg": {
+   "title": "File:Volytsia Rural Hromada flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Volytsia_Rural_Hromada_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original: Volytsia Hromada Vector: VileGecko"
+  },
+  "Vyzyrka prapor.png": {
+   "title": "File:Vyzyrka prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Vyzyrka_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Yakushynci OTG prapor.png": {
+   "title": "File:Yakushynci OTG prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Yakushynci_OTG_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Yasky prapor.png": {
+   "title": "File:Yasky prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Yasky_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Yuzhne prapor.png": {
+   "title": "File:Yuzhne prapor.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Yuzhne_prapor.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Прапор Усатового.png": {
+   "title": "File:Прапор Усатового.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/%D0%9F%D1%80%D0%B0%D0%BF%D0%BE%D1%80_%D0%A3%D1%81%D0%B0%D1%82%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Флаг Авдеевки.svg": {
+   "title": "File:Флаг Авдеевки.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/%D0%A4%D0%BB%D0%B0%D0%B3_%D0%90%D0%B2%D0%B4%D0%B5%D0%B5%D0%B2%D0%BA%D0%B8.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "English: Malakha Evgeny Alexandrovich, Chesnokov Pavel Vasilyevich Русский: Малаха Евгений Александрович, Чесноков Павел Васильевич"
+  },
+  "Флаг Константиновки.png": {
+   "title": "File:Флаг Константиновки.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/%D0%A4%D0%BB%D0%B0%D0%B3_%D0%9A%D0%BE%D0%BD%D1%81%D1%82%D0%B0%D0%BD%D1%82%D0%B8%D0%BD%D0%BE%D0%B2%D0%BA%D0%B8.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Флаг Селидово.svg": {
+   "title": "File:Флаг Селидово.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/%D0%A4%D0%BB%D0%B0%D0%B3_%D0%A1%D0%B5%D0%BB%D0%B8%D0%B4%D0%BE%D0%B2%D0%BE.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Русский: Придумал флаг ?. Нарисовал в векторном редакторе: Butko English : This drawing was created by Andrew Butko . Contact infоrmation - e-mail: abutko@gmail.com . Other drawings see here . Русский : Этот рисунок сделал Андрей Бутко . Контактная информация - e-mail: abutko@gmail.com . Другие рисунки см. здесь . Публикация разрешается только при условии указания авторства."
+  }
+ }
+}

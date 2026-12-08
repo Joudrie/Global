@@ -1,0 +1,444 @@
+{
+ "flags": {
+  "gt0006": {
+   "name": "Amatitlán",
+   "kind": "municipality",
+   "file": "flagmap/f/29a574ddac399d14.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Amatitl%C3%A1n,_Guatemala.svg",
+   "licence": "Public domain",
+   "author": "HapHaxion",
+   "wikidata": "Q455760",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0017": {
+   "name": "Camotán",
+   "kind": "municipality",
+   "file": "flagmap/f/1d3f55d2a1f5ef60.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_De_Camotan.gif",
+   "licence": "CC BY-SA 4.0",
+   "author": "MrFlags",
+   "wikidata": "Q1954351",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0033": {
+   "name": "Chiquimula",
+   "kind": "municipality",
+   "file": "flagmap/f/4a1144e9357ab32b.webp",
+   "w": 500,
+   "h": 302,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_de_Chiquimula.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "GaelVector",
+   "wikidata": "Q261613",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0051": {
+   "name": "Cubulco",
+   "kind": "municipality",
+   "file": "flagmap/f/eec6ea79ab7055f4.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_cubulco.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Kikedj",
+   "wikidata": "Q2034094",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0058": {
+   "name": "El Asintal",
+   "kind": "municipality",
+   "file": "flagmap/f/76f6bf3d2c85ffd7.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:REU-EA.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Diego617377",
+   "wikidata": "Q2402509",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0075": {
+   "name": "Fraijanes",
+   "kind": "municipality",
+   "file": "flagmap/f/670f08b82ed263ce.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:Gt-gu-fr.gif",
+   "licence": "CC BY-SA 4.0",
+   "author": "Municipalidad de Fraijanes",
+   "wikidata": "Q1440507",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0084": {
+   "name": "Huehuetenango",
+   "kind": "municipality",
+   "file": "flagmap/f/f44509c26302ff4f.webp",
+   "w": 500,
+   "h": 317,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipal_de_Huehuetenago.svg",
+   "licence": "Public domain",
+   "author": "GaelVector",
+   "wikidata": "Q984863",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0087": {
+   "name": "Ipala",
+   "kind": "municipality",
+   "file": "flagmap/f/57ca5da95e39dd1f.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Ipala.gif",
+   "licence": "CC BY-SA 4.0",
+   "author": "MrFlags",
+   "wikidata": "Q541819",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0092": {
+   "name": "Jacaltenango",
+   "kind": "municipality",
+   "file": "flagmap/f/0174e066607a766c.webp",
+   "w": 500,
+   "h": 279,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Jacaltenango.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Jacaltenango.tk",
+   "wikidata": "Q1124580",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0127": {
+   "name": "Moyuta",
+   "kind": "municipality",
+   "file": "flagmap/f/b973b6a9ddbdac71.webp",
+   "w": 500,
+   "h": 292,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Moyuta.PNG",
+   "licence": "CC BY-SA 4.0",
+   "author": "Luiggiu22",
+   "wikidata": "Q2403612",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0134": {
+   "name": "Nuevo San Carlos",
+   "kind": "municipality",
+   "file": "flagmap/f/c0faa81f4af3da0f.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:REU-NSC.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Diego617377",
+   "wikidata": "Q2608234",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0139": {
+   "name": "San Juan Ostuncalco",
+   "kind": "municipality",
+   "file": "flagmap/f/c2b71ba7e8bd9fe0.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Juan_Ostuncalco.svg",
+   "licence": "CC BY-SA 4.0",
+   "wikidata": "Q2718157",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0160": {
+   "name": "Puerto Barrios",
+   "kind": "municipality",
+   "file": "flagmap/f/5c5985cddcbbe782.webp",
+   "w": 500,
+   "h": 323,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Puerto_Barrios.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Cvargas95",
+   "wikidata": "Q991400",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0163": {
+   "name": "Quetzaltenango",
+   "kind": "municipality",
+   "file": "flagmap/f/7d8aed5403b9d711.webp",
+   "w": 500,
+   "h": 324,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Quetzaltenango.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Alexsocop",
+   "wikidata": "Q334577",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0164": {
+   "name": "Quezaltepeque",
+   "kind": "municipality",
+   "file": "flagmap/f/9c8b90f70ea0653b.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Quetzaltepeque.gif",
+   "licence": "CC BY-SA 4.0",
+   "author": "MrFlags",
+   "wikidata": "Q1981325",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0180": {
+   "name": "San Andrés Villa Seca",
+   "kind": "municipality",
+   "file": "flagmap/f/067dce8ec6eb718d.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:REU-SAVS.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Diego617377",
+   "wikidata": "Q2401685",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0195": {
+   "name": "San Carlos Sija",
+   "kind": "municipality",
+   "file": "flagmap/f/38543f618883797a.webp",
+   "w": 500,
+   "h": 260,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_%C3%89cija_oficial_en_el_Valle_de_%C3%89cija,_San_Carlos_Sija_Guatemala.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Dr. Marco Antonio Díaz Colomo",
+   "wikidata": "Q2609256",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0238": {
+   "name": "San Marcos",
+   "kind": "municipality",
+   "file": "flagmap/f/35f0c3a447855eda.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_San_Marcos.svg",
+   "licence": "Public domain",
+   "author": "DanielReina",
+   "wikidata": "Q1023981",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0242": {
+   "name": "San Martín Zapotitlán",
+   "kind": "municipality",
+   "file": "flagmap/f/a4594c11b0322788.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:San_Mart%C3%ADn_Zapotitl%C3%A1n_bandera.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Diego617377",
+   "wikidata": "Q1748755",
+   "via": "Wikidata (department and name)"
+  },
+  "gt0314": {
+   "name": "Sololá",
+   "kind": "municipality",
+   "file": "flagmap/f/944280883824ac55.webp",
+   "w": 500,
+   "h": 191,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_city_of_Solola.svg",
+   "licence": "Public domain",
+   "author": "GaelVector",
+   "wikidata": "Q602423",
+   "via": "Wikidata (department and name)"
+  }
+ },
+ "pages": {
+  "Bandera cubulco.jpg": {
+   "title": "File:Bandera cubulco.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Bandera_cubulco.jpg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Kikedj"
+  },
+  "Bandera De Camotan.gif": {
+   "title": "File:Bandera De Camotan.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Bandera_De_Camotan.gif",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MrFlags"
+  },
+  "Bandera de Écija oficial en el Valle de Écija, San Carlos Sija Guatemala.png": {
+   "title": "File:Bandera de Écija oficial en el Valle de Écija, San Carlos Sija Guatemala.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Bandera_de_%C3%89cija_oficial_en_el_Valle_de_%C3%89cija%2C_San_Carlos_Sija_Guatemala.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Dr. Marco Antonio Díaz Colomo"
+  },
+  "Bandera de Ipala.gif": {
+   "title": "File:Bandera de Ipala.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Bandera_de_Ipala.gif",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MrFlags"
+  },
+  "Bandera de la Ciudad de Guatemala.svg": {
+   "title": "File:Bandera de la Ciudad de Guatemala.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Bandera_de_la_Ciudad_de_Guatemala.svg",
+   "licences": [
+    "Copyrighted free use"
+   ],
+   "nonFree": false,
+   "author": "K21edgo This W3C-unspecified vector image was created with Adobe Illustrator ."
+  },
+  "Bandera de Quetzaltenango.svg": {
+   "title": "File:Bandera de Quetzaltenango.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Bandera_de_Quetzaltenango.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Alexsocop"
+  },
+  "Bandera de Quetzaltepeque.gif": {
+   "title": "File:Bandera de Quetzaltepeque.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Bandera_de_Quetzaltepeque.gif",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MrFlags"
+  },
+  "Bandera del Municipio de Chiquimula.svg": {
+   "title": "File:Bandera del Municipio de Chiquimula.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Bandera_del_Municipio_de_Chiquimula.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "GaelVector"
+  },
+  "Bandera Jacaltenango.png": {
+   "title": "File:Bandera Jacaltenango.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Bandera_Jacaltenango.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Jacaltenango.tk"
+  },
+  "Bandera Moyuta.PNG": {
+   "title": "File:Bandera Moyuta.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Bandera_Moyuta.PNG",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Luiggiu22"
+  },
+  "Bandera Municipal de Huehuetenago.svg": {
+   "title": "File:Bandera Municipal de Huehuetenago.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Bandera_Municipal_de_Huehuetenago.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "GaelVector"
+  },
+  "Bandera Puerto Barrios.png": {
+   "title": "File:Bandera Puerto Barrios.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Bandera_Puerto_Barrios.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Cvargas95"
+  },
+  "Bandera San Marcos.svg": {
+   "title": "File:Bandera San Marcos.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Bandera_San_Marcos.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "DanielReina"
+  },
+  "Flag of Amatitlán, Guatemala.svg": {
+   "title": "File:Flag of Amatitlán, Guatemala.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Flag_of_Amatitl%C3%A1n%2C_Guatemala.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "HapHaxion"
+  },
+  "Flag of city of Solola.svg": {
+   "title": "File:Flag of city of Solola.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Flag_of_city_of_Solola.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "GaelVector"
+  },
+  "Flag of Jalapa Department.gif": {
+   "title": "File:Flag of Jalapa Department.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Jalapa_Department.gif",
+   "licences": [
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Jaume Olle"
+  },
+  "Flag of San Juan Ostuncalco.svg": {
+   "title": "File:Flag of San Juan Ostuncalco.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Flag_of_San_Juan_Ostuncalco.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Gt-gu-fr.gif": {
+   "title": "File:Gt-gu-fr.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Gt-gu-fr.gif",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Municipalidad de Fraijanes"
+  },
+  "REU-EA.jpg": {
+   "title": "File:REU-EA.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/REU-EA.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Diego617377"
+  },
+  "REU-NSC.jpg": {
+   "title": "File:REU-NSC.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/REU-NSC.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Diego617377"
+  },
+  "REU-SAVS.jpg": {
+   "title": "File:REU-SAVS.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/REU-SAVS.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Diego617377"
+  },
+  "San Martín Zapotitlán bandera.jpg": {
+   "title": "File:San Martín Zapotitlán bandera.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/San_Mart%C3%ADn_Zapotitl%C3%A1n_bandera.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Diego617377"
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "country": "cd",
+  "card": [
+    {
+      "ids": "^cd\\d{4}$",
+      "code": "geoBoundaries COD ADM2 area {code}",
+      "source": [
+        "geoBoundaries COD ADM2 – Referenciel Géographique Commun, OCHA DR Congo (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

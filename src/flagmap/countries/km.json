@@ -1,0 +1,13 @@
+{
+  "country": "km",
+  "card": [
+    {
+      "ids": "^km\\d{4}$",
+      "code": "geoBoundaries COM ADM2 area {code}",
+      "source": [
+        "geoBoundaries COM ADM2 – Comoros National Disaster Management Agency (COSEP-Centre des secours et de la protection civil), OCHA ROSEA (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "country": "au",
+  "status": "live",
+  "about": "AU's 547 ADM2 areas below its first level, from geoBoundaries AUS-ADM2-25037944 (Australian Bureau of Statistics; Creative Commons Attribution 4.0 International (CC BY 4.0); 2022), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "au ADM2",
+    "kind": "municipality",
+    "key": "au/d/{parent}",
+    "id": "au{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "AUS",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^AU-?"
+    },
+    "skip": [
+      "0107",
+      "0117"
+    ],
+    "expect": 543
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q408",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^au\\d{4}$",
+      "code": "geoBoundaries AUS ADM2 area {code}",
+      "source": [
+        "geoBoundaries AUS ADM2 – Australian Bureau of Statistics (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

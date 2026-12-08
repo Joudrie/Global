@@ -1,0 +1,50 @@
+{
+  "country": "rw",
+  "status": "live",
+  "about": "RW's 30 ADM2 areas below its first level, from geoBoundaries RWA-ADM2-39286606 (Open Data Rwanda; Creative Commons Attribution 4.0 International (CC BY 4.0); 2012), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "rw ADM2",
+    "kind": "municipality",
+    "key": "rw/d/{parent}",
+    "id": "rw{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "RWA",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^RW-?"
+    },
+    "expect": 30
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q1037",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^rw\\d{4}$",
+      "code": "geoBoundaries RWA ADM2 area {code}",
+      "source": [
+        "geoBoundaries RWA ADM2 – Open Data Rwanda (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

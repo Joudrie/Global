@@ -94,6 +94,11 @@ export const AMERICAS = [
 export const AMERICAS_RENAMED = {
   'MX-DIF': 'Ciudad de México', // the Distrito Federal became Mexico City in 2016
   'VE-X': 'La Guaira',          // Vargas state was renamed in 2019
+  'EC-N': 'Napo', 'EC-T': 'Tungurahua', // their rows' names and shapes swapped (AMERICAS_ADM1_ID)
 }
+/** Natural Earth admin 1 rows whose ISO code is wrong, by their own code
+ *  (`adm1_code`): the division's id. Ecuador's Napo and Tungurahua have each
+ *  other's shapes (INEC's cantons lie in the other one). */
+export const AMERICAS_ADM1_ID = { 'ECU-1289': 'EC-T', 'ECU-1290': 'EC-N' }
 /** Division ids whose code in the app's own lists (src/data/challenges.ts) differs. */
 export const AMERICAS_APP_CODE = { 'MX-DIF': 'mx-cmx' }

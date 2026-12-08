@@ -1,0 +1,53 @@
+{
+  "country": "nz",
+  "status": "live",
+  "about": "NZ's 88 ADM2 areas below its first level, from geoBoundaries NZL-ADM2-77531721 (Stats NZ; Creative Commons Attribution 4.0 International (CC BY 4.0); 2021), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "nz ADM2",
+    "kind": "municipality",
+    "key": "nz/d/{parent}",
+    "id": "nz{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "NZL",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^NZ-?"
+    },
+    "skip": [
+      "0009"
+    ],
+    "expect": 82
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q664",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^nz\\d{4}$",
+      "code": "geoBoundaries NZL ADM2 area {code}",
+      "source": [
+        "geoBoundaries NZL ADM2 – Stats NZ (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

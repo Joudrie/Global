@@ -1,0 +1,13 @@
+{
+  "country": "gr",
+  "card": [
+    {
+      "ids": "^gr\\d{8}$",
+      "code": "COD-AB code GR{code}",
+      "source": [
+        "OCHA COD-AB Greece – Hellenic Military Geographical Service (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-grc"
+      ]
+    }
+  ]
+}

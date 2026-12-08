@@ -1,0 +1,112 @@
+{
+  "country": "tw",
+  "status": "live",
+  "about": "Taiwan's 364 townships, cities and districts below its counties and special municipalities, from geoBoundaries TWN-ADM2-52511910 (OpenStreetMap, Wambacher; CC BY-SA 2.0; 2017), each in the county most of its land lies in, Matsu's four left out as the map's first level has no Lienchiang County; the 45 names OpenStreetMap gives only in Chinese from their Wikidata items, in pinyin; flags by name in the country.",
+  "level": {
+    "name": "Taiwanese townships",
+    "kind": "municipality",
+    "key": "tw/d/{parent}",
+    "id": "tw{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "TWN",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^TW-?",
+      "overrides": {
+        "0184": "PEN",
+        "0258": "KIN"
+      }
+    },
+    "rename": {
+      "0323": "Sanwan",
+      "0324": "Sanyi",
+      "0325": "Erlin",
+      "0326": "Ershui",
+      "0327": "Gongguan",
+      "0328": "North District",
+      "0329": "Beidou",
+      "0330": "Nanzhuang",
+      "0332": "Hemei",
+      "0333": "Yuanlin",
+      "0334": "Puxin",
+      "0335": "Puyan",
+      "0336": "Dacheng",
+      "0337": "Dapi",
+      "0338": "Dacun",
+      "0339": "Dahu",
+      "0340": "Houlong",
+      "0341": "Xinfeng",
+      "0342": "East District",
+      "0343": "Yongjing",
+      "0344": "Tai’an",
+      "0345": "Xizhou",
+      "0346": "Xihu",
+      "0347": "Lieyu",
+      "0348": "Shitan",
+      "0349": "Tianzhong",
+      "0350": "Tianwei",
+      "0351": "Shetou",
+      "0352": "Fuxing",
+      "0353": "Zhutang",
+      "0354": "Xianxi",
+      "0355": "Fenyuan",
+      "0356": "Huatan",
+      "0357": "Fangyuan",
+      "0358": "Yuanli",
+      "0359": "Miaoli",
+      "0360": "Xihu",
+      "0361": "Tongxiao",
+      "0362": "Zaoqiao",
+      "0363": "Jinsha",
+      "0364": "Jinhu",
+      "0365": "Tongluo",
+      "0366": "Toufen",
+      "0367": "Touwu",
+      "0368": "Lukang"
+    },
+    "skip": [
+      "0014",
+      "0061",
+      "0118",
+      "0331"
+    ],
+    "expect": 364
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q865",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {
+      "tw0235": "Flag of Taoyuan City.svg"
+    },
+    "wrongWhy": {
+      "tw0235": "the old Taoyuan County's lettered emblem on white"
+    }
+  },
+  "card": [
+    {
+      "ids": "^tw\\d{4}$",
+      "code": "geoBoundaries TWN ADM2 area {code}",
+      "source": [
+        "geoBoundaries TWN ADM2 – OpenStreetMap, Wambacher (adapted) · Creative Commons Attribution-ShareAlike 2.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

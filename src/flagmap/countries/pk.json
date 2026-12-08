@@ -1,0 +1,13 @@
+{
+  "country": "pk",
+  "card": [
+    {
+      "ids": "^pk\\d{10}$",
+      "code": "COD-AB code {code}",
+      "source": [
+        "WFP Pakistan, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-pak"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "country": "cy",
+  "status": "live",
+  "about": "Cyprus's 610 municipalities and communities below its districts (and the north's, below Northern Cyprus as the map draws it): geoBoundaries CYP ADM2 (Wikipedia, Cyprus Department of Lands and Surveys, 2009; CC BY-SA 3.0), numbered by name, each in the district most of its land lies in as the map draws them; flags by name in the country.",
+  "level": {
+    "name": "Cypriot communities",
+    "kind": "municipality",
+    "key": "cy/c/{parent}",
+    "id": "cy{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "CYP",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^CY-"
+    },
+    "expect": 610
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q229",
+      "langs": [
+        "en"
+      ],
+      "strip": "\\s+(municipality|district|community|county|town|village)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^cy\\d{4}$",
+      "code": "geoBoundaries CYP ADM2 area {code}",
+      "source": [
+        "geoBoundaries CYP ADM2 – Wikipedia, Cyprus Department of Lands and Surveys (adapted) · CC BY-SA 3.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

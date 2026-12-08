@@ -35,7 +35,8 @@
             44.6
           ]
         }
-      ]
+      ],
+      "code": "id"
     },
     "code": {
       "sequence": 4
@@ -119,7 +120,8 @@
       "ro1922": "ROU HR Odorheiu Secuiesc Flag.png",
       "ro2300": "ROU NT Roman Flag.svg",
       "ro2618": "Flag Socol CS ROU.jpg",
-      "ro2938": "Flag of Unirea Brăila.png"
+      "ro2742": "Flag of Talmesh before 1918.jpg",
+      "ro2939": "Flag of Unirea Brăila.png"
     },
     "wrongWhy": {
       "ro0363": "Bordei Verde: lettered with its name",
@@ -133,7 +135,8 @@
       "ro1922": "Odorheiu Secuiesc: the arms on white",
       "ro2300": "Roman: a seal lettered round with its name",
       "ro2618": "Socol: lettered with its name",
-      "ro2938": "Unirea: lettered with its name"
+      "ro2742": "Tălmaciu: its flag from before 1918, not the town's now",
+      "ro2939": "Unirea: lettered with its name"
     }
   },
   "card": [

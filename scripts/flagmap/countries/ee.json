@@ -1,0 +1,55 @@
+{
+  "country": "ee",
+  "status": "live",
+  "about": "Estonia's 78 municipalities (omavalitsused: rural parishes and towns) below its 15 counties (77 drawn: Hiiu County is one municipality, Hiiumaa): the Land and Spatial Development Board's EHAK boundaries (CC BY 4.0), each in the county most of its land lies in on the map (Setomaa, split between Põlva and Võru counties until 2017 and in Võru since, in Põlva, where the map's county lines put most of it); flags from the Wikidata items with the EHAK code (P1140).",
+  "level": {
+    "name": "Estonian municipalities",
+    "kind": "municipality",
+    "key": "ee/m/{parent}",
+    "id": "ee{code}",
+    "source": {
+      "type": "wfs",
+      "url": "https://gsavalik.envir.ee/geoserver/wfs",
+      "typeName": "ehak:omavalitsuste_piirid",
+      "geometry": "shape",
+      "fields": {
+        "code": "ehak_kood",
+        "name": "omavalitsus"
+      },
+      "min": 75
+    },
+    "code": {
+      "digits": 4
+    },
+    "parent": {
+      "strip": "^EE-"
+    },
+    "expect": 77
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P1140",
+      "normalize": {
+        "digits": 4
+      },
+      "via": "EHAK code"
+    },
+    "wrong": {
+      "ee0890": "Viimsi valla lipp.svg"
+    },
+    "wrongWhy": {
+      "ee0890": "the arms on a plain blue field, not a flag of their own"
+    }
+  },
+  "card": [
+    {
+      "ids": "^ee\\d{4}$",
+      "code": "EHAK code {code}",
+      "source": [
+        "Maa- ja Ruumiamet – EHAK omavalitsuste piirid (adapted) · CC BY 4.0",
+        "https://geoportaal.maaamet.ee/"
+      ]
+    }
+  ]
+}

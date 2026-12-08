@@ -1,0 +1,27 @@
+{
+ "flags": {
+  "kr41250": {
+   "name": "Dongducheon-si",
+   "kind": "municipality",
+   "file": "flagmap/f/48f81fa7a1acc509.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dongducheon_(1985-2000).svg",
+   "licence": "Public domain",
+   "author": "Dongducheon City Government",
+   "wikidata": "Q42092",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Flag of Dongducheon (1985-2000).svg": {
+   "title": "File:Flag of Dongducheon (1985-2000).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Flag_of_Dongducheon_%281985-2000%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Dongducheon City Government"
+  }
+ }
+}

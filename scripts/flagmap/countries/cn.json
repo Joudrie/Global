@@ -1,0 +1,56 @@
+{
+  "country": "cn",
+  "status": "live",
+  "about": "Mainland China's prefecture-level divisions below its provinces, autonomous regions and municipalities: OCHA's COD-AB on HDX (CC BY-IGO, 2024), each in the province most of its land lies in as the map draws them; flags by name in the country.",
+  "level": {
+    "name": "Chinese prefectures",
+    "kind": "municipality",
+    "key": "cn/p/{parent}",
+    "id": "cn{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/17a2aaa2-dea9-4a2e-8b3f-92d1bdfb850c/resource/ff4310c8-d2a6-4663-b1f5-7822e80caa59/download/chn_admin_boundaries.gdb.zip",
+      "layer": "chn_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 360
+    },
+    "code": {
+      "only": "^\\d{6}$"
+    },
+    "parent": {
+      "strip": "^CN-"
+    },
+    "skip": [
+      ""
+    ],
+    "rename": {
+      "124846": "Wenchang"
+    },
+    "expect": 354
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q148",
+      "langs": [
+        "en"
+      ],
+      "strip": "[- ](city|prefecture|league|autonomous prefecture|region)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^cn\\d{6}$",
+      "code": "COD-AB source id {code}",
+      "source": [
+        "OCHA, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-chn"
+      ]
+    }
+  ]
+}

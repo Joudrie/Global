@@ -1,0 +1,13 @@
+{
+  "country": "cn",
+  "card": [
+    {
+      "ids": "^cn\\d{6}$",
+      "code": "COD-AB source id {code}",
+      "source": [
+        "OCHA, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-chn"
+      ]
+    }
+  ]
+}

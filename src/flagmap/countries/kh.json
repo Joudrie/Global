@@ -1,0 +1,13 @@
+{
+  "country": "kh",
+  "card": [
+    {
+      "ids": "^kh\\d{3,4}$",
+      "code": "District code {code}",
+      "source": [
+        "Ministry of Land Management, Urban Planning and Construction; WFP, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-khm"
+      ]
+    }
+  ]
+}

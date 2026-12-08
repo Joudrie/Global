@@ -1,0 +1,50 @@
+{
+  "country": "cd",
+  "status": "live",
+  "about": "CD's 189 ADM2 areas below its first level, from geoBoundaries COD-ADM2-63176286 (Referenciel Géographique Commun, OCHA DR Congo; Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO); 2019), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "cd ADM2",
+    "kind": "municipality",
+    "key": "cd/d/{parent}",
+    "id": "cd{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "COD",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^CD-?"
+    },
+    "expect": 188
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q974",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^cd\\d{4}$",
+      "code": "geoBoundaries COD ADM2 area {code}",
+      "source": [
+        "geoBoundaries COD ADM2 – Referenciel Géographique Commun, OCHA DR Congo (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

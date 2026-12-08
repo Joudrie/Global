@@ -1,0 +1,13 @@
+{
+  "country": "ao",
+  "card": [
+    {
+      "ids": "^ao\\d{4}$",
+      "code": "geoBoundaries AGO ADM2 area {code}",
+      "source": [
+        "geoBoundaries AGO ADM2 – geoBoundaries, Wikimedia Commons (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

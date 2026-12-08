@@ -1,0 +1,83 @@
+{
+  "country": "pa",
+  "status": "live",
+  "about": "Panama's districts below its provinces and comarcas: geoBoundaries' PAN ADM2 (Smithsonian Tropical Research Institute; CC BY 4.0, 2012), each in the province most of its land lies in (Panamá Oeste's districts in Panamá, as the map still draws it); names (with their accents) and flags by province and name on Wikidata.",
+  "level": {
+    "name": "Panamanian districts",
+    "kind": "municipality",
+    "key": "pa/m/{parent}",
+    "id": "pa{code}",
+    "expect": 75,
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "PAN",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "accents": {
+      "strip": "^(Municipio|Distrito) (de )?"
+    },
+    "parent": {
+      "strip": "^PA-?"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q3710488"
+      ],
+      "in": "P131",
+      "lang": "es",
+      "strip": "^(municipio|cant[oó]n|distrito|municipalidad)\\s+(de\\s+)?",
+      "parentItems": {
+        "1": "Q217138",
+        "2": "Q825799",
+        "3": "Q820514",
+        "4": "Q739651",
+        "5": "Q688660",
+        "6": "Q842886",
+        "7": "Q911278",
+        "8": "Q557506",
+        "9": "Q593137",
+        "EM": "Q1141041",
+        "KY": "Q919017",
+        "NB": "Q1129783"
+      },
+      "unmatched": 2,
+      "via": "Wikidata (province and name)",
+      "aliases": {
+        "0004": "Q2216621",
+        "0015": "Q2216086",
+        "0034": "Q2217021",
+        "0064": "Q2072542",
+        "0071": "Q3711451",
+        "0072": "Q3711454",
+        "0049": "Q3711636"
+      }
+    },
+    "wrong": {
+      "pa0041": "Bandera de La Villa de Los Santos.svg",
+      "pa0052": "Bandera de Ciudad de Panamá.svg"
+    },
+    "wrongWhy": {
+      "pa0041": "lettered: a date across it",
+      "pa0052": "the municipality's logo: arms and its name on white"
+    }
+  },
+  "card": [
+    {
+      "ids": "^pa\\d{4}$",
+      "source": [
+        "geoBoundaries PAN ADM2 – Milton Solano, of the Smithsonian Tropical Research Institute, on ArcGIS online, GIS Laboratory. Smithsonian Tropical Research Institute, Panama, 2012 (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

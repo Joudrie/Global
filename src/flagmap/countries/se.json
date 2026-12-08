@@ -1,0 +1,13 @@
+{
+  "country": "se",
+  "card": [
+    {
+      "ids": "^se\\d{4}$",
+      "code": "Municipality code {code}",
+      "source": [
+        "SCB – Regionala statistikområden (RegSO) 2025, joined into municipalities (adapted) · CC0",
+        "https://www.scb.se/vara-tjanster/oppna-data/oppna-geodata/regso/"
+      ]
+    }
+  ]
+}

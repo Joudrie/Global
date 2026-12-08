@@ -1,0 +1,107 @@
+{
+  "country": "gt",
+  "status": "live",
+  "about": "Guatemala's municipalities below its 22 departments: geoBoundaries' GTM ADM2 (CONRED, OCHA; CC BY 3.0 IGO, 2021; its two lakes left out, their water going to the municipalities around them), each in the department most of its land lies in; names (with their accents) and flags by department and name on Wikidata.",
+  "level": {
+    "name": "Guatemalan municipalities",
+    "kind": "municipality",
+    "key": "gt/m/{parent}",
+    "id": "gt{code}",
+    "expect": 340,
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "GTM",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "skip": [
+      "0109",
+      "0110"
+    ],
+    "accents": {
+      "strip": "^(Municipio|Distrito) (de )?",
+      "names": {
+        "0139": "San Juan Ostuncalco"
+      }
+    },
+    "parent": {
+      "strip": "^GT-?"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q1872284"
+      ],
+      "in": "P131",
+      "lang": "es",
+      "strip": "^(municipio|cant[oó]n|distrito|municipalidad)\\s+(de\\s+)?",
+      "parentItems": {
+        "AV": "Q504637",
+        "BV": "Q504647",
+        "CM": "Q765975",
+        "CQ": "Q753037",
+        "ES": "Q795587",
+        "GU": "Q695660",
+        "HU": "Q842266",
+        "IZ": "Q693658",
+        "JA": "Q795441",
+        "JU": "Q765984",
+        "PE": "Q466061",
+        "PR": "Q795591",
+        "QC": "Q669802",
+        "QZ": "Q844502",
+        "RE": "Q888307",
+        "SA": "Q508804",
+        "SM": "Q883907",
+        "SO": "Q178136",
+        "SR": "Q885656",
+        "SU": "Q883734",
+        "TO": "Q885644",
+        "ZA": "Q780784"
+      },
+      "unmatched": 36,
+      "via": "Wikidata (department and name)",
+      "aliases": {
+        "0082": "Q1555",
+        "0139": "Q2718157"
+      }
+    },
+    "wrong": {
+      "gt0016": "BANDERA DE CAJOLA.jpg",
+      "gt0064": "Bandera del Progreso Achuapa.jpg",
+      "gt0099": "Flag of Jutiapa Department.svg",
+      "gt0220": "Pabellon San Jose 02.png",
+      "gt0235": "Bandera San Luis Peten.jpg",
+      "gt0283": "Pabellon Sta Catarina Pinula.png",
+      "gt0292": "Cotzumalguapa.jpg",
+      "gt0299": "Bandera, Santa María Visitación.jpg"
+    },
+    "wrongWhy": {
+      "gt0016": "a photo of the flag on its staff",
+      "gt0064": "the municipal seal alone, not a flag",
+      "gt0099": "arms on white",
+      "gt0220": "lettered: the town's name across the top",
+      "gt0235": "a photo with a designer's watermark",
+      "gt0283": "the municipalidad's logo",
+      "gt0292": "lettered: the town's name and date across it",
+      "gt0299": "a rendered photo of a waving flag"
+    }
+  },
+  "card": [
+    {
+      "ids": "^gt\\d{4}$",
+      "source": [
+        "geoBoundaries GTM ADM2 – Coordinadora Nacional Para La Reducción De Desastres, OCHA FISS (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

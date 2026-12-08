@@ -1,0 +1,13 @@
+{
+  "country": "bt",
+  "card": [
+    {
+      "ids": "^bt\\d{4}$",
+      "code": "geoBoundaries BTN ADM2 area {code}",
+      "source": [
+        "geoBoundaries BTN ADM2 – OCHA ROAP (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "is",
+  "card": [
+    {
+      "ids": "^is\\d{6}$",
+      "code": "Municipality {code}",
+      "source": [
+        "OCHA COD-AB Iceland – Landmælingar Íslands (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-isl"
+      ]
+    }
+  ]
+}

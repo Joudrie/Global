@@ -1,0 +1,61 @@
+{
+  "country": "dk",
+  "status": "live",
+  "about": "Denmark's 98 municipalities (kommuner) below its 5 regions: Geodatastyrelsen's DAGI boundaries (1:500,000, free data terms), as Open Knowledge Denmark publishes them in GeoJSON (Dataforsyningen's own services now need a token; the municipalities are unchanged since 2007), Christiansø, which belongs to no municipality, left out; each in the region most of its land lies in on the map; names and flags from the Wikidata items with the municipality code (P1168).",
+  "level": {
+    "name": "Danish municipalities",
+    "kind": "municipality",
+    "key": "dk/m/{parent}",
+    "id": "dk{code}",
+    "expect": 98,
+    "source": {
+      "type": "geojson",
+      "url": "https://raw.githubusercontent.com/ok-dk/dagi/master/geojson/kommuner.geojson",
+      "fields": {
+        "code": "KOMKODE",
+        "name": "KOMNAVN"
+      },
+      "min": 300
+    },
+    "code": {
+      "only": "^\\d{3,4}$",
+      "strip": "^0"
+    },
+    "skip": [
+      "411"
+    ],
+    "names": {
+      "wikidata": {
+        "property": "P1168",
+        "lang": "da",
+        "normalize": {
+          "only": "^\\d{3}$"
+        }
+      }
+    },
+    "parent": {
+      "strip": "^DK-"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P1168",
+      "normalize": {
+        "only": "^\\d{3}$"
+      },
+      "via": "Danish municipality code"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^dk\\d{3}$",
+      "code": "Municipality code {code}",
+      "source": [
+        "Geodatastyrelsen – DAGI kommuner, via ok-dk/dagi (adapted) · free data terms",
+        "https://github.com/ok-dk/dagi"
+      ]
+    }
+  ]
+}

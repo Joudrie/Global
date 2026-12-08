@@ -1,0 +1,13 @@
+{
+  "country": "sd",
+  "card": [
+    {
+      "ids": "^sd\\d{4}$",
+      "code": "geoBoundaries SDN ADM2 area {code}",
+      "source": [
+        "geoBoundaries SDN ADM2 – OCHA ROSEA, Information Management Working Group (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

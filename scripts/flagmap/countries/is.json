@@ -1,0 +1,121 @@
+{
+  "country": "is",
+  "status": "live",
+  "about": "Iceland's 62 municipalities (sveitarfélög, as of 2026) below its regions: OCHA's COD-AB for Iceland (Landmælingar Íslands, 2026; CC BY-IGO), each in the region most of its land lies in as the map draws them; each matched to its Wikidata item (municipality of Iceland) by where the item's coordinates lie (a few by hand), for its Icelandic name and flag (P41).",
+  "level": {
+    "name": "Icelandic municipalities",
+    "kind": "municipality",
+    "key": "is/m/{parent}",
+    "id": "is{code}",
+    "source": {
+      "type": "geojson",
+      "url": "https://data.humdata.org/dataset/f345b7ce-5cc7-4a08-8c36-c946ea5b4a83/resource/cf562fc3-b4ce-4021-bb9e-a5b1ec2eaa4b/download/isl_admin_boundaries.geojson.zip",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 62,
+      "member": "isl_admin2.geojson"
+    },
+    "code": {
+      "only": "^\\d{6}$"
+    },
+    "parent": {
+      "strip": "^IS-"
+    },
+    "names": {
+      "aliases": {
+        "lang": "is"
+      },
+      "fallback": true
+    },
+    "expect": 62
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q955655"
+      ],
+      "in": "P131",
+      "lang": "is",
+      "parentItems": {},
+      "aliases": {
+        "136110": "Q1146805",
+        "136111": "Q1429028",
+        "136112": "Q96776922",
+        "136113": "Q933458",
+        "136114": "Q3182530",
+        "136115": "Q1744094",
+        "136116": "Q829859",
+        "136117": "Q1675663",
+        "136118": "Q214057",
+        "136119": "Q4317203",
+        "136120": "Q1158104",
+        "136121": "Q510141",
+        "136122": "Q729833",
+        "136123": "Q337924",
+        "136124": "Q1432846",
+        "136125": "Q1713264",
+        "136126": "Q1533546",
+        "136127": "Q1225664",
+        "136128": "Q628888",
+        "136129": "Q335325",
+        "136131": "Q1652058",
+        "136133": "Q1549436",
+        "136134": "Q1796734",
+        "136135": "Q886944",
+        "136136": "Q962730",
+        "136137": "Q1551596",
+        "136138": "Q1300938",
+        "136139": "Q1025701",
+        "136140": "Q1486343",
+        "136141": "Q669991",
+        "136142": "Q540016",
+        "136143": "Q2066213",
+        "136144": "Q1310512",
+        "136145": "Q252205",
+        "136146": "Q297010",
+        "136147": "Q9368476",
+        "136148": "Q252482",
+        "136149": "Q27015626",
+        "136150": "Q2796543",
+        "136151": "Q2238508",
+        "136152": "Q27013397",
+        "136153": "Q652130",
+        "136154": "Q60297275",
+        "136155": "Q3482077",
+        "136156": "Q1798343",
+        "136157": "Q1722126",
+        "136158": "Q1727215",
+        "136159": "Q979864",
+        "136160": "Q60860400",
+        "136163": "Q252238",
+        "136164": "Q291780",
+        "136165": "Q2476720",
+        "136166": "Q893528",
+        "136167": "Q1157787",
+        "136168": "Q1385816",
+        "136169": "Q1019459",
+        "136170": "Q278600",
+        "136171": "Q1019452",
+        "136172": "Q1314540",
+        "136173": "Q2296228",
+        "146205": "Q2305655",
+        "146206": "Q112288159"
+      },
+      "via": "Wikidata (the municipality's item, by its coordinates)"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^is\\d{6}$",
+      "code": "Municipality {code}",
+      "source": [
+        "OCHA COD-AB Iceland – Landmælingar Íslands (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-isl"
+      ]
+    }
+  ]
+}

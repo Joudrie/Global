@@ -1,0 +1,4902 @@
+{
+ "flags": {
+  "ve0201": {
+   "name": "Autónomo Alto Orinoco",
+   "kind": "municipality",
+   "file": "flagmap/f/6e7d71de8e594008.webp",
+   "w": 500,
+   "h": 285,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Alto_Orinoco,_Venezuela.svg",
+   "licence": "Public domain",
+   "author": "Everaldo Cardozo (original), Flagvisioner (svg)",
+   "wikidata": "Q443529",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0202": {
+   "name": "Autónomo Atabapo",
+   "kind": "municipality",
+   "file": "flagmap/f/16aefd6cc7e215e0.webp",
+   "w": 500,
+   "h": 288,
+   "commons": "https://commons.wikimedia.org/wiki/File:Atabapo_Flag.png",
+   "licence": "CC0",
+   "author": "Sixto Danta",
+   "wikidata": "Q2084824",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0203": {
+   "name": "Autónomo Atures",
+   "kind": "municipality",
+   "file": "flagmap/f/9ef70ebfeb313b55.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Atures_Municipality_Flag.png",
+   "licence": "CC0",
+   "author": "Atures Mayoralty - Vector: Thomas Allsop (Twallf)",
+   "wikidata": "Q2295357",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0207": {
+   "name": "Autónomo Río Negro",
+   "kind": "municipality",
+   "file": "flagmap/f/ea48755f8889bb9c.webp",
+   "w": 500,
+   "h": 284,
+   "commons": "https://commons.wikimedia.org/wiki/File:R%C3%ADo_Negro_Flag.png",
+   "licence": "CC0",
+   "author": "Raúl Cabulla",
+   "wikidata": "Q2198075",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0301": {
+   "name": "Anaco",
+   "kind": "municipality",
+   "file": "flagmap/f/00d0407120985e95.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_municipio_Anaco.svg",
+   "licence": "Public domain",
+   "author": "Daniqui04",
+   "wikidata": "Q943822",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0302": {
+   "name": "Aragua",
+   "kind": "municipality",
+   "file": "flagmap/f/567f22a8995fd421.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Aragua.png",
+   "licence": "Public domain",
+   "author": "Concejo Municipal de Aragua",
+   "wikidata": "Q606975",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0303": {
+   "name": "Fernando de Peñalver",
+   "kind": "municipality",
+   "file": "flagmap/f/4367b2232cf844bd.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Pe%C3%B1alver.svg",
+   "licence": "Public domain",
+   "author": "Eilin Valentina Hernandez Ferrer",
+   "wikidata": "Q2310580",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0304": {
+   "name": "Francisco del Carmen Carvajal",
+   "kind": "municipality",
+   "file": "flagmap/f/391648ac80cbefec.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Carvajal_(Anzo%C3%A1tegui).svg",
+   "licence": "CC0",
+   "author": "Daniqui04",
+   "wikidata": "Q2673928",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0305": {
+   "name": "Francisco de Miranda",
+   "kind": "municipality",
+   "file": "flagmap/f/0f440b9609690541.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Francisco_de_Miranda_(Anzo%C3%A1tegui).svg",
+   "licence": "CC0",
+   "author": "Daniqui04",
+   "wikidata": "Q1817681",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0306": {
+   "name": "Guanta",
+   "kind": "municipality",
+   "file": "flagmap/f/44dfe527da6c65e9.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Guanta_Municipality_(Anzoategui).svg",
+   "licence": "Public domain",
+   "author": "Alcaldía de Guanta",
+   "wikidata": "Q2381428",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0307": {
+   "name": "Independencia",
+   "kind": "municipality",
+   "file": "flagmap/f/8d60c5580ccb9e37.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_municipio_Independencia_(Anzo%C3%A1tegui).svg",
+   "licence": "CC0",
+   "author": "Daniqui04",
+   "wikidata": "Q2777221",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0309": {
+   "name": "Juan Manuel Cajigal",
+   "kind": "municipality",
+   "file": "flagmap/f/bfb688e6fa4c5142.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Cajigal_(Anzo%C3%A1tegui).svg",
+   "licence": "CC0",
+   "author": "Daniqui04",
+   "wikidata": "Q2461440",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0310": {
+   "name": "José Gregorio Monagas",
+   "kind": "municipality",
+   "file": "flagmap/f/d689dc9295fe1a45.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Monagas_(Anzo%C3%A1tegui).svg",
+   "licence": "CC0",
+   "author": "Daniqui04",
+   "wikidata": "Q2545115",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0311": {
+   "name": "Libertad",
+   "kind": "municipality",
+   "file": "flagmap/f/dc4a15d5212e47b8.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Libertad_(Anzo%C3%A1tegui).svg",
+   "licence": "Public domain",
+   "author": "Daniqui04",
+   "wikidata": "Q2530307",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0312": {
+   "name": "Manuel Ezequiel Bruzual",
+   "kind": "municipality",
+   "file": "flagmap/f/3f2532c86ca26881.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Bruzual_(Anzo%C3%A1tegui).svg",
+   "licence": "CC0",
+   "author": "Daniqui04",
+   "wikidata": "Q428957",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0313": {
+   "name": "Pedro María Freites",
+   "kind": "municipality",
+   "file": "flagmap/f/4618cdb0d0d43fa4.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Pedro_Mar%C3%ADa_Freites.png",
+   "licence": "Public domain",
+   "author": "Concejo Municipal de Pedro María Freítes",
+   "wikidata": "Q2674106",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0314": {
+   "name": "Píritu",
+   "kind": "municipality",
+   "file": "flagmap/f/5dca8cd6a9616d7d.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_P%C3%ADritu_(Anzo%C3%A1tegui).svg",
+   "licence": "CC0",
+   "author": "Daniqui04",
+   "wikidata": "Q965270",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0315": {
+   "name": "San José de Guanipa",
+   "kind": "municipality",
+   "file": "flagmap/f/afc764fa8b27da08.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Guanipa.svg",
+   "licence": "Public domain",
+   "wikidata": "Q2673296",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0316": {
+   "name": "San Juan de Capistrano",
+   "kind": "municipality",
+   "file": "flagmap/f/09900de0500766ac.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_municipio_Capistrano_(Anzo%C3%A1tegui).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Daniqui04",
+   "wikidata": "Q2674109",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0317": {
+   "name": "Santa Ana",
+   "kind": "municipality",
+   "file": "flagmap/f/d49e17b7759a7a9a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Santa_Ana_(Anzo%C3%A1tegui).svg",
+   "licence": "CC0",
+   "author": "Daniqui04",
+   "wikidata": "Q2613916",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0318": {
+   "name": "Simón Bolívar",
+   "kind": "municipality",
+   "file": "flagmap/f/9734fbbe921ed06f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Bol%C3%ADvar_(Anzo%C3%A1tegui).svg",
+   "licence": "CC0",
+   "author": "Daniqui04",
+   "wikidata": "Q1998574",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0319": {
+   "name": "Simón Rodríguez",
+   "kind": "municipality",
+   "file": "flagmap/f/d7d21218de0a370c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Sim%C3%B3n_Rodr%C3%ADguez.svg",
+   "licence": "Public domain",
+   "author": "Daniqui04",
+   "wikidata": "Q2404225",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0320": {
+   "name": "Sir Arthur McGregor",
+   "kind": "municipality",
+   "file": "flagmap/f/27570f90cdb6c93f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_McGregor.svg",
+   "licence": "Public domain",
+   "author": "Daniqui04 Juan Jose De Jesús Ojeda Torres",
+   "wikidata": "Q585676",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0321": {
+   "name": "Diego Bautista Urbaneja",
+   "kind": "municipality",
+   "file": "flagmap/f/b33930d212cee89a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-B-Diego_Bautista_Urbaneja.svg",
+   "licence": "Public domain",
+   "author": "Unukalhai",
+   "wikidata": "Q2023615",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0401": {
+   "name": "Achaguas",
+   "kind": "municipality",
+   "file": "flagmap/f/0ad1228ad7d4c019.webp",
+   "w": 500,
+   "h": 261,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Achaguas_(Apure).jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Alcaldía de Achaguas",
+   "wikidata": "Q649153",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0402": {
+   "name": "Biruaca",
+   "kind": "municipality",
+   "file": "flagmap/f/493e2fc292da8204.webp",
+   "w": 500,
+   "h": 256,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Biruaca_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q2635750",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0404": {
+   "name": "Páez",
+   "kind": "municipality",
+   "file": "flagmap/f/f372f4f22499a7a7.webp",
+   "w": 500,
+   "h": 317,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Jos%C3%A9_Antonio_P%C3%A1ez_Estado_Apure.svg",
+   "licence": "Public domain",
+   "author": "Banderas Municipales y Parroquiales de Venezuela…",
+   "wikidata": "Q2483236",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0406": {
+   "name": "Rómulo Gallegos",
+   "kind": "municipality",
+   "file": "flagmap/f/92f5b9faa6e00eab.webp",
+   "w": 500,
+   "h": 254,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_R%C3%B3mulo_Gallegos_(Apure).jpg",
+   "licence": "CC0",
+   "author": "Concejo Municipal del Municipio Rómulo Gallegos del…",
+   "wikidata": "Q2665199",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0501": {
+   "name": "Bolívar",
+   "kind": "municipality",
+   "file": "flagmap/f/5c1074add7da3d84.webp",
+   "w": 500,
+   "h": 305,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bol%C3%ADvar_Municipality,_Aragua.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Dilectus",
+   "wikidata": "Q2615175",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0502": {
+   "name": "Camatagua",
+   "kind": "municipality",
+   "file": "flagmap/f/c3e4b5322de55f82.webp",
+   "w": 500,
+   "h": 382,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Camatagua_Aragua.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Diseñada por Jaime Torres",
+   "wikidata": "Q2011270",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0503": {
+   "name": "Girardot",
+   "kind": "municipality",
+   "file": "flagmap/f/c184307836a1b8da.webp",
+   "w": 500,
+   "h": 306,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Maracay.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Josedar",
+   "wikidata": "Q2280536",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0504": {
+   "name": "José Ángel Lamas",
+   "kind": "municipality",
+   "file": "flagmap/f/783f2099292bdb2c.webp",
+   "w": 500,
+   "h": 379,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Jose_Angel_Lamas.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2251237",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0505": {
+   "name": "José Félix Ribas",
+   "kind": "municipality",
+   "file": "flagmap/f/77fd9bbd4ac7ecab.webp",
+   "w": 500,
+   "h": 273,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Jose_Felix_Ribas_Aragua.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q3120448",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0506": {
+   "name": "José Rafael Revenga",
+   "kind": "municipality",
+   "file": "flagmap/f/6d2bc159cc72b7eb.webp",
+   "w": 500,
+   "h": 370,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Jos%C3%A9_Rafael_Revenga.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2049377",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0507": {
+   "name": "Libertador",
+   "kind": "municipality",
+   "file": "flagmap/f/7669907c3b05546e.webp",
+   "w": 500,
+   "h": 368,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_municipio_Libertador_(Aragua).svg",
+   "licence": "Public domain",
+   "author": "L'Américain",
+   "wikidata": "Q2441787",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0508": {
+   "name": "Mario Briceño Iragorry",
+   "kind": "municipality",
+   "file": "flagmap/f/cef96e6d7a24bdef.webp",
+   "w": 500,
+   "h": 327,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Mario_Brice%C3%B1o_Iragorri_Aragua.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2536391",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0509": {
+   "name": "San Casimiro",
+   "kind": "municipality",
+   "file": "flagmap/f/81b0b2f03b5020e5.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_san_casimiro.jpg",
+   "licence": "Public domain",
+   "author": "Gentedesancasimiro",
+   "wikidata": "Q2475546",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0510": {
+   "name": "San Sebastián",
+   "kind": "municipality",
+   "file": "flagmap/f/dfa4e8762e4bfebf.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Sebasti%C3%A1n_de_los_Reyes_(Aragua-Venezuela).png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q642788",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0511": {
+   "name": "Santiago Mariño",
+   "kind": "municipality",
+   "file": "flagmap/f/63d4ceaa1181561e.webp",
+   "w": 500,
+   "h": 355,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Santiago_Mari%C3%B1o_Aragua.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2226100",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0512": {
+   "name": "Santos Michelena",
+   "kind": "municipality",
+   "file": "flagmap/f/e2fad8a88c08a93f.webp",
+   "w": 500,
+   "h": 358,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Santos_Michelena_Aragua.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q3042211",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0513": {
+   "name": "Sucre",
+   "kind": "municipality",
+   "file": "flagmap/f/18ae876fc7821e78.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Sucre_de_el_estado_Aragua.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Josedar",
+   "wikidata": "Q2135040",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0514": {
+   "name": "Tovar",
+   "kind": "municipality",
+   "file": "cf/ca04ba612f88b0f5.svg",
+   "w": 1075,
+   "h": 589,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_la_Colonia_Tovar.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Josedar",
+   "wikidata": "Q2421221",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0516": {
+   "name": "Ezequiel Zamora",
+   "kind": "municipality",
+   "file": "flagmap/f/649b8a038a1f9383.webp",
+   "w": 500,
+   "h": 326,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Villa_de_Cura.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Javiermolina2809",
+   "wikidata": "Q2259169",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0517": {
+   "name": "Francisco Linares Alcántara",
+   "kind": "municipality",
+   "file": "flagmap/f/6cfa74f5fab1d442.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Francisco_Linares_Alc%C3%A1ntara.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Fue creada por José Luis Jardín el 04 de Abril del año de…",
+   "wikidata": "Q2843795",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0602": {
+   "name": "Antonio José de Sucre",
+   "kind": "municipality",
+   "file": "flagmap/f/7c145cd2aac6a0a9.webp",
+   "w": 500,
+   "h": 311,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Socop%C3%B3.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "WikiAlejandroC",
+   "wikidata": "Q2673923",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0605": {
+   "name": "Bolívar",
+   "kind": "municipality",
+   "file": "flagmap/f/77bf47851d4ed101.webp",
+   "w": 500,
+   "h": 320,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Bolivar.jpg",
+   "licence": "Public domain",
+   "author": "luis1708",
+   "wikidata": "Q2909567",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0607": {
+   "name": "Ezequiel Zamora",
+   "kind": "municipality",
+   "file": "flagmap/f/3e67b9bd5c267eb2.webp",
+   "w": 500,
+   "h": 277,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ezequiel_Zamora_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q2061267",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0608": {
+   "name": "Obispos",
+   "kind": "municipality",
+   "file": "flagmap/f/d924296ca67495c1.webp",
+   "w": 500,
+   "h": 336,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Obispos_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q2606907",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0609": {
+   "name": "Pedraza",
+   "kind": "municipality",
+   "file": "flagmap/f/ce0b5734e14c37ac.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pedraza_Municipality_(Venezuela).svg",
+   "licence": "Public domain",
+   "wikidata": "Q2135709",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0610": {
+   "name": "Rojas",
+   "kind": "municipality",
+   "file": "flagmap/f/bb34cfcd2dcfab11.webp",
+   "w": 500,
+   "h": 315,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Rojas_Estado_Barinas.png",
+   "licence": "Public domain",
+   "author": "Fandom",
+   "wikidata": "Q1956852",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0611": {
+   "name": "Sosa",
+   "kind": "municipality",
+   "file": "flagmap/f/c0437dc70eadc83e.webp",
+   "w": 500,
+   "h": 274,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Sosa_Barinas.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q3089933",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0612": {
+   "name": "Andrés Eloy Blanco",
+   "kind": "municipality",
+   "file": "flagmap/f/a98f1eedca5004c7.webp",
+   "w": 500,
+   "h": 290,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Andres_Eloy_Blanco_Barinas.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q592803",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0703": {
+   "name": "El Callao",
+   "kind": "municipality",
+   "file": "flagmap/f/d6c79928ac142722.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_el_Callao.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2450334",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0705": {
+   "name": "Angostura del Orinoco",
+   "kind": "municipality",
+   "file": "flagmap/f/960f9b3fdd75bbf8.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Angostura_del_Orinoco.svg",
+   "licence": "CC0",
+   "author": "Daniqui04",
+   "wikidata": "Q2224320",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0706": {
+   "name": "Piar",
+   "kind": "municipality",
+   "file": "flagmap/f/b24b543792b765b3.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-F-Piar.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Unukalhai",
+   "wikidata": "Q2475688",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0707": {
+   "name": "Bolivariano Angostura",
+   "kind": "municipality",
+   "file": "flagmap/f/20f10c1e0c14d44c.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Bolivariano_Angostura_(Bol%C3%ADvar).png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q1651292",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0710": {
+   "name": "Sucre",
+   "kind": "municipality",
+   "file": "flagmap/f/79e80a353952c6e6.webp",
+   "w": 500,
+   "h": 361,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sucre_municipality_(Bolivar_department).webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q2662721",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0711": {
+   "name": "Padre Pedro Chién",
+   "kind": "municipality",
+   "file": "flagmap/f/33946087b85a5d47.webp",
+   "w": 500,
+   "h": 337,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Padre_Chien_Bol%C3%ADvar.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q535057",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0801": {
+   "name": "Bejuma",
+   "kind": "municipality",
+   "file": "flagmap/f/4ec7357f0a2f7973.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-G-Bejuma.svg",
+   "licence": "Public domain",
+   "author": "Unukalhai",
+   "wikidata": "Q814978",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0802": {
+   "name": "Carlos Arvelo",
+   "kind": "municipality",
+   "file": "flagmap/f/85e1d37b9c9628e1.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Carlos_Arvelo_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q1042713",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0803": {
+   "name": "Diego Ibarra",
+   "kind": "municipality",
+   "file": "flagmap/f/33eb47796a7e8cc3.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Diego_Ibarra.png",
+   "licence": "CC0",
+   "author": "Zentraler1",
+   "wikidata": "Q1220474",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0804": {
+   "name": "Guacara",
+   "kind": "municipality",
+   "file": "flagmap/f/6a50c02bc4c63a97.webp",
+   "w": 500,
+   "h": 286,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Guacara.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Jhoender J Rodríguez",
+   "wikidata": "Q1446171",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0805": {
+   "name": "Juan José Mora",
+   "kind": "municipality",
+   "file": "flagmap/f/e4e6f6e0e7ff8a06.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-G-Juan_Jose_Mora.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Unukalhai",
+   "wikidata": "Q1710527",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0808": {
+   "name": "Miranda",
+   "kind": "municipality",
+   "file": "flagmap/f/ed12c2bb9637881a.webp",
+   "w": 500,
+   "h": 376,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Miranda_Carabobo.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q1839865",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0810": {
+   "name": "Naguanagua",
+   "kind": "municipality",
+   "file": "flagmap/f/718b8f59a086c819.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Naguanagua,_Venezuela.jpg",
+   "licence": "Public domain",
+   "author": "Armando Alcántara Borges",
+   "wikidata": "Q2255048",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0811": {
+   "name": "Puerto Cabello",
+   "kind": "municipality",
+   "file": "flagmap/f/85d029d6a36f3cc8.webp",
+   "w": 500,
+   "h": 336,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Puerto_Cabello_Carabobo.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q3410570",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0813": {
+   "name": "San Joaquín",
+   "kind": "municipality",
+   "file": "flagmap/f/2a0e814084d4d180.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Joaqu%C3%ADn_(Carabobo).jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "JeffersonPRZ",
+   "wikidata": "Q1631420",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0814": {
+   "name": "Valencia",
+   "kind": "municipality",
+   "file": "flagmap/f/88c465576acd6534.webp",
+   "w": 500,
+   "h": 282,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Valencia_(Venezuela).jpg",
+   "licence": "Public domain",
+   "author": "Álvaro Bramante",
+   "wikidata": "Q3553547",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0901": {
+   "name": "Anzoátegui",
+   "kind": "municipality",
+   "file": "flagmap/f/89a3162e4d853a31.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Anzo%C3%A1tegui_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q2545745",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0902": {
+   "name": "Tinaquillo",
+   "kind": "municipality",
+   "file": "flagmap/f/414c036fd76619f9.webp",
+   "w": 500,
+   "h": 279,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Falcon_municipality.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Original uploader was Ninane at nl.wikipedia",
+   "wikidata": "Q1960062",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0904": {
+   "name": "Lima Blanco",
+   "kind": "municipality",
+   "file": "flagmap/f/9fe7e151aabda185.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Aut%C3%B3nomo_Lima_Blanco_(Cojedes).svg",
+   "licence": "Public domain",
+   "author": "Fandom",
+   "wikidata": "Q2786560",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0905": {
+   "name": "Pao de San Juan Bautista",
+   "kind": "municipality",
+   "file": "flagmap/f/33659a307785ee87.webp",
+   "w": 500,
+   "h": 324,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Pao_de_San_Juan_Bautista.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q1869244",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0906": {
+   "name": "Ricaurte",
+   "kind": "municipality",
+   "file": "flagmap/f/94109df4089b5a05.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_(sin_escudo)_Municipio_Ricaurte_(Cojedes)_2025.svg",
+   "licence": "Public domain",
+   "author": "Fandom",
+   "wikidata": "Q2218342",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0907": {
+   "name": "Rómulo Gallegos",
+   "kind": "municipality",
+   "file": "flagmap/f/a50e7fd8b2256d17.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Romulo_Gallegos_Cojedes.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q744445",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0908": {
+   "name": "Ezequiel Zamora",
+   "kind": "municipality",
+   "file": "flagmap/f/a6d346f544c8dda9.webp",
+   "w": 500,
+   "h": 340,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_sancarlos-1-.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Eudhen Perdomo",
+   "wikidata": "Q3471383",
+   "via": "Wikidata (state and name)"
+  },
+  "ve0909": {
+   "name": "Tinaco",
+   "kind": "municipality",
+   "file": "flagmap/f/b4bb3476bd6ae9b9.webp",
+   "w": 500,
+   "h": 285,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Tinaco_Cojedes.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q3132009",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1001": {
+   "name": "Antonio Díaz",
+   "kind": "municipality",
+   "file": "flagmap/f/15f5d32b08973946.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Antonio_D%C3%ADaz_(Delta_Amacuro).svg",
+   "licence": "Public domain",
+   "author": "Daniqui04",
+   "wikidata": "Q601873",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1002": {
+   "name": "Casacoima",
+   "kind": "municipality",
+   "file": "flagmap/f/54210788d2538905.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Casacoima.svg",
+   "licence": "Public domain",
+   "author": "Daniqui04",
+   "wikidata": "Q577335",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1003": {
+   "name": "Pedernales",
+   "kind": "municipality",
+   "file": "flagmap/f/ce6ccccd162c4038.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Pedernales.svg",
+   "licence": "Public domain",
+   "author": "Daniqui04",
+   "wikidata": "Q2552137",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1004": {
+   "name": "Tucupita",
+   "kind": "municipality",
+   "file": "flagmap/f/d758faed357b6b6b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Tucupita.svg",
+   "licence": "Public domain",
+   "author": "Daniqui04",
+   "wikidata": "Q2092931",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1101": {
+   "name": "Acosta",
+   "kind": "municipality",
+   "file": "flagmap/f/07902803fbbbc0e6.webp",
+   "w": 500,
+   "h": 398,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Municipio_Acosta_Estado_Falcon.png",
+   "licence": "CC BY 3.0",
+   "author": "Sejosocram el super pro",
+   "wikidata": "Q2745788",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1103": {
+   "name": "Buchivacoa",
+   "kind": "municipality",
+   "file": "flagmap/f/93be8385eaf5fc2c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-I-Buchivacoa.svg",
+   "licence": "Public domain",
+   "author": "Unukalhai",
+   "wikidata": "Q1814869",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1104": {
+   "name": "Cacique Manaure",
+   "kind": "municipality",
+   "file": "flagmap/f/90dea0aa60e133c9.webp",
+   "w": 500,
+   "h": 303,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cacique_Manaure.jpg",
+   "licence": "CC BY 3.0",
+   "author": "Eduardo Arévalo B.",
+   "wikidata": "Q2527737",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1105": {
+   "name": "Carirubana",
+   "kind": "municipality",
+   "file": "flagmap/f/e2b4103409e76986.webp",
+   "w": 500,
+   "h": 297,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_municipio_Carirubana-Falcon.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Josedar",
+   "wikidata": "Q262132",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1107": {
+   "name": "Dabajuro",
+   "kind": "municipality",
+   "file": "flagmap/f/f81cf832f569226a.webp",
+   "w": 500,
+   "h": 258,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_dabajuro.PNG",
+   "licence": "Public domain",
+   "author": "Andrés González",
+   "wikidata": "Q2651190",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1108": {
+   "name": "Democracia",
+   "kind": "municipality",
+   "file": "flagmap/f/374ce1c084e52ec1.webp",
+   "w": 500,
+   "h": 270,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Democracia_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q2328156",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1110": {
+   "name": "Federación",
+   "kind": "municipality",
+   "file": "flagmap/f/bee43571c3b9051c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-I-Federacion.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Unukalhai",
+   "wikidata": "Q3067852",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1114": {
+   "name": "Miranda",
+   "kind": "municipality",
+   "file": "flagmap/f/b132728a7408c8ed.webp",
+   "w": 500,
+   "h": 363,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Santa_Ana_de_Coro.jpg",
+   "licence": "Public domain",
+   "author": "Desamortizacióndesamor",
+   "wikidata": "Q1910828",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1119": {
+   "name": "San Francisco",
+   "kind": "municipality",
+   "file": "flagmap/f/65da308771283be6.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_San_Francisco_(Estado_Falc%C3%B3n)_2024.png",
+   "licence": "Public domain",
+   "author": "Fandom",
+   "wikidata": "Q2635389",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1120": {
+   "name": "Silva",
+   "kind": "municipality",
+   "file": "flagmap/f/e8f3cf56f219b3a3.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Jos%C3%A9_Laurencio_Silva.svg",
+   "licence": "Public domain",
+   "author": "Daniqui04",
+   "wikidata": "Q2636713",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1121": {
+   "name": "Sucre",
+   "kind": "municipality",
+   "file": "flagmap/f/0988de49779cbabb.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Sucre_(Falc%C3%B3n)_2024.png",
+   "licence": "Public domain",
+   "author": "Fandom",
+   "wikidata": "Q615843",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1123": {
+   "name": "Unión",
+   "kind": "municipality",
+   "file": "flagmap/f/d4ad26c1d40ee8ba.webp",
+   "w": 500,
+   "h": 336,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Uni%C3%B3n_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q2024872",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1202": {
+   "name": "Chaguaramas",
+   "kind": "municipality",
+   "file": "flagmap/f/fe3936cc48af8645.webp",
+   "w": 500,
+   "h": 307,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Chaguaramas_Guarico.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Gerardo Antonio Salazar",
+   "wikidata": "Q1058857",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1203": {
+   "name": "El Socorro",
+   "kind": "municipality",
+   "file": "flagmap/f/8261ff51a0ac9c74.webp",
+   "w": 500,
+   "h": 225,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_(sin_escudo)_Municipio_El_Socorro_(Guarico)_2025.svg",
+   "licence": "Public domain",
+   "author": "Oscar Rangel Vectorization: Mrmw",
+   "wikidata": "Q1006441",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1205": {
+   "name": "Leonardo Infante",
+   "kind": "municipality",
+   "file": "flagmap/f/250c86a6604fbcbc.webp",
+   "w": 500,
+   "h": 311,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Leonardo_Infante.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Jesus Naranjo",
+   "wikidata": "Q1454811",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1206": {
+   "name": "Las Mercedes",
+   "kind": "municipality",
+   "file": "flagmap/f/491165ba85ec9419.webp",
+   "w": 500,
+   "h": 386,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Juan_Jos%C3%A9_Rond%C3%B3n_Estado_Gu%C3%A1rico.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "BeirutMa2021",
+   "wikidata": "Q1450597",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1208": {
+   "name": "Francisco de Miranda",
+   "kind": "municipality",
+   "file": "flagmap/f/d0f4a8fe1e1a9396.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Francisco_de_Miranda_(Gu%C3%A1rico).svg",
+   "licence": "CC0",
+   "author": "Daniqui04",
+   "wikidata": "Q40767",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1209": {
+   "name": "José Tadeo Monagas",
+   "kind": "municipality",
+   "file": "flagmap/f/e39acf302e6221cd.webp",
+   "w": 500,
+   "h": 325,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_municipio_jose_tadeo_monagas.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Gea951fm",
+   "wikidata": "Q968095",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1212": {
+   "name": "Juan Germán Roscio",
+   "kind": "municipality",
+   "file": "flagmap/f/e70c34e4c5162d83.webp",
+   "w": 500,
+   "h": 303,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_roscio.jpg",
+   "licence": "CC BY 3.0",
+   "author": "roscio",
+   "wikidata": "Q1581132",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1213": {
+   "name": "San José de Guaribe",
+   "kind": "municipality",
+   "file": "flagmap/f/8a66d176a24ccdf5.webp",
+   "w": 500,
+   "h": 285,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_-_San_Jos%C3%A9_de_Guaribe.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Coraspe99",
+   "wikidata": "Q1581067",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1215": {
+   "name": "Pedro Zaraza",
+   "kind": "municipality",
+   "file": "flagmap/f/f080954ec0f02559.webp",
+   "w": 500,
+   "h": 277,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera-Zaraza.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "http://www.zaraza.com.ve",
+   "wikidata": "Q431008",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1301": {
+   "name": "Andrés Eloy Blanco",
+   "kind": "municipality",
+   "file": "flagmap/f/34241f25f9669bde.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Andr%C3%A9s_Eloy_Blanco_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q524054",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1302": {
+   "name": "Crespo",
+   "kind": "municipality",
+   "file": "flagmap/f/faab5597b43605a5.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-K-Crespo.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Unukalhai",
+   "wikidata": "Q1913811",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1303": {
+   "name": "Iribarren",
+   "kind": "municipality",
+   "file": "flagmap/f/e6088e2f561ccfbe.webp",
+   "w": 500,
+   "h": 296,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_barquisimeto.jpg",
+   "licence": "CC BY-SA 3.0",
+   "wikidata": "Q2435584",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1304": {
+   "name": "Jiménez",
+   "kind": "municipality",
+   "file": "flagmap/f/c7d83655d03016f4.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Jim%C3%A9nez_Municipality_(Lara,_Venezuela).svg",
+   "licence": "Public domain",
+   "wikidata": "Q952348",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1305": {
+   "name": "Morán",
+   "kind": "municipality",
+   "file": "flagmap/f/3af50f27d41ffc59.webp",
+   "w": 500,
+   "h": 268,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Moran_Lara.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2511946",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1306": {
+   "name": "Palavecino",
+   "kind": "municipality",
+   "file": "flagmap/f/96552e353ce57f93.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:BQTO_-_Palavecino_Municipality_Flag.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "JesusElGuaro",
+   "wikidata": "Q2307377",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1307": {
+   "name": "Simón Planas",
+   "kind": "municipality",
+   "file": "flagmap/f/67548a5630eca03d.webp",
+   "w": 500,
+   "h": 278,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Sim%C3%B3n_Planas.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q3088394",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1308": {
+   "name": "Torres",
+   "kind": "municipality",
+   "file": "flagmap/f/0069edc32f92dafa.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Torres_Lara.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q3132001",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1309": {
+   "name": "Urdaneta",
+   "kind": "municipality",
+   "file": "flagmap/f/758c633e335224f2.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-K-Urdaneta.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Unukalhai",
+   "wikidata": "Q2269268",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1401": {
+   "name": "Alberto Adriani",
+   "kind": "municipality",
+   "file": "flagmap/f/2fcd160ee48e23ea.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Alberto_Adriani.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Alcaldía del Municipio Alberto Adriani",
+   "wikidata": "Q2124390",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1402": {
+   "name": "Andrés Bello",
+   "kind": "municipality",
+   "file": "flagmap/f/57106b8fdef2ec7c.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Andr%C3%A9s_Bello.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nigu GD",
+   "wikidata": "Q2250084",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1403": {
+   "name": "Antonio Pinto Salinas",
+   "kind": "municipality",
+   "file": "flagmap/f/665b94fbf71d6017.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Antonio_Pinto_Salinas.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nigu GD",
+   "wikidata": "Q2146204",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1405": {
+   "name": "Arzobispo Chacón",
+   "kind": "municipality",
+   "file": "flagmap/f/3c12cd0937f08a18.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Arzobispo_Chac%C3%B3n.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nigu GD",
+   "wikidata": "Q2866132",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1406": {
+   "name": "Campo Elías",
+   "kind": "municipality",
+   "file": "flagmap/f/6be7aaf9005beb41.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Campo_El%C3%ADas.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Heyler Jesús Marquina Rojas",
+   "wikidata": "Q1943448",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1408": {
+   "name": "Cardenal Quintero",
+   "kind": "municipality",
+   "file": "flagmap/f/7be16384653ff822.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Cardenal_Quintero.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nigu GD",
+   "wikidata": "Q2706815",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1410": {
+   "name": "Julio César Salas",
+   "kind": "municipality",
+   "file": "flagmap/f/616da5ad20db755d.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Julio_C%C3%A9sar_Salas_Estado_M%C3%A9rida_(2025).png",
+   "licence": "Public domain",
+   "author": "Fandom",
+   "wikidata": "Q2105291",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1411": {
+   "name": "Justo Briceño",
+   "kind": "municipality",
+   "file": "flagmap/f/346f733cad9bfb68.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Justo_Brice%C3%B1o.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nigu GD",
+   "wikidata": "Q3088418",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1412": {
+   "name": "Libertador",
+   "kind": "municipality",
+   "file": "flagmap/f/2b02ac82c6ba1ebe.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_city_of_M%C3%A9rida,_Venezuela.svg",
+   "licence": "CC0",
+   "author": "Tohaomg",
+   "wikidata": "Q2207830",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1413": {
+   "name": "Miranda",
+   "kind": "municipality",
+   "file": "flagmap/f/e13226aa4fafa328.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Miranda.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nigu GD",
+   "wikidata": "Q2878264",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1414": {
+   "name": "Obispo Ramos de Lora",
+   "kind": "municipality",
+   "file": "flagmap/f/a960631b7a8b0e8f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Obispo_Ramos_de_Lora.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nigu GD",
+   "wikidata": "Q3055381",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1417": {
+   "name": "Rangel",
+   "kind": "municipality",
+   "file": "flagmap/f/fd96f045e8a99c91.webp",
+   "w": 500,
+   "h": 417,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Rangel.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nigu GD",
+   "wikidata": "Q929490",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1418": {
+   "name": "Rivas Dávila",
+   "kind": "municipality",
+   "file": "flagmap/f/eee24f03c3dc07c7.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rivas_Davila.svg",
+   "licence": "Public domain",
+   "author": "Johannes Rössel ( talk )",
+   "wikidata": "Q2291411",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1421": {
+   "name": "Tovar",
+   "kind": "municipality",
+   "file": "flagmap/f/448c8b89ff5d66a0.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Tovar.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "JbreBOTA7s",
+   "wikidata": "Q3535910",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1422": {
+   "name": "Tulio Febres Cordero",
+   "kind": "municipality",
+   "file": "flagmap/f/1bc43bc53b915518.webp",
+   "w": 500,
+   "h": 389,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Tulio_Febres_Cordero.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nigu GD",
+   "wikidata": "Q2457287",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1423": {
+   "name": "Zea",
+   "kind": "municipality",
+   "file": "flagmap/f/b788200f53588f35.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Zea.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nigu GD",
+   "wikidata": "Q2526746",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1501": {
+   "name": "Acevedo",
+   "kind": "municipality",
+   "file": "flagmap/f/1c698570bcb1c1bb.webp",
+   "w": 500,
+   "h": 274,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Acevedo_Miranda.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2625145",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1502": {
+   "name": "Andrés Bello",
+   "kind": "municipality",
+   "file": "flagmap/f/daf5fe2be65c22a7.webp",
+   "w": 500,
+   "h": 197,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Andres_Bello_Miranda.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2171229",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1503": {
+   "name": "Baruta",
+   "kind": "municipality",
+   "file": "flagmap/f/d69aea3dcd4e2c48.webp",
+   "w": 500,
+   "h": 336,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Baruta.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q761148",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1504": {
+   "name": "Brión",
+   "kind": "municipality",
+   "file": "flagmap/f/676719ef11b5f180.webp",
+   "w": 500,
+   "h": 304,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipal_de_Bri%C3%B3n.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Eduardo Arévalo B.",
+   "wikidata": "Q260682",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1507": {
+   "name": "Chacao",
+   "kind": "municipality",
+   "file": "flagmap/f/4bda7745fb76e375.webp",
+   "w": 500,
+   "h": 277,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Chacao.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q374734",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1509": {
+   "name": "El Hatillo",
+   "kind": "municipality",
+   "file": "flagmap/f/b18b1f6273d1f10d.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_el_hatillo.png",
+   "licence": "Public domain",
+   "wikidata": "Q975765",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1510": {
+   "name": "Bolivariano Guaicaipuro",
+   "kind": "municipality",
+   "file": "flagmap/f/d01d162ff613260c.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Guaicaipuro_Miranda.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q1090454",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1511": {
+   "name": "Independencia",
+   "kind": "municipality",
+   "file": "flagmap/f/0cc1cefc58ca450e.webp",
+   "w": 500,
+   "h": 348,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_municipio_Independencia_Miranda.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q607774",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1512": {
+   "name": "Lander",
+   "kind": "municipality",
+   "file": "flagmap/f/dff80c8a23aaad8c.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_oficial_del_municipio_Tom%C3%A1s_Lander.png",
+   "licence": "CC0",
+   "author": "Oficina de cronista",
+   "wikidata": "Q1811782",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1513": {
+   "name": "Los Salias",
+   "kind": "municipality",
+   "file": "flagmap/f/473e6048a3a1d502.webp",
+   "w": 500,
+   "h": 344,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_los_Salias.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Almedina12",
+   "wikidata": "Q827414",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1514": {
+   "name": "Páez",
+   "kind": "municipality",
+   "file": "flagmap/f/d5a63af433898775.webp",
+   "w": 500,
+   "h": 345,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Paez_Miranda.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q3087978",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1515": {
+   "name": "Paz Castillo",
+   "kind": "municipality",
+   "file": "flagmap/f/c68c19a86211fda1.webp",
+   "w": 500,
+   "h": 308,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Paz_Castillo_Miranda.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q1149232",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1516": {
+   "name": "Pedro Gual",
+   "kind": "municipality",
+   "file": "flagmap/f/56af7b082c3553b5.webp",
+   "w": 500,
+   "h": 395,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Pedro_Gual.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2388590",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1518": {
+   "name": "Simón Bolívar",
+   "kind": "municipality",
+   "file": "flagmap/f/1beec0caa201f22f.webp",
+   "w": 500,
+   "h": 329,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Bolivar_Miranda.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2520836",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1519": {
+   "name": "Sucre",
+   "kind": "municipality",
+   "file": "flagmap/f/826a7c1aee2ee6ff.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Sucre,_Miranda.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Municipal Council of Sucre",
+   "wikidata": "Q400079",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1520": {
+   "name": "Urdaneta",
+   "kind": "municipality",
+   "file": "flagmap/f/65151a9969b095f3.webp",
+   "w": 500,
+   "h": 267,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Urdaneta_Estado_Bolivariano_de_Miranda_(2023).jpg",
+   "licence": "Public domain",
+   "author": "Banderas Municipales y Parroquiales de Venezuela (Fandom)",
+   "wikidata": "Q2569928",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1521": {
+   "name": "Zamora",
+   "kind": "municipality",
+   "file": "flagmap/f/1895bb2ce8ae2018.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-M-Zamora.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Unukalhai",
+   "wikidata": "Q1129558",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1606": {
+   "name": "Ezequiel Zamora",
+   "kind": "municipality",
+   "file": "flagmap/f/7af4346b838c7261.webp",
+   "w": 500,
+   "h": 285,
+   "commons": "https://commons.wikimedia.org/wiki/File:Nombre-_Destellos_del_Morichal.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Giorgiogoitia",
+   "wikidata": "Q429692",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1607": {
+   "name": "Libertador",
+   "kind": "municipality",
+   "file": "flagmap/f/ddfa6c853382a7ec.webp",
+   "w": 500,
+   "h": 290,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Libertador.JPG",
+   "licence": "CC0",
+   "author": "Anny Valeria Alvarez",
+   "wikidata": "Q2375805",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1608": {
+   "name": "Maturín",
+   "kind": "municipality",
+   "file": "flagmap/f/e5b0038f1678a235.webp",
+   "w": 500,
+   "h": 331,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_la_Ciudad_de_Maturin.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "No one is more. It's on Raul Antonio Col Car . In…",
+   "wikidata": "Q3300002",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1701": {
+   "name": "Antolín del Campo",
+   "kind": "municipality",
+   "file": "flagmap/f/1f3679265c2dabcd.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Antol%C3%ADn_del_Campo_Nueva_Esparta.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2856992",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1702": {
+   "name": "Arismendi",
+   "kind": "municipality",
+   "file": "flagmap/f/c57da1e555727a26.webp",
+   "w": 500,
+   "h": 336,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Arismendi_Nueva_Esparta.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q1925791",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1704": {
+   "name": "García",
+   "kind": "municipality",
+   "file": "flagmap/f/889feb57bcf9a5d4.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Garc%C3%ADa_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q2029662",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1705": {
+   "name": "Gómez",
+   "kind": "municipality",
+   "file": "flagmap/f/98f82c2295f5497d.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_G%C3%B3mez.jpg",
+   "licence": "CC0",
+   "author": "Irene Leónidas Ramos",
+   "wikidata": "Q2451657",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1706": {
+   "name": "Maneiro",
+   "kind": "municipality",
+   "file": "flagmap/f/f66ce5f3a3e8266b.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Maneiro_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q3066174",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1707": {
+   "name": "Marcano",
+   "kind": "municipality",
+   "file": "flagmap/f/d4e1af63f06f7500.webp",
+   "w": 500,
+   "h": 339,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Marcano_Nueva_Esparta.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Bera Bauza",
+   "wikidata": "Q748134",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1708": {
+   "name": "Mariño",
+   "kind": "municipality",
+   "file": "flagmap/f/af257efa22347d31.webp",
+   "w": 500,
+   "h": 327,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_santiagomarino.jpg",
+   "licence": "Public domain",
+   "author": "Ingfex",
+   "wikidata": "Q2413769",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1710": {
+   "name": "Tubores",
+   "kind": "municipality",
+   "file": "flagmap/f/04ceaae163d9530a.webp",
+   "w": 500,
+   "h": 316,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Tubores_Nueva_Esparta.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2102962",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1803": {
+   "name": "Esteller",
+   "kind": "municipality",
+   "file": "flagmap/f/4ce22a423a15900c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Esteller.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Alcaldía del Municipio San Genaro de Boconoíto",
+   "wikidata": "Q2255063",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1804": {
+   "name": "Guanare",
+   "kind": "municipality",
+   "file": "flagmap/f/3633b62bd89b87d5.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Banderaguanare.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Alcaldía de Guanare",
+   "wikidata": "Q3118730",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1805": {
+   "name": "Guanarito",
+   "kind": "municipality",
+   "file": "flagmap/f/60d43b95e938ad41.webp",
+   "w": 500,
+   "h": 342,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Guanarito_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q2916834",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1807": {
+   "name": "Ospino",
+   "kind": "municipality",
+   "file": "flagmap/f/8ce1bce16a4bfd27.webp",
+   "w": 500,
+   "h": 323,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Ospino_Portuguesa.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q3087224",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1810": {
+   "name": "San Genaro de Boconoíto",
+   "kind": "municipality",
+   "file": "flagmap/f/4c8d786cb718393c.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_de_San_Genaro_de_Bocono%C3%ADto.svg",
+   "licence": "Public domain",
+   "author": "Alcaldía del Municipio Esteller",
+   "wikidata": "Q2557299",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1812": {
+   "name": "Santa Rosalía",
+   "kind": "municipality",
+   "file": "flagmap/f/80bf92ddfec60e7e.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Santa_Rosalia_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q3071565",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1813": {
+   "name": "Sucre",
+   "kind": "municipality",
+   "file": "flagmap/f/06c951ae833aafa0.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Sucre_Portuguesa.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2421017",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1903": {
+   "name": "Arismendi",
+   "kind": "municipality",
+   "file": "flagmap/f/a7dcb3ade7157d57.webp",
+   "w": 500,
+   "h": 317,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipio_Arismendi_Sucre_(2021).jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Fundación Cultural Colores y Cantos de mi Tierra",
+   "wikidata": "Q2607465",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1904": {
+   "name": "Benítez",
+   "kind": "municipality",
+   "file": "flagmap/f/7f7d6a51a01f61a0.webp",
+   "w": 500,
+   "h": 315,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Benitez_Sucre.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q1891862",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1905": {
+   "name": "Bermúdez",
+   "kind": "municipality",
+   "file": "flagmap/f/f9884a80e7a643a5.webp",
+   "w": 500,
+   "h": 282,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_municipio_Berm%C3%BAdez_(Sucre,_Venezuela).png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2309997",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1907": {
+   "name": "Cajigal",
+   "kind": "municipality",
+   "file": "flagmap/f/9d07ca78da496aaa.webp",
+   "w": 500,
+   "h": 320,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Cajigal_Sucre.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2554123",
+   "via": "Wikidata (state and name)"
+  },
+  "ve1915": {
+   "name": "Valdez",
+   "kind": "municipality",
+   "file": "flagmap/f/b4c1dc5209e74951.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Valdez_Sucre.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2230534",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2001": {
+   "name": "Andrés Bello",
+   "kind": "municipality",
+   "file": "flagmap/f/30731c07072e14f3.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Andres_Bello.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q2093831",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2003": {
+   "name": "Ayacucho",
+   "kind": "municipality",
+   "file": "flagmap/f/301223c11e61d061.webp",
+   "w": 500,
+   "h": 287,
+   "commons": "https://commons.wikimedia.org/wiki/File:Banma.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Freddysilvayoyonet",
+   "wikidata": "Q2874853",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2004": {
+   "name": "Bolívar",
+   "kind": "municipality",
+   "file": "flagmap/f/a7af50788d93a47b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Bolivar.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q383833",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2005": {
+   "name": "Cárdenas",
+   "kind": "municipality",
+   "file": "flagmap/f/b97588980b486ec0.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Cardenas.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q2621527",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2006": {
+   "name": "Córdoba",
+   "kind": "municipality",
+   "file": "flagmap/f/4b4b5d3c510ed6f8.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Cordoba.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q2664224",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2007": {
+   "name": "Fernández Feo",
+   "kind": "municipality",
+   "file": "flagmap/f/a46315d1f8344657.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Fern%C3%A1ndez_Feo_T%C3%A1chira.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Julie Brenna",
+   "wikidata": "Q974559",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2008": {
+   "name": "Francisco de Miranda",
+   "kind": "municipality",
+   "file": "flagmap/f/15580eb3b099b43e.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Francisco_de_Miranda.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q3071840",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2009": {
+   "name": "García de Hevia",
+   "kind": "municipality",
+   "file": "flagmap/f/f36b412c4099b977.webp",
+   "w": 500,
+   "h": 335,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Garc%C3%ADa_de_Hevia_la_fria.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Sejosocram el super pro",
+   "wikidata": "Q770422",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2010": {
+   "name": "Guásimos",
+   "kind": "municipality",
+   "file": "flagmap/f/82acd0bf6a81e564.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Guasimos.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q3072321",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2011": {
+   "name": "Independencia",
+   "kind": "municipality",
+   "file": "flagmap/f/9ff8dbc369ffd763.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Independencia.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Diseño original / Original design: Reyes Bustamante…",
+   "wikidata": "Q1831978",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2012": {
+   "name": "Jáuregui",
+   "kind": "municipality",
+   "file": "flagmap/f/9dbd5bde49e686a2.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Jauregui.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q2608254",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2013": {
+   "name": "José María Vargas",
+   "kind": "municipality",
+   "file": "flagmap/f/b671fc087d9bb510.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Jose_Maria_Vargas.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q2797691",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2014": {
+   "name": "Junín",
+   "kind": "municipality",
+   "file": "flagmap/f/dd6ca978017273bc.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Junin.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q591314",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2015": {
+   "name": "Libertad",
+   "kind": "municipality",
+   "file": "flagmap/f/b5ac7ab35b6220db.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Libertad.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q3072345",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2016": {
+   "name": "Libertador",
+   "kind": "municipality",
+   "file": "flagmap/f/4534124d24d4e97d.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Libertador.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q538798",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2017": {
+   "name": "Lobatera",
+   "kind": "municipality",
+   "file": "flagmap/f/cd96281c7323cb21.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Lobatera_T%C3%A1chira.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Julie Brenna",
+   "wikidata": "Q2779125",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2018": {
+   "name": "Michelena",
+   "kind": "municipality",
+   "file": "flagmap/f/86c950f4525bc86e.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Michelena.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q2629942",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2019": {
+   "name": "Panamericano",
+   "kind": "municipality",
+   "file": "flagmap/f/fea4cc91c66d97ff.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Panamericano.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nigu GD",
+   "wikidata": "Q2162569",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2020": {
+   "name": "Pedro María Ureña",
+   "kind": "municipality",
+   "file": "flagmap/f/3127f3a6a2262fc1.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Pedro_Maria_Ure%C3%B1a.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q2627020",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2021": {
+   "name": "Rafael Urdaneta",
+   "kind": "municipality",
+   "file": "flagmap/f/72eafaf03141b43b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Rafael_Urdaneta.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q1833236",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2022": {
+   "name": "Samuel Darío Maldonado",
+   "kind": "municipality",
+   "file": "flagmap/f/3d7da9f41481a6ab.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Samuel_Dario_Maldonado.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q2181367",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2023": {
+   "name": "San Cristóbal",
+   "kind": "municipality",
+   "file": "flagmap/f/eefc645e21d7ff08.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_San_Cristobal.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Sparkve",
+   "wikidata": "Q3471395",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2024": {
+   "name": "Seboruco",
+   "kind": "municipality",
+   "file": "flagmap/f/520dcebf564e52e6.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Seboruco.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q2015236",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2025": {
+   "name": "Simón Rodríguez",
+   "kind": "municipality",
+   "file": "flagmap/f/00d23a1a1605ec3f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Simon_Rodriguez.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Unukalhai",
+   "wikidata": "Q2772652",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2026": {
+   "name": "Sucre",
+   "kind": "municipality",
+   "file": "flagmap/f/525c62dc39618c18.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-Sucre.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q3134312",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2027": {
+   "name": "Torbes",
+   "kind": "municipality",
+   "file": "flagmap/f/b34d8f215ec3b719.webp",
+   "w": 500,
+   "h": 386,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Torbes.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Andrishtarazona",
+   "wikidata": "Q2403741",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2028": {
+   "name": "Uribante",
+   "kind": "municipality",
+   "file": "flagmap/f/bb70cbf75a4e374e.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Uribante_T%C3%A1chira.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Julie Brenna",
+   "wikidata": "Q3072187",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2029": {
+   "name": "San Judas Tadeo",
+   "kind": "municipality",
+   "file": "flagmap/f/d1fdd5e6b7ada263.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:BAND-S-San_Judas_Tadeo.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q3071847",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2101": {
+   "name": "Andrés Bello",
+   "kind": "municipality",
+   "file": "flagmap/f/3f0bcecd08abc6ef.webp",
+   "w": 500,
+   "h": 297,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Andr%C3%A9s_Bello_Trujillo.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2849001",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2102": {
+   "name": "Boconó",
+   "kind": "municipality",
+   "file": "flagmap/f/5d49b10bd6d5cd9a.webp",
+   "w": 500,
+   "h": 378,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_bocono.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2908331",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2103": {
+   "name": "Bolívar",
+   "kind": "municipality",
+   "file": "flagmap/f/ebe055a39bdec262.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Banbolivar.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Concurso Alcaldia",
+   "wikidata": "Q2909562",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2105": {
+   "name": "Carache",
+   "kind": "municipality",
+   "file": "flagmap/f/70a53de0a2ec1f67.webp",
+   "w": 500,
+   "h": 328,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Carache.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2565242",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2107": {
+   "name": "José Felipe Márquez Cañizalez",
+   "kind": "municipality",
+   "file": "flagmap/f/cfdba6bf95e05c99.webp",
+   "w": 500,
+   "h": 335,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Jose_Felipe_Marquez_Ca%C3%B1izales_Trujillo.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2263307",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2108": {
+   "name": "Juan Vicente Campo Elías",
+   "kind": "municipality",
+   "file": "flagmap/f/cabcc6fa858af332.webp",
+   "w": 500,
+   "h": 312,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Campo_Elias_Trujillo.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2204930",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2110": {
+   "name": "Miranda",
+   "kind": "municipality",
+   "file": "flagmap/f/85babe793921fbcd.webp",
+   "w": 500,
+   "h": 356,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Miranda,_Trujillo.svg",
+   "licence": "Public domain",
+   "author": "Ricordisamoa , original PNG by Andrés González",
+   "wikidata": "Q1891642",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2112": {
+   "name": "Motatán",
+   "kind": "municipality",
+   "file": "flagmap/f/7d51404dceda4014.webp",
+   "w": 500,
+   "h": 315,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Motat%C3%A1n.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q10052643",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2113": {
+   "name": "Pampán",
+   "kind": "municipality",
+   "file": "flagmap/f/6c5207cb2121d38a.webp",
+   "w": 500,
+   "h": 402,
+   "commons": "https://commons.wikimedia.org/wiki/File:BANDERA_pampan.jpg",
+   "licence": "Public domain",
+   "wikidata": "Q9035906",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2115": {
+   "name": "Rafael Rangel",
+   "kind": "municipality",
+   "file": "flagmap/f/30faeb5bccc7db16.webp",
+   "w": 500,
+   "h": 282,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rafael_Rangel_municipality.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q2465345",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2116": {
+   "name": "San Rafael de Carvajal",
+   "kind": "municipality",
+   "file": "flagmap/f/ff0fdc9c03d45a15.webp",
+   "w": 500,
+   "h": 372,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Carvajal_Trujillo.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q1905292",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2120": {
+   "name": "Valera",
+   "kind": "municipality",
+   "file": "flagmap/f/d80a3c3d1c9f1c71.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Valera.svg",
+   "licence": "CC0",
+   "author": "Daniqui04",
+   "wikidata": "Q5413768",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2203": {
+   "name": "Bruzual",
+   "kind": "municipality",
+   "file": "flagmap/f/736b8761151b259a.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Bruzual.jpg",
+   "licence": "CC0",
+   "author": "Fitgi",
+   "wikidata": "Q2927131",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2205": {
+   "name": "Independencia",
+   "kind": "municipality",
+   "file": "flagmap/f/a1369dac7496058d.webp",
+   "w": 500,
+   "h": 294,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Independencia_Estado_Yaracuy.png",
+   "licence": "CC0",
+   "author": "RAUDI OJEDA (GANADO POR CONCURSO, I LUGAR)",
+   "wikidata": "Q2098386",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2206": {
+   "name": "José Antonio Páez",
+   "kind": "municipality",
+   "file": "flagmap/f/ed3aef1345995c76.webp",
+   "w": 500,
+   "h": 302,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_J._a._Paez.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "English: public domain Español: dominio público",
+   "wikidata": "Q1968614",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2209": {
+   "name": "Nirgua",
+   "kind": "municipality",
+   "file": "flagmap/f/54e3094caedb0794.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:Nirgua_Flag.svg",
+   "licence": "CC0",
+   "author": "JDRios",
+   "wikidata": "Q10801437",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2210": {
+   "name": "Peña",
+   "kind": "municipality",
+   "file": "flagmap/f/9963d99161e6530a.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Pe%C3%B1a_Yaracuy.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q2497712",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2212": {
+   "name": "Sucre",
+   "kind": "municipality",
+   "file": "flagmap/f/f825572534822dde.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Sucre.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Geliersanta",
+   "wikidata": "Q2181142",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2213": {
+   "name": "Urachiche",
+   "kind": "municipality",
+   "file": "flagmap/f/c540d11fd0fb8c8c.webp",
+   "w": 500,
+   "h": 298,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Urachiche_Yaracuy.PNG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andrés González",
+   "wikidata": "Q1974420",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2214": {
+   "name": "Veroes",
+   "kind": "municipality",
+   "file": "flagmap/f/1269428df10cbc40.webp",
+   "w": 500,
+   "h": 392,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Veroes.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Página de la Alcaldía de Veroes/dominio público",
+   "wikidata": "Q1827306",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2302": {
+   "name": "Baralt",
+   "kind": "municipality",
+   "file": "flagmap/f/afa6d3c655603532.webp",
+   "w": 500,
+   "h": 372,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Baralt.PNG",
+   "licence": "Public domain",
+   "author": "Artista Plástico Carlos Mosquera",
+   "wikidata": "Q2201316",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2303": {
+   "name": "Cabimas",
+   "kind": "municipality",
+   "file": "flagmap/f/46e18c87839bbc52.webp",
+   "w": 500,
+   "h": 252,
+   "commons": "https://commons.wikimedia.org/wiki/File:Cabimas_flag.svg",
+   "licence": "Public domain",
+   "author": "Zuanzuanfuwa",
+   "wikidata": "Q5116306",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2304": {
+   "name": "Catatumbo",
+   "kind": "municipality",
+   "file": "flagmap/f/9dfc8577c959ee3c.webp",
+   "w": 500,
+   "h": 351,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_catatumbo.PNG",
+   "licence": "Public domain",
+   "author": "Andrés González",
+   "wikidata": "Q2370436",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2305": {
+   "name": "Colón",
+   "kind": "municipality",
+   "file": "flagmap/f/3789b0c235601e48.webp",
+   "w": 500,
+   "h": 312,
+   "commons": "https://commons.wikimedia.org/wiki/File:Banderacolon.PNG",
+   "licence": "Public domain",
+   "author": "Andrés González",
+   "wikidata": "Q2271833",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2306": {
+   "name": "Francisco Javier Pulgar",
+   "kind": "municipality",
+   "file": "flagmap/f/132676a387da4cd5.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_4_Estrellas_2024.png",
+   "licence": "CC0",
+   "author": "Cronista Jesus Anibal Lozano",
+   "wikidata": "Q2262088",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2307": {
+   "name": "Jesús Enrique Lossada",
+   "kind": "municipality",
+   "file": "flagmap/f/c32393ba10b9f3f4.webp",
+   "w": 500,
+   "h": 369,
+   "commons": "https://commons.wikimedia.org/wiki/File:BanderaLossada.PNG",
+   "licence": "Public domain",
+   "author": "Andrés González",
+   "wikidata": "Q2148353",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2308": {
+   "name": "Jesús María Semprún",
+   "kind": "municipality",
+   "file": "flagmap/f/007524188fab22ad.webp",
+   "w": 500,
+   "h": 308,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Jes%C3%BAs_Mar%C3%ADa_Sempr%C3%BAn.PNG",
+   "licence": "Public domain",
+   "author": "Andrés González",
+   "wikidata": "Q950989",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2310": {
+   "name": "Lagunillas",
+   "kind": "municipality",
+   "file": "flagmap/f/550640417f94acf2.webp",
+   "w": 500,
+   "h": 290,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Lagunillas,_Zulia.png",
+   "licence": "Public domain",
+   "author": "Andrés González",
+   "wikidata": "Q2847018",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2311": {
+   "name": "Machiques de Perijá",
+   "kind": "municipality",
+   "file": "flagmap/f/6fa7457c0300d7d0.webp",
+   "w": 500,
+   "h": 330,
+   "commons": "https://commons.wikimedia.org/wiki/File:Machiques_bandera.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Oszamora",
+   "wikidata": "Q2218644",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2312": {
+   "name": "Mara",
+   "kind": "municipality",
+   "file": "flagmap/f/6fe32574aec70abb.webp",
+   "w": 500,
+   "h": 290,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Mara.PNG",
+   "licence": "Public domain",
+   "author": "User:Boreal11",
+   "wikidata": "Q1820462",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2313": {
+   "name": "Maracaibo",
+   "kind": "municipality",
+   "file": "flagmap/f/f291f23a2801f752.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Maracaibo.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sparkve",
+   "wikidata": "Q10324879",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2314": {
+   "name": "Miranda",
+   "kind": "municipality",
+   "file": "flagmap/f/cdd25ebb19be28ce.webp",
+   "w": 500,
+   "h": 326,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Miranda.PNG",
+   "licence": "Public domain",
+   "author": "Andrés González",
+   "wikidata": "Q2180802",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2315": {
+   "name": "Indígena Bolivariano Guajira",
+   "kind": "municipality",
+   "file": "flagmap/f/5256b5edfc5b00f4.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_P%C3%A1ez.PNG",
+   "licence": "Public domain",
+   "author": "Andrés González",
+   "wikidata": "Q2593210",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2316": {
+   "name": "Rosario de Perijá",
+   "kind": "municipality",
+   "file": "flagmap/f/a9c2e4c4fb07974c.webp",
+   "w": 500,
+   "h": 347,
+   "commons": "https://commons.wikimedia.org/wiki/File:BandeRosario.PNG",
+   "licence": "Public domain",
+   "author": "Andrés González",
+   "wikidata": "Q1996591",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2317": {
+   "name": "San Francisco",
+   "kind": "municipality",
+   "file": "flagmap/f/43d15aba577a3664.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_la_Ciudad_De_San_Francisco.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Jesúsmvp",
+   "wikidata": "Q2677085",
+   "via": "Wikidata (state and name)"
+  },
+  "ve2318": {
+   "name": "Santa Rita",
+   "kind": "municipality",
+   "file": "flagmap/f/76737ef93c44f4c6.webp",
+   "w": 500,
+   "h": 284,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Santa_Rita.PNG",
+   "licence": "Public domain",
+   "author": "Supercam el pro8910",
+   "wikidata": "Q2471594",
+   "via": "Wikidata (state and name)"
+  }
+ },
+ "pages": {
+  "Atabapo Flag.png": {
+   "title": "File:Atabapo Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Atabapo_Flag.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Original: Sixto Danta"
+  },
+  "Atures Municipality Flag.png": {
+   "title": "File:Atures Municipality Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Atures_Municipality_Flag.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Original: Atures Mayoralty - Vector: Thomas Allsop (Twallf)"
+  },
+  "Banbolivar.png": {
+   "title": "File:Banbolivar.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Banbolivar.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Concurso Alcaldia"
+  },
+  "BAND-B-Diego Bautista Urbaneja.svg": {
+   "title": "File:BAND-B-Diego Bautista Urbaneja.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/BAND-B-Diego_Bautista_Urbaneja.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unukalhai"
+  },
+  "BAND-F-Piar.svg": {
+   "title": "File:BAND-F-Piar.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/BAND-F-Piar.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Unukalhai"
+  },
+  "BAND-G-Bejuma.svg": {
+   "title": "File:BAND-G-Bejuma.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/BAND-G-Bejuma.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unukalhai"
+  },
+  "BAND-G-Juan Jose Mora.svg": {
+   "title": "File:BAND-G-Juan Jose Mora.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/BAND-G-Juan_Jose_Mora.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Unukalhai"
+  },
+  "BAND-I-Buchivacoa.svg": {
+   "title": "File:BAND-I-Buchivacoa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/BAND-I-Buchivacoa.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unukalhai"
+  },
+  "BAND-I-Federacion.svg": {
+   "title": "File:BAND-I-Federacion.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/BAND-I-Federacion.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Unukalhai"
+  },
+  "BAND-K-Crespo.svg": {
+   "title": "File:BAND-K-Crespo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/BAND-K-Crespo.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Unukalhai"
+  },
+  "BAND-K-Urdaneta.svg": {
+   "title": "File:BAND-K-Urdaneta.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/BAND-K-Urdaneta.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Unukalhai"
+  },
+  "BAND-M-Zamora.svg": {
+   "title": "File:BAND-M-Zamora.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/BAND-M-Zamora.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Unukalhai"
+  },
+  "BAND-S-Andres Bello.svg": {
+   "title": "File:BAND-S-Andres Bello.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/BAND-S-Andres_Bello.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Bolivar.svg": {
+   "title": "File:BAND-S-Bolivar.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/BAND-S-Bolivar.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Cardenas.svg": {
+   "title": "File:BAND-S-Cardenas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/BAND-S-Cardenas.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Cordoba.svg": {
+   "title": "File:BAND-S-Cordoba.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/BAND-S-Cordoba.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Francisco de Miranda.svg": {
+   "title": "File:BAND-S-Francisco de Miranda.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/BAND-S-Francisco_de_Miranda.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Guasimos.svg": {
+   "title": "File:BAND-S-Guasimos.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/BAND-S-Guasimos.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Independencia.svg": {
+   "title": "File:BAND-S-Independencia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/BAND-S-Independencia.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Diseño original / Original design: Reyes Bustamante (ganador del concurso «Creación de la Bandera», 17 de mayo de 2004 / winner of the official municipal flag contest, May 17, 2004). Vectorización SVG / SVG vectorization: Unukalhai"
+  },
+  "BAND-S-Jauregui.svg": {
+   "title": "File:BAND-S-Jauregui.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/BAND-S-Jauregui.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Jose Maria Vargas.svg": {
+   "title": "File:BAND-S-Jose Maria Vargas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/BAND-S-Jose_Maria_Vargas.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Junin.svg": {
+   "title": "File:BAND-S-Junin.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/BAND-S-Junin.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Libertad.svg": {
+   "title": "File:BAND-S-Libertad.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/BAND-S-Libertad.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Libertador.svg": {
+   "title": "File:BAND-S-Libertador.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/BAND-S-Libertador.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Michelena.svg": {
+   "title": "File:BAND-S-Michelena.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/BAND-S-Michelena.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Panamericano.svg": {
+   "title": "File:BAND-S-Panamericano.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/BAND-S-Panamericano.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Nigu GD"
+  },
+  "BAND-S-Pedro Maria Ureña.svg": {
+   "title": "File:BAND-S-Pedro Maria Ureña.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/BAND-S-Pedro_Maria_Ure%C3%B1a.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Rafael Urdaneta.svg": {
+   "title": "File:BAND-S-Rafael Urdaneta.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/BAND-S-Rafael_Urdaneta.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Samuel Dario Maldonado.svg": {
+   "title": "File:BAND-S-Samuel Dario Maldonado.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/BAND-S-Samuel_Dario_Maldonado.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-San Judas Tadeo.svg": {
+   "title": "File:BAND-S-San Judas Tadeo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/BAND-S-San_Judas_Tadeo.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Seboruco.svg": {
+   "title": "File:BAND-S-Seboruco.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/BAND-S-Seboruco.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "BAND-S-Simon Rodriguez.svg": {
+   "title": "File:BAND-S-Simon Rodriguez.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/BAND-S-Simon_Rodriguez.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Unukalhai"
+  },
+  "BAND-S-Sucre.svg": {
+   "title": "File:BAND-S-Sucre.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/BAND-S-Sucre.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "Bandera - San José de Guaribe.png": {
+   "title": "File:Bandera - San José de Guaribe.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Bandera_-_San_Jos%C3%A9_de_Guaribe.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Coraspe99"
+  },
+  "Bandera (sin escudo) Municipio El Socorro (Guarico) 2025.svg": {
+   "title": "File:Bandera (sin escudo) Municipio El Socorro (Guarico) 2025.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Bandera_%28sin_escudo%29_Municipio_El_Socorro_%28Guarico%29_2025.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Oscar Rangel Vectorization: Mrmw"
+  },
+  "Bandera (sin escudo) Municipio Ricaurte (Cojedes) 2025.svg": {
+   "title": "File:Bandera (sin escudo) Municipio Ricaurte (Cojedes) 2025.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Bandera_%28sin_escudo%29_Municipio_Ricaurte_%28Cojedes%29_2025.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fandom"
+  },
+  "Bandera 4 Estrellas 2024.png": {
+   "title": "File:Bandera 4 Estrellas 2024.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Bandera_4_Estrellas_2024.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Cronista Jesus Anibal Lozano"
+  },
+  "Bandera Acevedo Miranda.PNG": {
+   "title": "File:Bandera Acevedo Miranda.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Bandera_Acevedo_Miranda.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Andres Bello Miranda.PNG": {
+   "title": "File:Bandera Andres Bello Miranda.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Bandera_Andres_Bello_Miranda.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Andrés Bello Trujillo.PNG": {
+   "title": "File:Bandera Andrés Bello Trujillo.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Bandera_Andr%C3%A9s_Bello_Trujillo.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Andres Eloy Blanco Barinas.PNG": {
+   "title": "File:Bandera Andres Eloy Blanco Barinas.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Bandera_Andres_Eloy_Blanco_Barinas.PNG",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Antolín del Campo Nueva Esparta.PNG": {
+   "title": "File:Bandera Antolín del Campo Nueva Esparta.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Bandera_Antol%C3%ADn_del_Campo_Nueva_Esparta.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Arismendi Nueva Esparta.PNG": {
+   "title": "File:Bandera Arismendi Nueva Esparta.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Bandera_Arismendi_Nueva_Esparta.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Baralt.PNG": {
+   "title": "File:Bandera Baralt.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Bandera_Baralt.PNG",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Artista Plástico Carlos Mosquera"
+  },
+  "Bandera Benitez Sucre.PNG": {
+   "title": "File:Bandera Benitez Sucre.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Bandera_Benitez_Sucre.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera bocono.svg": {
+   "title": "File:Bandera bocono.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Bandera_bocono.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Bolivar Miranda.PNG": {
+   "title": "File:Bandera Bolivar Miranda.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Bandera_Bolivar_Miranda.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Bolivar.jpg": {
+   "title": "File:Bandera Bolivar.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Bandera_Bolivar.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "luis1708"
+  },
+  "Bandera Bruzual.jpg": {
+   "title": "File:Bandera Bruzual.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Bandera_Bruzual.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Fitgi"
+  },
+  "Bandera Cacique Manaure.jpg": {
+   "title": "File:Bandera Cacique Manaure.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Bandera_Cacique_Manaure.jpg",
+   "licences": [
+    "GFDL",
+    "CC BY 3.0"
+   ],
+   "nonFree": false,
+   "author": "Eduardo Arévalo B."
+  },
+  "Bandera Camatagua Aragua.PNG": {
+   "title": "File:Bandera Camatagua Aragua.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Bandera_Camatagua_Aragua.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Diseñada por Jaime Torres"
+  },
+  "Bandera Campo Elias Trujillo.PNG": {
+   "title": "File:Bandera Campo Elias Trujillo.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Bandera_Campo_Elias_Trujillo.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Carache.PNG": {
+   "title": "File:Bandera Carache.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Bandera_Carache.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Carvajal Trujillo.PNG": {
+   "title": "File:Bandera Carvajal Trujillo.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Bandera_Carvajal_Trujillo.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera catatumbo.PNG": {
+   "title": "File:Bandera catatumbo.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Bandera_catatumbo.PNG",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Chacao.PNG": {
+   "title": "File:Bandera Chacao.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Bandera_Chacao.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Chaguaramas Guarico.PNG": {
+   "title": "File:Bandera Chaguaramas Guarico.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Bandera_Chaguaramas_Guarico.PNG",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Gerardo Antonio Salazar"
+  },
+  "Bandera de Achaguas (Apure).jpg": {
+   "title": "File:Bandera de Achaguas (Apure).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Bandera_de_Achaguas_%28Apure%29.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Alcaldía de Achaguas"
+  },
+  "Bandera de Alto Orinoco, Venezuela.svg": {
+   "title": "File:Bandera de Alto Orinoco, Venezuela.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Bandera_de_Alto_Orinoco%2C_Venezuela.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Everaldo Cardozo (original), Flagvisioner (svg)"
+  },
+  "Bandera de barquisimeto.jpg": {
+   "title": "File:Bandera de barquisimeto.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Bandera_de_barquisimeto.jpg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0",
+    "CC BY 2.5",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "No machine-readable author provided. Noorasl18~commonswiki assumed (based on copyright claims)."
+  },
+  "Bandera de Cajigal Sucre.PNG": {
+   "title": "File:Bandera de Cajigal Sucre.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Bandera_de_Cajigal_Sucre.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera de dabajuro.PNG": {
+   "title": "File:Bandera de dabajuro.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Bandera_de_dabajuro.PNG",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera de la Ciudad de Maturin.svg": {
+   "title": "File:Bandera de la Ciudad de Maturin.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Bandera_de_la_Ciudad_de_Maturin.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "No one is more. It's on Raul Antonio Col Car . In southern comfort."
+  },
+  "Bandera de la Ciudad De San Francisco.jpg": {
+   "title": "File:Bandera de la Ciudad De San Francisco.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Bandera_de_la_Ciudad_De_San_Francisco.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Jesúsmvp"
+  },
+  "Bandera de la Colonia Tovar.svg": {
+   "title": "File:Bandera de la Colonia Tovar.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Bandera_de_la_Colonia_Tovar.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Josedar"
+  },
+  "Bandera de los Salias.jpg": {
+   "title": "File:Bandera de los Salias.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Bandera_de_los_Salias.jpg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Almedina12"
+  },
+  "Bandera de Maracaibo.svg": {
+   "title": "File:Bandera de Maracaibo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Bandera_de_Maracaibo.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "Bandera de Maracay.svg": {
+   "title": "File:Bandera de Maracay.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Bandera_de_Maracay.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Josedar"
+  },
+  "Bandera de Municipio Acosta Estado Falcon.png": {
+   "title": "File:Bandera de Municipio Acosta Estado Falcon.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Bandera_de_Municipio_Acosta_Estado_Falcon.png",
+   "licences": [
+    "GFDL",
+    "CC BY 3.0"
+   ],
+   "nonFree": false,
+   "author": "Sejosocram el super pro"
+  },
+  "Bandera de Rómulo Gallegos (Apure).jpg": {
+   "title": "File:Bandera de Rómulo Gallegos (Apure).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Bandera_de_R%C3%B3mulo_Gallegos_%28Apure%29.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Concejo Municipal del Municipio Rómulo Gallegos del Estado Apure"
+  },
+  "Bandera de san casimiro.jpg": {
+   "title": "File:Bandera de san casimiro.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Bandera_de_san_casimiro.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Gentedesancasimiro"
+  },
+  "Bandera de San Joaquín (Carabobo).jpg": {
+   "title": "File:Bandera de San Joaquín (Carabobo).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Bandera_de_San_Joaqu%C3%ADn_%28Carabobo%29.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "JeffersonPRZ"
+  },
+  "Bandera de San Sebastián de los Reyes (Aragua-Venezuela).png": {
+   "title": "File:Bandera de San Sebastián de los Reyes (Aragua-Venezuela).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Bandera_de_San_Sebasti%C3%A1n_de_los_Reyes_%28Aragua-Venezuela%29.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera de Torbes.png": {
+   "title": "File:Bandera de Torbes.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Bandera_de_Torbes.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Andrishtarazona"
+  },
+  "Bandera de Valencia (Venezuela).jpg": {
+   "title": "File:Bandera de Valencia (Venezuela).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Bandera_de_Valencia_%28Venezuela%29.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Álvaro Bramante"
+  },
+  "Bandera de Villa de Cura.jpg": {
+   "title": "File:Bandera de Villa de Cura.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Bandera_de_Villa_de_Cura.jpg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Javiermolina2809"
+  },
+  "Bandera del Municipio Alberto Adriani.svg": {
+   "title": "File:Bandera del Municipio Alberto Adriani.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Bandera_del_Municipio_Alberto_Adriani.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Alcaldía del Municipio Alberto Adriani"
+  },
+  "Bandera del municipio Anaco.svg": {
+   "title": "File:Bandera del municipio Anaco.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Bandera_del_municipio_Anaco.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Andrés Bello.svg": {
+   "title": "File:Bandera del Municipio Andrés Bello.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Bandera_del_Municipio_Andr%C3%A9s_Bello.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Nigu GD"
+  },
+  "Bandera del Municipio Angostura del Orinoco.svg": {
+   "title": "File:Bandera del Municipio Angostura del Orinoco.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Bandera_del_Municipio_Angostura_del_Orinoco.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Antonio Pinto Salinas.svg": {
+   "title": "File:Bandera del Municipio Antonio Pinto Salinas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Bandera_del_Municipio_Antonio_Pinto_Salinas.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Nigu GD"
+  },
+  "Bandera del Municipio Aragua.png": {
+   "title": "File:Bandera del Municipio Aragua.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Bandera_del_Municipio_Aragua.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Concejo Municipal de Aragua"
+  },
+  "Bandera del Municipio Arzobispo Chacón.svg": {
+   "title": "File:Bandera del Municipio Arzobispo Chacón.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Bandera_del_Municipio_Arzobispo_Chac%C3%B3n.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Nigu GD"
+  },
+  "Bandera del Municipio Baruta.PNG": {
+   "title": "File:Bandera del Municipio Baruta.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Bandera_del_Municipio_Baruta.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera del Municipio Bolívar (Anzoátegui).svg": {
+   "title": "File:Bandera del Municipio Bolívar (Anzoátegui).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Bandera_del_Municipio_Bol%C3%ADvar_%28Anzo%C3%A1tegui%29.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Bruzual (Anzoátegui).svg": {
+   "title": "File:Bandera del Municipio Bruzual (Anzoátegui).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Bandera_del_Municipio_Bruzual_%28Anzo%C3%A1tegui%29.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Cajigal (Anzoátegui).svg": {
+   "title": "File:Bandera del Municipio Cajigal (Anzoátegui).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Bandera_del_Municipio_Cajigal_%28Anzo%C3%A1tegui%29.svg",
+   "licences": [
+    "CC0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Campo Elías.svg": {
+   "title": "File:Bandera del Municipio Campo Elías.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Bandera_del_Municipio_Campo_El%C3%ADas.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Heyler Jesús Marquina Rojas"
+  },
+  "Bandera del municipio Capistrano (Anzoátegui).svg": {
+   "title": "File:Bandera del municipio Capistrano (Anzoátegui).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Bandera_del_municipio_Capistrano_%28Anzo%C3%A1tegui%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Cardenal Quintero.svg": {
+   "title": "File:Bandera del Municipio Cardenal Quintero.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Bandera_del_Municipio_Cardenal_Quintero.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Nigu GD"
+  },
+  "Bandera del municipio Carirubana-Falcon.svg": {
+   "title": "File:Bandera del municipio Carirubana-Falcon.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Bandera_del_municipio_Carirubana-Falcon.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Josedar"
+  },
+  "Bandera del Municipio Carvajal (Anzoátegui).svg": {
+   "title": "File:Bandera del Municipio Carvajal (Anzoátegui).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Bandera_del_Municipio_Carvajal_%28Anzo%C3%A1tegui%29.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Casacoima.svg": {
+   "title": "File:Bandera del Municipio Casacoima.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Bandera_del_Municipio_Casacoima.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio de San Genaro de Boconoíto.svg": {
+   "title": "File:Bandera del Municipio de San Genaro de Boconoíto.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Bandera_del_Municipio_de_San_Genaro_de_Bocono%C3%ADto.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Alcaldía del Municipio Esteller"
+  },
+  "Bandera del Municipio Diego Ibarra.png": {
+   "title": "File:Bandera del Municipio Diego Ibarra.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Bandera_del_Municipio_Diego_Ibarra.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Zentraler1"
+  },
+  "Bandera del Municipio Esteller.svg": {
+   "title": "File:Bandera del Municipio Esteller.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Bandera_del_Municipio_Esteller.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Alcaldía del Municipio San Genaro de Boconoíto"
+  },
+  "Bandera del Municipio Francisco de Miranda (Anzoátegui).svg": {
+   "title": "File:Bandera del Municipio Francisco de Miranda (Anzoátegui).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Bandera_del_Municipio_Francisco_de_Miranda_%28Anzo%C3%A1tegui%29.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio García de Hevia la fria.png": {
+   "title": "File:Bandera del Municipio García de Hevia la fria.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Bandera_del_Municipio_Garc%C3%ADa_de_Hevia_la_fria.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Sejosocram el super pro"
+  },
+  "Bandera del Municipio Gómez.jpg": {
+   "title": "File:Bandera del Municipio Gómez.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Bandera_del_Municipio_G%C3%B3mez.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Irene Leónidas Ramos"
+  },
+  "Bandera del municipio Independencia (Anzoátegui).svg": {
+   "title": "File:Bandera del municipio Independencia (Anzoátegui).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Bandera_del_municipio_Independencia_%28Anzo%C3%A1tegui%29.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Independencia Estado Yaracuy.png": {
+   "title": "File:Bandera del Municipio Independencia Estado Yaracuy.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Bandera_del_Municipio_Independencia_Estado_Yaracuy.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "RAUDI OJEDA (GANADO POR CONCURSO, I LUGAR)"
+  },
+  "Bandera del municipio Independencia Miranda.PNG": {
+   "title": "File:Bandera del municipio Independencia Miranda.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Bandera_del_municipio_Independencia_Miranda.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera del Municipio José Laurencio Silva.svg": {
+   "title": "File:Bandera del Municipio José Laurencio Silva.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Bandera_del_Municipio_Jos%C3%A9_Laurencio_Silva.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del municipio jose tadeo monagas.png": {
+   "title": "File:Bandera del municipio jose tadeo monagas.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Bandera_del_municipio_jose_tadeo_monagas.png",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Gea951fm"
+  },
+  "Bandera del Municipio Juan José Rondón Estado Guárico.jpg": {
+   "title": "File:Bandera del Municipio Juan José Rondón Estado Guárico.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Bandera_del_Municipio_Juan_Jos%C3%A9_Rond%C3%B3n_Estado_Gu%C3%A1rico.jpg",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "BeirutMa2021"
+  },
+  "Bandera del Municipio Justo Briceño.svg": {
+   "title": "File:Bandera del Municipio Justo Briceño.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Bandera_del_Municipio_Justo_Brice%C3%B1o.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Nigu GD"
+  },
+  "Bandera del Municipio Leonardo Infante.svg": {
+   "title": "File:Bandera del Municipio Leonardo Infante.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Bandera_del_Municipio_Leonardo_Infante.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Jesus Naranjo"
+  },
+  "Bandera del Municipio Libertad (Anzoátegui).svg": {
+   "title": "File:Bandera del Municipio Libertad (Anzoátegui).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Bandera_del_Municipio_Libertad_%28Anzo%C3%A1tegui%29.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del municipio Libertador (Aragua).svg": {
+   "title": "File:Bandera del municipio Libertador (Aragua).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Bandera_del_municipio_Libertador_%28Aragua%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "L'Américain"
+  },
+  "Bandera del Municipio McGregor.svg": {
+   "title": "File:Bandera del Municipio McGregor.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Bandera_del_Municipio_McGregor.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04 Juan Jose De Jesús Ojeda Torres"
+  },
+  "Bandera del Municipio Miranda.svg": {
+   "title": "File:Bandera del Municipio Miranda.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Bandera_del_Municipio_Miranda.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Nigu GD"
+  },
+  "Bandera del Municipio Monagas (Anzoátegui).svg": {
+   "title": "File:Bandera del Municipio Monagas (Anzoátegui).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Bandera_del_Municipio_Monagas_%28Anzo%C3%A1tegui%29.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Obispo Ramos de Lora.svg": {
+   "title": "File:Bandera del Municipio Obispo Ramos de Lora.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Bandera_del_Municipio_Obispo_Ramos_de_Lora.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Nigu GD"
+  },
+  "Bandera del Municipio Pedernales.svg": {
+   "title": "File:Bandera del Municipio Pedernales.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Bandera_del_Municipio_Pedernales.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Pedro María Freites.png": {
+   "title": "File:Bandera del Municipio Pedro María Freites.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Bandera_del_Municipio_Pedro_Mar%C3%ADa_Freites.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Concejo Municipal de Pedro María Freítes"
+  },
+  "Bandera del Municipio Peñalver.svg": {
+   "title": "File:Bandera del Municipio Peñalver.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Bandera_del_Municipio_Pe%C3%B1alver.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Eilin Valentina Hernandez Ferrer"
+  },
+  "Bandera del Municipio Píritu (Anzoátegui).svg": {
+   "title": "File:Bandera del Municipio Píritu (Anzoátegui).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Bandera_del_Municipio_P%C3%ADritu_%28Anzo%C3%A1tegui%29.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Rangel.svg": {
+   "title": "File:Bandera del Municipio Rangel.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Bandera_del_Municipio_Rangel.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Nigu GD"
+  },
+  "Bandera del Municipio Santa Ana (Anzoátegui).svg": {
+   "title": "File:Bandera del Municipio Santa Ana (Anzoátegui).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Bandera_del_Municipio_Santa_Ana_%28Anzo%C3%A1tegui%29.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Simón Rodríguez.svg": {
+   "title": "File:Bandera del Municipio Simón Rodríguez.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Bandera_del_Municipio_Sim%C3%B3n_Rodr%C3%ADguez.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Sucre de el estado Aragua.svg": {
+   "title": "File:Bandera del Municipio Sucre de el estado Aragua.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Bandera_del_Municipio_Sucre_de_el_estado_Aragua.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Josedar"
+  },
+  "Bandera del Municipio Sucre, Miranda.jpg": {
+   "title": "File:Bandera del Municipio Sucre, Miranda.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Bandera_del_Municipio_Sucre%2C_Miranda.jpg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Municipal Council of Sucre"
+  },
+  "Bandera del Municipio Tovar.svg": {
+   "title": "File:Bandera del Municipio Tovar.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Bandera_del_Municipio_Tovar.svg",
+   "licences": [
+    "CC BY-SA 4.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "JbreBOTA7s"
+  },
+  "Bandera del Municipio Tucupita.svg": {
+   "title": "File:Bandera del Municipio Tucupita.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Bandera_del_Municipio_Tucupita.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Tulio Febres Cordero.svg": {
+   "title": "File:Bandera del Municipio Tulio Febres Cordero.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Bandera_del_Municipio_Tulio_Febres_Cordero.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Nigu GD"
+  },
+  "Bandera del Municipio Valera.svg": {
+   "title": "File:Bandera del Municipio Valera.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Bandera_del_Municipio_Valera.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera del Municipio Zea.svg": {
+   "title": "File:Bandera del Municipio Zea.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Bandera_del_Municipio_Zea.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Nigu GD"
+  },
+  "Bandera el Callao.PNG": {
+   "title": "File:Bandera el Callao.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Bandera_el_Callao.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Fernández Feo Táchira.PNG": {
+   "title": "File:Bandera Fernández Feo Táchira.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Bandera_Fern%C3%A1ndez_Feo_T%C3%A1chira.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Julie Brenna"
+  },
+  "Bandera Guacara.PNG": {
+   "title": "File:Bandera Guacara.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Bandera_Guacara.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Jhoender J Rodríguez"
+  },
+  "Bandera Guaicaipuro Miranda.PNG": {
+   "title": "File:Bandera Guaicaipuro Miranda.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Bandera_Guaicaipuro_Miranda.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera J. a. Paez.jpg": {
+   "title": "File:Bandera J. a. Paez.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Bandera_J._a._Paez.jpg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "English: public domain Español: dominio público"
+  },
+  "Bandera Jesús María Semprún.PNG": {
+   "title": "File:Bandera Jesús María Semprún.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Bandera_Jes%C3%BAs_Mar%C3%ADa_Sempr%C3%BAn.PNG",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Jose Angel Lamas.PNG": {
+   "title": "File:Bandera Jose Angel Lamas.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Bandera_Jose_Angel_Lamas.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Jose Felipe Marquez Cañizales Trujillo.PNG": {
+   "title": "File:Bandera Jose Felipe Marquez Cañizales Trujillo.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Bandera_Jose_Felipe_Marquez_Ca%C3%B1izales_Trujillo.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Jose Felix Ribas Aragua.PNG": {
+   "title": "File:Bandera Jose Felix Ribas Aragua.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Bandera_Jose_Felix_Ribas_Aragua.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera José Rafael Revenga.PNG": {
+   "title": "File:Bandera José Rafael Revenga.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Bandera_Jos%C3%A9_Rafael_Revenga.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Lagunillas, Zulia.png": {
+   "title": "File:Bandera Lagunillas, Zulia.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Bandera_Lagunillas%2C_Zulia.png",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Lobatera Táchira.PNG": {
+   "title": "File:Bandera Lobatera Táchira.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Bandera_Lobatera_T%C3%A1chira.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Julie Brenna"
+  },
+  "Bandera Mara.PNG": {
+   "title": "File:Bandera Mara.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Bandera_Mara.PNG",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "User:Boreal11"
+  },
+  "Bandera Marcano Nueva Esparta.PNG": {
+   "title": "File:Bandera Marcano Nueva Esparta.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Bandera_Marcano_Nueva_Esparta.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Bera Bauza"
+  },
+  "Bandera Mario Briceño Iragorri Aragua.PNG": {
+   "title": "File:Bandera Mario Briceño Iragorri Aragua.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Bandera_Mario_Brice%C3%B1o_Iragorri_Aragua.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Miranda Carabobo.PNG": {
+   "title": "File:Bandera Miranda Carabobo.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Bandera_Miranda_Carabobo.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Miranda.PNG": {
+   "title": "File:Bandera Miranda.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Bandera_Miranda.PNG",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Moran Lara.PNG": {
+   "title": "File:Bandera Moran Lara.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Bandera_Moran_Lara.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Motatán.PNG": {
+   "title": "File:Bandera Motatán.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Bandera_Motat%C3%A1n.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Municipal de Brión.jpg": {
+   "title": "File:Bandera Municipal de Brión.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Bandera_Municipal_de_Bri%C3%B3n.jpg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Eduardo Arévalo B."
+  },
+  "Bandera Municipio Antonio Díaz (Delta Amacuro).svg": {
+   "title": "File:Bandera Municipio Antonio Díaz (Delta Amacuro).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Bandera_Municipio_Antonio_D%C3%ADaz_%28Delta_Amacuro%29.svg",
+   "licences": [
+    "Public domain",
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera Municipio Arismendi Sucre (2021).jpg": {
+   "title": "File:Bandera Municipio Arismendi Sucre (2021).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Bandera_Municipio_Arismendi_Sucre_%282021%29.jpg",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fundación Cultural Colores y Cantos de mi Tierra"
+  },
+  "Bandera Municipio Autónomo Lima Blanco (Cojedes).svg": {
+   "title": "File:Bandera Municipio Autónomo Lima Blanco (Cojedes).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Bandera_Municipio_Aut%C3%B3nomo_Lima_Blanco_%28Cojedes%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fandom"
+  },
+  "Bandera municipio Bermúdez (Sucre, Venezuela).png": {
+   "title": "File:Bandera municipio Bermúdez (Sucre, Venezuela).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Bandera_municipio_Berm%C3%BAdez_%28Sucre%2C_Venezuela%29.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Municipio Bolivariano Angostura (Bolívar).png": {
+   "title": "File:Bandera Municipio Bolivariano Angostura (Bolívar).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Bandera_Municipio_Bolivariano_Angostura_%28Bol%C3%ADvar%29.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Municipio Francisco de Miranda (Guárico).svg": {
+   "title": "File:Bandera Municipio Francisco de Miranda (Guárico).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Bandera_Municipio_Francisco_de_Miranda_%28Gu%C3%A1rico%29.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Daniqui04"
+  },
+  "Bandera Municipio Francisco Linares Alcántara.jpg": {
+   "title": "File:Bandera Municipio Francisco Linares Alcántara.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Bandera_Municipio_Francisco_Linares_Alc%C3%A1ntara.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Fue creada por José Luis Jardín el 04 de Abril del año de 2001"
+  },
+  "Bandera Municipio Guanipa.svg": {
+   "title": "File:Bandera Municipio Guanipa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Bandera_Municipio_Guanipa.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Bandera Municipio José Antonio Páez Estado Apure.svg": {
+   "title": "File:Bandera Municipio José Antonio Páez Estado Apure.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Bandera_Municipio_Jos%C3%A9_Antonio_P%C3%A1ez_Estado_Apure.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Banderas Municipales y Parroquiales de Venezuela Vectorization: Mrmw"
+  },
+  "Bandera Municipio Julio César Salas Estado Mérida (2025).png": {
+   "title": "File:Bandera Municipio Julio César Salas Estado Mérida (2025).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Bandera_Municipio_Julio_C%C3%A9sar_Salas_Estado_M%C3%A9rida_%282025%29.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fandom"
+  },
+  "Bandera Municipio Libertador.JPG": {
+   "title": "File:Bandera Municipio Libertador.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Bandera_Municipio_Libertador.JPG",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Anny Valeria Alvarez"
+  },
+  "Bandera Municipio Rojas Estado Barinas.png": {
+   "title": "File:Bandera Municipio Rojas Estado Barinas.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Bandera_Municipio_Rojas_Estado_Barinas.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fandom"
+  },
+  "Bandera Municipio San Francisco (Estado Falcón) 2024.png": {
+   "title": "File:Bandera Municipio San Francisco (Estado Falcón) 2024.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Bandera_Municipio_San_Francisco_%28Estado_Falc%C3%B3n%29_2024.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fandom"
+  },
+  "Bandera Municipio Sucre (Falcón) 2024.png": {
+   "title": "File:Bandera Municipio Sucre (Falcón) 2024.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Bandera_Municipio_Sucre_%28Falc%C3%B3n%29_2024.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fandom"
+  },
+  "Bandera Municipio Urdaneta Estado Bolivariano de Miranda (2023).jpg": {
+   "title": "File:Bandera Municipio Urdaneta Estado Bolivariano de Miranda (2023).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Bandera_Municipio_Urdaneta_Estado_Bolivariano_de_Miranda_%282023%29.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Banderas Municipales y Parroquiales de Venezuela (Fandom)"
+  },
+  "Bandera oficial del municipio Tomás Lander.png": {
+   "title": "File:Bandera oficial del municipio Tomás Lander.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Bandera_oficial_del_municipio_Tom%C3%A1s_Lander.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Oficina de cronista"
+  },
+  "Bandera Ospino Portuguesa.PNG": {
+   "title": "File:Bandera Ospino Portuguesa.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Bandera_Ospino_Portuguesa.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Padre Chien Bolívar.PNG": {
+   "title": "File:Bandera Padre Chien Bolívar.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Bandera_Padre_Chien_Bol%C3%ADvar.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Paez Miranda.PNG": {
+   "title": "File:Bandera Paez Miranda.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Bandera_Paez_Miranda.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Páez.PNG": {
+   "title": "File:Bandera Páez.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Bandera_P%C3%A1ez.PNG",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "BANDERA pampan.jpg": {
+   "title": "File:BANDERA pampan.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/BANDERA_pampan.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Own work"
+  },
+  "Bandera Pao de San Juan Bautista.PNG": {
+   "title": "File:Bandera Pao de San Juan Bautista.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Bandera_Pao_de_San_Juan_Bautista.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Paz Castillo Miranda.PNG": {
+   "title": "File:Bandera Paz Castillo Miranda.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Bandera_Paz_Castillo_Miranda.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Pedro Gual.PNG": {
+   "title": "File:Bandera Pedro Gual.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Bandera_Pedro_Gual.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Peña Yaracuy.PNG": {
+   "title": "File:Bandera Peña Yaracuy.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Bandera_Pe%C3%B1a_Yaracuy.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Puerto Cabello Carabobo.PNG": {
+   "title": "File:Bandera Puerto Cabello Carabobo.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Bandera_Puerto_Cabello_Carabobo.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Romulo Gallegos Cojedes.PNG": {
+   "title": "File:Bandera Romulo Gallegos Cojedes.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Bandera_Romulo_Gallegos_Cojedes.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera roscio.jpg": {
+   "title": "File:Bandera roscio.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Bandera_roscio.jpg",
+   "licences": [
+    "GFDL",
+    "CC BY 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "roscio"
+  },
+  "Bandera San Cristobal.svg": {
+   "title": "File:Bandera San Cristobal.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Bandera_San_Cristobal.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Sparkve"
+  },
+  "Bandera sancarlos-1-.jpg": {
+   "title": "File:Bandera sancarlos-1-.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Bandera_sancarlos-1-.jpg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0",
+    "CC BY 2.5"
+   ],
+   "nonFree": false,
+   "author": "Eudhen Perdomo"
+  },
+  "Bandera Santa Rita.PNG": {
+   "title": "File:Bandera Santa Rita.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Bandera_Santa_Rita.PNG",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Supercam el pro8910"
+  },
+  "Bandera Santiago Mariño Aragua.PNG": {
+   "title": "File:Bandera Santiago Mariño Aragua.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Bandera_Santiago_Mari%C3%B1o_Aragua.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera santiagomarino.jpg": {
+   "title": "File:Bandera santiagomarino.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Bandera_santiagomarino.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ingfex"
+  },
+  "Bandera Santos Michelena Aragua.PNG": {
+   "title": "File:Bandera Santos Michelena Aragua.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Bandera_Santos_Michelena_Aragua.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Simón Planas.PNG": {
+   "title": "File:Bandera Simón Planas.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Bandera_Sim%C3%B3n_Planas.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Socopó.jpg": {
+   "title": "File:Bandera Socopó.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Bandera_Socop%C3%B3.jpg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "WikiAlejandroC"
+  },
+  "Bandera Sosa Barinas.PNG": {
+   "title": "File:Bandera Sosa Barinas.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Bandera_Sosa_Barinas.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Sucre Portuguesa.PNG": {
+   "title": "File:Bandera Sucre Portuguesa.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Bandera_Sucre_Portuguesa.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Sucre.jpg": {
+   "title": "File:Bandera Sucre.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Bandera_Sucre.jpg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Geliersanta"
+  },
+  "Bandera Tinaco Cojedes.PNG": {
+   "title": "File:Bandera Tinaco Cojedes.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Bandera_Tinaco_Cojedes.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Torres Lara.PNG": {
+   "title": "File:Bandera Torres Lara.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Bandera_Torres_Lara.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Tubores Nueva Esparta.PNG": {
+   "title": "File:Bandera Tubores Nueva Esparta.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Bandera_Tubores_Nueva_Esparta.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Urachiche Yaracuy.PNG": {
+   "title": "File:Bandera Urachiche Yaracuy.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Bandera_Urachiche_Yaracuy.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Uribante Táchira.PNG": {
+   "title": "File:Bandera Uribante Táchira.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Bandera_Uribante_T%C3%A1chira.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Julie Brenna"
+  },
+  "Bandera Valdez Sucre.PNG": {
+   "title": "File:Bandera Valdez Sucre.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Bandera_Valdez_Sucre.PNG",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Bandera Veroes.jpg": {
+   "title": "File:Bandera Veroes.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Bandera_Veroes.jpg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Página de la Alcaldía de Veroes/dominio público"
+  },
+  "Bandera-Zaraza.png": {
+   "title": "File:Bandera-Zaraza.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Bandera-Zaraza.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "http://www.zaraza.com.ve"
+  },
+  "Banderacolon.PNG": {
+   "title": "File:Banderacolon.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Banderacolon.PNG",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Banderaguanare.png": {
+   "title": "File:Banderaguanare.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Banderaguanare.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Alcaldía de Guanare"
+  },
+  "BanderaLossada.PNG": {
+   "title": "File:BanderaLossada.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/BanderaLossada.PNG",
+   "licences": [
+    "Public domain",
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Banderapaez.png": {
+   "title": "File:Banderapaez.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Banderapaez.png",
+   "licences": [
+    "Copyrighted free use"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "BandeRosario.PNG": {
+   "title": "File:BandeRosario.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/BandeRosario.PNG",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Andrés González"
+  },
+  "Banma.jpg": {
+   "title": "File:Banma.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Banma.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Freddysilvayoyonet"
+  },
+  "BQTO - Palavecino Municipality Flag.svg": {
+   "title": "File:BQTO - Palavecino Municipality Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/BQTO_-_Palavecino_Municipality_Flag.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "JesusElGuaro"
+  },
+  "Cabimas flag.svg": {
+   "title": "File:Cabimas flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Cabimas_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Zuanzuanfuwa"
+  },
+  "Flag el hatillo.png": {
+   "title": "File:Flag el hatillo.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Flag_el_hatillo.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "No machine-readable author provided. Ninane assumed (based on copyright claims)."
+  },
+  "Flag of Andrés Eloy Blanco municipality.webp": {
+   "title": "File:Flag of Andrés Eloy Blanco municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Flag_of_Andr%C3%A9s_Eloy_Blanco_municipality.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Anzoátegui municipality.webp": {
+   "title": "File:Flag of Anzoátegui municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Flag_of_Anzo%C3%A1tegui_municipality.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Biruaca municipality.webp": {
+   "title": "File:Flag of Biruaca municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Flag_of_Biruaca_municipality.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Bolívar Municipality, Aragua.svg": {
+   "title": "File:Flag of Bolívar Municipality, Aragua.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Flag_of_Bol%C3%ADvar_Municipality%2C_Aragua.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Dilectus"
+  },
+  "Flag of Carlos Arvelo municipality.webp": {
+   "title": "File:Flag of Carlos Arvelo municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Flag_of_Carlos_Arvelo_municipality.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Democracia municipality.webp": {
+   "title": "File:Flag of Democracia municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Flag_of_Democracia_municipality.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Ezequiel Zamora municipality.webp": {
+   "title": "File:Flag of Ezequiel Zamora municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Flag_of_Ezequiel_Zamora_municipality.webp",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Falcon municipality.svg": {
+   "title": "File:Flag of Falcon municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Flag_of_Falcon_municipality.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Original uploader was Ninane at nl.wikipedia"
+  },
+  "Flag of García municipality.webp": {
+   "title": "File:Flag of García municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Flag_of_Garc%C3%ADa_municipality.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Guanarito municipality.webp": {
+   "title": "File:Flag of Guanarito municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Flag_of_Guanarito_municipality.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Guanta Municipality (Anzoategui).svg": {
+   "title": "File:Flag of Guanta Municipality (Anzoategui).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Flag_of_Guanta_Municipality_%28Anzoategui%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Alcaldía de Guanta"
+  },
+  "Flag of Jiménez Municipality (Lara, Venezuela).svg": {
+   "title": "File:Flag of Jiménez Municipality (Lara, Venezuela).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Flag_of_Jim%C3%A9nez_Municipality_%28Lara%2C_Venezuela%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Maneiro municipality.webp": {
+   "title": "File:Flag of Maneiro municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Flag_of_Maneiro_municipality.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Miranda, Trujillo.svg": {
+   "title": "File:Flag of Miranda, Trujillo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Flag_of_Miranda%2C_Trujillo.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ricordisamoa , original PNG by Andrés González"
+  },
+  "Flag of Naguanagua, Venezuela.jpg": {
+   "title": "File:Flag of Naguanagua, Venezuela.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Flag_of_Naguanagua%2C_Venezuela.jpg",
+   "licences": [
+    "Public domain",
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Armando Alcántara Borges"
+  },
+  "Flag of Obispos municipality.webp": {
+   "title": "File:Flag of Obispos municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Flag_of_Obispos_municipality.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Pedraza Municipality (Venezuela).svg": {
+   "title": "File:Flag of Pedraza Municipality (Venezuela).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Flag_of_Pedraza_Municipality_%28Venezuela%29.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Rafael Rangel municipality.webp": {
+   "title": "File:Flag of Rafael Rangel municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Flag_of_Rafael_Rangel_municipality.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Rivas Davila.svg": {
+   "title": "File:Flag of Rivas Davila.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Flag_of_Rivas_Davila.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Johannes Rössel ( talk )"
+  },
+  "Flag of Santa Ana de Coro.jpg": {
+   "title": "File:Flag of Santa Ana de Coro.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Flag_of_Santa_Ana_de_Coro.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Desamortizacióndesamor"
+  },
+  "Flag of Santa Rosalia municipality.webp": {
+   "title": "File:Flag of Santa Rosalia municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Flag_of_Santa_Rosalia_municipality.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Sucre municipality (Bolivar department).webp": {
+   "title": "File:Flag of Sucre municipality (Bolivar department).webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Flag_of_Sucre_municipality_%28Bolivar_department%29.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of the city of Mérida, Venezuela.svg": {
+   "title": "File:Flag of the city of Mérida, Venezuela.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Flag_of_the_city_of_M%C3%A9rida%2C_Venezuela.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Tohaomg"
+  },
+  "Flag of Unión municipality.webp": {
+   "title": "File:Flag of Unión municipality.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Flag_of_Uni%C3%B3n_municipality.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Machiques bandera.svg": {
+   "title": "File:Machiques bandera.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Machiques_bandera.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Oszamora"
+  },
+  "Nirgua Flag.svg": {
+   "title": "File:Nirgua Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Nirgua_Flag.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "JDRios"
+  },
+  "Nombre- Destellos del Morichal.jpg": {
+   "title": "File:Nombre- Destellos del Morichal.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Nombre-_Destellos_del_Morichal.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Giorgiogoitia"
+  },
+  "Río Negro Flag.png": {
+   "title": "File:Río Negro Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/R%C3%ADo_Negro_Flag.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Raúl Cabulla"
+  }
+ }
+}

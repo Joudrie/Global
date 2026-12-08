@@ -1,0 +1,74 @@
+{
+  "country": "in",
+  "status": "live",
+  "about": "India's districts below its states and union territories: the Survey of India's of 2023, through OCHA's COD-AB on HDX (CC BY-IGO), cut to the lines the map holds in Kashmir, each in the state most of its land lies in as the map draws them; flags by name in the country.",
+  "level": {
+    "name": "Indian districts",
+    "kind": "municipality",
+    "key": "in/d/{parent}",
+    "id": "in{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/f056c011-ae18-446f-a4be-a119a2777081/resource/976d4c38-8111-4240-820c-87defa34fb63/download/ind_admin_boundaries.gdb.zip",
+      "layer": "ind_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 700
+    },
+    "code": {
+      "only": "^\\d{6}$"
+    },
+    "parent": {
+      "strip": "^IN-",
+      "overrides": {
+        "125415": "DH",
+        "125739": "PY",
+        "125740": "PY"
+      },
+      "lenient": true
+    },
+    "skip": [
+      ""
+    ],
+    "expect": 699
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q668",
+      "langs": [
+        "en"
+      ],
+      "strip": "[- ](si|gun|gu|city|county|district|regency|kabupaten|kota|daerah|ilcesi|ilce|tumani|audany|audani|aimag|province)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {
+      "in125593": "Gwalior flag.svg",
+      "in125752": "Kapurthala flag.svg",
+      "in125757": "Patiala flag.svg",
+      "in125777": "Flag of Dungarp.svg",
+      "in125794": "Flag of Sirohi.svg",
+      "in125941": "Flag of the Rampur State.svg"
+    },
+    "wrongWhy": {
+      "in125593": "the flag of a former princely state of the same name, not the district's",
+      "in125752": "the flag of a former princely state of the same name, not the district's",
+      "in125757": "the flag of a former princely state of the same name, not the district's",
+      "in125777": "the flag of a former princely state of the same name, not the district's",
+      "in125794": "the flag of a former princely state of the same name, not the district's",
+      "in125941": "the flag of a former princely state of the same name, not the district's"
+    }
+  },
+  "card": [
+    {
+      "ids": "^in\\d{6}$",
+      "code": "COD-AB source id {code}",
+      "source": [
+        "Survey of India, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-ind"
+      ]
+    }
+  ]
+}

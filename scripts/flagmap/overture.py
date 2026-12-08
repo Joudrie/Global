@@ -10,7 +10,8 @@
 # skip most of the files), lang (a name in this language where the place has
 # one, else its primary name), more (other divisions to add, each { subtypes,
 # classes, name (a pattern its primary name matches), bbox }: Bucharest's
-# sectors, which Overture has as localities among Romania's communes) }.
+# sectors, which Overture has as localities among Romania's communes), code
+# ("id": Overture's own id, where an item can name two places: Romania's) }.
 #
 # Reads only the parts of Overture's public GeoParquet files it needs (over
 # HTTPS, no account). Writes features with props { code: the division's
@@ -78,7 +79,7 @@ def main(opts_file, out):
         g = shapely.from_wkb(bytes(wkb))
         if g.is_empty:
             continue
-        features.append({'type': 'Feature', 'properties': {'code': wd or oid, 'name': nm or '', 'wikidata': wd, 'subtype': subtype, 'class': klass},
+        features.append({'type': 'Feature', 'properties': {'code': oid if o.get('code') == 'id' else (wd or oid), 'name': nm or '', 'wikidata': wd, 'subtype': subtype, 'class': klass},
                          'geometry': mapping(g)})
     json.dump({'type': 'FeatureCollection', 'features': features}, open(out, 'w'))
     print(f'overture.py: {len(features)} {"/".join(subtypes)} areas of {country} ({release})', file=sys.stderr)

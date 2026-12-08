@@ -1,0 +1,981 @@
+{
+ "flags": {
+  "ge0001": {
+   "name": "Abasha",
+   "kind": "municipality",
+   "file": "flagmap/f/52028cfedfec84ae.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Abasha_Municipality.svg",
+   "licence": "Public domain",
+   "author": "The author of flag is priest Konstantine Kacharava .…",
+   "wikidata": "Q2513666",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0002": {
+   "name": "Adigeni",
+   "kind": "municipality",
+   "file": "flagmap/f/b82c4f8b4f3b4c8b.webp",
+   "w": 500,
+   "h": 337,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Adigeni_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Gaeser , David1010",
+   "wikidata": "Q2382197",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0003": {
+   "name": "Akhalgori",
+   "kind": "municipality",
+   "file": "flagmap/f/57cc272278497d55.webp",
+   "w": 500,
+   "h": 337,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Akhalgori_Municipality.svg",
+   "licence": "Public domain",
+   "author": "George Mel , David1010",
+   "wikidata": "Q18586221",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0006": {
+   "name": "Akhmeta",
+   "kind": "municipality",
+   "file": "flagmap/f/84b9d123f4d05122.webp",
+   "w": 500,
+   "h": 346,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Akhmeta_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Giorgi13 (simlified drawing reinkscaped by David1010 )",
+   "wikidata": "Q748753",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0008": {
+   "name": "Aspindza",
+   "kind": "municipality",
+   "file": "flagmap/f/f9ded8fbafe100e4.webp",
+   "w": 500,
+   "h": 336,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Aspindza_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q2305733",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0009": {
+   "name": "Baghdati",
+   "kind": "municipality",
+   "file": "flagmap/f/a4ce661ce2d34176.webp",
+   "w": 500,
+   "h": 337,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Baghdati_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q2018619",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0012": {
+   "name": "Chiatura",
+   "kind": "municipality",
+   "file": "flagmap/f/a7268950be73ee85.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Chiatura_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q269506",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0014": {
+   "name": "Chokhatauri",
+   "kind": "municipality",
+   "file": "flagmap/f/992605125802c6c1.webp",
+   "w": 500,
+   "h": 340,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Chokhatauri_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q2466860",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0016": {
+   "name": "Dmanisi",
+   "kind": "municipality",
+   "file": "flagmap/f/37c4b3735cd1f068.webp",
+   "w": 500,
+   "h": 331,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dmanisi_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Gaeser , David1010",
+   "wikidata": "Q681371",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0017": {
+   "name": "Dusheti",
+   "kind": "municipality",
+   "file": "flagmap/f/4dc2839618ca6330.webp",
+   "w": 500,
+   "h": 335,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dusheti_Municipality.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "David1010",
+   "wikidata": "Q2474310",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0020": {
+   "name": "Gardabani",
+   "kind": "municipality",
+   "file": "flagmap/f/03a2695b2de288f0.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gardabani_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Gaeser , David1010",
+   "wikidata": "Q2512996",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0022": {
+   "name": "Gudauta",
+   "kind": "municipality",
+   "file": "flagmap/f/007263387ca4e458.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gudauta,_Abkhazia_(Georgia).jpg",
+   "licence": "CC0",
+   "author": "YesCoolRo",
+   "wikidata": "Q242593",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0024": {
+   "name": "Gurjaani",
+   "kind": "municipality",
+   "file": "flagmap/f/2df778303a912d2d.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gurjaani_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q1560942",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0026": {
+   "name": "Kareli",
+   "kind": "municipality",
+   "file": "flagmap/f/c359ef54f4d062dd.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kareli_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Giorgi Balakhadze",
+   "wikidata": "Q1756629",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0027": {
+   "name": "Kaspi",
+   "kind": "municipality",
+   "file": "flagmap/f/d064de4720bdfc57.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kaspi_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Gaeser , David1010",
+   "wikidata": "Q1518087",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0029": {
+   "name": "Keda",
+   "kind": "municipality",
+   "file": "flagmap/f/e0ee7bcd8ed603ae.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Keda_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Giorgi13 , David1010",
+   "wikidata": "Q1911993",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0030": {
+   "name": "Kharagauli",
+   "kind": "municipality",
+   "file": "flagmap/f/6ad71d50906397fc.webp",
+   "w": 500,
+   "h": 331,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kharagauli_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Diaoha , David1010",
+   "wikidata": "Q2513642",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0032": {
+   "name": "Khelvachauri",
+   "kind": "municipality",
+   "file": "flagmap/f/aff3e2c8753cf379.webp",
+   "w": 500,
+   "h": 336,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Khelvachauri_Municipality.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "David1010",
+   "wikidata": "Q175786",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0033": {
+   "name": "Khobi",
+   "kind": "municipality",
+   "file": "flagmap/f/4063cd279a9bed48.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Khobi_Municipality.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "David1010",
+   "wikidata": "Q2475615",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0034": {
+   "name": "Khoni",
+   "kind": "municipality",
+   "file": "flagmap/f/c60b88d10d0f563c.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Khoni_District_flag.jpg",
+   "licence": "CC0",
+   "author": "State Council of Heraldry",
+   "wikidata": "Q2513080",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0035": {
+   "name": "Khulo",
+   "kind": "municipality",
+   "file": "flagmap/f/1529f8a65f982235.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Khulo_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q1252978",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0036": {
+   "name": "Kobuleti",
+   "kind": "municipality",
+   "file": "flagmap/f/619a3f4faaa00813.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kobuleti_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q991409",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0038": {
+   "name": "Lanchkhuti",
+   "kind": "municipality",
+   "file": "flagmap/f/3980e03a1403e79f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lanchkhuti_Municipality.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "David1010",
+   "wikidata": "Q2380601",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0039": {
+   "name": "Lentekhi",
+   "kind": "municipality",
+   "file": "flagmap/f/e3f39dd055bc5c88.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lentekhi_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Melberg , David1010",
+   "wikidata": "Q2464174",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0041": {
+   "name": "Martvili",
+   "kind": "municipality",
+   "file": "flagmap/f/ee873b72c508f8c6.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Martvili_Municipality.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "David1010",
+   "wikidata": "Q2511190",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0042": {
+   "name": "Mestia",
+   "kind": "municipality",
+   "file": "flagmap/f/89a3982b764046c7.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mestia.jpg",
+   "licence": "Public domain",
+   "author": "State Council of Heraldry",
+   "wikidata": "Q2490962",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0043": {
+   "name": "Mtskheta",
+   "kind": "municipality",
+   "file": "flagmap/f/bbf1c4e2f40cb437.webp",
+   "w": 500,
+   "h": 337,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mtskheta_Municipality.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "David1010",
+   "wikidata": "Q2266679",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0044": {
+   "name": "Ninotsminda",
+   "kind": "municipality",
+   "file": "flagmap/f/840eee73263dbb78.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ninotsminda_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Gaeser , David1010",
+   "wikidata": "Q1025123",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0047": {
+   "name": "Ozurgeti",
+   "kind": "municipality",
+   "file": "flagmap/f/539c6a8e77fe08b2.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Ozurgebti_district_flag.jpg",
+   "licence": "Public domain",
+   "author": "State Council of Heraldry",
+   "wikidata": "Q510761",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0048": {
+   "name": "Qvareli",
+   "kind": "municipality",
+   "file": "flagmap/f/467e935e4a83d366.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kvareli_Municipality.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Giorgi13 , David1010",
+   "wikidata": "Q1789499",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0049": {
+   "name": "Sachkhere",
+   "kind": "municipality",
+   "file": "flagmap/f/a3f37a2d957ca8fd.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sachkhere_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q893325",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0050": {
+   "name": "Sagarejo",
+   "kind": "municipality",
+   "file": "flagmap/f/74498919acd89437.webp",
+   "w": 500,
+   "h": 335,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sagarejo_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q1647344",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0051": {
+   "name": "Samtredia",
+   "kind": "municipality",
+   "file": "flagmap/f/261813fffbc26ae6.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Samtredia_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Gaeser",
+   "wikidata": "Q2142574",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0052": {
+   "name": "Senaki",
+   "kind": "municipality",
+   "file": "flagmap/f/8ca2a8a4b4f59936.webp",
+   "w": 500,
+   "h": 347,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Senaki_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q2490876",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0053": {
+   "name": "Shuakhevi",
+   "kind": "municipality",
+   "file": "flagmap/f/1200c7d6fe07b0c3.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Shuakhevi_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Giorgi13 , David1010",
+   "wikidata": "Q660888",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0054": {
+   "name": "Sighnaghi",
+   "kind": "municipality",
+   "file": "flagmap/f/21ae0fb7f2195e72.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sighnaghi_Municipality.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Giorgi13 , David1010",
+   "wikidata": "Q1953363",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0058": {
+   "name": "Terjola",
+   "kind": "municipality",
+   "file": "flagmap/f/112f5397499718cc.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Terjola_district_flag.jpg",
+   "licence": "Public domain",
+   "author": "State Council of Heraldry",
+   "wikidata": "Q2374974",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0060": {
+   "name": "Tianeti",
+   "kind": "municipality",
+   "file": "flagmap/f/ee2b446f3d70b207.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tianeti_Municipality.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Giorgi13 , David1010",
+   "wikidata": "Q2586447",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0061": {
+   "name": "Tkibuli",
+   "kind": "municipality",
+   "file": "flagmap/f/85b3b239e9e7ea82.webp",
+   "w": 500,
+   "h": 346,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tkibuli_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q2212773",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0062": {
+   "name": "Tsageri",
+   "kind": "municipality",
+   "file": "flagmap/f/c206347128dd1c04.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tsageri_Municipality.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "David1010",
+   "wikidata": "Q2489909",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0063": {
+   "name": "Tsalenjikha",
+   "kind": "municipality",
+   "file": "flagmap/f/d20e37a7f82240cf.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tsalenjikha_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Gaeser",
+   "wikidata": "Q2475606",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0065": {
+   "name": "Tsqaltubo",
+   "kind": "municipality",
+   "file": "flagmap/f/6f809fa0ec0a0e66.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tsqaltubo_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q1892810",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0066": {
+   "name": "Vani",
+   "kind": "municipality",
+   "file": "flagmap/f/5447379a94700826.webp",
+   "w": 500,
+   "h": 329,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vani_Municipality.svg",
+   "licence": "Public domain",
+   "author": "David1010",
+   "wikidata": "Q893220",
+   "via": "Wikidata (country and name)"
+  },
+  "ge0067": {
+   "name": "Zestaponi",
+   "kind": "municipality",
+   "file": "flagmap/f/703d94af1358a60f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Zestafoni_Municipality.svg",
+   "licence": "Public domain",
+   "author": "Giorgi13 , David1010",
+   "wikidata": "Q2464187",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Flag of Abasha Municipality.svg": {
+   "title": "File:Flag of Abasha Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Flag_of_Abasha_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "The author of flag is priest Konstantine Kacharava . Digitilised by Gaeser , David1010 დროშის და გერბის ავტორია დეკანოზი კონსტანტინე კაჭარავა . სურათის ელექტრონული ვერსია შექმნილია Gaeser -ის და David1010 -ის მიერ."
+  },
+  "Flag of Adigeni Municipality.svg": {
+   "title": "File:Flag of Adigeni Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Flag_of_Adigeni_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Gaeser , David1010"
+  },
+  "Flag of Akhalgori Municipality.svg": {
+   "title": "File:Flag of Akhalgori Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Flag_of_Akhalgori_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "George Mel , David1010"
+  },
+  "Flag of Akhmeta Municipality.svg": {
+   "title": "File:Flag of Akhmeta Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Flag_of_Akhmeta_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Giorgi13 (simlified drawing reinkscaped by David1010 )"
+  },
+  "Flag of Aspindza Municipality.svg": {
+   "title": "File:Flag of Aspindza Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Flag_of_Aspindza_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Baghdati Municipality.svg": {
+   "title": "File:Flag of Baghdati Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Flag_of_Baghdati_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Chiatura Municipality.svg": {
+   "title": "File:Flag of Chiatura Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Flag_of_Chiatura_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Chokhatauri Municipality.svg": {
+   "title": "File:Flag of Chokhatauri Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Flag_of_Chokhatauri_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Dmanisi Municipality.svg": {
+   "title": "File:Flag of Dmanisi Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Flag_of_Dmanisi_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Gaeser , David1010"
+  },
+  "Flag of Dusheti Municipality.svg": {
+   "title": "File:Flag of Dusheti Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Flag_of_Dusheti_Municipality.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Gardabani Municipality.svg": {
+   "title": "File:Flag of Gardabani Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Flag_of_Gardabani_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Gaeser , David1010"
+  },
+  "Flag of Gudauta, Abkhazia (Georgia).jpg": {
+   "title": "File:Flag of Gudauta, Abkhazia (Georgia).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Flag_of_Gudauta%2C_Abkhazia_%28Georgia%29.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "YesCoolRo"
+  },
+  "Flag of Gurjaani Municipality.svg": {
+   "title": "File:Flag of Gurjaani Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Flag_of_Gurjaani_Municipality.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Kareli Municipality.svg": {
+   "title": "File:Flag of Kareli Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Flag_of_Kareli_Municipality.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Giorgi Balakhadze"
+  },
+  "Flag of Kaspi Municipality.svg": {
+   "title": "File:Flag of Kaspi Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Flag_of_Kaspi_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Gaeser , David1010"
+  },
+  "Flag of Keda Municipality.svg": {
+   "title": "File:Flag of Keda Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Flag_of_Keda_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Giorgi13 , David1010"
+  },
+  "Flag of Kharagauli Municipality.svg": {
+   "title": "File:Flag of Kharagauli Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Flag_of_Kharagauli_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Diaoha , David1010"
+  },
+  "Flag of Khelvachauri Municipality.svg": {
+   "title": "File:Flag of Khelvachauri Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Flag_of_Khelvachauri_Municipality.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Khobi Municipality.svg": {
+   "title": "File:Flag of Khobi Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Flag_of_Khobi_Municipality.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Khulo Municipality.svg": {
+   "title": "File:Flag of Khulo Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Flag_of_Khulo_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Kobuleti Municipality.svg": {
+   "title": "File:Flag of Kobuleti Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Flag_of_Kobuleti_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Kvareli Municipality.svg": {
+   "title": "File:Flag of Kvareli Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Flag_of_Kvareli_Municipality.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Giorgi13 , David1010"
+  },
+  "Flag of Lanchkhuti Municipality.svg": {
+   "title": "File:Flag of Lanchkhuti Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Flag_of_Lanchkhuti_Municipality.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Lentekhi Municipality.svg": {
+   "title": "File:Flag of Lentekhi Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Flag_of_Lentekhi_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Melberg , David1010"
+  },
+  "Flag of Martvili Municipality.svg": {
+   "title": "File:Flag of Martvili Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Flag_of_Martvili_Municipality.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Mestia.jpg": {
+   "title": "File:Flag of Mestia.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Flag_of_Mestia.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "State Council of Heraldry"
+  },
+  "Flag of Mtskheta Municipality.svg": {
+   "title": "File:Flag of Mtskheta Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Flag_of_Mtskheta_Municipality.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Ninotsminda Municipality.svg": {
+   "title": "File:Flag of Ninotsminda Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Flag_of_Ninotsminda_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Gaeser , David1010"
+  },
+  "Flag of Sachkhere Municipality.svg": {
+   "title": "File:Flag of Sachkhere Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Sachkhere_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Sagarejo Municipality.svg": {
+   "title": "File:Flag of Sagarejo Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Flag_of_Sagarejo_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Samtredia Municipality.svg": {
+   "title": "File:Flag of Samtredia Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Flag_of_Samtredia_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Gaeser"
+  },
+  "Flag of Senaki Municipality.svg": {
+   "title": "File:Flag of Senaki Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Senaki_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Shuakhevi Municipality.svg": {
+   "title": "File:Flag of Shuakhevi Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Flag_of_Shuakhevi_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Giorgi13 , David1010"
+  },
+  "Flag of Sighnaghi Municipality.svg": {
+   "title": "File:Flag of Sighnaghi Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Flag_of_Sighnaghi_Municipality.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Giorgi13 , David1010"
+  },
+  "Flag of Tianeti Municipality.svg": {
+   "title": "File:Flag of Tianeti Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Flag_of_Tianeti_Municipality.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Giorgi13 , David1010"
+  },
+  "Flag of Tkibuli Municipality.svg": {
+   "title": "File:Flag of Tkibuli Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Flag_of_Tkibuli_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Tsageri Municipality.svg": {
+   "title": "File:Flag of Tsageri Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Flag_of_Tsageri_Municipality.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Tsalenjikha Municipality.svg": {
+   "title": "File:Flag of Tsalenjikha Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Flag_of_Tsalenjikha_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Gaeser"
+  },
+  "Flag of Tsqaltubo Municipality.svg": {
+   "title": "File:Flag of Tsqaltubo Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Flag_of_Tsqaltubo_Municipality.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Vani Municipality.svg": {
+   "title": "File:Flag of Vani Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Flag_of_Vani_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "David1010"
+  },
+  "Flag of Zestafoni Municipality.svg": {
+   "title": "File:Flag of Zestafoni Municipality.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Flag_of_Zestafoni_Municipality.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Giorgi13 , David1010"
+  },
+  "Khoni District flag.jpg": {
+   "title": "File:Khoni District flag.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Khoni_District_flag.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "State Council of Heraldry"
+  },
+  "Ozurgebti district flag.jpg": {
+   "title": "File:Ozurgebti district flag.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Ozurgebti_district_flag.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "State Council of Heraldry"
+  },
+  "Terjola district flag.jpg": {
+   "title": "File:Terjola district flag.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Terjola_district_flag.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "State Council of Heraldry"
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "country": "mm",
+  "card": [
+    {
+      "ids": "^mm\\d{6}$",
+      "code": "MIMU code MMR{code}",
+      "source": [
+        "Myanmar Information Management Unit, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-mmr"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "af",
+  "card": [
+    {
+      "ids": "^af\\d{4}$",
+      "code": "geoBoundaries AFG ADM2 area {code}",
+      "source": [
+        "geoBoundaries AFG ADM2 – Afghanistan Information Management Services, Esri Disaster Response Program (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -132,7 +132,7 @@
    "wikidata": "Q179585",
    "via": "Wikidata (county and name)"
   },
-  "ro2537": {
+  "ro2538": {
    "name": "Sfântu Gheorghe",
    "kind": "municipality",
    "file": "flagmap/f/a75ec1f9c12d523a.webp",
@@ -142,18 +142,6 @@
    "licence": "Public domain",
    "author": "Mikovari",
    "wikidata": "Q202362",
-   "via": "Wikidata (county and name)"
-  },
-  "ro2742": {
-   "name": "Tălmaciu",
-   "kind": "municipality",
-   "file": "flagmap/f/7d3bb702d9f4b2e5.webp",
-   "w": 500,
-   "h": 318,
-   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Talmesh_before_1918.jpg",
-   "licence": "CC BY-SA 3.0",
-   "author": "Danes Stefan Puiu",
-   "wikidata": "Q679428",
    "via": "Wikidata (county and name)"
   },
   "ro2769": {
@@ -187,15 +175,6 @@
    ],
    "nonFree": false,
    "author": "Alex Danes"
-  },
-  "Flag of Talmesh before 1918.jpg": {
-   "title": "File:Flag of Talmesh before 1918.jpg",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Flag_of_Talmesh_before_1918.jpg",
-   "licences": [
-    "CC BY-SA 3.0"
-   ],
-   "nonFree": false,
-   "author": "Danes Stefan Puiu"
   },
   "ROU AB Alba Iulia Flag.png": {
    "title": "File:ROU AB Alba Iulia Flag.png",

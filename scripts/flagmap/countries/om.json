@@ -1,0 +1,66 @@
+{
+  "country": "om",
+  "status": "live",
+  "about": "Oman's 63 wilayats below its governorates: the National Centre for Statistics and Information's (2026), through OCHA's COD-AB on HDX (CC BY-IGO), each in the governorate most of its land lies in as the map draws them; flags by name in the country. (geoBoundaries' OMN ADM2 is published by direct permission, not under an open licence.)",
+  "level": {
+    "name": "Omani wilayats",
+    "kind": "municipality",
+    "key": "om/w/{parent}",
+    "id": "om{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/da87f54e-64bd-4cf4-bd31-3fc520f94609/resource/5c572f43-153f-4710-a043-71b7dd3ae9cd/download/omn_admin_boundaries.gdb.zip",
+      "layer": "omn_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 60
+    },
+    "code": {
+      "only": "^OM\\d{4}$",
+      "strip": "^OM"
+    },
+    "skip": [
+      ""
+    ],
+    "parent": {
+      "strip": "^OM-",
+      "overrides": {
+        "0801": "SH",
+        "0802": "SH",
+        "0906": "SS",
+        "1104": "WU"
+      },
+      "lenient": true
+    },
+    "expect": 63
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q842",
+      "langs": [
+        "en"
+      ],
+      "strip": "[- ](district|wilayat|province|khan|srok|municipality)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {
+      "om0101": "Flag of Muscat.svg"
+    },
+    "wrongWhy": {
+      "om0101": "the old flag of Muscat and Oman, not the wilayat's"
+    }
+  },
+  "card": [
+    {
+      "ids": "^om\\d{4}$",
+      "code": "COD-AB code OM{code}",
+      "source": [
+        "National Centre for Statistics and Information, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-omn"
+      ]
+    }
+  ]
+}

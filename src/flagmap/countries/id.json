@@ -1,0 +1,13 @@
+{
+  "country": "id",
+  "card": [
+    {
+      "ids": "^id\\d{4}$",
+      "code": "BPS code {code}",
+      "source": [
+        "Badan Pusat Statistik, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-idn"
+      ]
+    }
+  ]
+}

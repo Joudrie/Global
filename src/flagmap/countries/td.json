@@ -1,0 +1,13 @@
+{
+  "country": "td",
+  "card": [
+    {
+      "ids": "^td\\d{4}$",
+      "code": "geoBoundaries TCD ADM2 area {code}",
+      "source": [
+        "geoBoundaries TCD ADM2 – UNHCR Operational Data Portal (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

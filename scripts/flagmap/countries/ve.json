@@ -1,0 +1,198 @@
+{
+  "country": "ve",
+  "status": "live",
+  "about": "Venezuela's 335 municipalities below its states: INE's limits as OCHA's COD-AB has them (CC BY 3.0 IGO), with their INE codes; the Capital District, La Guaira and the Federal Dependencies are each a single area, as the map draws them already; flags by state and name on Wikidata.",
+  "level": {
+    "name": "Venezuelan municipalities",
+    "kind": "municipality",
+    "key": "ve/m/{parent}",
+    "id": "ve{code}",
+    "budget": 240,
+    "detail": 0.8,
+    "expect": 333,
+    "source": {
+      "type": "geojson",
+      "url": "https://data.humdata.org/dataset/5b141d29-534f-4f01-a0bc-41e2f375d925/resource/3ca48332-3a9f-4ef1-a76a-c84c5273407e/download/ven_admin_boundaries.geojson.zip",
+      "member": "ven_admin2.geojson",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 330
+    },
+    "code": {
+      "only": "^VE\\d{4}$",
+      "strip": "^VE"
+    },
+    "parent": {
+      "slice": [
+        0,
+        2
+      ],
+      "ids": {
+        "01": "VE-A",
+        "02": "VE-Z",
+        "03": "VE-B",
+        "04": "VE-C",
+        "05": "VE-D",
+        "06": "VE-E",
+        "07": "VE-F",
+        "08": "VE-G",
+        "09": "VE-H",
+        "10": "VE-Y",
+        "11": "VE-I",
+        "12": "VE-J",
+        "13": "VE-K",
+        "14": "VE-L",
+        "15": "VE-M",
+        "16": "VE-N",
+        "17": "VE-O",
+        "18": "VE-P",
+        "19": "VE-R",
+        "20": "VE-S",
+        "21": "VE-T",
+        "22": "VE-U",
+        "23": "VE-V",
+        "24": "VE-X",
+        "25": "VE-W"
+      }
+    },
+    "accents": {
+      "strip": "^municipio\\s+",
+      "names": {
+        "0320": "Sir Arthur McGregor",
+        "0508": "Mario Briceño Iragorry",
+        "1410": "Julio César Salas",
+        "1611": "Santa Bárbara",
+        "1806": "Monseñor José Vicente de Unda",
+        "2107": "José Felipe Márquez Cañizalez",
+        "2308": "Jesús María Semprún",
+        "2311": "Machiques de Perijá"
+      }
+    },
+    "islands": {
+      "minArea": 0.0002,
+      "neighbours": [
+        "co",
+        "br",
+        "gy"
+      ]
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q3327920"
+      ],
+      "in": "P131+",
+      "lang": "es",
+      "strip": "^(municipio\\s+)?(autonomo\\s+)?",
+      "parentItems": {
+        "01": "Q492791",
+        "02": "Q170453",
+        "03": "Q190922",
+        "04": "Q41146",
+        "05": "Q190687",
+        "06": "Q43271",
+        "07": "Q191164",
+        "08": "Q191186",
+        "09": "Q205460",
+        "10": "Q201137",
+        "11": "Q202071",
+        "12": "Q202075",
+        "13": "Q205796",
+        "14": "Q165582",
+        "15": "Q191174",
+        "16": "Q205776",
+        "17": "Q204876",
+        "18": "Q205784",
+        "19": "Q205824",
+        "20": "Q41144",
+        "21": "Q202068",
+        "22": "Q201121",
+        "23": "Q43269",
+        "24": "Q205843",
+        "25": "Q130343"
+      },
+      "aliases": {
+        "0304": "Q2673928",
+        "0305": "Q1817681",
+        "0308": "Q2173884",
+        "0309": "Q2461440",
+        "0310": "Q2545115",
+        "0312": "Q428957",
+        "0313": "Q2674106",
+        "0315": "Q2673296",
+        "0320": "Q585676",
+        "0321": "Q2023615",
+        "0504": "Q2251237",
+        "0505": "Q3120448",
+        "0506": "Q2049377",
+        "0508": "Q2536391",
+        "0511": "Q2226100",
+        "0516": "Q2259169",
+        "0517": "Q2843795",
+        "0518": "Q1864734",
+        "0601": "Q704971",
+        "0602": "Q2673923",
+        "0607": "Q2061267",
+        "0705": "Q2224320",
+        "0707": "Q1651292",
+        "0805": "Q1710527",
+        "0905": "Q1869244",
+        "0908": "Q3471383",
+        "1116": "Q507132",
+        "1204": "Q639423",
+        "1205": "Q1454811",
+        "1209": "Q968095",
+        "1211": "Q1581038",
+        "1212": "Q1581132",
+        "1213": "Q1581067",
+        "1214": "Q1581813",
+        "1215": "Q431008",
+        "1410": "Q2105291",
+        "1510": "Q1090454",
+        "1518": "Q2520836",
+        "1611": "Q3472583",
+        "1806": "Q2479642",
+        "2002": "Q388004",
+        "2008": "Q3071840",
+        "2013": "Q2797691",
+        "2020": "Q2627020",
+        "2021": "Q1833236",
+        "2022": "Q2181367",
+        "2107": "Q2263307",
+        "2206": "Q1968614",
+        "2306": "Q2262088",
+        "2307": "Q2148353",
+        "2308": "Q950989",
+        "2309": "Q2096987",
+        "2311": "Q2218644",
+        "2315": "Q2593210"
+      },
+      "unmatched": 0,
+      "via": "Wikidata (state and name)"
+    },
+    "wrong": {
+      "ve0812": "Bandera Municipio San Diego Carabobo.png",
+      "ve1125": "Bandera Municipio Zamora (Estado Falcón).jpg",
+      "ve2002": "Bandera del municipio antonio romulo costa del estado tachira.jpg"
+    },
+    "wrongWhy": {
+      "ve0812": "lettered with its name",
+      "ve1125": "a picture of the flag waving, not the flag",
+      "ve2002": "the flag drawn small on a white sheet"
+    }
+  },
+  "card": [
+    {
+      "ids": "^ve\\d{4}$",
+      "code": "INE code {code}",
+      "source": [
+        "INE Venezuela, via OCHA COD-AB (adapted) · CC BY 3.0 IGO",
+        "https://data.humdata.org/dataset/cod-ab-ven"
+      ]
+    }
+  ]
+}

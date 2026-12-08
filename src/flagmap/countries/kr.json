@@ -1,0 +1,13 @@
+{
+  "country": "kr",
+  "card": [
+    {
+      "ids": "^kr\\d{5}$",
+      "code": "Administrative code {code}",
+      "source": [
+        "gisdeveloper.co.kr, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-kor"
+      ]
+    }
+  ]
+}
