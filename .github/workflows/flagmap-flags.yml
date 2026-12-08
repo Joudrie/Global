@@ -12,6 +12,15 @@
 # re-encodes the downloaded flags as WebP (webp.py); they install the libraries
 # pinned in scripts/flagmap/requirements.txt themselves. Run it by hand ("Run
 # workflow"); it pushes a branch flagmap-flags-<run> to merge.
+#
+# The map's data below the first level lives in the four region repos
+# (Joudrie/globalio-map-<region>: scripts/flagmap/regions.mjs): they're cloned
+# first, so nothing is downloaded twice, and the run's data is split into them
+# again at the end (publish-regions.mjs). With a FLAGMAP_REGIONS_TOKEN secret (a
+# fine-grained token with Contents: write on those four repos) it publishes
+# them itself; without one it uploads the whole working copy as the artifact
+# "flagmap-data": replace public/flagmap/geo/ and f/ with it, then run
+# publish-regions.mjs --push (see CLAUDE.md, "Flag Map data").
 name: Fetch Flag Map flags
 on:
   workflow_dispatch:
@@ -24,6 +33,7 @@ jobs:
     env:
       # Statistics Canada's, Brazil's and Switzerland's municipalities are big.
       NODE_OPTIONS: --max-old-space-size=6144
+      HAS_REGIONS_TOKEN: ${{ secrets.FLAGMAP_REGIONS_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,6 +44,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm ci --no-audit --no-fund
+      - name: Clone the region repos and fill public/flagmap/ from them
+        run: |
+          for r in americas europe asia africa-oceania; do git clone -q --depth 1 "https://github.com/Joudrie/globalio-map-$r" "../globalio-map-$r"; done
+          node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/publish-regions.mjs --pull
       - name: Download flags (re-runs until nothing is left)
         run: |
           for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -44,6 +58,9 @@ jobs:
           grep -c "not downloaded yet" run.log || true
           rm -f run.log
       - run: node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/geo.mjs
+      - run: node scripts/flagmap/codex.mjs
+      - name: Split the data into the region repos
+        run: node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/publish-regions.mjs
       - name: Push a branch with the flags
         run: |
           git config user.name "github-actions[bot]"
@@ -52,3 +69,23 @@ jobs:
           git add -A scripts/flagmap public/flagmap src
           git commit -m "Flag Map: flags and boundaries fetched on a GitHub runner" || exit 0
           git push origin "flagmap-flags-${GITHUB_RUN_ID}"
+      - name: Publish the region repos
+        if: env.HAS_REGIONS_TOKEN == 'true'
+        env:
+          TOKEN: ${{ secrets.FLAGMAP_REGIONS_TOKEN }}
+        run: |
+          for r in americas europe asia africa-oceania; do
+            git -C "../globalio-map-$r" config user.name "github-actions[bot]"
+            git -C "../globalio-map-$r" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "../globalio-map-$r" remote set-url origin "https://x-access-token:${TOKEN}@github.com/Joudrie/globalio-map-$r.git"
+          done
+          node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/publish-regions.mjs --push
+      - name: Keep the data for publishing by hand
+        if: env.HAS_REGIONS_TOKEN != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: flagmap-data
+          path: |
+            public/flagmap/geo
+            public/flagmap/f
+          retention-days: 14

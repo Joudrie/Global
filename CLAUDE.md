@@ -48,6 +48,28 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
 - **Never use Netlify again** (the old "Deploy to Netlify" workflow is gone). Its free credits ran out
   on a team shared with a friend ("flexyn"); a stray deploy could take the old site offline.
 
+## Flag Map data
+
+- Only Flag Map's first level ships with the app: `public/flagmap/geo/countries.json`, the flags it
+  shows (`public/flagmap/f/`, force-tracked) and `public/flagmap/codex/`. Every deeper level and its
+  flags are on four GitHub Pages repos, one per region: Joudrie/globalio-map-americas, -europe, -asia,
+  -africa-oceania, served at `https://joudrie.github.io/globalio-map-<region>/flagmap/…` (test site and
+  globalio.app alike). A level goes to its country's region; `src/flagmap/dataUrl.ts` is the one place
+  that says where a file is (add a new country code or level prefix there).
+- `public/flagmap/geo/` and `f/` are the pipeline's working copy (gitignored but for the first level);
+  the build leaves the rest out of dist/. Never commit other Flag Map files to this repo.
+- Clone the region repos next to this one (`../globalio-map-<region>`, or set `FLAGMAP_REGIONS_DIR`).
+  Then `flags.mjs`/`geo.mjs` fill a fresh working copy from them, `npm run dev` serves them locally,
+  and the data tests run (in CI, without them, those tests skip).
+- After changing the data (flags.mjs, geo.mjs, codex.mjs): run
+  `node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/flagmap/publish-regions.mjs --push`.
+  It splits the working copy into the region checkouts and publishes each as one parentless commit,
+  force-pushed (so old files never pile up), and keeps git here tracking only the first level's files.
+  `--check` only reports, no option syncs without pushing, `--pull` refills the working copy. Push the
+  regions before merging the app change that needs them.
+- Size: each region refuses above 950 MB (warns above 800 MB), as `scripts/check-dist-size.mjs` does
+  for dist/. When a region nears that, split it (another repo, and a region in dataUrl.ts).
+
 ## What's new
 
 - Every change that players will notice gets an entry at the top of `src/data/changelog.ts`.

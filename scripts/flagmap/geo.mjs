@@ -92,6 +92,10 @@ import polylabel from 'polylabel'
 import { ROOT, CACHE, MANIFEST, GEO_DIR, TOWN_STATES, STATE_FIPS, NE, censusFile, statcanFeatures, naturalEarth, ibgeStates, ibgeMesh, ibgeMunicipalities, cbsLayer, swissTerritories, hdxFile, japanFiles, readShapefile, python, imageSize } from './common.mjs'
 import { flagPlacement, flagPatches, landmassGroups, licenceOf, equalEarth, ringBox } from './match.mjs'
 import { UNITS, NATIONAL, worldAdmin1, RENAMED, APP_CODE } from './world.mjs'
+import { ensureWorkData } from './regions.mjs'
+
+// A fresh checkout has only the first level here: the rest comes from the region checkouts (regions.mjs).
+ensureWorkData()
 
 const r4 = v => Math.round(v * 1e4) / 1e4
 async function readShp(base) {

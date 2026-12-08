@@ -26,7 +26,6 @@ import { REGION_ORDER, REGION_ICONS, RegionHeader, OpenAllPill, FlagThumb, NoFla
 /** Rows drawn at once: long lists (Minas Gerais' 853 municipalities) grow as they're scrolled. */
 const BATCH = 100
 const FLAG_BY_ID = new Map(FLAGS.map(f => [f.code.toLowerCase(), f]))
-const url = (file: string) => import.meta.env.BASE_URL + file
 
 /** The section's counts, once (a small file): for the rows' "N flags · N places". */
 function useIndex(): TownIndex | null {
@@ -188,7 +187,7 @@ function PlaceRow({ place: p, levelKey, path, trail, sub, counts, color, open, o
       <button onClick={onToggle} aria-expanded={open}
         className="geo-tap w-full flex items-center gap-3 px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
         style={{ background: open ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-        {p.flag ? <FlagThumb src={url(p.flag)} /> : <NoFlagThumb />}
+        {p.src ? <FlagThumb src={p.src} /> : <NoFlagThumb />}
         <div className="flex-1 min-w-0">
           {/* Long names wrap ("Saint-Jean-sur-Richelieu"), never cut off. */}
           <div className="font-semibold text-sm" style={{ color: T.text, lineHeight: 1.25, overflowWrap: 'break-word' }}>{p.name}</div>
@@ -234,8 +233,8 @@ function PlaceDetail({ place, levelKey, path, trail, color, onOpenFlagMap }: {
   return (
     <div className="carto-slide-up" style={{ margin: '6px 0 10px', padding: 14, borderRadius: 14, background: T.surfaceHi, border: `1px solid ${tint(color, 0.22)}` }}>
       <div className="rounded-xl overflow-hidden mb-3" style={{ border: `1px ${p.flag && !err ? 'solid' : 'dashed'} ${T.line}`, background: T.surface }}>
-        {p.flag && !err
-          ? <img src={url(p.flag)} alt={t('Flag of {place}', { place: p.name })} onError={() => setErr(true)}
+        {p.src && !err
+          ? <img src={p.src} alt={t('Flag of {place}', { place: p.name })} onError={() => setErr(true)}
               style={{ width: '100%', height: 180, objectFit: 'contain', display: 'block', padding: 12, boxSizing: 'border-box' }} />
           : <div style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.dim, fontSize: 12 }}>{t('No flag on record')}</div>}
       </div>
@@ -259,7 +258,7 @@ function PlaceDetail({ place, levelKey, path, trail, color, onOpenFlagMap }: {
         className="text-xs" style={{ ...link, display: 'inline-flex', alignItems: 'center', minHeight: 44, textDecoration: 'underline', textUnderlineOffset: 3 }}>
         {t('Show on Flag Map')}
       </a>
-      {p.flag && <div><RemixButton url={url(p.flag)} name={p.name} style={{ marginTop: 4 }} /></div>}
+      {p.src && <div><RemixButton url={p.src} name={p.name} style={{ marginTop: 4 }} /></div>}
     </div>
   )
 }

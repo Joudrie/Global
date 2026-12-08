@@ -12,7 +12,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const DIR = path.join(ROOT, 'scripts/flagmap')
 export const CACHE = path.join(DIR, '.cache')             // downloads (gitignored)
 export const MANIFEST = path.join(DIR, 'flags.json')       // every flag we host: source, licence, size
-export const PUBLIC = path.join(ROOT, 'public/flagmap')
+export const PUBLIC = path.join(ROOT, 'public/flagmap')  // the working copy: only the first level ships here, the rest is on the region sites (regions.mjs)
 export const FLAG_DIR = path.join(PUBLIC, 'f')             // the downloaded flags
 export const GEO_DIR = path.join(PUBLIC, 'geo')            // the map's TopoJSON files
 
