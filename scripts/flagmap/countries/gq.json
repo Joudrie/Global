@@ -1,0 +1,63 @@
+{
+  "country": "gq",
+  "status": "live",
+  "about": "GQ's 28 ADM2 areas below its first level, from geoBoundaries GNQ-ADM2-11065452 (World Resources Institute, Congo Forest Basin Atlas; Creative Commons Attribution 4.0 International (CC BY 4.0); 2013), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "gq ADM2",
+    "kind": "municipality",
+    "key": "gq/d/{parent}",
+    "id": "gq{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "GNQ",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^GQ-?"
+    },
+    "case": {
+      "lang": "es",
+      "small": [
+        "de",
+        "del",
+        "la"
+      ]
+    },
+    "expect": 27
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q983",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {
+      "gq0018": "Former Flag of Santa Isabella City.svg"
+    },
+    "wrongWhy": {
+      "gq0018": "Santa Isabel's former colonial flag"
+    }
+  },
+  "card": [
+    {
+      "ids": "^gq\\d{4}$",
+      "code": "geoBoundaries GNQ ADM2 area {code}",
+      "source": [
+        "geoBoundaries GNQ ADM2 – World Resources Institute, Congo Forest Basin Atlas (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

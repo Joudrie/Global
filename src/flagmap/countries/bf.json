@@ -1,0 +1,13 @@
+{
+  "country": "bf",
+  "card": [
+    {
+      "ids": "^bf\\d{4}$",
+      "code": "geoBoundaries BFA ADM2 area {code}",
+      "source": [
+        "geoBoundaries BFA ADM2 – World Bank (adapted) · Creative Commons Attribution 4.0 (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1870,7 +1870,7 @@ export const GAME_GUIDES = {
       'Which flags count as striped is worked out from the images themselves, and the same rules apply from a country down to a parish.',
     ],
     ['How deep each country goes',
-      'Most countries stop at their first level, like India\'s 28 states and 8 union territories or Kenya\'s 47 counties. These go deeper, with the counts the map holds today:',
+      'Most countries stop at their first level, like India\'s 28 states and 8 union territories or Egypt\'s 27 governorates. These go deeper, with the counts the map holds today:',
       [
         'United States: 50 states and DC, 3,143 counties (252 with flags) and 33,541 towns, cities, townships and villages (861 flagged). Where townships govern, as in New England and the Midwest, a county opens to them; elsewhere to its incorporated places, the unincorporated rest left plain.',
         'Canada: 13 provinces and territories, 293 census divisions and 5,159 census subdivisions; 173 flags, most in Quebec and Ontario.',
@@ -1892,6 +1892,7 @@ export const GAME_GUIDES = {
         'Estonia: 15 counties and 78 municipalities, 76 with a flag.',
         'Latvia: the 119 municipalities from before the 2021 reform, then 589 parishes and towns, 68 flagged, most of them towns.',
         'Lithuania: 10 counties and 60 municipalities, 33 with a flag.',
+        'Africa: 36 countries open from their regions, provinces and states to 3,898 districts, from Nigeria\'s 774 local government areas and Kenya\'s 290 constituencies to São Tomé\'s six districts; only 9 fly a flag, among them Kumasi, Harare and Lubumbashi.',
         'Two levels: Japan (1,741 municipalities, 1,655 flags), Brazil (5,569, 3,997 flags), Switzerland (2,113 communes), the Netherlands (342, all flagged), Italy\'s and the Philippines\' provinces, Morocco, Sri Lanka, Iraqi Kurdistan and the Marshall Islands\' atolls.',
       ],
     ],

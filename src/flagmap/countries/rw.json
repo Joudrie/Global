@@ -1,0 +1,13 @@
+{
+  "country": "rw",
+  "card": [
+    {
+      "ids": "^rw\\d{4}$",
+      "code": "geoBoundaries RWA ADM2 area {code}",
+      "source": [
+        "geoBoundaries RWA ADM2 – Open Data Rwanda (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

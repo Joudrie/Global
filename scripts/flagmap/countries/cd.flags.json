@@ -1,0 +1,27 @@
+{
+ "flags": {
+  "cd0117": {
+   "name": "Lubumbashi",
+   "kind": "municipality",
+   "file": "flagmap/f/b8f6dae7eb9ca101.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lubumbashi.svg",
+   "licence": "Public domain",
+   "author": "Orionist",
+   "wikidata": "Q187593",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Flag of Lubumbashi.svg": {
+   "title": "File:Flag of Lubumbashi.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Flag_of_Lubumbashi.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Orionist"
+  }
+ }
+}

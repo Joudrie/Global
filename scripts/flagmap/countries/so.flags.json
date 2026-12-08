@@ -1,0 +1,48 @@
+{
+ "flags": {
+  "so0023": {
+   "name": "Berbera",
+   "kind": "municipality",
+   "file": "flagmap/f/7df860e469bde6b5.webp",
+   "w": 500,
+   "h": 288,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Berbera.svg",
+   "licence": "Public domain",
+   "author": "Mrmw , Siirski",
+   "wikidata": "Q191718",
+   "via": "Wikidata (country and name)"
+  },
+  "so0026": {
+   "name": "Borama",
+   "kind": "municipality",
+   "file": "flagmap/f/d1b69023376c4fb8.webp",
+   "w": 500,
+   "h": 330,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Borama.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Siirski",
+   "wikidata": "Q893092",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Flag of Berbera.svg": {
+   "title": "File:Flag of Berbera.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Flag_of_Berbera.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mrmw , Siirski"
+  },
+  "Flag of Borama.svg": {
+   "title": "File:Flag of Borama.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Flag_of_Borama.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Siirski"
+  }
+ }
+}

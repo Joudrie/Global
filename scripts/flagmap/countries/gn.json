@@ -1,0 +1,50 @@
+{
+  "country": "gn",
+  "status": "live",
+  "about": "GN's 34 ADM2 areas below its first level, from geoBoundaries GIN-ADM2-49546643 (World Food Programme, OCHA ROWCA; Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO); 2017), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "gn ADM2",
+    "kind": "municipality",
+    "key": "gn/d/{parent}",
+    "id": "gn{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "GIN",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^GN-?"
+    },
+    "expect": 33
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q1006",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^gn\\d{4}$",
+      "code": "geoBoundaries GIN ADM2 area {code}",
+      "source": [
+        "geoBoundaries GIN ADM2 – World Food Programme, OCHA ROWCA (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

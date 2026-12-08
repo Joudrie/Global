@@ -1,0 +1,50 @@
+{
+  "country": "mr",
+  "status": "live",
+  "about": "MR's 57 ADM2 areas below its first level, from geoBoundaries MRT-ADM2-47542326 (World Food Programme, OCHA ROWCA; Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO); 2020), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "mr ADM2",
+    "kind": "municipality",
+    "key": "mr/d/{parent}",
+    "id": "mr{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "MRT",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^MR-?"
+    },
+    "expect": 57
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q1025",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^mr\\d{4}$",
+      "code": "geoBoundaries MRT ADM2 area {code}",
+      "source": [
+        "geoBoundaries MRT ADM2 – World Food Programme, OCHA ROWCA (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

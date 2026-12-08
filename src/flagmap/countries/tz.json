@@ -1,0 +1,13 @@
+{
+  "country": "tz",
+  "card": [
+    {
+      "ids": "^tz\\d{4}$",
+      "code": "geoBoundaries TZA ADM2 area {code}",
+      "source": [
+        "geoBoundaries TZA ADM2 – Tanzania National Bureau of Statistics / UN OCHA ROSA, OCHA ROSA (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

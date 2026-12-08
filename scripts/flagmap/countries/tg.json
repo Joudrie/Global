@@ -1,0 +1,50 @@
+{
+  "country": "tg",
+  "status": "live",
+  "about": "TG's 37 ADM2 areas below its first level, from geoBoundaries TGO-ADM2-56601680 (OpenStreetMap, Wambacher; Creative Commons Attribution-ShareAlike 2.0; 2017), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "tg ADM2",
+    "kind": "municipality",
+    "key": "tg/d/{parent}",
+    "id": "tg{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "TGO",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^TG-?"
+    },
+    "expect": 37
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q945",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^tg\\d{4}$",
+      "code": "geoBoundaries TGO ADM2 area {code}",
+      "source": [
+        "geoBoundaries TGO ADM2 – OpenStreetMap, Wambacher (adapted) · Creative Commons Attribution-ShareAlike 2.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

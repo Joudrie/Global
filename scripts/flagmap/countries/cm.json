@@ -1,0 +1,51 @@
+{
+  "country": "cm",
+  "status": "live",
+  "about": "CM's 60 ADM2 areas below its first level, from geoBoundaries CMR-ADM2-32672807 (Open Africa; Creative Commons Attribution 4.0 International (CC BY 4.0); 2016), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "cm ADM2",
+    "kind": "municipality",
+    "key": "cm/d/{parent}",
+    "id": "cm{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "CMR",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4,
+      "byName": true
+    },
+    "parent": {
+      "strip": "^CM-?"
+    },
+    "expect": 58
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q1009",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^cm\\d{4}$",
+      "code": "geoBoundaries CMR ADM2 area {code}",
+      "source": [
+        "geoBoundaries CMR ADM2 – Open Africa (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

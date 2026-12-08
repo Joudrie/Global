@@ -1,0 +1,50 @@
+{
+  "country": "ke",
+  "status": "live",
+  "about": "KE's 290 ADM2 areas below its first level, from geoBoundaries KEN-ADM2-3690345 (IEBC, OCHA ROSEA; Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO); 2020), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "ke ADM2",
+    "kind": "municipality",
+    "key": "ke/d/{parent}",
+    "id": "ke{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "KEN",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^KE-?"
+    },
+    "expect": 290
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q114",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^ke\\d{4}$",
+      "code": "geoBoundaries KEN ADM2 area {code}",
+      "source": [
+        "geoBoundaries KEN ADM2 – IEBC, OCHA ROSEA (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

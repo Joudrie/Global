@@ -1,0 +1,13 @@
+{
+  "country": "lr",
+  "card": [
+    {
+      "ids": "^lr\\d{4}$",
+      "code": "geoBoundaries LBR ADM2 area {code}",
+      "source": [
+        "geoBoundaries LBR ADM2 – UNMIL, OCHA ROWCA (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

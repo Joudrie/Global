@@ -1,0 +1,13 @@
+{
+  "country": "sz",
+  "card": [
+    {
+      "ids": "^sz\\d{4}$",
+      "code": "geoBoundaries SWZ ADM2 area {code}",
+      "source": [
+        "geoBoundaries SWZ ADM2 – OpenStreetMap, Wambacher (adapted) · Open Data Commons Open Database License 1.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

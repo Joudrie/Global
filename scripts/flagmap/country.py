@@ -39,6 +39,7 @@ from shapely.geometry import shape, mapping
 
 SPECK = 1e-9  # square degrees (about 10 m²): crumbs the cut leaves are dropped
 STEP = 0.004  # degrees (about 400 m): the spacing of border points the Voronoi split goes by
+NEAR = 0.25  # degrees (about 25 km): how far off the map's coast an island area may lie and still go to the nearest parent
 
 
 def polys(g):
@@ -77,12 +78,18 @@ def fit_level(members_file, parents_file, options_file, out_file):
         parent_of[code] = f['properties'].get('parent')
     print(f'country: {len(areas)} areas from the source', flush=True)
 
-    # Where the source gives no parent: the parent most of its land lies in.
+    # Where the source gives no parent: the parent most of its land lies in, or,
+    # for an island off a coast the map draws coarsely (Mombasa Island, Corisco),
+    # the nearest one within NEAR degrees.
+    placed_near = set()
     for code, g in areas.items():
         if parent_of[code] is None:
             best = max(parents, key=lambda p: shapely.intersection(g, parents[p]).area)
             if shapely.intersection(g, parents[best]).area <= 0:
-                raise SystemExit(f'country: {code} lies in none of the parents')
+                best = min(parents, key=lambda p: g.distance(parents[p]))
+                if g.distance(parents[best]) > NEAR:
+                    raise SystemExit(f'country: {code} lies in none of the parents')
+                placed_near.add(code)
             parent_of[code] = best
         elif parent_of[code] not in parents:
             raise SystemExit(f'country: {code}: no parent {parent_of[code]} on the map')
@@ -106,10 +113,16 @@ def fit_level(members_file, parents_file, options_file, out_file):
     # the map draws of it (a source that counts its sea, as Sweden's RegSO does,
     # would fail a coastal area otherwise); an area the map draws no land of (an
     # island its outline leaves out: Öckerö) is taken at its code's word.
+    # (Not for one placed by its land or nearness above: a coastal area mostly off
+    # the map's coarse coast is still in the parent it lies most in.)
     for code, g in areas.items():
+        if code in placed_near:
+            continue
         land = shapely.intersection(g, outline).area
         if land > 0 and shapely.intersection(g, parents[parent_of[code]]).area < 0.2 * land:
             best = max(parents, key=lambda d: shapely.intersection(g, parents[d]).area)
+            if best == parent_of[code]:
+                continue
             raise SystemExit(f'country: {code} lies in {ids[best]}, not {ids[parent_of[code]]}')
 
     def island(p):
