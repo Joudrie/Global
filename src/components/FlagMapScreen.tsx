@@ -305,6 +305,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^at\d{3}$/.test(card.id) ? `Bezirkskennziffer ${card.id.slice(2)}`
     : /^at\d{5}$/.test(card.id) ? `Gemeindekennziffer ${card.id.slice(2)}`
     : /^co\d{5}$/.test(card.id) ? `DANE code ${card.id.slice(2)}`
+    : /^pt\d{4}([0-9A-Z]{2})?$/.test(card.id) ? `INE code ${card.id.slice(2)}`
     : /^ar\d{5}$/.test(card.id) ? `INDEC code ${card.id.slice(2)}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
     : ["xi", "xd", "xb", "xg", "xj", "xs"].includes(card.id) ? `Flag Map area ${card.id}`
@@ -328,6 +329,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // The IGN's (CC BY 4.0, Spain's municipalities) ask for "© Instituto Geográfico Nacional" (scripts/flagmap/spain.mjs).
   // IGN France's (Licence Ouverte 2.0, for France's communes) the source and the
   // date of the edition (scripts/flagmap/common.mjs → AE_EDITION).
+  // DGT's CAOP (CC BY 4.0, Portugal's municipalities and parishes) the source and its edition (scripts/flagmap/portugal.mjs).
   // Statistik Austria's (CC BY 4.0, Austria's districts and municipalities) the
   // source, as its terms word it (scripts/flagmap/austria.mjs → AT_STAND).
   // GUGiK's PRG (open data, for Poland's powiaty and gminy) is credited by its
@@ -355,6 +357,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^co(91(263|405|407|430|460|530|536|669|798)|9488[3-8]|97(511|777|889))$/.test(card.id) ? ["DANE – Marco Geoestadístico Nacional, via geoBoundaries (adapted) · CC BY 4.0", "https://www.geoboundaries.org/countryDownloads.html"]
     : /^ar\d/.test(card.id) ? ["IGN Argentina – Departamentos de la República Argentina (adapted)", "https://www.ign.gob.ar/NuestrasActividades/InformacionGeoespacial/CapasSIG"]
     : /^co\d/.test(card.id) ? ["IGAC – Límites de entidades territoriales (adapted) · CC BY 4.0", "https://mapas2.igac.gov.co/server/rest/services/limites/limites/MapServer"]
+    : /^pt\d/.test(card.id) ? ["© DGT – CAOP2025 · CC BY 4.0", "https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
     : ["Natural Earth", "https://www.naturalearthdata.com/"]
   return (

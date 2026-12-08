@@ -11,8 +11,16 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-12-08",
     title: "Flag Map: Argentina's departments and partidos",
     items: [
-      "Every Argentine province on Flag Map now opens to the level below: 527 departments, Buenos Aires Province's 135 partidos and the 15 comunas of the city of Buenos Aires, with their official names, from the maps of Argentina's Instituto Geográfico Nacional.",
+      "Every Argentine province on Flag Map now opens to the level below, 527 places in all with their official names, from the maps of Argentina's Instituto Geográfico Nacional: 377 departments, Buenos Aires Province's 135 partidos and the 15 comunas of the city of Buenos Aires.",
       "36 of them fly their own flag, among them La Matanza, La Plata, Quilmes, Bahía Blanca and Olavarría, Mendoza's San Rafael and General Alvear, and Santa Fe's General López.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: Portugal's municipalities and parishes",
+    items: [
+      "Every Portuguese district, the Azores and Madeira on Flag Map now open to their municipalities, all 308 of them, each in its own flag, and each municipality to its parishes: 3,259 in all, the ones restored in 2025 among them, from the official administrative map of Portugal (DGT's CAOP).",
+      "151 parishes fly their own flag too, among them many around Braga, Guimarães and Paços de Ferreira, and the Azores and Madeira now show their regional flags.",
     ],
   },
   {
