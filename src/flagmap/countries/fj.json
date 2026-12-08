@@ -1,0 +1,13 @@
+{
+  "country": "fj",
+  "card": [
+    {
+      "ids": "^fj\\d{4}$",
+      "code": "geoBoundaries FJI ADM2 area {code}",
+      "source": [
+        "geoBoundaries FJI ADM2 – pacificdata.org (adapted) · Creative Commons Attribution 4.0 (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

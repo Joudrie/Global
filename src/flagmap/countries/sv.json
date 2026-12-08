@@ -1,0 +1,12 @@
+{
+  "country": "sv",
+  "card": [
+    {
+      "ids": "^sv\\d{4}$",
+      "source": [
+        "geoBoundaries SLV ADM2 – geoBoundaries (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

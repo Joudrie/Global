@@ -1,0 +1,13 @@
+{
+  "country": "vu",
+  "card": [
+    {
+      "ids": "^vu\\d{4}$",
+      "code": "geoBoundaries VUT ADM2 area {code}",
+      "source": [
+        "geoBoundaries VUT ADM2 – PopGIS3 (adapted) · Creative Commons Attribution 4.0 (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}
