@@ -22,10 +22,13 @@
 // the comune's ISTAT code (P635), when they agree, only a current, not
 // deprecated one, of a place not dissolved. A comune's flag (its "bandiera")
 // comes before its gonfalone, the banner it hangs from a crossbar in
-// processions; a gonfalone is cut to its cloth (italy_crop.py: no crossbar,
-// cords, cockade, fringe or tails), or dropped if it can't be. Never a coat of
-// arms: a file named as arms ("Stemma", "coat of arms") is never taken, nor a
-// flag or gonfalone that is the arms on a plain white cloth (italy_crop.py).
+// processions. Only flags are kept: a picture drawn on a ground is cut to its
+// cloth (italy_crop.py: no staff, crossbar, cords or fringe), and a cloth
+// taller than it is wide, a gonfalone with its lettering, wreath and
+// scrollwork, is dropped, as is a flag lettered across ("COMUNE DI …":
+// match.mjs → WRONG_FLAG, found by eye). Never a coat of arms: a file named
+// as arms ("Stemma", "coat of arms") is never taken, nor a flag that is the
+// arms on a plain white cloth (italy_crop.py).
 //
 // FLAGMAP_ONLY=it: flags.mjs and geo.mjs rebuild only Italy's (its comuni's
 // flags; it/, the provinces' files a2/IT-* given each province's key to its
@@ -152,8 +155,8 @@ export async function itWanted({ sparql }) {
     if (!itemsOf.has(r.code)) itemsOf.set(r.code, new Set())
     itemsOf.get(r.code).add(r.item)
   }
-  // A file italy_crop.py dropped before (the arms on white, a gonfalone it can't
-  // cut: it-crops.json, by flags.mjs's name for the download) isn't fetched again.
+  // A file italy_crop.py dropped before (the arms on white, a gonfalone, one it
+  // can't cut: it-crops.json, by flags.mjs's name for the download) isn't fetched again.
   const crops = fs.existsSync(CROPS) ? JSON.parse(fs.readFileSync(CROPS, 'utf8')) : {}
   const dropped = file => crops[createHash('sha1').update(file).digest('hex').slice(0, 16) + '.webp']?.drop
   const wanted = []
@@ -167,10 +170,11 @@ export async function itWanted({ sparql }) {
   return wanted
 }
 
-/** Cuts each comune's gonfalone to its cloth, and drops the arms on white
- *  (italy_crop.py, by the boxes kept in scripts/flagmap/it-crops.json), after
- *  flags.mjs's downloads: `manifest` (flags.json's entries) is changed in
- *  place; a gonfalone cut says so in its credit. Returns the ids dropped, each with why. */
+/** Cuts each comune's flag to its cloth, and drops the arms on white and
+ *  every banner taller than it is wide, a gonfalone (italy_crop.py, by the
+ *  boxes and drops kept in scripts/flagmap/it-crops.json), after flags.mjs's
+ *  downloads: `manifest` (flags.json's entries) is changed in place; a flag
+ *  cut says so in its credit. Returns the ids dropped, each with why. */
 export function itCrop(manifest) {
   const work = path.join(CACHE, 'it-crop')
   fs.mkdirSync(work, { recursive: true })
@@ -179,6 +183,8 @@ export function itCrop(manifest) {
   fs.writeFileSync(path.join(work, 'in.json'), JSON.stringify(todo))
   python('italy_crop.py', path.join(work, 'in.json'), CROPS, path.join(work, 'out.json'))
   const out = JSON.parse(fs.readFileSync(path.join(work, 'out.json'), 'utf8'))
+  // (An SVG italy_crop.py doesn't read: a banner taller than it's wide is dropped here, as there.)
+  for (const [id, m] of Object.entries(manifest)) if (itOwns(id) && !out[id] && m.h > m.w) out[id] = { drop: 'a gonfalone: a banner taller than it is wide, not a flag' }
   const dropped = []
   for (const [id, c] of Object.entries(out)) {
     const m = manifest[id]

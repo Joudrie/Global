@@ -12,7 +12,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Flag Map: Italy's comuni",
     items: [
       "Every Italian province on Flag Map now opens to its comuni: all 7,896 of them, with their official names, from ISTAT's maps. The Aosta Valley, a region that is one province, opens straight to its 74 comuni.",
-      "1,407 comuni fly their own flag or gonfalone, the banner Italian towns carry on feast days, shown as its cloth: Rome, Milan, Naples, Turin, Palermo, Genoa, Florence, Bologna, Venice, Bari and many more.",
+      "554 comuni fly their own flag: Rome, Milan, Naples, Turin, Palermo, Genoa, Florence, Bologna, Venice, Bari and many more. Most Italian towns carry a gonfalone, a tall ceremonial banner, rather than a flag, so those show none.",
     ],
   },
   {

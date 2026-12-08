@@ -1853,7 +1853,6 @@ const FLAG_CHECKS = [
   ['BA', 'it072006', 'Bari', 'Flag of Bari.svg'],
   ['AO', 'it007003', 'Aosta', 'Flag of Aosta.svg'],
   ['BZ', 'it021008', 'Bolzano/Bozen', 'Flag of Bozen.svg'],
-  ['SS', 'it112001', 'Alghero', 'Alghero-Gonfalone.svg'],
 ]
 
 dataTest("Italy: its 20 regions, 109 provinces (and the Aosta Valley), then 7,896 comuni (ISTAT 2026), each in the file its province's key names", () => {
@@ -1910,9 +1909,11 @@ dataTest("Italy: its 20 regions, 109 provinces (and the Aosta Valley), then 7,89
     assert.equal(decodeURIComponent(MANIFEST[id].commons), 'https://commons.wikimedia.org/wiki/File:' + flag.replace(/ /g, '_'), `${name}'s flag`)
     assert.equal(p.f, MANIFEST[id].file, `${name}: its flag on the map`)
     assert.deepEqual(['https://commons.wikimedia.org/wiki/' + p.fc[0], p.fc[1]], [MANIFEST[id].commons, MANIFEST[id].licence], `${name}'s credit`)
-    if (/Gonfalone/.test(flag)) assert.match(MANIFEST[id].author, /\(cropped\)$|^cropped$/, `${name}: its gonfalone cut to its cloth, and the credit says so`)
   }
-  assert.notEqual(MANIFEST.it112001?.commons, 'https://commons.wikimedia.org/wiki/File:Flag_of_Catalonia.svg', "Alghero: never Catalonia's flag")
+  assert.equal(MANIFEST.it112001, undefined, "Alghero: never Catalonia's flag, and its gonfalone is no flag")
+  // Only flags: no gonfalone (a banner taller than it is wide), no flag lettered with its name.
+  for (const id of Object.keys(MANIFEST).filter(itOwns)) assert.ok(MANIFEST[id].w >= MANIFEST[id].h, `${id} ${MANIFEST[id].name}: a flag, not a gonfalone`)
+  for (const id of ['it001004', 'it009001', 'it058013', 'it082028']) assert.equal(MANIFEST[id], undefined, `${id}: a gonfalone, or lettered with its name`)
   for (const id of ['it014012', 'it014058']) assert.equal(MANIFEST[id], undefined, `${id}: the Valle San Giacomo's flag, not the comune's`)
   // The place card credits ISTAT.
   assert.match(read('src/components/FlagMapScreen.tsx'), /\/\^it\\d\{6\}\$\/\.test\(card\.id\) \? \["ISTAT – Limiti amministrativi 2026 \(adapted\) · CC BY 4\.0"/)

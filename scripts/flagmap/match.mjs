@@ -168,6 +168,86 @@ export const WRONG_FLAG = {
   it084004: 'Bivona-Bandiera.svg', // Bivona
   it086016: 'Regalbuto-Gonfalone.svg', // Regalbuto
   it103026: 'Crodo-Gonfalone.svg', // Crodo
+  // Italian comuni whose flag is lettered across with its name ("COMUNE DI …", "CITTÀ DI …"), a motto or a seal's ring, or is a logo (checked by eye):
+  it001035: 'Bricherasio-Bandiera.svg', // Bricherasio
+  it001090: 'Collegno-Bandiera.svg', // Collegno
+  it008004: 'Armo (Italia)-Bandiera.svg', // Armo
+  it008011: 'Camporosso-Bandiera.svg', // Camporosso
+  it008044: 'Pompeiana-Bandiera.svg', // Pompeiana
+  it008063: 'Vallecrosia al Mare-Bandiera.svg', // Vallecrosia
+  it008067: 'Villa Faraldi-Bandiera.svg', // Villa Faraldi
+  it009001: 'Alassio-Bandiera.svg', // Alassio
+  it009021: 'Castelvecchio di Rocca Barbena-Bandiera.svg', // Castelvecchio di Rocca Barbena
+  it009061: 'Toirano-Bandiera.svg', // Toirano
+  it010012: 'Casella (Italia)-Bandiera.svg', // Casella
+  it010016: 'Cicagna-Bandiera.svg', // Cicagna
+  it012003: 'Angera-Bandiera.svg', // Angera
+  it013062: 'Cavargna-Bandiera.svg', // Cavargna
+  it013161: 'Nesso (Italia)-Bandiera.svg', // Nesso
+  it014001: 'Albaredo per San Marco-Bandiera.svg', // Albaredo per San Marco
+  it015171: 'Peschiera Borromeo-Bandiera.svg', // Peschiera Borromeo
+  it019065: 'Paderno Ponchielli-Bandiera.svg', // Paderno Ponchielli
+  it022007: 'Avio-Bandiera.svg', // Avio
+  it022009: 'Baselga di Piné-Bandiera.svg', // Baselga di Pinè
+  it022059: 'Cinte Tesino-Bandiera.svg', // Cinte Tesino
+  it022176: 'Soraga di Fassa-Gonfalone.svg', // Soraga di Fassa
+  it023006: 'Bardolino-Bandiera.svg', // Bardolino
+  it023076: 'San Pietro in Cariano-Bandiera.svg', // San Pietro in Cariano
+  it026091: 'Villorba-Bandiera.svg', // Villorba
+  it027043: 'Gonfalon Vigonovo.svg', // Vigonovo
+  it028057: 'Montegrotto Terme-Bandiera.svg', // Montegrotto Terme
+  it028100: 'Vigonza-Bandiera.svg', // Vigonza
+  it032001: 'Duino-Aurisina-Bandiera.svg', // Duino Aurisina-Devin Nabrežina
+  it033005: 'Bobbio-Bandiera.svg', // Bobbio
+  it035017: 'Cavriago-Bandiera.svg', // Cavriago
+  it039008: 'Conselice-Bandiera.svg', // Conselice
+  it041001: 'Acqualagna-Bandiera.svg', // Acqualagna
+  it042033: 'Offagna-Bandiera.svg', // Offagna
+  it048001: 'Bagno a Ripoli-Bandiera.svg', // Bagno a Ripoli
+  it049012: 'Piombino-Bandiera.svg', // Piombino
+  it051017: 'Cortona-Bandiera.svg', // Cortona
+  it057002: 'Amatrice-Bandiera.svg', // Amatrice
+  it057053: 'Poggio Mirteto-Bandiera.svg', // Poggio Mirteto
+  it058013: 'Bracciano-Bandiera.svg', // Bracciano
+  it058018: 'Capena-Bandiera.svg', // Capena
+  it058019: 'Capranica Prenestina-Bandiera.svg', // Capranica Prenestina
+  it058036: 'Fiano Romano-Bandiera.svg', // Fiano Romano
+  it058043: 'Genzano di Roma-Bandiera.svg', // Genzano di Roma
+  it058048: 'Jenne-Bandiera.svg', // Jenne
+  it058059: 'Mentana-Bandiera.svg', // Mentana
+  it058093: 'Sacrofano-Bandiera.svg', // Sacrofano
+  it058111: 'Velletri-Bandiera.svg', // Velletri
+  it059027: 'Sermoneta-Bandiera (2021-).svg', // Sermoneta
+  it059028: 'Sezze-Bandiera.svg', // Sezze
+  it063001: 'Acerra-Bandiera.svg', // Acerra
+  it063024: 'Castellammare di Stabia-Bandiera.svg', // Castellammare di Stabia
+  it063034: 'Giugliano in Campania-Bandiera.svg', // Giugliano in Campania
+  it063037: 'Ischia-Bandiera.svg', // Ischia
+  it065003: 'Albanella-Bandiera.svg', // Albanella
+  it066032: 'Celano-Bandiera.svg', // Celano
+  it067017: 'Civitella del Tronto-Bandiera.svg', // Civitella del Tronto
+  it068012: "Città Sant'Angelo-Bandiera.svg", // Città Sant'Angelo
+  it069033: 'Fossacesia-Bandiera.svg', // Fossacesia
+  it069099: 'Flag of Vasto.svg', // Vasto
+  it072002: 'Adelfia-Bandiera2.svg', // Adelfia
+  it080038: 'Gioia Tauro-Bandiera.svg', // Gioia Tauro
+  it080063: 'Flag of Reggio Calabria.svg', // Reggio di Calabria
+  it082028: 'Cerda-Bandiera.svg', // Cerda
+  it082074: 'Trappeto-Bandiera.svg', // Trappeto
+  it083005: 'Barcellona Pozzo di Gotto-Bandiera.svg', // Barcellona Pozzo di Gotto
+  it086006: 'Catenanuova-Bandiera (with CoA).svg', // Catenanuova
+  it086014: 'Piazza Armerina-Bandiera.svg', // Piazza Armerina
+  it087049: 'Scordia-Bandiera.svg', // Scordia
+  it088006: 'Modica-Bandiera (var).svg', // Modica
+  it089001: 'Augusta-Bandiera.svg', // Augusta
+  it099002: 'Flag of Cattolica.svg', // Cattolica
+  it108011: 'Briosco-Bandiera.svg', // Briosco
+  it108043: 'Triuggio-Bandiera.svg', // Triuggio
+  it108049: 'Villasanta-Bandiera.svg', // Villasanta
+  it119009: 'Iglesias-Bandiera.svg', // Iglesias
+  it010046: 'Flag of Rapallo (de jure).svg', // Rapallo: lettered "RAPALLO" across
+  it066028: 'Giallo e Rosso.svg',                // Castel di Sangro: a generic yellow-and-red drawn as a bevelled button
+  it094021: 'Bianco e Verde.svg',                // Fornelli: a generic white-and-green drawn as a bevelled button
   fr31555: 'Flag of Midi-Pyrénées.svg',          // Toulouse: the former region's
   fr81206: 'Flag of Midi-Pyrénées.svg',          // Penne: the former region's
   fr09122: 'Flag of the County of Foix.svg',     // Foix: the old county's

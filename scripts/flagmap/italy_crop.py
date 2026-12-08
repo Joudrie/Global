@@ -10,8 +10,10 @@
 # files' CC BY-SA licences; flags.mjs keeps their credits and adds "cropped").
 # A flag (a "bandiera") drawn on a ground of its own is cut the same way, less
 # the cockade. One whose cloth can't be found (no transparent or plain ground)
-# is dropped, as is any whose cloth is the arms on plain white: a coat of arms,
-# not a flag.
+# is dropped, as is any whose cloth is the arms on plain white (a coat of arms,
+# not a flag), and any whose cloth is taller than it is wide: a gonfalone is a
+# ceremonial banner, its lettering, wreath and scrollwork drawn on it, and
+# looks nothing like a flag on the map. Only flags (bandiere) are kept.
 #
 # Run by flags.mjs (italy.mjs → itCrop) through common.mjs's python(), with the
 # pinned Pillow and NumPy, after the downloads and webp.py (portugal_crop.py
@@ -42,6 +44,9 @@ PUBLIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'p
 KEEP = 0.92     # a cloth smaller than this share of the picture is cut out of it
 COCKADE = 0.2  # the cockade and its ribbons hang over the head of a gonfalone's cloth: this share of its height
 INSET = 0.02    # the cloth's shaded edges and the cords' shadows: this share of its size, all round
+# A cloth taller than it's wide is a gonfalone, a ceremonial banner (its lettering, wreath,
+# scrollwork and fringe drawn on it), not a flag to glue onto the land: dropped.
+PORTRAIT = 'a gonfalone: a banner taller than it is wide, not a flag'
 WHITE = 0.7     # a cloth this much plain white round its middle, with arms in it, is the arms on white
 
 
@@ -142,7 +147,12 @@ def main():
                     why = crops[key]['drop'] = 'the arms on a plain white cloth'
                     del crops[key]['box']
             elif rec and rec.get('box') and size == [rec['box'][2] - rec['box'][0], rec['box'][3] - rec['box'][1]]:
-                out[item['id']] = {'file': src, 'w': size[0], 'h': size[1]}  # cut already (its original not kept here)
+                # (Cut already, its original not kept here.)
+                if size[1] > size[0]:
+                    crops[key] = {'drop': PORTRAIT, 'size': rec['size']}
+                    out[item['id']] = {'drop': PORTRAIT}
+                else:
+                    out[item['id']] = {'file': src, 'w': size[0], 'h': size[1]}
                 continue
             else:
                 a = np.asarray(im.convert('RGBA'))
@@ -155,6 +165,11 @@ def main():
                     crops[key] = {'drop': why, 'size': size} if why else {'box': [int(v) for v in box], 'size': size}
             if why:
                 out[item['id']] = {'drop': why}
+                continue
+            w, h = (box[2] - box[0], box[3] - box[1]) if box else size
+            if h > w:
+                crops[key] = {'drop': PORTRAIT, 'size': size}
+                out[item['id']] = {'drop': PORTRAIT}
                 continue
             if not box:
                 # (Cut before, kept whole now: the picture as downloaded goes back.)
