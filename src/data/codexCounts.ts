@@ -26,4 +26,4 @@ export const CODEX_COUNTS = {
  *  flashcard deck): Flag Map's places below the countries' first levels, and
  *  how many have a flag (scripts/flagmap/codex.mjs → deeperCounts; checked by
  *  scripts/flagmap.test.mjs). */
-export const LOCAL_COUNTS = { places: 66470, flags: 11240 }
+export const LOCAL_COUNTS = { places: 74600, flags: 15196 }

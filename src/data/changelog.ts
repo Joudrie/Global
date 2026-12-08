@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Spain's municipalities",
+    items: [
+      "Every Spanish province on Flag Map now opens to its municipalities, all 8,132 of them, with thousands in their own flags: Madrid, Barcelona, Valencia, Seville, Zaragoza, Málaga, Bilbao, Palma and villages across the country.",
+      "Communities that are one province, like Madrid, Navarre or the Balearic Islands, go straight to their municipalities. The boundaries come from Spain's Instituto Geográfico Nacional.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Mexico's municipalities",
     items: [
       "Every Mexican state on Flag Map now opens to its municipalities, and Mexico City to its 16 boroughs: all 2,478, with their official Spanish names, from INEGI's maps.",

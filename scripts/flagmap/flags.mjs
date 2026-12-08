@@ -11,7 +11,8 @@
 //    (P1585), ISO 3166-2 code (P300), CBS municipality code (P382), Swiss
 //    municipality code (P771), Japanese dantai code (P429), German municipality
 //    key (Amtlicher Gemeindeschlüssel, P439), German district key (P440), INEGI
-//    municipality ID (P3801) or INEGI locality ID (P1976), and for the
+//    municipality ID (P3801), INEGI locality ID (P1976) or Spanish INE
+//    municipality code (P772: spain.mjs), and for the
 //    flags of the Natural Earth first-level divisions of the map's countries
 //    (their `wikidataid`). Also the English names of Japan's municipalities
 //    (by P429), written to scripts/flagmap/names-jp.json for geo.mjs.
@@ -65,6 +66,8 @@
 // (Wikidata's Kreisschlüssel and Gemeindeschlüssel, BKG's VG250).
 // FLAGMAP_ONLY=mx likewise for Mexico's municipalities (Wikidata's INEGI
 // municipality and locality IDs, INEGI's Marco Geoestadístico).
+// FLAGMAP_ONLY=es likewise for Spain's municipalities (spain.mjs: Wikidata's
+// INE municipality codes, P772, and the IGN's municipalities).
 //
 // Safe to re-run, and meant to be: Wikimedia has throttled shared cloud
 // addresses (429 with Retry-After up to 10 minutes). Each run keeps what earlier ones
@@ -87,6 +90,7 @@ import { ASIA } from './asia.mjs'
 import { OCEANIA } from './oceania.mjs'
 import { wikipediaRows, commonsCategoryFiles } from './canada.mjs'
 import { ukWanted, ukOwns } from './uk.mjs'
+import { esWanted, esOwns } from './spain.mjs'
 import { germanDistrictName } from './germany.mjs'
 import { mexicanName } from './mexico.mjs'
 
@@ -108,7 +112,8 @@ const ONLY_US = process.env.FLAGMAP_ONLY === 'us'
 const ONLY_GB = process.env.FLAGMAP_ONLY === 'gb'
 const ONLY_DE = process.env.FLAGMAP_ONLY === 'de'
 const ONLY_MX = process.env.FLAGMAP_ONLY === 'mx'
-const ONLY = ONLY_US || ONLY_GB || ONLY_DE || ONLY_MX
+const ONLY_ES = process.env.FLAGMAP_ONLY === 'es'
+const ONLY = ONLY_US || ONLY_GB || ONLY_DE || ONLY_MX || ONLY_ES
 /** The kinds of flags.json's entries that are the United States' below its states. */
 const US_KINDS = ['county', 'town', 'place']
 /** flags.json's entries for Germany's districts ("de09162") and municipalities ("de09162000"). */
@@ -116,7 +121,7 @@ const isGerman = id => /^de\d/.test(id)
 /** flags.json's entries for Mexico's municipalities ("mx14039"). */
 const isMexican = id => /^mx\d/.test(id)
 /** What FLAGMAP_ONLY rebuilds: the entries it may drop and write again. */
-const rebuilt = (id, m) => (ONLY_US ? US_KINDS.includes(m.kind) : ONLY_GB ? ukOwns(id, m) : ONLY_DE ? isGerman(id) : ONLY_MX ? isMexican(id) : true)
+const rebuilt = (id, m) => (ONLY_US ? US_KINDS.includes(m.kind) : ONLY_GB ? ukOwns(id, m) : ONLY_DE ? isGerman(id) : ONLY_MX ? isMexican(id) : ONLY_ES ? esOwns(id) : true)
 /** Runs `fn` over `items`, `n` at a time. */
 async function pool(items, n, fn) {
   let i = 0
@@ -202,7 +207,8 @@ const PAGES = path.join(ROOT, 'scripts/flagmap/commons.json')
 async function commonsInfo(files) {
   const known = fs.existsSync(PAGES) ? JSON.parse(fs.readFileSync(PAGES, 'utf8')) : {}
   const out = new Map()
-  let throttled = false
+  // (NO_DOWNLOADS=1: only the pages already read; the rest wait for the next run.)
+  let throttled = !!process.env.NO_DOWNLOADS
   const todo = [...new Set(files)].filter(f => {
     if (known[f]) out.set(f, known[f])
     return !known[f]
@@ -374,17 +380,17 @@ SELECT ?item ?id ?label WHERE {
 // (Natural Earth's fields can end in NUL padding.)
 const trimmed = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/^[\s\0]+|[\s\0]+$/g, '') : v]))
 const readAll = async (base, opts) => { const src = await shapefile.openDbf(base + '.dbf', opts); const out = []; for (;;) { const r = await src.read(); if (r.done) return out; out.push(trimmed(r.value)) } }
-const admin1 = ONLY_US || ONLY_DE || ONLY_MX ? [] : worldAdmin1(await readAll(await naturalEarth(NE.admin1), { encoding: 'utf-8' }))
+const admin1 = ONLY_US || ONLY_DE || ONLY_MX || ONLY_ES ? [] : worldAdmin1(await readAll(await naturalEarth(NE.admin1), { encoding: 'utf-8' }))
 // A division whose Natural Earth item is another place's takes the right one.
 for (const r of admin1) if (r.id in WIKIDATA_ITEM) r.wikidataid = WIKIDATA_ITEM[r.id]
-const unitItem = new Map(ONLY_US || ONLY_DE || ONLY_MX ? [] : (await readAll(await naturalEarth(NE.units), { encoding: 'utf-8' })).map(r => [r.GU_A3, qid(r.WIKIDATAID)]))
+const unitItem = new Map(ONLY_US || ONLY_DE || ONLY_MX || ONLY_ES ? [] : (await readAll(await naturalEarth(NE.units), { encoding: 'utf-8' })).map(r => [r.GU_A3, qid(r.WIKIDATAID)]))
 /** A unit's Wikidata items: its own (`item`, where Natural Earth's is a part of it), else Natural Earth's. */
 const itemsOf = u => (u.item ? [u.item] : u.gu.map(g => unitItem.get(g)).filter(Boolean))
 const regionItems = UNITS.flatMap(u => Object.values(u.regions?.items ?? {}))
-const by = buildIndex(ONLY_GB ? [] : await wikidataRows(ONLY ? [] : [...new Set([...admin1.map(r => qid(r.wikidataid)), ...regionItems].filter(Boolean))].sort()))
+const by = buildIndex(ONLY_GB || ONLY_ES ? [] : await wikidataRows(ONLY ? [] : [...new Set([...admin1.map(r => qid(r.wikidataid)), ...regionItems].filter(Boolean))].sort()))
 
 const wanted = [] // { geoid, name, kind, item, file, via }
-if (!ONLY_DE && !ONLY_MX) {
+if (!ONLY_DE && !ONLY_MX && !ONLY_ES) {
 const counties = ONLY_GB ? [] : await readDbf(await censusFile('cb_2023_us_county_500k'))
 for (const p of counties) {
   if (!STATE_FIPS.includes(p.STATEFP)) continue
@@ -411,12 +417,12 @@ for (const st of STATE_FIPS.filter(st => counties.some(c => c.STATEFP === st && 
     if (m) wanted.push({ geoid: p.GEOID, name: `${p.NAME}, ${p.STUSPS}`, kind: 'town', ...m })
   }
 }
-} // !ONLY_DE && !ONLY_MX
+} // !ONLY_DE && !ONLY_MX && !ONLY_ES
 // Germany: VG250's districts ("de09162", by Kreisschlüssel; a kreisfreie Stadt,
 // failing that, by its city's Gemeindeschlüssel) and municipalities
 // ("de09184119", by Amtlicher Gemeindeschlüssel). A kreisfreie Stadt is its own
 // only municipality: geo.mjs shows it as a district, with no level below.
-if (!ONLY_US && !ONLY_GB && !ONLY_MX) {
+if (!ONLY_US && !ONLY_GB && !ONLY_MX && !ONLY_ES) {
   const vg = await vg250Dir()
   const krs = (await readAll(path.join(vg, 'VG250_KRS'), { encoding: 'utf-8' })).filter(p => p.GF === 4)
   const gem = (await readAll(path.join(vg, 'VG250_GEM'), { encoding: 'utf-8' })).filter(p => p.GF === 4)
@@ -444,13 +450,13 @@ if (!ONLY_US && !ONLY_GB && !ONLY_MX) {
 // Mexico: the Marco Geoestadístico's municipalities ("mx14039", by INEGI's
 // CVEGEO: their own item's flag, else their seat's). Never the arms: most have
 // only arms, and no flag.
-if (!ONLY_US && !ONLY_GB && !ONLY_DE) {
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_ES) {
   for (const { properties: p } of await readShapefile(await mgMunicipalities(), false)) {
     const m = matchInegi(p.CVEGEO, by)
     if (m) wanted.push({ geoid: 'mx' + p.CVEGEO, name: mexicanName(p.CVEGEO, p.NOMGEO), kind: 'municipality', ...m })
   }
 }
-// (FLAGMAP_ONLY=us, gb, de or mx: the rest of the world is left as flags.json has it.)
+// (FLAGMAP_ONLY=us, gb, de, mx or es: the rest of the world is left as flags.json has it.)
 if (!ONLY) {
 // Canada: census divisions ("ca3520") and subdivisions ("ca3520005"), by their
 // Statistics Canada code: Wikidata's flag, else the one their own item's
@@ -519,7 +525,9 @@ for (const [code, [, name]] of Object.entries(jpMunis)) {
 }
 } // !ONLY
 // The United Kingdom's ceremonial counties, council areas and districts (uk.mjs).
-if (!ONLY_US && !ONLY_DE && !ONLY_MX) wanted.push(...await ukWanted({ sparql, neRows: admin1.filter(r => r.unit === 'gb'), appFlag: url => commonsOfHosted.get(url.replace(/^\//, '')) ?? null }))
+if (!ONLY_US && !ONLY_DE && !ONLY_MX && !ONLY_ES) wanted.push(...await ukWanted({ sparql, neRows: admin1.filter(r => r.unit === 'gb'), appFlag: url => commonsOfHosted.get(url.replace(/^\//, '')) ?? null }))
+// Spain's municipalities, by their INE codes (spain.mjs).
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX) wanted.push(...await esWanted({ sparql }))
 for (let i = wanted.length - 1; i >= 0; i--) if (WRONG_FLAG[wanted[i].geoid] === wanted[i].file) wanted.splice(i, 1)
 const count = k => wanted.filter(w => w.kind === k).length
 process.stderr.write(`matched ${count('county')} counties, ${count('town')} towns, ${count('place')} cities and other places, ${count('division')} census divisions, ${count('subdivision')} census subdivisions, ${count('country')} countries, ${count('region')} divisions and regions, ${count('district')} German districts, ${count('municipality')} municipalities\n`)
