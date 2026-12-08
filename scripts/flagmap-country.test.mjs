@@ -147,6 +147,27 @@ dataTest('the countries built from a config: each parent a tap from its level, e
   }
 })
 
+test('a first level from a config ("parents": "countries"): a country the map draws as one area, its key a1/<cc>, only its own area named', async () => {
+  const { UNITS } = await import('./flagmap/world.mjs')
+  const firsts = configCountries().filter(cc => loadConfig(cc).parents === 'countries')
+  assert.deepEqual(firsts, ['gf', 'gp', 'gu', 'lu', 'mq', 'pr', 're', 'yt'])
+  for (const cc of firsts) {
+    const c = loadConfig(cc)
+    assert.equal(c.level.key, `a1/${cc}`, cc)
+    assert.deepEqual(Object.values(c.level.parent.ids), [cc], cc)
+    assert.ok(UNITS.some(u => u.id === cc), `${cc}: a unit on the first level (world.mjs)`)
+  }
+  // Luxembourg: Natural Earth's districts are gone, so geo.mjs gives it none of its own (its communes are the config's).
+  assert.equal(UNITS.find(u => u.id === 'lu').adm1({}), false)
+})
+dataTest('the first levels from a config: the country a tap from them on countries.json', () => {
+  const first = JSON.parse(fs.readFileSync(path.join(GEO, 'countries.json'), 'utf8')).objects.areas.geometries.map(g => g.properties)
+  for (const cc of configCountries().filter(cc => loadConfig(cc).parents === 'countries')) {
+    if (!fs.existsSync(path.join(GEO, `a1/${cc}.json`))) continue // (not built in this working copy yet)
+    assert.deepEqual(first.filter(p => p.id === cc).map(p => p.k), [`a1/${cc}`], cc)
+  }
+})
+
 test('the configs folder holds configs, their flags and crops only', () => {
   for (const f of fs.readdirSync(CONFIG_DIR)) assert.match(f, /^[a-z]{2}(\.flags|\.crops)?\.json$/, f)
 })

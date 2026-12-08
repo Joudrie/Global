@@ -14,7 +14,13 @@
 //                whose data goes deeper than their first level and that have
 //                at least one flag somewhere below them (id, English name,
 //                first level's key; a country with none, Côte d'Ivoire's 45
-//                places, is left out), and per level key the places in it and below
+//                places, is left out), and those whose first level is their
+//                towns (`t`: a country the map drew as one area, given its
+//                first level by a config, "parents": "countries": Puerto
+//                Rico's municipios; counted and searched as the others'
+//                deeper levels; one the app's country list doesn't have, a
+//                territory, brings its flag, `f`, and its config's Codex
+//                continent, `r`), and per level key the places in it and below
 //                it, and how many of those have a flag: { "a1/us": [4797, 396] }
 //   search.json  every place below a country's first level, for the Codex's
 //                search, in levels: [key, parent level (its index here, or -1
@@ -36,6 +42,10 @@ export const OUT = path.join(ROOT, 'public/flagmap/codex')
 // (A US county's unincorporated rest, `r`, is no place: never a row, never counted.)
 const props = key => JSON.parse(fs.readFileSync(path.join(GEO, key + '.json'), 'utf8')).objects.areas.geometries.map(g => g.properties).filter(p => !p.r)
 const shortFlag = f => (!f ? '' : f.startsWith('flagmap/f/') ? f.slice('flagmap/f/'.length) : f)
+/** The countries whose first level is their towns: a live config's with "parents": "countries" (country.mjs), by id. */
+const CONFIGS = path.join(ROOT, 'scripts/flagmap/countries')
+export const townFirst = () => new Map(fs.readdirSync(CONFIGS).filter(f => /^[a-z]{2}\.json$/.test(f))
+  .map(f => JSON.parse(fs.readFileSync(path.join(CONFIGS, f), 'utf8'))).filter(c => c.status === 'live' && c.parents === 'countries').map(c => [c.country, c]))
 
 /** Both files' contents. */
 export function buildCodexIndex() {
@@ -43,6 +53,7 @@ export function buildCodexIndex() {
   const counts = {}
   const levels = []
   const seen = new Set()
+  const towns = townFirst()
   /** A level and everything under it: its counts, and its rows for search. */
   const walk = (key, parent, parentId) => {
     const areas = props(key)
@@ -61,7 +72,7 @@ export function buildCodexIndex() {
     // A country split in parts (the United States: three areas) is one row.
     if (!c.k || seen.has(c.id)) continue
     seen.add(c.id)
-    if (!props(c.k).some(a => a.k)) continue // only its first level: nothing deeper to list
+    if (!props(c.k).some(a => a.k) && !towns.has(c.id)) continue // only its first level: nothing deeper to list
     // Not a single flag below it: the country isn't listed, nor are its places searched.
     const at = levels.length, had = new Set(Object.keys(counts))
     if (!walk(c.k, -1, c.id)[1]) {
@@ -69,7 +80,9 @@ export function buildCodexIndex() {
       for (const key of Object.keys(counts)) if (!had.has(key)) delete counts[key]
       continue
     }
-    countries.push({ id: c.id, n: c.n, k: c.k })
+    // (A territory the app's country list doesn't have (Puerto Rico): its flag on the map, and its continent as the config gives it.)
+    const own = towns.get(c.id)
+    countries.push({ id: c.id, n: c.n, k: c.k, ...(own ? { t: 1 } : {}), ...(own?.continent ? { r: own.continent, f: c.f } : {}) })
   }
   return { index: { countries, counts }, search: { levels } }
 }
@@ -79,7 +92,8 @@ export function deeperCounts({ index }) {
   let places = 0, flags = 0
   for (const c of index.countries) {
     const [n, f] = index.counts[c.k]
-    const top = props(c.k)
+    // (A country whose first level is its towns: all of them.)
+    const top = c.t ? [] : props(c.k)
     places += n - top.length
     flags += f - top.filter(a => a.f).length
   }

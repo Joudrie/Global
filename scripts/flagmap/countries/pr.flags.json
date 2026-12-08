@@ -1,0 +1,1549 @@
+{
+ "flags": {
+  "pr72001": {
+   "name": "Adjuntas",
+   "kind": "municipality",
+   "file": "flagmap/f/5efa1bdcf1bd5ebb.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Adjuntas,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q1864884",
+   "via": "FIPS code"
+  },
+  "pr72003": {
+   "name": "Aguada",
+   "kind": "municipality",
+   "file": "flagmap/f/319e6018836bc0a8.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Aguada_(PR).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "CarlosArturoAcosta",
+   "wikidata": "Q397789",
+   "via": "FIPS code"
+  },
+  "pr72005": {
+   "name": "Aguadilla",
+   "kind": "municipality",
+   "file": "flagmap/f/3b3d39c3f9b19147.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Aguadilla,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "The Eloquent Peasant",
+   "wikidata": "Q397826",
+   "via": "FIPS code"
+  },
+  "pr72007": {
+   "name": "Aguas Buenas",
+   "kind": "municipality",
+   "file": "flagmap/f/d8df8c1a242a3cfa.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Aguas_Buenas.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q2361568",
+   "via": "FIPS code"
+  },
+  "pr72009": {
+   "name": "Aibonito",
+   "kind": "municipality",
+   "file": "flagmap/f/996862670cee8517.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Aibonito,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "The Eloquent Peasant",
+   "wikidata": "Q2485628",
+   "via": "FIPS code"
+  },
+  "pr72011": {
+   "name": "Añasco",
+   "kind": "municipality",
+   "file": "flagmap/f/7814253232746d76.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_A%C3%B1asco.svg",
+   "licence": "Public domain",
+   "author": "Cecilomar",
+   "wikidata": "Q2390910",
+   "via": "FIPS code"
+  },
+  "pr72013": {
+   "name": "Arecibo",
+   "kind": "municipality",
+   "file": "flagmap/f/17219e31bf217340.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Arecibo,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Flagvisioner",
+   "wikidata": "Q640728",
+   "via": "FIPS code"
+  },
+  "pr72015": {
+   "name": "Arroyo",
+   "kind": "municipality",
+   "file": "flagmap/f/34966916d5b6f37a.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera-arroyo.png",
+   "licence": "CC0",
+   "author": "Cazahuracan2",
+   "wikidata": "Q425678",
+   "via": "FIPS code"
+  },
+  "pr72017": {
+   "name": "Barceloneta",
+   "kind": "municipality",
+   "file": "flagmap/f/7649c8032209d6d8.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Barceloneta,_Puerto_Rico.svg",
+   "licence": "Public domain",
+   "author": "Zscout370 at English Wikipedia",
+   "wikidata": "Q2025087",
+   "via": "FIPS code"
+  },
+  "pr72019": {
+   "name": "Barranquitas",
+   "kind": "municipality",
+   "file": "flagmap/f/10feb7c4c48d40af.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Barranquitas.svg",
+   "licence": "Public domain",
+   "author": "Zscout370 at English Wikipedia",
+   "wikidata": "Q2485615",
+   "via": "FIPS code"
+  },
+  "pr72021": {
+   "name": "Bayamón",
+   "kind": "municipality",
+   "file": "flagmap/f/decbc49171ea181c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bayamon.svg",
+   "licence": "Public domain",
+   "author": "PavelD",
+   "wikidata": "Q739675",
+   "via": "FIPS code"
+  },
+  "pr72023": {
+   "name": "Cabo Rojo",
+   "kind": "municipality",
+   "file": "flagmap/f/0df08c270889bd9b.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cabo_Rojo.svg",
+   "licence": "Public domain",
+   "author": "Mysid",
+   "wikidata": "Q1019607",
+   "via": "FIPS code"
+  },
+  "pr72025": {
+   "name": "Caguas",
+   "kind": "municipality",
+   "file": "flagmap/f/31f54fe452f71eef.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Caguas,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "The Eloquent Peasant",
+   "wikidata": "Q527268",
+   "via": "FIPS code"
+  },
+  "pr72027": {
+   "name": "Camuy",
+   "kind": "municipality",
+   "file": "flagmap/f/d3495f5ac1082bb4.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:CamuyFlag.svg",
+   "licence": "Public domain",
+   "author": "Unspoken",
+   "wikidata": "Q2380860",
+   "via": "FIPS code"
+  },
+  "pr72029": {
+   "name": "Canóvanas",
+   "kind": "municipality",
+   "file": "flagmap/f/ccc6ab2c4fe72ae3.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Can%C3%B3vanas,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "The Eloquent Peasant",
+   "wikidata": "Q2361552",
+   "via": "FIPS code"
+  },
+  "pr72031": {
+   "name": "Carolina",
+   "kind": "municipality",
+   "file": "flagmap/f/628c54014488a465.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Carolina.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Original uploader was Marine 69-71 at en.wikipedia",
+   "wikidata": "Q990293",
+   "via": "FIPS code"
+  },
+  "pr72033": {
+   "name": "Cataño",
+   "kind": "municipality",
+   "file": "flagmap/f/df23b6bac60856f4.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cata%C3%B1o,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized using Adobe Illustrator by Froztbyte",
+   "wikidata": "Q768483",
+   "via": "FIPS code"
+  },
+  "pr72037": {
+   "name": "Ceiba",
+   "kind": "municipality",
+   "file": "flagmap/f/17fe23ed292b2e57.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:CeibaFlag.svg",
+   "licence": "Public domain",
+   "author": "Cecilomar",
+   "wikidata": "Q2307548",
+   "via": "FIPS code"
+  },
+  "pr72039": {
+   "name": "Ciales",
+   "kind": "municipality",
+   "file": "flagmap/f/c032ce877933d920.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ciales.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q2485522",
+   "via": "FIPS code"
+  },
+  "pr72043": {
+   "name": "Coamo",
+   "kind": "municipality",
+   "file": "flagmap/f/8eab9136d2740dcb.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Coamo.svg",
+   "licence": "Public domain",
+   "author": "me",
+   "wikidata": "Q1942303",
+   "via": "FIPS code"
+  },
+  "pr72045": {
+   "name": "Comerío",
+   "kind": "municipality",
+   "file": "flagmap/f/afb5def368679f3b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Comerio.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorization: Froztbyte I, the copyright holder of this…",
+   "wikidata": "Q2222328",
+   "via": "FIPS code"
+  },
+  "pr72047": {
+   "name": "Corozal",
+   "kind": "municipality",
+   "file": "flagmap/f/e120572b900f9ace.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Corozal.svg",
+   "licence": "Public domain",
+   "author": "Pixi at English Wikipedia",
+   "wikidata": "Q1884385",
+   "via": "FIPS code"
+  },
+  "pr72049": {
+   "name": "Culebra",
+   "kind": "municipality",
+   "file": "flagmap/f/2712b21482e1612e.webp",
+   "w": 500,
+   "h": 355,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Culebra_(Puerto_Rico).svg",
+   "licence": "Public domain",
+   "author": "Cecilomar",
+   "wikidata": "Q130298273",
+   "via": "FIPS code"
+  },
+  "pr72051": {
+   "name": "Dorado",
+   "kind": "municipality",
+   "file": "flagmap/f/fa746ced88395609.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:DoradoFlag.svg",
+   "licence": "Public domain",
+   "author": "Cecilomar",
+   "wikidata": "Q2217567",
+   "via": "FIPS code"
+  },
+  "pr72053": {
+   "name": "Fajardo",
+   "kind": "municipality",
+   "file": "flagmap/f/139f199d1aae33a3.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Fajardo.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "CarlosArturoAcosta",
+   "wikidata": "Q542833",
+   "via": "FIPS code"
+  },
+  "pr72054": {
+   "name": "Florida",
+   "kind": "municipality",
+   "file": "flagmap/f/3c55ae4351421892.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Florida,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q2271950",
+   "via": "FIPS code"
+  },
+  "pr72055": {
+   "name": "Guánica",
+   "kind": "municipality",
+   "file": "flagmap/f/257ea69aef429460.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Guanica.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Nancystodd",
+   "wikidata": "Q1019645",
+   "via": "FIPS code"
+  },
+  "pr72057": {
+   "name": "Guayama",
+   "kind": "municipality",
+   "file": "flagmap/f/e20b36fba9c0ee87.webp",
+   "w": 500,
+   "h": 330,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Guayama,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Yarfpr",
+   "wikidata": "Q1870997",
+   "via": "FIPS code"
+  },
+  "pr72059": {
+   "name": "Guayanilla",
+   "kind": "municipality",
+   "file": "flagmap/f/49faf86607f362ad.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Guayanilla.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q2333093",
+   "via": "FIPS code"
+  },
+  "pr72061": {
+   "name": "Guaynabo",
+   "kind": "municipality",
+   "file": "flagmap/f/f5ef479038a29a11.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Guaynabo.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q590060",
+   "via": "FIPS code"
+  },
+  "pr72063": {
+   "name": "Gurabo",
+   "kind": "municipality",
+   "file": "flagmap/f/7bcdfcb24f47ec53.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gurabo.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorization: Froztbyte I, the copyright holder of this…",
+   "wikidata": "Q2159630",
+   "via": "FIPS code"
+  },
+  "pr72065": {
+   "name": "Hatillo",
+   "kind": "municipality",
+   "file": "flagmap/f/65dc6ee8f52a4d6c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hatillo,_Puerto_Rico.svg",
+   "licence": "Public domain",
+   "author": "Mysid",
+   "wikidata": "Q2412723",
+   "via": "FIPS code"
+  },
+  "pr72067": {
+   "name": "Hormigueros",
+   "kind": "municipality",
+   "file": "flagmap/f/8ccaa12bcc9e9c07.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:HormiguerosFlag.svg",
+   "licence": "Public domain",
+   "author": "Cecilomar",
+   "wikidata": "Q2361536",
+   "via": "FIPS code"
+  },
+  "pr72069": {
+   "name": "Humacao",
+   "kind": "municipality",
+   "file": "flagmap/f/84a27cb2df724210.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Humacao.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte Attribution required : This…",
+   "wikidata": "Q2307535",
+   "via": "FIPS code"
+  },
+  "pr72071": {
+   "name": "Isabela",
+   "kind": "municipality",
+   "file": "flagmap/f/cf711a1cbfb2c2d8.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Isabela.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q2307520",
+   "via": "FIPS code"
+  },
+  "pr72073": {
+   "name": "Jayuya",
+   "kind": "municipality",
+   "file": "flagmap/f/7e0a324fbf90e088.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Jayuya.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q2095818",
+   "via": "FIPS code"
+  },
+  "pr72075": {
+   "name": "Juana Díaz",
+   "kind": "municipality",
+   "file": "flagmap/f/2126c14915ff98ba.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Municipio_de_Juana_D%C3%ADaz.svg",
+   "licence": "Public domain",
+   "author": "Juana Díaz Vector: Designism This vector image includes…",
+   "wikidata": "Q2361577",
+   "via": "FIPS code"
+  },
+  "pr72077": {
+   "name": "Juncos",
+   "kind": "municipality",
+   "file": "flagmap/f/1a9ebbbf10a044d4.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Juncos.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "CarlosArturoAcosta",
+   "wikidata": "Q2347667",
+   "via": "FIPS code"
+  },
+  "pr72079": {
+   "name": "Lajas",
+   "kind": "municipality",
+   "file": "flagmap/f/24928e4c7b95d52a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lajas_(PR).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "CarlosArturoAcosta",
+   "wikidata": "Q1832296",
+   "via": "FIPS code"
+  },
+  "pr72081": {
+   "name": "Lares",
+   "kind": "municipality",
+   "file": "flagmap/f/0428e2b6a653401d.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:1868_Lares_Revolutionay_Flag.svg",
+   "licence": "Public domain",
+   "author": "PavelD",
+   "wikidata": "Q1026894",
+   "via": "FIPS code"
+  },
+  "pr72083": {
+   "name": "Las Marías",
+   "kind": "municipality",
+   "file": "flagmap/f/0c3fd5fd5039d55a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Las_Mar%C3%ADas.svg",
+   "licence": "CC BY-SA 2.5",
+   "author": "Tomtheman5",
+   "wikidata": "Q2485590",
+   "via": "FIPS code"
+  },
+  "pr72085": {
+   "name": "Las Piedras",
+   "kind": "municipality",
+   "file": "flagmap/f/a0a46e19da56d309.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:LasPiedrasFlag.svg",
+   "licence": "Public domain",
+   "author": "Unknown Vector: Cecilomar",
+   "wikidata": "Q969918",
+   "via": "FIPS code"
+  },
+  "pr72087": {
+   "name": "Loíza",
+   "kind": "municipality",
+   "file": "flagmap/f/f26de754119f03e5.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Loiza_Flag.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Nancystodd , The Eloquent Peasant",
+   "wikidata": "Q1853983",
+   "via": "FIPS code"
+  },
+  "pr72089": {
+   "name": "Luquillo",
+   "kind": "municipality",
+   "file": "flagmap/f/a22b6902415d1d4c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Luquillo.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "ComecocoPR",
+   "wikidata": "Q1984618",
+   "via": "FIPS code"
+  },
+  "pr72091": {
+   "name": "Manatí",
+   "kind": "municipality",
+   "file": "flagmap/f/f0405b4b6c06ab0c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Manat%C3%AD.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q674599",
+   "via": "FIPS code"
+  },
+  "pr72093": {
+   "name": "Maricao",
+   "kind": "municipality",
+   "file": "flagmap/f/e290a54077bf79ce.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Maricao.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q2624359",
+   "via": "FIPS code"
+  },
+  "pr72095": {
+   "name": "Maunabo",
+   "kind": "municipality",
+   "file": "flagmap/f/bb74a5c1273e2d06.webp",
+   "w": 500,
+   "h": 330,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Maunabo,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Yarfpr",
+   "wikidata": "Q967149",
+   "via": "FIPS code"
+  },
+  "pr72097": {
+   "name": "Mayagüez",
+   "kind": "municipality",
+   "file": "flagmap/f/d6c3822ae10fb1fc.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Mayaguez-flag.svg",
+   "licence": "Public domain",
+   "author": "Ettienekun",
+   "wikidata": "Q632727",
+   "via": "FIPS code"
+  },
+  "pr72099": {
+   "name": "Moca",
+   "kind": "municipality",
+   "file": "flagmap/f/c4637e62fd70f55b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Moca.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q2288079",
+   "via": "FIPS code"
+  },
+  "pr72101": {
+   "name": "Morovis",
+   "kind": "municipality",
+   "file": "flagmap/f/ed39b6f266cf7055.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Morovis,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "The Eloquent Peasant",
+   "wikidata": "Q2623982",
+   "via": "FIPS code"
+  },
+  "pr72103": {
+   "name": "Naguabo",
+   "kind": "municipality",
+   "file": "flagmap/f/34b43b7503e639b4.webp",
+   "w": 500,
+   "h": 308,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Naguabo,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "The Eloquent Peasant",
+   "wikidata": "Q2659720",
+   "via": "FIPS code"
+  },
+  "pr72105": {
+   "name": "Naranjito",
+   "kind": "municipality",
+   "file": "flagmap/f/066f3137f5432201.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Naranjito,_Puerto_Rico.svg",
+   "licence": "Public domain",
+   "author": "Mysid",
+   "wikidata": "Q2623972",
+   "via": "FIPS code"
+  },
+  "pr72107": {
+   "name": "Orocovis",
+   "kind": "municipality",
+   "file": "flagmap/f/7329ad2947d8c33c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Orocovis.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "CarlosArturoAcosta",
+   "wikidata": "Q2624345",
+   "via": "FIPS code"
+  },
+  "pr72109": {
+   "name": "Patillas",
+   "kind": "municipality",
+   "file": "flagmap/f/9c92c68eed1c38be.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Patillas.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "CarlosArturoAcosta",
+   "wikidata": "Q2485638",
+   "via": "FIPS code"
+  },
+  "pr72111": {
+   "name": "Peñuelas",
+   "kind": "municipality",
+   "file": "flagmap/f/9e796a434d0d45b3.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera-pe%C3%B1uelas.svg",
+   "licence": "Public domain",
+   "author": "The goverment of Puerto Rico.",
+   "wikidata": "Q369880",
+   "via": "FIPS code"
+  },
+  "pr72115": {
+   "name": "Quebradillas",
+   "kind": "municipality",
+   "file": "flagmap/f/c381b9e11f617368.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Quebradillas.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "CarlosArturoAcosta",
+   "wikidata": "Q2057872",
+   "via": "FIPS code"
+  },
+  "pr72117": {
+   "name": "Rincón",
+   "kind": "municipality",
+   "file": "flagmap/f/b860c5bedf7e57cd.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Rincon_Flag.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Nancystodd",
+   "wikidata": "Q1815896",
+   "via": "FIPS code"
+  },
+  "pr72119": {
+   "name": "Río Grande",
+   "kind": "municipality",
+   "file": "flagmap/f/93613be26d235e57.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rio_Grande,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Niko3818",
+   "wikidata": "Q979996",
+   "via": "FIPS code"
+  },
+  "pr72121": {
+   "name": "Sabana Grande",
+   "kind": "municipality",
+   "file": "flagmap/f/257d3cb96067e36e.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Sabana_Grande,_Puerto_Rico.svg",
+   "licence": "CC BY 4.0",
+   "author": "The Eloquent Peasant",
+   "wikidata": "Q2413183",
+   "via": "FIPS code"
+  },
+  "pr72123": {
+   "name": "Salinas",
+   "kind": "municipality",
+   "file": "flagmap/f/98cf37ad9550119c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Salinas,_Puerto_Rico.svg",
+   "licence": "Public domain",
+   "author": "Himasaram",
+   "wikidata": "Q637330",
+   "via": "FIPS code"
+  },
+  "pr72125": {
+   "name": "San Germán",
+   "kind": "municipality",
+   "file": "flagmap/f/7898019941c42f11.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Germ%C3%A1n.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "David Ll L",
+   "wikidata": "Q1598808",
+   "via": "FIPS code"
+  },
+  "pr72129": {
+   "name": "San Lorenzo",
+   "kind": "municipality",
+   "file": "flagmap/f/5f50f1778cb55467.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Lorenzo.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q788749",
+   "via": "FIPS code"
+  },
+  "pr72131": {
+   "name": "San Sebastián",
+   "kind": "municipality",
+   "file": "flagmap/f/044131a2304de217.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Sebasti%C3%A1n,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Unknown author , Vector image by The Haz",
+   "wikidata": "Q2413209",
+   "via": "FIPS code"
+  },
+  "pr72133": {
+   "name": "Santa Isabel",
+   "kind": "municipality",
+   "file": "flagmap/f/148d4f9b1cefe98a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Santa_Isabel.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q2485604",
+   "via": "FIPS code"
+  },
+  "pr72135": {
+   "name": "Toa Alta",
+   "kind": "municipality",
+   "file": "flagmap/f/7651d1a0ab339e83.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Toa_Alta.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q2485509",
+   "via": "FIPS code"
+  },
+  "pr72137": {
+   "name": "Toa Baja",
+   "kind": "municipality",
+   "file": "flagmap/f/9c660daa2819f0e1.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Toa_Baja,_Puerto_Rico.svg",
+   "licence": "Public domain",
+   "author": "Himasaram",
+   "wikidata": "Q2238070",
+   "via": "FIPS code"
+  },
+  "pr72141": {
+   "name": "Utuado",
+   "kind": "municipality",
+   "file": "flagmap/f/6a0198af0849b60a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:UtuadoFlag.svg",
+   "licence": "Public domain",
+   "author": "Cecilomar",
+   "wikidata": "Q617096",
+   "via": "FIPS code"
+  },
+  "pr72143": {
+   "name": "Vega Alta",
+   "kind": "municipality",
+   "file": "flagmap/f/0effe5896237fd1a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vega_Alta_Flag.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Nancystodd",
+   "wikidata": "Q2640843",
+   "via": "FIPS code"
+  },
+  "pr72145": {
+   "name": "Vega Baja",
+   "kind": "municipality",
+   "file": "flagmap/f/7babc83da1fba24f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vega_Baja_Flag.svg",
+   "licence": "Public domain",
+   "author": "Nancystodd",
+   "wikidata": "Q2179051",
+   "via": "FIPS code"
+  },
+  "pr72147": {
+   "name": "Vieques",
+   "kind": "municipality",
+   "file": "flagmap/f/0a254a4c3573c137.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vieques,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Electra",
+   "wikidata": "Q737624",
+   "via": "FIPS code"
+  },
+  "pr72149": {
+   "name": "Villalba",
+   "kind": "municipality",
+   "file": "flagmap/f/d74c9d162216f448.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Villalba.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q2192472",
+   "via": "FIPS code"
+  },
+  "pr72151": {
+   "name": "Yabucoa",
+   "kind": "municipality",
+   "file": "flagmap/f/c686c14eb6f5a06f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Yabucoa.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vectorized by Froztbyte",
+   "wikidata": "Q2361097",
+   "via": "FIPS code"
+  },
+  "pr72153": {
+   "name": "Yauco",
+   "kind": "municipality",
+   "file": "flagmap/f/c562fe736360bfd6.webp",
+   "w": 500,
+   "h": 311,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Yauco,_Puerto_Rico.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "The Eloquent Peasant",
+   "wikidata": "Q368526",
+   "via": "FIPS code"
+  }
+ },
+ "pages": {
+  "1868 Lares Revolutionay Flag.svg": {
+   "title": "File:1868 Lares Revolutionay Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/1868_Lares_Revolutionay_Flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "PavelD"
+  },
+  "Bandera de Aguadilla, Puerto Rico.svg": {
+   "title": "File:Bandera de Aguadilla, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Bandera_de_Aguadilla%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "The Eloquent Peasant"
+  },
+  "Bandera de Aibonito, Puerto Rico.svg": {
+   "title": "File:Bandera de Aibonito, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Bandera_de_Aibonito%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "The Eloquent Peasant"
+  },
+  "Bandera de Arecibo, Puerto Rico.svg": {
+   "title": "File:Bandera de Arecibo, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Bandera_de_Arecibo%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Flagvisioner"
+  },
+  "Bandera de Caguas, Puerto Rico.svg": {
+   "title": "File:Bandera de Caguas, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Bandera_de_Caguas%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "The Eloquent Peasant"
+  },
+  "Bandera de Canóvanas, Puerto Rico.svg": {
+   "title": "File:Bandera de Canóvanas, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Bandera_de_Can%C3%B3vanas%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "The Eloquent Peasant"
+  },
+  "Bandera de Luquillo.svg": {
+   "title": "File:Bandera de Luquillo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Bandera_de_Luquillo.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "ComecocoPR"
+  },
+  "Bandera de Morovis, Puerto Rico.svg": {
+   "title": "File:Bandera de Morovis, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Bandera_de_Morovis%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "The Eloquent Peasant"
+  },
+  "Bandera de Naguabo, Puerto Rico.svg": {
+   "title": "File:Bandera de Naguabo, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Bandera_de_Naguabo%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "The Eloquent Peasant"
+  },
+  "Bandera de Sabana Grande, Puerto Rico.svg": {
+   "title": "File:Bandera de Sabana Grande, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Bandera_de_Sabana_Grande%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY 4.0"
+   ],
+   "nonFree": false,
+   "author": "The Eloquent Peasant"
+  },
+  "Bandera de San Germán.svg": {
+   "title": "File:Bandera de San Germán.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Bandera_de_San_Germ%C3%A1n.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "David Ll L"
+  },
+  "Bandera de Yauco, Puerto Rico.svg": {
+   "title": "File:Bandera de Yauco, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Bandera_de_Yauco%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "The Eloquent Peasant"
+  },
+  "Bandera-arroyo.png": {
+   "title": "File:Bandera-arroyo.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Bandera-arroyo.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Cazahuracan2"
+  },
+  "Bandera-peñuelas.svg": {
+   "title": "File:Bandera-peñuelas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Bandera-pe%C3%B1uelas.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "The goverment of Puerto Rico."
+  },
+  "CamuyFlag.svg": {
+   "title": "File:CamuyFlag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/CamuyFlag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unspoken"
+  },
+  "CeibaFlag.svg": {
+   "title": "File:CeibaFlag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/CeibaFlag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cecilomar"
+  },
+  "Corozal.svg": {
+   "title": "File:Corozal.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Corozal.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Pixi at English Wikipedia"
+  },
+  "DoradoFlag.svg": {
+   "title": "File:DoradoFlag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/DoradoFlag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cecilomar"
+  },
+  "Flag of Adjuntas, Puerto Rico.svg": {
+   "title": "File:Flag of Adjuntas, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Flag_of_Adjuntas%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Aguada (PR).svg": {
+   "title": "File:Flag of Aguada (PR).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Flag_of_Aguada_%28PR%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "CarlosArturoAcosta"
+  },
+  "Flag of Aguas Buenas.svg": {
+   "title": "File:Flag of Aguas Buenas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Flag_of_Aguas_Buenas.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Añasco.svg": {
+   "title": "File:Flag of Añasco.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Flag_of_A%C3%B1asco.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cecilomar"
+  },
+  "Flag of Barceloneta, Puerto Rico.svg": {
+   "title": "File:Flag of Barceloneta, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Flag_of_Barceloneta%2C_Puerto_Rico.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Zscout370 at English Wikipedia"
+  },
+  "Flag of Barranquitas.svg": {
+   "title": "File:Flag of Barranquitas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Flag_of_Barranquitas.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Zscout370 at English Wikipedia"
+  },
+  "Flag of Bayamon.svg": {
+   "title": "File:Flag of Bayamon.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Flag_of_Bayamon.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "PavelD"
+  },
+  "Flag of Cabo Rojo.svg": {
+   "title": "File:Flag of Cabo Rojo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Flag_of_Cabo_Rojo.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mysid"
+  },
+  "Flag of Carolina.jpg": {
+   "title": "File:Flag of Carolina.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Flag_of_Carolina.jpg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "CC BY-SA 3.0",
+    "GFDL",
+    "CC BY-SA 2.5"
+   ],
+   "nonFree": false,
+   "author": "Original uploader was Marine 69-71 at en.wikipedia"
+  },
+  "Flag of Cataño, Puerto Rico.svg": {
+   "title": "File:Flag of Cataño, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Flag_of_Cata%C3%B1o%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized using Adobe Illustrator by Froztbyte"
+  },
+  "Flag of Ciales.svg": {
+   "title": "File:Flag of Ciales.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Flag_of_Ciales.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Coamo.svg": {
+   "title": "File:Flag of Coamo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Flag_of_Coamo.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "me"
+  },
+  "Flag of Comerio.svg": {
+   "title": "File:Flag of Comerio.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Flag_of_Comerio.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorization: Froztbyte I, the copyright holder of this work, hereby publish it under the following license: This file is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported license. You are free: to share – to copy, distribute and transmit the work to remix – to adapt the work Under the following conditions: attribution – You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use. share alike – If you remix, transform, or build upon the material, you must distribute your contributions under the same or compatible license as the original. https://creativecommons.org/licenses/by-sa/3.0 CC BY-SA 3.0 Creative Commons Attribution-Share Alike 3.0 true true Insignia"
+  },
+  "Flag of Culebra (Puerto Rico).svg": {
+   "title": "File:Flag of Culebra (Puerto Rico).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Flag_of_Culebra_%28Puerto_Rico%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cecilomar"
+  },
+  "Flag of Fajardo.svg": {
+   "title": "File:Flag of Fajardo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Flag_of_Fajardo.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "CarlosArturoAcosta"
+  },
+  "Flag of Florida, Puerto Rico.svg": {
+   "title": "File:Flag of Florida, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Flag_of_Florida%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Guanica.svg": {
+   "title": "File:Flag of Guanica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Flag_of_Guanica.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Nancystodd"
+  },
+  "Flag of Guayama, Puerto Rico.svg": {
+   "title": "File:Flag of Guayama, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Flag_of_Guayama%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Yarfpr"
+  },
+  "Flag of Guayanilla.svg": {
+   "title": "File:Flag of Guayanilla.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Flag_of_Guayanilla.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Guaynabo.svg": {
+   "title": "File:Flag of Guaynabo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Flag_of_Guaynabo.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Gurabo.svg": {
+   "title": "File:Flag of Gurabo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Flag_of_Gurabo.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorization: Froztbyte I, the copyright holder of this work, hereby publish it under the following license: This file is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported license. You are free: to share – to copy, distribute and transmit the work to remix – to adapt the work Under the following conditions: attribution – You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use. share alike – If you remix, transform, or build upon the material, you must distribute your contributions under the same or compatible license as the original. https://creativecommons.org/licenses/by-sa/3.0 CC BY-SA 3.0 Creative Commons Attribution-Share Alike 3.0 true true Insignia"
+  },
+  "Flag of Hatillo, Puerto Rico.svg": {
+   "title": "File:Flag of Hatillo, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Hatillo%2C_Puerto_Rico.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mysid"
+  },
+  "Flag of Humacao.svg": {
+   "title": "File:Flag of Humacao.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Flag_of_Humacao.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte Attribution required : This illustration was created by Froztbyte ( e-mail me ) If you use this illustration outside the Wikimedia projects please credit this way: © www.mysona.dk"
+  },
+  "Flag of Isabela.svg": {
+   "title": "File:Flag of Isabela.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Flag_of_Isabela.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Jayuya.svg": {
+   "title": "File:Flag of Jayuya.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Flag_of_Jayuya.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Juncos.svg": {
+   "title": "File:Flag of Juncos.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Flag_of_Juncos.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "CarlosArturoAcosta"
+  },
+  "Flag of Lajas (PR).svg": {
+   "title": "File:Flag of Lajas (PR).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Flag_of_Lajas_%28PR%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "CarlosArturoAcosta"
+  },
+  "Flag of Las Marías.svg": {
+   "title": "File:Flag of Las Marías.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Flag_of_Las_Mar%C3%ADas.svg",
+   "licences": [
+    "CC BY-SA 2.5"
+   ],
+   "nonFree": false,
+   "author": "Tomtheman5"
+  },
+  "Flag of Manatí.svg": {
+   "title": "File:Flag of Manatí.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Flag_of_Manat%C3%AD.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Maricao.svg": {
+   "title": "File:Flag of Maricao.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Flag_of_Maricao.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Maunabo, Puerto Rico.svg": {
+   "title": "File:Flag of Maunabo, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Flag_of_Maunabo%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Yarfpr"
+  },
+  "Flag of Moca.svg": {
+   "title": "File:Flag of Moca.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Flag_of_Moca.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Municipio de Juana Díaz.svg": {
+   "title": "File:Flag of Municipio de Juana Díaz.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Flag_of_Municipio_de_Juana_D%C3%ADaz.svg",
+   "licences": [
+    "Public domain",
+    "PDM",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Original: Juana Díaz Vector: Designism This vector image includes elements that have been taken or adapted from this file: CoA Municipio de Juana Díaz.svg ."
+  },
+  "Flag of Naranjito, Puerto Rico.svg": {
+   "title": "File:Flag of Naranjito, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Flag_of_Naranjito%2C_Puerto_Rico.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mysid"
+  },
+  "Flag of Orocovis.svg": {
+   "title": "File:Flag of Orocovis.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Flag_of_Orocovis.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "CarlosArturoAcosta"
+  },
+  "Flag of Patillas.svg": {
+   "title": "File:Flag of Patillas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Flag_of_Patillas.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "CarlosArturoAcosta"
+  },
+  "Flag of Quebradillas.svg": {
+   "title": "File:Flag of Quebradillas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Flag_of_Quebradillas.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "CarlosArturoAcosta"
+  },
+  "Flag of Rio Grande, Puerto Rico.svg": {
+   "title": "File:Flag of Rio Grande, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Flag_of_Rio_Grande%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Niko3818"
+  },
+  "Flag of Salinas, Puerto Rico.svg": {
+   "title": "File:Flag of Salinas, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Flag_of_Salinas%2C_Puerto_Rico.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Himasaram"
+  },
+  "Flag of San Lorenzo.svg": {
+   "title": "File:Flag of San Lorenzo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Flag_of_San_Lorenzo.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of San Sebastián, Puerto Rico.svg": {
+   "title": "File:Flag of San Sebastián, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Flag_of_San_Sebasti%C3%A1n%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author , Vector image by The Haz"
+  },
+  "Flag of Santa Isabel.svg": {
+   "title": "File:Flag of Santa Isabel.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Flag_of_Santa_Isabel.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Toa Alta.svg": {
+   "title": "File:Flag of Toa Alta.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Flag_of_Toa_Alta.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Toa Baja, Puerto Rico.svg": {
+   "title": "File:Flag of Toa Baja, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Flag_of_Toa_Baja%2C_Puerto_Rico.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Himasaram"
+  },
+  "Flag of Vieques, Puerto Rico.svg": {
+   "title": "File:Flag of Vieques, Puerto Rico.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Vieques%2C_Puerto_Rico.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Electra"
+  },
+  "Flag of Villalba.svg": {
+   "title": "File:Flag of Villalba.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Flag_of_Villalba.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "Flag of Yabucoa.svg": {
+   "title": "File:Flag of Yabucoa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Flag_of_Yabucoa.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vectorized by Froztbyte"
+  },
+  "HormiguerosFlag.svg": {
+   "title": "File:HormiguerosFlag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/HormiguerosFlag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cecilomar"
+  },
+  "LasPiedrasFlag.svg": {
+   "title": "File:LasPiedrasFlag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/LasPiedrasFlag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original: Unknown Vector: Cecilomar"
+  },
+  "Loiza Flag.svg": {
+   "title": "File:Loiza Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Loiza_Flag.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Nancystodd , The Eloquent Peasant"
+  },
+  "Mayaguez-flag.svg": {
+   "title": "File:Mayaguez-flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Mayaguez-flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ettienekun"
+  },
+  "Rincon Flag.svg": {
+   "title": "File:Rincon Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Rincon_Flag.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Nancystodd"
+  },
+  "UtuadoFlag.svg": {
+   "title": "File:UtuadoFlag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/UtuadoFlag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cecilomar"
+  },
+  "Vega Alta Flag.svg": {
+   "title": "File:Vega Alta Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Vega_Alta_Flag.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Nancystodd"
+  },
+  "Vega Baja Flag.svg": {
+   "title": "File:Vega Baja Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Vega_Baja_Flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Nancystodd"
+  }
+ }
+}

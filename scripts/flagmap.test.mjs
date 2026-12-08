@@ -986,6 +986,12 @@ dataTest("Europe's divisions: the level that matters, and a tap deeper where the
   count('a1/hu.json', 20, "Hungary's 19 counties and Budapest (its cities with county rights are in their counties)")
   count('a1/no.json', 15, "Norway's counties since 2024")
   count('a1/ba.json', 12, "the Federation's ten cantons, Republika Srpska and Brčko")
+  // Belarus's two Minsks: the region (ISO's BY-MI, the app's "by-mo") and the city (BY-HM, the app's "by-mi"),
+  // each with its own name and the app's name as the key of its translations; the region still opens on its districts.
+  const belarus = count('a1/by.json', 7, "Belarus's six regions and Minsk")
+  const mi = belarus.find(p => p.id === 'BY-MI'), hm = belarus.find(p => p.id === 'BY-HM')
+  assert.deepEqual([mi.n, mi.en, mi.k], ['Minsk Region', 'Minsk Oblast', 'by/r/MI'])
+  assert.deepEqual([hm.n, hm.en], ['Minsk', 'Minsk City'])
   // Regions, each a tap away from its provinces, departments or council areas.
   const regions = (rel, n, what, total, below, deeper = false) => {
     const list = count(rel, n, what)
@@ -3019,8 +3025,14 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   // (And eastern Europe's from configs: Russia, Ukraine, Belarus, Bosnia and Herzegovina, Greece; not Cyprus or Ireland, with none.)
   for (const id of ['ru', 'ua', 'by', 'ba', 'gr']) assert.ok(ids.includes(id), id)
   assert.ok(!ids.includes('cy') && !ids.includes('ie'), 'Cyprus and Ireland: no flags below their first levels')
-  // (96 with what the region sites hold today: south-eastern Europe's, published from its branch, too.)
-  assert.equal(built.index.countries.length, 96, 'with Lithuania (a live config, countries/lt.json), Czechia, 17 African countries, the Nordic and Baltic countries, 15 in the Americas and Oceania, 6 in South America, 16 more in Asia, Russia, Ukraine, Belarus, Bosnia and Greece, and those the regions published since')
+  // (And the countries the map drew as one area, given a first level of towns by a config ("parents": "countries"),
+  // listed with `t`, their first level counted and searched: Puerto Rico's municipios, Luxembourg's communes;
+  // not Guam or the French overseas departments, with no flag among theirs yet.)
+  for (const id of ['pr', 'lu']) assert.equal(built.index.countries.find(c => c.id === id)?.t, 1, id)
+  for (const id of ['gu', 'gp', 'mq', 'gf', 're', 'yt']) assert.ok(!ids.includes(id), `${id}: no flag in its first level`)
+  assert.equal(built.index.countries.filter(c => c.t).length, 2)
+  // (99 with what the region sites hold today: south-eastern Europe's, published from its branch, too.)
+  assert.equal(built.index.countries.length, 99, 'with Lithuania (a live config, countries/lt.json), Czechia, 17 African countries, the Nordic and Baltic countries, 15 in the Americas and Oceania, 6 in South America, 16 more in Asia, Russia, Ukraine, Belarus, Bosnia and Greece, Puerto Rico and Luxembourg, and those the regions published since')
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {
@@ -3049,7 +3061,10 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   assert.doesNotMatch(towns, /From Flag Map: every place/, 'no footnote: the other sections have none')
   const { FLAGS } = await import(path.join(ROOT, 'src/data/flags.ts'))
   const REGION_ORDER = JSON.parse(read('src/components/CodexParts.tsx').match(/export const REGION_ORDER = (\[[^\]]+\])/)[1].replace(/'/g, '"'))
-  for (const c of built.index.countries) assert.ok(REGION_ORDER.includes(FLAGS.find(f => f.code.toLowerCase() === c.id)?.region), `${c.id}: no continent`)
+  // (A territory data/flags.ts hasn't, Puerto Rico, under the continent its config gives, in its flag on the map.)
+  for (const c of built.index.countries) assert.ok(REGION_ORDER.includes(FLAGS.find(f => f.code.toLowerCase() === c.id)?.region ?? c.r), `${c.id}: no continent`)
+  assert.deepEqual(built.index.countries.filter(c => c.r).map(c => [c.id, c.r, c.f]), [['pr', 'Americas', 'flags/wm/flag-of-puerto-rico.svg']])
+  assert.match(towns, /flag: f\?\.flagUrl \?\? \(c\.f \? flagUrl\(c\.f, 'countries'\) : null\), region: f\?\.region \?\? c\.r/)
   for (const f of ['src/flagmap/codexIndex.ts', 'src/components/CodexTowns.tsx', 'src/components/CodexScreen.tsx'])
     assert.doesNotMatch(read(f), /import[^\n]*\.json['"]|import\(['"][^'"]*\.json/, `${f}: the levels and the index are fetched, not bundled`)
   // Flags first, A–Z; then the places without one, A–Z.

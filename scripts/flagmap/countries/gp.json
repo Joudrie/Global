@@ -1,0 +1,58 @@
+{
+  "country": "gp",
+  "status": "live",
+  "about": "Guadeloupe's 32 communes, its first level (the map drew it as one area): IGN's ADMIN EXPRESS COG CARTO (1 January 2026, Licence Ouverte 2.0), the edition France's communes come from (common.mjs → aeCommunes), fitted to Guadeloupe as the first level draws it (Natural Earth's); flags from the Wikidata items with their INSEE codes (P374).",
+  "parents": "countries",
+  "continent": "Americas",
+  "level": {
+    "name": "Guadeloupe's communes",
+    "kind": "municipality",
+    "key": "a1/gp",
+    "id": "gp{code}",
+    "expect": 32,
+    "detail": 1.5,
+    "floor": true,
+    "source": {
+      "type": "adminexpress",
+      "where": "code_insee LIKE '971%'",
+      "fields": {
+        "code": "code_insee",
+        "name": "nom_officiel"
+      },
+      "min": 32
+    },
+    "code": {
+      "only": "^971\\d{2}$"
+    },
+    "parent": {
+      "slice": [
+        0,
+        3
+      ],
+      "ids": {
+        "971": "gp"
+      }
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P374",
+      "normalize": {
+        "only": "^971\\d{2}$"
+      },
+      "via": "INSEE code"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^gp971\\d{2}$",
+      "code": "INSEE code {code}",
+      "source": [
+        "IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2.0",
+        "https://geoservices.ign.fr/adminexpress"
+      ]
+    }
+  ]
+}

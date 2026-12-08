@@ -1,0 +1,13 @@
+{
+  "country": "mq",
+  "card": [
+    {
+      "ids": "^mq972\\d{2}$",
+      "code": "INSEE code {code}",
+      "source": [
+        "IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2.0",
+        "https://geoservices.ign.fr/adminexpress"
+      ]
+    }
+  ]
+}
