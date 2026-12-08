@@ -42,3 +42,11 @@ scripts/flags/staging-*.txt
 
 # Flag Map: the boundary downloads and Wikimedia answers (scripts/flagmap/common.mjs)
 scripts/flagmap/.cache/
+
+# Flag Map's working copy (scripts/flagmap/regions.mjs): only the first level
+# (geo/countries.json and its flags, kept tracked by publish-regions.mjs) is
+# committed and ships with the app; every other level and flag is on the
+# region sites (Joudrie/globalio-map-<region>).
+/public/flagmap/geo/*
+!/public/flagmap/geo/countries.json
+/public/flagmap/f/*

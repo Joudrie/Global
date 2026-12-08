@@ -30,7 +30,7 @@ import { areaName } from "../flagmap/names"
  * view is fitted); on the globe, going down glides in to show the new level
  * and going up by the breadcrumb or Back glides back out.
  * Not a game: no score. The map is drawn by src/flagmap/engine.ts (WebGL);
- * its data is public/flagmap/ (scripts/flagmap/).
+ * its data is the first level here (public/flagmap/) and the rest on the region sites (flagmap/dataUrl.ts; scripts/flagmap/).
  */
 
 const MODE_KEY = "globalio_flagmap_mode"
@@ -302,6 +302,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^gb[ENSW]\d/.test(card.id) ? `GSS code ${card.id.slice(2)}`
     : /^gb-/.test(card.id) ? `ceremonial county ${card.name}`
     : /^es\d{5}$/.test(card.id) ? `INE code ${card.id.slice(2)}`
+    : /^at\d{3}$/.test(card.id) ? `Bezirkskennziffer ${card.id.slice(2)}`
+    : /^at\d{5}$/.test(card.id) ? `Gemeindekennziffer ${card.id.slice(2)}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
     : ["xi", "xd", "xb", "xg", "xj", "xs"].includes(card.id) ? `Flag Map area ${card.id}`
     : /^[a-z]{2}$/.test(card.id) ? `ISO code ${card.id.toUpperCase()}`
@@ -324,6 +326,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // The IGN's (CC BY 4.0, Spain's municipalities) ask for "© Instituto Geográfico Nacional" (scripts/flagmap/spain.mjs).
   // IGN France's (Licence Ouverte 2.0, for France's communes) the source and the
   // date of the edition (scripts/flagmap/common.mjs → AE_EDITION).
+  // Statistik Austria's (CC BY 4.0, Austria's districts and municipalities) the
+  // source, as its terms word it (scripts/flagmap/austria.mjs → AT_STAND).
   // GUGiK's PRG (open data, for Poland's powiaty and gminy) is credited by its
   // name and edition's year (scripts/flagmap/poland.mjs).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
@@ -339,6 +343,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^de\d/.test(card.id) ? ["© GeoBasis-DE / BKG (2026) · dl-de/by-2-0", "https://gdz.bkg.bund.de/index.php/default/verwaltungsgebiete-1-250-000-ebenen-stand-01-01-vg250-ebenen-01-01.html"]
     : /^mx\d/.test(card.id) ? ["INEGI, Marco Geoestadístico 2024", "https://www.inegi.org.mx/temas/mg/"]
     : /^fr(\d|2[AB])/.test(card.id) ? ["IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2.0", "https://geoservices.ign.fr/adminexpress"]
+    : /^at\d/.test(card.id) ? ["Statistik Austria – data.statistik.gv.at (2026) · CC BY 4.0", "https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_GEM_1"]
     : /^pl\d/.test(card.id) ? ["GUGiK – Państwowy Rejestr Granic (PRG) 2026", "https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
     : ["Natural Earth", "https://www.naturalearthdata.com/"]
