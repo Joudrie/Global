@@ -17,6 +17,22 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-12-08",
+    title: "Flag Map: Colombia's municipalities",
+    items: [
+      "Every Colombian department on Flag Map now opens to its towns: 1,103 municipalities with their official names, from IGAC's maps, and the 18 áreas no municipalizadas of Amazonas, Guainía and Vaupés. Bogotá is a district of its own.",
+      "Colombian towns love their flags: 1,054 municipalities fly theirs, from Medellín, Cali, Barranquilla, Cartagena and Bucaramanga to the smallest villages of Boyacá and Cundinamarca.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: Poland's counties and communes",
+    items: [
+      "Every Polish voivodeship on Flag Map now opens to its 380 counties (powiaty), and each county to its communes (gminy), 2,479 in all, with their official Polish names, from the State Register of Borders kept by Poland's Head Office of Geodesy and Cartography. The 66 cities that are counties of their own, like Warsaw, Kraków and Łódź, are one commune each, so they open no further.",
+      "343 of the counties and 1,002 communes fly their own flags: Warsaw, Kraków, Łódź, Wrocław, Gdańsk, Szczecin, Katowice, the Hel peninsula's towns and many more.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Austria's districts and towns",
     items: [
       "Every Austrian state on Flag Map now opens to its districts, and each district to its towns and villages: 116 districts and 2,077 municipalities, with their official names, from Statistik Austria's maps. Vienna opens to its 23 Bezirke.",
