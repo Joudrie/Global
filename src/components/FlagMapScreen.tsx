@@ -13,7 +13,7 @@ import { areaName } from "../flagmap/names"
  * Flag Map: the whole world (the Americas, Europe, Africa, Asia, Oceania and
  * Antarctica), with every area's real flag glued onto its land. Tap to go
  * down: every country and territory, then a country's states, provinces,
- * regions or departments (a US state's counties, a county's towns; a Canadian
+ * regions or departments (a US state's counties, a county's towns and cities; a Canadian
  * province's census divisions, a division's municipalities; a Brazilian
  * state's, a Dutch province's, a Swiss canton's or a Japanese prefecture's
  * municipalities; an Italian or French region's provinces or departments, a
@@ -286,13 +286,22 @@ const OCHA: Record<string, [string, string] | [string, string, string]> = {
 
 function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   const name = areaName(card.id, card.name, card.en)
+  // The rest of a US county outside its towns and cities ("48453r": scripts/flagmap/us_towns.py): no place of its own, no flag to report.
+  const rest = /^\d{5}r$/.test(card.id)
   const subject = `Flag Map: ${card.name} (${card.id})`
   const code = /^ca\d/.test(card.id) ? `Statistics Canada code ${card.id.slice(2)}`
     : /^br\d/.test(card.id) ? `IBGE code ${card.id.slice(2)}`
     : /^nl\d/.test(card.id) ? `CBS code GM${card.id.slice(2)}`
     : /^ch\d/.test(card.id) ? `BFS number ${card.id.slice(2)}`
     : /^jp\d/.test(card.id) ? `local government code ${card.id.slice(2)}`
-    : /^\d/.test(card.id) ? `Census GEOID ${card.id}`
+    : /^de\d{5}$/.test(card.id) ? `Kreisschlüssel ${card.id.slice(2)}`
+    : /^de\d{8}$/.test(card.id) ? `Amtlicher Gemeindeschlüssel ${card.id.slice(2)}`
+    : /^mx\d/.test(card.id) ? `INEGI code ${card.id.slice(2)}`
+    : /^fr(\d|2[AB])/.test(card.id) ? `INSEE code ${card.id.slice(2)}`
+    : /^gb[ENSW]\d/.test(card.id) ? `GSS code ${card.id.slice(2)}`
+    : /^gb-/.test(card.id) ? `ceremonial county ${card.name}`
+    : /^es\d{5}$/.test(card.id) ? `INE code ${card.id.slice(2)}`
+    : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
     : ["xi", "xd", "xb", "xg", "xj", "xs"].includes(card.id) ? `Flag Map area ${card.id}`
     : /^[a-z]{2}$/.test(card.id) ? `ISO code ${card.id.toUpperCase()}`
     : /^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(card.id) ? `ISO 3166-2 code ${card.id}`
@@ -304,14 +313,29 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // Where the place's outline comes from. Statistics Canada's licence asks for
   // its name and the licence's, CBS's (CC BY 4.0), OCHA's (CC BY-IGO;
   // OpenStreetMap's ODbL for Kazakhstan's) and MLIT's (CC BY 4.0) likewise;
-  // IBGE, swisstopo and the Census Bureau ask to be named.
+  // IBGE, swisstopo and the Census Bureau ask to be named. The ONS's
+  // boundaries (Open Government Licence v3) ask for the OS's attribution, and
+  // in Northern Ireland the LPS's (scripts/flagmap/uk.mjs). BKG's (Datenlizenz
+  // Deutschland – Namensnennung 2.0, for Germany's districts and municipalities)
+  // its own words, "© GeoBasis-DE / BKG" and the year (scripts/flagmap/common.mjs → VG250_YEAR).
+  // INEGI's (Términos de Libre Uso, for Mexico's municipalities) asks for the
+  // source and the edition (scripts/flagmap/common.mjs → MG_YEAR).
+  // The IGN's (CC BY 4.0, Spain's municipalities) ask for "© Instituto Geográfico Nacional" (scripts/flagmap/spain.mjs).
+  // IGN France's (Licence Ouverte 2.0, for France's communes) the source and the
+  // date of the edition (scripts/flagmap/common.mjs → AE_EDITION).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
   const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
     : ocha ? [`${ocha[0]}${ocha[0].startsWith("OCHA") ? "" : " · OCHA"} · ${ocha[2] ?? "CC BY-IGO"}`, `https://data.humdata.org/dataset/cod-ab-${ocha[1]}`]
     : /^(jp\d|JP-)/.test(card.id) ? ["MLIT National Land Numerical Information · CC BY 4.0", "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html"]
+    : /^(gbN\d|GB-NIR$)/.test(card.id) ? ["ONS · Contains OS data and LPS Intellectual Property © Crown copyright and database right 2025 · OGL v3", "https://www.ons.gov.uk/methodology/geography/licences"]
+    : /^(gb[ENSW-]|GB-(ENG|SCT|WLS)$)/.test(card.id) ? ["ONS · Contains OS data © Crown copyright and database right 2025 · OGL v3", "https://www.ons.gov.uk/methodology/geography/licences"]
+    : /^es\d/.test(card.id) ? ["© Instituto Geográfico Nacional · CC BY 4.0", "https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign"]
     : /^(br\d|BR-)/.test(card.id) ? ["IBGE", "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html"]
     : /^(nl\d|NL-)/.test(card.id) ? ["CBS · CC BY 4.0", "https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/cbs-gebiedsindelingen"]
     : /^(ch\d|CH-)/.test(card.id) ? ["swisstopo", "https://www.swisstopo.admin.ch/en/landscape-model-swissboundaries3d"]
+    : /^de\d/.test(card.id) ? ["© GeoBasis-DE / BKG (2026) · dl-de/by-2-0", "https://gdz.bkg.bund.de/index.php/default/verwaltungsgebiete-1-250-000-ebenen-stand-01-01-vg250-ebenen-01-01.html"]
+    : /^mx\d/.test(card.id) ? ["INEGI, Marco Geoestadístico 2024", "https://www.inegi.org.mx/temas/mg/"]
+    : /^fr(\d|2[AB])/.test(card.id) ? ["IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2.0", "https://geoservices.ign.fr/adminexpress"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
     : ["Natural Earth", "https://www.naturalearthdata.com/"]
   return (
@@ -326,7 +350,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <h2 style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 17, margin: 0, lineHeight: 1.2, overflowWrap: "break-word", hyphens: "auto", WebkitHyphens: "auto" }}>{name}</h2>
-        {!card.flag && <p style={{ color: T.muted, fontSize: 13, margin: "4px 0 0" }}>{t("No flag on record")}</p>}
+        {!card.flag && <p style={{ color: T.muted, fontSize: 13, margin: "4px 0 0" }}>{rest ? t("Unincorporated area") : t("No flag on record")}</p>}
         {credit && (
           <p style={{ color: T.muted, fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>
             <a href={credit[0]} target="_blank" rel="noopener noreferrer" style={{ color: T.muted, textDecoration: "underline" }}>{t("Flag image")}</a>
@@ -336,10 +360,10 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
         <p style={{ color: T.muted, fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>
           {t("Map data")}{punct(":")} <a href={source[1]} target="_blank" rel="noopener noreferrer" style={{ color: T.muted, textDecoration: "underline" }}>{source[0]}</a>
         </p>
-        <a href={`mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+        {!rest && <a href={`mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
           style={{ display: "inline-flex", alignItems: "center", minHeight: 36, marginTop: 4, color: ink(A), fontWeight: 700, fontSize: 13, textDecoration: "underline", textUnderlineOffset: 3 }}>
           {t("Report a flag")}
-        </a>
+        </a>}
       </div>
       <button onClick={onClose} aria-label={t("Close")} className="geo-tap"
         style={{ width: 36, height: 36, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 999, background: "transparent", border: `1px solid ${T.line}`, color: T.muted, cursor: "pointer" }}>

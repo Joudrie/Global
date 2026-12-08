@@ -8,6 +8,62 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-08",
+    title: "Flag Map: France's communes",
+    items: [
+      "Every département of mainland France and Corsica on Flag Map now opens to its communes: all 34,746 of them, with their official names, from IGN's maps. Paris, Lyon and Marseille are one commune each, as the law has them.",
+      "Most French communes use a coat of arms rather than a flag, so only those with a real flag show one: 242 of them, among them Marseille, Strasbourg, Nantes, Rennes, Brest, Dijon, Metz, Toulon and Ajaccio.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: Spain's municipalities",
+    items: [
+      "Every Spanish province on Flag Map now opens to its municipalities, all 8,132 of them, with thousands in their own flags: Madrid, Barcelona, Valencia, Seville, Zaragoza, Málaga, Bilbao, Palma and villages across the country.",
+      "Communities that are one province, like Madrid, Navarre or the Balearic Islands, go straight to their municipalities. The boundaries come from Spain's Instituto Geográfico Nacional.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: Mexico's municipalities",
+    items: [
+      "Every Mexican state on Flag Map now opens to its municipalities, and Mexico City to its 16 boroughs: all 2,478, with their official Spanish names, from INEGI's maps.",
+      "Most Mexican municipalities use a coat of arms rather than a flag, so only those with a real flag show one: Guadalajara, Zapopan, San Pedro Tlaquepaque, León, Morelia, Chihuahua and a few more.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: Germany's districts and towns",
+    items: [
+      "Every German state on Flag Map now opens to its districts, the Landkreise and the cities that are districts of their own, and each Landkreis to its towns and villages: 399 districts and more than 10,800 municipalities, from the Federal Agency for Cartography and Geodesy's maps.",
+      "396 of the districts and about 1,500 towns fly their own flags, hanging banners included: Munich, Cologne, Frankfurt am Main, Stuttgart, Düsseldorf, Leipzig, Dresden, Hanover, Nuremberg and many more. Berlin and Hamburg are cities and states at once, so they stay one place.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: the UK's counties and districts",
+    items: [
+      "Tap England on the Flag Map and you now get its 48 counties as people know them, 43 of them in their own flags: Cornwall's St Piran's cross, Kent's white horse, Devon, Lancashire, the Sussexes and more. Tap a county for its districts and boroughs, like Birmingham, Lincoln and St Albans.",
+      "Scotland shows its 32 council areas, Wales its 22 counties and county boroughs, and Northern Ireland its 11 districts, with Belfast in its flag. Today's boundaries come from the Office for National Statistics.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: towns and cities in every U.S. state",
+    items: [
+      "Every U.S. county on Flag Map now opens to its towns and cities, across the country and not just New England: about 33,000 places, more than 800 of them in their own flags (Austin, Chicago, Philadelphia, Cleveland and many more).",
+      "Where towns and townships are local governments (New York, Pennsylvania, New Jersey and the Midwest), a county shows them, with any city that has its own flag on top. Elsewhere it shows its cities, towns and villages, and the land between them is marked as unincorporated.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: 63 more Canadian town and region flags",
+    items: [
+      "Canada's towns, cities and regions on the Flag Map now show 173 flags, up from 110: Calgary, Mississauga, Gatineau, Saguenay, Sherbrooke, Fredericton, Whistler and dozens more, and the regions of Peel and Metro Vancouver.",
+      "Toronto keeps its flag when you tap down to the city itself.",
+    ],
+  },
+  {
     date: "2026-12-07",
     title: "Flag Map: every level on the globe",
     items: [

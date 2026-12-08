@@ -33,7 +33,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const GEO = path.join(ROOT, 'public/flagmap/geo')
 export const OUT = path.join(ROOT, 'public/flagmap/codex')
 
-const props = key => JSON.parse(fs.readFileSync(path.join(GEO, key + '.json'), 'utf8')).objects.areas.geometries.map(g => g.properties)
+// (A US county's unincorporated rest, `r`, is no place: never a row, never counted.)
+const props = key => JSON.parse(fs.readFileSync(path.join(GEO, key + '.json'), 'utf8')).objects.areas.geometries.map(g => g.properties).filter(p => !p.r)
 const shortFlag = f => (!f ? '' : f.startsWith('flagmap/f/') ? f.slice('flagmap/f/'.length) : f)
 
 /** Both files' contents. */

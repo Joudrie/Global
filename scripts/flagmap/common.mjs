@@ -24,9 +24,39 @@ export const UA = 'GlobalioBuild/1.0'
 export const WIKI_UA = 'GlobalioFlagMap/1.0 (https://globalio.app; sjoudrie@gmail.com)'
 const uaFor = url => /(^|\.)(wikimedia|wikidata|wikipedia)\.org$/.test(new URL(url).hostname) ? WIKI_UA : UA
 
-/** States whose county subdivisions are real towns and cities (New England's
- *  towns): these get the fourth level. Elsewhere a county is the last level. */
+/** New England, whose towns are its county subdivisions throughout: every
+ *  county goes down to them (usTownCounties). */
 export const TOWN_STATES = ['25', '09', '23', '33', '44', '50']
+
+/** The Census's codes for every county subdivision (2020, public domain), with
+ *  each one's functional status: A, B, C and G are working governments (towns,
+ *  townships, plantations), F a city that is its own subdivision; I, N and S
+ *  are not (inactive, non-functioning, statistical: precincts, census county
+ *  divisions). */
+const CENSUS_CODES = 'https://www2.census.gov/geo/docs/reference/codes2020/'
+/** Whether a county's (GEOID's) subdivisions are working towns and
+ *  townships, so its level below is its subdivisions (us_towns.py):
+ *  every county of TOWN_STATES, and elsewhere a county where most of its
+ *  subdivisions that aren't cities of their own are working governments (New
+ *  York's towns, Pennsylvania's and the Midwest's townships; Missouri's and
+ *  Nebraska's township counties, not their precinct counties). Everywhere else
+ *  a county's level below is its incorporated places. */
+export async function usTownCounties() {
+  const file = path.join(CACHE, 'national_cousub2020.txt')
+  await download(CENSUS_CODES + 'national_cousub2020.txt', file)
+  const tally = new Map() // county GEOID → [working, other]
+  for (const line of fs.readFileSync(file, 'latin1').split('\n').slice(1)) {
+    const [, st, co, , sub, , , , status] = line.trim().split('|')
+    if (!status || sub === '00000' || !STATE_FIPS.includes(st)) continue
+    const t = tally.get(st + co) ?? [0, 0]
+    if ('ABCG'.includes(status)) t[0]++
+    else if (status !== 'F') t[1]++
+    tally.set(st + co, t)
+  }
+  const towns = new Set([...tally].filter(([, [w, o]]) => w > 0 && w >= o).map(([id]) => id))
+  // (Connecticut's counties of 2020 are its planning regions now: TOWN_STATES are towns throughout.)
+  return id => TOWN_STATES.includes(id.slice(0, 2)) || towns.has(id)
+}
 
 /** The 50 states and DC (FIPS). Territories are left out. */
 export const STATE_FIPS = ['01', '02', '04', '05', '06', '08', '09', '10', '11', '12', '13', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '44', '45', '46', '47', '48', '49', '50', '51', '53', '54', '55', '56']
@@ -299,6 +329,115 @@ export async function japanFiles() {
     fs.writeFileSync(stamp, script)
   }
   return out
+}
+
+// ── BKG (Germany) ───────────────────────────────────────────────────────────
+// Germany's districts (Kreise and kreisfreie Städte) and municipalities
+// (Gemeinden) from the Federal Agency for Cartography and Geodesy's VG250
+// (Verwaltungsgebiete 1:250 000, the levels' edition, as of 1 January 2026;
+// daten.gdz.bkg.bund.de, Datenlizenz Deutschland – Namensnennung 2.0:
+// "© GeoBasis-DE / BKG (2026)"), in ETRS89 / UTM zone 32N, which germany.py
+// brings back to longitude and latitude.
+export const VG250_DATE = '0101'
+export const VG250_YEAR = 2026
+const VG250_ZIP = `https://daten.gdz.bkg.bund.de/produkte/vg/vg250_ebenen_${VG250_DATE}/${VG250_YEAR}/vg250_${VG250_DATE.slice(0, 2)}-${VG250_DATE.slice(2)}.utm32s.shape.ebenen.zip`
+const VG250_LATEST = `https://daten.gdz.bkg.bund.de/produkte/vg/vg250_ebenen_${VG250_DATE}/aktuell/vg250_${VG250_DATE.slice(0, 2)}-${VG250_DATE.slice(2)}.utm32s.shape.ebenen.zip`
+
+/** VG250's folder of shapefiles (VG250_KRS: the districts, VG250_GEM: the
+ *  municipalities, …), downloaded once into the cache and unzipped. (The
+ *  edition's own folder first; the "aktuell" one, the same edition until the next.) */
+export async function vg250Dir() {
+  const zip = path.join(CACHE, `vg250_${VG250_YEAR}${VG250_DATE}.utm32s.shape.ebenen.zip`)
+  const dir = path.join(CACHE, `vg250_${VG250_YEAR}${VG250_DATE}`)
+  if (!fs.existsSync(zip)) {
+    try { await download(VG250_ZIP, zip, { tries: 1, timeout: 120_000 }) } catch { await download(VG250_LATEST, zip) }
+  }
+  const base = path.join(dir, `vg250_ebenen_${VG250_DATE}`)
+  if (!fs.existsSync(path.join(base, 'VG250_GEM.shp'))) {
+    fs.mkdirSync(dir, { recursive: true })
+    execFileSync('unzip', ['-o', '-q', zip, '-d', dir])
+  }
+  const stand = fs.readFileSync(path.join(dir, 'dokumentation', 'aktualitaet.txt'), 'latin1').trim()
+  if (stand !== `${VG250_DATE.slice(0, 2)}.${VG250_DATE.slice(2)}.${VG250_YEAR}`) throw new Error(`VG250 is as of ${stand}, not ${VG250_DATE}${VG250_YEAR}: update VG250_YEAR (and the credit)`)
+  return base
+}
+
+// ── INEGI (Mexico) ──────────────────────────────────────────────────────────
+// Mexico's municipalities (áreas geoestadísticas municipales) from INEGI's
+// Marco Geoestadístico 2024 (December 2024, the newest edition published;
+// inegi.org.mx/temas/mg, Términos de Libre Uso de la Información del INEGI:
+// free to use with credit, "INEGI, Marco Geoestadístico 2024"), in INEGI's
+// Lambert conformal conic (ITRF2008), which readShapefile brings back to
+// longitude and latitude. The edition is one 3.3 GB zip of 33 zips, one per
+// state and one national ("mg_2024_integrado.zip", 284 MB, stored): only that
+// one is fetched, by its byte range, and only 00mun (the municipalities) unzipped.
+export const MG_YEAR = 2024
+const MG_ZIP = 'https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/794551132173_s.zip'
+
+/** The bytes [from, to] of a remote file. */
+async function range(url, from, to) {
+  const res = await fetchRetry(url, { headers: { Range: `bytes=${from}-${to}` }, tries: 4, timeout: 900_000 })
+  if (res.status !== 206) throw new Error(`${url}: no byte ranges (${res.status})`)
+  return Buffer.from(await res.arrayBuffer())
+}
+
+/** One stored member of a remote zip, downloaded to `to` by its byte range. */
+async function zipMember(url, name, to) {
+  const size = Number((await fetchRetry(url, { headers: { Range: 'bytes=0-0' }, tries: 4 })).headers.get('content-range')?.split('/')[1])
+  const tail = await range(url, Math.max(0, size - 65_536), size - 1)
+  const eocd = tail.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]))
+  if (eocd < 0) throw new Error(`${url}: no zip directory`)
+  const cdSize = tail.readUInt32LE(eocd + 12), cdAt = tail.readUInt32LE(eocd + 16)
+  const cd = await range(url, cdAt, cdAt + cdSize - 1)
+  for (let p = 0; p < cd.length;) {
+    const method = cd.readUInt16LE(p + 10), csize = cd.readUInt32LE(p + 20)
+    const n = cd.readUInt16LE(p + 28), e = cd.readUInt16LE(p + 30), c = cd.readUInt16LE(p + 32)
+    const at = cd.readUInt32LE(p + 42), file = cd.subarray(p + 46, p + 46 + n).toString('latin1')
+    p += 46 + n + e + c
+    if (file !== name) continue
+    if (method !== 0) throw new Error(`${name} is compressed in ${url}`)
+    const local = await range(url, at, at + 29)
+    const start = at + 30 + local.readUInt16LE(26) + local.readUInt16LE(28)
+    process.stderr.write(`download ${url} → ${name} (${(csize / 1e6).toFixed(0)} MB)\n`)
+    fs.mkdirSync(path.dirname(to), { recursive: true })
+    fs.writeFileSync(to + '.part', await range(url, start, start + csize - 1))
+    fs.renameSync(to + '.part', to)
+    return
+  }
+  throw new Error(`no ${name} in ${url}`)
+}
+
+/** The Marco Geoestadístico's municipalities (00mun: CVEGEO, CVE_ENT, CVE_MUN,
+ *  NOMGEO), downloaded once into the cache and unzipped. Returns the path
+ *  without extension. */
+export async function mgMunicipalities() {
+  const zip = path.join(CACHE, `mg_${MG_YEAR}_integrado.zip`)
+  const dir = path.join(CACHE, `mg_${MG_YEAR}`)
+  const base = path.join(dir, 'conjunto_de_datos', '00mun')
+  if (!fs.existsSync(zip)) await zipMember(MG_ZIP, `mg_${MG_YEAR}_integrado.zip`, zip)
+  if (!fs.existsSync(base + '.shp')) {
+    fs.mkdirSync(dir, { recursive: true })
+    execFileSync('unzip', ['-o', '-q', zip, 'conjunto_de_datos/00mun.*', '-d', dir])
+  }
+  return base
+}
+
+// ── IGN (France) ────────────────────────────────────────────────────────────
+// France's communes from IGN's ADMIN EXPRESS COG CARTO (the edition of
+// 1 January 2026, its communes as the Code officiel géographique has them that
+// day; data.geopf.fr, Licence Ouverte / Etalab 2.0, credited "IGN – ADMIN
+// EXPRESS COG CARTO 2026, Licence Ouverte 2.0"), in longitude and latitude
+// (WGS84G). The edition's FlatGeobuf files are served one by one: only the
+// communes' (commune.fgb, 129 MB) is fetched. France.py reads it with pyogrio.
+export const AE_EDITION = 'ADMIN-EXPRESS-COG-CARTO_4-0__FLATGEOBUF_WGS84G_FRA_2026-01-01'
+const AE_COMMUNES = `https://data.geopf.fr/telechargement/download/ADMIN-EXPRESS-COG-CARTO/${AE_EDITION}/commune.fgb`
+
+/** ADMIN EXPRESS COG CARTO's communes (commune.fgb: code_insee, nom_officiel,
+ *  …), downloaded once into the cache. Returns its path. */
+export async function aeCommunes() {
+  const to = path.join(CACHE, `${AE_EDITION}.commune.fgb`)
+  await download(AE_COMMUNES, to, { tries: 4, timeout: 900_000 })
+  return to
 }
 
 // ── swisstopo (Switzerland) ─────────────────────────────────────────────────
