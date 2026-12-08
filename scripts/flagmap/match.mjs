@@ -119,6 +119,17 @@ export const WRONG_FLAG = {
   co23815: 'Banderatuchin.jpg',                  // Tuchín: a scan inside a stamp's border
   co76823: 'Flag of Toro (Valle del Cauca).svg', // Toro: drawn inside a grey frame
   co25086: 'Flag of Beltrán (Cundinamarca).svg', // Beltrán: draws blank, all white
+  // Argentine departments and partidos whose item gives arms or a logo on white, a photo, or another place's flag (checked by eye):
+  ar06266: 'Bandera de Exaltación de la Cruz.gif',  // Exaltación de la Cruz: the arms and the name on white
+  ar06655: 'Bandera Partido de Punta Indio.gif',    // Punta Indio: a logo and the name on white
+  ar06700: 'Bandera Partido de Saavedra.JPG',       // Saavedra: the arms and the name on white
+  ar06728: 'Bandera de San Andrés de Giles.png',    // San Andrés de Giles: the arms on white
+  ar06805: 'Flag of Tigre District.gif',            // Tigre: the municipality's logo
+  ar06819: 'TornquistFlag.png',                     // Tornquist: a logo, the name on white
+  ar06861: 'Flag of Vicente López.svg',             // Vicente López: the emblem on white
+  ar46014: 'Bandera Departamento Capital La Rioja Arg ar-f-ca.png', // La Rioja's Capital: the seal on white
+  ar70007: 'Bandera de Albardon.JPG',               // Albardón: a photo of a flag flying
+  ar70035: 'Bandera de la Provincia de San Juan (1997-2018).svg', // Caucete (its town's item): San Juan Province's old flag
   // French communes whose item gives another commune's flag, a region's or a county's of old (checked by eye):
   fr06157: 'Flag of Annemasse.svg',              // Vence: Annemasse's
   fr13098: 'Flag of Annemasse.svg',              // Saint-Mitre-les-Remparts: Annemasse's

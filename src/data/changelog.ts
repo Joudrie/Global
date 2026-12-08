@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Argentina's departments and partidos",
+    items: [
+      "Every Argentine province on Flag Map now opens to the level below: 527 departments, Buenos Aires Province's 135 partidos and the 15 comunas of the city of Buenos Aires, with their official names, from the maps of Argentina's Instituto Geográfico Nacional.",
+      "36 of them fly their own flag, among them La Matanza, La Plata, Quilmes, Bahía Blanca and Olavarría, Mendoza's San Rafael and General Alvear, and Santa Fe's General López.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Colombia's municipalities",
     items: [
       "Every Colombian department on Flag Map now opens to its towns: 1,103 municipalities with their official names, from IGAC's maps, and the 18 áreas no municipalizadas of Amazonas, Guainía and Vaupés. Bogotá is a district of its own.",
