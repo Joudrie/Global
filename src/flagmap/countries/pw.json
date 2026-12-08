@@ -1,0 +1,13 @@
+{
+  "country": "pw",
+  "card": [
+    {
+      "ids": "^pw\\d{4}$",
+      "code": "geoBoundaries PLW ADM2 area {code}",
+      "source": [
+        "geoBoundaries PLW ADM2 – Pacific Data Hub, SPC Statistics for Development Division (SDD) (adapted) · Creative Commons Attribution 4.0 (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

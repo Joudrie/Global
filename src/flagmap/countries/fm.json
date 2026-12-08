@@ -1,0 +1,13 @@
+{
+  "country": "fm",
+  "card": [
+    {
+      "ids": "^fm\\d{4}$",
+      "code": "geoBoundaries FSM ADM2 area {code}",
+      "source": [
+        "geoBoundaries FSM ADM2 – OCHA ROP, Federated States of Micronesia Division of Statistics, 2010 Census of Population and Housing and Secretariat of the Pacific Community, Statistics for Development Division (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

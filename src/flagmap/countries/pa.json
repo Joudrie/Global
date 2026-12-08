@@ -1,0 +1,12 @@
+{
+  "country": "pa",
+  "card": [
+    {
+      "ids": "^pa\\d{4}$",
+      "source": [
+        "geoBoundaries PAN ADM2 – Milton Solano, of the Smithsonian Tropical Research Institute, on ArcGIS online, GIS Laboratory. Smithsonian Tropical Research Institute, Panama, 2012 (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}
