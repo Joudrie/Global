@@ -1,0 +1,144 @@
+{
+  "country": "co",
+  "status": "standby",
+  "replaces": "colombia.mjs",
+  "about": "Colombia's municipalities below its departments: IGAC's limits (CC BY 4.0), DANE's áreas no municipalizadas from geoBoundaries' COL ADM2, DIVIPOLA's names; flags by DANE code. colombia.mjs still builds it: this config is checked against it (country.mjs co --out <dir>).",
+  "level": {
+    "name": "Colombian municipalities",
+    "kind": "municipality",
+    "key": "co/m/{parent}",
+    "id": "co{code}",
+    "budget": 240,
+    "detail": 0.8,
+    "expect": 1121,
+    "source": {
+      "type": "arcgis",
+      "url": "https://mapas2.igac.gov.co/server/rest/services/limites/limites/MapServer/1",
+      "fields": {
+        "code": "MpCodigo",
+        "name": "MpNombre"
+      }
+    },
+    "skip": [
+      "00000"
+    ],
+    "extra": {
+      "source": {
+        "type": "geojson",
+        "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/COL/ADM2/geoBoundaries-COL-ADM2_simplified.geojson",
+        "fields": {
+          "code": "shapeID",
+          "name": "shapeName"
+        }
+      },
+      "areas": {
+        "91263": "El Encanto",
+        "91405": "La Chorrera",
+        "91407": "La Pedrera",
+        "91430": "La Victoria (Pacoa)",
+        "91460": "Mirití-paraná (Campoamor)",
+        "91530": "Puerto Alegría",
+        "91536": "Puerto Arica",
+        "91669": "Santander (Araracuara)",
+        "91798": "Tarapacá",
+        "94883": "San Felipe",
+        "94884": "Puerto Colombia",
+        "94885": "La Guadalupe",
+        "94886": "Cacahual",
+        "94887": "Paná-paná (Campo Alegre)",
+        "94888": "Morichal (Morichal Nuevo)",
+        "97511": "Pacoa (Cor. Departamental)",
+        "97777": "Papunaua(cor. Departamental)",
+        "97889": "Yavaraté  (Cor. Departamental)"
+      }
+    },
+    "names": {
+      "url": "https://www.datos.gov.co/resource/gdxc-w37w.json?$limit=5000&$order=cod_mpio",
+      "code": "cod_mpio",
+      "name": "nom_mpio",
+      "min": 1100,
+      "case": {
+        "lang": "es",
+        "small": [
+          "de",
+          "del",
+          "la",
+          "las",
+          "los",
+          "el",
+          "y",
+          "e",
+          "en"
+        ]
+      }
+    },
+    "parent": {
+      "slice": [
+        0,
+        2
+      ],
+      "ids": {
+        "11": "COL-1399",
+        "13": "CO-BOL",
+        "15": "CO-BOY",
+        "17": "CO-CAL",
+        "18": "CO-CAQ",
+        "19": "CO-CAU",
+        "20": "CO-CES",
+        "23": "CO-COR",
+        "25": "COL-1398",
+        "27": "CO-CHO",
+        "41": "CO-HUI",
+        "44": "CO-LAG",
+        "47": "CO-MAG",
+        "50": "CO-MET",
+        "52": "CO-NAR",
+        "54": "CO-NSA",
+        "63": "CO-QUI",
+        "66": "CO-RIS",
+        "68": "CO-SAN",
+        "70": "CO-SUC",
+        "73": "CO-TOL",
+        "76": "CO-VAC",
+        "81": "CO-ARA",
+        "85": "CO-CAS",
+        "86": "CO-PUT",
+        "88": "CO-SAP",
+        "91": "CO-AMA",
+        "94": "CO-GUA",
+        "95": "CO-GUV",
+        "97": "CO-VAU",
+        "99": "CO-VID",
+        "05": "CO-ANT",
+        "08": "CO-ATL"
+      }
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P7325",
+      "normalize": {
+        "digits": 5
+      },
+      "via": "DANE code"
+    }
+  },
+  "card": [
+    {
+      "ids": "^co(91(263|405|407|430|460|530|536|669|798)|9488[3-8]|97(511|777|889))$",
+      "source": [
+        "DANE – Marco Geoestadístico Nacional, via geoBoundaries (adapted) · CC BY 4.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    },
+    {
+      "ids": "^co\\d{5}$",
+      "code": "DANE code {code}",
+      "source": [
+        "IGAC – Límites de entidades territoriales (adapted) · CC BY 4.0",
+        "https://mapas2.igac.gov.co/server/rest/services/limites/limites/MapServer"
+      ]
+    }
+  ]
+}

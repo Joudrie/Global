@@ -8,6 +8,7 @@ import { projectionFor, PROJECTION_KEY, type Projection } from "../flagmap/globe
 import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
 import { takeFlagMapAt } from "../flagmap/deepLink"
 import { areaName } from "../flagmap/names"
+import { countryCard } from "../flagmap/countries"
 
 /**
  * Flag Map: the whole world (the Americas, Europe, Africa, Asia, Oceania and
@@ -289,7 +290,9 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // The rest of a US county outside its towns and cities ("48453r": scripts/flagmap/us_towns.py): no place of its own, no flag to report.
   const rest = /^\d{5}r$/.test(card.id)
   const subject = `Flag Map: ${card.name} (${card.id})`
-  const code = /^ca\d/.test(card.id) ? `Statistics Canada code ${card.id.slice(2)}`
+  // A country built from a config (scripts/flagmap/country.mjs) brings its own lines.
+  const listed = countryCard(card.id)
+  const code = listed?.code ? listed.code : /^ca\d/.test(card.id) ? `Statistics Canada code ${card.id.slice(2)}`
     : /^br\d/.test(card.id) ? `IBGE code ${card.id.slice(2)}`
     : /^nl\d/.test(card.id) ? `CBS code GM${card.id.slice(2)}`
     : /^ch\d/.test(card.id) ? `BFS number ${card.id.slice(2)}`
@@ -343,7 +346,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // IGN Argentina's departments (free use, IGN credited: its metadata's
   // "cumpliendo con la cita adecuada"; scripts/flagmap/argentina.mjs).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
-  const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
+  const source: [string, string] = listed?.source ? listed.source : /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
     : ocha ? [`${ocha[0]}${ocha[0].startsWith("OCHA") ? "" : " · OCHA"} · ${ocha[2] ?? "CC BY-IGO"}`, `https://data.humdata.org/dataset/cod-ab-${ocha[1]}`]
     : /^(jp\d|JP-)/.test(card.id) ? ["MLIT National Land Numerical Information · CC BY 4.0", "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html"]
     : /^(gbN\d|GB-NIR$)/.test(card.id) ? ["ONS · Contains OS data and LPS Intellectual Property © Crown copyright and database right 2025 · OGL v3", "https://www.ons.gov.uk/methodology/geography/licences"]
