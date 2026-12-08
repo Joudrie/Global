@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Italy's comuni",
+    items: [
+      "Every Italian province on Flag Map now opens to its comuni: all 7,896 of them, with their official names, from ISTAT's maps. The Aosta Valley, a region that is one province, opens straight to its 74 comuni.",
+      "554 comuni fly their own flag: Rome, Milan, Naples, Turin, Palermo, Genoa, Florence, Bologna, Venice, Bari and many more. Most Italian towns carry a gonfalone, a tall ceremonial banner, rather than a flag, so those show none.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Belgium's municipalities",
     items: [
       "Every Belgian province on Flag Map now opens to its arrondissements, and each arrondissement to its municipalities: all 565, with their official names, as the mergers of 1 January 2025 left them, drawn from Statbel's maps. Walloon Brabant and the Brussels-Capital Region open straight to their municipalities.",
