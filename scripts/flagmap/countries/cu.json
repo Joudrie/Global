@@ -1,0 +1,76 @@
+{
+  "country": "cu",
+  "status": "live",
+  "about": "Cuba's municipalities below its 15 provinces and Isla de la Juventud: geoBoundaries' CUB ADM2 (OpenStreetMap's), each in the province most of its land lies in; flags by province and name on Wikidata.",
+  "level": {
+    "name": "Cuban municipalities",
+    "kind": "municipality",
+    "key": "cu/m/{parent}",
+    "id": "cu{code}",
+    "expect": 167,
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "CUB",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "accents": {
+      "strip": "^(Municipio|Distrito) (de )?"
+    },
+    "parent": {
+      "strip": "^CU-?"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q558330"
+      ],
+      "in": "P131",
+      "lang": "es",
+      "strip": "^(municipio|cant[oó]n|distrito|municipalidad)\\s+(de\\s+)?",
+      "parentItems": {
+        "10": "Q115334",
+        "11": "Q115302",
+        "12": "Q115046",
+        "13": "Q234200",
+        "14": "Q115319",
+        "15": "Q115325",
+        "16": "Q115310",
+        "99": "Q115027",
+        "01": "Q115497",
+        "03": "Q12588",
+        "04": "Q115438",
+        "05": "Q115434",
+        "06": "Q115444",
+        "07": "Q115441",
+        "08": "Q220692",
+        "09": "Q215147"
+      },
+      "unmatched": 15,
+      "via": "Wikidata (department and name)"
+    },
+    "wrong": {
+      "cu0071": "Flag of Holguín Municipality, Cuba.svg"
+    },
+    "wrongWhy": {
+      "cu0071": "a logo with the city's name on white"
+    }
+  },
+  "card": [
+    {
+      "ids": "^cu\\d{4}$",
+      "source": [
+        "geoBoundaries CUB ADM2 – OpenStreetMap, Wambacher (adapted) · Open Data Commons Open Database License 1.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

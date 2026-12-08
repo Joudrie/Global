@@ -1,0 +1,96 @@
+{
+  "country": "ni",
+  "status": "live",
+  "about": "Nicaragua's 153 municipalities below its 15 departments and 2 autonomous regions: geoBoundaries' NIC ADM2 (OpenStreetMap's; ODbL, 2017), each in the division most of its land lies in; names (as Wikidata writes them) and flags by department and name on Wikidata.",
+  "level": {
+    "name": "Nicaraguan municipalities",
+    "kind": "municipality",
+    "key": "ni/m/{parent}",
+    "id": "ni{code}",
+    "expect": 153,
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "NIC",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "accents": {
+      "strip": "^(Municipio) (de )?",
+      "names": {
+        "0043": "Ciudad Darío",
+        "0035": "Moyagalpa",
+        "0046": "Desembocadura de Río Grande",
+        "0047": "Dipilto",
+        "0052": "El Jícaro",
+        "0055": "El Tortuguero",
+        "0072": "Mozonte",
+        "0078": "Paiwas",
+        "0095": "San Juan de Río Coco",
+        "0135": "San Juan de Cinco Pinos"
+      }
+    },
+    "parent": {
+      "strip": "^NI-?"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q318727"
+      ],
+      "in": "P131",
+      "lang": "es",
+      "strip": "^(municipio|muncipio)\\s+(de\\s+)?|\\s*\\((municipio|muncipio)\\)$",
+      "parentItems": {
+        "AN": "Q498452",
+        "AS": "Q291279",
+        "BO": "Q280973",
+        "CA": "Q461133",
+        "CI": "Q644024",
+        "CO": "Q498443",
+        "ES": "Q728015",
+        "GR": "Q258405",
+        "JI": "Q728120",
+        "LE": "Q586818",
+        "MD": "Q728056",
+        "MN": "Q260009",
+        "MS": "Q570358",
+        "MT": "Q728099",
+        "NS": "Q728022",
+        "RI": "Q728127",
+        "SJ": "Q728155"
+      },
+      "unmatched": 11,
+      "via": "Wikidata (department and name)",
+      "aliases": {
+        "0043": "Q1015865"
+      }
+    },
+    "wrong": {
+      "ni0031": "Bandera de Masatepe.jpg",
+      "ni0124": "Flag of Ocotal.svg",
+      "ni0131": "Flag of San Carlos, Nicaragua.svg"
+    },
+    "wrongWhy": {
+      "ni0031": "arms on white",
+      "ni0124": "arms on white",
+      "ni0131": "the alcaldía's logo on white"
+    }
+  },
+  "card": [
+    {
+      "ids": "^ni\\d{4}$",
+      "source": [
+        "geoBoundaries NIC ADM2 – OpenStreetMap, Wambacher (adapted) · Open Data Commons Open Database License 1.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

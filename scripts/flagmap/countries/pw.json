@@ -1,0 +1,55 @@
+{
+  "country": "pw",
+  "status": "live",
+  "about": "PW's 77 ADM2 areas below its first level, from geoBoundaries PLW-ADM2-81905179 (Pacific Data Hub, SPC Statistics for Development Division (SDD); Creative Commons Attribution 4.0 (CC BY 4.0); 2015), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "pw ADM2",
+    "kind": "municipality",
+    "key": "pw/d/{parent}",
+    "id": "pw{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "PLW",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^PW-?"
+    },
+    "expect": 75
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q695",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {
+      "pw0023": "Flag of Ngatpang State.png"
+    },
+    "wrongWhy": {
+      "pw0023": "Ngatpang State's flag (its emblem on white), not the hamlet's"
+    }
+  },
+  "card": [
+    {
+      "ids": "^pw\\d{4}$",
+      "code": "geoBoundaries PLW ADM2 area {code}",
+      "source": [
+        "geoBoundaries PLW ADM2 – Pacific Data Hub, SPC Statistics for Development Division (SDD) (adapted) · Creative Commons Attribution 4.0 (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

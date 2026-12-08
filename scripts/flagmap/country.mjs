@@ -45,6 +45,11 @@
 //       left out; extra: { source, areas: { code: name } } (areas the source
 //       doesn't draw, cut from a second one); names: { url, code, name, min,
 //       case: { lang, small } } or { wikidata: { property, lang, normalize } };
+//       accents: { strip } (a source that writes its names without accents,
+//       "Giron": each as the label of the item flags.match finds by name
+//       writes it, "Girón", less `strip`, where only accents and case differ;
+//       `names`: { code: name } where the item's spelling differs);
+//       source.member: the file inside a zip archive (HDX's COD-AB);
 //     parent: { slice: [0, 2], ids: { code: parent id } } (by the code), or
 //       { strip: "^LT-" } (by where the land lies; the parent's code is its id
 //       less `strip`); islands: { minArea, neighbours: [country ids] }
@@ -75,6 +80,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { geoEqualEarthRaw } from 'd3-geo'
 import { feature } from 'topojson-client'
@@ -203,7 +209,9 @@ export async function sourceFile(cc, src, tag) {
     const url = src.type === 'geojson' ? src.url : (await geoBoundariesMeta(src.iso3, src.adm))[src.simplified ? 'simplifiedGeometryGeoJSON' : 'gjDownloadURL']
     const raw = file + '.raw'
     await fetchFile(url, raw, { tries: 4, timeout: 600_000 })
-    features = JSON.parse(fs.readFileSync(raw, 'utf8')).features
+    // (`member`: the file inside a zip archive, as HDX's COD-AB downloads come.)
+    const text = src.member ? execFileSync('unzip', ['-p', raw, src.member], { maxBuffer: 2 ** 31 - 1 }).toString('utf8') : fs.readFileSync(raw, 'utf8')
+    features = JSON.parse(text).features
     fs.rmSync(raw)
   } else throw new Error(`country.mjs: no source type ${src.type}`)
   if (src.min && features.length < src.min) throw new Error(`country.mjs: ${features.length} features from ${src.url ?? src.iso3}, fewer than ${src.min}`)
@@ -400,6 +408,31 @@ SELECT ?item ?label ?flag ?rank WHERE {
   return wanted
 }
 
+/** `level.accents`: the members' names as Wikidata's labels write them, where
+ *  the source drops the accents ("Giron" → "Girón"): the item flags.match
+ *  finds by name (its `lang` label, less `accents.strip`: "Cantón "), only
+ *  where the two differ in nothing but accents and case. Renames `members`. */
+async function withAccents(cfg, members, log) {
+  const m = cfg.flags?.match
+  if (m?.by !== 'name') throw new Error('country.mjs: level.accents needs flags.match.by "name"')
+  const drop = new RegExp(cfg.level.accents.strip ?? '^$', 'iu')
+  const label = new Map(), byName = new Map()
+  for (const x of await sparql(nameQuery(m.classes, m.in ?? 'P131', m.lang))) {
+    if (!x.prov || !x.label) continue
+    label.set(qid(x.item.value), x.label.value.replace(drop, '').trim())
+    const key = qid(x.prov.value) + ' ' + nameKey(x.label.value, m.strip)
+    if (!byName.has(key)) byName.set(key, new Set())
+    byName.get(key).add(qid(x.item.value))
+  }
+  let n = 0
+  for (const a of members) {
+    const items = m.aliases?.[a.code] ? new Set([m.aliases[a.code]]) : byName.get(m.parentItems[a.parent] + ' ' + nameKey(a.name, m.strip))
+    const l = items?.size === 1 ? label.get([...items][0]) : null
+    if (cfg.level.accents.names?.[a.code]) { a.name = cfg.level.accents.names[a.code]; n++ } else if (l && l !== a.name && nameKey(l, m.strip) === nameKey(a.name, m.strip)) { a.name = l; n++ }
+  }
+  log(`${cfg.country}: ${n} names given their accents from Wikidata`)
+}
+
 /** A flag's file on disk: ours ("flagmap/f/…", in `flagDir`), or the app's ("cf/…", under public/). */
 const fileOf = (f, flagDir) => (f.startsWith('flagmap/f/') ? path.join(flagDir, f.slice('flagmap/f/'.length)) : path.join(ROOT, 'public', f))
 /** Commons' file name from a level's credit ("File:Flag_of_X.svg" → "Flag of X.svg"). */
@@ -559,6 +592,7 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   for (const f of fittedAreas) count.set(f.properties.parent, (count.get(f.properties.parent) ?? 0) + 1)
   const drawn = fittedAreas.filter(f => count.get(f.properties.parent) > 1)
   const memberList = drawn.map(f => ({ code: f.properties.code, name: nameOf(f.properties.code), parent: f.properties.parent }))
+  if (level.accents) await withAccents(cfg, memberList, log)
   if (level.expect && memberList.length !== level.expect) throw new Error(`country.mjs: ${memberList.length} areas drawn, the config expects ${level.expect}`)
 
   // Flags.

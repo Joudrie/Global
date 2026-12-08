@@ -1,0 +1,13 @@
+{
+  "country": "nz",
+  "card": [
+    {
+      "ids": "^nz\\d{4}$",
+      "code": "geoBoundaries NZL ADM2 area {code}",
+      "source": [
+        "geoBoundaries NZL ADM2 – Stats NZ (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}
