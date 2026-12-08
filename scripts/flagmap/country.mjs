@@ -32,30 +32,40 @@
 //
 // The config (countries/lt.json, co.json, ar.json are examples):
 //   country, status ("live" | "standby"), about (what it is, in a sentence),
-//   parents: the parent level's key (default a1/<cc>), parentBudget (KB)
+//   parents: the parent level's key (default a1/<cc>), or a list of them (the
+//     Philippines' provinces, a file per region), parentBudget (KB)
 //   level: name; kind ("municipality": 500px flags); key ("lt/m/{parent}": one
 //     file per parent, by its code); id ("lt{code}"); budget (KB, 240),
 //     detail (0.8), maxKB (warn past it, 300); expect (areas drawn);
-//     source: { type: arcgis | wfs | geojson | geoboundaries, url, typeName,
-//       geometry, iso3, adm, fields: { code, name }, min, entry } (default:
-//       geoBoundaries ADM2 of `iso3`; `entry`: the url is a zip, and this the
-//       GeoJSON file in it: HDX's COD-AB downloads; `wrap`: longitudes west of
-//       90°W carried past 180°, as the map draws Russia); code: { only, strip, digits } (a code as
+//     source: { type: arcgis | wfs | geojson | geoboundaries | cod, url, typeName,
+//       geometry, iso3, adm, layer, simplify, fields: { code, name }, min } (default:
+//       geoBoundaries ADM2 of `iso3`; "cod": one `layer` of an HDX COD-AB
+//       geodatabase, zipped, simplified to `simplify` degrees, 0.0005); code: { only, strip, digits } (a code as
 //       the map writes it; `strip` may be a list, taken off in turn) or { sequence: 4, byName } (numbered by name; byName:
-//       pieces of one name are one area); case: { lang, small } (names in capitals,
-//       as nameCase writes them); skip: codes
+//       pieces of one name are one area); merge: { code: code } (parts drawn
+//       apart, one area: a city's gu); case: { lang, small } (names in capitals,
+//       as nameCase writes them); tidy: a pattern taken out of the names;
+//       rename: { code: name } (where the source's is in another script); skip: codes
 //       left out; extra: { source, areas: { code: name } } (areas the source
 //       doesn't draw, cut from a second one); names: { url, code, name, min,
 //       case: { lang, small } } or { wikidata: { property, lang, normalize } } or
 //       { aliases: { lang, strip } } (the labels of flags.match.aliases' items;
-//       `lang` and `strip` may be lists);
-//       fallback: true takes the source's name where these have none; own:
-//       { code: name } names written by hand, before all of these;
+//       `lang` and `strip` may be lists); fallback: true takes the source's
+//       name where these have none;
+//       accents: { strip } (a source that writes its names without accents,
+//       "Giron": each as the label of the item flags.match finds by name
+//       writes it, "Girón", less `strip`, where only accents and case differ;
+//       `names`: { code: name } where the item's spelling differs);
+//       source.member: the file inside a zip archive (HDX's COD-AB);
+//       source.wrap: longitudes west of 90°W carried past 180°, as the map
+//       draws Russia;
 //     parent: { slice: [0, 2], ids: { code: parent id } } (by the code), or
 //       { strip: "^LT-" } (by where the land lies; the parent's code is its id
-//       less `strip`); islands: { minArea, neighbours: [country ids] }
+//       less `strip`); overrides: { code: parent code } (by hand); lenient: true
+//       (the parent a code or override names wins wherever the map's coarser
+//       outline of it holds any of the area); islands: { minArea, neighbours: [country ids] }
 //   flags: match: { by: "code", property, normalize, via } | { by: "name",
-//     classes, in, lang, strip, parentItems: { parent code: item }, aliases:
+//     classes, in, lang (or a list), strip, parentItems: { parent code: item }, aliases:
 //     { code: item }, unmatched, fallback: { classes, country, parents, via } } |
 //     { by: "country", country, langs, strip }; wrong: { id: Commons file }
 //     (WRONG_FLAG's, for this country; `wrongWhy` says why); crop: { ids }
@@ -125,12 +135,14 @@ export const configFlagFiles = () => new Set(configCountries().flatMap(cc => Obj
 /** "co{code}" with code "05001" → "co05001"; "{parent}" likewise. */
 const fill = (pattern, vals) => pattern.replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? '')
 
-/** A code as the config writes it: `only` (a pattern it must match: "^LT-\\d{2}$"), `strip` (a pattern taken off, or a list of them), `digits`
+/** A code as the config writes it: `only` (a pattern it must match: "^LT-\\d{2}$"), `replace` ([[pattern, with], …]), `strip` (a pattern taken off, or a list of them), `digits`
  *  (only digits, one leading zero put back where a source dropped it:
  *  "5001" → "05001"), or '' when it can't be one. */
-export function codeKey(value, { only, strip, digits } = {}) {
+export function codeKey(value, { only, replace, strip, digits } = {}) {
   let v = String(value ?? '').trim()
   if (only && !new RegExp(only).test(v)) return ''
+  // (`replace`: [[pattern, with], …] first: two prefixes told apart, "XJK." → "9" and "PAK." → "0" in Pakistan's.)
+  for (const [a, b] of replace ?? []) v = v.replace(new RegExp(a), b)
   for (const s of [strip ?? []].flat()) v = v.replace(new RegExp(s), '')
   if (digits) {
     v = v.replace(/\D/g, '')
@@ -210,10 +222,19 @@ export async function sourceFile(cc, src, tag) {
     const url = src.type === 'geojson' ? src.url : (await geoBoundariesMeta(src.iso3, src.adm))[src.simplified ? 'simplifiedGeometryGeoJSON' : 'gjDownloadURL']
     const raw = file + '.raw'
     await fetchFile(url, raw, { tries: 4, timeout: 600_000 })
-    // (`entry`: a zip, HDX's COD-AB downloads: the one GeoJSON file in it that's wanted.)
-    const json = src.entry ? execFileSync('unzip', ['-p', raw, src.entry], { maxBuffer: 2 ** 31 - 1 }).toString('utf8') : fs.readFileSync(raw, 'utf8')
-    features = JSON.parse(json).features
+    // (`member`: the file inside a zip archive, as HDX's COD-AB downloads come.)
+    const text = src.member ? execFileSync('unzip', ['-p', raw, src.member], { maxBuffer: 2 ** 31 - 1 }).toString('utf8') : fs.readFileSync(raw, 'utf8')
+    features = JSON.parse(text).features
     fs.rmSync(raw)
+  } else if (src.type === 'cod') {
+    // (An HDX COD-AB, OCHA's zipped geodatabase of a country's every level: one layer of it, simplified (`simplify`, degrees), the zip deleted after.)
+    // (Named as the download is: GDAL opens a zipped geodatabase by its ".gdb.zip".)
+    const zip = file.replace(/\.geojson$/, src.url.match(/(\.gdb)?\.zip$/)?.[0] ?? '.zip'), conv = file + '.cod'
+    await fetchFile(src.url, zip, { tries: 4, timeout: 900_000 })
+    python('country.py', 'layer', zip, src.layer, code, name, String(src.simplify ?? 0.0005), conv)
+    fs.rmSync(zip)
+    features = JSON.parse(fs.readFileSync(conv, 'utf8')).features.map(f => ({ ...f, properties: { [code]: f.properties.code, [name]: f.properties.name } }))
+    fs.rmSync(conv)
   } else throw new Error(`country.mjs: no source type ${src.type}`)
   if (src.min && features.length < src.min) throw new Error(`country.mjs: ${features.length} features from ${src.url ?? src.iso3}, fewer than ${src.min}`)
   const out = features.map(f => ({ type: 'Feature', properties: { code: String(f.properties[code] ?? '').trim(), name: String(f.properties[name] ?? '').trim() }, geometry: f.geometry }))
@@ -311,12 +332,14 @@ SELECT ?item ?id ?flag ?rank WHERE {
   FILTER NOT EXISTS { ?st pq:P582 ?end }${dissolved ? `
   FILTER NOT EXISTS { ?item wdt:P576 ?dissolved }` : ''}
 }`
+/** A SPARQL filter on ?label's language: `lang`, or any of a list (["es", "en"]: Bolivia's items labelled only in English). */
+const langIs = lang => [lang].flat().map(l => `lang(?label) = "${l}"`).join(' || ')
 const nameQuery = (classes, inProp, lang) => `
 SELECT ?item ?label ?prov ?flag ?rank WHERE {
   VALUES ?cls { ${classes.map(c => 'wd:' + c).join(' ')} }
   ?item wdt:P31 ?cls .
   FILTER NOT EXISTS { ?item wdt:P576 ?dissolved }
-  OPTIONAL { ?item rdfs:label ?label FILTER(lang(?label) = "${lang}") }
+  OPTIONAL { ?item rdfs:label ?label FILTER(${langIs(lang)}) }
   OPTIONAL { ?item wdt:${inProp} ?prov }
   OPTIONAL {
     ?item p:P41 ?st . ?st ps:P41 ?flag ; wikibase:rank ?rank .
@@ -329,7 +352,7 @@ SELECT ?item ?label ?dept ?flag ?rank WHERE {
   VALUES ?cls { ${classes.map(c => 'wd:' + c).join(' ')} }
   ?item wdt:P17 wd:${country} ; wdt:P31 ?cls ; wdt:${inProp} ?dept .
   FILTER NOT EXISTS { ?item wdt:P576 ?dissolved }
-  ?item rdfs:label ?label FILTER(lang(?label) = "${lang}")
+  ?item rdfs:label ?label FILTER(${langIs(lang)})
   ?item p:P41 ?st . ?st ps:P41 ?flag ; wikibase:rank ?rank .
   FILTER(?rank != wikibase:DeprecatedRank)
   FILTER NOT EXISTS { ?st pq:P582 ?end }
@@ -417,6 +440,31 @@ SELECT ?item ?label ?flag ?rank WHERE {
   log(`${cfg.country}: ${matched} of ${members.length} matched to Wikidata, ${wanted.length} with a flag${unmatched.length ? `; not matched: ${unmatched.join(', ')}` : ''}`)
   if (matched < members.length - (m.unmatched ?? 0)) throw new Error(`country.mjs: only ${matched} of ${members.length} matched to Wikidata (the config allows ${m.unmatched ?? 0} unmatched)`)
   return wanted
+}
+
+/** `level.accents`: the members' names as Wikidata's labels write them, where
+ *  the source drops the accents ("Giron" → "Girón"): the item flags.match
+ *  finds by name (its `lang` label, less `accents.strip`: "Cantón "), only
+ *  where the two differ in nothing but accents and case. Renames `members`. */
+async function withAccents(cfg, members, log) {
+  const m = cfg.flags?.match
+  if (m?.by !== 'name') throw new Error('country.mjs: level.accents needs flags.match.by "name"')
+  const drop = new RegExp(cfg.level.accents.strip ?? '^$', 'iu')
+  const label = new Map(), byName = new Map()
+  for (const x of await sparql(nameQuery(m.classes, m.in ?? 'P131', m.lang))) {
+    if (!x.prov || !x.label) continue
+    if (!label.has(qid(x.item.value)) || x.label['xml:lang'] === [m.lang].flat()[0]) label.set(qid(x.item.value), x.label.value.replace(drop, '').trim())
+    const key = qid(x.prov.value) + ' ' + nameKey(x.label.value, m.strip)
+    if (!byName.has(key)) byName.set(key, new Set())
+    byName.get(key).add(qid(x.item.value))
+  }
+  let n = 0
+  for (const a of members) {
+    const items = m.aliases?.[a.code] ? new Set([m.aliases[a.code]]) : byName.get(m.parentItems[a.parent] + ' ' + nameKey(a.name, m.strip))
+    const l = items?.size === 1 ? label.get([...items][0]) : null
+    if (cfg.level.accents.names?.[a.code]) { a.name = cfg.level.accents.names[a.code]; n++ } else if (l && l !== a.name && nameKey(l, m.strip) === nameKey(a.name, m.strip)) { a.name = l; n++ }
+  }
+  log(`${cfg.country}: ${n} names given their accents from Wikidata`)
 }
 
 /** A flag's file on disk: ours ("flagmap/f/…", in `flagDir`), or the app's ("cf/…", under public/). */
@@ -518,15 +566,16 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   fs.rmSync(work, { recursive: true, force: true })
   fs.mkdirSync(work, { recursive: true })
 
-  // The parents, as the map draws them.
-  const parentKey = cfg.parents ?? `a1/${cc}`
-  const a1 = readLevel(parentKey, out)
+  // The parents, as the map draws them: one level's file, or several (`parents`
+  // a list: the Philippines' provinces, one file per region).
+  const parentKeys = [].concat(cfg.parents ?? `a1/${cc}`)
+  const parentLevels = parentKeys.map(key => [key, readLevel(key, out)])
   const codeOfParent = id => {
     if (level.parent?.ids) return Object.keys(level.parent.ids).find(k => level.parent.ids[k] === id) ?? null
     return level.parent?.strip ? id.replace(new RegExp(level.parent.strip), '') : id
   }
-  const parents = lonLat(a1, p => ({ code: codeOfParent(p.id) })).filter(f => f.properties.code)
-  if (level.parent?.ids && parents.length !== Object.keys(level.parent.ids).length) throw new Error(`country.mjs: ${parents.length} of the config's ${Object.keys(level.parent.ids).length} parents in ${parentKey}.json`)
+  const parents = parentLevels.flatMap(([, a1]) => lonLat(a1, p => ({ code: codeOfParent(p.id) })).filter(f => f.properties.code))
+  if (level.parent?.ids && parents.length !== Object.keys(level.parent.ids).length) throw new Error(`country.mjs: ${parents.length} of the config's ${Object.keys(level.parent.ids).length} parents in ${parentKeys.join(', ')}`)
   fs.writeFileSync(path.join(work, 'parents.geojson'), JSON.stringify({ ...RAW, features: parents }))
 
   // The source's areas, their codes, names and parents.
@@ -544,7 +593,8 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
         f.properties.code = number.get(k)
       })
   }
-  const codeOf = f => codeKey(f.properties.code, level.code?.sequence ? {} : level.code)
+  // (`code.merge`: { code: code }: areas the source draws in parts, one area: a South Korean city's gu.)
+  const codeOf = f => { const c = codeKey(f.properties.code, level.code?.sequence ? {} : level.code); return level.code?.merge?.[c] ?? c }
   const stated = level.parent?.wikidata ? await parentsOnWikidata(level.parent) : new Map()
   // (`source.wrap`: longitudes west of 90°W carried east past 180°, as europe.mjs's `wrap` draws Russia's Chukotka.)
   const wrapped = g => (level.source?.wrap ? { ...g, coordinates: JSON.parse(JSON.stringify(g.coordinates), (k, v) => (Array.isArray(v) && typeof v[0] === 'number' && v[0] < -90 ? [v[0] + 360, ...v.slice(1)] : v)) } : g)
@@ -553,8 +603,10 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   fs.writeFileSync(path.join(work, 'members.geojson'), JSON.stringify({ ...RAW, features: members }))
   const officialName = level.names ? await namesOf(cc, level.names, cfg) : null
   // (`case`: a source that writes its names in capitals ("BELET WEYNE"), as the language writes them: nameCase.)
-  const sourceName = new Map(src.map(f => [codeOf(f), level.case ? nameCase(f.properties.name, level.case) : f.properties.name]))
-  const opts = { islands: { minArea: level.islands?.minArea ?? 0, neighbours: null }, extra: null }
+  // (`tidy`: a pattern taken out of the source's names: " (Capital)" after a provincial capital's.)
+  const tidy = n => (level.tidy ? n.replace(new RegExp(level.tidy, 'g'), '').replace(/\s+/g, ' ').trim() : n)
+  const sourceName = new Map(src.map(f => [codeOf(f), tidy(level.case ? nameCase(f.properties.name, level.case) : f.properties.name)]))
+  const opts = { islands: { minArea: level.islands?.minArea ?? 0, neighbours: null }, extra: null, lenient: level.parent?.lenient === true }
   if (level.islands?.neighbours?.length) {
     const world = readLevel('countries', out)
     const near = lonLat(world).filter(f => level.islands.neighbours.includes(f.properties.id))
@@ -571,7 +623,7 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   python('country.py', 'fit', path.join(work, 'members.geojson'), path.join(work, 'parents.geojson'), path.join(work, 'options.json'), path.join(work, 'fitted.geojson'))
   const fittedAreas = JSON.parse(fs.readFileSync(path.join(work, 'fitted.geojson'), 'utf8')).features
   const nameOf = code => {
-    const n = level.names?.own?.[code] ?? (officialName ? officialName.get(code) ?? (level.names.fallback ? sourceName.get(code) : undefined) : level.extra?.areas?.[code] ?? sourceName.get(code))
+    const n = level.rename?.[code] ?? (officialName ? officialName.get(code) ?? (level.names.fallback ? sourceName.get(code) : undefined) : level.extra?.areas?.[code] ?? sourceName.get(code))
     if (!n) throw new Error(`country.mjs: no name for ${code}${officialName ? ` in ${level.names.url}` : ''}`)
     return n
   }
@@ -580,11 +632,12 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   for (const f of fittedAreas) count.set(f.properties.parent, (count.get(f.properties.parent) ?? 0) + 1)
   const drawn = fittedAreas.filter(f => count.get(f.properties.parent) > 1)
   const memberList = drawn.map(f => ({ code: f.properties.code, name: nameOf(f.properties.code), parent: f.properties.parent }))
+  if (level.accents) await withAccents(cfg, memberList, log)
   if (level.expect && memberList.length !== level.expect) throw new Error(`country.mjs: ${memberList.length} areas drawn, the config expects ${level.expect}`)
 
   // Flags.
   const parentFlags = new Map() // member id → its parent's Commons file
-  const parentFile = new Map(feature(a1, a1.objects.areas).features.map(f => [codeOfParent(f.properties.id), fileOfCredit(f.properties.fc)]))
+  const parentFile = new Map(parentLevels.flatMap(([, a1]) => feature(a1, a1.objects.areas).features.map(f => [codeOfParent(f.properties.id), fileOfCredit(f.properties.fc)])))
   for (const a of memberList) parentFlags.set(fill(level.id, { code: a.code }), parentFile.get(a.parent))
   let manifest = readManifest(cc, out)
   let skipped = []
@@ -622,30 +675,38 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   // The parents again, each with its key to its level; through a parent with no
   // flag, its flagged areas (re-fitted then, as portugal's a1 is); else only the keys.
   const keyOf = id => { const c = codeOfParent(id); return c && byParent.has(c) ? fill(level.key, { parent: c }) : undefined }
-  const geoms = a1.objects.areas.geometries
-  const needPatches = geoms.some(g => !g.properties.f && byParent.get(codeOfParent(g.properties.id))?.some(n => n.flag))
-  if (needPatches) {
-    const nodes = feature(a1, a1.objects.areas).features.map(f => {
-      const p = f.properties, k = keyOf(p.id)
-      const kids = byParent.get(codeOfParent(p.id)) ?? []
-      return node({ type: 'Feature', properties: { id: p.id, n: p.n, ...(p.en ? { en: p.en } : {}), ...(k ? { k } : {}) }, geometry: f.geometry }, flagOfProps(p), k ? kids : [])
-    })
-    const own = new Map(nodes.map(n => [n.id, n.flag]))
-    const topo = fitted(cfg.parentBudget ?? 240, nodes.map(n => n.feature), 1.5, patchesOf(nodes), p => own.get(p.id) ?? flagById(p.id), { floor: true, maxTries: 10 })
-    fs.mkdirSync(path.join(geoOut, path.dirname(parentKey)), { recursive: true })
-    fs.writeFileSync(path.join(geoOut, parentKey + '.json'), JSON.stringify(topo))
-  } else {
-    for (const g of geoms) { delete g.properties.k; const k = keyOf(g.properties.id); if (k) g.properties.k = k }
-    // (An earlier build's areas showing through, whose flags have since gone to `wrong`, go too.)
-    const ours = new RegExp('^' + level.id.replace(/\{code\}/, '.+') + '$')
-    if (a1.objects.patches) {
-      a1.objects.patches.geometries = a1.objects.patches.geometries.filter(g => !ours.test(g.properties?.id ?? ''))
-      if (!a1.objects.patches.geometries.length) delete a1.objects.patches
+  for (const [parentKey, a1] of parentLevels) {
+    const geoms = a1.objects.areas.geometries
+    const needPatches = geoms.some(g => !g.properties.f && byParent.get(codeOfParent(g.properties.id))?.some(n => n.flag))
+    if (needPatches) {
+      const nodes = feature(a1, a1.objects.areas).features.map(f => {
+        // (A parent the config doesn't name (`parent.ids`) keeps the key it has: Iraqi Kurdistan's, to its governorates.)
+        const p = f.properties, k = codeOfParent(p.id) === null ? p.k : keyOf(p.id)
+        const kids = byParent.get(codeOfParent(p.id)) ?? []
+        return node({ type: 'Feature', properties: { id: p.id, n: p.n, ...(p.en ? { en: p.en } : {}), ...(k ? { k } : {}) }, geometry: f.geometry }, flagOfProps(p), k ? kids : [])
+      })
+      const own = new Map(nodes.map(n => [n.id, n.flag]))
+      const topo = fitted(cfg.parentBudget ?? 240, nodes.map(n => n.feature), 1.5, patchesOf(nodes), p => own.get(p.id) ?? flagById(p.id), { floor: true, maxTries: 10 })
+      fs.mkdirSync(path.join(geoOut, path.dirname(parentKey)), { recursive: true })
+      fs.writeFileSync(path.join(geoOut, parentKey + '.json'), JSON.stringify(topo))
+    } else {
+      for (const g of geoms) {
+        if (codeOfParent(g.properties.id) === null) continue
+        delete g.properties.k
+        const k = keyOf(g.properties.id)
+        if (k) g.properties.k = k
+      }
+      // (An earlier build's areas showing through, whose flags have since gone to `wrong`, go too.)
+      const ours = new RegExp('^' + level.id.replace(/\{code\}/, '.+') + '$')
+      if (a1.objects.patches) {
+        a1.objects.patches.geometries = a1.objects.patches.geometries.filter(g => !ours.test(g.properties?.id ?? ''))
+        if (!a1.objects.patches.geometries.length) delete a1.objects.patches
+      }
+      fs.mkdirSync(path.join(geoOut, path.dirname(parentKey)), { recursive: true })
+      fs.writeFileSync(path.join(geoOut, parentKey + '.json'), JSON.stringify(a1))
     }
-    fs.mkdirSync(path.join(geoOut, path.dirname(parentKey)), { recursive: true })
-    fs.writeFileSync(path.join(geoOut, parentKey + '.json'), JSON.stringify(a1))
+    written[parentKey] = fs.statSync(path.join(geoOut, parentKey + '.json')).size
   }
-  written[parentKey] = fs.statSync(path.join(geoOut, parentKey + '.json')).size
 
   // The place card's credit and report code (live configs: FlagMapScreen reads them).
   if (cfg.status === 'live') writeCardInfo(cfg)
@@ -656,9 +717,9 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
     fs.writeFileSync(path.join(work, 'sheet.json'), JSON.stringify(rows))
     python('country.py', 'sheet', path.join(work, 'sheet.json'), sheet)
   }
-  const sizes = Object.entries(written).filter(([k]) => k !== parentKey).map(([, b]) => b)
+  const sizes = Object.entries(written).filter(([k]) => !parentKeys.includes(k)).map(([, b]) => b)
   log(`${level.name ?? cc}: ${sizes.length} files, ${(sizes.reduce((a, b) => a + b, 0) / 1024).toFixed(1)} KB (largest ${(Math.max(...sizes) / 1024).toFixed(1)} KB); ` +
-    `${memberList.filter(a => flagById(fill(level.id, { code: a.code }))).length} of ${memberList.length} with a flag; ${parentKey}.json ${(written[parentKey] / 1024).toFixed(1)} KB`)
+    `${memberList.filter(a => flagById(fill(level.id, { code: a.code }))).length} of ${memberList.length} with a flag; ${parentKeys.map(k => `${k}.json ${(written[k] / 1024).toFixed(1)} KB`).join(', ')}`)
   const tooBig = Object.entries(written).filter(([, b]) => b > (level.maxKB ?? 300) * 1024)
   if (tooBig.length) log(`warning: over ${level.maxKB ?? 300} KB: ${tooBig.map(([k, b]) => `${k} ${(b / 1024).toFixed(0)} KB`).join(', ')}`)
   fs.rmSync(work, { recursive: true, force: true })

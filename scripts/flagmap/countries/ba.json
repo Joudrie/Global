@@ -10,12 +10,12 @@
     "source": {
       "type": "geojson",
       "url": "https://data.humdata.org/dataset/b22f8f8b-dc85-44be-8106-bf7240f8344f/resource/56b5fc6e-f064-45ab-9df9-58f317a66356/download/bih_admin_boundaries.geojson.zip",
-      "entry": "bih_admin3.geojson",
       "fields": {
         "code": "adm3_srcid",
         "name": "adm3_name"
       },
-      "min": 143
+      "min": 143,
+      "member": "bih_admin3.geojson"
     },
     "code": {
       "only": "^BA\\d{7}$",

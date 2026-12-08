@@ -1,0 +1,27 @@
+{
+ "flags": {
+  "nz0020": {
+   "name": "Hastings District",
+   "kind": "municipality",
+   "file": "flagmap/f/c47070b7fcd768f6.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Hastings_District_banner_of_arms.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Jakob (TheLoyalOrder)",
+   "wikidata": "Q26772450",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Hastings District banner of arms.svg": {
+   "title": "File:Hastings District banner of arms.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Hastings_District_banner_of_arms.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Jakob (TheLoyalOrder)"
+  }
+ }
+}

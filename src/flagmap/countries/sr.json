@@ -1,0 +1,13 @@
+{
+  "country": "sr",
+  "card": [
+    {
+      "ids": "^sr\\d{4}$",
+      "code": "geoBoundaries SUR ADM2 area {code}",
+      "source": [
+        "geoBoundaries SUR ADM2 – geoBoundaries, Wikimedia Commons (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

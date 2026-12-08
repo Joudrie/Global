@@ -1,0 +1,13 @@
+{
+  "country": "tr",
+  "card": [
+    {
+      "ids": "^tr\\d{6}$",
+      "code": "COD-AB code TUR{code}",
+      "source": [
+        "General Command of Mapping, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-tur"
+      ]
+    }
+  ]
+}

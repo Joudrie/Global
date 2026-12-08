@@ -1,0 +1,13 @@
+{
+  "country": "lb",
+  "card": [
+    {
+      "ids": "^lb\\d{4}$",
+      "code": "geoBoundaries LBN ADM2 area {code}",
+      "source": [
+        "geoBoundaries LBN ADM2 – geoBoundaries, Wikipedia (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -10,12 +10,12 @@
     "source": {
       "type": "geojson",
       "url": "https://data.humdata.org/dataset/3833e807-7be1-48de-a961-07de2d750086/resource/ff09162c-314f-498d-97f1-7c3bd76c4816/download/grc_admin_boundaries.geojson.zip",
-      "entry": "grc_admin3.geojson",
       "fields": {
         "code": "adm3_srcid",
         "name": "adm3_name"
       },
-      "min": 333
+      "min": 333,
+      "member": "grc_admin3.geojson"
     },
     "code": {
       "only": "^GR\\d{8}$",

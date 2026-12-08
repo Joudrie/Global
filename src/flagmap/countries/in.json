@@ -1,0 +1,13 @@
+{
+  "country": "in",
+  "card": [
+    {
+      "ids": "^in\\d{6}$",
+      "code": "COD-AB source id {code}",
+      "source": [
+        "Survey of India, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-ind"
+      ]
+    }
+  ]
+}

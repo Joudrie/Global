@@ -1,0 +1,12 @@
+{
+  "country": "do",
+  "card": [
+    {
+      "ids": "^do\\d{4}$",
+      "source": [
+        "geoBoundaries DOM ADM2 – Caribbean GeoPortal, N/A (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

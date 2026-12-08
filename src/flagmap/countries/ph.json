@@ -1,0 +1,13 @@
+{
+  "country": "ph",
+  "card": [
+    {
+      "ids": "^ph\\d{7}$",
+      "code": "PSGC {code}000",
+      "source": [
+        "NAMRIA and the Philippine Statistics Authority, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-phl"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "ve",
+  "card": [
+    {
+      "ids": "^ve\\d{4}$",
+      "code": "INE code {code}",
+      "source": [
+        "INE Venezuela, via OCHA COD-AB (adapted) · CC BY 3.0 IGO",
+        "https://data.humdata.org/dataset/cod-ab-ven"
+      ]
+    }
+  ]
+}

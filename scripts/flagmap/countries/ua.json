@@ -10,12 +10,12 @@
     "source": {
       "type": "geojson",
       "url": "https://data.humdata.org/dataset/d23f529f-31e4-4021-a65b-13987e5cfb42/resource/e65466f4-bdc6-4b11-b62f-23458aacf3c3/download/ukr_admin_boundaries.geojson.zip",
-      "entry": "ukr_admin3.geojson",
       "fields": {
         "code": "adm3_srcid",
         "name": "adm3_name"
       },
-      "min": 1700
+      "min": 1700,
+      "member": "ukr_admin3.geojson"
     },
     "code": {
       "only": "^UA\\d{7}$",

@@ -1,0 +1,76 @@
+{
+  "country": "cr",
+  "status": "live",
+  "about": "Costa Rica's cantons below its 7 provinces: geoBoundaries' CRI ADM2 (CC0, 2020; Monteverde, a canton since 2022, is still drawn in Puntarenas), each in the province most of its land lies in; names (with their accents) and flags by province and name on Wikidata.",
+  "level": {
+    "name": "Costa Rican cantons",
+    "kind": "municipality",
+    "key": "cr/m/{parent}",
+    "id": "cr{code}",
+    "expect": 83,
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "CRI",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "accents": {
+      "strip": "^Cant[oó]n (de )?",
+      "names": {
+        "0050": "Palmares"
+      }
+    },
+    "parent": {
+      "strip": "^CR-?"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q953822"
+      ],
+      "in": "P131",
+      "lang": "es",
+      "strip": "^(municipio|cant[oó]n|distrito|municipalidad)\\s+(de\\s+)?",
+      "parentItems": {
+        "A": "Q502188",
+        "C": "Q502181",
+        "G": "Q690026",
+        "H": "Q502192",
+        "L": "Q642644",
+        "P": "Q502170",
+        "SJ": "Q647808"
+      },
+      "unmatched": 0,
+      "via": "Wikidata (province and name)"
+    },
+    "wrong": {
+      "cr0025": "Bandera de Goicoechea.svg",
+      "cr0031": "Bandera Cantón de Hojancha, Guanacaste, Costa Rica.svg",
+      "cr0035": "Bandera de León Cortés Castro.png",
+      "cr0036": "Bandera de Liberia (Costa Rica).svg"
+    },
+    "wrongWhy": {
+      "cr0025": "lettered: the canton's name across it",
+      "cr0031": "a logo with the canton's name, not a flag",
+      "cr0035": "arms on white",
+      "cr0036": "lettered: the canton's name and dates in the middle"
+    }
+  },
+  "card": [
+    {
+      "ids": "^cr\\d{4}$",
+      "source": [
+        "geoBoundaries CRI ADM2 – geoBoundaries, Wikimedia Commons (adapted) · CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

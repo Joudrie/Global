@@ -1,0 +1,65 @@
+{
+  "country": "mn",
+  "status": "live",
+  "about": "MN's 339 ADM2 areas below its first level, from geoBoundaries MNG-ADM2-93677404 (National Statistical Office of Mongolia, OCHA ROAP; Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO); 2021), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "mn ADM2",
+    "kind": "municipality",
+    "key": "mn/d/{parent}",
+    "id": "mn{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "MNG",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^MN-?"
+    },
+    "expect": 338
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q711",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {
+      "mn0085": "Mn flag bulgan aimag.svg",
+      "mn0087": "Mn flag bulgan aimag.svg",
+      "mn0088": "Mn flag bulgan aimag.svg",
+      "mn0089": "Mn flag bulgan aimag.svg",
+      "mn0090": "Mn flag bulgan aimag.svg",
+      "mn0243": "Mn flag selenge aimag 1999.svg"
+    },
+    "wrongWhy": {
+      "mn0085": "the flag of the province of the same name (Bulgan, Selenge), not the sum's",
+      "mn0087": "the flag of the province of the same name (Bulgan, Selenge), not the sum's",
+      "mn0088": "the flag of the province of the same name (Bulgan, Selenge), not the sum's",
+      "mn0089": "the flag of the province of the same name (Bulgan, Selenge), not the sum's",
+      "mn0090": "the flag of the province of the same name (Bulgan, Selenge), not the sum's",
+      "mn0243": "the flag of the province of the same name (Bulgan, Selenge), not the sum's"
+    }
+  },
+  "card": [
+    {
+      "ids": "^mn\\d{4}$",
+      "code": "geoBoundaries MNG ADM2 area {code}",
+      "source": [
+        "geoBoundaries MNG ADM2 – National Statistical Office of Mongolia, OCHA ROAP (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

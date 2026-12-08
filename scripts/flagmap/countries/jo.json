@@ -1,0 +1,55 @@
+{
+  "country": "jo",
+  "status": "live",
+  "about": "JO's 52 ADM2 areas below its first level, from geoBoundaries JOR-ADM2-86222999 (geoBoundaries, Wikimedia Commons; Public Domain; 2006), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "jo ADM2",
+    "kind": "municipality",
+    "key": "jo/d/{parent}",
+    "id": "jo{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "JOR",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^JO-?"
+    },
+    "expect": 52
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q810",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {
+      "jo0018": "Flag of Amman.svg"
+    },
+    "wrongWhy": {
+      "jo0018": "a lettered logo of the city of Amman"
+    }
+  },
+  "card": [
+    {
+      "ids": "^jo\\d{4}$",
+      "code": "geoBoundaries JOR ADM2 area {code}",
+      "source": [
+        "geoBoundaries JOR ADM2 – geoBoundaries, Wikimedia Commons (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

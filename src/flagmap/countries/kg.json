@@ -1,0 +1,13 @@
+{
+  "country": "kg",
+  "card": [
+    {
+      "ids": "^kg\\d{4}$",
+      "code": "geoBoundaries KGZ ADM2 area {code}",
+      "source": [
+        "geoBoundaries KGZ ADM2 – geoBoundaries, Wikipedia, Districts of Kyrgyzstan (adapted) · Creative Commons Attribution-ShareAlike 3.0 Unported",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

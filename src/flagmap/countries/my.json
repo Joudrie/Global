@@ -1,0 +1,13 @@
+{
+  "country": "my",
+  "card": [
+    {
+      "ids": "^my\\d{4}$",
+      "code": "COD-AB code MY{code}",
+      "source": [
+        "UNHCR, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-mys"
+      ]
+    }
+  ]
+}

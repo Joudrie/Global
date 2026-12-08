@@ -1,0 +1,13 @@
+{
+  "country": "no",
+  "card": [
+    {
+      "ids": "^no\\d{4}$",
+      "code": "Municipality number {code}",
+      "source": [
+        "Kartverket – Kommuner 2024, via robhop/fylker-og-kommuner (adapted) · CC BY 4.0",
+        "https://github.com/robhop/fylker-og-kommuner"
+      ]
+    }
+  ]
+}

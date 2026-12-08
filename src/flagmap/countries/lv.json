@@ -1,0 +1,12 @@
+{
+  "country": "lv",
+  "card": [
+    {
+      "ids": "^lv\\d{4}$",
+      "source": [
+        "geoBoundaries LVA ADM2 – Valsts zemes dienests (adapted) · CC BY 4.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

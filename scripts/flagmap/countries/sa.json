@@ -1,0 +1,56 @@
+{
+  "country": "sa",
+  "status": "live",
+  "about": "SA's 147 ADM2 areas below its first level, from geoBoundaries SAU-ADM2-3984122 (geoBoundaries, OpenStreetMap; Creative Commons Attribution-ShareAlike 2.0; 2021), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "sa ADM2",
+    "kind": "municipality",
+    "key": "sa/d/{parent}",
+    "id": "sa{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "SAU",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^SA-?"
+    },
+    "expect": 147,
+    "tidy": "\\s+Governorate$"
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q851",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {
+      "sa0096": "Flag of Saudi Arabia.svg"
+    },
+    "wrongWhy": {
+      "sa0096": "the national flag"
+    }
+  },
+  "card": [
+    {
+      "ids": "^sa\\d{4}$",
+      "code": "geoBoundaries SAU ADM2 area {code}",
+      "source": [
+        "geoBoundaries SAU ADM2 – geoBoundaries, OpenStreetMap (adapted) · Creative Commons Attribution-ShareAlike 2.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

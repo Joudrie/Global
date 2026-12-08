@@ -1,0 +1,68 @@
+{
+  "country": "fi",
+  "status": "live",
+  "about": "Finland's 292 mainland municipalities (kunnat) below its 18 regions: Statistics Finland's 2026 municipal boundaries (1:1,000,000, CC BY 4.0); Åland's 16, which the map draws as Åland, left out; each in the region most of its land lies in on the map, so Kuhmoinen, Vaala, Isokyrö, Heinävesi, Joroinen, Varkaus and Iitti, which have changed region since the map's region lines were drawn, sit in their old regions; flags from the Wikidata items with the municipality number (P1203).",
+  "level": {
+    "name": "Finnish municipalities",
+    "kind": "municipality",
+    "key": "fi/m/{parent}",
+    "id": "fi{code}",
+    "expect": 292,
+    "source": {
+      "type": "wfs",
+      "url": "https://geo.stat.fi/geoserver/tilastointialueet/wfs",
+      "typeName": "tilastointialueet:kunta1000k_2026",
+      "geometry": "geom",
+      "fields": {
+        "code": "kunta",
+        "name": "nimi"
+      },
+      "min": 308
+    },
+    "code": {
+      "digits": 3
+    },
+    "skip": [
+      "035",
+      "043",
+      "060",
+      "062",
+      "065",
+      "076",
+      "170",
+      "295",
+      "318",
+      "417",
+      "438",
+      "478",
+      "736",
+      "766",
+      "771",
+      "941"
+    ],
+    "parent": {
+      "strip": "^FI-"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P1203",
+      "normalize": {
+        "digits": 3
+      },
+      "via": "Finnish municipality number"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^fi\\d{3}$",
+      "code": "Municipality number {code}",
+      "source": [
+        "Statistics Finland – Municipalities 2026, 1:1,000,000 (adapted) · CC BY 4.0",
+        "https://geo.stat.fi/geoserver/tilastointialueet/wfs"
+      ]
+    }
+  ]
+}

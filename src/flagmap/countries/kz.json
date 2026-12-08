@@ -1,0 +1,13 @@
+{
+  "country": "kz",
+  "card": [
+    {
+      "ids": "^kz\\d{6}$",
+      "code": "COD-AB code KAZ{code}",
+      "source": [
+        "UNHCR from OpenStreetMap, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-kaz"
+      ]
+    }
+  ]
+}

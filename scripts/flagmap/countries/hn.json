@@ -1,0 +1,86 @@
+{
+  "country": "hn",
+  "status": "live",
+  "about": "Honduras's 298 municipalities below its 18 departments: geoBoundaries' HND ADM2 (Government of Honduras; CC BY 4.0, 2019), each in the department most of its land lies in; names (with their accents) and flags by department and name on Wikidata.",
+  "level": {
+    "name": "Honduran municipalities",
+    "kind": "municipality",
+    "key": "hn/m/{parent}",
+    "id": "hn{code}",
+    "expect": 298,
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "HND",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "accents": {
+      "strip": "^(Municipio|Distrito) (de )?",
+      "names": {
+        "0020": "Cabañas",
+        "0037": "Concepción"
+      }
+    },
+    "parent": {
+      "strip": "^HN-?"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q2602693"
+      ],
+      "in": "P131",
+      "lang": "es",
+      "strip": "^(municipio|cant[oó]n|distrito|municipalidad)\\s+(de\\s+)?",
+      "parentItems": {
+        "AT": "Q622619",
+        "CH": "Q899272",
+        "CL": "Q867117",
+        "CM": "Q823443",
+        "CP": "Q843984",
+        "CR": "Q767244",
+        "EP": "Q867108",
+        "FM": "Q867126",
+        "GD": "Q867112",
+        "IB": "Q751725",
+        "IN": "Q262125",
+        "LE": "Q744138",
+        "LP": "Q866886",
+        "OC": "Q867084",
+        "OL": "Q867089",
+        "SB": "Q591139",
+        "VA": "Q867097",
+        "YO": "Q1123380"
+      },
+      "unmatched": 19,
+      "via": "Wikidata (department and name)"
+    },
+    "wrong": {
+      "hn0033": "Bandera de Choluteca.svg",
+      "hn0174": "Bandera de Roatán.svg",
+      "hn0289": "Bandera de Villanueva (Honduras).svg"
+    },
+    "wrongWhy": {
+      "hn0033": "arms on white",
+      "hn0174": "arms on white",
+      "hn0289": "a logo on white"
+    }
+  },
+  "card": [
+    {
+      "ids": "^hn\\d{4}$",
+      "source": [
+        "geoBoundaries HND ADM2 – Gobierno de la República de Honduras, Red Honduras (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

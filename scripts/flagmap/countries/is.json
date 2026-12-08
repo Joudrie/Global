@@ -10,12 +10,12 @@
     "source": {
       "type": "geojson",
       "url": "https://data.humdata.org/dataset/f345b7ce-5cc7-4a08-8c36-c946ea5b4a83/resource/cf562fc3-b4ce-4021-bb9e-a5b1ec2eaa4b/download/isl_admin_boundaries.geojson.zip",
-      "entry": "isl_admin2.geojson",
       "fields": {
         "code": "adm2_srcid",
         "name": "adm2_name"
       },
-      "min": 62
+      "min": 62,
+      "member": "isl_admin2.geojson"
     },
     "code": {
       "only": "^\\d{6}$"

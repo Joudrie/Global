@@ -1,0 +1,142 @@
+{
+  "country": "py",
+  "status": "live",
+  "about": "Paraguay's districts below its departments: INE's (DGEEC's) limits as OCHA's COD-AB has them (2026, CC BY 3.0 IGO), with their codes; Asunción is a single area, as the map draws it already, and Lambaré and Villa Elisa, which the map's coarser Asunción (Natural Earth's) covers almost whole, are left out; flags by department and name on Wikidata (Spanish or English labels; 55 districts have no item to match and no flag).",
+  "level": {
+    "name": "Paraguayan districts",
+    "kind": "municipality",
+    "key": "py/d/{parent}",
+    "id": "py{code}",
+    "budget": 240,
+    "detail": 0.8,
+    "expect": 260,
+    "source": {
+      "type": "geojson",
+      "url": "https://data.humdata.org/dataset/212cd82f-bcb8-445f-8b32-aa194387f6c3/resource/0df674e0-87dc-46d0-bb60-910f1f4d63c2/download/pry_admin_boundaries.geojson.zip",
+      "member": "pry_admin2.geojson",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 260
+    },
+    "code": {
+      "only": "^PY\\d{4}$",
+      "strip": "^PY"
+    },
+    "skip": [
+      "1107",
+      "1115"
+    ],
+    "parent": {
+      "slice": [
+        0,
+        2
+      ],
+      "ids": {
+        "00": "PY-ASU",
+        "01": "PY-1",
+        "02": "PY-2",
+        "03": "PY-3",
+        "04": "PY-4",
+        "05": "PY-5",
+        "06": "PY-6",
+        "07": "PY-7",
+        "08": "PY-8",
+        "09": "PY-9",
+        "10": "PY-10",
+        "11": "PY-11",
+        "12": "PY-12",
+        "13": "PY-13",
+        "14": "PY-14",
+        "15": "PY-15",
+        "16": "PY-19",
+        "17": "PY-16"
+      }
+    },
+    "islands": {
+      "minArea": 0.0002,
+      "neighbours": [
+        "ar",
+        "bo",
+        "br"
+      ]
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q917092"
+      ],
+      "in": "P131+",
+      "lang": [
+        "es",
+        "en"
+      ],
+      "strip": "^distrito\\s+(de\\s+)?",
+      "parentItems": {
+        "00": "Q2933",
+        "01": "Q741009",
+        "02": "Q526176",
+        "03": "Q755121",
+        "04": "Q755116",
+        "05": "Q880399",
+        "06": "Q881839",
+        "07": "Q222564",
+        "08": "Q591194",
+        "09": "Q240014",
+        "10": "Q682654",
+        "11": "Q372461",
+        "12": "Q755115",
+        "13": "Q686586",
+        "14": "Q279085",
+        "15": "Q750551",
+        "16": "Q741017",
+        "17": "Q682642"
+      },
+      "aliases": {
+        "0101": "Q840962",
+        "0201": "Q135993",
+        "0701": "Q47138",
+        "0801": "Q530895",
+        "0803": "Q2571376",
+        "0807": "Q2411012",
+        "1001": "Q192235",
+        "1004": "Q2445886",
+        "1201": "Q135970",
+        "1401": "Q135983"
+      },
+      "unmatched": 55,
+      "via": "Wikidata (department and name)"
+    },
+    "wrong": {
+      "py0208": "Flag of Paraguay.svg",
+      "py0401": "Flagvillarica.png",
+      "py0719": "Bandera de San Cosme y Damian.JPG",
+      "py0901": "Bandera Municipalidad de Paraguarí.PNG",
+      "py1001": "Bandera de Ciudad del Este (Paraguay).png",
+      "py1020": "Flag of Alto Paraná Department.svg",
+      "py1110": "Bandera de Mariano Roque Alonso.JPG"
+    },
+    "wrongWhy": {
+      "py0208": "Paraguay's national flag, not its own",
+      "py0401": "its arms or seal on white, not a flag",
+      "py0719": "its arms or seal on white, not a flag",
+      "py0901": "its arms or seal on white, not a flag",
+      "py1001": "a logo lettered with its name, not a flag",
+      "py1020": "Alto Paraná Department's flag, not its own",
+      "py1110": "its arms or seal on white, not a flag"
+    }
+  },
+  "card": [
+    {
+      "ids": "^py\\d{4}$",
+      "code": "INE code {code}",
+      "source": [
+        "INE Paraguay (DGEEC), via OCHA COD-AB (adapted) · CC BY 3.0 IGO",
+        "https://data.humdata.org/dataset/cod-ab-pry"
+      ]
+    }
+  ]
+}

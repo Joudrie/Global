@@ -1,0 +1,168 @@
+{
+ "flags": {
+  "cu0016": {
+   "name": "Bayamo",
+   "kind": "municipality",
+   "file": "cf/6e031cb5f5ebbf03.svg",
+   "w": 900,
+   "h": 600,
+   "commons": "https://commons.wikimedia.org/wiki/File:C%C3%A9spedes_flag.svg",
+   "licence": "CC0",
+   "author": "HapHaxion",
+   "wikidata": "Q115382",
+   "via": "Wikidata (department and name)"
+  },
+  "cu0040": {
+   "name": "Cienfuegos",
+   "kind": "municipality",
+   "file": "flagmap/f/e01c7feaf196fa1a.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cienfuegos,_Cuba.svg",
+   "licence": "Public domain",
+   "author": "Clotilde del Carmen Rodríguez López",
+   "wikidata": "Q190005",
+   "via": "Wikidata (department and name)"
+  },
+  "cu0049": {
+   "name": "Cruces",
+   "kind": "municipality",
+   "file": "flagmap/f/f892691609aed1cd.webp",
+   "w": 500,
+   "h": 278,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Cruces,_Cuba.svg",
+   "licence": "CC0",
+   "author": "FerdinandDistrict derivative by Flagvisioner",
+   "wikidata": "Q5042",
+   "via": "Wikidata (department and name)"
+  },
+  "cu0063": {
+   "name": "Guanabacoa",
+   "kind": "municipality",
+   "file": "flagmap/f/30fd05c5538774b2.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Guanabacoa,_Cuba.svg",
+   "licence": "Public domain",
+   "author": "Unknown COA author; SVG made by Flagvisioner",
+   "wikidata": "Q2723864",
+   "via": "Wikidata (department and name)"
+  },
+  "cu0128": {
+   "name": "Quivicán",
+   "kind": "municipality",
+   "file": "flagmap/f/daabe8fc1d060202.webp",
+   "w": 500,
+   "h": 282,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Quivic%C3%A1n,_Cuba.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "derivado de…",
+   "wikidata": "Q2123580",
+   "via": "Wikidata (department and name)"
+  },
+  "cu0148": {
+   "name": "Santa Clara",
+   "kind": "municipality",
+   "file": "flagmap/f/f9baffd8eb2e584b.webp",
+   "w": 500,
+   "h": 240,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Santa_Clara.svg",
+   "licence": "CC0",
+   "author": "FerdinandDistrict",
+   "wikidata": "Q211590",
+   "via": "Wikidata (department and name)"
+  },
+  "cu0160": {
+   "name": "Trinidad",
+   "kind": "municipality",
+   "file": "flagmap/f/e5105c45235f8146.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Trinidad,_Cuba.svg",
+   "licence": "Public domain",
+   "author": "File:Bandera de Trinidad, Cuba.png : Narciso López…",
+   "wikidata": "Q319272",
+   "via": "Wikidata (department and name)"
+  },
+  "cu0167": {
+   "name": "Yara",
+   "kind": "municipality",
+   "file": "cf/6e031cb5f5ebbf03.svg",
+   "w": 900,
+   "h": 600,
+   "commons": "https://commons.wikimedia.org/wiki/File:C%C3%A9spedes_flag.svg",
+   "licence": "CC0",
+   "author": "HapHaxion",
+   "wikidata": "Q2061386",
+   "via": "Wikidata (department and name)"
+  }
+ },
+ "pages": {
+  "Bandera de Cruces, Cuba.svg": {
+   "title": "File:Bandera de Cruces, Cuba.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Bandera_de_Cruces%2C_Cuba.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "FerdinandDistrict derivative by Flagvisioner"
+  },
+  "Bandera de Guanabacoa, Cuba.svg": {
+   "title": "File:Bandera de Guanabacoa, Cuba.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Bandera_de_Guanabacoa%2C_Cuba.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown COA author; SVG made by Flagvisioner"
+  },
+  "Bandera de Quivicán, Cuba.svg": {
+   "title": "File:Bandera de Quivicán, Cuba.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Bandera_de_Quivic%C3%A1n%2C_Cuba.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "derivado de http://rubendelatrinidad.weebly.com/blog/category/bandera (creada por R Católico Flagvisioner (derivado en svg)"
+  },
+  "Bandera de Trinidad, Cuba.svg": {
+   "title": "File:Bandera de Trinidad, Cuba.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Bandera_de_Trinidad%2C_Cuba.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "File:Bandera de Trinidad, Cuba.png : Narciso López derivative work: Plaga med"
+  },
+  "Céspedes flag.svg": {
+   "title": "File:Céspedes flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/C%C3%A9spedes_flag.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "HapHaxion"
+  },
+  "Flag of Cienfuegos, Cuba.svg": {
+   "title": "File:Flag of Cienfuegos, Cuba.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Flag_of_Cienfuegos%2C_Cuba.svg",
+   "licences": [
+    "Public domain",
+    "PDM",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Clotilde del Carmen Rodríguez López"
+  },
+  "Flag of Santa Clara.svg": {
+   "title": "File:Flag of Santa Clara.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Flag_of_Santa_Clara.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "FerdinandDistrict"
+  }
+ }
+}

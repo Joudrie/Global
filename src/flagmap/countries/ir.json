@@ -1,0 +1,13 @@
+{
+  "country": "ir",
+  "card": [
+    {
+      "ids": "^ir\\d{4}$",
+      "code": "geoBoundaries IRN ADM2 area {code}",
+      "source": [
+        "geoBoundaries IRN ADM2 – OpenStreetMap, Wambacher (adapted) · Open Data Commons Open Database License 1.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

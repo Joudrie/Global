@@ -1,0 +1,198 @@
+{
+ "flags": {
+  "ni0001": {
+   "name": "Acoyapa",
+   "kind": "municipality",
+   "file": "flagmap/f/b057603275f1c7b0.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Acoyapa.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vrysxy Vector: OmegaFallon",
+   "wikidata": "Q1186803",
+   "via": "Wikidata (department and name)"
+  },
+  "ni0004": {
+   "name": "Buenos Aires",
+   "kind": "municipality",
+   "file": "flagmap/f/3d17cc7bf91bdd6b.webp",
+   "w": 500,
+   "h": 276,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Buenos_Aires_1.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "jrgsanchez1992",
+   "wikidata": "Q1648230",
+   "via": "Wikidata (department and name)"
+  },
+  "ni0011": {
+   "name": "Corinto",
+   "kind": "municipality",
+   "file": "flagmap/f/769b9024b1667e44.webp",
+   "w": 500,
+   "h": 299,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Municipal_de_Corinto.svg",
+   "licence": "CC0",
+   "author": "Hansell99",
+   "wikidata": "Q1132939",
+   "via": "Wikidata (department and name)"
+  },
+  "ni0012": {
+   "name": "Corn Island",
+   "kind": "municipality",
+   "file": "flagmap/f/a3698edf6dac15f3.webp",
+   "w": 500,
+   "h": 311,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Corn_Island_Nicaragua.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Municipal Government of Corn Island",
+   "wikidata": "Q21111",
+   "via": "Wikidata (department and name)"
+  },
+  "ni0014": {
+   "name": "Diriamba",
+   "kind": "municipality",
+   "file": "flagmap/f/cec959e24de45b7b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Diriamba.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vrysxy",
+   "wikidata": "Q1227687",
+   "via": "Wikidata (department and name)"
+  },
+  "ni0041": {
+   "name": "Camoapa",
+   "kind": "municipality",
+   "file": "flagmap/f/09b7d75fc6a0e3f3.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Camoapa.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nicaragua Nicaragüita",
+   "wikidata": "Q2605022",
+   "via": "Wikidata (department and name)"
+  },
+  "ni0043": {
+   "name": "Ciudad Darío",
+   "kind": "municipality",
+   "file": "flagmap/f/1a401f1d051d1a41.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ciudad_Dario.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vrysxy",
+   "wikidata": "Q1015865",
+   "via": "Wikidata (department and name)"
+  },
+  "ni0107": {
+   "name": "Sébaco",
+   "kind": "municipality",
+   "file": "flagmap/f/b63cf46b490feae4.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_S%C3%A9baco.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Erosnica",
+   "wikidata": "Q2605377",
+   "via": "Wikidata (department and name)"
+  },
+  "ni0146": {
+   "name": "Somoto",
+   "kind": "municipality",
+   "file": "flagmap/f/17adbb4388d7996f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Somoto.svg",
+   "licence": "Public domain",
+   "author": "Vrysxy",
+   "wikidata": "Q1010954",
+   "via": "Wikidata (department and name)"
+  }
+ },
+ "pages": {
+  "Bandera de Buenos Aires 1.png": {
+   "title": "File:Bandera de Buenos Aires 1.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Bandera_de_Buenos_Aires_1.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "jrgsanchez1992"
+  },
+  "Bandera de Camoapa.png": {
+   "title": "File:Bandera de Camoapa.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Bandera_de_Camoapa.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Nicaragua Nicaragüita"
+  },
+  "Bandera de Sébaco.png": {
+   "title": "File:Bandera de Sébaco.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Bandera_de_S%C3%A9baco.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Erosnica"
+  },
+  "Bandera Municipal de Corinto.svg": {
+   "title": "File:Bandera Municipal de Corinto.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Bandera_Municipal_de_Corinto.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Hansell99"
+  },
+  "Flag of Acoyapa.svg": {
+   "title": "File:Flag of Acoyapa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Flag_of_Acoyapa.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Original: Vrysxy Vector: OmegaFallon"
+  },
+  "Flag of Ciudad Dario.svg": {
+   "title": "File:Flag of Ciudad Dario.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Flag_of_Ciudad_Dario.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Vrysxy"
+  },
+  "Flag of Diriamba.svg": {
+   "title": "File:Flag of Diriamba.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Flag_of_Diriamba.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Vrysxy"
+  },
+  "Flag of Somoto.svg": {
+   "title": "File:Flag of Somoto.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flag_of_Somoto.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Vrysxy"
+  },
+  "Flag of the Corn Island Nicaragua.png": {
+   "title": "File:Flag of the Corn Island Nicaragua.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Flag_of_the_Corn_Island_Nicaragua.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Municipal Government of Corn Island"
+  }
+ }
+}

@@ -10,12 +10,12 @@
     "source": {
       "type": "geojson",
       "url": "https://data.humdata.org/dataset/d64db592-f54c-4ae4-9b68-2fd81d7a4175/resource/d07cc08a-1e53-4a99-89e2-2cec17700fa2/download/blr_admin_boundaries.geojson.zip",
-      "entry": "blr_admin2.geojson",
       "fields": {
         "code": "adm2_srcid",
         "name": "adm2_name"
       },
-      "min": 119
+      "min": 119,
+      "member": "blr_admin2.geojson"
     },
     "code": {
       "only": "^BY\\d{6}$",

@@ -1,0 +1,13 @@
+{
+  "country": "sa",
+  "card": [
+    {
+      "ids": "^sa\\d{4}$",
+      "code": "geoBoundaries SAU ADM2 area {code}",
+      "source": [
+        "geoBoundaries SAU ADM2 – geoBoundaries, OpenStreetMap (adapted) · Creative Commons Attribution-ShareAlike 2.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

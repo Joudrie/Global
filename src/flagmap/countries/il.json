@@ -1,0 +1,13 @@
+{
+  "country": "il",
+  "card": [
+    {
+      "ids": "^il\\d{4}$",
+      "code": "geoBoundaries ISR ADM2 area {code}",
+      "source": [
+        "geoBoundaries ISR ADM2 – geoBoundaries, Wikimedia Commons (adapted) · CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

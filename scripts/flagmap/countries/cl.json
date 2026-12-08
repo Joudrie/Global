@@ -1,0 +1,137 @@
+{
+  "country": "cl",
+  "status": "live",
+  "about": "Chile's 345 communes below its 16 regions: the Library of Congress of Chile's (BCN) limits as OCHA's COD-AB has them (CC BY 3.0 IGO), with their CUT codes and names; flags by CUT code (P6929). Lanco (Los Ríos) lies almost wholly in La Araucanía as the map draws the regions (Natural Earth's), and is drawn there.",
+  "level": {
+    "name": "Chilean communes",
+    "kind": "municipality",
+    "key": "cl/c/{parent}",
+    "id": "cl{code}",
+    "budget": 240,
+    "detail": 0.8,
+    "expect": 345,
+    "source": {
+      "type": "geojson",
+      "url": "https://data.humdata.org/dataset/70ca85b0-336a-407e-b9e5-f32a7e4840d0/resource/0e76a0b0-957f-4138-acba-6ccc43fe04d6/download/chl_admin_boundaries.geojson.zip",
+      "member": "chl_admin3.geojson",
+      "fields": {
+        "code": "adm3_srcid",
+        "name": "adm3_name"
+      },
+      "min": 340
+    },
+    "code": {
+      "only": "^CL\\d{5}$",
+      "strip": "^CL"
+    },
+    "parent": {
+      "slice": [
+        0,
+        2
+      ],
+      "ids": {
+        "01": "CL-TA",
+        "02": "CL-AN",
+        "03": "CL-AT",
+        "04": "CL-CO",
+        "05": "CL-VS",
+        "06": "CL-LI",
+        "07": "CL-ML",
+        "08": "CL-BI",
+        "09": "CL-AR",
+        "10": "CL-LL",
+        "11": "CL-AI",
+        "12": "CL-MA",
+        "13": "CL-RM",
+        "14": "CL-LR",
+        "15": "CL-AP",
+        "16": "CL-NB"
+      },
+      "overrides": {
+        "14103": "09"
+      }
+    },
+    "islands": {
+      "minArea": 0.0002,
+      "neighbours": [
+        "ar",
+        "pe",
+        "bo"
+      ]
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P6929",
+      "normalize": {
+        "only": "^\\d{5}$"
+      },
+      "via": "CUT code"
+    },
+    "wrong": {
+      "cl01107": "Bandera de Alto Hospicio.svg",
+      "cl01403": "Bandera de Colchane.svg",
+      "cl02102": "Bandera Mejillones.png",
+      "cl02103": "Bandera de Sierra Gorda, Chile.svg",
+      "cl02202": "Bandera de Ollagüe.svg",
+      "cl04102": "Flag of Coquimbo.svg",
+      "cl05701": "Bandera de San Felipe.svg",
+      "cl06101": "Bandera de Rancagua.png",
+      "cl06201": "Flag of Pichilemu.svg",
+      "cl07301": "Bandera de Curicó.svg",
+      "cl08103": "Bandera de Chiguayante.svg",
+      "cl08107": "Bandera muni Penco-01.jpg",
+      "cl08313": "Bandera de Yumbel.png",
+      "cl09115": "Bandera de Pucón.svg",
+      "cl10109": "Bandera Puerto Varas.svg",
+      "cl10302": "Bandera Puerto Octay.jpg",
+      "cl11301": "Bandera Cochrane Chile.png",
+      "cl12101": "Flag of Punta Arenas.gif",
+      "cl13102": "Bandera de Cerrillos.svg",
+      "cl13108": "Bandera de Independencia (Chile).svg",
+      "cl13113": "Bandera de La Reina.svg",
+      "cl13404": "Bandera de Paine.svg",
+      "cl14102": "Bandera de Corral, Chile.svg",
+      "cl14105": "Bandera de Máfil.svg",
+      "cl15201": "Bandera de Putre.svg"
+    },
+    "wrongWhy": {
+      "cl01107": "a logo, not a flag",
+      "cl01403": "its arms or seal on white, not a flag",
+      "cl02102": "lettered with its name",
+      "cl02103": "a logo, not a flag",
+      "cl02202": "its arms or seal on white, not a flag",
+      "cl04102": "its arms or seal on white, not a flag",
+      "cl05701": "its arms or seal on white, not a flag",
+      "cl06101": "its arms or seal on white, not a flag",
+      "cl06201": "lettered with its name",
+      "cl07301": "its arms or seal on white, not a flag",
+      "cl08103": "its arms or seal on white, not a flag",
+      "cl08107": "lettered with its name",
+      "cl08313": "its arms or seal on white, not a flag",
+      "cl09115": "a logo, not a flag",
+      "cl10109": "a logo, not a flag",
+      "cl10302": "lettered with its name",
+      "cl11301": "lettered with its name",
+      "cl12101": "lettered with its name",
+      "cl13102": "lettered with its name",
+      "cl13108": "a logo, not a flag",
+      "cl13113": "its arms or seal on white, not a flag",
+      "cl13404": "lettered with its name",
+      "cl14102": "lettered with its name",
+      "cl14105": "lettered with its name",
+      "cl15201": "its arms or seal on white, not a flag"
+    }
+  },
+  "card": [
+    {
+      "ids": "^cl\\d{5}$",
+      "code": "CUT code {code}",
+      "source": [
+        "BCN Chile, via OCHA COD-AB (adapted) · CC BY 3.0 IGO",
+        "https://data.humdata.org/dataset/cod-ab-chl"
+      ]
+    }
+  ]
+}

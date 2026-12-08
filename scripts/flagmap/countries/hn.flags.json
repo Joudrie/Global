@@ -1,0 +1,363 @@
+{
+ "flags": {
+  "hn0007": {
+   "name": "Amapala",
+   "kind": "municipality",
+   "file": "flagmap/f/99c5aa43651a2c57.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Amapala.svg",
+   "licence": "CC0",
+   "author": "COAmaker17",
+   "wikidata": "Q605984",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0027": {
+   "name": "Catacamas",
+   "kind": "municipality",
+   "file": "flagmap/f/527d8920e4938d50.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Catacamas.svg",
+   "licence": "Public domain",
+   "author": "COAmaker17",
+   "wikidata": "Q772672",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0028": {
+   "name": "Cedros",
+   "kind": "municipality",
+   "file": "flagmap/f/4aae59dd6ab087b7.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Cedros_Honduras.svg",
+   "licence": "CC0",
+   "author": "COAmaker17",
+   "wikidata": "Q748590",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0032": {
+   "name": "Choloma",
+   "kind": "municipality",
+   "file": "flagmap/f/a0c665d19dfcb2c8.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Choloma.svg",
+   "licence": "CC0",
+   "author": "COAmaker17",
+   "wikidata": "Q998218",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0044": {
+   "name": "Copán Ruinas",
+   "kind": "municipality",
+   "file": "flagmap/f/ddb1839e0bba3902.webp",
+   "w": 500,
+   "h": 282,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Cop%C3%A1n_Ruinas.svg",
+   "licence": "CC0",
+   "author": "COAmaker17",
+   "wikidata": "Q2191693",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0048": {
+   "name": "Danlí",
+   "kind": "municipality",
+   "file": "flagmap/f/f5a38115c59865d8.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Danl%C3%AD.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "COAmaker17",
+   "wikidata": "Q1958679",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0063": {
+   "name": "El Progreso",
+   "kind": "municipality",
+   "file": "flagmap/f/f3a91fa720440b7d.webp",
+   "w": 500,
+   "h": 303,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_El_Progreso_Honduras.svg",
+   "licence": "CC0",
+   "author": "COAmaker17",
+   "wikidata": "Q2277161",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0074": {
+   "name": "Gracias",
+   "kind": "municipality",
+   "file": "flagmap/f/9f536be443d8cae7.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Gracias_Lempira.svg",
+   "licence": "CC0",
+   "author": "COAmaker17",
+   "wikidata": "Q2561339",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0097": {
+   "name": "Juticalpa",
+   "kind": "municipality",
+   "file": "flagmap/f/ee263a64433e86d1.webp",
+   "w": 500,
+   "h": 320,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Juticalpa.svg",
+   "licence": "Public domain",
+   "author": "COAmaker17",
+   "wikidata": "Q773764",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0107": {
+   "name": "La Lima",
+   "kind": "municipality",
+   "file": "flagmap/f/1a52d7f807bb0423.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_La_Lima_Honduras.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "COAmaker17",
+   "wikidata": "Q2279521",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0124": {
+   "name": "Lepaterique",
+   "kind": "municipality",
+   "file": "flagmap/f/812de6b3f79a076d.webp",
+   "w": 500,
+   "h": 308,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Lepaterique.svg",
+   "licence": "Public domain",
+   "author": "City of Lepaterique, remade by COAmaker17",
+   "wikidata": "Q2316676",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0169": {
+   "name": "Puerto Cortés",
+   "kind": "municipality",
+   "file": "flagmap/f/aa89b66418e5f2e0.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Puerto_Cortes.svg",
+   "licence": "CC0",
+   "author": "COAmaker17",
+   "wikidata": "Q673089",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0234": {
+   "name": "San Pedro Sula",
+   "kind": "municipality",
+   "file": "flagmap/f/92deca447d81ce4f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:San_Pedro_Sula_Flag.svg",
+   "licence": "Public domain",
+   "author": "COAmaker17",
+   "wikidata": "Q274584",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0245": {
+   "name": "Santa Cruz de Yojoa",
+   "kind": "municipality",
+   "file": "flagmap/f/7d6045903a67cea4.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Santa_Cruz_de_Yojoa.svg",
+   "licence": "CC0",
+   "author": "COAmaker17",
+   "wikidata": "Q2180652",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0266": {
+   "name": "Talanga",
+   "kind": "municipality",
+   "file": "flagmap/f/bb247d39a638e62e.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Talanga.svg",
+   "licence": "CC0",
+   "author": "COAmaker17",
+   "wikidata": "Q2603720",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0270": {
+   "name": "Taulabé",
+   "kind": "municipality",
+   "file": "flagmap/f/57d9554c7ce6f6df.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Taulab%C3%A9.svg",
+   "licence": "Public domain",
+   "author": "COAmaker17",
+   "wikidata": "Q1643763",
+   "via": "Wikidata (department and name)"
+  },
+  "hn0292": {
+   "name": "Yamaranguila",
+   "kind": "municipality",
+   "file": "flagmap/f/fed9b9efbd6d609f.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Yamaranguila.svg",
+   "licence": "CC0",
+   "author": "COAmaker17",
+   "wikidata": "Q2394043",
+   "via": "Wikidata (department and name)"
+  }
+ },
+ "pages": {
+  "Bandera de Amapala.svg": {
+   "title": "File:Bandera de Amapala.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Bandera_de_Amapala.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de Catacamas.svg": {
+   "title": "File:Bandera de Catacamas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Bandera_de_Catacamas.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de Cedros Honduras.svg": {
+   "title": "File:Bandera de Cedros Honduras.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Bandera_de_Cedros_Honduras.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de Choloma.svg": {
+   "title": "File:Bandera de Choloma.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Bandera_de_Choloma.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de Copán Ruinas.svg": {
+   "title": "File:Bandera de Copán Ruinas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Bandera_de_Cop%C3%A1n_Ruinas.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de Danlí.svg": {
+   "title": "File:Bandera de Danlí.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Bandera_de_Danl%C3%AD.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de El Progreso Honduras.svg": {
+   "title": "File:Bandera de El Progreso Honduras.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Bandera_de_El_Progreso_Honduras.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de Gracias Lempira.svg": {
+   "title": "File:Bandera de Gracias Lempira.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Bandera_de_Gracias_Lempira.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de Juticalpa.svg": {
+   "title": "File:Bandera de Juticalpa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Bandera_de_Juticalpa.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de La Lima Honduras.svg": {
+   "title": "File:Bandera de La Lima Honduras.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Bandera_de_La_Lima_Honduras.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de Lepaterique.svg": {
+   "title": "File:Bandera de Lepaterique.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Bandera_de_Lepaterique.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "City of Lepaterique, remade by COAmaker17"
+  },
+  "Bandera de Puerto Cortes.svg": {
+   "title": "File:Bandera de Puerto Cortes.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Bandera_de_Puerto_Cortes.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de Santa Cruz de Yojoa.svg": {
+   "title": "File:Bandera de Santa Cruz de Yojoa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Bandera_de_Santa_Cruz_de_Yojoa.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de Talanga.svg": {
+   "title": "File:Bandera de Talanga.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Bandera_de_Talanga.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de Taulabé.svg": {
+   "title": "File:Bandera de Taulabé.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Bandera_de_Taulab%C3%A9.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "Bandera de Yamaranguila.svg": {
+   "title": "File:Bandera de Yamaranguila.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Bandera_de_Yamaranguila.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  },
+  "San Pedro Sula Flag.svg": {
+   "title": "File:San Pedro Sula Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/San_Pedro_Sula_Flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "COAmaker17"
+  }
+ }
+}

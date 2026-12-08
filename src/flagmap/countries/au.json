@@ -1,0 +1,13 @@
+{
+  "country": "au",
+  "card": [
+    {
+      "ids": "^au\\d{4}$",
+      "code": "geoBoundaries AUS ADM2 area {code}",
+      "source": [
+        "geoBoundaries AUS ADM2 – Australian Bureau of Statistics (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

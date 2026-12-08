@@ -1,0 +1,1773 @@
+{
+ "flags": {
+  "cl01101": {
+   "name": "Iquique",
+   "kind": "municipality",
+   "file": "flagmap/f/c919c88147b4d318.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Iquique.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q14440",
+   "via": "CUT code"
+  },
+  "cl02201": {
+   "name": "Calama",
+   "kind": "municipality",
+   "file": "flagmap/f/b13ac51c0037f4d6.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:BANDERA_DE_CALAMA.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Vrojast",
+   "wikidata": "Q3685",
+   "via": "CUT code"
+  },
+  "cl03101": {
+   "name": "Copiapó",
+   "kind": "municipality",
+   "file": "flagmap/f/91f341949a79fb20.webp",
+   "w": 500,
+   "h": 339,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Copiap%C3%B3.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sfs90",
+   "wikidata": "Q3868",
+   "via": "CUT code"
+  },
+  "cl03304": {
+   "name": "Huasco",
+   "kind": "municipality",
+   "file": "flagmap/f/489dc3874e4e7876.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Huasco_Bandera.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "osepu",
+   "wikidata": "Q14422",
+   "via": "CUT code"
+  },
+  "cl04101": {
+   "name": "La Serena",
+   "kind": "municipality",
+   "file": "flagmap/f/f95f42936dc43eae.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_La_Serena,_Chile.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q14467",
+   "via": "CUT code"
+  },
+  "cl04201": {
+   "name": "Illapel",
+   "kind": "municipality",
+   "file": "flagmap/f/e034cf8f1c2ddcdc.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Illapel.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q14434",
+   "via": "CUT code"
+  },
+  "cl04204": {
+   "name": "Salamanca",
+   "kind": "municipality",
+   "file": "flagmap/f/e8d49bbd95dc8ded.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Salamanca_(Chile).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Carlos yo",
+   "wikidata": "Q56134",
+   "via": "CUT code"
+  },
+  "cl04301": {
+   "name": "Ovalle",
+   "kind": "municipality",
+   "file": "flagmap/f/6390099e71d8c2ce.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ovalle,_Chile.svg",
+   "licence": "CC BY-SA 2.5",
+   "author": "B1mbo",
+   "wikidata": "Q51060",
+   "via": "CUT code"
+  },
+  "cl05101": {
+   "name": "Valparaíso",
+   "kind": "municipality",
+   "file": "flagmap/f/c998715df8b5b15a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Valparaiso,_Chile.svg",
+   "licence": "Public domain",
+   "author": "B1mbo",
+   "wikidata": "Q33986",
+   "via": "CUT code"
+  },
+  "cl05102": {
+   "name": "Casablanca",
+   "kind": "municipality",
+   "file": "flagmap/f/4face989824e42bc.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Casablanca.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q3742",
+   "via": "CUT code"
+  },
+  "cl05103": {
+   "name": "Concón",
+   "kind": "municipality",
+   "file": "flagmap/f/8a9289820c939aff.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Conc%C3%B3n,_Chile.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "B1mbo . Stars taken from Image:Flag of Magallanes…",
+   "wikidata": "Q3860",
+   "via": "CUT code"
+  },
+  "cl05104": {
+   "name": "Juan Fernández",
+   "kind": "municipality",
+   "file": "flagmap/f/1ecfd32865cd4ede.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Juan_Fern%C3%A1ndez.svg",
+   "licence": "Public domain",
+   "author": "Juan Fernández",
+   "wikidata": "Q14454",
+   "via": "CUT code"
+  },
+  "cl05109": {
+   "name": "Viña del Mar",
+   "kind": "municipality",
+   "file": "flagmap/f/411dc3e5de5af074.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vi%C3%B1a_del_Mar,_Chile.svg",
+   "licence": "CC BY-SA 2.5",
+   "wikidata": "Q184345",
+   "via": "CUT code"
+  },
+  "cl05201": {
+   "name": "Isla de Pascua",
+   "kind": "municipality",
+   "file": "cf/33f609abdd3bd7d6.svg",
+   "w": 640,
+   "h": 400,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rapa_Nui,_Chile.svg",
+   "licence": "Public domain",
+   "author": "Mario E. Fuente Cid, Done on Inkscape Free Software",
+   "wikidata": "Q9009773",
+   "via": "CUT code"
+  },
+  "cl05403": {
+   "name": "Papudo",
+   "kind": "municipality",
+   "file": "flagmap/f/994ea1b33f5eee19.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_(14).png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Kanagawa14",
+   "wikidata": "Q51079",
+   "via": "CUT code"
+  },
+  "cl05804": {
+   "name": "Villa Alemana",
+   "kind": "municipality",
+   "file": "flagmap/f/0bd048e34c481a3f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Villa_Alemana.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Reniproxd , elements by Reniproxd , Criscracklol and…",
+   "wikidata": "Q174744",
+   "via": "CUT code"
+  },
+  "cl06112": {
+   "name": "Peumo",
+   "kind": "municipality",
+   "file": "flagmap/f/b0437d5342f83e02.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Peumo.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Carlos yo",
+   "wikidata": "Q51097",
+   "via": "CUT code"
+  },
+  "cl06116": {
+   "name": "Requínoa",
+   "kind": "municipality",
+   "file": "flagmap/f/9374ec48b929121c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Requ%C3%ADnoa.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "SamuelInzunza",
+   "wikidata": "Q56121",
+   "via": "CUT code"
+  },
+  "cl06308": {
+   "name": "Placilla",
+   "kind": "municipality",
+   "file": "flagmap/f/fc9a70f19f1bc87b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Placilla,_Chile.svg",
+   "licence": "CC BY-SA 2.5",
+   "wikidata": "Q51117",
+   "via": "CUT code"
+  },
+  "cl06310": {
+   "name": "Santa Cruz",
+   "kind": "municipality",
+   "file": "flagmap/f/108330a4e63e7871.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Santa_Cruz,_Chile.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q187969",
+   "via": "CUT code"
+  },
+  "cl07307": {
+   "name": "Sagrada Familia",
+   "kind": "municipality",
+   "file": "flagmap/f/64f21d5e6ac350b4.webp",
+   "w": 500,
+   "h": 272,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Sagrada_Familia.png",
+   "licence": "CC BY-SA 3.0",
+   "wikidata": "Q56133",
+   "via": "CUT code"
+  },
+  "cl07401": {
+   "name": "Linares",
+   "kind": "municipality",
+   "file": "flagmap/f/f06a73d2c9e4d845.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Linares_(Chile).svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Escudo_de_Linares_(Chile).svg : B1mbo derivative work…",
+   "wikidata": "Q14494",
+   "via": "CUT code"
+  },
+  "cl07403": {
+   "name": "Longaví",
+   "kind": "municipality",
+   "file": "flagmap/f/a8659fa1f56d79c9.webp",
+   "w": 500,
+   "h": 267,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Longav%C3%AD.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q16901",
+   "via": "CUT code"
+  },
+  "cl07404": {
+   "name": "Parral",
+   "kind": "municipality",
+   "file": "flagmap/f/5cfe7da158a4b81d.webp",
+   "w": 500,
+   "h": 307,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Parral_Chile.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q51083",
+   "via": "CUT code"
+  },
+  "cl07407": {
+   "name": "Villa Alegre",
+   "kind": "municipality",
+   "file": "flagmap/f/c58d9d8287a3c2b3.webp",
+   "w": 500,
+   "h": 308,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Villa_Alegre.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q201015",
+   "via": "CUT code"
+  },
+  "cl07408": {
+   "name": "Yerbas Buenas",
+   "kind": "municipality",
+   "file": "flagmap/f/f468f6f3d8c07f0c.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Yerbas_Buenas.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xarucoponce Vector: TheWanderingTraders",
+   "wikidata": "Q201046",
+   "via": "CUT code"
+  },
+  "cl08101": {
+   "name": "Concepción",
+   "kind": "municipality",
+   "file": "flagmap/f/ba02bc5a6014c89c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Concepcion,_Chile.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Marcos Escalier",
+   "wikidata": "Q1880",
+   "via": "CUT code"
+  },
+  "cl08104": {
+   "name": "Florida",
+   "kind": "municipality",
+   "file": "flagmap/f/a05113989f8d51c9.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Florida_(Chile).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q13048",
+   "via": "CUT code"
+  },
+  "cl08105": {
+   "name": "Hualqui",
+   "kind": "municipality",
+   "file": "flagmap/f/e986cd174601edd5.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Hualqui.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Carlos yo",
+   "wikidata": "Q13079",
+   "via": "CUT code"
+  },
+  "cl08109": {
+   "name": "Santa Juana",
+   "kind": "municipality",
+   "file": "flagmap/f/1664ed3f38717d18.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Santa_Juana.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q187974",
+   "via": "CUT code"
+  },
+  "cl08202": {
+   "name": "Arauco",
+   "kind": "municipality",
+   "file": "flagmap/f/9d8301d5a8e5cc06.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Arauco.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q3632",
+   "via": "CUT code"
+  },
+  "cl08301": {
+   "name": "Los Angeles",
+   "kind": "municipality",
+   "file": "flagmap/f/27e930ae8dd0b33a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Los_%C3%81ngeles_(Chile).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q16910",
+   "via": "CUT code"
+  },
+  "cl08303": {
+   "name": "Cabrero",
+   "kind": "municipality",
+   "file": "flagmap/f/5b3349c56d563d5e.webp",
+   "w": 500,
+   "h": 322,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Cabrero_(Chile).svg",
+   "licence": "Public domain",
+   "author": "Burjkh",
+   "wikidata": "Q3678",
+   "via": "CUT code"
+  },
+  "cl08305": {
+   "name": "Mulchén",
+   "kind": "municipality",
+   "file": "flagmap/f/d998cb5596ec8eb6.webp",
+   "w": 500,
+   "h": 281,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Mulch%C3%A9n.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q51036",
+   "via": "CUT code"
+  },
+  "cl08306": {
+   "name": "Nacimiento",
+   "kind": "municipality",
+   "file": "flagmap/f/334d9f0654f1d8c5.webp",
+   "w": 500,
+   "h": 346,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Nacimiento_Chile.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q51039",
+   "via": "CUT code"
+  },
+  "cl08311": {
+   "name": "Santa Bárbara",
+   "kind": "municipality",
+   "file": "flagmap/f/0f61fbef9685b196.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Santa_B%C3%A1rbara_Chile.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q187961",
+   "via": "CUT code"
+  },
+  "cl09102": {
+   "name": "Carahue",
+   "kind": "municipality",
+   "file": "flagmap/f/f2b2085e3fb9a6ed.webp",
+   "w": 500,
+   "h": 304,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_carahue.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Andreanomorango",
+   "wikidata": "Q3736",
+   "via": "CUT code"
+  },
+  "cl09106": {
+   "name": "Galvarino",
+   "kind": "municipality",
+   "file": "flagmap/f/14e4fd5fe8686c05.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Comuna_de_Galvarino.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Sergioa pov",
+   "wikidata": "Q13063",
+   "via": "CUT code"
+  },
+  "cl09107": {
+   "name": "Gorbea",
+   "kind": "municipality",
+   "file": "flagmap/f/8fafac955c4811e8.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Gorbea.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "SamuelInzunza",
+   "wikidata": "Q13067",
+   "via": "CUT code"
+  },
+  "cl09114": {
+   "name": "Pitrufquén",
+   "kind": "municipality",
+   "file": "flagmap/f/d139bb8cc65b7e3a.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Pitrufqu%C3%A9n.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Babfur",
+   "wikidata": "Q51115",
+   "via": "CUT code"
+  },
+  "cl09201": {
+   "name": "Angol",
+   "kind": "municipality",
+   "file": "flagmap/f/c78c979e035f31da.webp",
+   "w": 500,
+   "h": 304,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Angol.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Contactour",
+   "wikidata": "Q3608",
+   "via": "CUT code"
+  },
+  "cl09202": {
+   "name": "Collipulli",
+   "kind": "municipality",
+   "file": "flagmap/f/f379e0bf26fafead.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Collipulli.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q3843",
+   "via": "CUT code"
+  },
+  "cl09211": {
+   "name": "Victoria",
+   "kind": "municipality",
+   "file": "flagmap/f/4c2139253e8feaea.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Victoria_(Chile).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q200999",
+   "via": "CUT code"
+  },
+  "cl10101": {
+   "name": "Puerto Montt",
+   "kind": "municipality",
+   "file": "flagmap/f/e0d26abe54731b4c.webp",
+   "w": 500,
+   "h": 310,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Puerto_Montt,_Chile.svg",
+   "licence": "Public domain",
+   "author": "User:B1mbo",
+   "wikidata": "Q36214",
+   "via": "CUT code"
+  },
+  "cl10102": {
+   "name": "Calbuco",
+   "kind": "municipality",
+   "file": "flagmap/f/ec1a7cb9763a4459.webp",
+   "w": 500,
+   "h": 323,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Calbuco.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q3691",
+   "via": "CUT code"
+  },
+  "cl10107": {
+   "name": "Llanquihue",
+   "kind": "municipality",
+   "file": "flagmap/f/4ed203e2cb6ca613.webp",
+   "w": 500,
+   "h": 265,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_comuna_Llanquihue.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q14500",
+   "via": "CUT code"
+  },
+  "cl10108": {
+   "name": "Maullín",
+   "kind": "municipality",
+   "file": "flagmap/f/9bddbbd8daede185.webp",
+   "w": 500,
+   "h": 342,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Maull%C3%ADn.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q16927",
+   "via": "CUT code"
+  },
+  "cl10202": {
+   "name": "Ancud",
+   "kind": "municipality",
+   "file": "flagmap/f/aa2e6fac4003dfb6.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Ancud.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "SamuelInzunza",
+   "wikidata": "Q3597",
+   "via": "CUT code"
+  },
+  "cl10301": {
+   "name": "Osorno",
+   "kind": "municipality",
+   "file": "flagmap/f/e96dff5ec9a4a9b6.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Osorno_(Chile).svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "qchivilu",
+   "wikidata": "Q51059",
+   "via": "CUT code"
+  },
+  "cl10402": {
+   "name": "Futaleufú",
+   "kind": "municipality",
+   "file": "flagmap/f/73ba038fd7f6c0d9.webp",
+   "w": 500,
+   "h": 294,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Futaleufu,_Chile.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Cookieman1.1.1",
+   "wikidata": "Q13060",
+   "via": "CUT code"
+  },
+  "cl10404": {
+   "name": "Palena",
+   "kind": "municipality",
+   "file": "flagmap/f/96d6af19712daecb.webp",
+   "w": 500,
+   "h": 336,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Palena.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Pangui chileno Максим Підліснюк ( talk ) (svg analog)",
+   "wikidata": "Q51073",
+   "via": "CUT code"
+  },
+  "cl11101": {
+   "name": "Coyhaique",
+   "kind": "municipality",
+   "file": "flagmap/f/81fd492ebde4ab40.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Coyhaique.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "B1mbo",
+   "wikidata": "Q3810",
+   "via": "CUT code"
+  },
+  "cl12201": {
+   "name": "Cabo de Hornos",
+   "kind": "municipality",
+   "file": "flagmap/f/c35979a060488b0b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cabo_de_Hornos,_Chile.svg",
+   "licence": "Public domain",
+   "author": "User:B1mbo",
+   "wikidata": "Q3673",
+   "via": "CUT code"
+  },
+  "cl13101": {
+   "name": "Santiago",
+   "kind": "municipality",
+   "file": "flagmap/f/4387b15ddf933f57.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Santiago,_Chile.svg",
+   "licence": "Public domain",
+   "author": "User:B1mbo",
+   "wikidata": "Q188002",
+   "via": "CUT code"
+  },
+  "cl13103": {
+   "name": "Cerro Navia",
+   "kind": "municipality",
+   "file": "flagmap/f/d7056f180734f471.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cerro_Navia,_Chile.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q3756",
+   "via": "CUT code"
+  },
+  "cl13104": {
+   "name": "Conchalí",
+   "kind": "municipality",
+   "file": "flagmap/f/36b2ef5ffcf2957a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Conchal%C3%AD.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q3851",
+   "via": "CUT code"
+  },
+  "cl13109": {
+   "name": "La Cisterna",
+   "kind": "municipality",
+   "file": "flagmap/f/0ea1c299479a396a.webp",
+   "w": 500,
+   "h": 339,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_La_Cisterna.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q14456",
+   "via": "CUT code"
+  },
+  "cl13110": {
+   "name": "La Florida",
+   "kind": "municipality",
+   "file": "flagmap/f/8e197bfaa56f65e3.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_La_Florida_(Chile).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q14460",
+   "via": "CUT code"
+  },
+  "cl13112": {
+   "name": "La Pintana",
+   "kind": "municipality",
+   "file": "flagmap/f/63aa7aef38f27060.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_La_Pintana.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q14464",
+   "via": "CUT code"
+  },
+  "cl13117": {
+   "name": "Lo Prado",
+   "kind": "municipality",
+   "file": "flagmap/f/43617dba9a2a5388.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Lo_Prado.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "SamuelInzunza",
+   "wikidata": "Q14504",
+   "via": "CUT code"
+  },
+  "cl13119": {
+   "name": "Maipú",
+   "kind": "municipality",
+   "file": "flagmap/f/dc87ccf39006e4e5.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Maipu,_Chile.svg",
+   "licence": "Public domain",
+   "author": "User:B1mbo",
+   "wikidata": "Q16918",
+   "via": "CUT code"
+  },
+  "cl13120": {
+   "name": "Ñuñoa",
+   "kind": "municipality",
+   "file": "flagmap/f/6b9019661c0097e1.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_%C3%91u%C3%B1oa.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Carlos yo",
+   "wikidata": "Q201076",
+   "via": "CUT code"
+  },
+  "cl13122": {
+   "name": "Peñalolén",
+   "kind": "municipality",
+   "file": "flagmap/f/ecb8d74322b0930b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Pe%C3%B1alol%C3%A9n.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q51100",
+   "via": "CUT code"
+  },
+  "cl13124": {
+   "name": "Pudahuel",
+   "kind": "municipality",
+   "file": "flagmap/f/d23c535cb1d78355.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Pudahuel_(1975).png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Rorito lobo 008",
+   "wikidata": "Q51591",
+   "via": "CUT code"
+  },
+  "cl13125": {
+   "name": "Quilicura",
+   "kind": "municipality",
+   "file": "flagmap/f/5907736b74dce5f6.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Quilicura.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q51612",
+   "via": "CUT code"
+  },
+  "cl13128": {
+   "name": "Renca",
+   "kind": "municipality",
+   "file": "flagmap/f/736528f50a9b23d5.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Renca.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q56119",
+   "via": "CUT code"
+  },
+  "cl13131": {
+   "name": "San Ramón",
+   "kind": "municipality",
+   "file": "flagmap/f/9bf0a76271b39b04.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Ram%C3%B3n.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Carlos yo",
+   "wikidata": "Q187919",
+   "via": "CUT code"
+  },
+  "cl13202": {
+   "name": "Pirque",
+   "kind": "municipality",
+   "file": "flagmap/f/0771100166357cef.webp",
+   "w": 500,
+   "h": 286,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Pirque.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xarucoponce , Vectorised by RAPTOR7762",
+   "wikidata": "Q51113",
+   "via": "CUT code"
+  },
+  "cl13401": {
+   "name": "San Bernardo",
+   "kind": "municipality",
+   "file": "flagmap/f/27fa67021e88ca40.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Bernardo_(Chile).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q56136",
+   "via": "CUT code"
+  },
+  "cl13501": {
+   "name": "Melipilla",
+   "kind": "municipality",
+   "file": "flagmap/f/785783eac89a6865.webp",
+   "w": 500,
+   "h": 314,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Melipilla.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q51032",
+   "via": "CUT code"
+  },
+  "cl13603": {
+   "name": "Isla de Maipo",
+   "kind": "municipality",
+   "file": "flagmap/f/7316528361e71ccb.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Isla_de_Maipo_Flag.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "AndresSavior",
+   "wikidata": "Q14445",
+   "via": "CUT code"
+  },
+  "cl13605": {
+   "name": "Peñaflor",
+   "kind": "municipality",
+   "file": "flagmap/f/6c54ab6f832b16e4.webp",
+   "w": 500,
+   "h": 337,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_pe%C3%B1aflor.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Lycaon.cl",
+   "wikidata": "Q51098",
+   "via": "CUT code"
+  },
+  "cl14101": {
+   "name": "Valdivia",
+   "kind": "municipality",
+   "file": "flagmap/f/be5a8d4ec8145ab8.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Valdivia,_Chile.svg",
+   "licence": "Public domain",
+   "author": "SVG version by MeekMark",
+   "wikidata": "Q160687",
+   "via": "CUT code"
+  },
+  "cl14107": {
+   "name": "Paillaco",
+   "kind": "municipality",
+   "file": "flagmap/f/f6f79d787e32c813.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Paillaco.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "SamuelInzunza",
+   "wikidata": "Q51069",
+   "via": "CUT code"
+  },
+  "cl14108": {
+   "name": "Panguipulli",
+   "kind": "municipality",
+   "file": "flagmap/f/baf6dce4c133fea0.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Panguipulli.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q51076",
+   "via": "CUT code"
+  },
+  "cl14202": {
+   "name": "Futrono",
+   "kind": "municipality",
+   "file": "flagmap/f/7f255720de18361a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Futrono.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "SamuelInzunza",
+   "wikidata": "Q13062",
+   "via": "CUT code"
+  },
+  "cl14204": {
+   "name": "Río Bueno",
+   "kind": "municipality",
+   "file": "flagmap/f/14143c87b9f05d1b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_R%C3%ADo_Bueno.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q56126",
+   "via": "CUT code"
+  },
+  "cl15101": {
+   "name": "Arica",
+   "kind": "municipality",
+   "file": "flagmap/f/403c18ef23162eae.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Arica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q2203",
+   "via": "CUT code"
+  },
+  "cl16103": {
+   "name": "Chillán Viejo",
+   "kind": "municipality",
+   "file": "flagmap/f/77863a713dc5349a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Chill%C3%A1n_Viejo.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Carlos yo",
+   "wikidata": "Q3779",
+   "via": "CUT code"
+  },
+  "cl16109": {
+   "name": "Yungay",
+   "kind": "municipality",
+   "file": "flagmap/f/0548c72bf9ebf5c9.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Yungay_Chile.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q201056",
+   "via": "CUT code"
+  },
+  "cl16201": {
+   "name": "Quirihue",
+   "kind": "municipality",
+   "file": "flagmap/f/fc73af0ffb5831a3.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Quirihue.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "B1mbo",
+   "wikidata": "Q56115",
+   "via": "CUT code"
+  },
+  "cl16303": {
+   "name": "Ñiquén",
+   "kind": "municipality",
+   "file": "flagmap/f/bc5a35fdf35d4d07.webp",
+   "w": 500,
+   "h": 353,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_%C3%91iqu%C3%A9n.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xarucoponce",
+   "wikidata": "Q201070",
+   "via": "CUT code"
+  }
+ },
+ "pages": {
+  "Bandera carahue.jpg": {
+   "title": "File:Bandera carahue.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Bandera_carahue.jpg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Andreanomorango"
+  },
+  "Bandera Collipulli.png": {
+   "title": "File:Bandera Collipulli.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Bandera_Collipulli.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera comuna Llanquihue.png": {
+   "title": "File:Bandera comuna Llanquihue.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Bandera_comuna_Llanquihue.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera de Ancud.svg": {
+   "title": "File:Bandera de Ancud.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Bandera_de_Ancud.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "SamuelInzunza"
+  },
+  "Bandera de Angol.jpg": {
+   "title": "File:Bandera de Angol.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Bandera_de_Angol.jpg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Contactour"
+  },
+  "Bandera de Arauco.svg": {
+   "title": "File:Bandera de Arauco.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Bandera_de_Arauco.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Arica.svg": {
+   "title": "File:Bandera de Arica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Bandera_de_Arica.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Cabrero (Chile).svg": {
+   "title": "File:Bandera de Cabrero (Chile).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Bandera_de_Cabrero_%28Chile%29.svg",
+   "licences": [
+    "Public domain",
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Burjkh"
+  },
+  "BANDERA DE CALAMA.png": {
+   "title": "File:BANDERA DE CALAMA.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/BANDERA_DE_CALAMA.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Vrojast"
+  },
+  "Bandera de Calbuco.png": {
+   "title": "File:Bandera de Calbuco.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Bandera_de_Calbuco.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera de Casablanca.svg": {
+   "title": "File:Bandera de Casablanca.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Bandera_de_Casablanca.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Chillán Viejo.svg": {
+   "title": "File:Bandera de Chillán Viejo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Bandera_de_Chill%C3%A1n_Viejo.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Carlos yo"
+  },
+  "Bandera de Conchalí.svg": {
+   "title": "File:Bandera de Conchalí.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Bandera_de_Conchal%C3%AD.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Copiapó.png": {
+   "title": "File:Bandera de Copiapó.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Bandera_de_Copiap%C3%B3.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Sfs90"
+  },
+  "Bandera de Coyhaique.svg": {
+   "title": "File:Bandera de Coyhaique.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Bandera_de_Coyhaique.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Florida (Chile).svg": {
+   "title": "File:Bandera de Florida (Chile).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Bandera_de_Florida_%28Chile%29.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Futrono.svg": {
+   "title": "File:Bandera de Futrono.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Bandera_de_Futrono.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "SamuelInzunza"
+  },
+  "Bandera de Gorbea.svg": {
+   "title": "File:Bandera de Gorbea.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Bandera_de_Gorbea.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "SamuelInzunza"
+  },
+  "Bandera de Hualqui.svg": {
+   "title": "File:Bandera de Hualqui.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Bandera_de_Hualqui.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Carlos yo"
+  },
+  "Bandera de Iquique.svg": {
+   "title": "File:Bandera de Iquique.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Bandera_de_Iquique.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de La Cisterna.png": {
+   "title": "File:Bandera de La Cisterna.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Bandera_de_La_Cisterna.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera de La Florida (Chile).svg": {
+   "title": "File:Bandera de La Florida (Chile).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Bandera_de_La_Florida_%28Chile%29.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de La Pintana.svg": {
+   "title": "File:Bandera de La Pintana.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Bandera_de_La_Pintana.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Linares (Chile).svg": {
+   "title": "File:Bandera de Linares (Chile).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Bandera_de_Linares_%28Chile%29.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Escudo_de_Linares_(Chile).svg : B1mbo derivative work: Xarucoponce ( talk )"
+  },
+  "Bandera de Los Ángeles (Chile).svg": {
+   "title": "File:Bandera de Los Ángeles (Chile).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Bandera_de_Los_%C3%81ngeles_%28Chile%29.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Maullín.png": {
+   "title": "File:Bandera de Maullín.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Bandera_de_Maull%C3%ADn.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera de Mulchén.png": {
+   "title": "File:Bandera de Mulchén.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Bandera_de_Mulch%C3%A9n.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera de Nacimiento Chile.png": {
+   "title": "File:Bandera de Nacimiento Chile.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Bandera_de_Nacimiento_Chile.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera de Ñiquén.png": {
+   "title": "File:Bandera de Ñiquén.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Bandera_de_%C3%91iqu%C3%A9n.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera de Ñuñoa.svg": {
+   "title": "File:Bandera de Ñuñoa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Bandera_de_%C3%91u%C3%B1oa.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Carlos yo"
+  },
+  "Bandera de Osorno (Chile).svg": {
+   "title": "File:Bandera de Osorno (Chile).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Bandera_de_Osorno_%28Chile%29.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "qchivilu"
+  },
+  "Bandera de Paillaco.svg": {
+   "title": "File:Bandera de Paillaco.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Bandera_de_Paillaco.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "SamuelInzunza"
+  },
+  "Bandera de Palena.svg": {
+   "title": "File:Bandera de Palena.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Bandera_de_Palena.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Pangui chileno Максим Підліснюк ( talk ) (svg analog)"
+  },
+  "Bandera de Panguipulli.svg": {
+   "title": "File:Bandera de Panguipulli.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Bandera_de_Panguipulli.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Peñalolén.svg": {
+   "title": "File:Bandera de Peñalolén.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Bandera_de_Pe%C3%B1alol%C3%A9n.svg",
+   "licences": [
+    "CC BY-SA 4.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Peumo.svg": {
+   "title": "File:Bandera de Peumo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Bandera_de_Peumo.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Carlos yo"
+  },
+  "Bandera de Pirque.svg": {
+   "title": "File:Bandera de Pirque.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Bandera_de_Pirque.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce , Vectorised by RAPTOR7762"
+  },
+  "Bandera de Pitrufquén.png": {
+   "title": "File:Bandera de Pitrufquén.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Bandera_de_Pitrufqu%C3%A9n.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Babfur"
+  },
+  "Bandera de Pudahuel (1975).png": {
+   "title": "File:Bandera de Pudahuel (1975).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Bandera_de_Pudahuel_%281975%29.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Rorito lobo 008"
+  },
+  "Bandera de Quilicura.svg": {
+   "title": "File:Bandera de Quilicura.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Bandera_de_Quilicura.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Quirihue.svg": {
+   "title": "File:Bandera de Quirihue.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Bandera_de_Quirihue.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Renca.svg": {
+   "title": "File:Bandera de Renca.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Bandera_de_Renca.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Requínoa.svg": {
+   "title": "File:Bandera de Requínoa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Bandera_de_Requ%C3%ADnoa.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "SamuelInzunza"
+  },
+  "Bandera de Río Bueno.svg": {
+   "title": "File:Bandera de Río Bueno.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Bandera_de_R%C3%ADo_Bueno.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Salamanca (Chile).svg": {
+   "title": "File:Bandera de Salamanca (Chile).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Bandera_de_Salamanca_%28Chile%29.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Carlos yo"
+  },
+  "Bandera de San Bernardo (Chile).svg": {
+   "title": "File:Bandera de San Bernardo (Chile).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Bandera_de_San_Bernardo_%28Chile%29.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de San Ramón.svg": {
+   "title": "File:Bandera de San Ramón.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Bandera_de_San_Ram%C3%B3n.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Carlos yo"
+  },
+  "Bandera de Santa Cruz, Chile.svg": {
+   "title": "File:Bandera de Santa Cruz, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Bandera_de_Santa_Cruz%2C_Chile.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Santa Juana.svg": {
+   "title": "File:Bandera de Santa Juana.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Bandera_de_Santa_Juana.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Victoria (Chile).svg": {
+   "title": "File:Bandera de Victoria (Chile).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Bandera_de_Victoria_%28Chile%29.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Bandera de Villa Alegre.png": {
+   "title": "File:Bandera de Villa Alegre.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Bandera_de_Villa_Alegre.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera Illapel.png": {
+   "title": "File:Bandera Illapel.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Bandera_Illapel.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera Juan Fernández.svg": {
+   "title": "File:Bandera Juan Fernández.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Bandera_Juan_Fern%C3%A1ndez.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Juan Fernández"
+  },
+  "Bandera Lo Prado.svg": {
+   "title": "File:Bandera Lo Prado.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Bandera_Lo_Prado.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "SamuelInzunza"
+  },
+  "Bandera Longaví.png": {
+   "title": "File:Bandera Longaví.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Bandera_Longav%C3%AD.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera Parral Chile.png": {
+   "title": "File:Bandera Parral Chile.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Bandera_Parral_Chile.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera peñaflor.jpg": {
+   "title": "File:Bandera peñaflor.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Bandera_pe%C3%B1aflor.jpg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Lycaon.cl"
+  },
+  "Bandera Sagrada Familia.png": {
+   "title": "File:Bandera Sagrada Familia.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Bandera_Sagrada_Familia.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "No machine-readable author provided. Xarucoponce assumed (based on copyright claims)."
+  },
+  "Bandera Santa Bárbara Chile.png": {
+   "title": "File:Bandera Santa Bárbara Chile.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Bandera_Santa_B%C3%A1rbara_Chile.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Bandera Yerbas Buenas.svg": {
+   "title": "File:Bandera Yerbas Buenas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Bandera_Yerbas_Buenas.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Original: Xarucoponce Vector: TheWanderingTraders"
+  },
+  "Bandera Yungay Chile.png": {
+   "title": "File:Bandera Yungay Chile.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Bandera_Yungay_Chile.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Comuna de Galvarino.jpg": {
+   "title": "File:Comuna de Galvarino.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Comuna_de_Galvarino.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Sergioa pov"
+  },
+  "Flag (14).png": {
+   "title": "File:Flag (14).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Flag_%2814%29.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Kanagawa14"
+  },
+  "Flag of Cabo de Hornos, Chile.svg": {
+   "title": "File:Flag of Cabo de Hornos, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Flag_of_Cabo_de_Hornos%2C_Chile.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "User:B1mbo"
+  },
+  "Flag of Cerro Navia, Chile.svg": {
+   "title": "File:Flag of Cerro Navia, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Flag_of_Cerro_Navia%2C_Chile.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Flag of Concepcion, Chile.svg": {
+   "title": "File:Flag of Concepcion, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Flag_of_Concepcion%2C_Chile.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Marcos Escalier"
+  },
+  "Flag of Concón, Chile.svg": {
+   "title": "File:Flag of Concón, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Flag_of_Conc%C3%B3n%2C_Chile.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo . Stars taken from Image:Flag of Magallanes, Chile.svg ; palm from Image:Escudo_La_Palma_del_Condado.svg"
+  },
+  "Flag of Futaleufu, Chile.svg": {
+   "title": "File:Flag of Futaleufu, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Flag_of_Futaleufu%2C_Chile.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Cookieman1.1.1"
+  },
+  "Flag of La Serena, Chile.svg": {
+   "title": "File:Flag of La Serena, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Flag_of_La_Serena%2C_Chile.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Flag of Maipu, Chile.svg": {
+   "title": "File:Flag of Maipu, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Flag_of_Maipu%2C_Chile.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "User:B1mbo"
+  },
+  "Flag of Melipilla.png": {
+   "title": "File:Flag of Melipilla.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Flag_of_Melipilla.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Xarucoponce"
+  },
+  "Flag of Ovalle, Chile.svg": {
+   "title": "File:Flag of Ovalle, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Flag_of_Ovalle%2C_Chile.svg",
+   "licences": [
+    "CC BY-SA 2.5",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Flag of Placilla, Chile.svg": {
+   "title": "File:Flag of Placilla, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Flag_of_Placilla%2C_Chile.svg",
+   "licences": [
+    "CC BY-SA 2.5"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of Puerto Montt, Chile.svg": {
+   "title": "File:Flag of Puerto Montt, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Flag_of_Puerto_Montt%2C_Chile.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "User:B1mbo"
+  },
+  "Flag of Rapa Nui, Chile.svg": {
+   "title": "File:Flag of Rapa Nui, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Flag_of_Rapa_Nui%2C_Chile.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mario E. Fuente Cid, Done on Inkscape Free Software"
+  },
+  "Flag of Santiago, Chile.svg": {
+   "title": "File:Flag of Santiago, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Flag_of_Santiago%2C_Chile.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "User:B1mbo"
+  },
+  "Flag of Valdivia, Chile.svg": {
+   "title": "File:Flag of Valdivia, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Flag_of_Valdivia%2C_Chile.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "SVG version by MeekMark"
+  },
+  "Flag of Valparaiso, Chile.svg": {
+   "title": "File:Flag of Valparaiso, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Flag_of_Valparaiso%2C_Chile.svg",
+   "licences": [
+    "Public domain",
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "B1mbo"
+  },
+  "Flag of Villa Alemana.svg": {
+   "title": "File:Flag of Villa Alemana.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Flag_of_Villa_Alemana.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Reniproxd , elements by Reniproxd , Criscracklol and Ashoppio"
+  },
+  "Flag of Viña del Mar, Chile.svg": {
+   "title": "File:Flag of Viña del Mar, Chile.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Flag_of_Vi%C3%B1a_del_Mar%2C_Chile.svg",
+   "licences": [
+    "CC BY-SA 2.5"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Huasco Bandera.svg": {
+   "title": "File:Huasco Bandera.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Huasco_Bandera.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "osepu"
+  },
+  "Isla de Maipo Flag.svg": {
+   "title": "File:Isla de Maipo Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Isla_de_Maipo_Flag.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "AndresSavior"
+  }
+ }
+}

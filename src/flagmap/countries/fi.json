@@ -1,0 +1,13 @@
+{
+  "country": "fi",
+  "card": [
+    {
+      "ids": "^fi\\d{3}$",
+      "code": "Municipality number {code}",
+      "source": [
+        "Statistics Finland – Municipalities 2026, 1:1,000,000 (adapted) · CC BY 4.0",
+        "https://geo.stat.fi/geoserver/tilastointialueet/wfs"
+      ]
+    }
+  ]
+}
