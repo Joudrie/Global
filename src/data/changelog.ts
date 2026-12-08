@@ -17,6 +17,15 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-12-08",
+    quiet: true,
+    title: "Flag Map guide: the globe and every town level",
+    items: [
+      "The Flag Map page now explains the 3D globe and the Map / Globe switch, how each flag is fitted to its land, and how deep every country goes, with the real counts: from the 33,541 US towns and cities to Portugal's 3,259 parishes.",
+      "It has screenshots of the globe and of a German district's town flags, and says where the maps and flags come from and how to report a wrong one.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Portugal's municipalities and parishes",
     items: [
       "Every Portuguese district, the Azores and Madeira on Flag Map now open to their municipalities, all 308 of them, each in its own flag, and each municipality to its parishes: 3,259 in all, the ones restored in 2025 among them, from the official administrative map of Portugal (DGT's CAOP).",
