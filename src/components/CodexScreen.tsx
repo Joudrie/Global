@@ -62,7 +62,7 @@ const STATE_FLAGS = lazyData(() => import('../data/formerStateFlags'))
 // City flags (beta): continents, countries and cities, with their data, in one
 // chunk loaded when the section opens.
 const CitiesBrowser = lazy(() => import('./CodexCities'))
-// Counties & Towns (test site only: src/features.ts → LOCAL_FLAGS_TEST): Flag
+// Counties & Towns: Flag
 // Map's places below the countries, a level fetched as its row opens
 // (CodexTowns, flagmap/codexIndex.ts); search reads their names from a file
 // fetched when the reader first types.
@@ -92,7 +92,7 @@ interface Props {
   /** Rendered inside the dashboard's Codex tab: no back button on the list
    *  view (the bottom tab bar is the navigation). */
   embedded?: boolean
-  /** Opens Flag Map (Counties & Towns' "Show on Flag Map", test site only: src/features.ts). */
+  /** Opens Flag Map (Counties & Towns' "Show on Flag Map": src/features.ts). */
   onOpenFlagMap?: () => void
 }
 
@@ -177,7 +177,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
   }, [q])
   const allFlags = useData(ALL_FLAGS, !!q)
   const otherFlags = useMemo(() => (allFlags ? otherFlagMatches(allFlags, q) : []), [allFlags, q])
-  // Counties and towns too, from two letters (test site only).
+  // Counties and towns too, from two letters.
   const townSearch = useData(TOWN_SEARCH, LOCAL && q.length >= 2)
   const towns = useMemo(() => (townSearch && q.length >= 2 ? townSearch(q) : { hits: [], total: 0 }), [townSearch, q])
   // Fetch a country's entry once the reader is heading for one.
@@ -348,7 +348,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
         {!isSearching && <MicronationsCodexSection />}
         {/* Extinct states — the Commons "Flags of extinct states" gallery */}
         {!isSearching && <ExtinctStatesCodexSection />}
-        {/* Counties & Towns (test site only) — Flag Map's places below the countries, by country */}
+        {/* Counties & Towns — Flag Map's places below the countries, by country */}
         {!isSearching && LOCAL && <TownsCodexSection onOpenFlagMap={onOpenFlagMap} />}
         {/* City flags (beta) — by continent and country; the U.S. under North America */}
         {!isSearching && <CityFlagsCodexSection />}
@@ -543,7 +543,7 @@ function CityFlagsCodexSection() {
   )
 }
 
-// ── Counties & Towns (test site only): continent → country → its first level → the next → towns ──
+// ── Counties & Towns: continent → country → its first level → the next → towns ──
 function TownsCodexSection({ onOpenFlagMap }: { onOpenFlagMap?: () => void }) {
   const [open, setOpen] = useState(false)
   return (

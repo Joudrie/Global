@@ -200,7 +200,7 @@ const BRIEF_LINK = DESIGN_BRIEF_ENABLED && (() => {
 })()
 
 // ?play=flagmap&at=us/33/33001/3300128740 opens Flag Map on that place (local
-// flags, test site only: src/features.ts → LOCAL_FLAGS_TEST). Read before the
+// flags: src/features.ts → LOCAL_FLAGS_TEST). Read before the
 // address is tidied.
 const FLAGMAP_AT = LOCAL_FLAGS_TEST() ? (() => {
   try { return new URLSearchParams(window.location.search).get("at") } catch { return null }

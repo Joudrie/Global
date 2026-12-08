@@ -18,6 +18,14 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-12-08",
+    title: "Codex: Counties & Towns",
+    items: [
+      "The Codex has a new section, Counties & Towns, between Extinct & Former States and City Flags: every country where Flag Map goes below its states and provinces, by continent, down to its counties, districts, municipalities and towns, in the Codex's usual rows with each place's flag first.",
+      "That is 18,351 local flags from 16 countries so far, from the US, Canada and Mexico to Germany, Spain, Portugal and Poland. The Codex's search finds those places too, \"Show on Flag Map\" takes you straight to one, and the Mega Codex now shows their flags as well.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Argentina's departments and partidos",
     items: [
       "Every Argentine province on Flag Map now opens to the level below, 527 places in all with their official names, from the maps of Argentina's Instituto Geográfico Nacional: 377 departments, Buenos Aires Province's 135 partidos and the 15 comunas of the city of Buenos Aires.",
