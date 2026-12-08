@@ -80,6 +80,8 @@
 // Wikidata's TERYT codes, P1653, and GUGiK's PRG).
 // FLAGMAP_ONLY=co likewise for Colombia's municipalities (colombia.mjs:
 // Wikidata's DANE codes, P7325, and DANE's DIVIPOLA).
+// FLAGMAP_ONLY=it likewise for Italy's comuni (italy.mjs: Wikidata's ISTAT
+// codes, P635, and ISTAT's boundaries).
 //
 // Safe to re-run, and meant to be: Wikimedia has throttled shared cloud
 // addresses (429 with Retry-After up to 10 minutes). Each run keeps what earlier ones
@@ -109,6 +111,7 @@ import { frDept, frenchNames } from './france.mjs'
 import { atWanted, atOwns } from './austria.mjs'
 import { plWanted, plOwns } from './poland.mjs'
 import { coWanted, coOwns } from './colombia.mjs'
+import { itWanted, itOwns, itCrop } from './italy.mjs'
 import { ensureWorkData } from './regions.mjs'
 
 // A fresh checkout has only the first level here: the rest comes from the region checkouts (regions.mjs).
@@ -137,7 +140,8 @@ const ONLY_FR = process.env.FLAGMAP_ONLY === 'fr'
 const ONLY_AT = process.env.FLAGMAP_ONLY === 'at'
 const ONLY_PL = process.env.FLAGMAP_ONLY === 'pl'
 const ONLY_CO = process.env.FLAGMAP_ONLY === 'co'
-const ONLY = ONLY_US || ONLY_GB || ONLY_DE || ONLY_MX || ONLY_ES || ONLY_FR || ONLY_AT || ONLY_PL || ONLY_CO
+const ONLY_IT = process.env.FLAGMAP_ONLY === 'it'
+const ONLY = ONLY_US || ONLY_GB || ONLY_DE || ONLY_MX || ONLY_ES || ONLY_FR || ONLY_AT || ONLY_PL || ONLY_CO || ONLY_IT
 /** The kinds of flags.json's entries that are the United States' below its states. */
 const US_KINDS = ['county', 'town', 'place']
 /** flags.json's entries for Germany's districts ("de09162") and municipalities ("de09162000"). */
@@ -147,7 +151,7 @@ const isMexican = id => /^mx\d/.test(id)
 /** flags.json's entries for France's communes ("fr29019", "fr2A004"). */
 const isFrench = id => /^fr(\d|2[AB])/.test(id)
 /** What FLAGMAP_ONLY rebuilds: the entries it may drop and write again. */
-const rebuilt = (id, m) => (ONLY_US ? US_KINDS.includes(m.kind) : ONLY_GB ? ukOwns(id, m) : ONLY_DE ? isGerman(id) : ONLY_MX ? isMexican(id) : ONLY_ES ? esOwns(id) : ONLY_FR ? isFrench(id) : ONLY_AT ? atOwns(id) : ONLY_PL ? plOwns(id) : ONLY_CO ? coOwns(id) : true)
+const rebuilt = (id, m) => (ONLY_US ? US_KINDS.includes(m.kind) : ONLY_GB ? ukOwns(id, m) : ONLY_DE ? isGerman(id) : ONLY_MX ? isMexican(id) : ONLY_ES ? esOwns(id) : ONLY_FR ? isFrench(id) : ONLY_AT ? atOwns(id) : ONLY_PL ? plOwns(id) : ONLY_CO ? coOwns(id) : ONLY_IT ? itOwns(id) : true)
 /** Runs `fn` over `items`, `n` at a time. */
 async function pool(items, n, fn) {
   let i = 0
@@ -407,17 +411,17 @@ SELECT ?item ?id ?label WHERE {
 // (Natural Earth's fields can end in NUL padding.)
 const trimmed = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/^[\s\0]+|[\s\0]+$/g, '') : v]))
 const readAll = async (base, opts) => { const src = await shapefile.openDbf(base + '.dbf', opts); const out = []; for (;;) { const r = await src.read(); if (r.done) return out; out.push(trimmed(r.value)) } }
-const admin1 = ONLY_US || ONLY_DE || ONLY_MX || ONLY_ES || ONLY_FR || ONLY_AT || ONLY_PL || ONLY_CO ? [] : worldAdmin1(await readAll(await naturalEarth(NE.admin1), { encoding: 'utf-8' }))
+const admin1 = ONLY_US || ONLY_DE || ONLY_MX || ONLY_ES || ONLY_FR || ONLY_AT || ONLY_PL || ONLY_CO || ONLY_IT ? [] : worldAdmin1(await readAll(await naturalEarth(NE.admin1), { encoding: 'utf-8' }))
 // A division whose Natural Earth item is another place's takes the right one.
 for (const r of admin1) if (r.id in WIKIDATA_ITEM) r.wikidataid = WIKIDATA_ITEM[r.id]
-const unitItem = new Map(ONLY_US || ONLY_DE || ONLY_MX || ONLY_ES || ONLY_FR || ONLY_AT || ONLY_PL || ONLY_CO ? [] : (await readAll(await naturalEarth(NE.units), { encoding: 'utf-8' })).map(r => [r.GU_A3, qid(r.WIKIDATAID)]))
+const unitItem = new Map(ONLY_US || ONLY_DE || ONLY_MX || ONLY_ES || ONLY_FR || ONLY_AT || ONLY_PL || ONLY_CO || ONLY_IT ? [] : (await readAll(await naturalEarth(NE.units), { encoding: 'utf-8' })).map(r => [r.GU_A3, qid(r.WIKIDATAID)]))
 /** A unit's Wikidata items: its own (`item`, where Natural Earth's is a part of it), else Natural Earth's. */
 const itemsOf = u => (u.item ? [u.item] : u.gu.map(g => unitItem.get(g)).filter(Boolean))
 const regionItems = UNITS.flatMap(u => Object.values(u.regions?.items ?? {}))
-const by = buildIndex(ONLY_GB || ONLY_ES || ONLY_AT || ONLY_PL || ONLY_CO ? [] : await wikidataRows(ONLY ? [] : [...new Set([...admin1.map(r => qid(r.wikidataid)), ...regionItems].filter(Boolean))].sort()))
+const by = buildIndex(ONLY_GB || ONLY_ES || ONLY_AT || ONLY_PL || ONLY_CO || ONLY_IT ? [] : await wikidataRows(ONLY ? [] : [...new Set([...admin1.map(r => qid(r.wikidataid)), ...regionItems].filter(Boolean))].sort()))
 
 const wanted = [] // { geoid, name, kind, item, file, via }
-if (!ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO) {
+if (!ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_IT) {
 const counties = ONLY_GB ? [] : await readDbf(await censusFile('cb_2023_us_county_500k'))
 for (const p of counties) {
   if (!STATE_FIPS.includes(p.STATEFP)) continue
@@ -444,12 +448,12 @@ for (const st of STATE_FIPS.filter(st => counties.some(c => c.STATEFP === st && 
     if (m) wanted.push({ geoid: p.GEOID, name: `${p.NAME}, ${p.STUSPS}`, kind: 'town', ...m })
   }
 }
-} // !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO
+} // !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_IT
 // Germany: VG250's districts ("de09162", by Kreisschlüssel; a kreisfreie Stadt,
 // failing that, by its city's Gemeindeschlüssel) and municipalities
 // ("de09184119", by Amtlicher Gemeindeschlüssel). A kreisfreie Stadt is its own
 // only municipality: geo.mjs shows it as a district, with no level below.
-if (!ONLY_US && !ONLY_GB && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO) {
+if (!ONLY_US && !ONLY_GB && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_IT) {
   const vg = await vg250Dir()
   const krs = (await readAll(path.join(vg, 'VG250_KRS'), { encoding: 'utf-8' })).filter(p => p.GF === 4)
   const gem = (await readAll(path.join(vg, 'VG250_GEM'), { encoding: 'utf-8' })).filter(p => p.GF === 4)
@@ -477,7 +481,7 @@ if (!ONLY_US && !ONLY_GB && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONL
 // Mexico: the Marco Geoestadístico's municipalities ("mx14039", by INEGI's
 // CVEGEO: their own item's flag, else their seat's). Never the arms: most have
 // only arms, and no flag.
-if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO) {
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_IT) {
   for (const { properties: p } of await readShapefile(await mgMunicipalities(), false)) {
     const m = matchInegi(p.CVEGEO, by)
     if (m) wanted.push({ geoid: 'mx' + p.CVEGEO, name: mexicanName(p.CVEGEO, p.NOMGEO), kind: 'municipality', ...m })
@@ -486,7 +490,7 @@ if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONL
 // France: ADMIN EXPRESS COG CARTO's metropolitan communes ("fr29019", by INSEE
 // code: their own item's flag). Never the arms: most communes have only arms,
 // and no flag. (Paris is its département's only commune: the département has the flag.)
-if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_AT && !ONLY_PL && !ONLY_CO) {
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_IT) {
   const list = path.join(CACHE, 'france-communes.json')
   python('france.py', '--list', await aeCommunes(), list)
   const communes = Object.entries(JSON.parse(fs.readFileSync(list, 'utf8'))).map(([insee, name]) => ({ insee, name }))
@@ -570,15 +574,17 @@ for (const [code, [, name]] of Object.entries(jpMunis)) {
 }
 } // !ONLY
 // The United Kingdom's ceremonial counties, council areas and districts (uk.mjs).
-if (!ONLY_US && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO) wanted.push(...await ukWanted({ sparql, neRows: admin1.filter(r => r.unit === 'gb'), appFlag: url => commonsOfHosted.get(url.replace(/^\//, '')) ?? null }))
+if (!ONLY_US && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_IT) wanted.push(...await ukWanted({ sparql, neRows: admin1.filter(r => r.unit === 'gb'), appFlag: url => commonsOfHosted.get(url.replace(/^\//, '')) ?? null }))
 // Spain's municipalities, by their INE codes (spain.mjs).
-if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO) wanted.push(...await esWanted({ sparql }))
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO && !ONLY_IT) wanted.push(...await esWanted({ sparql }))
 // Austria's districts and municipalities, by their Gemeindekennziffer (austria.mjs).
-if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_PL && !ONLY_CO) wanted.push(...await atWanted({ sparql }))
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_PL && !ONLY_CO && !ONLY_IT) wanted.push(...await atWanted({ sparql }))
 // Poland's powiaty and gminy, by their TERYT codes (poland.mjs).
-if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_CO) wanted.push(...await plWanted({ sparql }))
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_CO && !ONLY_IT) wanted.push(...await plWanted({ sparql }))
 // Colombia's municipalities, by their DANE codes (colombia.mjs).
-if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL) wanted.push(...await coWanted({ sparql }))
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_IT) wanted.push(...await coWanted({ sparql }))
+// Italy's comuni, by their ISTAT codes (italy.mjs).
+if (!ONLY_US && !ONLY_GB && !ONLY_DE && !ONLY_MX && !ONLY_ES && !ONLY_FR && !ONLY_AT && !ONLY_PL && !ONLY_CO) wanted.push(...await itWanted({ sparql }))
 for (let i = wanted.length - 1; i >= 0; i--) if (WRONG_FLAG[wanted[i].geoid] === wanted[i].file) wanted.splice(i, 1)
 const count = k => wanted.filter(w => w.kind === k).length
 process.stderr.write(`matched ${count('county')} counties, ${count('town')} towns, ${count('place')} cities and other places, ${count('division')} census divisions, ${count('subdivision')} census subdivisions, ${count('country')} countries, ${count('region')} divisions and regions, ${count('district')} German districts, ${count('municipality')} municipalities\n`)
@@ -633,6 +639,8 @@ for (const w of wanted.sort((a, b) => a.geoid.localeCompare(b.geoid))) {
     wikidata: w.item, via: w.via,
   }
 }
+// Italy's gonfaloni cut to their cloth, and arms on white dropped (italy.mjs).
+if (!ONLY || ONLY_IT) skipped.push(...itCrop(manifest).map(s => `${s} (italy_crop.py)`))
 // Files no longer used by any area.
 const used = new Set(Object.values(manifest).map(m => path.basename(m.file)))
 for (const f of fs.readdirSync(FLAG_DIR)) if (!used.has(f)) fs.rmSync(path.join(FLAG_DIR, f))

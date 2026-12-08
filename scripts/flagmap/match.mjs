@@ -128,6 +128,10 @@ export const WRONG_FLAG = {
   fr69044: 'Flag of Grenoble.svg',               // Charbonnières-les-Bains: Grenoble's
   fr74191: 'Flag of Grenoble.svg',               // Morzine: Grenoble's
   fr74281: 'Flag of Le Puy-en-Velay.svg',        // Thonon-les-Bains: Le Puy-en-Velay's
+  // Italian comuni whose item gives another place's flag (italy.mjs: its gonfalone, if any, instead):
+  it112001: 'Flag of Catalonia.svg',             // Alghero: Catalonia's
+  it014012: 'San-Jacopo-Bandiera Valle Spluga.svg', // Campodolcino: the Valle San Giacomo's
+  it014058: 'San-Jacopo-Bandiera Valle Spluga.svg', // Madesimo: the Valle San Giacomo's
   fr31555: 'Flag of Midi-Pyrénées.svg',          // Toulouse: the former region's
   fr81206: 'Flag of Midi-Pyrénées.svg',          // Penne: the former region's
   fr09122: 'Flag of the County of Foix.svg',     // Foix: the old county's

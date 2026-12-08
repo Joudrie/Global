@@ -40,6 +40,7 @@ const { frDept, frDeptKey, frenchNames } = await import('./flagmap/france.mjs')
 const { atDistrictName, atOwns, gkzKey } = await import('./flagmap/austria.mjs')
 const { PL_VOIVODESHIPS, plCity, plVoivodeshipKey, powiatName, gminaNames, plOwns } = await import('./flagmap/poland.mjs')
 const { CO_DEPTS, CO_ANM, coName, coDeptKey, coOwns, daneKey } = await import('./flagmap/colombia.mjs')
+const { itKey, itName, itOwns, istatKey, pickItalianFlag, IT_AOSTA } = await import('./flagmap/italy.mjs')
 // The levels below the first and their flags are the pipeline's working copy
 // (scripts/flagmap/regions.mjs), not committed: they're on the region sites.
 // Where they aren't here (CI, a fresh checkout), the tests that read them are
@@ -757,13 +758,13 @@ dataTest('every hosted flag is downloaded, credited and free to reuse', () => {
   assert.ok(entries.length > 0, 'scripts/flagmap/flags.json is empty: run scripts/flagmap/flags.mjs')
   const files = new Set()
   const kindOf = id => /^\d{5}$/.test(id) ? 'county' : /^\d{10}$/.test(id) ? 'town' : /^\d{7}$/.test(id) ? 'place' : /^ca\d{4}$/.test(id) ? 'division' : /^ca\d{7}$/.test(id) ? 'subdivision'
-    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5}|de\d{8}|mx\d{5}|es\d{5}|fr(\d{2}|2[AB])\d{3}|at\d{5}|pl\d{7}|co\d{5})$/.test(id) ? 'municipality' : /^(de\d{5}|at\d{3}|pl\d{4})$/.test(id) ? 'district'
+    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5}|de\d{8}|mx\d{5}|es\d{5}|fr(\d{2}|2[AB])\d{3}|at\d{5}|pl\d{7}|co\d{5}|it\d{6})$/.test(id) ? 'municipality' : /^(de\d{5}|at\d{3}|pl\d{4})$/.test(id) ? 'district'
     : /^gb-[a-z-]+$/.test(id) ? 'gb-county' : /^gb[ENSW]\d{8}$/.test(id) ? 'gb-district' : DIVISION_ID.test(id) ? 'region' : null
   // (A division's flag is its Wikidata item's; in Africa and Oceania, failing that, the one the app's own lists give it.)
   // (A Canadian place's, failing Wikidata, its own article's (in English, French or both), or a Commons file named for it;
   // a census division that is one subdivision gives it its flag.)
   const CA = ['SGC', 'Wikipedia (en)', 'Wikipedia (fr)', 'Wikipedia (en, fr)']
-  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code', 'AGS', 'INEGI municipality', 'INEGI locality (seat)', 'INE code', 'INSEE', 'Gemeindekennziffer', 'TERYT', 'TERYT (the town)', 'DANE code'], district: ['Kreisschlüssel', 'AGS', 'Gemeindekennziffer', 'TERYT', 'TERYT (the city)'],
+  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code', 'AGS', 'INEGI municipality', 'INEGI locality (seat)', 'INE code', 'INSEE', 'Gemeindekennziffer', 'TERYT', 'TERYT (the town)', 'DANE code', 'ISTAT code'], district: ['Kreisschlüssel', 'AGS', 'Gemeindekennziffer', 'TERYT', 'TERYT (the city)'],
     // (The UK's: a ceremonial county's item, or a district's by its GSS code, Natural Earth's item for it, its own town's, or the app's: uk.mjs.)
     'gb-county': ['Wikidata'], 'gb-district': ['GSS code', 'Natural Earth', 'Wikidata, its town', 'app'] }
   for (const [geoid, m] of entries) {
@@ -929,7 +930,7 @@ dataTest("every country's first-level divisions: flags from flags.json (Wikidata
       assert.match(p.id, DIVISION_ID, `${rel}: ${p.id}`)
       // Brazil's states, the Dutch provinces and the Swiss cantons lead to their municipalities, Germany's states to their districts; a region to its divisions
       // (a Spanish community that is one province, to its municipalities).
-      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/, de: /^de\/k\/[A-Z]{2}$/, mx: /^mx\/m\/[A-Z]{3}$/, at: /^at\/b\/\d$/, pl: /^pl\/p\/\d\d$/, co: /^co\/m\/\d\d$/, es: /^(a2\/ES-[A-Z]{2}|es\/m\/\d\d)$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
+      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/, de: /^de\/k\/[A-Z]{2}$/, mx: /^mx\/m\/[A-Z]{3}$/, at: /^at\/b\/\d$/, pl: /^pl\/p\/\d\d$/, co: /^co\/m\/\d\d$/, it: /^(a2\/IT-\d\d|it\/c\/AO)$/, es: /^(a2\/ES-[A-Z]{2}|es\/m\/\d\d)$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
       if (!deeper) assert.equal(p.k, undefined, `${rel}: ${p.id}: the last level`)
       else if (p.k) assert.match(p.k, deeper, `${rel}: ${p.id}`)
     }
@@ -989,9 +990,10 @@ dataTest("Europe's divisions: the level that matters, and a tap deeper where the
     assert.equal(kids, total, `${rel}: ${total} below`)
     return list
   }
-  const it = regions('a1/it.json', 20, "Italy's regions", 109, /^IT-[A-Z]{2}$/) // Aosta Valley is one province: the last level
+  // (Italy's provinces go on down to their comuni, and the Aosta Valley, one province, straight to its own: their own test.)
+  const it = regions('a1/it.json', 20, "Italy's regions", 109, /^IT-[A-Z]{2}$/, true)
   assert.equal(it.find(p => p.id === 'IT-25').en, 'Lombardy')
-  assert.equal(it.find(p => p.id === 'IT-23').k, undefined)
+  assert.equal(it.find(p => p.id === 'IT-23').k, 'it/c/AO')
   assert.equal(level('a2/IT-25.json').length, 12, "Lombardy's provinces")
   // (Spain's provinces go on down to their municipalities: their own test.)
   const es = regions('a1/es.json', 19, "Spain's 17 communities, Ceuta and Melilla", 43, /^ES-[A-Z]{1,2}$/, true)
