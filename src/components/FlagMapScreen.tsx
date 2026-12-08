@@ -311,6 +311,9 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^pt\d{4}([0-9A-Z]{2})?$/.test(card.id) ? `INE code ${card.id.slice(2)}`
     : /^ar\d{5}$/.test(card.id) ? `INDEC code ${card.id.slice(2)}`
     : /^be\d{5}$/.test(card.id) ? `NIS code ${card.id.slice(2)}`
+    : /^it\d{6}$/.test(card.id) ? `ISTAT code ${card.id.slice(2)}`
+    : /^cz\d{4}$/.test(card.id) ? `RÚIAN okres code ${card.id.slice(2)}`
+    : /^cz\d{6}$/.test(card.id) ? `RÚIAN code ${card.id.slice(2)}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
     : ["xi", "xd", "xb", "xg", "xj", "xs"].includes(card.id) ? `Flag Map area ${card.id}`
     : /^[a-z]{2}$/.test(card.id) ? `ISO code ${card.id.toUpperCase()}`
@@ -341,10 +344,14 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // IGAC's (CC BY 4.0, Colombia's municipalities) asks for IGAC's name and
   // that changes be marked; the 18 áreas no municipalizadas are DANE's, by way
   // of geoBoundaries (CC BY 4.0: scripts/flagmap/colombia.mjs → CO_ANM).
+  // ISTAT's (CC BY 4.0, Italy's comuni) is credited by its name and edition's
+  // year, the shapes marked as adapted (scripts/flagmap/italy.mjs → IT_YEAR).
   // IGN Argentina's departments (free use, IGN credited: its metadata's
   // "cumpliendo con la cita adecuada"; scripts/flagmap/argentina.mjs).
   // Statbel's statistical sectors (CC BY 4.0, Belgium's provinces, arrondissements
   // and municipalities) the source and its edition (scripts/flagmap/belgium.mjs).
+  // ČÚZK's (CC BY 4.0, Czechia's okresy, obce and Prague's městské části) the
+  // source (scripts/flagmap/czechia.mjs → CZ_STAND).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
   const source: [string, string] = listed?.source ? listed.source : /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
     : ocha ? [`${ocha[0]}${ocha[0].startsWith("OCHA") ? "" : " · OCHA"} · ${ocha[2] ?? "CC BY-IGO"}`, `https://data.humdata.org/dataset/cod-ab-${ocha[1]}`]
@@ -365,6 +372,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^ar\d/.test(card.id) ? ["IGN Argentina – Departamentos de la República Argentina (adapted)", "https://www.ign.gob.ar/NuestrasActividades/InformacionGeoespacial/CapasSIG"]
     : /^co\d/.test(card.id) ? ["IGAC – Límites de entidades territoriales (adapted) · CC BY 4.0", "https://mapas2.igac.gov.co/server/rest/services/limites/limites/MapServer"]
     : /^pt\d/.test(card.id) ? ["© DGT – CAOP2025 · CC BY 4.0", "https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop"]
+    : /^it\d{6}$/.test(card.id) ? ["ISTAT – Limiti amministrativi 2026 (adapted) · CC BY 4.0", "https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/"]
+    : /^cz\d/.test(card.id) ? ["ČÚZK – RÚIAN (2026) · CC BY 4.0", "https://cuzk.gov.cz/ruian/RUIAN.aspx"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
     : ["Natural Earth", "https://www.naturalearthdata.com/"]
   return (
