@@ -1,0 +1,50 @@
+{
+  "country": "bj",
+  "status": "live",
+  "about": "BJ's 77 ADM2 areas below its first level, from geoBoundaries BEN-ADM2-17685819 (Map Maker Ltd., Stanford earthworks; Public Domain; 2007), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "bj ADM2",
+    "kind": "municipality",
+    "key": "bj/d/{parent}",
+    "id": "bj{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "BEN",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^BJ-?"
+    },
+    "expect": 76
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q962",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^bj\\d{4}$",
+      "code": "geoBoundaries BEN ADM2 area {code}",
+      "source": [
+        "geoBoundaries BEN ADM2 – Map Maker Ltd., Stanford earthworks (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

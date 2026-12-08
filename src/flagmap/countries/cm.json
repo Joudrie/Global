@@ -1,0 +1,13 @@
+{
+  "country": "cm",
+  "card": [
+    {
+      "ids": "^cm\\d{4}$",
+      "code": "geoBoundaries CMR ADM2 area {code}",
+      "source": [
+        "geoBoundaries CMR ADM2 – Open Africa (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "ke",
+  "card": [
+    {
+      "ids": "^ke\\d{4}$",
+      "code": "geoBoundaries KEN ADM2 area {code}",
+      "source": [
+        "geoBoundaries KEN ADM2 – IEBC, OCHA ROSEA (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

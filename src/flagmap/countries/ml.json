@@ -1,0 +1,13 @@
+{
+  "country": "ml",
+  "card": [
+    {
+      "ids": "^ml\\d{4}$",
+      "code": "geoBoundaries MLI ADM2 area {code}",
+      "source": [
+        "geoBoundaries MLI ADM2 – DNCT - Direction Nationale des Colelctivités Territorielles, DNP - Direction Nationale de la Population, United Nations Office for the Coordination of Humanitarian Affairs, Mali (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

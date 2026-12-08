@@ -1,0 +1,27 @@
+{
+ "flags": {
+  "ao0092": {
+   "name": "Lobito",
+   "kind": "municipality",
+   "file": "flagmap/f/0e89fbdd72fb89a2.webp",
+   "w": 500,
+   "h": 283,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandeira_do_Lobito.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Roberto de Almeida Neto",
+   "wikidata": "Q223914",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Bandeira do Lobito.png": {
+   "title": "File:Bandeira do Lobito.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Bandeira_do_Lobito.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Roberto de Almeida Neto"
+  }
+ }
+}

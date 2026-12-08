@@ -39,7 +39,9 @@
 //     source: { type: arcgis | wfs | geojson | geoboundaries, url, typeName,
 //       geometry, iso3, adm, fields: { code, name }, min } (default:
 //       geoBoundaries ADM2 of `iso3`); code: { only, strip, digits } (a code as
-//       the map writes it) or { sequence: 4 } (numbered by name); skip: codes
+//       the map writes it) or { sequence: 4, byName } (numbered by name; byName:
+//       pieces of one name are one area); case: { lang, small } (names in capitals,
+//       as nameCase writes them); skip: codes
 //       left out; extra: { source, areas: { code: name } } (areas the source
 //       doesn't draw, cut from a second one); names: { url, code, name, min,
 //       case: { lang, small } } or { wikidata: { property, lang, normalize } };
@@ -65,7 +67,11 @@
 // level geoBoundaries has below what the map draws (ADM1, or ADM2 below a
 // first level), placed by where its land lies, and any Wikidata flags (P41)
 // of those divisions, matched by name within the country. --dry-run reports
-// what it would add and writes nothing.
+// what it would add and writes nothing. A build sets the config's `expect` to
+// the areas it drew; a country that fails (an area in none of the parents, a
+// sliver: put its code in `skip`) doesn't stop the rest: fix its config, then
+// country.mjs <cc>. Check the names land in the right parents before
+// publishing: some geoBoundaries files have them shuffled (Congo's, Namibia's).
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -442,7 +448,8 @@ async function fetchFlags(cfg, wanted, { parentFlags, flagDir, known, offline = 
   }
   const RASTER = /\.(png|jpe?g|gif)$/i
   if (fs.readdirSync(flagDir).some(f => RASTER.test(f))) python('webp.py', flagDir)
-  for (const [k, v] of local) if (typeof v === 'string') local.set(k, v.replace(RASTER, '.webp'))
+  // (Only ours were re-encoded: the app's own copies under public/cf/ keep their names.)
+  for (const [k, v] of local) if (typeof v === 'string' && v.startsWith('flagmap/f/')) local.set(k, v.replace(RASTER, '.webp'))
   const flags = {}
   for (const w of list) {
     const ii = info.get(w.file), lic = licenceOf(ii)
@@ -508,15 +515,24 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   const skip = new Set(level.skip ?? [])
   // (`code.sequence`: a source with no short code of its own (geoBoundaries'
   // shapeID): its areas numbered in the order of their names, "0001" on.)
-  if (level.code?.sequence) [...src].sort((a, b) => a.properties.name.localeCompare(b.properties.name) || a.properties.code.localeCompare(b.properties.code))
-    .forEach((f, i) => { f.properties.code = String(i + 1).padStart(level.code.sequence, '0') })
+  // (`code.byName`: features of the same name are one area in pieces, one number: Cameroon's Ndian.)
+  if (level.code?.sequence) {
+    const number = new Map()
+    ;[...src].sort((a, b) => a.properties.name.localeCompare(b.properties.name) || a.properties.code.localeCompare(b.properties.code))
+      .forEach((f, i) => {
+        const k = level.code.byName ? f.properties.name : f.properties.code
+        if (!number.has(k)) number.set(k, String((level.code.byName ? number.size : i) + 1).padStart(level.code.sequence, '0'))
+        f.properties.code = number.get(k)
+      })
+  }
   const codeOf = f => codeKey(f.properties.code, level.code?.sequence ? {} : level.code)
   const stated = level.parent?.wikidata ? await parentsOnWikidata(level.parent) : new Map()
   const members = src.filter(f => !skip.has(codeOf(f))).map(f => ({ type: 'Feature', properties: { code: codeOf(f), parent: level.parent?.overrides?.[codeOf(f)] ?? parentCodeOf(level, codeOf(f)) ?? stated.get(codeOf(f)) ?? null }, geometry: f.geometry }))
   if (members.some(f => !f.properties.code)) throw new Error(`country.mjs: ${members.filter(f => !f.properties.code).length} areas without a code in the source`)
   fs.writeFileSync(path.join(work, 'members.geojson'), JSON.stringify({ ...RAW, features: members }))
   const officialName = level.names ? await namesOf(cc, level.names) : null
-  const sourceName = new Map(src.map(f => [codeOf(f), f.properties.name]))
+  // (`case`: a source that writes its names in capitals ("BELET WEYNE"), as the language writes them: nameCase.)
+  const sourceName = new Map(src.map(f => [codeOf(f), level.case ? nameCase(f.properties.name, level.case) : f.properties.name]))
   const opts = { islands: { minArea: level.islands?.minArea ?? 0, neighbours: null }, extra: null }
   if (level.islands?.neighbours?.length) {
     const world = readLevel('countries', out)
@@ -599,6 +615,12 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
     fs.writeFileSync(path.join(geoOut, parentKey + '.json'), JSON.stringify(topo))
   } else {
     for (const g of geoms) { delete g.properties.k; const k = keyOf(g.properties.id); if (k) g.properties.k = k }
+    // (An earlier build's areas showing through, whose flags have since gone to `wrong`, go too.)
+    const ours = new RegExp('^' + level.id.replace(/\{code\}/, '.+') + '$')
+    if (a1.objects.patches) {
+      a1.objects.patches.geometries = a1.objects.patches.geometries.filter(g => !ours.test(g.properties?.id ?? ''))
+      if (!a1.objects.patches.geometries.length) delete a1.objects.patches
+    }
     fs.mkdirSync(path.join(geoOut, path.dirname(parentKey)), { recursive: true })
     fs.writeFileSync(path.join(geoOut, parentKey + '.json'), JSON.stringify(a1))
   }
@@ -699,7 +721,8 @@ SELECT ?item ?label ?flag ?rank WHERE {
     const perParent = {}
     for (const p of placed.values()) perParent[p] = (perParent[p] ?? 0) + 1
     report.push({ cc, iso3, country, sourceName: meta.boundarySource, licence: meta.boundaryLicense, adm, units: units.length, source: `geoBoundaries ${meta.boundaryID} (${meta.boundarySource}; ${meta.boundaryLicense}; ${meta.boundaryYearRepresented})`,
-      parents: a1 ? a1.objects.areas.geometries.length : 1, perParent, flags, dropped })
+      parents: a1 ? a1.objects.areas.geometries.length : 1, perParent, flags, dropped,
+      caps: units.filter(u => /\p{Lu}{3}/u.test(u.properties.name) && u.properties.name === u.properties.name.toUpperCase()).length > units.length / 2 })
     log(`${cc}: ADM${adm}, ${units.length} units, ${flags.length} with a Wikidata flag`)
     await sleep(1000)
   }
@@ -713,9 +736,10 @@ export function batchConfig(r) {
     country: r.cc, status: 'live',
     about: `${r.cc.toUpperCase()}'s ${r.units} ADM2 areas below its first level, from ${r.source}, each in the division most of its land lies in; flags by name in the country (country.mjs --batch).`,
     level: {
-      name: `${r.cc} ADM2`, kind: 'municipality', key: `${r.cc}/d/{parent}`, id: `${r.cc}{code}`, expect: r.units,
+      name: `${r.cc} ADM2`, kind: 'municipality', key: `${r.cc}/d/{parent}`, id: `${r.cc}{code}`,
       source: { type: 'geoboundaries', iso3: r.iso3, adm: 2, fields: { code: 'shapeID', name: 'shapeName' } },
       code: { sequence: 4 },
+      ...(r.caps ? { case: { lang: 'en', small: ['de', 'del', 'la', 'le', 'les', 'du', 'des', 'el', 'al'] } } : {}),
       parent: { strip: `^${r.cc.toUpperCase()}-?` },
     },
     flags: { match: { by: 'country', country: r.country, langs: ['en', 'fr', 'pt'], strip: '\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$' }, wrong: {} },
@@ -745,15 +769,26 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const codes = opt('--batch').toLowerCase().split(',').filter(Boolean)
       const report = await batchPlan(codes)
       if (!args.includes('--dry-run')) {
+        let failed = 0
         for (const r of report) {
           if (r.skip) { console.log(`${r.cc}: skipped: ${r.skip}`); continue }
           if (r.adm !== 2) { console.log(`${r.cc}: skipped: the map has no first level for it yet (ADM1 would be its first: give it one in world.mjs first)`); continue }
           if (loadConfig(r.cc)) { console.log(`${r.cc}: has a config already: country.mjs ${r.cc} builds it`); continue }
           fs.writeFileSync(path.join(CONFIG_DIR, `${r.cc}.json`), JSON.stringify(batchConfig(r), null, 2) + '\n')
-          const b = await buildCountry(r.cc, { out: opt('--out') && path.resolve(opt('--out')) })
+          let b
+          try { b = await buildCountry(r.cc, { out: opt('--out') && path.resolve(opt('--out')) }) } catch (e) {
+            // (One country's trouble, e.g. a source area that lies in none of the parents, doesn't stop the rest: fix its config, then country.mjs <cc>.)
+            console.log(`${r.cc}: failed: ${e.message.split('\n').at(-1).slice(0, 200)}; fix countries/${r.cc}.json (\`skip\`, \`expect\`), then country.mjs ${r.cc}`)
+            failed++
+            continue
+          }
+          // (`expect`: the areas this first build drew, fewer than the source's when a parent has only one, so a rebuild checks it.)
+          const cfg = loadConfig(r.cc)
+          cfg.level = { ...cfg.level, expect: b.members.length }
+          fs.writeFileSync(path.join(CONFIG_DIR, `${r.cc}.json`), JSON.stringify(cfg, null, 2) + '\n')
           console.log(`${r.cc}: ${b.members.length} areas, ${Object.keys(b.flags).length} flags${b.sheet ? `; review sheet: ${b.sheet}` : ''}`)
         }
-        process.exit(0)
+        process.exit(failed ? 1 : 0)
       }
       for (const r of report) {
         if (r.skip) { console.log(`${r.cc}: skipped: ${r.skip}`); continue }

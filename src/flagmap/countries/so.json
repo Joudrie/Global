@@ -1,0 +1,13 @@
+{
+  "country": "so",
+  "card": [
+    {
+      "ids": "^so\\d{4}$",
+      "code": "geoBoundaries SOM ADM2 area {code}",
+      "source": [
+        "geoBoundaries SOM ADM2 – Global Polio Eradication Initiative (GPEI), Frank Salet (adapted) · Creative Commons Attribution 4.0 (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

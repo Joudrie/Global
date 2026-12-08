@@ -1,0 +1,13 @@
+{
+  "country": "tg",
+  "card": [
+    {
+      "ids": "^tg\\d{4}$",
+      "code": "geoBoundaries TGO ADM2 area {code}",
+      "source": [
+        "geoBoundaries TGO ADM2 – OpenStreetMap, Wambacher (adapted) · Creative Commons Attribution-ShareAlike 2.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "gq",
+  "card": [
+    {
+      "ids": "^gq\\d{4}$",
+      "code": "geoBoundaries GNQ ADM2 area {code}",
+      "source": [
+        "geoBoundaries GNQ ADM2 – World Resources Institute, Congo Forest Basin Atlas (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

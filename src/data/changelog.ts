@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: districts across Africa",
+    items: [
+      "36 African countries on Flag Map now open one level further, from their regions, provinces and states to the districts inside them: 3,898 in all, among them Nigeria's 774 local government areas, Kenya's 290 constituencies, Ghana's 260 districts, DR Congo's and Sudan's 188 each, Tanzania's 170 and South Africa's 52 district municipalities.",
+      "Few African districts fly a flag of their own, so most are plain shapes to explore, but 9 do: Lobito in Angola, Lubumbashi, Kumasi, Harare, Berbera and Borama in Somaliland, and Água Grande, Cantagalo and Lobata on São Tomé.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Czech districts and towns",
     items: [
       "Every Czech region on Flag Map now opens to its districts, and each district to its towns and villages: 76 districts and 6,256 municipalities, with their official names, from ČÚZK's maps. Prague opens to its 57 city districts, from Praha 1 to Praha-Zbraslav.",

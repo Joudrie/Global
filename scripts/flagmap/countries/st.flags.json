@@ -1,0 +1,70 @@
+{
+ "flags": {
+  "st0001": {
+   "name": "Água Grande",
+   "kind": "municipality",
+   "file": "flagmap/f/80739e6adac1d195.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandeira_do_Agua_Grande.png",
+   "licence": "CC0",
+   "author": "GaelVector",
+   "wikidata": "Q249742",
+   "via": "Wikidata (country and name)"
+  },
+  "st0002": {
+   "name": "Cantagalo",
+   "kind": "municipality",
+   "file": "flagmap/f/3267011adcba45bc.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandeira_do_Cantagalo.png",
+   "licence": "CC0",
+   "author": "GaelVector",
+   "wikidata": "Q1033696",
+   "via": "Wikidata (country and name)"
+  },
+  "st0005": {
+   "name": "Lobata",
+   "kind": "municipality",
+   "file": "flagmap/f/d9e3d695551cece2.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Lobata_Bandeira.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Autarquia Distrital",
+   "wikidata": "Q1139384",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Bandeira do Agua Grande.png": {
+   "title": "File:Bandeira do Agua Grande.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Bandeira_do_Agua_Grande.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "GaelVector"
+  },
+  "Bandeira do Cantagalo.png": {
+   "title": "File:Bandeira do Cantagalo.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Bandeira_do_Cantagalo.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "GaelVector"
+  },
+  "Lobata Bandeira.jpg": {
+   "title": "File:Lobata Bandeira.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Lobata_Bandeira.jpg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Autarquia Distrital"
+  }
+ }
+}
