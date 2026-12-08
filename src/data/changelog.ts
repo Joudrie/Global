@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: South America's municipalities and cantons",
+    items: [
+      "Six more South American countries on Flag Map now open one level further: Chile's regions to their 345 communes, Peru's departments to 194 provinces, Ecuador's provinces to 221 cantons, Venezuela's states to 333 municipalities, Bolivia's departments to 342 municipalities and Paraguay's departments to 260 districts, with their official names.",
+      "735 of them fly their own flag: 230 Venezuelan municipalities, from Maracaibo, Valencia and San Cristóbal to Chacao and Baruta; 169 in Bolivia, among them El Alto, Potosí, Uyuni and Santa Cruz de la Sierra; 163 Ecuadorian cantons, Quito and Cuenca among them; 82 Chilean communes, from Santiago and Valparaíso to Rapa Nui; 68 Peruvian provinces and 23 Paraguayan districts.",
+      "Ecuador's Napo and Tungurahua had each other's names and flags on the map; they are the right way round now.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: districts across Africa",
     items: [
       "36 African countries on Flag Map now open one level further, from their regions, provinces and states to the districts inside them: 3,898 in all, among them Nigeria's 774 local government areas, Kenya's 290 constituencies, Ghana's 260 districts, DR Congo's and Sudan's 188 each, Tanzania's 170 and South Africa's 52 district municipalities.",

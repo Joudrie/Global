@@ -1,0 +1,13 @@
+{
+  "country": "pe",
+  "card": [
+    {
+      "ids": "^pe\\d{4}$",
+      "code": "UBIGEO {code}00",
+      "source": [
+        "IGN Perú, via OCHA COD-AB (adapted) · CC BY 3.0 IGO",
+        "https://data.humdata.org/dataset/cod-ab-per"
+      ]
+    }
+  ]
+}
