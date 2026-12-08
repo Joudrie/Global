@@ -39,6 +39,7 @@ const { MX_STATES, mexicanName, mxStateKey } = await import('./flagmap/mexico.mj
 const { frDept, frDeptKey, frenchNames } = await import('./flagmap/france.mjs')
 const { atDistrictName, atOwns, gkzKey } = await import('./flagmap/austria.mjs')
 const { PL_VOIVODESHIPS, plCity, plVoivodeshipKey, powiatName, gminaNames, plOwns } = await import('./flagmap/poland.mjs')
+const { CO_DEPTS, CO_ANM, coName, coDeptKey, coOwns, daneKey } = await import('./flagmap/colombia.mjs')
 // The levels below the first and their flags are the pipeline's working copy
 // (scripts/flagmap/regions.mjs), not committed: they're on the region sites.
 // Where they aren't here (CI, a fresh checkout), the tests that read them are
@@ -670,7 +671,7 @@ test('only flags made of nothing but stripes may stretch: found from the images 
   // Written from flags.json (scripts/flagmap/bands.mjs → bands.py), with resvg pinned for the SVGs.
   const files = new Set(Object.values(MANIFEST).map(m => m.file))
   const listed = [...read('src/flagmap/bands.ts').matchAll(/^ {2}"([^"]+)",$/gm)].map(m => m[1])
-  assert.ok(listed.length > 150 && listed.length < 1000, `${listed.length} flags of stripes`)
+  assert.ok(listed.length > 150 && listed.length < 2000, `${listed.length} flags of stripes`)
   for (const f of listed) assert.ok(files.has(f), `${f}: not a flag the map uses`)
   assert.match(read('scripts/flagmap/requirements.txt'), /^resvg-py==[\d.]+$/m)
   assert.match(read('scripts/flagmap/flags.mjs'), /writeBands\(\)/, 'flags.mjs brings it up to date')
@@ -756,13 +757,13 @@ dataTest('every hosted flag is downloaded, credited and free to reuse', () => {
   assert.ok(entries.length > 0, 'scripts/flagmap/flags.json is empty: run scripts/flagmap/flags.mjs')
   const files = new Set()
   const kindOf = id => /^\d{5}$/.test(id) ? 'county' : /^\d{10}$/.test(id) ? 'town' : /^\d{7}$/.test(id) ? 'place' : /^ca\d{4}$/.test(id) ? 'division' : /^ca\d{7}$/.test(id) ? 'subdivision'
-    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5}|de\d{8}|mx\d{5}|es\d{5}|fr(\d{2}|2[AB])\d{3}|at\d{5}|pl\d{7})$/.test(id) ? 'municipality' : /^(de\d{5}|at\d{3}|pl\d{4})$/.test(id) ? 'district'
+    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5}|de\d{8}|mx\d{5}|es\d{5}|fr(\d{2}|2[AB])\d{3}|at\d{5}|pl\d{7}|co\d{5})$/.test(id) ? 'municipality' : /^(de\d{5}|at\d{3}|pl\d{4})$/.test(id) ? 'district'
     : /^gb-[a-z-]+$/.test(id) ? 'gb-county' : /^gb[ENSW]\d{8}$/.test(id) ? 'gb-district' : DIVISION_ID.test(id) ? 'region' : null
   // (A division's flag is its Wikidata item's; in Africa and Oceania, failing that, the one the app's own lists give it.)
   // (A Canadian place's, failing Wikidata, its own article's (in English, French or both), or a Commons file named for it;
   // a census division that is one subdivision gives it its flag.)
   const CA = ['SGC', 'Wikipedia (en)', 'Wikipedia (fr)', 'Wikipedia (en, fr)']
-  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code', 'AGS', 'INEGI municipality', 'INEGI locality (seat)', 'INE code', 'INSEE', 'Gemeindekennziffer', 'TERYT', 'TERYT (the town)'], district: ['Kreisschlüssel', 'AGS', 'Gemeindekennziffer', 'TERYT', 'TERYT (the city)'],
+  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code', 'AGS', 'INEGI municipality', 'INEGI locality (seat)', 'INE code', 'INSEE', 'Gemeindekennziffer', 'TERYT', 'TERYT (the town)', 'DANE code'], district: ['Kreisschlüssel', 'AGS', 'Gemeindekennziffer', 'TERYT', 'TERYT (the city)'],
     // (The UK's: a ceremonial county's item, or a district's by its GSS code, Natural Earth's item for it, its own town's, or the app's: uk.mjs.)
     'gb-county': ['Wikidata'], 'gb-district': ['GSS code', 'Natural Earth', 'Wikidata, its town', 'app'] }
   for (const [geoid, m] of entries) {
@@ -928,7 +929,7 @@ dataTest("every country's first-level divisions: flags from flags.json (Wikidata
       assert.match(p.id, DIVISION_ID, `${rel}: ${p.id}`)
       // Brazil's states, the Dutch provinces and the Swiss cantons lead to their municipalities, Germany's states to their districts; a region to its divisions
       // (a Spanish community that is one province, to its municipalities).
-      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/, de: /^de\/k\/[A-Z]{2}$/, mx: /^mx\/m\/[A-Z]{3}$/, at: /^at\/b\/\d$/, pl: /^pl\/p\/\d\d$/, es: /^(a2\/ES-[A-Z]{2}|es\/m\/\d\d)$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
+      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/, de: /^de\/k\/[A-Z]{2}$/, mx: /^mx\/m\/[A-Z]{3}$/, at: /^at\/b\/\d$/, pl: /^pl\/p\/\d\d$/, co: /^co\/m\/\d\d$/, es: /^(a2\/ES-[A-Z]{2}|es\/m\/\d\d)$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
       if (!deeper) assert.equal(p.k, undefined, `${rel}: ${p.id}: the last level`)
       else if (p.k) assert.match(p.k, deeper, `${rel}: ${p.id}`)
     }
@@ -1623,6 +1624,87 @@ dataTest("Austria: its 9 states, then 116 districts (Vienna's 23 Bezirke among t
   for (const id of ['at10713', 'at10724']) assert.equal(MANIFEST[id], undefined, `${id}: its item gives Burgenland's flag`)
   // The place card credits Statistik Austria and the licence, as its terms ask.
   assert.match(read('src/components/FlagMapScreen.tsx'), /\/\^at\\d\/\.test\(card\.id\) \? \["Statistik Austria – data\.statistik\.gv\.at \(2026\) · CC BY 4\.0"/)
+})
+
+test("Colombia: DIVIPOLA's names as Spanish writes them, each department's key, DANE codes", () => {
+  assert.equal(coName('SAN JOSÉ DE CÚCUTA'), 'San José de Cúcuta')
+  assert.equal(coName('EL CARMEN DE VIBORAL'), 'El Carmen de Viboral')
+  assert.equal(coName('VALLE DEL GUAMUEZ'), 'Valle del Guamuez')
+  assert.equal(coName('SAN PEDRO DE LOS MILAGROS'), 'San Pedro de los Milagros')
+  assert.equal(coName('LOS PALMITOS'), 'Los Palmitos')
+  assert.equal(coName('MIRITÍ - PARANÁ'), 'Mirití - Paraná')
+  assert.equal(coName('BOGOTÁ, D.C.'), 'Bogotá, D.C.')
+  assert.equal(coDeptKey('CO-ANT'), 'co/m/05')
+  assert.equal(coDeptKey('COL-1398'), 'co/m/25', 'Cundinamarca, as Natural Earth codes it')
+  assert.equal(coDeptKey('COL-1399'), undefined, 'Bogotá: one municipality, the last level')
+  assert.equal(coDeptKey('MX-JAL'), undefined)
+  assert.equal(Object.keys(CO_DEPTS).length, 33)
+  assert.equal(Object.keys(CO_ANM).length, 18)
+  for (const code of Object.keys(CO_ANM)) assert.ok(['91', '94', '97'].includes(code.slice(0, 2)), code)
+  assert.equal(daneKey('05001'), '05001')
+  assert.equal(daneKey('5001'), '05001')
+  assert.equal(daneKey('501'), '')
+  assert.ok(coOwns('co05001') && !coOwns('co') && !coOwns('CO-ANT') && !coOwns('co0500'))
+})
+
+dataTest("Colombia: its 32 departments and Bogotá, then 1,121 municipalities (IGAC's, and DANE's áreas no municipalizadas), each in the file its department's key names", () => {
+  const depts = areasOf(checkLevel('a1/co.json', { flagOf: p => p.f ?? null })).map(a => a.p)
+  assert.equal(depts.length, 33)
+  // Each department's municipalities, as DIVIPOLA counts them (its áreas no municipalizadas among them).
+  const want = { '05': 125, '08': 23, 13: 46, 15: 123, 17: 27, 18: 16, 19: 42, 20: 25, 23: 30, 25: 116, 27: 31, 41: 37, 44: 15, 47: 30, 50: 29, 52: 64,
+    54: 40, 63: 12, 66: 14, 68: 87, 70: 26, 73: 47, 76: 42, 81: 7, 85: 19, 86: 13, 88: 2, 91: 11, 94: 8, 95: 4, 97: 6, 99: 4 }
+  const flagOf = p => MANIFEST[p.id]?.file ?? null
+  let total = 0, flags = 0
+  for (const d of depts) {
+    const dd = Object.keys(CO_DEPTS).find(k => CO_DEPTS[k] === d.id)
+    assert.ok(dd, d.id)
+    if (dd === '11') { assert.equal(d.k, undefined, 'Bogotá: the last level'); continue }
+    assert.equal(d.k, `co/m/${dd}`, d.n)
+    const munis = areasOf(checkLevel(`${d.k}.json`, { flagOf })).map(a => a.p)
+    assert.equal(munis.length, want[dd], `${d.n}: municipalities`)
+    for (const m of munis) {
+      assert.match(m.id, /^co\d{5}$/, m.id)
+      assert.equal(m.id.slice(2, 4), dd, `${m.n} (${m.id}) is in ${d.n}`)
+      assert.equal(m.k, undefined, `${m.n}: the last level`)
+      if (m.f) flags++
+    }
+    // No two of one name in a department.
+    assert.equal(new Set(munis.map(m => m.n)).size, munis.length, `${d.n}: names told apart`)
+    total += munis.length
+  }
+  assert.equal(total, 1121)
+  assert.equal(flags, Object.keys(MANIFEST).filter(coOwns).length, 'every flag found is on the map')
+  // Official names (DIVIPOLA's).
+  const muni = (dd, id) => areasOf(geo(`co/m/${dd}.json`)).find(a => a.p.id === id)?.p
+  assert.equal(muni('05', 'co05001').n, 'Medellín')
+  assert.equal(muni('54', 'co54001').n, 'San José de Cúcuta')
+  assert.equal(muni('13', 'co13001').n, 'Cartagena de Indias')
+  assert.equal(muni('05', 'co05148').n, 'El Carmen de Viboral')
+  assert.equal(muni('91', 'co91460').n, 'Mirití - Paraná', 'an área no municipalizada')
+  assert.equal(muni('88', 'co88001').n, 'San Andrés')
+  assert.ok(!fs.existsSync(path.join(GEO, 'co/m/11.json')), 'Bogotá: no level below')
+  // Flags checked by eye: the big cities' own, never the arms; never another municipality's.
+  for (const [dd, id, name, flag] of [
+    ['05', 'co05001', 'Medellín', 'Flag of Medellín.svg'],
+    ['76', 'co76001', 'Santiago de Cali', 'Flag of Santiago de Cali.svg'],
+    ['08', 'co08001', 'Barranquilla', 'Flag of Barranquilla.svg'],
+    ['13', 'co13001', 'Cartagena de Indias', 'Flag of Cartagena.svg'],
+    ['68', 'co68001', 'Bucaramanga', 'Flag of Bucaramanga.svg'],
+    ['54', 'co54001', 'San José de Cúcuta', 'Flag of Cúcuta.svg'],
+    ['50', 'co50001', 'Villavicencio', 'Flag of Villavicencio.svg'],
+  ]) {
+    const p = muni(dd, id)
+    assert.ok(p, `${name} in co/m/${dd}`)
+    assert.equal(p.n, name)
+    assert.equal(decodeURIComponent(MANIFEST[id].commons), 'https://commons.wikimedia.org/wiki/File:' + flag.replace(/ /g, '_'), `${name}'s flag`)
+    assert.equal(p.f, MANIFEST[id].file, `${name}: its flag on the map`)
+    assert.deepEqual(['https://commons.wikimedia.org/wiki/' + p.fc[0], p.fc[1]], [MANIFEST[id].commons, MANIFEST[id].licence], `${name}'s credit`)
+  }
+  for (const id of ['co17524', 'co17662', 'co17541']) assert.equal(MANIFEST[id], undefined, `${id}: its item gives a neighbour's flag`)
+  assert.equal(MANIFEST.co54174, undefined, 'Chitagá: a logo on white')
+  // The place card credits IGAC, and DANE (via geoBoundaries) for the áreas no municipalizadas.
+  assert.match(read('src/components/FlagMapScreen.tsx'), /\/\^co\\d\/\.test\(card\.id\) \? \["IGAC – Límites de entidades territoriales \(adapted\) · CC BY 4\.0"/)
+  assert.match(read('src/components/FlagMapScreen.tsx'), /"DANE – Marco Geoestadístico Nacional, via geoBoundaries \(adapted\) · CC BY 4\.0"/)
 })
 
 /** Whether a point (longitude, latitude) is inside an area's outline, or within
@@ -2334,6 +2416,7 @@ dataTest('the map loads small: the first level alone, each deeper one on demand'
   for (const f of fs.readdirSync(path.join(GEO, 'fr/c'))) assert.ok(kb(`fr/c/${f}`) < 300, `fr/c/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'pl/p'))) assert.ok(kb(`pl/p/${f}`) < 250, `pl/p/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'pl/g'))) assert.ok(kb(`pl/g/${f}`) < 210, `pl/g/${f}`)
+  for (const f of fs.readdirSync(path.join(GEO, 'co/m'))) assert.ok(kb(`co/m/${f}`) < 250, `co/m/${f}`)
   // The screen is its own chunk: nothing else imports it or the engine.
   assert.match(read('src/App.tsx'), /const FlagMapScreen = lazy\(\(\) => import\("\.\/components\/FlagMapScreen"\)\)/)
   for (const dir of ['src/components', 'src/ui', 'src/utils', 'src/data']) {
@@ -2396,7 +2479,8 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   assert.ok(!ids.includes('ci'), "Côte d'Ivoire: no flags below the country")
   assert.ok(!built.search.levels.some(l => l[2] === 'ci'))
   assert.ok(ids.includes('at'), 'Austria, below its states')
-  assert.equal(built.index.countries.length, 19)
+  assert.ok(ids.includes('co'), 'Colombia, below its departments')
+  assert.equal(built.index.countries.length, 20)
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {
@@ -2477,7 +2561,7 @@ test("the map's data: the first level on the app's own site, every deeper level 
     ['a2/IT-25', 'it', 'europe'], ['a2/GB-ENG', 'gb', 'europe'], ['jp/m/13', 'jp', 'asia'], ['a2/PH18', 'ph', 'asia'], ['a2/IQ-KR', 'iq', 'asia'],
     ['a1/tr', 'tr', 'asia'], ['a2/MA-01', 'ma', 'africa-oceania'], ['a1/au', 'au', 'africa-oceania'], ['a2/MH-L', 'mh', 'africa-oceania'],
     ['de/k/09', 'de', 'europe'], ['de/g/09162', 'de', 'europe'], ['gb/d/E', 'gb', 'europe'], ['gb/c/S', 'gb', 'europe'], ['es/m/28', 'es', 'europe'],
-    ['fr/c/75', 'fr', 'europe'], ['mx/m/14', 'mx', 'americas'],
+    ['fr/c/75', 'fr', 'europe'], ['mx/m/14', 'mx', 'americas'], ['co/m/05', 'co', 'americas'],
   ]) {
     assert.equal(countryOfLevel(key), country, key)
     assert.equal(regionOfLevel(key), region, key)

@@ -304,6 +304,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^es\d{5}$/.test(card.id) ? `INE code ${card.id.slice(2)}`
     : /^at\d{3}$/.test(card.id) ? `Bezirkskennziffer ${card.id.slice(2)}`
     : /^at\d{5}$/.test(card.id) ? `Gemeindekennziffer ${card.id.slice(2)}`
+    : /^co\d{5}$/.test(card.id) ? `DANE code ${card.id.slice(2)}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
     : ["xi", "xd", "xb", "xg", "xj", "xs"].includes(card.id) ? `Flag Map area ${card.id}`
     : /^[a-z]{2}$/.test(card.id) ? `ISO code ${card.id.toUpperCase()}`
@@ -330,6 +331,9 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // source, as its terms word it (scripts/flagmap/austria.mjs → AT_STAND).
   // GUGiK's PRG (open data, for Poland's powiaty and gminy) is credited by its
   // name and edition's year (scripts/flagmap/poland.mjs).
+  // IGAC's (CC BY 4.0, Colombia's municipalities) asks for IGAC's name and
+  // that changes be marked; the 18 áreas no municipalizadas are DANE's, by way
+  // of geoBoundaries (CC BY 4.0: scripts/flagmap/colombia.mjs → CO_ANM).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
   const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
     : ocha ? [`${ocha[0]}${ocha[0].startsWith("OCHA") ? "" : " · OCHA"} · ${ocha[2] ?? "CC BY-IGO"}`, `https://data.humdata.org/dataset/cod-ab-${ocha[1]}`]
@@ -345,6 +349,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^fr(\d|2[AB])/.test(card.id) ? ["IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2.0", "https://geoservices.ign.fr/adminexpress"]
     : /^at\d/.test(card.id) ? ["Statistik Austria – data.statistik.gv.at (2026) · CC BY 4.0", "https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_GEM_1"]
     : /^pl\d/.test(card.id) ? ["GUGiK – Państwowy Rejestr Granic (PRG) 2026", "https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/"]
+    : /^co(91(263|405|407|430|460|530|536|669|798)|9488[3-8]|97(511|777|889))$/.test(card.id) ? ["DANE – Marco Geoestadístico Nacional, via geoBoundaries (adapted) · CC BY 4.0", "https://www.geoboundaries.org/countryDownloads.html"]
+    : /^co\d/.test(card.id) ? ["IGAC – Límites de entidades territoriales (adapted) · CC BY 4.0", "https://mapas2.igac.gov.co/server/rest/services/limites/limites/MapServer"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
     : ["Natural Earth", "https://www.naturalearthdata.com/"]
   return (

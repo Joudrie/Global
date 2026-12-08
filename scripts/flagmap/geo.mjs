@@ -36,6 +36,9 @@
 //   - Poland below its voivodeships: GUGiK's Państwowy Rejestr Granic powiaty
 //     and gminy (PRG, open data, its newest edition: poland.mjs, poland.py),
 //     fitted to its voivodeships as a1/pl.json draws them (Natural Earth's);
+//   - Colombia below its departments: IGAC's municipalities (CC BY 4.0) and
+//     DANE's áreas no municipalizadas (geoBoundaries, CC BY 4.0: colombia.mjs,
+//     colombia.py), fitted to its departments as a1/co.json draws them (Natural Earth's);
 //   - Japan: MLIT's National Land Numerical Information administrative areas
 //     (N03, 2026, CC BY 4.0: japan.py), its prefectures being the union of
 //     their municipalities;
@@ -97,6 +100,8 @@
 //                        ("pl/p/12": Lesser Poland's; poland.mjs)
 //   pl/g/<WWPP>.json     one powiat's gminy ("pl/g/1206": powiat krakowski's); a
 //                        city with powiat rights (Kraków) is the last level
+//   co/m/<DD>.json       one Colombian department's municipalities ("co/m/05":
+//                        Antioquia's; not Bogotá's, one municipality)
 // Each is TopoJSON, simplified for the zoom it's seen at and quantized. Every
 // area carries its id, its name, its flag (scripts/flagmap/flags.json, from
 // flags.mjs), which landmass each of its polygons belongs to (`fg`: match.mjs
@@ -115,7 +120,7 @@
 // "fr" + a French commune's INSEE code ("fr29019", "fr2A004"); "at" + an Austrian
 // district's Bezirkskennziffer ("at317") or a municipality's Gemeindekennziffer
 // ("at31717"); "pl" + a Polish
-// powiat's or gmina's TERYT code ("pl1261", "pl1206022"). None can meet another.
+// powiat's or gmina's TERYT code ("pl1261", "pl1206022"); "co" + a Colombian municipality's DANE code ("co05001"). None can meet another.
 // Layers (match.mjs → flagPatches): an area without a flag shows its flagged
 // descendants through it, so each file also has a second object, `patches`:
 // those descendants' shapes and flags, each with `p`, the id of the area it
@@ -151,6 +156,7 @@ import { ukLevels } from './uk.mjs'
 import { esLevels, esAttach, esNaturalEarthRows } from './spain.mjs'
 import { atLevels, atStateKey } from './austria.mjs'
 import { plLevels, plVoivodeshipKey } from './poland.mjs'
+import { coLevels, coDeptKey } from './colombia.mjs'
 import { ensureWorkData } from './regions.mjs'
 
 // A fresh checkout has only the first level here: the rest comes from the region checkouts (regions.mjs).
@@ -348,7 +354,7 @@ function place(topo, obj, flagOf) {
 // A Mexican state has up to 570 municipalities (Oaxaca's): its file is as big as Brazil's states', and may lose as much detail.
 // A French département has up to 890 communes (the Pas-de-Calais), most of them
 // villages a few kilometres across: its file may lose as much detail as Mexico's states.
-const BUDGET = { 'countries.json': 478, 'a1/us.json': 330, 'a1/ca.json': 330, 'a1/ru.json': 330, 'a1/jp.json': 330, a1: 240, a2: 240, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100, 'br/m': 400, 'nl/m': 240, 'ch/m': 240, 'jp/m': 300, 'gb/c': 240, 'gb/d': 240, 'de/k': 240, 'de/g': 200, 'mx/m': 400, 'es/m': 300, 'fr/c': 290, 'at/b': 240, 'at/g': 200, 'pl/p': 240, 'pl/g': 200 }
+const BUDGET = { 'countries.json': 478, 'a1/us.json': 330, 'a1/ca.json': 330, 'a1/ru.json': 330, 'a1/jp.json': 330, a1: 240, a2: 240, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100, 'br/m': 400, 'nl/m': 240, 'ch/m': 240, 'jp/m': 300, 'gb/c': 240, 'gb/d': 240, 'de/k': 240, 'de/g': 200, 'mx/m': 400, 'es/m': 300, 'fr/c': 290, 'at/b': 240, 'at/g': 200, 'pl/p': 240, 'pl/g': 200, 'co/m': 240 }
 /** finish(build(…)) at the most detail that fits the budget, giving up at a
  *  third of the detail (a sixth with `maxTries` 8), `step` less each try.
  *  `floor`: keep small areas in proportion to their own size (the first two
@@ -414,9 +420,9 @@ const byId = (a, b) => a.properties.id.localeCompare(b.properties.id)
 // ── Germany: districts and municipalities (BKG's VG250) ─────────────────────
 // Which states go down to districts: all but Berlin and Hamburg, each one
 // district (and one municipality), the last level (VG250 has no boroughs).
-// (FLAGMAP_ONLY=us, gb, mx, es, fr, at or pl: not read; Germany's files stay as they are.)
+// (FLAGMAP_ONLY=us, gb, mx, es, fr, at, pl or co: not read; Germany's files stay as they are.)
 const deDistrictCount = new Map() // ISO suffix ("BY") → its districts
-for (const { properties: p } of ['us', 'gb', 'mx', 'es', 'fr', 'at', 'pl'].includes(process.env.FLAGMAP_ONLY) ? [] : await readShapefile(path.join(await vg250Dir(), 'VG250_KRS'), false)) {
+for (const { properties: p } of ['us', 'gb', 'mx', 'es', 'fr', 'at', 'pl', 'co'].includes(process.env.FLAGMAP_ONLY) ? [] : await readShapefile(path.join(await vg250Dir(), 'VG250_KRS'), false)) {
   if (p.GF !== 4) continue
   const st = DE_STATES[p.SN_L]
   if (!deDistrictCount.has(st)) deDistrictCount.set(st, new Set())
@@ -750,6 +756,35 @@ if (process.env.FLAGMAP_ONLY === 'at') {
     const c = counts[name]
     console.log(`${name}: ${v.length} files, ${(v.reduce((a, b) => a + b, 0) / 1024).toFixed(1)} KB (largest ${(Math.max(...v) / 1024).toFixed(1)} KB); ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
   }
+  process.exit(0)
+}
+
+// ── Colombia: municipalities (IGAC's, and DANE's áreas no municipalizadas: colombia.mjs) ──
+/** Writes Colombia's municipalities (call once a1/co.json is written: coLevels fits to it). */
+async function writeColombia() {
+  const munisOf = await coLevels({ project, node, hosted })
+  for (const list of munisOf.values()) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
+  writeLevel('Colombian municipalities', 'co/m', munisOf, 0.8)
+}
+
+// FLAGMAP_ONLY=co: only Colombia's municipalities are written again (co/),
+// and the departments' file (a1/co.json) given each department's key to them;
+// every other file stays as it is. (The departments' file has no patches:
+// every department has a flag.)
+if (process.env.FLAGMAP_ONLY === 'co') {
+  const rel = path.join(GEO_DIR, 'a1/co.json')
+  const a1 = JSON.parse(fs.readFileSync(rel, 'utf8'))
+  for (const g of a1.objects.areas.geometries) {
+    delete g.properties.k
+    const k = coDeptKey(g.properties.id)
+    if (k) g.properties.k = k
+  }
+  fs.writeFileSync(rel, JSON.stringify(a1))
+  fs.rmSync(path.join(GEO_DIR, 'co'), { recursive: true, force: true })
+  await writeColombia()
+  const v = Object.entries(sizes).filter(([k]) => k.startsWith('co/m/')).map(([, b]) => b)
+  const c = counts['Colombian municipalities']
+  console.log(`Colombian municipalities: ${v.length} files, ${(v.reduce((a, b) => a + b, 0) / 1024).toFixed(1)} KB (largest ${(Math.max(...v) / 1024).toFixed(1)} KB); ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
   process.exit(0)
 }
 
@@ -1094,7 +1129,9 @@ for (const u of UNITS) {
     // (A Mexican state's municipalities likewise, once a1/mx.json is written: mexicoLevels.)
     // (An Austrian state's districts likewise, once a1/at.json is written: writeAustria.)
     // (A Polish voivodeship's powiaty likewise, once a1/pl.json is written: polandLevels.)
-    const k = u.id === 'de' ? deStateKey(f.properties.id) : u.id === 'mx' ? mxStateKey(f.properties.id) : u.id === 'at' ? atStateKey(f.properties.id) : u.id === 'pl' ? plVoivodeshipKey(f.properties.id) : undefined
+    // (A Colombian department's municipalities likewise, once a1/co.json is written: writeColombia.)
+    const k = u.id === 'de' ? deStateKey(f.properties.id) : u.id === 'mx' ? mxStateKey(f.properties.id) : u.id === 'at' ? atStateKey(f.properties.id) : u.id === 'pl' ? plVoivodeshipKey(f.properties.id)
+      : u.id === 'co' ? coDeptKey(f.properties.id) : undefined
     g.properties = { id: f.properties.id, ...names(f.properties.id, f.properties.name, u, f.properties.name_en), ...(k ? { k } : {}) }
     return node(g, hosted(f.properties.id))
   }
@@ -1263,6 +1300,7 @@ writeLevel('Spanish municipalities', 'es/m', es.municipalitiesOf, 0.8)
 writeFrance(await franceLevels())
 await writeAustria()
 writePoland(await polandLevels())
+await writeColombia()
 
 const total = Object.values(sizes).reduce((a, b) => a + b, 0)
 const kb = n => `${(n / 1024).toFixed(1)} KB`
@@ -1278,7 +1316,7 @@ for (const [name, pre] of [['counties', 'c/'], ['towns', 't/'], ['census divisio
   ['UK counties and council areas', 'gb/c/'], ['English districts', 'gb/d/'],
   ['German districts', 'de/k/'], ['German municipalities', 'de/g/'], ['Mexican municipalities', 'mx/m/'], ['Spanish municipalities', 'es/m/'], ['French communes', 'fr/c/'],
   ['Austrian districts', 'at/b/'], ['Austrian municipalities', 'at/g/'],
-  ['Polish powiaty', 'pl/p/'], ['Polish gminy', 'pl/g/']]) {
+  ['Polish powiaty', 'pl/p/'], ['Polish gminy', 'pl/g/'], ['Colombian municipalities', 'co/m/']]) {
   const c = counts[name]
   console.log(`${name}: ${group(pre)}; ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
 }

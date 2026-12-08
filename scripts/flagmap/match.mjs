@@ -110,6 +110,15 @@ export const WRONG_FLAG = {
   mx29033: 'Flag of Tlaxcala.svg',               // Tlaxcala municipality: the state's
   // Austrian municipalities whose item gives Burgenland's flag, the state's, not their own (checked by eye):
   ...Object.fromEntries(['10504', '10705', '10706', '10713', '10724', '10725', '10726'].map(g => ['at' + g, 'Flag of Burgenland (state).svg'])),
+  // Colombian municipalities whose item gives another municipality's flag, a logo, or no plain flag (checked by eye):
+  co17524: 'Flag of La Merced Caldas.svg',       // Palestina (Caldas): La Merced's
+  co17662: 'Flag of La Merced Caldas.svg',       // Samaná: La Merced's
+  co17541: 'Flag of Manzanares Caldas.svg',      // Pensilvania: Manzanares's
+  co54174: 'Bandera chitaga.png',                // Chitagá: a logo on white
+  co15839: 'Flag of tutaza.png',                 // Tutazá: a drawing of a flag waving, not the flag
+  co23815: 'Banderatuchin.jpg',                  // Tuchín: a scan inside a stamp's border
+  co76823: 'Flag of Toro (Valle del Cauca).svg', // Toro: drawn inside a grey frame
+  co25086: 'Flag of Beltrán (Cundinamarca).svg', // Beltrán: draws blank, all white
   // French communes whose item gives another commune's flag, a region's or a county's of old (checked by eye):
   fr06157: 'Flag of Annemasse.svg',              // Vence: Annemasse's
   fr13098: 'Flag of Annemasse.svg',              // Saint-Mitre-les-Remparts: Annemasse's
