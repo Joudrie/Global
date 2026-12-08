@@ -2994,7 +2994,8 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   assert.ok(ids.includes('ar'), 'Argentina, below its provinces')
   assert.ok(ids.includes('be'), 'Belgium, below its provinces')
   assert.ok(ids.includes('cz'), 'Czechia, below its kraje')
-  assert.equal(built.index.countries.length, 25, 'with Lithuania (a live config, countries/lt.json) and Czechia')
+  assert.ok(['se', 'no', 'dk', 'fi', 'ee', 'lv'].every(id => ids.includes(id)), 'the Nordic and Baltic countries, below their counties, regions and (Latvia) old municipalities')
+  assert.equal(built.index.countries.length, 31, 'with Lithuania (a live config, countries/lt.json), Czechia and the Nordic and Baltic countries')
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {
