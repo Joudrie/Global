@@ -1,0 +1,60 @@
+{
+  "country": "my",
+  "status": "live",
+  "about": "Malaysia's districts (daerah) below its states and federal territories: UNHCR's, through OCHA's COD-AB on HDX (CC BY-IGO), each in the state most of its land lies in as the map draws them; flags by name in the country.",
+  "level": {
+    "name": "Malaysian districts",
+    "kind": "municipality",
+    "key": "my/d/{parent}",
+    "id": "my{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/b85a92b8-e29d-444c-9990-94e4a3a85480/resource/92e2227c-aa25-4a33-942a-b87d0eea1984/download/mys_admin_boundaries.gdb.zip",
+      "layer": "mys_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 140
+    },
+    "code": {
+      "only": "^MY\\d{4}$",
+      "strip": "^MY"
+    },
+    "parent": {
+      "strip": "^MY-"
+    },
+    "skip": [
+      ""
+    ],
+    "expect": 141
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q833",
+      "langs": [
+        "en",
+        "ms"
+      ],
+      "strip": "[- ](si|gun|gu|city|county|district|regency|kabupaten|kota|daerah|ilcesi|ilce|tumani|audany|audani|aimag|province)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {
+      "my1203": "Flag of Keningau.jpg"
+    },
+    "wrongWhy": {
+      "my1203": "a lettered flag (KENINGAU)"
+    }
+  },
+  "card": [
+    {
+      "ids": "^my\\d{4}$",
+      "code": "COD-AB code MY{code}",
+      "source": [
+        "UNHCR, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-mys"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "country": "sg",
+  "status": "live",
+  "about": "SG's 55 ADM2 areas below its first level, from geoBoundaries SGP-ADM2-91842731 (geoBoundaries, Urban Redevelopment Authority; Singapore Open Data License Version 1.0; 2016), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "sg ADM2",
+    "kind": "municipality",
+    "key": "sg/d/{parent}",
+    "id": "sg{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "SGP",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "case": {
+      "lang": "en",
+      "small": [
+        "de",
+        "del",
+        "la",
+        "le",
+        "les",
+        "du",
+        "des",
+        "el",
+        "al"
+      ]
+    },
+    "parent": {
+      "strip": "^SG-?"
+    },
+    "expect": 55
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q334",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^sg\\d{4}$",
+      "code": "geoBoundaries SGP ADM2 area {code}",
+      "source": [
+        "geoBoundaries SGP ADM2 – geoBoundaries, Urban Redevelopment Authority (adapted) · Singapore Open Data License Version 1.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

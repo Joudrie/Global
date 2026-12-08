@@ -2291,13 +2291,14 @@ dataTest("Africa's divisions: today's, from Natural Earth or OCHA, a tap deeper 
   // Western Tigray (Humera) is Tigray's.
   assert.ok(contains(areasOf(geo('a1/et.json')).find(a => a.p.id === 'ET-TI'), 36.6, 14.27), 'Humera in Tigray')
   // Regions dissolved from OCHA's finer level, each a tap from it.
-  const regions = (rel, n, total, below) => {
+  // (`next`: the level a config builds below them (country.mjs): the Philippines' towns, Iraq's districts.)
+  const regions = (rel, n, total, below, next = null) => {
     const list = count(rel, n, 'regions')
     let kids = 0
     for (const p of list) {
-      if (!p.k) continue
+      if (!p.k || (next && next.test(p.k))) continue
       assert.equal(p.k, `a2/${p.id}`)
-      for (const c of level(`${p.k}.json`)) { kids++; assert.match(c.id, below, `${p.k}: ${c.id}`); assert.equal(c.k, undefined) }
+      for (const c of level(`${p.k}.json`)) { kids++; assert.match(c.id, below, `${p.k}: ${c.id}`); assert.ok(c.k === undefined || next?.test(c.k), `${c.id}: ${c.k}`) }
     }
     assert.equal(kids, total, `${rel}: ${total} below`)
     return list
@@ -2385,20 +2386,21 @@ dataTest("Asia's divisions: today's, from Natural Earth, OCHA and MLIT, and a ta
   count('a1/ye.json', 22, "Yemen's governorates")
   count('a1/ps.json', 16, "Palestine's governorates")
   count('a1/bh.json', 4, "Bahrain's governorates")
-  const regions = (rel, n, total, below) => {
+  // (`next`: the level a config builds below them (country.mjs): the Philippines' towns, Iraq's districts.)
+  const regions = (rel, n, total, below, next = null) => {
     const list = count(rel, n, 'regions')
     let kids = 0
     for (const p of list) {
-      if (!p.k) continue
+      if (!p.k || (next && next.test(p.k))) continue
       assert.equal(p.k, `a2/${p.id}`)
-      for (const c of level(`${p.k}.json`)) { kids++; assert.match(c.id, below, `${p.k}: ${c.id}`); assert.equal(c.k, undefined) }
+      for (const c of level(`${p.k}.json`)) { kids++; assert.match(c.id, below, `${p.k}: ${c.id}`); assert.ok(c.k === undefined || next?.test(c.k), `${c.id}: ${c.k}`) }
     }
     assert.equal(kids, total, `${rel}: ${total} below`)
     return list
   }
-  regions('a1/ph.json', 18, 88, /^PH-[A-Z]{3}$|^PH\d{5}$/) // 82 provinces, Metro Manila's 4 districts, Isabela City and the Special Geographic Area
+  regions('a1/ph.json', 18, 88, /^PH-[A-Z]{3}$|^PH\d{5}$/, /^ph\/m\/([A-Z]{3}|\d{5})$/) // 82 provinces, Metro Manila's 4 districts, Isabela City and the Special Geographic Area
   regions('a1/lk.json', 9, 25, /^LK-\d\d$/)
-  const iq = regions('a1/iq.json', 16, 3, /^IQ-[A-Z]{2}$/)
+  const iq = regions('a1/iq.json', 16, 3, /^IQ-[A-Z]{2}$/, /^iq\/d\/[A-Z]{2}$/)
   assert.equal(iq.find(p => p.id === 'IQ-KR').n, 'Kurdistan Region')
   // The disputed places Israel holds are cut out of its districts too.
   const il = areasOf(geo('a1/il.json'))
@@ -3011,7 +3013,11 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   for (const id of ['cl', 'pe', 'ec', 've', 'bo', 'py']) assert.ok(ids.includes(id), id)
   // (And Central America, the Caribbean, Suriname and Oceania (countries/<cc>.json): those with a flag anywhere below them, not Haiti, Fiji or Tonga.)
   assert.ok(['gt', 'hn', 'sv', 'ni', 'cr', 'pa', 'cu', 'do', 'sr', 'au', 'nz', 'pg', 'vu', 'pw', 'fm'].every(id => ids.includes(id)), 'Central America, the Caribbean, Suriname and Oceania, below their first levels')
-  assert.equal(built.index.countries.length, 69, 'with Lithuania (a live config, countries/lt.json), Czechia, 17 African countries, the Nordic and Baltic countries, 15 in the Americas and Oceania, and 6 in South America')
+  // (And 16 more in Asia (configs and --batch): Georgia, Indonesia, Malaysia, the Philippines' towns, Korea, Kazakhstan…; not Vietnam, with none.)
+  for (const id of ['ge', 'id', 'my', 'kr', 'kg']) assert.ok(ids.includes(id), id)
+  assert.ok(!ids.includes('vn'), 'Vietnam: no flags below the country')
+  // (95 with what the region sites hold today: south-eastern Europe's, published from its branch, too.)
+  assert.equal(built.index.countries.length, 95, 'with Lithuania (a live config, countries/lt.json), Czechia, 17 African countries, the Nordic and Baltic countries, 15 in the Americas and Oceania, 6 in South America, 16 more in Asia, and those the regions published since')
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {

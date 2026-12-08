@@ -1,0 +1,55 @@
+{
+  "country": "ir",
+  "status": "live",
+  "about": "IR's 432 ADM2 areas below its first level, from geoBoundaries IRN-ADM2-26516999 (OpenStreetMap, Wambacher; Open Data Commons Open Database License 1.0; 2017), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "ir ADM2",
+    "kind": "municipality",
+    "key": "ir/d/{parent}",
+    "id": "ir{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "IRN",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^IR-?"
+    },
+    "expect": 431
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q794",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {
+      "ir0403": "Flag of Tabriz.svg"
+    },
+    "wrongWhy": {
+      "ir0403": "an emblem on white"
+    }
+  },
+  "card": [
+    {
+      "ids": "^ir\\d{4}$",
+      "code": "geoBoundaries IRN ADM2 area {code}",
+      "source": [
+        "geoBoundaries IRN ADM2 – OpenStreetMap, Wambacher (adapted) · Open Data Commons Open Database License 1.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: towns and districts across Asia",
+    items: [
+      "37 countries in Asia and the Middle East on Flag Map now open one level further, to 12,974 places in all. The Philippines' provinces open to their 1,639 cities and municipalities, Indonesia's provinces to 516 regencies and cities, and South Korea's provinces and big cities to 228 cities, counties and districts.",
+      "Turkey opens to its 973 districts, Thailand to 928, India to 699 and China to its 354 prefectures, Taiwan to 364 townships and Vietnam to its 3,317 communes and wards, as its new two-tier government has them, with Iraq, Georgia, Kazakhstan, Uzbekistan, Malaysia and more from Afghanistan to Yemen.",
+      "483 of these places fly their own flag: 324 Philippine towns, among them Vigan, Calbayog and Dipolog, 84 Indonesian regencies and cities from Banda Aceh to Surabaya, 44 Georgian municipalities, 24 Malaysian districts in Johor, Kelantan and Terengganu, and Dongducheon in South Korea.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: South America's municipalities and cantons",
     items: [
       "Six more South American countries on Flag Map now open one level further: Chile's regions to their 345 communes, Peru's departments to 194 provinces, Ecuador's provinces to 221 cantons, Venezuela's states to 333 municipalities, Bolivia's departments to 342 municipalities and Paraguay's departments to 260 districts, with their official names.",

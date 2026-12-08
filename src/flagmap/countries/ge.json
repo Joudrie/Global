@@ -1,0 +1,13 @@
+{
+  "country": "ge",
+  "card": [
+    {
+      "ids": "^ge\\d{4}$",
+      "code": "geoBoundaries GEO ADM2 area {code}",
+      "source": [
+        "geoBoundaries GEO ADM2 – geoBoundaries, Wikimedia Commons (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

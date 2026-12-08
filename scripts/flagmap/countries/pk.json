@@ -1,0 +1,71 @@
+{
+  "country": "pk",
+  "status": "live",
+  "about": "Pakistan's districts below its provinces, Islamabad, Azad Kashmir and Gilgit-Baltistan: WFP's (2024), through OCHA's COD-AB on HDX (CC BY-IGO), cut to the lines the map holds in Kashmir, each in the division most of its land lies in as the map draws them; flags by name in the country. (geoBoundaries' PAK ADM2 is of 2019: 126 districts.)",
+  "level": {
+    "name": "Pakistani districts",
+    "kind": "municipality",
+    "key": "pk/d/{parent}",
+    "id": "pk{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/a64d1ff2-7158-48c7-887d-6af69ce21906/resource/fb374327-a40f-435e-b634-92e9518ab345/download/pak_admin_boundaries.gdb.zip",
+      "layer": "pak_admin3",
+      "fields": {
+        "code": "adm3_pcode",
+        "name": "adm3_name"
+      },
+      "min": 160
+    },
+    "code": {
+      "only": "^(PAK|XJK)\\.\\d{3}\\.\\d{3}\\.\\d{3}$",
+      "replace": [
+        [
+          "^PAK\\.",
+          "0"
+        ],
+        [
+          "^XJK\\.",
+          "9"
+        ]
+      ],
+      "digits": 10
+    },
+    "skip": [
+      ""
+    ],
+    "parent": {
+      "strip": "^PK-"
+    },
+    "expect": 162
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q843",
+      "langs": [
+        "en"
+      ],
+      "strip": "[- ](district|wilayat|province|khan|srok|municipality)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {
+      "pk0004003002": "Faisalabad City Flag.png",
+      "pk0004005002": "Lahore City Flag.png"
+    },
+    "wrongWhy": {
+      "pk0004003002": "a city corporation's lettered logo",
+      "pk0004005002": "a city corporation's lettered logo"
+    }
+  },
+  "card": [
+    {
+      "ids": "^pk\\d{10}$",
+      "code": "COD-AB code {code}",
+      "source": [
+        "WFP Pakistan, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-pak"
+      ]
+    }
+  ]
+}

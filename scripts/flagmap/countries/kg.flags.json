@@ -1,0 +1,95 @@
+{
+ "flags": {
+  "kg0022": {
+   "name": "Kara-Kulja",
+   "kind": "municipality",
+   "file": "flagmap/f/b1d6a257f05da1de.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kara-Kulja_rayon.png",
+   "licence": "Public domain",
+   "author": "The raster photo was done in Kara-Kulja akimiat.",
+   "wikidata": "Q117224",
+   "via": "Wikidata (country and name)"
+  },
+  "kg0027": {
+   "name": "Manas",
+   "kind": "municipality",
+   "file": "flagmap/f/250e5d2cf5e022e8.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Manas.svg",
+   "licence": "Public domain",
+   "author": "Leonid",
+   "wikidata": "Q487689",
+   "via": "Wikidata (country and name)"
+  },
+  "kg0030": {
+   "name": "Nookat",
+   "kind": "municipality",
+   "file": "flagmap/f/b0e39b1c1bff76b4.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nookat_district.png",
+   "licence": "Public domain",
+   "author": "Белгисиз, же Алибеков Ыса ???",
+   "wikidata": "Q2556763",
+   "via": "Wikidata (country and name)"
+  },
+  "kg0037": {
+   "name": "Toktogul",
+   "kind": "municipality",
+   "file": "flagmap/f/4546996f028eed68.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Toktogul_District.svg",
+   "licence": "Public domain",
+   "author": "Incall",
+   "wikidata": "Q754609",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Flag of Kara-Kulja rayon.png": {
+   "title": "File:Flag of Kara-Kulja rayon.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Flag_of_Kara-Kulja_rayon.png",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "The raster photo was done in Kara-Kulja akimiat."
+  },
+  "Flag of Manas.svg": {
+   "title": "File:Flag of Manas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Flag_of_Manas.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Leonid"
+  },
+  "Flag of Nookat district.png": {
+   "title": "File:Flag of Nookat district.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Flag_of_Nookat_district.png",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Белгисиз, же Алибеков Ыса ???"
+  },
+  "Flag of Toktogul District.svg": {
+   "title": "File:Flag of Toktogul District.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Flag_of_Toktogul_District.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Incall"
+  }
+ }
+}

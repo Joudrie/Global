@@ -1,0 +1,1790 @@
+{
+ "flags": {
+  "id1109": {
+   "name": "Pidie",
+   "kind": "municipality",
+   "file": "flagmap/f/bc68c04ce6ebe64a.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Simeulue.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Simeulue Regency Goverment",
+   "wikidata": "Q5757",
+   "via": "BPS code"
+  },
+  "id1171": {
+   "name": "Kota Banda Aceh",
+   "kind": "municipality",
+   "file": "flagmap/f/93f1e14fa52b624d.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Banda_Aceh_City.png",
+   "licence": "Public domain",
+   "author": "Banda Aceh City",
+   "wikidata": "Q5779",
+   "via": "BPS code"
+  },
+  "id1172": {
+   "name": "Kota Sabang",
+   "kind": "municipality",
+   "file": "flagmap/f/a7db099973406f3c.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sabang_City.png",
+   "licence": "Public domain",
+   "author": "Sabang City",
+   "wikidata": "Q5787",
+   "via": "BPS code"
+  },
+  "id1174": {
+   "name": "Kota Lhokseumawe",
+   "kind": "municipality",
+   "file": "flagmap/f/e57aaa6f388887aa.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Langsa_City.png",
+   "licence": "Public domain",
+   "author": "Langsa City",
+   "wikidata": "Q5781",
+   "via": "BPS code"
+  },
+  "id1271": {
+   "name": "Kota Sibolga",
+   "kind": "municipality",
+   "file": "flagmap/f/939918a5d1cb1a5e.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Medan_City.png",
+   "licence": "Public domain",
+   "author": "Medan City",
+   "wikidata": "Q5972",
+   "via": "BPS code"
+  },
+  "id1371": {
+   "name": "Kota Padang",
+   "kind": "municipality",
+   "file": "flagmap/f/d78a0b1a30fad77f.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Padang_City.png",
+   "licence": "Public domain",
+   "author": "Padang City",
+   "wikidata": "Q7253",
+   "via": "BPS code"
+  },
+  "id1401": {
+   "name": "Kuantan Singingi",
+   "kind": "municipality",
+   "file": "flagmap/f/ec04c10348888a32.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Kampar_Regency.svg",
+   "licence": "CC0",
+   "author": "Germenfer",
+   "wikidata": "Q7613",
+   "via": "BPS code"
+  },
+  "id1402": {
+   "name": "Indragiri Hulu",
+   "kind": "municipality",
+   "file": "flagmap/f/9254e8fd25b6cd2a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Indragiri_Hulu_Regency.svg",
+   "licence": "CC0",
+   "author": "Germenfer",
+   "wikidata": "Q7605",
+   "via": "BPS code"
+  },
+  "id1403": {
+   "name": "Indragiri Hilir",
+   "kind": "municipality",
+   "file": "flagmap/f/77af8f1e9da45c5e.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Bengkalis_Regency.svg",
+   "licence": "CC0",
+   "author": "Germenfer",
+   "wikidata": "Q7594",
+   "via": "BPS code"
+  },
+  "id1404": {
+   "name": "Pelalawan",
+   "kind": "municipality",
+   "file": "flagmap/f/18195ee817842a1f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Indragiri_Hilir_Regency.svg",
+   "licence": "CC0",
+   "author": "Germenfer",
+   "wikidata": "Q7599",
+   "via": "BPS code"
+  },
+  "id1407": {
+   "name": "Rokan Hulu",
+   "kind": "municipality",
+   "file": "flagmap/f/bdc35726de816247.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Rokan_Hilir_Regency.svg",
+   "licence": "CC0",
+   "author": "Germenfer",
+   "wikidata": "Q7759",
+   "via": "BPS code"
+  },
+  "id1409": {
+   "name": "Rokan Hilir",
+   "kind": "municipality",
+   "file": "flagmap/f/4e50ad9a33b29667.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Kuantan_Singingi_Regency.svg",
+   "licence": "CC0",
+   "author": "Germenfer",
+   "wikidata": "Q7626",
+   "via": "BPS code"
+  },
+  "id1410": {
+   "name": "Kepulauan Meranti",
+   "kind": "municipality",
+   "file": "flagmap/f/d20dff465bfbca95.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Meranti_Islands_Regency.svg",
+   "licence": "CC0",
+   "author": "Germenfer",
+   "wikidata": "Q7630",
+   "via": "BPS code"
+  },
+  "id1471": {
+   "name": "Kota Pekanbaru",
+   "kind": "municipality",
+   "file": "flagmap/f/970867347ec1c8d4.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pekanbaru_City.png",
+   "licence": "Public domain",
+   "author": "Pekanbaru City",
+   "wikidata": "Q7786",
+   "via": "BPS code"
+  },
+  "id1571": {
+   "name": "Kota Jambi",
+   "kind": "municipality",
+   "file": "flagmap/f/fe9cf3037f5f9425.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Jambi_City.png",
+   "licence": "Public domain",
+   "author": "Jambi City",
+   "wikidata": "Q7578",
+   "via": "BPS code"
+  },
+  "id1572": {
+   "name": "Kota Sungai Penuh",
+   "kind": "municipality",
+   "file": "flagmap/f/1d3b8249cda61873.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sungai_Penuh_City.png",
+   "licence": "Public domain",
+   "author": "Sungai Penuh City",
+   "wikidata": "Q7592",
+   "via": "BPS code"
+  },
+  "id1671": {
+   "name": "Kota Palembang",
+   "kind": "municipality",
+   "file": "flagmap/f/30b983e59d1b8f2d.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Palembang_City.png",
+   "licence": "Public domain",
+   "author": "Palembang City",
+   "wikidata": "Q8131",
+   "via": "BPS code"
+  },
+  "id1771": {
+   "name": "Kota Bengkulu",
+   "kind": "municipality",
+   "file": "flagmap/f/523c2cf1777f74da.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bengkulu_City.png",
+   "licence": "Public domain",
+   "author": "Bengkulu City",
+   "wikidata": "Q8042",
+   "via": "BPS code"
+  },
+  "id1871": {
+   "name": "Kota Bandar Lampung",
+   "kind": "municipality",
+   "file": "flagmap/f/6768b0c015cceb48.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bandar_Lampung_City.png",
+   "licence": "Public domain",
+   "author": "Bandar Lampung City",
+   "wikidata": "Q8156",
+   "via": "BPS code"
+  },
+  "id1971": {
+   "name": "Kota Pangkal Pinang",
+   "kind": "municipality",
+   "file": "flagmap/f/8d8e3c21f9732d8a.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pangkalpinang_City.png",
+   "licence": "Public domain",
+   "author": "Pangkalpinang City",
+   "wikidata": "Q8179",
+   "via": "BPS code"
+  },
+  "id2103": {
+   "name": "Natuna",
+   "kind": "municipality",
+   "file": "flagmap/f/1b737d91feb93f5c.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Natuna_Regency.xcf",
+   "licence": "Public domain",
+   "author": "OktaRama2010",
+   "wikidata": "Q10100",
+   "via": "BPS code"
+  },
+  "id3201": {
+   "name": "Bogor",
+   "kind": "municipality",
+   "file": "flagmap/f/af39da27e1a467b6.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Bogor.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Pemerintah Kabupaten Bogor",
+   "wikidata": "Q10363",
+   "via": "BPS code"
+  },
+  "id3203": {
+   "name": "Cianjur",
+   "kind": "municipality",
+   "file": "flagmap/f/fe066260f49ec37d.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Cianjur.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "HclUSA",
+   "wikidata": "Q10367",
+   "via": "BPS code"
+  },
+  "id3204": {
+   "name": "Bandung",
+   "kind": "municipality",
+   "file": "flagmap/f/1935a4c784167359.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Bandung.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "HclUSA",
+   "wikidata": "Q10332",
+   "via": "BPS code"
+  },
+  "id3206": {
+   "name": "Tasikmalaya",
+   "kind": "municipality",
+   "file": "flagmap/f/af637e2d04502322.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Tasikmalaya.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "HclUSA",
+   "wikidata": "Q10385",
+   "via": "BPS code"
+  },
+  "id3207": {
+   "name": "Ciamis",
+   "kind": "municipality",
+   "file": "flagmap/f/033e63d5086bfef2.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Ciamis.png",
+   "licence": "CC BY 4.0",
+   "author": "Super Hylos",
+   "wikidata": "Q10365",
+   "via": "BPS code"
+  },
+  "id3211": {
+   "name": "Sumedang",
+   "kind": "municipality",
+   "file": "flagmap/f/ef25ba3103cb3e5b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Sumedang.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "HclUSA",
+   "wikidata": "Q10382",
+   "via": "BPS code"
+  },
+  "id3213": {
+   "name": "Subang",
+   "kind": "municipality",
+   "file": "flagmap/f/f68444fbddd925ea.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Subang.png",
+   "licence": "CC BY 4.0",
+   "author": "Super Hylos",
+   "wikidata": "Q10380",
+   "via": "BPS code"
+  },
+  "id3217": {
+   "name": "Bandung Barat",
+   "kind": "municipality",
+   "file": "flagmap/f/c019ca7f38c75c8e.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_West_Bandung.svg",
+   "licence": "Public domain",
+   "author": "Government of West Bandung Regency",
+   "wikidata": "Q10388",
+   "via": "BPS code"
+  },
+  "id3271": {
+   "name": "Kota Bogor",
+   "kind": "municipality",
+   "file": "flagmap/f/744e535af9057251.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:City_Flag_of_Bogor.svg",
+   "licence": "Public domain",
+   "author": "HclUSA",
+   "wikidata": "Q10393",
+   "via": "BPS code"
+  },
+  "id3272": {
+   "name": "Kota Sukabumi",
+   "kind": "municipality",
+   "file": "flagmap/f/58dd736f6386c275.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:City_Flag_of_Sukabumi.svg",
+   "licence": "Public domain",
+   "author": "HclUSA",
+   "wikidata": "Q10397",
+   "via": "BPS code"
+  },
+  "id3273": {
+   "name": "Kota Bandung",
+   "kind": "municipality",
+   "file": "flagmap/f/5087030b916809c7.webp",
+   "w": 500,
+   "h": 358,
+   "commons": "https://commons.wikimedia.org/wiki/File:Municipal_Flag_of_Bandung,_Indonesia.svg",
+   "licence": "Public domain",
+   "author": "Himasaram",
+   "wikidata": "Q10389",
+   "via": "BPS code"
+  },
+  "id3274": {
+   "name": "Kota Cirebon",
+   "kind": "municipality",
+   "file": "flagmap/f/e208f561925d28aa.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:City_Flag_of_Cirebon.svg",
+   "licence": "Public domain",
+   "author": "HclUSA",
+   "wikidata": "Q10395",
+   "via": "BPS code"
+  },
+  "id3279": {
+   "name": "Kota Banjar",
+   "kind": "municipality",
+   "file": "flagmap/f/60f3eb91f2772998.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Banjar_City.png",
+   "licence": "Public domain",
+   "author": "Banjar City",
+   "wikidata": "Q10391",
+   "via": "BPS code"
+  },
+  "id3302": {
+   "name": "Banyumas",
+   "kind": "municipality",
+   "file": "flagmap/f/ea360041e7be6181.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Banyumas.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "M darmanto",
+   "wikidata": "Q10605",
+   "via": "BPS code"
+  },
+  "id3305": {
+   "name": "Kebumen",
+   "kind": "municipality",
+   "file": "flagmap/f/89e9c7b15d0f2f73.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Kebumen.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "M darmanto",
+   "wikidata": "Q10617",
+   "via": "BPS code"
+  },
+  "id3326": {
+   "name": "Pekalongan",
+   "kind": "municipality",
+   "file": "flagmap/f/200173efe3fbf2ed.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pekalongan_Regency.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Widyawan1622",
+   "wikidata": "Q10623",
+   "via": "BPS code"
+  },
+  "id3371": {
+   "name": "Kota Magelang",
+   "kind": "municipality",
+   "file": "flagmap/f/f4d144144c426087.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Magelang_City.png",
+   "licence": "Public domain",
+   "author": "Magelang City",
+   "wikidata": "Q11017",
+   "via": "BPS code"
+  },
+  "id3372": {
+   "name": "Kota Surakarta",
+   "kind": "municipality",
+   "file": "flagmap/f/1d8298d1771af8bf.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mangkunegaran.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Lyndonbaines",
+   "wikidata": "Q4803",
+   "via": "BPS code"
+  },
+  "id3373": {
+   "name": "Kota Salatiga",
+   "kind": "municipality",
+   "file": "flagmap/f/a3cf99138c1741f7.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Salatiga_City.png",
+   "licence": "Public domain",
+   "author": "Salatiga City",
+   "wikidata": "Q11021",
+   "via": "BPS code"
+  },
+  "id3374": {
+   "name": "Kota Semarang",
+   "kind": "municipality",
+   "file": "flagmap/f/eb9d283e7722eab4.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Semarang_City.png",
+   "licence": "Public domain",
+   "author": "Semarang City",
+   "wikidata": "Q11025",
+   "via": "BPS code"
+  },
+  "id3375": {
+   "name": "Kota Pekalongan",
+   "kind": "municipality",
+   "file": "flagmap/f/4cd903c8a18db749.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pekalongan_City.png",
+   "licence": "Public domain",
+   "author": "Pekalongan City",
+   "wikidata": "Q11026",
+   "via": "BPS code"
+  },
+  "id3376": {
+   "name": "Kota Tegal",
+   "kind": "municipality",
+   "file": "flagmap/f/c0968a904a43cfee.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tegal_City.png",
+   "licence": "Public domain",
+   "author": "Tegal City",
+   "wikidata": "Q11027",
+   "via": "BPS code"
+  },
+  "id3401": {
+   "name": "Kulon Progo",
+   "kind": "municipality",
+   "file": "flagmap/f/b2543020e125d272.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Kulon_Progo.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "M darmanto",
+   "wikidata": "Q11479",
+   "via": "BPS code"
+  },
+  "id3404": {
+   "name": "Sleman",
+   "kind": "municipality",
+   "file": "flagmap/f/a81aba43bede9fa0.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Sleman.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "M darmanto",
+   "wikidata": "Q11480",
+   "via": "BPS code"
+  },
+  "id3471": {
+   "name": "Kota Yogyakarta",
+   "kind": "municipality",
+   "file": "flagmap/f/84608f99b641fd5c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Yogyakarta_City.svg",
+   "licence": "Public domain",
+   "author": "Turtle-bienhoa",
+   "wikidata": "Q7568",
+   "via": "BPS code"
+  },
+  "id3513": {
+   "name": "Probolinggo",
+   "kind": "municipality",
+   "file": "flagmap/f/741553711542cb0f.webp",
+   "w": 500,
+   "h": 292,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Probolinggo_Regency.png",
+   "licence": "Public domain",
+   "author": "Alex Sinatra",
+   "wikidata": "Q11121",
+   "via": "BPS code"
+  },
+  "id3515": {
+   "name": "Sidoarjo",
+   "kind": "municipality",
+   "file": "flagmap/f/839c862fb54939e7.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Sidoarjo.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "M darmanto",
+   "wikidata": "Q11129",
+   "via": "BPS code"
+  },
+  "id3521": {
+   "name": "Ngawi",
+   "kind": "municipality",
+   "file": "flagmap/f/f5b10932d5fec5d1.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Ngawi_Flag.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "BN THCL",
+   "wikidata": "Q11108",
+   "via": "BPS code"
+  },
+  "id3571": {
+   "name": "Kota Kediri",
+   "kind": "municipality",
+   "file": "flagmap/f/497e9586434a7527.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kediri_City.png",
+   "licence": "Public domain",
+   "author": "Kediri City",
+   "wikidata": "Q11443",
+   "via": "BPS code"
+  },
+  "id3574": {
+   "name": "Kota Probolinggo",
+   "kind": "municipality",
+   "file": "flagmap/f/49198691bacb5e4f.webp",
+   "w": 500,
+   "h": 289,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Probolinggo_City.png",
+   "licence": "Public domain",
+   "author": "Pemerintah Kota Probolinggo",
+   "wikidata": "Q11450",
+   "via": "BPS code"
+  },
+  "id3577": {
+   "name": "Kota Madiun",
+   "kind": "municipality",
+   "file": "flagmap/f/5604d9927ef8726f.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Madiun_City.png",
+   "licence": "Public domain",
+   "author": "Madiun City",
+   "wikidata": "Q11444",
+   "via": "BPS code"
+  },
+  "id3578": {
+   "name": "Kota Surabaya",
+   "kind": "municipality",
+   "file": "flagmap/f/ce0517c9a66007c9.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Surabaya_City.png",
+   "licence": "Public domain",
+   "author": "Surabaya City",
+   "wikidata": "Q11462",
+   "via": "BPS code"
+  },
+  "id3671": {
+   "name": "Kota Tangerang",
+   "kind": "municipality",
+   "file": "flagmap/f/4e2b31f40d925370.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tangerang_City.png",
+   "licence": "Public domain",
+   "author": "Tangerang City",
+   "wikidata": "Q10127",
+   "via": "BPS code"
+  },
+  "id3672": {
+   "name": "Kota Cilegon",
+   "kind": "municipality",
+   "file": "flagmap/f/890fbc5075b033d2.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cilegon_City.png",
+   "licence": "Public domain",
+   "author": "Cilegon City",
+   "wikidata": "Q10124",
+   "via": "BPS code"
+  },
+  "id3674": {
+   "name": "Kota Tangerang Selatan",
+   "kind": "municipality",
+   "file": "flagmap/f/b3d91c59eaa826dc.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Tangerang_City.png",
+   "licence": "Public domain",
+   "author": "South Tangerang City",
+   "wikidata": "Q10128",
+   "via": "BPS code"
+  },
+  "id5171": {
+   "name": "Kota Denpasar",
+   "kind": "municipality",
+   "file": "flagmap/f/49b19d804a32e56c.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Denpasar_City.png",
+   "licence": "Public domain",
+   "author": "Denpasar City",
+   "wikidata": "Q11506",
+   "via": "BPS code"
+  },
+  "id5271": {
+   "name": "Kota Mataram",
+   "kind": "municipality",
+   "file": "flagmap/f/f4b0366af884fbed.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mataram_City.png",
+   "licence": "Public domain",
+   "author": "Mataram City",
+   "wikidata": "Q14126",
+   "via": "BPS code"
+  },
+  "id5371": {
+   "name": "Kota Kupang",
+   "kind": "municipality",
+   "file": "flagmap/f/35bec7d0d6b25761.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kupang_City.png",
+   "licence": "Public domain",
+   "author": "Kupang City",
+   "wikidata": "Q14155",
+   "via": "BPS code"
+  },
+  "id6101": {
+   "name": "Sambas",
+   "kind": "municipality",
+   "file": "flagmap/f/a38ca99b8e0c45f1.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bendera_sambas.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Sandinurdin",
+   "wikidata": "Q14164",
+   "via": "BPS code"
+  },
+  "id6108": {
+   "name": "Kapuas Hulu",
+   "kind": "municipality",
+   "file": "flagmap/f/0f1d41794f41f1af.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Landak.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "M darmanto",
+   "wikidata": "Q14161",
+   "via": "BPS code"
+  },
+  "id6171": {
+   "name": "Kota Pontianak",
+   "kind": "municipality",
+   "file": "flagmap/f/22fccce98801c824.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pontianak_City.png",
+   "licence": "Public domain",
+   "author": "Pontianak City",
+   "wikidata": "Q14168",
+   "via": "BPS code"
+  },
+  "id6172": {
+   "name": "Kota Singkawang",
+   "kind": "municipality",
+   "file": "flagmap/f/98c827c1af293801.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bendera_Kota_Singkawang.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Irfandisbagya186",
+   "wikidata": "Q14169",
+   "via": "BPS code"
+  },
+  "id6207": {
+   "name": "Lamandau",
+   "kind": "municipality",
+   "file": "flagmap/f/23c6333ba92f2298.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Seruyan_Regency.png",
+   "licence": "Public domain",
+   "author": "Fazoffic",
+   "wikidata": "Q14389",
+   "via": "BPS code"
+  },
+  "id6371": {
+   "name": "Kota Banjarmasin",
+   "kind": "municipality",
+   "file": "flagmap/f/f992e9d958bfe5f4.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Banjarmasin_City.png",
+   "licence": "Public domain",
+   "author": "Government of Banjarmasin City",
+   "wikidata": "Q14182",
+   "via": "BPS code"
+  },
+  "id6372": {
+   "name": "Kota Banjar Baru",
+   "kind": "municipality",
+   "file": "flagmap/f/007d61455c5b0677.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:City_Flag_of_Banjarbaru.png",
+   "licence": "Public domain",
+   "author": "M darmanto",
+   "wikidata": "Q14181",
+   "via": "BPS code"
+  },
+  "id6472": {
+   "name": "Kota Samarinda",
+   "kind": "municipality",
+   "file": "flagmap/f/36a5704d018b4a18.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Samarinda_City.png",
+   "licence": "Public domain",
+   "author": "Samarinda City",
+   "wikidata": "Q14499",
+   "via": "BPS code"
+  },
+  "id6501": {
+   "name": "Malinau",
+   "kind": "municipality",
+   "file": "flagmap/f/b67577576a838687.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Bulungan.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "M darmanto",
+   "wikidata": "Q14404",
+   "via": "BPS code"
+  },
+  "id7201": {
+   "name": "Banggai Kepulauan",
+   "kind": "municipality",
+   "file": "flagmap/f/72dd10868be38c70.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Banggai.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "M darmanto",
+   "wikidata": "Q15810",
+   "via": "BPS code"
+  },
+  "id7306": {
+   "name": "Gowa",
+   "kind": "municipality",
+   "file": "flagmap/f/1c2d62f06534c95d.webp",
+   "w": 500,
+   "h": 321,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bendera_Kabupaten_Gowa.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "AndiMuhammadRian",
+   "wikidata": "Q14601",
+   "via": "BPS code"
+  },
+  "id7371": {
+   "name": "Kota Makassar",
+   "kind": "municipality",
+   "file": "flagmap/f/16051b4431402e63.webp",
+   "w": 500,
+   "h": 304,
+   "commons": "https://commons.wikimedia.org/wiki/File:Makassar_city_flag.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "nusakambangan666. Nusakambangan666 at English Wikipedia",
+   "wikidata": "Q14634",
+   "via": "BPS code"
+  },
+  "id7401": {
+   "name": "Buton",
+   "kind": "municipality",
+   "file": "flagmap/f/ffaffae1ea6e82de.webp",
+   "w": 500,
+   "h": 342,
+   "commons": "https://commons.wikimedia.org/wiki/File:New_Flag_Kolaka_Regency.jpg",
+   "licence": "CC0",
+   "author": "Hansen Omar",
+   "wikidata": "Q15358",
+   "via": "BPS code"
+  },
+  "id7402": {
+   "name": "Muna",
+   "kind": "municipality",
+   "file": "flagmap/f/141a060c7ea0a298.webp",
+   "w": 500,
+   "h": 342,
+   "commons": "https://commons.wikimedia.org/wiki/File:New_Flag_Konawe_Regency.jpg",
+   "licence": "CC0",
+   "author": "Hansen Omar",
+   "wikidata": "Q15359",
+   "via": "BPS code"
+  },
+  "id7405": {
+   "name": "Konawe Selatan",
+   "kind": "municipality",
+   "file": "flagmap/f/65bd82a7f92c0111.webp",
+   "w": 500,
+   "h": 342,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_South_Konawe_Regency.jpg",
+   "licence": "CC0",
+   "author": "Hansen Omar",
+   "wikidata": "Q15372",
+   "via": "BPS code"
+  },
+  "id7406": {
+   "name": "Bombana",
+   "kind": "municipality",
+   "file": "flagmap/f/a5bcd4d2c0c7f662.webp",
+   "w": 500,
+   "h": 342,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_Bombana_Regency.jpg",
+   "licence": "CC0",
+   "author": "Hansen Omar",
+   "wikidata": "Q15356",
+   "via": "BPS code"
+  },
+  "id7408": {
+   "name": "Kolaka Utara",
+   "kind": "municipality",
+   "file": "flagmap/f/30c7cffe8281221b.webp",
+   "w": 500,
+   "h": 342,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_North_Kolaka_Regency.jpg",
+   "licence": "CC0",
+   "author": "Hansen Omar",
+   "wikidata": "Q15369",
+   "via": "BPS code"
+  },
+  "id7411": {
+   "name": "Kolaka Timur",
+   "kind": "municipality",
+   "file": "flagmap/f/4c3aae5eb8d5caac.webp",
+   "w": 500,
+   "h": 342,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_East_Kolaka_Regency.jpg",
+   "licence": "CC0",
+   "author": "Hansen Omar",
+   "wikidata": "Q15960838",
+   "via": "BPS code"
+  },
+  "id7412": {
+   "name": "Konawe Kepulauan",
+   "kind": "municipality",
+   "file": "flagmap/f/87844a14145c534c.webp",
+   "w": 500,
+   "h": 342,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_Konawe_Islands_Regency.jpg",
+   "licence": "CC0",
+   "author": "Hansen Omar",
+   "wikidata": "Q15730145",
+   "via": "BPS code"
+  },
+  "id7471": {
+   "name": "Kota Kendari",
+   "kind": "municipality",
+   "file": "flagmap/f/6c00e7debc2dd582.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kendari_City.png",
+   "licence": "Public domain",
+   "author": "Kendari City",
+   "wikidata": "Q15379",
+   "via": "BPS code"
+  },
+  "id7472": {
+   "name": "Kota Baubau",
+   "kind": "municipality",
+   "file": "flagmap/f/1eb89cb583973afc.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:City_Flag_of_Baubau.png",
+   "licence": "Public domain",
+   "author": "M darmanto",
+   "wikidata": "Q15378",
+   "via": "BPS code"
+  },
+  "id7602": {
+   "name": "Polewali Mandar",
+   "kind": "municipality",
+   "file": "flagmap/f/aaf8b88abd23c759.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Mamuju.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "M darmanto",
+   "wikidata": "Q15349",
+   "via": "BPS code"
+  },
+  "id9171": {
+   "name": "Kota Sorong",
+   "kind": "municipality",
+   "file": "flagmap/f/8633f7e4ba6037cc.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Jayapura_City.png",
+   "licence": "Public domain",
+   "author": "Jayapura City",
+   "wikidata": "Q27860",
+   "via": "BPS code"
+  },
+  "id9401": {
+   "name": "Merauke",
+   "kind": "municipality",
+   "file": "flagmap/f/725e091bc5cfcbba.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Regency_Flag_of_Nabire.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "M darmanto",
+   "wikidata": "Q27708",
+   "via": "BPS code"
+  },
+  "id9402": {
+   "name": "Jayawijaya",
+   "kind": "municipality",
+   "file": "flagmap/f/f2c0ee41bc1015a7.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Puncak_Jaya_Regency.png",
+   "licence": "Public domain",
+   "author": "Government of Indonesia",
+   "wikidata": "Q27771",
+   "via": "BPS code"
+  }
+ },
+ "pages": {
+  "Bendera Kabupaten Gowa.png": {
+   "title": "File:Bendera Kabupaten Gowa.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Bendera_Kabupaten_Gowa.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "AndiMuhammadRian"
+  },
+  "Bendera Kota Singkawang.png": {
+   "title": "File:Bendera Kota Singkawang.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Bendera_Kota_Singkawang.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Irfandisbagya186"
+  },
+  "Bendera sambas.png": {
+   "title": "File:Bendera sambas.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Bendera_sambas.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Sandinurdin"
+  },
+  "City Flag of Banjarbaru.png": {
+   "title": "File:City Flag of Banjarbaru.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/City_Flag_of_Banjarbaru.png",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M darmanto"
+  },
+  "City Flag of Baubau.png": {
+   "title": "File:City Flag of Baubau.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/City_Flag_of_Baubau.png",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M darmanto"
+  },
+  "City Flag of Bogor.svg": {
+   "title": "File:City Flag of Bogor.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/City_Flag_of_Bogor.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "HclUSA"
+  },
+  "City Flag of Cirebon.svg": {
+   "title": "File:City Flag of Cirebon.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/City_Flag_of_Cirebon.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "HclUSA"
+  },
+  "City Flag of Sukabumi.svg": {
+   "title": "File:City Flag of Sukabumi.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/City_Flag_of_Sukabumi.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "HclUSA"
+  },
+  "Flag Bombana Regency.jpg": {
+   "title": "File:Flag Bombana Regency.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Flag_Bombana_Regency.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Hansen Omar"
+  },
+  "Flag East Kolaka Regency.jpg": {
+   "title": "File:Flag East Kolaka Regency.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Flag_East_Kolaka_Regency.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Hansen Omar"
+  },
+  "Flag Konawe Islands Regency.jpg": {
+   "title": "File:Flag Konawe Islands Regency.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Flag_Konawe_Islands_Regency.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Hansen Omar"
+  },
+  "Flag North Kolaka Regency.jpg": {
+   "title": "File:Flag North Kolaka Regency.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flag_North_Kolaka_Regency.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Hansen Omar"
+  },
+  "Flag of Banda Aceh City.png": {
+   "title": "File:Flag of Banda Aceh City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Flag_of_Banda_Aceh_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Banda Aceh City"
+  },
+  "Flag of Bandar Lampung City.png": {
+   "title": "File:Flag of Bandar Lampung City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Flag_of_Bandar_Lampung_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Bandar Lampung City"
+  },
+  "Flag of Banjar City.png": {
+   "title": "File:Flag of Banjar City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Flag_of_Banjar_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Banjar City"
+  },
+  "Flag of Banjarmasin City.png": {
+   "title": "File:Flag of Banjarmasin City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Flag_of_Banjarmasin_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Government of Banjarmasin City"
+  },
+  "Flag of Bengkulu City.png": {
+   "title": "File:Flag of Bengkulu City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Flag_of_Bengkulu_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Bengkulu City"
+  },
+  "Flag of Cilegon City.png": {
+   "title": "File:Flag of Cilegon City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Flag_of_Cilegon_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cilegon City"
+  },
+  "Flag of Denpasar City.png": {
+   "title": "File:Flag of Denpasar City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Flag_of_Denpasar_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Denpasar City"
+  },
+  "Flag of Jambi City.png": {
+   "title": "File:Flag of Jambi City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Flag_of_Jambi_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Jambi City"
+  },
+  "Flag of Jayapura City.png": {
+   "title": "File:Flag of Jayapura City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Flag_of_Jayapura_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Jayapura City"
+  },
+  "Flag of Kediri City.png": {
+   "title": "File:Flag of Kediri City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Flag_of_Kediri_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kediri City"
+  },
+  "Flag of Kendari City.png": {
+   "title": "File:Flag of Kendari City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Flag_of_Kendari_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kendari City"
+  },
+  "Flag of Kupang City.png": {
+   "title": "File:Flag of Kupang City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Flag_of_Kupang_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kupang City"
+  },
+  "Flag of Langsa City.png": {
+   "title": "File:Flag of Langsa City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Flag_of_Langsa_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Langsa City"
+  },
+  "Flag of Madiun City.png": {
+   "title": "File:Flag of Madiun City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Flag_of_Madiun_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Madiun City"
+  },
+  "Flag of Magelang City.png": {
+   "title": "File:Flag of Magelang City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Flag_of_Magelang_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Magelang City"
+  },
+  "Flag of Mangkunegaran.svg": {
+   "title": "File:Flag of Mangkunegaran.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Flag_of_Mangkunegaran.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Lyndonbaines"
+  },
+  "Flag of Mataram City.png": {
+   "title": "File:Flag of Mataram City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Flag_of_Mataram_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mataram City"
+  },
+  "Flag of Medan City.png": {
+   "title": "File:Flag of Medan City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Flag_of_Medan_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Medan City"
+  },
+  "Flag of Natuna Regency.xcf": {
+   "title": "File:Flag of Natuna Regency.xcf",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Flag_of_Natuna_Regency.xcf",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "OktaRama2010"
+  },
+  "Flag of Padang City.png": {
+   "title": "File:Flag of Padang City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Flag_of_Padang_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Padang City"
+  },
+  "Flag of Palembang City.png": {
+   "title": "File:Flag of Palembang City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Flag_of_Palembang_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Palembang City"
+  },
+  "Flag of Pangkalpinang City.png": {
+   "title": "File:Flag of Pangkalpinang City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Flag_of_Pangkalpinang_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Pangkalpinang City"
+  },
+  "Flag of Pekalongan City.png": {
+   "title": "File:Flag of Pekalongan City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Flag_of_Pekalongan_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Pekalongan City"
+  },
+  "Flag of Pekalongan Regency.png": {
+   "title": "File:Flag of Pekalongan Regency.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Flag_of_Pekalongan_Regency.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Widyawan1622"
+  },
+  "Flag of Pekanbaru City.png": {
+   "title": "File:Flag of Pekanbaru City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Flag_of_Pekanbaru_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Pekanbaru City"
+  },
+  "Flag of Pontianak City.png": {
+   "title": "File:Flag of Pontianak City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Flag_of_Pontianak_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Pontianak City"
+  },
+  "Flag of Probolinggo City.png": {
+   "title": "File:Flag of Probolinggo City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Flag_of_Probolinggo_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Pemerintah Kota Probolinggo"
+  },
+  "Flag of Probolinggo Regency.png": {
+   "title": "File:Flag of Probolinggo Regency.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Flag_of_Probolinggo_Regency.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Alex Sinatra"
+  },
+  "Flag of Sabang City.png": {
+   "title": "File:Flag of Sabang City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Flag_of_Sabang_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Sabang City"
+  },
+  "Flag of Salatiga City.png": {
+   "title": "File:Flag of Salatiga City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Flag_of_Salatiga_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Salatiga City"
+  },
+  "Flag of Samarinda City.png": {
+   "title": "File:Flag of Samarinda City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Flag_of_Samarinda_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Samarinda City"
+  },
+  "Flag of Semarang City.png": {
+   "title": "File:Flag of Semarang City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Flag_of_Semarang_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Semarang City"
+  },
+  "Flag of Seruyan Regency.png": {
+   "title": "File:Flag of Seruyan Regency.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Flag_of_Seruyan_Regency.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Fazoffic"
+  },
+  "Flag of South Tangerang City.png": {
+   "title": "File:Flag of South Tangerang City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Flag_of_South_Tangerang_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "South Tangerang City"
+  },
+  "Flag of Sungai Penuh City.png": {
+   "title": "File:Flag of Sungai Penuh City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Flag_of_Sungai_Penuh_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Sungai Penuh City"
+  },
+  "Flag of Surabaya City.png": {
+   "title": "File:Flag of Surabaya City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Flag_of_Surabaya_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Surabaya City"
+  },
+  "Flag of Tangerang City.png": {
+   "title": "File:Flag of Tangerang City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Flag_of_Tangerang_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tangerang City"
+  },
+  "Flag of Tegal City.png": {
+   "title": "File:Flag of Tegal City.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Flag_of_Tegal_City.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tegal City"
+  },
+  "Flag of the Bengkalis Regency.svg": {
+   "title": "File:Flag of the Bengkalis Regency.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Flag_of_the_Bengkalis_Regency.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Germenfer"
+  },
+  "Flag of the Indragiri Hilir Regency.svg": {
+   "title": "File:Flag of the Indragiri Hilir Regency.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Flag_of_the_Indragiri_Hilir_Regency.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Germenfer"
+  },
+  "Flag of the Indragiri Hulu Regency.svg": {
+   "title": "File:Flag of the Indragiri Hulu Regency.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Flag_of_the_Indragiri_Hulu_Regency.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Germenfer"
+  },
+  "Flag of the Kampar Regency.svg": {
+   "title": "File:Flag of the Kampar Regency.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Flag_of_the_Kampar_Regency.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Germenfer"
+  },
+  "Flag of the Kuantan Singingi Regency.svg": {
+   "title": "File:Flag of the Kuantan Singingi Regency.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Flag_of_the_Kuantan_Singingi_Regency.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Germenfer"
+  },
+  "Flag of the Meranti Islands Regency.svg": {
+   "title": "File:Flag of the Meranti Islands Regency.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Flag_of_the_Meranti_Islands_Regency.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Germenfer"
+  },
+  "Flag of the Puncak Jaya Regency.png": {
+   "title": "File:Flag of the Puncak Jaya Regency.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Flag_of_the_Puncak_Jaya_Regency.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Government of Indonesia"
+  },
+  "Flag of the Rokan Hilir Regency.svg": {
+   "title": "File:Flag of the Rokan Hilir Regency.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Flag_of_the_Rokan_Hilir_Regency.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Germenfer"
+  },
+  "Flag of Yogyakarta City.svg": {
+   "title": "File:Flag of Yogyakarta City.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Flag_of_Yogyakarta_City.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Turtle-bienhoa"
+  },
+  "Flag South Konawe Regency.jpg": {
+   "title": "File:Flag South Konawe Regency.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Flag_South_Konawe_Regency.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Hansen Omar"
+  },
+  "Makassar city flag.png": {
+   "title": "File:Makassar city flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Makassar_city_flag.png",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL",
+    "Public domain",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "nusakambangan666. Nusakambangan666 at English Wikipedia"
+  },
+  "Municipal Flag of Bandung, Indonesia.svg": {
+   "title": "File:Municipal Flag of Bandung, Indonesia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Municipal_Flag_of_Bandung%2C_Indonesia.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Himasaram"
+  },
+  "New Flag Kolaka Regency.jpg": {
+   "title": "File:New Flag Kolaka Regency.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/New_Flag_Kolaka_Regency.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Hansen Omar"
+  },
+  "New Flag Konawe Regency.jpg": {
+   "title": "File:New Flag Konawe Regency.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/New_Flag_Konawe_Regency.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Hansen Omar"
+  },
+  "Ngawi Flag.png": {
+   "title": "File:Ngawi Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Ngawi_Flag.png",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "BN THCL"
+  },
+  "Regency Flag of Bandung.svg": {
+   "title": "File:Regency Flag of Bandung.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Regency_Flag_of_Bandung.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "HclUSA"
+  },
+  "Regency Flag of Banggai.png": {
+   "title": "File:Regency Flag of Banggai.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Regency_Flag_of_Banggai.png",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M darmanto"
+  },
+  "Regency Flag of Banyumas.png": {
+   "title": "File:Regency Flag of Banyumas.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Regency_Flag_of_Banyumas.png",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M darmanto"
+  },
+  "Regency Flag of Bogor.svg": {
+   "title": "File:Regency Flag of Bogor.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Regency_Flag_of_Bogor.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Pemerintah Kabupaten Bogor"
+  },
+  "Regency Flag of Bulungan.png": {
+   "title": "File:Regency Flag of Bulungan.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Regency_Flag_of_Bulungan.png",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M darmanto"
+  },
+  "Regency Flag of Ciamis.png": {
+   "title": "File:Regency Flag of Ciamis.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Regency_Flag_of_Ciamis.png",
+   "licences": [
+    "CC BY 4.0"
+   ],
+   "nonFree": false,
+   "author": "Super Hylos"
+  },
+  "Regency Flag of Cianjur.svg": {
+   "title": "File:Regency Flag of Cianjur.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Regency_Flag_of_Cianjur.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "HclUSA"
+  },
+  "Regency Flag of Kebumen.png": {
+   "title": "File:Regency Flag of Kebumen.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Regency_Flag_of_Kebumen.png",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M darmanto"
+  },
+  "Regency Flag of Kulon Progo.png": {
+   "title": "File:Regency Flag of Kulon Progo.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Regency_Flag_of_Kulon_Progo.png",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M darmanto"
+  },
+  "Regency Flag of Landak.png": {
+   "title": "File:Regency Flag of Landak.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/Regency_Flag_of_Landak.png",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M darmanto"
+  },
+  "Regency Flag of Mamuju.png": {
+   "title": "File:Regency Flag of Mamuju.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Regency_Flag_of_Mamuju.png",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M darmanto"
+  },
+  "Regency Flag of Nabire.png": {
+   "title": "File:Regency Flag of Nabire.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Regency_Flag_of_Nabire.png",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M darmanto"
+  },
+  "Regency Flag of Sidoarjo.png": {
+   "title": "File:Regency Flag of Sidoarjo.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Regency_Flag_of_Sidoarjo.png",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M darmanto"
+  },
+  "Regency Flag of Simeulue.jpg": {
+   "title": "File:Regency Flag of Simeulue.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Regency_Flag_of_Simeulue.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Simeulue Regency Goverment"
+  },
+  "Regency Flag of Sleman.png": {
+   "title": "File:Regency Flag of Sleman.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Regency_Flag_of_Sleman.png",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "M darmanto"
+  },
+  "Regency Flag of Subang.png": {
+   "title": "File:Regency Flag of Subang.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Regency_Flag_of_Subang.png",
+   "licences": [
+    "CC BY 4.0"
+   ],
+   "nonFree": false,
+   "author": "Super Hylos"
+  },
+  "Regency Flag of Sumedang.svg": {
+   "title": "File:Regency Flag of Sumedang.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Regency_Flag_of_Sumedang.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "HclUSA"
+  },
+  "Regency Flag of Tasikmalaya.svg": {
+   "title": "File:Regency Flag of Tasikmalaya.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Regency_Flag_of_Tasikmalaya.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "HclUSA"
+  },
+  "Regency Flag of West Bandung.svg": {
+   "title": "File:Regency Flag of West Bandung.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Regency_Flag_of_West_Bandung.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Government of West Bandung Regency"
+  }
+ }
+}

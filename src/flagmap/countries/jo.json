@@ -1,0 +1,13 @@
+{
+  "country": "jo",
+  "card": [
+    {
+      "ids": "^jo\\d{4}$",
+      "code": "geoBoundaries JOR ADM2 area {code}",
+      "source": [
+        "geoBoundaries JOR ADM2 – geoBoundaries, Wikimedia Commons (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "country": "tr",
+  "status": "live",
+  "about": "Turkey's 973 districts (ilçe) below its provinces: the General Command of Mapping's, through OCHA's COD-AB on HDX (CC BY-IGO), Turkish names, each in the province its code names; flags by name in the country.",
+  "level": {
+    "name": "Turkish districts",
+    "kind": "municipality",
+    "key": "tr/i/{parent}",
+    "id": "tr{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/d74086a0-f398-4474-9e12-1b9a70907bd0/resource/943e3673-d99b-4ba6-ae53-32cbd2422047/download/tur_admin_boundaries.gdb.zip",
+      "layer": "tur_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name1"
+      },
+      "min": 970
+    },
+    "code": {
+      "only": "^TUR\\d{6}$",
+      "strip": "^TUR"
+    },
+    "parent": {
+      "strip": "^TR-",
+      "slice": [
+        1,
+        3
+      ],
+      "lenient": true
+    },
+    "skip": [
+      ""
+    ],
+    "expect": 973
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q43",
+      "langs": [
+        "tr",
+        "en"
+      ],
+      "strip": "[- ](si|gun|gu|city|county|district|regency|kabupaten|kota|daerah|ilcesi|ilce|tumani|audany|audani|aimag|province)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^tr\\d{6}$",
+      "code": "COD-AB code TUR{code}",
+      "source": [
+        "General Command of Mapping, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-tur"
+      ]
+    }
+  ]
+}

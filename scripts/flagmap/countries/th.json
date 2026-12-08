@@ -1,0 +1,58 @@
+{
+  "country": "th",
+  "status": "live",
+  "about": "Thailand's 928 districts (amphoe, and Bangkok's khet) below its provinces: the Royal Thai Survey Department's, through OCHA's COD-AB on HDX (CC BY-IGO), each in the province its code names; flags by DOPA code (P1067).",
+  "level": {
+    "name": "Thai districts",
+    "kind": "municipality",
+    "key": "th/a/{parent}",
+    "id": "th{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/d24bdc45-eb4c-4e3d-8b16-44db02667c27/resource/ccbf3740-0638-48ea-b612-cdb61ef5462c/download/tha_admin_boundaries.gdb.zip",
+      "layer": "tha_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 900
+    },
+    "code": {
+      "only": "^TH\\d{4}$",
+      "strip": "^TH"
+    },
+    "parent": {
+      "strip": "^TH-",
+      "slice": [
+        0,
+        2
+      ],
+      "lenient": true
+    },
+    "skip": [
+      ""
+    ],
+    "expect": 928
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P1067",
+      "normalize": {
+        "only": "^\\d{4}$"
+      },
+      "via": "Thai administrative code"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^th\\d{4}$",
+      "code": "Administrative code {code}",
+      "source": [
+        "Royal Thai Survey Department, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-tha"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "bd",
+  "card": [
+    {
+      "ids": "^bd\\d{4}$",
+      "code": "geoBoundaries BGD ADM2 area {code}",
+      "source": [
+        "geoBoundaries BGD ADM2 – Bangladesh Bureau of Statistics (BBS), OCHA ROAP (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

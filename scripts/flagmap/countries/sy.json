@@ -1,0 +1,50 @@
+{
+  "country": "sy",
+  "status": "live",
+  "about": "SY's 61 ADM2 areas below its first level, from geoBoundaries SYR-ADM2-27442178 (United Nations Cartographic Section (UNCS) and United Nations Office for the Coordination of Humanitarian Affairs (UNOCHA), OCHA ROSC; Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO); 2017), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "sy ADM2",
+    "kind": "municipality",
+    "key": "sy/d/{parent}",
+    "id": "sy{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "SYR",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^SY-?"
+    },
+    "expect": 60
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q858",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^sy\\d{4}$",
+      "code": "geoBoundaries SYR ADM2 area {code}",
+      "source": [
+        "geoBoundaries SYR ADM2 – United Nations Cartographic Section (UNCS) and United Nations Office for the Coordination of Humanitarian Affairs (UNOCHA), OCHA ROSC (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

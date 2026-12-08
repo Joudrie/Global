@@ -1,0 +1,13 @@
+{
+  "country": "sg",
+  "card": [
+    {
+      "ids": "^sg\\d{4}$",
+      "code": "geoBoundaries SGP ADM2 area {code}",
+      "source": [
+        "geoBoundaries SGP ADM2 – geoBoundaries, Urban Redevelopment Authority (adapted) · Singapore Open Data License Version 1.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "vn",
+  "card": [
+    {
+      "ids": "^vn\\d{6}$",
+      "code": "COD-AB source id {code}",
+      "source": [
+        "Department of Surveying, Mapping and Geographic Information, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-vnm"
+      ]
+    }
+  ]
+}

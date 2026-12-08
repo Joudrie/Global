@@ -270,7 +270,7 @@
   "/play/flagfusion/": {"hash":"d3bc4bd3449d","date":"2026-12-06"},
   "/play/flaggrid/": {"hash":"3d0ca66a108f","date":"2026-12-06"},
   "/play/flagidentifier/": {"hash":"70c65047dbfe","date":"2026-12-06"},
-  "/play/flagmap/": {"hash":"b68c1c5fb46e","date":"2026-12-08"},
+  "/play/flagmap/": {"hash":"ad219db57b52","date":"2026-12-08"},
   "/play/flagnews/": {"hash":"53efe0385e1a","date":"2026-12-06"},
   "/play/flagoutline/": {"hash":"cc196c1fa208","date":"2026-12-06"},
   "/play/flags/": {"hash":"584278e4e16e","date":"2026-12-06"},
@@ -313,5 +313,5 @@
   "/play/worldcup/": {"hash":"c3cd6b8b4b06","date":"2026-12-06"},
   "/privacy.html": {"hash":"e76fc74c485e","date":"2026-12-08"},
   "/terms.html": {"hash":"1cbcc7a42fba","date":"2026-11-30"},
-  "/whats-new/": {"hash":"8207b1ab6f23","date":"2026-12-08"}
+  "/whats-new/": {"hash":"9f9264aaa62f","date":"2026-12-08"}
 }

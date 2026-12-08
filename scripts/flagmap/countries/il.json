@@ -1,0 +1,55 @@
+{
+  "country": "il",
+  "status": "live",
+  "about": "IL's 15 ADM2 areas below its first level, from geoBoundaries ISR-ADM2-584046 (geoBoundaries, Wikimedia Commons; CC0 1.0 Universal (CC0 1.0) Public Domain Dedication; 2021), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "il ADM2",
+    "kind": "municipality",
+    "key": "il/d/{parent}",
+    "id": "il{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "ISR",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^IL-?"
+    },
+    "expect": 13
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q801",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {
+      "il0006": "Flag of Haifa.svg"
+    },
+    "wrongWhy": {
+      "il0006": "the flag of Haifa, the city, not of the subdistrict"
+    }
+  },
+  "card": [
+    {
+      "ids": "^il\\d{4}$",
+      "code": "geoBoundaries ISR ADM2 area {code}",
+      "source": [
+        "geoBoundaries ISR ADM2 – geoBoundaries, Wikimedia Commons (adapted) · CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

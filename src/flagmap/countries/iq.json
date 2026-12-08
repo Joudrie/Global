@@ -1,0 +1,13 @@
+{
+  "country": "iq",
+  "card": [
+    {
+      "ids": "^iq\\d{4}$",
+      "code": "COD-AB code IQG{code}",
+      "source": [
+        "Iraq Central Statistics Office, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-irq"
+      ]
+    }
+  ]
+}

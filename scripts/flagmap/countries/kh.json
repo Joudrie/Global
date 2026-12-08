@@ -1,0 +1,53 @@
+{
+  "country": "kh",
+  "status": "live",
+  "about": "Cambodia's districts, municipalities and khans below its provinces: the Ministry of Land Management's as revised by WFP (2023), through OCHA's COD-AB on HDX (CC BY-IGO), the same file the map's provinces come from, each in the province most of its land lies in; flags by name in the country. (geoBoundaries' KHM ADM2 is of 2014.)",
+  "level": {
+    "name": "Cambodian districts",
+    "kind": "municipality",
+    "key": "kh/d/{parent}",
+    "id": "kh{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/7472f7e0-3deb-44d9-bd36-38237c666a2e/resource/4b35fed1-ca8b-4fda-ac8d-c4a240d1379c/download/khm_admin_boundaries.gdb.zip",
+      "layer": "khm_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 200
+    },
+    "code": {
+      "only": "^\\d{3,4}$"
+    },
+    "skip": [
+      ""
+    ],
+    "parent": {
+      "strip": "^KH-"
+    },
+    "expect": 203
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q424",
+      "langs": [
+        "en"
+      ],
+      "strip": "[- ](district|wilayat|province|khan|srok|municipality)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^kh\\d{3,4}$",
+      "code": "District code {code}",
+      "source": [
+        "Ministry of Land Management, Urban Planning and Construction; WFP, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-khm"
+      ]
+    }
+  ]
+}

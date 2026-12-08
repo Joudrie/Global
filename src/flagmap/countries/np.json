@@ -1,0 +1,13 @@
+{
+  "country": "np",
+  "card": [
+    {
+      "ids": "^np\\d{4}$",
+      "code": "COD-AB code NP{code}",
+      "source": [
+        "Survey Department of Nepal, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-npl"
+      ]
+    }
+  ]
+}
