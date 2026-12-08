@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Czech districts and towns",
+    items: [
+      "Every Czech region on Flag Map now opens to its districts, and each district to its towns and villages: 76 districts and 6,256 municipalities, with their official names, from ČÚZK's maps. Prague opens to its 57 city districts, from Praha 1 to Praha-Zbraslav.",
+      "Czech towns and villages very often have flags of their own, and 5,648 of them fly theirs, as do Brno and 56 of Prague's city districts: České Budějovice, Ostrava, Plzeň, Olomouc, Hradec Králové, Znojmo and thousands more.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Italy's comuni",
     items: [
       "Every Italian province on Flag Map now opens to its comuni: all 7,896 of them, with their official names, from ISTAT's maps. The Aosta Valley, a region that is one province, opens straight to its 74 comuni.",
