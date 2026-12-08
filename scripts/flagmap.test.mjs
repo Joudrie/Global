@@ -41,6 +41,7 @@ const { atDistrictName, atOwns, gkzKey } = await import('./flagmap/austria.mjs')
 const { PL_VOIVODESHIPS, plCity, plVoivodeshipKey, powiatName, gminaNames, plOwns } = await import('./flagmap/poland.mjs')
 const { CO_DEPTS, CO_ANM, coName, coDeptKey, coOwns, daneKey } = await import('./flagmap/colombia.mjs')
 const { AR_PROVS, AR_ITEM, AR_LEFT_OUT, arKey, arProvKey, arOwns } = await import('./flagmap/argentina.mjs')
+const { BE_PROVINCES, BE_MERGED, beOwns, beProvinceKey, beNames, fillBelgium } = await import('./flagmap/belgium.mjs')
 const { itKey, itName, itOwns, istatKey, pickItalianFlag, IT_AOSTA } = await import('./flagmap/italy.mjs')
 // The levels below the first and their flags are the pipeline's working copy
 // (scripts/flagmap/regions.mjs), not committed: they're on the region sites.
@@ -760,13 +761,13 @@ dataTest('every hosted flag is downloaded, credited and free to reuse', () => {
   assert.ok(entries.length > 0, 'scripts/flagmap/flags.json is empty: run scripts/flagmap/flags.mjs')
   const files = new Set()
   const kindOf = id => /^\d{5}$/.test(id) ? 'county' : /^\d{10}$/.test(id) ? 'town' : /^\d{7}$/.test(id) ? 'place' : /^ca\d{4}$/.test(id) ? 'division' : /^ca\d{7}$/.test(id) ? 'subdivision'
-    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5}|de\d{8}|mx\d{5}|es\d{5}|fr(\d{2}|2[AB])\d{3}|at\d{5}|pl\d{7}|co\d{5}|pt\d{4}|ar\d{5}|it\d{6})$/.test(id) ? 'municipality' : /^(de\d{5}|at\d{3}|pl\d{4})$/.test(id) ? 'district' : /^pt\d{4}[0-9A-Z]{2}$/.test(id) ? 'parish'
+    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5}|de\d{8}|mx\d{5}|es\d{5}|fr(\d{2}|2[AB])\d{3}|at\d{5}|pl\d{7}|co\d{5}|pt\d{4}|ar\d{5}|be\d{2}(?!000)\d{3}|it\d{6})$/.test(id) ? 'municipality' : /^(de\d{5}|at\d{3}|pl\d{4}|be\d{2}000)$/.test(id) ? 'district' : /^pt\d{4}[0-9A-Z]{2}$/.test(id) ? 'parish'
     : /^gb-[a-z-]+$/.test(id) ? 'gb-county' : /^gb[ENSW]\d{8}$/.test(id) ? 'gb-district' : DIVISION_ID.test(id) ? 'region' : null
   // (A division's flag is its Wikidata item's; in Africa and Oceania, failing that, the one the app's own lists give it.)
   // (A Canadian place's, failing Wikidata, its own article's (in English, French or both), or a Commons file named for it;
   // a census division that is one subdivision gives it its flag.)
   const CA = ['SGC', 'Wikipedia (en)', 'Wikipedia (fr)', 'Wikipedia (en, fr)']
-  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code', 'AGS', 'INEGI municipality', 'INEGI locality (seat)', 'INE code', 'INSEE', 'Gemeindekennziffer', 'TERYT', 'TERYT (the town)', 'DANE code', 'Wikidata (city)', 'Wikidata (province and name)', 'Wikidata, its municipality', 'ISTAT code'], district: ['Kreisschlüssel', 'AGS', 'Gemeindekennziffer', 'TERYT', 'TERYT (the city)'], parish: ['INE code'],
+  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app', 'NIS code'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code', 'AGS', 'INEGI municipality', 'INEGI locality (seat)', 'INE code', 'INSEE', 'Gemeindekennziffer', 'TERYT', 'TERYT (the town)', 'DANE code', 'Wikidata (city)', 'Wikidata (province and name)', 'Wikidata, its municipality', 'NIS code', 'ISTAT code'], district: ['Kreisschlüssel', 'AGS', 'Gemeindekennziffer', 'TERYT', 'TERYT (the city)', 'NIS code'], parish: ['INE code'],
     // (The UK's: a ceremonial county's item, or a district's by its GSS code, Natural Earth's item for it, its own town's, or the app's: uk.mjs.)
     'gb-county': ['Wikidata'], 'gb-district': ['GSS code', 'Natural Earth', 'Wikidata, its town', 'app'] }
   for (const [geoid, m] of entries) {
@@ -935,7 +936,7 @@ dataTest("every country's first-level divisions: flags from flags.json (Wikidata
       assert.match(p.id, DIVISION_ID, `${rel}: ${p.id}`)
       // Brazil's states, the Dutch provinces and the Swiss cantons lead to their municipalities, Germany's states to their districts; a region to its divisions
       // (a Spanish community that is one province, to its municipalities).
-      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/, de: /^de\/k\/[A-Z]{2}$/, mx: /^mx\/m\/[A-Z]{3}$/, at: /^at\/b\/\d$/, pl: /^pl\/p\/\d\d$/, co: /^co\/m\/\d\d$/, ar: /^ar\/d\/\d\d$/, it: /^(a2\/IT-\d\d|it\/c\/AO)$/, es: /^(a2\/ES-[A-Z]{2}|es\/m\/\d\d)$/, pt: /^pt\/m\/\d\d$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
+      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/, de: /^de\/k\/[A-Z]{2}$/, mx: /^mx\/m\/[A-Z]{3}$/, at: /^at\/b\/\d$/, pl: /^pl\/p\/\d\d$/, co: /^co\/m\/\d\d$/, ar: /^ar\/d\/\d\d$/, it: /^(a2\/IT-\d\d|it\/c\/AO)$/, be: /^be\/(a\/[A-Z]{3}|m\/\d{5})$/, es: /^(a2\/ES-[A-Z]{2}|es\/m\/\d\d)$/, pt: /^pt\/m\/\d\d$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
       if (!deeper) assert.equal(p.k, undefined, `${rel}: ${p.id}: the last level`)
       else if (p.k) assert.match(p.k, deeper, `${rel}: ${p.id}`)
     }
@@ -1998,6 +1999,121 @@ const AR_FLAGS = [
   ['46', 'ar46035', 'Chamical', 'Bandera Municipalidad de Chamical.jpg'],
 ]
 
+test("Belgium: each province's key, its ids and names", () => {
+  assert.equal(beProvinceKey('BE-VAN'), 'be/a/VAN', "Antwerp's arrondissements")
+  assert.equal(beProvinceKey('BE-VWV'), 'be/a/VWV')
+  assert.equal(beProvinceKey('BE-WBR'), 'be/m/25000', 'Walloon Brabant is one arrondissement, Nivelles: straight to its municipalities')
+  assert.equal(beProvinceKey('BE-BRU'), 'be/m/21000', 'the Brussels-Capital Region likewise')
+  assert.equal(beProvinceKey('AR-B'), undefined)
+  assert.equal(Object.keys(BE_PROVINCES).length, 11, 'ten provinces and the Brussels-Capital Region')
+  assert.equal(BE_MERGED.length, 13, 'the municipalities the 2025 mergers formed with a new NIS code')
+  assert.ok(beOwns('be11002') && beOwns('be11000') && beOwns('BE-VAN') && beOwns('BE-BRU') && !beOwns('be') && !beOwns('BE-XXX') && !beOwns('be1100'))
+  // Names in the region's language: Dutch in Flanders, French in Wallonia, German in the German-speaking Community, both in Brussels.
+  const places = {
+    m: { 11002: ['Antwerpen', 'Anvers', 'Antwerpen', '11000'], 62063: ['Luik', 'Liège', 'Lüttich', '62000'], 63067: ['Sankt Vith', 'Saint-Vith', 'Sankt Vith', '63000'],
+      63046: ['Limburg', 'Limbourg', 'Limbourg', '63000'], 21009: ['Elsene', 'Ixelles', 'Ixelles', '21000'], 21001: ['Anderlecht', 'Anderlecht', 'Anderlecht', '21000'] },
+    a: { 11000: ['Arrondissement Antwerpen', 'Arrondissement d’Anvers', '10000'], 62000: ['Arrondissement Luik', 'Arrondissement de Liège', '60000'],
+      63000: ['Arrondissement Verviers', 'Arrondissement de Verviers', '60000'], 21000: ['Arrondissement Brussel-Hoofdstad', 'Arrondissement de Bruxelles-Capitale', null] },
+  }
+  const n = beNames(places)
+  assert.deepEqual(['11002', '62063', '63067', '63046', '21009', '21001', '11000', '62000'].map(k => n.get(k)),
+    ['Antwerpen', 'Liège', 'Sankt Vith', 'Limbourg', 'Ixelles / Elsene', 'Anderlecht', 'Arrondissement Antwerpen', 'Arrondissement de Liège'])
+  // Natural Earth's units leave Brussels a hole in Belgium: filled.
+  const topo = { objects: { areas: { geometries: [{ type: 'MultiPolygon', arcs: [[[0], [1]], [[2]]], properties: { id: 'be' } }, { type: 'Polygon', arcs: [[3], [4]], properties: { id: 'nl' } }] } } }
+  assert.equal(fillBelgium(topo), true)
+  assert.deepEqual(topo.objects.areas.geometries[0].arcs, [[[0]], [[2]]])
+  assert.deepEqual(topo.objects.areas.geometries[1].arcs, [[3], [4]], "another country's holes stay")
+  assert.equal(fillBelgium(topo), false)
+})
+
+dataTest("Belgium: its 10 provinces and the Brussels-Capital Region, 43 arrondissements and 565 municipalities (Statbel's, after the 2025 mergers), by NIS code", () => {
+  const flagOf = p => MANIFEST[p.id]?.file ?? null
+  const top = checkLevel('a1/be.json', { flagOf })
+  const provs = areasOf(top).map(a => a.p)
+  assert.deepEqual(provs.map(p => p.id).sort(), Object.values(BE_PROVINCES).map(([id]) => id).sort())
+  // Arrondissements by province, municipalities by arrondissement, as Statbel counts them (1 January 2025).
+  const ARRS = { VAN: 3, VBR: 2, VWV: 8, VOV: 6, WHT: 7, WLG: 4, VLI: 3, WLX: 5, WNA: 3 }
+  const MUNIS = { 11000: 28, 12000: 12, 13000: 27, 21000: 19, 23000: 33, 24000: 30, 25000: 27, 31000: 10, 32000: 5, 33000: 8, 34000: 12, 35000: 7, 36000: 8,
+    37000: 7, 38000: 5, 41000: 10, 42000: 10, 43000: 6, 44000: 13, 45000: 10, 46000: 6, 51000: 11, 52000: 12, 53000: 13, 55000: 6, 56000: 11, 57000: 12,
+    58000: 4, 61000: 17, 62000: 24, 63000: 29, 64000: 14, 71000: 16, 72000: 12, 73000: 10, 81000: 5, 82000: 7, 83000: 9, 84000: 12, 85000: 10, 91000: 15, 92000: 16, 93000: 7 }
+  const keys = new Set()
+  const munis = new Map(), arrs = new Map()
+  const muniLevel = (key, parent) => {
+    keys.add(key)
+    const list = areasOf(checkLevel(`${key}.json`, { flagOf })).map(a => a.p)
+    assert.equal(list.length, MUNIS[key.slice(5)], `${parent}: its municipalities`)
+    assert.equal(new Set(list.map(m => m.n)).size, list.length, `${parent}: names told apart`)
+    for (const m of list) {
+      assert.match(m.id, /^be\d{5}$/, m.id)
+      assert.notEqual(m.id.slice(4), '000', m.id)
+      assert.equal(m.k, undefined, `${m.n}: the last level`)
+      assert.ok(!munis.has(m.id), m.id)
+      munis.set(m.id, m)
+    }
+  }
+  for (const p of provs) {
+    assert.ok(p.f, `${p.n}: its flag`)
+    assert.equal(p.k, beProvinceKey(p.id), p.n)
+    if (p.k.startsWith('be/m/')) { muniLevel(p.k, p.n); continue }
+    keys.add(p.k)
+    const list = areasOf(checkLevel(`${p.k}.json`, { flagOf })).map(a => a.p)
+    assert.equal(list.length, ARRS[p.id.slice(3)], `${p.n}: its arrondissements`)
+    for (const a of list) {
+      assert.match(a.id, /^be\d{2}000$/, a.id)
+      assert.equal(a.k, `be/m/${a.id.slice(2)}`, a.n)
+      arrs.set(a.id, a)
+      muniLevel(a.k, a.n)
+    }
+  }
+  assert.equal(arrs.size + 2, 43, '41 arrondissements drawn, and Nivelles and Brussels-Capital, each its province or region')
+  assert.equal(munis.size, 565)
+  // Every file below be/ is a level the map reaches, and every level it reaches is there.
+  const files = ['a', 'm'].flatMap(d => fs.readdirSync(path.join(GEO, 'be', d)).map(f => `be/${d}/${f.replace(/\.json$/, '')}`))
+  assert.deepEqual(files.sort(), [...keys].sort())
+  // Official names, in the region's language.
+  for (const [id, n] of [['be11002', 'Antwerpen'], ['be44021', 'Gent'], ['be62063', 'Liège'], ['be52011', 'Charleroi'], ['be63067', 'Sankt Vith'], ['be63023', 'Eupen'],
+    ['be21004', 'Bruxelles / Brussel'], ['be21009', 'Ixelles / Elsene'], ['be21001', 'Anderlecht'], ['be23106', 'Pajottegem'], ['be46030', 'Beveren-Kruibeke-Zwijndrecht'], ['be82039', 'Bastogne']]) assert.equal(munis.get(id)?.n, n, id)
+  for (const [id, n] of [['be24000', 'Arrondissement Leuven'], ['be92000', 'Arrondissement de Namur'], ['be57000', 'Arrondissement de Tournai-Mouscron']]) assert.equal(arrs.get(id)?.n, n, id)
+  // The mergers: Zwijndrecht is East Flanders's now (Beveren-Kruibeke-Zwijndrecht), Brussels is drawn, on both levels.
+  // (In its outline and in none of its holes: Natural Earth's Belgium had Brussels as one.)
+  const inRing = (r, x, y) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c }
+  const inside = (rel, id, lon, lat) => { const [x, y] = equalEarth(lon, lat); return areasOf(geo(rel)).filter(a => a.p.id === id).some(a => a.polys.some(poly => inRing(poly[0], x, y) && !poly.slice(1).some(h => inRing(h, x, y)))) }
+  assert.ok(inside('a1/be.json', 'BE-VOV', 4.33, 51.215), 'Zwijndrecht in East Flanders')
+  assert.ok(inside('be/m/46000.json', 'be46030', 4.33, 51.215), 'in Beveren-Kruibeke-Zwijndrecht')
+  assert.ok(inside('a1/be.json', 'BE-BRU', 4.36, 50.845), 'the Brussels-Capital Region')
+  assert.ok(inside('countries.json', 'be', 4.36, 50.845), 'Brussels in Belgium on the first level')
+  // Every Belgian flag found is on the map.
+  for (const [id, m] of Object.entries(MANIFEST).filter(([id]) => /^be\d/.test(id))) assert.equal((munis.get(id) ?? arrs.get(id))?.f, m.file, `${id} on the map`)
+  // The place card credits Statbel.
+  assert.match(read('src/components/FlagMapScreen.tsx'), /\/\^\(be\\d\|BE-\)\/\.test\(card\.id\) \? \["© Statbel – statistical sectors 2026 · CC BY 4\.0"/)
+})
+
+test("Belgium's flags: each place's own, by its NIS code, checked by eye; never the arms, nor a merged municipality's predecessor's", () => {
+  const be = Object.entries(MANIFEST).filter(([id]) => /^be\d/.test(id))
+  assert.equal(be.length, BE_FLAG_COUNT)
+  for (const [id, m] of be) {
+    assert.equal(m.via, 'NIS code', id)
+    assert.doesNotMatch(decodeURIComponent(m.commons), /File:[^/]*(Wapen|Blason|Armoiries|Wappen|Coat_of_arms)/i, id)
+  }
+  for (const [id, file] of Object.entries(BE_FLAGS)) assert.equal(decodeURIComponent(MANIFEST[id]?.commons ?? ''), 'https://commons.wikimedia.org/wiki/File:' + file.replace(/ /g, '_'), id)
+  // Merged on 1 January 2025: the old municipalities' flags lapsed; only a new one counts.
+  for (const id of ['be71072', 'be37021', 'be37022', 'be44087', 'be82039']) assert.equal(MANIFEST[id], undefined, `${id}: its predecessor's flag on Wikidata`)
+  // Another municipality's flag, the arms on white, a logo (match.mjs → WRONG_FLAG).
+  for (const id of ['be11013', 'be25023', 'be53070', 'be52011', 'be56022', 'be82037']) assert.equal(MANIFEST[id], undefined, id)
+})
+// 505 municipalities with a flag of their own (of 525 Wikidata gives one: 15 dropped in WRONG_FLAG, 5 merged
+// municipalities' predecessors' flags left out: Hasselt, Tielt, Wingene, Lochristi, Bastogne); the arrondissements have none.
+const BE_FLAG_COUNT = 505
+const BE_FLAGS = {
+  be11002: 'Flag of Antwerp (City).svg', be44021: 'Vlag van Gent.svg', be31005: 'Flag of Bruges.svg', be62063: 'LuikVlag.svg',
+  be21004: 'Brussel vlag.svg', be12025: 'Flag of Mechlin.svg', be24062: 'Flag of Leuven.svg', be63023: 'Flagge Eupen.svg',
+  // Merged in 2025, each with its own new flag.
+  be46029: 'Flag of Lokeren.svg', be23106: 'Vlag van Pajottegem.svg', be73111: 'Gemeentevlag Tongeren-Borgloon.webp',
+  // The provinces and the region, by their items' NIS codes.
+  'BE-BRU': 'Flag of the Brussels-Capital Region.svg', 'BE-VBR': 'Flag of Flemish Brabant.svg', 'BE-WBR': 'Drapeau Province BE Brabant Wallon.svg',
+  'BE-WLX': 'Flag of the Province of Luxembourg (Belgium).svg',
+}
+
 /** Whether a point (longitude, latitude) is inside an area's outline, or within
  *  `units` (map units, about 6.4 km each) of it: for an atoll's islets. */
 function near(a, lon, lat, units = 2) {
@@ -2709,6 +2825,7 @@ dataTest('the map loads small: the first level alone, each deeper one on demand'
   for (const f of fs.readdirSync(path.join(GEO, 'pl/g'))) assert.ok(kb(`pl/g/${f}`) < 210, `pl/g/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'co/m'))) assert.ok(kb(`co/m/${f}`) < 250, `co/m/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'ar/d'))) assert.ok(kb(`ar/d/${f}`) < 250, `ar/d/${f}`)
+  for (const d of ['be/a', 'be/m']) for (const f of fs.readdirSync(path.join(GEO, d))) assert.ok(kb(`${d}/${f}`) < 250, `${d}/${f}`)
   // The screen is its own chunk: nothing else imports it or the engine.
   assert.match(read('src/App.tsx'), /const FlagMapScreen = lazy\(\(\) => import\("\.\/components\/FlagMapScreen"\)\)/)
   for (const dir of ['src/components', 'src/ui', 'src/utils', 'src/data']) {
@@ -2773,7 +2890,8 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   assert.ok(ids.includes('at'), 'Austria, below its states')
   assert.ok(ids.includes('co'), 'Colombia, below its departments')
   assert.ok(ids.includes('ar'), 'Argentina, below its provinces')
-  assert.equal(built.index.countries.length, 22)
+  assert.ok(ids.includes('be'), 'Belgium, below its provinces')
+  assert.equal(built.index.countries.length, 23)
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {
@@ -2855,6 +2973,7 @@ test("the map's data: the first level on the app's own site, every deeper level 
     ['a1/tr', 'tr', 'asia'], ['a2/MA-01', 'ma', 'africa-oceania'], ['a1/au', 'au', 'africa-oceania'], ['a2/MH-L', 'mh', 'africa-oceania'],
     ['de/k/09', 'de', 'europe'], ['de/g/09162', 'de', 'europe'], ['gb/d/E', 'gb', 'europe'], ['gb/c/S', 'gb', 'europe'], ['es/m/28', 'es', 'europe'],
     ['fr/c/75', 'fr', 'europe'], ['mx/m/14', 'mx', 'americas'], ['co/m/05', 'co', 'americas'], ['ar/d/06', 'ar', 'americas'],
+    ['a1/be', 'be', 'europe'], ['be/a/VAN', 'be', 'europe'], ['be/m/11000', 'be', 'europe'],
   ]) {
     assert.equal(countryOfLevel(key), country, key)
     assert.equal(regionOfLevel(key), region, key)

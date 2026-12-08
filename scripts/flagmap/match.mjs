@@ -102,6 +102,22 @@ export const usableFile = file => !!file && !EXCLUDED_FILES.has(file) && !NOT_A_
  *  file showed them up): the area's id → the file it must not take. */
 export const WRONG_FLAG = {
   br1300680: 'Flag of Barcelos (Amazonas).svg',  // Boa Vista do Ramos: Barcelos's
+  // Belgian municipalities whose item gives another municipality's flag, the arms on white, or a logo (checked by eye on the review sheet):
+  be11013: 'Flag of Binche.svg',                        // Edegem: Binche's
+  be25023: 'Soignies Belgium.svg',                      // Court-Saint-Étienne: Soignies's
+  be53070: 'Flag of Saint-Gilles-lez-Bruxelles.svg',    // Saint-Ghislain: Saint-Gilles's (Brussels)
+  be23103: 'Wezembeek-Oppem vlag.svg',                  // Wezembeek-Oppem: the arms on white
+  be24109: 'Tremelo vlag.svg',                          // Tremelo: the arms on white
+  be25123: 'Flag of Rebecq.svg',                        // Rebecq: the arms on white
+  be51012: 'Flag of Brugelette.svg',                    // Brugelette: the arms on white
+  be52011: 'Drapeau ville be Charleroi.svg',            // Charleroi: the arms and the Walloon cockerel on white
+  be52012: 'Flag of Châtelet.svg',                      // Châtelet: the arms on white
+  be52074: 'Flag of Aiseau-Presles, Belgium.svg',       // Aiseau-Presles: the name written across it
+  be56022: 'Flag of Erquelinnes.svg',                   // Erquelinnes: a logo
+  be56088: 'Flag of Sivry-Rance.svg',                   // Sivry-Rance: the arms on white
+  be62015: 'Beyne-Heusay vlag.svg',                     // Beyne-Heusay: the arms on white
+  be63061: 'Flagge Raeren.svg',                         // Raeren: the arms on white
+  be82037: 'Flag of Gouvy.svg',                         // Gouvy: the arms and the name on white
   br2707909: 'Bdcoru por reberth.GIF',           // Santa Luzia do Norte: Coruripe's
   br2918100: 'Bandeira de Jarinu.jpg',           // Jeremoabo (Bahia): Jarinu's (São Paulo)
   'PA-EM': 'Flag of Chocó.svg',                  // Panama's Emberá comarca: Colombia's Chocó department
