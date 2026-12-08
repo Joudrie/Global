@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Czech districts and towns",
+    items: [
+      "Every Czech region on Flag Map now opens to its districts, and each district to its towns and villages: 76 districts and 6,256 municipalities, with their official names, from ČÚZK's maps. Prague opens to its 57 city districts, from Praha 1 to Praha-Zbraslav.",
+      "Czech towns and villages very often have flags of their own, and 5,648 of them fly theirs, as do Brno and 56 of Prague's city districts: České Budějovice, Ostrava, Plzeň, Olomouc, Hradec Králové, Znojmo and thousands more.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Codex: Counties & Towns",
     items: [
       "The Codex has a new section, Counties & Towns, between Extinct & Former States and City Flags: every country where Flag Map goes below its states and provinces, by continent, down to its counties, districts, municipalities and towns, in the Codex's usual rows with each place's flag first.",

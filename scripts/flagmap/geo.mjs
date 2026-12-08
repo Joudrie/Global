@@ -737,7 +737,7 @@ if (process.env.FLAGMAP_ONLY === 'ar') {
 // ── Czechia: okresy and obce, and Prague's městské části (ČÚZK's RÚIAN: czechia.mjs) ──
 /** Writes Czechia's two levels (call once a1/cz.json is written: czLevels fits to it). */
 async function writeCzechia() {
-  const { okresyOf, obceOf } = await czLevels({ project, node, hosted })
+  const { okresyOf, obceOf } = await czLevels({ project, node, hosted, budget: BUDGET['cz/o'], detail: 0.7 })
   for (const list of [...okresyOf.values(), ...obceOf.values()]) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
   writeLevel('Czech okresy', 'cz/o', okresyOf, 0.7)
   writeLevel('Czech obce', 'cz/g', obceOf, 0.8)

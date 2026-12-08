@@ -1893,6 +1893,19 @@ const AR_FLAGS = [
   ['46', 'ar46035', 'Chamical', 'Bandera Municipalidad de Chamical.jpg'],
 ]
 
+/** Czech flags checked by eye (the review sheets): [level, id, name, Commons file]. */
+const CZ_FLAGS = [
+  ['cz/o/JM', 'cz3702', 'Brno', 'Flag of Brno.svg'],
+  ['cz/o/PR', 'cz500054', 'Praha 1', 'Flag of Prague 1.svg'],
+  ['cz/g/3405', 'cz554791', 'Plzeň', 'Flag of Plzen.svg'],
+  ['cz/g/3807', 'cz554821', 'Ostrava', 'Flag of Ostrava.svg'],
+  ['cz/g/3805', 'cz500496', 'Olomouc', 'Flag of Olomouc.svg'],
+  ['cz/g/3602', 'cz569810', 'Hradec Králové', 'Flag of Hradec Kralove.svg'],
+  ['cz/g/3301', 'cz544256', 'České Budějovice', 'Flag of Ceske Budejovice.svg'],
+  ['cz/g/3713', 'cz593711', 'Znojmo', 'Vlajka města Znojma.jpg'],
+  ['cz/g/3201', 'cz529303', 'Benešov', 'Flag of Benesov.svg'],
+]
+
 dataTest("Czechia: its 14 kraje, then 76 okresy and Prague's 57 městské části, and 6,256 obce (ČÚZK's RÚIAN), each in the file its key names", () => {
   // Names: an okres as "Okres …", Brno-město (one obec) as its city; two obce of one name in one okres told apart by their delegated office.
   assert.equal(czOkresName('Benešov'), 'Okres Benešov')
@@ -1962,6 +1975,8 @@ dataTest("Czechia: its 14 kraje, then 76 okresy and Prague's 57 městské část
   assert.equal(area('cz/g/3401', 'cz553921').n, 'Mezholezy (Kdyně)')
   assert.equal(area('cz/g/3401', 'cz553930').n, 'Mezholezy (Horšovský Týn)')
   assert.ok(!fs.existsSync(path.join(GEO, 'cz/g/3702.json')), 'Brno: no level below')
+  // Each file small enough to load quickly: a kraj's shows only as many of its obce's flags as fit.
+  for (const dir of ['cz/o', 'cz/g']) for (const f of fs.readdirSync(path.join(GEO, dir))) assert.ok(fs.statSync(path.join(GEO, dir, f)).size < 300 * 1024, `${dir}/${f} under 300 KB`)
   // Flags checked by eye: the towns' own, by their RÚIAN codes; never the arms.
   for (const [file, id, name, flag] of CZ_FLAGS) {
     const p = area(file, id)

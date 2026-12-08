@@ -28,7 +28,11 @@
 # Writes <out dir>/okresy.geojson (props: kod), obce.geojson (props: kod;
 # okres, its okres's code) and momc.geojson (props: kod), in
 # longitude and latitude, to six decimals, unsimplified (geo.mjs simplifies
-# each level for its zoom). Each obec's okres is the one its land lies in,
+# each level for its zoom). And, for a kraj's own file (where its okresy have
+# no flags and their obce's flags show through), the same obce simplified as
+# one coverage, ~250 m, the kraj's outline kept (obce-coarse.geojson), and
+# each okres as the union of its (okresy-coarse.geojson): a thousand obce
+# drawn at full detail would make a kraj's file megabytes. Each obec's okres is the one its land lies in,
 # which is the one RÚIAN names (checked: the build stops if not).
 import json
 import math
@@ -39,6 +43,7 @@ import pyogrio
 import shapely
 from shapely.geometry import shape, mapping
 
+COARSE = 0.003  # degrees (about 250 m): the obce as a kraj's file draws them
 SPECK = 1e-9  # square degrees (about 10 m²): crumbs the cut leaves are dropped
 STEP = 0.002  # degrees (about 200 m): the spacing of border points the Voronoi split goes by
 PRAHA_OKRES, PRAHA_OBEC = '9999', '554782'
@@ -240,3 +245,45 @@ def save(name, areas, fitted, extra=lambda k: {}):
 save('okresy', okresy, fitted_okresy)
 save('obce', obce, fitted_obce, lambda k: {'okres': obce[k]['OKRES_KOD']})
 save('momc', momc, fitted_momc)
+
+# The kraj's file's obce and okresy, coarse (see above): simplified together,
+# so neighbours still meet, and the kraj's outline as it is. The fit leaves
+# neighbours' shared borders a hair apart in places (each cut on its own), so
+# the obce are first remade from the faces their borders, noded together,
+# enclose: a face goes to the obec it lies in (a sliver between two, to the
+# one it overlaps most). Then every border is one line, shared.
+def coverage(gs):
+    lines = shapely.union_all([g.boundary for g in gs])
+    faces = list(shapely.get_parts(shapely.polygonize(shapely.get_parts(lines))))
+    tree = shapely.STRtree(gs)
+    owner = {}
+    for a, b in zip(*tree.query(shapely.point_on_surface(faces), predicate='within')):
+        owner.setdefault(int(a), int(b))
+    parts = {}
+    for i, f in enumerate(faces):
+        if i not in owner:
+            near = tree.query(f, predicate='intersects')
+            if not len(near):
+                continue
+            owner[i] = int(max(near, key=lambda j: shapely.intersection(f, gs[j]).area))
+        parts.setdefault(owner[i], []).append(f)
+    return [shapely.coverage_union_all(parts[i]) if i in parts else gs[i] for i in range(len(gs))]
+
+
+coarse_obce, coarse_okresy = {}, {}
+for kraj in sorted(kraj_shape):
+    if kraj == 'PR':
+        continue
+    keys = sorted(k for k in fitted_obce if kraj_of[obce[k]['OKRES_KOD']] == kraj)
+    clean = coverage([fitted_obce[k] for k in keys])
+    simple = shapely.coverage_simplify(clean, COARSE, simplify_boundary=False)
+    per = {}
+    for k, g in zip(keys, simple):
+        g = polys(g)
+        coarse_obce[k] = g if not g.is_empty else fitted_obce[k]
+        per.setdefault(obce[k]['OKRES_KOD'], []).append(coarse_obce[k])
+    for okres, gs in per.items():
+        coarse_okresy[okres] = polys(shapely.coverage_union_all(gs))
+    print(f'czechia: CZ-{kraj} coarse: {sum(len(shapely.get_coordinates(g)) for g in simple)} points', flush=True)
+save('obce-coarse', obce, coarse_obce, lambda k: {'okres': obce[k]['OKRES_KOD']})
+save('okresy-coarse', okresy, coarse_okresy)

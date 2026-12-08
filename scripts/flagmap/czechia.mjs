@@ -46,6 +46,7 @@ import { feature } from 'topojson-client'
 import shapefile from 'shapefile'
 import { CACHE, GEO_DIR, download, python } from './common.mjs'
 import { buildIndex, qid, MAP_SCALE } from './match.mjs'
+import { fitted, patchesOf } from './topo.mjs'
 
 /** RÚIAN's edition: the state-wide shapefiles as ČÚZK published them on this date. */
 export const CZ_STAND = '2026-12-07'
@@ -223,13 +224,45 @@ export async function czWanted({ sparql }) {
 /** A kraj's level below: "CZ-JC" → "cz/o/JC". */
 export const czKrajKey = iso => `cz/o/${iso.slice(3)}`
 
+/** A kraj's file: its okresy, and through them (they have no flags) as many
+ *  of their obce's flags as its size budget holds, the biggest obce first
+ *  (a kraj has up to 1,144 obce, most with a flag: all of them would be
+ *  megabytes). Drawn from czechia.py's coarse shapes. `budget`, `detail`: the
+ *  level's, as geo.mjs's writeLevel fits it; `flagOf`: its. */
+function fitKraj(okresy, budget, detail, flagOf) {
+  const size = n => {
+    const keep = new Set(flagged.slice(0, n).map(k => k.id))
+    const list = okresy.map(o => ({ ...o, kids: o.all.filter(k => keep.has(k.id)) }))
+    return [JSON.stringify(fitted(budget, list.map(o => o.feature), detail, patchesOf(list), flagOf)).length, list]
+  }
+  const area = n => polysArea(n.feature.geometry)
+  const flagged = okresy.flatMap(o => o.all.filter(k => k.flag)).sort((a, b) => area(b) - area(a) || a.id.localeCompare(b.id))
+  let [bytes, best] = size(flagged.length)
+  if (bytes <= budget * 1024) return best
+  // The most that fit, by halving.
+  let lo = 0, hi = flagged.length
+  best = size(0)[1]
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1
+    const [b, list] = size(mid)
+    if (b <= budget * 1024) { lo = mid; best = list } else hi = mid
+  }
+  return best
+}
+/** A projected (Multi)Polygon's area, its holes left in. */
+function polysArea(g) {
+  const ring = r => { let a = 0; for (let i = 0; i + 1 < r.length; i++) a += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; return Math.abs(a / 2) }
+  return (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).reduce((a, p) => a + ring(p[0]), 0)
+}
+
 /** Czechia's okresy (by kraj: "JC"; Prague's městské části as "PR") and obce
  *  (by okres: "3301") as Flag Map nodes, fitted to the kraje as a1/cz.json
  *  draws them (czechia.py), so call this once a1/cz.json is written.
- *  `project`, `node`, `hosted`: geo.mjs's. An okres that is one obec (Brno)
- *  and a městská část are the last level.
+ *  `project`, `node`, `hosted`: geo.mjs's; `budget`, `detail`: the okresy's
+ *  level's (fitKraj). An okres that is one obec (Brno) and a městská část
+ *  are the last level.
  *  Returns { okresyOf: Map(kraj → nodes), obceOf: Map(okres kod → nodes) }. */
-export async function czLevels({ project, node, hosted }) {
+export async function czLevels({ project, node, hosted, budget = 240, detail = 0.7 }) {
   const files = await czFiles()
   const names = await czNames()
   const work = path.join(CACHE, 'czechia')
@@ -256,15 +289,26 @@ export async function czLevels({ project, node, hosted }) {
     if (!obceOf.has(okres)) obceOf.set(okres, [])
     obceOf.get(okres).push(node(g, hosted(g.properties.id)))
   }
+  // A kraj's file draws its okresy, and their obce showing through, coarse (czechia.py).
+  const coarseOf = new Map() // okres kod → its obce, coarse
+  for (const f of read('obce-coarse')) {
+    const { kod, okres } = f.properties
+    if (names.cities.has(okres)) continue
+    const g = project(f)
+    g.properties = { id: 'cz' + kod, n: names.obce.get(kod) }
+    if (!coarseOf.has(okres)) coarseOf.set(okres, [])
+    coarseOf.get(okres).push(node(g, hosted(g.properties.id)))
+  }
   const okresyOf = new Map() // kraj → okres nodes (Prague's: its městské části)
   const add = (kraj, n) => { if (!okresyOf.has(kraj)) okresyOf.set(kraj, []); okresyOf.get(kraj).push(n) }
-  for (const f of read('okresy')) {
+  for (const f of read('okresy-coarse')) {
     const { kod } = f.properties
     const kids = obceOf.get(kod) ?? []
     const g = project(f)
     g.properties = { id: 'cz' + kod, n: names.okresy.get(kod), ...(kids.length > 1 ? { k: `cz/g/${kod}` } : {}) }
-    add(names.krajOf.get(kod), node(g, hosted(g.properties.id), kids.length > 1 ? kids : []))
+    add(names.krajOf.get(kod), { ...node(g, hosted(g.properties.id)), all: kids.length > 1 ? coarseOf.get(kod) ?? [] : [] })
   }
+  for (const [kraj, list] of okresyOf) okresyOf.set(kraj, fitKraj(list, budget, detail, p => hosted(p.id)).map(({ all, ...n }) => n))
   for (const f of read('momc')) {
     const g = project(f)
     g.properties = { id: 'cz' + f.properties.kod, n: names.momc.get(f.properties.kod) }
