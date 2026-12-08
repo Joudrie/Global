@@ -272,6 +272,10 @@ export const WRONG_FLAG = {
   pl3062: 'POL Konin flag.svg',  // Konin: the arms on white
   pl3064: 'POL Poznań flag.svg',  // Poznań: the arms on white
   pl3206053: 'POL Mieszkowice flag.svg',  // Mieszkowice: the arms with its name, a logo
+  // Portuguese parishes whose item gives no flag of theirs (each checked by eye on the review sheet):
+  pt040252: 'Pt-bgcic1.gif',                     // Izeda, Calvelhe e Paradinha Nova: the three old parishes' arms on white
+  pt110508: 'Flag of Portugal.svg',              // Cascais e Estoril: the national flag
+  pt310106: 'Paul do Mar Flag.gif',              // Paul do Mar: a photograph of the flag
 }
 
 /** An IBGE municipality code as 7 digits ("3550308"), or ''. */
