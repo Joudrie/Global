@@ -303,6 +303,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^es\d{5}$/.test(card.id) ? `INE code ${card.id.slice(2)}`
     : /^at\d{3}$/.test(card.id) ? `Bezirkskennziffer ${card.id.slice(2)}`
     : /^at\d{5}$/.test(card.id) ? `Gemeindekennziffer ${card.id.slice(2)}`
+    : /^cz\d{4}$/.test(card.id) ? `RÚIAN okres code ${card.id.slice(2)}`
+    : /^cz\d{6}$/.test(card.id) ? `RÚIAN code ${card.id.slice(2)}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
     : ["xi", "xd", "xb", "xg", "xj", "xs"].includes(card.id) ? `Flag Map area ${card.id}`
     : /^[a-z]{2}$/.test(card.id) ? `ISO code ${card.id.toUpperCase()}`
@@ -327,6 +329,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // date of the edition (scripts/flagmap/common.mjs → AE_EDITION).
   // Statistik Austria's (CC BY 4.0, Austria's districts and municipalities) the
   // source, as its terms word it (scripts/flagmap/austria.mjs → AT_STAND).
+  // ČÚZK's (CC BY 4.0, Czechia's okresy, obce and Prague's městské části) the
+  // source (scripts/flagmap/czechia.mjs → CZ_STAND).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
   const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
     : ocha ? [`${ocha[0]}${ocha[0].startsWith("OCHA") ? "" : " · OCHA"} · ${ocha[2] ?? "CC BY-IGO"}`, `https://data.humdata.org/dataset/cod-ab-${ocha[1]}`]
@@ -341,6 +345,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^mx\d/.test(card.id) ? ["INEGI, Marco Geoestadístico 2024", "https://www.inegi.org.mx/temas/mg/"]
     : /^fr(\d|2[AB])/.test(card.id) ? ["IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2.0", "https://geoservices.ign.fr/adminexpress"]
     : /^at\d/.test(card.id) ? ["Statistik Austria – data.statistik.gv.at (2026) · CC BY 4.0", "https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_GEM_1"]
+    : /^cz\d/.test(card.id) ? ["ČÚZK – RÚIAN (2026) · CC BY 4.0", "https://cuzk.gov.cz/ruian/RUIAN.aspx"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
     : ["Natural Earth", "https://www.naturalearthdata.com/"]
   return (
