@@ -103,6 +103,10 @@ import { ptWanted, ptOwns } from './portugal.mjs'
 import { germanDistrictName } from './germany.mjs'
 import { mexicanName } from './mexico.mjs'
 import { frDept, frenchNames } from './france.mjs'
+import { ensureWorkData } from './regions.mjs'
+
+// A fresh checkout has only the first level here: the rest comes from the region checkouts (regions.mjs).
+ensureWorkData()
 
 const SPARQL = 'https://query.wikidata.org/sparql'
 // A file bigger than this is downloaded as a PNG (or JPEG) thumbnail this wide.

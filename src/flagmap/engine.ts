@@ -48,6 +48,7 @@ import type { AreaData, Box, LayerData } from "./types"
 import { isMouseWheel, leaveBase, leavesLevel, zoomFloor, WHEEL_GAP } from "./zoom"
 import { hitTest, makeGrid, type Grid } from "./hit"
 import { MAP_SCALE, LAT_MAX, capsMeet, eeInverse, eeScale, mapPoints, mapToSphere, rotate, rotation, pick, turnTo, viewCap, wrap, type View } from "./globe"
+import { levelUrl, flagUrl } from "./dataUrl"
 
 export type Mode = "fill" | "label"
 
@@ -560,15 +561,21 @@ export class FlagMapEngine {
   globeShown() { return this.globeOn }
 
   // ── data ──────────────────────────────────────────────────────────────────
+  /** A level's file: the app's own for the first level, else its region's site (dataUrl.ts). */
   private url(key: string) {
-    return new URL(`${this.base}flagmap/geo/${key}.json`, window.location.href).href
+    return new URL(levelUrl(key, this.base), window.location.href).href
   }
   private load(key: string): Promise<LayerData> {
     let p = this.layers.get(key)
     if (!p) {
       p = new Promise<LayerData>((ok, fail) => {
         const id = this.nextId++
-        this.pending.set(id, { ok, fail })
+        // Each flag from where its level is served (dataUrl.ts → flagUrl), as a full address.
+        const resolve = (layer: LayerData) => {
+          for (const a of [...layer.areas, ...layer.patches]) if (a.flag) a.flag.url = new URL(flagUrl(a.flag.url, key, this.base), window.location.href).href
+          ok(layer)
+        }
+        this.pending.set(id, { ok: resolve, fail })
         this.worker.postMessage({ id, key, url: this.url(key), globe: this.globeOn })
       })
       p.catch(() => this.layers.delete(key))
@@ -649,6 +656,9 @@ export class FlagMapEngine {
     let t = this.texs.get(url)
     if (t) return t
     const img = new Image()
+    // Flags from the region sites (dataUrl.ts) are another origin: GitHub Pages
+    // sends Access-Control-Allow-Origin: *, so asked for with CORS they can go on the GPU.
+    img.crossOrigin = "anonymous"
     img.decoding = "async"
     const entry: Tex = { img: null, tex: null, w: 0, h: 0, failed: false, ready: Promise.resolve(), small: null, used: 0 }
     entry.ready = new Promise<void>(resolve => {
@@ -658,7 +668,7 @@ export class FlagMapEngine {
       }
       img.onerror = () => { entry.failed = true; resolve() }
     })
-    img.src = new URL(this.base + url, window.location.href).href
+    img.src = url
     this.texs.set(url, entry)
     return (t = entry)
   }
@@ -1287,7 +1297,7 @@ export class FlagMapEngine {
     else this.ev.card(this.cardOf(t.area))
   }
   private cardOf(a: AreaData): CardInfo {
-    return { id: a.id, name: a.name, en: a.en, flag: a.flag ? this.base + a.flag.url : null, credit: a.flag?.credit ?? null, aspect: a.flag?.aspect ?? 1.5 }
+    return { id: a.id, name: a.name, en: a.en, flag: a.flag ? a.flag.url : null, credit: a.flag?.credit ?? null, aspect: a.flag?.aspect ?? 1.5 }
   }
   private crumbs(): Crumb[] {
     return this.stack.slice(1).map((l, i) => ({ id: l.parent!.id, name: l.parent!.name, en: l.parent!.en, depth: i + 1 }))

@@ -4,13 +4,15 @@
 // public/flagmap/geo/, and an area's `k` is the file of the level below it,
 // exactly as the map goes down. Only the areas' properties are read, never
 // their shapes. Nothing here is bundled: each level is fetched when its row
-// opens; public/flagmap/codex/ (scripts/flagmap/codex.mjs) has the counts
-// and, for the Codex's search, every place's name.
+// opens, from where Flag Map reads it (dataUrl.ts: a region's own site);
+// public/flagmap/codex/ (scripts/flagmap/codex.mjs), on the app's own site, has
+// the counts and, for the Codex's search, every place's name.
 import type { AreaProps } from "./types"
 import { areaName } from "./names"
 import { lang, t } from "../i18n"
 import type { MegaFlag } from "../data/megaCodex"
 import { normName } from "../utils/pickOnEnter"
+import { levelUrl, flagUrl } from "./dataUrl"
 
 const COMMONS_PAGE = "https://commons.wikimedia.org/wiki/"
 const url = (file: string) => `${import.meta.env.BASE_URL}flagmap/${file}`
@@ -25,13 +27,15 @@ export interface Place {
   kids: string | null
   /** The flag, relative to the site's base, or null: none on record. */
   flag: string | null
+  /** The flag's address: on its level's site (dataUrl.ts → flagUrl), or null. */
+  src: string | null
   aspect: number
   /** Commons page, licence, author. */
   credit: string[] | null
 }
 
-const placeOf = (p: AreaProps): Place => ({
-  id: p.id, name: areaName(p.id, p.n, p.en), official: p.n, kids: p.k ?? null, flag: p.f ?? null, aspect: p.fa ?? 1.5,
+const placeOf = (p: AreaProps, key: string): Place => ({
+  id: p.id, name: areaName(p.id, p.n, p.en), official: p.n, kids: p.k ?? null, flag: p.f ?? null, src: p.f ? flagUrl(p.f, key) : null, aspect: p.fa ?? 1.5,
   credit: p.fc ? [COMMONS_PAGE + p.fc[0], ...p.fc.slice(1)] : null,
 })
 
@@ -45,14 +49,14 @@ function once<V>(cache: Map<string, Promise<V>>, key: string, load: () => Promis
   }
   return p
 }
-const getJson = <V>(file: string): Promise<V> =>
-  fetch(url(file)).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<V> })
+const getJson = <V>(address: string): Promise<V> =>
+  fetch(address).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<V> })
 
 interface Topo { objects: { areas: { geometries: { properties: AreaProps }[] } } }
 const levels = new Map<string, Promise<Place[]>>()
 /** One level of Flag Map's data, in its file's order (a US county's unincorporated rest, `r`, is no place: left out). */
 export function loadLevel(key: string): Promise<Place[]> {
-  return once(levels, key, () => getJson<Topo>(`geo/${key}.json`).then(t => t.objects.areas.geometries.filter(g => !g.properties.r).map(g => placeOf(g.properties))))
+  return once(levels, key, () => getJson<Topo>(levelUrl(key)).then(t => t.objects.areas.geometries.filter(g => !g.properties.r).map(g => placeOf(g.properties, key))))
 }
 
 /** Every list in the Codex: places with a flag first, A–Z by the name shown; then those without, A–Z. */
@@ -71,7 +75,7 @@ export interface TownIndex {
   counts: Record<string, [number, number]>
 }
 const indexes = new Map<string, Promise<TownIndex>>()
-export const loadIndex = () => once(indexes, "index", () => getJson<TownIndex>("codex/index.json"))
+export const loadIndex = () => once(indexes, "index", () => getJson<TownIndex>(url("codex/index.json")))
 
 // ── Search ──
 
@@ -104,10 +108,10 @@ export function townTree(rows: LevelRow[], index: TownIndex): TownTree {
   // Each level's places, and which level is under which place.
   const kidsOf = new Map<string, string>()
   for (const [key, parent, parentId] of rows) if (parent >= 0) kidsOf.set(`${parent}:${parentId}`, key)
-  const places = rows.map(([, , , list], li) => list.map(([id, n, f, en]): Place => ({
-    id, name: areaName(id, n, en), official: n, kids: kidsOf.get(`${li}:${id}`) ?? null,
-    flag: f ? (f.includes("/") ? f : `flagmap/f/${f}`) : null, aspect: 1.5, credit: null,
-  })))
+  const places = rows.map(([key, , , list], li) => list.map(([id, n, f, en]): Place => {
+    const flag = f ? (f.includes("/") ? f : `flagmap/f/${f}`) : null
+    return { id, name: areaName(id, n, en), official: n, kids: kidsOf.get(`${li}:${id}`) ?? null, flag, src: flag && flagUrl(flag, key), aspect: 1.5, credit: null }
+  }))
   const byId = places.map(list => new Map(list.map(p => [p.id, p])))
   const up = new Map<number, { path: string[]; trail: string[] }>()
   const above = (li: number): { path: string[]; trail: string[] } => {
@@ -129,7 +133,7 @@ export function townTree(rows: LevelRow[], index: TownIndex): TownTree {
 }
 const trees = new Map<string, Promise<TownTree>>()
 const loadTree = () => once(trees, "tree", async () => {
-  const [{ levels: rows }, index] = await Promise.all([getJson<{ levels: LevelRow[] }>("codex/search.json"), loadIndex()])
+  const [{ levels: rows }, index] = await Promise.all([getJson<{ levels: LevelRow[] }>(url("codex/search.json")), loadIndex()])
   return townTree(rows, index)
 })
 
@@ -179,7 +183,7 @@ export function withTownFlags(all: MegaFlag[], tree: TownTree, base: string): Me
       if (!title) continue
       urls.add(p.flag)
       titles.add(title.toLowerCase())
-      out.push({ title, url: base + p.flag, fact: t("A local flag from {place}.", { place: trail.join(", ") }) })
+      out.push({ title, url: flagUrl(p.flag, tree.rows[li][0], base), fact: t("A local flag from {place}.", { place: trail.join(", ") }) })
     }
   }
   return out
