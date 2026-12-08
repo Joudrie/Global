@@ -44,6 +44,10 @@
 //     fitted to them as a1/pt.json draws them (Natural Earth's);
 //   - Argentina below its provinces: IGN's departments, partidos and comunas
 //     (argentina.mjs, argentina.py), fitted to its provinces as a1/ar.json draws them;
+//   - Belgium: Statbel's statistical sectors (2026, CC BY 4.0: belgium.mjs,
+//     belgium.py), its provinces, the Brussels-Capital Region, arrondissements
+//     and municipalities each the union of theirs, fitted to Belgium's outline
+//     as a1/be.json draws it (Natural Earth's);
 //   - Japan: MLIT's National Land Numerical Information administrative areas
 //     (N03, 2026, CC BY 4.0: japan.py), its prefectures being the union of
 //     their municipalities;
@@ -113,6 +117,11 @@
 //                        a municipality that is one parish is the last level
 //   ar/d/<PP>.json       one Argentine province's departments, partidos or
 //                        comunas ("ar/d/06": Buenos Aires Province's partidos)
+//   be/a/<XXX>.json      one Belgian province's arrondissements ("be/a/VAN": Antwerp's)
+//   be/m/<NNNNN>.json    one Belgian arrondissement's municipalities, by its NIS
+//                        code ("be/m/11000"; Walloon Brabant's, "be/m/25000", and
+//                        the Brussels-Capital Region's, "be/m/21000", straight
+//                        from the province and the region: belgium.mjs)
 // Each is TopoJSON, simplified for the zoom it's seen at and quantized. Every
 // area carries its id, its name, its flag (scripts/flagmap/flags.json, from
 // flags.mjs), which landmass each of its polygons belongs to (`fg`: match.mjs
@@ -133,7 +142,8 @@
 // ("at31717"); "pl" + a Polish
 // powiat's or gmina's TERYT code ("pl1261", "pl1206022"); "co" + a Colombian municipality's DANE code ("co05001"); "pt" + a Portuguese municipality's or
 // parish's INE code ("pt1106", "pt110658"); "ar" + an Argentine
-// department's INDEC code ("ar06427"). None can meet another.
+// department's INDEC code ("ar06427"); "be" + a Belgian arrondissement's or
+// municipality's NIS code ("be11000", "be11002"). None can meet another.
 // Layers (match.mjs → flagPatches): an area without a flag shows its flagged
 // descendants through it, so each file also has a second object, `patches`:
 // those descendants' shapes and flags, each with `p`, the id of the area it
@@ -172,6 +182,7 @@ import { plLevels, plVoivodeshipKey } from './poland.mjs'
 import { coLevels, coDeptKey } from './colombia.mjs'
 import { ptLevels, ptRegionKey } from './portugal.mjs'
 import { arLevels, arProvKey } from './argentina.mjs'
+import { beLevels, fillBelgium } from './belgium.mjs'
 import { ensureWorkData } from './regions.mjs'
 
 // A fresh checkout has only the first level here: the rest comes from the region checkouts (regions.mjs).
@@ -435,9 +446,9 @@ const byId = (a, b) => a.properties.id.localeCompare(b.properties.id)
 // ── Germany: districts and municipalities (BKG's VG250) ─────────────────────
 // Which states go down to districts: all but Berlin and Hamburg, each one
 // district (and one municipality), the last level (VG250 has no boroughs).
-// (FLAGMAP_ONLY=us, gb, mx, es, fr, at, pl, co or pt: not read; Germany's files stay as they are.)
+// (FLAGMAP_ONLY=us, gb, mx, es, fr, at, pl, co, pt, ar or be: not read; Germany's files stay as they are.)
 const deDistrictCount = new Map() // ISO suffix ("BY") → its districts
-for (const { properties: p } of ['us', 'gb', 'mx', 'es', 'fr', 'at', 'pl', 'co', 'pt', 'ar'].includes(process.env.FLAGMAP_ONLY) ? [] : await readShapefile(path.join(await vg250Dir(), 'VG250_KRS'), false)) {
+for (const { properties: p } of ['us', 'gb', 'mx', 'es', 'fr', 'at', 'pl', 'co', 'pt', 'ar', 'be'].includes(process.env.FLAGMAP_ONLY) ? [] : await readShapefile(path.join(await vg250Dir(), 'VG250_KRS'), false)) {
   if (p.GF !== 4) continue
   const st = DE_STATES[p.SN_L]
   if (!deDistrictCount.has(st)) deDistrictCount.set(st, new Set())
@@ -874,6 +885,44 @@ if (process.env.FLAGMAP_ONLY === 'ar') {
   const v = Object.entries(sizes).filter(([k]) => k.startsWith('ar/d/')).map(([, b]) => b)
   const c = counts['Argentine departments']
   console.log(`Argentine departments: ${v.length} files, ${(v.reduce((a, b) => a + b, 0) / 1024).toFixed(1)} KB (largest ${(Math.max(...v) / 1024).toFixed(1)} KB); ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
+  process.exit(0)
+}
+
+// ── Belgium: provinces, arrondissements and municipalities (Statbel's: belgium.mjs) ──
+// A Belgian province has up to 8 arrondissements (West Flanders), an
+// arrondissement up to 33 municipalities (Halle-Vilvoorde): their files are small.
+Object.assign(BUDGET, { 'be/a': 240, 'be/m': 240 })
+/** Writes Belgium's arrondissements (be/a/<province>) and municipalities
+ *  (be/m/<arrondissement>), then a1/be.json again: the provinces and the
+ *  Brussels-Capital Region as Statbel draws them, fitted to Belgium's outline
+ *  as a1/be.json drew it, each with its key to the level below; and fills the
+ *  hole Natural Earth's units leave where the region is on the first level
+ *  (countries.json). Call once a1/be.json and countries.json are written. */
+async function writeBelgium() {
+  const be = await beLevels({ geoDir: GEO_DIR, project, node, hosted, polysOf, names: (id, n) => names(id, n) })
+  for (const list of [...be.arrsOf.values(), ...be.munisOf.values()]) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
+  for (const n of be.provinces) if (n.flag) flagById.set(n.id, n.flag)
+  writeLevel('Belgian arrondissements', 'be/a', be.arrsOf, 0.8)
+  writeLevel('Belgian municipalities', 'be/m', be.munisOf, 0.8)
+  sizes['a1/be.json'] = write('a1/be.json', fitted(BUDGET.a1, be.provinces.map(n => n.feature), 1.5, patchesOf(be.provinces),
+    p => flagById.get(p.id) ?? null, { floor: true }))
+  const rel = path.join(GEO_DIR, 'countries.json')
+  const world = JSON.parse(fs.readFileSync(rel, 'utf8'))
+  if (fillBelgium(world)) fs.writeFileSync(rel, JSON.stringify(world))
+}
+
+// FLAGMAP_ONLY=be: only Belgium's levels are written again (a1/be, be/), and
+// its outline on the first level filled where Brussels was a hole; every other
+// file stays as it is.
+if (process.env.FLAGMAP_ONLY === 'be') {
+  fs.rmSync(path.join(GEO_DIR, 'be'), { recursive: true, force: true })
+  await writeBelgium()
+  for (const [name, pre] of [['Belgian arrondissements', 'be/a/'], ['Belgian municipalities', 'be/m/']]) {
+    const v = Object.entries(sizes).filter(([k]) => k.startsWith(pre)).map(([, b]) => b)
+    const c = counts[name]
+    console.log(`${name}: ${v.length} files, ${(v.reduce((a, b) => a + b, 0) / 1024).toFixed(1)} KB (largest ${(Math.max(...v) / 1024).toFixed(1)} KB); ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
+  }
+  console.log(`a1/be.json ${(sizes['a1/be.json'] / 1024).toFixed(1)} KB`)
   process.exit(0)
 }
 
@@ -1392,6 +1441,7 @@ writePoland(await polandLevels())
 await writeColombia()
 writePortugal(await portugalLevels())
 await writeArgentina()
+await writeBelgium()
 
 const total = Object.values(sizes).reduce((a, b) => a + b, 0)
 const kb = n => `${(n / 1024).toFixed(1)} KB`
@@ -1408,7 +1458,8 @@ for (const [name, pre] of [['counties', 'c/'], ['towns', 't/'], ['census divisio
   ['German districts', 'de/k/'], ['German municipalities', 'de/g/'], ['Mexican municipalities', 'mx/m/'], ['Spanish municipalities', 'es/m/'], ['French communes', 'fr/c/'],
   ['Austrian districts', 'at/b/'], ['Austrian municipalities', 'at/g/'],
   ['Polish powiaty', 'pl/p/'], ['Polish gminy', 'pl/g/'], ['Colombian municipalities', 'co/m/'],
-  ['Portuguese municipalities', 'pt/m/'], ['Portuguese parishes', 'pt/f/'], ['Argentine departments', 'ar/d/']]) {
+  ['Portuguese municipalities', 'pt/m/'], ['Portuguese parishes', 'pt/f/'], ['Argentine departments', 'ar/d/'],
+  ['Belgian arrondissements', 'be/a/'], ['Belgian municipalities', 'be/m/']]) {
   const c = counts[name]
   console.log(`${name}: ${group(pre)}; ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
 }

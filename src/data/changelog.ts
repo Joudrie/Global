@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Belgium's municipalities",
+    items: [
+      "Every Belgian province on Flag Map now opens to its arrondissements, and each arrondissement to its municipalities: all 565, with their official names, as the mergers of 1 January 2025 left them, drawn from Statbel's maps. Walloon Brabant and the Brussels-Capital Region open straight to their municipalities.",
+      "505 of them fly their own flag, from Antwerpen, Gent, Brugge and Leuven to Liège, Eupen and the 19 municipalities of Brussels, and new ones for Lokeren, Pajottegem and Tongeren-Borgloon after their mergers.",
+      "Brussels is on the map too: the Brussels-Capital Region, missing before, now sits in the middle of Flemish Brabant with its own flag.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Argentina's departments and partidos",
     items: [
       "Every Argentine province on Flag Map now opens to the level below, 527 places in all with their official names, from the maps of Argentina's Instituto Geográfico Nacional: 377 departments, Buenos Aires Province's 135 partidos and the 15 comunas of the city of Buenos Aires.",
