@@ -1,0 +1,90 @@
+{
+ "flags": {
+  "au0001": {
+   "name": "Adelaide",
+   "kind": "municipality",
+   "file": "flagmap/f/0dc9c9f32395e407.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Adelaide.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Villacastrojimeno",
+   "wikidata": "Q5112",
+   "via": "Wikidata (country and name)"
+  },
+  "au0058": {
+   "name": "Brisbane",
+   "kind": "municipality",
+   "file": "flagmap/f/6382ede7f15a4072.webp",
+   "w": 500,
+   "h": 259,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Brisbane.svg",
+   "licence": "Public domain",
+   "author": "Lexicon",
+   "wikidata": "Q34932",
+   "via": "Wikidata (country and name)"
+  },
+  "au0270": {
+   "name": "Launceston",
+   "kind": "municipality",
+   "file": "flagmap/f/608fc816909bc847.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Tasmania_Launceston_City_Flag.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Tsange",
+   "wikidata": "Q339527",
+   "via": "Wikidata (country and name)"
+  },
+  "au0307": {
+   "name": "Melbourne",
+   "kind": "municipality",
+   "file": "flagmap/f/9045919f774c485a.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Melbourne.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Abyssmanx",
+   "wikidata": "Q3141",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Flag of Adelaide.svg": {
+   "title": "File:Flag of Adelaide.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Flag_of_Adelaide.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Villacastrojimeno"
+  },
+  "Flag of Brisbane.svg": {
+   "title": "File:Flag of Brisbane.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Flag_of_Brisbane.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Lexicon"
+  },
+  "Flag of Melbourne.svg": {
+   "title": "File:Flag of Melbourne.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Flag_of_Melbourne.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Abyssmanx"
+  },
+  "Tasmania Launceston City Flag.svg": {
+   "title": "File:Tasmania Launceston City Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Tasmania_Launceston_City_Flag.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Tsange"
+  }
+ }
+}

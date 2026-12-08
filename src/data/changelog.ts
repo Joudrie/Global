@@ -18,6 +18,23 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-12-08",
+    title: "Flag Map: Central America, the Caribbean and Oceania go a level deeper",
+    items: [
+      "Central America on Flag Map now opens from its departments and provinces to the places inside them: Guatemala's 340 municipalities, Honduras's 298, El Salvador's 262 districts, Nicaragua's 153 municipalities, Costa Rica's 83 cantons and Panama's 75 districts. In the Caribbean, Cuba opens to its 167 municipalities, the Dominican Republic to 153 and Haiti to its 42 arrondissements; Suriname to its 62 resorts.",
+      "In Oceania, Australia's states open to their 543 local government areas and New Zealand's regions to their districts and cities, Auckland to its 21 local boards; Papua New Guinea to its 85 districts, Fiji to its 14 provinces, and Micronesia, Vanuatu, Tonga and Palau to their municipalities, area councils, districts and hamlets.",
+      "151 of these fly their own flag: 75 of Costa Rica's cantons, from San José and Cartago to Limón's Talamanca, 20 Guatemalan towns, Quetzaltenango and Huehuetenango among them, 17 in Honduras, San Pedro Sula, Danlí and Juticalpa included, and Bayamo, Santa Clara, Cienfuegos and Trinidad in Cuba. Australia adds Melbourne, Brisbane, Adelaide and Launceston, and New Zealand Hastings.",
+    ],
+  },
+  {
+    date: "2026-12-08",
+    title: "Flag Map: municipalities of the Nordic and Baltic countries",
+    items: [
+      "Sweden, Norway, Denmark, Finland and Estonia on Flag Map now open, county by county or region by region, to their municipalities: Sweden's 290 kommuner, Norway's 357 kommuner (Sámi and Kven names included), Denmark's 98 kommuner, mainland Finland's 292 kunnat and Estonia's 78 omavalitsused, from each country's own statistics or mapping office. Latvia's 119 municipalities open to their 589 parishes and towns.",
+      "Norway's municipalities nearly all fly a banner of their arms, and 305 of them are on the map, from Bergen, Trondheim and Stavanger to Tromsø and Bodø. Estonia has 76, Tallinn, Tartu, Pärnu and Narva among them; Latvia 68, among them Cēsis, Sigulda, Kuldīga and Talsi; Finland 25, from Helsinki and Turku to Tampere, Oulu and Vaasa; Sweden 12, among them Kalmar and Täby; and Denmark 3: Ærø, Horsens and Frederikssund. The rest use only their coat of arms, so they show none.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: districts across Africa",
     items: [
       "36 African countries on Flag Map now open one level further, from their regions, provinces and states to the districts inside them: 3,898 in all, among them Nigeria's 774 local government areas, Kenya's 290 constituencies, Ghana's 260 districts, DR Congo's and Sudan's 188 each, Tanzania's 170 and South Africa's 52 district municipalities.",

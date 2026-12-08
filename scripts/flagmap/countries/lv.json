@@ -1,0 +1,59 @@
+{
+  "country": "lv",
+  "status": "live",
+  "about": "Latvia's 589 parishes (pagasti) and towns (pilsētas) below the 119 municipalities the map draws (those before the 2021 reform; 567 drawn, as 22 of them are a single town or parish): geoBoundaries' LVA ADM2 (the State Land Service's territorial units, CC BY 4.0, 2021), numbered by name, each in the municipality most of its land lies in on the map; flags by name in the country.",
+  "level": {
+    "name": "Latvian parishes and towns",
+    "kind": "municipality",
+    "key": "lv/p/{parent}",
+    "id": "lv{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "LVA",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^LVA?-"
+    },
+    "expect": 567
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q211",
+      "langs": [
+        "lv"
+      ],
+      "strip": "\\s+(pag\\.|pagasts)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {
+      "lv0005": "LVA Ainaži flag.png",
+      "lv0157": "Flag of Ikšķile.svg",
+      "lv0418": "Bandera Saldus.png",
+      "lv0424": "Flag of Saulkrasti.svg"
+    },
+    "wrongWhy": {
+      "lv0005": "the arms and the town's name on a plain field, not a flag",
+      "lv0157": "the arms on white, not a flag",
+      "lv0418": "the flag of Saldus, the town, matched by its name, not of Saldus parish",
+      "lv0424": "the arms on a plain yellow field, not a flag"
+    }
+  },
+  "card": [
+    {
+      "ids": "^lv\\d{4}$",
+      "source": [
+        "geoBoundaries LVA ADM2 – Valsts zemes dienests (adapted) · CC BY 4.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

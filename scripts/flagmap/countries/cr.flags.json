@@ -1,0 +1,1584 @@
+{
+ "flags": {
+  "cr0001": {
+   "name": "Abangares",
+   "kind": "municipality",
+   "file": "flagmap/f/237df90f8e164af1.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_de_Abangares,_Guanacaste,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q2517638",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0002": {
+   "name": "Acosta",
+   "kind": "municipality",
+   "file": "flagmap/f/76832fc3921eb143.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Acosta_(Costa_Rica).svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q1935173",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0004": {
+   "name": "Alajuelita",
+   "kind": "municipality",
+   "file": "flagmap/f/c91b094242af16b5.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_Alajuelita,_San_Jos%C3%A9,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q200703",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0005": {
+   "name": "Alvarado",
+   "kind": "municipality",
+   "file": "flagmap/f/33a8881c2045ea5f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Alvarado_(Costa_Rica).svg",
+   "licence": "Public domain",
+   "author": "Johnny Rotten",
+   "wikidata": "Q2610378",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0006": {
+   "name": "Aserrí",
+   "kind": "municipality",
+   "file": "flagmap/f/4eab68bb94f3ef0b.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_Aserr%C3%AD,_San_Jos%C3%A9,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q1935231",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0007": {
+   "name": "Atenas",
+   "kind": "municipality",
+   "file": "flagmap/f/bdf9a412a0602bd1.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_Atenas,_Alajuela,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q2406261",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0008": {
+   "name": "Bagaces",
+   "kind": "municipality",
+   "file": "flagmap/f/7bae7dfa97e87012.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_de_Bagaces,_Guanacaste,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q647978",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0009": {
+   "name": "Barva",
+   "kind": "municipality",
+   "file": "flagmap/f/50d46dcb83b4991f.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Barva_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q2614093",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0010": {
+   "name": "Belén",
+   "kind": "municipality",
+   "file": "flagmap/f/a2926612cd728f9a.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Bel%C3%A9n_(Costa_Rica).svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q2613791",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0011": {
+   "name": "Buenos Aires",
+   "kind": "municipality",
+   "file": "flagmap/f/2c2417f436ff7e7e.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Buenos_Aires_(Costa_Rica).svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q2669006",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0012": {
+   "name": "Cañas",
+   "kind": "municipality",
+   "file": "flagmap/f/c166f138d4c009b3.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Ca%C3%B1as.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Shadowxfox",
+   "wikidata": "Q2225426",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0013": {
+   "name": "Carrillo",
+   "kind": "municipality",
+   "file": "flagmap/f/675961225b3e9c43.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_de_Carrillo,_Guanacaste,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q2517601",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0014": {
+   "name": "Cartago",
+   "kind": "municipality",
+   "file": "flagmap/f/51366ad94aee91cc.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Cartago_(Costa_Rica).svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Jaume Ollé ( Vectorization: Warddr )",
+   "wikidata": "Q2185499",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0015": {
+   "name": "Corredores",
+   "kind": "municipality",
+   "file": "flagmap/f/a85a0d325839a4ea.webp",
+   "w": 500,
+   "h": 353,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Corredores_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q2610166",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0016": {
+   "name": "Coto Brus",
+   "kind": "municipality",
+   "file": "flagmap/f/e78e6fa5d8e08e5b.webp",
+   "w": 500,
+   "h": 240,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Coto_Brus.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q2610318",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0017": {
+   "name": "Curridabat",
+   "kind": "municipality",
+   "file": "flagmap/f/ce93b27f23d03fe8.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Curridabat.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q1935162",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0018": {
+   "name": "Desamparados",
+   "kind": "municipality",
+   "file": "flagmap/f/c948b0a14cda591f.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Desamparados.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Xinese-v , new version by User:Roqz with coat of arms…",
+   "wikidata": "Q1444404",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0019": {
+   "name": "Dota",
+   "kind": "municipality",
+   "file": "flagmap/f/adca4b0e78601a01.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Canton_de_Dota.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Gunnar Offel",
+   "wikidata": "Q1935243",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0020": {
+   "name": "El Guarco",
+   "kind": "municipality",
+   "file": "flagmap/f/4a0175ed8f0c01dd.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_El_Guarco_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q2614085",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0021": {
+   "name": "Escazú",
+   "kind": "municipality",
+   "file": "flagmap/f/c6aa12ef154ba32b.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_Escaz%C3%BA_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q2221760",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0022": {
+   "name": "Esparza",
+   "kind": "municipality",
+   "file": "flagmap/f/99fc37953fafa0d0.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Esparza.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q2610122",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0023": {
+   "name": "Flores",
+   "kind": "municipality",
+   "file": "flagmap/f/bd84f57647b878ac.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_de_Flores,_Heredia,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q2610307",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0024": {
+   "name": "Garabito",
+   "kind": "municipality",
+   "file": "flagmap/f/403c85cf53338d8b.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Garabito.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q970097",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0026": {
+   "name": "Golfito",
+   "kind": "municipality",
+   "file": "flagmap/f/08fe835df930718d.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_de_Golfito,_Puntarenas,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q2610281",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0027": {
+   "name": "Grecia",
+   "kind": "municipality",
+   "file": "flagmap/f/e4667a947dc535e0.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Grecia_(Costa_Rica).svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Carlos Maroto Vector: Shadowxfox",
+   "wikidata": "Q2594049",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0028": {
+   "name": "Guácimo",
+   "kind": "municipality",
+   "file": "flagmap/f/6dfb7e0e3ed95b77.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Gu%C3%A1cimo_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q609975",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0029": {
+   "name": "Guatuso",
+   "kind": "municipality",
+   "file": "flagmap/f/8e884ad38eaae997.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Guatuso_(Costa_Rica).svg",
+   "licence": "Public domain",
+   "author": "Csavil",
+   "wikidata": "Q1189935",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0030": {
+   "name": "Heredia",
+   "kind": "municipality",
+   "file": "flagmap/f/f0d2973dfb066886.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_cant%C3%B3n_de_Heredia.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q2610288",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0032": {
+   "name": "Jiménez",
+   "kind": "municipality",
+   "file": "flagmap/f/6b27d2780ef9e08e.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_de_Jim%C3%A9nez,_Cartago,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q2610255",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0033": {
+   "name": "La Cruz",
+   "kind": "municipality",
+   "file": "flagmap/f/d5eed2f3e704f5b3.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_de_La_Cruz,_Guanacaste,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q2518042",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0034": {
+   "name": "La Unión",
+   "kind": "municipality",
+   "file": "flagmap/f/e30de7c1756f3a3b.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_La_Uni%C3%B3n_Cartago_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q2610394",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0038": {
+   "name": "Los Chiles",
+   "kind": "municipality",
+   "file": "flagmap/f/fad8f69d0f293bd8.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Los_Chiles.svg",
+   "licence": "Public domain",
+   "author": "Milenioscuro",
+   "wikidata": "Q1189266",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0039": {
+   "name": "Matina",
+   "kind": "municipality",
+   "file": "flagmap/f/a8c68f6fa18490e7.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Matina_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q2669000",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0040": {
+   "name": "Montes de Oca",
+   "kind": "municipality",
+   "file": "flagmap/f/7d181a66ddab033f.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Montes_de_Oca.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q2739710",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0041": {
+   "name": "Montes de Oro",
+   "kind": "municipality",
+   "file": "flagmap/f/4655398ce72f0143.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_de_Montes_de_Oro,_Puntarenas,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q369259",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0042": {
+   "name": "Mora",
+   "kind": "municipality",
+   "file": "flagmap/f/3791a6d3bc1aae51.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Mora.svg",
+   "licence": "Public domain",
+   "wikidata": "Q1935206",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0043": {
+   "name": "Moravia",
+   "kind": "municipality",
+   "file": "flagmap/f/e19cd7d401d2ebfb.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_Moravia,_San_Jos%C3%A9,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Luis Aguilar Rodríguez, 2020. SVG version: Roqz",
+   "wikidata": "Q1935256",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0044": {
+   "name": "Nandayure",
+   "kind": "municipality",
+   "file": "flagmap/f/73237da6bf06cddb.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Nandayure_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q2518031",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0045": {
+   "name": "Naranjo",
+   "kind": "municipality",
+   "file": "flagmap/f/6a332394edbca0a7.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Naranjo_(Costa_Rica).svg",
+   "licence": "Public domain",
+   "author": "Csavil",
+   "wikidata": "Q2544794",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0046": {
+   "name": "Nicoya",
+   "kind": "municipality",
+   "file": "flagmap/f/d0fd08873adc8af8.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Nicoya.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q3656199",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0047": {
+   "name": "Oreamuno",
+   "kind": "municipality",
+   "file": "flagmap/f/bf3608dc8a9d244d.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Oreamuno_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q936794",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0048": {
+   "name": "Orotina",
+   "kind": "municipality",
+   "file": "flagmap/f/38c6213c667a165b.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Orotina_(Costa_Rica).svg",
+   "licence": "Public domain",
+   "author": "Csavil",
+   "wikidata": "Q891356",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0049": {
+   "name": "Osa",
+   "kind": "municipality",
+   "file": "flagmap/f/73ebc22179fd1d3c.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Osa.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q2610114",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0050": {
+   "name": "Palmares",
+   "kind": "municipality",
+   "file": "flagmap/f/69406a1d9f7dca40.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Palmares.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Shamhain",
+   "wikidata": "Q2610139",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0051": {
+   "name": "Paraíso",
+   "kind": "municipality",
+   "file": "flagmap/f/62626e9971713b39.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_de_Para%C3%ADso,_Cartago,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q2618877",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0052": {
+   "name": "Parrita",
+   "kind": "municipality",
+   "file": "flagmap/f/572661dcb3c83b8d.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Parrita_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q2610144",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0053": {
+   "name": "Pérez Zeledón",
+   "kind": "municipality",
+   "file": "flagmap/f/f3c8c64f45ae2250.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_P%C3%A9rez_Zeled%C3%B3n,_San_Jos%C3%A9,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q196254",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0054": {
+   "name": "Poás",
+   "kind": "municipality",
+   "file": "flagmap/f/d5c0e3e3244366d5.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Po%C3%A1s.svg",
+   "licence": "Public domain",
+   "author": "Equesgo16",
+   "wikidata": "Q2610373",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0055": {
+   "name": "Pococí",
+   "kind": "municipality",
+   "file": "flagmap/f/5555d41497279f14.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Pococi.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q1852750",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0058": {
+   "name": "Puriscal",
+   "kind": "municipality",
+   "file": "flagmap/f/02018cd7d8b1d71c.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_Puriscal,_San_Jos%C3%A9,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil Vector: Roqz",
+   "wikidata": "Q196298",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0059": {
+   "name": "Quepos",
+   "kind": "municipality",
+   "file": "flagmap/f/7805f875fe545bf3.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Quepos_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q2610134",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0060": {
+   "name": "Río Cuarto",
+   "kind": "municipality",
+   "file": "flagmap/f/4d3bd6deb8c0a5e3.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_R%C3%ADo_Cuarto_Costa_Rica.svg",
+   "licence": "Public domain",
+   "author": "Roqz",
+   "wikidata": "Q16627164",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0061": {
+   "name": "San Carlos",
+   "kind": "municipality",
+   "file": "flagmap/f/9f4d422820c9791f.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Carlos_(Costa_Rica).svg",
+   "licence": "Public domain",
+   "author": "Shadowxfox",
+   "wikidata": "Q931244",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0062": {
+   "name": "San Isidro",
+   "kind": "municipality",
+   "file": "flagmap/f/99454201726bf3cb.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Isidro_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q2610270",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0063": {
+   "name": "San José",
+   "kind": "municipality",
+   "file": "flagmap/f/cc03fcb7836a7cde.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Jos%C3%A9_(Costa_Rica).svg",
+   "licence": "Public domain",
+   "author": "Connormah",
+   "wikidata": "Q2536213",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0064": {
+   "name": "San Mateo",
+   "kind": "municipality",
+   "file": "flagmap/f/bb1a66e41589c018.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_de_San_Mateo,_Alajuela,_Costa_Rica.svg",
+   "licence": "Public domain",
+   "author": "Roqz",
+   "wikidata": "Q1936056",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0065": {
+   "name": "San Pablo",
+   "kind": "municipality",
+   "file": "flagmap/f/da0287c14869650b.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_de_San_Pablo,_Heredia,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q2610299",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0066": {
+   "name": "San Rafael",
+   "kind": "municipality",
+   "file": "flagmap/f/85f32a8bcb8ad068.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Rafael_(Costa_Rica).svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q587080",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0067": {
+   "name": "San Ramón",
+   "kind": "municipality",
+   "file": "flagmap/f/2fb76607e2118042.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Ram%C3%B3n_(Costa_Rica).svg",
+   "licence": "Public domain",
+   "author": "Milenioscuro",
+   "wikidata": "Q1932227",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0068": {
+   "name": "Santa Ana",
+   "kind": "municipality",
+   "file": "flagmap/f/5dc8233f1625bd78.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_Santa_Ana,_San_Jos%C3%A9,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Crisenlu Vector: Roqz",
+   "wikidata": "Q1935190",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0069": {
+   "name": "Santa Bárbara",
+   "kind": "municipality",
+   "file": "flagmap/f/24a9e71fc97f34a3.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Santa_B%C3%A1rbara_(Costa_Rica).svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q2610157",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0070": {
+   "name": "Santa Cruz",
+   "kind": "municipality",
+   "file": "flagmap/f/593c712f2920ae5f.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Santa_Cruz_(Costa_Rica).svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q2291051",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0071": {
+   "name": "Santo Domingo",
+   "kind": "municipality",
+   "file": "flagmap/f/104f57b09fe71f66.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Santo_Domingo_(Costa_Rica).svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q2405941",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0072": {
+   "name": "Sarapiquí",
+   "kind": "municipality",
+   "file": "flagmap/f/af757653b14bc8bb.webp",
+   "w": 500,
+   "h": 320,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Sarapiqu%C3%AD_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q2610385",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0073": {
+   "name": "Sarchí",
+   "kind": "municipality",
+   "file": "flagmap/f/b8078dd8edd160ac.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Sarch%C3%AD.svg",
+   "licence": "Public domain",
+   "author": "Milenioscuro",
+   "wikidata": "Q2610105",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0074": {
+   "name": "Siquirres",
+   "kind": "municipality",
+   "file": "flagmap/f/77c4ff062bd1b514.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Siquirres.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q930152",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0075": {
+   "name": "Talamanca",
+   "kind": "municipality",
+   "file": "flagmap/f/5743934daf8c6a62.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Cant%C3%B3n_de_Talamanca,_Lim%C3%B3n,_Costa_Rica.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Roqz",
+   "wikidata": "Q2669009",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0076": {
+   "name": "Tarrazú",
+   "kind": "municipality",
+   "file": "flagmap/f/a244c9dafb7c808c.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Tarraz%C3%BA.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q196260",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0077": {
+   "name": "Tibás",
+   "kind": "municipality",
+   "file": "flagmap/f/d7d27ee3857837c7.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Tib%C3%A1s.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Charliecv2",
+   "wikidata": "Q426978",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0078": {
+   "name": "Tilarán",
+   "kind": "municipality",
+   "file": "flagmap/f/ee8e1f8840acc2fa.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Tilar%C3%A1n.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q2517654",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0079": {
+   "name": "Turrialba",
+   "kind": "municipality",
+   "file": "flagmap/f/84122d9b127f9d30.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Turrialba.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q2610150",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0080": {
+   "name": "Turrubares",
+   "kind": "municipality",
+   "file": "flagmap/f/50832473084afaf7.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Turrubares_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q196257",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0081": {
+   "name": "Upala",
+   "kind": "municipality",
+   "file": "flagmap/f/20a93a3eea3165fe.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Upala.svg",
+   "licence": "Public domain",
+   "author": "Milenioscuro",
+   "wikidata": "Q2223674",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0082": {
+   "name": "Vázquez de Coronado",
+   "kind": "municipality",
+   "file": "flagmap/f/a4d6c87c9bf9c4da.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_V%C3%A1zquez_de_Coronado.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Milenioscuro",
+   "wikidata": "Q1935116",
+   "via": "Wikidata (province and name)"
+  },
+  "cr0083": {
+   "name": "Zarcero",
+   "kind": "municipality",
+   "file": "flagmap/f/d42842984dd51ea6.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Zarcero_(Costa_Rica).svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Csavil",
+   "wikidata": "Q12856942",
+   "via": "Wikidata (province and name)"
+  }
+ },
+ "pages": {
+  "Bandera Cantón Alajuelita, San José, Costa Rica.svg": {
+   "title": "File:Bandera Cantón Alajuelita, San José, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Bandera_Cant%C3%B3n_Alajuelita%2C_San_Jos%C3%A9%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón Aserrí, San José, Costa Rica.svg": {
+   "title": "File:Bandera Cantón Aserrí, San José, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Bandera_Cant%C3%B3n_Aserr%C3%AD%2C_San_Jos%C3%A9%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón Atenas, Alajuela, Costa Rica.svg": {
+   "title": "File:Bandera Cantón Atenas, Alajuela, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Bandera_Cant%C3%B3n_Atenas%2C_Alajuela%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón de Abangares, Guanacaste, Costa Rica.svg": {
+   "title": "File:Bandera Cantón de Abangares, Guanacaste, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Bandera_Cant%C3%B3n_de_Abangares%2C_Guanacaste%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón de Bagaces, Guanacaste, Costa Rica.svg": {
+   "title": "File:Bandera Cantón de Bagaces, Guanacaste, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Bandera_Cant%C3%B3n_de_Bagaces%2C_Guanacaste%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón de Carrillo, Guanacaste, Costa Rica.svg": {
+   "title": "File:Bandera Cantón de Carrillo, Guanacaste, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Bandera_Cant%C3%B3n_de_Carrillo%2C_Guanacaste%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Canton de Dota.svg": {
+   "title": "File:Bandera Canton de Dota.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Bandera_Canton_de_Dota.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Gunnar Offel"
+  },
+  "Bandera Cantón de Flores, Heredia, Costa Rica.svg": {
+   "title": "File:Bandera Cantón de Flores, Heredia, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Bandera_Cant%C3%B3n_de_Flores%2C_Heredia%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón de Golfito, Puntarenas, Costa Rica.svg": {
+   "title": "File:Bandera Cantón de Golfito, Puntarenas, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Bandera_Cant%C3%B3n_de_Golfito%2C_Puntarenas%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón de Jiménez, Cartago, Costa Rica.svg": {
+   "title": "File:Bandera Cantón de Jiménez, Cartago, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Bandera_Cant%C3%B3n_de_Jim%C3%A9nez%2C_Cartago%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón de La Cruz, Guanacaste, Costa Rica.svg": {
+   "title": "File:Bandera Cantón de La Cruz, Guanacaste, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Bandera_Cant%C3%B3n_de_La_Cruz%2C_Guanacaste%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón de Montes de Oro, Puntarenas, Costa Rica.svg": {
+   "title": "File:Bandera Cantón de Montes de Oro, Puntarenas, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Bandera_Cant%C3%B3n_de_Montes_de_Oro%2C_Puntarenas%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón de Paraíso, Cartago, Costa Rica.svg": {
+   "title": "File:Bandera Cantón de Paraíso, Cartago, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Bandera_Cant%C3%B3n_de_Para%C3%ADso%2C_Cartago%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón de San Mateo, Alajuela, Costa Rica.svg": {
+   "title": "File:Bandera Cantón de San Mateo, Alajuela, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Bandera_Cant%C3%B3n_de_San_Mateo%2C_Alajuela%2C_Costa_Rica.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón de San Pablo, Heredia, Costa Rica.svg": {
+   "title": "File:Bandera Cantón de San Pablo, Heredia, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Bandera_Cant%C3%B3n_de_San_Pablo%2C_Heredia%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón de Talamanca, Limón, Costa Rica.svg": {
+   "title": "File:Bandera Cantón de Talamanca, Limón, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Bandera_Cant%C3%B3n_de_Talamanca%2C_Lim%C3%B3n%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón Escazú Costa Rica.svg": {
+   "title": "File:Bandera Cantón Escazú Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Bandera_Cant%C3%B3n_Escaz%C3%BA_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón La Unión Cartago Costa Rica.svg": {
+   "title": "File:Bandera Cantón La Unión Cartago Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Bandera_Cant%C3%B3n_La_Uni%C3%B3n_Cartago_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón Moravia, San José, Costa Rica.svg": {
+   "title": "File:Bandera Cantón Moravia, San José, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Bandera_Cant%C3%B3n_Moravia%2C_San_Jos%C3%A9%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Luis Aguilar Rodríguez, 2020. SVG version: Roqz"
+  },
+  "Bandera Cantón Pérez Zeledón, San José, Costa Rica.svg": {
+   "title": "File:Bandera Cantón Pérez Zeledón, San José, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Bandera_Cant%C3%B3n_P%C3%A9rez_Zeled%C3%B3n%2C_San_Jos%C3%A9%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón Puriscal, San José, Costa Rica.svg": {
+   "title": "File:Bandera Cantón Puriscal, San José, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Bandera_Cant%C3%B3n_Puriscal%2C_San_Jos%C3%A9%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Original: Csavil Vector: Roqz"
+  },
+  "Bandera Cantón Río Cuarto Costa Rica.svg": {
+   "title": "File:Bandera Cantón Río Cuarto Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Bandera_Cant%C3%B3n_R%C3%ADo_Cuarto_Costa_Rica.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Roqz"
+  },
+  "Bandera Cantón Santa Ana, San José, Costa Rica.svg": {
+   "title": "File:Bandera Cantón Santa Ana, San José, Costa Rica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Bandera_Cant%C3%B3n_Santa_Ana%2C_San_Jos%C3%A9%2C_Costa_Rica.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Original: Crisenlu Vector: Roqz"
+  },
+  "Bandera de Acosta (Costa Rica).svg": {
+   "title": "File:Bandera de Acosta (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Bandera_de_Acosta_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Alvarado (Costa Rica).svg": {
+   "title": "File:Bandera de Alvarado (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Bandera_de_Alvarado_%28Costa_Rica%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Johnny Rotten"
+  },
+  "Bandera de Barva (Costa Rica).svg": {
+   "title": "File:Bandera de Barva (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Bandera_de_Barva_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Belén (Costa Rica).svg": {
+   "title": "File:Bandera de Belén (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Bandera_de_Bel%C3%A9n_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Buenos Aires (Costa Rica).svg": {
+   "title": "File:Bandera de Buenos Aires (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Bandera_de_Buenos_Aires_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Cañas.svg": {
+   "title": "File:Bandera de Cañas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Bandera_de_Ca%C3%B1as.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Shadowxfox"
+  },
+  "Bandera de Cartago (Costa Rica).svg": {
+   "title": "File:Bandera de Cartago (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Bandera_de_Cartago_%28Costa_Rica%29.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Jaume Ollé ( Vectorization: Warddr )"
+  },
+  "Bandera de Corredores (Costa Rica).svg": {
+   "title": "File:Bandera de Corredores (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Bandera_de_Corredores_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Coto Brus.svg": {
+   "title": "File:Bandera de Coto Brus.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Bandera_de_Coto_Brus.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Curridabat.svg": {
+   "title": "File:Bandera de Curridabat.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Bandera_de_Curridabat.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Desamparados.svg": {
+   "title": "File:Bandera de Desamparados.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Bandera_de_Desamparados.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Xinese-v , new version by User:Roqz with coat of arms taken from File:Escudo del cantón de Desamparados.svg"
+  },
+  "Bandera de El Guarco (Costa Rica).svg": {
+   "title": "File:Bandera de El Guarco (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Bandera_de_El_Guarco_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Esparza.svg": {
+   "title": "File:Bandera de Esparza.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Bandera_de_Esparza.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Garabito.svg": {
+   "title": "File:Bandera de Garabito.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Bandera_de_Garabito.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Grecia (Costa Rica).svg": {
+   "title": "File:Bandera de Grecia (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Bandera_de_Grecia_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Original: Carlos Maroto Vector: Shadowxfox"
+  },
+  "Bandera de Guácimo (Costa Rica).svg": {
+   "title": "File:Bandera de Guácimo (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Bandera_de_Gu%C3%A1cimo_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Guatuso (Costa Rica).svg": {
+   "title": "File:Bandera de Guatuso (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Bandera_de_Guatuso_%28Costa_Rica%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Los Chiles.svg": {
+   "title": "File:Bandera de Los Chiles.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Bandera_de_Los_Chiles.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Matina (Costa Rica).svg": {
+   "title": "File:Bandera de Matina (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Bandera_de_Matina_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Montes de Oca.svg": {
+   "title": "File:Bandera de Montes de Oca.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/Bandera_de_Montes_de_Oca.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Nandayure (Costa Rica).svg": {
+   "title": "File:Bandera de Nandayure (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Bandera_de_Nandayure_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Naranjo (Costa Rica).svg": {
+   "title": "File:Bandera de Naranjo (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Bandera_de_Naranjo_%28Costa_Rica%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Nicoya.svg": {
+   "title": "File:Bandera de Nicoya.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Bandera_de_Nicoya.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Oreamuno (Costa Rica).svg": {
+   "title": "File:Bandera de Oreamuno (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Bandera_de_Oreamuno_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Orotina (Costa Rica).svg": {
+   "title": "File:Bandera de Orotina (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Bandera_de_Orotina_%28Costa_Rica%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Osa.svg": {
+   "title": "File:Bandera de Osa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Bandera_de_Osa.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Palmares.svg": {
+   "title": "File:Bandera de Palmares.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Bandera_de_Palmares.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Shamhain"
+  },
+  "Bandera de Parrita (Costa Rica).svg": {
+   "title": "File:Bandera de Parrita (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Bandera_de_Parrita_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Poás.svg": {
+   "title": "File:Bandera de Poás.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Bandera_de_Po%C3%A1s.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Equesgo16"
+  },
+  "Bandera de Pococi.svg": {
+   "title": "File:Bandera de Pococi.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Bandera_de_Pococi.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Quepos (Costa Rica).svg": {
+   "title": "File:Bandera de Quepos (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Bandera_de_Quepos_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de San Carlos (Costa Rica).svg": {
+   "title": "File:Bandera de San Carlos (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Bandera_de_San_Carlos_%28Costa_Rica%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Shadowxfox"
+  },
+  "Bandera de San Isidro (Costa Rica).svg": {
+   "title": "File:Bandera de San Isidro (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Bandera_de_San_Isidro_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de San José (Costa Rica).svg": {
+   "title": "File:Bandera de San José (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Bandera_de_San_Jos%C3%A9_%28Costa_Rica%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Connormah"
+  },
+  "Bandera de San Rafael (Costa Rica).svg": {
+   "title": "File:Bandera de San Rafael (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Bandera_de_San_Rafael_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de San Ramón (Costa Rica).svg": {
+   "title": "File:Bandera de San Ramón (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Bandera_de_San_Ram%C3%B3n_%28Costa_Rica%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Santa Bárbara (Costa Rica).svg": {
+   "title": "File:Bandera de Santa Bárbara (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Bandera_de_Santa_B%C3%A1rbara_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Santa Cruz (Costa Rica).svg": {
+   "title": "File:Bandera de Santa Cruz (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Bandera_de_Santa_Cruz_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Santo Domingo (Costa Rica).svg": {
+   "title": "File:Bandera de Santo Domingo (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Bandera_de_Santo_Domingo_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Sarapiquí (Costa Rica).svg": {
+   "title": "File:Bandera de Sarapiquí (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Bandera_de_Sarapiqu%C3%AD_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Sarchí.svg": {
+   "title": "File:Bandera de Sarchí.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Bandera_de_Sarch%C3%AD.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Siquirres.svg": {
+   "title": "File:Bandera de Siquirres.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Bandera_de_Siquirres.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Tarrazú.svg": {
+   "title": "File:Bandera de Tarrazú.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Bandera_de_Tarraz%C3%BA.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Tilarán.svg": {
+   "title": "File:Bandera de Tilarán.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Bandera_de_Tilar%C3%A1n.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Turrialba.svg": {
+   "title": "File:Bandera de Turrialba.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Bandera_de_Turrialba.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Turrubares (Costa Rica).svg": {
+   "title": "File:Bandera de Turrubares (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Bandera_de_Turrubares_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera de Upala.svg": {
+   "title": "File:Bandera de Upala.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Bandera_de_Upala.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Vázquez de Coronado.svg": {
+   "title": "File:Bandera de Vázquez de Coronado.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Bandera_de_V%C3%A1zquez_de_Coronado.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera de Zarcero (Costa Rica).svg": {
+   "title": "File:Bandera de Zarcero (Costa Rica).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Bandera_de_Zarcero_%28Costa_Rica%29.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Csavil"
+  },
+  "Bandera del cantón de Heredia.svg": {
+   "title": "File:Bandera del cantón de Heredia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Bandera_del_cant%C3%B3n_de_Heredia.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Milenioscuro"
+  },
+  "Bandera Mora.svg": {
+   "title": "File:Bandera Mora.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Bandera_Mora.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Bandera Tibás.svg": {
+   "title": "File:Bandera Tibás.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Bandera_Tib%C3%A1s.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Charliecv2"
+  }
+ }
+}

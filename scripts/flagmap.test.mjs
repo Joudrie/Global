@@ -2550,12 +2550,13 @@ dataTest("Oceania's divisions: today's, from Natural Earth and OCHA, and a tap d
   for (const [id, code] of Object.entries(OCEANIA_APP_CODE)) if (code) assert.ok(read('src/data/challenges.ts').includes(`code: "${code}"`), `${id}: ${code}`)
 })
 
-dataTest("Australia: its six states and two territories in their flags, the Jervis Bay Territory, and the islands where they belong", () => {
+dataTest("Australia: its six states and two territories in their flags, the Jervis Bay Territory, and the islands where they belong; the states and the Northern Territory open to their local government areas", () => {
   const states = areasOf(checkLevel('a1/au.json', { flagOf: p => MANIFEST[p.id]?.file ?? null }))
   assert.deepEqual(states.map(a => a.p.id).sort(), ['AU-ACT', 'AU-NSW', 'AU-NT', 'AU-QLD', 'AU-SA', 'AU-TAS', 'AU-VIC', 'AU-WA', 'AUS-1932'])
   for (const a of states) {
     if (a.p.id !== 'AUS-1932') assert.ok(a.p.f, `${a.p.n}: in its flag`)
-    assert.equal(a.p.k, undefined, `${a.p.n}: the last level (the LGAs have too few flags)`)
+    // (The ACT is one unincorporated area and Jervis Bay one territory: each its own last level.)
+    assert.equal(a.p.k, ['AU-ACT', 'AUS-1932'].includes(a.p.id) ? undefined : `au/d/${a.p.id.slice(3)}`, `${a.p.n}: its local government areas (countries/au.json)`)
   }
   const at = id => states.find(a => a.p.id === id)
   assert.ok(contains(at('AU-NSW'), 159.08, -31.55), 'Lord Howe Island is New South Wales\'s')
@@ -3004,13 +3005,17 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   assert.ok(ids.includes('ar'), 'Argentina, below its provinces')
   assert.ok(ids.includes('be'), 'Belgium, below its provinces')
   assert.ok(ids.includes('cz'), 'Czechia, below its kraje')
+  assert.ok(['se', 'no', 'dk', 'fi', 'ee', 'lv'].every(id => ids.includes(id)), 'the Nordic and Baltic countries, below their counties, regions and (Latvia) old municipalities')
   // (And 17 of the 36 African countries given geoBoundaries' ADM2 (country.mjs --batch): those with a flag anywhere below them.)
   for (const id of ['ng', 'ke', 'za', 'gh', 'st']) assert.ok(ids.includes(id), id)
   assert.ok(!ids.includes('bf'), 'Burkina Faso: no flags below the country')
-  // (And 16 more in Asia (configs and --batch): Georgia, Indonesia, Malaysia, the Philippines' towns, Korea, Kazakhstan…)
+  // (And Central America, the Caribbean, Suriname and Oceania (countries/<cc>.json): those with a flag anywhere below them, not Haiti, Fiji or Tonga.)
+  assert.ok(['gt', 'hn', 'sv', 'ni', 'cr', 'pa', 'cu', 'do', 'sr', 'au', 'nz', 'pg', 'vu', 'pw', 'fm'].every(id => ids.includes(id)), 'Central America, the Caribbean, Suriname and Oceania, below their first levels')
+  // (And 16 more in Asia (configs and --batch): Georgia, Indonesia, Malaysia, the Philippines' towns, Korea, Kazakhstan…; not Vietnam, with none.)
   for (const id of ['ge', 'id', 'my', 'kr', 'kg']) assert.ok(ids.includes(id), id)
   assert.ok(!ids.includes('vn'), 'Vietnam: no flags below the country')
-  assert.equal(built.index.countries.length, 64, 'with Lithuania (a live config, countries/lt.json), Czechia, the Nordic and Baltic countries, 17 African and 16 more Asian countries')
+  // (95 with what the region sites hold today: South America's and south-eastern Europe's, published from their branches, too.)
+  assert.equal(built.index.countries.length, 95, 'with Lithuania (a live config, countries/lt.json), Czechia, 17 African countries, the Nordic and Baltic countries, 15 in the Americas and Oceania, 16 more in Asia, and those the regions published since')
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {

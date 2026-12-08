@@ -1,0 +1,154 @@
+{
+ "flags": {
+  "sv0010": {
+   "name": "Apopa",
+   "kind": "municipality",
+   "file": "flagmap/f/8274ebc2ea70fe84.webp",
+   "w": 500,
+   "h": 267,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_apopa_el_salvador.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Idea SV",
+   "wikidata": "Q619646",
+   "via": "Wikidata (department and name)"
+  },
+  "sv0013": {
+   "name": "Armenia",
+   "kind": "municipality",
+   "file": "flagmap/f/09bba090dcbe594b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Armenia,_El_Salvador.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "SpinnerLaserzthe2nd",
+   "wikidata": "Q682015",
+   "via": "Wikidata (department and name)"
+  },
+  "sv0017": {
+   "name": "Berlín",
+   "kind": "municipality",
+   "file": "flagmap/f/529aac16abc6d794.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Berl%C3%ADn,_El_Salvador.svg",
+   "licence": "Public domain",
+   "author": "Fred Drews",
+   "wikidata": "Q582242",
+   "via": "Wikidata (department and name)"
+  },
+  "sv0022": {
+   "name": "Candelaria",
+   "kind": "municipality",
+   "file": "flagmap/f/b687fa0a28fb7336.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Candelaria,_El_Salvador.svg",
+   "licence": "Public domain",
+   "author": "Ninane",
+   "wikidata": "Q3655175",
+   "via": "Wikidata (department and name)"
+  },
+  "sv0078": {
+   "name": "Guaymango",
+   "kind": "municipality",
+   "file": "flagmap/f/7c15cf82d78df91d.webp",
+   "w": 500,
+   "h": 299,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_guaymango.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Geekchp",
+   "wikidata": "Q2779410",
+   "via": "Wikidata (department and name)"
+  },
+  "sv0113": {
+   "name": "Monte San Juan",
+   "kind": "municipality",
+   "file": "flagmap/f/fe7762bee93f14d5.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Monte_San_Juan,_El_Salvador.svg",
+   "licence": "Public domain",
+   "author": "Amit6",
+   "wikidata": "Q940585",
+   "via": "Wikidata (department and name)"
+  },
+  "sv0143": {
+   "name": "Pasaquina",
+   "kind": "municipality",
+   "file": "flagmap/f/5388363b6188d46c.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Pasaquina_flag_,_El_Salvador.jpg",
+   "licence": "CC0",
+   "author": "Pupusareawesome",
+   "wikidata": "Q3896916",
+   "via": "Wikidata (department and name)"
+  }
+ },
+ "pages": {
+  "Bandera apopa el salvador.png": {
+   "title": "File:Bandera apopa el salvador.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Bandera_apopa_el_salvador.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Idea SV"
+  },
+  "Bandera de Berlín, El Salvador.svg": {
+   "title": "File:Bandera de Berlín, El Salvador.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Bandera_de_Berl%C3%ADn%2C_El_Salvador.svg",
+   "licences": [
+    "Public domain",
+    "PDM"
+   ],
+   "nonFree": false,
+   "author": "Fred Drews"
+  },
+  "Bandera de guaymango.jpg": {
+   "title": "File:Bandera de guaymango.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Bandera_de_guaymango.jpg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Geekchp"
+  },
+  "Flag of Armenia, El Salvador.svg": {
+   "title": "File:Flag of Armenia, El Salvador.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Flag_of_Armenia%2C_El_Salvador.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "SpinnerLaserzthe2nd"
+  },
+  "Flag of Candelaria, El Salvador.svg": {
+   "title": "File:Flag of Candelaria, El Salvador.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Flag_of_Candelaria%2C_El_Salvador.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ninane"
+  },
+  "Flag of Monte San Juan, El Salvador.svg": {
+   "title": "File:Flag of Monte San Juan, El Salvador.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Flag_of_Monte_San_Juan%2C_El_Salvador.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Amit6"
+  },
+  "Pasaquina flag , El Salvador.jpg": {
+   "title": "File:Pasaquina flag , El Salvador.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Pasaquina_flag_%2C_El_Salvador.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Pupusareawesome"
+  }
+ }
+}

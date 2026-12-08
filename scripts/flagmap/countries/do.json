@@ -1,0 +1,92 @@
+{
+  "country": "do",
+  "status": "live",
+  "about": "The Dominican Republic's municipalities below its 31 provinces and the Distrito Nacional: geoBoundaries' DOM ADM2 (Caribbean GeoPortal; CC BY 4.0, 2020), each in the province most of its land lies in; names (with their accents) and flags by province and name on Wikidata.",
+  "level": {
+    "name": "Dominican municipalities",
+    "kind": "municipality",
+    "key": "do/m/{parent}",
+    "id": "do{code}",
+    "expect": 153,
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "DOM",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "accents": {
+      "strip": "^(Municipio) (de )?",
+      "names": {
+        "0091": "Neiba",
+        "0108": "Quisqueya",
+        "0152": "Tábara Arriba"
+      }
+    },
+    "parent": {
+      "strip": "^DO-?"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q6005581"
+      ],
+      "in": "P131",
+      "lang": "es",
+      "strip": "^(municipio|cant[oó]n|distrito|municipalidad)\\s+(de\\s+)?",
+      "parentItems": {
+        "10": "Q1424401",
+        "11": "Q1323353",
+        "12": "Q1140742",
+        "13": "Q594405",
+        "14": "Q1949656",
+        "15": "Q592624",
+        "16": "Q1352533",
+        "17": "Q1331932",
+        "18": "Q693487",
+        "19": "Q549386",
+        "20": "Q1145487",
+        "21": "Q1366107",
+        "22": "Q2001793",
+        "23": "Q1366119",
+        "24": "Q1836903",
+        "25": "Q1772983",
+        "26": "Q2021942",
+        "27": "Q1774848",
+        "28": "Q1295496",
+        "29": "Q1772745",
+        "30": "Q937217",
+        "31": "Q1424391",
+        "32": "Q1352536",
+        "01": "Q2499228",
+        "02": "Q794239",
+        "03": "Q807079",
+        "04": "Q1137551",
+        "05": "Q1138575",
+        "06": "Q1262745",
+        "07": "Q1137545",
+        "08": "Q1774831",
+        "09": "Q530231"
+      },
+      "unmatched": 35,
+      "via": "Wikidata (province and name)"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^do\\d{4}$",
+      "source": [
+        "geoBoundaries DOM ADM2 – Caribbean GeoPortal, N/A (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

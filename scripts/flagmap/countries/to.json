@@ -1,0 +1,54 @@
+{
+  "country": "to",
+  "status": "live",
+  "about": "TO's 23 ADM2 areas below its first level, from geoBoundaries TON-ADM2-48082658 (Pacific Data Hub; Creative Commons Attribution 4.0 International (CC BY 4.0); 2020), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "to ADM2",
+    "kind": "municipality",
+    "key": "to/d/{parent}",
+    "id": "to{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "TON",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^TO-?",
+      "overrides": {
+        "0013": "02",
+        "0015": "02"
+      }
+    },
+    "expect": 23
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q678",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^to\\d{4}$",
+      "code": "geoBoundaries TON ADM2 area {code}",
+      "source": [
+        "geoBoundaries TON ADM2 – Pacific Data Hub (adapted) · Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

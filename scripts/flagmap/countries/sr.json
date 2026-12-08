@@ -1,0 +1,50 @@
+{
+  "country": "sr",
+  "status": "live",
+  "about": "SR's 62 ADM2 areas below its first level, from geoBoundaries SUR-ADM2-93971198 (geoBoundaries, Wikimedia Commons; Public Domain; 2021), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "sr ADM2",
+    "kind": "municipality",
+    "key": "sr/d/{parent}",
+    "id": "sr{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "SUR",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^SR-?"
+    },
+    "expect": 62
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q730",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^sr\\d{4}$",
+      "code": "geoBoundaries SUR ADM2 area {code}",
+      "source": [
+        "geoBoundaries SUR ADM2 – geoBoundaries, Wikimedia Commons (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "dk",
+  "card": [
+    {
+      "ids": "^dk\\d{3}$",
+      "code": "Municipality code {code}",
+      "source": [
+        "Geodatastyrelsen – DAGI kommuner, via ok-dk/dagi (adapted) · free data terms",
+        "https://github.com/ok-dk/dagi"
+      ]
+    }
+  ]
+}

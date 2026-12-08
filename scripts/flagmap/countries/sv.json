@@ -1,0 +1,104 @@
+{
+  "country": "sv",
+  "status": "live",
+  "about": "El Salvador's 262 districts (its municipalities until 2024) below its 14 departments: geoBoundaries' SLV ADM2 (public domain, 2007), each in the department most of its land lies in; names (with their accents) and flags by department and name on Wikidata (a district's item is in its new municipality, which is in the department).",
+  "level": {
+    "name": "Salvadoran districts",
+    "kind": "municipality",
+    "key": "sv/m/{parent}",
+    "id": "sv{code}",
+    "expect": 262,
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "SLV",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "skip": [
+      "0125",
+      "0126",
+      "0127",
+      "0128",
+      "0129",
+      "0130",
+      "0131",
+      "0132",
+      "0133",
+      "0134"
+    ],
+    "accents": {
+      "strip": "^(Distrito|Municipio) (de )?",
+      "names": {
+        "0004": "Ahuachapán",
+        "0025": "Chalatenango",
+        "0037": "Ilobasco",
+        "0053": "Ciudad Delgado",
+        "0074": "Guacotecti",
+        "0085": "Jerusalén",
+        "0137": "San Juan Opico",
+        "0155": "San Antonio Los Ranchos",
+        "0167": "San Emigdio",
+        "0176": "San Francisco Chinameca",
+        "0179": "San Ignacio",
+        "0185": "San José Cancasque",
+        "0187": "San José Las Flores",
+        "0258": "Tejutepeque"
+      }
+    },
+    "parent": {
+      "strip": "^SV-?"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q127499753"
+      ],
+      "in": "P131/wdt:P131",
+      "lang": "es",
+      "strip": "^(municipio|cant[oó]n|distrito|municipalidad)\\s+(de\\s+)?",
+      "parentItems": {
+        "AH": "Q572993",
+        "CA": "Q914058",
+        "CH": "Q522221",
+        "CU": "Q1130677",
+        "LI": "Q930820",
+        "MO": "Q1122836",
+        "PA": "Q1129788",
+        "SA": "Q671158",
+        "SM": "Q930804",
+        "SO": "Q212540",
+        "SS": "Q1543219",
+        "SV": "Q1130180",
+        "UN": "Q1130688",
+        "US": "Q1122748"
+      },
+      "unmatched": 27,
+      "via": "Wikidata (department and name)"
+    },
+    "wrong": {
+      "sv0215": "Bandera de San Salvador (2021).svg",
+      "sv0246": "Bandera de Suchitoto.svg"
+    },
+    "wrongWhy": {
+      "sv0215": "arms on white",
+      "sv0246": "arms on white"
+    }
+  },
+  "card": [
+    {
+      "ids": "^sv\\d{4}$",
+      "source": [
+        "geoBoundaries SLV ADM2 – geoBoundaries (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}
