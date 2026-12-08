@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Hungary, Slovakia, Croatia, Romania, Bulgaria and Serbia go local",
+    items: [
+      "Six more countries on Flag Map now open to the level below their counties and regions: Hungary's 3,155 towns and villages with Budapest's 23 districts, Slovakia's 2,890 municipalities with the boroughs of Bratislava and Košice, Croatia's 556 towns and municipalities, Romania's 3,179 communes, towns and municipalities with Bucharest's six sectors, Bulgaria's 265 municipalities and Serbia's 168 municipalities and cities.",
+      "4,515 of them fly their own flag: 2,692 in Slovakia, where nearly every village has its swallow-tailed stripes, 739 in Hungary, from Szeged, Debrecen and Székesfehérvár to hundreds of villages, 85 in Bulgaria, 53 in Croatia, from Rijeka and Osijek to most of Istria, 14 in Romania and 10 in Serbia, half of them Belgrade's. Flags that are only the coat of arms on white, or carry the town's name across them, are left out.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Czech districts and towns",
     items: [
       "Every Czech region on Flag Map now opens to its districts, and each district to its towns and villages: 76 districts and 6,256 municipalities, with their official names, from ČÚZK's maps. Prague opens to its 57 city districts, from Praha 1 to Praha-Zbraslav.",

@@ -1,0 +1,319 @@
+{
+ "flags": {
+  "ro0027": {
+   "name": "Alba Iulia",
+   "kind": "municipality",
+   "file": "flagmap/f/eb8b7b6a1e7de292.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:ROU_AB_Alba_Iulia_Flag.png",
+   "licence": "Public domain",
+   "author": "See the article on FOTW about this flag, available via 1",
+   "wikidata": "Q174665",
+   "via": "Wikidata (county and name)"
+  },
+  "ro0081": {
+   "name": "Arad",
+   "kind": "municipality",
+   "file": "flagmap/f/41bcf5976e9ece22.webp",
+   "w": 500,
+   "h": 297,
+   "commons": "https://commons.wikimedia.org/wiki/File:ROU_AR_Arad_Flag.png",
+   "licence": "Public domain",
+   "author": "IM Gale",
+   "wikidata": "Q173591",
+   "via": "Wikidata (county and name)"
+  },
+  "ro0555": {
+   "name": "Câmpulung",
+   "kind": "municipality",
+   "file": "flagmap/f/001a4e902129eeb3.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Steagul_Oficial_Al_Campulungului.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Icykenny36",
+   "wikidata": "Q736296",
+   "via": "Wikidata (county and name)"
+  },
+  "ro0579": {
+   "name": "Carei",
+   "kind": "municipality",
+   "file": "flagmap/f/39c9f09b99c39056.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:ROU_SM_Carei_Flag.svg",
+   "licence": "Public domain",
+   "author": "See the article on FOTW about this flag, available via 1",
+   "wikidata": "Q754725",
+   "via": "Wikidata (county and name)"
+  },
+  "ro0880": {
+   "name": "Cristuru Secuiesc",
+   "kind": "municipality",
+   "file": "flagmap/f/926397a6dd305e5a.webp",
+   "w": 500,
+   "h": 281,
+   "commons": "https://commons.wikimedia.org/wiki/File:ROU_HR_Cristuru_Secuiesc_Flag1.png",
+   "licence": "Public domain",
+   "author": "Mikovari",
+   "wikidata": "Q851056",
+   "via": "Wikidata (county and name)"
+  },
+  "ro1227": {
+   "name": "Gheorgheni",
+   "kind": "municipality",
+   "file": "flagmap/f/b585fcf204928c89.webp",
+   "w": 500,
+   "h": 281,
+   "commons": "https://commons.wikimedia.org/wiki/File:ROU_HR_Gheorgheni_Flag.png",
+   "licence": "Public domain",
+   "author": "Mikovari",
+   "wikidata": "Q754724",
+   "via": "Wikidata (county and name)"
+  },
+  "ro1413": {
+   "name": "Huedin",
+   "kind": "municipality",
+   "file": "flagmap/f/46f48cc5323bc31b.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:ROU_CJ_Huedin_Flag.svg",
+   "licence": "Public domain",
+   "author": "Zscout370 at English Wikipedia",
+   "wikidata": "Q750220",
+   "via": "Wikidata (county and name)"
+  },
+  "ro1735": {
+   "name": "Miercurea Ciuc",
+   "kind": "municipality",
+   "file": "flagmap/f/d282706fa189877d.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:ROU_HR_Miercurea_Ciuc_Flag.svg",
+   "licence": "Public domain",
+   "author": "Flag_of_Miercurea-Ciuc.gif : See the article on FOTW…",
+   "wikidata": "Q193420",
+   "via": "Wikidata (county and name)"
+  },
+  "ro1946": {
+   "name": "Oradea",
+   "kind": "municipality",
+   "file": "flagmap/f/2300faa8f5aa654c.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:ROU_BH_Oradea_Flag.gif",
+   "licence": "Public domain",
+   "author": "See the article on FOTW about this flag, available via 1",
+   "wikidata": "Q93358",
+   "via": "Wikidata (county and name)"
+  },
+  "ro2029": {
+   "name": "Pecica",
+   "kind": "municipality",
+   "file": "flagmap/f/6cd14885074443c9.webp",
+   "w": 500,
+   "h": 331,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pecica.gif",
+   "licence": "Public domain",
+   "author": "Valentin Poposki",
+   "wikidata": "Q276132",
+   "via": "Wikidata (county and name)"
+  },
+  "ro2090": {
+   "name": "Ploiești",
+   "kind": "municipality",
+   "file": "flagmap/f/b030b9989ea64223.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:ROU_PH_Ploiesti_Flag.png",
+   "licence": "Public domain",
+   "author": "Ninane (author of Image:Coa ploiesti ro.gif unknown, see…",
+   "wikidata": "Q179585",
+   "via": "Wikidata (county and name)"
+  },
+  "ro2537": {
+   "name": "Sfântu Gheorghe",
+   "kind": "municipality",
+   "file": "flagmap/f/a75ec1f9c12d523a.webp",
+   "w": 500,
+   "h": 281,
+   "commons": "https://commons.wikimedia.org/wiki/File:ROU_CV_Sfantu_Gheorghe_Flag.png",
+   "licence": "Public domain",
+   "author": "Mikovari",
+   "wikidata": "Q202362",
+   "via": "Wikidata (county and name)"
+  },
+  "ro2742": {
+   "name": "Tălmaciu",
+   "kind": "municipality",
+   "file": "flagmap/f/7d3bb702d9f4b2e5.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Talmesh_before_1918.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Danes Stefan Puiu",
+   "wikidata": "Q679428",
+   "via": "Wikidata (county and name)"
+  },
+  "ro2769": {
+   "name": "Târgu Secuiesc",
+   "kind": "municipality",
+   "file": "flagmap/f/908e42bfbabe1b09.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:ROU_CV_Targu_Secuiesc_Flag.svg",
+   "licence": "Public domain",
+   "author": "Amit6",
+   "wikidata": "Q338066",
+   "via": "Wikidata (county and name)"
+  }
+ },
+ "pages": {
+  "Flag of Pecica.gif": {
+   "title": "File:Flag of Pecica.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Flag_of_Pecica.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Valentin Poposki"
+  },
+  "Flag of Sânmihaiu Român.gif": {
+   "title": "File:Flag of Sânmihaiu Român.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Flag_of_S%C3%A2nmihaiu_Rom%C3%A2n.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Alex Danes"
+  },
+  "Flag of Talmesh before 1918.jpg": {
+   "title": "File:Flag of Talmesh before 1918.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Flag_of_Talmesh_before_1918.jpg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Danes Stefan Puiu"
+  },
+  "ROU AB Alba Iulia Flag.png": {
+   "title": "File:ROU AB Alba Iulia Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/ROU_AB_Alba_Iulia_Flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "See the article on FOTW about this flag, available via 1"
+  },
+  "ROU AR Arad Flag.png": {
+   "title": "File:ROU AR Arad Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/ROU_AR_Arad_Flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "IM Gale"
+  },
+  "ROU BH Oradea Flag.gif": {
+   "title": "File:ROU BH Oradea Flag.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/ROU_BH_Oradea_Flag.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "See the article on FOTW about this flag, available via 1"
+  },
+  "ROU CJ Huedin Flag.svg": {
+   "title": "File:ROU CJ Huedin Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/ROU_CJ_Huedin_Flag.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Zscout370 at English Wikipedia"
+  },
+  "ROU CV Sfantu Gheorghe Flag.png": {
+   "title": "File:ROU CV Sfantu Gheorghe Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/ROU_CV_Sfantu_Gheorghe_Flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mikovari"
+  },
+  "ROU CV Targu Secuiesc Flag.svg": {
+   "title": "File:ROU CV Targu Secuiesc Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/ROU_CV_Targu_Secuiesc_Flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Amit6"
+  },
+  "ROU HR Cristuru Secuiesc Flag1.png": {
+   "title": "File:ROU HR Cristuru Secuiesc Flag1.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/ROU_HR_Cristuru_Secuiesc_Flag1.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mikovari"
+  },
+  "ROU HR Gheorgheni Flag.png": {
+   "title": "File:ROU HR Gheorgheni Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/ROU_HR_Gheorgheni_Flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mikovari"
+  },
+  "ROU HR Miercurea Ciuc Flag.svg": {
+   "title": "File:ROU HR Miercurea Ciuc Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/ROU_HR_Miercurea_Ciuc_Flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Flag_of_Miercurea-Ciuc.gif : See the article on FOTW about this flag, available via 1 derivative work: Gabryel74 ( talk )"
+  },
+  "ROU MS Targu Mures Flag.gif": {
+   "title": "File:ROU MS Targu Mures Flag.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/ROU_MS_Targu_Mures_Flag.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "See the article on FOTW about this flag, available via 1"
+  },
+  "ROU PH Ploiesti Flag.png": {
+   "title": "File:ROU PH Ploiesti Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/ROU_PH_Ploiesti_Flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ninane (author of Image:Coa ploiesti ro.gif unknown, see that file description for more details)"
+  },
+  "ROU SM Carei Flag.svg": {
+   "title": "File:ROU SM Carei Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/ROU_SM_Carei_Flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "See the article on FOTW about this flag, available via 1"
+  },
+  "Steagul Oficial Al Campulungului.png": {
+   "title": "File:Steagul Oficial Al Campulungului.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Steagul_Oficial_Al_Campulungului.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Icykenny36"
+  }
+ }
+}

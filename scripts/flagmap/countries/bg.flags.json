@@ -1,0 +1,1833 @@
+{
+ "flags": {
+  "bgBGS01": {
+   "name": "Aitos",
+   "kind": "municipality",
+   "file": "flagmap/f/284fdaef43488818.webp",
+   "w": 500,
+   "h": 265,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Aytos.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2001782",
+   "via": "EKATTE code"
+  },
+  "bgBGS04": {
+   "name": "Burgas",
+   "kind": "municipality",
+   "file": "flags/wm/bg-burgas-flag.png",
+   "w": 769,
+   "h": 478,
+   "commons": "https://commons.wikimedia.org/wiki/File:BG-Burgas_flag.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "LadyPopular",
+   "wikidata": "Q167807",
+   "via": "EKATTE code"
+  },
+  "bgBGS06": {
+   "name": "Sredets",
+   "kind": "municipality",
+   "file": "flagmap/f/aeba18116c549931.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sredec.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q1500384",
+   "via": "EKATTE code"
+  },
+  "bgBGS08": {
+   "name": "Kameno",
+   "kind": "municipality",
+   "file": "flagmap/f/2dade9cc9854ac3c.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kameno.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2476879",
+   "via": "EKATTE code"
+  },
+  "bgBGS09": {
+   "name": "Karnobat",
+   "kind": "municipality",
+   "file": "flagmap/f/fce16d35aa2b5f66.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Karnobat.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2476853",
+   "via": "EKATTE code"
+  },
+  "bgBGS12": {
+   "name": "Malko Tarnovo",
+   "kind": "municipality",
+   "file": "flagmap/f/c3eb03017190bcab.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Malko_Tarnovo.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2606955",
+   "via": "EKATTE code"
+  },
+  "bgBGS13": {
+   "name": "Tsarevo",
+   "kind": "municipality",
+   "file": "flagmap/f/2dc3deafe3ca9eed.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tzarevo.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2721122",
+   "via": "EKATTE code"
+  },
+  "bgBGS17": {
+   "name": "Pomorie",
+   "kind": "municipality",
+   "file": "flagmap/f/46e200fd05f558f8.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pomorie.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2447996",
+   "via": "EKATTE code"
+  },
+  "bgBGS21": {
+   "name": "Sozopol",
+   "kind": "municipality",
+   "file": "flagmap/f/37547ab9379ac218.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sozopol.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2039413",
+   "via": "EKATTE code"
+  },
+  "bgBGS27": {
+   "name": "Primorsko",
+   "kind": "municipality",
+   "file": "flagmap/f/56524bc1a52311aa.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Primorsko.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2607288",
+   "via": "EKATTE code"
+  },
+  "bgBLG02": {
+   "name": "Belitsa",
+   "kind": "municipality",
+   "file": "flagmap/f/e0733653e9abd280.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Belitsa.gif",
+   "licence": "Public domain",
+   "author": "Ivan Sache",
+   "wikidata": "Q2281436",
+   "via": "EKATTE code"
+  },
+  "bgBLG11": {
+   "name": "Gotse Delchev",
+   "kind": "municipality",
+   "file": "flagmap/f/aee72fe615814139.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gotse_Delchev.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2557228",
+   "via": "EKATTE code"
+  },
+  "bgBLG49": {
+   "name": "Strumiani",
+   "kind": "municipality",
+   "file": "flagmap/f/107de35ad7ff5d21.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Strumyani.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q2722846",
+   "via": "EKATTE code"
+  },
+  "bgBLG53": {
+   "name": "Yakoruda",
+   "kind": "municipality",
+   "file": "flagmap/f/420304d03d980576.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Yakoruda.gif",
+   "licence": "Public domain",
+   "author": "Tomislav Šipek",
+   "wikidata": "Q775710",
+   "via": "EKATTE code"
+  },
+  "bgDOB15": {
+   "name": "Dobrichka",
+   "kind": "municipality",
+   "file": "flagmap/f/90cf2ed8ef2be9c3.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dobrich-Rural.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2561279",
+   "via": "EKATTE code"
+  },
+  "bgDOB17": {
+   "name": "Kavarna",
+   "kind": "municipality",
+   "file": "flagmap/f/9ce34eb82e23eae5.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kavarna.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q965588",
+   "via": "EKATTE code"
+  },
+  "bgDOB27": {
+   "name": "Tervel",
+   "kind": "municipality",
+   "file": "flagmap/f/5057350e35edcbd3.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tervel.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q680608",
+   "via": "EKATTE code"
+  },
+  "bgGAB05": {
+   "name": "Gabrovo",
+   "kind": "municipality",
+   "file": "flags/wm/bg-gabrovo-flag.svg",
+   "w": 707,
+   "h": 429,
+   "commons": "https://commons.wikimedia.org/wiki/File:BG_Gabrovo_flag.svg",
+   "licence": "Public domain",
+   "author": "Brosen",
+   "wikidata": "Q2652942",
+   "via": "EKATTE code"
+  },
+  "bgGAB12": {
+   "name": "Drianovo",
+   "kind": "municipality",
+   "file": "flagmap/f/7184b904ff1f34f1.webp",
+   "w": 500,
+   "h": 265,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dryanovo.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2549061",
+   "via": "EKATTE code"
+  },
+  "bgHKV09": {
+   "name": "Dimitrovgrad",
+   "kind": "municipality",
+   "file": "flagmap/f/4f4cb9fa21c8c02e.webp",
+   "w": 500,
+   "h": 289,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dimitrovgrad.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2606948",
+   "via": "EKATTE code"
+  },
+  "bgHKV18": {
+   "name": "Madzharovo",
+   "kind": "municipality",
+   "file": "flagmap/f/1303edcb415f37c6.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Madzharovo.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2399931",
+   "via": "EKATTE code"
+  },
+  "bgHKV30": {
+   "name": "Stambolovo",
+   "kind": "municipality",
+   "file": "flagmap/f/7cb0508564bacbc0.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stambolovo.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2400143",
+   "via": "EKATTE code"
+  },
+  "bgJAM03": {
+   "name": "Boliarovo",
+   "kind": "municipality",
+   "file": "flagmap/f/2b21a53a9b0d232a.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bolyarovo.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2653282",
+   "via": "EKATTE code"
+  },
+  "bgJAM07": {
+   "name": "Elhovo",
+   "kind": "municipality",
+   "file": "flagmap/f/7af22c7755c8e138.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Elhovo.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2653243",
+   "via": "EKATTE code"
+  },
+  "bgJAM22": {
+   "name": "Straldzha",
+   "kind": "municipality",
+   "file": "flagmap/f/e1920c80897b51c0.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Straldzha.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2454975",
+   "via": "EKATTE code"
+  },
+  "bgJAM26": {
+   "name": "Yambol",
+   "kind": "municipality",
+   "file": "cf/4b1a4321ee313dfc.gif",
+   "w": 324,
+   "h": 216,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Yambol.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q4537624",
+   "via": "EKATTE code"
+  },
+  "bgKNL04": {
+   "name": "Bobov Dol",
+   "kind": "municipality",
+   "file": "flagmap/f/7a20859576f96d08.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bobov_Dol.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2401761",
+   "via": "EKATTE code"
+  },
+  "bgKNL05": {
+   "name": "Boboshevo",
+   "kind": "municipality",
+   "file": "flagmap/f/91960f8308c2c2e1.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bobishevo_Municipality_flag.png",
+   "licence": "CC0",
+   "author": "YoanTaskov1",
+   "wikidata": "Q2401745",
+   "via": "EKATTE code"
+  },
+  "bgKRZ02": {
+   "name": "Ardino",
+   "kind": "municipality",
+   "file": "flagmap/f/8461a67c0d0820bb.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Ardino_Municipality_Flag.png",
+   "licence": "CC0",
+   "author": "YoanTaskov1",
+   "wikidata": "Q3621889",
+   "via": "EKATTE code"
+  },
+  "bgLOV18": {
+   "name": "Lovech",
+   "kind": "municipality",
+   "file": "flagmap/f/691b3586067d85d7.webp",
+   "w": 500,
+   "h": 299,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lovech.svg",
+   "licence": "Public domain",
+   "author": "GaelVector",
+   "wikidata": "Q2596788",
+   "via": "EKATTE code"
+  },
+  "bgLOV19": {
+   "name": "Lukovit",
+   "kind": "municipality",
+   "file": "flagmap/f/01f8288fe375ee49.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:BGR_%D0%9B%D1%83%D0%BA%D0%BE%D0%B2%D0%B8%D1%82_flag.png",
+   "licence": "Public domain",
+   "author": "w:nl:Gebruiker:Brimz",
+   "wikidata": "Q2719438",
+   "via": "EKATTE code"
+  },
+  "bgLOV36": {
+   "name": "Ugarchin",
+   "kind": "municipality",
+   "file": "flagmap/f/7e0f50187f252582.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ugarchin.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2561155",
+   "via": "EKATTE code"
+  },
+  "bgMON24": {
+   "name": "Lom",
+   "kind": "municipality",
+   "file": "flagmap/f/be8129ff0e04d838.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lom_(Bulgaria).gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q288100",
+   "via": "EKATTE code"
+  },
+  "bgMON29": {
+   "name": "Montana",
+   "kind": "municipality",
+   "file": "cf/96bd4446d98c7460.svg",
+   "w": 1000,
+   "h": 600,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Montana,_Bulgaria.svg",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov, Derivative work: HapHaxion",
+   "wikidata": "Q2016122",
+   "via": "EKATTE code"
+  },
+  "bgPAZ19": {
+   "name": "Pazardzik",
+   "kind": "municipality",
+   "file": "flagmap/f/e6811e59697978f3.webp",
+   "w": 500,
+   "h": 310,
+   "commons": "https://commons.wikimedia.org/wiki/File:Pazardzhik_Flag.svg",
+   "licence": "Public domain",
+   "author": "Marin Marinov (1940-2026) Vector: Nannoyani",
+   "wikidata": "Q764056",
+   "via": "EKATTE code"
+  },
+  "bgPAZ24": {
+   "name": "Rakitovo",
+   "kind": "municipality",
+   "file": "flagmap/f/e93a361404a77f54.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rakitovo.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q1749198",
+   "via": "EKATTE code"
+  },
+  "bgPAZ29": {
+   "name": "Septemvri",
+   "kind": "municipality",
+   "file": "flagmap/f/e6feb24b8d705ca5.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Septemvri.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q1749330",
+   "via": "EKATTE code"
+  },
+  "bgPDV23": {
+   "name": "Parvomai",
+   "kind": "municipality",
+   "file": "flagmap/f/7a02b6edfb4dab4e.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Parvomay.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2721288",
+   "via": "EKATTE code"
+  },
+  "bgPDV25": {
+   "name": "Rakovski",
+   "kind": "municipality",
+   "file": "flagmap/f/55663c7d94cade7d.webp",
+   "w": 500,
+   "h": 308,
+   "commons": "https://commons.wikimedia.org/wiki/File:Rakovski-flag.png",
+   "licence": "Public domain",
+   "author": "Rakovski City Council (Общински съвет град Раковски)",
+   "wikidata": "Q1750681",
+   "via": "EKATTE code"
+  },
+  "bgPDV43": {
+   "name": "Sopot",
+   "kind": "municipality",
+   "file": "flagmap/f/22d1bec3c40ba0c5.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sopot.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2219349",
+   "via": "EKATTE code"
+  },
+  "bgPER32": {
+   "name": "Pernik",
+   "kind": "municipality",
+   "file": "flagmap/f/6d5958c5a4d5deb0.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pernik.svg",
+   "licence": "Public domain",
+   "author": "GaelVector",
+   "wikidata": "Q4351615",
+   "via": "EKATTE code"
+  },
+  "bgPER51": {
+   "name": "Tran",
+   "kind": "municipality",
+   "file": "flagmap/f/876bea0f5698c606.webp",
+   "w": 500,
+   "h": 298,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flagoftran.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Bulgarian Government",
+   "wikidata": "Q2404637",
+   "via": "EKATTE code"
+  },
+  "bgPVN24": {
+   "name": "Pleven",
+   "kind": "municipality",
+   "file": "cf/ba56cabe106c3c2b.gif",
+   "w": 360,
+   "h": 216,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pleven.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2657334",
+   "via": "EKATTE code"
+  },
+  "bgRAZ17": {
+   "name": "Loznitsa",
+   "kind": "municipality",
+   "file": "flagmap/f/0fc97137f6f7860a.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Loznitza.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2717061",
+   "via": "EKATTE code"
+  },
+  "bgRAZ26": {
+   "name": "Razgrad",
+   "kind": "municipality",
+   "file": "flags/wm/razgrad-flag.png",
+   "w": 300,
+   "h": 150,
+   "commons": "https://commons.wikimedia.org/wiki/File:Razgrad_flag.png",
+   "licence": "Public domain",
+   "author": "w:nl:Gebruiker:Brimz",
+   "wikidata": "Q2609683",
+   "via": "EKATTE code"
+  },
+  "bgRAZ29": {
+   "name": "Samuil",
+   "kind": "municipality",
+   "file": "flagmap/f/de71d327a4013870.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Samuil.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2609633",
+   "via": "EKATTE code"
+  },
+  "bgRSE05": {
+   "name": "Vetovo",
+   "kind": "municipality",
+   "file": "flagmap/f/0e9f54b5e7fb5eac.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vetovo.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2716767",
+   "via": "EKATTE code"
+  },
+  "bgRSE08": {
+   "name": "Dve Mogili",
+   "kind": "municipality",
+   "file": "flagmap/f/7f58c968e894fca2.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dve_Mogili.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2721034",
+   "via": "EKATTE code"
+  },
+  "bgSFO07": {
+   "name": "Botevgrad",
+   "kind": "municipality",
+   "file": "flagmap/f/76d1711a7dd35f48.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Botevgrad.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q1750337",
+   "via": "EKATTE code"
+  },
+  "bgSFO16": {
+   "name": "Dragoman",
+   "kind": "municipality",
+   "file": "flagmap/f/e04c12a297f2f97d.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dragoman.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2476900",
+   "via": "EKATTE code"
+  },
+  "bgSFO17": {
+   "name": "Elin Pelin",
+   "kind": "municipality",
+   "file": "flagmap/f/a30bc27fb7142595.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_town_of_Elin_Pelin.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Иво Попов",
+   "wikidata": "Q1750672",
+   "via": "EKATTE code"
+  },
+  "bgSFO20": {
+   "name": "Ihtiman",
+   "kind": "municipality",
+   "file": "flagmap/f/2c9b23b5630dab5f.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ihtiman.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q1750675",
+   "via": "EKATTE code"
+  },
+  "bgSFO24": {
+   "name": "Koprivshtitsa",
+   "kind": "municipality",
+   "file": "flagmap/f/bc0e8fda02d379c2.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Koprivshtitsa.gif",
+   "licence": "Public domain",
+   "author": "Борис Пулеков, Stoyan Antonov",
+   "wikidata": "Q4232394",
+   "via": "EKATTE code"
+  },
+  "bgSFO26": {
+   "name": "Kostinbrod",
+   "kind": "municipality",
+   "file": "flagmap/f/d8e5170946eefbd0.webp",
+   "w": 500,
+   "h": 265,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kostinbrod.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q13554376",
+   "via": "EKATTE code"
+  },
+  "bgSFO34": {
+   "name": "Pravets",
+   "kind": "municipality",
+   "file": "flagmap/f/cfb2c2ecb71e1b42.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pravetz.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2012325",
+   "via": "EKATTE code"
+  },
+  "bgSFO59": {
+   "name": "Dolna Bania",
+   "kind": "municipality",
+   "file": "flagmap/f/3a6ad8883b18c266.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dolna_Banya.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q4165080",
+   "via": "EKATTE code"
+  },
+  "bgSHU19": {
+   "name": "Kaspichan",
+   "kind": "municipality",
+   "file": "flagmap/f/8fa40a204252fce0.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kaspichan.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2609637",
+   "via": "EKATTE code"
+  },
+  "bgSHU30": {
+   "name": "Shumen",
+   "kind": "municipality",
+   "file": "cf/268511af5101a10b.svg",
+   "w": 800,
+   "h": 480,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Shumen.svg",
+   "licence": "Public domain",
+   "author": "GaelVector",
+   "wikidata": "Q2219814",
+   "via": "EKATTE code"
+  },
+  "bgSLV16": {
+   "name": "Nova Zagora",
+   "kind": "municipality",
+   "file": "flagmap/f/ee3655584880e650.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nova_Zagora.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q1749545",
+   "via": "EKATTE code"
+  },
+  "bgSLV20": {
+   "name": "Sliven",
+   "kind": "municipality",
+   "file": "flagmap/f/51e4f2e5ae717e0a.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Sliven.jpg",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q4423406",
+   "via": "EKATTE code"
+  },
+  "bgSLV24": {
+   "name": "Tvarditsa",
+   "kind": "municipality",
+   "file": "flagmap/f/3ba8b6c5c24f23d5.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tvarditza.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q1749531",
+   "via": "EKATTE code"
+  },
+  "bgSML02": {
+   "name": "Banite",
+   "kind": "municipality",
+   "file": "flagmap/f/995a20738bfe9bfa.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Banite.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q1890848",
+   "via": "EKATTE code"
+  },
+  "bgSML16": {
+   "name": "Madan",
+   "kind": "municipality",
+   "file": "flagmap/f/20d8ab48e9afc8d9.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Madan.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q1749535",
+   "via": "EKATTE code"
+  },
+  "bgSZR12": {
+   "name": "Kazanlak",
+   "kind": "municipality",
+   "file": "flagmap/f/76420b35e06e9d2e.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kazanlak.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q1750050",
+   "via": "EKATTE code"
+  },
+  "bgSZR27": {
+   "name": "Radnevo",
+   "kind": "municipality",
+   "file": "flagmap/f/48bd87f4ad83df7d.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Radnevo.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q1750036",
+   "via": "EKATTE code"
+  },
+  "bgSZR31": {
+   "name": "Stara Zagora",
+   "kind": "municipality",
+   "file": "flags/wm/flag-of-stara-zagora-obverse.svg",
+   "w": 1000,
+   "h": 667,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stara_Zagora_(obverse).svg",
+   "licence": "Public domain",
+   "author": "Scroch",
+   "wikidata": "Q534046",
+   "via": "EKATTE code"
+  },
+  "bgSZR38": {
+   "name": "Nikolaevo",
+   "kind": "municipality",
+   "file": "flagmap/f/6cdcda08d3341ba2.webp",
+   "w": 500,
+   "h": 265,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nikolaevo.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q535085",
+   "via": "EKATTE code"
+  },
+  "bgTGV02": {
+   "name": "Antonovo",
+   "kind": "municipality",
+   "file": "flagmap/f/c5f449bc8ff9e52b.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Antonovo_municipality.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Пакко",
+   "wikidata": "Q2633034",
+   "via": "EKATTE code"
+  },
+  "bgTGV24": {
+   "name": "Popovo",
+   "kind": "municipality",
+   "file": "flagmap/f/a544e88e7b35d2ba.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Popovo.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q3908413",
+   "via": "EKATTE code"
+  },
+  "bgVAR01": {
+   "name": "Avren",
+   "kind": "municipality",
+   "file": "flagmap/f/b85ed2d545cf08a8.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Avren.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2715453",
+   "via": "EKATTE code"
+  },
+  "bgVAR04": {
+   "name": "Beloslav",
+   "kind": "municipality",
+   "file": "flagmap/f/ec01e41c68332c06.webp",
+   "w": 500,
+   "h": 290,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Beloslav.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2653042",
+   "via": "EKATTE code"
+  },
+  "bgVAR05": {
+   "name": "Byala",
+   "kind": "municipality",
+   "file": "flagmap/f/a313a643a057acc7.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Byala_(Varna_Province).gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2609691",
+   "via": "EKATTE code"
+  },
+  "bgVAR06": {
+   "name": "Varna",
+   "kind": "municipality",
+   "file": "flagmap/f/088f007a57cc12ee.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Varna_flag.png",
+   "licence": "Public domain",
+   "author": "w:nl:Gebruiker:Brimz",
+   "wikidata": "Q748965",
+   "via": "EKATTE code"
+  },
+  "bgVAR09": {
+   "name": "Valchi Dol",
+   "kind": "municipality",
+   "file": "flagmap/f/45b281923d90bfe2.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Valchi_Dol.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q596101",
+   "via": "EKATTE code"
+  },
+  "bgVID15": {
+   "name": "Gramada",
+   "kind": "municipality",
+   "file": "flagmap/f/c3a31b6cbe70d713.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gramada.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2615666",
+   "via": "EKATTE code"
+  },
+  "bgVID16": {
+   "name": "Dimovo",
+   "kind": "municipality",
+   "file": "flagmap/f/7f9aa3cd5d637ce5.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dimovo.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2715394",
+   "via": "EKATTE code"
+  },
+  "bgVRC08": {
+   "name": "Biala Slatina",
+   "kind": "municipality",
+   "file": "flagmap/f/12c78daf8dff590f.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Byala_Slatina.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2015255",
+   "via": "EKATTE code"
+  },
+  "bgVRC10": {
+   "name": "Vratsa",
+   "kind": "municipality",
+   "file": "flagmap/f/681280faa5b380cb.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vratza.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2015244",
+   "via": "EKATTE code"
+  },
+  "bgVRC20": {
+   "name": "Kozlodui",
+   "kind": "municipality",
+   "file": "flagmap/f/d36404ba38e91a5b.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kozloduy.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q1032807",
+   "via": "EKATTE code"
+  },
+  "bgVTR04": {
+   "name": "Veliko Tarnovo",
+   "kind": "municipality",
+   "file": "flagmap/f/cccfd923d301cea9.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Veliko_tarnovo_flag.png",
+   "licence": "Public domain",
+   "author": "w:nl:Gebruiker:Brimz",
+   "wikidata": "Q2991314",
+   "via": "EKATTE code"
+  },
+  "bgVTR06": {
+   "name": "Gorna Oriahovitsa",
+   "kind": "municipality",
+   "file": "flagmap/f/fd12e13ac12fa0cd.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gorna_Oryahovica.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2603553",
+   "via": "EKATTE code"
+  },
+  "bgVTR13": {
+   "name": "Elena",
+   "kind": "municipality",
+   "file": "flagmap/f/a9aa57d72170a7d0.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Elena.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2653757",
+   "via": "EKATTE code"
+  },
+  "bgVTR14": {
+   "name": "Zlataritsa",
+   "kind": "municipality",
+   "file": "flagmap/f/b7f56389952c8829.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Zlataritsa.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2609640",
+   "via": "EKATTE code"
+  },
+  "bgVTR20": {
+   "name": "Liaskovets",
+   "kind": "municipality",
+   "file": "flagmap/f/4fa7335f524b59e0.webp",
+   "w": 500,
+   "h": 297,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lyaskovets.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q2609666",
+   "via": "EKATTE code"
+  },
+  "bgVTR28": {
+   "name": "Svishtov",
+   "kind": "municipality",
+   "file": "flagmap/f/8fbfc20b2e2e4067.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Svishtov.gif",
+   "licence": "Public domain",
+   "author": "Stoyan Antonov",
+   "wikidata": "Q600639",
+   "via": "EKATTE code"
+  }
+ },
+ "pages": {
+  "Ardino Municipality Flag.png": {
+   "title": "File:Ardino Municipality Flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Ardino_Municipality_Flag.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "YoanTaskov1"
+  },
+  "BG Gabrovo flag.svg": {
+   "title": "File:BG Gabrovo flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/BG_Gabrovo_flag.svg",
+   "licences": [
+    "Public domain",
+    "GFDL",
+    "CC BY-SA 3.0",
+    "CC BY 2.5"
+   ],
+   "nonFree": false,
+   "author": "Brosen"
+  },
+  "BG-Burgas flag.png": {
+   "title": "File:BG-Burgas flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/BG-Burgas_flag.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "LadyPopular"
+  },
+  "BGR Луковит flag.png": {
+   "title": "File:BGR Луковит flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/BGR_%D0%9B%D1%83%D0%BA%D0%BE%D0%B2%D0%B8%D1%82_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "w:nl:Gebruiker:Brimz"
+  },
+  "Bobishevo Municipality flag.png": {
+   "title": "File:Bobishevo Municipality flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Bobishevo_Municipality_flag.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "YoanTaskov1"
+  },
+  "Flag na Toshevo.jpg": {
+   "title": "File:Flag na Toshevo.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Flag_na_Toshevo.jpg",
+   "licences": [
+    "CC BY 3.0"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Antonovo municipality.png": {
+   "title": "File:Flag of Antonovo municipality.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Flag_of_Antonovo_municipality.png",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Пакко"
+  },
+  "Flag of Avren.gif": {
+   "title": "File:Flag of Avren.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Flag_of_Avren.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Aytos.gif": {
+   "title": "File:Flag of Aytos.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Flag_of_Aytos.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Banite.gif": {
+   "title": "File:Flag of Banite.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Flag_of_Banite.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Belitsa.gif": {
+   "title": "File:Flag of Belitsa.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Flag_of_Belitsa.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ivan Sache"
+  },
+  "Flag of Beloslav.gif": {
+   "title": "File:Flag of Beloslav.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Flag_of_Beloslav.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Bobov Dol.gif": {
+   "title": "File:Flag of Bobov Dol.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Flag_of_Bobov_Dol.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Bolyarovo.gif": {
+   "title": "File:Flag of Bolyarovo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Flag_of_Bolyarovo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Botevgrad.gif": {
+   "title": "File:Flag of Botevgrad.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Flag_of_Botevgrad.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Byala (Varna Province).gif": {
+   "title": "File:Flag of Byala (Varna Province).gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Flag_of_Byala_%28Varna_Province%29.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Byala Slatina.gif": {
+   "title": "File:Flag of Byala Slatina.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Flag_of_Byala_Slatina.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Dimitrovgrad.gif": {
+   "title": "File:Flag of Dimitrovgrad.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Flag_of_Dimitrovgrad.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Dimovo.gif": {
+   "title": "File:Flag of Dimovo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Flag_of_Dimovo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Dobrich-Rural.gif": {
+   "title": "File:Flag of Dobrich-Rural.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/Flag_of_Dobrich-Rural.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Dolna Banya.gif": {
+   "title": "File:Flag of Dolna Banya.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Flag_of_Dolna_Banya.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Dragoman.gif": {
+   "title": "File:Flag of Dragoman.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Flag_of_Dragoman.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Dryanovo.gif": {
+   "title": "File:Flag of Dryanovo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Flag_of_Dryanovo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Dve Mogili.gif": {
+   "title": "File:Flag of Dve Mogili.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Flag_of_Dve_Mogili.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Elena.gif": {
+   "title": "File:Flag of Elena.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Flag_of_Elena.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Elhovo.gif": {
+   "title": "File:Flag of Elhovo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Flag_of_Elhovo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Glavinitsa.gif": {
+   "title": "File:Flag of Glavinitsa.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Flag_of_Glavinitsa.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Gorna Oryahovica.gif": {
+   "title": "File:Flag of Gorna Oryahovica.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Flag_of_Gorna_Oryahovica.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Gotse Delchev.gif": {
+   "title": "File:Flag of Gotse Delchev.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Flag_of_Gotse_Delchev.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Gramada.gif": {
+   "title": "File:Flag of Gramada.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Flag_of_Gramada.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Ihtiman.gif": {
+   "title": "File:Flag of Ihtiman.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Flag_of_Ihtiman.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Kameno.gif": {
+   "title": "File:Flag of Kameno.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Flag_of_Kameno.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Karnobat.gif": {
+   "title": "File:Flag of Karnobat.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Flag_of_Karnobat.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Kaspichan.gif": {
+   "title": "File:Flag of Kaspichan.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Flag_of_Kaspichan.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Kavarna.gif": {
+   "title": "File:Flag of Kavarna.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Flag_of_Kavarna.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Kazanlak.gif": {
+   "title": "File:Flag of Kazanlak.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Flag_of_Kazanlak.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Koprivshtitsa.gif": {
+   "title": "File:Flag of Koprivshtitsa.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Flag_of_Koprivshtitsa.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Борис Пулеков, Stoyan Antonov"
+  },
+  "Flag of Kostinbrod.gif": {
+   "title": "File:Flag of Kostinbrod.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Flag_of_Kostinbrod.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Kozloduy.gif": {
+   "title": "File:Flag of Kozloduy.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Flag_of_Kozloduy.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Lom (Bulgaria).gif": {
+   "title": "File:Flag of Lom (Bulgaria).gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Flag_of_Lom_%28Bulgaria%29.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Lovech.svg": {
+   "title": "File:Flag of Lovech.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Flag_of_Lovech.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "GaelVector"
+  },
+  "Flag of Loznitza.gif": {
+   "title": "File:Flag of Loznitza.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Flag_of_Loznitza.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Lyaskovets.gif": {
+   "title": "File:Flag of Lyaskovets.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Flag_of_Lyaskovets.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Madan.gif": {
+   "title": "File:Flag of Madan.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Flag_of_Madan.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Madzharovo.gif": {
+   "title": "File:Flag of Madzharovo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Flag_of_Madzharovo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Malko Tarnovo.gif": {
+   "title": "File:Flag of Malko Tarnovo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Flag_of_Malko_Tarnovo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Mezdra.png": {
+   "title": "File:Flag of Mezdra.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Flag_of_Mezdra.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Пакко"
+  },
+  "Flag of Montana, Bulgaria.svg": {
+   "title": "File:Flag of Montana, Bulgaria.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Flag_of_Montana%2C_Bulgaria.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original: Stoyan Antonov, Derivative work: HapHaxion"
+  },
+  "Flag of Nikolaevo.gif": {
+   "title": "File:Flag of Nikolaevo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Flag_of_Nikolaevo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Nova Zagora.gif": {
+   "title": "File:Flag of Nova Zagora.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Flag_of_Nova_Zagora.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Parvomay.gif": {
+   "title": "File:Flag of Parvomay.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Flag_of_Parvomay.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Pernik.svg": {
+   "title": "File:Flag of Pernik.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Flag_of_Pernik.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "GaelVector"
+  },
+  "Flag of Pleven.gif": {
+   "title": "File:Flag of Pleven.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Flag_of_Pleven.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Pomorie.gif": {
+   "title": "File:Flag of Pomorie.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Flag_of_Pomorie.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Popovo.gif": {
+   "title": "File:Flag of Popovo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Flag_of_Popovo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Pravetz.gif": {
+   "title": "File:Flag of Pravetz.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Flag_of_Pravetz.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Primorsko.gif": {
+   "title": "File:Flag of Primorsko.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Flag_of_Primorsko.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Radnevo.gif": {
+   "title": "File:Flag of Radnevo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Flag_of_Radnevo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Rakitovo.gif": {
+   "title": "File:Flag of Rakitovo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Flag_of_Rakitovo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Samuil.gif": {
+   "title": "File:Flag of Samuil.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Flag_of_Samuil.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Septemvri.gif": {
+   "title": "File:Flag of Septemvri.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Flag_of_Septemvri.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Shumen.svg": {
+   "title": "File:Flag of Shumen.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Flag_of_Shumen.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "GaelVector"
+  },
+  "Flag of Sopot.gif": {
+   "title": "File:Flag of Sopot.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Flag_of_Sopot.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Sozopol.gif": {
+   "title": "File:Flag of Sozopol.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Flag_of_Sozopol.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Sredec.gif": {
+   "title": "File:Flag of Sredec.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Flag_of_Sredec.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Stambolovo.gif": {
+   "title": "File:Flag of Stambolovo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Flag_of_Stambolovo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Stara Zagora (obverse).svg": {
+   "title": "File:Flag of Stara Zagora (obverse).svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Flag_of_Stara_Zagora_%28obverse%29.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Scroch"
+  },
+  "Flag of Straldzha.gif": {
+   "title": "File:Flag of Straldzha.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Straldzha.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Strumyani.gif": {
+   "title": "File:Flag of Strumyani.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Flag_of_Strumyani.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Svishtov.gif": {
+   "title": "File:Flag of Svishtov.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Flag_of_Svishtov.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Tervel.gif": {
+   "title": "File:Flag of Tervel.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/78/Flag_of_Tervel.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of town of Elin Pelin.png": {
+   "title": "File:Flag of town of Elin Pelin.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Flag_of_town_of_Elin_Pelin.png",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "Иво Попов"
+  },
+  "Flag of Tvarditza.gif": {
+   "title": "File:Flag of Tvarditza.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Flag_of_Tvarditza.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Tzarevo.gif": {
+   "title": "File:Flag of Tzarevo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Flag_of_Tzarevo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Ugarchin.gif": {
+   "title": "File:Flag of Ugarchin.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Flag_of_Ugarchin.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Valchi Dol.gif": {
+   "title": "File:Flag of Valchi Dol.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Flag_of_Valchi_Dol.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Vetovo.gif": {
+   "title": "File:Flag of Vetovo.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Flag_of_Vetovo.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Vratza.gif": {
+   "title": "File:Flag of Vratza.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Flag_of_Vratza.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Yakoruda.gif": {
+   "title": "File:Flag of Yakoruda.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Flag_of_Yakoruda.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomislav Šipek"
+  },
+  "Flag of Yambol.gif": {
+   "title": "File:Flag of Yambol.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Flag_of_Yambol.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flag of Zlataritsa.gif": {
+   "title": "File:Flag of Zlataritsa.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Flag_of_Zlataritsa.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Flagoftran.png": {
+   "title": "File:Flagoftran.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Flagoftran.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Bulgarian Government"
+  },
+  "Kyustendil-coat-of-arms.svg": {
+   "title": "File:Kyustendil-coat-of-arms.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Kyustendil-coat-of-arms.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "en:User:Cameltrader"
+  },
+  "Pazardzhik Flag.svg": {
+   "title": "File:Pazardzhik Flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Pazardzhik_Flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original: Marin Marinov (1940-2026) Vector: Nannoyani"
+  },
+  "Rakovski-flag.png": {
+   "title": "File:Rakovski-flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Rakovski-flag.png",
+   "licences": [
+    "Public domain",
+    "Copyrighted free use"
+   ],
+   "nonFree": false,
+   "author": "Rakovski City Council (Общински съвет град Раковски)"
+  },
+  "Razgrad flag.png": {
+   "title": "File:Razgrad flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Razgrad_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "w:nl:Gebruiker:Brimz"
+  },
+  "Sliven.jpg": {
+   "title": "File:Sliven.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Sliven.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Stoyan Antonov"
+  },
+  "Varna flag.png": {
+   "title": "File:Varna flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Varna_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "w:nl:Gebruiker:Brimz"
+  },
+  "Veliko tarnovo flag.png": {
+   "title": "File:Veliko tarnovo flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Veliko_tarnovo_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "w:nl:Gebruiker:Brimz"
+  }
+ }
+}

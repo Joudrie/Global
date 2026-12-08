@@ -1,0 +1,13 @@
+{
+  "country": "hr",
+  "card": [
+    {
+      "ids": "^hr\\d{7}$",
+      "code": "Municipality code {code}",
+      "source": [
+        "State Geodetic Administration of Croatia, via OCHA COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-hrv"
+      ]
+    }
+  ]
+}

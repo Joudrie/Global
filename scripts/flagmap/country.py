@@ -78,11 +78,15 @@ def fit_level(members_file, parents_file, options_file, out_file):
     print(f'country: {len(areas)} areas from the source', flush=True)
 
     # Where the source gives no parent: the parent most of its land lies in.
+    placed = set()
     for code, g in areas.items():
         if parent_of[code] is None:
+            placed.add(code)
             best = max(parents, key=lambda p: shapely.intersection(g, parents[p]).area)
             if shapely.intersection(g, parents[best]).area <= 0:
-                raise SystemExit(f'country: {code} lies in none of the parents')
+                # (A border area the map's coarser outline leaves out whole: the nearest parent.)
+                best = min(parents, key=lambda p: shapely.distance(g, parents[p]))
+                print(f'country: {code} lies in none of the parents: placed in the nearest, {ids[best]}', flush=True)
             parent_of[code] = best
         elif parent_of[code] not in parents:
             raise SystemExit(f'country: {code}: no parent {parent_of[code]} on the map')
@@ -106,6 +110,9 @@ def fit_level(members_file, parents_file, options_file, out_file):
     for code, g in areas.items():
         if shapely.intersection(g, parents[parent_of[code]]).area < 0.2 * g.area:
             best = max(parents, key=lambda d: shapely.intersection(g, parents[d]).area)
+            # (Placed by its land already: a border area the map's coarser outline cuts mostly off.)
+            if code in placed:
+                continue
             raise SystemExit(f'country: {code} lies in {ids[best]}, not {ids[parent_of[code]]}')
 
     def island(p):

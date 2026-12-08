@@ -1,0 +1,13 @@
+{
+  "country": "bg",
+  "card": [
+    {
+      "ids": "^bg[A-Z]{3}\\d{2}$",
+      "code": "EKATTE code {code}",
+      "source": [
+        "Overture Maps divisions – © OpenStreetMap contributors (adapted) · ODbL",
+        "https://docs.overturemaps.org/attribution/"
+      ]
+    }
+  ]
+}

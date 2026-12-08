@@ -1,0 +1,52 @@
+{
+  "country": "sk",
+  "status": "live",
+  "about": "Slovakia's 2,890 municipalities (obce) below its 8 regions, with the boroughs of Bratislava and Košice in place of the two cities: the Geodetic and Cartographic Institute Bratislava's boundaries from OCHA's COD-AB on HDX (CC BY-IGO), each in the region most of its land lies in as the map draws the regions; flags from the Wikidata items with their LAU codes (P782).",
+  "level": {
+    "name": "Slovak municipalities",
+    "kind": "municipality",
+    "key": "sk/m/{parent}",
+    "id": "sk{code}",
+    "source": {
+      "type": "geojson",
+      "url": "https://data.humdata.org/dataset/5ece4149-f0d0-4bca-b079-e220d4871172/resource/5e45e72b-4bd3-446b-bd33-ac11a6e5fa7b/download/svk_admin_boundaries.geojson.zip",
+      "member": "svk_admin3.geojson",
+      "fields": {
+        "code": "adm3_srcid",
+        "name": "adm3_name"
+      },
+      "min": 2900
+    },
+    "code": {
+      "only": "^SK[0-9A-Z]{3}\\d{6}$",
+      "strip": "^SK[0-9A-Z]{3}"
+    },
+    "parent": {
+      "strip": "^SK-"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P782",
+      "normalize": {
+        "only": "^SK[0-9A-Z]{3,4}\\d{6}$",
+        "strip": "^SK[0-9A-Z]{3,4}(?=\\d{6}$)"
+      },
+      "via": "LAU code"
+    },
+    "landscape": true,
+    "wrong": {},
+    "wrongWhy": {}
+  },
+  "card": [
+    {
+      "ids": "^sk\\d{6}$",
+      "code": "Municipality code {code}",
+      "source": [
+        "Geodetic and Cartographic Institute Bratislava, via OCHA COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-svk"
+      ]
+    }
+  ]
+}
