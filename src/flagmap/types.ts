@@ -6,7 +6,7 @@ export type Box = [number, number, number, number] // minX, minY, maxX, maxY in 
 
 /** The properties of an area in public/flagmap/geo/*.json. */
 export interface AreaProps {
-  id: string               // a country's ISO code ("mx"), a division's or region's ISO 3166-2 code ("MX-JAL", "IT-25"), Natural Earth's ("GRL-2742") or OCHA's p-code ("ET07"), a Census GEOID ("25", "25017", "2501711000"), "ca" + Statistics Canada's code ("ca35", "ca3520005"), "br" + IBGE's ("br3550308"), "nl" + CBS's ("nl0363"), "ch" + the BFS number ("ch261") or "jp" + Japan's local government code ("jp13101")
+  id: string               // a country's ISO code ("mx"), a division's or region's ISO 3166-2 code ("MX-JAL", "IT-25"), Natural Earth's ("GRL-2742") or OCHA's p-code ("ET07"), a Census GEOID ("25", "25017", a town "2501711000", a city "4805000"; "48453r": the rest of a county outside its towns and cities), "ca" + Statistics Canada's code ("ca35", "ca3520005"), "br" + IBGE's ("br3550308"), "nl" + CBS's ("nl0363"), "ch" + the BFS number ("ch261") or "jp" + Japan's local government code ("jp13101")
   n: string                // name: English for the countries, the official name for the rest (Census, Statistics Canada, IBGE, CBS, swisstopo, OCHA, Natural Earth; English where that isn't in Latin script: Wikidata's for Japan's municipalities)
   en?: string              // a division's English name in the app's own lists (src/data/challenges.ts): the key of its translations
   k?: string               // the deeper level's file, under geo/ without ".json" ("a1/us", "c/25", "ca/s/3520", "br/m/35", "a2/IT-25", "a2/MA-01", "nl/m/NH", "ch/m/ZH", "jp/m/13")
@@ -17,6 +17,7 @@ export interface AreaProps {
   // (Files built before December 2026 also carry `fr`, the flags' old rectangles: unused.)
   fc?: string[]            // credit: Commons page (after "https://commons.wikimedia.org/wiki/": "File:Flag_of_Ohio.svg"), licence, author
   p?: string               // a patch's: the id of the area it shows through
+  r?: 1                    // the rest of a US county outside its towns and cities: unincorporated land, never flagged or labelled (scripts/flagmap/us_towns.py)
 }
 
 export interface AreaData {

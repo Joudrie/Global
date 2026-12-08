@@ -24,9 +24,39 @@ export const UA = 'GlobalioBuild/1.0'
 export const WIKI_UA = 'GlobalioFlagMap/1.0 (https://globalio.app; sjoudrie@gmail.com)'
 const uaFor = url => /(^|\.)(wikimedia|wikidata|wikipedia)\.org$/.test(new URL(url).hostname) ? WIKI_UA : UA
 
-/** States whose county subdivisions are real towns and cities (New England's
- *  towns): these get the fourth level. Elsewhere a county is the last level. */
+/** New England, whose towns are its county subdivisions throughout: every
+ *  county goes down to them (usTownCounties). */
 export const TOWN_STATES = ['25', '09', '23', '33', '44', '50']
+
+/** The Census's codes for every county subdivision (2020, public domain), with
+ *  each one's functional status: A, B, C and G are working governments (towns,
+ *  townships, plantations), F a city that is its own subdivision; I, N and S
+ *  are not (inactive, non-functioning, statistical: precincts, census county
+ *  divisions). */
+const CENSUS_CODES = 'https://www2.census.gov/geo/docs/reference/codes2020/'
+/** Whether a county's (GEOID's) subdivisions are working towns and
+ *  townships, so its level below is its subdivisions (us_towns.py):
+ *  every county of TOWN_STATES, and elsewhere a county where most of its
+ *  subdivisions that aren't cities of their own are working governments (New
+ *  York's towns, Pennsylvania's and the Midwest's townships; Missouri's and
+ *  Nebraska's township counties, not their precinct counties). Everywhere else
+ *  a county's level below is its incorporated places. */
+export async function usTownCounties() {
+  const file = path.join(CACHE, 'national_cousub2020.txt')
+  await download(CENSUS_CODES + 'national_cousub2020.txt', file)
+  const tally = new Map() // county GEOID → [working, other]
+  for (const line of fs.readFileSync(file, 'latin1').split('\n').slice(1)) {
+    const [, st, co, , sub, , , , status] = line.trim().split('|')
+    if (!status || sub === '00000' || !STATE_FIPS.includes(st)) continue
+    const t = tally.get(st + co) ?? [0, 0]
+    if ('ABCG'.includes(status)) t[0]++
+    else if (status !== 'F') t[1]++
+    tally.set(st + co, t)
+  }
+  const towns = new Set([...tally].filter(([, [w, o]]) => w > 0 && w >= o).map(([id]) => id))
+  // (Connecticut's counties of 2020 are its planning regions now: TOWN_STATES are towns throughout.)
+  return id => TOWN_STATES.includes(id.slice(0, 2)) || towns.has(id)
+}
 
 /** The 50 states and DC (FIPS). Territories are left out. */
 export const STATE_FIPS = ['01', '02', '04', '05', '06', '08', '09', '10', '11', '12', '13', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '44', '45', '46', '47', '48', '49', '50', '51', '53', '54', '55', '56']

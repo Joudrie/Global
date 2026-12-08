@@ -13,7 +13,7 @@ import { areaName } from "../flagmap/names"
  * Flag Map: the whole world (the Americas, Europe, Africa, Asia, Oceania and
  * Antarctica), with every area's real flag glued onto its land. Tap to go
  * down: every country and territory, then a country's states, provinces,
- * regions or departments (a US state's counties, a county's towns; a Canadian
+ * regions or departments (a US state's counties, a county's towns and cities; a Canadian
  * province's census divisions, a division's municipalities; a Brazilian
  * state's, a Dutch province's, a Swiss canton's or a Japanese prefecture's
  * municipalities; an Italian or French region's provinces or departments, a
@@ -286,13 +286,15 @@ const OCHA: Record<string, [string, string] | [string, string, string]> = {
 
 function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   const name = areaName(card.id, card.name, card.en)
+  // The rest of a US county outside its towns and cities ("48453r": scripts/flagmap/us_towns.py): no place of its own, no flag to report.
+  const rest = /^\d{5}r$/.test(card.id)
   const subject = `Flag Map: ${card.name} (${card.id})`
   const code = /^ca\d/.test(card.id) ? `Statistics Canada code ${card.id.slice(2)}`
     : /^br\d/.test(card.id) ? `IBGE code ${card.id.slice(2)}`
     : /^nl\d/.test(card.id) ? `CBS code GM${card.id.slice(2)}`
     : /^ch\d/.test(card.id) ? `BFS number ${card.id.slice(2)}`
     : /^jp\d/.test(card.id) ? `local government code ${card.id.slice(2)}`
-    : /^\d/.test(card.id) ? `Census GEOID ${card.id}`
+    : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
     : ["xi", "xd", "xb", "xg", "xj", "xs"].includes(card.id) ? `Flag Map area ${card.id}`
     : /^[a-z]{2}$/.test(card.id) ? `ISO code ${card.id.toUpperCase()}`
     : /^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(card.id) ? `ISO 3166-2 code ${card.id}`
@@ -326,7 +328,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <h2 style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 17, margin: 0, lineHeight: 1.2, overflowWrap: "break-word", hyphens: "auto", WebkitHyphens: "auto" }}>{name}</h2>
-        {!card.flag && <p style={{ color: T.muted, fontSize: 13, margin: "4px 0 0" }}>{t("No flag on record")}</p>}
+        {!card.flag && <p style={{ color: T.muted, fontSize: 13, margin: "4px 0 0" }}>{rest ? t("Unincorporated area") : t("No flag on record")}</p>}
         {credit && (
           <p style={{ color: T.muted, fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>
             <a href={credit[0]} target="_blank" rel="noopener noreferrer" style={{ color: T.muted, textDecoration: "underline" }}>{t("Flag image")}</a>
@@ -336,10 +338,10 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
         <p style={{ color: T.muted, fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>
           {t("Map data")}{punct(":")} <a href={source[1]} target="_blank" rel="noopener noreferrer" style={{ color: T.muted, textDecoration: "underline" }}>{source[0]}</a>
         </p>
-        <a href={`mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+        {!rest && <a href={`mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
           style={{ display: "inline-flex", alignItems: "center", minHeight: 36, marginTop: 4, color: ink(A), fontWeight: 700, fontSize: 13, textDecoration: "underline", textUnderlineOffset: 3 }}>
           {t("Report a flag")}
-        </a>
+        </a>}
       </div>
       <button onClick={onClose} aria-label={t("Close")} className="geo-tap"
         style={{ width: 36, height: 36, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 999, background: "transparent", border: `1px solid ${T.line}`, color: T.muted, cursor: "pointer" }}>

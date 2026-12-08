@@ -1245,6 +1245,7 @@ const part: PackPart = {
   "Map data": "Dados do mapa",
   "Flag image": "Imagem da bandeira",
   "Report a flag": "Informar uma bandeira",
+  "Unincorporated area": "Área não incorporada",
   },
   screens: ["flagstudio", "explore", "flagmap"],
 }

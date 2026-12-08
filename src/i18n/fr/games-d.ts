@@ -1268,6 +1268,7 @@ const part: PackPart = {
   "Map data": "Données cartographiques",
   "Flag image": "Image du drapeau",
   "Report a flag": "Signaler un drapeau",
+  "Unincorporated area": "Zone non incorporée",
   },
   screens: ["flagstudio", "explore", "flagmap"],
 }

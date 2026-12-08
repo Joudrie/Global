@@ -10,7 +10,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { feature } from 'topojson-client'
 import {
-  gnisKey, fips55Key, sgcKey, ibgeKey, cbsKey, bfsKey, isoKey, qid, commonsFile, usableFile, buildIndex, pickFlag, matchCounty, matchTown, matchStatcan,
+  gnisKey, fips55Key, sgcKey, ibgeKey, cbsKey, bfsKey, isoKey, qid, commonsFile, usableFile, buildIndex, pickFlag, matchCounty, matchTown, matchPlace, placeName, matchStatcan,
   matchWikidata, matchIbge, matchIso, matchCbs, matchBfs, matchDantai, dantaiKey, ringBox, landmassGroups, flagPlacement, parseFilePage, licenceOf, flagPatches,
   parsePrj, lccInverse, lv95Inverse, equalEarth, infoboxFlag, indexWikipedia, matchStatcanWikipedia, resolveAlts, canadaWanted,
 } from './flagmap/match.mjs'
@@ -669,13 +669,13 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
   const entries = Object.entries(MANIFEST)
   assert.ok(entries.length > 0, 'scripts/flagmap/flags.json is empty: run scripts/flagmap/flags.mjs')
   const files = new Set()
-  const kindOf = id => /^\d{5}$/.test(id) ? 'county' : /^\d{10}$/.test(id) ? 'town' : /^ca\d{4}$/.test(id) ? 'division' : /^ca\d{7}$/.test(id) ? 'subdivision'
+  const kindOf = id => /^\d{5}$/.test(id) ? 'county' : /^\d{10}$/.test(id) ? 'town' : /^\d{7}$/.test(id) ? 'place' : /^ca\d{4}$/.test(id) ? 'division' : /^ca\d{7}$/.test(id) ? 'subdivision'
     : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5})$/.test(id) ? 'municipality' : DIVISION_ID.test(id) ? 'region' : null
   // (A division's flag is its Wikidata item's; in Africa and Oceania, failing that, the one the app's own lists give it.)
   // (A Canadian place's, failing Wikidata, its own article's (in English, French or both), or a Commons file named for it;
   // a census division that is one subdivision gives it its flag.)
   const CA = ['SGC', 'Wikipedia (en)', 'Wikipedia (fr)', 'Wikipedia (en, fr)']
-  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code'] }
+  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code'] }
   for (const [geoid, m] of entries) {
     assert.ok(kindOf(geoid), geoid)
     assert.equal(m.kind, kindOf(geoid), geoid)
@@ -734,6 +734,8 @@ function patchesOf(topo) {
 function checkAreas(rel, list, flagOf) {
   for (const { p, polys } of list) {
     assert.ok(p.id && p.n, `${rel}: id and name`)
+    // (The rest of a US county outside its towns and cities: no flag, no label.)
+    if (p.r) { assert.ok(/^\d{5}r$/.test(p.id) && !p.f && !p.lp && !p.k, `${rel} ${p.id}: the county's rest`); continue }
     assert.ok(Array.isArray(p.lp) && p.lp.length === 2, `${rel} ${p.id}: label point`)
     const want = flagOf(p)
     assert.equal(p.f ?? null, want, `${rel} ${p.id} (${p.n}): flag`)
@@ -1309,18 +1311,129 @@ test('counties: one file per state, flags from flags.json and nothing else', () 
     const topo = checkLevel(`c/${st}.json`, { flagOf: p => MANIFEST[p.id]?.file ?? null })
     for (const { p } of areasOf(topo)) {
       assert.ok(p.id.startsWith(st) && p.id.length === 5, p.id)
-      assert.equal(p.k, TOWN_STATES.includes(st) ? `t/${p.id}` : undefined, `${p.id}: towns`)
+      // Every county goes down to its towns and cities: New England's every one; elsewhere all
+      // but a county with no incorporated place (or one that is a single city with no flag).
+      if (TOWN_STATES.includes(st)) assert.equal(p.k, `t/${p.id}`, `${p.id}: towns`)
+      assert.equal(p.k, fs.existsSync(path.join(GEO, `t/${p.id}.json`)) ? `t/${p.id}` : undefined, `${p.id}: towns`)
     }
   }
 })
 
-test('towns: a file for every county of the town states', () => {
-  for (const st of TOWN_STATES) {
-    for (const { p: c } of areasOf(geo(`c/${st}.json`))) {
-      const topo = checkLevel(`t/${c.id}.json`, { flagOf: p => MANIFEST[p.id]?.file ?? null })
-      for (const { p } of areasOf(topo)) assert.ok(p.id.startsWith(c.id) && p.id.length === 10, p.id)
+/** Every US county's level below: its towns and cities (t/<county>.json). */
+const usTowns = (() => {
+  let all = null
+  return () => all ??= fs.readdirSync(path.join(GEO, 't')).map(f => ({ county: f.slice(0, 5), areas: areasOf(geo(`t/${f}`)) }))
+})()
+
+test('towns and cities: below every county, county subdivisions or incorporated places, and the rest of the county', () => {
+  const files = usTowns()
+  assert.ok(files.length > 2900, `${files.length} counties go down to their towns`)
+  for (const { county, areas } of files) {
+    const rel = `t/${county}.json`
+    checkLevel(rel, { flagOf: p => (p.r ? null : MANIFEST[p.id]?.file ?? null) })
+    const towns = areas.filter(a => !a.p.r), rest = areas.filter(a => a.p.r)
+    assert.ok(rest.length <= 1, `${rel}: one rest at most`)
+    // (New England's every county goes down to its towns, Nantucket's one too.)
+    assert.ok(towns.length > 1 || rest.length || towns[0].p.f || TOWN_STATES.includes(county.slice(0, 2)), `${rel}: a level of one area only for its flag`)
+    const subs = towns.filter(a => a.p.id.length === 10), places = towns.filter(a => a.p.id.length === 7)
+    assert.equal(subs.length + places.length, towns.length, `${rel}: towns are county subdivisions or places`)
+    for (const a of subs) assert.ok(a.p.id.startsWith(county), `${rel}: ${a.p.id} is the county's`)
+    for (const a of places) assert.ok(a.p.id.startsWith(county.slice(0, 2)), `${rel}: ${a.p.id} is the state's`)
+    if (subs.length) {
+      // Towns and townships tile the county: nothing left over, and a city among them only for its flag.
+      assert.equal(rest.length, 0, `${rel}: towns tile the county`)
+      for (const a of places) assert.ok(a.p.f, `${rel}: ${a.p.n} is cut out of its township for its flag`)
+    } else {
+      const name = areasOf(geo(`c/${county.slice(0, 2)}.json`)).find(c => c.p.id === county).p.n
+      if (rest.length) assert.equal(rest[0].p.n, name, `${rel}: the rest is named for its county`)
     }
+    for (const { p } of towns) assert.doesNotMatch(p.n, / CDP$|\(balance\)/, `${rel}: ${p.n}`)
   }
+  // No census-designated place: they're not towns (The Woodlands, Texas; Paradise, Nevada; Arlington,
+  // Virginia; Columbia, Maryland; Urban Honolulu; Metairie, Louisiana; Spring Valley, Nevada).
+  const ids = new Set(files.flatMap(f => f.areas.map(a => a.p.id)))
+  for (const cdp of ['4872656', '3254600', '5103000', '2419125', '1571550', '2250115', '3268585']) assert.ok(!ids.has(cdp), `${cdp}: a census-designated place`)
+})
+
+test('towns and cities: every state, in numbers', () => {
+  const per = {}
+  for (const { county, areas } of usTowns()) {
+    const c = per[county.slice(0, 2)] ??= { towns: 0, flags: 0, ids: new Set() }
+    for (const { p } of areas) if (!p.r && !c.ids.has(p.id)) { c.ids.add(p.id); c.towns++; if (p.f) c.flags++ }
+  }
+  // About as many as the Census counts (incorporated places; county subdivisions where they're towns).
+  const AT_LEAST = {
+    '01': 448, '02': 143, '04': 88, '05': 485, '06': 467, '08': 262, '09': 164, '10': 55, '12': 398, '13': 517, '16': 194, '17': 1520, '18': 1034,
+    '19': 1616, '20': 1419, '21': 405, '22': 294, '23': 513, '24': 152, '25': 340, '26': 1493, '27': 2644, '28': 291, '29': 1044, '30': 123, '31': 718,
+    '32': 17, '33': 251, '34': 547, '35': 101, '36': 985, '37': 536, '38': 1673, '39': 1558, '40': 581, '41': 233, '42': 2494, '44': 37, '45': 262,
+    '46': 1239, '47': 332, '48': 1191, '49': 247, '50': 248, '51': 194, '53': 272, '54': 224, '55': 1854, '56': 96,
+  }
+  for (const st of STATE_FIPS) {
+    if (st === '11' || st === '15') continue // DC is its own last level; Hawaii has no incorporated place (Honolulu is its county)
+    assert.ok(per[st], `${st}: towns`)
+    assert.ok(per[st].towns >= AT_LEAST[st], `${st}: ${per[st].towns} towns and cities, at least ${AT_LEAST[st]}`)
+  }
+  const total = Object.values(per).reduce((a, c) => a + c.towns, 0), flags = Object.values(per).reduce((a, c) => a + c.flags, 0)
+  assert.ok(total > 32000, `${total} towns and cities`)
+  assert.ok(flags > 780, `${flags} of them with a flag`)
+})
+
+test('towns and cities: the ones everyone knows, each in its county with its flag', () => {
+  const area = (county, id) => areasOf(geo(`t/${county}.json`)).find(a => a.p.id === id)?.p
+  for (const [county, id, name, flag] of [
+    ['48453', '4805000', 'Austin', 'Flag of Austin, Texas.svg'],             // Texas: incorporated places
+    ['53033', '5363000', 'Seattle', null],                                   // Washington (Wikidata has no image of Seattle's flag)
+    ['17031', '1703114000', 'Chicago', 'Flag of Chicago, Illinois.svg'],     // Illinois: Cook County's townships, and Chicago
+    ['42101', '4260000', 'Philadelphia', 'Flag of Philadelphia, Pennsylvania.svg'], // Philadelphia County is the city
+    ['39035', '3903516000', 'Cleveland', 'Flag of Cleveland, Ohio.svg'],     // Ohio: Cuyahoga County's cities and townships
+    ['25017', '2501711000', 'Cambridge', 'Flag of Cambridge, Massachusetts.svg'],
+  ]) {
+    const p = area(county, id)
+    assert.ok(p, `${name} in t/${county}`)
+    assert.equal(p.n, name)
+    if (!flag) continue
+    assert.ok(MANIFEST[id], `${name}: a flag in flags.json`)
+    assert.equal(decodeURIComponent(MANIFEST[id].commons), 'https://commons.wikimedia.org/wiki/File:' + flag.replace(/ /g, '_'), `${name}'s flag`)
+    assert.equal(p.f, MANIFEST[id].file, `${name}: its flag on the map`)
+    assert.deepEqual(['https://commons.wikimedia.org/wiki/' + p.fc[0], p.fc[1]], [MANIFEST[id].commons, MANIFEST[id].licence], `${name}'s credit`)
+  }
+  // Austin is mostly Travis County's and partly Williamson's: it shows in both, cut to each; its
+  // sliver of Hays County (under 2% of the city) is left to the rest of Hays.
+  assert.ok(area('48491', '4805000'), 'Austin in Williamson County')
+  assert.equal(area('48209', '4805000'), undefined, 'Austin\'s sliver of Hays County')
+  // A Pennsylvania county is its townships and boroughs (Delaware County: Upper Darby, Haverford…), tiling it.
+  const del = areasOf(geo('t/42045.json'))
+  assert.ok(del.length > 45 && del.every(a => a.p.id.length === 10), 'Delaware County, Pennsylvania: its townships and boroughs')
+  assert.ok(del.some(a => a.p.n === 'Upper Darby'))
+  // Travis County: its cities, and the rest of it unincorporated, unflagged.
+  const travis = areasOf(geo('t/48453.json'))
+  const rest = travis.find(a => a.p.r)
+  assert.equal(rest.p.id, '48453r')
+  assert.equal(rest.p.n, 'Travis County')
+  // A place's kind is left off its name, as for every other town; two of one name keep theirs.
+  assert.equal(placeName('Indianapolis city (balance)'), 'Indianapolis')
+  assert.equal(placeName('Athens-Clarke County unified government (balance)'), 'Athens-Clarke County')
+  assert.equal(placeName('Nashville-Davidson metropolitan government (balance)'), 'Nashville-Davidson')
+  assert.equal(placeName('Carson City'), 'Carson City')
+})
+
+test('a US town or city matches by GNIS id, then FIPS 55 code; a flag before a seal, never a seal alone', () => {
+  const by = buildIndex([
+    row('gnis', 'Q16559', '2409761', 'Flag of Austin, Texas.svg'),
+    row('f55', 'Q1297', '17-14000', 'Flag of Chicago, Illinois.svg'),
+    row('gnis', 'Q9', '1085963', 'Flag of Cleveland, Ohio.svg'),
+    row('gnis', 'Q10', '2400001', 'Seal of Somewhere, Texas.svg'),
+    row('gnis', 'Q11', '2400002', 'Seal of Elsewhere, Texas.svg'),
+    row('gnis', 'Q11', '2400002', 'Flag of Elsewhere, Texas.svg'),
+  ])
+  assert.deepEqual(matchPlace({ GEOID: '4805000', PLACENS: '02409761' }, by), { item: 'Q16559', file: 'Flag of Austin, Texas.svg', via: 'GNIS' })
+  assert.deepEqual(matchPlace({ GEOID: '1714000', PLACENS: '00428803' }, by), { item: 'Q1297', file: 'Flag of Chicago, Illinois.svg', via: 'FIPS 55' })
+  // Chicago is Cook County's subdivision too: by its FIPS 55 code (the city's and the subdivision's are one).
+  assert.deepEqual(matchTown({ STATEFP: '17', COUSUBFP: '14000', COUSUBNS: '00428803' }, by), { item: 'Q1297', file: 'Flag of Chicago, Illinois.svg', via: 'FIPS 55' })
+  // Cleveland's subdivision, whose item carries the city's GNIS id: through the city's.
+  assert.deepEqual(matchTown({ STATEFP: '39', COUSUBFP: '99999', COUSUBNS: '00000002' }, by, new Map([['3999999', '01085963']])), { item: 'Q9', file: 'Flag of Cleveland, Ohio.svg', via: 'GNIS' })
+  assert.equal(matchPlace({ GEOID: '4800001', PLACENS: '02400001' }, by), null, 'a seal is not a flag')
+  assert.equal(matchPlace({ GEOID: '4800002', PLACENS: '02400002' }, by).file, 'Flag of Elsewhere, Texas.svg', 'the flag, not the seal')
 })
 
 test("Canada: 13 provinces and territories with their flags, then census divisions, then subdivisions", () => {
@@ -1398,11 +1511,14 @@ test('layers in the data: each state carries the flagged towns of its unflagged 
     const counties = areasOf(topo).map(a => a.p)
     const want = []
     for (const c of counties) {
-      if (c.f || !TOWN_STATES.includes(st)) continue
-      for (const { p } of areasOf(geo(`t/${c.id}.json`))) if (p.f) want.push(`${p.id}<${c.id}`)
+      if (c.f || !c.k) continue
+      for (const { p } of areasOf(geo(`${c.k}.json`))) if (p.f) want.push(`${p.id}<${c.id}`)
     }
+    // (A town too small to see at the state's zoom, or its sliver in a neighbouring county, is left out.)
     const got = patchesOf(topo).map(({ p }) => `${p.id}<${p.p}`)
-    assert.deepEqual(got.sort(), want.sort(), `c/${st}.json patches`)
+    for (const g of got) assert.ok(want.includes(g), `c/${st}.json: ${g} should not show through`)
+    assert.ok(got.length >= want.length * 0.9, `c/${st}.json: ${got.length} of ${want.length} show through`)
+    if (TOWN_STATES.includes(st)) assert.deepEqual(got.sort(), want.sort(), `c/${st}.json patches`)
     for (const { p } of patchesOf(topo)) {
       assert.equal(p.f, MANIFEST[p.id].file, `${p.n}: its own flag`)
       assert.ok(p.lp && p.fa, `${p.n}: label and flag`)
@@ -1537,7 +1653,10 @@ test('the map loads small: the first level alone, each deeper one on demand', ()
   for (const dir of ['a2', 'nl/m', 'ch/m']) for (const f of fs.readdirSync(path.join(GEO, dir))) assert.ok(kb(`${dir}/${f}`) < 250, `${dir}/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'br/m'))) assert.ok(kb(`br/m/${f}`) < 410, `br/m/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'c'))) assert.ok(kb(`c/${f}`) < 250, `c/${f}`)
-  for (const f of fs.readdirSync(path.join(GEO, 't'))) assert.ok(kb(`t/${f}`) < 60, `t/${f}`)
+  // (A county's towns and cities: a few with intricate city limits, Birmingham's or Houston's, come out a little bigger.)
+  const towns = fs.readdirSync(path.join(GEO, 't'))
+  for (const f of towns) assert.ok(kb(`t/${f}`) < 85, `t/${f}`)
+  assert.ok(towns.filter(f => kb(`t/${f}`) >= 60).length <= towns.length / 200, 'nearly every county\'s towns under 60 KB')
   for (const f of fs.readdirSync(path.join(GEO, 'ca/d'))) assert.ok(kb(`ca/d/${f}`) < 250, `ca/d/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'ca/s'))) assert.ok(kb(`ca/s/${f}`) < 105, `ca/s/${f}`)
   // The screen is its own chunk: nothing else imports it or the engine.
@@ -1587,6 +1706,8 @@ test('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s rows,
   // The index and the search names are rebuilt from the geo data: stale, they fail.
   const { buildCodexIndex, deeperCounts, files, OUT } = await import(path.join(ROOT, 'scripts/flagmap/codex.mjs'))
   const built = buildCodexIndex()
+  // (A US county's unincorporated rest is no place: not a row, not counted.)
+  assert.ok(built.search.levels.every(l => l[3].every(r => !/^\d{5}r$/.test(r[0]))), 'no unincorporated rest in the Codex')
   for (const [name, text] of Object.entries(files(built)))
     assert.ok(fs.readFileSync(path.join(OUT, name), 'utf8') === text, `public/flagmap/codex/${name} is stale: run node scripts/flagmap/codex.mjs`)
   const { LOCAL_COUNTS } = await import(path.join(ROOT, 'src/data/codexCounts.ts'))

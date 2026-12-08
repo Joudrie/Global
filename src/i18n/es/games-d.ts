@@ -1229,6 +1229,7 @@ const part: PackPart = {
   "Map data": "Datos del mapa",
   "Flag image": "Imagen de la bandera",
   "Report a flag": "Avisar de una bandera",
+  "Unincorporated area": "Área no incorporada",
   },
   screens: ["flagstudio", "explore", "flagmap"],
 }
