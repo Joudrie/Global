@@ -1,0 +1,13 @@
+{
+  "country": "ba",
+  "card": [
+    {
+      "ids": "^ba\\d{7}$",
+      "code": "COD-AB code BA{code}",
+      "source": [
+        "OCHA COD-AB Bosnia and Herzegovina – Federal Administration for Geodetic and Real Property Affairs (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-bih"
+      ]
+    }
+  ]
+}

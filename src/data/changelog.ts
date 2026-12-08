@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Russia, Ukraine and eastern Europe go deeper",
+    items: [
+      "Russia's federal subjects on Flag Map now open to their 2,327 municipal districts and urban okrugs, and 1,614 of them fly a flag: from Kaliningrad to Chukotka, bears, elk, sables and wheat sheaves by the hundred.",
+      "Ukraine's oblasts open to their 1,466 hromadas, the communities of the 2020 reform, and Crimea to its 297 village and town councils; 82 hromadas fly a flag. Belarus's regions open to its 118 districts, 108 of them flagged, and Bosnia and Herzegovina's cantons, Republika Srpska and Brčko District to 142 municipalities and cities, 10 with a flag.",
+      "Greece (330 municipalities, Thessaloniki's flag among them), Cyprus (610 municipalities and communities), Ireland (101 municipal districts) and Iceland (62 municipalities) open one level further too, though their towns use coats of arms rather than flags.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: districts across Africa",
     items: [
       "36 African countries on Flag Map now open one level further, from their regions, provinces and states to the districts inside them: 3,898 in all, among them Nigeria's 774 local government areas, Kenya's 290 constituencies, Ghana's 260 districts, DR Congo's and Sudan's 188 each, Tanzania's 170 and South Africa's 52 district municipalities.",

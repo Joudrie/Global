@@ -1,0 +1,13 @@
+{
+  "country": "ua",
+  "card": [
+    {
+      "ids": "^ua\\d{7}$",
+      "code": "COD-AB code UA{code}",
+      "source": [
+        "OCHA COD-AB Ukraine – State Scientific Production Enterprise \"Kartographia\" (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-ukr"
+      ]
+    }
+  ]
+}

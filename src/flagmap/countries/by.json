@@ -1,0 +1,13 @@
+{
+  "country": "by",
+  "card": [
+    {
+      "ids": "^by\\d{6}$",
+      "code": "COD-AB code BY{code}",
+      "source": [
+        "OCHA COD-AB Belarus – UNICEF (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-blr"
+      ]
+    }
+  ]
+}
