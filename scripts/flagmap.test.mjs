@@ -3009,13 +3009,15 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   // (And 17 of the 36 African countries given geoBoundaries' ADM2 (country.mjs --batch): those with a flag anywhere below them.)
   for (const id of ['ng', 'ke', 'za', 'gh', 'st']) assert.ok(ids.includes(id), id)
   assert.ok(!ids.includes('bf'), 'Burkina Faso: no flags below the country')
+  // (And six South American countries built from configs: Chile, Peru, Ecuador, Venezuela, Bolivia, Paraguay.)
+  for (const id of ['cl', 'pe', 'ec', 've', 'bo', 'py']) assert.ok(ids.includes(id), id)
   // (And Central America, the Caribbean, Suriname and Oceania (countries/<cc>.json): those with a flag anywhere below them, not Haiti, Fiji or Tonga.)
   assert.ok(['gt', 'hn', 'sv', 'ni', 'cr', 'pa', 'cu', 'do', 'sr', 'au', 'nz', 'pg', 'vu', 'pw', 'fm'].every(id => ids.includes(id)), 'Central America, the Caribbean, Suriname and Oceania, below their first levels')
   // (And 16 more in Asia (configs and --batch): Georgia, Indonesia, Malaysia, the Philippines' towns, Korea, Kazakhstan…; not Vietnam, with none.)
   for (const id of ['ge', 'id', 'my', 'kr', 'kg']) assert.ok(ids.includes(id), id)
   assert.ok(!ids.includes('vn'), 'Vietnam: no flags below the country')
-  // (95 with what the region sites hold today: South America's and south-eastern Europe's, published from their branches, too.)
-  assert.equal(built.index.countries.length, 95, 'with Lithuania (a live config, countries/lt.json), Czechia, 17 African countries, the Nordic and Baltic countries, 15 in the Americas and Oceania, 16 more in Asia, and those the regions published since')
+  // (95 with what the region sites hold today: south-eastern Europe's, published from its branch, too.)
+  assert.equal(built.index.countries.length, 95, 'with Lithuania (a live config, countries/lt.json), Czechia, 17 African countries, the Nordic and Baltic countries, 15 in the Americas and Oceania, 6 in South America, 16 more in Asia, and those the regions published since')
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {

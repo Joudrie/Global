@@ -7,7 +7,7 @@
 // for a unit with `cod`, OCHA's: africa.mjs, asia.mjs, oceania.mjs) and gives each its id, its unit
 // and, where a unit dissolves its rows into regions (europe.mjs → `regions`),
 // its region.
-import { AMERICAS, AMERICAS_RENAMED, AMERICAS_APP_CODE } from './americas.mjs'
+import { AMERICAS, AMERICAS_ADM1_ID, AMERICAS_RENAMED, AMERICAS_APP_CODE } from './americas.mjs'
 import { EUROPE, EUROPE_ADM1_ID, EUROPE_RENAMED, EUROPE_APP_CODE } from './europe.mjs'
 import { AFRICA, AFRICA_ADM1_ID, AFRICA_RENAMED, AFRICA_APP_CODE, AFRICA_WIKIDATA_ITEM } from './africa.mjs'
 import { ASIA, ASIA_ADM1_ID, ASIA_RENAMED, ASIA_APP_CODE, ASIA_WIKIDATA_ITEM } from './asia.mjs'
@@ -19,7 +19,7 @@ import { OCEANIA, OCEANIA_ADM1_ID, OCEANIA_RENAMED, OCEANIA_APP_CODE } from './o
 export const UNITS = [...AMERICAS, ...EUROPE, ...AFRICA, ...ASIA, ...OCEANIA]
 
 /** Natural Earth admin 1 rows whose ISO code is wrong or shared, by their own code: the division's id. */
-const ADM1_ID = { ...EUROPE_ADM1_ID, ...AFRICA_ADM1_ID, ...ASIA_ADM1_ID, ...OCEANIA_ADM1_ID }
+const ADM1_ID = { ...AMERICAS_ADM1_ID, ...EUROPE_ADM1_ID, ...AFRICA_ADM1_ID, ...ASIA_ADM1_ID, ...OCEANIA_ADM1_ID }
 
 /** Units whose outlines come from a national office, not Natural Earth. */
 export const NATIONAL = { us: 'Census Bureau', ca: 'Statistics Canada', br: 'IBGE', nl: 'CBS', ch: 'swisstopo', jp: 'MLIT' }

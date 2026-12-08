@@ -18,6 +18,15 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-12-08",
+    title: "Flag Map: South America's municipalities and cantons",
+    items: [
+      "Six more South American countries on Flag Map now open one level further: Chile's regions to their 345 communes, Peru's departments to 194 provinces, Ecuador's provinces to 221 cantons, Venezuela's states to 333 municipalities, Bolivia's departments to 342 municipalities and Paraguay's departments to 260 districts, with their official names.",
+      "735 of them fly their own flag: 230 Venezuelan municipalities, from Maracaibo, Valencia and San Cristóbal to Chacao and Baruta; 169 in Bolivia, among them El Alto, Potosí, Uyuni and Santa Cruz de la Sierra; 163 Ecuadorian cantons, Quito and Cuenca among them; 82 Chilean communes, from Santiago and Valparaíso to Rapa Nui; 68 Peruvian provinces and 23 Paraguayan districts.",
+      "Ecuador's Napo and Tungurahua had each other's names and flags on the map; they are the right way round now.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Central America, the Caribbean and Oceania go a level deeper",
     items: [
       "Central America on Flag Map now opens from its departments and provinces to the places inside them: Guatemala's 340 municipalities, Honduras's 298, El Salvador's 262 districts, Nicaragua's 153 municipalities, Costa Rica's 83 cantons and Panama's 75 districts. In the Caribbean, Cuba opens to its 167 municipalities, the Dominican Republic to 153 and Haiti to its 42 arrondissements; Suriname to its 62 resorts.",

@@ -1,0 +1,3556 @@
+{
+ "flags": {
+  "bo001001001": {
+   "name": "San Javier",
+   "kind": "municipality",
+   "file": "flagmap/f/cc1f278671603e21.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Javier,_Cercado,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q256171",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001002001": {
+   "name": "Puerto Menor de Rurrenabaque",
+   "kind": "municipality",
+   "file": "flagmap/f/9c78db87eece55b4.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_municipio_de_Rurrenabaque.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ants Batedor de Falta",
+   "wikidata": "Q1516809",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001002002": {
+   "name": "Reyes",
+   "kind": "municipality",
+   "file": "flagmap/f/f970eadb2f58166b.webp",
+   "w": 500,
+   "h": 313,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Reyes_Beni,_Bolivia.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q1516822",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001002003": {
+   "name": "San Borja",
+   "kind": "municipality",
+   "file": "flagmap/f/198301868ecc7eb6.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Borja_(Beni).png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ants Batedor de Falta",
+   "wikidata": "Q2631821",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001002004": {
+   "name": "Santa Rosa",
+   "kind": "municipality",
+   "file": "flagmap/f/0047f9c8fb12c657.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Santa_Rosa_de_Yacuma.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ants Batedor de Falta",
+   "wikidata": "Q1516796",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001003001": {
+   "name": "Baures",
+   "kind": "municipality",
+   "file": "flagmap/f/340c588de63974d7.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Baures,_Beni.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "AldoChávezR",
+   "wikidata": "Q1814580",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001003002": {
+   "name": "Huacaraje",
+   "kind": "municipality",
+   "file": "flagmap/f/13f04aea6e674489.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_la_municipalidad_de_Huacaraje.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q1814588",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001004001": {
+   "name": "Puerto Siles",
+   "kind": "municipality",
+   "file": "flagmap/f/c75e8a8f964de4e6.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Puerto_Siles,_Beni.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "AldoChávezR",
+   "wikidata": "Q1516817",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001004002": {
+   "name": "San Joaquín",
+   "kind": "municipality",
+   "file": "flagmap/f/dc75bd0dc01ebe47.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_San_Joaquin_de_aguas_dulces,_Beni.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "AldoChávezR",
+   "wikidata": "Q1292997",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001005002": {
+   "name": "San Andrés",
+   "kind": "municipality",
+   "file": "flagmap/f/9d4ba1a90cff4459.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Andr%C3%A9s,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1535931",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001007001": {
+   "name": "Guayaramerín",
+   "kind": "municipality",
+   "file": "flagmap/f/502f6f6fe3237114.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Guayaramer%C3%ADn.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ants Batedor de Falta",
+   "wikidata": "Q1487963",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001007002": {
+   "name": "Riberalta",
+   "kind": "municipality",
+   "file": "flagmap/f/0e5adc60e4b763da.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Riberalta.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ants Batedor de Falta",
+   "wikidata": "Q842368",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001008001": {
+   "name": "Exaltación",
+   "kind": "municipality",
+   "file": "flagmap/f/20dd01c9402d2948.webp",
+   "w": 500,
+   "h": 354,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Exaltaci%C3%B3n,_Beni_(Bolivia).jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q1814613",
+   "via": "Wikidata (department and name)"
+  },
+  "bo001008002": {
+   "name": "Santa Ana",
+   "kind": "municipality",
+   "file": "flagmap/f/c449f06d793c5deb.webp",
+   "w": 500,
+   "h": 329,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_la_ciudad_de_Santa_Ana_del_Yacuma,_Beni,_Bolivia.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q685208",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002001001": {
+   "name": "Azurduy",
+   "kind": "municipality",
+   "file": "flagmap/f/d26185ddea7e366c.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Azurduy.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q1585034",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002001002": {
+   "name": "Tarvita",
+   "kind": "municipality",
+   "file": "flagmap/f/e060d17a28686ab9.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tarvita,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1142233",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002002001": {
+   "name": "Villa Serrano",
+   "kind": "municipality",
+   "file": "flagmap/f/42e932fa503d97a7.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Villa_Serrano.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q1953257",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002003001": {
+   "name": "Huacareta",
+   "kind": "municipality",
+   "file": "flagmap/f/94604e7bf3e8c1ea.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Huacareta,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1142195",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002003002": {
+   "name": "Monteagudo",
+   "kind": "municipality",
+   "file": "flagmap/f/2da14674098acddb.webp",
+   "w": 500,
+   "h": 290,
+   "commons": "https://commons.wikimedia.org/wiki/File:Badera_Monteagudo_Bolivia.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q914026",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002004001": {
+   "name": "Huacaya",
+   "kind": "municipality",
+   "file": "flagmap/f/0d710414b584a227.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Huacaya,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1141996",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002004003": {
+   "name": "Villa Vaca Guzmán",
+   "kind": "municipality",
+   "file": "flagmap/f/e529fb802ce2dcb1.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Villa_Vaca_Guzm%C3%A1n.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Gobierno Municipal de Villa Vaca Guzmán",
+   "wikidata": "Q121543",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002005004": {
+   "name": "Villa Charcas",
+   "kind": "municipality",
+   "file": "flagmap/f/35bc7fd65ea93dfb.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Villa_Charcas.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q1146801",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002006001": {
+   "name": "Poroma",
+   "kind": "municipality",
+   "file": "flagmap/f/cb21a70c195199ef.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Poroma.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q182203",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002006003": {
+   "name": "Yotala",
+   "kind": "municipality",
+   "file": "flagmap/f/d51c2cd7b21a519d.webp",
+   "w": 500,
+   "h": 340,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Yotala.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q1142025",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002007001": {
+   "name": "Culpina",
+   "kind": "municipality",
+   "file": "flagmap/f/048c9fa2b6527535.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Culpina.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q586565",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002007003": {
+   "name": "Villa Abecia",
+   "kind": "municipality",
+   "file": "flagmap/f/ea8b070dfd447a01.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Villa_Abecia.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q1142199",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002008001": {
+   "name": "Alcalá",
+   "kind": "municipality",
+   "file": "flagmap/f/298af7faa2e976f6.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Villa_Alcal%C3%A1.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q955703",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002008002": {
+   "name": "El Villar",
+   "kind": "municipality",
+   "file": "flagmap/f/85c6a46ce9942cfe.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_El_Villar.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q1142208",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002008005": {
+   "name": "Tomina",
+   "kind": "municipality",
+   "file": "flagmap/f/00d27ea7337c5431.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tomina.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q633697",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002009001": {
+   "name": "Tarabuco",
+   "kind": "municipality",
+   "file": "flagmap/f/687b304c3bbbe684.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tarabuco.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q1860776",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002010001": {
+   "name": "Icla",
+   "kind": "municipality",
+   "file": "flagmap/f/02e7db44ea19c0f4.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Icla.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q1142203",
+   "via": "Wikidata (department and name)"
+  },
+  "bo002010003": {
+   "name": "Presto",
+   "kind": "municipality",
+   "file": "flagmap/f/411177abf2d3049f.webp",
+   "w": 500,
+   "h": 340,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Presto.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q1585103",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003001002": {
+   "name": "Vacas",
+   "kind": "municipality",
+   "file": "flagmap/f/64aebbe54bba5674.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vacas,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1817895",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003003002": {
+   "name": "Cocapata",
+   "kind": "municipality",
+   "file": "flagmap/f/c80b984835efd65a.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cocapata,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1147245",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003004001": {
+   "name": "Bolívar",
+   "kind": "municipality",
+   "file": "flagmap/f/99b9eecbfa93939e.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bol%C3%ADvar,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1952875",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003005002": {
+   "name": "Omereque",
+   "kind": "municipality",
+   "file": "flagmap/f/ffc53c113c36f528.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Omereque,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1521168",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003005003": {
+   "name": "Pasorapa",
+   "kind": "municipality",
+   "file": "flagmap/f/61a4dfcb2f90006e.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pasorapa,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1497559",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003006002": {
+   "name": "Santiváñez",
+   "kind": "municipality",
+   "file": "flagmap/f/2cc80315ef64eb65.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Santiv%C3%A1%C3%B1ez,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q939128",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003006003": {
+   "name": "Sicaya",
+   "kind": "municipality",
+   "file": "flagmap/f/4740fe90578ab8a8.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sicaya,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1521111",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003007001": {
+   "name": "Chimoré",
+   "kind": "municipality",
+   "file": "flagmap/f/76bb8e063d8bd06b.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Chimor%C3%A9,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1521093",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003007002": {
+   "name": "Entre Ríos",
+   "kind": "municipality",
+   "file": "flagmap/f/6055d7c059d51e7f.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Entre_R%C3%ADos,_Cochabamba_Department,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q636059",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003007003": {
+   "name": "Pocona",
+   "kind": "municipality",
+   "file": "flagmap/f/b933abed577e609a.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pocona,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1521138",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003007004": {
+   "name": "Pojo",
+   "kind": "municipality",
+   "file": "flagmap/f/7610b846084b1f85.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pojo.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Gobierno Municipal de Pojo",
+   "wikidata": "Q1516972",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003007005": {
+   "name": "Puerto Villarroel",
+   "kind": "municipality",
+   "file": "flagmap/f/7924b2eb0cecbf98.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Puerto_Villarroel,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1521128",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003009001": {
+   "name": "Colomi",
+   "kind": "municipality",
+   "file": "flagmap/f/e5aa4f160736f298.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_municipal_de_Colomi.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q1521204",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003010001": {
+   "name": "Anzaldo",
+   "kind": "municipality",
+   "file": "flagmap/f/91671b55548556a0.webp",
+   "w": 500,
+   "h": 342,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Anzaldo.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Ruditaly",
+   "wikidata": "Q1516966",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003010002": {
+   "name": "Arbieto",
+   "kind": "municipality",
+   "file": "flagmap/f/ecb4d95b87e42a67.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Arbieto,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1516960",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003010003": {
+   "name": "Sacabamba",
+   "kind": "municipality",
+   "file": "flagmap/f/1b6c89e28c04e1fe.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sacabamba,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q547615",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003010004": {
+   "name": "Tarata",
+   "kind": "municipality",
+   "file": "flagmap/f/d08c16dbf34aee03.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tarata,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q659801",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003011001": {
+   "name": "Cliza",
+   "kind": "municipality",
+   "file": "flagmap/f/0cc318faa072ced3.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Cliza,_Bolivia.png",
+   "licence": "CC0",
+   "author": "Hsolp",
+   "wikidata": "Q1295948",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003011002": {
+   "name": "Toco",
+   "kind": "municipality",
+   "file": "flagmap/f/fb4c25cbf242f302.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Toco,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1272109",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003011003": {
+   "name": "Tolata",
+   "kind": "municipality",
+   "file": "flagmap/f/bcdfab95ba09c226.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tolata,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1816574",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003012002": {
+   "name": "Mizque",
+   "kind": "municipality",
+   "file": "flagmap/f/bbc6fd2dbcbd25f5.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mizque,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1521176",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003012004": {
+   "name": "Vila Vila",
+   "kind": "municipality",
+   "file": "flagmap/f/b1ef901a2327cb05.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vila_Vila,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1814595",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003013001": {
+   "name": "Punata",
+   "kind": "municipality",
+   "file": "flagmap/f/eec103c7e6209a48.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Punata.JPG",
+   "licence": "CC BY-SA 4.0",
+   "author": "Franz lozada",
+   "wikidata": "Q1521120",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003013002": {
+   "name": "San Benito",
+   "kind": "municipality",
+   "file": "flagmap/f/aab924449d738c0a.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Benito,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1521209",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003014002": {
+   "name": "Quillacollo",
+   "kind": "municipality",
+   "file": "flagmap/f/39b957a7c5ddecf3.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Quillacollo.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ants Batedor de Falta",
+   "wikidata": "Q1553258",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003014003": {
+   "name": "Sipesipe",
+   "kind": "municipality",
+   "file": "flagmap/f/a579d3d22e05d4f3.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_SipeSipe.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q1521101",
+   "via": "Wikidata (department and name)"
+  },
+  "bo003016001": {
+   "name": "Shinahota",
+   "kind": "municipality",
+   "file": "flagmap/f/52de93370d68dfaa.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Shinahota.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q1585069",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004001001": {
+   "name": "Ixiamas",
+   "kind": "municipality",
+   "file": "flagmap/f/a999ca8b4e190764.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ixiamas,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1544558",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004002005": {
+   "name": "Patacamaya",
+   "kind": "municipality",
+   "file": "flagmap/f/181cb2bc8fa0c8cf.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Patacamaya,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q490971",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004003001": {
+   "name": "Charazani",
+   "kind": "municipality",
+   "file": "flagmap/f/ac94cae26f5e4ad5.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Charazani,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1544495",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004003002": {
+   "name": "Curva",
+   "kind": "municipality",
+   "file": "flagmap/f/77e7d5cd830cb7ca.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Curva,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1544505",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004005001": {
+   "name": "Alto Beni",
+   "kind": "municipality",
+   "file": "flagmap/f/58ba1047a8b137e9.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Alto_Beni,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1952850",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004005002": {
+   "name": "Caranavi",
+   "kind": "municipality",
+   "file": "flagmap/f/bf95605dc176caf2.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Caranavi.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Type 89 I go",
+   "wikidata": "Q916357",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004006001": {
+   "name": "Apolo",
+   "kind": "municipality",
+   "file": "flagmap/f/86e92c8af2ab9741.webp",
+   "w": 500,
+   "h": 339,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Apolo_(La_Paz).png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Limber Salazar",
+   "wikidata": "Q1544572",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004007002": {
+   "name": "Santiago de Machaca",
+   "kind": "municipality",
+   "file": "flagmap/f/a5bacdbe9576f6b1.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Santiago_de_Machaca,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1544546",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004009001": {
+   "name": "Desaguadero",
+   "kind": "municipality",
+   "file": "flagmap/f/70f4877dca18e90a.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Desaguadero,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1952961",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004009006": {
+   "name": "Tiahuanacu",
+   "kind": "municipality",
+   "file": "flagmap/f/3d2040e3af9207ef.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tiahuanacu,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q681960",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004010001": {
+   "name": "Cajuata",
+   "kind": "municipality",
+   "file": "flagmap/f/054d425cbaae659b.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cajuata,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1544600",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004010002": {
+   "name": "Colquiri",
+   "kind": "municipality",
+   "file": "flagmap/f/9a18a23c2f74868f.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Colquiri,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1544551",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004011002": {
+   "name": "Guanay",
+   "kind": "municipality",
+   "file": "flagmap/f/80bcbe6267b844a7.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Guanay,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1551023",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004011005": {
+   "name": "Sorata",
+   "kind": "municipality",
+   "file": "flagmap/f/96a721a475926758.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sorata,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1860758",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004011008": {
+   "name": "Tipuani",
+   "kind": "municipality",
+   "file": "flagmap/f/e4d31529745cbd07.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tipuani.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1585089",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004012001": {
+   "name": "Cairoma",
+   "kind": "municipality",
+   "file": "flagmap/f/11041bc9b13ca0db.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cairoma,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1552096",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004012003": {
+   "name": "Malla",
+   "kind": "municipality",
+   "file": "flagmap/f/ad6e1905af8f8e01.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Malla,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1315889",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004012004": {
+   "name": "Sapahaqui",
+   "kind": "municipality",
+   "file": "flagmap/f/9b677d5004664752.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_municipio_de_sapahaqui.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "[[User. Franklin Mendoza. Franklin Mendoza Il",
+   "wikidata": "Q491527",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004014001": {
+   "name": "Copacabana",
+   "kind": "municipality",
+   "file": "flagmap/f/55337849632343b7.webp",
+   "w": 500,
+   "h": 354,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_copacabana.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q520394",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004015001": {
+   "name": "Achocalla",
+   "kind": "municipality",
+   "file": "flagmap/f/7ffbbe866a3af271.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Achocalla.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Type 89 I go",
+   "wikidata": "Q1552057",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004015002": {
+   "name": "El Alto",
+   "kind": "municipality",
+   "file": "flagmap/f/81a5487d2e73e4f3.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_ElAlto.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Gobierno Autónomo Municipal de El Alto",
+   "wikidata": "Q955745",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004015003": {
+   "name": "Mecapaca",
+   "kind": "municipality",
+   "file": "flagmap/f/c7ef6c725e78b63b.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mecapaca,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1551628",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004017001": {
+   "name": "Coripata",
+   "kind": "municipality",
+   "file": "flagmap/f/36516a82c6dc4517.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Coripata,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1303284",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004017002": {
+   "name": "Coroico",
+   "kind": "municipality",
+   "file": "flagmap/f/1b935853fb386727.webp",
+   "w": 500,
+   "h": 320,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Coroico.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q1552069",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004018001": {
+   "name": "Achacachi",
+   "kind": "municipality",
+   "file": "flagmap/f/844f347ea3aedb18.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Achacachi,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1819965",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004018002": {
+   "name": "Chua Cocani",
+   "kind": "municipality",
+   "file": "flagmap/f/ecb3899c622f86a1.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Chua_Cocani,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1952923",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004018003": {
+   "name": "Huarina",
+   "kind": "municipality",
+   "file": "flagmap/f/3315e7957d19ce53.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Huarina,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1952982",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004019003": {
+   "name": "Charaña",
+   "kind": "municipality",
+   "file": "flagmap/f/0b83b89a04f88e96.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Chara%C3%B1a,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q428293",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004019005": {
+   "name": "Corocoro",
+   "kind": "municipality",
+   "file": "flagmap/f/4def1cec2901fcdf.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Corocoro,_Bolivia.svg",
+   "licence": "CC0",
+   "wikidata": "Q1814929",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004020003": {
+   "name": "La Asunta",
+   "kind": "municipality",
+   "file": "flagmap/f/885ca9e7cdbe5cd8.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_La_Asunta,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1552078",
+   "via": "Wikidata (department and name)"
+  },
+  "bo004020004": {
+   "name": "Palos Blancos",
+   "kind": "municipality",
+   "file": "flagmap/f/7d1a45cf868414ea.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Palos_Blancos,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1551606",
+   "via": "Wikidata (department and name)"
+  },
+  "bo005003001": {
+   "name": "Caracollo",
+   "kind": "municipality",
+   "file": "flagmap/f/36daad6c88281b5e.webp",
+   "w": 500,
+   "h": 386,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Caracollo.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "JavoVillca",
+   "wikidata": "Q647748",
+   "via": "Wikidata (department and name)"
+  },
+  "bo005003004": {
+   "name": "Paria",
+   "kind": "municipality",
+   "file": "flagmap/f/13ac04aa69d05661.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Paria,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q684618",
+   "via": "Wikidata (department and name)"
+  },
+  "bo005005001": {
+   "name": "Cruz De Machacamarca",
+   "kind": "municipality",
+   "file": "flagmap/f/d60362db99094e92.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cruz_de_Machacamarca,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q647771",
+   "via": "Wikidata (department and name)"
+  },
+  "bo005005004": {
+   "name": "Huachacalla",
+   "kind": "municipality",
+   "file": "flagmap/f/dafe6ea601ad543e.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Huachacalla,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q647800",
+   "via": "Wikidata (department and name)"
+  },
+  "bo005006002": {
+   "name": "La Rivera",
+   "kind": "municipality",
+   "file": "flagmap/f/0971cc26a1c6cb51.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_La_Rivera,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q647786",
+   "via": "Wikidata (department and name)"
+  },
+  "bo005009002": {
+   "name": "Pazña",
+   "kind": "municipality",
+   "file": "flagmap/f/263880c6ea018e8e.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Paz%C3%B1a,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q528661",
+   "via": "Wikidata (department and name)"
+  },
+  "bo005010002": {
+   "name": "Sabaya",
+   "kind": "municipality",
+   "file": "flagmap/f/4352e494b77bcb1e.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sabaya,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1478043",
+   "via": "Wikidata (department and name)"
+  },
+  "bo005011002": {
+   "name": "Turco",
+   "kind": "municipality",
+   "file": "flagmap/f/c6e71439d8c7e4ac.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Turco,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q796998",
+   "via": "Wikidata (department and name)"
+  },
+  "bo006001001": {
+   "name": "Ingavi",
+   "kind": "municipality",
+   "file": "flagmap/f/75211e430b56cc85.webp",
+   "w": 500,
+   "h": 336,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ingavi.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q198351",
+   "via": "Wikidata (department and name)"
+  },
+  "bo006001002": {
+   "name": "Santa Rosa",
+   "kind": "municipality",
+   "file": "flagmap/f/7f05cd387933a6e7.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Santa_Rosa_del_Abun%C3%A1.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q198363",
+   "via": "Wikidata (department and name)"
+  },
+  "bo006002001": {
+   "name": "Nueva Esperanza",
+   "kind": "municipality",
+   "file": "flagmap/f/0344eece8f08385e.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Nueva_Esperanza.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q198389",
+   "via": "Wikidata (department and name)"
+  },
+  "bo006002002": {
+   "name": "Santos Mercado",
+   "kind": "municipality",
+   "file": "flagmap/f/490f5d7ca8c3810b.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Santos_Mercado,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q198359",
+   "via": "Wikidata (department and name)"
+  },
+  "bo006002003": {
+   "name": "Villa Nueva",
+   "kind": "municipality",
+   "file": "flagmap/f/a582594d72885241.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Villa_Nueva.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q198357",
+   "via": "Wikidata (department and name)"
+  },
+  "bo006003001": {
+   "name": "Puerto Gonzalo Moreno",
+   "kind": "municipality",
+   "file": "flagmap/f/53035190814f3985.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Puerto_Gonzalo_Moreno.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q198392",
+   "via": "Wikidata (department and name)"
+  },
+  "bo006003003": {
+   "name": "Sena",
+   "kind": "municipality",
+   "file": "flagmap/f/ef916664b44f71b2.webp",
+   "w": 500,
+   "h": 335,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sena.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q198348",
+   "via": "Wikidata (department and name)"
+  },
+  "bo006004001": {
+   "name": "Filadelfia",
+   "kind": "municipality",
+   "file": "flagmap/f/5f6265e8927838b5.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Filadelfia.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q198391",
+   "via": "Wikidata (department and name)"
+  },
+  "bo006004002": {
+   "name": "Puerto Rico",
+   "kind": "municipality",
+   "file": "flagmap/f/48be71251c6c734f.webp",
+   "w": 500,
+   "h": 335,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Puerto_Rico_(Bolivia).jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q198355",
+   "via": "Wikidata (department and name)"
+  },
+  "bo006005001": {
+   "name": "Bella Flor",
+   "kind": "municipality",
+   "file": "flagmap/f/8a73b6baa5b1033f.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bella_Flor.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q198360",
+   "via": "Wikidata (department and name)"
+  },
+  "bo006005002": {
+   "name": "Bolpebra",
+   "kind": "municipality",
+   "file": "flagmap/f/f2041d39a9253947.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bolpebra.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q198353",
+   "via": "Wikidata (department and name)"
+  },
+  "bo006005004": {
+   "name": "Porvenir",
+   "kind": "municipality",
+   "file": "flagmap/f/d2db5626129f4a1a.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Porvenir_(Bolivia).jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q1953096",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007001001": {
+   "name": "Caripuyo",
+   "kind": "municipality",
+   "file": "flagmap/f/b7352b0e7fb8701a.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Caripuyo,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1477999",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007002001": {
+   "name": "Porco",
+   "kind": "municipality",
+   "file": "flagmap/f/419ee90cabb05a7b.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Porco,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q628665",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007002003": {
+   "name": "Tomave",
+   "kind": "municipality",
+   "file": "flagmap/f/c602812b96ff3402.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tomave,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1477902",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007002004": {
+   "name": "Uyuni",
+   "kind": "municipality",
+   "file": "flagmap/f/3924dbc89fa001a4.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Uyuni.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Aldocesar",
+   "wikidata": "Q1478014",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007003001": {
+   "name": "San Pedro",
+   "kind": "municipality",
+   "file": "flagmap/f/18385193605280e0.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_san_pedro.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Jc vilte",
+   "wikidata": "Q624522",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007003002": {
+   "name": "Toro Toro",
+   "kind": "municipality",
+   "file": "flagmap/f/31c2a0a8567d52f5.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Torotoro,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q624520",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007004003": {
+   "name": "Pocoata",
+   "kind": "municipality",
+   "file": "flagmap/f/9207f427e145c08e.webp",
+   "w": 500,
+   "h": 362,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_pocoate%C3%B1a.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ewttomany",
+   "wikidata": "Q1477914",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007004004": {
+   "name": "Ravelo",
+   "kind": "municipality",
+   "file": "flagmap/f/b2028c2a393a17de.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ravelo,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1477747",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007004005": {
+   "name": "San Pedro de Macha",
+   "kind": "municipality",
+   "file": "flagmap/f/d11e02abe8aaf805.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Pedro_de_Macha,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q106409795",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007005001": {
+   "name": "Betanzos",
+   "kind": "municipality",
+   "file": "flagmap/f/64f996d6fc53187f.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Betanzos,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1477951",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007005002": {
+   "name": "Chaquí",
+   "kind": "municipality",
+   "file": "flagmap/f/9e2fbc932223319f.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Chaqu%C3%AD,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q637599",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007005003": {
+   "name": "Tacobamba",
+   "kind": "municipality",
+   "file": "flagmap/f/2e0d26158542281e.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tacobamba,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q637620",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007008001": {
+   "name": "Acasio",
+   "kind": "municipality",
+   "file": "flagmap/f/1af48a106a1d8886.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Acasio,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1477964",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007008002": {
+   "name": "Arampampa",
+   "kind": "municipality",
+   "file": "flagmap/f/ba52221d89e551c9.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Arampampa,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1477973",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007009001": {
+   "name": "Caiza D",
+   "kind": "municipality",
+   "file": "flagmap/f/90fa1e7d38b8ca9d.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Caiza_D,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q637609",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007010001": {
+   "name": "Villazón",
+   "kind": "municipality",
+   "file": "flagmap/f/5d8fca9331157012.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Villaz%C3%B3n.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Diego Maiz",
+   "wikidata": "Q15835839",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007011001": {
+   "name": "Cotagaita",
+   "kind": "municipality",
+   "file": "flagmap/f/12a11c8a601e727a.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Santiago_de_Cotagaita.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ants Batedor de Falta",
+   "wikidata": "Q637643",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007013003": {
+   "name": "Llallagua",
+   "kind": "municipality",
+   "file": "flagmap/f/4f3927c2b3d2ce53.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Llallagua.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q624490",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007014001": {
+   "name": "Atocha",
+   "kind": "municipality",
+   "file": "flagmap/f/6f396f4e77059e40.webp",
+   "w": 500,
+   "h": 402,
+   "commons": "https://commons.wikimedia.org/wiki/File:Colores_bandera_Atoche%C3%B1a.svg",
+   "licence": "Public domain",
+   "author": "Marce79",
+   "wikidata": "Q1477927",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007015003": {
+   "name": "San Pablo",
+   "kind": "municipality",
+   "file": "flagmap/f/efc26ccf5d6a9249.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Pablo_de_L%C3%ADpez,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1477898",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007016001": {
+   "name": "Potosí",
+   "kind": "municipality",
+   "file": "flagmap/f/aeb8d9e58dde75a2.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Potos%C3%AD_(ciudad).png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Hsolp",
+   "wikidata": "Q1335276",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007016002": {
+   "name": "Tinguipaya",
+   "kind": "municipality",
+   "file": "flagmap/f/aaff2f755cdfb9df.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tinguipaya,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1477957",
+   "via": "Wikidata (department and name)"
+  },
+  "bo007016004": {
+   "name": "Yocalla",
+   "kind": "municipality",
+   "file": "flagmap/f/788fbe1061cdff82.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Yocalla,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1477980",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008001001": {
+   "name": "Cotoca",
+   "kind": "municipality",
+   "file": "flagmap/f/0b05a498ca80fb84.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Cotoca.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Gobierno Municipal de Cotoca",
+   "wikidata": "Q603654",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008001002": {
+   "name": "El Torno",
+   "kind": "municipality",
+   "file": "flagmap/f/ce39e933b41494f9.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_El_Torno_(Bolivia).png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Gobierno Municipal de El Torno",
+   "wikidata": "Q1108171",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008001003": {
+   "name": "La Guardia",
+   "kind": "municipality",
+   "file": "flagmap/f/b6c10419c49578f3.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_La_Guardia.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Gobierno Municipal de La Guardia",
+   "wikidata": "Q1107940",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008001005": {
+   "name": "Santa Cruz de la Sierra",
+   "kind": "municipality",
+   "file": "flagmap/f/ac32116c6da5dd48.webp",
+   "w": 500,
+   "h": 342,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Santa_Cruz_de_la_Sierra.jpg",
+   "licence": "CC0",
+   "author": "Hebertpc23",
+   "wikidata": "Q1107974",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008003001": {
+   "name": "Pailon",
+   "kind": "municipality",
+   "file": "flagmap/f/ebc83d26927e7eed.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Pailone%C3%B1a.png",
+   "licence": "Public domain",
+   "wikidata": "Q1108279",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008003002": {
+   "name": "Roboré",
+   "kind": "municipality",
+   "file": "flagmap/f/d35f5fab331b9b81.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Robore.jpg",
+   "licence": "CC0",
+   "author": "Goberment of Santa Cruz",
+   "wikidata": "Q1108292",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008004001": {
+   "name": "Boyuibe",
+   "kind": "municipality",
+   "file": "flagmap/f/2515d13fe500645a.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Boyuibe,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q515092",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008004002": {
+   "name": "Cabezas",
+   "kind": "municipality",
+   "file": "flagmap/f/9fa9dc298976f73d.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cabezas,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1024796",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008004004": {
+   "name": "Charagua",
+   "kind": "municipality",
+   "file": "flagmap/f/9a4ea9e68e4a4aaa.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Charagua_Iyambae,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q598031",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008005001": {
+   "name": "Mairana",
+   "kind": "municipality",
+   "file": "flagmap/f/0a5a2a441b6acb93.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Mairana.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Marvin Severiche",
+   "wikidata": "Q1108209",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008006001": {
+   "name": "El Carmen Rivero Tórrez",
+   "kind": "municipality",
+   "file": "flagmap/f/8951c981bec2ac94.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_El_Carmen_Rivero_T%C3%B3rrez.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q1108271",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008006002": {
+   "name": "Puerto Quijarro",
+   "kind": "municipality",
+   "file": "flagmap/f/7759128309d4efa0.webp",
+   "w": 500,
+   "h": 314,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Puerto_Quijarro.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Felikix",
+   "wikidata": "Q1108256",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008006003": {
+   "name": "Puerto Suarez",
+   "kind": "municipality",
+   "file": "flagmap/f/2cfae4a0832f4fe2.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_Puerto_Su%C3%A1rez.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q1108295",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008007002": {
+   "name": "El Puente",
+   "kind": "municipality",
+   "file": "flagmap/f/2c2774ee3f62a0ba.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_El_Puente,_Guarayos,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1324520",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008008001": {
+   "name": "Buena Vista",
+   "kind": "municipality",
+   "file": "flagmap/f/9da7c155f39e9a9f.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Buena_Vista,_Santa_Cruz_(Bolivia).jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q1001757",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008008002": {
+   "name": "San Carlos",
+   "kind": "municipality",
+   "file": "flagmap/f/f7dfaffd065b1560.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Carlos_(Santa_Cruz).jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Facron3",
+   "wikidata": "Q507108",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008008003": {
+   "name": "San Juan",
+   "kind": "municipality",
+   "file": "flagmap/f/c0bdb835d1bdc937.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Juan_de_Yapacan%C3%AD.webp",
+   "licence": "Public domain",
+   "author": "Luismanuel1995",
+   "wikidata": "Q1108226",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008009002": {
+   "name": "Saipina",
+   "kind": "municipality",
+   "file": "flagmap/f/d3737bb1dcbd15e3.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Saipina,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1108162",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008010001": {
+   "name": "Fernández Alonso",
+   "kind": "municipality",
+   "file": "flagmap/f/4397b5449eb5c939.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Fern%C3%A1ndez_Alonso,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q371664",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008010003": {
+   "name": "Mineros",
+   "kind": "municipality",
+   "file": "flagmap/f/eb7a7105a6ef7526.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Mineros_(Bolivia).png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ants Batedor de Falta",
+   "wikidata": "Q1153550",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008010004": {
+   "name": "Montero",
+   "kind": "municipality",
+   "file": "flagmap/f/d595934c15a34c04.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Montero.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Jlunapizarro",
+   "wikidata": "Q1531921",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008010005": {
+   "name": "San Pedro",
+   "kind": "municipality",
+   "file": "flagmap/f/efd02c460256a5b8.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Pedro,_Santistevan,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q668846",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008011003": {
+   "name": "Santa Rosa",
+   "kind": "municipality",
+   "file": "flagmap/f/a8e98b7e4f9107ed.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Santa_Rosa_del_Sara,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1108258",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008012002": {
+   "name": "Postrervalle",
+   "kind": "municipality",
+   "file": "flagmap/f/020f99a1c0990706.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Postrervalle,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q918680",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008012004": {
+   "name": "Trigal",
+   "kind": "municipality",
+   "file": "flagmap/f/e2b56b1c8bdab13d.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_El_Trigal,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q542442",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008013002": {
+   "name": "San Miguel",
+   "kind": "municipality",
+   "file": "flagmap/f/f3548454023e66d5.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Miguel_de_Velasco,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1486932",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008013003": {
+   "name": "San Rafael",
+   "kind": "municipality",
+   "file": "flagmap/f/e6097f90385d7165.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Rafael_de_Velasco,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1108286",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008014001": {
+   "name": "Okinawa Uno",
+   "kind": "municipality",
+   "file": "flagmap/f/7e9504105997b73c.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Okinawa_Uno_(Bolivia).png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ants Batedor de Falta",
+   "wikidata": "Q1108266",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008015003": {
+   "name": "San Antonio de Lomerío",
+   "kind": "municipality",
+   "file": "flagmap/f/a45d22e5a3ab7cc4.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Antonio_de_Lomer%C3%ADo,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1108298",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008015004": {
+   "name": "San Javier",
+   "kind": "municipality",
+   "file": "flagmap/f/c3a0410fd4dd8ffa.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Javier,_%C3%91uflo_de_Chaves,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1531880",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008015005": {
+   "name": "San Julián",
+   "kind": "municipality",
+   "file": "flagmap/f/a7703a7929755e35.webp",
+   "w": 500,
+   "h": 274,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Oficial_de_San_Julian.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Erenjifo",
+   "wikidata": "Q204307",
+   "via": "Wikidata (department and name)"
+  },
+  "bo008015006": {
+   "name": "San Ramón",
+   "kind": "municipality",
+   "file": "flagmap/f/0d20eb173ae239ca.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Ram%C3%B3n,_%C3%91uflo_de_Chaves,_Bolivia.svg",
+   "licence": "CC0",
+   "author": "Ingaviano",
+   "wikidata": "Q1108183",
+   "via": "Wikidata (department and name)"
+  },
+  "bo009001002": {
+   "name": "Padcaya",
+   "kind": "municipality",
+   "file": "flagmap/f/890cbf4dc39b2461.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_del_Municipio_de_Padcaya_y_de_la_Provincia_Aniceto_Arce.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ploust542",
+   "wikidata": "Q328276",
+   "via": "Wikidata (department and name)"
+  },
+  "bo009002002": {
+   "name": "Yunchará",
+   "kind": "municipality",
+   "file": "flagmap/f/16fb518609bff33d.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Burdett_O'Connor_y_Yunchar%C3%A1.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ploust542",
+   "wikidata": "Q328307",
+   "via": "Wikidata (department and name)"
+  },
+  "bo009004002": {
+   "name": "Villa Montes",
+   "kind": "municipality",
+   "file": "flagmap/f/98f880a3615061b6.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Villa_Montes,_Bolivia.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ingaviano",
+   "wikidata": "Q328298",
+   "via": "Wikidata (department and name)"
+  },
+  "bo009005002": {
+   "name": "San Lorenzo",
+   "kind": "municipality",
+   "file": "flagmap/f/51fb2e5253047f91.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Lorenzo_(Tarija).png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ants Batedor de Falta",
+   "wikidata": "Q328285",
+   "via": "Wikidata (department and name)"
+  }
+ },
+ "pages": {
+  "Achocalla.jpg": {
+   "title": "File:Achocalla.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Achocalla.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Type 89 I go"
+  },
+  "Badera Monteagudo Bolivia.jpg": {
+   "title": "File:Badera Monteagudo Bolivia.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Badera_Monteagudo_Bolivia.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de Anzaldo.png": {
+   "title": "File:Bandera de Anzaldo.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Bandera_de_Anzaldo.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Ruditaly"
+  },
+  "Bandera de Apolo (La Paz).png": {
+   "title": "File:Bandera de Apolo (La Paz).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Bandera_de_Apolo_%28La_Paz%29.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Limber Salazar"
+  },
+  "Bandera de Baures, Beni.jpg": {
+   "title": "File:Bandera de Baures, Beni.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Bandera_de_Baures%2C_Beni.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "AldoChávezR"
+  },
+  "Bandera de Buena Vista, Santa Cruz (Bolivia).jpg": {
+   "title": "File:Bandera de Buena Vista, Santa Cruz (Bolivia).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/Bandera_de_Buena_Vista%2C_Santa_Cruz_%28Bolivia%29.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de Burdett O'Connor y Yunchará.png": {
+   "title": "File:Bandera de Burdett O'Connor y Yunchará.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Bandera_de_Burdett_O%27Connor_y_Yunchar%C3%A1.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ploust542"
+  },
+  "Bandera de Caracollo.png": {
+   "title": "File:Bandera de Caracollo.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Bandera_de_Caracollo.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "JavoVillca"
+  },
+  "Bandera de Caranavi.png": {
+   "title": "File:Bandera de Caranavi.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Bandera_de_Caranavi.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Type 89 I go"
+  },
+  "Bandera de copacabana.png": {
+   "title": "File:Bandera de copacabana.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Bandera_de_copacabana.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de Coroico.jpg": {
+   "title": "File:Bandera de Coroico.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Bandera_de_Coroico.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de Cotoca.png": {
+   "title": "File:Bandera de Cotoca.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Bandera_de_Cotoca.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Gobierno Municipal de Cotoca"
+  },
+  "Bandera de El Torno (Bolivia).png": {
+   "title": "File:Bandera de El Torno (Bolivia).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Bandera_de_El_Torno_%28Bolivia%29.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Gobierno Municipal de El Torno"
+  },
+  "Bandera de ElAlto.png": {
+   "title": "File:Bandera de ElAlto.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Bandera_de_ElAlto.png",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0",
+    "CC BY-SA 2.5"
+   ],
+   "nonFree": false,
+   "author": "Gobierno Autónomo Municipal de El Alto"
+  },
+  "Bandera de Exaltación, Beni (Bolivia).jpg": {
+   "title": "File:Bandera de Exaltación, Beni (Bolivia).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Bandera_de_Exaltaci%C3%B3n%2C_Beni_%28Bolivia%29.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de Guayaramerín.png": {
+   "title": "File:Bandera de Guayaramerín.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Bandera_de_Guayaramer%C3%ADn.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ants Batedor de Falta"
+  },
+  "Bandera de la ciudad de Santa Ana del Yacuma, Beni, Bolivia.png": {
+   "title": "File:Bandera de la ciudad de Santa Ana del Yacuma, Beni, Bolivia.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Bandera_de_la_ciudad_de_Santa_Ana_del_Yacuma%2C_Beni%2C_Bolivia.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de La Guardia.png": {
+   "title": "File:Bandera de La Guardia.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Bandera_de_La_Guardia.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Gobierno Municipal de La Guardia"
+  },
+  "Bandera de la municipalidad de Huacaraje.jpg": {
+   "title": "File:Bandera de la municipalidad de Huacaraje.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Bandera_de_la_municipalidad_de_Huacaraje.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de Llallagua.jpg": {
+   "title": "File:Bandera de Llallagua.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Bandera_de_Llallagua.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de Mairana.jpg": {
+   "title": "File:Bandera de Mairana.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Bandera_de_Mairana.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Marvin Severiche"
+  },
+  "Bandera de Mineros (Bolivia).png": {
+   "title": "File:Bandera de Mineros (Bolivia).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Bandera_de_Mineros_%28Bolivia%29.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ants Batedor de Falta"
+  },
+  "Bandera de Montero.jpg": {
+   "title": "File:Bandera de Montero.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Bandera_de_Montero.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Jlunapizarro"
+  },
+  "Bandera de Okinawa Uno (Bolivia).png": {
+   "title": "File:Bandera de Okinawa Uno (Bolivia).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Bandera_de_Okinawa_Uno_%28Bolivia%29.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ants Batedor de Falta"
+  },
+  "Bandera de Porvenir (Bolivia).jpg": {
+   "title": "File:Bandera de Porvenir (Bolivia).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Bandera_de_Porvenir_%28Bolivia%29.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de Potosí (ciudad).png": {
+   "title": "File:Bandera de Potosí (ciudad).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/78/Bandera_de_Potos%C3%AD_%28ciudad%29.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Hsolp"
+  },
+  "Bandera de Puerto Quijarro.jpg": {
+   "title": "File:Bandera de Puerto Quijarro.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Bandera_de_Puerto_Quijarro.jpg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Felikix"
+  },
+  "Bandera de Puerto Rico (Bolivia).jpg": {
+   "title": "File:Bandera de Puerto Rico (Bolivia).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Bandera_de_Puerto_Rico_%28Bolivia%29.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de Punata.JPG": {
+   "title": "File:Bandera de Punata.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Bandera_de_Punata.JPG",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Franz lozada"
+  },
+  "Bandera de Quillacollo.png": {
+   "title": "File:Bandera de Quillacollo.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Bandera_de_Quillacollo.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ants Batedor de Falta"
+  },
+  "Bandera de Reyes Beni, Bolivia.jpg": {
+   "title": "File:Bandera de Reyes Beni, Bolivia.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Bandera_de_Reyes_Beni%2C_Bolivia.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de Riberalta.png": {
+   "title": "File:Bandera de Riberalta.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Bandera_de_Riberalta.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ants Batedor de Falta"
+  },
+  "Bandera de Robore.jpg": {
+   "title": "File:Bandera de Robore.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Bandera_de_Robore.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Goberment of Santa Cruz"
+  },
+  "Bandera de San Borja (Beni).png": {
+   "title": "File:Bandera de San Borja (Beni).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Bandera_de_San_Borja_%28Beni%29.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ants Batedor de Falta"
+  },
+  "Bandera de San Carlos (Santa Cruz).jpg": {
+   "title": "File:Bandera de San Carlos (Santa Cruz).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Bandera_de_San_Carlos_%28Santa_Cruz%29.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de San Lorenzo (Tarija).png": {
+   "title": "File:Bandera de San Lorenzo (Tarija).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Bandera_de_San_Lorenzo_%28Tarija%29.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ants Batedor de Falta"
+  },
+  "Bandera de Santa Rosa de Yacuma.png": {
+   "title": "File:Bandera de Santa Rosa de Yacuma.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Bandera_de_Santa_Rosa_de_Yacuma.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ants Batedor de Falta"
+  },
+  "Bandera de Santiago de Cotagaita.png": {
+   "title": "File:Bandera de Santiago de Cotagaita.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Bandera_de_Santiago_de_Cotagaita.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ants Batedor de Falta"
+  },
+  "Bandera de Shinahota.png": {
+   "title": "File:Bandera de Shinahota.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Bandera_de_Shinahota.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de SipeSipe.jpg": {
+   "title": "File:Bandera de SipeSipe.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Bandera_de_SipeSipe.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera de Uyuni.jpg": {
+   "title": "File:Bandera de Uyuni.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Bandera_de_Uyuni.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Aldocesar"
+  },
+  "Bandera del Municipio de Padcaya y de la Provincia Aniceto Arce.png": {
+   "title": "File:Bandera del Municipio de Padcaya y de la Provincia Aniceto Arce.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Bandera_del_Municipio_de_Padcaya_y_de_la_Provincia_Aniceto_Arce.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ploust542"
+  },
+  "Bandera del municipio de Rurrenabaque.png": {
+   "title": "File:Bandera del municipio de Rurrenabaque.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Bandera_del_municipio_de_Rurrenabaque.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ants Batedor de Falta"
+  },
+  "Bandera del municipio de sapahaqui.png": {
+   "title": "File:Bandera del municipio de sapahaqui.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Bandera_del_municipio_de_sapahaqui.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "[[User. Franklin Mendoza. Franklin Mendoza Il"
+  },
+  "Bandera del Municipio Puerto Suárez.png": {
+   "title": "File:Bandera del Municipio Puerto Suárez.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Bandera_del_Municipio_Puerto_Su%C3%A1rez.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera municipal de Colomi.jpg": {
+   "title": "File:Bandera municipal de Colomi.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Bandera_municipal_de_Colomi.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Facron3"
+  },
+  "Bandera Oficial de San Julian.png": {
+   "title": "File:Bandera Oficial de San Julian.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Bandera_Oficial_de_San_Julian.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Erenjifo"
+  },
+  "Bandera Pailoneña.png": {
+   "title": "File:Bandera Pailoneña.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Bandera_Pailone%C3%B1a.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Bandera pocoateña.jpg": {
+   "title": "File:Bandera pocoateña.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Bandera_pocoate%C3%B1a.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ewttomany"
+  },
+  "Bandera Puerto Siles, Beni.jpg": {
+   "title": "File:Bandera Puerto Siles, Beni.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Bandera_Puerto_Siles%2C_Beni.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "AldoChávezR"
+  },
+  "Bandera San Joaquin de aguas dulces, Beni.jpg": {
+   "title": "File:Bandera San Joaquin de aguas dulces, Beni.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Bandera_San_Joaquin_de_aguas_dulces%2C_Beni.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "AldoChávezR"
+  },
+  "Bandera san pedro.jpg": {
+   "title": "File:Bandera san pedro.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Bandera_san_pedro.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Jc vilte"
+  },
+  "Bandera Santa Cruz de la Sierra.jpg": {
+   "title": "File:Bandera Santa Cruz de la Sierra.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Bandera_Santa_Cruz_de_la_Sierra.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Hebertpc23"
+  },
+  "Bandera Villazón.jpg": {
+   "title": "File:Bandera Villazón.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Bandera_Villaz%C3%B3n.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Diego Maiz"
+  },
+  "Cliza, Bolivia.png": {
+   "title": "File:Cliza, Bolivia.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Cliza%2C_Bolivia.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Hsolp"
+  },
+  "Colores bandera Atocheña.svg": {
+   "title": "File:Colores bandera Atocheña.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Colores_bandera_Atoche%C3%B1a.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Marce79"
+  },
+  "Flag of Acasio, Bolivia.svg": {
+   "title": "File:Flag of Acasio, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Acasio%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Achacachi, Bolivia.svg": {
+   "title": "File:Flag of Achacachi, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Flag_of_Achacachi%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Alto Beni, Bolivia.svg": {
+   "title": "File:Flag of Alto Beni, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Flag_of_Alto_Beni%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Arampampa, Bolivia.svg": {
+   "title": "File:Flag of Arampampa, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Flag_of_Arampampa%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Arbieto, Bolivia.svg": {
+   "title": "File:Flag of Arbieto, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Flag_of_Arbieto%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Azurduy.webp": {
+   "title": "File:Flag of Azurduy.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Flag_of_Azurduy.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Bella Flor.webp": {
+   "title": "File:Flag of Bella Flor.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Flag_of_Bella_Flor.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Betanzos, Bolivia.svg": {
+   "title": "File:Flag of Betanzos, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Flag_of_Betanzos%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Bolívar, Bolivia.svg": {
+   "title": "File:Flag of Bolívar, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Flag_of_Bol%C3%ADvar%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Bolpebra.webp": {
+   "title": "File:Flag of Bolpebra.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Flag_of_Bolpebra.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Boyuibe, Bolivia.svg": {
+   "title": "File:Flag of Boyuibe, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Flag_of_Boyuibe%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Cabezas, Bolivia.svg": {
+   "title": "File:Flag of Cabezas, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Flag_of_Cabezas%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Cairoma, Bolivia.svg": {
+   "title": "File:Flag of Cairoma, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Flag_of_Cairoma%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Caiza D, Bolivia.svg": {
+   "title": "File:Flag of Caiza D, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Flag_of_Caiza_D%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Cajuata, Bolivia.svg": {
+   "title": "File:Flag of Cajuata, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Flag_of_Cajuata%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Caripuyo, Bolivia.svg": {
+   "title": "File:Flag of Caripuyo, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Flag_of_Caripuyo%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Chaquí, Bolivia.svg": {
+   "title": "File:Flag of Chaquí, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Flag_of_Chaqu%C3%AD%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Charagua Iyambae, Bolivia.svg": {
+   "title": "File:Flag of Charagua Iyambae, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/Flag_of_Charagua_Iyambae%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Charaña, Bolivia.svg": {
+   "title": "File:Flag of Charaña, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Flag_of_Chara%C3%B1a%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Charazani, Bolivia.svg": {
+   "title": "File:Flag of Charazani, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Flag_of_Charazani%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Chimoré, Bolivia.svg": {
+   "title": "File:Flag of Chimoré, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Flag_of_Chimor%C3%A9%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Chua Cocani, Bolivia.svg": {
+   "title": "File:Flag of Chua Cocani, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Flag_of_Chua_Cocani%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Cocapata, Bolivia.svg": {
+   "title": "File:Flag of Cocapata, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Cocapata%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Colquiri, Bolivia.svg": {
+   "title": "File:Flag of Colquiri, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flag_of_Colquiri%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Coripata, Bolivia.svg": {
+   "title": "File:Flag of Coripata, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Flag_of_Coripata%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Corocoro, Bolivia.svg": {
+   "title": "File:Flag of Corocoro, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Flag_of_Corocoro%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Cruz de Machacamarca, Bolivia.svg": {
+   "title": "File:Flag of Cruz de Machacamarca, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Flag_of_Cruz_de_Machacamarca%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Culpina.webp": {
+   "title": "File:Flag of Culpina.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Flag_of_Culpina.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Curva, Bolivia.svg": {
+   "title": "File:Flag of Curva, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Flag_of_Curva%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Desaguadero, Bolivia.svg": {
+   "title": "File:Flag of Desaguadero, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Flag_of_Desaguadero%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of El Carmen Rivero Tórrez.webp": {
+   "title": "File:Flag of El Carmen Rivero Tórrez.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Flag_of_El_Carmen_Rivero_T%C3%B3rrez.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of El Puente, Guarayos, Bolivia.svg": {
+   "title": "File:Flag of El Puente, Guarayos, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Flag_of_El_Puente%2C_Guarayos%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of El Trigal, Bolivia.svg": {
+   "title": "File:Flag of El Trigal, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Flag_of_El_Trigal%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of El Villar.webp": {
+   "title": "File:Flag of El Villar.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Flag_of_El_Villar.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Entre Ríos, Cochabamba Department, Bolivia.svg": {
+   "title": "File:Flag of Entre Ríos, Cochabamba Department, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Flag_of_Entre_R%C3%ADos%2C_Cochabamba_Department%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Fernández Alonso, Bolivia.svg": {
+   "title": "File:Flag of Fernández Alonso, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Flag_of_Fern%C3%A1ndez_Alonso%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Filadelfia.webp": {
+   "title": "File:Flag of Filadelfia.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Flag_of_Filadelfia.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Guanay, Bolivia.svg": {
+   "title": "File:Flag of Guanay, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Flag_of_Guanay%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Huacareta, Bolivia.svg": {
+   "title": "File:Flag of Huacareta, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Flag_of_Huacareta%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Huacaya, Bolivia.svg": {
+   "title": "File:Flag of Huacaya, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Flag_of_Huacaya%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Huachacalla, Bolivia.svg": {
+   "title": "File:Flag of Huachacalla, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Flag_of_Huachacalla%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Huarina, Bolivia.svg": {
+   "title": "File:Flag of Huarina, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Flag_of_Huarina%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Icla.webp": {
+   "title": "File:Flag of Icla.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Flag_of_Icla.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Ingavi.webp": {
+   "title": "File:Flag of Ingavi.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Flag_of_Ingavi.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Ixiamas, Bolivia.svg": {
+   "title": "File:Flag of Ixiamas, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Flag_of_Ixiamas%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of La Asunta, Bolivia.svg": {
+   "title": "File:Flag of La Asunta, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Flag_of_La_Asunta%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of La Rivera, Bolivia.svg": {
+   "title": "File:Flag of La Rivera, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Flag_of_La_Rivera%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Malla, Bolivia.svg": {
+   "title": "File:Flag of Malla, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Flag_of_Malla%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Mecapaca, Bolivia.svg": {
+   "title": "File:Flag of Mecapaca, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Flag_of_Mecapaca%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Mizque, Bolivia.svg": {
+   "title": "File:Flag of Mizque, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Flag_of_Mizque%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Nueva Esperanza.webp": {
+   "title": "File:Flag of Nueva Esperanza.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Flag_of_Nueva_Esperanza.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Omereque, Bolivia.svg": {
+   "title": "File:Flag of Omereque, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Flag_of_Omereque%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Palos Blancos, Bolivia.svg": {
+   "title": "File:Flag of Palos Blancos, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Flag_of_Palos_Blancos%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Paria, Bolivia.svg": {
+   "title": "File:Flag of Paria, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Flag_of_Paria%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Pasorapa, Bolivia.svg": {
+   "title": "File:Flag of Pasorapa, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Flag_of_Pasorapa%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Patacamaya, Bolivia.svg": {
+   "title": "File:Flag of Patacamaya, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Flag_of_Patacamaya%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Pazña, Bolivia.svg": {
+   "title": "File:Flag of Pazña, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Flag_of_Paz%C3%B1a%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Pocona, Bolivia.svg": {
+   "title": "File:Flag of Pocona, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Flag_of_Pocona%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Pojo.svg": {
+   "title": "File:Flag of Pojo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Flag_of_Pojo.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Gobierno Municipal de Pojo"
+  },
+  "Flag of Porco, Bolivia.svg": {
+   "title": "File:Flag of Porco, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Flag_of_Porco%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Poroma.webp": {
+   "title": "File:Flag of Poroma.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Flag_of_Poroma.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Postrervalle, Bolivia.svg": {
+   "title": "File:Flag of Postrervalle, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Flag_of_Postrervalle%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Presto.webp": {
+   "title": "File:Flag of Presto.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Flag_of_Presto.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Puerto Gonzalo Moreno.webp": {
+   "title": "File:Flag of Puerto Gonzalo Moreno.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Flag_of_Puerto_Gonzalo_Moreno.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Puerto Villarroel, Bolivia.svg": {
+   "title": "File:Flag of Puerto Villarroel, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Flag_of_Puerto_Villarroel%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Ravelo, Bolivia.svg": {
+   "title": "File:Flag of Ravelo, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Flag_of_Ravelo%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Sabaya, Bolivia.svg": {
+   "title": "File:Flag of Sabaya, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Flag_of_Sabaya%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Sacabamba, Bolivia.svg": {
+   "title": "File:Flag of Sacabamba, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Flag_of_Sacabamba%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Saipina, Bolivia.svg": {
+   "title": "File:Flag of Saipina, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Flag_of_Saipina%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of San Andrés, Bolivia.svg": {
+   "title": "File:Flag of San Andrés, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Flag_of_San_Andr%C3%A9s%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of San Antonio de Lomerío, Bolivia.svg": {
+   "title": "File:Flag of San Antonio de Lomerío, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Flag_of_San_Antonio_de_Lomer%C3%ADo%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of San Benito, Bolivia.svg": {
+   "title": "File:Flag of San Benito, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Flag_of_San_Benito%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of San Javier, Cercado, Bolivia.svg": {
+   "title": "File:Flag of San Javier, Cercado, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Flag_of_San_Javier%2C_Cercado%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of San Javier, Ñuflo de Chaves, Bolivia.svg": {
+   "title": "File:Flag of San Javier, Ñuflo de Chaves, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Flag_of_San_Javier%2C_%C3%91uflo_de_Chaves%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of San Juan de Yapacaní.webp": {
+   "title": "File:Flag of San Juan de Yapacaní.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Flag_of_San_Juan_de_Yapacan%C3%AD.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of San Miguel de Velasco, Bolivia.svg": {
+   "title": "File:Flag of San Miguel de Velasco, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Flag_of_San_Miguel_de_Velasco%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of San Pablo de Lípez, Bolivia.svg": {
+   "title": "File:Flag of San Pablo de Lípez, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Flag_of_San_Pablo_de_L%C3%ADpez%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of San Pedro de Macha, Bolivia.svg": {
+   "title": "File:Flag of San Pedro de Macha, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_San_Pedro_de_Macha%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of San Pedro, Santistevan, Bolivia.svg": {
+   "title": "File:Flag of San Pedro, Santistevan, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Flag_of_San_Pedro%2C_Santistevan%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of San Rafael de Velasco, Bolivia.svg": {
+   "title": "File:Flag of San Rafael de Velasco, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Flag_of_San_Rafael_de_Velasco%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of San Ramón, Ñuflo de Chaves, Bolivia.svg": {
+   "title": "File:Flag of San Ramón, Ñuflo de Chaves, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Flag_of_San_Ram%C3%B3n%2C_%C3%91uflo_de_Chaves%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Santa Rosa del Abuná.webp": {
+   "title": "File:Flag of Santa Rosa del Abuná.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Flag_of_Santa_Rosa_del_Abun%C3%A1.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Santa Rosa del Sara, Bolivia.svg": {
+   "title": "File:Flag of Santa Rosa del Sara, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Flag_of_Santa_Rosa_del_Sara%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Santiago de Machaca, Bolivia.svg": {
+   "title": "File:Flag of Santiago de Machaca, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Flag_of_Santiago_de_Machaca%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Santiváñez, Bolivia.svg": {
+   "title": "File:Flag of Santiváñez, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/Flag_of_Santiv%C3%A1%C3%B1ez%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Santos Mercado, Bolivia.svg": {
+   "title": "File:Flag of Santos Mercado, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Flag_of_Santos_Mercado%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Sena.webp": {
+   "title": "File:Flag of Sena.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Flag_of_Sena.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Sicaya, Bolivia.svg": {
+   "title": "File:Flag of Sicaya, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Flag_of_Sicaya%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Sorata, Bolivia.svg": {
+   "title": "File:Flag of Sorata, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Flag_of_Sorata%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Tacobamba, Bolivia.svg": {
+   "title": "File:Flag of Tacobamba, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Flag_of_Tacobamba%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Tarabuco.webp": {
+   "title": "File:Flag of Tarabuco.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Flag_of_Tarabuco.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Tarata, Bolivia.svg": {
+   "title": "File:Flag of Tarata, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Flag_of_Tarata%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Tarvita, Bolivia.svg": {
+   "title": "File:Flag of Tarvita, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Flag_of_Tarvita%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Tiahuanacu, Bolivia.svg": {
+   "title": "File:Flag of Tiahuanacu, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Flag_of_Tiahuanacu%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Tinguipaya, Bolivia.svg": {
+   "title": "File:Flag of Tinguipaya, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Flag_of_Tinguipaya%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Tipuani.svg": {
+   "title": "File:Flag of Tipuani.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Flag_of_Tipuani.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Toco, Bolivia.svg": {
+   "title": "File:Flag of Toco, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Flag_of_Toco%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Tolata, Bolivia.svg": {
+   "title": "File:Flag of Tolata, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Flag_of_Tolata%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Tomave, Bolivia.svg": {
+   "title": "File:Flag of Tomave, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Flag_of_Tomave%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Tomina.webp": {
+   "title": "File:Flag of Tomina.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Tomina.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Torotoro, Bolivia.svg": {
+   "title": "File:Flag of Torotoro, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Flag_of_Torotoro%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Turco, Bolivia.svg": {
+   "title": "File:Flag of Turco, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Flag_of_Turco%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Vacas, Bolivia.svg": {
+   "title": "File:Flag of Vacas, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Flag_of_Vacas%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Vila Vila, Bolivia.svg": {
+   "title": "File:Flag of Vila Vila, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Flag_of_Vila_Vila%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Villa Abecia.webp": {
+   "title": "File:Flag of Villa Abecia.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Flag_of_Villa_Abecia.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Villa Alcalá.webp": {
+   "title": "File:Flag of Villa Alcalá.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Flag_of_Villa_Alcal%C3%A1.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Villa Charcas.webp": {
+   "title": "File:Flag of Villa Charcas.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Flag_of_Villa_Charcas.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Villa Montes, Bolivia.svg": {
+   "title": "File:Flag of Villa Montes, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Flag_of_Villa_Montes%2C_Bolivia.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Villa Nueva.webp": {
+   "title": "File:Flag of Villa Nueva.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Flag_of_Villa_Nueva.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Villa Serrano.webp": {
+   "title": "File:Flag of Villa Serrano.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Flag_of_Villa_Serrano.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  },
+  "Flag of Villa Vaca Guzmán.svg": {
+   "title": "File:Flag of Villa Vaca Guzmán.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Flag_of_Villa_Vaca_Guzm%C3%A1n.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Gobierno Municipal de Villa Vaca Guzmán"
+  },
+  "Flag of Yocalla, Bolivia.svg": {
+   "title": "File:Flag of Yocalla, Bolivia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Flag_of_Yocalla%2C_Bolivia.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Ingaviano"
+  },
+  "Flag of Yotala.webp": {
+   "title": "File:Flag of Yotala.webp",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Flag_of_Yotala.webp",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luismanuel1995"
+  }
+ }
+}

@@ -1,0 +1,193 @@
+{
+  "country": "ec",
+  "status": "live",
+  "about": "Ecuador's 221 cantons below its provinces: INEC's limits as OCHA's COD-AB has them (CC BY 3.0 IGO), with their INEC codes (the three zonas no delimitadas left out; La Concordia, coded in Esmeraldas, in Santo Domingo de los Tsáchilas since 2013); names with their accents and flags by province and name on Wikidata. Natural Earth swaps Napo's and Tungurahua's shapes: americas.mjs (AMERICAS_ADM1_ID) puts them right.",
+  "level": {
+    "name": "Ecuadorian cantons",
+    "kind": "municipality",
+    "key": "ec/c/{parent}",
+    "id": "ec{code}",
+    "budget": 240,
+    "detail": 0.8,
+    "expect": 221,
+    "source": {
+      "type": "geojson",
+      "url": "https://data.humdata.org/dataset/ab3c7592-3b0c-41cd-999a-2919a6b243f2/resource/cebeb2be-8933-4339-9364-e1c0ecb98dc8/download/ecu_admin_boundaries.geojson.zip",
+      "member": "ecu_admin2.geojson",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 220
+    },
+    "code": {
+      "only": "^EC\\d{4}$",
+      "strip": "^EC"
+    },
+    "skip": [
+      "9001",
+      "9003",
+      "9004"
+    ],
+    "parent": {
+      "slice": [
+        0,
+        2
+      ],
+      "ids": {
+        "01": "EC-A",
+        "02": "EC-B",
+        "03": "EC-F",
+        "04": "EC-C",
+        "05": "EC-X",
+        "06": "EC-H",
+        "07": "EC-O",
+        "08": "EC-E",
+        "09": "EC-G",
+        "10": "EC-I",
+        "11": "EC-L",
+        "12": "EC-R",
+        "13": "EC-M",
+        "14": "EC-S",
+        "15": "EC-N",
+        "16": "EC-Y",
+        "17": "EC-P",
+        "18": "EC-T",
+        "19": "EC-Z",
+        "20": "EC-W",
+        "21": "EC-U",
+        "22": "EC-D",
+        "23": "EC-SD",
+        "24": "EC-SE"
+      },
+      "overrides": {
+        "0808": "23"
+      }
+    },
+    "accents": {
+      "strip": "^cant[oó]n\\s+",
+      "names": {
+        "0923": "Coronel Marcelino Maridueña",
+        "0927": "General Antonio Elizalde",
+        "1410": "Logroño",
+        "1705": "Rumiñahui",
+        "1808": "Santiago de Píllaro",
+        "2201": "Francisco de Orellana"
+      }
+    },
+    "islands": {
+      "minArea": 0.0002,
+      "neighbours": [
+        "co",
+        "pe"
+      ]
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q1724017"
+      ],
+      "in": "P131+",
+      "lang": "es",
+      "strip": "^canton\\s+",
+      "parentItems": {
+        "01": "Q220451",
+        "02": "Q261165",
+        "03": "Q335471",
+        "04": "Q321729",
+        "05": "Q241140",
+        "06": "Q238492",
+        "07": "Q466019",
+        "08": "Q335526",
+        "09": "Q335464",
+        "10": "Q321863",
+        "11": "Q504238",
+        "12": "Q504260",
+        "13": "Q504666",
+        "14": "Q549522",
+        "15": "Q211900",
+        "16": "Q214814",
+        "17": "Q272586",
+        "18": "Q504252",
+        "19": "Q744670",
+        "20": "Q475038",
+        "21": "Q499456",
+        "22": "Q499475",
+        "23": "Q1123208",
+        "24": "Q1124125"
+      },
+      "aliases": {
+        "0505": "Q2707803",
+        "0908": "Q607595",
+        "0920": "Q1990029",
+        "0923": "Q1989893",
+        "0927": "Q1990118",
+        "1316": "Q1992944",
+        "1405": "Q1444202",
+        "1410": "Q1990553",
+        "1701": "Q2466472",
+        "1705": "Q1990505",
+        "1802": "Q3655923",
+        "1807": "Q3656220",
+        "1808": "Q3656240",
+        "2201": "Q1992935"
+      },
+      "unmatched": 0,
+      "via": "Wikidata (province and name)"
+    },
+    "wrong": {
+      "ec0108": "Bandera Provincia Morona Santiago.svg",
+      "ec0301": "Bandera de El Tambo.png",
+      "ec0303": "Flag of Oruro.svg",
+      "ec0403": "Bandera Provincia Morona Santiago.svg",
+      "ec0506": "Bandera Provincia Morona Santiago.svg",
+      "ec0605": "Bandera Provincia Esmeraldas.svg",
+      "ec0606": "Bandera Provincia Bolívar.svg",
+      "ec0802": "Bandera de Aznalcóllar (Sevilla).svg",
+      "ec0805": "Flag of La Rivera, Bolivia.svg",
+      "ec0911": "Flag of Italy.svg",
+      "ec0914": "Flag of Lomas de Sargentillo.svg",
+      "ec1006": "Flag of Bharatpur1.png",
+      "ec1102": "Flag of Bolivia.svg",
+      "ec1112": "Flag of Vinces.svg",
+      "ec1703": "Bandera Provincia Morona Santiago.svg",
+      "ec1708": "Bandera Provincia Esmeraldas.svg",
+      "ec1806": "Bandera de Los Ríos.svg",
+      "ec1902": "Bandera Provincia Morona Santiago.svg",
+      "ec2403": "Claes Gerritszoon Compaen Flag.svg"
+    },
+    "wrongWhy": {
+      "ec0108": "Morona Santiago Province's flag, not its own",
+      "ec0301": "El Tambo's flag, not its own",
+      "ec0303": "Oruro's (Bolivia) flag, not its own",
+      "ec0403": "Morona Santiago Province's flag, not its own",
+      "ec0506": "Morona Santiago Province's flag, not its own",
+      "ec0605": "Esmeraldas Province's flag, not its own",
+      "ec0606": "Bolívar Province's flag, not its own",
+      "ec0802": "Aznalcóllar's (Spain) flag, not its own",
+      "ec0805": "La Rivera's (Bolivia) flag, not its own",
+      "ec0911": "Italy's flag, not its own",
+      "ec0914": "Lomas de Sargentillo's flag, not its own",
+      "ec1006": "Bharatpur's flag, not its own",
+      "ec1102": "Bolivia's flag, not its own",
+      "ec1112": "Vinces' flag, not its own",
+      "ec1703": "Morona Santiago Province's flag, not its own",
+      "ec1708": "Esmeraldas Province's flag, not its own",
+      "ec1806": "Los Ríos Province's flag, not its own",
+      "ec1902": "Morona Santiago Province's flag, not its own",
+      "ec2403": "a pirate's flag, not its own"
+    }
+  },
+  "card": [
+    {
+      "ids": "^ec\\d{4}$",
+      "code": "INEC code {code}",
+      "source": [
+        "INEC Ecuador, via OCHA COD-AB (adapted) · CC BY 3.0 IGO",
+        "https://data.humdata.org/dataset/cod-ab-ecu"
+      ]
+    }
+  ]
+}

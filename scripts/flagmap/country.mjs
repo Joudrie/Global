@@ -60,7 +60,7 @@
 //       (the parent a code or override names wins wherever the map's coarser
 //       outline of it holds any of the area); islands: { minArea, neighbours: [country ids] }
 //   flags: match: { by: "code", property, normalize, via } | { by: "name",
-//     classes, in, lang, strip, parentItems: { parent code: item }, aliases:
+//     classes, in, lang (or a list), strip, parentItems: { parent code: item }, aliases:
 //     { code: item }, unmatched, fallback: { classes, country, parents, via } } |
 //     { by: "country", country, langs, strip }; wrong: { id: Commons file }
 //     (WRONG_FLAG's, for this country; `wrongWhy` says why); crop: { ids }
@@ -317,12 +317,14 @@ SELECT ?item ?id ?flag ?rank WHERE {
   FILTER NOT EXISTS { ?st pq:P582 ?end }${dissolved ? `
   FILTER NOT EXISTS { ?item wdt:P576 ?dissolved }` : ''}
 }`
+/** A SPARQL filter on ?label's language: `lang`, or any of a list (["es", "en"]: Bolivia's items labelled only in English). */
+const langIs = lang => [lang].flat().map(l => `lang(?label) = "${l}"`).join(' || ')
 const nameQuery = (classes, inProp, lang) => `
 SELECT ?item ?label ?prov ?flag ?rank WHERE {
   VALUES ?cls { ${classes.map(c => 'wd:' + c).join(' ')} }
   ?item wdt:P31 ?cls .
   FILTER NOT EXISTS { ?item wdt:P576 ?dissolved }
-  OPTIONAL { ?item rdfs:label ?label FILTER(lang(?label) = "${lang}") }
+  OPTIONAL { ?item rdfs:label ?label FILTER(${langIs(lang)}) }
   OPTIONAL { ?item wdt:${inProp} ?prov }
   OPTIONAL {
     ?item p:P41 ?st . ?st ps:P41 ?flag ; wikibase:rank ?rank .
@@ -335,7 +337,7 @@ SELECT ?item ?label ?dept ?flag ?rank WHERE {
   VALUES ?cls { ${classes.map(c => 'wd:' + c).join(' ')} }
   ?item wdt:P17 wd:${country} ; wdt:P31 ?cls ; wdt:${inProp} ?dept .
   FILTER NOT EXISTS { ?item wdt:P576 ?dissolved }
-  ?item rdfs:label ?label FILTER(lang(?label) = "${lang}")
+  ?item rdfs:label ?label FILTER(${langIs(lang)})
   ?item p:P41 ?st . ?st ps:P41 ?flag ; wikibase:rank ?rank .
   FILTER(?rank != wikibase:DeprecatedRank)
   FILTER NOT EXISTS { ?st pq:P582 ?end }
@@ -436,7 +438,7 @@ async function withAccents(cfg, members, log) {
   const label = new Map(), byName = new Map()
   for (const x of await sparql(nameQuery(m.classes, m.in ?? 'P131', m.lang))) {
     if (!x.prov || !x.label) continue
-    label.set(qid(x.item.value), x.label.value.replace(drop, '').trim())
+    if (!label.has(qid(x.item.value)) || x.label['xml:lang'] === [m.lang].flat()[0]) label.set(qid(x.item.value), x.label.value.replace(drop, '').trim())
     const key = qid(x.prov.value) + ' ' + nameKey(x.label.value, m.strip)
     if (!byName.has(key)) byName.set(key, new Set())
     byName.get(key).add(qid(x.item.value))

@@ -1,0 +1,1441 @@
+{
+ "flags": {
+  "pe0101": {
+   "name": "Chachapoyas",
+   "kind": "municipality",
+   "file": "flagmap/f/dfbe69babe9bd34a.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Chachapoyas.svg",
+   "licence": "Public domain",
+   "author": "Huhsunqu",
+   "wikidata": "Q997406",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0102": {
+   "name": "Bagua",
+   "kind": "municipality",
+   "file": "flagmap/f/c1c8196f54a95170.webp",
+   "w": 500,
+   "h": 331,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Provincial_de_Bagua.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Bagua",
+   "wikidata": "Q1366082",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0103": {
+   "name": "Bongará",
+   "kind": "municipality",
+   "file": "flagmap/f/0e4b3aad5bebc4df.webp",
+   "w": 500,
+   "h": 302,
+   "commons": "https://commons.wikimedia.org/wiki/File:BanderaBongar%C3%A1.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "JuanMRB.pe",
+   "wikidata": "Q1342814",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0104": {
+   "name": "Condorcanqui",
+   "kind": "municipality",
+   "file": "flagmap/f/9018d5858db39910.webp",
+   "w": 500,
+   "h": 274,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Condorcanqui.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "User:AgainErick",
+   "wikidata": "Q1288434",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0105": {
+   "name": "Luya",
+   "kind": "municipality",
+   "file": "flagmap/f/0d5a11716b865df0.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Luya.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Jaimruiz",
+   "wikidata": "Q268277",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0106": {
+   "name": "Rodríguez de Mendoza",
+   "kind": "municipality",
+   "file": "flagmap/f/cb873da64cfedaeb.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Rodr%C3%ADguez_de_Mendoza.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Jaimruiz",
+   "wikidata": "Q1366038",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0107": {
+   "name": "Utcubamba",
+   "kind": "municipality",
+   "file": "flagmap/f/19872529f5384d6e.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Utcubamba.svg",
+   "licence": "Public domain",
+   "author": "BrCaLeTo",
+   "wikidata": "Q941183",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0201": {
+   "name": "Huaraz",
+   "kind": "municipality",
+   "file": "flagmap/f/342bbad3c040f0f0.webp",
+   "w": 500,
+   "h": 296,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Huaraz.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ondando",
+   "wikidata": "Q1140995",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0202": {
+   "name": "Aija",
+   "kind": "municipality",
+   "file": "flagmap/f/a3d4b814b1a38304.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Aija.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q615891",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0206": {
+   "name": "Carhuaz",
+   "kind": "municipality",
+   "file": "flagmap/f/c543036fd0a0ce0c.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Carhuaz.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q1166126",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0208": {
+   "name": "Casma",
+   "kind": "municipality",
+   "file": "flagmap/f/a27083fd7c8435ed.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Casma.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q747503",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0210": {
+   "name": "Huari",
+   "kind": "municipality",
+   "file": "flagmap/f/8176a7db922d6438.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Huari.svg",
+   "licence": "Public domain",
+   "author": "Ondando",
+   "wikidata": "Q1779705",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0211": {
+   "name": "Huarmey",
+   "kind": "municipality",
+   "file": "flagmap/f/48d4d65751c082c5.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Huarmey.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q1779624",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0213": {
+   "name": "Mariscal Luzuriaga",
+   "kind": "municipality",
+   "file": "flagmap/f/9b65c99015cf75ae.webp",
+   "w": 500,
+   "h": 327,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Mariscal_Luzuriaga.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ondando",
+   "wikidata": "Q1779663",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0220": {
+   "name": "Yungay",
+   "kind": "municipality",
+   "file": "flagmap/f/a74902b52376298f.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Yungay.svg",
+   "licence": "Public domain",
+   "author": "Ondando",
+   "wikidata": "Q1798739",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0302": {
+   "name": "Andahuaylas",
+   "kind": "municipality",
+   "file": "flagmap/f/1b2a219f476a7330.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Andahuaylas.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Abyssmanx",
+   "wikidata": "Q1798747",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0401": {
+   "name": "Arequipa",
+   "kind": "municipality",
+   "file": "flagmap/f/81a91783df8f76eb.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Arequipa.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Escudo_de_Arequipa.svg : HansenBCN derivative work…",
+   "wikidata": "Q601118",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0406": {
+   "name": "Condesuyos",
+   "kind": "municipality",
+   "file": "flagmap/f/77c27515a2753805.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Condesuyos_-_Chuquibamba.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q1814253",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0408": {
+   "name": "La Unión",
+   "kind": "municipality",
+   "file": "flagmap/f/8801b9e0464a157e.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_La_Union.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "JuanMRB.pe",
+   "wikidata": "Q1779698",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0504": {
+   "name": "Huanta",
+   "kind": "municipality",
+   "file": "flagmap/f/fc6b10e91be12b45.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Banderahuanta.jpg",
+   "licence": "Public domain",
+   "author": "Mythbuster",
+   "wikidata": "Q930214",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0602": {
+   "name": "Cajabamba",
+   "kind": "municipality",
+   "file": "flagmap/f/494b8d2797e84218.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Cajabamba.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q751373",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0603": {
+   "name": "Celendín",
+   "kind": "municipality",
+   "file": "flagmap/f/685aef9ab46f1cfd.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Celend%C3%ADn.svg",
+   "licence": "Public domain",
+   "author": "Upload: HapHaxion",
+   "wikidata": "Q1431153",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0606": {
+   "name": "Cutervo",
+   "kind": "municipality",
+   "file": "flagmap/f/25757f8a20ad6df9.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Cutervo_flag.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Thiago Jurgen",
+   "wikidata": "Q1947910",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0608": {
+   "name": "Jaén",
+   "kind": "municipality",
+   "file": "flagmap/f/c0ec8b1a761d223d.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Jaen_(Peru).png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Bettyreategui",
+   "wikidata": "Q683949",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0609": {
+   "name": "San Ignacio",
+   "kind": "municipality",
+   "file": "flagmap/f/e02ac48ab165742a.webp",
+   "w": 500,
+   "h": 283,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_San_Ignacio.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "AgainErick",
+   "wikidata": "Q1814197",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0803": {
+   "name": "Anta",
+   "kind": "municipality",
+   "file": "flagmap/f/c7f47f7aed3a66a2.webp",
+   "w": 500,
+   "h": 332,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_anta.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Chalisimo5",
+   "wikidata": "Q1920482",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0804": {
+   "name": "Calca",
+   "kind": "municipality",
+   "file": "flagmap/f/1da4a4d18d2964f0.webp",
+   "w": 500,
+   "h": 276,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_calca.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Chalisimo5",
+   "wikidata": "Q1948019",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0805": {
+   "name": "Canas",
+   "kind": "municipality",
+   "file": "flagmap/f/7dd4e26649864a16.webp",
+   "w": 500,
+   "h": 281,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_canas.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Chalisimo5",
+   "wikidata": "Q1920500",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0806": {
+   "name": "Canchis",
+   "kind": "municipality",
+   "file": "flagmap/f/009665016a2191ce.webp",
+   "w": 500,
+   "h": 335,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Canchis.png",
+   "licence": "CC BY 3.0",
+   "author": "Chalisimo5",
+   "wikidata": "Q951287",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0808": {
+   "name": "Espinar",
+   "kind": "municipality",
+   "file": "flagmap/f/5c69e49adec8a4d8.webp",
+   "w": 500,
+   "h": 320,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_espinar.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Chalisimo5",
+   "wikidata": "Q1947973",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0809": {
+   "name": "La Convención",
+   "kind": "municipality",
+   "file": "flagmap/f/cfb19503a81e75fc.webp",
+   "w": 500,
+   "h": 289,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_La_Convenci%C3%B3n-Quillabamba.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "JuanMRB.pe",
+   "wikidata": "Q1343276",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0810": {
+   "name": "Paruro",
+   "kind": "municipality",
+   "file": "flagmap/f/2a68c1de7813967a.webp",
+   "w": 500,
+   "h": 301,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_paruro.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Chalisimo5",
+   "wikidata": "Q1920613",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0811": {
+   "name": "Paucartambo",
+   "kind": "municipality",
+   "file": "flagmap/f/4eb5f0476cda93b4.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_paucartambo.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Chalisimo5",
+   "wikidata": "Q746434",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0812": {
+   "name": "Quispicanchi",
+   "kind": "municipality",
+   "file": "flagmap/f/69d7d033e23257ca.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_quispicanchi.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Chalisimo5",
+   "wikidata": "Q1920520",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0813": {
+   "name": "Urubamba",
+   "kind": "municipality",
+   "file": "flagmap/f/eb75a1444877e82f.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_urubamba.png",
+   "licence": "CC BY 3.0",
+   "author": "Chalisimo5",
+   "wikidata": "Q1771879",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0901": {
+   "name": "Huancavelica",
+   "kind": "municipality",
+   "file": "flagmap/f/2ea9e2c76c68363d.webp",
+   "w": 500,
+   "h": 237,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Huancavelica.png",
+   "licence": "CC BY 3.0",
+   "author": "Digary",
+   "wikidata": "Q2088859",
+   "via": "Wikidata (department and name)"
+  },
+  "pe0907": {
+   "name": "Tayacaja",
+   "kind": "municipality",
+   "file": "flagmap/f/2bd2463f07aa06de.webp",
+   "w": 500,
+   "h": 361,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Tayacaja.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "JuanMRB.pe",
+   "wikidata": "Q1948195",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1004": {
+   "name": "Huacaybamba",
+   "kind": "municipality",
+   "file": "flagmap/f/17217321ad647633.webp",
+   "w": 500,
+   "h": 355,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_huacaybamba.jpg",
+   "licence": "CC0",
+   "author": "Wendyneysi",
+   "wikidata": "Q2084668",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1010": {
+   "name": "Lauricocha",
+   "kind": "municipality",
+   "file": "flagmap/f/49d0cc5c1234564e.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_la_provincia_de_Lauricocha.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Waterloo1883",
+   "wikidata": "Q188098",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1101": {
+   "name": "Ica",
+   "kind": "municipality",
+   "file": "flagmap/f/cbaba16e96a83c8a.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ica.svg",
+   "licence": "Public domain",
+   "author": "Huhsunqu",
+   "wikidata": "Q2084696",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1102": {
+   "name": "Chincha",
+   "kind": "municipality",
+   "file": "flagmap/f/9f53391df7bb21fb.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Chincha_alta.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q1325771",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1105": {
+   "name": "Pisco",
+   "kind": "municipality",
+   "file": "flagmap/f/15146b98435f3469.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Pisco.png",
+   "licence": "Public domain",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q1366050",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1201": {
+   "name": "Huancayo",
+   "kind": "municipality",
+   "file": "flagmap/f/b840810572e17288.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Huancayo.svg",
+   "licence": "Public domain",
+   "wikidata": "Q1777621",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1203": {
+   "name": "Chanchamayo",
+   "kind": "municipality",
+   "file": "flagmap/f/096ed92edf26e903.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Chanchamayo.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Tomato356",
+   "wikidata": "Q765311",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1207": {
+   "name": "Tarma",
+   "kind": "municipality",
+   "file": "flagmap/f/ceaee5bb7b7edb2d.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_tarma.png",
+   "licence": "Public domain",
+   "author": "Ottocarotto",
+   "wikidata": "Q946269",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1302": {
+   "name": "Ascope",
+   "kind": "municipality",
+   "file": "flagmap/f/fbd65a091a55751e.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_ascope.png",
+   "licence": "CC BY-SA 3.0",
+   "author": "Quitox80",
+   "wikidata": "Q927324",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1308": {
+   "name": "Pataz",
+   "kind": "municipality",
+   "file": "flagmap/f/dd39d59b71c54525.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Pataz.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Latimax",
+   "wikidata": "Q1948180",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1403": {
+   "name": "Lambayeque",
+   "kind": "municipality",
+   "file": "flagmap/f/760db790d2e080b0.webp",
+   "w": 500,
+   "h": 341,
+   "commons": "https://commons.wikimedia.org/wiki/File:..Lambayeque_Flag(PERU).png",
+   "licence": "CC BY-SA 3.0",
+   "author": "AlexR.L.",
+   "wikidata": "Q632826",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1502": {
+   "name": "Barranca",
+   "kind": "municipality",
+   "file": "flagmap/f/6fc7646bb21919a1.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Barranca.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q1422596",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1505": {
+   "name": "Cañete",
+   "kind": "municipality",
+   "file": "flagmap/f/4abd712a4bc9ef4b.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_vicente.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q1431156",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1508": {
+   "name": "Huaura",
+   "kind": "municipality",
+   "file": "flagmap/f/d21085980d7aa3ec.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Huacho.jpg",
+   "licence": "Public domain",
+   "author": "Amigazo1810",
+   "wikidata": "Q1433001",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1602": {
+   "name": "Alto Amazonas",
+   "kind": "municipality",
+   "file": "flagmap/f/df921a4a185044d1.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Yurimaguas-Alto_Amazonas.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Bettyreategui",
+   "wikidata": "Q1920572",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1802": {
+   "name": "General Sánchez Cerro",
+   "kind": "municipality",
+   "file": "flagmap/f/b82d97d3c999b1b0.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Omate.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q1947893",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1901": {
+   "name": "Pasco",
+   "kind": "municipality",
+   "file": "flagmap/f/2fcf1c1090662c7a.webp",
+   "w": 500,
+   "h": 330,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Cerro_de_Pasco.JPG",
+   "licence": "Public domain",
+   "author": "Wikiperuvian",
+   "wikidata": "Q976034",
+   "via": "Wikidata (department and name)"
+  },
+  "pe1903": {
+   "name": "Oxapampa",
+   "kind": "municipality",
+   "file": "flagmap/f/d3f02221b1a3485c.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Oxapampa.svg",
+   "licence": "Public domain",
+   "author": "AgainErick",
+   "wikidata": "Q960169",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2001": {
+   "name": "Piura",
+   "kind": "municipality",
+   "file": "flagmap/f/4846d8054d274dad.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Piura.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Alexis Eco",
+   "wikidata": "Q676572",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2002": {
+   "name": "Ayabaca",
+   "kind": "municipality",
+   "file": "flagmap/f/493b60b0bc3757b8.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ayabaca.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "AgainErick",
+   "wikidata": "Q1367672",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2005": {
+   "name": "Paita",
+   "kind": "municipality",
+   "file": "flagmap/f/164887234c25c4f8.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Paita.svg",
+   "licence": "CC BY-SA 2.5",
+   "author": "English: Made and uploaded by Huhsunqu . Español: Hecho y…",
+   "wikidata": "Q2084618",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2006": {
+   "name": "Sullana",
+   "kind": "municipality",
+   "file": "flagmap/f/c14d6dc605f42480.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Sullana_2010.PNG",
+   "licence": "CC0",
+   "author": "Davico Morales Ibaceta",
+   "wikidata": "Q612923",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2008": {
+   "name": "Sechura",
+   "kind": "municipality",
+   "file": "flagmap/f/183d38eac02167cc.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sechura.svg",
+   "licence": "Public domain",
+   "author": "Tomato356",
+   "wikidata": "Q2287233",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2101": {
+   "name": "Puno",
+   "kind": "municipality",
+   "file": "flagmap/f/927260999904d2d6.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Puno.svg",
+   "licence": "CC BY-SA 2.5",
+   "wikidata": "Q2084681",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2103": {
+   "name": "Carabaya",
+   "kind": "municipality",
+   "file": "flagmap/f/cfc5de12ce8cc1d8.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Macusani.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q1944216",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2105": {
+   "name": "El Collao",
+   "kind": "municipality",
+   "file": "flagmap/f/59a9306c09eb63b4.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_El_Collao-Ilave.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q2088833",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2111": {
+   "name": "San Román",
+   "kind": "municipality",
+   "file": "flagmap/f/a5190dbb89494ebb.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_San_Rom%C3%A1n.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q1944337",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2204": {
+   "name": "Huallaga",
+   "kind": "municipality",
+   "file": "flagmap/f/c950878adc2d3fce.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Saposoa.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q731515",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2205": {
+   "name": "Lamas",
+   "kind": "municipality",
+   "file": "flagmap/f/120fce9b4d296fc7.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Lamas.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "MiguelAngel2015",
+   "wikidata": "Q2281473",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2302": {
+   "name": "Candarave",
+   "kind": "municipality",
+   "file": "flagmap/f/322ca9ab341b44ba.webp",
+   "w": 500,
+   "h": 300,
+   "commons": "https://commons.wikimedia.org/wiki/File:BanderaCandarave.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "JuanMRB.pe",
+   "wikidata": "Q1944299",
+   "via": "Wikidata (department and name)"
+  },
+  "pe2403": {
+   "name": "Zarumilla",
+   "kind": "municipality",
+   "file": "flagmap/f/d5e07abdbff69bb8.webp",
+   "w": 500,
+   "h": 299,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_de_Zarumilla.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Municipalidad Provincial de Zarumilla",
+   "wikidata": "Q1477797",
+   "via": "Wikidata (department and name)"
+  }
+ },
+ "pages": {
+  "..Lambayeque Flag(PERU).png": {
+   "title": "File:..Lambayeque Flag(PERU).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/..Lambayeque_Flag%28PERU%29.png",
+   "licences": [
+    "CC BY-SA 3.0",
+    "GFDL",
+    "CC BY-SA 3.0",
+    "GFDL"
+   ],
+   "nonFree": false,
+   "author": "AlexR.L."
+  },
+  "Bandera Andahuaylas.svg": {
+   "title": "File:Bandera Andahuaylas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Bandera_Andahuaylas.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Abyssmanx"
+  },
+  "Bandera anta.png": {
+   "title": "File:Bandera anta.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Bandera_anta.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Chalisimo5"
+  },
+  "Bandera ascope.png": {
+   "title": "File:Bandera ascope.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Bandera_ascope.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Quitox80"
+  },
+  "Bandera calca.png": {
+   "title": "File:Bandera calca.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Bandera_calca.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Chalisimo5"
+  },
+  "Bandera canas.png": {
+   "title": "File:Bandera canas.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Bandera_canas.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Chalisimo5"
+  },
+  "Bandera Canchis.png": {
+   "title": "File:Bandera Canchis.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Bandera_Canchis.png",
+   "licences": [
+    "CC BY 3.0"
+   ],
+   "nonFree": false,
+   "author": "Chalisimo5"
+  },
+  "Bandera de Aija.png": {
+   "title": "File:Bandera de Aija.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Bandera_de_Aija.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Barranca.png": {
+   "title": "File:Bandera de Barranca.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Bandera_de_Barranca.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Cajabamba.png": {
+   "title": "File:Bandera de Cajabamba.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Bandera_de_Cajabamba.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Carhuaz.png": {
+   "title": "File:Bandera de Carhuaz.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Bandera_de_Carhuaz.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Casma.png": {
+   "title": "File:Bandera de Casma.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Bandera_de_Casma.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Celendín.svg": {
+   "title": "File:Bandera de Celendín.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Bandera_de_Celend%C3%ADn.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Upload: HapHaxion"
+  },
+  "Bandera de Cerro de Pasco.JPG": {
+   "title": "File:Bandera de Cerro de Pasco.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Bandera_de_Cerro_de_Pasco.JPG",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Wikiperuvian"
+  },
+  "Bandera de Chincha alta.png": {
+   "title": "File:Bandera de Chincha alta.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Bandera_de_Chincha_alta.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Condesuyos - Chuquibamba.png": {
+   "title": "File:Bandera de Condesuyos - Chuquibamba.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Bandera_de_Condesuyos_-_Chuquibamba.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Huacho.jpg": {
+   "title": "File:Bandera de Huacho.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Bandera_de_Huacho.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Amigazo1810"
+  },
+  "Bandera de Huancavelica.png": {
+   "title": "File:Bandera de Huancavelica.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Bandera_de_Huancavelica.png",
+   "licences": [
+    "GFDL",
+    "CC BY 3.0"
+   ],
+   "nonFree": false,
+   "author": "Digary"
+  },
+  "Bandera de Huaraz.svg": {
+   "title": "File:Bandera de Huaraz.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Bandera_de_Huaraz.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ondando"
+  },
+  "Bandera de Huari.svg": {
+   "title": "File:Bandera de Huari.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Bandera_de_Huari.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ondando"
+  },
+  "Bandera de Huarmey.png": {
+   "title": "File:Bandera de Huarmey.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Bandera_de_Huarmey.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Jaen (Peru).png": {
+   "title": "File:Bandera de Jaen (Peru).png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Bandera_de_Jaen_%28Peru%29.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Bettyreategui"
+  },
+  "Bandera de la provincia de Lauricocha.svg": {
+   "title": "File:Bandera de la provincia de Lauricocha.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Bandera_de_la_provincia_de_Lauricocha.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Waterloo1883"
+  },
+  "Bandera de Lamas.png": {
+   "title": "File:Bandera de Lamas.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Bandera_de_Lamas.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Luya.png": {
+   "title": "File:Bandera de Luya.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Bandera_de_Luya.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Jaimruiz"
+  },
+  "Bandera de Macusani.png": {
+   "title": "File:Bandera de Macusani.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Bandera_de_Macusani.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Mariscal Luzuriaga.svg": {
+   "title": "File:Bandera de Mariscal Luzuriaga.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Bandera_de_Mariscal_Luzuriaga.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Ondando"
+  },
+  "Bandera de Omate.png": {
+   "title": "File:Bandera de Omate.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Bandera_de_Omate.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Pataz.svg": {
+   "title": "File:Bandera de Pataz.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Bandera_de_Pataz.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Latimax"
+  },
+  "Bandera de Pisco.png": {
+   "title": "File:Bandera de Pisco.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Bandera_de_Pisco.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Piura.svg": {
+   "title": "File:Bandera de Piura.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Bandera_de_Piura.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Alexis Eco"
+  },
+  "Bandera de Rodríguez de Mendoza.png": {
+   "title": "File:Bandera de Rodríguez de Mendoza.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Bandera_de_Rodr%C3%ADguez_de_Mendoza.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Jaimruiz"
+  },
+  "Bandera de San Román.png": {
+   "title": "File:Bandera de San Román.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Bandera_de_San_Rom%C3%A1n.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de San vicente.png": {
+   "title": "File:Bandera de San vicente.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Bandera_de_San_vicente.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Saposoa.png": {
+   "title": "File:Bandera de Saposoa.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Bandera_de_Saposoa.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera de Sullana 2010.PNG": {
+   "title": "File:Bandera de Sullana 2010.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Bandera_de_Sullana_2010.PNG",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Davico Morales Ibaceta"
+  },
+  "Bandera de Yungay.svg": {
+   "title": "File:Bandera de Yungay.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Bandera_de_Yungay.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ondando"
+  },
+  "Bandera de Yurimaguas-Alto Amazonas.png": {
+   "title": "File:Bandera de Yurimaguas-Alto Amazonas.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Bandera_de_Yurimaguas-Alto_Amazonas.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Bettyreategui"
+  },
+  "Bandera de Zarumilla.png": {
+   "title": "File:Bandera de Zarumilla.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Bandera_de_Zarumilla.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Municipalidad Provincial de Zarumilla"
+  },
+  "Bandera El Collao-Ilave.png": {
+   "title": "File:Bandera El Collao-Ilave.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Bandera_El_Collao-Ilave.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "MiguelAngel2015"
+  },
+  "Bandera espinar.png": {
+   "title": "File:Bandera espinar.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Bandera_espinar.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Chalisimo5"
+  },
+  "Bandera huacaybamba.jpg": {
+   "title": "File:Bandera huacaybamba.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Bandera_huacaybamba.jpg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Wendyneysi"
+  },
+  "Bandera La Convención-Quillabamba.png": {
+   "title": "File:Bandera La Convención-Quillabamba.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Bandera_La_Convenci%C3%B3n-Quillabamba.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "JuanMRB.pe"
+  },
+  "Bandera La Union.png": {
+   "title": "File:Bandera La Union.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Bandera_La_Union.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "JuanMRB.pe"
+  },
+  "Bandera paruro.png": {
+   "title": "File:Bandera paruro.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Bandera_paruro.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Chalisimo5"
+  },
+  "Bandera paucartambo.png": {
+   "title": "File:Bandera paucartambo.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Bandera_paucartambo.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Chalisimo5"
+  },
+  "Bandera Provincial de Bagua.png": {
+   "title": "File:Bandera Provincial de Bagua.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Bandera_Provincial_de_Bagua.png",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Bagua"
+  },
+  "Bandera quispicanchi.png": {
+   "title": "File:Bandera quispicanchi.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Bandera_quispicanchi.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Chalisimo5"
+  },
+  "Bandera tarma.png": {
+   "title": "File:Bandera tarma.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Bandera_tarma.png",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ottocarotto"
+  },
+  "Bandera Tayacaja.png": {
+   "title": "File:Bandera Tayacaja.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Bandera_Tayacaja.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "JuanMRB.pe"
+  },
+  "Bandera urubamba.png": {
+   "title": "File:Bandera urubamba.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Bandera_urubamba.png",
+   "licences": [
+    "CC BY 3.0"
+   ],
+   "nonFree": false,
+   "author": "Chalisimo5"
+  },
+  "BanderaBongará.png": {
+   "title": "File:BanderaBongará.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/BanderaBongar%C3%A1.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "JuanMRB.pe"
+  },
+  "BanderaCandarave.png": {
+   "title": "File:BanderaCandarave.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/BanderaCandarave.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "JuanMRB.pe"
+  },
+  "Banderahuanta.jpg": {
+   "title": "File:Banderahuanta.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Banderahuanta.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mythbuster"
+  },
+  "Cutervo flag.png": {
+   "title": "File:Cutervo flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Cutervo_flag.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Thiago Jurgen"
+  },
+  "Flag of Arequipa.svg": {
+   "title": "File:Flag of Arequipa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Flag_of_Arequipa.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Escudo_de_Arequipa.svg : HansenBCN derivative work: Huhsunqu ( talk )"
+  },
+  "Flag of Ayabaca.svg": {
+   "title": "File:Flag of Ayabaca.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Flag_of_Ayabaca.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "AgainErick"
+  },
+  "Flag of Chachapoyas.svg": {
+   "title": "File:Flag of Chachapoyas.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Flag_of_Chachapoyas.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Huhsunqu"
+  },
+  "Flag of Chanchamayo.svg": {
+   "title": "File:Flag of Chanchamayo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Flag_of_Chanchamayo.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Tomato356"
+  },
+  "Flag of Condorcanqui.svg": {
+   "title": "File:Flag of Condorcanqui.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Flag_of_Condorcanqui.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "User:AgainErick"
+  },
+  "Flag of Huancayo.svg": {
+   "title": "File:Flag of Huancayo.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Huancayo.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of Ica.svg": {
+   "title": "File:Flag of Ica.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Flag_of_Ica.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Huhsunqu"
+  },
+  "Flag of Oxapampa.svg": {
+   "title": "File:Flag of Oxapampa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Flag_of_Oxapampa.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "AgainErick"
+  },
+  "Flag of Paita.svg": {
+   "title": "File:Flag of Paita.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Flag_of_Paita.svg",
+   "licences": [
+    "CC BY-SA 2.5"
+   ],
+   "nonFree": false,
+   "author": "English: Made and uploaded by Huhsunqu . Español: Hecho y subido por Huhsunqu . Français : Réalisé et mis en ligne par Huhsunqu . Italiano: File fatto e caricato da Huhsunqu . Português: Feito e carregado por Huhsunqu . Runa Simi: Kaytaqa Huhsunqupam tiksisqan yapasqanpas. Runa Simi: Kaytaqa Huhsunqupam tiksishqan yapashqanpis."
+  },
+  "Flag of Puno.svg": {
+   "title": "File:Flag of Puno.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Flag_of_Puno.svg",
+   "licences": [
+    "CC BY-SA 2.5"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of San Ignacio.svg": {
+   "title": "File:Flag of San Ignacio.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Flag_of_San_Ignacio.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "AgainErick"
+  },
+  "Flag of Sechura.svg": {
+   "title": "File:Flag of Sechura.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Flag_of_Sechura.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tomato356"
+  },
+  "Flag of Utcubamba.svg": {
+   "title": "File:Flag of Utcubamba.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Flag_of_Utcubamba.svg",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "BrCaLeTo"
+  }
+ }
+}
