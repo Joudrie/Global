@@ -1,0 +1,1584 @@
+{
+ "flags": {
+  "ee0130": {
+   "name": "Alutaguse vald",
+   "kind": "municipality",
+   "file": "flagmap/f/f53214b421eda932.webp",
+   "w": 500,
+   "h": 320,
+   "commons": "https://commons.wikimedia.org/wiki/File:Alutaguse_valla_lipp.svg",
+   "licence": "Public domain",
+   "wikidata": "Q42892510",
+   "via": "EHAK code"
+  },
+  "ee0141": {
+   "name": "Anija vald",
+   "kind": "municipality",
+   "file": "flagmap/f/c5f0b44a077cdb2b.webp",
+   "w": 500,
+   "h": 325,
+   "commons": "https://commons.wikimedia.org/wiki/File:Anija_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Anija Parish",
+   "wikidata": "Q44491324",
+   "via": "EHAK code"
+  },
+  "ee0145": {
+   "name": "Antsla vald",
+   "kind": "municipality",
+   "file": "flagmap/f/4627540aebbc95d1.webp",
+   "w": 500,
+   "h": 315,
+   "commons": "https://commons.wikimedia.org/wiki/File:Antsla_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Antsla vald",
+   "wikidata": "Q44491738",
+   "via": "EHAK code"
+  },
+  "ee0171": {
+   "name": "Elva vald",
+   "kind": "municipality",
+   "file": "flagmap/f/169fc04e612f6a4c.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Elva_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Kristi Koppel",
+   "wikidata": "Q42811297",
+   "via": "EHAK code"
+  },
+  "ee0184": {
+   "name": "Haapsalu linn",
+   "kind": "municipality",
+   "file": "flagmap/f/03e0ac494f5ef7d1.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Haapsalu_lipp.svg",
+   "licence": "Public domain",
+   "wikidata": "Q43281004",
+   "via": "EHAK code"
+  },
+  "ee0191": {
+   "name": "Haljala vald",
+   "kind": "municipality",
+   "file": "flagmap/f/3e264c0c9cd05554.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Haljala_Parish.svg",
+   "licence": "Public domain",
+   "author": "Ch1902",
+   "wikidata": "Q44518517",
+   "via": "EHAK code"
+  },
+  "ee0198": {
+   "name": "Harku vald",
+   "kind": "municipality",
+   "file": "flagmap/f/2678aa728170dde1.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Harku_valla_lipp.svg",
+   "licence": "CC BY-SA 3.0",
+   "wikidata": "Q990067",
+   "via": "EHAK code"
+  },
+  "ee0214": {
+   "name": "Häädemeeste vald",
+   "kind": "municipality",
+   "file": "flagmap/f/2438b3853a4cead4.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tahkuranna_Parish.svg",
+   "licence": "Public domain",
+   "author": "Ch1902",
+   "wikidata": "Q44511402",
+   "via": "EHAK code"
+  },
+  "ee0245": {
+   "name": "Jõelähtme vald",
+   "kind": "municipality",
+   "file": "flagmap/f/6858d6774dee5c4e.webp",
+   "w": 500,
+   "h": 312,
+   "commons": "https://commons.wikimedia.org/wiki/File:J%C3%B5el%C3%A4htme_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Jõelähtme Parish",
+   "wikidata": "Q993036",
+   "via": "EHAK code"
+  },
+  "ee0247": {
+   "name": "Jõgeva vald",
+   "kind": "municipality",
+   "file": "flagmap/f/bffe6ae36baa3e22.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:J%C3%B5geva_valla_lipp.png",
+   "licence": "Public domain",
+   "author": "Marju Pottisepa",
+   "wikidata": "Q44624256",
+   "via": "EHAK code"
+  },
+  "ee0250": {
+   "name": "Jõhvi vald",
+   "kind": "municipality",
+   "file": "flagmap/f/630501ce6a494129.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_J%C3%B5hvi.svg",
+   "licence": "Public domain",
+   "wikidata": "Q136536093",
+   "via": "EHAK code"
+  },
+  "ee0255": {
+   "name": "Järva vald",
+   "kind": "municipality",
+   "file": "flagmap/f/3af72e295778c58a.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:J%C3%A4rva_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Alar Kriisa, Ahto Härm",
+   "wikidata": "Q42808650",
+   "via": "EHAK code"
+  },
+  "ee0272": {
+   "name": "Kadrina vald",
+   "kind": "municipality",
+   "file": "flagmap/f/1c85b524d9e137f5.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kadrina_vald.svg",
+   "licence": "Public domain",
+   "wikidata": "Q1013773",
+   "via": "EHAK code"
+  },
+  "ee0283": {
+   "name": "Kambja vald",
+   "kind": "municipality",
+   "file": "flagmap/f/37ee5b0a5d81b1ed.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kambja_valla_lipp_2020.svg",
+   "licence": "Public domain",
+   "author": "Kambja Parish",
+   "wikidata": "Q44625992",
+   "via": "EHAK code"
+  },
+  "ee0284": {
+   "name": "Kanepi vald",
+   "kind": "municipality",
+   "file": "flagmap/f/b1fe149675dc677c.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kanepi_valla_lipp.svg",
+   "licence": "Public domain",
+   "wikidata": "Q44627721",
+   "via": "EHAK code"
+  },
+  "ee0291": {
+   "name": "Kastre vald",
+   "kind": "municipality",
+   "file": "flagmap/f/aea357024ccc1cef.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kastre_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Kastre vald",
+   "wikidata": "Q31271803",
+   "via": "EHAK code"
+  },
+  "ee0293": {
+   "name": "Kehtna vald",
+   "kind": "municipality",
+   "file": "flagmap/f/a4eb50517862495f.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kehtna_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Kehtna Parish",
+   "wikidata": "Q44625244",
+   "via": "EHAK code"
+  },
+  "ee0296": {
+   "name": "Keila linn",
+   "kind": "municipality",
+   "file": "flagmap/f/d7cac912741770a7.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Keila.svg",
+   "licence": "Public domain",
+   "author": "Johannes Rössel ( talk )",
+   "wikidata": "Q207275",
+   "via": "EHAK code"
+  },
+  "ee0303": {
+   "name": "Kihnu vald",
+   "kind": "municipality",
+   "file": "flagmap/f/4d400a529fda365c.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:EE_Kihnu_fl.svg",
+   "licence": "Public domain",
+   "author": "Amit6",
+   "wikidata": "Q2633508",
+   "via": "EHAK code"
+  },
+  "ee0305": {
+   "name": "Kiili vald",
+   "kind": "municipality",
+   "file": "flagmap/f/05bdd0496e1e343b.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kiili.svg",
+   "licence": "Public domain",
+   "author": "Johannes Rössel",
+   "wikidata": "Q992974",
+   "via": "EHAK code"
+  },
+  "ee0317": {
+   "name": "Kohila vald",
+   "kind": "municipality",
+   "file": "flagmap/f/5655e5bd93d56ea5.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kohila_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Kohila Parish",
+   "wikidata": "Q1024708",
+   "via": "EHAK code"
+  },
+  "ee0321": {
+   "name": "Kohtla-Järve linn",
+   "kind": "municipality",
+   "file": "flagmap/f/037fa6f1c1f86076.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kohtla-Jarve.svg",
+   "licence": "Public domain",
+   "author": "Valdur Napp, Tõnu Kukk",
+   "wikidata": "Q201391",
+   "via": "EHAK code"
+  },
+  "ee0338": {
+   "name": "Kose vald",
+   "kind": "municipality",
+   "file": "flagmap/f/23422bc1a19a25e9.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kose_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Kose Parish",
+   "wikidata": "Q992983",
+   "via": "EHAK code"
+  },
+  "ee0353": {
+   "name": "Kuusalu vald",
+   "kind": "municipality",
+   "file": "flagmap/f/e41c9f6c7692b701.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kuusalu_Parish_flag.svg",
+   "licence": "Public domain",
+   "author": "Unknown author ; traced by Quibik",
+   "wikidata": "Q990542",
+   "via": "EHAK code"
+  },
+  "ee0424": {
+   "name": "Loksa linn",
+   "kind": "municipality",
+   "file": "flagmap/f/957c44c654797adb.webp",
+   "w": 500,
+   "h": 350,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Loksa.svg",
+   "licence": "Public domain",
+   "author": "Hluup",
+   "wikidata": "Q213740",
+   "via": "EHAK code"
+  },
+  "ee0430": {
+   "name": "Lääneranna vald",
+   "kind": "municipality",
+   "file": "flagmap/f/de541b6d6255e541.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:L%C3%A4%C3%A4neranna_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Lääneranna Parish",
+   "wikidata": "Q31273628",
+   "via": "EHAK code"
+  },
+  "ee0431": {
+   "name": "Lääne-Harju vald",
+   "kind": "municipality",
+   "file": "flagmap/f/9d03e2296bd70d24.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:L%C3%A4%C3%A4ne-Harju_valla_lipp.svg",
+   "licence": "Public domain",
+   "wikidata": "Q42309166",
+   "via": "EHAK code"
+  },
+  "ee0432": {
+   "name": "Luunja vald",
+   "kind": "municipality",
+   "file": "flagmap/f/e1fe4189c7b7a892.webp",
+   "w": 500,
+   "h": 375,
+   "commons": "https://commons.wikimedia.org/wiki/File:Luunja_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Luunja Parish",
+   "wikidata": "Q1639142",
+   "via": "EHAK code"
+  },
+  "ee0441": {
+   "name": "Lääne-Nigula vald",
+   "kind": "municipality",
+   "file": "flagmap/f/d65aef056f50dc36.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:L%C3%A4%C3%A4ne-Nigula_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Lääne-Nigula Parish",
+   "wikidata": "Q43281154",
+   "via": "EHAK code"
+  },
+  "ee0442": {
+   "name": "Lüganuse vald",
+   "kind": "municipality",
+   "file": "flagmap/f/68cd88a58d8a7600.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:L%C3%BCganuse_valla_lipp_2017.svg",
+   "licence": "Public domain",
+   "author": "Lüganuse Parish",
+   "wikidata": "Q44826366",
+   "via": "EHAK code"
+  },
+  "ee0446": {
+   "name": "Maardu linn",
+   "kind": "municipality",
+   "file": "flagmap/f/cedc78459340390d.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_et-Maardu.svg",
+   "licence": "Public domain",
+   "wikidata": "Q206555",
+   "via": "EHAK code"
+  },
+  "ee0478": {
+   "name": "Muhu vald",
+   "kind": "municipality",
+   "file": "flagmap/f/4b8cf949d2822630.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Muhu_Parish.svg",
+   "licence": "Public domain",
+   "author": "Ch1902",
+   "wikidata": "Q634654",
+   "via": "EHAK code"
+  },
+  "ee0480": {
+   "name": "Mulgi vald",
+   "kind": "municipality",
+   "file": "flagmap/f/4651a5bb1fc2ba06.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Mulgi_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Mulgi Parish",
+   "wikidata": "Q31273592",
+   "via": "EHAK code"
+  },
+  "ee0486": {
+   "name": "Mustvee vald",
+   "kind": "municipality",
+   "file": "flagmap/f/8a44595744e132e7.webp",
+   "w": 500,
+   "h": 349,
+   "commons": "https://commons.wikimedia.org/wiki/File:Mustvee_valla_lipp.png",
+   "licence": "Public domain",
+   "author": "Priit Herodes",
+   "wikidata": "Q42802743",
+   "via": "EHAK code"
+  },
+  "ee0502": {
+   "name": "Märjamaa vald",
+   "kind": "municipality",
+   "file": "flagmap/f/334ca3f6199138e7.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:EE_Marjamaa_fl.png",
+   "licence": "Public domain",
+   "wikidata": "Q44848112",
+   "via": "EHAK code"
+  },
+  "ee0511": {
+   "name": "Narva linn",
+   "kind": "municipality",
+   "file": "flagmap/f/bcff971292392754.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_et-Narva.svg",
+   "licence": "Public domain",
+   "wikidata": "Q102158",
+   "via": "EHAK code"
+  },
+  "ee0515": {
+   "name": "Narva-Jõesuu linn",
+   "kind": "municipality",
+   "file": "flagmap/f/74af1c80e8d019ec.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Narva-J%C3%B5esuu.svg",
+   "licence": "Public domain",
+   "author": "Ch1902",
+   "wikidata": "Q43266354",
+   "via": "EHAK code"
+  },
+  "ee0528": {
+   "name": "Nõo vald",
+   "kind": "municipality",
+   "file": "flagmap/f/53d64a0b6cb4db5b.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:N%C3%B5o_valla_lipp.gif",
+   "licence": "Public domain",
+   "wikidata": "Q1020142",
+   "via": "EHAK code"
+  },
+  "ee0557": {
+   "name": "Otepää vald",
+   "kind": "municipality",
+   "file": "flagmap/f/ec4833b51bac71e1.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Otep%C3%A4%C3%A4_Parish.svg",
+   "licence": "Public domain",
+   "author": "Coat_of_arms_of_Otepää_Parish.svg : Otepää Parish…",
+   "wikidata": "Q44509132",
+   "via": "EHAK code"
+  },
+  "ee0567": {
+   "name": "Paide linn",
+   "kind": "municipality",
+   "file": "flagmap/f/51ec3297fb381092.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Paide_lipp.svg",
+   "licence": "Public domain",
+   "wikidata": "Q44792192",
+   "via": "EHAK code"
+  },
+  "ee0586": {
+   "name": "Peipsiääre vald",
+   "kind": "municipality",
+   "file": "flagmap/f/88159a700abe8346.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:Peipsi%C3%A4%C3%A4re_valla_lipp.svg",
+   "licence": "Public domain",
+   "wikidata": "Q44490248",
+   "via": "EHAK code"
+  },
+  "ee0615": {
+   "name": "Põhja-Sakala vald",
+   "kind": "municipality",
+   "file": "flagmap/f/a300ed70ca14fb9f.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Suure-Jaani.svg",
+   "licence": "Public domain",
+   "author": "Johannes Rössel",
+   "wikidata": "Q31273591",
+   "via": "EHAK code"
+  },
+  "ee0618": {
+   "name": "Põltsamaa vald",
+   "kind": "municipality",
+   "file": "flagmap/f/193483c5b8b7e242.webp",
+   "w": 500,
+   "h": 317,
+   "commons": "https://commons.wikimedia.org/wiki/File:P%C3%B5ltsamaa_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Põltsamaa Parish",
+   "wikidata": "Q44854656",
+   "via": "EHAK code"
+  },
+  "ee0622": {
+   "name": "Põlva vald",
+   "kind": "municipality",
+   "file": "flagmap/f/7cb6cd9f37840194.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:P%C3%B5lva_valla_lipp_2018.png",
+   "licence": "Public domain",
+   "author": "Aldis Toome",
+   "wikidata": "Q44489788",
+   "via": "EHAK code"
+  },
+  "ee0624": {
+   "name": "Pärnu linn",
+   "kind": "municipality",
+   "file": "flagmap/f/4dbf3498bb69e7e9.webp",
+   "w": 500,
+   "h": 278,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_et-Parnu.svg",
+   "licence": "Public domain",
+   "wikidata": "Q23890603",
+   "via": "EHAK code"
+  },
+  "ee0637": {
+   "name": "Põhja-Pärnumaa vald",
+   "kind": "municipality",
+   "file": "flagmap/f/7dd3ef7b012c705f.webp",
+   "w": 500,
+   "h": 315,
+   "commons": "https://commons.wikimedia.org/wiki/File:P%C3%B5hja-P%C3%A4rnumaa_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Põhja-Pärnumaa Parish",
+   "wikidata": "Q42329911",
+   "via": "EHAK code"
+  },
+  "ee0651": {
+   "name": "Raasiku vald",
+   "kind": "municipality",
+   "file": "flagmap/f/a4c3a9310f80d763.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Raasiku_Parish.svg",
+   "licence": "Public domain",
+   "author": "Ch1902",
+   "wikidata": "Q1432542",
+   "via": "EHAK code"
+  },
+  "ee0653": {
+   "name": "Rae vald",
+   "kind": "municipality",
+   "file": "flagmap/f/d1953723262f0335.webp",
+   "w": 500,
+   "h": 320,
+   "commons": "https://commons.wikimedia.org/wiki/File:EE_Rae_fl.png",
+   "licence": "Public domain",
+   "wikidata": "Q1009353",
+   "via": "EHAK code"
+  },
+  "ee0661": {
+   "name": "Rakvere vald",
+   "kind": "municipality",
+   "file": "flagmap/f/aef733af53f8f879.webp",
+   "w": 500,
+   "h": 330,
+   "commons": "https://commons.wikimedia.org/wiki/File:Rakvere_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Rakvere Parish",
+   "wikidata": "Q44857261",
+   "via": "EHAK code"
+  },
+  "ee0663": {
+   "name": "Rakvere linn",
+   "kind": "municipality",
+   "file": "flagmap/f/9d135abfb95ae379.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_et-Rakvere.svg",
+   "licence": "Public domain",
+   "wikidata": "Q191889",
+   "via": "EHAK code"
+  },
+  "ee0668": {
+   "name": "Rapla vald",
+   "kind": "municipality",
+   "file": "flagmap/f/9c45652a7286c61c.webp",
+   "w": 500,
+   "h": 323,
+   "commons": "https://commons.wikimedia.org/wiki/File:Rapla_valla_lipp_01.svg",
+   "licence": "Public domain",
+   "wikidata": "Q44624835",
+   "via": "EHAK code"
+  },
+  "ee0689": {
+   "name": "Ruhnu vald",
+   "kind": "municipality",
+   "file": "flagmap/f/1593600f324efffb.webp",
+   "w": 500,
+   "h": 317,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ruhnu_Parish.svg",
+   "licence": "Public domain",
+   "author": "Ado Tuuga SVG by User:druaga2",
+   "wikidata": "Q604504",
+   "via": "EHAK code"
+  },
+  "ee0698": {
+   "name": "Rõuge vald",
+   "kind": "municipality",
+   "file": "flagmap/f/0ebe9b3f6dd67ed5.webp",
+   "w": 500,
+   "h": 501,
+   "commons": "https://commons.wikimedia.org/wiki/File:R%C3%B5uge_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Rõuge vald",
+   "wikidata": "Q44511803",
+   "via": "EHAK code"
+  },
+  "ee0708": {
+   "name": "Räpina vald",
+   "kind": "municipality",
+   "file": "flagmap/f/0b1be76abf51384e.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_R%C3%A4pina_Parish.svg",
+   "licence": "Public domain",
+   "author": "Ch1902",
+   "wikidata": "Q44846768",
+   "via": "EHAK code"
+  },
+  "ee0712": {
+   "name": "Saarde vald",
+   "kind": "municipality",
+   "file": "flagmap/f/56286ac701ef2af4.webp",
+   "w": 500,
+   "h": 501,
+   "commons": "https://commons.wikimedia.org/wiki/File:Saarde_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Saarde Parish",
+   "wikidata": "Q44856630",
+   "via": "EHAK code"
+  },
+  "ee0714": {
+   "name": "Saaremaa vald",
+   "kind": "municipality",
+   "file": "flagmap/f/a5a6793f60d36285.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Saaremaa_vald_lipp.svg",
+   "licence": "Public domain",
+   "author": "Priit Herodes",
+   "wikidata": "Q31273165",
+   "via": "EHAK code"
+  },
+  "ee0719": {
+   "name": "Saku vald",
+   "kind": "municipality",
+   "file": "flagmap/f/39e0a8debc72e568.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Saku_Parish.svg",
+   "licence": "Public domain",
+   "author": "Ch1902",
+   "wikidata": "Q527669",
+   "via": "EHAK code"
+  },
+  "ee0725": {
+   "name": "Saue vald",
+   "kind": "municipality",
+   "file": "flagmap/f/62ea02c8604790cd.webp",
+   "w": 500,
+   "h": 501,
+   "commons": "https://commons.wikimedia.org/wiki/File:Saue_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Saue Parish",
+   "wikidata": "Q44822024",
+   "via": "EHAK code"
+  },
+  "ee0732": {
+   "name": "Setomaa vald",
+   "kind": "municipality",
+   "file": "cf/9bde3061c1717a6e.svg",
+   "w": 1800,
+   "h": 1000,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Setomaa.svg",
+   "licence": "Public domain",
+   "author": "Urmas",
+   "wikidata": "Q42900601",
+   "via": "EHAK code"
+  },
+  "ee0736": {
+   "name": "Sillamäe linn",
+   "kind": "municipality",
+   "file": "flagmap/f/fe8d0c12e88292fd.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sillam%C3%A4e.svg",
+   "licence": "Public domain",
+   "author": "Johannes Rössel ( talk )",
+   "wikidata": "Q207748",
+   "via": "EHAK code"
+  },
+  "ee0784": {
+   "name": "Tallinn",
+   "kind": "municipality",
+   "file": "flagmap/f/ba1ea42365d42a54.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tallinn.svg",
+   "licence": "Public domain",
+   "wikidata": "Q1770",
+   "via": "EHAK code"
+  },
+  "ee0792": {
+   "name": "Tapa vald",
+   "kind": "municipality",
+   "file": "flagmap/f/01ec9cddfa9a5741.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:Tapa_valla_lipp.png",
+   "licence": "CC0",
+   "author": "Tapa Vallavalitsus",
+   "wikidata": "Q23890484",
+   "via": "EHAK code"
+  },
+  "ee0793": {
+   "name": "Tartu linn",
+   "kind": "municipality",
+   "file": "flagmap/f/ed97606f0072472f.webp",
+   "w": 500,
+   "h": 252,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tartu,_Estonia.svg",
+   "licence": "Public domain",
+   "author": "Government of Estonia, Quibik",
+   "wikidata": "Q42307965",
+   "via": "EHAK code"
+  },
+  "ee0796": {
+   "name": "Tartu vald",
+   "kind": "municipality",
+   "file": "flagmap/f/454dee43852e039e.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tartu_Parish.svg",
+   "licence": "Public domain",
+   "author": "Ch1902",
+   "wikidata": "Q44843864",
+   "via": "EHAK code"
+  },
+  "ee0806": {
+   "name": "Tori vald",
+   "kind": "municipality",
+   "file": "flagmap/f/70709c9e27dfd015.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Tori_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Tori Parish",
+   "wikidata": "Q44492102",
+   "via": "EHAK code"
+  },
+  "ee0824": {
+   "name": "Tõrva vald",
+   "kind": "municipality",
+   "file": "flagmap/f/f7de56aab0b7d41e.webp",
+   "w": 500,
+   "h": 317,
+   "commons": "https://commons.wikimedia.org/wiki/File:T%C3%B5rva_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Tõrva Vald",
+   "wikidata": "Q42814725",
+   "via": "EHAK code"
+  },
+  "ee0834": {
+   "name": "Türi vald",
+   "kind": "municipality",
+   "file": "flagmap/f/8337052bc8c12478.webp",
+   "w": 500,
+   "h": 392,
+   "commons": "https://commons.wikimedia.org/wiki/File:T%C3%BCri_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Türi Parish",
+   "wikidata": "Q44818587",
+   "via": "EHAK code"
+  },
+  "ee0857": {
+   "name": "Valga vald",
+   "kind": "municipality",
+   "file": "flagmap/f/16f7158aa73feeb5.webp",
+   "w": 500,
+   "h": 317,
+   "commons": "https://commons.wikimedia.org/wiki/File:Valga_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Valga Parish",
+   "wikidata": "Q42846054",
+   "via": "EHAK code"
+  },
+  "ee0897": {
+   "name": "Viljandi linn",
+   "kind": "municipality",
+   "file": "flagmap/f/81e691f5beb890ab.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_et-Viljandi.svg",
+   "licence": "Public domain",
+   "wikidata": "Q44840",
+   "via": "EHAK code"
+  },
+  "ee0899": {
+   "name": "Viljandi vald",
+   "kind": "municipality",
+   "file": "flagmap/f/2cf0ff878325fef0.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:Viljandi_valla_lipp.png",
+   "licence": "Public domain",
+   "author": "Tõnno Habicht",
+   "wikidata": "Q15100022",
+   "via": "EHAK code"
+  },
+  "ee0901": {
+   "name": "Vinni vald",
+   "kind": "municipality",
+   "file": "flagmap/f/e4e6f62c939463b3.webp",
+   "w": 500,
+   "h": 334,
+   "commons": "https://commons.wikimedia.org/wiki/File:EST_Vinni_vald_flag.svg",
+   "licence": "Public domain",
+   "author": "Amit6",
+   "wikidata": "Q301179",
+   "via": "EHAK code"
+  },
+  "ee0903": {
+   "name": "Viru-Nigula vald",
+   "kind": "municipality",
+   "file": "flagmap/f/0a50a45be744f348.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Viru-Nigula_Parish.svg",
+   "licence": "Public domain",
+   "author": "Ch1902",
+   "wikidata": "Q44492600",
+   "via": "EHAK code"
+  },
+  "ee0907": {
+   "name": "Vormsi vald",
+   "kind": "municipality",
+   "file": "flagmap/f/ec6afeea5fbd81dd.webp",
+   "w": 500,
+   "h": 318,
+   "commons": "https://commons.wikimedia.org/wiki/File:VormsiParishFlag.svg",
+   "licence": "Public domain",
+   "author": "Original design: See source, Vector drawing…",
+   "wikidata": "Q426207",
+   "via": "EHAK code"
+  },
+  "ee0917": {
+   "name": "Võru vald",
+   "kind": "municipality",
+   "file": "flagmap/f/aaadcec04fc938a0.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:V%C3%B5ru_valla_lipp.svg",
+   "licence": "Public domain",
+   "author": "Võru vald",
+   "wikidata": "Q44827469",
+   "via": "EHAK code"
+  },
+  "ee0919": {
+   "name": "Võru linn",
+   "kind": "municipality",
+   "file": "flagmap/f/22f5b91816938887.webp",
+   "w": 500,
+   "h": 319,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_et-V%C3%B5ru.svg",
+   "licence": "Public domain",
+   "wikidata": "Q205271",
+   "via": "EHAK code"
+  },
+  "ee0928": {
+   "name": "Väike-Maarja vald",
+   "kind": "municipality",
+   "file": "flagmap/f/8e00d1262ad76c4d.webp",
+   "w": 500,
+   "h": 321,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_V%C3%A4ike-Maarja_Parish.svg",
+   "licence": "Public domain",
+   "author": "Ch1902",
+   "wikidata": "Q1020183",
+   "via": "EHAK code"
+  }
+ },
+ "pages": {
+  "Alutaguse valla lipp.svg": {
+   "title": "File:Alutaguse valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Alutaguse_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Anija valla lipp.svg": {
+   "title": "File:Anija valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Anija_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Anija Parish"
+  },
+  "Antsla valla lipp.svg": {
+   "title": "File:Antsla valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Antsla_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Antsla vald"
+  },
+  "EE Kihnu fl.svg": {
+   "title": "File:EE Kihnu fl.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/EE_Kihnu_fl.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Amit6"
+  },
+  "EE Marjamaa fl.png": {
+   "title": "File:EE Marjamaa fl.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/EE_Marjamaa_fl.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "EE Rae fl.png": {
+   "title": "File:EE Rae fl.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/EE_Rae_fl.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Elva valla lipp.svg": {
+   "title": "File:Elva valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Elva_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kristi Koppel"
+  },
+  "EST Vinni vald flag.svg": {
+   "title": "File:EST Vinni vald flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/EST_Vinni_vald_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Amit6"
+  },
+  "Flag of et-Maardu.svg": {
+   "title": "File:Flag of et-Maardu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Flag_of_et-Maardu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of et-Narva.svg": {
+   "title": "File:Flag of et-Narva.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Flag_of_et-Narva.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of et-Parnu.svg": {
+   "title": "File:Flag of et-Parnu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Flag_of_et-Parnu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "No machine-readable author provided. Wkentaur assumed (based on copyright claims)."
+  },
+  "Flag of et-Rakvere.svg": {
+   "title": "File:Flag of et-Rakvere.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Flag_of_et-Rakvere.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of et-Viljandi.svg": {
+   "title": "File:Flag of et-Viljandi.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Flag_of_et-Viljandi.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of et-Võru.svg": {
+   "title": "File:Flag of et-Võru.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Flag_of_et-V%C3%B5ru.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of Haljala Parish.svg": {
+   "title": "File:Flag of Haljala Parish.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Flag_of_Haljala_Parish.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ch1902"
+  },
+  "Flag of Jõhvi.svg": {
+   "title": "File:Flag of Jõhvi.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Flag_of_J%C3%B5hvi.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Kadrina vald.svg": {
+   "title": "File:Flag of Kadrina vald.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Flag_of_Kadrina_vald.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of Keila.svg": {
+   "title": "File:Flag of Keila.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Flag_of_Keila.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Johannes Rössel ( talk )"
+  },
+  "Flag of Kiili.svg": {
+   "title": "File:Flag of Kiili.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Flag_of_Kiili.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Johannes Rössel"
+  },
+  "Flag of Kohtla-Jarve.svg": {
+   "title": "File:Flag of Kohtla-Jarve.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Flag_of_Kohtla-Jarve.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Valdur Napp, Tõnu Kukk"
+  },
+  "Flag of Loksa.svg": {
+   "title": "File:Flag of Loksa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Flag_of_Loksa.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Hluup"
+  },
+  "Flag of Muhu Parish.svg": {
+   "title": "File:Flag of Muhu Parish.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Flag_of_Muhu_Parish.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ch1902"
+  },
+  "Flag of Narva-Jõesuu.svg": {
+   "title": "File:Flag of Narva-Jõesuu.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Flag_of_Narva-J%C3%B5esuu.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ch1902"
+  },
+  "Flag of Otepää Parish.svg": {
+   "title": "File:Flag of Otepää Parish.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Flag_of_Otep%C3%A4%C3%A4_Parish.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Coat_of_arms_of_Otepää_Parish.svg : Otepää Parish derivative work: Quibik"
+  },
+  "Flag of Raasiku Parish.svg": {
+   "title": "File:Flag of Raasiku Parish.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Flag_of_Raasiku_Parish.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ch1902"
+  },
+  "Flag of Räpina Parish.svg": {
+   "title": "File:Flag of Räpina Parish.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Flag_of_R%C3%A4pina_Parish.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ch1902"
+  },
+  "Flag of Ruhnu Parish.svg": {
+   "title": "File:Flag of Ruhnu Parish.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Flag_of_Ruhnu_Parish.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ado Tuuga SVG by User:druaga2"
+  },
+  "Flag of Saku Parish.svg": {
+   "title": "File:Flag of Saku Parish.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Flag_of_Saku_Parish.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ch1902"
+  },
+  "Flag of Setomaa.svg": {
+   "title": "File:Flag of Setomaa.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Setomaa.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Urmas"
+  },
+  "Flag of Sillamäe.svg": {
+   "title": "File:Flag of Sillamäe.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Flag_of_Sillam%C3%A4e.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Johannes Rössel ( talk )"
+  },
+  "Flag of Suure-Jaani.svg": {
+   "title": "File:Flag of Suure-Jaani.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Flag_of_Suure-Jaani.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Johannes Rössel"
+  },
+  "Flag of Tahkuranna Parish.svg": {
+   "title": "File:Flag of Tahkuranna Parish.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Flag_of_Tahkuranna_Parish.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ch1902"
+  },
+  "Flag of Tallinn.svg": {
+   "title": "File:Flag of Tallinn.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Flag_of_Tallinn.svg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "No machine-readable author provided. Wikiacc assumed (based on copyright claims)."
+  },
+  "Flag of Tartu Parish.svg": {
+   "title": "File:Flag of Tartu Parish.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Flag_of_Tartu_Parish.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ch1902"
+  },
+  "Flag of Tartu, Estonia.svg": {
+   "title": "File:Flag of Tartu, Estonia.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Flag_of_Tartu%2C_Estonia.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Government of Estonia, Quibik"
+  },
+  "Flag of Väike-Maarja Parish.svg": {
+   "title": "File:Flag of Väike-Maarja Parish.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Flag_of_V%C3%A4ike-Maarja_Parish.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ch1902"
+  },
+  "Flag of Viru-Nigula Parish.svg": {
+   "title": "File:Flag of Viru-Nigula Parish.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Flag_of_Viru-Nigula_Parish.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ch1902"
+  },
+  "Haapsalu lipp.svg": {
+   "title": "File:Haapsalu lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Haapsalu_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Harku valla lipp.svg": {
+   "title": "File:Harku valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Harku_valla_lipp.svg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Järva valla lipp.svg": {
+   "title": "File:Järva valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/J%C3%A4rva_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Alar Kriisa, Ahto Härm"
+  },
+  "Jõelähtme valla lipp.svg": {
+   "title": "File:Jõelähtme valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/J%C3%B5el%C3%A4htme_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Jõelähtme Parish"
+  },
+  "Jõgeva valla lipp.png": {
+   "title": "File:Jõgeva valla lipp.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/J%C3%B5geva_valla_lipp.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Marju Pottisepa"
+  },
+  "Kambja valla lipp 2020.svg": {
+   "title": "File:Kambja valla lipp 2020.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Kambja_valla_lipp_2020.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kambja Parish"
+  },
+  "Kanepi valla lipp.svg": {
+   "title": "File:Kanepi valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Kanepi_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown"
+  },
+  "Kastre valla lipp.svg": {
+   "title": "File:Kastre valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Kastre_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kastre vald"
+  },
+  "Kehtna valla lipp.svg": {
+   "title": "File:Kehtna valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Kehtna_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kehtna Parish"
+  },
+  "Kohila valla lipp.svg": {
+   "title": "File:Kohila valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Kohila_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kohila Parish"
+  },
+  "Kose valla lipp.svg": {
+   "title": "File:Kose valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Kose_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kose Parish"
+  },
+  "Kuusalu Parish flag.svg": {
+   "title": "File:Kuusalu Parish flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Kuusalu_Parish_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author ; traced by Quibik"
+  },
+  "Lääne-Harju valla lipp.svg": {
+   "title": "File:Lääne-Harju valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/L%C3%A4%C3%A4ne-Harju_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Lääne-Nigula valla lipp.svg": {
+   "title": "File:Lääne-Nigula valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/L%C3%A4%C3%A4ne-Nigula_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Lääne-Nigula Parish"
+  },
+  "Lääneranna valla lipp.svg": {
+   "title": "File:Lääneranna valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/L%C3%A4%C3%A4neranna_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Lääneranna Parish"
+  },
+  "Lüganuse valla lipp 2017.svg": {
+   "title": "File:Lüganuse valla lipp 2017.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/L%C3%BCganuse_valla_lipp_2017.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Lüganuse Parish"
+  },
+  "Luunja valla lipp.svg": {
+   "title": "File:Luunja valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Luunja_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Luunja Parish"
+  },
+  "Mulgi valla lipp.svg": {
+   "title": "File:Mulgi valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Mulgi_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mulgi Parish"
+  },
+  "Mustvee valla lipp.png": {
+   "title": "File:Mustvee valla lipp.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Mustvee_valla_lipp.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Priit Herodes"
+  },
+  "Nõo valla lipp.gif": {
+   "title": "File:Nõo valla lipp.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/N%C3%B5o_valla_lipp.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Paide lipp.svg": {
+   "title": "File:Paide lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Paide_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Peipsiääre valla lipp.svg": {
+   "title": "File:Peipsiääre valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/Peipsi%C3%A4%C3%A4re_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Põhja-Pärnumaa valla lipp.svg": {
+   "title": "File:Põhja-Pärnumaa valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/P%C3%B5hja-P%C3%A4rnumaa_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Põhja-Pärnumaa Parish"
+  },
+  "Põltsamaa valla lipp.svg": {
+   "title": "File:Põltsamaa valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/P%C3%B5ltsamaa_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Põltsamaa Parish"
+  },
+  "Põlva valla lipp 2018.png": {
+   "title": "File:Põlva valla lipp 2018.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/P%C3%B5lva_valla_lipp_2018.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Aldis Toome"
+  },
+  "Rakvere valla lipp.svg": {
+   "title": "File:Rakvere valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Rakvere_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Rakvere Parish"
+  },
+  "Rapla valla lipp 01.svg": {
+   "title": "File:Rapla valla lipp 01.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Rapla_valla_lipp_01.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Rõuge valla lipp.svg": {
+   "title": "File:Rõuge valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/R%C3%B5uge_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Rõuge vald"
+  },
+  "Saarde valla lipp.svg": {
+   "title": "File:Saarde valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Saarde_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Saarde Parish"
+  },
+  "Saaremaa vald lipp.svg": {
+   "title": "File:Saaremaa vald lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Saaremaa_vald_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Priit Herodes"
+  },
+  "Saue valla lipp.svg": {
+   "title": "File:Saue valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Saue_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Saue Parish"
+  },
+  "Tapa valla lipp.png": {
+   "title": "File:Tapa valla lipp.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Tapa_valla_lipp.png",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Tapa Vallavalitsus"
+  },
+  "Tori valla lipp.svg": {
+   "title": "File:Tori valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Tori_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tori Parish"
+  },
+  "Tõrva valla lipp.svg": {
+   "title": "File:Tõrva valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/T%C3%B5rva_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tõrva Vald"
+  },
+  "Türi valla lipp.svg": {
+   "title": "File:Türi valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/T%C3%BCri_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Türi Parish"
+  },
+  "Valga valla lipp.svg": {
+   "title": "File:Valga valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Valga_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Valga Parish"
+  },
+  "Viljandi valla lipp.png": {
+   "title": "File:Viljandi valla lipp.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Viljandi_valla_lipp.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Tõnno Habicht"
+  },
+  "VormsiParishFlag.svg": {
+   "title": "File:VormsiParishFlag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/VormsiParishFlag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original design: See source, Vector drawing: User:Blackngold29"
+  },
+  "Võru valla lipp.svg": {
+   "title": "File:Võru valla lipp.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/V%C3%B5ru_valla_lipp.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Võru vald"
+  }
+ }
+}

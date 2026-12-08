@@ -1,0 +1,83 @@
+{
+  "country": "no",
+  "status": "live",
+  "about": "Norway's 357 municipalities (kommuner) below its 15 counties: Kartverket's 2024 boundaries (CC BY 4.0), as robhop/fylker-og-kommuner publishes them in GeoJSON (Kartverket's own services give GML and zipped downloads only), each in its county by the municipality number's first two digits, except where the map's older county lines put its land elsewhere: Bærum under Oslo (whose outline on the map covers it), Asker in Buskerud, Lunner and Jevnaker in Innlandet, Rindal in Møre og Romsdal; official names, Sámi and Kven forms included, and flags from the Wikidata items with the municipality number (P2504).",
+  "level": {
+    "name": "Norwegian municipalities",
+    "kind": "municipality",
+    "key": "no/m/{parent}",
+    "id": "no{code}",
+    "expect": 357,
+    "source": {
+      "type": "geojson",
+      "url": "https://raw.githubusercontent.com/robhop/fylker-og-kommuner/main/Kommuner-M.geojson",
+      "fields": {
+        "code": "kommunenummer",
+        "name": "kommunenavn"
+      },
+      "min": 357
+    },
+    "code": {
+      "digits": 4
+    },
+    "parent": {
+      "slice": [
+        0,
+        2
+      ],
+      "strip": "^NO-",
+      "overrides": {
+        "3201": "03",
+        "3203": "33",
+        "3234": "34",
+        "3236": "34",
+        "5061": "15"
+      }
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P2504",
+      "normalize": {
+        "digits": 4
+      },
+      "via": "Norwegian municipality number"
+    },
+    "wrong": {
+      "no1505": "Flag of Kristiansund.svg",
+      "no1506": "Flag of Molde.svg",
+      "no1508": "Flag of Ålesund.svg",
+      "no1806": "Flag of Narvik.png",
+      "no3205": "Flag of Lillestrøm.png",
+      "no3901": "Flag of Horten.gif",
+      "no4003": "Flag of Skien.gif",
+      "no4203": "Flag of Arendal.svg",
+      "no4225": "Flag of Lyngdal.png",
+      "no4615": "Flag of Fitjar.gif"
+    },
+    "parentFlag": true,
+    "wrongWhy": {
+      "no1505": "the arms on white, not a flag",
+      "no1506": "the arms on white, not a flag",
+      "no1508": "the arms on white, not a flag",
+      "no1806": "a shield on a plain blue field, not the banner of arms",
+      "no3205": "a shield on a plain field, not a flag",
+      "no3901": "the arms on white, not a flag",
+      "no4003": "the municipality's logo, not a flag",
+      "no4203": "the arms on white, not a flag",
+      "no4225": "a shield on a plain green field, not the banner of arms",
+      "no4615": "the municipality's logo with its arms, not a flag"
+    }
+  },
+  "card": [
+    {
+      "ids": "^no\\d{4}$",
+      "code": "Municipality number {code}",
+      "source": [
+        "Kartverket – Kommuner 2024, via robhop/fylker-og-kommuner (adapted) · CC BY 4.0",
+        "https://github.com/robhop/fylker-og-kommuner"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "ee",
+  "card": [
+    {
+      "ids": "^ee\\d{4}$",
+      "code": "EHAK code {code}",
+      "source": [
+        "Maa- ja Ruumiamet – EHAK omavalitsuste piirid (adapted) · CC BY 4.0",
+        "https://geoportaal.maaamet.ee/"
+      ]
+    }
+  ]
+}

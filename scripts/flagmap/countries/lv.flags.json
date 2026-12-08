@@ -1,0 +1,1414 @@
+{
+ "flags": {
+  "lv0009": {
+   "name": "Aizkraukle",
+   "kind": "municipality",
+   "file": "flagmap/f/eedfb804c483d982.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Aizkraukle_flag.svg",
+   "licence": "Public domain",
+   "author": "Vladimirs Ladusāns, vectorised by user:Fenn-O-maniC",
+   "wikidata": "Q411715",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0011": {
+   "name": "Aizpute",
+   "kind": "municipality",
+   "file": "flagmap/f/ad79fe440f6b1efa.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_Aizpute_flag.png",
+   "licence": "Public domain",
+   "author": "lv:Kikos",
+   "wikidata": "Q411723",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0016": {
+   "name": "Aloja",
+   "kind": "municipality",
+   "file": "flagmap/f/81c0f20f870653ca.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Aloja.svg",
+   "licence": "Public domain",
+   "wikidata": "Q659019",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0020": {
+   "name": "Alūksne",
+   "kind": "municipality",
+   "file": "flagmap/f/631bbba505ea1599.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Aluksne_flag.svg",
+   "licence": "Public domain",
+   "author": "Vectorised by Fenn-O-maniC",
+   "wikidata": "Q291333",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0041": {
+   "name": "Baldone",
+   "kind": "municipality",
+   "file": "flagmap/f/e0b2bab3721063bc.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:BaldonesPilsetasKarogs2.jpg",
+   "licence": "Public domain",
+   "author": "Ķekavas novada dome",
+   "wikidata": "Q789351",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0043": {
+   "name": "Balgales pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/1fe30596fc0b5c0d.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Balgale_parish_flag.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Kikos",
+   "wikidata": "Q4850775",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0044": {
+   "name": "Baloži",
+   "kind": "municipality",
+   "file": "flagmap/f/4c75b055db454ffb.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Balo%C5%BEi.svg",
+   "licence": "Public domain",
+   "wikidata": "Q757043",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0046": {
+   "name": "Balvi",
+   "kind": "municipality",
+   "file": "flagmap/f/c67635c60ef297ac.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Balvi.svg",
+   "licence": "Public domain",
+   "wikidata": "Q218402",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0051": {
+   "name": "Bauska",
+   "kind": "municipality",
+   "file": "flagmap/f/a5d5a38056a118ee.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bauska_flag.svg",
+   "licence": "Public domain",
+   "wikidata": "Q498256",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0055": {
+   "name": "Bēnes pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/c6a298a6882bcf9e.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:B%C4%93nes_pagasta_karogs.svg",
+   "licence": "Public domain",
+   "wikidata": "Q2895716",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0076": {
+   "name": "Brocēni",
+   "kind": "municipality",
+   "file": "flagmap/f/67ea44e87711d9de.webp",
+   "w": 500,
+   "h": 248,
+   "commons": "https://commons.wikimedia.org/wiki/File:Broc%C4%93nu_pils%C4%93tas_karogs.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Kikos , original by Romualds Laurinovičs and Izidors…",
+   "wikidata": "Q840836",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0085": {
+   "name": "Cēsis",
+   "kind": "municipality",
+   "file": "flagmap/f/8a3bad7617f662f4.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Cesis_flag.svg",
+   "licence": "Public domain",
+   "author": "Vectorised by user:Fenn-O-maniC",
+   "wikidata": "Q107582",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0086": {
+   "name": "Cesvaine",
+   "kind": "municipality",
+   "file": "flagmap/f/9e2512d0c496543a.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cesvaine.png",
+   "licence": "Public domain",
+   "author": "Jānis Strupulis",
+   "wikidata": "Q757050",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0094": {
+   "name": "Dagda",
+   "kind": "municipality",
+   "file": "flagmap/f/47371d1c043b0a98.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dagda.svg",
+   "licence": "Public domain",
+   "wikidata": "Q757101",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0103": {
+   "name": "Demenes pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/2303d1cab61e0b27.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_Demenes_pagasts_flag.png",
+   "licence": "Public domain",
+   "author": "lv:Kikos",
+   "wikidata": "Q2986692",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0106": {
+   "name": "Dobele",
+   "kind": "municipality",
+   "file": "flagmap/f/4a8a8f13cc1e820b.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Dobele_flag.svg",
+   "licence": "Public domain",
+   "author": "Vectorised by user:Fenn-O-maniC",
+   "wikidata": "Q729447",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0117": {
+   "name": "Durbe",
+   "kind": "municipality",
+   "file": "flagmap/f/8acd9b57588422de.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Durbe_flag.svg",
+   "licence": "Public domain",
+   "author": "Vectorised by user:Fenn-O-maniC",
+   "wikidata": "Q840801",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0144": {
+   "name": "Ģibuļu pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/94bb86480c74d302.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:%C4%A2ibu%C4%BCi_parish_flag.png",
+   "licence": "Public domain",
+   "wikidata": "Q6469474",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0150": {
+   "name": "Grobiņa",
+   "kind": "municipality",
+   "file": "flagmap/f/57cafc6e67894110.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Grobi%C5%86a.png",
+   "licence": "Public domain",
+   "author": "Dace Gailīte",
+   "wikidata": "Q757049",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0154": {
+   "name": "Gulbene",
+   "kind": "municipality",
+   "file": "flagmap/f/08a24f72387feef8.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gulbene.svg",
+   "licence": "Public domain",
+   "wikidata": "Q753010",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0155": {
+   "name": "Iecava",
+   "kind": "municipality",
+   "file": "flagmap/f/87eb76d638289cee.webp",
+   "w": 500,
+   "h": 306,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Iecava.png",
+   "licence": "CC BY 4.0",
+   "author": "PeckaA",
+   "wikidata": "Q1023764",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0156": {
+   "name": "Iecavas pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/9ad2043dc4500371.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_Iecavas_pagasts_flag.png",
+   "licence": "Public domain",
+   "author": "Kikos",
+   "wikidata": "Q110897074",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0203": {
+   "name": "Kalnciema pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/9204e7c35ceb56e0.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kalnciems.svg",
+   "licence": "Public domain",
+   "author": "Created by Gvido Pētersons",
+   "wikidata": "Q4210270",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0208": {
+   "name": "Kandava",
+   "kind": "municipality",
+   "file": "flagmap/f/ee4dad1d4c59e929.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kandavas_pils%C4%93tas_karogs.png",
+   "licence": "Public domain",
+   "author": "Unknown author for the city of Kandava",
+   "wikidata": "Q849152",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0220": {
+   "name": "Ķeipenes pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/fb4e5b4c767f1f33.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_%C4%B6eipenes_pagasts_flag.png",
+   "licence": "Public domain",
+   "author": "lv:Kikos",
+   "wikidata": "Q8080293",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0225": {
+   "name": "Koknese",
+   "kind": "municipality",
+   "file": "flagmap/f/c1402d19104ed1d0.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:KoknesesPilsetasKarogs3.jpg",
+   "licence": "Public domain",
+   "author": "Edgars Sims",
+   "wikidata": "Q504681",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0226": {
+   "name": "Kokneses pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/eb975ab76c78b926.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_Kokneses_pagasts_flag.png",
+   "licence": "Public domain",
+   "author": "lv:Kikos",
+   "wikidata": "Q3801637",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0227": {
+   "name": "Kolkas pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/4a846c02bc5ab0d7.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Kolkas_pagasta_karogs.svg",
+   "licence": "Public domain",
+   "wikidata": "Q4992791",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0241": {
+   "name": "Kuldīga",
+   "kind": "municipality",
+   "file": "flagmap/f/80a57664405c72c6.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kuld%C4%ABga.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "飯江誰出茂",
+   "wikidata": "Q155281",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0247": {
+   "name": "Laidzes pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/840680161e7edba1.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Laidze_parish_flag.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Kikos",
+   "wikidata": "Q6473796",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0251": {
+   "name": "Laucienes pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/309e474289bb1d2a.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Lauciene_parish_flag.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Kikos",
+   "wikidata": "Q6497766",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0253": {
+   "name": "Ļaudonas pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/294fcd99c51e5d80.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_%C4%BBaudonas_pagasts_flag.png",
+   "licence": "Public domain",
+   "author": "lv:Kikos",
+   "wikidata": "Q3218596",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0265": {
+   "name": "Lībagu pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/93cd145cb2ba3fb9.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:L%C4%ABbagi_parish_flag.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Kikos",
+   "wikidata": "Q6711684",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0280": {
+   "name": "Limbaži",
+   "kind": "municipality",
+   "file": "flagmap/f/94d8e98b4a1156fb.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Limbazi.png",
+   "licence": "Public domain",
+   "wikidata": "Q166684",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0283": {
+   "name": "Līvāni",
+   "kind": "municipality",
+   "file": "flagmap/f/9749ce9a0da096ed.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_L%C4%ABv%C4%81ni_flag.png",
+   "licence": "Public domain",
+   "author": "Intis Svirskis",
+   "wikidata": "Q849156",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0287": {
+   "name": "Lubāna",
+   "kind": "municipality",
+   "file": "flagmap/f/1dec3af23a331fb9.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lub%C4%81na.svg",
+   "licence": "Public domain",
+   "wikidata": "Q844477",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0293": {
+   "name": "Madona",
+   "kind": "municipality",
+   "file": "flagmap/f/1a06d6df5977bed4.webp",
+   "w": 500,
+   "h": 268,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Madona.svg",
+   "licence": "Public domain",
+   "author": "Artis Zvirgzdins",
+   "wikidata": "Q586048",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0325": {
+   "name": "Naujenes pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/2df2ec7cfa50bd16.webp",
+   "w": 500,
+   "h": 248,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_Naujenes_pagasts_flag.png",
+   "licence": "Public domain",
+   "author": "lv:Kikos",
+   "wikidata": "Q2615046",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0337": {
+   "name": "Ogre",
+   "kind": "municipality",
+   "file": "flagmap/f/2a9607b2c394053f.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ogre.svg",
+   "licence": "Public domain",
+   "wikidata": "Q731915",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0339": {
+   "name": "Olaine",
+   "kind": "municipality",
+   "file": "flagmap/f/11ae8a18cd7d36de.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Olaine.png",
+   "licence": "Public domain",
+   "author": "The original uploader was Kikos at Latvian Wikipedia .",
+   "wikidata": "Q249715",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0351": {
+   "name": "Pāvilosta",
+   "kind": "municipality",
+   "file": "flagmap/f/cca8ca6c8966a6e1.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_P%C4%81vilosta.svg",
+   "licence": "Public domain",
+   "author": "Gunārs Lūsis-Grīnbergs, Juris Ivanovs, Ilze Lībiete…",
+   "wikidata": "Q840717",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0360": {
+   "name": "Piltene",
+   "kind": "municipality",
+   "file": "flagmap/f/7e08095fea0f6618.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_Piltene_flag.png",
+   "licence": "Public domain",
+   "author": "lv:Kikos",
+   "wikidata": "Q838491",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0364": {
+   "name": "Pļaviņas",
+   "kind": "municipality",
+   "file": "flagmap/f/fb588984a4e084f9.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_P%C4%BCavi%C5%86as_flag.png",
+   "licence": "Public domain",
+   "author": "Ilze Lībiete , Juris Ivanovs",
+   "wikidata": "Q567747",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0371": {
+   "name": "Priekuļu pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/f732bb8361136e5d.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Prieku%C4%BCu_novada_karogs.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Kikos",
+   "wikidata": "Q3801254",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0378": {
+   "name": "Raiskuma pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/760316e62a312322.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_Raiskuma_pagasts_flag.png",
+   "licence": "Public domain",
+   "author": "lv:Lietotājs:Kikos",
+   "wikidata": "Q7285180",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0403": {
+   "name": "Rūjiena",
+   "kind": "municipality",
+   "file": "flagmap/f/fe9b161d319a243f.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_R%C5%ABjiena_flag.png",
+   "licence": "Public domain",
+   "author": "Jānis Galzons.",
+   "wikidata": "Q765976",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0411": {
+   "name": "Salacgrīva",
+   "kind": "municipality",
+   "file": "flagmap/f/a54dc712384285b0.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Salacgr%C4%ABva.svg",
+   "licence": "Public domain",
+   "wikidata": "Q659665",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0417": {
+   "name": "Saldus",
+   "kind": "municipality",
+   "file": "flagmap/f/390e3a488566589b.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bandera_Saldus.png",
+   "licence": "Public domain",
+   "wikidata": "Q744247",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0437": {
+   "name": "Sigulda",
+   "kind": "municipality",
+   "file": "flagmap/f/0765c735f1694eee.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sigulda.svg",
+   "licence": "Public domain",
+   "author": "lv:Lietotājs:Kikos (uploader)",
+   "wikidata": "Q465698",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0450": {
+   "name": "Skrudalienas pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/0b31c822f8bd93f3.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Skrudalienas_pagasta_karogs.png",
+   "licence": "Public domain",
+   "author": "Silva Veronika Linarte",
+   "wikidata": "Q2340182",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0451": {
+   "name": "Skrunda",
+   "kind": "municipality",
+   "file": "flagmap/f/cb4e67dfe4d9c000.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Skrunda.svg",
+   "licence": "Public domain",
+   "wikidata": "Q267871",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0453": {
+   "name": "Skujenes pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/37cb7c38b843339f.webp",
+   "w": 500,
+   "h": 333,
+   "commons": "https://commons.wikimedia.org/wiki/File:Skujene_parish_flag.png",
+   "licence": "Public domain",
+   "author": "StuckInLagToad",
+   "wikidata": "Q2607067",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0457": {
+   "name": "Smiltene",
+   "kind": "municipality",
+   "file": "flagmap/f/f1b238bc1e0c67f4.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Smiltene.svg",
+   "licence": "Public domain",
+   "wikidata": "Q840806",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0463": {
+   "name": "Staicele",
+   "kind": "municipality",
+   "file": "flagmap/f/72d5c8ea9fbe6173.webp",
+   "w": 500,
+   "h": 282,
+   "commons": "https://commons.wikimedia.org/wiki/File:Staiceles_karogs.gif",
+   "licence": "Public domain",
+   "wikidata": "Q844464",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0468": {
+   "name": "Stende",
+   "kind": "municipality",
+   "file": "flagmap/f/95b3182b1ef294d2.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Stende_town_flag.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Kikos",
+   "wikidata": "Q909654",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0472": {
+   "name": "Straupes pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/43aa15540122cf97.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_Straupes_pagasts_flag.png",
+   "licence": "Public domain",
+   "author": "lv:Lietotājs:Kikos",
+   "wikidata": "Q7622321",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0487": {
+   "name": "Talsi",
+   "kind": "municipality",
+   "file": "flagmap/f/fb5913695e6d609f.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Talsi.svg",
+   "licence": "Public domain",
+   "author": "Antra Auziņa-Bajāre",
+   "wikidata": "Q520405",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0498": {
+   "name": "Tukums",
+   "kind": "municipality",
+   "file": "flagmap/f/5d2deec927632266.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tukums.svg",
+   "licence": "Public domain",
+   "wikidata": "Q636935",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0501": {
+   "name": "Turlavas pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/29345fb771ff3f4f.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_Turlavas_pagasts_flag.png",
+   "licence": "Public domain",
+   "wikidata": "Q7855569",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0513": {
+   "name": "Vaives pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/b40b7a5ac9c042ad.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_Vaives_pagasts_flag.png",
+   "licence": "Public domain",
+   "author": "lv:Kikos",
+   "wikidata": "Q4992801",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0514": {
+   "name": "Valdemārpils",
+   "kind": "municipality",
+   "file": "flagmap/f/2801c0ed3e42f126.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Valdem%C4%81rpils_flag.svg",
+   "licence": "Public domain",
+   "wikidata": "Q846341",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0515": {
+   "name": "Valdgales pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/da31dd89cbde86c7.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Valdgale_parish_flag.png",
+   "licence": "Public domain",
+   "wikidata": "Q7909413",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0517": {
+   "name": "Valka",
+   "kind": "municipality",
+   "file": "flagmap/f/4ab7d0bf80062bcc.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Valka.svg",
+   "licence": "Public domain",
+   "wikidata": "Q323774",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0522": {
+   "name": "Vandzenes pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/e2d860fd997fc720.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vandzenes_pagasta_karogs.svg",
+   "licence": "Public domain",
+   "author": "Edgars Sims for Vandzene parish",
+   "wikidata": "Q7914568",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0549": {
+   "name": "Viesīte",
+   "kind": "municipality",
+   "file": "flagmap/f/3379aaccf626f992.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_Vies%C4%ABte_flag.png",
+   "licence": "Public domain",
+   "author": "Kikos",
+   "wikidata": "Q641220",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0555": {
+   "name": "Viļaka",
+   "kind": "municipality",
+   "file": "flagmap/f/cf32de76b6276716.webp",
+   "w": 500,
+   "h": 251,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vi%C4%BCaka.png",
+   "licence": "Public domain",
+   "wikidata": "Q26441",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0556": {
+   "name": "Viļāni",
+   "kind": "municipality",
+   "file": "flagmap/f/5606cadc2153cddc.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vi%C4%BC%C4%81ni.svg",
+   "licence": "Public domain",
+   "wikidata": "Q836513",
+   "via": "Wikidata (country and name)"
+  },
+  "lv0559": {
+   "name": "Viļķenes pag.",
+   "kind": "municipality",
+   "file": "flagmap/f/abe43c4963932274.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:LVA_Vi%C4%BC%C4%B7enes_pagasts_flag.png",
+   "licence": "Public domain",
+   "wikidata": "Q3801547",
+   "via": "Wikidata (country and name)"
+  }
+ },
+ "pages": {
+  "Aizkraukle flag.svg": {
+   "title": "File:Aizkraukle flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Aizkraukle_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Vladimirs Ladusāns, vectorised by user:Fenn-O-maniC"
+  },
+  "Aluksne flag.svg": {
+   "title": "File:Aluksne flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Aluksne_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Vectorised by Fenn-O-maniC"
+  },
+  "BaldonesPilsetasKarogs2.jpg": {
+   "title": "File:BaldonesPilsetasKarogs2.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/BaldonesPilsetasKarogs2.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ķekavas novada dome"
+  },
+  "Balgale parish flag.png": {
+   "title": "File:Balgale parish flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Balgale_parish_flag.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Kikos"
+  },
+  "Bandera Limbazi.png": {
+   "title": "File:Bandera Limbazi.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Bandera_Limbazi.png",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Bandera Saldus.png": {
+   "title": "File:Bandera Saldus.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Bandera_Saldus.png",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Bauska flag.svg": {
+   "title": "File:Bauska flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Bauska_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author"
+  },
+  "Bēnes pagasta karogs.svg": {
+   "title": "File:Bēnes pagasta karogs.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/B%C4%93nes_pagasta_karogs.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author"
+  },
+  "Brocēnu pilsētas karogs.png": {
+   "title": "File:Brocēnu pilsētas karogs.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Broc%C4%93nu_pils%C4%93tas_karogs.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Kikos , original by Romualds Laurinovičs and Izidors Broks [1]"
+  },
+  "Cesis flag.svg": {
+   "title": "File:Cesis flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Cesis_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Vectorised by user:Fenn-O-maniC"
+  },
+  "Dobele flag.svg": {
+   "title": "File:Dobele flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Dobele_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Vectorised by user:Fenn-O-maniC"
+  },
+  "Durbe flag.svg": {
+   "title": "File:Durbe flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Durbe_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Vectorised by user:Fenn-O-maniC"
+  },
+  "Flag of Aloja.svg": {
+   "title": "File:Flag of Aloja.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Flag_of_Aloja.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Baloži.svg": {
+   "title": "File:Flag of Baloži.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Flag_of_Balo%C5%BEi.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Balvi.svg": {
+   "title": "File:Flag of Balvi.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Flag_of_Balvi.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Cesvaine.png": {
+   "title": "File:Flag of Cesvaine.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Flag_of_Cesvaine.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Jānis Strupulis"
+  },
+  "Flag of Dagda.svg": {
+   "title": "File:Flag of Dagda.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Flag_of_Dagda.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Grobiņa.png": {
+   "title": "File:Flag of Grobiņa.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Flag_of_Grobi%C5%86a.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Dace Gailīte"
+  },
+  "Flag of Gulbene.svg": {
+   "title": "File:Flag of Gulbene.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Flag_of_Gulbene.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Iecava.png": {
+   "title": "File:Flag of Iecava.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Flag_of_Iecava.png",
+   "licences": [
+    "CC BY 4.0"
+   ],
+   "nonFree": false,
+   "author": "PeckaA"
+  },
+  "Flag of Kalnciems.svg": {
+   "title": "File:Flag of Kalnciems.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Flag_of_Kalnciems.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Created by Gvido Pētersons"
+  },
+  "Flag of Kuldīga.svg": {
+   "title": "File:Flag of Kuldīga.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Flag_of_Kuld%C4%ABga.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "飯江誰出茂"
+  },
+  "Flag of Lubāna.svg": {
+   "title": "File:Flag of Lubāna.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Flag_of_Lub%C4%81na.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Madona.svg": {
+   "title": "File:Flag of Madona.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Flag_of_Madona.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Artis Zvirgzdins"
+  },
+  "Flag of Ogre.svg": {
+   "title": "File:Flag of Ogre.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Flag_of_Ogre.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Olaine.png": {
+   "title": "File:Flag of Olaine.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Flag_of_Olaine.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "The original uploader was Kikos at Latvian Wikipedia ."
+  },
+  "Flag of Pāvilosta.svg": {
+   "title": "File:Flag of Pāvilosta.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Flag_of_P%C4%81vilosta.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Gunārs Lūsis-Grīnbergs, Juris Ivanovs, Ilze Lībiete, vectorised by user:Fenn-O-maniC"
+  },
+  "Flag of Salacgrīva.svg": {
+   "title": "File:Flag of Salacgrīva.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Salacgr%C4%ABva.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Sigulda.svg": {
+   "title": "File:Flag of Sigulda.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Flag_of_Sigulda.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "lv:Lietotājs:Kikos (uploader)"
+  },
+  "Flag of Skrunda.svg": {
+   "title": "File:Flag of Skrunda.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Flag_of_Skrunda.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Smiltene.svg": {
+   "title": "File:Flag of Smiltene.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Flag_of_Smiltene.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Talsi.svg": {
+   "title": "File:Flag of Talsi.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Flag_of_Talsi.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Antra Auziņa-Bajāre"
+  },
+  "Flag of Tukums.svg": {
+   "title": "File:Flag of Tukums.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Flag_of_Tukums.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Valka.svg": {
+   "title": "File:Flag of Valka.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Flag_of_Valka.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Viļaka.png": {
+   "title": "File:Flag of Viļaka.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Flag_of_Vi%C4%BCaka.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Viļāni.svg": {
+   "title": "File:Flag of Viļāni.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Flag_of_Vi%C4%BC%C4%81ni.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Ģibuļi parish flag.png": {
+   "title": "File:Ģibuļi parish flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/%C4%A2ibu%C4%BCi_parish_flag.png",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Kandavas pilsētas karogs.png": {
+   "title": "File:Kandavas pilsētas karogs.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Kandavas_pils%C4%93tas_karogs.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author for the city of Kandava"
+  },
+  "KoknesesPilsetasKarogs3.jpg": {
+   "title": "File:KoknesesPilsetasKarogs3.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/KoknesesPilsetasKarogs3.jpg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Edgars Sims"
+  },
+  "Kolkas pagasta karogs.svg": {
+   "title": "File:Kolkas pagasta karogs.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Kolkas_pagasta_karogs.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author"
+  },
+  "Laidze parish flag.png": {
+   "title": "File:Laidze parish flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Laidze_parish_flag.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Kikos"
+  },
+  "Lauciene parish flag.png": {
+   "title": "File:Lauciene parish flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Lauciene_parish_flag.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Kikos"
+  },
+  "Lībagi parish flag.png": {
+   "title": "File:Lībagi parish flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/L%C4%ABbagi_parish_flag.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Kikos"
+  },
+  "LVA Aizpute flag.png": {
+   "title": "File:LVA Aizpute flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/LVA_Aizpute_flag.png",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 2.5"
+   ],
+   "nonFree": false,
+   "author": "lv:Kikos"
+  },
+  "LVA Demenes pagasts flag.png": {
+   "title": "File:LVA Demenes pagasts flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/LVA_Demenes_pagasts_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "lv:Kikos"
+  },
+  "LVA Iecavas pagasts flag.png": {
+   "title": "File:LVA Iecavas pagasts flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/LVA_Iecavas_pagasts_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kikos"
+  },
+  "LVA Ķeipenes pagasts flag.png": {
+   "title": "File:LVA Ķeipenes pagasts flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/LVA_%C4%B6eipenes_pagasts_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "lv:Kikos"
+  },
+  "LVA Kokneses pagasts flag.png": {
+   "title": "File:LVA Kokneses pagasts flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/LVA_Kokneses_pagasts_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "lv:Kikos"
+  },
+  "LVA Ļaudonas pagasts flag.png": {
+   "title": "File:LVA Ļaudonas pagasts flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/LVA_%C4%BBaudonas_pagasts_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "lv:Kikos"
+  },
+  "LVA Līvāni flag.png": {
+   "title": "File:LVA Līvāni flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/LVA_L%C4%ABv%C4%81ni_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Intis Svirskis"
+  },
+  "LVA Naujenes pagasts flag.png": {
+   "title": "File:LVA Naujenes pagasts flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/LVA_Naujenes_pagasts_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "lv:Kikos"
+  },
+  "LVA Piltene flag.png": {
+   "title": "File:LVA Piltene flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/LVA_Piltene_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "lv:Kikos"
+  },
+  "LVA Pļaviņas flag.png": {
+   "title": "File:LVA Pļaviņas flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/LVA_P%C4%BCavi%C5%86as_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Ilze Lībiete , Juris Ivanovs"
+  },
+  "LVA Raiskuma pagasts flag.png": {
+   "title": "File:LVA Raiskuma pagasts flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/LVA_Raiskuma_pagasts_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "lv:Lietotājs:Kikos"
+  },
+  "LVA Rūjiena flag.png": {
+   "title": "File:LVA Rūjiena flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/LVA_R%C5%ABjiena_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Jānis Galzons."
+  },
+  "LVA Straupes pagasts flag.png": {
+   "title": "File:LVA Straupes pagasts flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/LVA_Straupes_pagasts_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "lv:Lietotājs:Kikos"
+  },
+  "LVA Turlavas pagasts flag.png": {
+   "title": "File:LVA Turlavas pagasts flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/LVA_Turlavas_pagasts_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "LVA Vaives pagasts flag.png": {
+   "title": "File:LVA Vaives pagasts flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/LVA_Vaives_pagasts_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "lv:Kikos"
+  },
+  "LVA Viesīte flag.png": {
+   "title": "File:LVA Viesīte flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/LVA_Vies%C4%ABte_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Kikos"
+  },
+  "LVA Viļķenes pagasts flag.png": {
+   "title": "File:LVA Viļķenes pagasts flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/LVA_Vi%C4%BC%C4%B7enes_pagasts_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Priekuļu novada karogs.png": {
+   "title": "File:Priekuļu novada karogs.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Prieku%C4%BCu_novada_karogs.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Kikos"
+  },
+  "Skrudalienas pagasta karogs.png": {
+   "title": "File:Skrudalienas pagasta karogs.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Skrudalienas_pagasta_karogs.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Silva Veronika Linarte"
+  },
+  "Skujene parish flag.png": {
+   "title": "File:Skujene parish flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Skujene_parish_flag.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "StuckInLagToad"
+  },
+  "Staiceles karogs.gif": {
+   "title": "File:Staiceles karogs.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Staiceles_karogs.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Stende town flag.png": {
+   "title": "File:Stende town flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Stende_town_flag.png",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Kikos"
+  },
+  "Valdemārpils flag.svg": {
+   "title": "File:Valdemārpils flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Valdem%C4%81rpils_flag.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author"
+  },
+  "Valdgale parish flag.png": {
+   "title": "File:Valdgale parish flag.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Valdgale_parish_flag.png",
+   "licences": [
+    "Public domain",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Vandzenes pagasta karogs.svg": {
+   "title": "File:Vandzenes pagasta karogs.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Vandzenes_pagasta_karogs.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Edgars Sims for Vandzene parish"
+  }
+ }
+}

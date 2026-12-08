@@ -1,0 +1,259 @@
+{
+ "flags": {
+  "se0160": {
+   "name": "Täby kommun",
+   "kind": "municipality",
+   "file": "flagmap/f/a5ef4e521023e56a.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_T%C3%A4by.svg",
+   "licence": "CC0",
+   "author": "VulpesVulpes42",
+   "wikidata": "Q493066",
+   "via": "Swedish municipality code"
+  },
+  "se0513": {
+   "name": "Kinda kommun",
+   "kind": "municipality",
+   "file": "flagmap/f/a815bd55ce0643c3.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kinda_Municipality,_Sweden.svg",
+   "licence": "Public domain",
+   "author": "SVG by Flagvisioner",
+   "wikidata": "Q515299",
+   "via": "Swedish municipality code"
+  },
+  "se0687": {
+   "name": "Tranås kommun",
+   "kind": "municipality",
+   "file": "flagmap/f/4081400724145244.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Tran%C3%A5s.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Burjkh",
+   "wikidata": "Q505071",
+   "via": "Swedish municipality code"
+  },
+  "se0880": {
+   "name": "Kalmar kommun",
+   "kind": "municipality",
+   "file": "flagmap/f/0e57c0c7d2278c4e.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kalmar.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Vladimir A. Sagerlund (emblazonment) GeMet (revectorization)",
+   "wikidata": "Q508153",
+   "via": "Swedish municipality code"
+  },
+  "se1060": {
+   "name": "Olofströms kommun",
+   "kind": "municipality",
+   "file": "flagmap/f/fa5615bca553c95e.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Olofstr%C3%B6m.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Original by: Vladimir Sagerlund / Riksarkivet Sverige…",
+   "wikidata": "Q504257",
+   "via": "Swedish municipality code"
+  },
+  "se1273": {
+   "name": "Osby kommun",
+   "kind": "municipality",
+   "file": "flagmap/f/8b1cf0514b220be6.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Osby.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Burjkh",
+   "wikidata": "Q504594",
+   "via": "Swedish municipality code"
+  },
+  "se1276": {
+   "name": "Klippans kommun",
+   "kind": "municipality",
+   "file": "flagmap/f/ebfffa0c78f21169.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Klippan.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Burjkh",
+   "wikidata": "Q504614",
+   "via": "Swedish municipality code"
+  },
+  "se1960": {
+   "name": "Kungsörs kommun",
+   "kind": "municipality",
+   "file": "flagmap/f/e4dc4dcc5c8a6228.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kungs%C3%B6r.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Original by: Vladimir Sagerlund / Riksarkivet Sverige…",
+   "wikidata": "Q47169",
+   "via": "Swedish municipality code"
+  },
+  "se2061": {
+   "name": "Smedjebackens kommun",
+   "kind": "municipality",
+   "file": "flagmap/f/d85a1e68fd079b06.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Smedjebacken.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Original by: Vladimir Sagerlund / Riksarkivet Sverige…",
+   "wikidata": "Q505046",
+   "via": "Swedish municipality code"
+  },
+  "se2104": {
+   "name": "Hofors kommun",
+   "kind": "municipality",
+   "file": "flagmap/f/fd71953998b70ede.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hofors.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Original by: Vladimir Sagerlund / Riksarkivet Sverige…",
+   "wikidata": "Q62464",
+   "via": "Swedish municipality code"
+  },
+  "se2425": {
+   "name": "Dorotea kommun",
+   "kind": "municipality",
+   "file": "flagmap/f/12d6ae2fbe071803.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dorotea.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Burjkh",
+   "wikidata": "Q132334",
+   "via": "Swedish municipality code"
+  },
+  "se2521": {
+   "name": "Pajala kommun",
+   "kind": "municipality",
+   "file": "flagmap/f/e92d9250eac69d4f.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pajala.svg",
+   "licence": "CC0",
+   "author": "VulpesVulpes42",
+   "wikidata": "Q186230",
+   "via": "Swedish municipality code"
+  }
+ },
+ "pages": {
+  "Flag of Dorotea.svg": {
+   "title": "File:Flag of Dorotea.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Flag_of_Dorotea.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Burjkh"
+  },
+  "Flag of Hofors.svg": {
+   "title": "File:Flag of Hofors.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Flag_of_Hofors.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Original by: Vladimir Sagerlund / Riksarkivet Sverige Vectorized by Burjkh"
+  },
+  "Flag of Kalmar.svg": {
+   "title": "File:Flag of Kalmar.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Flag_of_Kalmar.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Vladimir A. Sagerlund (emblazonment) GeMet (revectorization)"
+  },
+  "Flag of Kinda Municipality, Sweden.svg": {
+   "title": "File:Flag of Kinda Municipality, Sweden.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Flag_of_Kinda_Municipality%2C_Sweden.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "SVG by Flagvisioner"
+  },
+  "Flag of Klippan.svg": {
+   "title": "File:Flag of Klippan.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Flag_of_Klippan.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Burjkh"
+  },
+  "Flag of Kungsör.svg": {
+   "title": "File:Flag of Kungsör.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Flag_of_Kungs%C3%B6r.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Original by: Vladimir Sagerlund / Riksarkivet Sverige Vectorized by Burjkh"
+  },
+  "Flag of Olofström.svg": {
+   "title": "File:Flag of Olofström.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Flag_of_Olofstr%C3%B6m.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Original by: Vladimir Sagerlund / Riksarkivet Sverige Vectorized by Burjkh"
+  },
+  "Flag of Osby.svg": {
+   "title": "File:Flag of Osby.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Flag_of_Osby.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Burjkh"
+  },
+  "Flag of Pajala.svg": {
+   "title": "File:Flag of Pajala.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Flag_of_Pajala.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "VulpesVulpes42"
+  },
+  "Flag of Smedjebacken.svg": {
+   "title": "File:Flag of Smedjebacken.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Flag_of_Smedjebacken.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Original by: Vladimir Sagerlund / Riksarkivet Sverige Vectorized by Burjkh"
+  },
+  "Flag of Täby.svg": {
+   "title": "File:Flag of Täby.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Flag_of_T%C3%A4by.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "VulpesVulpes42"
+  },
+  "Flag of Tranås.svg": {
+   "title": "File:Flag of Tranås.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Flag_of_Tran%C3%A5s.svg",
+   "licences": [
+    "CC BY-SA 3.0"
+   ],
+   "nonFree": false,
+   "author": "Burjkh"
+  }
+ }
+}

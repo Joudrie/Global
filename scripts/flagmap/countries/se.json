@@ -1,0 +1,91 @@
+{
+  "country": "se",
+  "status": "live",
+  "about": "Sweden's 290 municipalities (kommuner) below its 21 counties (289 drawn: Gotland is one municipality, the county itself): SCB's regional statistical areas (RegSO 2025, CC0), which count each municipality's waters, joined into the municipalities by their municipality code and fitted to the counties as the map draws them, each in its county by the code's first two digits (Heby, Mullsjö and Habo, which changed county after the map's county lines were drawn, in the county their land lies in on the map: Västmanland and Västra Götaland); names and flags from the Wikidata items with that code (P525).",
+  "level": {
+    "name": "Swedish municipalities",
+    "kind": "municipality",
+    "key": "se/m/{parent}",
+    "id": "se{code}",
+    "expect": 289,
+    "source": {
+      "type": "wfs",
+      "url": "https://geodata.scb.se/geoserver/stat/wfs",
+      "typeName": "stat:RegSO_2025",
+      "geometry": "sp_geometry",
+      "fields": {
+        "code": "regsokod",
+        "name": "regsonamn"
+      },
+      "min": 3000
+    },
+    "code": {
+      "strip": "R\\d+$",
+      "digits": 4
+    },
+    "names": {
+      "wikidata": {
+        "property": "P525",
+        "lang": "sv",
+        "normalize": {
+          "digits": 4
+        }
+      }
+    },
+    "parent": {
+      "slice": [
+        0,
+        2
+      ],
+      "ids": {
+        "01": "SE-AB",
+        "03": "SE-C",
+        "04": "SE-D",
+        "05": "SE-E",
+        "06": "SE-F",
+        "07": "SE-G",
+        "08": "SE-H",
+        "09": "SE-I",
+        "10": "SE-K",
+        "12": "SE-M",
+        "13": "SE-N",
+        "14": "SE-O",
+        "17": "SE-S",
+        "18": "SE-T",
+        "19": "SE-U",
+        "20": "SE-W",
+        "21": "SE-X",
+        "22": "SE-Y",
+        "23": "SE-Z",
+        "24": "SE-AC",
+        "25": "SE-BD"
+      },
+      "overrides": {
+        "0331": "19",
+        "0642": "14",
+        "0643": "14"
+      }
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P525",
+      "normalize": {
+        "digits": 4
+      },
+      "via": "Swedish municipality code"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^se\\d{4}$",
+      "code": "Municipality code {code}",
+      "source": [
+        "SCB – Regionala statistikområden (RegSO) 2025, joined into municipalities (adapted) · CC0",
+        "https://www.scb.se/vara-tjanster/oppna-data/oppna-geodata/regso/"
+      ]
+    }
+  ]
+}

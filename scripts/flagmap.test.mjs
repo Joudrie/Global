@@ -3002,10 +3002,11 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   assert.ok(ids.includes('ar'), 'Argentina, below its provinces')
   assert.ok(ids.includes('be'), 'Belgium, below its provinces')
   assert.ok(ids.includes('cz'), 'Czechia, below its kraje')
+  assert.ok(['se', 'no', 'dk', 'fi', 'ee', 'lv'].every(id => ids.includes(id)), 'the Nordic and Baltic countries, below their counties, regions and (Latvia) old municipalities')
   // (And 17 of the 36 African countries given geoBoundaries' ADM2 (country.mjs --batch): those with a flag anywhere below them.)
   for (const id of ['ng', 'ke', 'za', 'gh', 'st']) assert.ok(ids.includes(id), id)
   assert.ok(!ids.includes('bf'), 'Burkina Faso: no flags below the country')
-  assert.equal(built.index.countries.length, 42, 'with Lithuania (a live config, countries/lt.json), Czechia and 17 African countries')
+  assert.equal(built.index.countries.length, 48, 'with Lithuania (a live config, countries/lt.json), Czechia, 17 African countries and the Nordic and Baltic countries')
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {
