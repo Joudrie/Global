@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Mega Codex: search every flag",
+    items: [
+      "The Mega Codex, the wall of every flag in Globalio, now has a search bar. Type two letters and the wall gives way to the flags that match: countries, states and provinces, historical and identity flags, cities, counties and towns.",
+      "Names that start with what you type come first, then names with a word that starts with it. Accents don't matter: \"zur\" finds Zürich and \"lodz\" finds Łódź. Tap a result to read about it, as on the wall.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Puerto Rico, Luxembourg and the French Caribbean open up",
     items: [
       "Places Flag Map drew as one piece now open when you tap them: Puerto Rico to its 78 municipios, Luxembourg to its 100 communes, Guam to its 19 villages, and Guadeloupe, Martinique, French Guiana, Réunion and Mayotte to their communes.",

@@ -554,7 +554,8 @@ test('Mega Codex wall: a modal dialog that keeps Tab inside, closes on Escape an
   const wall = codex.slice(codex.indexOf('function MegaCodexWall'), codex.indexOf('function MegaCodexButton'))
   assert.match(wall, /<div ref=\{dialog\} role="dialog" aria-modal="true" aria-labelledby="mega-codex-title"/)
   assert.match(wall, /<h2 id="mega-codex-title" ref=\{heading\} tabIndex=\{-1\}/)
-  assert.match(wall, /if \(e\.key === 'Escape'\) \{ if \(factOpen\.current\) setOpenKey\(null\); else close\.current\(\) \}\n\s*else keepTabInside\(e, dialog\.current\)/)
+  // Escape closes an open fact first, then empties the search field, then closes the wall.
+  assert.match(wall, /if \(e\.key === 'Escape'\) \{\n\s*if \(factOpen\.current\) setOpenKey\(null\)\n\s*else if \(hasText\.current\) \{ setText\(''\); setQuery\(''\) \}\n\s*else close\.current\(\)\n\s*\}\n\s*else keepTabInside\(e, dialog\.current\)/)
   assert.match(wall, /back\?\.focus\?\.\(\)/, 'the focus returns to the Mega Codex button')
   assert.match(wall, /useBackToClose\(onClose\)/, "the phone's Back still closes it")
   assert.match(wall, /<img src=\{galleryThumb\(f\.url\)\} alt="" /, 'the name is printed under each flag')
