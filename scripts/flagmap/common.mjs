@@ -331,6 +331,37 @@ export async function japanFiles() {
   return out
 }
 
+// ── BKG (Germany) ───────────────────────────────────────────────────────────
+// Germany's districts (Kreise and kreisfreie Städte) and municipalities
+// (Gemeinden) from the Federal Agency for Cartography and Geodesy's VG250
+// (Verwaltungsgebiete 1:250 000, the levels' edition, as of 1 January 2026;
+// daten.gdz.bkg.bund.de, Datenlizenz Deutschland – Namensnennung 2.0:
+// "© GeoBasis-DE / BKG (2026)"), in ETRS89 / UTM zone 32N, which germany.py
+// brings back to longitude and latitude.
+export const VG250_DATE = '0101'
+export const VG250_YEAR = 2026
+const VG250_ZIP = `https://daten.gdz.bkg.bund.de/produkte/vg/vg250_ebenen_${VG250_DATE}/${VG250_YEAR}/vg250_${VG250_DATE.slice(0, 2)}-${VG250_DATE.slice(2)}.utm32s.shape.ebenen.zip`
+const VG250_LATEST = `https://daten.gdz.bkg.bund.de/produkte/vg/vg250_ebenen_${VG250_DATE}/aktuell/vg250_${VG250_DATE.slice(0, 2)}-${VG250_DATE.slice(2)}.utm32s.shape.ebenen.zip`
+
+/** VG250's folder of shapefiles (VG250_KRS: the districts, VG250_GEM: the
+ *  municipalities, …), downloaded once into the cache and unzipped. (The
+ *  edition's own folder first; the "aktuell" one, the same edition until the next.) */
+export async function vg250Dir() {
+  const zip = path.join(CACHE, `vg250_${VG250_YEAR}${VG250_DATE}.utm32s.shape.ebenen.zip`)
+  const dir = path.join(CACHE, `vg250_${VG250_YEAR}${VG250_DATE}`)
+  if (!fs.existsSync(zip)) {
+    try { await download(VG250_ZIP, zip, { tries: 1, timeout: 120_000 }) } catch { await download(VG250_LATEST, zip) }
+  }
+  const base = path.join(dir, `vg250_ebenen_${VG250_DATE}`)
+  if (!fs.existsSync(path.join(base, 'VG250_GEM.shp'))) {
+    fs.mkdirSync(dir, { recursive: true })
+    execFileSync('unzip', ['-o', '-q', zip, '-d', dir])
+  }
+  const stand = fs.readFileSync(path.join(dir, 'dokumentation', 'aktualitaet.txt'), 'latin1').trim()
+  if (stand !== `${VG250_DATE.slice(0, 2)}.${VG250_DATE.slice(2)}.${VG250_YEAR}`) throw new Error(`VG250 is as of ${stand}, not ${VG250_DATE}${VG250_YEAR}: update VG250_YEAR (and the credit)`)
+  return base
+}
+
 // ── swisstopo (Switzerland) ─────────────────────────────────────────────────
 // Switzerland's municipalities from swisstopo's swissBOUNDARIES3D (the edition
 // of January 2026, data.geo.admin.ch; free to use with credit), in LV95,
