@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Mexico's municipalities",
+    items: [
+      "Every Mexican state on Flag Map now opens to its municipalities, and Mexico City to its 16 boroughs: all 2,478, with their official Spanish names, from INEGI's maps.",
+      "Most Mexican municipalities use a coat of arms rather than a flag, so only those with a real flag show one: Guadalajara, Zapopan, San Pedro Tlaquepaque, León, Morelia, Chihuahua and a few more.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: Germany's districts and towns",
     items: [
       "Every German state on Flag Map now opens to its districts, the Landkreise and the cities that are districts of their own, and each Landkreis to its towns and villages: 399 districts and more than 10,800 municipalities, from the Federal Agency for Cartography and Geodesy's maps.",
