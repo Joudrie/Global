@@ -16,6 +16,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
+    date: "2026-12-08",
+    title: "Flag Map: 63 more Canadian town and region flags",
+    items: [
+      "Canada's towns, cities and regions on the Flag Map now show 173 flags, up from 110: Calgary, Mississauga, Gatineau, Saguenay, Sherbrooke, Fredericton, Whistler and dozens more, and the regions of Peel and Metro Vancouver.",
+      "Toronto keeps its flag when you tap down to the city itself.",
+    ],
+  },
+  {
     date: "2026-12-07",
     title: "Flag Map: every level on the globe",
     items: [

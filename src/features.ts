@@ -41,7 +41,8 @@ export const SWITCHED_OFF_GAMES: readonly string[] = [
  *  provinces, then its counties or municipalities, then towns, as the Codex's
  *  rows, each with "Show on Flag Map", read from Flag Map's own data
  *  (components/CodexTowns.tsx, flagmap/codexIndex.ts); the Codex's search
- *  finds those places too; and Flag Map takes ?play=flagmap&at=… links
+ *  finds those places too; the Mega Codex shows their flags as well
+ *  (flagmap/codexIndex.ts → withTownFlags); and Flag Map takes ?play=flagmap&at=… links
  *  (flagmap/deepLink.ts). On only in the test-site build (served under
  *  /Global/) and in dev; ?localflags=1 / ?localflags=0 force it either way.
  *  Off, globalio.app shows no change at all. Read once, as the page opens. */

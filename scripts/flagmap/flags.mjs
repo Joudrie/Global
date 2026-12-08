@@ -22,7 +22,12 @@
 //    Natural Earth's item, by ISO 3166-2 code) and the regions dissolved from
 //    them (by ISO 3166-2 code), and Brazil's (IBGE), the Netherlands' (CBS),
 //    Switzerland's (swisstopo, by BFS number) and Japan's (MLIT, by local
-//    government code) municipalities to them by those ids only (match.mjs). An
+//    government code) municipalities to them by those ids only (match.mjs).
+//    A Canadian division or subdivision Wikidata has no flag for takes the one
+//    its own item's (by P3012) English or French Wikipedia article shows in
+//    its infobox (where the two differ, the one that's free, if only one is),
+//    else, for a subdivision, the file in Commons' categories of municipal
+//    flags that names it alone (canada.mjs, match.mjs → canadaWanted). An
 //    African or Oceanian division Wikidata has no flag for takes the one the
 //    app's own lists give it, by its code there (src/data/challenges.ts).
 //    The countries and territories themselves take the app's national flags
@@ -63,12 +68,13 @@ import { createHash } from 'node:crypto'
 import shapefile from 'shapefile'
 import { ROOT, MANIFEST, FLAG_DIR, STATE_FIPS, NE, usTownCounties, fetchRetry, cached, cachedJson, censusFile, statcanFeatures, naturalEarth, ibgeMunicipalities, cbsLayer, swissTerritories, japanFiles, imageSize, sleep, python } from './common.mjs'
 import { canonName } from '../flags/cf/common.mjs'
-import { buildIndex, matchCounty, matchTown, matchPlace, placeName, matchStatcan, matchWikidata, matchIbge, matchIso, matchCbs, matchBfs, matchDantai, dantaiKey, qid, parseFilePage, licenceOf, WRONG_FLAG } from './match.mjs'
+import { buildIndex, matchCounty, matchTown, matchPlace, placeName, canadaWanted, indexWikipedia, resolveAlts, matchStatcanNames, matchWikidata, matchIbge, matchIso, matchCbs, matchBfs, matchDantai, dantaiKey, qid, parseFilePage, licenceOf, WRONG_FLAG } from './match.mjs'
 import { UNITS, worldAdmin1, WIKIDATA_ITEM, APP_CODE } from './world.mjs'
 import { writeBands } from './bands.mjs'
 import { AFRICA } from './africa.mjs'
 import { ASIA } from './asia.mjs'
 import { OCEANIA } from './oceania.mjs'
+import { wikipediaRows, commonsCategoryFiles } from './canada.mjs'
 
 const SPARQL = 'https://query.wikidata.org/sparql'
 // A file bigger than this is downloaded as a PNG (or JPEG) thumbnail this wide.
@@ -76,13 +82,14 @@ const BIG = { svg: 600_000, raster: 700_000, w: 1280 }
 // First-level divisions and regions, and municipalities (thousands, many
 // with detailed coats of arms) come as Commons' own thumbnails (`thumb`),
 // which it serves freely where it rate-limits originals: 960 px wide for a
-// state or province, 500 for a municipality, so each is a few dozen KB.
+// state or province, 500 for a municipality (and a Canadian census division
+// or subdivision), so each is a few dozen KB.
 // (Commons serves thumbnails at its standard widths only: 250, 500, 960, 1280…)
 const BIG_REGION = { svg: 600_000, raster: 700_000, w: 960, thumb: true }
 const BIG_MUNICIPAL = { svg: 120_000, raster: 120_000, w: 500, thumb: true }
 // (US towns and cities, thousands of them, likewise: New England's first 93
 // towns' flags, fetched whole before, are kept as they are.)
-const bigFor = kind => (kind === 'municipality' || kind === 'town' || kind === 'place' ? BIG_MUNICIPAL : kind === 'region' ? BIG_REGION : BIG)
+const bigFor = kind => (['municipality', 'division', 'subdivision', 'town', 'place'].includes(kind) ? BIG_MUNICIPAL : kind === 'region' ? BIG_REGION : BIG)
 const ONLY_US = process.env.FLAGMAP_ONLY === 'us'
 /** The kinds of flags.json's entries that are the United States' below its states. */
 const US_KINDS = ['county', 'town', 'place']
@@ -381,12 +388,15 @@ for (const st of STATE_FIPS.filter(st => counties.some(c => c.STATEFP === st && 
 }
 // (FLAGMAP_ONLY=us: the rest of the world is left as flags.json has it.)
 if (!ONLY_US) {
-// Canada: census divisions ("ca3520") and subdivisions ("ca3520005").
-for (const [level, kind, code, name] of [['divisions', 'division', 'CDUID', 'CDNAME'], ['subdivisions', 'subdivision', 'CSDUID', 'CSDNAME']]) {
-  for (const { properties: p } of await statcanFeatures(level, { geometry: false })) {
-    const m = matchStatcan(p[code], by)
-    if (m) wanted.push({ geoid: 'ca' + p[code], name: p[name], kind, ...m })
-  }
+// Canada: census divisions ("ca3520") and subdivisions ("ca3520005"), by their
+// Statistics Canada code: Wikidata's flag, else the one their own item's
+// Wikipedia article shows, else (a subdivision) a file in Commons' categories of
+// municipal flags named for it (canada.mjs).
+{
+  const subdivisions = (await statcanFeatures('subdivisions', { geometry: false })).map(f => f.properties)
+  wanted.push(...canadaWanted(by, indexWikipedia(await wikipediaRows(sparql)),
+    (await statcanFeatures('divisions', { geometry: false })).map(f => f.properties),
+    subdivisions, matchStatcanNames(await commonsCategoryFiles(), subdivisions)))
 }
 // The countries and territories (the app's national flags), their first-level
 // divisions (by Natural Earth's Wikidata item; in Africa, Asia and Oceania,
@@ -450,7 +460,9 @@ process.stderr.write(`matched ${count('county')} counties, ${count('town')} town
 // The app's own flags the map uses (provinces, territories): their pages only, for the credits.
 const appFiles = ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador', 'the Northwest Territories', 'Nova Scotia',
   'Nunavut', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon'].map(n => `Flag of ${n}.svg`)
-const info = await commonsInfo([...appFiles, ...wanted.map(w => w.file)])
+const info = await commonsInfo([...appFiles, ...wanted.flatMap(w => [w.file, ...(w.alts ?? []).map(a => a.file)])])
+// (A Canadian place whose English and French articles show different files takes the one that's free, if only one is.)
+wanted.splice(0, wanted.length, ...resolveAlts(wanted, f => licenceOf(info.get(f)).ok))
 fs.mkdirSync(FLAG_DIR, { recursive: true })
 // (FLAGMAP_ONLY=us: everything but the US's counties, towns and cities as it was.)
 const manifest = ONLY_US ? Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(MANIFEST, 'utf8'))).filter(([, m]) => !US_KINDS.includes(m.kind))) : {}

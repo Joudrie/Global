@@ -63815,6 +63815,18 @@
   "wikidata": "Q7134185",
   "via": "SGC"
  },
+ "ca1001519": {
+  "name": "St. John's",
+  "kind": "subdivision",
+  "file": "flagmap/f/7a2eac233d9e5d2f.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_St._John's,_Newfoundland_and_Labrador.gif",
+  "licence": "CC BY-SA 4.0",
+  "author": "Peter Orenski",
+  "wikidata": "Q2082",
+  "via": "Wikipedia (en)"
+ },
  "ca1002018": {
   "name": "Fortune",
   "kind": "subdivision",
@@ -63898,6 +63910,18 @@
   "wikidata": "Q2127",
   "via": "SGC"
  },
+ "ca1103005": {
+  "name": "Borden-Carleton",
+  "kind": "subdivision",
+  "file": "flagmap/f/21dc6551d260de91.webp",
+  "w": 500,
+  "h": 400,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Borden-Carleton,_Prince_Edward_Island.png",
+  "licence": "Public domain",
+  "author": "Borden-Carleton, Prince Edward Island",
+  "wikidata": "Q2910716",
+  "via": "Wikipedia (en)"
+ },
  "ca1205008": {
   "name": "Annapolis Royal",
   "kind": "subdivision",
@@ -63934,6 +63958,66 @@
   "wikidata": "Q470594",
   "via": "SGC"
  },
+ "ca1212": {
+  "name": "Pictou",
+  "kind": "division",
+  "file": "flagmap/f/0044ea3c03e0f8a5.webp",
+  "w": 500,
+  "h": 254,
+  "commons": "https://commons.wikimedia.org/wiki/File:FlagPictouCounty.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "888gavin",
+  "wikidata": "Q2092485",
+  "via": "Wikipedia (en)"
+ },
+ "ca1212009": {
+  "name": "Stellarton",
+  "kind": "subdivision",
+  "file": "flagmap/f/ccc4cf5904fefecf.webp",
+  "w": 500,
+  "h": 324,
+  "commons": "https://commons.wikimedia.org/wiki/File:FlagStellarton.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "888gavin",
+  "wikidata": "Q3498168",
+  "via": "Wikipedia (en)"
+ },
+ "ca1214002": {
+  "name": "Antigonish",
+  "kind": "subdivision",
+  "file": "flagmap/f/ae4269c3247c77f8.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Antigonish.png",
+  "licence": "CC BY-SA 4.0",
+  "author": "Jenne Pattke, AvzUser",
+  "wikidata": "Q575483",
+  "via": "Wikipedia (en)"
+ },
+ "ca1310002": {
+  "name": "New Maryland",
+  "kind": "subdivision",
+  "file": "flagmap/f/4bc6ae8f94dfa719.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Fille-ca-nb-nm.gif",
+  "licence": "CC0",
+  "author": "Arnaud Leroy",
+  "wikidata": "Q1383701",
+  "via": "Wikipedia (en)"
+ },
+ "ca1310032": {
+  "name": "Fredericton",
+  "kind": "subdivision",
+  "file": "flagmap/f/d6339ce8bfb8c303.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Fredericton.png",
+  "licence": "CC BY 4.0",
+  "author": "Hayden Soloviev , coat of arms Cookieman1.1.1",
+  "wikidata": "Q2138",
+  "via": "Wikipedia (en)"
+ },
  "ca1313027": {
   "name": "Edmundston",
   "kind": "subdivision",
@@ -63945,6 +64029,30 @@
   "author": "Original by Rob Raeside, SVG by Jack Ryan Morris (SaluteVII)",
   "wikidata": "Q991257",
   "via": "SGC"
+ },
+ "ca1314022": {
+  "name": "Saint-Quentin",
+  "kind": "subdivision",
+  "file": "flagmap/f/ad918723de23ebd3.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Drapeau_de_Saint-Quentin,_Nouveau-Brunswick.png",
+  "licence": "Public domain",
+  "author": "Ville de Saint-Quentin ; Edité pour Wikipédia par Hayden…",
+  "wikidata": "Q2385189",
+  "via": "Wikipedia (en)"
+ },
+ "ca2406013": {
+  "name": "Carleton-sur-Mer",
+  "kind": "subdivision",
+  "file": "flagmap/f/a931074b4986f2f1.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Carleton-sur-Mer,_Quebec,_Canada.png",
+  "licence": "Public domain",
+  "author": "Carleton-sur-Mer⁩, ⁨Quebec⁩, ⁨Canada",
+  "wikidata": "Q141558",
+  "via": "Wikipedia (en)"
  },
  "ca2409035": {
   "name": "Sainte-Angèle-de-Mérici",
@@ -63968,6 +64076,42 @@
   "author": "Fred097",
   "wikidata": "Q141717",
   "via": "SGC"
+ },
+ "ca2412072": {
+  "name": "Rivière-du-Loup",
+  "kind": "subdivision",
+  "file": "flagmap/f/35b4ee9ba9f96795.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Drapeau_de_Rivi%C3%A8re-du-Loup.png",
+  "licence": "CC BY 3.0",
+  "author": "Ville de Rivière-du-Loup",
+  "wikidata": "Q142024",
+  "via": "Wikipedia (en)"
+ },
+ "ca2414065": {
+  "name": "Rivière-Ouelle",
+  "kind": "subdivision",
+  "file": "flagmap/f/b1de5bb78e9488da.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Drapeau_Rivi%C3%A8re-Ouelle.png",
+  "licence": "CC BY 2.5",
+  "author": "Municipalité de Rivière-Ouelle",
+  "wikidata": "Q3433574",
+  "via": "Wikipedia (en)"
+ },
+ "ca2419097": {
+  "name": "Saint-Charles-de-Bellechasse",
+  "kind": "subdivision",
+  "file": "flagmap/f/12a3a30df47dd46f.webp",
+  "w": 500,
+  "h": 520,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Saint-Charles-de-Bellechasse.png",
+  "licence": "CC BY-SA 4.0",
+  "author": "Roncanada",
+  "wikidata": "Q3461950",
+  "via": "Wikipedia (en)"
  },
  "ca2422025": {
   "name": "Saint-Gabriel-de-Valcartier",
@@ -64017,6 +64161,29 @@
   "wikidata": "Q3463593",
   "via": "SGC"
  },
+ "ca2431084": {
+  "name": "Thetford Mines",
+  "kind": "subdivision",
+  "file": "flagmap/f/1a5ff64c54a23f71.webp",
+  "w": 500,
+  "h": 374,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Thetford_Mines,_Quebec.png",
+  "licence": "CC BY 4.0",
+  "author": "Hayden Soloviev",
+  "via": "Commons, by name"
+ },
+ "ca2433017": {
+  "name": "Sainte-Agathe-de-Lotbinière",
+  "kind": "subdivision",
+  "file": "flagmap/f/f55bc514ac7fd998.webp",
+  "w": 500,
+  "h": 333,
+  "commons": "https://commons.wikimedia.org/wiki/File:DrapeauSainteAgathe.png",
+  "licence": "CC BY-SA 4.0",
+  "author": "Mike01bedard",
+  "wikidata": "Q3464141",
+  "via": "Wikipedia (fr)"
+ },
  "ca2437067": {
   "name": "Trois-Rivières",
   "kind": "subdivision",
@@ -64029,6 +64196,66 @@
   "wikidata": "Q44012",
   "via": "SGC"
  },
+ "ca2437235": {
+  "name": "Notre-Dame-du-Mont-Carmel",
+  "kind": "subdivision",
+  "file": "flagmap/f/c7dbdf7e5ca78475.webp",
+  "w": 500,
+  "h": 437,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Notre-Dame-du-Mont-Carmel.png",
+  "licence": "CC BY-SA 4.0",
+  "author": "Roncanada",
+  "wikidata": "Q3344653",
+  "via": "Wikipedia (en)"
+ },
+ "ca2443": {
+  "name": "Sherbrooke",
+  "kind": "division",
+  "file": "flagmap/f/1980d5fdc5e15787.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sherbrooke.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Judicieux",
+  "wikidata": "Q139473",
+  "via": "Wikipedia (en)"
+ },
+ "ca2443027": {
+  "name": "Sherbrooke",
+  "kind": "subdivision",
+  "file": "flagmap/f/1980d5fdc5e15787.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sherbrooke.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Judicieux",
+  "wikidata": "Q139473",
+  "via": "Wikipedia (en)"
+ },
+ "ca2450072": {
+  "name": "Nicolet",
+  "kind": "subdivision",
+  "file": "flagmap/f/7d25a12432ec7b09.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Drapeau_de_Nicolet_Qu%C3%A9bec.png",
+  "licence": "Public domain",
+  "author": "Ville de Nicolet, uploaded by Hayden Soloviev",
+  "wikidata": "Q141595",
+  "via": "Wikipedia (en)"
+ },
+ "ca2456083": {
+  "name": "Saint-Jean-sur-Richelieu",
+  "kind": "subdivision",
+  "file": "flagmap/f/d59289af7d48fafb.webp",
+  "w": 500,
+  "h": 249,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Saint-Jean-sur-Richelieu.png",
+  "licence": "CC0",
+  "author": "Roncanada",
+  "wikidata": "Q141977",
+  "via": "Wikipedia (en)"
+ },
  "ca2458227": {
   "name": "Longueuil",
   "kind": "subdivision",
@@ -64040,6 +64267,18 @@
   "author": "Blason_ville_ca_Longueuil_(Québec).svg : Spedona…",
   "wikidata": "Q139398",
   "via": "SGC"
+ },
+ "ca2460013": {
+  "name": "Repentigny",
+  "kind": "subdivision",
+  "file": "flagmap/f/fa5575d46fdee9c1.webp",
+  "w": 500,
+  "h": 249,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Repentigny.png",
+  "licence": "CC0",
+  "author": "Roncanada",
+  "wikidata": "Q139427",
+  "via": "Wikipedia (en)"
  },
  "ca2462075": {
   "name": "Saint-Damien",
@@ -64088,6 +64327,18 @@
   "wikidata": "Q141957",
   "via": "SGC"
  },
+ "ca2467020": {
+  "name": "Candiac",
+  "kind": "subdivision",
+  "file": "flagmap/f/91dc7968fbc3fb6f.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Candiac.png",
+  "licence": "CC0",
+  "author": "Roncanada",
+  "wikidata": "Q142076",
+  "via": "Wikipedia (en)"
+ },
  "ca2468055": {
   "name": "Saint-Rémi",
   "kind": "subdivision",
@@ -64123,6 +64374,18 @@
   "author": "Judicieux",
   "wikidata": "Q1517624",
   "via": "SGC"
+ },
+ "ca2471005": {
+  "name": "Rivière-Beaudette",
+  "kind": "subdivision",
+  "file": "flagmap/f/10080ac35f5f14e3.webp",
+  "w": 500,
+  "h": 251,
+  "commons": "https://commons.wikimedia.org/wiki/File:Riviere-beaudette_drapeau.png",
+  "licence": "CC0",
+  "author": "Municipalité de Rivière-Beaudette",
+  "wikidata": "Q3433555",
+  "via": "Wikipedia (en)"
  },
  "ca2471133": {
   "name": "Rigaud",
@@ -64160,6 +64423,53 @@
   "wikidata": "Q139568",
   "via": "SGC"
  },
+ "ca2475017": {
+  "name": "Saint-Jérôme",
+  "kind": "subdivision",
+  "file": "flagmap/f/f650d12408caa746.webp",
+  "w": 500,
+  "h": 264,
+  "commons": "https://commons.wikimedia.org/wiki/File:Drapeau_Ville_de_Saint_Jerome.png",
+  "licence": "CC BY-SA 4.0",
+  "author": "Roncanada",
+  "wikidata": "Q141724",
+  "via": "Wikipedia (en)"
+ },
+ "ca2478032": {
+  "name": "Sainte-Agathe-des-Monts",
+  "kind": "subdivision",
+  "file": "flagmap/f/1ad14c66018b0665.webp",
+  "w": 500,
+  "h": 249,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Sainte-Agathe-des-Monts.png",
+  "licence": "CC BY-SA 4.0",
+  "author": "Masao Okazaki",
+  "via": "Commons, by name"
+ },
+ "ca2481017": {
+  "name": "Gatineau",
+  "kind": "subdivision",
+  "file": "flagmap/f/e9e5c41a2f07525b.webp",
+  "w": 500,
+  "h": 249,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gatineau_(2024).jpg",
+  "licence": "Public domain",
+  "author": "Ville de Gatineau",
+  "wikidata": "Q141844",
+  "via": "Wikipedia (en)"
+ },
+ "ca2490012": {
+  "name": "La Tuque",
+  "kind": "subdivision",
+  "file": "flagmap/f/c4498d0c1eeff42a.webp",
+  "w": 500,
+  "h": 249,
+  "commons": "https://commons.wikimedia.org/wiki/File:Drapeau_La_Tuque.png",
+  "licence": "CC0",
+  "author": "Roncanada",
+  "wikidata": "Q141769",
+  "via": "Wikipedia (en)"
+ },
  "ca2493035": {
   "name": "Saint-Gédéon",
   "kind": "subdivision",
@@ -64172,6 +64482,18 @@
   "wikidata": "Q3462366",
   "via": "SGC"
  },
+ "ca2494068": {
+  "name": "Saguenay",
+  "kind": "subdivision",
+  "file": "flagmap/f/d3791d9371f0d5a1.webp",
+  "w": 500,
+  "h": 200,
+  "commons": "https://commons.wikimedia.org/wiki/File:Villesaguenay.svg",
+  "licence": "Public domain",
+  "author": "Adqproductions",
+  "wikidata": "Q139229",
+  "via": "Wikipedia (fr)"
+ },
  "ca2495040": {
   "name": "Portneuf-sur-Mer",
   "kind": "subdivision",
@@ -64183,6 +64505,18 @@
   "author": "Simon tario",
   "wikidata": "Q3399330",
   "via": "SGC"
+ },
+ "ca2497035": {
+  "name": "Fermont",
+  "kind": "subdivision",
+  "file": "flagmap/f/9ca662ec6abe029b.webp",
+  "w": 500,
+  "h": 297,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Fermont.png",
+  "licence": "CC BY-SA 4.0",
+  "author": "Roncanada",
+  "wikidata": "Q141605",
+  "via": "Wikipedia (en)"
  },
  "ca2499025": {
   "name": "Chibougamau",
@@ -64206,6 +64540,17 @@
   "licence": "Public domain",
   "wikidata": "Q3316990",
   "via": "SGC"
+ },
+ "ca2499804": {
+  "name": "Mistissini",
+  "kind": "subdivision",
+  "file": "flagmap/f/fe827d1d6209189d.svg",
+  "w": 1200,
+  "h": 600,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mistissini.svg",
+  "licence": "Public domain",
+  "wikidata": "Q3316987",
+  "via": "Wikipedia (fr)"
  },
  "ca3501012": {
   "name": "Cornwall",
@@ -64363,6 +64708,41 @@
   "wikidata": "Q172",
   "via": "SGC"
  },
+ "ca3520005": {
+  "name": "Toronto",
+  "kind": "subdivision",
+  "file": "flagmap/f/92be17c3e9af0039.svg",
+  "w": 1200,
+  "h": 600,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Toronto,_Canada.svg",
+  "licence": "Public domain",
+  "author": "Flag designed by Renato De Santis. The original uploader…",
+  "wikidata": "Q172",
+  "via": "SGC, its census division"
+ },
+ "ca3521": {
+  "name": "Peel",
+  "kind": "division",
+  "file": "flagmap/f/143a7d2c5c3dc796.webp",
+  "w": 500,
+  "h": 252,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Regional_Municipality_of_Peel.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Herb Quentien (1942-2024)",
+  "wikidata": "Q50811",
+  "via": "Wikipedia (en)"
+ },
+ "ca3521005": {
+  "name": "Mississauga",
+  "kind": "subdivision",
+  "file": "flagmap/f/665bd98bb759f76d.webp",
+  "w": 500,
+  "h": 251,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Mississauga,_Ontario.svg",
+  "licence": "CC BY 4.0",
+  "wikidata": "Q50816",
+  "via": "Wikipedia (en)"
+ },
  "ca3523008": {
   "name": "Guelph",
   "kind": "subdivision",
@@ -64386,6 +64766,18 @@
   "author": "Burjkh",
   "wikidata": "Q382458",
   "via": "SGC"
+ },
+ "ca3524009": {
+  "name": "Milton",
+  "kind": "subdivision",
+  "file": "flagmap/f/9fa91b0de926ea08.webp",
+  "w": 500,
+  "h": 280,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Milton,ON.jpg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Masao Okazaki",
+  "wikidata": "Q425057",
+  "via": "Wikipedia (en)"
  },
  "ca3525": {
   "name": "Hamilton",
@@ -64435,6 +64827,18 @@
   "wikidata": "Q448372",
   "via": "SGC"
  },
+ "ca3526057": {
+  "name": "Lincoln",
+  "kind": "subdivision",
+  "file": "flagmap/f/f2a020802643c253.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lincoln,_Ontario.svg",
+  "licence": "Public domain",
+  "author": "IndysNotHere",
+  "wikidata": "Q448259",
+  "via": "Wikipedia (en)"
+ },
  "ca3529006": {
   "name": "Brantford",
   "kind": "subdivision",
@@ -64446,6 +64850,18 @@
   "author": "AGRBLX",
   "wikidata": "Q34180",
   "via": "SGC"
+ },
+ "ca3530010": {
+  "name": "Cambridge",
+  "kind": "subdivision",
+  "file": "flagmap/f/a49ac2501f5693fd.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cambridge.png",
+  "licence": "CC0",
+  "author": "UAmtoj",
+  "wikidata": "Q1028279",
+  "via": "Wikipedia (en)"
  },
  "ca3530013": {
   "name": "Kitchener",
@@ -64471,6 +64887,42 @@
   "wikidata": "Q639408",
   "via": "SGC"
  },
+ "ca3532": {
+  "name": "Oxford",
+  "kind": "division",
+  "file": "flagmap/f/8eb5ae532c732a0a.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Oxford_County,_Canada.svg",
+  "licence": "Public domain",
+  "author": "Flagvisioner",
+  "wikidata": "Q382652",
+  "via": "Wikipedia (en)"
+ },
+ "ca3532027": {
+  "name": "Zorra",
+  "kind": "subdivision",
+  "file": "flagmap/f/134c7e9ba77a964c.webp",
+  "w": 500,
+  "h": 263,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Zorra_Township,_Canada.svg",
+  "licence": "Public domain",
+  "author": "Zorra Township",
+  "wikidata": "Q3299874",
+  "via": "Wikipedia (en)"
+ },
+ "ca3534020": {
+  "name": "Central Elgin",
+  "kind": "subdivision",
+  "file": "flagmap/f/412ba4c7dc60c705.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Central_Elgin,_Ontario.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DrRandomFactor",
+  "wikidata": "Q3492069",
+  "via": "Wikipedia (en)"
+ },
  "ca3534021": {
   "name": "St. Thomas",
   "kind": "subdivision",
@@ -64482,6 +64934,54 @@
   "author": "DrRandomFactor",
   "wikidata": "Q2078072",
   "via": "SGC"
+ },
+ "ca3537": {
+  "name": "Essex",
+  "kind": "division",
+  "file": "flagmap/f/d76d499f12009252.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Essex_County,_Ontario_Flag_(2014_-_present).svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "County of Essex, Ontario",
+  "wikidata": "Q953088",
+  "via": "Wikipedia (en)"
+ },
+ "ca3537003": {
+  "name": "Leamington",
+  "kind": "subdivision",
+  "file": "flagmap/f/e01d748fb199fa7b.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Leamington,_Ontario_Flag.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Author unknown.",
+  "wikidata": "Q2566566",
+  "via": "Wikipedia (en)"
+ },
+ "ca3537013": {
+  "name": "Kingsville",
+  "kind": "subdivision",
+  "file": "flagmap/f/816ff882a27edcaf.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Kingsville,_Ontario_Flag.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Unknown Author.",
+  "wikidata": "Q3085326",
+  "via": "Wikipedia (en)"
+ },
+ "ca3537016": {
+  "name": "Essex",
+  "kind": "subdivision",
+  "file": "flagmap/f/5a0fbc0e23fe80cf.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Essex,_Ontario_Flag.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Author unknown.",
+  "wikidata": "Q559147",
+  "via": "Wikipedia (en)"
  },
  "ca3537028": {
   "name": "Amherstburg",
@@ -64495,6 +64995,18 @@
   "wikidata": "Q385335",
   "via": "SGC"
  },
+ "ca3537034": {
+  "name": "LaSalle",
+  "kind": "subdivision",
+  "file": "flagmap/f/cb092233bc8afe34.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:LaSalle,_Ontario.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Unknown Author.",
+  "wikidata": "Q1435042",
+  "via": "Wikipedia (en)"
+ },
  "ca3537048": {
   "name": "Tecumseh",
   "kind": "subdivision",
@@ -64505,6 +65017,30 @@
   "licence": "CC BY-SA 4.0",
   "wikidata": "Q3089334",
   "via": "SGC"
+ },
+ "ca3537064": {
+  "name": "Lakeshore",
+  "kind": "subdivision",
+  "file": "flagmap/f/81f5385cb5e8f754.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Lakeshore,_Ontario_Flag.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Author unknown.",
+  "wikidata": "Q1801144",
+  "via": "Wikipedia (en)"
+ },
+ "ca3538": {
+  "name": "Lambton",
+  "kind": "division",
+  "file": "flagmap/f/b6f9477c585d8133.webp",
+  "w": 500,
+  "h": 245,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lambton_County.gif",
+  "licence": "Public domain",
+  "author": "County of Lambton",
+  "wikidata": "Q1406913",
+  "via": "Wikipedia (en)"
  },
  "ca3539036": {
   "name": "London",
@@ -64662,6 +65198,17 @@
   "wikidata": "Q744553",
   "via": "SGC"
  },
+ "ca4703004": {
+  "name": "Coronach",
+  "kind": "subdivision",
+  "file": "flagmap/f/0ff06e2376757f25.webp",
+  "w": 500,
+  "h": 300,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Coronach,_Saskatchewan.png",
+  "licence": "CC BY-SA 4.0",
+  "author": "IllationGroup200",
+  "via": "Commons, by name"
+ },
  "ca4705052": {
   "name": "Esterhazy",
   "kind": "subdivision",
@@ -64686,6 +65233,17 @@
   "wikidata": "Q2123",
   "via": "SGC"
  },
+ "ca4706032": {
+  "name": "Balgonie",
+  "kind": "subdivision",
+  "file": "flagmap/f/dda9097d0838f8fa.webp",
+  "w": 500,
+  "h": 252,
+  "commons": "https://commons.wikimedia.org/wiki/File:Balgonie_SK_Flag.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "ConfidentBobcat",
+  "via": "Commons, by name"
+ },
  "ca4711066": {
   "name": "Saskatoon",
   "kind": "subdivision",
@@ -64698,6 +65256,17 @@
   "wikidata": "Q10566",
   "via": "SGC"
  },
+ "ca4713008": {
+  "name": "Kindersley",
+  "kind": "subdivision",
+  "file": "flagmap/f/335d9dfb6e6c133f.webp",
+  "w": 500,
+  "h": 252,
+  "commons": "https://commons.wikimedia.org/wiki/File:Kindersley_SK_Flag.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "ConfidentBobcat",
+  "via": "Commons, by name"
+ },
  "ca4715066": {
   "name": "Prince Albert",
   "kind": "subdivision",
@@ -64708,6 +65277,18 @@
   "licence": "Public domain",
   "wikidata": "Q671431",
   "via": "SGC"
+ },
+ "ca4716029": {
+  "name": "North Battleford",
+  "kind": "subdivision",
+  "file": "flagmap/f/0112d5199eaefd7a.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_North_Battleford.png",
+  "licence": "CC BY 4.0",
+  "author": "Quintin Soloviev",
+  "wikidata": "Q999654",
+  "via": "Wikipedia (en)"
  },
  "ca4801006": {
   "name": "Medicine Hat",
@@ -64720,6 +65301,18 @@
   "author": "Eugene Ipavec",
   "wikidata": "Q368241",
   "via": "SGC"
+ },
+ "ca4801014": {
+  "name": "Bow Island",
+  "kind": "subdivision",
+  "file": "flagmap/f/5e4d51bc317d8fe8.webp",
+  "w": 500,
+  "h": 358,
+  "commons": "https://commons.wikimedia.org/wiki/File:Town_of_Bow_Island_flag.gif",
+  "licence": "Public domain",
+  "author": "State",
+  "wikidata": "Q573968",
+  "via": "Wikipedia (en)"
  },
  "ca4802012": {
   "name": "Lethbridge",
@@ -64768,6 +65361,18 @@
   "author": "Qwexcxewq",
   "wikidata": "Q7356039",
   "via": "SGC"
+ },
+ "ca4806016": {
+  "name": "Calgary",
+  "kind": "subdivision",
+  "file": "flagmap/f/ca3a3bae54edc630.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag-of-Calgary.jpg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DarqaviPalladin",
+  "wikidata": "Q36312",
+  "via": "Wikipedia (fr)"
  },
  "ca4808008": {
   "name": "Innisfail",
@@ -64901,6 +65506,18 @@
   "wikidata": "Q1586275",
   "via": "SGC"
  },
+ "ca5909032": {
+  "name": "Kent",
+  "kind": "subdivision",
+  "file": "flagmap/f/2412bf056fdd5eb8.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Kent,_Canada.gif",
+  "licence": "CC BY-SA 4.0",
+  "author": "District of Kent",
+  "wikidata": "Q3195268",
+  "via": "Wikipedia (en)"
+ },
  "ca5909056": {
   "name": "Mission",
   "kind": "subdivision",
@@ -64912,6 +65529,18 @@
   "author": "City of Mission",
   "wikidata": "Q557643",
   "via": "SGC"
+ },
+ "ca5915": {
+  "name": "Greater Vancouver",
+  "kind": "division",
+  "file": "flagmap/f/bb7f4bf6a0818f83.webp",
+  "w": 500,
+  "h": 301,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Metro_Vancouver_Regional_District.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "IndysNotHere",
+  "wikidata": "Q1061069",
+  "via": "Wikipedia (en)"
  },
  "ca5915002": {
   "name": "Langley",
@@ -64961,6 +65590,30 @@
   "wikidata": "Q24639",
   "via": "SGC"
  },
+ "ca5915065": {
+  "name": "Lions Bay",
+  "kind": "subdivision",
+  "file": "flagmap/f/eb63d3fadc0dbeac.webp",
+  "w": 500,
+  "h": 252,
+  "commons": "https://commons.wikimedia.org/wiki/File:Lions_Bay.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Hitoubashira",
+  "wikidata": "Q1827312",
+  "via": "Wikipedia (en)"
+ },
+ "ca5917027": {
+  "name": "Saltspring Island",
+  "kind": "subdivision",
+  "file": "flagmap/f/550081814c7cb312.webp",
+  "w": 500,
+  "h": 317,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Salt_Spring_Island.svg",
+  "licence": "CC0",
+  "author": "FwinterHygge",
+  "wikidata": "Q2215523",
+  "via": "Wikipedia (en)"
+ },
  "ca5917034": {
   "name": "Victoria",
   "kind": "subdivision",
@@ -64997,6 +65650,16 @@
   "wikidata": "Q16461",
   "via": "SGC"
  },
+ "ca5921018": {
+  "name": "Parksville",
+  "kind": "subdivision",
+  "file": "flagmap/f/0eb25a0bc056736c.webp",
+  "w": 500,
+  "h": 251,
+  "commons": "https://commons.wikimedia.org/wiki/File:Parksville_B.C._Flag.svg",
+  "licence": "CC BY-SA 4.0",
+  "via": "Commons, by name"
+ },
  "ca5929005": {
   "name": "Gibsons",
   "kind": "subdivision",
@@ -65008,6 +65671,17 @@
   "author": "Eugene Ipavec Vector: Jack Ryan Morris",
   "wikidata": "Q11483763",
   "via": "SGC"
+ },
+ "ca5931020": {
+  "name": "Whistler",
+  "kind": "subdivision",
+  "file": "flagmap/f/a231bc8fe2bc73ae.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Whistler.svg",
+  "licence": "Public domain",
+  "author": "Resort Municipality of Whistler",
+  "via": "Commons, by name"
  },
  "ca5933042": {
   "name": "Kamloops",
@@ -65045,6 +65719,18 @@
   "wikidata": "Q2067514",
   "via": "SGC"
  },
+ "ca5947012": {
+  "name": "Prince Rupert",
+  "kind": "subdivision",
+  "file": "flagmap/f/5f1a1f921ca5731f.webp",
+  "w": 500,
+  "h": 275,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Prince_Rupert,_British_Columbia.png",
+  "licence": "CC BY-SA 4.0",
+  "author": "Masao Okazaki",
+  "wikidata": "Q1015639",
+  "via": "Wikipedia (en)"
+ },
  "ca5947030": {
   "name": "Port Clements",
   "kind": "subdivision",
@@ -65056,6 +65742,30 @@
   "author": "Qwexcxewq",
   "wikidata": "Q7230550",
   "via": "SGC"
+ },
+ "ca5949": {
+  "name": "Kitimat-Stikine",
+  "kind": "division",
+  "file": "flagmap/f/581cd9a0792ba201.webp",
+  "w": 500,
+  "h": 251,
+  "commons": "https://commons.wikimedia.org/wiki/File:Ca-bckst.gif",
+  "licence": "CC BY-SA 4.0",
+  "author": "Government of the Kitimat-Stikine Regional District…",
+  "wikidata": "Q2138250",
+  "via": "Wikipedia (en)"
+ },
+ "ca5953": {
+  "name": "Fraser-Fort George",
+  "kind": "division",
+  "file": "flagmap/f/ce7557b60c3f12ef.webp",
+  "w": 500,
+  "h": 333,
+  "commons": "https://commons.wikimedia.org/wiki/File:Ca-bc-fg.gif",
+  "licence": "CC BY-SA 4.0",
+  "author": "Government of Fraser-Fort George, British Columbia",
+  "wikidata": "Q1451335",
+  "via": "Wikipedia (en)"
  },
  "ca5953023": {
   "name": "Prince George",
@@ -65081,6 +65791,17 @@
   "wikidata": "Q1012625",
   "via": "SGC"
  },
+ "ca5955025": {
+  "name": "Hudson's Hope",
+  "kind": "subdivision",
+  "file": "flagmap/f/c46e3a47f999ef6b.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Hudson's_Hope,_British_Columbia.gif",
+  "licence": "Public domain",
+  "author": "Masao Okazaki",
+  "via": "Commons, by name"
+ },
  "ca6001": {
   "name": "Yukon",
   "kind": "division",
@@ -65092,6 +65813,28 @@
   "author": "Kooma (original)",
   "wikidata": "Q2009",
   "via": "SGC"
+ },
+ "ca6104013": {
+  "name": "Jean Marie River",
+  "kind": "subdivision",
+  "file": "flagmap/f/f93d0197482927c6.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Jean_Marie_River,_Northwest_Territories.gif",
+  "licence": "CC BY 4.0",
+  "author": "Ofhael Miguel Martinez",
+  "via": "Commons, by name"
+ },
+ "ca6105018": {
+  "name": "Fort Resolution",
+  "kind": "subdivision",
+  "file": "flagmap/f/a3881cc63c51918e.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Fort_Resolution,_Northwest_Territories.gif",
+  "licence": "CC BY 4.0",
+  "author": "Ofhael Miguel Martinez",
+  "via": "Commons, by name"
  },
  "ca6205015": {
   "name": "Arviat",

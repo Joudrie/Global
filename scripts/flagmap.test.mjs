@@ -12,7 +12,7 @@ import { feature } from 'topojson-client'
 import {
   gnisKey, fips55Key, sgcKey, ibgeKey, cbsKey, bfsKey, isoKey, qid, commonsFile, usableFile, buildIndex, pickFlag, matchCounty, matchTown, matchPlace, placeName, matchStatcan,
   matchWikidata, matchIbge, matchIso, matchCbs, matchBfs, matchDantai, dantaiKey, ringBox, landmassGroups, flagPlacement, parseFilePage, licenceOf, flagPatches,
-  parsePrj, lccInverse, lv95Inverse, equalEarth,
+  parsePrj, lccInverse, lv95Inverse, equalEarth, infoboxFlag, indexWikipedia, matchStatcanWikipedia, resolveAlts, canadaWanted,
 } from './flagmap/match.mjs'
 import { LEAVE_AT, leaveBase, leavesLevel, zoomFloor, isMouseWheel } from '../src/flagmap/zoom.ts'
 import { fitRect, flagRects, mainBox } from '../src/flagmap/fit.ts'
@@ -87,6 +87,61 @@ test('a Canadian division or subdivision matches by its Statistics Canada code',
   assert.deepEqual(matchStatcan('2466023', by), { item: 'Q340', file: 'Flag of Montreal.svg', via: 'SGC' })
   assert.equal(matchStatcan('2466', by), null, 'two items that disagree: no flag')
   assert.equal(matchStatcan('3520005', by), null, 'a division\'s code is not its city\'s')
+})
+
+test("a Wikipedia infobox's flag: only its flag parameter, never arms, seal or logo", () => {
+  const en = '{{Short description|City}}\n{{Infobox settlement\n| name = Calgary\n| image_seal = Seal of X.svg\n| image_flag = Flag of Calgary (1983).svg <!-- old: Flag A.svg -->\n| image_shield = Coat of arms of Calgary.svg\n| caption = {{lang|fr|x}} [[A|b]]\n}}\nText [[File:Flag of Elsewhere.svg]].'
+  assert.equal(infoboxFlag(en, 'en'), 'Flag of Calgary (1983).svg')
+  assert.equal(infoboxFlag(en, 'fr'), '', 'the French parameter only in French')
+  const fr = "{{Infobox Municipalité du Canada\n | nom = Lévis\n | blason = Armoiries de Lévis.svg\n | drapeau = [[Fichier:Flag_of_Levis.svg|120px]]\n | drapeau taille = 120px\n}}"
+  assert.equal(infoboxFlag(fr, 'fr'), 'Flag of Levis.svg', 'a file link, underscores as spaces')
+  assert.equal(infoboxFlag('{{Infobox Municipalité du Canada | drapeau = Logo Ville Rimouski.jpg }}', 'fr'), '', 'a logo is not a flag')
+  assert.equal(infoboxFlag('{{Infobox settlement | image_flag = Coat of arms of X.svg }}', 'en'), '', 'nor are arms')
+  assert.equal(infoboxFlag('{{Infobox settlement | image_flag = {{#property:P41}} }}', 'en'), '', 'only a file name')
+  assert.equal(infoboxFlag('{{Infobox settlement | image_flag = }}', 'en'), '')
+  assert.equal(infoboxFlag('No infobox. | image_flag = Flag of X.svg', 'en'), '')
+  assert.equal(infoboxFlag('{{Infobox settlement | image_flag = flag of x.png }}', 'en'), 'Flag of x.png', "Commons' first letter is a capital")
+})
+
+test("Canada: Wikidata's flag first, else the place's own article's, only when there's no doubt", () => {
+  const by = buildIndex([row('sgc', 'Q172', '3520', 'Flag of Toronto, Canada.svg'), row('sgc', 'Q340', '2466023', 'Flag of Montreal.svg')])
+  const wiki = indexWikipedia([
+    { item: 'Q340', id: '2466023', file: 'Other Montreal flag.svg', lang: 'en' },     // Wikidata's wins
+    { item: 'Q36312', id: '4806016', file: 'Flag of Calgary (1983).svg', lang: 'en' },
+    { item: 'Q1', id: '2425213', file: 'Flag of Levis.svg', lang: 'en' },
+    { item: 'Q1', id: '2425213', file: 'Flag of Levis.svg', lang: 'fr' },
+    { item: 'Q2', id: '2494068', file: 'Flag A.svg', lang: 'en' },
+    { item: 'Q2', id: '2494068', file: 'Flag B.svg', lang: 'fr' },                  // the two articles disagree
+    { item: 'Q3', id: '1209034', file: 'Flag C.svg', lang: 'en' },
+    { item: 'Q4', id: '1209034', file: 'Flag C.svg', lang: 'en' },                  // two items, one code
+    { item: 'Q5', id: '4811061', file: 'Shared.svg', lang: 'en' },
+    { item: 'Q6', id: '4811062', file: 'Shared.svg', lang: 'en' },                  // one file, two places
+  ])
+  assert.deepEqual(matchStatcanWikipedia('4806016', wiki), { item: 'Q36312', file: 'Flag of Calgary (1983).svg', via: 'Wikipedia (en)' })
+  assert.deepEqual(matchStatcanWikipedia('2425213', wiki), { item: 'Q1', file: 'Flag of Levis.svg', via: 'Wikipedia (en, fr)' })
+  // English and French disagree: both are kept, for the licences to settle (one free file), else neither.
+  const saguenay = matchStatcanWikipedia('2494068', wiki)
+  assert.deepEqual(saguenay, { item: 'Q2', file: 'Flag A.svg', via: 'Wikipedia (en)', alts: [{ file: 'Flag B.svg', via: 'Wikipedia (fr)' }] })
+  const w = { geoid: 'ca2494068', name: 'Saguenay', kind: 'subdivision', ...saguenay }
+  assert.deepEqual(resolveAlts([w], f => f === 'Flag B.svg'), [{ geoid: 'ca2494068', name: 'Saguenay', kind: 'subdivision', item: 'Q2', file: 'Flag B.svg', via: 'Wikipedia (fr)' }])
+  assert.deepEqual(resolveAlts([w], () => true), [], 'both free: no telling which')
+  assert.deepEqual(resolveAlts([w], () => false), [])
+  assert.equal(matchStatcanWikipedia('1209034', wiki), null, 'two items carry the code')
+  const divisions = [{ CDUID: '3520', CDNAME: 'Toronto' }, { CDUID: '4806', CDNAME: 'Division No. 6' }, { CDUID: '4811', CDNAME: 'Division No. 11' }]
+  const subdivisions = [
+    { CSDUID: '3520005', CSDNAME: 'Toronto', CDUID: '3520' }, { CSDUID: '2466023', CSDNAME: 'Montréal', CDUID: '2466' },
+    { CSDUID: '2466007', CSDNAME: 'Montréal-Est', CDUID: '2466' }, { CSDUID: '4806016', CSDNAME: 'Calgary', CDUID: '4806' },
+    { CSDUID: '4806017', CSDNAME: 'Chestermere', CDUID: '4806' }, { CSDUID: '4811061', CSDNAME: 'Edmonton', CDUID: '4811' },
+    { CSDUID: '4811062', CSDNAME: 'Beaumont', CDUID: '4811' },
+  ]
+  const got = Object.fromEntries(canadaWanted(by, wiki, divisions, subdivisions).map(w => [w.geoid, `${w.file} (${w.via})`]))
+  assert.deepEqual(got, {
+    ca3520: 'Flag of Toronto, Canada.svg (SGC)',
+    ca2466023: 'Flag of Montreal.svg (SGC)',
+    ca4806016: 'Flag of Calgary (1983).svg (Wikipedia (en))',
+    // Toronto's division is its one subdivision: the city takes the division's flag.
+    ca3520005: 'Flag of Toronto, Canada.svg (SGC, its census division)',
+  })
 })
 
 test('a division matches by its Natural Earth Wikidata item, a Brazilian municipality by its IBGE code', () => {
@@ -617,7 +672,10 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
   const kindOf = id => /^\d{5}$/.test(id) ? 'county' : /^\d{10}$/.test(id) ? 'town' : /^\d{7}$/.test(id) ? 'place' : /^ca\d{4}$/.test(id) ? 'division' : /^ca\d{7}$/.test(id) ? 'subdivision'
     : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5})$/.test(id) ? 'municipality' : DIVISION_ID.test(id) ? 'region' : null
   // (A division's flag is its Wikidata item's; in Africa and Oceania, failing that, the one the app's own lists give it.)
-  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: ['SGC'], subdivision: ['SGC'], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code'] }
+  // (A Canadian place's, failing Wikidata, its own article's (in English, French or both), or a Commons file named for it;
+  // a census division that is one subdivision gives it its flag.)
+  const CA = ['SGC', 'Wikipedia (en)', 'Wikipedia (fr)', 'Wikipedia (en, fr)']
+  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code'] }
   for (const [geoid, m] of entries) {
     assert.ok(kindOf(geoid), geoid)
     assert.equal(m.kind, kindOf(geoid), geoid)
@@ -629,7 +687,7 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
     if (m.file.endsWith('.webp')) assert.deepEqual(imageSize(file), { w: m.w, h: m.h }, `${geoid}: ${m.file}'s size`)
     assert.match(m.commons, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, geoid)
     assert.match(m.licence, /^(Public domain|CC0|CC BY(-SA)? [\d.]+( [A-Za-z-]+)?|Licence Ouverte|OGL-[a-z]{2} [\d.]+)$/, `${geoid}: licence ${m.licence}`)
-    if (m.via !== 'app' || m.wikidata) assert.match(m.wikidata, /^Q\d+$/, geoid)
+    if ((m.via !== 'app' && m.via !== 'Commons, by name') || m.wikidata) assert.match(m.wikidata, /^Q\d+$/, geoid)
     if (m.kind === 'region' && m.via === 'app') assert.ok([...AFRICA, ...OCEANIA].some(u => geoid.startsWith(u.id.toUpperCase())), `${geoid}: the app's flag, for Africa and Oceania only`)
     assert.ok(VIA[m.kind].includes(m.via), `${geoid}: via ${m.via}`)
     if (m.via === 'CBS') assert.match(geoid, /^nl/, geoid)
@@ -1407,6 +1465,31 @@ test("Canada: 13 provinces and territories with their flags, then census divisio
   assert.ok(subdivisions >= 5000 && subdivisions <= 5300, `${subdivisions} census subdivisions`)
 })
 
+test("Canada's flags: 173 census divisions and subdivisions (110 before the Wikipedia and Commons fallbacks), each the place's own", () => {
+  const ca = Object.entries(MANIFEST).filter(([id]) => /^ca\d{4}(\d{3})?$/.test(id))
+  const byProvince = {}
+  for (const [id] of ca) byProvince[id.slice(2, 4)] = (byProvince[id.slice(2, 4)] ?? 0) + 1
+  assert.ok(ca.length >= 173, `${ca.length} Canadian places with a flag`)
+  assert.ok(byProvince['24'] >= 43 && byProvince['35'] >= 50 && byProvince['59'] >= 29, JSON.stringify(byProvince))
+  // Checked by eye against each place's flag.
+  const want = {
+    ca3520: 'Flag_of_Toronto,_Canada.svg', ca3520005: 'Flag_of_Toronto,_Canada.svg', // the division and the city, one area
+    ca2466023: 'Flag_of_Montreal.svg', ca5915022: 'Flag_of_Vancouver.svg', ca4806016: 'Flag-of-Calgary.jpg',
+    ca3506008: 'Flag_of_Ottawa,_Ontario.svg', ca2423027: 'Flag_of_Quebec_City.svg', ca4611040: 'Flag_of_Winnipeg.svg',
+    ca3521005: 'Flag_of_Mississauga,_Ontario.svg', ca2481017: 'Flag_of_Gatineau_(2024).jpg', ca2494068: 'Villesaguenay.svg',
+    // Regional municipalities and districts (census divisions).
+    ca3521: 'Flag_of_the_Regional_Municipality_of_Peel.svg', ca3526: 'Flag_of_the_Regional_Municipality_of_Niagara.svg',
+    ca3518: 'Flag_of_the_Regional_Municipality_of_Durham.svg', ca3524: 'Flag_of_the_Halton_Regional_Municipality.svg',
+    ca5915: 'Flag_of_the_Metro_Vancouver_Regional_District.svg',
+  }
+  for (const [id, file] of Object.entries(want)) assert.equal(MANIFEST[id]?.commons, 'https://commons.wikimedia.org/wiki/File:' + encodeURI(file), id)
+  // Every flag is on its place's map.
+  for (const [id, m] of ca) {
+    const level = id.length === 6 ? `ca/d/${id.slice(2, 4)}.json` : `ca/s/${id.slice(2, 6)}.json`
+    assert.equal(areasOf(geo(level)).find(a => a.p.id === id)?.p.f, m.file, `${id} on ${level}`)
+  }
+})
+
 test('layers: an area without a flag shows its topmost flagged descendants', () => {
   const town = (id, flag) => ({ id, flag, kids: [] })
   const county = (id, flag, kids) => ({ id, flag, kids })
@@ -1623,6 +1706,8 @@ test('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s rows,
   // The index and the search names are rebuilt from the geo data: stale, they fail.
   const { buildCodexIndex, deeperCounts, files, OUT } = await import(path.join(ROOT, 'scripts/flagmap/codex.mjs'))
   const built = buildCodexIndex()
+  // (A US county's unincorporated rest is no place: not a row, not counted.)
+  assert.ok(built.search.levels.every(l => l[3].every(r => !/^\d{5}r$/.test(r[0]))), 'no unincorporated rest in the Codex')
   for (const [name, text] of Object.entries(files(built)))
     assert.ok(fs.readFileSync(path.join(OUT, name), 'utf8') === text, `public/flagmap/codex/${name} is stale: run node scripts/flagmap/codex.mjs`)
   const { LOCAL_COUNTS } = await import(path.join(ROOT, 'src/data/codexCounts.ts'))
@@ -1630,7 +1715,12 @@ test('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s rows,
   // Every country where Flag Map goes below the first level, once (the United States is three areas on the map).
   const ids = built.index.countries.map(c => c.id)
   assert.equal(new Set(ids).size, ids.length)
-  for (const id of ['us', 'ca', 'br', 'jp', 'ch', 'nl', 'gb', 'fr', 'it', 'es', 'ma', 'ci', 'mh']) assert.ok(ids.includes(id), id)
+  for (const id of ['us', 'ca', 'br', 'jp', 'ch', 'nl', 'gb', 'fr', 'it', 'es', 'ma', 'mh']) assert.ok(ids.includes(id), id)
+  // A country with no flag anywhere below it isn't listed (Côte d'Ivoire: 45 places, none with a flag), nor searched.
+  for (const c of built.index.countries) assert.ok(built.index.counts[c.k][1] > 0, `${c.id}: no flag below it`)
+  assert.ok(!ids.includes('ci'), "Côte d'Ivoire: no flags below the country")
+  assert.ok(!built.search.levels.some(l => l[2] === 'ci'))
+  assert.equal(built.index.countries.length, 15)
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {
@@ -1649,10 +1739,52 @@ test('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s rows,
   assert.match(codex, /useData\(TOWN_SEARCH, LOCAL && /)
   const towns = read('src/components/CodexTowns.tsx')
   assert.doesNotMatch(towns, /gridTemplateColumns|display: 'grid'/, 'the Codex\'s rows, never a grid')
+  // By continent, as the Codex's other sections: its continents, order, headers and "Open all"; every bullet the Codex's own (the whole flag, never cropped).
+  assert.match(codex, /t\('\{n\} flags of counties, municipalities and towns · by continent'/)
+  assert.match(towns, /import \{ REGION_ORDER, REGION_ICONS, RegionHeader, OpenAllPill, FlagThumb, NoFlagThumb \} from '\.\/CodexParts'/)
+  assert.match(towns, /REGION_ORDER\.map\(region => \(\{ region, rows: byFlagThenName\(/)
+  assert.match(towns, /<RegionHeader label=\{region\}/)
+  assert.doesNotMatch(towns, /objectFit: 'cover'|<img src=\{c\.flag\}|function Bullet/, 'the Codex\'s FlagThumb, at every level')
+  assert.match(read('src/components/CodexParts.tsx'), /width: 46, height: 30, objectFit: 'contain'/)
+  assert.doesNotMatch(towns, /From Flag Map: every place/, 'no footnote: the other sections have none')
+  const { FLAGS } = await import(path.join(ROOT, 'src/data/flags.ts'))
+  const REGION_ORDER = JSON.parse(read('src/components/CodexParts.tsx').match(/export const REGION_ORDER = (\[[^\]]+\])/)[1].replace(/'/g, '"'))
+  for (const c of built.index.countries) assert.ok(REGION_ORDER.includes(FLAGS.find(f => f.code.toLowerCase() === c.id)?.region), `${c.id}: no continent`)
   for (const f of ['src/flagmap/codexIndex.ts', 'src/components/CodexTowns.tsx', 'src/components/CodexScreen.tsx'])
     assert.doesNotMatch(read(f), /import[^\n]*\.json['"]|import\(['"][^'"]*\.json/, `${f}: the levels and the index are fetched, not bundled`)
   // Flags first, A–Z; then the places without one, A–Z.
   const { byFlagThenName } = await import(path.join(ROOT, 'src/flagmap/codexIndex.ts'))
   const sorted = byFlagThenName([{ name: 'Zug', flag: null }, { name: 'Bern', flag: 'b' }, { name: 'Aarau', flag: null }, { name: 'Zürich', flag: 'z' }, { name: 'Ägerten', flag: 'a' }], p => p)
   assert.deepEqual(sorted.map(p => p.name), ['Ägerten', 'Bern', 'Zürich', 'Aarau', 'Zug'])
+})
+
+test('the Mega Codex has every Counties & Towns flag, test site only, read from the section\'s own file when the wall opens', async () => {
+  const { buildCodexIndex, deeperCounts } = await import(path.join(ROOT, 'scripts/flagmap/codex.mjs'))
+  const built = buildCodexIndex()
+  const { townTree, withTownFlags } = await import(path.join(ROOT, 'src/flagmap/codexIndex.ts'))
+  const { ALL_FLAGS_AZ } = await import(path.join(ROOT, 'src/data/megaCodex.ts'))
+  const tree = townTree(built.search.levels, built.index)
+  const wall = withTownFlags(ALL_FLAGS_AZ, tree, '/Global/')
+  assert.deepEqual(wall.slice(0, ALL_FLAGS_AZ.length), ALL_FLAGS_AZ, 'the flags it had, as they were')
+  const added = wall.slice(ALL_FLAGS_AZ.length)
+  // Every flag below the countries' first levels is on the wall: added, or there already by its file.
+  const onWall = new Set(wall.map(f => f.url.replace(/^\/(Global\/)?/, '')))
+  const flags = tree.deep.flatMap(li => tree.places[li].filter(p => p.flag).map(p => p.flag))
+  assert.equal(new Set(flags).size <= deeperCounts(built).flags, true)
+  for (const f of flags) assert.ok(onWall.has(f), f)
+  assert.ok(added.length > 8000, `${added.length} added`)
+  assert.equal(new Set(wall.map(f => f.title.toLowerCase())).size, wall.length, 'one title per flag')
+  assert.ok(added.every(f => f.url.startsWith('/Global/') && f.fact.startsWith('A local flag from ')))
+  const lex = added.find(f => f.title === 'Lexington (Middlesex County)' || f.title === 'Lexington')
+  assert.ok(lex, 'Lexington, Massachusetts')
+  // On the test site the app's own files sit under its base (scripts/test-site.mjs): still recognised.
+  const based = ALL_FLAGS_AZ.map(f => ({ ...f, url: f.url.replace(/^\/(?=flags\/|cf\/)/, '/Global/') }))
+  assert.equal(withTownFlags(based, tree, '/Global/').length, wall.length)
+  // Only where local flags are on: globalio.app's wall and search are unchanged; the names file is fetched, not bundled.
+  const codex = read('src/components/CodexScreen.tsx')
+  assert.match(codex, /const MEGA_WALL = LOCAL\n\s*\? lazyData\(/)
+  assert.match(codex, /: ALL_FLAGS\n/)
+  assert.match(codex, /const all = useData\(MEGA_WALL, open\)/)
+  assert.match(codex, /const allFlags = useData\(ALL_FLAGS, !!q\)/, 'search keeps to the app\'s flags')
+  assert.match(read('src/components/MegaCodexScreen.tsx'), /if \(!LOCAL_FLAGS_TEST\(\)\) return/)
 })

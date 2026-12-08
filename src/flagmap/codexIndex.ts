@@ -8,7 +8,8 @@
 // and, for the Codex's search, every place's name.
 import type { AreaProps } from "./types"
 import { areaName } from "./names"
-import { lang } from "../i18n"
+import { lang, t } from "../i18n"
+import type { MegaFlag } from "../data/megaCodex"
 import { normName } from "../utils/pickOnEnter"
 
 const COMMONS_PAGE = "https://commons.wikimedia.org/wiki/"
@@ -87,6 +88,51 @@ export interface Hit {
 type Row = [id: string, name: string, flag: string, en?: string]
 type LevelRow = [key: string, parent: number, parentId: string, rows: Row[]]
 
+/** search.json read: each level's places, where each level sits, and which levels are below the first. */
+export interface TownTree {
+  rows: LevelRow[]
+  places: Place[][]
+  /** The levels below the countries' first levels (indexes into rows). */
+  deep: number[]
+  /** A level's path (ids from the country down to the place it's in) and its parents' names, nearest first. */
+  above: (li: number) => { path: string[]; trail: string[] }
+}
+
+/** The tree from search.json and index.json, as the Codex's search and the Mega Codex read it. */
+export function townTree(rows: LevelRow[], index: TownIndex): TownTree {
+  const country = new Map(index.countries.map(c => [c.id, areaName(c.id, c.n)]))
+  // Each level's places, and which level is under which place.
+  const kidsOf = new Map<string, string>()
+  for (const [key, parent, parentId] of rows) if (parent >= 0) kidsOf.set(`${parent}:${parentId}`, key)
+  const places = rows.map(([, , , list], li) => list.map(([id, n, f, en]): Place => ({
+    id, name: areaName(id, n, en), official: n, kids: kidsOf.get(`${li}:${id}`) ?? null,
+    flag: f ? (f.includes("/") ? f : `flagmap/f/${f}`) : null, aspect: 1.5, credit: null,
+  })))
+  const byId = places.map(list => new Map(list.map(p => [p.id, p])))
+  const up = new Map<number, { path: string[]; trail: string[] }>()
+  const above = (li: number): { path: string[]; trail: string[] } => {
+    let u = up.get(li)
+    if (!u) {
+      const [, parent, parentId] = rows[li]
+      if (parent < 0) u = { path: [parentId], trail: [country.get(parentId) ?? parentId] }
+      else {
+        const p = above(parent)
+        u = { path: [...p.path, parentId], trail: [byId[parent].get(parentId)?.name ?? parentId, ...p.trail] }
+      }
+      up.set(li, u)
+    }
+    return u
+  }
+  // Only the levels below the first: the first levels are the countries' own entries.
+  const deep = rows.map((_, li) => li).filter(li => rows[li][1] >= 0)
+  return { rows, places, deep, above }
+}
+const trees = new Map<string, Promise<TownTree>>()
+const loadTree = () => once(trees, "tree", async () => {
+  const [{ levels: rows }, index] = await Promise.all([getJson<{ levels: LevelRow[] }>("codex/search.json"), loadIndex()])
+  return townTree(rows, index)
+})
+
 /** Matches a typed query (already normName()d) against every place below the
  *  first levels: the name shown or the official one. Places with a flag
  *  first, then A–Z; at most `max`. */
@@ -95,33 +141,7 @@ export type TownSearch = (q: string, max?: number) => { hits: Hit[]; total: numb
 const searches = new Map<string, Promise<TownSearch>>()
 export function loadSearch(): Promise<TownSearch> {
   return once(searches, "search", async () => {
-    const [{ levels: rows }, index] = await Promise.all([getJson<{ levels: LevelRow[] }>("codex/search.json"), loadIndex()])
-    const country = new Map(index.countries.map(c => [c.id, areaName(c.id, c.n)]))
-    // Each level's places, and which level is under which place.
-    const kidsOf = new Map<string, string>()
-    for (const [key, parent, parentId] of rows) if (parent >= 0) kidsOf.set(`${parent}:${parentId}`, key)
-    const places = rows.map(([, , , list], li) => list.map(([id, n, f, en]): Place => ({
-      id, name: areaName(id, n, en), official: n, kids: kidsOf.get(`${li}:${id}`) ?? null,
-      flag: f ? (f.includes("/") ? f : `flagmap/f/${f}`) : null, aspect: 1.5, credit: null,
-    })))
-    const byId = places.map(list => new Map(list.map(p => [p.id, p])))
-    /** A level's path (ids from the country down to the place it's in) and its parents' names, nearest first. */
-    const up = new Map<number, { path: string[]; trail: string[] }>()
-    const above = (li: number): { path: string[]; trail: string[] } => {
-      let u = up.get(li)
-      if (!u) {
-        const [, parent, parentId] = rows[li]
-        if (parent < 0) u = { path: [parentId], trail: [country.get(parentId) ?? parentId] }
-        else {
-          const p = above(parent)
-          u = { path: [...p.path, parentId], trail: [byId[parent].get(parentId)?.name ?? parentId, ...p.trail] }
-        }
-        up.set(li, u)
-      }
-      return u
-    }
-    // Only the levels below the first: the first levels are the countries' own entries.
-    const deep = rows.map((_, li) => li).filter(li => rows[li][1] >= 0)
+    const { rows, places, deep, above } = await loadTree()
     const norm = new Map<number, [string, string][]>(deep.map(li => [li, places[li].map(p => [normName(p.name), normName(p.official)])]))
     return (q, max = 60) => {
       if (!q) return { hits: [], total: 0 }
@@ -138,3 +158,31 @@ export function loadSearch(): Promise<TownSearch> {
     }
   })
 }
+
+// ── The Mega Codex (test site only) ──
+
+/** The Mega Codex's flags with this section's added: every place below the
+ *  countries' first levels that has a flag (the first levels' flags, the
+ *  states and provinces, are in it already). A flag already in it by its file
+ *  isn't added twice; a title already taken gets its parent's name
+ *  ("Cambridge (Middlesex County)"), then its whole trail. */
+export function withTownFlags(all: MegaFlag[], tree: TownTree, base: string): MegaFlag[] {
+  // The app's own files are root paths ("/flags/…"), on the test site under its base ("/Global/flags/…").
+  const urls = new Set(all.map(f => (f.url.startsWith(base) ? f.url.slice(base.length) : f.url.replace(/^\//, ""))))
+  const titles = new Set(all.map(f => f.title.toLowerCase()))
+  const out = [...all]
+  for (const li of tree.deep) {
+    const { trail } = tree.above(li)
+    for (const p of tree.places[li]) {
+      if (!p.flag || urls.has(p.flag)) continue
+      const title = [p.name, `${p.name} (${trail[0]})`, `${p.name} (${trail.join(", ")})`].find(x => !titles.has(x.toLowerCase()))
+      if (!title) continue
+      urls.add(p.flag)
+      titles.add(title.toLowerCase())
+      out.push({ title, url: base + p.flag, fact: t("A local flag from {place}.", { place: trail.join(", ") }) })
+    }
+  }
+  return out
+}
+/** The Mega Codex's flags with this section's (withTownFlags), once the names file has loaded. */
+export const loadMegaWithTowns = (all: MegaFlag[]) => loadTree().then(tree => withTownFlags(all, tree, import.meta.env.BASE_URL))
