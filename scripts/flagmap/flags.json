@@ -89755,57 +89755,33 @@
   "wikidata": "Q21",
   "via": "app"
  },
- "GB-ABE": {
-  "name": "Aberdeen, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/2ccaaecdbca046e2.webp",
-  "w": 960,
-  "h": 574,
-  "commons": "https://commons.wikimedia.org/wiki/File:City_Flag_of_Aberdeen.svg",
-  "licence": "CC0",
-  "author": "JimmyGuano",
-  "wikidata": "Q36405",
-  "via": "Wikidata"
- },
- "GB-AGY": {
-  "name": "Anglesey, United Kingdom",
-  "kind": "region",
-  "file": "cf/daa020b39b973afe.svg",
-  "w": 300,
-  "h": 180,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Anglesey.svg",
+ "gb-bedfordshire": {
+  "name": "Bedfordshire, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/5d67573002735d78.webp",
+  "w": 500,
+  "h": 300,
+  "commons": "https://commons.wikimedia.org/wiki/File:Bedfordshire_County_Flag.svg",
   "licence": "Public domain",
-  "author": "The Flag Institute",
-  "wikidata": "Q168159",
+  "author": "Hogweard",
+  "wikidata": "Q23143",
   "via": "Wikidata"
  },
- "GB-ANS": {
-  "name": "Angus, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/ffe57039fc59b3b4.webp",
-  "w": 960,
-  "h": 576,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Angus.png",
-  "licence": "CC BY-SA 3.0",
-  "author": "Héraldique_meuble_Quintefeuille.svg : Bruno Vallette…",
-  "wikidata": "Q202177",
-  "via": "Wikidata"
- },
- "GB-BIR": {
-  "name": "Birmingham, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/a37c2a945a39461d.webp",
-  "w": 960,
-  "h": 576,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Birmingham,_United_Kingdom.svg",
+ "gb-berkshire": {
+  "name": "Berkshire, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/7feb79449c74b62a.webp",
+  "w": 500,
+  "h": 300,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Berkshire.svg",
   "licence": "Public domain",
-  "author": "User:Hogweard",
-  "wikidata": "Q2256",
+  "author": "The Flag Institute Vexilo Hogweard",
+  "wikidata": "Q23220",
   "via": "Wikidata"
  },
- "GB-BKM": {
-  "name": "Buckinghamshire, United Kingdom",
-  "kind": "region",
+ "gb-buckinghamshire": {
+  "name": "Buckinghamshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/87b6dabdb93cd621.webp",
   "w": 960,
   "h": 576,
@@ -89815,21 +89791,9 @@
   "wikidata": "Q23229",
   "via": "Wikidata"
  },
- "GB-BNH": {
-  "name": "Brighton and Hove, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/924b4541928f8ef7.webp",
-  "w": 960,
-  "h": 576,
-  "commons": "https://commons.wikimedia.org/wiki/File:Banner_of_arms_of_Brighton_and_Hove_(3-5).svg",
-  "licence": "CC0",
-  "author": "Own work based on: Coat of arms of Brighton and Hove.svg…",
-  "wikidata": "Q1022488",
-  "via": "Wikidata"
- },
- "GB-CAM": {
-  "name": "Cambridgeshire, United Kingdom",
-  "kind": "region",
+ "gb-cambridgeshire": {
+  "name": "Cambridgeshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/57d454bea1dcbb0b.webp",
   "w": 960,
   "h": 576,
@@ -89839,33 +89803,33 @@
   "wikidata": "Q23112",
   "via": "Wikidata"
  },
- "GB-CGN": {
-  "name": "Ceredigion, United Kingdom",
-  "kind": "region",
-  "file": "cf/300d641d2dc7543b.svg",
-  "w": 720,
-  "h": 450,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ceredigion.svg",
+ "gb-cheshire": {
+  "name": "Cheshire, England",
+  "kind": "gb-county",
+  "file": "cf/7c393938494fdf46.svg",
+  "w": 600,
+  "h": 360,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cheshire.svg",
   "licence": "CC BY-SA 3.0",
-  "author": "AlexD",
-  "wikidata": "Q217829",
+  "author": "Vexilo",
+  "wikidata": "Q23064",
   "via": "Wikidata"
  },
- "GB-CMA": {
-  "name": "Cumbria, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/9c9003fcdb9eb143.webp",
+ "gb-city-of-london": {
+  "name": "City of London, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/b254fdef65ad0dd2.webp",
   "w": 960,
-  "h": 577,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cumbria_County_Council.svg",
-  "licence": "CC BY-SA 3.0",
-  "author": "Ipankonin Vector: Jza84 + Tudor rose.svg : Ipankonin…",
-  "wikidata": "Q23066",
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_City_of_London.svg",
+  "licence": "Public domain",
+  "author": "Greentubing",
+  "wikidata": "Q23311",
   "via": "Wikidata"
  },
- "GB-CON": {
-  "name": "Cornwall, United Kingdom",
-  "kind": "region",
+ "gb-cornwall": {
+  "name": "Cornwall, England",
+  "kind": "gb-county",
   "file": "cf/2c55d5521b589d6a.svg",
   "w": 500,
   "h": 300,
@@ -89875,33 +89839,21 @@
   "wikidata": "Q23148",
   "via": "Wikidata"
  },
- "GB-COV": {
-  "name": "Coventry, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/7949929744d43ebb.webp",
+ "gb-cumbria": {
+  "name": "Cumbria, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/9c9003fcdb9eb143.webp",
   "w": 960,
-  "h": 576,
-  "commons": "https://commons.wikimedia.org/wiki/File:Coventry_city_flag.svg",
-  "licence": "Public domain",
-  "author": "Hogweard",
-  "wikidata": "Q6225",
+  "h": 577,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cumbria_County_Council.svg",
+  "licence": "CC BY-SA 3.0",
+  "author": "Ipankonin Vector: Jza84 + Tudor rose.svg : Ipankonin…",
+  "wikidata": "Q23066",
   "via": "Wikidata"
  },
- "GB-CRF": {
-  "name": "Cardiff, United Kingdom",
-  "kind": "region",
-  "file": "flags/wm/flag-of-cardiff.svg",
-  "w": 426,
-  "h": 256,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cardiff.svg",
-  "licence": "Public domain",
-  "author": "City_of_Cardiff_flag.png : The College of Arms / The Flag…",
-  "wikidata": "Q10690",
-  "via": "Wikidata"
- },
- "GB-DBY": {
-  "name": "Derbyshire, United Kingdom",
-  "kind": "region",
+ "gb-derbyshire": {
+  "name": "Derbyshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/f89a2a2c6fe79719.webp",
   "w": 960,
   "h": 640,
@@ -89911,9 +89863,9 @@
   "wikidata": "Q23098",
   "via": "Wikidata"
  },
- "GB-DEV": {
-  "name": "Devon, United Kingdom",
-  "kind": "region",
+ "gb-devon": {
+  "name": "Devon, England",
+  "kind": "gb-county",
   "file": "cf/36db042d94f7b711.svg",
   "w": 516,
   "h": 300,
@@ -89923,21 +89875,9 @@
   "wikidata": "Q23156",
   "via": "Wikidata"
  },
- "GB-DND": {
-  "name": "Dundee, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/4a02af00a4267979.webp",
-  "w": 960,
-  "h": 567,
-  "commons": "https://commons.wikimedia.org/wiki/File:Dundee_City_Flag.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Clydiee",
-  "wikidata": "Q123709",
-  "via": "Wikidata"
- },
- "GB-DOR": {
-  "name": "Dorset, United Kingdom",
-  "kind": "region",
+ "gb-dorset": {
+  "name": "Dorset, England",
+  "kind": "gb-county",
   "file": "cf/9ab5f750c143934d.svg",
   "w": 424,
   "h": 254,
@@ -89947,28 +89887,40 @@
   "wikidata": "Q23159",
   "via": "Wikidata"
  },
- "GB-EDH": {
-  "name": "Edinburgh, United Kingdom",
-  "kind": "region",
-  "file": "cf/61f59e0167ae9faa.svg",
-  "w": 426,
-  "h": 255,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Edinburgh.svg",
-  "licence": "CC BY-SA 2.5",
-  "author": "Nik Naks talk - gallery - wikipedia",
-  "wikidata": "Q23436",
+ "gb-durham": {
+  "name": "Durham, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/5283b4e84089b85f.webp",
+  "w": 500,
+  "h": 300,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_County_Durham.svg",
+  "licence": "CC BY-SA 3.0",
+  "author": "Martin23230",
+  "wikidata": "Q67300436",
   "via": "Wikidata"
  },
- "GB-ELS": {
-  "name": "Eilean Siar, United Kingdom",
-  "kind": "region",
-  "file": "cf/7c8a9781e5b47e83.svg",
-  "w": 900,
-  "h": 600,
-  "commons": "https://commons.wikimedia.org/wiki/File:Western_Isles_Council_Flag.svg",
+ "gb-east-riding": {
+  "name": "East Riding of Yorkshire, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/248903093526f0bd.webp",
+  "w": 500,
+  "h": 300,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_East_Riding_of_Yorkshire.svg",
   "licence": "CC BY-SA 3.0",
-  "author": "Leonardo Piccioni de Almeida",
-  "wikidata": "Q80967",
+  "author": "Vexilo",
+  "wikidata": "Q2194352",
+  "via": "Wikidata"
+ },
+ "gb-east-sussex": {
+  "name": "East Sussex, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/c075fc7235ac7136.webp",
+  "w": 960,
+  "h": 582,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_East_Sussex.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Sodacan",
+  "wikidata": "Q23293",
   "via": "Wikidata"
  },
  "GB-ENG": {
@@ -89983,9 +89935,9 @@
   "wikidata": "Q21",
   "via": "ISO 3166-2"
  },
- "GB-ESS": {
-  "name": "Essex, United Kingdom",
-  "kind": "region",
+ "gb-essex": {
+  "name": "Essex, England",
+  "kind": "gb-county",
   "file": "cf/5e6ad7ce75f3242f.svg",
   "w": 450,
   "h": 300,
@@ -89995,33 +89947,21 @@
   "wikidata": "Q23240",
   "via": "Wikidata"
  },
- "GB-ESX": {
-  "name": "East Sussex, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/c075fc7235ac7136.webp",
-  "w": 960,
-  "h": 582,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_East_Sussex.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Sodacan",
-  "wikidata": "Q23293",
+ "gb-gloucestershire": {
+  "name": "Gloucestershire, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/66ad048d3f32caca.webp",
+  "w": 500,
+  "h": 250,
+  "commons": "https://commons.wikimedia.org/wiki/File:Severn_Cross.svg",
+  "licence": "Public domain",
+  "author": "Mjpovey",
+  "wikidata": "Q67508687",
   "via": "Wikidata"
  },
- "GB-GLG": {
-  "name": "Glasgow, United Kingdom",
-  "kind": "region",
-  "file": "flags/wm/flag-of-glasgow.svg",
-  "w": 600,
-  "h": 360,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Glasgow.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "TilmannR",
-  "wikidata": "Q4093",
-  "via": "Wikidata"
- },
- "GB-HAM": {
-  "name": "Hampshire, United Kingdom",
-  "kind": "region",
+ "gb-hampshire": {
+  "name": "Hampshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/b7f59726ebe5d1dd.webp",
   "w": 960,
   "h": 576,
@@ -90031,33 +89971,9 @@
   "wikidata": "Q23204",
   "via": "Wikidata"
  },
- "GB-HAV": {
-  "name": "Havering, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/a2a98fd2966101c9.webp",
-  "w": 960,
-  "h": 480,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_London_Borough_of_Havering.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Burjkh",
-  "wikidata": "Q215038",
-  "via": "Wikidata"
- },
- "GB-HCK": {
-  "name": "Hackney, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/d2f1ba30b252c54e.webp",
-  "w": 960,
-  "h": 576,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_London_Borough_of_Hackney.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Burjkh",
-  "wikidata": "Q205679",
-  "via": "Wikidata"
- },
- "GB-HEF": {
-  "name": "Herefordshire, United Kingdom",
-  "kind": "region",
+ "gb-herefordshire": {
+  "name": "Herefordshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/1443d0682b7782af.webp",
   "w": 960,
   "h": 576,
@@ -90067,9 +89983,9 @@
   "wikidata": "Q23129",
   "via": "Wikidata"
  },
- "GB-HRT": {
-  "name": "Hertfordshire, United Kingdom",
-  "kind": "region",
+ "gb-hertfordshire": {
+  "name": "Hertfordshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/8586d8948464042c.webp",
   "w": 960,
   "h": 576,
@@ -90079,33 +89995,9 @@
   "wikidata": "Q3410",
   "via": "Wikidata"
  },
- "GB-HRY": {
-  "name": "Haringey, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/074119b1d67475fe.webp",
-  "w": 960,
-  "h": 640,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_London_Borough_of_Haringey.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Burjkh",
-  "wikidata": "Q213560",
-  "via": "Wikidata"
- },
- "GB-IOS": {
-  "name": "Isles of Scilly, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/bc9e0abfa7a7950e.webp",
-  "w": 960,
-  "h": 480,
-  "commons": "https://commons.wikimedia.org/wiki/File:ScillonianCross.svg",
-  "licence": "CC BY-SA 2.0 uk",
-  "author": "Steve Duncan",
-  "wikidata": "Q180209",
-  "via": "Wikidata"
- },
- "GB-IOW": {
-  "name": "Isle of Wight, United Kingdom",
-  "kind": "region",
+ "gb-isle-of-wight": {
+  "name": "Isle of Wight, England",
+  "kind": "gb-county",
   "file": "flagmap/f/ed4685d284426cc4.webp",
   "w": 960,
   "h": 576,
@@ -90115,21 +90007,9 @@
   "wikidata": "Q9679",
   "via": "Wikidata"
  },
- "GB-ISL": {
-  "name": "Islington, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/12fc059ed799d99c.webp",
-  "w": 960,
-  "h": 480,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_London_Borough_of_Islington.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Burjkh",
-  "wikidata": "Q205817",
-  "via": "Wikidata"
- },
- "GB-KEN": {
-  "name": "Kent, United Kingdom",
-  "kind": "region",
+ "gb-kent": {
+  "name": "Kent, England",
+  "kind": "gb-county",
   "file": "flagmap/f/71ef5b47f443b78f.webp",
   "w": 960,
   "h": 576,
@@ -90139,21 +90019,9 @@
   "wikidata": "Q23298",
   "via": "Wikidata"
  },
- "GB-KTT": {
-  "name": "Kingston upon Thames, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/621273c93992a333.webp",
-  "w": 960,
-  "h": 480,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_London_Borough_of_Kingston-upon-Thames.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Burjkh",
-  "wikidata": "Q32508",
-  "via": "Wikidata"
- },
- "GB-LAN": {
-  "name": "Lancashire, United Kingdom",
-  "kind": "region",
+ "gb-lancashire": {
+  "name": "Lancashire, England",
+  "kind": "gb-county",
   "file": "cf/305e2c91efb6a5a5.svg",
   "w": 430,
   "h": 258,
@@ -90163,9 +90031,9 @@
   "wikidata": "Q23077",
   "via": "Wikidata"
  },
- "GB-LEC": {
-  "name": "Leicestershire, United Kingdom",
-  "kind": "region",
+ "gb-leicestershire": {
+  "name": "Leicestershire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/ada4225cc51d36db.webp",
   "w": 960,
   "h": 576,
@@ -90175,9 +90043,9 @@
   "wikidata": "Q23106",
   "via": "Wikidata"
  },
- "GB-LIN": {
-  "name": "Lincolnshire, United Kingdom",
-  "kind": "region",
+ "gb-lincolnshire": {
+  "name": "Lincolnshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/f307779cd913764f.webp",
   "w": 960,
   "h": 576,
@@ -90187,57 +90055,21 @@
   "wikidata": "Q23090",
   "via": "Wikidata"
  },
- "GB-LND": {
-  "name": "City, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/b254fdef65ad0dd2.webp",
-  "w": 960,
-  "h": 576,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_City_of_London.svg",
-  "licence": "Public domain",
-  "author": "Greentubing",
-  "wikidata": "Q23311",
+ "gb-merseyside": {
+  "name": "Merseyside, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/3f70cd708b3886e4.webp",
+  "w": 500,
+  "h": 313,
+  "commons": "https://commons.wikimedia.org/wiki/File:County_Flag_of_Merseyside.svg",
+  "licence": "CC BY-SA 3.0",
+  "author": "Orionist",
+  "wikidata": "Q23100",
   "via": "Wikidata"
  },
- "GB-LUT": {
-  "name": "Luton, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/8808cce810fcc950.webp",
-  "w": 960,
-  "h": 576,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Luton.png",
-  "licence": "CC BY-SA 4.0",
-  "author": "TMcB23",
-  "wikidata": "Q203889",
-  "via": "Wikidata"
- },
- "GB-MDB": {
-  "name": "Middlesbrough, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/cfd92be1087907bf.webp",
-  "w": 960,
-  "h": 720,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_flown_above_Middlesbrough_town_hall.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Cakelot1",
-  "wikidata": "Q171866",
-  "via": "Wikidata"
- },
- "GB-NBL": {
-  "name": "Northumberland, United Kingdom",
-  "kind": "region",
-  "file": "flags/wm/flag-of-northumberland.svg",
-  "w": 4,
-  "h": 3,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Northumberland.svg",
-  "licence": "Public domain",
-  "author": "Greentubing",
-  "wikidata": "Q23079",
-  "via": "Wikidata"
- },
- "GB-NFK": {
-  "name": "Norfolk, United Kingdom",
-  "kind": "region",
+ "gb-norfolk": {
+  "name": "Norfolk, England",
+  "kind": "gb-county",
   "file": "flagmap/f/41a477d6c9c84cb7.webp",
   "w": 960,
   "h": 576,
@@ -90247,33 +90079,9 @@
   "wikidata": "Q23109",
   "via": "Wikidata"
  },
- "GB-NTH": {
-  "name": "Northamptonshire, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/19d246f14d7c18e8.webp",
-  "w": 960,
-  "h": 576,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Northamptonshire.svg",
-  "licence": "Public domain",
-  "author": "Brady Ells & Ian Chadwick and The Flag Institute",
-  "wikidata": "Q23115",
-  "via": "Wikidata"
- },
- "GB-NTT": {
-  "name": "Nottinghamshire, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/aa9e3c203c58fa75.webp",
-  "w": 960,
-  "h": 533,
-  "commons": "https://commons.wikimedia.org/wiki/File:County_Flag_of_Nottinghamshire(200-111).svg",
-  "licence": "Public domain",
-  "author": "The Flag Institute",
-  "wikidata": "Q23092",
-  "via": "Wikidata"
- },
- "GB-NYK": {
-  "name": "North Yorkshire, United Kingdom",
-  "kind": "region",
+ "gb-north-yorkshire": {
+  "name": "North Yorkshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/4f21031a5a0bc03e.webp",
   "w": 960,
   "h": 576,
@@ -90283,21 +90091,45 @@
   "wikidata": "Q23086",
   "via": "Wikidata"
  },
- "GB-ORK": {
-  "name": "Orkney, United Kingdom",
-  "kind": "region",
-  "file": "cf/e780e24c000a4d8e.svg",
-  "w": 1100,
-  "h": 800,
-  "commons": "https://commons.wikimedia.org/wiki/File:2007_Flag_of_Orkney.svg",
+ "gb-northamptonshire": {
+  "name": "Northamptonshire, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/19d246f14d7c18e8.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Northamptonshire.svg",
   "licence": "Public domain",
-  "author": "Rab Knight from en.wikipedia",
-  "wikidata": "Q100166",
+  "author": "Brady Ells & Ian Chadwick and The Flag Institute",
+  "wikidata": "Q23115",
   "via": "Wikidata"
  },
- "GB-OXF": {
-  "name": "Oxfordshire, United Kingdom",
-  "kind": "region",
+ "gb-northumberland": {
+  "name": "Northumberland, England",
+  "kind": "gb-county",
+  "file": "flags/wm/flag-of-northumberland.svg",
+  "w": 4,
+  "h": 3,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Northumberland.svg",
+  "licence": "Public domain",
+  "author": "Greentubing",
+  "wikidata": "Q23079",
+  "via": "Wikidata"
+ },
+ "gb-nottinghamshire": {
+  "name": "Nottinghamshire, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/aa9e3c203c58fa75.webp",
+  "w": 960,
+  "h": 533,
+  "commons": "https://commons.wikimedia.org/wiki/File:County_Flag_of_Nottinghamshire(200-111).svg",
+  "licence": "Public domain",
+  "author": "The Flag Institute",
+  "wikidata": "Q23092",
+  "via": "Wikidata"
+ },
+ "gb-oxfordshire": {
+  "name": "Oxfordshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/073649426553cf6d.webp",
   "w": 960,
   "h": 576,
@@ -90307,33 +90139,9 @@
   "wikidata": "Q23169",
   "via": "Wikidata"
  },
- "GB-PEM": {
-  "name": "Pembrokeshire, United Kingdom",
-  "kind": "region",
-  "file": "cf/4152e95bc818447c.svg",
-  "w": 426,
-  "h": 257,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pembrokeshire.svg",
-  "licence": "CC0",
-  "author": "Peter Stock. Vectorized by Magasjukur2",
-  "wikidata": "Q213361",
-  "via": "Wikidata"
- },
- "GB-POR": {
-  "name": "Portsmouth, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/575d3c4e60ae7514.webp",
-  "w": 960,
-  "h": 576,
-  "commons": "https://commons.wikimedia.org/wiki/File:City_Flag_of_Portsmouth.svg",
-  "licence": "CC0",
-  "author": "JimmyGuano",
-  "wikidata": "Q72259",
-  "via": "Wikidata"
- },
- "GB-RUT": {
-  "name": "Rutland, United Kingdom",
-  "kind": "region",
+ "gb-rutland": {
+  "name": "Rutland, England",
+  "kind": "gb-county",
   "file": "flagmap/f/7237411679b36c33.webp",
   "w": 960,
   "h": 576,
@@ -90355,21 +90163,9 @@
   "wikidata": "Q22",
   "via": "ISO 3166-2"
  },
- "GB-SFK": {
-  "name": "Suffolk, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/5ba1a8263d72d0a9.webp",
-  "w": 960,
-  "h": 576,
-  "commons": "https://commons.wikimedia.org/wiki/File:County_Flag_of_Suffolk.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Vexilo",
-  "wikidata": "Q23111",
-  "via": "Wikidata"
- },
- "GB-SHR": {
-  "name": "Shropshire, United Kingdom",
-  "kind": "region",
+ "gb-shropshire": {
+  "name": "Shropshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/c5fa3c2d5d5621a2.webp",
   "w": 960,
   "h": 576,
@@ -90379,9 +90175,9 @@
   "wikidata": "Q23103",
   "via": "Wikidata"
  },
- "GB-SOM": {
-  "name": "Somerset, United Kingdom",
-  "kind": "region",
+ "gb-somerset": {
+  "name": "Somerset, England",
+  "kind": "gb-county",
   "file": "flagmap/f/b3f433c6e73578a4.webp",
   "w": 960,
   "h": 576,
@@ -90391,21 +90187,21 @@
   "wikidata": "Q23157",
   "via": "Wikidata"
  },
- "GB-SRY": {
-  "name": "Surrey, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/746892418624e577.webp",
-  "w": 960,
-  "h": 576,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_County_of_Surrey.svg",
+ "gb-south-yorkshire": {
+  "name": "South Yorkshire, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/f35516e5d42db608.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:FlagOfSouthYorkshire.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "Blake-",
-  "wikidata": "Q23276",
+  "author": "User:HarJIT",
+  "wikidata": "Q23095",
   "via": "Wikidata"
  },
- "GB-STS": {
-  "name": "Staffordshire, United Kingdom",
-  "kind": "region",
+ "gb-staffordshire": {
+  "name": "Staffordshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/4ff7588e9e656619.webp",
   "w": 960,
   "h": 576,
@@ -90415,9 +90211,33 @@
   "wikidata": "Q23105",
   "via": "Wikidata"
  },
- "GB-WAR": {
-  "name": "Warwickshire, United Kingdom",
-  "kind": "region",
+ "gb-suffolk": {
+  "name": "Suffolk, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/5ba1a8263d72d0a9.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:County_Flag_of_Suffolk.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Vexilo",
+  "wikidata": "Q23111",
+  "via": "Wikidata"
+ },
+ "gb-surrey": {
+  "name": "Surrey, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/746892418624e577.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_County_of_Surrey.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Blake-",
+  "wikidata": "Q23276",
+  "via": "Wikidata"
+ },
+ "gb-warwickshire": {
+  "name": "Warwickshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/6bfebede4b39b109.webp",
   "w": 960,
   "h": 576,
@@ -90427,9 +90247,33 @@
   "wikidata": "Q23140",
   "via": "Wikidata"
  },
- "GB-WIL": {
-  "name": "Wiltshire, United Kingdom",
-  "kind": "region",
+ "gb-west-midlands": {
+  "name": "West Midlands, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/50343ce84bd2ede5.webp",
+  "w": 500,
+  "h": 335,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_West_Midlands_County.svg",
+  "licence": "CC BY-SA 3.0",
+  "author": "Jpb1301",
+  "wikidata": "Q23124",
+  "via": "Wikidata"
+ },
+ "gb-west-sussex": {
+  "name": "West Sussex, England",
+  "kind": "gb-county",
+  "file": "flagmap/f/7c67135f3a1972a3.webp",
+  "w": 960,
+  "h": 582,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_West_Sussex.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Sodacan",
+  "wikidata": "Q23287",
+  "via": "Wikidata"
+ },
+ "gb-wiltshire": {
+  "name": "Wiltshire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/0c62d6bfdafe1433.webp",
   "w": 960,
   "h": 576,
@@ -90451,9 +90295,9 @@
   "wikidata": "Q25",
   "via": "ISO 3166-2"
  },
- "GB-WOR": {
-  "name": "Worcestershire, United Kingdom",
-  "kind": "region",
+ "gb-worcestershire": {
+  "name": "Worcestershire, England",
+  "kind": "gb-county",
   "file": "flagmap/f/1fa663da0325e010.webp",
   "w": 960,
   "h": 534,
@@ -90463,21 +90307,21 @@
   "wikidata": "Q23135",
   "via": "Wikidata"
  },
- "GB-WSX": {
-  "name": "West Sussex, United Kingdom",
-  "kind": "region",
-  "file": "flagmap/f/7c67135f3a1972a3.webp",
+ "gbE06000002": {
+  "name": "Middlesbrough, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/cfd92be1087907bf.webp",
   "w": 960,
-  "h": 582,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_West_Sussex.svg",
+  "h": 720,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_flown_above_Middlesbrough_town_hall.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "Sodacan",
-  "wikidata": "Q23287",
-  "via": "Wikidata"
+  "author": "Cakelot1",
+  "wikidata": "Q171866",
+  "via": "Natural Earth"
  },
- "GB-YOR": {
-  "name": "York, United Kingdom",
-  "kind": "region",
+ "gbE06000014": {
+  "name": "York, England",
+  "kind": "gb-district",
   "file": "flagmap/f/e38d60cd9d5467c0.webp",
   "w": 960,
   "h": 576,
@@ -90485,18 +90329,515 @@
   "licence": "CC BY 3.0",
   "author": "Ec.Domnowall",
   "wikidata": "Q42462",
-  "via": "Wikidata"
+  "via": "Natural Earth"
  },
- "GB-ZET": {
-  "name": "Shetland Islands, United Kingdom",
-  "kind": "region",
+ "gbE06000032": {
+  "name": "Luton, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/8808cce810fcc950.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Luton.png",
+  "licence": "CC BY-SA 4.0",
+  "author": "TMcB23",
+  "wikidata": "Q203889",
+  "via": "Natural Earth"
+ },
+ "gbE06000043": {
+  "name": "Brighton and Hove, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/924b4541928f8ef7.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:Banner_of_arms_of_Brighton_and_Hove_(3-5).svg",
+  "licence": "CC0",
+  "author": "Own work based on: Coat of arms of Brighton and Hove.svg…",
+  "wikidata": "Q1022488",
+  "via": "GSS code"
+ },
+ "gbE06000044": {
+  "name": "Portsmouth, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/575d3c4e60ae7514.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:City_Flag_of_Portsmouth.svg",
+  "licence": "CC0",
+  "author": "JimmyGuano",
+  "wikidata": "Q72259",
+  "via": "Natural Earth"
+ },
+ "gbE06000051": {
+  "name": "Shropshire, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/c5fa3c2d5d5621a2.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Shropshire.svg",
+  "licence": "CC BY-SA 3.0",
+  "author": "Hogweard",
+  "wikidata": "Q23103",
+  "via": "Natural Earth"
+ },
+ "gbE06000052": {
+  "name": "Cornwall, England",
+  "kind": "gb-district",
+  "file": "cf/2c55d5521b589d6a.svg",
+  "w": 500,
+  "h": 300,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cornwall.svg",
+  "licence": "Public domain",
+  "author": "Jon Harald Søby",
+  "wikidata": "Q22338583",
+  "via": "GSS code"
+ },
+ "gbE06000053": {
+  "name": "Isles of Scilly, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/bc9e0abfa7a7950e.webp",
+  "w": 960,
+  "h": 480,
+  "commons": "https://commons.wikimedia.org/wiki/File:ScillonianCross.svg",
+  "licence": "CC BY-SA 2.0 uk",
+  "author": "Steve Duncan",
+  "wikidata": "Q180209",
+  "via": "GSS code"
+ },
+ "gbE06000054": {
+  "name": "Wiltshire, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/0c62d6bfdafe1433.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:County_Flag_of_Wiltshire.svg",
+  "licence": "Public domain",
+  "author": "Wiltshire_flag.svg : Tango22 derivative work: Nik Naks…",
+  "wikidata": "Q23183",
+  "via": "Natural Earth"
+ },
+ "gbE06000059": {
+  "name": "Dorset, England",
+  "kind": "gb-district",
+  "file": "cf/9ab5f750c143934d.svg",
+  "w": 424,
+  "h": 254,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Dorset.svg",
+  "licence": "Public domain",
+  "author": "Stephen Coombs & Dave White",
+  "wikidata": "Q23159",
+  "via": "Natural Earth"
+ },
+ "gbE06000060": {
+  "name": "Buckinghamshire, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/87b6dabdb93cd621.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:County_Flag_of_Buckinghamshire.svg",
+  "licence": "CC BY-SA 3.0",
+  "author": "County_Flag_of_Buckinghamshire.png : Jza84 derivative…",
+  "wikidata": "Q23229",
+  "via": "Natural Earth"
+ },
+ "gbE06000065": {
+  "name": "North Yorkshire, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/4f21031a5a0bc03e.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:North-Yorkshire-Flag.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Ætoms",
+  "wikidata": "Q23086",
+  "via": "Natural Earth"
+ },
+ "gbE06000066": {
+  "name": "Somerset, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/b3f433c6e73578a4.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:Somerset_Flag.svg",
+  "licence": "Public domain",
+  "author": "User:Hogweard",
+  "wikidata": "Q23157",
+  "via": "Natural Earth"
+ },
+ "gbE07000071": {
+  "name": "Colchester, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/0c60e90492d65d0e.webp",
+  "w": 500,
+  "h": 345,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Colchester.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Burjkh",
+  "wikidata": "Q184163",
+  "via": "Wikidata, its town"
+ },
+ "gbE07000123": {
+  "name": "Preston, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/bcfa9b6f51bb4870.webp",
+  "w": 500,
+  "h": 300,
+  "commons": "https://commons.wikimedia.org/wiki/File:Preston_town_flag.svg",
+  "licence": "Public domain",
+  "author": "The Flag Institute",
+  "wikidata": "Q184090",
+  "via": "Wikidata, its town"
+ },
+ "gbE07000138": {
+  "name": "Lincoln, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/0e7a4db531904e81.webp",
+  "w": 500,
+  "h": 295,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lincoln.svg",
+  "licence": "CC0",
+  "author": "JimmyGuano",
+  "wikidata": "Q180057",
+  "via": "Wikidata, its town"
+ },
+ "gbE07000240": {
+  "name": "St Albans, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/884930ab551b7c28.webp",
+  "w": 500,
+  "h": 300,
+  "commons": "https://commons.wikimedia.org/wiki/File:FlagOfStAlbans-PS01.svg",
+  "licence": "CC BY-SA 3.0",
+  "author": "Przemysław Sakrajda",
+  "wikidata": "Q6226",
+  "via": "Wikidata, its town"
+ },
+ "gbE08000025": {
+  "name": "Birmingham, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/a37c2a945a39461d.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Birmingham,_United_Kingdom.svg",
+  "licence": "Public domain",
+  "author": "User:Hogweard",
+  "wikidata": "Q2256",
+  "via": "Natural Earth"
+ },
+ "gbE08000026": {
+  "name": "Coventry, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/7949929744d43ebb.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:Coventry_city_flag.svg",
+  "licence": "Public domain",
+  "author": "Hogweard",
+  "wikidata": "Q6225",
+  "via": "Natural Earth"
+ },
+ "gbE09000012": {
+  "name": "Hackney, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/d2f1ba30b252c54e.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_London_Borough_of_Hackney.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Burjkh",
+  "wikidata": "Q205679",
+  "via": "GSS code"
+ },
+ "gbE09000014": {
+  "name": "Haringey, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/074119b1d67475fe.webp",
+  "w": 960,
+  "h": 640,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_London_Borough_of_Haringey.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Burjkh",
+  "wikidata": "Q213560",
+  "via": "GSS code"
+ },
+ "gbE09000016": {
+  "name": "Havering, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/a2a98fd2966101c9.webp",
+  "w": 960,
+  "h": 480,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_London_Borough_of_Havering.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Burjkh",
+  "wikidata": "Q215038",
+  "via": "GSS code"
+ },
+ "gbE09000019": {
+  "name": "Islington, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/12fc059ed799d99c.webp",
+  "w": 960,
+  "h": 480,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_London_Borough_of_Islington.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Burjkh",
+  "wikidata": "Q205817",
+  "via": "GSS code"
+ },
+ "gbE09000021": {
+  "name": "Kingston upon Thames, England",
+  "kind": "gb-district",
+  "file": "flagmap/f/621273c93992a333.webp",
+  "w": 960,
+  "h": 480,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_London_Borough_of_Kingston-upon-Thames.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Burjkh",
+  "wikidata": "Q32508",
+  "via": "GSS code"
+ },
+ "gbN09000003": {
+  "name": "Belfast, Northern Ireland",
+  "kind": "gb-district",
+  "file": "flags/wm/flag-of-belfast.svg",
+  "w": 500,
+  "h": 300,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Belfast.svg",
+  "licence": "Public domain",
+  "author": "CityOfBelfastFlag.PNG : The College of Arms / The Flag…",
+  "wikidata": "Q10686",
+  "via": "Wikidata, its town"
+ },
+ "gbS12000006": {
+  "name": "Dumfries and Galloway, Scotland",
+  "kind": "gb-district",
+  "file": "cf/48a97f6a11c596ed.svg",
+  "w": 360,
+  "h": 240,
+  "commons": "https://commons.wikimedia.org/wiki/File:Dumfries_and_galloway_flag.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Danhojo",
+  "via": "app"
+ },
+ "gbS12000010": {
+  "name": "East Lothian, Scotland",
+  "kind": "gb-district",
+  "file": "cf/37889acea76c74c9.svg",
+  "w": 900,
+  "h": 540,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_East_Lothian.svg",
+  "licence": "Public domain",
+  "author": "Hogweard",
+  "via": "app"
+ },
+ "gbS12000013": {
+  "name": "Na h-Eileanan Siar, Scotland",
+  "kind": "gb-district",
+  "file": "cf/7c8a9781e5b47e83.svg",
+  "w": 900,
+  "h": 600,
+  "commons": "https://commons.wikimedia.org/wiki/File:Western_Isles_Council_Flag.svg",
+  "licence": "CC BY-SA 3.0",
+  "author": "Leonardo Piccioni de Almeida",
+  "wikidata": "Q3778400",
+  "via": "GSS code"
+ },
+ "gbS12000023": {
+  "name": "Orkney Islands, Scotland",
+  "kind": "gb-district",
+  "file": "cf/e780e24c000a4d8e.svg",
+  "w": 1100,
+  "h": 800,
+  "commons": "https://commons.wikimedia.org/wiki/File:2007_Flag_of_Orkney.svg",
+  "licence": "Public domain",
+  "author": "Rab Knight from en.wikipedia",
+  "wikidata": "Q100166",
+  "via": "GSS code"
+ },
+ "gbS12000027": {
+  "name": "Shetland Islands, Scotland",
+  "kind": "gb-district",
   "file": "flags/wm/flag-of-shetland.svg",
   "w": 6000,
   "h": 4000,
   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Shetland.svg",
   "licence": "Public domain",
   "wikidata": "Q47134",
-  "via": "Wikidata"
+  "via": "GSS code"
+ },
+ "gbS12000030": {
+  "name": "Stirling, Scotland",
+  "kind": "gb-district",
+  "file": "cf/5c2ef50e3aa2c568.svg",
+  "w": 1000,
+  "h": 600,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stirling.svg",
+  "licence": "CC0",
+  "author": "Lommes",
+  "wikidata": "Q182923",
+  "via": "Wikidata, its town"
+ },
+ "gbS12000033": {
+  "name": "Aberdeen City, Scotland",
+  "kind": "gb-district",
+  "file": "flagmap/f/2ccaaecdbca046e2.webp",
+  "w": 960,
+  "h": 574,
+  "commons": "https://commons.wikimedia.org/wiki/File:City_Flag_of_Aberdeen.svg",
+  "licence": "CC0",
+  "author": "JimmyGuano",
+  "wikidata": "Q36405",
+  "via": "Natural Earth"
+ },
+ "gbS12000034": {
+  "name": "Aberdeenshire, Scotland",
+  "kind": "gb-district",
+  "file": "flags/wm/flag-of-aberdeenshire.svg",
+  "w": 3000,
+  "h": 1800,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Aberdeenshire.svg",
+  "licence": "Public domain",
+  "author": "Hogweard",
+  "via": "app"
+ },
+ "gbS12000036": {
+  "name": "City of Edinburgh, Scotland",
+  "kind": "gb-district",
+  "file": "cf/61f59e0167ae9faa.svg",
+  "w": 426,
+  "h": 255,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Edinburgh.svg",
+  "licence": "CC BY-SA 2.5",
+  "author": "Nik Naks talk - gallery - wikipedia",
+  "wikidata": "Q23436",
+  "via": "Natural Earth"
+ },
+ "gbS12000041": {
+  "name": "Angus, Scotland",
+  "kind": "gb-district",
+  "file": "flagmap/f/ffe57039fc59b3b4.webp",
+  "w": 960,
+  "h": 576,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Angus.png",
+  "licence": "CC BY-SA 3.0",
+  "author": "Héraldique_meuble_Quintefeuille.svg : Bruno Vallette…",
+  "wikidata": "Q202177",
+  "via": "GSS code"
+ },
+ "gbS12000042": {
+  "name": "Dundee City, Scotland",
+  "kind": "gb-district",
+  "file": "flagmap/f/4a02af00a4267979.webp",
+  "w": 960,
+  "h": 567,
+  "commons": "https://commons.wikimedia.org/wiki/File:Dundee_City_Flag.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Clydiee",
+  "wikidata": "Q123709",
+  "via": "Natural Earth"
+ },
+ "gbS12000049": {
+  "name": "Glasgow City, Scotland",
+  "kind": "gb-district",
+  "file": "flags/wm/flag-of-glasgow.svg",
+  "w": 600,
+  "h": 360,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Glasgow.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "TilmannR",
+  "wikidata": "Q55934339",
+  "via": "GSS code"
+ },
+ "gbW06000001": {
+  "name": "Isle of Anglesey, Wales",
+  "kind": "gb-district",
+  "file": "cf/daa020b39b973afe.svg",
+  "w": 300,
+  "h": 180,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Anglesey.svg",
+  "licence": "Public domain",
+  "author": "The Flag Institute",
+  "wikidata": "Q168159",
+  "via": "GSS code"
+ },
+ "gbW06000002": {
+  "name": "Gwynedd, Wales",
+  "kind": "gb-district",
+  "file": "flags/wm/flag-of-gwynedd.svg",
+  "w": 500,
+  "h": 500,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Gwynedd.svg",
+  "licence": "CC BY-SA 2.5",
+  "author": "Oren neu dag",
+  "via": "app"
+ },
+ "gbW06000005": {
+  "name": "Flintshire, Wales",
+  "kind": "gb-district",
+  "file": "cf/c6aa243bc55b2667.svg",
+  "w": 1000,
+  "h": 600,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Flintshire.svg",
+  "licence": "Public domain",
+  "author": "Hogweard",
+  "via": "app"
+ },
+ "gbW06000008": {
+  "name": "Ceredigion, Wales",
+  "kind": "gb-district",
+  "file": "cf/300d641d2dc7543b.svg",
+  "w": 720,
+  "h": 450,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ceredigion.svg",
+  "licence": "CC BY-SA 3.0",
+  "author": "AlexD",
+  "wikidata": "Q217829",
+  "via": "GSS code"
+ },
+ "gbW06000009": {
+  "name": "Pembrokeshire, Wales",
+  "kind": "gb-district",
+  "file": "cf/4152e95bc818447c.svg",
+  "w": 426,
+  "h": 257,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pembrokeshire.svg",
+  "licence": "CC0",
+  "author": "Peter Stock. Vectorized by Magasjukur2",
+  "wikidata": "Q213361",
+  "via": "GSS code"
+ },
+ "gbW06000015": {
+  "name": "Cardiff, Wales",
+  "kind": "gb-district",
+  "file": "flags/wm/flag-of-cardiff.svg",
+  "w": 426,
+  "h": 256,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cardiff.svg",
+  "licence": "Public domain",
+  "author": "City_of_Cardiff_flag.png : The College of Arms / The Flag…",
+  "wikidata": "Q10690",
+  "via": "Natural Earth"
+ },
+ "gbW06000021": {
+  "name": "Monmouthshire, Wales",
+  "kind": "gb-district",
+  "file": "cf/82fb7b793aa9db4a.svg",
+  "w": 500,
+  "h": 300,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Monmouthshire.svg",
+  "licence": "CC BY-SA 3.0",
+  "author": "NikNaks",
+  "via": "app"
+ },
+ "gbW06000023": {
+  "name": "Powys, Wales",
+  "kind": "gb-district",
+  "file": "flags/wm/flag-of-powys.svg",
+  "w": 720,
+  "h": 450,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Powys.svg",
+  "licence": "CC BY-SA 3.0",
+  "author": "AlexD",
+  "via": "app"
  },
  "gd": {
   "name": "Grenada",

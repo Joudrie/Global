@@ -99,6 +99,7 @@ import polylabel from 'polylabel'
 import { ROOT, CACHE, MANIFEST, GEO_DIR, TOWN_STATES, STATE_FIPS, NE, usTownCounties, censusFile, statcanFeatures, naturalEarth, ibgeStates, ibgeMesh, ibgeMunicipalities, cbsLayer, swissTerritories, hdxFile, japanFiles, readShapefile, python, imageSize } from './common.mjs'
 import { flagPlacement, flagPatches, landmassGroups, licenceOf, equalEarth, ringBox, placeName } from './match.mjs'
 import { UNITS, NATIONAL, worldAdmin1, RENAMED, APP_CODE } from './world.mjs'
+import { ukLevels } from './uk.mjs'
 
 const r4 = v => Math.round(v * 1e4) / 1e4
 async function readShp(base) {
@@ -287,7 +288,7 @@ function place(topo, obj, flagOf) {
 // as fits); small countries and islands keep their own, finer detail
 // (`floor`), the Pacific's too. A Japanese prefecture has up to 179
 // municipalities (Hokkaidō) and many islands.
-const BUDGET = { 'countries.json': 478, 'a1/us.json': 330, 'a1/ca.json': 330, 'a1/ru.json': 330, 'a1/jp.json': 330, a1: 240, a2: 240, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100, 'br/m': 400, 'nl/m': 240, 'ch/m': 240, 'jp/m': 300 }
+const BUDGET = { 'countries.json': 478, 'a1/us.json': 330, 'a1/ca.json': 330, 'a1/ru.json': 330, 'a1/jp.json': 330, a1: 240, a2: 240, c: 240, t: 58, 'ca/d': 240, 'ca/s': 100, 'br/m': 400, 'nl/m': 240, 'ch/m': 240, 'jp/m': 300, 'gb/c': 240, 'gb/d': 240 }
 /** finish(build(…)) at the most detail that fits the budget, giving up at a
  *  third of the detail (a sixth with `maxTries` 8), `step` less each try.
  *  `floor`: keep small areas in proportion to their own size (the first two
@@ -349,6 +350,28 @@ const flagById = new Map()
 const sizes = {}
 const counts = {}
 const byId = (a, b) => a.properties.id.localeCompare(b.properties.id)
+
+// ── the United Kingdom: its nations, counties and districts (uk.mjs) ─────────
+const uk = await ukLevels({ project, node, hosted })
+for (const list of [...uk.counties.values(), ...uk.districts.values()]) for (const n of list) if (n.flag) flagById.set(n.id, n.flag)
+for (const n of uk.nations) if (n.flag) flagById.set(n.id, n.flag)
+// FLAGMAP_ONLY=gb: only the UK's levels are written again (a1/gb, gb/); every
+// other file stays as it is (the UK's outline on the first level is Natural
+// Earth's, which uk.py fits its levels to).
+if (process.env.FLAGMAP_ONLY === 'gb') {
+  fs.rmSync(path.join(GEO_DIR, 'gb'), { recursive: true, force: true })
+  for (const f of fs.existsSync(path.join(GEO_DIR, 'a2')) ? fs.readdirSync(path.join(GEO_DIR, 'a2')) : []) if (/^GB-/.test(f)) fs.rmSync(path.join(GEO_DIR, 'a2', f))
+  sizes['a1/gb.json'] = write('a1/gb.json', fitted(BUDGET.a1, uk.nations.map(n => n.feature), 1.5, patchesOf(uk.nations), p => flagById.get(p.id) ?? null, { floor: true }))
+  writeLevel('UK counties and council areas', 'gb/c', uk.counties, 0.8)
+  writeLevel('English districts', 'gb/d', uk.districts, 0.8)
+  console.log(`a1/gb.json ${(sizes['a1/gb.json'] / 1024).toFixed(1)} KB`)
+  for (const [name, pre] of [['UK counties and council areas', 'gb/c/'], ['English districts', 'gb/d/']]) {
+    const v = Object.entries(sizes).filter(([k]) => k.startsWith(pre)).map(([, b]) => b)
+    const c = counts[name]
+    console.log(`${name}: ${v.length} files, ${(v.reduce((a, b) => a + b, 0) / 1024).toFixed(1)} KB (largest ${(Math.max(...v) / 1024).toFixed(1)} KB); ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
+  }
+  process.exit(0)
+}
 
 // ── the United States: counties, and their towns and cities ─────────────────
 // Read first, then written: a county's file needs its towns (its patches).
@@ -645,6 +668,7 @@ divisionsByUnit.set('ch', conformed('ch-cantons').map(f => {
 }).sort((a, b) => byId(a.feature, b.feature)))
 // Japan: its 47 prefectures (the union of their MLIT municipalities), flagged
 // through Natural Earth's items, found by ISO code, each a tap away from its municipalities.
+divisionsByUnit.set('gb', uk.nations) // (uk.mjs: its nations, from the ONS's districts)
 divisionsByUnit.set('jp', japan('prefectures').map(f => {
   const pref = f.properties.pref
   const id = `JP-${pref}`
@@ -819,6 +843,8 @@ writeLevel('regions\' divisions', 'a2', regionKids, 0.9)
 writeLevel('Dutch municipalities', 'nl/m', nlMunicipalitiesOf, 0.8)
 writeLevel('Swiss municipalities', 'ch/m', new Map([...chMunicipalitiesOf].filter(([, l]) => l.length > 1)), 0.8)
 writeLevel('Japanese municipalities', 'jp/m', jpMunicipalitiesOf, 0.8, true)
+writeLevel('UK counties and council areas', 'gb/c', uk.counties, 0.8)
+writeLevel('English districts', 'gb/d', uk.districts, 0.8)
 
 const total = Object.values(sizes).reduce((a, b) => a + b, 0)
 const kb = n => `${(n / 1024).toFixed(1)} KB`
@@ -830,7 +856,8 @@ for (const [unit, list] of divisionsByUnit) {
   console.log(`  ${unit}: ${list.length} divisions, ${flags} with a flag`)
 }
 for (const [name, pre] of [['counties', 'c/'], ['towns', 't/'], ['census divisions', 'ca/d/'], ['census subdivisions', 'ca/s/'], ['Brazilian municipalities', 'br/m/'],
-  ['regions\' divisions', 'a2/'], ['Dutch municipalities', 'nl/m/'], ['Swiss municipalities', 'ch/m/'], ['Japanese municipalities', 'jp/m/']]) {
+  ['regions\' divisions', 'a2/'], ['Dutch municipalities', 'nl/m/'], ['Swiss municipalities', 'ch/m/'], ['Japanese municipalities', 'jp/m/'],
+  ['UK counties and council areas', 'gb/c/'], ['English districts', 'gb/d/']]) {
   const c = counts[name]
   console.log(`${name}: ${group(pre)}; ${c.flags} of ${c.areas} with a flag; ${c.patches} flagged areas below showing through`)
 }
