@@ -84,6 +84,7 @@ export const EXCLUDED_FILES = new Set([
   'Bedford Minutemen Flag (1775).svg',             // the Revolutionary War standard, not the town's flag
   'US Sons OfLiberty 9Stripes Flag.svg',           // not a place's flag
   'Flag of Acadia.svg',                            // Madawaska's P41: the Acadian people's flag, not the town's
+  'TownOfVegreville.png',                          // Vegreville's French article's "drapeau": the town's wordmark
 ])
 export const usableFile = file => !!file && !EXCLUDED_FILES.has(file) && !NOT_A_FLAG.test(file)
 /** Areas whose Wikidata item gives another place's flag (two areas sharing one
@@ -200,6 +201,138 @@ export function matchStatcan(code, by) {
   return m ? { ...m, via: 'SGC' } : null
 }
 
+/** Canada's Wikipedia infobox flags (canada.mjs → wikipediaRows: { item, id,
+ *  file, lang }) → Map(Statistics Canada code → rows). */
+export function indexWikipedia(rows) {
+  const out = new Map()
+  for (const r of rows) {
+    const key = sgcKey(r.id)
+    if (!key || !usableFile(r.file)) continue
+    if (!out.has(key)) out.set(key, [])
+    out.get(key).push(r)
+  }
+  return out
+}
+
+/** A Canadian census division or subdivision with no flag on Wikidata → the
+ *  flag its own item's Wikipedia article shows, or null. Only when there's no
+ *  doubt: one item carries the code; and where its English and French articles
+ *  show different files, both are kept (`alts`) for resolveAlts to pick the one
+ *  that's on Commons under a free licence, if only one is. */
+export function matchStatcanWikipedia(code, wiki) {
+  const rows = wiki.get(sgcKey(code)) ?? []
+  if (new Set(rows.map(r => r.item)).size !== 1) return null
+  const langsOf = new Map()
+  for (const r of [...rows].sort((a, b) => a.lang.localeCompare(b.lang))) langsOf.set(r.file, [...(langsOf.get(r.file) ?? []), r.lang])
+  const [[file, langs], ...rest] = [...langsOf]
+  const m = { item: rows[0].item, file, via: `Wikipedia (${langs.join(', ')})` }
+  return rest.length ? { ...m, alts: rest.map(([f, l]) => ({ file: f, via: `Wikipedia (${l.join(', ')})` })) } : m
+}
+
+/** Wanted flags with `alts` (matchStatcanWikipedia) → each takes the one of its
+ *  files that `ok` (on Commons, freely licensed) accepts, if exactly one is;
+ *  else it's dropped. The rest pass as they are. */
+export function resolveAlts(wanted, ok) {
+  const out = []
+  for (const { alts, ...w } of wanted) {
+    if (!alts) { out.push(w); continue }
+    const good = [{ file: w.file, via: w.via }, ...alts].filter(c => ok(c.file))
+    if (good.length === 1) out.push({ ...w, ...good[0] })
+  }
+  return out
+}
+
+// The provinces' and territories' names and abbreviations, as file names write them.
+const PROVINCE_NAMES = {
+  10: ['Newfoundland and Labrador', 'Newfoundland', 'NL', 'NFLD'], 11: ['Prince Edward Island', 'PEI', 'P.E.I.', 'PE'], 12: ['Nova Scotia', 'NS', 'N.S.'],
+  13: ['New Brunswick', 'Nouveau-Brunswick', 'NB', 'N.B.'], 24: ['Quebec', 'Québec', 'QC'], 35: ['Ontario', 'ON', 'Ont.'], 46: ['Manitoba', 'MB', 'Man.'],
+  47: ['Saskatchewan', 'SK', 'Sask.'], 48: ['Alberta', 'AB', 'Alta.'], 59: ['British Columbia', 'BC', 'B.C.'], 60: ['Yukon', 'YT'],
+  61: ['Northwest Territories', 'NT', 'NWT', 'N.W.T.'], 62: ['Nunavut', 'NU'],
+}
+const reEscape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** A municipal flag's file name → the place it names, or '' unless it's
+ *  plainly that place's flag of today: "Flag of Whistler.svg", "Flag of
+ *  Coronach, Saskatchewan.png", "Drapeau de Sainte-Agathe-des-Monts.png",
+ *  "Kindersley SK Flag.svg". A former or variant flag ("(1967–2004)", "2",
+ *  "version"), a photo ("flying"; any JPEG) or anything else is ''. `pr`: the province's code. */
+export function flagFileName(file, pr) {
+  const m = String(file).match(/^(.+)\.(svg|png|gif)$/i) // (a JPEG among them is mostly a photo of one)
+  if (!m || !usableFile(file)) return ''
+  const stem = m[1].trim()
+  if (/\d|\(|version|variant|old|former|ancien|flying|wave|photo|logo|coat|arms|seal|crest/i.test(stem)) return ''
+  const prov = `(?:,?\\s+(?:${[...PROVINCE_NAMES[pr] ?? [], 'Canada'].map(reEscape).join('|')}))*`
+  const t = stem.match(new RegExp(`^(?:Flag of(?: the)?|Drapeau (?:de(?: la)?|du|d'))\\s+(.+?)${prov}$`, 'i'))
+    ?? stem.match(new RegExp(`^(.+?)${prov},?\\s+(?:flag|drapeau)$`, 'i'))
+  return t ? t[1].replace(/\s+/g, ' ').trim() : ''
+}
+
+// Census subdivisions that aren't municipalities (Indian reserves and
+// settlements, unorganized areas, regional districts' electoral areas, Prince
+// Edward Island's lots, Quebec's Cree, Naskapi and Inuit lands): never matched by name.
+const NOT_MUNICIPAL = new Set(['IRI', 'S-É', 'SÉ', 'NO', 'SNO', 'RDA', 'LOT', 'TI', 'TK', 'VK', 'VN', 'NV', 'IGD', 'LGD'])
+const nameKey = s => String(s ?? '').normalize('NFC').replace(/[’`]/g, "'").toLowerCase()
+
+/** The provinces' category files ([{ file, pr }], canada.mjs → commonsCategoryFiles)
+ *  → Map(CSDUID → file): each file whose name names exactly one municipality
+ *  of its province (by its 2016 name), and only where no other file names it. */
+export function matchStatcanNames(files, subdivisions) {
+  const byName = new Map()
+  for (const s of subdivisions) {
+    if (NOT_MUNICIPAL.has(s.CSDTYPE)) continue
+    const k = `${s.PRUID ?? s.CSDUID.slice(0, 2)}|${nameKey(s.CSDNAME)}`
+    byName.set(k, [...(byName.get(k) ?? []), s.CSDUID])
+  }
+  const found = new Map() // CSDUID → Set of files
+  for (const { file, pr } of files) {
+    const name = flagFileName(file, pr)
+    const ids = name ? byName.get(`${pr}|${nameKey(name)}`) : null
+    if (ids?.length === 1) found.set(ids[0], (found.get(ids[0]) ?? new Set()).add(file))
+  }
+  return new Map([...found].filter(([, f]) => f.size === 1).map(([id, f]) => [id, [...f][0]]))
+}
+
+/** Canada's census divisions and subdivisions (Statistics Canada's fields:
+ *  CDUID and CDNAME, CSDUID and CSDNAME) → the flags they take: { geoid, name,
+ *  kind, item, file, via }.
+ *   1. Wikidata's flag (P41) of the item with the area's code (matchStatcan);
+ *   2. else the flag the article of the item with the code shows
+ *      (matchStatcanWikipedia; its English and French articles' files, when
+ *      they differ, both as candidates for resolveAlts), unless the same file
+ *      has turned up for a differently named place (then neither is sure, and
+ *      the article's goes without);
+ *      Failing both, a subdivision takes the file of Commons' municipal flags
+ *      that names it (`named`: matchStatcanNames), on the same terms;
+ *   3. a division that is a single subdivision (Toronto, Ottawa): the two are
+ *      one area, so a subdivision with no flag of its own takes its division's. */
+export function canadaWanted(by, wiki, divisions, subdivisions, named = new Map()) {
+  const out = [], fromWiki = []
+  for (const [list, kind, code, name] of [[divisions, 'division', 'CDUID', 'CDNAME'], [subdivisions, 'subdivision', 'CSDUID', 'CSDNAME']]) {
+    for (const p of [...list].sort((a, b) => a[code].localeCompare(b[code]))) {
+      const m = matchStatcan(p[code], by)
+      if (m) { out.push({ geoid: 'ca' + p[code], name: p[name], kind, ...m }); continue }
+      const w = matchStatcanWikipedia(p[code], wiki)
+      if (w) { fromWiki.push({ geoid: 'ca' + p[code], name: p[name], kind, ...w }); continue }
+      const file = kind === 'subdivision' && named.get(p[code])
+      if (file) fromWiki.push({ geoid: 'ca' + p[code], name: p[name], kind, file, via: 'Commons, by name' })
+    }
+  }
+  const names = new Map()
+  const filesOf = w => [w.file, ...(w.alts ?? []).map(a => a.file)]
+  for (const w of [...out, ...fromWiki]) for (const f of filesOf(w)) names.set(f, (names.get(f) ?? new Set()).add(w.name))
+  out.push(...fromWiki.filter(w => filesOf(w).every(f => names.get(f).size === 1)))
+  const subsOf = new Map()
+  for (const s of subdivisions) subsOf.set(s.CDUID ?? s.CSDUID.slice(0, 4), [...(subsOf.get(s.CDUID ?? s.CSDUID.slice(0, 4)) ?? []), s])
+  for (const [cd, subs] of [...subsOf].sort(([a], [b]) => a.localeCompare(b))) {
+    const d = out.find(w => w.geoid === 'ca' + cd)
+    const s = subs.length === 1 ? subs[0] : null
+    if (d && s && !out.some(w => w.geoid === 'ca' + s.CSDUID)) {
+      const alts = d.alts?.map(a => ({ ...a, via: `${a.via}, its census division` }))
+      out.push({ geoid: 'ca' + s.CSDUID, name: s.CSDNAME, kind: 'subdivision', item: d.item, file: d.file, via: `${d.via}, its census division`, ...(alts ? { alts } : {}) })
+    }
+  }
+  return out
+}
+
 /** A first-level division by its Natural Earth `wikidataid` → { item, file, via } or null.
  *  `not`: items never to take a flag from (the division's own country: Natural
  *  Earth sometimes gives a division its country's item). */
@@ -220,6 +353,45 @@ export function matchIbge(code, by) {
 export function matchIso(code, by) {
   const m = agree(by.iso.get(isoKey(code)))
   return m ? { ...m, via: 'ISO 3166-2' } : null
+}
+
+/** A Wikipedia article's infobox flag (canada.mjs): the file its first
+ *  infobox gives as the place's flag (English `image_flag` or `flag_image`,
+ *  French `drapeau`), or ''. Never another of the infobox's images: a file
+ *  whose name says coat of arms, seal, logo or the like is refused, and so is
+ *  anything not a picture file. */
+export function infoboxFlag(wikitext, lang) {
+  const text = String(wikitext ?? '').replace(/<!--[\s\S]*?-->/g, '')
+  const start = text.search(/\{\{\s*(Infobox|Ficha|Boîte)\b/i)
+  if (start < 0) return ''
+  // The infobox's own parameters: split at its top-level pipes.
+  const params = []
+  let depth = 0, cur = ''
+  for (let i = start; i < text.length; i++) {
+    const two = text.slice(i, i + 2)
+    if (two === '{{' || two === '[[') { depth++; cur += two; i++; continue }
+    if (two === '}}' || two === ']]') {
+      depth--; i++
+      if (depth === 0) { params.push(cur); break }
+      cur += two; continue
+    }
+    if (text[i] === '|' && depth === 1) { params.push(cur); cur = ''; continue }
+    cur += text[i]
+  }
+  const names = lang === 'fr' ? ['drapeau'] : ['image_flag', 'flag_image']
+  for (const p of params.slice(1)) {
+    const m = p.match(/^\s*([^=]+?)\s*=([\s\S]*)$/)
+    if (!m || !names.includes(m[1].trim().toLowerCase().replace(/ /g, '_'))) continue
+    let v = m[2].trim()
+    const link = v.match(/\[\[\s*(?:File|Image|Fichier)\s*:\s*([^|\]]+)/i)
+    if (link) v = link[1]
+    else if (/[[\]{}|<>]/.test(v)) continue
+    v = v.replace(/^(File|Image|Fichier)\s*:\s*/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim()
+    if (!/\.(svg|png|jpe?g|gif|tiff?)$/i.test(v)) continue
+    if (/coat|arms|armoiries|blason|[ée]cu(sson)?\b|seal|sceau|logo|crest|embl[eè]me?|wordmark|badge|insignia|signature/i.test(v)) continue
+    return v[0].toUpperCase() + v.slice(1)
+  }
+  return ''
 }
 
 /** A Dutch municipality by its CBS code → { item, file, via } or null. */
