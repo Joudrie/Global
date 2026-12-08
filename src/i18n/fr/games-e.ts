@@ -452,18 +452,16 @@ const part: PackPart = {
     // « millions »: M, as French infographics write it ("2,1 M").
     "{n} million": "{n} M",
 
-    // Local flags (CodexLocalFlags, test site only): the US entry's "Regional flags" drill-down.
-    // County and town names stay as the Census writes them.
-    "Regional flags": "Drapeaux régionaux",
-    "{states} · {place}: {counties}, {towns}": "{states} · {place}\u00a0: {counties}, {towns}",
-    "{n} states and D.C.": { one: "{n}\u00a0État et D.C.", other: "{n}\u00a0États et D.C." },
-    "{n} counties": { one: "{n}\u00a0comté", other: "{n}\u00a0comtés" },
-    "{n} towns": { one: "{n}\u00a0commune", other: "{n}\u00a0communes" },
+    // Counties & Towns (CodexTowns, test site only): Flag Map's places below the countries, in the Codex.
+    // The places keep the names Flag Map gives them (src/flagmap/names.ts).
+    "Counties & Towns": "Comtés et communes",
+    "{n} flags of counties, municipalities and towns · by country": "{n} drapeaux de comtés, communes et villes · par pays",
+    "{n} places": { one: "{n}\u00a0lieu", other: "{n}\u00a0lieux" },
+    "From Flag Map: every place it goes down to. Places with a flag come first; those without one follow.":
+      "D’après la Carte des drapeaux\u00a0: tous les lieux jusqu’où elle descend. D’abord ceux qui ont un drapeau, puis ceux qui n’en ont pas.",
+    "Counties & towns · {n}": "Comtés et communes · {n}",
+    "Type more of the name to see the other {n}.": "Tape plus de lettres du nom pour voir les {n}\u00a0autres.",
     "These flags couldn’t load. Check your connection.": "Impossible de charger ces drapeaux. Vérifie ta connexion.",
-    "Filter by name…": "Filtrer par nom…",
-    "Filter by name": "Filtrer par nom",
-    "{n} town flags": { one: "{n}\u00a0drapeau communal", other: "{n}\u00a0drapeaux communaux" },
-    "+ {n} without a flag on record": "+\u00a0{n} sans drapeau connu",
     "Show on Flag Map": "Voir sur la Carte des drapeaux",
 
     // ── Quest log, the achievement toast and the achievements (data/achievements.ts) ──

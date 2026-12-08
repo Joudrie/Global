@@ -21,3 +21,9 @@ export const CODEX_COUNTS = {
   /** Former U.S. state flags (formerStateFlags.ts FORMER_STATE_FLAGS). */
   formerStates: 41,
 }
+
+/** Counties & Towns (test site only: src/features.ts → LOCAL_FLAGS_TEST; not a
+ *  flashcard deck): Flag Map's places below the countries' first levels, and
+ *  how many have a flag (scripts/flagmap/codex.mjs → deeperCounts; checked by
+ *  scripts/flagmap.test.mjs). */
+export const LOCAL_COUNTS = { places: 20683, flags: 8478 }

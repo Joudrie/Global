@@ -505,7 +505,7 @@ test('answer buttons say right or wrong in words and marks, not in colour alone'
   }
 })
 
-const CODEX_FILES = ['CodexScreen.tsx', 'CodexCountry.tsx', 'CodexArms.tsx', 'CodexCities.tsx', 'CodexHistory.tsx']
+const CODEX_FILES = ['CodexScreen.tsx', 'CodexCountry.tsx', 'CodexArms.tsx', 'CodexCities.tsx', 'CodexHistory.tsx', 'CodexTowns.tsx']
 test('Codex: section headings wrap their toggles (<h3><button aria-expanded>), never sit inside a button', () => {
   // A heading inside a button is no heading to a screen reader (a button's
   // contents are flattened), so the sections couldn't be reached by heading.
@@ -523,8 +523,9 @@ test('Codex: section headings wrap their toggles (<h3><button aria-expanded>), n
     assert.match(fn, new RegExp(`return \\(\\n\\s*<${h} style=\\{\\{ margin: 0 \\}\\}>\\n\\s*<button onClick=\\{onToggle\\} aria-expanded=\\{open\\}`), name)
   }
   // Every Beyond-countries section uses it: Identity (Pride, Separatist, Civic,
-  // Micronations…), Cities, Signal, the galleries, Coats of arms, former state flags.
-  assert.equal(codex.match(/<SectionToggle /g)?.length, 6)
+  // Micronations…), Cities, Signal, the galleries, Coats of arms, former state flags,
+  // Counties & Towns (test site only).
+  assert.equal(codex.match(/<SectionToggle /g)?.length, 7)
   assert.match(codex, /<h3 style=\{\{ margin: 0 \}\}>\n\s*<button\n\s*onClick=\{\(\) => toggleRegion\(region\)\}\n\s*aria-expanded=\{isExpanded\}/, 'the country regions too')
   const country = read('src/components/CodexCountry.tsx')
   assert.match(country, /<h4 style=\{\{ margin: 0 \}\}>\n\s*<button\n\s*onClick=\{onToggle\}\n\s*aria-expanded=\{open\}/, "a country's parts (PartToggle)")

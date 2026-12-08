@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
 import { FLAGS } from '../data/flags'
 import { CAPITALS } from '../data/capitals'
-import { CODEX_COUNTS } from '../data/codexCounts'
+import { CODEX_COUNTS, LOCAL_COUNTS } from '../data/codexCounts'
+import { LOCAL_FLAGS_TEST } from '../features'
 import type { GRegion, GRow } from '../data/codexGalleries'
 import type { MegaFlag } from '../data/megaCodex'
 import type { CountryArms } from '../data/coatsOfArms'
@@ -22,7 +23,7 @@ import { t, num, lang } from '../i18n'
 import { tr } from '../i18n/react'
 import { armsKind } from '../utils/whoseArms'
 import { capitalName, nameOf } from '../i18n/places'
-import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History, Shuffle } from 'lucide-react'
+import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History, Shuffle, Signpost } from 'lucide-react'
 
 // The list opens on FLAGS alone. Everything else loads on demand, once: a
 // country's entry (its own chunk) when a region opens, a gallery's data when
@@ -60,6 +61,15 @@ const STATE_FLAGS = lazyData(() => import('../data/formerStateFlags'))
 // City flags (beta): continents, countries and cities, with their data, in one
 // chunk loaded when the section opens.
 const CitiesBrowser = lazy(() => import('./CodexCities'))
+// Counties & Towns (test site only: src/features.ts → LOCAL_FLAGS_TEST): Flag
+// Map's places below the countries, a level fetched as its row opens
+// (CodexTowns, flagmap/codexIndex.ts); search reads their names from a file
+// fetched when the reader first types.
+const LOCAL = LOCAL_FLAGS_TEST()
+const TownsBrowser = lazy(() => import('./CodexTowns'))
+const TownsResults = lazy(() => import('./CodexTowns').then(m => ({ default: m.TownsResults })))
+const TOWN_SEARCH = lazyData(() => import('../flagmap/codexIndex').then(m => m.loadSearch()))
+const TOWNS_COLOR = T.green
 
 // Etched line icon per continent — cartographer style, never emoji.
 const REGION_ICONS: Record<string, typeof Castle> = {
@@ -79,7 +89,7 @@ interface Props {
   /** Rendered inside the dashboard's Codex tab: no back button on the list
    *  view (the bottom tab bar is the navigation). */
   embedded?: boolean
-  /** Opens Flag Map (local flags' "Show on Flag Map", test site only: src/features.ts). */
+  /** Opens Flag Map (Counties & Towns' "Show on Flag Map", test site only: src/features.ts). */
   onOpenFlagMap?: () => void
 }
 
@@ -166,6 +176,9 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
   }, [q])
   const allFlags = useData(ALL_FLAGS, !!q)
   const otherFlags = useMemo(() => (allFlags ? otherFlagMatches(allFlags, q) : []), [allFlags, q])
+  // Counties and towns too, from two letters (test site only).
+  const townSearch = useData(TOWN_SEARCH, LOCAL && q.length >= 2)
+  const towns = useMemo(() => (townSearch && q.length >= 2 ? townSearch(q) : { hits: [], total: 0 }), [townSearch, q])
   // Fetch a country's entry once the reader is heading for one.
   useEffect(() => { if (expandedRegions.size || q || selectedCode) quietly(loadCountry()) }, [expandedRegions, q, selectedCode])
 
@@ -232,7 +245,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
       <div className={embedded ? 'px-5 pb-12' : 'flex-1 overflow-y-auto px-5 pb-12'}>
         {grouped.length === 0 ? (
           // Only when nothing at all matches; other flags may match below.
-          otherFlags.length === 0 && <div className="text-center py-12" style={{ color: T.muted }}>{t('No flags match “{q}”', { q: search.trim() })}</div>
+          otherFlags.length === 0 && towns.total === 0 && <div className="text-center py-12" style={{ color: T.muted }}>{t('No flags match “{q}”', { q: search.trim() })}</div>
         ) : (
           grouped.map(({ region, flags }) => {
             const isExpanded = isSearching || expandedRegions.has(region)
@@ -293,7 +306,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
                             <ChevronDown size={17} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
                               style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                           </button>
-                          {open && <Suspense fallback={null}><CountryDetail flag={f} onOpenFlagMap={onOpenFlagMap} /></Suspense>}
+                          {open && <Suspense fallback={null}><CountryDetail flag={f} /></Suspense>}
                         </div>
                       )
                     })}
@@ -306,6 +319,9 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
 
         {/* Universal search — every other matching flag, behind a divider (G1) */}
         {isSearching && <OtherFlagsResults matches={otherFlags} />}
+        {isSearching && towns.hits.length > 0 && (
+          <Suspense fallback={null}><TownsResults hits={towns.hits} total={towns.total} color={TOWNS_COLOR} onOpenFlagMap={onOpenFlagMap} /></Suspense>
+        )}
 
         {/* Soft divide: countries above, everything-else collections below */}
         {!isSearching && (
@@ -331,6 +347,8 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
         {!isSearching && <MicronationsCodexSection />}
         {/* Extinct states — the Commons "Flags of extinct states" gallery */}
         {!isSearching && <ExtinctStatesCodexSection />}
+        {/* Counties & Towns (test site only) — Flag Map's places below the countries, by country */}
+        {!isSearching && LOCAL && <TownsCodexSection onOpenFlagMap={onOpenFlagMap} />}
         {/* City flags (beta) — by continent and country; the U.S. under North America */}
         {!isSearching && <CityFlagsCodexSection />}
         {/* International organizations — UN, NATO, EU, AU, FIFA, IOC… */}
@@ -526,6 +544,22 @@ function CityFlagsCodexSection() {
       {open && (
         <Suspense fallback={<p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading city flags…')}</p>}>
           <CitiesBrowser color={color} />
+        </Suspense>
+      )}
+    </div>
+  )
+}
+
+// ── Counties & Towns (test site only): country → its first level → the next → towns ──
+function TownsCodexSection({ onOpenFlagMap }: { onOpenFlagMap?: () => void }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="mt-5" id="codex-towns">
+      <SectionToggle title={t('Counties & Towns')} icon={Signpost} color={TOWNS_COLOR}
+        blurb={t('{n} flags of counties, municipalities and towns · by country', { n: num(LOCAL_COUNTS.flags) })} open={open} onToggle={() => setOpen(o => !o)} />
+      {open && (
+        <Suspense fallback={<p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading…')}</p>}>
+          <TownsBrowser color={TOWNS_COLOR} onOpenFlagMap={onOpenFlagMap} />
         </Suspense>
       )}
     </div>

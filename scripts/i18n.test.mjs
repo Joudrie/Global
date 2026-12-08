@@ -208,6 +208,7 @@ const BATCH_D = [
   'src/components/Verified.tsx',
   'src/components/GiveGachaPulls.tsx',
   'src/components/FlagMapScreen.tsx',        // county and town names stay as the Census writes them
+  'src/flagmap/names.ts',                     // the places' names, Flag Map's and the Codex's
   'src/flagmap/engine.ts',                   // nothing shown: the screen names the areas
   'src/utils/flagStudio.ts',
   'src/utils/flagVariations.ts',
@@ -247,7 +248,7 @@ const BATCH_E = [
   'src/components/CodexHistory.tsx',
   'src/components/CodexCities.tsx',
   'src/components/CodexArms.tsx',
-  'src/components/CodexLocalFlags.tsx',         // test site only (src/features.ts); county and town names stay as the Census writes them
+  'src/components/CodexTowns.tsx',              // test site only (src/features.ts); places named as Flag Map names them (src/flagmap/names.ts)
   'src/components/MegaCodexScreen.tsx',
   'src/components/AchievementsScreen.tsx',
   'src/components/AchievementToast.tsx',

@@ -379,18 +379,16 @@ const part: PackPart = {
     "Population {n}": "Einwohner: {n}",
     "{n} million": "{n} Mio.",
 
-    // Local flags (CodexLocalFlags, test site only): the US entry's "Regional flags" drill-down.
-    // County and town names stay as the Census writes them.
-    "Regional flags": "Regionalflaggen",
-    "{states} · {place}: {counties}, {towns}": "{states} · {place}: {counties}, {towns}",
-    "{n} states and D.C.": { one: "{n} Bundesstaat und D.C.", other: "{n} Bundesstaaten und D.C." },
-    "{n} counties": { one: "{n} County", other: "{n} Countys" },
-    "{n} towns": { one: "{n} Gemeinde", other: "{n} Gemeinden" },
+    // Counties & Towns (CodexTowns, test site only): Flag Map's places below the countries, in the Codex.
+    // The places keep the names Flag Map gives them (src/flagmap/names.ts).
+    "Counties & Towns": "Kreise & Gemeinden",
+    "{n} flags of counties, municipalities and towns · by country": "{n} Flaggen von Kreisen, Gemeinden und Städten · nach Land",
+    "{n} places": { one: "{n} Ort", other: "{n} Orte" },
+    "From Flag Map: every place it goes down to. Places with a flag come first; those without one follow.":
+      "Aus der Flaggenkarte: jeder Ort, bis zu dem sie reicht. Orte mit Flagge stehen vorn, die ohne folgen danach.",
+    "Counties & towns · {n}": "Kreise & Gemeinden · {n}",
+    "Type more of the name to see the other {n}.": "Tippe mehr vom Namen, um die anderen {n} zu sehen.",
     "These flags couldn’t load. Check your connection.": "Die Flaggen ließen sich nicht laden. Prüf deine Verbindung.",
-    "Filter by name…": "Nach Namen filtern …",
-    "Filter by name": "Nach Namen filtern",
-    "{n} town flags": { one: "{n} Gemeindeflagge", other: "{n} Gemeindeflaggen" },
-    "+ {n} without a flag on record": "+ {n} ohne bekannte Flagge",
     "Show on Flag Map": "Auf der Flaggenkarte zeigen",
 
     // ── Quest log, the achievement toast and the achievements (data/achievements.ts) ──
