@@ -14,7 +14,8 @@
 # not a flag.
 #
 # Run by flags.mjs (italy.mjs → itCrop) through common.mjs's python(), with the
-# pinned Pillow and NumPy, after the downloads and webp.py:
+# pinned Pillow and NumPy, after the downloads and webp.py (portugal_crop.py
+# finds the cloth's rectangle):
 #   python italy_crop.py <in.json> <crops.json> <out.json>
 # <in.json>: [{ id, file, gonfalone }]: each comune's flag as flags.json has it,
 # a path under public/ ("flagmap/f/….webp"); `gonfalone`: its Commons file is
@@ -29,7 +30,12 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
+
+# The largest rectangle of cloth, and the mask with its holes filled: Portugal's, the same cut.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from portugal_crop import largest_rect, fill_holes  # noqa: E402
 
 QUALITY, METHOD = 82, 6  # as webp.py
 PUBLIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public')
@@ -37,36 +43,6 @@ KEEP = 0.92     # a cloth smaller than this share of the picture is cut out of i
 COCKADE = 0.2  # the cockade and its ribbons hang over the head of a gonfalone's cloth: this share of its height
 INSET = 0.02    # the cloth's shaded edges and the cords' shadows: this share of its size, all round
 WHITE = 0.7     # a cloth this much plain white round its middle, with arms in it, is the arms on white
-
-
-def largest_rect(m):
-    """The largest axis-aligned rectangle of True in a 2-D mask: (x0, y0, x1, y1), ends exclusive."""
-    h_, w_ = m.shape
-    h = np.zeros(w_, int)
-    best = (0, None)
-    for y in range(h_):
-        h = np.where(m[y], h + 1, 0)
-        st = []
-        for x in range(w_ + 1):
-            cur = int(h[x]) if x < w_ else 0
-            start = x
-            while st and st[-1][1] >= cur:
-                s, hh = st.pop()
-                if hh * (x - s) > best[0]:
-                    best = (hh * (x - s), (s, y - hh + 1, x, y + 1))
-                start = s
-            st.append((start, cur))
-    return best[1]
-
-
-def fill_holes(mask):
-    """The mask with every hole in it filled: what isn't ground reachable from the edge."""
-    m = Image.fromarray(np.where(mask, 255, 0).astype(np.uint8)).copy()
-    h, w = mask.shape
-    for x, y in [(x, 0) for x in range(w)] + [(x, h - 1) for x in range(w)] + [(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]:
-        if m.getpixel((x, y)) == 0:
-            ImageDraw.floodfill(m, (x, y), 128)
-    return np.asarray(m) != 128
 
 
 def ground(a, gonfalone):
