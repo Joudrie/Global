@@ -1,0 +1,12 @@
+{
+  "country": "rs",
+  "card": [
+    {
+      "ids": "^rs\\d{7}$",
+      "source": [
+        "Republic Geodetic Authority of Serbia, via OCHA COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-srb"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "country": "hr",
+  "status": "live",
+  "about": "Croatia's 556 towns and municipalities (gradovi and općine) below its 20 counties and the City of Zagreb: the State Geodetic Administration's boundaries from OCHA's COD-AB on HDX (CC BY-IGO), each in the county most of its land lies in as the map draws the counties (Natural Earth's, whose Brod-Posavina and Požega-Slavonia are HRV-1602 and HRV-1604; Zaprešić and Stupnik put back in Zagreb County by hand); flags from Wikidata, by the county its code names and its name.",
+  "level": {
+    "name": "Croatian towns and municipalities",
+    "kind": "municipality",
+    "key": "hr/m/{parent}",
+    "id": "hr{code}",
+    "source": {
+      "type": "geojson",
+      "url": "https://data.humdata.org/dataset/d7a6489b-3b6e-4804-9dd2-c56d88123c22/resource/566091fd-d5c2-4cc9-9d52-1eae12aaa2bf/download/hrv_admin_boundaries.geojson.zip",
+      "member": "hrv_admin2.geojson",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 550
+    },
+    "code": {
+      "only": "^HR\\d{7}$",
+      "strip": "^HR"
+    },
+    "parent": {
+      "strip": "^HRV?-",
+      "overrides": {
+        "0105436": "01",
+        "0105517": "01"
+      }
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q57058",
+        "Q15105893"
+      ],
+      "in": "P131",
+      "lang": "hr",
+      "strip": "^(grad|opcina)\\s+",
+      "parentItems": {
+        "01": "Q27038",
+        "02": "Q57056",
+        "03": "Q57060",
+        "04": "Q57071",
+        "05": "Q57967",
+        "06": "Q58026",
+        "07": "Q58060",
+        "08": "Q58071",
+        "09": "Q58081",
+        "10": "Q58092",
+        "11": "Q58111",
+        "12": "Q58129",
+        "13": "Q58146",
+        "14": "Q58159",
+        "15": "Q58194",
+        "16": "Q58225",
+        "17": "Q58253",
+        "18": "Q58268",
+        "19": "Q58289",
+        "20": "Q58330",
+        "21": "Q1435"
+      },
+      "aliases": {
+        "0402259": "Q1128157",
+        "0804952": "Q963229",
+        "1302828": "Q396372",
+        "1400949": "Q1293909",
+        "1402305": "Q519837",
+        "1703581": "Q769612"
+      },
+      "unmatched": 1,
+      "via": "Wikidata (county and name)",
+      "parentSlice": [
+        0,
+        2
+      ]
+    },
+    "landscape": true,
+    "wrong": {
+      "hr0501562": "Flag of Ivanec.jpg",
+      "hr0502291": "Flag of Lepoglava.jpg",
+      "hr0502445": "Flag of Ludbreg.jpg",
+      "hr0504731": "Flag of Varaždinske Toplice.jpg",
+      "hr0504936": "Flag of Visoko.jpg",
+      "hr0700248": "Vlag bjelovar.gif",
+      "hr1004910": "Vlag virovitica.gif",
+      "hr1203964": "Vlag slavonski brod.gif",
+      "hr1704634": "Flag Trogir.png",
+      "hr1802917": "Zastava Novigrada.svg"
+    },
+    "wrongWhy": {
+      "hr0501562": "Ivanec: a photo of the banner hanging, not the flag",
+      "hr0502291": "Lepoglava: a photo of the banner hanging, not the flag",
+      "hr0502445": "Ludbreg: a photo of the banner hanging, not the flag",
+      "hr0504731": "Varaždinske Toplice: a photo of the banner hanging, not the flag",
+      "hr0504936": "Visoko: a photo of the banner hanging, not the flag",
+      "hr0700248": "Bjelovar: the arms on white",
+      "hr1004910": "Virovitica: the arms on white",
+      "hr1203964": "Slavonski Brod: the arms on white",
+      "hr1704634": "Trogir: the arms on white",
+      "hr1802917": "Novigrad: the arms on white"
+    }
+  },
+  "card": [
+    {
+      "ids": "^hr\\d{7}$",
+      "code": "Municipality code {code}",
+      "source": [
+        "State Geodetic Administration of Croatia, via OCHA COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-hrv"
+      ]
+    }
+  ]
+}

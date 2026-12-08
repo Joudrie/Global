@@ -1,0 +1,219 @@
+{
+ "flags": {
+  "rs0010003": {
+   "name": "Vračar",
+   "kind": "municipality",
+   "file": "flagmap/f/23f0310abaa70f25.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vracar.svg",
+   "licence": "Public domain",
+   "author": "Vracar",
+   "wikidata": "Q1006522",
+   "via": "Wikidata (district and name)"
+  },
+  "rs0010005": {
+   "name": "Zvezdara",
+   "kind": "municipality",
+   "file": "flagmap/f/f429e9c501af89aa.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:FLAG_Zvezdara.gif",
+   "licence": "Public domain",
+   "author": "Republic Serbia (Republika Srbija)",
+   "wikidata": "Q231352",
+   "via": "Wikidata (district and name)"
+  },
+  "rs0010009": {
+   "name": "Novi Beograd",
+   "kind": "municipality",
+   "file": "flagmap/f/df8f3709dd3cc7fc.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Novi_Beograd.svg",
+   "licence": "Public domain",
+   "author": "Novi Beograd",
+   "wikidata": "Q252098",
+   "via": "Wikidata (district and name)"
+  },
+  "rs0010015": {
+   "name": "Stari Grad",
+   "kind": "municipality",
+   "file": "flagmap/f/465d53f04126a77f.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Stari_Grad,_Belgrade.svg",
+   "licence": "Public domain",
+   "wikidata": "Q971700",
+   "via": "Wikidata (district and name)"
+  },
+  "rs0010016": {
+   "name": "Surčin",
+   "kind": "municipality",
+   "file": "flagmap/f/e8cc1b7f5d346faf.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:FLAG_Sur%C4%8Din.gif",
+   "licence": "Public domain",
+   "author": "Republic Serbia (Republika Srbija)",
+   "wikidata": "Q594610",
+   "via": "Wikidata (district and name)"
+  },
+  "rs0030002": {
+   "name": "Ljig",
+   "kind": "municipality",
+   "file": "flagmap/f/20fa1d195c610b47.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Ljiga.png",
+   "licence": "Public domain",
+   "author": "Republika Srbija",
+   "wikidata": "Q2360583",
+   "via": "Wikidata (district and name)"
+  },
+  "rs0050004": {
+   "name": "Žagubica",
+   "kind": "municipality",
+   "file": "flagmap/f/5b6e5407c11c4369.webp",
+   "w": 500,
+   "h": 339,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_%C5%BDagubice.png",
+   "licence": "Public domain",
+   "author": "Republika Srbija",
+   "wikidata": "Q393335",
+   "via": "Wikidata (district and name)"
+  },
+  "rs0150002": {
+   "name": "Žitorađa",
+   "kind": "municipality",
+   "file": "flagmap/f/ef7e5122d7d90758.webp",
+   "w": 500,
+   "h": 503,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Zitoradja.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Љубиша Стевановић",
+   "wikidata": "Q2047474",
+   "via": "Wikidata (district and name)"
+  },
+  "rs0180001": {
+   "name": "Bosilegrad",
+   "kind": "municipality",
+   "file": "flagmap/f/3ad96da9c0c380aa.webp",
+   "w": 500,
+   "h": 422,
+   "commons": "https://commons.wikimedia.org/wiki/File:Bosilegradzastava.png",
+   "licence": "Public domain",
+   "author": "importé par en:User:Cinoeye",
+   "wikidata": "Q2986161",
+   "via": "Wikidata (district and name)"
+  },
+  "rs0180005": {
+   "name": "Surdulica",
+   "kind": "municipality",
+   "file": "flagmap/f/8b7eee22323f71b5.webp",
+   "w": 500,
+   "h": 500,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Surdulice.png",
+   "licence": "Public domain",
+   "author": "Republika Srbija",
+   "wikidata": "Q1264710",
+   "via": "Wikidata (district and name)"
+  }
+ },
+ "pages": {
+  "Bosilegradzastava.png": {
+   "title": "File:Bosilegradzastava.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Bosilegradzastava.png",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "importé par en:User:Cinoeye"
+  },
+  "Flag of Novi Beograd.svg": {
+   "title": "File:Flag of Novi Beograd.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Flag_of_Novi_Beograd.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Novi Beograd"
+  },
+  "Flag of Stari Grad, Belgrade.svg": {
+   "title": "File:Flag of Stari Grad, Belgrade.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Flag_of_Stari_Grad%2C_Belgrade.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": ""
+  },
+  "Flag of Vracar.svg": {
+   "title": "File:Flag of Vracar.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Flag_of_Vracar.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Vracar"
+  },
+  "Flag of Zitoradja.jpg": {
+   "title": "File:Flag of Zitoradja.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Flag_of_Zitoradja.jpg",
+   "licences": [
+    "GFDL",
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Љубиша Стевановић"
+  },
+  "FLAG Surčin.gif": {
+   "title": "File:FLAG Surčin.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/FLAG_Sur%C4%8Din.gif",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Republic Serbia (Republika Srbija)"
+  },
+  "FLAG Zvezdara.gif": {
+   "title": "File:FLAG Zvezdara.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/FLAG_Zvezdara.gif",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Republic Serbia (Republika Srbija)"
+  },
+  "Zastava Ljiga.png": {
+   "title": "File:Zastava Ljiga.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Zastava_Ljiga.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Republika Srbija"
+  },
+  "Zastava Surdulice.png": {
+   "title": "File:Zastava Surdulice.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Zastava_Surdulice.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Republika Srbija"
+  },
+  "Zastava Žagubice.png": {
+   "title": "File:Zastava Žagubice.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Zastava_%C5%BDagubice.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Republika Srbija"
+  }
+ }
+}

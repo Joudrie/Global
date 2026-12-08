@@ -1,0 +1,151 @@
+{
+  "country": "ro",
+  "status": "live",
+  "about": "Romania's communes, towns and municipalities (comune, orașe, municipii) below its 41 counties, and Bucharest's six sectors: OpenStreetMap's boundaries from Overture Maps' divisions (ODbL), numbered by name, each in the county most of its land lies in as the map draws the counties (Voluntari put back in Ilfov by hand); flags from Wikidata, by county and name.",
+  "level": {
+    "name": "Romanian communes and towns",
+    "kind": "municipality",
+    "key": "ro/m/{parent}",
+    "id": "ro{code}",
+    "source": {
+      "type": "overture",
+      "release": "2026-11-18.0",
+      "country": "RO",
+      "subtypes": [
+        "county"
+      ],
+      "bbox": [
+        20,
+        43.5,
+        30,
+        48.4
+      ],
+      "lang": "ro",
+      "min": 3100,
+      "more": [
+        {
+          "subtypes": [
+            "locality"
+          ],
+          "name": "^Sector [1-6]$",
+          "bbox": [
+            25.9,
+            44.3,
+            26.3,
+            44.6
+          ]
+        }
+      ],
+      "code": "id"
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^RO-",
+      "overrides": {
+        "3132": "IF"
+      }
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q640364",
+        "Q16858213",
+        "Q659103"
+      ],
+      "in": "P131",
+      "lang": "ro",
+      "strip": "^(comuna|orasul|oras|municipiul)\\s+",
+      "parentItems": {
+        "AB": "Q45868",
+        "AG": "Q179567",
+        "AR": "Q179559",
+        "B": "Q19660",
+        "BC": "Q179779",
+        "BH": "Q179588",
+        "BN": "Q181513",
+        "BR": "Q188503",
+        "BT": "Q178861",
+        "BV": "Q182614",
+        "BZ": "Q185309",
+        "CJ": "Q182624",
+        "CL": "Q188948",
+        "CS": "Q187925",
+        "CT": "Q188505",
+        "CV": "Q188959",
+        "DB": "Q188797",
+        "DJ": "Q191065",
+        "GJ": "Q190406",
+        "GL": "Q188796",
+        "GR": "Q193055",
+        "HD": "Q191071",
+        "HR": "Q190702",
+        "IF": "Q191670",
+        "IL": "Q193044",
+        "IS": "Q182888",
+        "MH": "Q191717",
+        "MM": "Q188813",
+        "MS": "Q190711",
+        "NT": "Q188661",
+        "OT": "Q188945",
+        "PH": "Q188665",
+        "SB": "Q184797",
+        "SJ": "Q190690",
+        "SM": "Q165459",
+        "SV": "Q181209",
+        "TL": "Q191078",
+        "TM": "Q185586",
+        "TR": "Q191653",
+        "VL": "Q186838",
+        "VN": "Q182778",
+        "VS": "Q167199"
+      },
+      "aliases": {},
+      "unmatched": 70,
+      "via": "Wikidata (county and name)"
+    },
+    "landscape": true,
+    "wrong": {
+      "ro0363": "Flag of Bordei Verde Braila.png",
+      "ro0418": "Flag of Brasov, Romania.svg",
+      "ro0614": "ROU TL CEATALCHIOI FLAG.jpg",
+      "ro0768": "Flag of Constanta, Romania.svg",
+      "ro0987": "ROU OT DOBROSLOVENI FLAG.png",
+      "ro1336": "Flag of Gugesti, Vrancea.png",
+      "ro1431": "ROU IS Iasi Flag.png",
+      "ro1829": "RO VN Movilița Flag.jpg",
+      "ro1922": "ROU HR Odorheiu Secuiesc Flag.png",
+      "ro2300": "ROU NT Roman Flag.svg",
+      "ro2618": "Flag Socol CS ROU.jpg",
+      "ro2742": "Flag of Talmesh before 1918.jpg",
+      "ro2939": "Flag of Unirea Brăila.png"
+    },
+    "wrongWhy": {
+      "ro0363": "Bordei Verde: lettered with its name",
+      "ro0418": "Brașov: lettered with its name",
+      "ro0614": "Ceatalchioi: lettered with its name",
+      "ro0768": "Constanța: lettered with its name",
+      "ro0987": "Dobrosloveni: lettered with its name",
+      "ro1336": "Gugești: lettered with its name",
+      "ro1431": "Iași: lettered with its name",
+      "ro1829": "Movilița: lettered with its name",
+      "ro1922": "Odorheiu Secuiesc: the arms on white",
+      "ro2300": "Roman: a seal lettered round with its name",
+      "ro2618": "Socol: lettered with its name",
+      "ro2742": "Tălmaciu: its flag from before 1918, not the town's now",
+      "ro2939": "Unirea: lettered with its name"
+    }
+  },
+  "card": [
+    {
+      "ids": "^ro\\d{4}$",
+      "source": [
+        "Overture Maps divisions – © OpenStreetMap contributors (adapted) · ODbL",
+        "https://docs.overturemaps.org/attribution/"
+      ]
+    }
+  ]
+}

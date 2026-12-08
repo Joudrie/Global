@@ -1,0 +1,12 @@
+{
+  "country": "ro",
+  "card": [
+    {
+      "ids": "^ro\\d{4}$",
+      "source": [
+        "Overture Maps divisions – © OpenStreetMap contributors (adapted) · ODbL",
+        "https://docs.overturemaps.org/attribution/"
+      ]
+    }
+  ]
+}

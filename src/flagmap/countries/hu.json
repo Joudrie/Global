@@ -1,0 +1,13 @@
+{
+  "country": "hu",
+  "card": [
+    {
+      "ids": "^hu\\d{5}$",
+      "code": "KSH code {code}",
+      "source": [
+        "Overture Maps divisions – © OpenStreetMap contributors (adapted) · ODbL",
+        "https://docs.overturemaps.org/attribution/"
+      ]
+    }
+  ]
+}

@@ -90,9 +90,10 @@ def fit_level(members_file, parents_file, options_file, out_file):
     # Where the source gives no parent: the parent most of its land lies in, or,
     # for an island off a coast the map draws coarsely (Mombasa Island, Corisco),
     # the nearest one within NEAR degrees.
-    placed_near = set()
+    placed_near, placed = set(), set()
     for code, g in areas.items():
         if parent_of[code] is None:
+            placed.add(code)
             best = max(parents, key=lambda p: shapely.intersection(g, parents[p]).area)
             if shapely.intersection(g, parents[best]).area <= 0:
                 best = min(parents, key=lambda p: g.distance(parents[p]))
@@ -144,7 +145,7 @@ def fit_level(members_file, parents_file, options_file, out_file):
         if land > 0 and shapely.intersection(g, parents[parent_of[code]]).area < 0.2 * land:
             best = max(parents, key=lambda d: shapely.intersection(g, parents[d]).area)
             # (An area off every parent's outline, given its parent (`overrides`: an island group the map's outline leaves out): as given.)
-            if best == parent_of[code] or shapely.intersection(g, parents[best]).area <= 0:
+            if code in placed or best == parent_of[code] or shapely.intersection(g, parents[best]).area <= 0:
                 continue
             raise SystemExit(f'country: {code} lies in {ids[best]}, not {ids[parent_of[code]]}')
 

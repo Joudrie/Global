@@ -1,0 +1,1267 @@
+{
+ "flags": {
+  "hr0105410": {
+   "name": "Velika Gorica",
+   "kind": "municipality",
+   "file": "flagmap/f/4eb41362f785519c.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Velika_Gorica_Flag.gif",
+   "licence": "CC BY-SA 4.0",
+   "author": "Zayna77",
+   "wikidata": "Q331141",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0202119": {
+   "name": "Krapina",
+   "kind": "municipality",
+   "file": "flagmap/f/04b20267aa42218a.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vlag_krapina.gif",
+   "licence": "Public domain",
+   "author": "Cro-Cop at Dutch Wikipedia",
+   "wikidata": "Q221189",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0303913": {
+   "name": "Sisak",
+   "kind": "municipality",
+   "file": "flagmap/f/2f1fd4bae9a16c28.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vlag_sisak.gif",
+   "licence": "Public domain",
+   "author": "Cro-Cop at Dutch Wikipedia",
+   "wikidata": "Q192119",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0401791": {
+   "name": "Karlovac",
+   "kind": "municipality",
+   "file": "flagmap/f/3f62aa962b80bdb6.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vlag_karlovac.gif",
+   "licence": "Public domain",
+   "author": "Cro-Cop at Dutch Wikipedia",
+   "wikidata": "Q3617",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0504723": {
+   "name": "Varaždin",
+   "kind": "municipality",
+   "file": "flagmap/f/4fcccdab73241187.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Vara%C5%BEdin.svg",
+   "licence": "Public domain",
+   "author": "Johannes Rössel",
+   "wikidata": "Q5420",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0602011": {
+   "name": "Koprivnica",
+   "kind": "municipality",
+   "file": "flagmap/f/0d144efa3a45c266.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vlag_koprivnica.gif",
+   "licence": "Public domain",
+   "author": "Cro-Cop at Dutch Wikipedia",
+   "wikidata": "Q5640",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0800043": {
+   "name": "Bakar",
+   "kind": "municipality",
+   "file": "flagmap/f/ffd0987764708268.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bakar.svg",
+   "licence": "Public domain",
+   "author": "Original by Ninane",
+   "wikidata": "Q740324",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0800612": {
+   "name": "Čavle",
+   "kind": "municipality",
+   "file": "flagmap/f/d8d13f90192728d6.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_%C4%8Cavla.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q337798",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0801805": {
+   "name": "Kastav",
+   "kind": "municipality",
+   "file": "flagmap/f/a0b4a293ab2a2f54.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Kastva.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q399425",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0801864": {
+   "name": "Klana",
+   "kind": "municipality",
+   "file": "flagmap/f/3fbbaec5fb4c6982.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Klane.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1284790",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0802429": {
+   "name": "Lovran",
+   "kind": "municipality",
+   "file": "flagmap/f/1271871cc9588fb0.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Lovrana.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q757311",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0802615": {
+   "name": "Matulji",
+   "kind": "municipality",
+   "file": "flagmap/f/067d527d256b41c6.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Matulja.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q518871",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0802739": {
+   "name": "Mošćenička Draga",
+   "kind": "municipality",
+   "file": "flagmap/f/53e87a223b8ff777.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Mo%C5%A1%C4%87eni%C4%8Dke_Drage.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q518951",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0803026": {
+   "name": "Opatija",
+   "kind": "municipality",
+   "file": "flagmap/f/977be34ec26a7710.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Opatije.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q223353",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0803697": {
+   "name": "Ravna Gora",
+   "kind": "municipality",
+   "file": "flagmap/f/36d324d1bfd10bdd.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Ravne_Gore.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1277458",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0803735": {
+   "name": "Rijeka",
+   "kind": "municipality",
+   "file": "flagmap/f/d289e317bbc46fac.webp",
+   "w": 500,
+   "h": 252,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Rijeka.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Sylvain258",
+   "wikidata": "Q1647",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0804952": {
+   "name": "Viškovo",
+   "kind": "municipality",
+   "file": "flagmap/f/144e58db6ff4a603.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Vi%C5%A1kova.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q963229",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0901309": {
+   "name": "Gospić",
+   "kind": "municipality",
+   "file": "flagmap/f/7bebef607c77b433.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vlag_gospic.gif",
+   "licence": "Public domain",
+   "author": "Cro-Cop at Dutch Wikipedia",
+   "wikidata": "Q319276",
+   "via": "Wikidata (county and name)"
+  },
+  "hr0903239": {
+   "name": "Perušić",
+   "kind": "municipality",
+   "file": "flagmap/f/5b993ef62143d1bb.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Perusic_flag.jpg",
+   "licence": "CC BY 3.0",
+   "author": "Željko Heimer",
+   "wikidata": "Q1008121",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1103514": {
+   "name": "Požega",
+   "kind": "municipality",
+   "file": "flagmap/f/7f2527a1d21b84d3.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vlag_pozega.gif",
+   "licence": "Public domain",
+   "author": "Cro-Cop at Dutch Wikipedia",
+   "wikidata": "Q273114",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1305207": {
+   "name": "Zadar",
+   "kind": "municipality",
+   "file": "flagmap/f/d90521ee655cf3b4.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vlag_zadar.gif",
+   "licence": "Public domain",
+   "author": "Cro-Cop at Dutch Wikipedia",
+   "wikidata": "Q3370",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1403123": {
+   "name": "Osijek",
+   "kind": "municipality",
+   "file": "flagmap/f/4b1247faf72624ef.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Osijek.svg",
+   "licence": "CC0",
+   "author": "Isidor Welti",
+   "wikidata": "Q1640",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1504448": {
+   "name": "Šibenik",
+   "kind": "municipality",
+   "file": "flagmap/f/27c10bc5d3213337.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Sibenik_flag.JPG",
+   "licence": "Public domain",
+   "author": "Zoran Knez at English Wikipedia",
+   "wikidata": "Q3549",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1605185": {
+   "name": "Vukovar",
+   "kind": "municipality",
+   "file": "flagmap/f/110a8e2953bd7a6b.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vlag_vukovar.svg",
+   "licence": "CC0",
+   "author": "Sarah fides",
+   "wikidata": "Q5867",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1700272": {
+   "name": "Bol",
+   "kind": "municipality",
+   "file": "flagmap/f/fb50956b08d51fb3.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Bol.png",
+   "licence": "Public domain",
+   "author": "DIREKTOR",
+   "wikidata": "Q833865",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1701538": {
+   "name": "Hvar",
+   "kind": "municipality",
+   "file": "flagmap/f/399f45c231da43b7.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Hvar_Flag.gif",
+   "licence": "Public domain",
+   "author": "DIREKTOR",
+   "wikidata": "Q6031",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1705118": {
+   "name": "Vrgorac",
+   "kind": "municipality",
+   "file": "flagmap/f/29d447d0366ae042.webp",
+   "w": 500,
+   "h": 249,
+   "commons": "https://commons.wikimedia.org/wiki/File:Vrgorac_flag_1.jpg",
+   "licence": "Public domain",
+   "author": "User:Croatianpimp15",
+   "wikidata": "Q398436",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1800051": {
+   "name": "Bale",
+   "kind": "municipality",
+   "file": "flagmap/f/ff1480d56f60b527.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Bala.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q519226",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1800060": {
+   "name": "Barban",
+   "kind": "municipality",
+   "file": "flagmap/f/9abd6d01aaf703fa.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Barbana.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q807316",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1801759": {
+   "name": "Kanfanar",
+   "kind": "municipality",
+   "file": "flagmap/f/75a5ff72382d5d53.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Kanfanara.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q174235",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1802178": {
+   "name": "Kršan",
+   "kind": "municipality",
+   "file": "flagmap/f/4dc4abb092bf1025.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Kr%C5%A1ana.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q598400",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1802224": {
+   "name": "Labin",
+   "kind": "municipality",
+   "file": "flagmap/f/e35f1b973b4bd6c1.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Labina.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q375582",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1802356": {
+   "name": "Ližnjan",
+   "kind": "municipality",
+   "file": "flagmap/f/ca7e576bdcf1e768.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Li%C5%BEnjana.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1077824",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1802542": {
+   "name": "Marčana",
+   "kind": "municipality",
+   "file": "flagmap/f/15fa639f48d24856.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Mar%C4%8Dane.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q941197",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1802631": {
+   "name": "Medulin",
+   "kind": "municipality",
+   "file": "flagmap/f/8d1855f8b38836dc.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Medulina.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1007517",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1803042": {
+   "name": "Oprtalj",
+   "kind": "municipality",
+   "file": "flagmap/f/841e7745c4717dc3.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Oprtlja.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1013171",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1803301": {
+   "name": "Pićan",
+   "kind": "municipality",
+   "file": "flagmap/f/27366b33a59e0945.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Pi%C4%87na.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1247238",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1803590": {
+   "name": "Pula",
+   "kind": "municipality",
+   "file": "flagmap/f/a7b4e662377de6ec.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Pule.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q4656",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1803689": {
+   "name": "Raša",
+   "kind": "municipality",
+   "file": "flagmap/f/6f1ec82c1f36c3ce.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Ra%C5%A1e.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1111760",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1803743": {
+   "name": "Rovinj",
+   "kind": "municipality",
+   "file": "flagmap/f/78200316de51bf03.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:HRV_Rovinj_flag.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q5316",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1804316": {
+   "name": "Sveti Lovreč",
+   "kind": "municipality",
+   "file": "flagmap/f/2fead083d5d8cfe7.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Svetog_Lovre%C4%8Da.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1269878",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1804324": {
+   "name": "Sveta Nedelja",
+   "kind": "municipality",
+   "file": "flagmap/f/1bda777a8dd8cea2.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Svete_Nedelje.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1277429",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1804359": {
+   "name": "Svetvinčenat",
+   "kind": "municipality",
+   "file": "flagmap/f/7b4750f31e2e5353.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Svetvin%C4%8Denta.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q568984",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1804537": {
+   "name": "Tinjan",
+   "kind": "municipality",
+   "file": "flagmap/f/f886e759bf808e58.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Tinjana.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1269932",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1804685": {
+   "name": "Umag",
+   "kind": "municipality",
+   "file": "flagmap/f/b4c93c05d367b314.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Umaga.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q221184",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1804987": {
+   "name": "Vižinada",
+   "kind": "municipality",
+   "file": "flagmap/f/ec593ef1db2e3d53.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Vi%C5%BEinade.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1018664",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1805029": {
+   "name": "Vodnjan",
+   "kind": "municipality",
+   "file": "flagmap/f/f5b7be2e8fbffab9.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Vodnjana.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q396683",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1805169": {
+   "name": "Vrsar",
+   "kind": "municipality",
+   "file": "flagmap/f/716cb5039bce4371.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Vrsara.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q838612",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1806190": {
+   "name": "Fažana",
+   "kind": "municipality",
+   "file": "flagmap/f/3b04d8e23cb87184.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Fa%C5%BEane.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1024726",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1806297": {
+   "name": "Funtana",
+   "kind": "municipality",
+   "file": "flagmap/f/0ee520b46a7100e4.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Funtane.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1027250",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1806319": {
+   "name": "Tar-Vabriga",
+   "kind": "municipality",
+   "file": "flagmap/f/a82ecca6e9992070.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Zastava_Tara-Vabrige.svg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Conquistador",
+   "wikidata": "Q1277256",
+   "via": "Wikidata (county and name)"
+  },
+  "hr1900981": {
+   "name": "Dubrovnik",
+   "kind": "municipality",
+   "file": "cf/380682637192939f.svg",
+   "w": 5400,
+   "h": 3600,
+   "commons": "https://commons.wikimedia.org/wiki/File:St._Blaise_-_National_Flag_of_the_Ragusan_Republic.svg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Berto456",
+   "wikidata": "Q1722",
+   "via": "Wikidata (county and name)"
+  },
+  "hr2000604": {
+   "name": "Čakovec",
+   "kind": "municipality",
+   "file": "flagmap/f/53687c174450ba46.webp",
+   "w": 500,
+   "h": 250,
+   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Cakovec.svg",
+   "licence": "Public domain",
+   "author": "Coyote sprit",
+   "wikidata": "Q167839",
+   "via": "Wikidata (county and name)"
+  }
+ },
+ "pages": {
+  "Flag of Bakar.svg": {
+   "title": "File:Flag of Bakar.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Flag_of_Bakar.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Original by Ninane"
+  },
+  "Flag of Bol.png": {
+   "title": "File:Flag of Bol.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Flag_of_Bol.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "DIREKTOR"
+  },
+  "Flag of Cakovec.svg": {
+   "title": "File:Flag of Cakovec.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Flag_of_Cakovec.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Coyote sprit"
+  },
+  "Flag of Imotski.png": {
+   "title": "File:Flag of Imotski.png",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Flag_of_Imotski.png",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "DIREKTOR"
+  },
+  "Flag of Osijek.svg": {
+   "title": "File:Flag of Osijek.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Flag_of_Osijek.svg",
+   "licences": [
+    "CC0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Isidor Welti"
+  },
+  "Flag of Rijeka.svg": {
+   "title": "File:Flag of Rijeka.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Flag_of_Rijeka.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Sylvain258"
+  },
+  "Flag of Split split.hr 2024.svg": {
+   "title": "File:Flag of Split split.hr 2024.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Flag_of_Split_split.hr_2024.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Unknown author Unknown author"
+  },
+  "Flag of Varaždin.svg": {
+   "title": "File:Flag of Varaždin.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Flag_of_Vara%C5%BEdin.svg",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Johannes Rössel"
+  },
+  "Hr-vs-zupanja.gif": {
+   "title": "File:Hr-vs-zupanja.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Hr-vs-zupanja.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Mrcha"
+  },
+  "HRV Rovinj flag.svg": {
+   "title": "File:HRV Rovinj flag.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/HRV_Rovinj_flag.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Hvar Flag.gif": {
+   "title": "File:Hvar Flag.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Hvar_Flag.gif",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "DIREKTOR"
+  },
+  "Perusic flag.jpg": {
+   "title": "File:Perusic flag.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Perusic_flag.jpg",
+   "licences": [
+    "CC BY 3.0"
+   ],
+   "nonFree": false,
+   "author": "Željko Heimer"
+  },
+  "Sibenik flag.JPG": {
+   "title": "File:Sibenik flag.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Sibenik_flag.JPG",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Zoran Knez at English Wikipedia"
+  },
+  "St. Blaise - National Flag of the Ragusan Republic.svg": {
+   "title": "File:St. Blaise - National Flag of the Ragusan Republic.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/St._Blaise_-_National_Flag_of_the_Ragusan_Republic.svg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Berto456"
+  },
+  "Velika Gorica Flag.gif": {
+   "title": "File:Velika Gorica Flag.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Velika_Gorica_Flag.gif",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Zayna77"
+  },
+  "Vlag gospic.gif": {
+   "title": "File:Vlag gospic.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Vlag_gospic.gif",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cro-Cop at Dutch Wikipedia"
+  },
+  "Vlag karlovac.gif": {
+   "title": "File:Vlag karlovac.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Vlag_karlovac.gif",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cro-Cop at Dutch Wikipedia"
+  },
+  "Vlag koprivnica.gif": {
+   "title": "File:Vlag koprivnica.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Vlag_koprivnica.gif",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cro-Cop at Dutch Wikipedia"
+  },
+  "Vlag krapina.gif": {
+   "title": "File:Vlag krapina.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Vlag_krapina.gif",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cro-Cop at Dutch Wikipedia"
+  },
+  "Vlag pozega.gif": {
+   "title": "File:Vlag pozega.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Vlag_pozega.gif",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cro-Cop at Dutch Wikipedia"
+  },
+  "Vlag sisak.gif": {
+   "title": "File:Vlag sisak.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Vlag_sisak.gif",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cro-Cop at Dutch Wikipedia"
+  },
+  "Vlag vukovar.svg": {
+   "title": "File:Vlag vukovar.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Vlag_vukovar.svg",
+   "licences": [
+    "CC0"
+   ],
+   "nonFree": false,
+   "author": "Sarah fides"
+  },
+  "Vlag zadar.gif": {
+   "title": "File:Vlag zadar.gif",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Vlag_zadar.gif",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Cro-Cop at Dutch Wikipedia"
+  },
+  "Vrgorac flag 1.jpg": {
+   "title": "File:Vrgorac flag 1.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Vrgorac_flag_1.jpg",
+   "licences": [
+    "Public domain",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "User:Croatianpimp15"
+  },
+  "Zastava Bala.svg": {
+   "title": "File:Zastava Bala.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Zastava_Bala.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Barbana.svg": {
+   "title": "File:Zastava Barbana.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Zastava_Barbana.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Buja okomita.svg": {
+   "title": "File:Zastava Buja okomita.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Zastava_Buja_okomita.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Buzeta.svg": {
+   "title": "File:Zastava Buzeta.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Zastava_Buzeta.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Čavla.svg": {
+   "title": "File:Zastava Čavla.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Zastava_%C4%8Cavla.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Fažane.svg": {
+   "title": "File:Zastava Fažane.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Zastava_Fa%C5%BEane.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Funtane.svg": {
+   "title": "File:Zastava Funtane.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Zastava_Funtane.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Grožnjana.svg": {
+   "title": "File:Zastava Grožnjana.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Zastava_Gro%C5%BEnjana.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Kanfanara.svg": {
+   "title": "File:Zastava Kanfanara.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Zastava_Kanfanara.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Kastva.svg": {
+   "title": "File:Zastava Kastva.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Zastava_Kastva.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Klane.svg": {
+   "title": "File:Zastava Klane.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Zastava_Klane.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Kršana.svg": {
+   "title": "File:Zastava Kršana.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Zastava_Kr%C5%A1ana.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Labina.svg": {
+   "title": "File:Zastava Labina.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Zastava_Labina.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Ližnjana.svg": {
+   "title": "File:Zastava Ližnjana.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Zastava_Li%C5%BEnjana.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Lovrana.svg": {
+   "title": "File:Zastava Lovrana.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Zastava_Lovrana.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Marčane.svg": {
+   "title": "File:Zastava Marčane.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Zastava_Mar%C4%8Dane.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Matulja.svg": {
+   "title": "File:Zastava Matulja.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Zastava_Matulja.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Medulina.svg": {
+   "title": "File:Zastava Medulina.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Zastava_Medulina.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Mošćeničke Drage.svg": {
+   "title": "File:Zastava Mošćeničke Drage.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Zastava_Mo%C5%A1%C4%87eni%C4%8Dke_Drage.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Opatije.svg": {
+   "title": "File:Zastava Opatije.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Zastava_Opatije.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava općine Brdovec.jpg": {
+   "title": "File:Zastava općine Brdovec.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Zastava_op%C4%87ine_Brdovec.jpg",
+   "licences": [
+    "CC BY-SA 4.0"
+   ],
+   "nonFree": false,
+   "author": "Suradnik13"
+  },
+  "Zastava Oprtlja.svg": {
+   "title": "File:Zastava Oprtlja.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Zastava_Oprtlja.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Pazina.svg": {
+   "title": "File:Zastava Pazina.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Zastava_Pazina.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Pićna.svg": {
+   "title": "File:Zastava Pićna.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Zastava_Pi%C4%87na.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Poreča.svg": {
+   "title": "File:Zastava Poreča.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Zastava_Pore%C4%8Da.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Pule.svg": {
+   "title": "File:Zastava Pule.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Zastava_Pule.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Raše.svg": {
+   "title": "File:Zastava Raše.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Zastava_Ra%C5%A1e.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Ravne Gore.svg": {
+   "title": "File:Zastava Ravne Gore.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Zastava_Ravne_Gore.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Svete Nedelje.svg": {
+   "title": "File:Zastava Svete Nedelje.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Zastava_Svete_Nedelje.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Svetog Lovreča.svg": {
+   "title": "File:Zastava Svetog Lovreča.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Zastava_Svetog_Lovre%C4%8Da.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Svetog Petra u Šumi.svg": {
+   "title": "File:Zastava Svetog Petra u Šumi.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Zastava_Svetog_Petra_u_%C5%A0umi.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Svetvinčenta.svg": {
+   "title": "File:Zastava Svetvinčenta.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Zastava_Svetvin%C4%8Denta.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Tara-Vabrige.svg": {
+   "title": "File:Zastava Tara-Vabrige.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Zastava_Tara-Vabrige.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Tinjana.svg": {
+   "title": "File:Zastava Tinjana.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Zastava_Tinjana.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Umaga.svg": {
+   "title": "File:Zastava Umaga.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Zastava_Umaga.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Viškova.svg": {
+   "title": "File:Zastava Viškova.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Zastava_Vi%C5%A1kova.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Vižinade.svg": {
+   "title": "File:Zastava Vižinade.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Zastava_Vi%C5%BEinade.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Vodnjana.svg": {
+   "title": "File:Zastava Vodnjana.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Zastava_Vodnjana.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava Vrsara.svg": {
+   "title": "File:Zastava Vrsara.svg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Zastava_Vrsara.svg",
+   "licences": [
+    "CC BY-SA 3.0",
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Conquistador"
+  },
+  "Zastava zaprešića.PNG": {
+   "title": "File:Zastava zaprešića.PNG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/78/Zastava_zapre%C5%A1i%C4%87a.PNG",
+   "licences": [
+    "Public domain"
+   ],
+   "nonFree": false,
+   "author": "Admiral Norton ( talk )"
+  }
+ }
+}

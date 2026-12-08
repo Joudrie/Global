@@ -1,0 +1,95 @@
+{
+  "country": "rs",
+  "status": "live",
+  "about": "Serbia's 168 municipalities, cities and city municipalities (opštine, gradovi, gradske opštine) below its 24 districts and Belgrade, outside Kosovo: the Republic Geodetic Authority's boundaries from OCHA's COD-AB on HDX (CC BY-IGO), each in the district most of its land lies in as the map draws the districts; flags from Wikidata, by district and name.",
+  "level": {
+    "name": "Serbian municipalities",
+    "kind": "municipality",
+    "key": "rs/m/{parent}",
+    "id": "rs{code}",
+    "source": {
+      "type": "geojson",
+      "url": "https://data.humdata.org/dataset/0140f323-5574-4240-ba3e-a35f92ff6c97/resource/1d6253dc-08f3-4633-9211-2d9d402b20d5/download/srb_admin_boundaries.geojson.zip",
+      "member": "srb_admin2.geojson",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "filter": {
+        "adm2_srcid": "^RS"
+      },
+      "min": 160
+    },
+    "code": {
+      "only": "^RS\\d{7}$",
+      "strip": "^RS"
+    },
+    "parent": {
+      "strip": "^RS-"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q783930",
+        "Q37800986"
+      ],
+      "in": "P131",
+      "lang": "en",
+      "strip": "^(city of|municipality of)\\s+|\\s+(municipality|city municipality|city)$",
+      "parentItems": {
+        "00": "Q2074197",
+        "01": "Q648758",
+        "02": "Q425782",
+        "03": "Q728041",
+        "04": "Q720030",
+        "05": "Q735169",
+        "06": "Q648718",
+        "07": "Q217331",
+        "08": "Q867803",
+        "09": "Q1048139",
+        "10": "Q778561",
+        "11": "Q861539",
+        "12": "Q544118",
+        "13": "Q867816",
+        "14": "Q477586",
+        "15": "Q967339",
+        "16": "Q478278",
+        "17": "Q915380",
+        "18": "Q1061082",
+        "19": "Q1043446",
+        "20": "Q1061076",
+        "21": "Q1048184",
+        "22": "Q580069",
+        "23": "Q876541",
+        "24": "Q1061099"
+      },
+      "aliases": {
+        "0010009": "Q252098",
+        "0051502": "Q1006552",
+        "0102111": "Q1200027"
+      },
+      "unmatched": 8,
+      "via": "Wikidata (district and name)"
+    },
+    "landscape": true,
+    "wrong": {
+      "rs0130004": "FLAG Trstenik.gif",
+      "rs0180004": "Flamuri i Preshevës.png"
+    },
+    "wrongWhy": {
+      "rs0130004": "Trstenik: the arms on white",
+      "rs0180004": "Preševo: a logo lettered with its name, not a flag"
+    }
+  },
+  "card": [
+    {
+      "ids": "^rs\\d{7}$",
+      "source": [
+        "Republic Geodetic Authority of Serbia, via OCHA COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-srb"
+      ]
+    }
+  ]
+}

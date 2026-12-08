@@ -1,0 +1,13 @@
+{
+  "country": "sk",
+  "card": [
+    {
+      "ids": "^sk\\d{6}$",
+      "code": "Municipality code {code}",
+      "source": [
+        "Geodetic and Cartographic Institute Bratislava, via OCHA COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-svk"
+      ]
+    }
+  ]
+}

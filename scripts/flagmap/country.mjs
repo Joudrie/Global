@@ -37,12 +37,17 @@
 //   level: name; kind ("municipality": 500px flags); key ("lt/m/{parent}": one
 //     file per parent, by its code); id ("lt{code}"); budget (KB, 240),
 //     detail (0.8), maxKB (warn past it, 300); expect (areas drawn);
-//     source: { type: arcgis | wfs | geojson | geoboundaries | cod, url, typeName,
-//       geometry, iso3, adm, layer, simplify, fields: { code, name }, min } (default:
+//     source: { type: arcgis | wfs | geojson | geoboundaries | cod | overture, url, typeName,
+//       geometry, iso3, adm, layer, simplify, fields: { code, name }, filter:
+//       { field: pattern } (only the features whose field matches), min } (default:
 //       geoBoundaries ADM2 of `iso3`; "cod": one `layer` of an HDX COD-AB
-//       geodatabase, zipped, simplified to `simplify` degrees, 0.0005); code: { only, strip, digits } (a code as
-//       the map writes it; `strip` may be a list, taken off in turn) or { sequence: 4, byName } (numbered by name; byName:
-//       pieces of one name are one area); merge: { code: code } (parts drawn
+//       geodatabase, zipped, simplified to `simplify` degrees, 0.0005;
+//       "overture": { release, country, subtypes, classes, bbox, lang, more },
+//       OpenStreetMap's boundaries from Overture Maps' divisions, overture.py,
+//       code the Wikidata item); code: { only, strip, digits } (a code as
+//       the map writes it; `strip` may be a list, taken off in turn), { sequence: 4, byName } (numbered by name; byName:
+//       pieces of one name are one area) or { wikidata: { property, normalize } }
+//       (the item's official code; areas whose item has none are left out); merge: { code: code } (parts drawn
 //       apart, one area: a city's gu); case: { lang, small } (names in capitals,
 //       as nameCase writes them); tidy: a pattern taken out of the names;
 //       rename: { code: name } (where the source's is in another script); skip: codes
@@ -50,7 +55,7 @@
 //       doesn't draw, cut from a second one); names: { url, code, name, min,
 //       case: { lang, small } } or { wikidata: { property, lang, normalize } } or
 //       { aliases: { lang, strip } } (the labels of flags.match.aliases' items;
-//       `lang` and `strip` may be lists); fallback: true takes the source's
+//       `lang` and `strip` may be lists); fallback: true (or "source") takes the source's
 //       name where these have none;
 //       accents: { strip } (a source that writes its names without accents,
 //       "Giron": each as the label of the item flags.match finds by name
@@ -61,16 +66,19 @@
 //       draws Russia;
 //     parent: { slice: [0, 2], ids: { code: parent id } } (by the code), or
 //       { strip: "^LT-" } (by where the land lies; the parent's code is its id
-//       less `strip`); overrides: { code: parent code } (by hand); lenient: true
+//       less `strip`; one the map's outline leaves out whole goes to the
+//       nearest); overrides: { code: parent code } (by hand); lenient: true
 //       (the parent a code or override names wins wherever the map's coarser
 //       outline of it holds any of the area); islands: { minArea, neighbours: [country ids] }
 //   flags: match: { by: "code", property, normalize, via } | { by: "name",
-//     classes, in, lang (or a list), strip, parentItems: { parent code: item }, aliases:
+//     classes, in, lang (or a list), strip, parentItems: { parent code: item }, parentSlice
+//     (the parent from the code, not where the land lies), aliases:
 //     { code: item }, unmatched, fallback: { classes, country, parents, via } } |
 //     { by: "country", country, langs, strip }; wrong: { id: Commons file }
 //     (WRONG_FLAG's, for this country; `wrongWhy` says why); crop: { ids }
 //     (portugal_crop.py, boxes in countries/<cc>.crops.json); parentFlag: true
-//     lets an area show its parent's flag
+//     lets an area show its parent's flag; landscape: true drops banners
+//     taller than they are wide
 //   card: [{ ids (a pattern), code ("DANE code {code}"), source: [credit, link] }]
 //
 // A config whose `status` is "standby" is a country an older script still
@@ -226,6 +234,16 @@ export async function sourceFile(cc, src, tag) {
     const text = src.member ? execFileSync('unzip', ['-p', raw, src.member], { maxBuffer: 2 ** 31 - 1 }).toString('utf8') : fs.readFileSync(raw, 'utf8')
     features = JSON.parse(text).features
     fs.rmSync(raw)
+  } else if (src.type === 'overture') {
+    // Overture Maps' divisions (OpenStreetMap's boundaries): overture.py reads
+    // only what it needs of the public GeoParquet files; code is each
+    // division's Wikidata item (else Overture's id), name its `lang` name.
+    const opts = path.join(cacheDir(cc), `${tag}.overture.json`)
+    fs.writeFileSync(opts, JSON.stringify(src))
+    python('overture.py', opts, file + '.raw')
+    features = JSON.parse(fs.readFileSync(file + '.raw', 'utf8')).features
+    fs.rmSync(file + '.raw')
+    fs.rmSync(opts)
   } else if (src.type === 'cod') {
     // (An HDX COD-AB, OCHA's zipped geodatabase of a country's every level: one layer of it, simplified (`simplify`, degrees), the zip deleted after.)
     // (Named as the download is: GDAL opens a zipped geodatabase by its ".gdb.zip".)
@@ -236,6 +254,8 @@ export async function sourceFile(cc, src, tag) {
     features = JSON.parse(fs.readFileSync(conv, 'utf8')).features.map(f => ({ ...f, properties: { [code]: f.properties.code, [name]: f.properties.name } }))
     fs.rmSync(conv)
   } else throw new Error(`country.mjs: no source type ${src.type}`)
+  // (`filter`: { field: pattern }, only the features whose field matches: Serbia's, not Kosovo's.)
+  for (const [k, re] of Object.entries(src.filter ?? {})) features = features.filter(f => new RegExp(re).test(String(f.properties[k] ?? '')))
   if (src.min && features.length < src.min) throw new Error(`country.mjs: ${features.length} features from ${src.url ?? src.iso3}, fewer than ${src.min}`)
   const out = features.map(f => ({ type: 'Feature', properties: { code: String(f.properties[code] ?? '').trim(), name: String(f.properties[name] ?? '').trim() }, geometry: f.geometry }))
   fs.writeFileSync(file + '.part', JSON.stringify({ ...RAW, features: out }))
@@ -286,6 +306,14 @@ async function parentsOnWikidata({ wikidata: { property, normalize }, strip }) {
   const rows = await sparql(`SELECT ?id ?pid WHERE { ?item wdt:${property} ?id ; wdt:P131 ?p . ?p wdt:${property} ?pid .${onlyFilter(normalize)} FILTER NOT EXISTS { ?item wdt:P576 ?gone } }`)
   const seen = new Map()
   for (const x of rows) { const k = codeKey(x.id.value, normalize); if (k) seen.set(k, new Set([...(seen.get(k) ?? []), x.pid.value.replace(new RegExp(strip ?? '^'), '')])) }
+  return new Map([...seen].filter(([, v]) => v.size === 1).map(([k, v]) => [k, [...v][0]]))
+}
+
+/** Wikidata items' codes ({ property, normalize }): Map(item → code), for items with one code. */
+async function officialCodes({ property, normalize }) {
+  const rows = await sparql(`SELECT ?item ?id WHERE { ?item wdt:${property} ?id .${onlyFilter(normalize)} FILTER NOT EXISTS { ?item wdt:P576 ?gone } }`)
+  const seen = new Map()
+  for (const x of rows) { const k = codeKey(x.id.value, normalize); if (k) seen.set(qid(x.item.value), new Set([...(seen.get(qid(x.item.value)) ?? []), k])) }
   return new Map([...seen].filter(([, v]) => v.size === 1).map(([k, v]) => [k, [...v][0]]))
 }
 
@@ -426,7 +454,9 @@ SELECT ?item ?label ?flag ?rank WHERE {
   let matched = 0
   const unmatched = []
   for (const a of members) {
-    const items = m.aliases?.[a.code] ? new Set([m.aliases[a.code]]) : byName.get(m.parentItems[a.parent] + ' ' + nameKey(a.name, m.strip))
+    // (`parentSlice`: the parent its code names, where the map's outline places it in another: Croatia's.)
+    const parent = m.parentSlice ? a.code.slice(...m.parentSlice) : a.parent
+    const items = m.aliases?.[a.code] ? new Set([m.aliases[a.code]]) : byName.get(m.parentItems[parent] + ' ' + nameKey(a.name, m.strip))
     if (items?.size !== 1) { unmatched.push(`${a.code} ${a.name} (${items?.size ?? 0} items)`); continue }
     matched++
     const item = [...items][0]
@@ -525,6 +555,8 @@ async function fetchFlags(cfg, wanted, { parentFlags, flagDir, known, offline = 
     if (!got || got instanceof Error) { skipped.push(`${w.geoid} ${w.name}: ${String(got?.message ?? 'not downloaded').slice(0, 120)}`); continue }
     const { w: iw, h: ih } = imageSize(fileOf(got, flagDir))
     if (iw / ih >= 4 || ih / iw >= 5) { skipped.push(`${w.geoid} ${w.name}: ${w.file}: not a flag's shape (${Math.round(iw)} × ${Math.round(ih)})`); continue }
+    // (`landscape`: a cloth taller than it's wide is a hanging banner, its arms and lettering drawn on it, not a flag: italy_crop.py's rule.)
+    if (cfg.flags.landscape && ih > iw * 1.02) { skipped.push(`${w.geoid} ${w.name}: ${w.file}: a banner taller than it is wide (${Math.round(iw)} × ${Math.round(ih)})`); continue }
     flags[w.geoid] = {
       name: w.name, kind: w.kind, file: got, w: Math.round(iw), h: Math.round(ih),
       commons: 'https://commons.wikimedia.org/wiki/' + encodeURI(ii.title.replace(/ /g, '_')),
@@ -579,7 +611,16 @@ export async function buildCountry(cc, { out = null, flags: refresh = true, offl
   fs.writeFileSync(path.join(work, 'parents.geojson'), JSON.stringify({ ...RAW, features: parents }))
 
   // The source's areas, their codes, names and parents.
-  const src = JSON.parse(fs.readFileSync(await sourceFile(cc, level.source ?? { type: 'geoboundaries', iso3: cfg.iso3, adm: 2 }, 'source'), 'utf8')).features
+  let src = JSON.parse(fs.readFileSync(await sourceFile(cc, level.source ?? { type: 'geoboundaries', iso3: cfg.iso3, adm: 2 }, 'source'), 'utf8')).features
+  // (`code.wikidata`: a source whose code is each area's Wikidata item (Overture's):
+  // the item's official code instead (`property`, `normalize`d); areas whose item
+  // has none are not this level's (Overture's hamlets and neighbourhoods).)
+  if (level.code?.wikidata) {
+    const byItem = await officialCodes(level.code.wikidata)
+    const before = src.length
+    src = src.filter(f => byItem.has(f.properties.code)).map(f => ({ ...f, properties: { ...f.properties, code: byItem.get(f.properties.code) } }))
+    log(`${cc}: ${src.length} of the source's ${before} areas have a ${level.code.wikidata.property} code on Wikidata`)
+  }
   const skip = new Set(level.skip ?? [])
   // (`code.sequence`: a source with no short code of its own (geoBoundaries'
   // shapeID): its areas numbered in the order of their names, "0001" on.)
