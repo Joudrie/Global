@@ -30,7 +30,7 @@ import { areaName } from "../flagmap/names"
  * view is fitted); on the globe, going down glides in to show the new level
  * and going up by the breadcrumb or Back glides back out.
  * Not a game: no score. The map is drawn by src/flagmap/engine.ts (WebGL);
- * its data is public/flagmap/ (scripts/flagmap/).
+ * its data is the first level here (public/flagmap/) and the rest on the region sites (flagmap/dataUrl.ts; scripts/flagmap/).
  */
 
 const MODE_KEY = "globalio_flagmap_mode"

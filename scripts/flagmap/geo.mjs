@@ -132,6 +132,10 @@ import { frDept, frDeptKey, frenchNames } from './france.mjs'
 import { UNITS, NATIONAL, worldAdmin1, RENAMED, APP_CODE } from './world.mjs'
 import { ukLevels } from './uk.mjs'
 import { esLevels, esAttach, esNaturalEarthRows } from './spain.mjs'
+import { ensureWorkData } from './regions.mjs'
+
+// A fresh checkout has only the first level here: the rest comes from the region checkouts (regions.mjs).
+ensureWorkData()
 
 const r4 = v => Math.round(v * 1e4) / 1e4
 async function readShp(base) {
