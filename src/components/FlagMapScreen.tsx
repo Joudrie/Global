@@ -298,6 +298,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^de\d{8}$/.test(card.id) ? `Amtlicher Gemeindeschlüssel ${card.id.slice(2)}`
     : /^mx\d/.test(card.id) ? `INEGI code ${card.id.slice(2)}`
     : /^fr(\d|2[AB])/.test(card.id) ? `INSEE code ${card.id.slice(2)}`
+    : /^pl\d/.test(card.id) ? `TERYT code ${card.id.slice(2)}`
     : /^gb[ENSW]\d/.test(card.id) ? `GSS code ${card.id.slice(2)}`
     : /^gb-/.test(card.id) ? `ceremonial county ${card.name}`
     : /^es\d{5}$/.test(card.id) ? `INE code ${card.id.slice(2)}`
@@ -323,6 +324,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // The IGN's (CC BY 4.0, Spain's municipalities) ask for "© Instituto Geográfico Nacional" (scripts/flagmap/spain.mjs).
   // IGN France's (Licence Ouverte 2.0, for France's communes) the source and the
   // date of the edition (scripts/flagmap/common.mjs → AE_EDITION).
+  // GUGiK's PRG (open data, for Poland's powiaty and gminy) is credited by its
+  // name and edition's year (scripts/flagmap/poland.mjs).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
   const source: [string, string] = /^ca\d/.test(card.id) ? ["Statistics Canada · Open Government Licence – Canada", "https://open.canada.ca/en/open-government-licence-canada"]
     : ocha ? [`${ocha[0]}${ocha[0].startsWith("OCHA") ? "" : " · OCHA"} · ${ocha[2] ?? "CC BY-IGO"}`, `https://data.humdata.org/dataset/cod-ab-${ocha[1]}`]
@@ -336,6 +339,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^de\d/.test(card.id) ? ["© GeoBasis-DE / BKG (2026) · dl-de/by-2-0", "https://gdz.bkg.bund.de/index.php/default/verwaltungsgebiete-1-250-000-ebenen-stand-01-01-vg250-ebenen-01-01.html"]
     : /^mx\d/.test(card.id) ? ["INEGI, Marco Geoestadístico 2024", "https://www.inegi.org.mx/temas/mg/"]
     : /^fr(\d|2[AB])/.test(card.id) ? ["IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2.0", "https://geoservices.ign.fr/adminexpress"]
+    : /^pl\d/.test(card.id) ? ["GUGiK – Państwowy Rejestr Granic (PRG) 2026", "https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
     : ["Natural Earth", "https://www.naturalearthdata.com/"]
   return (

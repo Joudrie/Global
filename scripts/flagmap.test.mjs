@@ -37,6 +37,7 @@ const { OCEANIA, OCEANIA_APP_CODE } = await import('./flagmap/oceania.mjs')
 const { DE_STATES, germanDistrictName } = await import('./flagmap/germany.mjs')
 const { MX_STATES, mexicanName, mxStateKey } = await import('./flagmap/mexico.mjs')
 const { frDept, frDeptKey, frenchNames } = await import('./flagmap/france.mjs')
+const { PL_VOIVODESHIPS, plCity, plVoivodeshipKey, powiatName, gminaNames, plOwns } = await import('./flagmap/poland.mjs')
 
 const FP = 'http://commons.wikimedia.org/wiki/Special:FilePath/'
 /** A division's or region's id: its ISO 3166-2 code, Natural Earth's own code, or OCHA's p-code. */
@@ -747,13 +748,13 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
   assert.ok(entries.length > 0, 'scripts/flagmap/flags.json is empty: run scripts/flagmap/flags.mjs')
   const files = new Set()
   const kindOf = id => /^\d{5}$/.test(id) ? 'county' : /^\d{10}$/.test(id) ? 'town' : /^\d{7}$/.test(id) ? 'place' : /^ca\d{4}$/.test(id) ? 'division' : /^ca\d{7}$/.test(id) ? 'subdivision'
-    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5}|de\d{8}|mx\d{5}|es\d{5}|fr(\d{2}|2[AB])\d{3})$/.test(id) ? 'municipality' : /^de\d{5}$/.test(id) ? 'district'
+    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5}|de\d{8}|mx\d{5}|es\d{5}|fr(\d{2}|2[AB])\d{3}|pl\d{7})$/.test(id) ? 'municipality' : /^(de\d{5}|pl\d{4})$/.test(id) ? 'district'
     : /^gb-[a-z-]+$/.test(id) ? 'gb-county' : /^gb[ENSW]\d{8}$/.test(id) ? 'gb-district' : DIVISION_ID.test(id) ? 'region' : null
   // (A division's flag is its Wikidata item's; in Africa and Oceania, failing that, the one the app's own lists give it.)
   // (A Canadian place's, failing Wikidata, its own article's (in English, French or both), or a Commons file named for it;
   // a census division that is one subdivision gives it its flag.)
   const CA = ['SGC', 'Wikipedia (en)', 'Wikipedia (fr)', 'Wikipedia (en, fr)']
-  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code', 'AGS', 'INEGI municipality', 'INEGI locality (seat)', 'INE code', 'INSEE'], district: ['Kreisschlüssel', 'AGS'],
+  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code', 'AGS', 'INEGI municipality', 'INEGI locality (seat)', 'INE code', 'INSEE', 'TERYT', 'TERYT (the town)'], district: ['Kreisschlüssel', 'AGS', 'TERYT', 'TERYT (the city)'],
     // (The UK's: a ceremonial county's item, or a district's by its GSS code, Natural Earth's item for it, its own town's, or the app's: uk.mjs.)
     'gb-county': ['Wikidata'], 'gb-district': ['GSS code', 'Natural Earth', 'Wikidata, its town', 'app'] }
   for (const [geoid, m] of entries) {
@@ -919,7 +920,7 @@ test("every country's first-level divisions: flags from flags.json (Wikidata), o
       assert.match(p.id, DIVISION_ID, `${rel}: ${p.id}`)
       // Brazil's states, the Dutch provinces and the Swiss cantons lead to their municipalities, Germany's states to their districts; a region to its divisions
       // (a Spanish community that is one province, to its municipalities).
-      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/, de: /^de\/k\/[A-Z]{2}$/, mx: /^mx\/m\/[A-Z]{3}$/, es: /^(a2\/ES-[A-Z]{2}|es\/m\/\d\d)$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
+      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/, de: /^de\/k\/[A-Z]{2}$/, mx: /^mx\/m\/[A-Z]{3}$/, pl: /^pl\/p\/\d\d$/, es: /^(a2\/ES-[A-Z]{2}|es\/m\/\d\d)$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
       if (!deeper) assert.equal(p.k, undefined, `${rel}: ${p.id}: the last level`)
       else if (p.k) assert.match(p.k, deeper, `${rel}: ${p.id}`)
     }
@@ -1364,6 +1365,105 @@ test("France: its 96 metropolitan départements, then 34,746 communes (IGN's ADM
   }
   // The place card credits IGN, the edition and the licence.
   assert.match(read('src/components/FlagMapScreen.tsx'), /\/\^fr\(\\d\|2\[AB\]\)\/\.test\(card\.id\) \? \["IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2\.0"/)
+})
+
+test("a Polish powiat or gmina is named as it's officially called, and two of one name in a powiat are told apart", () => {
+  assert.equal(powiatName('1206', 'powiat krakowski'), 'Powiat krakowski')
+  assert.equal(powiatName('1261', 'powiat Kraków'), 'Kraków', 'a city with powiat rights by its own name')
+  assert.equal(powiatName('2479', 'powiat Żory'), 'Żory')
+  assert.ok(plCity('1465') && plCity('2479') && !plCity('1206'))
+  const names = gminaNames([{ teryt: '2001011', name: 'Augustów' }, { teryt: '2001022', name: 'Augustów' }, { teryt: '2001032', name: 'Bargłów Kościelny' }])
+  assert.equal(names.get('2001011'), 'Augustów', 'the town')
+  assert.equal(names.get('2001022'), 'Augustów (gmina wiejska)', 'the rural gmina around it')
+  assert.equal(names.get('2001032'), 'Bargłów Kościelny')
+  assert.equal(plVoivodeshipKey('PL-MA'), 'pl/p/12')
+  assert.equal(plVoivodeshipKey('PL-XX'), undefined)
+  assert.ok(plOwns('pl1261') && plOwns('pl1206022') && !plOwns('pl') && !plOwns('PL-MA'))
+})
+
+/** Each voivodeship's powiaty (the cities with powiat rights among them) and the gminy of its land powiaty, as PRG (3 December 2026) counts them. */
+const PL_LEVELS = { DS: [30, 165], KP: [23, 140], LB: [14, 80], LD: [24, 174], LU: [24, 209], MA: [22, 180], MZ: [42, 309], OP: [12, 70],
+  PD: [17, 116], PK: [25, 156], PM: [20, 119], SK: [14, 101], SL: [36, 148], WN: [21, 114], WP: [35, 222], ZP: [21, 110] }
+/** Flags checked by eye on the review sheet: [file, id, name, Commons file]. */
+const PL_FLAGS = [
+  ['pl/p/12', 'pl1261', 'Kraków', 'Flag of Kraków(2-3).svg'],
+  ['pl/p/14', 'pl1465', 'Warszawa', 'Flag of Warsaw.svg'],
+  ['pl/p/10', 'pl1061', 'Łódź', 'Flag of Łódź.svg'],
+  ['pl/p/02', 'pl0264', 'Wrocław', 'POL Wrocław flag.svg'],
+  ['pl/p/24', 'pl2469', 'Katowice', 'Katowice Flaga.svg'], // the city's item's: the powiat's has none
+  ['pl/p/22', 'pl2261', 'Gdańsk', 'POL Gdańsk flag.svg'],
+  ['pl/p/32', 'pl3262', 'Szczecin', 'POL Szczecin flag.svg'],
+  ['pl/p/12', 'pl1206', 'Powiat krakowski', 'POL powiat krakowski flag.svg'],
+  ['pl/p/30', 'pl3021', 'Powiat poznański', 'POL powiat poznański flag.svg'],
+  ['pl/g/2211', 'pl2211011', 'Hel', 'POL Hel flag.svg'],
+  ['pl/g/2211', 'pl2211043', 'Władysławowo', 'POL Władysławowo flag.svg'],
+]
+test("Poland: its 16 voivodeships, then 380 powiaty and the 2,413 gminy of its land powiaty (GUGiK's PRG), each in the file its key names", () => {
+  const voivs = areasOf(geo('a1/pl.json')).map(a => a.p)
+  assert.equal(voivs.length, 16)
+  const flagOf = p => MANIFEST[p.id]?.file ?? null
+  let powiaty = 0, gminy = 0, cities = 0, flags = 0
+  const seen = new Set()
+  for (const v of voivs) {
+    const iso = v.id.slice(3)
+    const w = Object.keys(PL_VOIVODESHIPS).find(k => PL_VOIVODESHIPS[k] === iso)
+    assert.equal(v.k, `pl/p/${w}`, v.n)
+    const list = areasOf(checkLevel(`${v.k}.json`, { flagOf })).map(a => a.p)
+    let munis = 0
+    for (const d of list) {
+      assert.match(d.id, /^pl\d{4}$/, d.id)
+      assert.equal(d.id.slice(2, 4), w, `${d.n} (${d.id}) is in ${v.n}`)
+      if (d.f) flags++
+      if (plCity(d.id.slice(2))) { assert.equal(d.k, undefined, `${d.n}: a city with powiat rights, the last level`); assert.doesNotMatch(d.n, /^Powiat /); cities++; continue }
+      assert.match(d.n, /^Powiat [a-ząćęłńóśźż]/, d.id)
+      assert.equal(d.k, `pl/g/${d.id.slice(2)}`, `${d.n}: its gminy's file is its key's`)
+      const towns = areasOf(checkLevel(`${d.k}.json`, { flagOf })).map(a => a.p)
+      assert.ok(towns.length > 1, `${d.n}: more than one gmina`)
+      for (const g of towns) {
+        assert.match(g.id, /^pl\d{6}[123]$/, g.id)
+        assert.equal(g.id.slice(2, 6), d.id.slice(2), `${g.n} (${g.id}) is in ${d.n}`)
+        assert.equal(g.k, undefined, `${g.n}: the last level`)
+        assert.ok(!seen.has(g.id), g.id)
+        seen.add(g.id)
+        if (g.f) flags++
+      }
+      assert.equal(new Set(towns.map(g => g.n)).size, towns.length, `${d.n}: names told apart`)
+      munis += towns.length
+    }
+    assert.deepEqual([list.length, munis], PL_LEVELS[iso], `${v.n}: powiaty and gminy`)
+    powiaty += list.length
+    gminy += munis
+  }
+  assert.equal(powiaty, 380)
+  assert.equal(cities, 66, 'the cities with powiat rights')
+  assert.equal(gminy, 2413)
+  assert.equal(flags, Object.keys(MANIFEST).filter(id => plOwns(id)).length, 'every flag found is on the map')
+  // Official names: the cities by their own, the land powiaty with their kind; a town and the rural gmina around it told apart.
+  const at = (file, id) => areasOf(geo(`${file}.json`)).find(a => a.p.id === id)?.p
+  assert.equal(at('pl/p/12', 'pl1261').n, 'Kraków')
+  assert.equal(at('pl/p/12', 'pl1206').n, 'Powiat krakowski')
+  assert.equal(at('pl/p/14', 'pl1465').n, 'Warszawa')
+  assert.equal(at('pl/g/2001', 'pl2001011').n, 'Augustów')
+  assert.equal(at('pl/g/2001', 'pl2001022').n, 'Augustów (gmina wiejska)')
+  // Bełżec, which Natural Earth's border puts wholly in Subcarpathia, is still there, in its own powiat.
+  assert.ok(at('pl/g/0618', 'pl0618022'), 'Bełżec')
+  // Flags checked by eye: the big cities' own, the powiaty's own; a gmina in its powiat's file.
+  for (const [file, id, name, flag] of PL_FLAGS) {
+    const p = at(file, id)
+    assert.ok(p, `${name} in ${file}`)
+    assert.equal(p.n, name)
+    assert.equal(decodeURIComponent(MANIFEST[id].commons), 'https://commons.wikimedia.org/wiki/File:' + flag.replace(/ /g, '_'), `${name}'s flag`)
+    assert.equal(p.f, MANIFEST[id].file, `${name}: its flag on the map`)
+    assert.deepEqual(['https://commons.wikimedia.org/wiki/' + p.fc[0], p.fc[1]], [MANIFEST[id].commons, MANIFEST[id].licence], `${name}'s credit`)
+  }
+  // Never a coat of arms as a flag: Poznań's and Gniezno's files are the arms on a white sheet.
+  assert.equal(at('pl/p/30', 'pl3064').f, undefined, 'Poznań')
+  assert.equal(at('pl/g/3003', 'pl3003011').f, undefined, 'Gniezno')
+  for (const [id, m] of Object.entries(MANIFEST)) if (plOwns(id)) assert.doesNotMatch(decodeURIComponent(m.commons), /herb(?!u)|coat_of_arms|godło/i, id)
+  // The place card credits GUGiK's PRG, and reports a place by its TERYT code.
+  const screen = read('src/components/FlagMapScreen.tsx')
+  assert.match(screen, /\/\^pl\\d\/\.test\(card\.id\) \? \["GUGiK – Państwowy Rejestr Granic \(PRG\) 2026"/)
+  assert.match(screen, /\/\^pl\\d\/\.test\(card\.id\) \? `TERYT code \$\{card\.id\.slice\(2\)\}`/)
 })
 
 test("Mexico: its 32 states, then 2,478 municipalities (INEGI's Marco Geoestadístico 2024), each in the file its state's key names", () => {
@@ -2132,6 +2232,8 @@ test('the map loads small: the first level alone, each deeper one on demand', ()
   for (const f of fs.readdirSync(path.join(GEO, 'de/g'))) assert.ok(kb(`de/g/${f}`) < 210, `de/g/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'mx/m'))) assert.ok(kb(`mx/m/${f}`) < 410, `mx/m/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'fr/c'))) assert.ok(kb(`fr/c/${f}`) < 300, `fr/c/${f}`)
+  for (const f of fs.readdirSync(path.join(GEO, 'pl/p'))) assert.ok(kb(`pl/p/${f}`) < 250, `pl/p/${f}`)
+  for (const f of fs.readdirSync(path.join(GEO, 'pl/g'))) assert.ok(kb(`pl/g/${f}`) < 210, `pl/g/${f}`)
   // The screen is its own chunk: nothing else imports it or the engine.
   assert.match(read('src/App.tsx'), /const FlagMapScreen = lazy\(\(\) => import\("\.\/components\/FlagMapScreen"\)\)/)
   for (const dir of ['src/components', 'src/ui', 'src/utils', 'src/data']) {
@@ -2188,12 +2290,12 @@ test('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s rows,
   // Every country where Flag Map goes below the first level, once (the United States is three areas on the map).
   const ids = built.index.countries.map(c => c.id)
   assert.equal(new Set(ids).size, ids.length)
-  for (const id of ['us', 'ca', 'br', 'jp', 'ch', 'nl', 'de', 'mx', 'gb', 'fr', 'it', 'es', 'ma', 'mh']) assert.ok(ids.includes(id), id)
+  for (const id of ['us', 'ca', 'br', 'jp', 'ch', 'nl', 'de', 'mx', 'gb', 'fr', 'it', 'es', 'pl', 'ma', 'mh']) assert.ok(ids.includes(id), id)
   // A country with no flag anywhere below it isn't listed (Côte d'Ivoire: 45 places, none with a flag), nor searched.
   for (const c of built.index.countries) assert.ok(built.index.counts[c.k][1] > 0, `${c.id}: no flag below it`)
   assert.ok(!ids.includes('ci'), "Côte d'Ivoire: no flags below the country")
   assert.ok(!built.search.levels.some(l => l[2] === 'ci'))
-  assert.equal(built.index.countries.length, 17)
+  assert.equal(built.index.countries.length, 18)
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {
