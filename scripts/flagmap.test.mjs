@@ -747,13 +747,13 @@ test('every hosted flag is downloaded, credited and free to reuse', () => {
   assert.ok(entries.length > 0, 'scripts/flagmap/flags.json is empty: run scripts/flagmap/flags.mjs')
   const files = new Set()
   const kindOf = id => /^\d{5}$/.test(id) ? 'county' : /^\d{10}$/.test(id) ? 'town' : /^\d{7}$/.test(id) ? 'place' : /^ca\d{4}$/.test(id) ? 'division' : /^ca\d{7}$/.test(id) ? 'subdivision'
-    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5}|de\d{8}|mx\d{5}|es\d{5}|fr(\d{2}|2[AB])\d{3})$/.test(id) ? 'municipality' : /^de\d{5}$/.test(id) ? 'district'
+    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5}|de\d{8}|mx\d{5}|es\d{5}|fr(\d{2}|2[AB])\d{3}|pt\d{4})$/.test(id) ? 'municipality' : /^de\d{5}$/.test(id) ? 'district' : /^pt\d{4}[0-9A-Z]{2}$/.test(id) ? 'parish'
     : /^gb-[a-z-]+$/.test(id) ? 'gb-county' : /^gb[ENSW]\d{8}$/.test(id) ? 'gb-district' : DIVISION_ID.test(id) ? 'region' : null
   // (A division's flag is its Wikidata item's; in Africa and Oceania, failing that, the one the app's own lists give it.)
   // (A Canadian place's, failing Wikidata, its own article's (in English, French or both), or a Commons file named for it;
   // a census division that is one subdivision gives it its flag.)
   const CA = ['SGC', 'Wikipedia (en)', 'Wikipedia (fr)', 'Wikipedia (en, fr)']
-  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code', 'AGS', 'INEGI municipality', 'INEGI locality (seat)', 'INE code', 'INSEE'], district: ['Kreisschlüssel', 'AGS'],
+  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code', 'AGS', 'INEGI municipality', 'INEGI locality (seat)', 'INE code', 'INSEE', 'Wikidata (city)'], district: ['Kreisschlüssel', 'AGS'], parish: ['INE code'],
     // (The UK's: a ceremonial county's item, or a district's by its GSS code, Natural Earth's item for it, its own town's, or the app's: uk.mjs.)
     'gb-county': ['Wikidata'], 'gb-district': ['GSS code', 'Natural Earth', 'Wikidata, its town', 'app'] }
   for (const [geoid, m] of entries) {
@@ -919,7 +919,7 @@ test("every country's first-level divisions: flags from flags.json (Wikidata), o
       assert.match(p.id, DIVISION_ID, `${rel}: ${p.id}`)
       // Brazil's states, the Dutch provinces and the Swiss cantons lead to their municipalities, Germany's states to their districts; a region to its divisions
       // (a Spanish community that is one province, to its municipalities).
-      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/, de: /^de\/k\/[A-Z]{2}$/, mx: /^mx\/m\/[A-Z]{3}$/, es: /^(a2\/ES-[A-Z]{2}|es\/m\/\d\d)$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
+      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/, de: /^de\/k\/[A-Z]{2}$/, mx: /^mx\/m\/[A-Z]{3}$/, es: /^(a2\/ES-[A-Z]{2}|es\/m\/\d\d)$/, pt: /^pt\/m\/\d\d$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
       if (!deeper) assert.equal(p.k, undefined, `${rel}: ${p.id}: the last level`)
       else if (p.k) assert.match(p.k, deeper, `${rel}: ${p.id}`)
     }
@@ -1364,6 +1364,91 @@ test("France: its 96 metropolitan départements, then 34,746 communes (IGN's ADM
   }
   // The place card credits IGN, the edition and the licence.
   assert.match(read('src/components/FlagMapScreen.tsx'), /\/\^fr\(\\d\|2\[AB\]\)\/\.test\(card\.id\) \? \["IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2\.0"/)
+})
+
+test("Portugal: its 18 districts, the Azores and Madeira, then 308 municipalities and 3,259 parishes (DGT's CAOP2025), by INE code", async () => {
+  const { ptRegion, ptRegionKey } = await import('./flagmap/portugal.mjs')
+  const flagOf = p => MANIFEST[p.id]?.file ?? null
+  // Municipalities by district and region, as the CAOP counts them; the seven that are one parish are the last level.
+  const COUNT = { '01': 19, '02': 14, '03': 14, '04': 12, '05': 11, '06': 17, '07': 14, '08': 16, '09': 14, 10: 16, 11: 16, 12: 15, 13: 18, 14: 21, 15: 13, 16: 10, 17: 14, 18: 24, 20: 19, 30: 11 }
+  const ONE = ['0116', '0204', '0812', '1007', '1404', '3201', '4901']
+  const top = checkLevel('a1/pt.json', { flagOf })
+  const regions = areasOf(top).map(a => a.p)
+  assert.equal(regions.length, 20)
+  const munis = new Map(), parishes = new Map()
+  const keys = new Set()
+  for (const r of regions) {
+    assert.equal(r.k, ptRegionKey(r.id), r.n)
+    keys.add(r.k)
+    const list = areasOf(checkLevel(`${r.k}.json`, { flagOf })).map(a => a.p)
+    assert.equal(list.length, COUNT[r.id.slice(3)], `${r.n}: its municipalities`)
+    assert.equal(new Set(list.map(m => m.n)).size, list.length, `${r.n}: names told apart`)
+    for (const m of list) {
+      assert.match(m.id, /^pt\d{4}$/, m.id)
+      assert.equal(ptRegion(m.id.slice(2)), r.id, `${m.n} is in ${r.n}`)
+      assert.ok(!munis.has(m.id), m.id)
+      munis.set(m.id, m)
+      if (ONE.includes(m.id.slice(2))) { assert.equal(m.k, undefined, `${m.n}: one parish, the last level`); continue }
+      assert.equal(m.k, `pt/f/${m.id.slice(2)}`, m.n)
+      keys.add(m.k)
+      const ps = areasOf(checkLevel(`${m.k}.json`, { flagOf })).map(a => a.p)
+      assert.ok(ps.length > 1, m.n)
+      assert.equal(new Set(ps.map(p => p.n)).size, ps.length, `${m.n}: names told apart`)
+      for (const p of ps) {
+        assert.match(p.id, /^pt\d{4}[0-9A-Z]{2}$/, p.id)
+        assert.equal(p.id.slice(0, 6), m.id, `${p.n} is in ${m.n}`)
+        assert.equal(p.k, undefined, `${p.n}: the last level`)
+        assert.ok(!parishes.has(p.id), p.id)
+        parishes.set(p.id, p)
+      }
+    }
+  }
+  assert.equal(munis.size, 308)
+  assert.equal(parishes.size + ONE.length, 3259, "Portugal's 3,259 parishes, the 2025 restorations among them")
+  // Every file below pt/ is a level the map reaches, and every level it reaches is there.
+  const files = ['m', 'f'].flatMap(d => fs.readdirSync(path.join(GEO, 'pt', d)).map(f => `pt/${d}/${f.replace(/\.json$/, '')}`))
+  assert.deepEqual(files.sort(), [...keys].sort())
+  assert.equal(areasOf(geo('pt/f/0302.json')).length, 65, "Barcelos's parishes")
+  // Official names, as the CAOP writes them.
+  for (const [id, n] of [['pt1106', 'Lisboa'], ['pt1312', 'Porto'], ['pt3103', 'Funchal'], ['pt4203', 'Ponta Delgada'], ['pt0806', 'Lagoa'], ['pt4201', 'Lagoa'], ['pt1317', 'Vila Nova de Gaia']]) assert.equal(munis.get(id).n, n, id)
+  for (const [id, n] of [['pt110658', 'Belém'], ['pt110662', 'Parque das Nações'], ['pt110665', 'Santa Maria Maior']]) assert.equal(parishes.get(id).n, n, id)
+  // Every municipality has its flag; every Portuguese flag found is on the map, a parish never with its municipality's.
+  for (const m of munis.values()) assert.ok(m.f, `${m.n}: its flag`)
+  for (const [id, m] of Object.entries(MANIFEST).filter(([id]) => /^pt\d/.test(id))) {
+    const place = munis.get(id) ?? parishes.get(id)
+    assert.equal(place?.f, m.file, `${id} on the map`)
+    if (m.kind === 'parish') assert.notEqual(m.file, MANIFEST[id.slice(0, 6)]?.file, `${id}: its municipality's flag`)
+    assert.doesNotMatch(decodeURIComponent(m.commons), /File:[^/]*(Bras[aã]o|Escudo|Coat_of_arms)/i, id)
+  }
+  // The districts have no flag: their municipalities' flags show through. The Azores and Madeira fly their own.
+  const through = patchesOf(top).map(a => a.p)
+  for (const r of regions.filter(r => !r.f)) {
+    const ids = through.filter(p => p.p === r.id).map(p => p.id)
+    // (A municipality too small to see at the country's zoom is left out.)
+    assert.ok(ids.length > COUNT[r.id.slice(3)] / 2, `${r.n}: its municipalities' flags show through`)
+    for (const id of ids) assert.equal(ptRegion(id.slice(2)), r.id, `${id} through ${r.n}`)
+  }
+  assert.equal(regions.filter(r => r.f).map(r => r.id).sort().join(), 'PT-20,PT-30')
+  assert.ok(fs.statSync(path.join(GEO, 'a1/pt.json')).size < 300 * 1024, 'a1/pt.json under 300 KB')
+  // The place card credits DGT's CAOP.
+  assert.match(read('src/components/FlagMapScreen.tsx'), /\/\^pt\\d\/\.test\(card\.id\) \? \["© DGT – CAOP2025 · CC BY 4\.0"/)
+})
+
+test("Portugal's flags: each place's own, by its INE code, checked by eye; never the arms or another place's", () => {
+  const pt = Object.entries(MANIFEST).filter(([id]) => /^pt\d/.test(id))
+  assert.equal(pt.filter(([, m]) => m.kind === 'municipality').length, 308)
+  assert.ok(pt.filter(([, m]) => m.kind === 'parish').length >= 140)
+  const want = {
+    pt1106: 'Bandeira_municipal_de_Lisboa.png', pt1312: 'Flag_of_Porto.svg', pt0303: 'Pt-brg1.png', pt0603: 'Flag_of_Coimbra.svg',
+    pt3103: 'Flag_of_Funchal.svg', pt4203: 'Pt-pdl1.png', pt0805: 'Faroflag.svg', pt0705: 'Pt-evr1.png',
+    'PT-20': 'Flag_of_the_Azores.svg', 'PT-30': 'Flag_of_Madeira.svg',
+  }
+  for (const [id, file] of Object.entries(want)) assert.equal(decodeURIComponent(MANIFEST[id]?.commons ?? ''), 'https://commons.wikimedia.org/wiki/File:' + file, id)
+  assert.equal(MANIFEST.pt1106.via, 'Wikidata (city)', "Lisbon's flag is on the city's item")
+  // Dropped: three old parishes' arms on white, the national flag, a photograph (match.mjs → WRONG_FLAG).
+  for (const id of ['pt040252', 'pt110508', 'pt310106']) assert.equal(MANIFEST[id], undefined, id)
+  // A municipality that is one parish: its parish is never listed.
+  for (const id of ['pt011601', 'pt020401']) assert.equal(MANIFEST[id], undefined, id)
 })
 
 test("Mexico: its 32 states, then 2,478 municipalities (INEGI's Marco Geoestadístico 2024), each in the file its state's key names", () => {
@@ -2188,12 +2273,12 @@ test('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s rows,
   // Every country where Flag Map goes below the first level, once (the United States is three areas on the map).
   const ids = built.index.countries.map(c => c.id)
   assert.equal(new Set(ids).size, ids.length)
-  for (const id of ['us', 'ca', 'br', 'jp', 'ch', 'nl', 'de', 'mx', 'gb', 'fr', 'it', 'es', 'ma', 'mh']) assert.ok(ids.includes(id), id)
+  for (const id of ['us', 'ca', 'br', 'jp', 'ch', 'nl', 'de', 'mx', 'gb', 'fr', 'it', 'es', 'ma', 'mh', 'pt']) assert.ok(ids.includes(id), id)
   // A country with no flag anywhere below it isn't listed (Côte d'Ivoire: 45 places, none with a flag), nor searched.
   for (const c of built.index.countries) assert.ok(built.index.counts[c.k][1] > 0, `${c.id}: no flag below it`)
   assert.ok(!ids.includes('ci'), "Côte d'Ivoire: no flags below the country")
   assert.ok(!built.search.levels.some(l => l[2] === 'ci'))
-  assert.equal(built.index.countries.length, 17)
+  assert.equal(built.index.countries.length, 18)
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {

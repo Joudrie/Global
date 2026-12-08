@@ -222,6 +222,10 @@ export const WRONG_FLAG = {
   // (Reviewed: the arms on a white sheet, the arms standing in for a flag.)
   mx07101: 'Bandera de Tuxtla Gutiérrez, Chiapas.svg',
   mx30193: 'Flag of Veracruz City.svg',
+  // Portuguese parishes whose item gives no flag of theirs (each checked by eye on the review sheet):
+  pt040252: 'Pt-bgcic1.gif',                     // Izeda, Calvelhe e Paradinha Nova: the three old parishes' arms on white
+  pt110508: 'Flag of Portugal.svg',              // Cascais e Estoril: the national flag
+  pt310106: 'Paul do Mar Flag.gif',              // Paul do Mar: a photograph of the flag
 }
 
 /** An IBGE municipality code as 7 digits ("3550308"), or ''. */

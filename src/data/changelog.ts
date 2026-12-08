@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Portugal's municipalities and parishes",
+    items: [
+      "Every Portuguese district, the Azores and Madeira on Flag Map now open to their municipalities, all 308 of them, each in its own flag, and each municipality to its parishes: 3,259 in all, the ones restored in 2025 among them, from the official administrative map of Portugal (DGT's CAOP).",
+      "151 parishes fly their own flag too, among them many around Braga, Guimarães and Paços de Ferreira, and the Azores and Madeira now show their regional flags.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Flag Map: France's communes",
     items: [
       "Every département of mainland France and Corsica on Flag Map now opens to its communes: all 34,746 of them, with their official names, from IGN's maps. Paris, Lyon and Marseille are one commune each, as the law has them.",
