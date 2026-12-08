@@ -41,6 +41,8 @@ const { atDistrictName, atOwns, gkzKey } = await import('./flagmap/austria.mjs')
 const { PL_VOIVODESHIPS, plCity, plVoivodeshipKey, powiatName, gminaNames, plOwns } = await import('./flagmap/poland.mjs')
 const { CO_DEPTS, CO_ANM, coName, coDeptKey, coOwns, daneKey } = await import('./flagmap/colombia.mjs')
 const { AR_PROVS, AR_ITEM, AR_LEFT_OUT, arKey, arProvKey, arOwns } = await import('./flagmap/argentina.mjs')
+const { BE_PROVINCES, BE_MERGED, beOwns, beProvinceKey, beNames, fillBelgium } = await import('./flagmap/belgium.mjs')
+const { itKey, itName, itOwns, istatKey, pickItalianFlag, IT_AOSTA } = await import('./flagmap/italy.mjs')
 const { czOwns, czKey, czOkresName, czObecName, pickCzechFlag, czKrajKey } = await import('./flagmap/czechia.mjs')
 // The levels below the first and their flags are the pipeline's working copy
 // (scripts/flagmap/regions.mjs), not committed: they're on the region sites.
@@ -760,13 +762,13 @@ dataTest('every hosted flag is downloaded, credited and free to reuse', () => {
   assert.ok(entries.length > 0, 'scripts/flagmap/flags.json is empty: run scripts/flagmap/flags.mjs')
   const files = new Set()
   const kindOf = id => /^\d{5}$/.test(id) ? 'county' : /^\d{10}$/.test(id) ? 'town' : /^\d{7}$/.test(id) ? 'place' : /^ca\d{4}$/.test(id) ? 'division' : /^ca\d{7}$/.test(id) ? 'subdivision'
-    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5}|de\d{8}|mx\d{5}|es\d{5}|fr(\d{2}|2[AB])\d{3}|at\d{5}|pl\d{7}|co\d{5}|pt\d{4}|ar\d{5}|cz\d{6})$/.test(id) ? 'municipality' : /^(de\d{5}|at\d{3}|pl\d{4}|cz\d{4})$/.test(id) ? 'district' : /^pt\d{4}[0-9A-Z]{2}$/.test(id) ? 'parish'
+    : /^[a-z]{2}$/.test(id) ? 'country' : /^(br\d{7}|nl\d{4}|ch\d{1,4}|jp\d{5}|de\d{8}|mx\d{5}|es\d{5}|fr(\d{2}|2[AB])\d{3}|at\d{5}|pl\d{7}|co\d{5}|pt\d{4}|ar\d{5}|be\d{2}(?!000)\d{3}|it\d{6}|cz\d{6})$/.test(id) ? 'municipality' : /^(de\d{5}|at\d{3}|pl\d{4}|be\d{2}000|cz\d{4})$/.test(id) ? 'district' : /^pt\d{4}[0-9A-Z]{2}$/.test(id) ? 'parish'
     : /^gb-[a-z-]+$/.test(id) ? 'gb-county' : /^gb[ENSW]\d{8}$/.test(id) ? 'gb-district' : DIVISION_ID.test(id) ? 'region' : null
   // (A division's flag is its Wikidata item's; in Africa and Oceania, failing that, the one the app's own lists give it.)
   // (A Canadian place's, failing Wikidata, its own article's (in English, French or both), or a Commons file named for it;
   // a census division that is one subdivision gives it its flag.)
   const CA = ['SGC', 'Wikipedia (en)', 'Wikipedia (fr)', 'Wikipedia (en, fr)']
-  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code', 'AGS', 'INEGI municipality', 'INEGI locality (seat)', 'INE code', 'INSEE', 'Gemeindekennziffer', 'TERYT', 'TERYT (the town)', 'DANE code', 'Wikidata (city)', 'Wikidata (province and name)', 'Wikidata, its municipality', 'Czech municipality ID', 'Czech city district ID'], district: ['Kreisschlüssel', 'AGS', 'Gemeindekennziffer', 'TERYT', 'TERYT (the city)', 'Czech municipality ID'], parish: ['INE code'],
+  const VIA = { county: ['FIPS', 'GNIS'], town: ['GNIS', 'FIPS 55'], place: ['GNIS', 'FIPS 55'], division: CA, subdivision: [...CA, 'Commons, by name', ...CA.map(v => `${v}, its census division`)], country: ['app'], region: ['Wikidata', 'ISO 3166-2', 'app', 'NIS code'], municipality: ['IBGE', 'CBS', 'BFS', 'dantai code', 'AGS', 'INEGI municipality', 'INEGI locality (seat)', 'INE code', 'INSEE', 'Gemeindekennziffer', 'TERYT', 'TERYT (the town)', 'DANE code', 'Wikidata (city)', 'Wikidata (province and name)', 'Wikidata, its municipality', 'NIS code', 'ISTAT code', 'Czech municipality ID', 'Czech city district ID'], district: ['Kreisschlüssel', 'AGS', 'Gemeindekennziffer', 'TERYT', 'TERYT (the city)', 'NIS code', 'Czech municipality ID'], parish: ['INE code'],
     // (The UK's: a ceremonial county's item, or a district's by its GSS code, Natural Earth's item for it, its own town's, or the app's: uk.mjs.)
     'gb-county': ['Wikidata'], 'gb-district': ['GSS code', 'Natural Earth', 'Wikidata, its town', 'app'] }
   for (const [geoid, m] of entries) {
@@ -935,7 +937,7 @@ dataTest("every country's first-level divisions: flags from flags.json (Wikidata
       assert.match(p.id, DIVISION_ID, `${rel}: ${p.id}`)
       // Brazil's states, the Dutch provinces and the Swiss cantons lead to their municipalities, Germany's states to their districts; a region to its divisions
       // (a Spanish community that is one province, to its municipalities).
-      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/, de: /^de\/k\/[A-Z]{2}$/, mx: /^mx\/m\/[A-Z]{3}$/, at: /^at\/b\/\d$/, pl: /^pl\/p\/\d\d$/, co: /^co\/m\/\d\d$/, ar: /^ar\/d\/\d\d$/, cz: /^cz\/o\/[A-Z]{2}$/, es: /^(a2\/ES-[A-Z]{2}|es\/m\/\d\d)$/, pt: /^pt\/m\/\d\d$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
+      const deeper = { br: /^br\/m\/\d\d$/, nl: /^nl\/m\/[A-Z]{2}$/, ch: /^ch\/m\/[A-Z]{2}$/, jp: /^jp\/m\/\d\d$/, de: /^de\/k\/[A-Z]{2}$/, mx: /^mx\/m\/[A-Z]{3}$/, at: /^at\/b\/\d$/, pl: /^pl\/p\/\d\d$/, co: /^co\/m\/\d\d$/, ar: /^ar\/d\/\d\d$/, cz: /^cz\/o\/[A-Z]{2}$/, it: /^(a2\/IT-\d\d|it\/c\/AO)$/, be: /^be\/(a\/[A-Z]{3}|m\/\d{5})$/, es: /^(a2\/ES-[A-Z]{2}|es\/m\/\d\d)$/, pt: /^pt\/m\/\d\d$/ }[u.id] ?? (u.regions && u.sub !== false ? /^a2\/([A-Z]{2}-[A-Z0-9]{1,3}|[A-Z]{2}\d{1,6})$/ : null)
       if (!deeper) assert.equal(p.k, undefined, `${rel}: ${p.id}: the last level`)
       else if (p.k) assert.match(p.k, deeper, `${rel}: ${p.id}`)
     }
@@ -995,9 +997,10 @@ dataTest("Europe's divisions: the level that matters, and a tap deeper where the
     assert.equal(kids, total, `${rel}: ${total} below`)
     return list
   }
-  const it = regions('a1/it.json', 20, "Italy's regions", 109, /^IT-[A-Z]{2}$/) // Aosta Valley is one province: the last level
+  // (Italy's provinces go on down to their comuni, and the Aosta Valley, one province, straight to its own: their own test.)
+  const it = regions('a1/it.json', 20, "Italy's regions", 109, /^IT-[A-Z]{2}$/, true)
   assert.equal(it.find(p => p.id === 'IT-25').en, 'Lombardy')
-  assert.equal(it.find(p => p.id === 'IT-23').k, undefined)
+  assert.equal(it.find(p => p.id === 'IT-23').k, 'it/c/AO')
   assert.equal(level('a2/IT-25.json').length, 12, "Lombardy's provinces")
   // (Spain's provinces go on down to their municipalities: their own test.)
   const es = regions('a1/es.json', 19, "Spain's 17 communities, Ceuta and Melilla", 43, /^ES-[A-Z]{1,2}$/, true)
@@ -1814,6 +1817,110 @@ dataTest("Colombia: its 32 departments and Bogotá, then 1,121 municipalities (I
   assert.match(read('src/components/FlagMapScreen.tsx'), /"DANE – Marco Geoestadístico Nacional, via geoBoundaries \(adapted\) · CC BY 4\.0"/)
 })
 
+test("Italy: each province's key, ISTAT codes and names, a comune's flag before its gonfalone, never the arms", () => {
+  assert.equal(itKey('IT-MI'), 'it/c/MI')
+  assert.equal(itKey('IT-OT'), 'it/c/OT', "Sardinia's provinces, as Natural Earth and ISTAT both code them")
+  assert.equal(itKey('IT-23'), 'it/c/AO', 'the Aosta Valley: one province, its region straight to its comuni')
+  assert.equal(itKey('IT-AO'), undefined, 'its province is never drawn')
+  assert.equal(itKey('IT-25'), undefined, 'a region: its provinces, a2/IT-25')
+  assert.equal(itKey('ES-B'), undefined)
+  assert.deepEqual(IT_AOSTA, { region: 'IT-23', province: 'AO' })
+  assert.equal(itName('Bolzano/Bozen'), 'Bolzano/Bozen')
+  assert.equal(itName('Gais/Gais'), 'Gais')
+  assert.equal(itName(' Reggio  Calabria '), 'Reggio Calabria')
+  assert.equal(istatKey('015146'), '015146')
+  assert.equal(istatKey('15146'), '015146')
+  assert.equal(istatKey('015'), '')
+  assert.ok(itOwns('it015146') && !itOwns('it') && !itOwns('IT-MI') && !itOwns('it01514'))
+  const item = (...files) => ({ flags: new Map(files.map(f => [f.replace(/\*$/, ''), f.endsWith('*')])) })
+  assert.equal(pickItalianFlag(item('Alpignano-Gonfalone.svg*', 'Alpignano-Bandiera.svg')), 'Alpignano-Bandiera.svg', 'the flag, not the banner, even preferred')
+  assert.equal(pickItalianFlag(item('Milano-Gonfalone (recto).svg*', 'Milano-Gonfalone (retro).svg', 'Flag of Milan.svg')), 'Flag of Milan.svg')
+  assert.equal(pickItalianFlag(item('Milano-Gonfalone (retro).svg', 'Milano-Gonfalone (recto).svg*')), 'Milano-Gonfalone (recto).svg')
+  assert.equal(pickItalianFlag(item('Corsico-Bandiera (Variante).svg', 'Corsico-Bandiera.svg')), 'Corsico-Bandiera.svg', 'the one in use before a variant')
+  assert.equal(pickItalianFlag(item('Comune di X-Stemma.svg*')), null, 'never the arms')
+  assert.equal(pickItalianFlag(item('Flag of Catalonia.svg', 'Alghero-Gonfalone.svg'), 'Flag of Catalonia.svg'), 'Alghero-Gonfalone.svg', "another place's flag: the next")
+})
+
+/** Italian comuni whose flags were checked by eye: [province, id, name, the Commons file]. */
+const FLAG_CHECKS = [
+  ['MI', 'it015146', 'Milano', 'Flag of Milan.svg'],
+  ['RM', 'it058091', 'Roma', 'Flag of Rome (with Lesser Arms).svg'],
+  ['NA', 'it063049', 'Napoli', 'Flag of Naples.svg'],
+  ['TO', 'it001272', 'Torino', 'Torino-Bandiera.svg'],
+  ['PA', 'it082053', 'Palermo', 'Flag of Palermo.svg'],
+  ['GE', 'it010025', 'Genova', 'Flag of Genoa.svg'],
+  ['FI', 'it048017', 'Firenze', 'Flag of Florence.svg'],
+  ['BO', 'it037006', 'Bologna', 'Flag of Bologna.svg'],
+  ['VE', 'it027042', 'Venezia', 'Flag of Venice.svg'],
+  ['BA', 'it072006', 'Bari', 'Flag of Bari.svg'],
+  ['AO', 'it007003', 'Aosta', 'Flag of Aosta.svg'],
+  ['BZ', 'it021008', 'Bolzano/Bozen', 'Flag of Bozen.svg'],
+]
+
+dataTest("Italy: its 20 regions, 109 provinces (and the Aosta Valley), then 7,896 comuni (ISTAT 2026), each in the file its province's key names", () => {
+  const flagOf = p => MANIFEST[p.id]?.file ?? null
+  const regions = areasOf(checkLevel('a1/it.json', { flagOf })).map(a => a.p)
+  assert.equal(regions.length, 20)
+  // Each province's comuni, as ISTAT counts them on 1 January 2026.
+  const want = { AG: 43, AL: 187, AN: 47, AO: 74, AP: 33, AQ: 108, AR: 36, AT: 117, AV: 118, BA: 41, BG: 243, BI: 74, BL: 60, BN: 78, BO: 55, BR: 20, BS: 205, BT: 10, BZ: 116, CA: 70,
+    CB: 84, CE: 104, CH: 104, CI: 24, CL: 22, CN: 247, CO: 147, CR: 113, CS: 150, CT: 58, CZ: 80, EN: 20, FC: 30, FE: 21, FG: 61, FI: 41, FM: 40, FR: 91, GE: 67, GO: 25,
+    GR: 28, IM: 66, IS: 52, KR: 27, LC: 84, LE: 96, LI: 19, LO: 60, LT: 33, LU: 33, MB: 55, MC: 55, ME: 108, MI: 133, MN: 64, MO: 47, MS: 17, MT: 31, NA: 92, NO: 87,
+    NU: 53, OG: 23, OR: 87, OT: 26, PA: 82, PC: 46, PD: 101, PE: 46, PG: 59, PI: 37, PN: 50, PO: 7, PR: 44, PT: 20, PU: 50, PV: 185, PZ: 100, RA: 18, RC: 97, RE: 42,
+    RG: 12, RI: 73, RM: 121, RN: 27, RO: 50, SA: 158, SI: 35, SO: 77, SP: 32, SR: 21, SS: 66, SV: 69, TA: 29, TE: 47, TN: 166, TO: 312, TP: 25, TR: 33, TS: 6, TV: 94,
+    UD: 134, VA: 136, VB: 74, VC: 82, VE: 44, VI: 113, VR: 98, VS: 28, VT: 60, VV: 50 }
+  assert.equal(Object.keys(want).length, 110)
+  const seen = new Set()
+  let total = 0, flags = 0
+  const comuni = sigla => {
+    const list = areasOf(checkLevel(`it/c/${sigla}.json`, { flagOf })).map(a => a.p)
+    assert.equal(list.length, want[sigla], `${sigla}: comuni`)
+    for (const c of list) {
+      assert.match(c.id, /^it\d{6}$/, c.id)
+      assert.equal(c.k, undefined, `${c.n}: the last level`)
+      assert.ok(!seen.has(c.id), `${c.id}: in one province`)
+      seen.add(c.id)
+      if (c.f) flags++
+    }
+    assert.equal(new Set(list.map(c => c.n)).size, list.length, `${sigla}: names told apart`)
+    total += list.length
+    return list
+  }
+  for (const r of regions) {
+    if (r.id === 'IT-23') { assert.equal(r.k, 'it/c/AO'); comuni('AO'); continue }
+    assert.equal(r.k, `a2/${r.id}`, r.n)
+    for (const p of areasOf(checkLevel(`${r.k}.json`, { flagOf })).map(a => a.p)) {
+      assert.match(p.id, /^IT-[A-Z]{2}$/, p.id)
+      assert.equal(p.k, `it/c/${p.id.slice(3)}`, p.n)
+      comuni(p.id.slice(3))
+    }
+  }
+  assert.equal(total, 7896)
+  assert.ok(!fs.existsSync(path.join(GEO, 'a2/IT-23.json')), 'the Aosta Valley: no provinces of its own')
+  assert.equal(MANIFEST['IT-AO'], undefined, "the Aosta Valley's province is never shown: no flag for it")
+  assert.equal(flags, Object.keys(MANIFEST).filter(itOwns).length, 'every flag found is on the map')
+  // Official names (ISTAT's).
+  const comune = (sigla, id) => areasOf(geo(`it/c/${sigla}.json`)).find(a => a.p.id === id)?.p
+  for (const [sigla, id, name] of [['MI', 'it015146', 'Milano'], ['RM', 'it058091', 'Roma'], ['NA', 'it063049', 'Napoli'], ['TO', 'it001272', 'Torino'],
+    ['PA', 'it082053', 'Palermo'], ['BZ', 'it021008', 'Bolzano/Bozen'], ['AO', 'it007003', 'Aosta'], ['FI', 'it048017', 'Firenze'], ['VE', 'it027042', 'Venezia']]) {
+    assert.equal(comune(sigla, id)?.n, name, `${id} in it/c/${sigla}`)
+  }
+  // Flags checked by eye: the cities' own flags, a gonfalone cut to its cloth, never the arms; never another place's.
+  for (const [sigla, id, name, flag] of FLAG_CHECKS) {
+    const p = comune(sigla, id)
+    assert.ok(p, `${name} in it/c/${sigla}`)
+    assert.equal(decodeURIComponent(MANIFEST[id].commons), 'https://commons.wikimedia.org/wiki/File:' + flag.replace(/ /g, '_'), `${name}'s flag`)
+    assert.equal(p.f, MANIFEST[id].file, `${name}: its flag on the map`)
+    assert.deepEqual(['https://commons.wikimedia.org/wiki/' + p.fc[0], p.fc[1]], [MANIFEST[id].commons, MANIFEST[id].licence], `${name}'s credit`)
+  }
+  assert.equal(MANIFEST.it112001, undefined, "Alghero: never Catalonia's flag, and its gonfalone is no flag")
+  // Only flags: no gonfalone (a banner taller than it is wide), no flag lettered with its name.
+  for (const id of Object.keys(MANIFEST).filter(itOwns)) assert.ok(MANIFEST[id].w >= MANIFEST[id].h, `${id} ${MANIFEST[id].name}: a flag, not a gonfalone`)
+  for (const id of ['it001004', 'it009001', 'it058013', 'it082028']) assert.equal(MANIFEST[id], undefined, `${id}: a gonfalone, or lettered with its name`)
+  for (const id of ['it014012', 'it014058']) assert.equal(MANIFEST[id], undefined, `${id}: the Valle San Giacomo's flag, not the comune's`)
+  // The place card credits ISTAT.
+  assert.match(read('src/components/FlagMapScreen.tsx'), /\/\^it\\d\{6\}\$\/\.test\(card\.id\) \? \["ISTAT – Limiti amministrativi 2026 \(adapted\) · CC BY 4\.0"/)
+})
+
 test("Argentina: each province's key, INDEC codes, Wikidata's names matched", () => {
   assert.equal(arProvKey('AR-B'), 'ar/d/06', "Buenos Aires Province's partidos")
   assert.equal(arProvKey('AR-C'), 'ar/d/02', "the city's comunas")
@@ -1892,6 +1999,121 @@ const AR_FLAGS = [
   ['82', 'ar82042', 'General López', 'Bandera Departamento General López.jpg'],
   ['46', 'ar46035', 'Chamical', 'Bandera Municipalidad de Chamical.jpg'],
 ]
+
+test("Belgium: each province's key, its ids and names", () => {
+  assert.equal(beProvinceKey('BE-VAN'), 'be/a/VAN', "Antwerp's arrondissements")
+  assert.equal(beProvinceKey('BE-VWV'), 'be/a/VWV')
+  assert.equal(beProvinceKey('BE-WBR'), 'be/m/25000', 'Walloon Brabant is one arrondissement, Nivelles: straight to its municipalities')
+  assert.equal(beProvinceKey('BE-BRU'), 'be/m/21000', 'the Brussels-Capital Region likewise')
+  assert.equal(beProvinceKey('AR-B'), undefined)
+  assert.equal(Object.keys(BE_PROVINCES).length, 11, 'ten provinces and the Brussels-Capital Region')
+  assert.equal(BE_MERGED.length, 13, 'the municipalities the 2025 mergers formed with a new NIS code')
+  assert.ok(beOwns('be11002') && beOwns('be11000') && beOwns('BE-VAN') && beOwns('BE-BRU') && !beOwns('be') && !beOwns('BE-XXX') && !beOwns('be1100'))
+  // Names in the region's language: Dutch in Flanders, French in Wallonia, German in the German-speaking Community, both in Brussels.
+  const places = {
+    m: { 11002: ['Antwerpen', 'Anvers', 'Antwerpen', '11000'], 62063: ['Luik', 'Liège', 'Lüttich', '62000'], 63067: ['Sankt Vith', 'Saint-Vith', 'Sankt Vith', '63000'],
+      63046: ['Limburg', 'Limbourg', 'Limbourg', '63000'], 21009: ['Elsene', 'Ixelles', 'Ixelles', '21000'], 21001: ['Anderlecht', 'Anderlecht', 'Anderlecht', '21000'] },
+    a: { 11000: ['Arrondissement Antwerpen', 'Arrondissement d’Anvers', '10000'], 62000: ['Arrondissement Luik', 'Arrondissement de Liège', '60000'],
+      63000: ['Arrondissement Verviers', 'Arrondissement de Verviers', '60000'], 21000: ['Arrondissement Brussel-Hoofdstad', 'Arrondissement de Bruxelles-Capitale', null] },
+  }
+  const n = beNames(places)
+  assert.deepEqual(['11002', '62063', '63067', '63046', '21009', '21001', '11000', '62000'].map(k => n.get(k)),
+    ['Antwerpen', 'Liège', 'Sankt Vith', 'Limbourg', 'Ixelles / Elsene', 'Anderlecht', 'Arrondissement Antwerpen', 'Arrondissement de Liège'])
+  // Natural Earth's units leave Brussels a hole in Belgium: filled.
+  const topo = { objects: { areas: { geometries: [{ type: 'MultiPolygon', arcs: [[[0], [1]], [[2]]], properties: { id: 'be' } }, { type: 'Polygon', arcs: [[3], [4]], properties: { id: 'nl' } }] } } }
+  assert.equal(fillBelgium(topo), true)
+  assert.deepEqual(topo.objects.areas.geometries[0].arcs, [[[0]], [[2]]])
+  assert.deepEqual(topo.objects.areas.geometries[1].arcs, [[3], [4]], "another country's holes stay")
+  assert.equal(fillBelgium(topo), false)
+})
+
+dataTest("Belgium: its 10 provinces and the Brussels-Capital Region, 43 arrondissements and 565 municipalities (Statbel's, after the 2025 mergers), by NIS code", () => {
+  const flagOf = p => MANIFEST[p.id]?.file ?? null
+  const top = checkLevel('a1/be.json', { flagOf })
+  const provs = areasOf(top).map(a => a.p)
+  assert.deepEqual(provs.map(p => p.id).sort(), Object.values(BE_PROVINCES).map(([id]) => id).sort())
+  // Arrondissements by province, municipalities by arrondissement, as Statbel counts them (1 January 2025).
+  const ARRS = { VAN: 3, VBR: 2, VWV: 8, VOV: 6, WHT: 7, WLG: 4, VLI: 3, WLX: 5, WNA: 3 }
+  const MUNIS = { 11000: 28, 12000: 12, 13000: 27, 21000: 19, 23000: 33, 24000: 30, 25000: 27, 31000: 10, 32000: 5, 33000: 8, 34000: 12, 35000: 7, 36000: 8,
+    37000: 7, 38000: 5, 41000: 10, 42000: 10, 43000: 6, 44000: 13, 45000: 10, 46000: 6, 51000: 11, 52000: 12, 53000: 13, 55000: 6, 56000: 11, 57000: 12,
+    58000: 4, 61000: 17, 62000: 24, 63000: 29, 64000: 14, 71000: 16, 72000: 12, 73000: 10, 81000: 5, 82000: 7, 83000: 9, 84000: 12, 85000: 10, 91000: 15, 92000: 16, 93000: 7 }
+  const keys = new Set()
+  const munis = new Map(), arrs = new Map()
+  const muniLevel = (key, parent) => {
+    keys.add(key)
+    const list = areasOf(checkLevel(`${key}.json`, { flagOf })).map(a => a.p)
+    assert.equal(list.length, MUNIS[key.slice(5)], `${parent}: its municipalities`)
+    assert.equal(new Set(list.map(m => m.n)).size, list.length, `${parent}: names told apart`)
+    for (const m of list) {
+      assert.match(m.id, /^be\d{5}$/, m.id)
+      assert.notEqual(m.id.slice(4), '000', m.id)
+      assert.equal(m.k, undefined, `${m.n}: the last level`)
+      assert.ok(!munis.has(m.id), m.id)
+      munis.set(m.id, m)
+    }
+  }
+  for (const p of provs) {
+    assert.ok(p.f, `${p.n}: its flag`)
+    assert.equal(p.k, beProvinceKey(p.id), p.n)
+    if (p.k.startsWith('be/m/')) { muniLevel(p.k, p.n); continue }
+    keys.add(p.k)
+    const list = areasOf(checkLevel(`${p.k}.json`, { flagOf })).map(a => a.p)
+    assert.equal(list.length, ARRS[p.id.slice(3)], `${p.n}: its arrondissements`)
+    for (const a of list) {
+      assert.match(a.id, /^be\d{2}000$/, a.id)
+      assert.equal(a.k, `be/m/${a.id.slice(2)}`, a.n)
+      arrs.set(a.id, a)
+      muniLevel(a.k, a.n)
+    }
+  }
+  assert.equal(arrs.size + 2, 43, '41 arrondissements drawn, and Nivelles and Brussels-Capital, each its province or region')
+  assert.equal(munis.size, 565)
+  // Every file below be/ is a level the map reaches, and every level it reaches is there.
+  const files = ['a', 'm'].flatMap(d => fs.readdirSync(path.join(GEO, 'be', d)).map(f => `be/${d}/${f.replace(/\.json$/, '')}`))
+  assert.deepEqual(files.sort(), [...keys].sort())
+  // Official names, in the region's language.
+  for (const [id, n] of [['be11002', 'Antwerpen'], ['be44021', 'Gent'], ['be62063', 'Liège'], ['be52011', 'Charleroi'], ['be63067', 'Sankt Vith'], ['be63023', 'Eupen'],
+    ['be21004', 'Bruxelles / Brussel'], ['be21009', 'Ixelles / Elsene'], ['be21001', 'Anderlecht'], ['be23106', 'Pajottegem'], ['be46030', 'Beveren-Kruibeke-Zwijndrecht'], ['be82039', 'Bastogne']]) assert.equal(munis.get(id)?.n, n, id)
+  for (const [id, n] of [['be24000', 'Arrondissement Leuven'], ['be92000', 'Arrondissement de Namur'], ['be57000', 'Arrondissement de Tournai-Mouscron']]) assert.equal(arrs.get(id)?.n, n, id)
+  // The mergers: Zwijndrecht is East Flanders's now (Beveren-Kruibeke-Zwijndrecht), Brussels is drawn, on both levels.
+  // (In its outline and in none of its holes: Natural Earth's Belgium had Brussels as one.)
+  const inRing = (r, x, y) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c }
+  const inside = (rel, id, lon, lat) => { const [x, y] = equalEarth(lon, lat); return areasOf(geo(rel)).filter(a => a.p.id === id).some(a => a.polys.some(poly => inRing(poly[0], x, y) && !poly.slice(1).some(h => inRing(h, x, y)))) }
+  assert.ok(inside('a1/be.json', 'BE-VOV', 4.33, 51.215), 'Zwijndrecht in East Flanders')
+  assert.ok(inside('be/m/46000.json', 'be46030', 4.33, 51.215), 'in Beveren-Kruibeke-Zwijndrecht')
+  assert.ok(inside('a1/be.json', 'BE-BRU', 4.36, 50.845), 'the Brussels-Capital Region')
+  assert.ok(inside('countries.json', 'be', 4.36, 50.845), 'Brussels in Belgium on the first level')
+  // Every Belgian flag found is on the map.
+  for (const [id, m] of Object.entries(MANIFEST).filter(([id]) => /^be\d/.test(id))) assert.equal((munis.get(id) ?? arrs.get(id))?.f, m.file, `${id} on the map`)
+  // The place card credits Statbel.
+  assert.match(read('src/components/FlagMapScreen.tsx'), /\/\^\(be\\d\|BE-\)\/\.test\(card\.id\) \? \["© Statbel – statistical sectors 2026 · CC BY 4\.0"/)
+})
+
+test("Belgium's flags: each place's own, by its NIS code, checked by eye; never the arms, nor a merged municipality's predecessor's", () => {
+  const be = Object.entries(MANIFEST).filter(([id]) => /^be\d/.test(id))
+  assert.equal(be.length, BE_FLAG_COUNT)
+  for (const [id, m] of be) {
+    assert.equal(m.via, 'NIS code', id)
+    assert.doesNotMatch(decodeURIComponent(m.commons), /File:[^/]*(Wapen|Blason|Armoiries|Wappen|Coat_of_arms)/i, id)
+  }
+  for (const [id, file] of Object.entries(BE_FLAGS)) assert.equal(decodeURIComponent(MANIFEST[id]?.commons ?? ''), 'https://commons.wikimedia.org/wiki/File:' + file.replace(/ /g, '_'), id)
+  // Merged on 1 January 2025: the old municipalities' flags lapsed; only a new one counts.
+  for (const id of ['be71072', 'be37021', 'be37022', 'be44087', 'be82039']) assert.equal(MANIFEST[id], undefined, `${id}: its predecessor's flag on Wikidata`)
+  // Another municipality's flag, the arms on white, a logo (match.mjs → WRONG_FLAG).
+  for (const id of ['be11013', 'be25023', 'be53070', 'be52011', 'be56022', 'be82037']) assert.equal(MANIFEST[id], undefined, id)
+})
+// 505 municipalities with a flag of their own (of 525 Wikidata gives one: 15 dropped in WRONG_FLAG, 5 merged
+// municipalities' predecessors' flags left out: Hasselt, Tielt, Wingene, Lochristi, Bastogne); the arrondissements have none.
+const BE_FLAG_COUNT = 505
+const BE_FLAGS = {
+  be11002: 'Flag of Antwerp (City).svg', be44021: 'Vlag van Gent.svg', be31005: 'Flag of Bruges.svg', be62063: 'LuikVlag.svg',
+  be21004: 'Brussel vlag.svg', be12025: 'Flag of Mechlin.svg', be24062: 'Flag of Leuven.svg', be63023: 'Flagge Eupen.svg',
+  // Merged in 2025, each with its own new flag.
+  be46029: 'Flag of Lokeren.svg', be23106: 'Vlag van Pajottegem.svg', be73111: 'Gemeentevlag Tongeren-Borgloon.webp',
+  // The provinces and the region, by their items' NIS codes.
+  'BE-BRU': 'Flag of the Brussels-Capital Region.svg', 'BE-VBR': 'Flag of Flemish Brabant.svg', 'BE-WBR': 'Drapeau Province BE Brabant Wallon.svg',
+  'BE-WLX': 'Flag of the Province of Luxembourg (Belgium).svg',
+}
 
 /** Czech flags checked by eye (the review sheets): [level, id, name, Commons file]. */
 const CZ_FLAGS = [
@@ -2702,6 +2924,7 @@ dataTest('the map loads small: the first level alone, each deeper one on demand'
   for (const f of fs.readdirSync(path.join(GEO, 'pl/g'))) assert.ok(kb(`pl/g/${f}`) < 210, `pl/g/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'co/m'))) assert.ok(kb(`co/m/${f}`) < 250, `co/m/${f}`)
   for (const f of fs.readdirSync(path.join(GEO, 'ar/d'))) assert.ok(kb(`ar/d/${f}`) < 250, `ar/d/${f}`)
+  for (const d of ['be/a', 'be/m']) for (const f of fs.readdirSync(path.join(GEO, d))) assert.ok(kb(`${d}/${f}`) < 250, `${d}/${f}`)
   // The screen is its own chunk: nothing else imports it or the engine.
   assert.match(read('src/App.tsx'), /const FlagMapScreen = lazy\(\(\) => import\("\.\/components\/FlagMapScreen"\)\)/)
   for (const dir of ['src/components', 'src/ui', 'src/utils', 'src/data']) {
@@ -2766,8 +2989,9 @@ dataTest('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s r
   assert.ok(ids.includes('at'), 'Austria, below its states')
   assert.ok(ids.includes('co'), 'Colombia, below its departments')
   assert.ok(ids.includes('ar'), 'Argentina, below its provinces')
+  assert.ok(ids.includes('be'), 'Belgium, below its provinces')
   assert.ok(ids.includes('cz'), 'Czechia, below its kraje')
-  assert.equal(built.index.countries.length, 23)
+  assert.equal(built.index.countries.length, 24)
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {
@@ -2849,6 +3073,7 @@ test("the map's data: the first level on the app's own site, every deeper level 
     ['a1/tr', 'tr', 'asia'], ['a2/MA-01', 'ma', 'africa-oceania'], ['a1/au', 'au', 'africa-oceania'], ['a2/MH-L', 'mh', 'africa-oceania'],
     ['de/k/09', 'de', 'europe'], ['de/g/09162', 'de', 'europe'], ['gb/d/E', 'gb', 'europe'], ['gb/c/S', 'gb', 'europe'], ['es/m/28', 'es', 'europe'],
     ['fr/c/75', 'fr', 'europe'], ['mx/m/14', 'mx', 'americas'], ['co/m/05', 'co', 'americas'], ['ar/d/06', 'ar', 'americas'],
+    ['a1/be', 'be', 'europe'], ['be/a/VAN', 'be', 'europe'], ['be/m/11000', 'be', 'europe'],
   ]) {
     assert.equal(countryOfLevel(key), country, key)
     assert.equal(regionOfLevel(key), region, key)

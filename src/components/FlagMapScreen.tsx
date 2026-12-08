@@ -310,6 +310,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^co\d{5}$/.test(card.id) ? `DANE code ${card.id.slice(2)}`
     : /^pt\d{4}([0-9A-Z]{2})?$/.test(card.id) ? `INE code ${card.id.slice(2)}`
     : /^ar\d{5}$/.test(card.id) ? `INDEC code ${card.id.slice(2)}`
+    : /^be\d{5}$/.test(card.id) ? `NIS code ${card.id.slice(2)}`
+    : /^it\d{6}$/.test(card.id) ? `ISTAT code ${card.id.slice(2)}`
     : /^cz\d{4}$/.test(card.id) ? `RÚIAN okres code ${card.id.slice(2)}`
     : /^cz\d{6}$/.test(card.id) ? `RÚIAN code ${card.id.slice(2)}`
     : /^\d/.test(card.id) ? `Census GEOID ${card.id.replace(/r$/, "")}`
@@ -342,8 +344,12 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // IGAC's (CC BY 4.0, Colombia's municipalities) asks for IGAC's name and
   // that changes be marked; the 18 áreas no municipalizadas are DANE's, by way
   // of geoBoundaries (CC BY 4.0: scripts/flagmap/colombia.mjs → CO_ANM).
+  // ISTAT's (CC BY 4.0, Italy's comuni) is credited by its name and edition's
+  // year, the shapes marked as adapted (scripts/flagmap/italy.mjs → IT_YEAR).
   // IGN Argentina's departments (free use, IGN credited: its metadata's
   // "cumpliendo con la cita adecuada"; scripts/flagmap/argentina.mjs).
+  // Statbel's statistical sectors (CC BY 4.0, Belgium's provinces, arrondissements
+  // and municipalities) the source and its edition (scripts/flagmap/belgium.mjs).
   // ČÚZK's (CC BY 4.0, Czechia's okresy, obce and Prague's městské části) the
   // source (scripts/flagmap/czechia.mjs → CZ_STAND).
   const ocha = /^[A-Z]{2}[-\d]/.test(card.id) ? OCHA[card.id.slice(0, 2)] : undefined
@@ -362,9 +368,11 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^at\d/.test(card.id) ? ["Statistik Austria – data.statistik.gv.at (2026) · CC BY 4.0", "https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_GEM_1"]
     : /^pl\d/.test(card.id) ? ["GUGiK – Państwowy Rejestr Granic (PRG) 2026", "https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/"]
     : /^co(91(263|405|407|430|460|530|536|669|798)|9488[3-8]|97(511|777|889))$/.test(card.id) ? ["DANE – Marco Geoestadístico Nacional, via geoBoundaries (adapted) · CC BY 4.0", "https://www.geoboundaries.org/countryDownloads.html"]
+    : /^(be\d|BE-)/.test(card.id) ? ["© Statbel – statistical sectors 2026 · CC BY 4.0", "https://statbel.fgov.be/en/open-data/statistical-sectors-2026"]
     : /^ar\d/.test(card.id) ? ["IGN Argentina – Departamentos de la República Argentina (adapted)", "https://www.ign.gob.ar/NuestrasActividades/InformacionGeoespacial/CapasSIG"]
     : /^co\d/.test(card.id) ? ["IGAC – Límites de entidades territoriales (adapted) · CC BY 4.0", "https://mapas2.igac.gov.co/server/rest/services/limites/limites/MapServer"]
     : /^pt\d/.test(card.id) ? ["© DGT – CAOP2025 · CC BY 4.0", "https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop"]
+    : /^it\d{6}$/.test(card.id) ? ["ISTAT – Limiti amministrativi 2026 (adapted) · CC BY 4.0", "https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/"]
     : /^cz\d/.test(card.id) ? ["ČÚZK – RÚIAN (2026) · CC BY 4.0", "https://cuzk.gov.cz/ruian/RUIAN.aspx"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
     : ["Natural Earth", "https://www.naturalearthdata.com/"]
