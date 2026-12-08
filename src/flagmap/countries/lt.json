@@ -1,0 +1,13 @@
+{
+  "country": "lt",
+  "card": [
+    {
+      "ids": "^lt\\d{2}$",
+      "code": "ISO 3166-2 code LT-{code}",
+      "source": [
+        "geoBoundaries LTU ADM2 – © OpenStreetMap contributors (adapted) · ODbL",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

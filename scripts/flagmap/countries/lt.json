@@ -1,0 +1,67 @@
+{
+  "country": "lt",
+  "status": "live",
+  "about": "Lithuania's 60 municipalities below its 10 counties: geoBoundaries' LTU ADM2 (OpenStreetMap's, ODbL), each in the county most of its land lies in as the map draws the counties (Natural Earth's: Pagėgiai, officially Tauragė County's, lies mostly in its Klaipėda County, and is drawn there); names and flags from the Wikidata items with their ISO 3166-2 codes (P300).",
+  "level": {
+    "name": "Lithuanian municipalities",
+    "kind": "municipality",
+    "key": "lt/m/{parent}",
+    "id": "lt{code}",
+    "expect": 60,
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "LTU",
+      "adm": 2,
+      "fields": {
+        "code": "shapeISO",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "only": "^LT-\\d{2}$",
+      "strip": "^LT-"
+    },
+    "names": {
+      "wikidata": {
+        "property": "P300",
+        "lang": "lt",
+        "normalize": {
+          "only": "^LT-\\d{2}$",
+          "strip": "^LT-"
+        }
+      }
+    },
+    "parent": {
+      "strip": "^LT-"
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P300",
+      "normalize": {
+        "only": "^LT-\\d{2}$",
+        "strip": "^LT-"
+      },
+      "via": "ISO 3166-2 code"
+    },
+    "wrong": {
+      "lt01": "Naujosios Akmenės vėliava.svg",
+      "lt21": "Flag of Gargždai.gif"
+    },
+    "wrongWhy": {
+      "lt01": "the flag of Naujoji Akmenė, the town, not of Akmenė District Municipality",
+      "lt21": "the flag of Gargždai, its seat, not of Klaipėda District Municipality"
+    }
+  },
+  "card": [
+    {
+      "ids": "^lt\\d{2}$",
+      "code": "ISO 3166-2 code LT-{code}",
+      "source": [
+        "geoBoundaries LTU ADM2 – © OpenStreetMap contributors (adapted) · ODbL",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}
