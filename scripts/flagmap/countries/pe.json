@@ -1,0 +1,173 @@
+{
+  "country": "pe",
+  "status": "live",
+  "about": "Peru's 196 provinces below its departments: the National Geographic Institute's (IGN) limits as OCHA's COD-AB has them (CC BY 3.0 IGO), with their UBIGEO codes; the province of Lima and Callao are each a single area, as the map draws them already; names with their accents and flags by department and name on Wikidata.",
+  "level": {
+    "name": "Peruvian provinces",
+    "kind": "municipality",
+    "key": "pe/p/{parent}",
+    "id": "pe{code}",
+    "budget": 240,
+    "detail": 0.8,
+    "expect": 194,
+    "source": {
+      "type": "geojson",
+      "url": "https://data.humdata.org/dataset/54fc7f4d-f4c0-4892-91f6-2fe7c1ecf363/resource/60ae98a8-5613-4d4f-922d-a7cebeb3f069/download/per_admin_boundaries.geojson.zip",
+      "member": "per_admin2.geojson",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 190
+    },
+    "code": {
+      "only": "^PE\\d{4}$",
+      "strip": "^PE"
+    },
+    "skip": [
+      "0701"
+    ],
+    "parent": {
+      "slice": [
+        0,
+        2
+      ],
+      "ids": {
+        "01": "PE-AMA",
+        "02": "PE-ANC",
+        "03": "PE-APU",
+        "04": "PE-ARE",
+        "05": "PE-AYA",
+        "06": "PE-CAJ",
+        "07": "PE-CAL",
+        "08": "PE-CUS",
+        "09": "PE-HUV",
+        "10": "PE-HUC",
+        "11": "PE-ICA",
+        "12": "PE-JUN",
+        "13": "PE-LAL",
+        "14": "PE-LAM",
+        "15": "PER-591",
+        "LM": "PER-587",
+        "16": "PE-LOR",
+        "17": "PE-MDD",
+        "18": "PE-MOQ",
+        "19": "PE-PAS",
+        "20": "PE-PIU",
+        "21": "PE-PUN",
+        "22": "PE-SAM",
+        "23": "PE-TAC",
+        "24": "PE-TUM",
+        "25": "PE-UCA"
+      },
+      "overrides": {
+        "1501": "LM"
+      }
+    },
+    "accents": {
+      "strip": "^provincia\\s+(de\\s+|del\\s+)?",
+      "names": {
+        "0508": "Páucar del Sara Sara",
+        "0511": "Vilcas Huamán"
+      }
+    },
+    "islands": {
+      "minArea": 0.0002,
+      "neighbours": [
+        "ec",
+        "co",
+        "br",
+        "bo",
+        "cl"
+      ]
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q509686"
+      ],
+      "in": "P131+",
+      "lang": "es",
+      "strip": "^provincia\\s+(de\\s+|del\\s+)?",
+      "parentItems": {
+        "01": "Q201162",
+        "02": "Q205089",
+        "03": "Q208185",
+        "04": "Q205068",
+        "05": "Q205112",
+        "06": "Q205078",
+        "07": "Q2634400",
+        "08": "Q205057",
+        "09": "Q505220",
+        "10": "Q215221",
+        "11": "Q208186",
+        "12": "Q207973",
+        "13": "Q205126",
+        "14": "Q210061",
+        "15": "Q211795",
+        "LM": "Q579240",
+        "16": "Q200938",
+        "17": "Q210896",
+        "18": "Q208182",
+        "19": "Q211208",
+        "20": "Q208183",
+        "21": "Q205104",
+        "22": "Q211793",
+        "23": "Q207413",
+        "24": "Q209597",
+        "25": "Q207424"
+      },
+      "aliases": {
+        "0203": "Q1166121",
+        "0508": "Q1806437",
+        "0511": "Q537708"
+      },
+      "unmatched": 0,
+      "via": "Wikidata (department and name)"
+    },
+    "wrong": {
+      "pe0207": "Bandera Fitzcarrald.svg",
+      "pe0212": "Flag of Caraz.svg",
+      "pe0214": "Bandera de Ocros.jpg",
+      "pe0215": "Bandera de Cabana (Ancash).png",
+      "pe0218": "Bandera de Chimbote.svg",
+      "pe0304": "Bandera Aymaraes-Chalhuanca.png",
+      "pe1006": "Bandera de tingo maria.jpg",
+      "pe1301": "Flag of Trujillo (Peru).svg",
+      "pe1304": "Banderachepen.jpg",
+      "pe1307": "Bandera de San Pedro de Lloc.png",
+      "pe1506": "Bandera Huaral.png",
+      "pe1803": "Bandera de Ilo.svg",
+      "pe2401": "Bandera de Tumbes.png",
+      "pe2501": "Bandera de Pucallpa.svg"
+    },
+    "wrongWhy": {
+      "pe0207": "its arms or seal on white, not a flag",
+      "pe0212": "lettered with its name",
+      "pe0214": "a logo, not a flag",
+      "pe0215": "a logo, not a flag",
+      "pe0218": "a logo, not a flag",
+      "pe0304": "its arms or seal on white, not a flag",
+      "pe1006": "its arms or seal on white, not a flag",
+      "pe1301": "its arms or seal on white, not a flag",
+      "pe1304": "lettered with its name",
+      "pe1307": "its arms or seal on white, not a flag",
+      "pe1506": "lettered with its name",
+      "pe1803": "a logo, not a flag",
+      "pe2401": "lettered with its name",
+      "pe2501": "its arms or seal on white, not a flag"
+    }
+  },
+  "card": [
+    {
+      "ids": "^pe\\d{4}$",
+      "code": "UBIGEO {code}00",
+      "source": [
+        "IGN Perú, via OCHA COD-AB (adapted) · CC BY 3.0 IGO",
+        "https://data.humdata.org/dataset/cod-ab-per"
+      ]
+    }
+  ]
+}

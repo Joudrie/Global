@@ -1,0 +1,132 @@
+{
+  "country": "bo",
+  "status": "live",
+  "about": "Bolivia's 342 municipalities below its nine departments: the Ministry of Development Planning's limits (2023) as OCHA's COD-AB has them (CC BY 3.0 IGO), numbered by OCHA's codes; names with their accents and flags by department and name on Wikidata (Spanish or English labels: many of Bolivia's municipality items have only English ones).",
+  "level": {
+    "name": "Bolivian municipalities",
+    "kind": "municipality",
+    "key": "bo/m/{parent}",
+    "id": "bo{code}",
+    "budget": 240,
+    "detail": 0.8,
+    "expect": 342,
+    "source": {
+      "type": "geojson",
+      "url": "https://data.humdata.org/dataset/67333305-5479-4936-a7a3-1713ec3b7398/resource/76e02663-0092-43ae-8d51-6e25556d575d/download/bol_admin_boundaries.geojson.zip",
+      "member": "bol_admin3.geojson",
+      "fields": {
+        "code": "adm3_pcode",
+        "name": "adm3_name"
+      },
+      "min": 335
+    },
+    "code": {
+      "strip": "^BOL",
+      "digits": 9
+    },
+    "parent": {
+      "slice": [
+        0,
+        3
+      ],
+      "ids": {
+        "001": "BO-B",
+        "002": "BO-H",
+        "003": "BO-C",
+        "004": "BO-L",
+        "005": "BO-O",
+        "006": "BO-N",
+        "007": "BO-P",
+        "008": "BO-S",
+        "009": "BO-T"
+      }
+    },
+    "accents": {
+      "strip": "^municipio\\s+(de\\s+)?|\\s+municipality$"
+    },
+    "islands": {
+      "minArea": 0.0002,
+      "neighbours": [
+        "pe",
+        "br",
+        "py",
+        "ar",
+        "cl"
+      ]
+    }
+  },
+  "flags": {
+    "match": {
+      "by": "name",
+      "classes": [
+        "Q1062710"
+      ],
+      "in": "P131+",
+      "lang": [
+        "es",
+        "en"
+      ],
+      "strip": "^municipio\\s+(de\\s+)?|\\s+municipality$",
+      "parentItems": {
+        "001": "Q233169",
+        "002": "Q235110",
+        "003": "Q233917",
+        "004": "Q272784",
+        "005": "Q1061368",
+        "006": "Q235362",
+        "007": "Q238079",
+        "008": "Q235106",
+        "009": "Q233933"
+      },
+      "aliases": {
+        "001002001": "Q1516809",
+        "001006001": "Q1953160",
+        "001008002": "Q685208",
+        "002008001": "Q955703",
+        "003014003": "Q1521101",
+        "004002006": "Q491501",
+        "004003001": "Q1544495",
+        "004004005": "Q289565",
+        "004009002": "Q1305298",
+        "004009003": "Q1544522",
+        "004009004": "Q1118260",
+        "004009006": "Q681960",
+        "004010006": "Q1544480",
+        "004015004": "Q591120",
+        "004018006": "Q224511",
+        "004019005": "Q1814929",
+        "005003004": "Q684618",
+        "005007001": "Q2006663",
+        "005012001": "Q1953183",
+        "005015001": "Q647778",
+        "006001002": "Q198363",
+        "006004003": "Q198394",
+        "007003001": "Q624522",
+        "007003002": "Q624520",
+        "007013002": "Q775675",
+        "007015003": "Q1477898",
+        "008003003": "Q1108177",
+        "008007002": "Q1324520",
+        "008008003": "Q1108226",
+        "008008004": "Q1108189",
+        "008010004": "Q1531921",
+        "008011003": "Q1108258",
+        "008012002": "Q918680",
+        "008013001": "Q916322",
+        "008013002": "Q1486932",
+        "009005002": "Q328285"
+      },
+      "unmatched": 5,
+      "via": "Wikidata (department and name)"
+    }
+  },
+  "card": [
+    {
+      "ids": "^bo\\d{9}$",
+      "source": [
+        "Bolivia's Ministry of Development Planning, via OCHA COD-AB (adapted) · CC BY 3.0 IGO",
+        "https://data.humdata.org/dataset/cod-ab-bol"
+      ]
+    }
+  ]
+}

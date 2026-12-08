@@ -1,0 +1,13 @@
+{
+  "country": "cl",
+  "card": [
+    {
+      "ids": "^cl\\d{5}$",
+      "code": "CUT code {code}",
+      "source": [
+        "BCN Chile, via OCHA COD-AB (adapted) · CC BY 3.0 IGO",
+        "https://data.humdata.org/dataset/cod-ab-chl"
+      ]
+    }
+  ]
+}
