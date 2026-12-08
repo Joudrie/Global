@@ -298,6 +298,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^de\d{8}$/.test(card.id) ? `Amtlicher Gemeindeschlüssel ${card.id.slice(2)}`
     : /^mx\d/.test(card.id) ? `INEGI code ${card.id.slice(2)}`
     : /^fr(\d|2[AB])/.test(card.id) ? `INSEE code ${card.id.slice(2)}`
+    : /^pl\d/.test(card.id) ? `TERYT code ${card.id.slice(2)}`
     : /^gb[ENSW]\d/.test(card.id) ? `GSS code ${card.id.slice(2)}`
     : /^gb-/.test(card.id) ? `ceremonial county ${card.name}`
     : /^es\d{5}$/.test(card.id) ? `INE code ${card.id.slice(2)}`
@@ -328,6 +329,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
   // date of the edition (scripts/flagmap/common.mjs → AE_EDITION).
   // Statistik Austria's (CC BY 4.0, Austria's districts and municipalities) the
   // source, as its terms word it (scripts/flagmap/austria.mjs → AT_STAND).
+  // GUGiK's PRG (open data, for Poland's powiaty and gminy) is credited by its
+  // name and edition's year (scripts/flagmap/poland.mjs).
   // IGAC's (CC BY 4.0, Colombia's municipalities) asks for IGAC's name and
   // that changes be marked; the 18 áreas no municipalizadas are DANE's, by way
   // of geoBoundaries (CC BY 4.0: scripts/flagmap/colombia.mjs → CO_ANM).
@@ -345,6 +348,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
     : /^mx\d/.test(card.id) ? ["INEGI, Marco Geoestadístico 2024", "https://www.inegi.org.mx/temas/mg/"]
     : /^fr(\d|2[AB])/.test(card.id) ? ["IGN – ADMIN EXPRESS COG CARTO 2026 · Licence Ouverte 2.0", "https://geoservices.ign.fr/adminexpress"]
     : /^at\d/.test(card.id) ? ["Statistik Austria – data.statistik.gv.at (2026) · CC BY 4.0", "https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_GEM_1"]
+    : /^pl\d/.test(card.id) ? ["GUGiK – Państwowy Rejestr Granic (PRG) 2026", "https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/"]
     : /^co(91(263|405|407|430|460|530|536|669|798)|9488[3-8]|97(511|777|889))$/.test(card.id) ? ["DANE – Marco Geoestadístico Nacional, via geoBoundaries (adapted) · CC BY 4.0", "https://www.geoboundaries.org/countryDownloads.html"]
     : /^co\d/.test(card.id) ? ["IGAC – Límites de entidades territoriales (adapted) · CC BY 4.0", "https://mapas2.igac.gov.co/server/rest/services/limites/limites/MapServer"]
     : /^\d/.test(card.id) ? ["US Census Bureau", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"]
