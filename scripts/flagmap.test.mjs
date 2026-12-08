@@ -1815,6 +1815,109 @@ dataTest("Colombia: its 32 departments and Bogotá, then 1,121 municipalities (I
   assert.match(read('src/components/FlagMapScreen.tsx'), /"DANE – Marco Geoestadístico Nacional, via geoBoundaries \(adapted\) · CC BY 4\.0"/)
 })
 
+test("Italy: each province's key, ISTAT codes and names, a comune's flag before its gonfalone, never the arms", () => {
+  assert.equal(itKey('IT-MI'), 'it/c/MI')
+  assert.equal(itKey('IT-OT'), 'it/c/OT', "Sardinia's provinces, as Natural Earth and ISTAT both code them")
+  assert.equal(itKey('IT-23'), 'it/c/AO', 'the Aosta Valley: one province, its region straight to its comuni')
+  assert.equal(itKey('IT-AO'), undefined, 'its province is never drawn')
+  assert.equal(itKey('IT-25'), undefined, 'a region: its provinces, a2/IT-25')
+  assert.equal(itKey('ES-B'), undefined)
+  assert.deepEqual(IT_AOSTA, { region: 'IT-23', province: 'AO' })
+  assert.equal(itName('Bolzano/Bozen'), 'Bolzano/Bozen')
+  assert.equal(itName('Gais/Gais'), 'Gais')
+  assert.equal(itName(' Reggio  Calabria '), 'Reggio Calabria')
+  assert.equal(istatKey('015146'), '015146')
+  assert.equal(istatKey('15146'), '015146')
+  assert.equal(istatKey('015'), '')
+  assert.ok(itOwns('it015146') && !itOwns('it') && !itOwns('IT-MI') && !itOwns('it01514'))
+  const item = (...files) => ({ flags: new Map(files.map(f => [f.replace(/\*$/, ''), f.endsWith('*')])) })
+  assert.equal(pickItalianFlag(item('Alpignano-Gonfalone.svg*', 'Alpignano-Bandiera.svg')), 'Alpignano-Bandiera.svg', 'the flag, not the banner, even preferred')
+  assert.equal(pickItalianFlag(item('Milano-Gonfalone (recto).svg*', 'Milano-Gonfalone (retro).svg', 'Flag of Milan.svg')), 'Flag of Milan.svg')
+  assert.equal(pickItalianFlag(item('Milano-Gonfalone (retro).svg', 'Milano-Gonfalone (recto).svg*')), 'Milano-Gonfalone (recto).svg')
+  assert.equal(pickItalianFlag(item('Corsico-Bandiera (Variante).svg', 'Corsico-Bandiera.svg')), 'Corsico-Bandiera.svg', 'the one in use before a variant')
+  assert.equal(pickItalianFlag(item('Comune di X-Stemma.svg*')), null, 'never the arms')
+  assert.equal(pickItalianFlag(item('Flag of Catalonia.svg', 'Alghero-Gonfalone.svg'), 'Flag of Catalonia.svg'), 'Alghero-Gonfalone.svg', "another place's flag: the next")
+})
+
+/** Italian comuni whose flags were checked by eye: [province, id, name, the Commons file]. */
+const FLAG_CHECKS = [
+  ['MI', 'it015146', 'Milano', 'Flag of Milan.svg'],
+  ['RM', 'it058091', 'Roma', 'Flag of Rome (with Lesser Arms).svg'],
+  ['NA', 'it063049', 'Napoli', 'Flag of Naples.svg'],
+  ['TO', 'it001272', 'Torino', 'Torino-Bandiera.svg'],
+  ['PA', 'it082053', 'Palermo', 'Flag of Palermo.svg'],
+  ['GE', 'it010025', 'Genova', 'Flag of Genoa.svg'],
+  ['FI', 'it048017', 'Firenze', 'Flag of Florence.svg'],
+  ['BO', 'it037006', 'Bologna', 'Flag of Bologna.svg'],
+  ['VE', 'it027042', 'Venezia', 'Flag of Venice.svg'],
+  ['BA', 'it072006', 'Bari', 'Flag of Bari.svg'],
+  ['AO', 'it007003', 'Aosta', 'Flag of Aosta.svg'],
+  ['BZ', 'it021008', 'Bolzano/Bozen', 'Flag of Bozen.svg'],
+  ['SS', 'it112001', 'Alghero', 'Alghero-Gonfalone.svg'],
+]
+
+dataTest("Italy: its 20 regions, 109 provinces (and the Aosta Valley), then 7,896 comuni (ISTAT 2026), each in the file its province's key names", () => {
+  const flagOf = p => MANIFEST[p.id]?.file ?? null
+  const regions = areasOf(checkLevel('a1/it.json', { flagOf })).map(a => a.p)
+  assert.equal(regions.length, 20)
+  // Each province's comuni, as ISTAT counts them on 1 January 2026.
+  const want = { AG: 43, AL: 187, AN: 47, AO: 74, AP: 33, AQ: 108, AR: 36, AT: 117, AV: 118, BA: 41, BG: 243, BI: 74, BL: 60, BN: 78, BO: 55, BR: 20, BS: 205, BT: 10, BZ: 116, CA: 70,
+    CB: 84, CE: 104, CH: 104, CI: 24, CL: 22, CN: 247, CO: 147, CR: 113, CS: 150, CT: 58, CZ: 80, EN: 20, FC: 30, FE: 21, FG: 61, FI: 41, FM: 40, FR: 91, GE: 67, GO: 25,
+    GR: 28, IM: 66, IS: 52, KR: 27, LC: 84, LE: 96, LI: 19, LO: 60, LT: 33, LU: 33, MB: 55, MC: 55, ME: 108, MI: 133, MN: 64, MO: 47, MS: 17, MT: 31, NA: 92, NO: 87,
+    NU: 53, OG: 23, OR: 87, OT: 26, PA: 82, PC: 46, PD: 101, PE: 46, PG: 59, PI: 37, PN: 50, PO: 7, PR: 44, PT: 20, PU: 50, PV: 185, PZ: 100, RA: 18, RC: 97, RE: 42,
+    RG: 12, RI: 73, RM: 121, RN: 27, RO: 50, SA: 158, SI: 35, SO: 77, SP: 32, SR: 21, SS: 66, SV: 69, TA: 29, TE: 47, TN: 166, TO: 312, TP: 25, TR: 33, TS: 6, TV: 94,
+    UD: 134, VA: 136, VB: 74, VC: 82, VE: 44, VI: 113, VR: 98, VS: 28, VT: 60, VV: 50 }
+  assert.equal(Object.keys(want).length, 110)
+  const seen = new Set()
+  let total = 0, flags = 0
+  const comuni = sigla => {
+    const list = areasOf(checkLevel(`it/c/${sigla}.json`, { flagOf })).map(a => a.p)
+    assert.equal(list.length, want[sigla], `${sigla}: comuni`)
+    for (const c of list) {
+      assert.match(c.id, /^it\d{6}$/, c.id)
+      assert.equal(c.k, undefined, `${c.n}: the last level`)
+      assert.ok(!seen.has(c.id), `${c.id}: in one province`)
+      seen.add(c.id)
+      if (c.f) flags++
+    }
+    assert.equal(new Set(list.map(c => c.n)).size, list.length, `${sigla}: names told apart`)
+    total += list.length
+    return list
+  }
+  for (const r of regions) {
+    if (r.id === 'IT-23') { assert.equal(r.k, 'it/c/AO'); comuni('AO'); continue }
+    assert.equal(r.k, `a2/${r.id}`, r.n)
+    for (const p of areasOf(checkLevel(`${r.k}.json`, { flagOf })).map(a => a.p)) {
+      assert.match(p.id, /^IT-[A-Z]{2}$/, p.id)
+      assert.equal(p.k, `it/c/${p.id.slice(3)}`, p.n)
+      comuni(p.id.slice(3))
+    }
+  }
+  assert.equal(total, 7896)
+  assert.ok(!fs.existsSync(path.join(GEO, 'a2/IT-23.json')), 'the Aosta Valley: no provinces of its own')
+  assert.equal(MANIFEST['IT-AO'], undefined, "the Aosta Valley's province is never shown: no flag for it")
+  assert.equal(flags, Object.keys(MANIFEST).filter(itOwns).length, 'every flag found is on the map')
+  // Official names (ISTAT's).
+  const comune = (sigla, id) => areasOf(geo(`it/c/${sigla}.json`)).find(a => a.p.id === id)?.p
+  for (const [sigla, id, name] of [['MI', 'it015146', 'Milano'], ['RM', 'it058091', 'Roma'], ['NA', 'it063049', 'Napoli'], ['TO', 'it001272', 'Torino'],
+    ['PA', 'it082053', 'Palermo'], ['BZ', 'it021008', 'Bolzano/Bozen'], ['AO', 'it007003', 'Aosta'], ['FI', 'it048017', 'Firenze'], ['VE', 'it027042', 'Venezia']]) {
+    assert.equal(comune(sigla, id)?.n, name, `${id} in it/c/${sigla}`)
+  }
+  // Flags checked by eye: the cities' own flags, a gonfalone cut to its cloth, never the arms; never another place's.
+  for (const [sigla, id, name, flag] of FLAG_CHECKS) {
+    const p = comune(sigla, id)
+    assert.ok(p, `${name} in it/c/${sigla}`)
+    assert.equal(decodeURIComponent(MANIFEST[id].commons), 'https://commons.wikimedia.org/wiki/File:' + flag.replace(/ /g, '_'), `${name}'s flag`)
+    assert.equal(p.f, MANIFEST[id].file, `${name}: its flag on the map`)
+    assert.deepEqual(['https://commons.wikimedia.org/wiki/' + p.fc[0], p.fc[1]], [MANIFEST[id].commons, MANIFEST[id].licence], `${name}'s credit`)
+    if (/Gonfalone/.test(flag)) assert.match(MANIFEST[id].author, /\(cropped\)$|^cropped$/, `${name}: its gonfalone cut to its cloth, and the credit says so`)
+  }
+  assert.notEqual(MANIFEST.it112001?.commons, 'https://commons.wikimedia.org/wiki/File:Flag_of_Catalonia.svg', "Alghero: never Catalonia's flag")
+  for (const id of ['it014012', 'it014058']) assert.equal(MANIFEST[id], undefined, `${id}: the Valle San Giacomo's flag, not the comune's`)
+  // The place card credits ISTAT.
+  assert.match(read('src/components/FlagMapScreen.tsx'), /\/\^it\\d\{6\}\$\/\.test\(card\.id\) \? \["ISTAT – Limiti amministrativi 2026 \(adapted\) · CC BY 4\.0"/)
+})
+
 test("Argentina: each province's key, INDEC codes, Wikidata's names matched", () => {
   assert.equal(arProvKey('AR-B'), 'ar/d/06', "Buenos Aires Province's partidos")
   assert.equal(arProvKey('AR-C'), 'ar/d/02', "the city's comunas")

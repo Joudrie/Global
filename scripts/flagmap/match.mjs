@@ -143,7 +143,31 @@ export const WRONG_FLAG = {
   // Italian comuni whose item gives another place's flag (italy.mjs: its gonfalone, if any, instead):
   it112001: 'Flag of Catalonia.svg',             // Alghero: Catalonia's
   it014012: 'San-Jacopo-Bandiera Valle Spluga.svg', // Campodolcino: the Valle San Giacomo's
-  it014058: 'San-Jacopo-Bandiera Valle Spluga.svg', // Madesimo: the Valle San Giacomo's
+  it014058: 'San-Jacopo-Bandiera Valle Spluga.svg', // San Giacomo Filippo: the Valle San Giacomo's
+  it004239: 'Vernante-Bandiera.svg',              // Vernante: the Occitan cross, Occitania's flag
+  it062030: 'Foglianise (BN), 2009, Festa del Grano. (15655313358).jpg', // Foglianise: a photo of a feast
+  it059015: 'Monte San Biagio-Bandiera.svg',      // Monte San Biagio: draws blank, a white field in a border
+  it117005: 'Bandiera di Genuri.svg',             // Genuri: draws blank, a white field in a border
+  // Italian comuni whose flag or gonfalone is the arms on a white cloth (checked by eye; italy_crop.py finds most):
+  it012118: 'Samarate-Gonfalone.svg', // Samarate
+  it012125: 'Taino-Bandiera.svg', // Taino
+  it015200: 'Santo Stefano Ticino-Gonfalone.svg', // Santo Stefano Ticino
+  it015224: 'Truccazzano-Gonfalone.svg', // Truccazzano
+  it015247: 'Zibido San Giacomo-Gonfalone.svg', // Zibido San Giacomo
+  it018008: 'Barbianello-Gonfalone.svg', // Barbianello
+  it018106: 'Ottobiano-Gonfalone.svg', // Ottobiano
+  it020011: 'Casaloldo-Gonfalone.svg', // Casaloldo
+  it028064: 'Piombino Dese-Gonfalone.svg', // Piombino Dese
+  it037016: 'Castel Guelfo di Bologna-Bandiera.svg', // Castel Guelfo di Bologna
+  it052004: "Casole d'Elsa-Gonfalone.svg", // Casole d'Elsa
+  it071011: 'Carlantino-Gonfalone.svg', // Carlantino
+  it071022: 'Deliceto-Gonfalone.svg', // Deliceto
+  it078033: 'Castrovillari-Gonfalone.svg', // Castrovillari
+  it081001: 'Alcamo-Gonfalone.svg', // Alcamo
+  it083052: 'Mistretta-Gonfalone.svg', // Mistretta
+  it084004: 'Bivona-Bandiera.svg', // Bivona
+  it086016: 'Regalbuto-Gonfalone.svg', // Regalbuto
+  it103026: 'Crodo-Gonfalone.svg', // Crodo
   fr31555: 'Flag of Midi-Pyrénées.svg',          // Toulouse: the former region's
   fr81206: 'Flag of Midi-Pyrénées.svg',          // Penne: the former region's
   fr09122: 'Flag of the County of Foix.svg',     // Foix: the old county's

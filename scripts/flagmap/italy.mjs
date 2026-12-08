@@ -183,6 +183,7 @@ export function itCrop(manifest) {
   for (const [id, c] of Object.entries(out)) {
     const m = manifest[id]
     if (c.drop) { dropped.push(`${id} ${m.name}: ${m.commons.replace(/^.*File:/, '')}: ${c.drop}`); delete manifest[id]; continue }
+    if (c.whole) { manifest[id] = { ...m, w: c.w, h: c.h }; continue } // cut before, whole again
     manifest[id] = { ...m, file: c.file, w: c.w, h: c.h, author: m.author ? `${m.author} (cropped)` : 'cropped' }
   }
   return dropped

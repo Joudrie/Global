@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-08",
+    title: "Flag Map: Italy's comuni",
+    items: [
+      "Every Italian province on Flag Map now opens to its comuni: all 7,896 of them, with their official names, from ISTAT's maps. The Aosta Valley, a region that is one province, opens straight to its 74 comuni.",
+      "1,407 comuni fly their own flag or gonfalone, the banner Italian towns carry on feast days, shown as its cloth: Rome, Milan, Naples, Turin, Palermo, Genoa, Florence, Bologna, Venice, Bari and many more.",
+    ],
+  },
+  {
+    date: "2026-12-08",
     title: "Codex: Counties & Towns",
     items: [
       "The Codex has a new section, Counties & Towns, between Extinct & Former States and City Flags: every country where Flag Map goes below its states and provinces, by continent, down to its counties, districts, municipalities and towns, in the Codex's usual rows with each place's flag first.",

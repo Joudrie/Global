@@ -48,15 +48,17 @@ WHITE = 0.7     # a cloth this much plain white round its middle, with arms in i
 def ground(a, gonfalone):
     """What isn't the picture's ground: transparent, or a plain grey the same in
     every corner (a gonfalone's, white too). None if it has no such ground (a
-    flag drawn edge to edge)."""
+    flag drawn edge to edge: its corners are its own, a border's or a white
+    field's, never a ground)."""
     if (a[..., 3] < 128).mean() > 0.02:
         return a[..., 3] >= 128
     rgb = a[..., :3].astype(int)
     corners = np.array([rgb[0, 0], rgb[0, -1], rgb[-1, 0], rgb[-1, -1]])
-    # (A flag's white field reaches its corners: only a gonfalone is taken to stand on white.)
-    if np.ptp(corners, axis=0).max() >= 30 or corners.mean() < 150 or (corners.mean() >= 235 and not gonfalone):
+    tone = corners.mean(0)
+    grey = np.ptp(corners, axis=0).max() < 30 and np.ptp(tone) < 15
+    if not grey or tone.mean() < 150 or (tone.mean() >= 235 and not gonfalone):
         return None
-    return np.abs(rgb - corners.mean(0)).max(-1) > 24
+    return np.abs(rgb - tone).max(-1) > 24
 
 
 def cloth(a, gonfalone):
@@ -83,14 +85,16 @@ def cloth(a, gonfalone):
 
 def on_white(a):
     """Whether a cloth (RGBA pixels) is the arms on plain white: white (or
-    nothing) all round the middle, a border aside, and in the middle something of many colours,
-    as arms are (a red cross on white, or three, is a flag)."""
+    nothing, or the pale grey of a gonfalone's folds and silver scrollwork)
+    all round the middle, a border aside, and in the middle something of many
+    colours, as arms are (a red cross on white, or three, is a flag)."""
     h, w = a.shape[:2]
     rgba = a.reshape(-1, 4)
-    white = ((a[..., 3] < 128) | (a[..., :3].min(-1) >= 225))
+    rgb = a[..., :3].astype(int)
+    white = (a[..., 3] < 128) | ((rgb.min(-1) >= 190) & (np.ptp(rgb, axis=-1) <= 30))
     # (Round the middle, inside any border the white field has: a blue frame round arms on white is still that.)
     field = np.zeros((h, w), bool)
-    e = round(0.08 * min(h, w))
+    e = round(0.15 * min(h, w))
     field[e:h - e, e:w - e] = True
     field[round(0.2 * h):round(0.8 * h), round(0.25 * w):round(0.75 * w)] = False
     if white[field].mean() < WHITE:
@@ -133,6 +137,10 @@ def main():
             if rec and size == rec['size']:
                 box = rec.get('box')
                 why = rec.get('drop')
+                # (The cloth a box gives is checked again: the test for arms on white may have changed.)
+                if box and on_white(np.asarray(im.convert('RGBA'))[box[1]:box[3], box[0]:box[2]]):
+                    why = crops[key]['drop'] = 'the arms on a plain white cloth'
+                    del crops[key]['box']
             elif rec and rec.get('box') and size == [rec['box'][2] - rec['box'][0], rec['box'][3] - rec['box'][1]]:
                 out[item['id']] = {'file': src, 'w': size[0], 'h': size[1]}  # cut already (its original not kept here)
                 continue
@@ -149,6 +157,10 @@ def main():
                 out[item['id']] = {'drop': why}
                 continue
             if not box:
+                # (Cut before, kept whole now: the picture as downloaded goes back.)
+                if orig == kept:
+                    save(im, dst)
+                    out[item['id']] = {'file': src, 'w': size[0], 'h': size[1], 'whole': True}
                 continue
             if orig != kept:
                 im.save(kept, 'WEBP', lossless=True)
@@ -159,7 +171,7 @@ def main():
         f.write('{\n' + ',\n'.join(f' {json.dumps(k)}: {json.dumps(v, separators=(",", ":"))}' for k, v in sorted(crops.items())) + '\n}\n')
     with open(sys.argv[3], 'w') as f:
         json.dump(out, f)
-    cut = sum(1 for v in out.values() if 'file' in v)
+    cut = sum(1 for v in out.values() if 'file' in v and not v.get('whole'))
     print(f'italy_crop: {cut} of {len(todo)} flags cut to their cloth, {len(out) - cut} dropped', file=sys.stderr)
 
 

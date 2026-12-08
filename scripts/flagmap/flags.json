@@ -179911,18 +179911,6 @@
   "wikidata": "Q9000",
   "via": "ISTAT code"
  },
- "it001010": {
-  "name": "Andrate, Torino",
-  "kind": "municipality",
-  "file": "flagmap/f/d6625f5e65f86782.webp",
-  "w": 337,
-  "h": 494,
-  "commons": "https://commons.wikimedia.org/wiki/File:Andrate-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q9003",
-  "via": "ISTAT code"
- },
  "it001021": {
   "name": "Barbania, Torino",
   "kind": "municipality",
@@ -180023,11 +180011,11 @@
   "name": "Favria, Torino",
   "kind": "municipality",
   "file": "flagmap/f/836d17e7c7bcc590.webp",
-  "w": 222,
-  "h": 71,
+  "w": 500,
+  "h": 334,
   "commons": "https://commons.wikimedia.org/wiki/File:Favria-Bandiera_2.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
+  "author": "Derivative work: Arrow303 This vector image includes…",
   "wikidata": "Q9343",
   "via": "ISTAT code"
  },
@@ -180041,18 +180029,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "DucadiFraconalto3942",
   "wikidata": "Q9409",
-  "via": "ISTAT code"
- },
- "it001130": {
-  "name": "Leini, Torino",
-  "kind": "municipality",
-  "file": "flagmap/f/e783fe6754732861.webp",
-  "w": 333,
-  "h": 540,
-  "commons": "https://commons.wikimedia.org/wiki/File:Leini-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
-  "wikidata": "Q9417",
   "via": "ISTAT code"
  },
  "it001148": {
@@ -180179,11 +180155,11 @@
   "name": "Torino, Torino",
   "kind": "municipality",
   "file": "flagmap/f/79fd6f9472049ab8.webp",
-  "w": 446,
-  "h": 284,
+  "w": 500,
+  "h": 332,
   "commons": "https://commons.wikimedia.org/wiki/File:Torino-Bandiera.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
+  "author": "Derivative work: Arrow303 This vector image includes…",
   "wikidata": "Q495",
   "via": "ISTAT code"
  },
@@ -180287,11 +180263,11 @@
   "name": "Gozzano, Novara",
   "kind": "municipality",
   "file": "flagmap/f/07548f8f5acd211d.webp",
-  "w": 441,
-  "h": 442,
+  "w": 500,
+  "h": 500,
   "commons": "https://commons.wikimedia.org/wiki/File:Gozzano-Bandiera.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "derivative work: Vale93b This vector image includes… (cropped)",
+  "author": "derivative work: Vale93b This vector image includes…",
   "wikidata": "Q22462",
   "via": "ISTAT code"
  },
@@ -180437,18 +180413,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Manny Mannheimer",
   "wikidata": "Q5968",
-  "via": "ISTAT code"
- },
- "it004080": {
-  "name": "Diano d'Alba, Cuneo",
-  "kind": "municipality",
-  "file": "flagmap/f/ee306e0699a9b4ad.webp",
-  "w": 333,
-  "h": 436,
-  "commons": "https://commons.wikimedia.org/wiki/File:Diano_d'Alba-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Vale93b (cropped)",
-  "wikidata": "Q20017",
   "via": "ISTAT code"
  },
  "it004081": {
@@ -180617,18 +180581,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "User:Vale93b (cropped)",
   "wikidata": "Q20503",
-  "via": "ISTAT code"
- },
- "it004239": {
-  "name": "Vernante, Cuneo",
-  "kind": "municipality",
-  "file": "flagmap/f/4598418a59d6b137.webp",
-  "w": 500,
-  "h": 334,
-  "commons": "https://commons.wikimedia.org/wiki/File:Vernante-Bandiera.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "DucadiFraconalto3942",
-  "wikidata": "Q20535",
   "via": "ISTAT code"
  },
  "it004242": {
@@ -180811,18 +180763,6 @@
   "wikidata": "Q17260",
   "via": "ISTAT code"
  },
- "it006016": {
-  "name": "Berzano di Tortona, Alessandria",
-  "kind": "municipality",
-  "file": "flagmap/f/b513c1abfd5415e8.webp",
-  "w": 336,
-  "h": 507,
-  "commons": "https://commons.wikimedia.org/wiki/File:Berzano_di_Tortona-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q17274",
-  "via": "ISTAT code"
- },
  "it006017": {
   "name": "Bistagno, Alessandria",
   "kind": "municipality",
@@ -180869,18 +180809,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Ketipmaig",
   "wikidata": "Q16333",
-  "via": "ISTAT code"
- },
- "it006044": {
-  "name": "Cassinelle, Alessandria",
-  "kind": "municipality",
-  "file": "flagmap/f/b735d4e6755ce7ad.webp",
-  "w": 336,
-  "h": 507,
-  "commons": "https://commons.wikimedia.org/wiki/File:Cassinelle-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q17322",
   "via": "ISTAT code"
  },
  "it006057": {
@@ -181147,6 +181075,17 @@
   "wikidata": "Q35534",
   "via": "ISTAT code"
  },
+ "it008004": {
+  "name": "Armo, Imperia",
+  "kind": "municipality",
+  "file": "flagmap/f/54ca125d02c69a04.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Armo_(Italia)-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "wikidata": "Q268113",
+  "via": "ISTAT code"
+ },
  "it008006": {
   "name": "Badalucco, Imperia",
   "kind": "municipality",
@@ -181240,18 +181179,6 @@
   "commons": "https://commons.wikimedia.org/wiki/File:Chiusavecchia-Bandiera.svg",
   "licence": "CC BY-SA 4.0",
   "wikidata": "Q268548",
-  "via": "ISTAT code"
- },
- "it008022": {
-  "name": "Civezza, Imperia",
-  "kind": "municipality",
-  "file": "flagmap/f/5caf8c064abb23c7.webp",
-  "w": 335,
-  "h": 522,
-  "commons": "https://commons.wikimedia.org/wiki/File:Civezza-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q268571",
   "via": "ISTAT code"
  },
  "it008024": {
@@ -181361,6 +181288,17 @@
   "wikidata": "Q269562",
   "via": "ISTAT code"
  },
+ "it008048": {
+  "name": "Ranzo, Imperia",
+  "kind": "municipality",
+  "file": "flagmap/f/6042501c66ce3845.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Ranzo-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "wikidata": "Q269695",
+  "via": "ISTAT code"
+ },
  "it008054": {
   "name": "San Lorenzo al Mare, Imperia",
   "kind": "municipality",
@@ -181383,6 +181321,18 @@
   "licence": "CC BY-SA 4.0",
   "author": "Ketipmaig",
   "wikidata": "Q33962",
+  "via": "ISTAT code"
+ },
+ "it008059": {
+  "name": "Taggia, Imperia",
+  "kind": "municipality",
+  "file": "flagmap/f/45c8d9388e802f2e.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Taggia-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DucadiFraconalto3942",
+  "wikidata": "Q269823",
   "via": "ISTAT code"
  },
  "it008062": {
@@ -181454,6 +181404,18 @@
   "licence": "CC BY-SA 4.0",
   "author": "Derivative work: Ashoppio",
   "wikidata": "Q270482",
+  "via": "ISTAT code"
+ },
+ "it009002": {
+  "name": "Albenga, Savona",
+  "kind": "municipality",
+  "file": "flagmap/f/aae9a945301a2934.webp",
+  "w": 500,
+  "h": 335,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Albenga.svg",
+  "licence": "Public domain",
+  "author": "Ricordisamoa",
+  "wikidata": "Q241298",
   "via": "ISTAT code"
  },
  "it009003": {
@@ -181621,6 +181583,18 @@
   "licence": "CC BY-SA 4.0",
   "author": "Derivative work: Ashoppio (cropped)",
   "wikidata": "Q270593",
+  "via": "ISTAT code"
+ },
+ "it009021": {
+  "name": "Castelvecchio di Rocca Barbena, Savona",
+  "kind": "municipality",
+  "file": "flagmap/f/c1a6a228234a999b.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Castelvecchio_di_Rocca_Barbena-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DucadiFraconalto3942",
+  "wikidata": "Q270606",
   "via": "ISTAT code"
  },
  "it009023": {
@@ -181929,18 +181903,6 @@
   "wikidata": "Q267230",
   "via": "ISTAT code"
  },
- "it010020": {
-  "name": "Crocefieschi, Genova",
-  "kind": "municipality",
-  "file": "flagmap/f/7ed2a12d1ae02638.webp",
-  "w": 336,
-  "h": 527,
-  "commons": "https://commons.wikimedia.org/wiki/File:Crocefieschi-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q265588",
-  "via": "ISTAT code"
- },
  "it010021": {
   "name": "Davagna, Genova",
   "kind": "municipality",
@@ -182094,6 +182056,18 @@
   "licence": "CC BY-SA 4.0",
   "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
   "wikidata": "Q265325",
+  "via": "ISTAT code"
+ },
+ "it010052": {
+  "name": "Rovegno, Genova",
+  "kind": "municipality",
+  "file": "flagmap/f/b858d6a4c8e1f9fd.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Rovegno-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DucadiFraconalto3942",
+  "wikidata": "Q266441",
   "via": "ISTAT code"
  },
  "it010054": {
@@ -182886,18 +182860,6 @@
   "wikidata": "Q39630",
   "via": "ISTAT code"
  },
- "it012070": {
-  "name": "Gallarate, Varese",
-  "kind": "municipality",
-  "file": "flagmap/f/66fcdc08c27e9e3b.webp",
-  "w": 314,
-  "h": 424,
-  "commons": "https://commons.wikimedia.org/wiki/File:Gallarate-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Ashoppio (cropped)",
-  "wikidata": "Q40854",
-  "via": "ISTAT code"
- },
  "it012071": {
   "name": "Galliate Lombardo, Varese",
   "kind": "municipality",
@@ -183052,18 +183014,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
   "wikidata": "Q40297",
-  "via": "ISTAT code"
- },
- "it012085": {
-  "name": "Jerago con Orago, Varese",
-  "kind": "municipality",
-  "file": "flagmap/f/0219cc278cd482d5.webp",
-  "w": 336,
-  "h": 399,
-  "commons": "https://commons.wikimedia.org/wiki/File:Jerago_con_Orago-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "cropped",
-  "wikidata": "Q39426",
   "via": "ISTAT code"
  },
  "it012086": {
@@ -183366,18 +183316,6 @@
   "wikidata": "Q39916",
   "via": "ISTAT code"
  },
- "it012118": {
-  "name": "Samarate, Varese",
-  "kind": "municipality",
-  "file": "flagmap/f/cf7bde42f007fc1b.webp",
-  "w": 312,
-  "h": 446,
-  "commons": "https://commons.wikimedia.org/wiki/File:Samarate-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Vale93b (cropped)",
-  "wikidata": "Q40827",
-  "via": "ISTAT code"
- },
  "it012119": {
   "name": "Saronno, Varese",
   "kind": "municipality",
@@ -183448,18 +183386,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Vale93b (cropped)",
   "wikidata": "Q40664",
-  "via": "ISTAT code"
- },
- "it012125": {
-  "name": "Taino, Varese",
-  "kind": "municipality",
-  "file": "cf/5292f35aec26b2fb.png",
-  "w": 960,
-  "h": 576,
-  "commons": "https://commons.wikimedia.org/wiki/File:Taino-Bandiera.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "derivative work: Vale93b This vector image includes…",
-  "wikidata": "Q39778",
   "via": "ISTAT code"
  },
  "it012126": {
@@ -183702,18 +183628,6 @@
   "wikidata": "Q244207",
   "via": "ISTAT code"
  },
- "it013047": {
-  "name": "Carlazzo, Como",
-  "kind": "municipality",
-  "file": "flagmap/f/3d81a6be5bd040af.webp",
-  "w": 500,
-  "h": 334,
-  "commons": "https://commons.wikimedia.org/wiki/File:Carlazzo-Bandiera.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes…",
-  "wikidata": "Q244329",
-  "via": "ISTAT code"
- },
  "it013055": {
   "name": "Cassina Rizzardi, Como",
   "kind": "municipality",
@@ -183942,18 +183856,6 @@
   "wikidata": "Q244095",
   "via": "ISTAT code"
  },
- "it013253": {
-  "name": "Alta Valle Intelvi, Como",
-  "kind": "municipality",
-  "file": "flagmap/f/dc96cc34a7683551.webp",
-  "w": 337,
-  "h": 529,
-  "commons": "https://commons.wikimedia.org/wiki/File:Alta_Valle_Intelvi-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q28104766",
-  "via": "ISTAT code"
- },
  "it014001": {
   "name": "Albaredo per San Marco, Sondrio",
   "kind": "municipality",
@@ -184090,11 +183992,11 @@
   "name": "Tovo di Sant'Agata, Sondrio",
   "kind": "municipality",
   "file": "flagmap/f/345baf31607a6759.webp",
-  "w": 480,
-  "h": 158,
+  "w": 500,
+  "h": 334,
   "commons": "https://commons.wikimedia.org/wiki/File:Tovo_di_Sant'Agata-Bandiera.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "DucadiFraconalto3942 (cropped)",
+  "author": "DucadiFraconalto3942",
   "wikidata": "Q39808",
   "via": "ISTAT code"
  },
@@ -184150,11 +184052,11 @@
   "name": "Arconate, Milano",
   "kind": "municipality",
   "file": "flagmap/f/196f737d0a8da659.webp",
-  "w": 164,
-  "h": 320,
+  "w": 500,
+  "h": 334,
   "commons": "https://commons.wikimedia.org/wiki/File:Arconate-Bandiera.svg",
   "licence": "Public domain",
-  "author": "Arrow303 (cropped)",
+  "author": "Arrow303",
   "wikidata": "Q42900",
   "via": "ISTAT code"
  },
@@ -185190,18 +185092,6 @@
   "wikidata": "Q42404",
   "via": "ISTAT code"
  },
- "it015192": {
-  "name": "San Donato Milanese, Milano",
-  "kind": "municipality",
-  "file": "flagmap/f/775381f71dbf9ce8.webp",
-  "w": 346,
-  "h": 443,
-  "commons": "https://commons.wikimedia.org/wiki/File:San_Donato_Milanese-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 (crown fixed by Vale93b using… (cropped)",
-  "wikidata": "Q42192",
-  "via": "ISTAT code"
- },
  "it015194": {
   "name": "San Giorgio su Legnano, Milano",
   "kind": "municipality",
@@ -185224,18 +185114,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
   "wikidata": "Q42911",
-  "via": "ISTAT code"
- },
- "it015200": {
-  "name": "Santo Stefano Ticino, Milano",
-  "kind": "municipality",
-  "file": "flagmap/f/ad76fc93483afc78.webp",
-  "w": 346,
-  "h": 443,
-  "commons": "https://commons.wikimedia.org/wiki/File:Santo_Stefano_Ticino-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
-  "wikidata": "Q43045",
   "via": "ISTAT code"
  },
  "it015201": {
@@ -185370,18 +185248,6 @@
   "wikidata": "Q42514",
   "via": "ISTAT code"
  },
- "it015224": {
-  "name": "Truccazzano, Milano",
-  "kind": "municipality",
-  "file": "flagmap/f/fe7d0e1c92fd7c8b.webp",
-  "w": 346,
-  "h": 443,
-  "commons": "https://commons.wikimedia.org/wiki/File:Truccazzano-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
-  "wikidata": "Q42170",
-  "via": "ISTAT code"
- },
  "it015226": {
   "name": "Turbigo, Milano",
   "kind": "municipality",
@@ -185476,18 +185342,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
   "wikidata": "Q42512",
-  "via": "ISTAT code"
- },
- "it015247": {
-  "name": "Zibido San Giacomo, Milano",
-  "kind": "municipality",
-  "file": "flagmap/f/c2233a73c1b2560e.webp",
-  "w": 346,
-  "h": 443,
-  "commons": "https://commons.wikimedia.org/wiki/File:Zibido_San_Giacomo-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
-  "wikidata": "Q43057",
   "via": "ISTAT code"
  },
  "it015248": {
@@ -185668,18 +185522,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Baseluna014 (cropped)",
   "wikidata": "Q103668",
-  "via": "ISTAT code"
- },
- "it017031": {
-  "name": "Caino, Brescia",
-  "kind": "municipality",
-  "file": "flagmap/f/7dd75cd3e63a87b7.webp",
-  "w": 336,
-  "h": 520,
-  "commons": "https://commons.wikimedia.org/wiki/File:Caino-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q103693",
   "via": "ISTAT code"
  },
  "it017033": {
@@ -185898,18 +185740,6 @@
   "wikidata": "Q39044",
   "via": "ISTAT code"
  },
- "it018008": {
-  "name": "Barbianello, Pavia",
-  "kind": "municipality",
-  "file": "flagmap/f/7c353ad548be0d8d.webp",
-  "w": 337,
-  "h": 406,
-  "commons": "https://commons.wikimedia.org/wiki/File:Barbianello-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q40384",
-  "via": "ISTAT code"
- },
  "it018011": {
   "name": "Bastida Pancarana, Pavia",
   "kind": "municipality",
@@ -185956,18 +185786,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Baseluna014 (cropped)",
   "wikidata": "Q40753",
-  "via": "ISTAT code"
- },
- "it018038": {
-  "name": "Castelletto di Branduzzo, Pavia",
-  "kind": "municipality",
-  "file": "flagmap/f/bf7c247491ba0d9d.webp",
-  "w": 337,
-  "h": 526,
-  "commons": "https://commons.wikimedia.org/wiki/File:Castelletto_di_Branduzzo-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q39234",
   "via": "ISTAT code"
  },
  "it018041": {
@@ -186066,18 +185884,6 @@
   "wikidata": "Q40834",
   "via": "ISTAT code"
  },
- "it018106": {
-  "name": "Ottobiano, Pavia",
-  "kind": "municipality",
-  "file": "flagmap/f/839408ecec3458b1.webp",
-  "w": 336,
-  "h": 406,
-  "commons": "https://commons.wikimedia.org/wiki/File:Ottobiano-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q40550",
-  "via": "ISTAT code"
- },
  "it018108": {
   "name": "Pancarana, Pavia",
   "kind": "municipality",
@@ -186124,18 +185930,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Baseluna014 (cropped)",
   "wikidata": "Q41015",
-  "via": "ISTAT code"
- },
- "it018130": {
-  "name": "Rosasco, Pavia",
-  "kind": "municipality",
-  "file": "flagmap/f/a797610767168093.webp",
-  "w": 337,
-  "h": 530,
-  "commons": "https://commons.wikimedia.org/wiki/File:Rosasco-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q40679",
   "via": "ISTAT code"
  },
  "it018143": {
@@ -186246,16 +186040,16 @@
   "wikidata": "Q42753",
   "via": "ISTAT code"
  },
- "it019056": {
-  "name": "Malagnino, Cremona",
+ "it019065": {
+  "name": "Paderno Ponchielli, Cremona",
   "kind": "municipality",
-  "file": "flagmap/f/8a623eb820ed8602.webp",
-  "w": 337,
-  "h": 526,
-  "commons": "https://commons.wikimedia.org/wiki/File:Malagnino-Gonfalone.svg",
+  "file": "flagmap/f/4751c73f92eeaf49.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Paderno_Ponchielli-Bandiera.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q42208",
+  "author": "DucadiFraconalto3942",
+  "wikidata": "Q42833",
   "via": "ISTAT code"
  },
  "it019067": {
@@ -186364,18 +186158,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Baseluna014 (cropped)",
   "wikidata": "Q42288",
-  "via": "ISTAT code"
- },
- "it020011": {
-  "name": "Casaloldo, Mantova",
-  "kind": "municipality",
-  "file": "flagmap/f/90585c94659b92b7.webp",
-  "w": 337,
-  "h": 396,
-  "commons": "https://commons.wikimedia.org/wiki/File:Casaloldo-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q42145",
   "via": "ISTAT code"
  },
  "it020015": {
@@ -186718,11 +186500,11 @@
   "name": "Avio, Trento",
   "kind": "municipality",
   "file": "flagmap/f/0d117e22c4659f2e.webp",
-  "w": 163,
-  "h": 320,
+  "w": 500,
+  "h": 334,
   "commons": "https://commons.wikimedia.org/wiki/File:Avio-Bandiera.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "DucadiFraconalto3942 (cropped)",
+  "author": "DucadiFraconalto3942",
   "wikidata": "Q243944",
   "via": "ISTAT code"
  },
@@ -186760,18 +186542,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
   "wikidata": "Q244085",
-  "via": "ISTAT code"
- },
- "it022015": {
-  "name": "Bieno, Trento",
-  "kind": "municipality",
-  "file": "flagmap/f/14ad992eed82dc7d.webp",
-  "w": 346,
-  "h": 443,
-  "commons": "https://commons.wikimedia.org/wiki/File:Bieno-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
-  "wikidata": "Q244141",
   "via": "ISTAT code"
  },
  "it022017": {
@@ -186882,18 +186652,6 @@
   "wikidata": "Q268071",
   "via": "ISTAT code"
  },
- "it022060": {
-  "name": "Cis, Trento",
-  "kind": "municipality",
-  "file": "flagmap/f/3c5e22fa993d22a4.webp",
-  "w": 343,
-  "h": 432,
-  "commons": "https://commons.wikimedia.org/wiki/File:Cis_(Italia)-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q268240",
-  "via": "ISTAT code"
- },
  "it022061": {
   "name": "Civezzano, Trento",
   "kind": "municipality",
@@ -186904,18 +186662,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
   "wikidata": "Q268345",
-  "via": "ISTAT code"
- },
- "it022064": {
-  "name": "Commezzadura, Trento",
-  "kind": "municipality",
-  "file": "flagmap/f/efe0bf4fcc8e3168.webp",
-  "w": 337,
-  "h": 420,
-  "commons": "https://commons.wikimedia.org/wiki/File:Commezzadura-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Vale93b (cropped)",
-  "wikidata": "Q269023",
   "via": "ISTAT code"
  },
  "it022089": {
@@ -187217,6 +186963,18 @@
   "wikidata": "Q327236",
   "via": "ISTAT code"
  },
+ "it022205": {
+  "name": "Trento, Trento",
+  "kind": "municipality",
+  "file": "flagmap/f/762743aec27bd843.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Trento.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Francesco Serra",
+  "wikidata": "Q3376",
+  "via": "ISTAT code"
+ },
  "it022235": {
   "name": "Altavalle, Trento",
   "kind": "municipality",
@@ -187371,6 +187129,18 @@
   "licence": "CC BY-SA 4.0",
   "author": "Baseluna014 (cropped)",
   "wikidata": "Q47614",
+  "via": "ISTAT code"
+ },
+ "it024009": {
+  "name": "Asiago, Vicenza",
+  "kind": "municipality",
+  "file": "flagmap/f/eca55b311790f7b6.webp",
+  "w": 500,
+  "h": 335,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Asiago.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Ketipmaig",
+  "wikidata": "Q47066",
   "via": "ISTAT code"
  },
  "it024015": {
@@ -187745,18 +187515,6 @@
   "wikidata": "Q48065",
   "via": "ISTAT code"
  },
- "it026051": {
-  "name": "Oderzo, Treviso",
-  "kind": "municipality",
-  "file": "flagmap/f/029a4e50c6fc2812.webp",
-  "w": 346,
-  "h": 443,
-  "commons": "https://commons.wikimedia.org/wiki/File:Oderzo-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
-  "wikidata": "Q48087",
-  "via": "ISTAT code"
- },
  "it026062": {
   "name": "Povegliano, Treviso",
   "kind": "municipality",
@@ -187791,18 +187549,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Baseluna014 (cropped)",
   "wikidata": "Q46268",
-  "via": "ISTAT code"
- },
- "it026073": {
-  "name": "San Pietro di Feletto, Treviso",
-  "kind": "municipality",
-  "file": "flagmap/f/db82fb972c0e046f.webp",
-  "w": 337,
-  "h": 390,
-  "commons": "https://commons.wikimedia.org/wiki/File:San_Pietro_di_Feletto-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q46726",
   "via": "ISTAT code"
  },
  "it026074": {
@@ -187911,6 +187657,18 @@
   "licence": "CC BY-SA 4.0",
   "author": "DucadiFraconalto3942 (cropped)",
   "wikidata": "Q55416",
+  "via": "ISTAT code"
+ },
+ "it027010": {
+  "name": "Cona, Venezia",
+  "kind": "municipality",
+  "file": "flagmap/f/a986bbaf2a41121b.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Cona-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DucadiFraconalto3942",
+  "wikidata": "Q55417",
   "via": "ISTAT code"
  },
  "it027011": {
@@ -188253,11 +188011,11 @@
   "name": "Este, Padova",
   "kind": "municipality",
   "file": "flagmap/f/517662263e063fd4.webp",
-  "w": 480,
-  "h": 75,
+  "w": 500,
+  "h": 334,
   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Este_(Italy).svg",
   "licence": "CC BY-SA 4.0",
-  "author": "Ketipmaig (cropped)",
+  "author": "Ketipmaig",
   "wikidata": "Q34607",
   "via": "ISTAT code"
  },
@@ -188343,18 +188101,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Baseluna014 (cropped)",
   "wikidata": "Q34540",
-  "via": "ISTAT code"
- },
- "it028064": {
-  "name": "Piombino Dese, Padova",
-  "kind": "municipality",
-  "file": "flagmap/f/c7d7c33a336093c9.webp",
-  "w": 336,
-  "h": 405,
-  "commons": "https://commons.wikimedia.org/wiki/File:Piombino_Dese-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q34611",
   "via": "ISTAT code"
  },
  "it028086": {
@@ -188933,6 +188679,18 @@
   "wikidata": "Q102558",
   "via": "ISTAT code"
  },
+ "it033005": {
+  "name": "Bobbio, Piacenza",
+  "kind": "municipality",
+  "file": "flagmap/f/51a1f84dc0019ad3.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Bobbio-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DucadiFraconalto3942",
+  "wikidata": "Q11498",
+  "via": "ISTAT code"
+ },
  "it033016": {
   "name": "Coli, Piacenza",
   "kind": "municipality",
@@ -189081,11 +188839,11 @@
   "name": "Parma, Parma",
   "kind": "municipality",
   "file": "flagmap/f/619860e3c542e615.webp",
-  "w": 480,
-  "h": 67,
+  "w": 500,
+  "h": 335,
   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Parma.svg",
   "licence": "Public domain",
-  "author": "Ninane (cropped)",
+  "author": "Ninane",
   "wikidata": "Q2683",
   "via": "ISTAT code"
  },
@@ -189195,6 +188953,18 @@
   "licence": "CC BY-SA 4.0",
   "author": "Ketipmaig",
   "wikidata": "Q111205",
+  "via": "ISTAT code"
+ },
+ "it035028": {
+  "name": "Novellara, Reggio nell'Emilia",
+  "kind": "municipality",
+  "file": "flagmap/f/235e1526b8a078f2.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Novellara.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Ketipmaig",
+  "wikidata": "Q111218",
   "via": "ISTAT code"
  },
  "it035033": {
@@ -189309,12 +189079,36 @@
   "name": "Serramazzoni, Modena",
   "kind": "municipality",
   "file": "flagmap/f/c2a75035f27bc8e2.webp",
-  "w": 450,
-  "h": 331,
+  "w": 500,
+  "h": 375,
   "commons": "https://commons.wikimedia.org/wiki/File:Serramazzoni-Bandiera.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "derivative work: Vale93b This vector image includes… (cropped)",
+  "author": "derivative work: Vale93b This vector image includes…",
   "wikidata": "Q100105",
+  "via": "ISTAT code"
+ },
+ "it036044": {
+  "name": "Soliera, Modena",
+  "kind": "municipality",
+  "file": "flagmap/f/3030a6d7a7fde154.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Soliera.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Ddurbmonnejg",
+  "wikidata": "Q100108",
+  "via": "ISTAT code"
+ },
+ "it037002": {
+  "name": "Argelato, Bologna",
+  "kind": "municipality",
+  "file": "flagmap/f/9436516f612572ff.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Argelato.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Ddurbmonnejg",
+  "wikidata": "Q52218",
   "via": "ISTAT code"
  },
  "it037006": {
@@ -189339,18 +189133,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Baseluna014 (cropped)",
   "wikidata": "Q94631",
-  "via": "ISTAT code"
- },
- "it037016": {
-  "name": "Castel Guelfo di Bologna, Bologna",
-  "kind": "municipality",
-  "file": "flagmap/f/1df1e6c888e5646e.webp",
-  "w": 500,
-  "h": 334,
-  "commons": "https://commons.wikimedia.org/wiki/File:Castel_Guelfo_di_Bologna-Bandiera.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "ashoppio",
-  "wikidata": "Q94754",
   "via": "ISTAT code"
  },
  "it037024": {
@@ -189461,18 +189243,6 @@
   "wikidata": "Q15528921",
   "via": "ISTAT code"
  },
- "it038001": {
-  "name": "Argenta, Ferrara",
-  "kind": "municipality",
-  "file": "flagmap/f/431ccaf11c182986.webp",
-  "w": 500,
-  "h": 334,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Argenta.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Ketipmaig",
-  "wikidata": "Q95090",
-  "via": "ISTAT code"
- },
  "it038003": {
   "name": "Bondeno, Ferrara",
   "kind": "municipality",
@@ -189557,18 +189327,6 @@
   "wikidata": "Q95118",
   "via": "ISTAT code"
  },
- "it038017": {
-  "name": "Ostellato, Ferrara",
-  "kind": "municipality",
-  "file": "flagmap/f/ffe2a5c54b0c3d1d.webp",
-  "w": 500,
-  "h": 334,
-  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Ostellato.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Ddurbmonnejg",
-  "wikidata": "Q95131",
-  "via": "ISTAT code"
- },
  "it038018": {
   "name": "Poggio Renatico, Ferrara",
   "kind": "municipality",
@@ -189617,18 +189375,6 @@
   "wikidata": "Q95104",
   "via": "ISTAT code"
  },
- "it038027": {
-  "name": "Fiscaglia, Ferrara",
-  "kind": "municipality",
-  "file": "flagmap/f/b67fd866dd5a2b54.webp",
-  "w": 342,
-  "h": 561,
-  "commons": "https://commons.wikimedia.org/wiki/File:Fiscaglia-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
-  "wikidata": "Q15527957",
-  "via": "ISTAT code"
- },
  "it038028": {
   "name": "Terre del Reno, Ferrara",
   "kind": "municipality",
@@ -189639,6 +189385,18 @@
   "licence": "CC BY-SA 4.0",
   "author": "Ketipmaig",
   "wikidata": "Q28091309",
+  "via": "ISTAT code"
+ },
+ "it038029": {
+  "name": "Riva del Po, Ferrara",
+  "kind": "municipality",
+  "file": "flagmap/f/425aeb0650535faa.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Riva_del_Po.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Ddurbmonnejg",
+  "wikidata": "Q60583627",
   "via": "ISTAT code"
  },
  "it039006": {
@@ -190623,18 +190381,6 @@
   "wikidata": "Q13375",
   "via": "ISTAT code"
  },
- "it050039": {
-  "name": "Volterra, Pisa",
-  "kind": "municipality",
-  "file": "flagmap/f/57383bba854766ca.webp",
-  "w": 342,
-  "h": 560,
-  "commons": "https://commons.wikimedia.org/wiki/File:Volterra-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
-  "wikidata": "Q103305",
-  "via": "ISTAT code"
- },
  "it051001": {
   "name": "Anghiari, Arezzo",
   "kind": "municipality",
@@ -190729,18 +190475,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
   "wikidata": "Q52091",
-  "via": "ISTAT code"
- },
- "it052004": {
-  "name": "Casole d'Elsa, Siena",
-  "kind": "municipality",
-  "file": "flagmap/f/412252bc58779859.webp",
-  "w": 337,
-  "h": 405,
-  "commons": "https://commons.wikimedia.org/wiki/File:Casole_d'Elsa-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q91126",
   "via": "ISTAT code"
  },
  "it052009": {
@@ -190908,6 +190642,18 @@
   "licence": "CC BY-SA 4.0",
   "author": "Ketipmaig",
   "wikidata": "Q3437",
+  "via": "ISTAT code"
+ },
+ "it054044": {
+  "name": "San Giustino, Perugia",
+  "kind": "municipality",
+  "file": "flagmap/f/09f85fd0153e9617.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:San_Giustino-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DucadiFraconalto3942",
+  "wikidata": "Q20518",
   "via": "ISTAT code"
  },
  "it055003": {
@@ -191294,6 +191040,18 @@
   "wikidata": "Q242105",
   "via": "ISTAT code"
  },
+ "it058032": {
+  "name": "Civitavecchia, Roma",
+  "kind": "municipality",
+  "file": "flagmap/f/a1dfd13b9a14ffb1.webp",
+  "w": 500,
+  "h": 336,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Civitavecchia.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "OttavianoUrsu",
+  "wikidata": "Q242533",
+  "via": "ISTAT code"
+ },
  "it058034": {
   "name": "Colleferro, Roma",
   "kind": "municipality",
@@ -191390,6 +191148,18 @@
   "wikidata": "Q242710",
   "via": "ISTAT code"
  },
+ "it058048": {
+  "name": "Jenne, Roma",
+  "kind": "municipality",
+  "file": "flagmap/f/5d59549f667ee6c9.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Jenne-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DucadiFraconalto3942",
+  "wikidata": "Q242720",
+  "via": "ISTAT code"
+ },
  "it058054": {
   "name": "Manziana, Roma",
   "kind": "municipality",
@@ -191412,18 +191182,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Heitor F. Amaro",
   "wikidata": "Q242917",
-  "via": "ISTAT code"
- },
- "it058057": {
-  "name": "Marino, Roma",
-  "kind": "municipality",
-  "file": "flagmap/f/f2306ca0dac4f6fd.webp",
-  "w": 500,
-  "h": 334,
-  "commons": "https://commons.wikimedia.org/wiki/File:Marino_(Italia)-Bandiera.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "DucadiFraconalto3942",
-  "wikidata": "Q242926",
   "via": "ISTAT code"
  },
  "it058059": {
@@ -191678,6 +191436,18 @@
   "wikidata": "Q19326",
   "via": "ISTAT code"
  },
+ "it059004": {
+  "name": "Castelforte, Latina",
+  "kind": "municipality",
+  "file": "flagmap/f/236dc8943bd32c6f.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Castelforte-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DucadiFraconalto3942",
+  "wikidata": "Q128062",
+  "via": "ISTAT code"
+ },
  "it059005": {
   "name": "Cisterna di Latina, Latina",
   "kind": "municipality",
@@ -191712,18 +191482,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "DucadiFraconalto3942",
   "wikidata": "Q128103",
-  "via": "ISTAT code"
- },
- "it059015": {
-  "name": "Monte San Biagio, Latina",
-  "kind": "municipality",
-  "file": "flagmap/f/2aa3e29e3aa47df7.webp",
-  "w": 500,
-  "h": 334,
-  "commons": "https://commons.wikimedia.org/wiki/File:Monte_San_Biagio-Bandiera.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "DucadiFraconalto3942",
-  "wikidata": "Q128107",
   "via": "ISTAT code"
  },
  "it059017": {
@@ -191772,18 +191530,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "DucadiFraconalto3942",
   "wikidata": "Q128211",
-  "via": "ISTAT code"
- },
- "it060003": {
-  "name": "Alatri, Frosinone",
-  "kind": "municipality",
-  "file": "flagmap/f/ee5f4687894ec646.webp",
-  "w": 314,
-  "h": 424,
-  "commons": "https://commons.wikimedia.org/wiki/File:Alatri-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "ashoppio (cropped)",
-  "wikidata": "Q18400",
   "via": "ISTAT code"
  },
  "it060022": {
@@ -192097,18 +191843,6 @@
   "wikidata": "Q13437",
   "via": "ISTAT code"
  },
- "it062030": {
-  "name": "Foglianise, Benevento",
-  "kind": "municipality",
-  "file": "flagmap/f/0f1bfb6c91be6fa2.webp",
-  "w": 500,
-  "h": 748,
-  "commons": "https://commons.wikimedia.org/wiki/File:Foglianise_(BN),_2009,_Festa_del_Grano._(15655313358).jpg",
-  "licence": "CC BY-SA 2.0",
-  "author": "Fiore S. Barbato from Napoli (NA), Italy",
-  "wikidata": "Q55904",
-  "via": "ISTAT code"
- },
  "it062043": {
   "name": "Montesarchio, Benevento",
   "kind": "municipality",
@@ -192265,6 +191999,18 @@
   "wikidata": "Q72114",
   "via": "ISTAT code"
  },
+ "it063034": {
+  "name": "Giugliano in Campania, Napoli",
+  "kind": "municipality",
+  "file": "flagmap/f/7a094a68f5d318fc.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Giugliano_in_Campania-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DucadiFraconalto3942",
+  "wikidata": "Q72125",
+  "via": "ISTAT code"
+ },
  "it063037": {
   "name": "Ischia, Napoli",
   "kind": "municipality",
@@ -192347,6 +192093,18 @@
   "licence": "CC BY-SA 4.0",
   "author": "DucadiFraconalto3942",
   "wikidata": "Q72356",
+  "via": "ISTAT code"
+ },
+ "it063058": {
+  "name": "Pompei, Napoli",
+  "kind": "municipality",
+  "file": "flagmap/f/adf9205b4bbc4cae.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Pompei.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Ddurbmonnejg",
+  "wikidata": "Q36471",
   "via": "ISTAT code"
  },
  "it063062": {
@@ -192457,18 +192215,6 @@
   "wikidata": "Q55037",
   "via": "ISTAT code"
  },
- "it064052": {
-  "name": "Montecalvo Irpino, Avellino",
-  "kind": "municipality",
-  "file": "flagmap/f/d374e9c7627cda4e.webp",
-  "w": 336,
-  "h": 411,
-  "commons": "https://commons.wikimedia.org/wiki/File:Montecalvo_Irpino-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q55056",
-  "via": "ISTAT code"
- },
  "it064053": {
   "name": "Montefalcione, Avellino",
   "kind": "municipality",
@@ -192527,6 +192273,18 @@
   "licence": "CC BY-SA 4.0",
   "author": "Baseluna014 (cropped)",
   "wikidata": "Q55136",
+  "via": "ISTAT code"
+ },
+ "it065003": {
+  "name": "Albanella, Salerno",
+  "kind": "municipality",
+  "file": "flagmap/f/fb2fcad07c59efc6.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Albanella-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DucadiFraconalto3942",
+  "wikidata": "Q80547",
   "via": "ISTAT code"
  },
  "it065004": {
@@ -192755,18 +192513,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Baseluna014 (cropped)",
   "wikidata": "Q49878",
-  "via": "ISTAT code"
- },
- "it066012": {
-  "name": "Bugnara, L'Aquila",
-  "kind": "municipality",
-  "file": "flagmap/f/1a2402568cfe24d0.webp",
-  "w": 336,
-  "h": 520,
-  "commons": "https://commons.wikimedia.org/wiki/File:Bugnara-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q49887",
   "via": "ISTAT code"
  },
  "it066018": {
@@ -193225,30 +192971,6 @@
   "wikidata": "Q51892",
   "via": "ISTAT code"
  },
- "it071011": {
-  "name": "Carlantino, Foggia",
-  "kind": "municipality",
-  "file": "flagmap/f/9534db1a9577e7b0.webp",
-  "w": 337,
-  "h": 406,
-  "commons": "https://commons.wikimedia.org/wiki/File:Carlantino-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q51900",
-  "via": "ISTAT code"
- },
- "it071022": {
-  "name": "Deliceto, Foggia",
-  "kind": "municipality",
-  "file": "flagmap/f/6bb56af4338b4ef8.webp",
-  "w": 346,
-  "h": 520,
-  "commons": "https://commons.wikimedia.org/wiki/File:Deliceto-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Jilligate (cropped)",
-  "wikidata": "Q51925",
-  "via": "ISTAT code"
- },
  "it071024": {
   "name": "Foggia, Foggia",
   "kind": "municipality",
@@ -193271,18 +192993,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
   "wikidata": "Q51929",
-  "via": "ISTAT code"
- },
- "it071029": {
-  "name": "Manfredonia, Foggia",
-  "kind": "municipality",
-  "file": "flagmap/f/0a9c0c7895fef63c.webp",
-  "w": 337,
-  "h": 505,
-  "commons": "https://commons.wikimedia.org/wiki/File:Manfredonia-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "ashoppio (cropped)",
-  "wikidata": "Q19286",
   "via": "ISTAT code"
  },
  "it071041": {
@@ -193529,11 +193239,11 @@
   "name": "San Giorgio Ionico, Taranto",
   "kind": "municipality",
   "file": "flagmap/f/85a3ec4f1186b899.webp",
-  "w": 168,
-  "h": 198,
+  "w": 500,
+  "h": 334,
   "commons": "https://commons.wikimedia.org/wiki/File:San_Giorgio_Ionico-Bandiera.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "DucadiFraconalto3942 (cropped)",
+  "author": "DucadiFraconalto3942",
   "wikidata": "Q52035",
   "via": "ISTAT code"
  },
@@ -193705,16 +193415,16 @@
   "wikidata": "Q30565",
   "via": "ISTAT code"
  },
- "it076049": {
-  "name": "Missanello, Potenza",
+ "it076063": {
+  "name": "Potenza, Potenza",
   "kind": "municipality",
-  "file": "flagmap/f/bcee4924d35493ae.webp",
-  "w": 337,
-  "h": 526,
-  "commons": "https://commons.wikimedia.org/wiki/File:Missanello-Gonfalone.svg",
+  "file": "flagmap/f/b119d8e68b1fa6ce.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Potenza.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q52608",
+  "author": "Ddurbmonnejg",
+  "wikidata": "Q3543",
   "via": "ISTAT code"
  },
  "it076067": {
@@ -193871,18 +193581,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "DucadiFraconalto3942",
   "wikidata": "Q53853",
-  "via": "ISTAT code"
- },
- "it078033": {
-  "name": "Castrovillari, Cosenza",
-  "kind": "municipality",
-  "file": "flagmap/f/a29a40dca2a4ddaa.webp",
-  "w": 337,
-  "h": 531,
-  "commons": "https://commons.wikimedia.org/wiki/File:Castrovillari-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q53857",
   "via": "ISTAT code"
  },
  "it078045": {
@@ -194281,18 +193979,6 @@
   "wikidata": "Q54689",
   "via": "ISTAT code"
  },
- "it081001": {
-  "name": "Alcamo, Trapani",
-  "kind": "municipality",
-  "file": "flagmap/f/e0ad6634789bb0f4.webp",
-  "w": 328,
-  "h": 509,
-  "commons": "https://commons.wikimedia.org/wiki/File:Alcamo-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Jilligate This vector image includes modello del drappo e… (cropped)",
-  "wikidata": "Q481544",
-  "via": "ISTAT code"
- },
  "it081006": {
   "name": "Castelvetrano, Trapani",
   "kind": "municipality",
@@ -194315,6 +194001,18 @@
   "licence": "CC BY-SA 4.0",
   "author": "DucadiFraconalto3942",
   "wikidata": "Q481514",
+  "via": "ISTAT code"
+ },
+ "it081012": {
+  "name": "Mazara del Vallo, Trapani",
+  "kind": "municipality",
+  "file": "flagmap/f/921808bb16d53052.webp",
+  "w": 500,
+  "h": 334,
+  "commons": "https://commons.wikimedia.org/wiki/File:Mazara_del_Vallo-Bandiera.svg",
+  "licence": "CC BY-SA 4.0",
+  "author": "DucadiFraconalto3942",
+  "wikidata": "Q481730",
   "via": "ISTAT code"
  },
  "it081014": {
@@ -194629,18 +194327,6 @@
   "wikidata": "Q487929",
   "via": "ISTAT code"
  },
- "it083052": {
-  "name": "Mistretta, Messina",
-  "kind": "municipality",
-  "file": "flagmap/f/5a6591ad99abc1dd.webp",
-  "w": 342,
-  "h": 560,
-  "commons": "https://commons.wikimedia.org/wiki/File:Mistretta-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "DucadiFraconalto3942 (cropped)",
-  "wikidata": "Q493428",
-  "via": "ISTAT code"
- },
  "it083058": {
   "name": "Motta Camastra, Messina",
   "kind": "municipality",
@@ -194689,18 +194375,6 @@
   "wikidata": "Q491425",
   "via": "ISTAT code"
  },
- "it083091": {
-  "name": "Santo Stefano di Camastra, Messina",
-  "kind": "municipality",
-  "file": "flagmap/f/7d0a46a8ae252b5d.webp",
-  "w": 337,
-  "h": 390,
-  "commons": "https://commons.wikimedia.org/wiki/File:Santo_Stefano_di_Camastra-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q494809",
-  "via": "ISTAT code"
- },
  "it083097": {
   "name": "Taormina, Messina",
   "kind": "municipality",
@@ -194723,30 +194397,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
   "wikidata": "Q494798",
-  "via": "ISTAT code"
- },
- "it083100": {
-  "name": "Tripi - Abakainon, Messina",
-  "kind": "municipality",
-  "file": "flagmap/f/479ec3f2a2aedae2.webp",
-  "w": 337,
-  "h": 530,
-  "commons": "https://commons.wikimedia.org/wiki/File:Tripi-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q490889",
-  "via": "ISTAT code"
- },
- "it083102": {
-  "name": "Ucria, Messina",
-  "kind": "municipality",
-  "file": "flagmap/f/8dca954baa163d6f.webp",
-  "w": 335,
-  "h": 512,
-  "commons": "https://commons.wikimedia.org/wiki/File:Ucria-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q491846",
   "via": "ISTAT code"
  },
  "it083103": {
@@ -194812,12 +194462,12 @@
  "it084004": {
   "name": "Bivona, Agrigento",
   "kind": "municipality",
-  "file": "flagmap/f/82449244dd9808b8.webp",
-  "w": 500,
-  "h": 334,
-  "commons": "https://commons.wikimedia.org/wiki/File:Bivona-Bandiera.svg",
+  "file": "flagmap/f/4e8acc38a7824b77.webp",
+  "w": 342,
+  "h": 560,
+  "commons": "https://commons.wikimedia.org/wiki/File:Bivona-Gonfalone.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "derivative work: Arrow303 File:Bivona-Stemma.svg : This…",
+  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
   "wikidata": "Q431048",
   "via": "ISTAT code"
  },
@@ -194867,18 +194517,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Derivative work: Jilligate (cropped)",
   "wikidata": "Q431512",
-  "via": "ISTAT code"
- },
- "it084019": {
-  "name": "Joppolo Giancaxio, Agrigento",
-  "kind": "municipality",
-  "file": "flagmap/f/d10fd2111da80e7c.webp",
-  "w": 333,
-  "h": 540,
-  "commons": "https://commons.wikimedia.org/wiki/File:Joppolo_Giancaxio-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
-  "wikidata": "Q431674",
   "via": "ISTAT code"
  },
  "it084020": {
@@ -194963,18 +194601,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Novacompta (cropped)",
   "wikidata": "Q372261",
-  "via": "ISTAT code"
- },
- "it084037": {
-  "name": "Santa Elisabetta, Agrigento",
-  "kind": "municipality",
-  "file": "flagmap/f/de44681525ad5699.webp",
-  "w": 337,
-  "h": 404,
-  "commons": "https://commons.wikimedia.org/wiki/File:Santa_Elisabetta-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q432676",
   "via": "ISTAT code"
  },
  "it084039": {
@@ -195287,18 +194913,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Novacompta (cropped)",
   "wikidata": "Q56209",
-  "via": "ISTAT code"
- },
- "it086016": {
-  "name": "Regalbuto, Enna",
-  "kind": "municipality",
-  "file": "flagmap/f/7a6a846dd7a0e003.webp",
-  "w": 346,
-  "h": 437,
-  "commons": "https://commons.wikimedia.org/wiki/File:Regalbuto-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "DucadiFraconalto3942 (cropped)",
-  "wikidata": "Q56210",
   "via": "ISTAT code"
  },
  "it086018": {
@@ -196144,11 +195758,11 @@
   "name": "Benna, Biella",
   "kind": "municipality",
   "file": "flagmap/f/acfa62afd2611d37.webp",
-  "w": 418,
-  "h": 257,
+  "w": 500,
+  "h": 334,
   "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Benna.svg",
   "licence": "CC BY-SA 4.0",
-  "author": "Shorepine (cropped)",
+  "author": "Shorepine",
   "wikidata": "Q18018",
   "via": "ISTAT code"
  },
@@ -196356,6 +195970,18 @@
   "wikidata": "Q42298",
   "via": "ISTAT code"
  },
+ "it098031": {
+  "name": "Lodi, Lodi",
+  "kind": "municipality",
+  "file": "flagmap/f/890ac3c1e8446c7e.webp",
+  "w": 500,
+  "h": 335,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_Lodi.svg",
+  "licence": "Public domain",
+  "author": "Ninane",
+  "wikidata": "Q6244",
+  "via": "ISTAT code"
+ },
  "it098032": {
   "name": "Lodi Vecchio, Lodi",
   "kind": "municipality",
@@ -196498,18 +196124,6 @@
   "licence": "Public domain",
   "author": "Ketipmaig",
   "wikidata": "Q13369",
-  "via": "ISTAT code"
- },
- "it099017": {
-  "name": "San Giovanni in Marignano, Rimini",
-  "kind": "municipality",
-  "file": "flagmap/f/ba12eb05cb9447d3.webp",
-  "w": 342,
-  "h": 561,
-  "commons": "https://commons.wikimedia.org/wiki/File:San_Giovanni_in_Marignano-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Derivative work: Arrow303 This vector image includes… (cropped)",
-  "wikidata": "Q111937",
   "via": "ISTAT code"
  },
  "it099018": {
@@ -196678,18 +196292,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Ddurbmonnejg",
   "wikidata": "Q13625",
-  "via": "ISTAT code"
- },
- "it103026": {
-  "name": "Crodo, Verbano-Cusio-Ossola",
-  "kind": "municipality",
-  "file": "flagmap/f/58437cf0d2ae6d76.webp",
-  "w": 336,
-  "h": 427,
-  "commons": "https://commons.wikimedia.org/wiki/File:Crodo-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q23319",
   "via": "ISTAT code"
  },
  "it103028": {
@@ -197004,18 +196606,6 @@
   "wikidata": "Q390624",
   "via": "ISTAT code"
  },
- "it112023": {
-  "name": "Florinas, Sassari",
-  "kind": "municipality",
-  "file": "flagmap/f/1c57890257602f9e.webp",
-  "w": 335,
-  "h": 509,
-  "commons": "https://commons.wikimedia.org/wiki/File:Florinas-Gonfalone.svg",
-  "licence": "CC BY-SA 4.0",
-  "author": "Baseluna014 (cropped)",
-  "wikidata": "Q390824",
-  "via": "ISTAT code"
- },
  "it112036": {
   "name": "Nulvi, Sassari",
   "kind": "municipality",
@@ -197086,18 +196676,6 @@
   "licence": "CC BY-SA 4.0",
   "author": "Baseluna014 (cropped)",
   "wikidata": "Q382548",
-  "via": "ISTAT code"
- },
- "it117005": {
-  "name": "Genuri, Medio Campidano",
-  "kind": "municipality",
-  "file": "flagmap/f/fbbbb973753b61b4.webp",
-  "w": 500,
-  "h": 319,
-  "commons": "https://commons.wikimedia.org/wiki/File:Bandiera_di_Genuri.svg",
-  "licence": "Public domain",
-  "author": "Ashoppio",
-  "wikidata": "Q287516",
   "via": "ISTAT code"
  },
  "it117008": {
