@@ -505,7 +505,7 @@ test('answer buttons say right or wrong in words and marks, not in colour alone'
   }
 })
 
-const CODEX_FILES = ['CodexScreen.tsx', 'CodexCountry.tsx', 'CodexArms.tsx', 'CodexCities.tsx', 'CodexHistory.tsx', 'CodexTowns.tsx']
+const CODEX_FILES = ['CodexScreen.tsx', 'CodexParts.tsx', 'CodexCountry.tsx', 'CodexArms.tsx', 'CodexCities.tsx', 'CodexHistory.tsx', 'CodexTowns.tsx']
 test('Codex: section headings wrap their toggles (<h3><button aria-expanded>), never sit inside a button', () => {
   // A heading inside a button is no heading to a screen reader (a button's
   // contents are flattened), so the sections couldn't be reached by heading.
@@ -518,8 +518,9 @@ test('Codex: section headings wrap their toggles (<h3><button aria-expanded>), n
   }
   const codex = read('src/components/CodexScreen.tsx')
   // The shared headers: the heading first, then its toggle, which says if it's open.
-  for (const [name, h] of [['SectionToggle', 'h3'], ['RegionHeader', 'h4']]) {
-    const fn = codex.slice(codex.indexOf(`function ${name}`))
+  const parts = read('src/components/CodexParts.tsx')
+  for (const [name, h, src] of [['SectionToggle', 'h3', codex], ['RegionHeader', 'h4', parts]]) {
+    const fn = src.slice(src.indexOf(`function ${name}`))
     assert.match(fn, new RegExp(`return \\(\\n\\s*<${h} style=\\{\\{ margin: 0 \\}\\}>\\n\\s*<button onClick=\\{onToggle\\} aria-expanded=\\{open\\}`), name)
   }
   // Every Beyond-countries section uses it: Identity (Pride, Separatist, Civic,

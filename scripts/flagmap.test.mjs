@@ -1594,7 +1594,12 @@ test('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s rows,
   // Every country where Flag Map goes below the first level, once (the United States is three areas on the map).
   const ids = built.index.countries.map(c => c.id)
   assert.equal(new Set(ids).size, ids.length)
-  for (const id of ['us', 'ca', 'br', 'jp', 'ch', 'nl', 'gb', 'fr', 'it', 'es', 'ma', 'ci', 'mh']) assert.ok(ids.includes(id), id)
+  for (const id of ['us', 'ca', 'br', 'jp', 'ch', 'nl', 'gb', 'fr', 'it', 'es', 'ma', 'mh']) assert.ok(ids.includes(id), id)
+  // A country with no flag anywhere below it isn't listed (Côte d'Ivoire: 45 places, none with a flag), nor searched.
+  for (const c of built.index.countries) assert.ok(built.index.counts[c.k][1] > 0, `${c.id}: no flag below it`)
+  assert.ok(!ids.includes('ci'), "Côte d'Ivoire: no flags below the country")
+  assert.ok(!built.search.levels.some(l => l[2] === 'ci'))
+  assert.equal(built.index.countries.length, 15)
   // The tree is the map's: each level's parent is an area whose `k` is that level.
   const levels = built.search.levels
   for (const [key, parent, parentId] of levels) {
@@ -1613,10 +1618,52 @@ test('the Codex\'s Counties & Towns: Flag Map\'s own tree, in the Codex\'s rows,
   assert.match(codex, /useData\(TOWN_SEARCH, LOCAL && /)
   const towns = read('src/components/CodexTowns.tsx')
   assert.doesNotMatch(towns, /gridTemplateColumns|display: 'grid'/, 'the Codex\'s rows, never a grid')
+  // By continent, as the Codex's other sections: its continents, order, headers and "Open all"; every bullet the Codex's own (the whole flag, never cropped).
+  assert.match(codex, /t\('\{n\} flags of counties, municipalities and towns · by continent'/)
+  assert.match(towns, /import \{ REGION_ORDER, REGION_ICONS, RegionHeader, OpenAllPill, FlagThumb, NoFlagThumb \} from '\.\/CodexParts'/)
+  assert.match(towns, /REGION_ORDER\.map\(region => \(\{ region, rows: byFlagThenName\(/)
+  assert.match(towns, /<RegionHeader label=\{region\}/)
+  assert.doesNotMatch(towns, /objectFit: 'cover'|<img src=\{c\.flag\}|function Bullet/, 'the Codex\'s FlagThumb, at every level')
+  assert.match(read('src/components/CodexParts.tsx'), /width: 46, height: 30, objectFit: 'contain'/)
+  assert.doesNotMatch(towns, /From Flag Map: every place/, 'no footnote: the other sections have none')
+  const { FLAGS } = await import(path.join(ROOT, 'src/data/flags.ts'))
+  const REGION_ORDER = JSON.parse(read('src/components/CodexParts.tsx').match(/export const REGION_ORDER = (\[[^\]]+\])/)[1].replace(/'/g, '"'))
+  for (const c of built.index.countries) assert.ok(REGION_ORDER.includes(FLAGS.find(f => f.code.toLowerCase() === c.id)?.region), `${c.id}: no continent`)
   for (const f of ['src/flagmap/codexIndex.ts', 'src/components/CodexTowns.tsx', 'src/components/CodexScreen.tsx'])
     assert.doesNotMatch(read(f), /import[^\n]*\.json['"]|import\(['"][^'"]*\.json/, `${f}: the levels and the index are fetched, not bundled`)
   // Flags first, A–Z; then the places without one, A–Z.
   const { byFlagThenName } = await import(path.join(ROOT, 'src/flagmap/codexIndex.ts'))
   const sorted = byFlagThenName([{ name: 'Zug', flag: null }, { name: 'Bern', flag: 'b' }, { name: 'Aarau', flag: null }, { name: 'Zürich', flag: 'z' }, { name: 'Ägerten', flag: 'a' }], p => p)
   assert.deepEqual(sorted.map(p => p.name), ['Ägerten', 'Bern', 'Zürich', 'Aarau', 'Zug'])
+})
+
+test('the Mega Codex has every Counties & Towns flag, test site only, read from the section\'s own file when the wall opens', async () => {
+  const { buildCodexIndex, deeperCounts } = await import(path.join(ROOT, 'scripts/flagmap/codex.mjs'))
+  const built = buildCodexIndex()
+  const { townTree, withTownFlags } = await import(path.join(ROOT, 'src/flagmap/codexIndex.ts'))
+  const { ALL_FLAGS_AZ } = await import(path.join(ROOT, 'src/data/megaCodex.ts'))
+  const tree = townTree(built.search.levels, built.index)
+  const wall = withTownFlags(ALL_FLAGS_AZ, tree, '/Global/')
+  assert.deepEqual(wall.slice(0, ALL_FLAGS_AZ.length), ALL_FLAGS_AZ, 'the flags it had, as they were')
+  const added = wall.slice(ALL_FLAGS_AZ.length)
+  // Every flag below the countries' first levels is on the wall: added, or there already by its file.
+  const onWall = new Set(wall.map(f => f.url.replace(/^\/(Global\/)?/, '')))
+  const flags = tree.deep.flatMap(li => tree.places[li].filter(p => p.flag).map(p => p.flag))
+  assert.equal(new Set(flags).size <= deeperCounts(built).flags, true)
+  for (const f of flags) assert.ok(onWall.has(f), f)
+  assert.ok(added.length > 8000, `${added.length} added`)
+  assert.equal(new Set(wall.map(f => f.title.toLowerCase())).size, wall.length, 'one title per flag')
+  assert.ok(added.every(f => f.url.startsWith('/Global/') && f.fact.startsWith('A local flag from ')))
+  const lex = added.find(f => f.title === 'Lexington (Middlesex County)' || f.title === 'Lexington')
+  assert.ok(lex, 'Lexington, Massachusetts')
+  // On the test site the app's own files sit under its base (scripts/test-site.mjs): still recognised.
+  const based = ALL_FLAGS_AZ.map(f => ({ ...f, url: f.url.replace(/^\/(?=flags\/|cf\/)/, '/Global/') }))
+  assert.equal(withTownFlags(based, tree, '/Global/').length, wall.length)
+  // Only where local flags are on: globalio.app's wall and search are unchanged; the names file is fetched, not bundled.
+  const codex = read('src/components/CodexScreen.tsx')
+  assert.match(codex, /const MEGA_WALL = LOCAL\n\s*\? lazyData\(/)
+  assert.match(codex, /: ALL_FLAGS\n/)
+  assert.match(codex, /const all = useData\(MEGA_WALL, open\)/)
+  assert.match(codex, /const allFlags = useData\(ALL_FLAGS, !!q\)/, 'search keeps to the app\'s flags')
+  assert.match(read('src/components/MegaCodexScreen.tsx'), /if \(!LOCAL_FLAGS_TEST\(\)\) return/)
 })
