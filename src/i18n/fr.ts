@@ -350,6 +350,7 @@ const messages: Dictionary = {
   "Search every flag…": "Chercher un drapeau…",
   "Search every flag": "Chercher parmi tous les drapeaux",
   "No flags match “{q}”": "Aucun drapeau ne correspond à « {q} »",
+  "Showing {shown} of {total}: keep typing to narrow it": "{shown} sur {total} affichés : continue à taper pour affiner",
   "Beyond countries": "Au-delà des pays",
   "Former states & other flags · {n}": "Anciens États et autres drapeaux · {n}",
   "Micronations": "Micronations",

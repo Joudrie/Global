@@ -20,19 +20,24 @@ import { curatedFact, pickPhrase } from "./curatedFacts"
 // needs all the data, so the Codex loads it only when either is used.
 // Aggregated once at module load: countries, identity, cities, ethnic, extinct,
 // org and historical flags, then the city flags of the world, deduped by display name.
-export interface MegaFlag { title: string; url: string; fact: string }
+export interface MegaFlag {
+  title: string; url: string; fact: string
+  /** The place it belongs to, for the wall's search (utils/megaSearch.ts): a
+   *  subdivision's or a city's country, a town's county and state. */
+  where?: string
+}
 function gatherAllFlags(): MegaFlag[] {
   const seen = new Set<string>()
   const all: MegaFlag[] = []
   // Reuse the rich facts we already have (country fun facts, identity-flag and
   // city notes, historical-flag notes); generate a brief descriptor for the
   // gallery imports that ship without one, so every tile says something.
-  const push = (title: string, url: string, fact: string) => {
+  const push = (title: string, url: string, fact: string, where?: string) => {
     const t = (title || '').trim()
     if (!t || !url) return
     const key = t.toLowerCase()
     if (seen.has(key)) return
-    seen.add(key); all.push({ title: t, url, fact: (fact || '').trim() || `A flag in the Globalio Codex.` })
+    seen.add(key); all.push({ title: t, url, fact: (fact || '').trim() || `A flag in the Globalio Codex.`, ...(where ? { where } : {}) })
   }
   FLAGS.forEach(f => push(f.name, f.flagUrl, f.funFact))
   SUB_FLAGS.forEach(s => push(s.name, s.flagUrl, curatedFact(s.name) ?? pickPhrase(s.name, [
@@ -41,9 +46,9 @@ function gatherAllFlags(): MegaFlag[] {
     `A regional flag from ${s.countryName} — that of ${s.name}.`,
     `The banner of ${s.name}, a region of ${s.countryName}.`,
     `Flag of ${s.name}, part of ${s.countryName}.`,
-  ])))
+  ]), s.countryName))
   IDENTITY_FLAGS.forEach(f => push(f.name, f.flagUrl, f.note))
-  US_CITY_FLAGS.forEach(f => push(f.name, f.flagUrl, f.note))
+  US_CITY_FLAGS.forEach(f => push(f.name, f.flagUrl, f.note, "United States"))
   ETHNIC_FLAGS.forEach(r => r.groups.forEach(g => g.items.forEach(it => {
     // Use the most specific classification (deepest group segment), but never
     // when it just repeats the people's own name.
@@ -108,7 +113,11 @@ function gatherAllFlags(): MegaFlag[] {
         ])
     push(title, fp(it.file), curatedFact(title) ?? tmpl)
   })))
-  Object.values(CODEX).forEach(e => e.flagHistory.forEach(h => { push(h.label, h.flagUrl, h.note); h.parallel?.forEach(p => push(p.label, p.flagUrl, p.note)) }))
+  const countryOf = new Map(FLAGS.map(f => [f.code, f.name]))
+  Object.values(CODEX).forEach(e => e.flagHistory.forEach(h => {
+    const where = countryOf.get(e.code)
+    push(h.label, h.flagUrl, h.note, where); h.parallel?.forEach(p => push(p.label, p.flagUrl, p.note, where))
+  }))
   // Standalone historical states (dedup-safe against the CODEX timelines above).
   HISTORICAL_FLAGS.forEach(h => push(h.name, h.flagUrl, h.note))
   // Former U.S. state flags ("Mississippi state flag (1894–2020)").
@@ -138,7 +147,7 @@ function gatherAllFlags(): MegaFlag[] {
     if (urlOf.has(title.toLowerCase()) || (prev && cityTitles.has(c.name.toLowerCase()))) title = `${c.name} (${plainName.get(c.country)})`
     urlOf.set(title.toLowerCase(), c.flagUrl)
     cityTitles.add(title.toLowerCase())
-    push(title, c.flagUrl, c.description ? `${city} ${c.description}` : city)
+    push(title, c.flagUrl, c.description ? `${city} ${c.description}` : city, plainName.get(c.country))
   })
   return all
 }

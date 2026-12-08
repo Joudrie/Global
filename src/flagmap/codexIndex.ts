@@ -188,7 +188,7 @@ export function withTownFlags(all: MegaFlag[], tree: TownTree, base: string): Me
       if (!title) continue
       urls.add(p.flag)
       titles.add(title.toLowerCase())
-      out.push({ title, url: flagUrl(p.flag, tree.rows[li][0], base), fact: t("A local flag from {place}.", { place: trail.join(", ") }) })
+      out.push({ title, url: flagUrl(p.flag, tree.rows[li][0], base), fact: t("A local flag from {place}.", { place: trail.join(", ") }), where: trail.join(", ") })
     }
   }
   return out

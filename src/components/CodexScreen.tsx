@@ -23,7 +23,9 @@ import { REGION_ORDER, REGION_ICONS, RegionHeader, OpenAllPill, FlagThumb, NoFla
 import { t, num, lang } from '../i18n'
 import { tr } from '../i18n/react'
 import { armsKind } from '../utils/whoseArms'
-import { capitalName, nameOf } from '../i18n/places'
+import { capitalName, nameOf, localNames, typedSpellings, regionName, cityName } from '../i18n/places'
+import { megaIndex, megaSearch, foldName, MIN_QUERY } from '../utils/megaSearch'
+import type { MegaIndex } from '../utils/megaSearch'
 import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History, Shuffle, Signpost } from 'lucide-react'
 
 // The list opens on FLAGS alone. Everything else loads on demand, once: a
@@ -936,7 +938,30 @@ const MEGA_PAD = 8
 const MEGA_GAP = 8
 const MEGA_MIN_TILE = 74
 const MEGA_LABEL_H = 22
-const MEGA_BAR_H = 58
+// Two rows: Back and the search field; the title, the count and the sort.
+const MEGA_BAR_H = 108
+// The results' count line ("Showing 200 of 3,412…"), above them.
+const MEGA_STATUS_H = 36
+// Typing settles this long before the search runs.
+const MEGA_DEBOUNCE_MS = 150
+
+// The wall's search also knows a flag's name in the player's language: a
+// country's (and how its players type it: Oesterreich), a state's or a city's.
+// Counties and towns already carry the names Flag Map shows.
+let countryCodeByName: Map<string, string> | null = null
+function megaOtherNames(f: MegaFlag): string[] {
+  if (lang() === 'en') return []
+  const code = (countryCodeByName ??= new Map(FLAGS.map(c => [c.name, c.code]))).get(f.title)
+  if (code) return localNames(code).flatMap(n => typedSpellings(n))
+  return [regionName(f.title), cityName(f.title)]
+}
+// Built once per wall (the list doesn't change while it's open), when the search field is first used.
+const megaIndexes = new WeakMap<MegaFlag[], MegaIndex<MegaFlag>>()
+function megaIndexFor(all: MegaFlag[]): MegaIndex<MegaFlag> {
+  let index = megaIndexes.get(all)
+  if (!index) megaIndexes.set(all, (index = megaIndex(all, megaOtherNames)))
+  return index
+}
 
 function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; onClose: () => void; initialSort?: 'az' | 'za' | 'rand' }) {
   const [sort, setSort] = useState<'az' | 'za' | 'rand'>(initialSort)
@@ -953,20 +978,47 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
   // The phone's Back closes the wall (it used to leave the site).
   useBackToClose(onClose)
 
+  // Search: from two letters the results replace the wall (utils/megaSearch.ts).
+  // `text` is the field; `query` follows it, folded, once typing settles.
+  const [text, setText] = useState('')
+  const [query, setQuery] = useState('')
+  const searchRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const q = foldName(text)
+    if (!q) { setQuery(''); return }
+    const timer = window.setTimeout(() => setQuery(q), MEGA_DEBOUNCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [text])
+  const searching = query.length >= MIN_QUERY
+  const results = useMemo(() => (searching ? megaSearch(megaIndexFor(all), query) : null), [all, query, searching])
+  // Fold the names as soon as the field is touched, so the first search is quick.
+  const warmIndex = () => { window.setTimeout(() => megaIndexFor(all), 0) }
+  const clearSearch = () => { setText(''); setQuery(''); searchRef.current?.focus() }
+  // A new search starts at the top, its fact overlay closed.
+  const shownKey = searching ? query : ''
+  useEffect(() => { setOpenKey(null); scrollRef.current?.scrollTo({ top: 0 }) }, [shownKey])
+
   // A modal dialog: its title takes the focus when it opens, Tab stays inside
-  // it, Escape closes an open fact first and then the wall, and the focus goes
-  // back to the Mega Codex button (also after the phone's Back).
+  // it, Escape closes an open fact, then empties the search, then closes the
+  // wall, and the focus goes back to the Mega Codex button (also after the
+  // phone's Back).
   const dialog = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const close = useRef(onClose)
   close.current = onClose
   const factOpen = useRef(false)
   factOpen.current = openKey !== null
+  const hasText = useRef(false)
+  hasText.current = text !== ''
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
     heading.current?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { if (factOpen.current) setOpenKey(null); else close.current() }
+      if (e.key === 'Escape') {
+        if (factOpen.current) setOpenKey(null)
+        else if (hasText.current) { setText(''); setQuery('') }
+        else close.current()
+      }
       else keepTabInside(e, dialog.current)
     }
     document.addEventListener('keydown', onKey)
@@ -999,18 +1051,21 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
   const cols = Math.min(6, Math.max(3, Math.floor((wallW - MEGA_PAD * 2 + MEGA_GAP) / (MEGA_MIN_TILE + MEGA_GAP))))
   const tileW = (wallW - MEGA_PAD * 2 - MEGA_GAP * (cols - 1)) / cols
   const rowH = tileW * (2 / 3) + MEGA_LABEL_H + MEGA_GAP
-  const totalRows = Math.ceil(flags.length / cols)
-  const totalHeight = MEGA_PAD * 2 + MEGA_BAR_H + totalRows * rowH
+  // While searching, the results take the wall's place, under their count line.
+  const shown = results ? results.hits : flags
+  const top = MEGA_BAR_H + (results ? MEGA_STATUS_H : 0)
+  const totalRows = Math.ceil(shown.length / cols)
+  const totalHeight = MEGA_PAD * 2 + top + totalRows * rowH
 
   // Overscan a full screen of rows in each direction so images preload and
   // are already decoded before they scroll into view — no visible pop-in.
   const overscan = Math.ceil(vh / rowH) + 2
-  const startRow = Math.max(0, Math.floor((scrollTop - MEGA_BAR_H - MEGA_PAD) / rowH) - overscan)
-  const endRow = Math.min(totalRows, Math.ceil((scrollTop + vh - MEGA_BAR_H) / rowH) + overscan)
+  const startRow = Math.max(0, Math.floor((scrollTop - top - MEGA_PAD) / rowH) - overscan)
+  const endRow = Math.min(totalRows, Math.ceil((scrollTop + vh - top) / rowH) + overscan)
   const startIdx = startRow * cols
-  const endIdx = Math.min(flags.length, endRow * cols)
-  const visible = flags.slice(startIdx, endIdx)
-  const gridTop = MEGA_PAD + MEGA_BAR_H + startRow * rowH
+  const endIdx = Math.min(shown.length, endRow * cols)
+  const visible = shown.slice(startIdx, endIdx)
+  const gridTop = MEGA_PAD + top + startRow * rowH
 
   const onScroll = () => {
     if (rafRef.current != null) return
@@ -1034,6 +1089,17 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
       <div ref={scrollRef} onScroll={onScroll}
         style={{ position: 'absolute', inset: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
         <div style={{ height: totalHeight, position: 'relative' }}>
+          {/* How many matched; when none did, the empty state, centred below the bar. */}
+          {results && (
+            <p role="status" style={results.total
+              ? { position: 'absolute', left: MEGA_PAD + 4, right: MEGA_PAD + 4, top: MEGA_PAD + MEGA_BAR_H, height: MEGA_STATUS_H, margin: 0, display: 'flex', alignItems: 'center', fontSize: 11.5, color: T.muted, lineHeight: 1.25 }
+              : { position: 'absolute', left: MEGA_PAD, right: MEGA_PAD, top: MEGA_PAD + MEGA_BAR_H + 48, margin: 0, textAlign: 'center', fontSize: 14, color: T.muted }}>
+              {results.total > results.hits.length
+                ? t('Showing {shown} of {total}: keep typing to narrow it', { shown: num(results.hits.length), total: num(results.total) })
+                : results.total > 0 ? t(['{n} flag', '{n} flags'], { n: results.total })
+                : t('No flags match “{q}”', { q: text.trim() })}
+            </p>
+          )}
           <div style={{ position: 'absolute', left: MEGA_PAD, right: MEGA_PAD, top: gridTop, display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: MEGA_GAP }}>
             {visible.map((f, k) => {
               const open = openKey === f.title
@@ -1078,29 +1144,60 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
         </div>
       </div>
 
-      {/* Top bar — slides away on fast downward scroll, returns on scroll up */}
+      {/* Top bar: Back and the search field; the title, the count and the sort below. */}
       <div style={{
         position: 'absolute', top: 0, left: 0, right: 0, height: MEGA_BAR_H, zIndex: 5,
-        padding: '0 12px', display: 'flex', alignItems: 'center', gap: 10,
+        padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 6,
         background: tint(T.bg, 0.92), backdropFilter: 'blur(10px)', borderBottom: `1px solid ${T.line}`,
       }}>
-        <button onClick={onClose} aria-label={t('Back')} className="geo-tap"
-          style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-          <ChevronLeftIcon size={22} color={T.muted} strokeWidth={1.8} />
-        </button>
-        <div style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          <h2 id="mega-codex-title" ref={heading} tabIndex={-1} className="geo-display" style={{ fontWeight: 800, fontSize: 17, color: T.text, lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis', margin: 0, outline: 'none' }}>{t('Mega Codex')}</h2>
-          <div style={{ fontSize: 11, color: T.muted, overflow: 'hidden', textOverflow: 'ellipsis' }}>{t('{n} flags', { n: num(all.length) })}</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, height: 44 }}>
+          <button onClick={onClose} aria-label={t('Back')} className="geo-tap"
+            style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+            <ChevronLeftIcon size={22} color={T.muted} strokeWidth={1.8} />
+          </button>
+          {/* The Codex's own search field. Return (the keyboard's Search key) puts the keyboard away. */}
+          <form role="search" onSubmit={e => { e.preventDefault(); searchRef.current?.blur() }}
+            className="field-box flex items-center gap-2 px-3 rounded-xl"
+            style={{ flex: 1, minWidth: 0, height: 44, background: T.surface, border: `1px solid ${T.line}` }}>
+            <Search size={16} color={T.dim} strokeWidth={1.6} absoluteStrokeWidth style={{ flexShrink: 0 }} />
+            <input
+              ref={searchRef}
+              type="text"
+              enterKeyHint="search"
+              autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
+              placeholder={t('Search {n} flags', { n: num(all.length) })}
+              aria-label={t('Search {n} flags', { n: num(all.length) })}
+              value={text}
+              onChange={e => setText(e.target.value)}
+              onFocus={warmIndex}
+              className="mega-search flex-1 bg-transparent text-base outline-none"
+              style={{ color: T.text, minWidth: 0 }}
+            />
+            {text && (
+              // 44px target; the negative margins keep the field its size.
+              <button type="button" onClick={clearSearch} aria-label={t('Clear search')} className="flex items-center justify-center"
+                style={{ width: 44, height: 44, margin: '0 -12px 0 0', flexShrink: 0, color: T.dim, fontSize: 16, background: 'transparent', border: 'none', cursor: 'pointer' }}>✕</button>
+            )}
+          </form>
         </div>
-        <div style={{ display: 'flex', gap: 3, background: T.surface, borderRadius: 999, padding: 3, border: `1px solid ${T.line}`, flexShrink: 0 }}>
-          {/* On a 320px phone Shuffle is just its icon, so the title fits beside it. */}
-          {([['az', 'A–Z'], ['za', 'Z–A'], ['rand', t('Shuffle')]] as const).map(([k, label]) => (
-            <button key={k} onClick={() => { setSort(k); if (k === 'rand') setShuffleKey(v => v + 1); scrollRef.current?.scrollTo({ top: 0 }) }}
-              aria-pressed={sort === k} aria-label={label}
-              style={{ minHeight: 36, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 700, padding: '0 8px', borderRadius: 999, border: 'none', cursor: 'pointer', background: sort === k ? ACCENT.codex : 'transparent', color: sort === k ? T.onAccent : T.muted }}>
-              {k === 'rand' ? <><Shuffle size={13} strokeWidth={2} aria-hidden className="mega-shuffle-icon" /><span className="mega-shuffle-label">{label}</span></> : label}
-            </button>
-          ))}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minHeight: 0 }}>
+          <div style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', paddingLeft: 2 }}>
+            <h2 id="mega-codex-title" ref={heading} tabIndex={-1} className="geo-display" style={{ fontWeight: 800, fontSize: 17, color: T.text, lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis', margin: 0, outline: 'none' }}>{t('Mega Codex')}</h2>
+            <div style={{ fontSize: 11, color: T.muted, overflow: 'hidden', textOverflow: 'ellipsis' }}>{t('{n} flags', { n: num(all.length) })}</div>
+          </div>
+          {/* Results come best match first: the sort is the wall's alone. */}
+          {!results && (
+            <div style={{ display: 'flex', gap: 3, background: T.surface, borderRadius: 999, padding: 3, border: `1px solid ${T.line}`, flexShrink: 0 }}>
+              {/* On a 320px phone Shuffle is just its icon, so the title fits beside it. */}
+              {([['az', 'A–Z'], ['za', 'Z–A'], ['rand', t('Shuffle')]] as const).map(([k, label]) => (
+                <button key={k} onClick={() => { setSort(k); if (k === 'rand') setShuffleKey(v => v + 1); scrollRef.current?.scrollTo({ top: 0 }) }}
+                  aria-pressed={sort === k} aria-label={label}
+                  style={{ minHeight: 36, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 700, padding: '0 8px', borderRadius: 999, border: 'none', cursor: 'pointer', background: sort === k ? ACCENT.codex : 'transparent', color: sort === k ? T.onAccent : T.muted }}>
+                  {k === 'rand' ? <><Shuffle size={13} strokeWidth={2} aria-hidden className="mega-shuffle-icon" /><span className="mega-shuffle-label">{label}</span></> : label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>,

@@ -334,6 +334,9 @@ body {
   .flag-globe { --globe: 72px; }
   .maker-blurb { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .mega-shuffle-label { display: none; }
+  /* The Mega Codex's search: the placeholder ("37.581 Flaggen durchsuchen") steps
+     down a size to fit; what's typed stays 16px, so iOS doesn't zoom in. */
+  .mega-search::placeholder { font-size: 14px; }
 }
 /* The Mega Codex's Shuffle shows its icon only on narrow phones (above). */
 @media (min-width: 360px) { .mega-shuffle-icon { display: none; } }
