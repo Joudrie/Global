@@ -1,0 +1,54 @@
+{
+  "country": "mm",
+  "status": "live",
+  "about": "Myanmar's 80 districts below its states and regions: the Myanmar Information Management Unit's, through OCHA's COD-AB on HDX (CC BY-IGO), the same file the map's states and regions come from, each in the one most of its land lies in; flags by name in the country. (geoBoundaries' MMR ADM2 doesn't line up with the map's states.)",
+  "level": {
+    "name": "Myanmar districts",
+    "kind": "municipality",
+    "key": "mm/d/{parent}",
+    "id": "mm{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/3ac9b527-dff2-4b9f-a16e-476aa821896a/resource/6e20c699-99f5-4e8b-b38d-165626b8c660/download/mmr_admin_boundaries.gdb.zip",
+      "layer": "mmr_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 75
+    },
+    "code": {
+      "only": "^MMR\\d{6}$",
+      "strip": "^MMR"
+    },
+    "skip": [
+      ""
+    ],
+    "parent": {
+      "strip": "^MM-"
+    },
+    "expect": 75
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q836",
+      "langs": [
+        "en"
+      ],
+      "strip": "[- ](district)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^mm\\d{6}$",
+      "code": "MIMU code MMR{code}",
+      "source": [
+        "Myanmar Information Management Unit, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-mmr"
+      ]
+    }
+  ]
+}

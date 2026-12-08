@@ -5,6 +5,7 @@
 # Run by country.mjs through common.mjs's python(), with the pinned shapely and Pillow:
 #   python country.py fit <members.geojson> <parents.geojson> <options.json> <out.geojson>
 #   python country.py sheet <flags.json> <out.png>
+#   python country.py layer <file> <layer> <code field> <name field> <simplify> <out.geojson>
 #
 # fit: <members.geojson>: the source's areas (props: code; parent, the parent's
 # code, or null to place it by where its land lies). <parents.geojson>: the
@@ -45,6 +46,14 @@ NEAR = 0.25  # degrees (about 25 km): how far off the map's coast an island area
 def polys(g):
     parts = [q for p in shapely.get_parts(g) if p.geom_type in ('Polygon', 'MultiPolygon') for q in shapely.get_parts(p) if q.area > SPECK]
     return shapely.MultiPolygon(parts) if parts else shapely.MultiPolygon()
+
+
+def union(gs):
+    """union_all, or where GEOS trips on near-degenerate Voronoi cells (a TopologyException), the same snapped to 1e-7 degrees."""
+    try:
+        return shapely.union_all(gs)
+    except shapely.errors.GEOSException:
+        return shapely.union_all([shapely.make_valid(g) for g in gs], grid_size=1e-7)
 
 
 def read(file):
@@ -112,12 +121,26 @@ def fit_level(members_file, parents_file, options_file, out_file):
     # Each area lies (mostly) in the parent its code names.
     # (Not for one placed by its land or nearness above: a coastal area mostly off
     # the map's coarse coast is still in the parent it lies most in.)
+    # (`lenient`: the parent the source names wins wherever the map's coarser outline of
+    # it holds any of the area, or lies within NEAR of it: Seoul's gu on Natural Earth's
+    # Seoul; only an area clear of it goes where its land lies.)
+    lenient = bool(opts.get('lenient'))
     for code, g in areas.items():
         if code in placed_near:
             continue
+        if lenient:
+            given = parents[parent_of[code]]
+            if shapely.intersection(g, given).area > 0 or g.distance(given) <= NEAR:
+                continue
+            best = max(parents, key=lambda d: shapely.intersection(g, parents[d]).area)
+            if shapely.intersection(g, parents[best]).area > 0:
+                print(f'country: {code} lies clear of {ids[parent_of[code]]}: in {ids[best]}', flush=True)
+                parent_of[code] = best
+            continue
         if shapely.intersection(g, parents[parent_of[code]]).area < 0.2 * g.area:
             best = max(parents, key=lambda d: shapely.intersection(g, parents[d]).area)
-            if best == parent_of[code]:
+            # (An area off every parent's outline, given its parent (`overrides`: an island group the map's outline leaves out): as given.)
+            if best == parent_of[code] or shapely.intersection(g, parents[best]).area <= 0:
                 continue
             raise SystemExit(f'country: {code} lies in {ids[best]}, not {ids[parent_of[code]]}')
 
@@ -141,12 +164,29 @@ def fit_level(members_file, parents_file, options_file, out_file):
             if pts:
                 pts = numpy.array(pts)
                 uniq, idx = numpy.unique(numpy.round(pts, 7), axis=0, return_index=True)
-                cells = shapely.get_parts(shapely.voronoi_polygons(shapely.MultiPoint(pts[idx]), extend_to=near.envelope.buffer(1), ordered=True))
+                try:
+                    cells = shapely.get_parts(shapely.voronoi_polygons(shapely.MultiPoint(pts[idx]), extend_to=near.envelope.buffer(1), ordered=True))
+                except shapely.errors.GEOSException:
+                    # (Points GEOS can't triangulate as they are: snapped to about 10 cm, and each cell
+                    # matched to the point it holds, as GEOS can't keep their order then.)
+                    uniq, idx = numpy.unique(numpy.round(pts, 6), axis=0, return_index=True)
+                    try:
+                        raw = shapely.get_parts(shapely.voronoi_polygons(shapely.MultiPoint(pts[idx]), tolerance=1e-6, extend_to=near.envelope.buffer(1)))
+                    except shapely.errors.GEOSException:  # (still not: the rest goes whole to the nearest area, below)
+                        raw = numpy.array([])
+                    seeds = shapely.points(pts[idx])
+                    hold = shapely.STRtree(raw)
+                    pairs = hold.query(seeds, predicate='intersects') if len(raw) else ([], [])
+                    first = {}
+                    for s_i, c_i in zip(*pairs):
+                        first.setdefault(int(s_i), int(c_i))
+                    keep = [k for k in range(len(idx)) if k in first]
+                    cells, idx = [raw[first[k]] for k in keep], idx[keep]
                 gained = {}
                 for cell, i in zip(cells, idx):
                     gained.setdefault(owner[i], []).append(cell)
                 for k, cs in gained.items():
-                    piece = shapely.intersection(left, shapely.union_all(cs))
+                    piece = shapely.intersection(left, union(cs))
                     if not piece.is_empty:
                         cut[k] = polys(shapely.union_all([cut[k], piece]))
             # What no border point reached goes whole to the nearest area.
@@ -189,6 +229,30 @@ def fit_level(members_file, parents_file, options_file, out_file):
     print(f'country: {len(feats)} of {len(areas)} areas', flush=True)
     if len(feats) != len(areas):
         raise SystemExit(f'country: {len(areas) - len(feats)} areas lost')
+
+
+def layer(file, name, code_field, name_field, simplify, out_file):
+    """One layer of a file GDAL reads (an HDX COD-AB geodatabase, zipped: its
+    admin2, admin3), as GeoJSON in longitude and latitude, props: code, name;
+    simplified to `simplify` degrees first where that's above 0 (the COD-ABs
+    are drawn far finer than the map, as conform.py simplifies Asia's first levels)."""
+    import pyogrio
+    meta, _, wkb, fields = pyogrio.raw.read(file, layer=name, columns=[code_field, name_field])
+    cols = list(meta['fields'])
+    codes, names = fields[cols.index(code_field)], fields[cols.index(name_field)]
+    tol = float(simplify)
+    feats = []
+    for c, n, w in zip(codes, names, wkb):
+        if w is None:
+            continue
+        g = shapely.make_valid(shapely.from_wkb(w))
+        if tol > 0:
+            g = shapely.make_valid(shapely.simplify(g, tol, preserve_topology=True))
+        feats.append({'type': 'Feature', 'properties': {'code': '' if c is None else str(c), 'name': '' if n is None else str(n)},
+                      'geometry': mapping(shapely.set_precision(g, 1e-6))})
+    with open(out_file, 'w') as fh:
+        json.dump({'type': 'FeatureCollection', 'features': feats}, fh, ensure_ascii=False)
+    print(f'country: {len(feats)} features from {name}', flush=True)
 
 
 def sheet(flags_file, out_file):
@@ -243,5 +307,7 @@ if __name__ == '__main__':
         fit_level(*sys.argv[2:6])
     elif sys.argv[1] == 'sheet':
         sheet(*sys.argv[2:4])
+    elif sys.argv[1] == 'layer':
+        layer(*sys.argv[2:8])
     else:
         raise SystemExit(f'country.py: no command {sys.argv[1]}')

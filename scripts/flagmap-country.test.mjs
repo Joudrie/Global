@@ -120,14 +120,16 @@ const dataTest = (name, fn) => test(name, { skip: !haveWorkData() && 'no Flag Ma
 dataTest('the countries built from a config: each parent a tap from its level, every area drawn, every flag found on the map', () => {
   for (const cc of configCountries()) {
     const c = loadConfig(cc)
-    const a1file = path.join(GEO, `a1/${cc}.json`)
-    if (!fs.existsSync(a1file)) continue
-    const a1 = JSON.parse(fs.readFileSync(a1file, 'utf8'))
-    const parents = a1.objects.areas.geometries.map(g => g.properties)
-    if (!parents.some(p => p.k)) continue // (not built in this working copy yet)
+    // (Its parents' files: a1/<cc>, or the config's `parents` (the Philippines' provinces, a file per
+    // region); only the keys to its own level (Iraq's Kurdistan Region keeps its key to its governorates).)
+    const files = [].concat(c.parents ?? `a1/${cc}`).map(k => path.join(GEO, `${k}.json`))
+    if (!files.every(f => fs.existsSync(f))) continue
+    const own = new RegExp('^' + c.level.key.replace('{parent}', '[^/]+') + '$')
+    const parents = files.flatMap(f => JSON.parse(fs.readFileSync(f, 'utf8')).objects.areas.geometries.map(g => g.properties)).filter(p => p.k && own.test(p.k))
+    if (!parents.length) continue // (not built in this working copy yet)
     const { flags } = readManifest(cc)
     let n = 0, f = 0
-    for (const p of parents.filter(p => p.k)) {
+    for (const p of parents) {
       const topo = JSON.parse(fs.readFileSync(path.join(GEO, `${p.k}.json`), 'utf8'))
       const areas = feature(topo, topo.objects.areas).features.map(x => x.properties)
       assert.ok(areas.length > 1, `${p.k}: more than one area`)

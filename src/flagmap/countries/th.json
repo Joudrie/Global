@@ -1,0 +1,13 @@
+{
+  "country": "th",
+  "card": [
+    {
+      "ids": "^th\\d{4}$",
+      "code": "Administrative code {code}",
+      "source": [
+        "Royal Thai Survey Department, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-tha"
+      ]
+    }
+  ]
+}

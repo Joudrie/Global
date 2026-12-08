@@ -1,0 +1,13 @@
+{
+  "country": "om",
+  "card": [
+    {
+      "ids": "^om\\d{4}$",
+      "code": "COD-AB code OM{code}",
+      "source": [
+        "National Centre for Statistics and Information, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-omn"
+      ]
+    }
+  ]
+}

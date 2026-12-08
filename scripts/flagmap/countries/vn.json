@@ -1,0 +1,61 @@
+{
+  "country": "vn",
+  "status": "live",
+  "about": "Vietnam's 3,317 communes, wards and special zones below its 34 provinces and cities, as the two-tier government of 1 July 2025 has them (its districts are gone): the Department of Surveying, Mapping and Geographic Information's (2026), through OCHA's COD-AB on HDX (CC BY-IGO), the same file the map's provinces come from, each in the province most of its land lies in.",
+  "level": {
+    "name": "Vietnamese communes",
+    "kind": "municipality",
+    "key": "vn/x/{parent}",
+    "id": "vn{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/3cb544a9-9d04-4f54-94e2-93230efd8ceb/resource/566f48d7-96fa-4af8-9a0f-cc1e84743e5f/download/vnm_admin_boundaries.gdb.zip",
+      "layer": "vnm_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 3300
+    },
+    "code": {
+      "only": "^\\d{6}$"
+    },
+    "parent": {
+      "strip": "^VN",
+      "overrides": {
+        "147733": "31",
+        "148773": "91",
+        "148037": "52",
+        "148583": "80"
+      },
+      "lenient": true
+    },
+    "skip": [
+      ""
+    ],
+    "expect": 3317
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q881",
+      "langs": [
+        "vi",
+        "en"
+      ],
+      "strip": "^(xa|phuong|dac khu)\\s+",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^vn\\d{6}$",
+      "code": "COD-AB source id {code}",
+      "source": [
+        "Department of Surveying, Mapping and Geographic Information, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-vnm"
+      ]
+    }
+  ]
+}

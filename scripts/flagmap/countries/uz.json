@@ -1,0 +1,69 @@
+{
+  "country": "uz",
+  "status": "live",
+  "about": "Uzbekistan's districts (tuman) and cities below its regions, Karakalpakstan and Tashkent: OCHA's COD-AB on HDX (CC BY-IGO, 2026), each in the region most of its land lies in as the map draws them; flags by name in the country.",
+  "level": {
+    "name": "Uzbek districts",
+    "kind": "municipality",
+    "key": "uz/d/{parent}",
+    "id": "uz{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/66f56d39-3f19-4798-a0df-a0ed9a4836ea/resource/3eed6dcd-6e30-4d5f-8c23-2fc75e68590a/download/uzb_admin_boundaries.gdb.zip",
+      "layer": "uzb_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 190
+    },
+    "code": {
+      "only": "^\\d{6}$"
+    },
+    "parent": {
+      "strip": "^UZ-",
+      "overrides": {
+        "132766": "JI",
+        "132916": "TK",
+        "132917": "TK",
+        "132920": "TK",
+        "132922": "TK",
+        "132924": "TK"
+      },
+      "lenient": true
+    },
+    "skip": [
+      ""
+    ],
+    "expect": 199
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q265",
+      "langs": [
+        "en"
+      ],
+      "strip": "[- ](si|gun|gu|city|county|district|regency|kabupaten|kota|daerah|ilcesi|ilce|tumani|audany|audani|aimag|province)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {
+      "uz132787": "Flag of Uzbekistan.svg",
+      "uz132909": "Flag of Tashkent.svg"
+    },
+    "wrongWhy": {
+      "uz132787": "the national flag, or a city's emblem on white matched by name",
+      "uz132909": "the national flag, or a city's emblem on white matched by name"
+    }
+  },
+  "card": [
+    {
+      "ids": "^uz\\d{6}$",
+      "code": "COD-AB source id {code}",
+      "source": [
+        "OCHA, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-uzb"
+      ]
+    }
+  ]
+}

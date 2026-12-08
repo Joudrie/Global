@@ -1,0 +1,77 @@
+{
+  "country": "kz",
+  "status": "live",
+  "about": "Kazakhstan's districts and cities of regional significance below its regions: UNHCR's from OpenStreetMap (2023), through OCHA's COD-AB on HDX (CC BY-IGO), the same lines as the map's regions, each in the region most of its land lies in; flags by name in the country.",
+  "level": {
+    "name": "Kazakh districts",
+    "kind": "municipality",
+    "key": "kz/d/{parent}",
+    "id": "kz{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/afb05759-c3da-44f4-93a1-6bd2d8bcd431/resource/c296eb44-0a10-43c6-a477-7b9c5c01d312/download/kaz_admin_boundaries.gdb.zip",
+      "layer": "kaz_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 200
+    },
+    "code": {
+      "only": "^KAZ\\d{6}$",
+      "strip": "^KAZ"
+    },
+    "parent": {
+      "strip": "^KZ-"
+    },
+    "skip": [
+      ""
+    ],
+    "expect": 218
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q232",
+      "langs": [
+        "en"
+      ],
+      "strip": "[- ](si|gun|gu|city|county|district|regency|kabupaten|kota|daerah|ilcesi|ilce|tumani|audany|audani|aimag|province)$",
+      "via": "Wikidata (country and name)"
+    },
+    "wrong": {
+      "kz005006": "Flag of Kapchagay, Kazakhstan.gif",
+      "kz006001": "Flag of Almaty.svg",
+      "kz006002": "Флаг города Байконур.svg",
+      "kz007001": "Flag of Atyrau, Kazakhstan.svg",
+      "kz010001": "Flag of Aksu (Kazakhstan).jpg",
+      "kz012011": "Flag of Kostanay.png",
+      "kz013002": "Флаг города Байконур.svg",
+      "kz016001": "Flag of Aksu (Kazakhstan).jpg",
+      "kz016008": "Flag of Pavlodar.svg",
+      "kz016009": "Flag of Pavlodar.svg"
+    },
+    "wrongWhy": {
+      "kz005006": "an emblem on white, a lettered flag, or a city's flag matched to a district of the same name",
+      "kz006001": "an emblem on white, a lettered flag, or a city's flag matched to a district of the same name",
+      "kz006002": "an emblem on white, a lettered flag, or a city's flag matched to a district of the same name",
+      "kz007001": "an emblem on white, a lettered flag, or a city's flag matched to a district of the same name",
+      "kz010001": "an emblem on white, a lettered flag, or a city's flag matched to a district of the same name",
+      "kz012011": "an emblem on white, a lettered flag, or a city's flag matched to a district of the same name",
+      "kz013002": "an emblem on white, a lettered flag, or a city's flag matched to a district of the same name",
+      "kz016001": "an emblem on white, a lettered flag, or a city's flag matched to a district of the same name",
+      "kz016008": "an emblem on white, a lettered flag, or a city's flag matched to a district of the same name",
+      "kz016009": "an emblem on white, a lettered flag, or a city's flag matched to a district of the same name"
+    }
+  },
+  "card": [
+    {
+      "ids": "^kz\\d{6}$",
+      "code": "COD-AB code KAZ{code}",
+      "source": [
+        "UNHCR from OpenStreetMap, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-kaz"
+      ]
+    }
+  ]
+}

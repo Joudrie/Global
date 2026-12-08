@@ -1,0 +1,57 @@
+{
+  "country": "af",
+  "status": "live",
+  "about": "AF's 398 ADM2 areas below its first level, from geoBoundaries AFG-ADM2-17698898 (Afghanistan Information Management Services, Esri Disaster Response Program; Public Domain; 2014), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "af ADM2",
+    "kind": "municipality",
+    "key": "af/d/{parent}",
+    "id": "af{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "AFG",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^AF-?"
+    },
+    "expect": 398
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q889",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {
+      "af0158": "Flag of Kabul.svg",
+      "af0168": "Flag of Kandahar Municipality.png"
+    },
+    "wrongWhy": {
+      "af0158": "a city's or province's emblem with lettering, matched by name",
+      "af0168": "a city's or province's emblem with lettering, matched by name"
+    }
+  },
+  "card": [
+    {
+      "ids": "^af\\d{4}$",
+      "code": "geoBoundaries AFG ADM2 area {code}",
+      "source": [
+        "geoBoundaries AFG ADM2 – Afghanistan Information Management Services, Esri Disaster Response Program (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

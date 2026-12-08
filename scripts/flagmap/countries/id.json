@@ -1,0 +1,99 @@
+{
+  "country": "id",
+  "status": "live",
+  "about": "Indonesia's 516 regencies (kabupaten) and cities (kota) below its provinces (its lakes, coded like regencies, left out): Badan Pusat Statistik's, through OCHA's COD-AB on HDX (CC BY-IGO), the same file the map's 38 provinces are drawn from, each in the province most of its land lies in; flags by BPS code (P2588).",
+  "level": {
+    "name": "Indonesian regencies and cities",
+    "kind": "municipality",
+    "key": "id/k/{parent}",
+    "id": "id{code}",
+    "source": {
+      "type": "cod",
+      "url": "https://data.humdata.org/dataset/84a1d98a-790b-4d66-9d14-bbfa48500802/resource/c740a308-0a63-46d6-ab15-b041e62eff58/download/idn_admin_boundaries.gdb.zip",
+      "layer": "idn_admin2",
+      "fields": {
+        "code": "adm2_srcid",
+        "name": "adm2_name"
+      },
+      "min": 500
+    },
+    "code": {
+      "only": "^ID\\d{4}$",
+      "strip": "^ID"
+    },
+    "parent": {
+      "strip": "^ID-"
+    },
+    "skip": [
+      "",
+      "1288",
+      "1388",
+      "1688",
+      "1888",
+      "3288",
+      "7188"
+    ],
+    "expect": 516
+  },
+  "flags": {
+    "match": {
+      "by": "code",
+      "property": "P2588",
+      "normalize": {
+        "only": "^\\d{2}\\.\\d{2}$",
+        "digits": 4
+      },
+      "via": "BPS code"
+    },
+    "wrong": {
+      "id1175": "Flag of Subulussalam City.png",
+      "id1310": "Flag of Pagaruyung Kingdom.svg",
+      "id1405": "Flag of Pelalawan Regency.webp",
+      "id2172": "Flag of Tanjungpinang City.png",
+      "id3205": "Regency Flag of Garut.svg",
+      "id3218": "Regency Flag of Pangandaran.svg",
+      "id3275": "Flag of Bekasi City.png",
+      "id3276": "City Flag of Depok.svg",
+      "id3277": "City Flag of Cimahi.svg",
+      "id3278": "City Flag of Tasikmalaya.svg",
+      "id3576": "Flag of Mojokerto City.png",
+      "id3579": "Flag of Batu City.png",
+      "id3673": "Flag of Serang City.png",
+      "id6471": "City Flag of Balikpapan.png",
+      "id7409": "Flag North Konawe Regency 2.jpg",
+      "id7571": "Flag of Gorontalo City.png",
+      "id8272": "City Flag of Tidore Kepulauan.png",
+      "id9103": "Flag Jayapura Regency.jpg"
+    },
+    "wrongWhy": {
+      "id1175": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id1310": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id1405": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id2172": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id3205": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id3218": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id3275": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id3276": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id3277": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id3278": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id3576": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id3579": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id3673": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id6471": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id7409": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id7571": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id8272": "arms on white (or the Minangkabau marawa, not the regency's flag)",
+      "id9103": "arms on white (or the Minangkabau marawa, not the regency's flag)"
+    }
+  },
+  "card": [
+    {
+      "ids": "^id\\d{4}$",
+      "code": "BPS code {code}",
+      "source": [
+        "Badan Pusat Statistik, via OCHA's COD-AB (adapted) · CC BY-IGO",
+        "https://data.humdata.org/dataset/cod-ab-idn"
+      ]
+    }
+  ]
+}

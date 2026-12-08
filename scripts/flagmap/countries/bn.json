@@ -1,0 +1,50 @@
+{
+  "country": "bn",
+  "status": "live",
+  "about": "BN's 38 ADM2 areas below its first level, from geoBoundaries BRN-ADM2-61948251 (geoBoundaries, Wikimedia Commons; credit to user 'Rarelibra'; Public Domain; 2006), each in the division most of its land lies in; flags by name in the country (country.mjs --batch).",
+  "level": {
+    "name": "bn ADM2",
+    "kind": "municipality",
+    "key": "bn/d/{parent}",
+    "id": "bn{code}",
+    "source": {
+      "type": "geoboundaries",
+      "iso3": "BRN",
+      "adm": 2,
+      "fields": {
+        "code": "shapeID",
+        "name": "shapeName"
+      }
+    },
+    "code": {
+      "sequence": 4
+    },
+    "parent": {
+      "strip": "^BN-?"
+    },
+    "expect": 38
+  },
+  "flags": {
+    "match": {
+      "by": "country",
+      "country": "Q921",
+      "langs": [
+        "en",
+        "fr",
+        "pt"
+      ],
+      "strip": "\\s+(district|region|province|county|prefecture|department|municipality|commune|division)$"
+    },
+    "wrong": {}
+  },
+  "card": [
+    {
+      "ids": "^bn\\d{4}$",
+      "code": "geoBoundaries BRN ADM2 area {code}",
+      "source": [
+        "geoBoundaries BRN ADM2 – geoBoundaries, Wikimedia Commons; credit to user 'Rarelibra' (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

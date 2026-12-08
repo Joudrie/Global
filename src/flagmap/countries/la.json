@@ -1,0 +1,13 @@
+{
+  "country": "la",
+  "card": [
+    {
+      "ids": "^la\\d{4}$",
+      "code": "geoBoundaries LAO ADM2 area {code}",
+      "source": [
+        "geoBoundaries LAO ADM2 – National Geographic Department, OCHA ROAP (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "bn",
+  "card": [
+    {
+      "ids": "^bn\\d{4}$",
+      "code": "geoBoundaries BRN ADM2 area {code}",
+      "source": [
+        "geoBoundaries BRN ADM2 – geoBoundaries, Wikimedia Commons; credit to user 'Rarelibra' (adapted) · Public Domain",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "country": "ye",
+  "card": [
+    {
+      "ids": "^ye\\d{4}$",
+      "code": "geoBoundaries YEM ADM2 area {code}",
+      "source": [
+        "geoBoundaries YEM ADM2 – Central Statistical Organization (CSO), OCHA Yemen (adapted) · Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}

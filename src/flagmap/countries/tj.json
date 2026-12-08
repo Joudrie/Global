@@ -1,0 +1,13 @@
+{
+  "country": "tj",
+  "card": [
+    {
+      "ids": "^tj\\d{4}$",
+      "code": "geoBoundaries TJK ADM2 area {code}",
+      "source": [
+        "geoBoundaries TJK ADM2 – OpenStreetMap, Wambacher (adapted) · Open Data Commons Open Database License 1.0",
+        "https://www.geoboundaries.org/countryDownloads.html"
+      ]
+    }
+  ]
+}
