@@ -45,7 +45,14 @@ export function equalEarth(lon, lat) {
 //     code (P1585), a Dutch one (CBS code "0363") by its CBS municipality code
 //     (P382), a Swiss one (BFS number 261) by its Swiss municipality code (P771)
 //     and a Japanese one (local government code "13101") by its dantai code
-//     (P429: the same code and a check digit, "131016").
+//     (P429: the same code and a check digit, "131016");
+//   - a German district (Kreisschlüssel "09184") by its German district key
+//     (P440), a kreisfreie Stadt failing that by its city's; a German
+//     municipality (Amtlicher Gemeindeschlüssel "09184119") by its German
+//     municipality key (P439);
+//   - a Mexican municipality (INEGI's CVEGEO "14039") by its INEGI
+//     municipality ID (P3801), failing that by its seat's INEGI locality ID
+//     (P1976: "140390001").
 
 /** Digits only. */
 export const digits = s => String(s ?? '').replace(/\D/g, '')
@@ -100,6 +107,13 @@ export const WRONG_FLAG = {
   'PA-EM': 'Flag of Chocó.svg',                  // Panama's Emberá comarca: Colombia's Chocó department
   'PER-591': 'Flag of Lima.svg',                 // Lima Region: the city of Lima's
   'KG-O': 'Flag of Osh.svg',                     // Osh Region: the city of Osh's
+  mx29033: 'Flag of Tlaxcala.svg',               // Tlaxcala municipality: the state's
+  mx29056: 'Flag of Tlaxcala.svg',               // Santa Ana Nopalucan (Tlaxcala): the state's
+  mx32056: 'Flag of Zacatecas.svg',              // Zacatecas municipality: the state's
+  mx27003: 'Bandera de Frontera (Tabasco).PNG',  // Centla: its seat Frontera's, not the municipality's
+  // (Reviewed: the arms on a white sheet, the arms standing in for a flag.)
+  mx07101: 'Bandera de Tuxtla Gutiérrez, Chiapas.svg',
+  mx30193: 'Flag of Veracruz City.svg',
 }
 
 /** An IBGE municipality code as 7 digits ("3550308"), or ''. */
@@ -127,6 +141,31 @@ export function dantaiKey(s) {
   return d.length === 6 ? d.slice(0, 5) : d.length === 5 ? d : ''
 }
 
+/** A German Amtlicher Gemeindeschlüssel (P439) as 8 digits ("09 1 62 000" → "09162000"), or ''. */
+export function agsKey(s) {
+  const d = digits(s)
+  return d.length === 8 ? d : ''
+}
+
+/** A German district key, the Kreisschlüssel (P440), as 5 digits ("09162"), or ''. */
+export function krsKey(s) {
+  const d = digits(s)
+  return d.length === 5 ? d : ''
+}
+
+/** A Mexican municipality's INEGI key (P3801) as 5 digits ("14039"), or ''. */
+export function inegiKey(s) {
+  const d = digits(s)
+  return d.length === 5 ? d : ''
+}
+
+/** A Mexican locality's INEGI key (P1976) as 9 digits ("140390001": the
+ *  municipality's five and the locality's four), or ''. */
+export function inegiLocalityKey(s) {
+  const d = digits(s)
+  return d.length === 9 ? d : ''
+}
+
 /** An ISO 3166-2 code, upper case ("it-25" → "IT-25"), or ''. */
 export function isoKey(s) {
   const t = String(s ?? '').trim().toUpperCase()
@@ -140,11 +179,11 @@ export function qid(s) {
 }
 
 /** SPARQL rows → indexes from each identifier to the items' flags.
- *  Rows: { item, id, kind: 'fips' | 'gnis' | 'f55' | 'sgc' | 'wd' | 'ibge' | 'iso' | 'cbs' | 'bfs' | 'jp', flag, rank }
+ *  Rows: { item, id, kind: 'fips' | 'gnis' | 'f55' | 'sgc' | 'wd' | 'ibge' | 'iso' | 'cbs' | 'bfs' | 'jp' | 'ags' | 'krs' | 'inegi' | 'inegiloc', flag, rank }
  *  ('wd': the id is the item itself). */
 export function buildIndex(rows) {
   const items = new Map() // item → { item, flags: Map(file → preferred) }
-  const by = { fips: new Map(), gnis: new Map(), f55: new Map(), sgc: new Map(), wd: new Map(), ibge: new Map(), iso: new Map(), cbs: new Map(), bfs: new Map(), jp: new Map() }
+  const by = { fips: new Map(), gnis: new Map(), f55: new Map(), sgc: new Map(), wd: new Map(), ibge: new Map(), iso: new Map(), cbs: new Map(), bfs: new Map(), jp: new Map(), ags: new Map(), krs: new Map(), inegi: new Map(), inegiloc: new Map() }
   for (const r of rows) {
     const file = commonsFile(r.flag)
     if (!usableFile(file)) continue
@@ -154,7 +193,9 @@ export function buildIndex(rows) {
     it.flags.set(file, (it.flags.get(file) ?? false) || pref)
     const key = r.kind === 'gnis' ? gnisKey(r.id) : r.kind === 'f55' ? fips55Key(r.id) : r.kind === 'sgc' ? sgcKey(r.id)
       : r.kind === 'wd' ? qid(r.id) : r.kind === 'ibge' ? ibgeKey(r.id) : r.kind === 'iso' ? isoKey(r.id)
-      : r.kind === 'cbs' ? cbsKey(r.id) : r.kind === 'bfs' ? bfsKey(r.id) : r.kind === 'jp' ? dantaiKey(r.id) : digits(r.id)
+      : r.kind === 'cbs' ? cbsKey(r.id) : r.kind === 'bfs' ? bfsKey(r.id) : r.kind === 'jp' ? dantaiKey(r.id)
+      : r.kind === 'ags' ? agsKey(r.id) : r.kind === 'krs' ? krsKey(r.id)
+      : r.kind === 'inegi' ? inegiKey(r.id) : r.kind === 'inegiloc' ? inegiLocalityKey(r.id) : digits(r.id)
     if (!key) continue
     const m = by[r.kind]
     if (!m.has(key)) m.set(key, new Set())
@@ -177,11 +218,11 @@ export function pickFlag(item) {
 
 /** The one item a set of candidates agrees on: all candidates must give the
  *  same flag, else nothing (two different flags for one id is a data error). */
-function agree(items) {
+function agree(items, pick = pickFlag) {
   if (!items?.size) return null
   const picks = new Map()
   for (const it of [...items].sort((a, b) => a.item.localeCompare(b.item))) {
-    const f = pickFlag(it)
+    const f = pick(it)
     if (f && !picks.has(f)) picks.set(f, it)
   }
   return picks.size === 1 ? { item: [...picks.values()][0].item, file: [...picks.keys()][0] } : null
@@ -449,6 +490,63 @@ export function matchBfs(code, by) {
 export function matchDantai(code, by) {
   const m = agree(by.jp.get(dantaiKey(code)))
   return m ? { ...m, via: 'dantai code' } : null
+}
+
+/** A German flag, not a coat of arms in its place: Wikidata's P41 for a
+ *  German place is sometimes its arms ("Wappen", "DEU X COA.svg"). A file named
+ *  as arms, seal or logo is never taken unless it also says it's a flag
+ *  ("Flagge", "Banner", "Fahne", "flag"). Hanging banners are flags. */
+const GERMAN_NOT_FLAG = /wappen|\bcoa\b|siegel|\blogo|emblem|coat[ _]of[ _]arms|\bseal\b/i
+const GERMAN_FLAG_WORD = /flag|banner|fahne|hissflagge/i
+/** A hanging or upright form (Banner, Knatterflagge, Hochformat): a place's
+ *  item often lists it beside its flag ("Banner Duesseldorf.svg", "Flagge der
+ *  Landeshauptstadt Duesseldorf.svg"). */
+const GERMAN_UPRIGHT = /banner|knatter|hochformat|hängeflagge|haengeflagge|hochkant|\(v\)|vertical/i
+/** A German place's one flag: never a file named as arms (unless it says it's a
+ *  flag too); Wikidata's preferred one first; else the flag before an upright
+ *  form of it; else the first by name. A place with only a banner keeps its banner. */
+export function pickGermanFlag(item) {
+  const files = [...item.flags.keys()].filter(f => !GERMAN_NOT_FLAG.test(f) || GERMAN_FLAG_WORD.test(f))
+  const rank = f => (item.flags.get(f) ? 0 : 2) + (GERMAN_UPRIGHT.test(f) ? 1 : 0)
+  return files.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))[0] ?? null
+}
+
+/** A German municipality by its Amtlicher Gemeindeschlüssel → { item, file, via } or null. */
+export function matchAgs(code, by) {
+  const m = agree(by.ags.get(agsKey(code)), pickGermanFlag)
+  return m ? { ...m, via: 'AGS' } : null
+}
+
+/** A German district by its Kreisschlüssel → { item, file, via } or null.
+ *  A kreisfreie Stadt is also a municipality: failing its district key, the
+ *  flag its city's item gives by its Gemeindeschlüssel (the key and "000"). */
+export function matchKrs(code, by, city = false) {
+  const m = agree(by.krs.get(krsKey(code)), pickGermanFlag)
+  if (m) return { ...m, via: 'Kreisschlüssel' }
+  return city ? matchAgs(code + '000', by) : null
+}
+
+/** A Mexican flag, not a coat of arms in its place: most Mexican
+ *  municipalities have only arms (an "escudo"), and a file named as arms,
+ *  seal or logo is never taken unless it also says it's a flag ("bandera",
+ *  "flag"). */
+const MEXICAN_NOT_FLAG = /escudo|\bcoa\b|coat[ _]of[ _]arms|\bsello\b|\bseal\b|\blogo|emblem|blas[oó]n/i
+const MEXICAN_FLAG_WORD = /flag|bandera|estandarte/i
+/** A Mexican place's one flag: never a file named as arms (unless it says it's
+ *  a flag too); Wikidata's preferred one first; else the first by name. */
+export function pickMexicanFlag(item) {
+  const files = [...item.flags.keys()].filter(f => !MEXICAN_NOT_FLAG.test(f) || MEXICAN_FLAG_WORD.test(f))
+  return files.sort((a, b) => (item.flags.get(a) ? 0 : 1) - (item.flags.get(b) ? 0 : 1) || a.localeCompare(b))[0] ?? null
+}
+
+/** A Mexican municipality by its INEGI key ("14039") → { item, file, via } or
+ *  null: its own item's flag (P3801), else its seat's, the locality "0001"
+ *  (P1976: Guadalajara, the city, flies the municipality's flag). */
+export function matchInegi(code, by) {
+  const m = agree(by.inegi.get(inegiKey(code)), pickMexicanFlag)
+  if (m) return { ...m, via: 'INEGI municipality' }
+  const s = agree(by.inegiloc.get(inegiKey(code) + '0001'), pickMexicanFlag)
+  return s ? { ...s, via: 'INEGI locality (seat)' } : null
 }
 
 // ── Projected boundary files ─────────────────────────────────────────────────
