@@ -232,23 +232,25 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
             <MenuIcon size={18} color={T.muted} strokeWidth={1.6} absoluteStrokeWidth aria-hidden />
           </button>
         )}
-        {/* Beside ☰ on a narrow phone with a long streak the globe would be
-            cut off; it steps aside instead, as the wordmark does. */}
+        {/* Beside ☰ the header is tighter (smaller gaps, the language button
+            shows its flag only) and the wordmark shrinks a little to fit, down
+            to 16px; below that it steps aside as before. On a narrow phone
+            with a long streak the globe would be cut off; it steps aside too. */}
         {SIDE_MENU && <style>{".sm-brand{container-type:inline-size}@container (max-width:25.9px){.sm-globe{display:none!important}}"}</style>}
-        <div className={SIDE_MENU ? "sm-brand" : undefined} style={{ flex: "1 1 auto", minWidth: 0, height: 44, overflow: "hidden", display: "flex", flexWrap: "wrap", alignItems: "center", alignContent: "flex-start", columnGap: 9 }}>
+        <div className={SIDE_MENU ? "sm-brand" : undefined} style={{ flex: "1 1 auto", minWidth: 0, height: 44, overflow: "hidden", display: "flex", flexWrap: "wrap", alignItems: "center", alignContent: "flex-start", columnGap: SIDE_MENU ? 6 : 9 }}>
           <span className={SIDE_MENU ? "sm-globe" : undefined} style={{ height: 44, display: "flex", alignItems: "center" }}><EarthLogo size={26} /></span>
-          <h1 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 22, letterSpacing: "0.01em", margin: "0 8px 0 0", whiteSpace: "nowrap" }}>
+          <h1 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: SIDE_MENU ? "clamp(16px, calc((100cqw - 36px) / 3.98), 22px)" : 22, letterSpacing: "0.01em", margin: SIDE_MENU ? "0 4px 0 0" : "0 8px 0 0", whiteSpace: "nowrap" }}>
             Globalio<span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>: {t("learn every flag in the world")}</span>
           </h1>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: SIDE_MENU ? 4 : 6, flexShrink: 0 }}>
           {/* The streak, small and always on top — Today's big celebration is gone */}
           <div role="img" aria-label={t("Day streak: {n}", { n: streak })} style={{ display: "flex", alignItems: "center", gap: 4, padding: "5px 8px", borderRadius: 999, background: T.surface, border: `1px solid ${tint(T.amber, 0.45)}` }}>
             <FlameIcon size={13} color={T.amber} strokeWidth={1.7} />
             <span style={{ fontFamily: FONT.mono, fontWeight: 600, fontSize: 14, color: T.amber, letterSpacing: "-0.02em" }}>{streak}</span>
           </div>
           {/* The language, findable without reading a word: "A文" and the flag (./LanguagePicker.tsx) */}
-          <LanguageButton onFail={() => onNavigate("settings")} />
+          <LanguageButton onFail={() => onNavigate("settings")} compact={SIDE_MENU} />
           <HeaderAvatar onOpen={() => handleTab("you")} active={tab === "you"} />
           <button onClick={() => onNavigate("settings")} aria-label={t("Settings")} className="geo-tap"
             style={{ width: 44, height: 44, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: "flex", alignItems: "center", justifyContent: "center" }}>

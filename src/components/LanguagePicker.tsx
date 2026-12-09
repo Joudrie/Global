@@ -141,7 +141,9 @@ const closeSheet = () => setSheet(false)
  *  while the device suggests a language that isn't in use (the browser's
  *  languages or the time zone: ../i18n/hint.ts), until the sheet is first
  *  opened or a language chosen. */
-export function LanguageButton({ onFail }: { onFail: () => void }) {
+/** `compact` (beside the side menu's ☰, test site only: src/features.ts):
+ *  the flag alone in a round 44px button, without the "A文" sign. */
+export function LanguageButton({ onFail, compact = false }: { onFail: () => void; compact?: boolean }) {
   const open = useSyncExternalStore(watchSheet, () => sheetOpen, () => false)
   const [pending, setPending] = useState(false)
   const now = LANGUAGES.find(l => l.code === lang()) ?? LANGUAGES[0]
@@ -151,8 +153,9 @@ export function LanguageButton({ onFail }: { onFail: () => void }) {
       <button type="button" onClick={openLanguageSheet} onPointerEnter={preloadLanguageSheet} onFocus={preloadLanguageSheet}
         aria-label={languageWord()} aria-haspopup="dialog" aria-expanded={open} aria-busy={pending || undefined} className="geo-tap"
         style={{ position: "relative", height: 44, flexShrink: 0, display: "flex", alignItems: "center", gap: 5, padding: "0 9px", borderRadius: 999,
+          ...(compact ? { width: 44, padding: 0, justifyContent: "center" } : null),
           background: T.surface, border: `1px solid ${open ? tint(ACCENT.learn, 0.6) : T.line}`, cursor: pending ? "wait" : "pointer" }}>
-        <LineIcon name="translate" size={16} color={T.muted} />
+        {!compact && <LineIcon name="translate" size={16} color={T.muted} />}
         <span style={{ width: 21, height: 14, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           {pending ? <Wait size={14} /> : <FlagImage code={languageFlag(now.code)} style={{ ...flagStyle, width: 21, height: 14, borderRadius: 2 }} />}
         </span>
