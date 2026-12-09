@@ -33,6 +33,11 @@ const messages: Dictionary = {
   "Add {title} to favourites": "{title} zu den Favoriten hinzufügen",
   "Remove from favourites": "Aus den Favoriten entfernen",
   "Add to favourites": "Zu den Favoriten hinzufügen",
+  // The side menu (SideMenu.tsx; test site only, src/features.ts)
+  "Menu": "Menü",
+  "Browse": "Stöbern",
+  "Games": "Spiele",
+  "More": "Mehr",
   "Loading games…": "Spiele werden geladen …",
   "Opening the Codex…": "Der Codex wird geöffnet …",
   "Loading your profile…": "Dein Profil wird geladen …",

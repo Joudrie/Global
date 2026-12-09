@@ -53,3 +53,23 @@ const LOCAL_FLAGS = (() => {
   } catch { return true } // no window (the tests)
 })()
 export function LOCAL_FLAGS_TEST(): boolean { return LOCAL_FLAGS }
+
+/** The side menu, a test-site prototype: a ☰ button at the top left of the
+ *  home header (components/MainTabs.tsx) opens a drawer (components/SideMenu.tsx,
+ *  ui/sideMenu.ts) with Flag Map, every game on Play, the Codex's sections and
+ *  the other pages, each with a star; starred ones are listed first, as
+ *  Favourites (kept with Play's stars in utils/favorites.ts, so they sync with
+ *  the account). On only in the test-site build (served under /Global/) and in
+ *  dev; ?sidemenu=1 / ?sidemenu=0 force it either way. Off, globalio.app shows
+ *  no change at all. Read once, as the page opens. */
+export function sideMenuOn(search: string, dev: boolean, base: string): boolean {
+  const q = new URLSearchParams(search).get("sidemenu")
+  if (q === "1" || q === "0") return q === "1"
+  return dev || base === "/Global/"
+}
+const SIDE_MENU = (() => {
+  try {
+    return sideMenuOn(window.location.search, !!import.meta.env.DEV, import.meta.env.BASE_URL)
+  } catch { return false } // no window or no Vite (the tests)
+})()
+export function SIDE_MENU_TEST(): boolean { return SIDE_MENU }

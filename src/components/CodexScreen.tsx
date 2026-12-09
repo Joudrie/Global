@@ -1,10 +1,11 @@
-import { useState, useMemo, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspense, Fragment } from 'react'
+import { useState, useMemo, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspense, Fragment, createContext, useContext } from 'react'
 import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
 import { FLAGS } from '../data/flags'
 import { CAPITALS } from '../data/capitals'
 import { CODEX_COUNTS, LOCAL_COUNTS } from '../data/codexCounts'
 import { LOCAL_FLAGS_TEST } from '../features'
+import { IDENTITY_SECTIONS } from '../ui/sideMenu'
 import type { GRegion, GRow } from '../data/codexGalleries'
 import type { MegaFlag } from '../data/megaCodex'
 import type { CountryArms } from '../data/coatsOfArms'
@@ -96,7 +97,14 @@ interface Props {
   embedded?: boolean
   /** Opens Flag Map (Counties & Towns' "Show on Flag Map": src/features.ts). */
   onOpenFlagMap?: () => void
+  /** A section to open on, open and scrolled to (the side menu, test site
+   *  only: ui/sideMenu.ts → codexItems; "countries" is the list at the top). */
+  initialSection?: string | null
 }
+
+// The section the Codex opened on (initialSection): that section starts open.
+const JumpTo = createContext<string | null>(null)
+const useJump = (section: string) => useContext(JumpTo) === section
 
 const CAPITAL_BY_CODE = new Map(CAPITALS.map(c => [c.code, c.capital]))
 
@@ -123,10 +131,10 @@ function scrollParent(el: HTMLElement | null): HTMLElement | null {
 }
 const rowId = (code: string) => `codex-${code}`
 
-export default function CodexScreen({ onBack, initialCode, embedded = false, onOpenFlagMap }: Props) {
-  // A deep link (Flag of the Day → its entry) opens on that country; otherwise
-  // the embedded Codex restores the reader's last view.
-  const [saved] = useState(() => (embedded && initialCode == null ? loadView() : null))
+export default function CodexScreen({ onBack, initialCode, embedded = false, onOpenFlagMap, initialSection = null }: Props) {
+  // A deep link (Flag of the Day → its entry, or a section from the side
+  // menu) opens there; otherwise the embedded Codex restores the reader's last view.
+  const [saved] = useState(() => (embedded && initialCode == null && !initialSection ? loadView() : null))
   const headRef = useRef<HTMLDivElement>(null)
   // A tapped country expands inline beneath its row — browsing never leaves
   // the page, so there's nothing to "go back" from.
@@ -160,12 +168,39 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
     if (!embedded) return
     const scroller = scrollParent(rootRef.current)
     if (!scroller) return
-    if (!initialCode) scroller.scrollTop = scrollTop.current
+    if (initialSection) {
+      const at = rootRef.current?.querySelector<HTMLElement>(`[data-codex-section="${initialSection}"]`)
+      if (at) at.scrollIntoView({ block: 'start' })
+      else scroller.scrollTop = 0
+      scrollTop.current = scroller.scrollTop
+    } else if (!initialCode) scroller.scrollTop = scrollTop.current
     const onScroll = () => { scrollTop.current = scroller.scrollTop }
     scroller.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       scroller.removeEventListener('scroll', onScroll)
       saveView({ ...viewRef.current, scroll: scrollTop.current })
+    }
+  }, [])
+
+  // A section opened from the side menu stays at the top while its rows load
+  // in below it (until the reader scrolls or touches the page, or 3 seconds pass).
+  useEffect(() => {
+    if (!embedded || !initialSection || typeof ResizeObserver === 'undefined') return
+    const root = rootRef.current
+    const scroller = scrollParent(root)
+    const at = root?.querySelector<HTMLElement>(`[data-codex-section="${initialSection}"]`)
+    if (!root || !scroller || !at) return
+    let done = false
+    const quit = () => { done = true }
+    const hold = new ResizeObserver(() => { if (!done) at.scrollIntoView({ block: 'start' }) })
+    hold.observe(root)
+    const timer = window.setTimeout(quit, 3000)
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+    for (const e of events) window.addEventListener(e, quit, { passive: true, capture: true })
+    return () => {
+      hold.disconnect()
+      window.clearTimeout(timer)
+      for (const e of events) window.removeEventListener(e, quit, { capture: true })
     }
   }, [])
 
@@ -209,7 +244,8 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
   return (
     // No rise-in on a deep link: the animation's offset would throw off the
     // scroll to the opened entry.
-    <div ref={rootRef} className={embedded ? (initialCode ? undefined : 'carto-rise') : 'min-h-screen flex flex-col'} style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
+    <JumpTo.Provider value={initialSection}>
+    <div ref={rootRef} className={embedded ? (initialCode || initialSection ? undefined : 'carto-rise') : 'min-h-screen flex flex-col'} style={{ background: T.bg, color: T.text, position: 'relative', zIndex: 1 }}>
       {embedded || !onBack ? (
         <header style={{ padding: '14px 16px 10px' }}>
           <h2 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 20, letterSpacing: '-0.01em', lineHeight: 1.1, margin: 0 }}>{t('Codex')}</h2>
@@ -366,6 +402,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
         {!isSearching && <AdBox slot={AD_SLOTS.codexFooter} style={{ marginTop: 24 }} />}
       </div>
     </div>
+    </JumpTo.Provider>
   )
 }
 
@@ -468,12 +505,12 @@ function SectionToggle({ title, blurb, icon: Icon, color, open, onToggle, iconSi
 // A single Identity category as its own flat, collapsible section (one row's
 // description open at a time). Used for the standalone Micronations &
 // Pan-National sections.
-function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { title: string; blurb: string; color: string; icon: IconType; category: string }) {
-  const [open, setOpen] = useState(false)
+function IdentityFlatSection({ title, blurb, color, icon: Icon, category, section }: { title: string; blurb: string; color: string; icon: IconType; category: string; section: string }) {
+  const [open, setOpen] = useState(useJump(section))
   const [openFlag, setOpenFlag] = useState<string | null>(null)
   const flags = useData(IDENTITY, open)?.IDENTITY_FLAGS.filter(f => f.category === category)
   return (
-    <div className="mt-5">
+    <div className="mt-5" data-codex-section={section}>
       <SectionToggle title={title} blurb={blurb} icon={Icon} color={color} open={open} onToggle={() => setOpen(o => !o)} />
       {open && flags && (
         <div className="mt-1.5 space-y-1.5">
@@ -506,7 +543,7 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category }: { ti
 
 function MicronationsCodexSection() {
   if (!CODEX_COUNTS.micronations) return null
-  return <IdentityFlatSection title={t('Micronations')} blurb={t('{n} self-declared nations', { n: num(CODEX_COUNTS.micronations) })} color={T.green} icon={Crown} category="Micronations" />
+  return <IdentityFlatSection title={t('Micronations')} blurb={t('{n} self-declared nations', { n: num(CODEX_COUNTS.micronations) })} color={T.green} icon={Crown} category="Micronations" section="micronations" />
 }
 
 // ── Identity / cause flags (E10) ──
@@ -521,7 +558,7 @@ function IdentityCodexSection() {
         if (!count) return null
         return (
           <IdentityFlatSection key={cat} title={t(cat)} blurb={t('{n} flags', { n: count })}
-            color={CAT_COLORS[cat] ?? T.amber} icon={CAT_ICONS[cat] ?? Users} category={cat} />
+            color={CAT_COLORS[cat] ?? T.amber} icon={CAT_ICONS[cat] ?? Users} category={cat} section={IDENTITY_SECTIONS[cat] ?? cat} />
         )
       })}
     </>
@@ -531,9 +568,9 @@ function IdentityCodexSection() {
 // ── City flags (Beta): continent → country → its cities, biggest first ──
 function CityFlagsCodexSection() {
   const color = T.chartreuse
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(useJump('cities'))
   return (
-    <div className="mt-5" id="codex-cities">
+    <div className="mt-5" id="codex-cities" data-codex-section="cities">
       <SectionToggle title={<>{t('City Flags')} <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span></>} icon={Building2} color={color}
         blurb={t('{n} city flags from every continent', { n: num(CODEX_COUNTS.cities) })} open={open} onToggle={() => setOpen(o => !o)} />
       {open && (
@@ -547,9 +584,9 @@ function CityFlagsCodexSection() {
 
 // ── Counties & Towns: continent → country → its first level → the next → towns ──
 function TownsCodexSection({ onOpenFlagMap }: { onOpenFlagMap?: () => void }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(useJump('towns'))
   return (
-    <div className="mt-5" id="codex-towns">
+    <div className="mt-5" id="codex-towns" data-codex-section="towns">
       <SectionToggle title={t('Counties & Towns')} icon={Signpost} color={TOWNS_COLOR}
         blurb={t('{n} flags of counties, municipalities and towns · by continent', { n: num(LOCAL_COUNTS.flags) })} open={open} onToggle={() => setOpen(o => !o)} />
       {open && (
@@ -563,11 +600,11 @@ function TownsCodexSection({ onOpenFlagMap }: { onOpenFlagMap?: () => void }) {
 
 // ── Maritime / international signal flags (Alpha, Bravo, Charlie …) ──
 function SignalCodexSection() {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(useJump('signal'))
   const [openFlag, setOpenFlag] = useState<string | null>(null)
   const flags = useData(IDENTITY, open)?.SIGNAL_FLAGS
   return (
-    <div className="mt-3">
+    <div className="mt-3" data-codex-section="signal">
       <SectionToggle title={t('Signal & Maritime Flags')} blurb={t('{n} international code / phonetic flags', { n: num(CODEX_COUNTS.signal) })}
         icon={Anchor} iconSize={14} gap={6} color={T.cyan} open={open} onToggle={() => setOpen(o => !o)} />
       {open && flags && (
@@ -694,11 +731,11 @@ function GalleryRegionBlock({ region, icon: Icon, color, open, onToggle, keyPref
 // The collapsible top-level section (matches Identity/Cities/Signal). Regions
 // start closed; an "Open all" toggle expands every one at once. Its rows load
 // when it first opens; iconOf turns a region's icon name into its icon.
-function GallerySection({ title, icon: Icon, color, blurb, data, iconOf }: {
+function GallerySection({ title, icon: Icon, color, blurb, data, iconOf, section }: {
   title: string; icon: IconType; color: string; blurb: string
-  data: LazyData<GRegion[]>; iconOf: (name?: string) => IconType | undefined
+  data: LazyData<GRegion[]>; iconOf: (name?: string) => IconType | undefined; section: string
 }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(useJump(section))
   const [openRegions, setOpenRegions] = useState<Set<number>>(new Set())
   const [openRow, setOpenRow] = useState<string | null>(null)
   const regions = useData(data, open)
@@ -708,7 +745,7 @@ function GallerySection({ title, icon: Icon, color, blurb, data, iconOf }: {
   // at a time (the "Open all" button is the explicit override).
   const toggleRegion = (i: number) => setOpenRegions(prev => prev.has(i) ? new Set() : new Set([i]))
   return (
-    <div className="mt-5">
+    <div className="mt-5" data-codex-section={section}>
       <SectionToggle title={title} blurb={blurb} icon={Icon} color={color} open={open} onToggle={() => setOpen(o => !o)} />
       {open && regions && (
         <div className="mt-2">
@@ -726,17 +763,17 @@ function GallerySection({ title, icon: Icon, color, blurb, data, iconOf }: {
 // Pan-National & Ethnic and Indigenous Peoples identity groups their own.
 function EthnicCodexSection() {
   return <GallerySection title={t('Peoples & Cultures')} icon={Users} color={T.warm} blurb={t('{n} flags of peoples, cultures & nations · by region', { n: num(CODEX_COUNTS.peoples) })}
-    data={PEOPLES} iconOf={name => (name ? CAT_ICONS[name] ?? galleryIcon(name) : undefined)} />
+    section="peoples" data={PEOPLES} iconOf={name => (name ? CAT_ICONS[name] ?? galleryIcon(name) : undefined)} />
 }
 
 function ExtinctStatesCodexSection() {
   return <GallerySection title={t('Extinct & Former States')} icon={Landmark} color={T.cyan} blurb={t('{n} flags of vanished & predecessor states · by continent', { n: num(CODEX_COUNTS.extinct) })}
-    data={EXTINCT} iconOf={name => (name ? galleryIcon(name) : undefined)} />
+    section="extinct" data={EXTINCT} iconOf={name => (name ? galleryIcon(name) : undefined)} />
 }
 
 function OrgCodexSection() {
   return <GallerySection title={t('International Organizations')} icon={Building2} color={T.green} blurb={t('{n} flags · UN, NATO, EU, AU, FIFA, the Olympics…', { n: num(CODEX_COUNTS.orgs) })}
-    data={ORGS} iconOf={() => Building2} />
+    section="orgs" data={ORGS} iconOf={() => Building2} />
 }
 
 // ── Coats of arms (Beta) ──
@@ -756,7 +793,7 @@ const PALE_THUMB = tint(T.text, 0.32)
 
 function ArmsCodexSection() {
   const color = T.gold
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(useJump('arms'))
   const [openRegions, setOpenRegions] = useState<Set<string>>(new Set())
   const [openCode, setOpenCode] = useState<string | null>(null)
   const arms = useData(ARMS, open)
@@ -771,7 +808,7 @@ function ArmsCodexSection() {
   // Accordion like the other themed sections; "Open all" is the override.
   const toggleRegion = (r: string) => setOpenRegions(prev => (prev.has(r) ? new Set() : new Set([r])))
   return (
-    <div className="mt-5">
+    <div className="mt-5" data-codex-section="arms">
       <SectionToggle title={<>{t('Coats of Arms')} <span style={{ color: T.dim, fontSize: 10 }}>(Beta)</span></>} icon={Shield} color={color}
         blurb={t('{n} national emblems · by region', { n: num(CODEX_COUNTS.arms) })} open={open} onToggle={() => setOpen(o => !o)} />
       {open && !arms && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading coats of arms…')}</p>}
@@ -838,12 +875,12 @@ function ArmsRow({ arms: a, country, color, open, onToggle }: { arms: CountryArm
 // after it finish the row first. Built from data/formerStateFlags.ts.
 function FormerStateFlagsSection() {
   const color = T.warm
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(useJump('formerstates'))
   const [openId, setOpenId] = useState<string | null>(null)
   const data = useData(STATE_FLAGS, open)
   const states = useMemo(() => new Set(data?.FORMER_STATE_FLAGS.map(x => x.state)).size, [data])
   return (
-    <div className="mt-5" id="codex-former-state-flags">
+    <div className="mt-5" id="codex-former-state-flags" data-codex-section="formerstates">
       <SectionToggle title={t('Former U.S. State Flags')} blurb={t('{n} earlier flags of U.S. states · A–Z', { n: num(CODEX_COUNTS.formerStates) })}
         icon={History} color={color} open={open} onToggle={() => setOpen(o => !o)} />
       {open && !data && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading former state flags…')}</p>}
@@ -1209,11 +1246,11 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
 // wall as a full page. Sorting lives in the wall's pinned top bar (A–Z / Z–A /
 // Shuffle), always reachable above the flag grid; tap a flag to read it.
 function MegaCodexButton() {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(useJump('mega'))
   const all = useData(MEGA_WALL, open)
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="geo-tap"
+      <button type="button" onClick={() => setOpen(true)} className="geo-tap" data-codex-section="mega"
         style={{ width: "100%", minHeight: 48, marginTop: 14, padding: "12px 16px", borderRadius: 12, fontSize: 14, fontWeight: 600,
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer",
           background: T.surface, border: `1px solid ${T.line}`, color: T.text }}>
