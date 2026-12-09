@@ -13,7 +13,7 @@ import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { REGISTRY, GAME_COUNT, RENAMED } from "../ui/registry"
 import type { Entry, TabKey } from "../ui/registry"
 import { TabBar, SectionHeader } from "./ui"
-import { Megaphone } from "lucide-react"
+import { Megaphone, Menu as MenuIcon } from "lucide-react"
 import { LineIcon, FlameIcon, ChevronLeftIcon } from "./icons"
 import FlagImage from "./FlagImage"
 import EarthLogo from "./EarthLogo"
@@ -29,11 +29,17 @@ import { gameSnapshot } from "../utils/snapshot"
 import { nearestSet, readGacha, SIGNUP_BONUS_PULLS } from "../utils/gacha"
 import { accountsConfigured, accountsVisible, hasStoredSession } from "../accounts"
 import { useAccount } from "../account/useAccount"
-import { DESIGN_BRIEF_ENABLED } from "../features"
+import { DESIGN_BRIEF_ENABLED, SIDE_MENU_TEST } from "../features"
+import type { MenuItem } from "../ui/sideMenu"
 
 // The Codex tab renders the real Codex directly (no launcher page between).
 // Lazy so the dashboard bundle stays lean — same chunk App.tsx already splits.
 const CodexScreenLazy = lazy(() => import("./CodexScreen"))
+// The side menu (test site only: SIDE_MENU_TEST in src/features.ts) loads
+// with the first touch, or when ☰ is tapped.
+const SIDE_MENU = SIDE_MENU_TEST()
+const loadSideMenu = () => import("./SideMenu")
+const SideMenuLazy = lazy(loadSideMenu)
 // The You tab (your profile, progress, sign-in) loads when it's opened.
 const YouTabLazy = lazy(() => import("./YouTab"))
 // The Play tab (every game's poster, the shelves, search) loads when it's
@@ -146,6 +152,7 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
       loadPlayTab().catch(() => { /* fetched again when opened */ })
       loadMakerSlides().catch(() => { /* an empty slide */ })
       preloadLanguageSheet()
+      if (SIDE_MENU) loadSideMenu().catch(() => { /* fetched again when opened */ })
       off()
     }
     const off = () => { window.removeEventListener("pointerdown", early, true); window.removeEventListener("keydown", early, true) }
@@ -159,8 +166,15 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
   // Deep-link target for the embedded Codex (e.g. Flag of the Day → its entry).
   // Cleared when the user leaves the Codex so a plain tab tap opens the list.
   const [codexCode, setCodexCode] = useState<string | null>(null)
-  const goCodex = (code?: string) => { setCodexCode(code ?? null); onTab("codex") }
-  const handleTab = (t: TabKey) => { if (tab === "codex") setCodexCode(null); onTab(t) }
+  // A Codex section the side menu opened (test site only): the Codex mounts
+  // afresh (n) on that section, open and scrolled to.
+  const [codexJump, setCodexJump] = useState<{ section: string; n: number } | null>(null)
+  const goCodex = (code?: string) => { setCodexCode(code ?? null); setCodexJump(null); onTab("codex") }
+  const handleTab = (t: TabKey) => {
+    if (tab === "codex") setCodexCode(null)
+    if (tab === "codex" && t !== "codex") setCodexJump(null)
+    onTab(t)
+  }
   // Every tab scrolls inside the one <main>, so a new tab would open at the old
   // tab's scroll position. Start each tab at the top; the Codex puts back its
   // own position (or scrolls to a deep-linked entry) when it mounts.
@@ -175,6 +189,32 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
     onNavigate(e.id)
   }
 
+  // The side menu (test site only). It sits on its own history entry while
+  // open (utils/backClose.ts), dropped just after it closes; a row goes where
+  // it leads once that Back has landed, so a game's own entry isn't the one
+  // dropped.
+  const [menuOpen, setMenuOpen] = useState(false)
+  const chooseFromMenu = (item: MenuItem) => {
+    setMenuOpen(false)
+    const go = () => {
+      const g = item.go
+      if (g.kind === "entry") launch(g.entry)
+      else if (g.kind === "daily") onStartDaily()
+      else if (g.kind === "tab") handleTab(g.tab)
+      else if (g.kind === "screen") onNavigate(g.screen)
+      else { setCodexCode(null); setCodexJump(j => ({ section: g.section, n: (j?.n ?? 0) + 1 })); onTab("codex") }
+    }
+    let done = false
+    const run = () => {
+      if (done) return
+      done = true
+      window.removeEventListener("popstate", run)
+      go()
+    }
+    window.addEventListener("popstate", run)
+    window.setTimeout(run, 400)
+  }
+
   return (
     <div className="carto-paper" style={{ position: "fixed", inset: 0, maxWidth: 720, margin: "0 auto", display: "flex", flexDirection: "column", zIndex: 1, background: T.bg }}>
 
@@ -185,8 +225,18 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
           the globe stays. The heading is still read out. The side padding
           matches the page's 16px, so the globe lines up with the cards. */}
       <header style={{ position: "relative", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 16px 6px" }}>
-        <div style={{ flex: "1 1 auto", minWidth: 0, height: 44, overflow: "hidden", display: "flex", flexWrap: "wrap", alignItems: "center", alignContent: "flex-start", columnGap: 9 }}>
-          <span style={{ height: 44, display: "flex", alignItems: "center" }}><EarthLogo size={26} /></span>
+        {/* ☰: the side menu (test site only, src/features.ts → SIDE_MENU_TEST) */}
+        {SIDE_MENU && (
+          <button onClick={() => setMenuOpen(true)} aria-label={t("Menu")} aria-haspopup="dialog" aria-expanded={menuOpen} className="geo-tap"
+            style={{ width: 44, height: 44, marginRight: 4, flexShrink: 0, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <MenuIcon size={18} color={T.muted} strokeWidth={1.6} absoluteStrokeWidth aria-hidden />
+          </button>
+        )}
+        {/* Beside ☰ on a narrow phone with a long streak the globe would be
+            cut off; it steps aside instead, as the wordmark does. */}
+        {SIDE_MENU && <style>{".sm-brand{container-type:inline-size}@container (max-width:25.9px){.sm-globe{display:none!important}}"}</style>}
+        <div className={SIDE_MENU ? "sm-brand" : undefined} style={{ flex: "1 1 auto", minWidth: 0, height: 44, overflow: "hidden", display: "flex", flexWrap: "wrap", alignItems: "center", alignContent: "flex-start", columnGap: 9 }}>
+          <span className={SIDE_MENU ? "sm-globe" : undefined} style={{ height: 44, display: "flex", alignItems: "center" }}><EarthLogo size={26} /></span>
           <h1 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: 22, letterSpacing: "0.01em", margin: "0 8px 0 0", whiteSpace: "nowrap" }}>
             Globalio<span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>: {t("learn every flag in the world")}</span>
           </h1>
@@ -220,13 +270,19 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
         )}
         {tab === "codex" && (
           <Suspense fallback={<div style={{ padding: 48, textAlign: "center", color: T.dim, fontSize: 13 }}>{t("Opening the Codex…")}</div>}>
-            <CodexScreenLazy embedded initialCode={codexCode} onOpenFlagMap={() => onNavigate("flagmap")} />
+            <CodexScreenLazy key={codexJump?.n ?? 0} embedded initialCode={codexCode} initialSection={codexJump?.section ?? null} onOpenFlagMap={() => onNavigate("flagmap")} />
           </Suspense>
         )}
         {tab === "you" && <YouTab state={state} onNavigate={onNavigate} onSetUsername={onSetUsername} onOpenPlayer={onOpenPlayer} />}
       </main>
 
       <TabBar active={tab} onChange={handleTab} />
+
+      {SIDE_MENU && menuOpen && (
+        <Suspense fallback={<div role="status" style={{ position: "absolute", inset: 0, zIndex: 80, background: tint(T.text, 0.45) }}><span className="sr-only">{t("Loading…")}</span></div>}>
+          <SideMenuLazy onClose={() => setMenuOpen(false)} onChoose={chooseFromMenu} />
+        </Suspense>
+      )}
     </div>
   )
 }

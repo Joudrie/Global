@@ -1,4 +1,6 @@
 // Favourite games and how often each game is opened, kept on this device.
+// The side menu (test site only, ui/sideMenu.ts) stars its other rows here
+// too, as "codex:<section>" and "page:<name>"; Play lists only games and tools.
 //
 // globalio_favorites  { gameId: { on, at } }: starred (on) or unstarred, and
 //                     when (ms). An unstarred game keeps its entry, so account
@@ -71,5 +73,6 @@ export function rankFavorites(favs: Favorites, counts: PlayCounts): string[] {
     .map(([id]) => id)
 }
 
-/** True once the player has starred anything, even if they unstarred it since. */
-export const hasUsedFavorites = (favs: Favorites): boolean => Object.keys(favs).length > 0
+/** True once the player has starred a game, even if they unstarred it since.
+ *  The side menu's other stars ("codex:…", "page:…": ui/sideMenu.ts) don't count. */
+export const hasUsedFavorites = (favs: Favorites): boolean => Object.keys(favs).some(id => !id.includes(":"))
