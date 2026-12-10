@@ -270,7 +270,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
             value={search}
             onChange={e => setSearch(e.target.value)}
             onFocus={() => quietly(ALL_FLAGS.load())}
-            className="flex-1 bg-transparent text-base outline-none"
+            className="flex-1 min-w-0 bg-transparent text-base outline-none"
             style={{ color: T.text }}
           />
           {search && (
@@ -1207,7 +1207,7 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
               value={text}
               onChange={e => setText(e.target.value)}
               onFocus={warmIndex}
-              className="mega-search flex-1 bg-transparent text-base outline-none"
+              className="mega-search flex-1 min-w-0 bg-transparent text-base outline-none"
               style={{ color: T.text, minWidth: 0 }}
             />
             {text && (
