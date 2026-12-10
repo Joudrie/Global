@@ -92,7 +92,7 @@ export const ORG_FLAGS: OrgRegion[] = [
       { name: "Flag of the Mediterranean Games", file: "Mediterranean Games rings.svg" },
     ] },
   ] },
-  { region: "Former organisations", groups: [
+  { region: "Former organizations", groups: [
     { label: "", items: [
       { name: "Flag of Comecon", file: "Flag of Comecon.svg" },
       { name: "Flag of the European Coal and Steel Community", file: "Flag of the European Coal and Steel Community 12 Star Version.svg" },

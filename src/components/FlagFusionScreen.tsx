@@ -152,7 +152,7 @@ function Start({ onStart, onBack, help }: { onStart: (t: Tier) => void; onBack: 
           <div>
             <h2 className="geo-display" style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: T.text }}>{t("One flag, fused from three.")}</h2>
             <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: T.muted }}>
-              {t("Each flag takes its layout from one country, its emblem from another and its colours from a third. Name all three before your five wrong guesses run out. Five flags a game.")}
+              {t("Each flag takes its layout from one country, its emblem from another and its colors from a third. Name all three before your five wrong guesses run out. Five flags a game.")}
             </p>
           </div>
         </section>
@@ -528,7 +528,7 @@ function Reveal({ fusion, result }: { fusion: Fusion; result: Played }) {
           {shared.map(p => (
             <p key={p} style={{ margin: 0, fontSize: 12, lineHeight: 1.45, color: T.muted }}>
               {(countries => p === "structure" ? t("Same layout, also right: {countries}", { countries })
-                : p === "colours" ? t("Same colours, also right: {countries}", { countries })
+                : p === "colours" ? t("Same colors, also right: {countries}", { countries })
                 : t("Also right: {countries}", { countries }))(fusion[p].accept.filter(c => c !== fusion[p].code).map(countryName).join(", "))}
             </p>
           ))}
@@ -605,7 +605,7 @@ function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
   }, [open])
   const parts: { part: Part; code: string; text: string }[] = [
     { part: "structure", code: "BR", text: t("The layout: the shapes that fill the flag. Here, Brazil's field and diamond, without its globe.") },
-    { part: "emblem", code: "AF", text: t("The symbol in the middle, drawn in one colour. Here, Afghanistan's emblem.") },
+    { part: "emblem", code: "AF", text: t("The symbol in the middle, drawn in one color. Here, Afghanistan's emblem.") },
     { part: "colours", code: "BT", text: t("The paint, largest area first. Here, Bhutan's yellow, orange and white.") },
   ]
   return (
@@ -651,7 +651,7 @@ function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
             <li>{t("Type a country into any box, then tap Guess. Fill one box or all three.")}</li>
             <li>{t("A right box turns green and stays. Each wrong box uses one of your five wrong guesses for that flag.")}</li>
             <li>{t("Name all three to solve the flag. Run out of guesses and it's over, but you keep the boxes you named.")}</li>
-            <li>{t("When countries share a layout or a set of colours, each of them counts. Any plain Nordic cross is Denmark, Sweden or Finland; any flag in exactly the same colours is right.")}</li>
+            <li>{t("When countries share a layout or a set of colors, each of them counts. Any plain Nordic cross is Denmark, Sweden or Finland; any flag in exactly the same colors is right.")}</li>
           </ul>
         </div>
         <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: T.muted }}>

@@ -267,13 +267,13 @@ function saltirePath(h: number, t: number): string {
 
 export const LAYOUTS: { id: string; name: string; body: (h: number, bars?: Bars) => string; parts: string[]; stripes?: { dir: "h" | "v"; colors: string[] } }[] = [
   { id: "plain", name: msg("Plain field"), parts: [msg("Field")], body: h => rect(0, 0, LW, h, B) },
-  { id: "bicolour", name: msg("Bicolour"), parts: [msg("Top band"), msg("Bottom band")], body: h => band("h", 0, h / 2, h, Wt) + band("h", h / 2, h, h, R), stripes: { dir: "h", colors: [Wt, R] } },
-  { id: "tricolour-h", name: msg("Horizontal tricolour"), parts: [msg("Top band"), msg("Middle band"), msg("Bottom band")], body: h => band("h", 0, h / 3, h, R) + band("h", h / 3, 2 * h / 3, h, Wt) + band("h", 2 * h / 3, h, h, G), stripes: { dir: "h", colors: [R, Wt, G] } },
-  { id: "tricolour-v", name: msg("Vertical tricolour"), parts: [msg("Hoist band"), msg("Centre band"), msg("Fly band")], body: h => band("v", 0, 300, h, B) + band("v", 300, 600, h, Wt) + band("v", 600, 900, h, R), stripes: { dir: "v", colors: [B, Wt, R] } },
+  { id: "bicolour", name: msg("Bicolor"), parts: [msg("Top band"), msg("Bottom band")], body: h => band("h", 0, h / 2, h, Wt) + band("h", h / 2, h, h, R), stripes: { dir: "h", colors: [Wt, R] } },
+  { id: "tricolour-h", name: msg("Horizontal tricolor"), parts: [msg("Top band"), msg("Middle band"), msg("Bottom band")], body: h => band("h", 0, h / 3, h, R) + band("h", h / 3, 2 * h / 3, h, Wt) + band("h", 2 * h / 3, h, h, G), stripes: { dir: "h", colors: [R, Wt, G] } },
+  { id: "tricolour-v", name: msg("Vertical tricolor"), parts: [msg("Hoist band"), msg("Center band"), msg("Fly band")], body: h => band("v", 0, 300, h, B) + band("v", 300, 600, h, Wt) + band("v", 600, 900, h, R), stripes: { dir: "v", colors: [B, Wt, R] } },
   { id: "nordic", name: msg("Nordic cross"), parts: [msg("Field"), msg("Cross")], body: (h, b) => rect(0, 0, LW, h, B) + shapePath(!b
     ? crossOutline(h * 5 / 12, h * 7 / 12, h * 5 / 12, h * 7 / 12, LW, h)
     : nordicPath(h, h * (b.w ?? 1 / 6), LW * (b.x ?? crossXDrawn(h))), Y) },
-  { id: "cross", name: msg("Centred cross"), parts: [msg("Field"), msg("Cross")], body: (h, b) => rect(0, 0, LW, h, Wt) + shapePath(b?.w === undefined
+  { id: "cross", name: msg("Centered cross"), parts: [msg("Field"), msg("Cross")], body: (h, b) => rect(0, 0, LW, h, Wt) + shapePath(b?.w === undefined
     ? crossOutline(LW / 2 - h / 10, LW / 2 + h / 10, h * 2 / 5, h * 3 / 5, LW, h)
     : crossOutline(LW / 2 - h * b.w / 2, LW / 2 + h * b.w / 2, h / 2 - h * b.w / 2, h / 2 + h * b.w / 2, LW, h), R) },
   { id: "saltire", name: msg("Saltire"), parts: [msg("Field"), msg("Saltire")], body: (h, b) => rect(0, 0, LW, h, B) + shapePath(b?.w === undefined ? saltireOutline(75, 50, LW, h) : saltirePath(h, h * b.w), Wt) },
@@ -286,7 +286,7 @@ export const LAYOUTS: { id: string; name: string; body: (h: number, bars?: Bars)
     rect(0, 0, LW, h, R, [0, 0, LW / 2, h / 2]) + rect(LW / 2, 0, LW / 2, h, Wt, [LW / 2, 0, LW / 2, h / 2])
     + rect(0, h / 2, LW, h / 2, Wt, [0, h / 2, LW / 2, h / 2]) + rect(LW / 2, h / 2, LW / 2, h / 2, R) },
   { id: "disc", name: msg("Disc"), parts: [msg("Field"), msg("Disc")], body: h => rect(0, 0, LW, h, Wt) + `<circle cx="${LW / 2}" cy="${n2(h / 2)}" r="${n2(h * 0.3)}" fill="${R}"/>` },
-  { id: "border", name: msg("Bordered"), parts: [msg("Border"), msg("Centre")], body: (h, b) => rect(0, 0, LW, h, Y) + (b?.w === undefined
+  { id: "border", name: msg("Bordered"), parts: [msg("Border"), msg("Center")], body: (h, b) => rect(0, 0, LW, h, Y) + (b?.w === undefined
     ? rect(h / 10, h / 10, LW - h / 5, h * 0.8, G)
     : rect(h * b.w, h * b.w, LW - 2 * h * b.w, h - 2 * h * b.w, G)) },
   { id: "stripes", name: msg("Five stripes"), parts: [1, 2, 3, 4, 5].map(i => `Stripe ${i}`), body: h => [0, 1, 2, 3, 4].map(i => band("h", i * h / 5, (i + 1) * h / 5, h, i % 2 ? Wt : B)).join(""), stripes: { dir: "h", colors: [B, Wt, B, Wt, B] } },

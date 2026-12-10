@@ -101,7 +101,7 @@ function BorderMapGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title={t("Border Map")} subtitle={done ? t("All neighbours found") : revealed ? t("Revealed") : t("Name every neighbour")} onBack={onBack}
+      <ScreenHeader title={t("Border Map")} subtitle={done ? t("All neighbors found") : revealed ? t("Revealed") : t("Name every neighbor")} onBack={onBack}
         right={<HeaderStat accent={ACCENT.codex}>{found.size} / {targets.length}</HeaderStat>} />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, padding: "0 16px 4px" }}>
         <div style={{ width: 38, height: 26, borderRadius: 4, overflow: "hidden", border: `1px solid ${T.line}`, flexShrink: 0 }}>
@@ -127,7 +127,7 @@ function BorderMapGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
           {flash && (
             <div style={{ position: "absolute", top: 10, left: "50%", transform: "translateX(-50%)", padding: "5px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, fontFamily: FONT.display,
               background: flash === "ok" ? tint(ACCENT.codex, 0.95) : flash === "dup" || flash === "far" ? tint(T.muted, 0.95) : tint(MISS_FILL, 0.95), color: "#fff" }}>
-              {flash === "ok" ? t("✓ Got it") : flash === "dup" ? t("Already found") : flash === "far" ? t("Only {via}, not counted", { via: t(via) }) : t("✗ Not a neighbour")}
+              {flash === "ok" ? t("✓ Got it") : flash === "dup" ? t("Already found") : flash === "far" ? t("Only {via}, not counted", { via: t(via) }) : t("✗ Not a neighbor")}
             </div>
           )}
         </div>
@@ -143,9 +143,9 @@ function BorderMapGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
         {over && (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <ResultCard share={{ score: `${found.size}/${targets.length} neighbours`, details: [misses === 0 ? "no wrong guesses" : `${misses} wrong`] }}>
+            <ResultCard share={{ score: `${found.size}/${targets.length} neighbors`, details: [misses === 0 ? "no wrong guesses" : `${misses} wrong`] }}>
               <ResultHeader icon="bordermap" accent={ACCENT.codex}
-                title={done ? t("All {n} neighbours!", { n: targets.length }) : t("{n} of {total} neighbours", { n: found.size, total: targets.length })}
+                title={done ? t("All {n} neighbors!", { n: targets.length }) : t("{n} of {total} neighbors", { n: found.size, total: targets.length })}
                 score={!done ? t("Missed: {list}.", { list: targets.filter(c => !found.has(c)).map(NAME).join(", ") })
                   : misses === 0 ? t("Flawless, no wrong guesses.") : t(["{n} wrong guess", "{n} wrong guesses"], { n: misses })} />
               {!done && found.size > 0 && (

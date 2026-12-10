@@ -81,7 +81,7 @@ export const REGISTRY: Entry[] = [
 
   // One Glance — reveal & make (visual, satisfying, fast)
   // Flag Fusion leads the shelf (and every hand-picked list: FRONT_GAME below).
-  { id: "flagfusion", title: "Flag Fusion", subtitle: "Structure · emblem · colours", icon: "🔀", tab: "play", group: "One Glance", size: "tile", accent: "challenge", featured: true },
+  { id: "flagfusion", title: "Flag Fusion", subtitle: "Structure · emblem · colors", icon: "🔀", tab: "play", group: "One Glance", size: "tile", accent: "challenge", featured: true },
   { id: "silhouette", title: "Silhouette", subtitle: "Guess from the dark", icon: "🌑", tab: "play", group: "One Glance", size: "tile", accent: "challenge", featured: true },
   { id: "thecrop", title: "The Crop", subtitle: "Zoom out to guess", icon: "🔍", tab: "play", group: "One Glance", size: "tile", accent: "challenge", featured: true },
   { id: "thepeel", title: "The Peel", subtitle: "Scratch to reveal", icon: "🖌️", tab: "play", group: "One Glance", size: "tile", accent: "challenge" },
@@ -96,7 +96,7 @@ export const REGISTRY: Entry[] = [
   // with likes (components/ExploreScreen.tsx). Not a game, so a tool.
   { id: "explore", title: "Explore flags", subtitle: "Flags made by players", icon: "🧭", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true },
   { id: "buildflag", title: "Build the Flag", subtitle: "Assemble the bands", icon: "🧩", tab: "play", group: "One Glance", size: "tile", accent: "challenge" },
-  { id: "geopaint", title: "GeoPaint", subtitle: "Colour-match the flag", icon: "🎨", tab: "play", group: "One Glance", size: "tile", accent: "challenge", featured: true },
+  { id: "geopaint", title: "GeoPaint", subtitle: "Color-match the flag", icon: "🎨", tab: "play", group: "One Glance", size: "tile", accent: "challenge", featured: true },
   { id: "sketchflag", title: "Sketch the Flag", subtitle: "Draw it from memory", icon: "✏️", tab: "play", group: "One Glance", size: "tile", accent: "play", featured: true },
   { id: "flagoutline", title: "Flag Outline", subtitle: "Guess from the outlines", icon: "🔲", tab: "play", group: "One Glance", size: "tile", accent: "codex" },
   { id: "frankenflag", title: "Frankenflag", subtitle: "Name every piece", icon: "🧟", tab: "play", group: "One Glance", size: "tile", accent: "challenge", featured: true },
@@ -117,7 +117,7 @@ export const REGISTRY: Entry[] = [
 
   // Cartographer — maps, borders & shapes
   { id: "geo", title: "Geography", subtitle: "Identify countries by shape", icon: "🗺️", tab: "play", group: "Cartographer", size: "tile", accent: "learn" },
-  { id: "bordermap", title: "Border Map", subtitle: "Fill in a country's neighbours", icon: "🗺️", tab: "play", group: "Cartographer", size: "tile", accent: "learn" },
+  { id: "bordermap", title: "Border Map", subtitle: "Fill in a country's neighbors", icon: "🗺️", tab: "play", group: "Cartographer", size: "tile", accent: "learn" },
   { id: "borderchain", title: "Border Path", subtitle: "Connect two countries by land", icon: "🔗", tab: "play", group: "Cartographer", size: "tile", accent: "learn" },
   { id: "continentsort", title: "Continent Sort", subtitle: "1-minute region sprint", icon: "🌍", tab: "play", group: "Cartographer", size: "tile", accent: "learn", featured: true },
 
@@ -157,7 +157,7 @@ export const REGISTRY: Entry[] = [
   // Reachable any time via the drawer + search; nothing is deleted.
   { id: "capitalmatch", title: "Capital Match", subtitle: "Match flags to capitals", icon: "🏛️", tab: "play", group: "Beta Sandbox", size: "tile", accent: "drill", sandbox: true },
   { id: "higherlower", title: "Higher / Lower", subtitle: "More red or blue?", icon: "📊", tab: "play", group: "Beta Sandbox", size: "tile", accent: "drill", sandbox: true },
-  { id: "oddborder", title: "Odd Border Out", subtitle: "Spot the non-neighbour", icon: "🧭", tab: "play", group: "Beta Sandbox", size: "tile", accent: "learn", sandbox: true },
+  { id: "oddborder", title: "Odd Border Out", subtitle: "Spot the non-neighbor", icon: "🧭", tab: "play", group: "Beta Sandbox", size: "tile", accent: "learn", sandbox: true },
   { id: "describeit", title: "Describe-It", subtitle: "Guess from the clues", icon: "📝", tab: "play", group: "Beta Sandbox", size: "tile", accent: "codex", sandbox: true },
   { id: "atlas", title: "Atlas", subtitle: "Guess the year a world map was made", icon: "🗺️", tab: "play", group: "Beta Sandbox", size: "tile", accent: "codex", sandbox: true },
   // Connections and Flagle aren't finished: last here (not on any shelf, deck

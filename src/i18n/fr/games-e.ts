@@ -22,9 +22,9 @@ const part: PackPart = {
     // The legend under the box and, in words, each tile for a screen reader
     // ("Croix : identique").
     "match": "identique",
-    "partial colours": "couleurs en partie",
+    "partial colors": "couleurs en partie",
     "no match": "différent",
-    "Colours": "Couleurs",
+    "Colors": "Couleurs",
     "Horizontal stripes": "Bandes horizontales",
     "Vertical stripes": "Bandes verticales",
     "Cross": "Croix",
@@ -50,7 +50,7 @@ const part: PackPart = {
     "Puzzle #{n} arrives tomorrow, {countdown}.": "L’énigme n° {n} arrive demain, {countdown}.",
     // {date}: "ven. 11 déc."
     "Puzzle #{n} arrives on {date}, {countdown}.": "L’énigme n° {n} arrive le {date}, {countdown}.",
-    "ochre": "ocre",
+    "ocher": "ocre",
     "sage": "sauge",
     "slate": "ardoise",
     "plum": "prune",
@@ -134,10 +134,10 @@ const part: PackPart = {
     // What was doctored (data/fakeFlags.ts: short, then reason). Spot the Error
     // shows the reasons too (games-b.ts): keep them identical there. Hoist =
     // « côté hampe », « vers la hampe »; fly = « côté flottant ».
-    "The crest was centred": "Les armoiries étaient centrées",
-    "The coat of arms sits dead centre — on the real flag it's offset toward the hoist.": "Les armoiries sont pile au centre : sur le vrai drapeau, elles sont décalées vers la hampe.",
+    "The crest was centered": "Les armoiries étaient centrées",
+    "The coat of arms sits dead center — on the real flag it's offset toward the hoist.": "Les armoiries sont pile au centre : sur le vrai drapeau, elles sont décalées vers la hampe.",
     "The stripes ran the wrong way": "Les bandes allaient dans le mauvais sens",
-    "The blue–yellow–red bands run horizontally — Andorra's tricolour is vertical.": "Les bandes bleue, jaune et rouge sont horizontales : le tricolore d’Andorre est vertical.",
+    "The blue–yellow–red bands run horizontally — Andorra's tricolor is vertical.": "Les bandes bleue, jaune et rouge sont horizontales : le tricolore d’Andorre est vertical.",
     "The motto lost its E": "La devise a perdu son E",
     "The banner reads ORDEM PROGRESSO — the real motto is ORDEM E PROGRESSO.": "La banderole dit ORDEM PROGRESSO : la vraie devise est ORDEM E PROGRESSO.",
     "St Patrick's saltire was missing": "La croix de Saint-Patrick manquait",
@@ -157,13 +157,13 @@ const part: PackPart = {
     "Green and black traded places": "Le vert et le noir ont échangé leur place",
     "The hoist and fly triangles are green — on the real flag they're black, with green top and bottom.": "Les triangles côté hampe et côté flottant sont verts : sur le vrai drapeau, ils sont noirs, avec du vert en haut et en bas.",
     "Red and black swapped places": "Le rouge et le noir ont échangé leur place",
-    "The bands run red–black–gold — Germany's tricolour is black on top, then red, then gold.": "Les bandes vont du rouge à l’or en passant par le noir : le tricolore allemand a le noir en haut, puis le rouge, puis l’or.",
+    "The bands run red–black–gold — Germany's tricolor is black on top, then red, then gold.": "Les bandes vont du rouge à l’or en passant par le noir : le tricolore allemand a le noir en haut, puis le rouge, puis l’or.",
     "The sun lost its face": "Le soleil a perdu son visage",
     "The Sun of May is a blank golden disc — the real sun wears a human face.": "Le Soleil de Mai est un disque doré vide : le vrai soleil a un visage humain.",
     "The lone star gained a point": "L’étoile solitaire a gagné une branche",
     "The star has six points — Cuba's is a five-pointed star.": "L’étoile a six branches : celle de Cuba en a cinq.",
-    "The cross was centred": "La croix était centrée",
-    "The cross sits dead centre — Norway's Nordic cross is shifted toward the hoist.": "La croix est pile au centre : la croix nordique de la Norvège est décalée vers la hampe.",
+    "The cross was centered": "La croix était centrée",
+    "The cross sits dead center — Norway's Nordic cross is shifted toward the hoist.": "La croix est pile au centre : la croix nordique de la Norvège est décalée vers la hampe.",
     "A fourth star crept in": "Une quatrième étoile s’est glissée",
     "The white roundel holds four stars — Burundi's carries three.": "Le disque blanc porte quatre étoiles : celui du Burundi en a trois.",
     "The taegeuk was flipped": "Le taegeuk était inversé",
@@ -183,9 +183,9 @@ const part: PackPart = {
     "The crescent faced the wrong way": "Le croissant était tourné du mauvais côté",
     "The crescent opens toward the hoist, with the star on that side — on Tunisia's flag it opens toward the fly.": "Le croissant s’ouvre vers la hampe, avec l’étoile de ce côté : sur le drapeau de la Tunisie, il s’ouvre vers le côté flottant.",
     "The disc slid toward the hoist": "Le disque a glissé vers la hampe",
-    "The red disc sits off to the hoist side — on Japan's flag it's dead centre.": "Le disque rouge est décalé vers la hampe : sur le drapeau du Japon, il est pile au centre.",
-    "The disc was centred": "Le disque était centré",
-    "The red disc sits dead centre — on Bangladesh's flag it's set a little toward the hoist, so it looks centred when the flag flies.": "Le disque rouge est pile au centre : sur le drapeau du Bangladesh, il est un peu décalé vers la hampe, pour paraître centré quand le drapeau flotte.",
+    "The red disc sits off to the hoist side — on Japan's flag it's dead center.": "Le disque rouge est décalé vers la hampe : sur le drapeau du Japon, il est pile au centre.",
+    "The disc was centered": "Le disque était centré",
+    "The red disc sits dead center — on Bangladesh's flag it's set a little toward the hoist, so it looks centered when the flag flies.": "Le disque rouge est pile au centre : sur le drapeau du Bangladesh, il est un peu décalé vers la hampe, pour paraître centré quand le drapeau flotte.",
     "The maple leaf was upside down": "La feuille d’érable était à l’envers",
     "The maple leaf hangs upside down, stem at the top — on Canada's flag the stem is at the bottom.": "La feuille d’érable est à l’envers, la tige en haut : sur le drapeau du Canada, la tige est en bas.",
     "The black star turned green": "L’étoile noire est devenue verte",
@@ -506,7 +506,7 @@ const part: PackPart = {
     "Call 10 flags right in a row in Real or Bot.": "Enchaîne 10 bonnes réponses dans « Vrai ou bot ? ».",
     "Real or Bot Master": "Maître chasseur de bots",
     "Call 25 flags right in a row in Real or Bot.": "Enchaîne 25 bonnes réponses dans « Vrai ou bot ? ».",
-    "Well travelled": "Grand voyageur",
+    "Well traveled": "Grand voyageur",
     "Win a game of Abroad on Cities (10 right).": "Gagne une partie de Noms étrangers avec les villes (10 bonnes réponses).",
     "Cities Abroad Master": "Maître des villes",
     "Win a game of Abroad on Cities, on Hard.": "Gagne une partie de Noms étrangers avec les villes, en Difficile.",
@@ -596,7 +596,7 @@ const part: PackPart = {
     "Become a Supporter": "Soutiens Globalio",
     "Thank you — ads are off on this device, and you're helping keep Globalio free and online for everyone.":
       "Merci ! Les pubs sont désactivées sur cet appareil, et tu aides Globalio à rester gratuit et en ligne pour tout le monde.",
-    "Globalio is a one-person labour of love. A one-time $2 keeps it free and online for everyone — and turns off every ad for you.":
+    "Globalio is a one-person labor of love. A one-time $2 keeps it free and online for everyone — and turns off every ad for you.":
       "Globalio est le projet passion d’une seule personne. 2 $ US, en une fois, le gardent gratuit et en ligne pour tout le monde, et suppriment toutes les pubs pour toi.",
     "$2 · one-time": "2 $ US · en une fois",
     "No subscription. Supports a human, not a corporation.": "Pas d’abonnement. Tu soutiens une personne, pas une multinationale.",

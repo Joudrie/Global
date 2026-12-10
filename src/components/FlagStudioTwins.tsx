@@ -114,7 +114,7 @@ export function distinctiveCheck(state: TwinState): { ok: boolean; warn?: boolea
   if (!top) return { ok: false, hint: true, text: t("Be distinctive, or related on purpose") }
   const verdict = twinVerdict(top.score)
   return verdict === "copy"
-    ? { ok: false, warn: true, text: t("Very close to {flag}. Try changing a colour or adding a symbol", { flag: flagOf(top.code) }) }
+    ? { ok: false, warn: true, text: t("Very close to {flag}. Try changing a color or adding a symbol", { flag: flagOf(top.code) }) }
     : verdict === "related"
       ? { ok: true, text: t("Related to {flag}, without copying it", { flag: flagOf(top.code) }) }
       : { ok: true, text: t("Distinctive: no country flag looks like it") }

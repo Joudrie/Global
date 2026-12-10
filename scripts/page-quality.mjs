@@ -111,9 +111,11 @@ export function assess(html) {
 /** A fingerprint of everything a reader sees in the page's main content (text,
  *  links included, whitespace-insensitive): it changes when the words do, not
  *  when markup, images or ads change. A jump list (<nav class="toc">) is left
- *  out: it only repeats the page's own headings. */
+ *  out: it only repeats the page's own headings, and so is a guide's
+ *  " · updated <date>" byline: the date comes from this hash, and is filled in
+ *  after it is taken. */
 export function textHash(html) {
-  const text = decode(mainOf(html).replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ')
+  const text = decode(mainOf(html).replace(/<!--[\s\S]*?-->/g, '').replace(/ · updated <time [^>]*>[^<]*<\/time>/g, '').replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ')
     .replace(/<nav class="toc"[\s\S]*?<\/nav>/g, ' ')
     .replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
   return createHash('sha1').update(text).digest('hex').slice(0, 12)

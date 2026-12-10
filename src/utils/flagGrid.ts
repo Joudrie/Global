@@ -168,13 +168,13 @@ export const CRITERIA: Criterion[] = [
   // How many colours: FLAG_ATTRIBS's count for sure. A flag whose count goes
   // up with its detail colours fits either way; so does any flag
   // countryFacts.ts lists as two colours.
-  rule("twocolours", "feature", msg("Only two colours"),
+  rule("twocolours", "feature", msg("Only two colors"),
     where(c => colourCount(c) === 2 && !details(c).length),
     [...where(c => colourCount(c) === 2), ...FACTS.twoColours.yes, ...(FACTS.twoColours.maybe ?? [])],
-    country => possessive(t("{country}'s flag has more than two colours", { country })), { family: "colours", weight: 0.8 }),
-  rule("fourcolours", "feature", msg("Four or more colours"),
+    country => possessive(t("{country}'s flag has more than two colors", { country })), { family: "colours", weight: 0.8 }),
+  rule("fourcolours", "feature", msg("Four or more colors"),
     where(c => colourCount(c) >= 4), where(c => colourCount(c) + details(c).length >= 4),
-    country => possessive(t("{country}'s flag has fewer than four colours", { country })), { family: "colours" }),
+    country => possessive(t("{country}'s flag has fewer than four colors", { country })), { family: "colours" }),
 
   // About the country. Hand-checked lists, and populations (rounded, so a
   // country within a tenth of the line fits either way).

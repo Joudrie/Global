@@ -60,7 +60,7 @@ export const PUZZLES: RuledPuzzle[] = [
   b(
     g(C, "CA FR DE JP", "G7 members", "Canada, France, Germany and Japan are in the Group of Seven, with the US, UK and Italy.", fact("g7")),
     g(F, "DK NO SE IS", "Nordic crosses", "Denmark, Norway, Sweden and Iceland: a cross pushed towards the pole.", fact("nordicCross")),
-    g(F, "CH GR GE DO", "A cross, but not a Nordic one", "Switzerland, Greece, Georgia and the Dominican Republic have a cross that isn't off-centre.", fact("flagCrossOther")),
+    g(F, "CH GR GE DO", "A cross, but not a Nordic one", "Switzerland, Greece, Georgia and the Dominican Republic have a cross that isn't off-center.", fact("flagCrossOther")),
     g(N, "MA DZ JO YE", "Begins with Al-", "Al-Maghrib (Morocco), Al-Jaza'ir (Algeria), Al-Urdun (Jordan) and Al-Yaman (Yemen). Al- is Arabic for the.", { type: "nameStarts", text: "Al-" }),
   ),
   // #6
@@ -116,7 +116,7 @@ export const PUZZLES: RuledPuzzle[] = [
   b(
     g(N, "CN JP KR KP", "East Asia, in their own words", "Zhongguo, Nippon, Hanguk and Choson: China, Japan, South Korea and North Korea.", fact("eastAsia")),
     g(F, "UA SE PW KZ", "Only blue and yellow", "Ukraine, Sweden, Palau and Kazakhstan.", fact("flagBlueYellow")),
-    g(K, "EC CO ET BT", "Over 2,000 metres up", "Quito, Bogotá, Addis Ababa and Thimphu are among the world's highest capitals.", fact("capitalHigh")),
+    g(K, "EC CO ET BT", "Over 2,000 meters up", "Quito, Bogotá, Addis Ababa and Thimphu are among the world's highest capitals.", fact("capitalHigh")),
     g(K, "BR AU NG PK", "Built to be the capital", "Brasília, Canberra, Abuja and Islamabad were planned from scratch as new capitals.", fact("plannedCapital")),
   ),
   // #14
@@ -194,7 +194,7 @@ export const PUZZLES: RuledPuzzle[] = [
     g(F, "FR BE RO ML", "Three vertical stripes", "France, Belgium, Romania and Mali.", fact("verticalTricolour")),
     g(N, "MA DZ JO YE", "Begins with Al-", "Al-Maghrib, Al-Jaza'ir, Al-Urdun and Al-Yaman: Morocco, Algeria, Jordan and Yemen.", { type: "nameStarts", text: "Al-" }),
     g(N, "PL RU CZ SK", "Slavic languages", "Polska, Rossiya, Česko and Slovensko.", fact("slavic")),
-    g(K, "MX YE ER CO", "Over 2,000 metres up", "Mexico City, Sana'a, Asmara and Bogotá all sit above 2,000 metres.", fact("capitalHigh")),
+    g(K, "MX YE ER CO", "Over 2,000 meters up", "Mexico City, Sana'a, Asmara and Bogotá all sit above 2,000 meters.", fact("capitalHigh")),
   ),
   // #25
   b(
@@ -206,7 +206,7 @@ export const PUZZLES: RuledPuzzle[] = [
   // #26
   b(
     g(K, "PE CO AR CL", "South American capitals", "Lima, Bogotá, Buenos Aires and Santiago.", fact("southAmerica")),
-    g(F, "JO SD AE KW", "Pan-Arab colours", "Jordan, Sudan, the UAE and Kuwait: red, black, white and green.", fact("flagPanArab")),
+    g(F, "JO SD AE KW", "Pan-Arab colors", "Jordan, Sudan, the UAE and Kuwait: red, black, white and green.", fact("flagPanArab")),
     g(F, "TR TN PK DZ", "A crescent moon", "Turkey, Tunisia, Pakistan and Algeria.", fact("flagCrescent")),
     g(C, "TH IR LK MM", "Once had another name", "Thailand was Siam, Iran was Persia, Sri Lanka was Ceylon and Myanmar was Burma.", fact("oldName")),
   ),
@@ -298,7 +298,7 @@ export const PUZZLES: RuledPuzzle[] = [
   b(
     g(N, "ES IT GR CY", "On the Mediterranean", "España, Italia, Hellas and Kypros: Spain, Italy, Greece and Cyprus.", fact("mediterranean")),
     g(C, "FR IN PK KP", "Nuclear powers", "France, India, Pakistan and North Korea have nuclear weapons.", fact("nuclear")),
-    g(K, "CO ET BT ER", "Over 2,000 metres up", "Bogotá, Addis Ababa, Thimphu and Asmara.", fact("capitalHigh")),
+    g(K, "CO ET BT ER", "Over 2,000 meters up", "Bogotá, Addis Ababa, Thimphu and Asmara.", fact("capitalHigh")),
     g(K, "AU TR MA VN", "Not the biggest city", "Canberra, Ankara, Rabat and Hanoi are smaller than Sydney, Istanbul, Casablanca and Ho Chi Minh City.", fact("capitalNotLargest")),
   ),
   // #40
@@ -319,7 +319,7 @@ export const PUZZLES: RuledPuzzle[] = [
   b(
     g(C, "CL PE EC BO", "Along the Andes", "Chile, Peru, Ecuador and Bolivia.", fact("andes")),
     g(K, "PG MU HT TT", "Port capitals", "Port Moresby, Port Louis, Port-au-Prince and Port of Spain.", { type: "nameStarts", text: "Port" }),
-    g(K, "SV AG ST SM", "San, São or Saint", "San Salvador (the Holy Saviour), Saint John's, São Tomé (Saint Thomas) and San Marino City (Saint Marinus).", { type: "nameStarts", text: ["San", "Saint", "São"] }),
+    g(K, "SV AG ST SM", "San, São or Saint", "San Salvador (the Holy Savior), Saint John's, São Tomé (Saint Thomas) and San Marino City (Saint Marinus).", { type: "nameStarts", text: ["San", "Saint", "São"] }),
     g(F, "CZ PH CU JO", "A triangle by the pole", "The Czech Republic, the Philippines, Cuba and Jordan.", fact("flagHoistTriangle")),
   ),
   // #43
@@ -368,14 +368,14 @@ export const PUZZLES: RuledPuzzle[] = [
   b(
     g(K, "GT HN NI PA", "Central American capitals", "Guatemala City, Tegucigalpa, Managua and Panama City.", fact("centralAmerica")),
     g(F, "CH GR GE TO", "A cross, but not a Nordic one", "Switzerland, Greece, Georgia and Tonga.", fact("flagCrossOther")),
-    g(F, "SD AE KW IQ", "Pan-Arab colours", "Sudan, the UAE, Kuwait and Iraq: red, black, white and green.", fact("flagPanArab")),
+    g(F, "SD AE KW IQ", "Pan-Arab colors", "Sudan, the UAE, Kuwait and Iraq: red, black, white and green.", fact("flagPanArab")),
     g(C, "RU KZ IR AZ", "On the Caspian Sea", "Russia, Kazakhstan, Iran and Azerbaijan, with Turkmenistan.", fact("caspian")),
   ),
   // #50
   b(
     g(N, "ES IT TR EG", "On the Mediterranean", "España, Italia, Türkiye and Misr: Spain, Italy, Turkey and Egypt.", fact("mediterranean")),
     g(F, "KE MZ AO OM", "A weapon", "Kenya, Mozambique, Angola and Oman.", fact("flagWeapon")),
-    g(K, "EC CO MX ET", "Over 2,000 metres up", "Quito, Bogotá, Mexico City and Addis Ababa.", fact("capitalHigh")),
+    g(K, "EC CO MX ET", "Over 2,000 meters up", "Quito, Bogotá, Mexico City and Addis Ababa.", fact("capitalHigh")),
     g(K, "US NZ SC MT", "Capitals named after a person", "Washington, Wellington, Victoria and Valletta.", fact("capitalAfterPerson")),
   ),
   // #51

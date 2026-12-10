@@ -15,9 +15,9 @@ export const FLAG_FORMATS: FlagFormat[] = [
   { id: "emoji", name: "Emoji", w: 128, h: 128, file: "emoji",
     note: "128 × 128 on a see-through background, for a custom emoji on Discord or Slack." },
   { id: "phone", name: "Phone wallpaper", w: 1170, h: 2532, file: "phone-wallpaper",
-    note: "1170 × 2532, your flag in the middle of a backdrop in its darkest colour." },
+    note: "1170 × 2532, your flag in the middle of a backdrop in its darkest color." },
   { id: "desktop", name: "Desktop wallpaper", w: 2560, h: 1440, file: "desktop-wallpaper",
-    note: "2560 × 1440, your flag in the middle of a backdrop in its darkest colour." },
+    note: "2560 × 1440, your flag in the middle of a backdrop in its darkest color." },
   { id: "post", name: "Post", w: 1080, h: 1080, file: "post",
     note: "1080 × 1080, square for Instagram and other feeds." },
 ]

@@ -20,9 +20,9 @@ const part: PackPart = {
     // ── Flagle (FlagleScreen) ────────────────────────────────────────────────
     // The legend under the box and, in words, each tile for a screen reader.
     "match": "igual",
-    "partial colours": "algumas cores",
+    "partial colors": "algumas cores",
     "no match": "diferente",
-    "Colours": "Cores",
+    "Colors": "Cores",
     "Horizontal stripes": "Faixas horizontais",
     "Vertical stripes": "Faixas verticais",
     "Cross": "Cruz",
@@ -48,7 +48,7 @@ const part: PackPart = {
     "Puzzle #{n} arrives tomorrow, {countdown}.": "O desafio nº {n} chega amanhã, {countdown}.",
     // {date}: "sex., 11 de dez." (no article: "na sexta" but "no sábado")
     "Puzzle #{n} arrives on {date}, {countdown}.": "O desafio nº {n} chega {date}, {countdown}.",
-    "ochre": "ocre",
+    "ocher": "ocre",
     "sage": "sálvia",
     "slate": "ardósia",
     "plum": "ameixa",
@@ -132,10 +132,10 @@ const part: PackPart = {
     // What was doctored (data/fakeFlags.ts: short, then reason). Spot the Error
     // shows the reasons too (games-b.ts): keep them identical there. Hoist
     // = "o lado do mastro" / "junto ao mastro"; fly = "a ponta livre".
-    "The crest was centred": "O brasão estava centralizado",
-    "The coat of arms sits dead centre — on the real flag it's offset toward the hoist.": "O brasão está bem no centro; na bandeira real, ele fica deslocado para o lado do mastro.",
+    "The crest was centered": "O brasão estava centralizado",
+    "The coat of arms sits dead center — on the real flag it's offset toward the hoist.": "O brasão está bem no centro; na bandeira real, ele fica deslocado para o lado do mastro.",
     "The stripes ran the wrong way": "As faixas estavam na direção errada",
-    "The blue–yellow–red bands run horizontally — Andorra's tricolour is vertical.": "As faixas azul, amarela e vermelha estão na horizontal; a tricolor de Andorra é vertical.",
+    "The blue–yellow–red bands run horizontally — Andorra's tricolor is vertical.": "As faixas azul, amarela e vermelha estão na horizontal; a tricolor de Andorra é vertical.",
     "The motto lost its E": "O lema perdeu o E",
     "The banner reads ORDEM PROGRESSO — the real motto is ORDEM E PROGRESSO.": "A faixa diz ORDEM PROGRESSO; o lema verdadeiro é ORDEM E PROGRESSO.",
     // St Patrick's saltire keeps its own name: a cruz de São Patrício.
@@ -156,13 +156,13 @@ const part: PackPart = {
     "Green and black traded places": "O verde e o preto trocaram de lugar",
     "The hoist and fly triangles are green — on the real flag they're black, with green top and bottom.": "Os triângulos junto ao mastro e na ponta livre são verdes; na bandeira real, eles são pretos, com verde em cima e embaixo.",
     "Red and black swapped places": "O vermelho e o preto trocaram de lugar",
-    "The bands run red–black–gold — Germany's tricolour is black on top, then red, then gold.": "As faixas seguem vermelho, preto e dourado; a tricolor da Alemanha tem preto em cima, depois vermelho, depois dourado.",
+    "The bands run red–black–gold — Germany's tricolor is black on top, then red, then gold.": "As faixas seguem vermelho, preto e dourado; a tricolor da Alemanha tem preto em cima, depois vermelho, depois dourado.",
     "The sun lost its face": "O sol perdeu o rosto",
     "The Sun of May is a blank golden disc — the real sun wears a human face.": "O Sol de Maio é um disco dourado liso; o sol verdadeiro tem um rosto humano.",
     "The lone star gained a point": "A estrela solitária ganhou uma ponta",
     "The star has six points — Cuba's is a five-pointed star.": "A estrela tem seis pontas; a de Cuba tem cinco.",
-    "The cross was centred": "A cruz estava centralizada",
-    "The cross sits dead centre — Norway's Nordic cross is shifted toward the hoist.": "A cruz está bem no centro; a cruz nórdica da Noruega fica deslocada para o lado do mastro.",
+    "The cross was centered": "A cruz estava centralizada",
+    "The cross sits dead center — Norway's Nordic cross is shifted toward the hoist.": "A cruz está bem no centro; a cruz nórdica da Noruega fica deslocada para o lado do mastro.",
     "A fourth star crept in": "Uma quarta estrela se infiltrou",
     "The white roundel holds four stars — Burundi's carries three.": "O círculo branco tem quatro estrelas; na bandeira de Burundi, são três.",
     "The taegeuk was flipped": "O taegeuk estava invertido",
@@ -182,9 +182,9 @@ const part: PackPart = {
     "The crescent faced the wrong way": "O crescente estava virado para o lado errado",
     "The crescent opens toward the hoist, with the star on that side — on Tunisia's flag it opens toward the fly.": "O crescente se abre para o lado do mastro, com a estrela desse lado; na bandeira da Tunísia, ele se abre para a ponta livre.",
     "The disc slid toward the hoist": "O disco escorregou para o lado do mastro",
-    "The red disc sits off to the hoist side — on Japan's flag it's dead centre.": "O disco vermelho está deslocado para o lado do mastro; na bandeira do Japão, ele fica bem no centro.",
-    "The disc was centred": "O disco estava centralizado",
-    "The red disc sits dead centre — on Bangladesh's flag it's set a little toward the hoist, so it looks centred when the flag flies.": "O disco vermelho está bem no centro; na bandeira de Bangladesh, ele fica um pouco deslocado para o lado do mastro, para parecer centralizado quando a bandeira tremula.",
+    "The red disc sits off to the hoist side — on Japan's flag it's dead center.": "O disco vermelho está deslocado para o lado do mastro; na bandeira do Japão, ele fica bem no centro.",
+    "The disc was centered": "O disco estava centralizado",
+    "The red disc sits dead center — on Bangladesh's flag it's set a little toward the hoist, so it looks centered when the flag flies.": "O disco vermelho está bem no centro; na bandeira de Bangladesh, ele fica um pouco deslocado para o lado do mastro, para parecer centralizado quando a bandeira tremula.",
     "The maple leaf was upside down": "A folha de bordo estava de cabeça para baixo",
     "The maple leaf hangs upside down, stem at the top — on Canada's flag the stem is at the bottom.": "A folha de bordo está de cabeça para baixo, com o talo em cima; na bandeira do Canadá, o talo fica embaixo.",
     "The black star turned green": "A estrela preta ficou verde",
@@ -450,7 +450,7 @@ const part: PackPart = {
     "Call 10 flags right in a row in Real or Bot.": "Acerte 10 bandeiras seguidas no “Real ou bot?”.",
     "Real or Bot Master": "Mestre caçador de bots",
     "Call 25 flags right in a row in Real or Bot.": "Acerte 25 bandeiras seguidas no “Real ou bot?”.",
-    "Well travelled": "Rodou o mundo",
+    "Well traveled": "Rodou o mundo",
     "Win a game of Abroad on Cities (10 right).": "Ganhe uma partida de Nomes estrangeiros em Cidades (10 acertos).",
     "Cities Abroad Master": "Mestre das cidades",
     "Win a game of Abroad on Cities, on Hard.": "Ganhe uma partida de Nomes estrangeiros em Cidades, no Difícil.",
@@ -536,7 +536,7 @@ const part: PackPart = {
     "Become a Supporter": "Seja apoiador",
     "Thank you — ads are off on this device, and you're helping keep Globalio free and online for everyone.":
       "Obrigado! Os anúncios estão desativados neste dispositivo, e você está ajudando a manter o Globalio grátis e no ar para todos.",
-    "Globalio is a one-person labour of love. A one-time $2 keeps it free and online for everyone — and turns off every ad for you.":
+    "Globalio is a one-person labor of love. A one-time $2 keeps it free and online for everyone — and turns off every ad for you.":
       "O Globalio é um projeto feito com carinho por uma pessoa só. Um pagamento único de US$\u00a02 o mantém grátis e no ar para todos, e desativa todos os anúncios para você.",
     "$2 · one-time": "US$\u00a02 · pagamento único",
     "No subscription. Supports a human, not a corporation.": "Sem assinatura. Você apoia uma pessoa, não uma empresa.",

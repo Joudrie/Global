@@ -187,7 +187,7 @@ Memoria rápida; Loremaster → Para expertos; Challenge → Desafío; Beta Sand
 Explorer ranks (profile): Atlas Incarnate → Atlas viviente; Master
 Cartographer → Maestro cartógrafo; Seasoned Navigator → Navegante experto;
 Wayfinder → Abrecaminos; Apprentice Cartographer → Aprendiz de cartógrafo;
-Armchair Traveller → Trotamundos de sillón. The default name, Explorer →
+Armchair Traveler → Trotamundos de sillón. The default name, Explorer →
 Explorador.
 
 Regions: Europe → Europa; Africa → África; Asia → Asia; Americas → América;
@@ -242,7 +242,7 @@ Colours as nouns, lower case: rojo, blanco, azul, verde, amarillo, negro,
 naranja, morado, rosa, marrón, gris, celeste (light blue), granate (maroon).
 A sentence names one as a noun ("el rojo", "de color rojo", "en rojo"), never
 as an adjective left without its noun, which would have to agree: "should
-have the colour red" → “debería tener el color rojo”. Combinations: "rojo,
+have the color red" → “debería tener el color rojo”. Combinations: "rojo,
 blanco y azul"; a flag's stripes: "franjas roja, blanca y azul" agree with
 "franjas" only when the noun is there.
 
@@ -312,7 +312,7 @@ checks that no two files translate one key differently. Reuse these:
 | Codex: Predecessor & Related States | Estados anteriores | also the galleries' "Predecessor & former states" |
 | Codex: Territories & Dependencies | Territorios dependientes | |
 | Codex: Constituent Nations | Naciones constituyentes | |
-| Connections' tile colours: ochre, sage, slate, plum | ocre, salvia, pizarra, ciruela | |
+| Connections' tile colours: ocher, sage, slate, plum | ocre, salvia, pizarra, ciruela | |
 | My champion (Flag Bracket) | Mi campeona; "Your champion" → “Tu campeona” | the flag is feminine |
 | Level | Nivel | |
 | Share result | Compartir resultado | short, so it fits on one line at 320px |

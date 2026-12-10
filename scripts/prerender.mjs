@@ -687,7 +687,7 @@ ${more?.place ? `<p>${esc(more.place)}</p>` : ''}
   ${capital ? `<li><b>Capital</b>${esc(capital)}</li>` : ''}
   <li><b>Region</b>${esc(flag.region)}</li>
   ${current ? `<li><b>Current flag since</b>${esc(current.fromYear)}</li>` : ''}
-  ${colours.length ? `<li><b>Main colours</b>${esc(colours.map(c => c[0].toUpperCase() + c.slice(1)).join(', '))}</li>` : ''}
+  ${colours.length ? `<li><b>Main colors</b>${esc(colours.map(c => c[0].toUpperCase() + c.slice(1)).join(', '))}</li>` : ''}
   ${stat ? `<li><b>Population</b>${esc(people(stat.pop))}</li><li><b>Area</b>${esc(km2(stat.area))}</li>` : ''}
   ${geography ? `<li><b>Geography</b>${geography}</li>` : ''}
   ${history.length ? `<li><b>Flags in history</b>${history.length}</li>` : ''}
@@ -702,7 +702,7 @@ ${h2('design', 'Design', 'Design details')}
 ${paras(more.design)}` : ''}
 ${FLAG_DETAILS[flag.code] ? `${h2('more', 'More', 'More about the flag')}
 <p>${esc(FLAG_DETAILS[flag.code])}</p>` : ''}
-${h2('recognise', 'Recognise it', 'How to recognise it')}
+${h2('recognise', 'Recognize it', 'How to recognize it')}
 ${more ? paras(more.recognise) : `<p>${esc(flag.distinguishingTip)}</p>`}
 ${h2('fact', 'Did you know?', 'Did you know?')}
 <p>${esc(more?.fact ?? flag.funFact)}</p>
@@ -733,14 +733,14 @@ ${subs.length ? `${h2('regional-flags', 'Regional flags', `Regional flags of ${e
 <div class="grid">
 ${subs.map(s => `<div class="card">${img(s.flagUrl, `Flag of ${s.name}`)} ${esc(s.name)}</div>`).join('\n')}
 </div>` : ''}
-${neighbours.length ? `${h2('neighbours', 'Neighbours', 'Neighbouring countries')}
+${neighbours.length ? `${h2('neighbours', 'Neighbors', 'Neighboring countries')}
 <p class="muted">${esc(The(flag))} shares a land border with ${neighbours.length === 1 ? 'one country' : `${neighbours.length} countries`}: ${esc(list(neighbours.map(the)))}.${far ? ` It also meets ${esc(far)}.` : ''}</p>
 <div class="grid">
 ${neighbours.map(c => `<a class="card" href="/flags/${slug(c.code)}/">${img(c.flagUrl, `Flag of ${c.name}`)} ${esc(c.name)}</a>`).join('\n')}
-</div>` : far ? `${h2('neighbours', 'Neighbours', 'Neighbouring countries')}
+</div>` : far ? `${h2('neighbours', 'Neighbors', 'Neighboring countries')}
 <p class="muted">${esc(The(flag))} meets ${esc(far)}.</p>` : ''}
-${sameColours.length ? `${h2('same-colours', 'Same colours', `Other flags in ${esc(list(colours))}`)}
-<p class="muted">${sameColours.length === 1 ? 'One other national flag uses' : `${sameColours.length} other national flags use`} the same main colours as ${esc(poss(name))}.</p>
+${sameColours.length ? `${h2('same-colours', 'Same colors', `Other flags in ${esc(list(colours))}`)}
+<p class="muted">${sameColours.length === 1 ? 'One other national flag uses' : `${sameColours.length} other national flags use`} the same main colors as ${esc(poss(name))}.</p>
 <div class="grid">
 ${sameColours.map(c => `<a class="card" href="/flags/${slug(c.code)}/">${img(c.flagUrl, `Flag of ${c.name}`)} ${esc(c.name)}</a>`).join('\n')}
 </div>` : ''}
@@ -795,7 +795,7 @@ function flagsHub() {
 <div class="crumbs"><a href="/">Home</a> › Country flags</div>
 <h1>Flags of the World</h1>
 <p class="lead">Browse the flags of all ${FLAGS.length} countries, grouped by region. Each page covers the
-country's current flag, how to recognise it, and every flag that has flown there
+country's current flag, how to recognize it, and every flag that has flown there
 through history, plus its territories and regional flags.</p>
 <p class="btnrow np"><a class="btn2" href="/?play=quickplay">Test yourself: 10 random flags →</a></p>
 <div class="filter" id="flag-filter" hidden><label class="sr-only" for="flag-q">Find a country</label><input id="flag-q" type="search" placeholder="Type a country…" autocomplete="off" spellcheck="false" /></div>
@@ -808,7 +808,7 @@ ${fcards(flags.map(f => fcard(`/flags/${slug(f.code)}/`, f.flagUrl, f.name, `Fla
 <p class="note">Looking for flags that aren't national? See <a href="/historical/">historical flags</a> of vanished
 states and empires, or <a href="/identity/">identity flags</a> for pride, indigenous, separatist and
 micronation flags. When you're ready, test yourself in <a href="/games/">${GAME_COUNT} flag games</a>.</p>
-<p class="note">Saw a flag and can't name it? The <a href="/flag-identifier/">flag identifier</a> finds it from its shape, colours and symbols.</p>
+<p class="note">Saw a flag and can't name it? The <a href="/flag-identifier/">flag identifier</a> finds it from its shape, colors and symbols.</p>
 <a class="cta" href="/">Play Globalio</a>
 ${FLAG_FILTER}
 `
@@ -909,8 +909,8 @@ ${fcards(items.map(h => fcard(histHref(h), h.flagUrl, h.name, `Flag of ${h.name}
 
 // ── identity flags: /identity/ and /identity/<category>/ ─────────────────────
 const ID_INTRO = {
-  'Pride & LGBTQ+': 'The rainbow flag and the many pride flags that followed it, and what each stripe and colour stands for.',
-  'Civic & Ideological': 'Flags of movements, causes, organisations and ideas, from political symbols to international bodies.',
+  'Pride & LGBTQ+': 'The rainbow flag and the many pride flags that followed it, and what each stripe and color stands for.',
+  'Civic & Ideological': 'Flags of movements, causes, organizations and ideas, from political symbols to international bodies.',
   'Pan-National & Ethnic': 'Flags that unite a people or a family of nations across borders.',
   'Indigenous Peoples': 'Flags of indigenous nations and peoples around the world.',
   'Separatist & Autonomous': 'Flags of independence movements, breakaway states and autonomous regions.',
@@ -955,9 +955,9 @@ function identityHub() {
 <p class="lead">Not every flag belongs to a country. These ${IDENTITY_FLAGS.length} flags represent communities,
 peoples, movements and would-be nations.</p>
 ${jumpList(ID_HUB_CATS.map(c => [slug(c), `${c} · ${itemsOf(c).length}`]), 'Jump to a category')}
-<p>Each flag comes with a short note on who flies it and what its colours and symbols stand for. Including
+<p>Each flag comes with a short note on who flies it and what its colors and symbols stand for. Including
 a flag here describes it; it does not endorse the cause behind it. Separatist and micronation flags are
-listed whether or not any government recognises them.</p>
+listed whether or not any government recognizes them.</p>
 ${ID_HUB_CATS.map(c => {
     const items = itemsOf(c)
     return `<h2 id="${slug(c)}">${esc(c)} <span class="muted count">(${items.length})</span></h2>
@@ -1010,7 +1010,7 @@ const SHELF_INTRO = {
   'Daily puzzles': 'A new puzzle every day, the same for every player. The Daily Expedition, ten flags a day on the home screen, keeps your streak: <a href="/?play=daily">play today\'s ten</a>.',
   'Learn & study': 'Study mode. Work through every country, historical and identity flag at your own pace, then drill down into states, provinces and regions.',
   'Guess the flag': 'Quick, visual games: name a flag from its shadow, a crop, its outline or a few of its pieces.',
-  'Draw & build': 'Put a flag back together from memory: stack its stripes, mix its colours or draw it freehand.',
+  'Draw & build': 'Put a flag back together from memory: stack its stripes, mix its colors or draw it freehand.',
   'Details & lookalikes': 'Eagle-eye games about the small details that separate similar flags.',
   'Maps & borders': 'Geography beyond flags: country shapes, borders and continents.',
   'Quick-fire quizzes': 'Fast-paced quizzes that test what you remember.',
@@ -1029,7 +1029,7 @@ const GAME_DESC = {
   gacha: 'Pull a random flag every day and build up your collection.',
   connections: 'In beta, with a new puzzle every two weeks: sort sixteen tiles into four hidden groups of four. Tiles show a country, its capital, its flag or its own name for itself, with groups from Nordic crosses to capitals that used to be named after a person. Six mistakes allowed, and three free hints.',
   funfact: 'Flip through short facts about flags, from countries, peoples and micronations to former states and US cities.',
-  flagbracket: 'Flags go head to head in a tournament bracket and you vote for your favourite until one is champion.',
+  flagbracket: 'Flags go head to head in a tournament bracket and you vote for your favorite until one is champion.',
   tierlist: 'Rank flags from S to F, from every country in the world to pride flags and micronations, and come back to change your mind any time.',
   worldcup: 'Explore the flags and histories of the 48 nations at the 2026 FIFA World Cup.',
   silhouette: 'Guess the country from its flag shown only in shadow.',
@@ -1037,27 +1037,27 @@ const GAME_DESC = {
   thepeel: 'Scratch away the cover to reveal a flag bit by bit, and guess it as early as you can.',
   composer: 'A flag is hidden under a grid of tiles. Each guess flips a tile, and closer guesses reveal better ones. Solve it and the next level hides the next flag under more, smaller tiles, from 3×3 up to 7×5.',
   flagmap: 'A 3D globe of the whole world where every country, state, province and region wears its own flag, cut to the shape of its land. Spin it, tap a country to glide in, and keep tapping: in 21 countries the map goes down to counties, districts and towns, more than 119,000 places, about 18,600 of them in their own flags.',
-  flagidentifier: 'Saw a flag you can\'t name? Describe its shape, its colours and anything on it, like a star or a sun, and see every flag that fits, best match first: countries, US states and provinces, cities, historical flags, pride flags and more.',
-  flagnews: 'A short story every time a flag changes: a new design, a new colour, a new shape, a vote to keep the old one. Each one has its date, the flag before and after, and its sources.',
-  explore: 'See the flags other players made in Flag Studio: this week\'s most liked, the most liked of all time, and the newest. Like your favourites, and remix any of them into a flag of your own. Each player can post one flag a week.',
-  flagstudio: 'Make your own flag. Start from any real flag or a blank layout, recolour any part, add stars, suns and crescents, then download it as a PNG or share a link.',
-  buildflag: 'Put a flag together from its stripes and bands in the right order. Every colour can be used as many times as you need, so the palette never gives the answer away.',
-  geopaint: 'Repaint the missing part of a flag by mixing its colour yourself, and see how close you got to the real thing.',
+  flagidentifier: 'Saw a flag you can\'t name? Describe its shape, its colors and anything on it, like a star or a sun, and see every flag that fits, best match first: countries, US states and provinces, cities, historical flags, pride flags and more.',
+  flagnews: 'A short story every time a flag changes: a new design, a new color, a new shape, a vote to keep the old one. Each one has its date, the flag before and after, and its sources.',
+  explore: 'See the flags other players made in Flag Studio: this week\'s most liked, the most liked of all time, and the newest. Like your favorites, and remix any of them into a flag of your own. Each player can post one flag a week.',
+  flagstudio: 'Make your own flag. Start from any real flag or a blank layout, recolor any part, add stars, suns and crescents, then download it as a PNG or share a link.',
+  buildflag: 'Put a flag together from its stripes and bands in the right order. Every color can be used as many times as you need, so the palette never gives the answer away.',
+  geopaint: 'Repaint the missing part of a flag by mixing its color yourself, and see how close you got to the real thing.',
   sketchflag: 'Draw a flag from memory with brushes and a paint bucket, then compare your sketch with the real flag.',
-  flagoutline: 'Only the outlines of a flag are shown. Each wrong guess bleeds in more colour.',
+  flagoutline: 'Only the outlines of a flag are shown. Each wrong guess bleeds in more color.',
   frankenflag: 'Flags are cut up and stitched together. Name the country behind every piece. The cuts get harder each round: top and bottom halves, left and right halves, corner to corner, thirds, then quarters from four different flags.',
-  flagfusion: 'One made-up flag takes its layout from one country, its emblem from a second and its colours from a third, like Brazil\'s diamond with Afghanistan\'s emblem in Bhutan\'s yellow, orange and white. Name all three, with five wrong guesses shared between the boxes. Five flags a game, on easy, medium or hard. When countries share a layout or a set of colours, every one of them counts.',
+  flagfusion: 'One made-up flag takes its layout from one country, its emblem from a second and its colors from a third, like Brazil\'s diamond with Afghanistan\'s emblem in Bhutan\'s yellow, orange and white. Name all three, with five wrong guesses shared between the boxes. Five flags a game, on easy, medium or hard. When countries share a layout or a set of colors, every one of them counts.',
   oddoneout: 'Several flags share something in common. Find the one that does not belong.',
   lookalikes: 'Pick the real flag out of near-identical lookalikes.',
-  flagdna: 'Guess the mystery flag. Each guess shows which attributes match, like colours, stripes, symbols and region, and how close you are.',
+  flagdna: 'Guess the mystery flag. Each guess shows which attributes match, like colors, stripes, symbols and region, and how close you are.',
   flaggrid: 'A new 3×3 grid every day. Each row and column has a rule, from “Has a star” and “Vertical stripes” to “Africa” and “Island country”, and each square needs a country that fits both. Nine guesses, each country once, and a rarity score for picking the smallest countries that fit.',
   symbolhunt: 'Find every flag that carries a particular symbol, such as a sun, a bird or a crescent.',
-  flagfamilies: 'Sort flags into the families they belong to, like Nordic crosses and Pan-African colours.',
-  spoterror: 'Each flag has one doctored detail: a band in the wrong colour, a missing star, a mirrored crescent, a crest in the wrong place. Tap where the mistake is, then see it next to the real flag. The longer your streak, the smaller the mistakes.',
+  flagfamilies: 'Sort flags into the families they belong to, like Nordic crosses and Pan-African colors.',
+  spoterror: 'Each flag has one doctored detail: a band in the wrong color, a missing star, a mirrored crescent, a crest in the wrong place. Tap where the mistake is, then see it next to the real flag. The longer your streak, the smaller the mistakes.',
   forgery: 'Swipe to decide whether each flag is correct or has been doctored.',
   geo: 'Identify countries from the shape of their borders.',
-  bordermap: "Fill in all of a country's neighbours on the map.",
-  borderchain: 'Connect two countries by travelling overland through their neighbours.',
+  bordermap: "Fill in all of a country's neighbors on the map.",
+  borderchain: 'Connect two countries by traveling overland through their neighbors.',
   continentsort: 'Sort as many countries into their continents as you can in one minute.',
   reversequiz: 'You are given a country name. Pick its flag from the options.',
   capitalquiz: 'Name the capital city of each country.',
@@ -1079,7 +1079,7 @@ const GAME_DESC = {
   flagle: 'A daily flag puzzle in the style of Wordle, with six guesses.',
   capitalmatch: 'Match each flag to its capital city.',
   higherlower: 'Which is more common among the world\'s flags: red or a star, vertical stripes or flags from Africa? Pick the one that covers more countries and keep the streak going.',
-  oddborder: "Spot the country that isn't a neighbour.",
+  oddborder: "Spot the country that isn't a neighbor.",
   describeit: 'Guess the flag from a written description.',
   uscityflags: 'Name the American city from its flag.',
   atlas: 'Explore a real world map printed between 1784 and 2015, read its borders and place names, and guess the year it was made.',
@@ -1127,7 +1127,7 @@ ${TOOLS.map(e => gameItem(e, desc(e), { thumb: true })).join('\n')}
 `
   return page({
     title: `${games.length} free flag and geography games | Globalio`,
-    description: `Every Globalio game in one place: flag quizzes, drawing and colouring games, border and map puzzles, history and language games. Free, no sign-up.`,
+    description: `Every Globalio game in one place: flag quizzes, drawing and coloring games, border and map puzzles, history and language games. Free, no sign-up.`,
     canonical: `${ORIGIN}/games/`,
     jsonLd: [
       crumbs([['Home', '/'], ['Games', '/games/']]),
@@ -1151,7 +1151,7 @@ const headline = e => /[?!]$/.test(e.title) ? `${e.title} ${cap(GAME_PAGES[e.id]
 // The link from a /play/ page to its fuller landing page.
 const LANDING_MORE = {
   flagstudio: ['flag maker page', ', with examples and answers to common questions'],
-  flagidentifier: ['flag identifier page', ', with every country flag listed by layout, symbol and colour'],
+  flagidentifier: ['flag identifier page', ', with every country flag listed by layout, symbol and color'],
   flagnews: ['Flag news page', ', with every story in full'],
 }
 // Not games, as structured data (and "Open", not "Play"): the maker, the
@@ -1191,7 +1191,7 @@ const GAME_SHOTS = {
   flagmap: [
     ['globe.webp', 'Flag Map\'s globe at the world level, facing Europe, Africa and western Asia: every country covered by its own flag, Russia\'s white, blue and red stripes stretched across it, with the Fill / Label and Map / Globe switches below', 900, 1000,
       'The world level on the globe, the view Flag Map opens on.'],
-    ['rhein-sieg-kreis.webp', 'Flag Map zoomed into Germany, North Rhine-Westphalia and the Rhein-Sieg-Kreis: each of the district\'s towns and municipalities shown in its own flag, with Cologne\'s flag among the neighbouring districts around it', 900, 1000,
+    ['rhein-sieg-kreis.webp', 'Flag Map zoomed into Germany, North Rhine-Westphalia and the Rhein-Sieg-Kreis: each of the district\'s towns and municipalities shown in its own flag, with Cologne\'s flag among the neighboring districts around it', 900, 1000,
       'Germany › Nordrhein-Westfalen › Rhein-Sieg-Kreis, three taps in: the district\'s towns in their own flags.'],
   ],
 }
@@ -1283,15 +1283,15 @@ function flagMakerPage() {
 <h2>How it works</h2>
 <div class="how">
   <div><b>1 · Pick</b><span>A real flag, a blank layout, or Random</span></div>
-  <div><b>2 · Tap</b><span>Any part to recolour it</span></div>
+  <div><b>2 · Tap</b><span>Any part to recolor it</span></div>
   <div><b>3 · Add</b><span>Stars, suns, crests and emblems</span></div>
   <div><b>4 · Save</b><span>PNG, SVG, a link or a nation card</span></div>
 </div>
 
 <h2>Start with a layout</h2>
 <p>Most of the world's flags are built on a handful of layouts, and Flag Studio starts you on one of them:
-a plain field, two halves, a horizontal or vertical tricolour like Germany's or Italy's, a Nordic cross
-like Sweden's, a centred cross like Switzerland's, a diagonal saltire like Scotland's, a box in the
+a plain field, two halves, a horizontal or vertical tricolor like Germany's or Italy's, a Nordic cross
+like Sweden's, a centered cross like Switzerland's, a diagonal saltire like Scotland's, a box in the
 upper corner by the pole (the canton), a triangle at the hoist, a diagonal band, four quarters, a disc in
 the middle like Japan's, a border, or two to nine stripes. Drag the grips on the flag's edge to make a
 stripe wider or narrower, and slide a cross's bars thicker or thinner. You can also set the shape of the
@@ -1306,11 +1306,11 @@ Drag a symbol to move it, pinch or pull its handles to resize and turn it, and u
 flipped copy on the other side. You can also upload a logo or a crest you drew yourself; pictures stay
 on your device.</p>
 
-<h2>Pick the colours</h2>
-<p>Tap any part of the flag to recolour it, or pick a colour that changes every part painted in it at
-once. Shuffle tries new combinations of the colours you haven't locked, so you can keep a red you like
-and let the rest change. Real flags mostly use a few strong, contrasting colours: reroll a part and it
-gets a new colour that stands out against what it touches, and the design check tells you when a flag
+<h2>Pick the colors</h2>
+<p>Tap any part of the flag to recolor it, or pick a color that changes every part painted in it at
+once. Shuffle tries new combinations of the colors you haven't locked, so you can keep a red you like
+and let the rest change. Real flags mostly use a few strong, contrasting colors: reroll a part and it
+gets a new color that stands out against what it touches, and the design check tells you when a flag
 has too much detail to read from a distance.</p>
 
 <h2>Made in Flag Studio</h2>
@@ -1337,8 +1337,8 @@ Jordan and the Czech Republic put theirs, and gives it a gold sun.</p>
 <h2>Five rules of a good flag</h2>
 <div class="rules">
   <div><b>Keep it simple</b><span>A child could draw it from memory.</span></div>
-  <div><b>Give it meaning</b><span>Every colour and symbol stands for something.</span></div>
-  <div><b>Two or three colours</b><span>Contrasting, so it reads from far away.</span></div>
+  <div><b>Give it meaning</b><span>Every color and symbol stands for something.</span></div>
+  <div><b>Two or three colors</b><span>Contrasting, so it reads from far away.</span></div>
   <div><b>No lettering or seals</b><span>Both blur on a flag in the wind.</span></div>
   <div><b>Be distinctive</b><span>Chad and Romania show how easily flags clash.</span></div>
 </div>
@@ -1346,7 +1346,7 @@ Jordan and the Czech Republic put theirs, and gives it a gold sun.</p>
 A flag is seen from far away, moving, often only for a moment, so it has to work as a simple shape. A
 good test is to draw it at the size of a postage stamp: if it still makes sense, it will work on a pole.
 Meaning matters because people fly a flag that says something about them, but the meaning can sit in
-the colours and one symbol rather than in a crowded scene. Lettering and seals are the most common
+the colors and one symbol rather than in a crowded scene. Lettering and seals are the most common
 mistake on American state flags, where a seal on a blue field makes many of them hard to tell apart.
 And a new flag should not be mistaken for an old one: check what already exists before you settle on
 three stripes.</p>
@@ -1371,7 +1371,7 @@ ${FLAG_MAKER_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(
 `
   return page({
     title: 'Flag Maker: Make Your Own Flag Free | Globalio',
-    description: `Free flag maker. Start from any of ${FLAGS.length} country flags or a blank layout, recolour anything, add stars and emblems, and download a PNG or SVG. No sign-up.`,
+    description: `Free flag maker. Start from any of ${FLAGS.length} country flags or a blank layout, recolor anything, add stars and emblems, and download a PNG or SVG. No sign-up.`,
     canonical: `${ORIGIN}/flag-maker/`,
     ogImage: `${ORIGIN}/flag-maker/aldmere.jpg`,
     jsonLd: [
@@ -1379,7 +1379,7 @@ ${FLAG_MAKER_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(
         '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Flag Studio', url: `${ORIGIN}${STUDIO_URL}`,
         applicationCategory: 'DesignApplication', operatingSystem: 'Any (web browser)',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        description: 'A free flag maker: start from any country flag or a blank layout, recolour it, add symbols and emblems, and download or share it.',
+        description: 'A free flag maker: start from any country flag or a blank layout, recolor it, add symbols and emblems, and download or share it.',
       },
       crumbs([['Home', '/'], ['Flag maker', '/flag-maker/']]),
       {
@@ -1398,8 +1398,8 @@ ${FLAG_MAKER_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(
 // lives in the app at /?play=flagidentifier.
 const IDENTIFIER_URL = '/?play=flagidentifier'
 const IDENTIFIER_FAQ = [
-  ['How does it work?', 'Answer up to four questions: what kind of flag you think it is, its layout, its colours and anything on it, like stars, a sun or a coat of arms. Every flag is ranked by how well it fits, and the list is there at every step.'],
-  ['What if I remember a colour wrong?', 'It still shows up. Flags are ranked, not filtered: one wrong colour or detail moves a flag into the "close" list instead of hiding it, and light blue for blue only counts half.'],
+  ['How does it work?', 'Answer up to four questions: what kind of flag you think it is, its layout, its colors and anything on it, like stars, a sun or a coat of arms. Every flag is ranked by how well it fits, and the list is there at every step.'],
+  ['What if I remember a color wrong?', 'It still shows up. Flags are ranked, not filtered: one wrong color or detail moves a flag into the "close" list instead of hiding it, and light blue for blue only counts half.'],
   ['Which flags can it find?', `${IDENTIFY_ALL.length.toLocaleString('en-US')} of the 5,000+ flags in the Codex so far: all ${FLAGS.length} country flags, plus ${(IDENTIFY_ALL.length - FLAGS.length).toLocaleString('en-US')} more: US states, Canadian provinces, Japanese prefectures and other states and regions, city flags from around the world, historical flags like the Soviet Union's, pride flags, the flags of hundreds of peoples, separatist movements, micronations and international organizations. More are added category by category.`],
   ['What if I don\'t know what kind of flag it is?', 'Leave it on "Not sure". If you do pick a kind, say a pride flag or a US state, those flags come first, and every other flag that fits is still listed below, in case it was something else.'],
   ['Is it free?', 'Yes. No account needed, and nothing you pick leaves your device.'],
@@ -1424,12 +1424,12 @@ function identifierPage() {
     ['diagonal', 'Flags with a diagonal band', 'A band or split running from one corner to the other.'],
     ['unionjack', 'Flags with the Union Jack', 'The British flag, whole or in the corner.'],
     ['canton', 'Flags with a box in the corner', 'A rectangle in the top corner by the pole, called a canton.'],
-    ['disc', 'Flags with a circle in the middle', 'A disc at or near the centre.'],
-    ['border', 'Flags with a border', 'A frame of another colour around the edge.'],
+    ['disc', 'Flags with a circle in the middle', 'A disc at or near the center.'],
+    ['border', 'Flags with a border', 'A frame of another color around the edge.'],
     ['diamond', 'Flags with a diamond', 'A diamond shape on the field.'],
-    ['quartered', 'Flags in four quarters', 'Split into four blocks of colour.'],
-    ['split', 'Flags split in two', 'Two halves of colour, across, down or on the diagonal.'],
-    ['plain', 'Flags in one colour with a symbol', 'A single-colour field with something on it.'],
+    ['quartered', 'Flags in four quarters', 'Split into four blocks of color.'],
+    ['split', 'Flags split in two', 'Two halves of color, across, down or on the diagonal.'],
+    ['plain', 'Flags in one color with a symbol', 'A single-color field with something on it.'],
     ['vstripes', 'Flags with vertical stripes', 'Bands that run from top to bottom.'],
   ]
   const detailLists = [
@@ -1461,7 +1461,7 @@ function identifierPage() {
 <div class="crumbs"><a href="/">Home</a> › Flag identifier</div>
 <p class="eyebrow">Free flag identifier</p>
 <h1>Flag identifier</h1>
-<p class="lead">Saw a flag and don't know whose it is? Describe it: its layout, its colours and anything
+<p class="lead">Saw a flag and don't know whose it is? Describe it: its layout, its colors and anything
 on it, like a star or a sun. Globalio lists every flag that fits, best match first: countries, US states and
 provinces, cities, historical flags, pride flags, regional movements and more.</p>
 <a class="cta" href="${IDENTIFIER_URL}">Identify a flag</a>
@@ -1470,11 +1470,11 @@ provinces, cities, historical flags, pride flags, regional movements and more.</
 <div class="how">
   <div><b>1 · Kind</b><span>A country, a state, a city, a pride flag… or not sure</span></div>
   <div><b>2 · Shape</b><span>Stripes, a cross, a triangle at the pole…</span></div>
-  <div><b>3 · Colours</b><span>Every colour you remember</span></div>
+  <div><b>3 · Colors</b><span>Every color you remember</span></div>
   <div><b>4 · Details</b><span>Stars, a sun, a coat of arms, a fleur-de-lis, writing</span></div>
   <div><b>5 · Matches</b><span>Every flag that fits, best first</span></div>
 </div>
-<p>It ranks rather than filters, so one colour remembered wrong doesn't hide the answer: that flag moves to
+<p>It ranks rather than filters, so one color remembered wrong doesn't hide the answer: that flag moves to
 a list of close matches instead. You can open the list after any question and change any answer.</p>
 
 <h2>Flags by layout</h2>
@@ -1495,8 +1495,8 @@ ${detailLists.map(([id, title]) => {
 ${cards(codes)}` : ''
 }).join('\n')}
 
-<h2>Flags by colour</h2>
-<p class="muted">Flags whose main colours are exactly these, as you'd name them (a small emblem's colours don't count).</p>
+<h2>Flags by color</h2>
+<p class="muted">Flags whose main colors are exactly these, as you'd name them (a small emblem's colors don't count).</p>
 ${colourLists.map(([title, codes]) => `<h3 class="sub">${esc(title)} <span class="muted count">(${codes.length})</span></h3>
 ${cards(codes)}`).join('\n')}
 
@@ -1508,8 +1508,8 @@ ${IDENTIFIER_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(
 <p class="small muted">Know them all already? Test yourself in <a href="/games/">${GAME_COUNT} flag games</a>.</p>
 `
   return page({
-    title: "Flag Identifier: find any flag by its colours and shapes | Globalio",
-    description: clip(`Saw a flag you can't name? Describe its layout, colours and symbols and see which of ${IDENTIFY_ALL.length.toLocaleString('en-US')} country, state, city, historical and pride flags fit, best match first.`),
+    title: "Flag Identifier: find any flag by its colors and shapes | Globalio",
+    description: clip(`Saw a flag you can't name? Describe its layout, colors and symbols and see which of ${IDENTIFY_ALL.length.toLocaleString('en-US')} country, state, city, historical and pride flags fit, best match first.`),
     canonical: `${ORIGIN}/flag-identifier/`,
     ogImage: gameCard('flagidentifier'),
     jsonLd: [
@@ -1517,7 +1517,7 @@ ${IDENTIFIER_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(
         '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Flag Identifier', url: `${ORIGIN}${IDENTIFIER_URL}`,
         applicationCategory: 'ReferenceApplication', operatingSystem: 'Any (web browser)',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        description: 'Describe a flag by its layout, colours and symbols and see which country, state, city, historical, pride and regional flags fit, best match first.',
+        description: 'Describe a flag by its layout, colors and symbols and see which country, state, city, historical, pride and regional flags fit, best match first.',
       },
       crumbs([['Home', '/'], ['Flag identifier', '/flag-identifier/']]),
       {
@@ -1556,7 +1556,7 @@ flags, indigenous and ethnic flags, separatist movements and micronations.</p>
 government websites and the flag community to find the correct, current version of each flag,
 and to write a short description of what it means and where it came from.</p>
 <h2>What you can do here</h2>
-<p><b><a href="/games/">Play ${GAME_COUNT} games.</a></b> Quizzes, drawing and colouring games,
+<p><b><a href="/games/">Play ${GAME_COUNT} games.</a></b> Quizzes, drawing and coloring games,
 lookalike spotting, map and border puzzles, a language game and daily challenges. Each one teaches
 something different.</p>
 <p><b>Read the archive.</b> Every <a href="/flags/">country page</a> tells the story of that country's flags
@@ -1564,7 +1564,7 @@ through history. The <a href="/historical/">historical</a> and <a href="/identit
 flags you won't find on a list of countries.</p>
 <p class="btnrow np"><a class="cta" href="/">Play</a><a class="btn2" href="/flags/">Browse flags</a><a class="btn2" href="/whats-new/">What's new</a></p>
 <h2 id="accuracy">How the archive is made</h2>
-<p>Each country page brings together the current flag, a note on what its colours and symbols mean, the
+<p>Each country page brings together the current flag, a note on what its colors and symbols mean, the
 flags that flew there before it, the historical states that once covered its land, its territories and
 its regional flags. The descriptions are written for Globalio, and facts are checked against Wikipedia,
 Wikimedia Commons and official government sources. Where a meaning is only traditional or popular rather than official, the page says so.</p>
@@ -1678,7 +1678,7 @@ function flagNewsPage() {
   const body = `
 <div class="crumbs"><a href="/">Home</a> › Flag news</div>
 <h1>Flag news</h1>
-<p class="lead">When a flag changes, it shows up here: a new design, a new colour or a new shape, a new flag, or a vote
+<p class="lead">When a flag changes, it shows up here: a new design, a new color or a new shape, a new flag, or a vote
 to keep the old one. Each story has its date and its sources, newest first.</p>
 ${NEWS.FLAG_NEWS.map(n => `
 <article class="entry" id="${esc(n.id)}">
@@ -1805,7 +1805,7 @@ const PEOPLE_INTRO = {
   'Peoples of the Middle East': 'Flags of the region\'s peoples and minorities, many of whom live across several states: Kurds, Assyrians, Turkmen, Druze and others. Several of these flags are flown at home but restricted by the states they live in.',
   'Peoples of Africa': 'Africa\'s borders were mostly drawn by colonial powers and cut across hundreds of peoples. These flags belong to peoples and traditional kingdoms whose identity runs across or beneath today\'s countries.',
   'Peoples of the Indian subcontinent': 'Flags of peoples of South Asia, a region of hundreds of languages, from the hills of the north-east to the Tamil south.',
-  'Peoples of Eurasia': 'From the Volga to the Pacific, Russia and its neighbours are home to more than a hundred peoples. Many of their republics and communities adopted flags after the Soviet Union broke up in 1991.',
+  'Peoples of Eurasia': 'From the Volga to the Pacific, Russia and its neighbors are home to more than a hundred peoples. Many of their republics and communities adopted flags after the Soviet Union broke up in 1991.',
   'Peoples of Oceania (indigenous)': 'Flags of the first peoples of Australia, New Zealand and the Pacific islands. The Australian Aboriginal flag, designed by Harold Thomas in 1971, has been an official flag of Australia since 1995.',
   'Peoples of Oceania (modern)': 'Flags of communities that settled in Oceania in more recent centuries.',
   'Peoples of the Americas (indigenous)': 'Flags of the first peoples of the Americas, from the Arctic to the Andes. Some belong to nations that govern their own lands under treaties and constitutions.',
@@ -1845,7 +1845,7 @@ ${codexCrumbs([['Codex', '/codex/'], ['Peoples', '/codex/peoples/'], [name, '']]
 <h1>${esc(head)}</h1>
 <p class="lead">${esc(PEOPLE_INTRO[r.region] ?? '')} ${plural(count, 'flag')} in ${plural(r.groups.length, 'group')}.</p>
 ${r.groups.map(g => `${groupLabel(g) ? `<h2 id="${esc(slug(g.label))}">${esc(groupLabel(g))}</h2>\n` : ''}${groupNote(g) ? `<p>${esc(groupNote(g))}</p>` : ''}${gallery(peopleItems(g))}`).join('\n')}
-<p class="muted small sep">A flag listed here is the one a people's own organisations use most; for many peoples there are rival designs. Including a flag describes it; it does not endorse any political claim.</p>
+<p class="muted small sep">A flag listed here is the one a people's own organizations use most; for many peoples there are rival designs. Including a flag describes it; it does not endorse any political claim.</p>
 ${codexCta()}`
   return page({
     title: fitTitle(`${head}: ${count} flags | Globalio`, `${head} | Globalio`),
@@ -1862,7 +1862,7 @@ ${codexCrumbs([['Codex', '/codex/'], ['Peoples', '']])}
 <div class="eyebrow">The Codex</div>
 <h1>Flags of the world's peoples</h1>
 <p class="lead">There are about 200 countries but thousands of peoples. ${total.toLocaleString('en')} of their flags are in the Globalio Codex, grouped by region and by language family.</p>
-<p>These flags are flown at festivals, on community buildings and at protests. Some are official in the regions where a people lives; others are banned there. Each flag is the one most widely used by the people's own organisations, and including it takes no side in any political dispute.</p>
+<p>These flags are flown at festivals, on community buildings and at protests. Some are official in the regions where a people lives; others are banned there. Each flag is the one most widely used by the people's own organizations, and including it takes no side in any political dispute.</p>
 ${ETHNIC_FLAGS.map(r => {
     const n = r.groups.reduce((a, g) => a + g.items.length, 0)
     if (!hasPage(r)) return `<h2 id="${slug(peopleName(r.region))}">${esc(peopleName(r.region))} <span class="muted count">(${n})</span></h2>
@@ -1944,30 +1944,30 @@ ${codexCta('Play Dead or Alive', '/?play=deadoralive')}`
 function orgsPage() {
   const total = ORG_FLAGS.reduce((a, r) => a + r.groups.reduce((b, g) => b + g.items.length, 0), 0)
   const body = `
-${codexCrumbs([['Codex', '/codex/'], ['Organisations', '']])}
+${codexCrumbs([['Codex', '/codex/'], ['Organizations', '']])}
 <div class="eyebrow">The Codex</div>
-<h1>Flags of international organisations</h1>
+<h1>Flags of international organizations</h1>
 <p class="lead">${total} flags of alliances, unions and sports federations, from the United Nations and the European Union to FIFA and the Olympic movement.</p>
-<p>Most international flags avoid any one country's colours. Many use light blue, the colour the United Nations chose as neutral, and symbols of the whole world: a globe, a map, a ring of stars or olive branches.</p>
+<p>Most international flags avoid any one country's colors. Many use light blue, the color the United Nations chose as neutral, and symbols of the whole world: a globe, a map, a ring of stars or olive branches.</p>
 ${ORG_FLAGS.map(r => `<h2>${esc(r.region)}</h2>
 ${r.groups.map(g => `${g.label ? `<h3 class="sub">${esc(g.label)}</h3>` : ''}${gallery(g.items.map(it => { const name = stripFlagOf(it.name); return { id: slug(name), url: fp(it.file), name, note: noteFor(name) } }))}`).join('\n')}`).join('\n')}
 ${codexCta()}`
   return page({
-    title: 'Flags of international organisations | Globalio',
-    description: `${total} flags of international organisations, from the UN, EU, NATO and African Union to FIFA and the Olympic movement, with what they stand for.`,
+    title: 'Flags of international organizations | Globalio',
+    description: `${total} flags of international organizations, from the UN, EU, NATO and African Union to FIFA and the Olympic movement, with what they stand for.`,
     canonical: `${ORIGIN}/codex/organisations/`,
-    jsonLd: codexJsonLd([['Codex', '/codex/'], ['Organisations', '/codex/organisations/']]),
+    jsonLd: codexJsonLd([['Codex', '/codex/'], ['Organizations', '/codex/organisations/']]),
     body,
   })
 }
 
 // ── city flags ──
 const CITY_INTRO = {
-  Europe: 'Europe\'s city flags are among the oldest in the world: many go back to medieval guilds, city-states and coats of arms, and several cities fly their arms\' colours as plain stripes.',
+  Europe: 'Europe\'s city flags are among the oldest in the world: many go back to medieval guilds, city-states and coats of arms, and several cities fly their arms\' colors as plain stripes.',
   Africa: 'City flags of Africa, most of them adopted after independence and many built around the city\'s coat of arms.',
-  Asia: 'City flags of Asia, from Japan, where almost every city flies a stylised emblem on a plain field, to the Philippines, Korea and Indonesia.',
+  Asia: 'City flags of Asia, from Japan, where almost every city flies a stylized emblem on a plain field, to the Philippines, Korea and Indonesia.',
   'North America': 'City flags of Canada, Mexico, Central America and the Caribbean. US cities have a page of their own.',
-  'South America': 'City flags of South America, where many cities take their colours from the flags of independence or of their province.',
+  'South America': 'City flags of South America, where many cities take their colors from the flags of independence or of their province.',
   Oceania: 'City flags of Australia, New Zealand and the Pacific.',
 }
 const cityCredit = c => c.author || c.licence
@@ -1983,7 +1983,7 @@ ${codexCrumbs([['Codex', '/codex/'], ['City flags', '/codex/city-flags/'], [cont
 <p class="lead">${esc(CITY_INTRO[cont] ?? '')} ${plural(cities.length, 'city', 'cities')} in ${plural(byCountry.length, 'country', 'countries')}, the largest of each.</p>
 ${byCountry.map(([f, list]) => `<h2 id="${f.code.toLowerCase()}"><a href="/flags/${f.code.toLowerCase()}/">${esc(f.name)}</a> <span class="muted count">(${list.length})</span></h2>
 ${list.map(c => noteEntry(c.id, c.flagUrl, c.name, c.description ?? '', `${c.capital ? 'Capital · ' : ''}Population ${formatPopulation(c.population)} (${c.year})`, cityCredit(c))).join('')}`).join('\n')}
-<p class="muted small sep">Populations are the latest official figures, with their year. Flag images come from Wikimedia Commons; each credit names the author and licence.</p>
+<p class="muted small sep">Populations are the latest official figures, with their year. Flag images come from Wikimedia Commons; each credit names the author and license.</p>
 ${codexCta()}`
   return page({
     title: fitTitle(`City flags of ${cont}: ${cities.length} cities | Globalio`, `City flags of ${cont} | Globalio`),
@@ -2022,7 +2022,7 @@ ${codexCrumbs([['Codex', '/codex/'], ['City flags', '']])}
 <div class="eyebrow">The Codex</div>
 <h1>City flags of the world</h1>
 <p class="lead">${total.toLocaleString('en')} city flags: the largest cities of every country that has city flags, and ${US_CITY_FLAGS.length} American cities.</p>
-<p>City flags are older than most national ones. Medieval cities flew their colours over walls and ships long before there were nation states, and many still do: Amsterdam's three crosses, Berlin's bear, Kyiv's archangel. Each page lists cities country by country, with population and, where we have it, what the flag shows.</p>
+<p>City flags are older than most national ones. Medieval cities flew their colors over walls and ships long before there were nation states, and many still do: Amsterdam's three crosses, Berlin's bear, Kyiv's archangel. Each page lists cities country by country, with population and, where we have it, what the flag shows.</p>
 ${linkList([...counts.map(([c, n]) => `<a href="/codex/city-flags/${slug(c)}/">${esc(c)}</a> <span class="muted">(${n})</span>`), `<a href="/codex/city-flags/united-states/">United States</a> <span class="muted">(${US_CITY_FLAGS.length})</span>`])}
 ${counts.map(([c]) => `<h2><a href="/codex/city-flags/${slug(c)}/">${esc(c)}</a></h2><p>${esc(CITY_INTRO[c] ?? '')}</p>`).join('\n')}
 <h2><a href="/codex/city-flags/united-states/">United States</a></h2>
@@ -2100,13 +2100,13 @@ function codexHub() {
     ['/codex/peoples/', 'Peoples', 'Flags of the world\'s peoples and ethnic groups, by region and language family.', peoples, 'peoples'],
     ['/codex/vanished-states/', 'Vanished states gallery', 'A wider gallery of former states with the years each one existed. The written histories are under Historical flags.', vanished, 'vanished'],
     ['/codex/city-flags/', 'City flags', 'The largest cities of the world and of the United States.', cities, 'cities'],
-    ['/codex/organisations/', 'Organisations', 'Alliances, unions and sports federations.', orgs, 'orgs'],
+    ['/codex/organisations/', 'Organizations', 'Alliances, unions and sports federations.', orgs, 'orgs'],
     ['/codex/former-us-state-flags/', 'Former US state flags', 'What US states flew before their current flag, and why it changed.', FORMER_STATE_FLAGS.length, 'states'],
   ]
   const body = `
 ${codexCrumbs([['Codex', '']])}
 <h1>The Globalio Codex</h1>
-<p class="lead">The Codex is Globalio's flag encyclopedia: more than 5,000 flags of countries, regions, cities, peoples, organisations and states that no longer exist, each with its name and, for most, a note on what it shows or where it comes from.</p>
+<p class="lead">The Codex is Globalio's flag encyclopedia: more than 5,000 flags of countries, regions, cities, peoples, organizations and states that no longer exist, each with its name and, for most, a note on what it shows or where it comes from.</p>
 <p>In the app you can search it, browse it section by section and open any flag. These pages list the same collections so you can read them without opening the game.</p>
 <h2>Browse the Codex</h2>
 <div class="ccards">${sections.map(([href, name, text, n, key]) => `<div class="ccard">
@@ -2118,7 +2118,7 @@ ${codexCrumbs([['Codex', '']])}
 ${codexCta()}`
   return page({
     title: 'The Globalio Codex: 5,000+ flags of the world | Globalio',
-    description: 'Globalio\'s flag encyclopedia: more than 5,000 flags of countries, regions, cities, peoples, organisations and vanished states, with notes on each.',
+    description: 'Globalio\'s flag encyclopedia: more than 5,000 flags of countries, regions, cities, peoples, organizations and vanished states, with notes on each.',
     canonical: `${ORIGIN}/codex/`,
     jsonLd: codexJsonLd([['Codex', '/codex/']]),
     body,
@@ -2207,7 +2207,7 @@ function guideSections(html) {
 function guidePage(g) {
   const others = GUIDES.filter(x => x !== g)
   // Each guide ends with a button into the game that practises it.
-  const practise = ENTRY_BY_ID.get(g.practise) ?? guideFail(g.slug, `no game ${g.practise} to practise`)
+  const practise = ENTRY_BY_ID.get(g.practise) ?? guideFail(g.slug, `no game ${g.practise} to practice`)
   const sections = guideSections(GUIDE_BODY.get(g.slug))
   const body = `
 <div class="crumbs"><a href="/">Home</a> › <a href="/guides/">Flag guides</a> › ${esc(g.crumb)}</div>
@@ -2218,7 +2218,7 @@ ${sections.toc}
 <div class="prose">
 ${sections.html}
 </div>
-<p class="btnrow np"><a class="btn2" href="/?play=${esc(practise.id)}">Practise this: ${esc(practise.title)} →</a></p>
+<p class="btnrow np"><a class="btn2" href="/?play=${esc(practise.id)}">Practice this: ${esc(practise.title)} →</a></p>
 <h2>More flag guides</h2>
 <ul class="index related">${others.map(x => `<li><a href="/guides/${x.slug}/">${esc(x.title)}</a></li>`).join('')}</ul>
 <a class="cta" href="/">Play Globalio</a>
@@ -2255,7 +2255,7 @@ function guidesHub() {
   const body = `
 <div class="crumbs"><a href="/">Home</a> › Flag guides</div>
 <h1>Flag guides</h1>
-<p class="lead">Longer reads about the world's flags: how to tell the confusing ones apart, why their colours
+<p class="lead">Longer reads about the world's flags: how to tell the confusing ones apart, why their colors
 cluster into families, what makes a design work, why flags change, what their symbols mean, and how to learn
 all of them.</p>
 <div class="guides">
@@ -2267,7 +2267,7 @@ ${GUIDES.map(x => `<article>
 </article>`).join('\n')}
 </div>
 <h2 id="about-these-guides">About these guides</h2>
-<p>The rest of Globalio's archive is organised flag by flag. Every country has its own page, with what its flag
+<p>The rest of Globalio's archive is organized flag by flag. Every country has its own page, with what its flag
 means, how it was adopted and the flags that flew before it, and the historical and identity archives do the
 same for vanished states and for flags beyond countries. Those pages answer the question "what is this flag?"
 These guides take a step back and look across many flags at once, to answer the questions that only make sense
@@ -2278,14 +2278,14 @@ flags, and why did New Zealand vote to keep its own?</p>
 country pages: national laws and constitutions where they describe a flag, government and parliamentary
 sources, and well-documented reference works. Where a meaning is official, the guides say so; where it is only
 a popular reading, they say that too, because the two are often confused. The guides link to the country pages
-for the full story of every flag they mention, and to the games that practise each skill, so you can read about
+for the full story of every flag they mention, and to the games that practice each skill, so you can read about
 lookalikes and then test yourself on them straight away.</p>
 <p>Found a mistake, or a question you would like a guide to answer? <a href="/contact/">Get in touch</a>.</p>
 <a class="cta" href="/">Play Globalio</a>
 `
   return page({
     title: 'Flag guides: longer reads about the world\'s flags | Globalio',
-    description: 'In-depth guides to the world\'s flags: lookalikes, colour families, flag design, why flags change, what their symbols mean, and how to learn every flag.',
+    description: 'In-depth guides to the world\'s flags: lookalikes, color families, flag design, why flags change, what their symbols mean, and how to learn every flag.',
     canonical: `${ORIGIN}/guides/`,
     jsonLd: crumbs([['Home', '/'], ['Flag guides', '/guides/']]),
     body,

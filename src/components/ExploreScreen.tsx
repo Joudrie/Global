@@ -318,7 +318,7 @@ function Preview({ onOpen, onMakeFlag }: { onOpen: (x: { label: string; code: st
     <>
       <section className="ex-confirm" aria-labelledby="ex-soon">
         <h2 id="ex-soon" className="ex-h">{t("Example flags: Explore opens soon")}</h2>
-        <p className="ex-p">{t("Soon players post the flags they make in Flag Studio here, one a week, and like their favourites. The flags below are examples, not real posts, so their hearts don’t work yet.")}</p>
+        <p className="ex-p">{t("Soon players post the flags they make in Flag Studio here, one a week, and like their favorites. The flags below are examples, not real posts, so their hearts don’t work yet.")}</p>
         <PrimaryButton accent={ACC} onClick={onMakeFlag}><PenTool size={18} aria-hidden /> {t("Make a flag in Flag Studio")}</PrimaryButton>
       </section>
       <ul className="ex-grid" aria-label={t("Example flags")}>

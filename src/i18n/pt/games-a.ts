@@ -112,7 +112,7 @@ const part: PackPart = {
     "emblem": "emblema",
     // No-break spaces: at 320px the line breaks only between the two halves.
     "Tap to reveal · Swipe to skip": "Toque\u00a0para\u00a0revelar · Deslize\u00a0para\u00a0pular",
-    "How to recognise it": "Como reconhecer",
+    "How to recognize it": "Como reconhecer",
     "Swipe to next": "Deslize para a próxima",
     // The Codex decks' regions (data/codexDecks.ts; Peoples & Cultures, Extinct
     // & Former States, International Organizations), worded as the shell's
@@ -128,7 +128,7 @@ const part: PackPart = {
     "Australia/Oceania": "Austrália/Oceania",
     "Political, cultural and military organizations": "Organizações políticas, culturais e militares",
     "International sports federations": "Federações esportivas internacionais",
-    "Former organisations": "Organizações extintas",
+    "Former organizations": "Organizações extintas",
 
     // ── Historical and Identity Flags ──
     "Historical Flag": "Bandeira histórica",
@@ -316,7 +316,7 @@ const part: PackPart = {
     "Density": "Densidade",
     "Which has more people?": "Qual tem mais habitantes?",
     "Which has the bigger area?": "Qual tem a maior área?",
-    "Which has more land neighbours?": "Qual tem mais vizinhos por terra?",
+    "Which has more land neighbors?": "Qual tem mais vizinhos por terra?",
     "Which has more people per km²?": "Qual tem mais habitantes por km²?",
     // As Brazilian sport writes a match: "Brasil x Argentina".
     "vs": "x",
@@ -329,7 +329,7 @@ const part: PackPart = {
     "Run over": "Fim da sequência",
     "{country} had more people": "Mais habitantes: {country}",
     "{country} had the bigger area": "Maior área: {country}",
-    "{country} had more neighbours": "Mais vizinhos: {country}",
+    "{country} had more neighbors": "Mais vizinhos: {country}",
     "{country} had higher density": "Maior densidade: {country}",
     "Streak": "Sequência",
     "Go again": "Jogar de novo",

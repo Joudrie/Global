@@ -201,7 +201,7 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
           )}
         </Section>
 
-        <Section title={t("Banner")} note={t("The site’s tan paper with one colour, after a flag. Or any country’s flag.")}>
+        <Section title={t("Banner")} note={t("The site’s tan paper with one color, after a flag. Or any country’s flag.")}>
           <div role="group" aria-label={t("Banners")} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(88px, 1fr))", gap: 8 }}>
             {BANNERS.map(b => {
               const on = profile.banner === b.id

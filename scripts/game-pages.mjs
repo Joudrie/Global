@@ -40,7 +40,7 @@ export const GAME_PAGES = {
   },
   substumper: {
     tagline: 'state and province flag quiz',
-    how: 'Start by picking a mode. Whose is it? deals flags of states and provinces from around the world, and for each one you choose the country it belongs to. Name it deals flags from a country or continent you pick, and every option comes from the same country as the answer, so you have to recognise the flag itself rather than guess from the names.',
+    how: 'Start by picking a mode. Whose is it? deals flags of states and provinces from around the world, and for each one you choose the country it belongs to. Name it deals flags from a country or continent you pick, and every option comes from the same country as the answer, so you have to recognize the flag itself rather than guess from the names.',
     genre: ['Educational', 'Quiz'],
   },
   funfact: {
@@ -60,12 +60,12 @@ export const GAME_PAGES = {
   },
   flagfusion: {
     tagline: 'one flag made from three countries',
-    how: "Look at the made-up flag and work out where each part came from: the layout, the emblem and the colours each belong to a different country. Type a country into each of the three boxes. You can make five mistakes in all, shared between the boxes, and if several countries share a layout or a set of colours, any of them is right.",
+    how: "Look at the made-up flag and work out where each part came from: the layout, the emblem and the colors each belong to a different country. Type a country into each of the three boxes. You can make five mistakes in all, shared between the boxes, and if several countries share a layout or a set of colors, any of them is right.",
     genre: ['Puzzle', 'Quiz'],
   },
   silhouette: {
     tagline: 'name the flag from its shadow',
-    how: "Each flag starts almost black, with its colours drained away. Type the country you think it is: naming it at the darkest stage scores 1,000 points, and every wrong guess lightens the flag a step and lowers the prize. Five flags a game, and a flag you can't name by the last stage is revealed.",
+    how: "Each flag starts almost black, with its colors drained away. Type the country you think it is: naming it at the darkest stage scores 1,000 points, and every wrong guess lightens the flag a step and lowers the prize. Five flags a game, and a flag you can't name by the last stage is revealed.",
     genre: ['Puzzle', 'Quiz'],
   },
   thecrop: {
@@ -85,27 +85,27 @@ export const GAME_PAGES = {
   },
   flagstudio: {
     tagline: 'design your own flag in your browser',
-    how: 'Start from any real flag or a blank layout. Tap any part to recolour it, add stars, suns, crescents and national emblems, and resize or rotate them. When it is done, download a PNG or an SVG or share a link to it; your flags are saved on your own device.',
+    how: 'Start from any real flag or a blank layout. Tap any part to recolor it, add stars, suns, crescents and national emblems, and resize or rotate them. When it is done, download a PNG or an SVG or share a link to it; your flags are saved on your own device.',
     genre: ['Design', 'Creative'],
   },
   buildflag: {
     tagline: 'put the bands in the right order',
-    how: "You get a country's name and a blank flag in its layout. Drag a colour onto each band, or tap a colour and then the band; any colour can go in as many places as you need. Confirm when every part is filled to see how many you got right.",
+    how: "You get a country's name and a blank flag in its layout. Drag a color onto each band, or tap a color and then the band; any color can go in as many places as you need. Confirm when every part is filled to see how many you got right.",
     genre: ['Puzzle'],
   },
   geopaint: {
-    tagline: 'mix the missing colour of a flag',
-    how: "One part of a flag is left for you to paint, like the gold cross on Sweden's flag. Mix its colour with the hue, saturation and lightness sliders and watch the flag change as you go. Check it to see how close you got, as a percentage, then move on and build your average.",
+    tagline: 'mix the missing color of a flag',
+    how: "One part of a flag is left for you to paint, like the gold cross on Sweden's flag. Mix its color with the hue, saturation and lightness sliders and watch the flag change as you go. Check it to see how close you got, as a percentage, then move on and build your average.",
     genre: ['Puzzle', 'Art'],
   },
   sketchflag: {
     tagline: 'draw a flag from memory',
-    how: "You're given a country and a blank canvas. Draw its flag from memory with a brush and a paint bucket in eight colours, with an eraser and undo if you slip. When you're done, the real flag is laid over your sketch with a score for how closely they match.",
+    how: "You're given a country and a blank canvas. Draw its flag from memory with a brush and a paint bucket in eight colors, with an eraser and undo if you slip. When you're done, the real flag is laid over your sketch with a score for how closely they match.",
     genre: ['Drawing', 'Puzzle'],
   },
   flagoutline: {
     tagline: 'guess the flag from its outlines',
-    how: 'The flag starts as little more than its outlines, with a faint hint of colour. Type a country: each wrong guess bleeds in more colour. You have six guesses, and only a real country name uses one up, so a typo costs nothing.',
+    how: 'The flag starts as little more than its outlines, with a faint hint of color. Type a country: each wrong guess bleeds in more color. You have six guesses, and only a real country name uses one up, so a typo costs nothing.',
     genre: ['Puzzle', 'Quiz'],
   },
   frankenflag: {
@@ -114,7 +114,7 @@ export const GAME_PAGES = {
     genre: ['Puzzle', 'Quiz'],
   },
   flagbracket: {
-    tagline: 'vote your favourite flag to the top',
+    tagline: 'vote your favorite flag to the top',
     how: 'Choose which flags play: any mix of continents and Codex sections, such as pride flags or micronations, all of them or a random draw. Flags meet two at a time in a knockout bracket, and you tap the one you like more. Keep voting round by round until one flag is your champion.',
     genre: ['Casual', 'Voting'],
   },
@@ -125,7 +125,7 @@ export const GAME_PAGES = {
   },
   oddoneout: {
     tagline: "find the flag that doesn't belong",
-    how: "Four flags and one question, such as which country is not landlocked, not in the EU or not from Africa. Three of the flags fit and one doesn't: tap the impostor. The odd one is picked to blend in, so you need to know the countries, not only the colours. Five rounds a game.",
+    how: "Four flags and one question, such as which country is not landlocked, not in the EU or not from Africa. Three of the flags fit and one doesn't: tap the impostor. The odd one is picked to blend in, so you need to know the countries, not only the colors. Five rounds a game.",
     genre: ['Puzzle', 'Quiz'],
   },
   lookalikes: {
@@ -135,7 +135,7 @@ export const GAME_PAGES = {
   },
   flagdna: {
     tagline: 'guess the mystery flag by its traits',
-    how: "Type any country to test it against a hidden flag. Its traits, such as colours, stripes and symbols, are marked as shared with the mystery flag, the other way round, or missing, with a note on whether it's in the same region and a match score. Narrow it down and name the flag within six guesses.",
+    how: "Type any country to test it against a hidden flag. Its traits, such as colors, stripes and symbols, are marked as shared with the mystery flag, the other way round, or missing, with a note on whether it's in the same region and a match score. Narrow it down and name the flag within six guesses.",
     genre: ['Puzzle', 'Deduction'],
   },
   flaggrid: {
@@ -150,7 +150,7 @@ export const GAME_PAGES = {
   },
   flagfamilies: {
     tagline: 'sort flags into their families',
-    how: 'Each round pairs two families of flags, such as Nordic crosses and Pan-African colours, and deals a mix of flags from both. Drag each flag into its family, or tap a flag and then a family, and check your sort; if it is wrong, try again. Five rounds a game.',
+    how: 'Each round pairs two families of flags, such as Nordic crosses and Pan-African colors, and deals a mix of flags from both. Drag each flag into its family, or tap a flag and then a family, and check your sort; if it is wrong, try again. Five rounds a game.',
     genre: ['Puzzle'],
   },
   spoterror: {
@@ -174,13 +174,13 @@ export const GAME_PAGES = {
     genre: ['Geography', 'Quiz'],
   },
   bordermap: {
-    tagline: 'name every neighbour of a country',
-    how: 'A country is shown on the map with its flag and name, and a counter says how many neighbours it has. Type the countries that share a land border with it, and each one you name is filled in on the map. Find them all, or give up and see the ones you missed.',
+    tagline: 'name every neighbor of a country',
+    how: 'A country is shown on the map with its flag and name, and a counter says how many neighbors it has. Type the countries that share a land border with it, and each one you name is filled in on the map. Find them all, or give up and see the ones you missed.',
     genre: ['Geography', 'Quiz'],
   },
   borderchain: {
     tagline: 'connect two countries by land',
-    how: 'You get a start country and a goal three to five borders away. Type a neighbour of the last country on your route, one hop at a time, until you reach the goal. The shortest route is shown as par to aim for, and you can give up and see it.',
+    how: 'You get a start country and a goal three to five borders away. Type a neighbor of the last country on your route, one hop at a time, until you reach the goal. The shortest route is shown as par to aim for, and you can give up and see it.',
     genre: ['Geography', 'Puzzle'],
   },
   continentsort: {
@@ -190,7 +190,7 @@ export const GAME_PAGES = {
   },
   reversequiz: {
     tagline: 'see the name, pick the flag',
-    how: "Each question names a country, and you pick its flag from four. Where it can, the game fills the wrong options with that flag's lookalikes and neighbours, so a quick glance isn't enough. Ten countries a game.",
+    how: "Each question names a country, and you pick its flag from four. Where it can, the game fills the wrong options with that flag's lookalikes and neighbors, so a quick glance isn't enough. Ten countries a game.",
     genre: ['Quiz'],
   },
   capitalquiz: {
@@ -215,7 +215,7 @@ export const GAME_PAGES = {
   },
   statclash: {
     tagline: "compare two countries' stats",
-    how: 'Two countries, one question: which has more people, the bigger area, more land neighbours, or more people per square kilometre? Tap your pick to see both figures. Each right answer adds to your streak, and one wrong answer ends the run.',
+    how: 'Two countries, one question: which has more people, the bigger area, more land neighbors, or more people per square kilometer? Tap your pick to see both figures. Each right answer adds to your streak, and one wrong answer ends the run.',
     genre: ['Geography', 'Trivia'],
   },
   prideroulette: {
@@ -230,7 +230,7 @@ export const GAME_PAGES = {
   },
   language: {
     tagline: 'name it from one sentence',
-    how: "Read a sentence and pick the language it's written in from four choices. The wrong answers usually share its writing system, so recognising the alphabet isn't enough. Choose easy, medium, hard or extreme, from Spanish and French up to Latin, Sanskrit and Gothic; ten sentences a game.",
+    how: "Read a sentence and pick the language it's written in from four choices. The wrong answers usually share its writing system, so recognizing the alphabet isn't enough. Choose easy, medium, hard or extreme, from Spanish and French up to Latin, Sanskrit and Gothic; ten sentences a game.",
     genre: ['Language', 'Quiz'],
   },
   spoken: {
@@ -280,7 +280,7 @@ export const GAME_PAGES = {
   },
   flagle: {
     tagline: 'guess the flag in six tries',
-    how: 'There is a new mystery flag every day. Guess any country, and your guess is checked on its colours, horizontal stripes, vertical stripes, cross, star, crescent, emblem and region: green is a match, and yellow means some of the colours are shared. Find the flag in six guesses; your guesses stay saved until the next puzzle.',
+    how: 'There is a new mystery flag every day. Guess any country, and your guess is checked on its colors, horizontal stripes, vertical stripes, cross, star, crescent, emblem and region: green is a match, and yellow means some of the colors are shared. Find the flag in six guesses; your guesses stay saved until the next puzzle.',
     genre: ['Puzzle', 'Daily'],
   },
   capitalmatch: {
@@ -294,13 +294,13 @@ export const GAME_PAGES = {
     genre: ['Trivia'],
   },
   oddborder: {
-    tagline: "spot the country that isn't a neighbour",
+    tagline: "spot the country that isn't a neighbor",
     how: "Each round names a country and shows four others. Three share a land border with it and one doesn't: tap the one that doesn't. Six rounds a game.",
     genre: ['Geography', 'Quiz'],
   },
   describeit: {
     tagline: 'name the flag from a description',
-    how: 'There is no picture, only clues: the colours, whether it has stripes, a star or an emblem, and a tip about it. Type the country you think it is; every wrong guess reveals another clue, and the fewer clues you need, the more you score. Five flags a game.',
+    how: 'There is no picture, only clues: the colors, whether it has stripes, a star or an emblem, and a tip about it. Type the country you think it is; every wrong guess reveals another clue, and the fewer clues you need, the more you score. Five flags a game.',
     genre: ['Puzzle', 'Quiz'],
   },
   atlas: {
@@ -320,12 +320,12 @@ export const GAME_PAGES = {
   },
   flagidentifier: {
     tagline: 'describe a flag, find its name',
-    how: "Answer up to four questions about the flag you saw: what kind of flag it might be, its layout, its colours and anything on it, like a star, a sun or a coat of arms. Every flag that fits is listed, best match first, from countries and US states to cities, historical flags and pride flags. Flags are ranked rather than filtered, so one colour remembered wrong doesn't hide the answer.",
+    how: "Answer up to four questions about the flag you saw: what kind of flag it might be, its layout, its colors and anything on it, like a star, a sun or a coat of arms. Every flag that fits is listed, best match first, from countries and US states to cities, historical flags and pride flags. Flags are ranked rather than filtered, so one color remembered wrong doesn't hide the answer.",
     genre: ['Reference'],
   },
   explore: {
     tagline: 'see the flags other players made',
-    how: "Switch between three lists: this week's favourites, the all-time favourites and the newest posts. Like the flags you love, or remix one to open it in Flag Studio as the start of your own. You can post one flag of your own each week.",
+    how: "Switch between three lists: this week's favorites, the all-time favorites and the newest posts. Like the flags you love, or remix one to open it in Flag Studio as the start of your own. You can post one flag of your own each week.",
     genre: ['Creative', 'Community'],
   },
 }

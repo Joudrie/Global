@@ -53,7 +53,7 @@ export const PLACES = [
   P('Liverpool', 'England, UK', 'city', 'medium', 'Liverpudlian', ['Liverpoolian', 'Liverpolitan', 'Liverpoolite', 'Liverpoolese', 'Liverpooler'], {
     aka: ['Scouser'], ignore: { Scouser: 'nickname (Wiktionary: informal)' }, origin: ['A pun: the “pool” in Liverpool became a “puddle”.', 'puddle', 'pool'] }),
   P('Glasgow', 'Scotland, UK', 'city', 'medium', 'Glaswegian', ['Glasgonian', 'Glaswenian', 'Glasgowite'], {
-    aka: ['Weegie'], ignore: { Weegie: 'a nickname: Wiktionary gives it as Glaswegian with the diminutive -ie' }, origin: ['Modelled on Galwegian (someone from Galway), itself modelled on Norwegian.', 'Galwegian', 'Galway', 'Norwegian'] }),
+    aka: ['Weegie'], ignore: { Weegie: 'a nickname: Wiktionary gives it as Glaswegian with the diminutive -ie' }, origin: ['Modeled on Galwegian (someone from Galway), itself modeled on Norwegian.', 'Galwegian', 'Galway', 'Norwegian'] }),
   P('Moscow', 'Russia', 'city', 'medium', 'Muscovite', ['Moscowite', 'Moscovian', 'Moskvan', 'Moscowian', 'Moscowese'], { origin: ['From Moscovia, the Latin name for Moscow and Muscovy.', 'Moscovia', 'Muscovy'] }),
   P('Sydney', 'New South Wales, Australia', 'city', 'medium', 'Sydneysider', ['Sydneyite', 'Sydnian', 'Sydneyan', 'Sydneyer', 'Sydnonian'], { origin: ['Built from Sydney, side and -er.', 'Sydney|side'] }),
   P('Phoenix', 'Arizona, United States', 'city', 'medium', 'Phoenician', ['Phoenixite', 'Phoenixian', 'Phoenixer', 'Phoenixese'], { wiki: 'Phoenix, Arizona' }),

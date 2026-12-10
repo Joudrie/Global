@@ -291,7 +291,7 @@ function Reveal({ map, guess, daily, day, onNext, onArchive }:
       {/* The next step stays in reach while the clues scroll above it. */}
       <div style={{ position: "sticky", bottom: -16, margin: "0 -16px -16px", padding: "10px 16px 16px", background: T.surface, borderTop: `1px solid ${T.line}`, display: "flex", gap: 8 }}>
         {onArchive && <SecondaryButton onClick={onArchive} style={{ flex: 1, width: "auto" }}>{t("Archive")}</SecondaryButton>}
-        <PrimaryButton accent={ACC} onClick={onNext} style={{ flex: 2, width: "auto" }}>{daily ? t("Practise on the archive →") : <><Shuffle size={16} /> {t("Next map")}</>}</PrimaryButton>
+        <PrimaryButton accent={ACC} onClick={onNext} style={{ flex: 2, width: "auto" }}>{daily ? t("Practice on the archive →") : <><Shuffle size={16} /> {t("Next map")}</>}</PrimaryButton>
       </div>
     </div>
   )

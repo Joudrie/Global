@@ -42,14 +42,14 @@ export interface SpotInfo {
 export const FAKE_FLAGS: FakeFlag[] = [
   {
     code: "es", name: "Spain", src: "/fakes/es.svg",
-    short: "The crest was centred",
-    reason: "The coat of arms sits dead centre — on the real flag it's offset toward the hoist.",
+    short: "The crest was centered",
+    reason: "The coat of arms sits dead center — on the real flag it's offset toward the hoist.",
     spot: { kind: "position", level: 2, hits: [{ x: 112, y: 146, w: 302, h: 188 }] },
   },
   {
     code: "ad", name: "Andorra", src: "/fakes/ad.svg",
     short: "The stripes ran the wrong way",
-    reason: "The blue–yellow–red bands run horizontally — Andorra's tricolour is vertical.",
+    reason: "The blue–yellow–red bands run horizontally — Andorra's tricolor is vertical.",
   },
   {
     code: "br", name: "Brazil", src: "/fakes/br.svg",
@@ -105,7 +105,7 @@ export const FAKE_FLAGS: FakeFlag[] = [
   {
     code: "de", name: "Germany", src: "/fakes/de.svg",
     short: "Red and black swapped places",
-    reason: "The bands run red–black–gold — Germany's tricolour is black on top, then red, then gold.",
+    reason: "The bands run red–black–gold — Germany's tricolor is black on top, then red, then gold.",
   },
   {
     code: "ar", name: "Argentina", src: "/fakes/ar.svg",
@@ -121,8 +121,8 @@ export const FAKE_FLAGS: FakeFlag[] = [
   },
   {
     code: "no", name: "Norway", src: "/fakes/no.svg",
-    short: "The cross was centred",
-    reason: "The cross sits dead centre — Norway's Nordic cross is shifted toward the hoist.",
+    short: "The cross was centered",
+    reason: "The cross sits dead center — Norway's Nordic cross is shifted toward the hoist.",
     spot: { kind: "position", level: 2, hits: [{ x: 176, y: 0, w: 208, h: 480 }] },
   },
   {
@@ -182,13 +182,13 @@ export const FAKE_FLAGS: FakeFlag[] = [
   {
     code: "jp", name: "Japan", src: "/fakes/jp.svg",
     short: "The disc slid toward the hoist",
-    reason: "The red disc sits off to the hoist side — on Japan's flag it's dead centre.",
+    reason: "The red disc sits off to the hoist side — on Japan's flag it's dead center.",
     spot: { kind: "position", level: 1, hits: [{ x: 106, y: 90, w: 300, h: 300, round: true }, { x: 170, y: 90, w: 300, h: 300, round: true }] },
   },
   {
     code: "bd", name: "Bangladesh", src: "/fakes/bd.svg",
-    short: "The disc was centred",
-    reason: "The red disc sits dead centre — on Bangladesh's flag it's set a little toward the hoist, so it looks centred when the flag flies.",
+    short: "The disc was centered",
+    reason: "The red disc sits dead center — on Bangladesh's flag it's set a little toward the hoist, so it looks centered when the flag flies.",
     spot: { kind: "position", level: 3, hits: [{ x: 160, y: 80, w: 320, h: 320, round: true }, { x: 120, y: 80, w: 320, h: 320, round: true }] },
   },
   {

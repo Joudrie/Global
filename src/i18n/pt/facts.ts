@@ -24,7 +24,7 @@ const part: PackPart = {
     "Albania's red flag with its black double-headed eagle was raised in Vlorë on 28 November 1912, the day the country declared independence.":
       "A bandeira vermelha da Albânia, com sua águia preta de duas cabeças, foi hasteada em Vlorë em 28 de novembro de 1912, dia em que o país declarou a independência.",
     // AD Andorra
-    "Vertical blue-yellow-red with a coat of arms in the yellow centre band.":
+    "Vertical blue-yellow-red with a coat of arms in the yellow center band.":
       "Faixas verticais azul, amarela e vermelha, com um brasão na faixa amarela central.",
     "Andorra is the only country in the world whose official language is Catalan.":
       "Andorra é o único país do mundo cujo idioma oficial é o catalão.",
@@ -39,7 +39,7 @@ const part: PackPart = {
     "The red-and-white ornament on Belarus's flag is a folk pattern designed in 1917 by Matrona Markevich, like those woven into ceremonial rushnyk towels.":
       "O ornamento vermelho e branco da bandeira da Bielorrússia é um padrão folclórico criado em 1917 por Matrona Markevich, como os que são tecidos nas toalhas cerimoniais rushnyk.",
     // BE Belgium
-    "Vertical black-yellow-red stripes. Germany's similar colours are horizontal.":
+    "Vertical black-yellow-red stripes. Germany's similar colors are horizontal.":
       "Faixas verticais preta, amarela e vermelha. A da Alemanha tem cores parecidas, mas na horizontal.",
     "Belgium's flag officially has an unusual, almost square 13:15 shape, though it is rarely made in those proportions.":
       "Oficialmente, a bandeira da Bélgica tem um formato incomum, quase quadrado, na proporção 13:15, embora raramente seja feita com essas medidas.",
@@ -54,12 +54,12 @@ const part: PackPart = {
     "The Cyrillic alphabet was created in the First Bulgarian Empire in the 9th century and is now used by about 250 million people.":
       "O alfabeto cirílico foi criado no Primeiro Império Búlgaro, no século IX, e hoje é usado por cerca de 250 milhões de pessoas.",
     // HR Croatia
-    "Horizontal red-white-blue with a distinctive red-and-white checkerboard shield in the centre.":
+    "Horizontal red-white-blue with a distinctive red-and-white checkerboard shield in the center.":
       "Faixas horizontais vermelha, branca e azul, com um marcante escudo xadrez vermelho e branco no centro.",
     "Croatia has 1,244 islands, islets and reefs along its Adriatic coast, but only about 50 of them are inhabited.":
       "A Croácia tem 1.244 ilhas, ilhotas e recifes ao longo da costa do Adriático, mas só cerca de 50 deles são habitados.",
     // CY Cyprus
-    "White flag with a copper-coloured map of the island above two crossed olive branches.":
+    "White flag with a copper-colored map of the island above two crossed olive branches.":
       "Bandeira branca com um mapa da ilha cor de cobre sobre dois ramos de oliveira cruzados.",
     "Cyprus is one of only two countries whose flag shows a map of the country. The other is Kosovo.":
       "O Chipre é um dos dois únicos países cuja bandeira mostra um mapa do próprio país. O outro é o Kosovo.",
@@ -89,7 +89,7 @@ const part: PackPart = {
     "France is the most visited country in the world, welcoming about 100 million foreign tourists a year.":
       "A França é o país mais visitado do mundo, com cerca de 100 milhões de turistas estrangeiros por ano.",
     // DE Germany
-    "Horizontal black-red-gold. Belgium's similar colours are vertical.":
+    "Horizontal black-red-gold. Belgium's similar colors are vertical.":
       "Faixas horizontais preta, vermelha e dourada. A da Bélgica tem cores parecidas, mas na vertical.",
     "Germany gave the world Gutenberg's printing press and Benz's motor car, and has more UNESCO World Heritage Sites than almost any country.":
       "A Alemanha deu ao mundo a prensa de Gutenberg e o automóvel de Benz, e tem mais sítios do Patrimônio Mundial da Unesco do que quase qualquer outro país.",
@@ -104,7 +104,7 @@ const part: PackPart = {
     "Hungarian inventors gave the world the Rubik's Cube, the modern ballpoint pen and holography.":
       "Inventores húngaros deram ao mundo o cubo mágico, a caneta esferográfica moderna e a holografia.",
     // IS Iceland
-    "Blue with a white-bordered red Nordic cross. Norway swaps the colours: red with a white-bordered blue cross.":
+    "Blue with a white-bordered red Nordic cross. Norway swaps the colors: red with a white-bordered blue cross.":
       "Azul com uma cruz nórdica vermelha de borda branca. A da Noruega inverte as cores: vermelha com uma cruz azul de borda branca.",
     "Iceland has no army and has not been at war with another country since gaining independence in 1944.":
       "A Islândia não tem exército e não esteve em guerra com nenhum outro país desde a independência, em 1944.",
@@ -114,19 +114,19 @@ const part: PackPart = {
     "Halloween owes many customs, like dressing up and going door to door, to Samhain, an ancient Gaelic festival celebrated in Ireland.":
       "O Halloween deve muitos de seus costumes, como se fantasiar e ir de porta em porta, ao Samhain, um antigo festival gaélico celebrado na Irlanda.",
     // IT Italy
-    "Vertical green-white-red. Ireland is green-white-orange. France is blue-white-red. Mexico has the same colours but with a coat of arms in the centre.":
+    "Vertical green-white-red. Ireland is green-white-orange. France is blue-white-red. Mexico has the same colors but with a coat of arms in the center.":
       "Faixas verticais verde, branca e vermelha. A da Irlanda é verde, branca e laranja; a da França, azul, branca e vermelha. A do México tem as mesmas cores, mas com um brasão no centro.",
     "Italy has more UNESCO World Heritage Sites than any other country in the world.":
       "A Itália tem mais sítios do Patrimônio Mundial da Unesco do que qualquer outro país do mundo.",
     // XK Kosovo
     "Blue field with a golden map of Kosovo and six white stars above it.":
       "Campo azul com um mapa dourado do país e seis estrelas brancas acima dele.",
-    "Kosovo declared independence in 2008 and is recognised by over 100 UN member states.":
+    "Kosovo declared independence in 2008 and is recognized by over 100 UN member states.":
       "O Kosovo declarou independência em 2008 e é reconhecido por mais de 100 estados-membros da ONU.",
     // LV Latvia
     "Horizontal dark carmine red-white-dark carmine red. One of the world's oldest flag designs, first recorded around 1279.":
       "Faixas horizontais em vermelho-carmim escuro, branco e vermelho-carmim escuro. Um dos desenhos de bandeira mais antigos do mundo, registrado pela primeira vez por volta de 1279.",
-    "Riga has the world's highest concentration of Art Nouveau buildings — about a third of all buildings in its city centre.":
+    "Riga has the world's highest concentration of Art Nouveau buildings — about a third of all buildings in its city center.":
       "Riga tem a maior concentração de prédios art nouveau do mundo: cerca de um terço de todos os prédios do centro da cidade.",
     // LI Liechtenstein
     "Horizontal blue-red with a small gold crown in the upper left.":
@@ -134,7 +134,7 @@ const part: PackPart = {
     "Liechtenstein is one of only two doubly landlocked countries, surrounded entirely by landlocked countries. The other is Uzbekistan.":
       "Liechtenstein é um dos dois únicos países duplamente sem saída para o mar, cercados apenas por países que também não têm litoral. O outro é o Uzbequistão.",
     // LT Lithuania
-    "Horizontal yellow-green-red — the only flag in Europe with these three colours in this order.":
+    "Horizontal yellow-green-red — the only flag in Europe with these three colors in this order.":
       "Faixas horizontais amarela, verde e vermelha: a única bandeira da Europa com essas três cores nessa ordem.",
     "Lithuania was the last country in Europe to officially adopt Christianity, in 1387.":
       "A Lituânia foi o último país da Europa a adotar oficialmente o cristianismo, em 1387.",
@@ -149,7 +149,7 @@ const part: PackPart = {
     "Malta is one of the world's smallest and most densely populated countries.":
       "Malta é um dos menores países do mundo e um dos mais densamente povoados.",
     // MD Moldova
-    "Like Romania (blue-yellow-red) but has an eagle with a shield in the centre yellow stripe.":
+    "Like Romania (blue-yellow-red) but has an eagle with a shield in the center yellow stripe.":
       "Como a da Romênia (azul, amarela e vermelha), mas com uma águia com um escudo na faixa amarela central.",
     "Moldova's Mileștii Mici cellars hold the world's largest wine collection, about 1.5 million bottles, according to Guinness World Records.":
       "As adegas de Mileștii Mici, na Moldávia, guardam a maior coleção de vinhos do mundo, cerca de 1,5 milhão de garrafas, segundo o Guinness World Records.",
@@ -159,7 +159,7 @@ const part: PackPart = {
     "Monaco has no income tax, making it a magnet for the world's wealthiest people.":
       "Mônaco não cobra imposto de renda, o que atrai as pessoas mais ricas do mundo como um ímã.",
     // ME Montenegro
-    "Gold-bordered red field with a golden eagle and coat of arms in the centre.":
+    "Gold-bordered red field with a golden eagle and coat of arms in the center.":
       "Campo vermelho com borda dourada e uma águia dourada com brasão no centro.",
     "Montenegro means \"Black Mountain\" in Venetian, a translation of its local name, Crna Gora, after the dark forests of Mount Lovćen.":
       "Montenegro significa “Montanha Negra” em vêneto, uma tradução do nome local, Crna Gora, por causa das florestas escuras do monte Lovćen.",
@@ -169,12 +169,12 @@ const part: PackPart = {
     "The Netherlands has more bicycles than people — over 23 million bikes for about 18 million residents.":
       "Os Países Baixos têm mais bicicletas que habitantes: mais de 23 milhões de bicicletas para cerca de 18 milhões de pessoas.",
     // MK North Macedonia
-    "Red field with a golden sun with eight rays emanating from the centre.":
+    "Red field with a golden sun with eight rays emanating from the center.":
       "Campo vermelho com um sol dourado de oito raios que partem do centro.",
     "Mother Teresa was born in Skopje, now the capital of North Macedonia, in 1910.":
       "Madre Teresa de Calcutá nasceu em 1910 em Skopje, hoje capital da Macedônia do Norte.",
     // NO Norway
-    "Red with a white-bordered blue Nordic cross offset left. Iceland swaps the colours: blue with a white-bordered red cross.":
+    "Red with a white-bordered blue Nordic cross offset left. Iceland swaps the colors: blue with a white-bordered red cross.":
       "Vermelha com uma cruz nórdica azul de borda branca, deslocada para a esquerda. A da Islândia inverte as cores: azul com uma cruz vermelha de borda branca.",
     "Norway's sovereign wealth fund is the largest in the world, worth more than $2 trillion.":
       "O fundo soberano da Noruega é o maior do mundo, com mais de US$\u00a02 trilhões.",
@@ -184,7 +184,7 @@ const part: PackPart = {
     "Poland has the largest population of storks in Europe — about 25% of the world's white storks.":
       "A Polônia tem a maior população de cegonhas da Europa: cerca de 25% das cegonhas-brancas do mundo.",
     // PT Portugal
-    "Vertical green-red with a complex coat of arms straddling the two colour sections.":
+    "Vertical green-red with a complex coat of arms straddling the two color sections.":
       "Faixas verticais verde e vermelha, com um brasão complexo sobre a divisão entre as duas cores.",
     "Portugal's borders have barely changed since the Treaty of Alcañices in 1297, making them among the oldest in Europe.":
       "As fronteiras de Portugal quase não mudaram desde o Tratado de Alcanizes, de 1297, o que as coloca entre as mais antigas da Europa.",
@@ -199,7 +199,7 @@ const part: PackPart = {
     "Russia is the largest country in the world, spanning 11 time zones.":
       "A Rússia é o maior país do mundo e se estende por 11 fusos horários.",
     // SM San Marino
-    "Horizontal white-over-light blue with a coat of arms in the centre.":
+    "Horizontal white-over-light blue with a coat of arms in the center.":
       "Branco em cima e azul-claro embaixo, com um brasão no centro.",
     "San Marino claims to be the world's oldest republic, founded in 301 AD.":
       "San Marino afirma ser a república mais antiga do mundo, fundada em 301 d.C.",
@@ -234,7 +234,7 @@ const part: PackPart = {
     "Switzerland has been neutral in international armed conflicts since 1815.":
       "A Suíça é neutra nos conflitos armados internacionais desde 1815.",
     // UA Ukraine
-    "Horizontal blue-over-yellow — the only European flag with exactly this simple two-colour horizontal split.":
+    "Horizontal blue-over-yellow — the only European flag with exactly this simple two-color horizontal split.":
       "Azul em cima e amarelo embaixo: a única bandeira europeia com essa divisão horizontal simples em duas cores.",
     "Ukraine has the largest territory of any country located entirely within Europe.":
       "A Ucrânia tem o maior território entre os países que ficam inteiramente na Europa.",
@@ -246,17 +246,17 @@ const part: PackPart = {
     // VA Vatican City
     "Vertical yellow-white with the papal tiara and crossed keys emblem on the white half.":
       "Faixas verticais amarela e branca, com o emblema da tiara papal e das chaves cruzadas na metade branca.",
-    "Vatican City is the world's smallest internationally recognised state at just 0.44 km².":
+    "Vatican City is the world's smallest internationally recognized state at just 0.44 km².":
       "A Cidade do Vaticano é o menor estado reconhecido internacionalmente do mundo, com apenas 0,44 km².",
 
     // ── Africa ──────────────────────────────────────────────────────
     // DZ Algeria
-    "Green-white vertical with a red crescent and star in the centre.":
+    "Green-white vertical with a red crescent and star in the center.":
       "Faixas verticais verde e branca, com um crescente e uma estrela vermelhos no centro.",
     "Algeria is the largest country in Africa and the Arab world by total area.":
       "A Argélia é o maior país da África e do mundo árabe em área total.",
     // AO Angola
-    "Horizontal red-over-black with a yellow machete, star, and half-gear wheel in the centre.":
+    "Horizontal red-over-black with a yellow machete, star, and half-gear wheel in the center.":
       "Vermelho em cima e preto embaixo, com um facão, uma estrela e meia roda dentada amarelos no centro.",
     "The machete and half cogwheel on Angola's flag stand for the country's farmers and industrial workers.":
       "O facão e a meia roda dentada da bandeira de Angola representam os camponeses e os operários do país.",
@@ -271,17 +271,17 @@ const part: PackPart = {
     "Botswana transformed from one of the poorest countries to a middle-income nation in just one generation through diamond revenues.":
       "Graças à renda dos diamantes, Botsuana deixou de ser um dos países mais pobres do mundo e virou um país de renda média em apenas uma geração.",
     // BF Burkina Faso
-    "Horizontal red-over-green with a yellow five-pointed star in the centre.":
+    "Horizontal red-over-green with a yellow five-pointed star in the center.":
       "Vermelho em cima e verde embaixo, com uma estrela amarela de cinco pontas no centro.",
     "Burkina Faso means \"Land of Incorruptible People\" in the Mossi and Dioula languages.":
       "Burquina Faso significa “terra das pessoas incorruptíveis” nas línguas mossi e diúla.",
     // BI Burundi
-    "Red-white-green divided diagonally by a white saltire, with three green-edged red stars on a white disc in the centre.":
+    "Red-white-green divided diagonally by a white saltire, with three green-edged red stars on a white disc in the center.":
       "Triângulos vermelhos e verdes separados por uma cruz de Santo André branca, com três estrelas vermelhas de borda verde sobre um disco branco no centro.",
     "Burundi's ritual dance of the royal drum has been on UNESCO's list of the Intangible Cultural Heritage of Humanity since 2014.":
       "A dança ritual do tambor real de Burundi está na lista do Patrimônio Cultural Imaterial da Humanidade da Unesco desde 2014.",
     // CM Cameroon
-    "Vertical green-red-yellow with a single yellow star in the red centre.":
+    "Vertical green-red-yellow with a single yellow star in the red center.":
       "Faixas verticais verde, vermelha e amarela, com uma única estrela amarela na faixa vermelha central.",
     "Cameroon is often called \"Africa in miniature\" because it contains nearly every major climate zone found in Africa.":
       "Muitos chamam Camarões de “África em miniatura”, porque o país reúne quase todas as grandes zonas climáticas da África.",
@@ -308,7 +308,7 @@ const part: PackPart = {
     // CG Republic of the Congo
     "Diagonal green-yellow-red stripes from lower left to upper right.":
       "Dividida na diagonal em verde, amarelo e vermelho, do canto inferior esquerdo ao superior direito.",
-    "The Republic of the Congo has one of the highest urbanisation rates in sub-Saharan Africa.":
+    "The Republic of the Congo has one of the highest urbanization rates in sub-Saharan Africa.":
       "A República do Congo tem uma das maiores taxas de urbanização da África Subsaariana.",
     // CD DR Congo
     "Blue with a diagonal red stripe edged in yellow and a yellow star in the upper left.":
@@ -326,7 +326,7 @@ const part: PackPart = {
     "Djibouti hosts more foreign military bases than almost any other country, due to its strategic location.":
       "Por sua localização estratégica, o Djibuti abriga mais bases militares estrangeiras do que quase qualquer outro país.",
     // EG Egypt
-    "Horizontal red-white-black with the Eagle of Saladin in the centre white stripe.":
+    "Horizontal red-white-black with the Eagle of Saladin in the center white stripe.":
       "Faixas horizontais vermelha, branca e preta, com a Águia de Saladino na faixa branca central.",
     "Egypt is home to the only surviving wonder of the ancient world — the Great Pyramid of Giza.":
       "O Egito abriga a única maravilha do mundo antigo que ainda está de pé: a Grande Pirâmide de Gizé.",
@@ -341,12 +341,12 @@ const part: PackPart = {
     "Eritrea gained independence from Ethiopia in 1993 after a 30-year war — one of Africa's longest.":
       "A Eritreia se tornou independente da Etiópia em 1993, depois de uma guerra de 30 anos, uma das mais longas da África.",
     // SZ Eswatini
-    "Horizontal blue-yellow-red-yellow-blue with a black-and-white oxhide shield and spears in the centre.":
+    "Horizontal blue-yellow-red-yellow-blue with a black-and-white oxhide shield and spears in the center.":
       "Faixas horizontais azul, amarela, vermelha, amarela e azul, com um escudo de couro de boi preto e branco e lanças no centro.",
     "Eswatini (formerly Swaziland) is one of the last absolute monarchies in the world.":
       "Essuatíni (antiga Suazilândia) é uma das últimas monarquias absolutas do mundo.",
     // ET Ethiopia
-    "Horizontal green-yellow-red with a blue disc and yellow star in the centre.":
+    "Horizontal green-yellow-red with a blue disc and yellow star in the center.":
       "Faixas horizontais verde, amarela e vermelha, com um disco azul e uma estrela amarela no centro.",
     "Ethiopia beat Italy at the Battle of Adwa in 1896, and its green, yellow and red were adopted by many newly independent African nations.":
       "A Etiópia derrotou a Itália na Batalha de Adwa, em 1896, e suas cores, verde, amarelo e vermelho, foram adotadas por muitas nações africanas recém-independentes.",
@@ -361,14 +361,14 @@ const part: PackPart = {
     "The Gambia is the smallest country in mainland Africa, a thin sliver of land surrounding the Gambia River.":
       "A Gâmbia é o menor país da África continental, uma estreita faixa de terra em torno do rio Gâmbia.",
     // GH Ghana
-    "Horizontal red-gold-green with a single black star in the centre gold stripe.":
+    "Horizontal red-gold-green with a single black star in the center gold stripe.":
       "Faixas horizontais vermelha, dourada e verde, com uma única estrela preta na faixa dourada central.",
     "Ghana was the first sub-Saharan African country to gain independence, in 1957.":
       "Gana foi o primeiro país da África Subsaariana a conquistar a independência, em 1957.",
     // GN Guinea
-    "Vertical red-yellow-green — the same colours as Mali but in reverse order.":
+    "Vertical red-yellow-green — the same colors as Mali but in reverse order.":
       "Faixas verticais vermelha, amarela e verde: as mesmas cores do Mali, mas em ordem inversa.",
-    "Guinea holds the world's largest reserves of bauxite, the ore used to make aluminium.":
+    "Guinea holds the world's largest reserves of bauxite, the ore used to make aluminum.":
       "A Guiné tem as maiores reservas de bauxita do mundo, o minério usado para fazer alumínio.",
     // GW Guinea-Bissau
     "Vertical red stripe with a black star on the left; horizontal yellow-green on the right.":
@@ -376,12 +376,12 @@ const part: PackPart = {
     "Guinea-Bissau's Bijagós Archipelago has about 88 islands and islets, but only 20 are inhabited all year.":
       "O Arquipélago dos Bijagós, na Guiné-Bissau, tem cerca de 88 ilhas e ilhotas, mas só 20 são habitadas o ano todo.",
     // KE Kenya
-    "Horizontal black-red-green with thin white borders, and a Maasai shield and spears in the centre.":
+    "Horizontal black-red-green with thin white borders, and a Maasai shield and spears in the center.":
       "Faixas horizontais preta, vermelha e verde com finas bordas brancas, e um escudo massai com lanças no centro.",
     "Kenya is home to the Great Rift Valley, one of the most geologically significant places on Earth.":
       "O Quênia abriga o Grande Vale do Rift, um dos lugares geologicamente mais importantes da Terra.",
     // LS Lesotho
-    "Horizontal blue-white-green with a black conical straw hat (mokorotlo) in the centre.":
+    "Horizontal blue-white-green with a black conical straw hat (mokorotlo) in the center.":
       "Faixas horizontais azul, branca e verde, com um chapéu cônico de palha preto (mokorotlo) no centro.",
     "Lesotho is one of only three countries in the world that is completely surrounded by one other country (South Africa).":
       "O Lesoto é um dos três únicos países do mundo totalmente cercados por um único outro país (a África do Sul).",
@@ -391,7 +391,7 @@ const part: PackPart = {
     "Liberia was founded in 1822 as a home for freed African Americans and in 1847 became Africa's first independent republic.":
       "A Libéria foi fundada em 1822 como lar para afro-americanos libertos e, em 1847, se tornou a primeira república independente da África.",
     // LY Libya
-    "Horizontal red-black-green with a white crescent and star in the centre.":
+    "Horizontal red-black-green with a white crescent and star in the center.":
       "Faixas horizontais vermelha, preta e verde, com um crescente e uma estrela brancos no centro.",
     "Libya has the largest proven oil reserves in Africa.":
       "A Líbia tem as maiores reservas comprovadas de petróleo da África.",
@@ -401,19 +401,19 @@ const part: PackPart = {
     "Madagascar is the world's fourth-largest island and home to species found nowhere else on Earth.":
       "Madagascar é a quarta maior ilha do mundo e abriga espécies que não existem em nenhum outro lugar da Terra.",
     // MW Malawi
-    "Horizontal black-red-green with a rising red sun in the centre of the black stripe.":
+    "Horizontal black-red-green with a rising red sun in the center of the black stripe.":
       "Faixas horizontais preta, vermelha e verde, com um sol nascente vermelho no centro da faixa preta.",
     "Malawi is nicknamed \"the Warm Heart of Africa\" for the friendliness of its people.":
       "O Malaui tem o apelido de “coração caloroso da África” pela simpatia de seu povo.",
     // ML Mali
     "Vertical green-yellow-red with no symbol. Senegal has a green star; Guinea reverses the order.":
       "Faixas verticais verde, amarela e vermelha, sem símbolo. A do Senegal tem uma estrela verde; a da Guiné inverte a ordem.",
-    "Timbuktu, a city in Mali, was once one of the wealthiest cities in the world and a major Islamic scholarship centre.":
+    "Timbuktu, a city in Mali, was once one of the wealthiest cities in the world and a major Islamic scholarship center.":
       "Tombuctu, uma cidade do Mali, já foi uma das cidades mais ricas do mundo e um grande centro de estudos islâmicos.",
     // MR Mauritania
     "Green with a yellow crescent and star, and horizontal red stripes top and bottom.":
       "Verde com um crescente e uma estrela amarelos, e faixas horizontais vermelhas em cima e embaixo.",
-    "Mauritania was the last country in the world to officially abolish slavery, in 1981 (criminalised in 2007).":
+    "Mauritania was the last country in the world to officially abolish slavery, in 1981 (criminalized in 2007).":
       "A Mauritânia foi o último país do mundo a abolir oficialmente a escravidão, em 1981 (e só a tornou crime em 2007).",
     // MU Mauritius
     "Horizontal red-blue-yellow-green stripes — four equal bands.":
@@ -421,7 +421,7 @@ const part: PackPart = {
     "Mauritius is famous as the home of the now-extinct dodo bird.":
       "A fama de Maurício vem do dodô, uma ave hoje extinta que vivia na ilha.",
     // MA Morocco
-    "Red with a green five-pointed star (the Seal of Solomon) in the centre.":
+    "Red with a green five-pointed star (the Seal of Solomon) in the center.":
       "Vermelha com uma estrela verde de cinco pontas (o Selo de Salomão) no centro.",
     "Morocco's University of al-Qarawiyyin, founded in Fez in 859, is listed by UNESCO and Guinness as the world's oldest continually operating university.":
       "A Universidade de al-Qarawiyyin, no Marrocos, fundada em Fez em 859, é apontada pela Unesco e pelo Guinness como a universidade mais antiga do mundo em funcionamento contínuo.",
@@ -433,15 +433,15 @@ const part: PackPart = {
     // NA Namibia
     "Diagonal red-white stripe from lower left to upper right; blue in upper left, green in lower right, with a yellow sun.":
       "Faixa diagonal vermelha com bordas brancas, do canto inferior esquerdo ao superior direito; azul no canto superior esquerdo, verde no inferior direito e um sol amarelo.",
-    "Namibia is one of the most sparsely populated countries in the world, with fewer than four people per square kilometre.":
+    "Namibia is one of the most sparsely populated countries in the world, with fewer than four people per square kilometer.":
       "A Namíbia é um dos países menos povoados do mundo, com menos de quatro pessoas por quilômetro quadrado.",
     // NE Niger
-    "Horizontal orange-white-green with an orange circle in the centre white stripe.":
+    "Horizontal orange-white-green with an orange circle in the center white stripe.":
       "Faixas horizontais laranja, branca e verde, com um círculo laranja na faixa branca central.",
     "Niger is the largest country in West Africa and one of the hottest countries on Earth.":
       "O Níger é o maior país da África Ocidental e um dos mais quentes da Terra.",
     // NG Nigeria
-    "Two vertical green stripes flanking a white centre — no symbol, no other colours.":
+    "Two vertical green stripes flanking a white center — no symbol, no other colors.":
       "Duas faixas verticais verdes dos lados de uma faixa branca central: sem símbolo e sem outras cores.",
     "Nigeria is Africa's most populous country and home to more than 500 distinct languages.":
       "A Nigéria é o país mais populoso da África, e lá se falam mais de 500 línguas diferentes.",
@@ -456,7 +456,7 @@ const part: PackPart = {
     "São Tomé and Príncipe is Africa's second-smallest country, and by 1905 it was the world's largest producer of cocoa.":
       "São Tomé e Príncipe é o segundo menor país da África e, em 1905, já era o maior produtor de cacau do mundo.",
     // SN Senegal
-    "Vertical green-yellow-red with a green star in the yellow centre band.":
+    "Vertical green-yellow-red with a green star in the yellow center band.":
       "Faixas verticais verde, amarela e vermelha, com uma estrela verde na faixa amarela central.",
     "Dakar, Senegal's capital, was the finish line of the famous Paris-Dakar Rally for nearly 30 years.":
       "Dacar, a capital do Senegal, foi a linha de chegada do famoso Rali Paris-Dakar por quase 30 anos.",
@@ -468,10 +468,10 @@ const part: PackPart = {
     // SL Sierra Leone
     "Horizontal green-white-blue stripes — simple, no symbol.":
       "Faixas horizontais verde, branca e azul: simples, sem símbolo.",
-    "Freetown, Sierra Leone's capital, has the largest natural harbour in Africa.":
+    "Freetown, Sierra Leone's capital, has the largest natural harbor in Africa.":
       "Freetown, a capital de Serra Leoa, tem o maior porto natural da África.",
     // SO Somalia
-    "Light blue field with a white five-pointed star in the centre.":
+    "Light blue field with a white five-pointed star in the center.":
       "Campo azul-claro com uma estrela branca de cinco pontas no centro.",
     "The Somali coastline is the longest on the African mainland at about 3,333 km.":
       "O litoral da Somália é o mais longo da África continental, com cerca de 3.333 km.",
@@ -483,7 +483,7 @@ const part: PackPart = {
     // SS South Sudan
     "Horizontal black-red-green with white borders and a blue triangle at the hoist containing a yellow star.":
       "Faixas horizontais preta, vermelha e verde com bordas brancas, e um triângulo azul junto ao mastro com uma estrela amarela.",
-    "South Sudan is the world's newest internationally recognised country, having gained independence in 2011.":
+    "South Sudan is the world's newest internationally recognized country, having gained independence in 2011.":
       "O Sudão do Sul é o país reconhecido internacionalmente mais novo do mundo: conquistou a independência em 2011.",
     // SD Sudan
     "Horizontal red-white-black with a green triangle at the hoist.":
@@ -493,7 +493,7 @@ const part: PackPart = {
     // TZ Tanzania
     "Diagonal black stripe with yellow borders going from lower left to upper right; green top left, blue bottom right.":
       "Faixa diagonal preta com bordas amarelas, do canto inferior esquerdo ao superior direito; verde no canto superior esquerdo e azul no inferior direito.",
-    "Tanzania is home to Mount Kilimanjaro, the highest peak in Africa at 5,895 metres.":
+    "Tanzania is home to Mount Kilimanjaro, the highest peak in Africa at 5,895 meters.":
       "A Tanzânia abriga o Kilimanjaro, o pico mais alto da África, com 5.895 metros.",
     // TG Togo
     "Five horizontal stripes (green-yellow alternating) with a red canton and white star.":
@@ -506,7 +506,7 @@ const part: PackPart = {
     "Luke Skywalker's home planet Tatooine is named after Tataouine in Tunisia, and his family's home was filmed in Matmata.":
       "Tatooine, o planeta natal de Luke Skywalker, tem o nome inspirado em Tataouine, na Tunísia, e a casa da família dele foi filmada em Matmata.",
     // UG Uganda
-    "Six horizontal stripes (black-yellow-red repeating) with a white circle containing a grey crowned crane.":
+    "Six horizontal stripes (black-yellow-red repeating) with a white circle containing a gray crowned crane.":
       "Seis faixas horizontais (preta, amarela e vermelha, duas vezes) com um círculo branco que contém um grou-coroado cinza.",
     "Uganda's Bwindi Impenetrable Forest is home to almost half of the world's mountain gorillas.":
       "A Floresta Impenetrável de Bwindi, em Uganda, abriga quase metade dos gorilas-das-montanhas do mundo.",
@@ -523,9 +523,9 @@ const part: PackPart = {
 
     // ── Asia ────────────────────────────────────────────────────────
     // AF Afghanistan
-    "Black-red-green vertical stripes with the Shahada and mosque emblem in the centre.":
+    "Black-red-green vertical stripes with the Shahada and mosque emblem in the center.":
       "Faixas verticais preta, vermelha e verde, com o emblema da shahada e da mesquita no centro.",
-    "Afghanistan has been a crossroads of civilisations for millennia, and caves at Bamiyan hold the oldest known oil paintings, from the 7th century.":
+    "Afghanistan has been a crossroads of civilizations for millennia, and caves at Bamiyan hold the oldest known oil paintings, from the 7th century.":
       "O Afeganistão é há milênios uma encruzilhada de civilizações, e as cavernas de Bamiyan guardam as pinturas a óleo mais antigas que se conhecem, do século VII.",
     // AM Armenia
     "Horizontal red-blue-orange stripes.":
@@ -543,24 +543,24 @@ const part: PackPart = {
     "Bangladesh is home to the Sundarbans, the world's largest mangrove forest, shared with India.":
       "Bangladesh abriga os Sundarbans, o maior manguezal do mundo, que divide com a Índia.",
     // BT Bhutan
-    "Diagonally split yellow and orange with a white dragon (Druk) in the centre.":
+    "Diagonally split yellow and orange with a white dragon (Druk) in the center.":
       "Dividida na diagonal em amarelo e laranja, com um dragão branco (Druk) no centro.",
     "Bhutan measures its progress by Gross National Happiness, which its king declared in the 1970s to be \"more important than Gross National Product\".":
       "O Butão mede seu progresso pela Felicidade Interna Bruta, que o rei declarou nos anos 1970 ser “mais importante que o Produto Nacional Bruto”.",
     // BN Brunei
-    "Yellow with black and white diagonal stripes and the Brunei coat of arms in the centre.":
+    "Yellow with black and white diagonal stripes and the Brunei coat of arms in the center.":
       "Amarela com faixas diagonais preta e branca e o brasão nacional no centro.",
     "Brunei's sultan is one of the wealthiest individuals in the world, with a 1,788-room palace.":
       "O sultão de Brunei é uma das pessoas mais ricas do mundo e tem um palácio com 1.788 cômodos.",
     // KH Cambodia
-    "Horizontal blue-red-blue with an image of Angkor Wat in the centre.":
+    "Horizontal blue-red-blue with an image of Angkor Wat in the center.":
       "Faixas horizontais azul, vermelha e azul, com uma imagem de Angkor Wat no centro.",
     "Cambodia is home to Angkor Wat, the world's largest religious monument.":
       "O Camboja abriga Angkor Wat, o maior monumento religioso do mundo.",
     // CN China
     "Red with one large yellow star and four smaller yellow stars in the upper left.":
       "Vermelha com uma grande estrela amarela e quatro estrelas amarelas menores no canto superior esquerdo.",
-    "China is one of the world's oldest continuous civilisations, with written records going back more than 3,000 years.":
+    "China is one of the world's oldest continuous civilizations, with written records going back more than 3,000 years.":
       "A China é uma das civilizações contínuas mais antigas do mundo, com registros escritos de mais de 3 mil anos.",
     // GE Georgia
     "White with a large red cross and four smaller red crosses in each quadrant (Five Cross Flag).":
@@ -578,22 +578,22 @@ const part: PackPart = {
     "Indonesia is the world's largest archipelago, comprising over 17,000 islands.":
       "A Indonésia é o maior arquipélago do mundo, com mais de 17 mil ilhas.",
     // JP Japan
-    "White with a red disc (Hinomaru) in the exact centre. Bangladesh is green with its red disc set slightly left of centre.":
+    "White with a red disc (Hinomaru) in the exact center. Bangladesh is green with its red disc set slightly left of center.":
       "Branca com um disco vermelho (Hinomaru) bem no centro. A de Bangladesh é verde, com o disco vermelho um pouco à esquerda do centro.",
     "Japan's Kongō Gumi, a temple builder founded in 578 AD, is often called the world's oldest company.":
       "A japonesa Kongō Gumi, construtora de templos fundada em 578 d.C., costuma ser chamada de empresa mais antiga do mundo.",
     // KZ Kazakhstan
-    "Light blue with a yellow sun and soaring eagle in the centre, and a decorative yellow ornament running down the hoist.":
+    "Light blue with a yellow sun and soaring eagle in the center, and a decorative yellow ornament running down the hoist.":
       "Azul-claro com um sol e uma águia em voo amarelos no centro, e um ornamento decorativo amarelo descendo junto ao mastro.",
     "Kazakhstan is the world's largest landlocked country and the ninth-largest country overall.":
       "O Cazaquistão é o maior país sem saída para o mar do mundo e o nono maior país em área.",
     // KG Kyrgyzstan
-    "Red with a yellow sun containing a stylised yurt top-opening design.":
+    "Red with a yellow sun containing a stylized yurt top-opening design.":
       "Vermelha com um sol amarelo que contém o desenho estilizado da abertura do teto de uma iurta.",
     "Kyrgyzstan is home to one of the world's largest walnut forests.":
       "O Quirguistão abriga uma das maiores florestas de nogueiras do mundo.",
     // LA Laos
-    "Horizontal red-blue-red with a white circle in the blue centre stripe.":
+    "Horizontal red-blue-red with a white circle in the blue center stripe.":
       "Faixas horizontais vermelha, azul e vermelha, com um círculo branco na faixa azul central.",
     "Laos is the most heavily bombed country per person in history: the US dropped over 2 million tons of bombs on it from 1964 to 1973.":
       "O Laos é o país mais bombardeado por habitante da história: os Estados Unidos lançaram mais de 2 milhões de toneladas de bombas sobre ele entre 1964 e 1973.",
@@ -603,9 +603,9 @@ const part: PackPart = {
     "The 14 stripes and 14-pointed star on Malaysia's flag stand for its 13 states and the federal territories.":
       "As 14 listras e a estrela de 14 pontas da bandeira da Malásia representam seus 13 estados e os territórios federais.",
     // MV Maldives
-    "Red border, green centre rectangle, white crescent.":
+    "Red border, green center rectangle, white crescent.":
       "Borda vermelha, retângulo verde no centro, crescente branco.",
-    "The Maldives is the world's lowest-lying country, about 1.5 metres above sea level on average, and one of the most at risk from rising seas.":
+    "The Maldives is the world's lowest-lying country, about 1.5 meters above sea level on average, and one of the most at risk from rising seas.":
       "As Maldivas são o país mais baixo do mundo, com altitude média de cerca de um metro e meio, e um dos mais ameaçados pela elevação do nível do mar.",
     // MN Mongolia
     "Vertical red-blue-red with a golden Soyombo symbol on the left red stripe.":
@@ -613,7 +613,7 @@ const part: PackPart = {
     "Mongolia has the lowest population density of any country in the world.":
       "A Mongólia tem a menor densidade populacional de todos os países do mundo.",
     // MM Myanmar
-    "Horizontal yellow-green-red with a large white five-pointed star in the centre.":
+    "Horizontal yellow-green-red with a large white five-pointed star in the center.":
       "Faixas horizontais amarela, verde e vermelha, com uma grande estrela branca de cinco pontas no centro.",
     "Myanmar produces more than 70% of the world's high-quality jadeite jade.":
       "Mianmar produz mais de 70% do jade jadeíta de alta qualidade do mundo.",
@@ -630,7 +630,7 @@ const part: PackPart = {
     // PK Pakistan
     "Dark green with a white vertical stripe at the hoist and a white crescent and star.":
       "Verde-escuro com uma faixa vertical branca junto ao mastro e um crescente e uma estrela brancos.",
-    "Pakistan is home to five of the world's fourteen 8,000-metre peaks.":
+    "Pakistan is home to five of the world's fourteen 8,000-meter peaks.":
       "O Paquistão abriga cinco dos 14 picos com mais de 8 mil metros do mundo.",
     // PH Philippines
     "Horizontal blue-over-red with a white equilateral triangle at the hoist containing a sun and three stars.":
@@ -658,14 +658,14 @@ const part: PackPart = {
     "Taiwan, officially the Republic of China, produces the majority of the world's most advanced semiconductors; Taipei 101 was the world's tallest building from 2004 to 2010.":
       "Taiwan, oficialmente República da China, produz a maioria dos semicondutores mais avançados do mundo; o Taipei 101 foi o prédio mais alto do mundo de 2004 a 2010.",
     // TJ Tajikistan
-    "Horizontal red-white-green with a gold crown and seven stars in the centre white stripe.":
+    "Horizontal red-white-green with a gold crown and seven stars in the center white stripe.":
       "Faixas horizontais vermelha, branca e verde, com uma coroa dourada e sete estrelas na faixa branca central.",
     "Mountains cover more than 90% of Tajikistan, and its Pamirs are known as the \"Roof of the World\".":
       "As montanhas cobrem mais de 90% do Tadjiquistão, e seu Pamir é conhecido como o “Teto do Mundo”.",
     // TH Thailand
-    "Horizontal red-white-blue-white-red — the blue centre stripe is twice the width of the others.":
+    "Horizontal red-white-blue-white-red — the blue center stripe is twice the width of the others.":
       "Faixas horizontais vermelha, branca, azul, branca e vermelha: a azul central tem o dobro da largura das outras.",
-    "Thailand is one of the world's biggest rice exporters and the only South-East Asian country never colonised by a European power.":
+    "Thailand is one of the world's biggest rice exporters and the only South-East Asian country never colonized by a European power.":
       "A Tailândia é um dos maiores exportadores de arroz do mundo e o único país do Sudeste Asiático que nunca foi colonizado por uma potência europeia.",
     // TL Timor-Leste
     "Black triangle at hoist with a white star, red field, yellow triangle behind the black.":
@@ -683,7 +683,7 @@ const part: PackPart = {
     "Uzbekistan's Muruntau, in the Kyzylkum Desert, is one of the largest open-pit gold mines in the world.":
       "Muruntau, no deserto de Kyzylkum, no Uzbequistão, é uma das maiores minas de ouro a céu aberto do mundo.",
     // VN Vietnam
-    "Solid red with ONE large five-pointed yellow star in the centre. China has FIVE stars in the upper left.":
+    "Solid red with ONE large five-pointed yellow star in the center. China has FIVE stars in the upper left.":
       "Toda vermelha, com UMA grande estrela amarela de cinco pontas no centro. A da China tem CINCO estrelas no canto superior esquerdo.",
     "Vietnam is one of the world's largest exporters of coffee, second only to Brazil.":
       "O Vietnã é um dos maiores exportadores de café do mundo, atrás apenas do Brasil.",
@@ -702,12 +702,12 @@ const part: PackPart = {
     // IQ Iraq
     "Horizontal red-white-black with the Takbir written in Arabic in the white stripe.":
       "Faixas horizontais vermelha, branca e preta, com o takbir escrito em árabe na faixa branca.",
-    "Iraq (Mesopotamia) is called the cradle of civilisation: some of the earliest known writing, law codes and wheels come from there.":
+    "Iraq (Mesopotamia) is called the cradle of civilization: some of the earliest known writing, law codes and wheels come from there.":
       "O Iraque (Mesopotâmia) é chamado de berço da civilização: de lá vêm alguns dos registros escritos, códigos de leis e rodas mais antigos que se conhecem.",
     // IL Israel
-    "White with two horizontal blue stripes and a blue Star of David in the centre.":
+    "White with two horizontal blue stripes and a blue Star of David in the center.":
       "Branca com duas faixas horizontais azuis e uma estrela de Davi azul no centro.",
-    "The blue stripes on Israel's flag are modelled on the tallit, the Jewish prayer shawl.":
+    "The blue stripes on Israel's flag are modeled on the tallit, the Jewish prayer shawl.":
       "As faixas azuis da bandeira de Israel foram inspiradas no talit, o xale de oração judaico.",
     // JO Jordan
     "Horizontal black-white-green with a red triangle at the hoist containing a white seven-pointed star.":
@@ -720,7 +720,7 @@ const part: PackPart = {
     "Kuwait adopted a constitution in 1962 and elected a parliament in 1963, the first Arab Gulf monarchy to do so.":
       "O Kuwait adotou uma constituição em 1962 e elegeu um parlamento em 1963: foi a primeira monarquia árabe do Golfo a fazer isso.",
     // LB Lebanon
-    "Horizontal red-white-red with a green cedar tree in the white centre.":
+    "Horizontal red-white-red with a green cedar tree in the white center.":
       "Faixas horizontais vermelha, branca e vermelha, com um cedro verde no centro branco.",
     "Lebanon's flag is one of the few national flags with a tree on it: the Lebanese cedar, which grows in the country's mountains.":
       "A bandeira do Líbano é uma das poucas bandeiras nacionais com uma árvore: o cedro-do-líbano, que cresce nas montanhas do país.",
@@ -732,7 +732,7 @@ const part: PackPart = {
     // PS Palestine
     "Horizontal black-white-green with a red triangle at the hoist — similar to Jordan but no star.":
       "Faixas horizontais preta, branca e verde, com um triângulo vermelho junto ao mastro: parecida com a da Jordânia, mas sem estrela.",
-    "Palestine is recognised as a state by more than 150 of the 193 UN member states.":
+    "Palestine is recognized as a state by more than 150 of the 193 UN member states.":
       "A Palestina é reconhecida como estado por mais de 150 dos 193 estados-membros da ONU.",
     // QA Qatar
     "Maroon (not red) with a serrated white stripe on the left. Bahrain is red, not maroon.":
@@ -757,7 +757,7 @@ const part: PackPart = {
     // AE UAE
     "Horizontal green-white-black with a vertical red stripe at the hoist.":
       "Faixas horizontais verde, branca e preta, com uma faixa vertical vermelha junto ao mastro.",
-    "The UAE is home to the world's tallest building, the Burj Khalifa, at 828 metres.":
+    "The UAE is home to the world's tallest building, the Burj Khalifa, at 828 meters.":
       "Os Emirados Árabes Unidos abrigam o prédio mais alto do mundo, o Burj Khalifa, com 828 metros.",
     // YE Yemen
     "Simple horizontal red-white-black stripes, no symbol. Similar to Egypt and Iraq but with NO emblem.":
@@ -772,7 +772,7 @@ const part: PackPart = {
     "Antigua has 365 beaches — one for every day of the year, according to local legend.":
       "Antígua tem 365 praias, uma para cada dia do ano, segundo a lenda local.",
     // AR Argentina
-    "Horizontal light blue-white-light blue with a yellow Sun of May in the centre.":
+    "Horizontal light blue-white-light blue with a yellow Sun of May in the center.":
       "Faixas horizontais azul-claro, branca e azul-claro, com um Sol de Maio amarelo no centro.",
     "Argentina has produced more Nobel Prize winners in the sciences than any other Latin American country.":
       "A Argentina já teve mais ganhadores do Prêmio Nobel nas ciências do que qualquer outro país da América Latina.",
@@ -782,17 +782,17 @@ const part: PackPart = {
     "The Bahamas is made up of about 700 islands, and Columbus made his first landfall in the Americas there, in 1492.":
       "As Bahamas são formadas por cerca de 700 ilhas, e foi lá que Colombo desembarcou pela primeira vez nas Américas, em 1492.",
     // BB Barbados
-    "Vertical blue-gold-blue with a broken black trident (Neptune's trident) in the centre.":
+    "Vertical blue-gold-blue with a broken black trident (Neptune's trident) in the center.":
       "Faixas verticais azul, dourada e azul, com um tridente preto quebrado (o tridente de Netuno) no centro.",
     "Barbados's parliament, first held in 1639, is the third-oldest legislature in the Americas.":
       "O Parlamento de Barbados, reunido pela primeira vez em 1639, é o terceiro órgão legislativo mais antigo das Américas.",
     // BZ Belize
-    "Royal blue with red stripes top and bottom, and a white circle with the coat of arms in the centre.":
+    "Royal blue with red stripes top and bottom, and a white circle with the coat of arms in the center.":
       "Azul royal com faixas vermelhas em cima e embaixo, e um círculo branco com o brasão no centro.",
     "Belize is home to the world's second-largest barrier reef, the Mesoamerican Barrier Reef.":
       "Belize abriga a segunda maior barreira de corais do mundo, a Barreira de Corais Mesoamericana.",
     // BO Bolivia
-    "Horizontal red-yellow-green with the Bolivian coat of arms in the centre.":
+    "Horizontal red-yellow-green with the Bolivian coat of arms in the center.":
       "Faixas horizontais vermelha, amarela e verde, com o brasão nacional no centro.",
     "Bolivia has two capital cities: Sucre (constitutional) and La Paz (seat of government).":
       "A Bolívia tem duas capitais: Sucre (constitucional) e La Paz (sede do governo).",
@@ -802,7 +802,7 @@ const part: PackPart = {
     "Brazil is the only country in the Americas where Portuguese is the official language.":
       "O Brasil é o único país das Américas que tem o português como idioma oficial.",
     // CA Canada
-    "Vertical red-white-red with a red maple leaf in the white centre.":
+    "Vertical red-white-red with a red maple leaf in the white center.":
       "Faixas verticais vermelha, branca e vermelha, com uma folha de bordo vermelha no centro branco.",
     "Canada has the world's longest coastline at over 202,000 km and 20% of the world's freshwater.":
       "O Canadá tem o litoral mais extenso do mundo, com mais de 202 mil km, e 20% da água doce do planeta.",
@@ -817,7 +817,7 @@ const part: PackPart = {
     "Colombia is the world's largest producer of emeralds and the second-largest exporter of flowers, after the Netherlands.":
       "A Colômbia é o maior produtor de esmeraldas do mundo e o segundo maior exportador de flores, atrás dos Países Baixos.",
     // CR Costa Rica
-    "Horizontal blue-white-red-white-blue with a red centre band twice as wide as the others (the state flag adds a coat of arms).":
+    "Horizontal blue-white-red-white-blue with a red center band twice as wide as the others (the state flag adds a coat of arms).":
       "Faixas horizontais azul, branca, vermelha, branca e azul; a vermelha central tem o dobro da largura das outras (a versão usada pelo governo acrescenta um brasão).",
     "Costa Rica has no army — it abolished its military in 1948 and is one of the most biodiverse countries on Earth.":
       "A Costa Rica não tem exército (aboliu as Forças Armadas em 1948) e é um dos países com maior biodiversidade da Terra.",
@@ -827,22 +827,22 @@ const part: PackPart = {
     "Cuba has one of the highest literacy rates in the world at over 99%.":
       "Cuba tem uma das maiores taxas de alfabetização do mundo: mais de 99%.",
     // DM Dominica
-    "Green with a cross of yellow-black-white and a purple Sisserou parrot in the centre.":
+    "Green with a cross of yellow-black-white and a purple Sisserou parrot in the center.":
       "Verde com uma cruz de faixas amarela, preta e branca e um papagaio sisserou roxo no centro.",
     "Dominica's flag is one of very few with purple, on its Sisserou parrot; Nicaragua and El Salvador have a touch of it in their coats of arms.":
       "A bandeira da Dominica é uma das pouquíssimas com roxo, no papagaio sisserou; a Nicarágua e El Salvador têm um toque dessa cor em seus brasões.",
     // DO Dominican Republic
-    "Quartered blue-red with a white cross and coat of arms in the centre.":
+    "Quartered blue-red with a white cross and coat of arms in the center.":
       "Esquartelada em azul e vermelho, com uma cruz branca e um brasão no centro.",
     "The Dominican Republic's flag is the only national flag with a Bible on it, open at the Gospel of John in the coat of arms.":
       "A bandeira da República Dominicana é a única bandeira nacional com uma Bíblia: ela aparece no brasão, aberta no Evangelho de João.",
     // EC Ecuador
-    "Horizontal yellow-blue-red with a double-width yellow stripe, like Colombia, but with a coat of arms (a condor above Mount Chimborazo) in the centre.":
+    "Horizontal yellow-blue-red with a double-width yellow stripe, like Colombia, but with a coat of arms (a condor above Mount Chimborazo) in the center.":
       "Faixas horizontais amarela, azul e vermelha, com a amarela duas vezes mais larga, como a da Colômbia, mas com um brasão no centro (um condor sobre o monte Chimborazo).",
     "Ecuador is named after the Equator, which runs through the northern outskirts of its capital, Quito.":
       "O Equador deve seu nome à linha do equador, que passa pelos arredores ao norte da capital, Quito.",
     // SV El Salvador
-    "Horizontal blue-white-blue with the coat of arms in the white centre stripe.":
+    "Horizontal blue-white-blue with the coat of arms in the white center stripe.":
       "Faixas horizontais azul, branca e azul, com o brasão na faixa branca central.",
     "El Salvador is the smallest country in Central America and the most densely populated.":
       "El Salvador é o menor país da América Central e o mais densamente povoado.",
@@ -852,7 +852,7 @@ const part: PackPart = {
     "Grenada is known as the \"Island of Spice\", and a nutmeg, its best-known crop, appears on its flag.":
       "Granada é conhecida como a “Ilha das Especiarias”, e uma noz-moscada, seu cultivo mais famoso, aparece na bandeira.",
     // GT Guatemala
-    "Vertical light blue-white-light blue with the Guatemalan coat of arms in the white centre.":
+    "Vertical light blue-white-light blue with the Guatemalan coat of arms in the white center.":
       "Faixas verticais azul-claro, branca e azul-claro, com o brasão nacional no centro branco.",
     "Guatemala is home to Tikal, one of the largest Mayan cities and a UNESCO World Heritage Site.":
       "A Guatemala abriga Tikal, uma das maiores cidades maias e Patrimônio Mundial da Unesco.",
@@ -862,7 +862,7 @@ const part: PackPart = {
     "Guyana is the only English-speaking country in South America.":
       "A Guiana é o único país de língua inglesa da América do Sul.",
     // HT Haiti
-    "Horizontal blue-over-red with the Haitian coat of arms on a white square in the centre.":
+    "Horizontal blue-over-red with the Haitian coat of arms on a white square in the center.":
       "Azul em cima e vermelho embaixo, com o brasão nacional sobre um quadrado branco no centro.",
     "Haiti was the first Black republic in history, achieving independence from France in 1804.":
       "O Haiti foi a primeira república negra da história e conquistou a independência da França em 1804.",
@@ -964,7 +964,7 @@ const part: PackPart = {
     "The Marshall Islands was the site of 67 US nuclear tests between 1946 and 1958.":
       "As Ilhas Marshall foram palco de 67 testes nucleares dos EUA entre 1946 e 1958.",
     // FM Micronesia
-    "Light blue with four white stars in a diamond pattern in the centre.":
+    "Light blue with four white stars in a diamond pattern in the center.":
       "Azul-claro com quatro estrelas brancas formando um losango no centro.",
     "Micronesia is made up of over 600 islands spread across the western Pacific Ocean.":
       "A Micronésia é formada por mais de 600 ilhas espalhadas pelo oeste do oceano Pacífico.",
@@ -979,7 +979,7 @@ const part: PackPart = {
     "New Zealand was the first country to grant women the right to vote, in 1893.":
       "A Nova Zelândia foi o primeiro país a dar às mulheres o direito de votar, em 1893.",
     // PW Palau
-    "Light blue with a yellow circle offset slightly to the left of centre.":
+    "Light blue with a yellow circle offset slightly to the left of center.":
       "Azul-claro com um círculo amarelo um pouco à esquerda do centro.",
     "Palau's Jellyfish Lake is filled with millions of golden jellyfish, whose sting is too mild for swimmers to notice.":
       "O Lago das Águas-Vivas, em Palau, está cheio de milhões de águas-vivas douradas, cuja queimadura é tão fraca que os banhistas nem percebem.",
@@ -1001,7 +1001,7 @@ const part: PackPart = {
     // TO Tonga
     "Red with a white canton containing a red Greek cross.":
       "Vermelha com um cantão branco que traz uma cruz grega vermelha.",
-    "Tonga is the only Pacific Island nation that was never fully colonised by a European power.":
+    "Tonga is the only Pacific Island nation that was never fully colonized by a European power.":
       "Tonga é o único país insular do Pacífico que nunca foi totalmente colonizado por uma potência europeia.",
     // TV Tuvalu
     "Light blue with the Union Jack in the canton and nine yellow stars, one for each of its nine islands.":

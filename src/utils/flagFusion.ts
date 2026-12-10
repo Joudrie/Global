@@ -28,7 +28,7 @@ export const TIERS: Tier[] = ["easy", "medium", "hard"]
 export type Part = "structure" | "emblem" | "colours"
 export const PARTS: Part[] = ["structure", "emblem", "colours"]
 /** English, marked with msg(): t() it where it's shown. */
-export const PART_LABEL: Record<Part, string> = { structure: msg("Structure"), emblem: msg("Emblem"), colours: msg("Colours") }
+export const PART_LABEL: Record<Part, string> = { structure: msg("Structure"), emblem: msg("Emblem"), colours: msg("Colors") }
 
 export const ROUNDS = 5          // fused flags per game
 export const WRONG_GUESSES = 5   // shared by the three boxes, per flag

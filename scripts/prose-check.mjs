@@ -24,7 +24,7 @@ one two has have had do does did can could will would may might shall should mus
 about after before between through during up down out off again once same other such own s just like
 if because since until upon per via among across against toward towards around behind beside below above
 flag flags national
-red white black green blue yellow gold golden orange purple maroon brown grey silver sky light dark
+red white black green blue yellow gold golden orange purple maroon brown grey gray silver sky light dark
 band bands stripe stripes horizontal vertical diagonal field star stars cross triangle centre center hoist fly
 three four five six seven eight nine ten
 stand stands represent represents symbol symbols symbolise symbolises symbolize symbolizes mean means`.split(/\s+/))

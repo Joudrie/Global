@@ -40,7 +40,7 @@ function accuracyOf(a: RGB, b: RGB): number {
 }
 // The grade "Close" (nearly the colour) isn't the shell's "Close" button
 // (Schließen), so other languages read it from a key of its own.
-const nearly = () => (lang() === "en" ? "Close" : t("Close (nearly the colour)"))
+const nearly = () => (lang() === "en" ? "Close" : t("Close (nearly the color)"))
 function gradeOf(a: number): { t: string; c: string } {
   if (a >= 96) return { t: t("Perfect!"), c: T.green }
   if (a >= 88) return { t: t("Excellent"), c: T.green }
@@ -159,7 +159,7 @@ export default function GeoPaintScreen({ onBack }: Props) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg, color: T.text }}>
-      <ScreenHeader title={t("GeoPaint")} subtitle={rounds ? t("avg {pct}% · round {n}", { pct: avg, n: rounds + (phase === "play" ? 1 : 0) }) : t("Match the colour")} onBack={onBack} />
+      <ScreenHeader title={t("GeoPaint")} subtitle={rounds ? t("avg {pct}% · round {n}", { pct: avg, n: rounds + (phase === "play" ? 1 : 0) }) : t("Match the color")} onBack={onBack} />
 
       {phase === "play" ? (
         <div className="flex-1 flex flex-col items-center px-5 pt-2 pb-10 gap-5">
@@ -187,7 +187,7 @@ export default function GeoPaintScreen({ onBack }: Props) {
             <Slider label={t("Lightness")} value={l} max={100} badge="%" track={lightTrack} onChange={v => setHSL(c => ({ ...c, l: v }))} />
           </div>
 
-          <PrimaryButton onClick={check} accent={ACC} style={{ maxWidth: 384 }}>{t("Check my colour →")}</PrimaryButton>
+          <PrimaryButton onClick={check} accent={ACC} style={{ maxWidth: 384 }}>{t("Check my color →")}</PrimaryButton>
         </div>
       ) : (
         <div className="flex-1 flex flex-col items-center px-5 pt-2 pb-10 gap-4">
@@ -200,8 +200,8 @@ export default function GeoPaintScreen({ onBack }: Props) {
           {/* Yours vs actual */}
           <div className="w-full max-w-sm flex gap-3">
             {[
-              { lbl: t("Your colour"), hex: playerHex },
-              { lbl: t("Actual colour"), hex: targetHex },
+              { lbl: t("Your color"), hex: playerHex },
+              { lbl: t("Actual color"), hex: targetHex },
             ].map(sw => (
               <div key={sw.lbl} className="flex-1 rounded-xl overflow-hidden" style={{ border: `1px solid ${T.line}` }}>
                 <div style={{ height: 52, background: sw.hex }} />

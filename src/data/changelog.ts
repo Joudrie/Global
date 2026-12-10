@@ -21,7 +21,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       "Places Flag Map drew as one piece now open when you tap them: Puerto Rico to its 78 municipios, Luxembourg to its 100 communes, Guam to its 19 villages, and Guadeloupe, Martinique, French Guiana, Réunion and Mayotte to their communes.",
       "73 of Puerto Rico's municipios fly their own flag, from Mayagüez and Bayamón to Vieques and Culebra, and they're in the Codex's Counties & Towns too. Flags that carry the town's name, or are only its arms on white, are left out.",
-      "Belarus's Minsk Region and the city of Minsk now carry the right names on Flag Map: the region had been labelled as the city.",
+      "Belarus's Minsk Region and the city of Minsk now carry the right names on Flag Map: the region had been labeled as the city.",
     ],
   },
   {
@@ -227,7 +227,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Flag Map: every level on the globe",
     items: [
       "Tap a country on the Flag Map globe and it now zooms in on the globe itself, with its states, provinces and regions drawn on it in their flags, and deeper still to counties, towns and municipalities. Back or the path at the top zooms back out.",
-      "Flags sit upright and centred on their land on the globe, even near the poles: Russia, Canada and Greenland no longer look skewed.",
+      "Flags sit upright and centered on their land on the globe, even near the poles: Russia, Canada and Greenland no longer look skewed.",
       "A new Map / Globe switch next to Fill / Label puts the flat map back at any level, on the same place. Your phone remembers which you picked.",
       "Smoother zooming: pinch zooms around your fingers, a mouse wheel glides, and a flick no longer coasts on after you've stopped.",
     ],
@@ -260,7 +260,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "The historical and identity flag pages show every entry with its flag and dates, starting with three states that barely lasted a year, and every list of flags has links to jump straight to a region or category.",
       "The country flags page has bigger flags, a box to find a country as you type, and the flags people mix up most. The Codex shows four flags from each of its sections.",
       "The games page starts with the daily puzzles, sorts the rest under plain headings like Maps & borders and History, language & trivia, and shows a picture of every game. A Play button on any page opens the game, and Back takes you straight back to the page.",
-      "Each flag guide ends with a button into the game that practises it, and links, buttons and menu items are easier to tap on a phone.",
+      "Each flag guide ends with a button into the game that practices it, and links, buttons and menu items are easier to tap on a phone.",
     ],
   },
   {
@@ -274,8 +274,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-12-06",
     title: "Flag guides: six in-depth articles",
     items: [
-      "A new Flag guides section has six long reads about the world's flags: how to tell apart flags that look alike, why so many flags are red, white and blue and where the other colour families came from, the principles of good flag design, how and why national flags change, what the symbols on flags stand for, and a study plan for learning every flag.",
-      "Each guide links to the country pages for every flag it mentions and to the games that practise each skill. Find them from the menu on every archive page, the links at the top of Today, and the country pages they cover.",
+      "A new Flag guides section has six long reads about the world's flags: how to tell apart flags that look alike, why so many flags are red, white and blue and where the other color families came from, the principles of good flag design, how and why national flags change, what the symbols on flags stand for, and a study plan for learning every flag.",
+      "Each guide links to the country pages for every flag it mentions and to the games that practice each skill. Find them from the menu on every archive page, the links at the top of Today, and the country pages they cover.",
     ],
   },
   {
@@ -283,15 +283,15 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Links to the flag archive at the top of Today",
     items: [
       "A row of links under the welcome card goes straight to the country, historical and identity flag pages, the Codex, every game and About, and About Globalio now sits right after the daily tiles.",
-      "The flag maker page has a full guide to designing a flag in Flag Studio: layouts, symbols, colours, the five principles of good flag design, and saving and sharing.",
-      "Fixed France's 1790–1794 flag note: that first tricolour had red at the hoist, the reverse of today's.",
+      "The flag maker page has a full guide to designing a flag in Flag Studio: layouts, symbols, colors, the five principles of good flag design, and saving and sharing.",
+      "Fixed France's 1790–1794 flag note: that first tricolor had red at the hoist, the reverse of today's.",
     ],
   },
   {
     date: "2026-12-05",
     title: "Deeper pages for every country flag",
     items: [
-      "Every country's flag page now tells the full story of its flag: what it looks like and why it matters, more on what its colours and emblems mean (and which meanings are official and which are popular readings), how and when it was adopted and what it replaced, its design details and proportions, and how to tell it from the flags it is most often confused with.",
+      "Every country's flag page now tells the full story of its flag: what it looks like and why it matters, more on what its colors and emblems mean (and which meanings are official and which are popular readings), how and when it was adopted and what it replaced, its design details and proportions, and how to tell it from the flags it is most often confused with.",
     ],
   },
   {
@@ -313,7 +313,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Flag Map: thinner borders and a classic flag map look",
     items: [
       "Borders on Flag Map are now faint and thin out as you zoom out, so small countries like the Netherlands, Switzerland, Costa Rica and the Caribbean islands show their flags instead of a dark outline. Zoom in and the borders between states, counties and towns come back.",
-      "Flags now sit on the map like a classic flag map. A flag made only of stripes, like Russia's, Germany's or France's, stretches to fill its land, so Russia shows its white, blue and red. Every other flag keeps its own shape and covers its whole country, centred, so each country shows the part of the flag it sits under: Argentina's light blue, white with the sun and light blue from top to bottom, Brazil's globe, Canada's maple leaf and the USA's stars and stripes. Far-off islands no longer pull a country's flag off its mainland.",
+      "Flags now sit on the map like a classic flag map. A flag made only of stripes, like Russia's, Germany's or France's, stretches to fill its land, so Russia shows its white, blue and red. Every other flag keeps its own shape and covers its whole country, centered, so each country shows the part of the flag it sits under: Argentina's light blue, white with the sun and light blue from top to bottom, Brazil's globe, Canada's maple leaf and the USA's stars and stripes. Far-off islands no longer pull a country's flag off its mainland.",
     ],
   },
   {
@@ -411,7 +411,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-12-03",
     title: "The Codex on the web",
     items: [
-      "The Codex has pages of its own at globalio.app/codex/: flags of the world's peoples, vanished states, international organisations, nearly 1,000 city flags and former US state flags, each with its notes.",
+      "The Codex has pages of its own at globalio.app/codex/: flags of the world's peoples, vanished states, international organizations, nearly 1,000 city flags and former US state flags, each with its notes.",
       "The home screen links to the Codex pages, and its About section says what the Codex holds.",
       "Codex fixes: Goryeo's and the Maratha Empire's names no longer show stray code.",
     ],
@@ -505,7 +505,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Facts and stories in German, and a few fixes",
     items: [
       "Every country's fun fact and flag tip is now in German, in Quick Play, the Codex, Flag Gacha, Flashcards, Describe-It, Lookalikes and more.",
-      "Fixed the tips for Iceland, Norway and Jamaica, which had their colours the wrong way round.",
+      "Fixed the tips for Iceland, Norway and Jamaica, which had their colors the wrong way round.",
       "The Codex's country overviews, Flag News stories, World Cup team cards and Atlas clues are in German too.",
       "Corrected two Codex overviews: Bosnia and Herzegovina has a short coast, and Cape Horn belongs to Chile, not Argentina.",
     ],
@@ -604,7 +604,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Friends and Explore are open",
     items: [
       "Add friends by username on the You tab, accept their requests, and see each other's stats, even on private profiles.",
-      "Explore flags: post one Flag Studio design a week, browse this week's best, all-time favourites and the newest, and like the ones you love.",
+      "Explore flags: post one Flag Studio design a week, browse this week's best, all-time favorites and the newest, and like the ones you love.",
       "A flag that three players report is hidden until it's checked.",
     ],
   },
@@ -670,7 +670,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Flag Timeline: 22 years corrected and four wrong pictures replaced, such as Cuba in 1898 showing the 45-star US flag rather than today's.",
       "Flag Timeline never shows the same flag twice in one round, so you can't lose points swapping two identical tiles.",
       "Flag Grid accepts Ethiopia, Taiwan, Argentina and Uruguay for \"coat of arms or emblem\", and San Marino for red.",
-      "Describe It and Higher or Lower clues are worded more carefully, for example \"main colours\" and \"coat of arms or emblem\".",
+      "Describe It and Higher or Lower clues are worded more carefully, for example \"main colors\" and \"coat of arms or emblem\".",
     ],
   },
   {
@@ -687,7 +687,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-30",
     title: "The Codex, fact-checked",
     items: [
-      "We checked every country's Codex summary, flag meaning and flag details against sources and corrected about 130 of them: Argentina's Flag Day is 20 June, Syria's stars, the Marshall Islands' stripes and the UAE's colours now carry their real meanings, and out-of-date figures are fixed.",
+      "We checked every country's Codex summary, flag meaning and flag details against sources and corrected about 130 of them: Argentina's Flag Day is 20 June, Syria's stars, the Marshall Islands' stripes and the UAE's colors now carry their real meanings, and out-of-date figures are fixed.",
       "Look-alike flags are better matched: Thailand and Costa Rica, Canada and Peru, Albania and Montenegro now count as look-alikes, so Lookalikes has more than half as many flags again to choose from and quiz wrong answers are trickier.",
     ],
   },
@@ -714,14 +714,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "New game: Flag Grid",
     items: [
       "Flag Grid is a new daily puzzle: a 3×3 grid where every row and column has a rule, such as Has a star, Africa or Landlocked. Name a country that fits both for each square, with 9 guesses. Smaller countries score more rarity points, and you can share your grid when you're done.",
-      "Fixed the colours listed for the flags of Malawi, Bhutan, Iraq and Venezuela, and marked Iran's flag as having an emblem, which also makes clues in Flagle, Flag DNA and Describe-It more accurate.",
+      "Fixed the colors listed for the flags of Malawi, Bhutan, Iraq and Venezuela, and marked Iran's flag as having an emblem, which also makes clues in Flagle, Flag DNA and Describe-It more accurate.",
     ],
   },
   {
     date: "2026-11-30",
     title: "Clearer right and wrong answers",
     items: [
-      "After you answer, the right and wrong choices are easier to read and now carry a small check or cross, so they don't rely on colour alone. Screen readers say right answer or wrong answer.",
+      "After you answer, the right and wrong choices are easier to read and now carry a small check or cross, so they don't rely on color alone. Screen readers say right answer or wrong answer.",
       "The Codex reads better with a screen reader: section titles are real headings, the Mega Codex behaves like a proper pop-up, and faint text in country entries is a shade darker.",
     ],
   },
@@ -729,7 +729,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-30",
     title: "Put a flag in the corner",
     items: [
-      "Flag Studio's Symbols tab can now put any flag in the corner of yours, the way Australia and New Zealand carry the Union Jack: pick a country or search the Codex, choose Quarter or Canton, then drag, stretch or recolour it like any other piece.",
+      "Flag Studio's Symbols tab can now put any flag in the corner of yours, the way Australia and New Zealand carry the Union Jack: pick a country or search the Codex, choose Quarter or Canton, then drag, stretch or recolor it like any other piece.",
       "Flag Studio is easier to use with a screen reader or keyboard: its pop-ups keep focus inside, close with Escape, and every button reads clearly.",
     ],
   },
@@ -737,7 +737,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-30",
     title: "Easier to read, and kinder to screen readers",
     items: [
-      "Coloured text and buttons are a shade deeper where they were hard to read, so every screen now passes the standard contrast check.",
+      "Colored text and buttons are a shade deeper where they were hard to read, so every screen now passes the standard contrast check.",
       "Screen readers now hear Flagle's clues in words, know which Codex sections are open, and stay inside a sheet until it closes. Pages also load their main picture first.",
     ],
   },
@@ -754,9 +754,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-30",
     title: "Redesign any flag in the Codex",
     items: [
-      "Every flag in the Codex now has a Redesign this flag button: it opens in Flag Studio with every shape ready to recolour, from the Byzantine Empire to pride flags and city flags. Over 4,000 of them are fully editable; the rest open as a picture you can build on.",
+      "Every flag in the Codex now has a Redesign this flag button: it opens in Flag Studio with every shape ready to recolor, from the Byzantine Empire to pride flags and city flags. Over 4,000 of them are fully editable; the rest open as a picture you can build on.",
       "Flag Studio's Templates tab can search the whole Codex: type a name and start from any flag.",
-      "The Nordic cross, centred cross, saltire and border layouts have a Bar thickness slider, and the Nordic cross a Cross position slider.",
+      "The Nordic cross, centered cross, saltire and border layouts have a Bar thickness slider, and the Nordic cross a Cross position slider.",
       "Dragging a layer on a phone with the Layers tab open no longer makes the flag jump under your finger.",
     ],
   },
@@ -781,15 +781,15 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-30",
     title: "Lock layers in Flag Studio",
     items: [
-      "Each layer in Flag Studio's Layers tab now has a padlock: a locked layer stays put, and taps and drags on the flag go straight through it to whatever is underneath. You can still recolour it, hide it or unlock it from its row. A padlock on The flag locks the flag's own stripes and shapes too.",
-      "The colour strip's padlocks are now called Lock colour, to tell them apart.",
+      "Each layer in Flag Studio's Layers tab now has a padlock: a locked layer stays put, and taps and drags on the flag go straight through it to whatever is underneath. You can still recolor it, hide it or unlock it from its row. A padlock on The flag locks the flag's own stripes and shapes too.",
+      "The color strip's padlocks are now called Lock color, to tell them apart.",
     ],
   },
   {
     date: "2026-11-30",
     title: "Share your result from any game",
     items: [
-      "54 games now end with a Share result button: a short, spoiler-free summary with coloured squares for each round and a link straight to that game, ready for Messages, WhatsApp or anywhere else. The daily games (Daily Game, Flagle, Connections, Atlas) include the date or puzzle number.",
+      "54 games now end with a Share result button: a short, spoiler-free summary with colored squares for each round and a link straight to that game, ready for Messages, WhatsApp or anywhere else. The daily games (Daily Game, Flagle, Connections, Atlas) include the date or puzzle number.",
       "If your phone can't share or copy, the text appears ready to copy instead of a pop-up.",
     ],
   },
@@ -818,7 +818,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Flag Studio: a real Save button, and emblems you can move",
     items: [
       "Flags no longer go into My flags by themselves: tap Save (top right, or at the top of Export) to keep one. Your work in progress is still kept on this device, and leaving with unsaved changes asks first: Save and leave, Leave without saving, or Keep editing.",
-      "The Export tab is reorganised: Save (private), Download & share, Make it public (Post to Explore, Show on my profile), then Extras (nation card, Wave it).",
+      "The Export tab is reorganized: Save (private), Download & share, Make it public (Post to Explore, Show on my profile), then Extras (nation card, Wave it).",
       "The emblem in a real country's flag can now be dragged on its own: move Albania's eagle, Mexico's eagle or Cyprus's island anywhere, or tap Move the eagle, then flip it, outline it or put it back.",
     ],
   },
@@ -852,7 +852,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-29",
     title: "A livelier Flag Gacha, steadier Fun Facts",
     items: [
-      "Flag Gacha's pull now builds up: the card shakes, its edge shows the rarity's colour, then it flips to reveal your flag, with a burst of confetti for Rare and Legendary pulls. Tap the card to skip it.",
+      "Flag Gacha's pull now builds up: the card shakes, its edge shows the rarity's color, then it flips to reveal your flag, with a burst of confetti for Rare and Legendary pulls. Tap the card to skip it.",
       "Fun Facts no longer jump up and down as you go from card to card: the flag and the fact stay in place, and Prev and Next stay put at the bottom.",
       "Connections is off the Today page for now. It's still in Play.",
     ],
@@ -868,15 +868,15 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-29",
     title: "Ideas: eight takes on your flag",
     items: [
-      "Flag Studio has a new Ideas button beside Random and Shuffle. It shows your flag in the middle of eight takes on it: new colours, another country's colours, another layout, a symbol moved, mirrored, swapped, added or removed.",
-      "Tap one to use it and eight new ideas grow from there. Roll the dice on any tile for another, or More ideas for all eight; Undo steps back. Colours you've locked stay put.",
+      "Flag Studio has a new Ideas button beside Random and Shuffle. It shows your flag in the middle of eight takes on it: new colors, another country's colors, another layout, a symbol moved, mirrored, swapped, added or removed.",
+      "Tap one to use it and eight new ideas grow from there. Roll the dice on any tile for another, or More ideas for all eight; Undo steps back. Colors you've locked stay put.",
     ],
   },
   {
     date: "2026-11-29",
     title: "Roll a nation for your flag",
     items: [
-      "In Flag Studio's Export tab, Roll a nation invents a country for your flag in one tap: its name, capital, people, motto, anthem and what the colours mean, worked out from your flag's own colours and symbols.",
+      "In Flag Studio's Export tab, Roll a nation invents a country for your flag in one tap: its name, capital, people, motto, anthem and what the colors mean, worked out from your flag's own colors and symbols.",
       "Change any of it by typing; Roll again keeps what you typed. Everything goes on the nation card picture.",
     ],
   },
@@ -885,14 +885,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Star patterns in Flag Studio",
     items: [
       "Flag Studio's Symbols tab has Star patterns: a ring like the European flag's, rows like the 50 stars of the US flag, an arc, a line, or the Southern Cross as on Australia's and New Zealand's flags.",
-      "Pick how many stars with the plus and minus buttons, and which star (4, 5, 6 or 7 points). Each pattern moves, resizes, recolours and flips as one piece.",
+      "Pick how many stars with the plus and minus buttons, and which star (4, 5, 6 or 7 points). Each pattern moves, resizes, recolors and flips as one piece.",
     ],
   },
   {
     date: "2026-11-29",
     title: "Flag Studio finds your flag's twin",
     items: [
-      "The Design check in Flag Studio now compares your flag with every country's flag and tells you which one it looks most like: \"Looks 99% like Chad\". If yours is too close to a real one, it suggests changing a colour or adding a symbol.",
+      "The Design check in Flag Studio now compares your flag with every country's flag and tells you which one it looks most like: \"Looks 99% like Chad\". If yours is too close to a real one, it suggests changing a color or adding a symbol.",
       "The check now covers all five rules of good flag design, including \"Be distinctive\" and a hint about meaningful symbols.",
     ],
   },
@@ -905,9 +905,9 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-11-29",
-    title: "Flag Studio: colour locks, flip, stickers and more",
+    title: "Flag Studio: color locks, flip, stickers and more",
     items: [
-      "Lock a colour with the padlock under it and Shuffle keeps it. Shuffle is smarter too: no two near-identical reds, and no white next to yellow. On a computer, Space shuffles and R makes a random flag.",
+      "Lock a color with the padlock under it and Shuffle keeps it. Shuffle is smarter too: no two near-identical reds, and no white next to yellow. On a computer, Space shuffles and R makes a random flag.",
       "Random can now be undone, and Reroll swaps just the piece you've selected for another of its kind.",
       "Flip any symbol, emblem or coat of arms left-to-right or upside down, or Mirror it to add a flipped copy on the other side of the flag.",
       "Download your flag as a sticker, an emoji, a phone or desktop wallpaper, or a square post, and send it straight from your phone with Share. Duplicate any flag in My flags, and pick official shapes like Brazil's, Sweden's, Mexico's and the USA's.",
@@ -917,18 +917,18 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-28",
     title: "Edit any coat of arms, piece by piece",
     items: [
-      "In Flag Studio, a coat of arms on your flag now has an arrow in Layers that opens all its parts: hide one with the eye, or tap its colour to change it. Andorra's cows can turn blue, or go entirely.",
-      "Select a coat of arms and Edit shows its colours: tap one to change it everywhere in the arms (all red to green, say). Coats of arms are now sharp vector drawings at any size, including big downloads.",
+      "In Flag Studio, a coat of arms on your flag now has an arrow in Layers that opens all its parts: hide one with the eye, or tap its color to change it. Andorra's cows can turn blue, or go entirely.",
+      "Select a coat of arms and Edit shows its colors: tap one to change it everywhere in the arms (all red to green, say). Coats of arms are now sharp vector drawings at any size, including big downloads.",
     ],
   },
   {
     date: "2026-11-28",
     title: "Flag Studio: layers, outlines and easier dragging",
     items: [
-      "A new Layers tab lists every piece of your flag, down to each part of a crest like Andorra's: tap one to select it, hide it with the eye, drag to reorder, or pick several to move, recolour or delete together.",
+      "A new Layers tab lists every piece of your flag, down to each part of a crest like Andorra's: tap one to select it, hide it with the eye, drag to reorder, or pick several to move, recolor or delete together.",
       "Any symbol, emblem or coat of arms can turn into an outline with one tap, with a thickness slider: a square becomes a frame, Albania's eagle becomes its outline.",
       "Every piece can be grabbed by its whole area, so thin ones like the laurel wreath drag easily with a thumb. Picking a template keeps you on Templates so you can try several, and the flag, undo and the tabs stay on screen on phones.",
-      "Fixed thin lines where cross bars meet (Sweden, England) and the saltire's hollow centre. Symbols from Wikimedia Commons are credited in Export.",
+      "Fixed thin lines where cross bars meet (Sweden, England) and the saltire's hollow center. Symbols from Wikimedia Commons are credited in Export.",
     ],
   },
   {
@@ -959,7 +959,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "A tidier Play tab and Settings",
     items: [
       "Settings is easier to read: short sections for Account, Your progress, Help and About. Patch notes now open with a button to contact support or request a feature.",
-      "Play is shorter: an All button beside the search box (the row of category buttons is gone), then the Trending carousel, your Favourites, Creator's Picks, a big View all games button, then the categories. Jump back in, Recommended for you, Top games and Discover something new are gone (Surprise me still picks a random game).",
+      "Play is shorter: an All button beside the search box (the row of category buttons is gone), then the Trending carousel, your Favorites, Creator's Picks, a big View all games button, then the categories. Jump back in, Recommended for you, Top games and Discover something new are gone (Surprise me still picks a random game).",
       "On the All page, thumbnails fit their squares: Dead or Alive shows the Soviet hammer and sickle instead of a red block, Stat Clash shows the Vatican's emblem, Lineage and Flag Timeline stack their flags, and Spoken Here and Guess the Language no longer get cut off.",
       "The Daily Rituals shelf is split up: Connections is in Spot It, Fun Fact and World Cup 2026 in Learn the World, and Flag Bracket and Tier List Maker in One Glance.",
     ],
@@ -969,7 +969,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Fixes from a check of every game",
     items: [
       "Type-in games accept a country's code on Enter (BH for Bahrain), as the box says.",
-      "Build the Flag: the ticks and crosses on the result are easy to see on any colour, and stripe names sit inside their stripes.",
+      "Build the Flag: the ticks and crosses on the result are easy to see on any color, and stripe names sit inside their stripes.",
       "Symbol Hunt: after Submit, found, missed and wrong flags are clearly marked, with a Found X of Y line.",
       "Lookalikes shows its tip once, under the flags, without pushing them down. GeoPaint and Flag Outline show the real flag without black bars, and Flag Outline says \"1 guess left\".",
       "The Crop's zoom bar ends on the last step, and Flag Identifier's counts have thousands commas.",
@@ -989,7 +989,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-28",
     title: "Creator's Picks, a View all page, tidier patch notes and Codex fixes",
     items: [
-      "Play has a new Creator's Picks row: my personal favourites, in the order I'd play them (Abroad, Flag Fusion, Flag Studio, Flag Identifier, Guess the Language, Real or Bot, Lineage).",
+      "Play has a new Creator's Picks row: my personal favorites, in the order I'd play them (Abroad, Flag Fusion, Flag Studio, Flag Identifier, Guess the Language, Real or Bot, Lineage).",
       "Play: Top games now comes before Recommended for you, Jump back in no longer repeats games you've starred, and the All chip (or View all at the bottom) opens every game A–Z in one block, four to a row.",
       "The Codex no longer shows stray code after some names (Eastern Andalusians and the two Mirandese proposals), and flags whose image was missing are back: the Commonwealth of Nations, the Baltic Assembly, Montgomery (Alabama), and Iraq's Basra, Babylon and Nineveh governorates. Flags with no image left anywhere are hidden instead of showing an empty box.",
       "Flag Fusion: a fused flag that wouldn't draw on some iPhones (a small question-mark icon) now draws properly.",
@@ -1033,7 +1033,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-27",
     title: "Flag Identifier searches 3,230 flags",
     items: [
-      "Flag Identifier now covers most of the Codex: 3,230 flags, up from 1,192. New: regions of about 80 more countries (Kenya's counties, Thailand's provinces, Colombia, Nigeria, Ukraine, Poland and more), nearly 800 historical flags, about 600 peoples' flags, overseas territories like Gibraltar and the Falklands, and more organisations.",
+      "Flag Identifier now covers most of the Codex: 3,230 flags, up from 1,192. New: regions of about 80 more countries (Kenya's counties, Thailand's provinces, Colombia, Nigeria, Ukraine, Poland and more), nearly 800 historical flags, about 600 peoples' flags, overseas territories like Gibraltar and the Falklands, and more organizations.",
       "It now says how much of the Codex it searches, so the count is never confused with the 4,500+ total.",
     ],
   },
@@ -1073,24 +1073,24 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-27",
     title: "Flag DNA now plays like Wordle",
     items: [
-      "Each guess lists only what its own flag has: colours, pattern and symbols. Green means the mystery flag has it too, yellow means its stripes or cross run the other way, grey means it doesn't. Nothing is said about things your guess doesn't have.",
-      "A Known so far panel collects what you've confirmed and ruled out, and shows how many colours the mystery flag has. Six guesses, and your best streak is saved.",
+      "Each guess lists only what its own flag has: colors, pattern and symbols. Green means the mystery flag has it too, yellow means its stripes or cross run the other way, gray means it doesn't. Nothing is said about things your guess doesn't have.",
+      "A Known so far panel collects what you've confirmed and ruled out, and shows how many colors the mystery flag has. Six guesses, and your best streak is saved.",
     ],
   },
   {
     date: "2026-11-27",
     title: "Spot the Error uses real forgeries, and Flag Families stays still",
     items: [
-      "Spot the Error: each flag now has one doctored detail, like a missing star, a mirrored crescent, an off-centre disc or a wrong-coloured band. Tap where it is, then see the real flag beside it with the mistake circled. It gets harder as your streak grows, and your best streak is saved.",
+      "Spot the Error: each flag now has one doctored detail, like a missing star, a mirrored crescent, an off-center disc or a wrong-colored band. Tap where it is, then see the real flag beside it with the mistake circled. It gets harder as your streak grows, and your best streak is saved.",
       "Flag Forgery has nine new fakes, among them China, Switzerland, India, Japan and Canada.",
       "Flag Families: flags no longer shift when you pick one up or sort it.",
     ],
   },
   {
     date: "2026-11-27",
-    title: "Favourites, Abroad, and Flag Fusion up front",
+    title: "Favorites, Abroad, and Flag Fusion up front",
     items: [
-      "Star any game to pin it to a new Favourites row at the top of Play, with the games you open most first.",
+      "Star any game to pin it to a new Favorites row at the top of Play, with the games you open most first.",
       "Cities Abroad and Countries Abroad are now one game, Abroad, with a Countries / Cities switch. Your best scores in both carried over.",
       "Flag Fusion now leads the Top games row, and US City Flags is back on the main list.",
     ],
@@ -1106,9 +1106,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-27",
     title: "Flag Identifier finds 662 flags, not just countries",
     items: [
-      "Flag Identifier now finds US states and Canadian provinces, regions of Europe and Brazil, 104 US city flags, every pride flag, movements like the Catalan estelada, and organisations like the EU and the Olympics.",
+      "Flag Identifier now finds US states and Canadian provinces, regions of Europe and Brazil, 104 US city flags, every pride flag, movements like the Catalan estelada, and organizations like the EU and the Olympics.",
       "A new first step asks what kind of flag it was (country, region, city, pride, movement…). Your pick comes first, and every other flag that fits still shows underneath.",
-      "A seal or coat of arms in a round frame now counts as a circle in the middle, so Boston turns up. New colours (pink, purple, brown, grey) and a person or face detail help with pride and city flags.",
+      "A seal or coat of arms in a round frame now counts as a circle in the middle, so Boston turns up. New colors (pink, purple, brown, gray) and a person or face detail help with pride and city flags.",
     ],
   },
   {
@@ -1125,7 +1125,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "\u201cDid you mean…?\u201d, a fairer Build the Flag and harder Frankenflag cuts",
     items: [
       "Typed a country slightly wrong? Thirteen type-in games now offer \u201cDid you mean Papua New Guinea?\u201d after Enter, and it doesn't cost a guess. Old names like Zaire, Ceylon, Persia and Siam are understood too.",
-      "Build the Flag: each colour appears once and never runs out, so two reds no longer give the answer away. Drag a colour onto the flag or tap it, and use Clear to empty a part.",
+      "Build the Flag: each color appears once and never runs out, so two reds no longer give the answer away. Drag a color onto the flag or tap it, and use Clear to empty a part.",
       "Frankenflag: the cuts get harder each round: top and bottom, left and right, diagonal, thirds, then four flags in quarters. Every piece scores, and your best game is saved.",
     ],
   },
@@ -1152,7 +1152,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       "Flag Bracket: pick any mix of continents, so Asia and Europe can share one bracket while the rest sit out.",
       "A new More flags drop-down adds any Codex section to the mix: Pride, Separatist & Autonomous, Micronations, former states, American cities, US states, provinces and more. Each set gets an even share of the bracket.",
-      "Bracket sizes the pool can't fill are greyed out, and your last mix is remembered.",
+      "Bracket sizes the pool can't fill are grayed out, and your last mix is remembered.",
     ],
   },
   {
@@ -1237,7 +1237,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       "Your profile is calmer and more compact: a slim banner with your picture over its edge, your three pinned badges beside it (tap a dashed + to pin one), and three small counts under your name for flags learned, achievements and published flags. Tap a count to jump to it.",
       "Your published Flag Studio designs sit in a strip you can swipe, with See all, and achievements show as small badges. Tap one to see how to unlock it, or to pin it.",
-      "New banners on the site's tan paper, each with a single colour and drawn after a flag: waves, a Nordic cross, a disc, a hoist triangle, a diagonal band, a saltire, a sun, a crescent and star, stripes or a star field. Or make any country's flag your banner. Your saved card shows it too.",
+      "New banners on the site's tan paper, each with a single color and drawn after a flag: waves, a Nordic cross, a disc, a hoist triangle, a diagonal band, a saltire, a sun, a crescent and star, stripes or a star field. Or make any country's flag your banner. Your saved card shows it too.",
       "The rest of the You tab is shorter: World mastery, your crowns, the Daily log, best scores and the collection tools are now one list of rows that open in place.",
     ],
   },
@@ -1270,8 +1270,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-24",
     title: "New: Flag Identifier",
     items: [
-      "Saw a flag on the drive or on TV and can't name it? Describe it and Globalio finds it. Pick its layout (stripes, a cross, a triangle at the pole, a circle in the middle…), the colours you remember, then anything on it, like stars, a sun, a crescent, a coat of arms or writing.",
-      "Every country flag is ranked by how well it fits, so one colour remembered wrong doesn't hide the answer: that flag shows as close instead. The count of flags that fit is always on screen, and you can open the list or change an answer at any step.",
+      "Saw a flag on the drive or on TV and can't name it? Describe it and Globalio finds it. Pick its layout (stripes, a cross, a triangle at the pole, a circle in the middle…), the colors you remember, then anything on it, like stars, a sun, a crescent, a coat of arms or writing.",
+      "Every country flag is ranked by how well it fits, so one color remembered wrong doesn't hide the answer: that flag shows as close instead. The count of flags that fit is always on screen, and you can open the list or change an answer at any step.",
       "Tap a match to see the flag up close, how to tell it apart, and a link to its meaning and history.",
       "A new page, globalio.app/flag-identifier/, lists every flag by design: Nordic crosses, triangles at the hoist, suns, crescents, red, white and blue flags and more.",
     ],
@@ -1280,10 +1280,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-17",
     title: "New game: Flag Fusion",
     items: [
-      "One flag, fused from three: a made-up flag takes its structure from one country, its emblem from a second and its colours from a third. Name all three.",
+      "One flag, fused from three: a made-up flag takes its structure from one country, its emblem from a second and its colors from a third. Name all three.",
       "Brazil's diamond with Afghanistan's emblem, painted in Bhutan's yellow, orange and white, is one. A box you name turns green and stays; five wrong guesses are shared between the three boxes.",
       "Five flags a game on easy (famous flags), medium or hard (obscure ones), with a best score for each. After every flag you see the three real flags it was made from.",
-      "When countries share a layout (the Nordic crosses, Czechia and the Philippines) or a set of colours (Germany and Belgium), every one of them counts. 91 layouts, 33 emblems and the colours of 41 countries.",
+      "When countries share a layout (the Nordic crosses, Czechia and the Philippines) or a set of colors (Germany and Belgium), every one of them counts. 91 layouts, 33 emblems and the colors of 41 countries.",
     ],
   },
   {
@@ -1313,7 +1313,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       "Explore a real world map printed between 1784 and 2015, read its borders and place names, then guess the year it was made. Printed dates are masked.",
       "The map fills the screen with the guess right under it: slide to a year or fine-tune with −10, −1, +1 and +10, then see your guess and the answer side by side on a timeline.",
-      "One daily map for everyone, changing at midnight UK time, plus an archive of 197 maps from the Library of Congress and the David Rumsey Map Collection to practise on.",
+      "One daily map for everyone, changing at midnight UK time, plus an archive of 197 maps from the Library of Congress and the David Rumsey Map Collection to practice on.",
       "Zoom in and the original scan sharpens tile by tile. After your guess, the clues explain which names and borders give the date away, with a link to the original.",
     ],
   },
@@ -1321,9 +1321,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-10-09",
     title: "Flag Studio: mix two flags",
     items: [
-      "New in Templates: \"Mix in its colours\". Pick a flag, then tap another to paint the first in the second's colours: Sweden in Poland's red and white, Saudi Arabia in Ireland's green and orange.",
-      "\"Next mix\" cycles through the other ways the colours can pair up. Crests and emblems keep their own colours, and Undo takes the whole mix back.",
-      "On phones you stay in the list while you mix, with your flag pinned at the top, so you can tap country after country to compare colour schemes.",
+      "New in Templates: \"Mix in its colors\". Pick a flag, then tap another to paint the first in the second's colors: Sweden in Poland's red and white, Saudi Arabia in Ireland's green and orange.",
+      "\"Next mix\" cycles through the other ways the colors can pair up. Crests and emblems keep their own colors, and Undo takes the whole mix back.",
+      "On phones you stay in the list while you mix, with your flag pinned at the top, so you can tap country after country to compare color schemes.",
       "Flag Studio now opens on Barbados.",
     ],
   },
@@ -1363,7 +1363,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Change your mind mid-move: in Flag Timeline, tap a placed flag to take it back and put another in its place; in Build the Flag, tap a piece again to put it down or tap a placed piece to take it off; in Spot the Error, tap a band again to unpick it. Flag Bracket can undo your last pick (even the final), The Peel lets you go back to scratching, Capital Match works capital-first too, Describe It no longer charges a clue for a repeated guess, and Pride Roulette asks before 10/All restarts a run.",
       "The Codex keeps your search and place when you switch tabs, opens Flag of the Day right on its entry, and finds countries by any name.",
       "Screen readers hear \"Flag 2 of 4\" on picture answers, never the answer itself, and more buttons and fields have names.",
-      "Flag facts checked flag by flag: stripes, stars, crescents, suns and colours are fixed in Flag DNA, Flagle, Describe It, Higher or Lower and Symbol Hunt (Kazakhstan has no crescent; Malawi's sun isn't a star).",
+      "Flag facts checked flag by flag: stripes, stars, crescents, suns and colors are fixed in Flag DNA, Flagle, Describe It, Higher or Lower and Symbol Hunt (Kazakhstan has no crescent; Malawi's sun isn't a star).",
       "Odd One Out's odd one is always really odd: fuller country lists, no countries that arguably belong, and the answers spread across far more flags.",
       "Flag Families never has two right ways to sort, and Symbol Hunt no longer marks a right tap wrong.",
       "Corrected tips and facts for Turkey, Cyprus, Liechtenstein, Mozambique, Kazakhstan, Croatia, San Marino, Chile, Lebanon and more. Malay has its own sentence in Language Quiz, and Crimea is listed once.",
@@ -1387,9 +1387,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Upload your own picture, like a logo or a drawing, and put it on your flag. Pictures stay on your device.",
       "New symbols: mountains and waves.",
       "Saudi Arabia's emblem no longer leaves green specks on other flags.",
-      "Selection boxes now hug each shape, Escape always deselects, and dragging the colour picker is one undo step.",
+      "Selection boxes now hug each shape, Escape always deselects, and dragging the color picker is one undo step.",
       "Much smoother on phones: dragging a symbol no longer redraws the whole flag, and a pinch works with your fingers on the symbol.",
-      "Real flags show their true colours in the colour strip (no more stray black on the US, UK, Nepal or Brazil), and tapping picks the part under your finger.",
+      "Real flags show their true colors in the color strip (no more stray black on the US, UK, Nepal or Brazil), and tapping picks the part under your finger.",
       "Changing the flag's shape keeps a crest together, undo keeps your flag's name and motto, and taps that change nothing no longer fill the undo list.",
       "Downloads wait for emblems, the nation card no longer puts a white box behind Nepal, edits save when you switch apps, and a broken flag link says so.",
     ],
@@ -1413,13 +1413,13 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Flag Studio: make your own flag",
     items: [
       "New: Flag Studio. Start from any real flag or a blank layout and make it your own.",
-      "Tap any stripe, star or emblem to recolour it, or change a colour everywhere at once.",
+      "Tap any stripe, star or emblem to recolor it, or change a color everywhere at once.",
       "Add stars, suns, crescents, crosses and more, then drag, resize and rotate them.",
       "Download your flag as a PNG up to 4K or as an SVG, or share it with a link.",
       "Every flag you make is saved on your device under My flags.",
-      "Add real emblems to your flag, like Albania's eagle, Mexico's eagle or Spain's coat of arms, keep their colours or make them one colour, or download one on its own as a PNG.",
+      "Add real emblems to your flag, like Albania's eagle, Mexico's eagle or Spain's coat of arms, keep their colors or make them one color, or download one on its own as a PNG.",
       "Pick your flag's shape: 1:1, 2:3, 3:5 or 1:2.",
-      "Symbols snap to the centre of the flag as you drag them.",
+      "Symbols snap to the center of the flag as you drag them.",
       "A design check scores your flag against the classic rules of flag design.",
       "Real flags now open at their official shape, like 10:19 for the United States and 1:1 for Switzerland.",
       "Striped flags are fully editable: change the number of stripes, flip them, and drag a stripe to make it wider.",
@@ -1445,8 +1445,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-10-02",
     title: "What every flag means",
     items: [
-      "Every country page now explains what its flag means: where the colours and symbols come from, who designed it and when it was adopted.",
-      "Country pages also list the capital, population, area, flag colours and neighbouring countries, with links to their flags.",
+      "Every country page now explains what its flag means: where the colors and symbols come from, who designed it and when it was adopted.",
+      "Country pages also list the capital, population, area, flag colors and neighboring countries, with links to their flags.",
       "Syria's page and games now describe its current green-white-black flag, and Taiwan has a full flag history.",
       "Fixed flag descriptions for Mauritania, Japan, Comoros, Antigua and Barbuda, and Guyana.",
       "Globalio opens straight to the home screen, and the welcome tips sit at the top of Today instead of covering it.",

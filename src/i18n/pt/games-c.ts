@@ -80,15 +80,15 @@ const messages: PackPart["messages"] = {
   "5,000+": "mais de 5 mil",
 
   // ── Border Map ──────────────────────────────────────────────────────────
-  "All neighbours found": "Todos os vizinhos encontrados",
+  "All neighbors found": "Todos os vizinhos encontrados",
   "Revealed": "Tudo revelado", // also Silhouette's: whatever was revealed, so no gender
-  "Name every neighbour": "Diga todos os vizinhos",
+  "Name every neighbor": "Diga todos os vizinhos",
   "✓ Got it": "✓ Acertou!",
   "Already found": "Já encontrado",
   "Only {via}, not counted": "Só {via}, não conta",
-  "✗ Not a neighbour": "✗ Não é vizinho",
-  "All {n} neighbours!": "Todos os {n} vizinhos!",
-  "{n} of {total} neighbours": "{n} de {total} vizinhos",
+  "✗ Not a neighbor": "✗ Não é vizinho",
+  "All {n} neighbors!": "Todos os {n} vizinhos!",
+  "{n} of {total} neighbors": "{n} de {total} vizinhos",
   "Missed: {list}.": "Faltaram: {list}.",
   "Flawless, no wrong guesses.": "Perfeito, nenhuma tentativa errada.",
   "{n} wrong guesses": { one: "{n} tentativa errada", other: "{n} tentativas erradas" },
@@ -178,7 +178,7 @@ const messages: PackPart["messages"] = {
   "Reuse terms ↗": "Condições de uso ↗",
   "Report a problem": "Relatar um problema",
   "That’s today’s map. A new one arrives at midnight UK time.": "Esse foi o mapa de hoje. Um novo chega à meia-noite no horário do Reino Unido.",
-  "Practise on the archive →": "Treinar no arquivo →",
+  "Practice on the archive →": "Treinar no arquivo →",
   "Next map": "Próximo mapa",
   "Play a random map": "Jogar um mapa aleatório",
   "Played · {n}": "Jogados · {n}",
@@ -688,7 +688,7 @@ const messages: PackPart["messages"] = {
   "{city} is one of its three capitals.": "{city} é uma de suas três capitais.",
   "Its capital is {city}.": "A capital é {city}.",
   "It has no land borders.": "Não tem fronteiras terrestres.",
-  "It has {n} land neighbours.": { one: "Faz fronteira terrestre com um só país.", other: "Faz fronteira terrestre com {n} países." },
+  "It has {n} land neighbors.": { one: "Faz fronteira terrestre com um só país.", other: "Faz fronteira terrestre com {n} países." },
   "It is larger in area than {country}.": "Tem área maior que {country}.", // with article
   "It is smaller in area than {country}.": "Tem área menor que {country}.", // with article
   "It has more people than {country}.": "Tem mais habitantes que {country}.", // with article
@@ -775,7 +775,7 @@ const messages: PackPart["messages"] = {
 
   // ── Describe-It ─────────────────────────────────────────────────────────
   "A solid {colour} field.": "Campo liso em {colour}.",
-  "Main colours: {colours}.": "Cores principais: {colours}.",
+  "Main colors: {colours}.": "Cores principais: {colours}.",
   "It has horizontal stripes.": "Tem faixas horizontais.",
   "It has vertical stripes.": "Tem faixas verticais.",
   "There is a cross (upright or diagonal).": "Tem uma cruz (reta ou de Santo André).",
@@ -804,7 +804,7 @@ const messages: PackPart["messages"] = {
   "purple": "roxo",
   "brown": "marrom",
   "white": "branco",
-  "grey": "cinza",
+  "gray": "cinza",
   "black": "preto",
 
   // ── Flag Gacha ──────────────────────────────────────────────────────────
@@ -879,7 +879,7 @@ const messages: PackPart["messages"] = {
   // ── Flag Identifier ─────────────────────────────────────────────────────
   "Kind": "Tipo",
   "Shape": "Forma",
-  "Colours": "Cores",
+  "Colors": "Cores",
   "Details": "Detalhes",
   "Matches": "Lista", // the fifth step's tab: "Resultados" doesn't fit beside the other four at 320px
   "{total} flags to search": "{total} bandeiras",
@@ -900,11 +900,11 @@ const messages: PackPart["messages"] = {
   "Which shape was it closest to?": "Com que forma ela mais se parecia?",
   "Start with its layout. Pick more than one if it had both, like stripes and a triangle. A seal or coat of arms in a round frame counts as a circle in the middle.": "Comece pelo desenho geral. Escolha mais de uma se ela tinha as duas coisas, como faixas e um triângulo. Um selo ou brasão em uma moldura redonda conta como círculo no centro.",
   "Step 3 of 4": "Etapa 3 de 4",
-  "What colours was it?": "Quais eram as cores?",
-  "Tap every colour you remember. A close shade still counts as close.": "Toque em todas as cores de que você se lembra. Um tom parecido conta como próximo.",
+  "What colors was it?": "Quais eram as cores?",
+  "Tap every color you remember. A close shade still counts as close.": "Toque em todas as cores de que você se lembra. Um tom parecido conta como próximo.",
   "Step 4 of 4": "Etapa 4 de 4",
   "What else was on it?": "O que mais havia nela?",
-  "Stars, a sun, a coat of arms… Tap all you remember, or None if it was only colours and shapes.": "Estrelas, um sol, um brasão… Toque em tudo de que você se lembra, ou em “Nada” se eram só cores e formas.",
+  "Stars, a sun, a coat of arms… Tap all you remember, or None if it was only colors and shapes.": "Estrelas, um sol, um brasão… Toque em tudo de que você se lembra, ou em “Nada” se eram só cores e formas.",
   "{line}. See the list": "{line}. Ver a lista",
   "See list": "Ver lista",
   "See matches": "Ver resultados",
@@ -981,8 +981,8 @@ const messages: PackPart["messages"] = {
   "no diamond": "sem losango",
   "Border": "Borda",
   "no border": "sem borda",
-  "One colour, a symbol": "Uma cor e um símbolo",
-  "not one plain colour": "não é de uma cor só",
+  "One color, a symbol": "Uma cor e um símbolo",
+  "not one plain color": "não é de uma cor só",
   "Four quarters": "Dividida em quatro",
   "not in quarters": "não é dividida em quatro",
   "Not a rectangle": "Não é retangular",
@@ -999,7 +999,7 @@ const messages: PackPart["messages"] = {
   "Purple": "Roxo",
   "Brown": "Marrom",
   "White": "Branco",
-  "Grey or silver": "Cinza ou prateado",
+  "Gray or silver": "Cinza ou prateado",
   "Black": "Preto",
   "{a}, not {b}": "{a}, não {b}",
   "no {colour}": "sem {colour}",

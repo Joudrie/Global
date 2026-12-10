@@ -108,8 +108,8 @@ export default function ExplorePost({ design, onClose, onOpenExplore, onPickUser
   } else if (state === "untouched") {
     body = (
       <>
-        <Lead title={t("Make it your own first")}>{country ? t("This is the flag of {country} exactly as it comes. Change a colour or add a symbol, then post it.", { country })
-          : t("This is the layout exactly as it comes. Change a colour or add a symbol, then post it.")}</Lead>
+        <Lead title={t("Make it your own first")}>{country ? t("This is the flag of {country} exactly as it comes. Change a color or add a symbol, then post it.", { country })
+          : t("This is the layout exactly as it comes. Change a color or add a symbol, then post it.")}</Lead>
         <SecondaryButton onClick={onClose}>{t("Close")}</SecondaryButton>
       </>
     )

@@ -21,7 +21,7 @@ const CLEAR = "clear"
 // What each part of the flag is called, for the labels under it and screen readers.
 const SLOT_NAME: Record<string, string> = {
   // "right" stays unmarked: the key "Right" is a right answer ("Richtig"). See slotName.
-  left: msg("Left"), center: msg("Centre"), right: "Right",
+  left: msg("Left"), center: msg("Center"), right: "Right",
   top: msg("Top"), middle: msg("Middle"), bottom: msg("Bottom"), upper: msg("Upper middle"), lower: msg("Lower middle"),
   bg: msg("Background"), disc: msg("Disc"), star: msg("Star"),
 }
@@ -376,7 +376,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
         <p role="status" className="text-xs text-center" style={{ color: T.muted, maxWidth: 340, minHeight: 32 }}>
           {selected === CLEAR ? t("Clear picked: tap a part of the flag to empty it")
             : selected ? t("{colour} picked: tap any part of the flag to paint it. Tap {colour} again to put it down.", { colour: labelOf(selected) })
-            : t("Drag a colour onto the flag, or tap a colour, then the flag. Each colour can go in as many places as you like.")}
+            : t("Drag a color onto the flag, or tap a color, then the flag. Each color can go in as many places as you like.")}
         </p>
 
         {/* Flag canvas */}
@@ -399,7 +399,7 @@ export default function BuildFlagScreen({ onBack }: Props) {
         <div>
           <div className="text-xs mb-3 text-center font-semibold uppercase tracking-widest"
             style={{ color: T.muted }}>
-            {t("Colours")}
+            {t("Colors")}
           </div>
           <div className="flex flex-wrap gap-3 justify-center" style={{ maxWidth: 340 }}>
             {puzzle.pieces.map(piece => swatch(piece.id, piece))}

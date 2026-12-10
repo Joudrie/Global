@@ -101,7 +101,7 @@ function arrives(n: number, day: string, today: string, countdown: string): stri
 }
 
 // The four group colours, read aloud (ui/tokens GROUP_TONE_NAMES).
-const TONE_WORDS: Record<string, string> = { ochre: msg("ochre"), sage: msg("sage"), slate: msg("slate"), plum: msg("plum") }
+const TONE_WORDS: Record<string, string> = { ochre: msg("ocher"), sage: msg("sage"), slate: msg("slate"), plum: msg("plum") }
 
 // The small line under a capital or local-name tile, so the four kinds read
 // apart at a glance: country names stand alone in bold, flags are pictures.

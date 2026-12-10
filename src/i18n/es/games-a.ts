@@ -109,7 +109,7 @@ const part: PackPart = {
     "emblem": "emblema",
     // No-break spaces: at 320px the line breaks only between the two halves.
     "Tap to reveal · Swipe to skip": "Toca\u00a0para\u00a0descubrir · Desliza\u00a0para\u00a0pasar",
-    "How to recognise it": "Cómo reconocerla",
+    "How to recognize it": "Cómo reconocerla",
     "Swipe to next": "Desliza para pasar a la siguiente",
     // The Codex decks' regions (data/codexDecks.ts; Peoples & Cultures, Extinct
     // & Former States, International Organizations)
@@ -124,7 +124,7 @@ const part: PackPart = {
     "Australia/Oceania": "Australia/Oceanía",
     "Political, cultural and military organizations": "Organizaciones políticas, culturales y militares",
     "International sports federations": "Federaciones deportivas internacionales",
-    "Former organisations": "Antiguas organizaciones",
+    "Former organizations": "Antiguas organizaciones",
 
     // ── Historical and Identity Flags ──
     "Historical Flag": "Bandera histórica",
@@ -311,7 +311,7 @@ const part: PackPart = {
     "Density": "Densidad",
     "Which has more people?": "¿Cuál tiene más habitantes?",
     "Which has the bigger area?": "¿Cuál tiene más superficie?",
-    "Which has more land neighbours?": "¿Cuál tiene más vecinos por tierra?",
+    "Which has more land neighbors?": "¿Cuál tiene más vecinos por tierra?",
     "Which has more people per km²?": "¿Cuál tiene más habitantes por km²?",
     "vs": "vs.",
     "{n} people": "{n}\u00a0habitantes",
@@ -321,7 +321,7 @@ const part: PackPart = {
     "Run over": "Fin de la racha",
     "{country} had more people": "Más habitantes: {country}",
     "{country} had the bigger area": "Más superficie: {country}",
-    "{country} had more neighbours": "Más vecinos: {country}",
+    "{country} had more neighbors": "Más vecinos: {country}",
     "{country} had higher density": "Mayor densidad: {country}",
     "Streak": "Racha",
     "Go again": "Otra vez",

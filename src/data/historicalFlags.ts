@@ -152,7 +152,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "duchy-of-mantua", name: "Duchy of Mantua", era: "1530–1708", region: "Europe",
     flagUrl: fp("Flag_of_the_Duchy_of_Mantua_(1575–1707).svg"), relatedCode: "IT",
-    note: "The Gonzaga dynasty's duchy in the Po plain, a great Renaissance art and music centre, flew a flag quartered with their eagles and lions before passing to Austria.",
+    note: "The Gonzaga dynasty's duchy in the Po plain, a great Renaissance art and music center, flew a flag quartered with their eagles and lions before passing to Austria.",
   },
   {
     id: "duchy-of-ferrara", name: "Duchy of Ferrara", era: "1471–1598", region: "Europe",
@@ -182,12 +182,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "transpadane", name: "Transpadane Republic", era: "1796–1797", region: "Europe",
     flagUrl: fp("Flag_of_the_Repubblica_Transpadana.svg"), relatedCode: "IT",
-    note: "A short-lived Napoleonic sister republic around Milan that flew a vertical green-white-red tricolour, soon merged with the Cispadane Republic to form the Cisalpine Republic.",
+    note: "A short-lived Napoleonic sister republic around Milan that flew a vertical green-white-red tricolor, soon merged with the Cispadane Republic to form the Cisalpine Republic.",
   },
   {
     id: "roman-republic-1798", name: "Roman Republic (1798)", era: "1798–1799", region: "Europe",
     flagUrl: fp("Flag_of_the_Repubblica_Romana_(1798).svg"), relatedCode: "IT",
-    note: "A Napoleonic republic proclaimed after French troops seized Rome and deposed Pope Pius VI; its black-white-red tricolour flew until Neapolitan and Austrian forces restored papal rule.",
+    note: "A Napoleonic republic proclaimed after French troops seized Rome and deposed Pope Pius VI; its black-white-red tricolor flew until Neapolitan and Austrian forces restored papal rule.",
   },
   {
     id: "regency-carnaro", name: "Italian Regency of Carnaro", era: "1919–1920", region: "Europe",
@@ -202,12 +202,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "alba", name: "Republic of Alba (1796)", era: "1796", region: "Europe",
     flagUrl: fp("Flag_of_the_Republic_of_Alba.svg"), relatedCode: "IT",
-    note: "A revolutionary republic proclaimed when French troops took the Piedmontese town of Alba on 26 April 1796. It lasted two days, until the Armistice of Cherasco handed Piedmont back to the King of Sardinia. Its flag was a red, blue and yellow vertical tricolour.",
+    note: "A revolutionary republic proclaimed when French troops took the Piedmontese town of Alba on 26 April 1796. It lasted two days, until the Armistice of Cherasco handed Piedmont back to the King of Sardinia. Its flag was a red, blue and yellow vertical tricolor.",
   },
   {
     id: "italian-social-republic", name: "Italian Social Republic", era: "1943–1945", region: "Europe",
     flagUrl: fp("War_flag_of_the_Italian_Social_Republic.svg"), relatedCode: "IT",
-    note: "Mussolini's German-backed rump state in northern Italy, often called the Republic of Salò; its war flag added a fasces-clutching eagle to the tricolour.",
+    note: "Mussolini's German-backed rump state in northern Italy, often called the Republic of Salò; its war flag added a fasces-clutching eagle to the tricolor.",
   },
   {
     id: "smom", name: "Sovereign Military Order of Malta", era: "1113–present", region: "Europe",
@@ -878,7 +878,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "gorizia", name: "County of Gorizia (Görz)", era: "1500–1918", region: "Europe",
     flagUrl: fp("Flag_of_Görz_und_Gradisca.svg"), relatedCode: "SI",
-    note: "A white-and-red bicolour for the Habsburg princely county on the Adriatic frontier, whose arms feature a gold lion. Its land is now split between Italy and Slovenia.",
+    note: "A white-and-red bicolor for the Habsburg princely county on the Adriatic frontier, whose arms feature a gold lion. Its land is now split between Italy and Slovenia.",
   },
   {
     id: "lordship-ireland", name: "Lordship of Ireland", era: "1171–1541", region: "Europe",
@@ -903,7 +903,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "monaco-lozenge", name: "Monaco (Grimaldi lozenge banner)", era: "1339–1881", region: "Europe",
     flagUrl: fp("Lozenge_flag_of_Monaco.svg"), relatedCode: "MC",
-    note: "The Grimaldi armorial banner of red-and-white lozenges, the dynasty's historic flag before Monaco adopted its plain red-over-white bicolour in 1881.",
+    note: "The Grimaldi armorial banner of red-and-white lozenges, the dynasty's historic flag before Monaco adopted its plain red-over-white bicolor in 1881.",
   },
   // Asia & Oceania — Indonesian sultanates & Indian states
   {
@@ -1128,7 +1128,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "kingdom-finland", name: "Kingdom of Finland", era: "1918", region: "Europe",
     flagUrl: fp("Flag_of_Finland_1918-1920_(State).svg"), relatedCode: "FI",
-    note: "This state flag, the blue cross with the lion arms at its centre, served Finland in 1918–1920. In autumn 1918 Finland elected a German prince as king, but Germany's defeat in WWI ended the monarchy before he ever arrived.",
+    note: "This state flag, the blue cross with the lion arms at its center, served Finland in 1918–1920. In autumn 1918 Finland elected a German prince as king, but Germany's defeat in WWI ended the monarchy before he ever arrived.",
   },
   {
     id: "elba", name: "Principality of Elba", era: "1814–1815", region: "Europe",
@@ -1154,7 +1154,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "goshen", name: "State of Goshen", era: "1882–1883", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_the_Republic_of_Goshen.svg"), relatedCode: "ZA",
-    note: "A tiny Boer republic near the Transvaal border, which briefly merged with neighbouring Stellaland before Britain absorbed both.",
+    note: "A tiny Boer republic near the Transvaal border, which briefly merged with neighboring Stellaland before Britain absorbed both.",
   },
   {
     id: "nieuwe-republiek", name: "Nieuwe Republiek", era: "1884–1888", region: "Africa & Middle East",
@@ -1179,7 +1179,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "harar", name: "Emirate of Harar", era: "1647–1887", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Emirate_of_Harar.svg"), relatedCode: "ET",
-    note: "An independent walled city-state in eastern Ethiopia, a revered centre of Islamic learning, until Emperor Menelik II conquered it in 1887. The flag shown is a modern illustration.",
+    note: "An independent walled city-state in eastern Ethiopia, a revered center of Islamic learning, until Emperor Menelik II conquered it in 1887. The flag shown is a modern illustration.",
   },
   // Wave 7+: Indonesian sultanates, Balinese & Indian princely states
   {
@@ -1200,7 +1200,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "karangasem", name: "Kingdom of Karangasem", era: "1660–1908", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Kingdom_of_Karangasem.svg"), relatedCode: "ID",
-    note: "A Balinese kingdom in the island's east that once ruled neighbouring Lombok, before falling to the Dutch in the early 1900s.",
+    note: "A Balinese kingdom in the island's east that once ruled neighboring Lombok, before falling to the Dutch in the early 1900s.",
   },
   {
     id: "buton", name: "Sultanate of Buton", era: "1332–1960", region: "Asia & Oceania",
@@ -1231,7 +1231,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "huahine", name: "Kingdom of Huahine", era: "1846–1895", region: "Asia & Oceania", relatedCode: "FR",
     flagUrl: fp("Flag_of_Huahine.svg"),
-    note: "A Society Islands kingdom that resisted France longer than its neighbours; its white-red-white flag dates from the years of an uneasy protectorate before annexation.",
+    note: "A Society Islands kingdom that resisted France longer than its neighbors; its white-red-white flag dates from the years of an uneasy protectorate before annexation.",
   },
   {
     id: "naxos", name: "Duchy of the Archipelago", era: "1207–1579", region: "Europe",
@@ -1318,7 +1318,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "second-mexican-empire", name: "Second Mexican Empire", era: "1864–1867", region: "Americas",
     flagUrl: fp("Flag_of_the_Second_Mexican_Empire.svg"), relatedCode: "MX",
-    note: "The empire of the Habsburg archduke Maximilian I, installed by Napoleon III. Its green-white-red tricolour bore a crowned eagle and four more eagles in the corners before he was executed in 1867.",
+    note: "The empire of the Habsburg archduke Maximilian I, installed by Napoleon III. Its green-white-red tricolor bore a crowned eagle and four more eagles in the corners before he was executed in 1867.",
   },
   {
     id: "maximilian-standard", name: "Imperial Standard of Mexico (Maximilian)", era: "1864–1867", region: "Americas",
@@ -1343,12 +1343,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "first-empire-haiti", name: "First Empire of Haiti", era: "1804–1806", region: "Americas",
     flagUrl: fp("Flag_of_the_First_Empire_of_Haiti.svg"), relatedCode: "HT",
-    note: "Jean-Jacques Dessalines, who declared Haiti's independence, crowned himself Emperor Jacques I. His black-and-red vertical bicolour symbolized the union of black and mixed-race Haitians against France.",
+    note: "Jean-Jacques Dessalines, who declared Haiti's independence, crowned himself Emperor Jacques I. His black-and-red vertical bicolor symbolized the union of black and mixed-race Haitians against France.",
   },
   {
     id: "state-of-haiti", name: "State of Haiti", era: "1806–1811", region: "Americas",
     flagUrl: fp("Flag_of_Haiti_(1806–1811).svg"), relatedCode: "HT",
-    note: "Henri Christophe's northern state before he proclaimed himself king in 1811, flying a blue-and-red bicolour in the colours Haiti still uses.",
+    note: "Henri Christophe's northern state before he proclaimed himself king in 1811, flying a blue-and-red bicolor in the colors Haiti still uses.",
   },
   {
     id: "first-dominican-republic", name: "First Dominican Republic", era: "1844", region: "Americas",
@@ -1363,7 +1363,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "state-of-bolivar", name: "Sovereign State of Bolívar", era: "1857–1886", region: "Americas",
     flagUrl: fp("Flag_of_Bolívar_(Colombia).svg"), relatedCode: "CO",
-    note: "One of the sovereign states of the federal United States of Colombia, centred on Cartagena, before the 1886 constitution abolished the states. The yellow-green-red flag shown is that of today's Bolívar Department.",
+    note: "One of the sovereign states of the federal United States of Colombia, centered on Cartagena, before the 1886 constitution abolished the states. The yellow-green-red flag shown is that of today's Bolívar Department.",
   },
   {
     id: "united-provinces-rio-plata", name: "United Provinces of the Río de la Plata", era: "1810–1831", region: "Americas",
@@ -1388,7 +1388,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "protectorate-peru", name: "Protectorate of Peru", era: "1822–1825", region: "Americas",
     flagUrl: fp("Flag_of_Peru_(1822–1825).svg"), relatedCode: "PE",
-    note: "The third flag of independent Peru, adopted in 1822 under San Martín's Protectorate and used until 1825, while San Martín and then Bolívar fought to expel the Spanish royalists; the red-and-white colours were soon fixed in the modern arrangement.",
+    note: "The third flag of independent Peru, adopted in 1822 under San Martín's Protectorate and used until 1825, while San Martín and then Bolívar fought to expel the Spanish royalists; the red-and-white colors were soon fixed in the modern arrangement.",
   },
   {
     id: "free-province-guayaquil", name: "Free Province of Guayaquil", era: "1820–1822", region: "Americas",
@@ -1398,12 +1398,12 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "bolivia-1825", name: "Bolivia (first flag, 1825)", era: "1825–1826", region: "Americas",
     flagUrl: fp("Civil_flag_of_Bolivia_(1825-1826).svg"), relatedCode: "BO",
-    note: "The very first flag of newly independent Bolivia: red with green bands at each side and a gold star in a wreath, used briefly before the red-yellow-green tricolour took its place.",
+    note: "The very first flag of newly independent Bolivia: red with green bands at each side and a gold star in a wreath, used briefly before the red-yellow-green tricolor took its place.",
   },
   {
     id: "patria-vieja-chile", name: "Chile (transition flag, 1817)", era: "1817–1818", region: "Americas",
     flagUrl: fp("Flag_of_Chile_of_the_transition_(1817).svg"), relatedCode: "CL",
-    note: "A transitional blue-white-red tricolour flown in 1817–1818, at the start of the Patria Nueva, before the definitive 1818 flag, as San Martín's army crossed the Andes to liberate Chile.",
+    note: "A transitional blue-white-red tricolor flown in 1817–1818, at the start of the Patria Nueva, before the definitive 1818 flag, as San Martín's army crossed the Andes to liberate Chile.",
   },
   {
     id: "patriotes-lower-canada", name: "Patriote Movement (Lower Canada)", era: "1837–1838", region: "Americas",
@@ -1413,7 +1413,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "cherokee-nation", name: "Cherokee Nation", era: "1839–present", region: "Americas",
     flagUrl: fp("Flag_of_the_Cherokee_Nation.svg"), relatedCode: "US",
-    note: "The seven-pointed star and ring of stars honour the seven clans and the Trail of Tears; one black star commemorates those who died on the forced removal to Indian Territory.",
+    note: "The seven-pointed star and ring of stars honor the seven clans and the Trail of Tears; one black star commemorates those who died on the forced removal to Indian Territory.",
   },
   // ── Asia & Oceania: former states (List of former sovereign states) ──
   {
@@ -1444,7 +1444,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "mengjiang", name: "Mengjiang (Mengkukuo)", era: "1939–1945", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Mengjiang.svg"), relatedCode: "CN",
-    note: "The Japanese-backed Mongol puppet state in Inner Mongolia flew seven stripes in four colours: yellow for the Han, blue for the Mongols, white for the Hui Muslims and red, at the centre, for Japan.",
+    note: "The Japanese-backed Mongol puppet state in Inner Mongolia flew seven stripes in four colors: yellow for the Han, blue for the Mongols, white for the Hui Muslims and red, at the center, for Japan.",
   },
   {
     id: "first-east-turkestan", name: "First East Turkestan Republic", era: "1933–1934", region: "Asia & Oceania",
@@ -1700,7 +1700,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "transkei", name: "Transkei", era: "1976–1994", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Transkei.svg"), relatedCode: "ZA",
-    note: "The first of the nominally independent apartheid 'homelands', its ochre-white-green flag was recognized by no country but South Africa. Its Xhosa-majority population were stripped of South African citizenship.",
+    note: "The first of the nominally independent apartheid 'homelands', its ocher-white-green flag was recognized by no country but South Africa. Its Xhosa-majority population were stripped of South African citizenship.",
   },
   {
     id: "bophuthatswana", name: "Bophuthatswana", era: "1977–1994", region: "Africa & Middle East",
@@ -1740,7 +1740,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "libyan-arab-republic", name: "Libyan Arab Republic", era: "1969–1972", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Libya_(1969–1972).svg"), relatedCode: "LY",
-    note: "After Gaddafi's 1969 coup toppled the monarchy, Libya flew the plain red-white-black Arab Liberation tricolour, before joining Egypt and Syria's Federation of Arab Republics flag in 1972.",
+    note: "After Gaddafi's 1969 coup toppled the monarchy, Libya flew the plain red-white-black Arab Liberation tricolor, before joining Egypt and Syria's Federation of Arab Republics flag in 1972.",
   },
   {
     id: "cabinda", name: "Republic of Cabinda", era: "1975–present", region: "Africa & Middle East",
@@ -1755,7 +1755,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "puntland", name: "Puntland", era: "1998–present", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Puntland.svg"), relatedCode: "SO",
-    note: "Named for the ancient 'Land of Punt', this northeastern Somali state declared autonomy in 1998 — seeking a federal Somalia rather than full independence like neighbouring Somaliland.",
+    note: "Named for the ancient 'Land of Punt', this northeastern Somali state declared autonomy in 1998 — seeking a federal Somalia rather than full independence like neighboring Somaliland.",
   },
   {
     id: "galmudug", name: "Galmudug", era: "2006–present", region: "Africa & Middle East",
@@ -1780,7 +1780,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "maryland-liberia", name: "Republic of Maryland", era: "1854–1857", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_the_Republic_of_Maryland.svg"), relatedCode: "LR",
-    note: "An independent state of freed American slaves founded by the Maryland State Colonization Society at Cape Palmas, with a US-style flag, before it merged into neighbouring Liberia.",
+    note: "An independent state of freed American slaves founded by the Maryland State Colonization Society at Cape Palmas, with a US-style flag, before it merged into neighboring Liberia.",
   },
   {
     id: "wassoulou", name: "Wassoulou Empire", era: "1878–1898", region: "Africa & Middle East",
@@ -1795,7 +1795,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "bornu-empire", name: "Bornu Empire", era: "1380s–1893", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_the_Bornu_Empire.svg"), relatedCode: "NG",
-    note: "The long-lived successor to the Kanem Empire around Lake Chad, a centre of Islamic scholarship and trans-Saharan trade for centuries, until the warlord Rabih az-Zubayr overran it in the 1890s.",
+    note: "The long-lived successor to the Kanem Empire around Lake Chad, a center of Islamic scholarship and trans-Saharan trade for centuries, until the warlord Rabih az-Zubayr overran it in the 1890s.",
   },
   {
     id: "morocco-alaouite", name: "Morocco (Alaouite Sultanate)", era: "1666–1915", region: "Africa & Middle East",
@@ -1830,7 +1830,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "pr-benin", name: "People's Republic of Benin", era: "1975–1990", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Benin_(1975–1990).svg"), relatedCode: "BJ",
-    note: "After Mathieu Kérékou's Marxist coup, Dahomey was renamed Benin and flew a plain green flag with a red star, until multi-party reform in 1990 restored the older yellow-green-red colours.",
+    note: "After Mathieu Kérékou's Marxist coup, Dahomey was renamed Benin and flew a plain green flag with a red star, until multi-party reform in 1990 restored the older yellow-green-red colors.",
   },
   {
     id: "ghana-1964", name: "Ghana (1964–1966)", era: "1964–1966", region: "Africa & Middle East",
@@ -1865,7 +1865,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "kingdom-rwanda", name: "Kingdom of Rwanda", era: "1961", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_Rwanda_(January_–_September_1961).svg"), relatedCode: "RW",
-    note: "On the eve of independence Rwanda was briefly a monarchy under the mwami; this red-yellow-green tricolour, identical to Guinea's flag, flew for months in 1961 before a referendum abolished the monarchy.",
+    note: "On the eve of independence Rwanda was briefly a monarchy under the mwami; this red-yellow-green tricolor, identical to Guinea's flag, flew for months in 1961 before a referendum abolished the monarchy.",
   },
   {
     id: "beylik-tunis", name: "Beylik of Tunis", era: "1705–1881", region: "Africa & Middle East",
@@ -1996,7 +1996,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "grand-duchy-berg", name: "Grand Duchy of Berg", era: "1806–1813", region: "Europe",
     flagUrl: fp("Flag_of_the_Grand_Duchy_of_Berg_(1806-1808).svg"), relatedCode: "DE",
-    note: "A Napoleonic client state on the Rhine, first ruled by Marshal Murat, which flew a white-over-red bicolour before it was dissolved after Napoleon's defeat.",
+    note: "A Napoleonic client state on the Rhine, first ruled by Marshal Murat, which flew a white-over-red bicolor before it was dissolved after Napoleon's defeat.",
   },
   {
     id: "duchy-burgundy", name: "Duchy of Burgundy", era: "1032–1477", region: "Europe",
@@ -2141,7 +2141,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "kirghiz-ssr", name: "Kirghiz SSR", era: "1936–1991", region: "Asia & Oceania",
     flagUrl: fp("Flag_of_the_Kirghiz_Soviet_Socialist_Republic.svg"), relatedCode: "KG",
-    note: "The red flag of Soviet Kyrgyzstan, crossed at its centre by blue-and-white stripes, used until the republic became independent Kyrgyzstan.",
+    note: "The red flag of Soviet Kyrgyzstan, crossed at its center by blue-and-white stripes, used until the republic became independent Kyrgyzstan.",
   },
   {
     id: "tajik-ssr", name: "Tajik SSR", era: "1929–1991", region: "Asia & Oceania",
@@ -2176,7 +2176,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "jabal-shammar", name: "Emirate of Jabal Shammar", era: "1836–1921", region: "Africa & Middle East",
     flagUrl: fp("Flag_of_the_Emirate_of_Ha'il.svg"), relatedCode: "SA",
-    note: "The Rashidi emirate centred on Ha'il in northern Arabia, the great rival of the House of Saud until Ibn Saud conquered it in 1921 and folded it into what became Saudi Arabia.",
+    note: "The Rashidi emirate centered on Ha'il in northern Arabia, the great rival of the House of Saud until Ibn Saud conquered it in 1921 and folded it into what became Saudi Arabia.",
   },
   {
     id: "us-ionian-islands", name: "United States of the Ionian Islands", era: "1815–1864", region: "Europe",
@@ -2251,7 +2251,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "principality-transylvania", name: "Principality of Transylvania", era: "1570–1711", region: "Europe",
     flagUrl: fp("Flag_of_Transylvania_before_1918.svg"), relatedCode: "RO",
-    note: "A largely autonomous Ottoman vassal principality and Protestant stronghold. The blue-red-yellow tricolour shown was used by the Habsburg Grand Principality of Transylvania in the 19th century, until 1918.",
+    note: "A largely autonomous Ottoman vassal principality and Protestant stronghold. The blue-red-yellow tricolor shown was used by the Habsburg Grand Principality of Transylvania in the 19th century, until 1918.",
   },
   {
     id: "kingdom-bohemia", name: "Kingdom of Bohemia", era: "1198–1918", region: "Europe",
@@ -2266,7 +2266,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "first-slovak-republic", name: "First Slovak Republic", era: "1939–1945", region: "Europe",
     flagUrl: fp("Flag_of_Slovakia_(1939–1945).svg"), relatedCode: "SK",
-    note: "A clerical-nationalist client state of Nazi Germany under Jozef Tiso, the first time Slovakia existed as a separate state. Its plain white-blue-red tricolour, used again by Slovakia in 1990–1992, looks exactly like Russia's flag.",
+    note: "A clerical-nationalist client state of Nazi Germany under Jozef Tiso, the first time Slovakia existed as a separate state. Its plain white-blue-red tricolor, used again by Slovakia in 1990–1992, looks exactly like Russia's flag.",
   },
   {
     id: "kingdom-serbia", name: "Kingdom of Serbia", era: "1882–1918", region: "Europe",
@@ -2281,7 +2281,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "kingdom-montenegro", name: "Kingdom of Montenegro", era: "1910–1918", region: "Europe",
     flagUrl: fp("Flag_of_Montenegro_(1905–1918).svg"), relatedCode: "ME",
-    note: "A red-blue-white tricolour with the crowned double-headed eagle, flown under Nikola I, prince from 1860 and king from 1910, whose small Balkan kingdom merged into Yugoslavia after World War I.",
+    note: "A red-blue-white tricolor with the crowned double-headed eagle, flown under Nikola I, prince from 1860 and king from 1910, whose small Balkan kingdom merged into Yugoslavia after World War I.",
   },
   {
     id: "kingdom-bulgaria", name: "Kingdom of Bulgaria", era: "1908–1946", region: "Europe",
@@ -2316,7 +2316,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "eastern-rumelia", name: "Eastern Rumelia", era: "1878–1885", region: "Europe",
     flagUrl: fp("Flag_of_Eastern_Rumelia.svg"), relatedCode: "BG",
-    note: "An autonomous Ottoman province created by the Congress of Berlin in 1878, flying a red, white and blue horizontal tricolour; it unilaterally united with Bulgaria after a bloodless 1885 coup.",
+    note: "An autonomous Ottoman province created by the Congress of Berlin in 1878, flying a red, white and blue horizontal tricolor; it unilaterally united with Bulgaria after a bloodless 1885 coup.",
   },
   {
     id: "independent-state-croatia", name: "Independent State of Croatia", era: "1941–1945", region: "Europe",
@@ -2401,7 +2401,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "united-belgian-states", name: "United Belgian States", era: "1790", region: "Europe",
     flagUrl: fp("Flag_of_the_United_States_of_Belgium.svg"), relatedCode: "BE",
-    note: "A short-lived confederation born of the Brabant Revolution against Austrian rule. The rebels' red, yellow and black colours were the forerunner of the modern Belgian flag; the lion banner shown is a modern illustration.",
+    note: "A short-lived confederation born of the Brabant Revolution against Austrian rule. The rebels' red, yellow and black colors were the forerunner of the modern Belgian flag; the lion banner shown is a modern illustration.",
   },
   {
     id: "republic-geneva", name: "Republic of Geneva", era: "1541–1798", region: "Europe",

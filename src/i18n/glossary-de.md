@@ -132,7 +132,7 @@ Sandbox → Beta-Spielwiese; Collection → Sammlung; Daily Rituals → Täglich
 Explorer ranks (profile): Atlas Incarnate → Wandelnder Atlas; Master
 Cartographer → Meisterkartograf; Seasoned Navigator → Erfahrener Navigator;
 Wayfinder → Spurensucher; Apprentice Cartographer → Kartografie-Lehrling;
-Armchair Traveller → Sofa-Globetrotter.
+Armchair Traveler → Sofa-Globetrotter.
 
 Regions: Europe → Europa; Africa → Afrika; Asia → Asien; Americas → Amerika;
 Middle East → Naher Osten (short: Nahost); Oceania → Ozeanien; World → Welt.
@@ -228,7 +228,7 @@ these:
 | Codex: Predecessor & Related States | Frühere Staaten | also the galleries' "Predecessor & former states" |
 | Codex: Territories & Dependencies | Abhängige Gebiete | |
 | Codex: Constituent Nations | Landesteile | |
-| Connections' tile colours: ochre, sage, slate, plum | Ocker, Salbei, Schiefer, Pflaume | |
+| Connections' tile colours: ocher, sage, slate, plum | Ocker, Salbei, Schiefer, Pflaume | |
 | My champion (Flag Bracket) | Mein Sieger; "Your champion" → „Dein Sieger“ | |
 | Level | Level | kept, as in most German games |
 

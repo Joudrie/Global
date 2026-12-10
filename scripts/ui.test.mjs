@@ -405,7 +405,7 @@ test('modal sheets keep Tab inside, close on Escape and hand the focus back', ()
 
 test('Flagle says each clue in words, not only in colour', () => {
   const s = read('src/components/FlagleScreen.tsx')
-  assert.match(s, /const TILE_WORD: Record<Tile, string> = \{ hit: msg\("match"\), near: msg\("partial colours"\), miss: msg\("no match"\) \}/)
+  assert.match(s, /const TILE_WORD: Record<Tile, string> = \{ hit: msg\("match"\), near: msg\("partial colors"\), miss: msg\("no match"\) \}/)
   assert.match(s, /role="img" aria-label=\{t\("\{label\}: \{word\}", \{ label: t\(c\.label\), word: t\(TILE_WORD\[g\.tiles\[c\.key\]\]\) \}\)\}/)
   assert.match(s, /<p role="status" className="sr-only">\{said\}<\/p>/)
   assert.doesNotMatch(s, /title=\{c\.label\} aria-label=/)

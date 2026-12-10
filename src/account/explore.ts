@@ -112,7 +112,7 @@ export const EXPLORE_MESSAGE: Record<ExploreErrorKind, string> = {
   signed_out: msg("Sign in again to do that."),
   needs_username: msg("Pick a username first, so players know whose flag it is."),
   already_posted: msg("You’ve posted this week’s flag."),
-  untouched: msg("Make it your own first: change a colour or add a symbol."),
+  untouched: msg("Make it your own first: change a color or add a symbol."),
   upload: msg("Flags with your own pictures can’t go on Explore."),
   too_big: msg("This flag has too much in it to post. Remove a few symbols, then try again."),
   bad_design: msg("This flag can’t be posted. Change something, then try again."),
@@ -744,7 +744,7 @@ export function supabaseExplore(c: Client): ExploreBackend {
  *  database is set up. Layouts and stripes only: they draw without a download. */
 export const EXAMPLE_FLAGS: { label: string; code: string }[] = [
   { label: msg("A Nordic cross in teal and gold"), payload: { b: "layout:nordic", p: { 0: { f: "#1f6f6b" }, 1: { f: "#e3b23c" } }, o: [["star5", 139, 139, 150, 0, "#fffcf4"]] } },
-  { label: msg("A sunset tricolour"), payload: { b: "layout:tricolour-v", p: { 0: { f: "#2b2d77" }, 1: { f: "#f4e9d8" }, 2: { f: "#c2735a" } }, o: [["sun", 500, 333, 260, 0, "#946620"]] } },
+  { label: msg("A sunset tricolor"), payload: { b: "layout:tricolour-v", p: { 0: { f: "#2b2d77" }, 1: { f: "#f4e9d8" }, 2: { f: "#c2735a" } }, o: [["sun", 500, 333, 260, 0, "#946620"]] } },
   { label: msg("A crescent in a gold disc"), payload: { b: "layout:disc", p: { 0: { f: "#1f3a3c" }, 1: { f: "#e3b23c" } }, o: [["crescent", 470, 333, 250, 0, "#1f3a3c"]] } },
   { label: msg("A saltire with a red sun"), payload: { b: "layout:saltire", p: { 0: { f: "#5c8a6b" }, 1: { f: "#fffcf4" } }, o: [["disc", 500, 333, 170, 0, "#b4452f"]] } },
   { label: msg("A ring of stars in the canton"), payload: { b: "layout:canton", p: { 0: { f: "#a85440" }, 1: { f: "#1f3a3c" } }, o: [["pattern", 222, 167, 250, 0, "#e3b23c", "ring.12.5"]] } },

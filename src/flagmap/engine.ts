@@ -140,7 +140,7 @@ interface Cam { x: number; y: number; s: number } // centre in map units, CSS px
 // ── shaders ─────────────────────────────────────────────────────────────────
 const FILL_VS = `
 attribute vec2 a_pos;
-uniform vec4 u_cam;   // centre (relative to the layer's origin), scale to clip space
+uniform vec4 u_cam;   // center (relative to the layer's origin), scale to clip space
 uniform vec4 u_rect;  // the flag's rectangle (relative to the layer's origin)
 varying vec2 v_uv;
 void main() {

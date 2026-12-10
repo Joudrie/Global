@@ -272,7 +272,7 @@ test('Flag Fusion leads the One Glance shelf, Popular and Top games, and every c
   assert.equal(new Set(topGames(5).map(e => e.id)).size, topGames(5).length, 'listed once')
   const e = REGISTRY.find(x => x.id === 'flagfusion')
   assert.equal(e.title, 'Flag Fusion')
-  assert.equal(e.subtitle, 'Structure · emblem · colours')
+  assert.equal(e.subtitle, 'Structure · emblem · colors')
   assert.equal(e.group, 'One Glance')
   assert.equal(e.tab, 'play')
   assert.ok(!e.sandbox && e.featured)

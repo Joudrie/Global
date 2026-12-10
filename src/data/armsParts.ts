@@ -45,7 +45,7 @@ export const ARMS_PARTS: ArmsParts[] = [
       {"id":"frame","name":"Frame","bbox":[0,0,649,699.9],"fills":["#c6aa76","#713f2a","#c7b37f"]},
       {"id":"motto","name":"Motto","bbox":[114.7,520.2,428,67.3],"fills":["#713f2a"]},
       {"id":"top-left-quarter","name":"Top-left quarter","bbox":[135.6,132,177.8,177.4],"fills":["#d52b1e"]},
-      {"id":"mitre-and-crozier","name":"Mitre and crozier","bbox":[141.2,137.7,166.5,166.3],"fills":["#ffffff","#fedd00"]},
+      {"id":"mitre-and-crozier","name":"Miter and crozier","bbox":[141.2,137.7,166.5,166.3],"fills":["#ffffff","#fedd00"]},
       {"id":"top-right-quarter","name":"Top-right quarter","bbox":[332.3,132,177.8,177.4],"fills":["#fedd00"]},
       {"id":"stripes-top-right","name":"Stripes, top right","bbox":[357.2,132,128.1,177.4],"fills":["#d52b1e"]},
       {"id":"bottom-left-quarter","name":"Bottom-left quarter","bbox":[135.6,328.5,177.8,185.3],"fills":["#fedd00"]},
@@ -1171,7 +1171,7 @@ export const ARMS_PARTS: ArmsParts[] = [
     credit: {"author":"Philip Nilsson","licence":"Public domain","commons":"https://commons.wikimedia.org/wiki/File:Imperial_Seal_of_Japan.svg"},
     parts: [
       {"id":"petals","name":"Petals","bbox":[-98,-98,196,196],"fills":["#ffd700","#000000"]},
-      {"id":"centre","name":"Centre","bbox":[-13.5,-13.5,27,27],"fills":["#ffd700","#000000"]},
+      {"id":"centre","name":"Center","bbox":[-13.5,-13.5,27,27],"fills":["#ffd700","#000000"]},
     ],
   },
   {

@@ -97,7 +97,7 @@ const RANKS: { min: number; title: string }[] = [
   { min: 80, title: "Seasoned Navigator" },
   { min: 40, title: "Wayfinder" },
   { min: 10, title: "Apprentice Cartographer" },
-  { min: 0, title: "Armchair Traveller" },
+  { min: 0, title: "Armchair Traveler" },
 ]
 export const rankFor = (learned: number) => RANKS.find(r => learned >= r.min)!.title
 

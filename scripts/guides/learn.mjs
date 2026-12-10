@@ -5,14 +5,14 @@ export default {
   slug: 'learn-every-flag',
   title: 'How to learn every flag in the world: a study plan',
   crumb: 'Learn every flag',
-  description: 'A practical plan for learning all 197 national flags: start small, learn families and lookalike pairs, practise recall, space your reviews, and test yourself.',
-  summary: 'Learning all 197 national flags is less daunting than it looks. This plan breaks it into stages, from a first small region to colour families, lookalike pairs, drawing flags from memory and a final one-life test, with short daily sessions spaced so the flags stay learned, and the Globalio games that train each step.',
+  description: 'A practical plan for learning all 197 national flags: start small, learn families and lookalike pairs, practice recall, space your reviews, and test yourself.',
+  summary: 'Learning all 197 national flags is less daunting than it looks. This plan breaks it into stages, from a first small region to color families, lookalike pairs, drawing flags from memory and a final one-life test, with short daily sessions spaced so the flags stay learned, and the Globalio games that train each step.',
   published: '2026-12-06',
   practise: 'flashcards',
   related: [],
   body: ({ c, g, gd, flags }) => `
-<p class="lead">Two hundred flags sounds like a lot to memorise. In practice it is less than it looks. Most flags
-belong to a dozen or so families that share colours or layouts, a few dozen are tricky lookalikes, and the rest are
+<p class="lead">Two hundred flags sounds like a lot to memorize. In practice it is less than it looks. Most flags
+belong to a dozen or so families that share colors or layouts, a few dozen are tricky lookalikes, and the rest are
 distinctive enough to stick after a handful of sightings. With ten or fifteen minutes a day and a sensible order, all
 197 national flags are well within reach, and they can stay learned for good.</p>
 
@@ -27,9 +27,9 @@ especially well.</p>
 far better than looking at a list. Every quiz is a study session, not just a check.</li>
 <li><b>Space it out.</b> A flag you review today, again in a couple of days, then after a week, then after a month,
 lasts much longer than one you drill twenty times in an evening. Short daily sessions beat a weekend marathon.</li>
-<li><b>Attach a reason.</b> A flag with a story is easier to hold than a pattern of colours. Knowing that
+<li><b>Attach a reason.</b> A flag with a story is easier to hold than a pattern of colors. Knowing that
 ${c('HN', 'Honduras')} has five stars for the five members of the old Central American federation, or that
-${c('CY', 'Cyprus')} shows the island in the colour of the copper it was famous for, gives your memory something to
+${c('CY', 'Cyprus')} shows the island in the color of the copper it was famous for, gives your memory something to
 grip.</li>
 </ul>
 
@@ -39,7 +39,7 @@ ${flags(['AU', 'FJ', 'PG', 'KI', 'TO'])}
 through every national flag, the six regions are Europe with 46 flags, Africa with 54, Asia with 33, the Americas
 with 35, Oceania with 14 and the Middle East with 15. Oceania or the Middle East is the natural first step.</p>
 <p>Look before you test. ${g('flashcards')} lets you pick a region and turn the cards one at a time, with no score and no
-timer; the back of each card gives the country's name, a fact and a note on how to recognise it. Say the answer
+timer; the back of each card gives the country's name, a fact and a note on how to recognize it. Say the answer
 before you turn the card. When most of them feel easy, switch to Flag Sets. Each flag comes up with four names to
 choose from, and a wrong answer shows a note on how to tell the flag from the one you picked. A flag counts as
 learned the first time you name it correctly, and learning every flag in a set earns its crown.</p>
@@ -49,14 +49,14 @@ flags to compare new ones against.</p>
 <h2>Stage 2: learn families, not lists</h2>
 ${flags(['DK', 'NO', 'GH', 'SN', 'JO', 'KW'])}
 <p>Once you have a region, stop thinking in regions for a while and think in families. The five Nordic crosses are one
-idea with five colourings. The Pan-Arab flags are variations on roughly two templates: black, white and green with red at the
+idea with five colorings. The Pan-Arab flags are variations on roughly two templates: black, white and green with red at the
 hoist, and red, white and black with an emblem in the middle. The Pan-African flags mostly mix red, gold and green,
 and the red, black and green of Kenya and Malawi form a second set. The flags of Central America share one blue and
 white pattern, and Venezuela, Colombia and Ecuador another in yellow, blue and red.</p>
 <p>Learning a family means learning its shared pattern once and then only the differences. The
-${gd('flag-colour-families', 'guide to colour families')} explains where each one comes from, which gives you those
+${gd('flag-colour-families', 'guide to color families')} explains where each one comes from, which gives you those
 reasons to attach. ${g('flagfamilies')} turns it into a game: each round deals flags from two families, such as Nordic
-crosses and Pan-African colours, without naming them, and you sort them into two groups. Working out the rule yourself
+crosses and Pan-African colors, without naming them, and you sort them into two groups. Working out the rule yourself
 is exactly the kind of effort that makes it stick.</p>
 
 <h2>Stage 3: master the lookalike pairs</h2>
@@ -70,20 +70,20 @@ starts with green at the pole, the one that starts with orange is Côte d'Ivoire
 ${gd('flags-that-look-alike', 'guide to lookalike flags')} goes through every common group and its deciding detail.</p>
 <p>${g('lookalikes')} is the game for this stage: you are given a country's name and four flags that look almost the
 same, and every wrong option is a real lookalike of the answer. The ${g('reversequiz')} shows a name and four flags
-too, filling its wrong options with lookalikes and neighbours where it can. Both make you look at the deciding detail
+too, filling its wrong options with lookalikes and neighbors where it can. Both make you look at the deciding detail
 rather than the overall impression.</p>
 
-<h2>Stage 4: from recognising to remembering</h2>
+<h2>Stage 4: from recognizing to remembering</h2>
 <p>Choosing a flag from four options is recognition. Being able to picture it with nothing in front of you is recall,
 and it is a stronger kind of knowing. Once the multiple-choice quizzes feel comfortable, add some recall practice.</p>
 <p>In ${g('buildflag')} you get a country's name and a blank flag in its layout, and you paint each band from a palette
-that includes decoy colours. It is a sharp test of band order: was Lithuania yellow, green and red, or the other way
+that includes decoy colors. It is a sharp test of band order: was Lithuania yellow, green and red, or the other way
 round? ${g('sketchflag')} hands you a blank canvas and a country, and you draw its flag from memory before the real
 one is laid over your sketch with a score. ${g('describeit')} works the other way, giving written clues one at a time,
-starting with the colours, and asking you to name the flag in your head. ${g('geopaint')} narrows the focus to colour:
+starting with the colors, and asking you to name the flag in your head. ${g('geopaint')} narrows the focus to color:
 one part of a real flag is left blank, and you mix its shade with sliders.</p>
 <p>These games are slower than the quizzes, and that is the point. A few rounds a week shows you which flags you only
-recognise and which you truly know.</p>
+recognize and which you truly know.</p>
 
 <h2>Stage 5: test under pressure</h2>
 <p>The last stage is a test that leaves nowhere to hide. ${g('gauntlet')} asks you to name every flag in a region, or
@@ -96,7 +96,7 @@ first pass of the Oceania or Middle East Gauntlet is a good milestone; the world
 better than a fast one.</p>
 <p>For speed, ${g('continentsort')} gives you sixty seconds to place as many flags as you can in their regions. For
 deduction, ${g('flagdna')} hides a mystery flag and checks each guess against its traits, such as
-colours, stripes and symbols, which trains you to think about flags as combinations of features.</p>
+colors, stripes and symbols, which trains you to think about flags as combinations of features.</p>
 
 <h2>Spacing your reviews</h2>
 <p>Spaced repetition simply means coming back to each flag at growing intervals. Flag Sets records a flag as learned
@@ -120,7 +120,7 @@ fifteen minutes a day.</p>
 <ul>
 <li><b>Monday.</b> Flashcards for ten new European flags, then Flag Sets on Europe until those ten are learned.</li>
 <li><b>Tuesday.</b> Yesterday's misses first, then the Daily Expedition, then ten more European flags.</li>
-<li><b>Wednesday.</b> A round of Flag Families, then Lookalikes, paying attention to the tricolours of central Europe.</li>
+<li><b>Wednesday.</b> A round of Flag Families, then Lookalikes, paying attention to the tricolors of central Europe.</li>
 <li><b>Thursday.</b> Build the Flag or Sketch the Flag for the European flags learned this week.</li>
 <li><b>Friday.</b> The miss list, then ten more new flags.</li>
 <li><b>Saturday.</b> The Oceania Gauntlet as a check on last week's work.</li>

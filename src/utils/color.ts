@@ -42,7 +42,7 @@ export function colorName(hex: string): string {
   const [h, s, l] = rgbToHsl(hexToRgb(hex))
   if (l > 0.9) return "white"
   if (l < 0.12) return "black"
-  if (s < 0.15) return l > 0.6 ? "light grey" : "grey"
+  if (s < 0.15) return l > 0.6 ? "light gray" : "gray"
   if (h < 15 || h >= 345) return "red"
   if (h < 40) return "orange"      // Lithuania's golden yellow (43°) is yellow
   if (h < 70) return "yellow"
