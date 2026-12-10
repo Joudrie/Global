@@ -301,7 +301,7 @@ checks that no two files translate one key differently. Reuse these:
 | Best streak | Serie migliore | |
 | Best scores | Punteggi migliori | |
 | streak | serie | "{n}-day streak" → «{n} giorni di fila»; "{n} days in a row" → the same |
-| Score | Punteggio | "punti" where points are counted |
+| Score | Punti | the label over a score («Punti», as the translators settled it in every part); "Punteggio" only in running text; "Score 20 in …" → «Fai 20 punti in …» |
 | points / pts | punti / pt | "{n} pt" |
 | Results | Risultati | "See results" → «Vedi i risultati»; "See result" → «Vedi il risultato» |
 | round | round (invariable) | Province Roulette's spin: un giro |
@@ -515,16 +515,21 @@ name gets it (Baviera, Renania Settentrionale-Vestfalia, Bassa Sassonia,
 Catalogna, Andalusia, Paesi Baschi, California, Florida, Georgia, Carolina
 del Nord, Columbia Britannica, Nuova Scozia, Terranova, Québec; Monaco di
 Baviera, Colonia, Aquisgrana, Francoforte, Norimberga, Ginevra, Basilea,
-Zurigo, Siviglia, Saragozza, Anversa, Bruges, Gand, Nuova Orléans, Città del
-Capo, Johannesburg…); Italian cities in their Italian names (Venezia,
+Zurigo, Siviglia, Saragozza, Anversa, Bruges, Gand, Città del Capo,
+Johannesburg…; New Orleans stays New Orleans, as Italian writes it, never
+«Nuova Orléans»); Italian cities in their Italian names (Venezia,
 Milano, Napoli, Firenze, Torino, Genova). They reach the screen through
 `regionName()` and `cityName()` (`places.ts`), and the test lets Italian
 add a key German doesn't have when it is such a name from the data. A name
 the same as the English needs no entry. Patterns:
 
 - Russia's oblasts and krai: «Oblast’ di Mosca», «Territorio di
-  Krasnodar»; the republics by their Italian names (Daghestan, Tatarstan,
-  Cecenia). Ukraine's regions: «Oblast’ di Charkiv».
+  Krasnodar» («Territorio dell’Altaj», «della Kamčatka»); the republics by
+  their Italian names (Daghestan, Tatarstan, Cecenia). Ukraine's regions:
+  «Oblast’ di Charkiv», «Oblast’ della Transcarpazia», the cities themselves
+  apart (Charkiv, Leopoli). "oblast’" is invariable, with its apostrophe
+  (the soft sign): "Oblasts" → «Oblast’», "27 Oblasts" → «27 oblast’»;
+  "Krais" → «Territori».
 - Directions in a region's name: "North X" → "X del Nord" (Carolina del
   Nord), "South X" → "X del Sud", "West X" → "X occidentale" (Giava
   occidentale, Bengala Occidentale), "East X" → "X orientale", "Central X"
@@ -541,6 +546,81 @@ the same as the English needs no entry. Patterns:
   Mandarino, Hindi, Swahili, Tagalog, Hausa, Yoruba, Quechua); in running
   text they're lower case («il mandarino»). Families agree with "lingua"
   (f.): «Romanza · Indoeuropea».
+
+## Terms the translators settled
+
+The four translators of the parts settled these while they worked; they're
+in the dictionary already. Reuse them.
+
+| English | Italian | Where |
+| --- | --- | --- |
+| Score (a label) | Punti | Higher / Lower, Flag Forgery's results, the shared results |
+| puzzle (Connections, a day's puzzle) | rompicapo (pl. rompicapi) | «Il rompicapo n. {n} arriva domani»; "Solve a Connections puzzle." → «Risolvi un rompicapo di Connections.» |
+| tile (Tile Flipper, Connections) | tessera | «{n} tessere girate su {total}» |
+| Combine / Replace (restoring a backup) | Unisci / Sostituisci | «Unisci a questo dispositivo», «Sostituisci questo dispositivo», «Unisci o sostituisci» |
+| "{n} million" | «{n} mln» | "{n} M people" → «{n} mln di abitanti»; the number from `num()` ("3,5 mln") |
+| Round of {n} (Flag Bracket) | «Turno a {n}» | the named rounds stay: ottavi, quarti, semifinali, finale |
+| From / To (Border Path) | Partenza / Arrivo | a hop: un passo ("{n} hops" → «{n} passi»; "undo last hop" → «annulla l’ultimo passo») |
+| Krais / Oblasts | Territori / Oblast’ | «Territorio di …», «Oblast’ di …» (see Subdivisions) |
+
+**Achievements** (games-e.ts; the name is a title, the line under it a tu
+imperative): First expedition → Prima spedizione; Flawless day → Giornata
+perfetta; Regular → Assiduo; Week / Month of flags → Una settimana / Un mese
+di bandiere; Fifty flags → Cinquanta bandiere; Centurion → Centurione; Atlas
+complete → Atlante completo; First crown → Prima corona; Crowned everywhere
+→ Incoronato ovunque; Flagle solved → Flagle risolto; Sharp eye → Occhio di
+lince; Flagle Master → Maestro di Flagle; Bot spotter → Cacciatore di bot;
+Real or Bot Master → Gran cacciatore di bot; Well traveled → Giramondo;
+Cities Abroad Master → Maestro delle città; First fusion → Prima fusione;
+Fusion Master → Maestro della fusione; Connected → Collegati; Perfect
+Connections → Connections perfetto; Survivor → Sopravvissuto; Iron will →
+Volontà di ferro; Forgery Expert → Esperto di falsi; Tile master → Maestro
+del mosaico; Flag designer → Creatore di bandiere; Seasoned player →
+Giocatore esperto; Collector → Collezionista; Around the world → Il giro del
+mondo; the Gacha albums' (Tutta l’Africa, Panamericano, Attraverso l’Asia,
+Il grand tour d’Europa, Crocevia, Di isola in isola, Tutti e 50 gli stati,
+Da un oceano all’altro, Dalla Bassa California allo Yucatán, Ventisette
+stelle, Tutti e 16 i Länder, Ogni angolo della Spagna, Tutte e 47 le
+prefetture, Agli antipodi). "Master" is «Maestro di …» (or «Gran …» where a
+«Maestro» would stack two nouns). Unlocked: «Obiettivo sbloccato».
+
+**Territories' status** (the Codex's Territories & Dependencies →
+«Territori e dipendenze»; data/territories.ts): Crown Dependency →
+Dipendenza della Corona; British Overseas Territory → Territorio britannico
+d’oltremare; Constituent country → Paese costitutivo; Special municipality →
+Municipalità speciale; Overseas collectivity → Collettività d’oltremare; Sui
+generis collectivity → Collettività sui generis; Overseas department &
+region → Dipartimento e regione d’oltremare; Unincorporated territory →
+Territorio non incorporato; Commonwealth (unincorporated territory) →
+Commonwealth (territorio non incorporato); Autonomous territory → Territorio
+autonomo; Associated state → Stato associato; Dependent territory →
+Territorio dipendente; External territory → Territorio esterno; Special
+Administrative Region → Regione amministrativa speciale. Plurals the same
+way (Dipendenze della Corona, Territori britannici d’oltremare).
+
+**Flag Gacha**: a pull → un’estrazione («Estrai una bandiera», «Estrai
+ancora», «Un’estrazione gratis al giorno», «estrazioni in regalo»,
+«estrazioni bonus»); a spare → un doppione; trade → scambiare («Scambia {n}
+doppioni per una bandiera»); an album → un album (invariable); a set → una
+raccolta («raccolta completa», «Badge delle raccolte»); collected → «in
+collezione» («{n} su {total} in collezione»); rarities agree with la
+bandiera: Comune / Rara / Leggendaria; «nuova», «doppione», «ottenuta con
+uno scambio».
+
+**Flag Identifier**: the steps Tipo / Forma / Colori / Dettagli and the list
+«Risultati»; "Step 2 of 4" → «Passo 2 di 4»; fits → corrispondere («{count}
+bandiere corrispondono», «Corrispondono alla tua descrizione»); close →
+simili («Prima le più simili», «Simili: un dettaglio è diverso»); "Further
+off" → «Più lontane»; kinds as adjectives: bandiere nazionali, regionali,
+cittadine, storiche; «del Pride, di popoli e d’identità»; «separatiste e di
+movimenti», «di organizzazioni». None (a detail) → «Nessuno».
+
+**Language families** agree with «lingua» (f.), capitalised as a label
+part: Romanza · Indoeuropea, Germanica, Slava, Semitica, Sino-tibetana,
+Austronesiana, Niger-congo; the creoles' bases lower case after it
+(«Creola · a base francese»); "Language isolate" → «Lingua isolata». A
+family that is a people's name stays as it is (Maya, Quechua, Aymara,
+Arawak).
 
 ## Content decisions
 
@@ -589,9 +669,9 @@ in Stockholm and the Peace Prize in Oslo; Guinea-Bissau's independence in
 
 ## Open questions
 
-- **Kiev or Kyiv.** Most of the Italian press (ANSA, Corriere, RAI) still
-  writes Kiev; some outlets have moved to Kyiv. We show Kiev and accept Kyiv
-  when typed. Decide before launch.
+- **Kiev or Kyiv.** Decided at launch: Kiev, as most of the Italian press
+  (ANSA, Corriere, RAI) still writes it; Kyiv is accepted when typed. Revisit
+  if the press moves.
 - **Repubblica Ceca or Cechia.** Cechia is the official short name (and the
   browser's), but Italian usage hasn't followed. We show Repubblica Ceca.
 - **Myanmar or Birmania.** Both are common; we show Myanmar (the

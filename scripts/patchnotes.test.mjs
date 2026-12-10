@@ -114,6 +114,7 @@ test('the Today line names new games first and never counts the rest', () => {
   assert.equal(P.shortName('Gauntlet progress, faster Dead or Alive', names), 'Gauntlet progress')
   assert.equal(P.shortName('A paint bucket for Sketch the Flag, and levels in Tile Flipper', names), 'a paint bucket for Sketch the Flag')
   assert.equal(P.shortName('“Did you mean…?”, a fairer Build the Flag', names), '“Did you mean…?”')
+  assert.equal(P.shortName('Globalio in italiano', names), 'Globalio in italiano', 'Globalio keeps its capital')
   // The real changelog makes a line with no count in it, however busy the week.
   const h = P.headline(CHANGELOG, CHANGELOG[0].date, names)
   assert.ok(h.names.length > 0)

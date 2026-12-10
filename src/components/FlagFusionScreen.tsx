@@ -174,7 +174,7 @@ function Start({ onStart, onBack, help }: { onStart: (t: Tier) => void; onBack: 
                       background: on ? m.color : T.surface, border: `1px solid ${on ? m.color : T.line}`, color: on ? T.onAccent : T.text }}>
                     <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span aria-hidden style={{ width: 8, height: 8, borderRadius: 999, background: on ? T.onAccent : m.color }} />
-                      <span className="geo-display" style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.1 }}>{t(m.label)}</span>
+                      <span className="geo-display" style={{ fontSize: "clamp(16px, 5.2vw, 19px)", fontWeight: 700, lineHeight: 1.1 }}>{t(m.label)}</span>
                     </span>
                     <span style={{ fontSize: 13, color: on ? T.onAccent : T.muted }}>{t(m.sample)}</span>
                     <span className="geo-mono" style={{ fontSize: 12, color: on ? T.onAccent : T.dim }}>{b !== undefined ? t("Best {n}", { n: b }) : t("Best —")}</span>
