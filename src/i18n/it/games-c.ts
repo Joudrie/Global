@@ -565,7 +565,7 @@ const messages: PackPart["messages"] = {
   "Loading the coats of arms…": "Caricamento degli stemmi…",
   "The coats of arms didn't load. Check your connection.": "Gli stemmi non si sono caricati. Controlla la connessione.",
   "{level} · Round {n} of {total}": "{level} · Round {n} su {total}",
-  "Score": "Punteggio",
+  "Score": "Punti",
   "Rounds": "Round",
   "{n} of {total} answered": "Risposte: {n} su {total}",
   "{country}: {title}.": "{country}: {title}.",
