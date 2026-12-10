@@ -148,7 +148,8 @@ export default function FlagIdentifierScreen({ onBack }: { onBack: () => void })
               <button key={label} onClick={() => go(i as Step)} className="fi-tap" aria-current={on ? "step" : undefined}
                 aria-label={done ? t("{step} (answered)", { step: t(label) }) : undefined}
                 style={{
-                  position: "relative", minHeight: 44, minWidth: 0, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", gap: 3,
+                  // The count wraps under a long label on a 320px phone ("Risultati", "Resultados").
+                  position: "relative", minHeight: 44, minWidth: 0, borderRadius: 8, display: "flex", flexWrap: "wrap", alignItems: "center", alignContent: "center", justifyContent: "center", columnGap: 3, lineHeight: 1.15,
                   fontSize: 12.5, fontWeight: on ? 700 : 600, color: on ? T.onAccent : done ? T.text : T.muted,
                   background: on ? ink(ACC, T.onAccent) : "transparent", border: "none", cursor: "pointer", padding: "0 2px",
                 }}>

@@ -8,6 +8,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-10",
+    title: "Globalio in italiano",
+    items: [
+      "Globalio now speaks Italian: every game, the Codex, Flag Map and the country facts and tips. Phones set to Italian open in Italian, with your country's flag on the language button (Italy, Switzerland, San Marino, the Vatican).",
+      "Typed answers accept Italian or English, with or without accents, with either apostrophe (Città del Vaticano = Citta del Vaticano, Costa d’Avorio = Costa d'Avorio), plus the names people use: Olanda, USA, Inghilterra.",
+      "Small fixes for every language: the difficulty buttons in Abroad, Native Names, Spoken Here, Whose Arms? and Flag Fusion keep their words whole on small phones, and the Codex's search bar no longer pushes its clear button off the screen.",
+    ],
+  },
+  {
     date: "2026-12-08",
     title: "Mega Codex: search every flag",
     items: [

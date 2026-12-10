@@ -130,14 +130,14 @@ export const isNewGame = (title: string) => NEW_GAME.test(title)
  * A title cut down to a name for the Today line: "New game: Demonyms" →
  * "Demonyms", "Coats of arms in the Codex (beta)" → "coats of arms in the
  * Codex". Sentence-case phrases start lower case so they read inside a
- * sentence; names (a game title, or two capitalised words) keep theirs.
+ * sentence; names (a game title, Globalio, or two capitalised words) keep theirs.
  */
 export function shortName(title: string, names: string[] = []): string {
   let s = title.replace(NEW_GAME, "")
   s = s.split(/:\s|,\s/)[0].replace(/\s*\((?:beta|Beta)\)$/, "").trim()
   const words = s.split(/\s+/)
   const isName = words.length < 2 || /^[^a-z]/.test(words[1]) || /^[“"‘']/.test(s)
-    || names.some(n => s === n || s.startsWith(n + " "))
+    || words[0] === "Globalio" || names.some(n => s === n || s.startsWith(n + " "))
   return isName ? s : s.charAt(0).toLowerCase() + s.slice(1)
 }
 

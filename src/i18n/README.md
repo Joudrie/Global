@@ -1,9 +1,9 @@
 # Translations (src/i18n)
 
 Globalio is written in English. Other languages are dictionaries keyed by the
-English text. German, Spanish, Brazilian Portuguese and French are complete
-and offered; Italian and Polish are being translated and stay hidden until
-they're done (`?lang=it`, `?lang=pl` opens one).
+English text. German, Spanish, Brazilian Portuguese, French and Italian are
+complete and offered; Polish is being translated and stays hidden until it's
+done (`?lang=pl` opens it).
 
 ## How it works
 
@@ -234,9 +234,8 @@ matcher should add `localNames(code)` and `typedSpellings()`.
 
 ## Adding a language
 
-Spanish, Brazilian Portuguese and French went this way, and Italian and
-Polish are going it now; follow them. The
-steps, with French as the example:
+Spanish, Brazilian Portuguese, French and Italian went this way, and Polish
+is going it now; follow them. The steps, with French as the example:
 
 1. `languages.ts`: one entry, `{ code: "fr", name: "Français", flag: "fr",
    hidden: true, load: () => import("./fr"), loadData: () => import("./fr-data"), offer: [...] }`.
@@ -300,7 +299,7 @@ form of address, typography and terms.
 
 Each batch owns its files and its dictionary part, so batches (and
 languages) can run in parallel without touching the same file. German,
-Spanish, Portuguese and French fill these parts, and Italian and Polish are
+Spanish, Portuguese, French and Italian fill these parts, and Polish is
 filling them:
 
 - **A** (`games-a.ts`): learning and recall: the quiz engine, Flag Sets,
