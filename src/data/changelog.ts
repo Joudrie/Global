@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-10",
+    title: "Globalio po polsku",
+    items: [
+      "Globalio now speaks Polish: every game, the Codex, Flag Map and the country facts and tips. Phones set to Polish open in Polish, and country names take the form each sentence needs (flaga Węgier, na Kubie, we Francji).",
+      "Typed answers accept Polish or English, with or without Polish letters (Węgry = Wegry, Łotwa = Lotwa, Wybrzeże Kości Słoniowej = Wybrzeze Kosci Sloniowej), plus the names people use: Holandia or Niderlandy, Wielka Brytania or Zjednoczone Królestwo, Czechy.",
+    ],
+  },
+  {
+    date: "2026-12-10",
     title: "Globalio in italiano",
     items: [
       "Globalio now speaks Italian: every game, the Codex, Flag Map and the country facts and tips. Phones set to Italian open in Italian, with your country's flag on the language button (Italy, Switzerland, San Marino, the Vatican).",

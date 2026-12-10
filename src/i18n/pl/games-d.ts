@@ -981,7 +981,7 @@ const part: PackPart = {
   "Reporting…": "Zgłaszanie…",
   "Report flag": "Zgłoś flagę",
   "Report": "Zgłoś",
-  "Take your flag down?": "Zdjąć twoją flagę?",
+  "Take your flag down?": "Zdjąć swoją flagę?",
   "It leaves Explore for good.": "Zniknie z „Odkrywaj flagi” na zawsze.",
   "It still counts as this week’s flag: next one on {day}.": "Nadal liczy się jako flaga tego tygodnia: następna – {day}.",
   "Your flag is off Explore.": "Twoja flaga zniknęła z „Odkrywaj flagi”.",

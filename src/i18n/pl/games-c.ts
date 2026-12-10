@@ -703,7 +703,10 @@ const messages: PackPart["messages"] = {
   "Current": "Żywe",
   "You survived {n}": "Przetrwane rundy: {n}",
   "medieval": "średniowiecze",
-  "{decade}s": "lata {decade}.",
+  // A decade in an era ("1380s–1893"): the value is the full year, so not
+  // „lata 80.” (that needs the century too); „ok. 1380–1893”, as Polish
+  // histories write an approximate start.
+  "{decade}s": "ok. {decade}",
 
   // ── Lineage ─────────────────────────────────────────────────────────────
   "Choices": "Odpowiedzi",

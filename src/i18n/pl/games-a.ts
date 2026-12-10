@@ -616,9 +616,10 @@ const part: PackPart = {
     "Gelderland": "Geldria",
     "Zeeland": "Zelandia",
     // Poland: the voivodeships by the adjective Poles name them by
-    // ("Dolnośląskie"); Łódź, Lublin and Opole are also cities.
+    // ("Dolnośląskie", each part of a compound capitalised: "Kujawsko-Pomorskie");
+    // Łódź, Lublin and Opole are also cities.
     "Lower Silesian": "Dolnośląskie",
-    "Kuyavian-Pomeranian": "Kujawsko-pomorskie",
+    "Kuyavian-Pomeranian": "Kujawsko-Pomorskie",
     "Lubusz": "Lubuskie",
     "Łódź (region)": "Łódzkie",
     "Lublin (region)": "Lubelskie",
@@ -628,7 +629,7 @@ const part: PackPart = {
     "Subcarpathian": "Podkarpackie",
     "Pomeranian": "Pomorskie",
     "Silesian": "Śląskie",
-    "Warmian-Masurian": "Warmińsko-mazurskie",
+    "Warmian-Masurian": "Warmińsko-Mazurskie",
     "Greater Poland": "Wielkopolskie",
     "West Pomeranian": "Zachodniopomorskie",
     // Czechia and Slovakia

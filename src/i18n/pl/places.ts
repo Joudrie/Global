@@ -170,6 +170,10 @@ const part: PackPart = {
   // entry: Australia's state is Wiktoria, Canada's city stays Victoria.
   capitals: {
     Vienna: "Wiedeń",
+    Minsk: "Mińsk",
+    Zagreb: "Zagrzeb",
+    Ouagadougou: "Wagadugu",
+    "Sri Jayawardenepura Kotte": "Sri Dźajawardanapura Kotte",
     Brussels: "Bruksela",
     Sarajevo: "Sarajewo",
     Nicosia: "Nikozja",

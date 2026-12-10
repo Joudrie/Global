@@ -109,7 +109,11 @@ One rule for every Polish string; `scripts/i18n.test.mjs` checks each one
   2026"): put `{month}` after a colon. Months and weekdays are lower case. In
   text: "1 stycznia", centuries in Roman numerals ("XV wiek", "w XIX wieku",
   "III w. p.n.e."), "lata 90." (the nineties), years with "r." where Polish
-  puts it ("od 1990 r.", "w 1918 roku").
+  puts it ("od 1990 r.", "w 1918 roku"). A decade the code fills in
+  (`{decade}s`, Dead or Alive's eras) holds the full year ("1380"), so it
+  can't be "lata 80." (that needs the century as well: "lata 80. XIV
+  wieku"): it reads „ok. 1380”, as an approximate start ("ok. 1380–1893").
+  Write "lata 90." only in text where you know the century.
 - **Punctuation the code adds** after translated text goes through
   `punct(":")`; in Polish it adds nothing, so "Język: Polski".
 - **Abbreviations**: "np." (na przykład: "np. fan_map"), "itd.", "itp.",
@@ -281,7 +285,8 @@ Północna, South America → Ameryka Południowa, Central America → Ameryka
 | stripe / band | pas (m.) | "trzy pionowe pasy"; "paski" for many thin ones ("paski flagi USA") |
 | horizontal / vertical | poziomy / pionowy | agree with pas: "poziome pasy" |
 | Nordic cross | krzyż skandynawski | |
-| saltire, diagonal cross | krzyż świętego Andrzeja | whoever's it is (Szkocja, Jamajka, Alabama); "skośny krzyż" in plain text |
+| diagonal cross (the shape) | skośny krzyż | the generic shape, as a trait or a Flag DNA pill: "Diagonal cross" → „Skośny krzyż” |
+| saltire (the named cross) | krzyż świętego Andrzeja | the heraldic name, whoever's it is (Szkocja, Jamajka, Alabama): Flag Studio's layout "Saltire", "a saltire with a red sun"; short „krzyż św. Andrzeja”; Scotland's flag, "the Saltire", keeps its name: „Saltire · krzyż św. Andrzeja” |
 | diagonal band | ukośny pas | |
 | diagonal split | podział ukośny | |
 | star / crescent | gwiazda / półksiężyc | |
@@ -380,7 +385,7 @@ checks that no two files translate one key differently. Reuse these:
 | English | Polish |
 | --- | --- |
 | Templates / Symbols / Emblems / Edit / Layers / Export / My flags | Szablony / Symbole / Godła / Edytuj / Warstwy / Eksportuj / Moje flagi |
-| Random / Shuffle / Ideas / Reroll / Mirror | Losowo / Przetasuj / Pomysły / Losuj ponownie / Odbij (the toolbar buttons must fit one row at 320px) |
+| Random / Shuffle / Ideas / Reroll / Mirror | Losowo / Tasuj / Pomysły / Losuj ponownie / Odbij (the toolbar buttons must fit one row at 320px: „Tasuj”, not „Przetasuj”; the longer tooltips keep „Przetasuj kolory”) |
 | design / layer / template | projekt / warstwa / szablon |
 | like / post (Explore) | polubienie / wpis |
 | Sticker (an export) | Naklejka |
@@ -490,6 +495,20 @@ placeholders are in (`grammar.ts → prepositionsPolish`):
   name's forms to `cases` in `pl/places.ts` first.
 - Usernames never decline: „od użytkownika {name}”, „Profil: {name}”.
 
+### A name in bold or in a link: tr()
+
+A line drawn with `tr()` (`react.tsx`) holds React elements in some
+placeholders: a country's name in bold ("Narysuj z pamięci flagę **Włoch**"),
+a link, a styled number. Write the form as for any placeholder: when the
+element wraps nothing but a name (`<b>{country}</b>`), `tr()` gives that name
+its form and `t()` its preposition before the element goes round it, so
+„Jeden szczegół flagi {country:gen} jest błędny.” reads „Jeden szczegół
+flagi **Włoch** jest błędny.”, never „flagi **Włochy**”, and „w
+{country:loc}” reads „na **Węgrzech**” (tested: "tr() gives a bold country
+its form…"). An element that wraps more than plain text (a link with an
+icon, a number with markup) has no forms: let it stand alone („Obraz:
+{link}”, „Rozświetlone kraje: {n} / {total}”).
+
 ## Plurals
 
 Polish has three forms for counts, and `t()` picks them with
@@ -517,8 +536,10 @@ Write every plural with `plural(one, few, many)` from `types.ts`:
 - A `one` form may leave out `{n}` ("Ostatni dzień" for "Last {n} days").
 - Zero takes `many` ("0 flag", "0 dni z rzędu"), as Intl has it: no
   `PLURAL_OF_ZERO`.
-- A key without `{n}` as a number (`{count}`, `{shown}`, a formatted
-  number) gets `other` unless the call also passes `n`: write it so no noun
+- `{n}` may hold a number num() has written (`{ n: num(1145) }`): `t()`
+  reads the whole number back and picks by it („1145 flag”, „1142 flagi”).
+  A key whose count is in another placeholder (`{count}`, `{shown}`) gets
+  `other` unless the call also passes `n`: write it so no noun
   has to agree ("Gry: {count}", "Poznane flagi: {learned} z {total}", "{n}
   z {total} pól": "z" takes the genitive plural whatever the count). A
   `plural()` entry is also right for an English plain string that has `{n}`:
@@ -594,11 +615,11 @@ others in `pl/places.ts`; Gibraltar, Jersey, Guernsey, Aruba, Curaçao, Guam
 and Niue are the same as in English.
 
 Capitals with a Polish name: Warszawa, Londyn, Paryż, Wiedeń, Rzym, Praga,
-Ateny, Bruksela, Kopenhaga, Lizbona, Moskwa, Kijów, Wilno, Ryga, Budapeszt,
+Ateny, Bruksela, Kopenhaga, Lizbona, Moskwa, Kijów, Mińsk, Wilno, Ryga, Zagrzeb, Budapeszt,
 Bukareszt, Belgrad, Bratysława, Lublana, Sztokholm, Berno, Kiszyniów,
 Nikozja, Sarajewo, Prisztina, Luksemburg, Monako, Watykan, Algier, Kair,
 Trypolis, Chartum, Addis Abeba, Mogadiszu, Akra, Konakry, Kinszasa, Jaunde,
-Ndżamena, Nawakszut, Niamej, Abudża, Dżuba, Pekin, Tokio, Seul, Pjongjang,
+Ndżamena, Nawakszut, Niamej, Wagadugu, Sri Dźajawardanapura Kotte, Abudża, Dżuba, Pekin, Tokio, Seul, Pjongjang,
 Tajpej, Nowe Delhi, Dżakarta, Katmandu, Ułan Bator, Erywań, Biszkek,
 Duszanbe, Aszchabad, Taszkent, Wientian, Teheran, Bagdad, Damaszek, Bejrut,
 Jerozolima, Rijad, Maskat, Abu Zabi, Sana, Kuwejt, Waszyngton, Meksyk (the
@@ -638,6 +659,103 @@ English needs no entry. Patterns:
   Mandaryński, Hindi, Suahili, Tagalski, Hausa, Joruba, Keczua); in running
   text they're lower case („mandaryński”). Families agree with "języki"
   (plural): „Romańskie · Indoeuropejskie”.
+
+## Terms the translators settled
+
+The translators of the parts settled these while they worked; they're in the
+dictionary already. Reuse them.
+
+| English | Polish | Where |
+| --- | --- | --- |
+| Shuffle (a button) | Tasuj | Flag Studio's toolbar, Connections |
+| Counties & Towns (Flag Map's places in the Codex) | Powiaty i gminy | „Powiaty i gminy · {n}”; "{n} flags of counties, municipalities and towns" → „Flagi powiatów, gmin i miast: {n}” |
+| Unincorporated area (Flag Map) | obszar niemunicypalny | as Polish Wikipedia names the US's |
+| Explore | „Odkrywaj flagi” (in quotes in a sentence) | like → polubić, likes → polubienia („Polubienia: {count}”), a post → wpis, report → zgłosić / zgłoszenie, take down → zdjąć; tabs Tydzień / Ogółem / Nowe / Zgłoszone; "Flag by {name}" → „Flaga użytkownika {name}”; Remix → „Przerób w Studiu flag” |
+| Flag Grid's rules | Z czerwienią, Z bielą, Z niebieskim, Z gwiazdą, Ze zwierzęciem, Bez czerwieni, Herb lub godło, Roślina lub drzewo, Trójkąt przy drzewcu, Ukośny pas, Tylko dwa kolory, Cztery kolory lub więcej, Bez dostępu do morza, Państwo wyspiarskie, Ponad 50 mln mieszkańców | quoted in a sentence: „Podaj kraj, który pasuje do „{row}” i „{col}”.”; a square: pole ("3 z 9 pól"); rarity: rzadkość; why a guess fails: „{country}: poza Europą”, „Flaga {country:gen} nie ma czerwieni” |
+| Flag features (Flag Identifier, Flag DNA) | Rodzaj / Kształt / Kolory / Szczegóły; the list: Wyniki | „Krok 1 z 4”; fits → pasować („Pasuje {count} flag”); close → podobne; colours are the adjective, as after "kolor" („czerwony”, „błękitny”) |
+| Spot the Error | Podrobiona / Prawdziwa; „Znaleziono!” / „Nie całkiem”; „Zatwierdź →” | the parts: Lewy / Środkowy / Prawy / Górny / Dolny pas, Drugi / Trzeci / Czwarty pas, Tło, Krzyż, Zewnętrzny / Wewnętrzny krzyż; a wrong colour: „{part}: właściwy kolor to {right}, nie {wrong}.”; the hoist side "w stronę drzewca", the fly "w stronę swobodnego końca", dead centre "dokładnie pośrodku"; Flag Forgery's reasons are the same sentences |
+| Flag Gacha | losowanie / losować | „Losuj flagę”, „Losuj jeszcze raz”, „Jedno darmowe losowanie dziennie”, „losowania w prezencie”, „dodatkowe losowania”; a spare: duplikat; trade: wymienić („Wymień {n} duplikatów na flagę”); an album: album; a set: zestaw („Odznaki za zestawy”); collected: „zebrano {n} z {total}”; rarities Zwykła / Rzadka / Legendarna, „nowa”, „duplikat”, „z wymiany” |
+| Score 20 in … | Zdobądź 20 pkt w … | achievements |
+| Play {n} games | Rozegraj {n} gier | "zagraj" takes "w" + the game |
+| Decade ({decade}s) | ok. {decade} | see Typography |
+
+**Codex territories** (Territories & Dependencies → „Terytoria zależne”;
+data/territories.ts): Crown Dependency → Dependencja Korony; British Overseas
+Territory → Brytyjskie terytorium zamorskie; Constituent country → Kraj
+autonomiczny (the Kingdom of the Netherlands' and Denmark's; the UK's four
+are „Kraje składowe”, Constituent Nations); Special municipality → Gmina
+specjalna; Overseas collectivity → Wspólnota zamorska; Sui generis
+collectivity → Wspólnota sui generis; Overseas department & region →
+Departament i region zamorski; Unincorporated territory → Terytorium
+nieinkorporowane; Commonwealth (unincorporated territory) → Commonwealth
+(terytorium nieinkorporowane); Autonomous territory → Terytorium
+autonomiczne; Associated state → Państwo stowarzyszone; Dependent territory
+→ Terytorium zależne; External territory → Terytorium zewnętrzne; Special
+Administrative Region → Specjalny region administracyjny. Plurals the same
+way (Dependencje Korony, Brytyjskie terytoria zamorskie, Kraje autonomiczne).
+Subdivisions → Regiony; "Council areas" (Scotland) → Okręgi; "Counties"
+(the UK's, Ireland's) → Hrabstwa.
+
+**Subdivision types** (the Codex's and Flag Map's groups and counts, as
+Polish atlases and Wikipedia name each country's):
+
+| English | Polish | Countries |
+| --- | --- | --- |
+| Voivodeships | województwa („16 województw”); one by the adjective Poles name it by, capitalised as a name: „Mazowieckie”, „Dolnośląskie”, „Kujawsko-Pomorskie”, „Warmińsko-Mazurskie” (each part of a compound); in running text „województwo mazowieckie” | Poland |
+| Oblasts | obwody („27 obwodów”); one: „Obwód moskiewski”, „Obwód kijowski”, „Obwód miński” | Russia, Ukraine, Belarus, Kazakhstan, Kyrgyzstan |
+| Krais | kraje; one: „Kraj Krasnodarski”, „Kraj Ałtajski” (both words capitalised, as Polish writes the name) | Russia |
+| Autonomous okrugs | okręgi autonomiczne; one: „Okręg Nieniecki”, „Okręg Chanty-Mansyjski (Jugra)” | Russia |
+| Governorates | muhafazy („27 muhafaz”) | Egypt, Syria, Iraq, Jordan… |
+| Counties (Croatia) | żupanie („21 żupanii”); one: „Żupania zagrzebska” | Croatia |
+| Counties (Hungary) | komitaty („20 komitatów”) | Hungary |
+| Counties (Romania, Norway, Albania…) | okręgi („42 okręgi”) | where Polish atlases say "okręg" |
+| Counties (Sweden) | regiony („21 regionów”) | Sweden's län |
+| Counties (Estonia) | prowincje („15 prowincji”) | Estonia's maakonnad |
+| Counties (UK, Ireland, Kenya, Liberia…) | hrabstwa („47 hrabstw”) | |
+| Prefectures | prefektury | Japan |
+| Departments | departamenty | France's, Latin America's |
+| Districts | dystrykty (okręgi where the country's own word means one) | |
+| Parishes | parafie | Andorra, Barbados, Jamaica… |
+| Emirates | emiraty | the UAE |
+| Municipalities | gminy; China's four „Miasta na prawach prowincji” | |
+| Länder | kraje związkowe; the achievement „Wszystkie 16 landów” | Germany, Austria |
+
+Region names: a type word that is part of the name takes a capital when the
+rest is a noun or the name is fixed ("Kraj Krasnodarski", "Okręg
+Nieniecki", "Terytorium Północne", "Region Stołeczny Brukseli",
+"Żydowski Obwód Autonomiczny"), and a small letter before an adjective in
+running text ("obwód moskiewski", "województwo mazowieckie", "żupania
+zagrzebska"; a voivodeship by its adjective alone is a name: „Mazowieckie”); as a label it starts with a capital, like any label („Obwód
+moskiewski”).
+
+**Achievements** (games-e.ts; the name a title, the line under it an
+imperative): First expedition → Pierwsza wyprawa; Flawless day →
+Bezbłędny dzień; Regular → Stały bywalec; Week / Month of flags → Tydzień /
+Miesiąc z flagami; Fifty flags → Pięćdziesiąt flag; Centurion → Centurion;
+Atlas complete → Pełny atlas; First crown → Pierwsza korona; Crowned
+everywhere → Korony wszędzie; Flagle solved → Flagle rozwiązane; Sharp eye
+→ Wprawne oko; Flagle Master → Mistrz Flagle; Bot spotter → Łowca botów;
+Real or Bot Master → Pogromca botów; Well traveled → Obieżyświat; Cities
+Abroad Master → Mistrz obcych miast; First fusion → Pierwsza fuzja; Fusion
+Master → Mistrz fuzji; Connected → Połączono; Perfect Connections →
+Perfekcyjne Connections; Survivor → Przetrwanie; Iron will → Żelazna wola;
+Forgery Expert → Ekspert od fałszerstw; Tile master → Mistrz kafelków; Flag
+designer → Projektant flag; Seasoned player → Wytrawny gracz; Collector →
+Kolekcjoner; Around the world → Dookoła świata; the Gacha albums' (Cała
+Afryka, Obie Ameryki, Przez całą Azję, Wielka podróż po Europie, Na
+rozstajach, Z wyspy na wyspę, Wszystkie 50 stanów, Od oceanu do oceanu do
+oceanu, Od Baja po Jukatan, Dwadzieścia siedem gwiazd, Wszystkie 16 landów,
+Każdy zakątek Hiszpanii, Wszystkie 47 prefektur, Na antypodach). "Master" is
+„Mistrz …” (or „Pogromca …” where „Mistrz” would repeat). Unlocked:
+„Odblokowano osiągnięcie”.
+
+**Language families** agree with "języki" (plural, the noun left out) and
+are capitalised as a label part: Romańskie · Indoeuropejskie, Germańskie,
+Słowiańskie, Semickie, Chińsko-tybetańskie, Austronezyjskie, Drawidyjskie,
+Tureckie, Uralskie; the creoles' bases lower case after it („Kreolskie · na
+bazie francuskiego”); "Language isolate" → „Język izolowany” (singular: one
+language). A language's own name is singular and masculine („Niemiecki”,
+„Mandaryński”), or a noun („Łacina”, „Hindi”, „Suahili”).
 
 ## Content decisions
 
@@ -690,11 +808,12 @@ reserves).
 
 ## Open questions
 
-- **"Na Ukrainie" or "w Ukrainie".** "Na Ukrainie" is the traditional form
-  and still the commoner one; since 2022 many outlets, the government and
-  Ukrainians themselves prefer "w Ukrainie", and the Rada Języka Polskiego
-  accepts both. We write "na Ukrainie" (`countryCase.ts → PL`, `grammar.ts →
-  PL_ON`). Decide before launch; changing it is one line in each.
+- **"Na Ukrainie" or "w Ukrainie".** Decided at launch: "na Ukrainie", the
+  traditional form and still the commoner one in books, schools and most of
+  the press; since 2022 many outlets, the government and Ukrainians
+  themselves prefer "w Ukrainie", and the Rada Języka Polskiego accepts
+  both. Revisit if usage moves: it's one line in `countryCase.ts → PL` and
+  one in `grammar.ts → PL_ON`.
 - **Holandia or Niderlandy; Wielka Brytania or Zjednoczone Królestwo.** See
   Country names: we follow usage over the official forms.
 - **Codex's forms.** "w Codeksie" follows PWN's rule for foreign names in x;

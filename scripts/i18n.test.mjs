@@ -688,7 +688,7 @@ test('detection: the browser languages pick German, never the country; a saved c
 
 test('Spanish is offered: the browser picks it, and the picker, the nudge, the footer and the About page list it', () => {
   const offered = offeredLanguages().map(l => l.code)
-  assert.deepEqual(offered, ['en', 'de', 'es', 'pt', 'fr', 'it'])
+  assert.deepEqual(offered, ['en', 'de', 'es', 'pt', 'fr', 'it', 'pl'])
   assert.deepEqual({ ...LANGUAGES.find(l => l.code === 'es'), load: undefined, loadData: undefined, offer: undefined },
     { code: 'es', name: 'Español', flag: 'es', load: undefined, loadData: undefined, offer: undefined })
   // A Spanish browser opens in Spanish, with its region's flag.
@@ -702,15 +702,15 @@ test('Spanish is offered: the browser picks it, and the picker, the nudge, the f
   assert.deepEqual(H.decideLanguage(null, ['en-US'], 'America/Mexico_City', offered), { lang: 'en', auto: true, nudge: 'es' })
   assert.deepEqual(H.decideLanguage(null, ['en-US', 'es-MX'], 'Europe/London', offered), { lang: 'en', auto: true, nudge: 'es' })
   // In the picker and the sheet from any language; ?lang=es still opens it.
-  for (const now of ['en', 'de', 'es', 'pt', 'fr', 'it']) assert.deepEqual(pickerLanguages(now).map(l => l.code), ['en', 'de', 'es', 'pt', 'fr', 'it'], now)
+  for (const now of ['en', 'de', 'es', 'pt', 'fr', 'it', 'pl']) assert.deepEqual(pickerLanguages(now).map(l => l.code), ['en', 'de', 'es', 'pt', 'fr', 'it', 'pl'], now)
   assert.deepEqual(langFromQuery('?lang=es&play=flagle', LANGUAGES.map(l => l.code)), { code: 'es', search: '?play=flagle' })
   assert.deepEqual(detectLanguage('es', ['en-US'], offered), { lang: 'es', auto: false })
 })
 
 test('a hidden language is never picked or offered, but a ?lang= link (a saved choice) opens it', () => {
-  // Polish is hidden while it's translated, as Spanish, Portuguese, French
-  // and Italian were; French, offered now, still stands in to show the rule.
-  assert.deepEqual(LANGUAGES.filter(l => l.hidden).map(l => l.code), ['pl'])
+  // No language is hidden now: Spanish, Portuguese, French, Italian and
+  // Polish each were while they were translated. French stands in to show the rule.
+  assert.deepEqual(LANGUAGES.filter(l => l.hidden).map(l => l.code), [])
   const offered = offeredLanguages().map(l => l.code).filter(c => c !== 'fr')
   const hidden = ['fr']
   // The browser never picks it ...
@@ -1143,7 +1143,7 @@ test('Portuguese is offered: the browser picks it with its region\'s flag, its z
   assert.equal(H.zoneFlag('pt', ['en-US'], 'Africa/Luanda'), 'ao')
   assert.equal(H.zoneFlag('pt', ['en-US'], 'Europe/Lisbon'), 'pt')
   // In the picker, the sheet and Settings, from any language.
-  for (const now of ['en', 'de', 'es', 'pt', 'fr', 'it']) assert.ok(pickerLanguages(now).some(l => l.code === 'pt'), now)
+  for (const now of ['en', 'de', 'es', 'pt', 'fr', 'it', 'pl']) assert.ok(pickerLanguages(now).some(l => l.code === 'pt'), now)
   // Brazilian Portuguese by default; a player's own region shows its flag.
   const flag = browser => flagFor('pt', PT.flag, browser)
   for (const [browser, want] of [[['pt-BR'], 'br'], [['pt'], 'br'], [['en-US'], 'br'], [['pt-PT'], 'pt'], [['pt-AO'], 'ao'], [['pt-MZ'], 'mz'], [['pt-CV'], 'cv']])
@@ -1296,7 +1296,7 @@ test('French is offered: the browser picks it with its region\'s flag, its zones
   assert.equal(H.zoneFlag('fr', ['en-US'], 'Europe/Paris'), 'fr')
   assert.equal(H.zoneFlag('fr', ['en-US'], 'Africa/Dakar'), 'sn')
   // In the picker, the sheet and Settings, from any language.
-  for (const now of ['en', 'de', 'es', 'pt', 'fr', 'it']) assert.ok(pickerLanguages(now).some(l => l.code === 'fr'), now)
+  for (const now of ['en', 'de', 'es', 'pt', 'fr', 'it', 'pl']) assert.ok(pickerLanguages(now).some(l => l.code === 'fr'), now)
   // France's flag by default; a player's own region shows its flag.
   const flag = browser => flagFor('fr', FR.flag, browser)
   for (const [browser, want] of [[['fr-FR'], 'fr'], [['fr'], 'fr'], [['en-US'], 'fr'], [['fr-CA'], 'ca'], [['fr-BE'], 'be'], [['fr-CH'], 'ch'],
@@ -1552,7 +1552,7 @@ test('Italian is offered: the browser picks it with its region\'s flag, its zone
   assert.deepEqual(H.decideLanguage(null, ['en-US'], 'Europe/Rome', offered), { lang: 'en', auto: true, nudge: 'it' })
   assert.deepEqual(H.decideLanguage(null, ['en-US', 'it-IT'], 'America/New_York', offered), { lang: 'en', auto: true, nudge: 'it' })
   // In the picker, the sheet and Settings, from any language.
-  for (const now of ['en', 'de', 'es', 'pt', 'fr', 'it']) assert.ok(pickerLanguages(now).some(l => l.code === 'it'), now)
+  for (const now of ['en', 'de', 'es', 'pt', 'fr', 'it', 'pl']) assert.ok(pickerLanguages(now).some(l => l.code === 'it'), now)
   // Italy's flag by default; a player's own region shows its flag.
   const flag = browser => flagFor('it', IT.flag, browser)
   for (const [browser, want] of [[['it-IT'], 'it'], [['it'], 'it'], [['en-US'], 'it'], [['it-CH'], 'ch'], [['it-SM'], 'sm'], [['it-VA'], 'va']])
@@ -1761,26 +1761,28 @@ test('typed answers take the Italian and the English name, ignoring case, accent
   assert.ok(!PICK.isExactName(FLAGS.map(f => ({ ...f })).find(f => f.code === 'DE'), 'Germania'), 'in English, only the English names')
 })
 
-// ── Polish (hidden while it's translated) ──────────────────────────────────
+// ── Polish ─────────────────────────────────────────────────────────────────
 
-test('Polish: hidden until it is complete, Poland\'s flag, its offer, its zone waiting, and t() in Polish', () => {
+test('Polish is offered: the browser picks it with Poland\'s flag, Warsaw\'s zone nudges, and t() in Polish', () => {
   const PL = LANGUAGES.find(l => l.code === 'pl')
   assert.deepEqual({ ...PL, load: undefined, loadData: undefined, offer: undefined },
-    { code: 'pl', name: 'Polski', flag: 'pl', hidden: true, load: undefined, loadData: undefined, offer: undefined })
+    { code: 'pl', name: 'Polski', flag: 'pl', load: undefined, loadData: undefined, offer: undefined })
   assert.deepEqual(PL.offer, ['Globalio jest też po polsku', 'Zmień'])
   const offered = offeredLanguages().map(l => l.code)
-  const hidden = LANGUAGES.filter(l => l.hidden).map(l => l.code)
-  assert.ok(!offered.includes('pl') && hidden.includes('pl'))
-  assert.deepEqual(detectLanguage(null, ['pl-PL', 'en'], offered, hidden), { lang: 'en', auto: true }, 'the browser never picks it')
-  assert.deepEqual(detectLanguage(null, ['pl', 'de'], offered, hidden), { lang: 'de', auto: true })
-  assert.deepEqual(detectLanguage('pl', ['en-US'], offered, hidden), { lang: 'pl', auto: false }, 'a ?lang=pl link (a saved choice) opens it')
+  assert.ok(offered.includes('pl') && complete('pl'))
+  // A Polish browser opens in Polish.
+  assert.deepEqual(detectLanguage(null, ['pl-PL', 'en'], offered), { lang: 'pl', auto: true })
+  assert.deepEqual(detectLanguage(null, ['pl', 'de'], offered), { lang: 'pl', auto: true })
+  assert.deepEqual(detectLanguage(null, ['en-US', 'pl-PL'], offered), { lang: 'en', auto: true }, 'the first language the browser lists wins')
+  assert.deepEqual(detectLanguage('pl', ['en-US'], offered), { lang: 'pl', auto: false }, 'a ?lang=pl link (a saved choice) opens it')
+  assert.deepEqual(detectLanguage('en', ['pl-PL'], offered), { lang: 'en', auto: false }, 'a saved English beats a Polish browser')
   assert.deepEqual(langFromQuery('?lang=pl&play=flagle', LANGUAGES.map(l => l.code)), { code: 'pl', search: '?play=flagle' })
-  assert.deepEqual(H.decideLanguage(null, ['en-US', 'pl-PL'], 'Europe/Warsaw', offered, hidden).nudge, null, 'no nudge yet, by the browser ...')
-  assert.deepEqual(H.decideLanguage(null, ['en-US'], 'Europe/Warsaw', offered, hidden).nudge, null, '... or the time zone')
-  assert.ok(!pickerLanguages('en').some(l => l.code === 'pl'))
-  assert.equal(pickerLanguages('pl').at(-1).code, 'pl', 'in use: shown, with the way back above it')
+  // An English browser in Warsaw's time zone, or one that also lists Polish, is nudged towards it.
+  assert.deepEqual(H.decideLanguage(null, ['en-US'], 'Europe/Warsaw', offered), { lang: 'en', auto: true, nudge: 'pl' })
+  assert.deepEqual(H.decideLanguage(null, ['en-US', 'pl-PL'], 'America/New_York', offered), { lang: 'en', auto: true, nudge: 'pl' })
+  // In the picker, the sheet and Settings, from any language.
+  for (const now of ['en', 'de', 'es', 'pt', 'fr', 'it', 'pl']) assert.ok(pickerLanguages(now).some(l => l.code === 'pl'), now)
   for (const [browser, want] of [[['pl-PL'], 'pl'], [['pl'], 'pl'], [['en-US'], 'pl']]) assert.equal(flagFor('pl', PL.flag, browser), want, String(browser))
-  // Its zone wakes the day it's offered.
   assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Warsaw', ['en', 'pl']), 'pl')
   assert.equal(H.zoneFlag('pl', ['en-US'], 'Europe/Warsaw'), 'pl')
   withBrowser(['pl-PL'], () => {
@@ -1865,7 +1867,73 @@ test('a placeholder\'s form ({country:gen}) is Polish\'s alone, and names a case
     I.usePack('en', null)
   }
   assert.equal(I.fill('{country:gen}', { country: 'Polska' }), 'Polska', 'English declines nothing')
-  assert.match(read('src/i18n/react.tsx'), /matchAll\(\/\\\{\(\\w\+\)\(\?::\[a-z\]\+\)\?\\\}\/g\)/, 'tr() places an element in a placeholder with a form too')
+})
+
+/** src/i18n/react.tsx, loaded as Node can: TypeScript stripped (it has no
+ *  JSX), its own imports pointed at the modules the tests already use. */
+async function reactHelpers() {
+  const { createRequire } = await import('node:module')
+  const { pathToFileURL } = await import('node:url')
+  const ts = createRequire(import.meta.url)('typescript')
+  const js = ts.transpileModule(read('src/i18n/react.tsx'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.ReactJSX } }).outputText
+    .replace(/from "\.\/(\w+)"/g, (_, f) => `from "${pathToFileURL(path.join(ROOT, 'src/i18n', f + '.ts')).href}"`)
+  // Beside node_modules, so "react" resolves as the app's.
+  const dir = path.join(ROOT, 'node_modules', '.cache')
+  fs.mkdirSync(dir, { recursive: true })
+  const file = path.join(dir, `i18n-react-${process.pid}.mjs`)
+  fs.writeFileSync(file, js)
+  try { return await import(pathToFileURL(file).href) } finally { fs.rmSync(file, { force: true }) }
+}
+
+test('tr() gives a bold country its form and its preposition, as t() gives a plain one', async () => {
+  const { tr } = await reactHelpers()
+  const { createElement: h } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const html = (key, vars) => renderToStaticMarkup(h('p', null, tr(key, vars)))
+  const b = name => h('b', null, name)
+  const keys = {
+    'One detail of the {country} flag is wrong. (test)': 'Jeden szczegół flagi {country:gen} jest błędny.',
+    'Made in {country} (test)': 'Zrobione w {country:loc}',
+    'Off to {country} (test)': 'Jedziemy do {country:gen}',
+    'With {country} and {link} (test)': 'Razem z {country:ins} i {link}: {country}',
+  }
+  I.usePack('pl', { ...PACKS.pl, messages: { ...PACKS.pl.messages, ...keys } })
+  try {
+    assert.equal(html('One detail of the {country} flag is wrong. (test)', { country: b('Włochy') }), '<p>Jeden szczegół flagi <b>Włoch</b> jest błędny.</p>', 'not "flagi Włochy"')
+    assert.equal(html('Made in {country} (test)', { country: b('Węgry') }), '<p>Zrobione na <b>Węgrzech</b></p>')
+    assert.equal(html('Made in {country} (test)', { country: b('Francja') }), '<p>Zrobione we <b>Francji</b></p>')
+    assert.equal(html('Off to {country} (test)', { country: b('Kuba') }), '<p>Jedziemy na <b>Kubę</b></p>')
+    assert.equal(html('Off to {country} (test)', { country: 'Kuba' }), '<p>Jedziemy na Kubę</p>', 'a plain name as ever')
+    // Two placeholders, one element around a name and one around more markup, each where the translation puts it.
+    const link = h('a', { href: '/x/' }, h('i', null, 'Codex'))
+    assert.equal(html('With {country} and {link} (test)', { country: h('b', { className: 'c' }, 'Szwecja'), link }),
+      '<p>Razem ze <b class="c">Szwecją</b> i <a href="/x/"><i>Codex</i></a>: <b class="c">Szwecja</b></p>')
+    // A name with no forms stays; a number in an element is left alone.
+    assert.equal(html('Off to {country} (test)', { country: b('Atlantyda') }), '<p>Jedziemy do <b>Atlantyda</b></p>')
+    assert.equal(html('{n} / {total} countries lit up', { n: h('span', null, 7), total: 197 }), '<p>Rozświetlone kraje: <span>7</span> / 197</p>')
+  } finally {
+    I.usePack('en', null)
+  }
+  // English: the element as it was, no marks left behind.
+  assert.equal(html('Draw the {country} flag from memory.', { country: b('Italy') }), '<p>Draw the <b>Italy</b> flag from memory.</p>')
+  assert.equal(html('Unlocked {achievement}', { achievement: b('First Steps') }), '<p>Unlocked <b>First Steps</b></p>')
+})
+
+test('every tr() key in the app has its Polish, with the English\'s placeholders', async () => {
+  // A form on an element's placeholder needs the element to wrap a name tr() can
+  // decline: checked by the case above. Here, every literal tr() key in the app
+  // has its Polish, and its placeholders are the English's.
+  const keys = new Set()
+  for (const f of fs.readdirSync(path.join(ROOT, 'src'), { recursive: true }).filter(f => /\.tsx?$/.test(f))) {
+    for (const m of fs.readFileSync(path.join(ROOT, 'src', f), 'utf8').matchAll(/\btr\(\s*"((?:[^"\\]|\\.)*)"/g)) keys.add(JSON.parse(`"${m[1]}"`))
+  }
+  assert.ok(keys.size > 30)
+  const names = s => [...s.matchAll(/\{(\w+)(?::[a-z]+)?\}/g)].map(m => m[1]).sort().join()
+  for (const k of keys) {
+    const v = PACKS.pl.messages[k]
+    assert.ok(v, `pl: ${k}`)
+    for (const form of typeof v === 'string' ? [v] : Object.values(v)) assert.equal(names(form), names(k), `pl: ${k}`)
+  }
 })
 
 test('Polish country names, places and capitals: KSNG\'s names, with the overrides', () => {
@@ -1998,6 +2066,24 @@ test('Polish typography: every Polish string has „…” for quotes, – for a
   assert.deepEqual(bad, [], 'glossary-pl.md → Typography')
 })
 
+test('a count num() has written picks the plural form as the number does', () => {
+  assert.deepEqual(['1145', '50 000', '50\u00a0000', '5.000', '5,000', '5’000', '12', '0'].map(I.countOf), [1145, 50000, 50000, 5000, 5000, 5000, 12, 0])
+  assert.deepEqual(['3,5', '1.5', '12a', '', 'Polska', '1 2'].map(I.countOf), [undefined, undefined, undefined, undefined, undefined, undefined])
+  withBrowser(['pl-PL'], () => {
+    I.usePack('pl', PACKS.pl)
+    try {
+      const peoples = n => I.t('{n} flags of peoples, cultures & nations · by region', { n: I.num(n) })
+      assert.match(peoples(1145), /^1145 flag narodów/, 'not "1145 flagi"')
+      assert.match(peoples(1142), /^1142 flagi narodów/)
+      assert.match(peoples(21), /^21 flag narodów/)
+      assert.match(I.t(['{n} flag', '{n} flags'], { n: I.num(12500) }), /^12\s500 flag$/)
+    } finally {
+      I.usePack('en', null)
+    }
+  })
+  assert.equal(I.t(['{n} flag', '{n} flags'], { n: '1' }), '1 flag', 'English too')
+})
+
 test('typed answers take the Polish and the English name, ignoring case, accents, ł, hyphens and apostrophes', async () => {
   I.usePack('pl', PACKS.pl)
   const list = FLAGS.map(f => ({ ...f }))
@@ -2011,6 +2097,9 @@ test('typed answers take the Polish and the English name, ignoring case, accents
     ['CG', ['Republika Konga', 'Kongo', 'Kongo-Brazzaville']], ['ZA', ['Republika Południowej Afryki', 'RPA', 'South Africa']], ['MM', ['Mjanma', 'Birma', 'Myanmar']],
     ['CZ', ['Czechy', 'Republika Czeska', 'Czechia']], ['CH', ['Szwajcaria', 'Switzerland']], ['SV', ['Salwador', 'El Salvador']], ['FJ', ['Fidżi', 'Fidzi', 'Fiji']],
     ['ST', ['Wyspy Świętego Tomasza i Książęca', 'Wyspy Swietego Tomasza i Ksiazeca', 'São Tomé i Príncipe']], ['CV', ['Republika Zielonego Przylądka', 'Wyspy Zielonego Przylądka', 'Cape Verde']],
+    // Lower case and without diacritics, as people type on a phone.
+    ['DE', ['niemcy']], ['CZ', ['czechy']], ['GB', ['wielka brytania', 'zjednoczone krolestwo']], ['NL', ['holandia', 'niderlandy']],
+    ['CI', ['wybrzeze kosci sloniowej']], ['LV', ['LOTWA']], ['IT', ['Włochy', 'Wlochy']], ['ES', ['Hiszpania']], ['UA', ['Ukraina']],
   ]) for (const t of typed) assert.ok(exact(code, t), `${code}: ${t}`)
   assert.equal(PICK.pickOnEnter(PICK.matchNames(list, 'wegry'), 'wegry')?.code, 'HU')
   assert.equal(PICK.matchNames(list, 'Niem')[0]?.code, 'DE')

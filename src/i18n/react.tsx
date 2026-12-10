@@ -3,23 +3,47 @@
 // translator, who can move the part wherever their language puts it.
 //
 //   tr("{streak} · back tomorrow", { streak: <strong>{t("{n}-day streak", { n })}</strong> })
-import { createElement, Fragment, useEffect, useSyncExternalStore } from "react"
-import type { ReactNode } from "react"
+import { cloneElement, createElement, Fragment, isValidElement, useEffect, useSyncExternalStore } from "react"
+import type { ReactElement, ReactNode } from "react"
 import { languageDataVersion, loadLanguageData, onLanguageData, t } from "./index"
 import type { Key } from "./index"
+import { PLACED, PLACED_END } from "./grammar"
+
+// A placeholder's element and the text the translation puts there: an element
+// left as {name} (or {name:gen}), or a name it wraps, between marks.
+const PART = new RegExp(`${PLACED}([^${PLACED}]*?)([\\u${PLACED_END.toString(16)}-\\u${(PLACED_END + 0xff).toString(16)}])|\\{(\\w+)(?::[a-z]+)?\\}`, "gu")
+
+/** The plain text an element wraps (<b>{country}</b> → "Polska"), else null. */
+function wrapped(v: ReactNode): string | null {
+  if (!isValidElement(v)) return null
+  const children = (v.props as { children?: unknown }).children
+  return typeof children === "string" ? children : null
+}
 
 export function tr(key: Key, vars: Record<string, ReactNode>): ReactNode {
   const plain: Record<string, string | number> = {}
-  for (const [k, v] of Object.entries(vars)) if (typeof v === "string" || typeof v === "number") plain[k] = v
-  // Translate with the plain values filled in; the elements stay as {name}
-  // (or {name:gen}: an element keeps its own form).
+  // An element around a plain name (<b>{country}</b>) goes in as its text,
+  // between marks (./grammar.ts → PLACED), so the translation's form
+  // ({country:gen} → "Polski") and the rules after filling (Polish "w" → "na")
+  // apply to it as to any name; the element then wraps what came out. Any
+  // other element stays {name} (or {name:gen}: it keeps its own form).
+  const elements: ReactElement[] = []
+  for (const [k, v] of Object.entries(vars)) {
+    if (typeof v === "string" || typeof v === "number") { plain[k] = v; continue }
+    const text = elements.length < 0x100 ? wrapped(v) : null
+    if (text === null) continue
+    plain[k] = PLACED + text + String.fromCharCode(PLACED_END + elements.length)
+    elements.push(v as ReactElement)
+  }
   const text = t(key, plain)
   const parts: ReactNode[] = []
   let at = 0
-  for (const m of text.matchAll(/\{(\w+)(?::[a-z]+)?\}/g)) {
-    const name = m[1]
-    if (!(name in vars)) continue
-    parts.push(text.slice(at, m.index), vars[name])
+  for (const m of text.matchAll(PART)) {
+    let part: ReactNode
+    if (m[3] === undefined) part = cloneElement(elements[m[2].charCodeAt(0) - PLACED_END], undefined, m[1])
+    else if (m[3] in vars) part = vars[m[3]]
+    else continue
+    parts.push(text.slice(at, m.index), part)
     at = m.index! + m[0].length
   }
   parts.push(text.slice(at))
