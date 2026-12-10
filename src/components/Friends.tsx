@@ -59,7 +59,7 @@ function Pill({ kind, onClick, busy, disabled, children, label }: {
 
 const shortDate = (iso: string | null) => {
   const ms = iso ? Date.parse(iso) : NaN
-  return Number.isFinite(ms) ? new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : locale(), { day: "numeric", month: "short" }) : ""
+  return Number.isFinite(ms) ? new Date(ms).toLocaleDateString(lang() === "en" ? "en-US" : locale(), { day: "numeric", month: "short" }) : ""
 }
 
 // ── The You tab ─────────────────────────────────────────────────────────────

@@ -1502,7 +1502,7 @@ export const ARMS_PARTS: ArmsParts[] = [
       {"id":"cross","name":"Cross","bbox":[153.8,0,45.9,85.2],"fills":["#000000","#f5d402"]},
       {"id":"eagle","name":"Eagle","bbox":[29.6,24,408.8,576.7],"fills":["#000000","#b07f55","#d10429","#f5d402"]},
       {"id":"olive-branch","name":"Olive branch","bbox":[0,246.7,140.3,272.4],"fills":["#000000","#097754","#f5d402","#d10429"]},
-      {"id":"sceptre","name":"Sceptre","bbox":[342.7,250.8,134.3,263.5],"fills":["#000000","#f5d402","#d10429"]},
+      {"id":"sceptre","name":"Scepter","bbox":[342.7,250.8,134.3,263.5],"fills":["#000000","#f5d402","#d10429"]},
       {"id":"shield","name":"Shield","bbox":[106.4,161.6,255.2,286],"fills":["#f5d402","#000000","#d10429","#0b45bb","#ffd200"]},
     ],
   },
@@ -1512,7 +1512,7 @@ export const ARMS_PARTS: ArmsParts[] = [
     parts: [
       {"id":"eagle","name":"Eagle","bbox":[0.2,0.4,538.6,621.2],"fills":["#d17624","#ffc000","#e30000","#0071bc"]},
       {"id":"shield","name":"Shield","bbox":[179.7,241.9,184.1,216.8],"fills":["#ffc000","#d17624","#0071bc","#39b54a"]},
-      {"id":"sceptre","name":"Sceptre","bbox":[4.2,307.5,122.2,232.6],"fills":["#ffc000","#d17624"]},
+      {"id":"sceptre","name":"Scepter","bbox":[4.2,307.5,122.2,232.6],"fills":["#ffc000","#d17624"]},
       {"id":"orb","name":"Orb","bbox":[434.6,426.6,78.5,63.1],"fills":["#ffc000","#0071bc","#d17624"]},
       {"id":"lion","name":"Lion","bbox":[192.8,273.3,158,110.3],"fills":["#ffc000","#d17624"]},
       {"id":"crown","name":"Crown","bbox":[199.1,31.5,145.2,98.2],"fills":["#ffc000","#d17624","#0071bc"]},
@@ -2012,7 +2012,7 @@ export const ARMS_PARTS: ArmsParts[] = [
       {"id":"orb","name":"Orb","bbox":[8736,8848,1257,1357],"fills":["#ffd700","#000000"]},
       {"id":"crowns","name":"Crowns","bbox":[4228,1382,3875,2221],"fills":["#000000","#ffd700"]},
       {"id":"saint-george","name":"Saint George","bbox":[5041,5916,2330,3038],"fills":["#cc0000","#000000","#ffffff","#0066cc","#ffd700","#d52c27"]},
-      {"id":"sceptre","name":"Sceptre","bbox":[1691,6980,2083,3809],"fills":["#ffd700","#000000"]},
+      {"id":"sceptre","name":"Scepter","bbox":[1691,6980,2083,3809],"fills":["#ffd700","#000000"]},
     ],
   },
   {

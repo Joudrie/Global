@@ -50,11 +50,11 @@ function regionIcon(r: string): LucideIcon {
   return map[r] ?? Globe
 }
 
-/** "12 Nov" (with the year when it isn't this year); in German "12. Nov.". */
+/** "Nov 12" (with the year when it isn't this year); in German "12. Nov.". */
 function passDate(ms: number): string {
   const d = new Date(ms)
   const sameYear = d.getFullYear() === new Date().getFullYear()
-  const where = lang() === 'en' ? undefined : locale()
+  const where = lang() === 'en' ? 'en-US' : locale()
   return d.toLocaleDateString(where, sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })
 }
 

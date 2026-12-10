@@ -542,29 +542,29 @@ function localDay(at: number, tz: string, o: Intl.DateTimeFormatOptions): string
   try { return new Intl.DateTimeFormat(locale(), { ...o, timeZone: tz }).format(new Date(at)) } catch { return null }
 }
 
-/** "Monday, 1 Dec": the day `at` falls on in New York (for "Next one on …"). */
+/** "Monday, Dec 1": the day `at` falls on in New York (for "Next one on …"). */
 export function dayText(at: Date | number | string, tz = TIME_ZONE): string {
   const local = localDay(ms(at), tz, { weekday: "long", day: "numeric", month: "short" })
   if (local) return local
   const z = zoned(ms(at), tz)
-  return `${DAYS[z.weekday - 1]}, ${z.d} ${MONTHS[z.m - 1]}`
+  return `${DAYS[z.weekday - 1]}, ${MONTHS[z.m - 1]} ${z.d}`
 }
 
-/** "Next one on Monday, 1 Dec." from the server's next_post_at (or, if it
+/** "Next one on Monday, Dec 1." from the server's next_post_at (or, if it
  *  didn't say, the next Monday after `now`). */
 export function nextPostText(nextPostAt: string | null | undefined, now: Date | number = Date.now()): string {
   const at = nextPostAt && !Number.isNaN(Date.parse(nextPostAt)) ? nextPostAt : nextWeekStart(now)
   return t("Next one on {day}.", { day: dayText(at) })
 }
 
-/** "Monday, 23 Nov": this week's Monday, for "Flags posted since …". */
+/** "Monday, Nov 23": this week's Monday, for "Flags posted since …". */
 export function weekText(now: Date | number = Date.now()): string {
   const [y, m, d] = weekStart(now).split("-").map(Number)
   return dayText(fromZoned(y, m, d, 12, TIME_ZONE))
 }
 
 /** How long ago a flag was posted: "Just now", "5 min ago", "3 h ago",
- *  "2 days ago", then the day it was posted ("12 Nov"). */
+ *  "2 days ago", then the day it was posted ("Nov 12"). */
 export function agoText(iso: string, now: Date | number = Date.now(), tz?: string): string {
   const at = Date.parse(iso)
   if (Number.isNaN(at)) return ""
@@ -578,10 +578,10 @@ export function agoText(iso: string, now: Date | number = Date.now(), tz?: strin
   const local = localDay(at, zone, { day: "numeric", month: "short" })
   if (local) return local
   const z = zoned(at, zone)
-  return `${z.d} ${MONTHS[z.m - 1]}`
+  return `${MONTHS[z.m - 1]} ${z.d}`
 }
 
-/** "29 Nov 2026", in the viewer's own time zone. */
+/** "Nov 29, 2026", in the viewer's own time zone. */
 export function postedText(iso: string, tz?: string): string {
   const at = Date.parse(iso)
   if (Number.isNaN(at)) return ""
@@ -589,7 +589,7 @@ export function postedText(iso: string, tz?: string): string {
   const local = localDay(at, zone, { day: "numeric", month: "short", year: "numeric" })
   if (local) return local
   const z = zoned(at, zone)
-  return `${z.d} ${MONTHS[z.m - 1]} ${z.y}`
+  return `${MONTHS[z.m - 1]} ${z.d}, ${z.y}`
 }
 
 // ── Reading the server's rows ───────────────────────────────────────────────

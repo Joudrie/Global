@@ -125,26 +125,26 @@ export const num = (n: number) => n.toLocaleString(locale())
 const dated = (text: string, day: number) => DATE_AFTER[current]?.(text, day) ?? text
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-/** "2026-12-01" → "1 December 2026" (English, as utils/formatDate), "1. Dezember 2026" or "1er décembre 2026". */
+/** "2026-12-01" → "December 1, 2026" (English, as utils/formatDate), "1. Dezember 2026" or "1er décembre 2026". */
 export function localDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number)
-  if (current === SOURCE) return `${d} ${MONTHS[m - 1]} ${y}`
+  if (current === SOURCE) return `${MONTHS[m - 1]} ${d}, ${y}`
   try {
     return dated(new Date(y, m - 1, d).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }), d)
   } catch {
-    return `${d} ${MONTHS[m - 1]} ${y}`
+    return `${MONTHS[m - 1]} ${d}, ${y}`
   }
 }
 
-/** "2026-12-01" → "1 Dec 2026", "1 dic 2026", "1. Dez. 2026": a date where a
+/** "2026-12-01" → "Dec 1, 2026", "1 dic 2026", "1. Dez. 2026": a date where a
  *  long one would wrap (the patch notes' day headings). */
 export function localShortDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number)
-  if (current === SOURCE) return `${d} ${MONTHS[m - 1].slice(0, 3)} ${y}`
+  if (current === SOURCE) return `${MONTHS[m - 1].slice(0, 3)} ${d}, ${y}`
   try {
     return new Date(y, m - 1, d).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" })
   } catch {
-    return `${d} ${MONTHS[m - 1].slice(0, 3)} ${y}`
+    return `${MONTHS[m - 1].slice(0, 3)} ${d}, ${y}`
   }
 }
 

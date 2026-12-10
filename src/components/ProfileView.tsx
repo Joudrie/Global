@@ -103,7 +103,7 @@ export const rankFor = (learned: number) => RANKS.find(r => learned >= r.min)!.t
 
 /** A number as the language in use writes it ("1,580" / "1.580"). */
 export const fmt = (n: number) => n.toLocaleString(lang() === "en" ? "en-US" : locale())
-const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : locale(), { day: "numeric", month: "short", year: "numeric" })
+const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-US" : locale(), { day: "numeric", month: "short", year: "numeric" })
 
 /** The stat tiles on the saved card. */
 export function statTiles(s: ProfileStats, streak: number) {

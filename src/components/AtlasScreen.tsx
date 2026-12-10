@@ -30,7 +30,7 @@ const read = <V,>(key: string, fallback: V): V => { try { return JSON.parse(loca
 const write = (key: string, value: unknown) => { try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* private mode */ } }
 const clampYear = (n: number) => Math.min(MAX_YEAR, Math.max(MIN_YEAR, Math.round(n)))
 // English keeps the browser's own short date; another language writes it its way.
-const shortDay = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString(lang() === "en" ? undefined : locale(), { day: "numeric", month: "short", timeZone: "UTC" })
+const shortDay = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString(lang() === "en" ? "en-US" : locale(), { day: "numeric", month: "short", timeZone: "UTC" })
 const mapNo = (i: number) => String(i + 1).padStart(3, "0")
 
 type View = { mode: "daily" } | { mode: "archive" } | { mode: "practice"; index: number }

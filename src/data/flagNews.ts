@@ -10,7 +10,7 @@ import { fp } from "./flagUrl"
 // via fp(), which the build resolves ahead of time), otherwise the Wikimedia
 // Commons file, which scripts/flags/cf self-hosts on its next run.
 // scripts/flagnews.test.mjs checks the dates, order, sources and pictures.
-// Dates show as "5 January 2025" (formatDate in data/changelog.ts).
+// Dates show as "January 5, 2025" (formatDate in data/changelog.ts).
 
 export type FlagNewsKind = "changed" | "new" | "proposed" | "vote" | "restored"
 

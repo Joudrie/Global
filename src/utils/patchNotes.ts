@@ -113,10 +113,10 @@ export function markAllSeen(entries: Dated[]): void {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-/** "2026-11-27" → "27 Nov 2026". */
+/** "2026-11-27" → "Nov 27, 2026". */
 export function shortDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number)
-  return `${d} ${MONTHS[m - 1] ?? ""} ${y}`
+  return `${MONTHS[m - 1] ?? ""} ${d}, ${y}`
 }
 
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
