@@ -573,7 +573,7 @@ const part: PackPart = {
       "Gruzińska tradycja winiarska liczy 8000 lat – Gruzja uchodzi za kolebkę wina.",
     // IN India
     "Horizontal saffron-white-green with a blue 24-spoke Ashoka Chakra in the white stripe.":
-      "Poziome pasy: szafranowy, biały i zielony, z niebieską czakrą Aśoki o 24 szprychach na białym pasie.",
+      "Poziome pasy: szafranowy, biały i zielony, z niebieskim kołem Aśoki (Ashoka Chakra) o 24 szprychach na białym pasie.",
     "Indian mathematicians gave the world zero as a number and the decimal place-value system, and chess grew from India's chaturanga.":
       "Indyjscy matematycy dali światu zero jako liczbę i pozycyjny system dziesiątkowy, a szachy wyrosły z indyjskiej czaturangi.",
     // ID Indonesia
