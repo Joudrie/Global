@@ -511,7 +511,7 @@ const part: PackPart = {
     "Flag designer": "Projektant flag",
     "Save a design in Flag Studio.": "Zapisz projekt w Studiu flag.",
     "Seasoned player": "Wytrawny gracz",
-    "Play 50 games.": "Zagraj 50 gier.",
+    "Play 50 games.": "Rozegraj 50 gier.",
     "Collector": "Kolekcjoner",
     "Collect 25 flags in Flag Gacha.": "Zbierz 25 flag w Gacha flag.",
     "Around the world": "Dookoła świata",

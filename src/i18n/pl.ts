@@ -445,7 +445,7 @@ const messages: Dictionary = {
   "Flag of {state} (back)": "Flaga: {state} (rewers)",
   "Mega Codex": "Mega Codex",
   // Connections' tiles and Flag Studio's colours.
-  "Shuffle": "Przetasuj",
+  "Shuffle": "Tasuj",
 
   // ── You: progress, quests, profile, friends (YouTab, YouProfile, ProfileView…) ──
   "Mid-East": "Bl. Wschód",

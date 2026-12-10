@@ -1,5 +1,5 @@
 {
-  "/about/": {"hash":"e91d7376745f","date":"2026-12-10"},
+  "/about/": {"hash":"c0f002b33e1a","date":"2026-12-10"},
   "/codex/": {"hash":"18689ae36205","date":"2026-12-09"},
   "/codex/city-flags/": {"hash":"ccf2114e756d","date":"2026-12-09"},
   "/codex/city-flags/africa/": {"hash":"1a572b8cf760","date":"2026-12-09"},
@@ -313,5 +313,5 @@
   "/play/worldcup/": {"hash":"7a52d22658b1","date":"2026-12-09"},
   "/privacy.html": {"hash":"71bbe3594257","date":"2026-12-09"},
   "/terms.html": {"hash":"1a60f3bea6ae","date":"2026-12-09"},
-  "/whats-new/": {"hash":"302fecf260b1","date":"2026-12-10"}
+  "/whats-new/": {"hash":"f429d2e1fa31","date":"2026-12-10"}
 }

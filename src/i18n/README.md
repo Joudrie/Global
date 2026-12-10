@@ -1,9 +1,9 @@
 # Translations (src/i18n)
 
 Globalio is written in English. Other languages are dictionaries keyed by the
-English text. German, Spanish, Brazilian Portuguese, French and Italian are
-complete and offered; Polish is being translated and stays hidden until it's
-done (`?lang=pl` opens it).
+English text. German, Spanish, Brazilian Portuguese, French, Italian and
+Polish are complete and offered. A new language stays hidden until it's done
+(see "Adding a language").
 
 ## How it works
 
@@ -67,7 +67,7 @@ Files:
 | `places.ts` | `countryName()`, `nameOf()`, `placeName()`, `capitalName()`, `regionName()`, `cityName()`, `languageName()`, `localNames()`, `typedSpellings()` |
 | `countryCase.ts` | `nameIn()`, `caseOf()`: a country's name with its article where a sentence needs it, per language; Polish's six cases, gender and prepositions for every country (`PL`) |
 | `grammar.ts` | Rules a language applies once the placeholders are filled (Spanish "de el" → "del", Portuguese "de o" → "do", French "de le" → "du", "en le" → "au", "de Israël" → "d’Israël", Italian "di il" → "del", "in gli" → "negli", "in la Francia" → "in Francia", "in Cuba" → "a Cuba", Polish "w Węgrzech" → "na Węgrzech", "do Kuby" → "na Kubę", "w Francji" → "we Francji", "z Szwecji" → "ze Szwecji"), Portuguese's plural zero, French's space before punctuation (`punct()`) and "1er" in long dates, Italian's "5.000" (`num()`) |
-| `react.tsx` | `tr()`: `t()` with React elements in the placeholders; `useLanguageData()` for the App root |
+| `react.tsx` | `tr()`: `t()` with React elements in the placeholders (an element around a plain name gets the name's form: `{country:gen}`); `useLanguageData()` for the App root |
 | `report.ts` | The "Report a translation" email |
 | `types.ts` | The dictionary types, `mergeParts()` and `plural()` (one/few/many) |
 | `packs.ts` | `fullPack(code)`: core and data merged, for the tests and the build (never the app) |
@@ -100,6 +100,8 @@ Settings, Onboarding and the one-time notes on Today.
      English never needs the singular. A translation gives the forms its
      language has, picked by `Intl.PluralRules`: `{ one, other }` in German,
      `plural(one, few, many)` in Polish (1 flaga, 2 flagi, 5 flag).
+     `n` may be a whole number `num()` has written (`{ n: num(total) }`):
+     `t()` reads it back to pick the form.
    - A placeholder may ask for another form of a name its language declines:
      `{country:gen}` (Polish: "flaga {country:gen}" → "flaga Polski"). Only
      the translation writes it; the code passes `{ country }` as ever (see
@@ -107,6 +109,11 @@ Settings, Onboarding and the one-time notes on Today.
    - Text with a link or bold inside: `tr()` from `./react`, so the sentence
      stays whole for the translator:
      `tr("We sent a link to {email}.", { email: <strong>{address}</strong> })`.
+     An element that wraps nothing but a name (`<b>{country}</b>`) goes
+     into the sentence as that name, so a form (`{country:gen}`) and the
+     rules after filling apply to it, and the element wraps the result
+     ("flagi <b>Włoch</b>", "na <b>Węgrzech</b>"). Any other element has
+     no forms.
    - Never build a sentence out of pieces (`t("You have") + n + t("flags")`):
      word order differs between languages.
    - Punctuation the code puts after translated text goes through `punct()`:
@@ -234,8 +241,8 @@ matcher should add `localNames(code)` and `typedSpellings()`.
 
 ## Adding a language
 
-Spanish, Brazilian Portuguese, French and Italian went this way, and Polish
-is going it now; follow them. The steps, with French as the example:
+Spanish, Brazilian Portuguese, French, Italian and Polish went this way;
+follow them. The steps, with French as the example:
 
 1. `languages.ts`: one entry, `{ code: "fr", name: "Français", flag: "fr",
    hidden: true, load: () => import("./fr"), loadData: () => import("./fr-data"), offer: [...] }`.
@@ -299,8 +306,7 @@ form of address, typography and terms.
 
 Each batch owns its files and its dictionary part, so batches (and
 languages) can run in parallel without touching the same file. German,
-Spanish, Portuguese, French and Italian fill these parts, and Polish is
-filling them:
+Spanish, Portuguese, French, Italian and Polish fill these parts:
 
 - **A** (`games-a.ts`): learning and recall: the quiz engine, Flag Sets,
   Flashcards, Historical and Identity Flags, Province Roulette, Subdivision

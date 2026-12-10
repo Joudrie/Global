@@ -23,7 +23,7 @@ import type { LanguagePack, Message } from "./types"
 import { mergeParts } from "./types"
 import { LANGUAGES, SOURCE } from "./languages"
 import { LANGUAGE_KEY, LANGUAGE_NOTE_KEY, LANGUAGE_OFFER_KEY, LANGUAGE_SHEET_KEY, detectLanguage, flagFor, langFromQuery, regionalLocale } from "./detect"
-import { AFTER_FILL, DATE_AFTER, GROUP_ALWAYS, PLURAL_OF_ZERO, SPACE_BEFORE } from "./grammar"
+import { AFTER_FILL, DATE_AFTER, GROUP_ALWAYS, PLACED, PLACED_END, PLURAL_OF_ZERO, SPACE_BEFORE } from "./grammar"
 
 export type { LanguagePack, Message } from "./types"
 export { LANGUAGES, offeredLanguages, pickerLanguages } from "./languages"
@@ -73,7 +73,12 @@ export function fill(text: string, vars?: Vars): string {
   return text.replace(/\{(\w+)(?::([a-z]+))?\}/g, (all, name: string, form: string | undefined) => {
     const value = vars[name]
     if (value === undefined || value === null) return all
-    return form ? formOf(String(value), form) : String(value)
+    if (!form) return String(value)
+    // A name tr() will wrap in an element comes between marks (./grammar.ts →
+    // PLACED): the form is the name's, and the marks stay round it.
+    const s = String(value)
+    const placed = s.length > 1 && s[0] === PLACED && s.charCodeAt(s.length - 1) >= PLACED_END && s.charCodeAt(s.length - 1) < PLACED_END + 0x100
+    return placed ? s[0] + formOf(s.slice(1, -1), form) + s.slice(-1) : formOf(s, form)
   })
 }
 
@@ -86,9 +91,16 @@ function pick(m: Message, n: number | undefined, code: string): string {
   return m[form] ?? m.other
 }
 
-/** The translation of `key` in the current language (English: the key itself). */
+/** A whole number as num() writes it ("1145", "50 000", "5.000", "5,000"),
+ *  for picking a plural form; anything else (a decimal, a word) is undefined. */
+const INTEGER = /^\d{1,3}(?:([\s\u00a0\u202f.,’'])\d{3}(?:\1\d{3})*)?$|^\d+$/
+export const countOf = (s: string): number | undefined => (INTEGER.test(s) ? Number(s.replace(/\D/g, "")) : undefined)
+
+/** The translation of `key` in the current language (English: the key itself).
+ *  The plural form follows `n`: a number, or a whole number num() has
+ *  written ("1145 flag", not "1145 flagi", from `{ n: num(1145) }`). */
 export function t(key: Key, vars?: Vars): string {
-  const n = typeof vars?.n === "number" ? vars.n : undefined
+  const n = typeof vars?.n === "number" ? vars.n : typeof vars?.n === "string" ? countOf(vars.n) : undefined
   const english = typeof key === "string" ? key : n !== undefined && pluralOf(n, SOURCE) === "one" ? key[0] : key[1]
   const id = typeof key === "string" ? key : key[1]
   const found = pack?.messages[id]

@@ -17,6 +17,15 @@
 // as the RAE writes it, and "de él" (the pronoun) has its accent.
 
 const LETTER = "\\p{L}\\p{N}"
+
+/** The marks around a name tr() (./react.tsx) will wrap in an element (a bold
+ *  country): "\uE000" before it, one of "\uE100"–"\uE1FF" after it (which
+ *  element). fill() in ./index.ts gives the name its form inside them, and
+ *  the rules below read a name after PLACED as any other, so "w
+ *  {country:loc}" with a bold name reads "na <b>Węgrzech</b>" too. Neither is
+ *  a letter, so a rule's "(?![letter])" after a name still holds. */
+export const PLACED = "\uE000"
+export const PLACED_END = 0xe100
 const CONTRACT = new RegExp(`(?<![${LETTER}])(de|De|a|A) el(?![${LETTER}])`, "gu")
 
 /** "de el" → "del", "a el" → "al" (and "De el" → "Del" at a sentence's start). */
@@ -238,18 +247,20 @@ export const PL_ON: readonly (readonly [loc: string, gen: string, acc: string])[
   ["Tuvalu", "Tuvalu", "Tuvalu"], ["Vanuatu", "Vanuatu", "Vanuatu"],
 ]
 const PL_VOWEL = "aąeęioóuyAĄEĘIOÓUY"
-const PL_ON_LOC = new RegExp(`(?<![${LETTER}])([Ww]) (?=(?:${alternation(PL_ON.map(r => r[0]))})(?![${LETTER}]))`, "gu")
+// A name tr() will wrap in an element has PLACED before it (above).
+const PL_NAME = `${PLACED}?`
+const PL_ON_LOC = new RegExp(`(?<![${LETTER}])([Ww]) (?=${PL_NAME}(?:${alternation(PL_ON.map(r => r[0]))})(?![${LETTER}]))`, "gu")
 const PL_TO_ACC = new Map(PL_ON.map(([, gen, acc]) => [gen, acc]))
-const PL_ON_TO = new RegExp(`(?<![${LETTER}])([Dd]o) (${alternation([...PL_TO_ACC.keys()])})(?![${LETTER}])`, "gu")
-const PL_WE = new RegExp(`(?<![${LETTER}])([Ww]) (?=[WF][^${PL_VOWEL}\\s])`, "gu")
-const PL_ZE = new RegExp(`(?<![${LETTER}])([Zz]) (?=(?:Sz|[SZŚŹŻ](?!z))[^${PL_VOWEL}\\s])`, "gu")
+const PL_ON_TO = new RegExp(`(?<![${LETTER}])([Dd]o) (${PL_NAME})(${alternation([...PL_TO_ACC.keys()])})(?![${LETTER}])`, "gu")
+const PL_WE = new RegExp(`(?<![${LETTER}])([Ww]) (?=${PL_NAME}[WF][^${PL_VOWEL}\\s])`, "gu")
+const PL_ZE = new RegExp(`(?<![${LETTER}])([Zz]) (?=${PL_NAME}(?:Sz|[SZŚŹŻ](?!z))[^${PL_VOWEL}\\s])`, "gu")
 
 /** "w Węgrzech" → "na Węgrzech", "do Węgier" → "na Węgry", "w Francji" →
  *  "we Francji", "z Szwecji" → "ze Szwecji". */
 export function prepositionsPolish(s: string): string {
   return s
     .replace(PL_ON_LOC, (_, w: string) => `${cap("na", w)} `)
-    .replace(PL_ON_TO, (_, d: string, gen: string) => `${cap("na", d)} ${PL_TO_ACC.get(gen)}`)
+    .replace(PL_ON_TO, (_, d: string, mark: string, gen: string) => `${cap("na", d)} ${mark}${PL_TO_ACC.get(gen)}`)
     .replace(PL_WE, (_, w: string) => `${w}e `)
     .replace(PL_ZE, (_, z: string) => `${z}e `)
 }

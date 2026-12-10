@@ -18,7 +18,8 @@
 // Country names stand alone ("{country}: …", „Odpowiedź: {country}”) or take
 // their case ("flaga {country:gen}"); no country is the subject of a verb on
 // its own. A line drawn with tr() (the name in bold, as in Sketch the Flag and
-// Spot the Error) gets an element, which has no forms: its name stands alone.
+// Spot the Error) declines as well: tr() gives the bold name its form („flagę
+// {country:gen}” → „flagę <b>Włoch</b>”).
 //
 // The shared result text is in Polish too (utils/resultShare.ts); its link
 // never changes.
@@ -60,7 +61,7 @@ const part: PackPart = {
     "Better luck next time": "Następnym razem się uda",
     "Misses": "Błędy",
     "flag": "flaga",
-    "zoom": "zoom",
+    "zoom": "przybliżenie",
     "Found in {n} guesses!": plural("Za pierwszym razem!", "Rozpoznana w {n} próbach!", "Rozpoznana w {n} próbach!"),
     "Fully revealed. Better luck next time.": "Odsłonięta w całości. Następnym razem się uda.",
 
@@ -164,7 +165,7 @@ const part: PackPart = {
     "Way off": "Daleko",
     "avg {pct}% · round {n}": "śr. {pct}% · runda {n}",
     "Match the color": "Dobierz kolor",
-    "Slide to paint {part} of the {country} flag.": "{country}: przesuwaj suwaki, aż {part} będzie mieć właściwy kolor.",
+    "Slide to paint {part} of the {country} flag.": "Przesuwaj suwaki, aż {part} flagi {country:gen} będzie mieć właściwy kolor.",
     "Hue": "Odcień",
     "Saturation": "Nasycenie",
     "Lightness": "Jasność",
@@ -176,8 +177,8 @@ const part: PackPart = {
     "Your paint": "Twoja wersja",
     "The real flag": "Prawdziwa flaga",
     // The part to paint (data/paintPuzzles.ts → targetLabel), in the
-    // nominative: „{country}: przesuwaj suwaki, aż {part} będzie mieć
-    // właściwy kolor.”
+    // nominative: „Przesuwaj suwaki, aż {part} flagi {country:gen} będzie
+    // mieć właściwy kolor.”
     "the gold cross": "złoty krzyż",
     "the blue cross": "niebieski krzyż",
     "the red field": "czerwone pole",
@@ -202,7 +203,7 @@ const part: PackPart = {
     "Rough sketch": "Szkic",
     "Abstract art": "Sztuka abstrakcyjna",
     "Draw from memory": "Narysuj z pamięci",
-    "Draw the {country} flag from memory.": "{country}: narysuj flagę z pamięci.",
+    "Draw the {country} flag from memory.": "Narysuj z pamięci flagę {country:gen}.",
     "Drawing canvas for the {country} flag": "Płótno do rysowania flagi {country:gen}",
     "{colour} paint": "Kolor: {colour}",
     "Tools": "Narzędzia",
@@ -414,7 +415,9 @@ const part: PackPart = {
 
     // ── Flag Grid (and utils/flagGrid.ts) ──────────────────────────────────
     // The rules: headers over the grid, and in „Podaj kraj, który pasuje do
-    // „{row}” i „{col}”.” Regions: Europe, Africa… are the shell's.
+    // „{row}” i „{col}”.” Regions: Europe, Africa… are the shell's. A row's
+    // rule has 68px at 390px, too narrow for a word over 11 letters, and
+    // browsers don't hyphenate Polish: those words carry a soft hyphen (\u00ad).
     "The Americas": "Ameryka",
     "South America": "Ameryka Południowa",
     "Has red": "Z czerwienią",
@@ -423,15 +426,15 @@ const part: PackPart = {
     "Has green": "Z zielenią",
     "Has yellow": "Z żółcią",
     "Has black": "Z czernią",
-    "Has orange": "Z pomarańczowym",
+    "Has orange": "Z pomarań\u00adczowym",
     "No red": "Bez czerwieni",
-    "No blue": "Bez niebieskiego",
+    "No blue": "Bez niebie\u00adskiego",
     "No white": "Bez bieli",
     "Has a star": "Z gwiazdą",
-    "Has a crescent": "Z półksiężycem",
+    "Has a crescent": "Z półksięży\u00adcem",
     "Has a cross": "Z krzyżem",
     "Coat of arms or emblem": "Herb lub godło",
-    "Has an animal": "Ze zwierzęciem",
+    "Has an animal": "Ze zwierzę\u00adciem",
     "Has a sun": "Ze słońcem",
     "Plant or tree": "Roślina lub drzewo",
     "Triangle by the pole": "Trójkąt przy drzewcu",
@@ -439,9 +442,9 @@ const part: PackPart = {
     "Only two colors": "Tylko dwa kolory",
     "Four or more colors": "Cztery kolory lub więcej",
     "Landlocked": "Bez dostępu do morza",
-    "Island country": "Państwo wyspiarskie",
-    "Over 50 million people": "Ponad 50 mln mieszkańców",
-    "Under 1 million people": "Poniżej 1 mln mieszkańców",
+    "Island country": "Państwo wyspiar\u00adskie",
+    "Over 50 million people": "Ponad 50 mln miesz\u00adkańców",
+    "Under 1 million people": "Poniżej 1 mln miesz\u00adkańców",
     // Why a guess doesn't fit (a full stop is added after each); the country
     // never takes a verb of its own: „{country}: poza Europą”, „Flaga
     // {country:gen} nie ma czerwieni”
@@ -596,7 +599,7 @@ const part: PackPart = {
     "Easy": "Łatwy",
     "Hard": "Trudny",
     "{n} found · best streak {best}": "Znalezione: {n} · najlepsza seria: {best}",
-    "One detail of the {country} flag is wrong.": "{country}: jeden szczegół flagi jest błędny.",
+    "One detail of the {country} flag is wrong.": "Jeden szczegół flagi {country:gen} jest błędny.",
     "The {country} flag. Tap where it's wrong, or use the arrow keys and Enter.": "Flaga {country:gen}. Dotknij miejsca z błędem albo użyj strzałek i Enter.",
     "Loading flag…": "Ładowanie flagi…",
     "Lock it in →": "Zatwierdź →",
@@ -605,9 +608,9 @@ const part: PackPart = {
     "Real": "Prawdziwa",
     "Found it": "Znaleziono!",
     "Not quite": "Nie całkiem",
-    // A plain flag painted wrong: „{part}: powinien być kolor {right}, nie
-    // {wrong}.” ("kolor" is the subject, so it fits any part: pas, tło, krzyż)
-    "{part} should be {right}, not {wrong}.": "{part}: powinien być kolor {right}, nie {wrong}.",
+    // A plain flag painted wrong: „{part}: właściwy kolor to {right}, nie
+    // {wrong}.” (nothing agrees with the part, so it fits any: pas, tło, krzyż)
+    "{part} should be {right}, not {wrong}.": "{part}: właściwy kolor to {right}, nie {wrong}.",
     "The left band": "Lewy pas",
     "The middle band": "Środkowy pas",
     "The right band": "Prawy pas",
