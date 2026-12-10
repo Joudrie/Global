@@ -2,8 +2,8 @@
 
 Globalio is written in English. Other languages are dictionaries keyed by the
 English text. German, Spanish, Brazilian Portuguese and French are complete
-and offered. A new language stays hidden until it's done (`?lang=<code>`
-opens it).
+and offered; Italian is being translated and stays hidden until it's done
+(`?lang=it` opens it).
 
 ## How it works
 
@@ -66,7 +66,7 @@ Files:
 | `zones.ts` | Time zones that hint at a language, keyed by language (inert until the language is offered) |
 | `places.ts` | `countryName()`, `nameOf()`, `placeName()`, `capitalName()`, `regionName()`, `cityName()`, `languageName()`, `localNames()`, `typedSpellings()` |
 | `countryCase.ts` | `nameIn()`, `caseOf()`: a country's name with its article where a sentence needs it, per language |
-| `grammar.ts` | Rules a language applies once the placeholders are filled (Spanish "de el" → "del", Portuguese "de o" → "do", French "de le" → "du", "en le" → "au", "de Israël" → "d’Israël"), Portuguese's plural zero, French's space before punctuation (`punct()`) and "1er" in long dates |
+| `grammar.ts` | Rules a language applies once the placeholders are filled (Spanish "de el" → "del", Portuguese "de o" → "do", French "de le" → "du", "en le" → "au", "de Israël" → "d’Israël", Italian "di il" → "del", "in gli" → "negli", "in la Francia" → "in Francia", "in Cuba" → "a Cuba"), Portuguese's plural zero, French's space before punctuation (`punct()`) and "1er" in long dates, Italian's "5.000" (`num()`) |
 | `react.tsx` | `tr()`: `t()` with React elements in the placeholders; `useLanguageData()` for the App root |
 | `report.ts` | The "Report a translation" email |
 | `types.ts` | The dictionary types and `mergeParts()` |
@@ -76,7 +76,7 @@ Files:
 | `<code>/places.ts` | Country-name overrides, typed aliases, place and capital names |
 | `<code>/games-a.ts` … `games-e.ts` | One file per batch of game screens |
 | `<code>/facts.ts`, `<code>/content.ts` | The data texts: facts and tips; Codex overviews, Flag News, World Cup, Atlas |
-| `glossary-de.md`, `glossary-es.md`, `glossary-pt.md`, `glossary-fr.md` | Each language's game names, terms and style. Follow it. |
+| `glossary-de.md`, `glossary-es.md`, `glossary-pt.md`, `glossary-fr.md`, `glossary-it.md` | Each language's game names, terms and style. Follow it. |
 
 The picker is `src/components/LanguagePicker.tsx`: the "A文" button with the
 flag in the top bar of every main tab (it opens a sheet with every language),
@@ -192,6 +192,11 @@ Reino Unido", "los Países Bajos", "el Líbano"). Two ways to get it right:
   gender and in/to form: `t()` contracts "de le" → "du", "à les" → "aux",
   elides "de Israël" → "d’Israël", and reads "en {country}" as the place:
   "en France", "au Japon", "aux États-Unis", "à Cuba", "à la Barbade".
+  Italian too ("la Francia", "il Brasile", "gli Stati Uniti", "l’Italia";
+  "Cuba" and "Israele" take none), with each country's gender and in/to
+  form: `t()` merges "di il" → "del", "a la" → "alla", "di l’" → "dell’",
+  "da gli" → "dagli", and reads "in {country}" as the place: "in Francia",
+  "nel Regno Unito", "negli Stati Uniti", "alle Maldive", "a Cuba".
 
 ### Language names
 
@@ -212,7 +217,8 @@ matcher should add `localNames(code)` and `typedSpellings()`.
 
 ## Adding a language
 
-Spanish, Brazilian Portuguese and French went this way; follow them. The
+Spanish, Brazilian Portuguese and French went this way, and Italian is
+going it now; follow them. The
 steps, with French as the example:
 
 1. `languages.ts`: one entry, `{ code: "fr", name: "Français", flag: "fr",
@@ -276,7 +282,7 @@ form of address, typography and terms.
 
 Each batch owns its files and its dictionary part, so batches (and
 languages) can run in parallel without touching the same file. German,
-Spanish, Portuguese and French fill these parts:
+Spanish, Portuguese and French fill these parts, and Italian is filling them:
 
 - **A** (`games-a.ts`): learning and recall: the quiz engine, Flag Sets,
   Flashcards, Historical and Identity Flags, Province Roulette, Subdivision

@@ -351,6 +351,13 @@ const LANGUAGE_NAMES: Record<string, Record<string, string>> = {
     "Norwegian": "norvégien", "Norwegian Nynorsk": "nynorsk", "Tagalog": "tagalog", "Filipino": "filipino",
     "Montenegrin": "monténégrin", "Sesotho": "sesotho",
   },
+  // Italian writes language names in lower case too. The browser's are right
+  // for the rest; these say "norvegese bokmål", "serbo (Montenegro)",
+  // "filippino" for Tagalog, or "sotho del sud".
+  it: {
+    "Norwegian": "norvegese", "Norwegian Nynorsk": "nynorsk", "Tagalog": "tagalog", "Filipino": "filippino",
+    "Montenegrin": "montenegrino", "Sesotho": "sesotho",
+  },
 }
 const displayNames = new Map<string, Intl.DisplayNames | null>()
 /** A language's name in the language in use: `english` (our name for it) in

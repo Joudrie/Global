@@ -23,7 +23,7 @@ import type { LanguagePack, Message } from "./types"
 import { mergeParts } from "./types"
 import { LANGUAGES, SOURCE } from "./languages"
 import { LANGUAGE_KEY, LANGUAGE_NOTE_KEY, LANGUAGE_OFFER_KEY, LANGUAGE_SHEET_KEY, detectLanguage, flagFor, langFromQuery, regionalLocale } from "./detect"
-import { AFTER_FILL, DATE_AFTER, PLURAL_OF_ZERO, SPACE_BEFORE } from "./grammar"
+import { AFTER_FILL, DATE_AFTER, GROUP_ALWAYS, PLURAL_OF_ZERO, SPACE_BEFORE } from "./grammar"
 
 export type { LanguagePack, Message } from "./types"
 export { LANGUAGES, offeredLanguages, pickerLanguages } from "./languages"
@@ -116,8 +116,12 @@ export function locale(): string {
   return regional.locale
 }
 
-/** A number written the way the player's language and region write it ("5,000" / "5.000" / "5000"). */
-export const num = (n: number) => n.toLocaleString(locale())
+/** A number written the way the player's language and region write it
+ *  ("5,000" / "5.000" / "5000"). Italian groups four digits too ("5.000",
+ *  ./grammar.ts → GROUP_ALWAYS); a browser too old for useGrouping "always"
+ *  writes "5000", which is Italian as well. */
+export const num = (n: number) =>
+  GROUP_ALWAYS.has(current) ? n.toLocaleString(locale(), { useGrouping: "always" } as Intl.NumberFormatOptions) : n.toLocaleString(locale())
 
 /** Intl's long date with the language's own fix-ups (French "1er décembre":
  *  ./grammar.ts → DATE_AFTER). Short dates stay as Intl writes them ("1 déc."),
@@ -125,7 +129,7 @@ export const num = (n: number) => n.toLocaleString(locale())
 const dated = (text: string, day: number) => DATE_AFTER[current]?.(text, day) ?? text
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-/** "2026-12-01" → "December 1, 2026" (English, as utils/formatDate), "1. Dezember 2026" or "1er décembre 2026". */
+/** "2026-12-01" → "December 1, 2026" (English, as utils/formatDate), "1. Dezember 2026", "1er décembre 2026" or "1 dicembre 2026". */
 export function localDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number)
   if (current === SOURCE) return `${MONTHS[m - 1]} ${d}, ${y}`

@@ -273,6 +273,17 @@ const STAMPS_IN: Record<string, { stamps: Record<string, Partial<{ [K in keyof S
     },
     cities: ["+ VILLES", "VENISE", 6, 21],
   },
+  // Italian: Venice is Italy's own city, so its pill says VENEZIA, the name
+  // the player answers with.
+  it: {
+    stamps: {
+      citiesabroad: { pill: { label: "ITALIANO", name: "VENEZIA", lang: "it", size: 10.5, width: 42 } },
+      countriesabroad: { pill: { label: "ITALIANO", name: "GERMANIA", lang: "it", size: 9.6, width: 46 } },
+      nativenames: { rect: { label: "FINLANDIA" }, circle: { label: "GIAPPONE" }, pill: { label: "UNGHERIA" } },
+      demonyms: { rect: { label: "DA", name: "NAPOLI", lang: "it", sub: "ITALIA" }, pill: { label: "IN INGLESE" } },
+    },
+    cities: ["+ CITTÀ", "VENEZIA", 6, 23],
+  },
 }
 function stampsFor(id: string): Stamps {
   const base = ABROAD_STAMPS[id] ?? ABROAD_STAMPS.citiesabroad
