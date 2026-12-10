@@ -1597,8 +1597,6 @@ test('Italian: hidden until it is complete, Italy\'s flag (or the region\'s), it
   })
   // Only Italian forces the grouping: Spain still writes 5000.
   withBrowser(['es-ES'], () => { I.usePack('es', PACKS.es); try { assert.equal(I.num(5000), '5000') } finally { I.usePack('en', null) } })
-  // Every Italian part but the shell and places waits for its translator: empty, and merged.
-  for (const [f, part] of PARTS.it) if (!['it.ts', 'it/places.ts'].includes(f)) assert.deepEqual(Object.keys(part.messages ?? {}), [], `${f} is not started yet`)
 })
 
 test('Italian country names, places and capitals: the press\'s and atlases\' names, with the overrides', () => {
