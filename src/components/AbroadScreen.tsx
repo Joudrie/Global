@@ -227,14 +227,16 @@ function Start({ abroad, prefs, onMode, onStart, onBack, switcher }:
                   <button type="button" onClick={() => press(tier)} disabled={!!pressed && !on} data-on={on || undefined}
                     aria-label={[t("Start {level}", { level: t(m.label) }), last && t("last played"), b !== undefined && t("best {n}", { n: b })].filter(Boolean).join(", ")}
                     className="ca-tap ca-tier"
-                    style={{ minHeight: 96, padding: "12px 8px", borderRadius: 12, cursor: pressed ? "default" : "pointer",
+                    style={{ minHeight: 96, padding: "12px 4px", borderRadius: 12, cursor: pressed ? "default" : "pointer",
                       display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, textAlign: "center",
                       background: on ? m.color : T.surface, border: `1px solid ${on ? m.color : T.line}`, color: on ? T.onAccent : T.text }}>
                     <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span aria-hidden style={{ width: 8, height: 8, borderRadius: 999, background: on ? T.onAccent : m.color }} />
-                      <span className="geo-display" style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.1 }}>{t(m.label)}</span>
+                      {/* A size down on a 320px phone, so "Difficile" fits its tile. */}
+                      <span className="geo-display" style={{ fontSize: "clamp(16px, 5.2vw, 19px)", fontWeight: 700, lineHeight: 1.1 }}>{t(m.label)}</span>
                     </span>
-                    <span lang={samples[tier].lang} style={{ fontSize: 13, color: on ? T.onAccent : T.muted, fontFamily: FONT.display, overflowWrap: "anywhere" }}>{samples[tier].name}</span>
+                    {/* A long one-word sample (Magyarország) a size down, so a 320px phone needn't break it. */}
+                    <span lang={samples[tier].lang} style={{ fontSize: samples[tier].name.length > 10 ? 12 : 13, color: on ? T.onAccent : T.muted, fontFamily: FONT.display, overflowWrap: "anywhere" }}>{samples[tier].name}</span>
                     <span className="geo-mono" style={{ fontSize: 12, color: on ? T.onAccent : T.dim }}>{b !== undefined ? t("Best {n}", { n: b }) : t("Best —")}</span>
                   </button>
                   <span aria-hidden className="geo-micro" style={{ fontSize: 10, textAlign: "center", color: last ? T.muted : "transparent" }}>{t("Last played")}</span>
@@ -376,7 +378,7 @@ function Play({ abroad, game, onBack, onDone }: { abroad: AbroadGame; game: Game
       </div>
       {/* One live region for the round and its result, so both are read aloud. */}
       <div aria-live="polite" style={srOnly}>
-        {answer ? `${verdict}. ${strikeLine} ${aside ? `${aside} ` : ""}${endStop(learnLine(abroad, r))}` : `${r.spoken ?? t("{name}, in {languages}", { name: r.entry.name, languages: langsOf(abroad, r.entry) })}. ${t("Worth {n} points.", { n: worth })}`}
+        {answer ? `${verdict}. ${strikeLine} ${aside ? `${aside} ` : ""}${endStop(learnLine(abroad, r))}` : `${endStop(r.spoken ?? t("{name}, in {languages}", { name: r.entry.name, languages: langsOf(abroad, r.entry) }))} ${t("Worth {n} points.", { n: worth })}`}
       </div>
 
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: 720, padding: "12px 16px 32px", gap: 12 }}>
