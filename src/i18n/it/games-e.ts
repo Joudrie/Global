@@ -437,7 +437,7 @@ const part: PackPart = {
     "Solve a Flagle in 2 guesses or fewer.": "Risolvi un Flagle in 2 tentativi o meno.",
     "Bot spotter": "Cacciatore di bot",
     "Call 10 flags right in a row in Real or Bot.": "Indovina 10 bandiere di fila in «Vera o bot?».",
-    "Real or Bot Master": "Maestro cacciatore di bot",
+    "Real or Bot Master": "Gran cacciatore di bot",
     "Call 25 flags right in a row in Real or Bot.": "Indovina 25 bandiere di fila in «Vera o bot?».",
     "Well traveled": "Giramondo",
     "Win a game of Abroad on Cities (10 right).": "Vinci una partita di Nomi stranieri con le città (10 esatte).",
