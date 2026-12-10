@@ -75,6 +75,24 @@
 // country the subject of a verb or an adjective on its own: "{a} e {b}
 // confinano" is fine.
 //
+// Polish: no article, but seven cases, and the sentence decides the case
+// ("flaga Polski", "w Polsce", "z Niemcami", "między Francją a Niemcami"),
+// not the German one the call passes, so nameIn() gives the nominative, the
+// name as shown, and the translation picks the form with the placeholder:
+// "{country}" is the nominative, "{country:gen}", ":dat", ":acc", ":ins" and
+// ":loc" the others ("flaga {country:gen}", "graniczy z {country:ins}"). The
+// table below has every country's forms, gender and prepositions; the Polish
+// pack carries the forms (pl/places.ts → cases), so fill() in ./index.ts
+// finds them for any placeholder holding a country's name as shown, from
+// nameIn(), nameOf() or countryName() alike. t() then fixes the prepositions
+// once the placeholders are in (./grammar.ts): "w {country:loc}" reads "we
+// Francji", "na Węgrzech", "na Kubie"; "do {country:gen}" reads "do Polski",
+// "na Węgry"; "z {country:gen}" reads "ze Szwecji" (the table's at, to and
+// from, which the test checks for every country). A plural name (Niemcy,
+// Stany Zjednoczone) changes the verb and the gender changes the adjective
+// and the past tense, so never make one country the subject of a verb or an
+// adjective on its own: "{a} i {b} graniczą ze sobą" is fine.
+//
 // `start`: the name begins the sentence, so its article is capitalised. The
 // call site decides it from the English and German, so a translation that
 // fills such a placeholder must begin with it too (or not use the article form).
@@ -412,12 +430,261 @@ export const IT: Record<string, ItalianEntry> = {
   TV: it("Tuvalu", "", "m", "a Tuvalu"), VU: it("Vanuatu", "", "m", "a Vanuatu"),
 }
 
-/** Each language's names that take an article, by language. */
-export const ARTICLE_NAMES: Record<string, Record<string, Entry>> = { de: DE, es: ES, pt: PT, fr: FR, it: IT }
+type Rodzaj = "m" | "f" | "n" | "p"
+/** Polish's cases beyond the nominative (the name as shown), as a translation
+ *  names them in a placeholder: "{country:gen}". */
+export type PolishCase = "gen" | "dat" | "acc" | "ins" | "loc"
+export const POLISH_CASES: readonly PolishCase[] = ["gen", "dat", "acc", "ins", "loc"]
+/** A Polish name: its forms, its gender ("p" for a plural name: Niemcy,
+ *  Węgry, Stany Zjednoczone) and its "in", "to" and "from" (w Polsce, do
+ *  Polski, z Polski; na Węgrzech, na Węgry, z Węgier; we Francji; ze Szwecji). */
+export interface PolishEntry extends Entry { gender: Rodzaj; cases: Readonly<Record<PolishCase, string>>; at: string; to: string; from: string }
+/** `forms`: genitive, dative, accusative, instrumental and locative, split by
+ *  "|"; "" for a name that never changes (Peru, Fidżi, Monako). `prep`: "in"
+ *  is "w" (we before W or F and a consonant: we Francji, we Włoszech) or
+ *  "na" (na Węgrzech, na Kubie), and "to" follows it (do Polski, na Węgry).
+ *  `z`: "from" is "z", or "ze" before S, Z or Sz and a consonant (ze Szwecji). */
+const pol = (name: string, forms: string, gender: Rodzaj, prep: "w" | "we" | "na" = "w", z: "z" | "ze" = "z"): PolishEntry => {
+  const [gen, dat, acc, ins, loc] = forms ? forms.split("|") : [name, name, name, name, name]
+  return {
+    name, forms: same(name), gender, cases: { gen, dat, acc, ins, loc },
+    at: `${prep} ${loc}`, to: prep === "na" ? `na ${acc}` : `do ${gen}`, from: `${z} ${gen}`,
+  }
+}
+
+/** Every country in Polish, by code: the name shown (pl/places.ts, else the
+ *  browser's), its five other cases, its gender and its prepositions. Source
+ *  for the names: the Komisja Standaryzacji Nazw Geograficznych's list of
+ *  countries (KSNG, "Urzędowe nazwy państw i terytoriów niesamodzielnych",
+ *  which the MSZ and the press follow), with the exceptions pl/places.ts
+ *  gives; for the forms, the Wielki słownik ortograficzny PWN and the Poradnia
+ *  językowa PWN; for "na": islands and island states (na Kubie, na Malcie,
+ *  na Cyprze, na Filipinach, na Haiti) and the five neighbours that keep it
+ *  by tradition (na Węgrzech, na Ukrainie, na Słowacji, na Litwie, na Łotwie,
+ *  na Białorusi). The test checks every country is here and that t() reads
+ *  "w {country:loc}", "do {country:gen}" and "z {country:gen}" as each
+ *  entry's at, to and from (./grammar.ts). */
+export const PL: Record<string, PolishEntry> = {
+  // Europe
+  AL: pol("Albania", "Albanii|Albanii|Albanię|Albanią|Albanii", "f"),
+  AD: pol("Andora", "Andory|Andorze|Andorę|Andorą|Andorze", "f"),
+  AT: pol("Austria", "Austrii|Austrii|Austrię|Austrią|Austrii", "f"),
+  BY: pol("Białoruś", "Białorusi|Białorusi|Białoruś|Białorusią|Białorusi", "f", "na"),
+  BE: pol("Belgia", "Belgii|Belgii|Belgię|Belgią|Belgii", "f"),
+  BA: pol("Bośnia i Hercegowina", "Bośni i Hercegowiny|Bośni i Hercegowinie|Bośnię i Hercegowinę|Bośnią i Hercegowiną|Bośni i Hercegowinie", "f"),
+  BG: pol("Bułgaria", "Bułgarii|Bułgarii|Bułgarię|Bułgarią|Bułgarii", "f"),
+  HR: pol("Chorwacja", "Chorwacji|Chorwacji|Chorwację|Chorwacją|Chorwacji", "f"),
+  CY: pol("Cypr", "Cypru|Cyprowi|Cypr|Cyprem|Cyprze", "m", "na"),
+  CZ: pol("Czechy", "Czech|Czechom|Czechy|Czechami|Czechach", "p"),
+  DK: pol("Dania", "Danii|Danii|Danię|Danią|Danii", "f"),
+  EE: pol("Estonia", "Estonii|Estonii|Estonię|Estonią|Estonii", "f"),
+  FI: pol("Finlandia", "Finlandii|Finlandii|Finlandię|Finlandią|Finlandii", "f"),
+  FR: pol("Francja", "Francji|Francji|Francję|Francją|Francji", "f", "we"),
+  DE: pol("Niemcy", "Niemiec|Niemcom|Niemcy|Niemcami|Niemczech", "p"),
+  GR: pol("Grecja", "Grecji|Grecji|Grecję|Grecją|Grecji", "f"),
+  HU: pol("Węgry", "Węgier|Węgrom|Węgry|Węgrami|Węgrzech", "p", "na"),
+  IS: pol("Islandia", "Islandii|Islandii|Islandię|Islandią|Islandii", "f", "na"),
+  IE: pol("Irlandia", "Irlandii|Irlandii|Irlandię|Irlandią|Irlandii", "f"), // an island, but "w Irlandii", as Polish says it
+  IT: pol("Włochy", "Włoch|Włochom|Włochy|Włochami|Włoszech", "p", "we"),
+  XK: pol("Kosowo", "Kosowa|Kosowu|Kosowo|Kosowem|Kosowie", "n"),
+  LV: pol("Łotwa", "Łotwy|Łotwie|Łotwę|Łotwą|Łotwie", "f", "na"),
+  LI: pol("Liechtenstein", "Liechtensteinu|Liechtensteinowi|Liechtenstein|Liechtensteinem|Liechtensteinie", "m"),
+  LT: pol("Litwa", "Litwy|Litwie|Litwę|Litwą|Litwie", "f", "na"),
+  LU: pol("Luksemburg", "Luksemburga|Luksemburgowi|Luksemburg|Luksemburgiem|Luksemburgu", "m"),
+  MT: pol("Malta", "Malty|Malcie|Maltę|Maltą|Malcie", "f", "na"),
+  MD: pol("Mołdawia", "Mołdawii|Mołdawii|Mołdawię|Mołdawią|Mołdawii", "f"),
+  MC: pol("Monako", "", "n"),
+  ME: pol("Czarnogóra", "Czarnogóry|Czarnogórze|Czarnogórę|Czarnogórą|Czarnogórze", "f"),
+  NL: pol("Holandia", "Holandii|Holandii|Holandię|Holandią|Holandii", "f"),
+  MK: pol("Macedonia Północna", "Macedonii Północnej|Macedonii Północnej|Macedonię Północną|Macedonią Północną|Macedonii Północnej", "f"),
+  NO: pol("Norwegia", "Norwegii|Norwegii|Norwegię|Norwegią|Norwegii", "f"),
+  PL: pol("Polska", "Polski|Polsce|Polskę|Polską|Polsce", "f"),
+  PT: pol("Portugalia", "Portugalii|Portugalii|Portugalię|Portugalią|Portugalii", "f"),
+  RO: pol("Rumunia", "Rumunii|Rumunii|Rumunię|Rumunią|Rumunii", "f"),
+  RU: pol("Rosja", "Rosji|Rosji|Rosję|Rosją|Rosji", "f"),
+  SM: pol("San Marino", "", "n"),
+  RS: pol("Serbia", "Serbii|Serbii|Serbię|Serbią|Serbii", "f"),
+  SK: pol("Słowacja", "Słowacji|Słowacji|Słowację|Słowacją|Słowacji", "f", "na", "ze"),
+  SI: pol("Słowenia", "Słowenii|Słowenii|Słowenię|Słowenią|Słowenii", "f", "w", "ze"),
+  ES: pol("Hiszpania", "Hiszpanii|Hiszpanii|Hiszpanię|Hiszpanią|Hiszpanii", "f"),
+  SE: pol("Szwecja", "Szwecji|Szwecji|Szwecję|Szwecją|Szwecji", "f", "w", "ze"),
+  CH: pol("Szwajcaria", "Szwajcarii|Szwajcarii|Szwajcarię|Szwajcarią|Szwajcarii", "f", "w", "ze"),
+  // "Na Ukrainie" is the traditional form and still the commoner; the Rada
+  // Języka Polskiego accepts "w Ukrainie" too (glossary-pl.md → Open questions).
+  UA: pol("Ukraina", "Ukrainy|Ukrainie|Ukrainę|Ukrainą|Ukrainie", "f", "na"),
+  GB: pol("Wielka Brytania", "Wielkiej Brytanii|Wielkiej Brytanii|Wielką Brytanię|Wielką Brytanią|Wielkiej Brytanii", "f"),
+  VA: pol("Watykan", "Watykanu|Watykanowi|Watykan|Watykanem|Watykanie", "m"),
+  // Africa
+  DZ: pol("Algieria", "Algierii|Algierii|Algierię|Algierią|Algierii", "f"),
+  AO: pol("Angola", "Angoli|Angoli|Angolę|Angolą|Angoli", "f"),
+  BJ: pol("Benin", "Beninu|Beninowi|Benin|Beninem|Beninie", "m"),
+  BW: pol("Botswana", "Botswany|Botswanie|Botswanę|Botswaną|Botswanie", "f"),
+  BF: pol("Burkina Faso", "Burkiny Faso|Burkinie Faso|Burkinę Faso|Burkiną Faso|Burkinie Faso", "f"),
+  BI: pol("Burundi", "", "n"),
+  CM: pol("Kamerun", "Kamerunu|Kamerunowi|Kamerun|Kamerunem|Kamerunie", "m"),
+  CV: pol("Republika Zielonego Przylądka", "Republiki Zielonego Przylądka|Republice Zielonego Przylądka|Republikę Zielonego Przylądka|Republiką Zielonego Przylądka|Republice Zielonego Przylądka", "f"),
+  CF: pol("Republika Środkowoafrykańska", "Republiki Środkowoafrykańskiej|Republice Środkowoafrykańskiej|Republikę Środkowoafrykańską|Republiką Środkowoafrykańską|Republice Środkowoafrykańskiej", "f"),
+  TD: pol("Czad", "Czadu|Czadowi|Czad|Czadem|Czadzie", "m"),
+  KM: pol("Komory", "Komorów|Komorom|Komory|Komorami|Komorach", "p", "na"),
+  CG: pol("Republika Konga", "Republiki Konga|Republice Konga|Republikę Konga|Republiką Konga|Republice Konga", "f"),
+  CD: pol("DR Konga", "", "f"), // "Demokratyczna Republika" in every case, so the short form never changes
+  CI: pol("Wybrzeże Kości Słoniowej", "Wybrzeża Kości Słoniowej|Wybrzeżu Kości Słoniowej|Wybrzeże Kości Słoniowej|Wybrzeżem Kości Słoniowej|Wybrzeżu Kości Słoniowej", "n", "na"), // a coast: "na Wybrzeżu"
+  DJ: pol("Dżibuti", "", "n"),
+  EG: pol("Egipt", "Egiptu|Egiptowi|Egipt|Egiptem|Egipcie", "m"),
+  GQ: pol("Gwinea Równikowa", "Gwinei Równikowej|Gwinei Równikowej|Gwineę Równikową|Gwineą Równikową|Gwinei Równikowej", "f"),
+  ER: pol("Erytrea", "Erytrei|Erytrei|Erytreę|Erytreą|Erytrei", "f"),
+  SZ: pol("Eswatini", "", "n"),
+  ET: pol("Etiopia", "Etiopii|Etiopii|Etiopię|Etiopią|Etiopii", "f"),
+  GA: pol("Gabon", "Gabonu|Gabonowi|Gabon|Gabonem|Gabonie", "m"),
+  GM: pol("Gambia", "Gambii|Gambii|Gambię|Gambią|Gambii", "f"),
+  GH: pol("Ghana", "Ghany|Ghanie|Ghanę|Ghaną|Ghanie", "f"),
+  GN: pol("Gwinea", "Gwinei|Gwinei|Gwineę|Gwineą|Gwinei", "f"),
+  GW: pol("Gwinea Bissau", "Gwinei Bissau|Gwinei Bissau|Gwineę Bissau|Gwineą Bissau|Gwinei Bissau", "f"),
+  KE: pol("Kenia", "Kenii|Kenii|Kenię|Kenią|Kenii", "f"),
+  LS: pol("Lesotho", "", "n"),
+  LR: pol("Liberia", "Liberii|Liberii|Liberię|Liberią|Liberii", "f"),
+  LY: pol("Libia", "Libii|Libii|Libię|Libią|Libii", "f"),
+  MG: pol("Madagaskar", "Madagaskaru|Madagaskarowi|Madagaskar|Madagaskarem|Madagaskarze", "m", "na"),
+  MW: pol("Malawi", "", "n"),
+  ML: pol("Mali", "", "n"),
+  MR: pol("Mauretania", "Mauretanii|Mauretanii|Mauretanię|Mauretanią|Mauretanii", "f"),
+  MU: pol("Mauritius", "Mauritiusa|Mauritiusowi|Mauritius|Mauritiusem|Mauritiusie", "m", "na"),
+  MA: pol("Maroko", "Maroka|Maroku|Maroko|Marokiem|Maroku", "n"),
+  MZ: pol("Mozambik", "Mozambiku|Mozambikowi|Mozambik|Mozambikiem|Mozambiku", "m"),
+  NA: pol("Namibia", "Namibii|Namibii|Namibię|Namibią|Namibii", "f"),
+  NE: pol("Niger", "Nigru|Nigrowi|Niger|Nigrem|Nigrze", "m"),
+  NG: pol("Nigeria", "Nigerii|Nigerii|Nigerię|Nigerią|Nigerii", "f"),
+  RW: pol("Rwanda", "Rwandy|Rwandzie|Rwandę|Rwandą|Rwandzie", "f"),
+  ST: pol("Wyspy Świętego Tomasza i Książęca", "Wysp Świętego Tomasza i Książęca|Wyspom Świętego Tomasza i Książęca|Wyspy Świętego Tomasza i Książęca|Wyspami Świętego Tomasza i Książęca|Wyspach Świętego Tomasza i Książęca", "p", "na"),
+  SN: pol("Senegal", "Senegalu|Senegalowi|Senegal|Senegalem|Senegalu", "m"),
+  SC: pol("Seszele", "Seszeli|Seszelom|Seszele|Seszelami|Seszelach", "p", "na"),
+  SL: pol("Sierra Leone", "", "n"),
+  SO: pol("Somalia", "Somalii|Somalii|Somalię|Somalią|Somalii", "f"),
+  ZA: pol("Republika Południowej Afryki", "Republiki Południowej Afryki|Republice Południowej Afryki|Republikę Południowej Afryki|Republiką Południowej Afryki|Republice Południowej Afryki", "f"),
+  SS: pol("Sudan Południowy", "Sudanu Południowego|Sudanowi Południowemu|Sudan Południowy|Sudanem Południowym|Sudanie Południowym", "m"),
+  SD: pol("Sudan", "Sudanu|Sudanowi|Sudan|Sudanem|Sudanie", "m"),
+  TZ: pol("Tanzania", "Tanzanii|Tanzanii|Tanzanię|Tanzanią|Tanzanii", "f"),
+  TG: pol("Togo", "", "n"),
+  TN: pol("Tunezja", "Tunezji|Tunezji|Tunezję|Tunezją|Tunezji", "f"),
+  UG: pol("Uganda", "Ugandy|Ugandzie|Ugandę|Ugandą|Ugandzie", "f"),
+  ZM: pol("Zambia", "Zambii|Zambii|Zambię|Zambią|Zambii", "f"),
+  ZW: pol("Zimbabwe", "", "n"),
+  // Asia
+  AF: pol("Afganistan", "Afganistanu|Afganistanowi|Afganistan|Afganistanem|Afganistanie", "m"),
+  AM: pol("Armenia", "Armenii|Armenii|Armenię|Armenią|Armenii", "f"),
+  AZ: pol("Azerbejdżan", "Azerbejdżanu|Azerbejdżanowi|Azerbejdżan|Azerbejdżanem|Azerbejdżanie", "m"),
+  BD: pol("Bangladesz", "Bangladeszu|Bangladeszowi|Bangladesz|Bangladeszem|Bangladeszu", "m"),
+  BT: pol("Bhutan", "Bhutanu|Bhutanowi|Bhutan|Bhutanem|Bhutanie", "m"),
+  BN: pol("Brunei", "", "n"),
+  KH: pol("Kambodża", "Kambodży|Kambodży|Kambodżę|Kambodżą|Kambodży", "f"),
+  CN: pol("Chiny", "Chin|Chinom|Chiny|Chinami|Chinach", "p"),
+  GE: pol("Gruzja", "Gruzji|Gruzji|Gruzję|Gruzją|Gruzji", "f"),
+  IN: pol("Indie", "Indii|Indiom|Indie|Indiami|Indiach", "p"),
+  ID: pol("Indonezja", "Indonezji|Indonezji|Indonezję|Indonezją|Indonezji", "f"),
+  JP: pol("Japonia", "Japonii|Japonii|Japonię|Japonią|Japonii", "f"),
+  KZ: pol("Kazachstan", "Kazachstanu|Kazachstanowi|Kazachstan|Kazachstanem|Kazachstanie", "m"),
+  KG: pol("Kirgistan", "Kirgistanu|Kirgistanowi|Kirgistan|Kirgistanem|Kirgistanie", "m"),
+  LA: pol("Laos", "Laosu|Laosowi|Laos|Laosem|Laosie", "m"),
+  MY: pol("Malezja", "Malezji|Malezji|Malezję|Malezją|Malezji", "f"),
+  MV: pol("Malediwy", "Malediwów|Malediwom|Malediwy|Malediwami|Malediwach", "p", "na"),
+  MN: pol("Mongolia", "Mongolii|Mongolii|Mongolię|Mongolią|Mongolii", "f"),
+  MM: pol("Mjanma", "Mjanmy|Mjanmie|Mjanmę|Mjanmą|Mjanmie", "f"),
+  NP: pol("Nepal", "Nepalu|Nepalowi|Nepal|Nepalem|Nepalu", "m"),
+  KP: pol("Korea Północna", "Korei Północnej|Korei Północnej|Koreę Północną|Koreą Północną|Korei Północnej", "f"),
+  PK: pol("Pakistan", "Pakistanu|Pakistanowi|Pakistan|Pakistanem|Pakistanie", "m"),
+  PH: pol("Filipiny", "Filipin|Filipinom|Filipiny|Filipinami|Filipinach", "p", "na"),
+  SG: pol("Singapur", "Singapuru|Singapurowi|Singapur|Singapurem|Singapurze", "m"), // a city state: "w Singapurze"
+  LK: pol("Sri Lanka", "Sri Lanki|Sri Lance|Sri Lankę|Sri Lanką|Sri Lance", "f", "na", "ze"),
+  KR: pol("Korea Południowa", "Korei Południowej|Korei Południowej|Koreę Południową|Koreą Południową|Korei Południowej", "f"),
+  TW: pol("Tajwan", "Tajwanu|Tajwanowi|Tajwan|Tajwanem|Tajwanie", "m", "na"),
+  TJ: pol("Tadżykistan", "Tadżykistanu|Tadżykistanowi|Tadżykistan|Tadżykistanem|Tadżykistanie", "m"),
+  TH: pol("Tajlandia", "Tajlandii|Tajlandii|Tajlandię|Tajlandią|Tajlandii", "f"),
+  TL: pol("Timor Wschodni", "Timoru Wschodniego|Timorowi Wschodniemu|Timor Wschodni|Timorem Wschodnim|Timorze Wschodnim", "m"), // the state: "w Timorze Wschodnim", as the press writes it
+  TM: pol("Turkmenistan", "Turkmenistanu|Turkmenistanowi|Turkmenistan|Turkmenistanem|Turkmenistanie", "m"),
+  UZ: pol("Uzbekistan", "Uzbekistanu|Uzbekistanowi|Uzbekistan|Uzbekistanem|Uzbekistanie", "m"),
+  VN: pol("Wietnam", "Wietnamu|Wietnamowi|Wietnam|Wietnamem|Wietnamie", "m"),
+  // Middle East
+  BH: pol("Bahrajn", "Bahrajnu|Bahrajnowi|Bahrajn|Bahrajnem|Bahrajnie", "m"),
+  IR: pol("Iran", "Iranu|Iranowi|Iran|Iranem|Iranie", "m"),
+  IQ: pol("Irak", "Iraku|Irakowi|Irak|Irakiem|Iraku", "m"),
+  IL: pol("Izrael", "Izraela|Izraelowi|Izrael|Izraelem|Izraelu", "m"),
+  JO: pol("Jordania", "Jordanii|Jordanii|Jordanię|Jordanią|Jordanii", "f"),
+  KW: pol("Kuwejt", "Kuwejtu|Kuwejtowi|Kuwejt|Kuwejtem|Kuwejcie", "m"),
+  LB: pol("Liban", "Libanu|Libanowi|Liban|Libanem|Libanie", "m"),
+  OM: pol("Oman", "Omanu|Omanowi|Oman|Omanem|Omanie", "m"),
+  PS: pol("Palestyna", "Palestyny|Palestynie|Palestynę|Palestyną|Palestynie", "f"),
+  QA: pol("Katar", "Kataru|Katarowi|Katar|Katarem|Katarze", "m"),
+  SA: pol("Arabia Saudyjska", "Arabii Saudyjskiej|Arabii Saudyjskiej|Arabię Saudyjską|Arabią Saudyjską|Arabii Saudyjskiej", "f"),
+  SY: pol("Syria", "Syrii|Syrii|Syrię|Syrią|Syrii", "f"),
+  TR: pol("Turcja", "Turcji|Turcji|Turcję|Turcją|Turcji", "f"),
+  AE: pol("Zjednoczone Emiraty Arabskie", "Zjednoczonych Emiratów Arabskich|Zjednoczonym Emiratom Arabskim|Zjednoczone Emiraty Arabskie|Zjednoczonymi Emiratami Arabskimi|Zjednoczonych Emiratach Arabskich", "p", "w", "ze"),
+  YE: pol("Jemen", "Jemenu|Jemenowi|Jemen|Jemenem|Jemenie", "m"),
+  // Americas
+  AG: pol("Antigua i Barbuda", "Antigui i Barbudy|Antigui i Barbudzie|Antiguę i Barbudę|Antiguą i Barbudą|Antigui i Barbudzie", "f", "na"),
+  AR: pol("Argentyna", "Argentyny|Argentynie|Argentynę|Argentyną|Argentynie", "f"),
+  BS: pol("Bahamy", "Bahamów|Bahamom|Bahamy|Bahamami|Bahamach", "p", "na"),
+  BB: pol("Barbados", "Barbadosu|Barbadosowi|Barbados|Barbadosem|Barbadosie", "m", "na"),
+  BZ: pol("Belize", "", "n"),
+  BO: pol("Boliwia", "Boliwii|Boliwii|Boliwię|Boliwią|Boliwii", "f"),
+  BR: pol("Brazylia", "Brazylii|Brazylii|Brazylię|Brazylią|Brazylii", "f"),
+  CA: pol("Kanada", "Kanady|Kanadzie|Kanadę|Kanadą|Kanadzie", "f"),
+  CL: pol("Chile", "", "n"),
+  CO: pol("Kolumbia", "Kolumbii|Kolumbii|Kolumbię|Kolumbią|Kolumbii", "f"),
+  CR: pol("Kostaryka", "Kostaryki|Kostaryce|Kostarykę|Kostaryką|Kostaryce", "f"),
+  CU: pol("Kuba", "Kuby|Kubie|Kubę|Kubą|Kubie", "f", "na"),
+  DM: pol("Dominika", "Dominiki|Dominice|Dominikę|Dominiką|Dominice", "f", "na"),
+  DO: pol("Dominikana", "Dominikany|Dominikanie|Dominikanę|Dominikaną|Dominikanie", "f", "na"),
+  EC: pol("Ekwador", "Ekwadoru|Ekwadorowi|Ekwador|Ekwadorem|Ekwadorze", "m"),
+  SV: pol("Salwador", "Salwadoru|Salwadorowi|Salwador|Salwadorem|Salwadorze", "m"),
+  GD: pol("Grenada", "Grenady|Grenadzie|Grenadę|Grenadą|Grenadzie", "f", "na"),
+  GT: pol("Gwatemala", "Gwatemali|Gwatemali|Gwatemalę|Gwatemalą|Gwatemali", "f"),
+  GY: pol("Gujana", "Gujany|Gujanie|Gujanę|Gujaną|Gujanie", "f"),
+  HT: pol("Haiti", "", "n", "na"),
+  HN: pol("Honduras", "Hondurasu|Hondurasowi|Honduras|Hondurasem|Hondurasie", "m"),
+  JM: pol("Jamajka", "Jamajki|Jamajce|Jamajkę|Jamajką|Jamajce", "f", "na"),
+  MX: pol("Meksyk", "Meksyku|Meksykowi|Meksyk|Meksykiem|Meksyku", "m"),
+  NI: pol("Nikaragua", "Nikaragui|Nikaragui|Nikaraguę|Nikaraguą|Nikaragui", "f"),
+  PA: pol("Panama", "Panamy|Panamie|Panamę|Panamą|Panamie", "f"),
+  PY: pol("Paragwaj", "Paragwaju|Paragwajowi|Paragwaj|Paragwajem|Paragwaju", "m"),
+  PE: pol("Peru", "", "n"),
+  KN: pol("Saint Kitts i Nevis", "", "n", "na"),
+  LC: pol("Saint Lucia", "", "f", "na"),
+  VC: pol("Saint Vincent i Grenadyny", "Saint Vincent i Grenadyn|Saint Vincent i Grenadynom|Saint Vincent i Grenadyny|Saint Vincent i Grenadynami|Saint Vincent i Grenadynach", "p", "na"),
+  SR: pol("Surinam", "Surinamu|Surinamowi|Surinam|Surinamem|Surinamie", "m"),
+  TT: pol("Trynidad i Tobago", "Trynidadu i Tobago|Trynidadowi i Tobago|Trynidad i Tobago|Trynidadem i Tobago|Trynidadzie i Tobago", "m", "na"),
+  US: pol("Stany Zjednoczone", "Stanów Zjednoczonych|Stanom Zjednoczonym|Stany Zjednoczone|Stanami Zjednoczonymi|Stanach Zjednoczonych", "p", "w", "ze"),
+  UY: pol("Urugwaj", "Urugwaju|Urugwajowi|Urugwaj|Urugwajem|Urugwaju", "m"),
+  VE: pol("Wenezuela", "Wenezueli|Wenezueli|Wenezuelę|Wenezuelą|Wenezueli", "f"),
+  // Oceania: the island states take "na" (na Fidżi, na Tonga)
+  AU: pol("Australia", "Australii|Australii|Australię|Australią|Australii", "f"),
+  FJ: pol("Fidżi", "", "n", "na"),
+  KI: pol("Kiribati", "", "n", "na"),
+  MH: pol("Wyspy Marshalla", "Wysp Marshalla|Wyspom Marshalla|Wyspy Marshalla|Wyspami Marshalla|Wyspach Marshalla", "p", "na"),
+  FM: pol("Mikronezja", "Mikronezji|Mikronezji|Mikronezję|Mikronezją|Mikronezji", "f"),
+  NR: pol("Nauru", "", "n", "na"),
+  NZ: pol("Nowa Zelandia", "Nowej Zelandii|Nowej Zelandii|Nową Zelandię|Nową Zelandią|Nowej Zelandii", "f"),
+  PW: pol("Palau", "", "n", "na"),
+  PG: pol("Papua-Nowa Gwinea", "Papui-Nowej Gwinei|Papui-Nowej Gwinei|Papuę-Nową Gwineę|Papuą-Nową Gwineą|Papui-Nowej Gwinei", "f"),
+  WS: pol("Samoa", "", "n", "na"),
+  SB: pol("Wyspy Salomona", "Wysp Salomona|Wyspom Salomona|Wyspy Salomona|Wyspami Salomona|Wyspach Salomona", "p", "na"),
+  TO: pol("Tonga", "", "n", "na"),
+  TV: pol("Tuvalu", "", "n", "na"),
+  VU: pol("Vanuatu", "", "n", "na"),
+}
+
+/** Each country's other cases in Polish, keyed by the name shown: the Polish
+ *  pack's `cases` (pl/places.ts), which "{country:gen}" reads (fill() in ./index.ts). */
+export const PL_CASES: Record<string, Readonly<Record<PolishCase, string>>> =
+  Object.fromEntries(Object.values(PL).map(e => [e.name, e.cases]))
+
+/** Each language's names that take an article (or, in Polish, decline), by language. */
+export const ARTICLE_NAMES: Record<string, Record<string, Entry>> = { de: DE, es: ES, pt: PT, fr: FR, it: IT, pl: PL }
 const SLOT: Record<Case, number> = { nom: 0, acc: 1, dat: 2 }
 
 /** The country's name as a sentence in the language in use needs it, in
- *  `kase` (German's case; Spanish, Portuguese, French and Italian have one form).
+ *  `kase` (German's case; Spanish, Portuguese, French and Italian have one
+ *  form, and Polish gives the nominative: its translation picks the case,
+ *  "{country:gen}").
  *  `start`: it begins the sentence, so its article is capitalised. */
 export function nameIn(code: string, english: string, kase: Case, start = false): string {
   const shown = countryName(code, english)

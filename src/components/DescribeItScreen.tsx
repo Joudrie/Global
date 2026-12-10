@@ -42,9 +42,10 @@ interface Round { target: FlagRecord; clues: string[] }
 // Kosovo", "Chad's is a darker indigo") would hand over the answer, so such
 // tips are left out. A name word's stem is enough to catch "Omani", "Fijian".
 // The shown tip may be translated (de/facts.ts, es/facts.ts, pt/facts.ts,
-// fr/facts.ts, it/facts.ts), so it's checked against the name in the language
-// in use too ("spanischen Wappen", "escudo español", "brasão espanhol",
-// "armoiries espagnoles", "stemma spagnolo"). The words that don't tell a country apart are listed in
+// fr/facts.ts, it/facts.ts, pl/facts.ts), so it's checked against the name in
+// the language in use too ("spanischen Wappen", "escudo español", "brasão
+// espanhol", "armoiries espagnoles", "stemma spagnolo", "herb Hiszpanii":
+// a stem catches Polish's cases too). The words that don't tell a country apart are listed in
 // English and in each language Globalio speaks.
 const NAME_FILLER = new RegExp(`^(${[
   "and|the|of|republic|islands?|saint|north|south|east|west|united|democratic|central|guinea|kingdom|states",
@@ -53,6 +54,7 @@ const NAME_FILLER = new RegExp(`^(${[
   "ilhas?|norte|leste|oeste|unidos?|democrática|central|reino|estados|guiné|nova",
   "îles?|république|saint|sainte|nord|ouest|unis|unie|démocratique|centrale|guinée|royaume|états?|fédération|fédérés|orientale?|pays|nouvelle",
   "isole|isola|repubblica|santa|della|delle|degli|ovest|uniti|democratica|centrale|regno|stati|federati|nuova|paesi",
+  "wyspy|wysp|republika|republiki|demokratyczna|północna|południowa|południowy|wschodni|zjednoczone|stany|nowa|gwinea|świętego",
 ].join("|")})$`, "iu")
 // A word's start: no letter before it (\b knows only ASCII: "Ägypten").
 function namesCountry(tip: string, name: string): boolean {

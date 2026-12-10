@@ -97,12 +97,18 @@ export const spellUmlauts = (s: string) => s.replace(/[äÄ]/g, "ae").replace(/[
 /** Other ways a language's players spell a name when their keyboard lacks a
  *  letter, by language. Accents, ñ and case need nothing here: the matchers
  *  fold them away (España = Espana). */
+/** Polish ł typed as l, as people type it without the key: Łotwa → Lotwa.
+ *  The other letters (ą, ę, ś, ż…) the matchers fold away already. */
+export const spellPolish = (s: string) => s.replace(/ł/g, "l").replace(/Ł/g, "L")
+
 const SPELLINGS: Record<string, (s: string) => string> = {
   de: spellUmlauts,
+  pl: spellPolish,
 }
 
 /** A name and the other ways a player of the language in use may type it
- *  ("Österreich", "Oesterreich" in German; just the name in Spanish). */
+ *  ("Österreich", "Oesterreich" in German; "Łotwa", "Lotwa" in Polish; just
+ *  the name in Spanish). */
 export function typedSpellings(name: string, code: string = lang()): string[] {
   const other = SPELLINGS[code]?.(name)
   return other && other !== name ? [name, other] : [name]

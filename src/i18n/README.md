@@ -2,8 +2,8 @@
 
 Globalio is written in English. Other languages are dictionaries keyed by the
 English text. German, Spanish, Brazilian Portuguese, French and Italian are
-complete and offered. A new language stays hidden until it's done
-(`?lang=<code>` opens it).
+complete and offered; Polish is being translated and stays hidden until it's
+done (`?lang=pl` opens it).
 
 ## How it works
 
@@ -65,18 +65,18 @@ Files:
 | `hint.ts` | The nudge towards the language button: browser languages, then the time zone (pure, tested) |
 | `zones.ts` | Time zones that hint at a language, keyed by language (inert until the language is offered) |
 | `places.ts` | `countryName()`, `nameOf()`, `placeName()`, `capitalName()`, `regionName()`, `cityName()`, `languageName()`, `localNames()`, `typedSpellings()` |
-| `countryCase.ts` | `nameIn()`, `caseOf()`: a country's name with its article where a sentence needs it, per language |
-| `grammar.ts` | Rules a language applies once the placeholders are filled (Spanish "de el" → "del", Portuguese "de o" → "do", French "de le" → "du", "en le" → "au", "de Israël" → "d’Israël", Italian "di il" → "del", "in gli" → "negli", "in la Francia" → "in Francia", "in Cuba" → "a Cuba"), Portuguese's plural zero, French's space before punctuation (`punct()`) and "1er" in long dates, Italian's "5.000" (`num()`) |
+| `countryCase.ts` | `nameIn()`, `caseOf()`: a country's name with its article where a sentence needs it, per language; Polish's six cases, gender and prepositions for every country (`PL`) |
+| `grammar.ts` | Rules a language applies once the placeholders are filled (Spanish "de el" → "del", Portuguese "de o" → "do", French "de le" → "du", "en le" → "au", "de Israël" → "d’Israël", Italian "di il" → "del", "in gli" → "negli", "in la Francia" → "in Francia", "in Cuba" → "a Cuba", Polish "w Węgrzech" → "na Węgrzech", "do Kuby" → "na Kubę", "w Francji" → "we Francji", "z Szwecji" → "ze Szwecji"), Portuguese's plural zero, French's space before punctuation (`punct()`) and "1er" in long dates, Italian's "5.000" (`num()`) |
 | `react.tsx` | `tr()`: `t()` with React elements in the placeholders; `useLanguageData()` for the App root |
 | `report.ts` | The "Report a translation" email |
-| `types.ts` | The dictionary types and `mergeParts()` |
+| `types.ts` | The dictionary types, `mergeParts()` and `plural()` (one/few/many) |
 | `packs.ts` | `fullPack(code)`: core and data merged, for the tests and the build (never the app) |
 | `<code>.ts` | A language's core: the shell's strings, merging its places and games parts |
 | `<code>-data.ts` | A language's data parts (facts, content): their own chunk |
-| `<code>/places.ts` | Country-name overrides, typed aliases, place and capital names |
+| `<code>/places.ts` | Country-name overrides, typed aliases, place and capital names (Polish: also the names' cases) |
 | `<code>/games-a.ts` … `games-e.ts` | One file per batch of game screens |
 | `<code>/facts.ts`, `<code>/content.ts` | The data texts: facts and tips; Codex overviews, Flag News, World Cup, Atlas |
-| `glossary-de.md`, `glossary-es.md`, `glossary-pt.md`, `glossary-fr.md`, `glossary-it.md` | Each language's game names, terms and style. Follow it. |
+| `glossary-de.md`, `glossary-es.md`, `glossary-pt.md`, `glossary-fr.md`, `glossary-it.md`, `glossary-pl.md` | Each language's game names, terms and style. Follow it. |
 
 The picker is `src/components/LanguagePicker.tsx`: the "A文" button with the
 flag in the top bar of every main tab (it opens a sheet with every language),
@@ -97,7 +97,13 @@ Settings, Onboarding and the one-time notes on Today.
    - Plurals: pass `n` (a number). For English, give both forms:
      `t(["{n} game", "{n} games"], { n })`. The dictionary key is the plural.
      A key with `{n}` alone (`t("{n} games await", { n })`) is fine when the
-     English never needs the singular.
+     English never needs the singular. A translation gives the forms its
+     language has, picked by `Intl.PluralRules`: `{ one, other }` in German,
+     `plural(one, few, many)` in Polish (1 flaga, 2 flagi, 5 flag).
+   - A placeholder may ask for another form of a name its language declines:
+     `{country:gen}` (Polish: "flaga {country:gen}" → "flaga Polski"). Only
+     the translation writes it; the code passes `{ country }` as ever (see
+     "Country names").
    - Text with a link or bold inside: `tr()` from `./react`, so the sentence
      stays whole for the translator:
      `tr("We sent a link to {email}.", { email: <strong>{address}</strong> })`.
@@ -197,6 +203,17 @@ Reino Unido", "los Países Bajos", "el Líbano"). Two ways to get it right:
   form: `t()` merges "di il" → "del", "a la" → "alla", "di l’" → "dell’",
   "da gli" → "dagli", and reads "in {country}" as the place: "in Francia",
   "nel Regno Unito", "negli Stati Uniti", "alle Maldive", "a Cuba".
+  Polish has no articles but declines every name: `nameIn()` gives the
+  nominative, and the translation picks the case with the placeholder's
+  form, `{country:gen}`, `:dat`, `:acc`, `:ins` or `:loc` ("flaga
+  {country:gen}" → "flaga Polski", "graniczy z {country:ins}" → "graniczy z
+  Niemcami"). `fill()` finds the forms in the pack's `cases`
+  (`pl/places.ts`, from `countryCase.ts → PL`) for any placeholder holding a
+  country's name as shown, from `nameOf()` too, and leaves other values as
+  they are. After filling, `t()` sets the preposition the country takes: "w
+  {country:loc}" → "w Polsce", "na Węgrzech", "we Francji"; "do
+  {country:gen}" → "do Polski", "na Kubę"; "z {country:gen}" → "ze Szwecji"
+  (glossary-pl.md → Sentences with a country in them).
 
 ### Language names
 
@@ -217,8 +234,8 @@ matcher should add `localNames(code)` and `typedSpellings()`.
 
 ## Adding a language
 
-Spanish, Brazilian Portuguese, French and Italian went this way; follow
-them. The steps, with French as the example:
+Spanish, Brazilian Portuguese, French and Italian went this way, and Polish
+is going it now; follow them. The steps, with French as the example:
 
 1. `languages.ts`: one entry, `{ code: "fr", name: "Français", flag: "fr",
    hidden: true, load: () => import("./fr"), loadData: () => import("./fr-data"), offer: [...] }`.
@@ -241,7 +258,8 @@ them. The steps, with French as the example:
 5. A glossary, `glossary-fr.md`, before translating the games.
 6. Language-specific helpers, where the language needs them: articles in
    `countryCase.ts`, rules after filling in `grammar.ts`, typed spellings in
-   `places.ts`, language names in `utils/abroad.ts`, the Abroad games'
+   `places.ts`, a declining language's cases (`countryCase.ts`, the pack's
+   `cases`), language names in `utils/abroad.ts`, the Abroad games'
    examples and posters (`*_SAMPLES_IN`, `GamePoster.tsx → STAMPS_IN`), the
    words that don't tell a country apart (`countryNames.ts`, `DescribeItScreen.tsx`).
 7. A polish pass before `hidden` goes: the names from the data that German
@@ -281,7 +299,8 @@ form of address, typography and terms.
 
 Each batch owns its files and its dictionary part, so batches (and
 languages) can run in parallel without touching the same file. German,
-Spanish, Portuguese, French and Italian fill these parts:
+Spanish, Portuguese, French and Italian fill these parts, and Polish is
+filling them:
 
 - **A** (`games-a.ts`): learning and recall: the quiz engine, Flag Sets,
   Flashcards, Historical and Identity Flags, Province Roulette, Subdivision
