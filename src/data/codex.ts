@@ -412,7 +412,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       toYear: 1840,
       flagUrl: fp('Flag_of_the_United_Tribes_of_New_Zealand.svg'),
       label: 'United Tribes of New Zealand',
-      note: 'The very first flag of New Zealand, chosen by a vote of Māori chiefs at James Busby\'s residence on 20 March 1834. A St George\'s Cross with a blue canton bearing four white eight-pointed stars.',
+      note: 'The very first flag of New Zealand, chosen by a vote of Māori chiefs at James Busby\'s residence on March 20, 1834. A St George\'s Cross with a blue canton bearing four white eight-pointed stars.',
     },
   ],
   FR: [
@@ -663,7 +663,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       toYear: 1797,
       flagUrl: fp('Flag_of_the_Cispadane_Republic.svg'),
       label: 'Cispadane Republic (first tricolore)',
-      note: 'On 7 January 1797 in Reggio Emilia, the Cispadane Republic adopted a green-white-red tricolor — the very first official use of the Italian tricolore as a national flag.',
+      note: 'On January 7, 1797, in Reggio Emilia, the Cispadane Republic adopted a green-white-red tricolor — the very first official use of the Italian tricolore as a national flag.',
     },
     {
       fromYear: 839, toYear: 1131,
@@ -728,7 +728,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       toYear: null,
       flagUrl: '/flags/za.svg',
       label: 'Rainbow flag',
-      note: 'Designed by Frederick Brownell and first flown on 27 April 1994 at the dawn of democracy, it is the only national flag with six colors. The Y-shape is widely read as the convergence of a diverse society onto a single path forward.',
+      note: 'Designed by Frederick Brownell and first flown on April 27, 1994, at the dawn of democracy, it is the only national flag with six colors. The Y-shape is widely read as the convergence of a diverse society onto a single path forward.',
     },
     {
       fromYear: 1928,
@@ -838,7 +838,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       toYear: 1910,
       flagUrl: fp('Flag_of_Portugal_(1830–1910).svg'),
       label: 'Constitutional Monarchy',
-      note: 'A field split blue at the hoist and white at the fly, with the crowned royal arms over an armillary sphere on the dividing line. It flew until the revolution of 5 October 1910 overthrew the monarchy.',
+      note: 'A field split blue at the hoist and white at the fly, with the crowned royal arms over an armillary sphere on the dividing line. It flew until the revolution of October 5, 1910, overthrew the monarchy.',
     },
     {
       fromYear: 1707,
@@ -973,7 +973,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       toYear: null,
       flagUrl: '/flags/in.svg',
       label: 'Tricolor with Ashoka Chakra',
-      note: 'Adopted on 22 July 1947, weeks before independence, it replaced the spinning wheel with the 24-spoke navy Ashoka Chakra. The wheel is taken from the Lion Capital of Ashoka at Sarnath.',
+      note: 'Adopted on July 22, 1947, weeks before independence, it replaced the spinning wheel with the 24-spoke navy Ashoka Chakra. The wheel is taken from the Lion Capital of Ashoka at Sarnath.',
     },
     {
       fromYear: 1931,
@@ -1086,7 +1086,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       toYear: 1960,
       flagUrl: fp('Flag_of_Brazil_(1889–1960).svg'),
       label: 'Republic flag (21 stars)',
-      note: 'The classic green-and-yellow design with a blue celestial globe, the motto "Ordem e Progresso," and 21 stars. The sky depicts the constellations as seen over Rio on the morning of 15 November 1889.',
+      note: 'The classic green-and-yellow design with a blue celestial globe, the motto "Ordem e Progresso," and 21 stars. The sky depicts the constellations as seen over Rio on the morning of November 15, 1889.',
     },
     {
       fromYear: 1889,
@@ -3021,7 +3021,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       toYear: null,
       flagUrl: '/flags/xk.svg',
       label: 'Flag of Kosovo',
-      note: 'Adopted on 17 February 2008 with the declaration of independence — one of the world\'s newest national flags. It deliberately avoids Albanian and pan-Slavic colors, using a blue field with a gold map and six white stars for the main ethnic groups.',
+      note: 'Adopted on February 17, 2008, with the declaration of independence — one of the world\'s newest national flags. It deliberately avoids Albanian and pan-Slavic colors, using a blue field with a gold map and six white stars for the main ethnic groups.',
     },
   ],
   CZ: [
@@ -3209,7 +3209,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       toYear: null,
       flagUrl: '/flags/al.svg',
       label: 'Current flag',
-      note: 'After communism fell, the red star was removed on 7 April 1992, leaving the plain black double-headed eagle on red. The eagle derives from the 15th-century seal of national hero Skanderbeg.',
+      note: 'After communism fell, the red star was removed on April 7, 1992, leaving the plain black double-headed eagle on red. The eagle derives from the 15th-century seal of national hero Skanderbeg.',
     },
     {
       fromYear: 1946,
@@ -3470,7 +3470,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       toYear: 1996,
       flagUrl: fp('Flag_of_Zambia_(1964–1996).svg'),
       label: 'Independence flag',
-      note: 'Adopted at independence from Britain on 24 October 1964, replacing the Northern Rhodesia flag. This original version used a darker shade of green.',
+      note: 'Adopted at independence from Britain on October 24, 1964, replacing the Northern Rhodesia flag. This original version used a darker shade of green.',
     },
   ],
   ZW: [
@@ -3524,7 +3524,7 @@ const FLAG_HISTORY: Record<string, HistoricalFlag[]> = {
       flagUrl: fp('Flag_of_Malawi.svg'),
       sameFlagAs: 2012,
       label: 'Independence flag',
-      note: 'Adopted at independence on 6 July 1964, the black-red-green triband with a red rising sun of 31 rays — the same design restored in 2012.',
+      note: 'Adopted at independence on July 6, 1964, the black-red-green triband with a red rising sun of 31 rays — the same design restored in 2012.',
     },
   ],
   MZ: [

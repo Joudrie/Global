@@ -61,7 +61,7 @@ ${flags(['JP', 'AR', 'PH', 'KZ', 'RW'])}
 identity.</p>
 <p>${c('JP', 'Japan\'s')} red disc is the sun itself, central to Japanese tradition, where the imperial family traces its
 ancestry to the sun goddess Amaterasu. The Sun of May on the flags of ${c('AR', 'Argentina')} and ${c('UY', 'Uruguay')},
-drawn with a face, recalls the sun said to have broken through the clouds on 25 May 1810, when the first independent
+drawn with a face, recalls the sun said to have broken through the clouds on May 25, 1810, when the first independent
 government was formed in Buenos Aires; it is also linked to Inti, the Inca sun god. The ${c('PH', 'Philippines')}
 gives its sun eight rays, one for each of the first provinces that rose against Spain in 1896. ${c('KZ', 'Kazakhstan\'s')}
 golden sun has 32 rays and stands for life and abundance, and ${c('RW', 'Rwanda\'s')} has 24, for enlightenment.</p>

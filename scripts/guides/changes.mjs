@@ -23,8 +23,8 @@ ${flags([{ code: 'GH', year: 1877, label: 'Gold Coast, 1877–1957' }, { code: '
 <p>The commonest reason for a new national flag in the 20th century was the end of empire. Colonies generally flew
 the flag of the ruling power, or a version of it: British colonies often used a blue ensign with the Union Jack in
 the corner and a colonial badge on the fly. Independence called for something that belonged to the new state.</p>
-<p>When the Gold Coast became ${c('GH', 'Ghana')} on 6 March 1957, its blue ensign gave way to red, gold and green with
-a black star, designed by Theodosia Okoh. Burma, today ${c('MM', 'Myanmar')}, became independent on 4 January 1948
+<p>When the Gold Coast became ${c('GH', 'Ghana')} on March 6, 1957, its blue ensign gave way to red, gold and green with
+a black star, designed by Theodosia Okoh. Burma, today ${c('MM', 'Myanmar')}, became independent on January 4, 1948,
 with a red flag carrying a blue canton and white stars. Around 1960 dozens of African countries raised their first
 flags within a few years of each other, many of them in the Pan-African colors, so a single decade produced a
 large share of the flags in use today.</p>
@@ -61,7 +61,7 @@ Olympic Games. Globalio shows both, because both are in use.</p>
 <p>${c('SY', 'Syria')} went through a similar division and then a resolution. From 1980 its flag was red, white and black
 with two green stars. When the uprising began in 2011, the opposition revived the green, white and black flag with
 three red stars that Syria had used at independence. After the government of Bashar al-Assad fell on
-8 December 2024, that flag came into general use, and a constitutional declaration on 13 March 2025 made it the
+December 8, 2024, that flag came into general use, and a constitutional declaration on March 13, 2025, made it the
 national flag (${news('syria-2025', 'the details are in Flag News')}).</p>
 
 <h2>A fresh start after conflict</h2>
@@ -71,12 +71,12 @@ longer represent everyone.</p>
 <p>From 1928 to 1994 ${c('ZA', 'South Africa')} flew an orange, white and blue flag with three small flags in the center,
 associated with the apartheid era. As the country prepared for its first democratic elections, a public competition
 failed to produce a suitable design, and the State Herald, Frederick Brownell, designed a new flag in a few weeks. It
-was first raised on 27 April 1994, the day of the elections, now marked as Freedom Day. It was intended as an interim
+was first raised on April 27, 1994, the day of the elections, now marked as Freedom Day. It was intended as an interim
 flag, but it proved popular and became permanent under the constitution of 1996.</p>
 <p>${c('RW', 'Rwanda')} became independent in 1962 with a red, yellow and green tricolor marked with a black R, which
 told it apart from Guinea's. After the genocide against the Tutsi in 1994, the government decided that the flag of
 the regime that had carried out the killings could no longer serve as a national symbol. A new flag, designed by
-Alphonse Kirimobenecyo, was adopted on 25 October 2001, along with a new anthem and coat of arms. It deliberately
+Alphonse Kirimobenecyo, was adopted on October 25, 2001, along with a new anthem and coat of arms. It deliberately
 avoids red, which many associated with bloodshed, and uses sky blue, yellow and green with a golden sun.</p>
 
 <h2>A new constitution</h2>
@@ -84,7 +84,7 @@ ${flags([{ code: 'MM', year: 1974, label: 'Burma, 1974–2010' }, 'MM'])}
 <p>Some changes come with a rewrite of the state's basic law. ${c('MM', 'Myanmar')}'s first flag was redesigned in 1974,
 under the socialist government of Ne Win, with a cogwheel and rice in the canton surrounded by fourteen stars. The
 constitution approved in 2008, drawn up under the then military government, provided for a new flag. The yellow,
-green and red tricolor with a large white star was raised on 21 October 2010, shortly before elections, and the
+green and red tricolor with a large white star was raised on October 21, 2010, shortly before elections, and the
 old flags were lowered and retired. It has remained the official flag through the civilian-led government that
 followed the 2015 elections and the military's seizure of power in 2021.</p>
 

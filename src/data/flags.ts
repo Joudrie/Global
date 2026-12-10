@@ -25,7 +25,7 @@ const f = (
 
 export const FLAGS: FlagRecord[] = [
   // ── EUROPE ──────────────────────────────────────────────────────────────────
-  f('AL','Albania','Europe',['ME'],'Black double-headed eagle on red field — no other European flag has this eagle.','Albania\'s red flag with its black double-headed eagle was raised in Vlorë on 28 November 1912, the day the country declared independence.'),
+  f('AL','Albania','Europe',['ME'],'Black double-headed eagle on red field — no other European flag has this eagle.','Albania\'s red flag with its black double-headed eagle was raised in Vlorë on November 28, 1912, the day the country declared independence.'),
   f('AD','Andorra','Europe',['TD','RO','MD'],'Vertical blue-yellow-red with a coat of arms in the yellow center band.','Andorra is the only country in the world whose official language is Catalan.'),
   f('AT','Austria','Europe',['LV','LB','PE'],'Simple horizontal red-white-red stripes — one of the oldest national flags still in use.','Legend says Austria\'s red-white-red flag began at the Siege of Acre in 1191, when Duke Leopold V\'s white tunic was soaked in blood except under his belt.'),
   f('BY','Belarus','Europe',['BF'],'Red and green horizontal stripes with a decorative white-red vertical band at the hoist.','The red-and-white ornament on Belarus\'s flag is a folk pattern designed in 1917 by Matrona Markevich, like those woven into ceremonial rushnyk towels.'),
@@ -227,7 +227,7 @@ export const FLAGS: FlagRecord[] = [
   f('NZ','New Zealand','Oceania',['AU','FJ','TV','GB'],'Union Jack + 4 red Southern Cross stars. Australia has 5 stars and a Commonwealth Star.','New Zealand was the first country to grant women the right to vote, in 1893.'),
   f('PW','Palau','Oceania',['BD','JP','KZ'],'Light blue with a yellow circle offset slightly to the left of center.','Palau\'s Jellyfish Lake is filled with millions of golden jellyfish, whose sting is too mild for swimmers to notice.'),
   f('PG','Papua New Guinea','Oceania',['TT'],'Diagonal red-over-black with a yellow bird of paradise on the red and a white Southern Cross on the black.','Papua New Guinea has the most languages of any country — over 800 distinct languages.'),
-  f('WS','Samoa','Oceania',['TW'],'Red with a blue rectangle in the upper left containing five white stars of the Southern Cross.','In 2011 Samoa moved to the west of the International Date Line, skipping 30 December entirely, so it is now one of the first countries to see each new day.'),
+  f('WS','Samoa','Oceania',['TW'],'Red with a blue rectangle in the upper left containing five white stars of the Southern Cross.','In 2011 Samoa moved to the west of the International Date Line, skipping December 30 entirely, so it is now one of the first countries to see each new day.'),
   f('SB','Solomon Islands','Oceania',['TZ','NA'],'Diagonal blue-green split with a yellow stripe and five white stars on the blue section.','The Solomon Islands was the site of some of the fiercest naval battles of World War II.'),
   f('TO','Tonga','Oceania',['CH','GE'],'Red with a white canton containing a red Greek cross.','Tonga is the only Pacific Island nation that was never fully colonized by a European power.'),
   f('TV','Tuvalu','Oceania',['AU','FJ','NZ','GB'],'Light blue with the Union Jack in the canton and nine yellow stars, one for each of its nine islands.','Tuvalu is the world\'s fourth-smallest country and one of the most threatened by rising sea levels.'),

@@ -642,7 +642,7 @@ const part: PackPart = {
     // north-korea-2026
     "North Korea makes its flag shorter":
       "Corea del Norte acorta su bandera",
-    "North Korea's flag is now 1 by 1.65 instead of 1 by 2, the first change to its shape since 1948. The new ratio is in Article 166 of North Korea's revised constitution, which came to light on 13 November when the state website Naenara published the text. The red star, the white disc and the stripes stay, though NK News noticed the white stripes are a little wider.":
+    "North Korea's flag is now 1 by 1.65 instead of 1 by 2, the first change to its shape since 1948. The new ratio is in Article 166 of North Korea's revised constitution, which came to light on November 13 when the state website Naenara published the text. The red star, the white disc and the stripes stay, though NK News noticed the white stripes are a little wider.":
       "La bandera de Corea del Norte mide ahora 1 por 1,65 en lugar de 1 por 2, el primer cambio en su forma desde 1948. La nueva proporción figura en el artículo 166 de la Constitución reformada de Corea del Norte, que salió a la luz el 13 de noviembre, cuando el sitio web estatal Naenara publicó el texto. La estrella roja, el disco blanco y las franjas se mantienen, aunque NK News notó que las franjas blancas son un poco más anchas.",
     "Before (1:2)":
       "Antes (1:2)",
@@ -655,7 +655,7 @@ const part: PackPart = {
     // new-caledonia-2026
     "No flag of its own for New Caledonia yet":
       "Nueva Caledonia sigue sin bandera propia",
-    "France's National Assembly threw out the bill for a \"State of New Caledonia\" on 2 April 2026, by 190 votes to 107. The plan, from the Bougival agreement of July 2025, would have let New Caledonia's Congress choose its own identity signs, such as a flag. New Caledonia stays a French territory, not a country: the French tricolor is its only official flag, and most towns also fly the Kanak (FLNKS) flag beside it.":
+    "France's National Assembly threw out the bill for a \"State of New Caledonia\" on April 2, 2026, by 190 votes to 107. The plan, from the Bougival agreement of July 2025, would have let New Caledonia's Congress choose its own identity signs, such as a flag. New Caledonia stays a French territory, not a country: the French tricolor is its only official flag, and most towns also fly the Kanak (FLNKS) flag beside it.":
       "La Asamblea Nacional de Francia rechazó el 2 de abril de 2026, por 190 votos contra 107, el proyecto de ley de un “Estado de Nueva Caledonia”. El plan, surgido del acuerdo de Bougival de julio de 2025, habría permitido al Congreso de Nueva Caledonia elegir sus propios signos de identidad, como una bandera. Nueva Caledonia sigue siendo un territorio francés, no un país: la tricolor francesa es su única bandera oficial, y la mayoría de los municipios izan también a su lado la bandera canaca (del FLNKS).",
     "Official flag":
       "Bandera oficial",
@@ -668,7 +668,7 @@ const part: PackPart = {
     // honduras-2026
     "Honduras goes back to navy blue":
       "Honduras vuelve al azul marino",
-    "Honduras's new Congress brought back the navy blue flag at its first session on 25 January 2026, ending four years of turquoise. The ruling National Party had promised the change. It isn't in the law yet: the 1949 decree that describes the flag still says turquoise, and a bill to make the darker blue official was filed in September 2026.":
+    "Honduras's new Congress brought back the navy blue flag at its first session on January 25, 2026, ending four years of turquoise. The ruling National Party had promised the change. It isn't in the law yet: the 1949 decree that describes the flag still says turquoise, and a bill to make the darker blue official was filed in September 2026.":
       "El nuevo Congreso de Honduras recuperó la bandera azul marino en su primera sesión, el 25 de enero de 2026, y puso fin a cuatro años de turquesa. El Partido Nacional, en el poder, había prometido el cambio. Todavía no está en la ley: el decreto de 1949 que describe la bandera sigue diciendo turquesa, y en septiembre de 2026 se presentó un proyecto de ley para hacer oficial el azul más oscuro.",
     "Turquoise, 2022–2026":
       "Turquesa, 2022-2026",
@@ -681,7 +681,7 @@ const part: PackPart = {
     // syria-2025
     "Syria's three-star flag becomes official":
       "Siria oficializa su bandera de tres estrellas",
-    "Syria's constitutional declaration of 13 March 2025 made the green, white and black flag with three red stars the national flag. Syrians had flown it since Bashar al-Assad's government fell on 8 December 2024, in place of the red, white and black flag with two green stars. It is the flag Syria used before 1963, which the 2011 uprising took up.":
+    "Syria's constitutional declaration of March 13, 2025, made the green, white and black flag with three red stars the national flag. Syrians had flown it since Bashar al-Assad's government fell on December 8, 2024, in place of the red, white and black flag with two green stars. It is the flag Syria used before 1963, which the 2011 uprising took up.":
       "La declaración constitucional de Siria del 13 de marzo de 2025 convirtió en bandera nacional la bandera verde, blanca y negra con tres estrellas rojas. Los sirios la ondeaban desde la caída del gobierno de Bashar al Asad, el 8 de diciembre de 2024, en lugar de la bandera roja, blanca y negra con dos estrellas verdes. Es la bandera que Siria usaba antes de 1963 y que adoptó el levantamiento de 2011.",
     "Flag of Syria, before":
       "Bandera de Siria, antes",
@@ -690,7 +690,7 @@ const part: PackPart = {
     // illinois-2025
     "Illinois votes to keep its flag":
       "Illinois vota por mantener su bandera",
-    "Illinois held a public vote on 13 designs for its state flag, and the current flag won with about 43% of nearly 385,000 votes, the Secretary of State announced on 6 March 2025. The vote only advised the state's Flag Commission: the General Assembly has the final say on any new flag.":
+    "Illinois held a public vote on 13 designs for its state flag, and the current flag won with about 43% of nearly 385,000 votes, the Secretary of State announced on March 6, 2025. The vote only advised the state's Flag Commission: the General Assembly has the final say on any new flag.":
       "Illinois sometió a votación popular 13 diseños para su bandera estatal, y la bandera actual ganó con cerca del 43\u00a0% de casi 385\u00a0000 votos, según anunció el secretario de Estado el 6 de marzo de 2025. La votación era solo una recomendación para la Comisión de la Bandera del estado: la Asamblea General tiene la última palabra sobre cualquier bandera nueva.",
     "Kept":
       "Se mantiene",
@@ -699,12 +699,12 @@ const part: PackPart = {
     // sahel-states-2025
     "The Alliance of Sahel States gets a flag":
       "La Alianza de Estados del Sahel estrena bandera",
-    "Mali, Burkina Faso and Niger launched a flag for their Alliance of Sahel States in Bamako on 22 February 2025. It is green, for hope and the region's natural resources, with the alliance's logo in the middle. Each country keeps its own national flag.":
+    "Mali, Burkina Faso and Niger launched a flag for their Alliance of Sahel States in Bamako on February 22, 2025. It is green, for hope and the region's natural resources, with the alliance's logo in the middle. Each country keeps its own national flag.":
       "Malí, Burkina Faso y Níger presentaron el 22 de febrero de 2025, en Bamako, una bandera para su Alianza de Estados del Sahel. Es verde, por la esperanza y los recursos naturales de la región, con el logotipo de la alianza en el centro. Cada país conserva su propia bandera nacional.",
     // maine-2024
     "Maine voters keep their state flag":
       "Los votantes de Maine conservan su bandera",
-    "Maine voters turned down a new state flag on 5 November 2024, by about 56% to 44%. The proposal was a green pine tree and a blue star on a buff field, based on the state flag Maine flew from 1901 to 1909. The blue flag with the state coat of arms stays.":
+    "Maine voters turned down a new state flag on November 5, 2024, by about 56% to 44%. The proposal was a green pine tree and a blue star on a buff field, based on the state flag Maine flew from 1901 to 1909. The blue flag with the state coat of arms stays.":
       "Los votantes de Maine rechazaron una nueva bandera estatal el 5 de noviembre de 2024, por un 56\u00a0% frente a un 44\u00a0%, aproximadamente. La propuesta era un pino verde y una estrella azul sobre fondo beige, basada en la bandera estatal que Maine usó de 1901 a 1909. Se mantiene la bandera azul con el escudo del estado.",
     "Turned down":
       "Rechazada",
@@ -715,7 +715,7 @@ const part: PackPart = {
     // minnesota-2024
     "Minnesota raises its new flag":
       "Minnesota iza su nueva bandera",
-    "Minnesota's new flag became official on 11 May 2024, Statehood Day. A dark blue shape of the state carries a white, eight-pointed North Star, beside a light blue field for the state's lakes and rivers. A state commission chose the design in December 2023, and it replaced the state seal on a blue field.":
+    "Minnesota's new flag became official on May 11, 2024, Statehood Day. A dark blue shape of the state carries a white, eight-pointed North Star, beside a light blue field for the state's lakes and rivers. A state commission chose the design in December 2023, and it replaced the state seal on a blue field.":
       "La nueva bandera de Minnesota se hizo oficial el 11 de mayo de 2024, aniversario de su entrada en la Unión como estado. Una silueta del estado en azul oscuro lleva una estrella polar blanca de ocho puntas, junto a un campo azul claro que representa los lagos y ríos del estado. Una comisión estatal eligió el diseño en diciembre de 2023, y la nueva bandera sustituyó a la anterior, con el sello del estado sobre fondo azul.",
     "Flag of Minnesota, United States, before":
       "Bandera de Minnesota (Estados Unidos), antes",
@@ -724,7 +724,7 @@ const part: PackPart = {
     // utah-2024
     "Utah's beehive flag becomes official":
       "Utah oficializa su bandera de la colmena",
-    "Utah's new flag became official on 9 March 2024, Utah State Flag Day, a year after Governor Spencer Cox signed it into law. A beehive in a gold-rimmed hexagon sits on bands of blue, white and red for the sky, the snowy mountains and the red-rock canyons. The old flag with the state seal is kept as the historic state flag.":
+    "Utah's new flag became official on March 9, 2024, Utah State Flag Day, a year after Governor Spencer Cox signed it into law. A beehive in a gold-rimmed hexagon sits on bands of blue, white and red for the sky, the snowy mountains and the red-rock canyons. The old flag with the state seal is kept as the historic state flag.":
       "La nueva bandera de Utah se hizo oficial el 9 de marzo de 2024, Día de la Bandera de Utah, un año después de que el gobernador Spencer Cox la convirtiera en ley con su firma. Una colmena dentro de un hexágono con borde dorado descansa sobre franjas azul, blanca y roja, que representan el cielo, las montañas nevadas y los cañones de roca roja. La antigua bandera con el sello del estado se conserva como bandera histórica del estado.",
     "Flag of Utah, United States, before":
       "Bandera de Utah (Estados Unidos), antes",
@@ -733,7 +733,7 @@ const part: PackPart = {
     // kyrgyzstan-2023
     "Kyrgyzstan straightens its sun's rays":
       "Kirguistán endereza los rayos de su sol",
-    "President Sadyr Japarov signed Kyrgyzstan's new flag law on 22 December 2023, two days after parliament passed it. The wavy rays of the yellow sun became straight. Lawmakers said the old rays made the sun look like a sunflower, a word with an unflattering second meaning in Kyrgyz.":
+    "President Sadyr Japarov signed Kyrgyzstan's new flag law on December 22, 2023, two days after parliament passed it. The wavy rays of the yellow sun became straight. Lawmakers said the old rays made the sun look like a sunflower, a word with an unflattering second meaning in Kyrgyz.":
       "El presidente Sadyr Japarov firmó la nueva ley de la bandera de Kirguistán el 22 de diciembre de 2023, dos días después de que la aprobara el Parlamento. Los rayos ondulados del sol amarillo pasaron a ser rectos. Los legisladores dijeron que los rayos antiguos hacían que el sol pareciera un girasol, una palabra que en kirguís tiene un segundo significado poco halagador.",
     "Flag of Kyrgyzstan, before":
       "Bandera de Kirguistán, antes",
@@ -742,7 +742,7 @@ const part: PackPart = {
     // honduras-2022
     "Honduras switches to turquoise":
       "Honduras cambia al turquesa",
-    "When Xiomara Castro became president on 27 January 2022, Honduras started flying its flag in turquoise instead of navy blue. Turquoise is the color a 1949 decree names for the stripes and stars, and the national university, UNAH, had recommended going back to it.":
+    "When Xiomara Castro became president on January 27, 2022, Honduras started flying its flag in turquoise instead of navy blue. Turquoise is the color a 1949 decree names for the stripes and stars, and the national university, UNAH, had recommended going back to it.":
       "Cuando Xiomara Castro asumió la presidencia, el 27 de enero de 2022, Honduras empezó a izar su bandera en turquesa en lugar de azul marino. El turquesa es el color que un decreto de 1949 fija para las franjas y las estrellas, y la universidad nacional, la UNAH, había recomendado volver a él.",
     "Flag of Honduras, before":
       "Bandera de Honduras, antes",
@@ -751,7 +751,7 @@ const part: PackPart = {
     // afghanistan-2021
     "The Taliban's white flag returns to Afghanistan":
       "La bandera blanca de los talibanes vuelve a Afganistán",
-    "After the Taliban took Kabul on 15 August 2021, their white flag with the Shahada, the Muslim declaration of faith, in black replaced the black, red and green tricolor on government buildings. They raised it over the presidential palace on 11 September 2021. The tricolor is still used at the United Nations and the Olympics.":
+    "After the Taliban took Kabul on August 15, 2021, their white flag with the Shahada, the Muslim declaration of faith, in black replaced the black, red and green tricolor on government buildings. They raised it over the presidential palace on September 11, 2021. The tricolor is still used at the United Nations and the Olympics.":
       "Después de que los talibanes tomaran Kabul el 15 de agosto de 2021, su bandera blanca, con la shahada (la profesión de fe musulmana) en negro, sustituyó en los edificios del gobierno a la tricolor negra, roja y verde. La izaron sobre el palacio presidencial el 11 de septiembre de 2021. La tricolor se sigue usando en las Naciones Unidas y en los Juegos Olímpicos.",
     "Before (still used at the UN)":
       "Antes (aún se usa en la ONU)",
@@ -764,7 +764,7 @@ const part: PackPart = {
     // mississippi-2021
     "Mississippi adopts the magnolia flag":
       "Misisipi adopta la bandera de la magnolia",
-    "Mississippi's new flag became law on 11 January 2021, after voters approved the design in November 2020. A white magnolia sits in a ring of stars, with a gold star for the state's Native American peoples and the words \"In God We Trust\". It replaced the 1894 flag, the last US state flag with the Confederate battle emblem, which lawmakers retired in June 2020.":
+    "Mississippi's new flag became law on January 11, 2021, after voters approved the design in November 2020. A white magnolia sits in a ring of stars, with a gold star for the state's Native American peoples and the words \"In God We Trust\". It replaced the 1894 flag, the last US state flag with the Confederate battle emblem, which lawmakers retired in June 2020.":
       "La nueva bandera de Misisipi se convirtió en ley el 11 de enero de 2021, después de que los votantes aprobaran el diseño en noviembre de 2020. Muestra una magnolia blanca en un círculo de estrellas, con una estrella dorada por los pueblos indígenas del estado y el lema “In God We Trust” (“En Dios confiamos”). Sustituyó a la bandera de 1894, la última bandera estatal de Estados Unidos con el emblema de batalla confederado, que los legisladores retiraron en junio de 2020.",
     "The new flag":
       "La nueva bandera",
@@ -814,7 +814,7 @@ const part: PackPart = {
       "Compara los nombres y las fronteras de Europa central y de África.",
     "Zaire has become the Democratic Republic of the Congo: the name changed in May 1997, putting this after that change.":
       "Zaire se ha convertido en la República Democrática del Congo: el nombre cambió en mayo de 1997, así que el mapa es posterior a ese cambio.",
-    "Yugoslavia still labels the Serbia–Montenegro federation. It was renamed Serbia and Montenegro on 4 February 2003, providing an upper bound.":
+    "Yugoslavia still labels the Serbia–Montenegro federation. It was renamed Serbia and Montenegro on February 4, 2003, providing an upper bound.":
       "Yugoslavia aún da nombre a la federación de Serbia y Montenegro. Pasó a llamarse Serbia y Montenegro el 4 de febrero de 2003, lo que marca un límite superior.",
     "Eritrea is already separate from Ethiopia, following independence in 1993. Combining the Congo and Yugoslavia labels narrows the map to roughly 1997–2003.":
       "Eritrea ya está separada de Etiopía, tras su independencia en 1993. Si combinas los nombres del Congo y de Yugoslavia, el mapa queda acotado aproximadamente entre 1997 y 2003.",
@@ -832,7 +832,7 @@ const part: PackPart = {
       "México se independizó de España en 1821. Si el México continental es aún español, el mapa es anterior; si México es independiente, es posterior.",
     "Serbia and Montenegro are separate, a change dating from June 2006.":
       "Serbia y Montenegro están separados, un cambio que data de junio de 2006.",
-    "Sudan is still a single country. South Sudan became independent on 9 July 2011, giving a useful upper bound. Together: roughly 2006 to mid-2011.":
+    "Sudan is still a single country. South Sudan became independent on July 9, 2011, giving a useful upper bound. Together: roughly 2006 to mid-2011.":
       "Sudán es todavía un solo país. Sudán del Sur se independizó el 9 de julio de 2011, lo que da un límite superior útil. En conjunto: aproximadamente de 2006 a mediados de 2011.",
     "Swaziland had not yet become Eswatini; the change was announced in April 2018.":
       "Suazilandia aún no se había convertido en Esuatini; el cambio se anunció en abril de 2018.",
@@ -842,9 +842,9 @@ const part: PackPart = {
       "El Reino de Italia se proclamó en 1861. Si Cerdeña, Nápoles y otros Estados italianos aparecen por separado, el mapa es probablemente anterior a la unificación.",
     "Russia controlled Alaska until 1867: look for Russian America rather than US Alaska.":
       "Rusia controló Alaska hasta 1867: busca la América rusa en lugar de la Alaska estadounidense.",
-    "Serbia and Montenegro appear as one country under that name. Yugoslavia took this name on 4 February 2003; Montenegro declared independence on 3 June 2006. This is a particularly tight 2003–06 clue.":
+    "Serbia and Montenegro appear as one country under that name. Yugoslavia took this name on February 4, 2003; Montenegro declared independence on June 3, 2006. This is a particularly tight 2003–06 clue.":
       "Serbia y Montenegro aparece como un solo país con ese nombre. Yugoslavia adoptó este nombre el 4 de febrero de 2003; Montenegro declaró su independencia el 3 de junio de 2006. Es una pista especialmente precisa: entre 2003 y 2006.",
-    "Sudan is still one country. South Sudan became independent on 9 July 2011, so this is before that boundary change.":
+    "Sudan is still one country. South Sudan became independent on July 9, 2011, so this is before that boundary change.":
       "Sudán es todavía un solo país. Sudán del Sur se independizó el 9 de julio de 2011, así que el mapa es anterior a ese cambio de fronteras.",
     "Austria-Hungary dissolved in 1918. Separate Austria, Hungary and Czechoslovakia are clues to the post-First World War settlement.":
       "Austria-Hungría se disolvió en 1918. Austria, Hungría y Checoslovaquia por separado son pistas del nuevo orden tras la Primera Guerra Mundial.",
@@ -874,7 +874,7 @@ const part: PackPart = {
       "Burkina Faso ha sustituido al Alto Volta: el nombre cambió en 1984, así que el mapa es posterior a ese cambio.",
     "North and South Yemen are separate here. They united in 1990, providing an upper bound.":
       "Yemen del Norte y Yemen del Sur aparecen separados. Se unificaron en 1990, lo que marca un límite superior.",
-    "East and West Germany are still separate. Reunification took place on 3 October 1990. Together these clues favor the second half of the 1980s.":
+    "East and West Germany are still separate. Reunification took place on October 3, 1990. Together these clues favor the second half of the 1980s.":
       "Alemania Oriental y Alemania Occidental siguen separadas. La reunificación fue el 3 de octubre de 1990. En conjunto, estas pistas apuntan a la segunda mitad de la década de 1980.",
     "Congo Free State became Belgian Congo in 1908. The newer name favors a map from 1908 onward.":
       "El Estado Libre del Congo pasó a ser el Congo Belga en 1908. El nombre nuevo apunta a un mapa de 1908 en adelante.",
@@ -886,9 +886,9 @@ const part: PackPart = {
       "Italia se unificó como reino en 1861, pero el Véneto se incorporó en 1866 y Roma en 1870. El contorno exacto de Italia permite distinguir las etapas de la unificación.",
     "Russian America became US Alaska in 1867. Russian control alongside a newly unified Italy would narrow the window to roughly 1861–67.":
       "La América rusa pasó a ser la Alaska estadounidense en 1867. El control ruso junto a una Italia recién unificada reduciría el intervalo a aproximadamente 1861-1867.",
-    "Serbia and Montenegro are now separate countries: Montenegro declared independence on 3 June 2006, setting a lower bound.":
+    "Serbia and Montenegro are now separate countries: Montenegro declared independence on June 3, 2006, setting a lower bound.":
       "Serbia y Montenegro ya son países separados: Montenegro declaró su independencia el 3 de junio de 2006, lo que marca un límite inferior.",
-    "Sudan is still united, before South Sudan’s independence on 9 July 2011. Together those borders suggest roughly 2006–11.":
+    "Sudan is still united, before South Sudan’s independence on July 9, 2011. Together those borders suggest roughly 2006–11.":
       "Sudán sigue unido, antes de la independencia de Sudán del Sur el 9 de julio de 2011. En conjunto, esas fronteras sugieren aproximadamente 2006-2011.",
     "Swaziland still uses its old name; it became Eswatini in April 2018.":
       "Suazilandia aún usa su antiguo nombre; pasó a llamarse Esuatini en abril de 2018.",
@@ -896,17 +896,17 @@ const part: PackPart = {
       "Eritrea está separada de Etiopía: se independizó en 1993, lo que marca un límite inferior.",
     "The Democratic Republic of the Congo is still named Zaire. That name was replaced in May 1997, giving an upper bound. Together: about 1993–97.":
       "La República Democrática del Congo aún se llama Zaire. Ese nombre se sustituyó en mayo de 1997, lo que marca un límite superior. En conjunto: aproximadamente 1993-1997.",
-    "Czechoslovakia has split into the Czech Republic and Slovakia, which became separate states on 1 January 1993.":
+    "Czechoslovakia has split into the Czech Republic and Slovakia, which became separate states on January 1, 1993.":
       "Checoslovaquia se ha dividido en la República Checa y Eslovaquia, que pasaron a ser Estados separados el 1 de enero de 1993.",
-    "Upper Volta is still labeled here. It became Burkina Faso on 4 August 1984, putting the political geography before that change.":
+    "Upper Volta is still labeled here. It became Burkina Faso on August 4, 1984, putting the political geography before that change.":
       "Aquí aún aparece el Alto Volta. Pasó a llamarse Burkina Faso el 4 de agosto de 1984, así que la geografía política del mapa es anterior a ese cambio.",
     "Zimbabwe is already labeled here. It became independent under that name in 1980, narrowing the combination to about 1980–84.":
       "Zimbabue ya aparece aquí. Se independizó con ese nombre en 1980, lo que acota la combinación a aproximadamente 1980-1984.",
     "Zaire was the name of today’s Democratic Republic of the Congo from 1971 to 1997. It confirms that wider interval.":
       "Zaire fue el nombre de la actual República Democrática del Congo de 1971 a 1997. Esto confirma ese intervalo más amplio.",
-    "South Sudan is shown as a separate country. It became independent on 9 July 2011, setting a lower bound.":
+    "South Sudan is shown as a separate country. It became independent on July 9, 2011, setting a lower bound.":
       "Sudán del Sur aparece como país separado. Se independizó el 9 de julio de 2011, lo que marca un límite inferior.",
-    "Swaziland is still labeled with its old name. It became Eswatini on 19 April 2018, setting an upper bound. Together those clues suggest roughly 2011–18.":
+    "Swaziland is still labeled with its old name. It became Eswatini on April 19, 2018, setting an upper bound. Together those clues suggest roughly 2011–18.":
       "Suazilandia aún aparece con su antiguo nombre. Pasó a llamarse Esuatini el 19 de abril de 2018, lo que marca un límite superior. En conjunto, estas pistas sugieren aproximadamente 2011-2018.",
     "Macedonia has not yet become North Macedonia. The new name took effect in February 2019.":
       "Macedonia aún no se ha convertido en Macedonia del Norte. El nuevo nombre entró en vigor en febrero de 2019.",
