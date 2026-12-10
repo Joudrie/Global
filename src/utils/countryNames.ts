@@ -171,6 +171,7 @@ const GENERIC_WORDS: Record<string, readonly string[]> = {
   pt: ["dos", "das", "ilhas", "ilha"],
   fr: ["des", "les", "iles", "ile", "republique", "sainte"],
   it: ["della", "delle", "degli", "isole", "isola", "repubblica"],
+  pl: ["wyspy", "wysp", "wyspa", "republika", "republiki"],
 }
 const GENERIC = new Set(Object.values(GENERIC_WORDS).flat())
 const telling = (s: string) => nameWords(s).filter(w => w.length >= 3 && !GENERIC.has(w))

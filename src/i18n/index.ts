@@ -63,11 +63,22 @@ function pluralOf(n: number, code: string): Intl.LDMLPluralRule {
   return r.select(n)
 }
 
-/** Fill {name} placeholders; one with no value stays as it is. */
+/** Fill {name} placeholders; one with no value stays as it is. A
+ *  translation may ask for a placeholder in another grammatical form,
+ *  "{country:gen}": the language's pack gives it for the names it declines
+ *  (Polish: "Węgry" → "Węgier", LanguagePack → cases), and any other value
+ *  stays as it is. */
 export function fill(text: string, vars?: Vars): string {
   if (!vars) return text
-  return text.replace(/\{(\w+)\}/g, (all, name: string) => (vars[name] === undefined || vars[name] === null ? all : String(vars[name])))
+  return text.replace(/\{(\w+)(?::([a-z]+))?\}/g, (all, name: string, form: string | undefined) => {
+    const value = vars[name]
+    if (value === undefined || value === null) return all
+    return form ? formOf(String(value), form) : String(value)
+  })
 }
+
+/** A name in another form ("Węgry", "loc" → "Węgrzech"), else as it is. */
+const formOf = (value: string, form: string) => pack?.cases?.[value]?.[form] ?? value
 
 function pick(m: Message, n: number | undefined, code: string): string {
   if (typeof m === "string") return m

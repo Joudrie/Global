@@ -6,7 +6,7 @@
 // sent.
 //
 // A language that isn't offered yet is inert: one not in LANGUAGES, or one
-// marked hidden there while it's being translated (Italian, for now). Its
+// marked hidden there while it's being translated (Polish, for now). Its
 // zones start working the day it's offered. "America/Argentina/*" covers
 // every zone under that name. Zones are IANA names, including the older ones
 // browsers still report (Chrome says America/Buenos_Aires, not
@@ -74,6 +74,10 @@ export const ZONE_COUNTRIES: Record<string, Record<string, readonly string[]>> =
     it: ["Europe/Rome"],
     sm: ["Europe/San_Marino"],
     va: ["Europe/Vatican"],
+  },
+  // Polish: Poland, with its flag. Inert while Polish is hidden.
+  pl: {
+    pl: ["Europe/Warsaw"],
   },
 }
 
