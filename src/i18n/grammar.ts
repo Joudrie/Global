@@ -5,7 +5,9 @@
 // each rule directly. Also the one plural rule t() reads differently from
 // Intl (PLURAL_OF_ZERO, below), the space French puts before punctuation the
 // code adds (SPACE_BEFORE, read by punct() in ./index.ts), French's "1er"
-// in dates (DATE_AFTER) and Italian's "5.000" (GROUP_ALWAYS).
+// in dates (DATE_AFTER) and Italian's "5.000" (GROUP_ALWAYS). Polish needs
+// none of those: Intl already writes "5000", "50 000" and "8 grudnia 2026" as
+// Polish does, and zero takes the "many" form ("0 flag") as Intl has it.
 //
 // Spanish: "de" or "a" before the article "el" contract ("del", "al"), which
 // RAE makes compulsory. A country name with its article (nameIn() in
@@ -197,11 +199,67 @@ export function contractItalian(s: string): string {
   return joined.replace(IT_AD, (_, a: string) => `${a}d `)
 }
 
+// Polish: no articles, but a country's name declines, and the translation
+// picks its case with the placeholder ("w {country:loc}", "z {country:gen}":
+// fill() in ./index.ts, from the forms in ./countryCase.ts → PL). What no
+// translation can know is the preposition the name takes, so once the
+// placeholders are in:
+//
+// - "w" before an island or one of the neighbours that keep "na" becomes
+//   "na" (PL_ON: "w Węgrzech" → "na Węgrzech", "w Kubie" → "na Kubie", "w
+//   Filipinach" → "na Filipinach"), and "do" before one becomes "na" with the
+//   accusative ("do Węgier" → "na Węgry", "do Kuby" → "na Kubę"): in, to.
+// - "w" becomes "we" before a name starting with W or F and a consonant ("we
+//   Francji", "we Włoszech"; "w Wietnamie" stays), and "z" becomes "ze"
+//   before S, Z, Ś, Ź or Ż and a consonant ("ze Szwecji", "ze Stanów
+//   Zjednoczonych", "ze Sri Lanki"; "z Serbii" stays), as Polish says them.
+//
+// Only a preposition before a name (a capital letter) is touched, so a
+// translator's own "w ogóle" or "z flagą" stay. A capital at a sentence's
+// start stays one: "W {country:loc}" → "Na Węgrzech", "We Francji". The test
+// checks every country's in, to and from against ./countryCase.ts → PL.
+
+/** The countries that take "na" (in, to), as [locative, genitive,
+ *  accusative]: "na Węgrzech", "na Węgry"; "z Węgier" keeps "z". */
+export const PL_ON: readonly (readonly [loc: string, gen: string, acc: string])[] = [
+  ["Białorusi", "Białorusi", "Białoruś"], ["Cyprze", "Cypru", "Cypr"], ["Węgrzech", "Węgier", "Węgry"], ["Islandii", "Islandii", "Islandię"],
+  ["Łotwie", "Łotwy", "Łotwę"], ["Litwie", "Litwy", "Litwę"], ["Malcie", "Malty", "Maltę"], ["Słowacji", "Słowacji", "Słowację"],
+  ["Ukrainie", "Ukrainy", "Ukrainę"], ["Komorach", "Komorów", "Komory"],
+  ["Wybrzeżu Kości Słoniowej", "Wybrzeża Kości Słoniowej", "Wybrzeże Kości Słoniowej"], ["Madagaskarze", "Madagaskaru", "Madagaskar"],
+  ["Mauritiusie", "Mauritiusa", "Mauritius"], ["Wyspach Świętego Tomasza i Książęca", "Wysp Świętego Tomasza i Książęca", "Wyspy Świętego Tomasza i Książęca"],
+  ["Seszelach", "Seszeli", "Seszele"], ["Malediwach", "Malediwów", "Malediwy"], ["Filipinach", "Filipin", "Filipiny"], ["Sri Lance", "Sri Lanki", "Sri Lankę"],
+  ["Tajwanie", "Tajwanu", "Tajwan"], ["Antigui i Barbudzie", "Antigui i Barbudy", "Antiguę i Barbudę"], ["Bahamach", "Bahamów", "Bahamy"],
+  ["Barbadosie", "Barbadosu", "Barbados"], ["Kubie", "Kuby", "Kubę"], ["Dominice", "Dominiki", "Dominikę"], ["Dominikanie", "Dominikany", "Dominikanę"],
+  ["Grenadzie", "Grenady", "Grenadę"], ["Haiti", "Haiti", "Haiti"], ["Jamajce", "Jamajki", "Jamajkę"],
+  ["Saint Kitts i Nevis", "Saint Kitts i Nevis", "Saint Kitts i Nevis"], ["Saint Lucia", "Saint Lucia", "Saint Lucia"],
+  ["Saint Vincent i Grenadynach", "Saint Vincent i Grenadyn", "Saint Vincent i Grenadyny"], ["Trynidadzie i Tobago", "Trynidadu i Tobago", "Trynidad i Tobago"],
+  ["Fidżi", "Fidżi", "Fidżi"], ["Kiribati", "Kiribati", "Kiribati"], ["Wyspach Marshalla", "Wysp Marshalla", "Wyspy Marshalla"], ["Nauru", "Nauru", "Nauru"],
+  ["Palau", "Palau", "Palau"], ["Samoa", "Samoa", "Samoa"], ["Wyspach Salomona", "Wysp Salomona", "Wyspy Salomona"], ["Tonga", "Tonga", "Tonga"],
+  ["Tuvalu", "Tuvalu", "Tuvalu"], ["Vanuatu", "Vanuatu", "Vanuatu"],
+]
+const PL_VOWEL = "aąeęioóuyAĄEĘIOÓUY"
+const PL_ON_LOC = new RegExp(`(?<![${LETTER}])([Ww]) (?=(?:${alternation(PL_ON.map(r => r[0]))})(?![${LETTER}]))`, "gu")
+const PL_TO_ACC = new Map(PL_ON.map(([, gen, acc]) => [gen, acc]))
+const PL_ON_TO = new RegExp(`(?<![${LETTER}])([Dd]o) (${alternation([...PL_TO_ACC.keys()])})(?![${LETTER}])`, "gu")
+const PL_WE = new RegExp(`(?<![${LETTER}])([Ww]) (?=[WF][^${PL_VOWEL}\\s])`, "gu")
+const PL_ZE = new RegExp(`(?<![${LETTER}])([Zz]) (?=(?:Sz|[SZŚŹŻ](?!z))[^${PL_VOWEL}\\s])`, "gu")
+
+/** "w Węgrzech" → "na Węgrzech", "do Węgier" → "na Węgry", "w Francji" →
+ *  "we Francji", "z Szwecji" → "ze Szwecji". */
+export function prepositionsPolish(s: string): string {
+  return s
+    .replace(PL_ON_LOC, (_, w: string) => `${cap("na", w)} `)
+    .replace(PL_ON_TO, (_, d: string, gen: string) => `${cap("na", d)} ${PL_TO_ACC.get(gen)}`)
+    .replace(PL_WE, (_, w: string) => `${w}e `)
+    .replace(PL_ZE, (_, z: string) => `${z}e `)
+}
+
 export const AFTER_FILL: Record<string, (s: string) => string> = {
   es: contractSpanish,
   pt: contractPortuguese,
   fr: contractFrench,
   it: contractItalian,
+  pl: prepositionsPolish,
 }
 
 /** Languages that group a four-digit number's thousands, which Intl leaves

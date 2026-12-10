@@ -11,11 +11,12 @@ import type { Key } from "./index"
 export function tr(key: Key, vars: Record<string, ReactNode>): ReactNode {
   const plain: Record<string, string | number> = {}
   for (const [k, v] of Object.entries(vars)) if (typeof v === "string" || typeof v === "number") plain[k] = v
-  // Translate with the plain values filled in; the elements stay as {name}.
+  // Translate with the plain values filled in; the elements stay as {name}
+  // (or {name:gen}: an element keeps its own form).
   const text = t(key, plain)
   const parts: ReactNode[] = []
   let at = 0
-  for (const m of text.matchAll(/\{(\w+)\}/g)) {
+  for (const m of text.matchAll(/\{(\w+)(?::[a-z]+)?\}/g)) {
     const name = m[1]
     if (!(name in vars)) continue
     parts.push(text.slice(at, m.index), vars[name])
