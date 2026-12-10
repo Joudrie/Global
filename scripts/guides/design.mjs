@@ -92,7 +92,7 @@ Canadian coat of arms on the fly. In 1964 Prime Minister Lester B. Pearson propo
 heated debate in parliament followed. Pearson's own favorite, with three red maple leaves between blue bands,
 was nicknamed the Pearson Pennant. A parliamentary committee chose instead a design based on a proposal by the
 historian George Stanley: a single red maple leaf on a white square between red bands. It was raised on
-15 February 1965, now marked as National Flag of Canada Day.</p>
+February 15, 1965, now marked as National Flag of Canada Day.</p>
 <p>The result follows every principle: two colors, one symbol with no tie to either the British or French
 heritage of particular groups, no lettering, and a shape nobody confuses with another country's. Many Canadians
 opposed losing the Red Ensign at the time, but the maple leaf flag quickly became the country's best-known symbol.</p>
@@ -116,14 +116,14 @@ Mississippians felt did not represent them.</p>
 <h3>Utah, 2024</h3>
 ${flags([{ news: 'utah-2024', which: 'old', label: 'Utah, before 2024' }, { news: 'utah-2024', which: 'new', label: 'Utah, since 2024' }])}
 <p>Utah's old flag was a seal on a blue field. Governor Spencer Cox signed a new design into law in 2023, and it
-became official on 9 March 2024: a beehive, the state's long-standing emblem, in a gold-rimmed hexagon, on bands of
+became official on March 9, 2024: a beehive, the state's long-standing emblem, in a gold-rimmed hexagon, on bands of
 blue, white and red for the sky, the snowy mountains and the red-rock canyons. The old flag was kept as the
 historic state flag rather than abolished, a compromise that let the new design pass.</p>
 
 <h3>Minnesota, 2024</h3>
 ${flags([{ news: 'minnesota-2024', which: 'old', label: 'Minnesota, before 2024' }, { news: 'minnesota-2024', which: 'new', label: 'Minnesota, since 2024' }])}
 <p>Minnesota's previous flag was also a seal on blue. A state commission chose a replacement in December 2023, and
-it became official on 11 May 2024, Statehood Day. A dark blue shape echoing the state's outline carries a white
+it became official on May 11, 2024, Statehood Day. A dark blue shape echoing the state's outline carries a white
 eight-pointed star, for the North Star, beside a light blue field for the state's lakes and rivers. It uses three
 colors, one symbol and no words, and reads clearly at any size.</p>
 <p>Not every state has followed. In November 2024 ${news('maine-2024', 'Maine\'s voters turned down a new flag')}

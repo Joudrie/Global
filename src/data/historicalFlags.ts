@@ -202,7 +202,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "alba", name: "Republic of Alba (1796)", era: "1796", region: "Europe",
     flagUrl: fp("Flag_of_the_Republic_of_Alba.svg"), relatedCode: "IT",
-    note: "A revolutionary republic proclaimed when French troops took the Piedmontese town of Alba on 26 April 1796. It lasted two days, until the Armistice of Cherasco handed Piedmont back to the King of Sardinia. Its flag was a red, blue and yellow vertical tricolor.",
+    note: "A revolutionary republic proclaimed when French troops took the Piedmontese town of Alba on April 26, 1796. It lasted two days, until the Armistice of Cherasco handed Piedmont back to the King of Sardinia. Its flag was a red, blue and yellow vertical tricolor.",
   },
   {
     id: "italian-social-republic", name: "Italian Social Republic", era: "1943–1945", region: "Europe",
@@ -707,7 +707,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "cispadane", name: "Cispadane Republic", era: "1796–1797", region: "Europe", relatedCode: "IT",
     flagUrl: fp("Flag_of_the_Repubblica_Cispadana.svg"),
-    note: "The first Italian horizontal red-white-green tricolor, with a central quiver of four arrows. Adopted on 7 January 1797, it is commemorated as Italy's Tricolour Day.",
+    note: "The first Italian horizontal red-white-green tricolor, with a central quiver of four arrows. Adopted on January 7, 1797, it is commemorated as Italy's Tricolour Day.",
   },
   // Asia & Oceania — empires, sultanates & island kingdoms
   {
@@ -804,7 +804,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
   {
     id: "jamahiriya", name: "Libyan Arab Jamahiriya", era: "1977–2011", region: "Africa & Middle East", relatedCode: "LY",
     flagUrl: fp("Flag_of_Libya_(1977–2011).svg"),
-    note: "A plain solid green field, the only national flag of its time with one color and no design. Gaddafi adopted it on 19 November 1977, the day Egypt's President Sadat flew to Israel, replacing the Federation of Arab Republics flag.",
+    note: "A plain solid green field, the only national flag of its time with one color and no design. Gaddafi adopted it on November 19, 1977, the day Egypt's President Sadat flew to Israel, replacing the Federation of Arab Republics flag.",
   },
   {
     id: "upper-volta", name: "Republic of Upper Volta", era: "1958–1984", region: "Africa & Middle East", relatedCode: "BF",

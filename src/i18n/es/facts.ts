@@ -21,7 +21,7 @@ const part: PackPart = {
     // AL Albania
     "Black double-headed eagle on red field — no other European flag has this eagle.":
       "Águila bicéfala negra sobre campo rojo: ninguna otra bandera europea tiene esta águila.",
-    "Albania's red flag with its black double-headed eagle was raised in Vlorë on 28 November 1912, the day the country declared independence.":
+    "Albania's red flag with its black double-headed eagle was raised in Vlorë on November 28, 1912, the day the country declared independence.":
       "La bandera roja de Albania, con su águila bicéfala negra, se izó en Vlorë el 28 de noviembre de 1912, el día en que el país declaró su independencia.",
     // AD Andorra
     "Vertical blue-yellow-red with a coat of arms in the yellow center band.":
@@ -991,7 +991,7 @@ const part: PackPart = {
     // WS Samoa
     "Red with a blue rectangle in the upper left containing five white stars of the Southern Cross.":
       "Roja con un rectángulo azul arriba a la izquierda que lleva cinco estrellas blancas de la Cruz del Sur.",
-    "In 2011 Samoa moved to the west of the International Date Line, skipping 30 December entirely, so it is now one of the first countries to see each new day.":
+    "In 2011 Samoa moved to the west of the International Date Line, skipping December 30 entirely, so it is now one of the first countries to see each new day.":
       "En 2011, Samoa pasó al oeste de la línea internacional de cambio de fecha y se saltó por completo el 30 de diciembre, así que hoy es uno de los primeros países en ver cada nuevo día.",
     // SB Solomon Islands
     "Diagonal blue-green split with a yellow stripe and five white stars on the blue section.":

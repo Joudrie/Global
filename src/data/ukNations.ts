@@ -91,7 +91,7 @@ export const UK_NATIONS: UKNation[] = [
         fromYear: 1900, toYear: null,
         flagUrl: fp("Flag_of_Saint_David.svg"),
         label: "St David's Flag",
-        note: "A gold cross on black for Dewi Sant (St David), the 6th-century patron saint of Wales. Its origins are obscure: it seems to have appeared in the early 20th century and was little known until the 1990s. It is flown especially on St David's Day (1 March).",
+        note: "A gold cross on black for Dewi Sant (St David), the 6th-century patron saint of Wales. Its origins are obscure: it seems to have appeared in the early 20th century and was little known until the 1990s. It is flown especially on St David's Day (March 1).",
       },
       {
         fromYear: 1400, toYear: 1415,

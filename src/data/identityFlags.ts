@@ -735,7 +735,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "uzupis", name: "Republic of Užupis", category: "Micronations",
     flagUrl: fp("Flag_of_Užupis.svg"),
-    note: "A bohemian artists' 'republic' in a Vilnius neighborhood, declared on 1 April 1997. Its flag shows an open palm with a hole in it, said to stand for openness and for a place no one can own; the palm changes color with the seasons.",
+    note: "A bohemian artists' 'republic' in a Vilnius neighborhood, declared on April 1, 1997. Its flag shows an open palm with a hole in it, said to stand for openness and for a place no one can own; the palm changes color with the seasons.",
   },
 
   // ── More Pan-National & Ethnic ───────────────────────────────────────────

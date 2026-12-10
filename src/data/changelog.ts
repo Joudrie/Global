@@ -104,7 +104,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-12-08",
     title: "Flag Map: Belgium's municipalities",
     items: [
-      "Every Belgian province on Flag Map now opens to its arrondissements, and each arrondissement to its municipalities: all 565, with their official names, as the mergers of 1 January 2025 left them, drawn from Statbel's maps. Walloon Brabant and the Brussels-Capital Region open straight to their municipalities.",
+      "Every Belgian province on Flag Map now opens to its arrondissements, and each arrondissement to its municipalities: all 565, with their official names, as the mergers of January 1, 2025, left them, drawn from Statbel's maps. Walloon Brabant and the Brussels-Capital Region open straight to their municipalities.",
       "505 of them fly their own flag, from Antwerpen, Gent, Brugge and Leuven to Liège, Eupen and the 19 municipalities of Brussels, and new ones for Lokeren, Pajottegem and Tongeren-Borgloon after their mergers.",
       "Brussels is on the map too: the Brussels-Capital Region, missing before, now sits in the middle of Flemish Brabant with its own flag.",
     ],
@@ -687,7 +687,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-30",
     title: "The Codex, fact-checked",
     items: [
-      "We checked every country's Codex summary, flag meaning and flag details against sources and corrected about 130 of them: Argentina's Flag Day is 20 June, Syria's stars, the Marshall Islands' stripes and the UAE's colors now carry their real meanings, and out-of-date figures are fixed.",
+      "We checked every country's Codex summary, flag meaning and flag details against sources and corrected about 130 of them: Argentina's Flag Day is June 20, Syria's stars, the Marshall Islands' stripes and the UAE's colors now carry their real meanings, and out-of-date figures are fixed.",
       "Look-alike flags are better matched: Thailand and Costa Rica, Canada and Peru, Albania and Montenegro now count as look-alikes, so Lookalikes has more than half as many flags again to choose from and quiz wrong answers are trickier.",
     ],
   },
@@ -1203,7 +1203,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Flag Studio up front, and Connections in beta",
     items: [
       "Flag Studio now opens the carousel on Today, so making your own flag is one tap away.",
-      "Connections is in beta while its categories are tuned: each puzzle now runs for two weeks instead of one day. Today's puzzle stays on until 11 December.",
+      "Connections is in beta while its categories are tuned: each puzzle now runs for two weeks instead of one day. Today's puzzle stays on until December 11.",
       "Browse all 4,500+ flags moved from Settings to the bottom of the Codex.",
     ],
   },
