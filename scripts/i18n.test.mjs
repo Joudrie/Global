@@ -637,7 +637,7 @@ test('Spanish grammar after filling: "de el" and "a el" contract, a capitalised 
   assert.equal(contractSpanish('la bandera de El Salvador'), 'la bandera de El Salvador', 'the article that is part of a name')
   assert.equal(contractSpanish('de él y de ella'), 'de él y de ella', 'the pronoun')
   assert.equal(contractSpanish('desde el mar, para el Reino'), 'desde el mar, para el Reino', 'whole words only')
-  assert.deepEqual(Object.keys(AFTER_FILL), ['es', 'pt', 'fr'])
+  assert.deepEqual(Object.keys(AFTER_FILL), ['es', 'pt', 'fr', 'it'])
   // In t(): only once placeholders are filled, only in Spanish.
   const { nameIn, caseOf } = await src('i18n/countryCase.ts')
   I.usePack('es', { ...PACKS.es, messages: { ...PACKS.es.messages, 'Flag of {country} (test)': 'Bandera de {country}' } })
@@ -707,9 +707,9 @@ test('Spanish is offered: the browser picks it, and the picker, the nudge, the f
 })
 
 test('a hidden language is never picked or offered, but a ?lang= link (a saved choice) opens it', () => {
-  // No language is hidden now (Spanish, Portuguese and French were, while
-  // they were translated): French, as a stand-in, shows the rule.
-  assert.deepEqual(LANGUAGES.filter(l => l.hidden).map(l => l.code), [])
+  // Italian is hidden while it's translated, as Spanish, Portuguese and
+  // French were; French, offered now, still stands in to show the rule.
+  assert.deepEqual(LANGUAGES.filter(l => l.hidden).map(l => l.code), ['it'])
   const offered = offeredLanguages().map(l => l.code).filter(c => c !== 'fr')
   const hidden = ['fr']
   // The browser never picks it ...
@@ -931,6 +931,7 @@ test('the "also available" note is written in its language: the dictionary\'s wo
   assert.deepEqual(LANGUAGES.find(l => l.code === 'es').offer, ['Globalio también está en español', 'Cambiar'])
   assert.deepEqual(LANGUAGES.find(l => l.code === 'pt').offer, ['O Globalio também está em português', 'Mudar'])
   assert.deepEqual(LANGUAGES.find(l => l.code === 'fr').offer, ['Globalio existe aussi en français', 'Changer'])
+  assert.deepEqual(LANGUAGES.find(l => l.code === 'it').offer, ['Globalio è disponibile anche in italiano', 'Cambia'])
 })
 
 // ── Country names ──────────────────────────────────────────────────────────
@@ -1527,6 +1528,234 @@ test('typed answers take the French and the English name, ignoring case, accents
   for (const [code, typed] of [['AT', 'Autriche'], ['AT', 'Austria'], ['HU', 'Hongrie']]) assert.equal(judgeLineage(code, typed).correct, true, typed)
   I.usePack('en', null)
   assert.ok(!PICK.isExactName(FLAGS.map(f => ({ ...f })).find(f => f.code === 'DE'), 'Allemagne'), 'in English, only the English names')
+})
+
+// ── Italian (hidden while it's translated) ─────────────────────────────────
+
+test('Italian: hidden until it is complete, Italy\'s flag (or the region\'s), its offer, its zones waiting, and t() in Italian', () => {
+  const IT = LANGUAGES.find(l => l.code === 'it')
+  assert.deepEqual({ ...IT, load: undefined, loadData: undefined, offer: undefined },
+    { code: 'it', name: 'Italiano', flag: 'it', hidden: true, load: undefined, loadData: undefined, offer: undefined })
+  assert.deepEqual(IT.offer, ['Globalio è disponibile anche in italiano', 'Cambia'])
+  const offered = offeredLanguages().map(l => l.code)
+  const hidden = LANGUAGES.filter(l => l.hidden).map(l => l.code)
+  assert.ok(!offered.includes('it') && hidden.includes('it'))
+  assert.deepEqual(detectLanguage(null, ['it-IT', 'en'], offered, hidden), { lang: 'en', auto: true }, 'the browser never picks it')
+  assert.deepEqual(detectLanguage(null, ['it-CH', 'de'], offered, hidden), { lang: 'de', auto: true })
+  assert.deepEqual(detectLanguage('it', ['en-US'], offered, hidden), { lang: 'it', auto: false }, 'a ?lang=it link (a saved choice) opens it')
+  assert.deepEqual(langFromQuery('?lang=it&play=flagle', LANGUAGES.map(l => l.code)), { code: 'it', search: '?play=flagle' })
+  assert.deepEqual(H.decideLanguage(null, ['en-US', 'it-IT'], 'Europe/Rome', offered, hidden).nudge, null, 'no nudge yet, by the browser ...')
+  assert.deepEqual(H.decideLanguage(null, ['en-US'], 'Europe/Rome', offered, hidden).nudge, null, '... or the time zone')
+  assert.ok(!pickerLanguages('en').some(l => l.code === 'it'))
+  assert.equal(pickerLanguages('it').at(-1).code, 'it', 'in use: shown, with the way back above it')
+  // Italy's flag by default; a player's own region shows its flag.
+  const flag = browser => flagFor('it', IT.flag, browser)
+  for (const [browser, want] of [[['it-IT'], 'it'], [['it'], 'it'], [['en-US'], 'it'], [['it-CH'], 'ch'], [['it-SM'], 'sm'], [['it-VA'], 'va']])
+    assert.equal(flag(browser), want, String(browser))
+  // Its zones (Italy, San Marino, the Vatican) wake the day it's offered ...
+  for (const [zone, country] of [['Europe/Rome', 'it'], ['Europe/San_Marino', 'sm'], ['Europe/Vatican', 'va']]) {
+    assert.equal(H.nudgeFor('en', ['en-US'], zone, ['en', 'it']), 'it', zone)
+    assert.equal(H.zoneFlag('it', ['en-US'], zone), country, zone)
+  }
+  // ... and Switzerland stays German's zone: a Swiss browser that lists Italian is nudged by its languages.
+  assert.equal(H.nudgeFor('en', ['en-US'], 'Europe/Zurich', ['en', 'de', 'it']), 'de')
+  assert.equal(H.nudgeFor('en', ['en-US', 'it-CH'], 'Europe/Zurich', ['en', 'de', 'it']), 'it')
+  withBrowser(['it-IT'], () => {
+    I.usePack('it', PACKS.it)
+    try {
+      assert.equal(I.t('Settings'), 'Impostazioni')
+      assert.equal(I.t('{n} games await', { n: 1 }), '1 gioco ti aspetta')
+      assert.equal(I.t('{n} games await', { n: 59 }), '59 giochi ti aspettano')
+      assert.equal(I.t('{n}-day streak', { n: 1 }), '1 giorno di fila')
+      assert.equal(I.t('{n}-day streak', { n: 0 }), '0 giorni di fila', 'zero is plural in Italian, as Intl has it: no PLURAL_OF_ZERO')
+      assert.equal(I.t('A sentence nobody translated'), 'A sentence nobody translated')
+      assert.equal(I.t('View all {games} games and {tools} tools, A to Z', { games: 90, tools: 3 }), 'Vedi tutti i 90 giochi e i 3 strumenti, dalla A alla Z', '"dalla A alla Z" stays')
+      assert.equal(I.t('{name}’s picture', { name: 'Alice' }), 'Immagine di Alice')
+      assert.equal(I.locale(), 'it-IT')
+      assert.equal(I.num(5000), '5.000', 'Italian groups four digits, where Intl writes 5000')
+      assert.equal(I.num(50000), '50.000')
+      assert.equal(I.num(1234567), '1.234.567')
+      assert.equal(I.num(999), '999')
+      assert.equal(I.num(3.5), '3,5')
+      assert.equal(I.localDate('2026-12-08'), '8 dicembre 2026')
+      assert.equal(I.localDate('2026-12-01'), '1 dicembre 2026')
+      assert.equal(I.localShortDate('2026-12-01'), (new Date(2026, 11, 1)).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }))
+      assert.equal(I.localMonthYear('November 2026'), 'novembre 2026')
+      assert.equal(`${I.t('Language')}${I.punct(':')} Italiano`, 'Lingua: Italiano', 'no space before a colon in Italian')
+    } finally {
+      I.usePack('en', null)
+    }
+  })
+  withBrowser(['it-CH'], () => {
+    I.usePack('it', PACKS.it)
+    try {
+      assert.equal(I.locale(), 'it-CH')
+      assert.notEqual(I.num(5000), '5000', 'Ticino groups four digits too, its own way')
+    } finally {
+      I.usePack('en', null)
+    }
+  })
+  // Only Italian forces the grouping: Spain still writes 5000.
+  withBrowser(['es-ES'], () => { I.usePack('es', PACKS.es); try { assert.equal(I.num(5000), '5000') } finally { I.usePack('en', null) } })
+  // Every Italian part but the shell and places waits for its translator: empty, and merged.
+  for (const [f, part] of PARTS.it) if (!['it.ts', 'it/places.ts'].includes(f)) assert.deepEqual(Object.keys(part.messages ?? {}), [], `${f} is not started yet`)
+})
+
+test('Italian country names, places and capitals: the press\'s and atlases\' names, with the overrides', () => {
+  I.usePack('it', PACKS.it)
+  const name = code => P.countryName(code, FLAGS.find(f => f.code === code).name)
+  const sample = {
+    IT: 'Italia', DE: 'Germania', US: 'Stati Uniti', GB: 'Regno Unito', NL: 'Paesi Bassi', ES: 'Spagna', FR: 'Francia',
+    JP: 'Giappone', MX: 'Messico', BR: 'Brasile', ZA: 'Sudafrica', EG: 'Egitto', AE: 'Emirati Arabi Uniti', CH: 'Svizzera', SM: 'San Marino',
+    // overrides
+    CD: 'RD Congo', CG: 'Repubblica del Congo', CI: 'Costa d’Avorio', MM: 'Myanmar', PS: 'Palestina', XK: 'Kosovo', CZ: 'Repubblica Ceca',
+    MK: 'Macedonia del Nord', SZ: 'Eswatini', BY: 'Bielorussia', TR: 'Turchia', TL: 'Timor Est', KG: 'Kirghizistan', KZ: 'Kazakistan',
+    VA: 'Città del Vaticano',
+  }
+  for (const [code, want] of Object.entries(sample)) assert.equal(name(code), want, code)
+  for (const f of FLAGS) assert.ok(name(f.code).length > 2 && name(f.code) !== f.code, f.code)
+  for (const [en, it] of [['England', 'Inghilterra'], ['Scotland', 'Scozia'], ['Wales', 'Galles'], ['Northern Ireland', 'Irlanda del Nord'],
+    ['Falkland Islands', 'Isole Falkland'], ['Greenland', 'Groenlandia'], ['Puerto Rico', 'Porto Rico'], ['Gibraltar', 'Gibilterra'],
+    ['French Guiana', 'Guyana francese'], ['New Caledonia', 'Nuova Caledonia'], ['Faroe Islands', 'Isole Fær Øer'], ['Hong Kong', 'Hong Kong']])
+    assert.equal(P.placeName(en), it, en)
+  for (const [en, it] of [['London', 'Londra'], ['Paris', 'Parigi'], ['Berlin', 'Berlino'], ['Beijing', 'Pechino'], ['Moscow', 'Mosca'],
+    ['Vienna', 'Vienna'], ['Rome', 'Roma'], ['Mexico City', 'Città del Messico'], ['New Delhi', 'Nuova Delhi'], ['Tokyo', 'Tokyo'],
+    ['Washington, D.C.', 'Washington'], ['Cairo', 'Il Cairo'], ['Havana', 'L’Avana'], ['Brussels', 'Bruxelles'], ['Copenhagen', 'Copenaghen'],
+    ['Warsaw', 'Varsavia'], ['Lisbon', 'Lisbona'], ['Zagreb', 'Zagabria'], ['Kyiv', 'Kiev'], ['Santiago', 'Santiago'], ['Lima', 'Lima']])
+    assert.equal(P.capitalName(en), it, en)
+  // A capital's name also names the cities and regions spelt like it: the Dominican Republic's Santiago stays Santiago.
+  assert.equal(P.cityName('Santiago'), 'Santiago')
+  assert.equal(P.regionName('Santiago'), 'Santiago')
+  I.usePack('en', null)
+})
+
+test('Italian grammar: every country has its article, gender and in/to form, and t() joins article and preposition after filling', async () => {
+  const { contractItalian, IT_IN_ARTICLE, IT_AT_ALLE, IT_AT_A } = await src('i18n/grammar.ts')
+  const { nameIn, caseOf, IT } = await src('i18n/countryCase.ts')
+  // The rule on its own.
+  assert.equal(contractItalian('la bandiera di il Brasile e di gli Stati Uniti'), 'la bandiera del Brasile e degli Stati Uniti')
+  assert.equal(contractItalian('di lo Yemen, di l’Italia, di i Paesi Bassi, di le Filippine, di la Francia'), 'dello Yemen, dell’Italia, dei Paesi Bassi, delle Filippine, della Francia')
+  assert.equal(contractItalian('a il Brasile, da gli Stati Uniti, su la Francia, a l’Italia, da lo Yemen'), 'al Brasile, dagli Stati Uniti, sulla Francia, all’Italia, dallo Yemen')
+  assert.equal(contractItalian("di l'Italia"), "dell'Italia", 'a straight apostrophe too')
+  assert.equal(contractItalian('in la Francia, in il Brasile, in l’Iran, in lo Yemen'), 'in Francia, in Brasile, in Iran, in Yemen', 'a singular name drops its article after "in"')
+  assert.equal(contractItalian('in il Regno Unito, in la Repubblica Ceca, in la Città del Vaticano'), 'nel Regno Unito, nella Repubblica Ceca, nella Città del Vaticano', 'but not these')
+  assert.equal(contractItalian('in gli Stati Uniti, in i Paesi Bassi, in le Filippine, in le Maldive, in le Bahamas'), 'negli Stati Uniti, nei Paesi Bassi, nelle Filippine, alle Maldive, alle Bahamas')
+  assert.equal(contractItalian('in Cuba, in Malta, in Singapore, in Haiti, in Antigua e Barbuda'), 'a Cuba, a Malta, a Singapore, ad Haiti, ad Antigua e Barbuda', 'island and city states')
+  assert.equal(contractItalian('in Israele, in Andorra, in El Salvador, in Europa, in Baviera'), 'in Israele, in Andorra, in El Salvador, in Europa, in Baviera')
+  assert.equal(contractItalian('di Il Cairo, a L’Avana, a La Valletta, di La Paz'), 'del Cairo, all’Avana, a La Valletta, di La Paz', 'a capital\'s own article: Il and L’ join, La stays')
+  assert.equal(contractItalian('a Amsterdam, a Atene, a Berlino, a Haiti'), 'ad Amsterdam, ad Atene, a Berlino, ad Haiti')
+  assert.equal(contractItalian('Di il Brasile. In la Francia. In Cuba. In gli Stati Uniti. A Amsterdam.'), 'Del Brasile. In Francia. A Cuba. Negli Stati Uniti. Ad Amsterdam.', 'a capital at a sentence start stays')
+  assert.equal(contractItalian('di lo stesso, a la carte, dalla A alla Z, di Alice, da i tuoi amici, indipendente, Italia il'), 'di lo stesso, a la carte, dalla A alla Z, di Alice, da i tuoi amici, indipendente, Italia il', 'only an article before a name, whole words')
+  // Every country Globalio uses has its article, gender and in/to form, under the name shown.
+  assert.deepEqual(FLAGS.filter(f => !IT[f.code]).map(f => f.code), [], 'countryCase.ts → IT')
+  for (const [code, e] of Object.entries(IT)) {
+    assert.match(e.gender, /^(m|f|mp|fp)$/, code)
+    assert.match(e.at, /^(in|nel|nella|nei|negli|nelle|a|ad|alle) /, code)
+    const bare = e.forms[0] === e.name
+    assert.equal(bare && /^(a|ad) /.test(e.at), IT_AT_A.includes(e.name), `${code}: IT_AT_A`)
+    assert.equal(e.at.startsWith('alle '), IT_AT_ALLE.includes(e.name), `${code}: IT_AT_ALLE`)
+    assert.equal(/^(nel|nella) /.test(e.at), IT_IN_ARTICLE.includes(e.name), `${code}: IT_IN_ARTICLE`)
+    assert.equal(e.gender.endsWith('p'), /^(i|gli|le) /.test(e.forms[0]), `${code}: a plural takes i, gli or le`)
+  }
+  // In t(), once the placeholders are in: "in {country}" gives every country's in/to form ...
+  const key = '{country} (test)'
+  I.usePack('it', { ...PACKS.it, messages: { ...PACKS.it.messages, [key]: 'in {country}' } })
+  try {
+    const off = FLAGS.map(f => [f.code, I.t(key, { country: nameIn(f.code, f.name, 'dat') })]).filter(([code, got]) => got !== IT[code].at)
+    assert.deepEqual(off, [], 'grammar.ts and countryCase.ts → IT agree')
+    // ... and "di", "a" and "più grande di" read right for the ones that trip people up.
+    I.usePack('it', { ...PACKS.it, messages: { ...PACKS.it.messages, [key]: 'la bandiera di {country} · in {country} · a {country} · più grande di {country}' } })
+    const say = code => I.t(key, { country: nameIn(code, FLAGS.find(f => f.code === code).name, 'dat') })
+    for (const [code, want] of [
+      ['IT', 'la bandiera dell’Italia · in Italia · all’Italia · più grande dell’Italia'],
+      ['FR', 'la bandiera della Francia · in Francia · alla Francia · più grande della Francia'],
+      ['BR', 'la bandiera del Brasile · in Brasile · al Brasile · più grande del Brasile'],
+      ['US', 'la bandiera degli Stati Uniti · negli Stati Uniti · agli Stati Uniti · più grande degli Stati Uniti'],
+      ['NL', 'la bandiera dei Paesi Bassi · nei Paesi Bassi · ai Paesi Bassi · più grande dei Paesi Bassi'],
+      ['GB', 'la bandiera del Regno Unito · nel Regno Unito · al Regno Unito · più grande del Regno Unito'],
+      ['YE', 'la bandiera dello Yemen · in Yemen · allo Yemen · più grande dello Yemen'],
+      ['ZW', 'la bandiera dello Zimbabwe · in Zimbabwe · allo Zimbabwe · più grande dello Zimbabwe'],
+      ['PH', 'la bandiera delle Filippine · nelle Filippine · alle Filippine · più grande delle Filippine'],
+      ['MV', 'la bandiera delle Maldive · alle Maldive · alle Maldive · più grande delle Maldive'],
+      ['CU', 'la bandiera di Cuba · a Cuba · a Cuba · più grande di Cuba'],
+      ['IL', 'la bandiera di Israele · in Israele · a Israele · più grande di Israele'],
+      ['HT', 'la bandiera di Haiti · ad Haiti · ad Haiti · più grande di Haiti'],
+      ['AG', 'la bandiera di Antigua e Barbuda · ad Antigua e Barbuda · ad Antigua e Barbuda · più grande di Antigua e Barbuda'],
+      ['IR', 'la bandiera dell’Iran · in Iran · all’Iran · più grande dell’Iran'],
+      ['HN', 'la bandiera dell’Honduras · in Honduras · all’Honduras · più grande dell’Honduras'],
+      ['CZ', 'la bandiera della Repubblica Ceca · nella Repubblica Ceca · alla Repubblica Ceca · più grande della Repubblica Ceca'],
+      ['SV', 'la bandiera di El Salvador · in El Salvador · a El Salvador · più grande di El Salvador'],
+      ['AE', 'la bandiera degli Emirati Arabi Uniti · negli Emirati Arabi Uniti · agli Emirati Arabi Uniti · più grande degli Emirati Arabi Uniti'],
+    ]) assert.equal(say(code), want, code)
+    const fr = FLAGS.find(f => f.code === 'FR'), cu = FLAGS.find(f => f.code === 'CU')
+    assert.equal(caseOf(fr, 'acc'), 'la Francia', 'one form, whatever the German case')
+    assert.equal(caseOf(fr, 'nom', true), 'La Francia', 'a sentence start')
+    assert.equal(caseOf(cu, 'nom', true), 'Cuba')
+    assert.equal(nameIn('US', 'United States', 'nom', true), 'Gli Stati Uniti')
+    assert.equal(nameIn('IT', 'Italy', 'nom', true), 'L’Italia')
+    // The real sentences that take a name with its article read right once translated.
+    I.usePack('it', { ...PACKS.it, messages: { ...PACKS.it.messages, 'Borders {country}…': 'Confina con {country}…', "{a} doesn't border {b}.": 'Nessun confine tra {a} e {b}.' } })
+    assert.equal(I.t('Borders {country}…', { country: nameIn('PY', 'Paraguay', 'acc') }), 'Confina con il Paraguay…')
+    assert.equal(I.t("{a} doesn't border {b}.", { a: nameIn('PT', 'Portugal', 'dat'), b: nameIn('FR', 'France', 'dat') }), 'Nessun confine tra il Portogallo e la Francia.')
+  } finally {
+    I.usePack('en', null)
+  }
+})
+
+/** Where an Italian string breaks glossary-it.md's typography: the
+ *  typographic apostrophe ’ (never ', so never "E'" for "È"), « » for quotes
+ *  with no space inside, and no space before : ; ! ? or %. */
+function italianTypography(s) {
+  const bad = []
+  const at = (i, what) => bad.push(`${what} at «${s.slice(Math.max(0, i - 12), i + 3)}»`)
+  if (s.includes("'")) at(s.indexOf("'"), 'a straight apostrophe (write ’; È, not E\')')
+  if (s.includes('"')) at(s.indexOf('"'), 'straight quotes (write «…»)')
+  for (const m of s.matchAll(/[   ][:;!?%]/g)) at(m.index + 1, `a space before "${m[0].trim()}"`)
+  for (const m of s.matchAll(/«[  ]/g)) at(m.index, 'a space after "«"')
+  for (const m of s.matchAll(/[  ]»/g)) at(m.index + 1, 'a space before "»"')
+  return bad
+}
+
+test('Italian typography: every Italian string has ’ for the apostrophe, « » for quotes and no space before : ; ! ? %', () => {
+  // The rule itself.
+  assert.deepEqual(italianTypography('Lingua: Italiano · Bravo! Pronto? Sì; «Vera o bot?» · 39% · 2:3 · l’Italia · È così'), [])
+  for (const wrong of ['Lingua : Italiano', 'Bravo !', 'Pronto ?', '« Vera »', '39 %', 'l\'Italia', "E' così", 'dice "sì"'])
+    assert.ok(italianTypography(wrong).length > 0, wrong)
+  // Every Italian string, in every part (an English text kept on purpose, as Demonyms' subtitle, is left alone).
+  const bad = []
+  for (const [k, v] of Object.entries(PACKS.it.messages)) {
+    if (v === k) continue
+    for (const form of typeof v === 'string' ? [v] : Object.values(v)) for (const b of italianTypography(form)) bad.push(`${k}: ${b}`)
+  }
+  for (const names of [PACKS.it.countryNames, PACKS.it.placeNames, PACKS.it.capitals])
+    for (const n of Object.values(names)) if (n.includes("'")) bad.push(`${n}: a straight apostrophe (write ’)`)
+  assert.deepEqual(bad, [], 'glossary-it.md → Typography')
+})
+
+test('typed answers take the Italian and the English name, ignoring case, accents, hyphens and apostrophes', async () => {
+  I.usePack('it', PACKS.it)
+  const list = FLAGS.map(f => ({ ...f }))
+  const by = code => list.find(f => f.code === code)
+  const exact = (code, typed) => PICK.isExactName(by(code), typed)
+  for (const [code, typed] of [
+    ['IT', ['Italia', 'italia', 'ITALIA', 'Italy']], ['DE', ['Germania', 'germania', 'Germany']],
+    ['US', ['Stati Uniti', 'stati uniti', 'gli Stati Uniti', 'USA', 'America', 'United States']],
+    ['GB', ['Regno Unito', 'il Regno Unito', 'Gran Bretagna', 'Inghilterra', 'United Kingdom']],
+    ['NL', ['Paesi Bassi', 'i Paesi Bassi', 'Olanda', 'Netherlands']], ['JP', ['Giappone', 'Japan']],
+    ['CI', ['Costa d’Avorio', "Costa d'Avorio", 'costa d avorio', 'Ivory Coast']], ['CD', ['RD Congo', 'RDC', 'Repubblica Democratica del Congo', 'Congo-Kinshasa', 'DR Congo']],
+    ['CG', ['Repubblica del Congo', 'Congo-Brazzaville']], ['MM', ['Myanmar', 'Birmania']],
+    ['VA', ['Città del Vaticano', 'Citta del Vaticano', 'Vaticano', 'Santa Sede', 'Vatican City']], ['AE', ['Emirati Arabi Uniti', 'EAU', 'UAE']],
+    ['CZ', ['Repubblica Ceca', 'Cechia', 'Czechia']], ['PE', ['Perù', 'Peru', "Peru'"]], ['ZA', ['Sudafrica', 'Sud Africa', 'South Africa']],
+    ['MU', ['Mauritius', 'isola di Mauritius']], ['TR', ['Turchia', 'Türkiye', 'Turkey']], ['CH', ['Svizzera', 'Switzerland']],
+  ]) for (const t of typed) assert.ok(exact(code, t), `${code}: ${t}`)
+  assert.equal(PICK.pickOnEnter(PICK.matchNames(list, 'stati uniti'), 'stati uniti')?.code, 'US')
+  assert.equal(PICK.matchNames(list, 'Germ')[0]?.code, 'DE')
+  assert.ok(PICK.matchNames(list, 'Svi').some(f => f.code === 'CH'))
+  assert.deepEqual(PICK.didYouMean(list, 'Germaina').map(f => f.code), ['DE'], 'a typo in Italian still finds it')
+  const { judgeLineage } = await src('utils/lineage.ts')
+  for (const [code, typed] of [['AT', 'Austria'], ['HU', 'Ungheria'], ['HU', 'Hungary']]) assert.equal(judgeLineage(code, typed).correct, true, typed)
+  I.usePack('en', null)
+  assert.ok(!PICK.isExactName(FLAGS.map(f => ({ ...f })).find(f => f.code === 'DE'), 'Germania'), 'in English, only the English names')
 })
 
 test('no name or alias in any language is another country\'s name', () => {

@@ -4,8 +4,8 @@
 // language without an entry needs none. Pure, so scripts/i18n.test.mjs checks
 // each rule directly. Also the one plural rule t() reads differently from
 // Intl (PLURAL_OF_ZERO, below), the space French puts before punctuation the
-// code adds (SPACE_BEFORE, read by punct() in ./index.ts) and French's "1er"
-// in dates (DATE_AFTER).
+// code adds (SPACE_BEFORE, read by punct() in ./index.ts), French's "1er"
+// in dates (DATE_AFTER) and Italian's "5.000" (GROUP_ALWAYS).
 //
 // Spanish: "de" or "a" before the article "el" contract ("del", "al"), which
 // RAE makes compulsory. A country name with its article (nameIn() in
@@ -114,11 +114,102 @@ export function contractFrench(s: string): string {
   return contracted.replace(FR_ELIDE, (_, p: string) => `${p.slice(0, -1)}’`)
 }
 
+// Italian: a country name keeps its article in a sentence ("la Francia", "il
+// Brasile", "lo Yemen", "l’Italia", "gli Stati Uniti", "i Paesi Bassi", "le
+// Filippine"; "Cuba", "Malta", "Israele" take none: nameIn() in
+// ./countryCase.ts gives it, from the table there), and the article joins
+// the preposition before it, as the norm makes compulsory. Once the
+// placeholders are in:
+//
+// - "di", "a", "da", "su" and "in" merge with il, lo, la, l’, i, gli, le:
+//   "di il Brasile" → "del Brasile", "di l’Italia" → "dell’Italia", "di gli
+//   Stati Uniti" → "degli Stati Uniti", "a la Francia" → "alla Francia", "da
+//   i Paesi Bassi" → "dai Paesi Bassi", "su lo Yemen" → "sullo Yemen". A
+//   capital's own article merges too: "di Il Cairo" → "del Cairo", "a
+//   L’Avana" → "all’Avana" ("La Valletta" and "La Paz" keep theirs, as
+//   Italian writes them).
+// - "in {country}" is the place: in or to a country. A singular name drops
+//   its article ("in la Francia" → "in Francia", "in il Brasile" → "in
+//   Brasile", "in l’Iran" → "in Iran"), but the Regno Unito and the names
+//   that are a Repubblica or a Città keep it (IT_IN_ARTICLE: "nel Regno
+//   Unito", "nella Repubblica Ceca"); a plural one merges ("negli Stati
+//   Uniti", "nei Paesi Bassi", "nelle Filippine"), and the holiday island
+//   groups take "alle" (IT_AT_ALLE: "alle Maldive"); an island or city
+//   state without an article takes "a" (IT_AT_A: "a Cuba", "a Malta", "a
+//   Singapore"), while "in Israele" and "in Andorra" stay. The test checks
+//   every country against the in/to form in countryCase.ts → IT.
+// - "a" before a name starting with A becomes "ad", as Italian writes it
+//   ("ad Amsterdam", "ad Antigua e Barbuda"), and so before Haiti's silent h
+//   ("ad Haiti").
+//
+// Only an article before a name (a capital) is touched, so a translator's own
+// "di lo stesso" or "a la carte" stay. A capital at a sentence's start stays
+// one: "Di il Brasile" → "Del Brasile", "In Cuba" → "A Cuba".
+
+/** The merged forms, by preposition and article ("l" stands for l’ or l'). */
+const IT_JOIN: Record<string, Record<string, string>> = {
+  di: { il: "del", lo: "dello", la: "della", l: "dell", i: "dei", gli: "degli", le: "delle" },
+  a: { il: "al", lo: "allo", la: "alla", l: "all", i: "ai", gli: "agli", le: "alle" },
+  da: { il: "dal", lo: "dallo", la: "dalla", l: "dall", i: "dai", gli: "dagli", le: "dalle" },
+  in: { il: "nel", lo: "nello", la: "nella", l: "nell", i: "nei", gli: "negli", le: "nelle" },
+  su: { il: "sul", lo: "sullo", la: "sulla", l: "sull", i: "sui", gli: "sugli", le: "sulle" },
+}
+/** Singular names that keep their article after "in" ("nel Regno Unito", "nella Repubblica Ceca"). */
+export const IT_IN_ARTICLE: readonly string[] = [
+  "Regno Unito", "Repubblica Ceca", "Repubblica Dominicana", "Repubblica Centrafricana", "Repubblica del Congo",
+  "Città del Vaticano",
+]
+/** Plural island groups that take "alle", not "nelle" ("alle Maldive"). */
+export const IT_AT_ALLE: readonly string[] = ["Bahamas", "Comore", "Figi", "Maldive", "Seychelles"]
+/** Island and city states with no article: "a" where the others take "in" ("a Cuba"). */
+export const IT_AT_A: readonly string[] = [
+  "Antigua e Barbuda", "Barbados", "Capo Verde", "Cipro", "Cuba", "Dominica", "Gibuti", "Grenada", "Haiti", "Kiribati",
+  "Malta", "Mauritius", "Monaco", "Nauru", "Palau", "Saint Kitts e Nevis", "Saint Lucia", "Saint Vincent e Grenadine",
+  "Samoa", "San Marino", "São Tomé e Príncipe", "Singapore", "Taiwan", "Timor Est", "Tonga", "Trinidad e Tobago",
+  "Tuvalu", "Vanuatu",
+]
+const IT_ARTICLE = "il|lo|la|i|gli|le"
+const IT_IN = new RegExp(`(?<![${LETTER}])([Ii]n) (?:(${IT_ARTICLE}) |(l)(['’])|)${NAME_START}`, "gu")
+const IT_CONTRACT = new RegExp(`(?<![${LETTER}])([Dd]i|[Aa]|[Dd]a|[Ii]n|[Ss]u) (?:(${IT_ARTICLE}|Il) |([lL])(['’]))${NAME_START}`, "gu")
+const IT_AD = new RegExp(`(?<![${LETTER}'’])([Aa]) (?=A\\p{Ll}|Haiti(?![${LETTER}]))`, "gu")
+const IT_KEEP = new RegExp(`^(?:${alternation(IT_IN_ARTICLE)})(?![${LETTER}])`, "u")
+const IT_ALLE = new RegExp(`^(?:${alternation(IT_AT_ALLE)})(?![${LETTER}])`, "u")
+const IT_BARE_A = new RegExp(`^(?:${alternation(IT_AT_A)})(?![${LETTER}])`, "u")
+const PLURAL = new Set(["i", "gli", "le"])
+
+/** "in la Francia" → "in Francia", "in gli Stati Uniti" → "negli Stati
+ *  Uniti", "in il Regno Unito" → "nel Regno Unito", "in le Maldive" → "alle
+ *  Maldive", "in Cuba" → "a Cuba"; "di il Brasile" → "del Brasile", "a
+ *  l’Italia" → "all’Italia", "di Il Cairo" → "del Cairo"; "a Amsterdam" →
+ *  "ad Amsterdam". */
+export function contractItalian(s: string): string {
+  const placed = s.replace(IT_IN, (all, inn: string, article: string | undefined, l: string | undefined, apostrophe: string | undefined, at: number, whole: string) => {
+    const rest = whole.slice(at + all.length)
+    if (article && PLURAL.has(article)) return `${cap(IT_ALLE.test(rest) ? "alle" : IT_JOIN.in[article], inn)} `
+    if (article) return IT_KEEP.test(rest) ? `${cap(IT_JOIN.in[article], inn)} ` : `${inn} `
+    if (l) return IT_KEEP.test(rest) ? `${cap(IT_JOIN.in.l, inn)}${apostrophe}` : `${inn} `
+    return IT_BARE_A.test(rest) ? `${cap(/^(A|Haiti)/.test(rest) ? "ad" : "a", inn)} ` : all
+  })
+  const joined = placed.replace(IT_CONTRACT, (_, p: string, article: string | undefined, _l: string | undefined, apostrophe: string | undefined) => {
+    const forms = IT_JOIN[p.toLowerCase()]
+    return article ? `${cap(forms[article.toLowerCase()], p)} ` : `${cap(forms.l, p)}${apostrophe}`
+  })
+  return joined.replace(IT_AD, (_, a: string) => `${a}d `)
+}
+
 export const AFTER_FILL: Record<string, (s: string) => string> = {
   es: contractSpanish,
   pt: contractPortuguese,
   fr: contractFrench,
+  it: contractItalian,
 }
+
+/** Languages that group a four-digit number's thousands, which Intl leaves
+ *  alone for them (CLDR's minimum grouping digits): Italian writes "5.000",
+ *  as Italian news, shops and apps do, where Intl writes "5000". num() in
+ *  ./index.ts asks Intl to group always for them ("50.000" doesn't change;
+ *  it-CH writes "5’000"). */
+export const GROUP_ALWAYS: ReadonlySet<string> = new Set(["it"])
 
 /** The space a language puts before a punctuation mark that code adds after
  *  translated text (`punct()` in ./index.ts: "Langue : Français"), by

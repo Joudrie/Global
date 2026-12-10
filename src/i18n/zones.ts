@@ -6,7 +6,7 @@
 // sent.
 //
 // A language that isn't offered yet is inert: one not in LANGUAGES, or one
-// marked hidden there while it's being translated (French, for now). Its
+// marked hidden there while it's being translated (Italian, for now). Its
 // zones start working the day it's offered. "America/Argentina/*" covers
 // every zone under that name. Zones are IANA names, including the older ones
 // browsers still report (Chrome says America/Buenos_Aires, not
@@ -64,6 +64,16 @@ export const ZONE_COUNTRIES: Record<string, Record<string, readonly string[]>> =
     gn: ["Africa/Conakry"], tg: ["Africa/Lome"], bj: ["Africa/Porto-Novo"], cm: ["Africa/Douala"], ga: ["Africa/Libreville"],
     cg: ["Africa/Brazzaville"], cd: ["Africa/Kinshasa", "Africa/Lubumbashi"], cf: ["Africa/Bangui"], td: ["Africa/Ndjamena"],
     bi: ["Africa/Bujumbura"], dj: ["Africa/Djibouti"], km: ["Indian/Comoro"], mg: ["Indian/Antananarivo"],
+  },
+  // Italian: Italy, San Marino and the Vatican, each with its own flag.
+  // Switzerland's Italian speakers (Ticino, the Grisons' southern valleys)
+  // have no zone of their own: Europe/Zurich is the whole country's, and it's
+  // German's (shared, see SHARED_ZONES), so a Swiss browser that lists
+  // Italian is nudged by its languages instead. Inert while Italian is hidden.
+  it: {
+    it: ["Europe/Rome"],
+    sm: ["Europe/San_Marino"],
+    va: ["Europe/Vatican"],
   },
 }
 

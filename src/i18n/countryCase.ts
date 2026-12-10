@@ -58,6 +58,23 @@
 // never make one country the subject of a verb or an adjective on its own:
 // "{a} et {b} sont voisins" is fine.
 //
+// Italian: most names take an article, as French's and Portuguese's do, and
+// its form is the name's: "la Francia", "il Brasile", "lo Yemen", "l’Italia",
+// "gli Stati Uniti", "i Paesi Bassi", "le Filippine". Island and city states
+// and a few others take none ("Cuba", "Malta", "Singapore", "Israele",
+// "Andorra"). Every country Globalio uses is in the table below with its
+// article, its gender and its in/to form ("in Francia", "nel Regno Unito",
+// "negli Stati Uniti", "a Cuba", "alle Maldive"). One form for every case.
+// t() then joins the article to the preposition once the placeholders are in
+// (./grammar.ts): "di {country}" reads "del Brasile", "della Francia",
+// "dell’Italia", "degli Stati Uniti", "di Cuba"; "a", "da" and "su" alike
+// ("al Brasile", "dagli Stati Uniti"); "in {country}" is the place: "in
+// Francia", "in Brasile", "negli Stati Uniti", "a Cuba" (the table's `at`,
+// which the test checks t() gets right for every country). A plural name
+// changes the verb and the gender changes the adjective, so never make one
+// country the subject of a verb or an adjective on its own: "{a} e {b}
+// confinano" is fine.
+//
 // `start`: the name begins the sentence, so its article is capitalised. The
 // call site decides it from the English and German, so a translation that
 // fills such a placeholder must begin with it too (or not use the article form).
@@ -302,12 +319,105 @@ export const FR: Record<string, FrenchEntry> = {
   TV: fr("Tuvalu", "les", "fp"), VU: fr("Vanuatu", "le", "m"),
 }
 
+type Articolo = "il" | "lo" | "la" | "l’" | "i" | "gli" | "le" | ""
+/** An Italian name: its article form, its gender and its in/to form. */
+export interface ItalianEntry extends Entry { gender: Gender; at: string }
+const IT_IN: Record<string, string> = { i: "nei", gli: "negli", le: "nelle" }
+/** The in/to form by the rule (a singular name drops its article, "in
+ *  Francia", "in Brasile"; a plural one merges, "negli Stati Uniti"; a name
+ *  without one takes "in", "in Israele"), unless the table says otherwise
+ *  (nel Regno Unito, alle Maldive, a Cuba). */
+const itAt = (name: string, article: Articolo) => (IT_IN[article] ? `${IT_IN[article]} ${name}` : `in ${name}`)
+const it = (name: string, article: Articolo, gender: Gender, at = itAt(name, article)): ItalianEntry =>
+  ({ name, forms: same(article === "l’" ? `l’${name}` : article ? `${article} ${name}` : name), gender, at })
+
+/** Every country in Italian, by code: the name shown (it/places.ts, else the
+ *  browser's), its article ("" for none), its gender and, where the rule
+ *  doesn't give it, its in/to form. Source for the articles and genders:
+ *  Treccani and the Italian Wikipedia's country pages ("Lo Zambia", "Il
+ *  Gambia", "La Costa Rica", "L’Uganda"), which the Farnesina's pages and the
+ *  press follow; for the in/to forms, Treccani's rule (in before a country,
+ *  with the article only where the name needs it: nel Regno Unito, negli
+ *  Stati Uniti; a before an island or city state without one: a Cuba, a
+ *  Malta, a Singapore; alle for the holiday archipelagos: alle Maldive). The
+ *  test checks every country is here and that t() builds each `at` from "in
+ *  {country}" (./grammar.ts). */
+export const IT: Record<string, ItalianEntry> = {
+  // Europe
+  AL: it("Albania", "l’", "f"), AD: it("Andorra", "", "f"), AT: it("Austria", "l’", "f"), BY: it("Bielorussia", "la", "f"),
+  BE: it("Belgio", "il", "m"), BA: it("Bosnia ed Erzegovina", "la", "f"), BG: it("Bulgaria", "la", "f"), HR: it("Croazia", "la", "f"),
+  CY: it("Cipro", "", "f", "a Cipro"), CZ: it("Repubblica Ceca", "la", "f", "nella Repubblica Ceca"), DK: it("Danimarca", "la", "f"),
+  EE: it("Estonia", "l’", "f"), FI: it("Finlandia", "la", "f"), FR: it("Francia", "la", "f"), DE: it("Germania", "la", "f"),
+  GR: it("Grecia", "la", "f"), HU: it("Ungheria", "l’", "f"), IS: it("Islanda", "l’", "f"), IE: it("Irlanda", "l’", "f"),
+  IT: it("Italia", "l’", "f"), XK: it("Kosovo", "il", "m"), LV: it("Lettonia", "la", "f"), LI: it("Liechtenstein", "il", "m"),
+  LT: it("Lituania", "la", "f"), LU: it("Lussemburgo", "il", "m"), MT: it("Malta", "", "f", "a Malta"), MD: it("Moldavia", "la", "f"),
+  MC: it("Monaco", "", "m", "a Monaco"), ME: it("Montenegro", "il", "m"), NL: it("Paesi Bassi", "i", "mp"),
+  MK: it("Macedonia del Nord", "la", "f"), NO: it("Norvegia", "la", "f"), PL: it("Polonia", "la", "f"), PT: it("Portogallo", "il", "m"),
+  RO: it("Romania", "la", "f"), RU: it("Russia", "la", "f"), SM: it("San Marino", "", "m", "a San Marino"), RS: it("Serbia", "la", "f"),
+  SK: it("Slovacchia", "la", "f"), SI: it("Slovenia", "la", "f"), ES: it("Spagna", "la", "f"), SE: it("Svezia", "la", "f"),
+  CH: it("Svizzera", "la", "f"), UA: it("Ucraina", "l’", "f"), GB: it("Regno Unito", "il", "m", "nel Regno Unito"),
+  VA: it("Città del Vaticano", "la", "f", "nella Città del Vaticano"),
+  // Africa
+  DZ: it("Algeria", "l’", "f"), AO: it("Angola", "l’", "f"), BJ: it("Benin", "il", "m"), BW: it("Botswana", "il", "m"),
+  BF: it("Burkina Faso", "il", "m"), BI: it("Burundi", "il", "m"), CM: it("Camerun", "il", "m"), CV: it("Capo Verde", "", "m", "a Capo Verde"),
+  CF: it("Repubblica Centrafricana", "la", "f", "nella Repubblica Centrafricana"), TD: it("Ciad", "il", "m"),
+  KM: it("Comore", "le", "fp", "alle Comore"), CG: it("Repubblica del Congo", "la", "f", "nella Repubblica del Congo"),
+  CD: it("RD Congo", "la", "f"), // "in RD Congo", as the press writes it
+  CI: it("Costa d’Avorio", "la", "f"), DJ: it("Gibuti", "", "m", "a Gibuti"), EG: it("Egitto", "l’", "m"),
+  GQ: it("Guinea Equatoriale", "la", "f"), ER: it("Eritrea", "l’", "f"), SZ: it("Eswatini", "l’", "m"), ET: it("Etiopia", "l’", "f"),
+  GA: it("Gabon", "il", "m"), GM: it("Gambia", "il", "m"), GH: it("Ghana", "il", "m"), GN: it("Guinea", "la", "f"),
+  GW: it("Guinea-Bissau", "la", "f"), KE: it("Kenya", "il", "m"), LS: it("Lesotho", "il", "m"), LR: it("Liberia", "la", "f"),
+  LY: it("Libia", "la", "f"), MG: it("Madagascar", "il", "m"), MW: it("Malawi", "il", "m"), ML: it("Mali", "il", "m"),
+  MR: it("Mauritania", "la", "f"), MU: it("Mauritius", "", "f", "a Mauritius"), MA: it("Marocco", "il", "m"), MZ: it("Mozambico", "il", "m"),
+  NA: it("Namibia", "la", "f"), NE: it("Niger", "il", "m"), NG: it("Nigeria", "la", "f"), RW: it("Ruanda", "il", "m"),
+  ST: it("São Tomé e Príncipe", "", "m", "a São Tomé e Príncipe"), SN: it("Senegal", "il", "m"), SC: it("Seychelles", "le", "fp", "alle Seychelles"),
+  SL: it("Sierra Leone", "la", "f"), SO: it("Somalia", "la", "f"), ZA: it("Sudafrica", "il", "m"), SS: it("Sud Sudan", "il", "m"),
+  SD: it("Sudan", "il", "m"), TZ: it("Tanzania", "la", "f"), TG: it("Togo", "il", "m"), TN: it("Tunisia", "la", "f"),
+  UG: it("Uganda", "l’", "m"), ZM: it("Zambia", "lo", "m"), ZW: it("Zimbabwe", "lo", "m"),
+  // Asia
+  AF: it("Afghanistan", "l’", "m"), AM: it("Armenia", "l’", "f"), AZ: it("Azerbaigian", "l’", "m"), BD: it("Bangladesh", "il", "m"),
+  BT: it("Bhutan", "il", "m"), BN: it("Brunei", "il", "m"), KH: it("Cambogia", "la", "f"), CN: it("Cina", "la", "f"),
+  GE: it("Georgia", "la", "f"), IN: it("India", "l’", "f"), ID: it("Indonesia", "l’", "f"), JP: it("Giappone", "il", "m"),
+  KZ: it("Kazakistan", "il", "m"), KG: it("Kirghizistan", "il", "m"), LA: it("Laos", "il", "m"), MY: it("Malaysia", "la", "f"),
+  MV: it("Maldive", "le", "fp", "alle Maldive"), MN: it("Mongolia", "la", "f"), MM: it("Myanmar", "il", "m"), NP: it("Nepal", "il", "m"),
+  KP: it("Corea del Nord", "la", "f"), PK: it("Pakistan", "il", "m"), PH: it("Filippine", "le", "fp"), SG: it("Singapore", "", "f", "a Singapore"),
+  LK: it("Sri Lanka", "lo", "m"), KR: it("Corea del Sud", "la", "f"), TW: it("Taiwan", "", "f", "a Taiwan"),
+  TJ: it("Tagikistan", "il", "m"), TH: it("Thailandia", "la", "f"), TL: it("Timor Est", "", "m", "a Timor Est"),
+  TM: it("Turkmenistan", "il", "m"), UZ: it("Uzbekistan", "l’", "m"), VN: it("Vietnam", "il", "m"),
+  // Middle East
+  BH: it("Bahrein", "il", "m"), IR: it("Iran", "l’", "m"), IQ: it("Iraq", "l’", "m"), IL: it("Israele", "", "m"),
+  JO: it("Giordania", "la", "f"), KW: it("Kuwait", "il", "m"), LB: it("Libano", "il", "m"), OM: it("Oman", "l’", "m"),
+  PS: it("Palestina", "la", "f"), QA: it("Qatar", "il", "m"), SA: it("Arabia Saudita", "l’", "f"), SY: it("Siria", "la", "f"),
+  TR: it("Turchia", "la", "f"), AE: it("Emirati Arabi Uniti", "gli", "mp"), YE: it("Yemen", "lo", "m"),
+  // Americas
+  AG: it("Antigua e Barbuda", "", "f", "ad Antigua e Barbuda"), AR: it("Argentina", "l’", "f"), BS: it("Bahamas", "le", "fp", "alle Bahamas"),
+  BB: it("Barbados", "", "f", "a Barbados"), BZ: it("Belize", "il", "m"), BO: it("Bolivia", "la", "f"), BR: it("Brasile", "il", "m"),
+  CA: it("Canada", "il", "m"), CL: it("Cile", "il", "m"), CO: it("Colombia", "la", "f"), CR: it("Costa Rica", "la", "f"),
+  CU: it("Cuba", "", "f", "a Cuba"), DM: it("Dominica", "", "f", "a Dominica"),
+  DO: it("Repubblica Dominicana", "la", "f", "nella Repubblica Dominicana"), EC: it("Ecuador", "l’", "m"),
+  SV: it("El Salvador", "", "m"), // its own article is part of the name: "in El Salvador", "di El Salvador"
+  GD: it("Grenada", "", "f", "a Grenada"), GT: it("Guatemala", "il", "m"), GY: it("Guyana", "la", "f"),
+  HT: it("Haiti", "", "f", "ad Haiti"), // a silent h: "ad Haiti", as before a vowel
+  HN: it("Honduras", "l’", "m"), JM: it("Giamaica", "la", "f"), MX: it("Messico", "il", "m"), NI: it("Nicaragua", "il", "m"),
+  PA: it("Panama", "il", "m"), PY: it("Paraguay", "il", "m"), PE: it("Perù", "il", "m"),
+  KN: it("Saint Kitts e Nevis", "", "m", "a Saint Kitts e Nevis"), LC: it("Saint Lucia", "", "f", "a Saint Lucia"),
+  VC: it("Saint Vincent e Grenadine", "", "m", "a Saint Vincent e Grenadine"), SR: it("Suriname", "il", "m"),
+  TT: it("Trinidad e Tobago", "", "m", "a Trinidad e Tobago"), US: it("Stati Uniti", "gli", "mp"), UY: it("Uruguay", "l’", "m"),
+  VE: it("Venezuela", "il", "m"),
+  // Oceania: the small island states take no article and "a" (a Tonga, a Tuvalu), as the press writes them
+  AU: it("Australia", "l’", "f"), FJ: it("Figi", "le", "fp", "alle Figi"), KI: it("Kiribati", "", "m", "a Kiribati"),
+  MH: it("Isole Marshall", "le", "fp"), FM: it("Micronesia", "la", "f"), NR: it("Nauru", "", "f", "a Nauru"),
+  NZ: it("Nuova Zelanda", "la", "f"), PW: it("Palau", "", "m", "a Palau"), PG: it("Papua Nuova Guinea", "la", "f"),
+  WS: it("Samoa", "", "f", "a Samoa"), SB: it("Isole Salomone", "le", "fp"), TO: it("Tonga", "", "f", "a Tonga"),
+  TV: it("Tuvalu", "", "m", "a Tuvalu"), VU: it("Vanuatu", "", "m", "a Vanuatu"),
+}
+
 /** Each language's names that take an article, by language. */
-export const ARTICLE_NAMES: Record<string, Record<string, Entry>> = { de: DE, es: ES, pt: PT, fr: FR }
+export const ARTICLE_NAMES: Record<string, Record<string, Entry>> = { de: DE, es: ES, pt: PT, fr: FR, it: IT }
 const SLOT: Record<Case, number> = { nom: 0, acc: 1, dat: 2 }
 
 /** The country's name as a sentence in the language in use needs it, in
- *  `kase` (German's case; Spanish, Portuguese and French have one form).
+ *  `kase` (German's case; Spanish, Portuguese, French and Italian have one form).
  *  `start`: it begins the sentence, so its article is capitalised. */
 export function nameIn(code: string, english: string, kase: Case, start = false): string {
   const shown = countryName(code, english)
