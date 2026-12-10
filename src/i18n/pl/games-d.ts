@@ -1182,7 +1182,7 @@ const part: PackPart = {
   "days": "dni",
   "Progress": "Postępy",
   "World Flags": "Flagi świata",
-  "Complete": "Ukończono",
+  "Complete": "Ukończone",
   "Last Result": "Ostatni wynik",
   "Daily History": "Historia gier dnia",
 
@@ -1216,7 +1216,7 @@ const part: PackPart = {
     "Przekazano {n} losowań użytkownikowi {player}. Ma ich teraz: {total}."),
   "No player called {player}.": "Nie ma gracza o nazwie {player}.",
   "Gift pulls aren’t set up yet: run supabase/gift-pulls-setup.sql": "Losowania w prezencie nie są jeszcze skonfigurowane: uruchom supabase/gift-pulls-setup.sql",
-  "Your gift pulls are used up.": "Losowania w prezencie są już wykorzystane.",
+  "Your gift pulls are used up.": "Losowania w prezencie się skończyły.",
   "No player has that username.": "Nikt nie ma takiej nazwy użytkownika.",
   "Only the owner can do this": "Może to zrobić tylko właściciel",
   "Give between {min} and {max} pulls.": "Przekaż od {min} do {max} losowań.",
