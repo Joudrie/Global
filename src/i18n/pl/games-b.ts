@@ -51,7 +51,7 @@ const part: PackPart = {
     "{n} of {total} named · max {max}": "Odgadnięte: {n} z {total} · maks. {max}",
     "{n} named so far": "Dotąd odgadnięte: {n}",
     "Revealed": "Odkryto",
-    "reveal": "odsłoń",
+    "reveal": "odkryj",
     "{n} wrong · it lightens with each miss": plural("{n} błąd · z każdym błędem jaśniej", "{n} błędy · z każdym błędem jaśniej", "{n} błędów · z każdym błędem jaśniej"),
 
     // ── The Crop ───────────────────────────────────────────────────────────
