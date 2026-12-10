@@ -10,7 +10,7 @@ import { fp } from "./flagUrl"
 // via fp(), which the build resolves ahead of time), otherwise the Wikimedia
 // Commons file, which scripts/flags/cf self-hosts on its next run.
 // scripts/flagnews.test.mjs checks the dates, order, sources and pictures.
-// Dates show as "5 January 2025" (formatDate in data/changelog.ts).
+// Dates show as "January 5, 2025" (formatDate in data/changelog.ts).
 
 export type FlagNewsKind = "changed" | "new" | "proposed" | "vote" | "restored"
 
@@ -83,12 +83,12 @@ export const FLAG_NEWS: FlagNewsItem[] = [
     title: "No flag of its own for New Caledonia yet",
     place: "New Caledonia",
     kind: "vote",
-    body: "France's National Assembly threw out the bill for a \"State of New Caledonia\" on 2 April 2026, by 190 votes to 107. The plan, from the Bougival agreement of July 2025, would have let New Caledonia's Congress choose its own identity signs, such as a flag. New Caledonia stays a French territory, not a country: the French tricolour is its only official flag, and most towns also fly the Kanak (FLNKS) flag beside it.",
+    body: "France's National Assembly threw out the bill for a \"State of New Caledonia\" on 2 April 2026, by 190 votes to 107. The plan, from the Bougival agreement of July 2025, would have let New Caledonia's Congress choose its own identity signs, such as a flag. New Caledonia stays a French territory, not a country: the French tricolor is its only official flag, and most towns also fly the Kanak (FLNKS) flag beside it.",
     oldFlag: fp("Flag_of_France.svg"),
     newFlag: fp("Flag_of_FLNKS.svg"),
     oldLabel: "Official flag",
     newLabel: "Flown beside it",
-    oldAlt: "The French tricolour, New Caledonia's official flag",
+    oldAlt: "The French tricolor, New Caledonia's official flag",
     newAlt: "The Kanak (FLNKS) flag, flown beside the French flag in New Caledonia",
     sources: [
       { label: "Banque des Territoires (French)", url: "https://www.banquedesterritoires.fr/les-deputes-rejettent-le-projet-de-reforme-constitutionnelle-de-la-nouvelle-caledonie" },
@@ -226,7 +226,7 @@ export const FLAG_NEWS: FlagNewsItem[] = [
     place: "Honduras",
     code: "HN",
     kind: "changed",
-    body: "When Xiomara Castro became president on 27 January 2022, Honduras started flying its flag in turquoise instead of navy blue. Turquoise is the colour a 1949 decree names for the stripes and stars, and the national university, UNAH, had recommended going back to it.",
+    body: "When Xiomara Castro became president on 27 January 2022, Honduras started flying its flag in turquoise instead of navy blue. Turquoise is the color a 1949 decree names for the stripes and stars, and the national university, UNAH, had recommended going back to it.",
     oldFlag: fp("Flag_of_Honduras.svg"),
     newFlag: fp("Flag_of_Honduras_(2022–2026).svg"),
     sources: [
@@ -242,7 +242,7 @@ export const FLAG_NEWS: FlagNewsItem[] = [
     place: "Afghanistan",
     code: "AF",
     kind: "changed",
-    body: "After the Taliban took Kabul on 15 August 2021, their white flag with the Shahada, the Muslim declaration of faith, in black replaced the black, red and green tricolour on government buildings. They raised it over the presidential palace on 11 September 2021. The tricolour is still used at the United Nations and the Olympics.",
+    body: "After the Taliban took Kabul on 15 August 2021, their white flag with the Shahada, the Muslim declaration of faith, in black replaced the black, red and green tricolor on government buildings. They raised it over the presidential palace on 11 September 2021. The tricolor is still used at the United Nations and the Olympics.",
     oldFlag: fp("Flag_of_Afghanistan_(2004–2021).svg"),
     newFlag: fp("Flag_of_the_Taliban.svg"),
     oldLabel: "Before (still used at the UN)",

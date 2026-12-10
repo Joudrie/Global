@@ -268,10 +268,10 @@ export function ruleText(rule: BriefRule): { text: string; where: string } {
     case "place": return rule.at === "hoist"
       ? { text: t("Put a symbol near the hoist, the left side"), where: t("Drag it on the flag") }
       : { text: t("Put a symbol in the top-left corner"), where: t("Drag it on the flag") }
-    case "colours": return { text: t("Use exactly {n} colours", { n: rule.n }), where: t("The colour strip counts them") }
-    case "colour": return { text: t(COLOUR_RULES[rule.family]), where: t("Tap a piece, then pick a colour") }
+    case "colours": return { text: t("Use exactly {n} colors", { n: rule.n }), where: t("The color strip counts them") }
+    case "colour": return { text: t(COLOUR_RULES[rule.family]), where: t("Tap a piece, then pick a color") }
     case "symbols": return rule.max === 0
-      ? { text: t("No symbols at all"), where: t("Only shapes and colours") }
+      ? { text: t("No symbols at all"), where: t("Only shapes and colors") }
       : { text: t("One symbol at most"), where: t("Layers lists them") }
     case "layers": return { text: t("No more than {n} layers in all", { n: rule.max }), where: t("The Layers tab counts them") }
     case "shape": return rule.ratio === 1

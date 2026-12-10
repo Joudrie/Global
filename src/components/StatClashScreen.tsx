@@ -76,11 +76,11 @@ const fmt = (metric: Metric, code: string) => {
 // The question and the result line for each kind of number, as whole sentences.
 const QUESTION: Record<Metric, string> = {
   pop: msg("Which has more people?"), area: msg("Which has the bigger area?"),
-  borders: msg("Which has more land neighbours?"), density: msg("Which has more people per km²?"),
+  borders: msg("Which has more land neighbors?"), density: msg("Which has more people per km²?"),
 }
 const WINNER: Record<Metric, string> = {
   pop: msg("{country} had more people"), area: msg("{country} had the bigger area"),
-  borders: msg("{country} had more neighbours"), density: msg("{country} had higher density"),
+  borders: msg("{country} had more neighbors"), density: msg("{country} had higher density"),
 }
 
 function StatClashGame({ onBack, onReplay }: Props & { onReplay: () => void }) {

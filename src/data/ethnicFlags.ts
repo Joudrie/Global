@@ -1232,7 +1232,7 @@ export const ETHNIC_FLAGS: EthnicRegion[] = [
       { name: "Gambians", file: "Flag of The Gambia.svg" },
       { name: "Malawians", file: "Flag of Malawi.svg" },
     ] },
-    { label: "French Creole peoples", note: "Peoples of the francophone Caribbean, the Indian Ocean islands and West & Central Africa whose creole cultures and languages emerged from French colonisation and the plantation era.", items: [
+    { label: "French Creole peoples", note: "Peoples of the francophone Caribbean, the Indian Ocean islands and West & Central Africa whose creole cultures and languages emerged from French colonization and the plantation era.", items: [
       { name: "Franco-Métis", file: "Metis Blue.svg" },
       { name: "Louisianese Creole people", file: "Louisiana_Creole_Flag.svg" },
       { name: "Haitians", file: "Flag of Haiti.svg" },
@@ -1268,7 +1268,7 @@ export const ETHNIC_FLAGS: EthnicRegion[] = [
       { name: "Venezuelan Leeward Antilleans", file: "Federal dependencies of Venezuela's Flag.svg" },
       { name: "Palenqueros", file: "Flag of Mahates (Bolívar).svg" },
     ] },
-    { label: "Portuguese Creole peoples", note: "Lusophone creole peoples of Africa's Atlantic coast and islands, whose identities and Crioulo languages developed under Portuguese colonisation and Atlantic trade.", items: [
+    { label: "Portuguese Creole peoples", note: "Lusophone creole peoples of Africa's Atlantic coast and islands, whose identities and Crioulo languages developed under Portuguese colonization and Atlantic trade.", items: [
       { name: "Angolans", file: "Flag of Angola.svg" },
       { name: "Cape Verdeans", file: "Flag of Cape Verde.svg" },
       { name: "Mozambicans", file: "Flag of Mozambique.svg" },
@@ -1343,7 +1343,7 @@ export const ETHNIC_FLAGS: EthnicRegion[] = [
     { label: "", items: [
       { name: "Romans", file: "Vexilloid of the Roman Empire.svg", note: "The people of ancient Rome, whose republic and empire ruled the Mediterranean world for centuries; the SPQR vexilloid stood for 'the Senate and People of Rome'." },
       { name: "Moldavians", file: "Flag of Moldavia.svg", note: "The people of the medieval Principality of Moldavia, an Eastern Orthodox realm between the Carpathians and the Dniester whose aurochs-head emblem survives in Moldova's symbols today." },
-      { name: "Incas", file: "Bandera_de_Tupac_Amaru_II.svg", note: "The Quechua people of the Inca Empire, the largest state of pre-Columbian America, centred on Cusco in the Andes until the Spanish conquest of the 1530s." },
+      { name: "Incas", file: "Bandera_de_Tupac_Amaru_II.svg", note: "The Quechua people of the Inca Empire, the largest state of pre-Columbian America, centered on Cusco in the Andes until the Spanish conquest of the 1530s." },
       { name: "Moors", file: "Royal Standard of Nasrid Dynasty Kingdom of Grenade.svg", note: "The Muslim peoples of medieval Iberia and North Africa; this is the standard of the Nasrid dynasty of Granada, the last Muslim kingdom in Spain until 1492." },
       { name: "Norsemen", file: "Raven Banner.svg", note: "The seafaring peoples of early-medieval Scandinavia — the Vikings — whose raven banner was flown by Norse warlords across the North Atlantic." },
       { name: "Ottoman Turks", file: "Flag of the Ottoman Empire (1844–1922).svg", note: "The ruling people of the Ottoman Empire, which spanned Southeast Europe, the Middle East and North Africa from the 14th century until 1922." },
@@ -1360,7 +1360,7 @@ export const ETHNIC_FLAGS: EthnicRegion[] = [
       { name: "Latin Romans", file: "Labarum of the Roman Empire (purple).png", note: "The Latin-speaking Romans of the later empire; the labarum was the Christian military standard introduced by Constantine the Great." },
       { name: "Byzantine Greeks", file: "Byzantine imperial flag, 14th century.svg", note: "The Greek-speaking, Orthodox Christian people of the Byzantine (Eastern Roman) Empire, which endured until the fall of Constantinople in 1453." },
       { name: "Charrúas", file: "Flag of the Charrúa People.svg", note: "An Indigenous people of the grasslands of modern Uruguay and Argentina, largely destroyed in the 19th century." },
-      { name: "Rhodesians", file: "Flag of Rhodesia (1968–1979).svg", note: "The settler population of Rhodesia, the unrecognised white-minority state in what is now Zimbabwe (1965–1979)." },
+      { name: "Rhodesians", file: "Flag of Rhodesia (1968–1979).svg", note: "The settler population of Rhodesia, the unrecognized white-minority state in what is now Zimbabwe (1965–1979)." },
       { name: "Chinese from West Borneo", file: "Lanfang Republic Reconstructed Flag.svg", note: "Hakka Chinese miners of West Borneo who formed the Lanfang Republic, a self-governing kongsi federation that lasted from 1777 until Dutch annexation." },
       { name: "Cilician Armenians", file: "Flag of the Rubenid Dynasty.svg", note: "The Armenians of the medieval Kingdom of Cilicia on the Mediterranean coast, an ally of the Crusaders under the Rubenid dynasty." },
       { name: "Danzig Germans", file: "Flag_of_the_Free_City_of_Danzig.svg", note: "The German inhabitants of the Free City of Danzig (now Gdańsk, Poland), a semi-autonomous city-state between the World Wars." },

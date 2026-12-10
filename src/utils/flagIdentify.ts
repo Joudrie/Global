@@ -98,7 +98,7 @@ export const LAYOUTS: { id: LayoutId; label: string; miss: string }[] = [
   { id: "disc", label: msg("Circle in the middle"), miss: msg("no circle in the middle") },
   { id: "diamond", label: msg("Diamond"), miss: msg("no diamond") },
   { id: "border", label: msg("Border"), miss: msg("no border") },
-  { id: "plain", label: msg("One colour, a symbol"), miss: msg("not one plain colour") },
+  { id: "plain", label: msg("One color, a symbol"), miss: msg("not one plain color") },
   { id: "quartered", label: msg("Four quarters"), miss: msg("not in quarters") },
   { id: "shape", label: msg("Not a rectangle"), miss: msg("it's a rectangle") },
 ]
@@ -116,7 +116,7 @@ export const COLOURS: { id: ColourId; label: string; swatch: string }[] = [
   { id: "purple", label: msg("Purple"), swatch: "#7A3E9D" },
   { id: "brown", label: msg("Brown"), swatch: "#7B4A26" },
   { id: "white", label: msg("White"), swatch: "#FFFFFF" },
-  { id: "grey", label: msg("Grey or silver"), swatch: "#A3A3A3" },
+  { id: "grey", label: msg("Gray or silver"), swatch: "#A3A3A3" },
   { id: "black", label: msg("Black"), swatch: "#111111" },
 ]
 
@@ -180,7 +180,7 @@ const names = (spec: ColourSpec) => spec.split("|") as ColourId[]
 // A colour as a word in a difference ("red, not orange"), in the language in use.
 const COLOUR_WORD: Record<ColourId, string> = {
   red: msg("red"), maroon: msg("maroon"), pink: msg("pink"), orange: msg("orange"), yellow: msg("yellow"), green: msg("green"),
-  lightblue: msg("light blue"), blue: msg("blue"), purple: msg("purple"), brown: msg("brown"), white: msg("white"), grey: msg("grey"), black: msg("black"),
+  lightblue: msg("light blue"), blue: msg("blue"), purple: msg("purple"), brown: msg("brown"), white: msg("white"), grey: msg("gray"), black: msg("black"),
 }
 const colourLabel = (id: ColourId) => t(COLOUR_WORD[id])
 

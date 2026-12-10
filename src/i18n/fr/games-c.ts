@@ -81,15 +81,15 @@ const messages: PackPart["messages"] = {
   "5,000+": "plus de 5 000",
 
   // ── Border Map ──────────────────────────────────────────────────────────
-  "All neighbours found": "Tous les voisins trouvés",
+  "All neighbors found": "Tous les voisins trouvés",
   "Revealed": "Tout est révélé",
-  "Name every neighbour": "Nomme tous les voisins",
+  "Name every neighbor": "Nomme tous les voisins",
   "✓ Got it": "✓ Trouvé !",
   "Already found": "Déjà trouvé",
   "Only {via}, not counted": "Seulement {via}, non compté",
-  "✗ Not a neighbour": "✗ Pas un voisin",
-  "All {n} neighbours!": "Les {n} voisins !",
-  "{n} of {total} neighbours": "Voisins : {n} sur {total}",
+  "✗ Not a neighbor": "✗ Pas un voisin",
+  "All {n} neighbors!": "Les {n} voisins !",
+  "{n} of {total} neighbors": "Voisins : {n} sur {total}",
   "Missed: {list}.": "Ratés : {list}.",
   "Flawless, no wrong guesses.": "Sans faute, aucun essai raté.",
   "{n} wrong guesses": { one: "{n} essai raté", other: "{n} essais ratés" },
@@ -185,7 +185,7 @@ const messages: PackPart["messages"] = {
   "Reuse terms ↗": "Conditions de réutilisation ↗",
   "Report a problem": "Signaler un problème",
   "That’s today’s map. A new one arrives at midnight UK time.": "C’était la carte du jour. Une nouvelle arrive à minuit, heure du Royaume-Uni.",
-  "Practise on the archive →": "Vers les archives →",
+  "Practice on the archive →": "Vers les archives →",
   "Next map": "Carte suivante",
   "Play a random map": "Jouer une carte au hasard",
   "Played · {n}": "Joués · {n}",
@@ -689,7 +689,7 @@ const messages: PackPart["messages"] = {
   "{city} is one of its three capitals.": "{city} est l’une de ses trois capitales.",
   "Its capital is {city}.": "Sa capitale est {city}.",
   "It has no land borders.": "Ce pays n’a aucune frontière terrestre.",
-  "It has {n} land neighbours.": { one: "Ce pays a un seul voisin terrestre.", other: "Ce pays a {n} voisins terrestres." },
+  "It has {n} land neighbors.": { one: "Ce pays a un seul voisin terrestre.", other: "Ce pays a {n} voisins terrestres." },
   "It is larger in area than {country}.": "Ce pays a une plus grande superficie que {country}.", // with article
   "It is smaller in area than {country}.": "Ce pays a une plus petite superficie que {country}.", // with article
   "It has more people than {country}.": "Ce pays a plus d’habitants que {country}.", // with article
@@ -776,7 +776,7 @@ const messages: PackPart["messages"] = {
 
   // ── Describe-It ─────────────────────────────────────────────────────────
   "A solid {colour} field.": "Fond uni : {colour}.", // the colour as a noun, so no agreement
-  "Main colours: {colours}.": "Couleurs principales : {colours}.",
+  "Main colors: {colours}.": "Couleurs principales : {colours}.",
   "It has horizontal stripes.": "Le drapeau a des bandes horizontales.",
   "It has vertical stripes.": "Le drapeau a des bandes verticales.",
   "There is a cross (upright or diagonal).": "Il y a une croix (droite ou de Saint-André).",
@@ -805,7 +805,7 @@ const messages: PackPart["messages"] = {
   "purple": "violet",
   "brown": "marron",
   "white": "blanc",
-  "grey": "gris",
+  "gray": "gris",
   "black": "noir",
 
   // ── Flag Gacha ──────────────────────────────────────────────────────────
@@ -880,7 +880,7 @@ const messages: PackPart["messages"] = {
   // ── Flag Identifier ─────────────────────────────────────────────────────
   "Kind": "Type",
   "Shape": "Forme",
-  "Colours": "Couleurs",
+  "Colors": "Couleurs",
   "Details": "Détails",
   "Matches": "Liste", // the fifth step's tab: "Résultats" doesn't fit beside the other four at 320px
   "{total} flags to search": "{total} drapeaux",
@@ -901,11 +901,11 @@ const messages: PackPart["messages"] = {
   "Which shape was it closest to?": "De quelle forme se rapprochait-il le plus ?",
   "Start with its layout. Pick more than one if it had both, like stripes and a triangle. A seal or coat of arms in a round frame counts as a circle in the middle.": "Commence par sa structure. Choisis-en plusieurs s’il avait les deux, comme des bandes et un triangle. Un sceau ou des armoiries dans un cadre rond comptent comme un cercle au centre.",
   "Step 3 of 4": "Étape 3 sur 4",
-  "What colours was it?": "Quelles étaient ses couleurs ?",
-  "Tap every colour you remember. A close shade still counts as close.": "Touche chaque couleur dont tu te souviens. Une teinte voisine compte comme proche.",
+  "What colors was it?": "Quelles étaient ses couleurs ?",
+  "Tap every color you remember. A close shade still counts as close.": "Touche chaque couleur dont tu te souviens. Une teinte voisine compte comme proche.",
   "Step 4 of 4": "Étape 4 sur 4",
   "What else was on it?": "Qu’y avait-il d’autre dessus ?",
-  "Stars, a sun, a coat of arms… Tap all you remember, or None if it was only colours and shapes.": "Des étoiles, un soleil, des armoiries… Touche tout ce dont tu te souviens, ou « Rien » s’il n’y avait que des couleurs et des formes.",
+  "Stars, a sun, a coat of arms… Tap all you remember, or None if it was only colors and shapes.": "Des étoiles, un soleil, des armoiries… Touche tout ce dont tu te souviens, ou « Rien » s’il n’y avait que des couleurs et des formes.",
   "{line}. See the list": "{line}. Voir la liste",
   "See list": "Voir la liste",
   "See matches": "Voir les résultats",
@@ -982,8 +982,8 @@ const messages: PackPart["messages"] = {
   "no diamond": "sans losange",
   "Border": "Bordure",
   "no border": "sans bordure",
-  "One colour, a symbol": "Une couleur, un symbole",
-  "not one plain colour": "pas d’une seule couleur",
+  "One color, a symbol": "Une couleur, un symbole",
+  "not one plain color": "pas d’une seule couleur",
   "Four quarters": "Quatre quarts",
   "not in quarters": "pas en quatre quarts",
   "Not a rectangle": "Pas rectangulaire",
@@ -1000,7 +1000,7 @@ const messages: PackPart["messages"] = {
   "Purple": "Violet",
   "Brown": "Marron",
   "White": "Blanc",
-  "Grey or silver": "Gris ou argent",
+  "Gray or silver": "Gris ou argent",
   "Black": "Noir",
   "{a}, not {b}": "{a}, pas {b}",
   "no {colour}": "sans {colour}",

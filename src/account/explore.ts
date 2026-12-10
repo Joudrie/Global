@@ -112,7 +112,7 @@ export const EXPLORE_MESSAGE: Record<ExploreErrorKind, string> = {
   signed_out: msg("Sign in again to do that."),
   needs_username: msg("Pick a username first, so players know whose flag it is."),
   already_posted: msg("You’ve posted this week’s flag."),
-  untouched: msg("Make it your own first: change a colour or add a symbol."),
+  untouched: msg("Make it your own first: change a color or add a symbol."),
   upload: msg("Flags with your own pictures can’t go on Explore."),
   too_big: msg("This flag has too much in it to post. Remove a few symbols, then try again."),
   bad_design: msg("This flag can’t be posted. Change something, then try again."),
@@ -542,29 +542,29 @@ function localDay(at: number, tz: string, o: Intl.DateTimeFormatOptions): string
   try { return new Intl.DateTimeFormat(locale(), { ...o, timeZone: tz }).format(new Date(at)) } catch { return null }
 }
 
-/** "Monday, 1 Dec": the day `at` falls on in New York (for "Next one on …"). */
+/** "Monday, Dec 1": the day `at` falls on in New York (for "Next one on …"). */
 export function dayText(at: Date | number | string, tz = TIME_ZONE): string {
   const local = localDay(ms(at), tz, { weekday: "long", day: "numeric", month: "short" })
   if (local) return local
   const z = zoned(ms(at), tz)
-  return `${DAYS[z.weekday - 1]}, ${z.d} ${MONTHS[z.m - 1]}`
+  return `${DAYS[z.weekday - 1]}, ${MONTHS[z.m - 1]} ${z.d}`
 }
 
-/** "Next one on Monday, 1 Dec." from the server's next_post_at (or, if it
+/** "Next one on Monday, Dec 1." from the server's next_post_at (or, if it
  *  didn't say, the next Monday after `now`). */
 export function nextPostText(nextPostAt: string | null | undefined, now: Date | number = Date.now()): string {
   const at = nextPostAt && !Number.isNaN(Date.parse(nextPostAt)) ? nextPostAt : nextWeekStart(now)
   return t("Next one on {day}.", { day: dayText(at) })
 }
 
-/** "Monday, 23 Nov": this week's Monday, for "Flags posted since …". */
+/** "Monday, Nov 23": this week's Monday, for "Flags posted since …". */
 export function weekText(now: Date | number = Date.now()): string {
   const [y, m, d] = weekStart(now).split("-").map(Number)
   return dayText(fromZoned(y, m, d, 12, TIME_ZONE))
 }
 
 /** How long ago a flag was posted: "Just now", "5 min ago", "3 h ago",
- *  "2 days ago", then the day it was posted ("12 Nov"). */
+ *  "2 days ago", then the day it was posted ("Nov 12"). */
 export function agoText(iso: string, now: Date | number = Date.now(), tz?: string): string {
   const at = Date.parse(iso)
   if (Number.isNaN(at)) return ""
@@ -578,10 +578,10 @@ export function agoText(iso: string, now: Date | number = Date.now(), tz?: strin
   const local = localDay(at, zone, { day: "numeric", month: "short" })
   if (local) return local
   const z = zoned(at, zone)
-  return `${z.d} ${MONTHS[z.m - 1]}`
+  return `${MONTHS[z.m - 1]} ${z.d}`
 }
 
-/** "29 Nov 2026", in the viewer's own time zone. */
+/** "Nov 29, 2026", in the viewer's own time zone. */
 export function postedText(iso: string, tz?: string): string {
   const at = Date.parse(iso)
   if (Number.isNaN(at)) return ""
@@ -589,7 +589,7 @@ export function postedText(iso: string, tz?: string): string {
   const local = localDay(at, zone, { day: "numeric", month: "short", year: "numeric" })
   if (local) return local
   const z = zoned(at, zone)
-  return `${z.d} ${MONTHS[z.m - 1]} ${z.y}`
+  return `${MONTHS[z.m - 1]} ${z.d}, ${z.y}`
 }
 
 // ── Reading the server's rows ───────────────────────────────────────────────
@@ -744,7 +744,7 @@ export function supabaseExplore(c: Client): ExploreBackend {
  *  database is set up. Layouts and stripes only: they draw without a download. */
 export const EXAMPLE_FLAGS: { label: string; code: string }[] = [
   { label: msg("A Nordic cross in teal and gold"), payload: { b: "layout:nordic", p: { 0: { f: "#1f6f6b" }, 1: { f: "#e3b23c" } }, o: [["star5", 139, 139, 150, 0, "#fffcf4"]] } },
-  { label: msg("A sunset tricolour"), payload: { b: "layout:tricolour-v", p: { 0: { f: "#2b2d77" }, 1: { f: "#f4e9d8" }, 2: { f: "#c2735a" } }, o: [["sun", 500, 333, 260, 0, "#946620"]] } },
+  { label: msg("A sunset tricolor"), payload: { b: "layout:tricolour-v", p: { 0: { f: "#2b2d77" }, 1: { f: "#f4e9d8" }, 2: { f: "#c2735a" } }, o: [["sun", 500, 333, 260, 0, "#946620"]] } },
   { label: msg("A crescent in a gold disc"), payload: { b: "layout:disc", p: { 0: { f: "#1f3a3c" }, 1: { f: "#e3b23c" } }, o: [["crescent", 470, 333, 250, 0, "#1f3a3c"]] } },
   { label: msg("A saltire with a red sun"), payload: { b: "layout:saltire", p: { 0: { f: "#5c8a6b" }, 1: { f: "#fffcf4" } }, o: [["disc", 500, 333, 170, 0, "#b4452f"]] } },
   { label: msg("A ring of stars in the canton"), payload: { b: "layout:canton", p: { 0: { f: "#a85440" }, 1: { f: "#1f3a3c" } }, o: [["pattern", 222, 167, 250, 0, "#e3b23c", "ring.12.5"]] } },

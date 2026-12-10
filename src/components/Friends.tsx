@@ -59,7 +59,7 @@ function Pill({ kind, onClick, busy, disabled, children, label }: {
 
 const shortDate = (iso: string | null) => {
   const ms = iso ? Date.parse(iso) : NaN
-  return Number.isFinite(ms) ? new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : locale(), { day: "numeric", month: "short" }) : ""
+  return Number.isFinite(ms) ? new Date(ms).toLocaleDateString(lang() === "en" ? "en-US" : locale(), { day: "numeric", month: "short" }) : ""
 }
 
 // ── The You tab ─────────────────────────────────────────────────────────────
@@ -113,7 +113,7 @@ function SentRow({ r, busy, error, onCancel }: { r: FriendRequest; busy: boolean
           <span style={{ fontWeight: 600, fontSize: 14, color: T.text, overflowWrap: "anywhere" }}>{r.username}</span>
           <span style={{ fontSize: 12, color: T.muted }}>{t("Request sent")}{r.at ? ` · ${shortDate(r.at)}` : ""}</span>
         </span>
-        <Pill kind="link" onClick={onCancel} busy={busy} label={t("Cancel your request to {name}", { name: r.username })}>{busy ? t("Cancelling…") : t("Cancel")}</Pill>
+        <Pill kind="link" onClick={onCancel} busy={busy} label={t("Cancel your request to {name}", { name: r.username })}>{busy ? t("Canceling…") : t("Cancel")}</Pill>
       </div>
       {error && <Note color={T.danger} role="alert">{error}</Note>}
     </li>

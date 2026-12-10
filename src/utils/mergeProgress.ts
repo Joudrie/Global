@@ -70,9 +70,9 @@ export const RULES: Rule[] = [
   { key: "globalio_total_plays", rule: "max", symmetric: true,
     note: "Games launched: the higher count." },
   { key: "globalio_playcounts", rule: "max", symmetric: true,
-    note: "Times each game was opened ({ id: n }), which orders the Favourites row: per game the higher count." },
+    note: "Times each game was opened ({ id: n }), which orders the Favorites row: per game the higher count." },
   { key: "globalio_favorites", rule: "latest", symmetric: true,
-    note: "Favourite games ({ id: { on, at } }): every game starred on either device, unless it was unstarred later (the later choice per game; same time, starred)." },
+    note: "Favorite games ({ id: { on, at } }): every game starred on either device, unless it was unstarred later (the later choice per game; same time, starred)." },
 
   { key: "globalio_gacha", rule: "gacha", symmetric: true,
     note: "Gacha: every flag collected in every album, the higher XP, spare and bonus-pull counts, the later daily pull (same day: a pull spent on either device stays spent); the album pulls come from stays this device's choice." },

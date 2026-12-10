@@ -567,7 +567,7 @@ function AboutGlobalio({ onGoCodex }: { onGoCodex: () => void }) {
       <h2 id="about-globalio" className="geo-display" style={{ fontSize: 16, fontWeight: 800, margin: 0, color: T.text, letterSpacing: "-0.01em" }}>{t("About Globalio")}</h2>
       <p style={{ color: T.muted, fontSize: 13, lineHeight: 1.6, margin: "8px 0 0" }}>
         {t("Globalio is a free flag and geography game made by one independent developer who loves flags.")}{" "}
-        {tr("The {codex} gathers more than 5,000 flags, from peoples and cities to organisations and states that no longer exist.", {
+        {tr("The {codex} gathers more than 5,000 flags, from peoples and cities to organizations and states that no longer exist.", {
           codex: <a href="/codex/" onClick={openCodex} style={{ color: ACCENT.today, fontWeight: 600, textDecoration: "underline" }}>{t("Codex")}</a>,
         })}
       </p>

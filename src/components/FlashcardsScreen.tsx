@@ -549,7 +549,7 @@ export default function FlashcardsScreen({ onBack, onQuizSet }: Props) {
                 {card.tip && (
                   <div style={{ background: tint(T.gold, 0.08), border: `1px solid ${tint(T.gold, 0.25)}`, borderRadius: 10, padding: '10px 12px' }}>
                     <div style={{ color: T.gold, fontSize: 12, fontWeight: 600, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <LineIcon name="funfact" size={13} color={T.gold} /> {t('How to recognise it')}
+                      <LineIcon name="funfact" size={13} color={T.gold} /> {t('How to recognize it')}
                     </div>
                     <p style={{ color: T.text, fontSize: 13, margin: 0 }}>{card.tip}</p>
                   </div>

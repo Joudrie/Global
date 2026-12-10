@@ -4,14 +4,14 @@ export default {
   title: 'How to tell apart flags that look alike',
   crumb: 'Flags that look alike',
   description: 'Chad or Romania? Indonesia or Monaco? The details that separate the world\'s most confusing flags: band order, emblems, proportions and shades.',
-  summary: 'Chad and Romania, Indonesia and Monaco, Australia and New Zealand, Qatar and Bahrain: the families of flags that trip people up most, and the one or two details that settle each case, from the colour next to the pole to the number of points on a serrated edge.',
+  summary: 'Chad and Romania, Indonesia and Monaco, Australia and New Zealand, Qatar and Bahrain: the families of flags that trip people up most, and the one or two details that settle each case, from the color next to the pole to the number of points on a serrated edge.',
   published: '2026-12-06',
   practise: 'lookalikes',
   related: ['TD', 'RO', 'AD', 'MD', 'ID', 'MC', 'PL', 'IE', 'CI', 'IT', 'NL', 'LU', 'RU', 'PY', 'HR', 'AU', 'NZ', 'SN', 'ML', 'GN', 'CM',
     'NO', 'IS', 'SK', 'SI', 'VE', 'CO', 'EC', 'QA', 'BH', 'HN', 'NI', 'SV', 'GT', 'CR'],
   body: ({ c, g, gd, news, flags }) => `
 <p class="lead">Most flags are easy to name once you have seen them a few times. The hard ones come in families:
-two, three or five flags built from the same colours in the same layout, usually for good historical reasons.
+two, three or five flags built from the same colors in the same layout, usually for good historical reasons.
 This guide works through the families that cause the most mix-ups and gives, for each one, the detail that
 settles it.</p>
 
@@ -22,13 +22,13 @@ inside it look deliberate, and they are easier to remember.</p>
 <h2>Four questions, in order</h2>
 <p>When two flags look identical, check their features in a fixed order, from the most reliable clue to the least.</p>
 <ol>
-<li><b>Which way do the bands run, and what colour is next to the pole?</b> Orientation and order are part of the
+<li><b>Which way do the bands run, and what color is next to the pole?</b> Orientation and order are part of the
 design and never vary between makers. The edge nearest the pole is called the hoist, and the far edge the fly.</li>
 <li><b>Is there an emblem, and where does it sit?</b> A coat of arms, a star or a disc is the commonest difference
 inside a family, and its position counts as much as its shape.</li>
 <li><b>What shape is the whole flag?</b> Proportions are written as height to width, so 1:2 is twice as long as it
 is tall. Shape is dependable on government buildings and in printed references, less so on souvenirs.</li>
-<li><b>What shade is each colour?</b> This is the weakest clue. Official shades exist, but flags are made by many
+<li><b>What shade is each color?</b> This is the weakest clue. Official shades exist, but flags are made by many
 manufacturers, faded by the sun and photographed under every kind of light. Rely on shade only when everything
 else is equal.</li>
 </ol>
@@ -39,16 +39,16 @@ ${flags(['TD', 'RO', 'AD', 'MD'])}
 <p>All four have vertical bands with blue at the hoist, yellow in the middle and red at the fly. The emblem
 question splits them in two straight away.</p>
 <p>Andorra and Moldova put a coat of arms on the yellow band. Andorra's is a shield in four quarters, including a
-bishop's mitre, red and yellow stripes and two cows, with a ribbon carrying the motto below. Moldova's is a golden
+bishop's miter, red and yellow stripes and two cows, with a ribbon carrying the motto below. Moldova's is a golden
 eagle holding a cross in its beak, with a red and blue shield on its breast. Shape helps too: Andorra's flag is
 7:10, with a middle band slightly wider than the outer two to make room for the shield, while Moldova's is a long
 1:2.</p>
 <p>${c('TD', 'Chad')} and ${c('RO', 'Romania')} are the hardest pair in the world. Both are plain, both are 2:3
 and both have bands of equal width. The single official difference is the blue: Chad specifies a deep indigo,
-Romania a lighter blue. The near-match is recent. Romania's tricolour carried a communist coat of arms until the
-revolution of 1989, when crowds cut the emblem out of their flags, and the plain tricolour has been the national
+Romania a lighter blue. The near-match is recent. Romania's tricolor carried a communist coat of arms until the
+revolution of 1989, when crowds cut the emblem out of their flags, and the plain tricolor has been the national
 flag ever since. Chad's flag dates from 1959.</p>
-<p>In practice, context does more than colour. At an African Union summit the plain tricolour is Chad's; at a
+<p>In practice, context does more than color. At an African Union summit the plain tricolor is Chad's; at a
 European football match it is Romania's. When the two hang side by side, the darker blue is Chad. And if the
 first band is black rather than blue, you are looking at ${c('BE', 'Belgium')}.</p>
 
@@ -58,7 +58,7 @@ ${flags(['ID', 'MC', 'PL', 'SG'])}
 half is on top. The ${c('CZ', 'Czech flag')} starts from the same white over red and adds a blue triangle at the hoist.</p>
 <p>${c('ID', 'Indonesia')} and ${c('MC', 'Monaco')} both put red over white with no emblem at all, so this pair
 goes to the third question. Indonesia's flag is 2:3. Monaco's is 4:5, close to square, and next to Indonesia's it
-looks noticeably taller. That is the whole difference. Monaco's red and white come from the colours of the
+looks noticeably taller. That is the whole difference. Monaco's red and white come from the colors of the
 Grimaldi family, its ruling house; Indonesia's flag, known at home simply as Merah Putih, red and white, was
 raised when the country declared independence in 1945.</p>
 <p>With shape the only clue, a cropped photo or a square icon makes the two impossible to separate. ${c('SG', 'Singapore')}
@@ -73,15 +73,15 @@ against 2:3.</p>
 reverse of an Irish flag on a pole looks exactly like the front of an Ivorian one. So before trusting the order,
 find the pole. On a wall or a printed page with no pole, the convention is that the hoist is on the viewer's left.</p>
 <p>${c('IT', 'Italy')} is the same layout with red instead of orange, green at the hoist and a 2:3 shape. A faded
-Italian flag can pass for Irish at a glance; the ratio settles it. ${c('MX', 'Mexico')} has Italy's colours in the
+Italian flag can pass for Irish at a glance; the ratio settles it. ${c('MX', 'Mexico')} has Italy's colors in the
 same order but adds its eagle on a cactus and a longer 4:7 shape.</p>
 
 <h2>Red, white and blue stripes: the Netherlands, Luxembourg, Russia, Paraguay and Croatia</h2>
 ${flags(['NL', 'LU', 'PY', 'HR', 'RU'])}
 <p>Three horizontal bands of red, white and blue, in that order from the top, belong to the
 ${c('NL', 'Netherlands')}, ${c('LU', 'Luxembourg')}, ${c('PY', 'Paraguay')} and ${c('HR', 'Croatia')}.
-${c('RU', 'Russia')} uses the same colours but starts with white, so the first question removes it.</p>
-<p>Paraguay and Croatia have emblems. Paraguay's is a round badge centred in the white band, and Paraguay is one of
+${c('RU', 'Russia')} uses the same colors but starts with white, so the first question removes it.</p>
+<p>Paraguay and Croatia have emblems. Paraguay's is a round badge centered in the white band, and Paraguay is one of
 very few countries whose flag differs on its two sides: the national arms appear on the front and the treasury
 seal, with a lion, on the back. Croatia's emblem is the red and white checkerboard shield under a crown of five
 small shields, large enough to overlap the red and blue bands.</p>
@@ -91,11 +91,11 @@ bottom band, think Luxembourg.</p>
 
 <h2>White, blue and red with a shield: Slovakia, Slovenia and Russia</h2>
 ${flags(['SK', 'SI', 'RU', 'RS'])}
-<p>White over blue over red is the order of the Russian tricolour, and ${c('SK', 'Slovakia')} and
-${c('SI', 'Slovenia')} use it too. All three belong to the Pan-Slavic colour family. ${c('RU', 'Russia')} is the
+<p>White over blue over red is the order of the Russian tricolor, and ${c('SK', 'Slovakia')} and
+${c('SI', 'Slovenia')} use it too. All three belong to the Pan-Slavic color family. ${c('RU', 'Russia')} is the
 plain one, so the emblem question is enough to find it.</p>
 <p>Slovakia and Slovenia are separated by where their shields sit. Slovakia's is large and placed in the hoist
-half, centred from top to bottom, so it overlaps all three bands; it shows a white double cross standing on three
+half, centered from top to bottom, so it overlaps all three bands; it shows a white double cross standing on three
 blue hills. Slovenia's is smaller and sits up in the corner by the pole, across the white and blue bands; it
 shows the white peak of Triglav, two wavy blue lines for water and three gold stars. A short way to remember it:
 Slovakia's shield is big and low, Slovenia's small and high. Their shapes differ as well, 2:3 for Slovakia and
@@ -117,23 +117,23 @@ them out of this pair at once.</p>
 
 <h2>Green, yellow and red: Senegal, Mali, Guinea and Cameroon</h2>
 ${flags(['SN', 'ML', 'GN', 'CM'])}
-<p>These four West and Central African flags are vertical tricolours in the Pan-African colours, all at 2:3,
+<p>These four West and Central African flags are vertical tricolors in the Pan-African colors, all at 2:3,
 adopted by former French territories around the time of independence.</p>
-<p>Say the colours aloud from the pole. Green, yellow, red is ${c('ML', 'Mali')} or ${c('SN', 'Senegal')}, and the
+<p>Say the colors aloud from the pole. Green, yellow, red is ${c('ML', 'Mali')} or ${c('SN', 'Senegal')}, and the
 emblem question settles it: Senegal has a green star in the middle of the yellow band, Mali has nothing.
-Red, yellow, green is ${c('GN', 'Guinea')}, Mali's colours in the opposite order. Green, red, yellow is
+Red, yellow, green is ${c('GN', 'Guinea')}, Mali's colors in the opposite order. Green, red, yellow is
 ${c('CM', 'Cameroon')}, the only one of the four with red in the middle, carrying a yellow star.</p>
 <p>Mali and Guinea are a mirror pair, so the warning about Ireland applies: from behind, Mali's flag reads
 red, yellow, green.</p>
 
-<h2>One cross, two colourings: Norway and Iceland</h2>
+<h2>One cross, two colorings: Norway and Iceland</h2>
 ${flags(['NO', 'IS', 'DK', 'SE', 'FI'])}
 <p>The Nordic cross, with its upright set towards the hoist, is shared by five countries. Three are easy:
 ${c('DK', 'Denmark')} is a white cross on red with no blue at all, ${c('SE', 'Sweden')} a yellow cross on blue, and
 ${c('FI', 'Finland')} a blue cross on white.</p>
-<p>${c('NO', 'Norway')} and ${c('IS', 'Iceland')} use the same three colours in swapped places. Norway's field is
+<p>${c('NO', 'Norway')} and ${c('IS', 'Iceland')} use the same three colors in swapped places. Norway's field is
 red, with a blue cross edged in white. Iceland's field is blue, with a red cross edged in white. Their proportions,
-8:11 and 18:25, are too close to help. The only question that matters is the colour of the field: red means
+8:11 and 18:25, are too close to help. The only question that matters is the color of the field: red means
 Norway, blue means Iceland.</p>
 
 <h2>Yellow, blue and red: Venezuela, Colombia and Ecuador</h2>
@@ -143,15 +143,15 @@ from Spain. The useful question here is not orientation or emblem but proportion
 <p>${c('VE', 'Venezuela')} has three bands of equal height and an arc of eight white stars in the blue. It had seven
 stars until 2006, so older photos and souvenirs show seven. ${c('CO', 'Colombia')} and ${c('EC', 'Ecuador')} give
 yellow the top half of the flag, with blue and red a quarter each. Colombia's civil flag stops there. Ecuador
-places its coat of arms in the centre, an oval showing Mount Chimborazo and a river with a steamship, topped by a
+places its coat of arms in the center, an oval showing Mount Chimborazo and a river with a steamship, topped by a
 condor with spread wings.</p>
 <p>So: equal bands mean Venezuela; a broad yellow band means Colombia or Ecuador; a condor means Ecuador.</p>
 
 <h2>Serrated edges: Qatar and Bahrain</h2>
 ${flags(['QA', 'BH'])}
-<p>Both have a white band at the hoist meeting a coloured field along a zigzag edge. They differ in three ways.</p>
+<p>Both have a white band at the hoist meeting a colored field along a zigzag edge. They differ in three ways.</p>
 <p>Count the points. ${c('BH', 'Bahrain')} has five white triangles pointing into the field; ${c('QA', 'Qatar')}
-has nine. Check the colour: Bahrain is a bright scarlet, Qatar a dark maroon. Check the shape: Bahrain's flag is
+has nine. Check the color: Bahrain is a bright scarlet, Qatar a dark maroon. Check the shape: Bahrain's flag is
 3:5, while Qatar's is 11:28, longer than any other national flag. Counting is the safest, since maroon can look red in sunlight.</p>
 
 <h2>Blue and white bands: Central America</h2>
@@ -159,7 +159,7 @@ ${flags(['HN', 'NI', 'SV', 'GT', 'CR'])}
 <p>Five countries keep the blue and white of the Federal Republic of Central America, the union they formed after
 independence from Spain. Two questions take most of them apart.</p>
 <p>First, orientation. ${c('GT', 'Guatemala')} is the only one with vertical bands, sky blue, white and sky blue,
-and a quetzal, the national bird, on its coat of arms. ${c('CR', 'Costa Rica')} is set apart by colour: it added
+and a quetzal, the national bird, on its coat of arms. ${c('CR', 'Costa Rica')} is set apart by color: it added
 a broad red stripe across the middle in 1848, so it reads blue, white, red, white, blue.</p>
 <p>The other three have horizontal bands of blue, white and blue. ${c('HN', 'Honduras')} has five blue stars in an
 X across the white band, one for each member of the old federation. ${c('NI', 'Nicaragua')} and
@@ -179,9 +179,9 @@ vertical with yellow in the middle, while Germany's are horizontal with red in t
 <li><b>${c('AT', 'Austria')} and ${c('LV', 'Latvia')}.</b> Red, white, red in horizontal bands. Austria's bands are
 equal and its red bright; Latvia's white band is half the height of each red one, and its red is a dark carmine.</li>
 <li><b>${c('TR', 'Turkey')} and ${c('TN', 'Tunisia')}.</b> A crescent and star on red. On Turkey's flag they are
-white and sit on the field, shifted towards the pole; on Tunisia's they are red, inside a white disc in the centre.</li>
+white and sit on the field, shifted towards the pole; on Tunisia's they are red, inside a white disc in the center.</li>
 <li><b>${c('JP', 'Japan')}, ${c('BD', 'Bangladesh')} and ${c('PW', 'Palau')}.</b> A disc on a plain field: red on
-white for Japan, red on green for Bangladesh, yellow on light blue for Palau. Japan's disc is centred; the other
+white for Japan, red on green for Bangladesh, yellow on light blue for Palau. Japan's disc is centered; the other
 two are set slightly towards the hoist.</li>
 <li><b>The ${c('US', 'United States')}, ${c('LR', 'Liberia')} and ${c('MY', 'Malaysia')}.</b> Count the stripes:
 thirteen, eleven and fourteen. Liberia has a single white star in its canton, and Malaysia a yellow crescent and
@@ -193,7 +193,7 @@ from the top is Lithuania; red, yellow, green is Bolivia; red, gold, green with 
 <h2>Making it stick</h2>
 <p>Recognition comes from seeing lookalikes side by side many times, and a few of Globalio's games are built for it. In ${g('lookalikes')} you get a country's name and four flags, and every wrong option is a real lookalike of the
 answer, so each round comes down to a band order, a star or a shade. The ${g('reversequiz')} works the same way
-over ten questions, filling its wrong options with lookalikes and neighbours where it can. ${g('flags')}, the
+over ten questions, filling its wrong options with lookalikes and neighbors where it can. ${g('flags')}, the
 main study mode, draws its wrong answers from each flag's most confusable partners and shows a note on how to tell
 them apart whenever you slip. For the smallest details, ${g('spoterror')} and ${g('forgery')} doctor real flags
 and ask you to catch the change.</p>

@@ -20,9 +20,9 @@ interface Props { onBack: () => void }
 const STAGES = [
   { filter: "grayscale(1) brightness(0.04)",   label: msg("Barely visible"), pts: 1000 },
   { filter: "grayscale(1) brightness(0.12)",   label: msg("Very dark"),      pts: 800  },
-  { filter: "grayscale(1) brightness(0.30)",   label: msg("Dark grey"),      pts: 600  },
-  { filter: "grayscale(0.7) brightness(0.55)", label: msg("Grey"),           pts: 400  },
-  { filter: "grayscale(0.3) brightness(0.82)", label: msg("Faint colour"),   pts: 200  },
+  { filter: "grayscale(1) brightness(0.30)",   label: msg("Dark gray"),      pts: 600  },
+  { filter: "grayscale(0.7) brightness(0.55)", label: msg("Gray"),           pts: 400  },
+  { filter: "grayscale(0.3) brightness(0.82)", label: msg("Faint color"),   pts: 200  },
 ]
 
 const ROUNDS = 5

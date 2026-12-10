@@ -61,7 +61,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "pride-ace", name: "Asexual Pride Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Asexual_Pride_Flag.svg"),
-    note: "Created by the AVEN community in 2010: black for asexuality, grey for the grey-area, white for allies and partners, and purple for community.",
+    note: "Created by the AVEN community in 2010: black for asexuality, gray for the gray-area, white for allies and partners, and purple for community.",
   },
   {
     id: "pride-nb", name: "Non-Binary Pride Flag", category: "Pride & LGBTQ+",
@@ -121,12 +121,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "aromantic", name: "Aromantic Pride Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Aromantic_Pride_Flag.svg"),
-    note: "For those who experience little or no romantic attraction. The 2014 design uses dark and light green, white, grey, and black stripes.",
+    note: "For those who experience little or no romantic attraction. The 2014 design uses dark and light green, white, gray, and black stripes.",
   },
   {
     id: "demisexual", name: "Demisexual Pride Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Demisexual_Pride_Flag.svg"),
-    note: "For attraction that forms only after a deep emotional bond: a black hoist triangle, white and grey halves, and a purple central stripe.",
+    note: "For attraction that forms only after a deep emotional bond: a black hoist triangle, white and gray halves, and a purple central stripe.",
   },
   {
     id: "demiromantic", name: "Demiromantic Pride Flag", category: "Pride & LGBTQ+",
@@ -136,7 +136,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "graysexual", name: "Graysexual Pride Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Grey_asexuality_flag.svg"),
-    note: "For the spectrum between asexual and allosexual — attraction felt rarely or only under specific conditions. Purple-grey-white-grey-purple stripes.",
+    note: "For the spectrum between asexual and allosexual — attraction felt rarely or only under specific conditions. Purple-gray-white-gray-purple stripes.",
   },
   {
     id: "abrosexual", name: "Abrosexual Pride Flag", category: "Pride & LGBTQ+",
@@ -156,7 +156,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "agender", name: "Agender Pride Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Agender_pride_flag.svg"),
-    note: "A symmetrical seven-stripe flag (2014) for the absence of gender: black and white for no gender, grey for partial, and green for non-binary.",
+    note: "A symmetrical seven-stripe flag (2014) for the absence of gender: black and white for no gender, gray for partial, and green for non-binary.",
   },
   {
     id: "bigender", name: "Bigender Pride Flag", category: "Pride & LGBTQ+",
@@ -243,7 +243,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "red-cross", name: "Red Cross", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_the_Red_Cross.svg"),
-    note: "A red cross on white, made by reversing the colours of the Swiss flag and adopted at the first Geneva Convention in 1864. It is protected as a sign of medical neutrality.",
+    note: "A red cross on white, made by reversing the colors of the Swiss flag and adopted at the first Geneva Convention in 1864. It is protected as a sign of medical neutrality.",
   },
   {
     id: "red-crescent", name: "Red Crescent", category: "Civic & Ideological",
@@ -265,7 +265,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "pan-slavic", name: "Pan-Slavic Flag", category: "Pan-National & Ethnic",
     flagUrl: fp("Pan-Slavic_flag.svg"),
-    note: "Defined at the 1848 Prague Slavic Congress from the colours of the Russian flag. Its blue, white and red appear in the flags of Slovakia, Slovenia, Croatia, Czechia and other Slavic nations.",
+    note: "Defined at the 1848 Prague Slavic Congress from the colors of the Russian flag. Its blue, white and red appear in the flags of Slovakia, Slovenia, Croatia, Czechia and other Slavic nations.",
   },
   {
     id: "pan-african", name: "Pan-African Flag (UNIA)", category: "Pan-National & Ethnic",
@@ -312,7 +312,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "mapuche", name: "Mapuche Flag (Wenüfoye)", category: "Indigenous Peoples",
     flagUrl: fp("Flag_of_the_Mapuches_(1992).svg"),
-    note: "The Wenufoye, adopted in 1992 by the Mapuche organisation Aukiñ Wallmapu Ngulam: blue, green and red bands with stepped white borders, centred on a kultrun (ceremonial drum). The Mapuche live in Chile and Argentina.",
+    note: "The Wenufoye, adopted in 1992 by the Mapuche organization Aukiñ Wallmapu Ngulam: blue, green and red bands with stepped white borders, centered on a kultrun (ceremonial drum). The Mapuche live in Chile and Argentina.",
   },
   {
     id: "maori", name: "Māori Flag (Tino Rangatiratanga)", category: "Indigenous Peoples",
@@ -389,7 +389,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "trnc", name: "Northern Cyprus (TRNC)", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_the_Turkish_Republic_of_Northern_Cyprus.svg"),
-    note: "An inverted-colour Turkish flag with two red stripes, flown by the self-declared state in the north of Cyprus, which only Turkey recognizes.",
+    note: "An inverted-color Turkish flag with two red stripes, flown by the self-declared state in the north of Cyprus, which only Turkey recognizes.",
   },
   {
     id: "east-turkestan", name: "East Turkestan (Kökbayraq)", category: "Separatist & Autonomous",
@@ -409,7 +409,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "kanaky", name: "Kanaky (FLNKS)", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_FLNKS.svg"),
-    note: "The Kanak independence flag of New Caledonia, with a yellow sun bearing a flèche faîtière roof-spear. Since 2010 most communes fly it alongside the French tricolour.",
+    note: "The Kanak independence flag of New Caledonia, with a yellow sun bearing a flèche faîtière roof-spear. Since 2010 most communes fly it alongside the French tricolor.",
   },
   {
     id: "azawad", name: "Azawad", category: "Separatist & Autonomous",
@@ -501,7 +501,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "atlantium", name: "Empire of Atlantium", category: "Micronations",
     flagUrl: fp("Bandera_d%27Atlantium.svg"),
-    note: "An Australian micronation founded by three Sydney teenagers in 1981, with a mostly online citizenry from over 100 countries. Its flag is a sky-blue, yellow and orange tricolour.",
+    note: "An Australian micronation founded by three Sydney teenagers in 1981, with a mostly online citizenry from over 100 countries. Its flag is a sky-blue, yellow and orange tricolor.",
   },
   {
     id: "glacier-republic", name: "Glacier Republic", category: "Micronations",
@@ -529,7 +529,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "ics-delta", name: "Delta (D)", category: "Maritime & Signal",
     flagUrl: fp("ICS_Delta.svg"),
-    note: "Yellow-blue-yellow. Alone: 'Keep clear of me; I am manoeuvring with difficulty.'",
+    note: "Yellow-blue-yellow. Alone: 'Keep clear of me; I am maneuvering with difficulty.'",
   },
   {
     id: "ics-echo", name: "Echo (E)", category: "Maritime & Signal",
@@ -678,12 +678,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "sadr", name: "Western Sahara (SADR)", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_the_Sahrawi_Arab_Democratic_Republic.svg"),
-    note: "Flag of the Sahrawi Arab Democratic Republic, claimed by the Polisario Front over Western Sahara — a pan-Arab tricolour with a red star and crescent.",
+    note: "Flag of the Sahrawi Arab Democratic Republic, claimed by the Polisario Front over Western Sahara — a pan-Arab tricolor with a red star and crescent.",
   },
   {
     id: "artsakh", name: "Artsakh (Nagorno-Karabakh)", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Artsakh.svg"),
-    note: "The Armenian tricolour with a white stepped pattern at the fly, used by the self-declared Republic of Artsakh until its dissolution in 2024.",
+    note: "The Armenian tricolor with a white stepped pattern at the fly, used by the self-declared Republic of Artsakh until its dissolution in 2024.",
   },
   {
     id: "corsica", name: "Corsica (Moor's Head)", category: "Separatist & Autonomous",
@@ -718,7 +718,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "rojava", name: "Rojava (North & East Syria)", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Rojava.svg"),
-    note: "The yellow-red-green tricolour of TEV-DEM, widely flown in Rojava, the Kurdish-led autonomous region of north-east Syria (2012 to 2026), which was fully integrated into the Syrian state in August 2026.",
+    note: "The yellow-red-green tricolor of TEV-DEM, widely flown in Rojava, the Kurdish-led autonomous region of north-east Syria (2012 to 2026), which was fully integrated into the Syrian state in August 2026.",
   },
 
   // ── More Micronations ────────────────────────────────────────────────────
@@ -735,7 +735,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "uzupis", name: "Republic of Užupis", category: "Micronations",
     flagUrl: fp("Flag_of_Užupis.svg"),
-    note: "A bohemian artists' 'republic' in a Vilnius neighbourhood, declared on 1 April 1997. Its flag shows an open palm with a hole in it, said to stand for openness and for a place no one can own; the palm changes colour with the seasons.",
+    note: "A bohemian artists' 'republic' in a Vilnius neighborhood, declared on 1 April 1997. Its flag shows an open palm with a hole in it, said to stand for openness and for a place no one can own; the palm changes color with the seasons.",
   },
 
   // ── More Pan-National & Ethnic ───────────────────────────────────────────
@@ -759,7 +759,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "cusco-inca", name: "Cusco / Inca Rainbow", category: "Indigenous Peoples",
     flagUrl: fp("Flag_of_Cusco.svg"),
-    note: "Cusco's seven-colour rainbow flag, introduced in 1973 and made the city's emblem in 1978, widely used as a symbol of Andean and Inca (Tawantinsuyu) identity. Since 2021 it carries the golden Sol de Echenique.",
+    note: "Cusco's seven-color rainbow flag, introduced in 1973 and made the city's emblem in 1978, widely used as a symbol of Andean and Inca (Tawantinsuyu) identity. Since 2021 it carries the golden Sol de Echenique.",
   },
 
   // ── More Separatist & Autonomous ─────────────────────────────────────────
@@ -806,14 +806,14 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "republika-srpska", name: "Republika Srpska", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Republika_Srpska.svg"),
-    note: "A red-blue-white Serbian tricolour — flag of the Serb-majority autonomous entity within Bosnia and Herzegovina.",
+    note: "A red-blue-white Serbian tricolor — flag of the Serb-majority autonomous entity within Bosnia and Herzegovina.",
   },
 
   // ── International & ideological (Civic & Ideological) ─────────────────────
   {
     id: "united-nations", name: "United Nations", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_the_United_Nations.svg"),
-    note: "A world map centred on the North Pole, wrapped in olive branches of peace, on UN blue. The emblem was adopted in 1946 and the flag in 1947.",
+    note: "A world map centered on the North Pole, wrapped in olive branches of peace, on UN blue. The emblem was adopted in 1946 and the flag in 1947.",
   },
   {
     id: "flag-of-europe", name: "Flag of Europe", category: "Civic & Ideological",
@@ -823,7 +823,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "olympic", name: "Olympic Movement", category: "Civic & Ideological",
     flagUrl: fp("Olympic_flag.svg"),
-    note: "Five interlocking rings for the five inhabited continents. Pierre de Coubertin designed them in 1913 (the flag was first shown in 1914), choosing six colours, the white field included, so that every national flag of the day had at least one.",
+    note: "Five interlocking rings for the five inhabited continents. Pierre de Coubertin designed them in 1913 (the flag was first shown in 1914), choosing six colors, the white field included, so that every national flag of the day had at least one.",
   },
   {
     id: "commonwealth", name: "Commonwealth of Nations", category: "Civic & Ideological",
@@ -853,7 +853,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "buddhist", name: "Buddhist Flag", category: "Civic & Ideological",
     flagUrl: fp("Buddhist_flag.svg"),
-    note: "Five vertical colour bands plus a sixth combined band, designed in 1885 to represent the aura of the Buddha; now flown by Buddhists worldwide.",
+    note: "Five vertical color bands plus a sixth combined band, designed in 1885 to represent the aura of the Buddha; now flown by Buddhists worldwide.",
   },
   {
     id: "christian", name: "Christian Flag", category: "Civic & Ideological",
@@ -883,7 +883,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "unesco", name: "UNESCO", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_UNESCO.svg"),
-    note: "A stylised temple façade on blue — the UN's education, science and culture agency, keeper of the World Heritage list.",
+    note: "A stylized temple façade on blue — the UN's education, science and culture agency, keeper of the World Heritage list.",
   },
   {
     id: "oas", name: "Organization of American States", category: "Civic & Ideological",
@@ -893,7 +893,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "oic", name: "Organisation of Islamic Cooperation", category: "Civic & Ideological",
     flagUrl: fp("Flag_of_the_Organisation_of_Islamic_Cooperation.svg"),
-    note: "A green crescent around a globe with the Kaaba at its centre, on white: since 2011 the flag of the 57-member bloc that calls itself the collective voice of the Muslim world.",
+    note: "A green crescent around a globe with the Kaaba at its center, on white: since 2011 the flag of the 57-member bloc that calls itself the collective voice of the Muslim world.",
   },
   {
     id: "scouts", name: "World Scout Movement", category: "Civic & Ideological",
@@ -960,7 +960,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "bangsamoro", name: "Bangsamoro", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Bangsamoro.svg"),
-    note: "A green-white-red tricolour with a yellow crescent and seven-pointed star and a white kris (sword): adopted in 2019 for the Bangsamoro autonomous region of the southern Philippines.",
+    note: "A green-white-red tricolor with a yellow crescent and seven-pointed star and a white kris (sword): adopted in 2019 for the Bangsamoro autonomous region of the southern Philippines.",
   },
   {
     id: "shan", name: "Shan State", category: "Separatist & Autonomous",
@@ -982,12 +982,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "muscogee", name: "Muscogee (Creek) Nation", category: "Indigenous Peoples",
     flagUrl: fp("Flag_of_the_Muscogee_Nation.svg"),
-    note: "A golden field bearing a sheaf of wheat and a ceremonial plough — flag of the Muscogee (Creek) Nation.",
+    note: "A golden field bearing a sheaf of wheat and a ceremonial plow — flag of the Muscogee (Creek) Nation.",
   },
   {
     id: "seminole", name: "Seminole Tribe of Florida", category: "Indigenous Peoples",
     flagUrl: fp("Flag_of_the_Seminole_Tribe_of_Florida.svg"),
-    note: "Bands of the four sacred colours with a chickee, fire and figures — flag of the Florida Seminole, the 'Unconquered' people.",
+    note: "Bands of the four sacred colors with a chickee, fire and figures — flag of the Florida Seminole, the 'Unconquered' people.",
   },
   {
     id: "comanche", name: "Comanche Nation", category: "Indigenous Peoples",
@@ -1053,7 +1053,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "jammu-kashmir", name: "Jammu & Kashmir (1952–2019)", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Jammu_and_Kashmir_(1952–2019).svg"),
-    note: "A red field with a plough and three white stripes — the former state flag of Indian-administered Jammu & Kashmir, abolished in 2019.",
+    note: "A red field with a plow and three white stripes — the former state flag of Indian-administered Jammu & Kashmir, abolished in 2019.",
   },
   {
     id: "kawthoolei", name: "Karen (Kawthoolei)", category: "Separatist & Autonomous",
@@ -1190,7 +1190,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "anarcho-syndicalism", name: "Anarcho-Syndicalism", category: "Civic & Ideological",
     flagUrl: fp("Anarcho-syndicalism_flag.svg"),
-    note: "A diagonally split red-and-black flag — red for the labour movement, black for anarchism.",
+    note: "A diagonally split red-and-black flag — red for the labor movement, black for anarchism.",
   },
   {
     id: "unicef", name: "UNICEF", category: "Civic & Ideological",
@@ -1222,7 +1222,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "pride-bear", name: "Bear Brotherhood Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Bear_Brotherhood_flag.svg"),
-    note: "Craig Byrnes's 1995 International Bear Brotherhood flag: seven stripes from dark brown through tan, white and grey to black, with a bear paw, for the 'bear' community of gay culture.",
+    note: "Craig Byrnes's 1995 International Bear Brotherhood flag: seven stripes from dark brown through tan, white and gray to black, with a bear paw, for the 'bear' community of gay culture.",
   },
   {
     id: "pride-rubber", name: "Rubber Pride Flag", category: "Pride & LGBTQ+",
@@ -1232,12 +1232,12 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "pride-demiboy", name: "Demiboy Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Demiboy_Flag.svg"),
-    note: "Grey, blue and white stripes for someone who partially, but not wholly, identifies as a boy or man.",
+    note: "Gray, blue and white stripes for someone who partially, but not wholly, identifies as a boy or man.",
   },
   {
     id: "pride-demigirl", name: "Demigirl Flag", category: "Pride & LGBTQ+",
     flagUrl: fp("Demigirl_Flag.svg"),
-    note: "Grey, pink and white stripes for someone who partially identifies as a girl or woman.",
+    note: "Gray, pink and white stripes for someone who partially identifies as a girl or woman.",
   },
   {
     id: "pride-maverique", name: "Maverique Flag", category: "Pride & LGBTQ+",
@@ -1429,7 +1429,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "acadia", name: "Acadia", category: "Separatist & Autonomous",
     flagUrl: fp("Flag_of_Acadia.svg"),
-    note: "The French tricolour with a gold star, flag of the Acadian people of Atlantic Canada.",
+    note: "The French tricolor with a gold star, flag of the Acadian people of Atlantic Canada.",
   },
 
   // ── Micronations (batch 2) ────────────────────────────────────────────────
@@ -1570,7 +1570,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "nova-roma", name: "Nova Roma", category: "Micronations",
     flagUrl: fp("Nova_Roma_Flag.svg"),
-    note: "An organisation reviving classical Roman religion, culture and coinage, often counted among the world's micronations.",
+    note: "An organization reviving classical Roman religion, culture and coinage, often counted among the world's micronations.",
   },
   {
     id: "vikesland", name: "Kingdom of Vikesland", category: "Micronations",
@@ -1585,7 +1585,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "aramoana", name: "Independent State of Aramoana", category: "Micronations",
     flagUrl: fp("Flag_of_Aramoana.svg"),
-    note: "A small New Zealand community that declared independence in 1980 to protest a planned aluminium smelter on nearby land.",
+    note: "A small New Zealand community that declared independence in 1980 to protest a planned aluminum smelter on nearby land.",
   },
   {
     id: "new-atlantis", name: "New Atlantis", category: "Micronations",
@@ -1680,17 +1680,17 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
   {
     id: "happy-human", name: "Humanism (Happy Human)", category: "Civic & Ideological",
     flagUrl: fp("Happy_Human.svg"),
-    note: "A stylised figure with arms raised — the international icon of secular humanism.",
+    note: "A stylized figure with arms raised — the international icon of secular humanism.",
   },
   {
     id: "extinction-rebellion", name: "Extinction Rebellion", category: "Civic & Ideological",
     flagUrl: fp("Extinction_Symbol.svg"),
-    note: "An hourglass inside a circle — the emblem of the climate-action movement, signalling time running out.",
+    note: "An hourglass inside a circle — the emblem of the climate-action movement, signaling time running out.",
   },
   {
     id: "red-flag", name: "Red Flag (Socialism)", category: "Civic & Ideological",
     flagUrl: fp("Red_flag.svg"),
-    note: "The plain red banner — a universal symbol of socialism and the labour movement since the 19th century.",
+    note: "The plain red banner — a universal symbol of socialism and the labor movement since the 19th century.",
   },
 
   // ════════════════════════════════════════════════════════════════════════════
@@ -1704,7 +1704,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "Blue with gold sun and silver moon — the Hungarian-speaking Székely people of Transylvania, Romania." },
   { id: "kashubia", name: "Kashubians", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_Kashubia.svg"),
-    note: "Black and gold, the colours of the Kashubian griffin: the flag of the Kashubs, a West Slavic people of northern Poland." },
+    note: "Black and gold, the colors of the Kashubian griffin: the flag of the Kashubs, a West Slavic people of northern Poland." },
   { id: "rusyn", name: "Rusyns (Carpatho-Ruthenia)", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_Carpatho-Ukraine.svg"),
     note: "An East Slavic people of the Carpathians spread across Ukraine, Slovakia and Poland." },
@@ -1713,7 +1713,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "A yellow-and-blue banner for the Silesian people of southern Poland and Czechia." },
   { id: "moravia", name: "Moravia", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_Moravia.svg"),
-    note: "Yellow over red, a bicolour often flown for Moravia, the historic land of the eastern Czech Republic. Its coat of arms is a red-and-white chequered eagle on blue." },
+    note: "Yellow over red, a bicolor often flown for Moravia, the historic land of the eastern Czech Republic. Its coat of arms is a red-and-white checkered eagle on blue." },
   { id: "aromanians", name: "Aromanians", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_the_Aromanians.svg"),
     note: "A Latin-speaking people scattered across Greece, Albania, North Macedonia and Romania." },
@@ -1722,7 +1722,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "A green field with the white Camunian rose — the Lombard region and its identity in northern Italy." },
   { id: "tyrol", name: "Tyrol", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_Tirol.svg"),
-    note: "White over red, the colours of the Tyrolean eagle: the flag of Austria's state of Tyrol, a region whose southern part is now in Italy." },
+    note: "White over red, the colors of the Tyrolean eagle: the flag of Austria's state of Tyrol, a region whose southern part is now in Italy." },
   { id: "aragon", name: "Aragon", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_Aragon.svg"),
     note: "Four red bars on gold with the Aragonese coat of arms: the historic kingdom and region of north-east Spain." },
@@ -1746,7 +1746,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "An Aramaic-speaking Christian people of Iraq, related to the Assyrians." },
   { id: "samaritan", name: "Samaritans", category: "Pan-National & Ethnic", tier: 4,
     flagUrl: fp("Samaritan_flag.svg"),
-    note: "One of the world's smallest ethno-religious groups, centred on Mount Gerizim near Nablus." },
+    note: "One of the world's smallest ethno-religious groups, centered on Mount Gerizim near Nablus." },
   { id: "ashanti", name: "Ashanti", category: "Pan-National & Ethnic", tier: 3,
     flagUrl: fp("Flag_of_Ashanti.svg"),
     note: "Yellow, black and green bands with the Golden Stool: the Akan Ashanti people and kingdom of central Ghana." },
@@ -1986,7 +1986,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "A Finno-Ugric people and republic of north-eastern European Russia." },
   { id: "ingushetia", name: "Ingushetia", category: "Separatist & Autonomous", tier: 4,
     flagUrl: fp("Flag_of_Ingushetia.svg"),
-    note: "A Caucasus republic of the Ingush people, neighbours of the Chechens." },
+    note: "A Caucasus republic of the Ingush people, neighbors of the Chechens." },
   { id: "adygea", name: "Adygea", category: "Separatist & Autonomous", tier: 4,
     flagUrl: fp("Flag_of_Adygea.svg"),
     note: "A Circassian (Adyghe) republic of the North Caucasus — twelve stars and three arrows." },
@@ -2013,7 +2013,7 @@ const RAW_IDENTITY_FLAGS: IdentityFlag[] = [
     note: "Two gold leopards on red — the historic duchy of northern France." },
   { id: "franconia", name: "Franconia", category: "Separatist & Autonomous", tier: 4,
     flagUrl: fp("Flag_of_Franconia.svg"),
-    note: "Red over white, the colours of the 'Franconian Rake' (often shown in the middle): the region of northern Bavaria, Germany." },
+    note: "Red over white, the colors of the 'Franconian Rake' (often shown in the middle): the region of northern Bavaria, Germany." },
   { id: "istria", name: "Istria", category: "Separatist & Autonomous", tier: 4,
     flagUrl: fp("Flag_of_Istria.svg"),
     note: "A golden goat on blue — the multi-ethnic peninsula split between Croatia, Slovenia and Italy." },

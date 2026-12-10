@@ -35,7 +35,7 @@ const ACC = ACCENT.play
 const PAGE = 30   // results shown before "Show more"
 
 type Step = 0 | 1 | 2 | 3 | 4
-const STEPS = [msg("Kind"), msg("Shape"), msg("Colours"), msg("Details"), msg("Matches")] as const
+const STEPS = [msg("Kind"), msg("Shape"), msg("Colors"), msg("Details"), msg("Matches")] as const
 const LAST = 4
 
 // Lucide has no fleur-de-lis: one drawn the same way (24 grid, round 1.6 stroke).
@@ -195,8 +195,8 @@ export default function FlagIdentifierScreen({ onBack }: { onBack: () => void })
           )}
 
           {step === 2 && (
-            <Question eyebrow={t("Step 3 of 4")} title={t("What colours was it?")}
-              hint={t("Tap every colour you remember. A close shade still counts as close.")}
+            <Question eyebrow={t("Step 3 of 4")} title={t("What colors was it?")}
+              hint={t("Tap every color you remember. A close shade still counts as close.")}
               onReset={answered ? reset : undefined}>
               <Grid>
                 {COLOURS.map(c => {
@@ -216,7 +216,7 @@ export default function FlagIdentifierScreen({ onBack }: { onBack: () => void })
 
           {step === 3 && (
             <Question eyebrow={t("Step 4 of 4")} title={t("What else was on it?")}
-              hint={t("Stars, a sun, a coat of arms… Tap all you remember, or None if it was only colours and shapes.")}
+              hint={t("Stars, a sun, a coat of arms… Tap all you remember, or None if it was only colors and shapes.")}
               onReset={answered ? reset : undefined}>
               <Grid>
                 {DETAILS.map(d => {
@@ -387,7 +387,7 @@ function Results({ s, ranked, exact, close, others, answered, countLine, open, s
   const summary: { step: Step; title: string; value: string }[] = [
     { step: 0, title: t("Kind"), value: kind ? t(kind.label) : unsure },
     { step: 1, title: t("Shape"), value: s.layouts.length ? label(s.layouts, LAYOUTS) : unsure },
-    { step: 2, title: t("Colours"), value: s.colors.length ? label(s.colors, COLOURS) : unsure },
+    { step: 2, title: t("Colors"), value: s.colors.length ? label(s.colors, COLOURS) : unsure },
     { step: 3, title: t("Details"), value: s.noDetails ? t("None") : s.details.length ? label(s.details, DETAILS) : unsure },
   ]
   // Nothing of that kind fits closely: show its nearest few anyway, so there is always somewhere to look.

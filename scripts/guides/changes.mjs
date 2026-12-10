@@ -26,10 +26,10 @@ the corner and a colonial badge on the fly. Independence called for something th
 <p>When the Gold Coast became ${c('GH', 'Ghana')} on 6 March 1957, its blue ensign gave way to red, gold and green with
 a black star, designed by Theodosia Okoh. Burma, today ${c('MM', 'Myanmar')}, became independent on 4 January 1948
 with a red flag carrying a blue canton and white stars. Around 1960 dozens of African countries raised their first
-flags within a few years of each other, many of them in the Pan-African colours, so a single decade produced a
+flags within a few years of each other, many of them in the Pan-African colors, so a single decade produced a
 large share of the flags in use today.</p>
 <p>Independence flags often carry a story about the struggle that won it. Kenya's flag places a Maasai shield and
-spears at its centre for the defence of freedom; Mozambique's still shows a rifle, a choice that some
+spears at its center for the defense of freedom; Mozambique's still shows a rifle, a choice that some
 Mozambicans now question.</p>
 
 <h2>Revolution and regime change</h2>
@@ -39,24 +39,24 @@ falls often takes its flag with it.</p>
 <p>${c('LY', 'Libya')} shows a full cycle. At independence in 1951 the kingdom of Idris I adopted red, black and green
 bands with a white crescent and star, drawn from the banner of the Senussi order. After Muammar Gaddafi overthrew the
 monarchy in 1969, Libya went through several flags, including one with a golden hawk, and from 1977 used a plain
-green field, the only national flag of a single colour. During the uprising of 2011 the opposition raised the
+green field, the only national flag of a single color. During the uprising of 2011 the opposition raised the
 independence flag again, first in Benghazi, and after Gaddafi's fall it became the national flag once more.</p>
-<p>${c('RU', 'Russia')} followed a similar arc. Its white, blue and red tricolour gave way after the revolution of 1917
+<p>${c('RU', 'Russia')} followed a similar arc. Its white, blue and red tricolor gave way after the revolution of 1917
 to the ${hist('soviet-union', 'red flag of the Soviet Union')}, then returned in August 1991, after a failed coup
 attempt against the Soviet government. ${c('GH', 'Ghana')} offers a smaller example: between 1964 and 1966 its middle
-band was white, the colour of Kwame Nkrumah's ruling party, and the gold returned after he was overthrown.</p>
+band was white, the color of Kwame Nkrumah's ruling party, and the gold returned after he was overthrown.</p>
 <p>${c('IQ', 'Iraq')} changed its flag in steps rather than all at once. It adopted red, white and black with three
 green stars in 1963, added the words Allahu Akbar in 1991, and removed the stars in 2008, a change meant to separate
 the flag from the Ba'ath Party, which had ruled under Saddam Hussein.</p>
 
 <h2>When two flags are in use</h2>
-${flags([{ code: 'AF', year: 2004, label: 'Afghanistan, 2004–2021 tricolour' }, { code: 'AF', year: 2021, label: 'Afghanistan, Taliban flag since 2021' }, { code: 'SY', year: 1980, label: 'Syria, 1980–2024' }, 'SY'])}
+${flags([{ code: 'AF', year: 2004, label: 'Afghanistan, 2004–2021 tricolor' }, { code: 'AF', year: 2021, label: 'Afghanistan, Taliban flag since 2021' }, { code: 'SY', year: 1980, label: 'Syria, 1980–2024' }, 'SY'])}
 <p>Sometimes a change is not accepted by everyone, and two flags are flown at once. ${c('AF', 'Afghanistan')} changed its
 flag with almost every change of government in the 20th century, under the monarchy, the republic of 1973, the
 communist governments after 1978, the mujahideen government of the 1990s and the first Taliban government. From
-2004 the black, red and green tricolour with a white emblem was the flag of the Islamic Republic. Since the Taliban
+2004 the black, red and green tricolor with a white emblem was the flag of the Islamic Republic. Since the Taliban
 returned to power in August 2021, their white flag with the Shahada written in black has flown inside the country.
-The tricolour is still widely flown by Afghans abroad, and it is still used at the United Nations and at the
+The tricolor is still widely flown by Afghans abroad, and it is still used at the United Nations and at the
 Olympic Games. Globalio shows both, because both are in use.</p>
 <p>${c('SY', 'Syria')} went through a similar division and then a resolution. From 1980 its flag was red, white and black
 with two green stars. When the uprising began in 2011, the opposition revived the green, white and black flag with
@@ -68,12 +68,12 @@ national flag (${news('syria-2025', 'the details are in Flag News')}).</p>
 ${flags([{ code: 'RW', year: 1961, label: 'Rwanda, 1961–2001' }, 'RW', 'ZA'])}
 <p>A few flags have been changed not because a regime fell but because a society decided its old symbol could no
 longer represent everyone.</p>
-<p>From 1928 to 1994 ${c('ZA', 'South Africa')} flew an orange, white and blue flag with three small flags in the centre,
+<p>From 1928 to 1994 ${c('ZA', 'South Africa')} flew an orange, white and blue flag with three small flags in the center,
 associated with the apartheid era. As the country prepared for its first democratic elections, a public competition
 failed to produce a suitable design, and the State Herald, Frederick Brownell, designed a new flag in a few weeks. It
 was first raised on 27 April 1994, the day of the elections, now marked as Freedom Day. It was intended as an interim
 flag, but it proved popular and became permanent under the constitution of 1996.</p>
-<p>${c('RW', 'Rwanda')} became independent in 1962 with a red, yellow and green tricolour marked with a black R, which
+<p>${c('RW', 'Rwanda')} became independent in 1962 with a red, yellow and green tricolor marked with a black R, which
 told it apart from Guinea's. After the genocide against the Tutsi in 1994, the government decided that the flag of
 the regime that had carried out the killings could no longer serve as a national symbol. A new flag, designed by
 Alphonse Kirimobenecyo, was adopted on 25 October 2001, along with a new anthem and coat of arms. It deliberately
@@ -84,7 +84,7 @@ ${flags([{ code: 'MM', year: 1974, label: 'Burma, 1974–2010' }, 'MM'])}
 <p>Some changes come with a rewrite of the state's basic law. ${c('MM', 'Myanmar')}'s first flag was redesigned in 1974,
 under the socialist government of Ne Win, with a cogwheel and rice in the canton surrounded by fourteen stars. The
 constitution approved in 2008, drawn up under the then military government, provided for a new flag. The yellow,
-green and red tricolour with a large white star was raised on 21 October 2010, shortly before elections, and the
+green and red tricolor with a large white star was raised on 21 October 2010, shortly before elections, and the
 old flags were lowered and retired. It has remained the official flag through the civilian-led government that
 followed the 2015 elections and the military's seizure of power in 2021.</p>
 
@@ -94,12 +94,12 @@ ${flags([{ code: 'DE', year: 1949, label: 'West Germany, 1949–1990' }, { hist:
 it kept the plain black, red and gold of West Germany; ${hist('east-germany', 'East Germany')}'s flag had the same
 bands with a hammer and compass emblem, which disappeared with the state. ${c('YE', 'Yemen')} took the opposite
 approach at its unification in 1990: North Yemen had used red, white and black with a green star, South Yemen the
-same colours with a blue triangle and a red star, and the united republic dropped both emblems and kept only the
+same colors with a blue triangle and a red star, and the united republic dropped both emblems and kept only the
 shared bands. The ${hist('uar', 'United Arab Republic')} of Egypt and Syria, from 1958 to 1961, gave both countries
 a flag with two green stars, one for each partner.</p>
 <p>Break-ups can be quieter. When ${hist('czechoslovakia', 'Czechoslovakia')} divided at the start of 1993, the
 ${c('CZ', 'Czech Republic')} kept the Czechoslovak flag with its blue triangle, while ${c('SK', 'Slovakia')} adopted its own
-white, blue and red tricolour with its coat of arms. The end of the Soviet Union in 1991 left fifteen independent
+white, blue and red tricolor with its coat of arms. The end of the Soviet Union in 1991 left fifteen independent
 states, each needing a flag of its own. Several new states, including ${c('EE', 'Estonia')}, ${c('LV', 'Latvia')} and ${c('LT', 'Lithuania')},
 brought back the flags they had flown between the world wars, before Soviet rule.</p>
 
@@ -124,12 +124,12 @@ ${gd('flag-design-principles', 'guide to flag design')} describes.</p>
 
 <h2>What stays the same</h2>
 <p>Looking across all these cases, it is striking how often a new flag reaches back rather than forward. Libya and
-Syria restored their independence flags; Russia restored the tricolour; the Baltic states revived their interwar
+Syria restored their independence flags; Russia restored the tricolor; the Baltic states revived their interwar
 flags; Ghana returned to its original gold. A flag that has been banned or replaced can become the symbol of
-opposition, ready to return when the government that dropped it falls. Colours also tend to survive even when the
+opposition, ready to return when the government that dropped it falls. Colors also tend to survive even when the
 design changes: Afghanistan's black, red and green have run through most of its flags since the late 1920s, and
-Iraq kept its colours through every change after 1963.</p>
-<p>That continuity is one reason historical flags are worth learning. A flag you recognise from a photograph can
+Iraq kept its colors through every change after 1963.</p>
+<p>That continuity is one reason historical flags are worth learning. A flag you recognize from a photograph can
 date it, sometimes to within a few years.</p>
 
 <h2>Exploring flag history on Globalio</h2>

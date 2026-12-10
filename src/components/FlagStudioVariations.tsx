@@ -302,7 +302,7 @@ const CSS = `
 .fv-tile:has(.fv-pick:hover) { border-color: ${T.lineHi}; }
 .fv-tile:has(.fv-pick:active) { border-color: ${T.text}; }
 .fv-frame { position: relative; display: block; aspect-ratio: var(--fv-r, 1.5); margin: 6px 6px 0; min-width: 0; }
-/* At its own shape inside the frame, centred. */
+/* At its own shape inside the frame, centered. */
 .fv-flag { position: absolute; inset: 0; margin: auto; display: block; box-shadow: 0 0 0 1px ${tint(T.text, 0.12)}; background: ${T.surfaceHi}; animation: fvIn .18s ease-out; }
 .fv-blank { position: absolute; inset: 0; display: block; border-radius: 4px; background: ${tint(T.text, 0.06)}; }
 /* One line on a big tile; a long one ends in an ellipsis (the whole label is its title). */
@@ -318,7 +318,7 @@ const CSS = `
 .fv-dice { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: ${T.muted}; cursor: pointer; touch-action: manipulation; }
 .fv-dice:hover { color: ${T.text}; }
 /* The smallest phones (tiles about 90px across): the dice moves up onto the picture's corner, a
-   small solid badge, so the label has the tile's whole width and "Azerbaijan's colours" fits. */
+   small solid badge, so the label has the tile's whole width and "Azerbaijan's colors" fits. */
 @media (max-width: 360px) {
   .fv-label { padding-right: 6px; }
   .fv-dice { top: 0; bottom: auto; }

@@ -24,13 +24,13 @@ type Tile = "hit" | "near" | "miss"
 const TILE_BG: Record<Tile, string> = { hit: T.green, near: T.gold, miss: T.line }
 const TILE_EMOJI: Record<Tile, string> = { hit: "🟩", near: "🟨", miss: "⬛" }
 // What a screen reader hears for each tile (the legend under the box, in words).
-const TILE_WORD: Record<Tile, string> = { hit: msg("match"), near: msg("partial colours"), miss: msg("no match") }
+const TILE_WORD: Record<Tile, string> = { hit: msg("match"), near: msg("partial colors"), miss: msg("no match") }
 
 const swatch = (c: string) => ({ width: 10, height: 10, borderRadius: 3, display: "inline-block", background: c })
 
 // Attribute columns shown per guess. icon: a LineIcon name; label: what it means.
 const COLS: { key: string; icon: string; label: string }[] = [
-  { key: "colors",   icon: "palette", label: msg("Colours") },
+  { key: "colors",   icon: "palette", label: msg("Colors") },
   { key: "stripesH", icon: "rows",    label: msg("Horizontal stripes") },
   { key: "stripesV", icon: "columns", label: msg("Vertical stripes") },
   { key: "cross",    icon: "plus",    label: msg("Cross") },

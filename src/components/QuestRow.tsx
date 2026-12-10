@@ -11,7 +11,7 @@ import { t, lang, locale, num } from "../i18n"
    (data/achievements.ts marks them with msg()) and the meter's label
    ("Best", a region). */
 
-const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : locale(), { day: "numeric", month: "short", year: "numeric" })
+const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-US" : locale(), { day: "numeric", month: "short", year: "numeric" })
 
 function Face({ icon, state }: { icon: string; state: Quest["state"] }) {
   const look = state === "done"

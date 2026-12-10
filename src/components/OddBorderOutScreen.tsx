@@ -79,7 +79,7 @@ function OddBorderGame({ onBack, onReplay }: Props & { onReplay: () => void }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title={t("Odd Border Out")} subtitle={t("Spot the non-neighbour")} onBack={onBack}
+      <ScreenHeader title={t("Odd Border Out")} subtitle={t("Spot the non-neighbor")} onBack={onBack}
         right={<HeaderStat accent={ACCENT.learn}>{idx + 1} / {ROUNDS}</HeaderStat>} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "12px 18px 22px", gap: 14, alignItems: "center" }}>

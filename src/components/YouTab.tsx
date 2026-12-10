@@ -107,7 +107,7 @@ const H = ({ children }: { children: ReactNode }) => (
 )
 
 // Dates as the language writes them: "24 Nov" in English (British order), "24. Nov." in German.
-const dateLocale = () => (lang() === "en" ? "en-GB" : locale())
+const dateLocale = () => (lang() === "en" ? "en-US" : locale())
 const when = (ms: number) => new Date(ms).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })
 /** "24 Nov" for a "2026-11-24" Daily Game, read as that local day (not UTC
  *  midnight, which is the day before west of London). */

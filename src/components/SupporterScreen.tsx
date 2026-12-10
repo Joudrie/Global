@@ -32,7 +32,7 @@ export default function SupporterScreen({ onBack, premium }: Props) {
           <p style={{ color: T.muted, fontSize: 14, lineHeight: 1.55 }}>
             {premium
               ? t("Thank you — ads are off on this device, and you're helping keep Globalio free and online for everyone.")
-              : t("Globalio is a one-person labour of love. A one-time $2 keeps it free and online for everyone — and turns off every ad for you.")}
+              : t("Globalio is a one-person labor of love. A one-time $2 keeps it free and online for everyone — and turns off every ad for you.")}
           </p>
         </div>
 

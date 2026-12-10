@@ -46,7 +46,7 @@ these countries are.</p>
 ${flags(['TR', 'PK', 'SG', 'MY', 'TN'])}
 <p>The crescent, usually paired with a star, is widely seen as a symbol of Islam, and on many flags that reading is
 intended. Its history on flags runs largely through the Ottoman Empire, which used the crescent and star for centuries
-before ${c('TR', 'Turkey\'s')} flag was standardised. A well-known legend says the design came from the reflection of
+before ${c('TR', 'Turkey\'s')} flag was standardized. A well-known legend says the design came from the reflection of
 the moon and a star in pools of blood after a battle, but different versions name different battles, and historians
 treat it as legend.</p>
 <p>${c('PK', 'Pakistan\'s')} meanings were set out when the flag was adopted: the crescent stands for progress and the
@@ -80,7 +80,7 @@ in Greek identity under Ottoman rule. ${c('DO', 'The Dominican Republic')} place
 open Bible in its coat of arms.</p>
 <p>The Nordic cross of ${c('DK', 'Denmark')}, ${c('SE', 'Sweden')}, ${c('NO', 'Norway')}, ${c('FI', 'Finland')} and
 ${c('IS', 'Iceland')} began as a Christian banner, though today it reads mainly as a sign of Nordic kinship. The
-${gd('flag-colour-families', 'guide to colour families')} follows how it spread.</p>
+${gd('flag-colour-families', 'guide to color families')} follows how it spread.</p>
 
 <h2>Eagles, lions and dragons</h2>
 ${flags(['AL', 'MX', 'EG', 'LK', 'BT'])}
@@ -98,17 +98,17 @@ strength of the nation; the four bo leaves around it stand for Buddhist virtues,
 hoist for the Muslim and Tamil communities. ${c('BT', 'Bhutan\'s')} white dragon, the Druk that gives the country its own
 name, lies along the line between a yellow half for the king's secular authority and an orange half for the Buddhist
 tradition, showing that the country rests on both.</p>
-<p>Birds that are not eagles appear too: the grey crowned crane of ${c('UG', 'Uganda')}, the bird of paradise of
+<p>Birds that are not eagles appear too: the gray crowned crane of ${c('UG', 'Uganda')}, the bird of paradise of
 ${c('PG', 'Papua New Guinea')}, the Sisserou parrot of ${c('DM', 'Dominica')} and the frigatebird of ${c('KI', 'Kiribati')}.
 Each is a real local species, chosen to say something about the land or the people.</p>
 
 <h2>Weapons</h2>
 ${flags(['MZ', 'KE', 'SZ', 'SA', 'OM'])}
-<p>Weapons on flags generally stand for defence of the country or of its independence, and most belong to a specific
+<p>Weapons on flags generally stand for defense of the country or of its independence, and most belong to a specific
 history.</p>
 <p>${c('MZ', 'Mozambique\'s')} flag shows an AK-47 rifle with a bayonet crossed with a hoe on an open book. Officially the
-book stands for education, the hoe for agriculture and the rifle for defence and vigilance; because of the rifle, the
-flag is debated inside the country. ${c('KE', 'Kenya\'s')} Maasai shield and two crossed spears represent the defence of
+book stands for education, the hoe for agriculture and the rifle for defense and vigilance; because of the rifle, the
+flag is debated inside the country. ${c('KE', 'Kenya\'s')} Maasai shield and two crossed spears represent the defense of
 freedom, and on the flag they stand for all Kenyans, not one group. ${c('SZ', 'Eswatini')} lays a Swazi warrior's
 ox-hide shield across its flag, with two spears and a staff behind it. ${c('SA', 'Saudi Arabia\'s')} sword stands for
 justice and the strength of the state, and ${c('OM', 'Oman\'s')} emblem of a curved khanjar dagger over two crossed swords
@@ -141,7 +141,7 @@ stripes often are. Does it come from the coat of arms? Many central emblems are 
 heraldry explains them. Is it a local species, place or building? Then it probably says "this is our land". Is it a
 weapon or a tool? Then it most likely refers to the struggle for independence or to the people's work.</p>
 <p>Every country page on Globalio explains its flag's symbols and says which meanings are official and which are
-popular. To practise, ${g('symbolhunt')} names a symbol, such as a sun, a bird or a crescent, and asks you to find every
+popular. To practice, ${g('symbolhunt')} names a symbol, such as a sun, a bird or a crescent, and asks you to find every
 flag in a grid that carries it, and ${g('flagdna')} checks your guesses against traits like stars,
 crescents and emblems. If you are designing a flag of your own, the ${gd('flag-design-principles', 'guide to flag design')}
 explains why one strong symbol usually works better than several.</p>

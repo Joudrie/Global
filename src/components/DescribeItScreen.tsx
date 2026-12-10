@@ -26,7 +26,7 @@ function describe(f: FlagRecord): string[] {
   const a = FLAG_ATTRIBS[f.code]
   const lines: string[] = []
   if (a.colors.length === 1) lines.push(t("A solid {colour} field.", { colour: t(a.colors[0]) }))
-  else lines.push(t("Main colours: {colours}.", { colours: a.colors.map(c => t(c)).join(", ") }))
+  else lines.push(t("Main colors: {colours}.", { colours: a.colors.map(c => t(c)).join(", ") }))
   if (a.stripes) lines.push(t("It has horizontal stripes."))
   if (STRIPES_V.has(f.code)) lines.push(t("It has vertical stripes."))
   if (a.cross) lines.push(t("There is a cross (upright or diagonal)."))

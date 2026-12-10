@@ -96,12 +96,12 @@ function arrives(n: number, day: string, today: string, countdown: string): stri
   const [y, mo, d] = day.split("-").map(Number)
   const date = new Date(y, mo - 1, d), now = new Date(today + "T12:00:00")
   if (Math.round((date.getTime() - now.getTime()) / 86_400_000) <= 1) return t("Puzzle #{n} arrives tomorrow, {countdown}.", { n, countdown })
-  const on = date.toLocaleDateString(lang() === "en" ? "en-GB" : locale(), { weekday: "short", day: "numeric", month: "short" })
+  const on = date.toLocaleDateString(lang() === "en" ? "en-US" : locale(), { weekday: "short", day: "numeric", month: "short" })
   return t("Puzzle #{n} arrives on {date}, {countdown}.", { n, date: on, countdown })
 }
 
 // The four group colours, read aloud (ui/tokens GROUP_TONE_NAMES).
-const TONE_WORDS: Record<string, string> = { ochre: msg("ochre"), sage: msg("sage"), slate: msg("slate"), plum: msg("plum") }
+const TONE_WORDS: Record<string, string> = { ochre: msg("ocher"), sage: msg("sage"), slate: msg("slate"), plum: msg("plum") }
 
 // The small line under a capital or local-name tile, so the four kinds read
 // apart at a glance: country names stand alone in bold, flags are pictures.

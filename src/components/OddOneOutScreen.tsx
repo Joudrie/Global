@@ -200,7 +200,7 @@ function OddOneOutScreenGame({ onBack , onReplay }: Props & { onReplay: () => vo
           <ResultCard share={{ score: correct, total: TOTAL_ROUNDS, rounds: scores }}>
             <ResultHeader icon={pct === 100 ? "trophy" : pct >= 60 ? "check" : "codex"} accent={pct === 100 ? T.gold : ACC}
               title={t("{n} of {total} impostors found", { n: correct, total: TOTAL_ROUNDS })}
-              score={pct === 100 ? t("Perfect round!") : pct >= 60 ? t("Well played") : t("Keep practising")} />
+              score={pct === 100 ? t("Perfect round!") : pct >= 60 ? t("Well played") : t("Keep practicing")} />
             <ResultDots results={scores} />
           </ResultCard>
           <PrimaryButton onClick={onReplay} accent={ACC}>{t("Play again")}</PrimaryButton>

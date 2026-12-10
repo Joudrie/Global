@@ -118,7 +118,7 @@ test('Describe It and Higher or Lower say only what the attributes mean', async 
   for (const f of FLAGS) {
     const lines = D.describe(f)
     // Colours in a coat of arms are left out, so the list is the main colours.
-    assert.match(lines[0], /^Main colours: [a-z, ]+\.$/, f.code)
+    assert.match(lines[0], /^Main colors: [a-z, ]+\.$/, f.code)
     assert.ok(!lines.some(l => /gold|crescent moon/.test(l)), f.code)
   }
   // Iran's crescents aren't moons; Jamaica's cross is diagonal.
@@ -151,7 +151,7 @@ test('Flag Timeline years fixed after checking every round', () => {
   years('RU', 'Tuvan', 1943, 1944)              // the Cyrillic ТАР flag pictured
   years('SK', 'Part of Czechoslovakia', 1920, 1992) // the blue triangle dates from 1920
   years('LY', 'Arab Republic of Libya', 1969, 1972) // then the Federation of Arab Republics flag
-  years('RW', 'First tricolour', 1961, 1961)    // the "R" was added in September 1961
+  years('RW', 'First tricolor', 1961, 1961)    // the "R" was added in September 1961
   years('TH', 'white chakra', 1782, 1817)       // then the elephant inside the chakra
   years('IR', 'Constitutional', 1907, 1933)
   years('IR', 'Pahlavi', 1933, 1980)            // the 1933 redesign, kept until July 1980
@@ -330,7 +330,7 @@ test('flag tips and fun facts', () => {
   assert.match(flag('CY').funFact, /Kosovo/)
   assert.match(flag('LI').funFact, /Uzbekistan/)
   assert.match(flag('MZ').funFact, /assault rifle/)
-  assert.match(flag('KZ').distinguishingTip, /in the centre/)
+  assert.match(flag('KZ').distinguishingTip, /in the center/)
   assert.doesNotMatch(flag('HR').funFact, /more than any other/)
   assert.match(flag('SM').distinguishingTip, /white-over-light blue/)
   assert.match(flag('CL').distinguishingTip, /white-over-red/)
@@ -761,7 +761,7 @@ test('Two Truths: the lie is always false and the truths are always true', () =>
       return TRANS.includes(code) || (ARGUABLE[code] ?? []).includes(m[1]) ? null : false
     }
     if (type === 'borderCount') {
-      const n = text === 'It has no land borders.' ? 0 : +(text.match(/^It has (\d+) land neighbours?\.$/) ?? [])[1]
+      const n = text === 'It has no land borders.' ? 0 : +(text.match(/^It has (\d+) land neighbors?\.$/) ?? [])[1]
       assert.ok(Number.isInteger(n), text)
       // True as the app counts (Kosovo included) when no overseas border
       // could add to it; a lie must be outside every way of counting.

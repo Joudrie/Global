@@ -147,7 +147,7 @@ export const ALL_ACHIEVEMENTS: Achievement[] = [
 
   // Abroad's Cities switch, once its own game Cities Abroad (wins reported by
   // the game; the ids keep the old name so unlocks stay unlocked)
-  { id: "citiesabroad-win", title: msg("Well travelled"), how: msg("Win a game of Abroad on Cities (10 right)."), icon: "citiesabroad", game: "abroad", group: msg("Abroad") },
+  { id: "citiesabroad-win", title: msg("Well traveled"), how: msg("Win a game of Abroad on Cities (10 right)."), icon: "citiesabroad", game: "abroad", group: msg("Abroad") },
   { id: "citiesabroad-hard", title: msg("Cities Abroad Master"), how: msg("Win a game of Abroad on Cities, on Hard."), icon: "trophy", game: "abroad", group: msg("Abroad") },
 
   // Flag Fusion: 2,000 points is a perfect game

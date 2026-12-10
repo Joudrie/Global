@@ -180,7 +180,7 @@ export function colourWord(hex: string): string {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) return ""
   const [L, a, b] = oklab(hex.toLowerCase())
   const C = Math.hypot(a, b), h = (Math.atan2(b, a) * 180 / Math.PI + 360) % 360
-  if (C < 0.035) return L > 0.88 ? "white" : L < 0.3 ? "black" : L > 0.72 ? "silver" : "grey"
+  if (C < 0.035) return L > 0.88 ? "white" : L < 0.3 ? "black" : L > 0.72 ? "silver" : "gray"
   if (h >= 345 || h < 12) return L > 0.68 ? "pink" : L < 0.46 ? "maroon" : "red"
   if (h < 36) return L > 0.8 ? "pink" : L < 0.46 ? "maroon" : "red"
   if (h < 70) return L >= 0.6 && C >= 0.1 ? "orange" : "brown"

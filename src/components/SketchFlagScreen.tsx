@@ -102,7 +102,7 @@ function grid(data: ImageData, gx: number, gy: number): RGB[] {
 function gradeOf(a: number) {
   if (a >= 80) return { t: t("Spot on!"), c: T.green }
   if (a >= 60) return { t: t("Great likeness"), c: T.green }
-  if (a >= 40) return { t: t("Recognisable"), c: ACC }
+  if (a >= 40) return { t: t("Recognizable"), c: ACC }
   if (a >= 20) return { t: t("Rough sketch"), c: T.amber }
   return { t: t("Abstract art"), c: T.danger }
 }

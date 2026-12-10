@@ -239,7 +239,7 @@ const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s
 /** "{country}'s colours" (or "Chad's emblem"): the English possessive picks the key. */
 const whose = (code: string, key: "colours" | "emblem" | "arms") => {
   const country = localName(code.toUpperCase(), countryName(code)), s = /s$/i.test(countryName(code))
-  if (key === "colours") return s ? t("{country}' colours", { country }) : t("{country}'s colours", { country })
+  if (key === "colours") return s ? t("{country}' colors", { country }) : t("{country}'s colors", { country })
   if (key === "emblem") return s ? t("{country}' emblem", { country }) : t("{country}'s emblem", { country })
   return s ? t("{country}' arms", { country }) : t("{country}'s arms", { country })
 }
@@ -399,7 +399,7 @@ const MAKERS: Record<RiffKind, Maker> = {
     if (!c.strip.some(h => !c.locked.has(h))) return null
     const next = shuffleColours(c.strip, { locked: c.locked, touching: c.touching, r, tries: 160 })
     const map = new Map(c.strip.flatMap((h, i) => (next[i] !== h ? [[h, next[i]] as [string, string]] : [])))
-    return map.size ? { design: recolour(d, c, map), lines: ["New", "colours"], say: t("New colours") } : null
+    return map.size ? { design: recolour(d, c, map), lines: ["New", "colors"], say: t("New colors") } : null
   },
 
   // This flag in a real flag's colours (Templates' "Mix in its colours").
@@ -418,7 +418,7 @@ const MAKERS: Record<RiffKind, Maker> = {
         const n = lc(mixColor(h, c.main, plan))
         if (n && n !== h) map.set(h, n)
       }
-      if (map.size) return { design: recolour(d, c, map), lines: [possessive(countryName(code)), "colours"], say: whose(code, "colours") }
+      if (map.size) return { design: recolour(d, c, map), lines: [possessive(countryName(code)), "colors"], say: whose(code, "colours") }
     }
     return null
   },
@@ -430,7 +430,7 @@ const MAKERS: Record<RiffKind, Maker> = {
     if (free.length < 2) return null
     const [a, b] = free
     if (deltaE(a, b) < 0.08) return null
-    return { design: recolour(d, c, new Map([[a, b], [b, a]])), lines: ["Colours", "swapped"], say: t("Colours swapped") }
+    return { design: recolour(d, c, new Map([[a, b], [b, a]])), lines: ["Colors", "swapped"], say: t("Colors swapped") }
   },
 
   // The same colours on another layout, its symbols kept and fitted.

@@ -525,7 +525,7 @@ test('t(): English is the key, the language\'s entry otherwise, a missing one fa
     }
   })
   I.usePack('en', null)
-  assert.equal(I.localDate('2026-12-01'), '1 December 2026')
+  assert.equal(I.localDate('2026-12-01'), 'December 1, 2026')
   assert.equal(I.englishOnly('connections'), false)
 })
 

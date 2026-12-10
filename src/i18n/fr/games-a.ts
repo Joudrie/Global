@@ -115,7 +115,7 @@ const part: PackPart = {
     "emblem": "emblème",
     // No-break spaces: at 320px the line breaks only between the two halves.
     "Tap to reveal · Swipe to skip": "Touche pour révéler · Glisse pour passer",
-    "How to recognise it": "Comment le reconnaître",
+    "How to recognize it": "Comment le reconnaître",
     // The next card (la carte).
     "Swipe to next": "Glisse pour la suivante",
     // The Codex decks' regions (data/codexDecks.ts; Peoples & Cultures, Extinct
@@ -132,7 +132,7 @@ const part: PackPart = {
     "Australia/Oceania": "Australie/Océanie",
     "Political, cultural and military organizations": "Organisations politiques, culturelles et militaires",
     "International sports federations": "Fédérations sportives internationales",
-    "Former organisations": "Anciennes organisations",
+    "Former organizations": "Anciennes organisations",
 
     // ── Historical and Identity Flags ──
     "Historical Flag": "Drapeau historique",
@@ -328,7 +328,7 @@ const part: PackPart = {
     "Density": "Densité",
     "Which has more people?": "Lequel a le plus d’habitants ?",
     "Which has the bigger area?": "Lequel a la plus grande superficie ?",
-    "Which has more land neighbours?": "Lequel a le plus de voisins terrestres ?",
+    "Which has more land neighbors?": "Lequel a le plus de voisins terrestres ?",
     "Which has more people per km²?": "Lequel a le plus d’habitants au km² ?",
     "vs": "contre",
     "{n} people": "{n} habitants",
@@ -339,7 +339,7 @@ const part: PackPart = {
     "Run over": "Série terminée",
     "{country} had more people": "Plus d’habitants : {country}",
     "{country} had the bigger area": "Plus grande superficie : {country}",
-    "{country} had more neighbours": "Plus de voisins : {country}",
+    "{country} had more neighbors": "Plus de voisins : {country}",
     "{country} had higher density": "Plus dense : {country}",
     "Streak": "Série",
     "Go again": "Rejouer",

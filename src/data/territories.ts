@@ -34,7 +34,7 @@ export const TERRITORIES: Record<string, Territory[]> = {
       note: "The other Channel Island Bailiwick (with Alderney, Sark and Herm). Its St George's Cross carries a gold cross said to be the banner of William the Conqueror, added in 1985." },
     { group: "Crown Dependencies", name: "Isle of Man", status: "Crown Dependency",
       flagUrl: fp("Flag_of_the_Isle_of_Mann.svg"),
-      note: "A self-governing island in the Irish Sea with its own ancient parliament, Tynwald. The triskelion — three armoured legs — has symbolised Man since the 13th century." },
+      note: "A self-governing island in the Irish Sea with its own ancient parliament, Tynwald. The triskelion — three armored legs — has symbolized Man since the 13th century." },
 
     { group: "British Overseas Territories", name: "Anguilla", status: "British Overseas Territory",
       flagUrl: fp("Flag_of_Anguilla.svg"),
@@ -47,7 +47,7 @@ export const TERRITORIES: Record<string, Territory[]> = {
       note: "A Caribbean archipelago east of Puerto Rico. Its Blue Ensign carries the territory's arms with St Ursula and her lamps." },
     { group: "British Overseas Territories", name: "Cayman Islands", status: "British Overseas Territory",
       flagUrl: fp("Flag_of_the_Cayman_Islands.svg"),
-      note: "A major offshore financial centre in the Caribbean. The Blue Ensign bears arms with three stars for the islands and a turtle crest." },
+      note: "A major offshore financial center in the Caribbean. The Blue Ensign bears arms with three stars for the islands and a turtle crest." },
     { group: "British Overseas Territories", name: "Falkland Islands", status: "British Overseas Territory",
       flagUrl: fp("Flag_of_the_Falkland_Islands.svg"),
       note: "A South Atlantic territory claimed by Argentina, sparking the 1982 Falklands War. Its arms show the ship Desire and a ram for the sheep economy." },
@@ -110,7 +110,7 @@ export const TERRITORIES: Record<string, Territory[]> = {
       note: "An autonomous collectivity of 121 Pacific islands including Tahiti. It has its own official territorial flag — a red-white-red design with an outrigger canoe and sun." },
     { name: "New Caledonia", status: "Sui generis collectivity",
       flagUrl: fp("Flag_of_FLNKS.svg"),
-      note: "A Pacific territory that voted against independence in referendums in 2018, 2020 and 2021 (the last boycotted by independence supporters). The Kanak (FLNKS) flag is flown alongside the French tricolor, the only French territory with such a recognised co-flag." },
+      note: "A Pacific territory that voted against independence in referendums in 2018, 2020 and 2021 (the last boycotted by independence supporters). The Kanak (FLNKS) flag is flown alongside the French tricolor, the only French territory with such a recognized co-flag." },
     { name: "Saint Pierre and Miquelon", status: "Overseas collectivity",
       flagUrl: fp("Flag_of_Saint-Pierre_and_Miquelon.svg"),
       note: "A tiny archipelago off Newfoundland, the last remnant of French North America. Its widely flown local flag bears a ship and three regional emblems." },
@@ -191,14 +191,14 @@ export const TERRITORIES: Record<string, Territory[]> = {
     // that name now redirects to Australia's flag: shown as "No flag".
     { name: "Cocos (Keeling) Islands", status: "External territory",
       flagUrl: "", noFlag: true,
-      note: "A remote Indian Ocean atoll group with a largely Cocos Malay, Muslim population. Officially it flies Australia's flag; its own green flag of 2004, with a palm tree, a crescent and the Southern Cross, is not recognised by the Australian government." },
+      note: "A remote Indian Ocean atoll group with a largely Cocos Malay, Muslim population. Officially it flies Australia's flag; its own green flag of 2004, with a palm tree, a crescent and the Southern Cross, is not recognized by the Australian government." },
   ],
 
   // ── China (Special Administrative Regions) ──────────────────────────────
   CN: [
     { name: "Hong Kong", status: "Special Administrative Region",
       flagUrl: fp("Flag_of_Hong_Kong.svg"),
-      note: "A former British colony returned to China in 1997, governed under 'one country, two systems' with its own legal system and currency. Its red flag bears a white five-petalled bauhinia flower." },
+      note: "A former British colony returned to China in 1997, governed under 'one country, two systems' with its own legal system and currency. Its red flag bears a white five-petaled bauhinia flower." },
     { name: "Macau", status: "Special Administrative Region",
       flagUrl: fp("Flag_of_Macau.svg"),
       note: "A former Portuguese territory returned to China in 1999, also under 'one country, two systems'. The world's biggest gambling hub, its green flag shows a lotus over the Governor Nobre de Carvalho Bridge." },

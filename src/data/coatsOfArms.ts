@@ -6901,7 +6901,7 @@ export const COATS_OF_ARMS: CountryArms[] = [
         "name": "Coat of arms of San Marino",
         "from": 1862,
         "to": 2011,
-        "note": "The arms as drawn before a 2011 law standardised them. A decree of 1862 made them official and added the crown.",
+        "note": "The arms as drawn before a 2011 law standardized them. A decree of 1862 made them official and added the crown.",
         "src": "/arms/sm-1.png",
         "commons": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_San_Marino_(before_2011).svg",
         "author": "derivative work: Lokal_Profil Flag of San by OpenClipart",

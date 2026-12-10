@@ -64,14 +64,14 @@ test('a week runs across New Year', () => {
   assert.equal(X.weekStart('2028-01-01T12:00:00Z'), '2027-12-27', 'a Saturday New Year')
 })
 
-test('"Next one on Monday, 1 Dec." from the server’s time, or worked out here', () => {
-  assert.equal(X.dayText('2026-11-30T05:00:00Z'), 'Monday, 30 Nov')
-  assert.equal(X.nextPostText('2026-12-07T05:00:00Z'), 'Next one on Monday, 7 Dec.')
-  assert.equal(X.nextPostText(null, Date.parse('2026-11-29T12:00:00Z')), 'Next one on Monday, 30 Nov.')
-  assert.equal(X.nextPostText('not a time', Date.parse('2026-12-31T12:00:00Z')), 'Next one on Monday, 4 Jan.')
-  assert.equal(X.weekText(Date.parse('2026-11-29T12:00:00Z')), 'Monday, 23 Nov')
-  assert.equal(X.postedText('2026-11-29T15:00:00Z', 'UTC'), '29 Nov 2026')
-  assert.equal(X.postedText('2026-11-30T03:00:00Z', 'America/New_York'), '29 Nov 2026', 'in the viewer’s own time zone')
+test('"Next one on Monday, Dec 1." from the server’s time, or worked out here', () => {
+  assert.equal(X.dayText('2026-11-30T05:00:00Z'), 'Monday, Nov 30')
+  assert.equal(X.nextPostText('2026-12-07T05:00:00Z'), 'Next one on Monday, Dec 7.')
+  assert.equal(X.nextPostText(null, Date.parse('2026-11-29T12:00:00Z')), 'Next one on Monday, Nov 30.')
+  assert.equal(X.nextPostText('not a time', Date.parse('2026-12-31T12:00:00Z')), 'Next one on Monday, Jan 4.')
+  assert.equal(X.weekText(Date.parse('2026-11-29T12:00:00Z')), 'Monday, Nov 23')
+  assert.equal(X.postedText('2026-11-29T15:00:00Z', 'UTC'), 'Nov 29, 2026')
+  assert.equal(X.postedText('2026-11-30T03:00:00Z', 'America/New_York'), 'Nov 29, 2026', 'in the viewer’s own time zone')
   assert.equal(X.postedText('nope'), '')
   const now = Date.parse('2026-11-29T18:00:00Z')
   assert.equal(X.agoText('2026-11-29T17:59:30Z', now), 'Just now')
@@ -79,7 +79,7 @@ test('"Next one on Monday, 1 Dec." from the server’s time, or worked out here'
   assert.equal(X.agoText('2026-11-29T15:00:00Z', now), '3 h ago')
   assert.equal(X.agoText('2026-11-28T12:00:00Z', now), 'Yesterday')
   assert.equal(X.agoText('2026-11-25T12:00:00Z', now), '4 days ago')
-  assert.equal(X.agoText('2026-11-12T12:00:00Z', now, 'UTC'), '12 Nov')
+  assert.equal(X.agoText('2026-11-12T12:00:00Z', now, 'UTC'), 'Nov 12')
   assert.equal(X.agoText('nope', now), '')
 })
 
@@ -396,7 +396,7 @@ test('the database’s refusals read as plain words', async () => {
   }
   const e = X.exploreError({ code: 'P0001', message: 'already_posted_this_week', details: at }, 400)
   assert.equal(e.nextPostAt, at)
-  assert.equal(X.nextPostText(e.nextPostAt), 'Next one on Monday, 30 Nov.')
+  assert.equal(X.nextPostText(e.nextPostAt), 'Next one on Monday, Nov 30.')
   assert.equal(await X.supabaseExplore({ rpc: () => Promise.reject(new TypeError('Failed to fetch')) }).list('new', 0).catch(x => x.kind), 'offline')
   // Every refusal the SQL can raise has words here.
   const raised = [...read('supabase/migrations/20261129100000_explore.sql').matchAll(/raise exception '([a-z_]+)(?:: %)?'/g)].map(m => m[1]).filter(r => r !== 'bad_sort')

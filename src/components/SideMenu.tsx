@@ -78,7 +78,7 @@ function Row({ item, starred, onChoose, onStar }: {
         <span>{title}</span>
       </button>
       <button type="button" className="sm-star" onClick={() => onStar(item)} aria-pressed={starred}
-        aria-label={t("Add {title} to favourites", { title })} title={starred ? t("Remove from favourites") : t("Add to favourites")}>
+        aria-label={t("Add {title} to favorites", { title })} title={starred ? t("Remove from favorites") : t("Add to favorites")}>
         <Star size={18} strokeWidth={1.8} fill={starred ? T.gold : "none"} aria-hidden />
       </button>
     </li>
@@ -155,7 +155,7 @@ export default function SideMenu({ onClose, onChoose }: { onClose: () => void; o
 
         {favourites.length > 0 && (
           <section aria-labelledby="sm-favs">
-            <h3 id="sm-favs" className="sm-label geo-micro">{t("Favourites")}</h3>
+            <h3 id="sm-favs" className="sm-label geo-micro">{t("Favorites")}</h3>
             <ul className="sm-list">
               {favourites.map(i => <Row key={i.id} item={i} starred onChoose={onChoose} onStar={onStar} />)}
             </ul>

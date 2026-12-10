@@ -60,7 +60,7 @@ import type { ArmsCredit } from "../data/coatsOfArms"
 
 const ACC = ACCENT.play
 // The nation card's facts, in the order they show: [field, label, longest].
-const NATION_ROWS: [FactField, string, number][] = [["c", msg("Capital"), 40], ["d", msg("People"), 40], ["a", msg("Anthem"), 60], ["k", msg("Colours"), 160]]
+const NATION_ROWS: [FactField, string, number][] = [["c", msg("Capital"), 40], ["d", msg("People"), 40], ["a", msg("Anthem"), 60], ["k", msg("Colors"), 160]]
 // "Wave it" (Export tab): the flag flying on a pole. Its own chunk, loaded when opened.
 const FlagWave = lazy(() => import("./FlagWave"))
 // Ideas: a wall of riffs on the flag (src/utils/flagVariations.ts). Its own chunk, loaded when opened.
@@ -374,7 +374,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   const toggleLock = (hex: string) => setLocks(l => (l.includes(hex) ? l.filter(h => h !== hex) : [...l, hex]))
   // A short message over the flag, sometimes with one button ("Edit this flag").
   const [toast, setToast] = useState<{ text: string; action?: { label: string; run: () => void } } | null>(() =>
-    started ? { text: t("{name} is yours to redesign. Tap any part of it to recolour it, or Shuffle its colours.", { name: remixTitle(started.name) }) }
+    started ? { text: t("{name} is yours to redesign. Tap any part of it to recolor it, or Shuffle its colors.", { name: remixTitle(started.name) }) }
     : shared ? { text: shared.overlays.some(o => o.locked) ? t("You opened a shared flag. Some of its layers are locked: unlock them in Layers to move them.")
       : t("You opened a shared flag. Change anything to make it yours.") } : initialDesign ? { text: t("That flag link didn't work.") } : null)
   const setNotice = useCallback((text: string | null, action?: { label: string; run: () => void }) => setToast(text ? { text, action } : null), [])
@@ -490,7 +490,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   // A Codex flag that's a picture (a PNG, or an SVG too big to edit shape by shape): nothing to recolour.
   const picture = isPictureBase(baseText)
   useEffect(() => {
-    if (picture) setNotice(t("This flag is a picture, not shapes, so its own colours can't change. Add symbols and emblems over it."))
+    if (picture) setNotice(t("This flag is a picture, not shapes, so its own colors can't change. Add symbols and emblems over it."))
   }, [picture, design.base]) // eslint-disable-line react-hooks/exhaustive-deps
   // A Codex flag's Wikimedia Commons file, for Export's credits.
   const [flagSource, setFlagSource] = useState<{ base: string; src: RemixSource | null } | null>(null)
@@ -1029,7 +1029,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   // `target`: what to recolour, when it isn't the selection (a part's own colour picker in Layers).
   const applyColor = (hex: string, target?: Sel) => paint(hex.toLowerCase(), target ?? sel, !target)
   const paint = (hex: string, sel: Sel, isSel: boolean) => {
-    if (!sel) { setNotice(t("Tap part of the flag, or a colour in the strip, first.")); return }
+    if (!sel) { setNotice(t("Tap part of the flag, or a color in the strip, first.")); return }
     const key = sel.k === "part" ? `p${sel.i}${sel.prop}` : sel.k === "ov" ? `o${sel.id}|${sel.part ?? ""}|${sel.piece ? `${sel.piece.i}${sel.piece.prop}` : ""}|${sel.arms ? `${sel.arms.from.join()}|${sel.arms.own.join()}` : ""}`
       : sel.k === "multi" ? `m${sel.ov.join()}|${sel.p.join()}` : `c${sel.f.join()}|${sel.s.join()}|${sel.ov.join()}`
     const now = Date.now()
@@ -1156,7 +1156,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   const shuffleColors = () => {
     if (!strip.length) return
     const reps = strip.map(s => s.hex)
-    if (reps.every(h => locks.includes(h))) { setNotice(t("Every colour is locked. Unlock one to shuffle the rest.")); return }
+    if (reps.every(h => locks.includes(h))) { setNotice(t("Every color is locked. Unlock one to shuffle the rest.")); return }
     const next = shuffleColours(reps, { locked: locks, touching: touchingPairs(reps) })
     const map = new Map(reps.flatMap((h, i) => (next[i] !== h ? [[h, next[i]] as [string, string]] : [])))
     const parts = { ...design.parts }
@@ -1277,7 +1277,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     const pal = FLAG_PALETTES[code]?.map(([h]) => h) ?? []
     const main = mainColours()
     const plans = mixPlans(main, pal)
-    if (!donor || !plans.length || !strip.length) { setNotice(t("Those are already this flag's colours. Try another flag.")); return }
+    if (!donor || !plans.length || !strip.length) { setNotice(t("Those are already this flag's colors. Try another flag.")); return }
     const own = countryOf(design.base)
     const baseName = mixing ? mix!.label.split(" + ")[0] : own ? nameOf(own) : design.name
     const label = `${baseName} + ${nameOf(donor)}`
@@ -2258,7 +2258,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     <>
       <IconBtn label={t("Random flag")} onClick={randomize} text={t("Random")} keys={wide ? "R" : undefined}><Dices size={16} /></IconBtn>
       <span style={{ position: "relative", display: "inline-flex" }}>
-        <IconBtn label={locks.length ? t("Shuffle the colours that aren't locked") : t("Shuffle colours")} onClick={shuffleColors} disabled={!strip.length} text={t("Shuffle")}
+        <IconBtn label={locks.length ? t("Shuffle the colors that aren't locked") : t("Shuffle colors")} onClick={shuffleColors} disabled={!strip.length} text={t("Shuffle")}
           keys={wide ? "Space" : undefined}><Shuffle size={16} /></IconBtn>
         {hint && <span className="fs-hint" aria-hidden="true">{t("Click me!")}</span>}
       </span>
@@ -2315,7 +2315,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
   const phoneTools = <div className="fs-tools">{eyebrow}<span className="fs-spacer" style={{ flex: 1 }} />{randomShuffle}</div>
 
   const stripEl = (
-    <div className="fs-strip" role="group" aria-label={t("Colours in this flag")}>
+    <div className="fs-strip" role="group" aria-label={t("Colors in this flag")}>
       <span className="fs-label">{t("In this flag")}</span>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {strip.map(c => {
@@ -2328,14 +2328,14 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
                 title={t("Every part in {hex}", { hex: c.hex.toUpperCase() })} aria-label={t("Select every part in {hex}", { hex: c.hex })}
                 style={{ background: c.hex }} onClick={() => selectColor(c.hex)} />
               <button className={`fs-lock${locked ? " on" : ""}`} aria-pressed={locked} onClick={() => toggleLock(c.hex)}
-                aria-label={t("Lock colour {hex} so Shuffle keeps it", { hex: c.hex.toUpperCase() })} title={locked ? t("Colour locked: Shuffle keeps it. Tap to unlock") : t("Lock colour: Shuffle keeps it")}>
+                aria-label={t("Lock color {hex} so Shuffle keeps it", { hex: c.hex.toUpperCase() })} title={locked ? t("Color locked: Shuffle keeps it. Tap to unlock") : t("Lock color: Shuffle keeps it")}>
                 <span>{locked ? <Lock size={12} strokeWidth={2.5} /> : <LockOpen size={12} />}</span>
               </button>
             </div>
           )
         })}
       </div>
-      <span className="fs-strip-note" style={{ color: T.muted, fontSize: 12 }}>{t("Tap a colour to change it everywhere. Lock a colour to keep it when you shuffle.")}</span>
+      <span className="fs-strip-note" style={{ color: T.muted, fontSize: 12 }}>{t("Tap a color to change it everywhere. Lock a color to keep it when you shuffle.")}</span>
     </div>
   )
 
@@ -2347,7 +2347,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     const chips = list && (allArmsColours ? list : list.slice(0, ARMS_CHIPS))
     const on = sel?.k === "ov" ? sel.arms?.hex : undefined
     return (
-      <div className="fs-astrip" role="group" aria-label={t("Colours in this coat of arms")}>
+      <div className="fs-astrip" role="group" aria-label={t("Colors in this coat of arms")}>
         <span className="fs-label">{t("In this coat of arms")}</span>
         {list && chips ? (
           <>
@@ -2362,20 +2362,20 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
               )}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-              <span style={{ color: T.muted, fontSize: 12, flex: "1 1 160px" }}>{t("Tap a colour, then pick a new one below. It changes everywhere in the coat of arms.")}</span>
+              <span style={{ color: T.muted, fontSize: 12, flex: "1 1 160px" }}>{t("Tap a color, then pick a new one below. It changes everywhere in the coat of arms.")}</span>
               {o.edits?.recolor && (
                 <button className="fs-mini" onClick={() => { editArms(o.id, armsResetColours); setSel({ k: "ov", id: o.id }) }}>
-                  <RefreshCw size={12} /> {t("Reset colours")}
+                  <RefreshCw size={12} /> {t("Reset colors")}
                 </button>
               )}
             </div>
           </>
         ) : state === "failed" ? (
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ color: T.muted, fontSize: 12 }}>{t("Its colours didn't load. Check your connection.")}</span>
+            <span style={{ color: T.muted, fontSize: 12 }}>{t("Its colors didn't load. Check your connection.")}</span>
             <button className="fs-mini" onClick={() => setArmsRetry(n => n + 1)}><RefreshCw size={12} /> {t("Try again")}</button>
           </div>
-        ) : <span role="status" style={{ color: T.muted, fontSize: 12 }}>{t("Loading its colours…")}</span>}
+        ) : <span role="status" style={{ color: T.muted, fontSize: 12 }}>{t("Loading its colors…")}</span>}
       </div>
     )
   }
@@ -2614,7 +2614,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
           <span style={{ fontSize: 12, color: T.muted }}>
             {os.some(o => o.kind === "image")
               ? t("Traced from the picture's edge: a transparent PNG is outlined along its shape, a photo along its frame.")
-              : t("Traced around its shape, in its own colours. Pick a colour above for a one-colour outline.")}
+              : t("Traced around its shape, in its own colors. Pick a color above for a one-color outline.")}
           </span>
         )}
       </div>
@@ -2735,11 +2735,11 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
         </div>
         <span className="fs-note">{at ? t(CANTON_SIZES.find(s => s.id === at)!.note) : t("Pick a size to put it back in the upper corner by the pole.")}</span>
         <button role="switch" aria-checked={!!o.color} className={`fs-toggle${o.color ? " on" : ""}`} onClick={() => toggleCantonLine(o)}>
-          <span className="fs-toggle-text"><b>{t("Edge line")}</b><small>{o.color ? t("A thin line round it. Pick its colour above.") : t("A thin line round it, to set it off from the field.")}</small></span>
+          <span className="fs-toggle-text"><b>{t("Edge line")}</b><small>{o.color ? t("A thin line round it. Pick its color above.") : t("A thin line round it, to set it off from the field.")}</small></span>
           <span className="fs-switch" aria-hidden="true" />
         </button>
         {o.canton?.cols && (
-          <button className="fs-mini" onClick={() => resetCantonColours(o)}><RotateCcw size={12} /> {t("Back to its own colours")}</button>
+          <button className="fs-mini" onClick={() => resetCantonColours(o)}><RotateCcw size={12} /> {t("Back to its own colors")}</button>
         )}
       </div>
     )
@@ -2755,46 +2755,46 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
       {picture && (
         <div className="fs-locknote" role="status">
           <ImageIcon size={16} aria-hidden="true" />
-          <span>{t("This flag is a picture, not shapes, so its own colours can't change. Add symbols, emblems or a coat of arms over it, or start from a flag drawn in shapes in Templates.")}</span>
+          <span>{t("This flag is a picture, not shapes, so its own colors can't change. Add symbols, emblems or a coat of arms over it, or start from a flag drawn in shapes in Templates.")}</span>
         </div>
       )}
       {selArms && armsStrip(selArms)}
-      <h2 className="fs-h">{t("Colour")}</h2>
+      <h2 className="fs-h">{t("Color")}</h2>
       <div style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 34 }}>
         {sel ? (
           <>
             <span className="fs-swatch" style={{ background: shownHex ?? "transparent" }} />
             <div style={{ display: "grid", lineHeight: 1.3, minWidth: 0 }}>
               <b style={{ fontSize: 14, color: T.text }}>
-                {sel.k === "part" ? t("This shape") : sel.k === "color" ? t("Every part in this colour") : sel.k === "multi" ? t("{n} picked", { n: multiOvs.length + multiParts.length })
+                {sel.k === "part" ? t("This shape") : sel.k === "color" ? t("Every part in this color") : sel.k === "multi" ? t("{n} picked", { n: multiOvs.length + multiParts.length })
                   : sel.k === "ov" && sel.piece && selOverlay ? (selOverlay.piece?.e ? t("One shape of the {thing}", { thing: t(pieceThing(selOverlay.piece)) }) : t("One shape of it"))
                   : sel.k === "ov" && sel.part && selOverlay ? armsPartName(selOverlay.arms ?? "", sel.part)
-                    : sel.k === "ov" && sel.arms ? t("This colour, all through the coat of arms")
+                    : sel.k === "ov" && sel.arms ? t("This color, all through the coat of arms")
                       : selOverlay ? overlayName(selOverlay) : ""}
               </b>
               <span style={{ fontSize: 12, color: T.muted }}>{sel.k === "ov" && !sel.piece && selOverlay?.kind === "canton"
-                ? (selOverlay.color ? t("Edge line · {hex}", { hex: selOverlay.color.toUpperCase() }) : t("No edge line. Pick a colour to add one"))
-                : sel.k === "multi" ? (multiHex?.toUpperCase() ?? t("Mixed colours"))
-                : sel.k === "ov" && sel.part ? `${t("{hex} · its main colour", { hex: selectedHex?.toUpperCase() ?? "" })}${selOverlay?.edits?.hidden?.includes(sel.part) ? t(" · hidden") : ""}`
+                ? (selOverlay.color ? t("Edge line · {hex}", { hex: selOverlay.color.toUpperCase() }) : t("No edge line. Pick a color to add one"))
+                : sel.k === "multi" ? (multiHex?.toUpperCase() ?? t("Mixed colors"))
+                : sel.k === "ov" && sel.part ? `${t("{hex} · its main color", { hex: selectedHex?.toUpperCase() ?? "" })}${selOverlay?.edits?.hidden?.includes(sel.part) ? t(" · hidden") : ""}`
                   : selectedHex?.toUpperCase() ?? (selOverlay?.kind === "arms" && !armsReady(selOverlay.arms ?? "")
                     ? (armsFailed.includes(armsCode(selOverlay.arms ?? "")) ? t("Didn't load") : t("Loading…"))
-                    : selOverlay?.kind === "arms" && selOverlay.edits?.recolor ? t("Recoloured")
-                      : selOverlay && isArt(selOverlay) ? t("Its own colours") : t("Pattern"))}</span>
+                    : selOverlay?.kind === "arms" && selOverlay.edits?.recolor ? t("Recolored")
+                      : selOverlay && isArt(selOverlay) ? t("Its own colors") : t("Pattern"))}</span>
             </div>
             {(sel.k === "part" || sel.k === "color") && (
               <span style={{ marginLeft: "auto" }}>
-                <IconBtn label={t("Reroll: a new colour that stands out against what it touches")} text={t("Reroll")} onClick={rerollColour}><Dices size={15} /></IconBtn>
+                <IconBtn label={t("Reroll: a new color that stands out against what it touches")} text={t("Reroll")} onClick={rerollColour}><Dices size={15} /></IconBtn>
               </span>
             )}
           </>
         ) : (
-          <span style={{ fontSize: 13, color: T.muted }}>{picture ? t("Add a symbol or an emblem, then pick its colour here.") : t("Tap any part of the flag, or a colour in the strip, to change it.")}</span>
+          <span style={{ fontSize: 13, color: T.muted }}>{picture ? t("Add a symbol or an emblem, then pick its color here.") : t("Tap any part of the flag, or a color in the strip, to change it.")}</span>
         )}
       </div>
       {sel?.k === "part" && design.baseLocked && (
         <div className="fs-locknote" role="status">
           <Lock size={16} aria-hidden="true" />
-          <span>{t("The flag is locked, so taps on it don't pick its pieces. You can still recolour this one here.")}</span>
+          <span>{t("The flag is locked, so taps on it don't pick its pieces. You can still recolor this one here.")}</span>
           <button className="fs-mini" onClick={toggleBaseLock}><LockOpen size={14} /> {t("Unlock")}</button>
         </div>
       )}
@@ -2812,7 +2812,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
           {selOverlay.locked && (
             <div className="fs-locknote" role="status">
               <Lock size={16} aria-hidden="true" />
-              <span>{t("Locked in place: it can't be moved, resized or turned, and taps on the flag go through it. You can still recolour it.")}</span>
+              <span>{t("Locked in place: it can't be moved, resized or turned, and taps on the flag go through it. You can still recolor it.")}</span>
               <button className="fs-mini" onClick={() => toggleLayerLock(selOverlay.id)}><LockOpen size={14} /> {t("Unlock")}</button>
             </div>
           )}
@@ -2821,7 +2821,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
               <IconBtn text={t("Reroll")} onClick={() => rerollOverlay(selOverlay)} disabled={selOverlay.locked}
                 label={selOverlay.locked ? t("Reroll: unlock it first") : selOverlay.kind === "emblem" ? t("Reroll: another emblem") : selOverlay.kind === "arms" ? t("Reroll: another coat of arms")
                   : selOverlay.kind === "canton" ? t("Reroll: another country's flag in the corner")
-                  : selOverlay.kind === "pattern" ? t("Reroll: another star pattern") : t("Reroll: another symbol of its kind, in a new colour")}>
+                  : selOverlay.kind === "pattern" ? t("Reroll: another star pattern") : t("Reroll: another symbol of its kind, in a new color")}>
                 <Dices size={15} />
               </IconBtn>
             )}
@@ -2836,13 +2836,13 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
           )}
           {selOverlay.kind === "arms" && (
             <button className="fs-secondary" onClick={() => { const id = selOverlay.id; setOpenArms(l => (l.includes(id) ? l : [...l, id])); setTab("layers") }}>
-              <LayersIcon size={16} /> {t("Hide or recolour its parts")}{armsPartIds(selOverlay.arms ?? "") ? ` · ${armsPartIds(selOverlay.arms ?? "")!.length}` : ""}
+              <LayersIcon size={16} /> {t("Hide or recolor its parts")}{armsPartIds(selOverlay.arms ?? "") ? ` · ${armsPartIds(selOverlay.arms ?? "")!.length}` : ""}
             </button>
           )}
           {symbolCredit(selOverlay.kind) && <ArmsCreditText c={symbolCredit(selOverlay.kind)!} />}
           {isArt(selOverlay) && selOverlay.color && (
             <button className="fs-secondary" onClick={() => commit({ ...design, overlays: design.overlays.map(o => (o.id === selOverlay.id ? { ...o, color: "" } : o)) })}>
-              {t("Back to its own colours")}
+              {t("Back to its own colors")}
             </button>
           )}
           {canPutBack(design, selOverlay) && (
@@ -2866,12 +2866,12 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
             <IconBtn label={t("Delete")} text={t("Delete")} onClick={() => removeOverlay(selOverlay.id)}><Trash2 size={15} /></IconBtn>
           </div>
           <span style={{ fontSize: 12, color: T.muted }}>
-            {selOverlay.locked ? t("Unlock it to move, resize, stretch, turn or flip it. Its colour, outline and place in Layers still change.")
+            {selOverlay.locked ? t("Unlock it to move, resize, stretch, turn or flip it. Its color, outline and place in Layers still change.")
               : selOverlay.kind === "canton"
-              ? t("Drag it to move it (it snaps into the corners), pull a side handle to stretch it, pinch to resize and turn it. Tap one of its shapes to recolour just that one.")
+              ? t("Drag it to move it (it snaps into the corners), pull a side handle to stretch it, pinch to resize and turn it. Tap one of its shapes to recolor just that one.")
               : selOverlay.kind === "piece" && !selOverlay.color
-              ? t("Drag it to move it, pull a side handle to stretch it, pinch to resize and turn it. Pick a colour to make it one colour, or tap one of its shapes to recolour just that one.")
-              : isArt(selOverlay) ? t("Drag it to move it, pull a side handle to stretch it, pinch to resize and turn it. Pick a colour to make it one colour.")
+              ? t("Drag it to move it, pull a side handle to stretch it, pinch to resize and turn it. Pick a color to make it one color, or tap one of its shapes to recolor just that one.")
+              : isArt(selOverlay) ? t("Drag it to move it, pull a side handle to stretch it, pinch to resize and turn it. Pick a color to make it one color.")
                 : t("Drag the symbol on the flag to move it, pull a side handle to stretch it, or pinch to resize and turn it.")}
           </span>
         </div>
@@ -2884,7 +2884,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
             {multiOvs.length && multiParts.length
               ? t("{layers} and {pieces} of the flag.", { layers: t(["{n} layer", "{n} layers"], { n: multiOvs.length }), pieces: t(["{n} piece", "{n} pieces"], { n: multiParts.length }) })
               : multiOvs.length ? t(["{n} layer.", "{n} layers."], { n: multiOvs.length }) : t(["{n} piece of the flag.", "{n} pieces of the flag."], { n: multiParts.length })}
-            {" "}{t("A colour above changes them all.")}{multiOvs.length ? ` ${t("Drag any of them on the flag to move them together.")}` : ""}
+            {" "}{t("A color above changes them all.")}{multiOvs.length ? ` ${t("Drag any of them on the flag to move them together.")}` : ""}
           </span>
           {outlineCtl(multiOvs)}
           {multiOvs.length > 0 && nudgeRow(multiOvs.map(o => o.id))}
@@ -3053,7 +3053,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
                   {tr("Image: {link}", { link: <a href={c.commons} target="_blank" rel="noopener noreferrer">Wikimedia Commons ↗</a> })}
                   {c.licence
                     ? <>{c.author && <> · {c.author}</>}{" · "}{c.licenceUrl ? <a href={c.licenceUrl} target="_blank" rel="noopener noreferrer">{c.licence}</a> : c.licence}</>
-                    : t(" · its author and licence are on that page")}
+                    : t(" · its author and license are on that page")}
                 </span>
               </div>
             ))}
@@ -3174,7 +3174,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
       <h2 className="fs-h" style={{ marginTop: 4 }}>{t("Build a crest")}</h2>
       <span style={{ fontSize: 12, color: T.muted, marginTop: -4 }}>{t("Start with a shield. Add a crown and it sits on top, a scroll goes underneath, a laurel goes around, and any symbol goes inside.")}</span>
       {symbolGrid("crest")}
-      <span style={{ fontSize: 12, color: T.muted }}>{t("Everything lands in the middle of the flag. Drag it anywhere, then resize, rotate or recolour.")}</span>
+      <span style={{ fontSize: 12, color: T.muted }}>{t("Everything lands in the middle of the flag. Drag it anywhere, then resize, rotate or recolor.")}</span>
     </div>
   )
 
@@ -3182,7 +3182,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
     : o.kind === "piece" ? t("From the flag") : o.kind === "canton" ? t("Flag in the corner") : t("Symbol"))
   const editsLabel = (o: Overlay) => {
     const n = o.edits?.hidden?.length ?? 0
-    return o.kind !== "arms" || !o.edits ? "" : [o.edits.recolor && !o.color ? t("recoloured") : "", n ? t(["{n} part hidden", "{n} parts hidden"], { n }) : ""].filter(Boolean).join(" · ")
+    return o.kind !== "arms" || !o.edits ? "" : [o.edits.recolor && !o.color ? t("recolored") : "", n ? t(["{n} part hidden", "{n} parts hidden"], { n }) : ""].filter(Boolean).join(" · ")
   }
   // A coat of arms' parts, under its row in Layers once its arrow is opened.
   const armsPartsList = (o: Overlay) => (
@@ -3207,8 +3207,8 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
         }
       }}
       name={overlayName} sub={o => [kindLabel(o), o.outline ? t("outline") : "", o.fx || o.fy ? t("flipped") : "", isStretched(o) ? t("stretched") : "",
-        o.kind === "canton" ? [o.canton?.cols ? t("recoloured") : t("own colours"), o.color ? t("edge line {hex}", { hex: o.color.toUpperCase() }) : ""].filter(Boolean).join(" · ")
-          : o.color ? o.color.toUpperCase() : o.kind === "arms" && o.edits?.recolor ? "" : t("own colours"), editsLabel(o)].filter(Boolean).join(" · ")}
+        o.kind === "canton" ? [o.canton?.cols ? t("recolored") : t("own colors"), o.color ? t("edge line {hex}", { hex: o.color.toUpperCase() }) : ""].filter(Boolean).join(" · ")
+          : o.color ? o.color.toUpperCase() : o.kind === "arms" && o.edits?.recolor ? "" : t("own colors"), editsLabel(o)].filter(Boolean).join(" · ")}
       armsOpen={id => openArms.includes(id)} onArmsToggle={toggleArmsOpen} armsParts={armsPartsList}
       preview={o => {
         const b = overlayBox(o), pad = Math.max(b.w, b.h) * 0.08
@@ -3362,11 +3362,11 @@ function TemplatesPanel({ onPick, onMix, mode, onMode: setMode, mixedWith, curre
     <div className="fs-panel">
       <div className="fs-chips" role="radiogroup" aria-label={t("What tapping a flag does")}>
         <button role="radio" aria-checked={mode === "start"} className={`fs-pill${mode === "start" ? " on" : ""}`} onClick={() => setMode("start")}>{t("Start from a flag")}</button>
-        <button role="radio" aria-checked={mode === "mix"} className={`fs-pill${mode === "mix" ? " on" : ""}`} onClick={() => setMode("mix")}>{t("Mix in its colours")}</button>
+        <button role="radio" aria-checked={mode === "mix"} className={`fs-pill${mode === "mix" ? " on" : ""}`} onClick={() => setMode("mix")}>{t("Mix in its colors")}</button>
       </div>
       {mode === "mix" && (
         <span style={{ fontSize: 13, color: T.muted }}>
-          {tr("Tap a flag to paint {name} in its colours. Crests and emblems keep theirs; \"Next mix\" tries other pairings.", { name: <b style={{ color: T.text }}>{mixInto}</b> })}
+          {tr("Tap a flag to paint {name} in its colors. Crests and emblems keep theirs; \"Next mix\" tries other pairings.", { name: <b style={{ color: T.text }}>{mixInto}</b> })}
         </span>
       )}
       <label className="fs-searchbox">
@@ -3397,7 +3397,7 @@ function TemplatesPanel({ onPick, onMix, mode, onMode: setMode, mixedWith, curre
       <div className="fs-tgrid">
         {flags.map(f => (
           <button key={f.code} className={`fs-card${(mode === "start" ? current === countryBase(f.code) : mixedWith === f.code) ? " on" : ""}`}
-            aria-label={mode === "mix" ? t("Mix in {country}'s colours", { country: nameOf(f) }) : undefined}
+            aria-label={mode === "mix" ? t("Mix in {country}'s colors", { country: nameOf(f) }) : undefined}
             onClick={() => (mode === "mix" ? onMix(f.code) : onPick(newDesign(countryBase(f.code), newName(nameOf(f)))))}>
             {STUDIO_FLAGS[f.code.toLowerCase()]
               ? <img src={STUDIO_FLAGS[f.code.toLowerCase()][0]} alt="" loading="lazy" decoding="async" className="fs-thumb" />
@@ -3429,7 +3429,7 @@ function TemplatesPanel({ onPick, onMix, mode, onMode: setMode, mixedWith, curre
                 </div>
                 <span style={{ fontSize: 12, color: T.muted }}>
                   {codex.hits.length > CODEX_SHOWN ? `${t("The first {n} of {total}. Type more of the name to narrow it down.", { n: CODEX_SHOWN, total: num(codex.hits.length) })} ` : ""}
-                  {t("Historical, pride, regional, city and other flags from the Codex. A flag drawn in shapes can be recoloured shape by shape.")}
+                  {t("Historical, pride, regional, city and other flags from the Codex. A flag drawn in shapes can be recolored shape by shape.")}
                 </span>
               </>
             ) : <span style={{ fontSize: 13, color: T.muted }}>{flags.length ? t("No other flag in the Codex matches.") : t("No flag matches \"{q}\". Try another name.", { q: q.trim() })}</span>}
@@ -3498,7 +3498,7 @@ function CantonPicker({ size, onSize, onPick, adding }: {
               <>
                 <div className="fs-tgrid">
                   {codex.hits.slice(0, CODEX_SHOWN).map(h => card(h.key, h.base, h.title, <img src={commonsThumb(h.url)} alt="" loading="lazy" decoding="async" className="fs-thumb" />,
-                    !/\.svg$/i.test(h.url) ? t("A picture: its colours can't change") : undefined))}
+                    !/\.svg$/i.test(h.url) ? t("A picture: its colors can't change") : undefined))}
                 </div>
                 {codex.hits.length > CODEX_SHOWN && (
                   <span style={{ fontSize: 12, color: T.muted }}>{t("The first {n} of {total}. Type more of the name to narrow it down.", { n: CODEX_SHOWN, total: num(codex.hits.length) })}</span>
@@ -3704,7 +3704,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
   const check = (on: boolean, locked = false) => multi && (locked
     ? <span className="fs-lcheck locked" aria-hidden="true"><Lock size={12} /></span>
     : <span className={`fs-lcheck${on ? " on" : ""}`} aria-hidden="true">{on && <Check size={14} strokeWidth={3} />}</span>)
-  const colourBtn = !wide && <IconBtn label={t("Change its colour")} text={t("Colour")} onClick={onEdit}><Palette size={15} /></IconBtn>
+  const colourBtn = !wide && <IconBtn label={t("Change its color")} text={t("Color")} onClick={onEdit}><Palette size={15} /></IconBtn>
 
   return (
     <div className="fs-panel fs-layers" ref={listRef}>
@@ -3713,8 +3713,8 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
         <button className={`fs-pill${multi ? " on" : ""}`} aria-pressed={multi} onClick={() => onMulti(!multi)}>{multi ? t("Done") : t("Select several")}</button>
       </div>
       <span style={{ fontSize: 12, color: T.muted, marginTop: -4 }}>
-        {multi ? t("Tap layers to pick them, here or on the flag. Then hide, recolour, move or delete them together. Locked layers stay out.")
-          : t("Tap a layer to select it; drag the grip to move it up or down. The eye hides it. The padlock locks it in place: taps on the flag go through it, but it still takes new colours.")}
+        {multi ? t("Tap layers to pick them, here or on the flag. Then hide, recolor, move or delete them together. Locked layers stay out.")
+          : t("Tap a layer to select it; drag the grip to move it up or down. The eye hides it. The padlock locks it in place: taps on the flag go through it, but it still takes new colors.")}
       </span>
 
       {/* Several picked: one row of actions that stays in reach while the list scrolls. */}
@@ -3723,7 +3723,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
           <b>{sel?.k === "color" ? sel.hex.toUpperCase() : t("{n} picked", { n: count })}</b>
           <IconBtn label={allHidden ? t("Show them") : t("Hide them")} onClick={() => onHide(ovIds, partIds)}>{allHidden ? <Eye size={16} /> : <EyeOff size={16} />}</IconBtn>
           {delIds.length > 0 && <IconBtn label={t("Delete them")} onClick={() => onDelete(delIds)}><Trash2 size={16} /></IconBtn>}
-          {!wide && <IconBtn label={t("Colour, outline and more")} onClick={onEdit}><Palette size={16} /></IconBtn>}
+          {!wide && <IconBtn label={t("Color, outline and more")} onClick={onEdit}><Palette size={16} /></IconBtn>}
           <IconBtn label={t("Clear selection")} onClick={onClear}><X size={16} /></IconBtn>
         </div>
       )}
@@ -3767,7 +3767,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
                   </button>
                   {o.kind === "arms" && !multi && (
                     <button className="fs-lchev" aria-expanded={armsOpen(o.id)} aria-label={armsOpen(o.id) ? t("Hide the parts of {name}", { name: name(o) }) : t("Show the parts of {name}", { name: name(o) })}
-                      title={armsOpen(o.id) ? t("Hide its parts") : t("Its parts: hide or recolour them")} onClick={() => onArmsToggle(o.id)}>
+                      title={armsOpen(o.id) ? t("Hide its parts") : t("Its parts: hide or recolor them")} onClick={() => onArmsToggle(o.id)}>
                       <ChevronDown size={18} />
                     </button>
                   )}
@@ -3796,7 +3796,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
           {lock(baseLocked, t("the flag"), onBaseLock)}
         </div>
         <span style={{ fontSize: 12, color: T.muted }}>
-          {t("Its own artwork, top first. Select a piece to recolour it, or hide it to see what's under it.")}
+          {t("Its own artwork, top first. Select a piece to recolor it, or hide it to see what's under it.")}
           {" "}{baseLocked ? t("Locked: taps on the flag only pick the layers above it.") : t("The padlock locks it all, so taps on the flag only pick layers.")}
         </span>
       </div>
@@ -3810,7 +3810,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
                 <button className="fs-lmain" aria-pressed={on} onClick={() => onPickPart(r.i)}>
                   {check(on, baseLocked)}
                   <svg className="fs-lprev" viewBox={r.vb} aria-hidden="true"><g dangerouslySetInnerHTML={r.html} /></svg>
-                  <span className="fs-ltext"><b>{r.name}</b><small>{r.hidden ? t("Hidden") : r.hex ? r.hex.toUpperCase() : t("No colour")}</small></span>
+                  <span className="fs-ltext"><b>{r.name}</b><small>{r.hidden ? t("Hidden") : r.hex ? r.hex.toUpperCase() : t("No color")}</small></span>
                 </button>
                 {eye(r.hidden, r.name, () => onHide([], [r.i]))}
               </div>
@@ -3830,7 +3830,7 @@ function LayersPanel({ overlays, partRows, sel, multi, wide, onMulti, name, sub,
       {!showAll && (
         <button className="fs-secondary" onClick={() => setAllPieces(true)}>{t("Show all {n} pieces", { n: partRows.length })}</button>
       )}
-      {!partRows.length && <span role="status" style={{ fontSize: 13, color: T.muted }}>{picture ? t("This flag is a picture, so it has no pieces to recolour.") : t("Loading the flag's pieces…")}</span>}
+      {!partRows.length && <span role="status" style={{ fontSize: 13, color: T.muted }}>{picture ? t("This flag is a picture, so it has no pieces to recolor.") : t("Loading the flag's pieces…")}</span>}
     </div>
   )
 }
@@ -3873,7 +3873,7 @@ function ArmsPartsList({ o, name, state, named, picked, onPick, onHide, onColour
                 {r.preview ? <img className="fs-pprev" src={r.preview} alt="" decoding="async" /> : <span className="fs-pprev" />}
                 <span className="fs-ltext"><b>{r.name}</b><small>{r.hidden ? t("Hidden") : `${r.hex?.toUpperCase() ?? ""}${r.changed ? t(" · changed") : ""}`}</small></span>
               </button>
-              <button className="fs-pswatch" aria-expanded={open} aria-label={t("Colour of {name}", { name: r.name })} title={t("Change its colour")}
+              <button className="fs-pswatch" aria-expanded={open} aria-label={t("Color of {name}", { name: r.name })} title={t("Change its color")}
                 onClick={() => { setPicking(open ? null : r.id); if (!open && !on) onPick(r.id) }}>
                 <span style={{ background: r.hex ?? "transparent" }} />
               </button>
@@ -3883,9 +3883,9 @@ function ArmsPartsList({ o, name, state, named, picked, onPick, onHide, onColour
             </div>
             {(open || r.changed) && (
               <div className="fs-pacts">
-                {open && <PaletteGrid value={r.hex} onPick={hex => onColour(r.id, hex)} label={t("Colours for {name}", { name: r.name })} />}
+                {open && <PaletteGrid value={r.hex} onPick={hex => onColour(r.id, hex)} label={t("Colors for {name}", { name: r.name })} />}
                 {r.changed && (
-                  <button className="fs-mini" onClick={() => onReset(r.id)} aria-label={t("Reset the colour of {name}", { name: r.name })}><RefreshCw size={12} /> {t("Reset")}</button>
+                  <button className="fs-mini" onClick={() => onReset(r.id)} aria-label={t("Reset the color of {name}", { name: r.name })}><RefreshCw size={12} /> {t("Reset")}</button>
                 )}
               </div>
             )}
@@ -3943,7 +3943,7 @@ function EmblemsPanel({ mode, onMode, arms, onAdd, onAddArms, onError }: {
           </div>
           {!list.length && <span style={{ fontSize: 13, color: T.muted }}>{t("No emblem matches \"{q}\".", { q })}</span>}
           <span style={{ fontSize: 12, color: T.muted }}>
-            {t("Tap an emblem to put it on your flag. Emblems are cut from the flags in Globalio (flag-icons artwork, MIT licence). Real national emblems can have legal limits on use, so keep them to creative and fictional flags.")}
+            {t("Tap an emblem to put it on your flag. Emblems are cut from the flags in Globalio (flag-icons artwork, MIT license). Real national emblems can have legal limits on use, so keep them to creative and fictional flags.")}
           </span>
         </>
       ) : !arms.list ? (
@@ -3965,7 +3965,7 @@ function EmblemsPanel({ mode, onMode, arms, onAdd, onAddArms, onError }: {
           </div>
           {!armsList.length && <span style={{ fontSize: 13, color: T.muted }}>{t("No country matches \"{q}\".", { q })}</span>}
           <span style={{ fontSize: 12, color: T.muted }}>
-            {t("Tap a coat of arms to put it on your flag. The pictures come from Wikimedia Commons; each one's author and licence show when you select it, and under Export. Real national arms can have legal limits on use, so keep them to creative and fictional flags.")}
+            {t("Tap a coat of arms to put it on your flag. The pictures come from Wikimedia Commons; each one's author and license show when you select it, and under Export. Real national arms can have legal limits on use, so keep them to creative and fictional flags.")}
           </span>
         </>
       )}
@@ -4045,10 +4045,10 @@ function creditNote(o: { flag: "" | "unknown" | "needs" | "free"; flags?: number
   const list = `${joined.charAt(0).toUpperCase()}${joined.slice(1)}`
   const many = things.length > 1 || o.arms || o.art || several
   const out = [many ? t("{list} come from Wikimedia Commons.", { list }) : t("{list} comes from Wikimedia Commons.", { list })]
-  if (o.flag === "unknown") out.push(several ? t("Each flag's page there gives its licence.") : t("The flag's page there gives its licence."))
+  if (o.flag === "unknown") out.push(several ? t("Each flag's page there gives its license.") : t("The flag's page there gives its license."))
   if (o.flag === "unknown") out.push(many ? t("Credit them when you post your flag.") : t("Credit it when you post your flag."))
   else if (o.flag === "needs" || o.arms || o.artNeeds) out.push(many ? t("Credit them when you post your flag; the nation card does it for you.") : t("Credit it when you post your flag; the nation card does it for you."))
-  else out.push(many ? t("Their licences ask for no credit, though it's kind to give one.") : t("Its licence asks for no credit, though it's kind to give one."))
+  else out.push(many ? t("Their licenses ask for no credit, though it's kind to give one.") : t("Its license asks for no credit, though it's kind to give one."))
   return out.join(" ")
 }
 
@@ -4079,10 +4079,10 @@ function DesignCheck({ design, colours, parts, hasText, baseText }: { design: De
       : { ok: false, warn: total <= 40, text: total <= 40 ? t("Getting busy. Fewer parts read better from far away") : t("Very detailed. Simple flags are easier to remember") },
     meaningCheck(design),
     colours >= 2 && colours <= 3
-      ? { ok: true, text: t("{n} colours. Two or three is the sweet spot", { n: colours }) }
+      ? { ok: true, text: t("{n} colors. Two or three is the sweet spot", { n: colours }) }
       : colours < 2
-        ? { ok: false, warn: true, text: t("One colour. Add a second so it stands out") }
-        : { ok: false, warn: colours === 4, text: t("{n} colours. Try cutting back to three", { n: colours }) },
+        ? { ok: false, warn: true, text: t("One color. Add a second so it stands out") }
+        : { ok: false, warn: colours === 4, text: t("{n} colors. Try cutting back to three", { n: colours }) },
     detailed
       ? { ok: false, warn: true, text: hasText ? t("Lettering is hard to read on a flag in the wind") : t("A detailed crest looks great up close but blurs from far away") }
       : { ok: true, text: t("No lettering or seals") },
@@ -4156,10 +4156,10 @@ function PaletteGrid({ value, onPick, inputId, label }: { value: string | null; 
     <div className="fs-palette" role="group" aria-label={label}>
       {FLAG_PALETTE.map(c => (
         <button key={c} className={`fs-chip big${value === c.toLowerCase() ? " on" : ""}`} style={{ background: c }}
-          aria-label={t("Colour {hex}", { hex: c })} title={c} onClick={() => onPick(c)} />
+          aria-label={t("Color {hex}", { hex: c })} title={c} onClick={() => onPick(c)} />
       ))}
-      <label className="fs-chip big fs-custom" title={t("Pick any colour")}>
-        <input type="color" id={inputId} aria-label={t("Pick any colour")} value={value ?? "#888888"}
+      <label className="fs-chip big fs-custom" title={t("Pick any color")}>
+        <input type="color" id={inputId} aria-label={t("Pick any color")} value={value ?? "#888888"}
           onChange={e => onPick(e.target.value)} />
       </label>
     </div>
@@ -4357,7 +4357,7 @@ const CSS = `
 .fs-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: ${T.muted}; }
 .fs-chip { width: 44px; height: 44px; border-radius: 10px; border: 2px solid ${T.surface}; box-shadow: 0 0 0 1px ${tint(T.text, 0.25)}; cursor: pointer; padding: 0; }
 .fs-chip.big { width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; }
-/* A colour on the strip with its padlock under it: the badge sits on the chip's edge,
+/* A color on the strip with its padlock under it: the badge sits on the chip's edge,
    and its button (the badge's top half plus 36px under the chip: a fingertip tall)
    never covers the chip itself. */
 .fs-chipcol { display: grid; justify-items: center; margin-bottom: -8px; }

@@ -100,7 +100,7 @@ export const SIGN_IN_ERROR: { text: string; why?: string } | null = (() => {
     const code = p.get("error_code") ?? "", error = p.get("error") ?? ""
     if (!code && !error && !p.get("error_description")) return null
     if (code === "otp_expired") return { text: "That sign-in link has expired or was already used. Ask for a new one." }
-    if (error === "access_denied") return { text: "Sign-in was cancelled or didn’t finish. Try again." }
+    if (error === "access_denied") return { text: "Sign-in was canceled or didn’t finish. Try again." }
     // Keep Supabase's reason (short) so a setup problem can be told apart.
     const why = (p.get("error_description") ?? "").replace(/\+/g, " ").slice(0, 90)
     return why ? { text: "Sign-in didn’t work ({why}). Try again.", why } : { text: "Sign-in didn’t work. Try again." }

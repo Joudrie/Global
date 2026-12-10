@@ -60,7 +60,7 @@ export const TRAITS: Trait[] = [
   { id: "circle", kind: "pattern", label: msg("Circle") },
   { id: "diamond", kind: "pattern", label: msg("Diamond") },
   { id: "border", kind: "pattern", label: msg("Border") },
-  { id: "plain", kind: "pattern", label: msg("One main colour") },
+  { id: "plain", kind: "pattern", label: msg("One main color") },
   { id: "quartered", kind: "pattern", label: msg("Quarters") },
   { id: "shape", kind: "pattern", label: msg("Not a rectangle") },
 

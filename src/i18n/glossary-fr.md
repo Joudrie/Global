@@ -250,7 +250,7 @@ quotidiens.
 Explorer ranks (profile): Atlas Incarnate → Atlas incarné; Master
 Cartographer → Maître cartographe; Seasoned Navigator → Navigateur
 chevronné; Wayfinder → Éclaireur; Apprentice Cartographer → Apprenti
-cartographe; Armchair Traveller → Voyageur de salon. The default name,
+cartographe; Armchair Traveler → Voyageur de salon. The default name,
 Explorer → Explorateur.
 
 Regions: Europe → Europe; Africa → Afrique; Asia → Asie; Americas →
@@ -311,7 +311,7 @@ rouges", "étoile blanche", "fond vert"), except a noun used as a colour
 (orange, marron, bordeaux, or, argent) and a compound one (bleu clair, vert
 foncé), which never change: "des bandes orange", "des étoiles bleu clair".
 Where the noun may be masculine or feminine (a part, a placeholder), name
-the colour as a noun: "en rouge", "le rouge" ("should have the colour red"
+the colour as a noun: "en rouge", "le rouge" ("should have the color red"
 → « devrait être en rouge »). Combinations: "rouge, blanc et bleu"; "the
 blue, white and red" → « le bleu, le blanc et le rouge ».
 
@@ -357,7 +357,7 @@ checks that no two files translate one key differently. Reuse these:
 | Solved (a verdict) | Résolu | Connections, Flag DNA |
 | Every one (all right) | Sans faute ! | |
 | Restart? / Start over | Recommencer ? / Recommencer | |
-| Reset (colours, a shape) | Réinitialiser | "Reset colours" → « Réinitialiser les couleurs » |
+| Reset (colours, a shape) | Réinitialiser | "Reset colors" → « Réinitialiser les couleurs » |
 | Revealed (all of it) | Tout est révélé | |
 | Start {level} (a difficulty button) | « Commencer : {level} » | |
 | Last played (a tag) | Dernière partie | |
@@ -385,7 +385,7 @@ checks that no two files translate one key differently. Reuse these:
 | Codex: Territories & Dependencies | Territoires dépendants | |
 | Codex: Constituent Nations | Nations constitutives | |
 | Codex entry | fiche (du Codex) | |
-| Connections' tile colours: ochre, sage, slate, plum | ocre, sauge, ardoise, prune | |
+| Connections' tile colours: ocher, sage, slate, plum | ocre, sauge, ardoise, prune | |
 | tile (Tile Flipper, Connections) / square (Flag Grid) / piece (Frankenflag) | carreau / case / morceau | |
 | quarter (of a flag) | quart | |
 | tier (Tier List) | rang | |

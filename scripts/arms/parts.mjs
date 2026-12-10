@@ -263,6 +263,14 @@ const WORDS = {
   background: 'Background', pozadí: 'Background', fondo: 'Background', field: 'Field', campo: 'Field',
   skjold: 'Shield', løve: 'Lion', гель: 'Carpet gul', звезды: 'Stars', звёзды: 'Stars', хлопок: 'Cotton', колос: 'Wheat',
 }
+/** Names are shown in American spelling ("Miter and crozier", "Center"), but a
+ *  part's id stays the slug of the name as first built ("mitre-and-crozier",
+ *  "centre"): saved designs and edits name parts by id. */
+const US_SPELLING = { Mitre: 'Miter', Mitres: 'Miters', Centre: 'Center', Centres: 'Centers', Colour: 'Color', Colours: 'Colors', Grey: 'Gray', Armour: 'Armor', Sabre: 'Saber', Sabres: 'Sabers', Harbour: 'Harbor', Sceptre: 'Scepter' }
+const usName = s => s.replace(/[A-Za-z]+/g, w => {
+  const us = US_SPELLING[w[0].toUpperCase() + w.slice(1)]
+  return !us ? w : w[0] === w[0].toUpperCase() ? us : us.toLowerCase()
+})
 /** Whole labels with an English name of their own. */
 const PHRASES = { 'tara romaneasca': 'Wallachia', transilvania: 'Transylvania', olteniei: 'Oltenia', moldova: 'Moldavia' }
 function translateLabel(s) {
@@ -928,7 +936,7 @@ function build(arms, text, why) {
       return {
         svg, bytes, gzip: gz, warnings, coarse: attempt,
         viewBox: vbOut,
-        parts: parts.map(p => ({ id: p.id, name: p.name, bbox: box4(p.box, vbDec), fills: p.fills })),
+        parts: parts.map(p => ({ id: p.id, name: usName(p.name), bbox: box4(p.box, vbDec), fills: p.fills })),
         segments: segments.length,
       }
     }

@@ -45,7 +45,7 @@ export const ARMS_PARTS: ArmsParts[] = [
       {"id":"frame","name":"Frame","bbox":[0,0,649,699.9],"fills":["#c6aa76","#713f2a","#c7b37f"]},
       {"id":"motto","name":"Motto","bbox":[114.7,520.2,428,67.3],"fills":["#713f2a"]},
       {"id":"top-left-quarter","name":"Top-left quarter","bbox":[135.6,132,177.8,177.4],"fills":["#d52b1e"]},
-      {"id":"mitre-and-crozier","name":"Mitre and crozier","bbox":[141.2,137.7,166.5,166.3],"fills":["#ffffff","#fedd00"]},
+      {"id":"mitre-and-crozier","name":"Miter and crozier","bbox":[141.2,137.7,166.5,166.3],"fills":["#ffffff","#fedd00"]},
       {"id":"top-right-quarter","name":"Top-right quarter","bbox":[332.3,132,177.8,177.4],"fills":["#fedd00"]},
       {"id":"stripes-top-right","name":"Stripes, top right","bbox":[357.2,132,128.1,177.4],"fills":["#d52b1e"]},
       {"id":"bottom-left-quarter","name":"Bottom-left quarter","bbox":[135.6,328.5,177.8,185.3],"fills":["#fedd00"]},
@@ -1171,7 +1171,7 @@ export const ARMS_PARTS: ArmsParts[] = [
     credit: {"author":"Philip Nilsson","licence":"Public domain","commons":"https://commons.wikimedia.org/wiki/File:Imperial_Seal_of_Japan.svg"},
     parts: [
       {"id":"petals","name":"Petals","bbox":[-98,-98,196,196],"fills":["#ffd700","#000000"]},
-      {"id":"centre","name":"Centre","bbox":[-13.5,-13.5,27,27],"fills":["#ffd700","#000000"]},
+      {"id":"centre","name":"Center","bbox":[-13.5,-13.5,27,27],"fills":["#ffd700","#000000"]},
     ],
   },
   {
@@ -1502,7 +1502,7 @@ export const ARMS_PARTS: ArmsParts[] = [
       {"id":"cross","name":"Cross","bbox":[153.8,0,45.9,85.2],"fills":["#000000","#f5d402"]},
       {"id":"eagle","name":"Eagle","bbox":[29.6,24,408.8,576.7],"fills":["#000000","#b07f55","#d10429","#f5d402"]},
       {"id":"olive-branch","name":"Olive branch","bbox":[0,246.7,140.3,272.4],"fills":["#000000","#097754","#f5d402","#d10429"]},
-      {"id":"sceptre","name":"Sceptre","bbox":[342.7,250.8,134.3,263.5],"fills":["#000000","#f5d402","#d10429"]},
+      {"id":"sceptre","name":"Scepter","bbox":[342.7,250.8,134.3,263.5],"fills":["#000000","#f5d402","#d10429"]},
       {"id":"shield","name":"Shield","bbox":[106.4,161.6,255.2,286],"fills":["#f5d402","#000000","#d10429","#0b45bb","#ffd200"]},
     ],
   },
@@ -1512,7 +1512,7 @@ export const ARMS_PARTS: ArmsParts[] = [
     parts: [
       {"id":"eagle","name":"Eagle","bbox":[0.2,0.4,538.6,621.2],"fills":["#d17624","#ffc000","#e30000","#0071bc"]},
       {"id":"shield","name":"Shield","bbox":[179.7,241.9,184.1,216.8],"fills":["#ffc000","#d17624","#0071bc","#39b54a"]},
-      {"id":"sceptre","name":"Sceptre","bbox":[4.2,307.5,122.2,232.6],"fills":["#ffc000","#d17624"]},
+      {"id":"sceptre","name":"Scepter","bbox":[4.2,307.5,122.2,232.6],"fills":["#ffc000","#d17624"]},
       {"id":"orb","name":"Orb","bbox":[434.6,426.6,78.5,63.1],"fills":["#ffc000","#0071bc","#d17624"]},
       {"id":"lion","name":"Lion","bbox":[192.8,273.3,158,110.3],"fills":["#ffc000","#d17624"]},
       {"id":"crown","name":"Crown","bbox":[199.1,31.5,145.2,98.2],"fills":["#ffc000","#d17624","#0071bc"]},
@@ -2012,7 +2012,7 @@ export const ARMS_PARTS: ArmsParts[] = [
       {"id":"orb","name":"Orb","bbox":[8736,8848,1257,1357],"fills":["#ffd700","#000000"]},
       {"id":"crowns","name":"Crowns","bbox":[4228,1382,3875,2221],"fills":["#000000","#ffd700"]},
       {"id":"saint-george","name":"Saint George","bbox":[5041,5916,2330,3038],"fills":["#cc0000","#000000","#ffffff","#0066cc","#ffd700","#d52c27"]},
-      {"id":"sceptre","name":"Sceptre","bbox":[1691,6980,2083,3809],"fills":["#ffd700","#000000"]},
+      {"id":"sceptre","name":"Scepter","bbox":[1691,6980,2083,3809],"fills":["#ffd700","#000000"]},
     ],
   },
   {

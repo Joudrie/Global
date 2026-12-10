@@ -87,7 +87,7 @@ export default function FlagOutlineScreen({ onBack }: { onBack: () => void }) {
 
       <div className="flex-1 flex flex-col items-center px-5 pt-2 pb-10 gap-4">
         <p className="text-sm text-center" style={{ color: T.muted }}>
-          {tr("Only the flag's {outlines} show. Guess the country — each miss reveals more colour.", { outlines: <span style={{ color: ACC, fontWeight: 700 }}>{t("outlines")}</span> })}
+          {tr("Only the flag's {outlines} show. Guess the country — each miss reveals more color.", { outlines: <span style={{ color: ACC, fontWeight: 700 }}>{t("outlines")}</span> })}
         </p>
 
         {/* The flag: edge-filtered outline layer + a colour layer that fades in.

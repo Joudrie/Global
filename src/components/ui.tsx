@@ -176,7 +176,7 @@ export function FavoriteStar({ on, title, onToggle, style }:
   }
   return (
     <button type="button" className="fav-star" onClick={press} onPointerDown={e => e.stopPropagation()}
-      aria-pressed={on} aria-label={t("Add {title} to favourites", { title })} title={on ? t("Remove from favourites") : t("Add to favourites")}
+      aria-pressed={on} aria-label={t("Add {title} to favorites", { title })} title={on ? t("Remove from favorites") : t("Add to favorites")}
       style={{
         position: "absolute", width: 26, height: 26, borderRadius: 999, padding: 0, zIndex: 2,
         display: "flex", alignItems: "center", justifyContent: "center",

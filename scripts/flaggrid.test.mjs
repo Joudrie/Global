@@ -197,7 +197,7 @@ test('answer checking: both rules, either reading, and why not in the data\'s wo
   assert.deepEqual(G.judge(g, 0, 'TD'), { ok: false, why: "Chad's flag has no star." })
   assert.deepEqual(G.judge(g, 0, 'JP'), { ok: false, why: "Japan's flag has no star. Japan isn't in Africa." })
   assert.deepEqual(G.judge(g, 1, 'PH'), { ok: true })
-  assert.equal(G.judge(g, 2, 'BS').why, "Bahamas' flag has no star. Bahamas' flag has more than two colours.")
+  assert.equal(G.judge(g, 2, 'BS').why, "Bahamas' flag has no star. Bahamas' flag has more than two colors.")
   // Maybe counts: Turkey for Europe, Spain's blue (in its arms), Nepal's star.
   const h = gridOf(['europe', 'blue', 'star'], ['crescent', 'twocolours', 'asia'])
   assert.ok(G.judge(h, 0, 'TR').ok, 'Turkey, Europe and a crescent')

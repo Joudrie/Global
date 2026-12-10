@@ -97,13 +97,13 @@ const RANKS: { min: number; title: string }[] = [
   { min: 80, title: "Seasoned Navigator" },
   { min: 40, title: "Wayfinder" },
   { min: 10, title: "Apprentice Cartographer" },
-  { min: 0, title: "Armchair Traveller" },
+  { min: 0, title: "Armchair Traveler" },
 ]
 export const rankFor = (learned: number) => RANKS.find(r => learned >= r.min)!.title
 
 /** A number as the language in use writes it ("1,580" / "1.580"). */
 export const fmt = (n: number) => n.toLocaleString(lang() === "en" ? "en-US" : locale())
-const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-GB" : locale(), { day: "numeric", month: "short", year: "numeric" })
+const dateText = (ms: number) => new Date(ms).toLocaleDateString(lang() === "en" ? "en-US" : locale(), { day: "numeric", month: "short", year: "numeric" })
 
 /** The stat tiles on the saved card. */
 export function statTiles(s: ProfileStats, streak: number) {

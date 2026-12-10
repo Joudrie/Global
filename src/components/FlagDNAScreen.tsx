@@ -104,13 +104,13 @@ function KnownStrip({ results, colourCount }: { results: GuessResult[]; colourCo
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
         <span className="geo-micro" style={{ fontSize: 11, color: ink(ACC) }}>{t("Known so far")}</span>
         <span style={{ fontSize: 12, color: T.muted, fontVariantNumeric: "tabular-nums" }}>
-          {open === 0 ? t("All {n} colours found", { n: colourCount }) : t("{n} of {total} colours found", { n: k.colours.length, total: colourCount })}
+          {open === 0 ? t("All {n} colors found", { n: colourCount }) : t("{n} of {total} colors found", { n: k.colours.length, total: colourCount })}
         </span>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
         {k.colours.map(c => <TraitPill key={c} trait={c} mark="hit" />)}
         {Array.from({ length: open }, (_, i) => (
-          <span key={`open-${i}`} role="img" aria-label={t("a colour not found yet")}
+          <span key={`open-${i}`} role="img" aria-label={t("a color not found yet")}
             style={{ ...pillBase, minWidth: 44, justifyContent: "center", border: `1.5px dashed ${T.lineHi}`, color: T.dim }}>?</span>
         ))}
       </div>
@@ -287,7 +287,7 @@ function FlagDNAGame({ onBack, onReplay, streak, onFinish }:
 
         {!finished && guesses.length === 0 && (
           <p data-howto style={{ margin: 0, padding: "0 4px", fontSize: 13, lineHeight: 1.5, color: T.muted }}>
-            {t("Each guess lists its own flag's colours, pattern and symbols. Green: the mystery flag has it too. Yellow: its stripes or cross run the other way. Grey: it doesn't.")}
+            {t("Each guess lists its own flag's colors, pattern and symbols. Green: the mystery flag has it too. Yellow: its stripes or cross run the other way. Gray: it doesn't.")}
           </p>
         )}
 

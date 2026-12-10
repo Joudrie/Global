@@ -67,7 +67,7 @@ function gatherAllFlags(): MegaFlag[] {
           `The flag of the ${n}, an ethnic and cultural group.`,
           `A banner of the ${n} people.`,
           `The ${n}, a distinct ethnic and cultural community.`,
-          `Colours of the ${n}, an ethnic and cultural group.`,
+          `Colors of the ${n}, an ethnic and cultural group.`,
         ])
     push(it.name, fp(it.file), curatedFact(it.name) ?? tmpl)
   })))
@@ -96,20 +96,20 @@ function gatherAllFlags(): MegaFlag[] {
     const scope = ["Africa", "Americas", "Asia", "Europe", "Oceania"].includes(g.label) ? ` operating across ${g.label}` : ""
     const tmpl = former
       ? pickPhrase(title, [
-          `A now-defunct international organisation.`,
+          `A now-defunct international organization.`,
           `A former international body, since dissolved.`,
-          `An international organisation that no longer operates.`,
+          `An international organization that no longer operates.`,
         ])
       : sports
       ? pickPhrase(title, [
           `An international sports federation.`,
           `A governing body of international sport.`,
-          `An international sporting organisation.`,
+          `An international sporting organization.`,
         ])
       : pickPhrase(title, [
-          `An international organisation${scope}.`,
+          `An international organization${scope}.`,
           `An international body${scope}.`,
-          `A multinational organisation${scope}.`,
+          `A multinational organization${scope}.`,
         ])
     push(title, fp(it.file), curatedFact(title) ?? tmpl)
   })))

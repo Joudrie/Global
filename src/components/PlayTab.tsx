@@ -234,7 +234,7 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
         {favorites.length > 0 ? (
           <div>
             <ShelfHead icon={<Star size={15} color={T.gold} strokeWidth={1.7} />} accent={T.gold}
-              title={t("Favourites")} reason={t("Your starred games · most played first")} />
+              title={t("Favorites")} reason={t("Your starred games · most played first")} />
             <Rail>{favorites.map(e => tile(e, e.sandbox ? T.muted : ACCENT[e.accent]))}</Rail>
           </div>
         ) : !usedFavorites && (
@@ -247,7 +247,7 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
         {/* Creator's Picks — the creator's personal favourites, in a fixed order */}
         <div>
           <ShelfHead icon={<Crown size={15} color={T.gold} strokeWidth={1.7} />} accent={T.gold}
-            title={t("Creator's Picks")} reason={t("My personal favourites · try these first")} />
+            title={t("Creator's Picks")} reason={t("My personal favorites · try these first")} />
           <Rail>{creatorPicks().map(e => tile(e, ACCENT[e.accent]))}</Rail>
         </div>
 

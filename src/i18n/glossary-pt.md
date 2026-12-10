@@ -212,7 +212,7 @@ Sandbox → Área beta; Collection → Coleção; Daily Rituals → Rituais diá
 Explorer ranks (profile): Atlas Incarnate → Atlas em pessoa; Master
 Cartographer → Mestre cartógrafo; Seasoned Navigator → Navegador experiente;
 Wayfinder → Desbravador; Apprentice Cartographer → Aprendiz de cartógrafo;
-Armchair Traveller → Viajante de sofá. The default name, Explorer →
+Armchair Traveler → Viajante de sofá. The default name, Explorer →
 Explorador.
 
 Regions: Europe → Europa; Africa → África; Asia → Ásia; Americas →
@@ -265,7 +265,7 @@ Colours, lower case: vermelho, branco, azul, verde, amarelo, preto, laranja,
 roxo, rosa, marrom, cinza, azul-claro (light blue), bordô (maroon), dourado
 (gold), prateado (silver). A sentence names a colour as a masculine noun ("o
 vermelho", "em vermelho", "de vermelho") or with "a cor" and the adjective
-agreeing with it ("a cor vermelha"): "should have the colour red" →
+agreeing with it ("a cor vermelha"): "should have the color red" →
 “deveria ter a cor vermelha”. A colour after a noun agrees with it ("faixas
 vermelhas", "estrela amarela", "fundo azul"); compound colours don't
 ("faixas azul-claro", "camisas verde-oliva"). Combinations: "vermelho,
@@ -325,7 +325,7 @@ checks that no two files translate one key differently. Reuse these:
 | Codex: Predecessor & Related States | Estados anteriores | also the galleries' "Predecessor & former states" |
 | Codex: Territories & Dependencies | Territórios dependentes | |
 | Codex: Constituent Nations | Nações constituintes | |
-| Connections' tile colours: ochre, sage, slate, plum | ocre, sálvia, ardósia, ameixa | |
+| Connections' tile colours: ocher, sage, slate, plum | ocre, sálvia, ardósia, ameixa | |
 | My champion (Flag Bracket) | Minha campeã; "Your champion" → “Sua campeã” | the flag is feminine |
 | Level | Nível | |
 | Share result | Compartilhar | one line on a result card at 320px; "Copied to clipboard" → “Texto copiado” |
@@ -346,7 +346,7 @@ checks that no two files translate one key differently. Reuse these:
 | Solved (a verdict) | Resolvido | Connections, Flag DNA |
 | Right / Wrong (a verdict) | Certo / Errado | Lineage, Whose Arms? |
 | Restart? / Start over | Recomeçar? / Recomeçar | |
-| Reset (colours, a shape) | Redefinir | "Reset colours" → “Redefinir as cores” |
+| Reset (colours, a shape) | Redefinir | "Reset colors" → “Redefinir as cores” |
 | Revealed (all of it) | Tudo revelado | no gender to agree with |
 | Every one (all right) | Gabaritou! | as a Brazilian student says it |
 | Codex entry | verbete (do Codex) | |

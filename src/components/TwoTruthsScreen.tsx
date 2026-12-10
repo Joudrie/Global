@@ -80,7 +80,7 @@ function comparatorFor(f: FlagRecord, metric: "area" | "pop"): string | null {
 
 const regionStmt = (region: string, type: string): Stmt => ({ text: `It lies in ${inRegion(region)}.`, type, vars: { region } })
 const countStmt = (n: number, type: string): Stmt =>
-  ({ text: n === 0 ? `It has no land borders.` : `It has ${n} land neighbour${n === 1 ? "" : "s"}.`, type, vars: { n } })
+  ({ text: n === 0 ? `It has no land borders.` : `It has ${n} land neighbor${n === 1 ? "" : "s"}.`, type, vars: { n } })
 const areaStmt = (larger: boolean, c: string, type: string): Stmt =>
   ({ text: `It is ${larger ? "larger" : "smaller"} in area than ${NAME(c)}.`, type, vars: { more: larger, country: c } })
 const popStmt = (more: boolean, c: string, type: string): Stmt =>
@@ -311,7 +311,7 @@ function say(s: Stmt): string {
     return v.three ? t("{city} is one of its three capitals.", { city }) : t("Its capital is {city}.", { city: city.replace(/\.$/, "") })
   }
   if (s.type === "region") return t(REGION_LINE[v.region ?? ""] ?? s.text)
-  if (v.n !== undefined) return v.n === 0 ? t("It has no land borders.") : t(["It has {n} land neighbour.", "It has {n} land neighbours."], { n: v.n })
+  if (v.n !== undefined) return v.n === 0 ? t("It has no land borders.") : t(["It has {n} land neighbor.", "It has {n} land neighbors."], { n: v.n })
   const code = v.country ?? ""
   if (s.type === "areaCmp") return v.more
     ? t("It is larger in area than {country}.", { country: countryIn(code, "nom") })
