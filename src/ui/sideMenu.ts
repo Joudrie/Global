@@ -1,4 +1,4 @@
-// What the side menu lists (components/SideMenu.tsx; test site only, see
+// What the side menu lists (components/SideMenu.tsx; see
 // SIDE_MENU_TEST in src/features.ts), top to bottom: the player's favourites,
 // Flag Map, every game on Play, the Codex's sections and the other pages.
 // Pure, so the tests can read it without a browser.

@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-11",
+    title: "A menu with your favorites",
+    items: [
+      "Tap ☰ at the top left for a menu of everything in Globalio: Flag Map, every game, every section of the Codex and the rest of the app.",
+      "Star the ones you use most and they sit at the top of the menu, one tap away. Stars match the favorites on Play.",
+    ],
+  },
+  {
+    date: "2026-12-11",
     title: "Cleaner credits and a welcome that stays dismissed",
     items: [
       "Picture credits are one small \"Source\" button now. Tap it for the article, the image, its author and its license, all still linked: in the Codex's coats of arms, cities, towns and former state flags, on Flag Map's place cards, in Whose Arms? and in Flag Studio.",

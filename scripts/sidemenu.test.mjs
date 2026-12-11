@@ -15,16 +15,15 @@ const F = await src('features.ts')
 const M = await src('ui/sideMenu.ts')
 const R = await src('ui/registry.ts')
 
-test('the switch: off on globalio.app, on on the test site (/Global/) and in dev, ?sidemenu= forces it', () => {
-  assert.equal(F.sideMenuOn('', false, '/'), false, 'globalio.app: no side menu')
-  assert.equal(F.sideMenuOn('?play=flagfusion', false, '/'), false)
+test('the switch: on everywhere (globalio.app too), ?sidemenu= forces it', () => {
+  assert.equal(F.sideMenuOn('', false, '/'), true, 'globalio.app has the side menu')
+  assert.equal(F.sideMenuOn('?play=flagfusion', false, '/'), true)
   assert.equal(F.sideMenuOn('', false, '/Global/'), true, 'the test site')
   assert.equal(F.sideMenuOn('', true, '/'), true, 'dev')
   assert.equal(F.sideMenuOn('?sidemenu=1', false, '/'), true)
   assert.equal(F.sideMenuOn('?sidemenu=0', false, '/Global/'), false)
   assert.equal(F.sideMenuOn('?sidemenu=0', true, '/'), false)
-  // Outside a Vite build (no import.meta.env, no window) it stays off.
-  assert.equal(F.SIDE_MENU_TEST(), false)
+  assert.equal(F.SIDE_MENU_TEST(), true)
 })
 
 test('the ☰ button and the drawer only exist behind the switch', () => {

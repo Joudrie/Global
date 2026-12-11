@@ -35,7 +35,7 @@ import type { MenuItem } from "../ui/sideMenu"
 // The Codex tab renders the real Codex directly (no launcher page between).
 // Lazy so the dashboard bundle stays lean — same chunk App.tsx already splits.
 const CodexScreenLazy = lazy(() => import("./CodexScreen"))
-// The side menu (test site only: SIDE_MENU_TEST in src/features.ts) loads
+// The side menu (SIDE_MENU_TEST in src/features.ts) loads
 // with the first touch, or when ☰ is tapped.
 const SIDE_MENU = SIDE_MENU_TEST()
 const loadSideMenu = () => import("./SideMenu")
@@ -164,7 +164,7 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
   // Deep-link target for the embedded Codex (e.g. Flag of the Day → its entry).
   // Cleared when the user leaves the Codex so a plain tab tap opens the list.
   const [codexCode, setCodexCode] = useState<string | null>(null)
-  // A Codex section the side menu opened (test site only): the Codex mounts
+  // A Codex section the side menu opened: the Codex mounts
   // afresh (n) on that section, open and scrolled to.
   const [codexJump, setCodexJump] = useState<{ section: string; n: number } | null>(null)
   const goCodex = (code?: string) => { setCodexCode(code ?? null); setCodexJump(null); onTab("codex") }
@@ -187,7 +187,7 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
     onNavigate(e.id)
   }
 
-  // The side menu (test site only). It sits on its own history entry while
+  // The side menu. It sits on its own history entry while
   // open (utils/backClose.ts), dropped just after it closes; a row goes where
   // it leads once that Back has landed, so a game's own entry isn't the one
   // dropped.
@@ -223,7 +223,7 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
           the globe stays. The heading is still read out. The side padding
           matches the page's 16px, so the globe lines up with the cards. */}
       <header style={{ position: "relative", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 16px 6px" }}>
-        {/* ☰: the side menu (test site only, src/features.ts → SIDE_MENU_TEST) */}
+        {/* ☰: the side menu (src/features.ts → SIDE_MENU_TEST) */}
         {SIDE_MENU && (
           <button onClick={() => setMenuOpen(true)} aria-label={t("Menu")} aria-haspopup="dialog" aria-expanded={menuOpen} className="geo-tap"
             style={{ width: 44, height: 44, marginRight: 4, flexShrink: 0, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: "flex", alignItems: "center", justifyContent: "center" }}>
