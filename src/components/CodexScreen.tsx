@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspense, Fragment, createContext, useContext } from 'react'
+import { useState, useMemo, useRef, useEffect, useLayoutEffect, useReducer, lazy, Suspense, createContext, useContext } from 'react'
 import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
 import { FLAGS } from '../data/flags'
@@ -10,7 +10,7 @@ import type { GRegion, GRow } from '../data/codexGalleries'
 import type { MegaFlag } from '../data/megaCodex'
 import type { CountryArms } from '../data/coatsOfArms'
 import type { FormerStateFlag, CurrentStateFlag } from '../data/formerStateFlags'
-import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
+import { T, ACCENT, FONT, tint, ink } from '../ui/tokens'
 import { normName, matchNames, titleSortKey } from '../utils/pickOnEnter'
 import { commonsSource, commonsThumb } from '../utils/commons'
 import SourceCredit, { commonsLines } from './SourceCredit'
@@ -21,7 +21,7 @@ import { LineIcon, ChevronLeftIcon } from './icons'
 import { useBackToClose } from '../utils/backClose'
 import { keepTabInside } from '../utils/focusTrap'
 import RemixButton from './RemixButton'
-import { REGION_ORDER, REGION_ICONS, RegionHeader, OpenAllPill, FlagThumb, NoFlagThumb } from './CodexParts'
+import { REGION_ORDER, REGION_ICONS, RegionHeader, OpenAllPill, FlagThumb, NoFlagThumb, CodexRow, Nest, stateLine } from './CodexParts'
 import { t, num, lang } from '../i18n'
 import { tr } from '../i18n/react'
 import { armsKind } from '../utils/whoseArms'
@@ -53,8 +53,8 @@ const CountryDetail = lazy(loadCountry)
 const IDENTITY = lazyData(() => import('../data/identityFlags'))
 const PEOPLES = lazyData(() => Promise.all([import('../data/codexGalleries'), import('../data/ethnicFlags'), import('../data/identityFlags')])
   .then(([g, e, i]) => g.peoplesRegions(e.ETHNIC_FLAGS, i.IDENTITY_FLAGS)))
-const EXTINCT = lazyData(() => Promise.all([import('../data/codexGalleries'), import('../data/extinctStates'), import('../data/historicalFlags')])
-  .then(([g, e, h]) => g.extinctRegions(e.EXTINCT_STATES, h.HISTORICAL_FLAGS)))
+const EXTINCT = lazyData(() => Promise.all([import('../data/codexGalleries'), import('../data/extinctStates'), import('../data/historicalFlags'), import('../data/stateLines')])
+  .then(([g, e, h, l]) => g.extinctRegions(e.EXTINCT_STATES, h.HISTORICAL_FLAGS, l)))
 const ORGS = lazyData(() => Promise.all([import('../data/codexGalleries'), import('../data/orgFlags')]).then(([g, o]) => g.orgRegions(o.ORG_FLAGS)))
 const ALL_FLAGS = lazyData(() => import('../data/megaCodex').then(m => m.ALL_FLAGS_AZ))
 // Coats of arms (beta): the list when the section opens, an entry's detail
@@ -260,6 +260,10 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
         </div>
       )}
 
+      {/* The Mega Codex: every flag in the app, A–Z / Z–A / Shuffle, tap a
+          flag for its description. Up top, above the search. */}
+      <div className="px-5 mb-2.5"><MegaCodexButton /></div>
+
       {/* Search */}
       <div className="px-5 mb-3">
         <div className="field-box flex items-center gap-2 px-4 py-2.5 rounded-xl" style={{ background: T.surface, border: `1px solid ${T.line}` }}>
@@ -320,34 +324,16 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
                       const open = selectedCode === f.code
                       const capital = CAPITAL_BY_CODE.get(f.code)
                       return (
-                        <div key={f.code} id={rowId(f.code)}>
-                          <button
-                            onClick={() => setSelectedCode(c => (c === f.code ? null : f.code))}
-                            aria-expanded={open}
-                            className="geo-tap w-full flex items-center gap-3 px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
-                            style={{ background: open ? tint(ACCENT.codex, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-                            {/* Flag thumbnail */}
-                            <img
-                              src={f.flagUrl}
-                              alt=""
-                              style={{ width: 46, height: 30, objectFit: 'cover', borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0 }}
-                              onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }}
-                            />
-                            <div className="flex-1 min-w-0">
-                              {/* Long names wrap ("San Vicente y las Granadinas"), never cut off. */}
-                              <div className="font-semibold text-sm" style={{ color: T.text, lineHeight: 1.25, overflowWrap: 'break-word' }}>{nameOf(f)}</div>
-                              {capital && (
-                                <div className="flex items-center gap-1 truncate" style={{ color: open ? ink(T.muted, over(ACCENT.codex, 0.07)) : T.muted, marginTop: 2, fontSize: 11 }}>
-                                  <LineIcon name="capitalquiz" size={10} color={T.muted} />
-                                  <span className="truncate">{capitalName(capital)}</span>
-                                </div>
-                              )}
-                            </div>
-                            <ChevronDown size={17} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-                              style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-                          </button>
-                          {open && <Suspense fallback={null}><CountryDetail flag={f} /></Suspense>}
-                        </div>
+                        <CodexRow key={f.code} id={rowId(f.code)} bullet={<FlagThumb src={f.flagUrl} />} title={nameOf(f)} color={ACCENT.codex}
+                          open={open} onToggle={() => setSelectedCode(c => (c === f.code ? null : f.code))}
+                          sub={capital && (
+                            <span className="flex items-center gap-1 min-w-0">
+                              <LineIcon name="capitalquiz" size={10} color={T.muted} />
+                              <span className="truncate">{capitalName(capital)}</span>
+                            </span>
+                          )}>
+                          <Suspense fallback={null}><CountryDetail flag={f} /></Suspense>
+                        </CodexRow>
                       )
                     })}
                   </div>
@@ -373,12 +359,9 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
         )}
 
 
-        {/* Beyond-countries, ordered by likely-to-click (E8): the Mega Codex
-            up top, the rich peoples/identity/micronation sets next, themed
-            galleries, then organisations and signal flags. */}
-        {/* The Mega Codex: every flag in the app, A–Z / Z–A / Shuffle, tap a
-            flag for its description */}
-        {!isSearching && <MegaCodexButton />}
+        {/* Beyond-countries, ordered by likely-to-click (E8): the rich
+            peoples/identity/micronation sets first, themed galleries, then
+            organisations and signal flags. (The Mega Codex is up top.) */}
         {/* Peoples & Cultures — ethnic/cultural + pan-national + indigenous */}
         {!isSearching && <EthnicCodexSection />}
         {/* Movements & Identity — pride, separatist & civic causes */}
@@ -408,6 +391,16 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
 }
 
 
+// What an open row shows when it has a note: the note, and Remix.
+function RowNote({ text, url, name }: { text: string; url?: string; name: string }) {
+  return (
+    <div className="carto-slide-up px-1.5 pt-2 pb-2.5">
+      <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.65, margin: 0 }}>{text}</p>
+      {url && <RemixButton url={url} name={name} style={{ marginTop: 8 }} />}
+    </div>
+  )
+}
+
 // Universal search results — every non-country flag (peoples, historical states,
 // organisations, subdivisions, cities…) matching the query, shown beneath the
 // country matches behind a divider so anything in the app is findable (G1).
@@ -430,31 +423,13 @@ function OtherFlagsResults({ matches }: { matches: MegaFlag[] }) {
         <span className="geo-micro" style={{ fontSize: 8.5, color: T.dim }}>{t('Former states & other flags · {n}', { n: matches.length })}</span>
         <span style={{ flex: 1, height: 1, background: T.line }} />
       </div>
-      <div className="space-y-1.5">
-        {matches.map(m => {
-          const open = openKey === m.title
-          return (
-            <div key={m.title}>
-            <button onClick={() => setOpenKey(o => o === m.title ? null : m.title)} aria-expanded={open}
-              className="geo-tap w-full px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
-              style={{ background: open ? tint(ACCENT.codex, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-              <div className="flex items-center gap-3">
-                <div style={{ width: 46, height: 30, flexShrink: 0, borderRadius: 5, overflow: 'hidden', border: `1px solid ${T.line}`, background: T.surfaceHi }}>
-                  <img src={galleryThumb(m.url)} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                    onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{m.title}</div>
-                </div>
-                <ChevronDown size={15} color={ACCENT.codex} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-                  style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-              </div>
-              {open && <p className="text-xs leading-relaxed mt-2.5" style={{ color: ink(T.muted, over(ACCENT.codex, 0.07)), lineHeight: 1.6 }}>{m.fact}</p>}
-            </button>
-            {open && <RemixButton url={m.url} name={m.title} style={{ margin: '8px 0 6px 6px' }} />}
-            </div>
-          )
-        })}
+      <div>
+        {matches.map(m => (
+          <CodexRow key={m.title} bullet={<FlagThumb src={galleryThumb(m.url)} />} title={m.title} color={ACCENT.codex}
+            open={openKey === m.title} onToggle={() => setOpenKey(o => o === m.title ? null : m.title)}>
+            <RowNote text={m.fact} url={m.url} name={m.title} />
+          </CodexRow>
+        ))}
       </div>
     </div>
   )
@@ -514,28 +489,13 @@ function IdentityFlatSection({ title, blurb, color, icon: Icon, category, sectio
     <div className="mt-5" data-codex-section={section}>
       <SectionToggle title={title} blurb={blurb} icon={Icon} color={color} open={open} onToggle={() => setOpen(o => !o)} />
       {open && flags && (
-        <div className="mt-1.5 space-y-1.5">
-          {flags.map(f => {
-            const showNote = openFlag === f.id
-            return (
-              <div key={f.id}>
-              <button onClick={() => setOpenFlag(o => o === f.id ? null : f.id)} aria-expanded={showNote}
-                className="geo-tap w-full px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
-                style={{ background: showNote ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-                <div className="flex items-center gap-3">
-                  {f.noFlag ? <NoFlagThumb /> : <FlagThumb src={f.flagUrl} />}
-                  <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{f.name}</div>
-                  </div>
-                  <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-                    style={{ transform: showNote ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-                </div>
-                {showNote && <p className="text-xs leading-relaxed mt-2.5" style={{ color: ink(T.muted, over(color, 0.07)), lineHeight: 1.65 }}>{f.note}</p>}
-              </button>
-              {showNote && !f.noFlag && <RemixButton url={f.flagUrl} name={f.name} style={{ margin: '8px 0 6px 6px' }} />}
-              </div>
-            )
-          })}
+        <div className="mt-1.5">
+          {flags.map(f => (
+            <CodexRow key={f.id} bullet={f.noFlag ? <NoFlagThumb /> : <FlagThumb src={f.flagUrl} />} title={f.name} color={color}
+              open={openFlag === f.id} onToggle={() => setOpenFlag(o => o === f.id ? null : f.id)}>
+              <RowNote text={f.note} url={f.noFlag ? undefined : f.flagUrl} name={f.name} />
+            </CodexRow>
+          ))}
         </div>
       )}
     </div>
@@ -609,30 +569,13 @@ function SignalCodexSection() {
       <SectionToggle title={t('Signal & Maritime Flags')} blurb={t('{n} international code / phonetic flags', { n: num(CODEX_COUNTS.signal) })}
         icon={Anchor} iconSize={14} gap={6} color={T.cyan} open={open} onToggle={() => setOpen(o => !o)} />
       {open && flags && (
-        <div className="mt-2 space-y-1.5">
-          {flags.map(f => {
-            const showNote = openFlag === f.id
-            return (
-              <div key={f.id}>
-              <button onClick={() => setOpenFlag(o => o === f.id ? null : f.id)} aria-expanded={showNote}
-                className="geo-tap w-full px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
-                style={{ background: showNote ? tint(T.cyan, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-                <div className="flex items-center gap-3">
-                  <FlagThumb src={f.flagUrl} />
-                  <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{f.name}</div>
-                  </div>
-                  <ChevronDown size={15} color={T.cyan} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-                    style={{ transform: showNote ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-                </div>
-                {showNote && (
-                  <p className="text-xs leading-relaxed mt-2.5" style={{ color: ink(T.muted, over(T.cyan, 0.07)), lineHeight: 1.65 }}>{f.note}</p>
-                )}
-              </button>
-              {showNote && <RemixButton url={f.flagUrl} name={f.name} style={{ margin: '8px 0 6px 6px' }} />}
-              </div>
-            )
-          })}
+        <div className="mt-1.5">
+          {flags.map(f => (
+            <CodexRow key={f.id} bullet={<FlagThumb src={f.flagUrl} />} title={f.name} color={T.cyan}
+              open={openFlag === f.id} onToggle={() => setOpenFlag(o => o === f.id ? null : f.id)}>
+              <RowNote text={f.note} url={f.flagUrl} name={f.name} />
+            </CodexRow>
+          ))}
         </div>
       )}
     </div>
@@ -662,39 +605,28 @@ function galleryIcon(name: string): IconType {
 // ready URL (resolved by each section via fp()).
 const galleryThumb = (u: string) => commonsThumb(u)
 
-// One flag row — thumbnail, name; tap to reveal a description if it has one.
-// Open state is owned by the parent section so only one row shows at a time.
+// One flag row — the Codex's row: flag, name, and for a former state its
+// one line (what it was, and when); tap to open the rest. Open state is owned
+// by the parent section so only one row shows at a time.
 function GalleryRow({ row, color, open, onToggle }: { row: GRow; color: string; open: boolean; onToggle: () => void }) {
-  const [err, setErr] = useState(false)
-  const hasDetail = !!row.detail
   const source = commonsSource(row.file)
+  // A former state says what it was and when in its row; any longer note waits
+  // in the open row.
+  const detail = row.kind ? row.note ?? '' : row.detail
   return (
-    <div className="w-full rounded-lg transition-all"
-      style={{ background: open ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-      <button onClick={() => hasDetail && onToggle()} aria-expanded={hasDetail ? open : undefined}
-        className="geo-tap w-full px-1.5 py-2.5 text-left active:scale-[0.99]"
-        style={{ background: 'transparent', border: 'none', cursor: hasDetail ? 'pointer' : 'default' }}>
-        <div className="flex items-center gap-3">
-          <div style={{ width: 46, height: 30, flexShrink: 0, borderRadius: 5, overflow: 'hidden', border: `1px solid ${T.line}`, background: T.surfaceHi, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            {err
-              ? <span style={{ fontSize: 7, color: T.dim }}>{t('no img')}</span>
-              : <img src={galleryThumb(row.file)} alt="" loading="lazy" onError={() => setErr(true)} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />}
+    <CodexRow bullet={<FlagThumb src={galleryThumb(row.file)} />} title={row.title} sub={row.kind && stateLine(row.kind, row.years)}
+      color={color} open={open} onToggle={onToggle}>
+        <div className="carto-slide-up px-1.5 pt-2 pb-2.5">
+          <div className="rounded-xl overflow-hidden mb-2" style={{ border: `1px solid ${T.line}`, background: T.surface }}>
+            <img src={commonsThumb(row.file, 480)} alt="" loading="lazy"
+              style={{ width: '100%', height: 140, objectFit: 'contain', display: 'block', padding: 10, boxSizing: 'border-box' }}
+              onError={e => { (e.target as HTMLImageElement).style.opacity = '0' }} />
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{row.title}</div>
-          </div>
-          {hasDetail && <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-            style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />}
-        </div>
-      </button>
-      {open && hasDetail && (
-        <div className="px-1.5 pb-2.5">
-          <p className="text-xs leading-relaxed" style={{ color: ink(T.muted, over(color, 0.07)), lineHeight: 1.6 }}>{row.detail}</p>
+          {detail && <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.6 }}>{detail}</p>}
           {source && <SourceCredit lines={commonsLines({ commons: source })} color={color} style={{ marginTop: 2 }} />}
           <div><RemixButton url={row.file} name={row.title} style={{ marginTop: 4 }} /></div>
         </div>
-      )}
-    </div>
+    </CodexRow>
   )
 }
 
@@ -784,8 +716,6 @@ const armsTerm = (name: string) => {
   const kind = armsKind(name)
   return kind ? t(kind) : name
 }
-// Pale emblems (Afghanistan's) on a slate tile; same tone as CodexHistory's PALE_BACKING.
-const PALE_THUMB = tint(T.text, 0.32)
 
 function ArmsCodexSection() {
   const color = T.gold
@@ -839,42 +769,32 @@ function ArmsCodexSection() {
 // emblem; tap for the detail beneath (same as a country's row up top).
 function ArmsRow({ arms: a, country, color, open, onToggle }: { arms: CountryArms; country: string; color: string; open: boolean; onToggle: () => void }) {
   return (
-    <div id={`codex-arms-${a.code}`}>
-      <button onClick={onToggle} aria-expanded={open}
-        className="geo-tap w-full flex items-center gap-3 px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
-        style={{ background: open ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-        <img src={a.thumb} alt="" loading="lazy" width={46} height={40}
-          style={{ width: 46, height: 40, objectFit: 'contain', flexShrink: 0, ...(a.light ? { background: PALE_THUMB, borderRadius: 6, padding: 3, boxSizing: 'border-box' } : {}) }}
-          onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
-        <div className="flex-1 min-w-0">
-          <div className="font-semibold text-sm" style={{ color: T.text, lineHeight: 1.25, overflowWrap: 'break-word' }}>{country}</div>
-          <div className="truncate" style={{ color: open ? ink(T.muted, over(color, 0.07)) : T.muted, marginTop: 2, fontSize: 11 }}>
-            {[armsTerm(a.name), a.unofficial && t('unofficial'), a.former.length > 0 && t('{n} former', { n: a.former.length })].filter(Boolean).join(' · ')}
-          </div>
-        </div>
-        <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-      </button>
-      {open && (
-        <Suspense fallback={<p className="text-xs px-1.5 py-3" role="status" style={{ color: T.dim }}>{t('Loading…')}</p>}>
-          <ArmsDetail arms={a} color={color} />
-        </Suspense>
-      )}
-    </div>
+    <CodexRow id={`codex-arms-${a.code}`} bullet={<FlagThumb src={a.thumb} pale={a.light} />} title={country} color={color} open={open} onToggle={onToggle}
+      sub={[armsTerm(a.name), a.unofficial && t('unofficial'), a.former.length > 0 && t('{n} former', { n: a.former.length })].filter(Boolean).join(' · ')}>
+      <Suspense fallback={<p className="text-xs px-1.5 py-3" role="status" style={{ color: T.dim }}>{t('Loading…')}</p>}>
+        <ArmsDetail arms={a} color={color} />
+      </Suspense>
+    </CodexRow>
   )
 }
 
 // ── Former U.S. state flags ──
-// Every flag a state flew before its current one, states A–Z and oldest first,
-// as a grid of tiles. A tile opens its detail beneath its row: the detail spans
-// the grid and comes right after the tile, and dense packing lets the tiles
-// after it finish the row first. Built from data/formerStateFlags.ts.
+// One Codex row per state, today's flag as its bullet, A–Z by the name shown;
+// it opens to the state's earlier flags, oldest first, each a row of its own
+// that opens to when and why it changed, beside today's. Built from
+// data/formerStateFlags.ts.
 function FormerStateFlagsSection() {
   const color = T.warm
   const [open, setOpen] = useState(useJump('formerstates'))
+  const [openState, setOpenState] = useState<string | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const data = useData(STATE_FLAGS, open)
-  const states = useMemo(() => new Set(data?.FORMER_STATE_FLAGS.map(x => x.state)).size, [data])
+  const states = useMemo(() => {
+    const by = new Map<string, FormerStateFlag[]>()
+    for (const x of data?.FORMER_STATE_FLAGS ?? []) by.set(x.state, [...(by.get(x.state) ?? []), x])
+    return [...by].map(([state, flags]) => ({ state, name: regionName(state), flags: [...flags].sort((x, y) => x.from - y.from) }))
+      .sort((x, y) => x.name.localeCompare(y.name, lang()))
+  }, [data])
   return (
     <div className="mt-5" id="codex-former-state-flags" data-codex-section="formerstates">
       <SectionToggle title={t('Former U.S. State Flags')} blurb={t('{n} earlier flags of U.S. states · A–Z', { n: num(CODEX_COUNTS.formerStates) })}
@@ -882,20 +802,30 @@ function FormerStateFlagsSection() {
       {open && !data && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading former state flags…')}</p>}
       {open && data && (
         <>
-          <p className="text-xs px-1" style={{ color: T.muted, lineHeight: 1.6, margin: '10px 0' }}>
-            {t("{n} states, A–Z, oldest flag first. Tap a flag to see when and why it changed, beside today's.", { n: states })}
+          <p className="text-xs px-1" style={{ color: T.muted, lineHeight: 1.6, margin: '10px 0 4px' }}>
+            {t('{n} states, A–Z. Open one for its earlier flags, oldest first, and when and why each changed.', { n: states.length })}
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gridAutoFlow: 'row dense', gap: 8 }}>
-            {data.FORMER_STATE_FLAGS.map(x => (
-              <Fragment key={x.id}>
-                <StateFlagTile flag={x} color={color} open={openId === x.id} onToggle={() => setOpenId(id => (id === x.id ? null : x.id))} />
-                {openId === x.id && (
-                  <StateFlagDetail flag={x} current={data.CURRENT_STATE_FLAGS[x.state]} color={color}
-                    title={stateFlagTitle(x)} commons={data.commonsPage(x.file)} licenceUrl={data.licenceUrl(x.licence)} />
-                )}
-              </Fragment>
-            ))}
-          </div>
+          {states.map(({ state, name, flags }) => {
+            const current = data.CURRENT_STATE_FLAGS[state]
+            return (
+              <CodexRow key={state} id={`codex-former-${state.toLowerCase().replace(/[^a-z]+/g, '-')}`}
+                bullet={current ? <FlagThumb src={galleryThumb(current.flagUrl)} /> : <NoFlagThumb />} title={name}
+                sub={t(['{n} earlier flag', '{n} earlier flags'], { n: flags.length })} color={color}
+                open={openState === state} onToggle={() => { setOpenState(s => (s === state ? null : state)); setOpenId(null) }}>
+                <Nest color={color}>
+                  {flags.map(x => (
+                    <CodexRow key={x.id} bullet={<FlagThumb src={galleryThumb(x.flagUrl)} />} color={color}
+                      title={<span style={{ fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{yearsOf(x)}</span>}
+                      sub={x.side === 'reverse' ? t('back of the flag') : undefined}
+                      open={openId === x.id} onToggle={() => setOpenId(id => (id === x.id ? null : x.id))}>
+                      <StateFlagDetail flag={x} current={current} color={color}
+                        title={stateFlagTitle(x)} commons={data.commonsPage(x.file)} licenceUrl={data.licenceUrl(x.licence)} />
+                    </CodexRow>
+                  ))}
+                </Nest>
+              </CodexRow>
+            )
+          })}
         </>
       )}
     </div>
@@ -907,30 +837,13 @@ const yearsOf = (x: { from: number; to: number }) => `${x.from}–${x.to}`
 const stateFlagTitle = (x: FormerStateFlag) =>
   x.side ? t('{state} state flag, reverse ({years})', { state: x.state, years: yearsOf(x) }) : t('{state} state flag ({years})', { state: x.state, years: yearsOf(x) })
 
-function StateFlagTile({ flag: x, color, open, onToggle }: { flag: FormerStateFlag; color: string; open: boolean; onToggle: () => void }) {
-  return (
-    <button onClick={onToggle} aria-expanded={open}
-      className="geo-tap text-left"
-      style={{ minHeight: 44, padding: 6, borderRadius: 10, background: open ? tint(color, 0.1) : T.surface, border: `1px solid ${open ? tint(color, 0.6) : T.line}` }}>
-      <div style={{ aspectRatio: '3 / 2', borderRadius: 6, overflow: 'hidden', background: T.surfaceHi, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <img src={galleryThumb(x.flagUrl)} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-          onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
-      </div>
-      <div className="font-semibold truncate" style={{ color: T.text, fontSize: 12, marginTop: 6 }}>{x.state}</div>
-      <div style={{ color: T.muted, fontSize: 11, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>
-        {yearsOf(x)}{x.side === 'reverse' && ` · ${t('back')}`}
-      </div>
-    </button>
-  )
-}
-
 function StateFlagDetail({ flag: x, current, color, title, commons, licenceUrl }: {
   flag: FormerStateFlag; current?: CurrentStateFlag; color: string; title: string; commons: string; licenceUrl?: string
 }) {
   const box = { height: 112, borderRadius: 10, border: `1px solid ${T.line}`, background: T.surface, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8 }
   return (
     <div className="carto-slide-up" role="region" aria-label={title}
-      style={{ gridColumn: '1 / -1', padding: 14, borderRadius: 14, background: T.surfaceHi, border: `1px solid ${tint(color, 0.3)}` }}>
+      style={{ margin: '6px 0 10px', padding: 14, borderRadius: 14, background: T.surfaceHi, border: `1px solid ${tint(color, 0.3)}` }}>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <figure style={{ flex: '2 1 170px', margin: 0, minWidth: 0 }}>
           <div style={box}>
@@ -1232,7 +1145,7 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
   )
 }
 
-// The "Mega Codex" button at the top of Beyond countries: opens the Mega Codex
+// The "Mega Codex" button at the top of the Codex, above the search: opens the Mega Codex
 // wall as a full page. Sorting lives in the wall's pinned top bar (A–Z / Z–A /
 // Shuffle), always reachable above the flag grid; tap a flag to read it.
 function MegaCodexButton() {
@@ -1241,7 +1154,7 @@ function MegaCodexButton() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className="geo-tap" data-codex-section="mega"
-        style={{ width: "100%", minHeight: 48, marginTop: 14, padding: "12px 16px", borderRadius: 12, fontSize: 14, fontWeight: 600,
+        style={{ width: "100%", minHeight: 44, padding: "8px 14px", borderRadius: 12, fontSize: 13, fontWeight: 600,
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer",
           background: T.surface, border: `1px solid ${T.line}`, color: T.text }}>
         <LineIcon name="codex" size={14} color={T.muted} /> {t('Mega Codex')}

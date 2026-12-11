@@ -119,6 +119,25 @@ test('Codex gallery names carry no wiki or HTML markup, and every row has an ima
   assert.ok(orgs.some(t => /Baltic Assembly/.test(t)), 'the Baltic Assembly has its flag')
 })
 
+test('every former state in the Codex says what it was and when (data/stateLines.ts)', async () => {
+  const g = await src('data/codexGalleries.ts')
+  const { EXTINCT_STATES } = await src('data/extinctStates.ts')
+  const { HISTORICAL_FLAGS } = await src('data/historicalFlags.ts')
+  const lines = await src('data/stateLines.ts')
+  const rows = g.extinctRegions(EXTINCT_STATES, HISTORICAL_FLAGS, lines).flatMap(r => r.groups.flatMap(x => x.items))
+  assert.deepEqual(rows.filter(r => !r.kind).map(r => r.title), [], 'add these rows to src/data/stateLines.ts')
+  assert.deepEqual(HISTORICAL_FLAGS.filter(h => !lines.HISTORICAL_LINES[h.id]).map(h => h.id), [], 'add these ids to HISTORICAL_LINES')
+  const titles = new Set(rows.map(r => r.title))
+  const ids = new Set(HISTORICAL_FLAGS.map(h => h.id))
+  assert.deepEqual([...Object.keys(lines.EXTINCT_LINES).filter(k => !titles.has(k)), ...Object.keys(lines.HISTORICAL_LINES).filter(k => !ids.has(k))], [], 'no row has these lines any more')
+  // "1918", "1871–1918", "c. 1390–1914", "until 1282", "1113–present", "1300s–present", periods joined by ", "; "" for undated
+  const end = '(?:c\\. )?\\d{3,4}s?'
+  const period = new RegExp(`^(?:until \\d{3,4}|${end}(?:–(?:${end}|present))?)$`)
+  const bad = [...Object.values(lines.EXTINCT_LINES), ...Object.values(lines.HISTORICAL_LINES)]
+    .filter(([kind, years]) => !kind || (years && !years.split(', ').every(p => period.test(p))))
+  assert.deepEqual(bad, [], 'years these can\'t write')
+})
+
 test('every self-hosted SVG declares the SVG namespace, or browsers will not draw it as an image', () => {
   // An <svg> root without xmlns="http://www.w3.org/2000/svg" loads fine but
   // never draws in an <img> (Yonkers' city flag showed a broken icon).

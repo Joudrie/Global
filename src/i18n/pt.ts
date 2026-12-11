@@ -392,7 +392,13 @@ const messages: Dictionary = {
   "unofficial": "não oficial",
   "{n} former": { one: "{n} anterior", other: "{n} anteriores" },
   "no img": "sem imagem",
-  "{n} states, A–Z, oldest flag first. Tap a flag to see when and why it changed, beside today's.": "{n} estados, A–Z, a bandeira mais antiga primeiro. Toque em uma bandeira para ver, ao lado da atual, quando e por que ela mudou.",
+  "{n} states, A–Z. Open one for its earlier flags, oldest first, and when and why each changed.": "{n} estados, A–Z. Abra um para ver suas bandeiras anteriores, a mais antiga primeiro, e quando e por que cada uma mudou.",
+  "{n} earlier flags": { one: "{n} bandeira anterior", other: "{n} bandeiras anteriores" },
+  // A former state's years (CodexParts → stateYears): "1113–hoje", "c. 1390", "até 1282"
+  "present": "hoje",
+  "c. {year}": "c. {year}",
+  "{year}s": "anos {year}",
+  "until {year}": "até {year}",
   // A US state's name takes an article in Portuguese ("do Texas", "da
   // Califórnia", "de Nova York"), so it stands alone here.
   "{state} state flag ({years})": "{state}: bandeira do estado ({years})",

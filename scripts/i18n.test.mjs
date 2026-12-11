@@ -323,6 +323,8 @@ const DATA_KEYS = [
   ...(await src('data/ukNations.ts')).UK_NATIONS.map(n => n.emblem),
   // The example profile's bio (profile/demo.ts, translated in YouTab.tsx)
   (await src('profile/demo.ts')).demoProfile(0).player.bio,
+  // What each former state was, in its Codex row (data/stateLines.ts; CodexParts → stateLine)
+  ...await src('data/stateLines.ts').then(m => [...Object.values(m.EXTINCT_LINES), ...Object.values(m.HISTORICAL_LINES)].map(l => l[0])),
 ]
 
 test('every t("…") in a converted file has a translation in every complete language', () => {

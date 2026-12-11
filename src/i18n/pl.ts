@@ -428,11 +428,17 @@ const messages: Dictionary = {
   "unofficial": "nieoficjalny",
   "{n} former": plural("{n} dawny", "{n} dawne", "{n} dawnych"),
   "no img": "brak obrazu",
-  "{n} states, A–Z, oldest flag first. Tap a flag to see when and why it changed, beside today's.": plural(
-    "{n} stan, A–Z, najpierw najstarsza flaga. Dotknij flagi, by obok obecnej zobaczyć, kiedy i dlaczego się zmieniła.",
-    "{n} stany, A–Z, najpierw najstarsza flaga. Dotknij flagi, by obok obecnej zobaczyć, kiedy i dlaczego się zmieniła.",
-    "{n} stanów, A–Z, najpierw najstarsza flaga. Dotknij flagi, by obok obecnej zobaczyć, kiedy i dlaczego się zmieniła.",
+  "{n} states, A–Z. Open one for its earlier flags, oldest first, and when and why each changed.": plural(
+    "{n} stan, A–Z. Otwórz go, by zobaczyć jego dawne flagi, od najstarszej, oraz kiedy i dlaczego każda się zmieniła.",
+    "{n} stany, A–Z. Otwórz jeden, by zobaczyć jego dawne flagi, od najstarszej, oraz kiedy i dlaczego każda się zmieniła.",
+    "{n} stanów, A–Z. Otwórz jeden, by zobaczyć jego dawne flagi, od najstarszej, oraz kiedy i dlaczego każda się zmieniła.",
   ),
+  "{n} earlier flags": plural("{n} dawna flaga", "{n} dawne flagi", "{n} dawnych flag"),
+  // A former state's years (CodexParts → stateYears): "1113–obecnie", "ok. 1390", "do 1282"
+  "present": "obecnie",
+  "c. {year}": "ok. {year}",
+  "{year}s": "lata {year}",
+  "until {year}": "do {year}",
   // A US state's name declines ("flaga Teksasu"), and these have no forms,
   // so it stands alone.
   "{state} state flag ({years})": "{state}: flaga stanu ({years})",
