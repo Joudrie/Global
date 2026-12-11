@@ -10,7 +10,7 @@ import { FAVORITES_EVENT, FAVORITES_KEY, readFavorites, setFavorite } from "../u
 import { codexItems, favoriteItems, flagMapItem, gameItems, pageItems } from "../ui/sideMenu"
 import type { MenuItem } from "../ui/sideMenu"
 
-/* The side menu (test site only: SIDE_MENU_TEST in src/features.ts). The ☰
+/* The side menu (SIDE_MENU_TEST in src/features.ts). The ☰
    button at the top left of the home header (MainTabs.tsx) opens it: a drawer
    from the left over a dimmed page. Favourites first (every starred row, in
    the order starred; hidden until there is one), then Flag Map, Games and the
