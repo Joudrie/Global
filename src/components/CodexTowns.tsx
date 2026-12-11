@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
 import { FLAGS } from '../data/flags'
-import { T, tint, ink, over } from '../ui/tokens'
+import { T, tint, ink } from '../ui/tokens'
 import { t, num, punct } from '../i18n'
 import { areaName } from '../flagmap/names'
 import { setFlagMapAt } from '../flagmap/deepLink'
@@ -9,7 +8,7 @@ import { loadIndex, loadLevel, byFlagThenName } from '../flagmap/codexIndex'
 import { flagUrl } from '../flagmap/dataUrl'
 import type { Place, TownIndex, Hit } from '../flagmap/codexIndex'
 import RemixButton from './RemixButton'
-import { REGION_ORDER, REGION_ICONS, RegionHeader, OpenAllPill, FlagThumb, NoFlagThumb } from './CodexParts'
+import { REGION_ORDER, REGION_ICONS, RegionHeader, OpenAllPill, FlagThumb, NoFlagThumb, CodexRow, Nest } from './CodexParts'
 
 // The inside of the Codex's "Counties & Towns" section (test site only:
 // src/features.ts → LOCAL_FLAGS_TEST), and its search results. The Codex's own
@@ -88,24 +87,13 @@ export default function TownsBrowser({ color, onOpenFlagMap }: { color: string; 
                 {rows.map(c => {
                   const isOpen = open === c.id
                   return (
-                    <div key={c.id} id={`codex-towns-${c.id}`}>
-                      <button onClick={() => setOpen(o => (o === c.id ? null : c.id))} aria-expanded={isOpen}
-                        className="geo-tap w-full flex items-center gap-3 px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
-                        style={{ background: isOpen ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-                        {c.flag ? <FlagThumb src={c.flag} /> : <NoFlagThumb />}
-                        <div className="flex-1 min-w-0">
-                          <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{c.name}</div>
-                          <div style={{ color: isOpen ? ink(T.muted, over(color, 0.07)) : T.muted, marginTop: 2, fontSize: 11 }}>{countsLine(index.counts[c.k])}</div>
-                        </div>
-                        <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-                          style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-                      </button>
-                      {isOpen && (
-                        <Nest color={color}>
-                          <LevelList levelKey={c.k} path={[c.id]} trail={[c.name]} counts={index.counts} color={color} onOpenFlagMap={onOpenFlagMap} />
-                        </Nest>
-                      )}
-                    </div>
+                    <CodexRow key={c.id} id={`codex-towns-${c.id}`} bullet={c.flag ? <FlagThumb src={c.flag} /> : <NoFlagThumb />}
+                      title={c.name} sub={countsLine(index.counts[c.k])} color={color}
+                      open={isOpen} onToggle={() => setOpen(o => (o === c.id ? null : c.id))}>
+                      <Nest color={color}>
+                        <LevelList levelKey={c.k} path={[c.id]} trail={[c.name]} counts={index.counts} color={color} onOpenFlagMap={onOpenFlagMap} />
+                      </Nest>
+                    </CodexRow>
                   )
                 })}
               </div>
@@ -117,10 +105,6 @@ export default function TownsBrowser({ color, onOpenFlagMap }: { color: string; 
   )
 }
 
-/** A level's rows, indented under the row that opened them (as City Flags' are). */
-function Nest({ color, children }: { color: string; children: React.ReactNode }) {
-  return <div className="carto-slide-up" style={{ margin: '4px 0 8px 12px', paddingLeft: 8, borderLeft: `2px solid ${tint(color, 0.25)}` }}>{children}</div>
-}
 const Loading = () => <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading…')}</p>
 function LoadFailed({ onRetry }: { onRetry: () => void }) {
   return (
@@ -185,23 +169,11 @@ function PlaceRow({ place: p, levelKey, path, trail, sub, counts, color, open, o
   counts: Record<string, [number, number]> | null; color: string; open: boolean; onToggle: () => void; onOpenFlagMap?: () => void
 }) {
   return (
-    <div>
-      <button onClick={onToggle} aria-expanded={open}
-        className="geo-tap w-full flex items-center gap-3 px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
-        style={{ background: open ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-        {p.src ? <FlagThumb src={p.src} /> : <NoFlagThumb />}
-        <div className="flex-1 min-w-0">
-          {/* Long names wrap ("Saint-Jean-sur-Richelieu"), never cut off. */}
-          <div className="font-semibold text-sm" style={{ color: T.text, lineHeight: 1.25, overflowWrap: 'break-word' }}>{p.name}</div>
-          {sub && <div className="truncate" style={{ color: open ? ink(T.muted, over(color, 0.07)) : T.muted, marginTop: 2, fontSize: 11 }}>{sub}</div>}
-        </div>
-        <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-      </button>
-      {open && (p.kids
+    <CodexRow bullet={p.src ? <FlagThumb src={p.src} /> : <NoFlagThumb />} title={p.name} sub={sub} color={color} open={open} onToggle={onToggle}>
+      {p.kids
         ? <Nest color={color}><KidsOf place={p} path={path} trail={trail} counts={counts} color={color} onOpenFlagMap={onOpenFlagMap} /></Nest>
-        : <PlaceDetail place={p} levelKey={levelKey} path={path} trail={trail} color={color} onOpenFlagMap={onOpenFlagMap} />)}
-    </div>
+        : <PlaceDetail place={p} levelKey={levelKey} path={path} trail={trail} color={color} onOpenFlagMap={onOpenFlagMap} />}
+    </CodexRow>
   )
 }
 

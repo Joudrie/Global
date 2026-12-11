@@ -135,14 +135,14 @@ test('content pages list long runs of links as bulleted lists, in columns on wid
   assert.match(s, /@media \(min-width:960px\)\{\.index\{columns:3\}\}/)
 })
 
-test('Codex: the Mega Codex button opens Beyond countries, and the old A–Z row is gone', () => {
+test('Codex: the Mega Codex button sits at the top, above the search, and the old A–Z row is gone', () => {
   const s = read('src/components/CodexScreen.tsx')
   assert.doesNotMatch(s, /MegaCodexSection/)
   assert.equal(s.match(/<MegaCodexButton \/>/g)?.length, 1)
   const beyond = s.indexOf(">{t('Beyond countries')}<")
   const button = s.indexOf('<MegaCodexButton />')
-  assert.ok(beyond > 0 && button > beyond, 'below the divider')
-  assert.ok(button < s.indexOf('<EthnicCodexSection />'), 'above every other Beyond-countries section')
+  assert.ok(button > 0 && button < s.indexOf("placeholder={t('Search every flag…')}"), 'above the search (Sean, Dec 2026)')
+  assert.ok(beyond > button && beyond < s.indexOf('<EthnicCodexSection />'), 'Beyond countries still heads the other sections')
   assert.match(s, /<LineIcon name="codex" size=\{14\} color=\{T\.muted\} \/> \{t\('Mega Codex'\)\}\n/)
 })
 

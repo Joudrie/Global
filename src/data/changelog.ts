@@ -8,6 +8,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-11",
+    title: "Codex: one look for every list, and every former state dated",
+    items: [
+      "The Mega Codex button now sits at the top of the Codex, above the search.",
+      "Every former state in Extinct & Former States, and under each country's Predecessor & Related States, now says in one line what it was and when it existed: \"Short-lived European republic, 1918\", \"German grand duchy, 1806–1918\".",
+      "Former U.S. State Flags is a list like the rest of the Codex: one row per state with today's flag, opening to its earlier flags, oldest first.",
+      "Every list in the Codex now uses the same rows and flag bullets, including subdivisions, territories and the UK's nations inside a country's entry. City Flags lists the countries with the most city flags first.",
+    ],
+  },
+  {
     date: "2026-12-10",
     title: "Globalio po polsku",
     items: [

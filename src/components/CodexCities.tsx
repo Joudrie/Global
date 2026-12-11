@@ -5,11 +5,13 @@ import { commonsSource } from '../utils/commons'
 import RemixButton from './RemixButton'
 import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { ChevronDown, Castle, Landmark, Sun, Mountain, Sailboat } from 'lucide-react'
+import { CodexRow, FlagThumb, Nest } from './CodexParts'
 import { t, num, lang } from '../i18n'
 import { countryName } from '../i18n/places'
 
 // The inside of the Codex's "City Flags" section (beta): continents, then
-// their countries A–Z, then a country's cities biggest first; a city opens its
+// their countries, most city flags first (ties A–Z: Sean asked for it, the one
+// section not A–Z), then a country's cities biggest first; a city opens its
 // flag large beneath its row. Its own chunk with its data (cityAtlas.ts),
 // loaded when the section first opens.
 
@@ -21,9 +23,9 @@ const cityCount = (n: number) => t(['{n} city', '{n} cities'], { n })
 const population = (n: number) => lang() === 'en' ? formatPopulation(n)
   : n >= 1_000_000 ? t('{n} million', { n: num(Math.round(n / 100_000) / 10) }) : num(n)
 const popLine = (c: AtlasCity) => [c.population != null ? population(c.population) : null, c.year, c.state].filter(Boolean).join(' · ')
-// The countries A–Z by the name shown (the atlas sorts them by the English).
-const byShownName = (list: AtlasCountry[]) => lang() === 'en' ? list
-  : [...list].sort((a, b) => countryName(a.code, a.name).localeCompare(countryName(b.code, b.name), lang()))
+// The countries with the most city flags first, ties A–Z by the name shown.
+const byCount = (list: AtlasCountry[]) => [...list].sort((a, b) =>
+  b.cities.length - a.cities.length || countryName(a.code, a.name).localeCompare(countryName(b.code, b.name), lang()))
 
 export default function CitiesBrowser({ color }: { color: string }) {
   // One continent, one country and one city open at a time.
@@ -55,7 +57,7 @@ export default function CitiesBrowser({ color }: { color: string }) {
             </h4>
             {open && (
               <div className="mt-1">
-                {byShownName(cont.countries).map(k => (
+                {byCount(cont.countries).map(k => (
                   <CountryRow key={k.code} country={k} color={color} open={country === k.code}
                     onToggle={() => { setCountry(c => (c === k.code ? null : k.code)); setCity(null) }}
                     openCity={city} onCity={key => setCity(c => (c === key ? null : key))} />
@@ -75,26 +77,12 @@ function CountryRow({ country: k, color, open, onToggle, openCity, onCity }: {
   country: AtlasCountry; color: string; open: boolean; onToggle: () => void; openCity: string | null; onCity: (key: string) => void
 }) {
   return (
-    <div id={`codex-cities-${k.code.toLowerCase()}`}>
-      <button onClick={onToggle} aria-expanded={open}
-        className="geo-tap w-full flex items-center gap-3 px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
-        style={{ background: open ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-        <img src={k.flagUrl} alt="" loading="lazy"
-          style={{ width: 46, height: 30, objectFit: 'cover', borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0 }}
-          onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
-        <div className="flex-1 min-w-0">
-          <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{countryName(k.code, k.name)}</div>
-          <div style={{ color: open ? ink(T.muted, over(color, 0.07)) : T.muted, marginTop: 2, fontSize: 11 }}>{cityCount(k.cities.length)}</div>
-        </div>
-        <ChevronDown size={17} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-      </button>
-      {open && (
-        <div className="carto-slide-up" style={{ margin: '4px 0 8px 12px', paddingLeft: 8, borderLeft: `2px solid ${tint(color, 0.25)}` }}>
-          {k.cities.map(c => <CityRow key={c.key} city={c} color={color} open={openCity === c.key} onToggle={() => onCity(c.key)} />)}
-        </div>
-      )}
-    </div>
+    <CodexRow id={`codex-cities-${k.code.toLowerCase()}`} bullet={<FlagThumb src={k.flagUrl} />} title={countryName(k.code, k.name)}
+      sub={cityCount(k.cities.length)} color={color} open={open} onToggle={onToggle}>
+      <Nest color={color}>
+        {k.cities.map(c => <CityRow key={c.key} city={c} color={color} open={openCity === c.key} onToggle={() => onCity(c.key)} />)}
+      </Nest>
+    </CodexRow>
   )
 }
 
@@ -102,24 +90,13 @@ function CountryRow({ country: k, color, open, onToggle, openCity, onCity }: {
 // open the flag large with the rest.
 function CityRow({ city: c, color, open, onToggle }: { city: AtlasCity; color: string; open: boolean; onToggle: () => void }) {
   return (
-    <div>
-      <button onClick={onToggle} aria-expanded={open}
-        className="geo-tap w-full flex items-center gap-3 px-1.5 py-2.5 rounded-lg transition-all active:scale-[0.99] text-left"
-        style={{ background: open ? tint(color, 0.07) : 'transparent', borderBottom: `1px solid ${tint(T.line, 0.55)}` }}>
-        <div style={{ width: 46, height: 30, flexShrink: 0, borderRadius: 5, overflow: 'hidden', border: `1px solid ${T.line}`, background: T.surfaceHi }}>
-          <img src={c.flagUrl} alt={t('Flag of {city}', { city: c.name })} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-            onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="font-semibold text-sm truncate" style={{ color: T.text }}>{c.name}</div>
-          <div className="truncate" style={{ color: open ? ink(T.muted, over(color, 0.07)) : T.muted, marginTop: 2, fontSize: 11, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{popLine(c)}</div>
-          {c.note && !open && <div className="truncate" style={{ color: T.dim, marginTop: 2, fontSize: 11 }}>{c.note}</div>}
-        </div>
-        <ChevronDown size={15} color={color} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-      </button>
-      {open && <CityDetail city={c} color={color} />}
-    </div>
+    <CodexRow bullet={<FlagThumb src={c.flagUrl} />} title={c.name} color={color} open={open} onToggle={onToggle}
+      sub={<>
+        <span style={{ fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{popLine(c)}</span>
+        {c.note && !open && <span className="block truncate" style={{ color: T.dim }}>{c.note}</span>}
+      </>}>
+      <CityDetail city={c} color={color} />
+    </CodexRow>
   )
 }
 

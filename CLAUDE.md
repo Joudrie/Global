@@ -22,7 +22,10 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
 - New sets of flags go into the Codex in that format. The only open question is where they sit
   in the Codex, never what they look like.
 - Order inside any list: entries with a flag first, alphabetical; then entries without a flag,
-  alphabetical.
+  alphabetical. One exception, at Sean's request (2026-12): City Flags lists each continent's
+  countries by how many city flags they have, most first (ties A–Z).
+- Every row is `CodexRow` with `FlagThumb` (or `NoFlagThumb`) from `src/components/CodexParts.tsx`:
+  same bullet size, frame, padding and chevron in every section, nested lists included.
 
 ## Test site
 

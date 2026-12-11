@@ -402,7 +402,13 @@ const messages: Dictionary = {
   "unofficial": "non officiel",
   "{n} former": { one: "{n} ancien", other: "{n} anciens" },
   "no img": "sans image",
-  "{n} states, A–Z, oldest flag first. Tap a flag to see when and why it changed, beside today's.": "{n} États, A–Z, le plus ancien drapeau d’abord. Touche un drapeau pour voir quand et pourquoi il a changé, à côté de l’actuel.",
+  "{n} states, A–Z. Open one for its earlier flags, oldest first, and when and why each changed.": "{n} États, A–Z. Ouvre-en un pour voir ses anciens drapeaux, le plus ancien d’abord, et quand et pourquoi chacun a changé.",
+  "{n} earlier flags": { one: "{n} ancien drapeau", other: "{n} anciens drapeaux" },
+  // A former state's years (CodexParts → stateYears): "1113–aujourd’hui", "v. 1390", "jusqu’en 1282"
+  "present": "aujourd’hui",
+  "c. {year}": "v. {year}",
+  "{year}s": "années {year}",
+  "until {year}": "jusqu’en {year}",
   // A US state's name takes an article in French ("le Texas", "la
   // Californie", "l’Ohio"), so it stands alone here.
   "{state} state flag ({years})": "{state} : drapeau de l’État ({years})",

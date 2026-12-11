@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import type { FlagRecord } from '../data/flags'
 import { CODEX } from '../data/codex'
@@ -7,17 +7,19 @@ import type { UKNation } from '../data/ukNations'
 import { TERRITORIES } from '../data/territories'
 import type { Territory } from '../data/territories'
 import { historicalFor } from '../data/historicalFlags'
+import { HISTORICAL_LINES } from '../data/stateLines'
 import { CHALLENGE_CONTINENTS } from '../data/challenges'
 import type { SubRegion } from '../data/challenges'
 import { commonsSource } from '../utils/commons'
 type Facts = typeof import('../data/curatedFacts')
 import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { LineIcon } from './icons'
-import { ChevronDown, Crown, X } from 'lucide-react'
-import { FlagImg, FlagHistoryCard, HistoryBrowser } from './CodexHistory'
+import { ChevronDown, Crown } from 'lucide-react'
+import { CodexRow, FlagThumb, NoFlagThumb, stateLine } from './CodexParts'
+import { FlagHistoryCard, HistoryBrowser } from './CodexHistory'
 import RemixButton from './RemixButton'
 import { nameOf, placeName, regionName } from '../i18n/places'
-import { t } from '../i18n'
+import { t, lang } from '../i18n'
 
 // One country's Codex entry, opened beneath its row in the Codex list. Its own
 // chunk: the codex, history and subdivision data load when a country opens
@@ -69,6 +71,7 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
   const [historyIdx, setHistoryIdx] = useState(0)
   const [subdivisionsExpanded, setSubdivisionsExpanded] = useState(false)
   const [predecessorsExpanded, setPredecessorsExpanded] = useState(false)
+  const [openPredecessor, setOpenPredecessor] = useState<string | null>(null)
   const history = entry?.flagHistory ?? []
   const hasHistory = history.length > 0
   const subRegions = getSubRegions(flag.code)
@@ -165,23 +168,20 @@ export default function CountryDetail({ flag }: { flag: FlagRecord }) {
               <p className="text-xs mb-3" style={{ color: ink(T.warm, T.surfaceHi) }}>
                 {t("Vanished empires and states tied to this land's history — featured in the Historical Flag game.")}
               </p>
-              <div className="space-y-2.5">
-                {predecessors.map(h => (
-                  <div key={h.id} className="rounded-2xl overflow-hidden" style={{ background: T.surface, border: `1px solid ${tint(T.warm, 0.2)}` }}>
-                    <FlagImg src={h.flagUrl} alt={h.name} height={120} />
-                    <div className="p-4">
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <div className="geo-display font-bold text-sm" style={{ color: T.text }}>{h.name}</div>
-                        <span className="text-xs px-2 py-0.5 rounded-full flex-shrink-0"
-                          style={{ background: tint(T.warm, 0.12), color: ink(T.warm, over(T.warm, 0.12, T.surface)), border: `1px solid ${tint(T.warm, 0.25)}`, whiteSpace: 'nowrap' }}>
-                          {h.era}
-                        </span>
-                      </div>
-                      <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.65 }}>{h.note}</p>
-                      <RemixButton url={h.flagUrl} name={h.name} style={{ marginTop: 10 }} />
-                    </div>
-                  </div>
-                ))}
+              <div>
+                {[...predecessors].sort((a, b) => a.name.localeCompare(b.name, 'en')).map(h => {
+                  const line = HISTORICAL_LINES[h.id]
+                  return (
+                    <CodexRow key={h.id} bullet={<FlagThumb src={h.flagUrl} />} title={h.name} color={T.warm}
+                      sub={line ? stateLine(line[0], line[1]) : h.era}
+                      open={openPredecessor === h.id} onToggle={() => setOpenPredecessor(o => (o === h.id ? null : h.id))}>
+                      <BigFlag src={h.flagUrl} alt={h.name}>
+                        <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.65, margin: 0 }}>{h.note}</p>
+                        <RemixButton url={h.flagUrl} name={h.name} style={{ marginTop: 10 }} />
+                      </BigFlag>
+                    </CodexRow>
+                  )
+                })}
               </div>
             </div>
           )}
@@ -255,39 +255,15 @@ function UKNationsSection() {
       </h4>
 
       {open && (
-        <div className="mt-2.5 space-y-2">
-          {UK_NATIONS.map(nation => {
-            const isOpen = openNation === nation.key
-            const current = nation.flagHistory[0]
-            return (
-              <div key={nation.key} className="rounded-xl overflow-hidden" style={{ background: T.surface, border: `1px solid ${isOpen ? tint(T.violet, 0.45) : T.line}` }}>
-                <button
-                  onClick={() => setOpenNation(o => o === nation.key ? null : nation.key)}
-                  aria-expanded={isOpen}
-                  className="geo-tap w-full flex items-center gap-3 px-3 py-2.5 text-left transition-all active:scale-[0.99]"
-                  style={{ background: isOpen ? tint(T.violet, 0.06) : 'transparent' }}
-                >
-                  <img src={current.flagUrl} alt=""
-                    style={{ width: 46, height: 30, objectFit: 'contain', borderRadius: 5, border: `1px solid ${T.line}`, flexShrink: 0, background: T.surfaceHi }}
-                    onError={e => { (e.target as HTMLImageElement).style.opacity = '0.3' }} />
-                  <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-sm" style={{ color: T.text, lineHeight: 1.25, overflowWrap: 'break-word' }}>{placeName(nation.name)}</div>
-                    {/* The count sits under the name, so the name keeps the row's width at 320px ("Inglaterra"). */}
-                    <div className="text-xs" style={{ color: T.muted, marginTop: 1, lineHeight: 1.35 }}>
-                      {t(nation.emblem)} · <span style={{ color: ink(T.violet, over(T.violet, 0.06, T.surface)), fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{t(['{n} flag', '{n} flags'], { n: nation.flagHistory.length })}</span>
-                    </div>
-                  </div>
-                  <ChevronDown size={15} color={T.violet} strokeWidth={1.6} absoluteStrokeWidth className="codex-chev"
-                    style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-                </button>
-                {isOpen && (
-                  <div className="px-3 pb-3 pt-1">
-                    <NationHistory nation={nation} />
-                  </div>
-                )}
-              </div>
-            )
-          })}
+        <div className="mt-1.5">
+          {UK_NATIONS.map(nation => (
+            // The count sits under the name, so the name keeps the row's width at 320px ("Inglaterra").
+            <CodexRow key={nation.key} bullet={<FlagThumb src={nation.flagHistory[0].flagUrl} />} title={placeName(nation.name)} color={T.violet}
+              sub={<>{t(nation.emblem)} · <span style={{ fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{t(['{n} flag', '{n} flags'], { n: nation.flagHistory.length })}</span></>}
+              open={openNation === nation.key} onToggle={() => setOpenNation(o => o === nation.key ? null : nation.key)}>
+              <div className="carto-slide-up pt-2 pb-3"><NationHistory nation={nation} /></div>
+            </CodexRow>
+          ))}
         </div>
       )}
     </div>
@@ -333,6 +309,7 @@ function NationHistory({ nation }: { nation: UKNation }) {
 // US insular areas, etc. Grouped where the data carries a `group` label.
 function TerritoriesSection({ territories }: { territories: Territory[] }) {
   const [open, setOpen] = useState(false)
+  const [openTerr, setOpenTerr] = useState<string | null>(null)
   // Preserve insertion order while collecting groups.
   const groups: { label: string | undefined; items: Territory[] }[] = []
   for (const terr of territories) {
@@ -359,31 +336,19 @@ function TerritoriesSection({ territories }: { territories: Territory[] }) {
                     {t(g.label)}
                   </div>
                 )}
-                <div className="space-y-2.5">
-                  {g.items.map((terr, i) => (
-                    <div key={i} className="rounded-2xl overflow-hidden" style={{ background: T.surface, border: `1px solid ${tint(T.cyan, 0.2)}` }}>
-                      <div className="flex items-stretch gap-0">
-                        <div style={{ width: 96, flexShrink: 0, background: T.surfaceHi, borderRight: `1px solid ${T.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8 }}>
-                          {terr.noFlag ? (
-                            <span style={{ fontSize: 9, fontWeight: 700, color: T.dim, textAlign: 'center', lineHeight: 1.2, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{t('No flag')}</span>
-                          ) : (
-                            <img src={terr.flagUrl} alt={placeName(terr.name)}
-                              style={{ width: '100%', maxHeight: 56, objectFit: 'contain', borderRadius: 3 }}
-                              onError={e => { (e.target as HTMLImageElement).style.opacity = '0.25' }} />
-                          )}
-                        </div>
-                        <div className="p-3 min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-2 mb-1">
-                            <div className="geo-display font-bold text-sm" style={{ color: T.text }}>{placeName(terr.name)}</div>
-                          </div>
-                          <span className="text-xs px-2 py-0.5 rounded-full inline-block mb-1.5"
-                            style={{ background: tint(T.cyan, 0.12), color: ink(T.cyan, over(T.cyan, 0.12, T.surface)), border: `1px solid ${tint(T.cyan, 0.25)}`, maxWidth: '100%' }}>
-                            {t(terr.status)}
-                          </span>
-                          <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.6 }}>{terr.note}</p>
-                        </div>
-                      </div>
-                    </div>
+                <div>
+                  {byFlagThenName(g.items, terr => !terr.noFlag, terr => placeName(terr.name)).map(terr => (
+                    <CodexRow key={terr.name} bullet={terr.noFlag ? <NoFlagThumb /> : <FlagThumb src={terr.flagUrl} />} title={placeName(terr.name)}
+                      sub={t(terr.status)} color={T.cyan} open={openTerr === terr.name} onToggle={() => setOpenTerr(o => (o === terr.name ? null : terr.name))}>
+                      {terr.noFlag
+                        ? <p className="carto-slide-up text-xs leading-relaxed px-1.5 pt-2 pb-2.5" style={{ color: T.muted, lineHeight: 1.6, margin: 0 }}>{terr.note}</p>
+                        : (
+                          <BigFlag src={terr.flagUrl} alt={placeName(terr.name)}>
+                            <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.6, margin: 0 }}>{terr.note}</p>
+                            <RemixButton url={terr.flagUrl} name={terr.name} style={{ marginTop: 10 }} />
+                          </BigFlag>
+                        )}
+                    </CodexRow>
                   ))}
                 </div>
               </div>
@@ -394,23 +359,6 @@ function TerritoriesSection({ territories }: { territories: Territory[] }) {
     </div>
   )
 }
-
-// Shown when a subdivision is positively confirmed to have no flag (a
-// function, so its words are translated when it's shown).
-const NoFlagPlaceholder = () => (
-  <div style={{ width: '100%', aspectRatio: '3/2', display: 'flex', alignItems: 'center', justifyContent: 'center', background: T.surfaceHi, border: `1px solid ${T.line}`, borderRadius: 4 }}>
-    <span style={{ fontSize: 10, fontWeight: 600, color: T.dim, textAlign: 'center', lineHeight: 1.2 }}>{t('No flag')}</span>
-  </div>
-)
-
-// Shown when a flag may exist but hasn't been added yet (the default for unknowns).
-const UNKNOWN_FLAG_PLACEHOLDER = (
-  <div style={{ width: '100%', aspectRatio: '3/2', display: 'flex', alignItems: 'center', justifyContent: 'center', background: tint(ACCENT.codex, 0.1), border: `1px dashed ${tint(ACCENT.codex, 0.3)}`, borderRadius: 4 }}>
-    <LineIcon name="flag" size={16} color={T.dim} />
-  </div>
-)
-// HTML string version for the <img> onError fallback (a broken URL = unverified, not "no flag").
-const UNKNOWN_FLAG_HTML = `width:100%;aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;background:${tint(ACCENT.codex, 0.1)};border:1px dashed ${tint(ACCENT.codex, 0.3)};border-radius:4px`
 
 // Countries whose first-level subdivisions are confirmed to have NO official flags —
 // their flagless tiles read "No flag" rather than the ambiguous flag-icon placeholder.
@@ -436,92 +384,76 @@ const NO_SUBDIVISION_FLAG_COUNTRIES = new Set<string>([
   'AO', 'CM', 'ZA',
 ])
 
-function SubRegionTile({ sr, confirmedNoFlags, onSelect, selected }: { sr: SubRegion; confirmedNoFlags?: boolean; onSelect?: (sr: SubRegion) => void; selected?: boolean }) {
-  const tappable = !!sr.flagUrl && !!onSelect
-  const inner = (
-    <>
-      {sr.flagUrl
-        ? <img
-            src={sr.flagUrl}
-            alt=""
-            style={{ width: '100%', aspectRatio: '3/2', objectFit: 'contain', borderRadius: 4, display: 'block' }}
-            onError={e => { (e.target as HTMLImageElement).replaceWith(Object.assign(document.createElement('div'), { style: UNKNOWN_FLAG_HTML, innerHTML: `<span style="font-size:12px;line-height:1;color:${T.dim}">?</span>` })) }}
-          />
-        : (sr.noFlag || confirmedNoFlags) ? <NoFlagPlaceholder /> : UNKNOWN_FLAG_PLACEHOLDER
-      }
-      {/* Hyphenate long names ("Aberdeen-shire") where the browser can, rather
-          than splitting them at any letter ("Aberdeenshi / re"). */}
-      <span style={{ fontSize: 8.5, color: selected ? ink(T.green, over(T.green, 0.12, T.surfaceHi)) : T.muted, textAlign: 'center', lineHeight: 1.2, wordBreak: 'break-word', hyphens: 'auto', WebkitHyphens: 'auto' }}>{regionName(sr.name)}</span>
-    </>
-  )
-  const colStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }
-  if (!tappable) return <div style={colStyle}>{inner}</div>
+// A subdivision whose flag may exist but isn't in yet: the row's bullet, a
+// dashed tile with a flag mark (a broken image shows it too).
+function UnknownThumb() {
   return (
-    <button onClick={() => onSelect!(sr)} aria-expanded={selected} className="geo-tap active:scale-95"
-      style={{ ...colStyle, background: selected ? tint(T.green, 0.12) : 'transparent', border: `1px solid ${selected ? tint(T.green, 0.5) : 'transparent'}`, borderRadius: 6, padding: 3, cursor: 'pointer' }}>
-      {inner}
-    </button>
+    <div style={{ width: 46, height: 30, borderRadius: 5, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: tint(ACCENT.codex, 0.1), border: `1px dashed ${tint(ACCENT.codex, 0.3)}` }}>
+      <LineIcon name="flag" size={13} color={T.dim} />
+    </div>
+  )
+}
+
+/** Flagged first, A–Z by the name shown; then flagless, A–Z (CLAUDE.md, the Codex's order). */
+function byFlagThenName<X>(xs: X[], hasFlag: (x: X) => boolean, name: (x: X) => string): X[] {
+  return [...xs].sort((a, b) => Number(hasFlag(b)) - Number(hasFlag(a)) || name(a).localeCompare(name(b), lang()))
+}
+
+/** What an open row shows: its flag large, then what's passed. */
+function BigFlag({ src, alt, children }: { src: string; alt: string; children?: ReactNode }) {
+  return (
+    <div className="carto-slide-up" style={{ margin: '6px 0 10px', padding: 12, borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` }}>
+      <div className="rounded-xl overflow-hidden mb-2.5" style={{ border: `1px solid ${T.line}`, background: T.surfaceHi }}>
+        <img src={src} alt={alt} loading="lazy"
+          style={{ width: '100%', height: 140, objectFit: 'contain', display: 'block', padding: 10, boxSizing: 'border-box' }}
+          onError={e => { (e.target as HTMLImageElement).style.opacity = '0' }} />
+      </div>
+      {children}
+    </div>
   )
 }
 
 const SUBLABEL_STYLE: React.CSSProperties = {
   fontSize: 9, fontWeight: 700, color: ACCENT.codex, letterSpacing: '0.08em',
-  textTransform: 'uppercase', margin: '0 0 6px 2px',
+  textTransform: 'uppercase', margin: '10px 0 2px 2px',
 }
-const GRID_STYLE: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '10px 6px' }
 
-// Inline detail panel — a tapped subdivision shows a larger flag + a fact right
-// above the grid, so detailed flags become legible without leaving the page.
-function SubDetailPanel({ sr, facts, onClose }: { sr: SubRegion; facts: Facts | null; onClose: () => void }) {
-  // A tile further down the grid opens this panel off screen, above it: bring it into view.
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    ref.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
-  }, [sr.code])
+// An open subdivision: its flag large, a fact, its source and Remix.
+function SubDetail({ sr, facts }: { sr: SubRegion; facts: Facts | null }) {
   return (
-    <div ref={ref} style={{ marginBottom: 14, padding: 12, borderRadius: 12, background: T.surface, border: `1px solid ${tint(T.green, 0.4)}`, scrollMarginTop: 12 }}>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-        {sr.flagUrl && (
-          <img src={sr.flagUrl} alt={regionName(sr.name)}
-            style={{ width: 128, aspectRatio: '3/2', objectFit: 'contain', borderRadius: 6, border: `1px solid ${T.line}`, background: T.surfaceHi, flexShrink: 0 }} />
-        )}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="font-semibold text-sm" style={{ color: T.text }}>{regionName(sr.name)}</div>
-          <p className="text-xs" style={{ color: T.muted, lineHeight: 1.6, marginTop: 5 }}>
-            {facts && (facts.curatedFact(sr.name) ?? facts.pickPhrase(sr.name, [
-              t('The flag of {name}.', { name: regionName(sr.name) }),
-              t("{name} — one of this country's subdivisions.", { name: regionName(sr.name) }),
-              t('The regional flag of {name}.', { name: regionName(sr.name) }),
-              t('The banner of {name}.', { name: regionName(sr.name) }),
-            ]))}
-          </p>
-          {sr.flagUrl && commonsSource(sr.flagUrl) && (
-            <a href={commonsSource(sr.flagUrl)!} target="_blank" rel="noopener noreferrer"
-              className="text-xs inline-block" style={{ color: ink(T.green, T.surface), fontWeight: 600, marginTop: 6 }}>
-              {t('Source: Wikimedia Commons ↗')}
-            </a>
-          )}
-        </div>
-        {/* 44px target; the negative margins keep the panel's corner where it was. */}
-        <button onClick={onClose} aria-label={t('Close')} className="geo-tap"
-          style={{ flexShrink: 0, width: 44, height: 44, margin: '-12px -12px -12px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.dim, background: 'none', border: 'none', cursor: 'pointer' }}>
-          <X size={18} strokeWidth={1.8} aria-hidden />
-        </button>
-      </div>
-      {sr.flagUrl && <RemixButton url={sr.flagUrl} name={sr.name} style={{ marginTop: 10, width: '100%' }} />}
-    </div>
+    <BigFlag src={sr.flagUrl!} alt={regionName(sr.name)}>
+      <p className="text-xs" style={{ color: T.muted, lineHeight: 1.6, margin: 0 }}>
+        {facts && (facts.curatedFact(sr.name) ?? facts.pickPhrase(sr.name, [
+          t('The flag of {name}.', { name: regionName(sr.name) }),
+          t("{name} — one of this country's subdivisions.", { name: regionName(sr.name) }),
+          t('The regional flag of {name}.', { name: regionName(sr.name) }),
+          t('The banner of {name}.', { name: regionName(sr.name) }),
+        ]))}
+      </p>
+      {commonsSource(sr.flagUrl!) && (
+        <a href={commonsSource(sr.flagUrl!)!} target="_blank" rel="noopener noreferrer"
+          className="text-xs inline-block" style={{ color: ink(T.green, T.surface), fontWeight: 600, marginTop: 6 }}>
+          {t('Source: Wikimedia Commons ↗')}
+        </a>
+      )}
+      <RemixButton url={sr.flagUrl!} name={sr.name} style={{ marginTop: 10, width: '100%' }} />
+    </BigFlag>
   )
 }
 
 function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlags }: { subRegions: SubRegion[]; headerLabel?: string; memberLabel?: string; confirmedNoFlags?: boolean }) {
-  const [sel, setSel] = useState<SubRegion | null>(null)
-  // The blurbs' hand-written facts are big; fetch them once the grid shows.
+  const [sel, setSel] = useState<string | null>(null)
+  // The blurbs' hand-written facts are big; fetch them once the list shows.
   const [facts, setFacts] = useState<Facts | null>(null)
   useEffect(() => { import('../data/curatedFacts').then(setFacts) }, [])
-  const select = (sr: SubRegion) => setSel(p => (p?.code === sr.code ? null : sr))
-  const tile = (sr: SubRegion) => <SubRegionTile key={sr.code} sr={sr} confirmedNoFlags={confirmedNoFlags} onSelect={select} selected={sel?.code === sr.code} />
-  const panel = sel ? <SubDetailPanel sr={sel} facts={facts} onClose={() => setSel(null)} /> : null
+  // One Codex row each: flagged first, A–Z, then the flagless.
+  const rows = (list: SubRegion[]) => byFlagThenName(list, sr => !!sr.flagUrl, sr => regionName(sr.name)).map(sr => (
+    <CodexRow key={sr.code} color={T.green} title={regionName(sr.name)}
+      bullet={sr.flagUrl ? <FlagThumb src={sr.flagUrl} /> : (sr.noFlag || confirmedNoFlags) ? <NoFlagThumb /> : <UnknownThumb />}
+      open={sel === sr.code} onToggle={sr.flagUrl ? () => setSel(p => (p === sr.code ? null : sr.code)) : undefined}>
+      <SubDetail sr={sr} facts={facts} />
+    </CodexRow>
+  ))
   // A country whose regions have no flags at all (Algeria's 58 provinces,
   // Turkey's 81) showed a wall of identical "No flag" tiles. Say it once and
   // list the names instead.
@@ -539,9 +471,7 @@ function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlag
     )
   }
   const hasGroups = subRegions.some(sr => sr.group)
-  if (!hasGroups) {
-    return <div className="mt-3">{panel}<div style={GRID_STYLE}>{subRegions.map(tile)}</div></div>
-  }
+  if (!hasGroups) return <div className="mt-2">{rows(subRegions)}</div>
   const groups: { label: string; items: SubRegion[] }[] = []
   for (const sr of subRegions) {
     const label = sr.group ? regionName(sr.group) : t('Other')
@@ -550,10 +480,9 @@ function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlag
     g.items.push(sr)
   }
   return (
-    <div className="mt-3" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {panel}
+    <div className="mt-3" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {groups.map(g => {
-        // A "header" tile is the province/nation flag itself, shown on its own row on top.
+        // A "header" is the province/nation flag itself, listed first.
         const headers = g.items.filter(s => s.groupHeader)
         const members = g.items.filter(s => !s.groupHeader)
         return (
@@ -561,19 +490,19 @@ function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlag
             <div style={{
               fontSize: 10, fontWeight: 700, color: ink(T.green, T.surfaceHi),
               letterSpacing: '0.1em', textTransform: 'uppercase',
-              marginBottom: 8, paddingLeft: 2, display: 'flex', alignItems: 'center', gap: 6,
+              paddingLeft: 2, display: 'flex', alignItems: 'center', gap: 6,
             }}>
               {g.label}
               <span style={{ color: ink(T.green, T.surfaceHi), fontWeight: 400, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{members.length}</span>
             </div>
             {headers.length > 0 && (
-              <div style={{ marginBottom: 12 }}>
+              <>
                 {headerLabel && <div style={SUBLABEL_STYLE}>{headerLabel}</div>}
-                <div style={GRID_STYLE}>{headers.map(tile)}</div>
-              </div>
+                {rows(headers)}
+              </>
             )}
             {headers.length > 0 && memberLabel && members.length > 0 && <div style={SUBLABEL_STYLE}>{memberLabel}</div>}
-            <div style={GRID_STYLE}>{members.map(tile)}</div>
+            {rows(members)}
           </div>
         )
       })}
