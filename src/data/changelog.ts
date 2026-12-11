@@ -9,6 +9,13 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-11",
+    title: "About: meet the person behind Globalio",
+    items: [
+      "The About page now opens with Sean's story and photo: why flags matter to him, why he built Globalio, and how to tell him what to add or fix.",
+    ],
+  },
+  {
+    date: "2026-12-11",
     title: "Codex: one look for every list, and every former state dated",
     items: [
       "The Mega Codex button now sits at the top of the Codex, above the search.",

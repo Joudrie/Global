@@ -139,6 +139,10 @@ const clip = (s, max = 158) => {
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:–-]+$/, '')}…`
 }
 // BreadcrumbList structured data matching the visible crumbs: [[name, path], …].
+// Who makes Globalio, for structured data: Sean, its founder and the author of
+// its pages (his story and photo are on /about/), and the site's publisher.
+const SEAN = { '@type': 'Person', '@id': `${ORIGIN}/about/#sean`, name: GUIDE_AUTHOR, url: `${ORIGIN}/about/`, image: `${ORIGIN}/about/sean.jpg` }
+const PUBLISHER = { '@type': 'Organization', name: 'Globalio', url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: `${ORIGIN}/logo.png` }, founder: SEAN }
 const crumbs = trail => ({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: trail.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${ORIGIN}${p}` })),
@@ -265,6 +269,7 @@ function page({ title, description, canonical, body, noindex = false, ads = true
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}" />
+<meta name="author" content="${esc(GUIDE_AUTHOR)}" />
 ${canonical ? `<link rel="canonical" href="${canonical}" />` : ''}
 ${noindex ? '<meta name="robots" content="noindex, follow" />' : ''}
 <meta name="theme-color" content="#FBF4E4" />
@@ -517,6 +522,12 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .about-head img{width:96px;height:auto;flex-shrink:0;display:block}
   .about-head h1{margin:0 0 4px}
   .about-head p{margin:0;font-size:14px}
+  /* Sean's story: his photo above the heading on phones, beside it (and the text wrapping round it) on wider screens.
+     The section carries the h2's rule, so the photo and the heading start on the same line. */
+  .about-me{display:flow-root;margin:32px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+  .about-me h2{margin-top:0;padding-top:0;border-top:0}
+  .about-me picture{display:block;width:160px;margin:0 0 16px}
+  .about-me img{display:block;width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line);background:var(--tint)}
   .stats{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .stats li{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;font-size:13px;line-height:1.3;color:var(--muted)}
   .stats b{display:block;font-family:var(--serif);font-size:22px;font-weight:800;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -551,6 +562,8 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
     .crumbs{font-size:13px}
     .lead{font-size:18px}
     h2{font-size:24px;margin-top:48px;padding-top:24px}
+    .about-me{margin-top:48px;padding-top:24px}
+    .about-me picture{float:right;width:180px;margin:0 0 16px 24px}
     h3{font-size:17px}
     .intro{grid-template-columns:280px minmax(0,1fr);align-items:start;gap:24px}
     .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1248,7 +1261,7 @@ ${related.map(x => gameItem(x, `${cap(GAME_PAGES[x.id].tagline)}${/[?!]$/.test(G
         operatingSystem: 'Any (web browser)',
         ...(app ? {} : { gamePlatform: 'Web browser' }),
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        publisher: { '@type': 'Organization', name: 'Globalio', url: `${ORIGIN}/` },
+        publisher: PUBLISHER,
         potentialAction: { '@type': app ? 'UseAction' : 'PlayAction', target: `${ORIGIN}/?play=${e.id}` },
       },
       crumbs([['Home', '/'], ['Games', '/games/'], [e.title, url]]),
@@ -1539,10 +1552,27 @@ function aboutPage() {
 <img src="/logo.png" alt="The Globalio globe" width="96" height="96" />
 <div><h1>About Globalio</h1><p class="byline np">Started in 2026 · updated every week, see <a href="/whats-new/">What's new</a></p></div>
 </div>
-<p class="lead">Globalio is a free flag and geography game made by Sean Joudrie, an independent developer
-in the United States who loves flags.</p>
-<p>It started as a way to learn every country's flag and grew into something much bigger. Today
-Globalio covers the flags of all ${FLAGS.length} countries, ${totalSubs.toLocaleString('en')} state, province and regional
+<p class="lead">Globalio is a free flag and geography game made by Sean Joudrie.</p>
+<section class="about-me" aria-labelledby="sean">
+<picture>
+<source srcset="/about/sean.webp" type="image/webp" />
+<img src="/about/sean.jpg" alt="Sean Joudrie, creator of Globalio" width="180" height="240" decoding="async" />
+</picture>
+<h2 id="sean">Hi, I'm Sean Joudrie</h2>
+<p>I'm from Boston, Massachusetts, and for as long as I can remember I've been drawn to flags and geography. I remember getting a puzzle in kindergarten where every piece was a different U.S. state, and it put into perspective just how big the world is, and how unique every little place in it can be. Later, flipping through the hand-me-down books and almanacs I was given, I'd find pages of banners from every kind of country, and they opened my mind to a world far beyond my own.</p>
+<p>I think flags matter more than we realize. A flag is often the very first impression you get of a country, and it's fascinating how much history, meaning and symbolism can live in just three stripes. To me, flags are one of the best forms of design, maybe even of art, because they hold so much in so little space: emotion, symbolism, ideas. They sit at a perfect intersection of graphic design, color theory, history, anthropology, psychology and sociology. In a way, they capture what it's like to be human, because there's nothing more raw than pure color. I don't mean to throw around big words or sound pretentious, but there really are that many angles to look at a flag from, and that much you can learn from just a few colors and shapes.</p>
+<p>Most flags follow rules about what makes a good design, but I love that some of the best ones break all of them. Venice and Nepal are two of my favorites. It's a medium where you can succeed by the book or completely against it.</p>
+<p>Flags also tell stories. Look at them over time and you can watch values change: morals, identity, taste. They're a reflection of us. Ideas are timeless, and a flag is almost an idea given a face, whether that idea is a country, a city or a movement. On a phone screen we only ever see a small rectangle, but in real life a flag is cinematic. There's a reason flags appear in so many monuments and paintings. Picture one being raised in the morning, at the Olympics or after a battle, carried by the wind in the sunlight. It's hard to put into words how cool that is.</p>
+<p>People love their flags. A good flag, whether it belongs to a city, a state or a country, is one people want to fly. And flags aren't only for countries: there's a flag for every kind of people. Whoever you are, there's a flag for you, a bright symbol of the people who love you.</p>
+</section>
+<h2 id="why">Why I built Globalio</h2>
+<p>When I got back from my time in the Army, I started teaching myself software design. All I wanted at first was a Codex of every flag in the world. Then I wanted their states and provinces, then their historical flags, then the countries that no longer exist. There were so many angles I wanted to explore that I decided to build the world's best online archive of flags, all in one place, where anyone could explore it. From there I made games out of the different ways I enjoy flags: memory, recognition, and a flag designer to create your own. To learn, to meet, to connect, and to bring people together: that's what I wanted.</p>
+<p>Knowing the story behind someone's flag is a surprisingly useful skill. You'd be amazed how quickly it opens the door to connecting with them. Maybe I'm just really into the psychology of color, but to me, if you take any tricolor and flip it upside down, it has a different feel: similar, but with a different set of emotions. It's incredible what three colors can do.</p>
+<p>So I set out to make it. I know there are others out there who love flags as much as I do. The Polandball community, where flags stand in for their countries, is proof of that. If Globalio brings in people who want to learn, create or explore, then I've found my people, and I hope you find each other too. There's so much richness of culture in every detail of our communities, and I hope you discover some of it for yourself.</p>
+<h2 id="feedback">Help shape it</h2>
+<p>I'd love to hear what you think. I want Globalio to keep growing and changing, and I want you to be part of that. If you have an idea, or spot something I should fix, tell me at <a href="mailto:${CONTACT_EMAIL}?subject=Globalio">${CONTACT_EMAIL}</a>. There's a lot I still plan to improve. It's a one-man operation, but I love working on it, and I can't wait to see where it goes. Thank you for coming by.</p>
+<h2 id="today">Globalio today</h2>
+<p>Globalio covers the flags of all ${FLAGS.length} countries, ${totalSubs.toLocaleString('en')} state, province and regional
 flags, ${HISTORICAL_FLAGS.length} historical states and empires, and ${IDENTITY_FLAGS.length} identity flags, including pride
 flags, indigenous and ethnic flags, separatist movements and micronations.</p>
 <ul class="stats np">
@@ -1594,7 +1624,14 @@ official reference and mistakes can slip through. Email <a href="mailto:${CONTAC
     title: 'About Globalio: who makes it and how',
     description: 'Globalio is a free flag and geography game by Sean Joudrie, covering country, regional, historical and identity flags, and how the archive is researched.',
     canonical: `${ORIGIN}/about/`,
-    jsonLd: crumbs([['Home', '/'], ['About', '/about/']]),
+    jsonLd: [
+      crumbs([['Home', '/'], ['About', '/about/']]),
+      {
+        '@context': 'https://schema.org', '@type': 'AboutPage',
+        url: `${ORIGIN}/about/`, name: 'About Globalio', inLanguage: 'en',
+        author: SEAN, mainEntity: PUBLISHER,
+      },
+    ],
     body,
   })
 }
@@ -1712,7 +1749,7 @@ ${NEWS.FLAG_NEWS.map(n => `
         contentLocation: { '@type': 'Place', name: n.place },
         citation: n.sources.map(x => x.url),
         author: { '@type': 'Organization', name: 'Globalio', url: `${ORIGIN}/` },
-        publisher: { '@type': 'Organization', name: 'Globalio', url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: `${ORIGIN}/logo.png` } },
+        publisher: PUBLISHER,
       },
     })),
   }
@@ -2238,8 +2275,8 @@ ${sections.html}
         image: `${ORIGIN}/og-globalio.jpg`,
         datePublished: g.published, dateModified: MODIFIED_SLOT,
         wordCount: assess(body).words,
-        author: { '@type': 'Person', name: GUIDE_AUTHOR, url: `${ORIGIN}/about/` },
-        publisher: { '@type': 'Organization', name: 'Globalio', url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: `${ORIGIN}/logo.png` } },
+        author: SEAN,
+        publisher: PUBLISHER,
       },
     ],
   })
