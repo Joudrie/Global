@@ -570,8 +570,6 @@ const part: PackPart = {
   "Copy the link below to share your flag.": "Copie le lien ci-dessous pour partager ton drapeau.",
   "A share link holds the whole design, no account needed. Only people you send it to can see it, and they can remix it.": "Un lien de partage contient toute la création, sans besoin de compte. Seules les personnes à qui tu l’envoies peuvent la voir, et en faire leur propre version.",
   "Credits": "Crédits",
-  "Image: {link}": "Image : {link}",
-  " · its author and license are on that page": " · son auteur et sa licence sont sur cette page",
   "The credits didn't load. Check your connection.": "Impossible de charger les crédits. Vérifie ta connexion.",
   "Loading credits…": "Chargement des crédits…",
   // {list} below: these, joined with " et ", capitalised by the code

@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { FLAGS } from '../data/flags'
 import { T, tint, ink, over } from '../ui/tokens'
-import { t, num, punct } from '../i18n'
+import { t, num } from '../i18n'
 import { areaName } from '../flagmap/names'
 import { setFlagMapAt } from '../flagmap/deepLink'
 import { loadIndex, loadLevel, byFlagThenName } from '../flagmap/codexIndex'
 import { flagUrl } from '../flagmap/dataUrl'
 import type { Place, TownIndex, Hit } from '../flagmap/codexIndex'
 import RemixButton from './RemixButton'
+import SourceCredit, { flagMapCreditLines } from './SourceCredit'
 import { REGION_ORDER, REGION_ICONS, RegionHeader, OpenAllPill, FlagThumb, NoFlagThumb } from './CodexParts'
 
 // The inside of the Codex's "Counties & Towns" section (test site only:
@@ -244,12 +245,7 @@ function PlaceDetail({ place, levelKey, path, trail, color, onOpenFlagMap }: {
         {p.name}{p.official !== p.name && <span style={{ color: T.muted, fontWeight: 400 }}> · {p.official}</span>}
       </h3>
       {trail.length > 0 && <p className="text-xs" style={{ color: T.muted, margin: '2px 0 0', lineHeight: 1.5 }}>{trail.join(', ')}</p>}
-      {credit && (
-        <p className="text-xs" style={{ color: T.dim, lineHeight: 1.6, marginTop: 8, overflowWrap: 'anywhere' }}>
-          <a href={credit[0]} target="_blank" rel="noopener noreferrer" style={link}>{t('Flag image')}</a>
-          {punct(':')} {credit[1]}{credit[2] ? ` · ${credit[2]}` : ''}
-        </p>
-      )}
+      {credit && <SourceCredit lines={flagMapCreditLines(credit)} color={color} style={{ marginTop: 4 }} />}
       <a href={`${import.meta.env.BASE_URL}?play=flagmap&at=${at.map(encodeURIComponent).join('/')}`}
         onClick={e => {
           if (!onOpenFlagMap || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return

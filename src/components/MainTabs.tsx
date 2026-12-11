@@ -87,8 +87,6 @@ interface Props {
   onSetUsername: (name: string) => void
   /** Open another player's profile (Find a player). */
   onOpenPlayer: (username: string) => void
-  /** First-run welcome card, shown at the top of Today until dismissed. */
-  intro?: ReactNode
 }
 
 // Lightweight recently-played memory (ids only) so a favourite game is one tap
@@ -135,7 +133,7 @@ function HeaderAvatar({ onOpen, active }: { onOpen: () => void; active: boolean 
   )
 }
 
-export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, onStartDaily, onReverseQuiz, onSetUsername, onOpenPlayer, intro }: Props) {
+export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, onStartDaily, onReverseQuiz, onSetUsername, onOpenPlayer }: Props) {
   // Re-render when the app comes back into view, so the date-driven parts
   // (daily picks, Flag of the Day, streak) catch up after midnight.
   const [, wake] = useReducer((n: number) => n + 1, 0)
@@ -263,7 +261,7 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
         {tab === "today" && (
           <TodayTab state={state} today={today} dailyDone={dailyDone} streak={streak} launch={launch}
             onNavigate={onNavigate} onGoCodex={goCodex} onGoPlay={() => onTab("play")}
-            onStartDaily={onStartDaily} intro={intro} />
+            onStartDaily={onStartDaily} />
         )}
         {tab === "play" && (
           <Suspense fallback={<div role="status" aria-busy="true" style={{ padding: 32, textAlign: "center", color: T.muted, fontSize: 13 }}>{t("Loading games…")}</div>}>
@@ -295,10 +293,9 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
    two daily rituals as poster tiles (Flag Gacha and the Vault), Flag News, the flag brief (while it's switched
    on: src/features.ts), and About Globalio last, with the privacy, terms and contact links.
    Every road leads to Play — or the Codex. ───────────────────────────────── */
-function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCodex, onGoPlay, onStartDaily, intro }: {
+function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCodex, onGoPlay, onStartDaily }: {
   state: AppState; today: string; dailyDone: boolean; streak: number; launch: (e: Entry) => void
   onNavigate: (s: string) => void; onGoCodex: (code?: string) => void; onGoPlay: () => void; onStartDaily: () => void
-  intro?: ReactNode
 }) {
   const dayIdx = dayIndex(today)
   const fotd = FLAGS[dayIdx % FLAGS.length]
@@ -346,7 +343,6 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
     <div className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <AutoLanguageNote />
       <LanguageOffer />
-      {intro}
 
       <PatchNotesStrip onOpen={() => onNavigate("patchnotes")} />
 

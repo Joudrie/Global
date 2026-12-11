@@ -546,8 +546,6 @@ const part: PackPart = {
   "Copy the link below to share your flag.": "Copia il link qui sotto per condividere la tua bandiera.",
   "A share link holds the whole design, no account needed. Only people you send it to can see it, and they can remix it.": "Un link di condivisione contiene tutta la creazione, senza bisogno di un account. Solo chi lo riceve da te può vederla, e può farne un remix.",
   "Credits": "Crediti",
-  "Image: {link}": "Immagine: {link}",
-  " · its author and license are on that page": " · autore e licenza sono su quella pagina",
   "The credits didn't load. Check your connection.": "I crediti non si sono caricati. Controlla la connessione.",
   "Loading credits…": "Caricamento dei crediti…",
   "these flags' artwork": "i disegni di queste bandiere",

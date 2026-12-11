@@ -5,6 +5,7 @@ import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import { keepTabInside } from "../utils/focusTrap"
 import { BackButton } from "./ui"
 import FlagImage from "./FlagImage"
+import SourceCredit, { commonsLines } from "./SourceCredit"
 import { useFlagTwins, TwinCard, distinctiveCheck } from "./FlagStudioTwins"
 import FlagStudioBrief from "./FlagStudioBrief"
 import { briefDate, briefFor, briefShareText, briefStreak, markBriefDone, readBriefsDone } from "../utils/designBrief"
@@ -3049,12 +3050,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
             {flagSources.map(c => (
               <div key={c.commons}>
                 <b style={{ fontSize: 13, color: T.text }}>{(c.file ?? "").replace(/\.\w+$/, "").replace(/_/g, " ")}</b>
-                <span className="fs-credit">
-                  {tr("Image: {link}", { link: <a href={c.commons} target="_blank" rel="noopener noreferrer">Wikimedia Commons ↗</a> })}
-                  {c.licence
-                    ? <>{c.author && <> · {c.author}</>}{" · "}{c.licenceUrl ? <a href={c.licenceUrl} target="_blank" rel="noopener noreferrer">{c.licence}</a> : c.licence}</>
-                    : t(" · its author and license are on that page")}
-                </span>
+                <ArmsCreditText c={{ commons: c.commons!, author: c.author ?? "", licence: c.licence ?? "", ...(c.licenceUrl ? { licenceUrl: c.licenceUrl } : {}) }} />
               </div>
             ))}
             {hasArms && (usedArms.length ? usedArms.map(a => (
@@ -4052,16 +4048,10 @@ function creditNote(o: { flag: "" | "unknown" | "needs" | "free"; flags?: number
   return out.join(" ")
 }
 
-/** "Image: Wikimedia Commons ↗ · Sodacan · CC BY-SA 3.0", as the Codex credits a coat of arms. */
+/** A picture's credit, as the Codex gives a coat of arms: "Source", which
+ *  unfolds to Wikimedia Commons, the author and the license (./SourceCredit.tsx). */
 function ArmsCreditText({ c }: { c: ArmsCredit }) {
-  return (
-    <span className="fs-credit">
-      {tr("Image: {link}", { link: <a href={c.commons} target="_blank" rel="noopener noreferrer">Wikimedia Commons ↗</a> })}
-      {c.author && <> · {c.author}</>}
-      {" · "}
-      {c.licenceUrl ? <a href={c.licenceUrl} target="_blank" rel="noopener noreferrer">{c.licence}</a> : c.licence}
-    </span>
-  )
+  return <SourceCredit lines={commonsLines(c)} color={T.text} />
 }
 
 // A friendly score against NAVA's five rules of flag design (Good Flag, Bad
@@ -4105,7 +4095,7 @@ function DesignCheck({ design, colours, parts, hasText, baseText }: { design: De
           <li key={c.text}><span className="fs-dot" style={c.hint ? { boxShadow: `inset 0 0 0 1.5px ${T.muted}` } : { background: c.ok ? T.green : c.warn ? T.amber : T.danger }} />{c.text}</li>
         ))}
       </ul>
-      <span style={{ fontSize: 12, color: T.muted }}>{tr("The five rules of {link}, plus one: make it your own.", { link: <a href="https://nava.org/good-flag-bad-flag" target="_blank" rel="noopener noreferrer" style={{ color: T.text, fontWeight: 600 }}>Good Flag, Bad Flag ↗</a> })}</span>
+      <span style={{ fontSize: 12, color: T.muted }}>{tr("The five rules of {link}, plus one: make it your own.", { link: <a href="https://nava.org/good-flag-bad-flag" target="_blank" rel="noopener noreferrer" style={{ color: T.text, fontWeight: 600 }}>Good Flag, Bad Flag</a> })}</span>
     </div>
   )
 }

@@ -13,6 +13,7 @@ import type { FormerStateFlag, CurrentStateFlag } from '../data/formerStateFlags
 import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { normName, matchNames, titleSortKey } from '../utils/pickOnEnter'
 import { commonsSource, commonsThumb } from '../utils/commons'
+import SourceCredit, { commonsLines } from './SourceCredit'
 import { ScreenHeader } from './ui'
 import AdBox from './AdBox'
 import { AD_SLOTS } from '../ads'
@@ -689,13 +690,8 @@ function GalleryRow({ row, color, open, onToggle }: { row: GRow; color: string; 
       {open && hasDetail && (
         <div className="px-1.5 pb-2.5">
           <p className="text-xs leading-relaxed" style={{ color: ink(T.muted, over(color, 0.07)), lineHeight: 1.6 }}>{row.detail}</p>
-          {source && (
-            <a href={source} target="_blank" rel="noopener noreferrer"
-              className="text-xs inline-block mt-1.5" style={{ color: ink(color, over(color, 0.07)), fontWeight: 600 }}>
-              Source: Wikimedia Commons ↗
-            </a>
-          )}
-          <div><RemixButton url={row.file} name={row.title} style={{ marginTop: 8 }} /></div>
+          {source && <SourceCredit lines={commonsLines({ commons: source })} color={color} style={{ marginTop: 2 }} />}
+          <div><RemixButton url={row.file} name={row.title} style={{ marginTop: 4 }} /></div>
         </div>
       )}
     </div>
@@ -931,7 +927,6 @@ function StateFlagTile({ flag: x, color, open, onToggle }: { flag: FormerStateFl
 function StateFlagDetail({ flag: x, current, color, title, commons, licenceUrl }: {
   flag: FormerStateFlag; current?: CurrentStateFlag; color: string; title: string; commons: string; licenceUrl?: string
 }) {
-  const link = { color: ink(color, T.surfaceHi), fontWeight: 600 }
   const box = { height: 112, borderRadius: 10, border: `1px solid ${T.line}`, background: T.surface, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8 }
   return (
     <div className="carto-slide-up" role="region" aria-label={title}
@@ -958,13 +953,8 @@ function StateFlagDetail({ flag: x, current, color, title, commons, licenceUrl }
       </div>
       <h4 className="geo-display font-bold text-sm" style={{ color: T.text, margin: '12px 0 4px' }}>{x.side === 'reverse' ? t('Flag of {state} (back)', { state: x.state }) : t('Flag of {state}', { state: x.state })}</h4>
       <p className="text-xs" style={{ color: T.muted, lineHeight: 1.65, margin: 0 }}>{x.note}</p>
-      <p className="text-xs" style={{ color: T.dim, lineHeight: 1.6, marginTop: 8, overflowWrap: 'anywhere' }}>
-        {t('Image:')} <a href={commons} target="_blank" rel="noopener noreferrer" style={link}>Wikimedia Commons ↗</a>
-        {x.author && <> · {x.author}</>}
-        {' · '}
-        {licenceUrl ? <a href={licenceUrl} target="_blank" rel="noopener noreferrer" style={{ ...link, whiteSpace: 'nowrap' }}>{x.licence}</a> : x.licence}
-      </p>
-      <RemixButton url={x.flagUrl} name={title} style={{ marginTop: 10 }} />
+      <SourceCredit lines={commonsLines({ commons, author: x.author, licence: x.licence, licenceUrl })} color={color} style={{ marginTop: 4 }} />
+      <RemixButton url={x.flagUrl} name={title} style={{ marginTop: 6 }} />
     </div>
   )
 }

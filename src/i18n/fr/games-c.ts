@@ -181,8 +181,8 @@ const messages: PackPart["messages"] = {
   "Historical source": "Source historique",
   "About this map": "À propos de cette carte",
   "{credit}. The game masks printed years; some scans are cropped.": "{credit}. Le jeu masque les années imprimées ; certaines numérisations sont recadrées.",
-  "Original and date record ↗": "Original et datation ↗",
-  "Reuse terms ↗": "Conditions de réutilisation ↗",
+  "Original and date record": "Original et datation",
+  "Reuse terms": "Conditions de réutilisation",
   "Report a problem": "Signaler un problème",
   "That’s today’s map. A new one arrives at midnight UK time.": "C’était la carte du jour. Une nouvelle arrive à minuit, heure du Royaume-Uni.",
   "Practice on the archive →": "Vers les archives →",
@@ -630,7 +630,6 @@ const messages: PackPart["messages"] = {
   "{country}: {title}.": "{country} : {title}.",
   "Round {n}. {question}": "Manche {n}. {question}",
   "adopted {year}": "depuis {year}", // beside arms, an emblem or a seal: no gender to agree with
-  "Image:": "Image :",
   "Hide the Codex entry": "Masquer la fiche du Codex",
   "See in Codex": "Voir dans le Codex",
   "Loading the Codex entry…": "Chargement de la fiche du Codex…",
