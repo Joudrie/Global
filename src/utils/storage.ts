@@ -157,3 +157,73 @@ function getPreviousDay(dateStr: string): string {
   dt.setUTCDate(dt.getUTCDate() - 1)
   return dt.toISOString().slice(0, 10)
 }
+
+// ── The welcome (components/Onboarding.tsx) ─────────────────────────────────
+// "1" once the player has closed it (Skip, the last step, the backdrop or
+// Escape). It has always been this key and this value, so everyone who saw it
+// before keeps it closed. A game key (utils/snapshot.ts → isGameKey), so it
+// travels with a signed-in player's progress (utils/mergeProgress.ts: a key on
+// one side only is copied), and it's in every backup.
+export const ONBOARDED_KEY = 'globalio_onboarded'
+// The welcome is open in this tab: a reload part-way through (choosing a
+// language in it reloads the page) opens it again instead of dropping it.
+const WELCOME_OPEN_KEY = 'globalio_welcome_open'
+// Set when the flag can't be written (storage full or blocked), so it still
+// stays closed for the rest of this visit.
+let closedThisVisit = false
+
+/** Whether the welcome has been closed on this device. When storage can't be
+ *  read, it counts as closed: a welcome that can't remember being closed would
+ *  otherwise come back on every visit. */
+export function hasOnboarded(): boolean {
+  if (closedThisVisit) return true
+  try { return !!localStorage.getItem(ONBOARDED_KEY) } catch { return true }
+}
+
+/** The welcome is closed for good on this device (and on the account). */
+export function markOnboarded(): void {
+  closedThisVisit = true
+  try { sessionStorage.removeItem(WELCOME_OPEN_KEY) } catch { /* ignore */ }
+  try { localStorage.setItem(ONBOARDED_KEY, '1') } catch { /* kept for this visit */ }
+}
+
+/** Remember that the welcome is open in this tab (see WELCOME_OPEN_KEY). */
+export function noteWelcomeOpen(): void {
+  try { sessionStorage.setItem(WELCOME_OPEN_KEY, '1') } catch { /* ignore */ }
+}
+
+/** Show the welcome again (Settings → Replay intro). */
+export function replayWelcome(): void {
+  closedThisVisit = false
+  try { localStorage.removeItem(ONBOARDED_KEY) } catch { /* ignore */ }
+  noteWelcomeOpen()
+}
+
+/** Whether this device has been used to play before: a save with anything in
+ *  it, or a first visit stamped (profile/local.ts → FIRST_SEEN_KEY, written
+ *  at every start). A returning player never gets the welcome, even when its
+ *  flag is missing (a backup restored over this device, cleared site data
+ *  that kept some keys). */
+export function hasPlayedBefore(): boolean {
+  try {
+    if (localStorage.getItem('globalio_first_seen')) return true
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return false
+    const s = JSON.parse(raw) as Partial<AppState>
+    return !!(s.learnedFlags?.length || s.learnedSubs?.length || s.crowns?.length || s.gamesPlayed
+      || s.lastDailyDate || s.username || Object.keys(s.dailyHistory ?? {}).length)
+  } catch { return true }
+}
+
+/** Whether to open the welcome when the app starts: a first visit only (or a
+ *  reload while it was open in this tab), never once it has been closed. */
+export function shouldWelcome(): boolean {
+  if (hasOnboarded()) return false
+  try { if (sessionStorage.getItem(WELCOME_OPEN_KEY) === '1') return true } catch { /* ignore */ }
+  if (hasPlayedBefore()) {
+    // Settled for good: an earlier visit that never got the flag.
+    markOnboarded()
+    return false
+  }
+  return true
+}

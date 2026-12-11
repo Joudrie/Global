@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { Crown } from "lucide-react"
+import { Crown, ExternalLink } from "lucide-react"
 import { T, FONT, tint } from "../ui/tokens"
 import { t } from "../i18n"
 
@@ -20,7 +20,7 @@ function useMakerFonts() {
 }
 
 const stop = (e: React.PointerEvent) => e.stopPropagation()
-// The link arrows carry U+FE0E so iPhones draw ↗ as text, not as an emoji tile.
+// The links out carry the app's own external-link icon (lucide), never an arrow character.
 
 /* ── WordUp: pop art. White paper, 2.5px ink outlines, hard offset shadows. ── */
 const WU = { ink: "#16161d", paper: "#ffffff", brand: "#6c3ce1", yellow: "#ffd23f", pink: "#ffb3c7", coral: "#ff6b4a", font: "'Bricolage Grotesque', system-ui, sans-serif" }
@@ -51,7 +51,7 @@ export function WordUpSlide() {
           style={{ marginTop: "auto", alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8, padding: "9px 16px", minHeight: 44,
             background: WU.brand, color: "#fff", border: `2.5px solid ${WU.ink}`, boxShadow: `4px 4px 0 ${WU.ink}`, borderRadius: 10,
             fontWeight: 800, fontSize: 15, textDecoration: "none" }}>
-          {t("Try WordUp")} <span aria-hidden>{"↗\uFE0E"}</span>
+          {t("Try WordUp")} <ExternalLink size={16} strokeWidth={2.2} aria-hidden />
         </a>
       </div>
     </div>
@@ -120,7 +120,7 @@ export function ReignSlide() {
         style={{ marginTop: 10, alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "10px 20px",
           background: CS.ink, color: "#fff", borderRadius: 10, boxShadow: `0 0 0 2px ${CS.paper}, 0 0 0 3px ${CS.crimson}`,
           fontFamily: CS.body, fontWeight: 600, fontSize: 15, textDecoration: "none", whiteSpace: "nowrap" }}>
-        {t("Start reading")} <span aria-hidden>{"↗\uFE0E"}</span>
+        {t("Start reading")} <ExternalLink size={16} strokeWidth={2} aria-hidden />
       </a>
     </div>
   )

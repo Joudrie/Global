@@ -18,6 +18,23 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
+    date: "2026-12-11",
+    title: "A menu with your favorites",
+    items: [
+      "Tap ☰ at the top left for a menu of everything in Globalio: Flag Map, every game, every section of the Codex and the rest of the app.",
+      "Star the ones you use most and they sit at the top of the menu, one tap away. Stars match the favorites on Play.",
+    ],
+  },
+  {
+    date: "2026-12-11",
+    title: "Cleaner credits and a welcome that stays dismissed",
+    items: [
+      "Picture credits are one small \"Source\" button now. Tap it for the article, the image, its author and its license, all still linked: in the Codex's coats of arms, cities, towns and former state flags, on Flag Map's place cards, in Whose Arms? and in Flag Studio.",
+      "The welcome now opens in front of the page on your first visit, not at the top of Today. Skip it (or tap outside it) and it's gone for good on that device, and it never covers a link to a game.",
+      "Your progress is safer on your device: Globalio keeps a second copy of it in your browser and asks the browser to keep it, so a cleared save comes back, and so does your sign-in.",
+    ],
+  },
+  {
     date: "2026-12-10",
     title: "Globalio po polsku",
     items: [

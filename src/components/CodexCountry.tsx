@@ -11,6 +11,7 @@ import { HISTORICAL_LINES } from '../data/stateLines'
 import { CHALLENGE_CONTINENTS } from '../data/challenges'
 import type { SubRegion } from '../data/challenges'
 import { commonsSource } from '../utils/commons'
+import SourceCredit, { commonsLines } from './SourceCredit'
 type Facts = typeof import('../data/curatedFacts')
 import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { LineIcon } from './icons'
@@ -431,10 +432,7 @@ function SubDetail({ sr, facts }: { sr: SubRegion; facts: Facts | null }) {
         ]))}
       </p>
       {commonsSource(sr.flagUrl!) && (
-        <a href={commonsSource(sr.flagUrl!)!} target="_blank" rel="noopener noreferrer"
-          className="text-xs inline-block" style={{ color: ink(T.green, T.surface), fontWeight: 600, marginTop: 6 }}>
-          {t('Source: Wikimedia Commons ↗')}
-        </a>
+        <SourceCredit lines={commonsLines({ commons: commonsSource(sr.flagUrl!)! })} color={T.green} style={{ marginTop: 2 }} />
       )}
       <RemixButton url={sr.flagUrl!} name={sr.name} style={{ marginTop: 10, width: '100%' }} />
     </BigFlag>

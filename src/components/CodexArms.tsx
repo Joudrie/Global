@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import type { CountryArms, ArmsCredit } from '../data/coatsOfArms'
+import type { CountryArms } from '../data/coatsOfArms'
+import SourceCredit, { commonsLines } from './SourceCredit'
 import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { HistoryBrowser, PALE_BACKING } from './CodexHistory'
 import type { HistoryItem } from './CodexHistory'
@@ -13,19 +14,6 @@ import { t, msg } from '../i18n'
 
 const FORMER_HEADING: Record<CountryArms['kind'], string> = {
   arms: msg('Former coats of arms'), emblem: msg('Former emblems'), seal: msg('Former seals'), crest: msg('Former crests'),
-}
-
-/** "Image: Wikimedia Commons · Heralder · CC BY-SA 3.0", each part linked. */
-function Credit({ c, color }: { c: ArmsCredit; color: string }) {
-  const link = { color: ink(color, T.surfaceHi), fontWeight: 600 }
-  return (
-    <p className="text-xs" style={{ color: T.dim, lineHeight: 1.6, marginTop: 8, overflowWrap: 'anywhere' }}>
-      {t('Image:')} <a href={c.commons} target="_blank" rel="noopener noreferrer" style={link}>Wikimedia Commons ↗</a>
-      {c.author && <> · {c.author}</>}
-      {' · '}
-      {c.licenceUrl ? <a href={c.licenceUrl} target="_blank" rel="noopener noreferrer" style={link}>{c.licence}</a> : c.licence}
-    </p>
-  )
 }
 
 export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: string }) {
@@ -61,13 +49,8 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
       </div>
       {arms.note && <p className="text-xs leading-relaxed mb-1.5" style={{ color: T.text, lineHeight: 1.6 }}>{arms.note}</p>}
       {arms.description && <p className="text-xs leading-relaxed" style={{ color: T.muted, lineHeight: 1.65 }}>{arms.description}</p>}
-      {arms.article && (
-        <a href={arms.article} target="_blank" rel="noopener noreferrer"
-          className="text-xs inline-block mt-1.5" style={{ color: ink(color, T.surfaceHi), fontWeight: 600 }}>
-          {t('Source: Wikipedia ↗')}
-        </a>
-      )}
-      <Credit c={arms} color={color} />
+      {/* One "Source": the article, the picture, its author and license. */}
+      <SourceCredit lines={commonsLines(arms, { article: arms.article })} color={color} style={{ marginTop: 4 }} />
 
       {/* Former ones — the flag history's browser; a line saying there are
           none ("Unchanged since 1875"); or "coming soon" while not gathered */}
@@ -90,7 +73,7 @@ export default function ArmsDetail({ arms, color }: { arms: CountryArms; color: 
             {formerOpen && (
               <div className="mt-3">
                 <HistoryBrowser history={history} idx={idx} onIdx={setIdx} unit="emblem" currentLabel={null}
-                  footer={i => <Credit c={arms.former[i]} color={color} />} />
+                  footer={i => <SourceCredit lines={commonsLines(arms.former[i])} color={color} style={{ marginTop: 4 }} />} />
               </div>
             )}
           </>

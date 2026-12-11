@@ -5,7 +5,7 @@ import { ScreenHeader } from "./ui"
 import { LineIcon, HeartIcon } from "./icons"
 import { openSupporter } from "../utils/supporterNav"
 import { SUPPORTER_LIVE } from "../ads"
-import { loadState, saveState, setPremium, isSupporter } from "../utils/storage"
+import { loadState, saveState, setPremium, isSupporter, replayWelcome } from "../utils/storage"
 import { exportProgress } from "../utils/backup"
 import RestoreBackup from "./RestoreBackup"
 import { accountsVisible } from "../accounts"
@@ -200,9 +200,9 @@ export default function SettingsScreen({ onBack, onFlagCheck, onPatchNotes }: Pr
           <Row icon="mail" label={t("Send feedback or ideas")}
             href={"mailto:sjoudrie@gmail.com?subject=" + encodeURIComponent("Globalio feedback") + "&body=" + encodeURIComponent(t("What I love / what I'd change / an idea:") + "\n\n")} />
           <Row icon="scroll" label={t("Patch notes")} hint={t("What changed lately")} onClick={onPatchNotes} />
-          {/* Replay the first-run intro (clears the flag and reloads) */}
+          {/* Replay the welcome (clears its flag and reloads; utils/storage.ts) */}
           <Row icon="intro" label={t("Replay intro")} last
-            onClick={() => { try { localStorage.removeItem("globalio_onboarded") } catch { /* ignore */ } window.location.reload() }} />
+            onClick={() => { replayWelcome(); window.location.reload() }} />
         </Group>
         <Footnote>{t("Globalio is made by one person, and I read every message.")}</Footnote>
 

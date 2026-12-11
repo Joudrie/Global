@@ -67,6 +67,7 @@ export const CONVERTED = [
   'src/components/MainTabs.tsx',
   'src/components/ui.tsx',
   'src/components/Onboarding.tsx',
+  'src/components/SourceCredit.tsx',      // "Source" and its details, everywhere a picture is credited
   'src/components/SettingsScreen.tsx',    // the creator tools stay English (owner only)
   'src/components/LanguagePicker.tsx',
   'src/components/PlayTab.tsx',
@@ -98,7 +99,7 @@ export const CONVERTED = [
   'src/i18n/report.ts',
   'src/components/GamePoster.tsx',        // the pie's labels and the stamps (per language, in the file)
   'src/utils/resultShare.ts',             // the share text's words; the link and ids never change
-  'src/components/SideMenu.tsx',           // test site only (src/features.ts → SIDE_MENU_TEST)
+  'src/components/SideMenu.tsx',           // the ☰ menu (src/features.ts → SIDE_MENU_TEST)
   'src/ui/sideMenu.ts',
 ]
 
@@ -547,7 +548,8 @@ test('every dictionary loads lazily in two chunks: English players download none
     if (!f.endsWith('packs.ts')) assert.doesNotMatch(read(path.join('src', f)), /from ["'][./]*(i18n\/)?packs["']/, f)
   // The core loads before the first render, so there's no flash of English;
   // the data parts right after it, started by the App root.
-  assert.match(read('src/main.tsx'), /initI18n\(\)\.finally\(\(\) => \{\s*createRoot/)
+  // (Alongside it, a save lost from localStorage comes back from IndexedDB: utils/deviceBackup.ts.)
+  assert.match(read('src/main.tsx'), /Promise\.allSettled\(\[initI18n\(\), restoreDeviceBackup\(\)\]\)\.finally\(\(\) => \{\s*createRoot/)
   assert.match(read('src/App.tsx'), /export default function App\(\) \{[^}]*useLanguageData\(\)/)
 })
 
