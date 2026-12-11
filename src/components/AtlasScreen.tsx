@@ -274,8 +274,8 @@ function Reveal({ map, guess, daily, day, onNext, onArchive }:
             {(map.maker || map.publisher) && <div>{[map.maker, map.publisher].filter(Boolean).join(" · ")}</div>}
             <div>{t("{credit}. The game masks printed years; some scans are cropped.", { credit: map.credit })}</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
-              <a href={map.source} target="_blank" rel="noopener" style={{ color: ACC, fontWeight: 600 }}>{t("Original and date record ↗")}</a>
-              {map.rightsLink && <a href={map.rightsLink} target="_blank" rel="noopener" style={{ color: ACC }}>{t("Reuse terms ↗")}</a>}
+              <a href={map.source} target="_blank" rel="noopener" style={{ color: ACC, fontWeight: 600 }}>{t("Original and date record")}</a>
+              {map.rightsLink && <a href={map.rightsLink} target="_blank" rel="noopener" style={{ color: ACC }}>{t("Reuse terms")}</a>}
               <a href={report} style={{ color: T.muted }}>{t("Report a problem")}</a>
             </div>
           </div>

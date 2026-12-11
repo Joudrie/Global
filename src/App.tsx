@@ -1,6 +1,5 @@
 ﻿import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef, lazy, Suspense, Component } from "react"
 import type { ReactNode } from "react"
-import Onboarding, { hasOnboarded, markOnboarded } from "./components/Onboarding"
 import MainTabs from "./components/MainTabs"
 import { REGISTRY, ABROAD_LINK_KINDS, currentId } from "./ui/registry"
 import { CONNECTIONS_ENABLED, DESIGN_BRIEF_ENABLED, FLAGLE_ENABLED, LOCAL_FLAGS_TEST } from "./features"
@@ -19,6 +18,8 @@ const CROWN_SET_IDS = new Set(["world", "europe", "africa", "asia", "americas", 
 
 // Every game/destination screen is code-split so the initial load only ships
 // the dashboard shell — each screen's JS is fetched the first time it's opened.
+// The welcome: only a new visitor downloads it.
+const Onboarding = lazy(() => import("./components/Onboarding"))
 const FlagsScreen = lazy(() => import("./components/FlagsScreen"))
 const QuizScreen = lazy(() => import("./components/QuizScreen"))
 const ReverseQuizScreen = lazy(() => import("./components/ReverseQuizScreen"))
@@ -111,6 +112,8 @@ import { BRIEF_EVENT } from "./utils/briefEvent"
 import type { RemixStart } from "./utils/codexRemix"
 import { FLAGS } from "./data/flags"
 import type { FlagRecord } from "./data/flags"
+import { shouldWelcome } from "./utils/storage"
+import { startDeviceBackup } from "./utils/deviceBackup"
 import { loadState, saveState, markFlagLearned, markSubLearned, recordDailyResult, awardCrown, saveShareResult, setPremium, recordGamePlayed } from "./utils/storage"
 import type { AppState, ShareResult } from "./utils/storage"
 import { buildDailyQuiz, buildSetQuiz } from "./utils/quiz"
@@ -236,6 +239,18 @@ const LINKED_ABROAD_KIND: AbroadKind | null = (() => {
   return id ? ABROAD_LINK_KINDS[id] ?? null : null
 })()
 
+// Opened by a link into the app (?play=…, ?u=…, a shared design, a Flag Map
+// place, a sign-in coming back …): no welcome over it. Only a plain visit to
+// the home page gets one; tracking tags (utm_…, fbclid …) don't count as a link.
+// Read before the address is tidied.
+const OPENED_BY_LINK = (() => {
+  try {
+    if (window.location.hash.length > 1) return true
+    const keys = [...new URLSearchParams(window.location.search).keys()]
+    return keys.some(k => !/^(utm_[a-z_]+|fbclid|gclid|msclkid|ref|lang)$/i.test(k))
+  } catch { return true }
+})()
+
 function readDeepLink(): string | null {
   const id = linkedId()
   if (!id) return null
@@ -251,13 +266,10 @@ export default function App() {
   useLanguageData()
   const [screen, setScreen] = useState<Screen>("splash")
   const [appState, setAppState] = useState<AppState>(() => loadState())
-  // The welcome card shows on the first visit only: it counts as seen as soon
-  // as it appears, so scrolling past it (without Skip) doesn't bring it back.
-  const [showIntro, setShowIntro] = useState<boolean>(() => {
-    const first = !hasOnboarded()
-    if (first) markOnboarded()
-    return first
-  })
+  // The welcome, in front of the page: a new visitor's first look at Today
+  // only, never over a link into a game, the Codex or a profile. Once closed
+  // it never comes back on this device (utils/storage.ts → shouldWelcome).
+  const [showIntro, setShowIntro] = useState<boolean>(() => !OPENED_BY_LINK && shouldWelcome())
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuiz | null>(null)
   const [lastResult, setLastResult] = useState<{ score: number; total: number; answers: ("correct" | "wrong")[] } | null>(null)
   const [histRegion, setHistRegion] = useState<HistoricalRegion | undefined>(undefined)
@@ -408,6 +420,10 @@ export default function App() {
   // A signed-in player's progress syncs with their account in the background.
   // Loads nothing unless this device is signed in (see src/accounts.ts).
   useEffect(() => { startAccountSync() }, [])
+
+  // A second copy of the save in this browser's IndexedDB, and a request to
+  // keep this site's storage (utils/deviceBackup.ts).
+  useEffect(() => startDeviceBackup(), [])
 
   // Let any ad component open the Supporter screen without prop-drilling.
   useEffect(() => {
@@ -582,11 +598,13 @@ export default function App() {
       <Suspense fallback={<ScreenFallback />}>
       {screen === "home" && (
         <MainTabs state={appState} tab={tab} onTab={setTab}
-          intro={showIntro ? <Onboarding onDone={() => setShowIntro(false)} /> : null}
           onNavigate={(s) => { setDeckBack("home"); setHistRegion(undefined); setScreen(s as Screen) }}
           onQuickPlay={startQuickPlay} onStartDaily={startDaily} onReverseQuiz={startReverseQuiz}
           onSetUsername={name => setAppState(s => ({ ...s, username: name }))}
           onOpenPlayer={u => { setPlayer(u); setScreen("player") }} />
+      )}
+      {showIntro && screen === "home" && (
+        <Suspense fallback={null}><Onboarding onDone={() => setShowIntro(false)} /></Suspense>
       )}
 
       {/* Every other screen is the page's one main landmark (the home tabs

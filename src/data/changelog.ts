@@ -8,6 +8,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-11",
+    title: "Cleaner credits and a welcome that stays dismissed",
+    items: [
+      "Picture credits are one small \"Source\" button now. Tap it for the article, the image, its author and its license, all still linked: in the Codex's coats of arms, cities, towns and former state flags, on Flag Map's place cards, in Whose Arms? and in Flag Studio.",
+      "The welcome now opens in front of the page on your first visit, not at the top of Today. Skip it (or tap outside it) and it's gone for good on that device, and it never covers a link to a game.",
+      "Your progress is safer on your device: Globalio keeps a second copy of it in your browser and asks the browser to keep it, so a cleared save comes back, and so does your sign-in.",
+    ],
+  },
+  {
     date: "2026-12-10",
     title: "Globalio po polsku",
     items: [

@@ -186,8 +186,8 @@ const messages: PackPart["messages"] = {
   "Historical source": "Źródło historyczne",
   "About this map": "O tej mapie",
   "{credit}. The game masks printed years; some scans are cropped.": "{credit}. Gra zasłania wydrukowane daty; niektóre skany są przycięte.",
-  "Original and date record ↗": "Oryginał i datowanie ↗",
-  "Reuse terms ↗": "Warunki ponownego użycia ↗",
+  "Original and date record": "Oryginał i datowanie",
+  "Reuse terms": "Warunki ponownego użycia",
   "Report a problem": "Zgłoś problem",
   "That’s today’s map. A new one arrives at midnight UK time.": "To była dzisiejsza mapa. Nowa pojawi się o północy czasu brytyjskiego.",
   "Practice on the archive →": "Ćwicz w archiwum →",
@@ -625,7 +625,6 @@ const messages: PackPart["messages"] = {
   "Round {n}. {question}": "Runda {n}. {question}",
   // Herb (m.), godło (n.) or pieczęć (f.): "od" needs no agreement.
   "adopted {year}": "od {year} r.",
-  "Image:": "Obraz:",
   "Hide the Codex entry": "Ukryj hasło z Codeksu",
   "See in Codex": "Zobacz w Codeksie",
   "Loading the Codex entry…": "Ładowanie hasła z Codeksu…",

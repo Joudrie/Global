@@ -3,6 +3,7 @@
 // players who never open the account card never download it.
 import { t } from "../i18n"
 import { createClient } from "@supabase/supabase-js"
+import { sessionStorageAdapter } from "../utils/deviceBackup"
 import type { Session, SupabaseClient } from "@supabase/supabase-js"
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SESSION_KEY, ACCOUNT_KEY_PREFIX, EMAIL_SIGNIN, profilesVisible } from "../accounts"
 import { SyncEngine, SyncError } from "./engine"
@@ -194,6 +195,9 @@ export function start(): Promise<void> {
     client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
       auth: {
         storageKey: SESSION_KEY,
+        // localStorage, with a copy in IndexedDB that brings the session back
+        // if localStorage is cleared (utils/deviceBackup.ts).
+        storage: sessionStorageAdapter(),
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,

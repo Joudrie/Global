@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react"
 import { ChevronRight, X } from "lucide-react"
 import { T, FONT, tint, ink } from "../ui/tokens"
 import { BackButton } from "./ui"
-import { t, punct } from "../i18n"
+import SourceCredit, { SOURCE_LABELS, flagMapCreditLines } from "./SourceCredit"
+import { t } from "../i18n"
 import { FlagMapEngine } from "../flagmap/engine"
 import { projectionFor, PROJECTION_KEY, type Projection } from "../flagmap/globe"
 import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
@@ -389,15 +390,8 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <h2 style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 17, margin: 0, lineHeight: 1.2, overflowWrap: "break-word", hyphens: "auto", WebkitHyphens: "auto" }}>{name}</h2>
         {!card.flag && <p style={{ color: T.muted, fontSize: 13, margin: "4px 0 0" }}>{rest ? t("Unincorporated area") : t("No flag on record")}</p>}
-        {credit && (
-          <p style={{ color: T.muted, fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>
-            <a href={credit[0]} target="_blank" rel="noopener noreferrer" style={{ color: T.muted, textDecoration: "underline" }}>{t("Flag image")}</a>
-            {punct(":")} {credit[1]}{credit[2] ? ` · ${credit[2]}` : ""}
-          </p>
-        )}
-        <p style={{ color: T.muted, fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>
-          {t("Map data")}{punct(":")} <a href={source[1]} target="_blank" rel="noopener noreferrer" style={{ color: T.muted, textDecoration: "underline" }}>{source[0]}</a>
-        </p>
+        {/* One "Source": the flag's picture, its author and license, and the map's data. */}
+        <SourceCredit lines={[...flagMapCreditLines(credit), { label: SOURCE_LABELS.mapData, text: source[0], href: source[1] }]} />
         {!rest && <a href={`mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
           style={{ display: "inline-flex", alignItems: "center", minHeight: 36, marginTop: 4, color: ink(A), fontWeight: 700, fontSize: 13, textDecoration: "underline", textUnderlineOffset: 3 }}>
           {t("Report a flag")}

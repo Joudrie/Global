@@ -67,6 +67,7 @@ export const CONVERTED = [
   'src/components/MainTabs.tsx',
   'src/components/ui.tsx',
   'src/components/Onboarding.tsx',
+  'src/components/SourceCredit.tsx',      // "Source" and its details, everywhere a picture is credited
   'src/components/SettingsScreen.tsx',    // the creator tools stay English (owner only)
   'src/components/LanguagePicker.tsx',
   'src/components/PlayTab.tsx',
@@ -545,7 +546,8 @@ test('every dictionary loads lazily in two chunks: English players download none
     if (!f.endsWith('packs.ts')) assert.doesNotMatch(read(path.join('src', f)), /from ["'][./]*(i18n\/)?packs["']/, f)
   // The core loads before the first render, so there's no flash of English;
   // the data parts right after it, started by the App root.
-  assert.match(read('src/main.tsx'), /initI18n\(\)\.finally\(\(\) => \{\s*createRoot/)
+  // (Alongside it, a save lost from localStorage comes back from IndexedDB: utils/deviceBackup.ts.)
+  assert.match(read('src/main.tsx'), /Promise\.allSettled\(\[initI18n\(\), restoreDeviceBackup\(\)\]\)\.finally\(\(\) => \{\s*createRoot/)
   assert.match(read('src/App.tsx'), /export default function App\(\) \{[^}]*useLanguageData\(\)/)
 })
 

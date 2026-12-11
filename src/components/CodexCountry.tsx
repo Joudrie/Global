@@ -10,6 +10,7 @@ import { historicalFor } from '../data/historicalFlags'
 import { CHALLENGE_CONTINENTS } from '../data/challenges'
 import type { SubRegion } from '../data/challenges'
 import { commonsSource } from '../utils/commons'
+import SourceCredit, { commonsLines } from './SourceCredit'
 type Facts = typeof import('../data/curatedFacts')
 import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { LineIcon } from './icons'
@@ -497,10 +498,7 @@ function SubDetailPanel({ sr, facts, onClose }: { sr: SubRegion; facts: Facts | 
             ]))}
           </p>
           {sr.flagUrl && commonsSource(sr.flagUrl) && (
-            <a href={commonsSource(sr.flagUrl)!} target="_blank" rel="noopener noreferrer"
-              className="text-xs inline-block" style={{ color: ink(T.green, T.surface), fontWeight: 600, marginTop: 6 }}>
-              {t('Source: Wikimedia Commons ↗')}
-            </a>
+            <SourceCredit lines={commonsLines({ commons: commonsSource(sr.flagUrl)! })} color={T.green} style={{ marginTop: 2 }} />
           )}
         </div>
         {/* 44px target; the negative margins keep the panel's corner where it was. */}

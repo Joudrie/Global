@@ -15,6 +15,7 @@ import { ABROAD_STYLES } from "./AbroadScreen"
 import { PALE_BACKING } from "./CodexHistory"
 import { GamePoster } from "./GamePoster"
 import FlagImage from "./FlagImage"
+import SourceCredit, { commonsLines } from "./SourceCredit"
 import { nameOf } from "../i18n/places"
 import { t, msg } from "../i18n"
 
@@ -74,7 +75,6 @@ interface Outcome { rounds: ArmsRound[]; answers: Answer[]; best: number; beat: 
 
 const STYLES = `
   .wa-drop button:hover, .wa-drop button:focus-visible { background: ${T.surfaceHi}; }
-  .wa-link:focus-visible { outline: 2px solid ${T.cyan}; outline-offset: 2px; border-radius: 4px; }
 `
 
 // The Codex's data file, loaded once when the game opens.
@@ -397,7 +397,6 @@ function Reveal({ a, answer, verdict }: { a: CountryArms; answer: Answer; verdic
   const [codex, setCodex] = useState(false)
   const country = countryOf(a.code)
   const ok = answer.correct
-  const link = { color: T.text, fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 2 } as const
   return (
     <div style={{ padding: 16, borderRadius: 12, background: T.surface, border: `1px solid ${tint(ok ? T.green : T.danger, 0.45)}`, display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
@@ -426,14 +425,7 @@ function Reveal({ a, answer, verdict }: { a: CountryArms; answer: Answer; verdic
         {a.note && <p style={{ margin: "4px 0 0", fontSize: 13, lineHeight: 1.5, color: T.muted }}>{t(a.note)}</p>}
       </div>
       {/* The image's credit (the Codex entry carries its own when open). */}
-      {!codex && (
-        <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: T.dim, overflowWrap: "anywhere" }}>
-          {t("Image:")} <a className="wa-link" href={a.commons} target="_blank" rel="noopener noreferrer" style={link}>Wikimedia Commons</a>
-          {a.author && <> · {a.author}</>} · {a.licenceUrl
-            ? <a className="wa-link" href={a.licenceUrl} target="_blank" rel="noopener noreferrer" style={link}>{a.licence}</a>
-            : a.licence}
-        </p>
-      )}
+      {!codex && <SourceCredit lines={commonsLines(a)} />}
 
       <div>
         <button type="button" onClick={() => setCodex(v => !v)} aria-expanded={codex} className="ca-tap"

@@ -3,6 +3,7 @@ import { CITY_ATLAS, formatPopulation } from '../data/cityAtlas'
 import type { AtlasCity, AtlasCountry } from '../data/cityAtlas'
 import { commonsSource } from '../utils/commons'
 import RemixButton from './RemixButton'
+import SourceCredit, { commonsLines } from './SourceCredit'
 import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { ChevronDown, Castle, Landmark, Sun, Mountain, Sailboat } from 'lucide-react'
 import { t, num, lang } from '../i18n'
@@ -124,7 +125,6 @@ function CityRow({ city: c, color, open, onToggle }: { city: AtlasCity; color: s
 }
 
 function CityDetail({ city: c, color }: { city: AtlasCity; color: string }) {
-  const link = { color: ink(color, T.surfaceHi), fontWeight: 600 }
   const source = c.credit?.commons ?? commonsSource(c.flagUrl)
   return (
     <div className="carto-slide-up" style={{ margin: '6px 0 10px', padding: 14, borderRadius: 14, background: T.surfaceHi, border: `1px solid ${tint(color, 0.22)}` }}>
@@ -150,24 +150,8 @@ function CityDetail({ city: c, color }: { city: AtlasCity; color: string }) {
         </p>
       )}
       {c.note && <p className="text-xs leading-relaxed" style={{ color: T.text, lineHeight: 1.6 }}>{c.note}</p>}
-      {c.article && (
-        <a href={c.article} target="_blank" rel="noopener noreferrer" className="text-xs inline-block mt-1.5" style={link}>
-          {t('Source: Wikipedia ↗')}
-        </a>
-      )}
-      {c.credit ? (
-        <p className="text-xs" style={{ color: T.dim, lineHeight: 1.6, marginTop: 8, overflowWrap: 'anywhere' }}>
-          {t('Image:')} <a href={c.credit.commons} target="_blank" rel="noopener noreferrer" style={link}>Wikimedia Commons ↗</a>
-          {c.credit.author && <> · {c.credit.author}</>}
-          {' · '}
-          {c.credit.licenceUrl ? <a href={c.credit.licenceUrl} target="_blank" rel="noopener noreferrer" style={link}>{c.credit.licence}</a> : c.credit.licence}
-        </p>
-      ) : source && (
-        <a href={source} target="_blank" rel="noopener noreferrer" className="text-xs inline-block mt-2" style={link}>
-          {t('Source: Wikimedia Commons ↗')}
-        </a>
-      )}
-      <RemixButton url={c.flagUrl} name={c.name} style={{ marginTop: 10 }} />
+      <SourceCredit lines={commonsLines(c.credit ?? (source ? { commons: source } : null), { article: c.article })} color={color} style={{ marginTop: 4 }} />
+      <RemixButton url={c.flagUrl} name={c.name} style={{ marginTop: 6 }} />
     </div>
   )
 }

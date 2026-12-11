@@ -416,8 +416,12 @@ const part: PackPart = {
     "{name} — one of this country's subdivisions.": "{name} : l’une des régions de ce pays.",
     "The regional flag of {name}.": "Drapeau régional : {name}.",
     "The banner of {name}.": "Bannière : {name}.",
-    "Source: Wikimedia Commons ↗": "Source : Wikimedia Commons ↗",
-    "Source: Wikipedia ↗": "Source : Wikipédia ↗",
+    // "Source" and what it unfolds to (SourceCredit.tsx)
+    "Source": "Source",
+    "Article": "Article",
+    "Image": "Image",
+    "Author": "Auteur",
+    "License": "Licence",
     "It has no official flag of its own.": "Cette région n’a pas de drapeau officiel propre.",
     "None of the {n} has an official flag of its own.": "Aucune des {n} régions n’a de drapeau officiel propre.",
     "Other": "Autres",
@@ -435,7 +439,6 @@ const part: PackPart = {
     "Former emblems": "Anciens emblèmes",
     "Former seals": "Anciens sceaux",
     "Former crests": "Anciennes armoiries",
-    "Image:": "Image :",
     "Unofficial": "Non officiel",
     // On the current arms or emblem: « Depuis 1950 » fits arms (f. pl.) and emblems alike.
     "Adopted {year}": "Depuis {year}",
