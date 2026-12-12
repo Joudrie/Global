@@ -78,7 +78,7 @@ const messages: PackPart["messages"] = {
   "Other": "Autres", // the pie's last slice: the other languages
   "{pct}%": "{pct} %",
   "{country}?": "{country} ?", // after "Quel pays n'a PAS de frontière avec", on the next line: the name with its article ("la France ?")
-  "5,000+": "plus de 5 000",
+  "37,000+": "plus de 37 000",
 
   // ── Border Map ──────────────────────────────────────────────────────────
   "All neighbors found": "Tous les voisins trouvés",

@@ -77,7 +77,7 @@ const messages: PackPart["messages"] = {
   "Other": "Outros", // outros idiomas: the pie's last slice
   "{pct}%": "{pct}%",
   "{country}?": "{country}?", // after "Qual NÃO faz fronteira com"; the name with its article
-  "5,000+": "mais de 5 mil",
+  "37,000+": "mais de 37 mil",
 
   // ── Border Map ──────────────────────────────────────────────────────────
   "All neighbors found": "Todos os vizinhos encontrados",

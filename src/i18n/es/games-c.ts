@@ -69,7 +69,7 @@ const messages: PackPart["messages"] = {
   "Other": "Otros", // otros idiomas: the pie's last slice
   "{pct}%": "{pct}\u00a0%",
   "{country}?": "{country}?", // after "¿Cuál NO limita con"; the name with its article
-  "5,000+": "más de 5000",
+  "37,000+": "más de 37 000",
 
   // ── Border Map ──────────────────────────────────────────────────────────
   "All neighbors found": "Todos los vecinos encontrados",
