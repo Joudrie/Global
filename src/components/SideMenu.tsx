@@ -7,13 +7,13 @@ import { LineIcon } from "./icons"
 import { useBackToClose } from "../utils/backClose"
 import { keepTabInside } from "../utils/focusTrap"
 import { FAVORITES_EVENT, FAVORITES_KEY, readFavorites, setFavorite } from "../utils/favorites"
-import { codexItems, favoriteItems, flagMapItem, gameItems, pageItems } from "../ui/sideMenu"
+import { codexItems, favoriteItems, flagMapItem, gameItems, identifierItem, pageItems } from "../ui/sideMenu"
 import type { MenuItem } from "../ui/sideMenu"
 
 /* The side menu (SIDE_MENU_TEST in src/features.ts). The ☰
    button at the top left of the home header (MainTabs.tsx) opens it: a drawer
    from the left over a dimmed page. Favourites first (every starred row, in
-   the order starred; hidden until there is one), then Flag Map, Games and the
+   the order starred; hidden until there is one), then Flag Map, Flag Identifier, Games and the
    Codex (both fold open), then the other pages. Each row has a star; tapping
    it stars or unstars without going anywhere. Choosing a row, the backdrop,
    the X, Escape or the phone's Back closes it; the keyboard stays inside
@@ -139,9 +139,9 @@ export default function SideMenu({ onClose, onChoose }: { onClose: () => void; o
   const starred = (id: string) => marks[id]?.on === true
   const onStar = (item: MenuItem) => setFavorite(item.id, !starred(item.id))
 
-  const map = flagMapItem()
+  const map = flagMapItem(), identifier = identifierItem()
   const games = gameItems(), codex = codexItems(), pages = pageItems()
-  const favourites = favoriteItems(marks, [...(map ? [map] : []), ...games, ...codex, ...pages])
+  const favourites = favoriteItems(marks, [...(map ? [map] : []), ...(identifier ? [identifier] : []), ...games, ...codex, ...pages])
 
   return (
     <div className="sm-layer">
@@ -166,6 +166,7 @@ export default function SideMenu({ onClose, onChoose }: { onClose: () => void; o
           <h3 id="sm-browse" className="sm-label geo-micro">{t("Browse")}</h3>
           <ul className="sm-list">
             {map && <Row item={map} starred={starred(map.id)} onChoose={onChoose} onStar={onStar} />}
+            {identifier && <Row item={identifier} starred={starred(identifier.id)} onChoose={onChoose} onStar={onStar} />}
             <Fold id="games" title={t("Games")} icon="play" items={games} starred={starred} onChoose={onChoose} onStar={onStar} />
             <Fold id="codex" title={t("Codex")} icon="codex" items={codex} starred={starred} onChoose={onChoose} onStar={onStar} />
           </ul>
