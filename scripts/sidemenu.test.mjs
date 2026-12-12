@@ -37,19 +37,22 @@ test('the ☰ button and the drawer only exist behind the switch', () => {
   assert.doesNotMatch(read('src/components/SideMenu.tsx'), /AdBox|AdSlot|AD_SLOTS/)
 })
 
-test('Games: every game on Play, in its order, with Flag Map, Flag Studio and Explore listed elsewhere', () => {
+test('Games: every game on Play, in its order, with Flag Map, Flag Identifier, Flag Studio and Explore listed elsewhere', () => {
   const games = M.gameItems().map(i => i.id)
   const play = R.REGISTRY.filter(e => e.tab === 'play').map(e => e.id)
-  assert.deepEqual(games, play.filter(id => !['flagmap', 'flagstudio', 'explore'].includes(id)))
+  assert.deepEqual(games, play.filter(id => !['flagmap', 'flagidentifier', 'flagstudio', 'explore'].includes(id)))
   for (const id of ['flagle', 'connections']) assert.ok(!games.includes(id), `${id} is switched off`)
   assert.equal(M.flagMapItem().id, 'flagmap')
+  // Flag Identifier is a tool: its own row under Flag Map, not under Games.
+  assert.equal(M.identifierItem().id, 'flagidentifier')
+  assert.ok(!games.includes('flagidentifier'))
   const pages = M.pageItems().map(i => i.id)
   for (const id of ['flagstudio', 'explore', 'gacha', 'page:daily', 'page:you', 'page:settings']) assert.ok(pages.includes(id), id)
   // Every row once.
   const all = M.allMenuItems().map(i => i.id)
   assert.equal(new Set(all).size, all.length)
   // Each game and page opens as the registry entry Play launches.
-  for (const i of [...M.gameItems(), M.flagMapItem()]) assert.equal(i.go.entry, R.REGISTRY.find(e => e.id === i.id))
+  for (const i of [...M.gameItems(), M.flagMapItem(), M.identifierItem()]) assert.equal(i.go.entry, R.REGISTRY.find(e => e.id === i.id))
 })
 
 test('Codex: its sections in its order, each one CodexScreen can open', () => {
