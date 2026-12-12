@@ -12,7 +12,7 @@
  *  nowhere in particular; "/north-africa" a place with no one country. */
 const IDENTITY: Record<string, string> = {
   // Separatist & Autonomous
-  brittany: "FR", cornwall: "GB", "estelada-blava": "ES", greenland: "DK/northern-america", "hawaii-kingdom": "US/polynesia",
+  brittany: "FR", cornwall: "GB", "estelada-blava": "ES", greenland: "DK/us-canada", "hawaii-kingdom": "US/polynesia",
   ikurrina: "ES", khalistan: "IN", kurdistan: "IQ TR IR SY/anatolia-iran levant", trnc: "CY", quebec: "CA",
   scotland: "GB", somaliland: "SO", "tamil-eelam": "LK", tibet: "CN", wales: "GB", "west-papua": "ID/melanesia",
   sadr: "/north-africa", abkhazia: "GE", acadia: "CA", aceh: "ID", aland: "FI", ambazonia: "CM", andalusia: "ES",
@@ -79,7 +79,7 @@ export const PLACE_AT: Record<string, string[]> = {
   "Northern Mariana Islands": ["micronesia"], "American Samoa": ["polynesia"],
   // United Kingdom
   Jersey: ["british-isles"], Guernsey: ["british-isles"], "Isle of Man": ["british-isles"], Anguilla: ["caribbean"],
-  Bermuda: ["northern-america"], "British Virgin Islands": ["caribbean"], "Cayman Islands": ["caribbean"],
+  Bermuda: ["us-canada"], "British Virgin Islands": ["caribbean"], "Cayman Islands": ["caribbean"],
   "Falkland Islands": ["southern-cone"], Gibraltar: ["southern-europe"], Montserrat: ["caribbean"], "Pitcairn Islands": ["polynesia"],
   "St Helena, Ascension & Tristan da Cunha": ["africa"], "South Georgia & South Sandwich Islands": ["antarctica"],
   "Turks & Caicos Islands": ["caribbean"], "British Indian Ocean Territory": ["south-asia"], "British Antarctic Territory": ["antarctica"],
@@ -87,14 +87,21 @@ export const PLACE_AT: Record<string, string[]> = {
   // Netherlands
   Aruba: ["caribbean"], "Curaçao": ["caribbean"], "Sint Maarten": ["caribbean"], Bonaire: ["caribbean"], Saba: ["caribbean"], "Sint Eustatius": ["caribbean"],
   // France
-  "French Polynesia": ["polynesia"], "New Caledonia": ["melanesia"], "Saint Pierre and Miquelon": ["northern-america"],
+  "French Polynesia": ["polynesia"], "New Caledonia": ["melanesia"], "Saint Pierre and Miquelon": ["us-canada"],
   Martinique: ["caribbean"], "Saint Martin": ["caribbean"], Guadeloupe: ["caribbean"], "Réunion": ["east-africa"],
   Mayotte: ["east-africa"], "French Guiana": ["amazonia"], "Saint Barthélemy": ["caribbean"],
   // Denmark, New Zealand, Australia
-  Greenland: ["northern-america"], "Faroe Islands": ["northern-europe"], "Cook Islands": ["polynesia"], Niue: ["polynesia"],
+  Greenland: ["us-canada"], "Faroe Islands": ["northern-europe"], "Cook Islands": ["polynesia"], Niue: ["polynesia"],
   Tokelau: ["polynesia"], "Norfolk Island": ["melanesia"], "Christmas Island": ["southeast-asia"], "Cocos (Keeling) Islands": ["southeast-asia"],
   // Spain's lands in Africa
   "Canary Islands": ["africa"], Ceuta: ["north-africa"], Melilla: ["north-africa"],
+}
+
+/** Subdivisions' countries that aren't data/flags.ts countries (Jersey's
+ *  and Guernsey's parishes): the country they belong to, and where. */
+export const SUB_ROOTS: Record<string, { cc: string; at?: string[] }> = {
+  JE: { cc: "GB", at: ["british-isles"] },
+  GG: { cc: "GB", at: ["british-isles"] },
 }
 
 /** Counties & Towns' countries that aren't data/flags.ts countries (flagmap/codexIndex.ts → index.json ids). */

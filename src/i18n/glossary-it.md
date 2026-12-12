@@ -297,6 +297,11 @@ checks that no two files translate one key differently. Reuse these:
 
 | English | Italian | Note |
 | --- | --- | --- |
+| Filters (Mega Codex) | Filtri |  |
+| Era (a filter group) | Epoca |  |
+| Theme (a filter group) | Tema |  |
+| Design (a filter group) | Design | Its parts: Struttura, Simboli, Colori |
+| Tricolor | Tricolore |  |
 | Best (a best score) | record | "Best {n}" → «Record: {n}»; "New best" → «Nuovo record!» |
 | Best streak | Serie migliore | |
 | Best scores | Punteggi migliori | |

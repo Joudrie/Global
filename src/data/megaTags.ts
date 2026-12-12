@@ -1,6 +1,6 @@
 // The Mega Codex's filters (test site only: src/features.ts →
 // MEGA_FILTERS_TEST; the panel is components/MegaFilters.tsx). Every flag on
-// the wall gets tags in groups (Continent, Region, Country, Type, Era,
+// the wall gets tags in groups (Continent, Region, Country, Type, Era, Theme,
 // Design), worked out from what data/megaCodex.ts records of its source
 // (MegaFlag's kind, cc, at, years, key). Loaded when Filters is first
 // tapped, with the Design tags (data/megaDesign.ts), never with the wall.
@@ -11,9 +11,10 @@
 // chosen continent or any chosen region). Design's Layout, Symbols and
 // Colors are each OR within, AND between them (a Nordic cross that is red).
 //
-// Adding a group (the history themes next): write a TagGroupSpec, a list of
-// options and the option ids a flag has, and pass it to addTagGroup() before
-// the panel opens. A flag is best named by its source key (MegaFlag.key, and
+// Adding a group: write a TagGroupSpec, a list of options and the option ids
+// a flag has (or, worked out over the whole list, forList: the Theme group,
+// from data/megaThemes.ts), and add it to TAG_GROUPS, or pass it to
+// addTagGroup() before the panel opens. A flag is best named by its source key (MegaFlag.key, and
 // .alias for flags of the same title folded into it): see data/megaCodex.ts.
 import type { MegaFlag } from "./megaCodex"
 import { PRESENT, rankOf, RANKS } from "./megaKinds"
@@ -24,6 +25,7 @@ import { LAYOUTS, COLOURS, DETAILS } from "../utils/flagIdentify"
 import { megaSearch } from "../utils/megaSearch"
 import type { MegaIndex } from "../utils/megaSearch"
 import { msg } from "../i18n"
+import { MEGA_THEMES, themesByFlag } from "./megaThemes"
 
 // ── Places ─────────────────────────────────────────────────────────────────
 
@@ -155,23 +157,32 @@ export function countryPlaces(code: string): { continents: string[]; regions: st
   const [cs, rs] = line.split("/")
   return { continents: cs.split(" ").map(c => C[c as keyof typeof C]), regions: rs ? rs.split(" ").filter(Boolean) : [] }
 }
-/** Where a flag is: its own place (MegaFlag.at; a region brings its continent),
- *  else its countries'. "continent:…" and "region:…" ids. */
-function placesOf(f: MegaFlag): string[] {
-  const out = new Set<string>()
+const byCountry = new Map<string, { continents: string[]; regions: string[] }>()
+const NOWHERE = { continents: [], regions: [] }
+/** Where a flag is: its own place (MegaFlag.at; a region brings its
+ *  continent), else its countries'. Most flags have one country: theirs is
+ *  worked out once per country. */
+function placesOf(f: MegaFlag): { continents: string[]; regions: string[] } {
+  if (!f.at && f.cc?.length === 1) {
+    let p = byCountry.get(f.cc[0])
+    if (!p) byCountry.set(f.cc[0], (p = countryPlaces(f.cc[0])))
+    return p
+  }
+  if (!f.at && !f.cc?.length) return NOWHERE
+  const continents = new Set<string>(), regions = new Set<string>()
   if (f.at) {
     for (const p of f.at) {
-      if (CONTINENT_IDS.has(p)) out.add(`continent:${p}`)
-      else { out.add(`region:${p}`); const c = REGION_CONTINENT.get(p); if (c) out.add(`continent:${c}`) }
+      if (CONTINENT_IDS.has(p)) continents.add(p)
+      else { regions.add(p); const c = REGION_CONTINENT.get(p); if (c) continents.add(c) }
     }
   } else {
     for (const code of f.cc ?? []) {
-      const { continents, regions } = countryPlaces(code)
-      continents.forEach(c => out.add(`continent:${c}`))
-      regions.forEach(r => out.add(`region:${r}`))
+      const p = countryPlaces(code)
+      p.continents.forEach(c => continents.add(c))
+      p.regions.forEach(r => regions.add(r))
     }
   }
-  return [...out]
+  return { continents: [...continents], regions: [...regions] }
 }
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -253,27 +264,27 @@ export interface TagGroupSpec {
   subs?: [string, string][]
   /** The ids of its options a flag has. */
   tagsOf: (f: MegaFlag) => string[]
+  /** Or, for tags worked out over the whole list at once (Theme): a tagsOf for that list. */
+  forList?: (list: MegaFlag[]) => (f: MegaFlag) => string[]
   /** Another group whose choices OR with this one's (Region with Continent). */
   orWith?: string
   /** Its sub-groups' choices AND (Design: a Nordic cross that is red). */
   andSubs?: boolean
 }
 
-const placeTags = new WeakMap<MegaFlag, string[]>()
-const placesFor = (f: MegaFlag) => { let p = placeTags.get(f); if (!p) placeTags.set(f, (p = placesOf(f))); return p }
 
 /** The groups, in the panel's order. */
 export const TAG_GROUPS: TagGroupSpec[] = [
   {
     id: "continent", label: msg("Continent"), startsOpen: true,
     options: CONTINENTS.map(c => ({ id: c.id, label: c.label })),
-    tagsOf: f => placesFor(f).filter(p => p.startsWith("continent:")).map(p => p.slice(10)),
+    tagsOf: f => placesOf(f).continents,
   },
   {
     id: "region", label: msg("Region"), startsOpen: true, orWith: "continent",
     options: REGIONS.map(r => ({ id: r.id, label: r.label, sub: r.continent })),
     subs: CONTINENTS.filter(c => REGIONS.some(r => r.continent === c.id)).map(c => [c.id, c.label]),
-    tagsOf: f => placesFor(f).filter(p => p.startsWith("region:")).map(p => p.slice(7)),
+    tagsOf: f => placesOf(f).regions,
   },
   {
     id: "country", label: msg("Country"), startsOpen: false,
@@ -290,7 +301,14 @@ export const TAG_GROUPS: TagGroupSpec[] = [
     options: ERAS.map(e => ({ id: e.id, label: e.label })),
     tagsOf: f => erasOf(f.years),
   },
-  // The history themes go here (Soviet, Ottoman, British Empire…): addTagGroup(themes, "era").
+  // The history themes (data/megaThemes.ts): the Soviet Union, the British Empire, the Pan-African colors…
+  {
+    id: "theme", label: msg("Theme"), startsOpen: false,
+    subs: [["history", msg("History")], ["colors", msg("Shared colors")], ["today", msg("Groups today")], ["peoples", msg("Peoples")]],
+    options: MEGA_THEMES.map(th => ({ id: th.id, label: th.label, sub: th.kind })),
+    tagsOf: () => [],
+    forList: list => { const themes = themesByFlag(list); return f => themes.get(f) ?? [] },
+  },
   {
     id: "design", label: msg("Design"), startsOpen: false, andSubs: true,
     subs: [["layout", msg("Layout")], ["symbol", msg("Symbols")], ["color", msg("Colors")]],
@@ -332,18 +350,18 @@ export function buildMegaTags(list: MegaFlag[]): MegaTags {
   const bits = new Map<string, Uint32Array>()
   let designed = 0
   for (const spec of TAG_GROUPS) {
-    const known = new Set(spec.options.map(o => o.id))
+    // One bitset per option, found by the option's id (no string built per flag).
+    const own = new Map(spec.options.map(o => [o.id, new Uint32Array(words)]))
+    const tagsOf = spec.forList ? spec.forList(list) : spec.tagsOf
     for (let i = 0; i < list.length; i++) {
-      const tags = spec.tagsOf(list[i])
+      const tags = tagsOf(list[i])
       if (spec.id === "design" && tags.length) designed++
       for (const id of tags) {
-        if (!known.has(id)) continue
-        const key = `${spec.id}:${id}`
-        let b = bits.get(key)
-        if (!b) bits.set(key, (b = new Uint32Array(words)))
-        b[i >>> 5] |= 1 << (i & 31)
+        const b = own.get(id)
+        if (b) b[i >>> 5] |= 1 << (i & 31)
       }
     }
+    own.forEach((b, id) => bits.set(`${spec.id}:${id}`, b))
   }
   const groups = TAG_GROUPS.map(spec => ({
     spec,

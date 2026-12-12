@@ -50,6 +50,7 @@ const CSS = `
 .mf-inner { padding: 0 16px 16px; }
 .mf-sub { margin: 12px 0 8px; font-size: 10px; color: ${T.dim}; }
 .mf-sub:first-child { margin-top: 0; }
+.mf-part + .mf-part { margin-top: 16px; }
 .mf-sub[data-hint="true"] { color: ${ink(ACC)}; }
 .mf-note { margin: 0 0 12px; font-size: 12px; line-height: 1.4; color: ${T.muted}; }
 .mf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -217,7 +218,7 @@ function Options({ group, tags, draft, onToggle }: { group: BuiltGroup; tags: Me
         if (!list.length) return null
         const hinted = gid === "region" && continents.includes(sub)
         return (
-          <div key={sub}>
+          <div key={sub} className="mf-part">
             <h4 className="mf-sub geo-micro" data-hint={hinted || undefined}>{t(label)}</h4>
             {chips(list, () => hinted)}
           </div>

@@ -189,6 +189,11 @@ these:
 
 | English | German | Note |
 | --- | --- | --- |
+| Filters (Mega Codex) | Filter | „Filter · 2“; the button and the page |
+| Era (a filter group) | Epoche |  |
+| Theme (a filter group) | Thema |  |
+| Design (a filter group) | Design | Its parts: Aufbau, Symbole, Farben |
+| Tricolor | Trikolore |  |
 | Best (a best score) | Rekord | "Best {n}" → „Rekord {n}“; "New best" → „Neuer Rekord“ |
 | Best streak | Beste Serie | |
 | streak | Serie | "{n}-day streak" → „{n} Tage in Folge“ |

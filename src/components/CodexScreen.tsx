@@ -1126,6 +1126,14 @@ const MEGA_BAR_H_FILTERS = 8 + 44 + 6 + MEGA_LETTERS_H + 6 + 44 + 8
 /** The A–Z bar: a letter with no flag is dimmed and can't be tapped; the one in view is marked. */
 function LetterBar({ have, current, disabled, onJump }: { have: Set<string>; current: string | null; disabled: boolean; onJump: (l: string) => void }) {
   const row = useRef<HTMLDivElement>(null)
+  // Where the row scrolls (a narrow screen), its far end fades while there's more to see.
+  const [more, setMore] = useState(false)
+  const measure = () => { const b = row.current; if (b) setMore(b.scrollLeft + b.clientWidth < b.scrollWidth - 2) }
+  useEffect(() => {
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [])
   // Keep the marked letter in view on a narrow screen, where the bar scrolls.
   useEffect(() => {
     const bar = row.current, el = current ? bar?.querySelector<HTMLElement>(`[data-letter="${current}"]`) : null
@@ -1134,7 +1142,7 @@ function LetterBar({ have, current, disabled, onJump }: { have: Set<string>; cur
     else if (el.offsetLeft + el.offsetWidth > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = el.offsetLeft + el.offsetWidth - bar.clientWidth + 4
   }, [current])
   return (
-    <div ref={row} className="mega-letters" role="group" aria-label={t('Jump to a letter')}>
+    <div ref={row} className="mega-letters" role="group" aria-label={t('Jump to a letter')} onScroll={measure} data-more={more || undefined}>
       {LETTERS.map(l => {
         const off = disabled || !have.has(l)
         return (
@@ -1148,6 +1156,7 @@ function LetterBar({ have, current, disabled, onJump }: { have: Set<string>; cur
 const LETTER_CSS = `
 .mega-letters { display: flex; height: ${MEGA_LETTERS_H}px; overflow-x: auto; scrollbar-width: none; gap: 2px; }
 .mega-letters::-webkit-scrollbar { display: none; }
+.mega-letters[data-more] { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
 .mega-letters button { flex: 1 0 24px; min-width: 24px; height: ${MEGA_LETTERS_H}px; padding: 0; border: none; border-radius: 6px; background: transparent;
   color: ${T.text}; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .mega-letters button:disabled { color: ${tint(T.dim, 0.4)}; cursor: default; }
@@ -1205,11 +1214,12 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
   const [filterSort, setFilterSort] = useState<'best' | 'az'>('best')
   const filteredAz = useMemo(() => (filtered && filterSort === 'az' && !searching ? [...filtered.hits].sort(azCompare()) : null), [filtered, filterSort, searching])
   const openFilters = () => { setTagsWanted(true); setPanel(true) }
-  // The filters count and order with the search's index: fold the names once the module is here.
+  // The filters count and order with the search's index: fold the names once the module is here,
   const getIndex = useMemo(() => () => megaIndexFor(all), [all])
+  // and build the tags (about 100 ms for 37,000 flags; slower on a phone), so Filters opens at once.
   useEffect(() => {
     if (!filtersMod) return
-    const timer = window.setTimeout(getIndex, 0)
+    const timer = window.setTimeout(() => { getIndex(); setTagsWanted(true) }, 0)
     return () => window.clearTimeout(timer)
   }, [filtersMod, getIndex])
   const panelOpen = useRef(false)
@@ -1308,8 +1318,13 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
   // their best-first order, so the bar rests while one is shown.
   const azList = searching ? null : filtered ? filteredAz : sort === 'az' ? flags : null
   const have = useMemo(() => new Set((filtered ? filtered.hits : all).map(letterOf)), [filtered, all])
-  const firstInView = Math.min(shown.length - 1, Math.max(0, Math.floor((scrollTop - MEGA_PAD) / rowH)) * cols)
-  const current = FILTERS && azList && firstInView >= 0 ? letterOf(azList[firstInView]) : null
+  // The letter in view: the first row's first flag's, but the letter just
+  // jumped to while its row is the first (it may start after the last flags of the letter before).
+  const firstRow = Math.max(0, Math.round((scrollTop - MEGA_PAD) / rowH))
+  const firstInView = Math.min(shown.length - 1, firstRow * cols)
+  const [landed, setLanded] = useState<{ row: number; letter: string } | null>(null)
+  const current = !FILTERS || !azList || firstInView < 0 ? null
+    : landed && landed.row === firstRow ? landed.letter : letterOf(azList[firstInView])
   const [jump, setJump] = useState<string | null>(null)
   useLayoutEffect(() => {
     if (!jump || !azList) return
@@ -1317,6 +1332,7 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
     setJump(null)
     if (i < 0) return
     setOpenKey(null)
+    setLanded({ row: Math.floor(i / cols), letter: jump })
     scrollRef.current?.scrollTo({ top: MEGA_PAD + Math.floor(i / cols) * rowH })
   }, [jump, azList, cols, rowH])
   const onLetter = (l: string) => {

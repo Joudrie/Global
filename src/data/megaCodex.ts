@@ -17,7 +17,7 @@ import { stripFlagOf, splitParen } from "./codexGalleries"
 import { curatedFact, pickPhrase } from "./curatedFacts"
 import { parseYears, PRESENT } from "./megaKinds"
 import type { MegaKind } from "./megaKinds"
-import { identityPlace, PLACE_AT, PEOPLES_AT, EXTINCT_AT, ORG_AT } from "./megaPlaces"
+import { identityPlace, PLACE_AT, PEOPLES_AT, EXTINCT_AT, ORG_AT, SUB_ROOTS } from "./megaPlaces"
 import type { IdentityFlag } from "./identityFlags"
 import type { HistoricalEntity } from "./historicalFlags"
 
@@ -38,7 +38,8 @@ export interface MegaFlag {
    *  "hist:khiva", "id:pride-6", "cx:FR:<label>", "eth:<file>", "ext:<file>",
    *  "org:<file>", "terr:GB:Gibraltar", "uk:England" (a nation's flag today),
    *  "uk:England:<label>", "city:boston", "wcity:<id>", "fsf:<id>",
-   *  "prop:<id>", "greek:<id>", "town:<level key>:<place id>". The Flag
+   *  "prop:<id>", "greek:<id>", "town:<level key>:<place id>"; a second
+   *  gallery row of the same file adds "#<its title>". The Flag
    *  Identifier's lines use the same keys (scripts/flag-identifier/more.mjs). */
   key?: string
   /** The keys of flags of the same title folded into this one. */
@@ -64,10 +65,16 @@ function identityMeta(f: IdentityFlag): MegaMeta {
   const kind = IDENTITY_KIND[f.category]
   return { key: `id:${f.id}`, kind, ...identityPlace(f.id), ...(kind === "pride" ? { years: [PRESENT, PRESENT] as [number, number] } : {}) }
 }
+/** A subdivision's country (Jersey's parishes: the United Kingdom's, in the British Isles). */
+function subPlace(code: string): MegaMeta {
+  const root = SUB_ROOTS[code]
+  return root ? { cc: [root.cc], ...(root.at ? { at: root.at } : {}) } : { cc: [code] }
+}
 const histCodes = (h: HistoricalEntity) => [...new Set([...(h.relatedCode ? [h.relatedCode] : []), ...(h.relatedCodes ?? [])])]
 function gatherAllFlags(): MegaFlag[] {
   const HIST_BY_URL = new Map(HISTORICAL_FLAGS.map(h => [h.flagUrl, h]))
   const seen = new Map<string, MegaFlag>()
+  const keys = new Set<string>()
   const all: MegaFlag[] = []
   // Reuse the rich facts we already have (country fun facts, identity-flag and
   // city notes, historical-flag notes); generate a brief descriptor for the
@@ -84,7 +91,11 @@ function gatherAllFlags(): MegaFlag[] {
       if (meta?.cc?.length) had.cc = [...new Set([...(had.cc ?? []), ...meta.cc])]
       return
     }
-    const f: MegaFlag = { title: t, url, fact: (fact || '').trim() || `A flag in the Globalio Codex.`, ...(where ? { where } : {}), ...(aka?.length ? { aka } : {}), ...meta }
+    // Two gallery rows of one file (the Ulster Scots and the Scotch-Irish
+    // Americans): the second's key is "<key>#<its title>".
+    const own = meta?.key && keys.has(meta.key) ? { ...meta, key: `${meta.key}#${t}` } : meta
+    if (own?.key) keys.add(own.key)
+    const f: MegaFlag = { title: t, url, fact: (fact || '').trim() || `A flag in the Globalio Codex.`, ...(where ? { where } : {}), ...(aka?.length ? { aka } : {}), ...own }
     seen.set(key, f); all.push(f)
   }
   const span = (from: number, to: number | null | undefined): [number, number] => [from, to ?? PRESENT]
@@ -96,7 +107,7 @@ function gatherAllFlags(): MegaFlag[] {
     `A regional flag from ${s.countryName} — that of ${s.name}.`,
     `The banner of ${s.name}, a region of ${s.countryName}.`,
     `Flag of ${s.name}, part of ${s.countryName}.`,
-  ]), s.countryName, undefined, { key: `sub:${s.code}`, kind: 'subdivision', cc: [s.countryCode], years: span(PRESENT, PRESENT) }))
+  ]), s.countryName, undefined, { key: `sub:${s.code}`, kind: 'subdivision', years: span(PRESENT, PRESENT), ...subPlace(s.countryCode) }))
   IDENTITY_FLAGS.forEach(f => push(f.name, f.flagUrl, f.note, undefined, undefined, identityMeta(f)))
   US_CITY_FLAGS.forEach(f => push(f.name, f.flagUrl, f.note, "United States", undefined, { key: `city:${f.id}`, kind: 'city', cc: ['US'], years: span(PRESENT, PRESENT) }))
   ETHNIC_FLAGS.forEach(r => r.groups.forEach(g => g.items.forEach(it => {
