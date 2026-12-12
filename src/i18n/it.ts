@@ -412,6 +412,18 @@ const messages: Dictionary = {
   "Unnamed proposal": "Proposta senza nome",
   "{name}: proposed flag of {country}": "{name}: proposta di bandiera, {country}",
   "Antarctica": "Antartide",
+  // Greek Life (CodexScreen.tsx; test site only, src/features.ts)
+  "Greek Life": "Confraternite universitarie",
+  "{n} American fraternities and sororities": "{n} confraternite universitarie americane (fraternity e sorority)",
+  "Loading Greek Life…": "Caricamento delle confraternite…",
+  "The flags of U.S. college fraternities and sororities. Flags with a free image come first, then those known only in words.": "Le bandiere delle confraternite universitarie americane. Prima quelle con un’immagine libera, poi quelle che conosciamo solo dalla descrizione.",
+  "Fraternities": "Confraternite maschili (fraternity)",
+  "Sororities": "Confraternite femminili (sorority)",
+  "{n} organizations · {k} with a flag image": { one: "{n} organizzazione · {k} con l’immagine della bandiera", other: "{n} organizzazioni · {k} con l’immagine della bandiera" },
+  "Flag of {name}": "Bandiera di {name}",
+  "No free image · the flag in words": "Nessuna immagine libera · la bandiera descritta",
+  "No free image of this flag": "Nessuna immagine libera di questa bandiera",
+  "Not described in our sources. Its colors are {colors}.": "Le nostre fonti non la descrivono. I suoi colori sono {colors}.",
   // A former state's years (CodexParts → stateYears): "1113–oggi", "c. 1390", "fino al 1282"
   "present": "oggi",
   "c. {year}": "c. {year}",

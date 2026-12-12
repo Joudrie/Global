@@ -414,6 +414,18 @@ const messages: Dictionary = {
   "Unnamed proposal": "Projet sans nom",
   "{name}: proposed flag of {country}": "{name} : projet de drapeau, {country}",
   "Antarctica": "Antarctique",
+  // Greek Life (CodexScreen.tsx; test site only, src/features.ts)
+  "Greek Life": "Fraternités et sororités",
+  "{n} American fraternities and sororities": "{n} fraternités et sororités universitaires américaines",
+  "Loading Greek Life…": "Chargement des fraternités et sororités…",
+  "The flags of U.S. college fraternities and sororities. Flags with a free image come first, then those known only in words.": "Les drapeaux des fraternités et sororités universitaires américaines. D’abord ceux qui ont une image libre, puis ceux que l’on ne connaît que par leur description.",
+  "Fraternities": "Fraternités",
+  "Sororities": "Sororités",
+  "{n} organizations · {k} with a flag image": { one: "{n} organisation · {k} avec une image du drapeau", other: "{n} organisations · {k} avec une image du drapeau" },
+  "Flag of {name}": "Drapeau de {name}",
+  "No free image · the flag in words": "Pas d’image libre · le drapeau décrit",
+  "No free image of this flag": "Pas d’image libre de ce drapeau",
+  "Not described in our sources. Its colors are {colors}.": "Nos sources ne le décrivent pas. Ses couleurs sont {colors}.",
   // A former state's years (CodexParts → stateYears): "1113–aujourd’hui", "v. 1390", "jusqu’en 1282"
   "present": "aujourd’hui",
   "c. {year}": "v. {year}",

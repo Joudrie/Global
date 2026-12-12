@@ -32,7 +32,7 @@ test('off, nothing of it reaches globalio.app: the section, the menu row, the Me
   const codex = read('src/components/CodexScreen.tsx')
   assert.match(codex, /const PROPOSALS_ON = FLAG_PROPOSALS_TEST\(\)/)
   assert.match(codex, /\{!isSearching && <FormerStateFlagsSection \/>\}\n(\s*\{\/\*[^\n]*\*\/\}\n)?\s*\{!isSearching && PROPOSALS_ON && <FlagProposalsSection \/>\}/, 'right after Former U.S. State Flags, behind the switch')
-  assert.match(codex, /const ALL_FLAGS = PROPOSALS_ON\n\s*\? lazyData\(.*withProposals/, 'search and the wall take the proposals only with the switch on')
+  assert.match(codex, /const BASE_FLAGS = PROPOSALS_ON\n\s*\? lazyData\(.*withProposals/, 'search and the wall take the proposals only with the switch on')
   assert.match(codex, /import\('\.\.\/data\/flagProposals'\)/)
   for (const f of ['src/components/CodexScreen.tsx', 'src/components/MegaCodexScreen.tsx', 'src/data/megaCodex.ts'])
     for (const m of read(f).matchAll(/^import\s+(?!type\b)[^\n]*from\s+['"]([^'"]+)['"]/gm)) assert.ok(!/flagProposals/.test(m[1]), `${f}: imports the data eagerly`)

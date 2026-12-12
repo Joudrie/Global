@@ -323,6 +323,7 @@ checks that no two files translate one key differently. Reuse these:
 | spotted (a forgery, a lie) | descoberta | a mistake found in Spot the Error: encontrado |
 | pie (chart) | gráfico de pizza | |
 | Codex: Flag Proposals; a proposal | Propostas de bandeira; proposta | a numbered one: "Proposta 4"; Antarctica → Antártica |
+| Codex: Greek Life; fraternity; sorority | Fraternidades e sororidades; fraternidade; sororidade | names and Greek letters stay as they are |
 | Codex: Predecessor & Related States | Estados anteriores | also the galleries' "Predecessor & former states" |
 | Codex: Territories & Dependencies | Territórios dependentes | |
 | Codex: Constituent Nations | Nações constituintes | |

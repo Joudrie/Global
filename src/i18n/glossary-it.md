@@ -345,6 +345,7 @@ checks that no two files translate one key differently. Reuse these:
 | spotted (a forgery, a lie) | smascherata | |
 | pie (chart) | grafico a torta | |
 | Codex: Flag Proposals; a proposal | Proposte di bandiera; proposta | a numbered one: «Proposta 4» (creazione stays Flag Studio's) |
+| Codex: Greek Life; fraternity; sorority | Confraternite universitarie; confraternita maschile (fraternity); confraternita femminile (sorority) | names and Greek letters stay as they are |
 | Codex entry | scheda (del Codex) | |
 | Connections' tile colours: ocher, sage, slate, plum | ocra, salvia, ardesia, prugna | |
 | tile / square / piece | tessera / casella / pezzo | |

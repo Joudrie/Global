@@ -8,7 +8,7 @@ import { ALL_FLAGS_AZ } from "../data/megaCodex"
 import { T, tint } from "../ui/tokens"
 import { ChevronLeftIcon } from "./icons"
 import { t } from "../i18n"
-import { LOCAL_FLAGS_TEST, FLAG_PROPOSALS_TEST } from "../features"
+import { LOCAL_FLAGS_TEST, FLAG_PROPOSALS_TEST, GREEK_LIFE_TEST } from "../features"
 
 interface Props { onBack: () => void }
 
@@ -68,6 +68,15 @@ export default function MegaCodexScreen({ onBack }: Props) {
     let live = true
     import("../data/flagProposals").then(m => {
       if (live) setUrls(u => [...new Set([...u, ...m.FLAG_PROPOSALS.map(x => x.flagUrl)])].sort(() => Math.random() - 0.5))
+    }, () => {})
+    return () => { live = false }
+  }, [])
+  // Greek Life's flags with a free image too, where its switch is on (src/features.ts).
+  useEffect(() => {
+    if (!GREEK_LIFE_TEST()) return
+    let live = true
+    import("../data/greekLife").then(m => {
+      if (live) setUrls(u => [...new Set([...u, ...m.greekMegaFlags().map(f => f.url)])].sort(() => Math.random() - 0.5))
     }, () => {})
     return () => { live = false }
   }, [])

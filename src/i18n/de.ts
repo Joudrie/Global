@@ -399,6 +399,18 @@ const messages: Dictionary = {
   "Unnamed proposal": "Vorschlag ohne Namen",
   "{name}: proposed flag of {country}": "{name}: Flaggenvorschlag, {country}",
   "Antarctica": "Antarktis",
+  // Greek Life (CodexScreen.tsx; test site only, src/features.ts)
+  "Greek Life": "Studenten\u00adverbindungen", // the soft hyphen breaks it in the ☰ menu at 320px
+  "{n} American fraternities and sororities": "{n} US-Studentenverbindungen (Fraternities und Sororities)",
+  "Loading Greek Life…": "Studentenverbindungen werden geladen …",
+  "The flags of U.S. college fraternities and sororities. Flags with a free image come first, then those known only in words.": "Die Flaggen amerikanischer Studentenverbindungen. Zuerst die mit einem freien Bild, dann die, die wir nur in Worten kennen.",
+  "Fraternities": "Fraternities (Männerverbindungen)",
+  "Sororities": "Sororities (Frauenverbindungen)",
+  "{n} organizations · {k} with a flag image": { one: "{n} Verbindung · {k} mit Flaggenbild", other: "{n} Verbindungen · {k} mit Flaggenbild" },
+  "Flag of {name}": "Flagge von {name}",
+  "No free image · the flag in words": "Kein freies Bild · die Flagge in Worten",
+  "No free image of this flag": "Kein freies Bild dieser Flagge",
+  "Not described in our sources. Its colors are {colors}.": "In unseren Quellen nicht beschrieben. Ihre Farben sind {colors}.",
   // A former state's years (CodexParts → stateYears): "1113–heute", "um 1390", "bis 1282"
   "present": "heute",
   "c. {year}": "um {year}",
