@@ -1259,6 +1259,8 @@ const part: PackPart = {
       "Parmi les 40 projets présélectionnés pour le référendum néo-zélandais de 2015 sur le drapeau",
     "Added to New Zealand's first flag referendum in 2015 after a petition":
       "Ajouté au premier référendum néo-zélandais sur le drapeau en 2015 après une pétition",
+    "A joke entry in New Zealand's 2015 flag search that became an internet favorite":
+      "Une proposition pour rire lors de la recherche d'un nouveau drapeau néo-zélandais en 2015, devenue culte sur Internet",
     "One of the five designs in New Zealand's first flag referendum, in 2015":
       "L’un des cinq projets du premier référendum néo-zélandais sur le drapeau, en 2015",
     "Won New Zealand's first flag referendum in 2015, then lost to the current flag in 2016, 43% to 57%":
