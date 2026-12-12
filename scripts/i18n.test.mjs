@@ -327,6 +327,8 @@ const DATA_KEYS = [
   ...await src('data/stateLines.ts').then(m => [...Object.values(m.EXTINCT_LINES), ...Object.values(m.HISTORICAL_LINES)].map(l => l[0])),
   // Each flag proposal's line (data/flagProposals.ts; CodexScreen → ProposalDetail)
   ...await src('data/flagProposals.ts').then(m => m.FLAG_PROPOSALS.map(x => x.note)),
+  // Each Greek Life organization's line, and its flag in words or its colors (data/greekLife.ts; CodexScreen → GreekDetail)
+  ...await src('data/greekLife.ts').then(m => m.GREEK_ORGS.flatMap(x => [x.note, x.flagText, x.colors].filter(Boolean))),
 ]
 
 test('every t("…") in a converted file has a translation in every complete language', () => {

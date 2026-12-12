@@ -32,3 +32,8 @@ export const LOCAL_COUNTS = { places: 164091, flags: 32496 }
  *  a flashcard deck): the proposals and the countries they're under
  *  (data/flagProposals.ts; checked by scripts/proposals.test.mjs). */
 export const PROPOSAL_COUNTS = { proposals: 188, countries: 23 }
+
+/** Greek Life (src/features.ts → GREEK_LIFE_TEST; test site only, not a
+ *  flashcard deck): the fraternities and sororities, and how many of each have
+ *  a free flag image (data/greekLife.ts; checked by scripts/greeklife.test.mjs). */
+export const GREEK_COUNTS = { orgs: 82, fraternities: 48, sororities: 34, flaggedFraternities: 10, flaggedSororities: 0 }

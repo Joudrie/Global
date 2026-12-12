@@ -3,14 +3,15 @@ import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
 import { FLAGS } from '../data/flags'
 import { CAPITALS } from '../data/capitals'
-import { CODEX_COUNTS, LOCAL_COUNTS, PROPOSAL_COUNTS } from '../data/codexCounts'
-import { LOCAL_FLAGS_TEST, FLAG_PROPOSALS_TEST } from '../features'
+import { CODEX_COUNTS, LOCAL_COUNTS, PROPOSAL_COUNTS, GREEK_COUNTS } from '../data/codexCounts'
+import { LOCAL_FLAGS_TEST, FLAG_PROPOSALS_TEST, GREEK_LIFE_TEST } from '../features'
 import { IDENTITY_SECTIONS } from '../ui/sideMenu'
 import type { GRegion, GRow } from '../data/codexGalleries'
 import type { MegaFlag } from '../data/megaCodex'
 import type { CountryArms } from '../data/coatsOfArms'
 import type { FormerStateFlag, CurrentStateFlag } from '../data/formerStateFlags'
 import type { FlagProposal } from '../data/flagProposals'
+import type { GreekOrg, GreekKind } from '../data/greekLife'
 import { T, ACCENT, FONT, tint, ink } from '../ui/tokens'
 import { normName, matchNames, titleSortKey } from '../utils/pickOnEnter'
 import { commonsSource, commonsThumb } from '../utils/commons'
@@ -29,7 +30,7 @@ import { armsKind } from '../utils/whoseArms'
 import { capitalName, nameOf, localNames, typedSpellings, regionName, cityName } from '../i18n/places'
 import { megaIndex, megaSearch, foldName, MIN_QUERY } from '../utils/megaSearch'
 import type { MegaIndex } from '../utils/megaSearch'
-import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History, Shuffle, Signpost, Lightbulb } from 'lucide-react'
+import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History, Shuffle, Signpost, Lightbulb, GraduationCap } from 'lucide-react'
 
 // The list opens on FLAGS alone. Everything else loads on demand, once: a
 // country's entry (its own chunk) when a region opens, a gallery's data when
@@ -62,9 +63,22 @@ const ORGS = lazyData(() => Promise.all([import('../data/codexGalleries'), impor
 // (data/flagProposals.ts → withProposals). Off, nothing of it loads.
 const PROPOSALS_ON = FLAG_PROPOSALS_TEST()
 const PROPOSALS = lazyData(() => import('../data/flagProposals'))
-const ALL_FLAGS = PROPOSALS_ON
+const BASE_FLAGS = PROPOSALS_ON
   ? lazyData(() => Promise.all([import('../data/megaCodex'), PROPOSALS.load()]).then(([m, p]) => p.withProposals(m.ALL_FLAGS_AZ)))
   : lazyData(() => import('../data/megaCodex').then(m => m.ALL_FLAGS_AZ))
+// Greek Life (test site only: src/features.ts): its data when the section
+// opens; with the switch on, the Mega Codex takes the organizations with a
+// free flag image (data/greekLife.ts → withGreekLife) and the Codex's search
+// finds every organization, those without one too (greekSearchOnly). Off,
+// nothing of it loads.
+const GREEK_ON = GREEK_LIFE_TEST()
+const GREEK = lazyData(() => import('../data/greekLife'))
+const ALL_FLAGS = GREEK_ON
+  ? lazyData(() => Promise.all([BASE_FLAGS.load(), GREEK.load()]).then(([all, g]) => g.withGreekLife(all)))
+  : BASE_FLAGS
+const SEARCH_FLAGS = GREEK_ON
+  ? lazyData(() => Promise.all([ALL_FLAGS.load(), GREEK.load()]).then(([all, g]) => [...all, ...g.greekSearchOnly()]))
+  : ALL_FLAGS
 // Coats of arms (beta): the list when the section opens, an entry's detail
 // (its own chunk) when a row opens. The images are fetched by the rows.
 const ARMS = lazyData(() => import('../data/coatsOfArms').then(m => m.COATS_OF_ARMS))
@@ -221,7 +235,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
     const hits = new Set(matchNames(FLAGS, q, FLAGS.length))
     return FLAGS.filter(f => hits.has(f) || normName(f.region).includes(q) || normName(t(f.region)).includes(q))
   }, [q])
-  const allFlags = useData(ALL_FLAGS, !!q)
+  const allFlags = useData(SEARCH_FLAGS, !!q)
   const otherFlags = useMemo(() => (allFlags ? otherFlagMatches(allFlags, q) : []), [allFlags, q])
   // Counties and towns too, from two letters.
   const townSearch = useData(TOWN_SEARCH, LOCAL && q.length >= 2)
@@ -282,7 +296,7 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
             aria-label={t('Search every flag')}
             value={search}
             onChange={e => setSearch(e.target.value)}
-            onFocus={() => quietly(ALL_FLAGS.load())}
+            onFocus={() => quietly(SEARCH_FLAGS.load())}
             className="flex-1 min-w-0 bg-transparent text-base outline-none"
             style={{ color: T.text }}
           />
@@ -392,6 +406,8 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
         {!isSearching && <FormerStateFlagsSection />}
         {/* Flag Proposals (test site only) — national flags proposed and never adopted */}
         {!isSearching && PROPOSALS_ON && <FlagProposalsSection />}
+        {/* Greek Life (test site only) — flags of American fraternities and sororities */}
+        {!isSearching && GREEK_ON && <GreekLifeSection />}
         {/* Ad box — dormant until a publisher ID is set in src/ads.ts */}
         {!isSearching && <AdBox slot={AD_SLOTS.codexFooter} style={{ marginTop: 24 }} />}
       </div>
@@ -438,9 +454,10 @@ function OtherFlagsResults({ matches }: { matches: MegaFlag[] }) {
       </div>
       <div>
         {matches.map(m => (
-          <CodexRow key={m.title} bullet={<FlagThumb src={galleryThumb(m.url)} />} title={m.title} color={ACCENT.codex}
+          // A flag known only in words (Greek Life, test site only) has no image: the "No flag" tile, no Remix.
+          <CodexRow key={m.title} bullet={m.url ? <FlagThumb src={galleryThumb(m.url)} /> : <NoFlagThumb />} title={m.title} color={ACCENT.codex}
             open={openKey === m.title} onToggle={() => setOpenKey(o => o === m.title ? null : m.title)}>
-            <RowNote text={m.fact} url={m.url} name={m.title} />
+            <RowNote text={m.fact} url={m.url || undefined} name={m.title} />
           </CodexRow>
         ))}
       </div>
@@ -956,6 +973,88 @@ function ProposalDetail({ x, country, color, commons, licenceUrl, article }: {
       <p className="text-xs" style={{ color: T.muted, lineHeight: 1.65, margin: '10px 0 0' }}>{t(x.note)}</p>
       <SourceCredit lines={commonsLines({ commons, author: x.author, licence: x.licence, licenceUrl }, { article })} color={color} style={{ marginTop: 4 }} />
       <RemixButton url={x.flagUrl} name={title} style={{ marginTop: 6 }} />
+    </div>
+  )
+}
+
+// ── Greek Life (test site only: src/features.ts) ──
+// Two Codex rows, Fraternities and Sororities, each opening to its
+// organizations: those with a free flag image first, A–Z by English name, then
+// those without one, A–Z. An organization's row opens to its flag large (or,
+// with no free image, the flag in words), its line, the credit and Redesign.
+// Built from data/greekLife.ts. A group's bullet is its first flag.
+const GREEK_KINDS: GreekKind[] = ['fraternity', 'sorority']
+const greekGroupTitle = (kind: GreekKind) => (kind === 'fraternity' ? t('Fraternities') : t('Sororities'))
+
+function GreekLifeSection() {
+  const color = T.cyan
+  const [open, setOpen] = useState(useJump('greek'))
+  const [openKind, setOpenKind] = useState<GreekKind | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const data = useData(GREEK, open)
+  const groups = useMemo(() => GREEK_KINDS.map(kind => {
+    const list = data ? data.greekOrder(data.GREEK_ORGS.filter(x => x.kind === kind)) : []
+    return { kind, list, flagged: list.filter(x => x.flagUrl).length }
+  }), [data])
+  return (
+    <div className="mt-5" id="codex-greek-life" data-codex-section="greek">
+      <SectionToggle title={t('Greek Life')} blurb={t('{n} American fraternities and sororities', { n: num(GREEK_COUNTS.orgs) })}
+        icon={GraduationCap} color={color} open={open} onToggle={() => setOpen(o => !o)} />
+      {open && !data && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading Greek Life…')}</p>}
+      {open && data && (
+        <>
+          <p className="text-xs px-1" style={{ color: T.muted, lineHeight: 1.6, margin: '10px 0 4px' }}>
+            {t('The flags of U.S. college fraternities and sororities. Flags with a free image come first, then those known only in words.')}
+          </p>
+          {groups.map(({ kind, list, flagged }) => {
+            const first = list.find(x => x.flagUrl)
+            return (
+              <CodexRow key={kind} id={`codex-greek-${kind}`}
+                bullet={first?.flagUrl ? <FlagThumb src={galleryThumb(first.flagUrl)} /> : <NoFlagThumb />} title={greekGroupTitle(kind)}
+                sub={t(['{n} organization · {k} with a flag image', '{n} organizations · {k} with a flag image'], { n: list.length, k: flagged })} color={color}
+                open={openKind === kind} onToggle={() => { setOpenKind(k => (k === kind ? null : kind)); setOpenId(null) }}>
+                <Nest color={color}>
+                  {list.map(x => (
+                    <CodexRow key={x.id} id={`codex-greek-${x.id}`} bullet={x.flagUrl ? <FlagThumb src={galleryThumb(x.flagUrl)} /> : <NoFlagThumb />}
+                      color={color} title={x.name} sub={x.letters ? `${x.letters} · ${x.year}` : String(x.year)}
+                      open={openId === x.id} onToggle={() => setOpenId(id => (id === x.id ? null : x.id))}>
+                      <GreekDetail x={x} color={color} commons={x.file ? data.commonsPage(x.file) : undefined} licenceUrl={x.licence ? data.licenceUrl(x.licence) : undefined} />
+                    </CodexRow>
+                  ))}
+                </Nest>
+              </CodexRow>
+            )
+          })}
+        </>
+      )}
+    </div>
+  )
+}
+
+function GreekDetail({ x, color, commons, licenceUrl }: { x: GreekOrg; color: string; commons?: string; licenceUrl?: string }) {
+  const title = t('Flag of {name}', { name: x.name })
+  const box = { height: 140, borderRadius: 10, background: T.surface, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8 }
+  return (
+    <div className="carto-slide-up" role="region" aria-label={title}
+      style={{ margin: '6px 0 10px', padding: 14, borderRadius: 14, background: T.surfaceHi, border: `1px solid ${tint(color, 0.3)}` }}>
+      {x.flagUrl ? (
+        <div style={{ ...box, border: `1px solid ${T.line}` }}>
+          <img src={commonsThumb(x.flagUrl, 480)} alt={title} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+            onError={e => { (e.target as HTMLImageElement).style.opacity = '0' }} />
+        </div>
+      ) : (
+        // No free image: the flag in words (or, where no source describes it,
+        // its colors), in the same frame, dashed like the "No flag" tile.
+        <div style={{ ...box, height: 'auto', minHeight: 96, border: `1px dashed ${T.line}`, flexDirection: 'column', gap: 4, padding: '12px 14px', textAlign: 'center' }}>
+          <span className="geo-micro" style={{ fontSize: 8.5, color: T.dim }}>{x.flagText ? t('No free image · the flag in words') : t('No free image of this flag')}</span>
+          <p className="text-sm" style={{ color: T.text, lineHeight: 1.5, margin: 0 }}>
+            {x.flagText ? t(x.flagText) : t('Not described in our sources. Its colors are {colors}.', { colors: t(x.colors ?? '') })}
+          </p>
+        </div>
+      )}
+      <p className="text-xs" style={{ color: T.muted, lineHeight: 1.65, margin: '10px 0 0' }}>{t(x.note)}</p>
+      <SourceCredit lines={commonsLines(commons ? { commons, author: x.author, licence: x.licence, licenceUrl } : null, { article: x.article })} color={color} style={{ marginTop: 4 }} />
+      {x.flagUrl && <RemixButton url={x.flagUrl} name={title} style={{ marginTop: 6 }} />}
     </div>
   )
 }
