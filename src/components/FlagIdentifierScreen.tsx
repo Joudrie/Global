@@ -62,10 +62,10 @@ const KIND_ICON: Record<IdentifyCategory, LucideIcon> = {
 
 const COUNTRY = new Map(FLAGS.map(f => [f.code, f]))
 const TOTAL = () => num(IDENTIFY_FLAGS.length)   // "1,192", "1.192"
-// The Codex's whole collection, as the home screen puts it ("Explore 5,000+
+// The Codex's whole collection, as the home screen puts it ("Explore 37,000+
 // flags"). The identifier covers most of it so far, and says so, so it never
 // reads as if it searched everything.
-const CODEX_TOTAL = "5,000+"
+const CODEX_TOTAL = "37,000+"
 const SO_FAR = () => ({ total: TOTAL(), codex: t(CODEX_TOTAL) })
 // Only the kinds that have flags yet: a kind with none would be a dead choice.
 const KINDS = IDENTIFY_CATEGORIES
