@@ -43,8 +43,8 @@ export const IDENTITY_SECTIONS: Record<string, string> = {
 }
 
 /** Flag Map and Flag Identifier (a tool, not a game) lead the menu; Flag
- *  Studio and Explore are with the other pages. */
-const NOT_IN_GAMES = new Set(["flagmap", "flagidentifier", "flagstudio", "explore"])
+ *  Studio, Poster Maker (where it's on: src/features.ts) and Explore are with the other pages. */
+const NOT_IN_GAMES = new Set(["flagmap", "flagidentifier", "flagstudio", "postermaker", "explore"])
 
 const entry = (id: string): Entry | undefined => REGISTRY.find(e => e.id === id)
 const entryItem = (e: Entry): MenuItem => ({ id: e.id, title: e.title, icon: e.id, go: { kind: "entry", entry: e } })
@@ -97,10 +97,10 @@ export function codexItems(proposals = FLAG_PROPOSALS_TEST(), greek = GREEK_LIFE
   ]
 }
 
-/** The other places to go: the daily, Flag Studio, Explore, Flag Gacha, You
- *  and its Collection pages, and Settings. */
+/** The other places to go: the daily, Flag Studio, Poster Maker (where it's
+ *  on), Explore, Flag Gacha, You and its Collection pages, and Settings. */
 export function pageItems(): MenuItem[] {
-  const entries = ["flagstudio", "explore", "gacha"].map(entry).filter((e): e is Entry => !!e).map(entryItem)
+  const entries = ["flagstudio", "postermaker", "explore", "gacha"].map(entry).filter((e): e is Entry => !!e).map(entryItem)
   const collection = ["progressmap", "substats"].map(entry).filter((e): e is Entry => !!e).map(entryItem)
   return [
     { id: "page:daily", title: msg("Daily Game"), icon: "flame", go: { kind: "daily" } },

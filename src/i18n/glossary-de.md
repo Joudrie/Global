@@ -251,6 +251,21 @@ these:
 | Saltire, Canton, Hoist triangle, Quartered, Disc, Bordered | Andreaskreuz, Obereck, Dreieck am Mast, Geviertelt, Scheibe, Mit Rand |
 | Nordic cross, Diagonal split | Nordisches Kreuz, Diagonal geteilt |
 
+### Poster Maker (test site only)
+
+Its strings are in `de/posters.ts`. The message for a flag we don't print is Sean's own: keep its tone (plain, no hedging) and its apology.
+
+| English | German |
+| --- | --- |
+| Poster Maker (the tool) | Postermacher |
+| poster | Poster (das) |
+| tile (a flag's box on the poster) | Feld |
+| True proportions / All 3:2 | Echte Proportionen / Alle 3:2 |
+| Cropped / Whole flag | Beschnitten / Ganze Flagge |
+| Portrait / Landscape | Hochformat / Querformat |
+| Image credits | Bildnachweise |
+| We don't print this flag … | Diese Flagge drucken wir nicht … (du-Form, „Entschuldige die Umstände“) |
+
 ## Sentences with a country in them
 
 German names with an article (die Schweiz, der Iran, die USA, die

@@ -636,6 +636,23 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       ) }
     }
 
+    case "postermaker": {
+      // A poster: a sheet of paper with a title line and a grid of flags
+      // (components/PosterMakerScreen.tsx; test site only).
+      const codes = ["fr", "jp", "br", "se", "ca", "za", "in", "mx", "ch"]
+      return { bleed: false, node: (
+        <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ height: "84%", aspectRatio: "3 / 4", padding: hero ? "8px 8px" : "4px 5px", borderRadius: 3, background: "#F4EEE1",
+            border: `1px solid ${T.line}`, boxShadow: `0 3px 10px -4px ${tint(T.text, 0.6)}`, display: "flex", flexDirection: "column", alignItems: "center", gap: hero ? 6 : 3 }}>
+            <span style={{ height: hero ? 4 : 2.5, width: "60%", borderRadius: 2, background: tint(T.text, 0.7) }} />
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: hero ? 5 : 3, width: "100%", marginTop: "auto", marginBottom: "auto" }}>
+              {codes.map(c => <div key={c} style={{ aspectRatio: "3 / 2", overflow: "hidden", boxShadow: `0 0 0 0.5px ${tint(T.text, 0.25)}` }}>{flag(c)}</div>)}
+            </div>
+          </div>
+        </div>
+      ) }
+    }
+
     case "flagstudio":
       // A flag being made (components/FlagStudioArt.tsx, which Today's
       // carousel draws without loading every poster).

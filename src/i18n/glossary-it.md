@@ -387,6 +387,21 @@ checks that no two files translate one key differently. Reuse these:
 | Nordic cross, Diagonal split | Croce nordica, Divisa in diagonale |
 | New {country} (a design's name) | «Progetto {country}» (no adjective to agree with the country; designCheck.ts reads the fixed words, so tell whoever owns it) |
 
+### Poster Maker (test site only)
+
+Its strings are in `it/posters.ts`. The message for a flag we don't print is Sean's own: keep its tone (plain, no hedging) and its apology.
+
+| English | Italian |
+| --- | --- |
+| Poster Maker (the tool) | Crea poster |
+| poster | poster (m., invariable) |
+| tile (a flag's box on the poster) | casella |
+| True proportions / All 3:2 | Proporzioni reali / Tutte 3:2 |
+| Cropped / Whole flag | Ritagliata / Bandiera intera |
+| Portrait / Landscape | Verticale / Orizzontale |
+| Image credits | Crediti delle immagini |
+| We don't print this flag … | Non stampiamo questa bandiera … («Ci scusiamo per il disagio») |
+
 ## Sentences with a country in them
 
 Like French and Portuguese, Italian gives most country names an article, and

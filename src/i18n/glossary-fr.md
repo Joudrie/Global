@@ -454,6 +454,22 @@ enclavé, date au plus tard / au plus tôt, chamois, talibans, chahada.
 Cities Abroad answers Juba, as the capitals do, never Wikidata's Djouba
 (`utils/citiesAbroad.ts → NOT_OURS`).
 
+### Poster Maker (test site only)
+
+Its strings are in `fr/posters.ts`. The message for a flag we don't print is Sean's own: keep its tone (plain, no hedging) and its apology.
+
+| English | French |
+| --- | --- |
+| Poster Maker (the tool) | Créateur d’affiches |
+| poster | affiche (f.) |
+| tile (a flag's box on the poster) | case |
+| True proportions / All 3:2 | Proportions réelles / Tous en 3:2 |
+| Cropped / Whole flag | Recadré / Drapeau entier |
+| Portrait / Landscape | Portrait / Paysage |
+| in (inches) / MB | po / Mo |
+| Image credits | Crédits des images |
+| We don't print this flag … | On n’imprime pas ce drapeau … (on, tu) |
+
 ## Sentences with a country in them
 
 Like Portuguese, French gives most country names an article, and it's part

@@ -349,6 +349,22 @@ checks that no two files translate one key differently. Reuse these:
 | Saltire, Canton, Hoist triangle, Quartered, Disc, Bordered | Aspa, Cantón, Triángulo junto al asta, Cuartelado, Disco, Con borde |
 | Nordic cross, Diagonal split | Cruz nórdica, Dividida en diagonal |
 
+### Poster Maker (test site only)
+
+Its strings are in `es/posters.ts`. The message for a flag we don't print is Sean's own: keep its tone (plain, no hedging) and its apology.
+
+| English | Spanish |
+| --- | --- |
+| Poster Maker (the tool) | Creador de pósteres |
+| poster | póster (m.) |
+| tile (a flag's box on the poster) | casilla |
+| True proportions / All 3:2 | Proporciones reales / Todas 3:2 |
+| Cropped / Whole flag | Recortada / Bandera entera |
+| Portrait / Landscape | Vertical / Horizontal |
+| dpi | ppp |
+| Image credits | Créditos de las imágenes |
+| We don't print this flag … | No imprimimos esta bandera … (tú: «Disculpa las molestias») |
+
 ## Sentences with a country in them
 
 Most Spanish country names take no article ("Francia", "Estados Unidos",

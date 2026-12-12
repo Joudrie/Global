@@ -403,6 +403,22 @@ checks that no two files translate one key differently. Reuse these:
 | Nordic cross, Diagonal split | Krzyż skandynawski, Podział ukośny |
 | New {country} (a design's name) | „Projekt: {country}” (no adjective to agree with the country) |
 
+### Poster Maker (test site only)
+
+Its strings are in `pl/posters.ts`. The message for a flag we don't print is Sean's own: keep its tone (plain, no hedging) and its apology.
+
+| English | Polish |
+| --- | --- |
+| Poster Maker (the tool) | Kreator plakatów |
+| poster | plakat |
+| tile (a flag's box on the poster) | pole |
+| True proportions / All 3:2 | Prawdziwe proporcje / Wszystkie 3:2 |
+| Cropped / Whole flag | Przycięta / Cała flaga |
+| Portrait / Landscape | Pionowo / Poziomo |
+| in (inches) | cale („18 × 24 cali”) |
+| Image credits | Autorzy obrazów |
+| We don't print this flag … | Nie drukujemy tej flagi … („Przepraszamy za kłopot”) |
+
 ## Sentences with a country in them
 
 Polish has no articles, but seven cases, and a country's name takes the one

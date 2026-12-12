@@ -2,7 +2,7 @@
 import type { ReactNode } from "react"
 import MainTabs from "./components/MainTabs"
 import { REGISTRY, ABROAD_LINK_KINDS, currentId } from "./ui/registry"
-import { CONNECTIONS_ENABLED, DESIGN_BRIEF_ENABLED, FLAGLE_ENABLED, LOCAL_FLAGS_TEST } from "./features"
+import { CONNECTIONS_ENABLED, DESIGN_BRIEF_ENABLED, FLAGLE_ENABLED, LOCAL_FLAGS_TEST, POSTER_MAKER_TEST } from "./features"
 import { setFlagMapAt } from "./flagmap/deepLink"
 import type { AbroadKind, TabKey } from "./ui/registry"
 import { T } from "./ui/tokens"
@@ -51,6 +51,8 @@ const FlagStudioScreen = lazy(() => import("./components/FlagStudioScreen"))
 const FlagIdentifierScreen = lazy(() => import("./components/FlagIdentifierScreen"))
 const FlagMapScreen = lazy(() => import("./components/FlagMapScreen"))
 const ExploreScreen = lazy(() => import("./components/ExploreScreen"))
+// Poster Maker (test site only: src/features.ts → POSTER_MAKER_TEST), its own chunk.
+const PosterMakerScreen = lazy(() => import("./components/PosterMakerScreen"))
 const GeoPaintScreen = lazy(() => import("./components/GeoPaintScreen"))
 const SketchFlagScreen = lazy(() => import("./components/SketchFlagScreen"))
 const SpotErrorScreen = lazy(() => import("./components/SpotErrorScreen"))
@@ -120,7 +122,7 @@ import { buildDailyQuiz, buildSetQuiz } from "./utils/quiz"
 import type { Question } from "./utils/quiz"
 import { todayString } from "./utils/prng"
 
-type Screen = "splash" | "patchnotes" | "home" | "flags" | "quiz" | "reversequiz" | "result" | "achievements" | "profile" | "flashcards" | "language" | "capitalquiz" | "challenge" | "codex" | "geo" | "gauntlet" | "tierlist" | "settings" | "oddoneout" | "thecrop" | "flagdna" | "buildflag" | "geopaint" | "sketchflag" | "spoterror" | "flagoutline" | "thepeel" | "lookalikes" | "composer" | "silhouette" | "flagfamilies" | "funfact" | "progressmap" | "historical" | "identity" | "provinceroulette" | "substumper" | "lineage" | "substats" | "megacodex" | "flagle" | "higherlower" | "deadoralive" | "frankenflag" | "describeit" | "flagbracket" | "realorbot" | "forgery" | "timeline" | "bordermap" | "borderchain" | "gacha" | "symbolhunt" | "twotruths" | "capitalmatch" | "oddborder" | "continentsort" | "statclash" | "atlas" | "uscityflags" | "prideroulette" | "flagdiag" | "worldcup" | "supporter" | "connections" | "flagstudio" | "flagidentifier" | "flagmap" | "explore" | "flagnews" | "abroad" | "nativenames" | "demonyms" | "spoken" | "whosearms" | "flaggrid" | "flagfusion" | "player"
+type Screen = "splash" | "patchnotes" | "home" | "flags" | "quiz" | "reversequiz" | "result" | "achievements" | "profile" | "flashcards" | "language" | "capitalquiz" | "challenge" | "codex" | "geo" | "gauntlet" | "tierlist" | "settings" | "oddoneout" | "thecrop" | "flagdna" | "buildflag" | "geopaint" | "sketchflag" | "spoterror" | "flagoutline" | "thepeel" | "lookalikes" | "composer" | "silhouette" | "flagfamilies" | "funfact" | "progressmap" | "historical" | "identity" | "provinceroulette" | "substumper" | "lineage" | "substats" | "megacodex" | "flagle" | "higherlower" | "deadoralive" | "frankenflag" | "describeit" | "flagbracket" | "realorbot" | "forgery" | "timeline" | "bordermap" | "borderchain" | "gacha" | "symbolhunt" | "twotruths" | "capitalmatch" | "oddborder" | "continentsort" | "statclash" | "atlas" | "uscityflags" | "prideroulette" | "flagdiag" | "worldcup" | "supporter" | "connections" | "flagstudio" | "flagidentifier" | "flagmap" | "explore" | "flagnews" | "abroad" | "nativenames" | "demonyms" | "spoken" | "whosearms" | "flaggrid" | "flagfusion" | "postermaker" | "player"
 
 // The daily's answers so far, so leaving mid-round and coming back resumes it
 // instead of dealing the same questions again for a second try.
@@ -205,6 +207,9 @@ const BRIEF_LINK = DESIGN_BRIEF_ENABLED && (() => {
 // ?play=flagmap&at=us/33/33001/3300128740 opens Flag Map on that place (local
 // flags: src/features.ts → LOCAL_FLAGS_TEST). Read before the
 // address is tidied.
+// Poster Maker opens only where its switch is on (src/features.ts).
+const POSTER_MAKER_ON = POSTER_MAKER_TEST()
+
 const FLAGMAP_AT = LOCAL_FLAGS_TEST() ? (() => {
   try { return new URLSearchParams(window.location.search).get("at") } catch { return null }
 })() : null
@@ -370,7 +375,10 @@ export default function App() {
   }, [screen])
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
-      if (!backEntry.current || (e.state as { id?: string } | null)?.id === backId.current) return
+      // Landing on the screen's own entry, or on an overlay's inside it (a
+      // sheet over a sheet closed, utils/backClose.ts): the screen stays.
+      const state = e.state as { id?: string; globalio?: string } | null
+      if (!backEntry.current || state?.id === backId.current || state?.globalio === "overlay") return
       backEntry.current = false
       setScreen("home")
     }
@@ -659,6 +667,7 @@ export default function App() {
           onOpenPlayer={u => { setExploreFocus(null); setPlayer(u); setPlayerBack("explore"); setScreen("player") }} />
       )}
       {screen === "flagidentifier" && <FlagIdentifierScreen onBack={() => setScreen("home")} />}
+      {POSTER_MAKER_ON && screen === "postermaker" && <PosterMakerScreen onBack={() => setScreen("home")} />}
       {screen === "flagmap" && <FlagMapScreen onBack={() => setScreen("home")} />}
       {screen === "flagnews" && <FlagNewsScreen onBack={() => setScreen("home")} />}
       {screen === "geopaint"     && <GeoPaintScreen     onBack={() => setScreen("home")} />}
