@@ -119,6 +119,11 @@ test('the lists asked for: all 26 NPC sororities, the Divine Nine, the big NIC f
     'Phi Delta Theta', 'Beta Theta Pi', 'Delta Tau Delta', 'Phi Gamma Delta', 'Theta Chi', 'Pi Kappa Phi', 'Kappa Alpha Order', 'Sigma Nu',
     'Delta Sigma Phi', 'Phi Kappa Psi', 'Alpha Sigma Phi', 'Tau Kappa Epsilon', 'Zeta Beta Tau']) assert.equal(kind(n), 'fraternity', n)
   assert.ok(names.has('Sigma Chi') && G.GREEK_ORGS.find(x => x.name === 'Sigma Chi').flagUrl, "Sigma Chi's flag")
+  // Left without an image on purpose: a weak license or a drawing that doesn't match the flag.
+  for (const n of ['Theta Chi', 'Delta Chi', 'Kappa Alpha Order']) assert.ok(names.has(n) && !G.GREEK_ORGS.find(x => x.name === n).flagUrl, `${n}: no image`)
+  const queued = read('scripts/flags/cf/files.txt').split('\n')
+  for (const f of ['Theta-chi-flag.png', 'Us dchi.gif', 'Kappa Alpha Order flag.svg']) assert.ok(!queued.includes(f), `${f}: not queued for self-hosting`)
+  assert.equal(G.greekMegaFlags().length, 10, 'ten flags on the Mega Codex wall')
 })
 
 test('the counts: GREEK_COUNTS matches the data', () => {

@@ -36,4 +36,4 @@ export const PROPOSAL_COUNTS = { proposals: 188, countries: 23 }
 /** Greek Life (src/features.ts → GREEK_LIFE_TEST; test site only, not a
  *  flashcard deck): the fraternities and sororities, and how many of each have
  *  a free flag image (data/greekLife.ts; checked by scripts/greeklife.test.mjs). */
-export const GREEK_COUNTS = { orgs: 82, fraternities: 48, sororities: 34, flaggedFraternities: 13, flaggedSororities: 0 }
+export const GREEK_COUNTS = { orgs: 82, fraternities: 48, sororities: 34, flaggedFraternities: 10, flaggedSororities: 0 }

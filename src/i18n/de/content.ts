@@ -1651,6 +1651,12 @@ const part: PackPart = {
       "Pink und Majestätsviolett",
     "pink and maroon":
       "Rosa und Kastanienbraun",
+    "Three vertical stripes of crimson, white and old gold, with an eight-pointed cross on the white":
+      "Drei senkrechte Streifen in Karmesinrot, Weiß und Altgold, mit einem achtspitzigen Kreuz auf dem Weiß",
+    "military red and white":
+      "Militärrot und Weiß",
+    "red and buff":
+      "Rot und Lederbraun",
   },
 }
 

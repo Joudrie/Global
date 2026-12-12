@@ -1658,6 +1658,12 @@ const part: PackPart = {
       "rosa intenso y púrpura majestuoso",
     "pink and maroon":
       "rosa y granate",
+    "Three vertical stripes of crimson, white and old gold, with an eight-pointed cross on the white":
+      "Tres franjas verticales carmesí, blanca y oro viejo, con una cruz de ocho puntas sobre la blanca",
+    "military red and white":
+      "rojo militar y blanco",
+    "red and buff":
+      "rojo y beige",
   },
 }
 

@@ -1668,6 +1668,12 @@ const part: PackPart = {
       "jaskrawy róż i majestatyczny fiolet",
     "pink and maroon":
       "róż i kasztanowy",
+    "Three vertical stripes of crimson, white and old gold, with an eight-pointed cross on the white":
+      "Trzy pionowe pasy: karmazynowy, biały i starozłoty, z ośmioramiennym krzyżem na białym",
+    "military red and white":
+      "wojskowa czerwień i biel",
+    "red and buff":
+      "czerwień i płowy beż",
   },
 }
 

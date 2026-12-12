@@ -18,7 +18,11 @@ import type { MegaFlag } from "./megaCodex"
 // `colors` gives its official colors (Wikipedia). Left out on purpose:
 // photos of flags (SigEp's in Iraq), "flags with the colors of…" made up by
 // Commons uploaders (AEPi, AEPhi, Sigma Alpha Mu, Tau Delta Phi), Phi Kappa
-// Theta's (nominated for deletion) and chapter flags.
+// Theta's (nominated for deletion), chapter flags, and three files whose
+// license or drawing doesn't hold up: Theta Chi's (author unknown, taken from
+// the fraternity's site), Delta Chi's (a Flags of the World drawing under an
+// ill-fitting public-domain tag) and Kappa Alpha Order's (a plain cross where
+// the flag has an eight-pointed one).
 //
 // `note`, `flagText` and `colors` are translated where they're shown (t(),
 // each language's content.ts; scripts/i18n.test.mjs checks every one).
@@ -92,11 +96,11 @@ export const GREEK_ORGS: GreekOrg[] = [
   F("Phi Gamma Delta", "ΦΓΔ", 1848, "Founded at Jefferson College, Pennsylvania, in 1848; known as FIJI",
     img("Phigamdelta flag.png", fp("Phigamdelta_flag.png"), "Sunborn", PD)),
   F("Theta Chi", "ΘΧ", 1856, "Founded at Norwich University, then in Norwich, Vermont, in 1856",
-    img("Theta-chi-flag.png", fp("Theta-chi-flag.png"), "Author unknown", "CC BY-SA 4.0")),
+    colors("military red and white")),
   F("Pi Kappa Phi", "ΠΚΦ", 1904, "Founded at the College of Charleston in 1904",
     img("ΠΚΦ Flag.svg", fp("ΠΚΦ_Flag.svg"), "Benjamin Pulliam", "CC BY-SA 4.0")),
   F("Kappa Alpha Order", "ΚΑ", 1865, "Founded at Washington College, now Washington and Lee University, in 1865",
-    img("Kappa Alpha Order flag.svg", fp("Kappa_Alpha_Order_flag.svg"), "Bea o", PD)),
+    words("Three vertical stripes of crimson, white and old gold, with an eight-pointed cross on the white")),
   F("Sigma Nu", "ΣΝ", 1869, "Founded at the Virginia Military Institute in 1869; part of the Lexington Triad",
     words("Three equal horizontal stripes of black, white and gold, with a coiled gold serpent in the center")),
   F("Delta Sigma Phi", "ΔΣΦ", 1899, "Founded at the City College of New York in 1899, open to men of every faith",
@@ -112,7 +116,7 @@ export const GREEK_ORGS: GreekOrg[] = [
   F("Alpha Epsilon Pi", "ΑΕΠ", 1913, "Founded at New York University in 1913, on Jewish principles",
     colors("gold and blue")),
   F("Delta Chi", "ΔΧ", 1890, "Founded at Cornell University in 1890 as a fraternity for law students",
-    img("Us dchi.gif", fp("Us_dchi.gif"), "Joe McMillan", PD)),
+    colors("red and buff")),
   F("Delta Upsilon", "ΔΥ", 1834, "Founded at Williams College in 1834; the sixth-oldest men's Greek-letter fraternity",
     img("Flag of Delta Upsilon.svg", fp("Flag_of_Delta_Upsilon.svg"), "Yttrium91", PD)),
   F("Phi Kappa Sigma", "ΦΚΣ", 1850, "Founded at the University of Pennsylvania in 1850; its members are called Skulls",

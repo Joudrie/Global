@@ -1672,6 +1672,12 @@ const part: PackPart = {
       "rose vif et pourpre majestueux",
     "pink and maroon":
       "rose et marron",
+    "Three vertical stripes of crimson, white and old gold, with an eight-pointed cross on the white":
+      "Trois bandes verticales cramoisie, blanche et vieil or, avec une croix à huit pointes sur le blanc",
+    "military red and white":
+      "rouge militaire et blanc",
+    "red and buff":
+      "rouge et chamois",
   },
 }
 

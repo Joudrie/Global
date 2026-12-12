@@ -1659,6 +1659,12 @@ const part: PackPart = {
       "rosa-choque e roxo-majestoso",
     "pink and maroon":
       "rosa e bordô",
+    "Three vertical stripes of crimson, white and old gold, with an eight-pointed cross on the white":
+      "Três faixas verticais carmesim, branca e ouro-velho, com uma cruz de oito pontas sobre a branca",
+    "military red and white":
+      "vermelho-militar e branco",
+    "red and buff":
+      "vermelho e camurça",
   },
 }
 
