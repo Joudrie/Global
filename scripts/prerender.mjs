@@ -236,6 +236,13 @@ const showsHateSymbol = html => NO_AD_FLAGS.some(u => html.includes(u))
 const CREDITS = [
   ['Flag_of_Nineveh_Governorate.svg', 'Flag of Nineveh Governorate', 'GaelVector', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
   ['PACE-flag.svg', 'Peace flag', 'Fibonacci', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
+  // Russian Civil War states (historicalFlags.ts)
+  ['Iskolata_karogs.svg', 'Flag of the Iskolat', 'Jānis Āboliņš and Explorer09', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/'],
+  ['ХолоднийЯр_прапор.svg', 'Flag of the Kholodny Yar Republic', 'GlibThomas', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
+  ["Flag_of_Ukrainian_People's_Republic_of_the_Soviets.svg", "Flag of the Ukrainian People's Republic of Soviets", 'Gauravjuvekar', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
+  ['Flag_of_Bashkortostan_(1918).svg', 'Flag of Bashkurdistan', 'GTRus', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
+  ['Flag_of_the_White_Sea_Karelia.svg', 'Flag of the Republic of Uhtua', 'Malarz pl', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
+  ['Baku_Commune.svg', 'Flag of the Baku Commune', 'Dungeeva', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
 ].map(([file, name, author, licence, url]) => ({ src: fp(file), file, name, author, licence, url }))
 function creditLine(body) {
   const used = CREDITS.filter(c => body.includes(`src="${c.src}"`))
@@ -1413,7 +1420,7 @@ const IDENTIFIER_URL = '/?play=flagidentifier'
 const IDENTIFIER_FAQ = [
   ['How does it work?', 'Answer up to four questions: what kind of flag you think it is, its layout, its colors and anything on it, like stars, a sun or a coat of arms. Every flag is ranked by how well it fits, and the list is there at every step.'],
   ['What if I remember a color wrong?', 'It still shows up. Flags are ranked, not filtered: one wrong color or detail moves a flag into the "close" list instead of hiding it, and light blue for blue only counts half.'],
-  ['Which flags can it find?', `${IDENTIFY_ALL.length.toLocaleString('en-US')} of the 5,000+ flags in the Codex so far: all ${FLAGS.length} country flags, plus ${(IDENTIFY_ALL.length - FLAGS.length).toLocaleString('en-US')} more: US states, Canadian provinces, Japanese prefectures and other states and regions, city flags from around the world, historical flags like the Soviet Union's, pride flags, the flags of hundreds of peoples, separatist movements, micronations and international organizations. More are added category by category.`],
+  ['Which flags can it find?', `${IDENTIFY_ALL.length.toLocaleString('en-US')} of the 37,000+ flags in the Codex so far: all ${FLAGS.length} country flags, plus ${(IDENTIFY_ALL.length - FLAGS.length).toLocaleString('en-US')} more: US states, Canadian provinces, Japanese prefectures and other states and regions, city flags from around the world, historical flags like the Soviet Union's, pride flags, the flags of hundreds of peoples, separatist movements, micronations and international organizations. More are added category by category.`],
   ['What if I don\'t know what kind of flag it is?', 'Leave it on "Not sure". If you do pick a kind, say a pride flag or a US state, those flags come first, and every other flag that fits is still listed below, in case it was something else.'],
   ['Is it free?', 'Yes. No account needed, and nothing you pick leaves your device.'],
 ]
@@ -1774,7 +1781,7 @@ function notFoundPage() {
 }
 
 // ── the Codex's collections: /codex/… ────────────────────────────────────────
-// The in-app Codex holds over 5,000 flags, but most of them only exist inside
+// The in-app Codex holds over 37,000 flags, but most of them only exist inside
 // the app. These pages list its galleries that no other page covers: peoples,
 // vanished states, international organisations, city flags and former US
 // state flags. One page per collection rather than per flag: most entries carry
@@ -2143,7 +2150,7 @@ function codexHub() {
   const body = `
 ${codexCrumbs([['Codex', '']])}
 <h1>The Globalio Codex</h1>
-<p class="lead">The Codex is Globalio's flag encyclopedia: more than 5,000 flags of countries, regions, cities, peoples, organizations and states that no longer exist, each with its name and, for most, a note on what it shows or where it comes from.</p>
+<p class="lead">The Codex is Globalio's flag encyclopedia: more than 37,000 flags of countries, regions, cities, towns, peoples, organizations and states that no longer exist, each with its name and, for most, a note on what it shows or where it comes from.</p>
 <p>In the app you can search it, browse it section by section and open any flag. These pages list the same collections so you can read them without opening the game.</p>
 <h2>Browse the Codex</h2>
 <div class="ccards">${sections.map(([href, name, text, n, key]) => `<div class="ccard">
@@ -2154,8 +2161,8 @@ ${codexCrumbs([['Codex', '']])}
 <p>Where a flag has rival versions, the Codex shows the one in widest use. See <a href="/about/#accuracy">how the flags are researched</a>, and <a href="/historical/#difficult-flags">how flags that are hate symbols today are shown</a>.</p>
 ${codexCta()}`
   return page({
-    title: 'The Globalio Codex: 5,000+ flags of the world | Globalio',
-    description: 'Globalio\'s flag encyclopedia: more than 5,000 flags of countries, regions, cities, peoples, organizations and vanished states, with notes on each.',
+    title: 'The Globalio Codex: 37,000+ flags of the world | Globalio',
+    description: 'Globalio\'s flag encyclopedia: more than 37,000 flags of countries, regions, cities, towns, peoples, organizations and vanished states, with notes on each.',
     canonical: `${ORIGIN}/codex/`,
     jsonLd: codexJsonLd([['Codex', '/codex/']]),
     body,

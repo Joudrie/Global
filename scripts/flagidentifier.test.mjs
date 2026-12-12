@@ -367,14 +367,16 @@ test('new detail words: fleur-de-lis, key, anchor, hand, heart, checkerboard', (
 
 test('the count says how much of the Codex it searches, never "all"', async () => {
   const screen = read('src/components/FlagIdentifierScreen.tsx')
-  assert.match(screen, /const CODEX_TOTAL = "5,000\+"/)
-  // "… of the Codex's 5,000+ flags so far", its number filled in from CODEX_TOTAL.
+  assert.match(screen, /const CODEX_TOTAL = "37,000\+"/)
+  // "… of the Codex's 37,000+ flags so far", its number filled in from CODEX_TOTAL.
   assert.match(screen, /of the Codex's \{codex\} flags so far/)
   assert.match(screen, /const SO_FAR = \(\) => \(\{ total: TOTAL\(\), codex: t\(CODEX_TOTAL\) \}\)/)
   assert.doesNotMatch(screen, /Search(ing)? all \$\{TOTAL\}|All \$\{TOTAL\} flags fit/)
-  // "5,000+" stays true of the Mega Codex, and the identifier is a part of it.
+  // "37,000+" stays true of the Mega Codex (its own flags plus the Counties &
+  // Towns ones), and the identifier is a part of it.
   const { ALL_FLAGS_AZ } = await src('data/megaCodex.ts')
-  assert.ok(ALL_FLAGS_AZ.length >= 5000, `${ALL_FLAGS_AZ.length}`)
+  const { LOCAL_COUNTS } = await src('data/codexCounts.ts')
+  assert.ok(ALL_FLAGS_AZ.length + LOCAL_COUNTS.flags >= 37000, `${ALL_FLAGS_AZ.length + LOCAL_COUNTS.flags}`)
   assert.ok(IDENTIFY_FLAGS.length < ALL_FLAGS_AZ.length)
 })
 

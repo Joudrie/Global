@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-11",
+    title: "More Russian Civil War states in the Codex",
+    items: [
+      "19 more states and movements from the Russian Civil War now have their flags in the Codex, each with what it was and when: the United Baltic Duchy, the Estonian Workers' Commune, the Iskolat and the Latvian Socialist Soviet Republic, the Republic of Perloja, the Kholodny Yar Republic, the Ukrainian People's Republic of Soviets, the Crimean Regional Government, Bashkurdistan, the Urals' provisional government, North Ingria, the Karelian republics of Uhtua and Olonets and their united government, the Republic of Aras, the Baku Commune, the Centrocaspian Dictatorship, the Tungus Republic and the Basmachi movement.",
+      "Find them under Extinct & Former States, in the Codex search and on the Mega Codex wall.",
+    ],
+  },
+  {
+    date: "2026-12-11",
     title: "About: meet the person behind Globalio",
     items: [
       "The About page now opens with Sean's story and photo: why flags matter to him, why he built Globalio, and how to tell him what to add or fix.",

@@ -40,7 +40,7 @@ const MISLEADING = new Set([
   // still flown by a people, a government-in-exile, a movement or a military service
   "south-vietnam", "tibet", "ashanti", "crimean-pr", "pontus", "first-east-turkestan", "south-maluku",
   "belarusian-pr", "patani-pulo", "patriotes-lower-canada", "vermont-republic", "empire-japan",
-  "empire-japan-naval",
+  "empire-japan-naval", "north-ingria", "olonets-government", "karelian-united-government",
   // still an official national flag, or the same design as one
   "entre-rios", "treinta-y-tres", "grand-duchy-lithuania", "kingdom-bulgaria", "kingdom-romania",
   "first-republic-armenia", "azerbaijan-democratic-republic", "old-swiss-confederacy", "dutch-republic",
@@ -52,7 +52,7 @@ const MISLEADING = new Set([
   "first-philippine-republic", "kingdom-nepal", "kingdom-finland", "libyan-arab-republic", "kingdom-rwanda",
   "first-slovak-republic", "eastern-rumelia", "duchy-warsaw", "polish-peoples-republic", "kingdom-bohemia",
   "gorizia", "grand-duchy-berg", "courland", "carinthia", "grand-duchy-hesse", "kingdom-tahiti",
-  "kingdom-georgia",
+  "kingdom-georgia", "republic-of-aras",
 ])
 const DEAD: Card[]  = HISTORICAL_FLAGS.filter(h => !MISLEADING.has(h.id) && !/present/i.test(h.era))
   .map(h => ({ flagUrl: h.flagUrl, name: h.name, alive: false, sub: h.era }))

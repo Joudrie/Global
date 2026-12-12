@@ -42,8 +42,9 @@ export const IDENTITY_SECTIONS: Record<string, string> = {
   "Civic & Ideological": "civic",
 }
 
-/** Flag Map leads the menu; Flag Studio and Explore are with the other pages. */
-const NOT_IN_GAMES = new Set(["flagmap", "flagstudio", "explore"])
+/** Flag Map and Flag Identifier (a tool, not a game) lead the menu; Flag
+ *  Studio and Explore are with the other pages. */
+const NOT_IN_GAMES = new Set(["flagmap", "flagidentifier", "flagstudio", "explore"])
 
 const entry = (id: string): Entry | undefined => REGISTRY.find(e => e.id === id)
 const entryItem = (e: Entry): MenuItem => ({ id: e.id, title: e.title, icon: e.id, go: { kind: "entry", entry: e } })
@@ -52,6 +53,13 @@ const codexItem = (section: string, title: string): MenuItem => ({ id: `codex:${
 /** Flag Map, the menu's first row (Sean's "World Map"). */
 export function flagMapItem(): MenuItem | null {
   const e = entry("flagmap")
+  return e ? entryItem(e) : null
+}
+
+/** Flag Identifier, right under Flag Map: a tool, so it stands on its own
+ *  rather than under Games (Sean, 2026-12). */
+export function identifierItem(): MenuItem | null {
+  const e = entry("flagidentifier")
   return e ? entryItem(e) : null
 }
 
@@ -105,8 +113,8 @@ export function pageItems(): MenuItem[] {
 
 /** Every row the menu has, once each. */
 export function allMenuItems(): MenuItem[] {
-  const map = flagMapItem()
-  return [...(map ? [map] : []), ...gameItems(), ...codexItems(), ...pageItems()]
+  const tools = [flagMapItem(), identifierItem()].filter((i): i is MenuItem => !!i)
+  return [...tools, ...gameItems(), ...codexItems(), ...pageItems()]
 }
 
 /** The starred rows, in the order they were starred (the first star on top).

@@ -69,7 +69,7 @@ const messages: PackPart["messages"] = {
   "Other": "Altro",
   "{pct}%": "{pct}%",
   "{country}?": "{country}?",
-  "5,000+": "oltre 5.000",
+  "37,000+": "oltre 37.000",
 
   // ── Border Map ──────────────────────────────────────────────────────────
   "All neighbors found": "Tutti i confinanti trovati",

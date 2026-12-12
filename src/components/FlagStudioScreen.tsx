@@ -3296,7 +3296,7 @@ export default function FlagStudioScreen({ onBack, initialDesign, startFrom, onE
 
 // ── Panels ─────────────────────────────────────────────────────────────────
 
-// Templates → From the Codex: any of the Codex's 5,000 flags, by name, to start
+// Templates → From the Codex: any of the Codex's 37,000 flags, by name, to start
 // from (src/utils/codexRemix.ts). The list is the Mega Codex's (all the
 // Codex's data, its own chunk): it loads the first time something is typed.
 interface CodexHit { title: string; url: string; base: string; key: string }
