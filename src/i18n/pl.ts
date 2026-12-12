@@ -444,6 +444,18 @@ const messages: Dictionary = {
   "Unnamed proposal": "Propozycja bez nazwy",
   "{name}: proposed flag of {country}": "{name}: propozycja flagi, {country}",
   "Antarctica": "Antarktyda",
+  // Greek Life (CodexScreen.tsx; test site only, src/features.ts)
+  "Greek Life": "Bractwa studenckie",
+  "{n} American fraternities and sororities": plural("{n} amerykańskie bractwo lub siostrzeństwo studenckie", "{n} amerykańskie bractwa i siostrzeństwa studenckie", "{n} amerykańskich bractw i siostrzeństw studenckich"),
+  "Loading Greek Life…": "Ładowanie bractw i siostrzeństw…",
+  "The flags of U.S. college fraternities and sororities. Flags with a free image come first, then those known only in words.": "Flagi amerykańskich bractw i siostrzeństw studenckich. Najpierw te z wolną grafiką, potem te znane tylko z opisu.",
+  "Fraternities": "Bractwa (fraternities)",
+  "Sororities": "Siostrzeństwa (sororities)",
+  "{n} organizations · {k} with a flag image": plural("{n} organizacja · {k} z obrazem flagi", "{n} organizacje · {k} z obrazem flagi", "{n} organizacji · {k} z obrazem flagi"),
+  "Flag of {name}": "Flaga {name}",
+  "No free image · the flag in words": "Brak wolnej grafiki · flaga w opisie",
+  "No free image of this flag": "Brak wolnej grafiki tej flagi",
+  "Not described in our sources. Its colors are {colors}.": "Nasze źródła jej nie opisują. Barwy organizacji: {colors}.",
   // A former state's years (CodexParts → stateYears): "1113–obecnie", "ok. 1390", "do 1282"
   "present": "obecnie",
   "c. {year}": "ok. {year}",

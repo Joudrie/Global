@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react"
-import { BookOpen, Anchor, Building2, ChevronDown, Crown, Globe2, History, Landmark, Lightbulb, MapPin, Rainbow, Shield, Signpost, Star, Users, Vote, X } from "lucide-react"
+import { BookOpen, Anchor, Building2, ChevronDown, Crown, Globe2, GraduationCap, History, Landmark, Lightbulb, MapPin, Rainbow, Shield, Signpost, Star, Users, Vote, X } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { t } from "../i18n"
 import { T, FONT, tint } from "../ui/tokens"
@@ -23,7 +23,7 @@ import type { MenuItem } from "../ui/sideMenu"
 const CODEX_ICONS: Record<string, LucideIcon> = {
   countries: Globe2, mega: BookOpen, peoples: Users, pride: Rainbow, separatist: MapPin, civic: Vote,
   micronations: Crown, extinct: Landmark, towns: Signpost, cities: Building2, orgs: Building2,
-  signal: Anchor, arms: Shield, formerstates: History, proposals: Lightbulb,
+  signal: Anchor, arms: Shield, formerstates: History, proposals: Lightbulb, greek: GraduationCap,
 }
 
 // Which folds are open, kept while the page is open (not saved).

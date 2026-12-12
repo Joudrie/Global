@@ -382,6 +382,7 @@ checks that no two files translate one key differently. Reuse these:
 | spotted (a forgery, a lie) | démasqué | a mistake found in Spot the Error: trouvée |
 | pie (chart) | camembert | |
 | Codex: Flag Proposals; a proposal | Projets de drapeau ; projet | a numbered one: « Projet 4 » |
+| Codex: Greek Life; fraternity; sorority | Fraternités et sororités ; fraternité ; sororité | names and Greek letters stay as they are |
 | Codex: Predecessor & Related States | États prédécesseurs | also the galleries' "Predecessor & former states" → États prédécesseurs et anciens États |
 | Codex: Territories & Dependencies | Territoires dépendants | |
 | Codex: Constituent Nations | Nations constitutives | |

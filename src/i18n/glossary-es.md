@@ -310,6 +310,7 @@ checks that no two files translate one key differently. Reuse these:
 | spotted (a forgery, a lie) | descubierta | a mistake found in Spot the Error: encontrado |
 | pie (chart) | gráfico circular | |
 | Codex: Flag Proposals; a proposal | Propuestas de bandera; propuesta | a numbered one: "Propuesta 4" |
+| Codex: Greek Life; fraternity; sorority | Fraternidades y sororidades; fraternidad; sororidad | names and Greek letters stay as they are |
 | Codex: Predecessor & Related States | Estados anteriores | also the galleries' "Predecessor & former states" |
 | Codex: Territories & Dependencies | Territorios dependientes | |
 | Codex: Constituent Nations | Naciones constituyentes | |

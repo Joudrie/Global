@@ -1367,6 +1367,297 @@ const part: PackPart = {
       "Azul marino y blanco, con un pico blanco cuya sombra forma una flecha de brújula que apunta al sur",
     "Bartram's 2024 redesign: the continent in multicolored dots, for the microplastics in Antarctica":
       "El rediseño de Bartram de 2024: el continente con puntos de colores, por los microplásticos en la Antártida",
+    // ── Codex: Greek Life, each organization's line, its flag in words or its colors (data/greekLife.ts; CodexScreen → GreekDetail) ──
+    "Founded at the University of Alabama in 1856; the only national fraternity founded in the antebellum South":
+      "Fundada en 1856 en la University of Alabama; la única fraternidad nacional fundada en el Sur antes de la guerra de Secesión",
+    "Founded at Miami University in 1855 by members who split from Delta Kappa Epsilon":
+      "Fundada en 1855 en la Miami University por miembros que se separaron de Delta Kappa Epsilon",
+    "Founded at the University of Virginia in 1868; known as PIKE":
+      "Fundada en 1868 en la University of Virginia; conocida como PIKE",
+    "Founded at Richmond College, now the University of Richmond, in 1901; known as SigEp":
+      "Fundada en 1901 en el Richmond College, hoy University of Richmond; conocida como SigEp",
+    "Founded at the University of Virginia in 1869; one of the largest fraternities":
+      "Fundada en 1869 en la University of Virginia; una de las fraternidades más grandes",
+    "Founded at the Virginia Military Institute in 1865; part of the Lexington Triad":
+      "Fundada en 1865 en el Virginia Military Institute; parte de la Lexington Triad",
+    "Founded at the Virginia Military Institute in 1869; part of the Lexington Triad":
+      "Fundada en 1869 en el Virginia Military Institute; parte de la Lexington Triad",
+    "Founded at Boston University in 1909; the third-largest fraternity by members initiated":
+      "Fundada en 1909 en la Boston University; la tercera fraternidad más grande por miembros iniciados",
+    "Founded at Miami University in 1848; part of the Miami Triad":
+      "Fundada en 1848 en la Miami University; parte de la Miami Triad",
+    "Founded at Miami University in 1839; the oldest of the Miami Triad":
+      "Fundada en 1839 en la Miami University; la más antigua de la Miami Triad",
+    "Founded at Bethany College, then in Virginia, in 1858":
+      "Fundada en 1858 en el Bethany College, entonces en Virginia",
+    "Founded at Jefferson College, Pennsylvania, in 1848; known as FIJI":
+      "Fundada en 1848 en el Jefferson College, Pensilvania; conocida como FIJI",
+    "Founded at Norwich University, then in Norwich, Vermont, in 1856":
+      "Fundada en 1856 en la Norwich University, entonces en Norwich, Vermont",
+    "Founded at the College of Charleston in 1904":
+      "Fundada en 1904 en el College of Charleston",
+    "Founded at Washington College, now Washington and Lee University, in 1865":
+      "Fundada en 1865 en el Washington College, hoy Washington and Lee University",
+    "Founded at the City College of New York in 1899, open to men of every faith":
+      "Fundada en 1899 en el City College of New York, abierta a hombres de todas las religiones",
+    "Founded at Jefferson College, Pennsylvania, in 1852; half of the Jefferson Duo":
+      "Fundada en 1852 en el Jefferson College, Pensilvania; una mitad del Jefferson Duo",
+    "Founded at Yale in 1845; the tenth-oldest social fraternity in the United States":
+      "Fundada en 1845 en Yale; la décima fraternidad social más antigua de Estados Unidos",
+    "Founded at Illinois Wesleyan University in 1899; known as Teke":
+      "Fundada en 1899 en la Illinois Wesleyan University; conocida como Teke",
+    "Founded at the City College of New York in 1898; the first Jewish fraternity":
+      "Fundada en 1898 en el City College of New York; la primera fraternidad judía",
+    "Founded at New York University in 1913, on Jewish principles":
+      "Fundada en 1913 en la New York University, sobre principios judíos",
+    "Founded at Cornell University in 1890 as a fraternity for law students":
+      "Fundada en 1890 en la Cornell University como fraternidad de estudiantes de Derecho",
+    "Founded at Williams College in 1834; the sixth-oldest men's Greek-letter fraternity":
+      "Fundada en 1834 en el Williams College; la sexta fraternidad masculina de letras griegas más antigua",
+    "Founded at the University of Pennsylvania in 1850; its members are called Skulls":
+      "Fundada en 1850 en la University of Pennsylvania; a sus miembros los llaman Skulls",
+    "Founded at Massachusetts Agricultural College, now UMass Amherst, in 1873":
+      "Fundada en 1873 en el Massachusetts Agricultural College, hoy UMass Amherst",
+    "Founded at Vincennes University, Indiana, in 1897":
+      "Fundada en 1897 en la Vincennes University, Indiana",
+    "Founded at Rensselaer Polytechnic Institute in 1864; the only fraternity founded during the Civil War":
+      "Fundada en 1864 en el Rensselaer Polytechnic Institute; la única fraternidad fundada durante la guerra de Secesión",
+    "Founded at the University of Michigan in 1904 by undergraduate Freemasons":
+      "Fundada en 1904 en la University of Michigan por estudiantes masones",
+    "Founded at Ohio State University in 1904; a fraternity for agriculture":
+      "Fundada en 1904 en la Ohio State University; una fraternidad dedicada a la agricultura",
+    "Founded at Union College, New York, in 1841":
+      "Fundada en 1841 en el Union College, Nueva York",
+    "Founded at Yale in 1844; its flags have been to the North Pole and the Moon":
+      "Fundada en 1844 en Yale; sus banderas han llegado al Polo Norte y a la Luna",
+    "Founded at Union College, New York, in 1833":
+      "Fundada en 1833 en el Union College, Nueva York",
+    "Founded at the University of Central Missouri in 1920 by friends who had served in World War I":
+      "Fundada en 1920 en la University of Central Missouri por amigos que habían servido en la Primera Guerra Mundial",
+    "Founded at the University of Illinois in 1907, for students of engineering and the sciences":
+      "Fundada en 1907 en la University of Illinois, para estudiantes de ingeniería y ciencias",
+    "Founded at New York University in 1847; a founding member of the North American Interfraternity Conference":
+      "Fundada en 1847 en la New York University; miembro fundador de la North American Interfraternity Conference",
+    "Founded at the University of Missouri in 1905":
+      "Fundada en 1905 en la University of Missouri",
+    "Founded at Hamilton College, New York, in 1832 as a literary society":
+      "Fundada en 1832 en el Hamilton College, Nueva York, como sociedad literaria",
+    "Founded at the City College of New York in 1909; known as Sammy":
+      "Fundada en 1909 en el City College of New York; conocida como Sammy",
+    "Founded at Cornell University in 1906; the first intercollegiate Black fraternity":
+      "Fundada en 1906 en la Cornell University; la primera fraternidad negra intercolegial",
+    "Founded at Indiana University in 1911; a historically Black fraternity of the Divine Nine":
+      "Fundada en 1911 en la Indiana University; una fraternidad históricamente negra de las Divine Nine",
+    "Founded at Howard University in 1911; a founding member of the National Pan-Hellenic Council":
+      "Fundada en 1911 en la Howard University; miembro fundador del National Pan-Hellenic Council",
+    "Founded at Howard University in 1914; a historically Black fraternity of the Divine Nine":
+      "Fundada en 1914 en la Howard University; una fraternidad históricamente negra de las Divine Nine",
+    "Founded at Morgan State College, Baltimore, in 1963; the youngest of the Divine Nine":
+      "Fundada en 1963 en el Morgan State College, Baltimore; la más joven de las Divine Nine",
+    "Founded at UCLA in 1981; the largest Asian American interest fraternity":
+      "Fundada en 1981 en la UCLA; la mayor fraternidad de interés asiático-estadounidense",
+    "Founded at Kean College, New Jersey, in 1975; a Latino fraternity":
+      "Fundada en 1975 en el Kean College, Nueva Jersey; una fraternidad latina",
+    "Founded at the University of Iowa in 1986; a multicultural fraternity with Latino roots":
+      "Fundada en 1986 en la University of Iowa; una fraternidad multicultural de raíces latinas",
+    "Founded at Cornell University in 1982; known as La Unidad Latina":
+      "Fundada en 1982 en la Cornell University; conocida como La Unidad Latina",
+    "Founded at Texas Tech University in 1987; a multicultural fraternity":
+      "Fundada en 1987 en la Texas Tech University; una fraternidad multicultural",
+    "Founded at DePauw University, Indiana, in 1885":
+      "Fundada en 1885 en la DePauw University, Indiana",
+    "Founded at Wesleyan College, Georgia, in 1851; the oldest secret society for women":
+      "Fundada en 1851 en el Wesleyan College, Georgia; la sociedad secreta femenina más antigua",
+    "Founded at Barnard College in 1909 by seven Jewish students":
+      "Fundada en 1909 en el Barnard College por siete estudiantes judías",
+    "Founded at Syracuse University in 1904; the youngest of the Syracuse Triad":
+      "Fundada en 1904 en la Syracuse University; la más joven de la Syracuse Triad",
+    "Founded at Barnard College, New York, in 1897":
+      "Fundada en 1897 en el Barnard College, Nueva York",
+    "Founded at Syracuse University in 1872; the first women's fraternity in the Northeast":
+      "Fundada en 1872 en la Syracuse University; la primera fraternidad femenina del noreste",
+    "Founded at what is now Longwood University, Virginia, in 1901":
+      "Fundada en 1901 en la actual Longwood University, Virginia",
+    "Founded at Michigan State Normal College, now Eastern Michigan University, in 1899":
+      "Fundada en 1899 en el Michigan State Normal College, hoy Eastern Michigan University",
+    "Founded at Lombard College, Illinois, in 1893":
+      "Fundada en 1893 en el Lombard College, Illinois",
+    "Founded at the University of Arkansas in 1895; the largest women's fraternity":
+      "Fundada en 1895 en la University of Arkansas; la mayor fraternidad femenina",
+    "Founded at Boston University in 1888; known as Tri Delta":
+      "Fundada en 1888 en la Boston University; conocida como Tri Delta",
+    "Founded at the Lewis School in Oxford, Mississippi, in 1873":
+      "Fundada en 1873 en la Lewis School de Oxford, Misisipi",
+    "Founded at New York University Law School in 1917":
+      "Fundada en 1917 en la Facultad de Derecho de la New York University",
+    "Founded at Miami University in 1902":
+      "Fundada en 1902 en la Miami University",
+    "Founded at Syracuse University in 1874; the first to call itself a sorority":
+      "Fundada en 1874 en la Syracuse University; la primera en llamarse sorority",
+    "Founded at DePauw University in 1870; the first Greek-letter fraternity for women":
+      "Fundada en 1870 en la DePauw University; la primera fraternidad de letras griegas para mujeres",
+    "Founded at what is now Longwood University, Virginia, in 1897":
+      "Fundada en 1897 en la actual Longwood University, Virginia",
+    "Founded at Monmouth College, Illinois, in 1870":
+      "Fundada en 1870 en el Monmouth College, Illinois",
+    "Founded at Wesleyan College, Georgia, in 1852 as the Philomathean Society":
+      "Fundada en 1852 en el Wesleyan College, Georgia, como Philomathean Society",
+    "Founded at Hunter College in 1913; the first nonsectarian sorority":
+      "Fundada en 1913 en el Hunter College; la primera sororidad no confesional",
+    "Founded at Monmouth College, Illinois, in 1867 as I.C. Sorosis":
+      "Fundada en 1867 en el Monmouth College, Illinois, como I.C. Sorosis",
+    "Founded at Cornell University in 1917 by Jewish women":
+      "Fundada en 1917 en la Cornell University por mujeres judías",
+    "Founded at Colby College, Maine, in 1874":
+      "Fundada en 1874 en el Colby College, Maine",
+    "Founded at what is now Longwood University, Virginia, in 1898; known as Tri Sigma":
+      "Fundada en 1898 en la actual Longwood University, Virginia; conocida como Tri Sigma",
+    "Founded at the University of Michigan in 1912":
+      "Fundada en 1912 en la University of Michigan",
+    "Founded at what is now Longwood University, Virginia, in 1898":
+      "Fundada en 1898 en la actual Longwood University, Virginia",
+    "Founded at Howard University in 1908; a historically Black sorority of the Divine Nine":
+      "Fundada en 1908 en la Howard University; una sororidad históricamente negra de las Divine Nine",
+    "Founded at Howard University in 1913 by 22 women":
+      "Fundada en 1913 en la Howard University por 22 mujeres",
+    "Founded at Howard University in 1920; a historically Black sorority of the Divine Nine":
+      "Fundada en 1920 en la Howard University; una sororidad históricamente negra de las Divine Nine",
+    "Founded in Indianapolis in 1922 by seven teachers":
+      "Fundada en 1922 en Indianápolis por siete maestras",
+    "Founded at Kean College, New Jersey, in 1975; the first Latina sorority":
+      "Fundada en 1975 en el Kean College, Nueva Jersey; la primera sororidad latina",
+    "Founded at the University of Iowa in 1990; a multicultural sorority":
+      "Fundada en 1990 en la University of Iowa; una sororidad multicultural",
+    "Founded at the University of California, Berkeley, in 1990; an Asian American interest sorority":
+      "Fundada en 1990 en la University of California, Berkeley; una sororidad de interés asiático-estadounidense",
+    "Founded at Texas Tech University in 1987; a Latina service sorority":
+      "Fundada en 1987 en la Texas Tech University; una sororidad latina de servicio",
+    "Purple, with a red diagonal band edged in gold and a gold star on the band":
+      "Morada, con una franja diagonal roja ribeteada en oro y una estrella dorada sobre ella",
+    "Purple, with a gold cross and crescent bearing a green shield with ΛΧΑ in gold, inside a triangle of three gold stars":
+      "Morada, con una cruz y una media luna doradas que llevan un escudo verde con ΛΧΑ en oro, dentro de un triángulo de tres estrellas doradas",
+    "Three vertical stripes: blue with three white stars, white with ΦΔΘ in blue, and blue with three white stars":
+      "Tres franjas verticales: azul con tres estrellas blancas, blanca con ΦΔΘ en azul y azul con tres estrellas blancas",
+    "Three horizontal stripes of blue, white and blue, with three stars in a triangle around the Beta dragon":
+      "Tres franjas horizontales azul, blanca y azul, con tres estrellas en triángulo alrededor del dragón de Beta",
+    "A purple field with a gold center, and the letters ΔΤΔ in white, edged in purple, in the upper corner":
+      "Un campo morado con el centro dorado y las letras ΔΤΔ en blanco, ribeteadas de morado, en la esquina superior",
+    "Three equal horizontal stripes of black, white and gold, with a coiled gold serpent in the center":
+      "Tres franjas horizontales iguales, negra, blanca y dorada, con una serpiente dorada enroscada en el centro",
+    "A cherry-red field with a gray diagonal band bearing five cherry-red outlined triangles":
+      "Un campo rojo cereza con una franja diagonal gris que lleva cinco triángulos huecos rojo cereza",
+    "Light blue stripes at each side and a white center stripe with the letters ZBT in gold":
+      "Franjas celestes a cada lado y una franja central blanca con las letras ZBT en oro",
+    "Black, with the letters ΦΚΣ in the center and a skull and crossbones in the upper corner, both in gold":
+      "Negra, con las letras ΦΚΣ en el centro y una calavera con dos tibias en la esquina superior, ambas en oro",
+    "Three horizontal stripes of red, silver and red, with ΦΣΚ on the silver and the Tumbling T's in a triangle at the top left":
+      "Tres franjas horizontales roja, plateada y roja, con ΦΣΚ en la plateada y las Tumbling T's en un triángulo arriba a la izquierda",
+    "Three vertical stripes of gold, black and gold, with the coat of arms in the center and the name in gold above it":
+      "Tres franjas verticales dorada, negra y dorada, con el escudo de armas en el centro y el nombre en oro encima",
+    "Three stripes of blue, gold and crimson, with a rampant lion on the gold":
+      "Tres franjas azul, dorada y carmesí, con un león rampante sobre la dorada",
+    "A gray field with a yellow T, and the coat of arms on the T":
+      "Un campo gris con una T amarilla y el escudo de armas sobre la T",
+    "Three horizontal stripes: dark blue with ten gold stars, light blue with ΑΞΔ in gold, and dark blue with a gold quill":
+      "Tres franjas horizontales: azul oscuro con diez estrellas doradas, celeste con ΑΞΔ en oro y azul oscuro con una pluma dorada",
+    "A white pennant with the letters ΚΔ in olive green":
+      "Un banderín blanco con las letras ΚΔ en verde oliva",
+    "In turquoise blue and steel gray, with the coat of arms ringed by the words Zeta Tau Alpha":
+      "En azul turquesa y gris acero, con el escudo de armas rodeado por las palabras Zeta Tau Alpha",
+    "royal purple and old gold":
+      "púrpura real y oro viejo",
+    "garnet and old gold":
+      "granate y oro viejo",
+    "scarlet, white and emerald green":
+      "escarlata, blanco y verde esmeralda",
+    "nile green and carnation white":
+      "verde Nilo y blanco clavel",
+    "gold and blue":
+      "dorado y azul",
+    "azure blue and silver":
+      "azul celeste y plata",
+    "dark green and gold":
+      "verde oscuro y dorado",
+    "purple and gold":
+      "morado y dorado",
+    "garnet and gold":
+      "granate y dorado",
+    "azure blue and white":
+      "azul celeste y blanco",
+    "green, white and gold":
+      "verde, blanco y dorado",
+    "purple and white":
+      "morado y blanco",
+    "old gold and black":
+      "oro viejo y negro",
+    "crimson and cream":
+      "carmesí y crema",
+    "royal blue and white":
+      "azul real y blanco",
+    "charcoal brown and gilded gold":
+      "marrón carbón y oro dorado",
+    "brown and white":
+      "marrón y blanco",
+    "royal purple and white":
+      "púrpura real y blanco",
+    "brown, gold, white and red":
+      "marrón, dorado, blanco y rojo",
+    "scarlet, silver and black":
+      "escarlata, plata y negro",
+    "scarlet red and olive green":
+      "rojo escarlata y verde oliva",
+    "azure and white":
+      "azur y blanco",
+    "green and white":
+      "verde y blanco",
+    "red, buff and green":
+      "rojo, beige y verde",
+    "cardinal":
+      "rojo cardenal",
+    "bordeaux and silver":
+      "burdeos y plata",
+    "crimson, pearl white, palm green and gold":
+      "carmesí, blanco perla, verde palma y dorado",
+    "emerald green and gold":
+      "verde esmeralda y dorado",
+    "cardinal and straw":
+      "rojo cardenal y pajizo",
+    "silver, gold and cerulean blue":
+      "plata, dorado y azul cerúleo",
+    "bronze, pink and blue":
+      "bronce, rosa y azul",
+    "royal purple and pure gold":
+      "púrpura real y oro puro",
+    "rose and green":
+      "rosa y verde",
+    "pink and brown":
+      "rosa y marrón",
+    "black and gold":
+      "negro y dorado",
+    "dark blue and light blue":
+      "azul oscuro y celeste",
+    "rose and white":
+      "rosa y blanco",
+    "king blue and gold":
+      "azul rey y dorado",
+    "wine and silver blue":
+      "vino y azul plateado",
+    "café au lait and old blue":
+      "café con leche y azul antiguo",
+    "maroon and lavender":
+      "granate y lavanda",
+    "blue, gold and silver":
+      "azul, dorado y plata",
+    "salmon pink and apple green":
+      "rosa salmón y verde manzana",
+    "royal blue and gold":
+      "azul real y dorado",
+    "burgundy and gray":
+      "burdeos y gris",
+    "shocking pink and majestic purple":
+      "rosa intenso y púrpura majestuoso",
+    "pink and maroon":
+      "rosa y granate",
   },
 }
 

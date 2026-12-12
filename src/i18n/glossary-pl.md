@@ -364,6 +364,7 @@ checks that no two files translate one key differently. Reuse these:
 | doctored | podrobiona | |
 | pie (chart) | wykres kołowy | |
 | Codex: Flag Proposals; a proposal | Propozycje flag; propozycja | a numbered one: „Propozycja 4” (projekt stays Flag Studio's) |
+| Codex: Greek Life; fraternity; sorority | Bractwa studenckie; bractwo (fraternity); siostrzeństwo (sorority) | names and Greek letters stay as they are |
 | Codex entry | hasło (w Codeksie) | |
 | tile / square / piece | kafelek / pole / kawałek | |
 | My champion (Flag Bracket) | Moja ulubiona; "Your champion" → „Twoja ulubiona” | the flag is feminine |
