@@ -225,6 +225,7 @@ these:
 | doctored | gefälscht | |
 | spotted (a forgery, a lie) | entlarvt | a mistake found in Spot the Error: erkannt |
 | pie (chart) | Kreisdiagramm | |
+| Codex: Flag Proposals; a proposal | Flaggenvorschläge; Vorschlag | a numbered one: „Vorschlag 4“ (Entwurf stays Flag Studio's) |
 | Codex: Predecessor & Related States | Frühere Staaten | also the galleries' "Predecessor & former states" |
 | Codex: Territories & Dependencies | Abhängige Gebiete | |
 | Codex: Constituent Nations | Landesteile | |

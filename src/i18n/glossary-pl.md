@@ -363,6 +363,7 @@ checks that no two files translate one key differently. Reuse these:
 | rarity: Common / Rare / Legendary | Zwykła / Rzadka / Legendarna | agree with flaga (f.) |
 | doctored | podrobiona | |
 | pie (chart) | wykres kołowy | |
+| Codex: Flag Proposals; a proposal | Propozycje flag; propozycja | a numbered one: „Propozycja 4” (projekt stays Flag Studio's) |
 | Codex entry | hasło (w Codeksie) | |
 | tile / square / piece | kafelek / pole / kawałek | |
 | My champion (Flag Bracket) | Moja ulubiona; "Your champion" → „Twoja ulubiona” | the flag is feminine |

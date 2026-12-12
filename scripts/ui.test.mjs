@@ -525,8 +525,8 @@ test('Codex: section headings wrap their toggles (<h3><button aria-expanded>), n
   }
   // Every Beyond-countries section uses it: Identity (Pride, Separatist, Civic,
   // Micronations…), Cities, Signal, the galleries, Coats of arms, former state flags,
-  // Counties & Towns (test site only).
-  assert.equal(codex.match(/<SectionToggle /g)?.length, 7)
+  // Counties & Towns and Flag Proposals (test site only).
+  assert.equal(codex.match(/<SectionToggle /g)?.length, 8)
   assert.match(codex, /<h3 style=\{\{ margin: 0 \}\}>\n\s*<button\n\s*onClick=\{\(\) => toggleRegion\(region\)\}\n\s*aria-expanded=\{isExpanded\}/, 'the country regions too')
   const country = read('src/components/CodexCountry.tsx')
   assert.match(country, /<h4 style=\{\{ margin: 0 \}\}>\n\s*<button\n\s*onClick=\{onToggle\}\n\s*aria-expanded=\{open\}/, "a country's parts (PartToggle)")

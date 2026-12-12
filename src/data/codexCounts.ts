@@ -27,3 +27,8 @@ export const CODEX_COUNTS = {
  *  how many have a flag (scripts/flagmap/codex.mjs → deeperCounts; checked by
  *  scripts/flagmap.test.mjs). */
 export const LOCAL_COUNTS = { places: 164091, flags: 32496 }
+
+/** Flag Proposals (src/features.ts → FLAG_PROPOSALS_TEST; test site only, not
+ *  a flashcard deck): the proposals and the countries they're under
+ *  (data/flagProposals.ts; checked by scripts/proposals.test.mjs). */
+export const PROPOSAL_COUNTS = { proposals: 188, countries: 23 }

@@ -3,13 +3,14 @@ import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
 import { FLAGS } from '../data/flags'
 import { CAPITALS } from '../data/capitals'
-import { CODEX_COUNTS, LOCAL_COUNTS } from '../data/codexCounts'
-import { LOCAL_FLAGS_TEST } from '../features'
+import { CODEX_COUNTS, LOCAL_COUNTS, PROPOSAL_COUNTS } from '../data/codexCounts'
+import { LOCAL_FLAGS_TEST, FLAG_PROPOSALS_TEST } from '../features'
 import { IDENTITY_SECTIONS } from '../ui/sideMenu'
 import type { GRegion, GRow } from '../data/codexGalleries'
 import type { MegaFlag } from '../data/megaCodex'
 import type { CountryArms } from '../data/coatsOfArms'
 import type { FormerStateFlag, CurrentStateFlag } from '../data/formerStateFlags'
+import type { FlagProposal } from '../data/flagProposals'
 import { T, ACCENT, FONT, tint, ink } from '../ui/tokens'
 import { normName, matchNames, titleSortKey } from '../utils/pickOnEnter'
 import { commonsSource, commonsThumb } from '../utils/commons'
@@ -28,7 +29,7 @@ import { armsKind } from '../utils/whoseArms'
 import { capitalName, nameOf, localNames, typedSpellings, regionName, cityName } from '../i18n/places'
 import { megaIndex, megaSearch, foldName, MIN_QUERY } from '../utils/megaSearch'
 import type { MegaIndex } from '../utils/megaSearch'
-import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History, Shuffle, Signpost } from 'lucide-react'
+import { Search, Anchor, ChevronDown, Castle, Sun, Mountain, Landmark, MoonStar, Sailboat, Rainbow, Users, Feather, MapPin, Crown, Vote, Building2, Shield, History, Shuffle, Signpost, Lightbulb } from 'lucide-react'
 
 // The list opens on FLAGS alone. Everything else loads on demand, once: a
 // country's entry (its own chunk) when a region opens, a gallery's data when
@@ -56,7 +57,14 @@ const PEOPLES = lazyData(() => Promise.all([import('../data/codexGalleries'), im
 const EXTINCT = lazyData(() => Promise.all([import('../data/codexGalleries'), import('../data/extinctStates'), import('../data/historicalFlags'), import('../data/stateLines')])
   .then(([g, e, h, l]) => g.extinctRegions(e.EXTINCT_STATES, h.HISTORICAL_FLAGS, l)))
 const ORGS = lazyData(() => Promise.all([import('../data/codexGalleries'), import('../data/orgFlags')]).then(([g, o]) => g.orgRegions(o.ORG_FLAGS)))
-const ALL_FLAGS = lazyData(() => import('../data/megaCodex').then(m => m.ALL_FLAGS_AZ))
+// Flag Proposals (test site only: src/features.ts): its data when the section
+// opens; with the switch on, search and the Mega Codex take its flags too
+// (data/flagProposals.ts → withProposals). Off, nothing of it loads.
+const PROPOSALS_ON = FLAG_PROPOSALS_TEST()
+const PROPOSALS = lazyData(() => import('../data/flagProposals'))
+const ALL_FLAGS = PROPOSALS_ON
+  ? lazyData(() => Promise.all([import('../data/megaCodex'), PROPOSALS.load()]).then(([m, p]) => p.withProposals(m.ALL_FLAGS_AZ)))
+  : lazyData(() => import('../data/megaCodex').then(m => m.ALL_FLAGS_AZ))
 // Coats of arms (beta): the list when the section opens, an entry's detail
 // (its own chunk) when a row opens. The images are fetched by the rows.
 const ARMS = lazyData(() => import('../data/coatsOfArms').then(m => m.COATS_OF_ARMS))
@@ -382,6 +390,8 @@ export default function CodexScreen({ onBack, initialCode, embedded = false, onO
         {!isSearching && <ArmsCodexSection />}
         {/* Former U.S. state flags — flags states flew before today's */}
         {!isSearching && <FormerStateFlagsSection />}
+        {/* Flag Proposals (test site only) — national flags proposed and never adopted */}
+        {!isSearching && PROPOSALS_ON && <FlagProposalsSection />}
         {/* Ad box — dormant until a publisher ID is set in src/ads.ts */}
         {!isSearching && <AdBox slot={AD_SLOTS.codexFooter} style={{ marginTop: 24 }} />}
       </div>
@@ -867,6 +877,81 @@ function StateFlagDetail({ flag: x, current, color, title, commons, licenceUrl }
       <h4 className="geo-display font-bold text-sm" style={{ color: T.text, margin: '12px 0 4px' }}>{x.side === 'reverse' ? t('Flag of {state} (back)', { state: x.state }) : t('Flag of {state}', { state: x.state })}</h4>
       <p className="text-xs" style={{ color: T.muted, lineHeight: 1.65, margin: 0 }}>{x.note}</p>
       <SourceCredit lines={commonsLines({ commons, author: x.author, licence: x.licence, licenceUrl })} color={color} style={{ marginTop: 4 }} />
+      <RemixButton url={x.flagUrl} name={title} style={{ marginTop: 6 }} />
+    </div>
+  )
+}
+
+// ── Flag Proposals (test site only: src/features.ts) ──
+// One Codex row per country, today's flag as its bullet (Antarctica has none),
+// A–Z by the name shown, countries with a flag first; it opens to the
+// country's proposals, oldest first, each a row of its own that opens to the
+// flag large, its line, the credit and Redesign. Built from data/flagProposals.ts.
+function FlagProposalsSection() {
+  const color = T.violet
+  const [open, setOpen] = useState(useJump('proposals'))
+  const [openCountry, setOpenCountry] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const data = useData(PROPOSALS, open)
+  const countries = useMemo(() => {
+    const by = new Map<string, FlagProposal[]>()
+    for (const x of data?.FLAG_PROPOSALS ?? []) by.set(x.country, [...(by.get(x.country) ?? []), x])
+    return [...by].map(([code, list]) => {
+      const flag = FLAG_BY_CODE.get(code)
+      return { code, flag, name: flag ? nameOf(flag) : t('Antarctica'), list: [...list].sort((x, y) => x.year - y.year) }
+    }).sort((x, y) => Number(!x.flag) - Number(!y.flag) || x.name.localeCompare(y.name, lang()))
+  }, [data])
+  return (
+    <div className="mt-5" id="codex-flag-proposals" data-codex-section="proposals">
+      <SectionToggle title={t('Flag Proposals')} blurb={t('{n} flags that were proposed but never adopted', { n: num(PROPOSAL_COUNTS.proposals) })}
+        icon={Lightbulb} color={color} open={open} onToggle={() => setOpen(o => !o)} />
+      {open && !data && <p className="text-xs px-1 py-3" role="status" style={{ color: T.dim }}>{t('Loading flag proposals…')}</p>}
+      {open && data && (
+        <>
+          <p className="text-xs px-1" style={{ color: T.muted, lineHeight: 1.6, margin: '10px 0 4px' }}>
+            {t('{n} countries, A–Z. Open one for its proposals, oldest first, and what became of each.', { n: countries.length })}
+          </p>
+          {countries.map(({ code, flag, name, list }) => (
+            <CodexRow key={code} id={`codex-proposals-${code.toLowerCase()}`}
+              bullet={flag ? <FlagThumb src={flag.flagUrl} /> : <NoFlagThumb />} title={name}
+              sub={t(['{n} proposal', '{n} proposals'], { n: list.length })} color={color}
+              open={openCountry === code} onToggle={() => { setOpenCountry(c => (c === code ? null : code)); setOpenId(null) }}>
+              <Nest color={color}>
+                {list.map(x => (
+                  <CodexRow key={x.id} bullet={<FlagThumb src={galleryThumb(x.flagUrl)} />} color={color}
+                    title={proposalName(x)} sub={proposalLine(x)} mono={!(x.name && x.designer)}
+                    open={openId === x.id} onToggle={() => setOpenId(id => (id === x.id ? null : x.id))}>
+                    <ProposalDetail x={x} country={name} color={color}
+                      commons={data.commonsPage(x.file)} licenceUrl={data.licenceUrl(x.licence)} article={data.proposalArticle(x.country)} />
+                  </CodexRow>
+                ))}
+              </Nest>
+            </CodexRow>
+          ))}
+        </>
+      )}
+    </div>
+  )
+}
+
+/** A proposal's name in its row: its own name, else its designer, else its number in its set ("Proposal 4"). */
+const proposalName = (x: FlagProposal) => x.name ?? x.designer ?? (x.n ? t('Proposal {n}', { n: x.n }) : t('Unnamed proposal'))
+/** The line under it: the year, and the designer when the name isn't theirs. */
+const proposalLine = (x: FlagProposal) => (x.name && x.designer ? `${x.year} · ${x.designer}` : String(x.year))
+
+function ProposalDetail({ x, country, color, commons, licenceUrl, article }: {
+  x: FlagProposal; country: string; color: string; commons: string; licenceUrl?: string; article: string
+}) {
+  const title = t('{name}: proposed flag of {country}', { name: proposalName(x), country })
+  return (
+    <div className="carto-slide-up" role="region" aria-label={title}
+      style={{ margin: '6px 0 10px', padding: 14, borderRadius: 14, background: T.surfaceHi, border: `1px solid ${tint(color, 0.3)}` }}>
+      <div style={{ height: 140, borderRadius: 10, border: `1px solid ${T.line}`, background: T.surface, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8 }}>
+        <img src={commonsThumb(x.flagUrl, 480)} alt={title} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+          onError={e => { (e.target as HTMLImageElement).style.opacity = '0' }} />
+      </div>
+      <p className="text-xs" style={{ color: T.muted, lineHeight: 1.65, margin: '10px 0 0' }}>{t(x.note)}</p>
+      <SourceCredit lines={commonsLines({ commons, author: x.author, licence: x.licence, licenceUrl }, { article })} color={color} style={{ marginTop: 4 }} />
       <RemixButton url={x.flagUrl} name={title} style={{ marginTop: 6 }} />
     </div>
   )
