@@ -8,7 +8,7 @@ import { ALL_FLAGS_AZ } from "../data/megaCodex"
 import { T, tint } from "../ui/tokens"
 import { ChevronLeftIcon } from "./icons"
 import { t } from "../i18n"
-import { LOCAL_FLAGS_TEST } from "../features"
+import { LOCAL_FLAGS_TEST, FLAG_PROPOSALS_TEST } from "../features"
 
 interface Props { onBack: () => void }
 
@@ -59,6 +59,15 @@ export default function MegaCodexScreen({ onBack }: Props) {
       const known = new Set(ALL_FLAGS_AZ.map(f => f.url))
       const towns = all.filter(f => !known.has(f.url)).map(f => f.url)
       setUrls(u => [...u, ...towns].sort(() => Math.random() - 0.5))
+    }, () => {})
+    return () => { live = false }
+  }, [])
+  // Flag Proposals' flags too, where its switch is on (src/features.ts).
+  useEffect(() => {
+    if (!FLAG_PROPOSALS_TEST()) return
+    let live = true
+    import("../data/flagProposals").then(m => {
+      if (live) setUrls(u => [...new Set([...u, ...m.FLAG_PROPOSALS.map(x => x.flagUrl)])].sort(() => Math.random() - 0.5))
     }, () => {})
     return () => { live = false }
   }, [])

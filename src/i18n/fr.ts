@@ -404,6 +404,16 @@ const messages: Dictionary = {
   "no img": "sans image",
   "{n} states, A–Z. Open one for its earlier flags, oldest first, and when and why each changed.": "{n} États, A–Z. Ouvre-en un pour voir ses anciens drapeaux, le plus ancien d’abord, et quand et pourquoi chacun a changé.",
   "{n} earlier flags": { one: "{n} ancien drapeau", other: "{n} anciens drapeaux" },
+  // Flag Proposals (CodexScreen.tsx; test site only, src/features.ts)
+  "Flag Proposals": "Projets de drapeau",
+  "{n} flags that were proposed but never adopted": "{n} drapeaux proposés mais jamais adoptés",
+  "Loading flag proposals…": "Chargement des projets de drapeau…",
+  "{n} countries, A–Z. Open one for its proposals, oldest first, and what became of each.": "{n} pays, A–Z. Ouvre-en un pour voir ses projets, le plus ancien d’abord, et ce qu’il est advenu de chacun.",
+  "{n} proposals": { one: "{n} projet", other: "{n} projets" },
+  "Proposal {n}": "Projet {n}",
+  "Unnamed proposal": "Projet sans nom",
+  "{name}: proposed flag of {country}": "{name} : projet de drapeau, {country}",
+  "Antarctica": "Antarctique",
   // A former state's years (CodexParts → stateYears): "1113–aujourd’hui", "v. 1390", "jusqu’en 1282"
   "present": "aujourd’hui",
   "c. {year}": "v. {year}",

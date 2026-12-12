@@ -1235,6 +1235,133 @@ const part: PackPart = {
     "West African republic": "Repubblica dell’Africa occidentale",
     "West African republic, joined Liberia": "Repubblica dell’Africa occidentale, confluita in Liberia",
 
+    // ── Codex: Flag Proposals, each proposal's line (data/flagProposals.ts; CodexScreen → ProposalDetail) ──
+    "Proposed as a new flag for New Zealand before the 2015–2016 referendums":
+      "Proposta come nuova bandiera della Nuova Zelanda prima dei referendum del 2015–2016",
+    "On the longlist of 40 for New Zealand's 2015 flag referendum":
+      "Tra le 40 proposte preselezionate per il referendum sulla bandiera neozelandese del 2015",
+    "Added to New Zealand's first flag referendum in 2015 after a petition":
+      "Aggiunta al primo referendum sulla bandiera neozelandese nel 2015 dopo una petizione",
+    "One of the five designs in New Zealand's first flag referendum, in 2015":
+      "Una delle cinque proposte del primo referendum sulla bandiera neozelandese, nel 2015",
+    "Won New Zealand's first flag referendum in 2015, then lost to the current flag in 2016, 43% to 57%":
+      "Ha vinto il primo referendum sulla bandiera neozelandese nel 2015, poi ha perso contro la bandiera attuale nel 2016, 43% a 57%",
+    "Proposed for Canada before the Maple Leaf flag was adopted in 1965":
+      "Proposta per il Canada prima che nel 1965 fosse adottata la bandiera con la foglia d’acero",
+    "Won the newspaper La Presse's 1926 contest for a Canadian flag":
+      "Ha vinto il concorso del giornale La Presse del 1926 per una bandiera canadese",
+    "Won a 1963 flag contest run by the magazines Weekend and Canadian Art":
+      "Ha vinto un concorso di bandiere del 1963 delle riviste Weekend e Canadian Art",
+    "Proposed during Canada's Great Flag Debate of 1964":
+      "Proposta durante il grande dibattito canadese sulla bandiera del 1964",
+    "Prime Minister Lester B. Pearson's first choice in the Great Flag Debate of 1964":
+      "La prima scelta del primo ministro Lester B. Pearson nel grande dibattito sulla bandiera del 1964",
+    "A finalist of the parliamentary flag committee in 1964":
+      "Finalista del comitato parlamentare per la bandiera nel 1964",
+    "Today's flag with blue bars added for French Canada":
+      "La bandiera attuale con strisce blu aggiunte per il Canada francofono",
+    "From the Melbourne Herald's flag contest of 1900, before Federation":
+      "Dal concorso di bandiere del Melbourne Herald del 1900, prima della Federazione",
+    "An entry in the 1901 Federal Flag Design Competition":
+      "Una proposta del concorso federale per la bandiera del 1901",
+    "Proposed in Australia's debate over a flag without the Union Jack":
+      "Proposta nel dibattito australiano su una bandiera senza la Union Jack",
+    "A finalist in The Daily Telegraph's flag contest of 1982":
+      "Finalista del concorso di bandiere del Daily Telegraph del 1982",
+    "From The Advertiser's flag contest of 1992":
+      "Dal concorso di bandiere di The Advertiser del 1992",
+    "From A Current Affair's flag contest of 1993":
+      "Dal concorso di bandiere del programma A Current Affair del 1993",
+    "One of 23 designs shortlisted for a new Fijian flag in 2015; the change was dropped in 2016":
+      "Una delle 23 proposte selezionate per una nuova bandiera delle Figi nel 2015; il cambio è stato abbandonato nel 2016",
+    "Proposed in the dispute of 1925–1928 over South Africa's first national flag":
+      "Proposta nella disputa del 1925–1928 sulla prima bandiera nazionale del Sudafrica",
+    "A 1965 design with a springbok and a protea":
+      "Una proposta del 1965 con uno springbok e una protea",
+    "On the 1993 shortlist of the Commission on National Symbols":
+      "Nella rosa finale del 1993 della Commissione per i simboli nazionali",
+    "Rejected in February 1994, weeks before today's flag was chosen":
+      "Respinta nel febbraio 1994, poche settimane prima della scelta della bandiera attuale",
+    "Put forward by the African National Congress in 1994":
+      "Presentata dal Congresso Nazionale Africano nel 1994",
+    "Unveiled for the new Iraq in 2004, then dropped after wide criticism":
+      "Presentata per il nuovo Iraq nel 2004, poi abbandonata dopo molte critiche",
+    "Proposed in 2008, when Iraq was replacing its flag":
+      "Proposta nel 2008, quando l’Iraq stava sostituendo la sua bandiera",
+    "One of the designs weighed in 1949, when South Korea fixed the form of its flag":
+      "Una delle proposte valutate nel 1949, quando la Corea del Sud fissò la forma della sua bandiera",
+    "Sent to The Irish Times by an unnamed reader":
+      "Inviata all’Irish Times da un lettore anonimo",
+    "Sent to Éamon de Valera, adding a cross for Ireland's Christian faith":
+      "Inviata a Éamon de Valera, con una croce per la fede cristiana dell’Irlanda",
+    "Printed in The Drogheda Independent":
+      "Pubblicata sul Drogheda Independent",
+    "Designed for a communist Ireland":
+      "Pensata per un’Irlanda comunista",
+    "One of the designs drawn up in 1604 for a flag joining England and Scotland":
+      "Una delle proposte del 1604 per una bandiera che unisse Inghilterra e Scozia",
+    "Proposed in 1801 to bring Ireland into the Union Flag":
+      "Proposta nel 1801 per includere l’Irlanda nella Union Jack",
+    "A tricolour for a British republic":
+      "Un tricolore per una repubblica britannica",
+    "Proposed in 2007 to add the Welsh dragon to the Union Flag":
+      "Proposta nel 2007 per aggiungere il drago gallese alla Union Jack",
+    "Drawn up for a United Kingdom without Scotland, before the 2014 referendum":
+      "Pensata per un Regno Unito senza la Scozia, prima del referendum del 2014",
+    "Proposed during the Weimar Republic's dispute over the national flag":
+      "Proposta durante la disputa sulla bandiera nazionale della Repubblica di Weimar",
+    "Josef Wirmer's design, put forward for West Germany in 1948":
+      "La proposta di Josef Wirmer, presentata per la Germania Ovest nel 1948",
+    "Proposed in 1948 for the new West German state":
+      "Proposta nel 1948 per il nuovo Stato della Germania Ovest",
+    "Theodor Herzl's flag, described in his book The Jewish State (1896)":
+      "La bandiera di Theodor Herzl, descritta nel suo libro Lo Stato ebraico (1896)",
+    "Entered in the 1948 contest for Israel's flag":
+      "Presentata al concorso del 1948 per la bandiera di Israele",
+    "Proposed in 1814–1815, as Norway sought a flag of its own":
+      "Proposta nel 1814–1815, quando la Norvegia cercava una bandiera propria",
+    "Proposed to the Storting in 1821, when Norway chose its flag":
+      "Presentata allo Storting nel 1821, quando la Norvegia scelse la sua bandiera",
+    "A Norwegian flag without the Christian cross, proposed in 2014":
+      "Una bandiera norvegese senza la croce cristiana, proposta nel 2014",
+    "Proposed before Iceland adopted its flag in 1915":
+      "Proposta prima che l’Islanda adottasse la sua bandiera nel 1915",
+    "Independent Jamaica's first design, dropped in 1962 for looking too like Tanganyika's flag":
+      "La prima proposta per la Giamaica indipendente, scartata nel 1962 perché troppo simile alla bandiera del Tanganica",
+    "Proposed for Jamaica's independence in 1962":
+      "Proposta per l’indipendenza della Giamaica nel 1962",
+    "One of the designs offered for Bosnia and Herzegovina in 1997":
+      "Una delle proposte presentate per la Bosnia ed Erzegovina nel 1997",
+    "Put forward by High Representative Carlos Westendorp in 1997":
+      "Presentata dall’alto rappresentante Carlos Westendorp nel 1997",
+    "Entered in the 2008 contest for Kosovo's flag":
+      "Presentata al concorso del 2008 per la bandiera del Kosovo",
+    "A proposed change to the Philippine flag, never made":
+      "Una modifica proposta alla bandiera filippina, mai attuata",
+    "Sent in by the public in 1991, after independence":
+      "Inviata dal pubblico nel 1991, dopo l’indipendenza",
+    "Lost the 1995 referendum to a design based on the Soviet-era flag":
+      "Ha perso il referendum del 1995 contro una proposta basata sulla bandiera dell’era sovietica",
+    "The British colonial government's design for independent Cyprus, turned down in 1959":
+      "La proposta del governo coloniale britannico per Cipro indipendente, respinta nel 1959",
+    "For the United Cyprus Republic of the 2004 Annan Plan, which voters rejected":
+      "Per la Repubblica Unita di Cipro del Piano Annan del 2004, respinto dagli elettori",
+    "Today's design with the gold and aquamarine swapped; the Bahamas kept its own":
+      "Il disegno attuale con oro e acquamarina scambiati; le Bahamas hanno tenuto il loro",
+    "Lord Mountbatten's 1947 suggestion, with the Union Jack in the corner; India turned it down":
+      "Il suggerimento di lord Mountbatten del 1947, con la Union Jack nell’angolo; l’India lo rifiutò",
+    "Mao Zedong's first choice in 1949, dropped after criticism of its yellow stripe":
+      "La prima scelta di Mao Zedong nel 1949, scartata dopo le critiche alla sua striscia gialla",
+    "Zeng Liansong's design, the basis of China's flag":
+      "La proposta di Zeng Liansong, base della bandiera cinese",
+    "International orange to stand out on the ice, with the emblem at the hoist so a wind-frayed flag keeps it":
+      "Arancione internazionale per risaltare sul ghiaccio, con l’emblema vicino all’asta perché una bandiera sfilacciata dal vento lo conservi",
+    "A white map of the continent on blue, inspired by the Antarctic Treaty emblem":
+      "Una mappa bianca del continente su sfondo blu, ispirata all’emblema del Trattato Antartico",
+    "Navy and white, with a white peak whose shadow forms a compass arrow pointing south":
+      "Blu navy e bianco, con un picco bianco la cui ombra forma una freccia di bussola rivolta a sud",
+    "Bartram's 2024 redesign: the continent in multicolored dots, for the microplastics in Antarctica":
+      "La rielaborazione di Bartram del 2024: il continente a puntini colorati, per le microplastiche in Antartide",
   },
 }
 

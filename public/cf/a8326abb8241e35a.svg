@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   width="720" height="360" viewBox="0 0 720 360">
+  <metadata><rdf:RDF><cc:Work rdf:about="">
+    <dc:format>image/svg+xml</dc:format>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>Australian Flag Proposal (Southern Horizon)</dc:title>
+  </cc:Work></rdf:RDF></metadata>
+  <defs>
+    <path id="Star"
+       d="M 0,0 l-4.83677,15.039415 -14.773695,-5.59529 8.74295,13.158305 -13.58557,8.06168 15.73824,1.36957 -2.16789,15.648095 10.88274,-11.45163 10.88274,11.45163 -2.16789,-15.648095 15.73824,-1.36957 -13.5844,-8.06168 8.74177,-13.158305 -14.77369,5.59529 -4.83677,-15.039415 z"/>
+  </defs>
+  <rect style="fill:#00008b;stroke:none" width="720" height="360"/>
+  <g transform="translate(0,-692.36218)" style="fill:#ffffff;stroke:none">
+    <use x="473.26624" y="808.41177" xlink:href="#Star"/>
+    <use x="540.00995" y="911.78677" xlink:href="#Star"/>
+    <use x="539.73276" y="722.94745" xlink:href="#Star"/>
+    <use x="605.81252" y="776.58553" xlink:href="#Star"/>
+    <path
+       d="m 571.6105,835.47405 -3.82423,9.37271 -10.09495,0.73979 7.73158,6.53292 -2.41487,9.82924 8.60247,-5.33544 8.60131,5.33544 -2.41487,-9.82924 7.73157,-6.53292 -10.09494,-0.73979 -3.82307,-9.37271 z"/>
+    <path style="fill:#fcd116"
+       d="M 0,1052.3622 L0,917.36218 c 0,0 88.350304,-22.4324 180,-15 91.6497,7.43241 268.3503,82.5676 360,90 91.6497,7.43241 180,-15 180,-15 l 0,75 z"/>
+    <path style="fill:#006629"
+       d="m 0,1052.3622 l0,-60 c 0,0 88.758562,-30 180,-30 91.24144,0 268.75856,60 360,60 91.24144,0 180,-30 180,-30 l 0,60 z"/>
+    <path transform="translate(90,692.36218)"
+       d="m 90,30 l14.448328,44.997737 44.18903,-16.759471 -26.17226,39.351786 40.65449,24.099018 -47.0846,4.07314 6.50629,46.81046 L 90,138.3 57.458718,172.57266 63.965013,125.76221 16.880406,121.68907 57.534901,97.590054 31.36264,58.238263 75.551671,74.997738 z"/>
+  </g>
+</svg>

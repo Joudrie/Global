@@ -392,6 +392,16 @@ const messages: Dictionary = {
   "no img": "sin imagen",
   "{n} states, A–Z. Open one for its earlier flags, oldest first, and when and why each changed.": "{n} estados, A–Z. Abre uno para ver sus banderas anteriores, la más antigua primero, y cuándo y por qué cambió cada una.",
   "{n} earlier flags": { one: "{n} bandera anterior", other: "{n} banderas anteriores" },
+  // Flag Proposals (CodexScreen.tsx; test site only, src/features.ts)
+  "Flag Proposals": "Propuestas de bandera",
+  "{n} flags that were proposed but never adopted": "{n} banderas que se propusieron pero nunca se adoptaron",
+  "Loading flag proposals…": "Cargando propuestas de bandera…",
+  "{n} countries, A–Z. Open one for its proposals, oldest first, and what became of each.": "{n} países, A–Z. Abre uno para ver sus propuestas, la más antigua primero, y qué fue de cada una.",
+  "{n} proposals": { one: "{n} propuesta", other: "{n} propuestas" },
+  "Proposal {n}": "Propuesta {n}",
+  "Unnamed proposal": "Propuesta sin nombre",
+  "{name}: proposed flag of {country}": "{name}: propuesta de bandera, {country}",
+  "Antarctica": "Antártida",
   // A former state's years (CodexParts → stateYears): "1113–actualidad", "c. 1390", "hasta 1282"
   "present": "actualidad",
   "c. {year}": "c. {year}",

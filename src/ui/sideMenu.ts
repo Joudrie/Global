@@ -11,7 +11,7 @@
 import { REGISTRY } from "./registry"
 import type { Entry, TabKey } from "./registry"
 import { CODEX_COUNTS } from "../data/codexCounts"
-import { LOCAL_FLAGS_TEST } from "../features"
+import { LOCAL_FLAGS_TEST, FLAG_PROPOSALS_TEST } from "../features"
 import { msg } from "../i18n"
 import type { Favorites } from "../utils/favorites"
 
@@ -61,8 +61,9 @@ export function gameItems(): MenuItem[] {
   return REGISTRY.filter(e => e.tab === "play" && !NOT_IN_GAMES.has(e.id)).map(entryItem)
 }
 
-/** The Codex's sections, in the Codex's order (CodexScreen.tsx). */
-export function codexItems(): MenuItem[] {
+/** The Codex's sections, in the Codex's order (CodexScreen.tsx). Flag
+ *  Proposals only where its switch is on (the test site: src/features.ts). */
+export function codexItems(proposals = FLAG_PROPOSALS_TEST()): MenuItem[] {
   const identity = CODEX_COUNTS.identity.filter(([cat, n]) => n > 0 && IDENTITY_SECTIONS[cat])
   const title: Record<string, string> = {
     "Pride & LGBTQ+": msg("Pride & LGBTQ+"),
@@ -82,6 +83,7 @@ export function codexItems(): MenuItem[] {
     codexItem("signal", msg("Signal & Maritime Flags")),
     codexItem("arms", msg("Coats of Arms")),
     codexItem("formerstates", msg("Former U.S. State Flags")),
+    ...(proposals ? [codexItem("proposals", msg("Flag Proposals"))] : []),
   ]
 }
 

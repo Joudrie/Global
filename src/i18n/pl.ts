@@ -434,6 +434,16 @@ const messages: Dictionary = {
     "{n} stanów, A–Z. Otwórz jeden, by zobaczyć jego dawne flagi, od najstarszej, oraz kiedy i dlaczego każda się zmieniła.",
   ),
   "{n} earlier flags": plural("{n} dawna flaga", "{n} dawne flagi", "{n} dawnych flag"),
+  // Flag Proposals (CodexScreen.tsx; test site only, src/features.ts)
+  "Flag Proposals": "Propozycje flag",
+  "{n} flags that were proposed but never adopted": plural("{n} flaga zaproponowana, ale nigdy nieprzyjęta", "{n} flagi zaproponowane, ale nigdy nieprzyjęte", "{n} flag zaproponowanych, ale nigdy nieprzyjętych"),
+  "Loading flag proposals…": "Ładowanie propozycji flag…",
+  "{n} countries, A–Z. Open one for its proposals, oldest first, and what became of each.": plural("{n} kraj, A–Z. Otwórz go, by zobaczyć jego propozycje, od najstarszej, oraz co się z każdą stało.", "{n} kraje, A–Z. Otwórz jeden, by zobaczyć jego propozycje, od najstarszej, oraz co się z każdą stało.", "{n} krajów, A–Z. Otwórz jeden, by zobaczyć jego propozycje, od najstarszej, oraz co się z każdą stało."),
+  "{n} proposals": plural("{n} propozycja", "{n} propozycje", "{n} propozycji"),
+  "Proposal {n}": "Propozycja {n}",
+  "Unnamed proposal": "Propozycja bez nazwy",
+  "{name}: proposed flag of {country}": "{name}: propozycja flagi, {country}",
+  "Antarctica": "Antarktyda",
   // A former state's years (CodexParts → stateYears): "1113–obecnie", "ok. 1390", "do 1282"
   "present": "obecnie",
   "c. {year}": "ok. {year}",

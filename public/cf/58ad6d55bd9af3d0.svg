@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="360">
+	<rect width="600" height="360" fill="#c00"/>
+	<rect width="300" height="180" fill="#000"/>
+	<g id="stars">
+		<g id="star" transform="translate(30,45) scale(30)" fill="#fc0">
+			<g id="p">
+				<path id="t" d="M 0,-1 v 1 h .5 z" transform="rotate(18 0,-1)"/>
+				<use xlink:href="#t" transform="scale(-1,1)"/>
+			</g>
+			<use xlink:href="#p" transform="rotate(72)"/>
+			<use xlink:href="#p" transform="rotate(144)"/>
+			<use xlink:href="#p" transform="rotate(216)"/>
+			<use xlink:href="#p" transform="rotate(288)"/>
+		</g>
+		<use xlink:href="#star" x="60"/>
+		<use xlink:href="#star" x="120"/>
+		<use xlink:href="#star" x="180"/>
+		<use xlink:href="#star" x="240"/>
+	</g>
+	<use xlink:href="#stars" y="80"/>
+</svg>

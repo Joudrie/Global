@@ -325,6 +325,8 @@ const DATA_KEYS = [
   (await src('profile/demo.ts')).demoProfile(0).player.bio,
   // What each former state was, in its Codex row (data/stateLines.ts; CodexParts → stateLine)
   ...await src('data/stateLines.ts').then(m => [...Object.values(m.EXTINCT_LINES), ...Object.values(m.HISTORICAL_LINES)].map(l => l[0])),
+  // Each flag proposal's line (data/flagProposals.ts; CodexScreen → ProposalDetail)
+  ...await src('data/flagProposals.ts').then(m => m.FLAG_PROPOSALS.map(x => x.note)),
 ]
 
 test('every t("…") in a converted file has a translation in every complete language', () => {
