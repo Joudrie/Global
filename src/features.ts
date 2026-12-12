@@ -73,44 +73,41 @@ const SIDE_MENU = (() => {
 })()
 export function SIDE_MENU_TEST(): boolean { return SIDE_MENU }
 
-/** Flag Proposals, a test-site section of the Codex (after Former U.S. State
+/** Flag Proposals, a section of the Codex (after Former U.S. State
  *  Flags): national flags that were proposed and never adopted, one row per
  *  country, each opening to its proposals (data/flagProposals.ts). With it
  *  on, the Codex's search and the Mega Codex find them too (data/megaCodex.ts
- *  → withProposals), and the ☰ menu lists the section (ui/sideMenu.ts). On only
- *  in the test-site build (served under /Global/) and in dev; ?proposals=1 /
- *  ?proposals=0 force it either way. Off, globalio.app shows no change at all,
- *  the Mega Codex's count included. Read once, as the page opens. */
-export function proposalsOn(search: string, dev: boolean, base: string): boolean {
+ *  → withProposals), and the ☰ menu lists the section (ui/sideMenu.ts). On
+ *  everywhere since 2026-12-12 (Sean's OK); ?proposals=0 / ?proposals=1 still
+ *  force it either way. Read once, as the page opens. */
+export function proposalsOn(search: string, _dev?: boolean, _base?: string): boolean {
   const q = new URLSearchParams(search).get("proposals")
   if (q === "1" || q === "0") return q === "1"
-  return dev || base === "/Global/"
+  return true // live everywhere since 2026-12-12 (Sean's OK)
 }
 const FLAG_PROPOSALS = (() => {
   try {
-    return proposalsOn(window.location.search, !!import.meta.env.DEV, import.meta.env.BASE_URL)
-  } catch { return false } // no window or no Vite (the tests)
+    return proposalsOn(window.location.search)
+  } catch { return true } // no window or no Vite (the tests)
 })()
 export function FLAG_PROPOSALS_TEST(): boolean { return FLAG_PROPOSALS }
 
-/** Greek Life, a test-site section of the Codex (after Flag Proposals): the
+/** Greek Life, a section of the Codex (after Flag Proposals): the
  *  flags of American college fraternities and sororities, under two rows,
  *  Fraternities and Sororities, each opening to its organizations
  *  (data/greekLife.ts). With it on, the Codex's search finds every
  *  organization, the Mega Codex shows those with a free flag image
  *  (data/greekLife.ts → withGreekLife), and the ☰ menu lists the section
- *  (ui/sideMenu.ts). On only in the test-site build (served under /Global/)
- *  and in dev; ?greek=1 / ?greek=0 force it either way. Off, globalio.app
- *  shows no change at all, the Mega Codex's count included. Read once, as the
- *  page opens. */
-export function greekLifeOn(search: string, dev: boolean, base: string): boolean {
+ *  (ui/sideMenu.ts). On everywhere since 2026-12-12 (Sean's OK); ?greek=0 /
+ *  ?greek=1 still force it either way. Read once, as the page opens. */
+export function greekLifeOn(search: string, _dev?: boolean, _base?: string): boolean {
   const q = new URLSearchParams(search).get("greek")
   if (q === "1" || q === "0") return q === "1"
-  return dev || base === "/Global/"
+  return true // live everywhere since 2026-12-12 (Sean's OK)
 }
 const GREEK_LIFE = (() => {
   try {
-    return greekLifeOn(window.location.search, !!import.meta.env.DEV, import.meta.env.BASE_URL)
-  } catch { return false } // no window or no Vite (the tests)
+    return greekLifeOn(window.location.search)
+  } catch { return true } // no window or no Vite (the tests)
 })()
 export function GREEK_LIFE_TEST(): boolean { return GREEK_LIFE }

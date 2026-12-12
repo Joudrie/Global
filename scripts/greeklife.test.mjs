@@ -16,19 +16,17 @@ const G = await src('data/greekLife.ts')
 const { CODEX_COUNTS, GREEK_COUNTS } = await src('data/codexCounts.ts')
 const { ALL_FLAGS_AZ } = await src('data/megaCodex.ts')
 
-test('the switch: off on globalio.app, on on the test site and in dev, ?greek= forces it', () => {
-  assert.equal(F.greekLifeOn('', false, '/'), false, 'globalio.app')
-  assert.equal(F.greekLifeOn('?play=flagfusion', false, '/'), false, 'globalio.app, any link')
-  assert.equal(F.greekLifeOn('?proposals=1', false, '/'), false, "another section's switch doesn't turn it on")
+test('the switch: on everywhere since 2026-12-12, ?greek=0 turns it off', () => {
+  assert.equal(F.greekLifeOn('', false, '/'), true, 'globalio.app')
+  assert.equal(F.greekLifeOn('?play=flagfusion'), true, 'globalio.app, any link')
   assert.equal(F.greekLifeOn('', false, '/Global/'), true, 'the test site')
-  assert.equal(F.greekLifeOn('', true, '/'), true, 'dev')
-  assert.equal(F.greekLifeOn('?greek=1', false, '/'), true)
+  assert.equal(F.greekLifeOn('?greek=1'), true)
   assert.equal(F.greekLifeOn('?greek=0', false, '/Global/'), false)
   assert.equal(F.greekLifeOn('?greek=0', true, '/'), false)
-  assert.equal(F.GREEK_LIFE_TEST(), false, 'off outside a browser (and so outside the test site)')
+  assert.equal(F.GREEK_LIFE_TEST(), true, 'on outside a browser too')
 })
 
-test('off, nothing of it reaches globalio.app: the section, the menu row, search, the Mega Codex and its count', async () => {
+test('behind its switch: the section, the menu row, search, the Mega Codex and its count', async () => {
   const codex = read('src/components/CodexScreen.tsx')
   assert.match(codex, /const GREEK_ON = GREEK_LIFE_TEST\(\)/)
   assert.match(codex, /\{!isSearching && PROPOSALS_ON && <FlagProposalsSection \/>\}\n(\s*\{\/\*[^\n]*\*\/\}\n)?\s*\{!isSearching && GREEK_ON && <GreekLifeSection \/>\}/, 'right after Flag Proposals, behind the switch')
@@ -43,7 +41,7 @@ test('off, nothing of it reaches globalio.app: the section, the menu row, search
   assert.equal(CODEX_COUNTS.mega, ALL_FLAGS_AZ.length)
   assert.ok(!('greek' in CODEX_COUNTS), 'not a flashcard deck while it is test-only')
   const M = await src('ui/sideMenu.ts')
-  assert.ok(!M.codexItems().some(i => i.id === 'codex:greek'), 'no menu row off')
+  assert.ok(!M.codexItems(true, false).some(i => i.id === 'codex:greek'), 'no menu row off')
   const on = M.codexItems(true, true).map(i => i.go.section)
   assert.equal(on.at(-1), 'greek', 'last in the menu, after Flag Proposals')
   assert.equal(on.at(-2), 'proposals')

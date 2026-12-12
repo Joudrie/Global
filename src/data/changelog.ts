@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-11",
+    title: "Codex: Flag Proposals and Greek Life",
+    items: [
+      "Flag Proposals: 188 national flags that were proposed but never adopted, from 23 countries. New Zealand's silver fern finalists, Red Peak and the laser kiwi, Canada's Pearson Pennant, Fiji's 2015 shortlist, four flags for Antarctica and more, oldest first.",
+      "Greek Life: 48 fraternities and 34 sororities, each with its Greek letters and founding year. Where no free image of its flag exists yet, the row describes the flag in words or gives its colors.",
+      "Both are in the Codex search, the Mega Codex and the menu.",
+    ],
+  },
+  {
+    date: "2026-12-11",
     title: "Caliphates, sultanates and dynasties in the Codex",
     items: [
       "10 more caliphates, sultanates, dynasties and empires in Extinct & Former States: the Almohad Caliphate, the Marinid and Saadi sultanates of Morocco, the Ahmadnagar Sultanate, the Aq Qoyunlu, the Timurid Empire, the Yuan dynasty, the Caucasian Imamate, Yettishar and the Sasanian Empire.",
