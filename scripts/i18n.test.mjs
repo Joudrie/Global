@@ -257,6 +257,7 @@ const BATCH_E = [
   'src/components/MegaCodexScreen.tsx',
   'src/components/MegaFilters.tsx',             // the Mega Codex's filters (test site only, src/features.ts)
   'src/data/megaTags.ts',                       // the filters' tags: places, types, eras, design (msg())
+  'src/data/megaThemes.ts',                     // the Mega Codex's history themes, marked with msg()
   'src/components/AchievementsScreen.tsx',
   'src/components/AchievementToast.tsx',
   'src/profile/achievements.ts',
