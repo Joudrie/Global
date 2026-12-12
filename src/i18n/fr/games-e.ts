@@ -765,6 +765,7 @@ const part: PackPart = {
     "Between the wars (1919–1938)": "Entre-deux-guerres (1919–1938)",
     "World War II (1939–1945)": "Seconde Guerre mondiale (1939–1945)",
     "Cold War (1946–1991)": "Guerre froide (1946–1991)",
+    "After the Cold War (1992 on)": "Après la guerre froide (depuis 1992)",
     "Today (in use now)": "Aujourd’hui (en usage)",
   },
   // Whole screens in French. Connections and Demonyms are left out: their

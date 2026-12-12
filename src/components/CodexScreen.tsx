@@ -1370,7 +1370,7 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
         type="text"
         enterKeyHint="search"
         autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
-        placeholder={t('Search {n} flags', { n: num(all.length) })}
+        placeholder={FILTERS ? t('Search flags') : t('Search {n} flags', { n: num(all.length) })}
         aria-label={t('Search {n} flags', { n: num(all.length) })}
         value={text}
         onChange={e => setText(e.target.value)}

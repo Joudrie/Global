@@ -127,7 +127,9 @@ test('eras: every era a flag\'s years overlap; flags in use today are "Today"', 
   assert.deepEqual(T.erasOf(find('Soviet Union').years), ['interwar', 'ww2', 'cold-war'])
   assert.deepEqual(T.erasOf(find('Kazakhstan').years), ['today'])
   assert.deepEqual(T.erasOf(find('Bavaria').years), ['today'], 'a state today')
-  assert.deepEqual(T.erasOf([1000, K.PRESENT]), ['medieval', 'early-modern', '1800s', 'ww1', 'interwar', 'ww2', 'cold-war', 'today'])
+  assert.deepEqual(T.erasOf([1000, K.PRESENT]), ['medieval', 'early-modern', '1800s', 'ww1', 'interwar', 'ww2', 'cold-war', 'post-cold-war', 'today'])
+  // A flag retired since 1992 (Libya's green flag, 1977–2011) is "After the Cold War", not in no era.
+  assert.deepEqual(T.erasOf([1977, 2011]), ['cold-war', 'post-cold-war'])
   assert.deepEqual(T.erasOf(undefined), [])
   const era = TAGS.groups.find(g => g.spec.id === 'era')
   assert.equal(era.spec.startsOpen, false)

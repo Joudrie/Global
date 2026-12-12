@@ -210,8 +210,8 @@ export const TYPES: { id: MegaKind; label: string }[] = [
 
 /** The eras, each the years it spans (inclusive). A flag gets every era its
  *  years overlap (MegaFlag.years: the flag's own years where the data has
- *  them, else its state's); "Today" is a flag still in use. Years after 1991
- *  that ended before today fall in no era. */
+ *  them, else its state's); "Today" is a flag still in use; a flag retired since
+ *  1992 is "After the Cold War". */
 export const ERAS: { id: string; label: string; from: number; to: number }[] = [
   { id: "ancient", label: msg("Ancient (before 500)"), from: -99999, to: 499 },
   { id: "medieval", label: msg("Medieval (500–1500)"), from: 500, to: 1499 },
@@ -221,6 +221,7 @@ export const ERAS: { id: string; label: string; from: number; to: number }[] = [
   { id: "interwar", label: msg("Between the wars (1919–1938)"), from: 1919, to: 1938 },
   { id: "ww2", label: msg("World War II (1939–1945)"), from: 1939, to: 1945 },
   { id: "cold-war", label: msg("Cold War (1946–1991)"), from: 1946, to: 1991 },
+  { id: "post-cold-war", label: msg("After the Cold War (1992 on)"), from: 1992, to: PRESENT - 1 },
   { id: "today", label: msg("Today (in use now)"), from: PRESENT, to: PRESENT },
 ]
 /** The eras a flag's years overlap. */
