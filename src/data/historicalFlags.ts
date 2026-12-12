@@ -2238,6 +2238,103 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     flagUrl: fp("Flag_of_Green_Ukraine.svg"), relatedCode: "RU",
     note: "An attempt by Ukrainian settlers in the Russian Far East to form an autonomous state around the Amur and Pacific coast, suppressed by the Bolsheviks.",
   },
+  // Russian Civil War: the rest of Wikipedia's "Pro-independence movements in
+  // the Russian Civil War" that flew a flag of their own (checked 2026-12).
+  {
+    id: "united-baltic-duchy", name: "United Baltic Duchy", era: "1918", region: "Europe",
+    flagUrl: fp("United_Baltic_Duchy_flag.svg"), relatedCode: "LV", relatedCodes: ["EE"],
+    note: "A client state of the German Empire, proclaimed in Riga in November 1918 by Baltic German leaders to unite Courland, Livonia and Estonia. Germany lost the war days later, and its regency council was dissolved before the month was out.",
+  },
+  {
+    id: "estonian-workers-commune", name: "Estonian Workers' Commune", era: "1918–1919", region: "Europe",
+    flagUrl: fp("Flag_of_the_Estonian_Workers'_Commune_(1918-1919).svg"), relatedCode: "EE",
+    note: "A Bolshevik government that claimed Estonia during its War of Independence. Only Soviet Russia recognized it, and it collapsed as the Estonian army drove the Red Army out in 1919.",
+  },
+  {
+    id: "iskolat", name: "Iskolat", era: "1917–1918", region: "Europe",
+    flagUrl: fp("Iskolata_karogs.svg"), relatedCode: "LV",
+    note: "The executive committee of Latvia's soviets of workers, soldiers and the landless, which governed the part of Latvia held by the pro-Communist Red Latvian Riflemen until the German advance of 1918.",
+  },
+  {
+    id: "latvian-socialist-soviet-republic", name: "Latvian Socialist Soviet Republic", era: "1918–1920", region: "Europe",
+    flagUrl: fp("Flag_of_the_Latvian_Socialist_Soviet_Republic_(1918–1920).svg"), relatedCode: "LV",
+    note: "Proclaimed in December 1918 with Lenin's backing and led by Pēteris Stučka. It lost Riga in May 1919 and held on in eastern Latvia until January 1920.",
+  },
+  {
+    id: "perloja", name: "Republic of Perloja", era: "1918–1923", region: "Europe",
+    flagUrl: fp("Flag_of_the_Republic_of_Perloja.svg"), relatedCode: "LT",
+    note: "An unrecognized village republic in southern Lithuania that ran its own affairs, with its own militia, while Poland and Lithuania fought over the region. Its flag shows a bison.",
+  },
+  {
+    id: "kholodny-yar", name: "Kholodny Yar Republic", era: "1919–1922", region: "Europe",
+    flagUrl: fp("ХолоднийЯр_прапор.svg"), relatedCode: "UA",
+    note: "A partisan republic in the Kholodny Yar forest of central Ukraine, whose peasant army fought for the Ukrainian People's Republic against Whites and Bolsheviks. Its black flag reads \"Freedom for Ukraine or death\".",
+  },
+  {
+    id: "ukrainian-pr-soviets", name: "Ukrainian People's Republic of Soviets", era: "1917–1918", region: "Europe",
+    flagUrl: fp("Flag_of_Ukrainian_People's_Republic_of_the_Soviets.svg"), relatedCode: "UA",
+    note: "A Soviet republic proclaimed in Kharkiv in December 1917 as a rival to the Ukrainian People's Republic in Kyiv. It was merged into the Ukrainian Soviet Republic in 1918.",
+  },
+  {
+    id: "crimean-regional-government", name: "Crimean Regional Government", era: "1918–1919", region: "Europe",
+    flagUrl: fp("Flag_of_the_Crimean_Regional_Government.svg"), relatedCode: "UA",
+    note: "Two short-lived governments of Crimea: the first under German occupation in 1918, the second backed by the Allies until the Red Army took the peninsula in April 1919.",
+  },
+  {
+    id: "bashkurdistan", name: "Bashkurdistan", era: "1917–1919", region: "Europe",
+    flagUrl: fp("Flag_of_Bashkortostan_(1918).svg"), relatedCode: "RU",
+    note: "An autonomous Bashkir state in the southern Urals that sided with the anti-Bolshevik forces. Attacked by Soviet Russia, it collapsed in 1919 and was followed by the Bashkir Autonomous Soviet Socialist Republic.",
+  },
+  {
+    id: "urals-government", name: "Provisional Regional Government of the Urals", era: "1918", region: "Europe",
+    flagUrl: fp("Flag_of_the_Provisional_Regional_Government_of_the_Urals.svg"), relatedCode: "RU",
+    note: "An anti-Bolshevik government set up in Yekaterinburg in August 1918, ruling the Perm region and parts of its neighbors. It was abolished that October.",
+  },
+  {
+    id: "north-ingria", name: "Republic of North Ingria", era: "1919–1920", region: "Europe",
+    flagUrl: fp("Ingrian_people.svg"), relatedCode: "RU",
+    note: "A small unrecognized state of Ingrian Finns on the Karelian Isthmus, backed by Finland and returned to Soviet Russia under the 1920 Treaty of Tartu. Its flag is still the flag of the Ingrian Finns.",
+  },
+  {
+    id: "uhtua", name: "Republic of Uhtua", era: "1919–1920", region: "Europe",
+    flagUrl: fp("Flag_of_the_White_Sea_Karelia.svg"), relatedCode: "RU",
+    note: "An unrecognized state of White Sea Karelia, formed in 1919 from five districts around the village of Uhtua (today Kalevala) and hoping to join Finland. In 1920 it merged into the Karelian United Government.",
+  },
+  {
+    id: "olonets-government", name: "Olonets Government", era: "1918–1920", region: "Europe",
+    flagUrl: fp("Flag_of_Karel.svg"), relatedCode: "RU",
+    note: "A Finnish-backed government of southern Karelia, set up in 1918 during Finland's war with Soviet Russia. It went into exile in Finland in 1919 and merged into the Karelian United Government in 1920.",
+  },
+  {
+    id: "karelian-united-government", name: "Karelian United Government", era: "1920–1923", region: "Europe",
+    flagUrl: fp("Flag_of_Karel.svg"), relatedCode: "RU",
+    note: "The merger of the Republic of Uhtua and the Olonets Government, under the green flag with a black, red-edged cross still flown as the Karelian national flag.",
+  },
+  {
+    id: "republic-of-aras", name: "Republic of Aras", era: "1918–1919", region: "Europe",
+    flagUrl: fp("Flag_of_the_Republic_of_Aras.svg"), relatedCode: "AZ",
+    note: "An unrecognized state roughly matching today's Nakhchivan, declared in December 1918 with Azerbaijani and Ottoman support to keep the area from Armenia. Armenian troops ended it in June 1919.",
+  },
+  {
+    id: "baku-commune", name: "Baku Commune", era: "1918", region: "Europe",
+    flagUrl: fp("Baku_Commune.svg"), relatedCode: "AZ",
+    note: "The Bolshevik-led government of Baku under Stepan Shahumyan, overthrown in July 1918. Its leaders, the 26 Baku Commissars, were shot that September.",
+  },
+  {
+    id: "centrocaspian-dictatorship", name: "Centrocaspian Dictatorship", era: "1918", region: "Europe",
+    flagUrl: fp("Flag_of_the_Centrocaspian_Dictatorship.svg"), relatedCode: "AZ",
+    note: "The anti-Soviet government that replaced the Baku Commune in July 1918 and called in British troops against the advancing Ottoman army. Baku fell to Ottoman and Azerbaijani forces that September.",
+  },
+  {
+    id: "tungus-republic", name: "Tungus Republic", era: "1924–1925", region: "Asia & Oceania",
+    flagUrl: fp("Flag_of_Tungus_Republic.svg"), relatedCode: "RU",
+    note: "An unrecognized state set up by an Evenk (Tungus) uprising against Soviet rule around Okhotsk and eastern Yakutia. It lasted from July 1924 to May 1925.",
+  },
+  {
+    id: "basmachi", name: "Basmachi movement", era: "1916–1934", region: "Asia & Oceania",
+    flagUrl: fp("Flag_of_Turkestan.svg"), relatedCode: "UZ",
+    note: "An uprising against Russian and then Soviet rule in Central Asia, rooted in the revolt against the draft of 1916. Never one organization, it was the main armed opposition to Soviet rule in the region.",
+  },
   {
     id: "hungarian-soviet-republic", name: "Hungarian Soviet Republic", era: "1919", region: "Europe",
     flagUrl: fp("Flag_of_Hungary_(1919).svg"), relatedCode: "HU",
@@ -2436,13 +2533,14 @@ export const SAME_LOOK: string[][] = [
   ["second-mexican-empire", "maximilian-standard"],
   ["central-america", "united-provinces-central-america", "greater-republic-central-america"],
   ["kingdom-england", "kingdom-georgia", "genoa"],
-  ["ottoman", "hatay", "ottoman-egypt"],
+  ["ottoman", "hatay", "ottoman-egypt", "republic-of-aras"],
   ["luang-prabang", "kingdom-laos"],
   ["duchy-of-savoy", "smom"],
   ["principality-catalonia", "county-provence"],
   ["qajar-persia", "pahlavi-iran"],
   ["transvaal", "nieuwe-republiek"],
   ["bogd-khanate", "mongolian-pr-1924"],
+  ["olonets-government", "karelian-united-government"],
 ]
 
 const LOOK_GROUP = new Map<string, number>()
