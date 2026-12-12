@@ -17,18 +17,17 @@ const { FLAGS } = await src('data/flags.ts')
 const { CODEX_COUNTS, PROPOSAL_COUNTS } = await src('data/codexCounts.ts')
 const { ALL_FLAGS_AZ } = await src('data/megaCodex.ts')
 
-test('the switch: off on globalio.app, on on the test site and in dev, ?proposals= forces it', () => {
-  assert.equal(F.proposalsOn('', false, '/'), false, 'globalio.app')
-  assert.equal(F.proposalsOn('?play=flagfusion', false, '/'), false, 'globalio.app, any link')
+test('the switch: on everywhere since 2026-12-12, ?proposals=0 turns it off', () => {
+  assert.equal(F.proposalsOn('', false, '/'), true, 'globalio.app')
+  assert.equal(F.proposalsOn('?play=flagfusion'), true, 'globalio.app, any link')
   assert.equal(F.proposalsOn('', false, '/Global/'), true, 'the test site')
-  assert.equal(F.proposalsOn('', true, '/'), true, 'dev')
-  assert.equal(F.proposalsOn('?proposals=1', false, '/'), true)
+  assert.equal(F.proposalsOn('?proposals=1'), true)
   assert.equal(F.proposalsOn('?proposals=0', false, '/Global/'), false)
   assert.equal(F.proposalsOn('?proposals=0', true, '/'), false)
-  assert.equal(F.FLAG_PROPOSALS_TEST(), false, 'off outside a browser (and so outside the test site)')
+  assert.equal(F.FLAG_PROPOSALS_TEST(), true, 'on outside a browser too')
 })
 
-test('off, nothing of it reaches globalio.app: the section, the menu row, the Mega Codex and its count', async () => {
+test('behind its switch: the section, the menu row, the Mega Codex and its count', async () => {
   const codex = read('src/components/CodexScreen.tsx')
   assert.match(codex, /const PROPOSALS_ON = FLAG_PROPOSALS_TEST\(\)/)
   assert.match(codex, /\{!isSearching && <FormerStateFlagsSection \/>\}\n(\s*\{\/\*[^\n]*\*\/\}\n)?\s*\{!isSearching && PROPOSALS_ON && <FlagProposalsSection \/>\}/, 'right after Former U.S. State Flags, behind the switch')
@@ -42,8 +41,8 @@ test('off, nothing of it reaches globalio.app: the section, the menu row, the Me
   assert.equal(CODEX_COUNTS.mega, ALL_FLAGS_AZ.length)
   assert.ok(!('proposals' in CODEX_COUNTS), 'not a flashcard deck while it is test-only')
   const M = await src('ui/sideMenu.ts')
-  assert.ok(!M.codexItems().some(i => i.id === 'codex:proposals'), 'no menu row off')
-  const on = M.codexItems(true).map(i => i.go.section)
+  assert.ok(!M.codexItems(false, false).some(i => i.id === 'codex:proposals'), 'no menu row off')
+  const on = M.codexItems(true, false).map(i => i.go.section)
   assert.equal(on.at(-1), 'proposals', 'last in the menu, after Former U.S. State Flags')
   assert.equal(on.at(-2), 'formerstates')
   assert.ok(codex.includes("useState(useJump('proposals'))") && codex.includes('data-codex-section="proposals"'), 'the menu can open and scroll to it')

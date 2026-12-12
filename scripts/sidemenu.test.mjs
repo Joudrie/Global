@@ -58,7 +58,7 @@ test('Games: every game on Play, in its order, with Flag Map, Flag Identifier, F
 test('Codex: its sections in its order, each one CodexScreen can open', () => {
   const ids = M.codexItems().map(i => i.go.section)
   assert.deepEqual(ids, ['countries', 'mega', 'peoples', 'pride', 'separatist', 'civic', 'micronations', 'extinct', 'towns',
-    'cities', 'orgs', 'signal', 'arms', 'formerstates'])
+    'cities', 'orgs', 'signal', 'arms', 'formerstates', 'proposals', 'greek'])
   const codex = read('src/components/CodexScreen.tsx')
   // A section opens on its own (useJump), or by its id passed to the shared
   // section (Peoples, Extinct, Organizations, the Identity ones, Micronations).
