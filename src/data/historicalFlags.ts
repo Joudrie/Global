@@ -2525,7 +2525,7 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     id: "almohad-caliphate", name: "Almohad Caliphate", era: "1121–1269", region: "Africa & Middle East",
     flagUrl: fp("White_flag_3_to_2.svg"), relatedCode: "MA", relatedCodes: ["DZ", "TN", "ES"],
     aka: ["Almohads", "Almohad dynasty", "Almohad Empire", "Muwahhids"],
-    note: "A Berber reform movement from the Atlas Mountains that ruled the Maghreb and al-Andalus from Marrakesh. Its banners were white, for its 'purity of purpose', and bore verses from the Quran; shown here as a plain white field.",
+    note: "A Berber reform movement from the Atlas Mountains that ruled the Maghreb and al-Andalus from Marrakesh. Its banners were white, for its 'purity of purpose', and bore verses from the Quran; shown here as a plain white field. The red flag with a black-and-white checkerboard often shown for the Almohads online is really a 14th-century atlas's flag for Marrakesh.",
   },
   {
     id: "marinid-sultanate", name: "Marinid Sultanate", era: "1244–1465", region: "Africa & Middle East",
