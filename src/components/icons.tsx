@@ -40,6 +40,7 @@ const MAP: Record<string, LucideIcon> = {
   worldcup: Trophy, connections: Grid2x2, mail: Mail,
   flagstudio: PenTool, prideroulette: Rainbow, uscityflags: Building, intro: RotateCcw, atlas: Hourglass,
   abroad: Plane, citiesabroad: Luggage, countriesabroad: Plane, nativenames: House, demonyms: IdCard, spoken: PieChart, whosearms: Shield, flaggrid: Grid3x3, flagfusion: Combine, flagidentifier: Binoculars, flagmap: Map, explore: Compass, flagnews: Newspaper,
+  postermaker: LayoutGrid,
   // semantic names for result headers, buttons and labels (instead of emoji)
   trophy: Trophy, award: Award, target: Target, compass: Compass, flame: Flame, crown: Crown,
   check: Check, moon: Moon, bucket: PaintBucket,

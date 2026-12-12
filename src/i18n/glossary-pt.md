@@ -389,6 +389,21 @@ checks that no two files translate one key differently. Reuse these:
 | Saltire, Canton, Hoist triangle, Quartered, Disc, Bordered | Cruz de Santo André, Cantão, Triângulo junto ao mastro, Esquartelada, Disco, Com borda |
 | Nordic cross, Diagonal split | Cruz nórdica, Dividida na diagonal |
 
+### Poster Maker (test site only)
+
+Its strings are in `pt/posters.ts`. The message for a flag we don't print is Sean's own: keep its tone (plain, no hedging) and its apology.
+
+| English | Portuguese |
+| --- | --- |
+| Poster Maker (the tool) | Criador de pôsteres |
+| poster | pôster (m.) |
+| tile (a flag's box on the poster) | espaço |
+| True proportions / All 3:2 | Proporções reais / Todas 3:2 |
+| Cropped / Whole flag | Recortada / Bandeira inteira |
+| Portrait / Landscape | Retrato / Paisagem |
+| Image credits | Créditos das imagens |
+| We don't print this flag … | Não imprimimos esta bandeira … (“Desculpe o transtorno”) |
+
 ## Sentences with a country in them
 
 Unlike Spanish, most Portuguese country names take an article, and it's

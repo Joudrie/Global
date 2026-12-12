@@ -271,7 +271,15 @@ const BATCH_E = [
   'src/utils/supporterNav.ts',                  // nothing shown
 ]
 
-const ALL_CONVERTED = [...CONVERTED, ...BATCH_A, ...BATCH_B, ...BATCH_C, ...BATCH_D, ...BATCH_E]
+// Poster Maker (src/i18n/de/posters.ts; test site only, src/features.ts)
+const BATCH_POSTERS = [
+  'src/components/PosterMakerScreen.tsx',
+  'src/components/PosterPicker.tsx',
+  'src/data/posterPresets.ts',                  // the presets' names, marked with msg()
+  'src/utils/posterLayout.ts',                  // the backgrounds' names
+]
+
+const ALL_CONVERTED = [...CONVERTED, ...BATCH_A, ...BATCH_B, ...BATCH_C, ...BATCH_D, ...BATCH_E, ...BATCH_POSTERS]
 
 // ── Reading the keys out of the source ─────────────────────────────────────
 
@@ -290,6 +298,8 @@ export function keysIn(source) {
 // Keys that reach t() from data rather than a literal: each needs German too.
 const DATA_KEYS = [
   ...new Set(REGISTRY.flatMap(e => [e.title, e.subtitle, e.group])),
+  // Poster Maker's entry, kept out of REGISTRY while its switch is off (src/features.ts)
+  ...[(await src('ui/registry.ts')).POSTER_MAKER_ENTRY].flatMap(e => [e.title, e.subtitle]),
   'Europe', 'Africa', 'Asia', 'Americas', 'Middle East', 'Oceania', 'Mid-East', 'World',
   // Flag Gacha's sets (utils/gacha.ts, data/gachaAlbums.ts), on Today's ritual card
   'US states', 'Canadian provinces and territories', 'Mexican states', 'Brazilian states', 'German states',

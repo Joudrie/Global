@@ -2,7 +2,7 @@ import type { AppState } from "../utils/storage"
 import { FLAGS } from "../data/flags"
 import { shuffleWithSeed } from "../utils/prng"
 import type { AccentKey } from "./tokens"
-import { CONNECTIONS_ENABLED, FLAGLE_ENABLED } from "../features"
+import { CONNECTIONS_ENABLED, FLAGLE_ENABLED, POSTER_MAKER_TEST } from "../features"
 
 export type TabKey = "today" | "play" | "codex" | "you"
 export type Size = "module" | "tile"
@@ -42,6 +42,11 @@ const subProgress = (s: AppState) => ({ done: s.learnedSubs.length, total: SUB_F
 // Sandbox included), in no search, View all, favourites or recommendations,
 // ?play= opens Today, and the content site builds no /play/ page for it.
 export const CONNECTIONS_ENTRY: Entry = { id: "connections", title: "Connections", subtitle: "Beta · four groups of four countries", icon: "🧩", tab: "play", group: "Beta Sandbox", size: "tile", accent: "today", sandbox: true }
+// Poster Maker: pick flags and lay them out as a poster to print
+// (components/PosterMakerScreen.tsx). A tool, beside Flag Studio. Test site
+// only (src/features.ts → POSTER_MAKER_TEST): off, it's in no list and
+// ?play=postermaker opens Today.
+export const POSTER_MAKER_ENTRY: Entry = { id: "postermaker", title: "Poster Maker", subtitle: "Flags, laid out to print", icon: "postermaker", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true }
 export const FLAGLE_ENTRY: Entry = { id: "flagle", title: "Flagle", subtitle: "Daily flag Wordle · 6 guesses", icon: "🟩", tab: "play", group: "Beta Sandbox", size: "tile", accent: "play", sandbox: true }
 /** Games switched off in src/features.ts: kept (page words, guide, card,
  *  achievements, saved progress), but not shown. */
@@ -91,6 +96,7 @@ export const REGISTRY: Entry[] = [
   // (components/FlagMapScreen.tsx). Not a game, so a tool.
   { id: "flagmap", title: "Flag Map", subtitle: "Flags glued to the map", icon: "🗺️", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true },
   { id: "flagstudio", title: "Flag Studio", subtitle: "Make your own flag", icon: "🎨", tab: "play", group: "One Glance", size: "tile", accent: "play", featured: true },
+  ...(POSTER_MAKER_TEST() ? [POSTER_MAKER_ENTRY] : []),
   { id: "flagidentifier", title: "Flag Identifier", subtitle: "Describe a flag, find it", icon: "🔎", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true },
   // Explore: flags players made in Flag Studio and posted, one a week each,
   // with likes (components/ExploreScreen.tsx). Not a game, so a tool.

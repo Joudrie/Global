@@ -131,3 +131,22 @@ const MEGA_FILTERS = (() => {
   } catch { return false } // no window or no Vite (the tests)
 })()
 export function MEGA_FILTERS_TEST(): boolean { return MEGA_FILTERS }
+
+/** Poster Maker (components/PosterMakerScreen.tsx): pick flags (a preset, or
+ *  any of the Mega Codex's), lay them out and download the poster at print
+ *  size (PNG and PDF). A tool, on Play beside Flag Studio and in the ☰ menu's
+ *  More next to it (ui/registry.ts → POSTER_MAKER_ENTRY, ui/sideMenu.ts).
+ *  Test site only: on where the build is the test site's (BASE_URL /Global/)
+ *  and in dev; ?posters=1 / ?posters=0 force it either way. On globalio.app
+ *  nothing changes. Read once, as the page opens. */
+export function posterMakerOn(search: string, dev?: boolean, base?: string): boolean {
+  const q = new URLSearchParams(search).get("posters")
+  if (q === "1" || q === "0") return q === "1"
+  return !!dev || base === "/Global/"
+}
+const POSTER_MAKER = (() => {
+  try {
+    return posterMakerOn(window.location.search, !!import.meta.env.DEV, import.meta.env.BASE_URL)
+  } catch { return false } // no window or no Vite (the tests)
+})()
+export function POSTER_MAKER_TEST(): boolean { return POSTER_MAKER }
