@@ -9,7 +9,7 @@ import {
   Building2, Signpost, FolderTree, Scale,
   ChevronDown, ChevronLeft, Check, FlaskConical, Shuffle, Heart, TrendingUp, Pencil, Mail,
   Pipette, Grid2x2, PenTool, Rainbow, Building, RotateCcw, Hourglass, Luggage, Plane, House, Combine, Binoculars, IdCard,
-  Download, Pin, Link2, Lock, X, Plus, Share2, ChevronRight, PaintBucket, Feather, PieChart, Shield, Newspaper, Grid3x3,
+  Download, Pin, Link2, Lock, X, Plus, Share2, ChevronRight, PaintBucket, Feather, PieChart, Shield, Newspaper, Grid3x3, SlidersHorizontal,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
@@ -51,6 +51,8 @@ const MAP: Record<string, LucideIcon> = {
   // profiles
   download: Download, pushpin: Pin, link: Link2, lock: Lock, close: X, edit: Pencil,
   plus: Plus, share: Share2, history: History, chevronright: ChevronRight, chevrondown: ChevronDown,
+  // the Mega Codex's Filters button (CodexScreen.tsx → MegaCodexWall)
+  filters: SlidersHorizontal,
   // the universal "A文" language sign: the language picker (src/components/LanguagePicker.tsx)
   translate: Languages,
 }

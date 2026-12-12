@@ -323,6 +323,11 @@ checks that no two files translate one key differently. Reuse these:
 
 | English | Polish | Note |
 | --- | --- | --- |
+| Filters (Mega Codex) | Filtry |  |
+| Era (a filter group) | Epoka |  |
+| Theme (a filter group) | Motyw |  |
+| Design (a filter group) | Wygląd | Its parts: Układ, Symbole, Kolory |
+| Tricolor | Trójkolorowa |  |
 | Best (a best score) | rekord | "Best {n}" → „Rekord: {n}”; "New best" → „Nowy rekord!” |
 | Best streak | Najlepsza seria | |
 | Best scores | Najlepsze wyniki | |

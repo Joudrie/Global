@@ -6,7 +6,7 @@
 // letters the wall shows. Measured on the 37,581 flags in Chrome: about 0.3–1.7 ms
 // a search (2–10 ms with the CPU slowed 4–6x, as on a phone); 100 ms to build
 // the index (350 ms slowed 4x), once, when the field is first touched.
-import { normName } from "./pickOnEnter"
+import { normName, titleSortKey } from "./pickOnEnter"
 
 /** Letters that Unicode doesn't split into a base letter and an accent
  *  (normName would drop them): Łódź is "lodz", Øresund "oresund". */
@@ -52,11 +52,17 @@ export interface MegaIndex<F> {
   placeAt: Int32Array
   /** Per flag: its place's number, or -1. */
   placeOf: Int32Array
+  /** Per flag: where it is in the list given to megaIndex. */
+  from: Int32Array
+  /** Per flag: its kind's rank, 0 first (data/megaKinds.ts → rankOf),
+   *  when the index ranks by kind (the Mega Codex's filters switch, src/features.ts). */
+  tier?: Int8Array
 }
 
 /** Folds every flag's names once. `others` gives a flag's other names: its
- *  name in the player's language, where the app has one. */
-export function megaIndex<F extends Searchable>(list: readonly F[], others?: (f: F) => string[]): MegaIndex<F> {
+ *  name in the player's language, where the app has one. `tier`, given, ranks
+ *  results by it first (0, 1, 2, …; under 16), then as below. */
+export function megaIndex<F extends Searchable>(list: readonly F[], others?: (f: F) => string[], tier?: (f: F) => number): MegaIndex<F> {
   // A county's towns share their place: fold it once.
   const folded = new Map<string, string>()
   const place = (where: string) => {
@@ -64,12 +70,12 @@ export function megaIndex<F extends Searchable>(list: readonly F[], others?: (f:
     if (p === undefined) folded.set(where, (p = foldName(where)))
     return p
   }
-  const keyed = list.map(f => {
+  const keyed = list.map((f, at) => {
     const title = foldName(f.title)
     const extra = others ? others(f).map(foldName).filter(n => n && n !== title) : []
     // Folding drops leading quotes and dashes, as the wall's A–Z does
     // (titleSortKey): the title folded is its A–Z key.
-    return { f, key: title, names: extra.length ? "|" + [title, ...new Set(extra)].join("|") : "|" + title, place: f.where ? place(f.where) : "" }
+    return { f, at, key: title, names: extra.length ? "|" + [title, ...new Set(extra)].join("|") : "|" + title, place: f.where ? place(f.where) : "" }
   })
   keyed.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
   const joined = (parts: string[]) => {
@@ -87,7 +93,10 @@ export function megaIndex<F extends Searchable>(list: readonly F[], others?: (f:
     return i
   })
   const names = joined(keyed.map(k => k.names)), places = joined([...placeNumber.keys()].map(p => "|" + p))
-  return { items: keyed.map(k => k.f), names: names.text, nameAt: names.at, places: places.text, placeAt: places.at, placeOf }
+  return {
+    items: keyed.map(k => k.f), names: names.text, nameAt: names.at, places: places.text, placeAt: places.at, placeOf,
+    from: Int32Array.from(keyed, k => k.at), ...(tier ? { tier: Int8Array.from(keyed, k => tier(k.f)) } : {}),
+  }
 }
 
 /** Each flag's best group in the last search (-1: no match), and which places
@@ -98,10 +107,12 @@ let placeHit = new Uint8Array(0)
 /**
  * The flags matching `q` (already folded with foldName), best first: names
  * that start with it, then names with a word that starts with it, then names
- * that have it anywhere, then flags whose place has it; each group A–Z. At
- * most `max`; `total` counts them all.
+ * that have it anywhere, then flags whose place has it; each group A–Z. An
+ * index with tiers ranks by tier first, then so. At most `max`; `total`
+ * counts them all. `accept`, given, keeps only the flags it accepts (by their
+ * place in the list given to megaIndex): the Mega Codex's filters.
  */
-export function megaSearch<F>(index: MegaIndex<F>, q: string, max = MAX_RESULTS): { hits: F[]; total: number } {
+export function megaSearch<F>(index: MegaIndex<F>, q: string, max = MAX_RESULTS, accept?: (at: number) => boolean): { hits: F[]; total: number } {
   if (q.length < MIN_QUERY) return { hits: [], total: 0 }
   const { items, names, nameAt, places, placeAt, placeOf } = index
   const n = items.length, m = placeAt.length - 1
@@ -121,7 +132,8 @@ export function megaSearch<F>(index: MegaIndex<F>, q: string, max = MAX_RESULTS)
     while (placeAt[k + 1] <= pos) k++
     placeHit[k] = 1
   }
-  const groups: F[][] = [[], [], [], []]
+  const { tier, from } = index
+  const groups: F[][] = Array.from({ length: tier ? 4 * 16 : 4 }, () => [])
   let total = 0
   for (let i = 0; i < n; i++) {
     let g = best[i]
@@ -129,8 +141,20 @@ export function megaSearch<F>(index: MegaIndex<F>, q: string, max = MAX_RESULTS)
       if (placeOf[i] < 0 || !placeHit[placeOf[i]]) continue
       g = 3
     }
+    if (accept && !accept(from[i])) continue
+    if (tier) g += 4 * tier[i]
     total++
     if (groups[g].length < max) groups[g].push(items[i])
   }
   return { hits: groups.flat().slice(0, max), total }
+}
+
+/** The Mega Codex's A–Z bar (test site only, src/features.ts): "#" for a
+ *  digit or another alphabet, then A–Z, in every language. */
+export const MEGA_LETTERS = ["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+/** The letter a name files under in the bar: its first letter without its
+ *  accent (É → E, Ł → L, Ø → O), leading quotes and dashes skipped; else "#". */
+export function letterOf(title: string): string {
+  const c = foldName(titleSortKey(title).slice(0, 2)).charAt(0).toUpperCase()
+  return c >= "A" && c <= "Z" ? c : "#"
 }

@@ -278,6 +278,11 @@ checks that no two files translate one key differently. Reuse these:
 
 | English | Portuguese | Note |
 | --- | --- | --- |
+| Filters (Mega Codex) | Filtros |  |
+| Era (a filter group) | Época |  |
+| Theme (a filter group) | Tema |  |
+| Design (a filter group) | Design | Its parts: Composição, Símbolos, Cores |
+| Tricolor | Tricolor |  |
 | Best (a best score) | recorde | "Best {n}" → “Recorde: {n}”; "New best" → “Novo recorde!” |
 | Best streak | Melhor sequência | |
 | Best scores | Melhores resultados | |
