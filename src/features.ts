@@ -72,3 +72,23 @@ const SIDE_MENU = (() => {
   } catch { return true } // no window or no Vite (the tests)
 })()
 export function SIDE_MENU_TEST(): boolean { return SIDE_MENU }
+
+/** Flag Proposals, a test-site section of the Codex (after Former U.S. State
+ *  Flags): national flags that were proposed and never adopted, one row per
+ *  country, each opening to its proposals (data/flagProposals.ts). With it
+ *  on, the Codex's search and the Mega Codex find them too (data/megaCodex.ts
+ *  → withProposals), and the ☰ menu lists the section (ui/sideMenu.ts). On only
+ *  in the test-site build (served under /Global/) and in dev; ?proposals=1 /
+ *  ?proposals=0 force it either way. Off, globalio.app shows no change at all,
+ *  the Mega Codex's count included. Read once, as the page opens. */
+export function proposalsOn(search: string, dev: boolean, base: string): boolean {
+  const q = new URLSearchParams(search).get("proposals")
+  if (q === "1" || q === "0") return q === "1"
+  return dev || base === "/Global/"
+}
+const FLAG_PROPOSALS = (() => {
+  try {
+    return proposalsOn(window.location.search, !!import.meta.env.DEV, import.meta.env.BASE_URL)
+  } catch { return false } // no window or no Vite (the tests)
+})()
+export function FLAG_PROPOSALS_TEST(): boolean { return FLAG_PROPOSALS }
