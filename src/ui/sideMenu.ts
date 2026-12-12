@@ -42,8 +42,8 @@ export const IDENTITY_SECTIONS: Record<string, string> = {
   "Civic & Ideological": "civic",
 }
 
-/** Flag Map and Flag Identifier (a tool, not a game) lead the menu; Flag
- *  Studio, Poster Maker (where it's on: src/features.ts) and Explore are with the other pages. */
+/** Flag Map, Flag Identifier and Poster Maker (tools, not games) lead the
+ *  menu; Flag Studio and Explore are with the other pages. */
 const NOT_IN_GAMES = new Set(["flagmap", "flagidentifier", "flagstudio", "postermaker", "explore"])
 
 const entry = (id: string): Entry | undefined => REGISTRY.find(e => e.id === id)
@@ -60,6 +60,13 @@ export function flagMapItem(): MenuItem | null {
  *  rather than under Games (Sean, 2026-12). */
 export function identifierItem(): MenuItem | null {
   const e = entry("flagidentifier")
+  return e ? entryItem(e) : null
+}
+
+/** Poster Maker, right under Flag Identifier: a tool too (Sean, 2026-12);
+ *  only where it's on (src/features.ts). */
+export function posterItem(): MenuItem | null {
+  const e = entry("postermaker")
   return e ? entryItem(e) : null
 }
 
@@ -97,10 +104,9 @@ export function codexItems(proposals = FLAG_PROPOSALS_TEST(), greek = GREEK_LIFE
   ]
 }
 
-/** The other places to go: the daily, Flag Studio, Poster Maker (where it's
- *  on), Explore, Flag Gacha, You and its Collection pages, and Settings. */
+/** The other places to go: the daily, Flag Studio, Explore, Flag Gacha, You and its Collection pages, and Settings. */
 export function pageItems(): MenuItem[] {
-  const entries = ["flagstudio", "postermaker", "explore", "gacha"].map(entry).filter((e): e is Entry => !!e).map(entryItem)
+  const entries = ["flagstudio", "explore", "gacha"].map(entry).filter((e): e is Entry => !!e).map(entryItem)
   const collection = ["progressmap", "substats"].map(entry).filter((e): e is Entry => !!e).map(entryItem)
   return [
     { id: "page:daily", title: msg("Daily Game"), icon: "flame", go: { kind: "daily" } },
@@ -113,7 +119,7 @@ export function pageItems(): MenuItem[] {
 
 /** Every row the menu has, once each. */
 export function allMenuItems(): MenuItem[] {
-  const tools = [flagMapItem(), identifierItem()].filter((i): i is MenuItem => !!i)
+  const tools = [flagMapItem(), identifierItem(), posterItem()].filter((i): i is MenuItem => !!i)
   return [...tools, ...gameItems(), ...codexItems(), ...pageItems()]
 }
 

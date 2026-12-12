@@ -46,6 +46,9 @@ test('Games: every game on Play, in its order, with Flag Map, Flag Identifier, F
   // Flag Identifier is a tool: its own row under Flag Map, not under Games.
   assert.equal(M.identifierItem().id, 'flagidentifier')
   assert.ok(!games.includes('flagidentifier'))
+  // Poster Maker too (where it's on): its own row under Flag Identifier, not in More.
+  const poster = M.posterItem()
+  if (poster) { assert.equal(poster.id, 'postermaker'); assert.ok(!games.includes('postermaker')); assert.ok(!M.pageItems().some(i => i.id === 'postermaker')) }
   const pages = M.pageItems().map(i => i.id)
   for (const id of ['flagstudio', 'explore', 'gacha', 'page:daily', 'page:you', 'page:settings']) assert.ok(pages.includes(id), id)
   // Every row once.
