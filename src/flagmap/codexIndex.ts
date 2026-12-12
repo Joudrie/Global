@@ -13,6 +13,8 @@ import { lang, t } from "../i18n"
 import type { MegaFlag } from "../data/megaCodex"
 import { normName } from "../utils/pickOnEnter"
 import { levelUrl, flagUrl } from "./dataUrl"
+import { PRESENT } from "../data/megaKinds"
+import { TOWN_ROOTS } from "../data/megaPlaces"
 
 const COMMONS_PAGE = "https://commons.wikimedia.org/wiki/"
 const url = (file: string) => `${import.meta.env.BASE_URL}flagmap/${file}`
@@ -181,14 +183,18 @@ export function withTownFlags(all: MegaFlag[], tree: TownTree, base: string): Me
   const titles = new Set(all.map(f => f.title.toLowerCase()))
   const out = [...all]
   for (const li of tree.deep) {
-    const { trail } = tree.above(li)
+    const { trail, path } = tree.above(li)
+    // The country it's in, for the Mega Codex's filters (data/megaTags.ts).
+    const root = TOWN_ROOTS[path[0]]
+    const place = { cc: [root?.cc ?? path[0].toUpperCase()], ...(root?.at ? { at: root.at } : {}) }
     for (const p of tree.places[li]) {
       if (!p.flag || urls.has(p.flag)) continue
       const title = [p.name, `${p.name} (${trail[0]})`, `${p.name} (${trail.join(", ")})`].find(x => !titles.has(x.toLowerCase()))
       if (!title) continue
       urls.add(p.flag)
       titles.add(title.toLowerCase())
-      out.push({ title, url: flagUrl(p.flag, tree.rows[li][0], base), fact: t("A local flag from {place}.", { place: trail.join(", ") }), where: trail.join(", ") })
+      out.push({ title, url: flagUrl(p.flag, tree.rows[li][0], base), fact: t("A local flag from {place}.", { place: trail.join(", ") }), where: trail.join(", "),
+        key: `town:${tree.rows[li][0]}:${p.id}`, kind: "town", ...place, years: [PRESENT, PRESENT] })
     }
   }
   return out

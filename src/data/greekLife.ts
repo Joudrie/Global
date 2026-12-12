@@ -1,3 +1,4 @@
+import { PRESENT } from "./megaKinds"
 import { fp } from "./flagUrl"
 import type { MegaFlag } from "./megaCodex"
 
@@ -272,7 +273,8 @@ function greekFact(x: GreekOrg): string {
 
 /** The organizations with a free flag image, as Mega Codex flags. */
 export function greekMegaFlags(list: GreekOrg[] = GREEK_ORGS): MegaFlag[] {
-  return greekOrder(list).filter(x => x.flagUrl).map(x => ({ title: greekTitle(x), url: x.flagUrl!, fact: greekFact(x), where: "United States" }))
+  return greekOrder(list).filter(x => x.flagUrl).map(x => ({ title: greekTitle(x), url: x.flagUrl!, fact: greekFact(x), where: "United States",
+    key: `greek:${x.id}`, kind: "greek" as const, cc: ["US"], years: [PRESENT, PRESENT] as [number, number] }))
 }
 
 /** The Mega Codex's flags with Greek Life's added (on the test site: src/features.ts). */

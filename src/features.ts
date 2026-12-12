@@ -111,3 +111,23 @@ const GREEK_LIFE = (() => {
   } catch { return true } // no window or no Vite (the tests)
 })()
 export function GREEK_LIFE_TEST(): boolean { return GREEK_LIFE }
+
+/** The Mega Codex's filters (components/MegaFilters.tsx, data/megaTags.ts):
+ *  a Filters button beside its search opens a page of tag sections
+ *  (Continent, Region, Country, Type, Era, Design), applied as chips under
+ *  the search; the search and the filtered results rank by kind first
+ *  (data/megaKinds.ts → KIND_TIER); and an A–Z letter bar above the search
+ *  jumps through the wall. Test site only: on where the build is the test
+ *  site's (BASE_URL /Global/) and in dev; ?filters=1 / ?filters=0 force it
+ *  either way. On globalio.app nothing changes. Read once, as the page opens. */
+export function megaFiltersOn(search: string, dev?: boolean, base?: string): boolean {
+  const q = new URLSearchParams(search).get("filters")
+  if (q === "1" || q === "0") return q === "1"
+  return !!dev || base === "/Global/"
+}
+const MEGA_FILTERS = (() => {
+  try {
+    return megaFiltersOn(window.location.search, !!import.meta.env.DEV, import.meta.env.BASE_URL)
+  } catch { return false } // no window or no Vite (the tests)
+})()
+export function MEGA_FILTERS_TEST(): boolean { return MEGA_FILTERS }

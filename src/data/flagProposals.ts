@@ -659,7 +659,8 @@ export function proposalCountry(code: string): string {
 export function proposalMegaFlags(list: FlagProposal[] = FLAG_PROPOSALS): MegaFlag[] {
   return list.map(x => {
     const country = proposalCountry(x.country)
-    return { title: proposalTitle(x, country), url: x.flagUrl, fact: `${x.note}.`, where: country }
+    return { title: proposalTitle(x, country), url: x.flagUrl, fact: `${x.note}.`, where: country,
+      key: `prop:${x.id}`, kind: "proposal" as const, cc: [x.country], years: [x.year, x.year] as [number, number] }
   })
 }
 
