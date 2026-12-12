@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import type { FlagRecord } from '../data/flags'
 import { CODEX } from '../data/codex'
@@ -15,7 +15,7 @@ import SourceCredit, { commonsLines } from './SourceCredit'
 type Facts = typeof import('../data/curatedFacts')
 import { T, ACCENT, FONT, tint, ink, over } from '../ui/tokens'
 import { LineIcon } from './icons'
-import { ChevronDown, Crown } from 'lucide-react'
+import { ChevronDown, Crown, X } from 'lucide-react'
 import { CodexRow, FlagThumb, NoFlagThumb, stateLine } from './CodexParts'
 import { FlagHistoryCard, HistoryBrowser } from './CodexHistory'
 import RemixButton from './RemixButton'
@@ -385,15 +385,22 @@ const NO_SUBDIVISION_FLAG_COUNTRIES = new Set<string>([
   'AO', 'CM', 'ZA',
 ])
 
-// A subdivision whose flag may exist but isn't in yet: the row's bullet, a
-// dashed tile with a flag mark (a broken image shows it too).
-function UnknownThumb() {
-  return (
-    <div style={{ width: 46, height: 30, borderRadius: 5, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: tint(ACCENT.codex, 0.1), border: `1px dashed ${tint(ACCENT.codex, 0.3)}` }}>
-      <LineIcon name="flag" size={13} color={T.dim} />
-    </div>
-  )
-}
+// Shown when a subdivision is positively confirmed to have no flag (a
+// function, so its words are translated when it's shown).
+const NoFlagPlaceholder = () => (
+  <div style={{ width: '100%', aspectRatio: '3/2', display: 'flex', alignItems: 'center', justifyContent: 'center', background: T.surfaceHi, border: `1px solid ${T.line}`, borderRadius: 4 }}>
+    <span style={{ fontSize: 10, fontWeight: 600, color: T.dim, textAlign: 'center', lineHeight: 1.2 }}>{t('No flag')}</span>
+  </div>
+)
+
+// Shown when a flag may exist but hasn't been added yet (the default for unknowns).
+const UNKNOWN_FLAG_PLACEHOLDER = (
+  <div style={{ width: '100%', aspectRatio: '3/2', display: 'flex', alignItems: 'center', justifyContent: 'center', background: tint(ACCENT.codex, 0.1), border: `1px dashed ${tint(ACCENT.codex, 0.3)}`, borderRadius: 4 }}>
+    <LineIcon name="flag" size={16} color={T.dim} />
+  </div>
+)
+// HTML string version for the <img> onError fallback (a broken URL = unverified, not "no flag").
+const UNKNOWN_FLAG_HTML = `width:100%;aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;background:${tint(ACCENT.codex, 0.1)};border:1px dashed ${tint(ACCENT.codex, 0.3)};border-radius:4px`
 
 /** Flagged first, A–Z by the name shown; then flagless, A–Z (CLAUDE.md, the Codex's order). */
 function byFlagThenName<X>(xs: X[], hasFlag: (x: X) => boolean, name: (x: X) => string): X[] {
@@ -414,44 +421,89 @@ function BigFlag({ src, alt, children }: { src: string; alt: string; children?: 
   )
 }
 
-const SUBLABEL_STYLE: React.CSSProperties = {
-  fontSize: 9, fontWeight: 700, color: ACCENT.codex, letterSpacing: '0.08em',
-  textTransform: 'uppercase', margin: '10px 0 2px 2px',
+function SubRegionTile({ sr, confirmedNoFlags, onSelect, selected }: { sr: SubRegion; confirmedNoFlags?: boolean; onSelect?: (sr: SubRegion) => void; selected?: boolean }) {
+  const tappable = !!sr.flagUrl && !!onSelect
+  const inner = (
+    <>
+      {sr.flagUrl
+        ? <img
+            src={sr.flagUrl}
+            alt=""
+            style={{ width: '100%', aspectRatio: '3/2', objectFit: 'contain', borderRadius: 4, display: 'block' }}
+            onError={e => { (e.target as HTMLImageElement).replaceWith(Object.assign(document.createElement('div'), { style: UNKNOWN_FLAG_HTML, innerHTML: `<span style="font-size:12px;line-height:1;color:${T.dim}">?</span>` })) }}
+          />
+        : (sr.noFlag || confirmedNoFlags) ? <NoFlagPlaceholder /> : UNKNOWN_FLAG_PLACEHOLDER
+      }
+      {/* Hyphenate long names ("Aberdeen-shire") where the browser can, rather
+          than splitting them at any letter ("Aberdeenshi / re"). */}
+      <span style={{ fontSize: 8.5, color: selected ? ink(T.green, over(T.green, 0.12, T.surfaceHi)) : T.muted, textAlign: 'center', lineHeight: 1.2, wordBreak: 'break-word', hyphens: 'auto', WebkitHyphens: 'auto' }}>{regionName(sr.name)}</span>
+    </>
+  )
+  const colStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }
+  if (!tappable) return <div style={colStyle}>{inner}</div>
+  return (
+    <button onClick={() => onSelect!(sr)} aria-expanded={selected} className="geo-tap active:scale-95"
+      style={{ ...colStyle, background: selected ? tint(T.green, 0.12) : 'transparent', border: `1px solid ${selected ? tint(T.green, 0.5) : 'transparent'}`, borderRadius: 6, padding: 3, cursor: 'pointer' }}>
+      {inner}
+    </button>
+  )
 }
 
-// An open subdivision: its flag large, a fact, its source and Remix.
-function SubDetail({ sr, facts }: { sr: SubRegion; facts: Facts | null }) {
+const SUBLABEL_STYLE: React.CSSProperties = {
+  fontSize: 9, fontWeight: 700, color: ACCENT.codex, letterSpacing: '0.08em',
+  textTransform: 'uppercase', margin: '0 0 6px 2px',
+}
+const GRID_STYLE: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '10px 6px' }
+
+// Inline detail panel — a tapped subdivision shows a larger flag + a fact right
+// above the grid, so detailed flags become legible without leaving the page.
+function SubDetailPanel({ sr, facts, onClose }: { sr: SubRegion; facts: Facts | null; onClose: () => void }) {
+  // A tile further down the grid opens this panel off screen, above it: bring it into view.
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ref.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+  }, [sr.code])
   return (
-    <BigFlag src={sr.flagUrl!} alt={regionName(sr.name)}>
-      <p className="text-xs" style={{ color: T.muted, lineHeight: 1.6, margin: 0 }}>
-        {facts && (facts.curatedFact(sr.name) ?? facts.pickPhrase(sr.name, [
-          t('The flag of {name}.', { name: regionName(sr.name) }),
-          t("{name} — one of this country's subdivisions.", { name: regionName(sr.name) }),
-          t('The regional flag of {name}.', { name: regionName(sr.name) }),
-          t('The banner of {name}.', { name: regionName(sr.name) }),
-        ]))}
-      </p>
-      {commonsSource(sr.flagUrl!) && (
-        <SourceCredit lines={commonsLines({ commons: commonsSource(sr.flagUrl!)! })} color={T.green} style={{ marginTop: 2 }} />
-      )}
-      <RemixButton url={sr.flagUrl!} name={sr.name} style={{ marginTop: 10, width: '100%' }} />
-    </BigFlag>
+    <div ref={ref} style={{ marginBottom: 14, padding: 12, borderRadius: 12, background: T.surface, border: `1px solid ${tint(T.green, 0.4)}`, scrollMarginTop: 12 }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+        {sr.flagUrl && (
+          <img src={sr.flagUrl} alt={regionName(sr.name)}
+            style={{ width: 128, aspectRatio: '3/2', objectFit: 'contain', borderRadius: 6, border: `1px solid ${T.line}`, background: T.surfaceHi, flexShrink: 0 }} />
+        )}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="font-semibold text-sm" style={{ color: T.text }}>{regionName(sr.name)}</div>
+          <p className="text-xs" style={{ color: T.muted, lineHeight: 1.6, marginTop: 5 }}>
+            {facts && (facts.curatedFact(sr.name) ?? facts.pickPhrase(sr.name, [
+              t('The flag of {name}.', { name: regionName(sr.name) }),
+              t("{name} — one of this country's subdivisions.", { name: regionName(sr.name) }),
+              t('The regional flag of {name}.', { name: regionName(sr.name) }),
+              t('The banner of {name}.', { name: regionName(sr.name) }),
+            ]))}
+          </p>
+          {sr.flagUrl && commonsSource(sr.flagUrl) && (
+            <SourceCredit lines={commonsLines({ commons: commonsSource(sr.flagUrl)! })} color={T.green} style={{ marginTop: 2 }} />
+          )}
+        </div>
+        {/* 44px target; the negative margins keep the panel's corner where it was. */}
+        <button onClick={onClose} aria-label={t('Close')} className="geo-tap"
+          style={{ flexShrink: 0, width: 44, height: 44, margin: '-12px -12px -12px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.dim, background: 'none', border: 'none', cursor: 'pointer' }}>
+          <X size={18} strokeWidth={1.8} aria-hidden />
+        </button>
+      </div>
+      {sr.flagUrl && <RemixButton url={sr.flagUrl} name={sr.name} style={{ marginTop: 10, width: '100%' }} />}
+    </div>
   )
 }
 
 function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlags }: { subRegions: SubRegion[]; headerLabel?: string; memberLabel?: string; confirmedNoFlags?: boolean }) {
-  const [sel, setSel] = useState<string | null>(null)
-  // The blurbs' hand-written facts are big; fetch them once the list shows.
+  const [sel, setSel] = useState<SubRegion | null>(null)
+  // The blurbs' hand-written facts are big; fetch them once the grid shows.
   const [facts, setFacts] = useState<Facts | null>(null)
   useEffect(() => { import('../data/curatedFacts').then(setFacts) }, [])
-  // One Codex row each: flagged first, A–Z, then the flagless.
-  const rows = (list: SubRegion[]) => byFlagThenName(list, sr => !!sr.flagUrl, sr => regionName(sr.name)).map(sr => (
-    <CodexRow key={sr.code} color={T.green} title={regionName(sr.name)}
-      bullet={sr.flagUrl ? <FlagThumb src={sr.flagUrl} /> : (sr.noFlag || confirmedNoFlags) ? <NoFlagThumb /> : <UnknownThumb />}
-      open={sel === sr.code} onToggle={sr.flagUrl ? () => setSel(p => (p === sr.code ? null : sr.code)) : undefined}>
-      <SubDetail sr={sr} facts={facts} />
-    </CodexRow>
-  ))
+  const select = (sr: SubRegion) => setSel(p => (p?.code === sr.code ? null : sr))
+  const tile = (sr: SubRegion) => <SubRegionTile key={sr.code} sr={sr} confirmedNoFlags={confirmedNoFlags} onSelect={select} selected={sel?.code === sr.code} />
+  const panel = sel ? <SubDetailPanel sr={sel} facts={facts} onClose={() => setSel(null)} /> : null
   // A country whose regions have no flags at all (Algeria's 58 provinces,
   // Turkey's 81) showed a wall of identical "No flag" tiles. Say it once and
   // list the names instead.
@@ -469,7 +521,9 @@ function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlag
     )
   }
   const hasGroups = subRegions.some(sr => sr.group)
-  if (!hasGroups) return <div className="mt-2">{rows(subRegions)}</div>
+  if (!hasGroups) {
+    return <div className="mt-3">{panel}<div style={GRID_STYLE}>{subRegions.map(tile)}</div></div>
+  }
   const groups: { label: string; items: SubRegion[] }[] = []
   for (const sr of subRegions) {
     const label = sr.group ? regionName(sr.group) : t('Other')
@@ -478,9 +532,10 @@ function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlag
     g.items.push(sr)
   }
   return (
-    <div className="mt-3" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div className="mt-3" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {panel}
       {groups.map(g => {
-        // A "header" is the province/nation flag itself, listed first.
+        // A "header" tile is the province/nation flag itself, shown on its own row on top.
         const headers = g.items.filter(s => s.groupHeader)
         const members = g.items.filter(s => !s.groupHeader)
         return (
@@ -488,19 +543,19 @@ function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlag
             <div style={{
               fontSize: 10, fontWeight: 700, color: ink(T.green, T.surfaceHi),
               letterSpacing: '0.1em', textTransform: 'uppercase',
-              paddingLeft: 2, display: 'flex', alignItems: 'center', gap: 6,
+              marginBottom: 8, paddingLeft: 2, display: 'flex', alignItems: 'center', gap: 6,
             }}>
               {g.label}
               <span style={{ color: ink(T.green, T.surfaceHi), fontWeight: 400, fontFamily: FONT.mono, fontVariantNumeric: 'tabular-nums' }}>{members.length}</span>
             </div>
             {headers.length > 0 && (
-              <>
+              <div style={{ marginBottom: 12 }}>
                 {headerLabel && <div style={SUBLABEL_STYLE}>{headerLabel}</div>}
-                {rows(headers)}
-              </>
+                <div style={GRID_STYLE}>{headers.map(tile)}</div>
+              </div>
             )}
             {headers.length > 0 && memberLabel && members.length > 0 && <div style={SUBLABEL_STYLE}>{memberLabel}</div>}
-            {rows(members)}
+            <div style={GRID_STYLE}>{members.map(tile)}</div>
           </div>
         )
       })}

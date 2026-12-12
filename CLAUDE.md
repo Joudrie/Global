@@ -26,6 +26,8 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
   countries by how many city flags they have, most first (ties A–Z).
 - Every row is `CodexRow` with `FlagThumb` (or `NoFlagThumb`) from `src/components/CodexParts.tsx`:
   same bullet size, frame, padding and chevron in every section, nested lists included.
+- One exception, at Sean's request (2026-12-12): inside a country's entry, Subdivisions stay the
+  5-column tile grid (tap a tile for its flag large, a fact and its source). Don't turn it into rows.
 
 ## Test site
 
