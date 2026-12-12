@@ -1066,6 +1066,8 @@ function GreekDetail({ x, color, commons, licenceUrl }: { x: GreekOrg; color: st
 const MEGA_PAD = 8
 const MEGA_GAP = 8
 const MEGA_MIN_TILE = 74
+/** Room a tile's fact overlay needs: below the tile, or above it near the bottom. */
+const MEGA_FACT_ROOM = 240
 const MEGA_LABEL_H = 22
 // Two rows: Back and the search field; the title, the count and the sort.
 const MEGA_BAR_H = 108
@@ -1154,7 +1156,7 @@ function LetterBar({ have, current, disabled, onJump }: { have: Set<string>; cur
   )
 }
 const LETTER_CSS = `
-.mega-letters { display: flex; height: ${MEGA_LETTERS_H}px; overflow-x: auto; scrollbar-width: none; gap: 2px; }
+.mega-letters { display: flex; height: ${MEGA_LETTERS_H}px; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; touch-action: pan-x; scrollbar-width: none; gap: 2px; }
 .mega-letters::-webkit-scrollbar { display: none; }
 .mega-letters[data-more] { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
 .mega-letters button { flex: 1 0 24px; min-width: 24px; height: ${MEGA_LETTERS_H}px; padding: 0; border: none; border-radius: 6px; background: transparent;
@@ -1440,8 +1442,12 @@ function MegaCodexWall({ all, onClose, initialSort = 'az' }: { all: MegaFlag[]; 
             {visible.map((f, k) => {
               const open = openKey === f.title
               const anchorRight = (startIdx + k) % cols >= cols / 2
+              // Below the tile, unless that would run past the bottom of the
+              // screen (the last rows): then above it, where there's room.
+              const tileTop = gridTop + Math.floor(k / cols) * rowH
+              const flipUp = tileTop + rowH + MEGA_FACT_ROOM > scrollTop + vh && tileTop - MEGA_FACT_ROOM > scrollTop + barH
               const factStyle: React.CSSProperties = {
-                position: 'absolute', top: 'calc(100% + 2px)', zIndex: 40,
+                position: 'absolute', ...(flipUp ? { bottom: 'calc(100% + 2px)' } : { top: 'calc(100% + 2px)' }), zIndex: 40,
                 width: 210, maxWidth: '66vw',
                 background: T.surface, border: `3.5px solid ${ACCENT.codex}`, borderRadius: 12,
                 padding: '10px 12px', boxShadow: `0 14px 34px -10px ${tint(T.text, 0.65)}`,

@@ -239,5 +239,5 @@ test('the panel: sections that fold, toggle chips, a sticky Apply with the count
   assert.match(panel, /prefers-reduced-motion: no-preference/)
   assert.doesNotMatch(panel, /AdBox|AdSlot/, 'no ads in the panel')
   const open = T.TAG_GROUPS.filter(g => g.startsOpen).map(g => g.id)
-  assert.deepEqual(open, ['continent', 'region', 'type'])
+  assert.deepEqual(open, [], 'every section starts closed (Sean, 2026-12-12)')
 })
