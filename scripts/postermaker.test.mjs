@@ -48,7 +48,7 @@ test('the switch: on in dev and on the test site (/Global/), off on globalio.app
   assert.equal(R.currentId('postermaker'), null)
 })
 
-test('where it lives: a tool beside Flag Studio on Play and in the menu, lazily loaded, its own icon, no ads', () => {
+test('where it lives: a tool beside Flag Studio on Play and under Flag Identifier in the menu, lazily loaded, its own icon, no ads', () => {
   const e = R.POSTER_MAKER_ENTRY
   assert.equal(e.id, 'postermaker')
   assert.equal(e.tool, true, 'a tool, not a game: the game count leaves it out')
@@ -59,7 +59,8 @@ test('where it lives: a tool beside Flag Studio on Play and in the menu, lazily 
   const registry = read('src/ui/registry.ts')
   assert.match(registry, /\{ id: "flagstudio",[^\n]+\n {2}\.\.\.\(POSTER_MAKER_TEST\(\) \? \[POSTER_MAKER_ENTRY\] : \[\]\),/, 'right after Flag Studio, only with the switch on')
   const menu = read('src/ui/sideMenu.ts')
-  assert.match(menu, /\["flagstudio", "postermaker", "explore", "gacha"\]/, 'the menu\'s More: next to Flag Studio')
+  assert.match(menu, /const tools = \[flagMapItem\(\), identifierItem\(\), posterItem\(\)\]/, 'the menu\'s Browse: under Flag Identifier (Sean, 2026-12)')
+  assert.match(read('src/components/SideMenu.tsx'), /\{identifier && <Row[^\n]+\n\s+\{poster && <Row item=\{poster\}/)
   assert.match(menu, /NOT_IN_GAMES = new Set\(\[[^\]]*"postermaker"/)
   const app = read('src/App.tsx')
   assert.match(app, /const PosterMakerScreen = lazy\(\(\) => import\("\.\/components\/PosterMakerScreen"\)\)/, 'its own chunk')
