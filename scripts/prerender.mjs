@@ -236,6 +236,13 @@ const showsHateSymbol = html => NO_AD_FLAGS.some(u => html.includes(u))
 const CREDITS = [
   ['Flag_of_Nineveh_Governorate.svg', 'Flag of Nineveh Governorate', 'GaelVector', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
   ['PACE-flag.svg', 'Peace flag', 'Fibonacci', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
+  // Russian Civil War states (historicalFlags.ts)
+  ['Iskolata_karogs.svg', 'Flag of the Iskolat', 'Jānis Āboliņš and Explorer09', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/'],
+  ['ХолоднийЯр_прапор.svg', 'Flag of the Kholodny Yar Republic', 'GlibThomas', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
+  ["Flag_of_Ukrainian_People's_Republic_of_the_Soviets.svg", "Flag of the Ukrainian People's Republic of Soviets", 'Gauravjuvekar', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
+  ['Flag_of_Bashkortostan_(1918).svg', 'Flag of Bashkurdistan', 'GTRus', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
+  ['Flag_of_the_White_Sea_Karelia.svg', 'Flag of the Republic of Uhtua', 'Malarz pl', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
+  ['Baku_Commune.svg', 'Flag of the Baku Commune', 'Dungeeva', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
 ].map(([file, name, author, licence, url]) => ({ src: fp(file), file, name, author, licence, url }))
 function creditLine(body) {
   const used = CREDITS.filter(c => body.includes(`src="${c.src}"`))
