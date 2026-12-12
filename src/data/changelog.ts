@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-11",
+    title: "Caliphates, sultanates and dynasties in the Codex",
+    items: [
+      "10 more caliphates, sultanates, dynasties and empires in Extinct & Former States: the Almohad Caliphate, the Marinid and Saadi sultanates of Morocco, the Ahmadnagar Sultanate, the Aq Qoyunlu, the Timurid Empire, the Yuan dynasty, the Caucasian Imamate, Yettishar and the Sasanian Empire.",
+      "Only flags with a source made it in. Where all we have is a banner, a reconstruction or a medieval map's drawing, the note says so. The Marinid entry shows a real banner from 1340.",
+      "Search finds them by their other names too: \"Almohads\", \"Timurids\", \"Sassanid\", \"Kashgaria\".",
+    ],
+  },
+  {
+    date: "2026-12-11",
     title: "More Russian Civil War states in the Codex",
     items: [
       "19 more states and movements from the Russian Civil War now have their flags in the Codex, each with what it was and when: the United Baltic Duchy, the Estonian Workers' Commune, the Iskolat and the Latvian Socialist Soviet Republic, the Republic of Perloja, the Kholodny Yar Republic, the Ukrainian People's Republic of Soviets, the Crimean Regional Government, Bashkurdistan, the Urals' provisional government, North Ingria, the Karelian republics of Uhtua and Olonets and their united government, the Republic of Aras, the Baku Commune, the Centrocaspian Dictatorship, the Tungus Republic and the Basmachi movement.",

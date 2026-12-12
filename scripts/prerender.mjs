@@ -243,6 +243,11 @@ const CREDITS = [
   ['Flag_of_Bashkortostan_(1918).svg', 'Flag of Bashkurdistan', 'GTRus', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
   ['Flag_of_the_White_Sea_Karelia.svg', 'Flag of the Republic of Uhtua', 'Malarz pl', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
   ['Baku_Commune.svg', 'Flag of the Baku Commune', 'Dungeeva', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
+  // Caliphates, sultanates and dynasties (historicalFlags.ts)
+  ['Banner_of_Timur_Khan.svg', 'Banner of Timur', 'HetmanTheResearcher', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
+  ['Catalan_Atlas,_Flag_of_Cathay.svg', 'Flag of Cathay in the Catalan Atlas', 'पाटलिपुत्र', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
+  ['Flag_of_Yettishar_(1865-1873).svg', 'Flag of Yettishar', 'Dekodrak', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
+  ['Derafsh_kaviani.svg', 'Derafsh Kaviani', 'Azarmidoxt and ReneeWrites', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
 ].map(([file, name, author, licence, url]) => ({ src: fp(file), file, name, author, licence, url }))
 function creditLine(body) {
   const used = CREDITS.filter(c => body.includes(`src="${c.src}"`))

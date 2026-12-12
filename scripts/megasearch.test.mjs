@@ -79,3 +79,16 @@ test('the Mega Codex searches every flag on its wall', async () => {
   assert.match(codex, /className="field-box flex items-center gap-2 px-3 rounded-xl"/)
   assert.match(codex, /enterKeyHint="search"/)
 })
+
+test('a former state is found by its other names too (historicalFlags.ts → aka), on the wall and in the Codex search', async () => {
+  const { ALL_FLAGS_AZ } = await src('data/megaCodex.ts')
+  // As the wall builds it in English: a flag's other names are its aka.
+  const index = megaIndex(ALL_FLAGS_AZ, f => f.aka ?? [])
+  const find = q => megaSearch(index, foldName(q)).hits.map(f => f.title)
+  for (const q of ['Almohad', 'almohads', 'Almohad Caliphate', 'Muwahhids']) assert.ok(find(q).includes('Almohad Caliphate'), q)
+  assert.ok(find('Sassanid').includes('Sasanian Empire'), 'Sassanid')
+  assert.ok(find('Kashgaria').includes('Yettishar'), 'Kashgaria')
+  const codex = fs.readFileSync(path.join(ROOT, 'src/components/CodexScreen.tsx'), 'utf8')
+  assert.match(codex, /const aka = f\.aka \?\? \[\]\n\s*if \(lang\(\) === 'en'\) return aka/, 'the wall searches aka in English')
+  assert.match(codex, /aka\[i\]\?\.some\(n => n\.includes\(q\)\)/, 'the Codex search matches aka')
+})

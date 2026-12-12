@@ -415,12 +415,15 @@ function RowNote({ text, url, name }: { text: string; url?: string; name: string
 // organisations, subdivisions, cities…) matching the query, shown beneath the
 // country matches behind a divider so anything in the app is findable (G1).
 // `q` is already normName()d; titles are compared the same way.
+// A flag's other names (historicalFlags.ts → aka) count too: "Almohads".
 let azNames: string[] | null = null
+let azAka: (string[] | null)[] | null = null
 function otherFlagMatches(all: MegaFlag[], q: string): MegaFlag[] {
   if (!q) return []
   const names = azNames ??= all.map(f => normName(f.title))
+  const aka = azAka ??= all.map(f => f.aka?.map(normName) ?? null)
   const countryNames = new Set(FLAGS.map(f => normName(f.name)))
-  return all.filter((_, i) => names[i].includes(q) && !countryNames.has(names[i])).slice(0, 60)
+  return all.filter((_, i) => (names[i].includes(q) || !!aka[i]?.some(n => n.includes(q))) && !countryNames.has(names[i])).slice(0, 60)
 }
 
 function OtherFlagsResults({ matches }: { matches: MegaFlag[] }) {
@@ -975,10 +978,11 @@ const MEGA_DEBOUNCE_MS = 150
 // Counties and towns already carry the names Flag Map shows.
 let countryCodeByName: Map<string, string> | null = null
 function megaOtherNames(f: MegaFlag): string[] {
-  if (lang() === 'en') return []
+  const aka = f.aka ?? []
+  if (lang() === 'en') return aka
   const code = (countryCodeByName ??= new Map(FLAGS.map(c => [c.name, c.code]))).get(f.title)
   if (code) return localNames(code).flatMap(n => typedSpellings(n))
-  return [regionName(f.title), cityName(f.title)]
+  return [...aka, regionName(f.title), cityName(f.title)]
 }
 // Built once per wall (the list doesn't change while it's open), when the search field is first used.
 const megaIndexes = new WeakMap<MegaFlag[], MegaIndex<MegaFlag>>()
