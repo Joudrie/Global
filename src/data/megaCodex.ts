@@ -25,6 +25,8 @@ export interface MegaFlag {
   /** The place it belongs to, for the wall's search (utils/megaSearch.ts): a
    *  subdivision's or a city's country, a town's county and state. */
   where?: string
+  /** Other names search also finds (historicalFlags.ts → aka). */
+  aka?: string[]
 }
 function gatherAllFlags(): MegaFlag[] {
   const seen = new Set<string>()
@@ -32,12 +34,12 @@ function gatherAllFlags(): MegaFlag[] {
   // Reuse the rich facts we already have (country fun facts, identity-flag and
   // city notes, historical-flag notes); generate a brief descriptor for the
   // gallery imports that ship without one, so every tile says something.
-  const push = (title: string, url: string, fact: string, where?: string) => {
+  const push = (title: string, url: string, fact: string, where?: string, aka?: string[]) => {
     const t = (title || '').trim()
     if (!t || !url) return
     const key = t.toLowerCase()
     if (seen.has(key)) return
-    seen.add(key); all.push({ title: t, url, fact: (fact || '').trim() || `A flag in the Globalio Codex.`, ...(where ? { where } : {}) })
+    seen.add(key); all.push({ title: t, url, fact: (fact || '').trim() || `A flag in the Globalio Codex.`, ...(where ? { where } : {}), ...(aka?.length ? { aka } : {}) })
   }
   FLAGS.forEach(f => push(f.name, f.flagUrl, f.funFact))
   SUB_FLAGS.forEach(s => push(s.name, s.flagUrl, curatedFact(s.name) ?? pickPhrase(s.name, [
@@ -119,7 +121,7 @@ function gatherAllFlags(): MegaFlag[] {
     push(h.label, h.flagUrl, h.note, where); h.parallel?.forEach(p => push(p.label, p.flagUrl, p.note, where))
   }))
   // Standalone historical states (dedup-safe against the CODEX timelines above).
-  HISTORICAL_FLAGS.forEach(h => push(h.name, h.flagUrl, h.note))
+  HISTORICAL_FLAGS.forEach(h => push(h.name, h.flagUrl, h.note, undefined, h.aka))
   // Former U.S. state flags ("Mississippi state flag (1894–2020)").
   FORMER_STATE_FLAGS.forEach(x => push(stateFlagTitle(x), x.flagUrl, x.note))
   // Present-day dependent territories (skip ones with no distinct flag).

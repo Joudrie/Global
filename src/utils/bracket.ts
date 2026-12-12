@@ -72,7 +72,7 @@ const SETS: ExtraSet[] = [
   { id: "separatist", label: msg("Separatist & Autonomous"), short: msg("Separatist"), count: 142, load: identity("separatist", "Separatist & Autonomous") },
   { id: "civic", label: msg("Civic & Ideological"), short: msg("Civic"), count: 42, load: identity("civic", "Civic & Ideological") },
   { id: "micronations", label: msg("Micronations"), short: msg("Micronations"), count: 50, load: identity("micronations", "Micronations") },
-  { id: "extinct", label: msg("Extinct & Former States"), short: msg("Former states"), count: 568,
+  { id: "extinct", label: msg("Extinct & Former States"), short: msg("Former states"), count: 577,
     load: () => Promise.all([import("../data/codexGalleries"), import("../data/extinctStates"), import("../data/historicalFlags")])
       .then(([g, e, h]) => galleryRows("extinct", g.extinctRegions(e.EXTINCT_STATES, h.HISTORICAL_FLAGS))) },
   { id: "cities", label: msg("American Cities"), short: msg("US cities"), count: 118,

@@ -52,7 +52,7 @@ const MISLEADING = new Set([
   "first-philippine-republic", "kingdom-nepal", "kingdom-finland", "libyan-arab-republic", "kingdom-rwanda",
   "first-slovak-republic", "eastern-rumelia", "duchy-warsaw", "polish-peoples-republic", "kingdom-bohemia",
   "gorizia", "grand-duchy-berg", "courland", "carinthia", "grand-duchy-hesse", "kingdom-tahiti",
-  "kingdom-georgia", "republic-of-aras",
+  "kingdom-georgia", "republic-of-aras", "yettishar",
 ])
 const DEAD: Card[]  = HISTORICAL_FLAGS.filter(h => !MISLEADING.has(h.id) && !/present/i.test(h.era))
   .map(h => ({ flagUrl: h.flagUrl, name: h.name, alive: false, sub: h.era }))

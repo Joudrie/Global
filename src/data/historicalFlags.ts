@@ -17,6 +17,9 @@ export interface HistoricalEntity {
    *  states of multi-national empires/federations (e.g. Yugoslavia → Bosnia,
    *  Croatia…). Same additive rule as relatedCode. */
   relatedCodes?: string[]
+  /** Other names the Codex search and the Mega Codex search also find
+   *  ("Almohads", "Muwahhids"); the name itself is matched anywhere in it. */
+  aka?: string[]
 }
 
 export const HISTORICAL_FLAGS: HistoricalEntity[] = [
@@ -2515,6 +2518,69 @@ export const HISTORICAL_FLAGS: HistoricalEntity[] = [
     flagUrl: fp("Flag_of_the_Klaipėda_Region.svg"), relatedCode: "LT",
     note: "A strip of East Prussia around the Baltic port of Klaipėda, detached from Germany in 1920 and run by France for the Allies until Lithuania seized it in 1923. Nazi Germany forced its cession in 1939, one of the last crises before WWII.",
   },
+  // Caliphates, sultanates and dynasties (checked 2026-12 against each state's
+  // English Wikipedia article and the Commons file page). Only flags the
+  // article shows or describes from sources; banners and reconstructions say so.
+  {
+    id: "almohad-caliphate", name: "Almohad Caliphate", era: "1121–1269", region: "Africa & Middle East",
+    flagUrl: fp("White_flag_3_to_2.svg"), relatedCode: "MA", relatedCodes: ["DZ", "TN", "ES"],
+    aka: ["Almohads", "Almohad dynasty", "Almohad Empire", "Muwahhids"],
+    note: "A Berber reform movement from the Atlas Mountains that ruled the Maghreb and al-Andalus from Marrakesh. Its banners were white, for its 'purity of purpose', and bore verses from the Quran; shown here as a plain white field. The red flag with a black-and-white checkerboard often shown for the Almohads online is really a 14th-century atlas's flag for Marrakesh.",
+  },
+  {
+    id: "marinid-sultanate", name: "Marinid Sultanate", era: "1244–1465", region: "Africa & Middle East",
+    flagUrl: fp("Marinid_banner_1339-1340_Abu_al-Hasan_Fes_(Toledo_cathedral_collection).png"), relatedCode: "MA",
+    aka: ["Marinids", "Marinid dynasty", "Banu Marin"],
+    note: "A Berber dynasty that took Morocco from the Almohads and ruled from Fez. Shown is a real banner, woven in Fez for Sultan Abu al-Hasan in 1339–40 and taken by Castile at the Battle of Río Salado in 1340; it is kept in Toledo Cathedral.",
+  },
+  {
+    id: "saadi-sultanate", name: "Saadi Sultanate", era: "1510–1659", region: "Africa & Middle East",
+    flagUrl: fp("Banner_of_the_Zaydanids.svg"), relatedCode: "MA",
+    aka: ["Saadians", "Saadian dynasty", "Saadi dynasty", "Zaydanids"],
+    note: "A dynasty of sharifs from the Draa valley that took back much of Morocco's coast from Portugal and crushed a Portuguese invasion at the Battle of the Three Kings in 1578. The white banner with gold verses is a reconstruction, after Nabil Mouline's Drapeaux du Maroc.",
+  },
+  {
+    id: "ahmadnagar-sultanate", name: "Ahmadnagar Sultanate", era: "1490–1636", region: "Asia & Oceania",
+    flagUrl: fp("Flag_of_the_Ahmadnagar_Sultanate.svg"), relatedCode: "IN",
+    aka: ["Nizam Shahi dynasty", "Nizam Shahis"],
+    note: "One of the five Deccan sultanates, ruled by the Nizam Shahi dynasty until the Mughals annexed it. Chronicles and miniature paintings show its banners as green; this swallowtail is drawn after them.",
+  },
+  {
+    id: "aq-qoyunlu", name: "Aq Qoyunlu", era: "1348–1503", region: "Asia & Oceania",
+    flagUrl: fp("راية_اوزون_حسن.svg"), relatedCode: "TR", relatedCodes: ["IR", "IQ", "AZ"],
+    aka: ["Ak Koyunlu", "Ag Qoyunlu", "White Sheep Turkomans", "White Sheep confederacy"],
+    note: "The 'White Sheep' Turkoman confederation, which under Uzun Hasan ruled eastern Anatolia, Iraq and Iran from Tabriz. The flag is Uzun Hasan's own banner, edged with Quranic verses, redrawn from a scholarly study.",
+  },
+  {
+    id: "timurid-empire", name: "Timurid Empire", era: "1370–1507", region: "Asia & Oceania",
+    flagUrl: fp("Banner_of_Timur_Khan.svg"), relatedCode: "UZ", relatedCodes: ["IR", "AF"],
+    aka: ["Timurids", "Timurid dynasty", "Empire of Timur", "Tamerlane"],
+    note: "The empire of the conqueror Timur (Tamerlane), ruled from Samarkand and later Herat. Little is certain about its flag: this is the kind of banner Timur carried on campaign, after the historian Pierre Lux-Wurm.",
+  },
+  {
+    id: "yuan-dynasty", name: "Yuan dynasty", era: "1271–1368", region: "Asia & Oceania",
+    flagUrl: fp("Catalan_Atlas,_Flag_of_Cathay.svg"), relatedCode: "CN", relatedCodes: ["MN"],
+    aka: ["Great Yuan", "Yuan China", "Empire of the Great Khan"],
+    note: "The Mongol dynasty Kublai Khan founded to rule China. The flag with three red crescents is the one the Catalan Atlas, a world map made in Majorca in 1375, draws across the Great Khan's lands: how Europeans pictured it.",
+  },
+  {
+    id: "caucasian-imamate", name: "Caucasian Imamate", era: "1828–1859", region: "Europe",
+    flagUrl: fp("Caucasian_Imamate.svg"), relatedCode: "RU",
+    aka: ["North Caucasian Imamate", "Imamate of Shamil"],
+    note: "The state of the Muslim highlanders of Dagestan and Chechnya, who fought the Russian Empire for three decades under imams such as Shamil, until his surrender in 1859. The green flag with inscriptions is from 1831–34.",
+  },
+  {
+    id: "yettishar", name: "Yettishar", era: "1864–1877", region: "Asia & Oceania",
+    flagUrl: fp("Flag_of_Yettishar_(1865-1873).svg"), relatedCode: "CN",
+    aka: ["Kashgaria", "Yettishahr", "Yettesheher"],
+    note: "The state Yakub Beg carved out of the Tarim Basin during a Muslim revolt against the Qing. The Ottomans recognized him as emir in 1873; the Qing took the region back in 1877. This red flag flew from 1865 to 1873.",
+  },
+  {
+    id: "sasanian-empire", name: "Sasanian Empire", era: "224–651", region: "Asia & Oceania",
+    flagUrl: fp("Derafsh_kaviani.svg"), relatedCode: "IR",
+    aka: ["Sassanid Empire", "Sasanid Empire", "Sassanian Empire", "Sasanians", "Neo-Persian Empire"],
+    note: "The last Persian empire before the Arab conquest, Rome's great rival for four centuries. Its standard was the Derafsh Kaviani, the legendary banner of the blacksmith Kaveh; the design shown is a modern reconstruction.",
+  },
 ]
 
 /** Entries whose flags look the same at quiz size (some are one design flown by
@@ -2526,6 +2592,7 @@ export const SAME_LOOK: string[][] = [
   ["grand-duchy-hesse", "kingdom-tahiti", "gouda"],
   ["morocco-alaouite", "hungarian-soviet-republic", "muscat"],
   ["abbasid", "afghanistan-1880"],
+  ["umayyad", "almohad-caliphate"],
   ["cross-of-burgundy", "iberian-union"],
   ["dutch-republic", "eastern-rumelia"],
   ["korean-empire", "korean-provisional-gov"],
@@ -2533,7 +2600,7 @@ export const SAME_LOOK: string[][] = [
   ["second-mexican-empire", "maximilian-standard"],
   ["central-america", "united-provinces-central-america", "greater-republic-central-america"],
   ["kingdom-england", "kingdom-georgia", "genoa"],
-  ["ottoman", "hatay", "ottoman-egypt", "republic-of-aras"],
+  ["ottoman", "hatay", "ottoman-egypt", "republic-of-aras", "yettishar"],
   ["luang-prabang", "kingdom-laos"],
   ["duchy-of-savoy", "smom"],
   ["principality-catalonia", "county-provence"],
