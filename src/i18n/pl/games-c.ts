@@ -84,7 +84,7 @@ const messages: PackPart["messages"] = {
   "{pct}%": "{pct}%",
   // Odd Border Out's question: „Kto NIE jest sąsiadem” over „Polski?”.
   "{country}?": "{country:gen}?",
-  "5,000+": "ponad 5000",
+  "37,000+": "ponad 37 000",
 
   // ── Border Map ──────────────────────────────────────────────────────────
   "All neighbors found": "Wszyscy sąsiedzi znalezieni",

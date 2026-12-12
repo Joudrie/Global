@@ -45,7 +45,7 @@ const SLIDES: Slide[] = [
     left: <img src={ESTELADA} alt="" style={FLANK} />,
     right: <img src={KANAKA} alt="" style={FLANK} />,
     title: msg("Explore the Codex"),
-    body: msg("Search 5,000+ flags — countries, historical states, regions, peoples and more. Tap any flag to learn its story."),
+    body: msg("Search 37,000+ flags — countries, historical states, regions, peoples and more. Tap any flag to learn its story."),
   },
 ]
 
