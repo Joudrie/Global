@@ -333,6 +333,7 @@ export const HOSTED_FLAGS: Record<string, string> = {
   "Federal_dependencies_of_Venezuela's_Flag.svg": "/cf/653ec93fb32080e1.svg",
   "Fidel_V._Ramos'_Philippine_Flag_Proposal_(1995).svg": "/cf/cb018655e56f6a24.svg",
   "Fiorentino_(RSM)-Bandiera.svg": "/cf/00c0fec556b26913.svg",
+  "Fire_the_laser.svg": "/cf/e1637a69ccd18790.svg",
   "First_Bear_Flag_of_California_(1846).svg": "/cf/fa3b16ddf0b402af.svg",
   "First_Westendorp_Proposal_of_BiH_flag.svg": "/cf/26556c31b390a35e.svg",
   "First_flag_of_Stellaland.svg": "/cf/e9d2806dc7055b48.svg",
