@@ -277,12 +277,12 @@ export interface TagGroupSpec {
 /** The groups, in the panel's order. */
 export const TAG_GROUPS: TagGroupSpec[] = [
   {
-    id: "continent", label: msg("Continent"), startsOpen: true,
+    id: "continent", label: msg("Continent"), startsOpen: false,
     options: CONTINENTS.map(c => ({ id: c.id, label: c.label })),
     tagsOf: f => placesOf(f).continents,
   },
   {
-    id: "region", label: msg("Region"), startsOpen: true, orWith: "continent",
+    id: "region", label: msg("Region"), startsOpen: false, orWith: "continent",
     options: REGIONS.map(r => ({ id: r.id, label: r.label, sub: r.continent })),
     subs: CONTINENTS.filter(c => REGIONS.some(r => r.continent === c.id)).map(c => [c.id, c.label]),
     tagsOf: f => placesOf(f).regions,
@@ -293,7 +293,7 @@ export const TAG_GROUPS: TagGroupSpec[] = [
     tagsOf: f => f.cc ?? [],
   },
   {
-    id: "type", label: msg("Type"), startsOpen: true,
+    id: "type", label: msg("Type"), startsOpen: false,
     options: TYPES,
     tagsOf: f => (f.kind ? [f.kind] : []),
   },
