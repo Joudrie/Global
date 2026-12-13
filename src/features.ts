@@ -150,3 +150,23 @@ const POSTER_MAKER = (() => {
   } catch { return false } // no window or no Vite (the tests)
 })()
 export function POSTER_MAKER_TEST(): boolean { return POSTER_MAKER }
+
+/** Flag Map's "All subdivisions" switch (components/FlagMapScreen.tsx,
+ *  flagmap/subs.ts): on the world level, every country with a first level
+ *  below it (a1/<cc>) is drawn as its states, provinces or regions, each
+ *  filled with its own flag, all at once ("imagine if every subdivision were
+ *  independent"); a tap on one opens its card. Countries without that level
+ *  keep their national flag. Test site only: on where the build is the test
+ *  site's (BASE_URL /Global/) and in dev; ?allsubs=1 / ?allsubs=0 force it
+ *  either way. On globalio.app nothing changes. Read once, as the page opens. */
+export function allSubdivisionsOn(search: string, dev?: boolean, base?: string): boolean {
+  const q = new URLSearchParams(search).get("allsubs")
+  if (q === "1" || q === "0") return q === "1"
+  return !!dev || base === "/Global/"
+}
+const ALL_SUBDIVISIONS = (() => {
+  try {
+    return allSubdivisionsOn(window.location.search, !!import.meta.env.DEV, import.meta.env.BASE_URL)
+  } catch { return false } // no window or no Vite (the tests)
+})()
+export function ALL_SUBDIVISIONS_TEST(): boolean { return ALL_SUBDIVISIONS }

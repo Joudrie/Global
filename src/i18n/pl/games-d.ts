@@ -1252,6 +1252,9 @@ const part: PackPart = {
   "Flag image": "Obraz flagi",
   "Report a flag": "Zgłoś błąd we fladze",
   "Unincorporated area": "Obszar niemunicypalny",
+  // "All subdivisions" (test site only): every country on the world level shown as its subdivisions, each with its flag.
+  "All subdivisions": "Wszystkie regiony",
+  "Loading subdivisions…": "Ładowanie regionów…",
   },
   screens: ["flagstudio", "explore", "flagmap"],
 }

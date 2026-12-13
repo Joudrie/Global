@@ -10,6 +10,8 @@ import type { CardInfo, Crumb, Mode } from "../flagmap/engine"
 import { takeFlagMapAt } from "../flagmap/deepLink"
 import { areaName } from "../flagmap/names"
 import { countryCard } from "../flagmap/countries"
+import { ALL_SUBDIVISIONS_TEST } from "../features"
+import { LineIcon } from "./icons"
 
 /**
  * Flag Map: the whole world (the Americas, Europe, Africa, Asia, Oceania and
@@ -31,17 +33,26 @@ import { countryCard } from "../flagmap/countries"
  * only which level is shown, at once, never where the map is (only the first
  * view is fitted); on the globe, going down glides in to show the new level
  * and going up by the breadcrumb or Back glides back out.
+ * On the test site, "All subdivisions" (features.ts → allSubdivisionsOn, beside
+ * Map / Globe, remembered on this device) draws every country on the world
+ * level as its subdivisions, each with its own flag (flagmap/subs.ts).
  * Not a game: no score. The map is drawn by src/flagmap/engine.ts (WebGL);
  * its data is the first level here (public/flagmap/) and the rest on the region sites (flagmap/dataUrl.ts; scripts/flagmap/).
  */
 
 const MODE_KEY = "globalio_flagmap_mode"
+const SUBS_KEY = "globalio_flagmap_allsubs"
 const HIST = "flagmap"
 const CONTACT = "sjoudrie@gmail.com"
 const A = T.cyan
 
 function savedMode(): Mode {
   try { return localStorage.getItem(MODE_KEY) === "label" ? "label" : "fill" } catch { return "fill" }
+}
+/** "All subdivisions": where the switch is on (the test site), the choice saved on this device. */
+function savedSubs(): boolean {
+  if (!ALL_SUBDIVISIONS_TEST()) return false
+  try { return localStorage.getItem(SUBS_KEY) === "1" } catch { return false }
 }
 /** The globe or the flat map: `?globe=` (testing), else the choice saved on this device, else the globe. */
 function savedProjection(): Projection {
@@ -63,6 +74,8 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [ready, setReady] = useState(false)
+  const [allSubs, setAllSubs] = useState(savedSubs)
+  const [subsP, setSubsP] = useState<{ done: number; total: number } | null>(null)
   const depthRef = useRef(0)
   const leaving = useRef(false)
   const syncing = useRef(false) // a history.go() of ours is under way
@@ -82,9 +95,11 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
       card: setCard,
       busy: setBusy,
       failed: () => setFailed(true),
+      subs: setSubsP,
     }, { globe: savedProjection() === "globe" })
     e.labelName = a => areaName(a.id, a.name, a.en)
     e.setMode(savedMode())
+    e.setAllSubs(savedSubs())
     engine.current = e
     const ro = new ResizeObserver(([entry]) => e.resize(entry.contentRect.width, entry.contentRect.height))
     ro.observe(wrap.current)
@@ -174,6 +189,14 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
     try { localStorage.setItem(PROJECTION_KEY, p) } catch { /* ignore */ }
   }
 
+  const toggleSubs = () => {
+    const on = !allSubs
+    setAllSubs(on)
+    setCard(null)
+    engine.current?.setAllSubs(on)
+    try { localStorage.setItem(SUBS_KEY, on ? "1" : "0") } catch { /* ignore */ }
+  }
+
   const trail: { name: string; depth: number }[] = [{ name: t("The World"), depth: 0 }, ...crumbs.map(c => ({ name: areaName(c.id, c.name, c.en), depth: c.depth }))]
 
   return (
@@ -219,6 +242,15 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
             {t("Loading…")}
           </div>
         )}
+        {/* "All subdivisions" filling in the view: the share of the countries in view that are done. */}
+        {allSubs && subsP && !busy && ready && !card && (
+          <div role="status" style={{ position: "absolute", top: 12, left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, padding: "4px 12px 6px", borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, fontSize: 12, whiteSpace: "nowrap", pointerEvents: "none" }}>
+            {t("Loading subdivisions…")}
+            <span aria-hidden style={{ display: "block", width: "100%", height: 2, borderRadius: 999, background: T.line, overflow: "hidden" }}>
+              <span style={{ display: "block", height: "100%", width: `${Math.round((100 * subsP.done) / Math.max(1, subsP.total))}%`, background: ink(A) }} />
+            </span>
+          </div>
+        )}
         {failed && (
           <div role="alert" style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, padding: 24, textAlign: "center" }}>
             <div style={{ fontWeight: 700 }}>{t("The map couldn’t load")}</div>
@@ -237,6 +269,15 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
             options={[["fill", t("Fill")], ["label", t("Label")]]} />
           <Toggle label={t("Map or globe")} value={projection} onPick={pickProjection}
             options={[["map", t("Map")], ["globe", t("Globe")]]} />
+          {ALL_SUBDIVISIONS_TEST() && (
+            <button onClick={toggleSubs} aria-pressed={allSubs} className="geo-tap"
+              style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 46, padding: "4px 14px 4px 12px", borderRadius: 999, cursor: "pointer", fontSize: 13, fontWeight: 700, pointerEvents: "auto", whiteSpace: "nowrap",
+                background: allSubs ? ink(A, T.onAccent) : T.surface, color: allSubs ? T.onAccent : T.muted,
+                border: `1px solid ${allSubs ? ink(A, T.onAccent) : T.line}`, boxShadow: `0 2px 8px -4px ${tint(T.text, 0.4)}` }}>
+              <LineIcon name="layers" size={16} />
+              {t("All subdivisions")}
+            </button>
+          )}
         </div>
 
         {card && <AreaCard card={card} onClose={() => setCard(null)} />}
