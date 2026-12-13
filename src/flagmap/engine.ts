@@ -39,6 +39,15 @@
 // zooms the globe. Switching between the map and the globe keeps the level and
 // the place in the middle, at the same size.
 //
+// "All subdivisions" (setAllSubs, subs.ts; test site only): on the world
+// level, each country with a level below it ("a1/<cc>") is drawn as that
+// level's areas, each with its own flag, over the country's flag (which shows
+// through where one has none, or none yet), with thin borders between them and
+// the countries' a little stronger over them; on the map and the globe. The
+// levels and flags load for what's in view, a few at a time, biggest first, and
+// are the same objects a tap into the country uses. A tap on a subdivision
+// there opens its card.
+//
 // Zooming: a pinch keeps the point between the fingers still; a mouse wheel
 // glides to each step (a trackpad's pinch follows the fingers as they go);
 // past the deepest close-up, or out past the whole world, the map gives a
@@ -49,6 +58,7 @@ import { isMouseWheel, leaveBase, leavesLevel, zoomFloor, WHEEL_GAP } from "./zo
 import { hitTest, makeGrid, type Grid } from "./hit"
 import { MAP_SCALE, LAT_MAX, capsMeet, eeInverse, eeScale, mapPoints, mapToSphere, rotate, rotation, pick, turnTo, viewCap, wrap, type View } from "./globe"
 import { levelUrl, flagUrl } from "./dataUrl"
+import { subKeyOf, onScreen, pickLevels, pickFlags, progress, LEVELS_AT_ONCE, FLAGS_AT_ONCE } from "./subs"
 
 export type Mode = "fill" | "label"
 
@@ -60,6 +70,8 @@ export interface EngineEvents {
   card(c: CardInfo | null): void
   busy(on: boolean): void
   failed(): void
+  /** "All subdivisions" filling in the view: how many of the countries in view are done, or null once all are (or it's off). */
+  subs?(p: { done: number; total: number } | null): void
 }
 
 // Scene colours (art, not chrome): light tan water, dark tan land, faint borders.
@@ -113,6 +125,16 @@ const MAX_FLING = 4
 const FLY_MS = 650
 /** Levels whose buffers are kept on the GPU once they're no longer shown. */
 const GPU_KEEP = 10
+/** "All subdivisions" (subs.ts): the subdivisions' borders, thin and lighter (at most
+ *  this wide, CSS px, a share of a typical subdivision's size on screen)… */
+const SUB_LINE_CAP = 0.6
+const SUB_LINE_SHARE = 1 / 28
+const SUB_ALPHA = 0.5
+/** …and the countries' over them, a little stronger, so the countries still read. */
+const COUNTRY_LINE = [0.7, 1.4] as const // CSS px: at least, at most
+const COUNTRY_ALPHA = 0.8
+/** Subdivisions' flags put on the GPU while a frame is drawn stop after this many ms of it (the rest wait for the next frame). */
+const UPLOAD_MS = 8
 
 interface Level {
   layer: LayerData
@@ -398,6 +420,17 @@ export class FlagMapEngine {
   private globeBuilds = new Map<string, Promise<void>>()
   private globeSeq = 0
 
+  // "All subdivisions" (subs.ts)
+  private subsOn = false
+  /** The country levels loaded for it, by key ("a1/us"); the same objects as when a country is opened. */
+  private subs = new Map<string, LayerData>()
+  private subsLoading = new Set<string>()
+  private subsFailed = new Set<string>()
+  private subFlags = 0      // its flag images under way
+  private subsTimer = 0
+  private subsShownP = ""   // the progress last reported
+  private frameUploadMs = 0 // time spent putting subdivisions' flags on the GPU in the frame being drawn
+
   constructor(canvas: HTMLCanvasElement, labels: HTMLCanvasElement, base: string, ev: EngineEvents, opts: { globe?: boolean } = {}) {
     this.globeOn = !!opts.globe
     this.canvas = canvas
@@ -461,6 +494,7 @@ export class FlagMapEngine {
     this.destroyed = true
     cancelAnimationFrame(this.raf)
     clearTimeout(this.settleTimer)
+    clearTimeout(this.subsTimer)
     this.worker.terminate()
     for (const [type, fn] of this.listeners) this.canvas.removeEventListener(type, fn)
   }
@@ -503,6 +537,7 @@ export class FlagMapEngine {
       this.dirty = true
       this.kick()
       this.settleSoon()
+      this.fillSubs()
       // Each level loads when it's needed: a tap's starts loading on pointerdown.
     } catch {
       this.ev.failed()
@@ -515,6 +550,20 @@ export class FlagMapEngine {
     this.mode = m
     this.dirty = true
     this.kick()
+    this.fillSubs()
+  }
+
+  /** "All subdivisions": on the world level, every country with a level below
+   *  it drawn as its subdivisions, each with its own flag (subs.ts). Off, the
+   *  map is as it was. */
+  setAllSubs(on: boolean) {
+    if (on === this.subsOn) return
+    this.subsOn = on
+    this.ev.card(null)
+    this.dirty = true
+    this.kick()
+    if (on) this.fillSubs()
+    else this.reportSubs(null)
   }
 
   /** The globe (true) or the flat map, at the same level, with the same place
@@ -556,6 +605,7 @@ export class FlagMapEngine {
     this.dirty = true
     this.kick()
     this.settleSoon()
+    this.fillSubs()
   }
   /** Whether the globe is shown (or being made ready). */
   globeShown() { return this.globeOn }
@@ -672,6 +722,129 @@ export class FlagMapEngine {
     this.texs.set(url, entry)
     return (t = entry)
   }
+  // ── "All subdivisions" (subs.ts): what to fetch for the view ─────────────
+  /** Fills in the view a little more: the levels of the countries in view (the
+   *  biggest on screen first, LEVELS_AT_ONCE at a time), on the globe their
+   *  meshes, then the flags of the subdivisions big enough to see (biggest
+   *  first, FLAGS_AT_ONCE at a time). Runs again as each arrives and when the
+   *  map comes to rest, so panning and zooming fill in the rest. */
+  private fillSubs() {
+    clearTimeout(this.subsTimer)
+    this.subsTimer = 0
+    if (!this.subsOn || !this.stack.length || this.destroyed) return
+    const world = this.stack[0].layer
+    const globe = this.globeOn
+    if (globe && !world.caps) return // being made ready: setGlobe comes back
+    const hidden = this.stack[1]?.parent?.id ?? null
+    const cap = globe ? viewCap(this.view, this.W, this.H) : null
+    const k = globe ? this.view.r / MAP_SCALE : this.cam.s
+    const view = this.viewBox()
+    const seen = (a: AreaData, i: number, caps: Float64Array | undefined) => globe
+      ? caps && capsMeet(caps, i * 4, cap!) ? Math.sqrt(Math.max(0, a.box[2] - a.box[0]) * Math.max(0, a.box[3] - a.box[1])) * k : 0
+      : onScreen(a.box, view, k)
+    // The countries in view (the one the next level sits on is under it: left out).
+    const inView = pickLevels(world.areas, (a, i) => (a.id === hidden ? 0 : seen(a, i, world.caps)), () => false)
+    for (const key of inView) {
+      if (this.subsLoading.size >= LEVELS_AT_ONCE) break
+      if (this.subsFailed.has(key) || this.subsLoading.has(key)) continue
+      const l = this.subs.get(key)
+      if (!l) this.loadSub(key)
+      else if (globe && !l.globe) this.globeSub(key, l)
+    }
+    // Their flags, where they're big enough to see.
+    const settled = (url: string) => { const t = this.texs.get(url); return !!t && (!!t.img || t.failed) }
+    const waiting = new Map<string, number>()
+    const wanted: { url: string; size: number }[] = []
+    if (this.mode === "fill") {
+      for (const key of inView) {
+        const l = this.subs.get(key)
+        if (!l || (globe && !l.globe)) continue
+        const list = pickFlags(l.areas, (a, i) => seen(a, i, l.caps), settled)
+        waiting.set(key, list.length)
+        for (const f of list) if (!this.texs.has(f.url)) wanted.push(f)
+      }
+    }
+    wanted.sort((a, b) => b.size - a.size)
+    for (const f of wanted) {
+      if (this.subFlags >= FLAGS_AT_ONCE) break
+      if (!this.texs.has(f.url)) this.loadSubFlag(f.url)
+    }
+    const p = progress(inView, key => this.subsFailed.has(key) || (!!this.subs.get(key) && (!globe || !!this.subs.get(key)!.globe) && !waiting.get(key)))
+    this.reportSubs(p.done < p.total ? p : null)
+  }
+  private fillSubsSoon() {
+    if (!this.subsOn || this.subsTimer) return
+    this.subsTimer = window.setTimeout(() => this.fillSubs(), 60)
+  }
+  private loadSub(key: string) {
+    this.subsLoading.add(key)
+    this.load(key).then(l => { this.subs.set(key, l) }, () => { this.subsFailed.add(key) }).finally(() => {
+      this.subsLoading.delete(key)
+      this.dirty = true
+      this.kick()
+      this.fillSubsSoon()
+    })
+  }
+  /** A country level loaded on the flat map gets its globe meshes. */
+  private globeSub(key: string, l: LayerData) {
+    this.subsLoading.add(key)
+    this.ensureGlobe(l).catch(() => { this.subsFailed.add(key) }).finally(() => {
+      this.subsLoading.delete(key)
+      this.dirty = true
+      this.kick()
+      this.fillSubsSoon()
+    })
+  }
+  private loadSubFlag(url: string) {
+    this.subFlags++
+    void this.tex(url).ready.then(() => { this.subFlags--; this.fillSubsSoon() })
+  }
+  private reportSubs(p: { done: number; total: number } | null) {
+    const k = p ? `${p.done}/${p.total}` : ""
+    if (k === this.subsShownP) return
+    this.subsShownP = k
+    this.ev.subs?.(p)
+  }
+  /** The country levels drawn over the world level now: loaded, in view, not
+   *  under the level above (`hidden`), and on the globe with their meshes. */
+  private subsShown(hidden: string | null): LayerData[] {
+    const world = this.stack[0].layer
+    const out = new Set<LayerData>()
+    const globe = this.isGlobe()
+    const cap = globe ? viewCap(this.view, this.W, this.H) : null
+    const [vx0, vy0, vx1, vy1] = this.viewBox()
+    world.areas.forEach((a, i) => {
+      const key = a.id === hidden ? null : subKeyOf(a)
+      const l = key ? this.subs.get(key) : undefined
+      if (!l || out.has(l)) return
+      if (globe ? !l.globe || !world.caps || !capsMeet(world.caps, i * 4, cap!) : a.box[2] < vx0 || a.box[0] > vx1 || a.box[3] < vy0 || a.box[1] > vy1) return
+      out.add(l)
+    })
+    return [...out]
+  }
+  /** The subdivision of the world level's area `a` under map point (x, y), while "All subdivisions" shows it. */
+  private subAt(a: AreaData, x: number, y: number): AreaData | null {
+    const key = subKeyOf(a)
+    const l = key ? this.subs.get(key) : undefined
+    if (!l || (this.isGlobe() && !l.globe)) return null
+    return hitTest(l, this.gpuLayer(l).grid, x, y)
+  }
+  /** Puts a subdivision's flag on the GPU while the frame's budget (UPLOAD_MS)
+   *  lasts; past it, asks for another frame and leaves the flag for then. */
+  private uploadSub(t: Tex, want: number) {
+    if (this.frameUploadMs >= UPLOAD_MS) { this.dirty = true; return }
+    const t0 = now()
+    this.upload(t, want)
+    this.frameUploadMs += now() - t0
+  }
+  /** "All subdivisions", for tests and the measurements: what's loaded and under way. */
+  subsInfo() {
+    let flags = 0, toUpload = 0
+    for (const l of this.subs.values()) for (const a of l.areas) if (a.flag && this.texs.get(a.flag.url)?.img) flags++
+    if (this.stack.length) for (const l of this.subsShown(this.stack[1]?.parent?.id ?? null)) for (const a of l.areas) { const t = a.flag && this.texs.get(a.flag.url); if (t && t.img && !t.tex && !t.failed) toUpload++ }
+    return { on: this.subsOn, levels: this.subs.size, loading: this.subsLoading.size, failed: [...this.subsFailed], flagsLoading: this.subFlags, flags, toUpload, progress: this.subsShownP }
+  }
+
   /** Rasterizes the flag into a power-of-two texture about `want` device px wide. */
   private upload(t: Tex, want: number) {
     const gl = this.gl
@@ -735,6 +908,7 @@ export class FlagMapEngine {
   private evictGpu() {
     if (this.gpu.size <= GPU_KEEP + this.stack.length) return
     const shown = new Set(this.stack.map(l => l.layer.key))
+    if (this.subsOn) for (const k of this.subs.keys()) shown.add(k)
     const old = [...this.gpu.entries()].filter(([k]) => !shown.has(k)).sort((a, b) => a[1].used - b[1].used)
     const gl = this.gl
     for (const [k, g] of old.slice(0, Math.max(0, old.length - GPU_KEEP))) {
@@ -795,6 +969,11 @@ export class FlagMapEngine {
   private fitScale(b: Box) {
     const p = this.pad()
     return Math.min((this.W - 2 * p) / Math.max(1e-6, b[2] - b[0]), (this.H - 2 * p) / Math.max(1e-6, b[3] - b[1]))
+  }
+  /** The flat map's view: the screen's box in map units. */
+  private viewBox(): Box {
+    const hw = this.W / 2 / this.cam.s, hh = this.H / 2 / this.cam.s
+    return [this.cam.x - hw, this.cam.y - hh, this.cam.x + hw, this.cam.y + hh]
   }
   private fitCam(b: Box): Cam { return { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, s: this.fitScale(b) } }
   /** The same at every level: out to the whole map, in to the deepest close-up. */
@@ -1271,6 +1450,9 @@ export class FlagMapEngine {
     const top = this.top()
     for (const [mx, my] of pts) {
       const a = hitTest(top.layer, this.gpuLayer(top.layer).grid, mx, my)
+      // "All subdivisions" on the world level: a subdivision opens its card.
+      const sub = a && this.subsOn && this.stack.length === 1 ? this.subAt(a, mx, my) : null
+      if (sub) return { kind: "card", area: sub }
       if (a) return a.kids ? { kind: "down", area: a, key: a.kids } : { kind: "card", area: a }
     }
     for (let i = this.stack.length - 2; i >= 0; i--) {
@@ -1534,21 +1716,23 @@ export class FlagMapEngine {
     this.settleTimer = window.setTimeout(() => {
       if (this.pointers.size || this.vel || this.gVel || this.anim || this.smooth) { this.settleSoon(); return }
       this.sharpen()
+      this.fillSubs()
     }, 120)
   }
-  private visibleFlags(cam: Cam, layer: LayerData): { url: string; want: number }[] {
+  private visibleFlags(cam: Cam, layer: LayerData, patches = true): { url: string; want: number }[] {
     const out: { url: string; want: number }[] = []
+    const list = patches ? layer.areas.concat(layer.patches) : layer.areas
     if (this.globeOn && layer.caps) {
       // On the globe: what the view's cap meets, at the globe's scale in its middle.
       const cap = viewCap(this.view, this.W, this.H), k = this.view.r / MAP_SCALE, caps = layer.caps
-      layer.areas.concat(layer.patches).forEach((a, i) => {
+      list.forEach((a, i) => {
         if (a.flag && capsMeet(caps, i * 4, cap)) out.push({ url: a.flag.url, want: globeFlagSpan(a) * k * this.dpr })
       })
       return out
     }
     const vx0 = cam.x - this.W / 2 / cam.s, vx1 = cam.x + this.W / 2 / cam.s
     const vy0 = cam.y - this.H / 2 / cam.s, vy1 = cam.y + this.H / 2 / cam.s
-    for (const a of layer.areas.concat(layer.patches)) {
+    for (const a of list) {
       if (!a.flag || a.box[2] < vx0 || a.box[0] > vx1 || a.box[3] < vy0 || a.box[1] > vy1) continue
       out.push({ url: a.flag.url, want: flagSpan(a) * cam.s * this.dpr })
     }
@@ -1563,6 +1747,15 @@ export class FlagMapEngine {
       for (const f of this.visibleFlags(this.cam, lv.layer)) {
         const t = this.tex(f.url)
         if (t.img && !t.failed && t.w < Math.min(MAX_TEX, pow2(f.want))) jobs.push({ t, want: f.want })
+      }
+    }
+    // "All subdivisions": the subdivisions' flags in view (only those loaded: never starts one).
+    if (this.subsOn && this.mode === "fill" && this.stack.length) {
+      for (const l of this.subsShown(this.stack[1]?.parent?.id ?? null)) {
+        for (const f of this.visibleFlags(this.cam, l, false)) {
+          const t = this.texs.get(f.url)
+          if (t?.img && !t.failed && t.tex && t.w < Math.min(MAX_TEX, pow2(f.want))) jobs.push({ t, want: f.want })
+        }
       }
     }
     // A few per frame, so sharpening never holds up a touch.
@@ -1582,6 +1775,7 @@ export class FlagMapEngine {
 
   private draw() {
     const gl = this.gl
+    this.frameUploadMs = 0
     gl.viewport(0, 0, this.canvas.width, this.canvas.height)
     if (this.isGlobe()) {
       this.drawGlobe()
@@ -1606,18 +1800,43 @@ export class FlagMapEngine {
   private camUniform(layer: LayerData): [number, number, number, number] {
     return [this.cam.x - layer.origin[0], this.cam.y - layer.origin[1], (2 * this.cam.s) / this.W, (-2 * this.cam.s) / this.H]
   }
+  /** A border's width (device px) and strength: a level's own (see lineCap);
+   *  with "All subdivisions", the subdivisions' (thin, lighter) and the
+   *  countries' over them (a little stronger). `k` is CSS px per map unit. */
+  private lineStyle(layer: LayerData, k: number, focus: boolean, dim: number, kind: "level" | "sub" | "country"): { px: number; ba: number } {
+    const share = typicalSize(layer) * k
+    const css = kind === "sub" ? Math.min(SUB_LINE_CAP, share * SUB_LINE_SHARE)
+      : kind === "country" ? Math.max(COUNTRY_LINE[0], Math.min(COUNTRY_LINE[1], share * LINE_SHARE * 2))
+      : Math.min(lineCap(layer.key), share * LINE_SHARE)
+    const px = css * (focus ? 1 : 0.75) * this.dpr
+    const a = kind === "sub" ? SUB_ALPHA : kind === "country" ? COUNTRY_ALPHA : BORDER_ALPHA
+    return { px, ba: a * (focus ? 1 : 2 / 3) * (1 - dim) * Math.min(1, px) }
+  }
   private drawLayer(level: Level, focus: boolean, dim: number, hidden: string | null) {
-    const gl = this.gl
     const layer = level.layer
+    // "All subdivisions" on the world level: each country with a level below it
+    // as its subdivisions, over its own flag (which shows through where one has
+    // no flag, or none yet); their borders thin, the countries' over them.
+    const world = this.subsOn && level === this.stack[0]
+    const subs = world ? this.subsShown(hidden) : []
+    this.drawFills(layer, dim, hidden, false)
+    for (const l of subs) this.drawFills(l, dim, null, true)
+    for (const l of subs) this.drawBorders(l, this.lineStyle(l, this.cam.s, focus, dim, "sub"))
+    this.drawBorders(layer, this.lineStyle(layer, this.cam.s, focus, dim, world ? "country" : "level"))
+  }
+  /** A level's fills: one draw per landmass, with its flag's texture and
+   *  rectangle; then its patches. `sub`: a country's subdivisions over the world
+   *  level, drawn only where a flag is ready (never starting one: fillSubs does),
+   *  without patches. */
+  private drawFills(layer: LayerData, dim: number, hidden: string | null, sub: boolean) {
+    const gl = this.gl
     const g = this.gpuLayer(layer)
     const li = this.lodFor(layer)
     const lod = layer.lods[li]
     const b = this.gpuLod(layer, g, li)
     const cam = this.camUniform(layer)
-    const vx0 = this.cam.x - this.W / 2 / this.cam.s, vx1 = this.cam.x + this.W / 2 / this.cam.s
-    const vy0 = this.cam.y - this.H / 2 / this.cam.s, vy1 = this.cam.y + this.H / 2 / this.cam.s
+    const [vx0, vy0, vx1, vy1] = this.viewBox()
     const off = (ar: AreaData) => ar.box[2] < vx0 || ar.box[0] > vx1 || ar.box[3] < vy0 || ar.box[1] > vy1
-    // Fills: one draw per landmass, with its flag's texture and rectangle.
     const f = this.progs.fill
     gl.useProgram(f.p)
     gl.bindBuffer(gl.ARRAY_BUFFER, b.fillPos)
@@ -1636,8 +1855,10 @@ export class FlagMapEngine {
     const fill = this.mode === "fill"
     const flagTex = (ar: AreaData): Tex | null => {
       if (!fill || !ar.flag) return null
-      const t = this.tex(ar.flag.url)
-      if (!t.tex && t.img) this.upload(t, Math.min(1024, flagSpan(ar) * this.cam.s * this.dpr))
+      const t = sub ? this.texs.get(ar.flag.url) : this.tex(ar.flag.url)
+      if (!t) return null
+      const want = Math.min(1024, flagSpan(ar) * this.cam.s * this.dpr)
+      if (!t.tex && t.img) { if (sub) this.uploadSub(t, want); else this.upload(t, want) }
       return t.tex ? t : null
     }
     const drawArea = (ar: AreaData, di: number, t: Tex | null) => {
@@ -1652,17 +1873,30 @@ export class FlagMapEngine {
       }
     }
     layer.areas.forEach((ar, ai) => {
-      if (ar.id !== hidden && !off(ar)) drawArea(ar, ai, flagTex(ar))
+      if (ar.id === hidden || off(ar)) return
+      const t = flagTex(ar)
+      if (t || !sub) drawArea(ar, ai, t)
     })
     // Flags showing through unflagged areas, over them (in Label mode they'd be plain land: skipped).
     const na = layer.areas.length
-    layer.patches.forEach((pa, pi) => {
-      if (pa.parent === hidden || off(pa)) return
-      const t = flagTex(pa)
-      if (t) drawArea(pa, na + pi, t)
-    })
+    if (!sub) {
+      layer.patches.forEach((pa, pi) => {
+        if (pa.parent === hidden || off(pa)) return
+        const t = flagTex(pa)
+        if (t) drawArea(pa, na + pi, t)
+      })
+    }
     gl.disableVertexAttribArray(ap)
-    // Borders: thinner the further out (see lineCap); only the tiles in view.
+  }
+  /** A level's borders, `px` device px wide at strength `ba` (lineStyle); only the tiles in view. */
+  private drawBorders(layer: LayerData, { px, ba }: { px: number; ba: number }) {
+    if (ba < 0.01) return
+    const gl = this.gl
+    const g = this.gpuLayer(layer)
+    const li = this.lodFor(layer)
+    const lod = layer.lods[li]
+    const b = this.gpuLod(layer, g, li)
+    const [vx0, vy0, vx1, vy1] = this.viewBox()
     const l = this.progs.line
     gl.useProgram(l.p)
     gl.bindBuffer(gl.ARRAY_BUFFER, b.linePos)
@@ -1672,17 +1906,12 @@ export class FlagMapEngine {
       gl.enableVertexAttribArray(loc)
       gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 28, off)
     }
-    gl.uniform4f(l.u("u_cam"), ...cam)
-    // Width: a share of a typical area's size on screen, up to the level's cap.
-    // Thinner than a device pixel, it's drawn a pixel wide and fainter instead.
-    // Drawn half a device pixel wider each side, which the shader fades.
-    const px = Math.min(lineCap(layer.key), typicalSize(layer) * this.cam.s * LINE_SHARE) * (focus ? 1 : 0.75) * this.dpr
+    gl.uniform4f(l.u("u_cam"), ...this.camUniform(layer))
+    // Thinner than a device pixel, it's drawn a pixel wide and fainter instead
+    // (lineStyle). Drawn half a device pixel wider each side, which the shader fades.
     const halfPx = Math.max(1, px) / 2 + 0.5
     gl.uniform1f(l.u("u_half"), halfPx / this.dpr / this.cam.s)
     gl.uniform1f(l.u("u_halfPx"), halfPx)
-    // Faded towards the water with the land under it.
-    const ba = BORDER_ALPHA * (focus ? 1 : 2 / 3) * (1 - dim) * Math.min(1, px)
-    if (ba < 0.01) { for (const loc of [lp, ln, lt, ls]) gl.disableVertexAttribArray(loc); return }
     gl.uniform4f(l.u("u_color"), BORDER[0] * ba, BORDER[1] * ba, BORDER[2] * ba, ba)
     const m = 2 / this.cam.s // a little margin for the line's width
     for (const [first, count, x0, y0, x1, y1] of lod.lineTiles) {
@@ -1729,9 +1958,25 @@ export class FlagMapEngine {
     if (whole) disc(true)
   }
   private drawGlobeLevel(level: Level, focus: boolean, dim: number, hidden: string | null, R: number[], sx: number, sy: number) {
+    const layer = level.layer
+    const k = this.view.r / MAP_SCALE
+    // "All subdivisions" on the world level, as on the flat map (drawLayer).
+    const world = this.subsOn && level === this.stack[0]
+    const subs = world ? this.subsShown(hidden) : []
+    this.globeFills(layer, dim, hidden, false, R, sx, sy)
+    for (const l of subs) this.globeFills(l, dim, null, true, R, sx, sy)
+    for (const l of subs) this.globeBorders(l, this.lineStyle(l, k, focus, dim, "sub"), R)
+    this.globeBorders(layer, this.lineStyle(layer, k, focus, dim, world ? "country" : "level"), R)
+  }
+  /** A turned origin, for the GPU to add its offsets to (in doubles). */
+  private globeOrigin(loc: WebGLUniformLocation | null, R: number[], o: ArrayLike<number>, at: number) {
+    this.gl.uniform3f(loc, R[0] * o[at] + R[1] * o[at + 1] + R[2] * o[at + 2], R[3] * o[at] + R[4] * o[at + 1] + R[5] * o[at + 2], R[6] * o[at] + R[7] * o[at + 1] + R[8] * o[at + 2])
+  }
+  /** A level's fills on the globe: one draw per chunk of a landmass, with its
+   *  flag's texture; `sub` as drawFills. */
+  private globeFills(layer: LayerData, dim: number, hidden: string | null, sub: boolean, R: number[], sx: number, sy: number) {
     const gl = this.gl
     const v = this.view
-    const layer = level.layer
     const g = this.gpuLayer(layer)
     const li = this.lodFor(layer, true)
     const mesh = layer.globe![li]
@@ -1740,11 +1985,6 @@ export class FlagMapEngine {
     const cap = viewCap(v, this.W, this.H)
     const caps = layer.caps!
     const k = v.r / MAP_SCALE
-    // An origin turned in doubles, for the GPU to add its offsets to.
-    const origin = (loc: WebGLUniformLocation | null, o: ArrayLike<number>, at: number) => {
-      gl.uniform3f(loc, R[0] * o[at] + R[1] * o[at + 1] + R[2] * o[at + 2], R[3] * o[at] + R[4] * o[at + 1] + R[5] * o[at + 2], R[6] * o[at] + R[7] * o[at + 1] + R[8] * o[at + 2])
-    }
-    // Fills: one draw per chunk of a landmass, with its flag's texture.
     const f = this.progs.gfill
     gl.useProgram(f.p)
     gl.bindBuffer(gl.ARRAY_BUFFER, b.pos)
@@ -1763,34 +2003,42 @@ export class FlagMapEngine {
     gl.activeTexture(gl.TEXTURE0)
     const uO = f.u("u_o"), uUse = f.u("u_useTex")
     const fill = this.mode === "fill"
-    const all = layer.areas.concat(layer.patches)
     const na = layer.areas.length
+    const all = sub ? layer.areas : layer.areas.concat(layer.patches)
     all.forEach((ar, ai) => {
       if (ai < na ? ar.id === hidden : ar.parent === hidden) return
       if (!capsMeet(caps, ai * 4, cap)) return
       let t: Tex | null = null
       if (fill && ar.flag) {
-        t = this.tex(ar.flag.url)
-        if (!t.tex && t.img) this.upload(t, Math.min(1024, globeFlagSpan(ar) * k * this.dpr))
-        if (!t.tex) t = null
+        t = (sub ? this.texs.get(ar.flag.url) : this.tex(ar.flag.url)) ?? null
+        const want = Math.min(1024, globeFlagSpan(ar) * k * this.dpr)
+        if (t && !t.tex && t.img) { if (sub) this.uploadSub(t, want); else this.upload(t, want) }
+        if (t && !t.tex) t = null
       }
-      // A patch is only its flag: plain land in Label mode, so skipped.
-      if (ai >= na && !t) return
+      // A patch is only its flag: plain land in Label mode, so skipped (and a subdivision with no flag ready shows its country's).
+      if ((ai >= na || sub) && !t) return
       gl.uniform1f(uUse, t ? 1 : 0)
       if (t) { gl.bindTexture(gl.TEXTURE_2D, t.tex); t.used = now() }
       for (const d of mesh.draws[ai]) {
         if (!capsMeet(d, 3, cap)) continue
-        origin(uO, d, 3)
+        this.globeOrigin(uO, R, d, 3)
         gl.drawElements(gl.TRIANGLES, d[2], gl.UNSIGNED_INT, d[1] * 4)
       }
     })
     gl.disableVertexAttribArray(au)
     gl.disableVertexAttribArray(ad)
-
-    // Borders: as thin as the flat map's at the same scale; only the tiles in view.
-    const px = Math.min(lineCap(layer.key), typicalSize(layer) * k * LINE_SHARE) * (focus ? 1 : 0.75) * this.dpr
-    const ba = BORDER_ALPHA * (focus ? 1 : 2 / 3) * (1 - dim) * Math.min(1, px)
+  }
+  /** A level's borders on the globe (as thin as the flat map's at the same scale: lineStyle); only the tiles in view. */
+  private globeBorders(layer: LayerData, { px, ba }: { px: number; ba: number }, R: number[]) {
     if (ba < 0.01) return
+    const gl = this.gl
+    const v = this.view
+    const g = this.gpuLayer(layer)
+    const li = this.lodFor(layer, true)
+    const mesh = layer.globe![li]
+    const b = this.gpuGlobe(layer, g, li)
+    const rot = new Float32Array([R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]])
+    const cap = viewCap(v, this.W, this.H)
     const l = this.progs.gline
     gl.useProgram(l.p)
     gl.bindBuffer(gl.ARRAY_BUFFER, b.line)
@@ -1812,7 +2060,7 @@ export class FlagMapEngine {
     const lineCapView = [cap[0], cap[1], cap[2], cap[3] + 4 / v.r]
     for (const tile of mesh.lineTiles) {
       if (!capsMeet(tile, 2, lineCapView)) continue
-      origin(lo, tile, 2)
+      this.globeOrigin(lo, R, tile, 2)
       gl.drawElements(gl.TRIANGLES, tile[1], gl.UNSIGNED_INT, tile[0] * 4)
     }
     for (const loc of [la, lb, lc]) gl.disableVertexAttribArray(loc)
