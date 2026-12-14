@@ -31,6 +31,7 @@ import { accountsConfigured, accountsVisible, hasStoredSession } from "../accoun
 import { useAccount } from "../account/useAccount"
 import { DAILY_DIG_ENABLED, DESIGN_BRIEF_ENABLED, SIDE_MENU_TEST } from "../features"
 import DailyDigRitual from "./DailyDigRitual"
+import GachaRitual from "./GachaRitual"
 import type { MenuItem } from "../ui/sideMenu"
 
 // The Codex tab renders the real Codex directly (no launcher page between).
@@ -487,6 +488,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {dailyRituals.map(e => {
             if (e.id === "dailydig") return <DailyDigRitual key={e.id} onPlay={() => launch(e)} />
+            if (e.id === "gacha") return <GachaRitual key={e.id} onPlay={() => launch(e)} line={gachaNext || t(e.subtitle)} />
             const isGacha = e.id === "gacha"
             const accent = isGacha ? ACCENT.codex : ACCENT.play
             const words = ink(accent) // terracotta, darkened just enough for small text

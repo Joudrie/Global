@@ -453,3 +453,72 @@ body {
   .dgr-card:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #0d0805; }
 }
 .dgr-card:active { transform: translateY(3px) scale(0.98); box-shadow: 0 1px 0 #0d0805; }
+
+/* Flag Gacha's card in Daily rituals (GachaRitual.tsx): the pins' dark display
+   case, with a pin that sways, then turns slowly all the way round. */
+.pgr-card {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  min-width: 0; min-height: 104px; padding: 9px 10px 12px; border-radius: 16px; cursor: pointer; overflow: hidden;
+  border: 1.5px solid #c9a45c; color: #f3ead8;
+  background: radial-gradient(120% 80% at 50% 18%, #2e4063 0%, #162135 58%, #0c1322 100%);
+  box-shadow: 0 4px 0 #7a5d2a, inset 0 1px 0 rgba(255,236,190,.18);
+}
+.pgr-stage {
+  position: relative; display: flex; align-items: center; justify-content: center; align-self: stretch; height: 78px;
+  perspective: 420px; border-radius: 10px;
+  background: radial-gradient(60% 70% at 50% 45%, rgba(150,180,235,.22), transparent 70%);
+}
+.pgr-shadow {
+  position: absolute; left: 50%; bottom: 5px; width: 62px; height: 8px; margin-left: -31px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); transform: scaleX(.9);
+}
+.pgr-spin { position: relative; display: block; height: 54px; transform-style: preserve-3d; transform: rotateX(6deg) rotateY(-18deg); }
+.pgr-front { position: relative; display: block; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pgr-front img { display: block; height: 100%; width: auto; max-width: 96px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.pgr-edge, .pgr-back, .pgr-sheen {
+  position: absolute; inset: 0; display: block;
+  -webkit-mask: var(--pin) center / contain no-repeat; mask: var(--pin) center / contain no-repeat;
+}
+.pgr-edge { background: linear-gradient(180deg, #e9edf2, #8a929c 55%, #c9ced5); }
+.pgr-back {
+  transform: rotateY(180deg) translateZ(5px); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: radial-gradient(90% 70% at 35% 30%, #fbfcfd, #c3c9d1 45%, #8b939d 80%, #b9bfc7);
+}
+.pgr-sheen {
+  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.55) 50%, transparent 62%) 160% 0 / 250% 100% no-repeat;
+  mix-blend-mode: screen;
+}
+.pgr-title { margin-top: 8px; font-weight: 800; font-size: 15px; line-height: 1.2; letter-spacing: -0.01em; color: #fff7e6; overflow-wrap: anywhere; }
+.pgr-sub { margin-top: 2px; font-size: 11px; line-height: 1.35; color: #b9c3d6; }
+.pgr-cta {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: auto; padding: 4px 11px 5px; position: relative; top: 8px;
+  border-radius: 999px; background: linear-gradient(180deg, #e9c46f, #c9983f); color: #2a1c08;
+  font-family: var(--font-display); font-weight: 700; font-size: 12px; box-shadow: 0 2px 0 #7a5d2a;
+}
+@media (max-width: 359px) { .pgr-cta { font-size: 11.5px; padding: 3px 8px 4px; } }
+@keyframes pgrTurn {
+  0% { transform: rotateX(6deg) rotateY(-20deg); animation-timing-function: ease-in-out; }
+  50% { transform: rotateX(6deg) rotateY(20deg); animation-timing-function: ease-in-out; }
+  100% { transform: rotateX(6deg) rotateY(340deg); }
+}
+@keyframes pgrShadow {
+  0%, 50% { transform: scaleX(.9); }
+  63% { transform: scaleX(.35); }
+  75% { transform: scaleX(.9); }
+  87% { transform: scaleX(.35); }
+  100% { transform: scaleX(.9); }
+}
+@keyframes pgrSheen {
+  0%, 18% { background-position: 160% 0; }
+  42%, 100% { background-position: -60% 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pgr-spin { animation: pgrTurn 9s infinite; }
+  .pgr-shadow { animation: pgrShadow 9s ease-in-out infinite; }
+  .pgr-sheen { animation: pgrSheen 9s ease-in-out infinite; }
+  .pgr-card { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pgr-card:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #7a5d2a, inset 0 1px 0 rgba(255,236,190,.18); }
+}
+.pgr-card:active { transform: translateY(3px) scale(0.98); box-shadow: 0 1px 0 #7a5d2a; }
