@@ -1,5 +1,5 @@
 // Polish strings for Daily Dig (components/DailyDigScreen.tsx, src/dailydig/;
-// test site only: src/features.ts → DAILY_DIG_TEST).
+// src/features.ts → DAILY_DIG_ENABLED).
 //
 // Rules and names: ../README.md and ../glossary-pl.md. Terms decided here:
 // Daily Dig → Odwiert dnia (m.: "w Odwiercie dnia"); dig (the verb) → wiercić,
@@ -104,7 +104,7 @@ const part: PackPart = {
   "Another day’s questions": "Pytania z innego dnia",
   "Today’s leaderboard": "Dzisiejsza tabela wyników",
   "Everyone": "Wszyscy",
-  "Sample players until the game launches.": "Przykładowi gracze do czasu startu gry.",
+  "Sample players until real results are kept.": "Przykładowi gracze, dopóki nie zapisujemy prawdziwych wyników.",
   "Any flag from the Codex, or your own picture.": "Dowolna flaga z Codeksu albo własny obrazek.",
   "Search flags…": "Szukaj flag…",
   "Use my own picture": "Użyj własnego obrazka",

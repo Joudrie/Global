@@ -123,7 +123,7 @@ test('Today carousel: the slides run in the order asked for, World Cup last, no 
   assert.match(s, /: t\("Start a streak: ten flags a day"\)\)/)
   // Daily rituals: Flag Gacha and the Vault (Explore); on the test site
   // Daily Dig takes the Vault's place, in its own card (DailyDigRitual.tsx).
-  assert.match(s, /const dailyRituals = \["gacha", DAILY_DIG_TEST\(\) \? "dailydig" : "explore"\]\.map\(/)
+  assert.match(s, /const dailyRituals = \["gacha", DAILY_DIG_ENABLED\(\) \? "dailydig" : "explore"\]\.map\(/)
   assert.match(s, /if \(e\.id === "dailydig"\) return <DailyDigRitual key=\{e\.id\} onPlay=\{\(\) => launch\(e\)\} \/>/)
 })
 

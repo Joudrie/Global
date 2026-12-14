@@ -29,7 +29,7 @@ import { gameSnapshot } from "../utils/snapshot"
 import { nearestSet, readGacha, SIGNUP_BONUS_PULLS } from "../utils/gacha"
 import { accountsConfigured, accountsVisible, hasStoredSession } from "../accounts"
 import { useAccount } from "../account/useAccount"
-import { DAILY_DIG_TEST, DESIGN_BRIEF_ENABLED, SIDE_MENU_TEST } from "../features"
+import { DAILY_DIG_ENABLED, DESIGN_BRIEF_ENABLED, SIDE_MENU_TEST } from "../features"
 import DailyDigRitual from "./DailyDigRitual"
 import type { MenuItem } from "../ui/sideMenu"
 
@@ -313,7 +313,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
   const gameCount = GAME_COUNT
   const todayResult = state.dailyHistory[today]
   // On the test site Daily Dig takes the Vault's place (src/features.ts).
-  const dailyRituals = ["gacha", DAILY_DIG_TEST() ? "dailydig" : "explore"].map(id => REGISTRY.find(r => r.id === id)).filter((e): e is Entry => !!e)
+  const dailyRituals = ["gacha", DAILY_DIG_ENABLED() ? "dailydig" : "explore"].map(id => REGISTRY.find(r => r.id === id)).filter((e): e is Entry => !!e)
   // The save-progress slide shows only while the player isn't signed in (and
   // sign-in is on). Until the account loads, a stored session counts as signed
   // in, so a signed-in player never sees it flash up.

@@ -1,4 +1,4 @@
-// Daily Dig (test site only: src/features.ts → DAILY_DIG_TEST): the question
+// Daily Dig (src/features.ts → DAILY_DIG_ENABLED): the question
 // bank holds together (every answer is a country or a Codex flag that's on
 // disk, every question has its text, every note is marked for translation),
 // the day's five questions follow the rules, typed answers are read right,
@@ -99,19 +99,17 @@ test('depth: 500 points is the centre of the Earth', () => {
   assert.equal(G.dayOf(new Date(2026, 0, 5)), '2026-01-05')
 })
 
-test('test site only: off on globalio.app, in no list there, wired in where it is on', async () => {
+test('on everywhere (globalio.app too), off only with ?dig=0, wired in', async () => {
   const F = await src('features.ts')
   const R = await src('ui/registry.ts')
-  assert.equal(F.dailyDigOn('', false, '/'), false)
-  assert.equal(F.dailyDigOn('', false, '/Global/'), true)
-  assert.equal(F.dailyDigOn('', true, '/'), true)
-  assert.equal(F.dailyDigOn('?dig=1', false, '/'), true)
-  assert.equal(F.dailyDigOn('?dig=0', false, '/Global/'), false)
-  assert.equal(F.DAILY_DIG_TEST(), false, 'no window (the tests): off')
-  assert.ok(!R.REGISTRY.some(e => e.id === 'dailydig'))
-  assert.equal(R.currentId('dailydig'), null)
+  assert.equal(F.dailyDigOn(''), true)
+  assert.equal(F.dailyDigOn('?dig=1'), true)
+  assert.equal(F.dailyDigOn('?dig=0'), false)
+  assert.equal(F.DAILY_DIG_ENABLED(), true, 'no window (the tests, the prerender): on')
+  assert.ok(R.REGISTRY.some(e => e.id === 'dailydig'))
+  assert.equal(R.currentId('dailydig'), 'dailydig')
   assert.equal(R.DAILY_DIG_ENTRY.id, 'dailydig')
-  assert.match(read('src/ui/registry.ts'), /\{ id: "flaggrid",[^\n]+\n {2}\.\.\.\(DAILY_DIG_TEST\(\) \? \[DAILY_DIG_ENTRY\] : \[\]\),/, 'right after Flag Grid')
+  assert.match(read('src/ui/registry.ts'), /\{ id: "flaggrid",[^\n]+\n {2}\.\.\.\(DAILY_DIG_ENABLED\(\) \? \[DAILY_DIG_ENTRY\] : \[\]\),/, 'right after Flag Grid')
   const app = read('src/App.tsx')
   assert.match(app, /const DailyDigScreen = lazy\(\(\) => import\("\.\/components\/DailyDigScreen"\)\)/, 'its own chunk')
   assert.match(app, /\{DAILY_DIG_ON && screen === "dailydig" && <DailyDigScreen /)

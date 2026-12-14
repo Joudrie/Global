@@ -209,6 +209,7 @@ const NO_SHARE = {
   funfact: 'a fact to read, no result',
   tierlist: 'a ranking you keep editing, no end screen',
   worldcup: 'an explorer, no result',
+  dailydig: 'shares a picture of the dig and a line of text from its own results (Share picture, src/dailydig/game.ts)',
 }
 // Files where a name in the share text is the point and spoils nothing:
 // a bracket's champion (a favourite), a random gacha pull, a chosen country set.

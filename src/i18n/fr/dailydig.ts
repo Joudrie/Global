@@ -1,5 +1,5 @@
 // French strings for Daily Dig (components/DailyDigScreen.tsx, src/dailydig/;
-// test site only: src/features.ts → DAILY_DIG_TEST).
+// src/features.ts → DAILY_DIG_ENABLED).
 //
 // Rules and names: ../README.md and ../glossary-fr.md. Terms decided here:
 // Daily Dig → Forage du jour, dig → creuser / un forage, drill (the machine) → foreuse,
@@ -101,7 +101,7 @@ const part: PackPart = {
   "Another day’s questions": "Questions d’un autre jour",
   "Today’s leaderboard": "Classement du jour",
   "Everyone": "Tout le monde",
-  "Sample players until the game launches.": "Joueurs fictifs jusqu’au lancement du jeu.",
+  "Sample players until real results are kept.": "Joueurs fictifs en attendant les vrais résultats.",
   "Any flag from the Codex, or your own picture.": "N’importe quel drapeau du Codex, ou ta propre image.",
   "Search flags…": "Chercher un drapeau…",
   "Use my own picture": "Utiliser ma propre image",

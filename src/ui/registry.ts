@@ -2,7 +2,7 @@ import type { AppState } from "../utils/storage"
 import { FLAGS } from "../data/flags"
 import { shuffleWithSeed } from "../utils/prng"
 import type { AccentKey } from "./tokens"
-import { CONNECTIONS_ENABLED, DAILY_DIG_TEST, FLAGLE_ENABLED, POSTER_MAKER_TEST } from "../features"
+import { CONNECTIONS_ENABLED, DAILY_DIG_ENABLED, FLAGLE_ENABLED, POSTER_MAKER_TEST } from "../features"
 
 export type TabKey = "today" | "play" | "codex" | "you"
 export type Size = "module" | "tile"
@@ -48,9 +48,9 @@ export const CONNECTIONS_ENTRY: Entry = { id: "connections", title: "Connections
 // ?play=postermaker opens Today.
 export const POSTER_MAKER_ENTRY: Entry = { id: "postermaker", title: "Poster Maker", subtitle: "Flags, laid out to print", icon: "postermaker", tab: "play", group: "One Glance", size: "tile", accent: "play", tool: true }
 // Daily Dig: five questions a day, the rarer a right answer the deeper the
-// drill goes (components/DailyDigScreen.tsx). Next to Flag Grid. Test site
-// only (src/features.ts → DAILY_DIG_TEST): off, it's in no list and
-// ?play=dailydig opens Today.
+// drill goes (components/DailyDigScreen.tsx). Next to Flag Grid. On
+// everywhere (src/features.ts → DAILY_DIG_ENABLED); off (?dig=0), it's in no
+// list and ?play=dailydig opens Today.
 export const DAILY_DIG_ENTRY: Entry = { id: "dailydig", title: "Daily Dig", subtitle: "Rare answers dig deeper", icon: "dailydig", tab: "play", group: "Spot It", size: "tile", accent: "today" }
 export const FLAGLE_ENTRY: Entry = { id: "flagle", title: "Flagle", subtitle: "Daily flag Wordle · 6 guesses", icon: "🟩", tab: "play", group: "Beta Sandbox", size: "tile", accent: "play", sandbox: true }
 /** Games switched off in src/features.ts: kept (page words, guide, card,
@@ -121,7 +121,7 @@ export const REGISTRY: Entry[] = [
   // Flag Grid: a daily 3×3; each square takes a country that fits its row's
   // and its column's rule (components/FlagGridScreen.tsx, utils/flagGrid.ts).
   { id: "flaggrid", title: "Flag Grid", subtitle: "Daily 3×3 flag puzzle", icon: "🔳", tab: "play", group: "Spot It", size: "tile", accent: "today" },
-  ...(DAILY_DIG_TEST() ? [DAILY_DIG_ENTRY] : []),
+  ...(DAILY_DIG_ENABLED() ? [DAILY_DIG_ENTRY] : []),
   { id: "symbolhunt", title: "Symbol Hunt", subtitle: "Find every flag with a symbol", icon: "🔎", tab: "play", group: "Spot It", size: "tile", accent: "play" },
   { id: "flagfamilies", title: "Flag Families", subtitle: "Sort into families", icon: "👪", tab: "play", group: "Spot It", size: "tile", accent: "play" },
   { id: "spoterror", title: "Spot the Error", subtitle: "Tap where the flag is wrong", icon: "🔺", tab: "play", group: "Spot It", size: "tile", accent: "play", featured: true },

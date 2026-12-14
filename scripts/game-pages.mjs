@@ -143,6 +143,11 @@ export const GAME_PAGES = {
     how: "Each row and each column of the 3×3 grid has a rule, such as “Has a star”, “Africa” or “Landlocked”. Tap a square and type a country that fits both its row and its column; you have nine guesses, a wrong one included, and each country can be used once. At the end you see how many countries fit each square and how rare each of your picks was, scored by how small the country is next to the other answers. Everyone gets the same grid, and a new one comes every day.",
     genre: ['Puzzle', 'Daily'],
   },
+  dailydig: {
+    tagline: 'the rarer your answer, the deeper you dig',
+    how: "Five questions a day, the same for everyone, such as naming a flag with a star or a country whose capital isn't its biggest city. Type an answer: the rarer it is, the more points it scores, from 10 for what most players say to 100 for what almost nobody does, and the deeper your drill digs towards the Earth's core. Each question has 30 seconds of fuel and two tries. Reach the inner core to join the Inner Core Club.",
+    genre: ['Puzzle', 'Trivia', 'Daily'],
+  },
   symbolhunt: {
     tagline: 'find every flag with a symbol',
     how: 'Each round names a symbol, such as a sun, a bird or a crescent, and shows a grid of 15 flags. Tap every country flag that carries it, then check your picks. A few flags in the grid are not countries at all, and they never count. Five rounds a game.',

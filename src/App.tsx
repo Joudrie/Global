@@ -2,7 +2,7 @@
 import type { ReactNode } from "react"
 import MainTabs from "./components/MainTabs"
 import { REGISTRY, ABROAD_LINK_KINDS, currentId } from "./ui/registry"
-import { CONNECTIONS_ENABLED, DAILY_DIG_TEST, DESIGN_BRIEF_ENABLED, FLAGLE_ENABLED, LOCAL_FLAGS_TEST, POSTER_MAKER_TEST } from "./features"
+import { CONNECTIONS_ENABLED, DAILY_DIG_ENABLED, DESIGN_BRIEF_ENABLED, FLAGLE_ENABLED, LOCAL_FLAGS_TEST, POSTER_MAKER_TEST } from "./features"
 import { setFlagMapAt } from "./flagmap/deepLink"
 import type { AbroadKind, TabKey } from "./ui/registry"
 import { T } from "./ui/tokens"
@@ -53,7 +53,7 @@ const FlagMapScreen = lazy(() => import("./components/FlagMapScreen"))
 const ExploreScreen = lazy(() => import("./components/ExploreScreen"))
 // Poster Maker (test site only: src/features.ts → POSTER_MAKER_TEST), its own chunk.
 const PosterMakerScreen = lazy(() => import("./components/PosterMakerScreen"))
-// Daily Dig (test site only: src/features.ts → DAILY_DIG_TEST), its own chunk.
+// Daily Dig (src/features.ts → DAILY_DIG_ENABLED), its own chunk.
 const DailyDigScreen = lazy(() => import("./components/DailyDigScreen"))
 const GeoPaintScreen = lazy(() => import("./components/GeoPaintScreen"))
 const SketchFlagScreen = lazy(() => import("./components/SketchFlagScreen"))
@@ -211,7 +211,7 @@ const BRIEF_LINK = DESIGN_BRIEF_ENABLED && (() => {
 // address is tidied.
 // Poster Maker opens only where its switch is on (src/features.ts).
 const POSTER_MAKER_ON = POSTER_MAKER_TEST()
-const DAILY_DIG_ON = DAILY_DIG_TEST()
+const DAILY_DIG_ON = DAILY_DIG_ENABLED()
 
 const FLAGMAP_AT = LOCAL_FLAGS_TEST() ? (() => {
   try { return new URLSearchParams(window.location.search).get("at") } catch { return null }

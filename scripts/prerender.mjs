@@ -1017,7 +1017,7 @@ const SHELF_NAME = {
   'Challenge': 'Long challenges',
 }
 const SHELF_OF = {
-  flaggrid: 'Daily puzzles', gacha: 'Daily puzzles',
+  flaggrid: 'Daily puzzles', dailydig: 'Daily puzzles', gacha: 'Daily puzzles',
   buildflag: 'Draw & build', geopaint: 'Draw & build', sketchflag: 'Draw & build',
   flagstudio: 'Make & rank', tierlist: 'Make & rank', flagbracket: 'Make & rank',
   worldcup: 'More games',
@@ -1076,6 +1076,7 @@ const GAME_DESC = {
   lookalikes: 'Pick the real flag out of near-identical lookalikes.',
   flagdna: 'Guess the mystery flag. Each guess shows which attributes match, like colors, stripes, symbols and region, and how close you are.',
   flaggrid: 'A new 3×3 grid every day. Each row and column has a rule, from “Has a star” and “Vertical stripes” to “Africa” and “Island country”, and each square needs a country that fits both. Nine guesses, each country once, and a rarity score for picking the smallest countries that fit.',
+  dailydig: 'Name a flag, a country or a Codex entry that few players would think of: the rarer it is, the more it scores and the deeper your drill goes, through the crust and mantle to the inner core. A new set of five every day.',
   symbolhunt: 'Find every flag that carries a particular symbol, such as a sun, a bird or a crescent.',
   flagfamilies: 'Sort flags into the families they belong to, like Nordic crosses and Pan-African colors.',
   spoterror: 'Each flag has one doctored detail: a band in the wrong color, a missing star, a mirrored crescent, a crest in the wrong place. Tap where the mistake is, then see it next to the real flag. The longer your streak, the smaller the mistakes.',

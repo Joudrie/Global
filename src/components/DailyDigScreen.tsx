@@ -6,7 +6,7 @@ import type { Bank } from "../dailydig/game"
 import { t } from "../i18n"
 import { readProfile } from "../profile/local"
 
-/* Daily Dig (test site only: src/features.ts → DAILY_DIG_TEST): five
+/* Daily Dig (src/features.ts → DAILY_DIG_ENABLED): five
    questions a day; the rarer a right answer, the deeper the drill digs.
    The game itself is src/dailydig/game.ts, drawn on one canvas; this screen
    mounts it full height and hands it what the app knows: the player's name,
