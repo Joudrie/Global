@@ -3,7 +3,8 @@
 // which Flag Studio designs to show. Usernames and the public switch live in
 // the account (public.profiles), not here.
 //
-// globalio_profile: { picture, banner, bio, pinned, designs, date }. `date`
+// globalio_profile: { picture, banner, bio, pinned, designs, flags, date }.
+// `flags`: the flags shown by the name (./flags.ts). `date`
 // is when it last changed (ISO time); when two devices differ, the later
 // change wins (the "dated" rule in src/utils/mergeProgress.ts).
 // globalio_first_seen: when this player first opened Globalio (ms); the
@@ -14,6 +15,8 @@ import { DEFAULT_BANNER, bannerOf } from "./banners"
 import { BIO_MAX, cleanBio } from "./text"
 import { isAchievementId } from "../data/achievements"
 import { mainOf } from "./save"
+import { profileFlagsOf } from "./flags"
+import type { ProfileFlag } from "./flags"
 
 export const PROFILE_KEY = "globalio_profile"
 export const FIRST_SEEN_KEY = "globalio_first_seen"
@@ -32,10 +35,12 @@ export interface LocalProfile {
   pinned: string[]
   /** Flag Studio design ids to show on the public profile. */
   designs: string[]
+  /** Up to three flags from the Mega Codex, shown by the name, in order (./flags.ts). */
+  flags: ProfileFlag[]
   date: string
 }
 
-export const EMPTY_PROFILE: LocalProfile = { picture: null, banner: DEFAULT_BANNER, bio: "", pinned: [], designs: [], date: "" }
+export const EMPTY_PROFILE: LocalProfile = { picture: null, banner: DEFAULT_BANNER, bio: "", pinned: [], designs: [], flags: [], date: "" }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v)
 const ids = (v: unknown, max: number, ok: (s: string) => boolean) =>
@@ -61,6 +66,7 @@ export function profileOf(snap: Snapshot): LocalProfile {
     // A pinned achievement of a switched-off game (src/features.ts) stays pinned in the save, unshown.
     pinned: ids(raw.pinned, MAX_PINNED, isAchievementId),
     designs: ids(raw.designs, MAX_DESIGNS, id => /^[A-Za-z0-9_-]{1,40}$/.test(id)),
+    flags: profileFlagsOf(raw.flags),
     date: typeof raw.date === "string" ? raw.date : "",
   }
 }

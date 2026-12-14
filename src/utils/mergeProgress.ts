@@ -88,7 +88,7 @@ export const RULES: Rule[] = [
   { key: "globalio_first_seen", rule: "min", symmetric: true,
     note: "When the player first opened Globalio (ms), for “Playing since”: the earlier." },
   { key: "globalio_profile", rule: "dated", symmetric: true,
-    note: "Profile picture, banner, bio, pinned badges and designs shown ({ …, date }): the later change." },
+    note: "Profile picture, banner, bio, pinned badges, designs shown and the flags by the name ({ …, flags: [{ key, title, url, kind }], date }, src/profile/flags.ts): the later change, as a whole." },
 
   // A day's game in progress or finished: { date | day, … }.
   { key: "globalio_daily_progress", rule: "dated", symmetric: true,
@@ -126,6 +126,8 @@ export const RULES: Rule[] = [
   { key: "globalio_flagmap_view", rule: "device", symmetric: false, note: "Flag Map: the globe or the flat map, remembered on this device." },
   { key: "globalio_dailydig_pic", rule: "device", symmetric: false, note: "Daily Dig: the picture chosen to dig with (a flag, or the player's own image), kept on this device (test site)." },
   { key: "globalio_flagmap_allsubs", rule: "device", symmetric: false, note: "Flag Map: All subdivisions on or off (test site), remembered on this device." },
+  { key: "globalio_gacha_signin_note", rule: "device", symmetric: false,
+    note: "Flag Gacha's \"pulls are saved only on this device\" note (src/profile/nudges.ts: { shown, snooze }): only for a signed-out player, so it stays on this device." },
   { key: "globalio_creator", rule: "device", symmetric: false, note: "Creator tools shown." },
   { key: "globalio_preview_all", rule: "device", symmetric: false, note: "Creator preview: every achievement shown unlocked." },
   { key: "globalio_language", rule: "device", symmetric: false,

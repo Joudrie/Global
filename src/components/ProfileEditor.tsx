@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import type { ReactNode } from "react"
 import { T, ACCENT, tint } from "../ui/tokens"
 import { PrimaryButton, SecondaryButton } from "./gameUi"
 import { LineIcon, SearchIcon } from "./icons"
+import { ArrowDown, ArrowUp, X } from "lucide-react"
+import { FlagThumb } from "./CodexParts"
 import FlagImage from "./FlagImage"
 import { DesignImage, avatarFor } from "./Avatar"
 import { BannerArt, RingedAvatar } from "./ProfileView"
@@ -17,9 +19,17 @@ import { useBackToClose } from "../utils/backClose"
 import { keepTabInside } from "../utils/focusTrap"
 import { t, lang } from "../i18n"
 import { nameOf } from "../i18n/places"
+import { MAX_PROFILE_FLAGS, moveFlag, shownUrl } from "../profile/flags"
+import type { ProfileFlag } from "../profile/flags"
+import { shownName } from "../utils/megaName"
+
+// The Mega Codex picker loads only when a flag slot is tapped.
+const ProfileFlagsPicker = lazy(() => import("./ProfileFlagsPicker"))
 
 /* "Edit profile": name and username (passed in as `top`), then a preview of
-   the banner and picture, the picture (any country's flag or one of your
+   the banner and picture, "Your flags" (up to three flags from the Mega
+   Codex, shown by your name: three slots, each opening the Codex's picker,
+   moved up and down or removed; src/profile/flags.ts), the picture (any country's flag or one of your
    Flag Studio designs; no photo uploads), the banner (a flag-inspired preset
    on the site's tan, or any country's flag), the bio, and which designs show
    under Published flags. Every choice is saved on this device straight away;
@@ -48,6 +58,52 @@ const SmallLink = ({ children, onClick, color = ACCENT.learn }: { children: Reac
     {children}
   </button>
 )
+
+/** A small square button with an icon (move, remove). */
+function IconButton({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
+  return (
+    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="pf-row"
+      style={{ width: 40, height: 44, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, borderRadius: 8,
+        background: "transparent", border: "1px solid transparent", color: disabled ? T.line : T.muted, cursor: disabled ? "default" : "pointer" }}>
+      {children}
+    </button>
+  )
+}
+
+/** "Your flags": three slots in the order they show by the name. A filled
+ *  slot opens the picker (tap the flag) and moves up, down or out; an empty
+ *  one opens the picker. */
+function FlagSlots({ flags, onChange, onPick }: { flags: ProfileFlag[]; onChange: (flags: ProfileFlag[]) => void; onPick: () => void }) {
+  const slots = Array.from({ length: MAX_PROFILE_FLAGS }, (_, i) => flags[i] ?? null)
+  return (
+    <ol aria-label={t("Your flags")} style={{ listStyle: "none", margin: 0, padding: 0, borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` }}>
+      {slots.map((f, i) => (
+        <li key={f?.key ?? `empty-${i}`} style={{ borderTop: i ? `1px solid ${T.line}` : "none" }}>
+          {f ? (
+            <div style={{ display: "flex", alignItems: "center", gap: 0, minHeight: 56, padding: "4px 4px 4px 0" }}>
+              <button type="button" onClick={onPick} className="pf-row" aria-label={t("Flag {n}: {name}. Change your flags", { n: i + 1, name: shownName(f) })}
+                style={{ flex: 1, minWidth: 0, minHeight: 48, display: "flex", alignItems: "center", gap: 12, padding: "4px 8px 4px 12px", textAlign: "left", background: "transparent", border: "1px solid transparent", borderRadius: 10, cursor: "pointer" }}>
+                <FlagThumb src={shownUrl(f.url)} />
+                <span style={{ minWidth: 0, fontSize: 14, fontWeight: 600, lineHeight: 1.3, color: T.text, overflowWrap: "anywhere" }}>{shownName(f)}</span>
+              </button>
+              <IconButton label={t("Move {name} up", { name: shownName(f) })} disabled={i === 0} onClick={() => onChange(moveFlag(flags, i, i - 1))}><ArrowUp size={18} strokeWidth={1.8} aria-hidden /></IconButton>
+              <IconButton label={t("Move {name} down", { name: shownName(f) })} disabled={i >= flags.length - 1} onClick={() => onChange(moveFlag(flags, i, i + 1))}><ArrowDown size={18} strokeWidth={1.8} aria-hidden /></IconButton>
+              <IconButton label={t("Remove {name}", { name: shownName(f) })} onClick={() => onChange(flags.filter(x => x.key !== f.key))}><X size={18} strokeWidth={1.8} aria-hidden /></IconButton>
+            </div>
+          ) : (
+            <button type="button" onClick={onPick} className="pf-row"
+              style={{ width: "100%", minHeight: 56, display: "flex", alignItems: "center", gap: 12, padding: "4px 12px", textAlign: "left", background: "transparent", border: "1px solid transparent", borderRadius: 10, cursor: "pointer" }}>
+              <span aria-hidden style={{ width: 46, height: 30, flexShrink: 0, borderRadius: 5, display: "flex", alignItems: "center", justifyContent: "center", border: `1.5px dashed ${T.lineHi}` }}>
+                <LineIcon name="plus" size={14} color={T.muted} />
+              </span>
+              <span style={{ fontSize: 14, fontWeight: 600, color: ACCENT.learn }}>{t("Add a flag")}</span>
+            </button>
+          )}
+        </li>
+      ))}
+    </ol>
+  )
+}
 
 /** Search every country's flag and pick one, in a short box that scrolls. */
 function FlagPicker({ chosen, onPick, label }: { chosen: string | null; onPick: (code: string) => void; label: "picture" | "banner" }) {
@@ -91,8 +147,8 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
   publicOn: boolean
   /** Sections first: the name and (while profiles are on) the username. */
   top?: ReactNode
-  /** Open scrolled to the designs to show ("Choose from your designs"). */
-  startAt?: "designs"
+  /** Open scrolled to the designs to show ("Choose from your designs"), or to Your flags. */
+  startAt?: "designs" | "flags"
 }) {
   const [, refresh] = useReducer((n: number) => n + 1, 0)
   const profile = readProfile()
@@ -107,12 +163,16 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
   const heading = useRef<HTMLHeadingElement>(null)
   const dialog = useRef<HTMLDivElement>(null)
   const designsRef = useRef<HTMLDivElement>(null)
+  const flagsRef = useRef<HTMLDivElement>(null)
+  const [picking, setPicking] = useState(false)
   // The parent hands a new onClose on every render (a saved choice, a name, a
   // sync re-renders it). Read it through a ref so this setup runs once: re-running
   // it moved the focus to the heading (and scrolled back to the designs) after
   // every pick and while typing.
   const close = useRef(onClose)
   close.current = onClose
+  const pickingRef = useRef(false)
+  pickingRef.current = picking
   // The phone's Back closes the editor (it used to leave the site).
   useBackToClose(onClose)
 
@@ -120,7 +180,11 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
     const back = document.activeElement as HTMLElement | null
     heading.current?.focus()
     if (startAt === "designs") designsRef.current?.scrollIntoView({ block: "start" })
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current(); else keepTabInside(e, dialog.current) }
+    if (startAt === "flags") flagsRef.current?.scrollIntoView({ block: "start" })
+    const onKey = (e: KeyboardEvent) => {
+      if (pickingRef.current) return // the flag picker has the keyboard
+      if (e.key === "Escape") close.current(); else keepTabInside(e, dialog.current)
+    }
     document.addEventListener("keydown", onKey)
     window.addEventListener(PROFILE_EVENT, refresh)
     const body = document.body.style.overflow
@@ -157,6 +221,12 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
         <div aria-label={t("Preview")} role="img" style={{ display: "flex", flexDirection: "column" }}>
           <BannerArt id={profile.banner} style={{ width: "100%", aspectRatio: "18 / 5", minHeight: 72, maxHeight: 112, borderRadius: 12, border: `1px solid ${T.line}` }} />
           <div style={{ marginTop: -32, paddingLeft: 8 }}><RingedAvatar source={avatarFor(profile.picture, snap)} size={56} /></div>
+        </div>
+
+        <div ref={flagsRef} style={{ scrollMarginTop: 16 }}>
+          <Section title={t("Your flags")} note={t("Up to {n} flags from the Codex, shown next to your name: a country, a state, a city, a fraternity or sorority… Only you see them for now: they aren’t on your public profile.", { n: MAX_PROFILE_FLAGS })}>
+            <FlagSlots flags={profile.flags} onChange={flags => save({ flags })} onPick={() => setPicking(true)} />
+          </Section>
         </div>
 
         <Section title={t("Picture")} note={t("Any country’s flag, or one of your Flag Studio designs.")}
@@ -277,6 +347,11 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
           </Section>
         </div>
       </div>
+      {picking && (
+        <Suspense fallback={<div role="status" aria-busy="true" style={{ position: "fixed", inset: 0, zIndex: 2000, maxWidth: 720, margin: "0 auto", background: T.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, color: T.muted }}>{t("Loading flags…")}</div>}>
+          <ProfileFlagsPicker chosen={profile.flags} onCancel={() => setPicking(false)} onDone={flags => { save({ flags }); setPicking(false) }} />
+        </Suspense>
+      )}
     </div>,
     document.body,
   )

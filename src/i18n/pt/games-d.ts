@@ -1247,6 +1247,23 @@ const part: PackPart = {
   // "All subdivisions" (test site only): every country on the world level shown as its subdivisions, each with its flag.
   "All subdivisions": "Todas as regiões",
   "Loading subdivisions…": "Carregando regiões…",
+  // Profile: your flags by your name (ProfileView.tsx, ProfileEditor.tsx, ProfileFlagsPicker.tsx),
+  // sign in from the profile (YouProfile.tsx) and Flag Gacha's note after a pull (FlagGachaScreen.tsx).
+  "Sign in or create an account": "Entre ou crie uma conta",
+  "Keeps your progress, flags and pulls on every device. Free.": "Mantenha seu progresso, suas bandeiras e seus giros em todos os dispositivos. Grátis.",
+  "Add flags by your name": "Adicionar bandeiras ao lado do seu nome",
+  "Change your flags": "Mudar suas bandeiras",
+  "Your flags": "Suas bandeiras",
+  "Flag {n}: {name}. Change your flags": "Bandeira {n}: {name}. Mudar suas bandeiras",
+  "Move {name} up": "Subir {name}",
+  "Move {name} down": "Descer {name}",
+  "Add a flag": "Adicionar uma bandeira",
+  "Up to {n} flags from the Codex, shown next to your name: a country, a state, a city, a fraternity or sorority… Only you see them for now: they aren’t on your public profile.": "Até {n} bandeiras do Codex, ao lado do seu nome: um país, um estado, uma cidade, uma fraternidade ou sororidade… Por enquanto só você as vê: elas não aparecem no seu perfil público.",
+  "That’s {max} flags, the most your profile shows. Remove one to pick another.": "Já são {max} bandeiras, o máximo que seu perfil mostra. Remova uma para escolher outra.",
+  "This flag can’t go on a profile.": "Esta bandeira não pode ir para um perfil.",
+  "Your pulls and progress, on every device you sign in on.": "Seus giros e seu progresso, em todo dispositivo em que você entrar.",
+  "Your pulls are saved only on this device": "Seus giros ficam salvos só neste dispositivo",
+  "Sign in to keep your flags, pulls and progress on every device.": "Entre para manter suas bandeiras, giros e progresso em todos os dispositivos.",
   },
   screens: ["flagstudio", "explore", "flagmap"],
 }

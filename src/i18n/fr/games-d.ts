@@ -1270,6 +1270,23 @@ const part: PackPart = {
   // "All subdivisions" (test site only): every country on the world level shown as its subdivisions, each with its flag.
   "All subdivisions": "Toutes les régions",
   "Loading subdivisions…": "Chargement des régions…",
+  // Profile: your flags by your name (ProfileView.tsx, ProfileEditor.tsx, ProfileFlagsPicker.tsx),
+  // sign in from the profile (YouProfile.tsx) and Flag Gacha's note after a pull (FlagGachaScreen.tsx).
+  "Sign in or create an account": "Se connecter ou créer un compte",
+  "Keeps your progress, flags and pulls on every device. Free.": "Garde ta progression, tes drapeaux et tes tirages sur tous tes appareils. Gratuit.",
+  "Add flags by your name": "Ajouter des drapeaux à côté de ton nom",
+  "Change your flags": "Changer tes drapeaux",
+  "Your flags": "Tes drapeaux",
+  "Flag {n}: {name}. Change your flags": "Drapeau {n} : {name}. Changer tes drapeaux",
+  "Move {name} up": "Monter {name}",
+  "Move {name} down": "Descendre {name}",
+  "Add a flag": "Ajouter un drapeau",
+  "Up to {n} flags from the Codex, shown next to your name: a country, a state, a city, a fraternity or sorority… Only you see them for now: they aren’t on your public profile.": "Jusqu’à {n} drapeaux du Codex, à côté de ton nom : un pays, un État, une ville, une fraternité ou une sororité… Pour l’instant, toi seul les vois : ils n’apparaissent pas sur ton profil public.",
+  "That’s {max} flags, the most your profile shows. Remove one to pick another.": "Ça fait {max} drapeaux, le maximum sur ton profil. Retires-en un pour en choisir un autre.",
+  "This flag can’t go on a profile.": "Ce drapeau ne peut pas aller sur un profil.",
+  "Your pulls and progress, on every device you sign in on.": "Tes tirages et ta progression, sur chaque appareil où tu te connectes.",
+  "Your pulls are saved only on this device": "Tes tirages ne sont enregistrés que sur cet appareil",
+  "Sign in to keep your flags, pulls and progress on every device.": "Connecte-toi pour garder tes drapeaux, tes tirages et ta progression sur tous tes appareils.",
   },
   screens: ["flagstudio", "explore", "flagmap"],
 }

@@ -205,6 +205,7 @@ const BATCH_D = [
   'src/components/ExploreScreen.tsx',
   'src/components/ExplorePost.tsx',
   'src/components/ProfileEditor.tsx',
+  'src/components/ProfileFlagsPicker.tsx',
   'src/components/ProfileScreen.tsx',
   'src/components/PlayerScreen.tsx',
   'src/components/Avatar.tsx',

@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from "react"
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react"
 import { createPortal } from "react-dom"
-import { Award, Check, ChevronLeft, ChevronRight, CircleAlert, Gift, Layers, X } from "lucide-react"
+import { Award, Check, ChevronLeft, ChevronRight, CircleAlert, Gift, Layers, Smartphone, X } from "lucide-react"
 import { FLAGS } from "../data/flags"
 import { SUB_FLAGS } from "../data/subdivisions"
 import { achievementById } from "../data/achievements"
@@ -24,6 +24,7 @@ import {
 } from "../utils/gacha"
 import type { Album, GachaSave, GachaSet, Rarity, SetProgress } from "../utils/gacha"
 import { countryName, nameOf, regionName } from "../i18n/places"
+import { loadGachaNote, noteShown, noteSnoozed, saveGachaNote, shouldRemind } from "../profile/nudges"
 import { t, msg, lang } from "../i18n"
 
 // The same sign-in card as the You tab and Settings, loaded only when opened.
@@ -363,12 +364,42 @@ function BadgeSheet({ save, onClose }: { save: GachaSave; onClose: () => void })
   )
 }
 
-/** Sign in (the app's own account card) for the sign-up bonus. */
-function SignInSheet({ onClose }: { onClose: () => void }) {
+/** After a pull, signed out: the pulls are only on this device (src/profile/nudges.ts:
+ *  after the day's first pull at most, "Not now" for a week). A note under the
+ *  reveal, never over it. */
+function KeepPullsNote({ onSignIn, onLater }: { onSignIn: () => void; onLater: () => void }) {
   return (
-    <Sheet title={t("Sign in for {n} bonus pulls", { n: SIGNUP_BONUS_PULLS })} onClose={onClose}>
+    <div className="gacha-later" role="note" aria-labelledby="gacha-keep-title"
+      style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 14, background: T.surface, border: `1px solid ${T.line}` }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+        <Smartphone size={18} strokeWidth={1.6} color={ink(ACCENT.codex)} aria-hidden style={{ flexShrink: 0, marginTop: 1 }} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+          <span id="gacha-keep-title" style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.35, color: T.text }}>{t("Your pulls are saved only on this device")}</span>
+          <span style={{ fontSize: 13, lineHeight: 1.4, color: T.muted }}>{t("Sign in to keep your flags, pulls and progress on every device.")}</span>
+        </div>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 8 }}>
+        <button type="button" onClick={onLater}
+          style={{ minHeight: 44, padding: "0 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: "pointer", color: T.muted, background: "transparent", border: "1px solid transparent" }}>
+          {t("Not now")}
+        </button>
+        <button type="button" onClick={onSignIn} aria-haspopup="dialog"
+          style={{ minHeight: 44, padding: "0 16px", borderRadius: 999, fontSize: 13, fontWeight: 700, cursor: "pointer",
+            color: T.onAccent, background: ink(ACCENT.codex, T.onAccent), border: `1px solid ${ink(ACCENT.codex, T.onAccent)}` }}>
+          {t("Sign in")}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** Sign in (the app's own account card): for the sign-up bonus, or (from the
+ *  note after a pull, once the bonus was had) to keep the pulls. */
+function SignInSheet({ bonus, onClose }: { bonus: boolean; onClose: () => void }) {
+  return (
+    <Sheet title={bonus ? t("Sign in for {n} bonus pulls", { n: SIGNUP_BONUS_PULLS }) : t("Sign in")} onClose={onClose}>
       <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.5, color: T.muted }}>
-        {t("Your {n} bonus pulls are added once, the first time you sign in.", { n: SIGNUP_BONUS_PULLS })}
+        {bonus ? t("Your {n} bonus pulls are added once, the first time you sign in.", { n: SIGNUP_BONUS_PULLS }) : t("Your pulls and progress, on every device you sign in on.")}
       </p>
       <Suspense fallback={<p role="status" style={{ margin: 0, fontSize: 13, color: T.muted }}>{t("Loading sign-in…")}</p>}>
         <AccountCard compact />
@@ -537,7 +568,9 @@ function load(): Save {
 }
 function persist(s: Save) { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* ignore */ } }
 
-interface Reveal { item: Item; dupe: boolean; traded: boolean; sets: string[]; n: number }
+interface Reveal { item: Item; dupe: boolean; traded: boolean; sets: string[]; n: number
+  /** Signed out, the day's first pull: the "saved only on this device" note under it. */
+  remind?: boolean }
 type SheetState = null | { kind: "albums" } | { kind: "trade" } | { kind: "flag"; item: Item } | { kind: "badges" } | { kind: "signin" }
 
 /** What a pull uses up on this device: the free pull of the day, a bonus
@@ -617,6 +650,8 @@ export default function FlagGachaScreen({ onBack }: Props) {
   const signedOut = account ? account.ready && !account.signedIn : !(hasStoredSession() || SIGN_IN_RETURN)
   const offerBonus = signedOut && accountsConfigured() && accountsVisible() && !hadSignupBonus(save)
 
+  // "Not now" on the note after a pull: gone for this visit (and a week, nudges.ts).
+  const [laterSaid, setLaterSaid] = useState(false)
   const [busy, setBusy] = useState(false)
   const [pullError, setPullError] = useState<string | null>(null)
   const bonus = bonusLeft(save)
@@ -638,7 +673,13 @@ export default function FlagGachaScreen({ onBack }: Props) {
     if (!base) return
     const code = pickPull(album.codes, collectedIn(base, albumId))
     const pulled = addPull(base, albumId, code)
-    show(pulled.save, { item: itemOf(albumId, code), dupe: pulled.dupe, traded: false, sets: newlyCompleted(now, pulled.save) })
+    // Signed out: say once a day (at most) that the pulls stay on this device.
+    let remind = false
+    if (signedOut && accountsConfigured() && accountsVisible()) {
+      const note = loadGachaNote(), today = todayString()
+      if (shouldRemind(note, today)) { remind = true; saveGachaNote(noteShown(note, today)) }
+    }
+    show(pulled.save, { item: itemOf(albumId, code), dupe: pulled.dupe, traded: false, sets: newlyCompleted(now, pulled.save), remind })
   }
 
   // The owner's pull (spends nothing), then the free pull of the day, then a
@@ -690,7 +731,7 @@ export default function FlagGachaScreen({ onBack }: Props) {
       {sheet?.kind === "trade" && <TradeSheet save={save} album={album} onTrade={tradeFor} onClose={() => setSheet(null)} />}
       {sheet?.kind === "flag" && <FlagSheet item={sheet.item} onClose={() => setSheet(null)} />}
       {sheet?.kind === "badges" && <BadgeSheet save={save} onClose={() => setSheet(null)} />}
-      {sheet?.kind === "signin" && <SignInSheet onClose={() => setSheet(null)} />}
+      {sheet?.kind === "signin" && <SignInSheet bonus={offerBonus} onClose={() => setSheet(null)} />}
     </>
   )
 
@@ -780,7 +821,12 @@ export default function FlagGachaScreen({ onBack }: Props) {
               share={{ score: `${RARITY_LABEL[r]} pull: ${reveal.item.name}`, details: [`${have}/${a.codes.length} ${nounOf(a)}`, ...done.map(s => `${s.name} complete`)] }} />
             <SecondaryButton onClick={() => { setReveal(null); setPullError(null); setView(a.id); setBrowse(true) }}>{t("Collection")}</SecondaryButton>
           </div>
+          {reveal.remind && signedOut && !laterSaid && (
+            <KeepPullsNote onSignIn={() => setSheet({ kind: "signin" })}
+              onLater={() => { saveGachaNote(noteSnoozed(todayString())); setLaterSaid(true) }} />
+          )}
         </div>
+        {sheets}
       </div>
     )
   }

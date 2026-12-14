@@ -29,7 +29,9 @@ import type { KindGroup } from "../utils/posterSort"
    anything else, so "Canada" doesn't fill up with small-town flags. "Remove
    duplicates" drops a flag whose picture another already has. A blocked flag
    (data/posterBlocklist.ts) shows, disabled, with the note why. Back, Escape
-   or the phone's Back close it without changes; Done keeps them. */
+   or the phone's Back close it without changes; Done keeps them.
+   The profile's flags (components/ProfileFlagsPicker.tsx) use it too, for up
+   to three: its own title, limit and notes, and no "Add all" or duplicates. */
 
 const ACC = ACCENT.play
 const PAGE = 100
@@ -109,7 +111,7 @@ const CSS = `
 .pp-row:focus-visible { outline-offset: -2px; }
 `
 
-export default function PosterPicker({ all, tags, index, initial, byKey, nameOf, onDone, onCancel }: {
+export default function PosterPicker({ all, tags, index, initial, byKey, nameOf, onDone, onCancel, max = MAX_POSTER_FLAGS, title, fullNote, blockedNote, bulk = true }: {
   all: MegaFlag[]
   tags: MegaTags
   index: () => MegaIndex<MegaFlag>
@@ -118,6 +120,16 @@ export default function PosterPicker({ all, tags, index, initial, byKey, nameOf,
   nameOf: (f: MegaFlag) => string
   onDone: (keys: string[]) => void
   onCancel: () => void
+  /** The most that can be picked (a poster's 200 by default). */
+  max?: number
+  /** The page's title ("Choose flags"). */
+  title?: string
+  /** Said when a pick goes past `max`. */
+  fullNote?: string
+  /** Under a flag that can't be picked (data/posterBlocklist.ts). */
+  blockedNote?: string
+  /** "Add all" and "Remove duplicates" (a poster's long lists). */
+  bulk?: boolean
 }) {
   const [picked, setPicked] = useState<string[]>(initial)
   const set = useMemo(() => new Set(picked), [picked])
@@ -154,16 +166,16 @@ export default function PosterPicker({ all, tags, index, initial, byKey, nameOf,
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [found, narrowed, kindChoice, townsByDefault])
   useEffect(() => { setLimit(PAGE); bodyRef.current?.scrollTo({ top: 0 }) }, [results])
-  const full = picked.length >= MAX_POSTER_FLAGS
+  const full = picked.length >= max
 
   const toggle = (f: MegaFlag) => {
     if (!f.key || isBlocked(f)) return
     if (set.has(f.key)) { setPicked(p => p.filter(k => k !== f.key)); setNote(""); return }
-    if (full) { setNote(t("That's {max} flags, the most a poster holds.", { max: num(MAX_POSTER_FLAGS) })); return }
+    if (full) { setNote(fullNote ?? t("That's {max} flags, the most a poster holds.", { max: num(MAX_POSTER_FLAGS) })); return }
     setPicked(p => [...p, f.key!])
   }
   const addable = results.hits.filter(f => f.key && !set.has(f.key) && !isBlocked(f))
-  const room = Math.max(0, MAX_POSTER_FLAGS - picked.length)
+  const room = Math.max(0, max - picked.length)
   const addAll = () => {
     // In the poster's own order, so past the limit the first ones by type stay.
     const order = smartOrder(addable, f => f, nameOf, compareNames)
@@ -217,7 +229,7 @@ export default function PosterPicker({ all, tags, index, initial, byKey, nameOf,
         <button type="button" className="pp-round" onClick={() => cancel.current()} aria-label={t("Back without changes")}>
           <ChevronLeft size={22} strokeWidth={1.8} aria-hidden />
         </button>
-        <h2 id="pp-title" ref={heading} tabIndex={-1}>{t("Choose flags")}</h2>
+        <h2 id="pp-title" ref={heading} tabIndex={-1}>{title ?? t("Choose flags")}</h2>
       </div>
       <div className="pp-tools">
         <div className="pp-find">
@@ -250,7 +262,7 @@ export default function PosterPicker({ all, tags, index, initial, byKey, nameOf,
             ))}
           </div>
         )}
-        {chips.length > 0 && dupes > 0 && (
+        {bulk && chips.length > 0 && dupes > 0 && (
           <div className="pp-picked">
             <button type="button" className="pp-link" onClick={removeDupes}>{t(["Remove {count} duplicate", "Remove {count} duplicates"], { n: dupes, count: num(dupes) })}</button>
             <span>{t("Same picture as another pick")}</span>
@@ -267,7 +279,7 @@ export default function PosterPicker({ all, tags, index, initial, byKey, nameOf,
         )}
         <div className="pp-status">
           <span role="status">{results.total ? t(["{count} flag", "{count} flags"], { n: results.total, count: num(results.total) }) : ""}</span>
-          {(query || filtering) && results.total > 0 && (
+          {bulk && (query || filtering) && results.total > 0 && (
             <button type="button" className="pp-add" onClick={addAll} disabled={!addable.length || full}>
               {!addable.length ? t("All added")
                 : addable.length > room && room > 0
@@ -295,7 +307,7 @@ export default function PosterPicker({ all, tags, index, initial, byKey, nameOf,
                     <span style={{ minWidth: 0 }}>
                       <span className="pp-name">{name}</span>
                       {f.where && <span className="pp-where">{f.where}</span>}
-                      {blocked && <span id={`pp-why-${f.key}`} className="pp-why">{blockMessage(1)}</span>}
+                      {blocked && <span id={`pp-why-${f.key}`} className="pp-why">{blockedNote ?? blockMessage(1)}</span>}
                     </span>
                     {!blocked && <span className="pp-box" aria-hidden>{on && <Check size={16} strokeWidth={3} color={T.onAccent} />}</span>}
                   </button>
@@ -311,7 +323,7 @@ export default function PosterPicker({ all, tags, index, initial, byKey, nameOf,
         )}
       </div>
       <div className="pp-foot">
-        <span className="pp-count" role="status">{t("{count} of {max} picked", { count: num(picked.length), max: num(MAX_POSTER_FLAGS) })}</span>
+        <span className="pp-count" role="status">{t("{count} of {max} picked", { count: num(picked.length), max: num(max) })}</span>
         <button type="button" className="pp-clear" onClick={() => { setPicked([]); setNote("") }} disabled={!picked.length}>{t("Clear")}</button>
         <button type="button" className="pp-done" onClick={() => onDone(picked)} disabled={!picked.length && !initial.length}>{t("Done")}</button>
       </div>

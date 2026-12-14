@@ -25,7 +25,8 @@ import { t, lang, locale, localMonthYear } from "../i18n"
 /* The profile, laid out the same for the player's own and, read-only, for
    anyone else's: a slim banner with Edit profile and the save-card button on
    it, the picture over its edge, three pinned slots (your own empty ones are
-   dashed "+" to pin), the name, rank and bio, three counts (flags learned,
+   dashed "+" to pin), the name with up to three flags of the player's
+   choosing beside it (own profile only: src/profile/flags.ts), rank and bio, three counts (flags learned,
    achievements, published flags; the last two jump to their section), a quiet
    streak line, a sideways strip of published flags with See all, then the
    achievements as small badges with a detail sheet.
@@ -55,6 +56,8 @@ export interface ProfileData {
   /** `unlocks` holds every one unlocked, so the rest are truly locked (another
    *  player's profile carries only their newest 20). */
   allKnown: boolean
+  /** The flags shown by the name (your own profile only; public profiles don't carry them). */
+  flags?: { key: string; name: string; url: string }[]
 }
 
 export interface OwnControls {
@@ -65,6 +68,8 @@ export interface OwnControls {
   onChooseFlags: () => void
   /** Saved Flag Studio designs exist (so there's something to choose). */
   hasDesigns: boolean
+  /** Choose the flags by the name (opens Edit profile at Your flags). */
+  onEditFlags?: () => void
 }
 
 /** Another player's profile (or the sample one) as the profile shows it. */
@@ -307,13 +312,74 @@ function PinnedSlots({ data, own, size, onOpen, onAdd }: { data: ProfileData; ow
   )
 }
 
-function Identity({ data }: { data: ProfileData }) {
+type NameFlag = NonNullable<ProfileData["flags"]>[number]
+
+/** One small flag by the name: its whole picture at the name's height. */
+function NameFlagFace({ f }: { f: NameFlag }) {
+  const [bad, setBad] = useState(false)
+  return (
+    <span className="pf-face" style={{ height: 20, minWidth: 20, maxWidth: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: 3, overflow: "hidden",
+      border: `1px solid ${T.line}`, background: T.surfaceHi }}>
+      {bad
+        ? <LineIcon name="flag" size={12} color={T.dim} />
+        : <img src={f.url} alt="" decoding="async" onError={() => setBad(true)} style={{ height: 18, width: "auto", maxWidth: 38, display: "block", objectFit: "contain" }} />}
+    </span>
+  )
+}
+
+/** The flags beside the name, in the player's order; tap one for its name.
+ *  Your own profile with none yet: a small dashed "+" to choose some. */
+function NameFlags({ data, own, onOpen }: { data: ProfileData; own?: OwnControls; onOpen: (f: NameFlag) => void }) {
+  const flags = data.flags ?? []
+  if (!flags.length) {
+    if (!own?.onEditFlags) return null
+    return (
+      <Hit onClick={own.onEditFlags} label={t("Add flags by your name")} style={{ minWidth: 36, margin: "-12px 0" }}>
+        <span className="pf-face" style={{ width: 28, height: 20, borderRadius: 3, display: "inline-flex", alignItems: "center", justifyContent: "center", border: `1.5px dashed ${T.lineHi}` }}>
+          <LineIcon name="plus" size={12} color={T.muted} />
+        </span>
+      </Hit>
+    )
+  }
+  return (
+    <ul aria-label={t("Your flags")} style={{ listStyle: "none", margin: 0, padding: 0, display: "inline-flex", alignItems: "center", flexWrap: "wrap" }}>
+      {flags.map(f => (
+        <li key={f.key} style={{ display: "flex" }}>
+          <Hit onClick={() => onOpen(f)} label={f.name} style={{ minWidth: 0, padding: "0 3px", margin: "-12px 0" }}>
+            <NameFlagFace f={f} />
+          </Hit>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** A flag by the name, bigger, with its name (and, on your own profile, Change). */
+function NameFlagSheet({ f, own, onClose }: { f: NameFlag; own?: OwnControls; onClose: () => void }) {
+  return (
+    <Sheet title={f.name} onClose={onClose}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 12, paddingTop: 8 }}>
+        <img src={f.url} alt={f.name} decoding="async" style={{ maxWidth: "100%", width: 180, height: 120, objectFit: "contain", objectPosition: "left center", display: "block" }} />
+        {own?.onEditFlags && (
+          <Hit onClick={() => { onClose(); own.onEditFlags?.() }}>
+            <span className="pf-face" style={pillFace}><LineIcon name="edit" size={14} color={T.muted} />{t("Change your flags")}</span>
+          </Hit>
+        )}
+      </div>
+    </Sheet>
+  )
+}
+
+function Identity({ data, own, onFlag }: { data: ProfileData; own?: OwnControls; onFlag: (f: NameFlag) => void }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-      <h2 className="geo-display" style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere", color: T.text, fontWeight: 700, fontSize: 22, letterSpacing: "-0.01em", lineHeight: 1.2 }}>
-        {data.name}
-        {isCreator(data.badge) && <span style={{ display: "inline-block", verticalAlign: "-2px", marginLeft: 6 }}><VerifiedMark size={20} /></span>}
-      </h2>
+      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: 8, rowGap: 4, minWidth: 0 }}>
+        <h2 className="geo-display" style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere", color: T.text, fontWeight: 700, fontSize: 22, letterSpacing: "-0.01em", lineHeight: 1.2 }}>
+          {data.name}
+          {isCreator(data.badge) && <span style={{ display: "inline-block", verticalAlign: "-2px", marginLeft: 6 }}><VerifiedMark size={20} /></span>}
+        </h2>
+        <NameFlags data={data} own={own} onOpen={onFlag} />
+      </div>
       {data.handle && <div style={{ fontSize: 13, color: T.muted, overflowWrap: "anywhere" }}>@{data.handle}</div>}
       {data.badge && <div><BadgeChip text={data.badge} /></div>}
       <div style={{ fontSize: 13, lineHeight: 1.5, color: T.muted, overflowWrap: "anywhere" }}>
@@ -612,6 +678,7 @@ function jumpTo(section: HTMLElement | null, headingId: string) {
  *  name and counts (on a friend's profile: the friend button and You vs them). */
 export default function ProfileView({ data, own, tools, extra }: { data: ProfileData; own?: OwnControls; tools: ReactNode; extra?: ReactNode }) {
   const [badge, setBadge] = useState<string | null>(null)
+  const [nameFlag, setNameFlag] = useState<NameFlag | null>(null)
   const [picking, setPicking] = useState(false)
   const [flags, setFlags] = useState(false)
   const [allBadges, setAllBadges] = useState(false)
@@ -638,7 +705,7 @@ export default function ProfileView({ data, own, tools, extra }: { data: Profile
           </div>
         </div>
         <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 8 }}>
-          <Identity data={data} />
+          <Identity data={data} own={own} onFlag={setNameFlag} />
           <Counts data={data} achievements={unlocked}
             onAchievements={() => jumpTo(badgesRef.current, `${key}-achievements`)}
             onFlags={() => jumpTo(flagsRef.current, `${key}-flags`)} />
@@ -662,6 +729,7 @@ export default function ProfileView({ data, own, tools, extra }: { data: Profile
           : <p style={{ margin: 0, fontSize: 14, color: T.muted }}>{t("No achievements yet.")}</p>}
       </div>
 
+      {nameFlag && <NameFlagSheet f={nameFlag} own={own} onClose={() => setNameFlag(null)} />}
       {badge && <AchievementSheet id={badge} data={data} own={own} onClose={() => setBadge(null)} />}
       {picking && own && <PinPicker data={data} own={own} onClose={() => setPicking(false)} />}
       {flags && <FlagsPage data={data} own={own} onClose={() => setFlags(false)} />}

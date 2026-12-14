@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-14",
+    title: "Your flags on your profile",
+    items: [
+      "Show up to three flags next to your name: your country, your state, your city, your fraternity or sorority, any flag in the Codex. Choose them in Edit profile under Your flags, and put them in the order you like.",
+      "Not signed in? Your profile now has a Sign in button right under your name. An account keeps your progress, your flags and your Flag Gacha pulls on every device.",
+      "Flag Gacha reminds you, at most once a day after a pull, that your pulls are only saved on this device until you sign in. Tap Not now to hide it for a week.",
+    ],
+  },
+  {
+    date: "2026-12-14",
     title: "New: Poster Maker",
     items: [
       "Lay out flags as a poster to print: pick a ready-made set (the flags of Europe, US states, Nordic crosses and more) or choose your own from the whole Codex, then download a print-size PNG or PDF. Find it in the menu under Flag Identifier, or on Play next to Flag Studio.",
