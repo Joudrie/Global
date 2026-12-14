@@ -35,17 +35,15 @@ const TAGS = T.buildMegaTags(ALL)
 const BY_KEY = new Map(ALL.filter(f => f.key).map(f => [f.key, f]))
 const az = (a, b) => a.title.localeCompare(b.title)
 
-test('the switch: on in dev and on the test site (/Global/), off on globalio.app; ?posters= forces it', () => {
-  assert.equal(F.posterMakerOn('', false, '/'), false, 'globalio.app: off')
+test('the switch: on everywhere (live since 2026-12-14); ?posters= forces it', () => {
+  assert.equal(F.posterMakerOn('', false, '/'), true, 'globalio.app: on (live since 2026-12-14)')
   assert.equal(F.posterMakerOn('', true, '/'), true, 'dev')
   assert.equal(F.posterMakerOn('', false, '/Global/'), true, 'the test site')
   assert.equal(F.posterMakerOn('?posters=0', true, '/Global/'), false)
   assert.equal(F.posterMakerOn('?posters=1', false, '/'), true)
-  assert.equal(F.posterMakerOn('?play=postermaker', false, '/'), false)
-  assert.equal(F.POSTER_MAKER_TEST(), false, 'no window (the tests): off')
-  // Off, it's in no list: not on Play, not a tool, not in the menu, and ?play=postermaker opens Today.
-  assert.ok(!R.REGISTRY.some(e => e.id === 'postermaker'))
-  assert.equal(R.currentId('postermaker'), null)
+  assert.equal(F.POSTER_MAKER_TEST(), true, 'no window (the tests): on')
+  // On, it's on Play (right after Flag Studio).
+  assert.ok(R.REGISTRY.some(e => e.id === 'postermaker'))
 })
 
 test('where it lives: a tool beside Flag Studio on Play and under Flag Identifier in the menu, lazily loaded, its own icon, no ads', () => {
