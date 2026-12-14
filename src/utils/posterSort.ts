@@ -1,8 +1,16 @@
 // Poster Maker's sorts (components/PosterMakerScreen.tsx): the order the
 // flags take on the poster and in the editor's list, and the groups the
-// layout (utils/posterLayout.ts) can head: by continent, by color, by how
-// many colors, A–Z. Pure and stable (ties fall back to the name, then the
-// key), so the preview, the export and the tests agree.
+// layout (utils/posterLayout.ts) can head: by type (the default), A–Z, by
+// date, by color, by continent, by how many colors. Pure and stable (ties
+// fall back to the name, then the key), so the preview, the export and the
+// tests agree. Also here: the kinds the picker can leave out (kindGroupOf),
+// the dates "Hide dates" takes off a name (stripDates) and "Remove
+// duplicates" (dedupeFlags).
+//
+// "By type" is the order Sean asked for, so a pick rarely needs moving by
+// hand: the national flag(s), then former national flags by date, then
+// states and provinces, cities, counties and towns, then everything else
+// (peoples, Pride, proposals…), A–Z inside each.
 //
 // "By color" follows Nicholas Rougeux's "Colors of World Flags": each flag
 // under its main color, in spectrum order (red, orange, yellow, green, blue,
@@ -15,17 +23,95 @@
 // measureColors), and goes last until then.
 import { msg, t, num } from "../i18n"
 import type { MegaFlag } from "../data/megaCodex"
-import { CONTINENTS, continentOf, designOf } from "../data/megaTags"
+import { CONTINENTS, ERAS, continentOf, designOf } from "../data/megaTags"
 import { FLAG_PALETTES } from "../data/flagPalettes"
 
-export type SortId = "picked" | "az" | "color" | "continent" | "colors"
+export type SortId = "type" | "picked" | "az" | "date" | "color" | "continent" | "colors"
 export const SORTS: { id: SortId; label: string }[] = [
-  { id: "picked", label: msg("As picked") },
+  { id: "type", label: msg("By type") },
   { id: "az", label: msg("A–Z") },
+  { id: "date", label: msg("By date") },
   { id: "color", label: msg("By color") },
   { id: "continent", label: msg("By continent") },
   { id: "colors", label: msg("By number of colors") },
+  { id: "picked", label: msg("Your order") },
 ]
+
+// ── Kinds: the "By type" groups, and the picker's switches ─────────────────
+
+/** The kinds a poster's flags are grouped into, in "By type" order. */
+export const KIND_GROUPS = ["national", "historical", "subdivision", "city", "town", "other"] as const
+export type KindGroup = typeof KIND_GROUPS[number]
+export const KIND_GROUP_LABELS: Record<KindGroup, string> = {
+  national: msg("National"), historical: msg("Historical"), subdivision: msg("Subdivisions"),
+  city: msg("Cities"), town: msg("Towns & counties"), other: msg("Other"),
+}
+/** A flag's kind group (data/megaKinds.ts → MegaKind). */
+export function kindGroupOf(f: Pick<MegaFlag, "kind">): KindGroup {
+  switch (f.kind) {
+    case "country": return "national"
+    case "historical": return "historical"
+    case "subdivision": return "subdivision"
+    case "city": return "city"
+    case "town": return "town"
+    default: return "other"
+  }
+}
+const KIND_RANK = new Map<string, number>(KIND_GROUPS.map((k, i) => [k, i]))
+/** "By type"'s key: the kind; among national flags the country's own row
+ *  first; former national flags oldest first (undated last). Ties: A–Z. */
+export function typeKey(f: Pick<MegaFlag, "kind" | "key" | "years">): number[] {
+  const k = kindGroupOf(f)
+  return [KIND_RANK.get(k)!, k === "national" ? ((f.key ?? "").startsWith("country:") ? 0 : 1) : k === "historical" ? (f.years?.[0] ?? 99999) : 0]
+}
+/** Compares two flags by type, then by `order` (A–Z by the name shown). */
+export const byType = (order: (a: MegaFlag, b: MegaFlag) => number) => (a: MegaFlag, b: MegaFlag) => {
+  const x = typeKey(a), y = typeKey(b)
+  return x[0] - y[0] || x[1] - y[1] || order(a, b)
+}
+
+// ── Names: dates off ───────────────────────────────────────────────────────
+
+/** A name without its dates in brackets: "Canadian Red Ensign (1868–1921)" →
+ *  "Canadian Red Ensign", "Republic of Canada (1837)", "(c. 1500s–1707)",
+ *  "(1965–present)", "(since 1990)". Other brackets stay ("Quebec (Fleurdelisé)"). */
+export const DATES_IN_NAME = /\s*[([]\s*(?:(?:c\.|ca\.|circa|since|from|until)\s*)?\d{1,4}s?(?:\s*(?:BC|AD|CE|BCE))?(?:\s*(?:[–—-]|to)\s*(?:(?:c\.|ca\.)\s*)?(?:\d{1,4}s?(?:\s*(?:BC|AD|CE|BCE))?|present|today|now))?(?:\s*[,;/]\s*\d{1,4}s?(?:\s*[–—-]\s*\d{1,4}s?)?)*\s*[)\]]/gi
+export function stripDates(name: string): string {
+  const out = name.replace(DATES_IN_NAME, "").replace(/\s{2,}/g, " ").trim()
+  return out || name
+}
+
+// ── Duplicates ─────────────────────────────────────────────────────────────
+
+/** A picture's identity: a Commons file by its name (any of its addresses),
+ *  else the address without the site and its base (/Global/). */
+export function imageId(url: string): string {
+  const file = /\/Special:FilePath\/([^?#]+)/.exec(url)?.[1]
+    ?? /upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(url)?.[1]
+  if (file) {
+    let f = file
+    if (f.includes("%")) { try { f = decodeURIComponent(f) } catch { /* a bare % */ } }
+    return `commons:${f.replace(/ /g, "_").normalize("NFC").toLowerCase()}`
+  }
+  const path = url.replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/[?#].*$/, "")
+  const at = path.search(/\/(?:cf|flags)\//)
+  return at > 0 ? path.slice(at) : path
+}
+/** The flags with a picture an earlier one already has left out (the first
+ *  kept): Quebec the province and Quebec the separatist flag, Canada and
+ *  "The Maple Leaf Flag". `urls(x)`: every address a flag is drawn from (its
+ *  own, and the print copy). */
+export function dedupeFlags<T>(items: readonly T[], urls: (x: T) => string[]): { kept: T[]; removed: T[] } {
+  const seen = new Set<string>()
+  const kept: T[] = [], removed: T[] = []
+  for (const x of items) {
+    const ids = urls(x).filter(Boolean).map(imageId)
+    if (ids.some(id => seen.has(id))) { removed.push(x); continue }
+    ids.forEach(id => seen.add(id))
+    kept.push(x)
+  }
+  return { kept, removed }
+}
 
 /** The color families, in spectrum order: the colors, then black, gray, white. */
 export const FAMILIES = ["red", "maroon", "brown", "orange", "yellow", "green", "lightblue", "blue", "purple", "pink", "black", "grey", "white"] as const
@@ -94,14 +180,16 @@ export function dataColors(f: MegaFlag): FlagColors | null {
 }
 
 /** The family a flag is filed under: its largest color, but a color over
- *  white, gray or black when they're about as large (France: blue, not white);
+ *  white, gray or black when they're about as large or it takes an eighth of
+ *  the flag (France: a color, not white; Japan: red);
  *  without shares, its first color that isn't white, gray or black. */
 export function mainFamily(c: FlagColors): Family {
   if (!c.weights) return c.families.find(f => !NEUTRAL.has(f)) ?? c.families[0]
   const top = c.families[0]
   if (!NEUTRAL.has(top)) return top
   const i = c.families.findIndex(f => !NEUTRAL.has(f))
-  return i > 0 && c.weights[i] >= c.weights[0] - 0.06 ? c.families[i] : top
+  // A color a spectrum shows (Japan's red disc) beats the white around it; a small badge doesn't.
+  return i > 0 && (c.weights[i] >= c.weights[0] - 0.06 || c.weights[i] >= 0.12) ? c.families[i] : top
 }
 
 /** The color sort's key: the main family, then the others (largest first), each by spectrum rank. */
@@ -141,7 +229,14 @@ export function sortFlags<T>(items: readonly T[], sort: SortId, o: {
     const f = o.flag(x)
     const c = sort === "color" || sort === "colors" ? o.colors(x) : null
     let group = "", key: number[] = []
-    if (sort === "az") group = initial(o.name(x))
+    if (sort === "type") {
+      group = kindGroupOf(f)
+      key = typeKey(f)
+    } else if (sort === "date") {
+      const y = f.years
+      key = y ? [0, y[0], y[1]] : [1]
+      group = y ? eraOf(y[0]) : "undated"
+    } else if (sort === "az") group = initial(o.name(x))
     else if (sort === "continent") {
       const ct = continentOf(f)
       const at = ct ? CONTINENTS.findIndex(k => k.id === ct) : -1
@@ -166,9 +261,21 @@ export function sortFlags<T>(items: readonly T[], sort: SortId, o: {
   return { items: rows.map(r => r.x), groups }
 }
 
+/** The era a year falls in (data/megaTags.ts → ERAS). */
+const eraOf = (year: number) => ERAS.find(e => year >= e.from && year <= e.to)?.id ?? "undated"
+
+/** The smart order ("By type") of any list of flags, A–Z by `name` inside each kind. */
+export function smartOrder<T>(items: readonly T[], flag: (x: T) => MegaFlag, name: (x: T) => string, compare: (a: string, b: string) => number): T[] {
+  return sortFlags(items, "type", { flag, name, compare, colors: () => null }).items
+}
+
 /** A group's heading, in the language in use. */
 export function groupLabel(id: string): string {
   if (id === "other") return t("Other")
+  if (id === "undated") return t("Undated")
+  if (id in KIND_GROUP_LABELS) return t(KIND_GROUP_LABELS[id as KindGroup])
+  const era = ERAS.find(e => e.id === id)
+  if (era) return t(era.label)
   const ct = CONTINENTS.find(c => c.id === id)
   if (ct) return t(ct.label)
   if (RANK.has(id)) return t(FAMILY_LABELS[id as Family])

@@ -391,6 +391,49 @@ export const hasBit = (b: Uint32Array, i: number) => (b[i >>> 5] & (1 << (i & 31
 export type Selection = Record<string, string[]>
 export const picked = (sel: Selection) => Object.values(sel).reduce((n, ids) => n + ids.length, 0)
 
+/** A region picked only through its continent (North America on: the
+ *  Caribbean is in, though its own chip isn't picked). */
+export function isImplied(sel: Selection, group: string, id: string): boolean {
+  if (group !== "region" || (sel.region ?? []).includes(id)) return false
+  const c = REGION_CONTINENT.get(id)
+  return !!c && (sel.continent ?? []).includes(c)
+}
+
+/**
+ * Picks or unpicks an option the way the Filters page does, so a choice
+ * narrows in the fewest taps (Sean, 2026-12):
+ * - a region that's in only through its continent, tapped, leaves: the
+ *   continent goes off and its other regions come on ("North America
+ *   without the Caribbean" is one tap);
+ * - a continent picked drops its regions picked on their own (it has them);
+ * - a country picked drops its continents and every region on them (the
+ *   country says it all; "the United States & Canada, Central America", then
+ *   Canada, is Canada's flags, not none).
+ * Places on other continents stay: "the Caribbean and the United Kingdom" is
+ * the UK's Caribbean flags. `tags` names the regions that have flags.
+ */
+export function toggleTag(tags: Pick<MegaTags, "groups">, sel: Selection, group: string, id: string): Selection {
+  const out: Selection = { ...sel }
+  const put = (g: string, ids: string[]) => { if (ids.length) out[g] = [...new Set(ids)]; else delete out[g] }
+  const list = sel[group] ?? []
+  if (isImplied(sel, group, id)) {
+    const c = REGION_CONTINENT.get(id)!
+    const have = new Set(tags.groups.find(g => g.spec.id === "region")?.options.map(o => o.id) ?? REGIONS.map(r => r.id))
+    put("continent", (sel.continent ?? []).filter(x => x !== c))
+    put("region", [...(sel.region ?? []), ...REGIONS.filter(r => r.continent === c && r.id !== id && have.has(r.id)).map(r => r.id)])
+    return out
+  }
+  if (list.includes(id)) { put(group, list.filter(x => x !== id)); return out }
+  put(group, [...list, id])
+  if (group === "continent") put("region", (out.region ?? []).filter(r => REGION_CONTINENT.get(r) !== id))
+  if (group === "country") {
+    const { continents, regions } = countryPlaces(id)
+    put("continent", (out.continent ?? []).filter(c => !continents.includes(c)))
+    put("region", (out.region ?? []).filter(r => !regions.includes(r) && !continents.includes(REGION_CONTINENT.get(r) ?? "")))
+  }
+  return out
+}
+
 /** The flags the picks allow, or null when nothing is picked (every flag). */
 export function selectionMask(tags: MegaTags, sel: Selection): Uint32Array | null {
   // One union per choice: a group's (with the groups that OR into it), or, in

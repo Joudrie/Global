@@ -5,17 +5,20 @@
 // ("country:" for the 197 countries, "sub:us-" for the US states). A new
 // preset is one line: an id, its title (msg(), also the poster's title) and
 // its query. Blocked flags (data/posterBlocklist.ts) are left out and
-// counted; a query with more than MAX_POSTER_FLAGS flags keeps the first, by
-// kind (countries first, data/megaKinds.ts → rankOf), then A–Z.
+// counted; a query with more than MAX_POSTER_FLAGS flags keeps the first in
+// the smart order ("By type", utils/posterSort.ts: countries, former national
+// flags, states, cities, towns, the rest), A–Z inside each.
 import { msg } from "../i18n"
 import type { MegaFlag } from "./megaCodex"
 import type { MegaTags, Selection } from "./megaTags"
 import { hasBit, selectionMask } from "./megaTags"
-import { rankOf } from "./megaKinds"
 import { isBlocked } from "./posterBlocklist"
+import { byType } from "../utils/posterSort"
 
-/** The most flags one poster holds. */
-export const MAX_POSTER_FLAGS = 200
+/** The most flags one poster holds (Sean, 2026-12: 200 was too few for "everything Canada"). */
+export const MAX_POSTER_FLAGS = 500
+/** Past this many, the editor says when the flags print under about an inch. */
+export const SMALL_FLAGS_FROM = 200
 
 export type PresetGroup = "world" | "states" | "identity" | "history" | "design"
 export interface PosterPreset {
@@ -80,16 +83,15 @@ export interface PresetResult {
   over: number
 }
 
-/** A preset's flags: the tags' and keys' matches, blocked ones left out, at
- *  most MAX_POSTER_FLAGS by kind, then in `order` (A–Z by the name shown). */
+/** A preset's flags: the tags' and keys' matches, blocked ones left out, in
+ *  the smart order (`order`: A–Z by the name shown, inside each kind), at
+ *  most MAX_POSTER_FLAGS of them. */
 export function resolvePreset(p: PosterPreset, tags: MegaTags, order: (a: MegaFlag, b: MegaFlag) => number): PresetResult {
   const mask = p.tags ? selectionMask(tags, p.tags) : null
   const all = tags.list.filter((f, i) => (!mask || hasBit(mask, i)) && (!p.keys || (f.key ?? "").startsWith(p.keys)))
-  const ok = all.filter(f => !isBlocked(f))
-  const kept = ok.length > MAX_POSTER_FLAGS
-    ? [...ok].sort((a, b) => rankOf(a) - rankOf(b) || order(a, b)).slice(0, MAX_POSTER_FLAGS)
-    : ok
-  return { flags: [...kept].sort(order), blocked: all.length - ok.length, over: ok.length - kept.length }
+  const ok = all.filter(f => !isBlocked(f)).sort(byType(order))
+  const kept = ok.slice(0, MAX_POSTER_FLAGS)
+  return { flags: kept, blocked: all.length - ok.length, over: ok.length - kept.length }
 }
 
 /** A poster's flags from its list of keys (MegaFlag.key): unknown keys are

@@ -95,10 +95,14 @@ export interface PosterOptions {
   texture: TextureId
   frame: FrameId
   titleFont: TitleFont
+  /** The names without their dates in brackets (utils/posterSort.ts → stripDates). */
+  hideDates: boolean
+  /** The grid heads each group of the sort (National, Historical…; Red, Blue…). */
+  headings: boolean
 }
 export const DEFAULT_OPTIONS: PosterOptions = {
   paper: "18x24", landscape: false, shape: "rect", fit: "true", columns: 0, labels: true, title: "", subtitle: "", background: "paper",
-  arrangement: "grid", sort: "picked", texture: "none", frame: "none", titleFont: "serif",
+  arrangement: "grid", sort: "type", texture: "none", frame: "none", titleFont: "serif", hideDates: false, headings: true,
 }
 
 /** One tap sets several options: the poster styles (Sean asked for a few
@@ -107,13 +111,13 @@ export const DEFAULT_OPTIONS: PosterOptions = {
 export interface PosterStyle { id: string; label: string; note: string; set: Partial<PosterOptions> }
 export const POSTER_STYLES: PosterStyle[] = [
   { id: "modern", label: msg("Modern"), note: msg("Round flags, no names, white"),
-    set: { background: "white", texture: "none", frame: "none", shape: "circle", fit: "crop", labels: false, arrangement: "grid", columns: 0, titleFont: "sans" } },
+    set: { background: "white", texture: "none", frame: "none", shape: "circle", fit: "crop", labels: false, arrangement: "grid", columns: 0, titleFont: "sans", headings: false } },
   { id: "vintage", label: msg("Vintage chart"), note: msg("Parchment, a frame, names"),
     set: { background: "parchment", texture: "vintage", frame: "thin", shape: "rect", fit: "true", labels: true, arrangement: "grid", columns: 0, titleFont: "caps" } },
   { id: "spectrum", label: msg("Spectrum"), note: msg("Sorted by color, no names"),
-    set: { background: "white", texture: "none", frame: "none", shape: "rect", fit: "fill", labels: false, arrangement: "grid", columns: 0, sort: "color", titleFont: "sans" } },
+    set: { background: "white", texture: "none", frame: "none", shape: "rect", fit: "fill", labels: false, arrangement: "grid", columns: 0, sort: "color", titleFont: "sans", headings: false } },
   { id: "classroom", label: msg("Classroom"), note: msg("Names under the flags, A–Z"),
-    set: { background: "white", texture: "none", frame: "none", shape: "rect", fit: "true", labels: true, arrangement: "grid", columns: 0, sort: "az", titleFont: "sans" } },
+    set: { background: "white", texture: "none", frame: "none", shape: "rect", fit: "true", labels: true, arrangement: "grid", columns: 0, sort: "az", titleFont: "sans", headings: false } },
 ]
 /** The style the options match, if any. */
 export const styleOf = (o: PosterOptions): PosterStyle | undefined =>
@@ -296,7 +300,7 @@ export function layoutPoster(n: number, o: PosterOptions, names: (i: number) => 
 
   const grid = { x: margin, y, w: innerW, h: Math.max(0, bottom - y) }
   const ctx: Ctx = { n, o, names, aspect, measure, bg, short, grid, ratio: tileRatio(o.shape), labelRoom: o.labels ? LABEL_SIZE * (0.5 + LABEL_LINES * 1.2) : 0 }
-  const named = groups && groups.length > 1 && groups.reduce((a, g) => a + g.count, 0) === n ? groups : null
+  const named = o.headings !== false && groups && groups.length > 1 && groups.reduce((a, g) => a + g.count, 0) === n ? groups : null
   const arr = o.arrangement ?? "grid"
   const placed = arr === "circle" ? circleLayout(ctx) : arr === "bands" ? bandsLayout(ctx, groups && groups.reduce((a, g) => a + g.count, 0) === n ? groups : null) : gridLayout(ctx, named)
   return {
