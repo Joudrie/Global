@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 import { createPortal } from "react-dom"
-import { ArrowDown, ArrowUp, Check, Download, FileText, GripVertical, Plus, Share2, X } from "lucide-react"
+import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpToLine, Check, ChevronDown, Download, FileText, GripVertical, MoreHorizontal, Plus, Share2, X } from "lucide-react"
 import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { t, num, lang } from "../i18n"
 import { countryName, regionName, cityName, localNames, typedSpellings } from "../i18n/places"
@@ -18,14 +18,18 @@ import type { MegaFlag } from "../data/megaCodex"
 import { buildMegaTags } from "../data/megaTags"
 import type { MegaTags } from "../data/megaTags"
 import { rankOf } from "../data/megaKinds"
-import { POSTER_PRESETS, PRESET_GROUPS, MAX_POSTER_FLAGS, resolvePreset, posterFlags } from "../data/posterPresets"
+import { POSTER_PRESETS, PRESET_GROUPS, MAX_POSTER_FLAGS, SMALL_FLAGS_FROM, resolvePreset, posterFlags } from "../data/posterPresets"
 import type { PosterPreset } from "../data/posterPresets"
-import { POSTER_COUNTRY_FLAGS } from "../data/posterCountryFlags"
+import { printUrl, pictureUrls } from "../data/posterCountryFlags"
 import {
-  BACKGROUNDS, DEFAULT_OPTIONS, PAPERS, POSTER_DPI, exportSize, layoutPoster, pageSize, paperOf,
+  BACKGROUNDS, DEFAULT_OPTIONS, PAPERS, POSTER_DPI, POSTER_STYLES, backgroundOf, exportSize, layoutPoster, pageSize, paperOf, styleOf,
 } from "../utils/posterLayout"
-import type { Measure, PosterLayout, PosterOptions, Shape, Fit, TextBlock } from "../utils/posterLayout"
-import { fetchFlag, renderPoster, renderPreview } from "../utils/posterRender"
+import type { Arrangement, FrameId, LayoutGroup, Measure, PosterLayout, PosterOptions, Shape, Fit, TextBlock, TitleFont } from "../utils/posterLayout"
+import { SORTS, dataColors, dedupeFlags, fromShares, groupLabel, sortFlags, stripDates } from "../utils/posterSort"
+import type { FlagColors, SortId } from "../utils/posterSort"
+import { paintTexture, rgbOf } from "../utils/posterTexture"
+import type { TextureId } from "../utils/posterTexture"
+import { fetchFlag, measureColors, renderPoster, renderPreview } from "../utils/posterRender"
 import type { FlagSource } from "../utils/posterRender"
 import { posterCredits, creditsLine } from "../utils/posterCredits"
 import type { CreditsResult } from "../utils/posterCredits"
@@ -39,6 +43,11 @@ import PosterPicker, { BlockedNote } from "./PosterPicker"
    drawn a band at a time so phones manage (utils/posterRender.ts), the image
    credits the licenses ask for printed on the poster (utils/posterCredits.ts).
    There's no ordering or payment here yet: nothing to buy, no Order button.
+   The flags take the smart order by default (utils/posterSort.ts: national,
+   historical, subdivisions, cities, towns, the rest); a move by hand (drag
+   handle, the row's menu, typing a place) switches it to "Your order". A
+   flag's name on the poster can be changed (kept per poster), and styles
+   (posterLayout.ts → POSTER_STYLES) set several options in one tap.
    Nazi swastika flags can't be picked (data/posterBlocklist.ts). The flag
    list is a plain list of Mega Codex keys, so another screen (Flag Studio,
    later) can start a poster with its own list. No ads on this screen. */
@@ -75,21 +84,14 @@ function otherNames(f: MegaFlag): string[] {
   if (key.startsWith("country:")) return localNames(key.slice(8)).flatMap(n => typedSpellings(n))
   return [...aka, regionName(f.title), cityName(f.title)]
 }
-/** The picture the poster draws: a country's official art (data/posterCountryFlags.ts), else the flag's own. */
-export function printUrl(f: MegaFlag): string {
-  const key = f.key ?? ""
-  if (key.startsWith("country:")) {
-    const own = POSTER_COUNTRY_FLAGS[key.slice(8)]
-    if (own) return own[1]
-  }
-  return f.url
-}
 const collators = new Map<string, Intl.Collator>()
-const byName = (a: MegaFlag, b: MegaFlag) => {
+/** Two names in the language's order. */
+const compareNames = (a: string, b: string) => {
   let c = collators.get(lang())
   if (!c) collators.set(lang(), (c = new Intl.Collator(lang(), { sensitivity: "base", numeric: true })))
-  return c.compare(shownName(a), shownName(b))
+  return c.compare(a, b)
 }
+const byName = (a: MegaFlag, b: MegaFlag) => compareNames(shownName(a), shownName(b))
 
 let measureCtx: CanvasRenderingContext2D | null = null
 const measure: Measure = (text, f) => {
@@ -136,6 +138,7 @@ const CSS = `
 .pm-field { width: 100%; height: 44px; padding: 0 12px; border-radius: 12px; background: ${T.surface}; border: 1px solid ${T.line};
   color: ${T.text}; font: inherit; font-size: 16px; outline: none; }
 .pm-field:focus { border-color: ${T.lineHi}; }
+.pm-switch > span:first-child { min-width: 0; }
 .pm-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; width: 100%; padding: 0 12px; border-radius: 12px;
   background: ${T.surface}; border: 1px solid ${T.line}; color: ${T.text}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
 .pm-knob { width: 40px; height: 24px; flex-shrink: 0; border-radius: 999px; background: ${T.line}; position: relative; }
@@ -146,9 +149,10 @@ const CSS = `
 .pm-step button { width: 44px; height: 44px; border: none; background: transparent; color: ${T.text}; font: inherit; font-size: 20px; cursor: pointer; }
 .pm-step button:disabled { color: ${T.dim}; cursor: default; opacity: 0.5; }
 .pm-step output { min-width: 32px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
-.pm-swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pm-swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .pm-swatch { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; padding: 4px;
-  border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.text}; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  border: 1px solid ${T.line}; background: ${T.surface}; color: ${T.text}; font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center;
+  overflow-wrap: anywhere; hyphens: auto; cursor: pointer; }
 .pm-swatch i { width: 28px; height: 20px; border-radius: 4px; border: 1px solid ${tint(T.text, 0.25)}; }
 .pm-swatch[aria-checked="true"] { border-color: ${ink(ACC)}; box-shadow: inset 0 0 0 1px ${ink(ACC)}; }
 .pm-papers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -159,17 +163,54 @@ const CSS = `
 .pm-paper[aria-checked="true"] { border-color: ${ink(ACC)}; box-shadow: inset 0 0 0 1px ${ink(ACC)}; }
 .pm-preview { margin: 0 auto; border-radius: 4px; overflow: hidden; border: 1px solid ${T.line}; position: relative; }
 .pm-meta { margin: 8px 0 0; text-align: center; font-size: 12px; color: ${T.muted}; font-variant-numeric: tabular-nums; }
-.pm-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 380px; overflow-y: auto; border: 1px solid ${T.line}; border-radius: 12px; background: ${T.surface}; }
-.pm-item { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 4px 4px 8px; border-bottom: 1px solid ${tint(T.line, 0.7)}; }
+.pm-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 420px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid ${T.line}; border-radius: 12px; background: ${T.surface}; }
+.pm-item { position: relative; border-bottom: 1px solid ${tint(T.line, 0.7)}; background: ${T.surface}; }
 .pm-item:last-child { border-bottom: none; }
-.pm-item[data-drop="true"] { box-shadow: inset 0 2px 0 ${ink(ACC)}; }
-.pm-item > span:not(.pm-btns) { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
-.pm-grip { display: none; color: ${T.dim}; cursor: grab; flex-shrink: 0; }
-@media (hover: hover) and (pointer: fine) and (min-width: 480px) { .pm-grip { display: block; } }
-.pm-btns { display: flex; flex-shrink: 0; }
+.pm-item[data-drag="true"] { z-index: 2; box-shadow: 0 4px 12px ${tint(T.text, 0.16)}; border-radius: 8px; }
+.pm-item[data-drop="before"] { box-shadow: inset 0 3px 0 ${ink(ACC)}; }
+.pm-item[data-drop="after"] { box-shadow: inset 0 -3px 0 ${ink(ACC)}; }
+.pm-list[data-dragging="true"] { user-select: none; -webkit-user-select: none; }
+.pm-item-row { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 4px 4px 4px; }
+.pm-pos { width: 36px; height: 44px; flex-shrink: 0; border: none; border-radius: 8px; background: transparent; color: ${T.muted}; font: inherit;
+  font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.pm-pos-in { width: 36px; height: 36px; flex-shrink: 0; margin: 4px 0; padding: 0 2px; border-radius: 8px; border: 1px solid ${ink(ACC)}; background: ${T.bg};
+  color: ${T.text}; font: inherit; font-size: 16px; font-weight: 700; text-align: center; outline: none; }
+.pm-grip { width: 32px; height: 44px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 8px;
+  background: transparent; color: ${T.dim}; cursor: grab; touch-action: none; }
+.pm-list[data-dragging="true"] .pm-grip { cursor: grabbing; }
+.pm-name { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; padding: 4px 4px 4px 8px; border: none;
+  border-radius: 8px; background: transparent; color: ${T.text}; font: inherit; text-align: left; cursor: text; }
+.pm-name span { font-size: 13.5px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+.pm-name small { font-size: 11.5px; line-height: 1.3; color: ${T.muted}; overflow-wrap: anywhere; }
+.pm-name-in { flex: 1; min-width: 0; height: 40px; margin-left: 4px; padding: 0 8px; border-radius: 8px; border: 1px solid ${ink(ACC)}; background: ${T.bg};
+  color: ${T.text}; font: inherit; font-size: 16px; outline: none; }
+.pm-menu { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 8px 8px 40px; }
+.pm-menu button { min-height: 36px; display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; border-radius: 999px; border: 1px solid ${T.line};
+  background: ${T.bg}; color: ${T.text}; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.pm-menu button:disabled { color: ${T.dim}; cursor: default; opacity: 0.6; }
 .pm-icon { width: 36px; height: 44px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: none;
   background: transparent; color: ${T.muted}; cursor: pointer; }
 .pm-icon:disabled { opacity: 0.3; cursor: default; }
+.pm-fold { border-bottom: 1px solid ${T.line}; }
+.pm-fold:first-of-type { margin-top: 16px; border-top: 1px solid ${T.line}; }
+.pm-fold-btn { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; background: transparent;
+  border: none; color: ${T.text}; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.pm-fold-n { color: ${T.muted}; }
+.pm-chev { flex-shrink: 0; color: ${T.muted}; }
+.pm-fold-in { padding: 0 0 20px; }
+.pm-styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pm-style { min-height: 64px; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 12px; border: 1px solid ${T.line}; background: ${T.surface};
+  color: ${T.text}; font: inherit; text-align: left; cursor: pointer; }
+.pm-style b { display: block; font-size: 13.5px; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.pm-style small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.3; color: ${T.muted}; overflow-wrap: anywhere; hyphens: auto; }
+.pm-style[aria-checked="true"] { border-color: ${ink(ACC)}; box-shadow: inset 0 0 0 1px ${ink(ACC)}; }
+.pm-thumb { width: 40px; height: 48px; flex-shrink: 0; display: grid; grid-template-columns: repeat(2, 1fr); align-content: center; justify-items: center; gap: 4px;
+  padding: 4px; border-radius: 4px; border: 1px solid ${T.line}; }
+.pm-thumb i { width: 12px; display: block; }
+@media (max-width: 359px) {
+  .pm-styles { grid-template-columns: minmax(0, 1fr); }
+  .pm-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .pm-link { min-height: 44px; padding: 0 4px; background: none; border: none; color: ${ink(ACC)}; font: inherit; font-size: 13px; font-weight: 700;
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pm-bar { position: sticky; bottom: 0; z-index: 5; margin-top: 24px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: ${T.bg};
@@ -189,16 +230,15 @@ const CSS = `
 .pm-dl-main { background: ${ink(ACC, T.onAccent)}; border-color: ${ink(ACC, T.onAccent)}; color: ${T.onAccent}; font-family: ${FONT.display}; font-size: 16px; font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) {
   .pm-fill { transition: width 0.2s ease-out; }
-  .pm-seg button, .pm-card, .pm-paper, .pm-swatch, .pm-switch .pm-knob::after { transition: background-color 0.15s ease, border-color 0.15s ease, left 0.15s ease; }
+  .pm-seg button, .pm-card, .pm-paper, .pm-swatch, .pm-style, .pm-switch .pm-knob::after { transition: background-color 0.15s ease, border-color 0.15s ease, left 0.15s ease; }
+  .pm-chev { transition: transform 0.15s ease; }
 }
 @media (hover: hover) {
-  .pm-card:not(:disabled):hover, .pm-paper:hover, .pm-swatch:hover, .pm-own:hover, .pm-switch:hover { border-color: ${T.lineHi}; }
-  .pm-icon:not(:disabled):hover { background: ${tint(T.text, 0.05)}; color: ${T.text}; }
+  .pm-card:not(:disabled):hover, .pm-paper:hover, .pm-swatch:hover, .pm-own:hover, .pm-switch:hover, .pm-style:hover, .pm-menu button:not(:disabled):hover { border-color: ${T.lineHi}; }
+  .pm-icon:not(:disabled):hover, .pm-grip:hover, .pm-pos:hover, .pm-name:hover { background: ${tint(T.text, 0.05)}; color: ${T.text}; }
 }
 .pm :focus-visible, .pm-box :focus-visible { outline: 2px solid ${T.cyan}; outline-offset: 2px; }
 `
-
-type Item = { flag: MegaFlag; name: string; url: string }
 
 export default function PosterMakerScreen({ onBack }: { onBack: () => void }) {
   // The Mega Codex's flags: the wall's list, then the towns when they arrive; and its tags.
@@ -230,6 +270,10 @@ export default function PosterMakerScreen({ onBack }: { onBack: () => void }) {
   const [view, setView] = useState<"start" | "edit">("start")
   const [keys, setKeys] = useState<string[]>([])
   const [opts, setOpts] = useState<PosterOptions>(DEFAULT_OPTIONS)
+  // Names the player gave flags on this poster (key → label); a new poster starts without.
+  const [labels, setLabels] = useState<Record<string, string>>({})
+  // A new poster takes the smart order again, unless a sort was chosen.
+  const fresh = (o: PosterOptions): PosterOptions => (o.sort === "picked" ? { ...o, sort: "type" } : o)
   const [leftOut, setLeftOut] = useState<{ blocked: number; over: number }>({ blocked: 0, over: 0 })
   const [picker, setPicker] = useState<null | "start" | "edit">(null)
   const set = <K extends keyof PosterOptions>(k: K, v: PosterOptions[K]) => setOpts(o => ({ ...o, [k]: v }))
@@ -239,7 +283,8 @@ export default function PosterMakerScreen({ onBack }: { onBack: () => void }) {
     const r = resolvePreset(p, tags, byName)
     setKeys(r.flags.map(f => f.key!))
     setLeftOut({ blocked: r.blocked, over: r.over })
-    setOpts(o => ({ ...o, title: t(p.title), subtitle: "" }))
+    setLabels({})
+    setOpts(o => ({ ...fresh(o), title: t(p.title), subtitle: "" }))
     setView("edit")
   }
   const pickOwn = () => setPicker("start")
@@ -250,7 +295,8 @@ export default function PosterMakerScreen({ onBack }: { onBack: () => void }) {
       if (!next.length) return
       setKeys(next)
       setLeftOut({ blocked: 0, over: 0 })
-      setOpts(o => ({ ...o, title: t("My Flags"), subtitle: "" }))
+      setLabels({})
+      setOpts(o => ({ ...fresh(o), title: t("My Flags"), subtitle: "" }))
       // The picker steps back off its history entry first; the editor then
       // takes its own (useBackToClose), so the phone's Back returns to the start.
       window.setTimeout(() => setView("edit"), 150)
@@ -280,7 +326,7 @@ export default function PosterMakerScreen({ onBack }: { onBack: () => void }) {
           </div>
         </>
       ) : (
-        <Editor heading={heading} keys={keys} setKeys={setKeys} byKey={byKey} opts={opts} set={set} leftOut={leftOut}
+        <Editor heading={heading} keys={keys} setKeys={setKeys} labels={labels} setLabels={setLabels} byKey={byKey} opts={opts} set={set} setOpts={setOpts} leftOut={leftOut}
           onBack={() => setView("start")} onPick={() => setPicker("edit")} />
       )}
       {picker && all && tags && (
@@ -345,14 +391,25 @@ export const thumbOf = (f: MegaFlag) => (f.url.includes("Special:FilePath") && !
 
 // ── The editor: the preview and the options ────────────────────────────────
 
-function Editor({ heading, keys, setKeys, byKey, opts, set, leftOut, onBack, onPick }: {
+type Item = { key: string; flag: MegaFlag; name: string; label: string; url: string }
+
+/** The editor's sections, closed but for Style (Sean: few taps on a phone). */
+type FoldId = "style" | "flags" | "layout" | "background" | "paper"
+
+function Editor({ heading, keys, setKeys, labels, setLabels, byKey, opts, set, setOpts, leftOut, onBack, onPick }: {
   heading: React.RefObject<HTMLHeadingElement | null>
   keys: string[]; setKeys: (k: string[] | ((k: string[]) => string[])) => void; byKey: Map<string, MegaFlag>
+  labels: Record<string, string>; setLabels: (l: Record<string, string> | ((l: Record<string, string>) => Record<string, string>)) => void
   opts: PosterOptions; set: <K extends keyof PosterOptions>(k: K, v: PosterOptions[K]) => void
+  setOpts: (f: (o: PosterOptions) => PosterOptions) => void
   leftOut: { blocked: number; over: number }; onBack: () => void; onPick: () => void
 }) {
   // The poster's flags (a key the list no longer has is skipped; a blocked one never gets here).
-  const items: Item[] = useMemo(() => posterFlags(keys, byKey).map(flag => ({ flag, name: shownName(flag), url: printUrl(flag) })), [keys, byKey])
+  const items: Item[] = useMemo(() => posterFlags(keys, byKey).map(flag => {
+    const name = shownName(flag)
+    const own = labels[flag.key!]
+    return { key: flag.key!, flag, name, label: own?.trim() ? own.trim() : opts.hideDates ? stripDates(name) : name, url: printUrl(flag) }
+  }), [keys, byKey, labels, opts.hideDates])
   // Each picture, fetched for the preview (and kept for the export); null: it can't be drawn.
   const [sources, setSources] = useState<Map<string, FlagSource | null>>(new Map())
   useEffect(() => {
@@ -372,10 +429,56 @@ function Editor({ heading, keys, setKeys, byKey, opts, set, leftOut, onBack, onP
     return () => { live = false }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items])
+
+  // Colors for the color sorts: the data's, else measured from the picture once it's here.
+  const [measured, setMeasured] = useState<Map<string, FlagColors | null>>(new Map())
+  const colorSort = opts.sort === "color" || opts.sort === "colors"
+  useEffect(() => {
+    if (!colorSort) return
+    let live = true
+    const todo = items.filter(i => !measured.has(i.url) && !dataColors(i.flag) && sources.get(i.url))
+    ;(async () => {
+      for (const i of todo) {
+        const shares = await measureColors(sources.get(i.url)!).catch(() => [])
+        if (!live) return
+        setMeasured(m => new Map(m).set(i.url, fromShares(shares)))
+      }
+    })()
+    return () => { live = false }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [colorSort, items, sources])
+
+  const sortWith = useCallback(<X extends Item>(list: X[]) => sortFlags(list, opts.sort, {
+    flag: x => x.flag, name: x => x.label, compare: compareNames, colors: x => dataColors(x.flag) ?? measured.get(x.url) ?? null,
+  }), [opts.sort, measured])
+  // The list in the poster's order, and the flags that can be drawn, with their groups.
+  const shown = useMemo(() => sortWith(items).items, [items, sortWith])
   const broken = useMemo(() => items.filter(i => sources.get(i.url) === null), [items, sources])
-  const drawn = useMemo(() => items.filter(i => sources.get(i.url) !== null), [items, sources])
-  const layout = useMemo(() => layoutPoster(drawn.length, opts, i => drawn[i].name, i => sources.get(drawn[i].url)?.aspect ?? 1.5, measure),
-    [drawn, opts, sources])
+  const drawnSorted = useMemo(() => sortWith(items.filter(i => sources.get(i.url) !== null)), [items, sources, sortWith])
+  const drawn = drawnSorted.items
+  const groups = useMemo(() => drawnSorted.groups?.map(g => ({ label: groupLabel(g.id), count: g.count })) ?? null, [drawnSorted])
+  const layout = useMemo(() => layoutPoster(drawn.length, opts, i => drawn[i].label, i => sources.get(drawn[i].url)?.aspect ?? 1.5, measure, "", groups),
+    [drawn, opts, sources, groups])
+
+  const [open, setOpen] = useState<Set<FoldId>>(() => new Set(["style"]))
+  const fold = (id: FoldId) => ({ open: open.has(id), onFold: () => setOpen(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n }) })
+
+  // "Remove duplicates": a flag whose picture one before it already has (in the poster's order).
+  const dupes = useMemo(() => dedupeFlags(shown, i => pictureUrls(i.flag)).removed, [shown])
+  const [flagNote, setFlagNote] = useState("")
+  const removeDupes = () => {
+    const gone = new Set(dupes.map(d => d.key))
+    setKeys(k => k.filter(x => !gone.has(x)))
+    setFlagNote(t(["Removed {count} duplicate.", "Removed {count} duplicates."], { n: gone.size, count: num(gone.size) }))
+  }
+  // A move by hand keeps the order shown and switches the sort to "Your order".
+  const reorder = (from: number, to: number) => {
+    const order = shown.map(i => i.key)
+    const [x] = order.splice(from, 1)
+    order.splice(to, 0, x)
+    setKeys(order)
+    if (opts.sort !== "picked") set("sort", "picked")
+  }
 
   const [rendering, setRendering] = useState(false)
   const [shareNote, setShareNote] = useState("")
@@ -400,6 +503,12 @@ function Editor({ heading, keys, setKeys, byKey, opts, set, leftOut, onBack, onP
 
   const size = exportSize(opts.paper, opts.landscape)
   const n = items.length
+  // Past 200 flags, a word when they'd print under about an inch.
+  const tileIn = layout.cells.length ? layout.cells[0].w / POSTER_DPI : 0
+  const small = n > SMALL_FLAGS_FROM && tileIn > 0 && tileIn < 1
+  const paper = paperOf(opts.paper)
+  const style = styleOf(opts)
+  const groupedSort = opts.sort !== "picked"
   return (
     <>
       <ScreenHeader title={t("Poster Maker")} subtitle={opts.title || undefined} onBack={onBack} />
@@ -407,29 +516,63 @@ function Editor({ heading, keys, setKeys, byKey, opts, set, leftOut, onBack, onP
         <h2 ref={heading} tabIndex={-1} className="pm-h2" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{t("Your poster")}</h2>
         <Preview layout={layout} items={drawn} sources={sources} shape={opts.shape} fit={opts.fit} />
         <p className="pm-meta">{t(["{count} flag", "{count} flags"], { n, count: num(n) })} · {paperName(opts.paper)} · {t("{w} × {h} px", { w: num(size.w), h: num(size.h) })}</p>
+        {small && (
+          <p className="pm-note" style={{ marginTop: 8 }}>
+            {t("Each flag prints about {size} wide on this paper, under an inch. A larger paper, landscape or fewer flags make them bigger.",
+              { size: paper.metric ? t("{n} cm", { n: num(Math.round(tileIn * 25.4) / 10) }) : t("{n} in", { n: num(Math.round(tileIn * 10) / 10) }) })}
+          </p>
+        )}
         {leftOut.blocked > 0 && <BlockedNote count={leftOut.blocked} />}
         {leftOut.over > 0 && <p className="pm-note" style={{ marginTop: 8 }}>{t(["{count} more flag didn't fit: a poster holds {max}.", "{count} more flags didn't fit: a poster holds {max}."], { n: leftOut.over, count: num(leftOut.over), max: num(MAX_POSTER_FLAGS) })}</p>}
         {broken.length > 0 && (
           <p className="pm-note" style={{ marginTop: 8 }}>
-            {t(["{count} flag can't be drawn on the poster and is left out: {names}.", "{count} flags can't be drawn on the poster and are left out: {names}."], { n: broken.length, count: num(broken.length), names: broken.map(b => b.name).join(", ") })}
+            {t(["{count} flag can't be drawn on the poster and is left out: {names}.", "{count} flags can't be drawn on the poster and are left out: {names}."], { n: broken.length, count: num(broken.length), names: broken.map(b => b.label).join(", ") })}
           </p>
         )}
 
-        <Section title={t("Flags")}>
-          <div className="pm-row" style={{ justifyContent: "space-between" }}>
+        <Fold id="style" title={t("Style")} {...fold("style")}>
+          <div className="pm-styles" role="radiogroup" aria-label={t("Poster styles")}>
+            {POSTER_STYLES.map(st => (
+              <button key={st.id} type="button" role="radio" aria-checked={style?.id === st.id} className="pm-style" data-style={st.id}
+                onClick={() => setOpts(o => ({ ...o, ...st.set }))}>
+                <StyleThumb id={st.id} />
+                <span><b>{t(st.label)}</b><small>{t(st.note)}</small></span>
+              </button>
+            ))}
+          </div>
+          <label className="pm-label" htmlFor="pm-title" style={{ marginTop: 16 }}>{t("Title")}</label>
+          <input id="pm-title" className="pm-field" value={opts.title} maxLength={80} onChange={e => set("title", e.target.value)} autoComplete="off" />
+          <label className="pm-label" htmlFor="pm-sub" style={{ marginTop: 12 }}>{t("Subtitle (optional)")}</label>
+          <input id="pm-sub" className="pm-field" value={opts.subtitle} maxLength={120} onChange={e => set("subtitle", e.target.value)} autoComplete="off" />
+          <span className="pm-label" id="pm-tf" style={{ marginTop: 12 }}>{t("Title type")}</span>
+          <Seg label="pm-tf" value={opts.titleFont} options={[["serif", t("Serif")], ["sans", t("Sans serif")], ["caps", t("Capitals")]]} onChange={(v: TitleFont) => set("titleFont", v)} />
+        </Fold>
+
+        <Fold id="flags" title={t("Flags & order")} count={n} {...fold("flags")}>
+          <span className="pm-label" id="pm-sort">{t("Order")}</span>
+          <Seg label="pm-sort" value={opts.sort} options={SORTS.map(x => [x.id, t(x.label)] as [SortId, string])} onChange={(v: SortId) => set("sort", v)} />
+          <div className="pm-row" style={{ justifyContent: "space-between", marginTop: 12 }}>
             <span className="pm-note">{t("{count} of {max}", { count: num(n), max: num(MAX_POSTER_FLAGS) })}</span>
             <div className="pm-row" style={{ gap: 4 }}>
-              <button type="button" className="pm-link" onClick={() => setKeys(k => [...k].sort((a, b) => { const x = byKey.get(a), y = byKey.get(b); return x && y ? byName(x, y) : 0 }))} disabled={n < 2}>{t("Sort A–Z")}</button>
+              {dupes.length > 0 && <button type="button" className="pm-link" onClick={removeDupes}>{t(["Remove {count} duplicate", "Remove {count} duplicates"], { n: dupes.length, count: num(dupes.length) })}</button>}
               <button type="button" className="pm-link" onClick={onPick}>{t("Add or remove flags")}</button>
             </div>
           </div>
-          <OrderList items={items} keys={keys} setKeys={setKeys} />
-        </Section>
+          {flagNote && <p className="pm-note" role="status">{flagNote}</p>}
+          <OrderList items={shown} onMove={reorder}
+            onRemove={key => setKeys(k => k.filter(x => x !== key))}
+            onRename={(key, label) => setLabels(l => { const out = { ...l }; if (label.trim()) out[key] = label.trim(); else delete out[key]; return out })}
+            renamed={labels} />
+          <p className="pm-note" style={{ marginTop: 8 }}>{t("Drag the handle, tap a number to type a new place, or tap a name to change what the poster prints.")}</p>
+        </Fold>
 
-        <Section title={t("Layout")}>
-          <span className="pm-label" id="pm-shape">{t("Flag shape")}</span>
+        <Fold id="layout" title={t("Layout")} {...fold("layout")}>
+          <span className="pm-label" id="pm-arr">{t("Arrangement")}</span>
+          <Seg label="pm-arr" value={opts.arrangement} options={[["grid", t("Grid")], ["circle", t("Circle")], ["bands", t("Bars")]]} onChange={(v: Arrangement) => set("arrangement", v)} />
+          {opts.arrangement === "bands" && <p className="pm-note" style={{ marginTop: 8 }}>{t("One bar per group of the order: by type, continent, color or date.")}</p>}
+          <span className="pm-label" id="pm-shape" style={{ marginTop: 16 }}>{t("Flag shape")}</span>
           <Seg label="pm-shape" value={opts.shape} options={[["rect", t("Rectangle")], ["square", t("Square")], ["circle", t("Circle")]]}
-            onChange={(v: Shape) => { set("shape", v); set("fit", v === "rect" ? "true" : v === "square" ? "crop" : "crop") }} />
+            onChange={(v: Shape) => setOpts(o => ({ ...o, shape: v, fit: v === "rect" ? "true" : "crop" }))} />
           {opts.shape !== "circle" && (
             <div style={{ marginTop: 8 }}>
               <Seg name={t("How each flag fills its tile")} value={opts.fit} options={opts.shape === "rect"
@@ -438,31 +581,42 @@ function Editor({ heading, keys, setKeys, byKey, opts, set, leftOut, onBack, onP
                 onChange={(v: Fit) => set("fit", v)} />
             </div>
           )}
-          <span className="pm-label" id="pm-cols" style={{ marginTop: 16 }}>{t("Columns")}</span>
-          <div className="pm-row">
-            <Seg label="pm-cols" value={opts.columns ? "set" : "auto"} options={[["auto", t("Auto ({n})", { n: num(layout.columns) })], ["set", t("Choose")]]}
-              onChange={(v: string) => set("columns", v === "auto" ? 0 : layout.columns)} />
-            {opts.columns > 0 && (
-              <div className="pm-step" role="group" aria-labelledby="pm-cols">
-                <button type="button" onClick={() => set("columns", Math.max(1, opts.columns - 1))} disabled={opts.columns <= 1} aria-label={t("Fewer columns")}>−</button>
-                <output aria-live="polite">{num(opts.columns)}</output>
-                <button type="button" onClick={() => set("columns", Math.min(Math.max(1, n), 20, opts.columns + 1))} disabled={opts.columns >= Math.min(Math.max(1, n), 20)} aria-label={t("More columns")}>+</button>
+          {opts.arrangement === "grid" && (
+            <>
+              <span className="pm-label" id="pm-cols" style={{ marginTop: 16 }}>{t("Columns")}</span>
+              <div className="pm-row">
+                <Seg label="pm-cols" value={opts.columns ? "set" : "auto"} options={[["auto", t("Auto ({n})", { n: num(layout.columns) })], ["set", t("Choose")]]}
+                  onChange={(v: string) => set("columns", v === "auto" ? 0 : layout.columns)} />
+                {opts.columns > 0 && (
+                  <div className="pm-step" role="group" aria-labelledby="pm-cols">
+                    <button type="button" onClick={() => set("columns", Math.max(1, opts.columns - 1))} disabled={opts.columns <= 1} aria-label={t("Fewer columns")}>−</button>
+                    <output aria-live="polite">{num(opts.columns)}</output>
+                    <button type="button" onClick={() => set("columns", Math.min(Math.max(1, n), 30, opts.columns + 1))} disabled={opts.columns >= Math.min(Math.max(1, n), 30)} aria-label={t("More columns")}>+</button>
+                  </div>
+                )}
               </div>
-            )}
+            </>
+          )}
+          <Switch on={opts.labels} onChange={v => set("labels", v)} style={{ marginTop: 16 }}>{t("Names under the flags")}</Switch>
+          {opts.labels && <Switch on={opts.hideDates} onChange={v => set("hideDates", v)} style={{ marginTop: 8 }}>{t("Hide dates in names")}</Switch>}
+          {opts.arrangement === "grid" && groupedSort && <Switch on={opts.headings} onChange={v => set("headings", v)} style={{ marginTop: 8 }}>{t("Group headings")}</Switch>}
+        </Fold>
+
+        <Fold id="background" title={t("Background")} {...fold("background")}>
+          <div className="pm-swatches" role="radiogroup" aria-label={t("Background color")}>
+            {BACKGROUNDS.map(b => (
+              <button key={b.id} type="button" role="radio" aria-checked={opts.background === b.id} className="pm-swatch" onClick={() => set("background", b.id)}>
+                <i style={{ background: b.bg }} aria-hidden />{t(b.label)}
+              </button>
+            ))}
           </div>
-          <button type="button" role="switch" aria-checked={opts.labels} className="pm-switch" style={{ marginTop: 16 }} onClick={() => set("labels", !opts.labels)}>
-            {t("Names under the flags")}<span className="pm-knob" aria-hidden />
-          </button>
-        </Section>
+          <span className="pm-label" id="pm-tex" style={{ marginTop: 16 }}>{t("Texture")}</span>
+          <Seg label="pm-tex" value={opts.texture} options={[["none", t("Plain")], ["grain", t("Paper grain")], ["linen", t("Linen")], ["vintage", t("Vintage")]]} onChange={(v: TextureId) => set("texture", v)} />
+          <span className="pm-label" id="pm-frame" style={{ marginTop: 16 }}>{t("Frame")}</span>
+          <Seg label="pm-frame" value={opts.frame} options={[["none", t("No frame")], ["thin", t("Thin rule")], ["double", t("Double rule")]]} onChange={(v: FrameId) => set("frame", v)} />
+        </Fold>
 
-        <Section title={t("Text")}>
-          <label className="pm-label" htmlFor="pm-title">{t("Title")}</label>
-          <input id="pm-title" className="pm-field" value={opts.title} maxLength={80} onChange={e => set("title", e.target.value)} autoComplete="off" />
-          <label className="pm-label" htmlFor="pm-sub" style={{ marginTop: 12 }}>{t("Subtitle (optional)")}</label>
-          <input id="pm-sub" className="pm-field" value={opts.subtitle} maxLength={120} onChange={e => set("subtitle", e.target.value)} autoComplete="off" />
-        </Section>
-
-        <Section title={t("Paper")}>
+        <Fold id="paper" title={t("Paper")} {...fold("paper")}>
           <span className="pm-label" id="pm-size">{t("Size")}</span>
           <div className="pm-papers" role="radiogroup" aria-labelledby="pm-size">
             {PAPERS.map(p => (
@@ -473,16 +627,8 @@ function Editor({ heading, keys, setKeys, byKey, opts, set, leftOut, onBack, onP
           </div>
           <span className="pm-label" id="pm-turn" style={{ marginTop: 16 }}>{t("Orientation")}</span>
           <Seg label="pm-turn" value={opts.landscape ? "l" : "p"} options={[["p", t("Portrait")], ["l", t("Landscape")]]} onChange={(v: string) => set("landscape", v === "l")} />
-          <span className="pm-label" id="pm-bg" style={{ marginTop: 16 }}>{t("Background")}</span>
-          <div className="pm-swatches" role="radiogroup" aria-labelledby="pm-bg">
-            {BACKGROUNDS.map(b => (
-              <button key={b.id} type="button" role="radio" aria-checked={opts.background === b.id} className="pm-swatch" onClick={() => set("background", b.id)}>
-                <i style={{ background: b.bg }} aria-hidden />{t(b.label)}
-              </button>
-            ))}
-          </div>
           <p className="pm-note" style={{ marginTop: 12 }}>{t("The download is {dpi} dpi at this size, ready to print. The background runs to the edge; names and flags keep a margin.", { dpi: num(POSTER_DPI) })}</p>
-        </Section>
+        </Fold>
         {shareNote && <p className="pm-note" role="status" style={{ marginTop: 16 }}>{shareNote}</p>}
       </div>
       <div className="pm-bar">
@@ -495,17 +641,44 @@ function Editor({ heading, keys, setKeys, byKey, opts, set, leftOut, onBack, onP
           </SecondaryButton>
         </div>
       </div>
-      {rendering && <RenderDialog items={drawn} opts={opts} onClose={() => setRendering(false)} />}
+      {rendering && <RenderDialog items={drawn} groups={groups} opts={opts} onClose={() => setRendering(false)} />}
     </>
   )
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/** A section that folds: its title is the button (aria-expanded). */
+function Fold({ id, title, count, open, onFold, children }: { id: string; title: string; count?: number; open: boolean; onFold: () => void; children: ReactNode }) {
   return (
-    <section className="pm-sec">
-      <h3 className="pm-micro geo-micro">{title}</h3>
-      {children}
+    <section className="pm-fold" data-fold={id}>
+      <h3 style={{ margin: 0 }}>
+        <button type="button" className="pm-fold-btn" aria-expanded={open} aria-controls={`pm-fold-${id}`} onClick={onFold}>
+          <span className="geo-micro">{title}{count !== undefined && <span className="pm-fold-n"> · {num(count)}</span>}</span>
+          <ChevronDown size={18} strokeWidth={1.6} aria-hidden className="pm-chev" style={{ transform: open ? "rotate(180deg)" : "none" }} />
+        </button>
+      </h3>
+      {open && <div id={`pm-fold-${id}`} className="pm-fold-in">{children}</div>}
     </section>
+  )
+}
+
+function Switch({ on, onChange, style, children }: { on: boolean; onChange: (v: boolean) => void; style?: CSSProperties; children: ReactNode }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} className="pm-switch" style={style} onClick={() => onChange(!on)}>
+      <span>{children}</span><span className="pm-knob" aria-hidden />
+    </button>
+  )
+}
+
+/** A style's small picture: its paper and a few flags as it lays them out. */
+function StyleThumb({ id }: { id: string }) {
+  const st = POSTER_STYLES.find(s => s.id === id)!
+  const bg = backgroundOf(st.set.background ?? "white")
+  const colors = id === "spectrum" ? ["#C8102E", "#E35205", "#F2C500", "#2E8540", "#0B5CAD", "#1B1B1B"] : ["#C8102E", "#0B5CAD", "#2E8540", "#F2C500", "#1B1B1B", "#0B5CAD"]
+  const round = st.set.shape === "circle"
+  return (
+    <span className="pm-thumb" aria-hidden style={{ background: bg.bg, borderColor: st.set.frame && st.set.frame !== "none" ? bg.ink : undefined }}>
+      {colors.map((c, i) => <i key={i} style={{ background: c, borderRadius: round ? 999 : 1, aspectRatio: round ? "1" : "3 / 2", height: round ? 8 : undefined }} />)}
+    </span>
   )
 }
 
@@ -537,52 +710,189 @@ function save(blob: Blob, name: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-// ── The flags' order: drag on a desktop, move buttons everywhere ───────────
+// ── The flags' order: a drag handle (touch and mouse), a row menu, a place to type ──
 
-function OrderList({ items, keys, setKeys }: { items: Item[]; keys: string[]; setKeys: (k: string[] | ((k: string[]) => string[])) => void }) {
-  const [drag, setDrag] = useState<number | null>(null)
-  const [over, setOver] = useState<number | null>(null)
+function OrderList({ items, onMove, onRemove, onRename, renamed }: {
+  items: Item[]; onMove: (from: number, to: number) => void; onRemove: (key: string) => void
+  onRename: (key: string, label: string) => void; renamed: Record<string, string>
+}) {
   const listRef = useRef<HTMLUListElement>(null)
-  const [moved, setMoved] = useState("")
-  const move = (from: number, to: number, focus?: "up" | "down") => {
-    if (to < 0 || to >= keys.length || from === to) return
-    setKeys(k => { const n = [...k]; const [x] = n.splice(from, 1); n.splice(to, 0, x); return n })
-    setMoved(t("{name} moved to {pos} of {total}", { name: items[from]?.name ?? "", pos: num(to + 1), total: num(keys.length) }))
-    // The focus follows the flag, onto the same button in its new row.
-    if (focus) window.setTimeout(() => listRef.current?.querySelectorAll<HTMLButtonElement>(`[data-move="${focus}"]`)[to]?.focus(), 0)
+  const [said, setSaid] = useState("")
+  const [menu, setMenu] = useState<string | null>(null)
+  const [editing, setEditing] = useState<{ key: string; what: "pos" | "name" } | null>(null)
+  const [drag, setDrag] = useState<{ key: string; from: number; to: number; dy: number } | null>(null)
+  const total = items.length
+
+  /** After a change, the focus goes to the same control in the flag's (new) row. */
+  const focusLater = (key: string, ctl: string) => window.setTimeout(() => {
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-key="${window.CSS.escape(key)}"]`)
+    const el = row?.querySelector<HTMLElement>(`[data-ctl="${ctl}"]`) ?? row?.querySelector<HTMLElement>("[data-ctl]")
+    el?.focus({ preventScroll: true })
+    row?.scrollIntoView({ block: "nearest" })
+  }, 0)
+  const move = (from: number, to: number, ctl: string) => {
+    to = Math.max(0, Math.min(total - 1, to))
+    const it = items[from]
+    if (!it) return
+    if (to !== from) onMove(from, to)
+    setSaid(t("{name} moved to {pos} of {total}", { name: it.label, pos: num(to + 1), total: num(total) }))
+    focusLater(it.key, ctl)
   }
   const remove = (i: number) => {
-    setKeys(k => k.filter((_, j) => j !== i))
-    setMoved(t("{name} removed", { name: items[i]?.name ?? "" }))
-    window.setTimeout(() => {
-      const rows = listRef.current?.querySelectorAll<HTMLButtonElement>("[data-remove]")
-      rows?.[Math.min(i, rows.length - 1)]?.focus()
-    }, 0)
+    const it = items[i]
+    onRemove(it.key)
+    setMenu(null)
+    setSaid(t("{name} removed", { name: it.label }))
+    const next = items[i + 1] ?? items[i - 1]
+    if (next) focusLater(next.key, "grip")
   }
+
+  // Dragging by the handle: pointer events, so a finger works as well as a mouse.
+  const dragRef = useRef<{ key: string; from: number; to: number; startY: number; startScroll: number; mids: number[]; lastY: number; raf: number } | null>(null)
+  const targetFor = (y: number) => {
+    const d = dragRef.current!
+    const list = listRef.current!
+    const at = y + (list.scrollTop - d.startScroll)
+    let to = 0
+    for (let k = 0; k < d.mids.length; k++) if (at > d.mids[k]) to = k
+    // Above the first row's middle: the top.
+    d.to = at < d.mids[0] ? 0 : to
+    return d.to
+  }
+  const onGripDown = (e: React.PointerEvent, i: number) => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    const list = listRef.current
+    if (!list) return
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    const rows = [...list.querySelectorAll<HTMLElement>(":scope > li")]
+    const mids = rows.map(r => { const b = r.getBoundingClientRect(); return b.top + b.height / 2 })
+    dragRef.current = { key: items[i].key, from: i, to: i, startY: e.clientY, startScroll: list.scrollTop, mids, lastY: e.clientY, raf: 0 }
+    setDrag({ key: items[i].key, from: i, to: i, dy: 0 })
+    setMenu(null)
+    // Near the list's top or bottom edge, it scrolls while the finger stays there.
+    const tick = () => {
+      const d = dragRef.current
+      if (!d) return
+      const box = list.getBoundingClientRect()
+      const edge = 48
+      const v = d.lastY < box.top + edge ? -Math.ceil((box.top + edge - d.lastY) / 4) : d.lastY > box.bottom - edge ? Math.ceil((d.lastY - box.bottom + edge) / 4) : 0
+      if (v) {
+        list.scrollTop += v
+        setDrag(x => x && { ...x, to: targetFor(d.lastY), dy: d.lastY - d.startY + (list.scrollTop - d.startScroll) })
+      }
+      d.raf = requestAnimationFrame(tick)
+    }
+    dragRef.current.raf = requestAnimationFrame(tick)
+  }
+  const onGripMove = (e: React.PointerEvent) => {
+    const d = dragRef.current
+    if (!d) return
+    d.lastY = e.clientY
+    const list = listRef.current!
+    setDrag(x => x && { ...x, to: targetFor(e.clientY), dy: e.clientY - d.startY + (list.scrollTop - d.startScroll) })
+  }
+  const onGripUp = () => {
+    const d = dragRef.current
+    if (!d) return
+    cancelAnimationFrame(d.raf)
+    dragRef.current = null
+    const to = d.to
+    setDrag(null)
+    move(d.from, to, "grip")
+  }
+  const onGripKey = (e: React.KeyboardEvent, i: number) => {
+    const to = e.key === "ArrowUp" ? i - 1 : e.key === "ArrowDown" ? i + 1 : e.key === "Home" ? 0 : e.key === "End" ? total - 1 : null
+    if (to === null) return
+    e.preventDefault()
+    if (to >= 0 && to < total) move(i, to, "grip")
+  }
+
   if (!items.length) return <p className="pm-note" style={{ marginTop: 8 }}>{t("No flags yet. Add some to start your poster.")}</p>
   return (
     <>
-      <ul ref={listRef} className="pm-list" aria-label={t("Flags on the poster, in order")}>
-        {items.map((it, i) => (
-          <li key={keys[i] ?? i} className="pm-item" data-drop={over === i && drag !== null && drag !== i ? "true" : undefined}
-            draggable onDragStart={e => { setDrag(i); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(i)) }}
-            onDragOver={e => { if (drag !== null) { e.preventDefault(); setOver(i) } }}
-            onDragLeave={() => setOver(o => (o === i ? null : o))}
-            onDrop={e => { e.preventDefault(); if (drag !== null) move(drag, i); setDrag(null); setOver(null) }}
-            onDragEnd={() => { setDrag(null); setOver(null) }}>
-            <GripVertical size={16} className="pm-grip" aria-hidden />
-            <FlagThumb src={thumbOf(it.flag)} />
-            <span>{it.name}</span>
-            <span className="pm-btns">
-            <button type="button" className="pm-icon" data-move="up" onClick={() => move(i, i - 1, "up")} disabled={i === 0} aria-label={t("Move {name} up", { name: it.name })}><ArrowUp size={18} aria-hidden /></button>
-            <button type="button" className="pm-icon" data-move="down" onClick={() => move(i, i + 1, "down")} disabled={i === items.length - 1} aria-label={t("Move {name} down", { name: it.name })}><ArrowDown size={18} aria-hidden /></button>
-            <button type="button" className="pm-icon" data-remove onClick={() => remove(i)} aria-label={t("Remove {name}", { name: it.name })}><X size={18} aria-hidden /></button>
-            </span>
-          </li>
-        ))}
+      <ul ref={listRef} className="pm-list" aria-label={t("Flags on the poster, in order")} data-dragging={drag ? "true" : undefined}>
+        {items.map((it, i) => {
+          const dragging = drag?.key === it.key
+          const drop = drag && !dragging && drag.to === i ? (drag.to < drag.from ? "before" : "after") : undefined
+          const own = renamed[it.key]
+          return (
+            <li key={it.key} data-key={it.key} className="pm-item" data-drop={drop} data-drag={dragging || undefined}
+              style={dragging ? { transform: `translateY(${drag!.dy}px)` } : undefined}>
+              <div className="pm-item-row">
+                {editing?.key === it.key && editing.what === "pos" ? (
+                  <PlaceInput at={i} total={total} name={it.label}
+                    onDone={v => { setEditing(null); if (v !== null) move(i, v, "pos"); else focusLater(it.key, "pos") }} />
+                ) : (
+                  <button type="button" className="pm-pos" data-ctl="pos" onClick={() => setEditing({ key: it.key, what: "pos" })}
+                    aria-label={t("{name}: place {pos} of {total}. Tap to type a new place.", { name: it.label, pos: num(i + 1), total: num(total) })}>{num(i + 1)}</button>
+                )}
+                <button type="button" className="pm-grip" data-ctl="grip" onPointerDown={e => onGripDown(e, i)} onPointerMove={onGripMove}
+                  onPointerUp={onGripUp} onPointerCancel={onGripUp} onKeyDown={e => onGripKey(e, i)}
+                  aria-label={t("Move {name}: drag, or use the up and down arrow keys", { name: it.label })}>
+                  <GripVertical size={18} aria-hidden />
+                </button>
+                <FlagThumb src={thumbOf(it.flag)} />
+                {editing?.key === it.key && editing.what === "name" ? (
+                  <NameInput value={own ?? it.label} placeholder={it.name} label={t("Name on the poster for {name}", { name: it.name })}
+                    onDone={v => { setEditing(null); if (v !== null) onRename(it.key, v === it.name && !own ? "" : v); focusLater(it.key, "name") }} />
+                ) : (
+                  <button type="button" className="pm-name" data-ctl="name" onClick={() => setEditing({ key: it.key, what: "name" })}
+                    aria-label={t("Rename {name} on the poster", { name: it.label })}>
+                    <span>{it.label}</span>
+                    {own && <small>{t("Was: {name}", { name: it.name })}</small>}
+                  </button>
+                )}
+                <button type="button" className="pm-icon" data-ctl="menu" aria-expanded={menu === it.key} aria-controls={`pm-m-${i}`}
+                  onClick={() => setMenu(m => (m === it.key ? null : it.key))} aria-label={t("More for {name}", { name: it.label })}>
+                  <MoreHorizontal size={18} aria-hidden />
+                </button>
+              </div>
+              {menu === it.key && (
+                <div id={`pm-m-${i}`} className="pm-menu" role="group" aria-label={t("Move or remove {name}", { name: it.label })}>
+                  <button type="button" disabled={i === 0} onClick={() => move(i, 0, "menu")}><ArrowUpToLine size={16} aria-hidden />{t("To the top")}</button>
+                  <button type="button" disabled={i === total - 1} onClick={() => move(i, total - 1, "menu")}><ArrowDownToLine size={16} aria-hidden />{t("To the bottom")}</button>
+                  <button type="button" disabled={i === 0} onClick={() => move(i, i - 1, "menu")}><ArrowUp size={16} aria-hidden />{t("Up one")}</button>
+                  <button type="button" disabled={i === total - 1} onClick={() => move(i, i + 1, "menu")}><ArrowDown size={16} aria-hidden />{t("Down one")}</button>
+                  <button type="button" onClick={() => remove(i)}><X size={16} aria-hidden />{t("Remove")}</button>
+                </div>
+              )}
+            </li>
+          )
+        })}
       </ul>
-      <p className="pm-note" role="status" aria-live="polite" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{moved}</p>
+      <p className="pm-note" role="status" aria-live="polite" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{said}</p>
     </>
+  )
+}
+
+/** The place box: type a number, Enter (or leaving the box) moves the flag there; Escape keeps it. */
+function PlaceInput({ at, total, name, onDone }: { at: number; total: number; name: string; onDone: (to: number | null) => void }) {
+  const [v, setV] = useState(String(at + 1))
+  const done = useRef(false)
+  const finish = (ok: boolean) => {
+    if (done.current) return
+    done.current = true
+    const n = Number(v.replace(/\D/g, ""))
+    onDone(ok && n >= 1 ? Math.min(total, n) - 1 : null)
+  }
+  return (
+    <input className="pm-pos-in" type="text" inputMode="numeric" pattern="[0-9]*" autoFocus value={v} maxLength={3}
+      aria-label={t("New place for {name}, 1 to {total}", { name, total: num(total) })}
+      onFocus={e => e.currentTarget.select()} onChange={e => setV(e.target.value)} onBlur={() => finish(true)}
+      onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); finish(true) } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(false) } }} />
+  )
+}
+
+/** The name box: what the poster prints under this flag; empty goes back to its own name. */
+function NameInput({ value, placeholder, label, onDone }: { value: string; placeholder: string; label: string; onDone: (v: string | null) => void }) {
+  const [v, setV] = useState(value)
+  const done = useRef(false)
+  const finish = (ok: boolean) => { if (!done.current) { done.current = true; onDone(ok ? v : null) } }
+  return (
+    <input className="pm-name-in" type="text" autoFocus value={v} maxLength={60} placeholder={placeholder} aria-label={label} enterKeyHint="done"
+      onFocus={e => e.currentTarget.select()} onChange={e => setV(e.target.value)} onBlur={() => finish(true)}
+      onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); finish(true) } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(false) } }} />
   )
 }
 
@@ -605,16 +915,19 @@ function Preview({ layout: L, items, sources, shape, fit }: { layout: PosterLayo
   const scale = maxW / L.w
   const urls = usePictureUrls(items, sources)
   const text = (b: TextBlock | undefined, key: string) => b && b.lines.map((line, i) => (
-    <div key={`${key}${i}`} style={{ position: "absolute", top: b.y + i * b.lineH, left: b.align === "center" ? b.x - L.w / 2 : b.x, width: b.align === "center" ? L.w : L.w - b.x * 2,
+    <div key={`${key}${i}`} style={{ position: "absolute", top: b.y + i * b.lineH, left: b.align === "center" ? b.x - L.w / 2 : b.x, width: b.align === "center" ? L.w : L.w - b.x - L.margin,
       textAlign: b.align, font: b.font, lineHeight: `${b.size}px`, color: b.color, whiteSpace: "pre" }}>{line}</div>
   ))
   const edge = Math.max(1, Math.min(L.w, L.h) * 0.0012)
   return (
     <div ref={box} style={{ width: "100%" }}>
       <div className="pm-preview" role="img" aria-label={t("Preview of your poster")} style={{ width: maxW, height: L.h * scale }}>
-        <div style={{ position: "absolute", left: 0, top: 0, width: L.w, height: L.h, transform: `scale(${scale})`, transformOrigin: "0 0", background: L.background.bg, overflow: "hidden" }}>
+        {L.texture !== "none" && <Paper layout={L} width={maxW} />}
+        <div style={{ position: "absolute", left: 0, top: 0, width: L.w, height: L.h, transform: `scale(${scale})`, transformOrigin: "0 0", background: L.texture !== "none" ? "transparent" : L.background.bg, overflow: "hidden" }}>
+          {L.rules.map((r, i) => <div key={`r${i}`} style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h, background: r.color }} />)}
           {text(L.title, "t")}
           {text(L.subtitle, "s")}
+          {L.headings.map((h, k) => text(h, `h${k}-`))}
           {L.cells.map((c, i) => {
             const src = urls[i]
             const round = shape === "circle"
@@ -637,6 +950,21 @@ function Preview({ layout: L, items, sources, shape, fit }: { layout: PosterLayo
       </div>
     </div>
   )
+}
+
+/** The paper's texture under the preview: the export's own (utils/posterTexture.ts), at the screen's pixels. */
+function Paper({ layout: L, width }: { layout: PosterLayout; width: number }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  const dpr = Math.min(2, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1)
+  const w = Math.max(1, Math.round(width * dpr)), h = Math.max(1, Math.round(width * dpr * L.h / L.w))
+  useEffect(() => {
+    const ctx = ref.current?.getContext("2d")
+    if (!ctx) return
+    const img = ctx.createImageData(w, h)
+    paintTexture(img.data, w, h, rgbOf(L.background.bg), L.texture, L.w, L.h, 0, 0, L.w / w)
+    ctx.putImageData(img, 0, 0)
+  }, [w, h, L.w, L.h, L.texture, L.background.bg])
+  return <canvas ref={ref} width={w} height={h} aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
 }
 
 /** Picture addresses for the preview: each fetched picture as a local file
@@ -667,7 +995,7 @@ const previewSvg = (s: FlagSource) => s.svg!.replace(/<svg\b[^>]*>/i, tag => {
 // ── Download: progress while it draws, then the files ──────────────────────
 
 type Stage = "load" | "credits" | "draw" | "done" | "error"
-function RenderDialog({ items, opts, onClose }: { items: Item[]; opts: PosterOptions; onClose: () => void }) {
+function RenderDialog({ items, groups, opts, onClose }: { items: Item[]; groups: LayoutGroup[] | null; opts: PosterOptions; onClose: () => void }) {
   const [stage, setStage] = useState<Stage>("load")
   const [pct, setPct] = useState(0)
   const [detail, setDetail] = useState(() => t("Loading flags…"))
@@ -711,17 +1039,19 @@ function RenderDialog({ items, opts, onClose }: { items: Item[]; opts: PosterOpt
         }))
         if (signal.aborted) return
         const ok = items.filter((_, i) => srcs[i])
-        setLeft(items.filter((_, i) => !srcs[i]).map(i => i.name))
+        setLeft(items.filter((_, i) => !srcs[i]).map(i => i.label))
         // 2. The image credits the licenses ask for.
         setStage("credits"); setDetail(t("Checking the image licenses…"))
-        const cr = await posterCredits(ok, signal)
+        const cr = await posterCredits(ok.map(i => ({ ...i, name: i.label })), signal)
         if (signal.aborted) return
         setCredits(cr)
         setPct(35)
         // 3. The poster, a band at a time.
         setStage("draw")
         const okSrcs = srcs.filter((s): s is FlagSource => !!s)
-        const L = layoutPoster(ok.length, opts, i => ok[i].name, i => okSrcs[i].aspect, measure, creditsLine(cr.credits, t("Image credits:")))
+        // A flag that failed now is left out of its group too.
+        const okGroups = groups && ok.length < items.length ? regroup(groups, items.map((_, i) => !!srcs[i])) : groups
+        const L = layoutPoster(ok.length, opts, i => ok[i].label, i => okSrcs[i].aspect, measure, creditsLine(cr.credits, t("Image credits:")), okGroups)
         const out = await renderPoster(L, opts.shape, opts.fit, okSrcs, {
           dpi: POSTER_DPI, page: pageSize(opts.paper, opts.landscape), title: opts.title, signal,
           onProgress: p => { setPct(35 + Math.round((p.done / p.total) * 63)); setDetail(t("Drawing: part {done} of {total}", { done: num(p.done), total: num(p.total) })) },
@@ -798,5 +1128,10 @@ function RenderDialog({ items, opts, onClose }: { items: Item[]; opts: PosterOpt
     </div>,
     document.body,
   )
+}
+/** The groups' counts with some flags gone (kept[i]: flag i stays). */
+function regroup(groups: LayoutGroup[], kept: boolean[]): LayoutGroup[] {
+  let at = 0
+  return groups.map(g => { const count = kept.slice(at, at + g.count).filter(Boolean).length; at += g.count; return { ...g, count } }).filter(g => g.count > 0)
 }
 const megabytes = (bytes: number) => t("{n} MB", { n: num(Math.max(0.1, Math.round(bytes / 1e5) / 10)) })

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { Check, ChevronLeft, Search, SlidersHorizontal, X } from "lucide-react"
 import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
-import { t, num } from "../i18n"
+import { t, num, lang } from "../i18n"
 import { FlagThumb } from "./CodexParts"
 import MegaFilters, { FilterChips } from "./MegaFilters"
 import { useBackToClose } from "../utils/backClose"
@@ -14,17 +14,31 @@ import { filterFlags, picked as pickedCount, selectionMask } from "../data/megaT
 import type { MegaTags, Selection } from "../data/megaTags"
 import { MAX_POSTER_FLAGS } from "../data/posterPresets"
 import { isBlocked } from "../data/posterBlocklist"
+import { pictureUrls } from "../data/posterCountryFlags"
+import { KIND_GROUPS, KIND_GROUP_LABELS, kindGroupOf, smartOrder, dedupeFlags } from "../utils/posterSort"
+import type { KindGroup } from "../utils/posterSort"
 
 /* Poster Maker's flag picker (components/PosterMakerScreen.tsx): any flag of
    the Mega Codex, found with its search and its filters (the same Filters
    page, components/MegaFilters.tsx). Picked flags show as chips at the top,
    each removable; a list's flags can all be added at once ("every flag with
-   pink"), up to MAX_POSTER_FLAGS. A blocked flag (data/posterBlocklist.ts)
-   shows, disabled, with the note why. Back, Escape or the phone's Back close
-   it without changes; Done keeps them. */
+   pink"), up to MAX_POSTER_FLAGS, in the smart order (utils/posterSort.ts:
+   past the limit it says how many it kept and what it left out). Kind chips
+   (National, Historical, Subdivisions, Cities, Towns & counties, Other, each
+   with its count) narrow a list first; towns start off when there's
+   anything else, so "Canada" doesn't fill up with small-town flags. "Remove
+   duplicates" drops a flag whose picture another already has. A blocked flag
+   (data/posterBlocklist.ts) shows, disabled, with the note why. Back, Escape
+   or the phone's Back close it without changes; Done keeps them. */
 
 const ACC = ACCENT.play
 const PAGE = 100
+const COLLATORS = new Map<string, Intl.Collator>()
+const compareNames = (a: string, b: string) => {
+  let c = COLLATORS.get(lang())
+  if (!c) COLLATORS.set(lang(), (c = new Intl.Collator(lang(), { sensitivity: "base", numeric: true })))
+  return c.compare(a, b)
+}
 
 /** Sean's words for a flag we don't print (data/posterBlocklist.ts); `n`: how many. */
 export const blockMessage = (n: number) => t(["We don't print this flag. We don't think it's right to make money from it, whatever the reason you want it, historical ones included. Sorry for the inconvenience.", "We don't print these flags. We don't think it's right to make money from them, whatever the reason you want them, historical ones included. Sorry for the inconvenience."], { n })
@@ -48,6 +62,14 @@ const CSS = `
   background: ${tint(ACC, 0.1)}; border: 1px solid ${ink(ACC)}; color: ${T.text}; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .pp-chip img { width: 30px; height: 20px; object-fit: contain; border-radius: 3px; background: ${T.surfaceHi}; }
 .pp-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pp-kinds { display: flex; gap: 6px; flex-wrap: wrap; }
+.pp-kind { min-height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 999px; background: ${T.surface};
+  border: 1px solid ${T.line}; color: ${T.muted}; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.pp-kind b { font-variant-numeric: tabular-nums; font-weight: 700; }
+.pp-kind[aria-pressed="true"] { background: ${tint(ACC, 0.1)}; border-color: ${ink(ACC)}; color: ${T.text}; }
+.pp-picked { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; font-size: 12.5px; color: ${T.muted}; }
+.pp-link { min-height: 36px; padding: 0 4px; background: none; border: none; color: ${ink(ACC)}; font: inherit; font-size: 12.5px; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pp-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: ${T.muted}; }
 .pp-add { min-height: 36px; padding: 0 12px; border-radius: 999px; background: transparent; border: 1px solid ${ink(ACC)}; color: ${ink(ACC)};
   font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
@@ -112,7 +134,25 @@ export default function PosterPicker({ all, tags, index, initial, byKey, nameOf,
   const [note, setNote] = useState("")
   const mask = useMemo(() => selectionMask(tags, applied), [tags, applied])
   const filtering = pickedCount(applied) > 0
-  const results = useMemo(() => filterFlags(index(), mask, query), [index, mask, query])
+  const found = useMemo(() => filterFlags(index(), mask, query), [index, mask, query])
+  // The kind chips: each kind's count in what the search and filters found.
+  const narrowed = !!query || filtering
+  const kindCounts = useMemo(() => {
+    const c = new Map<KindGroup, number>()
+    for (const f of found.hits) { const k = kindGroupOf(f); c.set(k, (c.get(k) ?? 0) + 1) }
+    return c
+  }, [found])
+  const [kindChoice, setKindChoice] = useState<Partial<Record<KindGroup, boolean>>>({})
+  // Towns and counties start off when the list has anything else (Canada: its provinces and cities, not 1,000 towns).
+  const townsByDefault = (kindCounts.get("town") ?? 0) === found.total
+  const kindOn = (k: KindGroup) => kindChoice[k] ?? (k === "town" ? townsByDefault : true)
+  const kinds = KIND_GROUPS.filter(k => kindCounts.has(k))
+  const results = useMemo(() => {
+    if (!narrowed || kinds.every(kindOn)) return found
+    const hits = found.hits.filter(f => kindOn(kindGroupOf(f)))
+    return { hits, total: hits.length }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [found, narrowed, kindChoice, townsByDefault])
   useEffect(() => { setLimit(PAGE); bodyRef.current?.scrollTo({ top: 0 }) }, [results])
   const full = picked.length >= MAX_POSTER_FLAGS
 
@@ -123,13 +163,27 @@ export default function PosterPicker({ all, tags, index, initial, byKey, nameOf,
     setPicked(p => [...p, f.key!])
   }
   const addable = results.hits.filter(f => f.key && !set.has(f.key) && !isBlocked(f))
+  const room = Math.max(0, MAX_POSTER_FLAGS - picked.length)
   const addAll = () => {
-    const room = MAX_POSTER_FLAGS - picked.length
-    const add = addable.slice(0, room).map(f => f.key!)
-    setPicked(p => [...p, ...add])
-    setNote(add.length < addable.length
-      ? t("Added {count}: a poster holds {max}.", { count: num(add.length), max: num(MAX_POSTER_FLAGS) })
-      : t(["Added {count} flag.", "Added {count} flags."], { n: add.length, count: num(add.length) }))
+    // In the poster's own order, so past the limit the first ones by type stay.
+    const order = smartOrder(addable, f => f, nameOf, compareNames)
+    const add = order.slice(0, room)
+    setPicked(p => [...p, ...add.map(f => f.key!)])
+    if (add.length < order.length) {
+      const out = new Map<KindGroup, number>()
+      for (const f of order.slice(room)) { const k = kindGroupOf(f); out.set(k, (out.get(k) ?? 0) + 1) }
+      const list = KIND_GROUPS.filter(k => out.has(k)).map(k => t("{kind}: {count}", { kind: t(KIND_GROUP_LABELS[k]), count: num(out.get(k)!) })).join(", ")
+      setNote(t("Added {count} of {total}: a poster holds {max}. It keeps the first by type (national flags, then historical ones, subdivisions, cities, towns and counties, the rest) and leaves out {list}.",
+        { count: num(add.length), total: num(order.length), max: num(MAX_POSTER_FLAGS), list }))
+    } else setNote(t(["Added {count} flag.", "Added {count} flags."], { n: add.length, count: num(add.length) }))
+  }
+  // "Remove duplicates": a flag whose picture an earlier pick already has.
+  const pickedFlags = useMemo(() => picked.map(k => byKey.get(k)).filter((f): f is MegaFlag => !!f), [picked, byKey])
+  const dupes = useMemo(() => dedupeFlags(pickedFlags, pictureUrls).removed.length, [pickedFlags])
+  const removeDupes = () => {
+    const { kept, removed } = dedupeFlags(pickedFlags, pictureUrls)
+    setPicked(kept.map(f => f.key!))
+    setNote(t(["Removed {count} duplicate.", "Removed {count} duplicates."], { n: removed.length, count: num(removed.length) }))
   }
 
   // A modal page: its title takes the focus, Tab stays inside, Escape and the phone's Back close it.
@@ -186,6 +240,22 @@ export default function PosterPicker({ all, tags, index, initial, byKey, nameOf,
           <FilterChips tags={tags} applied={applied} onClear={() => setApplied({})}
             onRemove={(group, id) => setApplied(a => { const out = { ...a }, rest = (a[group] ?? []).filter(x => x !== id); if (rest.length) out[group] = rest; else delete out[group]; return out })} />
         )}
+        {narrowed && kinds.length > 1 && (
+          <div className="pp-kinds" role="group" aria-label={t("Kinds of flag")}>
+            {kinds.map(k => (
+              <button key={k} type="button" className="pp-kind" aria-pressed={kindOn(k)} data-kind={k}
+                onClick={() => setKindChoice(c => ({ ...c, [k]: !kindOn(k) }))}>
+                {kindOn(k) && <Check size={14} strokeWidth={2.5} aria-hidden />}{t(KIND_GROUP_LABELS[k])} <b>{num(kindCounts.get(k)!)}</b>
+              </button>
+            ))}
+          </div>
+        )}
+        {chips.length > 0 && dupes > 0 && (
+          <div className="pp-picked">
+            <button type="button" className="pp-link" onClick={removeDupes}>{t(["Remove {count} duplicate", "Remove {count} duplicates"], { n: dupes, count: num(dupes) })}</button>
+            <span>{t("Same picture as another pick")}</span>
+          </div>
+        )}
         {chips.length > 0 && (
           <div className="pp-chips" role="group" aria-label={t("Picked flags")}>
             {chips.map(f => (
@@ -199,7 +269,10 @@ export default function PosterPicker({ all, tags, index, initial, byKey, nameOf,
           <span role="status">{results.total ? t(["{count} flag", "{count} flags"], { n: results.total, count: num(results.total) }) : ""}</span>
           {(query || filtering) && results.total > 0 && (
             <button type="button" className="pp-add" onClick={addAll} disabled={!addable.length || full}>
-              {t("Add all {count}", { count: num(Math.min(addable.length, MAX_POSTER_FLAGS - picked.length)) })}
+              {!addable.length ? t("All added")
+                : addable.length > room && room > 0
+                  ? t("Add {count} of {total}", { count: num(room), total: num(addable.length) })
+                  : t("Add all {count}", { count: num(Math.min(addable.length, room)) })}
             </button>
           )}
         </div>

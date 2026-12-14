@@ -9,7 +9,7 @@ import { keepTabInside } from "../utils/focusTrap"
 import { foldName } from "../utils/megaSearch"
 import type { MegaIndex } from "../utils/megaSearch"
 import type { MegaFlag } from "../data/megaCodex"
-import { countFlags, countryPlaces, picked, selectionMask } from "../data/megaTags"
+import { countFlags, countryPlaces, isImplied, picked, selectionMask, toggleTag } from "../data/megaTags"
 import type { MegaTags, Selection, BuiltGroup, TagOption } from "../data/megaTags"
 
 export { buildMegaTags, filterFlags, picked, selectionMask } from "../data/megaTags"
@@ -25,7 +25,9 @@ export type { MegaTags, Selection } from "../data/megaTags"
    and Type start open. Back, Escape or the phone's Back closes it without
    applying; the keyboard stays inside while it's open and goes back to the
    Filters button after. No ads in it. Once applied, the picks show as chips
-   under the search (FilterChips). */
+   under the search (FilterChips). Picks narrow in one tap (data/megaTags.ts
+   → toggleTag): a continent's regions show checked, and tapping one leaves
+   just that region out; picking a country drops its continent's chips. */
 
 const ACC = ACCENT.codex
 const CSS = `
@@ -60,6 +62,7 @@ const CSS = `
 .mf-chip > span { min-width: 0; overflow-wrap: anywhere; padding: 4px 0; }
 .mf-chip[data-hint="true"] { border-color: ${tint(ACC, 0.55)}; background: ${tint(ACC, 0.05)}; }
 .mf-chip[aria-pressed="true"] { background: ${tint(ACC, 0.14)}; border-color: ${ACC}; font-weight: 700; }
+.mf-chip[aria-pressed="true"][data-hint="true"] { background: ${tint(ACC, 0.06)}; border-color: ${tint(ACC, 0.55)}; font-weight: 600; }
 .mf-swatch { width: 14px; height: 14px; flex-shrink: 0; border-radius: 999px; border: 1px solid ${tint(T.text, 0.25)}; }
 .mf-find { width: 100%; height: 44px; margin-bottom: 12px; padding: 0 12px; border-radius: 12px; background: ${T.surface}; border: 1px solid ${T.line};
   color: ${T.text}; font: inherit; font-size: 16px; outline: none; }
@@ -115,13 +118,14 @@ export default function MegaFilters({ tags, index, query, applied, onApply, onCl
   const [open, setOpen] = useState<Set<string>>(() => openSections ?? new Set(tags.groups.filter(g => g.spec.startsOpen).map(g => g.spec.id)))
   useEffect(() => { openSections = open }, [open])
   const toggleSection = (id: string) => setOpen(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
-  const toggle = (group: string, id: string) => setDraft(d => {
-    const list = d[group] ?? []
-    const next = list.includes(id) ? list.filter(x => x !== id) : [...list, id]
-    const out = { ...d }
-    if (next.length) out[group] = next; else delete out[group]
-    return out
-  })
+  // The countries' order ("In the places you picked" first) follows the
+  // places tapped, not the ones a country pick drops, so no chip jumps away.
+  const [orderPlaces, setOrderPlaces] = useState<string[]>(() => [...(applied.continent ?? []), ...(applied.region ?? [])])
+  const toggle = (group: string, id: string) => {
+    const next = toggleTag(tags, draft, group, id)
+    setDraft(next)
+    if (group === "continent" || group === "region") setOrderPlaces([...(next.continent ?? []), ...(next.region ?? [])])
+  }
   const count = useMemo(() => countFlags(tags, index(), selectionMask(tags, draft), query), [tags, index, draft, query])
   const any = picked(draft) > 0
 
@@ -156,7 +160,7 @@ export default function MegaFilters({ tags, index, query, applied, onApply, onCl
         {tags.groups.filter(g => g.options.length).map(g => (
           <Section key={g.spec.id} group={g} open={open.has(g.spec.id)} onFold={() => toggleSection(g.spec.id)}
             n={draft[g.spec.id]?.length ?? 0}>
-            <Options group={g} tags={tags} draft={draft} onToggle={id => toggle(g.spec.id, id)} />
+            <Options group={g} tags={tags} draft={draft} orderPlaces={orderPlaces} onToggle={id => toggle(g.spec.id, id)} />
           </Section>
         ))}
       </div>
@@ -197,15 +201,16 @@ function Chip({ on, hint, label, swatch, onClick }: { on: boolean; hint?: boolea
   )
 }
 
-function Options({ group, tags, draft, onToggle }: { group: BuiltGroup; tags: MegaTags; draft: Selection; onToggle: (id: string) => void }) {
+function Options({ group, tags, draft, orderPlaces, onToggle }: { group: BuiltGroup; tags: MegaTags; draft: Selection; orderPlaces: string[]; onToggle: (id: string) => void }) {
   const gid = group.spec.id
-  const on = (id: string) => (draft[gid] ?? []).includes(id)
+  // A region in through its continent shows checked (lighter): tapping it leaves it out.
+  const on = (id: string) => (draft[gid] ?? []).includes(id) || isImplied(draft, gid, id)
   const chips = (list: BuiltGroup["options"], hint?: (o: TagOption) => boolean) => (
     <div className="mf-chips">
       {list.map(o => <Chip key={o.id} on={on(o.id)} hint={hint?.(o)} label={optionLabel(gid, o)} swatch={o.swatch} onClick={() => onToggle(o.id)} />)}
     </div>
   )
-  if (gid === "country") return <Countries group={group} draft={draft} on={on} onToggle={onToggle} />
+  if (gid === "country") return <Countries group={group} places={orderPlaces} on={on} onToggle={onToggle} />
   // Region: every region, under its continent; a picked continent's are marked.
   const continents = draft.continent ?? []
   const note = gid === "design" ? <p className="mf-note">{t("Design tags cover {n} flags so far.", { n: num(tags.designed) })}</p> : null
@@ -220,6 +225,7 @@ function Options({ group, tags, draft, onToggle }: { group: BuiltGroup; tags: Me
         return (
           <div key={sub} className="mf-part">
             <h4 className="mf-sub geo-micro" data-hint={hinted || undefined}>{t(label)}</h4>
+            {hinted && <p className="mf-note">{t("All of them are in. Tap one to leave it out.")}</p>}
             {chips(list, () => hinted)}
           </div>
         )
@@ -229,9 +235,9 @@ function Options({ group, tags, draft, onToggle }: { group: BuiltGroup; tags: Me
 }
 
 /** Country: its own "Find a country" box; with continents or regions picked, their countries first. */
-function Countries({ group, draft, on, onToggle }: { group: BuiltGroup; draft: Selection; on: (id: string) => boolean; onToggle: (id: string) => void }) {
+function Countries({ group, places: picks, on, onToggle }: { group: BuiltGroup; places: string[]; on: (id: string) => boolean; onToggle: (id: string) => void }) {
   const [find, setFind] = useState("")
-  const places = useMemo(() => new Set([...(draft.continent ?? []), ...(draft.region ?? [])]), [draft.continent, draft.region])
+  const places = useMemo(() => new Set(picks), [picks])
   const named = useMemo(() => {
     const c = collator()
     return group.options.map(o => ({ o, name: optionLabel("country", o) })).sort((a, b) => c.compare(a.name, b.name))

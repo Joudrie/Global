@@ -276,7 +276,8 @@ const BATCH_POSTERS = [
   'src/components/PosterMakerScreen.tsx',
   'src/components/PosterPicker.tsx',
   'src/data/posterPresets.ts',                  // the presets' names, marked with msg()
-  'src/utils/posterLayout.ts',                  // the backgrounds' names
+  'src/utils/posterLayout.ts',                  // the backgrounds' names, the styles
+  'src/utils/posterSort.ts',                    // the sorts, the kinds, the color names (msg())
 ]
 
 // Daily Dig (src/i18n/de/dailydig.ts; test site only, src/features.ts)

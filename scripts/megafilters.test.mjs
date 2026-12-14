@@ -241,3 +241,29 @@ test('the panel: sections that fold, toggle chips, a sticky Apply with the count
   const open = T.TAG_GROUPS.filter(g => g.startsOpen).map(g => g.id)
   assert.deepEqual(open, [], 'every section starts closed (Sean, 2026-12-12)')
 })
+
+test('narrowing in one tap: a continent\'s region tapped off, a country dropping its continent\'s chips', () => {
+  // North America on: its regions are in; tapping the Caribbean leaves just it out.
+  let sel = T.toggleTag(TAGS, {}, 'continent', 'north-america')
+  assert.deepEqual(sel, { continent: ['north-america'] })
+  for (const r of ['us-canada', 'central-america', 'caribbean']) assert.ok(T.isImplied(sel, 'region', r), r)
+  assert.ok(!T.isImplied(sel, 'region', 'andes'))
+  sel = T.toggleTag(TAGS, sel, 'region', 'caribbean')
+  assert.deepEqual(sel, { region: ['us-canada', 'central-america'] })
+  const without = T.countBits(T.selectionMask(TAGS, sel)), all = T.countBits(T.selectionMask(TAGS, { continent: ['north-america'] }))
+  assert.ok(without < all && without > 0)
+  assert.ok(!T.hasBit(T.selectionMask(TAGS, sel), ALL.findIndex(f => f.key === 'country:JM')), 'Jamaica is out')
+  // Then Canada: its continent's chips go; the result is Canada's flags, not none.
+  sel = T.toggleTag(TAGS, sel, 'country', 'CA')
+  assert.deepEqual(sel, { country: ['CA'] })
+  assert.deepEqual(T.toggleTag(TAGS, { continent: ['north-america'], region: ['us-canada'] }, 'country', 'CA'), { country: ['CA'] })
+  // A place on another continent stays (the UK's Caribbean flags); a continent drops its own regions.
+  assert.deepEqual(T.toggleTag(TAGS, { region: ['caribbean'] }, 'country', 'GB'), { region: ['caribbean'], country: ['GB'] })
+  assert.deepEqual(T.toggleTag(TAGS, { region: ['andes', 'caribbean'] }, 'continent', 'south-america'), { region: ['caribbean'], continent: ['south-america'] })
+  // An explicit pick toggles as before.
+  assert.deepEqual(T.toggleTag(TAGS, { region: ['andes'] }, 'region', 'andes'), {})
+  // The Filters page (the Mega Codex's and Poster Maker's) uses it.
+  const panel = read('src/components/MegaFilters.tsx')
+  assert.match(panel, /const next = toggleTag\(tags, draft, group, id\)/)
+  assert.match(panel, /\|\| isImplied\(draft, gid, id\)/)
+})

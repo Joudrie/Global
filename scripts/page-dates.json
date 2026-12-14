@@ -293,7 +293,7 @@
   "/play/nativenames/": {"hash":"7938bc3c720c","date":"2026-12-14"},
   "/play/oddborder/": {"hash":"7b4dc52ddff5","date":"2026-12-14"},
   "/play/oddoneout/": {"hash":"759d0b5765ca","date":"2026-12-14"},
-  "/play/postermaker/": {"hash":"6461f9c36506","date":"2026-12-14"},
+  "/play/postermaker/": {"hash":"2a60f115c670","date":"2026-12-14"},
   "/play/prideroulette/": {"hash":"b4580922fc9b","date":"2026-12-14"},
   "/play/provinceroulette/": {"hash":"aafabd36ea42","date":"2026-12-14"},
   "/play/realorbot/": {"hash":"0705f0dcf359","date":"2026-12-14"},
@@ -315,5 +315,5 @@
   "/play/worldcup/": {"hash":"00d5a57b9464","date":"2026-12-14"},
   "/privacy.html": {"hash":"45bd791c75d1","date":"2026-12-11"},
   "/terms.html": {"hash":"1a60f3bea6ae","date":"2026-12-09"},
-  "/whats-new/": {"hash":"4aaaeaaee5b8","date":"2026-12-14"}
+  "/whats-new/": {"hash":"c01c30d5620f","date":"2026-12-14"}
 }

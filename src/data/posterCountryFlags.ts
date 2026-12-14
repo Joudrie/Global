@@ -205,3 +205,15 @@ export const POSTER_COUNTRY_FLAGS: Record<string, readonly [string, string]> = {
   TV: ["Flag_of_Tuvalu.svg", "/cf/7a00d53228d675bd.svg"],
   VU: ["Flag_of_Vanuatu.svg", "/cf/cfbb66fd31c44d32.svg"],
 }
+
+/** The picture the poster draws: a country's official art (above), else the flag's own. */
+export function printUrl(f: { key?: string; url: string }): string {
+  const key = f.key ?? ""
+  if (key.startsWith("country:")) {
+    const own = POSTER_COUNTRY_FLAGS[key.slice(8)]
+    if (own) return own[1]
+  }
+  return f.url
+}
+/** Every address a flag is drawn from (its own and its print copy): "Remove duplicates" compares these. */
+export const pictureUrls = (f: { key?: string; url: string }): string[] => [f.url, printUrl(f)]

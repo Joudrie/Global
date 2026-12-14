@@ -618,6 +618,7 @@ const part: PackPart = {
     "Design tags cover {n} flags so far.": "Design-Merkmale gibt es bisher für {n} Flaggen.",
     "Find a country": "Land suchen",
     "In the places you picked": "In deiner Auswahl",
+    "All of them are in. Tap one to leave it out.": "Alle sind dabei. Tippe auf eine, um sie wegzulassen.",
     "No country matches “{q}”": "Kein Land passt zu „{q}“",
     "Remove the filter {filter}": "Filter {filter} entfernen",
     "By type": "Nach Typ",

@@ -256,3 +256,182 @@ test('image credits: CC BY and CC BY-SA need one, public domain and CC0 don\'t',
   assert.equal(creditsLine([], 'Image credits:'), '')
   assert.equal(creditsLine([{ name: 'Peace flag', author: 'Fibonacci', license: 'CC BY-SA 3.0' }], 'Image credits:'), 'Image credits: Peace flag: Fibonacci, CC BY-SA 3.0.')
 })
+
+// ── Styles, sorts and picking (Sean's feedback, 2026-12) ────────────────────
+const S = await src('utils/posterSort.ts')
+const X = await src('utils/posterTexture.ts')
+const { printUrl, pictureUrls } = await src('data/posterCountryFlags.ts')
+const canada = () => {
+  const mask = T.selectionMask(TAGS, { country: ['CA'] })
+  return ALL.filter((_, i) => T.hasBit(mask, i))
+}
+const cmp = (a, b) => a.localeCompare(b)
+const typeSort = list => S.sortFlags(list, 'type', { flag: f => f, name: f => f.title, compare: cmp, colors: () => null })
+
+test('the limit is 500; past 200 the editor can say the flags print under an inch', () => {
+  assert.equal(P.MAX_POSTER_FLAGS, 500)
+  assert.equal(P.SMALL_FLAGS_FROM, 200)
+  const code = read('src/components/PosterMakerScreen.tsx')
+  assert.match(code, /n > SMALL_FLAGS_FROM && tileIn > 0 && tileIn < 1/)
+})
+
+test('smart order ("By type"): national, former national flags by date, subdivisions, cities, towns, the rest; A–Z inside', () => {
+  const { items, groups } = typeSort(canada())
+  assert.equal(items[0].key, 'country:CA', 'the country\'s own flag first')
+  const order = ['national', 'historical', 'subdivision', 'city', 'town', 'other']
+  const seen = groups.map(g => g.id)
+  assert.deepEqual(seen, order.filter(k => seen.includes(k)), 'groups in order, each once')
+  assert.ok(seen.includes('historical') && seen.includes('subdivision') && seen.includes('city') && seen.includes('other'))
+  const hist = items.filter(f => S.kindGroupOf(f) === 'historical')
+  for (let i = 1; i < hist.length; i++) assert.ok((hist[i - 1].years?.[0] ?? 1e9) <= (hist[i].years?.[0] ?? 1e9), 'historical: oldest first')
+  const subs = items.filter(f => S.kindGroupOf(f) === 'subdivision').map(f => f.title)
+  assert.deepEqual(subs, [...subs].sort(cmp), 'subdivisions A–Z')
+  assert.equal(groups.reduce((a, g) => a + g.count, 0), items.length)
+  // Presets keep the first in this order past the limit, and say how many they left out.
+  const big = P.resolvePreset({ id: 'x', title: 'x', group: 'design', tags: { design: ['color:red'] } }, TAGS, az)
+  assert.ok(big.flags.length <= P.MAX_POSTER_FLAGS)
+  const ranks = big.flags.map(f => S.typeKey(f)[0])
+  for (let i = 1; i < ranks.length; i++) assert.ok(ranks[i - 1] <= ranks[i], 'a preset in the smart order')
+  // The picker's Add all and the default sort use it.
+  assert.equal(L.DEFAULT_OPTIONS.sort, 'type')
+  assert.match(read('src/components/PosterPicker.tsx'), /smartOrder\(addable,/)
+  // By date: dated flags by their first year, undated last.
+  const byDate = S.sortFlags(canada(), 'date', { flag: f => f, name: f => f.title, compare: cmp, colors: () => null }).items
+  const years = byDate.map(f => f.years?.[0] ?? Infinity)
+  for (let i = 1; i < years.length; i++) assert.ok(years[i - 1] <= years[i])
+})
+
+test('Hide dates: years and ranges in brackets come off a name, other brackets stay', () => {
+  const cases = {
+    'Canadian Red Ensign (1868–1921)': 'Canadian Red Ensign',
+    'Republic of Canada (1837)': 'Republic of Canada',
+    'Proposed flag of Canada by Ephrem Côté (1939)': 'Proposed flag of Canada by Ephrem Côté',
+    'Flag (1965–present)': 'Flag',
+    'Flag (c. 1500s–1707)': 'Flag',
+    'Flag (1856–77, 1881–1902)': 'Flag',
+    'Flag (since 1990)': 'Flag',
+    'Four Leaves (proposed flag of Canada, 1964)': 'Four Leaves (proposed flag of Canada)',
+    'Quebec (Fleurdelisé)': 'Quebec (Fleurdelisé)',
+    'Patriote Movement (Lower Canada)': 'Patriote Movement (Lower Canada)',
+    'Area 51 (Nevada)': 'Area 51 (Nevada)',
+    '(1990)': '(1990)',
+  }
+  for (const [name, want] of Object.entries(cases)) assert.equal(S.stripDates(name), want, name)
+})
+
+test('Remove duplicates: the same picture twice keeps the first (Canada and the Maple Leaf Flag, Quebec twice)', () => {
+  const list = typeSort(canada()).items
+  const { kept, removed } = S.dedupeFlags(list, pictureUrls)
+  assert.ok(removed.length >= 2, `${removed.length} removed`)
+  assert.ok(kept.some(f => f.key === 'country:CA') && !kept.some(f => f.key === 'cx:CA:The Maple Leaf Flag'))
+  assert.ok(kept.some(f => f.key === 'sub:ca-qc') && !kept.some(f => f.key === 'id:quebec'), 'the province stays, the second Quebec goes')
+  const ids = kept.flatMap(f => pictureUrls(f).map(S.imageId))
+  assert.equal(new Set(kept.map(f => S.imageId(f.url))).size, kept.length, 'no picture twice')
+  assert.ok(ids.length >= kept.length)
+  // The same Commons file under its two addresses, and our copy under the test site's base.
+  assert.equal(S.imageId('https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Quebec.svg'), S.imageId('https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Flag_of_Quebec.svg/640px-Flag_of_Quebec.svg.png'))
+  assert.equal(S.imageId('/Global/cf/0123456789abcdef.svg'), S.imageId('/cf/0123456789abcdef.svg'))
+  assert.equal(printUrl({ key: 'country:FR', url: '/flags/fr.svg' }), POSTER_COUNTRY_FLAGS.FR[1])
+  // Both screens offer it.
+  assert.match(read('src/components/PosterPicker.tsx'), /dedupeFlags\(pickedFlags, pictureUrls\)/)
+  assert.match(read('src/components/PosterMakerScreen.tsx'), /dedupeFlags\(shown, i => pictureUrls\(i\.flag\)\)/)
+})
+
+test('the blocklist holds after sorting and removing duplicates', () => {
+  const keys = ['hist:nazi-germany', 'country:DE', 'cx:AT:Anschluss (annexed by Nazi Germany)', 'country:CA', 'cx:CA:The Maple Leaf Flag', 'cx:DE:Nazi Germany']
+  const flags = P.posterFlags(keys, BY_KEY)
+  for (const sort of S.SORTS.map(s => s.id)) {
+    const sorted = S.sortFlags(flags, sort, { flag: f => f, name: f => f.title, compare: cmp, colors: S.dataColors }).items
+    const { kept } = S.dedupeFlags(sorted, pictureUrls)
+    assert.ok(!sorted.some(B.isBlocked) && !kept.some(B.isBlocked), sort)
+  }
+  // Add all and the presets go through the same check.
+  const nazi = P.resolvePreset({ id: 'x', title: 'x', group: 'history', tags: { country: ['DE'] } }, TAGS, az)
+  assert.ok(nazi.blocked >= 1 && !nazi.flags.some(B.isBlocked))
+  assert.match(read('src/components/PosterPicker.tsx'), /const addable = results\.hits\.filter\(f => f\.key && !set\.has\(f\.key\) && !isBlocked\(f\)\)/)
+})
+
+test('500 flags lay out inside the margins on every paper, in every arrangement', () => {
+  const names = i => `${FLAGS[i % FLAGS.length].name} (19${String(i % 100).padStart(2, '0')})`
+  const aspect = i => [1.5, 2, 1, 0.82, 2.55][i % 5]
+  const groups = [{ label: 'National', count: 3 }, { label: 'Historical', count: 40 }, { label: 'Subdivisions', count: 157 }, { label: 'Cities', count: 300 }]
+  for (const paper of L.PAPERS.map(p => p.id)) for (const arrangement of ['grid', 'circle', 'bands']) for (const labels of [true, false]) {
+    const o = { ...L.DEFAULT_OPTIONS, paper, arrangement, labels, title: 'Everything Canada', frame: 'double', titleFont: 'caps' }
+    const lay = L.layoutPoster(500, o, names, aspect, L.roughMeasure, 'Image credits: A: someone, CC BY-SA 4.0.', groups)
+    const what = `${paper} ${arrangement}${labels ? ' with names' : ''}`
+    assert.equal(lay.cells.length, 500, what)
+    const inside = (x, y, w, h) => x >= lay.margin - 0.5 && y >= lay.margin - 0.5 && x + w <= lay.w - lay.margin + 0.5 && y + h <= lay.h - lay.margin + 0.5
+    for (const c of lay.cells) {
+      assert.ok(inside(c.x, c.y, c.w, c.h), `${what}: a tile outside the margin`)
+      assert.ok(c.w > 20, `${what}: tiles ${c.w.toFixed(1)}px`)
+      if (c.label) assert.ok(c.label.y + c.label.lines.length * c.label.lineH <= lay.h - lay.margin + 1, `${what}: a name below the margin`)
+    }
+    for (const h of lay.headings) assert.ok(inside(h.x, h.y, 1, h.lineH), `${what}: a heading outside`)
+    // No two tiles overlap.
+    const cs = [...lay.cells].sort((a, b) => a.y - b.y)
+    for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length && cs[j].y < cs[i].y + cs[i].h; j++) {
+      const a = cs[i], b = cs[j]
+      assert.ok(a.x + a.w <= b.x + 0.5 || b.x + b.w <= a.x + 0.5 || a.y + a.h <= b.y + 0.5, `${what}: tiles overlap`)
+    }
+    if (arrangement === 'bands') assert.equal(lay.headings.length, groups.length, `${what}: one name per bar`)
+  }
+})
+
+test('styles: one tap sets their options; textures are seeded, the same in a strip as in the whole', () => {
+  const st = id => L.POSTER_STYLES.find(s => s.id === id).set
+  assert.deepEqual([st('modern').background, st('modern').shape, st('modern').labels], ['white', 'circle', false])
+  assert.deepEqual([st('vintage').background, st('vintage').texture, st('vintage').fit, st('vintage').frame], ['parchment', 'vintage', 'true', 'thin'])
+  assert.deepEqual([st('spectrum').sort, st('spectrum').labels], ['color', false])
+  assert.deepEqual([st('classroom').sort, st('classroom').labels, st('classroom').background], ['az', true, 'white'])
+  for (const s of L.POSTER_STYLES) assert.equal(L.styleOf({ ...L.DEFAULT_OPTIONS, ...s.set }).id, s.id)
+  assert.equal(L.BACKGROUNDS.length, 12)
+  for (const b of L.BACKGROUNDS) assert.match(b.bg + b.ink, /^#[0-9A-F]{6}#[0-9A-F]{6}$/i, b.id)
+  // Textures: no pictures, the same paper every time, and a band of rows equals the same rows of the whole.
+  const W = 240, H = 320
+  for (const kind of X.TEXTURE_IDS) {
+    const whole = new Uint8ClampedArray(W * H * 4), again = new Uint8ClampedArray(W * H * 4), band = new Uint8ClampedArray(W * 50 * 4)
+    X.paintTexture(whole, W, H, [234, 219, 190], kind, W, H)
+    X.paintTexture(again, W, H, [234, 219, 190], kind, W, H)
+    assert.deepEqual(again, whole, `${kind}: seeded`)
+    X.paintTexture(band, W, 50, [234, 219, 190], kind, W, H, 0, 137)
+    assert.deepEqual(band, whole.subarray(137 * W * 4, 187 * W * 4), `${kind}: a strip is the whole's rows`)
+    const values = new Set(); for (let p = 0; p < whole.length; p += 4) values.add(whole[p])
+    if (kind === 'none') assert.equal(values.size, 1)
+    else assert.ok(values.size > 4, `${kind}: it has a texture`)
+  }
+  assert.doesNotMatch(read('src/utils/posterTexture.ts'), /fetch\(|new Image|\.png|\.jpg/, 'made, not downloaded')
+  assert.match(read('src/utils/posterRender.ts'), /paintTexture\(img\.data, cw, ch, rgbOf\(L\.background\.bg\), L\.texture, L\.w, L\.h, 0, y0, 1 \/ scale\)/)
+  assert.match(read('src/components/PosterMakerScreen.tsx'), /paintTexture\(img\.data, w, h, rgbOf\(L\.background\.bg\), L\.texture, L\.w, L\.h, 0, 0, L\.w \/ w\)/)
+})
+
+test('color sort: spectrum order, a flag under its main color', () => {
+  assert.deepEqual(S.FAMILIES.slice(0, 1), ['red'])
+  assert.ok(S.FAMILIES.indexOf('orange') < S.FAMILIES.indexOf('yellow') && S.FAMILIES.indexOf('yellow') < S.FAMILIES.indexOf('green') && S.FAMILIES.indexOf('green') < S.FAMILIES.indexOf('blue'))
+  assert.ok(S.FAMILIES.indexOf('blue') < S.FAMILIES.indexOf('black') && S.FAMILIES.indexOf('black') < S.FAMILIES.indexOf('white'))
+  assert.equal(S.familyOfHex('#C8102E'), 'red'); assert.equal(S.familyOfHex('#0055A4'), 'blue'); assert.equal(S.familyOfHex('#FFFFFF'), 'white')
+  const countries = ['JP', 'CA', 'IE', 'SE', 'FR', 'BR', 'NL', 'IT'].map(c => BY_KEY.get(`country:${c}`))
+  const sorted = S.sortFlags(countries, 'color', { flag: f => f, name: f => f.title, compare: cmp, colors: S.dataColors })
+  const main = sorted.items.map(f => S.mainFamily(S.dataColors(f)))
+  const ranks = main.map(m => S.FAMILIES.indexOf(m))
+  for (let i = 1; i < ranks.length; i++) assert.ok(ranks[i - 1] <= ranks[i], `${main}`)
+  assert.notEqual(S.mainFamily(S.dataColors(BY_KEY.get('country:FR'))), 'white', 'France: under a color, not white')
+  assert.equal(S.mainFamily(S.dataColors(BY_KEY.get('country:JP'))), 'red', 'Japan: under red, its only color')
+})
+
+test('SVGs are drawn without what would taint the export\'s canvas (a <foreignObject>, linked pictures)', async () => {
+  const { canvasSafeSvg } = await src('utils/posterRender.ts')
+  // The Canadian Red Ensigns (1921–1965) carry Inkscape's <foreignObject>: Chrome then can't read the rows back.
+  const files = ['/cf/afd5fb6db6052cd8.svg', '/cf/0ddb0b4e3543cdd4.svg'].filter(f => fs.existsSync(path.join(ROOT, 'public', f)))
+  assert.ok(files.length > 0)
+  for (const f of files) {
+    const raw = read(`public${f}`)
+    assert.match(raw, /foreignObject/i)
+    const safe = canvasSafeSvg(raw)
+    assert.doesNotMatch(safe, /foreignObject/i, f)
+    assert.match(safe, /<svg\b[\s\S]*<\/svg>\s*$/, `${f}: still a whole SVG`)
+    assert.ok(safe.length > raw.length * 0.5, `${f}: the drawing stays`)
+  }
+  assert.equal(canvasSafeSvg('<svg><image href="https://x.org/a.png"/><rect/></svg>'), '<svg><rect/></svg>')
+  assert.equal(canvasSafeSvg('<svg><image href="data:image/png;base64,AA"/></svg>'), '<svg><image href="data:image/png;base64,AA"/></svg>', 'embedded pictures stay')
+  assert.match(read('src/utils/posterRender.ts'), /const svg = canvasSafeSvg\(await res\.text\(\)\)/)
+})

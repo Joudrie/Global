@@ -10,6 +10,9 @@
 // left out, and the poster is laid out again without it.
 import type { PosterLayout, Cell, TextBlock, Shape, Fit } from "./posterLayout"
 import { PosterEncoder } from "./posterEncode"
+import { paintTexture, rgbOf } from "./posterTexture"
+import { familyOf } from "./posterSort"
+import type { Family } from "./posterSort"
 
 /** A flag's picture, fetched: an SVG's text or a raster's file, and its proportions. */
 export interface FlagSource { svg?: string; blob?: Blob; aspect: number }
@@ -53,6 +56,17 @@ async function drawableUrl(url: string, signal?: AbortSignal): Promise<string> {
   }
 }
 
+/** An SVG without what would stop a canvas from being read: a <foreignObject>
+ *  (Inkscape's text fallbacks; Chrome marks the canvas "tainted" once one is
+ *  drawn, and the export can't read its rows back) and pictures it links from
+ *  elsewhere (an SVG drawn as a picture never loads them anyway). */
+export function canvasSafeSvg(svg: string): string {
+  return svg
+    .replace(/<foreignObject\b[^>]*\/>/gi, "")
+    .replace(/<foreignObject\b[\s\S]*?<\/foreignObject\s*>/gi, "")
+    .replace(/<image\b[^>]*\bhref\s*=\s*["'](?:https?:)?\/\/[^"']*["'][^>]*?(?:\/>|>[\s\S]*?<\/image\s*>)/gi, "")
+}
+
 /** Fetches a flag's picture and works out its proportions; null when it can't be used. */
 export async function fetchFlag(url: string, signal?: AbortSignal): Promise<FlagSource | null> {
   try {
@@ -60,7 +74,7 @@ export async function fetchFlag(url: string, signal?: AbortSignal): Promise<Flag
     if (!res.ok) return null
     const type = res.headers.get("content-type") ?? ""
     if (type.includes("svg") || /\.svg(\?|$)/i.test(url)) {
-      const svg = await res.text()
+      const svg = canvasSafeSvg(await res.text())
       const box = svgBox(svg)
       if (!box) return null
       const aspect = box.viewBox ? box.viewBox[2] / box.viewBox[3] : box.w / box.h
@@ -146,10 +160,19 @@ function coverInto(ctx: CanvasRenderingContext2D, img: Drawable, iw: number, ih:
 async function drawBand(ctx: CanvasRenderingContext2D, L: PosterLayout, shape: Shape, fit: Fit, y0: number, y1: number, scale: number,
   image: (i: number, c: Cell) => Promise<Drawable | null>) {
   ctx.setTransform(scale, 0, 0, scale, 0, -y0 * scale)
-  ctx.fillStyle = L.background.bg
-  ctx.fillRect(0, y0, L.w, y1 - y0)
+  if (L.texture !== "none") {
+    // The paper's texture, worked out for these rows' pixels (utils/posterTexture.ts).
+    const cw = ctx.canvas.width, ch = Math.min(ctx.canvas.height, Math.ceil((y1 - y0) * scale))
+    const img = ctx.createImageData(cw, ch)
+    paintTexture(img.data, cw, ch, rgbOf(L.background.bg), L.texture, L.w, L.h, 0, y0, 1 / scale)
+    ctx.putImageData(img, 0, 0)
+  } else {
+    ctx.fillStyle = L.background.bg
+    ctx.fillRect(0, y0, L.w, y1 - y0)
+  }
   const unit = Math.min(L.w, L.h)
-  for (const b of [L.title, L.subtitle, L.credits, L.footer]) if (b && b.y < y1 && textBottom(b) > y0) drawText(ctx, b)
+  for (const r of L.rules) if (r.y < y1 && r.y + r.h > y0) { ctx.fillStyle = r.color; ctx.fillRect(r.x, r.y, r.w, r.h) }
+  for (const b of [L.title, L.subtitle, L.credits, L.footer, ...L.headings]) if (b && b.y < y1 && textBottom(b) > y0) drawText(ctx, b)
   for (let i = 0; i < L.cells.length; i++) {
     const c = L.cells[i]
     const bottom = c.label ? textBottom(c.label) : c.y + c.h
@@ -165,7 +188,7 @@ async function drawBand(ctx: CanvasRenderingContext2D, L: PosterLayout, shape: S
 /** Waits for the poster's fonts, so the canvas doesn't draw the fallback. */
 export async function loadFonts(L: PosterLayout) {
   if (typeof document === "undefined" || !document.fonts) return
-  const fonts = new Set([L.title, L.subtitle, L.credits, L.footer, L.cells[0]?.label].filter((b): b is TextBlock => !!b).map(b => b.font))
+  const fonts = new Set([L.title, L.subtitle, L.credits, L.footer, L.cells[0]?.label, L.headings[0]].filter((b): b is TextBlock => !!b).map(b => b.font))
   await Promise.all([...fonts].map(f => document.fonts.load(f, "Flags Ąę Ünï 123").catch(() => [])))
 }
 
@@ -230,4 +253,33 @@ export async function renderPreview(L: PosterLayout, shape: Shape, fit: Fit, sou
     try { return await decode(s, c.fw * scale, c.fh * scale) } catch { return null }
   })
   return new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error("no blob"))), "image/png"))
+}
+
+/** A picture's colors, measured: each color family's share of the flag
+ *  (0–1), largest first, families under 3% left out. For flags the data has
+ *  no colors for (utils/posterSort.ts → dataColors). */
+export async function measureColors(src: FlagSource): Promise<[Family, number][]> {
+  const w = 48, h = Math.max(8, Math.round(48 / (src.aspect || 1.5)))
+  const img = await decode(src, w, h)
+  try {
+    const canvas = document.createElement("canvas")
+    canvas.width = w; canvas.height = h
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })
+    if (!ctx) return []
+    const { w: iw, h: ih } = sizeOf(img)
+    ctx.drawImage(img, 0, 0, iw, ih, 0, 0, w, h)
+    const data = ctx.getImageData(0, 0, w, h).data
+    const tally = new Map<Family, number>()
+    let total = 0
+    for (let p = 0; p < data.length; p += 4) {
+      // Transparent pixels (a shaped flag's surroundings) aren't the flag's.
+      if (data[p + 3] < 128) continue
+      const f = familyOf(data[p], data[p + 1], data[p + 2])
+      tally.set(f, (tally.get(f) ?? 0) + 1)
+      total++
+    }
+    return [...tally].map(([f, k]) => [f, k / (total || 1)] as [Family, number]).filter(([, k]) => k >= 0.03).sort((a, b) => b[1] - a[1])
+  } finally {
+    if ("close" in img) img.close()
+  }
 }
