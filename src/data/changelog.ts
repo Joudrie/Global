@@ -12,6 +12,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "New: Poster Maker",
     items: [
       "Lay out flags as a poster to print: pick a ready-made set (the flags of Europe, US states, Nordic crosses and more) or choose your own from the whole Codex, then download a print-size PNG or PDF. Find it in the menu under Flag Identifier, or on Play next to Flag Studio.",
+      "Styles in one tap (Modern, Vintage chart, Spectrum, Classroom), grid, circle or banded layouts, twelve backgrounds with optional paper textures, and up to 500 flags. Flags come in a sensible order by type; drag, type a new place or rename any flag, and remove duplicates in one tap.",
       "Flags with a Nazi swastika can't be added to a poster.",
     ],
   },
