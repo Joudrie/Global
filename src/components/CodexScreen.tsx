@@ -17,7 +17,7 @@ import type { GreekOrg, GreekKind } from '../data/greekLife'
 import { T, ACCENT, FONT, tint, ink } from '../ui/tokens'
 import { normName, matchNames, titleSortKey } from '../utils/pickOnEnter'
 import { commonsSource, commonsThumb } from '../utils/commons'
-import SourceCredit, { commonsLines } from './SourceCredit'
+import SourceCredit, { commonsLines, SOURCE_LABELS } from './SourceCredit'
 import { ScreenHeader } from './ui'
 import AdBox from './AdBox'
 import { AD_SLOTS } from '../ads'
@@ -1055,7 +1055,9 @@ function GreekDetail({ x, color, commons, licenceUrl }: { x: GreekOrg; color: st
         </div>
       )}
       <p className="text-xs" style={{ color: T.muted, lineHeight: 1.65, margin: '10px 0 0' }}>{t(x.note)}</p>
-      <SourceCredit lines={commonsLines(commons ? { commons, author: x.author, licence: x.licence, licenceUrl } : null, { article: x.article })} color={color} style={{ marginTop: 4 }} />
+      <SourceCredit lines={[...commonsLines(commons ? { commons, author: x.author, licence: x.licence, licenceUrl } : null, { article: x.article }),
+        // A flag Globalio drew itself (data/greekLife.ts → drawn): said so, with no Commons page.
+        ...(x.drawn ? [{ label: SOURCE_LABELS.image, text: t('Drawn by Globalio from the organization’s flag') }] : [])]} color={color} style={{ marginTop: 4 }} />
       {x.flagUrl && <RemixButton url={x.flagUrl} name={title} style={{ marginTop: 6 }} />}
     </div>
   )

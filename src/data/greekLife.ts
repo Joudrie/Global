@@ -15,8 +15,11 @@ import type { MegaFlag } from "./megaCodex"
 // Images: only flags on Wikimedia Commons under a free license (public
 // domain, CC0, CC BY, CC BY-SA), or the rare free file kept on English
 // Wikipedia alone (Omega Delta Phi's; enImg), each checked to show the organization's own
-// flag, not its coat of arms, badge or a logo. Nothing is drawn here. Most of
-// these flags are trademarks with no free picture: those entries have no
+// flag, not its coat of arms, badge or a logo. Most of these flags are
+// trademarks with no free picture. The simplest of them, only stripes, stars
+// and letters (too simple for copyright in the US), Globalio drew itself from
+// the organization's flag (2026-12-14, at Sean's request): public/greek/,
+// `drawn`, credited as drawn by Globalio. The rest have no
 // image, and `flagText` says what the flag looks like, from the Wikipedia
 // article or the organization's own site; where neither describes it,
 // `colors` gives its official colors (Wikipedia). Left out on purpose:
@@ -54,6 +57,9 @@ export interface GreekOrg {
   author?: string
   /** "Public domain", "CC BY-SA 4.0"… */
   licence?: string
+  /** Drawn by Globalio (public/greek/<id>.svg): a flag of stripes, stars and
+   *  letters, too simple for copyright, redrawn from the organization's own. */
+  drawn?: true
   /** No free image: the flag in words, from Wikipedia or the organization's site. */
   flagText?: string
   /** No free image and no description found: its official colors (Wikipedia), lower case. */
@@ -65,8 +71,9 @@ const WIKI = "https://en.wikipedia.org/wiki/"
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
 
 type Image = { file: string; flagUrl: string; author: string; licence: string }
+type Drawn = { drawn: true; flagUrl: string }
 type Words = { flagText: string } | { colors: string }
-const g = (kind: GreekKind) => (name: string, letters: string, year: number, note: string, flag: Image | Words, article = name.replace(/ /g, "_")): GreekOrg =>
+const g = (kind: GreekKind) => (name: string, letters: string, year: number, note: string, flag: Image | Drawn | Words, article = name.replace(/ /g, "_")): GreekOrg =>
   ({ id: slug(name), name, letters, kind, year, note, article: WIKI + article, ...flag })
 const F = g("fraternity")
 const S = g("sorority")
@@ -74,6 +81,11 @@ const img = (file: string, flagUrl: string, author: string, licence: string): Im
 /** A free file on English Wikipedia only (not on Commons): its credit links there. */
 const enImg = (file: string, author: string, licence: string): Image =>
   ({ file: "en:" + file, flagUrl: "https://en.wikipedia.org/wiki/Special:FilePath/" + file.replace(/ /g, "_"), author, licence })
+// The site's base path ("/" on globalio.app, "/Global/" on the test site; "/"
+// where there's no Vite, as in the tests).
+const BASE = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/"
+/** A flag Globalio drew (public/greek/<id>.svg, by the organization's slug). */
+const drawn = (id: string): Drawn => ({ drawn: true, flagUrl: `${BASE}greek/${id}.svg` })
 const words = (flagText: string): Words => ({ flagText })
 const colors = (c: string): Words => ({ colors: c })
 
@@ -87,7 +99,7 @@ export const GREEK_ORGS: GreekOrg[] = [
   F("Pi Kappa Alpha", "ΠΚΑ", 1868, "Founded at the University of Virginia in 1868; known as PIKE",
     colors("garnet and old gold")),
   F("Sigma Phi Epsilon", "ΣΦΕ", 1901, "Founded at Richmond College, now the University of Richmond, in 1901; known as SigEp",
-    words("Purple, with a red diagonal band edged in gold and a gold star on the band")),
+    drawn("sigma-phi-epsilon")),
   F("Kappa Sigma", "ΚΣ", 1869, "Founded at the University of Virginia in 1869; one of the largest fraternities",
     colors("scarlet, white and emerald green")),
   F("Alpha Tau Omega", "ΑΤΩ", 1865, "Founded at the Virginia Military Institute in 1865; part of the Lexington Triad",
@@ -95,11 +107,11 @@ export const GREEK_ORGS: GreekOrg[] = [
   F("Lambda Chi Alpha", "ΛΧΑ", 1909, "Founded at Boston University in 1909; the third-largest fraternity by members initiated",
     words("Purple, with a gold cross and crescent bearing a green shield with ΛΧΑ in gold, inside a triangle of three gold stars")),
   F("Phi Delta Theta", "ΦΔΘ", 1848, "Founded at Miami University in 1848; part of the Miami Triad",
-    words("Three vertical stripes: blue with three white stars, white with ΦΔΘ in blue, and blue with three white stars")),
+    drawn("phi-delta-theta")),
   F("Beta Theta Pi", "ΒΘΠ", 1839, "Founded at Miami University in 1839; the oldest of the Miami Triad",
     words("Three horizontal stripes of blue, white and blue, with three stars in a triangle around the Beta dragon")),
   F("Delta Tau Delta", "ΔΤΔ", 1858, "Founded at Bethany College, then in Virginia, in 1858",
-    words("A purple field with a gold center, and the letters ΔΤΔ in white, edged in purple, in the upper corner")),
+    drawn("delta-tau-delta")),
   F("Phi Gamma Delta", "ΦΓΔ", 1848, "Founded at Jefferson College, Pennsylvania, in 1848; known as FIJI",
     img("Phigamdelta flag.png", fp("Phigamdelta_flag.png"), "Sunborn", PD)),
   F("Theta Chi", "ΘΧ", 1856, "Founded at Norwich University, then in Norwich, Vermont, in 1856",
@@ -117,9 +129,9 @@ export const GREEK_ORGS: GreekOrg[] = [
   F("Alpha Sigma Phi", "ΑΣΦ", 1845, "Founded at Yale in 1845; the tenth-oldest social fraternity in the United States",
     img("Flag of Alpha Sigma Phi.svg", fp("Flag_of_Alpha_Sigma_Phi.svg"), "Mysid", PD)),
   F("Tau Kappa Epsilon", "ΤΚΕ", 1899, "Founded at Illinois Wesleyan University in 1899; known as Teke",
-    words("A cherry-red field with a gray diagonal band bearing five cherry-red outlined triangles")),
+    drawn("tau-kappa-epsilon")),
   F("Zeta Beta Tau", "ΖΒΤ", 1898, "Founded at the City College of New York in 1898; the first Jewish fraternity",
-    words("Light blue stripes at each side and a white center stripe with the letters ZBT in gold")),
+    drawn("zeta-beta-tau")),
   F("Alpha Epsilon Pi", "ΑΕΠ", 1913, "Founded at New York University in 1913, on Jewish principles",
     colors("gold and blue")),
   F("Delta Chi", "ΔΧ", 1890, "Founded at Cornell University in 1890 as a fraternity for law students",

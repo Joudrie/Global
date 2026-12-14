@@ -9,6 +9,13 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-14",
+    title: "Greek Life: five flags drawn for the Codex",
+    items: [
+      "Phi Delta Theta, Sigma Phi Epsilon, Delta Tau Delta, Tau Kappa Epsilon and Zeta Beta Tau now show their flags. These flags are only stripes, stars and letters, so Globalio drew them from the real ones; each says it was drawn here.",
+    ],
+  },
+  {
+    date: "2026-12-14",
     title: "Greek Life: three more flags",
     items: [
       "Omega Delta Phi's flag now shows in the Codex, and two fraternities join Greek Life with their flags: Kappa Kappa Psi, the honorary band fraternity, and Epsilon Tau Pi, the fraternity for Eagle Scouts.",
