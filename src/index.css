@@ -372,3 +372,84 @@ body {
   .tg-arrow { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .tg-card { transition: none; } }
+
+/* Daily Dig's card in Today's Daily rituals (components/DailyDigRitual.tsx):
+   the game's own dress, and the drill digging in small. Moves only when
+   motion is welcome; paused once today's dig is done. */
+.dgr-card {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .06 0 0 0 0 .03 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  min-width: 0; min-height: 104px; padding: 9px 10px 12px; border-radius: 16px; cursor: pointer;
+  border: 2px solid #0d0805; background: #2a1b12 var(--grain); box-shadow: 0 4px 0 #0d0805;
+  color: #f5e8d2; font-family: 'Rethink Sans', system-ui, sans-serif;
+}
+.dgr-tag {
+  margin-top: 10px; max-width: 100%; padding: 1px 8px 3px; border: 2px solid #0d0805; border-radius: 9px 11px 8px 10px;
+  background: #fbf1de; color: #2b1d14; font: 700 15px/1.2 'Shantell Sans', cursive; transform: rotate(-2deg);
+  box-shadow: 2px 2px 0 #0d0805; overflow-wrap: anywhere; hyphens: auto;
+}
+@media (max-width: 359px) { .dgr-tag { font-size: 13px; padding: 1px 6px 3px; } .dgr-cta { font-size: 11.5px; padding: 3px 8px 4px; } }
+.dgr-sub { margin: 6px 0 9px; color: #d9c3a0; font-size: 11px; line-height: 1.35; }
+.dgr-cta {
+  margin-top: auto; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 3px 10px 4px;
+  border: 2px solid #0d0805; border-radius: 10px 11px 9px 11px; background: #e0682a; color: #1d120b;
+  font: 800 12px/1.25 'Rethink Sans', system-ui, sans-serif; box-shadow: 0 3px 0 #0d0805;
+}
+.dgr-cta.done { background: #ffd36b; color: #2b1d14; }
+
+.dgr-art {
+  position: relative; display: block; align-self: stretch; height: 66px; overflow: hidden;
+  border: 2px solid #0d0805; border-radius: 10px 12px 9px 11px; background: #4a3222;
+}
+.dgr-ground {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(20,12,8,.3) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 70% 75%, rgba(255,240,210,.18) 0 1.2px, transparent 1.7px),
+    linear-gradient(#4a3222 0 20%, rgba(0,0,0,.4) 20% 21.5%, #8a5a36 21.5% 46%, rgba(0,0,0,.3) 46% 47.5%, #b08a5e 47.5% 72%, rgba(0,0,0,.35) 72% 73.5%, #5e5652 73.5% 100%);
+  background-size: 28px 21px, 42px 28px, 100% 84px;
+  box-shadow: inset 0 0 16px rgba(10,5,2,.55);
+}
+.dgr-core { position: absolute; inset: 40% 0 0; background: linear-gradient(rgba(224,124,44,0), rgba(255,140,50,.6)); mix-blend-mode: screen; }
+.dgr-shaft {
+  position: absolute; left: 50%; top: 0; width: 24px; height: 40px; translate: -50% 0;
+  background: linear-gradient(#140a06, #1c0f09); box-shadow: inset 2px 0 0 rgba(0,0,0,.35), inset -2px 0 0 rgba(0,0,0,.35);
+}
+.dgr-rig { position: absolute; left: 50%; top: 3px; width: 36px; height: 62px; translate: -50% 0; }
+.dgr-hat { position: absolute; left: 1px; top: 0; width: 34px; height: 18px; overflow: visible; }
+.dgr-head {
+  position: absolute; left: 2px; top: 7px; width: 32px; height: 32px; overflow: hidden; z-index: 0;
+  border: 2.5px solid #2b1d14; border-radius: 50%; background: #4e7690;
+}
+.dgr-head img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dgr-collar { position: absolute; left: 7px; top: 37px; width: 22px; height: 6px; border: 2px solid #2b1d14; border-radius: 3px; background: #e8b64a; }
+.dgr-bit {
+  position: absolute; left: 8px; top: 42px; width: 20px; height: 20px; clip-path: polygon(0 0, 100% 0, 54% 100%, 46% 100%);
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.25), rgba(0,0,0,0) 45%, rgba(0,0,0,.35)),
+    repeating-linear-gradient(-30deg, #b9c0c2 0 4px, #646c70 4px 7px);
+  background-size: 100% 100%, 100% 14px;
+}
+.dgr-dust { position: absolute; left: 50%; top: 56px; width: 4px; height: 4px; border-radius: 50%; background: #e8d2b0; opacity: 0; }
+@keyframes dgrDig { to { background-position: 0 -84px, 0 -84px, 0 -84px; } }
+@keyframes dgrSpin { to { background-position: 0 0, 0 14px; } }
+@keyframes dgrJig { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-0.6px, 0.5px); } 75% { transform: translate(0.6px, -0.4px); } }
+@keyframes dgrGlow { 50% { opacity: .55; } }
+@keyframes dgrDustL { 0% { opacity: .9; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(-22px, -14px) scale(.4); } }
+@keyframes dgrDustR { 0% { opacity: .9; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(20px, -16px) scale(.4); } }
+@media (prefers-reduced-motion: no-preference) {
+  .dgr-ground { animation: dgrDig 5s linear infinite; }
+  .dgr-bit { animation: dgrSpin 0.45s linear infinite; }
+  .dgr-rig { animation: dgrJig 0.22s linear infinite; }
+  .dgr-core { animation: dgrGlow 2.4s ease-in-out infinite; }
+  .dgr-dust.a { animation: dgrDustL 0.9s ease-out infinite; }
+  .dgr-dust.b { animation: dgrDustR 0.9s ease-out 0.3s infinite; }
+  .dgr-dust.c { animation: dgrDustL 0.9s ease-out 0.6s infinite; }
+  .dgr-art.done * { animation-play-state: paused; }
+  .dgr-art.done .dgr-dust { animation: none; }
+  .dgr-card { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .dgr-card:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #0d0805; }
+}
+.dgr-card:active { transform: translateY(3px) scale(0.98); box-shadow: 0 1px 0 #0d0805; }
