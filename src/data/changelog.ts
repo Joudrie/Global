@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-14",
+    title: "Greek Life: three more flags",
+    items: [
+      "Omega Delta Phi's flag now shows in the Codex, and two fraternities join Greek Life with their flags: Kappa Kappa Psi, the honorary band fraternity, and Epsilon Tau Pi, the fraternity for Eagle Scouts.",
+      "Most fraternity and sorority flags on Wikipedia are trademarked images used under fair use, so they can't be shown here. Those rows keep describing the flag in words.",
+    ],
+  },
+  {
+    date: "2026-12-14",
     title: "New daily game: Daily Dig",
     items: [
       "Five questions a day, each with many right answers: a flag with a star, a capital that isn't its country's biggest city, a flag from the Codex. The rarer your answer, the more it scores and the deeper your drill digs towards the Earth's core.",

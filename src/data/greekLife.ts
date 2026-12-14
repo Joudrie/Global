@@ -7,11 +7,14 @@ import type { MegaFlag } from "./megaCodex"
 // college fraternities and sororities. Curated (2026-12): the biggest NIC
 // fraternities, every National Panhellenic Conference sorority, the nine
 // National Pan-Hellenic Council organizations (the Divine Nine) and a handful
-// of multicultural ones. Name, Greek letters, year and place of founding are
-// from each organization's English Wikipedia article.
+// of multicultural ones, plus two honorary and service fraternities whose
+// flags are free (Kappa Kappa Psi, Epsilon Tau Pi; added 2026-12-14). Name,
+// Greek letters, year and place of founding are from each organization's
+// English Wikipedia article.
 //
 // Images: only flags on Wikimedia Commons under a free license (public
-// domain, CC0, CC BY, CC BY-SA), each checked to show the organization's own
+// domain, CC0, CC BY, CC BY-SA), or the rare free file kept on English
+// Wikipedia alone (Omega Delta Phi's; enImg), each checked to show the organization's own
 // flag, not its coat of arms, badge or a logo. Nothing is drawn here. Most of
 // these flags are trademarks with no free picture: those entries have no
 // image, and `flagText` says what the flag looks like, from the Wikipedia
@@ -68,6 +71,9 @@ const g = (kind: GreekKind) => (name: string, letters: string, year: number, not
 const F = g("fraternity")
 const S = g("sorority")
 const img = (file: string, flagUrl: string, author: string, licence: string): Image => ({ file, flagUrl, author, licence })
+/** A free file on English Wikipedia only (not on Commons): its credit links there. */
+const enImg = (file: string, author: string, licence: string): Image =>
+  ({ file: "en:" + file, flagUrl: "https://en.wikipedia.org/wiki/Special:FilePath/" + file.replace(/ /g, "_"), author, licence })
 const words = (flagText: string): Words => ({ flagText })
 const colors = (c: string): Words => ({ colors: c })
 
@@ -171,7 +177,13 @@ export const GREEK_ORGS: GreekOrg[] = [
   F("Lambda Upsilon Lambda", "ΛΥΛ", 1982, "Founded at Cornell University in 1982; known as La Unidad Latina",
     colors("brown, gold, white and red")),
   F("Omega Delta Phi", "ΩΔΦ", 1987, "Founded at Texas Tech University in 1987; a multicultural fraternity",
-    colors("scarlet, silver and black")),
+    enImg("ODPhi Flag.png", "Logatogazo8", "CC BY-SA 4.0")),
+
+  // ── Honorary and service fraternities with a free flag ──
+  F("Kappa Kappa Psi", "ΚΚΨ", 1919, "Founded at Oklahoma A&M College, now Oklahoma State University, in 1919; the honorary fraternity for college band members",
+    img("Kappa Kappa Psi flag.svg", fp("Kappa_Kappa_Psi_flag.svg"), "G. R. Schaag", PD)),
+  F("Epsilon Tau Pi", "ΕΤΠ", 1999, "Founded at the University of Dayton in 1999; a fraternity for Eagle Scouts",
+    img("Epsilon Tau Pi - Official Flag.png", fp("Epsilon_Tau_Pi_-_Official_Flag.png"), "WF2022", "CC0")),
 
   // ── Sororities: the 26 of the National Panhellenic Conference ──
   S("Alpha Chi Omega", "ΑΧΩ", 1885, "Founded at DePauw University, Indiana, in 1885",
@@ -255,7 +267,7 @@ export function greekOrder(list: GreekOrg[]): GreekOrg[] {
 
 /** The file's page on Wikimedia Commons (source, author, license). */
 export const commonsPage = (file: string): string =>
-  "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(file.replace(/ /g, "_")).replace(/%2C/g, ",").replace(/%28/g, "(").replace(/%29/g, ")")
+  (file.startsWith("en:") ? "https://en.wikipedia.org/wiki/File:" + encodeURIComponent(file.slice(3).replace(/ /g, "_")) : "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(file.replace(/ /g, "_")).replace(/%2C/g, ",").replace(/%28/g, "(").replace(/%29/g, ")"))
 
 /** The license's page where SourceCredit's own reading of the short name would miss (none here yet). */
 export const licenceUrl = (_licence: string): string | undefined => undefined

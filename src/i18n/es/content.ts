@@ -1481,6 +1481,10 @@ const part: PackPart = {
       "Fundada en 1982 en la Cornell University; conocida como La Unidad Latina",
     "Founded at Texas Tech University in 1987; a multicultural fraternity":
       "Fundada en 1987 en la Texas Tech University; una fraternidad multicultural",
+    "Founded at Oklahoma A&M College, now Oklahoma State University, in 1919; the honorary fraternity for college band members":
+      "Fundada en 1919 en el Oklahoma A&M College, hoy Oklahoma State University; la fraternidad honoraria de los miembros de bandas universitarias",
+    "Founded at the University of Dayton in 1999; a fraternity for Eagle Scouts":
+      "Fundada en 1999 en la Universidad de Dayton; una fraternidad para Eagle Scouts",
     "Founded at DePauw University, Indiana, in 1885":
       "Fundada en 1885 en la DePauw University, Indiana",
     "Founded at Wesleyan College, Georgia, in 1851; the oldest secret society for women":

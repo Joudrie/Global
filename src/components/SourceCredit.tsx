@@ -46,7 +46,7 @@ export type CommonsCredit = { commons: string; author?: string; licence?: string
 export function commonsLines(c: CommonsCredit | null | undefined, opts: { article?: string; imageLabel?: string } = {}): SourceLine[] {
   const lines: SourceLine[] = []
   if (opts.article) lines.push({ label: SOURCE_LABELS.article, text: "Wikipedia", href: opts.article })
-  if (c?.commons) lines.push({ label: opts.imageLabel ?? SOURCE_LABELS.image, text: "Wikimedia Commons", href: c.commons })
+  if (c?.commons) lines.push({ label: opts.imageLabel ?? SOURCE_LABELS.image, text: c.commons.includes("//commons.") ? "Wikimedia Commons" : "Wikipedia", href: c.commons })
   if (c?.author) lines.push({ label: SOURCE_LABELS.author, text: c.author })
   if (c?.licence) lines.push({ label: SOURCE_LABELS.license, text: c.licence, href: c.licenceUrl ?? licenseUrl(c.licence) })
   return lines

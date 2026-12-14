@@ -87,8 +87,14 @@ test('the organizations: names, Greek letters, years, a line, an article, and a 
     if (x.flagUrl) {
       assert.match(x.licence, FREE, `${where}: licence`)
       assert.ok(x.author, `${where}: author`)
-      assert.equal(x.flagUrl, commonsFlag(x.file.replace(/ /g, '_')), `${where}: flagUrl and file disagree`)
-      assert.match(G.commonsPage(x.file), /^https:\/\/commons\.wikimedia\.org\/wiki\/File:\S+$/, `${where}: Commons page`)
+      if (x.file.startsWith('en:')) {
+        // A free file kept on English Wikipedia alone (enImg): linked and credited there.
+        assert.equal(x.flagUrl, 'https://en.wikipedia.org/wiki/Special:FilePath/' + x.file.slice(3).replace(/ /g, '_'), `${where}: flagUrl and file disagree`)
+        assert.match(G.commonsPage(x.file), /^https:\/\/en\.wikipedia\.org\/wiki\/File:\S+$/, `${where}: its Wikipedia page`)
+      } else {
+        assert.equal(x.flagUrl, commonsFlag(x.file.replace(/ /g, '_')), `${where}: flagUrl and file disagree`)
+        assert.match(G.commonsPage(x.file), /^https:\/\/commons\.wikimedia\.org\/wiki\/File:\S+$/, `${where}: Commons page`)
+      }
       assert.ok(!x.flagText && !x.colors, `${where}: an image or words, not both`)
     } else {
       assert.ok(!x.file && !x.author && !x.licence, `${where}: no image, no credit`)
@@ -97,8 +103,9 @@ test('the organizations: names, Greek letters, years, a line, an article, and a 
       if (x.colors) assert.match(x.colors, /^[a-zé][a-zé ,]+[a-z]$/, `${where}: colors in lower case`)
     }
   }
-  // Every image is self-hosted under /cf/ or still a Commons link, never anything else.
-  for (const x of list.filter(x => x.flagUrl)) assert.match(x.flagUrl, /^(\/cf\/[0-9a-f]{16}\.(svg|png|jpg|gif)|https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/\S+)$/, x.name)
+  // Every image is self-hosted under /cf/ or still a Wikimedia link (Commons, or
+  // English Wikipedia for a file kept only there), never anything else.
+  for (const x of list.filter(x => x.flagUrl)) assert.match(x.flagUrl, /^(\/cf\/[0-9a-f]{16}\.(svg|png|jpg|gif)|https:\/\/(commons|en)\.wiki[mp]edia\.org\/wiki\/Special:FilePath\/\S+)$/, x.name)
 })
 
 test('the lists asked for: all 26 NPC sororities, the Divine Nine, the big NIC fraternities', () => {
@@ -121,7 +128,7 @@ test('the lists asked for: all 26 NPC sororities, the Divine Nine, the big NIC f
   for (const n of ['Theta Chi', 'Delta Chi', 'Kappa Alpha Order']) assert.ok(names.has(n) && !G.GREEK_ORGS.find(x => x.name === n).flagUrl, `${n}: no image`)
   const queued = read('scripts/flags/cf/files.txt').split('\n')
   for (const f of ['Theta-chi-flag.png', 'Us dchi.gif', 'Kappa Alpha Order flag.svg']) assert.ok(!queued.includes(f), `${f}: not queued for self-hosting`)
-  assert.equal(G.greekMegaFlags().length, 10, 'ten flags on the Mega Codex wall')
+  assert.equal(G.greekMegaFlags().length, 13, 'thirteen flags on the Mega Codex wall')
 })
 
 test('the counts: GREEK_COUNTS matches the data', () => {
