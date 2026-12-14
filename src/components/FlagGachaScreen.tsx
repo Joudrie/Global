@@ -6,11 +6,11 @@ import { FLAGS } from "../data/flags"
 import { SUB_FLAGS } from "../data/subdivisions"
 import { achievementById } from "../data/achievements"
 import { todayString } from "../utils/prng"
-import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
+import { T as PAPER, ACCENT as PAPER_ACCENT, FONT, tint } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
-import { ScreenHeader } from "./ui"
-import { HeaderStat, PrimaryButton, SecondaryButton, ShareResultButton } from "./gameUi"
+import { PrimaryButton, SecondaryButton, ShareResultButton } from "./gameUi"
+import { PinSpinner } from "./GachaRitual"
 import { useAccount } from "../account/useAccount"
 import { accountsConfigured, accountsVisible, hasStoredSession, SIGN_IN_RETURN } from "../accounts"
 import { GiftError, hasUnlimitedPulls, nextPull, pullsLeft, pullsText } from "../account/gifts"
@@ -41,6 +41,47 @@ type Gifts =
   | { status: "ready"; count: number; backend: GiftsBackend }
 
 /** Why a gift pull didn't open, in words. Nothing was spent here. */
+// Flag Gacha is night blue and gold throughout, like the stage its pins sit
+// on: this screen's own palette, in place of the app's paper one. Gold reads
+// on the blue as it is (ink() below never darkens it).
+const NIGHT = { text: "#FFF7E6", muted: "#C3CCDD", dim: "#98A3B8", gold: "#E9C46F" }
+const T = {
+  ...PAPER,
+  void: "#070B13", bg: "#0B111C", surface: "#18233A", surfaceHi: "#1F2C47",
+  line: "#34435F", lineHi: "#4A5B7D",
+  text: NIGHT.text, muted: NIGHT.muted, dim: NIGHT.dim, onAccent: "#2A1C08",
+  amber: NIGHT.gold, gold: NIGHT.gold, green: "#86C79F", danger: "#FF8F78",
+}
+const ACCENT = { ...PAPER_ACCENT, codex: NIGHT.gold, today: NIGHT.gold }
+const ink = (c: string, _on?: string) => c
+/** `c` at `a` over `on` (the screen's blue), as a solid colour. */
+const over = (c: string, a: number, on: string = T.bg) => {
+  const rgb = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))
+  const [x, y] = [rgb(c), rgb(on)]
+  return "#" + x.map((v, i) => Math.round(v * a + y[i] * (1 - a)).toString(16).padStart(2, "0")).join("")
+}
+const NIGHT_BG = "radial-gradient(130% 70% at 50% 30%, #2b3b57 0%, #141d2e 58%, #0b111c 100%)"
+const NIGHT_PRIMARY: CSSProperties = { background: "linear-gradient(180deg, #ECC873, #C9983F)", border: "1px solid #E2B85E", color: "#2A1C08" }
+const NIGHT_OFF: CSSProperties = { background: "#1F2C47", border: "1px solid #34435F", color: NIGHT.dim }
+const NIGHT_SECONDARY: CSSProperties = { background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.22)", color: NIGHT.text, padding: "0 10px" }
+const gold = (off?: boolean) => (off ? NIGHT_OFF : NIGHT_PRIMARY)
+
+/** The screen's header: back, the title, XP. */
+function NightHeader({ title, subtitle, xp, onBack }: { title: string; subtitle?: string; xp: number; onBack: () => void }) {
+  return (
+    <header style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px 8px" }}>
+      <button type="button" onClick={onBack} aria-label={t("Back")} className="gacha-night-back">
+        <ChevronLeft size={22} strokeWidth={1.8} absoluteStrokeWidth aria-hidden />
+      </button>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <h1 className="geo-display" style={{ margin: 0, color: NIGHT.text, fontWeight: 700, fontSize: 20, lineHeight: 1.1, overflowWrap: "break-word" }}>{title}</h1>
+        {subtitle && <div style={{ color: NIGHT.dim, fontSize: 12, marginTop: 2 }}>{subtitle}</div>}
+      </div>
+      <span className="gacha-night-xp">{xp} XP</span>
+    </header>
+  )
+}
+
 function giftPullError(e: unknown): string {
   const kind = e instanceof GiftError ? e.kind : "offline"
   if (kind === "no_pulls") return t("Your gift pulls are used up.")
@@ -199,7 +240,7 @@ function Sheet({ title, onClose, children, footer }: { title: string; onClose: (
   }, [])
   return createPortal(
     <div style={{ position: "fixed", inset: 0, zIndex: 65, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
-      <div aria-hidden onClick={() => close.current()} style={{ position: "absolute", inset: 0, background: tint(T.text, 0.32) }} />
+      <div aria-hidden onClick={() => close.current()} style={{ position: "absolute", inset: 0, background: "rgba(3,6,12,.6)" }} />
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="gacha-sheet-title"
         style={{ position: "relative", width: "100%", maxWidth: 560, margin: "0 auto", maxHeight: "85vh", display: "flex", flexDirection: "column",
           padding: "8px 16px calc(16px + env(safe-area-inset-bottom, 0px))", background: T.surface, borderTop: `1px solid ${T.line}`, borderRadius: "16px 16px 0 0" }}>
@@ -270,7 +311,7 @@ function TradeSheet({ save, album, onTrade, onClose }: { save: GachaSave; album:
   return (
     <Sheet title={t("Trade {n} spares for a flag", { n: TRADE_COST })} onClose={onClose}
       footer={
-        <PrimaryButton onClick={() => { if (picked) onTrade(picked.code) }} disabled={!picked} accent={ACCENT.codex}>
+        <PrimaryButton onClick={() => { if (picked) onTrade(picked.code) }} disabled={!picked} style={gold(!picked)}>
           {picked ? t("Trade for {flag}", { flag: picked.label }) : t("Choose a flag first")}
         </PrimaryButton>
       }>
@@ -409,7 +450,10 @@ function SignInSheet({ bonus, onClose }: { bonus: boolean; onClose: () => void }
         {bonus ? t("Your {n} bonus pulls are added once, the first time you sign in.", { n: SIGNUP_BONUS_PULLS }) : t("Your pulls and progress, on every device you sign in on.")}
       </p>
       <Suspense fallback={<p role="status" style={{ margin: 0, fontSize: 13, color: T.muted }}>{t("Loading sign-in…")}</p>}>
-        <AccountCard compact />
+        {/* The account card is the app's own, on paper. */}
+        <div style={{ padding: 12, borderRadius: 14, background: PAPER.bg }}>
+          <AccountCard compact />
+        </div>
       </Suspense>
     </Sheet>
   )
@@ -507,7 +551,7 @@ function Tiles({ items, have, onOpen }: { items: Item[]; have: Set<string>; onOp
         }
         return (
           <button key={item.code} type="button" onClick={() => onOpen(item)} aria-haspopup="dialog" aria-label={item.label}
-            style={{ ...tile, cursor: "pointer", border: `1px solid ${T.line}`, background: item.img ? T.surfaceHi : "#fff" }}>
+            style={{ ...tile, cursor: "pointer", border: `1px solid ${T.line}`, background: item.img ? T.surfaceHi : "#2A3858" }}>
             <FlagPic item={item} />
           </button>
         )
@@ -575,12 +619,6 @@ function VaultNotice({ n, onClose }: { n: number; onClose: () => void }) {
 // The reveal itself is the pin's (src/pins/view.ts): face down and charging,
 // a fast spin to face up, a landing and a shine. These are the screen's own:
 // the confetti once it lands, and the words coming in under it.
-// The pull's screen is night blue, like the stage the pins sit on.
-const NIGHT = { text: "#FFF7E6", muted: "#C3CCDD", dim: "#98A3B8", gold: "#E9C46F" }
-const NIGHT_BG = "radial-gradient(130% 70% at 50% 30%, #2b3b57 0%, #141d2e 58%, #0b111c 100%)"
-const NIGHT_PRIMARY: CSSProperties = { background: "linear-gradient(180deg, #ECC873, #C9983F)", border: "1px solid #E2B85E", color: "#2A1C08" }
-const NIGHT_SECONDARY: CSSProperties = { background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.22)", color: NIGHT.text, padding: "0 10px" }
-
 const GACHA_CSS = `
 .gacha-night { background: ${NIGHT_BG}; background-color: #0b111c; color: ${NIGHT.text}; }
 .gacha-night-back { width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
@@ -726,15 +764,15 @@ export default function FlagGachaScreen({ onBack }: Props) {
   // Still finding out what this player has (gift pulls, or whether they're the owner).
   const checking = gifts.status === "loading" || (signedIn && account?.profile.status === "loading")
 
-  // The pull's screen is night blue to its edges: past them too, when a
-  // phone bounces the page.
-  const night = !!reveal
+  // Night blue to the screen's edges: past them too, when a phone bounces the page.
   useEffect(() => {
-    if (!night) return
     const el = document.documentElement, was = el.style.backgroundColor
     el.style.backgroundColor = "#0b111c"
-    return () => { el.style.backgroundColor = was }
-  }, [night])
+    // The phone's bars, in the same blue.
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]'), prevTint = meta?.content
+    if (meta) meta.content = "#0b111c"
+    return () => { el.style.backgroundColor = was; if (meta && prevTint != null) meta.content = prevTint }
+  }, [])
 
   // Save, then show the flag with the reveal (a pull or a trade).
   const show = (next: Save, r: Omit<Reveal, "n">) => {
@@ -887,7 +925,7 @@ export default function FlagGachaScreen({ onBack }: Props) {
               )}
               <div className="gacha-later" style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%", marginTop: 6 }}>
                 {left > 0
-                  ? <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} style={NIGHT_PRIMARY}>{pullLabel(again)}</PrimaryButton>
+                  ? <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} style={gold(busy)}>{pullLabel(again)}</PrimaryButton>
                   : <PrimaryButton onClick={() => { setReveal(null); setPullError(null) }} style={NIGHT_PRIMARY}>{t("Done")}</PrimaryButton>}
                 {pullError && <PullError>{pullError}</PullError>}
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -910,9 +948,8 @@ export default function FlagGachaScreen({ onBack }: Props) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <ScreenHeader title={t("Flag Gacha")} subtitle={t("One free pull a day")} onBack={onBack}
-        right={<HeaderStat accent={ACCENT.codex}>{save.xp} XP</HeaderStat>} />
+    <div className="gacha-root gacha-night min-h-screen flex flex-col">
+      <NightHeader title={t("Flag Gacha")} subtitle={t("One free pull a day")} xp={save.xp} onBack={onBack} />
       <style>{GACHA_CSS + PIN_CSS}</style>
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "4px 16px 24px", gap: 12, width: "100%", maxWidth: 640, margin: "0 auto" }}>
@@ -963,10 +1000,10 @@ export default function FlagGachaScreen({ onBack }: Props) {
             </div>
 
             <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, paddingTop: 8 }}>
-              <div style={{ width: 96, height: 96, marginBottom: 4, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(ACCENT.codex, 0.1), border: `2px dashed ${tint(ACCENT.codex, 0.4)}` }}><LineIcon name="gift" size={40} color={ACCENT.codex} /></div>
+              <PinSpinner size={120} />
               {left > 0 ? (
                 <>
-                  <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex} style={{ maxWidth: 280 }}>{pullLabel(t("Pull a flag"))}</PrimaryButton>
+                  <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} style={{ ...gold(busy), maxWidth: 280 }}>{pullLabel(t("Pull a flag"))}</PrimaryButton>
                   <div className="geo-mono" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, color: T.muted }}>
                     {!!giftCount && !unlimited && <Gift size={13} strokeWidth={1.6} color={ACCENT.codex} aria-hidden />}
                     {pullsText(save.tokens, giftCount, bonus, unlimited)}
@@ -998,7 +1035,7 @@ export default function FlagGachaScreen({ onBack }: Props) {
                 </button>
               )}
               {pullError && !(left === 0 && giftCount === 0) && <PullError>{pullError}</PullError>}
-              <SecondaryButton onClick={() => { setView(albumId); setBrowse(true) }} style={{ maxWidth: 280 }}>{t("View collection →")}</SecondaryButton>
+              <SecondaryButton onClick={() => { setView(albumId); setBrowse(true) }} style={{ ...NIGHT_SECONDARY, maxWidth: 280 }}>{t("View collection →")}</SecondaryButton>
             </div>
           </>
         ) : (

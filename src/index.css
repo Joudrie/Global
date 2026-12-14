@@ -464,19 +464,20 @@ body {
   box-shadow: 0 3px 10px rgba(12,19,34,.22), inset 0 1px 0 rgba(255,236,190,.18);
 }
 .pgr-stage {
-  position: relative; display: flex; align-items: center; justify-content: center; align-self: stretch; height: 78px;
-  perspective: 420px; border-radius: 10px;
-  background: radial-gradient(60% 70% at 50% 45%, rgba(150,180,235,.22), transparent 70%);
+  position: relative; display: flex; align-items: center; justify-content: center; align-self: stretch;
+  border-radius: 10px; background: radial-gradient(60% 70% at 50% 45%, rgba(150,180,235,.22), transparent 70%);
 }
 .pgr-shadow {
-  position: absolute; left: 50%; bottom: 5px; width: 62px; height: 8px; margin-left: -31px; border-radius: 50%;
+  position: absolute; left: 50%; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); transform: scaleX(.9);
 }
-.pgr-spin { position: relative; display: block; height: 54px; transform-style: preserve-3d; transform: rotateX(6deg) rotateY(-18deg); }
-.pgr-front { position: relative; display: block; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.pgr-front img { display: block; height: 100%; width: auto; max-width: 96px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
-.pgr-edge, .pgr-back { position: absolute; inset: 4%; display: block; width: 92%; height: 92%; overflow: visible; }
-.pgr-back { transform: rotateY(180deg) translateZ(5px); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pgr-spin { position: relative; display: block; transform-style: preserve-3d; transform: rotateX(6deg) rotateY(-18deg); }
+.pgr-face { display: block; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pgr-front { position: relative; }
+.pgr-back { position: absolute; inset: 0; }
+.pgr-face img { display: block; height: 100%; width: auto; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.pgr-back img { margin: 0 auto; }
+.pgr-edge { position: absolute; inset: 4%; display: block; width: 92%; height: 92%; overflow: visible; }
 .pgr-sheen {
   position: absolute; inset: 0; display: block;
   -webkit-mask: var(--pin) center / contain no-repeat; mask: var(--pin) center / contain no-repeat;
@@ -509,6 +510,7 @@ body {
   .pgr-spin { animation: pgrTurn 12s linear infinite; }
   .pgr-shadow { animation: pgrShadow 12s ease-in-out infinite; }
   .pgr-sheen { animation: pgrSheen 12s linear infinite; }
+  .pgr-back .pgr-sheen { animation-delay: -6s; }
   .pgr-card { transition: transform 0.12s ease, box-shadow 0.12s ease; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
