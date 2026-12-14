@@ -217,9 +217,30 @@ export function hasPlayedBefore(): boolean {
 
 /** Whether to open the welcome when the app starts: a first visit only (or a
  *  reload while it was open in this tab), never once it has been closed. */
+/** Arrived from another Globalio page (a content page, the app in another
+ *  tab): not a first visit, even when this tab's storage is brand new. Safari's
+ *  private tabs each keep their own storage, so without this the welcome came
+ *  back in every tab (Sean, 2026-12). */
+export function cameFromGlobalio(referrer: string, origin: string): boolean {
+  try { return !!referrer && new URL(referrer).origin === origin } catch { return false }
+}
+
+/** The test site (BASE_URL /Global/) skips the welcome: Sean and his friends
+ *  open it all day. ?welcome=1 shows it there (Settings → Replay intro too). */
+export function welcomeSkippedOnSite(base: string, search: string): boolean {
+  try { if (new URLSearchParams(search).get('welcome') === '1') return false } catch { /* ignore */ }
+  return base === '/Global/'
+}
+
 export function shouldWelcome(): boolean {
   if (hasOnboarded()) return false
   try { if (sessionStorage.getItem(WELCOME_OPEN_KEY) === '1') return true } catch { /* ignore */ }
+  let skip = false
+  try {
+    const env = (import.meta as unknown as { env?: { BASE_URL?: string } }).env
+    skip = cameFromGlobalio(document.referrer, window.location.origin) || welcomeSkippedOnSite(env?.BASE_URL ?? '/', window.location.search)
+  } catch { /* ignore */ }
+  if (skip) { markOnboarded(); return false }
   if (hasPlayedBefore()) {
     // Settled for good: an earlier visit that never got the flag.
     markOnboarded()
