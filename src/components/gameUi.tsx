@@ -202,8 +202,10 @@ const SHARE_LABEL: Record<ShareState, string> = {
 // Daily games live on being shared, so their share button is the main one.
 const DAILY_SHARE = new Set(["daily", "flagle", "connections", "atlas"])
 
-export function ShareResultButton({ share, text, file, accent = T.amber, primary }:
-  { share?: ShareResultInput; text?: string; file?: () => Promise<File | null>; accent?: string; primary?: boolean }) {
+export function ShareResultButton({ share, text, file, accent = T.amber, primary, buttonStyle }:
+  { share?: ShareResultInput; text?: string; file?: () => Promise<File | null>; accent?: string; primary?: boolean
+    /** Restyles the (secondary) button, e.g. for a dark screen. */
+    buttonStyle?: CSSProperties }) {
   const game = useContext(GameContext)
   const [state, setState] = useState<ShareState>("idle")
   const [manual, setManual] = useState("")
@@ -242,7 +244,7 @@ export function ShareResultButton({ share, text, file, accent = T.amber, primary
         </PrimaryButton>
       ) : (
         <SecondaryButton onClick={onShare} aria-busy={state === "busy"} data-share-result
-          style={done ? { border: `1px solid ${tint(T.green, 0.6)}` } : undefined}>
+          style={{ ...buttonStyle, ...(done ? { border: `1px solid ${tint(T.green, 0.6)}` } : null) }}>
           {done
             ? <Check size={18} strokeWidth={1.8} color={T.green} absoluteStrokeWidth aria-hidden />
             : <Share2 size={18} strokeWidth={1.6} color={accent} absoluteStrokeWidth aria-hidden />}

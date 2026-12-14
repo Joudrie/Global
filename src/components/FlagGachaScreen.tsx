@@ -10,7 +10,7 @@ import { T, ACCENT, FONT, tint, ink, over } from "../ui/tokens"
 import FlagImage from "./FlagImage"
 import { LineIcon } from "./icons"
 import { ScreenHeader } from "./ui"
-import { HeaderStat, ResultHeader, PrimaryButton, SecondaryButton, ShareResultButton } from "./gameUi"
+import { HeaderStat, PrimaryButton, SecondaryButton, ShareResultButton } from "./gameUi"
 import { useAccount } from "../account/useAccount"
 import { accountsConfigured, accountsVisible, hasStoredSession, SIGN_IN_RETURN } from "../accounts"
 import { GiftError, hasUnlimitedPulls, nextPull, pullsLeft, pullsText } from "../account/gifts"
@@ -373,25 +373,26 @@ function BadgeSheet({ save, onClose }: { save: GachaSave; onClose: () => void })
 /** After a pull, signed out: the pulls are only on this device (src/profile/nudges.ts:
  *  after the day's first pull at most, "Not now" for a week). A note under the
  *  reveal, never over it. */
+/** On the pull's night-blue screen (NIGHT). */
 function KeepPullsNote({ onSignIn, onLater }: { onSignIn: () => void; onLater: () => void }) {
   return (
-    <div className="gacha-in" role="note" aria-labelledby="gacha-keep-title"
-      style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 14, background: T.surface, border: `1px solid ${T.line}` }}>
+    <div className="gacha-later" role="note" aria-labelledby="gacha-keep-title"
+      style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 14, background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.16)" }}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-        <Smartphone size={18} strokeWidth={1.6} color={ink(ACCENT.codex)} aria-hidden style={{ flexShrink: 0, marginTop: 1 }} />
+        <Smartphone size={18} strokeWidth={1.6} color={NIGHT.gold} aria-hidden style={{ flexShrink: 0, marginTop: 1 }} />
         <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-          <span id="gacha-keep-title" style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.35, color: T.text }}>{t("Your pulls are saved only on this device")}</span>
-          <span style={{ fontSize: 13, lineHeight: 1.4, color: T.muted }}>{t("Sign in to keep your flags, pulls and progress on every device.")}</span>
+          <span id="gacha-keep-title" style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.35, color: NIGHT.text }}>{t("Your pulls are saved only on this device")}</span>
+          <span style={{ fontSize: 13, lineHeight: 1.4, color: NIGHT.muted }}>{t("Sign in to keep your flags, pulls and progress on every device.")}</span>
         </div>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 8 }}>
         <button type="button" onClick={onLater}
-          style={{ minHeight: 44, padding: "0 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: "pointer", color: T.muted, background: "transparent", border: "1px solid transparent" }}>
+          style={{ minHeight: 44, padding: "0 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: "pointer", color: NIGHT.muted, background: "transparent", border: "1px solid transparent" }}>
           {t("Not now")}
         </button>
         <button type="button" onClick={onSignIn} aria-haspopup="dialog"
           style={{ minHeight: 44, padding: "0 16px", borderRadius: 999, fontSize: 13, fontWeight: 700, cursor: "pointer",
-            color: T.onAccent, background: ink(ACCENT.codex, T.onAccent), border: `1px solid ${ink(ACCENT.codex, T.onAccent)}` }}>
+            color: "#2A1C08", background: "linear-gradient(180deg, #ECC873, #C9983F)", border: "1px solid #E2B85E" }}>
           {t("Sign in")}
         </button>
       </div>
@@ -574,7 +575,18 @@ function VaultNotice({ n, onClose }: { n: number; onClose: () => void }) {
 // The reveal itself is the pin's (src/pins/view.ts): face down and charging,
 // a fast spin to face up, a landing and a shine. These are the screen's own:
 // the confetti once it lands, and the words coming in under it.
+// The pull's screen is night blue, like the stage the pins sit on.
+const NIGHT = { text: "#FFF7E6", muted: "#C3CCDD", dim: "#98A3B8", gold: "#E9C46F" }
+const NIGHT_BG = "radial-gradient(130% 70% at 50% 30%, #2b3b57 0%, #141d2e 58%, #0b111c 100%)"
+const NIGHT_PRIMARY: CSSProperties = { background: "linear-gradient(180deg, #ECC873, #C9983F)", border: "1px solid #E2B85E", color: "#2A1C08" }
+const NIGHT_SECONDARY: CSSProperties = { background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.22)", color: NIGHT.text, padding: "0 10px" }
+
 const GACHA_CSS = `
+.gacha-night { background: ${NIGHT_BG}; background-color: #0b111c; color: ${NIGHT.text}; }
+.gacha-night-back { width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.2); color: ${NIGHT.muted}; cursor: pointer; }
+.gacha-night-xp { padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; color: ${NIGHT.gold};
+  background: rgba(233,196,111,.1); border: 1px solid rgba(233,196,111,.4); }
 .gacha-root { overflow-x: hidden; overflow-x: clip; } /* the burst flies past the screen's edges, never widens the page */
 .gacha-chips { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .gacha-chips::-webkit-scrollbar { display: none; }
@@ -583,11 +595,15 @@ const GACHA_CSS = `
 .gacha-pin img { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
 .gacha-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
 .gacha-burst i { position: absolute; left: -6px; top: -4px; width: 12px; height: 8px; border-radius: 2px; opacity: 0; }
+@keyframes gachaName { from { opacity: 0; transform: translateY(8px) scale(.96); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes gachaIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes gachaBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-60px) scale(1); }
   65% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(140deg) scale(0.7); } }
 @media (prefers-reduced-motion: no-preference) {
   .gacha-in { animation: gachaIn 0.35s ease-out both; }
+  .gacha-name { animation: gachaName 0.6s ease-out 1s both; }
+  .gacha-after { animation: gachaIn 0.4s ease-out 1.35s both; }
+  .gacha-later { animation: gachaIn 0.4s ease-out 1.6s both; }
   .gacha-burst i { animation: gachaBurst 1s cubic-bezier(0.15, 0.7, 0.3, 1) both; }
 }
 @media (prefers-reduced-motion: reduce) { .gacha-burst { display: none; } }
@@ -710,6 +726,16 @@ export default function FlagGachaScreen({ onBack }: Props) {
   // Still finding out what this player has (gift pulls, or whether they're the owner).
   const checking = gifts.status === "loading" || (signedIn && account?.profile.status === "loading")
 
+  // The pull's screen is night blue to its edges: past them too, when a
+  // phone bounces the page.
+  const night = !!reveal
+  useEffect(() => {
+    if (!night) return
+    const el = document.documentElement, was = el.style.backgroundColor
+    el.style.backgroundColor = "#0b111c"
+    return () => { el.style.backgroundColor = was }
+  }, [night])
+
   // Save, then show the flag with the reveal (a pull or a trade).
   const show = (next: Save, r: Omit<Reveal, "n">) => {
     setSave(next); persist(next); setSkip(0); setSheet(null)
@@ -800,64 +826,76 @@ export default function FlagGachaScreen({ onBack }: Props) {
     const eyebrow = reveal.traded ? t("Traded in") : reveal.dupe ? t("Duplicate pin") : t("New pin")
     const n = reveal.n
     return (
-      <div className="gacha-root min-h-screen flex flex-col" style={{ background: T.bg }}>
+      <div className="gacha-root gacha-night min-h-screen flex flex-col">
         <style>{GACHA_CSS + PIN_CSS}</style>
-        <ScreenHeader title={t("Flag Gacha")} subtitle={reveal.traded ? t("Your trade") : t("Your pull")} onBack={onBack}
-          right={<HeaderStat accent={ACCENT.codex}>{save.xp} XP</HeaderStat>} />
-        <div key={n} className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "14px 16px 4px" }}>
+          <button type="button" onClick={onBack} aria-label={t("Back")} className="gacha-night-back">
+            <ChevronLeft size={22} strokeWidth={1.8} absoluteStrokeWidth aria-hidden />
+          </button>
+          <h1 className="sr-only">{t("Flag Gacha")}</h1>
+          <span className="gacha-night-xp">{save.xp} XP</span>
+        </header>
+        <div key={n} className="w-full max-w-sm mx-auto px-5 pb-10" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+          {/* New pin, top left; how many are collected, top right. */}
+          <div className={down ? "gacha-in" : undefined} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 24, visibility: down ? "visible" : "hidden" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 7, color: NIGHT.gold, fontWeight: 700, fontSize: 14, whiteSpace: "nowrap", flexShrink: 0 }}>
+              <Gift size={18} strokeWidth={1.7} absoluteStrokeWidth aria-hidden />{eyebrow}
+            </span>
+            <span style={{ color: NIGHT.dim, fontSize: 13, textAlign: "right" }}>{collectedLine(a, have, a.codes.length)}</span>
+          </div>
           <div style={{ position: "relative", width: "100%" }}>
             <button type="button" onClick={() => setSkip(k => k + 1)} disabled={down}
               aria-label={reveal.traded ? t("Your trade: {flag}", { flag: reveal.item.label }) : t("Your pull: {flag}", { flag: reveal.item.label })}
-              style={{ position: "relative", display: "block", width: "100%", height: 300, padding: 0, borderRadius: 20, overflow: "hidden",
-                background: PIN_STAGE_BG, border: "none", cursor: down ? "default" : "pointer" }}>
+              style={{ position: "relative", display: "block", width: "100%", height: 300, padding: 0, background: "transparent", border: "none", cursor: down ? "default" : "pointer" }}>
               <PinStage code={reveal.item.code} mode="reveal" skip={skip} onLand={() => setLanded(n)} />
             </button>
             {down && bits > 0 && (
               <span className="gacha-burst" aria-hidden>
                 {Array.from({ length: bits }, (_, i) => (
                   <i key={i} style={{ ["--a" as string]: `${(360 / bits) * i + (i % 2 ? 8 : -8)}deg`, ["--d" as string]: `${170 + (i % 4) * 26}px`,
-                    animationDelay: `${(i % 3) * 40}ms`, background: i % 3 === 0 ? T.gold : i % 3 === 1 ? ACCENT.codex : "#fff" }} />
+                    animationDelay: `${(i % 3) * 40}ms`, background: i % 3 === 0 ? NIGHT.gold : i % 3 === 1 ? "#8fb3ff" : "#fff" }} />
                 ))}
               </span>
             )}
           </div>
-          {!down && <p style={{ margin: 0, fontSize: 12, color: T.dim }}>{t("Tap to skip")}</p>}
+          {!down && <p style={{ margin: 0, fontSize: 12, color: NIGHT.dim }}>{t("Tap to skip")}</p>}
           {down && (
             <>
-              <div className="gacha-in" style={{ width: "100%" }}>
-                <ResultHeader icon="gift" accent={ACCENT.codex}
-                  eyebrow={eyebrow}
-                  title={reveal.item.label}
-                  score={reveal.dupe ? t("+{xp} XP and 1 spare (already collected)", { xp: XP_DUPE }) : collectedLine(a, have, a.codes.length)} />
-              </div>
-              {reveal.item.fact && <p className="gacha-in" style={{ margin: 0, width: "100%", fontSize: 14, lineHeight: 1.5, color: T.muted }}>{reveal.item.fact}</p>}
+              {/* The name, a second after the pin lands; then its fact. */}
+              <h2 className="geo-display gacha-name" role="status" style={{ margin: 0, textAlign: "center", fontWeight: 800, fontSize: 30, lineHeight: 1.15, color: NIGHT.text, overflowWrap: "anywhere" }}>
+                {reveal.item.label}
+              </h2>
+              {reveal.dupe && <p className="gacha-after" style={{ margin: "-6px 0 0", fontSize: 13, color: NIGHT.gold, textAlign: "center" }}>{t("+{xp} XP and 1 spare (already collected)", { xp: XP_DUPE })}</p>}
+              {reveal.item.fact && <p className="gacha-after" style={{ margin: 0, width: "100%", fontSize: 15, lineHeight: 1.55, color: NIGHT.muted, textAlign: "center" }}>{reveal.item.fact}</p>}
               {/* A finished set: its new badge, named. */}
               {done.length > 0 && (
-                <div className="gacha-in" role="status" style={{ width: "100%", display: "flex", flexDirection: "column", gap: 12, padding: 16, borderRadius: 14,
-                  background: tint(T.gold, 0.1), border: `1px solid ${tint(T.gold, 0.45)}` }}>
+                <div className="gacha-after" role="status" style={{ width: "100%", display: "flex", flexDirection: "column", gap: 12, padding: 16, borderRadius: 14,
+                  background: "rgba(233,196,111,.1)", border: "1px solid rgba(233,196,111,.45)" }}>
                   {done.map(s => {
                     const b = badgeOf(s)
                     return (
                       <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 12 }}>
                         <BadgeFace icon={b?.icon ?? "flag"} earned size={44} />
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text, overflowWrap: "anywhere" }}>{t("{set} complete: new badge", { set: t(s.name) })}</div>
-                          <div style={{ fontSize: 13, color: ink(T.gold, over(T.gold, 0.1)), marginTop: 2 }}>{b?.title ? t(b.title) : null}</div>
+                          <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: NIGHT.text, overflowWrap: "anywhere" }}>{t("{set} complete: new badge", { set: t(s.name) })}</div>
+                          <div style={{ fontSize: 13, color: NIGHT.gold, marginTop: 2 }}>{b?.title ? t(b.title) : null}</div>
                         </div>
                       </div>
                     )
                   })}
                 </div>
               )}
-              <div className="gacha-in" style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
+              <div className="gacha-later" style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%", marginTop: 6 }}>
                 {left > 0
-                  ? <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex}>{pullLabel(again)}</PrimaryButton>
-                  : <PrimaryButton onClick={() => { setReveal(null); setPullError(null) }} accent={ACCENT.codex}>{t("Done")}</PrimaryButton>}
+                  ? <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} style={NIGHT_PRIMARY}>{pullLabel(again)}</PrimaryButton>
+                  : <PrimaryButton onClick={() => { setReveal(null); setPullError(null) }} style={NIGHT_PRIMARY}>{t("Done")}</PrimaryButton>}
                 {pullError && <PullError>{pullError}</PullError>}
-                {/* A random pull, so naming the flag spoils nothing. */}
-                <ShareResultButton accent={ACCENT.codex}
-                  share={{ score: `Pulled the ${reveal.item.name} pin`, details: [`${have}/${a.codes.length} ${nounOf(a)}`, ...done.map(s => `${s.name} complete`)] }} />
-                <SecondaryButton onClick={() => { setReveal(null); setPullError(null); setView(a.id); setBrowse(true) }}>{t("Collection")}</SecondaryButton>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                  <SecondaryButton onClick={() => { setReveal(null); setPullError(null); setView(a.id); setBrowse(true) }} style={NIGHT_SECONDARY}>{t("Collection")}</SecondaryButton>
+                  {/* A random pull, so naming the flag spoils nothing. */}
+                  <ShareResultButton accent={NIGHT.gold} buttonStyle={NIGHT_SECONDARY}
+                    share={{ score: `Pulled the ${reveal.item.name} pin`, details: [`${have}/${a.codes.length} ${nounOf(a)}`, ...done.map(s => `${s.name} complete`)] }} />
+                </div>
               </div>
               {reveal.remind && signedOut && !laterSaid && (
                 <KeepPullsNote onSignIn={() => setSheet({ kind: "signin" })}
