@@ -153,6 +153,7 @@ decision is visible in the dictionary.
 | Flag of the Day | Drapeau du jour | |
 | Daily Expedition | Expédition du jour | |
 | Daily Game (the daily quiz) | Jeu du jour | |
+| Daily Dig (test site) | Forage du jour | in `fr/dailydig.ts`. dig → creuser (a dig, the day's run: un forage); the drill → la foreuse; its button "Drill" → « Creuser »; fuel (the timer) → carburant; layers: croûte (terre végétale, argile, grès, roche mère), manteau, noyau externe, noyau interne; Inner Core Club → Club du noyau interne; leaderboard → classement; "Daily Dig #{n}" → « Forage du jour n° {n} »; penguins are manchots |
 | Quick Play | Partie rapide | |
 | The Arcade | La salle d’arcade | |
 | The Vault | Le coffre | |

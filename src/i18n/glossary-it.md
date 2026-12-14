@@ -132,6 +132,7 @@ in the dictionary.
 | Flag of the Day | Bandiera del giorno | |
 | Daily Expedition | Spedizione del giorno | |
 | Daily Game (the daily quiz) | Gioco del giorno | |
+| Daily Dig (test site) | Scavo del giorno | in `it/dailydig.ts`. dig → scavare / uno scavo; the drill → la trivella; its button "Drill" → «Scava»; fuel (the timer) → carburante; layers: crosta (terriccio, argilla, arenaria, roccia madre), mantello, nucleo esterno, nucleo interno; Inner Core Club → Club del nucleo interno; deep cut → una chicca; leaderboard → classifica; "Daily Dig #{n}" → «Scavo del giorno n. {n}» |
 | Quick Play | Partita veloce | |
 | The Arcade | La sala giochi | |
 | The Vault | Il caveau | |

@@ -101,6 +101,8 @@ export const RULES: Rule[] = [
     note: "Atlas daily guess: the later day." },
   { key: "globalio_flaggrid_v1", rule: "dated", symmetric: true,
     note: "Flag Grid's game today ({ date, history: [{ cell, code, ok }], ended }, utils/flagGrid.ts): the later day; same day, the one with more guesses." },
+  { key: "globalio_dailydig_v1", rule: "dated", symmetric: true,
+    note: "Daily Dig's answers today ({ day, ans: [{ c, p }] }, dailydig/game.ts; test site): the later day; same day, the one with more answers." },
   { key: "globalio_flaggrid_days", rule: "max", symmetric: true,
     note: "Flag Grid's finished days ({ \"2026-11-30\": 612 }, rarity scores) for its streak: every day finished on either device, the higher score." },
 
@@ -122,6 +124,7 @@ export const RULES: Rule[] = [
   { key: "globalio_fs_shuffle_hint", rule: "device", symmetric: false, note: "Flag Studio hint seen." },
   { key: "globalio_flagmap_mode", rule: "device", symmetric: false, note: "Flag Map: Fill or Label, remembered on this device." },
   { key: "globalio_flagmap_view", rule: "device", symmetric: false, note: "Flag Map: the globe or the flat map, remembered on this device." },
+  { key: "globalio_dailydig_pic", rule: "device", symmetric: false, note: "Daily Dig: the picture chosen to dig with (a flag, or the player's own image), kept on this device (test site)." },
   { key: "globalio_flagmap_allsubs", rule: "device", symmetric: false, note: "Flag Map: All subdivisions on or off (test site), remembered on this device." },
   { key: "globalio_creator", rule: "device", symmetric: false, note: "Creator tools shown." },
   { key: "globalio_preview_all", rule: "device", symmetric: false, note: "Creator preview: every achievement shown unlocked." },
@@ -209,7 +212,7 @@ function mergeMax(local: Json, incoming: Json, pick: (a: number, b: number) => n
 
 /** How far along a day's game is: its list of guesses / answers. */
 const progressOf = (v: Obj): number => {
-  for (const k of ["history", "codes", "answers"]) { const x = v[k]; if (Array.isArray(x)) return x.length }
+  for (const k of ["history", "codes", "answers", "ans"]) { const x = v[k]; if (Array.isArray(x)) return x.length }
   return 0
 }
 

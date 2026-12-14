@@ -25,6 +25,7 @@ import gamesC from "./it/games-c"
 import gamesD from "./it/games-d"
 import gamesE from "./it/games-e"
 import posters from "./it/posters"
+import dailydig from "./it/dailydig"
 
 const messages: Dictionary = {
   // ── Document, header and tab bar (index.html, MainTabs, ui.tsx) ──────────
@@ -733,4 +734,4 @@ const messages: Dictionary = {
 export const shellMessages = messages
 
 /** The core: the shell, places and game screens. The data parts are ./it-data.ts. */
-export default mergeParts([{ messages }, places, gamesA, gamesB, gamesC, gamesD, gamesE, posters])
+export default mergeParts([{ messages }, places, gamesA, gamesB, gamesC, gamesD, gamesE, posters, dailydig])

@@ -159,6 +159,7 @@ in the dictionary.
 | Flag of the Day | Flaga dnia | |
 | Daily Expedition | Wyprawa dnia | |
 | Daily Game (the daily quiz) | Gra dnia | |
+| Daily Dig | Odwiert dnia | m.: "w Odwiercie dnia", „Odwiert dnia nr 12”; dig = wiercić, a dig = odwiert; drill = wiertło (n.: "Wiertło dotarło do płaszcza" keeps the player's gender out); fuel = paliwo; layers: skorupa (gleba, glina, piaskowiec, lita skała), płaszcz, jądro zewnętrzne / wewnętrzne; Inner Core Club → Klub jądra wewnętrznego; dead centre → sam środek; leaderboard → tabela wyników ("ranking" is Tier List Maker's) |
 | Quick Play | Szybka gra | |
 | The Arcade | Salon gier | "w salonie gier" |
 | Daily rituals | Codzienne rytuały; the shelf "Daily Rituals" the same | |

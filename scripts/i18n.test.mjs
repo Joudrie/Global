@@ -279,7 +279,14 @@ const BATCH_POSTERS = [
   'src/utils/posterLayout.ts',                  // the backgrounds' names
 ]
 
-const ALL_CONVERTED = [...CONVERTED, ...BATCH_A, ...BATCH_B, ...BATCH_C, ...BATCH_D, ...BATCH_E, ...BATCH_POSTERS]
+// Daily Dig (src/i18n/de/dailydig.ts; test site only, src/features.ts)
+const BATCH_DIG = [
+  'src/components/DailyDigScreen.tsx',
+  'src/dailydig/game.ts',
+  'src/dailydig/text.ts',                       // the questions, answer notes and kinds of place, marked with msg()
+]
+
+const ALL_CONVERTED = [...CONVERTED, ...BATCH_A, ...BATCH_B, ...BATCH_C, ...BATCH_D, ...BATCH_E, ...BATCH_POSTERS, ...BATCH_DIG]
 
 // ── Reading the keys out of the source ─────────────────────────────────────
 
@@ -300,6 +307,8 @@ const DATA_KEYS = [
   ...new Set(REGISTRY.flatMap(e => [e.title, e.subtitle, e.group])),
   // Poster Maker's entry, kept out of REGISTRY while its switch is off (src/features.ts)
   ...[(await src('ui/registry.ts')).POSTER_MAKER_ENTRY].flatMap(e => [e.title, e.subtitle]),
+  // Daily Dig's entry, kept out of REGISTRY while its switch is off (src/features.ts)
+  ...[(await src('ui/registry.ts')).DAILY_DIG_ENTRY].flatMap(e => [e.title, e.subtitle]),
   'Europe', 'Africa', 'Asia', 'Americas', 'Middle East', 'Oceania', 'Mid-East', 'World',
   // Flag Gacha's sets (utils/gacha.ts, data/gachaAlbums.ts), on Today's ritual card
   'US states', 'Canadian provinces and territories', 'Mexican states', 'Brazilian states', 'German states',
