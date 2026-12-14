@@ -255,7 +255,7 @@ const OPENED_BY_LINK = (() => {
   try {
     if (window.location.hash.length > 1) return true
     const keys = [...new URLSearchParams(window.location.search).keys()]
-    return keys.some(k => !/^(utm_[a-z_]+|fbclid|gclid|msclkid|ref|lang)$/i.test(k))
+    return keys.some(k => !/^(utm_[a-z_]+|fbclid|gclid|msclkid|ref|lang|welcome)$/i.test(k))
   } catch { return true }
 })()
 
