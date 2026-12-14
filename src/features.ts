@@ -174,19 +174,16 @@ export function ALL_SUBDIVISIONS_TEST(): boolean { return ALL_SUBDIVISIONS }
 /** Daily Dig (components/DailyDigScreen.tsx, src/dailydig/): five questions a
  *  day, where the rarer a right answer, the deeper a drill digs towards the
  *  Earth's core. A daily game on Play next to Flag Grid
- *  (ui/registry.ts → DAILY_DIG_ENTRY). Its averages and leaderboard are
- *  samples until players' results are kept. Test site only: on where the
- *  build is the test site's (BASE_URL /Global/) and in dev; ?dig=1 / ?dig=0
- *  force it either way. On globalio.app nothing changes. Read once, as the
- *  page opens. */
-export function dailyDigOn(search: string, dev?: boolean, base?: string): boolean {
-  const q = new URLSearchParams(search).get("dig")
-  if (q === "1" || q === "0") return q === "1"
-  return !!dev || base === "/Global/"
+ *  (ui/registry.ts → DAILY_DIG_ENTRY), and Today's Daily rituals card in the
+ *  Vault's place. Its averages and leaderboard are samples until players'
+ *  results are kept. On everywhere since 2026-12-14 (globalio.app too);
+ *  ?dig=0 turns it off for a visit. Read once, as the page opens. */
+export function dailyDigOn(search: string): boolean {
+  return new URLSearchParams(search).get("dig") !== "0"
 }
 const DAILY_DIG = (() => {
   try {
-    return dailyDigOn(window.location.search, !!import.meta.env.DEV, import.meta.env.BASE_URL)
-  } catch { return false } // no window or no Vite (the tests)
+    return dailyDigOn(window.location.search)
+  } catch { return true } // no window (the tests, the prerender): on
 })()
-export function DAILY_DIG_TEST(): boolean { return DAILY_DIG }
+export function DAILY_DIG_ENABLED(): boolean { return DAILY_DIG }

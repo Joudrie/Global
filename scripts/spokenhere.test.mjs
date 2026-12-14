@@ -163,7 +163,7 @@ test('slice colours: one hue per family, lighter for each further slice, labels 
 
 // ── Wiring ────────────────────────────────────────────────────────────────
 
-test('Spoken Here sits after Guess the Language on Loremaster, and every count says 59', () => {
+test('Spoken Here sits after Guess the Language on Loremaster, and every count says 60', () => {
   const ids = REGISTRY.map(e => e.id)
   assert.equal(ids[ids.indexOf('language') + 1], 'spoken')
   const e = REGISTRY.find(x => x.id === 'spoken')
@@ -171,7 +171,7 @@ test('Spoken Here sits after Guess the Language on Loremaster, and every count s
   assert.equal(e.group, 'Loremaster')
   assert.ok(e.subtitle.length <= 22, 'fits a 140px tile')
   assert.ok(!e.sandbox && !e.tool)
-  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 59) // 59 built; a game switched off (src/features.ts) isn't counted
+  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 60) // 60 built (Daily Dig the 60th); a game switched off (src/features.ts) isn't counted
   assert.match(read('src/App.tsx'), /screen === "spoken"/)
   assert.match(read('src/components/icons.tsx'), /spoken: \w+/)
   assert.match(read('src/components/GamePoster.tsx'), /case "spoken":/)

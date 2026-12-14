@@ -331,7 +331,7 @@ test('Whose Arms? sits after Spoken Here on Loremaster, with its screen, link, p
   assert.equal(e.tab, 'play')
   assert.ok(e.subtitle.length <= 22, 'fits a 140px tile')
   assert.ok(!e.sandbox && !e.tool)
-  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 59) // 59 built; a game switched off (src/features.ts) isn't counted
+  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 60) // 60 built (Daily Dig the 60th); a game switched off (src/features.ts) isn't counted
   assert.equal(currentId('whosearms'), 'whosearms', '?play=whosearms opens it')
   assert.match(read('src/App.tsx'), /screen === "whosearms" && <WhoseArmsScreen /)
   assert.match(read('src/components/icons.tsx'), /whosearms: \w+/)

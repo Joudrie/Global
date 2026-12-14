@@ -1,5 +1,5 @@
 // Italian strings for Daily Dig (components/DailyDigScreen.tsx, src/dailydig/;
-// test site only: src/features.ts → DAILY_DIG_TEST).
+// src/features.ts → DAILY_DIG_ENABLED).
 //
 // Rules and names: ../README.md and ../glossary-it.md. Terms decided here:
 // Daily Dig → Scavo del giorno, dig → scavare / uno scavo, drill (the machine) → trivella,
@@ -101,7 +101,7 @@ const part: PackPart = {
   "Another day’s questions": "Domande di un altro giorno",
   "Today’s leaderboard": "Classifica di oggi",
   "Everyone": "Tutti",
-  "Sample players until the game launches.": "Giocatori di esempio fino al lancio del gioco.",
+  "Sample players until real results are kept.": "Giocatori di esempio finché non vengono salvati i risultati reali.",
   "Any flag from the Codex, or your own picture.": "Qualsiasi bandiera del Codex, o una tua immagine.",
   "Search flags…": "Cerca una bandiera…",
   "Use my own picture": "Usa una mia immagine",

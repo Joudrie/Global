@@ -1,5 +1,5 @@
 // Brazilian Portuguese strings for Daily Dig (components/DailyDigScreen.tsx,
-// src/dailydig/; test site only: src/features.ts → DAILY_DIG_TEST).
+// src/dailydig/; src/features.ts → DAILY_DIG_ENABLED).
 //
 // Rules and names: ../README.md and ../glossary-pt.md. Terms decided here:
 // Daily Dig → Escavação diária, dig → cavar (the noun: escavação), fuel →
@@ -102,7 +102,7 @@ const part: PackPart = {
   "Another day’s questions": "Perguntas de outro dia",
   "Today’s leaderboard": "Ranking de hoje",
   "Everyone": "Todos",
-  "Sample players until the game launches.": "Jogadores de exemplo até o lançamento do jogo.",
+  "Sample players until real results are kept.": "Jogadores de exemplo até que os resultados reais sejam salvos.",
   "Any flag from the Codex, or your own picture.": "Qualquer bandeira do Codex ou sua própria imagem.",
   "Search flags…": "Buscar bandeiras…",
   "Use my own picture": "Usar minha própria imagem",

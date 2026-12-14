@@ -504,7 +504,7 @@ test('the example flags are real share codes, clearly labelled, and could be pos
 
 // ── Where Explore sits in the app ───────────────────────────────────────────
 
-test('Explore is a tool next to Flag Studio (not a game), so the game count stays 59', () => {
+test('Explore is a tool next to Flag Studio (not a game), so the game count stays 60', () => {
   const ids = REGISTRY.map(e => e.id)
   assert.equal(ids[ids.indexOf('flagidentifier') + 1], 'explore')
   const e = REGISTRY.find(x => x.id === 'explore')
@@ -513,7 +513,7 @@ test('Explore is a tool next to Flag Studio (not a game), so the game count stay
   assert.equal(e.group, REGISTRY.find(x => x.id === 'flagstudio').group)
   assert.ok(e.tool && e.tab === 'play' && !e.sandbox && !e.featured)
   assert.ok(!GAMES.includes(e) && TOOLS.includes(e))
-  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 59) // 59 built; a game switched off (src/features.ts) isn't counted
+  assert.equal(GAME_COUNT + SWITCHED_OFF.length, 60) // 60 built (Daily Dig the 60th); a game switched off (src/features.ts) isn't counted
   const app = read('src/App.tsx')
   assert.match(app, /screen === "explore"/)
   assert.match(app, /lazy\(\(\) => import\("\.\/components\/ExploreScreen"\)\)/, 'its own chunk')

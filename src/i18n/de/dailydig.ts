@@ -1,5 +1,5 @@
 // German strings for Daily Dig (components/DailyDigScreen.tsx, src/dailydig/;
-// test site only: src/features.ts → DAILY_DIG_TEST).
+// src/features.ts → DAILY_DIG_ENABLED).
 //
 // Rules and names: ../README.md and ../glossary-de.md. Terms decided here:
 // Daily Dig → Tagesbohrung; dig (the verb) → bohren, a dig → Bohrung; drill →
@@ -102,7 +102,7 @@ const part: PackPart = {
   "Another day’s questions": "Fragen eines anderen Tages",
   "Today’s leaderboard": "Bestenliste von heute",
   "Everyone": "Alle",
-  "Sample players until the game launches.": "Beispielspieler, bis das Spiel startet.",
+  "Sample players until real results are kept.": "Beispielspieler, bis echte Ergebnisse gespeichert werden.",
   "Any flag from the Codex, or your own picture.": "Eine beliebige Flagge aus dem Codex oder dein eigenes Bild.",
   "Search flags…": "Flaggen suchen …",
   "Use my own picture": "Eigenes Bild verwenden",

@@ -8,6 +8,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-14",
+    title: "New daily game: Daily Dig",
+    items: [
+      "Five questions a day, each with many right answers: a flag with a star, a capital that isn't its country's biggest city, a flag from the Codex. The rarer your answer, the more it scores and the deeper your drill digs towards the Earth's core.",
+      "30 seconds and two tries a question. Reach the inner core to join the Inner Core Club, then share a picture of your dig.",
+      "Your profile flag rides the drill in a miner's helmet; choose any Codex flag or your own picture instead. Find it in Today's Daily rituals and on Play.",
+    ],
+  },
+  {
     date: "2026-12-11",
     title: "Codex: Flag Proposals and Greek Life",
     items: [
