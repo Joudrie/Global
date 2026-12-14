@@ -1479,6 +1479,8 @@ const part: PackPart = {
       "Fundada en 1986 en la University of Iowa; una fraternidad multicultural de raíces latinas",
     "Founded at Cornell University in 1982; known as La Unidad Latina":
       "Fundada en 1982 en la Cornell University; conocida como La Unidad Latina",
+    "Drawn by Globalio from the organization’s flag":
+      "Dibujada por Globalio a partir de la bandera de la organización",
     "Founded at Texas Tech University in 1987; a multicultural fraternity":
       "Fundada en 1987 en la Texas Tech University; una fraternidad multicultural",
     "Founded at Oklahoma A&M College, now Oklahoma State University, in 1919; the honorary fraternity for college band members":

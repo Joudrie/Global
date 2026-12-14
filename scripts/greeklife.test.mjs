@@ -61,7 +61,8 @@ test('the Codex format: CodexRow with FlagThumb or NoFlagThumb, two rows (Frater
   assert.match(codex, /const GREEK_KINDS: GreekKind\[\] = \['fraternity', 'sorority'\]/)
   assert.doesNotMatch(section, /grid|gridTemplate/, 'no grid')
   const detail = codex.slice(codex.indexOf('function GreekDetail'), codex.indexOf('// The overwhelmingly-massive'))
-  assert.match(detail, /<SourceCredit lines=\{commonsLines\(/, 'the credit')
+  assert.match(detail, /<SourceCredit lines=\{\[\.\.\.commonsLines\(/, 'the credit')
+  assert.match(detail, /x\.drawn \? \[\{ label: SOURCE_LABELS\.image, text: t\('Drawn by Globalio from the organization’s flag'\) \}\]/, 'a drawn flag says so')
   assert.match(detail, /x\.flagUrl && <RemixButton /, 'Redesign where there is a flag')
 })
 
@@ -84,7 +85,12 @@ test('the organizations: names, Greek letters, years, a line, an article, and a 
     assert.match(x.note, /^Founded (at|in) [^<>{}[\]]{10,120}[^.]$/, `${where}: one short line`)
     assert.ok(x.note.includes(String(x.year)), `${where}: the line has its year`)
     assert.match(x.article, /^https:\/\/en\.wikipedia\.org\/wiki\/\S+$/, `${where}: article`)
-    if (x.flagUrl) {
+    if (x.drawn) {
+      // Drawn by Globalio (public/greek/<id>.svg): no file, author or licence of its own.
+      assert.equal(x.flagUrl, `/greek/${x.id}.svg`, `${where}: its drawing`)
+      assert.ok(fs.existsSync(path.join(ROOT, 'public', x.flagUrl)), `${where}: the drawing is there`)
+      assert.ok(!x.file && !x.author && !x.licence && !x.flagText && !x.colors, `${where}: a drawing, nothing else`)
+    } else if (x.flagUrl) {
       assert.match(x.licence, FREE, `${where}: licence`)
       assert.ok(x.author, `${where}: author`)
       if (x.file.startsWith('en:')) {
@@ -105,7 +111,7 @@ test('the organizations: names, Greek letters, years, a line, an article, and a 
   }
   // Every image is self-hosted under /cf/ or still a Wikimedia link (Commons, or
   // English Wikipedia for a file kept only there), never anything else.
-  for (const x of list.filter(x => x.flagUrl)) assert.match(x.flagUrl, /^(\/cf\/[0-9a-f]{16}\.(svg|png|jpg|gif)|https:\/\/(commons|en)\.wiki[mp]edia\.org\/wiki\/Special:FilePath\/\S+)$/, x.name)
+  for (const x of list.filter(x => x.flagUrl)) assert.match(x.flagUrl, /^(\/greek\/[a-z-]+\.svg|\/cf\/[0-9a-f]{16}\.(svg|png|jpg|gif)|https:\/\/(commons|en)\.wiki[mp]edia\.org\/wiki\/Special:FilePath\/\S+)$/, x.name)
 })
 
 test('the lists asked for: all 26 NPC sororities, the Divine Nine, the big NIC fraternities', () => {
@@ -128,7 +134,7 @@ test('the lists asked for: all 26 NPC sororities, the Divine Nine, the big NIC f
   for (const n of ['Theta Chi', 'Delta Chi', 'Kappa Alpha Order']) assert.ok(names.has(n) && !G.GREEK_ORGS.find(x => x.name === n).flagUrl, `${n}: no image`)
   const queued = read('scripts/flags/cf/files.txt').split('\n')
   for (const f of ['Theta-chi-flag.png', 'Us dchi.gif', 'Kappa Alpha Order flag.svg']) assert.ok(!queued.includes(f), `${f}: not queued for self-hosting`)
-  assert.equal(G.greekMegaFlags().length, 13, 'thirteen flags on the Mega Codex wall')
+  assert.equal(G.greekMegaFlags().length, 18, 'eighteen flags on the Mega Codex wall')
 })
 
 test('the counts: GREEK_COUNTS matches the data', () => {
