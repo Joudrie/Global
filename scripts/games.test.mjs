@@ -373,10 +373,10 @@ const rolls = (...xs) => { let i = 0; return () => xs[Math.min(i++, xs.length - 
 const blank = (over = {}) => G.readGacha({ collected: [], xp: 0, tokens: 1, lastDaily: '2026-11-30', ...over })
 
 test('Flag Gacha albums: Countries first, then complete regional sets of 8 to 50 flags, each with a picture on disk', () => {
-  assert.equal(G.ALBUMS[0].id, G.COUNTRIES)
-  assert.equal(G.ALBUMS[0].codes.length, FLAGS.length)
+  assert.equal(G.ALL_ALBUMS[0].id, G.COUNTRIES)
+  assert.equal(G.ALL_ALBUMS[0].codes.length, FLAGS.length)
   assert.ok(REGIONAL_ALBUMS.length >= 6 && REGIONAL_ALBUMS.length <= 8)
-  const ids = G.ALBUMS.map(a => a.id)
+  const ids = G.ALL_ALBUMS.map(a => a.id)
   assert.equal(new Set(ids).size, ids.length)
   for (const a of REGIONAL_ALBUMS) {
     assert.match(a.id, /^[a-z]{2}-[a-z]+$/, a.id)
@@ -414,7 +414,7 @@ test('Flag Gacha odds: a missing flag 70% of the time while any are missing, any
   assert.equal(G.pickPull(pool, [], rolls(0.1, 0.3)), 'b')
   // Over many pulls, a half-done album gives a new flag about 0.7 + 0.3 × 0.5 = 85% of the time.
   const rng = seededRandom('gacha-odds')
-  const album = G.ALBUMS.find(a => a.id === 'us-states').codes
+  const album = G.ALL_ALBUMS.find(a => a.id === 'us-states').codes
   const have = album.slice(0, 25)
   let fresh = 0
   const N = 20000
@@ -428,7 +428,7 @@ test('Flag Gacha odds: a missing flag 70% of the time while any are missing, any
 
 test('Flag Gacha: filling an album takes far fewer pulls with the odds than without', () => {
   const rng = seededRandom('gacha-fill')
-  const album = G.ALBUMS.find(a => a.id === 'jp-prefectures').codes
+  const album = G.ALL_ALBUMS.find(a => a.id === 'jp-prefectures').codes
   const fill = pick => { const have = new Set(); let n = 0; while (have.size < album.length) { have.add(pick(have)); n++ } return n }
   const fair = fill(have => G.pickPull(album, have, rng))
   const plainRandom = fill(() => album[Math.floor(rng() * album.length)])
@@ -501,7 +501,7 @@ test('Flag Gacha saves: old saves read as before, junk is cleaned, unknown field
   assert.equal(odd.album, 'from-the-future', 'kept as chosen…')
   assert.equal(G.chosenAlbum(odd), G.COUNTRIES, '…and pulls come from Countries until this version knows it')
   assert.deepEqual(odd.later, { a: 1 })
-  assert.equal(G.chosenAlbum(G.readGacha({ album: 'jp-prefectures' })), 'jp-prefectures')
+  assert.equal(G.chosenAlbum(G.readGacha({ album: 'jp-prefectures' })), G.COUNTRIES, 'a vaulted album: Countries')
   for (const junk of [null, 5, 'x', []]) assert.deepEqual(G.readGacha(junk).collected, [])
 })
 
@@ -540,14 +540,24 @@ test('Flag Gacha sign-up bonus: 5 pulls once, for a signed-in player only', () =
   assert.match(screen, /spend === "bonus" \? spendBonus\(now\)/)
 })
 
-test('Flag Gacha rarity: fixed, every album has legendary flags, and about 28% rare', () => {
-  for (const a of G.ALBUMS) {
-    const r = a.codes.map(c => G.rarityOf(a.id, c))
-    assert.deepEqual(r, a.codes.map(c => G.rarityOf(a.id, c)), `${a.id}: the same every time`)
-    const n = k => r.filter(x => x === k).length
-    assert.ok(n('legendary') >= 1, `${a.id}: a legendary flag`)
-    assert.ok(n('legendary') <= Math.ceil(a.codes.length * 0.15), `${a.id}: legendary stays rare`)
-    if (a.id !== G.COUNTRIES) assert.ok(Math.abs(n('rare') - a.codes.length * 0.28) <= 1, `${a.id}: ${n('rare')} rare`)
-  }
-  assert.equal(G.rarityOf(G.COUNTRIES, 'TV'), 'legendary', 'the small island nations stay legendary')
+test('Flag Gacha pins: pulls are national flags only, the regional albums are vaulted but kept', () => {
+  assert.deepEqual(G.ALBUMS.map(a => a.id), [G.COUNTRIES], 'only Countries is in play')
+  assert.equal(G.ALL_ALBUMS.length, 1 + REGIONAL_ALBUMS.length)
+  assert.ok(G.ALL_ALBUMS.slice(1).every(a => a.vaulted))
+  // A save that chose a regional album pulls from Countries now, and keeps its flags.
+  const s = G.readGacha({ album: 'jp-prefectures', albums: { 'jp-prefectures': ['jp-13', 'jp-27'] }, collected: ['FR'] })
+  assert.equal(G.chosenAlbum(s), G.COUNTRIES)
+  assert.deepEqual(G.collectedIn(s, 'jp-prefectures'), ['jp-13', 'jp-27'])
+  assert.equal(G.vaultedCount(s), 2)
+  assert.equal(G.totalCollected(s), 3, 'vaulted flags still count on the profile')
+  // A finished regional set keeps its badge; Today's hint only points at sets in play.
+  const us = G.readGacha({ albums: { 'us-states': [...G.setById('us-states').codes] } })
+  assert.ok(G.completedSets(us).includes('us-states'))
+  const almost = G.readGacha({ albums: { 'us-states': G.setById('us-states').codes.slice(1) } })
+  assert.equal(G.nearestSet(almost), null)
+  assert.ok(G.PLAY_SETS.every(set => set.album === G.COUNTRIES))
+  // Rarity is gone.
+  assert.equal(G.rarityOf, undefined)
+  const screen = fs.readFileSync(path.join(ROOT, 'src/components/FlagGachaScreen.tsx'), 'utf8')
+  assert.ok(!/Legendary|RARITY_/.test(screen), 'no rarity on the screen')
 })

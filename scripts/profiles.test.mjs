@@ -293,7 +293,7 @@ const maxed = () => ({
   }),
   globalio_realorbot_best: '999', globalio_forgery_best: '500', globalio_flagfusion_best: S({ hard: 1e6 }),
   globalio_composer_best: S({ level: 99, score: 1 }),
-  globalio_gacha: S({ collected: FLAGS.map(f => f.code), albums: Object.fromEntries(G.ALBUMS.slice(1).map(a => [a.id, [...a.codes]])) }),
+  globalio_gacha: S({ collected: FLAGS.map(f => f.code), albums: Object.fromEntries(G.ALL_ALBUMS.slice(1).map(a => [a.id, [...a.codes]])) }),
   globalio_gauntlet_best: S(Object.fromEntries(['world', 'europe', 'africa', 'asia', 'americas', 'oceania', 'middle-east'].map(r => [r, { best: 9999, completed: true, firstCompleted: 1 }]))),
   globalio_flagstudio_v1: S({ saved: [{ id: 'd1' }] }),
 })
@@ -334,7 +334,9 @@ test('quest log: an unlocked achievement is done, its meter full; a full meter u
     const unlocks = { ...ACH.unlocksOf(snap), 'citiesabroad-win': 5 }
     for (const id of ACH.earned(snap, unlocks)) unlocks[id] = 10
     const log = ACH.questLog(f, unlocks)
-    assert.equal(allQuests(log).length, ACHIEVEMENTS.length, 'every achievement once')
+    // Every achievement once, but a shelved one (a vaulted Gacha set) only once earned.
+    const listed = ACHIEVEMENTS.filter(a => !a.shelved || log.done.some(q => q.a.id === a.id))
+    assert.equal(allQuests(log).length, listed.length, 'every achievement once')
     const doneIds = new Set(log.done.map(q => q.a.id))
     for (const id of Object.keys(unlocks)) assert.ok(doneIds.has(id), `${id} is unlocked, so done`)
     for (const q of log.done) {
@@ -357,8 +359,10 @@ test('quest log: an unlocked achievement is done, its meter full; a full meter u
   const empty = ACH.questsOf({}, {}, QDAY)
   assert.equal(empty.active.length, 0)
   assert.equal(empty.done.length, 0)
-  assert.equal(empty.todo.length, ACHIEVEMENTS.length)
-  assert.deepEqual(empty.todo.map(q => q.a.id), ACHIEVEMENTS.map(a => a.id), 'not started: in list order')
+  // (A shelved one, a vaulted Gacha set, isn't a goal: it shows only once earned.)
+  const goals = ACHIEVEMENTS.filter(a => !a.shelved)
+  assert.equal(empty.todo.length, goals.length)
+  assert.deepEqual(empty.todo.map(q => q.a.id), goals.map(a => a.id), 'not started: in list order')
 })
 
 test('quest log: nearest to done first, then not started; done newest first', () => {

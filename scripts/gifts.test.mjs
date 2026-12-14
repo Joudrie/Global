@@ -132,8 +132,8 @@ test('Flag Gacha: a gift pull is taken on the server first, and the flag shows o
   // The daily pull and its sync rule are unchanged.
   assert.match(s, /if \(s\.lastDaily !== todayString\(\)\) \{ s\.tokens = 1; s\.lastDaily = todayString\(\); s\.seeded = true \}/)
   assert.match(read('src/utils/mergeProgress.ts'), /out\.tokens = newer \? \(isNum\(newer\.tokens\) \? newer\.tokens : 0\)\n\s+: Math\.min\(/)
-  // The reveal animation is still there.
-  for (const cls of ['gacha-shake', 'gacha-flip', 'gacha-back', 'gacha-burst']) assert.ok(s.includes(cls), cls)
+  // The reveal is still there: the pin's (PinStage), with the burst once it lands.
+  for (const bit of ['<PinStage code={reveal.item.code} mode="reveal"', 'gacha-burst', 'onLand={() => setLanded(n)}']) assert.ok(s.includes(bit), bit)
 })
 
 test('gift pulls live on the server: no new storage keys, lucide icons only, no emoji', () => {

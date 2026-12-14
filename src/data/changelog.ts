@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-14",
+    title: "Flag Gacha: every flag is now a 3D pin",
+    items: [
+      "Each pull is now an enamel pin of a country's flag, in its real proportions: a metal frame, raised metal lines and glossy enamel, and Nepal's pin is cut to Nepal's shape. The pull charges up face down, spins round and lands with a shine.",
+      "Open any pin in your collection and drag it to turn it over in 3D.",
+      "Pulls are national flags for now, and rarity is gone: every flag counts the same. Regional flags you collected (US states, Japanese prefectures and the rest) are stored safely and come back once their pins are made. Set badges you earned stay earned.",
+    ],
+  },
+  {
+    date: "2026-12-14",
     title: "Your flags on your profile",
     items: [
       "Show up to three flags next to your name: your country, your state, your city, your fraternity or sorority, any flag in the Codex. Choose them in Edit profile under Your flags, and put them in the order you like.",
