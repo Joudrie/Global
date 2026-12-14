@@ -1230,6 +1230,23 @@ const part: PackPart = {
   // "All subdivisions" (test site only): every country on the world level shown as its subdivisions, each with its flag.
   "All subdivisions": "Tutte le regioni",
   "Loading subdivisions…": "Caricamento delle regioni…",
+  // Profile: your flags by your name (ProfileView.tsx, ProfileEditor.tsx, ProfileFlagsPicker.tsx),
+  // sign in from the profile (YouProfile.tsx) and Flag Gacha's note after a pull (FlagGachaScreen.tsx).
+  "Sign in or create an account": "Accedi o crea un account",
+  "Keeps your progress, flags and pulls on every device. Free.": "Tieni progressi, bandiere ed estrazioni su tutti i dispositivi. Gratis.",
+  "Add flags by your name": "Aggiungi bandiere accanto al tuo nome",
+  "Change your flags": "Cambia le tue bandiere",
+  "Your flags": "Le tue bandiere",
+  "Flag {n}: {name}. Change your flags": "Bandiera {n}: {name}. Cambia le tue bandiere",
+  "Move {name} up": "Sposta su {name}",
+  "Move {name} down": "Sposta giù {name}",
+  "Add a flag": "Aggiungi una bandiera",
+  "Up to {n} flags from the Codex, shown next to your name: a country, a state, a city, a fraternity or sorority… Only you see them for now: they aren’t on your public profile.": "Fino a {n} bandiere del Codex, accanto al tuo nome: un paese, uno stato, una città, una confraternita… Per ora le vedi solo tu: non compaiono sul tuo profilo pubblico.",
+  "That’s {max} flags, the most your profile shows. Remove one to pick another.": "Sono già {max} bandiere, il massimo per il tuo profilo. Togline una per sceglierne un’altra.",
+  "This flag can’t go on a profile.": "Questa bandiera non può andare su un profilo.",
+  "Your pulls and progress, on every device you sign in on.": "Le tue estrazioni e i tuoi progressi, su ogni dispositivo in cui accedi.",
+  "Your pulls are saved only on this device": "Le tue estrazioni sono salvate solo su questo dispositivo",
+  "Sign in to keep your flags, pulls and progress on every device.": "Accedi per tenere bandiere, estrazioni e progressi su tutti i dispositivi.",
   },
   screens: ["flagstudio", "explore", "flagmap"],
 }

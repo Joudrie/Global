@@ -1255,6 +1255,23 @@ const part: PackPart = {
   // "All subdivisions" (test site only): every country on the world level shown as its subdivisions, each with its flag.
   "All subdivisions": "Wszystkie regiony",
   "Loading subdivisions…": "Ładowanie regionów…",
+  // Profile: your flags by your name (ProfileView.tsx, ProfileEditor.tsx, ProfileFlagsPicker.tsx),
+  // sign in from the profile (YouProfile.tsx) and Flag Gacha's note after a pull (FlagGachaScreen.tsx).
+  "Sign in or create an account": "Zaloguj się lub załóż konto",
+  "Keeps your progress, flags and pulls on every device. Free.": "Twoje postępy, flagi i losowania na każdym urządzeniu. Za darmo.",
+  "Add flags by your name": "Dodaj flagi obok swojej nazwy",
+  "Change your flags": "Zmień swoje flagi",
+  "Your flags": "Twoje flagi",
+  "Flag {n}: {name}. Change your flags": "Flaga {n}: {name}. Zmień swoje flagi",
+  "Move {name} up": "Przesuń w górę: {name}",
+  "Move {name} down": "Przesuń w dół: {name}",
+  "Add a flag": "Dodaj flagę",
+  "Up to {n} flags from the Codex, shown next to your name: a country, a state, a city, a fraternity or sorority… Only you see them for now: they aren’t on your public profile.": "Do {n} flag z Codeksu, obok twojej nazwy: kraj, stan, miasto, bractwo lub siostrzeństwo… Na razie widzisz je tylko ty: nie ma ich na twoim publicznym profilu.",
+  "That’s {max} flags, the most your profile shows. Remove one to pick another.": "To już {max} flagi, tyle pokazuje twój profil. Usuń jedną, by wybrać inną.",
+  "This flag can’t go on a profile.": "Tej flagi nie można dodać do profilu.",
+  "Your pulls and progress, on every device you sign in on.": "Twoje losowania i postępy na każdym urządzeniu, na którym się zalogujesz.",
+  "Your pulls are saved only on this device": "Twoje losowania są zapisane tylko na tym urządzeniu",
+  "Sign in to keep your flags, pulls and progress on every device.": "Zaloguj się, by mieć swoje flagi, losowania i postępy na każdym urządzeniu.",
   },
   screens: ["flagstudio", "explore", "flagmap"],
 }

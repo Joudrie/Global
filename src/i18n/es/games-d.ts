@@ -1231,6 +1231,23 @@ const part: PackPart = {
   // "All subdivisions" (test site only): every country on the world level shown as its subdivisions, each with its flag.
   "All subdivisions": "Todas las regiones",
   "Loading subdivisions…": "Cargando regiones…",
+  // Profile: your flags by your name (ProfileView.tsx, ProfileEditor.tsx, ProfileFlagsPicker.tsx),
+  // sign in from the profile (YouProfile.tsx) and Flag Gacha's note after a pull (FlagGachaScreen.tsx).
+  "Sign in or create an account": "Inicia sesión o crea una cuenta",
+  "Keeps your progress, flags and pulls on every device. Free.": "Conserva tu progreso, tus banderas y tus tiradas en todos tus dispositivos. Gratis.",
+  "Add flags by your name": "Añadir banderas junto a tu nombre",
+  "Change your flags": "Cambiar tus banderas",
+  "Your flags": "Tus banderas",
+  "Flag {n}: {name}. Change your flags": "Bandera {n}: {name}. Cambiar tus banderas",
+  "Move {name} up": "Subir {name}",
+  "Move {name} down": "Bajar {name}",
+  "Add a flag": "Añadir una bandera",
+  "Up to {n} flags from the Codex, shown next to your name: a country, a state, a city, a fraternity or sorority… Only you see them for now: they aren’t on your public profile.": "Hasta {n} banderas del Codex, junto a tu nombre: un país, un estado, una ciudad, una fraternidad o sororidad… Por ahora solo las ves tú: no salen en tu perfil público.",
+  "That’s {max} flags, the most your profile shows. Remove one to pick another.": "Ya tienes {max} banderas, el máximo que muestra tu perfil. Quita una para elegir otra.",
+  "This flag can’t go on a profile.": "Esta bandera no se puede poner en un perfil.",
+  "Your pulls and progress, on every device you sign in on.": "Tus tiradas y tu progreso, en todos los dispositivos donde inicies sesión.",
+  "Your pulls are saved only on this device": "Tus tiradas solo se guardan en este dispositivo",
+  "Sign in to keep your flags, pulls and progress on every device.": "Inicia sesión para conservar tus banderas, tiradas y progreso en todos tus dispositivos.",
   },
   screens: ["flagstudio", "explore", "flagmap"],
 }

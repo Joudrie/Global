@@ -1222,6 +1222,23 @@ const part: PackPart = {
   // "All subdivisions" (test site only): every country on the world level shown as its subdivisions, each with its flag.
   "All subdivisions": "Alle Regionen",
   "Loading subdivisions…": "Regionen werden geladen …",
+  // Profile: your flags by your name (ProfileView.tsx, ProfileEditor.tsx, ProfileFlagsPicker.tsx),
+  // sign in from the profile (YouProfile.tsx) and Flag Gacha's note after a pull (FlagGachaScreen.tsx).
+  "Sign in or create an account": "Anmelden oder Konto erstellen",
+  "Keeps your progress, flags and pulls on every device. Free.": "Behalte deinen Fortschritt, deine Flaggen und Ziehungen auf jedem Gerät. Kostenlos.",
+  "Add flags by your name": "Flaggen neben deinem Namen hinzufügen",
+  "Change your flags": "Deine Flaggen ändern",
+  "Your flags": "Deine Flaggen",
+  "Flag {n}: {name}. Change your flags": "Flagge {n}: {name}. Deine Flaggen ändern",
+  "Move {name} up": "{name} nach oben",
+  "Move {name} down": "{name} nach unten",
+  "Add a flag": "Flagge hinzufügen",
+  "Up to {n} flags from the Codex, shown next to your name: a country, a state, a city, a fraternity or sorority… Only you see them for now: they aren’t on your public profile.": "Bis zu {n} Flaggen aus dem Codex, neben deinem Namen: ein Land, ein Bundesstaat, eine Stadt, eine Studentenverbindung … Vorerst siehst nur du sie: Auf deinem öffentlichen Profil erscheinen sie nicht.",
+  "That’s {max} flags, the most your profile shows. Remove one to pick another.": "Das sind {max} Flaggen, mehr zeigt dein Profil nicht. Entferne eine, um eine andere zu wählen.",
+  "This flag can’t go on a profile.": "Diese Flagge kann nicht auf ein Profil.",
+  "Your pulls and progress, on every device you sign in on.": "Deine Ziehungen und dein Fortschritt, auf jedem Gerät, auf dem du dich anmeldest.",
+  "Your pulls are saved only on this device": "Deine Ziehungen sind nur auf diesem Gerät gespeichert",
+  "Sign in to keep your flags, pulls and progress on every device.": "Melde dich an und behalte deine Flaggen, Ziehungen und deinen Fortschritt auf jedem Gerät.",
   },
   screens: ["flagstudio", "explore", "flagmap"],
 }

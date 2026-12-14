@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useReducer, useState } from "react"
 import type { ReactNode } from "react"
-import { T, ACCENT } from "../ui/tokens"
+import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { SecondaryButton } from "./gameUi"
 import { LineIcon } from "./icons"
 import ProfileView, { CardTool, cardLink, rankFor } from "./ProfileView"
@@ -10,7 +10,7 @@ import ClaimUsernameForm from "./ClaimUsernameForm"
 import type { AppState } from "../utils/storage"
 import type { Snapshot } from "../utils/mergeProgress"
 import { todayString } from "../utils/prng"
-import { hasStoredSession, profilesVisible } from "../accounts"
+import { accountsConfigured, accountsVisible, hasStoredSession, profilesVisible } from "../accounts"
 import { useAccount } from "../account/useAccount"
 import { ACHIEVEMENTS_EVENT, shownUnlocks, unlocksOf } from "../profile/achievements"
 import { achievementById } from "../data/achievements"
@@ -19,13 +19,18 @@ import { shownStreak, statsOf } from "../profile/stats"
 import { hasUpload, offeredDesigns } from "../profile/public"
 import { noteUsernameFormShown } from "../profile/usernameAsk"
 import { profileLink } from "../profile/link"
+import { shownUrl } from "../profile/flags"
+import { isSignedOut } from "../profile/nudges"
+import { shownName } from "../utils/megaName"
 import { t } from "../i18n"
 
 /* The top of the You tab: the player's own profile, in the one profile layout
    (./ProfileView.tsx) with its edit controls, and Edit profile (name,
-   username, picture, banner, bio, published flags). The picture, banner, bio,
-   pinned badges, achievements and the saved card all work on this device with
-   no account. Usernames and the public switch show only while profiles are on
+   username, picture, banner, bio, your flags, published flags). The picture,
+   banner, bio, pinned badges, the flags by the name, achievements and the
+   saved card all work on this device with no account. Signed out, a short
+   "Sign in or create an account" card sits under the name and counts: it
+   opens the You tab's sign-in row (AccountCard), the app's one sign-in. Usernames and the public switch show only while profiles are on
    (src/accounts.ts → profilesVisible). */
 
 const ProfileEditor = lazy(() => import("./ProfileEditor"))
@@ -75,6 +80,27 @@ function Switch({ on, busy, onChange, children }: { on: boolean; busy: boolean; 
         <span style={{ position: "absolute", top: 2, left: on ? 20 : 2, width: 20, height: 20, borderRadius: "50%", background: T.surface }} />
       </span>
     </button>
+  )
+}
+
+/** Under the name while signed out: what an account does, and Sign in (the
+ *  You tab's sign-in row, ./AccountCard.tsx). Gone once signed in. */
+function SignInPrompt({ onSignIn }: { onSignIn: () => void }) {
+  return (
+    <div role="group" aria-labelledby="pf-signin-title" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12, padding: 12, borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` }}>
+      <span aria-hidden style={{ width: 36, height: 36, flexShrink: 0, alignSelf: "flex-start", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tint(ACCENT.learn, 0.1) }}>
+        <LineIcon name="profile" size={18} color={ACCENT.learn} />
+      </span>
+      <div style={{ flex: "1 1 160px", minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+        <span id="pf-signin-title" style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3, color: T.text, overflowWrap: "break-word" }}>{t("Sign in or create an account")}</span>
+        <span style={{ fontSize: 13, lineHeight: 1.4, color: T.muted, overflowWrap: "break-word" }}>{t("Keeps your progress, flags and pulls on every device. Free.")}</span>
+      </div>
+      <button type="button" onClick={onSignIn}
+        style={{ minHeight: 44, padding: "0 16px", flexShrink: 0, marginLeft: "auto", borderRadius: 999, fontSize: 14, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
+          color: T.onAccent, background: ink(ACCENT.learn, T.onAccent), border: `1px solid ${ink(ACCENT.learn, T.onAccent)}` }}>
+        {t("Sign in")}
+      </button>
+    </div>
   )
 }
 
@@ -186,7 +212,7 @@ export default function YouProfile({ state, snap, onSetName, onNavigate, onSignI
   onSignIn: () => void
 }) {
   const [publicOn] = useState(profilesVisible)
-  const [editing, setEditing] = useState<null | { startAt?: "designs" }>(null)
+  const [editing, setEditing] = useState<null | { startAt?: "designs" | "flags" }>(null)
   // Sent here to pick a username (from Explore or Flag Studio): open Edit profile.
   useEffect(() => { if (takeProfileEdit()) setEditing({}) }, [])
   const { svc, view } = useAccount()
@@ -215,6 +241,7 @@ export default function YouProfile({ state, snap, onSetName, onNavigate, onSignI
     designs,
     unlocks,
     allKnown: true,
+    flags: profile.flags.map(f => ({ key: f.key, name: shownName(f), url: shownUrl(f.url) })),
   }
   const own: OwnControls = {
     onEdit: () => setEditing({}),
@@ -222,12 +249,16 @@ export default function YouProfile({ state, snap, onSetName, onNavigate, onSignI
     onMakeFlag: () => onNavigate("flagstudio"),
     onChooseFlags: () => setEditing({ startAt: "designs" }),
     hasDesigns: offered.length > 0,
+    onEditFlags: () => setEditing({ startAt: "flags" }),
   }
+  // Signed out (and sign-in on offer): the sign-in card under the name.
+  const signedOut = accountsConfigured() && accountsVisible() && isSignedOut(view, hasStoredSession())
   // The card carries the username once there is one.
   const link = cardLink(mine && mine.isPublic && !mine.hidden ? mine.username : null)
   return (
     <>
-      <ProfileView data={data} own={own} tools={<CardTool data={{ ...data, name: mine?.username ?? name }} link={link} />} />
+      <ProfileView data={data} own={own} tools={<CardTool data={{ ...data, name: mine?.username ?? name }} link={link} />}
+        extra={signedOut ? <SignInPrompt onSignIn={onSignIn} /> : undefined} />
       {editing && (
         <Suspense fallback={null}>
           <ProfileEditor onClose={() => setEditing(null)} startAt={editing.startAt} publicOn={publicOn}

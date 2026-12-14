@@ -4,7 +4,6 @@ import { createPortal } from "react-dom"
 import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpToLine, Check, ChevronDown, Download, FileText, GripVertical, MoreHorizontal, Plus, Share2, X } from "lucide-react"
 import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { t, num, lang } from "../i18n"
-import { countryName, regionName, cityName, localNames, typedSpellings } from "../i18n/places"
 import { ScreenHeader } from "./ui"
 import { PrimaryButton, SecondaryButton } from "./gameUi"
 import { FlagThumb } from "./CodexParts"
@@ -12,12 +11,8 @@ import { LineIcon } from "./icons"
 import { useBackToClose } from "../utils/backClose"
 import { keepTabInside } from "../utils/focusTrap"
 import { shareOrCopy } from "../utils/share"
-import { megaIndex } from "../utils/megaSearch"
-import type { MegaIndex } from "../utils/megaSearch"
 import type { MegaFlag } from "../data/megaCodex"
-import { buildMegaTags } from "../data/megaTags"
 import type { MegaTags } from "../data/megaTags"
-import { rankOf } from "../data/megaKinds"
 import { POSTER_PRESETS, PRESET_GROUPS, MAX_POSTER_FLAGS, SMALL_FLAGS_FROM, resolvePreset, posterFlags } from "../data/posterPresets"
 import type { PosterPreset } from "../data/posterPresets"
 import { printUrl, pictureUrls } from "../data/posterCountryFlags"
@@ -33,7 +28,8 @@ import { fetchFlag, measureColors, renderPoster, renderPreview } from "../utils/
 import type { FlagSource } from "../utils/posterRender"
 import { posterCredits, creditsLine } from "../utils/posterCredits"
 import type { CreditsResult } from "../utils/posterCredits"
-import { LOCAL_FLAGS_TEST, FLAG_PROPOSALS_TEST, GREEK_LIFE_TEST } from "../features"
+import { useMegaCodex } from "../utils/megaCodexLoad"
+import { shownName } from "../utils/megaName"
 import PosterPicker, { BlockedNote } from "./PosterPicker"
 
 /* Poster Maker (test site only: src/features.ts → POSTER_MAKER_TEST): pick
@@ -54,36 +50,6 @@ import PosterPicker, { BlockedNote } from "./PosterPicker"
 
 const ACC = ACCENT.play
 
-/** Every flag of the Mega Codex, as the Codex's wall has them (with its switches: proposals, Greek Life, towns). */
-async function loadBase(): Promise<MegaFlag[]> {
-  const m = await import("../data/megaCodex")
-  let all = m.ALL_FLAGS_AZ
-  if (FLAG_PROPOSALS_TEST()) all = (await import("../data/flagProposals")).withProposals(all)
-  if (GREEK_LIFE_TEST()) all = (await import("../data/greekLife")).withGreekLife(all)
-  return all
-}
-async function loadTowns(base: MegaFlag[]): Promise<MegaFlag[]> {
-  if (!LOCAL_FLAGS_TEST()) return base
-  const m = await import("../flagmap/codexIndex")
-  return m.loadMegaWithTowns(base).catch(() => base)
-}
-
-/** A flag's name as the poster and the lists show it, in the language in use. */
-export function shownName(f: MegaFlag): string {
-  const key = f.key ?? ""
-  if (key.startsWith("country:")) return countryName(key.slice(8), f.title)
-  if (f.kind === "subdivision") return regionName(f.title)
-  if (f.kind === "city") return cityName(f.title)
-  return f.title
-}
-/** Other names search finds: a country's in the language in use, a state's or city's. */
-function otherNames(f: MegaFlag): string[] {
-  const aka = f.aka ?? []
-  if (lang() === "en") return aka
-  const key = f.key ?? ""
-  if (key.startsWith("country:")) return localNames(key.slice(8)).flatMap(n => typedSpellings(n))
-  return [...aka, regionName(f.title), cityName(f.title)]
-}
 const collators = new Map<string, Intl.Collator>()
 /** Two names in the language's order. */
 const compareNames = (a: string, b: string) => {
@@ -241,30 +207,8 @@ const CSS = `
 `
 
 export default function PosterMakerScreen({ onBack }: { onBack: () => void }) {
-  // The Mega Codex's flags: the wall's list, then the towns when they arrive; and its tags.
-  const [all, setAll] = useState<MegaFlag[] | null>(null)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    let live = true
-    loadBase().then(base => {
-      if (!live) return
-      setAll(base)
-      loadTowns(base).then(full => { if (live && full !== base) setAll(full) })
-    }, () => { if (live) setFailed(true) })
-    return () => { live = false }
-  }, [])
-  const tags = useMemo<MegaTags | null>(() => (all ? buildMegaTags(all) : null), [all])
-  const byKey = useMemo(() => {
-    const m = new Map<string, MegaFlag>()
-    for (const f of all ?? []) if (f.key) m.set(f.key, f)
-    return m
-  }, [all])
-  const indexRef = useRef<{ list: MegaFlag[]; index: MegaIndex<MegaFlag> } | null>(null)
-  const getIndex = useCallback(() => {
-    if (!all) throw new Error("not loaded")
-    if (indexRef.current?.list !== all) indexRef.current = { list: all, index: megaIndex(all, otherNames, rankOf) }
-    return indexRef.current.index
-  }, [all])
+  // The Mega Codex's flags: the wall's list, then the towns when they arrive; and its tags (utils/megaCodexLoad.ts).
+  const { all, failed, tags, byKey, getIndex } = useMegaCodex()
 
   // The poster: its flags (Mega Codex keys, in order), its options, and what a preset left out.
   const [view, setView] = useState<"start" | "edit">("start")
