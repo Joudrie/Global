@@ -184,6 +184,9 @@ function placesOf(f: MegaFlag): { continents: string[]; regions: string[] } {
   }
   return { continents: [...continents], regions: [...regions] }
 }
+/** A flag's main continent (its first: Russia → Europe, Egypt → Africa), or
+ *  null for nowhere in particular. Poster Maker groups by it (utils/posterSort.ts). */
+export const continentOf = (f: MegaFlag): ContinentId | null => (placesOf(f).continents[0] as ContinentId | undefined) ?? null
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
