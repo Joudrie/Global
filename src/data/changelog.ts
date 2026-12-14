@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-14",
+    title: "New: Poster Maker",
+    items: [
+      "Lay out flags as a poster to print: pick a ready-made set (the flags of Europe, US states, Nordic crosses and more) or choose your own from the whole Codex, then download a print-size PNG or PDF. Find it in the menu under Flag Identifier, or on Play next to Flag Studio.",
+      "Flags with a Nazi swastika can't be added to a poster.",
+    ],
+  },
+  {
+    date: "2026-12-14",
     title: "Greek Life: five flags drawn for the Codex",
     items: [
       "Phi Delta Theta, Sigma Phi Epsilon, Delta Tau Delta, Tau Kappa Epsilon and Zeta Beta Tau now show their flags. These flags are only stripes, stars and letters, so Globalio drew them from the real ones; each says it was drawn here.",

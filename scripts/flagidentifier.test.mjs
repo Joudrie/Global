@@ -168,9 +168,9 @@ test('"None" ignores details that are the layout itself', () => {
   assert.equal(U.scoreFlag(BY.get('CA'), ask({ colors: ['red', 'white'], none: true })).diff, 1)
 })
 
-test('Flag Identifier is a tool next to Flag Studio, and the game count stays 60', () => {
+test('Flag Identifier is a tool beside Flag Studio, and the game count stays 60', () => {
   const ids = REGISTRY.map(e => e.id)
-  assert.equal(ids[ids.indexOf('flagstudio') + 1], 'flagidentifier')
+  assert.ok(ids.indexOf('flagidentifier') > ids.indexOf('flagstudio') && ids.indexOf('flagidentifier') <= ids.indexOf('flagstudio') + 2, 'after Flag Studio (and Poster Maker)')
   const e = REGISTRY.find(x => x.id === 'flagidentifier')
   assert.equal(e.title, 'Flag Identifier')
   assert.equal(e.subtitle, 'Describe a flag, find it')

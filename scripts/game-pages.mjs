@@ -88,6 +88,11 @@ export const GAME_PAGES = {
     how: 'Start from any real flag or a blank layout. Tap any part to recolor it, add stars, suns, crescents and national emblems, and resize or rotate them. When it is done, download a PNG or an SVG or share a link to it; your flags are saved on your own device.',
     genre: ['Design', 'Creative'],
   },
+  postermaker: {
+    tagline: 'lay out flags as a poster to print',
+    how: 'Pick a ready-made set, like the flags of Europe, US states or Nordic crosses, or choose your own flags from the whole Codex. Choose rectangles, squares or circles, the columns, a title and a background, then download a print-size PNG or PDF. Flags with a Nazi swastika are left out.',
+    genre: ['Design', 'Creative'],
+  },
   buildflag: {
     tagline: 'put the bands in the right order',
     how: "You get a country's name and a blank flag in its layout. Drag a color onto each band, or tap a color and then the band; any color can go in as many places as you need. Confirm when every part is filled to see how many you got right.",

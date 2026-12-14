@@ -40,7 +40,7 @@ test('the ☰ button and the drawer only exist behind the switch', () => {
 test('Games: every game on Play, in its order, with Flag Map, Flag Identifier, Flag Studio and Explore listed elsewhere', () => {
   const games = M.gameItems().map(i => i.id)
   const play = R.REGISTRY.filter(e => e.tab === 'play').map(e => e.id)
-  assert.deepEqual(games, play.filter(id => !['flagmap', 'flagidentifier', 'flagstudio', 'explore'].includes(id)))
+  assert.deepEqual(games, play.filter(id => !['flagmap', 'flagidentifier', 'flagstudio', 'postermaker', 'explore'].includes(id)))
   for (const id of ['flagle', 'connections']) assert.ok(!games.includes(id), `${id} is switched off`)
   assert.equal(M.flagMapItem().id, 'flagmap')
   // Flag Identifier is a tool: its own row under Flag Map, not under Games.
