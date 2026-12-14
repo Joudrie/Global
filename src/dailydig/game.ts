@@ -19,6 +19,7 @@
 import { t, msg, num, locale } from "../i18n"
 import { countryName, typedSpellings } from "../i18n/places"
 import { QUESTIONS } from "./text"
+import { DIG_KEY, DIG_PIC_KEY, dayOf, loadDigFonts } from "./shared"
 
 export type Bank = {
   qs: Q[]
@@ -48,8 +49,7 @@ export type DigOptions = {
   cheat: boolean
 }
 
-export const DIG_KEY = "globalio_dailydig_v1"
-export const DIG_PIC_KEY = "globalio_dailydig_pic"
+export { DIG_KEY, DIG_PIC_KEY, dayOf }
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
@@ -129,8 +129,6 @@ export const mk = (seed: number) => () => {
   x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x
   return ((x ^ x >>> 14) >>> 0) / 4294967296
 }
-/** Today's date where the player is: "2026-12-14". */
-export const dayOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 export const seedOf = (day: string) => [...day].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0
 /** Daily Dig #1 was 2026-12-01. */
 export const digNumber = (d: Date) => Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - new Date(2026, 11, 1).getTime()) / 864e5) + 1
@@ -323,7 +321,6 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.dig .dg-pop.go,.dig .dg-toast.go{animation-duration:1.6s}.dig .panel{transition:none}}
 `
 
-const FONTS = "https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@500;600;700;800&family=Shantell+Sans:wght@500;700&display=swap"
 
 export function mountDig(root: HTMLElement, o: DigOptions): () => void {
   const { bank } = o
@@ -334,9 +331,7 @@ export function mountDig(root: HTMLElement, o: DigOptions): () => void {
   const offs: (() => void)[] = []
   const on = (el: EventTarget, ev: string, fn: (e: any) => void) => { el.addEventListener(ev, fn); offs.push(() => el.removeEventListener(ev, fn)) }
 
-  if (!document.querySelector(`link[href="${FONTS}"]`)) {
-    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = FONTS; document.head.append(l)
-  }
+  loadDigFonts()
 
   const now = new Date(), DAY = dayOf(now), SEED = seedOf(DAY), DIGNO = digNumber(now)
   const ME = { name: o.name, cc: o.pic }

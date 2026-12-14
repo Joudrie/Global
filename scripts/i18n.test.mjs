@@ -283,6 +283,7 @@ const BATCH_POSTERS = [
 const BATCH_DIG = [
   'src/components/DailyDigScreen.tsx',
   'src/dailydig/game.ts',
+  'src/components/DailyDigRitual.tsx',          // its card in Today's Daily rituals
   'src/dailydig/text.ts',                       // the questions, answer notes and kinds of place, marked with msg()
 ]
 

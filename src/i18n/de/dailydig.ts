@@ -10,6 +10,8 @@ import type { PackPart } from "../types"
 
 const part: PackPart = {
   messages: {
+  "Start digging": "Los, bohren",
+  "Today: {pts} pts": "Heute: {pts} Pkt.",
   "Your dig": "Deine Bohrung",
   "Rough diamond": "Rohdiamant",
   "Daily Dig": "Tagesbohrung",

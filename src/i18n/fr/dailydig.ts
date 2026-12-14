@@ -9,6 +9,8 @@ import type { PackPart } from "../types"
 
 const part: PackPart = {
   messages: {
+  "Start digging": "Creuse !",
+  "Today: {pts} pts": "Aujourd’hui : {pts} pts",
   "Your dig": "Ton forage",
   "Rough diamond": "Diamant brut",
   "Daily Dig": "Forage du jour",

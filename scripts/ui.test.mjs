@@ -121,8 +121,10 @@ test('Today carousel: the slides run in the order asked for, World Cup last, no 
   // The Daily Expedition keeps its streak with the header's flame.
   assert.match(s, /\{streak > 0 && <FlameIcon /)
   assert.match(s, /: t\("Start a streak: ten flags a day"\)\)/)
-  // Daily rituals: Flag Gacha and the Vault (Explore).
-  assert.match(s, /const dailyRituals = \["gacha", "explore"\]\.map\(/)
+  // Daily rituals: Flag Gacha and the Vault (Explore); on the test site
+  // Daily Dig takes the Vault's place, in its own card (DailyDigRitual.tsx).
+  assert.match(s, /const dailyRituals = \["gacha", DAILY_DIG_TEST\(\) \? "dailydig" : "explore"\]\.map\(/)
+  assert.match(s, /if \(e\.id === "dailydig"\) return <DailyDigRitual key=\{e\.id\} onPlay=\{\(\) => launch\(e\)\} \/>/)
 })
 
 test('content pages list long runs of links as bulleted lists, in columns on wider screens', () => {
