@@ -502,7 +502,7 @@ interface Badge { a: Achievement; at: number | null }
 
 function badgesOf(d: ProfileData): { list: Badge[]; unlocked: number } {
   const done = ACHIEVEMENTS.filter(a => d.unlocks[a.id]).sort((x, y) => d.unlocks[y.id] - d.unlocks[x.id])
-  const locked = d.allKnown ? ACHIEVEMENTS.filter(a => !d.unlocks[a.id]) : []
+  const locked = d.allKnown ? ACHIEVEMENTS.filter(a => !d.unlocks[a.id] && !a.shelved) : []
   return {
     list: [...done.map(a => ({ a, at: d.unlocks[a.id] })), ...locked.map(a => ({ a, at: null }))],
     unlocked: Math.max(done.length, d.stats.achievements),

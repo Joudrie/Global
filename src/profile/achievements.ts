@@ -195,6 +195,7 @@ export function questLog(f: AchievementFacts, unlocks: Unlocks): QuestLog {
     let passed = false
     try { passed = !!a.check?.(f) } catch { /* counts as not yet */ }
     if (at || passed) log.done.push({ a, state: "done", progress: p && { ...p, have: p.need }, at })
+    else if (a.shelved) continue // out of play: not a goal
     else if (p && p.have > 0) log.active.push({ a, state: "active", progress: p, at: null })
     else log.todo.push({ a, state: "todo", progress: p, at: null })
   }

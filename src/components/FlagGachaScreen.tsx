@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from "react"
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react"
 import { createPortal } from "react-dom"
-import { Award, Check, ChevronLeft, ChevronRight, CircleAlert, Gift, Layers, Smartphone, X } from "lucide-react"
+import { Award, Check, ChevronLeft, ChevronRight, CircleAlert, Gift, Layers, Lock, Smartphone, X } from "lucide-react"
 import { FLAGS } from "../data/flags"
 import { SUB_FLAGS } from "../data/subdivisions"
 import { achievementById } from "../data/achievements"
@@ -19,13 +19,14 @@ import { useBackToClose } from "../utils/backClose"
 import { keepTabInside } from "../utils/focusTrap"
 import {
   ALBUMS, COUNTRIES, GACHA_SETS, SIGNUP_BONUS_PULLS, TRADE_COST, XP_DUPE,
-  addPull, albumById, bonusLeft, chosenAlbum, collectedIn, completedSets, grantSignupBonus, hadSignupBonus, missingIn, newlyCompleted, pickPull,
-  rarityOf, readGacha, setBadgeId, setById, setProgress, setsOfAlbum, sparesOf, spendBonus, totalCollected, trade,
+  addPull, albumById, bonusLeft, chosenAlbum, collectedIn, completedSets, grantSignupBonus, hadSignupBonus, isVaultedSet, missingIn, newlyCompleted, pickPull,
+  readGacha, setBadgeId, setById, setProgress, setsOfAlbum, sparesOf, spendBonus, totalCollected, trade, vaultedCount,
 } from "../utils/gacha"
-import type { Album, GachaSave, GachaSet, Rarity, SetProgress } from "../utils/gacha"
+import type { Album, GachaSave, GachaSet, SetProgress } from "../utils/gacha"
+import PinStage, { PIN_CSS, PinPicture, preloadPins } from "./PinStage"
 import { countryName, nameOf, regionName } from "../i18n/places"
 import { loadGachaNote, noteShown, noteSnoozed, saveGachaNote, shouldRemind } from "../profile/nudges"
-import { t, msg, lang } from "../i18n"
+import { t, lang } from "../i18n"
 
 // The same sign-in card as the You tab and Settings, loaded only when opened.
 const AccountCard = lazy(() => import("./AccountCard"))
@@ -57,15 +58,10 @@ function PullError({ children }: { children: string }) {
   )
 }
 
-// ── rarity ──────────────────────────────────────────────────────────────────
-// Rarity itself is in src/utils/gacha.ts (rarityOf). Palette tokens only:
-// ochre, sky and ink-grey.
-const RARITY_COLOR: Record<Rarity, string> = { legendary: T.gold, rare: T.cyan, common: T.muted }
-const RARITY_LABEL: Record<Rarity, string> = { legendary: msg("Legendary"), rare: msg("Rare"), common: msg("Common") }
-
 // ── what a flag shows ───────────────────────────────────────────────────────
-// Country flags draw with FlagImage (self-hosted, with CDN fallbacks); a
-// regional album's flags with their own self-hosted flagUrl from SUB_FLAGS.
+// A country is its enamel pin (src/pins/, PinStage): live 3D in the reveal and
+// its sheet, the baked picture in the collection. A regional album's flags
+// (in the vault for now) keep their own self-hosted flagUrl from SUB_FLAGS.
 interface Item {
   album: string
   code: string
@@ -78,20 +74,18 @@ interface Item {
   /** The country's region, or the subdivision's country. */
   where: string
   fact: string
-  rarity: Rarity
 }
 const FLAG_BY = new Map(FLAGS.map(f => [f.code, f]))
 const SUB_BY = new Map(SUB_FLAGS.map(s => [s.code, s]))
 function itemOf(album: string, code: string): Item {
-  const rarity = rarityOf(album, code)
   if (album === COUNTRIES) {
     const f = FLAG_BY.get(code)
-    return { album, code, name: f?.name ?? code, label: f ? nameOf(f) : code, img: null, where: t(f?.region ?? ""), fact: f ? t(f.funFact) : "", rarity }
+    return { album, code, name: f?.name ?? code, label: f ? nameOf(f) : code, img: null, where: t(f?.region ?? ""), fact: f ? t(f.funFact) : "" }
   }
   const s = SUB_BY.get(code)
   const about = albumById(album)?.about
   return { album, code, name: s?.name ?? code, label: s ? regionName(s.name) : code, img: s?.flagUrl ?? null,
-    where: s ? countryName(s.countryCode, s.countryName) : "", fact: about ? t(about) : "", rarity }
+    where: s ? countryName(s.countryCode, s.countryName) : "", fact: about ? t(about) : "" }
 }
 const byName = (a: Item, b: Item) => a.label.localeCompare(b.label, lang())
 const SET_ITEMS = new Map<string, Item[]>()
@@ -314,18 +308,27 @@ function TradeSheet({ save, album, onTrade, onClose }: { save: GachaSave; album:
   )
 }
 
-/** A collected flag, larger, with its fact. */
+/** The stage a pin sits on: dark, with a soft light behind it, in both themes. */
+const PIN_STAGE_BG = "radial-gradient(120% 90% at 50% 40%, #2b3b57 0%, #141d2e 60%, #0b111c 100%)"
+
+/** A collected pin, in 3D to turn over, with its fact. */
 function FlagSheet({ item, onClose }: { item: Item; onClose: () => void }) {
-  const rc = RARITY_COLOR[item.rarity]
+  const pin = item.album === COUNTRIES
   return (
     <Sheet title={item.label} onClose={onClose}>
       <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingBottom: 4 }}>
-        <div style={{ height: 160, borderRadius: 12, overflow: "hidden", border: `2px solid ${rc}`, background: item.img ? T.surfaceHi : T.surface, padding: item.img ? 12 : 0 }}>
-          <FlagPic item={item} />
-        </div>
+        {pin ? (
+          <div style={{ height: 240, borderRadius: 12, overflow: "hidden", background: PIN_STAGE_BG }}>
+            <PinStage code={item.code} mode="view" />
+          </div>
+        ) : (
+          <div style={{ height: 160, borderRadius: 12, overflow: "hidden", border: `1px solid ${T.line}`, background: item.img ? T.surfaceHi : T.surface, padding: item.img ? 12 : 0 }}>
+            <FlagPic item={item} />
+          </div>
+        )}
         <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-          <span className="geo-micro" style={{ fontSize: 11, padding: "4px 8px", borderRadius: 999, color: ink(rc, over(rc, 0.12, T.surface)), background: tint(rc, 0.12), border: `1px solid ${tint(rc, 0.4)}` }}>{t(RARITY_LABEL[item.rarity])}</span>
           <span style={{ fontSize: 13, color: T.muted }}>{item.where}</span>
+          {pin && <span style={{ fontSize: 12, color: T.dim }}>{t("Drag to turn it over")}</span>}
         </div>
         {item.fact && <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: T.text }}>{item.fact}</p>}
       </div>
@@ -334,8 +337,11 @@ function FlagSheet({ item, onClose }: { item: Item; onClose: () => void }) {
 }
 
 /** Every set and its badge: earned (gold) or how far along. */
+/** The sets whose badges show: those in play, and any vaulted set already finished. */
+const shownSets = (save: GachaSave) => GACHA_SETS.filter(s => !isVaultedSet(s) || setProgress(save, s).left === 0)
+
 function BadgeSheet({ save, onClose }: { save: GachaSave; onClose: () => void }) {
-  const all = GACHA_SETS.map(s => setProgress(save, s))
+  const all = shownSets(save).map(s => setProgress(save, s))
   const earned = all.filter(p => p.left === 0).length
   return (
     <Sheet title={t("Set badges")} onClose={onClose}>
@@ -369,7 +375,7 @@ function BadgeSheet({ save, onClose }: { save: GachaSave; onClose: () => void })
  *  reveal, never over it. */
 function KeepPullsNote({ onSignIn, onLater }: { onSignIn: () => void; onLater: () => void }) {
   return (
-    <div className="gacha-later" role="note" aria-labelledby="gacha-keep-title"
+    <div className="gacha-in" role="note" aria-labelledby="gacha-keep-title"
       style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 14, background: T.surface, border: `1px solid ${T.line}` }}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
         <Smartphone size={18} strokeWidth={1.6} color={ink(ACCENT.codex)} aria-hidden style={{ flexShrink: 0, marginTop: 1 }} />
@@ -461,19 +467,22 @@ function AlbumTabs({ value, save, onChange }: { value: string; save: GachaSave; 
 
 /** "Badges 0/15 ›": opens the list of every set badge. */
 function BadgesButton({ save, onOpen }: { save: GachaSave; onOpen: () => void }) {
-  const earned = completedSets(save).length
+  const sets = shownSets(save)
+  const done = new Set(completedSets(save))
+  const earned = sets.filter(s => done.has(s.id)).length
   return (
-    <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-label={t("Set badges: {n} of {total} earned", { n: earned, total: GACHA_SETS.length })}
+    <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-label={t("Set badges: {n} of {total} earned", { n: earned, total: sets.length })}
       style={{ minHeight: 44, padding: "0 0 0 8px", display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "none", cursor: "pointer",
         fontSize: 13, fontWeight: 600, color: T.text }}>
       <Award size={16} strokeWidth={1.6} color={ink(T.gold)} aria-hidden />
       {t("Badges")}
-      <span style={{ fontFamily: FONT.mono, fontSize: 12, color: ink(T.gold) }}>{earned}<span style={{ color: T.dim }}>/{GACHA_SETS.length}</span></span>
+      <span style={{ fontFamily: FONT.mono, fontSize: 12, color: ink(T.gold) }}>{earned}<span style={{ color: T.dim }}>/{sets.length}</span></span>
       <ChevronRight size={15} strokeWidth={1.6} absoluteStrokeWidth color={T.muted} aria-hidden />
     </button>
   )
 }
 
+/** A set's flags: each collected one its pin, the rest a quiet "?". */
 function Tiles({ items, have, onOpen }: { items: Item[]; have: Set<string>; onOpen: (item: Item) => void }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(80px, 1fr))", gap: 8 }}>
@@ -487,9 +496,17 @@ function Tiles({ items, have, onOpen }: { items: Item[]; have: Set<string>; onOp
               style={{ ...tile, border: `1px solid ${tint(T.line, 0.6)}`, background: tint(T.muted, 0.05), display: "flex", alignItems: "center", justifyContent: "center", color: T.lineHi, fontSize: 13 }}>?</div>
           )
         }
+        if (item.album === COUNTRIES) {
+          return (
+            <button key={item.code} type="button" onClick={() => onOpen(item)} aria-haspopup="dialog" aria-label={item.label} className="gacha-pin"
+              style={{ ...tile, overflow: "visible", cursor: "pointer", border: "none", background: "transparent", padding: 4 }}>
+              <PinPicture code={item.code} />
+            </button>
+          )
+        }
         return (
-          <button key={item.code} type="button" onClick={() => onOpen(item)} aria-haspopup="dialog" aria-label={`${item.label}, ${t(RARITY_LABEL[item.rarity])}`}
-            style={{ ...tile, cursor: "pointer", border: `1px solid ${tint(RARITY_COLOR[item.rarity], 0.7)}`, background: item.img ? T.surfaceHi : "#fff" }}>
+          <button key={item.code} type="button" onClick={() => onOpen(item)} aria-haspopup="dialog" aria-label={item.label}
+            style={{ ...tile, cursor: "pointer", border: `1px solid ${T.line}`, background: item.img ? T.surfaceHi : "#fff" }}>
             <FlagPic item={item} />
           </button>
         )
@@ -514,40 +531,64 @@ function Collection({ save, album, onOpen }: { save: GachaSave; album: Album; on
           <Tiles items={itemsOf(set)} have={have} onOpen={onOpen} />
         </section>
       ))}
+      <VaultLine n={vaultedCount(save)} />
     </div>
   )
 }
 
-// The pull's reveal. The flip holds the back face up during the shake
-// ("both" fill), then turns to the flag. With no animation (reduced motion or
-// a skip) the card simply shows the flag.
+/** The regional flags a player collected, kept while their pins are made. */
+function VaultLine({ n }: { n: number }) {
+  if (n <= 0) return null
+  return (
+    <div role="note" style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: 12, borderRadius: 12, border: `1px dashed ${T.lineHi}`, color: T.muted, fontSize: 13, lineHeight: 1.45 }}>
+      <Lock size={16} strokeWidth={1.6} aria-hidden style={{ flexShrink: 0, marginTop: 1 }} />
+      <span>{t(["Your {n} regional flag is stored safely. It comes back when its 3D pin is ready.", "Your {n} regional flags are stored safely. They come back when their 3D pins are ready."], { n })}</span>
+    </div>
+  )
+}
+
+const VAULT_SEEN = "globalio_gacha_vault_seen"
+/** Once per device, for a player with regional flags: where they went. */
+function VaultNotice({ n, onClose }: { n: number; onClose: () => void }) {
+  return (
+    <div role="status" style={{ ...CARD, display: "flex", flexDirection: "column", gap: 8, borderColor: tint(T.gold, 0.45), background: tint(T.gold, 0.08) }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+        <Lock size={18} strokeWidth={1.6} color={ink(T.gold)} aria-hidden style={{ flexShrink: 0, marginTop: 1 }} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+          <span className="geo-display" style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3, color: T.text }}>{t("Flag Gacha is now 3D pins")}</span>
+          <span style={{ fontSize: 13, lineHeight: 1.45, color: T.muted }}>
+            {t(["Pulls are national flags for now, each one an enamel pin. Your {n} regional flag is stored safely: you keep it, and it comes back when its pin is made.", "Pulls are national flags for now, each one an enamel pin. Your {n} regional flags are stored safely: you keep them, and they come back when their pins are made."], { n })}
+          </span>
+        </div>
+      </div>
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <button type="button" onClick={onClose}
+          style={{ minHeight: 44, padding: "0 16px", borderRadius: 999, fontSize: 13, fontWeight: 700, cursor: "pointer", color: T.text, background: T.surface, border: `1px solid ${T.line}` }}>
+          {t("Got it")}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// The reveal itself is the pin's (src/pins/view.ts): face down and charging,
+// a fast spin to face up, a landing and a shine. These are the screen's own:
+// the confetti once it lands, and the words coming in under it.
 const GACHA_CSS = `
-.gacha-stage { perspective: 900px; }
 .gacha-root { overflow-x: hidden; overflow-x: clip; } /* the burst flies past the screen's edges, never widens the page */
 .gacha-chips { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .gacha-chips::-webkit-scrollbar { display: none; }
 @media (hover: hover) and (pointer: fine) { .gacha-chips { scrollbar-width: thin; scrollbar-color: ${T.lineHi} transparent; } } /* a mouse can see and drag it */
 .gacha-chip::before { content: ""; position: absolute; inset: -6px -3px; } /* a 44px tap target around a 32px chip */
-.gacha-flip { transform-style: preserve-3d; }
-.gacha-face { position: absolute; inset: 0; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.gacha-back { transform: rotateY(180deg); border: 2px solid ${T.line}; background-color: ${T.surface}; }
+.gacha-pin img { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
 .gacha-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
 .gacha-burst i { position: absolute; left: -6px; top: -4px; width: 12px; height: 8px; border-radius: 2px; opacity: 0; }
-@keyframes gachaShake { 0%, 100% { transform: none; } 12% { transform: rotate(-5deg) scale(1.02); } 26% { transform: rotate(5deg) scale(1.03); }
-  40% { transform: rotate(-4deg) scale(1.04); } 54% { transform: rotate(4deg) scale(1.05); } 68% { transform: rotate(-2deg) scale(1.05); } 82% { transform: scale(1.05); } }
-@keyframes gachaFlip { from { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
-@keyframes gachaHint { from { border-color: ${T.line}; background-color: ${T.surface}; } to { border-color: var(--rc); background-color: var(--rt); } }
 @keyframes gachaIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes gachaBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-120px) scale(1); }
+@keyframes gachaBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-60px) scale(1); }
   65% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(140deg) scale(0.7); } }
 @media (prefers-reduced-motion: no-preference) {
-  .gacha-shake { animation: gachaShake 0.8s ease-in-out both; }
-  .gacha-flip { animation: gachaFlip 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.85s both; }
-  .gacha-back { animation: gachaHint 0.45s ease-out 0.3s both; }
-  .gacha-later { animation: gachaIn 0.3s ease-out 1.3s both; }
-  .gacha-burst i { animation: gachaBurst 0.9s cubic-bezier(0.15, 0.7, 0.3, 1) 1.1s both; }
-  .gacha-skip .gacha-shake, .gacha-skip .gacha-flip, .gacha-skip .gacha-back, .gacha-skip .gacha-later { animation: none; }
-  .gacha-skip .gacha-burst { display: none; }
+  .gacha-in { animation: gachaIn 0.35s ease-out both; }
+  .gacha-burst i { animation: gachaBurst 1s cubic-bezier(0.15, 0.7, 0.3, 1) both; }
 }
 @media (prefers-reduced-motion: reduce) { .gacha-burst { display: none; } }
 `
@@ -584,8 +625,18 @@ export default function FlagGachaScreen({ onBack }: Props) {
   const saveRef = useRef(save)
   saveRef.current = save
   const [reveal, setReveal] = useState<null | Reveal>(null)
-  // Tapping the card during the reveal skips straight to the flag.
-  const [skip, setSkip] = useState(false)
+  // Tapping the stage during the reveal skips to the landing (a count, so
+  // each tap is a new skip); `landed` is the reveal whose pin has landed.
+  const [skip, setSkip] = useState(0)
+  const [landed, setLanded] = useState(0)
+  // The 3D code, loading while the player reads the screen.
+  useEffect(() => { void preloadPins().catch(() => {}) }, [])
+  // Once per device, for a player with regional flags: where they went.
+  const [vaultNote, setVaultNote] = useState(() => {
+    if (vaultedCount(save) === 0) return false
+    try { return !localStorage.getItem(VAULT_SEEN) } catch { return false }
+  })
+  const closeVaultNote = () => { setVaultNote(false); try { localStorage.setItem(VAULT_SEEN, "1") } catch { /* ignore */ } }
   // Open on the pull when a pull is waiting; otherwise straight into the
   // collection, so "Gacha Collection" is one tap to the grid. New players (no
   // pulls yet) start on pulls.
@@ -661,7 +712,7 @@ export default function FlagGachaScreen({ onBack }: Props) {
 
   // Save, then show the flag with the reveal (a pull or a trade).
   const show = (next: Save, r: Omit<Reveal, "n">) => {
-    setSave(next); persist(next); setSkip(false); setSheet(null)
+    setSave(next); persist(next); setSkip(0); setSheet(null)
     setReveal(prev => ({ ...r, n: (prev?.n ?? 0) + 1 }))
   }
 
@@ -735,95 +786,84 @@ export default function FlagGachaScreen({ onBack }: Props) {
     </>
   )
 
-  // ── reveal card ──
-  // A face-down card shakes, its edge takes the rarity's colour, then it flips
-  // to show the flag; rare and legendary pulls throw a little burst, and so
-  // does a pull or trade that finishes a set (with its new badge below). About
-  // 1.5 s in all, skipped by a tap, and shown straight away under reduced motion.
+  // ── the reveal ──
+  // The pin comes in face down, charges, spins to face up and lands (about 2
+  // s; a tap skips to the landing, and reduced motion shows it landed). Then
+  // its name and fact, confetti for a new pin (more when it finishes a set,
+  // with the new badge), and what to do next.
   if (reveal) {
-    const r = reveal.item.rarity
-    const rc = RARITY_COLOR[r]
     const a = albumById(reveal.item.album) ?? ALBUMS[0]
     const have = collectedIn(save, a.id).length
     const done = reveal.sets.map(id => setById(id)).filter((s): s is GachaSet => !!s)
-    const bits = done.length ? 28 : r === "legendary" ? 22 : r === "rare" ? 12 : 0
-    const rarity = t(RARITY_LABEL[r])
-    const eyebrow = reveal.traded ? t("{rarity}, traded in", { rarity }) : reveal.dupe ? t("{rarity}, duplicate", { rarity }) : t("{rarity}, new", { rarity })
+    const down = landed === reveal.n
+    const bits = done.length ? 30 : reveal.dupe ? 0 : 16
+    const eyebrow = reveal.traded ? t("Traded in") : reveal.dupe ? t("Duplicate pin") : t("New pin")
+    const n = reveal.n
     return (
       <div className="gacha-root min-h-screen flex flex-col" style={{ background: T.bg }}>
-        <style>{GACHA_CSS}</style>
+        <style>{GACHA_CSS + PIN_CSS}</style>
         <ScreenHeader title={t("Flag Gacha")} subtitle={reveal.traded ? t("Your trade") : t("Your pull")} onBack={onBack}
           right={<HeaderStat accent={ACCENT.codex}>{save.xp} XP</HeaderStat>} />
-        <div key={reveal.n} className={`w-full max-w-sm mx-auto px-5 pb-8${skip ? " gacha-skip" : ""}`}
-          style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, ["--rc" as string]: rc, ["--rt" as string]: tint(rc, 0.14) }}>
-          <div className="gacha-later">
-            <ResultHeader icon="gift" accent={rc}
-              eyebrow={eyebrow}
-              title={reveal.item.label}
-              score={reveal.dupe ? t("+{xp} XP and 1 spare (already collected)", { xp: XP_DUPE }) : collectedLine(a, have, a.codes.length)} />
-          </div>
-          <button type="button" className="gacha-stage" onClick={() => setSkip(true)} aria-label={reveal.traded ? t("Your trade: {flag}", { flag: reveal.item.label }) : t("Your pull: {flag}", { flag: reveal.item.label })}
-            style={{ position: "relative", width: 260, maxWidth: "100%", height: 252, padding: 0, background: "transparent", border: "none", cursor: skip ? "default" : "pointer" }}>
-            {bits > 0 && (
+        <div key={n} className="w-full max-w-sm mx-auto px-5 pb-8" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+          <div style={{ position: "relative", width: "100%" }}>
+            <button type="button" onClick={() => setSkip(k => k + 1)} disabled={down}
+              aria-label={reveal.traded ? t("Your trade: {flag}", { flag: reveal.item.label }) : t("Your pull: {flag}", { flag: reveal.item.label })}
+              style={{ position: "relative", display: "block", width: "100%", height: 300, padding: 0, borderRadius: 20, overflow: "hidden",
+                background: PIN_STAGE_BG, border: "none", cursor: down ? "default" : "pointer" }}>
+              <PinStage code={reveal.item.code} mode="reveal" skip={skip} onLand={() => setLanded(n)} />
+            </button>
+            {down && bits > 0 && (
               <span className="gacha-burst" aria-hidden>
                 {Array.from({ length: bits }, (_, i) => (
-                  <i key={i} style={{ ["--a" as string]: `${(360 / bits) * i + (i % 2 ? 8 : -8)}deg`, ["--d" as string]: `${215 + (i % 4) * 24}px`,
-                    background: done.length ? (i % 3 === 2 ? rc : T.gold) : i % 3 === 2 ? T.text : rc }} />
+                  <i key={i} style={{ ["--a" as string]: `${(360 / bits) * i + (i % 2 ? 8 : -8)}deg`, ["--d" as string]: `${170 + (i % 4) * 26}px`,
+                    animationDelay: `${(i % 3) * 40}ms`, background: i % 3 === 0 ? T.gold : i % 3 === 1 ? ACCENT.codex : "#fff" }} />
                 ))}
               </span>
             )}
-            <span className="gacha-shake" style={{ position: "absolute", inset: 0, display: "block" }}>
-              <span className="gacha-flip" style={{ position: "absolute", inset: 0, display: "block" }}>
-                {/* Front: the flag and its fact */}
-                <span className="gacha-face" style={{ borderRadius: 16, overflow: "hidden", border: `2px solid ${rc}`, background: T.surface, textAlign: "left" }}>
-                  <span style={{ display: "block", height: 168, background: reveal.item.img ? T.surfaceHi : T.surface, padding: reveal.item.img ? 12 : 0 }}><FlagPic item={reveal.item} /></span>
-                  {/* The padding sits outside the clamp, so a fourth line never peeks out under the third. */}
-                  <span style={{ display: "block", padding: "12px 16px" }}>
-                    <span style={{ color: T.muted, fontSize: 12, lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{reveal.item.fact}</span>
-                  </span>
-                </span>
-                {/* Back: face down until the flip */}
-                <span className="gacha-face gacha-back" aria-hidden style={{ borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center",
-                  backgroundImage: `repeating-linear-gradient(45deg, ${tint(ACCENT.codex, 0.07)} 0 10px, transparent 10px 20px)` }}>
-                  <span style={{ width: 84, height: 84, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                    background: T.surface, border: `2px solid ${tint(ACCENT.codex, 0.35)}` }}>
-                    <LineIcon name="gift" size={36} color={ACCENT.codex} />
-                  </span>
-                </span>
-              </span>
-            </span>
-          </button>
-          {/* A finished set: its new badge, named. */}
-          {done.length > 0 && (
-            <div className="gacha-later" role="status" style={{ width: "100%", display: "flex", flexDirection: "column", gap: 12, padding: 16, borderRadius: 14,
-              background: tint(T.gold, 0.1), border: `1px solid ${tint(T.gold, 0.45)}` }}>
-              {done.map(s => {
-                const b = badgeOf(s)
-                return (
-                  <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    <BadgeFace icon={b?.icon ?? "flag"} earned size={44} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text, overflowWrap: "anywhere" }}>{t("{set} complete: new badge", { set: t(s.name) })}</div>
-                      <div style={{ fontSize: 13, color: ink(T.gold, over(T.gold, 0.1)), marginTop: 2 }}>{b?.title ? t(b.title) : null}</div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-          <div className="gacha-later" style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
-            {left > 0
-              ? <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex}>{pullLabel(again)}</PrimaryButton>
-              : <PrimaryButton onClick={() => { setReveal(null); setPullError(null) }} accent={ACCENT.codex}>{t("Done")}</PrimaryButton>}
-            {pullError && <PullError>{pullError}</PullError>}
-            {/* A random pull, so naming the flag spoils nothing. */}
-            <ShareResultButton accent={ACCENT.codex}
-              share={{ score: `${RARITY_LABEL[r]} pull: ${reveal.item.name}`, details: [`${have}/${a.codes.length} ${nounOf(a)}`, ...done.map(s => `${s.name} complete`)] }} />
-            <SecondaryButton onClick={() => { setReveal(null); setPullError(null); setView(a.id); setBrowse(true) }}>{t("Collection")}</SecondaryButton>
           </div>
-          {reveal.remind && signedOut && !laterSaid && (
-            <KeepPullsNote onSignIn={() => setSheet({ kind: "signin" })}
-              onLater={() => { saveGachaNote(noteSnoozed(todayString())); setLaterSaid(true) }} />
+          {!down && <p style={{ margin: 0, fontSize: 12, color: T.dim }}>{t("Tap to skip")}</p>}
+          {down && (
+            <>
+              <div className="gacha-in" style={{ width: "100%" }}>
+                <ResultHeader icon="gift" accent={ACCENT.codex}
+                  eyebrow={eyebrow}
+                  title={reveal.item.label}
+                  score={reveal.dupe ? t("+{xp} XP and 1 spare (already collected)", { xp: XP_DUPE }) : collectedLine(a, have, a.codes.length)} />
+              </div>
+              {reveal.item.fact && <p className="gacha-in" style={{ margin: 0, width: "100%", fontSize: 14, lineHeight: 1.5, color: T.muted }}>{reveal.item.fact}</p>}
+              {/* A finished set: its new badge, named. */}
+              {done.length > 0 && (
+                <div className="gacha-in" role="status" style={{ width: "100%", display: "flex", flexDirection: "column", gap: 12, padding: 16, borderRadius: 14,
+                  background: tint(T.gold, 0.1), border: `1px solid ${tint(T.gold, 0.45)}` }}>
+                  {done.map(s => {
+                    const b = badgeOf(s)
+                    return (
+                      <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                        <BadgeFace icon={b?.icon ?? "flag"} earned size={44} />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div className="geo-display" style={{ fontWeight: 700, fontSize: 16, color: T.text, overflowWrap: "anywhere" }}>{t("{set} complete: new badge", { set: t(s.name) })}</div>
+                          <div style={{ fontSize: 13, color: ink(T.gold, over(T.gold, 0.1)), marginTop: 2 }}>{b?.title ? t(b.title) : null}</div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+              <div className="gacha-in" style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
+                {left > 0
+                  ? <PrimaryButton onClick={() => void pull()} disabled={busy} aria-busy={busy} accent={ACCENT.codex}>{pullLabel(again)}</PrimaryButton>
+                  : <PrimaryButton onClick={() => { setReveal(null); setPullError(null) }} accent={ACCENT.codex}>{t("Done")}</PrimaryButton>}
+                {pullError && <PullError>{pullError}</PullError>}
+                {/* A random pull, so naming the flag spoils nothing. */}
+                <ShareResultButton accent={ACCENT.codex}
+                  share={{ score: `Pulled the ${reveal.item.name} pin`, details: [`${have}/${a.codes.length} ${nounOf(a)}`, ...done.map(s => `${s.name} complete`)] }} />
+                <SecondaryButton onClick={() => { setReveal(null); setPullError(null); setView(a.id); setBrowse(true) }}>{t("Collection")}</SecondaryButton>
+              </div>
+              {reveal.remind && signedOut && !laterSaid && (
+                <KeepPullsNote onSignIn={() => setSheet({ kind: "signin" })}
+                  onLater={() => { saveGachaNote(noteSnoozed(todayString())); setLaterSaid(true) }} />
+              )}
+            </>
           )}
         </div>
         {sheets}
@@ -833,27 +873,40 @@ export default function FlagGachaScreen({ onBack }: Props) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: T.bg }}>
-      <style>{GACHA_CSS}</style>
       <ScreenHeader title={t("Flag Gacha")} subtitle={t("One free pull a day")} onBack={onBack}
         right={<HeaderStat accent={ACCENT.codex}>{save.xp} XP</HeaderStat>} />
+      <style>{GACHA_CSS + PIN_CSS}</style>
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "4px 16px 24px", gap: 12, width: "100%", maxWidth: 640, margin: "0 auto" }}>
         {!browse ? (
           <>
-            {/* The album pulls come from (tap to choose another), and spares. */}
+            {vaultNote && <VaultNotice n={vaultedCount(save)} onClose={closeVaultNote} />}
+            {/* The album pulls come from (tap to choose another, when there's
+                more than one in play), and spares. */}
             <div style={{ ...CARD, padding: 0, overflow: "hidden" }}>
-              <button type="button" onClick={() => setSheet({ kind: "albums" })} aria-haspopup="dialog"
-                aria-label={t("Pulling from {album}: {n} of {total} collected. Change album", { album: t(album.name), n: albumHave, total: album.codes.length })}
-                className="geo-row"
-                style={{ width: "100%", minHeight: 56, padding: "12px 16px", textAlign: "left", display: "flex", flexDirection: "column", gap: 8, cursor: "pointer", color: T.text, background: "transparent", border: "none" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
-                  <AlbumCover album={album} small />
-                  <span className="geo-display" style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 15, lineHeight: 1.25, color: T.text, overflowWrap: "anywhere" }}>{t(album.name)}</span>
-                  <span style={{ fontFamily: FONT.mono, fontSize: 12, color: ink(ACCENT.codex), flexShrink: 0 }}>{albumHave}<span style={{ color: T.dim }}>/{album.codes.length}</span></span>
-                  <ChevronRight size={16} color={T.muted} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />
-                </span>
-                <span style={{ display: "block", width: "100%" }}><Bar thin have={albumHave} total={album.codes.length} /></span>
-              </button>
+              {ALBUMS.length > 1 ? (
+                <button type="button" onClick={() => setSheet({ kind: "albums" })} aria-haspopup="dialog"
+                  aria-label={t("Pulling from {album}: {n} of {total} collected. Change album", { album: t(album.name), n: albumHave, total: album.codes.length })}
+                  className="geo-row"
+                  style={{ width: "100%", minHeight: 56, padding: "12px 16px", textAlign: "left", display: "flex", flexDirection: "column", gap: 8, cursor: "pointer", color: T.text, background: "transparent", border: "none" }}>
+                  <span style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
+                    <AlbumCover album={album} small />
+                    <span className="geo-display" style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 15, lineHeight: 1.25, color: T.text, overflowWrap: "anywhere" }}>{t(album.name)}</span>
+                    <span style={{ fontFamily: FONT.mono, fontSize: 12, color: ink(ACCENT.codex), flexShrink: 0 }}>{albumHave}<span style={{ color: T.dim }}>/{album.codes.length}</span></span>
+                    <ChevronRight size={16} color={T.muted} strokeWidth={1.6} absoluteStrokeWidth aria-hidden style={{ flexShrink: 0 }} />
+                  </span>
+                  <span style={{ display: "block", width: "100%" }}><Bar thin have={albumHave} total={album.codes.length} /></span>
+                </button>
+              ) : (
+                <div style={{ width: "100%", minHeight: 56, padding: "12px 16px", display: "flex", flexDirection: "column", gap: 8, color: T.text }}>
+                  <span style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
+                    <AlbumCover album={album} small />
+                    <span className="geo-display" style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 15, lineHeight: 1.25, color: T.text, overflowWrap: "anywhere" }}>{t("Country pins")}</span>
+                    <span style={{ fontFamily: FONT.mono, fontSize: 12, color: ink(ACCENT.codex), flexShrink: 0 }}>{albumHave}<span style={{ color: T.dim }}>/{album.codes.length}</span></span>
+                  </span>
+                  <Bar thin have={albumHave} total={album.codes.length} label={collectedLine(album, albumHave, album.codes.length)} />
+                </div>
+              )}
               {/* Spares: one per duplicate, TRADE_COST of them for any missing flag. */}
               <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 52, padding: "4px 8px 4px 16px", borderTop: `1px solid ${T.line}` }}>
                 <Layers size={16} strokeWidth={1.6} color={ACCENT.codex} aria-hidden style={{ flexShrink: 0 }} />
@@ -920,7 +973,7 @@ export default function FlagGachaScreen({ onBack }: Props) {
               </button>
               <BadgesButton save={save} onOpen={() => setSheet({ kind: "badges" })} />
             </div>
-            <AlbumTabs value={viewAlbum.id} save={save} onChange={setView} />
+            {ALBUMS.length > 1 && <AlbumTabs value={viewAlbum.id} save={save} onChange={setView} />}
             <div style={{ paddingTop: 4 }}>
               <Collection save={save} album={viewAlbum} onOpen={item => setSheet({ kind: "flag", item })} />
             </div>

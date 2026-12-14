@@ -128,6 +128,7 @@ export const RULES: Rule[] = [
   { key: "globalio_flagmap_allsubs", rule: "device", symmetric: false, note: "Flag Map: All subdivisions on or off (test site), remembered on this device." },
   { key: "globalio_gacha_signin_note", rule: "device", symmetric: false,
     note: "Flag Gacha's \"pulls are saved only on this device\" note (src/profile/nudges.ts: { shown, snooze }): only for a signed-out player, so it stays on this device." },
+  { key: "globalio_gacha_vault_seen", rule: "device", symmetric: false, note: "Flag Gacha: the note that regional flags are stored safely while their pins are made, seen on this device." },
   { key: "globalio_creator", rule: "device", symmetric: false, note: "Creator tools shown." },
   { key: "globalio_preview_all", rule: "device", symmetric: false, note: "Creator preview: every achievement shown unlocked." },
   { key: "globalio_language", rule: "device", symmetric: false,

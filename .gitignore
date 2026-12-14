@@ -50,3 +50,4 @@ scripts/flagmap/.cache/
 /public/flagmap/geo/*
 !/public/flagmap/geo/countries.json
 /public/flagmap/f/*
+scripts/pins/.cache/

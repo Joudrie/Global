@@ -280,7 +280,7 @@
   "/play/forgery/": {"hash":"15e5a3035360","date":"2026-12-14"},
   "/play/frankenflag/": {"hash":"a65ba6c5fac5","date":"2026-12-14"},
   "/play/funfact/": {"hash":"b37331b4c4cb","date":"2026-12-14"},
-  "/play/gacha/": {"hash":"3781a4341029","date":"2026-12-14"},
+  "/play/gacha/": {"hash":"27ed816e7a39","date":"2026-12-14"},
   "/play/gauntlet/": {"hash":"42e6f94bcf35","date":"2026-12-14"},
   "/play/geo/": {"hash":"e670c4b2b9d1","date":"2026-12-14"},
   "/play/geopaint/": {"hash":"bf7af5595d8e","date":"2026-12-14"},
@@ -315,5 +315,5 @@
   "/play/worldcup/": {"hash":"00d5a57b9464","date":"2026-12-14"},
   "/privacy.html": {"hash":"45bd791c75d1","date":"2026-12-11"},
   "/terms.html": {"hash":"1a60f3bea6ae","date":"2026-12-09"},
-  "/whats-new/": {"hash":"c522f3aa0fc1","date":"2026-12-14"}
+  "/whats-new/": {"hash":"79a12c5ba092","date":"2026-12-14"}
 }

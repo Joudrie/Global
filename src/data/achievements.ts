@@ -81,6 +81,9 @@ export interface Achievement {
   /** The quest log's meter, for a goal with a number to reach (see the top).
    *  null while there is nothing to measure yet. */
   progress?: (f: AchievementFacts) => Progress | null
+  /** Out of play for now (Flag Gacha's vaulted regional sets): listed once
+   *  earned, never as a goal. */
+  shelved?: true
 }
 
 import { msg } from "../i18n"
@@ -115,7 +118,9 @@ export function nearest(parts: Part[]): Progress | null {
 
 /** A Flag Gacha set badge: unlocked once every flag in the set is collected. */
 function gachaSet(set: string, title: string, how: string, icon: string): Achievement {
-  return { id: `gacha-set-${set}`, title, how, icon, game: "gacha", group: msg("Flag Gacha"), check: f => f.gachaSets.includes(set), progress: f => f.gachaSet(set) }
+  // A regional album's set is in the vault while its pins are made (src/utils/gacha.ts).
+  const shelved = /^[a-z]{2}-(states|provinces|regions|prefectures)$/.test(set) ? { shelved: true as const } : {}
+  return { id: `gacha-set-${set}`, title, how, icon, game: "gacha", group: msg("Flag Gacha"), check: f => f.gachaSets.includes(set), progress: f => f.gachaSet(set), ...shelved }
 }
 
 /** Every achievement, including those of games switched off for now
