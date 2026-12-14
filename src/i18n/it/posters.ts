@@ -190,6 +190,8 @@ const part: PackPart = {
   "Removed {count} duplicates.": { one: "Rimosso {count} doppione.", other: "Rimossi {count} doppioni." },
   "Remove {count} duplicates": { one: "Rimuovi {count} doppione", other: "Rimuovi {count} doppioni" },
   "{count} colors": { one: "{count} colore", other: "{count} colori" },
+  "Plain": "Liscio",
+  "No frame": "Senza cornice",
   },
   screens: ["postermaker"],
 }

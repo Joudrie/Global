@@ -74,10 +74,13 @@ export const byType = (order: (a: MegaFlag, b: MegaFlag) => number) => (a: MegaF
 
 /** A name without its dates in brackets: "Canadian Red Ensign (1868–1921)" →
  *  "Canadian Red Ensign", "Republic of Canada (1837)", "(c. 1500s–1707)",
- *  "(1965–present)", "(since 1990)". Other brackets stay ("Quebec (Fleurdelisé)"). */
+ *  "(1965–present)", "(since 1990)", and a year closing other words in
+ *  brackets ("(proposed flag of Canada, 1964)"). Other brackets stay ("Quebec (Fleurdelisé)"). */
 export const DATES_IN_NAME = /\s*[([]\s*(?:(?:c\.|ca\.|circa|since|from|until)\s*)?\d{1,4}s?(?:\s*(?:BC|AD|CE|BCE))?(?:\s*(?:[–—-]|to)\s*(?:(?:c\.|ca\.)\s*)?(?:\d{1,4}s?(?:\s*(?:BC|AD|CE|BCE))?|present|today|now))?(?:\s*[,;/]\s*\d{1,4}s?(?:\s*[–—-]\s*\d{1,4}s?)?)*\s*[)\]]/gi
+/** A year closing other words in brackets: "(proposed flag of Canada, 1964)". */
+const DATE_AT_END = /,\s*(?:c\.\s*)?\d{3,4}s?(?:\s*[–—-]\s*(?:\d{2,4}s?|present|today))?\s*\)/gi
 export function stripDates(name: string): string {
-  const out = name.replace(DATES_IN_NAME, "").replace(/\s{2,}/g, " ").trim()
+  const out = name.replace(DATES_IN_NAME, "").replace(DATE_AT_END, ")").replace(/\s{2,}/g, " ").trim()
   return out || name
 }
 

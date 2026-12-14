@@ -312,6 +312,7 @@ test('Hide dates: years and ranges in brackets come off a name, other brackets s
     'Flag (c. 1500s–1707)': 'Flag',
     'Flag (1856–77, 1881–1902)': 'Flag',
     'Flag (since 1990)': 'Flag',
+    'Four Leaves (proposed flag of Canada, 1964)': 'Four Leaves (proposed flag of Canada)',
     'Quebec (Fleurdelisé)': 'Quebec (Fleurdelisé)',
     'Patriote Movement (Lower Canada)': 'Patriote Movement (Lower Canada)',
     'Area 51 (Nevada)': 'Area 51 (Nevada)',
@@ -417,4 +418,22 @@ test('color sort: spectrum order, a flag under its main color', () => {
   for (let i = 1; i < ranks.length; i++) assert.ok(ranks[i - 1] <= ranks[i], `${main}`)
   assert.notEqual(S.mainFamily(S.dataColors(BY_KEY.get('country:FR'))), 'white', 'France: under a color, not white')
   assert.equal(S.mainFamily(S.dataColors(BY_KEY.get('country:JP'))), 'red', 'Japan: under red, its only color')
+})
+
+test('SVGs are drawn without what would taint the export\'s canvas (a <foreignObject>, linked pictures)', async () => {
+  const { canvasSafeSvg } = await src('utils/posterRender.ts')
+  // The Canadian Red Ensigns (1921–1965) carry Inkscape's <foreignObject>: Chrome then can't read the rows back.
+  const files = ['/cf/afd5fb6db6052cd8.svg', '/cf/0ddb0b4e3543cdd4.svg'].filter(f => fs.existsSync(path.join(ROOT, 'public', f)))
+  assert.ok(files.length > 0)
+  for (const f of files) {
+    const raw = read(`public${f}`)
+    assert.match(raw, /foreignObject/i)
+    const safe = canvasSafeSvg(raw)
+    assert.doesNotMatch(safe, /foreignObject/i, f)
+    assert.match(safe, /<svg\b[\s\S]*<\/svg>\s*$/, `${f}: still a whole SVG`)
+    assert.ok(safe.length > raw.length * 0.5, `${f}: the drawing stays`)
+  }
+  assert.equal(canvasSafeSvg('<svg><image href="https://x.org/a.png"/><rect/></svg>'), '<svg><rect/></svg>')
+  assert.equal(canvasSafeSvg('<svg><image href="data:image/png;base64,AA"/></svg>'), '<svg><image href="data:image/png;base64,AA"/></svg>', 'embedded pictures stay')
+  assert.match(read('src/utils/posterRender.ts'), /const svg = canvasSafeSvg\(await res\.text\(\)\)/)
 })

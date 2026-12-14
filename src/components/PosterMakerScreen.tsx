@@ -173,7 +173,7 @@ const CSS = `
 .pm-item-row { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 4px 4px 4px; }
 .pm-pos { width: 36px; height: 44px; flex-shrink: 0; border: none; border-radius: 8px; background: transparent; color: ${T.muted}; font: inherit;
   font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
-.pm-pos-in { width: 44px; height: 36px; flex-shrink: 0; margin: 0 -4px 0 0; padding: 0 4px; border-radius: 8px; border: 1px solid ${ink(ACC)}; background: ${T.bg};
+.pm-pos-in { width: 36px; height: 36px; flex-shrink: 0; margin: 4px 0; padding: 0 2px; border-radius: 8px; border: 1px solid ${ink(ACC)}; background: ${T.bg};
   color: ${T.text}; font: inherit; font-size: 16px; font-weight: 700; text-align: center; outline: none; }
 .pm-grip { width: 32px; height: 44px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 8px;
   background: transparent; color: ${T.dim}; cursor: grab; touch-action: none; }
@@ -184,7 +184,7 @@ const CSS = `
 .pm-name small { font-size: 11.5px; line-height: 1.3; color: ${T.muted}; overflow-wrap: anywhere; }
 .pm-name-in { flex: 1; min-width: 0; height: 40px; margin-left: 4px; padding: 0 8px; border-radius: 8px; border: 1px solid ${ink(ACC)}; background: ${T.bg};
   color: ${T.text}; font: inherit; font-size: 16px; outline: none; }
-.pm-menu { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 8px 8px 72px; }
+.pm-menu { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 8px 8px 40px; }
 .pm-menu button { min-height: 36px; display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; border-radius: 999px; border: 1px solid ${T.line};
   background: ${T.bg}; color: ${T.text}; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .pm-menu button:disabled { color: ${T.dim}; cursor: default; opacity: 0.6; }
@@ -207,6 +207,10 @@ const CSS = `
 .pm-thumb { width: 40px; height: 48px; flex-shrink: 0; display: grid; grid-template-columns: repeat(2, 1fr); align-content: center; justify-items: center; gap: 4px;
   padding: 4px; border-radius: 4px; border: 1px solid ${T.line}; }
 .pm-thumb i { width: 12px; display: block; }
+@media (max-width: 359px) {
+  .pm-styles { grid-template-columns: minmax(0, 1fr); }
+  .pm-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .pm-link { min-height: 44px; padding: 0 4px; background: none; border: none; color: ${ink(ACC)}; font: inherit; font-size: 13px; font-weight: 700;
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pm-bar { position: sticky; bottom: 0; z-index: 5; margin-top: 24px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: ${T.bg};
@@ -607,9 +611,9 @@ function Editor({ heading, keys, setKeys, labels, setLabels, byKey, opts, set, s
             ))}
           </div>
           <span className="pm-label" id="pm-tex" style={{ marginTop: 16 }}>{t("Texture")}</span>
-          <Seg label="pm-tex" value={opts.texture} options={[["none", t("None")], ["grain", t("Paper grain")], ["linen", t("Linen")], ["vintage", t("Vintage")]]} onChange={(v: TextureId) => set("texture", v)} />
+          <Seg label="pm-tex" value={opts.texture} options={[["none", t("Plain")], ["grain", t("Paper grain")], ["linen", t("Linen")], ["vintage", t("Vintage")]]} onChange={(v: TextureId) => set("texture", v)} />
           <span className="pm-label" id="pm-frame" style={{ marginTop: 16 }}>{t("Frame")}</span>
-          <Seg label="pm-frame" value={opts.frame} options={[["none", t("None")], ["thin", t("Thin rule")], ["double", t("Double rule")]]} onChange={(v: FrameId) => set("frame", v)} />
+          <Seg label="pm-frame" value={opts.frame} options={[["none", t("No frame")], ["thin", t("Thin rule")], ["double", t("Double rule")]]} onChange={(v: FrameId) => set("frame", v)} />
         </Fold>
 
         <Fold id="paper" title={t("Paper")} {...fold("paper")}>

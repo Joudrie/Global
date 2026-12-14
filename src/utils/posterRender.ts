@@ -56,6 +56,17 @@ async function drawableUrl(url: string, signal?: AbortSignal): Promise<string> {
   }
 }
 
+/** An SVG without what would stop a canvas from being read: a <foreignObject>
+ *  (Inkscape's text fallbacks; Chrome marks the canvas "tainted" once one is
+ *  drawn, and the export can't read its rows back) and pictures it links from
+ *  elsewhere (an SVG drawn as a picture never loads them anyway). */
+export function canvasSafeSvg(svg: string): string {
+  return svg
+    .replace(/<foreignObject\b[^>]*\/>/gi, "")
+    .replace(/<foreignObject\b[\s\S]*?<\/foreignObject\s*>/gi, "")
+    .replace(/<image\b[^>]*\bhref\s*=\s*["'](?:https?:)?\/\/[^"']*["'][^>]*?(?:\/>|>[\s\S]*?<\/image\s*>)/gi, "")
+}
+
 /** Fetches a flag's picture and works out its proportions; null when it can't be used. */
 export async function fetchFlag(url: string, signal?: AbortSignal): Promise<FlagSource | null> {
   try {
@@ -63,7 +74,7 @@ export async function fetchFlag(url: string, signal?: AbortSignal): Promise<Flag
     if (!res.ok) return null
     const type = res.headers.get("content-type") ?? ""
     if (type.includes("svg") || /\.svg(\?|$)/i.test(url)) {
-      const svg = await res.text()
+      const svg = canvasSafeSvg(await res.text())
       const box = svgBox(svg)
       if (!box) return null
       const aspect = box.viewBox ? box.viewBox[2] / box.viewBox[3] : box.w / box.h

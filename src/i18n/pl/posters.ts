@@ -191,6 +191,8 @@ const part: PackPart = {
   "Removed {count} duplicates.": plural("Usunięto {count} duplikat.", "Usunięto {count} duplikaty.", "Usunięto {count} duplikatów."),
   "Remove {count} duplicates": plural("Usuń {count} duplikat", "Usuń {count} duplikaty", "Usuń {count} duplikatów"),
   "{count} colors": plural("{count} kolor", "{count} kolory", "{count} kolorów"),
+  "Plain": "Gładki",
+  "No frame": "Bez ramki",
   },
   screens: ["postermaker"],
 }
