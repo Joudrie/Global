@@ -87,6 +87,11 @@ interface Props {
   onSetUsername: (name: string) => void
   /** Open another player's profile (Find a player). */
   onOpenPlayer: (username: string) => void
+  /** A Codex section a game asked to open (Daily Dig's "Today's answers came
+   *  from the Codex"): the Codex tab opens on it, like the side menu's rows. */
+  codexSection?: { section: string; n: number } | null
+  /** Called once the Codex has opened on `codexSection`, so it isn't opened again. */
+  onCodexSectionShown?: () => void
 }
 
 // Lightweight recently-played memory (ids only) so a favourite game is one tap
@@ -133,7 +138,7 @@ function HeaderAvatar({ onOpen, active }: { onOpen: () => void; active: boolean 
   )
 }
 
-export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, onStartDaily, onReverseQuiz, onSetUsername, onOpenPlayer }: Props) {
+export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, onStartDaily, onReverseQuiz, onSetUsername, onOpenPlayer, codexSection, onCodexSectionShown }: Props) {
   // Re-render when the app comes back into view, so the date-driven parts
   // (daily picks, Flag of the Day, streak) catch up after midnight.
   const [, wake] = useReducer((n: number) => n + 1, 0)
@@ -167,6 +172,11 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
   // A Codex section the side menu opened: the Codex mounts
   // afresh (n) on that section, open and scrolled to.
   const [codexJump, setCodexJump] = useState<{ section: string; n: number } | null>(null)
+  useEffect(() => {
+    if (!codexSection) return
+    setCodexCode(null); setCodexJump(j => ({ section: codexSection.section, n: (j?.n ?? 0) + 1 })); onTab("codex"); onCodexSectionShown?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [codexSection])
   const goCodex = (code?: string) => { setCodexCode(code ?? null); setCodexJump(null); onTab("codex") }
   const handleTab = (t: TabKey) => {
     if (tab === "codex") setCodexCode(null)

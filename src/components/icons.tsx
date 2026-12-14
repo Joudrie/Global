@@ -4,7 +4,7 @@ import {
   Swords, Medal, Trophy, BookOpen, Map, BarChart3, Target, Landmark,
   Languages, Globe2, Compass, Zap, Settings, User, Award, Flame, Crown,
   GraduationCap, Gamepad2,
-  LayoutGrid, Bot, History, Skull, SplitSquareHorizontal, ArrowUpDown, AlignLeft, Vote,
+  LayoutGrid, Pickaxe, Bot, History, Skull, SplitSquareHorizontal, ArrowUpDown, AlignLeft, Vote,
   MapPinned, Waypoints, Gift, ScanSearch, VenetianMask,
   Building2, Signpost, FolderTree, Scale,
   ChevronDown, ChevronLeft, Check, FlaskConical, Shuffle, Heart, TrendingUp, Pencil, Mail,
@@ -41,6 +41,7 @@ const MAP: Record<string, LucideIcon> = {
   flagstudio: PenTool, prideroulette: Rainbow, uscityflags: Building, intro: RotateCcw, atlas: Hourglass,
   abroad: Plane, citiesabroad: Luggage, countriesabroad: Plane, nativenames: House, demonyms: IdCard, spoken: PieChart, whosearms: Shield, flaggrid: Grid3x3, flagfusion: Combine, flagidentifier: Binoculars, flagmap: Map, explore: Compass, flagnews: Newspaper,
   postermaker: LayoutGrid,
+  dailydig: Pickaxe,
   // semantic names for result headers, buttons and labels (instead of emoji)
   trophy: Trophy, award: Award, target: Target, compass: Compass, flame: Flame, crown: Crown,
   check: Check, moon: Moon, bucket: PaintBucket,

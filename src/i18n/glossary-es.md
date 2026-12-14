@@ -96,6 +96,7 @@ dictionary.
 | Settings | Ajustes | |
 | Flag of the Day | Bandera del día | |
 | Daily Expedition | Expedición diaria | |
+| Daily Dig | Excavación diaria | dig = cavar (the noun: excavación), fuel = combustible, Drill (the button) = Perforar, leaderboard = ranking, Inner Core Club = Club del Núcleo Interno (a club's name, so capitalised); layers: tierra vegetal, arcilla, arenisca, roca madre, manto, núcleo externo / interno |
 | Daily Game (the daily quiz) | Juego diario | |
 | Quick Play | Partida rápida | |
 | The Arcade | La sala de juegos | |

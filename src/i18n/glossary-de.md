@@ -46,6 +46,7 @@ names and names of puzzle formats are kept. Brand names still get an entry
 | Flag of the Day | Flagge des Tages | |
 | Daily Expedition | Tagesexpedition | |
 | Daily Game (the daily quiz) | Tagesspiel | |
+| Daily Dig | Tagesbohrung | the drill bores, so "dig" → bohren, a dig → Bohrung („Tagesbohrung Nr. 12“); drill → Bohrer; fuel → Sprit; layers: Kruste (Mutterboden, Ton, Sandstein, Grundgestein), Erdmantel, Äußerer / Innerer Kern; Inner Core Club → Club des inneren Kerns; dead centre → genau im Mittelpunkt; leaderboard → Bestenliste |
 | Quick Play | Schnelles Spiel | |
 | The Arcade | Die Spielhalle | |
 | The Vault | Schatzkammer | |

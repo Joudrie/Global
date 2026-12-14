@@ -2,7 +2,7 @@
 import type { ReactNode } from "react"
 import MainTabs from "./components/MainTabs"
 import { REGISTRY, ABROAD_LINK_KINDS, currentId } from "./ui/registry"
-import { CONNECTIONS_ENABLED, DESIGN_BRIEF_ENABLED, FLAGLE_ENABLED, LOCAL_FLAGS_TEST, POSTER_MAKER_TEST } from "./features"
+import { CONNECTIONS_ENABLED, DAILY_DIG_TEST, DESIGN_BRIEF_ENABLED, FLAGLE_ENABLED, LOCAL_FLAGS_TEST, POSTER_MAKER_TEST } from "./features"
 import { setFlagMapAt } from "./flagmap/deepLink"
 import type { AbroadKind, TabKey } from "./ui/registry"
 import { T } from "./ui/tokens"
@@ -53,6 +53,8 @@ const FlagMapScreen = lazy(() => import("./components/FlagMapScreen"))
 const ExploreScreen = lazy(() => import("./components/ExploreScreen"))
 // Poster Maker (test site only: src/features.ts → POSTER_MAKER_TEST), its own chunk.
 const PosterMakerScreen = lazy(() => import("./components/PosterMakerScreen"))
+// Daily Dig (test site only: src/features.ts → DAILY_DIG_TEST), its own chunk.
+const DailyDigScreen = lazy(() => import("./components/DailyDigScreen"))
 const GeoPaintScreen = lazy(() => import("./components/GeoPaintScreen"))
 const SketchFlagScreen = lazy(() => import("./components/SketchFlagScreen"))
 const SpotErrorScreen = lazy(() => import("./components/SpotErrorScreen"))
@@ -122,7 +124,7 @@ import { buildDailyQuiz, buildSetQuiz } from "./utils/quiz"
 import type { Question } from "./utils/quiz"
 import { todayString } from "./utils/prng"
 
-type Screen = "splash" | "patchnotes" | "home" | "flags" | "quiz" | "reversequiz" | "result" | "achievements" | "profile" | "flashcards" | "language" | "capitalquiz" | "challenge" | "codex" | "geo" | "gauntlet" | "tierlist" | "settings" | "oddoneout" | "thecrop" | "flagdna" | "buildflag" | "geopaint" | "sketchflag" | "spoterror" | "flagoutline" | "thepeel" | "lookalikes" | "composer" | "silhouette" | "flagfamilies" | "funfact" | "progressmap" | "historical" | "identity" | "provinceroulette" | "substumper" | "lineage" | "substats" | "megacodex" | "flagle" | "higherlower" | "deadoralive" | "frankenflag" | "describeit" | "flagbracket" | "realorbot" | "forgery" | "timeline" | "bordermap" | "borderchain" | "gacha" | "symbolhunt" | "twotruths" | "capitalmatch" | "oddborder" | "continentsort" | "statclash" | "atlas" | "uscityflags" | "prideroulette" | "flagdiag" | "worldcup" | "supporter" | "connections" | "flagstudio" | "flagidentifier" | "flagmap" | "explore" | "flagnews" | "abroad" | "nativenames" | "demonyms" | "spoken" | "whosearms" | "flaggrid" | "flagfusion" | "postermaker" | "player"
+type Screen = "splash" | "patchnotes" | "home" | "flags" | "quiz" | "reversequiz" | "result" | "achievements" | "profile" | "flashcards" | "language" | "capitalquiz" | "challenge" | "codex" | "geo" | "gauntlet" | "tierlist" | "settings" | "oddoneout" | "thecrop" | "flagdna" | "buildflag" | "geopaint" | "sketchflag" | "spoterror" | "flagoutline" | "thepeel" | "lookalikes" | "composer" | "silhouette" | "flagfamilies" | "funfact" | "progressmap" | "historical" | "identity" | "provinceroulette" | "substumper" | "lineage" | "substats" | "megacodex" | "flagle" | "higherlower" | "deadoralive" | "frankenflag" | "describeit" | "flagbracket" | "realorbot" | "forgery" | "timeline" | "bordermap" | "borderchain" | "gacha" | "symbolhunt" | "twotruths" | "capitalmatch" | "oddborder" | "continentsort" | "statclash" | "atlas" | "uscityflags" | "prideroulette" | "flagdiag" | "worldcup" | "supporter" | "connections" | "flagstudio" | "flagidentifier" | "flagmap" | "explore" | "flagnews" | "abroad" | "nativenames" | "demonyms" | "spoken" | "whosearms" | "flaggrid" | "flagfusion" | "postermaker" | "dailydig" | "player"
 
 // The daily's answers so far, so leaving mid-round and coming back resumes it
 // instead of dealing the same questions again for a second try.
@@ -209,6 +211,7 @@ const BRIEF_LINK = DESIGN_BRIEF_ENABLED && (() => {
 // address is tidied.
 // Poster Maker opens only where its switch is on (src/features.ts).
 const POSTER_MAKER_ON = POSTER_MAKER_TEST()
+const DAILY_DIG_ON = DAILY_DIG_TEST()
 
 const FLAGMAP_AT = LOCAL_FLAGS_TEST() ? (() => {
   try { return new URLSearchParams(window.location.search).get("at") } catch { return null }
@@ -285,6 +288,8 @@ export default function App() {
   const [tab, setTab] = useState<TabKey>(() => ((SIGN_IN_RETURN && accountsVisible()) || DEMO_AT_START ? "you" : "today"))
   // Deep-link target for the full-screen Codex (e.g. from the World Cup explorer)
   const [codexInitial, setCodexInitial] = useState<string | null>(null)
+  // A Codex section a game opens on the Codex tab (Daily Dig's results).
+  const [codexSection, setCodexSection] = useState<{ section: string; n: number } | null>(null)
   // A shared Flag Studio design opens once; after that the studio shows the player's own work.
   const sharedDesign = useRef(SHARED_DESIGN)
   // "Redesign this flag" in the Codex: the studio opens on that flag, once.
@@ -609,7 +614,7 @@ export default function App() {
           onNavigate={(s) => { setDeckBack("home"); setHistRegion(undefined); setScreen(s as Screen) }}
           onQuickPlay={startQuickPlay} onStartDaily={startDaily} onReverseQuiz={startReverseQuiz}
           onSetUsername={name => setAppState(s => ({ ...s, username: name }))}
-          onOpenPlayer={u => { setPlayer(u); setScreen("player") }} />
+          onOpenPlayer={u => { setPlayer(u); setScreen("player") }} codexSection={codexSection} onCodexSectionShown={() => setCodexSection(null)} />
       )}
       {showIntro && screen === "home" && (
         <Suspense fallback={null}><Onboarding onDone={() => setShowIntro(false)} /></Suspense>
@@ -668,6 +673,8 @@ export default function App() {
       )}
       {screen === "flagidentifier" && <FlagIdentifierScreen onBack={() => setScreen("home")} />}
       {POSTER_MAKER_ON && screen === "postermaker" && <PosterMakerScreen onBack={() => setScreen("home")} />}
+      {DAILY_DIG_ON && screen === "dailydig" && <DailyDigScreen name={appState.username || null} onBack={() => setScreen("home")} onFinish={() => setAppState(s => recordGamePlayed(s))}
+        onCodex={section => { setCodexSection(c => ({ section, n: (c?.n ?? 0) + 1 })); setScreen("home") }} />}
       {screen === "flagmap" && <FlagMapScreen onBack={() => setScreen("home")} />}
       {screen === "flagnews" && <FlagNewsScreen onBack={() => setScreen("home")} />}
       {screen === "geopaint"     && <GeoPaintScreen     onBack={() => setScreen("home")} />}

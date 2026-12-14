@@ -1042,6 +1042,20 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
           </div>
         </div>
       ) }
+    case "dailydig": {
+      // A cut through the ground: sky, the crust's bands, the mantle and the
+      // glowing core, with a shaft dug most of the way down and a flag at its
+      // bottom (components/DailyDigScreen.tsx; test site only).
+      const bands: [string, number][] = [["#86bdd8", 14], ["#5c4030", 5], ["#9a6a42", 12], ["#b08a5e", 13], ["#6e6460", 14], ["#8e2a20", 20], ["#e07c2c", 14], ["#ffd27a", 8]]
+      return { bleed: false, node: (
+        <div aria-hidden style={{ ...box, display: "flex", flexDirection: "column", position: "relative", overflow: "hidden" }}>
+          {bands.map(([c, h], i) => <div key={i} style={{ height: `${h}%`, background: c }} />)}
+          <div style={{ position: "absolute", left: "50%", top: "13%", width: "12%", height: "62%", translate: "-50% 0", background: "#140a06", borderRadius: "0 0 40% 40%" }} />
+          <div style={{ position: "absolute", left: "50%", top: "64%", width: hero ? 30 : 18, aspectRatio: "3 / 2", translate: "-50% 0", overflow: "hidden", borderRadius: 2, boxShadow: "0 0 0 1.5px #2b1d14" }}>{flag("br")}</div>
+        </div>
+      ) }
+    }
+
     case "flaggrid": {
       // A grid in play: a rule mark over each column and beside each row,
       // five squares filled with flags (Japan's disc, Switzerland's cross,

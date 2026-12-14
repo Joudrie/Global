@@ -120,6 +120,7 @@ in the dictionary.
 | Settings | Configurações | |
 | Flag of the Day | Bandeira do dia | |
 | Daily Expedition | Expedição diária | |
+| Daily Dig | Escavação diária | dig = cavar (the noun: escavação), fuel = combustível, Drill (the button) = Perfurar, leaderboard = ranking, Inner Core Club = Clube do Núcleo Interno (a club's name, so capitalised), Japan's prefectures = prefeituras; layers: terra, argila, arenito, rocha-mãe, manto, núcleo externo / interno |
 | Daily Game (the daily quiz) | Jogo diário | |
 | Quick Play | Partida rápida | |
 | The Arcade | O fliperama | the Brazilian word for an arcade |
