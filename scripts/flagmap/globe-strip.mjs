@@ -1,6 +1,8 @@
 // Today's Flag Map slide: the spinning globe's picture (public/flagmap/globe-strip.webp).
 //
 //   node scripts/flagmap/globe-strip.mjs
+//   node scripts/flagmap/globe-strip.mjs --banner   Today's Flag Map banner (public/today/flagmap-banner.webp):
+//     the same strip, larger, on a paper sea, starting at 110°W (the UI overhaul's banner, MainTabs.tsx)
 //
 // The world from Flag Map's own first level (public/flagmap/geo/countries.json),
 // each country in its own flag as the map glues them (the flag in its rectangle,
@@ -20,14 +22,15 @@ import { createRequire } from 'node:module'
 import { feature } from 'topojson-client'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const OUT = path.join(ROOT, 'public/flagmap/globe-strip.webp')
-const H = 300                  // pixels, pole to pole
+const BANNER = process.argv.includes('--banner')
+const OUT = path.join(ROOT, BANNER ? 'public/today/flagmap-banner.webp' : 'public/flagmap/globe-strip.webp')
+const H = BANNER ? 400 : 300   // pixels, pole to pole
 const W = Math.round(H * 2.4)  // one full turn (the circle shows 150° of it)
-const WEST = -60               // the strip's left edge, degrees
-const SEA = '#B4C5C9', COAST = '#66502F'
+const WEST = BANNER ? -110 : -60 // the strip's left edge, degrees
+const SEA = BANNER ? '#EFE3C8' : '#B4C5C9', COAST = '#66502F'
 
 const topo = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/flagmap/geo/countries.json'), 'utf8'))
-const S = 0.5 // map units → pixels of the flat drawing the strip is taken from
+const S = BANNER ? 1 : 0.5 // map units → pixels of the flat drawing the strip is taken from
 const polysOf = g => g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []
 const pathOf = poly => poly.map(r => 'M' + r.map(([x, y]) => `${(x * S).toFixed(1)} ${(y * S).toFixed(1)}`).join('L') + 'Z').join('')
 const bbox = pts => pts.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [Infinity, Infinity, -Infinity, -Infinity])

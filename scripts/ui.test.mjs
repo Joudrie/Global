@@ -599,3 +599,14 @@ test('the UI overhaul is on for the test site and dev only', async () => {
   assert.equal(uiOverhaulOn('?ui=1', false, '/'), true)
   assert.equal(uiOverhaulOn('?ui=0', false, '/Global/'), false)
 })
+
+// Today's Flag Map banner in the UI overhaul: the map strip on a paper sea,
+// which moves only where motion is allowed.
+test('the UI overhaul\'s Flag Map banner is the map itself, still under reduced motion', () => {
+  const s = read('src/components/MainTabs.tsx'), css = read('src/index.css')
+  assert.match(s, /className="fmb-map" style=\{\{ backgroundImage: `url\(\$\{import\.meta\.env\.BASE_URL\}today\/flagmap-banner\.webp\)` \}\}/)
+  assert.ok(fs.existsSync(path.join(ROOT, 'public/today/flagmap-banner.webp')))
+  const motion = css.slice(css.indexOf('@keyframes fmbDrift'))
+  assert.match(motion, /@media \(prefers-reduced-motion: no-preference\) \{\n  \.fmb-map \{[^}]*animation: fmbDrift/)
+  assert.doesNotMatch(css.slice(0, css.indexOf('@keyframes fmbDrift')), /animation: fmbDrift/)
+})
