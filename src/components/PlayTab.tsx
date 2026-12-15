@@ -1,4 +1,5 @@
 import { memo, useState, useRef, useEffect, useLayoutEffect, useReducer } from "react"
+import { TODAY_HERO_TEST } from "../features"
 import type { CSSProperties, ReactNode, PointerEvent as ReactPointerEvent } from "react"
 import { FLAGS } from "../data/flags"
 import type { AppState } from "../utils/storage"
@@ -433,15 +434,15 @@ const CardFace = memo(function CardFace({ g, accent }: { g: Entry; accent: strin
   return (
     <>
       <div style={{ position: "relative", margin: "12px 12px 0", height: POSTER_H, borderRadius: 12, overflow: "hidden", border: `1px solid ${T.line}`, background: tint(accent, 0.08) }}>
-        <div style={{ position: "absolute", left: 0, top: 0, width: `${100 / ART_SCALE}%`, height: `${100 / ART_SCALE}%`, transform: `scale(${ART_SCALE})`, transformOrigin: "0 0" }}>
+        <div className={TODAY_HERO_TEST() ? "poster-live" : undefined} style={{ position: "absolute", left: 0, top: 0, width: `${100 / ART_SCALE}%`, height: `${100 / ART_SCALE}%`, transform: `scale(${ART_SCALE})`, transformOrigin: "0 0" }}>
           <GamePoster id={g.id} accent={accent} variant="hero" />
         </div>
-        {/* Tucked into the poster's top-left corner */}
-        <div style={{ position: "absolute", top: 0, left: 0, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 11px 6px 10px",
+        {/* Tucked into the poster's top-left corner (test site: a tag over the deck's corner instead, TrendingTag) */}
+        {!TODAY_HERO_TEST() && <div style={{ position: "absolute", top: 0, left: 0, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 11px 6px 10px",
           borderBottomRightRadius: 10, background: `${T.surface}F0`, borderRight: `1px solid ${tint(accent, 0.4)}`, borderBottom: `1px solid ${tint(accent, 0.4)}` }}>
           <TrendingUpIcon size={12} color={accent} strokeWidth={2} />
           <span className="geo-micro" style={{ fontSize: 8.5, color: accent }}>{t("Trending this week")}</span>
-        </div>
+        </div>}
       </div>
       <div style={{ padding: "11px 16px 0" }}>
         <div className="geo-display" style={{ color: T.text, fontWeight: 800, fontSize: 25, letterSpacing: "-0.02em", lineHeight: 1.02, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{t(g.title)}</div>
@@ -628,6 +629,15 @@ function TrendingDeck({ games, launch, fav }: { games: Entry[]; launch: (e: Entr
             else if (e.key === "ArrowLeft") { e.preventDefault(); commit(1) }
           }}
           style={{ position: "relative", height: CARD_H + 18, touchAction: "pan-y", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}>
+          {/* Test site: "Trending this week" as a tag over the deck's top-left corner,
+              like a notification badge, so the poster keeps its whole frame. */}
+          {TODAY_HERO_TEST() && (
+            <div aria-hidden style={{ position: "absolute", top: -9, left: -6, zIndex: 30, display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 9px 4px 8px",
+              borderRadius: 999, background: ACCENT[games[cur].accent], color: T.onAccent, boxShadow: `0 2px 6px -2px ${tint(T.text, 0.5)}`, pointerEvents: "none" }}>
+              <TrendingUpIcon size={11} color={T.onAccent} strokeWidth={2.2} />
+              <span className="geo-micro" style={{ fontSize: 8.5, color: T.onAccent }}>{t("Trending this week")}</span>
+            </div>
+          )}
           {slots.map(({ off, i }) => {
             const g = games[i], a = ACCENT[g.accent], isTop = off === 0
             return (
