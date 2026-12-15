@@ -4,7 +4,7 @@ import { tr } from "../i18n/react"
 import { nameOf } from "../i18n/places"
 import { AutoLanguageNote, LanguageButton, LanguageOffer, preloadLanguageSheet } from "./LanguagePicker"
 import { LAST_UPDATED } from "virtual:changelog-latest"
-import type { ComponentType, MouseEvent, ReactNode } from "react"
+import type { ComponentType, CSSProperties, MouseEvent, ReactNode } from "react"
 import { FLAGS } from "../data/flags"
 import type { AppState } from "../utils/storage"
 import { displayStreak } from "../utils/storage"
@@ -29,7 +29,7 @@ import { gameSnapshot } from "../utils/snapshot"
 import { nearestSet, readGacha, SIGNUP_BONUS_PULLS } from "../utils/gacha"
 import { accountsConfigured, accountsVisible, hasStoredSession } from "../accounts"
 import { useAccount } from "../account/useAccount"
-import { DAILY_DIG_ENABLED, DESIGN_BRIEF_ENABLED, SIDE_MENU_TEST, TODAY_HERO_TEST } from "../features"
+import { DAILY_DIG_ENABLED, DESIGN_BRIEF_ENABLED, SIDE_MENU_TEST, TODAY_HERO_TEST, UI_OVERHAUL_TEST } from "../features"
 import DailyDigRitual from "./DailyDigRitual"
 import GachaRitual from "./GachaRitual"
 import type { MenuItem } from "../ui/sideMenu"
@@ -40,6 +40,11 @@ const CodexScreenLazy = lazy(() => import("./CodexScreen"))
 // The side menu (SIDE_MENU_TEST in src/features.ts) loads
 // with the first touch, or when ☰ is tapped.
 const SIDE_MENU = SIDE_MENU_TEST()
+// The UI overhaul (src/features.ts → UI_OVERHAUL_TEST, test site only). The top
+// bar is ☰, the logo (a tap goes to Today), the streak (a button) and the
+// profile picture: language is in Settings, and Settings is in ☰ and on You.
+// It needs the side menu, which is where Settings is reached from.
+const UI = UI_OVERHAUL_TEST() && SIDE_MENU
 const loadSideMenu = () => import("./SideMenu")
 const SideMenuLazy = lazy(loadSideMenu)
 // The You tab (your profile, progress, sign-in) loads when it's opened.
@@ -238,8 +243,8 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
         {/* ☰: the side menu (src/features.ts → SIDE_MENU_TEST) */}
         {SIDE_MENU && (
           <button onClick={() => setMenuOpen(true)} aria-label={t("Menu")} aria-haspopup="dialog" aria-expanded={menuOpen} className="geo-tap"
-            style={{ width: 44, height: 44, marginRight: 4, flexShrink: 0, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <MenuIcon size={18} color={T.muted} strokeWidth={1.6} absoluteStrokeWidth aria-hidden />
+            style={{ width: 44, height: 44, marginRight: UI ? 0 : 4, marginLeft: UI ? -10 : 0, flexShrink: 0, borderRadius: 999, background: UI ? "transparent" : T.surface, border: UI ? "none" : `1px solid ${T.line}`, color: T.muted, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <MenuIcon size={UI ? 22 : 18} color={UI ? T.text : T.muted} strokeWidth={1.6} absoluteStrokeWidth aria-hidden />
           </button>
         )}
         {/* Beside ☰ the header is tighter (smaller gaps, the language button
@@ -247,25 +252,47 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
             to 16px; below that it steps aside as before. On a narrow phone
             with a long streak the globe would be cut off; it steps aside too. */}
         {SIDE_MENU && <style>{".sm-brand{container-type:inline-size}@container (max-width:25.9px){.sm-globe{display:none!important}}"}</style>}
-        <div className={SIDE_MENU ? "sm-brand" : undefined} style={{ flex: "1 1 auto", minWidth: 0, height: 44, overflow: "hidden", display: "flex", flexWrap: "wrap", alignItems: "center", alignContent: "flex-start", columnGap: SIDE_MENU ? 6 : 9 }}>
-          <span className={SIDE_MENU ? "sm-globe" : undefined} style={{ height: 44, display: "flex", alignItems: "center" }}><EarthLogo size={26} /></span>
-          <h1 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: SIDE_MENU ? "clamp(16px, calc((100cqw - 36px) / 3.98), 22px)" : 22, letterSpacing: "0.01em", margin: SIDE_MENU ? "0 4px 0 0" : "0 8px 0 0", whiteSpace: "nowrap" }}>
-            Globalio<span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>: {t("learn every flag in the world")}</span>
-          </h1>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: SIDE_MENU ? 4 : 6, flexShrink: 0 }}>
+        {(() => {
+          const brandStyle: CSSProperties = { flex: "1 1 auto", minWidth: 0, height: 44, overflow: "hidden", display: "flex", flexWrap: "wrap", alignItems: "center", alignContent: "flex-start", columnGap: SIDE_MENU ? 6 : 9 }
+          const brand = (
+            <>
+                <span className={SIDE_MENU ? "sm-globe" : undefined} style={{ height: 44, display: "flex", alignItems: "center" }}><EarthLogo size={26} /></span>
+                <h1 className="geo-display" style={{ color: T.text, fontWeight: 700, fontSize: SIDE_MENU ? "clamp(16px, calc((100cqw - 36px) / 3.98), 22px)" : 22, letterSpacing: "0.01em", margin: SIDE_MENU ? "0 4px 0 0" : "0 8px 0 0", whiteSpace: "nowrap" }}>
+                  Globalio<span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>: {t("learn every flag in the world")}</span>
+                </h1>
+            </>
+          )
+          // UI overhaul: the logo is the way home. A real link, so it opens in a new tab too.
+          return UI
+            ? <a href={import.meta.env.BASE_URL} aria-label={`Globalio · ${t("Today")}`} className="sm-brand geo-tap" style={{ ...brandStyle, textDecoration: "none" }}
+                onClick={e => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); handleTab("today") }}>{brand}</a>
+            : <div className={SIDE_MENU ? "sm-brand" : undefined} style={brandStyle}>{brand}</div>
+        })()}
+        <div style={{ display: "flex", alignItems: "center", gap: UI ? 8 : SIDE_MENU ? 4 : 6, flexShrink: 0 }}>
           {/* The streak, small and always on top — Today's big celebration is gone */}
+          {UI ? (
+            // A button: it starts today's Daily Expedition, or shows Today once that's done.
+            <button onClick={() => (dailyDone ? handleTab("today") : onStartDaily())} className="geo-tap"
+              aria-label={dailyDone ? t("Day streak: {n}", { n: streak }) : `${t("Day streak: {n}", { n: streak })} · ${t("Daily Expedition")}`}
+              style={{ display: "flex", alignItems: "center", gap: 5, height: 44, padding: "0 12px", borderRadius: 999, background: T.surface, border: `1px solid ${tint(T.amber, 0.45)}` }}>
+              <FlameIcon size={UI ? 15 : 13} color={T.amber} strokeWidth={1.7} />
+            <span style={{ fontFamily: FONT.mono, fontWeight: 600, fontSize: UI ? 15 : 14, color: T.amber, letterSpacing: "-0.02em" }}>{streak}</span>
+            </button>
+          ) : (
           <div role="img" aria-label={t("Day streak: {n}", { n: streak })} style={{ display: "flex", alignItems: "center", gap: 4, padding: "5px 8px", borderRadius: 999, background: T.surface, border: `1px solid ${tint(T.amber, 0.45)}` }}>
             <FlameIcon size={13} color={T.amber} strokeWidth={1.7} />
             <span style={{ fontFamily: FONT.mono, fontWeight: 600, fontSize: 14, color: T.amber, letterSpacing: "-0.02em" }}>{streak}</span>
           </div>
+          )}
           {/* The language, findable without reading a word: "A文" and the flag (./LanguagePicker.tsx) */}
-          <LanguageButton onFail={() => onNavigate("settings")} compact={SIDE_MENU} />
+          {!UI && <LanguageButton onFail={() => onNavigate("settings")} compact={SIDE_MENU} />}
           <HeaderAvatar onOpen={() => handleTab("you")} active={tab === "you"} />
-          <button onClick={() => onNavigate("settings")} aria-label={t("Settings")} className="geo-tap"
-            style={{ width: 44, height: 44, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <LineIcon name="settings" size={18} color={T.muted} />
-          </button>
+          {!UI && (
+            <button onClick={() => onNavigate("settings")} aria-label={t("Settings")} className="geo-tap"
+              style={{ width: 44, height: 44, borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.muted, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <LineIcon name="settings" size={18} color={T.muted} />
+            </button>
+          )}
         </div>
       </header>
 
@@ -391,7 +418,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
       <AutoLanguageNote />
       <LanguageOffer />
 
-      <PatchNotesStrip onOpen={() => onNavigate("patchnotes")} />
+      {!UI && <PatchNotesStrip onOpen={() => onNavigate("patchnotes")} />}
 
       {/* Hero deck opens the page (the streak chip lives in the header above),
           in this order: Flag Studio first (one of the best features, so it
@@ -399,8 +426,8 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           slide for advertisers, Flag of the Day, Crown & Succession, the
           save-progress slide (signed-out players only) and World Cup last.
           Swipe; it loops. */}
-      <HeroDeck slides={[
-        { accent: ACCENT.play, eyebrow: t("Flag Studio"), title: t("Make your own flag"),
+      <HeroDeck slides={uiSlideOrder([
+        { id: "studio", accent: ACCENT.play, eyebrow: t("Flag Studio"), title: t("Make your own flag"),
           body: t("Start from any real flag or a blank one, add stars and emblems, then share it."),
           cta: t("Open Flag Studio"), onClick: () => onNavigate("flagstudio"),
           art: (
@@ -409,10 +436,10 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
               <FlagStudioArt animate={TODAY_HERO_TEST()} />
             </div>
           ) },
-        { accent: ACCENT.challenge, eyebrow: t("The Arcade"), title: t("{n} games await", { n: gameCount }),
+        { id: "arcade", accent: ACCENT.challenge, eyebrow: t("The Arcade"), title: t("{n} games await", { n: gameCount }),
           body: t("A swipeable trending deck, fresh picks daily, every shelf one tap from play."),
           cta: t("Open the Arcade"), onClick: onGoPlay, art: flagFan },
-        { accent: T.cyan, eyebrow: t("The Codex"), title: t("Explore 37,000+ flags"),
+        { id: "codex", accent: T.cyan, eyebrow: t("The Codex"), title: t("Explore 37,000+ flags"),
           body: t("Every country, region, historical and identity flag — tap any one to dig into its story."),
           cta: t("Open the Codex"), onClick: () => onGoCodex(),
           art: (
@@ -425,12 +452,12 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
             </div>
           ) },
         // Flag Map, with its world on a slowly turning globe on the left (FlagGlobe below).
-        ...(flagMap ? [{ accent: ACCENT[flagMap.accent], eyebrow: t("Flag Map"), title: t("The world in flags"),
+        ...(flagMap ? [{ id: "flagmap", accent: ACCENT[flagMap.accent], eyebrow: t("Flag Map"), title: t("The world in flags"),
           body: t("Every country, state and province in its own flag. Tap one to go in."),
           cta: t("Open Flag Map"), onClick: () => launch(flagMap), art: <FlagGlobe />, artLeft: true }] : []),
-        { accent: "#6c3ce1", eyebrow: "WordUp", title: "WordUp", body: "", cta: "", custom: <WordUpSlide compact={COMPACT} /> },
+        { id: "wordup", accent: "#6c3ce1", eyebrow: "WordUp", title: "WordUp", body: "", cta: "", custom: <WordUpSlide compact={COMPACT} /> },
         // Our own slide inviting advertisers (not an AdSense unit, so not labelled "Advertisement").
-        { accent: T.green, eyebrow: t("Advertise on Globalio"), title: t("Your ad here"),
+        { id: "ad", accent: T.green, eyebrow: t("Advertise on Globalio"), title: t("Your ad here"),
           body: t("Want your project or business in front of flag fans? Get in touch and we'll set it up."),
           cta: t("Contact us"), href: ADVERTISE_HREF, onClick: () => { window.location.href = ADVERTISE_HREF },
           art: (
@@ -439,7 +466,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
               <Megaphone size={24} color={T.green} strokeWidth={1.6} />
             </div>
           ) },
-        { accent: ACCENT.codex, eyebrow: `${t("Flag of the Day")} · ${t(fotd.region)}`, title: nameOf(fotd),
+        { id: "fotd", accent: ACCENT.codex, eyebrow: `${t("Flag of the Day")} · ${t(fotd.region)}`, title: nameOf(fotd),
           body: t(fotd.funFact), cta: t("Read in the Codex"), onClick: () => onGoCodex(fotd.code),
           // Compact deck (test site): the flag as art beside the title, not a poster.
           ...(COMPACT ? { art: (
@@ -448,14 +475,14 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
               <FlagImage code={fotd.code} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
             </div>
           ) } : { cover: fotd.code }) },
-        { accent: "#8a2432", eyebrow: "Crown & Succession", title: "Crown & Succession", body: "", cta: "", custom: <ReignSlide compact={COMPACT} /> },
+        { id: "reign", accent: "#8a2432", eyebrow: "Crown & Succession", title: "Crown & Succession", body: "", cta: "", custom: <ReignSlide compact={COMPACT} /> },
         // Signed-out players only: sign in to keep progress everywhere, with a
         // Flag Gacha bonus. Opens the app's own sign-in card (SignInSheet above).
-        ...(accounts && !signedIn ? [{ accent: ACCENT.learn, eyebrow: t("Save your progress"), title: t("Connect your email"),
+        ...(accounts && !signedIn ? [{ id: "save", accent: ACCENT.learn, eyebrow: t("Save your progress"), title: t("Connect your email"),
           body: t("Keep your streaks, flags and badges on every device, and get {n} bonus Flag Gacha pulls.", { n: SIGNUP_BONUS_PULLS }),
           cta: t("Connect email"), onClick: () => setSigningIn(true),
           art: <SaveProgressArt /> }] : []),
-        { accent: ACCENT.today, eyebrow: t("World Cup 2026"), title: t("48 nations, one summer"),
+        { id: "worldcup", accent: ACCENT.today, eyebrow: t("World Cup 2026"), title: t("48 nations, one summer"),
           body: t("Flip through every team's flag, story and historical flags before kickoff."),
           cta: t("Explore the field"), onClick: () => onNavigate("worldcup"),
           art: (
@@ -482,7 +509,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
               </div>
             </div>
           ) },
-      ]} />
+      ])} />
       {signingIn && (
         <Suspense fallback={null}>
           <SignInSheet onClose={() => setSigningIn(false)} onFail={() => { setSigningIn(false); onNavigate("settings") }} />
@@ -499,6 +526,8 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
       <div>
         {/* Test site: no header, every pixel of the first screen goes to the cards. */}
         {!COMPACT && <SectionHeader title={t("Daily rituals")} accent={ACCENT.today} />}
+        {/* UI overhaul: the three dailies as one block, the Daily Expedition (the streak's game) first. */}
+        {UI && <div style={{ display: "flex", flexDirection: "column", marginBottom: 10 }}>{dailyExpedition}</div>}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {dailyRituals.map(e => {
             if (e.id === "dailydig") return <DailyDigRitual key={e.id} onPlay={() => launch(e)} />
@@ -538,7 +567,10 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
 
       {/* Test site: Daily Expedition sits here, so Today's first screen shows the
           carousel, Flag Map and the daily rituals without scrolling. */}
-      {COMPACT && dailyExpedition}
+      {COMPACT && !UI && dailyExpedition}
+
+      {/* UI overhaul: the week's changes sit here, with the news, not above the carousel. */}
+      {UI && <PatchNotesStrip onOpen={() => onNavigate("patchnotes")} />}
 
       {/* Flag News: the latest flag change, one compact row (components/FlagNewsCard.tsx) */}
       <FlagNewsCard onOpen={() => onNavigate("flagnews")} />
@@ -644,7 +676,19 @@ function AboutGlobalio({ onGoCodex }: { onGoCodex: () => void }) {
    is axis-locked (vertical page scrolls pass straight through), wraps past
    either end, and every slide shares one fixed height so the carousel never
    jumps as you swipe. ──────────────────────────────────────────────────────── */
+/** The UI overhaul's carousel: Flag Studio, Flag of the Day, the Codex, the
+ *  Arcade and the save-progress slide, then the maker's other projects and the
+ *  advertisers' slide at the back. Flag Map's slide is gone (its banner sits
+ *  right under the carousel) and so is World Cup 2026's (the cup is over). */
+const UI_SLIDES = ["studio", "fotd", "codex", "arcade", "save", "wordup", "reign", "ad"]
+function uiSlideOrder(slides: SlideData[]): SlideData[] {
+  if (!UI) return slides
+  return UI_SLIDES.map(id => slides.find(sl => sl.id === id)).filter((sl): sl is SlideData => !!sl)
+}
+
 interface SlideData {
+  /** Names the slide for the UI overhaul's order (UI_SLIDES). */
+  id?: string
   accent: string; eyebrow: string; title: string; body: string; cta: string
   onClick?: () => void; art?: ReactNode; watermark?: string
   /** Makes the CTA a real link (e.g. a mailto:) instead of a button. */

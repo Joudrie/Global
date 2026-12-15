@@ -3,7 +3,8 @@ import type { ReactNode } from "react"
 import { T, ACCENT, tint, ink } from "../ui/tokens"
 import { SecondaryButton } from "./gameUi"
 import { LineIcon } from "./icons"
-import ProfileView, { CardTool, cardLink, rankFor } from "./ProfileView"
+import ProfileView, { CardTool, SettingsTool, cardLink, rankFor } from "./ProfileView"
+import { UI_OVERHAUL_TEST } from "../features"
 import type { OwnControls, ProfileData } from "./ProfileView"
 import { avatarFor } from "./Avatar"
 import ClaimUsernameForm from "./ClaimUsernameForm"
@@ -257,7 +258,7 @@ export default function YouProfile({ state, snap, onSetName, onNavigate, onSignI
   const link = cardLink(mine && mine.isPublic && !mine.hidden ? mine.username : null)
   return (
     <>
-      <ProfileView data={data} own={own} tools={<CardTool data={{ ...data, name: mine?.username ?? name }} link={link} />}
+      <ProfileView data={data} own={own} tools={<><CardTool data={{ ...data, name: mine?.username ?? name }} link={link} />{UI_OVERHAUL_TEST() && <SettingsTool onOpen={() => onNavigate("settings")} />}</>}
         extra={signedOut ? <SignInPrompt onSignIn={onSignIn} /> : undefined} />
       {editing && (
         <Suspense fallback={null}>

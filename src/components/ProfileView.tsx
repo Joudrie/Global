@@ -189,6 +189,11 @@ function IconPill({ icon, label, onClick, busy }: { icon: string; label: string;
   )
 }
 
+/** Settings, beside the profile's tools (the UI overhaul took its button off the top bar). */
+export function SettingsTool({ onOpen }: { onOpen: () => void }) {
+  return <IconPill icon="settings" label={t("Settings")} onClick={onOpen} />
+}
+
 /** A quiet note at the bottom of the screen for a few seconds ("Card saved…"). */
 function Said({ text, error }: { text: string; error?: boolean }) {
   return createPortal(
