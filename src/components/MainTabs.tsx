@@ -352,6 +352,40 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
     </div>
   )
 
+  const dailyExpedition = (
+    <>
+      {/* Quick Play — instant fun, charged up */}
+      <button onClick={dailyDone ? undefined : onStartDaily} disabled={dailyDone} className="geo-tap carto-card"
+        style={{ display: "flex", alignItems: "center", gap: 14, padding: "15px 16px", borderRadius: 16, textAlign: "left", cursor: dailyDone ? "default" : "pointer",
+          border: `1px solid ${tint(ACCENT.today, 0.4)}`,
+          background: `linear-gradient(150deg, ${tint(ACCENT.today, 0.16)}, ${T.surface} 72%)`,
+          ["--wash" as string]: tint(ACCENT.today, 0.45) }}>
+        <span className="dx-fan" style={{ position: "relative", width: 56, height: 42, flexShrink: 0 }}>
+          {["ke", "in", "br"].map((c, k) => (
+            <span key={c} style={{ position: "absolute", top: 6, left: 10, width: 36, height: 26, borderRadius: 5, overflow: "hidden",
+              border: `1.5px solid ${T.surface}`, transform: `translateX(${(k - 1) * 7}px) rotate(${(k - 1) * 7}deg)`,
+              boxShadow: `0 2px 6px -3px ${tint(T.text, 0.6)}`, zIndex: k }}>
+              <FlagImage code={c} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+            </span>
+          ))}
+        </span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="geo-display" style={{ fontWeight: 800, fontSize: 19, letterSpacing: "-0.01em", color: T.text }}>{t("Daily Expedition")}</div>
+          {/* The flame sits in the line of text, so a wrapped line runs on under it. */}
+          <div style={{ color: T.muted, fontSize: 11.5, lineHeight: 1.45, marginTop: 2 }}>
+            {streak > 0 && <FlameIcon size={12} color={T.amber} strokeWidth={1.7} aria-hidden style={{ display: "inline-block", verticalAlign: "-2px", marginRight: 4 }} />}
+            {streakLine}
+          </div>
+        </div>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 18px", borderRadius: 999, flexShrink: 0, background: dailyDone ? T.green : ACCENT.today, color: T.onAccent }}>
+          {dailyDone
+            ? <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14 }}>{todayResult ? `✓ ${todayResult.score}/${todayResult.total}` : `✓ ${t("Done")}`}</span>
+            : <><span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14 }}>{t("Go")}</span><span style={{ fontSize: 14 }}>→</span></>}
+        </span>
+      </button>
+    </>
+  )
+
   return (
     <div className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <AutoLanguageNote />
@@ -394,7 +428,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
         ...(flagMap ? [{ accent: ACCENT[flagMap.accent], eyebrow: t("Flag Map"), title: t("The world in flags"),
           body: t("Every country, state and province in its own flag. Tap one to go in."),
           cta: t("Open Flag Map"), onClick: () => launch(flagMap), art: <FlagGlobe />, artLeft: true }] : []),
-        { accent: "#6c3ce1", eyebrow: "WordUp", title: "WordUp", body: "", cta: "", custom: <WordUpSlide /> },
+        { accent: "#6c3ce1", eyebrow: "WordUp", title: "WordUp", body: "", cta: "", custom: <WordUpSlide compact={COMPACT} /> },
         // Our own slide inviting advertisers (not an AdSense unit, so not labelled "Advertisement").
         { accent: T.green, eyebrow: t("Advertise on Globalio"), title: t("Your ad here"),
           body: t("Want your project or business in front of flag fans? Get in touch and we'll set it up."),
@@ -407,8 +441,14 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           ) },
         { accent: ACCENT.codex, eyebrow: `${t("Flag of the Day")} · ${t(fotd.region)}`, title: nameOf(fotd),
           body: t(fotd.funFact), cta: t("Read in the Codex"), onClick: () => onGoCodex(fotd.code),
-          cover: fotd.code },
-        { accent: "#8a2432", eyebrow: "Crown & Succession", title: "Crown & Succession", body: "", cta: "", custom: <ReignSlide /> },
+          // Compact deck (test site): the flag as art beside the title, not a poster.
+          ...(COMPACT ? { art: (
+            <div aria-hidden style={{ width: 96, height: 64, flexShrink: 0, borderRadius: 6, overflow: "hidden", border: `1.5px solid ${T.surface}`,
+              background: T.surfaceHi, boxShadow: `0 3px 8px -4px ${tint(T.text, 0.6)}` }}>
+              <FlagImage code={fotd.code} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+            </div>
+          ) } : { cover: fotd.code }) },
+        { accent: "#8a2432", eyebrow: "Crown & Succession", title: "Crown & Succession", body: "", cta: "", custom: <ReignSlide compact={COMPACT} /> },
         // Signed-out players only: sign in to keep progress everywhere, with a
         // Flag Gacha bonus. Opens the app's own sign-in card (SignInSheet above).
         ...(accounts && !signedIn ? [{ accent: ACCENT.learn, eyebrow: t("Save your progress"), title: t("Connect your email"),
@@ -449,36 +489,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
         </Suspense>
       )}
 
-      {/* Quick Play — instant fun, charged up */}
-      <button onClick={dailyDone ? undefined : onStartDaily} disabled={dailyDone} className="geo-tap carto-card"
-        style={{ display: "flex", alignItems: "center", gap: 14, padding: "15px 16px", borderRadius: 16, textAlign: "left", cursor: dailyDone ? "default" : "pointer",
-          border: `1px solid ${tint(ACCENT.today, 0.4)}`,
-          background: `linear-gradient(150deg, ${tint(ACCENT.today, 0.16)}, ${T.surface} 72%)`,
-          ["--wash" as string]: tint(ACCENT.today, 0.45) }}>
-        <span className="dx-fan" style={{ position: "relative", width: 56, height: 42, flexShrink: 0 }}>
-          {["ke", "in", "br"].map((c, k) => (
-            <span key={c} style={{ position: "absolute", top: 6, left: 10, width: 36, height: 26, borderRadius: 5, overflow: "hidden",
-              border: `1.5px solid ${T.surface}`, transform: `translateX(${(k - 1) * 7}px) rotate(${(k - 1) * 7}deg)`,
-              boxShadow: `0 2px 6px -3px ${tint(T.text, 0.6)}`, zIndex: k }}>
-              <FlagImage code={c} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-            </span>
-          ))}
-        </span>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="geo-display" style={{ fontWeight: 800, fontSize: 19, letterSpacing: "-0.01em", color: T.text }}>{t("Daily Expedition")}</div>
-          {/* The flame sits in the line of text, so a wrapped line runs on under it. */}
-          <div style={{ color: T.muted, fontSize: 11.5, lineHeight: 1.45, marginTop: 2 }}>
-            {streak > 0 && <FlameIcon size={12} color={T.amber} strokeWidth={1.7} aria-hidden style={{ display: "inline-block", verticalAlign: "-2px", marginRight: 4 }} />}
-            {streakLine}
-          </div>
-        </div>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 18px", borderRadius: 999, flexShrink: 0, background: dailyDone ? T.green : ACCENT.today, color: T.onAccent }}>
-          {dailyDone
-            ? <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14 }}>{todayResult ? `✓ ${todayResult.score}/${todayResult.total}` : `✓ ${t("Done")}`}</span>
-            : <><span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14 }}>{t("Go")}</span><span style={{ fontSize: 14 }}>→</span></>}
-        </span>
-      </button>
-
+      {!COMPACT && dailyExpedition}
 
       {TODAY_HERO_TEST() && flagMap && <FlagMapBanner accent={ACCENT[flagMap.accent]} onOpen={() => launch(flagMap)} />}
 
@@ -523,6 +534,10 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           })}
         </div>
       </div>
+
+      {/* Test site: Daily Expedition sits here, so Today's first screen shows the
+          carousel, Flag Map and the daily rituals without scrolling. */}
+      {COMPACT && dailyExpedition}
 
       {/* Flag News: the latest flag change, one compact row (components/FlagNewsCard.tsx) */}
       <FlagNewsCard onOpen={() => onNavigate("flagnews")} />
@@ -615,6 +630,10 @@ interface SlideData {
   cover?: string
 }
 const HERO_H = 238
+// Test site (features.ts → TODAY_HERO_TEST): a shorter deck with no descriptions,
+// so the first screen reaches the daily rituals.
+const COMPACT = TODAY_HERO_TEST()
+const DECK_H = COMPACT ? 156 : HERO_H
 
 // The "Your ad here" slide's Contact us: the one public email.
 const ADVERTISE_HREF = "mailto:sjoudrie@gmail.com?subject=Advertising%20on%20Globalio"
@@ -687,7 +706,7 @@ function SaveProgressArt() {
 function FlagMapBanner({ accent, onOpen }: { accent: string; onOpen: () => void }) {
   return (
     <button onClick={onOpen} className="geo-tap carto-card flagmap-banner"
-      style={{ position: "relative", display: "flex", alignItems: "center", width: "100%", minHeight: 116, padding: 0, overflow: "hidden",
+      style={{ position: "relative", display: "flex", alignItems: "center", width: "100%", minHeight: 88, padding: 0, overflow: "hidden",
         borderRadius: 16, textAlign: "left", cursor: "pointer", border: `1px solid ${tint(accent, 0.36)}`,
         background: `linear-gradient(150deg, ${tint(accent, 0.12)}, ${T.surface} 70%)`, ["--wash" as string]: tint(accent, 0.42) }}>
       <span aria-hidden className="flagmap-banner-globe"><FlagGlobe /></span>
@@ -695,9 +714,6 @@ function FlagMapBanner({ accent, onOpen }: { accent: string; onOpen: () => void 
         <span className="geo-micro" style={{ display: "block", fontSize: 9, color: accent }}>◦ {t("Flag Map")}</span>
         <span className="geo-display" style={{ display: "block", fontWeight: 800, fontSize: 19, lineHeight: 1.15, letterSpacing: "-0.02em", color: T.text, marginTop: 4 }}>
           {t("The world in flags")}
-        </span>
-        <span style={{ display: "block", color: T.muted, fontSize: 12, lineHeight: 1.4, marginTop: 4 }}>
-          {t("Every country, state and province in its own flag. Tap one to go in.")}
         </span>
       </span>
       <span aria-hidden style={{ flexShrink: 0, width: 32, height: 32, marginRight: 14, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: accent }}>
@@ -760,7 +776,7 @@ function HeroDeck({ slides }: { slides: SlideData[] }) {
 
   return (
     <div>
-      <div style={{ position: "relative", height: HERO_H, touchAction: "pan-y" }}
+      <div style={{ position: "relative", height: DECK_H, touchAction: "pan-y" }}
         onPointerDown={e => { dragging.current = true; axis.current = null; moved.current = false; startX.current = e.clientX; startY.current = e.clientY; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) } catch { /* ignore */ } }}
         onPointerMove={e => {
           if (!dragging.current) return
@@ -849,7 +865,7 @@ function DeckSlide({ accent, eyebrow, title, body, cta, onClick, href, art, artL
   return (
     <div className="carto-card"
       style={{
-        height: "100%", position: "relative", overflow: "hidden", padding: 18, borderRadius: 16, textAlign: "left",
+        height: "100%", position: "relative", overflow: "hidden", padding: COMPACT ? 16 : 18, borderRadius: 16, textAlign: "left",
         border: `1px solid ${tint(accent, 0.36)}`,
         background: `linear-gradient(150deg, ${tint(accent, 0.16)}, ${T.surface} 70%)`,
         ["--wash" as string]: tint(accent, 0.42),
@@ -863,23 +879,23 @@ function DeckSlide({ accent, eyebrow, title, body, cta, onClick, href, art, artL
         {leftArt && <div style={{ display: "flex", flexShrink: 0 }}>{leftArt}</div>}
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center" }}>
           <div className="geo-micro" style={{ flexShrink: 0, fontSize: 9, color: accent, marginBottom: 7 }}>◦ {eyebrow}</div>
-          <div className="geo-display" style={{ flexShrink: 0, fontWeight: 800, fontSize: 25, lineHeight: 1.06, letterSpacing: "-0.02em", color: T.text, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+          <div className="geo-display" style={{ flexShrink: 0, fontWeight: 800, fontSize: COMPACT ? 22 : 25, lineHeight: 1.06, letterSpacing: "-0.02em", color: T.text, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
             {title}
           </div>
-          <div style={{
+          {!COMPACT && <div style={{
             flexShrink: 0, color: T.muted, fontSize: 12.5, marginTop: 6, lineHeight: 1.5,
             display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden",
-          }}>{body}</div>
+          }}>{body}</div>}
           {href ? (
             <a href={href} onPointerDown={e => e.stopPropagation()} className="geo-tap"
-              style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: 14, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 20px", borderRadius: 999, minHeight: 44, background: accent, color: T.onAccent, textDecoration: "none" }}>
+              style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: COMPACT ? 12 : 14, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 20px", borderRadius: 999, minHeight: 44, background: accent, color: T.onAccent, textDecoration: "none" }}>
               <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14.5, whiteSpace: "nowrap" }}>{cta}</span>
               <span style={{ fontSize: 15 }}>→</span>
             </a>
           ) : (
             <button onClick={onClick} onPointerDown={e => e.stopPropagation()} disabled={disabled}
               className={disabled ? "" : "geo-tap"}
-              style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: 14, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 20px", borderRadius: 999, minHeight: 44, background: accent, color: T.onAccent, cursor: disabled ? "default" : "pointer" }}>
+              style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: COMPACT ? 12 : 14, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 20px", borderRadius: 999, minHeight: 44, background: accent, color: T.onAccent, cursor: disabled ? "default" : "pointer" }}>
               <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14.5, whiteSpace: "nowrap" }}>{cta}</span>
               {!disabled && <span style={{ fontSize: 15 }}>→</span>}
             </button>

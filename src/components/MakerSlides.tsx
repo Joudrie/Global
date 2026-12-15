@@ -25,7 +25,7 @@ const stop = (e: React.PointerEvent) => e.stopPropagation()
 /* ── WordUp: pop art. White paper, 2.5px ink outlines, hard offset shadows. ── */
 const WU = { ink: "#16161d", paper: "#ffffff", brand: "#6c3ce1", yellow: "#ffd23f", pink: "#ffb3c7", coral: "#ff6b4a", font: "'Bricolage Grotesque', system-ui, sans-serif" }
 
-export function WordUpSlide() {
+export function WordUpSlide({ compact = false }: { compact?: boolean }) {
   useMakerFonts()
   const sticker = (bg: string, rotate: number) => ({
     display: "inline-block", padding: "4px 10px", background: bg, color: WU.ink,
@@ -35,11 +35,12 @@ export function WordUpSlide() {
   return (
     <div style={{ height: "100%", borderRadius: 16, overflow: "hidden", background: WU.yellow, padding: 10 }}>
       <div style={{ height: "100%", background: WU.paper, border: `2.5px solid ${WU.ink}`, boxShadow: `5px 5px 0 ${WU.ink}`, borderRadius: 12,
-        padding: "14px 16px", display: "flex", flexDirection: "column", fontFamily: WU.font, color: WU.ink }}>
+        padding: compact ? "10px 14px" : "14px 16px", display: "flex", flexDirection: "column", fontFamily: WU.font, color: WU.ink }}>
         <div style={{ fontWeight: 800, fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase" }}>{t("Also by the maker of Globalio")}</div>
-        <div style={{ fontWeight: 800, fontSize: 38, lineHeight: 1, marginTop: 6, letterSpacing: "-0.03em" }}>
+        <div style={{ fontWeight: 800, fontSize: compact ? 30 : 38, lineHeight: 1, marginTop: 6, letterSpacing: "-0.03em" }}>
           Word<span style={{ color: WU.brand }}>Up</span>
         </div>
+        {!compact && <>
         <div style={{ fontWeight: 600, fontSize: 13.5, lineHeight: 1.35, marginTop: 6 }}>
           {t("Type any word. See where it came from.")}
         </div>
@@ -47,6 +48,7 @@ export function WordUpSlide() {
           <span style={sticker(WU.pink, -3)}>nausea</span>
           <span style={{ ...sticker(WU.paper, 2), fontWeight: 600 }}>{t("Greek for “ship”")}</span>
         </div>
+        </>}
         <a href="https://joudrie.github.io/WordUp/" target="_blank" rel="noopener" onPointerDown={stop}
           style={{ marginTop: "auto", alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8, padding: "9px 16px", minHeight: 44,
             background: WU.brand, color: "#fff", border: `2.5px solid ${WU.ink}`, boxShadow: `4px 4px 0 ${WU.ink}`, borderRadius: 10,
@@ -79,7 +81,7 @@ const ENGLAND: { name: string; epithet?: string; years: string }[] = [
 
 const caps = { fontFamily: CS.body, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em" } as const
 
-export function ReignSlide() {
+export function ReignSlide({ compact = false }: { compact?: boolean }) {
   useMakerFonts()
   return (
     <div style={{ height: "100%", borderRadius: 16, overflow: "hidden", background: CS.paper, border: `1px solid ${CS.rule}`,
@@ -98,6 +100,7 @@ export function ReignSlide() {
             color: T.amber, background: tint(T.amber, 0.1), border: `1px solid ${tint(T.amber, 0.35)}` }}>BETA</span>
         </div>
       </div>
+      {!compact && <>
       {/* Two lines at most, on a 320px phone too, so it never runs under the cards. */}
       <div className="maker-blurb" style={{ fontFamily: CS.body, fontSize: 13, lineHeight: 1.35, color: CS.muted, marginTop: 6, paddingRight: 16 }}>
         {t("Every ruler of 48 countries and empires, from the first pharaohs to today.")}
@@ -116,8 +119,9 @@ export function ReignSlide() {
           </li>
         ))}
       </ol>
+      </>}
       <a href="https://joudrie.github.io/reign/" target="_blank" rel="noopener" onPointerDown={stop}
-        style={{ marginTop: 10, alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "10px 20px",
+        style={{ marginTop: compact ? "auto" : 10, alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "10px 20px",
           background: CS.ink, color: "#fff", borderRadius: 10, boxShadow: `0 0 0 2px ${CS.paper}, 0 0 0 3px ${CS.crimson}`,
           fontFamily: CS.body, fontWeight: 600, fontSize: 15, textDecoration: "none", whiteSpace: "nowrap" }}>
         {t("Start reading")} <ExternalLink size={16} strokeWidth={2} aria-hidden />
