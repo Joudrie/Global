@@ -66,6 +66,51 @@ function useFavoriteGames() {
   return { fav, games, used: hasUsedFavorites(marks) }
 }
 
+/* ── One poster moves at a time (the UI overhaul). The Trending deck's top
+   card plays while it's on screen. Once it's scrolled away, the tiles on screen
+   take turns, in order, a few seconds each: the one whose turn it is gets
+   .poster-live, the class the poster animations run under (index.css → "Game
+   posters"). A mouse over a tile gives it the turn at once. Nothing runs
+   under reduced motion, or while the page is hidden. ─────────────────────── */
+const SPOTLIGHT_MS = 4500
+function usePosterSpotlight(root: { current: HTMLElement | null }, on: boolean) {
+  useEffect(() => {
+    const el = root.current
+    if (!on || !el || typeof window === "undefined" || !window.matchMedia) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    let lit: Element | null = null, hovered: Element | null = null
+    const light = (next: Element | null) => {
+      if (next === lit) return
+      lit?.classList.remove("poster-live")
+      next?.classList.add("poster-live")
+      lit = next
+    }
+    const onScreen = (node: Element) => {
+      const r = node.getBoundingClientRect()
+      return r.height > 0 && r.top >= 56 && r.bottom <= window.innerHeight - 56
+    }
+    const turn = () => {
+      if (document.visibilityState !== "visible") return light(null)
+      if (hovered && el.contains(hovered)) return light(hovered)
+      const deck = el.querySelector("[data-deck-live]")
+      if (deck) { const r = deck.getBoundingClientRect(); if (r.bottom > 120 && r.top < window.innerHeight - 120) return light(null) }
+      const seen = [...el.querySelectorAll("[data-poster]")].filter(onScreen)
+      if (!seen.length) return light(null)
+      const at = lit ? seen.indexOf(lit) : -1
+      light(seen[(at + 1) % seen.length])
+    }
+    const over = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return
+      hovered = (e.target as Element | null)?.closest?.(".fav-tile")?.querySelector("[data-poster]") ?? null
+      if (hovered) light(hovered)
+    }
+    el.addEventListener("pointerover", over)
+    const first = window.setTimeout(turn, 900)
+    const timer = window.setInterval(turn, SPOTLIGHT_MS)
+    return () => { window.clearTimeout(first); window.clearInterval(timer); el.removeEventListener("pointerover", over); light(null) }
+  }, [root, on])
+}
+
 /* ── PLAY — the game browser. A flag-forward Game-of-the-Day hero sits above
    the fold (one tap to play), then locally-derived personal rails (jump back
    in · because-you-played · most loved), the learning spine, the full
@@ -149,6 +194,8 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
   }
 
   const selectChip = (group: string | null) => { setActiveGroup(group); setQ("") }
+  const playRef = useRef<HTMLDivElement>(null)
+  usePosterSpotlight(playRef, SLIM)
 
   // The UI overhaul's Play: every group as a section of the one page (All), and
   // as a chip that shows it alone. Favorites and Creator's Picks lead the chips;
@@ -163,7 +210,7 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
   const chips = [{ id: ALL_CHIP, label: t("All") }, ...sections.map(sec => ({ id: sec.id, label: sec.label })), { id: VIEW_ALL, label: "A–Z" }]
 
   return (
-    <div id="play-top" className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: 20, scrollMarginTop: 96 }}>
+    <div id="play-top" ref={playRef} className={SLIM ? "carto-slide-up pa-on" : "carto-slide-up"} style={{ display: "flex", flexDirection: "column", gap: 20, scrollMarginTop: 96 }}>
       {/* Title + Surprise me (variable-reward shuffle across the whole catalogue).
           UI overhaul (test site): no title block; Surprise me sits on the search row below. */}
       {!SLIM && (
@@ -505,7 +552,7 @@ const CardFace = memo(function CardFace({ g, accent }: { g: Entry; accent: strin
   return (
     <>
       <div style={{ position: "relative", margin: "12px 12px 0", height: POSTER_H, borderRadius: 12, overflow: "hidden", border: `1px solid ${T.line}`, background: tint(accent, 0.08) }}>
-        <div className={TODAY_HERO_TEST() ? "poster-live" : undefined} style={{ position: "absolute", left: 0, top: 0, width: `${100 / ART_SCALE}%`, height: `${100 / ART_SCALE}%`, transform: `scale(${ART_SCALE})`, transformOrigin: "0 0" }}>
+        <div data-deck-live="" className={TODAY_HERO_TEST() ? "poster-live" : undefined} style={{ position: "absolute", left: 0, top: 0, width: `${100 / ART_SCALE}%`, height: `${100 / ART_SCALE}%`, transform: `scale(${ART_SCALE})`, transformOrigin: "0 0" }}>
           <GamePoster id={g.id} accent={accent} variant="hero" />
         </div>
         {/* Tucked into the poster's top-left corner (test site: a tag over the deck's corner instead, TrendingTag) */}

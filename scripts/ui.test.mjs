@@ -633,11 +633,32 @@ test('the UI overhaul\'s carousel art moves slide by slide, and stands still und
   for (const k of ['cz-fan', 'cz-codex-', 'cz-fotd', 'cz-save-mail', 'cz-save-bonus', 'cz-ad-horn', 'cz-ptr-fan', 'cz-ptr-codex', 'cz-ptr-save']) assert.ok(s.includes(k), k)
   assert.match(s, /<div className=\{UI \? "cz-live" : undefined\}>/)
   const at = css.indexOf("/* Today's carousel art (UI overhaul")
-  const block = css.slice(at)
+  const block = css.slice(at, css.indexOf('/* Game posters (UI overhaul'))
   const q = block.indexOf('@media (prefers-reduced-motion: no-preference) {'), end = block.indexOf('\n}\n', q)
   // Every animation rule sits inside the one no-preference query; outside it are only the keyframes.
   const outside = block.slice(0, q) + block.slice(end)
   assert.doesNotMatch(outside.replace(/@keyframes [^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, ''), /animation:/)
   assert.match(block.slice(0, q), /\.cz-ptr \{ display: none;/)
   for (const k of ['czFan', 'czOpen', 'czHoist', 'czShine', 'czSaveBonus', 'czHorn', 'czCall']) assert.match(css, new RegExp('@keyframes ' + k + ' '))
+})
+
+// Game posters in the UI overhaul: each moves in its own way, one at a time
+// (the tile whose turn it is has .poster-live), and never under reduced motion.
+test('the UI overhaul\'s game posters move one at a time, and not under reduced motion', () => {
+  const css = read('src/index.css'), play = read('src/components/PlayTab.tsx'), art = read('src/components/GamePoster.tsx')
+  const at = css.indexOf('/* Game posters (UI overhaul')
+  const block = css.slice(at)
+  const q = block.indexOf('@media (prefers-reduced-motion: no-preference) {'), end = block.indexOf('\n}\n', q)
+  const rules = block.slice(q, end).split('\n').filter(l => /animation:/.test(l))
+  assert.ok(rules.length >= 20, `${rules.length} rules`)
+  for (const l of rules) assert.match(l, /^  \.pa-on \.poster-live \./, l)
+  const outside = block.slice(0, q) + block.slice(end)
+  assert.doesNotMatch(outside.replace(/@keyframes [^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, ''), /animation:/)
+  // Every class the rules move is drawn by a poster.
+  for (const c of new Set(rules.flatMap(l => l.match(/\.pa-[a-z0-9-]+/g) ?? []))) if (c !== '.pa-on') assert.ok(art.includes(c.slice(1)), c)
+  // The turn-taking: off under reduced motion, quiet while the Trending deck is on screen.
+  assert.match(play, /if \(window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\) return/)
+  assert.match(play, /usePosterSpotlight\(playRef, SLIM\)/)
+  assert.match(play, /const deck = el\.querySelector\("\[data-deck-live\]"\)/)
+  assert.match(read('src/components/FlagTile.tsx'), /<div data-poster=""/)
 })

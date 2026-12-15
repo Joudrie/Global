@@ -56,9 +56,9 @@ function UrlImg({ src, style }: { src: string; style?: CSSProperties }) {
 const urlImg = (src: string, style: CSSProperties = {}) => <UrlImg src={src} style={style} />
 
 // A small framed flag "card" used inside composed scenes.
-function MiniFlag({ code, src, style }: { code?: string; src?: string; style?: CSSProperties }) {
+function MiniFlag({ code, src, style, className }: { code?: string; src?: string; style?: CSSProperties; className?: string }) {
   return (
-    <div style={{ aspectRatio: "3 / 2", borderRadius: 4, overflow: "hidden", border: `1px solid ${T.line}`, boxShadow: `0 2px 6px -3px ${tint(T.text, 0.55)}`, background: T.surface, ...style }}>
+    <div className={className} style={{ aspectRatio: "3 / 2", borderRadius: 4, overflow: "hidden", border: `1px solid ${T.line}`, boxShadow: `0 2px 6px -3px ${tint(T.text, 0.55)}`, background: T.surface, ...style }}>
       {src ? urlImg(src) : code ? flag(code) : null}
     </div>
   )
@@ -113,12 +113,12 @@ function BordersScene() {
 }
 
 // 2×2 grid of curated flags; `ring` highlights one cell (the impostor).
-function FourGrid({ codes, ring, badge }: { codes: string[]; ring?: number; badge?: ReactNode }) {
+function FourGrid({ codes, ring, badge, move }: { codes: string[]; ring?: number; badge?: ReactNode; move?: string }) {
   return (
-    <div style={{ position: "absolute", inset: 0 }}>
+    <div className={move} style={{ position: "absolute", inset: 0 }}>
       <div style={{ position: "absolute", inset: 0, display: "grid", gridTemplateColumns: "1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 2, background: T.line }}>
         {codes.map((c, i) => (
-          <div key={c} style={{ position: "relative", overflow: "hidden" }}>
+          <div key={c} className="pa-cell" style={{ position: "relative", overflow: "hidden", ["--i" as string]: i, ["--dx" as string]: i % 2 ? "-50%" : "50%", ["--dy" as string]: i > 1 ? "-50%" : "50%" }}>
             {flag(c)}
             {ring === i && <div style={{ position: "absolute", inset: 2, borderRadius: 4, border: `2px solid ${T.danger}` }} />}
           </div>
@@ -158,16 +158,16 @@ function PosterPie({ size }: { size: number }) {
 function Versus({ a, b, accent, hero, arrows = false, focusB }: { a: string; b: string; accent: string; hero: boolean; arrows?: boolean; focusB?: string }) {
   const badge: CSSProperties = { position: "absolute", top: "8%", borderRadius: 999, padding: hero ? 4 : 2, display: "flex", background: `${T.surface}F0`, boxShadow: `0 2px 6px -2px ${tint(T.text, 0.6)}` }
   return (
-    <div style={{ position: "absolute", inset: 0, display: "flex", gap: 2, background: T.line }}>
-      <div style={{ flex: 1, overflow: "hidden" }}>{flag(a)}</div>
-      <div style={{ flex: 1, overflow: "hidden" }}>{flag(b, focusB ? { objectPosition: focusB } : {})}</div>
+    <div className="pa-vs" style={{ position: "absolute", inset: 0, display: "flex", gap: 2, background: T.line }}>
+      <div className="pa-vs-a" style={{ flex: 1, overflow: "hidden" }}>{flag(a)}</div>
+      <div className="pa-vs-b" style={{ flex: 1, overflow: "hidden" }}>{flag(b, focusB ? { objectPosition: focusB } : {})}</div>
       {arrows && (
         <>
           <span style={{ ...badge, left: "7%" }}><ArrowUp size={hero ? 16 : 12} color={T.green} strokeWidth={2.4} /></span>
           <span style={{ ...badge, right: "7%" }}><ArrowDown size={hero ? 16 : 12} color={T.danger} strokeWidth={2.4} /></span>
         </>
       )}
-      <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: hero ? 34 : 24, height: hero ? 34 : 24, borderRadius: 999, background: accent, color: T.onAccent, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 800, fontSize: hero ? 13 : 9, boxShadow: `0 2px 8px -2px ${tint(T.text, 0.6)}` }}>VS</div>
+      <div className="pa-vs-seal" style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: hero ? 34 : 24, height: hero ? 34 : 24, borderRadius: 999, background: accent, color: T.onAccent, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 800, fontSize: hero ? 13 : 9, boxShadow: `0 2px 8px -2px ${tint(T.text, 0.6)}` }}>VS</div>
     </div>
   )
 }
@@ -188,9 +188,9 @@ function FlagRow({ items, accent, hero, sq = false }: { items: { code?: string; 
   return (
     <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", gap: hero ? 8 : 4, padding: hero ? "0 14px" : "0 7px", background: `radial-gradient(120% 120% at 50% 22%, ${tint(accent, 0.2)}, ${tint(accent, 0.06)})` }}>
       {items.map((it, i) => (
-        <div key={i} style={{ display: "flex", alignItems: "center", gap: hero ? 8 : 4, minWidth: 0, flex: 1 }}>
-          {i > 0 && <span style={{ flex: "0 0 auto", width: hero ? 12 : 7, height: 2, background: tint(accent, 0.6) }} />}
-          <MiniFlag code={it.code} src={it.src} style={{ flex: 1, minWidth: 0 }} />
+        <div key={i} className="pa-row" style={{ display: "flex", alignItems: "center", gap: hero ? 8 : 4, minWidth: 0, flex: 1, ["--i" as string]: i }}>
+          {i > 0 && <span className="pa-row-link" style={{ flex: "0 0 auto", width: hero ? 12 : 7, height: 2, background: tint(accent, 0.6) }} />}
+          <MiniFlag className="pa-row-flag" code={it.code} src={it.src} style={{ flex: 1, minWidth: 0 }} />
         </div>
       ))}
     </div>
@@ -323,13 +323,16 @@ function AbroadStamps({ id }: { id: string }) {
   return (
     <svg viewBox="0 0 140 72" preserveAspectRatio="xMidYMid meet" style={{ width: "100%", height: "100%", display: "block" }}>
       <g transform="translate(40 24) rotate(-8)" style={stamp}>
+      <g className="pa-stamp" style={{ ["--i" as string]: 0 }}>
         <rect x={-29} y={-13} width={58} height={26} rx={3} stroke={T.warm} {...ink} />
         <rect x={-26.5} y={-10.5} width={53} height={21} rx={1.8} stroke={T.warm} fill="none" strokeWidth={0.6} />
         {label(-5.4, rect.label, T.warm)}
         {name(3.6, rect.name, T.warm, rect.size, rect.width, rect.lang)}
         {rect.sub && label(8.6, rect.sub, T.warm, rect.subSize)}
       </g>
+      </g>
       <g transform="translate(103 26) rotate(11)" style={stamp}>
+      <g className="pa-stamp" style={{ ["--i" as string]: 1 }}>
         <circle r={21} stroke={T.cyan} {...ink} />
         <circle r={17.6} stroke={T.cyan} fill="none" strokeWidth={0.6} />
         <line x1={-16.4} x2={16.4} y1={-6.2} y2={-6.2} stroke={T.cyan} strokeWidth={0.6} />
@@ -338,16 +341,21 @@ function AbroadStamps({ id }: { id: string }) {
         {name(circle.sub ? 3.8 : 3.1, circle.name, T.cyan, circle.size, circle.width, circle.lang)}
         {circle.sub && label(11.4, circle.sub, T.cyan, circle.subSize)}
       </g>
+      </g>
       <g transform="translate(71 52) rotate(-3)" style={stamp}>
+      <g className="pa-stamp" style={{ ["--i" as string]: 2 }}>
         <rect x={-32} y={-12.5} width={64} height={25} rx={12.5} stroke={T.text} fill="none" strokeWidth={1.6} />
         {label(-5.2, pill.label, T.text)}
         {name(5.4, pill.name, T.text, pill.size, pill.width, pill.lang)}
       </g>
+      </g>
       {both && (
         <g transform="translate(122 60) rotate(7)" style={stamp}>
+      <g className="pa-stamp" style={{ ["--i" as string]: 3 }}>
           <rect x={-15} y={-8} width={30} height={16} rx={2} stroke={T.green} fill="none" strokeWidth={1.1} />
           {label(-2.4, citiesLabel, T.green, 3)}
           {name(4.4, citiesName, T.green, citiesSize, citiesWidth, lang())}
+      </g>
         </g>
       )}
     </svg>
@@ -478,7 +486,7 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       // The American flag drained to pure black and white, on the normal wash.
       return { bleed: false, node: (
         <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ width: hero ? "52%" : "64%", aspectRatio: "3 / 2", borderRadius: 4, overflow: "hidden", border: `1px solid ${T.line}`, boxShadow: `0 3px 10px -4px ${tint(T.text, 0.6)}` }}>
+          <div className="pa-sil" style={{ width: hero ? "52%" : "64%", aspectRatio: "3 / 2", borderRadius: 4, overflow: "hidden", border: `1px solid ${T.line}`, boxShadow: `0 3px 10px -4px ${tint(T.text, 0.6)}` }}>
             {flag("us", { filter: "grayscale(1) contrast(1.6)" })}
           </div>
         </div>
@@ -530,13 +538,13 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       // Top half of one flag stitched to the bottom half of another.
       return { bleed: true, node: (
         <div style={{ ...box }}>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: "50%", overflow: "hidden" }}>
+          <div className="pa-fk-top" style={{ position: "absolute", left: 0, right: 0, top: 0, height: "50%", overflow: "hidden" }}>
             {flag("de", { height: "200%" })}
           </div>
-          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "50%", overflow: "hidden" }}>
+          <div className="pa-fk-bot" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "50%", overflow: "hidden" }}>
             {flag("br", { height: "200%", transform: "translateY(-50%)" })}
           </div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: "50%", height: 2, marginTop: -1, background: T.surface, opacity: 0.9 }} />
+          <div className="pa-fk-seam" style={{ position: "absolute", left: 0, right: 0, top: "50%", height: 2, marginTop: -1, background: T.surface, opacity: 0.9 }} />
         </div>
       ) }
 
@@ -581,12 +589,12 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       return { bleed: false, node: (
         <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center", gap: hero ? 12 : 7 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: hero ? 5 : 3, width: hero ? "24%" : "30%" }}>
-            <div style={chip}><LayoutIcon id="diagonal" width={hero ? 28 : 16} ink={accent} /></div>
-            <div style={chip}>{["#FFCD00", "#FF671F", "#FFFFFF"].map(dot)}</div>
-            <div style={chip}><Bird size={hero ? 16 : 10} color={accent} strokeWidth={1.8} /></div>
+            <div className="pa-id-chip" style={{ ...chip, ["--i" as string]: 0, ["--acc" as string]: accent }}><LayoutIcon id="diagonal" width={hero ? 28 : 16} ink={accent} /></div>
+            <div className="pa-id-chip" style={{ ...chip, ["--i" as string]: 1, ["--acc" as string]: accent }}>{["#FFCD00", "#FF671F", "#FFFFFF"].map(dot)}</div>
+            <div className="pa-id-chip" style={{ ...chip, ["--i" as string]: 2, ["--acc" as string]: accent }}><Bird size={hero ? 16 : 10} color={accent} strokeWidth={1.8} /></div>
           </div>
-          <span style={{ width: hero ? 16 : 9, height: 2, background: tint(accent, 0.7) }} />
-          <MiniFlag code="bt" style={{ width: hero ? "34%" : "40%" }} />
+          <span className="pa-id-line" style={{ width: hero ? 16 : 9, height: 2, background: tint(accent, 0.7) }} />
+          <MiniFlag className="pa-id-flag" code="bt" style={{ width: hero ? "34%" : "40%" }} />
         </div>
       ) }
     }
@@ -717,9 +725,9 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
         <div style={{ ...box }}>
           <svg viewBox="0 0 300 200" preserveAspectRatio="none" style={{ width: "100%", height: "100%", display: "block" }}>
             <rect x={0} y={0} width={100} height={200} fill="#008C45" />
-            <rect x={100} y={0} width={100} height={200} fill="#0047AB" />
+            <rect className="pa-se-band" x={100} y={0} width={100} height={200} fill="#0047AB" />
             <rect x={200} y={0} width={100} height={200} fill="#CD212A" />
-            <rect x={104} y={6} width={92} height={188} fill="none" stroke={T.danger} strokeWidth={8} rx={4} />
+            <rect className="pa-se-ring" pathLength={1} x={104} y={6} width={92} height={188} fill="none" stroke={T.danger} strokeWidth={8} rx={4} />
           </svg>
         </div>
       ) }
@@ -782,7 +790,7 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       ) }
     case "continentsort":
       // One flag from each corner of the world.
-      return { bleed: true, node: <FourGrid codes={["jp", "br", "fr", "za"]} /> }
+      return { bleed: true, node: <FourGrid codes={["jp", "br", "fr", "za"]} move="pa-sort" /> }
 
     // ── Sharp Recall ──
     case "reversequiz":
@@ -840,12 +848,12 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       // Someone speaking; the bubble holds candidate flags and a mystery.
       return { bleed: false, node: (
         <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center", gap: hero ? 12 : 7 }}>
-          {!sq && <Speech size={hero ? 36 : 24} color={accent} strokeWidth={1.5} />}
+          {!sq && <span className="pa-lang-voice" style={{ display: "flex" }}><Speech size={hero ? 36 : 24} color={accent} strokeWidth={1.5} /></span>}
           <div style={{ position: "relative", display: "flex", alignItems: "center", gap: hero ? 6 : 4, padding: hero ? "8px 12px" : "5px 8px", borderRadius: 12, background: T.surface, border: `1px solid ${T.line}`, boxShadow: `0 2px 6px -3px ${tint(T.text, 0.5)}` }}>
             <span style={{ position: "absolute", left: -5, top: "50%", width: 9, height: 9, transform: "translateY(-50%) rotate(45deg)", background: T.surface, borderLeft: `1px solid ${T.line}`, borderBottom: `1px solid ${T.line}` }} />
-            <MiniFlag code="it" style={{ width: hero ? 26 : 18, boxShadow: "none" }} />
-            <MiniFlag code="jp" style={{ width: hero ? 26 : 18, boxShadow: "none" }} />
-            <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 800, fontSize: hero ? 16 : 12, color: accent }}>?</span>
+            <MiniFlag className="pa-lang-f pa-lang-f1" code="it" style={{ width: hero ? 26 : 18, boxShadow: "none" }} />
+            <MiniFlag className="pa-lang-f pa-lang-f2" code="jp" style={{ width: hero ? 26 : 18, boxShadow: "none" }} />
+            <span className="pa-lang-q" style={{ display: "inline-block", fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 800, fontSize: hero ? 16 : 12, color: accent }}>?</span>
           </div>
         </div>
       ) }
@@ -912,13 +920,13 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
         <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center", gap: hero ? 12 : 7 }}>
           <div style={{ position: "relative", width: hero ? "28%" : "34%" }}>
             <MiniFlag code="it" />
-            <div style={{ position: "absolute", right: -5, top: -5, width: hero ? 18 : 14, height: hero ? 18 : 14, borderRadius: 999, background: T.surface, border: `1.5px solid ${T.green}`, color: T.green, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div className="pa-fg-mark pa-fg-ok" style={{ position: "absolute", right: -5, top: -5, width: hero ? 18 : 14, height: hero ? 18 : 14, borderRadius: 999, background: T.surface, border: `1.5px solid ${T.green}`, color: T.green, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Check size={hero ? 11 : 8} strokeWidth={3} />
             </div>
           </div>
           <div style={{ position: "relative", width: hero ? "28%" : "34%" }}>
-            <MiniFlag code="it" style={{ transform: "scaleX(-1)" }} />
-            <div style={{ position: "absolute", right: -5, top: -5, width: hero ? 18 : 14, height: hero ? 18 : 14, borderRadius: 999, background: T.surface, border: `1.5px solid ${T.danger}`, color: T.danger, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <MiniFlag className="pa-fg-fake" code="it" style={{ transform: "scaleX(-1)" }} />
+            <div className="pa-fg-mark pa-fg-no" style={{ position: "absolute", right: -5, top: -5, width: hero ? 18 : 14, height: hero ? 18 : 14, borderRadius: 999, background: T.surface, border: `1.5px solid ${T.danger}`, color: T.danger, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <X size={hero ? 11 : 8} strokeWidth={3} />
             </div>
           </div>
