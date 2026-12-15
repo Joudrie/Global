@@ -623,19 +623,22 @@ body {
 @media (max-width: 359px) { .pl-surprise > span { display: none; } .pl-surprise { padding: 0 !important; } }
 
 /* Today's Flag Map banner (UI overhaul; MainTabs.tsx → FlagMapBanner): a strip of
-   the map behind the words. It drifts 36px west once as Today opens, then rests;
-   a press (or hover) zooms it a little. Neither moves under reduced motion. */
-.fmb-zoom, .fmb-map, .fmb-fade { position: absolute; inset: 0; display: block; }
-.fmb-zoom { transform-origin: 70% 45%; }
-.fmb-map { background-repeat: repeat-x; background-size: auto 196px; background-position: 60px -34px; }
-@keyframes fmbDrift { from { transform: translateX(36px); } to { transform: translateX(0); } }
+   the map behind the words. The world turns west to east, always, one turn in
+   90s (the strip is 470px wide at this size and repeats, so it loops), and
+   stops while it's off screen; a press (or hover) zooms it a little. Under
+   reduced motion it stands still. */
+.fmb-zoom, .fmb-fade { position: absolute; inset: 0; display: block; }
+.fmb-zoom { transform-origin: 70% 45%; overflow: hidden; }
+.fmb-map { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% + 470.4px); display: block;
+  background-repeat: repeat-x; background-size: 470.4px 196px; background-position: 60px -34px; }
+@keyframes fmbTurn { from { transform: translateX(-470.4px); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: no-preference) {
-  .fmb-map { left: -40px; background-position: 100px -34px; animation: fmbDrift 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .fmb-map { animation: fmbTurn 90s linear infinite; }
+  .fmb-paused .fmb-map { animation-play-state: paused; }
   .fmb-zoom { transition: transform 0.36s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .fmb:active .fmb-zoom { transform: scale(1.07); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .fmb:hover .fmb-zoom { transform: scale(1.04); } }
-@media (max-width: 359px) { .fmb-map { background-size: auto 180px; } }
 
 /* Play in the UI overhaul (PlayTab.tsx): the chips scroll sideways, out to the
    page's edges; the catalogue is a grid, three to a row (two under 360px, and
@@ -649,3 +652,83 @@ body {
 /* Three to a row, the posters are small: the favourite star is drawn smaller over them. */
 .pl-grid:not(.pl-grid-2) .fav-star { scale: 0.8; transform-origin: 100% 0; }
 @media (max-width: 359px) { .pl-grid:not(.pl-grid-2) .fav-star { scale: 1; } }
+
+/* Today's carousel art (UI overhaul; MainTabs.tsx, inside .cz-live): each slide
+   shows its own small interaction, in Flag Studio's manner: the pointer clicks
+   and the pieces answer. One slide is drawn at a time, so one plays at a time,
+   from its start. All of it is inside the no-preference query: under reduced
+   motion the art is the still picture and the pointer isn't drawn. */
+.cz-ptr { display: none; position: absolute; z-index: 6; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .cz-live .cz-ptr { display: block; }
+  .cz-live .cz-ptr > svg { transform-origin: 0 0; }
+
+  /* The Arcade: the pointer taps the top flag, it flies off and tucks in at the
+     back, the other two step forward. Three flags, a third of the loop apart. */
+  .cz-live .cz-fan { animation: czFan 6s cubic-bezier(0.3, 0.7, 0.2, 1) infinite; }
+  .cz-live .cz-fan-1 { animation-delay: -4s; }
+  .cz-live .cz-fan-0 { animation-delay: -2s; }
+  .cz-live .cz-ptr-fan { left: 78%; top: 62%; animation: czFanPtr 2s ease-in-out infinite; }
+  .cz-live .cz-ptr-fan > svg { animation: czTap2 2s linear infinite; }
+
+  /* The Codex: the pointer taps a flag and it opens to fill the frame, then
+     closes; then another. */
+  .cz-live .cz-codex-1 { animation: czOpen 7s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; transform-origin: 100% 0; position: relative; }
+  .cz-live .cz-codex-2 { animation: czOpen 7s cubic-bezier(0.2, 0.7, 0.2, 1) -3.5s infinite; transform-origin: 0 100%; position: relative; }
+  .cz-live .cz-ptr-codex { animation: czCodexPtr 7s ease-in-out infinite; }
+  .cz-live .cz-ptr-codex > svg { animation: czTapCodex 7s linear infinite; }
+
+  /* Flag of the Day: the flag is run up into place, then catches the light now and then. */
+  .cz-live .cz-fotd { animation: czHoist 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .cz-live .cz-fotd::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none;
+    background: linear-gradient(100deg, rgba(255,252,244,0), rgba(255,252,244,0.55), rgba(255,252,244,0));
+    animation: czShine 5s ease-in-out 1.2s infinite; transform: translateX(-130%); }
+
+  /* Save your progress: the pointer clicks the envelope, and the bonus pulls are stamped on. */
+  .cz-live .cz-ptr-save { animation: czSavePtr 5s ease-in-out infinite; }
+  .cz-live .cz-ptr-save > svg { animation: czTapSave 5s linear infinite; }
+  .cz-live .cz-save-mail { animation: czSaveMail 5s ease-in-out infinite; }
+  .cz-live .cz-save-bonus { animation: czSaveBonus 5s cubic-bezier(0.3, 1.4, 0.4, 1) infinite; }
+
+  /* Your ad here: the megaphone calls out, twice, and rests. */
+  .cz-live .cz-ad-horn { animation: czHorn 3.6s ease-in-out infinite; transform-origin: 30% 60%; }
+  .cz-live .cz-ad::before, .cz-live .cz-ad::after { content: ""; position: absolute; left: 62%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px;
+    border-radius: 50%; border: 1.5px solid currentColor; opacity: 0; animation: czCall 3.6s ease-out infinite; }
+  .cz-live .cz-ad::after { animation-delay: 0.5s; }
+}
+@keyframes czFan {
+  0%, 8%      { transform: translate(9px, 5px) rotate(6deg); z-index: 3; }
+  18%         { transform: translate(64px, 0) rotate(15deg); z-index: 3; }
+  18.01%      { transform: translate(64px, 0) rotate(15deg); z-index: 0; }
+  30%, 41.3%  { transform: translate(-9px, -5px) rotate(-6deg); z-index: 0; }
+  52%, 74.7%  { transform: translate(0, 0) rotate(0deg); z-index: 1; }
+  85%, 100%   { transform: translate(9px, 5px) rotate(6deg); z-index: 3; }
+}
+@keyframes czFanPtr { 0%, 100% { left: 96%; top: 92%; } 18%, 30% { left: 70%; top: 58%; } 55% { left: 96%; top: 92%; } }
+@keyframes czTap2 { 0%, 18%, 28%, 100% { transform: scale(1); } 23% { transform: scale(0.8); } }
+@keyframes czOpen {
+  0%, 12%   { transform: scale(1); z-index: 1; }
+  20%, 40%  { transform: scale(2.1, 2.14); z-index: 4; }
+  48%       { transform: scale(1); z-index: 4; }
+  48.01%, 100% { transform: scale(1); z-index: 1; }
+}
+@keyframes czCodexPtr {
+  0%   { left: 100%; top: 100%; }
+  9%, 14%  { left: 68%; top: 22%; }
+  30%, 50% { left: 104%; top: 96%; }
+  59%, 64% { left: 20%; top: 68%; }
+  80%, 100% { left: 100%; top: 100%; }
+}
+@keyframes czTapCodex { 0%, 9%, 13%, 59%, 63%, 100% { transform: scale(1); } 11%, 61% { transform: scale(0.8); } }
+@keyframes czHoist { from { transform: translateY(125%); } 70% { transform: translateY(-5%); } to { transform: translateY(0); } }
+@keyframes czShine { 0% { transform: translateX(-130%); } 22%, 100% { transform: translateX(330%); } }
+@keyframes czSavePtr { 0%, 100% { left: 102%; top: 78%; } 14%, 22% { left: 92%; top: 2%; } 45%, 80% { left: 102%; top: 78%; } }
+@keyframes czTapSave { 0%, 14%, 20%, 100% { transform: scale(1); } 17% { transform: scale(0.8); } }
+@keyframes czSaveMail { 0%, 16%, 30%, 100% { transform: scale(1); } 21% { transform: scale(1.22); } }
+@keyframes czSaveBonus {
+  0%, 24%   { transform: translateX(-50%) scale(0.5); opacity: 0; }
+  34%, 88%  { transform: translateX(-50%) scale(1); opacity: 1; }
+  96%, 100% { transform: translateX(-50%) scale(1); opacity: 0; }
+}
+@keyframes czHorn { 0%, 44%, 100% { transform: rotate(0deg); } 8%, 26% { transform: rotate(-10deg); } 17%, 35% { transform: rotate(4deg); } }
+@keyframes czCall { 0%, 6% { transform: scale(0.6); opacity: 0; } 14% { opacity: 0.7; } 40%, 100% { transform: scale(3.4); opacity: 0; } }
