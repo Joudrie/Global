@@ -356,11 +356,11 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
     <>
       {/* Quick Play — instant fun, charged up */}
       <button onClick={dailyDone ? undefined : onStartDaily} disabled={dailyDone} className="geo-tap carto-card"
-        style={{ display: "flex", alignItems: "center", gap: 14, padding: "15px 16px", borderRadius: 16, textAlign: "left", cursor: dailyDone ? "default" : "pointer",
+        style={{ display: "flex", alignItems: "center", gap: COMPACT ? 10 : 14, padding: COMPACT ? "9px 12px" : "15px 16px", borderRadius: COMPACT ? 14 : 16, textAlign: "left", cursor: dailyDone ? "default" : "pointer",
           border: `1px solid ${tint(ACCENT.today, 0.4)}`,
           background: `linear-gradient(150deg, ${tint(ACCENT.today, 0.16)}, ${T.surface} 72%)`,
           ["--wash" as string]: tint(ACCENT.today, 0.45) }}>
-        <span className="dx-fan" style={{ position: "relative", width: 56, height: 42, flexShrink: 0 }}>
+        <span className="dx-fan" style={{ position: "relative", width: 56, height: 42, flexShrink: 0, ...(COMPACT ? { transform: "scale(0.8)", margin: "-4px -6px" } : null) }}>
           {["ke", "in", "br"].map((c, k) => (
             <span key={c} style={{ position: "absolute", top: 6, left: 10, width: 36, height: 26, borderRadius: 5, overflow: "hidden",
               border: `1.5px solid ${T.surface}`, transform: `translateX(${(k - 1) * 7}px) rotate(${(k - 1) * 7}deg)`,
@@ -370,14 +370,14 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           ))}
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="geo-display" style={{ fontWeight: 800, fontSize: 19, letterSpacing: "-0.01em", color: T.text }}>{t("Daily Expedition")}</div>
+          <div className="geo-display" style={{ fontWeight: 800, fontSize: COMPACT ? 16 : 19, letterSpacing: "-0.01em", color: T.text }}>{t("Daily Expedition")}</div>
           {/* The flame sits in the line of text, so a wrapped line runs on under it. */}
-          <div style={{ color: T.muted, fontSize: 11.5, lineHeight: 1.45, marginTop: 2 }}>
+          <div style={{ color: T.muted, fontSize: COMPACT ? 11 : 11.5, lineHeight: 1.4, marginTop: COMPACT ? 0 : 2 }}>
             {streak > 0 && <FlameIcon size={12} color={T.amber} strokeWidth={1.7} aria-hidden style={{ display: "inline-block", verticalAlign: "-2px", marginRight: 4 }} />}
             {streakLine}
           </div>
         </div>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 18px", borderRadius: 999, flexShrink: 0, background: dailyDone ? T.green : ACCENT.today, color: T.onAccent }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: COMPACT ? "8px 14px" : "10px 18px", borderRadius: 999, flexShrink: 0, background: dailyDone ? T.green : ACCENT.today, color: T.onAccent }}>
           {dailyDone
             ? <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14 }}>{todayResult ? `✓ ${todayResult.score}/${todayResult.total}` : `✓ ${t("Done")}`}</span>
             : <><span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14 }}>{t("Go")}</span><span style={{ fontSize: 14 }}>→</span></>}
@@ -387,7 +387,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
   )
 
   return (
-    <div className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: COMPACT ? 12 : 18 }}>
+    <div className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: COMPACT ? 14 : 18 }}>
       <AutoLanguageNote />
       <LanguageOffer />
 
@@ -591,6 +591,33 @@ function AboutGlobalio({ onGoCodex }: { onGoCodex: () => void }) {
     e.preventDefault()
     onGoCodex()
   }
+  const footer = (
+    <>
+      <nav aria-label={t("Site")} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", marginTop: COMPACT ? 8 : 16, fontSize: 11.5 }}>
+        {FOOTER_LINKS.map(([href, label]) => (
+          <a key={href} href={href} style={{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 8px", color: T.dim, textDecoration: "none" }}>{t(label)}</a>
+        ))}
+      </nav>
+      <p style={{ textAlign: "center", fontSize: 10.5, color: T.dim, margin: "0 0 8px" }}>
+        {t("Last updated {date} · New games every month", { date: localDate(LAST_UPDATED) })}
+      </p>
+    </>
+  )
+  // Test site: one small row, the maker's photo and a link to the About page.
+  if (COMPACT) return (
+    <section aria-labelledby="about-globalio" style={{ marginTop: 8, paddingTop: 12, borderTop: `1px solid ${T.line}` }}>
+      <a href={`${import.meta.env.BASE_URL}about/`} style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
+        <img src={`${import.meta.env.BASE_URL}about/sean.jpg`} alt="" width={36} height={36} loading="lazy" decoding="async"
+          style={{ width: 36, height: 36, borderRadius: 999, objectFit: "cover", objectPosition: "50% 20%", flexShrink: 0, border: `1px solid ${T.line}` }} />
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span id="about-globalio" className="geo-display" style={{ display: "block", fontSize: 13.5, fontWeight: 800, color: T.text }}>{t("About Globalio")}</span>
+          <span style={{ display: "block", color: T.muted, fontSize: 11, lineHeight: 1.35 }}>{t("Globalio is a free flag and geography game made by one independent developer who loves flags.")}</span>
+        </span>
+        <LineIcon name="chevronright" size={14} strokeWidth={1.8} color={T.dim} />
+      </a>
+      {footer}
+    </section>
+  )
   return (
     <section aria-labelledby="about-globalio" style={{ marginTop: 24, paddingTop: 16, borderTop: `1px solid ${T.line}` }}>
       <h2 id="about-globalio" className="geo-display" style={{ fontSize: 16, fontWeight: 800, margin: 0, color: T.text, letterSpacing: "-0.01em" }}>{t("About Globalio")}</h2>
@@ -634,7 +661,7 @@ const HERO_H = 238
 // Test site (features.ts → TODAY_HERO_TEST): a shorter deck with no descriptions,
 // so the first screen reaches the daily rituals.
 const COMPACT = TODAY_HERO_TEST()
-const DECK_H = COMPACT ? 136 : HERO_H
+const DECK_H = COMPACT ? 148 : HERO_H
 
 // The "Your ad here" slide's Contact us: the one public email.
 const ADVERTISE_HREF = "mailto:sjoudrie@gmail.com?subject=Advertising%20on%20Globalio"
@@ -707,7 +734,7 @@ function SaveProgressArt() {
 function FlagMapBanner({ accent, onOpen }: { accent: string; onOpen: () => void }) {
   return (
     <button onClick={onOpen} className="geo-tap carto-card flagmap-banner"
-      style={{ position: "relative", display: "flex", alignItems: "center", width: "100%", minHeight: 72, padding: 0, overflow: "hidden",
+      style={{ position: "relative", display: "flex", alignItems: "center", width: "100%", minHeight: 96, padding: 0, overflow: "hidden",
         borderRadius: 16, textAlign: "left", cursor: "pointer", border: `1px solid ${tint(accent, 0.36)}`,
         background: `linear-gradient(150deg, ${tint(accent, 0.12)}, ${T.surface} 70%)`, ["--wash" as string]: tint(accent, 0.42) }}>
       <span aria-hidden className="flagmap-banner-globe"><FlagGlobe /></span>

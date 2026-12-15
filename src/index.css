@@ -522,6 +522,13 @@ body {
    a 5s loop. Rest state (reduced motion) is the plain poster. Cursor positions
    are its tip, in % of the flag; the star moves in SVG units. */
 @media (prefers-reduced-motion: no-preference) {
+  .poster-live .fs-cursor { animation: fsCursor 5s ease-in-out infinite; }
+  .poster-live .fs-cursor > svg { animation: fsClick 5s linear infinite; transform-origin: 0 0; }
+  .poster-live .fs-mid { animation: fsMid 5s linear infinite; }
+  .poster-live .fs-band { animation: fsBand 5s linear infinite; }
+  .poster-live .fs-star { animation: fsStar 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .poster-live .fs-star-fill { animation: fsStarFill 5s linear infinite; }
+  .poster-live .fs-select { animation: fsSelect 5s linear infinite; }
   .fs-anim .fs-cursor { animation: fsCursor 5s ease-in-out infinite; }
   .fs-anim .fs-cursor > svg { animation: fsClick 5s linear infinite; transform-origin: 0 0; }
   .fs-anim .fs-mid { animation: fsMid 5s linear infinite; }
@@ -578,3 +585,29 @@ body {
 .flagmap-banner-globe .flag-globe { --globe: 190px; position: absolute; top: 50%; right: 0; transform: translateY(-50%); }
 .flagmap-banner-globe .flag-globe-strip { animation-duration: 70s; }
 @media (max-width: 359px) { .flagmap-banner-globe .flag-globe { --globe: 170px; } }
+
+/* Bottom tabs: the icon pops when tapped (ui.tsx → TabBar). */
+@keyframes tabPop { 0% { transform: scale(1); } 35% { transform: scale(0.82); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) { .tab-pop { animation: tabPop 0.32s ease-out; } }
+
+/* Play's Trending deck (test site): the posters move (PlayTab.tsx → .poster-live,
+   GamePoster.tsx). Still under reduced motion and everywhere else they're drawn. */
+.rob-scan { position: absolute; left: 0; right: 0; top: 0; height: 18%; opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,0.55), transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  /* Real or Bot: the real Canada, a scan line, then the bot's version; the seal pops. */
+  .poster-live .rob img { animation: robFlip 4s steps(1, end) infinite; }
+  .poster-live .rob-scan { animation: robScan 4s linear infinite; }
+  .poster-live .rob-seal { animation: robSeal 4s ease-out infinite; }
+  /* GeoPaint: the red stripes are painted lime, top to bottom. */
+  .poster-live .gp-stripe { animation: gpPaint 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * 0.12s); }
+  /* World Cup: the trophy lifts, the hosts wave in turn. */
+  .poster-live .wc-cup { animation: wcCup 3s ease-in-out infinite; }
+  .poster-live .wc-flag { animation: wcFlag 3s ease-in-out infinite; animation-delay: calc(var(--i) * 0.2s); }
+}
+@keyframes robFlip { 0%, 45% { filter: none; } 50%, 100% { filter: hue-rotate(160deg) saturate(1.4); } }
+@keyframes robScan { 0%, 38% { top: -18%; opacity: 0; } 40% { opacity: 1; } 52% { top: 100%; opacity: 1; } 53%, 100% { top: 100%; opacity: 0; } }
+@keyframes robSeal { 0%, 48% { transform: translateY(-50%) scale(1); } 54% { transform: translateY(-50%) scale(1.25); } 60%, 100% { transform: translateY(-50%) scale(1); } }
+@keyframes gpPaint { 0%, 10% { fill: #B22234; } 30%, 85% { fill: #A3E635; } 100% { fill: #B22234; } }
+@keyframes wcCup { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes wcFlag { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-4deg); } 90% { transform: rotate(3deg); } }

@@ -404,16 +404,16 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
     case "worldcup":
       // The three host nations behind a gleaming trophy.
       return { bleed: false, node: (
-        <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ position: "relative", display: "flex", gap: hero ? 5 : 3 }}>
-            {["us", "mx", "ca"].map(c => (
-              <MiniFlag key={c} code={c} style={{ width: hero ? 30 : 21, opacity: 0.85 }} />
+        <div style={{ ...box, background: wash, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: hero ? 6 : 4 }}>
+          {/* The trophy over the three hosts, all three whole (Mexico was hidden behind it). */}
+          <span className="wc-cup" style={{ display: "flex", padding: hero ? 6 : 4, borderRadius: 999, background: `${T.surface}F2`, border: `1px solid ${tint(accent, 0.5)}`,
+            boxShadow: `0 2px 10px -2px ${tint(T.text, 0.6)}` }}>
+            <LineIcon name="worldcup" size={hero ? 22 : 15} color={accent} strokeWidth={1.6} />
+          </span>
+          <div style={{ display: "flex", gap: hero ? 6 : 4 }}>
+            {["us", "mx", "ca"].map((c, i) => (
+              <span key={c} className="wc-flag" style={{ display: "flex", ["--i" as string]: i }}><MiniFlag code={c} style={{ width: hero ? 34 : 22 }} /></span>
             ))}
-            <span style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", display: "flex",
-              padding: hero ? 7 : 5, borderRadius: 999, background: `${T.surface}F2`, border: `1px solid ${tint(accent, 0.5)}`,
-              boxShadow: `0 2px 10px -2px ${tint(T.text, 0.6)}` }}>
-              <LineIcon name="worldcup" size={hero ? 24 : 16} color={accent} strokeWidth={1.6} />
-            </span>
           </div>
         </div>
       ) }
@@ -666,7 +666,8 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       return { bleed: true, node: (
         <svg viewBox="0 0 100 53" preserveAspectRatio="none" style={{ width: "100%", height: "100%", display: "block" }}>
           {Array.from({ length: 13 }, (_, i) => (
-            <rect key={i} x={0} y={i * sh} width={100} height={sh} fill={i % 2 === 0 ? LIME : "#FFFFFF"} />
+            <rect key={i} className={i % 2 === 0 ? "gp-stripe" : undefined} x={0} y={i * sh} width={100} height={sh} fill={i % 2 === 0 ? LIME : "#FFFFFF"}
+              style={i % 2 === 0 ? { ["--i" as string]: i / 2 } : undefined} />
           ))}
           <rect x={0} y={0} width={40} height={sh * 7} fill={NAVY} />
           {Array.from({ length: 4 }).flatMap((_, r) =>
@@ -920,10 +921,11 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       // A Canada that's the wrong colour — clearly a bot's work. Zoomed in a
       // touch so the maple leaf owns the left; the bot seal sits to the right.
       return { bleed: true, node: (
-        <div style={{ ...box, background: tint(accent, 0.1) }}>
+        <div className="rob" style={{ ...box, background: tint(accent, 0.1) }}>
           {flag("ca", { filter: "hue-rotate(160deg) saturate(1.4)", transform: "scale(1.25)", transformOrigin: "42% 50%" })}
           <div style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,0.07) 3px 4px)" }} />
-          <div style={{ position: "absolute", right: "7%", top: "50%", transform: "translateY(-50%)", width: hero ? 40 : 28, height: hero ? 40 : 28, borderRadius: 999, background: `${T.surface}F2`, border: `2px solid ${accent}`, color: accent, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 2px 10px -2px ${tint(T.text, 0.6)}` }}>
+          <div className="rob-scan" aria-hidden />
+          <div className="rob-seal" style={{ position: "absolute", right: "7%", top: "50%", transform: "translateY(-50%)", width: hero ? 40 : 28, height: hero ? 40 : 28, borderRadius: 999, background: `${T.surface}F2`, border: `2px solid ${accent}`, color: accent, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 2px 10px -2px ${tint(T.text, 0.6)}` }}>
             <LineIcon name="realorbot" size={hero ? 24 : 17} color={accent} strokeWidth={1.8} />
           </div>
         </div>
