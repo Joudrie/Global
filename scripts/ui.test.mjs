@@ -92,7 +92,7 @@ test('Today carousel: Crown & Succession carries a BETA pill like the app\'s own
 
 test('Today carousel: a "Your ad here" slide near the end invites advertisers by email', () => {
   const s = read('src/components/MainTabs.tsx')
-  const deck = s.slice(s.indexOf('<HeroDeck slides={['), s.indexOf(']} />', s.indexOf('<HeroDeck slides={[')))
+  const deck = s.slice(s.indexOf('<HeroDeck slides={uiSlideOrder(['), s.indexOf('])} />', s.indexOf('<HeroDeck slides={uiSlideOrder([')))
   assert.match(deck, /title: t\("Your ad here"\)/)
   assert.match(deck, /eyebrow: t\("Advertise on Globalio"\)/)
   assert.match(deck, /cta: t\("Contact us"\), href: ADVERTISE_HREF/)
@@ -105,15 +105,19 @@ test('Today carousel: a "Your ad here" slide near the end invites advertisers by
 
 test('Today carousel: the slides run in the order asked for, World Cup last, no fun-fact slide', () => {
   const s = read('src/components/MainTabs.tsx')
-  const deck = s.slice(s.indexOf('<HeroDeck slides={['), s.indexOf(']} />', s.indexOf('<HeroDeck slides={[')))
+  const deck = s.slice(s.indexOf('<HeroDeck slides={uiSlideOrder(['), s.indexOf('])} />', s.indexOf('<HeroDeck slides={uiSlideOrder([')))
   const order = ['eyebrow: t("Flag Studio")', 'eyebrow: t("The Arcade")', 'eyebrow: t("The Codex")', '<WordUpSlide ', 'title: t("Your ad here")',
     'eyebrow: `${t("Flag of the Day")}', '<ReignSlide ', 'eyebrow: t("Save your progress")', 'title: t("48 nations, one summer")']
   const at = order.map(k => deck.indexOf(k))
   assert.ok(at.every(i => i >= 0), `every slide is there: ${order.filter((_, k) => at[k] < 0)}`)
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'in this order')
   assert.doesNotMatch(deck, /Did you know\?/)
+  // The UI overhaul (test site) reorders them: the maker's projects and the
+  // advertisers' slide go to the back; Flag Map's and World Cup's slides are left out.
+  assert.match(s, /const UI_SLIDES = \["studio", "fotd", "codex", "arcade", "save", "wordup", "reign", "ad"\]\n/)
+  assert.match(s, /if \(!UI\) return slides\n/)
   // The save-progress slide is for signed-out players, and opens the app's own sign-in card.
-  assert.match(deck, /\.\.\.\(accounts && !signedIn \? \[\{ accent: ACCENT\.learn, eyebrow: t\("Save your progress"\), title: t\("Connect your email"\)/)
+  assert.match(deck, /\.\.\.\(accounts && !signedIn \? \[\{ id: "save", accent: ACCENT\.learn, eyebrow: t\("Save your progress"\), title: t\("Connect your email"\)/)
   // The bonus it promises is the one Flag Gacha grants.
   assert.match(s, /import \{ [^}]*SIGNUP_BONUS_PULLS[^}]* \} from "\.\.\/utils\/gacha"/)
   assert.match(read('src/utils/gacha.ts'), /export const SIGNUP_BONUS_PULLS = 5\n/)
@@ -583,4 +587,15 @@ test("a game opened from a content page's Play link: one Back returns to that pa
   assert.match(s, /return from\.origin === window\.location\.origin && from\.pathname !== window\.location\.pathname/)
   assert.match(s, /if \(link && FROM_CONTENT_PAGE\) leaveOnBack\.current = true/)
   assert.match(s, /if \(screen === "home"\) leaveOnBack\.current = false\n    if \(away && !backEntry\.current && !leaveOnBack\.current\) \{/)
+})
+
+// The UI overhaul's switch (src/features.ts → uiOverhaulOn): on the test site
+// and in dev, off on globalio.app; ?ui=1 / ?ui=0 force it either way.
+test('the UI overhaul is on for the test site and dev only', async () => {
+  const { uiOverhaulOn } = await import(new URL('../src/features.ts', import.meta.url).href)
+  assert.equal(uiOverhaulOn('', false, '/'), false)
+  assert.equal(uiOverhaulOn('', false, '/Global/'), true)
+  assert.equal(uiOverhaulOn('', true, '/'), true)
+  assert.equal(uiOverhaulOn('?ui=1', false, '/'), true)
+  assert.equal(uiOverhaulOn('?ui=0', false, '/Global/'), false)
 })
