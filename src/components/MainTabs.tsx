@@ -387,7 +387,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
   )
 
   return (
-    <div className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+    <div className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: COMPACT ? 10 : 18 }}>
       <AutoLanguageNote />
       <LanguageOffer />
 
@@ -497,7 +497,8 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           make in Flag Studio, for ideas), each given a bespoke, eye-catching
           card with its own accent, a faded watermark glyph and a clear CTA. */}
       <div>
-        <SectionHeader title={t("Daily rituals")} accent={ACCENT.today} />
+        {/* Test site: no header, every pixel of the first screen goes to the cards. */}
+        {!COMPACT && <SectionHeader title={t("Daily rituals")} accent={ACCENT.today} />}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {dailyRituals.map(e => {
             if (e.id === "dailydig") return <DailyDigRitual key={e.id} onPlay={() => launch(e)} />
@@ -633,7 +634,7 @@ const HERO_H = 238
 // Test site (features.ts → TODAY_HERO_TEST): a shorter deck with no descriptions,
 // so the first screen reaches the daily rituals.
 const COMPACT = TODAY_HERO_TEST()
-const DECK_H = COMPACT ? 156 : HERO_H
+const DECK_H = COMPACT ? 136 : HERO_H
 
 // The "Your ad here" slide's Contact us: the one public email.
 const ADVERTISE_HREF = "mailto:sjoudrie@gmail.com?subject=Advertising%20on%20Globalio"
@@ -706,11 +707,11 @@ function SaveProgressArt() {
 function FlagMapBanner({ accent, onOpen }: { accent: string; onOpen: () => void }) {
   return (
     <button onClick={onOpen} className="geo-tap carto-card flagmap-banner"
-      style={{ position: "relative", display: "flex", alignItems: "center", width: "100%", minHeight: 88, padding: 0, overflow: "hidden",
+      style={{ position: "relative", display: "flex", alignItems: "center", width: "100%", minHeight: 72, padding: 0, overflow: "hidden",
         borderRadius: 16, textAlign: "left", cursor: "pointer", border: `1px solid ${tint(accent, 0.36)}`,
         background: `linear-gradient(150deg, ${tint(accent, 0.12)}, ${T.surface} 70%)`, ["--wash" as string]: tint(accent, 0.42) }}>
       <span aria-hidden className="flagmap-banner-globe"><FlagGlobe /></span>
-      <span style={{ flex: 1, minWidth: 0, padding: "16px 8px 16px 0" }}>
+      <span style={{ flex: 1, minWidth: 0, padding: "12px 8px 12px 0" }}>
         <span className="geo-micro" style={{ display: "block", fontSize: 9, color: accent }}>◦ {t("Flag Map")}</span>
         <span className="geo-display" style={{ display: "block", fontWeight: 800, fontSize: 19, lineHeight: 1.15, letterSpacing: "-0.02em", color: T.text, marginTop: 4 }}>
           {t("The world in flags")}
@@ -742,7 +743,7 @@ function FlagGlobe() {
 function DeckArrow({ dir, onClick }: { dir: -1 | 1; onClick: () => void }) {
   return (
     <button aria-label={dir < 0 ? t("Previous slide") : t("Next slide")} onClick={onClick} className="geo-tap"
-      style={{ width: 32, height: 32, margin: dir < 0 ? "0 8px 0 0" : "0 0 0 8px", borderRadius: 999,
+      style={{ width: COMPACT ? 24 : 32, height: COMPACT ? 24 : 32, margin: dir < 0 ? "0 8px 0 0" : "0 0 0 8px", borderRadius: 999,
         display: "flex", alignItems: "center", justifyContent: "center",
         background: T.surface, border: `1px solid ${T.line}`, color: T.muted, cursor: "pointer" }}>
       {dir < 0 ? <ChevronLeftIcon size={16} color={T.muted} strokeWidth={1.8} absoluteStrokeWidth /> : <LineIcon name="chevronright" size={16} strokeWidth={1.8} color={T.muted} />}
@@ -805,7 +806,7 @@ function HeroDeck({ slides }: { slides: SlideData[] }) {
           <DeckSlide {...cur} />
         </div>
       </div>
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 6, marginTop: 12 }}>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: COMPACT ? 4 : 6, marginTop: COMPACT ? 6 : 12 }}>
         {/* Mouse users can't swipe naturally: arrows sit beside the dots, never over the slide text. */}
         {HAS_MOUSE && <DeckArrow dir={-1} onClick={() => commit(-1)} />}
         {slides.map((_, i) => (
@@ -865,7 +866,7 @@ function DeckSlide({ accent, eyebrow, title, body, cta, onClick, href, art, artL
   return (
     <div className="carto-card"
       style={{
-        height: "100%", position: "relative", overflow: "hidden", padding: COMPACT ? 16 : 18, borderRadius: 16, textAlign: "left",
+        height: "100%", position: "relative", overflow: "hidden", padding: COMPACT ? "12px 16px" : 18, borderRadius: 16, textAlign: "left",
         border: `1px solid ${tint(accent, 0.36)}`,
         background: `linear-gradient(150deg, ${tint(accent, 0.16)}, ${T.surface} 70%)`,
         ["--wash" as string]: tint(accent, 0.42),
@@ -878,7 +879,7 @@ function DeckSlide({ accent, eyebrow, title, body, cta, onClick, href, art, artL
       <div style={{ position: "relative", height: "100%", display: "flex", alignItems: "center", gap: 14 }}>
         {leftArt && <div style={{ display: "flex", flexShrink: 0 }}>{leftArt}</div>}
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-          <div className="geo-micro" style={{ flexShrink: 0, fontSize: 9, color: accent, marginBottom: 7 }}>◦ {eyebrow}</div>
+          <div className="geo-micro" style={{ flexShrink: 0, fontSize: 9, color: accent, marginBottom: COMPACT ? 4 : 7 }}>◦ {eyebrow}</div>
           <div className="geo-display" style={{ flexShrink: 0, fontWeight: 800, fontSize: COMPACT ? 22 : 25, lineHeight: 1.06, letterSpacing: "-0.02em", color: T.text, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
             {title}
           </div>
@@ -888,14 +889,14 @@ function DeckSlide({ accent, eyebrow, title, body, cta, onClick, href, art, artL
           }}>{body}</div>}
           {href ? (
             <a href={href} onPointerDown={e => e.stopPropagation()} className="geo-tap"
-              style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: COMPACT ? 12 : 14, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 20px", borderRadius: 999, minHeight: 44, background: accent, color: T.onAccent, textDecoration: "none" }}>
+              style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: COMPACT ? 8 : 14, display: "inline-flex", alignItems: "center", gap: 8, padding: COMPACT ? "8px 18px" : "11px 20px", borderRadius: 999, minHeight: COMPACT ? 40 : 44, background: accent, color: T.onAccent, textDecoration: "none" }}>
               <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14.5, whiteSpace: "nowrap" }}>{cta}</span>
               <span style={{ fontSize: 15 }}>→</span>
             </a>
           ) : (
             <button onClick={onClick} onPointerDown={e => e.stopPropagation()} disabled={disabled}
               className={disabled ? "" : "geo-tap"}
-              style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: COMPACT ? 12 : 14, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 20px", borderRadius: 999, minHeight: 44, background: accent, color: T.onAccent, cursor: disabled ? "default" : "pointer" }}>
+              style={{ flexShrink: 0, alignSelf: "flex-start", marginTop: COMPACT ? 8 : 14, display: "inline-flex", alignItems: "center", gap: 8, padding: COMPACT ? "8px 18px" : "11px 20px", borderRadius: 999, minHeight: COMPACT ? 40 : 44, background: accent, color: T.onAccent, cursor: disabled ? "default" : "pointer" }}>
               <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 14.5, whiteSpace: "nowrap" }}>{cta}</span>
               {!disabled && <span style={{ fontSize: 15 }}>→</span>}
             </button>

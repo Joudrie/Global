@@ -33,11 +33,11 @@ export function WordUpSlide({ compact = false }: { compact?: boolean }) {
     fontFamily: WU.font, fontWeight: 800, fontSize: 13, transform: `rotate(${rotate}deg)`,
   }) as const
   return (
-    <div style={{ height: "100%", borderRadius: 16, overflow: "hidden", background: WU.yellow, padding: 10 }}>
+    <div style={{ height: "100%", borderRadius: 16, overflow: "hidden", background: WU.yellow, padding: compact ? 7 : 10 }}>
       <div style={{ height: "100%", background: WU.paper, border: `2.5px solid ${WU.ink}`, boxShadow: `5px 5px 0 ${WU.ink}`, borderRadius: 12,
         padding: compact ? "10px 14px" : "14px 16px", display: "flex", flexDirection: "column", fontFamily: WU.font, color: WU.ink }}>
         <div style={{ fontWeight: 800, fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase" }}>{t("Also by the maker of Globalio")}</div>
-        <div style={{ fontWeight: 800, fontSize: compact ? 30 : 38, lineHeight: 1, marginTop: 6, letterSpacing: "-0.03em" }}>
+        <div style={{ fontWeight: 800, fontSize: compact ? 26 : 38, lineHeight: 1, marginTop: 6, letterSpacing: "-0.03em" }}>
           Word<span style={{ color: WU.brand }}>Up</span>
         </div>
         {!compact && <>
