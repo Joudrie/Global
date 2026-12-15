@@ -30,7 +30,6 @@ import { nearestSet, readGacha, SIGNUP_BONUS_PULLS } from "../utils/gacha"
 import { accountsConfigured, accountsVisible, hasStoredSession } from "../accounts"
 import { useAccount } from "../account/useAccount"
 import { DAILY_DIG_ENABLED, DESIGN_BRIEF_ENABLED, SIDE_MENU_TEST, TODAY_HERO_TEST } from "../features"
-import { setFlagMapAt } from "../flagmap/deepLink"
 import DailyDigRitual from "./DailyDigRitual"
 import GachaRitual from "./GachaRitual"
 import type { MenuItem } from "../ui/sideMenu"
@@ -366,11 +365,6 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           slide for advertisers, Flag of the Day, Crown & Succession, the
           save-progress slide (signed-out players only) and World Cup last.
           Swipe; it loops. */}
-      {/* Flag Map's own place at the top (test site: features.ts → TODAY_HERO_TEST),
-          with a place a day to fly to; its carousel slide gives way. */}
-      {TODAY_HERO_TEST() && flagMap && (
-        <FlagMapSpot accent={ACCENT[flagMap.accent]} day={dayIdx} onOpen={() => launch(flagMap)} onFly={cc => { setFlagMapAt(cc); launch(flagMap) }} />
-      )}
       <HeroDeck slides={[
         { accent: ACCENT.play, eyebrow: t("Flag Studio"), title: t("Make your own flag"),
           body: t("Start from any real flag or a blank one, add stars and emblems, then share it."),
@@ -397,7 +391,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
             </div>
           ) },
         // Flag Map, with its world on a slowly turning globe on the left (FlagGlobe below).
-        ...(flagMap && !TODAY_HERO_TEST() ? [{ accent: ACCENT[flagMap.accent], eyebrow: t("Flag Map"), title: t("The world in flags"),
+        ...(flagMap ? [{ accent: ACCENT[flagMap.accent], eyebrow: t("Flag Map"), title: t("The world in flags"),
           body: t("Every country, state and province in its own flag. Tap one to go in."),
           cta: t("Open Flag Map"), onClick: () => launch(flagMap), art: <FlagGlobe />, artLeft: true }] : []),
         { accent: "#6c3ce1", eyebrow: "WordUp", title: "WordUp", body: "", cta: "", custom: <WordUpSlide /> },
@@ -485,6 +479,8 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
         </span>
       </button>
 
+
+      {TODAY_HERO_TEST() && flagMap && <FlagMapBanner accent={ACCENT[flagMap.accent]} onOpen={() => launch(flagMap)} />}
 
       {/* Daily rituals — Flag Gacha and the Vault (Explore: the flags players
           make in Flag Studio, for ideas), each given a bespoke, eye-catching
@@ -685,53 +681,29 @@ function SaveProgressArt() {
    loops, under a soft shade that rounds it. Only the slide on show is drawn, so it turns only
    while it's in view, and stops while Today is scrolled past it. Under reduced motion it
    stands still, facing the Atlantic, Europe and Africa (index.css → .flag-globe). */
-/* Flag Map's card at the top of Today (test site): the turning globe, and
-   "Today on the map", one country a day whose regions all have flags on the
-   map, with Fly there (opens Flag Map zoomed in on it: flagmap/deepLink.ts). */
-const MAP_PICKS = ["us", "br", "de", "ca", "es", "it", "pl", "fr", "ch", "at", "jp", "mx", "ar", "ph", "ru", "nl",
-  "be", "gb", "no", "se", "fi", "dk", "cz", "sk", "hr", "ro", "ua", "co", "pe", "cl", "ve", "ec", "bo", "uy", "au",
-  "in", "id", "lt", "lv", "ee", "pt", "gr", "hu", "si", "rs", "kr", "za", "ng"]
-function FlagMapSpot({ accent, day, onOpen, onFly }: { accent: string; day: number; onOpen: () => void; onFly: (cc: string) => void }) {
-  const picks = MAP_PICKS.map(c => FLAGS.find(f => f.code === c.toUpperCase())).filter(f => !!f)
-  const place = picks.length ? picks[((day % picks.length) + picks.length) % picks.length] : null
+/* Flag Map's banner on Today (test site: features.ts → TODAY_HERO_TEST), under
+   Daily Expedition: a big globe, zoomed in and cut off by the card's edges,
+   turns in the left third; the whole card opens Flag Map. */
+function FlagMapBanner({ accent, onOpen }: { accent: string; onOpen: () => void }) {
   return (
-    <div className="carto-card" onClick={onOpen} role="button" tabIndex={-1}
-      style={{ display: "flex", alignItems: "center", gap: 14, padding: 16, borderRadius: 16, cursor: "pointer",
-        border: `1px solid ${tint(accent, 0.36)}`, background: `linear-gradient(150deg, ${tint(accent, 0.16)}, ${T.surface} 70%)`,
-        ["--wash" as string]: tint(accent, 0.42) }}>
-      <FlagGlobe />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="geo-micro" style={{ fontSize: 9, color: accent }}>◦ {t("Flag Map")}</div>
-        <div className="geo-display" style={{ fontWeight: 800, fontSize: 19, lineHeight: 1.15, letterSpacing: "-0.02em", color: T.text, marginTop: 4 }}>
+    <button onClick={onOpen} className="geo-tap carto-card flagmap-banner"
+      style={{ position: "relative", display: "flex", alignItems: "center", width: "100%", minHeight: 116, padding: 0, overflow: "hidden",
+        borderRadius: 16, textAlign: "left", cursor: "pointer", border: `1px solid ${tint(accent, 0.36)}`,
+        background: `linear-gradient(150deg, ${tint(accent, 0.12)}, ${T.surface} 70%)`, ["--wash" as string]: tint(accent, 0.42) }}>
+      <span aria-hidden className="flagmap-banner-globe"><FlagGlobe /></span>
+      <span style={{ flex: 1, minWidth: 0, padding: "16px 8px 16px 0" }}>
+        <span className="geo-micro" style={{ display: "block", fontSize: 9, color: accent }}>◦ {t("Flag Map")}</span>
+        <span className="geo-display" style={{ display: "block", fontWeight: 800, fontSize: 19, lineHeight: 1.15, letterSpacing: "-0.02em", color: T.text, marginTop: 4 }}>
           {t("The world in flags")}
-        </div>
-        {place && (
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
-            <span style={{ width: 30, height: 20, flexShrink: 0, borderRadius: 3, overflow: "hidden", border: `1px solid ${T.line}`, background: T.surfaceHi }}>
-              <FlagImage code={place.code} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-            </span>
-            <span style={{ minWidth: 0, fontSize: 12, lineHeight: 1.3, color: T.muted }}>
-              {t("Today on the map")}<br />
-              <b style={{ color: T.text, fontSize: 13 }}>{nameOf(place)}</b>
-            </span>
-          </div>
-        )}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-          {place && (
-            <button onClick={e => { e.stopPropagation(); onFly(place.code.toLowerCase()) }} className="geo-tap"
-              style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", minHeight: 34, borderRadius: 999,
-                background: accent, color: T.onAccent, cursor: "pointer", fontFamily: FONT.display, fontWeight: 700, fontSize: 13 }}>
-              {t("Fly there")} <span aria-hidden>→</span>
-            </button>
-          )}
-          <button onClick={e => { e.stopPropagation(); onOpen() }} className="geo-tap"
-            style={{ padding: "7px 14px", minHeight: 34, borderRadius: 999, border: `1px solid ${tint(accent, 0.5)}`,
-              background: T.surface, color: T.text, cursor: "pointer", fontFamily: FONT.display, fontWeight: 700, fontSize: 13 }}>
-            {t("Open Flag Map")}
-          </button>
-        </div>
-      </div>
-    </div>
+        </span>
+        <span style={{ display: "block", color: T.muted, fontSize: 12, lineHeight: 1.4, marginTop: 4 }}>
+          {t("Every country, state and province in its own flag. Tap one to go in.")}
+        </span>
+      </span>
+      <span aria-hidden style={{ flexShrink: 0, width: 32, height: 32, marginRight: 14, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: accent }}>
+        <LineIcon name="chevronright" size={16} strokeWidth={2} color={T.onAccent} />
+      </span>
+    </button>
   )
 }
 

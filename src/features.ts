@@ -188,9 +188,9 @@ const DAILY_DIG = (() => {
 })()
 export function DAILY_DIG_ENABLED(): boolean { return DAILY_DIG }
 
-/** Today's new top (components/MainTabs.tsx → FlagMapSpot): Flag Map gets its own
- *  card above the carousel ("Today on the map": a place a day and Fly there),
- *  and the Flag Studio slide's art plays a short loop of a flag being made.
+/** Today's test changes (components/MainTabs.tsx): Flag Map gets its own
+ *  banner under Daily Expedition (FlagMapBanner), and the Flag Studio slide's
+ *  art plays a short loop of a flag being made.
  *  Test site (BASE_URL /Global/) and dev only; ?todayhero=1 / ?todayhero=0 force
  *  it either way. Read once, as the page opens. */
 export function todayHeroOn(search: string, dev?: boolean, base?: string): boolean {

@@ -12,7 +12,7 @@ const STAR = Array.from({ length: 10 }, (_, i) => {
   return `${(50 + r * Math.cos(a)).toFixed(2)},${(34 + r * Math.sin(a)).toFixed(2)}`
 }).join(" ")
 
-// With `animate`, the pointer does the work in an 8-second loop (index.css → .fs-anim):
+// With `animate`, the pointer does the work in a 5-second loop (index.css → .fs-anim):
 // it clicks the middle stripe (gold to white), drags the star in from the
 // corner, clicks the top stripe (blue to red, the star turns blue), then
 // rests. Still under prefers-reduced-motion.
