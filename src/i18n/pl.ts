@@ -91,8 +91,6 @@ const messages: Dictionary = {
   "The world in flags": "Świat we flagach",
   "Every country, state and province in its own flag. Tap one to go in.": "Każde państwo, stan i prowincja z własną flagą. Dotknij jednej, by wejść głębiej.",
   "Open Flag Map": "Otwórz mapę",
-  "Today on the map": "Dziś na mapie",
-  "Fly there": "Leć tam",
   "Advertise on Globalio": "Reklamuj się w Globalio",
   "Your ad here": "Tu może być twoja reklama",
   "Want your project or business in front of flag fans? Get in touch and we'll set it up.": "Chcesz pokazać swój projekt lub firmę fanom flag? Napisz do nas, a wszystko przygotujemy.",

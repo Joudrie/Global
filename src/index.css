@@ -519,16 +519,16 @@ body {
 .pgr-card:active { transform: translateY(2px) scale(0.98); box-shadow: 0 1px 4px rgba(12,19,34,.22); }
 
 /* Flag Studio's Today card (FlagStudioArt animate): the pointer makes a flag in
-   an 8s loop. Rest state (reduced motion) is the plain poster. Cursor positions
+   a 5s loop. Rest state (reduced motion) is the plain poster. Cursor positions
    are its tip, in % of the flag; the star moves in SVG units. */
 @media (prefers-reduced-motion: no-preference) {
-  .fs-anim .fs-cursor { animation: fsCursor 8s ease-in-out infinite; }
-  .fs-anim .fs-cursor > svg { animation: fsClick 8s linear infinite; transform-origin: 0 0; }
-  .fs-anim .fs-mid { animation: fsMid 8s linear infinite; }
-  .fs-anim .fs-band { animation: fsBand 8s linear infinite; }
-  .fs-anim .fs-star { animation: fsStar 8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  .fs-anim .fs-star-fill { animation: fsStarFill 8s linear infinite; }
-  .fs-anim .fs-select { animation: fsSelect 8s linear infinite; }
+  .fs-anim .fs-cursor { animation: fsCursor 5s ease-in-out infinite; }
+  .fs-anim .fs-cursor > svg { animation: fsClick 5s linear infinite; transform-origin: 0 0; }
+  .fs-anim .fs-mid { animation: fsMid 5s linear infinite; }
+  .fs-anim .fs-band { animation: fsBand 5s linear infinite; }
+  .fs-anim .fs-star { animation: fsStar 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .fs-anim .fs-star-fill { animation: fsStarFill 5s linear infinite; }
+  .fs-anim .fs-select { animation: fsSelect 5s linear infinite; }
 }
 @keyframes fsCursor {
   0%   { left: 88%; top: 96%; }
@@ -571,3 +571,10 @@ body {
   40%, 68% { opacity: 1; }
   70%, 100% { opacity: 0; }
 }
+
+/* Flag Map's banner on Today (MainTabs.tsx → FlagMapBanner): the globe is three
+   times the card's height, so only its middle shows, cut off top, bottom and left. */
+.flagmap-banner-globe { position: relative; align-self: stretch; flex: 0 0 34%; margin-right: 14px; overflow: hidden; }
+.flagmap-banner-globe .flag-globe { --globe: 260px; position: absolute; top: 50%; right: 0; transform: translateY(-50%); }
+.flagmap-banner-globe .flag-globe-strip { animation-duration: 70s; }
+@media (max-width: 359px) { .flagmap-banner-globe .flag-globe { --globe: 220px; } }
