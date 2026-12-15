@@ -8,6 +8,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-15",
+    title: "A cleaner Today screen",
+    items: [
+      "Today fits more on one screen: a shorter carousel, Flag Map with its own banner and a turning globe, and Flag Gacha and Daily Dig right below.",
+      "Flag Studio's card shows a flag being made: the pointer recolors a stripe and drags the star into place.",
+      "On Play, some game posters now move: Real or Bot, GeoPaint, Flag Fusion and Flag Studio.",
+    ],
+  },
+  {
     date: "2026-12-14",
     title: "Flag Gacha: every flag is now a 3D pin",
     items: [
