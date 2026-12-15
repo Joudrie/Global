@@ -621,3 +621,18 @@ body {
 /* Play's search row (UI overhaul): under 360px Surprise me is its icon alone,
    so the search box keeps its room. The button's aria-label still names it. */
 @media (max-width: 359px) { .pl-surprise > span { display: none; } .pl-surprise { padding: 0 !important; } }
+
+/* Today's Flag Map banner (UI overhaul; MainTabs.tsx → FlagMapBanner): a strip of
+   the map behind the words. It drifts 36px west once as Today opens, then rests;
+   a press (or hover) zooms it a little. Neither moves under reduced motion. */
+.fmb-zoom, .fmb-map, .fmb-fade { position: absolute; inset: 0; display: block; }
+.fmb-zoom { transform-origin: 70% 45%; }
+.fmb-map { background-repeat: repeat-x; background-size: auto 196px; background-position: 60px -34px; }
+@keyframes fmbDrift { from { transform: translateX(36px); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .fmb-map { left: -40px; background-position: 100px -34px; animation: fmbDrift 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .fmb-zoom { transition: transform 0.36s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .fmb:active .fmb-zoom { transform: scale(1.07); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .fmb:hover .fmb-zoom { transform: scale(1.04); } }
+@media (max-width: 359px) { .fmb-map { background-size: auto 180px; } }

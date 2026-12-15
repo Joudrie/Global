@@ -776,6 +776,30 @@ function SaveProgressArt() {
    Daily Expedition: a big globe, zoomed in and cut off by the card's edges,
    turns in the left third; the whole card opens Flag Map. */
 function FlagMapBanner({ accent, onOpen }: { accent: string; onOpen: () => void }) {
+  // UI overhaul (test site): the banner is a strip of the map itself on a paper
+  // sea (public/today/flagmap-banner.webp, scripts/flagmap/globe-strip.mjs
+  // --banner), the words on a paper fade over its west. The map drifts in once
+  // as Today opens and then rests; a press zooms it a little (index.css → .fmb).
+  if (UI) return (
+    <button onClick={onOpen} className="carto-card fmb"
+      style={{ position: "relative", display: "block", width: "100%", minHeight: 108, padding: 0, overflow: "hidden",
+        borderRadius: 16, textAlign: "left", cursor: "pointer", border: `1px solid ${T.line}`, background: T.void,
+        ["--wash" as string]: tint(accent, 0.42) }}>
+      <span aria-hidden className="fmb-zoom">
+        <span className="fmb-map" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}today/flagmap-banner.webp)` }} />
+      </span>
+      <span aria-hidden className="fmb-fade" style={{ background: `linear-gradient(90deg, ${T.surface} 0%, ${T.surface} 34%, ${tint(T.surface, 0)} 64%)` }} />
+      <span style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "center", width: "54%", minHeight: 108, padding: "12px 0 12px 16px" }}>
+        <span className="geo-micro" style={{ display: "block", fontSize: 9, color: accent }}>◦ {t("Flag Map")}</span>
+        <span className="geo-display" style={{ display: "block", fontWeight: 800, fontSize: 19, lineHeight: 1.15, letterSpacing: "-0.02em", color: T.text, marginTop: 4 }}>
+          {t("The world in flags")}
+        </span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 8, fontFamily: FONT.display, fontWeight: 700, fontSize: 12, color: ink(accent) }}>
+          {t("Open Flag Map")} <span aria-hidden>→</span>
+        </span>
+      </span>
+    </button>
+  )
   return (
     <button onClick={onOpen} className="geo-tap carto-card flagmap-banner"
       style={{ position: "relative", display: "flex", alignItems: "center", width: "100%", minHeight: 96, padding: 0, overflow: "hidden",
