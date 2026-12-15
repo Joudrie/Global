@@ -572,9 +572,9 @@ body {
   70%, 100% { opacity: 0; }
 }
 
-/* Flag Map's banner on Today (MainTabs.tsx → FlagMapBanner): the globe is three
+/* Flag Map's banner on Today (MainTabs.tsx → FlagMapBanner): the globe is over twice
    times the card's height, so only its middle shows, cut off top, bottom and left. */
 .flagmap-banner-globe { position: relative; align-self: stretch; flex: 0 0 34%; margin-right: 14px; overflow: hidden; }
-.flagmap-banner-globe .flag-globe { --globe: 260px; position: absolute; top: 50%; right: 0; transform: translateY(-50%); }
+.flagmap-banner-globe .flag-globe { --globe: 190px; position: absolute; top: 50%; right: 0; transform: translateY(-50%); }
 .flagmap-banner-globe .flag-globe-strip { animation-duration: 70s; }
-@media (max-width: 359px) { .flagmap-banner-globe .flag-globe { --globe: 220px; } }
+@media (max-width: 359px) { .flagmap-banner-globe .flag-globe { --globe: 170px; } }

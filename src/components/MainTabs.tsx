@@ -387,7 +387,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
   )
 
   return (
-    <div className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: COMPACT ? 10 : 18 }}>
+    <div className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: COMPACT ? 12 : 18 }}>
       <AutoLanguageNote />
       <LanguageOffer />
 
