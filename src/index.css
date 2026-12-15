@@ -698,6 +698,18 @@ body {
   .cz-live .cz-save-mail { animation: czSaveMail 5s ease-in-out infinite; }
   .cz-live .cz-save-bonus { animation: czSaveBonus 5s cubic-bezier(0.3, 1.4, 0.4, 1) infinite; }
 
+  /* WordUp (MakerSlides.tsx): a word is stuck down, its origin answers, and "Up" jumps. */
+  .cz-live .cz-wu-word { animation: czStick 5s cubic-bezier(0.3, 1.5, 0.4, 1) infinite; }
+  .cz-live .cz-wu-answer { animation: czStick 5s cubic-bezier(0.3, 1.5, 0.4, 1) 0.7s infinite backwards; }
+  .cz-live .cz-wu-up { animation: czUp 5s cubic-bezier(0.3, 1.5, 0.4, 1) infinite; }
+
+  /* Crown & Succession: the crown tips, and the reading passes down the line, ruler to ruler. */
+  .cz-live .cz-reign-crown { animation: czCrown 4.8s ease-in-out infinite; transform-origin: 50% 80%; }
+  .cz-live .cz-reign-card { animation: czReign 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * 1.2s - 3.6s); }
+  .cz-live .cz-reign-name { animation: czReignName 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * 1.2s - 3.6s); }
+  .cz-live .cz-reign-card:nth-child(n+4) { animation: none; }
+  .cz-live .cz-reign-card:nth-child(n+4) .cz-reign-name { animation: none; }
+
   /* Your ad here: the megaphone calls out, twice, and rests. */
   .cz-live .cz-ad-horn { animation: czHorn 3.6s ease-in-out infinite; transform-origin: 30% 60%; }
   .cz-live .cz-ad::before, .cz-live .cz-ad::after { content: ""; position: absolute; left: 62%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px;
@@ -741,6 +753,11 @@ body {
 @keyframes czHorn { 0%, 44%, 100% { transform: rotate(0deg); } 8%, 26% { transform: rotate(-10deg); } 17%, 35% { transform: rotate(4deg); } }
 @keyframes czCall { 0%, 6% { transform: scale(0.6); opacity: 0; } 14% { opacity: 0.7; } 40%, 100% { transform: scale(3.4); opacity: 0; } }
 
+@keyframes czStick { 0%, 6% { scale: 1.7; opacity: 0; } 14% { scale: 0.94; opacity: 1; } 18%, 86% { scale: 1; opacity: 1; } 94%, 100% { scale: 1; opacity: 0; } }
+@keyframes czUp { 0%, 34%, 52%, 100% { translate: 0 0; } 42% { translate: 0 -22%; } }
+@keyframes czCrown { 0%, 12%, 100% { transform: rotate(0deg); } 4% { transform: rotate(-16deg); } 8% { transform: rotate(8deg); } }
+@keyframes czReign { 0%, 28% { border-top-color: #8a2432; border-right-color: #8a2432; border-bottom-color: #8a2432; translate: 0 -3px; } 34%, 96% { border-top-color: #e2d9c8; border-right-color: #e2d9c8; border-bottom-color: #e2d9c8; translate: 0 0; } 100% { border-top-color: #8a2432; border-right-color: #8a2432; border-bottom-color: #8a2432; translate: 0 -3px; } }
+@keyframes czReignName { 0%, 28%, 100% { color: #8a2432; } 34%, 96% { color: #231f1a; } }
 /* Game posters (UI overhaul; GamePoster.tsx): each game's thumbnail moves in
    its own way, using the art it already has. They run only under .poster-live
    inside Play's .pa-on: the Trending deck's top card, or the one tile whose

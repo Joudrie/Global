@@ -469,7 +469,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
         ...(flagMap ? [{ id: "flagmap", accent: ACCENT[flagMap.accent], eyebrow: t("Flag Map"), title: t("The world in flags"),
           body: t("Every country, state and province in its own flag. Tap one to go in."),
           cta: t("Open Flag Map"), onClick: () => launch(flagMap), art: <FlagGlobe />, artLeft: true }] : []),
-        { id: "wordup", accent: "#6c3ce1", eyebrow: "WordUp", title: "WordUp", body: "", cta: "", custom: <WordUpSlide compact={COMPACT} /> },
+        { id: "wordup", accent: "#6c3ce1", eyebrow: "WordUp", title: "WordUp", body: "", cta: "", custom: <WordUpSlide compact={COMPACT} art={UI} /> },
         // Our own slide inviting advertisers (not an AdSense unit, so not labelled "Advertisement").
         { id: "ad", accent: T.green, eyebrow: t("Advertise on Globalio"), title: t("Your ad here"),
           body: t("Want your project or business in front of flag fans? Get in touch and we'll set it up."),
@@ -489,7 +489,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
               <FlagImage code={fotd.code} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
             </div>
           ) } : { cover: fotd.code }) },
-        { id: "reign", accent: "#8a2432", eyebrow: "Crown & Succession", title: "Crown & Succession", body: "", cta: "", custom: <ReignSlide compact={COMPACT} /> },
+        { id: "reign", accent: "#8a2432", eyebrow: "Crown & Succession", title: "Crown & Succession", body: "", cta: "", custom: <ReignSlide compact={COMPACT} art={UI} /> },
         // Signed-out players only: sign in to keep progress everywhere, with a
         // Flag Gacha bonus. Opens the app's own sign-in card (SignInSheet above).
         ...(accounts && !signedIn ? [{ id: "save", accent: ACCENT.learn, eyebrow: t("Save your progress"), title: t("Connect your email"),
