@@ -96,7 +96,7 @@ test('Today carousel: a "Your ad here" slide near the end invites advertisers by
   assert.match(deck, /title: t\("Your ad here"\)/)
   assert.match(deck, /eyebrow: t\("Advertise on Globalio"\)/)
   assert.match(deck, /cta: t\("Contact us"\), href: ADVERTISE_HREF/)
-  assert.ok(deck.indexOf('Your ad here') > deck.indexOf('<WordUpSlide />') && deck.indexOf('Your ad here') < deck.indexOf('eyebrow: `${t("Flag of the Day")}'), 'between WordUp and Flag of the Day')
+  assert.ok(deck.indexOf('Your ad here') > deck.indexOf('<WordUpSlide ') && deck.indexOf('Your ad here') < deck.indexOf('eyebrow: `${t("Flag of the Day")}'), 'between WordUp and Flag of the Day')
   assert.doesNotMatch(deck, /: "Advertisement"/, "our own slide, not an ad unit")
   assert.match(s, /const ADVERTISE_HREF = "mailto:sjoudrie@gmail\.com\?subject=Advertising%20on%20Globalio"/)
   // The CTA is a real link, and the whole card opens it too.
@@ -106,8 +106,8 @@ test('Today carousel: a "Your ad here" slide near the end invites advertisers by
 test('Today carousel: the slides run in the order asked for, World Cup last, no fun-fact slide', () => {
   const s = read('src/components/MainTabs.tsx')
   const deck = s.slice(s.indexOf('<HeroDeck slides={['), s.indexOf(']} />', s.indexOf('<HeroDeck slides={[')))
-  const order = ['eyebrow: t("Flag Studio")', 'eyebrow: t("The Arcade")', 'eyebrow: t("The Codex")', '<WordUpSlide />', 'title: t("Your ad here")',
-    'eyebrow: `${t("Flag of the Day")}', '<ReignSlide />', 'eyebrow: t("Save your progress")', 'title: t("48 nations, one summer")']
+  const order = ['eyebrow: t("Flag Studio")', 'eyebrow: t("The Arcade")', 'eyebrow: t("The Codex")', '<WordUpSlide ', 'title: t("Your ad here")',
+    'eyebrow: `${t("Flag of the Day")}', '<ReignSlide ', 'eyebrow: t("Save your progress")', 'title: t("48 nations, one summer")']
   const at = order.map(k => deck.indexOf(k))
   assert.ok(at.every(i => i >= 0), `every slide is there: ${order.filter((_, k) => at[k] < 0)}`)
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'in this order')
