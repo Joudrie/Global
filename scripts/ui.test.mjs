@@ -601,14 +601,15 @@ test('the UI overhaul is on for the test site and dev only', async () => {
 })
 
 // Today's Flag Map banner in the UI overhaul: the map strip on a paper sea,
-// which moves only where motion is allowed.
+// which turns only where motion is allowed.
 test('the UI overhaul\'s Flag Map banner is the map itself, still under reduced motion', () => {
   const s = read('src/components/MainTabs.tsx'), css = read('src/index.css')
   assert.match(s, /className="fmb-map" style=\{\{ backgroundImage: `url\(\$\{import\.meta\.env\.BASE_URL\}today\/flagmap-banner\.webp\)` \}\}/)
   assert.ok(fs.existsSync(path.join(ROOT, 'public/today/flagmap-banner.webp')))
-  const motion = css.slice(css.indexOf('@keyframes fmbDrift'))
-  assert.match(motion, /@media \(prefers-reduced-motion: no-preference\) \{\n  \.fmb-map \{[^}]*animation: fmbDrift/)
-  assert.doesNotMatch(css.slice(0, css.indexOf('@keyframes fmbDrift')), /animation: fmbDrift/)
+  // The world turns always, but only where motion is allowed, and not off screen.
+  const motion = css.slice(css.indexOf('@keyframes fmbTurn'))
+  assert.match(motion, /@media \(prefers-reduced-motion: no-preference\) \{\n  \.fmb-map \{ animation: fmbTurn 90s linear infinite; \}\n  \.fmb-paused \.fmb-map \{ animation-play-state: paused; \}/)
+  assert.doesNotMatch(css.slice(0, css.indexOf('@keyframes fmbTurn')), /animation: fmbTurn/)
 })
 
 // Play in the UI overhaul: chips for the groups and one grid, no sideways rails.
@@ -622,4 +623,21 @@ test('the UI overhaul\'s Play shows every group in a grid, with chips to show on
   assert.match(s, /const chips = \[\{ id: ALL_CHIP, label: t\("All"\) \}, \.\.\.sections\.map\(sec => \(\{ id: sec\.id, label: sec\.label \}\)\), \{ id: VIEW_ALL, label: "A–Z" \}\]/)
   assert.match(css, /\.pl-grid \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/)
   assert.match(css, /@media \(max-width: 359px\) \{ \.pl-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \} \}/)
+})
+
+// Today's carousel in the UI overhaul: every slide's art has its own small
+// interaction (the pointer clicks, the pieces move), and none of it runs under
+// reduced motion.
+test('the UI overhaul\'s carousel art moves slide by slide, and stands still under reduced motion', () => {
+  const s = read('src/components/MainTabs.tsx'), css = read('src/index.css')
+  for (const k of ['cz-fan', 'cz-codex-', 'cz-fotd', 'cz-save-mail', 'cz-save-bonus', 'cz-ad-horn', 'cz-ptr-fan', 'cz-ptr-codex', 'cz-ptr-save']) assert.ok(s.includes(k), k)
+  assert.match(s, /<div className=\{UI \? "cz-live" : undefined\}>/)
+  const at = css.indexOf("/* Today's carousel art (UI overhaul")
+  const block = css.slice(at)
+  const q = block.indexOf('@media (prefers-reduced-motion: no-preference) {'), end = block.indexOf('\n}\n', q)
+  // Every animation rule sits inside the one no-preference query; outside it are only the keyframes.
+  const outside = block.slice(0, q) + block.slice(end)
+  assert.doesNotMatch(outside.replace(/@keyframes [^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, ''), /animation:/)
+  assert.match(block.slice(0, q), /\.cz-ptr \{ display: none;/)
+  for (const k of ['czFan', 'czOpen', 'czHoist', 'czShine', 'czSaveBonus', 'czHorn', 'czCall']) assert.match(css, new RegExp('@keyframes ' + k + ' '))
 })

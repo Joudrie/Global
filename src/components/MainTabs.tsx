@@ -13,7 +13,7 @@ import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { REGISTRY, GAME_COUNT, RENAMED } from "../ui/registry"
 import type { Entry, TabKey } from "../ui/registry"
 import { TabBar, SectionHeader } from "./ui"
-import { Megaphone, Menu as MenuIcon } from "lucide-react"
+import { Megaphone, Menu as MenuIcon, MousePointer2 } from "lucide-react"
 import { LineIcon, FlameIcon, ChevronLeftIcon } from "./icons"
 import FlagImage from "./FlagImage"
 import EarthLogo from "./EarthLogo"
@@ -45,6 +45,18 @@ const SIDE_MENU = SIDE_MENU_TEST()
 // profile picture: language is in Settings, and Settings is in ☰ and on You.
 // It needs the side menu, which is where Settings is reached from.
 const UI = UI_OVERHAUL_TEST() && SIDE_MENU
+/** The carousel's pointer (UI overhaul): each slide's art shows its own small
+ *  interaction, the way Flag Studio's does: the pointer clicks, the pieces
+ *  move (index.css → "Today's carousel art"). Only the slide on show is drawn,
+ *  so each one starts as it arrives. Hidden, and nothing moves, under reduced motion. */
+function CzPointer({ name }: { name: string }) {
+  if (!UI) return null
+  return (
+    <span aria-hidden className={`cz-ptr ${name}`} style={{ filter: `drop-shadow(0 2px 3px ${tint(T.text, 0.5)})` }}>
+      <MousePointer2 size={15} color={T.text} fill="#FFFFFF" strokeWidth={1.6} />
+    </span>
+  )
+}
 const loadSideMenu = () => import("./SideMenu")
 const SideMenuLazy = lazy(loadSideMenu)
 // The You tab (your profile, progress, sign-in) loads when it's opened.
@@ -370,12 +382,13 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
   const flagFan = (
     <div style={{ position: "relative", width: 88, height: 64, flexShrink: 0 }}>
       {["my", "br", "fr"].map((c, i) => (
-        <div key={c} style={{ position: "absolute", inset: 0, borderRadius: 6, overflow: "hidden", border: `1.5px solid ${T.surface}`,
+        <div key={c} className={`cz-fan cz-fan-${i}`} style={{ position: "absolute", inset: 0, borderRadius: 6, overflow: "hidden", border: `1.5px solid ${T.surface}`,
           transform: `translate(${(i - 1) * 9}px, ${(i - 1) * 5}px) rotate(${(i - 1) * 6}deg)`,
           boxShadow: `0 3px 8px -4px ${tint(T.text, 0.6)}`, zIndex: i }}>
           <FlagImage code={c} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
         </div>
       ))}
+      <CzPointer name="cz-ptr-fan" />
     </div>
   )
 
@@ -443,12 +456,13 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           body: t("Every country, region, historical and identity flag — tap any one to dig into its story."),
           cta: t("Open the Codex"), onClick: () => onGoCodex(),
           art: (
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, width: 84, height: 60, flexShrink: 0 }}>
-              {["za", "jp", "ch", "br"].map(c => (
-                <div key={c} style={{ borderRadius: 4, overflow: "hidden", border: `1px solid ${T.surface}`, boxShadow: `0 2px 5px -3px ${tint(T.text, 0.6)}` }}>
+            <div style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, width: 84, height: 60, flexShrink: 0 }}>
+              {["za", "jp", "ch", "br"].map((c, i) => (
+                <div key={c} className={`cz-codex-${i}`} style={{ borderRadius: 4, overflow: "hidden", border: `1px solid ${T.surface}`, boxShadow: `0 2px 5px -3px ${tint(T.text, 0.6)}` }}>
                   <FlagImage code={c} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                 </div>
               ))}
+              <CzPointer name="cz-ptr-codex" />
             </div>
           ) },
         // Flag Map, with its world on a slowly turning globe on the left (FlagGlobe below).
@@ -461,16 +475,16 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           body: t("Want your project or business in front of flag fans? Get in touch and we'll set it up."),
           cta: t("Contact us"), href: ADVERTISE_HREF, onClick: () => { window.location.href = ADVERTISE_HREF },
           art: (
-            <div aria-hidden style={{ width: 92, height: 64, flexShrink: 0, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
-              border: `1.5px dashed ${tint(T.green, 0.6)}`, background: tint(T.green, 0.06) }}>
-              <Megaphone size={24} color={T.green} strokeWidth={1.6} />
+            <div aria-hidden className="cz-ad" style={{ position: "relative", width: 92, height: 64, flexShrink: 0, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
+              border: `1.5px dashed ${tint(T.green, 0.6)}`, background: tint(T.green, 0.06), color: T.green }}>
+              <span className="cz-ad-horn" style={{ display: "flex" }}><Megaphone size={24} color={T.green} strokeWidth={1.6} /></span>
             </div>
           ) },
         { id: "fotd", accent: ACCENT.codex, eyebrow: `${t("Flag of the Day")} · ${t(fotd.region)}`, title: nameOf(fotd),
           body: t(fotd.funFact), cta: t("Read in the Codex"), onClick: () => onGoCodex(fotd.code),
           // Compact deck (test site): the flag as art beside the title, not a poster.
           ...(COMPACT ? { art: (
-            <div aria-hidden style={{ width: 96, height: 64, flexShrink: 0, borderRadius: 6, overflow: "hidden", border: `1.5px solid ${T.surface}`,
+            <div aria-hidden className="cz-fotd" style={{ position: "relative", width: 96, height: 64, flexShrink: 0, borderRadius: 6, overflow: "hidden", border: `1.5px solid ${T.surface}`,
               background: T.surfaceHi, boxShadow: `0 3px 8px -4px ${tint(T.text, 0.6)}` }}>
               <FlagImage code={fotd.code} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
             </div>
@@ -752,11 +766,12 @@ function SaveProgressArt() {
     <div aria-hidden style={{ position: "relative", width: 92, height: 68, flexShrink: 0, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center",
       border: `1.5px solid ${tint(ACCENT.learn, 0.5)}`, background: tint(ACCENT.learn, 0.08) }}>
       <EarthLogo size={46} />
-      <span style={{ position: "absolute", top: -9, right: -9, width: 26, height: 26, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center",
+      <CzPointer name="cz-ptr-save" />
+      <span className="cz-save-mail" style={{ position: "absolute", top: -9, right: -9, width: 26, height: 26, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center",
         background: T.surface, border: `1px solid ${tint(ACCENT.learn, 0.6)}` }}>
         <LineIcon name="mail" size={14} color={ink(ACCENT.learn)} />
       </span>
-      <span style={{ position: "absolute", bottom: -10, left: "50%", transform: "translateX(-50%)", display: "inline-flex", alignItems: "center", gap: 4,
+      <span className="cz-save-bonus" style={{ position: "absolute", bottom: -10, left: "50%", transform: "translateX(-50%)", display: "inline-flex", alignItems: "center", gap: 4,
         padding: "3px 8px", borderRadius: 999, whiteSpace: "nowrap", background: T.surface, border: `1px solid ${tint(ACCENT.codex, 0.5)}`,
         fontFamily: FONT.mono, fontWeight: 700, fontSize: 11, color: ACCENT.codex }}>
         <LineIcon name="gacha" size={12} color={ACCENT.codex} /> +{SIGNUP_BONUS_PULLS}
@@ -776,12 +791,21 @@ function SaveProgressArt() {
    Daily Expedition: a big globe, zoomed in and cut off by the card's edges,
    turns in the left third; the whole card opens Flag Map. */
 function FlagMapBanner({ accent, onOpen }: { accent: string; onOpen: () => void }) {
+  // The map turns only while it's on screen.
+  const fmbRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const el = fmbRef.current
+    if (!el || typeof IntersectionObserver === "undefined") return
+    const io = new IntersectionObserver(([e]) => el.classList.toggle("fmb-paused", !e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   // UI overhaul (test site): the banner is a strip of the map itself on a paper
   // sea (public/today/flagmap-banner.webp, scripts/flagmap/globe-strip.mjs
-  // --banner), the words on a paper fade over its west. The map drifts in once
-  // as Today opens and then rests; a press zooms it a little (index.css → .fmb).
+  // --banner), the words on a paper fade over its west. The world turns slowly,
+  // always (one turn in 90s); a press zooms it a little (index.css → .fmb).
   if (UI) return (
-    <button onClick={onOpen} className="carto-card fmb"
+    <button ref={fmbRef} onClick={onOpen} className="carto-card fmb"
       style={{ position: "relative", display: "block", width: "100%", minHeight: 108, padding: 0, overflow: "hidden",
         borderRadius: 16, textAlign: "left", cursor: "pointer", border: `1px solid ${T.line}`, background: T.void,
         ["--wash" as string]: tint(accent, 0.42) }}>
@@ -871,7 +895,7 @@ function HeroDeck({ slides }: { slides: SlideData[] }) {
   const cur = slides[at]
 
   return (
-    <div>
+    <div className={UI ? "cz-live" : undefined}>
       <div style={{ position: "relative", height: DECK_H, touchAction: "pan-y" }}
         onPointerDown={e => { dragging.current = true; axis.current = null; moved.current = false; startX.current = e.clientX; startY.current = e.clientY; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) } catch { /* ignore */ } }}
         onPointerMove={e => {
