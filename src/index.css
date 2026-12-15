@@ -594,20 +594,26 @@ body {
    GamePoster.tsx). Still under reduced motion and everywhere else they're drawn. */
 .rob-scan { position: absolute; left: 0; right: 0; top: 0; height: 18%; opacity: 0; pointer-events: none;
   background: linear-gradient(180deg, transparent, rgba(255,255,255,0.55), transparent); }
+.ff-src { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  /* Real or Bot: the real Canada, a scan line, then the bot's version; the seal pops. */
-  .poster-live .rob img { animation: robFlip 4s steps(1, end) infinite; }
-  .poster-live .rob-scan { animation: robScan 4s linear infinite; }
-  .poster-live .rob-seal { animation: robSeal 4s ease-out infinite; }
-  /* GeoPaint: the red stripes are painted lime, top to bottom. */
-  .poster-live .gp-stripe { animation: gpPaint 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * 0.12s); }
-  /* World Cup: the trophy lifts, the hosts wave in turn. */
-  .poster-live .wc-cup { animation: wcCup 3s ease-in-out infinite; }
-  .poster-live .wc-flag { animation: wcFlag 3s ease-in-out infinite; animation-delay: calc(var(--i) * 0.2s); }
+  /* Real or Bot: the real Canada, a quick scan line, then the bot's green version for longer; the seal pops. */
+  .poster-live .rob img { animation: robFlip 3.5s steps(1, end) infinite; }
+  .poster-live .rob-scan { animation: robScan 3.5s linear infinite; }
+  .poster-live .rob-seal { animation: robSeal 3.5s ease-out infinite; }
+  /* GeoPaint: the red stripes are painted lime, fast, top to bottom. */
+  .poster-live .gp-stripe { animation: gpPaint 3s ease-out infinite; animation-delay: calc(var(--i) * 0.04s); }
+  /* Flag Fusion: Brazil, Afghanistan and Bhutan slide together and become the fused flag. */
+  .poster-live .ff-src { animation: ffSrc 4s ease-in-out infinite; }
+  .poster-live .ff-out { animation: ffOut 4s ease-in-out infinite; }
 }
-@keyframes robFlip { 0%, 45% { filter: none; } 50%, 100% { filter: hue-rotate(160deg) saturate(1.4); } }
-@keyframes robScan { 0%, 38% { top: -18%; opacity: 0; } 40% { opacity: 1; } 52% { top: 100%; opacity: 1; } 53%, 100% { top: 100%; opacity: 0; } }
-@keyframes robSeal { 0%, 48% { transform: translateY(-50%) scale(1); } 54% { transform: translateY(-50%) scale(1.25); } 60%, 100% { transform: translateY(-50%) scale(1); } }
-@keyframes gpPaint { 0%, 10% { fill: #B22234; } 30%, 85% { fill: #A3E635; } 100% { fill: #B22234; } }
-@keyframes wcCup { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes wcFlag { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-4deg); } 90% { transform: rotate(3deg); } }
+@keyframes robFlip { 0%, 26% { filter: none; } 30%, 100% { filter: hue-rotate(160deg) saturate(1.4); } }
+@keyframes robScan { 0%, 22% { top: -18%; opacity: 0; } 23% { opacity: 1; } 30% { top: 100%; opacity: 1; } 31%, 100% { top: 100%; opacity: 0; } }
+@keyframes robSeal { 0%, 28% { transform: translateY(-50%) scale(1); } 33% { transform: translateY(-50%) scale(1.25); } 38%, 100% { transform: translateY(-50%) scale(1); } }
+@keyframes gpPaint { 0%, 4% { fill: #B22234; } 12%, 90% { fill: #A3E635; } 100% { fill: #B22234; } }
+@keyframes ffSrc {
+  0% { opacity: 0; transform: translateX(0) scale(0.9); }
+  8%, 30% { opacity: 1; transform: translateX(0) scale(1); }
+  45% { opacity: 0; transform: translateX(var(--x)) scale(1.3); }
+  100% { opacity: 0; transform: translateX(var(--x)) scale(1.3); }
+}
+@keyframes ffOut { 0%, 38% { opacity: 0; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.06); } 56%, 92% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
