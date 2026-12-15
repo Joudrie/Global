@@ -188,19 +188,17 @@ const DAILY_DIG = (() => {
 })()
 export function DAILY_DIG_ENABLED(): boolean { return DAILY_DIG }
 
-/** Today's test changes (components/MainTabs.tsx): Flag Map gets its own
- *  banner under Daily Expedition (FlagMapBanner), and the Flag Studio slide's
- *  art plays a short loop of a flag being made.
- *  Test site (BASE_URL /Global/) and dev only; ?todayhero=1 / ?todayhero=0 force
- *  it either way. Read once, as the page opens. */
-export function todayHeroOn(search: string, dev?: boolean, base?: string): boolean {
-  const q = new URLSearchParams(search).get("todayhero")
-  if (q === "1" || q === "0") return q === "1"
-  return !!dev || base === "/Global/"
+/** Today's tighter first screen (components/MainTabs.tsx: a shorter carousel,
+ *  the Flag Map banner, Daily Expedition lower, a small About row), the tab
+ *  icons' pop (ui.tsx), and Play's moving posters and corner tag (PlayTab.tsx).
+ *  On everywhere since 2026-12-15 (globalio.app too); ?todayhero=0 turns it off
+ *  for a visit. Read once, as the page opens. */
+export function todayHeroOn(search: string, _dev?: boolean, _base?: string): boolean {
+  return new URLSearchParams(search).get("todayhero") !== "0"
 }
 const TODAY_HERO = (() => {
   try {
     return todayHeroOn(window.location.search, !!import.meta.env.DEV, import.meta.env.BASE_URL)
-  } catch { return false } // no window or no Vite (the tests)
+  } catch { return true } // no window or no Vite (the tests)
 })()
 export function TODAY_HERO_TEST(): boolean { return TODAY_HERO }
