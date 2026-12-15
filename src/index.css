@@ -649,6 +649,11 @@ body {
 .pl-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 359px) { .pl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 600px) { .pl-grid, .pl-grid-2 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Three to a row, the posters are smaller than the size their art was drawn
+   for (126px wide): the art is drawn at a smaller scale to match, so nothing
+   in it is cut off. */
+@media (min-width: 360px) and (max-width: 399px) { .pl-grid:not(.pl-grid-2) [data-poster] > * { zoom: 0.72; } }
+@media (min-width: 400px) and (max-width: 479px) { .pl-grid:not(.pl-grid-2) [data-poster] > * { zoom: 0.84; } }
 /* Three to a row, the posters are small: the favourite star is drawn smaller over them. */
 .pl-grid:not(.pl-grid-2) .fav-star { scale: 0.8; transform-origin: 100% 0; }
 @media (max-width: 359px) { .pl-grid:not(.pl-grid-2) .fav-star { scale: 1; } }
@@ -732,3 +737,68 @@ body {
 }
 @keyframes czHorn { 0%, 44%, 100% { transform: rotate(0deg); } 8%, 26% { transform: rotate(-10deg); } 17%, 35% { transform: rotate(4deg); } }
 @keyframes czCall { 0%, 6% { transform: scale(0.6); opacity: 0; } 14% { opacity: 0.7; } 40%, 100% { transform: scale(3.4); opacity: 0; } }
+
+/* Game posters (UI overhaul; GamePoster.tsx): each game's thumbnail moves in
+   its own way, using the art it already has. They run only under .poster-live
+   inside Play's .pa-on: the Trending deck's top card, or the one tile whose
+   turn it is (PlayTab.tsx → usePosterSpotlight), so one plays at a time. All
+   inside the no-preference query: under reduced motion every poster is still. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Silhouette: the black-and-white flag fills with its colours, then drains again. */
+  .pa-on .poster-live .pa-sil img { animation: paSil 4.5s ease-in-out infinite; }
+  /* Frankenflag: the two halves slide in from either side and are stitched. */
+  .pa-on .poster-live .pa-fk-top { animation: paFkTop 4.5s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
+  .pa-on .poster-live .pa-fk-bot { animation: paFkBot 4.5s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
+  .pa-on .poster-live .pa-fk-seam { animation: paFkSeam 4.5s ease-out infinite; }
+  /* Flag Forgery: both look right; then the fake turns round and is marked. */
+  .pa-on .poster-live .pa-fg-fake { animation: paFgFake 4.5s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
+  .pa-on .poster-live .pa-fg-ok { animation: paFgMark 4.5s cubic-bezier(0.3, 1.4, 0.4, 1) infinite; }
+  .pa-on .poster-live .pa-fg-no { animation: paFgMark 4.5s cubic-bezier(0.3, 1.4, 0.4, 1) 1.1s infinite backwards; }
+  /* Spot the Error: Italy is right, the middle band goes wrong, a ring is drawn round it. */
+  .pa-on .poster-live .pa-se-band { animation: paSeBand 4.5s linear infinite; }
+  .pa-on .poster-live .pa-se-ring { stroke-dasharray: 1; animation: paSeRing 4.5s ease-in-out infinite; }
+  /* Continent Sort: four flags are dealt from the middle out to their corners. */
+  .pa-on .poster-live .pa-sort .pa-cell { animation: paSort 4.5s cubic-bezier(0.2, 0.7, 0.2, 1) infinite backwards; animation-delay: calc(var(--i) * 0.16s); }
+  /* Stat Clash (and Higher / Lower): the two flags push the line between them back and forth; the seal lands. */
+  .pa-on .poster-live .pa-vs-a { animation: paVs 4.5s ease-in-out infinite; }
+  .pa-on .poster-live .pa-vs-seal { animation: paVsSeal 4.5s cubic-bezier(0.3, 1.4, 0.4, 1) infinite; }
+  /* Guess the Language: someone speaks, the candidate flags come up one by one, the question stays. */
+  .pa-on .poster-live .pa-lang-voice { animation: paTalk 4.5s ease-in-out infinite; transform-origin: 30% 60%; }
+  .pa-on .poster-live .pa-lang-f1 { animation: paLangF 4.5s cubic-bezier(0.3, 1.4, 0.4, 1) infinite; }
+  .pa-on .poster-live .pa-lang-f2 { animation: paLangF 4.5s cubic-bezier(0.3, 1.4, 0.4, 1) 0.45s infinite backwards; }
+  .pa-on .poster-live .pa-lang-q { animation: paLangQ 4.5s ease-in-out infinite; }
+  /* Abroad, Native Names, Demonyms: the passport stamps are pressed on, one after another. */
+  .pa-on .poster-live .pa-stamp { transform-box: fill-box; transform-origin: center; animation: paStamp 4.5s cubic-bezier(0.2, 0.9, 0.3, 1) infinite backwards; animation-delay: calc(var(--i) * 0.42s); }
+  /* Flag Identifier: the three answers light up in turn, the line is drawn, the flag is found. */
+  .pa-on .poster-live .pa-id-chip { animation: paIdChip 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * 0.5s); }
+  .pa-on .poster-live .pa-id-line { transform-origin: 0 50%; animation: paIdLine 4.5s ease-out infinite; }
+  .pa-on .poster-live .pa-id-flag { animation: paIdFlag 4.5s cubic-bezier(0.3, 1.4, 0.4, 1) infinite; }
+  /* Lineage and Flag Timeline: the first flag, then a link, then the next. */
+  .pa-on .poster-live .pa-row-flag { animation: paRowFlag 4.5s cubic-bezier(0.3, 1.3, 0.4, 1) infinite backwards; animation-delay: calc(var(--i) * 0.6s); }
+  .pa-on .poster-live .pa-row-link { transform-origin: 0 50%; animation: paRowLink 4.5s ease-out infinite backwards; animation-delay: calc(var(--i) * 0.6s - 0.25s); }
+}
+@keyframes paSil { 0%, 18% { filter: grayscale(1) contrast(1.6); } 42%, 78% { filter: grayscale(0) contrast(1); } 100% { filter: grayscale(1) contrast(1.6); } }
+@keyframes paFkTop { 0% { transform: translateX(-102%); } 20%, 86% { transform: translateX(0); } 100% { transform: translateX(102%); } }
+@keyframes paFkBot { 0% { transform: translateX(102%); } 20%, 86% { transform: translateX(0); } 100% { transform: translateX(-102%); } }
+@keyframes paFkSeam { 0%, 20% { transform: scaleX(0); opacity: 0.9; } 30%, 86% { transform: scaleX(1); opacity: 0.9; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes paFgFake { 0%, 26% { transform: scaleX(1); } 38%, 90% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+@keyframes paFgMark { 0%, 12% { transform: scale(0); } 20%, 76% { transform: scale(1); } 84%, 100% { transform: scale(0); } }
+@keyframes paSeBand { 0%, 24% { fill: #FFFFFF; } 30%, 92% { fill: #0047AB; } 100% { fill: #FFFFFF; } }
+@keyframes paSeRing { 0%, 34% { stroke-dashoffset: 1; opacity: 1; } 56%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes paSort {
+  0% { transform: translate(var(--dx), var(--dy)) scale(0.5); opacity: 0; }
+  6% { opacity: 1; }
+  22%, 86% { transform: translate(0, 0) scale(1); opacity: 1; }
+  96%, 100% { transform: translate(var(--dx), var(--dy)) scale(0.5); opacity: 0; }
+}
+@keyframes paVs { 0%, 12%, 78%, 100% { flex-grow: 1; } 32% { flex-grow: 1.7; } 56% { flex-grow: 0.6; } }
+@keyframes paVsSeal { 0%, 76% { transform: translate(-50%, -50%) scale(1); } 82% { transform: translate(-50%, -50%) scale(1.3); } 90%, 100% { transform: translate(-50%, -50%) scale(1); } }
+@keyframes paTalk { 0%, 24%, 100% { transform: scale(1) rotate(0deg); } 6%, 18% { transform: scale(1.12) rotate(-4deg); } 12% { transform: scale(1.04) rotate(2deg); } }
+@keyframes paLangF { 0%, 24% { transform: scale(0); } 33%, 88% { transform: scale(1); } 96%, 100% { transform: scale(0); } }
+@keyframes paLangQ { 0%, 50%, 100% { transform: scale(1); } 60%, 76% { transform: scale(1.35) rotate(-8deg); } 68% { transform: scale(1.2) rotate(6deg); } }
+@keyframes paStamp { 0% { transform: scale(1.6); opacity: 0; } 7% { transform: scale(0.94); opacity: 1; } 11%, 84% { transform: scale(1); opacity: 1; } 92%, 100% { transform: scale(1); opacity: 0; } }
+@keyframes paIdChip { 0%, 4%, 22%, 100% { border-color: #DDCEAF; transform: scale(1); } 9%, 17% { border-color: var(--acc); transform: scale(1.07); } }
+@keyframes paIdLine { 0%, 38% { transform: scaleX(0); } 46%, 90% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes paIdFlag { 0%, 44% { transform: scale(0); } 54%, 90% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes paRowFlag { 0%, 3% { transform: scale(0.3); opacity: 0; } 11%, 80% { transform: scale(1); opacity: 1; } 90%, 100% { transform: scale(1); opacity: 0; } }
+@keyframes paRowLink { 0%, 3% { transform: scaleX(0); } 9%, 80% { transform: scaleX(1); opacity: 1; } 90%, 100% { transform: scaleX(1); opacity: 0; } }

@@ -28,7 +28,7 @@ export function FlagTile({ id, title, subtitle, accent, onClick, style, favorite
         ...style,
         ...(onFavorite ? { width: "100%" } : null),
       }}>
-      <div style={{ position: "relative", width: "100%", aspectRatio: "140 / 72", borderRadius: 9, overflow: "hidden", border: `1px solid ${T.line}`, background: tint(accent, 0.08) }}>
+      <div data-poster="" style={{ position: "relative", width: "100%", aspectRatio: "140 / 72", borderRadius: 9, overflow: "hidden", border: `1px solid ${T.line}`, background: tint(accent, 0.08) }}>
         <GamePoster id={id} accent={accent} />
         {ENGLISH_ONLY_BADGES && englishOnly(id) && (
           <span lang="en" title={t("This game is still in English")} style={{ position: "absolute", left: 4, bottom: 4, padding: "1px 5px", borderRadius: 4,
