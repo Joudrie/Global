@@ -77,6 +77,8 @@ const messages: Dictionary = {
   "The world in flags": "Il mondo in bandiere",
   "Every country, state and province in its own flag. Tap one to go in.": "Ogni paese, stato e provincia con la sua bandiera. Toccane una per entrare.",
   "Open Flag Map": "Apri la mappa",
+  "Today on the map": "Oggi sulla mappa",
+  "Fly there": "Vola lì",
   "Advertise on Globalio": "La tua pubblicità su Globalio",
   "Your ad here": "La tua pubblicità qui",
   "Want your project or business in front of flag fans? Get in touch and we'll set it up.": "Vuoi mostrare il tuo progetto o la tua attività agli appassionati di bandiere? Scrivici e ci pensiamo noi.",

@@ -517,3 +517,57 @@ body {
   .pgr-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(12,19,34,.28), inset 0 1px 0 rgba(255,236,190,.18); }
 }
 .pgr-card:active { transform: translateY(2px) scale(0.98); box-shadow: 0 1px 4px rgba(12,19,34,.22); }
+
+/* Flag Studio's Today card (FlagStudioArt animate): the pointer makes a flag in
+   an 8s loop. Rest state (reduced motion) is the plain poster. Cursor positions
+   are its tip, in % of the flag; the star moves in SVG units. */
+@media (prefers-reduced-motion: no-preference) {
+  .fs-anim .fs-cursor { animation: fsCursor 8s ease-in-out infinite; }
+  .fs-anim .fs-cursor > svg { animation: fsClick 8s linear infinite; transform-origin: 0 0; }
+  .fs-anim .fs-mid { animation: fsMid 8s linear infinite; }
+  .fs-anim .fs-band { animation: fsBand 8s linear infinite; }
+  .fs-anim .fs-star { animation: fsStar 8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .fs-anim .fs-star-fill { animation: fsStarFill 8s linear infinite; }
+  .fs-anim .fs-select { animation: fsSelect 8s linear infinite; }
+}
+@keyframes fsCursor {
+  0%   { left: 88%; top: 96%; }
+  14%  { left: 28%; top: 40%; }
+  22%  { left: 28%; top: 40%; }
+  36%  { left: 79%; top: 80%; }
+  40%  { left: 79%; top: 80%; }
+  58%  { left: 54%; top: 55%; }
+  64%  { left: 54%; top: 55%; }
+  74%  { left: 18%; top: 12%; }
+  80%  { left: 18%; top: 12%; }
+  90%  { left: 63%; top: 68%; }
+  100% { left: 88%; top: 96%; }
+}
+@keyframes fsClick {
+  0%, 15%, 19%, 75%, 79%, 100% { transform: scale(1); }
+  17%, 77% { transform: scale(0.8); }
+}
+@keyframes fsMid {
+  0%, 17%  { fill: #FCD116; }
+  18%, 94% { fill: #FFFFFF; }
+  100%     { fill: #FCD116; }
+}
+@keyframes fsBand {
+  0%, 77%  { fill: #0B3D91; }
+  78%, 94% { fill: #C8102E; }
+  100%     { fill: #0B3D91; }
+}
+@keyframes fsStarFill {
+  0%, 77%  { fill: #C8102E; }
+  78%, 94% { fill: #0B3D91; }
+  100%     { fill: #C8102E; }
+}
+@keyframes fsStar {
+  0%, 40%  { transform: translate(30px, 20px) scale(0.7); }
+  58%, 100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes fsSelect {
+  0%, 38%  { opacity: 0; }
+  40%, 68% { opacity: 1; }
+  70%, 100% { opacity: 0; }
+}
