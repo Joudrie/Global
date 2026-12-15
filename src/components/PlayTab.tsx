@@ -121,7 +121,7 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
   // A game is found by its English name or its name in the language in use,
   // ignoring case and accents (Flaggen-Quiz, flaggen quiz).
   const query = normName(q)
-  const filtering = !!query || activeGroup !== null
+  const filtering = SLIM ? !!query || activeGroup === VIEW_ALL : !!query || activeGroup !== null
   const filtered = query
     ? [...GAMES, ...TOOLS].filter(r => normName(`${r.title} ${r.subtitle} ${t(r.title)} ${t(r.subtitle)}`).includes(query))
     : activeGroup === VIEW_ALL
@@ -150,6 +150,18 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
 
   const selectChip = (group: string | null) => { setActiveGroup(group); setQ("") }
 
+  // The UI overhaul's Play: every group as a section of the one page (All), and
+  // as a chip that shows it alone. Favorites and Creator's Picks lead the chips;
+  // the quick games ("More games") come last, before the A–Z index.
+  const ALL_CHIP = "__browse", PICKS_CHIP = "__picks", FAVS_CHIP = "__favs", MORE_CHIP = "__more"
+  const sections: { id: string; label: string; note?: string; entries: Entry[] }[] = [
+    ...(favorites.length ? [{ id: FAVS_CHIP, label: t("Favorites"), note: t("Your starred games · most played first"), entries: favorites }] : []),
+    { id: PICKS_CHIP, label: t("Creator's Picks"), note: t("My personal favorites · try these first"), entries: creatorPicks() },
+    ...categoryGroups.map(g => ({ id: g.group, label: t(g.group), entries: g.entries })),
+    ...(sandbox.length ? [{ id: MORE_CHIP, label: t("More games"), entries: sandbox }] : []),
+  ]
+  const chips = [{ id: ALL_CHIP, label: t("All") }, ...sections.map(sec => ({ id: sec.id, label: sec.label })), { id: VIEW_ALL, label: "A–Z" }]
+
   return (
     <div id="play-top" className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: 20, scrollMarginTop: 96 }}>
       {/* Title + Surprise me (variable-reward shuffle across the whole catalogue).
@@ -176,7 +188,7 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
       {/* All (every game A–Z) to the left of the search bar, which finds any
           game by name, including everything buried in the sandbox */}
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        {(() => {
+        {!SLIM && (() => {
           const on = !query && activeGroup === VIEW_ALL
           return (
             <button onClick={() => (on ? selectChip(null) : viewAll())} aria-pressed={on} aria-label={t("All games, A to Z")} className="geo-tap"
@@ -210,6 +222,23 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
         )}
       </div>
 
+      {/* UI overhaul (test site): the groups as chips. All is the whole catalogue
+          in grids; a chip shows that group alone; A–Z is the small-tile index. */}
+      {SLIM && !query && (
+        <div role="group" aria-label={t("All games")} className="pl-chips">
+          {chips.map(c => {
+            const on = (activeGroup ?? ALL_CHIP) === c.id
+            return (
+              <button key={c.id} onClick={() => (c.id === VIEW_ALL ? viewAll() : selectChip(c.id === ALL_CHIP ? null : c.id))} aria-pressed={on} className="geo-tap"
+                style={{ flexShrink: 0, height: 36, padding: "0 14px", borderRadius: 999, whiteSpace: "nowrap", fontFamily: FONT.display, fontWeight: 700, fontSize: 13,
+                  background: on ? ACCENT.play : T.surface, color: on ? T.onAccent : T.text, border: `1px solid ${on ? ACCENT.play : T.line}` }}>
+                {c.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       {filtering ? (
         filtered.length ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
@@ -241,6 +270,32 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
             {t("No game matches “{q}”.", { q: q.trim() })}
           </div>
         )
+      ) : SLIM ? (
+      <>
+        {activeGroup === null && <TrendingDeck games={trending} launch={launch} fav={fav} />}
+        {activeGroup === null && favorites.length === 0 && !usedFavorites && (
+          <p style={{ display: "flex", alignItems: "center", gap: 6, margin: 0, color: T.dim, fontSize: 11.5 }}>
+            <Star size={13} color={T.dim} strokeWidth={1.7} aria-hidden />
+            {HAS_MOUSE ? t("Hover a game and click its star to keep it up here.") : t("Tap the star on a game to keep it up here.")}
+          </p>
+        )}
+        {sections.filter(sec => activeGroup === null ? sec.id !== PICKS_CHIP : sec.id === activeGroup).map(sec => (
+          <section key={sec.id} aria-label={sec.label}>
+            {/* One group alone needs no heading: its chip is lit just above. */}
+            {activeGroup === null && (
+              <h2 className="geo-display" style={{ display: "flex", alignItems: "baseline", gap: 8, margin: "0 0 10px", fontSize: 17, fontWeight: 800, letterSpacing: "-0.01em", color: T.text }}>
+                {sec.label}
+                <span style={{ fontFamily: FONT.mono, fontWeight: 600, fontSize: 12, color: T.dim }}>{sec.entries.length}</span>
+              </h2>
+            )}
+            {activeGroup !== null && sec.note && <p style={{ margin: "0 0 10px", color: T.muted, fontSize: 12 }}>{sec.note}</p>}
+            <div className={activeGroup === null ? "pl-grid" : "pl-grid pl-grid-2"}>
+              {sec.entries.map(e => tile(e, e.sandbox ? T.muted : ACCENT[e.accent], { width: "100%", minWidth: 0 }))}
+            </div>
+          </section>
+        ))}
+        <AdBox slot={AD_SLOTS.playFooter} />
+      </>
       ) : (
       <>
         {/* Trending this week — the swipeable flag-card deck (showpiece) */}

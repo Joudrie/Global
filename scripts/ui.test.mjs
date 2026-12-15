@@ -610,3 +610,16 @@ test('the UI overhaul\'s Flag Map banner is the map itself, still under reduced 
   assert.match(motion, /@media \(prefers-reduced-motion: no-preference\) \{\n  \.fmb-map \{[^}]*animation: fmbDrift/)
   assert.doesNotMatch(css.slice(0, css.indexOf('@keyframes fmbDrift')), /animation: fmbDrift/)
 })
+
+// Play in the UI overhaul: chips for the groups and one grid, no sideways rails.
+test('the UI overhaul\'s Play shows every group in a grid, with chips to show one alone', () => {
+  const s = read('src/components/PlayTab.tsx'), css = read('src/index.css')
+  const slim = s.slice(s.indexOf(') : SLIM ? ('), s.indexOf('{/* Trending this week — the swipeable flag-card deck (showpiece) */}'))
+  assert.match(slim, /<TrendingDeck games=\{trending\}/)
+  assert.doesNotMatch(slim, /<Rail>/, 'no sideways rails')
+  assert.match(slim, /className=\{activeGroup === null \? "pl-grid" : "pl-grid pl-grid-2"\}/)
+  // Favorites and Creator's Picks lead the chips; the quick games and the A–Z index close them.
+  assert.match(s, /const chips = \[\{ id: ALL_CHIP, label: t\("All"\) \}, \.\.\.sections\.map\(sec => \(\{ id: sec\.id, label: sec\.label \}\)\), \{ id: VIEW_ALL, label: "A–Z" \}\]/)
+  assert.match(css, /\.pl-grid \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/)
+  assert.match(css, /@media \(max-width: 359px\) \{ \.pl-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \} \}/)
+})
