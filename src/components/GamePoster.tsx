@@ -544,8 +544,15 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       // A real fused flag: Brazil's layout, Afghanistan's emblem, Bhutan's
       // colours (public/fusion/example.svg, from scripts/flag-fusion/poster.mjs).
       return { bleed: true, node: (
-        <div style={{ ...box }}>
-          {urlImg("/fusion/example.svg")}
+        <div className="ff" style={{ ...box, background: tint(accent, 0.1) }}>
+          {/* In Play's deck (.poster-live) the three source flags slide together and fuse. */}
+          <span className="ff-out" style={{ position: "absolute", inset: 0, display: "block" }}>{urlImg("/fusion/example.svg")}</span>
+          {["br", "af", "bt"].map((c, i) => (
+            <span key={c} className="ff-src" aria-hidden style={{ position: "absolute", top: "32%", left: `${6 + i * 32}%`, width: "24%", aspectRatio: "3 / 2",
+              borderRadius: 3, overflow: "hidden", boxShadow: `0 2px 6px -2px ${tint(T.text, 0.6)}`, ["--x" as string]: `${(1 - i) * 133}%` }}>
+              {flag(c, { width: "100%", height: "100%", objectFit: "cover" })}
+            </span>
+          ))}
         </div>
       ) }
 
